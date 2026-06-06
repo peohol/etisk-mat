@@ -12,6 +12,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - Søk, bilder, deploy-konfigurasjon (Vercel).
 - Detaljsider for oppskrifter/ingredienser.
 
+## Fra kritisk gjennomgang
+
+- [x] **Fase 1:** publiseringsport (`status`), merking på entitetsnivå (`isExampleData`),
+      seed-validering i CI, confidence-rubrikk og kandidatkilder dokumentert.
+- [x] **Fase 2:** provenance-felter i datamodellen (Score-subjekt/basis/dataVersion,
+      EvidenceItem-subjekt/valueBasis, SourceMetadata-tier/snapshot/metode); se ADR 0003.
+- [ ] **Fase 3:** agent/pipeline-provenance (`ProvenanceRun`: promptVersion, modell, input-hash).
+- [ ] **Fase 4:** persistens-/repository-grense som tvinger validering + ADR for DB-mapping.
+- [ ] **Fase 5:** Zod-`refine` for `canonical = konverter(display)`, ESLint Next-plugin,
+      `stk`-enhetsbeslutning, attributt-nivå provenance (f.eks. tetthet).
+
 ## Neste anbefalte oppgaver
 
 ### Datagrunnlag og policy
@@ -22,7 +33,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 
 ### Domene og validering
 - [ ] Velg id-strategi (UUID) og stram inn `Id`-skjemaet for ekte data.
-- [ ] Vurder å koble `EvidenceItem` til `Ingredient`/`Recipe` via eksplisitte relasjoner.
+- [ ] Normalisér kilder: eget `sources`-register med `sourceId`-referanse (nå er `SourceMetadata` innebygd).
+- [ ] Kontrollert enhetsvokabular for `EvidenceItem.valueUnit`.
 - [ ] Definér lagringsmodell (DB-skjema) avledet av domenemodellene.
 
 ### Scoring

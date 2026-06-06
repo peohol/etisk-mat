@@ -34,9 +34,13 @@ export const Confidence = z
  */
 export const LifecycleStatus = z.enum(["draft", "needs_review", "published"]);
 
+/** Hvilken entitetstype en skår eller et bevis gjelder for. */
+export const SubjectType = z.enum(["ingredient", "recipe"]);
+
 export type Id = z.infer<typeof Id>;
 export type Slug = z.infer<typeof Slug>;
 export type IsoDateTime = z.infer<typeof IsoDateTime>;
 export type IsoDate = z.infer<typeof IsoDate>;
 export type Confidence = z.infer<typeof Confidence>;
 export type LifecycleStatus = z.infer<typeof LifecycleStatus>;
+export type SubjectType = z.infer<typeof SubjectType>;

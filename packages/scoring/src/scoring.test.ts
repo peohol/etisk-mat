@@ -43,6 +43,8 @@ const recipe: Recipe = {
     sourceType: "manual_entry",
     title: "Testkilde",
     retrievedAt: "2026-06-01T00:00:00.000Z",
+    retrievalMethod: "manual",
+    reliabilityTier: "unknown",
   },
   scores: [],
   tags: [],
@@ -62,6 +64,8 @@ describe("ingrediens-skårer (placeholder)", () => {
       const score = fn(ingredientInput);
       // Output skal alltid validere mot domeneskjemaet.
       expect(() => Score.parse(score)).not.toThrow();
+      expect(score.subjectType).toBe("ingredient");
+      expect(score.subjectId).toBe("ing-1");
       expect(score.isExampleData).toBe(true);
       expect(score.formulaVersion).toContain("placeholder");
       expect(score.value).toBeGreaterThanOrEqual(0);
@@ -83,6 +87,8 @@ describe("scoreRecipe (placeholder)", () => {
     expect(scores).toHaveLength(5);
     for (const score of scores) {
       expect(() => Score.parse(score)).not.toThrow();
+      expect(score.subjectType).toBe("recipe");
+      expect(score.subjectId).toBe("recipe-1");
       expect(score.isExampleData).toBe(true);
     }
   });

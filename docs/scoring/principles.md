@@ -30,6 +30,9 @@ ennå ingen funksjon.
    kanoniske enheter, nærings-/miljøtall, bevis) – ikke som naivt snitt av ingrediensskårer.
 5. **Provenance.** Reelle skårer skal bygge på `EvidenceItem` med kilde. Ingen tall uten belegg.
 6. **Tydelig merking.** Eksempel-/placeholderdata merkes med `isExampleData: true`.
+7. **Sporbarhet.** Hver `Score` bærer subjekt (`subjectType`/`subjectId`), beregningsgrunnlag
+   (`basis`: per_serving/per_100g/total), `formulaVersion` og valgfri `dataVersion`. Sammen med
+   `snapshotHash` på kilden gir dette reproduserbarhet.
 
 ## Skala
 

@@ -11,8 +11,10 @@ import type { IngredientScoringInput } from "./types";
  *
  * v1: ignorerer input og returnerer en tydelig merket eksempel-skår.
  */
-export function healthScore(_input: IngredientScoringInput): Score {
+export function healthScore(input: IngredientScoringInput): Score {
   return makeExampleScore({
+    subjectType: "ingredient",
+    subjectId: input.ingredient.id,
     dimension: "health",
     value: 60,
     confidence: 0.1,

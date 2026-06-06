@@ -10,8 +10,10 @@ import type { IngredientScoringInput } from "./types";
  *
  * v1: ignorerer input og returnerer en tydelig merket eksempel-skår.
  */
-export function hedonismScore(_input: IngredientScoringInput): Score {
+export function hedonismScore(input: IngredientScoringInput): Score {
   return makeExampleScore({
+    subjectType: "ingredient",
+    subjectId: input.ingredient.id,
     dimension: "hedonism",
     value: 70,
     confidence: 0.1,

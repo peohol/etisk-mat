@@ -33,7 +33,11 @@ export function scoreRecipe(input: RecipeScoringInput): Score[] {
 
   return dimensions.map((d) =>
     makeExampleScore({
+      subjectType: "recipe",
+      subjectId: input.recipe.id,
       dimension: d.dimension,
+      // Reell aggregering ville typisk vært per porsjon; placeholder lar basis stå uspesifisert.
+      basis: "unspecified",
       value: d.value,
       confidence: 0.1,
       formulaVersion: FORMULA_VERSIONS.recipeAggregate,

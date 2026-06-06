@@ -1,12 +1,21 @@
-import { Score, type ScoreDimension, type ScoreExplanation } from "@etisk-mat/domain";
+import {
+  Score,
+  type ScoreBasis,
+  type ScoreDimension,
+  type ScoreExplanation,
+  type SubjectType,
+} from "@etisk-mat/domain";
 import { EXAMPLE_COMPUTED_AT } from "./versions";
 
 export interface ExampleScoreArgs {
+  subjectType: SubjectType;
+  subjectId: string;
   dimension: ScoreDimension;
   value: number;
   confidence: number;
   formulaVersion: string;
   summary: string;
+  basis?: ScoreBasis;
   caveats?: string[];
   computedAt?: string;
 }
@@ -26,11 +35,13 @@ export function makeExampleScore(args: ExampleScoreArgs): Score {
       "Formelen er en placeholder uten vitenskapelig grunnlag.",
       ...(args.caveats ?? []),
     ],
-    formulaVersion: args.formulaVersion,
   };
 
   return Score.parse({
+    subjectType: args.subjectType,
+    subjectId: args.subjectId,
     dimension: args.dimension,
+    basis: args.basis ?? "unspecified",
     value: args.value,
     confidence: args.confidence,
     formulaVersion: args.formulaVersion,

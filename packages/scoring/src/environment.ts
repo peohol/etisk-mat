@@ -10,8 +10,10 @@ import type { IngredientScoringInput } from "./types";
  *
  * v1: ignorerer input og returnerer en tydelig merket eksempel-skår.
  */
-export function environmentScore(_input: IngredientScoringInput): Score {
+export function environmentScore(input: IngredientScoringInput): Score {
   return makeExampleScore({
+    subjectType: "ingredient",
+    subjectId: input.ingredient.id,
     dimension: "environment",
     value: 55,
     confidence: 0.1,

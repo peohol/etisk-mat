@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Confidence, Id, IsoDateTime } from "./common";
+import { Confidence, Id, IsoDateTime, SubjectType } from "./common";
 
 /**
  * Alle skåringsdimensjoner plattformen planlegger.
@@ -32,6 +32,13 @@ export const SCORE_MIN = 0;
 export const SCORE_MAX = 100;
 
 /**
+ * Beregningsgrunnlag for en skår (scope). Avgjør hvordan verdien skal tolkes
+ * og er nødvendig for å kunne sammenligne og aggregere riktig.
+ */
+export const ScoreBasis = z.enum(["per_serving", "per_100g", "total", "unspecified"]);
+export type ScoreBasis = z.infer<typeof ScoreBasis>;
+
+/**
  * Et enkelt bidrag i forklaringen av en skår.
  * `contribution` er fortegnsbærende og kan trekke skåren opp eller ned.
  */
@@ -56,17 +63,23 @@ export const ScoreExplanation = z.object({
   evidenceIds: z.array(Id).default([]),
   /** Forbehold og kjente svakheter. */
   caveats: z.array(z.string()).default([]),
-  formulaVersion: z.string().min(1),
 });
 export type ScoreExplanation = z.infer<typeof ScoreExplanation>;
 
 export const Score = z.object({
+  /** Hva skåren gjelder for (ingrediens eller oppskrift). */
+  subjectType: SubjectType,
+  subjectId: Id,
   dimension: ScoreDimension,
+  /** Beregningsgrunnlag/scope, slik at verdien kan tolkes og aggregeres riktig. */
+  basis: ScoreBasis.default("unspecified"),
   /** Normalisert verdi i [0, 100]. */
   value: z.number().min(SCORE_MIN).max(SCORE_MAX),
   confidence: Confidence,
   /** Versjon av formelen som produserte skåren, f.eks. "health@0.1.0-placeholder". */
   formulaVersion: z.string().min(1),
+  /** Versjon/snapshot av underliggende data formelen brukte (for reproduserbarhet). */
+  dataVersion: z.string().min(1).optional(),
   computedAt: IsoDateTime,
   explanation: ScoreExplanation,
   /** Markerer at skåren er eksempel-/placeholderdata og ikke en reell vurdering. */
