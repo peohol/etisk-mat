@@ -59,7 +59,9 @@ const rawIngredients = [
   },
 ];
 
-export const ingredients: Ingredient[] = rawIngredients.map((raw) => Ingredient.parse(raw));
+export const ingredients: Ingredient[] = rawIngredients.map((raw) =>
+  Ingredient.parse({ ...raw, isExampleData: true }),
+);
 
 const rawAliases = [
   { id: "alias-havreflak", ingredientId: "ing-havregryn", alias: "Havreflak", locale: "nb-NO" },

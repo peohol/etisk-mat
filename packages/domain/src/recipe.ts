@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Id, IsoDateTime, Slug } from "./common";
+import { Id, IsoDateTime, LifecycleStatus, Slug } from "./common";
 import { CanonicalUnit, DisplayUnit } from "./units";
 import { SourceMetadata } from "./source";
 import { Score } from "./score";
@@ -39,7 +39,14 @@ export const Recipe = z.object({
    */
   scores: z.array(Score).default([]),
   tags: z.array(z.string().min(1)).default([]),
+  /** Livssyklus. Oppskrift har alltid påkrevd `source`, så publisering har alltid kilde. */
+  status: LifecycleStatus.default("draft"),
+  /** Markerer eksempel-/placeholderdata på entitetsnivå. */
+  isExampleData: z.boolean().default(false),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
+}).refine((recipe) => recipe.status !== "published" || !recipe.isExampleData, {
+  message: "Eksempeldata kan ikke ha status 'published'.",
+  path: ["status"],
 });
 export type Recipe = z.infer<typeof Recipe>;

@@ -79,4 +79,6 @@ const rawRecipes = [
   },
 ];
 
-export const recipes: Recipe[] = rawRecipes.map((raw) => Recipe.parse(raw));
+export const recipes: Recipe[] = rawRecipes.map((raw) =>
+  Recipe.parse({ ...raw, isExampleData: true }),
+);

@@ -20,6 +20,7 @@ export const IsoDate = z.string().date();
 /**
  * Confidence / usikkerhet i intervallet [0, 1].
  * Ikke-forhandlelig: ALLE vurderinger i systemet skal bære et confidence-tall.
+ * Se docs/scoring/principles.md for confidence-rubrikken.
  */
 export const Confidence = z
   .number()
@@ -27,8 +28,15 @@ export const Confidence = z
   .max(1)
   .describe("Confidence/usikkerhet i intervallet 0–1");
 
+/**
+ * Livssyklus for innhold. Fungerer som publiseringsport: kun `published`-innhold
+ * skal vises utad, og publisering krever kilde (håndheves i Recipe/Ingredient).
+ */
+export const LifecycleStatus = z.enum(["draft", "needs_review", "published"]);
+
 export type Id = z.infer<typeof Id>;
 export type Slug = z.infer<typeof Slug>;
 export type IsoDateTime = z.infer<typeof IsoDateTime>;
 export type IsoDate = z.infer<typeof IsoDate>;
 export type Confidence = z.infer<typeof Confidence>;
+export type LifecycleStatus = z.infer<typeof LifecycleStatus>;

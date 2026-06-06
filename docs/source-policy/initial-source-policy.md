@@ -26,10 +26,23 @@ Den er bevisst streng i v1.
 Påkrevd: `id`, `sourceType`, `title`, `retrievedAt`.
 Anbefalt der relevant: `url`, `publisher`, `authors`, `publishedAt`, `license`, `notes`.
 
+## Kandidatkilder (ikke integrert ennå)
+
+Følgende er **kandidater** for godkjente kilder. De er **ikke** integrert, og bruk krever
+lisens-/vilkårsavklaring per kilde før de tas i bruk. Inntil en kilde er eksplisitt
+godkjent, skal agenter ikke bruke den.
+
+- **Matvaretabellen** (norsk matvaredatabase) – næringsinnhold (dimensjon: helse).
+- **Helsedirektoratets kostråd** – offisielle retningslinjer (dimensjon: helse).
+- **Fagfellevurderte livsløpsanalyser (LCA)** – miljøtall som kg CO2e (dimensjon: miljø).
+
+Hver kilde får en `reliabilityTier` (high/medium/low/unknown) som inngår i confidence.
+
 ## Innhenting i v1
 
 - All ingestion er manuell/kuratert. Ingen automatiske jobber kjøres mot eksterne tjenester.
-- Eksempeldata i appen bruker `manual_entry` og er merket som ikke-publiserte data.
+- Eksempeldata i appen bruker `manual_entry`, merkes med `isExampleData` og holdes utenfor
+  status `published`.
 
 ## Agentregler
 

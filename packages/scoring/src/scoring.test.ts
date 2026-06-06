@@ -16,6 +16,8 @@ const ingredient: Ingredient = {
   slug: "testingrediens",
   category: "annet",
   evidenceIds: [],
+  status: "draft",
+  isExampleData: true,
   createdAt: "2026-06-01T00:00:00.000Z",
   updatedAt: "2026-06-01T00:00:00.000Z",
 };
@@ -44,6 +46,8 @@ const recipe: Recipe = {
   },
   scores: [],
   tags: [],
+  status: "draft",
+  isExampleData: true,
   createdAt: "2026-06-01T00:00:00.000Z",
   updatedAt: "2026-06-01T00:00:00.000Z",
 };

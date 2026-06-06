@@ -36,6 +36,21 @@ ennå ingen funksjon.
 Verdier er normalisert til `[0, 100]` der høyere er bedre langs dimensjonen.
 (Eksakt normalisering per dimension defineres når reelle formler innføres.)
 
+## Confidence-rubrikk
+
+Hver vurdering bærer et confidence-tall i `[0, 1]`. Det settes ut fra kildekvalitet
+(`SourceMetadata.reliabilityTier`), dekning (hvor mye av grunnlaget som faktisk er belagt)
+og samsvar mellom kilder:
+
+| Intervall | Tolkning |
+| --- | --- |
+| 0.0–0.2 | Ingen/utilstrekkelig grunnlag (f.eks. placeholder). Skal ikke publiseres. |
+| 0.2–0.5 | Svakt – enkeltkilde av lav/ukjent kvalitet, eller dårlig dekning. |
+| 0.5–0.8 | Moderat – flere kilder, eller én sterk kilde med god dekning. |
+| 0.8–1.0 | Sterkt – flere uavhengige høykvalitetskilder med god dekning og samsvar. |
+
+Placeholder-skårene i v1 ligger bevisst i nederste bånd (0.1).
+
 ## Veien videre (ikke implementert)
 
 - `health`: næringsinnhold per 100 g fra kildebelagt database, vektet og normalisert.

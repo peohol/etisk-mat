@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Id, IsoDateTime, Slug } from "./common";
+import { Id, IsoDateTime, LifecycleStatus, Slug } from "./common";
 import { SourceMetadata } from "./source";
 
 /** Grovkategori for en ingrediens. */
@@ -60,7 +60,19 @@ export const Ingredient = z.object({
   description: z.string().optional(),
   /** EvidenceItem-id-er som underbygger data om ingrediensen. */
   evidenceIds: z.array(Id).default([]),
+  /** Livssyklus. `published` krever minst ett bevis (kilde). */
+  status: LifecycleStatus.default("draft"),
+  /** Markerer eksempel-/placeholderdata på entitetsnivå. */
+  isExampleData: z.boolean().default(false),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
-});
+})
+  .refine((ingredient) => ingredient.status !== "published" || ingredient.evidenceIds.length > 0, {
+    message: "Publisert ingrediens må ha minst ett EvidenceItem (kilde).",
+    path: ["evidenceIds"],
+  })
+  .refine((ingredient) => ingredient.status !== "published" || !ingredient.isExampleData, {
+    message: "Eksempeldata kan ikke ha status 'published'.",
+    path: ["status"],
+  });
 export type Ingredient = z.infer<typeof Ingredient>;
