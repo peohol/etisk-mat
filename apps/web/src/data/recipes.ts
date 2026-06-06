@@ -1,0 +1,82 @@
+import { Recipe, displayToCanonical } from "@etisk-mat/domain";
+import type { DisplayUnit } from "@etisk-mat/domain";
+
+// VIKTIG: Dette er eksempeldata for demonstrasjon. Hver oppskrift har en
+// kilde (provenance), og data valideres mot Recipe-skjemaet ved innlasting.
+
+const TIMESTAMP = "2026-06-06T00:00:00.000Z";
+
+/** Bygger en oppskriftsingrediens og beregner kanonisk mengde fra visningsenheten. */
+function ri(ingredientId: string, displayQuantity: number, displayUnit: DisplayUnit, note?: string) {
+  const canonical = displayToCanonical(displayQuantity, displayUnit);
+  return {
+    ingredientId,
+    displayQuantity,
+    displayUnit,
+    canonicalQuantity: canonical.quantity,
+    canonicalUnit: canonical.unit,
+    ...(note ? { note } : {}),
+    optional: false,
+  };
+}
+
+const rawRecipes = [
+  {
+    id: "recipe-eggerore-gulrot",
+    title: "Eggerøre med revet gulrot",
+    slug: "eggerore-med-revet-gulrot",
+    description: "Enkel eggerøre med litt revet gulrot. Eksempeldata for demonstrasjon.",
+    servings: 2,
+    ingredients: [
+      ri("ing-egg", 200, "g"),
+      ri("ing-gulrot", 60, "g", "revet"),
+      ri("ing-rapsolje", 2, "ts"),
+    ],
+    steps: [
+      "Visp eggene lett sammen.",
+      "Varm rapsoljen i en panne på middels varme.",
+      "Tilsett revet gulrot og stek kort.",
+      "Hell i eggene og rør forsiktig til ønsket konsistens.",
+    ],
+    source: {
+      id: "src-demo-eggerore",
+      sourceType: "manual_entry",
+      title: "Eksempeloppskrift (intern demodata)",
+      retrievedAt: TIMESTAMP,
+      notes: "Eksempeldata – ikke en publisert oppskrift.",
+    },
+    tags: ["eksempel", "frokost"],
+    createdAt: TIMESTAMP,
+    updatedAt: TIMESTAMP,
+  },
+  {
+    id: "recipe-rod-linsegryte",
+    title: "Rød linsegryte med gulrot",
+    slug: "rod-linsegryte-med-gulrot",
+    description: "Enkel gryte med røde linser og gulrot. Eksempeldata for demonstrasjon.",
+    servings: 4,
+    ingredients: [
+      ri("ing-rode-linser", 200, "g"),
+      ri("ing-gulrot", 150, "g", "i terninger"),
+      ri("ing-rapsolje", 1, "ss"),
+    ],
+    steps: [
+      "Skyll de røde linsene godt.",
+      "Varm rapsoljen i en kjele på middels varme.",
+      "Tilsett gulrot i terninger og surr et par minutter.",
+      "Tilsett linser og vann, og la det småkoke til alt er mørt.",
+    ],
+    source: {
+      id: "src-demo-linsegryte",
+      sourceType: "manual_entry",
+      title: "Eksempeloppskrift (intern demodata)",
+      retrievedAt: TIMESTAMP,
+      notes: "Eksempeldata – ikke en publisert oppskrift.",
+    },
+    tags: ["eksempel", "middag"],
+    createdAt: TIMESTAMP,
+    updatedAt: TIMESTAMP,
+  },
+];
+
+export const recipes: Recipe[] = rawRecipes.map((raw) => Recipe.parse(raw));

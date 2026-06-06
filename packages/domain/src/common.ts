@@ -1,0 +1,34 @@
+import { z } from "zod";
+
+/**
+ * Stabil identifikator. For ekte data forventes UUID; for eksempeldata
+ * tillates slug-lignende id-er slik at fixtures er lesbare.
+ */
+export const Id = z.string().min(1).describe("Stabil identifikator");
+
+/** URL-vennlig slug i små bokstaver, ord skilt med bindestrek. */
+export const Slug = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Må være en slug i små bokstaver med bindestrek mellom ord");
+
+/** ISO 8601 dato-tid. UTC (Z-suffiks) anbefales. */
+export const IsoDateTime = z.string().datetime({ offset: true });
+
+/** ISO 8601 dato på formen YYYY-MM-DD. */
+export const IsoDate = z.string().date();
+
+/**
+ * Confidence / usikkerhet i intervallet [0, 1].
+ * Ikke-forhandlelig: ALLE vurderinger i systemet skal bære et confidence-tall.
+ */
+export const Confidence = z
+  .number()
+  .min(0)
+  .max(1)
+  .describe("Confidence/usikkerhet i intervallet 0–1");
+
+export type Id = z.infer<typeof Id>;
+export type Slug = z.infer<typeof Slug>;
+export type IsoDateTime = z.infer<typeof IsoDateTime>;
+export type IsoDate = z.infer<typeof IsoDate>;
+export type Confidence = z.infer<typeof Confidence>;

@@ -1,2 +1,65 @@
-# etisk-mat
-En avansert matlagings-app som gjør det enklere å lage sunn, god og etisk mat
+# Etisk Mat
+
+En avansert matlagings-app som gjør det enklere å lage sunn, god og etisk mat.
+
+Dette repoet er **grunnmuren** for en norsk, kildebelagt oppskriftsplattform drevet av
+KI-agenter. Plattformen skal samle matoppskrifter, standardisere dem til norsk bokmål og
+norske enheter, bygge en ingrediensdatabase, og etter hvert beregne forklarbare skårer for
+helse, miljø, dyrevelferd, etikk, pris, tilgjengelighet og nytelse.
+
+> **Status:** Tidlig versjon. Alle skårer er **eksempeldata** og representerer ingen reelle
+> vurderinger. Se [`docs/scoring/principles.md`](docs/scoring/principles.md).
+
+## Hva prosjektet er
+
+- Kildebelagt: ingenting publiseres uten dokumentert kilde (provenance).
+- Standardisert: norsk bokmål, og visningsenheter `g`, `ml`, `ts`, `ss`.
+- Forklarbart: alle skårer er versjonerte, bærer confidence og har en forklaring.
+- Agent-drevet: data produseres av agenter og **valideres mot schema før lagring**.
+
+## Struktur
+
+Monorepo med pnpm workspace:
+
+| Sti | Innhold |
+| --- | --- |
+| `apps/web` | Next.js (App Router) – brukerflate |
+| `apps/worker` | Plassholder for planlagte Inngest-workflows (ingen tilkobling ennå) |
+| `packages/domain` | Zod-domenemodeller (kilde til sannhet for datakontrakter) |
+| `packages/scoring` | Versjonerte skåringsfunksjoner (placeholder i v1) |
+| `packages/validation` | Validering av data mot domeneskjemaer |
+| `packages/prompts` | Versjonerte agent-prompter (bygger kun tekst) |
+| `packages/ui` | Delte presentasjonskomponenter |
+| `docs/` | Visjon, arkitektur, kildepolicy, skåringsprinsipper og ADR-er |
+
+## Kom i gang
+
+Krever Node 22 og pnpm.
+
+```bash
+pnpm install
+pnpm dev        # kjører web-appen (apps/web)
+pnpm lint       # ESLint for hele repoet
+pnpm typecheck  # tsc --noEmit per pakke
+pnpm test       # Vitest
+```
+
+## Hvordan agenter skal arbeide
+
+1. Hent data kun fra **godkjente kilder** (se [`docs/source-policy`](docs/source-policy/initial-source-policy.md)). Ingen fri crawling.
+2. Produser output som JSON og ta vare på `SourceMetadata` for alt.
+3. **Valider mot riktig domeneskjema før lagring** (`packages/validation`).
+4. Sett `confidence` og knytt `EvidenceItem` til kilder.
+5. Merk uferdige/eksempeldata tydelig (`isExampleData`).
+
+Permanente instruksjoner for KI-økter ligger i [`CLAUDE.md`](CLAUDE.md).
+
+## Bevisst ikke implementert ennå
+
+- Database/persistens (Supabase/Postgres er planlagt, ikke koblet til).
+- Bakgrunnskjøring (Inngest er planlagt; `apps/worker` er kun plassholder).
+- Reelle skåringsformler (kun versjonerte placeholdere).
+- Datainnhenting/standardisering i praksis (ingen scraping, ingen API-kall).
+- Autentisering, søk, bilder og deploy-oppsett.
+
+Se [`TODO.md`](TODO.md) for veikart og neste steg.

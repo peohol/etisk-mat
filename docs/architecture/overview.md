@@ -1,0 +1,61 @@
+# Arkitektur – oversikt
+
+## Mål
+
+En trygg, ryddig og utvidbar grunnmur. Datakontrakter er sentrale: domenemodellene i
+`packages/domain` er kilde til sannhet, og alt annet bygger på dem.
+
+## Monorepo
+
+pnpm workspace med to apper og fem pakker:
+
+```
+apps/web        Next.js (App Router) – brukerflate
+apps/worker     Plassholder for planlagte Inngest-workflows
+packages/domain      Zod-domenemodeller + utledede typer + enheter
+packages/scoring     Versjonerte skåringsfunksjoner (placeholder)
+packages/validation  Validering mot domeneskjemaer (før lagring)
+packages/prompts     Versjonerte agent-prompter (kun tekst)
+packages/ui          Delte presentasjonskomponenter
+```
+
+Interne pakker eksporterer TypeScript-kilde (`./src/index.ts`). Web-appen kompilerer dem
+via `transpilePackages`. Dette unngår et eget byggesteg i v1 og holder oppsettet enkelt.
+
+## Planlagt dataflyt
+
+Flyten under er **planlagt**; kun datakontraktene og placeholder-logikken finnes i v1.
+
+```
+Godkjent kilde
+   -> (agent) standardisering til nb-NO + kanoniske enheter   [prompts]
+   -> validering mot Recipe/Ingredient-skjema                 [validation + domain]
+   -> lagring                                                 [Supabase/Postgres – planlagt]
+   -> (agent) innhenting av EvidenceItem med kilde            [prompts]
+   -> versjonert, forklarbar skåring fra grunndata            [scoring]
+   -> visning                                                 [web + ui]
+```
+
+Orkestrering er tenkt kjørt som Inngest-workflows i `apps/worker`.
+
+## Teknologivalg (planlagt stack)
+
+- **Next.js + TypeScript (strict) + Tailwind** for web.
+- **Zod** for datakontrakter og validering.
+- **Supabase/Postgres** som planlagt backend (ikke koblet til i v1).
+- **Inngest** som planlagt workflow-system (ikke koblet til i v1).
+- **Vercel** som planlagt deployplattform.
+- **GitHub Actions** for CI (lint, typecheck, test).
+
+## Grenser og invarianter
+
+- Domenemodeller endres kun i `packages/domain`.
+- Ingen lagring uten validering mot et domeneskjema.
+- Ingen publisering uten `SourceMetadata`.
+- Skåringsformler er versjonerte; oppskriftsskår beregnes fra grunndata.
+- Visningsenheter begrenses til `g`, `ml`, `ts`, `ss`; intern beregning på kanoniske enheter.
+
+## Bevisst utelatt i v1
+
+Database, auth, faktisk Inngest-kjøring, datainnhenting, reelle skåringsformler, søk,
+bilder og deploy-konfigurasjon. Se `TODO.md`.

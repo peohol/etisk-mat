@@ -1,0 +1,81 @@
+import { Ingredient, IngredientAlias } from "@etisk-mat/domain";
+
+// VIKTIG: Dette er eksempeldata for demonstrasjon. Data valideres mot
+// domeneskjemaet ved innlasting, akkurat som ekte data skal gjøre.
+
+const TIMESTAMP = "2026-06-06T00:00:00.000Z";
+
+const rawIngredients = [
+  {
+    id: "ing-havregryn",
+    canonicalName: "Havregryn",
+    slug: "havregryn",
+    category: "korn",
+    description: "Valsede havregryn. Eksempeldata.",
+    evidenceIds: [],
+    createdAt: TIMESTAMP,
+    updatedAt: TIMESTAMP,
+  },
+  {
+    id: "ing-gulrot",
+    canonicalName: "Gulrot",
+    slug: "gulrot",
+    category: "grønnsak",
+    description: "Frisk gulrot. Eksempeldata.",
+    evidenceIds: [],
+    createdAt: TIMESTAMP,
+    updatedAt: TIMESTAMP,
+  },
+  {
+    id: "ing-rode-linser",
+    canonicalName: "Røde linser",
+    slug: "rode-linser",
+    category: "belgfrukt",
+    description: "Tørkede røde linser. Eksempeldata.",
+    evidenceIds: [],
+    createdAt: TIMESTAMP,
+    updatedAt: TIMESTAMP,
+  },
+  {
+    id: "ing-rapsolje",
+    canonicalName: "Rapsolje",
+    slug: "rapsolje",
+    category: "fett_olje",
+    densityGramPerMl: 0.92,
+    description: "Raffinert rapsolje. Eksempeldata.",
+    evidenceIds: [],
+    createdAt: TIMESTAMP,
+    updatedAt: TIMESTAMP,
+  },
+  {
+    id: "ing-egg",
+    canonicalName: "Egg",
+    slug: "egg",
+    category: "egg",
+    description: "Hønseegg. Eksempeldata. Oppgis i gram siden stk ikke er en tillatt visningsenhet i v1.",
+    evidenceIds: [],
+    createdAt: TIMESTAMP,
+    updatedAt: TIMESTAMP,
+  },
+];
+
+export const ingredients: Ingredient[] = rawIngredients.map((raw) => Ingredient.parse(raw));
+
+const rawAliases = [
+  { id: "alias-havreflak", ingredientId: "ing-havregryn", alias: "Havreflak", locale: "nb-NO" },
+  { id: "alias-gulrotter", ingredientId: "ing-gulrot", alias: "Gulrøtter", locale: "nb-NO" },
+  {
+    id: "alias-splittlinser",
+    ingredientId: "ing-rode-linser",
+    alias: "Røde splittlinser",
+    locale: "nb-NO",
+  },
+];
+
+export const ingredientAliases: IngredientAlias[] = rawAliases.map((raw) =>
+  IngredientAlias.parse(raw),
+);
+
+export function aliasesFor(ingredientId: string): IngredientAlias[] {
+  return ingredientAliases.filter((alias) => alias.ingredientId === ingredientId);
+}

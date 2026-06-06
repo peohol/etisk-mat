@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { Recipe } from "./recipe";
+
+const validRecipe = {
+  id: "recipe-test",
+  title: "Testoppskrift",
+  slug: "testoppskrift",
+  servings: 2,
+  ingredients: [
+    {
+      ingredientId: "ing-1",
+      displayQuantity: 100,
+      displayUnit: "g",
+      canonicalQuantity: 100,
+      canonicalUnit: "g",
+    },
+  ],
+  steps: ["Bland alt sammen."],
+  source: {
+    id: "src-1",
+    sourceType: "manual_entry",
+    title: "Testkilde",
+    retrievedAt: "2026-06-01T00:00:00.000Z",
+  },
+  createdAt: "2026-06-01T00:00:00.000Z",
+  updatedAt: "2026-06-01T00:00:00.000Z",
+};
+
+describe("Recipe-skjema", () => {
+  it("godtar en gyldig oppskrift med kilde", () => {
+    const parsed = Recipe.parse(validRecipe);
+    expect(parsed.source.title).toBe("Testkilde");
+    // Defaults skal fylles inn.
+    expect(parsed.scores).toEqual([]);
+    expect(parsed.tags).toEqual([]);
+  });
+
+  it("avviser oppskrift uten kilde (provenance er påkrevd)", () => {
+    const withoutSource: Record<string, unknown> = { ...validRecipe };
+    delete withoutSource.source;
+    expect(() => Recipe.parse(withoutSource)).toThrow();
+  });
+
+  it("avviser ikke-tillatt visningsenhet", () => {
+    const bad = {
+      ...validRecipe,
+      ingredients: [
+        {
+          ingredientId: "ing-1",
+          displayQuantity: 1,
+          displayUnit: "dl",
+          canonicalQuantity: 100,
+          canonicalUnit: "ml",
+        },
+      ],
+    };
+    expect(() => Recipe.parse(bad)).toThrow();
+  });
+});

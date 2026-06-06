@@ -1,0 +1,45 @@
+import { z } from "zod";
+import { Id, IsoDateTime, Slug } from "./common";
+import { CanonicalUnit, DisplayUnit } from "./units";
+import { SourceMetadata } from "./source";
+import { Score } from "./score";
+
+/**
+ * En ingrediens slik den brukes i en oppskrift.
+ * Visningsmengden holdes i tillatt visningsenhet (g/ml/ts/ss), mens kanonisk
+ * mengde (g/ml) brukes til all intern beregning.
+ */
+export const RecipeIngredient = z.object({
+  ingredientId: Id,
+  displayQuantity: z.number().positive(),
+  displayUnit: DisplayUnit,
+  canonicalQuantity: z.number().positive(),
+  canonicalUnit: CanonicalUnit,
+  /** Tilberedningsnotat, f.eks. "finhakket". Norsk bokmål. */
+  note: z.string().min(1).optional(),
+  optional: z.boolean().default(false),
+});
+export type RecipeIngredient = z.infer<typeof RecipeIngredient>;
+
+export const Recipe = z.object({
+  id: Id,
+  /** Tittel på norsk bokmål. */
+  title: z.string().min(1),
+  slug: Slug,
+  description: z.string().optional(),
+  servings: z.number().int().positive(),
+  ingredients: z.array(RecipeIngredient).min(1),
+  /** Fremgangsmåte, ett steg per element. Norsk bokmål. */
+  steps: z.array(z.string().min(1)).min(1),
+  /** Ikke-forhandlelig: provenance er PÅKREVD. Ingen oppskrift uten kilde. */
+  source: SourceMetadata,
+  /**
+   * Oppskriftsnivåskårer. Skal beregnes fra underliggende data,
+   * ikke som naivt gjennomsnitt av ferdige ingrediensskårer.
+   */
+  scores: z.array(Score).default([]),
+  tags: z.array(z.string().min(1)).default([]),
+  createdAt: IsoDateTime,
+  updatedAt: IsoDateTime,
+});
+export type Recipe = z.infer<typeof Recipe>;

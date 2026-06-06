@@ -1,0 +1,20 @@
+{
+  "name": "@etisk-mat/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@etisk-mat/domain": "workspace:*",
+    "@etisk-mat/prompts": "workspace:*",
+    "@etisk-mat/scoring": "workspace:*",
+    "@etisk-mat/validation": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
