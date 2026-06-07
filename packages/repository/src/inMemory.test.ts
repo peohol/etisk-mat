@@ -29,6 +29,24 @@ describe("InMemoryRepository – validering ved lagring", () => {
     expect(await repo.list()).toHaveLength(1);
   });
 
+  it("isolerer lagret tilstand fra mutasjon via returnerte referanser", async () => {
+    const repo = new InMemoryRepository(Ingredient, { name: "Ingredient" });
+    const saved = await repo.save(makeIngredient({ evidenceIds: ["ev-1"] }));
+
+    // Muter den returnerte verdien direkte.
+    saved.evidenceIds.length = 0;
+    saved.canonicalName = "Endret utenfra";
+
+    const reloaded = await repo.getById("ing-1");
+    expect(reloaded.evidenceIds).toEqual(["ev-1"]);
+    expect(reloaded.canonicalName).toBe("Havregryn");
+
+    // En verdi hentet via list() skal heller ikke kunne endre lageret.
+    const [fromList] = await repo.list();
+    fromList!.canonicalName = "Endret igjen";
+    expect((await repo.getById("ing-1")).canonicalName).toBe("Havregryn");
+  });
+
   it("avviser ugyldige data med RepositoryValidationError og lagrer ingenting", async () => {
     const repo = new InMemoryRepository(Ingredient, { name: "Ingredient" });
     await expect(repo.save({ id: "x", canonicalName: "" })).rejects.toBeInstanceOf(

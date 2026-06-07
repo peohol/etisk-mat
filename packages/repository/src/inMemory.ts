@@ -55,25 +55,34 @@ export class InMemoryRepository<TSchema extends z.ZodTypeAny>
     return result.data;
   }
 
+  /**
+   * Lager en dyp kopi. Lagret tilstand isoleres fra kallere, slik at en
+   * returnert verdi ikke kan muteres til å endre det lagrede (uten ny validering).
+   */
+  private clone(entity: z.infer<TSchema>): z.infer<TSchema> {
+    return structuredClone(entity);
+  }
+
   async save(input: unknown): Promise<z.infer<TSchema>> {
     const entity = this.parse(input);
     const id = this.getId(entity);
     if (this.store.has(id)) {
       throw new DuplicateEntityError(this.name, id);
     }
-    this.store.set(id, entity);
-    return entity;
+    this.store.set(id, this.clone(entity));
+    return this.clone(entity);
   }
 
   async upsert(input: unknown): Promise<z.infer<TSchema>> {
     const entity = this.parse(input);
     const id = this.getId(entity);
-    this.store.set(id, entity);
-    return entity;
+    this.store.set(id, this.clone(entity));
+    return this.clone(entity);
   }
 
   async findById(id: string): Promise<z.infer<TSchema> | null> {
-    return this.store.get(id) ?? null;
+    const found = this.store.get(id);
+    return found === undefined ? null : this.clone(found);
   }
 
   async getById(id: string): Promise<z.infer<TSchema>> {
@@ -81,11 +90,11 @@ export class InMemoryRepository<TSchema extends z.ZodTypeAny>
     if (found === undefined) {
       throw new EntityNotFoundError(this.name, id);
     }
-    return found;
+    return this.clone(found);
   }
 
   async list(): Promise<z.infer<TSchema>[]> {
-    return [...this.store.values()];
+    return [...this.store.values()].map((entity) => this.clone(entity));
   }
 
   async delete(id: string): Promise<void> {
