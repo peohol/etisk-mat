@@ -22,6 +22,8 @@ strukturen.
    `ScoreExplanation`, `PromptVersionRef`) lagres som `jsonb`.
 6. **Invarianter speiles der det er praktisk.** Enkle invarianter blir `CHECK`; invarianter
    som spenner over flere tabeller håndheves i repository-laget (dokumentert per tabell).
+   Bruk `cardinality(arr) > 0` for "ikke tom"-sjekker: `array_length(arr, 1)` gir `NULL` på
+   tom array, og en `CHECK` avviser bare `FALSE` (ikke `NULL`).
 
 ## Konvensjoner
 
@@ -63,7 +65,7 @@ create table source_records (
   -- Speiler Zod-refine: approved krever lisens + konkret allowedUse + minst én dimensjon.
   constraint source_records_approved_requires_assessment check (
     approval_status <> 'approved'
-    or (license is not null and allowed_use <> 'unknown' and array_length(allowed_for_dimensions, 1) >= 1)
+    or (license is not null and allowed_use <> 'unknown' and cardinality(allowed_for_dimensions) > 0)
   )
 );
 ```
@@ -325,8 +327,10 @@ create table attribute_provenance (
   created_at timestamptz not null,
   notes text,
   -- Speiler Zod-refine: minst ett bevis eller én kilde.
+  -- Merk: cardinality() gir 0 på tom array; array_length(arr,1) gir NULL og fanges
+  -- ikke av CHECK (som bare avviser FALSE).
   constraint attribute_provenance_requires_backing check (
-    array_length(evidence_ids, 1) >= 1 or array_length(source_ids, 1) >= 1
+    cardinality(evidence_ids) >= 1 or cardinality(source_ids) >= 1
   )
 );
 ```
