@@ -18,15 +18,16 @@ import type { AttributeProvenance, Ingredient, Recipe } from "@etisk-mat/domain"
  * - `stk`→`ml` → `densityGramPerMl` PLUSS den eksplisitte stk→volum-mengden (`canonicalQuantity`),
  *   siden `stk`-mengden ikke er deterministisk.
  *
- * Et faktatall regnes som dekket bare når BÅDE den underliggende verdien finnes (mass-laget kan ikke
- * regne uten – f.eks. `ingredient.densityGramPerMl` for en `ml`-linje) OG det finnes en
+ * Et faktatall regnes som dekket bare når den underliggende verdien finnes (mass-laget kan ikke regne
+ * uten – f.eks. `ingredient.densityGramPerMl` for en `ml`-linje) OG det finnes en
  * `AttributeProvenance`-post for attributtet. En provenance-post uten at verdien er satt gir ikke
- * beregnbar masse, og regnes derfor ikke som dekkende (unngår falsk positiv publiserbarhet).
+ * beregnbar masse, og regnes derfor ikke som dekkende (unngår falsk positiv publiserbarhet). Hvis
+ * provenance-posten selv bærer en `value`, må den dessuten stemme med entitetsverdien (innenfor en
+ * liten toleranse) – ellers regnes faktatallet som udekket (value-konsistens).
  *
  * Avgrensning (v1): dekker bare MASSE-faktatall (`densityGramPerMl`, `gramPerPiece`, eksplisitt
  * `stk`-`canonicalQuantity`). Dekning av næringsverdier / kildegodkjenning (approved `SourceRecord`)
- * er en separat, senere hjelper. Sjekken verifiserer ikke value-KONSISTENS (at provenance-verdien er
- * lik entitetsverdien) eller at confidence er over en terskel (terskler er utsatt, ADR 0021).
+ * er en separat, senere hjelper. Confidence-terskel sjekkes ikke (terskler er utsatt, ADR 0021).
  * `publishable` her betyr «alle masse-faktatall er dekket»; et fullt publiseringslag må i tillegg
  * sjekke nærings-/kildedekning.
  */
@@ -55,6 +56,12 @@ export interface AcceptableProvenance extends AttributeRef {
    * gir ikke beregnbar masse, og regnes derfor ikke som dekkende.
    */
   valuePresent: boolean;
+  /**
+   * Entitets-/linjeverdien mass-laget bruker (når den finnes). Hvis en matchende
+   * `AttributeProvenance` selv bærer en `value`, må den stemme med denne (value-konsistens),
+   * ellers regnes faktatallet som udekket.
+   */
+  expectedValue?: number;
 }
 
 /** Ett masse-bestemmende faktatall som en linje krever provenance for. */
@@ -101,9 +108,18 @@ export interface MassProvenanceCoverageResult {
   caveats: string[];
 }
 
-/** Kollisjonsfri nøkkel for tilstedeværelses-oppslag av en attributt-post (JSON-tuppel). */
+/** Kollisjonsfri nøkkel for oppslag av en attributt-post (JSON-tuppel). */
 function provenanceKey(subjectType: string, subjectId: string, attribute: string): string {
   return JSON.stringify([subjectType, subjectId, attribute]);
+}
+
+/** Relativ/absolutt toleranse for value-konsistens (robust for både små og store tall). */
+const VALUE_TOLERANCE = 1e-6;
+
+/** Er en provenance-verdi konsistent med entitetsverdien (innenfor toleranse)? */
+function valuesMatch(provenanceValue: number, expected: number | undefined): boolean {
+  if (expected === undefined) return true; // ingenting å sammenligne mot
+  return Math.abs(provenanceValue - expected) <= VALUE_TOLERANCE * Math.max(1, Math.abs(expected));
 }
 
 /**
@@ -115,13 +131,21 @@ export function assessMassProvenanceCoverage(
 ): MassProvenanceCoverageResult {
   const { recipe, ingredientsById, attributeProvenance } = input;
 
-  const present = new Set<string>();
+  const byKey = new Map<string, AttributeProvenance[]>();
   for (const ap of attributeProvenance) {
-    present.add(provenanceKey(ap.subjectType, ap.subjectId, ap.attribute));
+    const key = provenanceKey(ap.subjectType, ap.subjectId, ap.attribute);
+    const list = byKey.get(key) ?? [];
+    list.push(ap);
+    byKey.set(key, list);
   }
-  // Et faktatall er dekket bare når verdien finnes OG en provenance-post finnes.
-  const sourceCovers = (a: AcceptableProvenance): boolean =>
-    a.valuePresent && present.has(provenanceKey(a.subjectType, a.subjectId, a.attribute));
+  // Dekket når verdien finnes, en provenance-post finnes, og – hvis posten selv bærer en `value` –
+  // den stemmer med entitetsverdien (value-konsistens innenfor toleranse).
+  const sourceCovers = (a: AcceptableProvenance): boolean => {
+    if (!a.valuePresent) return false;
+    const matches = byKey.get(provenanceKey(a.subjectType, a.subjectId, a.attribute));
+    if (matches === undefined) return false;
+    return matches.some((ap) => ap.value === undefined || valuesMatch(ap.value, a.expectedValue));
+  };
 
   const perLine: LineMassProvenanceStatus[] = recipe.ingredients.map((line, index) => {
     const ingredient = ingredientsById.get(line.ingredientId);
@@ -144,6 +168,7 @@ export function assessMassProvenanceCoverage(
       subjectId: recipe.id,
       attribute: recipeLineCanonicalQuantityAttribute(index),
       valuePresent: true,
+      expectedValue: line.canonicalQuantity,
     };
 
     if (line.canonicalUnit === "ml") {
@@ -156,6 +181,7 @@ export function assessMassProvenanceCoverage(
             subjectId: ingredient.id,
             attribute: "densityGramPerMl",
             valuePresent: ingredient.densityGramPerMl !== undefined,
+            expectedValue: ingredient.densityGramPerMl,
           },
         ],
         covered: false,
@@ -178,6 +204,7 @@ export function assessMassProvenanceCoverage(
             subjectId: ingredient.id,
             attribute: "gramPerPiece",
             valuePresent: ingredient.gramPerPiece !== undefined,
+            expectedValue: ingredient.gramPerPiece,
           },
           lineQuantitySource,
         ],
@@ -209,7 +236,7 @@ export function assessMassProvenanceCoverage(
 
   const caveats: string[] = [
     "Provenance-dekning for masse-faktatall (densityGramPerMl/gramPerPiece/eksplisitt stk-canonicalQuantity). " +
-      "Krever at verdien finnes OG har en AttributeProvenance-post; value-konsistens og confidence-terskel sjekkes ikke (ADR 0022).",
+      "Krever at verdien finnes OG har en AttributeProvenance-post (value-konsistens når posten bærer en value); confidence-terskel sjekkes ikke (ADR 0022).",
   ];
   for (const l of uncovered) {
     if (l.unknownIngredient) {
