@@ -300,8 +300,9 @@ create table recipe_ingredients (
 ```
 
 ### scores
-Speiler `Score`. Domenet har ingen egen `id` → databasen legger til surrogatnøkkel.
-`subject_*` er polymorf. `explanation` lagres som `jsonb`.
+Speiler `Score`. **Implementert** i Fase 8B-2C-ii-b. Domenet har ingen egen `id`; repository-laget
+pakker Score i en `ScoreRecord` (`{ id, score, provenanceRunId? }`) – se ADR 0017. `subject_*` er
+polymorf (ingen FK på `subject_id`). `explanation` lagres som `jsonb`; `provenance_run_id` er valgfri FK.
 
 ```sql
 create table scores (

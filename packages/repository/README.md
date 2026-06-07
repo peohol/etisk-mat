@@ -95,9 +95,16 @@ outputs + kilde-/bevis-referanser) **atomisk** via transaksjonell RPC:
   Zod-invariantene (succeeded ⇒ outputHash; output lagret ⇒ validated) håndheves før DB.
   Steg-rekkefølge bevares.
 
-### Gjenstår (Fase 8B-2C-ii-b)
+## Supabase (Fase 8B-2C-ii-b: Score)
 
-`scores` og `attribute_provenance`, samt `provenanceRunId`-kobling inn i entiteter.
+`SupabaseScoreRepository` lagrer skårer via `ScoreRecord` (`{ id, score, provenanceRunId? }`),
+siden domenets `Score` ikke har egen id (se ADR 0017). UUID-policy på `id`/`subjectId`/
+`provenanceRunId`; `provenanceRunId` sjekkes mot eksisterende kjøring; `subjectId` er polymorf
+(kun UUID-format). Én tabell – ingen RPC.
+
+### Gjenstår
+
+`attribute_provenance`, samt `provenanceRunId`-kobling inn i `Recipe`/`Ingredient`/`EvidenceItem`.
 
 ## Status og avgrensninger
 

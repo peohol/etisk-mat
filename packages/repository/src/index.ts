@@ -92,3 +92,12 @@ export type {
   ProvenanceRunWrite,
   ProvenanceRunRowStore,
 } from "./supabase/provenanceRunRow";
+
+// Supabase-backet Score-repository (Fase 8B-2C-ii-b).
+export { SupabaseScoreRepository } from "./supabase/scoreRepository";
+export {
+  createSupabaseScoreStore,
+  createSupabaseScoreReferenceChecker,
+} from "./supabase/scoreStore";
+export { ScoreRecord, toScoreRow, fromScoreRow } from "./supabase/scoreRow";
+export type { ScoreRow, ScoreRowStore, ScoreReferenceChecker } from "./supabase/scoreRow";
