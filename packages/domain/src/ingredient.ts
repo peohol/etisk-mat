@@ -65,6 +65,8 @@ export const Ingredient = z.object({
   description: z.string().optional(),
   /** EvidenceItem-id-er som underbygger data om ingrediensen. */
   evidenceIds: z.array(Id).default([]),
+  /** Hvilken pipeline-kjøring som produserte/oppdaterte ingrediensen (valgfri kobling). */
+  provenanceRunId: Id.optional(),
   /** Livssyklus. `published` krever minst ett bevis (kilde). */
   status: LifecycleStatus.default("draft"),
   /** Markerer eksempel-/placeholderdata på entitetsnivå. */

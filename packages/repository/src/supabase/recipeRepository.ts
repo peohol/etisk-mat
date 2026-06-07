@@ -21,6 +21,10 @@ import { fromSourceSnapshotRow, type SourceSnapshotRowStore } from "./sourceSnap
 import { createSupabaseSourceSnapshotStore } from "./sourceSnapshotStore";
 import { createSupabaseSourceRecordStore } from "./sourceRecordStore";
 import { createReferenceChecker, type ReferenceChecker } from "./referenceChecker";
+import {
+  createSupabaseProvenanceRunReferenceChecker,
+  type ProvenanceRunReferenceChecker,
+} from "./provenanceRunReferenceChecker";
 
 const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
   context: { environment: "production" },
@@ -43,6 +47,7 @@ export class SupabaseRecipeRepository implements Repository<Recipe> {
   private readonly store: RecipeRowStore;
   private readonly snapshots: SourceSnapshotRowStore;
   private readonly references: ReferenceChecker;
+  private readonly provenanceRuns: ProvenanceRunReferenceChecker;
   private readonly policy: ProductionRepositoryPolicy;
   private readonly name = "Recipe";
 
@@ -50,11 +55,13 @@ export class SupabaseRecipeRepository implements Repository<Recipe> {
     store: RecipeRowStore,
     snapshots: SourceSnapshotRowStore,
     references: ReferenceChecker,
+    provenanceRuns: ProvenanceRunReferenceChecker,
     options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
   ) {
     this.store = store;
     this.snapshots = snapshots;
     this.references = references;
+    this.provenanceRuns = provenanceRuns;
     const base =
       options.context.environment === "production" ? DEFAULT_PRODUCTION_POLICY : FIXTURE_POLICY;
     this.policy = { ...base, ...(options.production ?? {}) };
@@ -69,7 +76,13 @@ export class SupabaseRecipeRepository implements Repository<Recipe> {
       sourceRecords: createSupabaseSourceRecordStore(client),
       sourceSnapshots: snapshots,
     });
-    return new SupabaseRecipeRepository(createSupabaseRecipeStore(client), snapshots, references, options);
+    return new SupabaseRecipeRepository(
+      createSupabaseRecipeStore(client),
+      snapshots,
+      references,
+      createSupabaseProvenanceRunReferenceChecker(client),
+      options,
+    );
   }
 
   private assertIdPolicy(id: string, label: string): void {
@@ -93,6 +106,9 @@ export class SupabaseRecipeRepository implements Repository<Recipe> {
     for (const line of recipe.ingredients) {
       this.assertIdPolicy(line.ingredientId, "ingredientId");
     }
+    if (recipe.provenanceRunId !== undefined) {
+      this.assertIdPolicy(recipe.provenanceRunId, "provenanceRunId");
+    }
     // scores persisteres ikke i denne fasen.
     return { ...recipe, scores: [] };
   }
@@ -109,6 +125,14 @@ export class SupabaseRecipeRepository implements Repository<Recipe> {
     if (sourceRecordId !== null && !(await this.references.sourceRecordIsApproved(sourceRecordId))) {
       throw new RepositoryError(
         `Kilde-record "${sourceRecordId}" (fra lagret snapshot) er ikke 'approved'; oppskriften kan ikke lagres.`,
+      );
+    }
+    if (
+      recipe.provenanceRunId !== undefined &&
+      !(await this.provenanceRuns.provenanceRunExists(recipe.provenanceRunId))
+    ) {
+      throw new RepositoryError(
+        `ProvenanceRun "${recipe.provenanceRunId}" finnes ikke; oppskriften kan ikke lagres.`,
       );
     }
   }

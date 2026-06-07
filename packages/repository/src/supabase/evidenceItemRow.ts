@@ -18,6 +18,7 @@ export interface EvidenceItemRow {
   confidence: number;
   retrieved_at: string;
   notes: string | null;
+  provenance_run_id: string | null;
 }
 
 /** Lagringsuavhengig port for rad-I/O mot `evidence_items`. */
@@ -45,6 +46,7 @@ export function toEvidenceItemRow(evidence: EvidenceItem): EvidenceItemRow {
     confidence: evidence.confidence,
     retrieved_at: evidence.retrievedAt,
     notes: evidence.notes ?? null,
+    provenance_run_id: evidence.provenanceRunId ?? null,
   };
 }
 
@@ -67,5 +69,6 @@ export function fromEvidenceItemRow(row: EvidenceItemRow, source: SourceMetadata
     confidence: row.confidence,
     retrievedAt: row.retrieved_at,
     notes: row.notes ?? undefined,
+    provenanceRunId: row.provenance_run_id ?? undefined,
   });
 }

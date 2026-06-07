@@ -12,6 +12,10 @@ import {
 import type { Repository } from "../types";
 import { fromIngredientRow, toIngredientRow, type IngredientRowStore } from "./ingredientRow";
 import { createSupabaseIngredientStore } from "./ingredientStore";
+import {
+  createSupabaseProvenanceRunReferenceChecker,
+  type ProvenanceRunReferenceChecker,
+} from "./provenanceRunReferenceChecker";
 
 const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
   context: { environment: "production" },
@@ -21,16 +25,23 @@ const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
  * Repository for Ingredient, backet av `ingredients` (+ koblingstabellen `ingredient_evidence`).
  *
  * Kontrakt: `save`/`upsert` tar `unknown`, validerer mot Zod (inkl. "publisert krever bevis"),
- * håndhever UUID-policy på `id` og hver `evidenceId` (uuid-kolonner) før DB, og returnerer
- * domenetyper. `evidenceIds` lagres/les via koblingstabellen.
+ * håndhever UUID-policy på `id`, hver `evidenceId` og (hvis satt) `provenanceRunId` (uuid-kolonner)
+ * før DB, og returnerer domenetyper. `evidenceIds` lagres/les via koblingstabellen. Hvis
+ * `provenanceRunId` er satt, sjekkes at kjøringen finnes (via `ProvenanceRunReferenceChecker`).
  */
 export class SupabaseIngredientRepository implements Repository<Ingredient> {
   private readonly store: IngredientRowStore;
+  private readonly provenanceRuns: ProvenanceRunReferenceChecker;
   private readonly policy: ProductionRepositoryPolicy;
   private readonly name = "Ingredient";
 
-  constructor(store: IngredientRowStore, options: ProductionRepositoryOptions = DEFAULT_OPTIONS) {
+  constructor(
+    store: IngredientRowStore,
+    provenanceRuns: ProvenanceRunReferenceChecker,
+    options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
+  ) {
     this.store = store;
+    this.provenanceRuns = provenanceRuns;
     const base =
       options.context.environment === "production" ? DEFAULT_PRODUCTION_POLICY : FIXTURE_POLICY;
     this.policy = { ...base, ...(options.production ?? {}) };
@@ -40,7 +51,11 @@ export class SupabaseIngredientRepository implements Repository<Ingredient> {
     client: SupabaseClient,
     options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
   ): SupabaseIngredientRepository {
-    return new SupabaseIngredientRepository(createSupabaseIngredientStore(client), options);
+    return new SupabaseIngredientRepository(
+      createSupabaseIngredientStore(client),
+      createSupabaseProvenanceRunReferenceChecker(client),
+      options,
+    );
   }
 
   private assertIdPolicy(id: string, label: string): void {
@@ -63,17 +78,33 @@ export class SupabaseIngredientRepository implements Repository<Ingredient> {
     for (const evidenceId of evidenceIds) {
       this.assertIdPolicy(evidenceId, "evidenceId");
     }
+    if (ingredient.provenanceRunId !== undefined) {
+      this.assertIdPolicy(ingredient.provenanceRunId, "provenanceRunId");
+    }
     return { ...ingredient, evidenceIds };
+  }
+
+  private async checkReferences(ingredient: Ingredient): Promise<void> {
+    if (
+      ingredient.provenanceRunId !== undefined &&
+      !(await this.provenanceRuns.provenanceRunExists(ingredient.provenanceRunId))
+    ) {
+      throw new RepositoryError(
+        `ProvenanceRun "${ingredient.provenanceRunId}" finnes ikke; ingrediensen kan ikke lagres.`,
+      );
+    }
   }
 
   async save(input: unknown): Promise<Ingredient> {
     const ingredient = this.validateAndCheck(input);
+    await this.checkReferences(ingredient);
     await this.store.insert(toIngredientRow(ingredient), ingredient.evidenceIds);
     return ingredient;
   }
 
   async upsert(input: unknown): Promise<Ingredient> {
     const ingredient = this.validateAndCheck(input);
+    await this.checkReferences(ingredient);
     await this.store.upsert(toIngredientRow(ingredient), ingredient.evidenceIds);
     return ingredient;
   }

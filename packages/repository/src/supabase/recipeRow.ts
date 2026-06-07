@@ -12,6 +12,7 @@ export interface RecipeRow {
   status: string;
   is_example_data: boolean;
   tags: string[];
+  provenance_run_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -72,6 +73,7 @@ export function toRecipeRow(recipe: Recipe): RecipeRow {
     status: recipe.status,
     is_example_data: recipe.isExampleData,
     tags: recipe.tags,
+    provenance_run_id: recipe.provenanceRunId ?? null,
     created_at: recipe.createdAt,
     updated_at: recipe.updatedAt,
   };
@@ -105,6 +107,7 @@ export function fromRecipeRow(
     source,
     scores: [],
     tags: row.tags,
+    provenanceRunId: row.provenance_run_id ?? undefined,
     status: row.status,
     isExampleData: row.is_example_data,
     createdAt: row.created_at,

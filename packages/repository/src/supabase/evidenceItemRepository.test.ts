@@ -13,11 +13,13 @@ import {
   type SourceSnapshotRowStore,
 } from "./sourceSnapshotRow";
 import type { ReferenceChecker } from "./referenceChecker";
+import type { ProvenanceRunReferenceChecker } from "./provenanceRunReferenceChecker";
 import { DuplicateEntityError, RepositoryError, RepositoryValidationError } from "../errors";
 
 const EV_UUID = "33333333-3333-4333-8333-333333333333";
 const SNAP_UUID = "11111111-1111-4111-8111-111111111111";
 const RECORD_UUID = "22222222-2222-4222-8222-222222222222";
+const RUN_UUID = "99999999-9999-4999-8999-999999999999";
 const TS = "2026-06-07T00:00:00.000Z";
 
 class FakeEvidenceStore implements EvidenceItemRowStore {
@@ -75,6 +77,9 @@ const notApprovedChecker: ReferenceChecker = {
   sourceSnapshotExists: async () => true,
 };
 
+const provenanceExists: ProvenanceRunReferenceChecker = { provenanceRunExists: async () => true };
+const provenanceMissing: ProvenanceRunReferenceChecker = { provenanceRunExists: async () => false };
+
 function sourceInput(): Record<string, unknown> {
   return {
     id: SNAP_UUID,
@@ -100,6 +105,7 @@ function setup(
   checker: ReferenceChecker = approvingChecker,
   environment: "production" | "fixture" = "production",
   seedSnapshot = true,
+  provenanceRuns: ProvenanceRunReferenceChecker = provenanceExists,
 ) {
   const evidenceStore = new FakeEvidenceStore();
   const snapshotStore = new FakeSnapshotStore();
@@ -107,9 +113,13 @@ function setup(
     // Seed snapshotet slik at referansesjekk og lesing bruker det lagrede snapshotet.
     snapshotStore.rows.set(SNAP_UUID, toSourceSnapshotRow(SourceMetadata.parse(sourceInput())));
   }
-  const repo = new SupabaseEvidenceItemRepository(evidenceStore, snapshotStore, checker, {
-    context: { environment },
-  });
+  const repo = new SupabaseEvidenceItemRepository(
+    evidenceStore,
+    snapshotStore,
+    checker,
+    provenanceRuns,
+    { context: { environment } },
+  );
   return { evidenceStore, snapshotStore, repo };
 }
 
@@ -209,5 +219,36 @@ describe("SupabaseEvidenceItemRepository (fakes)", () => {
       repo.upsert(evidenceInput(EV_UUID, { source: badSource })),
     ).rejects.toBeInstanceOf(RepositoryError);
     expect(snapshotStore.selectByIdCalls).toBe(0);
+  });
+
+  it("lagrer EvidenceItem med provenanceRunId og leser det tilbake", async () => {
+    const { repo } = setup();
+    const saved = await repo.save(evidenceInput(EV_UUID, { provenanceRunId: RUN_UUID }));
+    expect(saved.provenanceRunId).toBe(RUN_UUID);
+    const loaded = await repo.getById(EV_UUID);
+    expect(loaded.provenanceRunId).toBe(RUN_UUID);
+    expect(loaded).toEqual(saved);
+  });
+
+  it("tillater utelatt provenanceRunId", async () => {
+    const { repo } = setup();
+    const saved = await repo.save(evidenceInput(EV_UUID));
+    expect(saved.provenanceRunId).toBeUndefined();
+  });
+
+  it("avviser ikke-UUID provenanceRunId før DB", async () => {
+    const { repo, evidenceStore } = setup();
+    await expect(
+      repo.save(evidenceInput(EV_UUID, { provenanceRunId: "run-1" })),
+    ).rejects.toBeInstanceOf(RepositoryError);
+    expect(evidenceStore.rows.size).toBe(0);
+  });
+
+  it("avviser provenanceRunId som ikke finnes", async () => {
+    const { repo, evidenceStore } = setup(approvingChecker, "production", true, provenanceMissing);
+    await expect(
+      repo.save(evidenceInput(EV_UUID, { provenanceRunId: RUN_UUID })),
+    ).rejects.toBeInstanceOf(RepositoryError);
+    expect(evidenceStore.rows.size).toBe(0);
   });
 });

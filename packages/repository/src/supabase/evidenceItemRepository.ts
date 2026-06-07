@@ -20,6 +20,10 @@ import { fromSourceSnapshotRow, type SourceSnapshotRowStore } from "./sourceSnap
 import { createSupabaseSourceSnapshotStore } from "./sourceSnapshotStore";
 import { createSupabaseSourceRecordStore } from "./sourceRecordStore";
 import { createReferenceChecker, type ReferenceChecker } from "./referenceChecker";
+import {
+  createSupabaseProvenanceRunReferenceChecker,
+  type ProvenanceRunReferenceChecker,
+} from "./provenanceRunReferenceChecker";
 
 const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
   context: { environment: "production" },
@@ -39,6 +43,7 @@ export class SupabaseEvidenceItemRepository implements Repository<EvidenceItem> 
   private readonly store: EvidenceItemRowStore;
   private readonly snapshots: SourceSnapshotRowStore;
   private readonly references: ReferenceChecker;
+  private readonly provenanceRuns: ProvenanceRunReferenceChecker;
   private readonly policy: ProductionRepositoryPolicy;
   private readonly name = "EvidenceItem";
 
@@ -46,11 +51,13 @@ export class SupabaseEvidenceItemRepository implements Repository<EvidenceItem> 
     store: EvidenceItemRowStore,
     snapshots: SourceSnapshotRowStore,
     references: ReferenceChecker,
+    provenanceRuns: ProvenanceRunReferenceChecker,
     options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
   ) {
     this.store = store;
     this.snapshots = snapshots;
     this.references = references;
+    this.provenanceRuns = provenanceRuns;
     const base =
       options.context.environment === "production" ? DEFAULT_PRODUCTION_POLICY : FIXTURE_POLICY;
     this.policy = { ...base, ...(options.production ?? {}) };
@@ -69,6 +76,7 @@ export class SupabaseEvidenceItemRepository implements Repository<EvidenceItem> 
       createSupabaseEvidenceItemStore(client),
       snapshots,
       references,
+      createSupabaseProvenanceRunReferenceChecker(client),
       options,
     );
   }
@@ -94,6 +102,9 @@ export class SupabaseEvidenceItemRepository implements Repository<EvidenceItem> 
     if (evidence.subjectId !== undefined) {
       this.assertIdPolicy(evidence.subjectId, "subjectId");
     }
+    if (evidence.provenanceRunId !== undefined) {
+      this.assertIdPolicy(evidence.provenanceRunId, "provenanceRunId");
+    }
     return evidence;
   }
 
@@ -111,6 +122,14 @@ export class SupabaseEvidenceItemRepository implements Repository<EvidenceItem> 
     if (sourceRecordId !== null && !(await this.references.sourceRecordIsApproved(sourceRecordId))) {
       throw new RepositoryError(
         `Kilde-record "${sourceRecordId}" (fra lagret snapshot) er ikke 'approved'; EvidenceItem kan ikke lagres.`,
+      );
+    }
+    if (
+      evidence.provenanceRunId !== undefined &&
+      !(await this.provenanceRuns.provenanceRunExists(evidence.provenanceRunId))
+    ) {
+      throw new RepositoryError(
+        `ProvenanceRun "${evidence.provenanceRunId}" finnes ikke; EvidenceItem kan ikke lagres.`,
       );
     }
   }

@@ -116,9 +116,16 @@ siden domenets `Score` ikke har egen id (se ADR 0017). UUID-policy på `id`/`sub
 - Zod-refinen «minst ett bevis eller én kilde» håndheves før DB. Skriving er **atomisk** via
   transaksjonell RPC (`insert_attribute_provenance` / `upsert_attribute_provenance`).
 
-### Gjenstår
+## Supabase (Fase 8B-2C-ii-d: provenanceRunId på produserte entiteter)
 
-`provenanceRunId`-kobling inn i `Recipe`/`Ingredient`/`EvidenceItem` (krever domeneendring).
+`Ingredient`, `Recipe` og `EvidenceItem` fikk et **valgfritt** `provenanceRunId` (se ADR 0019),
+slik at produserte entiteter kan spores til kjøringen som lagde dem – uten å bli obligatorisk ennå:
+
+- Mapping kobler `provenanceRunId` ↔ `provenance_run_id` (nullable kolonne på `ingredients`,
+  `recipes`, `evidence_items`). Ingrediens-/oppskrift-RPC-ene er oppdatert til å sette kolonnen.
+- Repositoryene håndhever UUID-policy på `provenanceRunId` (når satt) før DB og sjekker at
+  kjøringen finnes via en liten, delt `ProvenanceRunReferenceChecker` (`provenanceRunExists`).
+  `undefined` er fortsatt tillatt. Eksisterende kontrakter/read-id-guards er uendret.
 
 ## Status og avgrensninger
 
