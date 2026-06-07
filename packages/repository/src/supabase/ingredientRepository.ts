@@ -58,11 +58,12 @@ export class SupabaseIngredientRepository implements Repository<Ingredient> {
     }
     const ingredient = result.data;
     this.assertIdPolicy(ingredient.id, "Id");
-    // evidenceIds lagres som uuid-er i ingredient_evidence.
-    for (const evidenceId of ingredient.evidenceIds) {
+    // evidenceIds behandles som et sett (duplikater har ingen domeneverdi) og lagres som uuid-er.
+    const evidenceIds = [...new Set(ingredient.evidenceIds)];
+    for (const evidenceId of evidenceIds) {
       this.assertIdPolicy(evidenceId, "evidenceId");
     }
-    return ingredient;
+    return { ...ingredient, evidenceIds };
   }
 
   async save(input: unknown): Promise<Ingredient> {

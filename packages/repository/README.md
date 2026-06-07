@@ -70,7 +70,8 @@ og `SupabaseIngredientAliasRepository` (tabell `ingredient_aliases`) følger sam
 (valider → krev UUID → returner domenetype), og i tillegg:
 
 - Ingredient behandles som ett aggregat: `evidenceIds` lagres/les via `ingredient_evidence`.
-  UUID-policy håndheves på `id` og hver `evidenceId` før DB.
+  UUID-policy håndheves på `id` og hver `evidenceId` før DB. Supabase-skriving er **atomisk**
+  via transaksjonelle RPC-funksjoner; `evidenceIds` behandles som et sett (dedupliseres).
 - IngredientAlias normaliserer valgfri `source` til `source_snapshot_id`; kilden rekonstrueres
   fra `source_snapshots` ved lesing. `listByIngredient` henter alias for én ingrediens.
 

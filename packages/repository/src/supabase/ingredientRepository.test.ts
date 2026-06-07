@@ -113,4 +113,26 @@ describe("SupabaseIngredientRepository (fake store)", () => {
     expect(saved.id).toBe("ing-1");
     expect(store.entries.size).toBe(1);
   });
+
+  it("behandler evidenceIds som et sett (dedupliserer)", async () => {
+    const store = new FakeIngredientStore();
+    const repo = new SupabaseIngredientRepository(store, { context: { environment: "production" } });
+    const saved = await repo.save(ingredientInput(ING_UUID, { evidenceIds: [EV_UUID, EV_UUID] }));
+    expect(saved.evidenceIds).toEqual([EV_UUID]);
+    expect(store.entries.get(ING_UUID)?.evidenceIds).toEqual([EV_UUID]);
+  });
+
+  it("etterlater ingen ingrediensrad hvis lagringen feiler (atomisk kontrakt)", async () => {
+    class FailingStore extends FakeIngredientStore {
+      override async insert(_row: IngredientRow, _evidenceIds: string[]): Promise<void> {
+        throw new RepositoryError("simulert link-feil");
+      }
+    }
+    const store = new FailingStore();
+    const repo = new SupabaseIngredientRepository(store, { context: { environment: "production" } });
+    await expect(
+      repo.save(ingredientInput(ING_UUID, { evidenceIds: [EV_UUID] })),
+    ).rejects.toBeInstanceOf(RepositoryError);
+    expect(store.entries.size).toBe(0);
+  });
 });

@@ -16,9 +16,15 @@ koblingstabell (`ingredient_evidence`), og `IngredientAlias.source` er et inneby
   (RLS server-only). "Publisert krever bevis" spenner over koblingstabellen og håndheves i
   Zod/repository, ikke som DB-`CHECK`.
 - **Bevis-kobling i porten:** `IngredientRowStore` behandler ingrediensen som ett aggregat –
-  `insert`/`upsert` tar `(row, evidenceIds)` og adapteren skriver/erstatter rader i
-  `ingredient_evidence`; `selectById`/`selectAll` returnerer `{ row, evidenceIds }`. Ved
-  `upsert` erstattes koblingene (slett + sett inn).
+  `insert`/`upsert` tar `(row, evidenceIds)`; `selectById`/`selectAll` returnerer
+  `{ row, evidenceIds }`.
+- **Atomisk lagring (RPC):** Supabase-adapteren skriver via transaksjonelle Postgres-funksjoner
+  (`insert_ingredient_with_evidence` / `upsert_ingredient_with_evidence`), slik at ingrediensraden
+  og bevis-koblingene lagres i én transaksjon. Feiler en del (FK/CHECK/PK), rulles alt tilbake –
+  vi etterlater aldri en publisert ingrediens uten gyldige bevis. `evidenceIds` dedupliseres som
+  et sett (i repository-laget og i SQL).
+- **Sikkerhet:** funksjonene er `SECURITY INVOKER`, ment kun for server-side bruk via service-role;
+  `EXECUTE` er trukket fra `PUBLIC`, så anon/authenticated kan ikke kalle dem.
 - **Alias-kilde:** `toIngredientAliasRow` lagrer `source_snapshot_id = source?.id`; det
   innebygde source-objektet lagres ikke i alias-raden. Ved lesing rekonstrueres kilden fra
   `source_snapshots` (samme mønster som EvidenceItem).
@@ -39,5 +45,9 @@ koblingstabell (`ingredient_evidence`), og `IngredientAlias.source` er et inneby
 
 - **evidence_ids som `uuid[]`-kolonne på ingredients:** forkastet – koblingstabell gir
   referanseintegritet (FK til evidence_items).
+- **To separate skrivinger (insert + erstatt koblinger) uten transaksjon:** forkastet (P1) –
+  kunne etterlate en foreldreløs ingrediensrad ved feil i koblingssteget.
+- **Best-effort rollback i adapteren:** forkastet som primærløsning – ikke ekte atomisk
+  (dekker ikke `upsert` godt); transaksjonell RPC er korrekt.
 - **Auto-opprette snapshot ved alias-lagring:** forkastet – konsistent med EvidenceItem:
   snapshotet forventes å finnes (FK), opprettes ikke implisitt.

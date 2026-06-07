@@ -12,49 +12,37 @@ interface EvidenceLinkRow {
 }
 
 /**
- * Supabase-adapter for `ingredients` + `ingredient_evidence`. Tynn; validering/policy ligger
- * i repository-laget. Bevis-koblingene skrives/leses som egne rader i koblingstabellen.
+ * Supabase-adapter for `ingredients` + `ingredient_evidence`.
+ *
+ * Skriving (insert/upsert) går via transaksjonelle Postgres-funksjoner
+ * (`insert_ingredient_with_evidence` / `upsert_ingredient_with_evidence`), slik at
+ * ingrediensraden og bevis-koblingene lagres ATOMISK – feiler en del, rulles alt tilbake.
+ * evidenceIds dedupliseres i SQL (sett-semantikk). Lesing/sletting bruker tabellene direkte
+ * (koblinger slettes via ON DELETE CASCADE).
  */
 export function createSupabaseIngredientStore(client: SupabaseClient): IngredientRowStore {
-  async function replaceEvidenceLinks(ingredientId: string, evidenceIds: string[]): Promise<void> {
-    const { error: deleteError } = await client
-      .from(INGREDIENT_EVIDENCE)
-      .delete()
-      .eq("ingredient_id", ingredientId);
-    if (deleteError) {
-      throw new RepositoryError(`Supabase delete (ingredient_evidence) feilet: ${deleteError.message}`);
-    }
-    if (evidenceIds.length === 0) {
-      return;
-    }
-    const links: EvidenceLinkRow[] = evidenceIds.map((evidenceId) => ({
-      ingredient_id: ingredientId,
-      evidence_id: evidenceId,
-    }));
-    const { error: insertError } = await client.from(INGREDIENT_EVIDENCE).insert(links);
-    if (insertError) {
-      throw new RepositoryError(`Supabase insert (ingredient_evidence) feilet: ${insertError.message}`);
-    }
-  }
-
   return {
     async insert(row: IngredientRow, evidenceIds: string[]): Promise<void> {
-      const { error } = await client.from(INGREDIENTS).insert(row);
+      const { error } = await client.rpc("insert_ingredient_with_evidence", {
+        ingredient: row,
+        evidence_ids: evidenceIds,
+      });
       if (error) {
         if (error.code === UNIQUE_VIOLATION) {
           throw new DuplicateEntityError("Ingredient", row.id);
         }
-        throw new RepositoryError(`Supabase insert feilet: ${error.message}`);
+        throw new RepositoryError(`Supabase insert_ingredient_with_evidence feilet: ${error.message}`);
       }
-      await replaceEvidenceLinks(row.id, evidenceIds);
     },
 
     async upsert(row: IngredientRow, evidenceIds: string[]): Promise<void> {
-      const { error } = await client.from(INGREDIENTS).upsert(row);
+      const { error } = await client.rpc("upsert_ingredient_with_evidence", {
+        ingredient: row,
+        evidence_ids: evidenceIds,
+      });
       if (error) {
-        throw new RepositoryError(`Supabase upsert feilet: ${error.message}`);
+        throw new RepositoryError(`Supabase upsert_ingredient_with_evidence feilet: ${error.message}`);
       }
-      await replaceEvidenceLinks(row.id, evidenceIds);
     },
 
     async selectById(id: string): Promise<StoredIngredient | null> {
