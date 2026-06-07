@@ -22,6 +22,7 @@ const TS = "2026-06-07T00:00:00.000Z";
 
 class FakeAliasStore implements IngredientAliasRowStore {
   readonly rows = new Map<string, IngredientAliasRow>();
+  selectByIngredientIdCalls = 0;
   async insert(row: IngredientAliasRow): Promise<void> {
     this.rows.set(row.id, row);
   }
@@ -35,6 +36,7 @@ class FakeAliasStore implements IngredientAliasRowStore {
     return [...this.rows.values()];
   }
   async selectByIngredientId(ingredientId: string): Promise<IngredientAliasRow[]> {
+    this.selectByIngredientIdCalls += 1;
     return [...this.rows.values()].filter((row) => row.ingredient_id === ingredientId);
   }
   async deleteById(id: string): Promise<boolean> {
@@ -141,5 +143,11 @@ describe("SupabaseIngredientAliasRepository (fakes)", () => {
     const list = await repo.listByIngredient(ING_UUID);
     expect(list).toHaveLength(1);
     expect(list[0]?.id).toBe(ALIAS_UUID);
+  });
+
+  it("listByIngredient gir tom liste for ikke-UUID under produksjonspolicy, uten DB-kall", async () => {
+    const { repo, store } = setup();
+    expect(await repo.listByIngredient("ing-1")).toEqual([]);
+    expect(store.selectByIngredientIdCalls).toBe(0);
   });
 });

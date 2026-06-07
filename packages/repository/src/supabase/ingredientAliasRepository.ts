@@ -135,6 +135,10 @@ export class SupabaseIngredientAliasRepository implements Repository<IngredientA
 
   /** Lister alias for én ingrediens. */
   async listByIngredient(ingredientId: string): Promise<IngredientAlias[]> {
+    // Kortslutt id-er som ikke tilfredsstiller policyen (ikke-UUID mot uuid-kolonne i prod).
+    if (!idMeetsPolicy(ingredientId, this.policy)) {
+      return [];
+    }
     const rows = await this.store.selectByIngredientId(ingredientId);
     const aliases: IngredientAlias[] = [];
     for (const row of rows) {
