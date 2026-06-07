@@ -95,6 +95,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       at hvert `EvidenceItem` er underbygget av en godkjent kilde for dimensjonen (`sourceRecordId` →
       `SourceRecord` med `approvalStatus = approved`, `allowedUse = full`, `requiredDimension` i
       `allowedForDimensions`), med `publishable` + årsaker per bevis. Komplement til massehjelperen.
+- [x] **Samlet provenance-/kildegate (`assessRecipePublishability`, ADR 0022):** komponerer masse-
+      dekning + kildegodkjenning til ett `publishable`-svar for en oppskrift (delresultater + samlede
+      caveats). Ren sjekk; livssyklusporten (`status`/`isExampleData`) er fortsatt separat.
 
 ## Neste anbefalte oppgaver
 
@@ -113,9 +116,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Dekningshjelper for masse-faktatall (ADR 0022):** `assessMassProvenanceCoverage` rapporterer
       provenance-dekning + `publishable` for en oppskrifts masse-faktatall (tester for de tre
       `stk`-veiene + manglende provenance). Ren sjekk, ingen håndheving.
-- [ ] **Ta provenance-/kildegate i bruk:** kombiner masse-dekning + kildegodkjenning i et samlet
-      publiserbarhets-svar for en oppskrift, og fest faktisk `AttributeProvenance` for konkrete
-      faktatall (forutsetter godkjente kilder). Eventuell confidence-terskel når terskler innføres.
+- [ ] **Ta provenance-/kildegaten i faktisk bruk:** fest `AttributeProvenance` for konkrete faktatall
+      og sett kilder til `approved` (forutsetter reell lisens-/bruksrettsvurdering – en bevisst
+      menneskelig beslutning, ikke automatisert). Eventuell confidence-terskel når terskler innføres.
 
 ### Domene og validering
 - [x] ID-strategi: bred `Id` beholdt, `Uuid`/`ProductionId` + `isUuid`/`isFixtureId` innført (ADR 0009). Innstramming til UUID skjer i persistenslaget.

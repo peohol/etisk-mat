@@ -103,7 +103,9 @@ utleder et `publishable`-flagg. Et faktatall regnes som dekket bare når **både
 finnes en `AttributeProvenance`-post (en post uten verdi gir ikke beregnbar masse); bærer posten selv
 en `value`, må den dessuten stemme med entitetsverdien (value-konsistens). Et komplement,
 `assessEvidenceSourceApproval`, gater at selve bevisverdiene kommer fra en **godkjent** kilde
-(`approvalStatus = approved`, `allowedUse = full`, riktig dimensjon) før publisering. Se
+(`approvalStatus = approved`, `allowedUse = full`, riktig dimensjon) før publisering.
+`assessRecipePublishability` komponerer de to til ett `publishable`-svar for en oppskrift. Dette er
+provenance-/kildegaten; livssyklusporten (`status`/`isExampleData`) er separat og endelig. Se
 `packages/scoring/README.md`.
 
 ## Veien videre (ikke implementert)

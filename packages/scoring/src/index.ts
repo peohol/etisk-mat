@@ -66,3 +66,10 @@ export type {
   EvidenceApprovalStatus,
   EvidenceApprovalReason,
 } from "./evidenceSourceApproval";
+
+// Samlet provenance-/kildegate for en oppskrift (komponerer de to over). Se ADR 0022.
+export { assessRecipePublishability } from "./recipePublishability";
+export type {
+  RecipePublishabilityInput,
+  RecipePublishabilityResult,
+} from "./recipePublishability";
