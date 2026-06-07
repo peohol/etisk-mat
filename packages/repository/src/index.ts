@@ -50,3 +50,14 @@ export type { EvidenceItemRow, EvidenceItemRowStore } from "./supabase/evidenceI
 
 export { createReferenceChecker } from "./supabase/referenceChecker";
 export type { ReferenceChecker, ReferenceCheckerStores } from "./supabase/referenceChecker";
+
+// Supabase-backet Ingredient- og IngredientAlias-repository (Fase 8B-2B).
+export { SupabaseIngredientRepository } from "./supabase/ingredientRepository";
+export { createSupabaseIngredientStore } from "./supabase/ingredientStore";
+export { toIngredientRow, fromIngredientRow } from "./supabase/ingredientRow";
+export type { IngredientRow, IngredientRowStore, StoredIngredient } from "./supabase/ingredientRow";
+
+export { SupabaseIngredientAliasRepository } from "./supabase/ingredientAliasRepository";
+export { createSupabaseIngredientAliasStore } from "./supabase/ingredientAliasStore";
+export { toIngredientAliasRow, fromIngredientAliasRow } from "./supabase/ingredientAliasRow";
+export type { IngredientAliasRow, IngredientAliasRowStore } from "./supabase/ingredientAliasRow";

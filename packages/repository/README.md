@@ -63,10 +63,21 @@ SourceRecord-repoet (valider → krev UUID → returner domenetype), og i tilleg
 
 Flyt: lagre snapshot først, deretter bevis. Testet uten ekte Supabase via injiserte porter.
 
-### Gjenstår (Fase 8B-2B)
+## Supabase (Fase 8B-2B: Ingredient + IngredientAlias)
 
-Tabeller for `ingredients`, `ingredient_aliases`, `recipes`, `recipe_ingredients`, `scores`
-og pipeline-provenance, samt `provenanceRunId`-kobling inn i entiteter.
+`SupabaseIngredientRepository` (tabell `ingredients` + koblingstabell `ingredient_evidence`)
+og `SupabaseIngredientAliasRepository` (tabell `ingredient_aliases`) følger samme kontrakt
+(valider → krev UUID → returner domenetype), og i tillegg:
+
+- Ingredient behandles som ett aggregat: `evidenceIds` lagres/les via `ingredient_evidence`.
+  UUID-policy håndheves på `id` og hver `evidenceId` før DB.
+- IngredientAlias normaliserer valgfri `source` til `source_snapshot_id`; kilden rekonstrueres
+  fra `source_snapshots` ved lesing. `listByIngredient` henter alias for én ingrediens.
+
+### Gjenstår (Fase 8B-2C)
+
+Tabeller for `recipes`, `recipe_ingredients`, `scores` og pipeline-provenance, samt
+`provenanceRunId`-kobling inn i entiteter.
 
 ## Status og avgrensninger
 

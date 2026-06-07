@@ -7,6 +7,7 @@ ligger her. Migrations kjøres manuelt mot ditt eget Supabase-prosjekt.
 
 - Fase 8B-1: `source_records` (kilderegisteret).
 - Fase 8B-2A: `source_snapshots` og `evidence_items`.
+- Fase 8B-2B: `ingredients`, `ingredient_evidence` og `ingredient_aliases`.
 
 Øvrige tabeller kommer senere (se `docs/architecture/database-schema.md`). Kjør migrasjonene
 i tidsstemplet rekkefølge (filnavnene styrer rekkefølgen).
