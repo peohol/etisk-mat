@@ -104,7 +104,8 @@ finnes en `AttributeProvenance`-post (en post uten verdi gir ikke beregnbar mass
 en `value`, må den dessuten stemme med entitetsverdien (value-konsistens). Et komplement,
 `assessEvidenceSourceApproval`, gater at selve bevisverdiene kommer fra en **godkjent** kilde
 (`approvalStatus = approved`, `allowedUse = full`, riktig dimensjon) før publisering.
-`assessRecipePublishability` komponerer de to til ett `publishable`-svar for en oppskrift. Dette er
+`assessRecipePublishability` komponerer de to til ett `publishable`-svar for en oppskrift, og krever
+også at kildene BAK masse-provenance (via `sourceIds`/`evidenceIds`) er godkjente. Dette er
 provenance-/kildegaten; livssyklusporten (`status`/`isExampleData`) er separat og endelig. Se
 `packages/scoring/README.md`.
 
