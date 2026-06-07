@@ -1,11 +1,13 @@
-# Database-/persistensdesign (forslag)
+# Database-/persistensdesign
 
-> **Status:** Dette er et **forslag**, ikke kjørbare migrations. Ingen database er koblet
-> til, ingen Supabase-klient finnes, og ingen env-verdier er lagt inn. Se ADR 0011.
+> **Status:** Skjemaet er **implementert** som kjørbare migrations i `supabase/migrations/`
+> (Fase 8B), med en server-side Supabase-klient (`packages/repository/src/supabase/client.ts`)
+> og `.env.example`. Repoet kobler seg **ikke** til noen database, og ingen hemmeligheter ligger
+> her – migrasjonene kjøres manuelt (se `supabase/README.md`). Dette dokumentet er den levende
+> skjema-referansen og holdes i synk med migrasjonene. Se ADR 0011–0019.
 
-Målet er å beskrive hvordan domenemodellene (`packages/domain`) skal mappes til
-Postgres/Supabase, slik at vi kan implementere persistens i Fase 8B uten å gjette på
-strukturen.
+Målet er å beskrive hvordan domenemodellene (`packages/domain`) mappes til Postgres/Supabase.
+SQL-blokkene under speiler migrasjonene; ved avvik er migrasjonene autoritative.
 
 ## Prinsipper
 
@@ -152,8 +154,6 @@ create table provenance_runs (
   input_hash text,
   output_hash text,
   input_snapshot jsonb,
-  source_ids uuid[] not null default '{}',
-  evidence_ids uuid[] not null default '{}',
   confidence double precision check (confidence between 0 and 1),
   errors text[] not null default '{}',
   warnings text[] not null default '{}',
@@ -162,6 +162,19 @@ create table provenance_runs (
   constraint provenance_runs_succeeded_requires_output_hash check (
     status <> 'succeeded' or output_hash is not null
   )
+);
+
+-- sourceIds/evidenceIds normaliseres til join-tabeller (ikke inline-kolonner på run-raden).
+create table provenance_run_sources (
+  provenance_run_id uuid not null references provenance_runs(id) on delete cascade,
+  source_snapshot_id uuid not null references source_snapshots(id),
+  primary key (provenance_run_id, source_snapshot_id)
+);
+
+create table provenance_run_evidence (
+  provenance_run_id uuid not null references provenance_runs(id) on delete cascade,
+  evidence_id uuid not null references evidence_items(id),
+  primary key (provenance_run_id, evidence_id)
 );
 ```
 
@@ -184,7 +197,7 @@ create table agent_steps (
   errors text[] not null default '{}',
   warnings text[] not null default '{}',
   notes text,
-  step_order int
+  position integer not null
 );
 ```
 
@@ -192,13 +205,15 @@ create table agent_steps (
 Speiler `AgentOutput`. **Implementert** i Fase 8B-2C-ii-a. Domenet har ingen egen `id`;
 databasen legger til en surrogatnøkkel. Run-nivå outputs har `agent_step_id = null`, steg-output
 har `agent_step_id` satt. `storedEntityIds` lagres som `uuid[]` (polymorf, ingen FK).
-Output kan høre til en kjøring og/eller et delsteg.
+Hver output hører alltid til en kjøring (`provenance_run_id not null`) og kan i tillegg være
+knyttet til et delsteg.
 
 ```sql
 create table agent_outputs (
-  id uuid primary key,
-  provenance_run_id uuid references provenance_runs(id) on delete cascade,
+  id uuid primary key default gen_random_uuid(),
+  provenance_run_id uuid not null references provenance_runs(id) on delete cascade,
   agent_step_id uuid references agent_steps(id) on delete cascade,
+  position integer not null default 0,
   schema_name text not null,
   schema_version text not null,
   validated boolean not null default false,
@@ -206,11 +221,9 @@ create table agent_outputs (
   output_hash text,
   stored_entity_ids uuid[] not null default '{}',
   -- Speiler Zod-refine: lagrede entiteter krever validated = true.
+  -- cardinality() gir 0 på tom array (array_length gir NULL og fanges ikke av CHECK).
   constraint agent_outputs_stored_requires_validated check (
-    array_length(stored_entity_ids, 1) is null or validated = true
-  ),
-  constraint agent_outputs_belongs_to_run_or_step check (
-    provenance_run_id is not null or agent_step_id is not null
+    cardinality(stored_entity_ids) = 0 or validated
   )
 );
 ```
@@ -293,16 +306,16 @@ Speiler `RecipeIngredient`. **Implementert** i Fase 8B-2C-i med komposittnøkkel
 
 ```sql
 create table recipe_ingredients (
-  id uuid primary key,
   recipe_id uuid not null references recipes(id) on delete cascade,
   ingredient_id uuid not null references ingredients(id),
+  position integer not null,
   display_quantity double precision not null check (display_quantity > 0),
   display_unit text not null check (display_unit in ('g','ml','ts','ss','stk')),
   canonical_quantity double precision not null check (canonical_quantity > 0),
   canonical_unit text not null check (canonical_unit in ('g','ml')),
   note text,
   optional boolean not null default false,
-  position int
+  primary key (recipe_id, position)
 );
 ```
 
