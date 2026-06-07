@@ -34,3 +34,12 @@ export type {
 // Massevektet oppskriftsaggregering av health@0.1.0 (health-recipe@0.1.0). Heuristisk.
 export { recipeHealthScore } from "./recipeHealth";
 export type { RecipeHealthScoreInput, RecipeHealthScoreOptions } from "./recipeHealth";
+
+// Faktabaserte per-porsjon-næringsmengder (ingen Score, ingen normalisering). Se ADR 0021.
+export { estimateRecipeNutrientsPerServing } from "./recipeNutrients";
+export type {
+  RecipeNutrientsInput,
+  RecipeNutrientsPerServing,
+  NutrientPerServing,
+  NutrientUnit,
+} from "./recipeNutrients";
