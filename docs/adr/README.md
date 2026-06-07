@@ -23,6 +23,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0019 – Valgfri provenanceRunId-kobling i produserte entiteter (8B-2C-ii-d)](0019-entity-provenance-run-id.md)
 - [0020 – Harmonisert referanse-eksistenssjekk i repository-laget (9B-2B)](0020-reference-check-policy.md)
 - [0021 – Semantikk for per-porsjon-helseskår (før implementasjon)](0021-per-serving-score-semantics.md)
+- [0022 – Attributt-provenance for skåring og publisering (plan)](0022-attribute-provenance-for-scoring.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).

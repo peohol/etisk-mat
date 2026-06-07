@@ -94,7 +94,12 @@ forklare når og hvorfor masse ikke kunne fastsettes. `estimateRecipeTotalMassGr
 
 ### Provenance-krav
 
-`densityGramPerMl` er et faktatall. **Før** en tetthetsbasert masse brukes i en PUBLISERT skår, bør
-verdien ha `AttributeProvenance` (kilde/bevis + confidence). Dette laget innfører ingen ny
-provenance-logikk og håndhever det ikke – en publiseringsflyt må sjekke det. Se
-`docs/scoring/principles.md` og ADR 0007.
+`densityGramPerMl` og `gramPerPiece` er faktatall (bare skalarer uten egen kilde). **Før** en
+tetthetsbasert masse eller `stk`-omregning brukes i en PUBLISERT skår/mengde, bør verdien ha
+`AttributeProvenance` (kilde/bevis + confidence). Næringsverdier fra `EvidenceItem` bærer allerede
+kilde, men bør komme fra en **godkjent** kilde før publisering.
+
+Skåringsfunksjonene her er bevisst **provenance-agnostiske** – de beregner på tilgjengelige data og
+håndhever ingen provenance. Et eget publiseringslag skal senere kreve dekning og gate publisering
+(manglende provenance blokkerer publisering eller holder output som `isExampleData`/lav confidence).
+Plan og krav: `docs/scoring/principles.md`, ADR 0022 (bygger på ADR 0007).

@@ -77,6 +77,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       gram per porsjon (fiber/protein/salt/sukker/mettet fett) fra masselaget + `EvidenceItem` per
       100 g, delt på `servings`. Ingen Score/normalisering (ADR 0021 strategi C); kaster ikke ved
       manglende masse/bevis (delsum + caveats).
+- [x] **Attributt-provenance for skåring (plan, ADR 0022):** designnotat som avklarer hvilke
+      faktatall (`densityGramPerMl`, `gramPerPiece`, næringsverdier fra `EvidenceItem`) som trenger
+      `AttributeProvenance` før publisering, skillet intern/publiserbar/visning, foreslått policy, og
+      en senere publiseringsgate/dekningshjelper. Skåringsfunksjoner forblir provenance-agnostiske.
+      Kun dokumentasjon; ingen kode-/DB-/domeneendring.
 
 ## Neste anbefalte oppgaver
 
@@ -92,6 +97,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] Tetthetsbasert konvertering volum→masse (`ml`→`g`) der `densityGramPerMl` finnes: forklarbart
       masselag i `@etisk-mat/scoring` (`mass.ts`). Gjenstår: `AttributeProvenance` på `densityGramPerMl`
       før bruk i publiserte skårer, og selve masse-vektede aggregeringen.
+- [ ] **Ta `AttributeProvenance` i bruk + dekningshjelper (plan: ADR 0022):** fest provenance-poster
+      for `densityGramPerMl`/`gramPerPiece`/næringsverdier, og lag en ren dekningshjelper som
+      rapporterer provenance-dekning + et `publishable`-flagg for en skåring-input (kaster ikke;
+      tester for komplett/manglende provenance). Forutsetning for publiserte skårer/mengder.
 
 ### Domene og validering
 - [x] ID-strategi: bred `Id` beholdt, `Uuid`/`ProductionId` + `isUuid`/`isFixtureId` innført (ADR 0009). Innstramming til UUID skjer i persistenslaget.

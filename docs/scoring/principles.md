@@ -73,7 +73,24 @@ masselag (`resolveIngredientMassGrams`, `resolveRecipeIngredientMasses`,
 
 **Provenance:** `densityGramPerMl` er et faktatall og bør ha `AttributeProvenance` (kilde/bevis)
 før en tetthetsbasert masse inngår i en PUBLISERT skår. Masselaget håndhever ikke dette; det er en
-forutsetning for publisering (se ADR 0007).
+forutsetning for publisering (se ADR 0007 og 0022).
+
+## Provenance for faktatall (publiseringskrav)
+
+Skåring kan alltid beregnes på tilgjengelige data, men før et resultat **publiseres** som reelt
+(`status: published`, `isExampleData: false`) må de inngående faktatallene være sporbare:
+
+- `Ingredient.densityGramPerMl` og `Ingredient.gramPerPiece` er bare skalarer uten egen kilde og
+  trenger en `AttributeProvenance`-post (kilde/bevis + confidence) før de inngår i en publisert
+  skår/mengde.
+- Næringsverdier fra `EvidenceItem` bærer allerede `source` + `confidence`, men kilden bør være
+  **godkjent** (`SourceRecord.approvalStatus = approved`, ADR 0008) før publisering.
+
+Selve skåringsfunksjonene forblir **provenance-agnostiske** – de kaster ikke ved manglende
+provenance, på samme måte som masselaget. Et eget publiseringslag skal senere håndheve dekning og
+gate publisering: manglende provenance **blokkerer publisering** eller holder resultatet som
+`isExampleData` / lav confidence / tydelig caveat, avhengig av kontekst. Plan, attributtliste og
+krav til en senere dekningshjelper: ADR 0022 (bygger på ADR 0007).
 
 ## Veien videre (ikke implementert)
 
