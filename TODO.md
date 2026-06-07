@@ -36,8 +36,19 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Fase 8B-2C-ii-d:** valgfri `provenanceRunId` på `Ingredient`/`Recipe`/`EvidenceItem`
       (domene + nullable `provenance_run_id`-FK + mapping + repository-referansesjekk via delt
       `ProvenanceRunReferenceChecker`); ingen backfill, ikke obligatorisk ennå; se ADR 0019.
+- [x] **Fase 9A:** stabilisering/audit av persistenslaget (`docs/architecture/persistence-audit.md`):
+      verifisert migrasjonsrekkefølge, EXECUTE-policy, repository-kontrakt, read-id-guards og
+      duplikathåndtering; rettet utdaterte SQL-blokker i skjemadokumentet. Oppfølgingsfunn under.
 
 ## Neste anbefalte oppgaver
+
+### Stabilisering (oppfølging fra Fase 9A-audit)
+- [ ] Harmonisér referanse-eksistenssjekk i repositoryene: `Ingredient`/`Recipe`/`ProvenanceRun`
+      stoler på DB-FK for join-mål, mens `EvidenceItem`/`Score`/`AttributeProvenance` pre-sjekker.
+      Velg én policy (dokumentér FK-som-håndhevingspunkt, eller pre-sjekk overalt).
+- [ ] Samle de strukturelt like `provenanceRunExists`-portene (`ScoreReferenceChecker`,
+      `ProvenanceRunReferenceChecker`, `AttributeReferenceChecker`) til én delt port.
+- [ ] Integrasjonstest som kjører alle migrasjonene mot en ephemeral Postgres (fanger skjema-drift).
 
 ### Datagrunnlag og policy
 - [ ] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register er på plass (ADR 0008).
