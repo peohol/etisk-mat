@@ -24,7 +24,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Fase 6:** kilderegister `SourceRecord` (ADR 0008) med vurderingsstatus (candidate/approved/restricted/rejected), kontrollert vokabular og `SourceMetadata.sourceRecordId`; konkret kandidatkildeliste dokumentert. Gjenstår: faktisk lisens-/bruksrettsvurdering før noen kilde settes til `approved`.
 - [x] **Fase 7:** ID-strategi (ADR 0009: bred `Id` + `Uuid`/`ProductionId` + fixture-mønster) og kontrollert enhetsvokabular `EvidenceValueUnit` for `EvidenceItem` (ADR 0010); refine krever `valueUnit` + `valueBasis` for tallbevis.
 - [x] **Fase 8A:** persistensdesign – Postgres-skjemaforslag (`docs/architecture/database-schema.md`), ADR 0011, og repository-policy-typer (`ProductionRepositoryPolicy`, `ReferenceValidationPolicy`, `RepositoryContext`, `ProductionRepositoryOptions`) + `idMeetsPolicy`. Ingen DB-tilkobling.
-- [ ] **Fase 8B:** Supabase-klient, `.env.example` og første Supabase-backed repository (UUID-håndhevelse, referansesjekk mot `approved` kilde, `provenanceRunId`-kobling).
+- [x] **Fase 8B-1:** Supabase-klient (server-side, service-role), `.env.example`, migration for `source_records` (RLS server-only), og `SupabaseSourceRecordRepository` (valider → krev UUID → skriv via port → returner domenetype); se ADR 0012.
+- [ ] **Fase 8B-2:** øvrige tabeller (recipes, ingredients, evidence_items, provenance m.m.), referansesjekk mot `approved` kilde (`ReferenceValidationPolicy`), og `provenanceRunId`-kobling.
 
 ## Neste anbefalte oppgaver
 

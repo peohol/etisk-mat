@@ -28,24 +28,34 @@ const recipes = new InMemoryRepository(Recipe, { name: "Recipe" });
 await recipes.save(ukjentData); // validerer mot Recipe-skjemaet før lagring
 ```
 
-## Planlagt: SupabaseRepository (Fase 8B)
+## Supabase (Fase 8B-1: kun SourceRecord)
 
-En kommende `SupabaseRepository` skal følge samme `Repository<T>`-kontrakt som
-`InMemoryRepository`, og i tillegg:
+`SupabaseSourceRecordRepository` er første Supabase-backede repository, avgrenset til
+kilderegisteret (`source_records`). Det følger `Repository<T>`-kontrakten og:
 
-1. **Validere `unknown` mot Zod** før enhver skriving (som i dag).
-2. **Kreve UUID for produksjonslagring** (`idMeetsPolicy` + `DEFAULT_PRODUCTION_POLICY`);
-   lesbare fixture-ID-er avvises i produksjonskontekst.
-3. **Sjekke referanser før lagring** (`ReferenceValidationPolicy`): `sourceRecordId` finnes
-   og er `approved`, `provenanceRunId` finnes.
-4. **Returnere validerte domenetyper** (aldri rå databaserader).
-5. **Være eneste vei inn** – ingen direkte databasebruk utenom repository-laget.
+- validerer `unknown` mot SourceRecord-skjemaet (Zod) før skriving,
+- håndhever ID-policy (`idMeetsPolicy` + `DEFAULT_PRODUCTION_POLICY`): produksjon krever UUID,
+- skriver/leser via en tynn `SourceRecordRowStore`-port og returnerer validerte domenetyper.
 
-Skjemaforslaget ligger i `docs/architecture/database-schema.md`. Ingen Supabase-klient,
-tilkobling eller env-verdier innføres før Fase 8B.
+```ts
+import { SupabaseSourceRecordRepository, createSupabaseServerClient } from "@etisk-mat/repository";
 
-## Bevisst ikke i v1
+// KUN server-side. createSupabaseServerClient() krever env (se .env.example).
+const repo = SupabaseSourceRecordRepository.fromSupabaseClient(createSupabaseServerClient());
+await repo.save(ukjentData); // validerer + krever UUID før lagring
+```
 
-Ingen Supabase/Postgres-tilkobling, ingen migrations, ingen auth, ingen Inngest og ingen
-eksterne API-kall. Database-backet implementasjon følger samme `Repository`-kontrakt
-(se `docs/adr/0005-repository-layer.md` og `docs/adr/0011-persistence-design.md`).
+Klienten bruker service-role og skal **aldri** brukes i browser/klientkode. Migrasjonen for
+`source_records` ligger i `supabase/migrations/` (kjøres manuelt – se `supabase/README.md`).
+Repository-logikken testes uten ekte Supabase via en injisert `SourceRecordRowStore`.
+
+### Gjenstår (Fase 8B-2)
+
+Øvrige tabeller (recipes, ingredients, evidence_items, provenance m.m.), referansesjekk mot
+`approved` kilde (`ReferenceValidationPolicy`) og `provenanceRunId`-kobling.
+
+## Status og avgrensninger
+
+Supabase er integrert KUN for `source_records` (Fase 8B-1), server-side, uten tilkobling i
+repoet og uten hemmeligheter. Ingen klient-writes, ingen auth, ingen RLS-policyer utover
+trygg default (RLS på, server-only), ingen Inngest. Se ADR 0005, 0011 og 0012.

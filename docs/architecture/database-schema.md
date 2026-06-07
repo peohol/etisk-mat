@@ -37,7 +37,9 @@ strukturen.
 ## Tabeller
 
 ### source_records
-Speiler `SourceRecord` (kilderegisteret).
+Speiler `SourceRecord` (kilderegisteret). **Implementert** som Supabase-migration i Fase 8B-1
+(`supabase/migrations/`), med RLS aktivert uten policyer (server-only). Forslaget under er
+holdt i synk med migrasjonen.
 
 ```sql
 create table source_records (

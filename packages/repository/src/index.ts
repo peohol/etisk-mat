@@ -28,3 +28,11 @@ export type {
   RepositoryContext,
   ProductionRepositoryOptions,
 } from "./policy";
+
+// Supabase-backet SourceRecord-repository (Fase 8B-1). Server-side; ingen klientbruk.
+export { SupabaseSourceRecordRepository } from "./supabase/sourceRecordRepository";
+export { createSupabaseSourceRecordStore } from "./supabase/sourceRecordStore";
+export { createSupabaseServerClient } from "./supabase/client";
+export type { SupabaseClient } from "./supabase/client";
+export { toSourceRecordRow, fromSourceRecordRow } from "./supabase/sourceRecordRow";
+export type { SourceRecordRow, SourceRecordRowStore } from "./supabase/sourceRecordRow";

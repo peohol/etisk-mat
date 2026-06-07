@@ -13,6 +13,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0009 – ID-strategi](0009-id-strategy.md)
 - [0010 – Kontrollert enhetsvokabular for EvidenceItem](0010-evidence-value-units.md)
 - [0011 – Persistensdesign (Postgres/Supabase) før tilkobling](0011-persistence-design.md)
+- [0012 – Første Supabase-integrasjon avgrenset til SourceRecord](0012-supabase-source-records.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).
