@@ -17,6 +17,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0013 – Persistens for source_snapshots og evidence_items (8B-2A)](0013-supabase-snapshots-evidence.md)
 - [0014 – Persistens for ingredients, ingredient_evidence og ingredient_aliases (8B-2B)](0014-supabase-ingredients.md)
 - [0015 – Persistens for recipes og recipe_ingredients (8B-2C-i)](0015-supabase-recipes.md)
+- [0016 – Persistens for pipeline-provenance (8B-2C-ii-a)](0016-supabase-provenance.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).

@@ -84,9 +84,20 @@ og `SupabaseIngredientAliasRepository` (tabell `ingredient_aliases`) følger sam
 - UUID-policy på `id`, `source.id` og hver linjes `ingredientId`; approval valideres mot det
   lagrede snapshotet. `scores` persisteres ikke her (egen fase).
 
-### Gjenstår (Fase 8B-2C-ii)
+## Supabase (Fase 8B-2C-ii-a: ProvenanceRun)
 
-`scores` og pipeline-provenance-tabeller, samt `provenanceRunId`-kobling inn i entiteter.
+`SupabaseProvenanceRunRepository` lagrer hele pipeline-provenance-aggregatet (run + steps +
+outputs + kilde-/bevis-referanser) **atomisk** via transaksjonell RPC:
+
+- `steps`/`outputs` normaliseres til `agent_steps`/`agent_outputs`; `sourceIds`/`evidenceIds` til
+  join-tabeller. `storedEntityIds` lagres som `uuid[]` (polymorf).
+- UUID-policy på `run.id`, hver `step.id`, `sourceIds`, `evidenceIds` og `storedEntityIds`.
+  Zod-invariantene (succeeded ⇒ outputHash; output lagret ⇒ validated) håndheves før DB.
+  Steg-rekkefølge bevares.
+
+### Gjenstår (Fase 8B-2C-ii-b)
+
+`scores` og `attribute_provenance`, samt `provenanceRunId`-kobling inn i entiteter.
 
 ## Status og avgrensninger
 

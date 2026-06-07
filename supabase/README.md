@@ -12,6 +12,8 @@ ligger her. Migrations kjøres manuelt mot ditt eget Supabase-prosjekt.
   server-only).
 - Fase 8B-2C-i: `recipes` og `recipe_ingredients`, med atomisk RPC
   (`*_recipe_with_ingredients`, server-only).
+- Fase 8B-2C-ii-a: `provenance_runs`, `agent_steps`, `agent_outputs` + join-tabeller, med
+  atomisk RPC (`*_provenance_run`, server-only).
 
 Øvrige tabeller kommer senere (se `docs/architecture/database-schema.md`). Kjør migrasjonene
 i tidsstemplet rekkefølge (filnavnene styrer rekkefølgen).

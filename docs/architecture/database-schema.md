@@ -130,7 +130,9 @@ create table evidence_items (
 ```
 
 ### provenance_runs
-Speiler `ProvenanceRun`. `steps`/`outputs` normaliseres til egne tabeller (under).
+Speiler `ProvenanceRun`. **Implementert** i Fase 8B-2C-ii-a (`supabase/migrations/`).
+`steps`/`outputs` normaliseres til egne tabeller (under); `sourceIds`/`evidenceIds` til
+join-tabellene `provenance_run_sources`/`provenance_run_evidence` (med FK).
 `promptVersion`/`modelRef`/`inputSnapshot` lagres som `jsonb` (små referanseobjekter).
 
 ```sql
@@ -162,7 +164,8 @@ create table provenance_runs (
 ```
 
 ### agent_steps
-Speiler `AgentStep` (delsteg i en kjøring). `step_order` bevarer rekkefølge.
+Speiler `AgentStep` (delsteg i en kjøring). **Implementert** i Fase 8B-2C-ii-a; `position`
+bevarer rekkefølge.
 
 ```sql
 create table agent_steps (
@@ -184,7 +187,9 @@ create table agent_steps (
 ```
 
 ### agent_outputs
-Speiler `AgentOutput`. Domenet har ingen egen `id`; databasen legger til en surrogatnøkkel.
+Speiler `AgentOutput`. **Implementert** i Fase 8B-2C-ii-a. Domenet har ingen egen `id`;
+databasen legger til en surrogatnøkkel. Run-nivå outputs har `agent_step_id = null`, steg-output
+har `agent_step_id` satt. `storedEntityIds` lagres som `uuid[]` (polymorf, ingen FK).
 Output kan høre til en kjøring og/eller et delsteg.
 
 ```sql
