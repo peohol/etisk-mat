@@ -18,3 +18,13 @@ describe("displayToCanonical", () => {
     expect(displayToCanonical(3, "ss")).toEqual({ quantity: 3 * ML_PER_SS, unit: "ml" });
   });
 });
+
+describe("displayToCanonical – stk", () => {
+  it("regner stk om til gram med standardvekt (gramPerPiece)", () => {
+    expect(displayToCanonical(2, "stk", { gramPerPiece: 60 })).toEqual({ quantity: 120, unit: "g" });
+  });
+
+  it("kaster når stk mangler standardvekt", () => {
+    expect(() => displayToCanonical(2, "stk")).toThrow();
+  });
+});

@@ -7,6 +7,8 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0003 – Provenance- og skåringsfelter i datamodellen](0003-provenance-fields.md)
 - [0004 – Pipeline-provenance (agent-/prosess-sporbarhet)](0004-pipeline-provenance.md)
 - [0005 – Repository-lag som håndhever validering før lagring](0005-repository-layer.md)
+- [0006 – `stk` som visningsenhet og mengdekonsistens](0006-stk-unit-and-quantity-consistency.md)
+- [0007 – Attributt-nivå provenance](0007-attribute-provenance.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).

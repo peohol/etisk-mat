@@ -48,8 +48,9 @@ export default function MethodologyPage() {
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">Enheter</h2>
         <p className="text-gray-700">
-          Oppskrifter vises i g, ml, ts og ss. Internt regnes alt om til kanoniske enheter (gram og
-          milliliter), der 1 ts = 5 ml og 1 ss = 15 ml.
+          Oppskrifter vises i g, ml, ts, ss og stk. Internt regnes alt om til kanoniske enheter (gram
+          og milliliter), der 1 ts = 5 ml og 1 ss = 15 ml. For stk kreves en sporbar standardvekt
+          eller eksplisitt kanonisk mengde.
         </p>
       </section>
 

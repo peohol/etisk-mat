@@ -9,3 +9,4 @@ export * from "./score";
 export * from "./ingredient";
 export * from "./recipe";
 export * from "./provenance";
+export * from "./attributeProvenance";
