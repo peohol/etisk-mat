@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { AttributeProvenance, EvidenceItem, Ingredient, Recipe, SourceRecord } from "@etisk-mat/domain";
+import {
+  AttributeProvenance,
+  EvidenceItem,
+  Ingredient,
+  Recipe,
+  SourceMetadata,
+  SourceRecord,
+} from "@etisk-mat/domain";
 import { assessRecipePublishability } from "./index";
 
 const TS = "2026-06-01T00:00:00.000Z";
@@ -82,6 +89,17 @@ function evidence(id: string, sourceRecordId?: string): EvidenceItem {
   });
 }
 
+/** Et kilde-snapshot (SourceMetadata) som peker på en SourceRecord. `sourceIds` er slike snapshot-id-er. */
+function sourceMeta(id: string, sourceRecordId?: string): SourceMetadata {
+  return SourceMetadata.parse({
+    id,
+    sourceType: "database",
+    title: `Snapshot ${id}`,
+    retrievedAt: TS,
+    ...(sourceRecordId !== undefined ? { sourceRecordId } : {}),
+  });
+}
+
 function approvedRecord(id: string): SourceRecord {
   return SourceRecord.parse({
     id,
@@ -106,6 +124,7 @@ function run(args: {
   attributeProvenance: AttributeProvenance[];
   nutrientEvidence: EvidenceItem[];
   backingEvidence?: EvidenceItem[];
+  snapshots?: SourceMetadata[];
   records: SourceRecord[];
 }) {
   return assessRecipePublishability({
@@ -114,6 +133,7 @@ function run(args: {
     attributeProvenance: args.attributeProvenance,
     evidence: args.nutrientEvidence,
     evidenceById: new Map((args.backingEvidence ?? []).map((e) => [e.id, e] as const)),
+    sourceMetadataById: new Map((args.snapshots ?? []).map((s) => [s.id, s] as const)),
     sourceRecordsById: new Map(args.records.map((r) => [r.id, r] as const)),
     requiredDimension: "nutrition",
   });
@@ -124,8 +144,9 @@ describe("assessRecipePublishability", () => {
     const r = run({
       lines: [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })],
       ingredients: [ing("a", { density: 1.03 })],
-      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["rec-mass"] })],
+      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["snap-mass"] })],
       nutrientEvidence: [evidence("ev-1", "rec-nut")],
+      snapshots: [sourceMeta("snap-mass", "rec-mass")],
       records: [approvedRecord("rec-mass"), approvedRecord("rec-nut")],
     });
     expect(r.publishable).toBe(true);
@@ -138,13 +159,27 @@ describe("assessRecipePublishability", () => {
     const r = run({
       lines: [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })],
       ingredients: [ing("a", { density: 1.03 })],
-      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["rec-mass"] })],
+      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["snap-mass"] })],
       nutrientEvidence: [evidence("ev-1", "rec-nut")],
+      snapshots: [sourceMeta("snap-mass", "rec-mass")],
       records: [candidateRecord("rec-mass"), approvedRecord("rec-nut")], // masse-kilde kun kandidat
     });
     expect(r.publishable).toBe(false);
     expect(r.massProvenance.publishable).toBe(false);
     expect(r.sourceApproval.publishable).toBe(true);
+  });
+
+  it("sourceIds uten matchende snapshot er ikke dekkende (tolkes som snapshot-id, ikke record-id)", () => {
+    const r = run({
+      lines: [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })],
+      ingredients: [ing("a", { density: 1.03 })],
+      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["snap-x"] })],
+      nutrientEvidence: [evidence("ev-1", "rec-nut")],
+      snapshots: [], // ingen snapshot for "snap-x" → kan ikke resolves
+      records: [approvedRecord("rec-nut")],
+    });
+    expect(r.publishable).toBe(false);
+    expect(r.massProvenance.publishable).toBe(false);
   });
 
   it("masse-kilde via evidenceIds → godkjent bevis-kilde gjør den dekkende", () => {
@@ -201,8 +236,9 @@ describe("assessRecipePublishability", () => {
     const r = run({
       lines: [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })],
       ingredients: [ing("a", { density: 1.03 })],
-      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["rec-mass"] })],
+      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["snap-mass"] })],
       nutrientEvidence: [evidence("ev-1")], // mangler sourceRecordId → kilde blokkerer
+      snapshots: [sourceMeta("snap-mass", "rec-mass")],
       records: [candidateRecord("rec-mass")], // masse-kilde kandidat → masse blokkerer
     });
     expect(r.publishable).toBe(false);
