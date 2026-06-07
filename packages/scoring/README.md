@@ -106,3 +106,29 @@ Skåringsfunksjonene her er bevisst **provenance-agnostiske** – de beregner p�
 håndhever ingen provenance. Et eget publiseringslag skal senere kreve dekning og gate publisering
 (manglende provenance blokkerer publisering eller holder output som `isExampleData`/lav confidence).
 Plan og krav: `docs/scoring/principles.md`, ADR 0022 (bygger på ADR 0007).
+
+## Provenance-dekning for masse-faktatall (`assessMassProvenanceCoverage`, ADR 0022)
+
+`assessMassProvenanceCoverage({ recipe, ingredientsById, attributeProvenance })` er en **ren,
+forklarbar** sjekk (kaster ikke) som svarer på «har hvert masse-bestemmende faktatall en
+`AttributeProvenance`-post?» og utleder et `publishable`-flagg. Den HÅNDHEVER ingenting – den er
+byggesteinen et senere publiseringslag bruker for å gate publisering.
+
+Per oppskriftslinje utledes kravet fra enhetene (jf. `mass.ts` og ADR 0006):
+
+| Linje | Krever provenance for |
+| --- | --- |
+| kanonisk `g` fra `g`-visning | ingenting (direkte måling) |
+| kanonisk `ml` | `densityGramPerMl` (ingrediens) |
+| `stk`→`g` | `gramPerPiece` **eller** eksplisitt linje-`canonicalQuantity` |
+| `stk`→`ml` | `densityGramPerMl` **og** eksplisitt linje-`canonicalQuantity` (volum) |
+
+Linje-`canonicalQuantity` kobles som `AttributeProvenance` med `subjectType: "recipe"`,
+`subjectId: recipe.id` og `attribute: recipeLineCanonicalQuantityAttribute(index)` (=
+`ingredients[<index>].canonicalQuantity`). Resultatet er strukturert: `perLine` (med `requiredFacts`
+og `covered`), `uncovered`, dekningstall og `publishable` (true bare når alle påkrevde masse-faktatall
+er dekket og ingen ingrediens mangler).
+
+**Avgrensning (v1):** kun masse-faktatall. Dekning av næringsverdier / kildegodkjenning (approved
+`SourceRecord`) er en separat, senere hjelper. Sjekken er tilstedeværelses-basert – den verifiserer
+ikke `value`-konsistens eller confidence-terskel.

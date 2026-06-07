@@ -96,6 +96,12 @@ gate publisering: manglende provenance **blokkerer publisering** eller holder re
 `isExampleData` / lav confidence / tydelig caveat, avhengig av kontekst. Plan, attributtliste og
 krav til en senere dekningshjelper: ADR 0022 (bygger på ADR 0007).
 
+Det første steget av denne hjelperen finnes som `assessMassProvenanceCoverage` i
+`@etisk-mat/scoring` (ren sjekk, ingen håndheving): den vurderer provenance-dekning for
+**masse-faktatallene** (`densityGramPerMl`/`gramPerPiece`/eksplisitt `stk`-`canonicalQuantity`) og
+utleder et `publishable`-flagg. Dekning av næringsverdier / kildegodkjenning er en senere utvidelse.
+Se `packages/scoring/README.md`.
+
 ## Veien videre (ikke implementert)
 
 - `health`: `health@0.2.0` (fiber/protein positivt; salt/sukker/mettet fett negativt, per 100 g) er

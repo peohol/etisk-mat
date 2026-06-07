@@ -82,6 +82,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       `AttributeProvenance` før publisering, skillet intern/publiserbar/visning, foreslått policy, og
       en senere publiseringsgate/dekningshjelper. Skåringsfunksjoner forblir provenance-agnostiske.
       Kun dokumentasjon; ingen kode-/DB-/domeneendring.
+- [x] **Provenance-dekningshjelper for masse (`assessMassProvenanceCoverage`, ADR 0022):** ren,
+      forklarbar sjekk (kaster ikke) som vurderer om hvert masse-faktatall
+      (`densityGramPerMl`/`gramPerPiece`/eksplisitt `stk`-`canonicalQuantity`) har en
+      `AttributeProvenance`-post, og utleder `publishable`. Dekker de tre `stk`-veiene (gramPerPiece,
+      eksplisitt `g`, eksplisitt `ml` + tetthet). Ingen håndheving i skåringsfunksjonene;
+      tilstedeværelses-basert (nærings-/kildedekning er en senere utvidelse).
 
 ## Neste anbefalte oppgaver
 
@@ -97,11 +103,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] Tetthetsbasert konvertering volum→masse (`ml`→`g`) der `densityGramPerMl` finnes: forklarbart
       masselag i `@etisk-mat/scoring` (`mass.ts`). Gjenstår: `AttributeProvenance` på `densityGramPerMl`
       før bruk i publiserte skårer, og selve masse-vektede aggregeringen.
-- [ ] **Ta `AttributeProvenance` i bruk + dekningshjelper (plan: ADR 0022):** fest provenance-poster
-      for `densityGramPerMl`/`gramPerPiece`/eksplisitt `stk`-`canonicalQuantity`/næringsverdier, og
-      lag en ren dekningshjelper som rapporterer provenance-dekning + et `publishable`-flagg for en
-      skåring-input (kaster ikke; tester for komplett/manglende provenance, inkl. `stk`-linje uten
-      provenance). Forutsetning for publiserte skårer/mengder.
+- [x] **Dekningshjelper for masse-faktatall (ADR 0022):** `assessMassProvenanceCoverage` rapporterer
+      provenance-dekning + `publishable` for en oppskrifts masse-faktatall (tester for de tre
+      `stk`-veiene + manglende provenance). Ren sjekk, ingen håndheving.
+- [ ] **Utvid provenance-dekning + ta i bruk:** næringsverdi-/kildedekning (approved `SourceRecord`) i
+      dekningshjelperen, value-konsistens/confidence-terskel, og faktisk festing av
+      `AttributeProvenance`-poster for konkrete faktatall (sistnevnte forutsetter godkjente kilder).
 
 ### Domene og validering
 - [x] ID-strategi: bred `Id` beholdt, `Uuid`/`ProductionId` + `isUuid`/`isFixtureId` innført (ADR 0009). Innstramming til UUID skjer i persistenslaget.

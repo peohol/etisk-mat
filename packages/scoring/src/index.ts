@@ -43,3 +43,16 @@ export type {
   NutrientPerServing,
   NutrientUnit,
 } from "./recipeNutrients";
+
+// Provenance-dekning for masse-faktatall (ren sjekk, ingen håndheving). Se ADR 0022.
+export {
+  assessMassProvenanceCoverage,
+  recipeLineCanonicalQuantityAttribute,
+} from "./provenanceCoverage";
+export type {
+  MassProvenanceCoverageInput,
+  MassProvenanceCoverageResult,
+  LineMassProvenanceStatus,
+  RequiredMassFact,
+  AttributeRef,
+} from "./provenanceCoverage";
