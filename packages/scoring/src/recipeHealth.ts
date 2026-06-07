@@ -8,7 +8,7 @@ import {
 } from "./mass";
 
 /**
- * Massevektet oppskriftsaggregering av `health@0.2.0` (`health-recipe@0.2.0`).
+ * Massevektet oppskriftsaggregering av `health@0.2.0` (`health-recipe@0.2.1`).
  *
  * VIKTIG: FORELØPIG og HEURISTISK – ikke en validert helseskår. Skåren kombinerer ingrediensenes
  * `health@0.2.0` (per 100 g) vektet etter masse fra masselaget (`mass.ts`), og lagrer ingenting.
@@ -109,7 +109,7 @@ export function recipeHealthScore(
   const totalResolvedMass = resolved.reduce((sum, r) => sum + r.grams, 0);
 
   const caveats: string[] = [
-    "Foreløpig heuristisk oppskriftsaggregering (health-recipe@0.2.0) – ikke en validert helseskår.",
+    "Foreløpig heuristisk oppskriftsaggregering (health-recipe@0.2.1) – ikke en validert helseskår.",
     "Verdien er et massevektet snitt av ingrediensenes per-100g helseskår (health@0.2.0); basis per_100g.",
   ];
   const factors: ScoreExplanation["factors"] = [];

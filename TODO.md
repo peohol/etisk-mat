@@ -65,9 +65,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       `g_saturated_fat` + migrasjon som oppdaterer `evidence_items.value_unit`-CHECK (verifisert i
       migrasjons-CI). Bumpet `health@0.2.0`/`health-recipe@0.2.0` med de to negative variablene
       (5 forventede variabler). Heuristisk, ikke validert. Se `docs/scoring/health-0.2.0.md`.
-- [x] **Per-porsjon-massekontekst:** `estimateServingMassGrams` + caveats i `health-recipe@0.2.0`
+- [x] **Per-porsjon-massekontekst (`health-recipe@0.2.1`):** `estimateServingMassGrams` + caveats
       (total beregnet masse, estimert porsjonsmasse = total/`servings`, massedekning, uløste linjer).
       Forklarende metadata i `explanation`, IKKE skårbasis; `value`/`confidence`/`basis` uendret.
+      `formulaVersion` bumpet 0.2.0→0.2.1 fordi `Score`-payloaden (forklaringen) endret seg.
 
 ## Neste anbefalte oppgaver
 
@@ -96,7 +97,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kalibrering mot kildebelagt næringsdata (ikke validert ennå), energitetthet/flere variabler.
 - [x] Utvid `EvidenceValueUnit` med `g_sugar`/`g_saturated_fat` (+ koordinert `evidence_items`
       DB-CHECK-migrasjon) og ta dem inn som negative variabler – gjort i `health@0.2.0`.
-- [x] Oppskriftsaggregering for `health` (`health-recipe@0.2.0`, massevektet snitt av `health@0.2.0`,
+- [x] Oppskriftsaggregering for `health` (`health-recipe@0.2.1`, massevektet snitt av `health@0.2.0`,
       basis per_100g; delvis-dekning + dekningsbasert confidence; forklarende per-porsjon-
       massekontekst). Gjenstår: per-porsjon som egen skårbasis (domeneendring), øvrige dimensjoner,
       kalibrering.

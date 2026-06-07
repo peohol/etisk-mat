@@ -105,7 +105,7 @@ const B = ing("ing-b", { name: "Ingrediens B" });
 const A_EV = [nut("ing-a", "g_fiber", 5), nut("ing-a", "g_protein", 4)];
 const B_EV = [nut("ing-b", "g_salt", 2)];
 
-describe("recipeHealthScore (health-recipe@0.2.0)", () => {
+describe("recipeHealthScore (health-recipe@0.2.1)", () => {
   it("produserer en gyldig Score med riktig metadata", () => {
     const score = run([line("ing-a", "g", 100)], [A], A_EV);
     expect(() => Score.parse(score)).not.toThrow();
@@ -113,7 +113,7 @@ describe("recipeHealthScore (health-recipe@0.2.0)", () => {
     expect(score.subjectId).toBe("recipe-1");
     expect(score.dimension).toBe("health");
     expect(score.basis).toBe("per_100g");
-    expect(score.formulaVersion).toBe("health-recipe@0.2.0");
+    expect(score.formulaVersion).toBe("health-recipe@0.2.1");
     expect(score.dataVersion).toBeDefined();
   });
 

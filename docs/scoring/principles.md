@@ -18,8 +18,8 @@ Plattformen planlegger skårer for:
 - `hedonism` (nytelse)
 
 Skåringsmodulen implementerer en første heuristisk `health`-formel på ingrediensnivå
-(`health@0.2.0`) og en massevektet oppskriftsaggregering av den (`health-recipe@0.2.0`) – se
-`health-0.2.0.md` og `health-recipe-0.2.0.md`. For `environment`, `welfare`, `ethics` og `hedonism`
+(`health@0.2.0`) og en massevektet oppskriftsaggregering av den (`health-recipe@0.2.1`) – se
+`health-0.2.0.md` og `health-recipe-0.2.1.md`. For `environment`, `welfare`, `ethics` og `hedonism`
 finnes bare placeholder. `price` og `availability` er definert i domenemodellen, men har ennå
 ingen funksjon.
 
@@ -84,7 +84,7 @@ forutsetning for publisering (se ADR 0007).
 - `welfare`: kildebelagte indikatorer, kun for relevante ingredienser.
 - `ethics`: tydelig avgrenset mot helse/miljø/velferd, basert på kilder.
 - `hedonism`: dokumentert metodikk for smaks-/nytelsesvurdering; typisk høy usikkerhet.
-- Oppskriftsaggregering: massevektet `health`-aggregering (`health-recipe@0.2.0`) er på plass
+- Oppskriftsaggregering: massevektet `health`-aggregering (`health-recipe@0.2.1`) er på plass
   (heuristisk, basis per_100g), nå med forklarende per-porsjon-massekontekst i forklaringen
   (`estimateServingMassGrams`). Neste: per-porsjon som egen skårbasis (krever domeneendring),
   aggregering for øvrige dimensjoner, og kalibrering mot kildebelagt data.

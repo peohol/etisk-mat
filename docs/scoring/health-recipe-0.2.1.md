@@ -1,4 +1,4 @@
-# Oppskrifts-helseskår `health-recipe@0.2.0`
+# Oppskrifts-helseskår `health-recipe@0.2.1`
 
 > **Status:** FORELØPIG og HEURISTISK – ikke en validert helseskår. Erstatter
 > `health-recipe@0.1.0` (se `health-recipe-0.1.0.md`). Skårer på eksempeldata er merket
@@ -7,11 +7,14 @@
 Implementert i `@etisk-mat/scoring` (`recipeHealthScore`). Kombinerer ingrediensenes
 `health@0.2.0` vektet etter masse.
 
-## Endring fra 0.1.0
+## Versjonshistorikk
 
-Eneste reelle endring er at aggregeringen nå bruker ingrediensformelen `health@0.2.0` (som la til
-sukker + mettet fett). **Massevektingen, dekningen og confidence-logikken er uendret.** `dataVersion`
-er `health@0.2.0+mass@0.1.0`.
+- **0.2.0:** massevektet aggregering som bruker ingrediensformelen `health@0.2.0` (sukker + mettet
+  fett). Massevekting, dekning og confidence uendret fra `0.1.x`.
+- **0.2.1:** la til forklarende **per-porsjon-massekontekst** i `explanation.caveats`. Selve
+  skåren (`value`/`confidence`/`basis`) er uendret, men siden den produserte `Score`-payloaden
+  (forklaringen) endret seg, bumpes `formulaVersion` slik at versjonen forblir en pålitelig
+  reproduserbarhetsnøkkel. `dataVersion` (`health@0.2.0+mass@0.1.0`) er uendret – inndataene er like.
 
 ## Inndata
 
@@ -51,7 +54,7 @@ fem næringsvariablene mangler.
 ## Output
 
 En `Score`: `subjectType="recipe"`, `dimension="health"`, `basis="per_100g"`,
-`formulaVersion="health-recipe@0.2.0"`, `dataVersion="health@0.2.0+mass@0.1.0"`, `computedAt`,
+`formulaVersion="health-recipe@0.2.1"`, `dataVersion="health@0.2.0+mass@0.1.0"`, `computedAt`,
 `isExampleData` (true hvis oppskriften eller en ingrediens er eksempeldata), og `explanation` med
 massevektede ingrediensbidrag, uløste linjer og forbehold.
 
@@ -70,9 +73,10 @@ ufullstendig i `caveats`.
 ## Begrensninger
 
 - Heuristisk – ikke validert. Samme variabelsett som `health@0.2.0`.
-- Ingen normalisering per porsjon ennå (basis per_100g).
+- Per-porsjon er forklarende kontekst, ikke egen skårbasis (basis fortsatt `per_100g`).
 - Lagrer ingenting; faktatall bør ha `AttributeProvenance` før publiserte skårer.
 
 ## Versjonering
 
-Endringer i vekting, dekning eller confidence-logikk bumper versjonen og dokumenteres her.
+Endringer i vekting, dekning, confidence-logikk **eller den produserte forklaringen** bumper
+versjonen og dokumenteres her.
