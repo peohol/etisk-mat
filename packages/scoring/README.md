@@ -155,3 +155,15 @@ Et bevis er godkjent når `source.sourceRecordId` peker på en `SourceRecord` so
 Kalleren oppgir `requiredDimension` (`SourceDimension`, f.eks. `"nutrition"`) fordi
 `EvidenceItem.dimension` (`ScoreDimension`) og `SourceRecord.allowedForDimensions` (`SourceDimension`)
 er ulike vokabularer. Ingen confidence-terskel her.
+
+## Samlet provenance-/kildegate (`assessRecipePublishability`, ADR 0022)
+
+`assessRecipePublishability({ recipe, ingredientsById, attributeProvenance, evidence, sourceRecordsById, requiredDimension })`
+komponerer de to sjekkene over til ETT svar: `publishable` er `true` bare når **både**
+`assessMassProvenanceCoverage` (masse-faktatall) **og** `assessEvidenceSourceApproval` (bevisverdienes
+kilder) er publiserbare. Delresultatene returneres som `massProvenance` og `sourceApproval`, og
+`caveats` samler blokkeringene. Ren sjekk, kaster ikke.
+
+**Dette er provenance-/kildegaten, ikke livssyklusporten.** Den endelige publiseringsporten
+(`status` / `isExampleData`, håndhevet i domeneskjemaet) er separat og må også passeres. Kalleren
+oppgir `evidence` (bevisene hvis verdier faktisk publiseres). Ingen confidence-terskel.
