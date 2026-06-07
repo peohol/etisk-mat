@@ -69,6 +69,8 @@ export const EvidenceItem = z
     confidence: Confidence,
     retrievedAt: IsoDateTime,
     notes: z.string().optional(),
+    /** Hvilken pipeline-kjøring som produserte/oppdaterte beviset (valgfri kobling). */
+    provenanceRunId: Id.optional(),
   })
   .refine((evidence) => evidence.value === undefined || evidence.valueUnit !== undefined, {
     message: "Bevis med en tallverdi (value) må ha valueUnit (kontrollert vokabular).",

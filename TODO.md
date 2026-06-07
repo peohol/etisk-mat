@@ -18,8 +18,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       seed-validering i CI, confidence-rubrikk og kandidatkilder dokumentert.
 - [x] **Fase 2:** provenance-felter i datamodellen (Score-subjekt/basis/dataVersion,
       EvidenceItem-subjekt/valueBasis, SourceMetadata-tier/snapshot/metode); se ADR 0003.
-- [x] **Fase 3:** agent/pipeline-provenance — `ProvenanceRun`/`AgentStep`/`AgentOutput`/`PromptVersionRef`/`ModelRef`/`InputSnapshotRef` i domenet; se ADR 0004. Gjenstår: koble `provenanceRunId` inn i entiteter ved persistens.
-- [x] **Fase 4:** repository-lag som tvinger validering før lagring (`packages/repository`: generisk `Repository<T>`, in-memory-impl, feilklasser); se ADR 0005. Gjenstår: Supabase/Postgres-implementasjon og å koble `provenanceRunId` inn i entiteter.
+- [x] **Fase 3:** agent/pipeline-provenance — `ProvenanceRun`/`AgentStep`/`AgentOutput`/`PromptVersionRef`/`ModelRef`/`InputSnapshotRef` i domenet; se ADR 0004. `provenanceRunId` koblet inn i produserte entiteter ved persistens i Fase 8B-2C-ii-d (ADR 0019).
+- [x] **Fase 4:** repository-lag som tvinger validering før lagring (`packages/repository`: generisk `Repository<T>`, in-memory-impl, feilklasser); se ADR 0005. Supabase/Postgres-implementasjon på plass (Fase 8B); `provenanceRunId` koblet inn i entiteter (Fase 8B-2C-ii-d).
 - [x] **Fase 5:** `stk`-enhet (ADR 0006) med mengdekonsistens-`refine` på `RecipeIngredient`, Next-spesifikk ESLint, og attributt-nivå provenance `AttributeProvenance` (ADR 0007). Gjenstår: tetthetsbasert `ml`→`g`, og å ta `AttributeProvenance` i bruk for eksisterende faktatall.
 - [x] **Fase 6:** kilderegister `SourceRecord` (ADR 0008) med vurderingsstatus (candidate/approved/restricted/rejected), kontrollert vokabular og `SourceMetadata.sourceRecordId`; konkret kandidatkildeliste dokumentert. Gjenstår: faktisk lisens-/bruksrettsvurdering før noen kilde settes til `approved`.
 - [x] **Fase 7:** ID-strategi (ADR 0009: bred `Id` + `Uuid`/`ProductionId` + fixture-mønster) og kontrollert enhetsvokabular `EvidenceValueUnit` for `EvidenceItem` (ADR 0010); refine krever `valueUnit` + `valueBasis` for tallbevis.
@@ -33,8 +33,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Fase 8B-2C-ii-c:** Supabase-persistens for `attribute_provenance` (+ koblingstabellene
       `attribute_provenance_evidence`/`attribute_provenance_sources`, atomisk RPC, egen
       `AttributeReferenceChecker`, UUID-/referansesjekk); se ADR 0018.
-- [ ] **Fase 8B-2C-ii-d:** koble `provenanceRunId` inn i `Recipe`/`Ingredient`/`EvidenceItem`
-      (krever domeneendring – bevisst utenfor 8B-2C-ii-c).
+- [x] **Fase 8B-2C-ii-d:** valgfri `provenanceRunId` på `Ingredient`/`Recipe`/`EvidenceItem`
+      (domene + nullable `provenance_run_id`-FK + mapping + repository-referansesjekk via delt
+      `ProvenanceRunReferenceChecker`); ingen backfill, ikke obligatorisk ennå; se ADR 0019.
 
 ## Neste anbefalte oppgaver
 

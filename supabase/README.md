@@ -18,6 +18,8 @@ ligger her. Migrations kjøres manuelt mot ditt eget Supabase-prosjekt.
 - Fase 8B-2C-ii-c: `attribute_provenance` + koblingstabellene `attribute_provenance_evidence` og
   `attribute_provenance_sources`, med atomisk RPC (`insert_attribute_provenance` /
   `upsert_attribute_provenance`, server-only).
+- Fase 8B-2C-ii-d: nullable `provenance_run_id`-FK på `ingredients`, `recipes` og `evidence_items`
+  (ingen backfill, ikke NOT NULL); ingrediens-/oppskrift-RPC-ene oppdatert til å sette kolonnen.
 
 Øvrige tabeller kommer senere (se `docs/architecture/database-schema.md`). Kjør migrasjonene
 i tidsstemplet rekkefølge (filnavnene styrer rekkefølgen).

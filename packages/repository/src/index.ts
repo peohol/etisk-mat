@@ -51,6 +51,10 @@ export type { EvidenceItemRow, EvidenceItemRowStore } from "./supabase/evidenceI
 export { createReferenceChecker } from "./supabase/referenceChecker";
 export type { ReferenceChecker, ReferenceCheckerStores } from "./supabase/referenceChecker";
 
+// Liten, delt referansesjekk-port for provenance-kjøringer (Fase 8B-2C-ii-d).
+export { createSupabaseProvenanceRunReferenceChecker } from "./supabase/provenanceRunReferenceChecker";
+export type { ProvenanceRunReferenceChecker } from "./supabase/provenanceRunReferenceChecker";
+
 // Supabase-backet Ingredient- og IngredientAlias-repository (Fase 8B-2B).
 export { SupabaseIngredientRepository } from "./supabase/ingredientRepository";
 export { createSupabaseIngredientStore } from "./supabase/ingredientStore";

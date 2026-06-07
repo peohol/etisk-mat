@@ -8,6 +8,7 @@ import {
   type IngredientRowStore,
   type StoredIngredient,
 } from "./ingredientRow";
+import type { ProvenanceRunReferenceChecker } from "./provenanceRunReferenceChecker";
 import {
   DuplicateEntityError,
   EntityNotFoundError,
@@ -17,6 +18,7 @@ import {
 
 const ING_UUID = "44444444-4444-4444-8444-444444444444";
 const EV_UUID = "55555555-5555-4555-8555-555555555555";
+const RUN_UUID = "99999999-9999-4999-8999-999999999999";
 const TS = "2026-06-07T00:00:00.000Z";
 
 class FakeIngredientStore implements IngredientRowStore {
@@ -41,6 +43,18 @@ class FakeIngredientStore implements IngredientRowStore {
   }
 }
 
+const provenanceExists: ProvenanceRunReferenceChecker = { provenanceRunExists: async () => true };
+const provenanceMissing: ProvenanceRunReferenceChecker = { provenanceRunExists: async () => false };
+
+function setup(
+  provenanceRuns: ProvenanceRunReferenceChecker = provenanceExists,
+  environment: "production" | "fixture" = "production",
+) {
+  const store = new FakeIngredientStore();
+  const repo = new SupabaseIngredientRepository(store, provenanceRuns, { context: { environment } });
+  return { store, repo };
+}
+
 function ingredientInput(id: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     id,
@@ -60,30 +74,63 @@ describe("toIngredientRow / fromIngredientRow", () => {
     const row = toIngredientRow(ingredient);
     expect(row.canonical_name).toBe("Havregryn");
     expect(row.density_gram_per_ml).toBeNull();
+    expect(row.provenance_run_id).toBeNull();
+    expect(fromIngredientRow(row, ingredient.evidenceIds)).toEqual(ingredient);
+  });
+
+  it("round-trip med provenanceRunId", () => {
+    const ingredient = Ingredient.parse(
+      ingredientInput(ING_UUID, { evidenceIds: [EV_UUID], provenanceRunId: RUN_UUID }),
+    );
+    const row = toIngredientRow(ingredient);
+    expect(row.provenance_run_id).toBe(RUN_UUID);
     expect(fromIngredientRow(row, ingredient.evidenceIds)).toEqual(ingredient);
   });
 });
 
 describe("SupabaseIngredientRepository (fake store)", () => {
   it("lagrer en ingrediens med evidenceIds og leser den tilbake", async () => {
-    const store = new FakeIngredientStore();
-    const repo = new SupabaseIngredientRepository(store, { context: { environment: "production" } });
+    const { repo } = setup();
     const saved = await repo.save(ingredientInput(ING_UUID, { evidenceIds: [EV_UUID] }));
     expect(saved.evidenceIds).toEqual([EV_UUID]);
+    expect(saved.provenanceRunId).toBeUndefined();
     const loaded = await repo.getById(ING_UUID);
     expect(loaded).toEqual(saved);
   });
 
+  it("lagrer en ingrediens med provenanceRunId og leser den tilbake", async () => {
+    const { repo } = setup();
+    const saved = await repo.save(ingredientInput(ING_UUID, { provenanceRunId: RUN_UUID }));
+    expect(saved.provenanceRunId).toBe(RUN_UUID);
+    const loaded = await repo.getById(ING_UUID);
+    expect(loaded.provenanceRunId).toBe(RUN_UUID);
+    expect(loaded).toEqual(saved);
+  });
+
+  it("avviser ikke-UUID provenanceRunId før DB", async () => {
+    const { repo, store } = setup();
+    await expect(
+      repo.save(ingredientInput(ING_UUID, { provenanceRunId: "run-1" })),
+    ).rejects.toBeInstanceOf(RepositoryError);
+    expect(store.entries.size).toBe(0);
+  });
+
+  it("avviser provenanceRunId som ikke finnes", async () => {
+    const { repo, store } = setup(provenanceMissing);
+    await expect(
+      repo.save(ingredientInput(ING_UUID, { provenanceRunId: RUN_UUID })),
+    ).rejects.toBeInstanceOf(RepositoryError);
+    expect(store.entries.size).toBe(0);
+  });
+
   it("avviser fixture-ID under produksjonspolicy", async () => {
-    const store = new FakeIngredientStore();
-    const repo = new SupabaseIngredientRepository(store, { context: { environment: "production" } });
+    const { repo, store } = setup();
     await expect(repo.save(ingredientInput("ing-1"))).rejects.toBeInstanceOf(RepositoryError);
     expect(store.entries.size).toBe(0);
   });
 
   it("avviser ikke-UUID evidenceId under produksjonspolicy, før DB", async () => {
-    const store = new FakeIngredientStore();
-    const repo = new SupabaseIngredientRepository(store, { context: { environment: "production" } });
+    const { repo, store } = setup();
     await expect(
       repo.save(ingredientInput(ING_UUID, { evidenceIds: ["ev-1"] })),
     ).rejects.toBeInstanceOf(RepositoryError);
@@ -91,8 +138,7 @@ describe("SupabaseIngredientRepository (fake store)", () => {
   });
 
   it("avviser publisert ingrediens uten bevis (Zod)", async () => {
-    const store = new FakeIngredientStore();
-    const repo = new SupabaseIngredientRepository(store, { context: { environment: "production" } });
+    const { repo, store } = setup();
     await expect(
       repo.save(ingredientInput(ING_UUID, { status: "published", evidenceIds: [] })),
     ).rejects.toBeInstanceOf(RepositoryValidationError);
@@ -100,23 +146,20 @@ describe("SupabaseIngredientRepository (fake store)", () => {
   });
 
   it("getById kaster EntityNotFoundError; findById gir null for ikke-UUID", async () => {
-    const store = new FakeIngredientStore();
-    const repo = new SupabaseIngredientRepository(store, { context: { environment: "production" } });
+    const { repo } = setup();
     await expect(repo.getById(ING_UUID)).rejects.toBeInstanceOf(EntityNotFoundError);
     expect(await repo.findById("ing-1")).toBeNull();
   });
 
   it("godtar fixture-ID-er under fixture-policy", async () => {
-    const store = new FakeIngredientStore();
-    const repo = new SupabaseIngredientRepository(store, { context: { environment: "fixture" } });
+    const { repo, store } = setup(provenanceExists, "fixture");
     const saved = await repo.save(ingredientInput("ing-1", { evidenceIds: ["ev-1"] }));
     expect(saved.id).toBe("ing-1");
     expect(store.entries.size).toBe(1);
   });
 
   it("behandler evidenceIds som et sett (dedupliserer)", async () => {
-    const store = new FakeIngredientStore();
-    const repo = new SupabaseIngredientRepository(store, { context: { environment: "production" } });
+    const { repo, store } = setup();
     const saved = await repo.save(ingredientInput(ING_UUID, { evidenceIds: [EV_UUID, EV_UUID] }));
     expect(saved.evidenceIds).toEqual([EV_UUID]);
     expect(store.entries.get(ING_UUID)?.evidenceIds).toEqual([EV_UUID]);
@@ -129,7 +172,9 @@ describe("SupabaseIngredientRepository (fake store)", () => {
       }
     }
     const store = new FailingStore();
-    const repo = new SupabaseIngredientRepository(store, { context: { environment: "production" } });
+    const repo = new SupabaseIngredientRepository(store, provenanceExists, {
+      context: { environment: "production" },
+    });
     await expect(
       repo.save(ingredientInput(ING_UUID, { evidenceIds: [EV_UUID] })),
     ).rejects.toBeInstanceOf(RepositoryError);

@@ -65,6 +65,8 @@ export const Recipe = z.object({
    * ikke som naivt gjennomsnitt av ferdige ingrediensskårer.
    */
   scores: z.array(Score).default([]),
+  /** Hvilken pipeline-kjøring som produserte/oppdaterte oppskriften (valgfri kobling). */
+  provenanceRunId: Id.optional(),
   tags: z.array(z.string().min(1)).default([]),
   /** Livssyklus. Oppskrift har alltid påkrevd `source`, så publisering har alltid kilde. */
   status: LifecycleStatus.default("draft"),

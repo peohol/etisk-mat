@@ -103,6 +103,7 @@ create table source_snapshots (
 ### evidence_items
 Speiler `EvidenceItem`. **Implementert** i Fase 8B-2A (`supabase/migrations/`). `subject_*` er
 polymorf. Det innebygde `source` normaliseres til `source_snapshot_id` og rekonstrueres ved lesing.
+Nullable `provenance_run_id` (valgfri FK → `provenance_runs`) lagt til i Fase 8B-2C-ii-d (ADR 0019).
 
 ```sql
 create table evidence_items (
@@ -122,6 +123,7 @@ create table evidence_items (
   confidence double precision not null check (confidence between 0 and 1),
   retrieved_at timestamptz not null,
   notes text,
+  provenance_run_id uuid references provenance_runs(id),
   -- Speiler Zod-refine: tallbevis krever enhet og grunnlag.
   constraint evidence_items_value_requires_unit_basis check (
     value is null or (value_unit is not null and value_basis is not null)
@@ -218,6 +220,8 @@ Speiler `Ingredient`. **Implementert** i Fase 8B-2B (`supabase/migrations/`, ink
 `ingredient_evidence`). `evidenceIds` modelleres som koblingstabell (under) for integritet;
 "publisert krever bevis" håndheves i repository-laget (spenner over tabeller). Atomisk lagring
 av ingrediens + koblinger skjer via transaksjonelle RPC-funksjoner (`*_ingredient_with_evidence`).
+Nullable `provenance_run_id` (valgfri FK → `provenance_runs`) lagt til i Fase 8B-2C-ii-d (ADR 0019);
+RPC-ene oppdatert til å sette kolonnen.
 
 ```sql
 create table ingredients (
@@ -231,6 +235,7 @@ create table ingredients (
   description text,
   status text not null default 'draft' check (status in ('draft','needs_review','published')),
   is_example_data boolean not null default false,
+  provenance_run_id uuid references provenance_runs(id),
   created_at timestamptz not null,
   updated_at timestamptz not null,
   constraint ingredients_published_not_example check (status <> 'published' or is_example_data = false)
@@ -260,7 +265,8 @@ create table ingredient_aliases (
 ### recipes
 Speiler `Recipe`. **Implementert** i Fase 8B-2C-i (`supabase/migrations/`). `source` er påkrevd →
 `source_snapshot_id not null`. `ingredients` er egen tabell (under); `steps` lagres som `text[]`.
-`scores` persisteres ikke her (egen `scores`-tabell i en senere fase).
+`scores` persisteres ikke her (egen `scores`-tabell i en senere fase). Nullable `provenance_run_id`
+(valgfri FK → `provenance_runs`) lagt til i Fase 8B-2C-ii-d (ADR 0019); RPC-ene oppdatert.
 
 ```sql
 create table recipes (
@@ -273,6 +279,7 @@ create table recipes (
   status text not null default 'draft' check (status in ('draft','needs_review','published')),
   is_example_data boolean not null default false,
   tags text[] not null default '{}',
+  provenance_run_id uuid references provenance_runs(id),
   created_at timestamptz not null,
   updated_at timestamptz not null,
   constraint recipes_published_not_example check (status <> 'published' or is_example_data = false)
@@ -362,7 +369,9 @@ create table attribute_provenance_sources (
 
 - Unike: `ingredients.slug`, `recipes.slug`.
 - FK-indekser: `recipe_ingredients(recipe_id)`, `agent_steps(provenance_run_id)`,
-  `agent_outputs(provenance_run_id)`, `ingredient_aliases(ingredient_id)`, m.fl.
+  `agent_outputs(provenance_run_id)`, `ingredient_aliases(ingredient_id)`,
+  `ingredients(provenance_run_id)`, `recipes(provenance_run_id)`,
+  `evidence_items(provenance_run_id)`, m.fl.
 - Polymorfe oppslag: `scores(subject_type, subject_id)`,
   `evidence_items(subject_type, subject_id)`, `attribute_provenance(subject_type, subject_id)`.
 

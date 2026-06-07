@@ -11,6 +11,7 @@ export interface IngredientRow {
   description: string | null;
   status: string;
   is_example_data: boolean;
+  provenance_run_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -45,6 +46,7 @@ export function toIngredientRow(ingredient: Ingredient): IngredientRow {
     description: ingredient.description ?? null,
     status: ingredient.status,
     is_example_data: ingredient.isExampleData,
+    provenance_run_id: ingredient.provenanceRunId ?? null,
     created_at: ingredient.createdAt,
     updated_at: ingredient.updatedAt,
   };
@@ -61,6 +63,7 @@ export function fromIngredientRow(row: IngredientRow, evidenceIds: string[]): In
     gramPerPiece: row.gram_per_piece ?? undefined,
     description: row.description ?? undefined,
     evidenceIds,
+    provenanceRunId: row.provenance_run_id ?? undefined,
     status: row.status,
     isExampleData: row.is_example_data,
     createdAt: row.created_at,
