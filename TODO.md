@@ -27,7 +27,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Fase 8B-1:** Supabase-klient (server-side, service-role), `.env.example`, migration for `source_records` (RLS server-only), og `SupabaseSourceRecordRepository` (valider → krev UUID → skriv via port → returner domenetype); se ADR 0012.
 - [x] **Fase 8B-2A:** Supabase-persistens for `source_snapshots` og `evidence_items` (migrasjon, mapping, repositoryer, `ReferenceChecker` for approved-kilde/snapshot-eksistens); se ADR 0013.
 - [x] **Fase 8B-2B:** Supabase-persistens for `ingredients`, `ingredient_evidence` og `ingredient_aliases` (migrasjon, mapping, repositoryer, UUID-policy på refererte id-er); se ADR 0014.
-- [ ] **Fase 8B-2C:** `recipes`, `recipe_ingredients`, `scores` og pipeline-provenance-tabeller, samt `provenanceRunId`-kobling inn i entiteter.
+- [x] **Fase 8B-2C-i:** Supabase-persistens for `recipes` + `recipe_ingredients` (atomisk RPC, komposittnøkkel `(recipe_id, position)`, kilde-/UUID-/referansesjekk); se ADR 0015.
+- [ ] **Fase 8B-2C-ii:** `scores` og pipeline-provenance-tabeller, samt `provenanceRunId`-kobling inn i entiteter.
 
 ## Neste anbefalte oppgaver
 

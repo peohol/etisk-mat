@@ -1,0 +1,227 @@
+import { describe, expect, it } from "vitest";
+import { Recipe, SourceMetadata } from "@etisk-mat/domain";
+import { SupabaseRecipeRepository } from "./recipeRepository";
+import {
+  fromRecipeRow,
+  toRecipeIngredientRow,
+  toRecipeRow,
+  type RecipeIngredientRow,
+  type RecipeRow,
+  type RecipeRowStore,
+  type StoredRecipe,
+} from "./recipeRow";
+import {
+  toSourceSnapshotRow,
+  type SourceSnapshotRow,
+  type SourceSnapshotRowStore,
+} from "./sourceSnapshotRow";
+import type { ReferenceChecker } from "./referenceChecker";
+import { RepositoryError, RepositoryValidationError } from "../errors";
+
+const RECIPE_UUID = "77777777-7777-4777-8777-777777777777";
+const SNAP_UUID = "11111111-1111-4111-8111-111111111111";
+const RECORD_UUID = "22222222-2222-4222-8222-222222222222";
+const ING1_UUID = "44444444-4444-4444-8444-444444444444";
+const ING2_UUID = "88888888-8888-4888-8888-888888888888";
+const TS = "2026-06-07T00:00:00.000Z";
+
+class FakeRecipeStore implements RecipeRowStore {
+  readonly entries = new Map<string, StoredRecipe>();
+  async insert(row: RecipeRow, lines: RecipeIngredientRow[]): Promise<void> {
+    this.entries.set(row.id, { row, lines: [...lines] });
+  }
+  async upsert(row: RecipeRow, lines: RecipeIngredientRow[]): Promise<void> {
+    this.entries.set(row.id, { row, lines: [...lines] });
+  }
+  async selectById(id: string): Promise<StoredRecipe | null> {
+    return this.entries.get(id) ?? null;
+  }
+  async selectAll(): Promise<StoredRecipe[]> {
+    return [...this.entries.values()];
+  }
+  async deleteById(id: string): Promise<boolean> {
+    return this.entries.delete(id);
+  }
+}
+
+class FakeSnapshotStore implements SourceSnapshotRowStore {
+  readonly rows = new Map<string, SourceSnapshotRow>();
+  selectByIdCalls = 0;
+  async insert(row: SourceSnapshotRow): Promise<void> {
+    this.rows.set(row.id, row);
+  }
+  async upsert(row: SourceSnapshotRow): Promise<void> {
+    this.rows.set(row.id, row);
+  }
+  async selectById(id: string): Promise<SourceSnapshotRow | null> {
+    this.selectByIdCalls += 1;
+    return this.rows.get(id) ?? null;
+  }
+  async selectAll(): Promise<SourceSnapshotRow[]> {
+    return [...this.rows.values()];
+  }
+  async deleteById(id: string): Promise<boolean> {
+    return this.rows.delete(id);
+  }
+}
+
+const approvingChecker: ReferenceChecker = {
+  sourceRecordExists: async () => true,
+  sourceRecordIsApproved: async () => true,
+  sourceSnapshotExists: async () => true,
+};
+
+const notApprovedChecker: ReferenceChecker = {
+  sourceRecordExists: async () => true,
+  sourceRecordIsApproved: async () => false,
+  sourceSnapshotExists: async () => true,
+};
+
+function sourceInput(): Record<string, unknown> {
+  return {
+    id: SNAP_UUID,
+    sourceRecordId: RECORD_UUID,
+    sourceType: "database",
+    title: "Eksempel-snapshot",
+    retrievedAt: TS,
+  };
+}
+
+function recipeInput(id: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    id,
+    title: "Rød linsegryte",
+    slug: "rod-linsegryte",
+    servings: 4,
+    steps: ["Skyll linsene.", "Kok alt mørt."],
+    ingredients: [
+      {
+        ingredientId: ING1_UUID,
+        displayQuantity: 100,
+        displayUnit: "g",
+        canonicalQuantity: 100,
+        canonicalUnit: "g",
+      },
+      {
+        ingredientId: ING2_UUID,
+        displayQuantity: 2,
+        displayUnit: "ts",
+        canonicalQuantity: 10,
+        canonicalUnit: "ml",
+      },
+    ],
+    source: sourceInput(),
+    createdAt: TS,
+    updatedAt: TS,
+    ...overrides,
+  };
+}
+
+function setup(checker: ReferenceChecker = approvingChecker, environment: "production" | "fixture" = "production") {
+  const store = new FakeRecipeStore();
+  const snapshots = new FakeSnapshotStore();
+  snapshots.rows.set(SNAP_UUID, toSourceSnapshotRow(SourceMetadata.parse(sourceInput())));
+  const repo = new SupabaseRecipeRepository(store, snapshots, checker, { context: { environment } });
+  return { store, snapshots, repo };
+}
+
+describe("toRecipeRow / fromRecipeRow", () => {
+  it("round-trip med linjer og oppløst kilde", () => {
+    const source = SourceMetadata.parse(sourceInput());
+    const recipe = Recipe.parse(recipeInput(RECIPE_UUID));
+    const row = toRecipeRow(recipe);
+    const lines = recipe.ingredients.map(toRecipeIngredientRow);
+    expect(row.source_snapshot_id).toBe(SNAP_UUID);
+    expect(row.steps).toEqual(["Skyll linsene.", "Kok alt mørt."]);
+    expect(fromRecipeRow(row, lines, source)).toEqual(recipe);
+  });
+});
+
+describe("SupabaseRecipeRepository (fakes)", () => {
+  it("lagrer en oppskrift atomisk og leser den tilbake (rekkefølge + kilde)", async () => {
+    const { repo } = setup();
+    const saved = await repo.save(recipeInput(RECIPE_UUID));
+    expect(saved.scores).toEqual([]);
+    const loaded = await repo.getById(RECIPE_UUID);
+    expect(loaded.ingredients).toHaveLength(2);
+    expect(loaded.ingredients[1]?.ingredientId).toBe(ING2_UUID);
+    expect(loaded.source.id).toBe(SNAP_UUID);
+    expect(loaded).toEqual(saved);
+  });
+
+  it("avviser fixture-ID under produksjonspolicy", async () => {
+    const { repo, store } = setup();
+    await expect(repo.save(recipeInput("recipe-1"))).rejects.toBeInstanceOf(RepositoryError);
+    expect(store.entries.size).toBe(0);
+  });
+
+  it("avviser ikke-UUID source.id før snapshot-store kalles", async () => {
+    const { repo, snapshots, store } = setup();
+    await expect(
+      repo.save(recipeInput(RECIPE_UUID, { source: { ...sourceInput(), id: "snap-1" } })),
+    ).rejects.toBeInstanceOf(RepositoryError);
+    expect(snapshots.selectByIdCalls).toBe(0);
+    expect(store.entries.size).toBe(0);
+  });
+
+  it("avviser ikke-UUID ingredientId i en linje, før DB", async () => {
+    const { repo, store } = setup();
+    await expect(
+      repo.save(
+        recipeInput(RECIPE_UUID, {
+          ingredients: [
+            {
+              ingredientId: "ing-1",
+              displayQuantity: 100,
+              displayUnit: "g",
+              canonicalQuantity: 100,
+              canonicalUnit: "g",
+            },
+          ],
+        }),
+      ),
+    ).rejects.toBeInstanceOf(RepositoryError);
+    expect(store.entries.size).toBe(0);
+  });
+
+  it("avviser inkonsistent mengde på en linje (Zod)", async () => {
+    const { repo } = setup();
+    await expect(
+      repo.save(
+        recipeInput(RECIPE_UUID, {
+          ingredients: [
+            {
+              ingredientId: ING1_UUID,
+              displayQuantity: 1,
+              displayUnit: "ss",
+              canonicalQuantity: 5,
+              canonicalUnit: "ml",
+            },
+          ],
+        }),
+      ),
+    ).rejects.toBeInstanceOf(RepositoryValidationError);
+  });
+
+  it("avviser oppskrift når lagret snapshot peker på ikke-approved kilde", async () => {
+    const { repo, store } = setup(notApprovedChecker);
+    await expect(repo.save(recipeInput(RECIPE_UUID))).rejects.toBeInstanceOf(RepositoryError);
+    expect(store.entries.size).toBe(0);
+  });
+
+  it("etterlater ingen oppskriftsrad hvis lagringen feiler (atomisk kontrakt)", async () => {
+    class FailingStore extends FakeRecipeStore {
+      override async insert(_row: RecipeRow, _lines: RecipeIngredientRow[]): Promise<void> {
+        throw new RepositoryError("simulert linje-feil");
+      }
+    }
+    const store = new FailingStore();
+    const snapshots = new FakeSnapshotStore();
+    snapshots.rows.set(SNAP_UUID, toSourceSnapshotRow(SourceMetadata.parse(sourceInput())));
+    const repo = new SupabaseRecipeRepository(store, snapshots, approvingChecker, {
+      context: { environment: "production" },
+    });
+    await expect(repo.save(recipeInput(RECIPE_UUID))).rejects.toBeInstanceOf(RepositoryError);
+    expect(store.entries.size).toBe(0);
+  });
+});
