@@ -72,3 +72,23 @@ export type {
   RecipeRowStore,
   StoredRecipe,
 } from "./supabase/recipeRow";
+
+// Supabase-backet ProvenanceRun-repository (Fase 8B-2C-ii-a).
+export { SupabaseProvenanceRunRepository } from "./supabase/provenanceRunRepository";
+export { createSupabaseProvenanceRunStore } from "./supabase/provenanceRunStore";
+export {
+  toProvenanceRunRow,
+  fromProvenanceRunRow,
+  toProvenanceRunWrite,
+  toAgentStepRow,
+  fromAgentStepRow,
+  toAgentOutputRow,
+  fromAgentOutputRow,
+} from "./supabase/provenanceRunRow";
+export type {
+  ProvenanceRunRow,
+  AgentStepRow,
+  AgentOutputRow,
+  ProvenanceRunWrite,
+  ProvenanceRunRowStore,
+} from "./supabase/provenanceRunRow";

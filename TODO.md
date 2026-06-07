@@ -28,7 +28,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Fase 8B-2A:** Supabase-persistens for `source_snapshots` og `evidence_items` (migrasjon, mapping, repositoryer, `ReferenceChecker` for approved-kilde/snapshot-eksistens); se ADR 0013.
 - [x] **Fase 8B-2B:** Supabase-persistens for `ingredients`, `ingredient_evidence` og `ingredient_aliases` (migrasjon, mapping, repositoryer, UUID-policy på refererte id-er); se ADR 0014.
 - [x] **Fase 8B-2C-i:** Supabase-persistens for `recipes` + `recipe_ingredients` (atomisk RPC, komposittnøkkel `(recipe_id, position)`, kilde-/UUID-/referansesjekk); se ADR 0015.
-- [ ] **Fase 8B-2C-ii:** `scores` og pipeline-provenance-tabeller, samt `provenanceRunId`-kobling inn i entiteter.
+- [x] **Fase 8B-2C-ii-a:** Supabase-persistens for pipeline-provenance (`provenance_runs`, `agent_steps`, `agent_outputs` + join-tabeller, atomisk RPC); se ADR 0016.
+- [ ] **Fase 8B-2C-ii-b:** `scores` og `attribute_provenance`, samt `provenanceRunId`-kobling inn i entiteter.
 
 ## Neste anbefalte oppgaver
 
