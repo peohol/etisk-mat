@@ -20,6 +20,8 @@ const TS = "2026-06-07T00:00:00.000Z";
 /** In-memory fake av rad-porten – lar oss teste repository-logikken uten Supabase. */
 class FakeStore implements SourceRecordRowStore {
   readonly rows = new Map<string, SourceRecordRow>();
+  selectByIdCalls = 0;
+  deleteByIdCalls = 0;
 
   async insert(row: SourceRecordRow): Promise<void> {
     if (this.rows.has(row.id)) {
@@ -33,6 +35,7 @@ class FakeStore implements SourceRecordRowStore {
   }
 
   async selectById(id: string): Promise<SourceRecordRow | null> {
+    this.selectByIdCalls += 1;
     return this.rows.get(id) ?? null;
   }
 
@@ -41,6 +44,7 @@ class FakeStore implements SourceRecordRowStore {
   }
 
   async deleteById(id: string): Promise<boolean> {
+    this.deleteByIdCalls += 1;
     return this.rows.delete(id);
   }
 }
@@ -127,5 +131,34 @@ describe("SupabaseSourceRecordRepository (fake store)", () => {
     });
     await repo.save(approvedInput(UUID));
     await expect(repo.save(approvedInput(UUID))).rejects.toBeInstanceOf(DuplicateEntityError);
+  });
+});
+
+describe("SupabaseSourceRecordRepository – ugyldig id i lesing/sletting", () => {
+  it("findById returnerer null for ikke-UUID under produksjonspolicy, uten DB-kall", async () => {
+    const store = new FakeStore();
+    const repo = new SupabaseSourceRecordRepository(store, {
+      context: { environment: "production" },
+    });
+    expect(await repo.findById("src-rec-1")).toBeNull();
+    expect(store.selectByIdCalls).toBe(0);
+  });
+
+  it("getById kaster EntityNotFoundError for ikke-UUID, uten DB-kall", async () => {
+    const store = new FakeStore();
+    const repo = new SupabaseSourceRecordRepository(store, {
+      context: { environment: "production" },
+    });
+    await expect(repo.getById("src-rec-1")).rejects.toBeInstanceOf(EntityNotFoundError);
+    expect(store.selectByIdCalls).toBe(0);
+  });
+
+  it("delete kaster EntityNotFoundError for ikke-UUID, uten DB-kall", async () => {
+    const store = new FakeStore();
+    const repo = new SupabaseSourceRecordRepository(store, {
+      context: { environment: "production" },
+    });
+    await expect(repo.delete("src-rec-1")).rejects.toBeInstanceOf(EntityNotFoundError);
+    expect(store.deleteByIdCalls).toBe(0);
   });
 });
