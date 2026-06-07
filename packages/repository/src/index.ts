@@ -36,3 +36,17 @@ export { createSupabaseServerClient } from "./supabase/client";
 export type { SupabaseClient } from "./supabase/client";
 export { toSourceRecordRow, fromSourceRecordRow } from "./supabase/sourceRecordRow";
 export type { SourceRecordRow, SourceRecordRowStore } from "./supabase/sourceRecordRow";
+
+// Supabase-backet SourceSnapshot- og EvidenceItem-repository (Fase 8B-2A).
+export { SupabaseSourceSnapshotRepository } from "./supabase/sourceSnapshotRepository";
+export { createSupabaseSourceSnapshotStore } from "./supabase/sourceSnapshotStore";
+export { toSourceSnapshotRow, fromSourceSnapshotRow } from "./supabase/sourceSnapshotRow";
+export type { SourceSnapshotRow, SourceSnapshotRowStore } from "./supabase/sourceSnapshotRow";
+
+export { SupabaseEvidenceItemRepository } from "./supabase/evidenceItemRepository";
+export { createSupabaseEvidenceItemStore } from "./supabase/evidenceItemStore";
+export { toEvidenceItemRow, fromEvidenceItemRow } from "./supabase/evidenceItemRow";
+export type { EvidenceItemRow, EvidenceItemRowStore } from "./supabase/evidenceItemRow";
+
+export { createReferenceChecker } from "./supabase/referenceChecker";
+export type { ReferenceChecker, ReferenceCheckerStores } from "./supabase/referenceChecker";

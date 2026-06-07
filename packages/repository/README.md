@@ -49,10 +49,24 @@ Klienten bruker service-role og skal **aldri** brukes i browser/klientkode. Migr
 `source_records` ligger i `supabase/migrations/` (kjøres manuelt – se `supabase/README.md`).
 Repository-logikken testes uten ekte Supabase via en injisert `SourceRecordRowStore`.
 
-### Gjenstår (Fase 8B-2)
+## Supabase (Fase 8B-2A: SourceSnapshot + EvidenceItem)
 
-Øvrige tabeller (recipes, ingredients, evidence_items, provenance m.m.), referansesjekk mot
-`approved` kilde (`ReferenceValidationPolicy`) og `provenanceRunId`-kobling.
+`SupabaseSourceSnapshotRepository` (tabell `source_snapshots`) og
+`SupabaseEvidenceItemRepository` (tabell `evidence_items`) følger samme kontrakt som
+SourceRecord-repoet (valider → krev UUID → returner domenetype), og i tillegg:
+
+- EvidenceItem normaliserer det innebygde `source` til `source_snapshot_id`; kilden
+  rekonstrueres ved lesing fra `source_snapshots`.
+- Referansesjekk ved lagring via en smal `ReferenceChecker`-port: det lagrede snapshotet
+  (`source.id`) må finnes, og dets persisterte `source_record_id` må være `approved` (validert
+  mot det lagrede snapshotet, ikke det innebygde source-objektet).
+
+Flyt: lagre snapshot først, deretter bevis. Testet uten ekte Supabase via injiserte porter.
+
+### Gjenstår (Fase 8B-2B)
+
+Tabeller for `ingredients`, `ingredient_aliases`, `recipes`, `recipe_ingredients`, `scores`
+og pipeline-provenance, samt `provenanceRunId`-kobling inn i entiteter.
 
 ## Status og avgrensninger
 
