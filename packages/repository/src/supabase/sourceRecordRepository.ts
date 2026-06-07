@@ -78,6 +78,11 @@ export class SupabaseSourceRecordRepository implements Repository<SourceRecord> 
   }
 
   async findById(id: string): Promise<SourceRecord | null> {
+    // Kortslutt id-er som ikke tilfredsstiller policyen (f.eks. ikke-UUID i produksjon),
+    // slik at ugyldig input aldri treffer en `uuid`-kolonne i Postgres.
+    if (!idMeetsPolicy(id, this.policy)) {
+      return null;
+    }
     const row = await this.store.selectById(id);
     return row === null ? null : fromSourceRecordRow(row);
   }
@@ -96,6 +101,9 @@ export class SupabaseSourceRecordRepository implements Repository<SourceRecord> 
   }
 
   async delete(id: string): Promise<void> {
+    if (!idMeetsPolicy(id, this.policy)) {
+      throw new EntityNotFoundError(this.name, id);
+    }
     const deleted = await this.store.deleteById(id);
     if (!deleted) {
       throw new EntityNotFoundError(this.name, id);
