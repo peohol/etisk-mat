@@ -15,6 +15,7 @@ apps/worker     Plassholder for planlagte Inngest-workflows
 packages/domain      Zod-domenemodeller + utledede typer + enheter
 packages/scoring     Versjonerte skåringsfunksjoner (placeholder)
 packages/validation  Validering mot domeneskjemaer (før lagring)
+packages/repository  Lagringsuavhengig repository-lag (validerer før lagring)
 packages/prompts     Versjonerte agent-prompter (kun tekst)
 packages/ui          Delte presentasjonskomponenter
 ```
@@ -30,7 +31,7 @@ Flyten under er **planlagt**; kun datakontraktene og placeholder-logikken finnes
 Godkjent kilde
    -> (agent) standardisering til nb-NO + kanoniske enheter   [prompts]
    -> validering mot Recipe/Ingredient-skjema                 [validation + domain]
-   -> lagring                                                 [Supabase/Postgres – planlagt]
+   -> lagring via repository-lag (validerer før skriving)     [repository; Supabase/Postgres planlagt]
    -> (agent) innhenting av EvidenceItem med kilde            [prompts]
    -> versjonert, forklarbar skåring fra grunndata            [scoring]
    -> visning                                                 [web + ui]

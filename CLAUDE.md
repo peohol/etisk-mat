@@ -39,6 +39,7 @@ packages/
   domain/      Zod-domenemodeller (kilde til sannhet for datakontrakter)
   scoring/     Versjonerte skåringsfunksjoner (placeholder i v1)
   validation/  Validering av data mot domeneskjemaer før lagring
+  repository/  Lagringsuavhengig repository-lag (validerer før lagring)
   prompts/     Versjonerte agent-prompter (bygger kun tekst, ingen API-kall)
   ui/          Delte presentasjonskomponenter
 docs/
