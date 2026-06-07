@@ -57,6 +57,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       health-formel fra strukturerte `EvidenceItem`-tall (fiber/protein/salt per 100 g), med
       forklaring (brukte/manglende variabler) og dekningsbasert confidence. Ikke validert; ingen
       DB-/Supabase-/oppskriftsaggregering. Se ADR-fri dokumentasjon i `docs/scoring/health-0.1.0.md`.
+- [x] **Oppskrifts-helseskår `health-recipe@0.1.0`:** massevektet aggregering av ingrediensenes
+      `health@0.1.0` via masselaget, med delvis-dekning (uløste linjer listet) + dekningsbasert
+      confidence og baseline ved ingen dekning. Heuristisk, ikke validert; ingen DB-/lagring.
+      Se `docs/scoring/health-recipe-0.1.0.md`.
 
 ## Neste anbefalte oppgaver
 
@@ -85,7 +89,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       (ikke validert ennå), og flere variabler.
 - [ ] Utvid `EvidenceValueUnit` med `g_sugar`/`g_saturated_fat` (krever koordinert
       `evidence_items` DB-CHECK-migrasjon) og ta dem inn som negative variabler i health-formelen.
-- [ ] Implementér oppskriftsaggregering fra grunndata (masse-vekting via masselaget; per porsjon).
+- [x] Oppskriftsaggregering for `health` (`health-recipe@0.1.0`, massevektet snitt av `health@0.1.0`,
+      basis per_100g; delvis-dekning + dekningsbasert confidence). Gjenstår: normalisering per
+      porsjon, aggregering for øvrige dimensjoner, kalibrering.
 - [ ] Definér `price` og `availability` (funksjoner finnes ikke ennå).
 - [x] Confidence fra dekning/kvalitet på bevis – innført i `health@0.1.0` (dekning × snitt av
       `EvidenceItem.confidence`); mønsteret skal gjenbrukes i øvrige formler.
