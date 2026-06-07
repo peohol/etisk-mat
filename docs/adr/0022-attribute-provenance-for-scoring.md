@@ -33,12 +33,23 @@ publiseringsgate senere skal kreve det. Dette notatet legger planen FØR vi hån
 | --- | --- | --- |
 | `Ingredient.densityGramPerMl` | bar skalar, ingen kilde | bestemmer `ml`→`g`-masse i alle massevektede skårer/mengder |
 | `Ingredient.gramPerPiece` | bar skalar, ingen kilde | bestemmer `stk`→`g` (ADR 0006); påvirker mengde og masse |
+| `RecipeIngredient.canonicalQuantity` for `stk`-linjer | asserted grammasse på oppskriftslinjen, **ikke validert** (`stk` hopper over konsistenssjekken, ADR 0006) | en `stk`-linje kan løses til `g` UTEN `gramPerPiece` ved å oppgi kanonisk masse direkte – da har selve `stk`→`g`-omregningen ingen kilde |
 | Næringsverdi (`EvidenceItem.value`, per 100 g) | har `source` + `confidence` inline | provenance finnes, men kilden må være **godkjent** før publisering |
 | Fremtidige faktatall: pris (`nok`), miljø (`kg_co2e`/`l_water`/`m2_land`), velferdsindikatorer | finnes ikke / placeholder | samme krav når de innføres |
 
 Skillet er viktig: `EvidenceItem`-baserte fakta har **iboende** provenance (kilde på
 beviset), mens `densityGramPerMl`/`gramPerPiece` er **bare tall** og trenger en eksplisitt
 `AttributeProvenance`-post for å bli sporbare i det hele tatt.
+
+**`stk`-linjer har to veier til `g` (ADR 0006), og begge må dekkes.** Enten via
+`Ingredient.gramPerPiece` (over), eller ved at oppskriftslinjen oppgir `canonicalQuantity`
+direkte. I det andre tilfellet er grammassen *asserted* på linjen og valideres ikke
+(`RecipeIngredient`-konsistenssjekken hopper bevisst over `stk`), så den har ingen
+attributt-provenance. En dekningshjelper må derfor behandle en eksplisitt `stk`→`g`
+`canonicalQuantity` som et faktatall – enten dekket av provenance (f.eks. `AttributeProvenance`
+med `subjectType: recipe`, `attribute: "ingredients[i].canonicalQuantity"`), eller
+**ikke-publiserbar**. Den må aldri regne en `stk`-linje som «allerede løst, derfor publiserbar»
+bare fordi `canonicalUnit` er `g`.
 
 ## 2. Tre beregnings-/visningsmoduser
 
@@ -101,8 +112,9 @@ Når provenance skal håndheves (egen, senere fase):
   faktatall har/mangler provenance, samlet dekningsgrad og et `publishable`-flagg. Samme
   «kast ikke, rapportér»-mønster som masselaget.
 - **Tester:** komplett provenance → `publishable: true`; manglende provenance på ett nødvendig
-  attributt → `publishable: false` som peker på det manglende attributtet; eksempeldata forblir
-  `isExampleData`.
+  attributt → `publishable: false` som peker på det manglende attributtet; en `stk`-linje løst via
+  eksplisitt `canonicalQuantity` uten provenance → `publishable: false` (ikke regnet som «allerede
+  løst»); eksempeldata forblir `isExampleData`.
 - **Sikkerhet:** all provenance-/publiseringslogikk er server-side. Ingen service-role-nøkkel
   eller direkte DB-tilgang i klient/browser (jf. RLS server-only, ADR 0012). Klienten ser bare
   ferdig gatet output.

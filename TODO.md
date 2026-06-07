@@ -98,9 +98,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       masselag i `@etisk-mat/scoring` (`mass.ts`). Gjenstår: `AttributeProvenance` på `densityGramPerMl`
       før bruk i publiserte skårer, og selve masse-vektede aggregeringen.
 - [ ] **Ta `AttributeProvenance` i bruk + dekningshjelper (plan: ADR 0022):** fest provenance-poster
-      for `densityGramPerMl`/`gramPerPiece`/næringsverdier, og lag en ren dekningshjelper som
-      rapporterer provenance-dekning + et `publishable`-flagg for en skåring-input (kaster ikke;
-      tester for komplett/manglende provenance). Forutsetning for publiserte skårer/mengder.
+      for `densityGramPerMl`/`gramPerPiece`/eksplisitt `stk`-`canonicalQuantity`/næringsverdier, og
+      lag en ren dekningshjelper som rapporterer provenance-dekning + et `publishable`-flagg for en
+      skåring-input (kaster ikke; tester for komplett/manglende provenance, inkl. `stk`-linje uten
+      provenance). Forutsetning for publiserte skårer/mengder.
 
 ### Domene og validering
 - [x] ID-strategi: bred `Id` beholdt, `Uuid`/`ProductionId` + `isUuid`/`isFixtureId` innført (ADR 0009). Innstramming til UUID skjer i persistenslaget.

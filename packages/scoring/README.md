@@ -96,7 +96,9 @@ forklare når og hvorfor masse ikke kunne fastsettes. `estimateRecipeTotalMassGr
 
 `densityGramPerMl` og `gramPerPiece` er faktatall (bare skalarer uten egen kilde). **Før** en
 tetthetsbasert masse eller `stk`-omregning brukes i en PUBLISERT skår/mengde, bør verdien ha
-`AttributeProvenance` (kilde/bevis + confidence). Næringsverdier fra `EvidenceItem` bærer allerede
+`AttributeProvenance` (kilde/bevis + confidence). En `stk`-linje løst via eksplisitt
+`canonicalQuantity` (uten `gramPerPiece`, ADR 0006) har en asserted, uvalidert grammasse som også må
+dekkes av provenance – ellers ikke-publiserbar. Næringsverdier fra `EvidenceItem` bærer allerede
 kilde, men bør komme fra en **godkjent** kilde før publisering.
 
 Skåringsfunksjonene her er bevisst **provenance-agnostiske** – de beregner på tilgjengelige data og

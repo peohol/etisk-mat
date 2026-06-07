@@ -83,6 +83,9 @@ Skåring kan alltid beregnes på tilgjengelige data, men før et resultat **publ
 - `Ingredient.densityGramPerMl` og `Ingredient.gramPerPiece` er bare skalarer uten egen kilde og
   trenger en `AttributeProvenance`-post (kilde/bevis + confidence) før de inngår i en publisert
   skår/mengde.
+- En `stk`-linje kan også løses til `g` ved at oppskriftslinjen oppgir `canonicalQuantity` direkte
+  (uten `gramPerPiece`, ADR 0006). Den asserterte grammassen valideres ikke, så den må behandles som
+  et faktatall: dekket av provenance eller ikke-publiserbar.
 - Næringsverdier fra `EvidenceItem` bærer allerede `source` + `confidence`, men kilden bør være
   **godkjent** (`SourceRecord.approvalStatus = approved`, ADR 0008) før publisering.
 
