@@ -3,20 +3,19 @@ import { FORMULA_VERSIONS } from "./versions";
 import type { IngredientScoringInput } from "./types";
 
 /**
- * Helseskår for én ingrediens, versjon `health@0.1.0`.
+ * Helseskår for én ingrediens, versjon `health@0.2.0`.
  *
  * VIKTIG: Dette er en FORELØPIG, HEURISTISK formel – ikke en validert, endelig helseskår.
  * Den leser strukturerte `EvidenceItem`-tall (per 100 g) og kombinerer noen få næringsvariabler
  * til en transparent, forklarbar verdi. Ingen helsepåstand uten kildebelagt `EvidenceItem`.
  *
- * Variabler i 0.1.0 (bevisst få):
+ * Variabler i 0.2.0 (bevisst få):
  *  - Positivt: fiber (`g_fiber`), protein (`g_protein`) – per 100 g.
- *  - Negativt: salt (`g_salt`) – per 100 g.
- *  - Sukker og mettet fett er IKKE med ennå (krever nye `EvidenceValueUnit` + en koordinert
- *    DB-CHECK-migrasjon; se TODO). Vitaminer/mineraler er bevisst utelatt.
+ *  - Negativt: salt (`g_salt`), sukker (`g_sugar`), mettet fett (`g_saturated_fat`) – per 100 g.
+ *  - Vitaminer/mineraler og energitetthet er bevisst utelatt.
  *
- * Skala: start på 50, legg til for fiber/protein innen tak, trekk fra for salt innen tak,
- * og clamp til [1, 100]. Vektene/takene er illustrative heuristikker, ikke validerte.
+ * Skala: start på 50, legg til for fiber/protein innen tak, trekk fra for salt/sukker/mettet fett
+ * innen tak, og clamp til [1, 100]. Vektene/takene er illustrative heuristikker, ikke validerte.
  */
 
 const BASELINE = 50;
@@ -26,14 +25,18 @@ const PROTEIN_POINTS_PER_G = 3;
 const PROTEIN_CAP = 30;
 const SALT_PENALTY_PER_G = 15;
 const SALT_CAP = 60;
+const SUGAR_PENALTY_PER_G = 2;
+const SUGAR_CAP = 30;
+const SATURATED_FAT_PENALTY_PER_G = 3;
+const SATURATED_FAT_CAP = 30;
 const SCORE_FLOOR = 1;
 const SCORE_CEIL = 100;
 
 /** Beskriver inndata-kontrakten formelen brukte (for reproduserbarhet via `dataVersion`). */
-const HEALTH_DATA_VERSION = "health-nutrients@0.1.0";
+const HEALTH_DATA_VERSION = "health-nutrients@0.2.0";
 
-/** Næringsenheter `health@0.1.0` forstår (per 100 g). */
-const SUPPORTED_UNITS = ["g_fiber", "g_protein", "g_salt"] as const;
+/** Næringsenheter `health@0.2.0` forstår (per 100 g). */
+const SUPPORTED_UNITS = ["g_fiber", "g_protein", "g_salt", "g_sugar", "g_saturated_fat"] as const;
 type HealthNutrientUnit = (typeof SUPPORTED_UNITS)[number];
 const EXPECTED_VARIABLE_COUNT = SUPPORTED_UNITS.length;
 
@@ -140,6 +143,36 @@ export function healthScore(input: IngredientScoringInput, options: HealthScoreO
     usedEvidenceIds.push(salt.evidenceId);
   } else {
     caveats.push("Mangler salt per 100 g (g_salt).");
+  }
+
+  const sugar = nutrients.get("g_sugar");
+  if (sugar) {
+    const penalty = Math.min(sugar.value * SUGAR_PENALTY_PER_G, SUGAR_CAP);
+    value -= penalty;
+    factors.push({
+      label: "Sukker (per 100 g)",
+      contribution: -penalty,
+      evidenceIds: [sugar.evidenceId],
+      note: `${sugar.value} g × ${SUGAR_PENALTY_PER_G}/g, tak −${SUGAR_CAP}`,
+    });
+    usedEvidenceIds.push(sugar.evidenceId);
+  } else {
+    caveats.push("Mangler sukker per 100 g (g_sugar).");
+  }
+
+  const saturatedFat = nutrients.get("g_saturated_fat");
+  if (saturatedFat) {
+    const penalty = Math.min(saturatedFat.value * SATURATED_FAT_PENALTY_PER_G, SATURATED_FAT_CAP);
+    value -= penalty;
+    factors.push({
+      label: "Mettet fett (per 100 g)",
+      contribution: -penalty,
+      evidenceIds: [saturatedFat.evidenceId],
+      note: `${saturatedFat.value} g × ${SATURATED_FAT_PENALTY_PER_G}/g, tak −${SATURATED_FAT_CAP}`,
+    });
+    usedEvidenceIds.push(saturatedFat.evidenceId);
+  } else {
+    caveats.push("Mangler mettet fett per 100 g (g_saturated_fat).");
   }
 
   value = clamp(value, SCORE_FLOOR, SCORE_CEIL);

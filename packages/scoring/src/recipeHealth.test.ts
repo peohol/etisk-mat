@@ -96,9 +96,9 @@ function run(
   );
 }
 
-// Felles ingredienser:
-//  A (sunn): fiber 5 (+20), protein 4 (+12) → health 82, confidence (2/3)*0.8 = 0.5333
-//  B (salt): salt 2 (−30) → health 20, confidence (1/3)*0.8 = 0.2667
+// Felles ingredienser (health@0.2.0, 5 forventede variabler):
+//  A (sunn): fiber 5 (+20), protein 4 (+12) → health 82, confidence (2/5)*0.8 = 0.32
+//  B (salt): salt 2 (−30) → health 20, confidence (1/5)*0.8 = 0.16
 const A = ing("ing-a", { name: "Ingrediens A" });
 const B = ing("ing-b", { name: "Ingrediens B" });
 const A_EV = [nut("ing-a", "g_fiber", 5), nut("ing-a", "g_protein", 4)];
@@ -112,7 +112,7 @@ describe("recipeHealthScore (health-recipe@0.1.0)", () => {
     expect(score.subjectId).toBe("recipe-1");
     expect(score.dimension).toBe("health");
     expect(score.basis).toBe("per_100g");
-    expect(score.formulaVersion).toBe("health-recipe@0.1.0");
+    expect(score.formulaVersion).toBe("health-recipe@0.2.0");
     expect(score.dataVersion).toBeDefined();
   });
 
@@ -120,8 +120,8 @@ describe("recipeHealthScore (health-recipe@0.1.0)", () => {
     const score = run([line("ing-a", "g", 100), line("ing-b", "g", 100)], [A, B], [...A_EV, ...B_EV]);
     // (100*82 + 100*20) / 200 = 51
     expect(score.value).toBeCloseTo(51, 6);
-    // coverage 1 * massevektet confidence (0.4) = 0.4
-    expect(score.confidence).toBeCloseTo(0.4, 6);
+    // A: 2/5*0.8 = 0.32, B: 1/5*0.8 = 0.16 → massevektet 0.24; coverage 1 → 0.24
+    expect(score.confidence).toBeCloseTo(0.24, 6);
   });
 
   it("høy-masse ingrediens påvirker skåren mer enn lav-masse", () => {

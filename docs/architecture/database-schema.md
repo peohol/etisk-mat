@@ -106,6 +106,8 @@ create table source_snapshots (
 Speiler `EvidenceItem`. **Implementert** i Fase 8B-2A (`supabase/migrations/`). `subject_*` er
 polymorf. Det innebygde `source` normaliseres til `source_snapshot_id` og rekonstrueres ved lesing.
 Nullable `provenance_run_id` (valgfri FK → `provenance_runs`) lagt til i Fase 8B-2C-ii-d (ADR 0019).
+`value_unit`-CHECK utvidet med `g_sugar`/`g_saturated_fat` (migrasjon `…210000`, speiler
+`EvidenceValueUnit`); CHECK-en dropfes og legges til på nytt (samme navn `evidence_items_value_unit_check`).
 
 ```sql
 create table evidence_items (
@@ -117,7 +119,7 @@ create table evidence_items (
     check (dimension in ('health','environment','welfare','ethics','price','availability','hedonism')),
   value double precision,
   value_unit text
-    check (value_unit in ('g','mg','µg','kcal','kJ','g_protein','g_fat','g_carbohydrate','g_fiber','g_salt','kg_co2e','l_water','m2_land','nok','unknown')),
+    check (value_unit in ('g','mg','µg','kcal','kJ','g_protein','g_fat','g_carbohydrate','g_fiber','g_salt','g_sugar','g_saturated_fat','kg_co2e','l_water','m2_land','nok','unknown')),
   value_unit_text text,
   value_basis text
     check (value_basis in ('per_100g','per_kg','per_serving','per_item','absolute')),

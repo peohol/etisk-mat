@@ -1,5 +1,8 @@
 # Health-formel `health@0.1.0` (ingrediensnivå)
 
+> **Erstattet av `health@0.2.0`** (se `health-0.2.0.md`), som la til sukker + mettet fett som
+> negative variabler. Denne filen beholdes som historikk.
+
 > **Status:** FORELØPIG og HEURISTISK. Dette er ikke en validert, endelig helseskår. Formelen er
 > transparent og versjonert slik at den kan forbedres og etterprøves. Ingen helsepåstand uten
 > kildebelagt `EvidenceItem`. Verdier på eksempeldata er merket `isExampleData: true`.

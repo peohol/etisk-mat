@@ -30,6 +30,8 @@ export const EvidenceValueUnit = z.enum([
   "g_carbohydrate",
   "g_fiber",
   "g_salt",
+  "g_sugar",
+  "g_saturated_fat",
   "kg_co2e",
   "l_water",
   "m2_land",

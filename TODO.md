@@ -61,6 +61,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       `health@0.1.0` via masselaget, med delvis-dekning (uløste linjer listet) + dekningsbasert
       confidence og baseline ved ingen dekning. Heuristisk, ikke validert; ingen DB-/lagring.
       Se `docs/scoring/health-recipe-0.1.0.md`.
+- [x] **Health 0.2.0 (sukker + mettet fett):** utvidet `EvidenceValueUnit` med `g_sugar`/
+      `g_saturated_fat` + migrasjon som oppdaterer `evidence_items.value_unit`-CHECK (verifisert i
+      migrasjons-CI). Bumpet `health@0.2.0`/`health-recipe@0.2.0` med de to negative variablene
+      (5 forventede variabler). Heuristisk, ikke validert. Se `docs/scoring/health-0.2.0.md`.
 
 ## Neste anbefalte oppgaver
 
@@ -84,12 +88,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [ ] Definér lagringsmodell (DB-skjema) avledet av domenemodellene.
 
 ### Scoring
-- [x] Første `health`-formel på ingrediensnivå (`health@0.1.0`, heuristisk: fiber/protein/salt per
-      100 g; se `docs/scoring/health-0.1.0.md`). Gjenstår: kalibrering mot kildebelagt næringsdata
-      (ikke validert ennå), og flere variabler.
-- [ ] Utvid `EvidenceValueUnit` med `g_sugar`/`g_saturated_fat` (krever koordinert
-      `evidence_items` DB-CHECK-migrasjon) og ta dem inn som negative variabler i health-formelen.
-- [x] Oppskriftsaggregering for `health` (`health-recipe@0.1.0`, massevektet snitt av `health@0.1.0`,
+- [x] `health`-formel på ingrediensnivå (`health@0.2.0`, heuristisk: fiber/protein positivt;
+      salt/sukker/mettet fett negativt, per 100 g; se `docs/scoring/health-0.2.0.md`). Gjenstår:
+      kalibrering mot kildebelagt næringsdata (ikke validert ennå), energitetthet/flere variabler.
+- [x] Utvid `EvidenceValueUnit` med `g_sugar`/`g_saturated_fat` (+ koordinert `evidence_items`
+      DB-CHECK-migrasjon) og ta dem inn som negative variabler – gjort i `health@0.2.0`.
+- [x] Oppskriftsaggregering for `health` (`health-recipe@0.2.0`, massevektet snitt av `health@0.2.0`,
       basis per_100g; delvis-dekning + dekningsbasert confidence). Gjenstår: normalisering per
       porsjon, aggregering for øvrige dimensjoner, kalibrering.
 - [ ] Definér `price` og `availability` (funksjoner finnes ikke ennå).

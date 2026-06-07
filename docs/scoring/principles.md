@@ -1,8 +1,8 @@
 # Skåringsprinsipper
 
 > **Status:** Skåringsmodulen i v1 er i hovedsak versjonerte **placeholder-funksjoner**. Unntaket
-> er `health@0.1.0` – en første, FORELØPIG HEURISTISK helseskår på ingrediensnivå (ikke validert;
-> se `health-0.1.0.md`). Det finnes fortsatt ingen vitenskapelig validert skåring, og skårer på
+> er `health@0.2.0` – en FORELØPIG HEURISTISK helseskår på ingrediensnivå (ikke validert;
+> se `health-0.2.0.md`). Det finnes fortsatt ingen vitenskapelig validert skåring, og skårer på
 > eksempeldata er merket `isExampleData`.
 
 ## Dimensjoner
@@ -18,15 +18,15 @@ Plattformen planlegger skårer for:
 - `hedonism` (nytelse)
 
 Skåringsmodulen implementerer en første heuristisk `health`-formel på ingrediensnivå
-(`health@0.1.0`) og en massevektet oppskriftsaggregering av den (`health-recipe@0.1.0`) – se
-`health-0.1.0.md` og `health-recipe-0.1.0.md`. For `environment`, `welfare`, `ethics` og `hedonism`
+(`health@0.2.0`) og en massevektet oppskriftsaggregering av den (`health-recipe@0.2.0`) – se
+`health-0.2.0.md` og `health-recipe-0.2.0.md`. For `environment`, `welfare`, `ethics` og `hedonism`
 finnes bare placeholder. `price` og `availability` er definert i domenemodellen, men har ennå
 ingen funksjon.
 
 ## Prinsipper (ikke-forhandlelige)
 
 1. **Versjonerte formler.** Hver formel har en versjon (`formulaVersion`, f.eks.
-   `health@0.1.0-placeholder`). Endres formelen, bumpes versjonen.
+   `environment@0.1.0-placeholder`). Endres formelen, bumpes versjonen.
 2. **Forklarbarhet.** Hver skår har en `ScoreExplanation` med sammendrag, faktorer,
    forbehold og hvilke `EvidenceItem` som ligger til grunn.
 3. **Confidence.** Hver skår har et usikkerhetstall i `[0, 1]`.
@@ -77,14 +77,14 @@ forutsetning for publisering (se ADR 0007).
 
 ## Veien videre (ikke implementert)
 
-- `health`: `health@0.1.0` (fiber/protein/salt per 100 g) er på plass som heuristikk. Neste: flere
-  variabler (sukker/mettet fett – krever ny `EvidenceValueUnit` + DB-CHECK-migrasjon), kalibrering
-  mot kildebelagt næringsdatabase, og oppskriftsaggregering.
+- `health`: `health@0.2.0` (fiber/protein positivt; salt/sukker/mettet fett negativt, per 100 g) er
+  på plass som heuristikk. Neste: kalibrering mot kildebelagt næringsdatabase, energitetthet/flere
+  variabler, og normalisering per porsjon i aggregeringen.
 - `environment`: livsløpsdata (kg CO2e, vann-/arealbruk), vektet etter masse.
 - `welfare`: kildebelagte indikatorer, kun for relevante ingredienser.
 - `ethics`: tydelig avgrenset mot helse/miljø/velferd, basert på kilder.
 - `hedonism`: dokumentert metodikk for smaks-/nytelsesvurdering; typisk høy usikkerhet.
-- Oppskriftsaggregering: massevektet `health`-aggregering (`health-recipe@0.1.0`) er på plass
+- Oppskriftsaggregering: massevektet `health`-aggregering (`health-recipe@0.2.0`) er på plass
   (heuristisk, basis per_100g). Neste: normalisering per porsjon, aggregering for øvrige
   dimensjoner, og kalibrering mot kildebelagt data.
 
