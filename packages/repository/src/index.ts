@@ -14,3 +14,17 @@ export {
 } from "./errors";
 export { InMemoryRepository } from "./inMemory";
 export type { InMemoryRepositoryOptions } from "./inMemory";
+
+// Kontrakt/policy for fremtidig produksjonslagring (ingen Supabase-avhengighet).
+export {
+  DEFAULT_PRODUCTION_POLICY,
+  FIXTURE_POLICY,
+  DEFAULT_REFERENCE_POLICY,
+  idMeetsPolicy,
+} from "./policy";
+export type {
+  ProductionRepositoryPolicy,
+  ReferenceValidationPolicy,
+  RepositoryContext,
+  ProductionRepositoryOptions,
+} from "./policy";

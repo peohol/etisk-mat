@@ -23,6 +23,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Fase 5:** `stk`-enhet (ADR 0006) med mengdekonsistens-`refine` på `RecipeIngredient`, Next-spesifikk ESLint, og attributt-nivå provenance `AttributeProvenance` (ADR 0007). Gjenstår: tetthetsbasert `ml`→`g`, og å ta `AttributeProvenance` i bruk for eksisterende faktatall.
 - [x] **Fase 6:** kilderegister `SourceRecord` (ADR 0008) med vurderingsstatus (candidate/approved/restricted/rejected), kontrollert vokabular og `SourceMetadata.sourceRecordId`; konkret kandidatkildeliste dokumentert. Gjenstår: faktisk lisens-/bruksrettsvurdering før noen kilde settes til `approved`.
 - [x] **Fase 7:** ID-strategi (ADR 0009: bred `Id` + `Uuid`/`ProductionId` + fixture-mønster) og kontrollert enhetsvokabular `EvidenceValueUnit` for `EvidenceItem` (ADR 0010); refine krever `valueUnit` + `valueBasis` for tallbevis.
+- [x] **Fase 8A:** persistensdesign – Postgres-skjemaforslag (`docs/architecture/database-schema.md`), ADR 0011, og repository-policy-typer (`ProductionRepositoryPolicy`, `ReferenceValidationPolicy`, `RepositoryContext`, `ProductionRepositoryOptions`) + `idMeetsPolicy`. Ingen DB-tilkobling.
+- [ ] **Fase 8B:** Supabase-klient, `.env.example` og første Supabase-backed repository (UUID-håndhevelse, referansesjekk mot `approved` kilde, `provenanceRunId`-kobling).
 
 ## Neste anbefalte oppgaver
 
@@ -44,7 +46,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [ ] Utled confidence fra dekning/kvalitet på bevis.
 
 ### Plattform
-- [ ] Koble til Supabase/Postgres (env via `.env`, aldri i repo).
+- [ ] Koble til Supabase/Postgres (env via `.env`, aldri i repo) – se Fase 8B.
 - [ ] Sett opp Inngest-workflows i `apps/worker` (standardize, build-ingredient, score).
 - [ ] Legg til `.env.example` når miljøvariabler trengs.
 - [ ] Deploy-oppsett (Vercel).
