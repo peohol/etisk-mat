@@ -59,6 +59,9 @@ docs/
 
 CI (GitHub Actions) kjører lint, typecheck og test på pull requests.
 
+- **PR-er:** Opprett PR automatisk når en fases arbeid er committet og pushet – uten å spørre
+  først (stående autorisering fra repo-eier). PR-tittel/-tekst på norsk bokmål.
+
 ## Konvensjoner
 
 - TypeScript i `strict`-modus. Unngå `any`.

@@ -101,3 +101,20 @@ export {
 } from "./supabase/scoreStore";
 export { ScoreRecord, toScoreRow, fromScoreRow } from "./supabase/scoreRow";
 export type { ScoreRow, ScoreRowStore, ScoreReferenceChecker } from "./supabase/scoreRow";
+
+// Supabase-backet AttributeProvenance-repository (Fase 8B-2C-ii-c).
+export { SupabaseAttributeProvenanceRepository } from "./supabase/attributeProvenanceRepository";
+export {
+  createSupabaseAttributeProvenanceStore,
+  createSupabaseAttributeReferenceChecker,
+} from "./supabase/attributeProvenanceStore";
+export {
+  toAttributeProvenanceRow,
+  fromAttributeProvenanceRow,
+} from "./supabase/attributeProvenanceRow";
+export type {
+  AttributeProvenanceRow,
+  AttributeProvenanceRowStore,
+  AttributeReferenceChecker,
+  StoredAttributeProvenance,
+} from "./supabase/attributeProvenanceRow";

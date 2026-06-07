@@ -30,7 +30,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Fase 8B-2C-i:** Supabase-persistens for `recipes` + `recipe_ingredients` (atomisk RPC, komposittnøkkel `(recipe_id, position)`, kilde-/UUID-/referansesjekk); se ADR 0015.
 - [x] **Fase 8B-2C-ii-a:** Supabase-persistens for pipeline-provenance (`provenance_runs`, `agent_steps`, `agent_outputs` + join-tabeller, atomisk RPC); se ADR 0016.
 - [x] **Fase 8B-2C-ii-b:** Supabase-persistens for `scores` (ScoreRecord-innpakning, polymorf subject, provenanceRunId-referansesjekk); se ADR 0017.
-- [ ] **Fase 8B-2C-ii-c:** `attribute_provenance`, samt `provenanceRunId`-kobling inn i Recipe/Ingredient/EvidenceItem.
+- [x] **Fase 8B-2C-ii-c:** Supabase-persistens for `attribute_provenance` (+ koblingstabellene
+      `attribute_provenance_evidence`/`attribute_provenance_sources`, atomisk RPC, egen
+      `AttributeReferenceChecker`, UUID-/referansesjekk); se ADR 0018.
+- [ ] **Fase 8B-2C-ii-d:** koble `provenanceRunId` inn i `Recipe`/`Ingredient`/`EvidenceItem`
+      (krever domeneendring – bevisst utenfor 8B-2C-ii-c).
 
 ## Neste anbefalte oppgaver
 

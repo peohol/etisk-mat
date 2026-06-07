@@ -324,7 +324,12 @@ create table scores (
 ```
 
 ### attribute_provenance
-Speiler `AttributeProvenance`.
+Speiler `AttributeProvenance`. **Implementert** i Fase 8B-2C-ii-c (ADR 0018). I motsetning til
+8A-skissen er `evidence_ids`/`source_ids` normalisert til koblingstabeller (FK-integritet mot
+`evidence_items` / `source_snapshots`). Zod-refinen «minst ett bevis eller én kilde» håndheves i
+repository-laget (barna settes inn separat fra forelder-raden, så det er ingen array-kolonne å
+CHECK-e). `subject_*` er polymorf (ingen FK på `subject_id`); `provenance_run_id` er valgfri FK.
+Skriving går atomisk via `insert_attribute_provenance` / `upsert_attribute_provenance` (server-only).
 
 ```sql
 create table attribute_provenance (
@@ -334,18 +339,22 @@ create table attribute_provenance (
   attribute text not null,
   value double precision,
   value_unit text,
-  evidence_ids uuid[] not null default '{}',
-  source_ids uuid[] not null default '{}',
   confidence double precision not null check (confidence between 0 and 1),
   provenance_run_id uuid references provenance_runs(id),
-  created_at timestamptz not null,
   notes text,
-  -- Speiler Zod-refine: minst ett bevis eller én kilde.
-  -- Merk: cardinality() gir 0 på tom array; array_length(arr,1) gir NULL og fanges
-  -- ikke av CHECK (som bare avviser FALSE).
-  constraint attribute_provenance_requires_backing check (
-    cardinality(evidence_ids) >= 1 or cardinality(source_ids) >= 1
-  )
+  created_at timestamptz not null default now()
+);
+
+create table attribute_provenance_evidence (
+  attribute_provenance_id uuid not null references attribute_provenance(id) on delete cascade,
+  evidence_id uuid not null references evidence_items(id),
+  primary key (attribute_provenance_id, evidence_id)
+);
+
+create table attribute_provenance_sources (
+  attribute_provenance_id uuid not null references attribute_provenance(id) on delete cascade,
+  source_snapshot_id uuid not null references source_snapshots(id),
+  primary key (attribute_provenance_id, source_snapshot_id)
 );
 ```
 

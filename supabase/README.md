@@ -15,6 +15,9 @@ ligger her. Migrations kjøres manuelt mot ditt eget Supabase-prosjekt.
 - Fase 8B-2C-ii-a: `provenance_runs`, `agent_steps`, `agent_outputs` + join-tabeller, med
   atomisk RPC (`*_provenance_run`, server-only).
 - Fase 8B-2C-ii-b: `scores`.
+- Fase 8B-2C-ii-c: `attribute_provenance` + koblingstabellene `attribute_provenance_evidence` og
+  `attribute_provenance_sources`, med atomisk RPC (`insert_attribute_provenance` /
+  `upsert_attribute_provenance`, server-only).
 
 Øvrige tabeller kommer senere (se `docs/architecture/database-schema.md`). Kjør migrasjonene
 i tidsstemplet rekkefølge (filnavnene styrer rekkefølgen).
@@ -39,6 +42,7 @@ Lim inn innholdet i migrasjonsfilene under `migrations/` (i tidsstemplet rekkef�
 
 - Tabellen har RLS aktivert uten policyer ⇒ kun **service-role** (server-side) har tilgang.
 - Service-role-nøkkelen skal kun brukes server-side i repository-laget, aldri i klientkode.
-- RPC-funksjonene (`*_ingredient_with_evidence`) er server-only: `EXECUTE` er trukket fra `PUBLIC`
-  (verken anon eller authenticated kan kalle dem) og gitt eksplisitt til `service_role`. De skal
-  kun kalles server-side via repository-laget.
+- RPC-funksjonene (`*_ingredient_with_evidence`, `*_recipe_with_ingredients`, `*_provenance_run`,
+  `*_attribute_provenance`) er server-only: `EXECUTE` er trukket fra `PUBLIC` (verken anon eller
+  authenticated kan kalle dem) og gitt eksplisitt til `service_role`. De skal kun kalles
+  server-side via repository-laget.
