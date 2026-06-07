@@ -14,28 +14,68 @@ export const EvidenceValueBasis = z.enum([
 export type EvidenceValueBasis = z.infer<typeof EvidenceValueBasis>;
 
 /**
+ * Kontrollert vokabular for enheter vi forventer tidlig. Bevisst ufullstendig –
+ * målet er å fjerne ren fritekst som eneste struktur. Spesialtilfeller kan
+ * suppleres med `valueUnitText`. `unknown` brukes når enheten ikke er fastsatt.
+ * Se docs/adr/0010-evidence-value-units.md.
+ */
+export const EvidenceValueUnit = z.enum([
+  "g",
+  "mg",
+  "µg",
+  "kcal",
+  "kJ",
+  "g_protein",
+  "g_fat",
+  "g_carbohydrate",
+  "g_fiber",
+  "g_salt",
+  "kg_co2e",
+  "l_water",
+  "m2_land",
+  "nok",
+  "unknown",
+]);
+export type EvidenceValueUnit = z.infer<typeof EvidenceValueUnit>;
+
+/**
  * Et enkeltstående bevis/datapunkt som knytter en påstand til en kilde med
  * confidence. EvidenceItem er byggesteinen all skåring til slutt skal kunne
  * spores tilbake til. Ikke-forhandlelig: ingen vurdering uten kilde.
+ *
+ * Tallbevis: når `value` er satt, skal både `valueUnit` (kontrollert vokabular)
+ * og `valueBasis` følge med. Rent beskrivende bevis (uten `value`) trenger ingen
+ * av delene.
  */
-export const EvidenceItem = z.object({
-  id: Id,
-  /** Hva beviset gjelder for. Valgfritt for generelle/beskrivende bevis. */
-  subjectType: SubjectType.optional(),
-  subjectId: Id.optional(),
-  /** Hva som faktisk hevdes/observeres. Nøytral, etterprøvbar formulering. */
-  claim: z.string().min(1),
-  /** Hvilken skåringsdimensjon beviset informerer (valgfritt – noen bevis er rent beskrivende). */
-  dimension: ScoreDimension.optional(),
-  /** Strukturert tallverdi der det er relevant (f.eks. utslipp eller næringsinnhold). */
-  value: z.number().optional(),
-  /** Enhet for `value`, fritekst i v1 (f.eks. "kg CO2e" eller "g"). Kontrollert vokabular: se TODO. */
-  valueUnit: z.string().min(1).optional(),
-  /** Hva `value` er målt per (per_100g, per_kg, ...). Nødvendig for å kombinere bevis. */
-  valueBasis: EvidenceValueBasis.optional(),
-  source: SourceMetadata,
-  confidence: Confidence,
-  retrievedAt: IsoDateTime,
-  notes: z.string().optional(),
-});
+export const EvidenceItem = z
+  .object({
+    id: Id,
+    /** Hva beviset gjelder for. Valgfritt for generelle/beskrivende bevis. */
+    subjectType: SubjectType.optional(),
+    subjectId: Id.optional(),
+    /** Hva som faktisk hevdes/observeres. Nøytral, etterprøvbar formulering. */
+    claim: z.string().min(1),
+    /** Hvilken skåringsdimensjon beviset informerer (valgfritt – noen bevis er rent beskrivende). */
+    dimension: ScoreDimension.optional(),
+    /** Strukturert tallverdi der det er relevant (f.eks. utslipp eller næringsinnhold). */
+    value: z.number().optional(),
+    /** Enhet for `value` fra kontrollert vokabular. */
+    valueUnit: EvidenceValueUnit.optional(),
+    /** Fritekst-enhet kun for spesialtilfeller som ikke dekkes av `valueUnit`. */
+    valueUnitText: z.string().min(1).optional(),
+    /** Hva `value` er målt per (per_100g, per_kg, ...). Nødvendig for å kombinere bevis. */
+    valueBasis: EvidenceValueBasis.optional(),
+    source: SourceMetadata,
+    confidence: Confidence,
+    retrievedAt: IsoDateTime,
+    notes: z.string().optional(),
+  })
+  .refine((evidence) => evidence.value === undefined || evidence.valueUnit !== undefined, {
+    message: "Bevis med en tallverdi (value) må ha valueUnit (kontrollert vokabular).",
+    path: ["valueUnit"],
+  })
+  .refine((evidence) => evidence.value === undefined || evidence.valueBasis !== undefined, {
+    message: "Bevis med en tallverdi (value) må ha valueBasis.",
+    path: ["valueBasis"],
+  });
 export type EvidenceItem = z.infer<typeof EvidenceItem>;

@@ -10,6 +10,8 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0006 – `stk` som visningsenhet og mengdekonsistens](0006-stk-unit-and-quantity-consistency.md)
 - [0007 – Attributt-nivå provenance](0007-attribute-provenance.md)
 - [0008 – Kilderegister før datainnhenting](0008-source-registry-before-ingestion.md)
+- [0009 – ID-strategi](0009-id-strategy.md)
+- [0010 – Kontrollert enhetsvokabular for EvidenceItem](0010-evidence-value-units.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).

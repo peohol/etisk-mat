@@ -79,6 +79,8 @@ Modellene er rene datakontrakter i v1: ingen database og ingen modell-API. Å kn
 - Reell datainnhenting krever en `SourceRecord` med `approvalStatus = approved`.
 - Skåringsformler er versjonerte; oppskriftsskår beregnes fra grunndata.
 - Visningsenheter: `g`, `ml`, `ts`, `ss`, `stk`; intern beregning på kanoniske enheter (g/ml). Mengdekonsistens valideres der et deterministisk grunnlag finnes.
+- ID-er: `Id` er bred (UUID i produksjon, lesbare id-er i fixtures); bruk `ProductionId`/`Uuid` der kun UUID skal godtas.
+- Tallbevis (`EvidenceItem.value`) krever `valueUnit` (kontrollert vokabular) og `valueBasis`.
 
 ## Bevisst utelatt i v1
 

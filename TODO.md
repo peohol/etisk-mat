@@ -22,6 +22,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Fase 4:** repository-lag som tvinger validering før lagring (`packages/repository`: generisk `Repository<T>`, in-memory-impl, feilklasser); se ADR 0005. Gjenstår: Supabase/Postgres-implementasjon og å koble `provenanceRunId` inn i entiteter.
 - [x] **Fase 5:** `stk`-enhet (ADR 0006) med mengdekonsistens-`refine` på `RecipeIngredient`, Next-spesifikk ESLint, og attributt-nivå provenance `AttributeProvenance` (ADR 0007). Gjenstår: tetthetsbasert `ml`→`g`, og å ta `AttributeProvenance` i bruk for eksisterende faktatall.
 - [x] **Fase 6:** kilderegister `SourceRecord` (ADR 0008) med vurderingsstatus (candidate/approved/restricted/rejected), kontrollert vokabular og `SourceMetadata.sourceRecordId`; konkret kandidatkildeliste dokumentert. Gjenstår: faktisk lisens-/bruksrettsvurdering før noen kilde settes til `approved`.
+- [x] **Fase 7:** ID-strategi (ADR 0009: bred `Id` + `Uuid`/`ProductionId` + fixture-mønster) og kontrollert enhetsvokabular `EvidenceValueUnit` for `EvidenceItem` (ADR 0010); refine krever `valueUnit` + `valueBasis` for tallbevis.
 
 ## Neste anbefalte oppgaver
 
@@ -31,9 +32,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [ ] Tetthetsbasert konvertering volum→masse (`ml`→`g`) der `densityGramPerMl` finnes.
 
 ### Domene og validering
-- [ ] Velg id-strategi (UUID) og stram inn `Id`-skjemaet for ekte data.
+- [x] ID-strategi: bred `Id` beholdt, `Uuid`/`ProductionId` + `isUuid`/`isFixtureId` innført (ADR 0009). Innstramming til UUID skjer i persistenslaget.
 - [ ] Normalisér kilder: eget `sources`-register med `sourceId`-referanse (nå er `SourceMetadata` innebygd).
-- [ ] Kontrollert enhetsvokabular for `EvidenceItem.valueUnit`.
+- [x] Kontrollert enhetsvokabular for `EvidenceItem.valueUnit` (`EvidenceValueUnit`, ADR 0010); `valueUnitText` som tillegg for spesialtilfeller.
 - [ ] Definér lagringsmodell (DB-skjema) avledet av domenemodellene.
 
 ### Scoring
