@@ -99,8 +99,9 @@ krav til en senere dekningshjelper: ADR 0022 (bygger på ADR 0007).
 Det første steget av denne hjelperen finnes som `assessMassProvenanceCoverage` i
 `@etisk-mat/scoring` (ren sjekk, ingen håndheving): den vurderer provenance-dekning for
 **masse-faktatallene** (`densityGramPerMl`/`gramPerPiece`/eksplisitt `stk`-`canonicalQuantity`) og
-utleder et `publishable`-flagg. Dekning av næringsverdier / kildegodkjenning er en senere utvidelse.
-Se `packages/scoring/README.md`.
+utleder et `publishable`-flagg. Et faktatall regnes som dekket bare når **både** verdien finnes og det
+finnes en `AttributeProvenance`-post (en post uten verdi gir ikke beregnbar masse). Dekning av
+næringsverdier / kildegodkjenning er en senere utvidelse. Se `packages/scoring/README.md`.
 
 ## Veien videre (ikke implementert)
 

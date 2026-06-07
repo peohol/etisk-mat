@@ -84,10 +84,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       Kun dokumentasjon; ingen kode-/DB-/domeneendring.
 - [x] **Provenance-dekningshjelper for masse (`assessMassProvenanceCoverage`, ADR 0022):** ren,
       forklarbar sjekk (kaster ikke) som vurderer om hvert masse-faktatall
-      (`densityGramPerMl`/`gramPerPiece`/eksplisitt `stk`-`canonicalQuantity`) har en
-      `AttributeProvenance`-post, og utleder `publishable`. Dekker de tre `stk`-veiene (gramPerPiece,
-      eksplisitt `g`, eksplisitt `ml` + tetthet). Ingen håndheving i skåringsfunksjonene;
-      tilstedeværelses-basert (nærings-/kildedekning er en senere utvidelse).
+      (`densityGramPerMl`/`gramPerPiece`/eksplisitt `stk`-`canonicalQuantity`) har **både** verdi OG
+      en `AttributeProvenance`-post, og utleder `publishable`. Dekker de tre `stk`-veiene (gramPerPiece,
+      eksplisitt `g`, eksplisitt `ml` + tetthet). Ingen håndheving i skåringsfunksjonene; value-konsistens
+      og confidence-terskel + nærings-/kildedekning er senere utvidelser.
 
 ## Neste anbefalte oppgaver
 

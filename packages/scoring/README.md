@@ -129,6 +129,10 @@ Linje-`canonicalQuantity` kobles som `AttributeProvenance` med `subjectType: "re
 og `covered`), `uncovered`, dekningstall og `publishable` (true bare når alle påkrevde masse-faktatall
 er dekket og ingen ingrediens mangler).
 
+Et faktatall regnes som dekket bare når **både** verdien finnes (mass-laget kan ikke regne uten –
+f.eks. `ingredient.densityGramPerMl` for en `ml`-linje) **og** det finnes en `AttributeProvenance`-post.
+En provenance-post uten at verdien er satt gir altså ikke publiserbarhet (unngår falsk positiv).
+
 **Avgrensning (v1):** kun masse-faktatall. Dekning av næringsverdier / kildegodkjenning (approved
-`SourceRecord`) er en separat, senere hjelper. Sjekken er tilstedeværelses-basert – den verifiserer
-ikke `value`-konsistens eller confidence-terskel.
+`SourceRecord`) er en separat, senere hjelper. Sjekken verifiserer ikke `value`-**konsistens** (at
+provenance-verdien er lik entitetsverdien) eller confidence-terskel.

@@ -186,6 +186,28 @@ describe("assessMassProvenanceCoverage", () => {
     expect(r2.coveredLines).toBe(2);
   });
 
+  it("density-provenance uten at verdien er satt gir ingen falsk positiv", () => {
+    const lines = [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })];
+    // ingrediens UTEN densityGramPerMl, men med en density-provenance-post → mass-laget kan ikke
+    // konvertere ml→g → faktatallet er ikke dekket → ikke publiserbar.
+    const r = run(lines, [ing("a")], [ap("ingredient", "a", "densityGramPerMl")]);
+    expect(r.publishable).toBe(false);
+    expect(r.perLine[0]?.requiredFacts[0]?.covered).toBe(false);
+  });
+
+  it("stk→g: gramPerPiece-provenance uten verdi dekker ikke, men canonicalQuantity gjør det", () => {
+    const lines = [
+      line({ id: "a", displayUnit: "stk", canonicalUnit: "g", canonicalQuantity: 50, displayQuantity: 1 }),
+    ];
+    // gramPerPiece-provenance, men ingrediensen mangler selve gramPerPiece-verdien → ikke dekket.
+    const onlyPieceProv = run(lines, [ing("a")], [ap("ingredient", "a", "gramPerPiece")]);
+    expect(onlyPieceProv.publishable).toBe(false);
+
+    // eksplisitt linje-canonicalQuantity har alltid en verdi → dekker.
+    const viaQty = run(lines, [ing("a")], [ap("recipe", "recipe-1", recipeLineCanonicalQuantityAttribute(0))]);
+    expect(viaQty.publishable).toBe(true);
+  });
+
   it("attributt-konvensjon for linje-canonicalQuantity er stabil", () => {
     expect(recipeLineCanonicalQuantityAttribute(0)).toBe("ingredients[0].canonicalQuantity");
     expect(recipeLineCanonicalQuantityAttribute(3)).toBe("ingredients[3].canonicalQuantity");

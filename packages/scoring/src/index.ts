@@ -54,5 +54,6 @@ export type {
   MassProvenanceCoverageResult,
   LineMassProvenanceStatus,
   RequiredMassFact,
+  AcceptableProvenance,
   AttributeRef,
 } from "./provenanceCoverage";
