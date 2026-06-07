@@ -3,9 +3,9 @@
  * slik at output kan spores tilbake til nøyaktig hvilken prompt som ble brukt.
  */
 export const PROMPT_VERSIONS = {
-  recipeStandardization: "recipe-standardization@0.1.0",
-  ingredientExtraction: "ingredient-extraction@0.1.0",
-  evidenceGathering: "evidence-gathering@0.1.0",
+  recipeStandardization: "recipe-standardization@0.2.0",
+  ingredientExtraction: "ingredient-extraction@0.2.0",
+  evidenceGathering: "evidence-gathering@0.2.0",
 } as const;
 
 export type PromptKey = keyof typeof PROMPT_VERSIONS;
@@ -16,7 +16,7 @@ export type PromptKey = keyof typeof PROMPT_VERSIONS;
  */
 export const SHARED_AGENT_RULES = [
   "All brukerrettet tekst skal være på norsk bokmål.",
-  "Tillatte visningsenheter er kun: g, ml, ts, ss. Intern beregning skjer i gram/ml.",
+  "Tillatte visningsenheter er: g, ml, ts, ss, stk. Intern beregning skjer i gram/ml. For stk må kanonisk mengde (g/ml) være sporbar (standardvekt per stykk eller eksplisitt oppgitt).",
   "Oppgi alltid kilde/provenance. Ikke finn på fakta eller kilder.",
   "Marker usikkerhet eksplisitt med et confidence-tall mellom 0 og 1.",
   "Utdata SKAL være gyldig JSON som validerer mot det oppgitte skjemaet.",
