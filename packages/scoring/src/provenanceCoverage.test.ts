@@ -45,17 +45,19 @@ function line(opts: {
   };
 }
 
-/** En gyldig AttributeProvenance-post (med ett bevis, slik refine krever). */
+/** En gyldig AttributeProvenance-post (med ett bevis, slik refine krever). `value` er valgfri. */
 function ap(
   subjectType: "ingredient" | "recipe",
   subjectId: string,
   attribute: string,
+  value?: number,
 ): AttributeProvenance {
   return AttributeProvenance.parse({
     id: `ap-${subjectId}-${attribute}`,
     subjectType,
     subjectId,
     attribute,
+    ...(value !== undefined ? { value, valueUnit: "x" } : {}),
     evidenceIds: ["ev-x"],
     confidence: 0.8,
     createdAt: TS,
@@ -206,6 +208,35 @@ describe("assessMassProvenanceCoverage", () => {
     // eksplisitt linje-canonicalQuantity har alltid en verdi → dekker.
     const viaQty = run(lines, [ing("a")], [ap("recipe", "recipe-1", recipeLineCanonicalQuantityAttribute(0))]);
     expect(viaQty.publishable).toBe(true);
+  });
+
+  it("density-provenance: matchende value dekker, feil value gjør ikke (value-konsistens)", () => {
+    const lines = [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })];
+    const ingredient = ing("a", { density: 1.03 });
+
+    const match = run(lines, [ingredient], [ap("ingredient", "a", "densityGramPerMl", 1.03)]);
+    expect(match.publishable).toBe(true);
+
+    const mismatch = run(lines, [ingredient], [ap("ingredient", "a", "densityGramPerMl", 2.0)]);
+    expect(mismatch.publishable).toBe(false);
+    expect(mismatch.perLine[0]?.requiredFacts[0]?.covered).toBe(false);
+
+    // uten value på posten: tilstedeværelse holder (kan ikke sjekke konsistens)
+    const presenceOnly = run(lines, [ingredient], [ap("ingredient", "a", "densityGramPerMl")]);
+    expect(presenceOnly.publishable).toBe(true);
+  });
+
+  it("stk→g: eksplisitt canonicalQuantity-provenance med feil value dekker ikke", () => {
+    const lines = [
+      line({ id: "a", displayUnit: "stk", canonicalUnit: "g", canonicalQuantity: 50, displayQuantity: 1 }),
+    ];
+    const attr = recipeLineCanonicalQuantityAttribute(0);
+
+    const wrong = run(lines, [ing("a")], [ap("recipe", "recipe-1", attr, 999)]);
+    expect(wrong.publishable).toBe(false);
+
+    const right = run(lines, [ing("a")], [ap("recipe", "recipe-1", attr, 50)]);
+    expect(right.publishable).toBe(true);
   });
 
   it("attributt-konvensjon for linje-canonicalQuantity er stabil", () => {

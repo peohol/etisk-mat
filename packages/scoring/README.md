@@ -131,8 +131,9 @@ er dekket og ingen ingrediens mangler).
 
 Et faktatall regnes som dekket bare når **både** verdien finnes (mass-laget kan ikke regne uten –
 f.eks. `ingredient.densityGramPerMl` for en `ml`-linje) **og** det finnes en `AttributeProvenance`-post.
-En provenance-post uten at verdien er satt gir altså ikke publiserbarhet (unngår falsk positiv).
+Bærer posten selv en `value`, må den dessuten stemme med entitetsverdien (value-konsistens innenfor en
+liten toleranse). En post uten verdi, eller med feil verdi, gir altså ikke publiserbarhet (unngår
+falsk positiv).
 
 **Avgrensning (v1):** kun masse-faktatall. Dekning av næringsverdier / kildegodkjenning (approved
-`SourceRecord`) er en separat, senere hjelper. Sjekken verifiserer ikke `value`-**konsistens** (at
-provenance-verdien er lik entitetsverdien) eller confidence-terskel.
+`SourceRecord`) er en separat, senere hjelper. Confidence-terskel sjekkes ikke.

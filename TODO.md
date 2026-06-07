@@ -86,8 +86,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       forklarbar sjekk (kaster ikke) som vurderer om hvert masse-faktatall
       (`densityGramPerMl`/`gramPerPiece`/eksplisitt `stk`-`canonicalQuantity`) har **både** verdi OG
       en `AttributeProvenance`-post, og utleder `publishable`. Dekker de tre `stk`-veiene (gramPerPiece,
-      eksplisitt `g`, eksplisitt `ml` + tetthet). Ingen håndheving i skåringsfunksjonene; value-konsistens
-      og confidence-terskel + nærings-/kildedekning er senere utvidelser.
+      eksplisitt `g`, eksplisitt `ml` + tetthet). Ingen håndheving i skåringsfunksjonene;
+      confidence-terskel + nærings-/kildedekning er senere utvidelser.
+- [x] **Value-konsistens i masse-dekningshjelperen (ADR 0022):** når en `AttributeProvenance` selv
+      bærer en `value`, må den stemme med entitetsverdien (innenfor toleranse) for at faktatallet
+      regnes som dekket; ellers udekket. Lukker «provenance sier X, entitet sier Y»-gapet.
 
 ## Neste anbefalte oppgaver
 
@@ -107,8 +110,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       provenance-dekning + `publishable` for en oppskrifts masse-faktatall (tester for de tre
       `stk`-veiene + manglende provenance). Ren sjekk, ingen håndheving.
 - [ ] **Utvid provenance-dekning + ta i bruk:** næringsverdi-/kildedekning (approved `SourceRecord`) i
-      dekningshjelperen, value-konsistens/confidence-terskel, og faktisk festing av
-      `AttributeProvenance`-poster for konkrete faktatall (sistnevnte forutsetter godkjente kilder).
+      dekningshjelperen, confidence-terskel, og faktisk festing av `AttributeProvenance`-poster for
+      konkrete faktatall (sistnevnte forutsetter godkjente kilder).
 
 ### Domene og validering
 - [x] ID-strategi: bred `Id` beholdt, `Uuid`/`ProductionId` + `isUuid`/`isFixtureId` innført (ADR 0009). Innstramming til UUID skjer i persistenslaget.
