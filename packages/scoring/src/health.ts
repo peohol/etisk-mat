@@ -1,5 +1,5 @@
 import { Score, type ScoreExplanation } from "@etisk-mat/domain";
-import { EXAMPLE_COMPUTED_AT, FORMULA_VERSIONS } from "./versions";
+import { FORMULA_VERSIONS } from "./versions";
 import type { IngredientScoringInput } from "./types";
 
 /**
@@ -44,7 +44,11 @@ interface NutrientHit {
 }
 
 export interface HealthScoreOptions {
-  /** Overstyr tidsstempel (default: deterministisk eksempel-tidsstempel). */
+  /**
+   * Overstyr beregningstidspunktet. Default er FAKTISK tidspunkt (`new Date().toISOString()`),
+   * slik at `computedAt` reflekterer når skåren ble beregnet (viktig for ferskhet/provenance).
+   * Tester/eksempler kan sende et fast tidsstempel for determinisme.
+   */
   computedAt?: string;
 }
 
@@ -174,7 +178,8 @@ export function healthScore(input: IngredientScoringInput, options: HealthScoreO
     confidence,
     formulaVersion: FORMULA_VERSIONS.health,
     dataVersion: HEALTH_DATA_VERSION,
-    computedAt: options.computedAt ?? EXAMPLE_COMPUTED_AT,
+    // Faktisk beregningstidspunkt som default; deterministisk verdi kun via eksplisitt option.
+    computedAt: options.computedAt ?? new Date().toISOString(),
     explanation,
     isExampleData: ingredient.isExampleData,
   });

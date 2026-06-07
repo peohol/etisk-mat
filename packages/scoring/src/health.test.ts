@@ -52,7 +52,8 @@ function nutrient(
 
 function run(evidence: EvidenceItem[], ingredientOverrides: Record<string, unknown> = {}) {
   const input: IngredientScoringInput = { ingredient: makeIngredient(ingredientOverrides), evidence };
-  return healthScore(input);
+  // Fast tidsstempel for determinisme i test (default i produksjon er faktisk tidspunkt).
+  return healthScore(input, { computedAt: TS });
 }
 
 describe("healthScore (health@0.1.0)", () => {
@@ -130,6 +131,15 @@ describe("healthScore (health@0.1.0)", () => {
     expect(three.confidence).toBeGreaterThan(one.confidence);
     // full dekning × snitt-confidence 0.8
     expect(three.confidence).toBeCloseTo(0.8, 6);
+  });
+
+  it("computedAt: default er faktisk tidspunkt, option respekteres", () => {
+    const withOption = healthScore({ ingredient: makeIngredient(), evidence: [] }, { computedAt: TS });
+    expect(withOption.computedAt).toBe(TS);
+    const withDefault = healthScore({ ingredient: makeIngredient(), evidence: [] });
+    // Skal IKKE være det faste eksempel-tidsstempelet; skal være et gyldig nylig tidspunkt.
+    expect(withDefault.computedAt).not.toBe("2026-06-06T00:00:00.000Z");
+    expect(Number.isNaN(Date.parse(withDefault.computedAt))).toBe(false);
   });
 
   it("confidence påvirkes av EvidenceItem.confidence", () => {

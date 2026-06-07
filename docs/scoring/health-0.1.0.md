@@ -13,7 +13,9 @@ oppskriftsaggregering ennå.
 
 - `ingredient: Ingredient`
 - `evidence: EvidenceItem[]` – strukturerte næringstall.
-- `options.computedAt?` – overstyr tidsstempel (default: deterministisk eksempel-tidsstempel).
+- `options.computedAt?` – overstyr beregningstidspunktet. **Default er faktisk tidspunkt**
+  (`new Date().toISOString()`), slik at `computedAt` reflekterer når skåren ble beregnet
+  (ferskhet/provenance). Tester/eksempler kan sende et fast tidsstempel for determinisme.
 
 ### Hvilke EvidenceItem som brukes
 
