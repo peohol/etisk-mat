@@ -158,11 +158,19 @@ er ulike vokabularer. Ingen confidence-terskel her.
 
 ## Samlet provenance-/kildegate (`assessRecipePublishability`, ADR 0022)
 
-`assessRecipePublishability({ recipe, ingredientsById, attributeProvenance, evidence, sourceRecordsById, requiredDimension })`
+`assessRecipePublishability({ recipe, ingredientsById, attributeProvenance, evidence, evidenceById, sourceRecordsById, requiredDimension })`
 komponerer de to sjekkene over til ETT svar: `publishable` er `true` bare når **både**
-`assessMassProvenanceCoverage` (masse-faktatall) **og** `assessEvidenceSourceApproval` (bevisverdienes
-kilder) er publiserbare. Delresultatene returneres som `massProvenance` og `sourceApproval`, og
-`caveats` samler blokkeringene. Ren sjekk, kaster ikke.
+`assessMassProvenanceCoverage` (masse-faktatall) **og** `assessEvidenceSourceApproval` (de publiserte
+bevisverdienes kilder) er publiserbare. Delresultatene returneres som `massProvenance` og
+`sourceApproval`, og `caveats` samler blokkeringene. Ren sjekk, kaster ikke.
+
+**Kildene bak masse-provenance gates også.** En masse-`AttributeProvenance` (f.eks. for
+`densityGramPerMl`/`gramPerPiece`) regnes bare som dekkende hvis MINST én kilde bak den er
+publiserbar (`approved` + `allowedUse = full`) – via `sourceIds` (→ `SourceRecord`) eller `evidenceIds`
+(→ `EvidenceItem` → `source.sourceRecordId`, resolvet via `evidenceById`). Dimensjonen sjekkes IKKE
+for masse-faktatall (ingen ren `SourceDimension` for fysiske mål); rettighetene må likevel være
+avklart. Dette lukker hullet der en provenance-post med ubelagt kilde ellers kunne gjort en
+`ml`/`stk`-linje publiserbar.
 
 **Dette er provenance-/kildegaten, ikke livssyklusporten.** Den endelige publiseringsporten
 (`status` / `isExampleData`, håndhevet i domeneskjemaet) er separat og må også passeres. Kalleren

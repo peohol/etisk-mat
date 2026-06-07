@@ -56,6 +56,17 @@ export interface EvidenceSourceApprovalResult {
   caveats: string[];
 }
 
+/**
+ * Er en kilde godkjent og tillatt brukt for å REPRODUSERE en verdi i publisert output
+ * (`approvalStatus === "approved"` og `allowedUse === "full"`)? UTEN dimensjonssjekk – ment for
+ * tilfeller der dimensjonen ikke er entydig, f.eks. masse-faktatall som `densityGramPerMl`/
+ * `gramPerPiece` (det finnes ingen ren `SourceDimension` for fysiske mål). Kalleren kan legge på en
+ * dimensjonssjekk selv der det er relevant (se `assessEvidenceSourceApproval`).
+ */
+export function isSourceRecordPublishable(record: SourceRecord | undefined): boolean {
+  return record !== undefined && record.approvalStatus === "approved" && record.allowedUse === "full";
+}
+
 /** Vurderer ett bevis mot kilderegisteret for en gitt dimensjon. */
 function approveEvidence(
   evidence: EvidenceItem,

@@ -1,16 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { AttributeProvenance, EvidenceItem, Ingredient, Recipe, SourceRecord } from "@etisk-mat/domain";
-import { assessRecipePublishability, recipeLineCanonicalQuantityAttribute } from "./index";
+import { assessRecipePublishability } from "./index";
 
 const TS = "2026-06-01T00:00:00.000Z";
-
-const SOURCE_META = (sourceRecordId?: string) => ({
-  id: `src-meta-${sourceRecordId ?? "none"}`,
-  sourceType: "database",
-  title: "Kilde",
-  retrievedAt: TS,
-  ...(sourceRecordId !== undefined ? { sourceRecordId } : {}),
-});
 
 function ing(id: string, opts: { density?: number } = {}): Ingredient {
   return Ingredient.parse({
@@ -56,14 +48,19 @@ function recipeOf(lines: Record<string, unknown>[]): Recipe {
   });
 }
 
-function ap(subjectType: "ingredient" | "recipe", subjectId: string, attribute: string, value?: number): AttributeProvenance {
+/** AttributeProvenance for ingrediens "a". `sourceIds`/`evidenceIds` peker på masse-kildene. */
+function ap(
+  attribute: string,
+  opts: { value?: number; sourceIds?: string[]; evidenceIds?: string[] } = {},
+): AttributeProvenance {
   return AttributeProvenance.parse({
-    id: `ap-${subjectId}-${attribute}`,
-    subjectType,
-    subjectId,
+    id: `ap-${attribute}`,
+    subjectType: "ingredient",
+    subjectId: "a",
     attribute,
-    ...(value !== undefined ? { value } : {}),
-    evidenceIds: ["ev-x"],
+    ...(opts.value !== undefined ? { value: opts.value } : {}),
+    evidenceIds: opts.evidenceIds ?? [],
+    sourceIds: opts.sourceIds ?? [],
     confidence: 0.8,
     createdAt: TS,
   });
@@ -73,7 +70,13 @@ function evidence(id: string, sourceRecordId?: string): EvidenceItem {
   return EvidenceItem.parse({
     id,
     claim: `claim ${id}`,
-    source: SOURCE_META(sourceRecordId),
+    source: {
+      id: `src-meta-${id}`,
+      sourceType: "database",
+      title: "Kilde",
+      retrievedAt: TS,
+      ...(sourceRecordId !== undefined ? { sourceRecordId } : {}),
+    },
     confidence: 0.8,
     retrievedAt: TS,
   });
@@ -101,27 +104,29 @@ function run(args: {
   lines: Record<string, unknown>[];
   ingredients: Ingredient[];
   attributeProvenance: AttributeProvenance[];
-  evidence: EvidenceItem[];
+  nutrientEvidence: EvidenceItem[];
+  backingEvidence?: EvidenceItem[];
   records: SourceRecord[];
 }) {
   return assessRecipePublishability({
     recipe: recipeOf(args.lines),
     ingredientsById: new Map(args.ingredients.map((i) => [i.id, i] as const)),
     attributeProvenance: args.attributeProvenance,
-    evidence: args.evidence,
+    evidence: args.nutrientEvidence,
+    evidenceById: new Map((args.backingEvidence ?? []).map((e) => [e.id, e] as const)),
     sourceRecordsById: new Map(args.records.map((r) => [r.id, r] as const)),
     requiredDimension: "nutrition",
   });
 }
 
 describe("assessRecipePublishability", () => {
-  it("publiserbar når masse-provenance og kildegodkjenning begge er det", () => {
+  it("publiserbar når masse-kilde (via sourceIds) og nærings-kilde begge er godkjent", () => {
     const r = run({
       lines: [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })],
       ingredients: [ing("a", { density: 1.03 })],
-      attributeProvenance: [ap("ingredient", "a", "densityGramPerMl", 1.03)],
-      evidence: [evidence("ev-1", "rec-1")],
-      records: [approvedRecord("rec-1")],
+      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["rec-mass"] })],
+      nutrientEvidence: [evidence("ev-1", "rec-nut")],
+      records: [approvedRecord("rec-mass"), approvedRecord("rec-nut")],
     });
     expect(r.publishable).toBe(true);
     expect(r.massProvenance.publishable).toBe(true);
@@ -129,47 +134,80 @@ describe("assessRecipePublishability", () => {
     expect(r.caveats.some((c) => c.includes("passert"))).toBe(true);
   });
 
-  it("ikke publiserbar når masse-provenance mangler (selv om kilde er godkjent)", () => {
+  it("ikke publiserbar når masse-provenance finnes men kilden bak ikke er godkjent", () => {
     const r = run({
       lines: [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })],
       ingredients: [ing("a", { density: 1.03 })],
-      attributeProvenance: [], // mangler densityGramPerMl-provenance
-      evidence: [evidence("ev-1", "rec-1")],
-      records: [approvedRecord("rec-1")],
+      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["rec-mass"] })],
+      nutrientEvidence: [evidence("ev-1", "rec-nut")],
+      records: [candidateRecord("rec-mass"), approvedRecord("rec-nut")], // masse-kilde kun kandidat
     });
     expect(r.publishable).toBe(false);
     expect(r.massProvenance.publishable).toBe(false);
     expect(r.sourceApproval.publishable).toBe(true);
   });
 
-  it("ikke publiserbar når kilden ikke er godkjent (selv om masse er dekket)", () => {
+  it("masse-kilde via evidenceIds → godkjent bevis-kilde gjør den dekkende", () => {
     const r = run({
-      lines: [line({ id: "a", displayUnit: "g", canonicalUnit: "g", canonicalQuantity: 100 })], // ingen massekrav
+      lines: [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })],
+      ingredients: [ing("a", { density: 1.03 })],
+      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, evidenceIds: ["ev-dens"] })],
+      nutrientEvidence: [evidence("ev-1", "rec-nut")],
+      backingEvidence: [evidence("ev-dens", "rec-mass")],
+      records: [approvedRecord("rec-mass"), approvedRecord("rec-nut")],
+    });
+    expect(r.publishable).toBe(true);
+  });
+
+  it("masse-kilde via evidenceIds med kandidatkilde er ikke dekkende", () => {
+    const r = run({
+      lines: [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })],
+      ingredients: [ing("a", { density: 1.03 })],
+      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, evidenceIds: ["ev-dens"] })],
+      nutrientEvidence: [evidence("ev-1", "rec-nut")],
+      backingEvidence: [evidence("ev-dens", "rec-mass")],
+      records: [candidateRecord("rec-mass"), approvedRecord("rec-nut")],
+    });
+    expect(r.publishable).toBe(false);
+    expect(r.massProvenance.publishable).toBe(false);
+  });
+
+  it("ingen massekrav (g-linje): publiserbar når nærings-kilden er godkjent", () => {
+    const r = run({
+      lines: [line({ id: "a", displayUnit: "g", canonicalUnit: "g", canonicalQuantity: 100 })],
       ingredients: [ing("a")],
       attributeProvenance: [],
-      evidence: [evidence("ev-1", "rec-1")],
-      records: [candidateRecord("rec-1")],
+      nutrientEvidence: [evidence("ev-1", "rec-nut")],
+      records: [approvedRecord("rec-nut")],
+    });
+    expect(r.publishable).toBe(true);
+    expect(r.massProvenance.publishable).toBe(true);
+  });
+
+  it("ikke publiserbar når nærings-kilden ikke er godkjent (selv om masse er ok)", () => {
+    const r = run({
+      lines: [line({ id: "a", displayUnit: "g", canonicalUnit: "g", canonicalQuantity: 100 })],
+      ingredients: [ing("a")],
+      attributeProvenance: [],
+      nutrientEvidence: [evidence("ev-1", "rec-nut")],
+      records: [candidateRecord("rec-nut")],
     });
     expect(r.publishable).toBe(false);
     expect(r.massProvenance.publishable).toBe(true);
     expect(r.sourceApproval.publishable).toBe(false);
   });
 
-  it("samler blokkeringer fra begge delene i caveats", () => {
+  it("samler blokkeringer fra både masse og kilde i caveats", () => {
     const r = run({
       lines: [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })],
       ingredients: [ing("a", { density: 1.03 })],
-      attributeProvenance: [], // masse blokkerer
-      evidence: [evidence("ev-1")], // mangler sourceRecordId → kilde blokkerer
-      records: [],
+      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["rec-mass"] })],
+      nutrientEvidence: [evidence("ev-1")], // mangler sourceRecordId → kilde blokkerer
+      records: [candidateRecord("rec-mass")], // masse-kilde kandidat → masse blokkerer
     });
     expect(r.publishable).toBe(false);
     expect(r.caveats.some((c) => c.toLowerCase().includes("ikke passert"))).toBe(true);
     expect(r.caveats.some((c) => c.includes("masse-faktatall"))).toBe(true);
     expect(r.caveats.some((c) => c.toLowerCase().includes("kildegodkjenning"))).toBe(true);
-  });
-
-  it("attributt-konvensjon er tilgjengelig fra samme pakke", () => {
-    expect(recipeLineCanonicalQuantityAttribute(0)).toBe("ingredients[0].canonicalQuantity");
   });
 });

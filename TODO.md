@@ -98,6 +98,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Samlet provenance-/kildegate (`assessRecipePublishability`, ADR 0022):** komponerer masse-
       dekning + kildegodkjenning til ett `publishable`-svar for en oppskrift (delresultater + samlede
       caveats). Ren sjekk; livssyklusporten (`status`/`isExampleData`) er fortsatt separat.
+- [x] **Gate validerer kildene bak masse-provenance (Codex P2 på #33):** en masse-`AttributeProvenance`
+      regnes bare som dekkende hvis minst én kilde bak den (`sourceIds` → `SourceRecord` eller
+      `evidenceIds` → `EvidenceItem` → kilde) er publiserbar (`approved` + `allowedUse = full`).
+      Lukker falsk-positiv der en density/gramPerPiece-post med ubelagt kilde ellers passerte gaten.
+      Dimensjon sjekkes ikke for masse-faktatall (ingen ren `SourceDimension`).
 
 ## Neste anbefalte oppgaver
 

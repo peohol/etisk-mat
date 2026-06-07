@@ -92,6 +92,12 @@ export interface MassProvenanceCoverageInput {
   recipe: Recipe;
   ingredientsById: ReadonlyMap<string, Ingredient>;
   attributeProvenance: readonly AttributeProvenance[];
+  /**
+   * Valgfri ekstra betingelse en matchende `AttributeProvenance` må oppfylle for å regnes som
+   * dekkende – f.eks. at kilden BAK posten er godkjent for publisering. Default: alltid sann (kun
+   * rad-eksistens + verdi-tilstedeværelse + value-konsistens kreves).
+   */
+  isProvenanceAcceptable?: (provenance: AttributeProvenance) => boolean;
 }
 
 export interface MassProvenanceCoverageResult {
@@ -130,6 +136,7 @@ export function assessMassProvenanceCoverage(
   input: MassProvenanceCoverageInput,
 ): MassProvenanceCoverageResult {
   const { recipe, ingredientsById, attributeProvenance } = input;
+  const isAcceptable = input.isProvenanceAcceptable ?? (() => true);
 
   const byKey = new Map<string, AttributeProvenance[]>();
   for (const ap of attributeProvenance) {
@@ -138,13 +145,15 @@ export function assessMassProvenanceCoverage(
     list.push(ap);
     byKey.set(key, list);
   }
-  // Dekket når verdien finnes, en provenance-post finnes, og – hvis posten selv bærer en `value` –
-  // den stemmer med entitetsverdien (value-konsistens innenfor toleranse).
+  // Dekket når verdien finnes, en provenance-post finnes, posten er value-konsistent (hvis den bærer
+  // en `value`), OG den oppfyller en eventuell ekstra betingelse (f.eks. godkjent kilde bak posten).
   const sourceCovers = (a: AcceptableProvenance): boolean => {
     if (!a.valuePresent) return false;
     const matches = byKey.get(provenanceKey(a.subjectType, a.subjectId, a.attribute));
     if (matches === undefined) return false;
-    return matches.some((ap) => ap.value === undefined || valuesMatch(ap.value, a.expectedValue));
+    return matches.some(
+      (ap) => (ap.value === undefined || valuesMatch(ap.value, a.expectedValue)) && isAcceptable(ap),
+    );
   };
 
   const perLine: LineMassProvenanceStatus[] = recipe.ingredients.map((line, index) => {
