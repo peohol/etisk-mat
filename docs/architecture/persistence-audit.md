@@ -111,8 +111,9 @@ Alle i `docs/architecture/database-schema.md` (migrasjonene er autoritative; doc
    `ProvenanceRunReferenceChecker` er strukturelt identiske, og `AttributeReferenceChecker` har
    samme metode. Vurder én delt port for mindre duplisering (endrer eksisterende konstruktør-/
    testkontrakter, derfor ikke gjort i en audit-PR).
-3. **Integrasjonstest av migrasjonene.** SQL verifiseres i dag manuelt. Vurder en jobb som kjører
-   alle migrasjonene mot en ephemeral Postgres for å fange skjema-drift automatisk.
+3. **Integrasjonstest av migrasjonene.** ✅ Adressert i Fase 9B-1: `migrations`-jobben i CI kjører
+   alle migrasjonene mot en ephemeral Postgres og verifiserer skjema/RLS/EXECUTE-policy (harness i
+   `supabase/test/`). Fanger skjema-drift, SQL-feil, manglende roller/extensions og feil rekkefølge.
 4. **FK-indeks for `agent_steps`/`agent_outputs` i doc-ens indeksliste** kunne presiseres
    (`(provenance_run_id, position)`), men dekkes i dag av «m.fl.».
 

@@ -40,6 +40,30 @@ supabase db push
 
 Lim inn innholdet i migrasjonsfilene under `migrations/` (i tidsstemplet rekkefølge) og kjør.
 
+## Integrasjonstest av migrasjonene (CI)
+
+`migrations`-jobben i CI (`.github/workflows/ci.yml`) kjører **alle** migrasjonene mot en
+ephemeral Postgres (service-container `postgres:16`) og verifiserer resultatet. Dette fanger
+SQL-feil, skjema-drift, manglende roller/extensions og feil migrasjonsrekkefølge automatisk –
+uten et ekte Supabase-prosjekt og uten secrets.
+
+Harness ligger i `test/`:
+
+- `prepare.sql` – lager rollene migrasjonene refererer (`service_role`, samt `anon`/`authenticated`
+  for å verifisere at de IKKE har EXECUTE) og slår på `pgcrypto` (for `gen_random_uuid()`).
+- `run-migrations.sh` – kjører `prepare.sql`, deretter alle `migrations/*.sql` i sortert
+  rekkefølge med `psql -v ON_ERROR_STOP=1`, og til slutt `verify.sql`.
+- `verify.sql` – sjekker at sentrale tabeller finnes og har RLS aktivert, at sentrale
+  RPC-/hjelpefunksjoner finnes, at `service_role` har EXECUTE, og at `anon`/`authenticated` IKKE har det.
+
+Kjøre lokalt (wegwerf-database, ingen secrets):
+
+```bash
+docker run --rm -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=etisk_mat_test -p 5432:5432 -d postgres:16
+PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres PGDATABASE=etisk_mat_test \
+  bash supabase/test/run-migrations.sh
+```
+
 ## Sikkerhet
 
 - Tabellen har RLS aktivert uten policyer ⇒ kun **service-role** (server-side) har tilgang.

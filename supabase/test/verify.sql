@@ -1,0 +1,66 @@
+-- Verifiserer at migrasjonene faktisk produserte forventet skjema. Kjøres etter at ALLE
+-- migrasjonene er kjørt (se run-migrations.sh). Med psql -v ON_ERROR_STOP=1 vil en RAISE
+-- EXCEPTION her avbryte og feile CI-jobben med en tydelig melding.
+--
+-- Sjekker: (1) sentrale tabeller finnes, (2) RLS er aktivert på dem, (3) sentrale RPC-funksjoner
+-- finnes, (4) service_role har EXECUTE, og (5) anon/authenticated har IKKE EXECUTE (revoke virker).
+
+do $$
+declare
+  t text;
+  fn text;
+  -- Tabeller som skal finnes og ha RLS aktivert.
+  expected_tables text[] := array[
+    'source_records', 'source_snapshots', 'evidence_items',
+    'ingredients', 'ingredient_evidence', 'ingredient_aliases',
+    'recipes', 'recipe_ingredients',
+    'provenance_runs', 'agent_steps', 'agent_outputs',
+    'provenance_run_sources', 'provenance_run_evidence',
+    'scores',
+    'attribute_provenance', 'attribute_provenance_evidence', 'attribute_provenance_sources'
+  ];
+  -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
+  -- gitt til service_role.
+  expected_functions text[] := array[
+    'insert_ingredient_with_evidence(jsonb, uuid[])',
+    'upsert_ingredient_with_evidence(jsonb, uuid[])',
+    'insert_recipe_with_ingredients(jsonb, jsonb)',
+    'upsert_recipe_with_ingredients(jsonb, jsonb)',
+    'insert_provenance_run(jsonb, jsonb, jsonb, uuid[], uuid[])',
+    'upsert_provenance_run(jsonb, jsonb, jsonb, uuid[], uuid[])',
+    'insert_attribute_provenance(jsonb, uuid[], uuid[])',
+    'upsert_attribute_provenance(jsonb, uuid[], uuid[])',
+    'jsonb_to_text_array(jsonb)',
+    '_replace_provenance_children(uuid, jsonb, jsonb, uuid[], uuid[])',
+    '_replace_attribute_provenance_children(uuid, uuid[], uuid[])'
+  ];
+begin
+  -- (1) + (2) tabeller finnes og har RLS aktivert.
+  foreach t in array expected_tables loop
+    if to_regclass('public.' || t) is null then
+      raise exception 'Mangler tabell: %', t;
+    end if;
+    if not (select relrowsecurity from pg_class where oid = ('public.' || t)::regclass) then
+      raise exception 'RLS er ikke aktivert på tabell: %', t;
+    end if;
+  end loop;
+
+  -- (3) + (4) + (5) funksjoner finnes og har riktig EXECUTE-policy.
+  foreach fn in array expected_functions loop
+    if to_regprocedure(fn) is null then
+      raise exception 'Mangler RPC-/hjelpefunksjon: %', fn;
+    end if;
+    if not has_function_privilege('service_role', to_regprocedure(fn)::oid, 'EXECUTE') then
+      raise exception 'service_role mangler EXECUTE på: %', fn;
+    end if;
+    if has_function_privilege('anon', to_regprocedure(fn)::oid, 'EXECUTE') then
+      raise exception 'anon har EXECUTE (skal være revoket) på: %', fn;
+    end if;
+    if has_function_privilege('authenticated', to_regprocedure(fn)::oid, 'EXECUTE') then
+      raise exception 'authenticated har EXECUTE (skal være revoket) på: %', fn;
+    end if;
+  end loop;
+
+  raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',
+    array_length(expected_tables, 1), array_length(expected_functions, 1);
+end $$;
