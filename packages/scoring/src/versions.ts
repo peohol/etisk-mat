@@ -3,11 +3,11 @@
  *
  * Ikke-forhandlelig: ALLE skåringsformler skal være versjonerte.
  * Suffikset "-placeholder" markerer at formelen ennå ikke er en reell vurdering.
- * Når en reell formel innføres, bump versjonen (f.eks. "health@1.0.0") og
- * dokumentér endringen i docs/scoring/.
+ * `health@0.1.0` er den første HEURISTISKE (ikke-placeholder, men ikke validerte) formelen –
+ * se docs/scoring/health-0.1.0.md. Når en formel endres, bump versjonen og dokumentér.
  */
 export const FORMULA_VERSIONS = {
-  health: "health@0.1.0-placeholder",
+  health: "health@0.1.0",
   environment: "environment@0.1.0-placeholder",
   welfare: "welfare@0.1.0-placeholder",
   ethics: "ethics@0.1.0-placeholder",

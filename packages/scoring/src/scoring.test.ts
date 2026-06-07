@@ -3,7 +3,6 @@ import { Score, type Ingredient, type Recipe } from "@etisk-mat/domain";
 import {
   ethicsScore,
   environmentScore,
-  healthScore,
   hedonismScore,
   scoreRecipe,
   welfareScore,
@@ -57,7 +56,7 @@ const recipe: Recipe = {
 const ingredientInput: IngredientScoringInput = { ingredient, evidence: [] };
 
 describe("ingrediens-skårer (placeholder)", () => {
-  const fns = [healthScore, environmentScore, welfareScore, ethicsScore, hedonismScore];
+  const fns = [environmentScore, welfareScore, ethicsScore, hedonismScore];
 
   it("returnerer gyldige, eksempel-merkede skårer", () => {
     for (const fn of fns) {

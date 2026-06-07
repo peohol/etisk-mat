@@ -53,6 +53,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       (`resolveIngredientMassGrams`/`resolveRecipeIngredientMasses`/`estimateRecipeTotalMassGrams`)
       som bruker `densityGramPerMl` for `ml`→`g`, med strukturerte resultater (`missing_density`/
       `missing_ingredient`). Byggesteg for masse-vektet aggregering. Ingen DB-/skåringsformel-endring.
+- [x] **Helseskår `health@0.1.0` (ingrediensnivå):** første versjonerte, FORELØPIG HEURISTISKE
+      health-formel fra strukturerte `EvidenceItem`-tall (fiber/protein/salt per 100 g), med
+      forklaring (brukte/manglende variabler) og dekningsbasert confidence. Ikke validert; ingen
+      DB-/Supabase-/oppskriftsaggregering. Se ADR-fri dokumentasjon i `docs/scoring/health-0.1.0.md`.
 
 ## Neste anbefalte oppgaver
 
@@ -76,10 +80,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [ ] Definér lagringsmodell (DB-skjema) avledet av domenemodellene.
 
 ### Scoring
-- [ ] Innfør første reelle `health`-formel fra kildebelagt næringsdata (bump versjon, dokumentér).
-- [ ] Implementér oppskriftsaggregering fra grunndata (vekting etter `canonicalQuantity`).
+- [x] Første `health`-formel på ingrediensnivå (`health@0.1.0`, heuristisk: fiber/protein/salt per
+      100 g; se `docs/scoring/health-0.1.0.md`). Gjenstår: kalibrering mot kildebelagt næringsdata
+      (ikke validert ennå), og flere variabler.
+- [ ] Utvid `EvidenceValueUnit` med `g_sugar`/`g_saturated_fat` (krever koordinert
+      `evidence_items` DB-CHECK-migrasjon) og ta dem inn som negative variabler i health-formelen.
+- [ ] Implementér oppskriftsaggregering fra grunndata (masse-vekting via masselaget; per porsjon).
 - [ ] Definér `price` og `availability` (funksjoner finnes ikke ennå).
-- [ ] Utled confidence fra dekning/kvalitet på bevis.
+- [x] Confidence fra dekning/kvalitet på bevis – innført i `health@0.1.0` (dekning × snitt av
+      `EvidenceItem.confidence`); mønsteret skal gjenbrukes i øvrige formler.
 
 ### Plattform
 - [ ] Koble til Supabase/Postgres (env via `.env`, aldri i repo) – se Fase 8B.
