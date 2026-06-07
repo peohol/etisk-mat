@@ -18,7 +18,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       seed-validering i CI, confidence-rubrikk og kandidatkilder dokumentert.
 - [x] **Fase 2:** provenance-felter i datamodellen (Score-subjekt/basis/dataVersion,
       EvidenceItem-subjekt/valueBasis, SourceMetadata-tier/snapshot/metode); se ADR 0003.
-- [ ] **Fase 3:** agent/pipeline-provenance (`ProvenanceRun`: promptVersion, modell, input-hash).
+- [x] **Fase 3:** agent/pipeline-provenance — `ProvenanceRun`/`AgentStep`/`AgentOutput`/`PromptVersionRef`/`ModelRef`/`InputSnapshotRef` i domenet; se ADR 0004. Gjenstår: koble `provenanceRunId` inn i entiteter ved persistens.
 - [ ] **Fase 4:** persistens-/repository-grense som tvinger validering + ADR for DB-mapping.
 - [ ] **Fase 5:** Zod-`refine` for `canonical = konverter(display)`, ESLint Next-plugin,
       `stk`-enhetsbeslutning, attributt-nivå provenance (f.eks. tetthet).

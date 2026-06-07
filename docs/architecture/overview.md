@@ -38,6 +38,25 @@ Godkjent kilde
 
 Orkestrering er tenkt kjørt som Inngest-workflows i `apps/worker`.
 
+## Sporbarhet: kilde- og pipeline-provenance
+
+Vi skiller mellom to former for provenance:
+
+- **Kilde-provenance** (`SourceMetadata`, `EvidenceItem`): hvor data kommer fra.
+- **Pipeline-provenance** (`ProvenanceRun`, `AgentStep`, `AgentOutput`,
+  `PromptVersionRef`, `ModelRef`, `InputSnapshotRef`): hvilken agent/prosess som
+  produserte, tolket eller transformerte data.
+
+En `ProvenanceRun` representerer én kjøring (f.eks. standardisering eller skåring) med
+type, status, hvem som startet den (`human`/`agent`/`system`), prompt-/modellreferanse,
+input-/output-hash, kilder og bevis som inngikk, confidence og feil/advarsler. En kjøring
+kan bestå av `AgentStep`-delsteg (uthenting, oversettelse, enhetskonvertering, validering,
+skåring, kritikk) og produsere `AgentOutput`, som først kan markeres som lagret når det er
+validert.
+
+Modellene er rene datakontrakter i v1: ingen database og ingen modell-API. Å knytte en
+`provenanceRunId` inn i `Recipe`/`Ingredient`/`Score` er et senere steg (se `TODO.md`).
+
 ## Teknologivalg (planlagt stack)
 
 - **Next.js + TypeScript (strict) + Tailwind** for web.
