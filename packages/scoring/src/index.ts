@@ -57,3 +57,12 @@ export type {
   AcceptableProvenance,
   AttributeRef,
 } from "./provenanceCoverage";
+
+// Kildegodkjenning for bevis (ren sjekk, ingen håndheving). Se ADR 0022.
+export { assessEvidenceSourceApproval } from "./evidenceSourceApproval";
+export type {
+  EvidenceSourceApprovalInput,
+  EvidenceSourceApprovalResult,
+  EvidenceApprovalStatus,
+  EvidenceApprovalReason,
+} from "./evidenceSourceApproval";

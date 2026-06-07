@@ -91,6 +91,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Value-konsistens i masse-dekningshjelperen (ADR 0022):** når en `AttributeProvenance` selv
       bærer en `value`, må den stemme med entitetsverdien (innenfor toleranse) for at faktatallet
       regnes som dekket; ellers udekket. Lukker «provenance sier X, entitet sier Y»-gapet.
+- [x] **Kildegodkjenning for bevis (`assessEvidenceSourceApproval`, ADR 0022):** ren sjekk som gater
+      at hvert `EvidenceItem` er underbygget av en godkjent kilde for dimensjonen (`sourceRecordId` →
+      `SourceRecord` med `approvalStatus = approved`, `allowedUse = full`, `requiredDimension` i
+      `allowedForDimensions`), med `publishable` + årsaker per bevis. Komplement til massehjelperen.
 
 ## Neste anbefalte oppgaver
 
@@ -109,9 +113,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Dekningshjelper for masse-faktatall (ADR 0022):** `assessMassProvenanceCoverage` rapporterer
       provenance-dekning + `publishable` for en oppskrifts masse-faktatall (tester for de tre
       `stk`-veiene + manglende provenance). Ren sjekk, ingen håndheving.
-- [ ] **Utvid provenance-dekning + ta i bruk:** næringsverdi-/kildedekning (approved `SourceRecord`) i
-      dekningshjelperen, confidence-terskel, og faktisk festing av `AttributeProvenance`-poster for
-      konkrete faktatall (sistnevnte forutsetter godkjente kilder).
+- [ ] **Ta provenance-/kildegate i bruk:** kombiner masse-dekning + kildegodkjenning i et samlet
+      publiserbarhets-svar for en oppskrift, og fest faktisk `AttributeProvenance` for konkrete
+      faktatall (forutsetter godkjente kilder). Eventuell confidence-terskel når terskler innføres.
 
 ### Domene og validering
 - [x] ID-strategi: bred `Id` beholdt, `Uuid`/`ProductionId` + `isUuid`/`isFixtureId` innført (ADR 0009). Innstramming til UUID skjer i persistenslaget.

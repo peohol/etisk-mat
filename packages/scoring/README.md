@@ -135,5 +135,23 @@ Bærer posten selv en `value`, må den dessuten stemme med entitetsverdien (valu
 liten toleranse). En post uten verdi, eller med feil verdi, gir altså ikke publiserbarhet (unngår
 falsk positiv).
 
-**Avgrensning (v1):** kun masse-faktatall. Dekning av næringsverdier / kildegodkjenning (approved
-`SourceRecord`) er en separat, senere hjelper. Confidence-terskel sjekkes ikke.
+**Avgrensning (v1):** kun masse-faktatall. Kildegodkjenning av bevisverdier dekkes av
+`assessEvidenceSourceApproval` (under). Confidence-terskel sjekkes ikke.
+
+## Kildegodkjenning for bevis (`assessEvidenceSourceApproval`, ADR 0022)
+
+`assessEvidenceSourceApproval({ evidence, sourceRecordsById, requiredDimension })` er en **ren,
+forklarbar** sjekk (kaster ikke) som svarer på «er hvert bevis underbygget av en GODKJENT kilde for
+dimensjonen?» og utleder et `publishable`-flagg. Komplementerer massehjelperen: massehjelperen gater
+de masse-bestemmende faktatallene, denne gater at selve bevisverdiene (f.eks. næringstall) kommer fra
+en kilde som er vurdert og tillatt brukt.
+
+Et bevis er godkjent når `source.sourceRecordId` peker på en `SourceRecord` som (1) finnes, (2) har
+`approvalStatus === "approved"`, (3) har `allowedUse === "full"` (en `approved` kilde kan fortsatt være
+`reference_only`, som ikke tillater å reprodusere verdien i publisert output), og (4) har
+`requiredDimension` blant `allowedForDimensions`. `perEvidence`/`unapproved` bærer en `reason` (f.eks.
+`not_approved`, `use_not_permitted`, `dimension_not_allowed`).
+
+Kalleren oppgir `requiredDimension` (`SourceDimension`, f.eks. `"nutrition"`) fordi
+`EvidenceItem.dimension` (`ScoreDimension`) og `SourceRecord.allowedForDimensions` (`SourceDimension`)
+er ulike vokabularer. Ingen confidence-terskel her.
