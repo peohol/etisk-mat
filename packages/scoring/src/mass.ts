@@ -137,3 +137,52 @@ export function estimateRecipeTotalMassGrams(
     unresolved,
   };
 }
+
+/** Forklarende per-porsjon-massekontekst for en oppskrift (ikke selve skårbasisen). */
+export interface RecipeServingMassEstimate {
+  servings: number;
+  /** Sum av de løste linjenes masse (gram). Delsum når dekningen er ufullstendig. */
+  totalResolvedMassGrams: number;
+  /** `totalResolvedMassGrams / servings` (0 hvis ingenting løst). */
+  estimatedServingMassGrams: number;
+  resolvedLines: number;
+  totalLines: number;
+  /** Andel linjer hvis masse kunne løses (linjebasert; masse for uløste linjer er ukjent). */
+  massCoverage: number;
+  /** Linjer uten beregnbar masse. */
+  unresolvedMassLines: { ingredientId: string; reason: MassResolutionReason }[];
+  /** True bare hvis ALLE linjer fikk masse. */
+  complete: boolean;
+}
+
+/**
+ * Estimerer per-porsjon-masse fra total beregnet masse og `recipe.servings`.
+ *
+ * Dette er FORKLARENDE kontekst, ikke en skårbasis: `estimatedServingMassGrams` bygger kun på de
+ * linjene som faktisk fikk masse (delsum ved ufullstendig dekning). Masse for uløste linjer er
+ * ukjent, så porsjonsmassen kan være for lav når `complete` er false.
+ */
+export function estimateServingMassGrams(
+  recipe: Recipe,
+  ingredientsById: ReadonlyMap<string, Ingredient>,
+): RecipeServingMassEstimate {
+  const perIngredient = resolveRecipeIngredientMasses(recipe, ingredientsById);
+  const totalLines = perIngredient.length;
+  const unresolved = perIngredient.filter((result) => !result.ok);
+  const resolvedLines = totalLines - unresolved.length;
+  const totalResolvedMassGrams = perIngredient.reduce((sum, result) => sum + (result.grams ?? 0), 0);
+  const servings = recipe.servings;
+  return {
+    servings,
+    totalResolvedMassGrams,
+    estimatedServingMassGrams: servings > 0 ? totalResolvedMassGrams / servings : 0,
+    resolvedLines,
+    totalLines,
+    massCoverage: totalLines === 0 ? 0 : resolvedLines / totalLines,
+    unresolvedMassLines: unresolved.map((result) => ({
+      ingredientId: result.ingredientId,
+      reason: result.reason ?? "missing_density",
+    })),
+    complete: unresolved.length === 0,
+  };
+}

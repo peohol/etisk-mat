@@ -1,6 +1,6 @@
 # Oppskrifts-helseskår `health-recipe@0.1.0`
 
-> **Erstattet av `health-recipe@0.2.0`** (se `health-recipe-0.2.0.md`), som bruker ingrediens-
+> **Erstattet av `health-recipe@0.2.1`** (se `health-recipe-0.2.1.md`), som bruker ingrediens-
 > formelen `health@0.2.0`. Denne filen beholdes som historikk.
 
 > **Status:** FORELØPIG og HEURISTISK – ikke en validert helseskår. Bygger på den heuristiske

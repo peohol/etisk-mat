@@ -22,10 +22,12 @@ export {
   resolveIngredientMassGrams,
   resolveRecipeIngredientMasses,
   estimateRecipeTotalMassGrams,
+  estimateServingMassGrams,
 } from "./mass";
 export type {
   IngredientMassResult,
   RecipeMassEstimate,
+  RecipeServingMassEstimate,
   MassResolutionReason,
 } from "./mass";
 

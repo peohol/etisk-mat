@@ -61,12 +61,12 @@ function line(
   };
 }
 
-function recipeOf(lines: Record<string, unknown>[], id = "recipe-1"): Recipe {
+function recipeOf(lines: Record<string, unknown>[], servings = 2, id = "recipe-1"): Recipe {
   return Recipe.parse({
     id,
     title: "Testoppskrift",
     slug: "testoppskrift",
-    servings: 2,
+    servings,
     ingredients: lines,
     steps: ["Bland alt sammen."],
     source: SOURCE,
@@ -81,6 +81,7 @@ function run(
   ingredients: Ingredient[],
   evidence: EvidenceItem[],
   options: { computedAt?: string } = { computedAt: TS },
+  servings = 2,
 ): Score {
   const ingredientsById = new Map(ingredients.map((i) => [i.id, i] as const));
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
@@ -91,7 +92,7 @@ function run(
     evidenceByIngredientId.set(sid, list);
   }
   return recipeHealthScore(
-    { recipe: recipeOf(lines), ingredientsById, evidenceByIngredientId },
+    { recipe: recipeOf(lines, servings), ingredientsById, evidenceByIngredientId },
     options,
   );
 }
@@ -104,7 +105,7 @@ const B = ing("ing-b", { name: "Ingrediens B" });
 const A_EV = [nut("ing-a", "g_fiber", 5), nut("ing-a", "g_protein", 4)];
 const B_EV = [nut("ing-b", "g_salt", 2)];
 
-describe("recipeHealthScore (health-recipe@0.1.0)", () => {
+describe("recipeHealthScore (health-recipe@0.2.1)", () => {
   it("produserer en gyldig Score med riktig metadata", () => {
     const score = run([line("ing-a", "g", 100)], [A], A_EV);
     expect(() => Score.parse(score)).not.toThrow();
@@ -112,7 +113,7 @@ describe("recipeHealthScore (health-recipe@0.1.0)", () => {
     expect(score.subjectId).toBe("recipe-1");
     expect(score.dimension).toBe("health");
     expect(score.basis).toBe("per_100g");
-    expect(score.formulaVersion).toBe("health-recipe@0.2.0");
+    expect(score.formulaVersion).toBe("health-recipe@0.2.1");
     expect(score.dataVersion).toBeDefined();
   });
 
@@ -201,5 +202,50 @@ describe("recipeHealthScore (health-recipe@0.1.0)", () => {
     const withDefault = run([line("ing-a", "g", 100)], [A], A_EV, {});
     expect(withDefault.computedAt).not.toBe(TS);
     expect(Number.isNaN(Date.parse(withDefault.computedAt))).toBe(false);
+  });
+
+  it("forklaringen inkluderer total masse og estimert porsjonsmasse", () => {
+    // 200 g total / 4 porsjoner = 50 g per porsjon.
+    const score = run(
+      [line("ing-a", "g", 100), line("ing-b", "g", 100)],
+      [A, B],
+      [...A_EV, ...B_EV],
+      { computedAt: TS },
+      4,
+    );
+    expect(score.explanation.caveats.some((c) => c.includes("Total beregnet masse: 200.0 g"))).toBe(
+      true,
+    );
+    expect(
+      score.explanation.caveats.some((c) => c.includes("Estimert porsjonsmasse: 50.0 g")),
+    ).toBe(true);
+  });
+
+  it("servings påvirker porsjonsmasse, men ikke per-100g-skåren", () => {
+    const lines = [line("ing-a", "g", 100), line("ing-b", "g", 100)];
+    const two = run(lines, [A, B], [...A_EV, ...B_EV], { computedAt: TS }, 2);
+    const eight = run(lines, [A, B], [...A_EV, ...B_EV], { computedAt: TS }, 8);
+    // Per-100g-skåren og confidence er uendret av servings.
+    expect(eight.value).toBe(two.value);
+    expect(eight.confidence).toBe(two.confidence);
+    // Men porsjonsmassen i forklaringen endres (200/2 = 100 vs 200/8 = 25).
+    expect(two.explanation.caveats.some((c) => c.includes("100.0 g per porsjon"))).toBe(true);
+    expect(eight.explanation.caveats.some((c) => c.includes("25.0 g per porsjon"))).toBe(true);
+  });
+
+  it("uløst masse-linje gir caveat om ufullstendig porsjonsmasse", () => {
+    const dNoDensity = ing("ing-d", { name: "Ingrediens D" });
+    const score = run(
+      [line("ing-a", "g", 100), line("ing-d", "ml", 100)],
+      [A, dNoDensity],
+      A_EV,
+      { computedAt: TS },
+      2,
+    );
+    // Bare a (100 g) teller → 100/2 = 50 g per porsjon, men ufullstendig.
+    expect(
+      score.explanation.caveats.some((c) => c.toLowerCase().includes("porsjonsmassen er ufullstendig")),
+    ).toBe(true);
+    expect(score.explanation.caveats.some((c) => c.includes("50.0 g per porsjon"))).toBe(true);
   });
 });

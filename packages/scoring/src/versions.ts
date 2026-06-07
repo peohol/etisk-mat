@@ -9,8 +9,8 @@
 export const FORMULA_VERSIONS = {
   /** Heuristisk ingrediens-helseskår. 0.2.0 la til sukker + mettet fett som negative variabler. */
   health: "health@0.2.0",
-  /** Massevektet oppskriftsaggregering av `health@0.2.0` (heuristisk, ikke validert). */
-  healthRecipe: "health-recipe@0.2.0",
+  /** Massevektet oppskriftsaggregering av `health@0.2.0`. 0.2.1 la til per-porsjon-kontekst. */
+  healthRecipe: "health-recipe@0.2.1",
   environment: "environment@0.1.0-placeholder",
   welfare: "welfare@0.1.0-placeholder",
   ethics: "ethics@0.1.0-placeholder",

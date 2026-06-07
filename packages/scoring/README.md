@@ -12,7 +12,7 @@ Versjonerte skåringsfunksjoner og forklarbare beregningshjelpere.
   strukturerte `EvidenceItem`-næringstall. Foreløpig og IKKE validert. Se under + `docs/scoring/health-0.2.0.md`.
 - `environmentScore` / `welfareScore` / `ethicsScore` / `hedonismScore` – placeholder-skårer per ingrediens.
 - `scoreRecipe` – placeholder-skårer på oppskriftsnivå (tar inn grunndata, ikke ferdige skårer).
-- `FORMULA_VERSIONS` – versjonerte formel-identifikatorer (`health@0.2.0`, `health-recipe@0.2.0`; øvrige `…-placeholder`).
+- `FORMULA_VERSIONS` – versjonerte formel-identifikatorer (`health@0.2.0`, `health-recipe@0.2.1`; øvrige `…-placeholder`).
 - **Masseberegning** (`mass.ts`) – tetthetsbasert volum→masse-konvertering (se under).
 
 ## Helseskår (`health@0.2.0`, ingrediensnivå)
@@ -29,7 +29,7 @@ støttet `valueUnit`. `confidence = dekning × snitt(EvidenceItem.confidence)` m
 variabler, så få/svake variabler gir lav confidence. **Foreløpig heuristikk, ikke validert.**
 Detaljer: `docs/scoring/health-0.2.0.md` (0.1.0 er erstattet).
 
-## Oppskrifts-helseskår (`health-recipe@0.2.0`)
+## Oppskrifts-helseskår (`health-recipe@0.2.1`)
 
 `recipeHealthScore({ recipe, ingredientsById, evidenceByIngredientId }, options?)` kombinerer
 ingrediensenes `health@0.2.0` **vektet etter masse** (fra masselaget):
@@ -41,7 +41,11 @@ value = clamp( Σ(gramsᵢ × healthᵢ) / Σ(gramsᵢ), 1, 100 )   // basis per
 Delvis dekning kaster ikke: linjer uten ingrediens/tetthet utelates, listes i `explanation.caveats`
 og senker confidence. Uten beregnbare linjer returneres en baseline-skår (50) med confidence 0.
 `confidence = dekning(løste linjer/totalt) × massevektet snitt av ingrediensskårenes confidence`.
-**Foreløpig heuristikk, ikke validert.** Detaljer: `docs/scoring/health-recipe-0.2.0.md`.
+
+Forklaringen inkluderer også **per-porsjon-massekontekst** (`estimateServingMassGrams`): total
+beregnet masse og estimert porsjonsmasse (`total / recipe.servings`), massedekning og uløste linjer –
+lagt i `caveats` som forklarende metadata, **ikke** skårbasis (verdien er fortsatt per 100 g).
+**Foreløpig heuristikk, ikke validert.** Detaljer: `docs/scoring/health-recipe-0.2.1.md`.
 
 ## Masseberegning (volum → masse)
 

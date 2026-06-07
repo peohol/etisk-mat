@@ -4,7 +4,7 @@
 > `health@0.1.0` (se `health-0.1.0.md`). Ingen helsepåstand uten kildebelagt `EvidenceItem`.
 
 Implementert i `@etisk-mat/scoring` (`healthScore`). Ingrediensnivå – oppskriftsaggregering ligger i
-`health-recipe@0.2.0` (`health-recipe-0.2.0.md`).
+`health-recipe@0.2.1` (`health-recipe-0.2.1.md`).
 
 ## Endring fra 0.1.0
 
@@ -68,7 +68,7 @@ fortegnsbærende bidrag + `evidenceIds`, brukte/manglende variabler + dekning i 
 - Heuristisk – ikke vitenskapelig validert; vektene er ikke kalibrert.
 - Fortsatt få variabler; ingen energitetthet, vitaminer/mineraler eller tilsatt-vs-totalt sukker.
 - Næringstall bør ha `AttributeProvenance` før bruk i PUBLISERTE skårer.
-- Ingen oppskriftsaggregering her (se `health-recipe@0.2.0`).
+- Ingen oppskriftsaggregering her (se `health-recipe@0.2.1`).
 
 ## Versjonering
 
