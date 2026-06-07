@@ -9,6 +9,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0005 – Repository-lag som håndhever validering før lagring](0005-repository-layer.md)
 - [0006 – `stk` som visningsenhet og mengdekonsistens](0006-stk-unit-and-quantity-consistency.md)
 - [0007 – Attributt-nivå provenance](0007-attribute-provenance.md)
+- [0008 – Kilderegister før datainnhenting](0008-source-registry-before-ingestion.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).

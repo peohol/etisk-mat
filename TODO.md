@@ -21,11 +21,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Fase 3:** agent/pipeline-provenance — `ProvenanceRun`/`AgentStep`/`AgentOutput`/`PromptVersionRef`/`ModelRef`/`InputSnapshotRef` i domenet; se ADR 0004. Gjenstår: koble `provenanceRunId` inn i entiteter ved persistens.
 - [x] **Fase 4:** repository-lag som tvinger validering før lagring (`packages/repository`: generisk `Repository<T>`, in-memory-impl, feilklasser); se ADR 0005. Gjenstår: Supabase/Postgres-implementasjon og å koble `provenanceRunId` inn i entiteter.
 - [x] **Fase 5:** `stk`-enhet (ADR 0006) med mengdekonsistens-`refine` på `RecipeIngredient`, Next-spesifikk ESLint, og attributt-nivå provenance `AttributeProvenance` (ADR 0007). Gjenstår: tetthetsbasert `ml`→`g`, og å ta `AttributeProvenance` i bruk for eksisterende faktatall.
+- [x] **Fase 6:** kilderegister `SourceRecord` (ADR 0008) med vurderingsstatus (candidate/approved/restricted/rejected), kontrollert vokabular og `SourceMetadata.sourceRecordId`; konkret kandidatkildeliste dokumentert. Gjenstår: faktisk lisens-/bruksrettsvurdering før noen kilde settes til `approved`.
 
 ## Neste anbefalte oppgaver
 
 ### Datagrunnlag og policy
-- [ ] Konkretisér godkjente kilder i kildepolicyen (navn, lisens, dekning).
+- [ ] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register er på plass (ADR 0008).
 - [x] Enhetshåndtering for antall/stykk: `stk` innført, med standardvekt `gramPerPiece` eller eksplisitt `canonicalQuantity` som sporbart grunnlag (ADR 0006).
 - [ ] Tetthetsbasert konvertering volum→masse (`ml`→`g`) der `densityGramPerMl` finnes.
 
