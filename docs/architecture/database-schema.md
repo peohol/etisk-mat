@@ -209,8 +209,10 @@ create table agent_outputs (
 ```
 
 ### ingredients
-Speiler `Ingredient`. `evidenceIds` modelleres som koblingstabell (under) for integritet;
-"publisert krever bevis" håndheves i repository-laget (spenner over tabeller).
+Speiler `Ingredient`. **Implementert** i Fase 8B-2B (`supabase/migrations/`, inkl.
+`ingredient_evidence`). `evidenceIds` modelleres som koblingstabell (under) for integritet;
+"publisert krever bevis" håndheves i repository-laget (spenner over tabeller). Atomisk lagring
+av ingrediens + koblinger skjer via transaksjonelle RPC-funksjoner (`*_ingredient_with_evidence`).
 
 ```sql
 create table ingredients (
@@ -237,7 +239,8 @@ create table ingredient_evidence (
 ```
 
 ### ingredient_aliases
-Speiler `IngredientAlias`.
+Speiler `IngredientAlias`. **Implementert** i Fase 8B-2B (`supabase/migrations/`). Valgfri
+`source` normaliseres til `source_snapshot_id` og rekonstrueres ved lesing.
 
 ```sql
 create table ingredient_aliases (

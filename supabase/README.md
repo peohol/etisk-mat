@@ -7,6 +7,9 @@ ligger her. Migrations kjøres manuelt mot ditt eget Supabase-prosjekt.
 
 - Fase 8B-1: `source_records` (kilderegisteret).
 - Fase 8B-2A: `source_snapshots` og `evidence_items`.
+- Fase 8B-2B: `ingredients`, `ingredient_evidence` og `ingredient_aliases`, samt transaksjonelle
+  RPC-funksjoner for atomisk lagring av ingrediens + bevis (`*_ingredient_with_evidence`,
+  server-only).
 
 Øvrige tabeller kommer senere (se `docs/architecture/database-schema.md`). Kjør migrasjonene
 i tidsstemplet rekkefølge (filnavnene styrer rekkefølgen).
@@ -31,3 +34,6 @@ Lim inn innholdet i migrasjonsfilene under `migrations/` (i tidsstemplet rekkef�
 
 - Tabellen har RLS aktivert uten policyer ⇒ kun **service-role** (server-side) har tilgang.
 - Service-role-nøkkelen skal kun brukes server-side i repository-laget, aldri i klientkode.
+- RPC-funksjonene (`*_ingredient_with_evidence`) er server-only: `EXECUTE` er trukket fra `PUBLIC`
+  (verken anon eller authenticated kan kalle dem) og gitt eksplisitt til `service_role`. De skal
+  kun kalles server-side via repository-laget.

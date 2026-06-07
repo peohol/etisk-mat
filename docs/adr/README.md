@@ -15,6 +15,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0011 – Persistensdesign (Postgres/Supabase) før tilkobling](0011-persistence-design.md)
 - [0012 – Første Supabase-integrasjon avgrenset til SourceRecord](0012-supabase-source-records.md)
 - [0013 – Persistens for source_snapshots og evidence_items (8B-2A)](0013-supabase-snapshots-evidence.md)
+- [0014 – Persistens for ingredients, ingredient_evidence og ingredient_aliases (8B-2B)](0014-supabase-ingredients.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).
