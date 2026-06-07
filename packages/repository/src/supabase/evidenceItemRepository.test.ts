@@ -44,6 +44,7 @@ class FakeEvidenceStore implements EvidenceItemRowStore {
 
 class FakeSnapshotStore implements SourceSnapshotRowStore {
   readonly rows = new Map<string, SourceSnapshotRow>();
+  selectByIdCalls = 0;
   async insert(row: SourceSnapshotRow): Promise<void> {
     this.rows.set(row.id, row);
   }
@@ -51,6 +52,7 @@ class FakeSnapshotStore implements SourceSnapshotRowStore {
     this.rows.set(row.id, row);
   }
   async selectById(id: string): Promise<SourceSnapshotRow | null> {
+    this.selectByIdCalls += 1;
     return this.rows.get(id) ?? null;
   }
   async selectAll(): Promise<SourceSnapshotRow[]> {
@@ -179,5 +181,33 @@ describe("SupabaseEvidenceItemRepository (fakes)", () => {
     const loaded = await repo.getById(EV_UUID);
     expect(loaded.source.id).toBe(SNAP_UUID);
     expect(loaded).toEqual(saved);
+  });
+
+  it("avviser ikke-UUID source.id under produksjonspolicy, før snapshot-store kalles", async () => {
+    const { repo, snapshotStore, evidenceStore } = setup();
+    const badSource = { id: "snap-1", sourceType: "database", title: "S", retrievedAt: TS };
+    await expect(
+      repo.save(evidenceInput(EV_UUID, { source: badSource })),
+    ).rejects.toBeInstanceOf(RepositoryError);
+    expect(snapshotStore.selectByIdCalls).toBe(0);
+    expect(evidenceStore.rows.size).toBe(0);
+  });
+
+  it("avviser ikke-UUID subjectId under produksjonspolicy, før DB-kall", async () => {
+    const { repo, snapshotStore, evidenceStore } = setup();
+    await expect(
+      repo.save(evidenceInput(EV_UUID, { subjectType: "ingredient", subjectId: "ing-1" })),
+    ).rejects.toBeInstanceOf(RepositoryError);
+    expect(snapshotStore.selectByIdCalls).toBe(0);
+    expect(evidenceStore.rows.size).toBe(0);
+  });
+
+  it("upsert med ikke-UUID source.id avvises før snapshot-store kalles", async () => {
+    const { repo, snapshotStore } = setup();
+    const badSource = { id: "snap-1", sourceType: "database", title: "S", retrievedAt: TS };
+    await expect(
+      repo.upsert(evidenceInput(EV_UUID, { source: badSource })),
+    ).rejects.toBeInstanceOf(RepositoryError);
+    expect(snapshotStore.selectByIdCalls).toBe(0);
   });
 });

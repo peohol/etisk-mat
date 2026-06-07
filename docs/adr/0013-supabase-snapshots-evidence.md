@@ -31,6 +31,10 @@ domenet, mens databasen normaliserer dette til `source_snapshots` + en
   innebygde source-objektet (som ikke persisteres) – ellers kunne en kaller omgå policyen.
 - **Read-id-guard:** de nye repositoryene kortslutter id-er som ikke tilfredsstiller
   policyen før DB-kall (konsistent med PR #9), slik at ikke-UUID aldri treffer `uuid`-kolonner.
+- **Refererte id-er policy-sjekkes før DB:** `EvidenceItem.source.id` (source_snapshot_id),
+  `EvidenceItem.subjectId` (hvis satt), og `SourceMetadata.sourceRecordId` (hvis satt) må
+  tilfredsstille policyen før noen lagring/oppslag – så ikke-UUID aldri når en `uuid`-kolonne.
+  Polymorf `subjectId` FK-valideres ikke i denne fasen; kun format/policy.
 
 ## Konsekvenser
 

@@ -74,4 +74,25 @@ describe("SupabaseSourceSnapshotRepository (fake store)", () => {
     await expect(repo.save(snapshotInput("src-snap-1"))).rejects.toBeInstanceOf(RepositoryError);
     expect(store.rows.size).toBe(0);
   });
+
+  it("avviser ikke-UUID sourceRecordId under produksjonspolicy, før DB", async () => {
+    const store = new FakeSnapshotStore();
+    const repo = new SupabaseSourceSnapshotRepository(store, {
+      context: { environment: "production" },
+    });
+    const input = { ...snapshotInput(SNAP_UUID), sourceRecordId: "src-rec-1" };
+    await expect(repo.save(input)).rejects.toBeInstanceOf(RepositoryError);
+    expect(store.rows.size).toBe(0);
+  });
+
+  it("tillater fixture-ID-er (inkl. sourceRecordId) under fixture-policy", async () => {
+    const store = new FakeSnapshotStore();
+    const repo = new SupabaseSourceSnapshotRepository(store, {
+      context: { environment: "fixture" },
+    });
+    const input = { ...snapshotInput("src-snap-1"), sourceRecordId: "src-rec-1" };
+    const saved = await repo.save(input);
+    expect(saved.id).toBe("src-snap-1");
+    expect(store.rows.size).toBe(1);
+  });
 });

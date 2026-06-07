@@ -73,16 +73,26 @@ export class SupabaseEvidenceItemRepository implements Repository<EvidenceItem> 
     );
   }
 
-  private validateAndCheckId(input: unknown): EvidenceItem {
+  private assertIdPolicy(id: string, label: string): void {
+    if (!idMeetsPolicy(id, this.policy)) {
+      throw new RepositoryError(
+        `${label} "${id}" tilfredsstiller ikke lagringspolicyen (produksjon krever UUID).`,
+      );
+    }
+  }
+
+  private validateAndCheck(input: unknown): EvidenceItem {
     const result = validate(EvidenceItem, input);
     if (!result.ok) {
       throw new RepositoryValidationError(this.name, result.issues);
     }
     const evidence = result.data;
-    if (!idMeetsPolicy(evidence.id, this.policy)) {
-      throw new RepositoryError(
-        `Id "${evidence.id}" tilfredsstiller ikke lagringspolicyen (produksjon krever UUID).`,
-      );
+    this.assertIdPolicy(evidence.id, "Id");
+    // source.id brukes som source_snapshot_id mot en uuid-kolonne.
+    this.assertIdPolicy(evidence.source.id, "source.id");
+    // subjectId lagres som subject_id (uuid) når satt – polymorf, kun format/policy sjekkes.
+    if (evidence.subjectId !== undefined) {
+      this.assertIdPolicy(evidence.subjectId, "subjectId");
     }
     return evidence;
   }
@@ -116,14 +126,14 @@ export class SupabaseEvidenceItemRepository implements Repository<EvidenceItem> 
   }
 
   async save(input: unknown): Promise<EvidenceItem> {
-    const evidence = this.validateAndCheckId(input);
+    const evidence = this.validateAndCheck(input);
     await this.checkReferences(evidence);
     await this.store.insert(toEvidenceItemRow(evidence));
     return evidence;
   }
 
   async upsert(input: unknown): Promise<EvidenceItem> {
-    const evidence = this.validateAndCheckId(input);
+    const evidence = this.validateAndCheck(input);
     await this.checkReferences(evidence);
     await this.store.upsert(toEvidenceItemRow(evidence));
     return evidence;

@@ -61,6 +61,13 @@ export class SupabaseSourceSnapshotRepository implements Repository<SourceMetada
         `Id "${meta.id}" tilfredsstiller ikke lagringspolicyen (produksjon krever UUID).`,
       );
     }
+    // sourceRecordId lagres som source_record_id (uuid) når satt. Sjekk format/policy før DB
+    // (ingen eksistens-/approved-sjekk her – det hører til EvidenceItem-flyten).
+    if (meta.sourceRecordId !== undefined && !idMeetsPolicy(meta.sourceRecordId, this.policy)) {
+      throw new RepositoryError(
+        `sourceRecordId "${meta.sourceRecordId}" tilfredsstiller ikke lagringspolicyen (produksjon krever UUID).`,
+      );
+    }
     return meta;
   }
 
