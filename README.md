@@ -28,6 +28,7 @@ Monorepo med pnpm workspace:
 | `packages/domain` | Zod-domenemodeller (kilde til sannhet for datakontrakter) |
 | `packages/scoring` | Versjonerte skåringsfunksjoner (placeholder i v1) |
 | `packages/validation` | Validering av data mot domeneskjemaer |
+| `packages/repository` | Lagringsuavhengig repository-lag (validerer før lagring) |
 | `packages/prompts` | Versjonerte agent-prompter (bygger kun tekst) |
 | `packages/ui` | Delte presentasjonskomponenter |
 | `docs/` | Visjon, arkitektur, kildepolicy, skåringsprinsipper og ADR-er |
