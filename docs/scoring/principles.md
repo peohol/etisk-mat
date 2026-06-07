@@ -86,7 +86,9 @@ forutsetning for publisering (se ADR 0007).
 - `hedonism`: dokumentert metodikk for smaks-/nytelsesvurdering; typisk høy usikkerhet.
 - Oppskriftsaggregering: massevektet `health`-aggregering (`health-recipe@0.2.1`) er på plass
   (heuristisk, basis per_100g), nå med forklarende per-porsjon-massekontekst i forklaringen
-  (`estimateServingMassGrams`). Neste: per-porsjon som egen skårbasis (krever domeneendring),
-  aggregering for øvrige dimensjoner, og kalibrering mot kildebelagt data.
+  (`estimateServingMassGrams`). En egen `per_serving`-**helseskår** er bevisst UTSATT inntil
+  terskler/valideringsgrunnlag finnes – semantikken (hvorfor per_100g og per_serving ikke er
+  utskiftbare, og krav til en framtidig per-porsjon-skår) er avklart i ADR 0021. Øvrige neste steg:
+  aggregering for andre dimensjoner og kalibrering mot kildebelagt data.
 
 Hver innføring av en reell formel skal dokumenteres her med versjon og begrunnelse.
