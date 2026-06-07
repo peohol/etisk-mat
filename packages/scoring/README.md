@@ -28,6 +28,20 @@ støttet `valueUnit`. `confidence = dekning × snitt(EvidenceItem.confidence)`, 
 gir lav confidence. Sukker og mettet fett er bevisst utelatt (krever ny `EvidenceValueUnit` +
 DB-CHECK-migrasjon – se TODO). **Foreløpig heuristikk, ikke validert.** Detaljer: `docs/scoring/health-0.1.0.md`.
 
+## Oppskrifts-helseskår (`health-recipe@0.1.0`)
+
+`recipeHealthScore({ recipe, ingredientsById, evidenceByIngredientId }, options?)` kombinerer
+ingrediensenes `health@0.1.0` **vektet etter masse** (fra masselaget):
+
+```
+value = clamp( Σ(gramsᵢ × healthᵢ) / Σ(gramsᵢ), 1, 100 )   // basis per_100g (intensivt snitt)
+```
+
+Delvis dekning kaster ikke: linjer uten ingrediens/tetthet utelates, listes i `explanation.caveats`
+og senker confidence. Uten beregnbare linjer returneres en baseline-skår (50) med confidence 0.
+`confidence = dekning(løste linjer/totalt) × massevektet snitt av ingrediensskårenes confidence`.
+**Foreløpig heuristikk, ikke validert.** Detaljer: `docs/scoring/health-recipe-0.1.0.md`.
+
 ## Masseberegning (volum → masse)
 
 Et lite, **forklarbart** hjelpelag som gjør en oppskriftslinjes kanoniske mengde (g/ml) om til

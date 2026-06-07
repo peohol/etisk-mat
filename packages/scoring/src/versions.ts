@@ -8,6 +8,8 @@
  */
 export const FORMULA_VERSIONS = {
   health: "health@0.1.0",
+  /** Massevektet oppskriftsaggregering av `health@0.1.0` (heuristisk, ikke validert). */
+  healthRecipe: "health-recipe@0.1.0",
   environment: "environment@0.1.0-placeholder",
   welfare: "welfare@0.1.0-placeholder",
   ethics: "ethics@0.1.0-placeholder",
