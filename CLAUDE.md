@@ -19,7 +19,7 @@ Vi bygger grunnmur før produkt. Hold endringer små, ryddige og utvidbare.
 4. **Versjonerte formler:** Alle skåringsformler er versjonerte (se `packages/scoring/src/versions.ts`).
 5. **Confidence:** Alle vurderinger har et confidence-/usikkerhetstall i `[0, 1]`. Sett det etter rubrikken i `docs/scoring/principles.md` (kildekvalitet × dekning × samsvar).
 6. **Språk:** Brukerrettet tekst skal være på norsk bokmål.
-7. **Enheter:** Tillatte visningsenheter er `g`, `ml`, `ts`, `ss`. Intern beregning skjer på kanoniske enheter (primært gram/ml).
+7. **Enheter:** Tillatte visningsenheter er `g`, `ml`, `ts`, `ss`, `stk`. Intern beregning skjer på kanoniske enheter (primært gram/ml). `stk` krever sporbar omregning (standardvekt `gramPerPiece` eller eksplisitt `canonicalQuantity`); se `docs/adr/0006`.
 8. **Aggregering:** Oppskriftsnivåskårer beregnes fra underliggende data, ikke som naivt gjennomsnitt av ferdige ingrediensskårer.
 
 ## Sikkerhet og avgrensninger (v1)

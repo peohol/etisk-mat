@@ -1,24 +1,51 @@
 import { z } from "zod";
 import { Id, IsoDateTime, LifecycleStatus, Slug } from "./common";
-import { CanonicalUnit, DisplayUnit } from "./units";
+import { CanonicalUnit, DisplayUnit, displayToCanonical, hasDeterministicConversion } from "./units";
 import { SourceMetadata } from "./source";
 import { Score } from "./score";
 
 /**
  * En ingrediens slik den brukes i en oppskrift.
- * Visningsmengden holdes i tillatt visningsenhet (g/ml/ts/ss), mens kanonisk
+ * Visningsmengden holdes i tillatt visningsenhet (g/ml/ts/ss/stk), mens kanonisk
  * mengde (g/ml) brukes til all intern beregning.
+ *
+ * Konsistens: når visningsenheten har en deterministisk omregning (g/ml/ts/ss),
+ * må `canonicalUnit`/`canonicalQuantity` stemme med den. For `stk` finnes ikke
+ * omregningsgrunnlaget i RecipeIngredient alene (det krever standardvekt per
+ * ingrediens), så konsistensen valideres ikke her – men kanonisk mengde må
+ * fortsatt oppgis eksplisitt (g/ml).
  */
-export const RecipeIngredient = z.object({
-  ingredientId: Id,
-  displayQuantity: z.number().positive(),
-  displayUnit: DisplayUnit,
-  canonicalQuantity: z.number().positive(),
-  canonicalUnit: CanonicalUnit,
-  /** Tilberedningsnotat, f.eks. "finhakket". Norsk bokmål. */
-  note: z.string().min(1).optional(),
-  optional: z.boolean().default(false),
-});
+export const RecipeIngredient = z
+  .object({
+    ingredientId: Id,
+    displayQuantity: z.number().positive(),
+    displayUnit: DisplayUnit,
+    canonicalQuantity: z.number().positive(),
+    canonicalUnit: CanonicalUnit,
+    /** Tilberedningsnotat, f.eks. "finhakket". Norsk bokmål. */
+    note: z.string().min(1).optional(),
+    optional: z.boolean().default(false),
+  })
+  .superRefine((ingredient, ctx) => {
+    if (!hasDeterministicConversion(ingredient.displayUnit)) {
+      return;
+    }
+    const expected = displayToCanonical(ingredient.displayQuantity, ingredient.displayUnit);
+    if (ingredient.canonicalUnit !== expected.unit) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["canonicalUnit"],
+        message: `Forventet kanonisk enhet "${expected.unit}" for visningsenhet "${ingredient.displayUnit}".`,
+      });
+    }
+    if (Math.abs(ingredient.canonicalQuantity - expected.quantity) > 1e-6) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["canonicalQuantity"],
+        message: `Kanonisk mengde ${ingredient.canonicalQuantity} stemmer ikke med forventet ${expected.quantity} (${ingredient.displayQuantity} ${ingredient.displayUnit}).`,
+      });
+    }
+  });
 export type RecipeIngredient = z.infer<typeof RecipeIngredient>;
 
 export const Recipe = z.object({

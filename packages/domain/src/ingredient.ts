@@ -57,6 +57,11 @@ export const Ingredient = z.object({
    * Kreves for å regne ts/ss/ml om til gram. Valgfritt i v1.
    */
   densityGramPerMl: z.number().positive().optional(),
+  /**
+   * Standardvekt per stykk i gram, brukt for å regne `stk` om til gram.
+   * Faktatall som bør ha attributt-provenance (se AttributeProvenance). Valgfritt.
+   */
+  gramPerPiece: z.number().positive().optional(),
   description: z.string().optional(),
   /** EvidenceItem-id-er som underbygger data om ingrediensen. */
   evidenceIds: z.array(Id).default([]),

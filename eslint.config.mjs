@@ -2,6 +2,7 @@
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import globals from "globals";
+import nextPlugin from "@next/eslint-plugin-next";
 
 export default tseslint.config(
   {
@@ -36,6 +37,17 @@ export default tseslint.config(
       ],
       "@typescript-eslint/consistent-type-imports": "warn",
       "@typescript-eslint/no-explicit-any": "error",
+    },
+  },
+  {
+    // Next-spesifikke regler kun for web-appen.
+    files: ["apps/web/**/*.{ts,tsx}"],
+    plugins: { "@next/next": nextPlugin },
+    rules: {
+      ...nextPlugin.configs.recommended.rules,
+      ...nextPlugin.configs["core-web-vitals"].rules,
+      // App Router brukes (src/app), ikke Pages Router – denne regelen er ikke relevant.
+      "@next/next/no-html-link-for-pages": "off",
     },
   },
 );

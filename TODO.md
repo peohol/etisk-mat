@@ -20,15 +20,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       EvidenceItem-subjekt/valueBasis, SourceMetadata-tier/snapshot/metode); se ADR 0003.
 - [x] **Fase 3:** agent/pipeline-provenance — `ProvenanceRun`/`AgentStep`/`AgentOutput`/`PromptVersionRef`/`ModelRef`/`InputSnapshotRef` i domenet; se ADR 0004. Gjenstår: koble `provenanceRunId` inn i entiteter ved persistens.
 - [x] **Fase 4:** repository-lag som tvinger validering før lagring (`packages/repository`: generisk `Repository<T>`, in-memory-impl, feilklasser); se ADR 0005. Gjenstår: Supabase/Postgres-implementasjon og å koble `provenanceRunId` inn i entiteter.
-- [ ] **Fase 5:** Zod-`refine` for `canonical = konverter(display)`, ESLint Next-plugin,
-      `stk`-enhetsbeslutning, attributt-nivå provenance (f.eks. tetthet).
+- [x] **Fase 5:** `stk`-enhet (ADR 0006) med mengdekonsistens-`refine` på `RecipeIngredient`, Next-spesifikk ESLint, og attributt-nivå provenance `AttributeProvenance` (ADR 0007). Gjenstår: tetthetsbasert `ml`→`g`, og å ta `AttributeProvenance` i bruk for eksisterende faktatall.
 
 ## Neste anbefalte oppgaver
 
 ### Datagrunnlag og policy
 - [ ] Konkretisér godkjente kilder i kildepolicyen (navn, lisens, dekning).
-- [ ] Legg til enhetshåndtering for antall/stykk (f.eks. `stk`) – egg/løk telles, ikke veies.
-      Vurder en `piece`-enhet med gram-ekvivalent per ingrediens, eller behold kun g/ml/ts/ss bevisst.
+- [x] Enhetshåndtering for antall/stykk: `stk` innført, med standardvekt `gramPerPiece` eller eksplisitt `canonicalQuantity` som sporbart grunnlag (ADR 0006).
 - [ ] Tetthetsbasert konvertering volum→masse (`ml`→`g`) der `densityGramPerMl` finnes.
 
 ### Domene og validering

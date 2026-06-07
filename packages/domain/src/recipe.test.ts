@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Recipe } from "./recipe";
+import { Recipe, RecipeIngredient } from "./recipe";
 
 const validRecipe = {
   id: "recipe-test",
@@ -55,5 +55,39 @@ describe("Recipe-skjema", () => {
       ],
     };
     expect(() => Recipe.parse(bad)).toThrow();
+  });
+});
+
+describe("RecipeIngredient – mengdekonsistens", () => {
+  const base = {
+    ingredientId: "ing-1",
+    displayQuantity: 2,
+    displayUnit: "ss",
+    canonicalQuantity: 30,
+    canonicalUnit: "ml",
+  };
+
+  it("godtar konsistente mengder (ss → ml)", () => {
+    expect(() => RecipeIngredient.parse(base)).not.toThrow();
+  });
+
+  it("avviser inkonsistent kanonisk mengde når grunnlag finnes", () => {
+    expect(() => RecipeIngredient.parse({ ...base, canonicalQuantity: 10 })).toThrow();
+  });
+
+  it("avviser feil kanonisk enhet når grunnlag finnes", () => {
+    expect(() => RecipeIngredient.parse({ ...base, canonicalUnit: "g" })).toThrow();
+  });
+
+  it("godtar stk med eksplisitt kanonisk mengde (ingen deterministisk sjekk)", () => {
+    const parsed = RecipeIngredient.parse({
+      ingredientId: "ing-egg",
+      displayQuantity: 2,
+      displayUnit: "stk",
+      canonicalQuantity: 120,
+      canonicalUnit: "g",
+    });
+    expect(parsed.displayUnit).toBe("stk");
+    expect(parsed.canonicalQuantity).toBe(120);
   });
 });

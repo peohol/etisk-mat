@@ -47,6 +47,8 @@ Vi skiller mellom to former for provenance:
 - **Pipeline-provenance** (`ProvenanceRun`, `AgentStep`, `AgentOutput`,
   `PromptVersionRef`, `ModelRef`, `InputSnapshotRef`): hvilken agent/prosess som
   produserte, tolket eller transformerte data.
+- **Attributt-provenance** (`AttributeProvenance`): kilde/bevis og confidence for
+  ETT enkeltattributt (f.eks. `gramPerPiece`, tetthet, næringsverdi, pris).
 
 En `ProvenanceRun` representerer én kjøring (f.eks. standardisering eller skåring) med
 type, status, hvem som startet den (`human`/`agent`/`system`), prompt-/modellreferanse,
@@ -73,7 +75,7 @@ Modellene er rene datakontrakter i v1: ingen database og ingen modell-API. Å kn
 - Ingen lagring uten validering mot et domeneskjema.
 - Ingen publisering uten `SourceMetadata`.
 - Skåringsformler er versjonerte; oppskriftsskår beregnes fra grunndata.
-- Visningsenheter begrenses til `g`, `ml`, `ts`, `ss`; intern beregning på kanoniske enheter.
+- Visningsenheter: `g`, `ml`, `ts`, `ss`, `stk`; intern beregning på kanoniske enheter (g/ml). Mengdekonsistens valideres der et deterministisk grunnlag finnes.
 
 ## Bevisst utelatt i v1
 
