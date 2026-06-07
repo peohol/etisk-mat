@@ -48,10 +48,25 @@ export { createSupabaseEvidenceItemStore } from "./supabase/evidenceItemStore";
 export { toEvidenceItemRow, fromEvidenceItemRow } from "./supabase/evidenceItemRow";
 export type { EvidenceItemRow, EvidenceItemRowStore } from "./supabase/evidenceItemRow";
 
-export { createReferenceChecker } from "./supabase/referenceChecker";
-export type { ReferenceChecker, ReferenceCheckerStores } from "./supabase/referenceChecker";
+// Referansesjekk-porter: én sammensatt for kilde-flyten + smale, enkeltansvarlige porter
+// (Fase 9B-2B). Direkte Supabase-fabrikker for eksistens-sjekk per referansetype.
+export {
+  createReferenceChecker,
+  createSupabaseEvidenceReferenceChecker,
+  createSupabaseIngredientReferenceChecker,
+  createSupabaseSourceSnapshotReferenceChecker,
+  createSupabaseSourceRecordReferenceChecker,
+} from "./supabase/referenceChecker";
+export type {
+  ReferenceChecker,
+  ReferenceCheckerStores,
+  SourceRecordReferenceChecker,
+  SourceSnapshotReferenceChecker,
+  EvidenceReferenceChecker,
+  IngredientReferenceChecker,
+} from "./supabase/referenceChecker";
 
-// Liten, delt referansesjekk-port for provenance-kjøringer (Fase 8B-2C-ii-d).
+// Liten, delt referansesjekk-port for provenance-kjøringer (Fase 8B-2C-ii-d / 9B-2A).
 export { createSupabaseProvenanceRunReferenceChecker } from "./supabase/provenanceRunReferenceChecker";
 export type { ProvenanceRunReferenceChecker } from "./supabase/provenanceRunReferenceChecker";
 

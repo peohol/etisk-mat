@@ -21,6 +21,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0017 – Score-persistens og midlertidig ScoreRecord (8B-2C-ii-b)](0017-supabase-scores.md)
 - [0018 – Persistens for attribute_provenance (8B-2C-ii-c)](0018-supabase-attribute-provenance.md)
 - [0019 – Valgfri provenanceRunId-kobling i produserte entiteter (8B-2C-ii-d)](0019-entity-provenance-run-id.md)
+- [0020 – Harmonisert referanse-eksistenssjekk i repository-laget (9B-2B)](0020-reference-check-policy.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).

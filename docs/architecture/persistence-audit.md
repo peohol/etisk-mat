@@ -100,13 +100,11 @@ Alle i `docs/architecture/database-schema.md` (migrasjonene er autoritative; doc
 
 ## Funn for neste PR (ikke implementert her)
 
-1. **Harmonisér referanse-eksistenssjekk (kontrakt-konsistens).** I dag pre-sjekker
-   `EvidenceItem` (snapshot + approved + run), `Score` (run) og `AttributeProvenance`
-   (evidence + source + run) at refererte rader finnes, mens `Ingredient` (evidenceIds),
-   `Recipe` (ingredientId) og `ProvenanceRun` (sourceIds/evidenceIds) stoler på DB-FK (atomisk via
-   RPC). Begge er trygge, men gir ulik feil (pen `RepositoryError` vs. innpakket FK-feil). Beslutning
-   trengs: enten (a) dokumentér eksplisitt «FK er håndhevingspunktet for join-mål; pre-sjekk kun der
-   en dedikert checker finnes», eller (b) pre-sjekk overalt. Arkitektonisk.
+1. **Harmonisér referanse-eksistenssjekk (kontrakt-konsistens).** ✅ Adressert i Fase 9B-2B
+   (ADR 0020): valgt policy = pre-sjekk når referansen er eksplisitt i domenet / trengs for en
+   brukbar feil / ikke kan være en hard FK (polymorf); DB-FK er fortsatt autoritativt sikkerhetsnett.
+   `Ingredient` (evidenceIds), `Recipe` (ingredientId), `ProvenanceRun` (sourceIds/evidenceIds),
+   `IngredientAlias` (snapshot) og `SourceSnapshot` (sourceRecord) pre-sjekker nå via smale porter.
 2. **Samle `provenanceRunExists`-portene.** ✅ Adressert i Fase 9B-2A: `ScoreReferenceChecker` er
    fjernet (Score bruker den delte `ProvenanceRunReferenceChecker`), og `AttributeReferenceChecker`
    utvider nå den delte porten. Ren opprydding – ingen semantikkendring.

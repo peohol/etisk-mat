@@ -7,12 +7,14 @@ import type {
   StoredAttributeProvenance,
 } from "./attributeProvenanceRow";
 import { createSupabaseProvenanceRunReferenceChecker } from "./provenanceRunReferenceChecker";
+import {
+  createSupabaseEvidenceReferenceChecker,
+  createSupabaseSourceSnapshotReferenceChecker,
+} from "./referenceChecker";
 
 const TABLE = "attribute_provenance";
 const EVIDENCE_LINK = "attribute_provenance_evidence";
 const SOURCE_LINK = "attribute_provenance_sources";
-const EVIDENCE_ITEMS = "evidence_items";
-const SOURCE_SNAPSHOTS = "source_snapshots";
 const UNIQUE_VIOLATION = "23505";
 
 interface EvidenceLinkRow {
@@ -161,27 +163,15 @@ export function createSupabaseAttributeProvenanceStore(
 }
 
 /**
- * Referansesjekk backet av Supabase: bevis-, kilde-snapshot- og kjøring-eksistens
- * (lette spørringer mot `evidence_items` / `source_snapshots` / `provenance_runs`).
+ * Referansesjekk backet av Supabase, satt sammen av de delte, smale portene: bevis-,
+ * kilde-snapshot- og kjøring-eksistens (`evidence_items` / `source_snapshots` / `provenance_runs`).
  */
 export function createSupabaseAttributeReferenceChecker(
   client: SupabaseClient,
 ): AttributeReferenceChecker {
-  async function exists(table: string, id: string): Promise<boolean> {
-    const { data, error } = await client.from(table).select("id").eq("id", id).maybeSingle();
-    if (error) {
-      throw new RepositoryError(`Supabase select (${table}) feilet: ${error.message}`);
-    }
-    return data !== null;
-  }
   return {
-    async evidenceExists(id: string): Promise<boolean> {
-      return exists(EVIDENCE_ITEMS, id);
-    },
-    async sourceSnapshotExists(id: string): Promise<boolean> {
-      return exists(SOURCE_SNAPSHOTS, id);
-    },
-    // provenanceRunExists gjenbrukes fra den delte porten (samme spørring mot provenance_runs).
+    ...createSupabaseEvidenceReferenceChecker(client),
+    ...createSupabaseSourceSnapshotReferenceChecker(client),
     ...createSupabaseProvenanceRunReferenceChecker(client),
   };
 }

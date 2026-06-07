@@ -9,6 +9,7 @@ import {
   type StoredIngredient,
 } from "./ingredientRow";
 import type { ProvenanceRunReferenceChecker } from "./provenanceRunReferenceChecker";
+import type { EvidenceReferenceChecker } from "./referenceChecker";
 import {
   DuplicateEntityError,
   EntityNotFoundError,
@@ -43,15 +44,24 @@ class FakeIngredientStore implements IngredientRowStore {
   }
 }
 
+const evidenceExists: EvidenceReferenceChecker = { evidenceExists: async () => true };
+const evidenceMissing: EvidenceReferenceChecker = { evidenceExists: async () => false };
 const provenanceExists: ProvenanceRunReferenceChecker = { provenanceRunExists: async () => true };
 const provenanceMissing: ProvenanceRunReferenceChecker = { provenanceRunExists: async () => false };
 
 function setup(
-  provenanceRuns: ProvenanceRunReferenceChecker = provenanceExists,
-  environment: "production" | "fixture" = "production",
+  opts: {
+    evidence?: EvidenceReferenceChecker;
+    provenanceRuns?: ProvenanceRunReferenceChecker;
+    environment?: "production" | "fixture";
+  } = {},
 ) {
+  const { evidence = evidenceExists, provenanceRuns = provenanceExists, environment = "production" } =
+    opts;
   const store = new FakeIngredientStore();
-  const repo = new SupabaseIngredientRepository(store, provenanceRuns, { context: { environment } });
+  const repo = new SupabaseIngredientRepository(store, evidence, provenanceRuns, {
+    context: { environment },
+  });
   return { store, repo };
 }
 
@@ -107,6 +117,14 @@ describe("SupabaseIngredientRepository (fake store)", () => {
     expect(loaded).toEqual(saved);
   });
 
+  it("avviser evidenceId som ikke finnes (referanse-pre-sjekk)", async () => {
+    const { repo, store } = setup({ evidence: evidenceMissing });
+    await expect(
+      repo.save(ingredientInput(ING_UUID, { evidenceIds: [EV_UUID] })),
+    ).rejects.toBeInstanceOf(RepositoryError);
+    expect(store.entries.size).toBe(0);
+  });
+
   it("avviser ikke-UUID provenanceRunId før DB", async () => {
     const { repo, store } = setup();
     await expect(
@@ -116,7 +134,7 @@ describe("SupabaseIngredientRepository (fake store)", () => {
   });
 
   it("avviser provenanceRunId som ikke finnes", async () => {
-    const { repo, store } = setup(provenanceMissing);
+    const { repo, store } = setup({ provenanceRuns: provenanceMissing });
     await expect(
       repo.save(ingredientInput(ING_UUID, { provenanceRunId: RUN_UUID })),
     ).rejects.toBeInstanceOf(RepositoryError);
@@ -152,7 +170,7 @@ describe("SupabaseIngredientRepository (fake store)", () => {
   });
 
   it("godtar fixture-ID-er under fixture-policy", async () => {
-    const { repo, store } = setup(provenanceExists, "fixture");
+    const { repo, store } = setup({ environment: "fixture" });
     const saved = await repo.save(ingredientInput("ing-1", { evidenceIds: ["ev-1"] }));
     expect(saved.id).toBe("ing-1");
     expect(store.entries.size).toBe(1);
@@ -172,7 +190,7 @@ describe("SupabaseIngredientRepository (fake store)", () => {
       }
     }
     const store = new FailingStore();
-    const repo = new SupabaseIngredientRepository(store, provenanceExists, {
+    const repo = new SupabaseIngredientRepository(store, evidenceExists, provenanceExists, {
       context: { environment: "production" },
     });
     await expect(

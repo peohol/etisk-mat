@@ -1,5 +1,9 @@
 import { AttributeProvenance } from "@etisk-mat/domain";
 import type { ProvenanceRunReferenceChecker } from "./provenanceRunReferenceChecker";
+import type {
+  EvidenceReferenceChecker,
+  SourceSnapshotReferenceChecker,
+} from "./referenceChecker";
 
 /**
  * Rad i `attribute_provenance`-tabellen (snake_case). `evidenceIds`/`sourceIds` ligger i
@@ -38,14 +42,13 @@ export interface AttributeProvenanceRowStore {
 }
 
 /**
- * Referansesjekk-port for attributt-provenance. Gjenbruker den delte
- * `ProvenanceRunReferenceChecker` (`provenanceRunExists`) og legger til bevis- og
- * kilde-snapshot-eksistens.
+ * Referansesjekk-port for attributt-provenance, satt sammen av de delte, smale portene:
+ * bevis-, kilde-snapshot- og kjøring-eksistens. (Se `referenceChecker.ts`.)
  */
-export interface AttributeReferenceChecker extends ProvenanceRunReferenceChecker {
-  evidenceExists(id: string): Promise<boolean>;
-  sourceSnapshotExists(id: string): Promise<boolean>;
-}
+export interface AttributeReferenceChecker
+  extends ProvenanceRunReferenceChecker,
+    EvidenceReferenceChecker,
+    SourceSnapshotReferenceChecker {}
 
 /** Mapper en validert AttributeProvenance til en databaserad (uten join-id-er). */
 export function toAttributeProvenanceRow(attr: AttributeProvenance): AttributeProvenanceRow {

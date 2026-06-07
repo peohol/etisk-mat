@@ -20,7 +20,12 @@ import { createSupabaseRecipeStore } from "./recipeStore";
 import { fromSourceSnapshotRow, type SourceSnapshotRowStore } from "./sourceSnapshotRow";
 import { createSupabaseSourceSnapshotStore } from "./sourceSnapshotStore";
 import { createSupabaseSourceRecordStore } from "./sourceRecordStore";
-import { createReferenceChecker, type ReferenceChecker } from "./referenceChecker";
+import {
+  createReferenceChecker,
+  createSupabaseIngredientReferenceChecker,
+  type IngredientReferenceChecker,
+  type ReferenceChecker,
+} from "./referenceChecker";
 import {
   createSupabaseProvenanceRunReferenceChecker,
   type ProvenanceRunReferenceChecker,
@@ -47,6 +52,7 @@ export class SupabaseRecipeRepository implements Repository<Recipe> {
   private readonly store: RecipeRowStore;
   private readonly snapshots: SourceSnapshotRowStore;
   private readonly references: ReferenceChecker;
+  private readonly ingredients: IngredientReferenceChecker;
   private readonly provenanceRuns: ProvenanceRunReferenceChecker;
   private readonly policy: ProductionRepositoryPolicy;
   private readonly name = "Recipe";
@@ -55,12 +61,14 @@ export class SupabaseRecipeRepository implements Repository<Recipe> {
     store: RecipeRowStore,
     snapshots: SourceSnapshotRowStore,
     references: ReferenceChecker,
+    ingredients: IngredientReferenceChecker,
     provenanceRuns: ProvenanceRunReferenceChecker,
     options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
   ) {
     this.store = store;
     this.snapshots = snapshots;
     this.references = references;
+    this.ingredients = ingredients;
     this.provenanceRuns = provenanceRuns;
     const base =
       options.context.environment === "production" ? DEFAULT_PRODUCTION_POLICY : FIXTURE_POLICY;
@@ -80,6 +88,7 @@ export class SupabaseRecipeRepository implements Repository<Recipe> {
       createSupabaseRecipeStore(client),
       snapshots,
       references,
+      createSupabaseIngredientReferenceChecker(client),
       createSupabaseProvenanceRunReferenceChecker(client),
       options,
     );
@@ -126,6 +135,13 @@ export class SupabaseRecipeRepository implements Repository<Recipe> {
       throw new RepositoryError(
         `Kilde-record "${sourceRecordId}" (fra lagret snapshot) er ikke 'approved'; oppskriften kan ikke lagres.`,
       );
+    }
+    for (const line of recipe.ingredients) {
+      if (!(await this.ingredients.ingredientExists(line.ingredientId))) {
+        throw new RepositoryError(
+          `Ingrediens "${line.ingredientId}" finnes ikke; oppskriften kan ikke lagres.`,
+        );
+      }
     }
     if (
       recipe.provenanceRunId !== undefined &&

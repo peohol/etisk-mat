@@ -137,6 +137,30 @@ Alle repositoryer som trenger «finnes denne `ProvenanceRun`?» bruker nå den s
 **utvider** nå den delte porten i stedet for å gjenta `provenanceRunExists`. Ren opprydding – ingen
 endring i hvilke referanser som sjekkes eller i øvrig repository-semantikk.
 
+## Referansepolicy (Fase 9B-2B)
+
+Repositoryene har en **harmonisert** kontrakt for referanse-eksistens (se ADR 0020). `save`/`upsert`
+følger: `validate → UUID-policy → referanse-pre-sjekk → DB`. En referanse pre-sjekkes når den er
+eksplisitt i domenet, når det gir en mer brukbar/deterministisk feil, eller når den ikke kan være en
+enkel hard FK (polymorf). **DB-FK er fortsatt det autoritative sikkerhetsnettet** – pre-sjekken gir
+bare en lesbar `RepositoryError` før DB-kallet.
+
+Pre-sjekkene bruker små, enkeltansvarlige porter (interface segregation) i `referenceChecker.ts`
+pluss den delte `ProvenanceRunReferenceChecker`: `SourceRecordReferenceChecker`,
+`SourceSnapshotReferenceChecker`, `EvidenceReferenceChecker`, `IngredientReferenceChecker`. Hvert
+repository tar inn akkurat de(n) porten(e) det trenger.
+
+Hva som pre-sjekkes per repository:
+
+- **SourceSnapshot:** `sourceRecordId` finnes (eksistens, ikke approval).
+- **EvidenceItem:** snapshot finnes + `approved`; `provenanceRunId`.
+- **Ingredient:** hver `evidenceId`; `provenanceRunId`.
+- **IngredientAlias:** `source` (snapshot finnes).
+- **Recipe:** snapshot finnes + `approved`; hver `ingredientId`; `provenanceRunId`.
+- **Score:** `provenanceRunId` (`subjectId` polymorf – kun format).
+- **ProvenanceRun:** hver `sourceId` (snapshot); hver `evidenceId` (`storedEntityIds` polymorf – kun format).
+- **AttributeProvenance:** hver `evidenceId`; hver `sourceId`; `provenanceRunId` (`subjectId` polymorf).
+
 ## Status og avgrensninger
 
 Supabase er integrert KUN for `source_records` (Fase 8B-1), server-side, uten tilkobling i
