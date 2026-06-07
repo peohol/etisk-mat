@@ -61,3 +61,14 @@ export { SupabaseIngredientAliasRepository } from "./supabase/ingredientAliasRep
 export { createSupabaseIngredientAliasStore } from "./supabase/ingredientAliasStore";
 export { toIngredientAliasRow, fromIngredientAliasRow } from "./supabase/ingredientAliasRow";
 export type { IngredientAliasRow, IngredientAliasRowStore } from "./supabase/ingredientAliasRow";
+
+// Supabase-backet Recipe-repository (Fase 8B-2C-i).
+export { SupabaseRecipeRepository } from "./supabase/recipeRepository";
+export { createSupabaseRecipeStore } from "./supabase/recipeStore";
+export { toRecipeRow, fromRecipeRow, toRecipeIngredientRow } from "./supabase/recipeRow";
+export type {
+  RecipeRow,
+  RecipeIngredientRow,
+  RecipeRowStore,
+  StoredRecipe,
+} from "./supabase/recipeRow";

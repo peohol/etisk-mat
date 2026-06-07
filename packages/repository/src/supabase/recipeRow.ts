@@ -1,0 +1,113 @@
+import { Recipe, type RecipeIngredient, type SourceMetadata } from "@etisk-mat/domain";
+
+/** Rad i `recipes`-tabellen (snake_case). Kilden er normalisert til source_snapshot_id. */
+export interface RecipeRow {
+  id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  servings: number;
+  steps: string[];
+  source_snapshot_id: string;
+  status: string;
+  is_example_data: boolean;
+  tags: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+/** Én linje i `recipe_ingredients` (uten recipe_id/position – disse styres av lagringen). */
+export interface RecipeIngredientRow {
+  ingredient_id: string;
+  display_quantity: number;
+  display_unit: string;
+  canonical_quantity: number;
+  canonical_unit: string;
+  note: string | null;
+  optional: boolean;
+}
+
+/** En oppskriftsrad sammen med dens (ordnede) linjer. */
+export interface StoredRecipe {
+  row: RecipeRow;
+  lines: RecipeIngredientRow[];
+}
+
+/** Lagringsuavhengig port for `recipes` + `recipe_ingredients` (oppskriften som aggregat). */
+export interface RecipeRowStore {
+  insert(row: RecipeRow, lines: RecipeIngredientRow[]): Promise<void>;
+  upsert(row: RecipeRow, lines: RecipeIngredientRow[]): Promise<void>;
+  selectById(id: string): Promise<StoredRecipe | null>;
+  selectAll(): Promise<StoredRecipe[]>;
+  deleteById(id: string): Promise<boolean>;
+}
+
+/** Mapper en oppskriftsingrediens (domene) til en linjerad. */
+export function toRecipeIngredientRow(ingredient: RecipeIngredient): RecipeIngredientRow {
+  return {
+    ingredient_id: ingredient.ingredientId,
+    display_quantity: ingredient.displayQuantity,
+    display_unit: ingredient.displayUnit,
+    canonical_quantity: ingredient.canonicalQuantity,
+    canonical_unit: ingredient.canonicalUnit,
+    note: ingredient.note ?? null,
+    optional: ingredient.optional,
+  };
+}
+
+/**
+ * Mapper en validert Recipe til en databaserad. Kilden lagres ikke her (kun
+ * source_snapshot_id), og scores lagres IKKE i denne fasen (håndteres via scores-tabellen
+ * i en senere fase). Linjene mappes separat med `toRecipeIngredientRow`.
+ */
+export function toRecipeRow(recipe: Recipe): RecipeRow {
+  return {
+    id: recipe.id,
+    title: recipe.title,
+    slug: recipe.slug,
+    description: recipe.description ?? null,
+    servings: recipe.servings,
+    steps: recipe.steps,
+    source_snapshot_id: recipe.source.id,
+    status: recipe.status,
+    is_example_data: recipe.isExampleData,
+    tags: recipe.tags,
+    created_at: recipe.createdAt,
+    updated_at: recipe.updatedAt,
+  };
+}
+
+/**
+ * Mapper en oppskriftsrad + ordnede linjer + oppløst kilde tilbake til en validert Recipe.
+ * `scores` settes til [] – oppskriftsskårer persisteres ikke i denne fasen.
+ */
+export function fromRecipeRow(
+  row: RecipeRow,
+  lines: RecipeIngredientRow[],
+  source: SourceMetadata,
+): Recipe {
+  return Recipe.parse({
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    description: row.description ?? undefined,
+    servings: row.servings,
+    steps: row.steps,
+    ingredients: lines.map((line) => ({
+      ingredientId: line.ingredient_id,
+      displayQuantity: line.display_quantity,
+      displayUnit: line.display_unit,
+      canonicalQuantity: line.canonical_quantity,
+      canonicalUnit: line.canonical_unit,
+      note: line.note ?? undefined,
+      optional: line.optional,
+    })),
+    source,
+    scores: [],
+    tags: row.tags,
+    status: row.status,
+    isExampleData: row.is_example_data,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  });
+}

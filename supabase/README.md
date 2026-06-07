@@ -10,6 +10,8 @@ ligger her. Migrations kjøres manuelt mot ditt eget Supabase-prosjekt.
 - Fase 8B-2B: `ingredients`, `ingredient_evidence` og `ingredient_aliases`, samt transaksjonelle
   RPC-funksjoner for atomisk lagring av ingrediens + bevis (`*_ingredient_with_evidence`,
   server-only).
+- Fase 8B-2C-i: `recipes` og `recipe_ingredients`, med atomisk RPC
+  (`*_recipe_with_ingredients`, server-only).
 
 Øvrige tabeller kommer senere (se `docs/architecture/database-schema.md`). Kjør migrasjonene
 i tidsstemplet rekkefølge (filnavnene styrer rekkefølgen).

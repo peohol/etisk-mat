@@ -253,8 +253,9 @@ create table ingredient_aliases (
 ```
 
 ### recipes
-Speiler `Recipe`. `source` er påkrevd → `source_snapshot_id not null`. `ingredients`/`scores`
-er egne tabeller (under).
+Speiler `Recipe`. **Implementert** i Fase 8B-2C-i (`supabase/migrations/`). `source` er påkrevd →
+`source_snapshot_id not null`. `ingredients` er egen tabell (under); `steps` lagres som `text[]`.
+`scores` persisteres ikke her (egen `scores`-tabell i en senere fase).
 
 ```sql
 create table recipes (
@@ -274,8 +275,9 @@ create table recipes (
 ```
 
 ### recipe_ingredients
-Speiler `RecipeIngredient`. Mengdekonsistens (g/ml/ts/ss) håndheves i repository/Zod, ikke
-som `CHECK` (krever omregningslogikk).
+Speiler `RecipeIngredient`. **Implementert** i Fase 8B-2C-i med komposittnøkkel
+`(recipe_id, position)` (ingen surrogat-id; `position` bevarer rekkefølge). Mengdekonsistens
+(g/ml/ts/ss) håndheves i repository/Zod, ikke som `CHECK` (krever omregningslogikk).
 
 ```sql
 create table recipe_ingredients (

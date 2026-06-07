@@ -75,10 +75,18 @@ og `SupabaseIngredientAliasRepository` (tabell `ingredient_aliases`) følger sam
 - IngredientAlias normaliserer valgfri `source` til `source_snapshot_id`; kilden rekonstrueres
   fra `source_snapshots` ved lesing. `listByIngredient` henter alias for én ingrediens.
 
-### Gjenstår (Fase 8B-2C)
+## Supabase (Fase 8B-2C-i: Recipe)
 
-Tabeller for `recipes`, `recipe_ingredients`, `scores` og pipeline-provenance, samt
-`provenanceRunId`-kobling inn i entiteter.
+`SupabaseRecipeRepository` (tabell `recipes` + `recipe_ingredients`) følger samme kontrakt og:
+
+- Oppskriften lagres **atomisk** (oppskriftsrad + linjer) via transaksjonell RPC; linjerekkefølge
+  bevares med `position`. Kilden normaliseres til `source_snapshot_id` og rekonstrueres ved lesing.
+- UUID-policy på `id`, `source.id` og hver linjes `ingredientId`; approval valideres mot det
+  lagrede snapshotet. `scores` persisteres ikke her (egen fase).
+
+### Gjenstår (Fase 8B-2C-ii)
+
+`scores` og pipeline-provenance-tabeller, samt `provenanceRunId`-kobling inn i entiteter.
 
 ## Status og avgrensninger
 
