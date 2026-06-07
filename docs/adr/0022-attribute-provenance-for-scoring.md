@@ -33,12 +33,30 @@ publiseringsgate senere skal kreve det. Dette notatet legger planen FØR vi hån
 | --- | --- | --- |
 | `Ingredient.densityGramPerMl` | bar skalar, ingen kilde | bestemmer `ml`→`g`-masse i alle massevektede skårer/mengder |
 | `Ingredient.gramPerPiece` | bar skalar, ingen kilde | bestemmer `stk`→`g` (ADR 0006); påvirker mengde og masse |
+| `RecipeIngredient.canonicalQuantity` for `stk`-linjer med `canonicalUnit: "g"` | asserted grammasse på oppskriftslinjen, **ikke validert** (`stk` hopper over konsistenssjekken, ADR 0006) | en `stk`-linje kan løses til `g` UTEN `gramPerPiece` ved å oppgi kanonisk masse direkte – da har selve `stk`→`g`-omregningen ingen kilde (for `canonicalUnit: "ml"` går massen via `densityGramPerMl` over) |
 | Næringsverdi (`EvidenceItem.value`, per 100 g) | har `source` + `confidence` inline | provenance finnes, men kilden må være **godkjent** før publisering |
 | Fremtidige faktatall: pris (`nok`), miljø (`kg_co2e`/`l_water`/`m2_land`), velferdsindikatorer | finnes ikke / placeholder | samme krav når de innføres |
 
 Skillet er viktig: `EvidenceItem`-baserte fakta har **iboende** provenance (kilde på
 beviset), mens `densityGramPerMl`/`gramPerPiece` er **bare tall** og trenger en eksplisitt
 `AttributeProvenance`-post for å bli sporbare i det hele tatt.
+
+**`stk`-linjer kan løses uten `gramPerPiece` (ADR 0006), og alle veier må dekkes.** Enten via
+`Ingredient.gramPerPiece` (over), eller ved at oppskriftslinjen oppgir `canonicalQuantity` direkte.
+For `stk` hopper `RecipeIngredient`-konsistenssjekken bevisst over validering, så den oppgitte
+kanoniske mengden er *asserted* uten attributt-provenance. Hva som kreves avhenger av `canonicalUnit`:
+
+- `canonicalUnit: "g"` → `canonicalQuantity` er en asserted **grammasse**; masselaget bruker den
+  direkte uten tetthet. Den må behandles som et faktatall – dekket av provenance (f.eks.
+  `AttributeProvenance` med `subjectType: recipe`,
+  `attribute: "ingredients[i].canonicalQuantity"`), ellers **ikke-publiserbar**.
+- `canonicalUnit: "ml"` → `canonicalQuantity` er et asserted **volum**; masse = `volum ×
+  densityGramPerMl`, så publisert masse krever **`densityGramPerMl`-provenance** (raden over). I
+  tillegg er selve «antall `stk` → volum»-påstanden et faktatall.
+
+En dekningshjelper må derfor aldri regne en `stk`-linje som «allerede løst, derfor publiserbar» bare
+fordi `canonicalUnit` er satt – den må sjekke provenance for det relevante faktatallet (grammasse
+eller tetthet) per `canonicalUnit`.
 
 ## 2. Tre beregnings-/visningsmoduser
 
@@ -101,8 +119,10 @@ Når provenance skal håndheves (egen, senere fase):
   faktatall har/mangler provenance, samlet dekningsgrad og et `publishable`-flagg. Samme
   «kast ikke, rapportér»-mønster som masselaget.
 - **Tester:** komplett provenance → `publishable: true`; manglende provenance på ett nødvendig
-  attributt → `publishable: false` som peker på det manglende attributtet; eksempeldata forblir
-  `isExampleData`.
+  attributt → `publishable: false` som peker på det manglende attributtet; en `stk`-linje med
+  `canonicalUnit: "g"` løst via eksplisitt `canonicalQuantity` uten provenance → `publishable: false`
+  (ikke regnet som «allerede løst»); en `stk`-linje med `canonicalUnit: "ml"` uten
+  `densityGramPerMl`-provenance → `publishable: false`; eksempeldata forblir `isExampleData`.
 - **Sikkerhet:** all provenance-/publiseringslogikk er server-side. Ingen service-role-nøkkel
   eller direkte DB-tilgang i klient/browser (jf. RLS server-only, ADR 0012). Klienten ser bare
   ferdig gatet output.
