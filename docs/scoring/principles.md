@@ -1,7 +1,9 @@
 # Skåringsprinsipper
 
-> **Status:** Skåringsmodulen i v1 inneholder kun versjonerte **placeholder-funksjoner**.
-> Det finnes ingen reell, vitenskapelig skåring ennå. Alle skårer er eksempeldata.
+> **Status:** Skåringsmodulen i v1 er i hovedsak versjonerte **placeholder-funksjoner**. Unntaket
+> er `health@0.1.0` – en første, FORELØPIG HEURISTISK helseskår på ingrediensnivå (ikke validert;
+> se `health-0.1.0.md`). Det finnes fortsatt ingen vitenskapelig validert skåring, og skårer på
+> eksempeldata er merket `isExampleData`.
 
 ## Dimensjoner
 
@@ -15,9 +17,9 @@ Plattformen planlegger skårer for:
 - `availability` (tilgjengelighet)
 - `hedonism` (nytelse)
 
-Skåringsmodulen implementerer i v1 placeholder for `health`, `environment`, `welfare`,
-`ethics` og `hedonism`. `price` og `availability` er definert i domenemodellen, men har
-ennå ingen funksjon.
+Skåringsmodulen implementerer en første heuristisk `health`-formel (ingrediensnivå, `health@0.1.0`,
+se `health-0.1.0.md`) og placeholder for `environment`, `welfare`, `ethics` og `hedonism`. `price`
+og `availability` er definert i domenemodellen, men har ennå ingen funksjon.
 
 ## Prinsipper (ikke-forhandlelige)
 
@@ -73,7 +75,9 @@ forutsetning for publisering (se ADR 0007).
 
 ## Veien videre (ikke implementert)
 
-- `health`: næringsinnhold per 100 g fra kildebelagt database, vektet og normalisert.
+- `health`: `health@0.1.0` (fiber/protein/salt per 100 g) er på plass som heuristikk. Neste: flere
+  variabler (sukker/mettet fett – krever ny `EvidenceValueUnit` + DB-CHECK-migrasjon), kalibrering
+  mot kildebelagt næringsdatabase, og oppskriftsaggregering.
 - `environment`: livsløpsdata (kg CO2e, vann-/arealbruk), vektet etter masse.
 - `welfare`: kildebelagte indikatorer, kun for relevante ingredienser.
 - `ethics`: tydelig avgrenset mot helse/miljø/velferd, basert på kilder.
