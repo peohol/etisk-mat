@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { SupabaseProvenanceRunRepository } from "./provenanceRunRepository";
 import type { ProvenanceRunRowStore, ProvenanceRunWrite } from "./provenanceRunRow";
+import type {
+  EvidenceReferenceChecker,
+  SourceSnapshotReferenceChecker,
+} from "./referenceChecker";
 import { DuplicateEntityError, RepositoryError, RepositoryValidationError } from "../errors";
 
 const RUN_UUID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -32,6 +36,11 @@ class FakeProvenanceStore implements ProvenanceRunRowStore {
     return this.entries.delete(id);
   }
 }
+
+const sourceExists: SourceSnapshotReferenceChecker = { sourceSnapshotExists: async () => true };
+const sourceMissing: SourceSnapshotReferenceChecker = { sourceSnapshotExists: async () => false };
+const evidenceExists: EvidenceReferenceChecker = { evidenceExists: async () => true };
+const evidenceMissing: EvidenceReferenceChecker = { evidenceExists: async () => false };
 
 function runInput(id: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -68,9 +77,18 @@ function runInput(id: string, overrides: Record<string, unknown> = {}): Record<s
   };
 }
 
-function setup(environment: "production" | "fixture" = "production") {
+function setup(
+  opts: {
+    sources?: SourceSnapshotReferenceChecker;
+    evidence?: EvidenceReferenceChecker;
+    environment?: "production" | "fixture";
+  } = {},
+) {
+  const { sources = sourceExists, evidence = evidenceExists, environment = "production" } = opts;
   const store = new FakeProvenanceStore();
-  const repo = new SupabaseProvenanceRunRepository(store, { context: { environment } });
+  const repo = new SupabaseProvenanceRunRepository(store, sources, evidence, {
+    context: { environment },
+  });
   return { store, repo };
 }
 
@@ -138,6 +156,18 @@ describe("SupabaseProvenanceRunRepository (fake store)", () => {
     expect(b.store.entries.size).toBe(0);
   });
 
+  it("avviser sourceId (snapshot) som ikke finnes (referanse-pre-sjekk)", async () => {
+    const { repo, store } = setup({ sources: sourceMissing });
+    await expect(repo.save(runInput(RUN_UUID))).rejects.toBeInstanceOf(RepositoryError);
+    expect(store.entries.size).toBe(0);
+  });
+
+  it("avviser evidenceId som ikke finnes (referanse-pre-sjekk)", async () => {
+    const { repo, store } = setup({ evidence: evidenceMissing });
+    await expect(repo.save(runInput(RUN_UUID))).rejects.toBeInstanceOf(RepositoryError);
+    expect(store.entries.size).toBe(0);
+  });
+
   it("etterlater ingen kjøring hvis lagringen feiler (atomisk kontrakt)", async () => {
     class FailingStore extends FakeProvenanceStore {
       override async insert(_data: ProvenanceRunWrite): Promise<void> {
@@ -145,7 +175,9 @@ describe("SupabaseProvenanceRunRepository (fake store)", () => {
       }
     }
     const store = new FailingStore();
-    const repo = new SupabaseProvenanceRunRepository(store, { context: { environment: "production" } });
+    const repo = new SupabaseProvenanceRunRepository(store, sourceExists, evidenceExists, {
+      context: { environment: "production" },
+    });
     await expect(repo.save(runInput(RUN_UUID))).rejects.toBeInstanceOf(RepositoryError);
     expect(store.entries.size).toBe(0);
   });

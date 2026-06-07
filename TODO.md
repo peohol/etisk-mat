@@ -45,14 +45,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Fase 9B-2A:** samlet de strukturelt like `provenanceRunExists`-portene til én delt
       `ProvenanceRunReferenceChecker`; fjernet `ScoreReferenceChecker` og lot
       `AttributeReferenceChecker` utvide den delte porten. Ingen semantikkendring.
+- [x] **Fase 9B-2B:** harmonisert referanse-eksistenssjekk i repository-laget (ADR 0020): valgt
+      pre-sjekk-policy (eksplisitt i domenet / brukbar feil / ikke-FK polymorf), smale porter, og
+      pre-sjekk innført for `Ingredient`/`Recipe`/`ProvenanceRun`/`IngredientAlias`/`SourceSnapshot`.
+      DB-FK fortsatt autoritativt. Ingen domene-/migrasjons-/RPC-endring.
 
 ## Neste anbefalte oppgaver
 
 ### Stabilisering (oppfølging fra Fase 9A-audit)
-- [ ] **Fase 9B-2B:** harmonisér referanse-eksistenssjekk i repositoryene:
-      `Ingredient`/`Recipe`/`ProvenanceRun` stoler på DB-FK for join-mål, mens
-      `EvidenceItem`/`Score`/`AttributeProvenance` pre-sjekker. Velg én policy (dokumentér
-      FK-som-håndhevingspunkt, eller pre-sjekk overalt).
+- [x] Harmonisér referanse-eksistenssjekk i repositoryene (Fase 9B-2B, ADR 0020).
 - [x] Samle de strukturelt like `provenanceRunExists`-portene til én delt port (Fase 9B-2A).
 - [x] Integrasjonstest som kjører alle migrasjonene mot en ephemeral Postgres (fanger skjema-drift).
       Innført i Fase 9B-1 (`migrations`-jobb i CI + `supabase/test/`).

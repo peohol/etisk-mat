@@ -15,7 +15,7 @@ import {
   type SourceSnapshotRow,
   type SourceSnapshotRowStore,
 } from "./sourceSnapshotRow";
-import type { ReferenceChecker } from "./referenceChecker";
+import type { IngredientReferenceChecker, ReferenceChecker } from "./referenceChecker";
 import type { ProvenanceRunReferenceChecker } from "./provenanceRunReferenceChecker";
 import { RepositoryError, RepositoryValidationError } from "../errors";
 
@@ -79,6 +79,8 @@ const notApprovedChecker: ReferenceChecker = {
   sourceSnapshotExists: async () => true,
 };
 
+const ingredientExists: IngredientReferenceChecker = { ingredientExists: async () => true };
+const ingredientMissing: IngredientReferenceChecker = { ingredientExists: async () => false };
 const provenanceExists: ProvenanceRunReferenceChecker = { provenanceRunExists: async () => true };
 const provenanceMissing: ProvenanceRunReferenceChecker = { provenanceRunExists: async () => false };
 
@@ -123,14 +125,23 @@ function recipeInput(id: string, overrides: Record<string, unknown> = {}): Recor
 }
 
 function setup(
-  checker: ReferenceChecker = approvingChecker,
-  environment: "production" | "fixture" = "production",
-  provenanceRuns: ProvenanceRunReferenceChecker = provenanceExists,
+  opts: {
+    checker?: ReferenceChecker;
+    environment?: "production" | "fixture";
+    ingredients?: IngredientReferenceChecker;
+    provenanceRuns?: ProvenanceRunReferenceChecker;
+  } = {},
 ) {
+  const {
+    checker = approvingChecker,
+    environment = "production",
+    ingredients = ingredientExists,
+    provenanceRuns = provenanceExists,
+  } = opts;
   const store = new FakeRecipeStore();
   const snapshots = new FakeSnapshotStore();
   snapshots.rows.set(SNAP_UUID, toSourceSnapshotRow(SourceMetadata.parse(sourceInput())));
-  const repo = new SupabaseRecipeRepository(store, snapshots, checker, provenanceRuns, {
+  const repo = new SupabaseRecipeRepository(store, snapshots, checker, ingredients, provenanceRuns, {
     context: { environment },
   });
   return { store, snapshots, repo };
@@ -195,6 +206,12 @@ describe("SupabaseRecipeRepository (fakes)", () => {
     expect(store.entries.size).toBe(0);
   });
 
+  it("avviser ingredientId som ikke finnes (referanse-pre-sjekk)", async () => {
+    const { repo, store } = setup({ ingredients: ingredientMissing });
+    await expect(repo.save(recipeInput(RECIPE_UUID))).rejects.toBeInstanceOf(RepositoryError);
+    expect(store.entries.size).toBe(0);
+  });
+
   it("avviser inkonsistent mengde på en linje (Zod)", async () => {
     const { repo } = setup();
     await expect(
@@ -215,7 +232,7 @@ describe("SupabaseRecipeRepository (fakes)", () => {
   });
 
   it("avviser oppskrift når lagret snapshot peker på ikke-approved kilde", async () => {
-    const { repo, store } = setup(notApprovedChecker);
+    const { repo, store } = setup({ checker: notApprovedChecker });
     await expect(repo.save(recipeInput(RECIPE_UUID))).rejects.toBeInstanceOf(RepositoryError);
     expect(store.entries.size).toBe(0);
   });
@@ -229,9 +246,14 @@ describe("SupabaseRecipeRepository (fakes)", () => {
     const store = new FailingStore();
     const snapshots = new FakeSnapshotStore();
     snapshots.rows.set(SNAP_UUID, toSourceSnapshotRow(SourceMetadata.parse(sourceInput())));
-    const repo = new SupabaseRecipeRepository(store, snapshots, approvingChecker, provenanceExists, {
-      context: { environment: "production" },
-    });
+    const repo = new SupabaseRecipeRepository(
+      store,
+      snapshots,
+      approvingChecker,
+      ingredientExists,
+      provenanceExists,
+      { context: { environment: "production" } },
+    );
     await expect(repo.save(recipeInput(RECIPE_UUID))).rejects.toBeInstanceOf(RepositoryError);
     expect(store.entries.size).toBe(0);
   });
@@ -259,7 +281,7 @@ describe("SupabaseRecipeRepository (fakes)", () => {
   });
 
   it("avviser provenanceRunId som ikke finnes", async () => {
-    const { repo, store } = setup(approvingChecker, "production", provenanceMissing);
+    const { repo, store } = setup({ provenanceRuns: provenanceMissing });
     await expect(
       repo.save(recipeInput(RECIPE_UUID, { provenanceRunId: RUN_UUID })),
     ).rejects.toBeInstanceOf(RepositoryError);

@@ -150,4 +150,18 @@ describe("SupabaseIngredientAliasRepository (fakes)", () => {
     expect(await repo.listByIngredient("ing-1")).toEqual([]);
     expect(store.selectByIngredientIdCalls).toBe(0);
   });
+
+  it("avviser alias med kilde-snapshot som ikke finnes (referanse-pre-sjekk)", async () => {
+    const { repo, store } = setup();
+    const missingSource = {
+      id: "99999999-9999-4999-8999-999999999999",
+      sourceType: "database",
+      title: "Ukjent snapshot",
+      retrievedAt: TS,
+    };
+    await expect(
+      repo.save(aliasInput(ALIAS_UUID, { source: missingSource })),
+    ).rejects.toBeInstanceOf(RepositoryError);
+    expect(store.rows.size).toBe(0);
+  });
 });

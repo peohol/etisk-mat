@@ -16,6 +16,10 @@ import {
   createSupabaseProvenanceRunReferenceChecker,
   type ProvenanceRunReferenceChecker,
 } from "./provenanceRunReferenceChecker";
+import {
+  createSupabaseEvidenceReferenceChecker,
+  type EvidenceReferenceChecker,
+} from "./referenceChecker";
 
 const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
   context: { environment: "production" },
@@ -26,21 +30,24 @@ const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
  *
  * Kontrakt: `save`/`upsert` tar `unknown`, validerer mot Zod (inkl. "publisert krever bevis"),
  * håndhever UUID-policy på `id`, hver `evidenceId` og (hvis satt) `provenanceRunId` (uuid-kolonner)
- * før DB, og returnerer domenetyper. `evidenceIds` lagres/les via koblingstabellen. Hvis
- * `provenanceRunId` er satt, sjekkes at kjøringen finnes (via `ProvenanceRunReferenceChecker`).
+ * før DB, og returnerer domenetyper. `evidenceIds` lagres/les via koblingstabellen. Referanse-
+ * pre-sjekk: hver `evidenceId` må finnes, og (hvis satt) må `provenanceRunId` finnes.
  */
 export class SupabaseIngredientRepository implements Repository<Ingredient> {
   private readonly store: IngredientRowStore;
+  private readonly evidence: EvidenceReferenceChecker;
   private readonly provenanceRuns: ProvenanceRunReferenceChecker;
   private readonly policy: ProductionRepositoryPolicy;
   private readonly name = "Ingredient";
 
   constructor(
     store: IngredientRowStore,
+    evidence: EvidenceReferenceChecker,
     provenanceRuns: ProvenanceRunReferenceChecker,
     options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
   ) {
     this.store = store;
+    this.evidence = evidence;
     this.provenanceRuns = provenanceRuns;
     const base =
       options.context.environment === "production" ? DEFAULT_PRODUCTION_POLICY : FIXTURE_POLICY;
@@ -53,6 +60,7 @@ export class SupabaseIngredientRepository implements Repository<Ingredient> {
   ): SupabaseIngredientRepository {
     return new SupabaseIngredientRepository(
       createSupabaseIngredientStore(client),
+      createSupabaseEvidenceReferenceChecker(client),
       createSupabaseProvenanceRunReferenceChecker(client),
       options,
     );
@@ -85,6 +93,13 @@ export class SupabaseIngredientRepository implements Repository<Ingredient> {
   }
 
   private async checkReferences(ingredient: Ingredient): Promise<void> {
+    for (const evidenceId of ingredient.evidenceIds) {
+      if (!(await this.evidence.evidenceExists(evidenceId))) {
+        throw new RepositoryError(
+          `EvidenceItem "${evidenceId}" finnes ikke; ingrediensen kan ikke lagres.`,
+        );
+      }
+    }
     if (
       ingredient.provenanceRunId !== undefined &&
       !(await this.provenanceRuns.provenanceRunExists(ingredient.provenanceRunId))

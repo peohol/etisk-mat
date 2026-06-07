@@ -16,6 +16,10 @@ import {
   type SourceSnapshotRowStore,
 } from "./sourceSnapshotRow";
 import { createSupabaseSourceSnapshotStore } from "./sourceSnapshotStore";
+import {
+  createSupabaseSourceRecordReferenceChecker,
+  type SourceRecordReferenceChecker,
+} from "./referenceChecker";
 
 const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
   context: { environment: "production" },
@@ -23,18 +27,23 @@ const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
 
 /**
  * Repository for kilde-snapshots (SourceMetadata), backet av `source_snapshots`.
- * Validerer mot Zod, håndhever UUID-policy, og returnerer domenetyper.
+ * Validerer mot Zod, håndhever UUID-policy, og returnerer domenetyper. Hvis `sourceRecordId`
+ * er satt, pre-sjekkes at kilderegister-posten finnes (eksistens, ikke approval – approval hører
+ * til EvidenceItem-/Recipe-flyten).
  */
 export class SupabaseSourceSnapshotRepository implements Repository<SourceMetadata> {
   private readonly store: SourceSnapshotRowStore;
+  private readonly sourceRecords: SourceRecordReferenceChecker;
   private readonly policy: ProductionRepositoryPolicy;
   private readonly name = "SourceSnapshot";
 
   constructor(
     store: SourceSnapshotRowStore,
+    sourceRecords: SourceRecordReferenceChecker,
     options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
   ) {
     this.store = store;
+    this.sourceRecords = sourceRecords;
     const base =
       options.context.environment === "production" ? DEFAULT_PRODUCTION_POLICY : FIXTURE_POLICY;
     this.policy = { ...base, ...(options.production ?? {}) };
@@ -46,6 +55,7 @@ export class SupabaseSourceSnapshotRepository implements Repository<SourceMetada
   ): SupabaseSourceSnapshotRepository {
     return new SupabaseSourceSnapshotRepository(
       createSupabaseSourceSnapshotStore(client),
+      createSupabaseSourceRecordReferenceChecker(client),
       options,
     );
   }
@@ -71,14 +81,27 @@ export class SupabaseSourceSnapshotRepository implements Repository<SourceMetada
     return meta;
   }
 
+  private async checkReferences(meta: SourceMetadata): Promise<void> {
+    if (
+      meta.sourceRecordId !== undefined &&
+      !(await this.sourceRecords.sourceRecordExists(meta.sourceRecordId))
+    ) {
+      throw new RepositoryError(
+        `Kilde-record "${meta.sourceRecordId}" finnes ikke; snapshotet kan ikke lagres.`,
+      );
+    }
+  }
+
   async save(input: unknown): Promise<SourceMetadata> {
     const meta = this.validateAndCheck(input);
+    await this.checkReferences(meta);
     await this.store.insert(toSourceSnapshotRow(meta));
     return meta;
   }
 
   async upsert(input: unknown): Promise<SourceMetadata> {
     const meta = this.validateAndCheck(input);
+    await this.checkReferences(meta);
     await this.store.upsert(toSourceSnapshotRow(meta));
     return meta;
   }

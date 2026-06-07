@@ -28,8 +28,9 @@ const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
  * Repository for IngredientAlias, backet av `ingredient_aliases`.
  *
  * Kontrakt: `save`/`upsert` tar `unknown`, validerer mot Zod, og håndhever UUID-policy på
- * `id`, `ingredientId` og (hvis satt) `source.id` før DB. Valgfri `source` normaliseres til
- * `source_snapshot_id` og rekonstrueres fra `source_snapshots` ved lesing.
+ * `id`, `ingredientId` og (hvis satt) `source.id` før DB. Hvis `source` er satt, pre-sjekkes det
+ * at snapshotet finnes (via samme snapshots-port som lesingen bruker). Valgfri `source`
+ * normaliseres til `source_snapshot_id` og rekonstrueres fra `source_snapshots` ved lesing.
  */
 export class SupabaseIngredientAliasRepository implements Repository<IngredientAlias> {
   private readonly store: IngredientAliasRowStore;
@@ -96,14 +97,25 @@ export class SupabaseIngredientAliasRepository implements Repository<IngredientA
     return fromIngredientAliasRow(row, fromSourceSnapshotRow(snapshotRow));
   }
 
+  private async checkReferences(alias: IngredientAlias): Promise<void> {
+    // Gjenbruker snapshots-porten (samme som lesing bruker) for en deterministisk pre-sjekk.
+    if (alias.source !== undefined && (await this.snapshots.selectById(alias.source.id)) === null) {
+      throw new RepositoryError(
+        `Source-snapshot "${alias.source.id}" finnes ikke; aliaset kan ikke lagres.`,
+      );
+    }
+  }
+
   async save(input: unknown): Promise<IngredientAlias> {
     const alias = this.validateAndCheck(input);
+    await this.checkReferences(alias);
     await this.store.insert(toIngredientAliasRow(alias));
     return alias;
   }
 
   async upsert(input: unknown): Promise<IngredientAlias> {
     const alias = this.validateAndCheck(input);
+    await this.checkReferences(alias);
     await this.store.upsert(toIngredientAliasRow(alias));
     return alias;
   }

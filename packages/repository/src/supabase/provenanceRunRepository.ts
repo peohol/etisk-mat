@@ -16,6 +16,12 @@ import {
   type ProvenanceRunRowStore,
 } from "./provenanceRunRow";
 import { createSupabaseProvenanceRunStore } from "./provenanceRunStore";
+import {
+  createSupabaseEvidenceReferenceChecker,
+  createSupabaseSourceSnapshotReferenceChecker,
+  type EvidenceReferenceChecker,
+  type SourceSnapshotReferenceChecker,
+} from "./referenceChecker";
 
 const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
   context: { environment: "production" },
@@ -29,19 +35,27 @@ const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
  *    succeeded krever outputHash; output lagret krever validated).
  *  - UUID-policy håndheves på `run.id`, hver `step.id`, alle `sourceIds`/`evidenceIds` og
  *    alle `storedEntityIds` (produksjonsentiteter) FØR DB.
+ *  - Referanse-pre-sjekk: hver `sourceId` (source_snapshots) og hver `evidenceId` må finnes.
+ *    `storedEntityIds` er polymorfe (ingen FK) og sjekkes ikke utover UUID-format.
  *  - Hele aggregatet (run + steps + outputs + join-rader) lagres ATOMISK via RPC.
  *  - Returnerer domenetype; rekkefølgen på steps bevares.
  */
 export class SupabaseProvenanceRunRepository implements Repository<ProvenanceRun> {
   private readonly store: ProvenanceRunRowStore;
+  private readonly sources: SourceSnapshotReferenceChecker;
+  private readonly evidence: EvidenceReferenceChecker;
   private readonly policy: ProductionRepositoryPolicy;
   private readonly name = "ProvenanceRun";
 
   constructor(
     store: ProvenanceRunRowStore,
+    sources: SourceSnapshotReferenceChecker,
+    evidence: EvidenceReferenceChecker,
     options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
   ) {
     this.store = store;
+    this.sources = sources;
+    this.evidence = evidence;
     const base =
       options.context.environment === "production" ? DEFAULT_PRODUCTION_POLICY : FIXTURE_POLICY;
     this.policy = { ...base, ...(options.production ?? {}) };
@@ -51,7 +65,12 @@ export class SupabaseProvenanceRunRepository implements Repository<ProvenanceRun
     client: SupabaseClient,
     options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
   ): SupabaseProvenanceRunRepository {
-    return new SupabaseProvenanceRunRepository(createSupabaseProvenanceRunStore(client), options);
+    return new SupabaseProvenanceRunRepository(
+      createSupabaseProvenanceRunStore(client),
+      createSupabaseSourceSnapshotReferenceChecker(client),
+      createSupabaseEvidenceReferenceChecker(client),
+      options,
+    );
   }
 
   private assertIdPolicy(id: string, label: string): void {
@@ -89,14 +108,35 @@ export class SupabaseProvenanceRunRepository implements Repository<ProvenanceRun
     return run;
   }
 
+  private async checkReferences(run: ProvenanceRun): Promise<void> {
+    // sourceIds/evidenceIds er join-mål med FK; storedEntityIds er polymorfe (ingen FK) og
+    // pre-sjekkes derfor ikke (kun UUID-format, jf. validateAndCheck).
+    for (const sourceId of run.sourceIds) {
+      if (!(await this.sources.sourceSnapshotExists(sourceId))) {
+        throw new RepositoryError(
+          `Source-snapshot "${sourceId}" finnes ikke; kjøringen kan ikke lagres.`,
+        );
+      }
+    }
+    for (const evidenceId of run.evidenceIds) {
+      if (!(await this.evidence.evidenceExists(evidenceId))) {
+        throw new RepositoryError(
+          `EvidenceItem "${evidenceId}" finnes ikke; kjøringen kan ikke lagres.`,
+        );
+      }
+    }
+  }
+
   async save(input: unknown): Promise<ProvenanceRun> {
     const run = this.validateAndCheck(input);
+    await this.checkReferences(run);
     await this.store.insert(toProvenanceRunWrite(run));
     return run;
   }
 
   async upsert(input: unknown): Promise<ProvenanceRun> {
     const run = this.validateAndCheck(input);
+    await this.checkReferences(run);
     await this.store.upsert(toProvenanceRunWrite(run));
     return run;
   }
