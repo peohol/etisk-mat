@@ -73,9 +73,9 @@ create table source_records (
 ```
 
 ### source_snapshots
-Speiler `SourceMetadata` (snapshot-spesifikk provenance). I domenet er denne innebygd i
-oppskrifter/bevis; i databasen normaliseres den til egne rader, og andre tabeller refererer
-via `source_snapshot_id`.
+Speiler `SourceMetadata` (snapshot-spesifikk provenance). **Implementert** i Fase 8B-2A
+(`supabase/migrations/`). I domenet er denne innebygd i oppskrifter/bevis; i databasen
+normaliseres den til egne rader, og andre tabeller refererer via `source_snapshot_id`.
 
 ```sql
 create table source_snapshots (
@@ -101,7 +101,8 @@ create table source_snapshots (
 ```
 
 ### evidence_items
-Speiler `EvidenceItem`. `subject_*` er polymorf.
+Speiler `EvidenceItem`. **Implementert** i Fase 8B-2A (`supabase/migrations/`). `subject_*` er
+polymorf. Det innebygde `source` normaliseres til `source_snapshot_id` og rekonstrueres ved lesing.
 
 ```sql
 create table evidence_items (

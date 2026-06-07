@@ -1,0 +1,155 @@
+import { describe, expect, it } from "vitest";
+import { EvidenceItem, SourceMetadata } from "@etisk-mat/domain";
+import { SupabaseEvidenceItemRepository } from "./evidenceItemRepository";
+import {
+  fromEvidenceItemRow,
+  toEvidenceItemRow,
+  type EvidenceItemRow,
+  type EvidenceItemRowStore,
+} from "./evidenceItemRow";
+import {
+  toSourceSnapshotRow,
+  type SourceSnapshotRow,
+  type SourceSnapshotRowStore,
+} from "./sourceSnapshotRow";
+import type { ReferenceChecker } from "./referenceChecker";
+import { DuplicateEntityError, RepositoryError, RepositoryValidationError } from "../errors";
+
+const EV_UUID = "33333333-3333-4333-8333-333333333333";
+const SNAP_UUID = "11111111-1111-4111-8111-111111111111";
+const RECORD_UUID = "22222222-2222-4222-8222-222222222222";
+const TS = "2026-06-07T00:00:00.000Z";
+
+class FakeEvidenceStore implements EvidenceItemRowStore {
+  readonly rows = new Map<string, EvidenceItemRow>();
+  async insert(row: EvidenceItemRow): Promise<void> {
+    if (this.rows.has(row.id)) {
+      throw new DuplicateEntityError("EvidenceItem", row.id);
+    }
+    this.rows.set(row.id, row);
+  }
+  async upsert(row: EvidenceItemRow): Promise<void> {
+    this.rows.set(row.id, row);
+  }
+  async selectById(id: string): Promise<EvidenceItemRow | null> {
+    return this.rows.get(id) ?? null;
+  }
+  async selectAll(): Promise<EvidenceItemRow[]> {
+    return [...this.rows.values()];
+  }
+  async deleteById(id: string): Promise<boolean> {
+    return this.rows.delete(id);
+  }
+}
+
+class FakeSnapshotStore implements SourceSnapshotRowStore {
+  readonly rows = new Map<string, SourceSnapshotRow>();
+  async insert(row: SourceSnapshotRow): Promise<void> {
+    this.rows.set(row.id, row);
+  }
+  async upsert(row: SourceSnapshotRow): Promise<void> {
+    this.rows.set(row.id, row);
+  }
+  async selectById(id: string): Promise<SourceSnapshotRow | null> {
+    return this.rows.get(id) ?? null;
+  }
+  async selectAll(): Promise<SourceSnapshotRow[]> {
+    return [...this.rows.values()];
+  }
+  async deleteById(id: string): Promise<boolean> {
+    return this.rows.delete(id);
+  }
+}
+
+const approvingChecker: ReferenceChecker = {
+  sourceRecordExists: async () => true,
+  sourceRecordIsApproved: async () => true,
+  sourceSnapshotExists: async () => true,
+};
+
+const notApprovedChecker: ReferenceChecker = {
+  sourceRecordExists: async () => true,
+  sourceRecordIsApproved: async () => false,
+  sourceSnapshotExists: async () => true,
+};
+
+function sourceInput(): Record<string, unknown> {
+  return {
+    id: SNAP_UUID,
+    sourceRecordId: RECORD_UUID,
+    sourceType: "database",
+    title: "Eksempel-snapshot",
+    retrievedAt: TS,
+  };
+}
+
+function evidenceInput(id: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    id,
+    claim: "Eksempelpåstand for test.",
+    source: sourceInput(),
+    confidence: 0.5,
+    retrievedAt: TS,
+    ...overrides,
+  };
+}
+
+function setup(checker: ReferenceChecker = approvingChecker, environment: "production" | "fixture" = "production") {
+  const evidenceStore = new FakeEvidenceStore();
+  const snapshotStore = new FakeSnapshotStore();
+  // Seed snapshotet slik at lesing kan gjenoppbygge kilden.
+  snapshotStore.rows.set(SNAP_UUID, toSourceSnapshotRow(SourceMetadata.parse(sourceInput())));
+  const repo = new SupabaseEvidenceItemRepository(evidenceStore, snapshotStore, checker, {
+    context: { environment },
+  });
+  return { evidenceStore, snapshotStore, repo };
+}
+
+describe("toEvidenceItemRow / fromEvidenceItemRow", () => {
+  it("round-trip med oppgitt kilde", () => {
+    const source = SourceMetadata.parse(sourceInput());
+    const evidence = EvidenceItem.parse(
+      evidenceInput(EV_UUID, {
+        value: 2.1,
+        valueUnit: "kg_co2e",
+        valueBasis: "per_kg",
+        dimension: "environment",
+      }),
+    );
+    const row = toEvidenceItemRow(evidence);
+    expect(row.source_snapshot_id).toBe(SNAP_UUID);
+    expect(fromEvidenceItemRow(row, source)).toEqual(evidence);
+  });
+});
+
+describe("SupabaseEvidenceItemRepository (fakes)", () => {
+  it("avviser tallbevis uten valueUnit/valueBasis (Zod) før DB", async () => {
+    const { repo, evidenceStore } = setup();
+    await expect(repo.save(evidenceInput(EV_UUID, { value: 2.1 }))).rejects.toBeInstanceOf(
+      RepositoryValidationError,
+    );
+    expect(evidenceStore.rows.size).toBe(0);
+  });
+
+  it("avviser fixture-ID under produksjonspolicy", async () => {
+    const { repo } = setup();
+    await expect(repo.save(evidenceInput("ev-1"))).rejects.toBeInstanceOf(RepositoryError);
+  });
+
+  it("avviser EvidenceItem med ikke-approved sourceRecordId", async () => {
+    const { repo, evidenceStore } = setup(notApprovedChecker);
+    await expect(repo.save(evidenceInput(EV_UUID))).rejects.toBeInstanceOf(RepositoryError);
+    expect(evidenceStore.rows.size).toBe(0);
+  });
+
+  it("godtar EvidenceItem med approved kilde og eksisterende snapshot, og leser tilbake", async () => {
+    const { repo } = setup();
+    const saved = await repo.save(
+      evidenceInput(EV_UUID, { value: 1, valueUnit: "g", valueBasis: "per_100g" }),
+    );
+    expect(saved.id).toBe(EV_UUID);
+    const loaded = await repo.getById(EV_UUID);
+    expect(loaded.source.id).toBe(SNAP_UUID);
+    expect(loaded).toEqual(saved);
+  });
+});

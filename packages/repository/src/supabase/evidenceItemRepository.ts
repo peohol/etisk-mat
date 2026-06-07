@@ -1,0 +1,171 @@
+import { EvidenceItem, type SourceMetadata } from "@etisk-mat/domain";
+import { validate } from "@etisk-mat/validation";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { EntityNotFoundError, RepositoryError, RepositoryValidationError } from "../errors";
+import {
+  DEFAULT_PRODUCTION_POLICY,
+  FIXTURE_POLICY,
+  idMeetsPolicy,
+  type ProductionRepositoryOptions,
+  type ProductionRepositoryPolicy,
+} from "../policy";
+import type { Repository } from "../types";
+import {
+  fromEvidenceItemRow,
+  toEvidenceItemRow,
+  type EvidenceItemRowStore,
+} from "./evidenceItemRow";
+import { createSupabaseEvidenceItemStore } from "./evidenceItemStore";
+import { fromSourceSnapshotRow, type SourceSnapshotRowStore } from "./sourceSnapshotRow";
+import { createSupabaseSourceSnapshotStore } from "./sourceSnapshotStore";
+import { createSupabaseSourceRecordStore } from "./sourceRecordStore";
+import { createReferenceChecker, type ReferenceChecker } from "./referenceChecker";
+
+const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
+  context: { environment: "production" },
+};
+
+/**
+ * Repository for EvidenceItem, backet av `evidence_items`.
+ *
+ * Kontrakt:
+ *  - `save`/`upsert` tar `unknown` og validerer mot EvidenceItem-skjemaet (Zod) først.
+ *  - ID-policy håndheves (`idMeetsPolicy`).
+ *  - Referansesjekk før lagring: hvis `source.sourceRecordId` er satt må den peke på en
+ *    `approved` SourceRecord, og `source.id` (source_snapshot_id) må finnes.
+ *  - Returnerer validerte domenetyper; kilden gjenoppbygges fra `source_snapshots` ved lesing.
+ */
+export class SupabaseEvidenceItemRepository implements Repository<EvidenceItem> {
+  private readonly store: EvidenceItemRowStore;
+  private readonly snapshots: SourceSnapshotRowStore;
+  private readonly references: ReferenceChecker;
+  private readonly policy: ProductionRepositoryPolicy;
+  private readonly name = "EvidenceItem";
+
+  constructor(
+    store: EvidenceItemRowStore,
+    snapshots: SourceSnapshotRowStore,
+    references: ReferenceChecker,
+    options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
+  ) {
+    this.store = store;
+    this.snapshots = snapshots;
+    this.references = references;
+    const base =
+      options.context.environment === "production" ? DEFAULT_PRODUCTION_POLICY : FIXTURE_POLICY;
+    this.policy = { ...base, ...(options.production ?? {}) };
+  }
+
+  static fromSupabaseClient(
+    client: SupabaseClient,
+    options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
+  ): SupabaseEvidenceItemRepository {
+    const snapshots = createSupabaseSourceSnapshotStore(client);
+    const references = createReferenceChecker({
+      sourceRecords: createSupabaseSourceRecordStore(client),
+      sourceSnapshots: snapshots,
+    });
+    return new SupabaseEvidenceItemRepository(
+      createSupabaseEvidenceItemStore(client),
+      snapshots,
+      references,
+      options,
+    );
+  }
+
+  private validateAndCheckId(input: unknown): EvidenceItem {
+    const result = validate(EvidenceItem, input);
+    if (!result.ok) {
+      throw new RepositoryValidationError(this.name, result.issues);
+    }
+    const evidence = result.data;
+    if (!idMeetsPolicy(evidence.id, this.policy)) {
+      throw new RepositoryError(
+        `Id "${evidence.id}" tilfredsstiller ikke lagringspolicyen (produksjon krever UUID).`,
+      );
+    }
+    return evidence;
+  }
+
+  private async checkReferences(evidence: EvidenceItem): Promise<void> {
+    const sourceRecordId = evidence.source.sourceRecordId;
+    if (sourceRecordId !== undefined && !(await this.references.sourceRecordIsApproved(sourceRecordId))) {
+      throw new RepositoryError(
+        `Kilde-record "${sourceRecordId}" er ikke 'approved'; EvidenceItem kan ikke lagres.`,
+      );
+    }
+    if (!(await this.references.sourceSnapshotExists(evidence.source.id))) {
+      throw new RepositoryError(
+        `Source-snapshot "${evidence.source.id}" finnes ikke; lagre snapshotet før beviset.`,
+      );
+    }
+  }
+
+  private async resolveSource(snapshotId: string): Promise<SourceMetadata> {
+    const row = await this.snapshots.selectById(snapshotId);
+    if (row === null) {
+      throw new RepositoryError(
+        `Fant ikke source_snapshot "${snapshotId}" referert av et EvidenceItem.`,
+      );
+    }
+    return fromSourceSnapshotRow(row);
+  }
+
+  async save(input: unknown): Promise<EvidenceItem> {
+    const evidence = this.validateAndCheckId(input);
+    await this.checkReferences(evidence);
+    await this.store.insert(toEvidenceItemRow(evidence));
+    return evidence;
+  }
+
+  async upsert(input: unknown): Promise<EvidenceItem> {
+    const evidence = this.validateAndCheckId(input);
+    await this.checkReferences(evidence);
+    await this.store.upsert(toEvidenceItemRow(evidence));
+    return evidence;
+  }
+
+  async findById(id: string): Promise<EvidenceItem | null> {
+    if (!idMeetsPolicy(id, this.policy)) {
+      return null;
+    }
+    const row = await this.store.selectById(id);
+    if (row === null) {
+      return null;
+    }
+    const source = await this.resolveSource(row.source_snapshot_id);
+    return fromEvidenceItemRow(row, source);
+  }
+
+  async getById(id: string): Promise<EvidenceItem> {
+    const found = await this.findById(id);
+    if (found === null) {
+      throw new EntityNotFoundError(this.name, id);
+    }
+    return found;
+  }
+
+  async list(): Promise<EvidenceItem[]> {
+    const rows = await this.store.selectAll();
+    const items: EvidenceItem[] = [];
+    for (const row of rows) {
+      const source = await this.resolveSource(row.source_snapshot_id);
+      items.push(fromEvidenceItemRow(row, source));
+    }
+    return items;
+  }
+
+  async delete(id: string): Promise<void> {
+    if (!idMeetsPolicy(id, this.policy)) {
+      throw new EntityNotFoundError(this.name, id);
+    }
+    const deleted = await this.store.deleteById(id);
+    if (!deleted) {
+      throw new EntityNotFoundError(this.name, id);
+    }
+  }
+
+  async clear(): Promise<void> {
+    throw new RepositoryError("clear() er ikke støttet for SupabaseEvidenceItemRepository.");
+  }
+}

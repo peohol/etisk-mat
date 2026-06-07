@@ -5,8 +5,11 @@ ligger her. Migrations kjøres manuelt mot ditt eget Supabase-prosjekt.
 
 ## Status
 
-- Fase 8B-1: kun `source_records` (kilderegisteret). Øvrige tabeller kommer senere
-  (se `docs/architecture/database-schema.md`).
+- Fase 8B-1: `source_records` (kilderegisteret).
+- Fase 8B-2A: `source_snapshots` og `evidence_items`.
+
+Øvrige tabeller kommer senere (se `docs/architecture/database-schema.md`). Kjør migrasjonene
+i tidsstemplet rekkefølge (filnavnene styrer rekkefølgen).
 
 ## Kjøre migrasjonen manuelt
 
@@ -22,7 +25,7 @@ supabase db push
 
 **Alternativ B – SQL-editoren i Supabase Studio:**
 
-Lim inn innholdet i `migrations/20260607120000_source_records.sql` og kjør.
+Lim inn innholdet i migrasjonsfilene under `migrations/` (i tidsstemplet rekkefølge) og kjør.
 
 ## Sikkerhet
 
