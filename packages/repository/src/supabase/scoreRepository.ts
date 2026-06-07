@@ -9,14 +9,12 @@ import {
   type ProductionRepositoryPolicy,
 } from "../policy";
 import type { Repository } from "../types";
+import { fromScoreRow, ScoreRecord, toScoreRow, type ScoreRowStore } from "./scoreRow";
+import { createSupabaseScoreStore } from "./scoreStore";
 import {
-  fromScoreRow,
-  ScoreRecord,
-  toScoreRow,
-  type ScoreReferenceChecker,
-  type ScoreRowStore,
-} from "./scoreRow";
-import { createSupabaseScoreReferenceChecker, createSupabaseScoreStore } from "./scoreStore";
+  createSupabaseProvenanceRunReferenceChecker,
+  type ProvenanceRunReferenceChecker,
+} from "./provenanceRunReferenceChecker";
 
 const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
   context: { environment: "production" },
@@ -37,13 +35,13 @@ const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
  */
 export class SupabaseScoreRepository implements Repository<ScoreRecord> {
   private readonly store: ScoreRowStore;
-  private readonly references: ScoreReferenceChecker;
+  private readonly references: ProvenanceRunReferenceChecker;
   private readonly policy: ProductionRepositoryPolicy;
   private readonly name = "Score";
 
   constructor(
     store: ScoreRowStore,
-    references: ScoreReferenceChecker,
+    references: ProvenanceRunReferenceChecker,
     options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
   ) {
     this.store = store;
@@ -59,7 +57,7 @@ export class SupabaseScoreRepository implements Repository<ScoreRecord> {
   ): SupabaseScoreRepository {
     return new SupabaseScoreRepository(
       createSupabaseScoreStore(client),
-      createSupabaseScoreReferenceChecker(client),
+      createSupabaseProvenanceRunReferenceChecker(client),
       options,
     );
   }

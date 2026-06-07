@@ -1,9 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DuplicateEntityError, RepositoryError } from "../errors";
-import type { ScoreReferenceChecker, ScoreRow, ScoreRowStore } from "./scoreRow";
+import type { ScoreRow, ScoreRowStore } from "./scoreRow";
 
 const TABLE = "scores";
-const PROVENANCE_RUNS = "provenance_runs";
 const UNIQUE_VIOLATION = "23505";
 
 /** Supabase-adapter for `scores`. Én tabell uten barn – ingen RPC nødvendig. */
@@ -48,23 +47,6 @@ export function createSupabaseScoreStore(client: SupabaseClient): ScoreRowStore 
         throw new RepositoryError(`Supabase delete feilet: ${error.message}`);
       }
       return ((data as unknown[] | null) ?? []).length > 0;
-    },
-  };
-}
-
-/** Referansesjekk backet av Supabase: sjekker at en provenance_run finnes (lett spørring). */
-export function createSupabaseScoreReferenceChecker(client: SupabaseClient): ScoreReferenceChecker {
-  return {
-    async provenanceRunExists(id: string): Promise<boolean> {
-      const { data, error } = await client
-        .from(PROVENANCE_RUNS)
-        .select("id")
-        .eq("id", id)
-        .maybeSingle();
-      if (error) {
-        throw new RepositoryError(`Supabase select (provenance_runs) feilet: ${error.message}`);
-      }
-      return data !== null;
     },
   };
 }

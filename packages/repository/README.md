@@ -99,8 +99,9 @@ outputs + kilde-/bevis-referanser) **atomisk** via transaksjonell RPC:
 
 `SupabaseScoreRepository` lagrer skårer via `ScoreRecord` (`{ id, score, provenanceRunId? }`),
 siden domenets `Score` ikke har egen id (se ADR 0017). UUID-policy på `id`/`subjectId`/
-`provenanceRunId`; `provenanceRunId` sjekkes mot eksisterende kjøring; `subjectId` er polymorf
-(kun UUID-format). Én tabell – ingen RPC.
+`provenanceRunId`; `provenanceRunId` sjekkes mot eksisterende kjøring via den delte
+`ProvenanceRunReferenceChecker` (se Fase 9B-2A); `subjectId` er polymorf (kun UUID-format).
+Én tabell – ingen RPC.
 
 ## Supabase (Fase 8B-2C-ii-c: AttributeProvenance)
 
@@ -111,8 +112,9 @@ siden domenets `Score` ikke har egen id (se ADR 0017). UUID-policy på `id`/`sub
   `source_snapshots`) og behandles som sett (dedupliseres). Domenets `id` brukes direkte –
   ingen `*Record`-innpakning (se ADR 0018).
 - UUID-policy på `id`, `subjectId`, hver `evidenceId`, hver `sourceId` og (hvis satt)
-  `provenanceRunId` før DB. En smal `AttributeReferenceChecker`
-  (`evidenceExists`/`sourceSnapshotExists`/`provenanceRunExists`) sjekker at hver referanse finnes.
+  `provenanceRunId` før DB. `AttributeReferenceChecker` (som utvider den delte
+  `ProvenanceRunReferenceChecker` med `evidenceExists`/`sourceSnapshotExists`) sjekker at hver
+  referanse finnes.
 - Zod-refinen «minst ett bevis eller én kilde» håndheves før DB. Skriving er **atomisk** via
   transaksjonell RPC (`insert_attribute_provenance` / `upsert_attribute_provenance`).
 
@@ -126,6 +128,14 @@ slik at produserte entiteter kan spores til kjøringen som lagde dem – uten å
 - Repositoryene håndhever UUID-policy på `provenanceRunId` (når satt) før DB og sjekker at
   kjøringen finnes via en liten, delt `ProvenanceRunReferenceChecker` (`provenanceRunExists`).
   `undefined` er fortsatt tillatt. Eksisterende kontrakter/read-id-guards er uendret.
+
+## Supabase (Fase 9B-2A: én delt provenance-referansesjekk)
+
+Alle repositoryer som trenger «finnes denne `ProvenanceRun`?» bruker nå den samme porten
+`ProvenanceRunReferenceChecker` (`createSupabaseProvenanceRunReferenceChecker`). Den tidligere
+`ScoreReferenceChecker` er fjernet (Score bruker den delte porten), og `AttributeReferenceChecker`
+**utvider** nå den delte porten i stedet for å gjenta `provenanceRunExists`. Ren opprydding – ingen
+endring i hvilke referanser som sjekkes eller i øvrig repository-semantikk.
 
 ## Status og avgrensninger
 
