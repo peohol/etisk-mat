@@ -25,8 +25,10 @@ domenet, mens databasen normaliserer dette til `source_snapshots` + en
   lagre snapshot → lagre bevis.
 - **Referansesjekk-port:** en smal `ReferenceChecker` (`sourceRecordExists`,
   `sourceRecordIsApproved`, `sourceSnapshotExists`) – ikke et generisk system. Default-impl
-  bygges fra rad-portene; testbar med fakes. På `EvidenceItem`-lagring: hvis
-  `source.sourceRecordId` er satt må den være `approved`, og `source.id` må finnes.
+  bygges fra rad-portene; testbar med fakes. På `EvidenceItem`-lagring slås det **lagrede**
+  snapshotet (`source.id`) opp; det må finnes, og dets persisterte `source_record_id` (hvis
+  satt) må være `approved`. Approval valideres mot det lagrede snapshotet, **ikke** mot det
+  innebygde source-objektet (som ikke persisteres) – ellers kunne en kaller omgå policyen.
 - **Read-id-guard:** de nye repositoryene kortslutter id-er som ikke tilfredsstiller
   policyen før DB-kall (konsistent med PR #9), slik at ikke-UUID aldri treffer `uuid`-kolonner.
 

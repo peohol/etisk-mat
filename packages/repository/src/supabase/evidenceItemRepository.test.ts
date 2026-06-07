@@ -94,11 +94,17 @@ function evidenceInput(id: string, overrides: Record<string, unknown> = {}): Rec
   };
 }
 
-function setup(checker: ReferenceChecker = approvingChecker, environment: "production" | "fixture" = "production") {
+function setup(
+  checker: ReferenceChecker = approvingChecker,
+  environment: "production" | "fixture" = "production",
+  seedSnapshot = true,
+) {
   const evidenceStore = new FakeEvidenceStore();
   const snapshotStore = new FakeSnapshotStore();
-  // Seed snapshotet slik at lesing kan gjenoppbygge kilden.
-  snapshotStore.rows.set(SNAP_UUID, toSourceSnapshotRow(SourceMetadata.parse(sourceInput())));
+  if (seedSnapshot) {
+    // Seed snapshotet slik at referansesjekk og lesing bruker det lagrede snapshotet.
+    snapshotStore.rows.set(SNAP_UUID, toSourceSnapshotRow(SourceMetadata.parse(sourceInput())));
+  }
   const repo = new SupabaseEvidenceItemRepository(evidenceStore, snapshotStore, checker, {
     context: { environment },
   });
@@ -136,9 +142,31 @@ describe("SupabaseEvidenceItemRepository (fakes)", () => {
     await expect(repo.save(evidenceInput("ev-1"))).rejects.toBeInstanceOf(RepositoryError);
   });
 
-  it("avviser EvidenceItem med ikke-approved sourceRecordId", async () => {
+  it("avviser EvidenceItem når lagret snapshot peker på ikke-approved kilde", async () => {
     const { repo, evidenceStore } = setup(notApprovedChecker);
     await expect(repo.save(evidenceInput(EV_UUID))).rejects.toBeInstanceOf(RepositoryError);
+    expect(evidenceStore.rows.size).toBe(0);
+  });
+
+  it("avviser når lagret snapshot mangler", async () => {
+    const { repo, evidenceStore } = setup(approvingChecker, "production", false);
+    await expect(repo.save(evidenceInput(EV_UUID))).rejects.toBeInstanceOf(RepositoryError);
+    expect(evidenceStore.rows.size).toBe(0);
+  });
+
+  it("validerer approval mot lagret snapshot, ikke innebygd source", async () => {
+    // Embedded source utelater sourceRecordId, men det lagrede snapshotet peker på en
+    // ikke-approved kilde. Skal avvises – ingen omgåelse via embedded source.
+    const { repo, evidenceStore } = setup(notApprovedChecker);
+    const sourceWithoutRecord = {
+      id: SNAP_UUID,
+      sourceType: "database",
+      title: "Eksempel-snapshot",
+      retrievedAt: TS,
+    };
+    await expect(
+      repo.save(evidenceInput(EV_UUID, { source: sourceWithoutRecord })),
+    ).rejects.toBeInstanceOf(RepositoryError);
     expect(evidenceStore.rows.size).toBe(0);
   });
 

@@ -57,8 +57,9 @@ SourceRecord-repoet (valider → krev UUID → returner domenetype), og i tilleg
 
 - EvidenceItem normaliserer det innebygde `source` til `source_snapshot_id`; kilden
   rekonstrueres ved lesing fra `source_snapshots`.
-- Referansesjekk ved lagring via en smal `ReferenceChecker`-port: hvis
-  `source.sourceRecordId` er satt må den være `approved`, og `source.id` (snapshot) må finnes.
+- Referansesjekk ved lagring via en smal `ReferenceChecker`-port: det lagrede snapshotet
+  (`source.id`) må finnes, og dets persisterte `source_record_id` må være `approved` (validert
+  mot det lagrede snapshotet, ikke det innebygde source-objektet).
 
 Flyt: lagre snapshot først, deretter bevis. Testet uten ekte Supabase via injiserte porter.
 

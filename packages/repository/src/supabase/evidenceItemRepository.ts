@@ -88,15 +88,19 @@ export class SupabaseEvidenceItemRepository implements Repository<EvidenceItem> 
   }
 
   private async checkReferences(evidence: EvidenceItem): Promise<void> {
-    const sourceRecordId = evidence.source.sourceRecordId;
-    if (sourceRecordId !== undefined && !(await this.references.sourceRecordIsApproved(sourceRecordId))) {
-      throw new RepositoryError(
-        `Kilde-record "${sourceRecordId}" er ikke 'approved'; EvidenceItem kan ikke lagres.`,
-      );
-    }
-    if (!(await this.references.sourceSnapshotExists(evidence.source.id))) {
+    // Valider mot det LAGREDE snapshotet, ikke det innebygde source-objektet: kun
+    // source_snapshot_id persisteres, og kilden rekonstrueres fra source_snapshots ved
+    // lesing. Å stole på embedded source ville latt en kaller omgå approved-policyen.
+    const snapshotRow = await this.snapshots.selectById(evidence.source.id);
+    if (snapshotRow === null) {
       throw new RepositoryError(
         `Source-snapshot "${evidence.source.id}" finnes ikke; lagre snapshotet før beviset.`,
+      );
+    }
+    const sourceRecordId = snapshotRow.source_record_id;
+    if (sourceRecordId !== null && !(await this.references.sourceRecordIsApproved(sourceRecordId))) {
+      throw new RepositoryError(
+        `Kilde-record "${sourceRecordId}" (fra lagret snapshot) er ikke 'approved'; EvidenceItem kan ikke lagres.`,
       );
     }
   }
