@@ -101,8 +101,10 @@ Det første steget av denne hjelperen finnes som `assessMassProvenanceCoverage` 
 **masse-faktatallene** (`densityGramPerMl`/`gramPerPiece`/eksplisitt `stk`-`canonicalQuantity`) og
 utleder et `publishable`-flagg. Et faktatall regnes som dekket bare når **både** verdien finnes og det
 finnes en `AttributeProvenance`-post (en post uten verdi gir ikke beregnbar masse); bærer posten selv
-en `value`, må den dessuten stemme med entitetsverdien (value-konsistens). Dekning av næringsverdier /
-kildegodkjenning er en senere utvidelse. Se `packages/scoring/README.md`.
+en `value`, må den dessuten stemme med entitetsverdien (value-konsistens). Et komplement,
+`assessEvidenceSourceApproval`, gater at selve bevisverdiene kommer fra en **godkjent** kilde
+(`approvalStatus = approved`, `allowedUse = full`, riktig dimensjon) før publisering. Se
+`packages/scoring/README.md`.
 
 ## Veien videre (ikke implementert)
 
