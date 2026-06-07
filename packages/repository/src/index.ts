@@ -97,14 +97,12 @@ export type {
   ProvenanceRunRowStore,
 } from "./supabase/provenanceRunRow";
 
-// Supabase-backet Score-repository (Fase 8B-2C-ii-b).
+// Supabase-backet Score-repository (Fase 8B-2C-ii-b). Bruker den delte
+// `ProvenanceRunReferenceChecker` for provenanceRunId-eksistenssjekk (se Fase 9B-2A).
 export { SupabaseScoreRepository } from "./supabase/scoreRepository";
-export {
-  createSupabaseScoreStore,
-  createSupabaseScoreReferenceChecker,
-} from "./supabase/scoreStore";
+export { createSupabaseScoreStore } from "./supabase/scoreStore";
 export { ScoreRecord, toScoreRow, fromScoreRow } from "./supabase/scoreRow";
-export type { ScoreRow, ScoreRowStore, ScoreReferenceChecker } from "./supabase/scoreRow";
+export type { ScoreRow, ScoreRowStore } from "./supabase/scoreRow";
 
 // Supabase-backet AttributeProvenance-repository (Fase 8B-2C-ii-c).
 export { SupabaseAttributeProvenanceRepository } from "./supabase/attributeProvenanceRepository";

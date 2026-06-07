@@ -42,15 +42,18 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Fase 9B-1:** integrasjonstest av migrasjonene i CI (`migrations`-jobb mot ephemeral
       `postgres:16` + `supabase/test/` med `prepare.sql`/`run-migrations.sh`/`verify.sql`):
       kjører alle migrasjonene i rekkefølge og verifiserer tabeller/RLS/RPC/EXECUTE-policy.
+- [x] **Fase 9B-2A:** samlet de strukturelt like `provenanceRunExists`-portene til én delt
+      `ProvenanceRunReferenceChecker`; fjernet `ScoreReferenceChecker` og lot
+      `AttributeReferenceChecker` utvide den delte porten. Ingen semantikkendring.
 
 ## Neste anbefalte oppgaver
 
 ### Stabilisering (oppfølging fra Fase 9A-audit)
-- [ ] Harmonisér referanse-eksistenssjekk i repositoryene: `Ingredient`/`Recipe`/`ProvenanceRun`
-      stoler på DB-FK for join-mål, mens `EvidenceItem`/`Score`/`AttributeProvenance` pre-sjekker.
-      Velg én policy (dokumentér FK-som-håndhevingspunkt, eller pre-sjekk overalt).
-- [ ] Samle de strukturelt like `provenanceRunExists`-portene (`ScoreReferenceChecker`,
-      `ProvenanceRunReferenceChecker`, `AttributeReferenceChecker`) til én delt port.
+- [ ] **Fase 9B-2B:** harmonisér referanse-eksistenssjekk i repositoryene:
+      `Ingredient`/`Recipe`/`ProvenanceRun` stoler på DB-FK for join-mål, mens
+      `EvidenceItem`/`Score`/`AttributeProvenance` pre-sjekker. Velg én policy (dokumentér
+      FK-som-håndhevingspunkt, eller pre-sjekk overalt).
+- [x] Samle de strukturelt like `provenanceRunExists`-portene til én delt port (Fase 9B-2A).
 - [x] Integrasjonstest som kjører alle migrasjonene mot en ephemeral Postgres (fanger skjema-drift).
       Innført i Fase 9B-1 (`migrations`-jobb i CI + `supabase/test/`).
 

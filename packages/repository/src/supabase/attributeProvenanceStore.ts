@@ -6,13 +6,13 @@ import type {
   AttributeReferenceChecker,
   StoredAttributeProvenance,
 } from "./attributeProvenanceRow";
+import { createSupabaseProvenanceRunReferenceChecker } from "./provenanceRunReferenceChecker";
 
 const TABLE = "attribute_provenance";
 const EVIDENCE_LINK = "attribute_provenance_evidence";
 const SOURCE_LINK = "attribute_provenance_sources";
 const EVIDENCE_ITEMS = "evidence_items";
 const SOURCE_SNAPSHOTS = "source_snapshots";
-const PROVENANCE_RUNS = "provenance_runs";
 const UNIQUE_VIOLATION = "23505";
 
 interface EvidenceLinkRow {
@@ -181,8 +181,7 @@ export function createSupabaseAttributeReferenceChecker(
     async sourceSnapshotExists(id: string): Promise<boolean> {
       return exists(SOURCE_SNAPSHOTS, id);
     },
-    async provenanceRunExists(id: string): Promise<boolean> {
-      return exists(PROVENANCE_RUNS, id);
-    },
+    // provenanceRunExists gjenbrukes fra den delte porten (samme spørring mot provenance_runs).
+    ...createSupabaseProvenanceRunReferenceChecker(client),
   };
 }

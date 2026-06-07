@@ -107,10 +107,9 @@ Alle i `docs/architecture/database-schema.md` (migrasjonene er autoritative; doc
    RPC). Begge er trygge, men gir ulik feil (pen `RepositoryError` vs. innpakket FK-feil). Beslutning
    trengs: enten (a) dokumentér eksplisitt «FK er håndhevingspunktet for join-mål; pre-sjekk kun der
    en dedikert checker finnes», eller (b) pre-sjekk overalt. Arkitektonisk.
-2. **Samle `provenanceRunExists`-portene.** `ScoreReferenceChecker` og
-   `ProvenanceRunReferenceChecker` er strukturelt identiske, og `AttributeReferenceChecker` har
-   samme metode. Vurder én delt port for mindre duplisering (endrer eksisterende konstruktør-/
-   testkontrakter, derfor ikke gjort i en audit-PR).
+2. **Samle `provenanceRunExists`-portene.** ✅ Adressert i Fase 9B-2A: `ScoreReferenceChecker` er
+   fjernet (Score bruker den delte `ProvenanceRunReferenceChecker`), og `AttributeReferenceChecker`
+   utvider nå den delte porten. Ren opprydding – ingen semantikkendring.
 3. **Integrasjonstest av migrasjonene.** ✅ Adressert i Fase 9B-1: `migrations`-jobben i CI kjører
    alle migrasjonene mot en ephemeral Postgres og verifiserer skjema/RLS/EXECUTE-policy (harness i
    `supabase/test/`). Fanger skjema-drift, SQL-feil, manglende roller/extensions og feil rekkefølge.

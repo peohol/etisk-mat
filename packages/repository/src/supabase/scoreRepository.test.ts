@@ -4,10 +4,10 @@ import {
   fromScoreRow,
   ScoreRecord,
   toScoreRow,
-  type ScoreReferenceChecker,
   type ScoreRow,
   type ScoreRowStore,
 } from "./scoreRow";
+import type { ProvenanceRunReferenceChecker } from "./provenanceRunReferenceChecker";
 import { DuplicateEntityError, EntityNotFoundError, RepositoryError, RepositoryValidationError } from "../errors";
 
 const SCORE_UUID = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
@@ -37,8 +37,8 @@ class FakeScoreStore implements ScoreRowStore {
   }
 }
 
-const existsChecker: ScoreReferenceChecker = { provenanceRunExists: async () => true };
-const missingChecker: ScoreReferenceChecker = { provenanceRunExists: async () => false };
+const existsChecker: ProvenanceRunReferenceChecker = { provenanceRunExists: async () => true };
+const missingChecker: ProvenanceRunReferenceChecker = { provenanceRunExists: async () => false };
 
 function scoreInput(): Record<string, unknown> {
   return {
@@ -64,7 +64,7 @@ function recordInput(id: string, overrides: Record<string, unknown> = {}): Recor
   };
 }
 
-function setup(checker: ScoreReferenceChecker = existsChecker, environment: "production" | "fixture" = "production") {
+function setup(checker: ProvenanceRunReferenceChecker = existsChecker, environment: "production" | "fixture" = "production") {
   const store = new FakeScoreStore();
   const repo = new SupabaseScoreRepository(store, checker, { context: { environment } });
   return { store, repo };

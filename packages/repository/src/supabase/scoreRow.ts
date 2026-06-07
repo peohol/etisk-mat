@@ -39,11 +39,6 @@ export interface ScoreRowStore {
   deleteById(id: string): Promise<boolean>;
 }
 
-/** Liten referansesjekk-port for Score (kan utvides senere). */
-export interface ScoreReferenceChecker {
-  provenanceRunExists(id: string): Promise<boolean>;
-}
-
 /** Mapper en ScoreRecord til en databaserad. */
 export function toScoreRow(record: ScoreRecord): ScoreRow {
   const { score } = record;
