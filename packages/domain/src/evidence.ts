@@ -1,0 +1,41 @@
+import { z } from "zod";
+import { Confidence, Id, IsoDateTime, SubjectType } from "./common";
+import { SourceMetadata } from "./source";
+import { ScoreDimension } from "./score";
+
+/** Hva en tallverdi er målt per (grunnlag), slik at bevis kan kombineres riktig. */
+export const EvidenceValueBasis = z.enum([
+  "per_100g",
+  "per_kg",
+  "per_serving",
+  "per_item",
+  "absolute",
+]);
+export type EvidenceValueBasis = z.infer<typeof EvidenceValueBasis>;
+
+/**
+ * Et enkeltstående bevis/datapunkt som knytter en påstand til en kilde med
+ * confidence. EvidenceItem er byggesteinen all skåring til slutt skal kunne
+ * spores tilbake til. Ikke-forhandlelig: ingen vurdering uten kilde.
+ */
+export const EvidenceItem = z.object({
+  id: Id,
+  /** Hva beviset gjelder for. Valgfritt for generelle/beskrivende bevis. */
+  subjectType: SubjectType.optional(),
+  subjectId: Id.optional(),
+  /** Hva som faktisk hevdes/observeres. Nøytral, etterprøvbar formulering. */
+  claim: z.string().min(1),
+  /** Hvilken skåringsdimensjon beviset informerer (valgfritt – noen bevis er rent beskrivende). */
+  dimension: ScoreDimension.optional(),
+  /** Strukturert tallverdi der det er relevant (f.eks. utslipp eller næringsinnhold). */
+  value: z.number().optional(),
+  /** Enhet for `value`, fritekst i v1 (f.eks. "kg CO2e" eller "g"). Kontrollert vokabular: se TODO. */
+  valueUnit: z.string().min(1).optional(),
+  /** Hva `value` er målt per (per_100g, per_kg, ...). Nødvendig for å kombinere bevis. */
+  valueBasis: EvidenceValueBasis.optional(),
+  source: SourceMetadata,
+  confidence: Confidence,
+  retrievedAt: IsoDateTime,
+  notes: z.string().optional(),
+});
+export type EvidenceItem = z.infer<typeof EvidenceItem>;

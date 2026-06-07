@@ -1,0 +1,15 @@
+// Agent-prompter (v1, placeholder).
+// VIKTIG: Disse modulene bygger kun prompt-tekst. De gjør ingen API-kall,
+// kobler ikke til eksterne tjenester og utfører ingen crawling.
+
+export { PROMPT_VERSIONS, SHARED_AGENT_RULES } from "./versions";
+export type { PromptKey } from "./versions";
+
+export { recipeStandardizationPrompt } from "./recipeStandardization";
+export type { RecipeStandardizationContext } from "./recipeStandardization";
+
+export { ingredientExtractionPrompt } from "./ingredientExtraction";
+export type { IngredientExtractionContext } from "./ingredientExtraction";
+
+export { evidenceGatheringPrompt } from "./evidenceGathering";
+export type { EvidenceGatheringContext } from "./evidenceGathering";

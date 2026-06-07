@@ -1,1 +1,84 @@
+# CLAUDE.md
 
+Permanente instruksjoner for Claude Code-økter i dette repoet. Les hele filen før du gjør endringer.
+
+## Hva dette er
+
+Et monorepo for en norsk, kildebelagt oppskriftsplattform drevet av KI-agenter.
+Plattformen skal samle matoppskrifter, standardisere dem til norsk bokmål og norske
+enheter, bygge en ingrediensdatabase, og etter hvert beregne forklarbare skårer for
+helse, miljø, dyrevelferd, etikk, pris, tilgjengelighet og nytelse (hedonisme).
+
+Vi bygger grunnmur før produkt. Hold endringer små, ryddige og utvidbare.
+
+## Ikke-forhandlelige prinsipper
+
+1. **Provenance:** Ingen oppskrift eller ingrediensvurdering publiseres uten kilde (`SourceMetadata`). Publisering styres av `status` (`draft`/`needs_review`/`published`); `published` krever kilde og kan ikke være eksempeldata (håndheves i domeneskjemaet).
+2. **Ingen fri crawling:** Ikke hent data fra tilfeldige nettsider. Kun godkjente kilder (se `docs/source-policy/`).
+3. **Validering:** All agent-output valideres mot et eksplisitt Zod-skjema (`packages/domain`) før lagring. Bruk `packages/validation`.
+4. **Versjonerte formler:** Alle skåringsformler er versjonerte (se `packages/scoring/src/versions.ts`).
+5. **Confidence:** Alle vurderinger har et confidence-/usikkerhetstall i `[0, 1]`. Sett det etter rubrikken i `docs/scoring/principles.md` (kildekvalitet × dekning × samsvar).
+6. **Språk:** Brukerrettet tekst skal være på norsk bokmål.
+7. **Enheter:** Tillatte visningsenheter er `g`, `ml`, `ts`, `ss`. Intern beregning skjer på kanoniske enheter (primært gram/ml).
+8. **Aggregering:** Oppskriftsnivåskårer beregnes fra underliggende data, ikke som naivt gjennomsnitt av ferdige ingrediensskårer.
+
+## Sikkerhet og avgrensninger (v1)
+
+- **Ikke** legg inn API-nøkler eller hemmeligheter i repoet. Bruk `.env` lokalt (gitignored) og dokumentér via `.env.example` ved behov.
+- **Ikke** koble til eksterne tjenester (Supabase, Inngest, modellleverandører) ennå.
+- **Ikke** scrape eller crawle noe.
+- **Ikke** presenter reelle helse-, miljø- eller etikkpåstander uten kilde. Alle skårer i v1 er eksempeldata og skal merkes tydelig (`isExampleData: true`).
+
+## Repo-struktur
+
+```
+apps/
+  web/         Next.js (App Router) – brukerflate
+  worker/      Plassholder for planlagte Inngest-workflows (ingen tilkobling ennå)
+packages/
+  domain/      Zod-domenemodeller (kilde til sannhet for datakontrakter)
+  scoring/     Versjonerte skåringsfunksjoner (placeholder i v1)
+  validation/  Validering av data mot domeneskjemaer før lagring
+  prompts/     Versjonerte agent-prompter (bygger kun tekst, ingen API-kall)
+  ui/          Delte presentasjonskomponenter
+docs/
+  architecture/  Arkitektur
+  scoring/       Skåringsprinsipper
+  source-policy/ Kildepolicy
+  adr/           Architecture Decision Records
+```
+
+## Arbeidsflyt og kommandoer
+
+- Node 22, pnpm workspace. Installer med `pnpm install`.
+- `pnpm lint` – ESLint (flat config) for hele repoet.
+- `pnpm typecheck` – `tsc --noEmit` i hver pakke.
+- `pnpm test` – Vitest.
+- `pnpm dev` – kjører web-appen.
+
+CI (GitHub Actions) kjører lint, typecheck og test på pull requests.
+
+## Konvensjoner
+
+- TypeScript i `strict`-modus. Unngå `any`.
+- **Språk:** Norsk bokmål i brukerrettet tekst, docs og commit-meldinger. Kode-identifikatorer er på engelsk; kommentarer kan være norske. Vær konsistent innen en fil.
+- **Merking:** Eksempel-/placeholderdata merkes med `isExampleData: true` (finnes på `Recipe`, `Ingredient` og `Score`) og holdes utenfor status `published`.
+- **Tester:** Ny domenelogikk og nye skjemaer bør ha en liten Vitest-test. Seed-/eksempeldata valideres i `apps/web/src/data/*.test.ts`.
+- Domenemodeller defineres som Zod-skjemaer i `packages/domain` og eksporteres med utledede typer. Endre datakontrakter HER, ikke ad hoc i appene.
+- Interne pakker eksporterer TypeScript-kilde (`./src/index.ts`) og kompileres av konsumentene (Next bruker `transpilePackages`). Ikke innfør et byggesteg uten god grunn.
+- Bruk `import type` for type-only import (`verbatimModuleSyntax` er på).
+- Når du legger til/endrer en skåringsformel: oppdater versjon i `versions.ts` og dokumentér i `docs/scoring/`.
+- Når du tar en arkitektonisk beslutning: skriv en ADR i `docs/adr/`.
+
+## Slik skal agenter arbeide
+
+1. Hent data kun fra godkjente kilder. Ta vare på `SourceMetadata` for alt.
+2. Produser output som JSON.
+3. Valider mot riktig domeneskjema (`validateOrThrow`) før noe lagres.
+4. Sett `confidence` og knytt `EvidenceItem` til kilder.
+5. Marker uferdige/eksempeldata tydelig (`isExampleData`).
+
+## Bevisst ikke implementert i v1
+
+Se `TODO.md` for full liste. Kort: ingen database, ingen auth, ingen Inngest-kjøring,
+ingen reelle skåringsformler, ingen datainnhenting.

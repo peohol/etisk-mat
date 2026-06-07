@@ -1,0 +1,13 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  // Interne pakker eksporteres som TypeScript-kilde og kompileres av Next.
+  transpilePackages: [
+    "@etisk-mat/domain",
+    "@etisk-mat/scoring",
+    "@etisk-mat/ui",
+    "@etisk-mat/validation",
+  ],
+};
+
+export default nextConfig;
