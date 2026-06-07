@@ -49,6 +49,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       pre-sjekk-policy (eksplisitt i domenet / brukbar feil / ikke-FK polymorf), smale porter, og
       pre-sjekk innført for `Ingredient`/`Recipe`/`ProvenanceRun`/`IngredientAlias`/`SourceSnapshot`.
       DB-FK fortsatt autoritativt. Ingen domene-/migrasjons-/RPC-endring.
+- [x] **Masseberegning (volum→masse):** forklarbart, testet masselag i `@etisk-mat/scoring`
+      (`resolveIngredientMassGrams`/`resolveRecipeIngredientMasses`/`estimateRecipeTotalMassGrams`)
+      som bruker `densityGramPerMl` for `ml`→`g`, med strukturerte resultater (`missing_density`/
+      `missing_ingredient`). Byggesteg for masse-vektet aggregering. Ingen DB-/skåringsformel-endring.
 
 ## Neste anbefalte oppgaver
 
@@ -61,7 +65,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 ### Datagrunnlag og policy
 - [ ] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register er på plass (ADR 0008).
 - [x] Enhetshåndtering for antall/stykk: `stk` innført, med standardvekt `gramPerPiece` eller eksplisitt `canonicalQuantity` som sporbart grunnlag (ADR 0006).
-- [ ] Tetthetsbasert konvertering volum→masse (`ml`→`g`) der `densityGramPerMl` finnes.
+- [x] Tetthetsbasert konvertering volum→masse (`ml`→`g`) der `densityGramPerMl` finnes: forklarbart
+      masselag i `@etisk-mat/scoring` (`mass.ts`). Gjenstår: `AttributeProvenance` på `densityGramPerMl`
+      før bruk i publiserte skårer, og selve masse-vektede aggregeringen.
 
 ### Domene og validering
 - [x] ID-strategi: bred `Id` beholdt, `Uuid`/`ProductionId` + `isUuid`/`isFixtureId` innført (ADR 0009). Innstramming til UUID skjer i persistenslaget.

@@ -54,6 +54,23 @@ og samsvar mellom kilder:
 
 Placeholder-skårene i v1 ligger bevisst i nederste bånd (0.1).
 
+## Mengde, masse og tetthet
+
+Skåring som vekter etter masse trenger ingrediensmengder i gram. Visningsenheter omregnes til
+kanonisk enhet (g/ml) i domenet (ADR 0006), men volum→masse (ml→g) krever tetthet og gjøres
+bevisst IKKE som en generell enhetsomregning. `@etisk-mat/scoring` har derfor et lite, forklarbart
+masselag (`resolveIngredientMassGrams`, `resolveRecipeIngredientMasses`,
+`estimateRecipeTotalMassGrams`):
+
+- kanonisk `g` brukes direkte; kanonisk `ml` ganges med `Ingredient.densityGramPerMl`.
+- mangler tetthet (eller ingrediens), returneres et strukturert resultat med `reason`
+  (`missing_density` / `missing_ingredient`) i stedet for å kaste – slik at en skår kan forklare
+  manglende dekning fremfor å feile stille.
+
+**Provenance:** `densityGramPerMl` er et faktatall og bør ha `AttributeProvenance` (kilde/bevis)
+før en tetthetsbasert masse inngår i en PUBLISERT skår. Masselaget håndhever ikke dette; det er en
+forutsetning for publisering (se ADR 0007).
+
 ## Veien videre (ikke implementert)
 
 - `health`: næringsinnhold per 100 g fra kildebelagt database, vektet og normalisert.
@@ -61,7 +78,8 @@ Placeholder-skårene i v1 ligger bevisst i nederste bånd (0.1).
 - `welfare`: kildebelagte indikatorer, kun for relevante ingredienser.
 - `ethics`: tydelig avgrenset mot helse/miljø/velferd, basert på kilder.
 - `hedonism`: dokumentert metodikk for smaks-/nytelsesvurdering; typisk høy usikkerhet.
-- Oppskriftsaggregering: vekting etter `canonicalQuantity`, normalisering per porsjon,
-  og confidence utledet fra dekning/kvalitet på bevis.
+- Oppskriftsaggregering: vekting etter masse (gram) – masselaget (`@etisk-mat/scoring`, volum→masse
+  via tetthet) er på plass som byggesteg – normalisering per porsjon, og confidence utledet fra
+  dekning/kvalitet på bevis.
 
 Hver innføring av en reell formel skal dokumenteres her med versjon og begrunnelse.

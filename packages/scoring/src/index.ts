@@ -16,3 +16,15 @@ export { welfareScore } from "./welfare";
 export { ethicsScore } from "./ethics";
 export { hedonismScore } from "./hedonism";
 export { scoreRecipe } from "./recipe";
+
+// Tetthetsbasert masseberegning (volum → masse). Forklarbart hjelpelag, ingen skåring.
+export {
+  resolveIngredientMassGrams,
+  resolveRecipeIngredientMasses,
+  estimateRecipeTotalMassGrams,
+} from "./mass";
+export type {
+  IngredientMassResult,
+  RecipeMassEstimate,
+  MassResolutionReason,
+} from "./mass";
