@@ -39,6 +39,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Fase 9A:** stabilisering/audit av persistenslaget (`docs/architecture/persistence-audit.md`):
       verifisert migrasjonsrekkefølge, EXECUTE-policy, repository-kontrakt, read-id-guards og
       duplikathåndtering; rettet utdaterte SQL-blokker i skjemadokumentet. Oppfølgingsfunn under.
+- [x] **Fase 9B-1:** integrasjonstest av migrasjonene i CI (`migrations`-jobb mot ephemeral
+      `postgres:16` + `supabase/test/` med `prepare.sql`/`run-migrations.sh`/`verify.sql`):
+      kjører alle migrasjonene i rekkefølge og verifiserer tabeller/RLS/RPC/EXECUTE-policy.
 
 ## Neste anbefalte oppgaver
 
@@ -48,7 +51,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       Velg én policy (dokumentér FK-som-håndhevingspunkt, eller pre-sjekk overalt).
 - [ ] Samle de strukturelt like `provenanceRunExists`-portene (`ScoreReferenceChecker`,
       `ProvenanceRunReferenceChecker`, `AttributeReferenceChecker`) til én delt port.
-- [ ] Integrasjonstest som kjører alle migrasjonene mot en ephemeral Postgres (fanger skjema-drift).
+- [x] Integrasjonstest som kjører alle migrasjonene mot en ephemeral Postgres (fanger skjema-drift).
+      Innført i Fase 9B-1 (`migrations`-jobb i CI + `supabase/test/`).
 
 ### Datagrunnlag og policy
 - [ ] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register er på plass (ADR 0008).
