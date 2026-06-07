@@ -19,6 +19,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0015 – Persistens for recipes og recipe_ingredients (8B-2C-i)](0015-supabase-recipes.md)
 - [0016 – Persistens for pipeline-provenance (8B-2C-ii-a)](0016-supabase-provenance.md)
 - [0017 – Score-persistens og midlertidig ScoreRecord (8B-2C-ii-b)](0017-supabase-scores.md)
+- [0018 – Persistens for attribute_provenance (8B-2C-ii-c)](0018-supabase-attribute-provenance.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).

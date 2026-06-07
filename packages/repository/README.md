@@ -102,9 +102,23 @@ siden domenets `Score` ikke har egen id (se ADR 0017). UUID-policy på `id`/`sub
 `provenanceRunId`; `provenanceRunId` sjekkes mot eksisterende kjøring; `subjectId` er polymorf
 (kun UUID-format). Én tabell – ingen RPC.
 
+## Supabase (Fase 8B-2C-ii-c: AttributeProvenance)
+
+`SupabaseAttributeProvenanceRepository` (tabell `attribute_provenance` + koblingstabellene
+`attribute_provenance_evidence` / `attribute_provenance_sources`) følger samme kontrakt og:
+
+- `evidenceIds`/`sourceIds` normaliseres til koblingstabeller (FK mot `evidence_items` /
+  `source_snapshots`) og behandles som sett (dedupliseres). Domenets `id` brukes direkte –
+  ingen `*Record`-innpakning (se ADR 0018).
+- UUID-policy på `id`, `subjectId`, hver `evidenceId`, hver `sourceId` og (hvis satt)
+  `provenanceRunId` før DB. En smal `AttributeReferenceChecker`
+  (`evidenceExists`/`sourceSnapshotExists`/`provenanceRunExists`) sjekker at hver referanse finnes.
+- Zod-refinen «minst ett bevis eller én kilde» håndheves før DB. Skriving er **atomisk** via
+  transaksjonell RPC (`insert_attribute_provenance` / `upsert_attribute_provenance`).
+
 ### Gjenstår
 
-`attribute_provenance`, samt `provenanceRunId`-kobling inn i `Recipe`/`Ingredient`/`EvidenceItem`.
+`provenanceRunId`-kobling inn i `Recipe`/`Ingredient`/`EvidenceItem` (krever domeneendring).
 
 ## Status og avgrensninger
 
