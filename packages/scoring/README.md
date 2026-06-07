@@ -47,6 +47,22 @@ beregnet masse og estimert porsjonsmasse (`total / recipe.servings`), massedekni
 lagt i `caveats` som forklarende metadata, **ikke** skårbasis (verdien er fortsatt per 100 g).
 **Foreløpig heuristikk, ikke validert.** Detaljer: `docs/scoring/health-recipe-0.2.1.md`.
 
+## Per-porsjon-næringsmengder (faktabasert, ingen skår)
+
+`estimateRecipeNutrientsPerServing({ recipe, ingredientsById, evidenceByIngredientId })` summerer
+konkrete næringsmengder (gram) per porsjon – **ikke** en normalisert skår, ingen `Score`, ingen
+`basis = per_serving`, ingen terskler (se ADR 0021, strategi C):
+
+```
+bidragᵢ = (massGramsᵢ / 100) × evidenceValueᵢ     // per næringsstoff, per ingrediens
+per porsjon = Σ bidrag / recipe.servings
+```
+
+Bruker masselaget for gram og `EvidenceItem` per 100 g (`dimension: "health"`, `valueBasis:
+"per_100g"`) for `g_fiber`/`g_protein`/`g_salt`/`g_sugar`/`g_saturated_fat`. Kaster aldri: manglende
+masse senker `massCoverage` og listes i `unresolvedMassLines`; manglende bevis gir lavere
+`contributingLines`/`complete` per næringsstoff. Ufullstendig grunnlag merkes som delsum i `caveats`.
+
 ## Masseberegning (volum → masse)
 
 Et lite, **forklarbart** hjelpelag som gjør en oppskriftslinjes kanoniske mengde (g/ml) om til

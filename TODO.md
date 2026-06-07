@@ -73,6 +73,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       `per_serving` ikke er utskiftbare, hvorfor `value` ikke kan kopieres mellom basiser, og krav
       til en framtidig per-porsjon-skår. Beslutning: behold dagens forklarende modell inntil
       terskler/validering finnes. Kun dokumentasjon.
+- [x] **Per-porsjon-næringsmengder (faktabasert):** `estimateRecipeNutrientsPerServing` summerer
+      gram per porsjon (fiber/protein/salt/sukker/mettet fett) fra masselaget + `EvidenceItem` per
+      100 g, delt på `servings`. Ingen Score/normalisering (ADR 0021 strategi C); kaster ikke ved
+      manglende masse/bevis (delsum + caveats).
 
 ## Neste anbefalte oppgaver
 
@@ -104,9 +108,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] Oppskriftsaggregering for `health` (`health-recipe@0.2.1`, massevektet snitt av `health@0.2.0`,
       basis per_100g; delvis-dekning + dekningsbasert confidence; forklarende per-porsjon-
       massekontekst). Gjenstår: øvrige dimensjoner og kalibrering.
-- [ ] Egen `per_serving`-helseskår: semantikk avklart og bevisst utsatt i ADR 0021 (behold
-      forklarende porsjonsdata til terskler/valideringsgrunnlag finnes; egen formelversjon +
-      `dataVersion` med masse/servings + lav confidence ved manglende dekning når den lages).
+- [x] Faktabaserte per-porsjon-næringsmengder (`estimateRecipeNutrientsPerServing`, ADR 0021
+      strategi C): konkrete gram per porsjon for fiber/protein/salt/sukker/mettet fett, med
+      massedekning + delsum-merking. Ingen Score, ingen normalisering.
+- [ ] Egen `per_serving`-helseskår (normalisert): semantikk avklart og bevisst utsatt i ADR 0021
+      (krever terskler/valideringsgrunnlag; egen formelversjon + `dataVersion` med masse/servings +
+      lav confidence ved manglende dekning når den lages).
 - [ ] Definér `price` og `availability` (funksjoner finnes ikke ennå).
 - [x] Confidence fra dekning/kvalitet på bevis – innført i `health@0.1.0` (dekning × snitt av
       `EvidenceItem.confidence`); mønsteret skal gjenbrukes i øvrige formler.

@@ -1,0 +1,192 @@
+import { describe, expect, it } from "vitest";
+import { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
+import { estimateRecipeNutrientsPerServing } from "./index";
+
+const TS = "2026-06-01T00:00:00.000Z";
+
+const SOURCE = {
+  id: "src-1",
+  sourceType: "manual_entry",
+  title: "Testkilde (fixture)",
+  retrievedAt: TS,
+  retrievalMethod: "manual",
+  reliabilityTier: "unknown",
+};
+
+function ing(id: string, opts: { density?: number } = {}): Ingredient {
+  return Ingredient.parse({
+    id,
+    canonicalName: id,
+    slug: id,
+    category: "annet",
+    ...(opts.density !== undefined ? { densityGramPerMl: opts.density } : {}),
+    evidenceIds: [],
+    isExampleData: true,
+    createdAt: TS,
+    updatedAt: TS,
+  });
+}
+
+function nut(ingredientId: string, unit: string, value: number): EvidenceItem {
+  return EvidenceItem.parse({
+    id: `ev-${ingredientId}-${unit}`,
+    subjectType: "ingredient",
+    subjectId: ingredientId,
+    claim: `${unit} per 100 g`,
+    dimension: "health",
+    value,
+    valueUnit: unit,
+    valueBasis: "per_100g",
+    source: SOURCE,
+    confidence: 0.8,
+    retrievedAt: TS,
+  });
+}
+
+function line(
+  ingredientId: string,
+  canonicalUnit: "g" | "ml",
+  canonicalQuantity: number,
+): Record<string, unknown> {
+  return {
+    ingredientId,
+    displayQuantity: canonicalQuantity,
+    displayUnit: canonicalUnit,
+    canonicalQuantity,
+    canonicalUnit,
+    optional: false,
+  };
+}
+
+function recipeOf(lines: Record<string, unknown>[], servings = 2): Recipe {
+  return Recipe.parse({
+    id: "recipe-1",
+    title: "Testoppskrift",
+    slug: "testoppskrift",
+    servings,
+    ingredients: lines,
+    steps: ["Bland alt sammen."],
+    source: SOURCE,
+    isExampleData: true,
+    createdAt: TS,
+    updatedAt: TS,
+  });
+}
+
+function run(
+  lines: Record<string, unknown>[],
+  ingredients: Ingredient[],
+  evidence: EvidenceItem[],
+  servings = 2,
+) {
+  const ingredientsById = new Map(ingredients.map((i) => [i.id, i] as const));
+  const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
+  for (const e of evidence) {
+    const sid = e.subjectId ?? "";
+    const list = evidenceByIngredientId.get(sid) ?? [];
+    list.push(e);
+    evidenceByIngredientId.set(sid, list);
+  }
+  return estimateRecipeNutrientsPerServing({ recipe: recipeOf(lines, servings), ingredientsById, evidenceByIngredientId });
+}
+
+describe("estimateRecipeNutrientsPerServing", () => {
+  it("beregner per-porsjon fra per-100g-verdi", () => {
+    // 200 g × (2 g/100 g) = 4 g salt totalt; / 2 porsjoner = 2 g per porsjon.
+    const r = run([line("a", "g", 200)], [ing("a")], [nut("a", "g_salt", 2)], 2);
+    expect(r.nutrientsPerServing.g_salt?.gramsPerServing).toBeCloseTo(2, 6);
+    expect(r.nutrientsPerServing.g_salt?.contributingLines).toBe(1);
+    expect(r.nutrientsPerServing.g_salt?.complete).toBe(true);
+    expect(r.massCoverage).toBeCloseTo(1, 6);
+    expect(r.totalResolvedMassGrams).toBeCloseTo(200, 6);
+    expect(r.estimatedServingMassGrams).toBeCloseTo(100, 6);
+  });
+
+  it("summerer flere ingredienser", () => {
+    // a: 100 g × 1 = 1 g; b: 300 g × 2 = 6 g → 7 g totalt; / 2 = 3.5 g per porsjon.
+    const r = run(
+      [line("a", "g", 100), line("b", "g", 300)],
+      [ing("a"), ing("b")],
+      [nut("a", "g_salt", 1), nut("b", "g_salt", 2)],
+      2,
+    );
+    expect(r.nutrientsPerServing.g_salt?.gramsPerServing).toBeCloseTo(3.5, 6);
+    expect(r.nutrientsPerServing.g_salt?.contributingLines).toBe(2);
+    expect(r.nutrientsPerServing.g_salt?.complete).toBe(true);
+    expect(r.complete).toBe(false); // bare g_salt finnes; øvrige næringsstoff mangler
+  });
+
+  it("ml + tetthet inngår i massegrunnlaget", () => {
+    // 200 ml × 1.5 = 300 g; × (1 g/100 g) = 3 g; / 3 = 1 g per porsjon.
+    const r = run([line("a", "ml", 200)], [ing("a", { density: 1.5 })], [nut("a", "g_salt", 1)], 3);
+    expect(r.totalResolvedMassGrams).toBeCloseTo(300, 6);
+    expect(r.nutrientsPerServing.g_salt?.gramsPerServing).toBeCloseTo(1, 6);
+  });
+
+  it("servings påvirker per-porsjon-mengdene", () => {
+    const lines = [line("a", "g", 200)];
+    const ingredients = [ing("a")];
+    const evidence = [nut("a", "g_salt", 2)];
+    const two = run(lines, ingredients, evidence, 2); // 4 g / 2 = 2
+    const four = run(lines, ingredients, evidence, 4); // 4 g / 4 = 1
+    expect(two.nutrientsPerServing.g_salt?.gramsPerServing).toBeCloseTo(2, 6);
+    expect(four.nutrientsPerServing.g_salt?.gramsPerServing).toBeCloseTo(1, 6);
+  });
+
+  it("summerer flere næringsstoff (fiber/protein/salt)", () => {
+    const r = run(
+      [line("a", "g", 100)],
+      [ing("a")],
+      [nut("a", "g_fiber", 5), nut("a", "g_protein", 3), nut("a", "g_salt", 1)],
+      1,
+    );
+    expect(r.nutrientsPerServing.g_fiber?.gramsPerServing).toBeCloseTo(5, 6);
+    expect(r.nutrientsPerServing.g_protein?.gramsPerServing).toBeCloseTo(3, 6);
+    expect(r.nutrientsPerServing.g_salt?.gramsPerServing).toBeCloseTo(1, 6);
+  });
+
+  it("manglende masse gir ufullstendig output og caveat", () => {
+    // b er ml uten tetthet → uløst masse.
+    const r = run(
+      [line("a", "g", 100), line("b", "ml", 100)],
+      [ing("a"), ing("b")],
+      [nut("a", "g_salt", 2)],
+      2,
+    );
+    expect(r.complete).toBe(false);
+    expect(r.massCoverage).toBeCloseTo(0.5, 6);
+    expect(r.resolvedLines).toBe(1);
+    expect(r.unresolvedMassLines).toHaveLength(1);
+    expect(r.unresolvedMassLines[0]?.ingredientId).toBe("b");
+    expect(r.nutrientsPerServing.g_salt?.gramsPerServing).toBeCloseTo(1, 6); // bare a: 100/100*2 /2
+    expect(
+      r.caveats.some((c) => c.toLowerCase().includes("ufullstendig massegrunnlag")),
+    ).toBe(true);
+  });
+
+  it("manglende EvidenceItem gir ufullstendig næringsdekning uten å kaste", () => {
+    // a har salt-bevis, b har ingen bevis. Begge har masse.
+    const r = run(
+      [line("a", "g", 100), line("b", "g", 100)],
+      [ing("a"), ing("b")],
+      [nut("a", "g_salt", 2)],
+      2,
+    );
+    expect(r.resolvedLines).toBe(2);
+    expect(r.nutrientsPerServing.g_salt?.contributingLines).toBe(1);
+    expect(r.nutrientsPerServing.g_salt?.complete).toBe(false);
+    expect(r.nutrientsPerServing.g_sugar).toBeUndefined();
+    expect(r.caveats.some((c) => c.includes("g_salt") && c.toLowerCase().includes("delsum"))).toBe(
+      true,
+    );
+  });
+
+  it("kaster ikke når ingen linje får masse", () => {
+    const r = run([line("ukjent", "g", 100)], [], []);
+    expect(r.resolvedLines).toBe(0);
+    expect(r.totalResolvedMassGrams).toBe(0);
+    expect(r.nutrientsPerServing.g_salt).toBeUndefined();
+    expect(r.complete).toBe(false);
+    expect(r.caveats.some((c) => c.toLowerCase().includes("ingen linjer fikk masse"))).toBe(true);
+  });
+});
