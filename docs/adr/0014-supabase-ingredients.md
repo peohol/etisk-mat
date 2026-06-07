@@ -23,8 +23,9 @@ koblingstabell (`ingredient_evidence`), og `IngredientAlias.source` er et inneby
   og bevis-koblingene lagres i én transaksjon. Feiler en del (FK/CHECK/PK), rulles alt tilbake –
   vi etterlater aldri en publisert ingrediens uten gyldige bevis. `evidenceIds` dedupliseres som
   et sett (i repository-laget og i SQL).
-- **Sikkerhet:** funksjonene er `SECURITY INVOKER`, ment kun for server-side bruk via service-role;
-  `EXECUTE` er trukket fra `PUBLIC`, så anon/authenticated kan ikke kalle dem.
+- **Sikkerhet:** funksjonene er `SECURITY INVOKER`, ment kun for server-side bruk. `EXECUTE` er
+  trukket fra `PUBLIC` (verken anon eller authenticated kan kalle dem) og gitt **eksplisitt** til
+  `service_role` (server-side via repository-laget).
 - **Alias-kilde:** `toIngredientAliasRow` lagrer `source_snapshot_id = source?.id`; det
   innebygde source-objektet lagres ikke i alias-raden. Ved lesing rekonstrueres kilden fra
   `source_snapshots` (samme mønster som EvidenceItem).

@@ -34,3 +34,6 @@ Lim inn innholdet i migrasjonsfilene under `migrations/` (i tidsstemplet rekkef�
 
 - Tabellen har RLS aktivert uten policyer ⇒ kun **service-role** (server-side) har tilgang.
 - Service-role-nøkkelen skal kun brukes server-side i repository-laget, aldri i klientkode.
+- RPC-funksjonene (`*_ingredient_with_evidence`) er server-only: `EXECUTE` er trukket fra `PUBLIC`
+  (verken anon eller authenticated kan kalle dem) og gitt eksplisitt til `service_role`. De skal
+  kun kalles server-side via repository-laget.

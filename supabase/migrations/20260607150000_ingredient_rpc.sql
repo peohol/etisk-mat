@@ -6,7 +6,8 @@
 -- evidenceIds behandles som et sett (SELECT DISTINCT) – duplikater har ingen domeneverdi.
 --
 -- Sikkerhet: SECURITY INVOKER. Ment KUN for server-side bruk via service-role (som omgår RLS).
--- EXECUTE trekkes tilbake fra PUBLIC, slik at anon/authenticated ikke kan kalle funksjonene.
+-- EXECUTE trekkes tilbake fra PUBLIC (verken anon eller authenticated kan kalle funksjonene)
+-- og gis eksplisitt til service_role for server-side bruk via repository-laget.
 
 create or replace function insert_ingredient_with_evidence(ingredient jsonb, evidence_ids uuid[])
 returns void
@@ -83,3 +84,7 @@ $$;
 
 revoke execute on function insert_ingredient_with_evidence(jsonb, uuid[]) from public;
 revoke execute on function upsert_ingredient_with_evidence(jsonb, uuid[]) from public;
+
+-- Gi service_role (server-side) lov til å kalle funksjonene. anon/authenticated får IKKE EXECUTE.
+grant execute on function insert_ingredient_with_evidence(jsonb, uuid[]) to service_role;
+grant execute on function upsert_ingredient_with_evidence(jsonb, uuid[]) to service_role;
