@@ -23,9 +23,15 @@ export type RetrievalMethod = z.infer<typeof RetrievalMethod>;
 /**
  * Provenance for en oppskrift, ingrediens eller vurdering.
  * Ikke-forhandlelig: ingenting publiseres uten en SourceMetadata.
+ *
+ * Ny data bør referere til en SourceRecord via `sourceRecordId` (kilderegisteret),
+ * mens SourceMetadata fortsatt bærer snapshot-spesifikke felter som `retrievedAt`,
+ * `snapshotHash` og `sourceVersion`.
  */
 export const SourceMetadata = z.object({
   id: Id,
+  /** Valgfri referanse til en SourceRecord i kilderegisteret. */
+  sourceRecordId: Id.optional(),
   sourceType: SourceType,
   title: z.string().min(1),
   url: z.string().url().optional(),
@@ -45,3 +51,75 @@ export const SourceMetadata = z.object({
   notes: z.string().optional(),
 });
 export type SourceMetadata = z.infer<typeof SourceMetadata>;
+
+/** Hvor langt en kilde er vurdert for bruk. */
+export const SourceApprovalStatus = z.enum(["candidate", "approved", "restricted", "rejected"]);
+export type SourceApprovalStatus = z.infer<typeof SourceApprovalStatus>;
+
+/** Hva kilden er tillatt brukt til (rettighets-/lisensmessig). */
+export const SourceAllowedUse = z.enum([
+  "full",
+  "reference_only",
+  "metadata_only",
+  "restricted",
+  "unknown",
+]);
+export type SourceAllowedUse = z.infer<typeof SourceAllowedUse>;
+
+/** Datatyper/dimensjoner en kilde kan brukes for. */
+export const SourceDimension = z.enum([
+  "recipe",
+  "nutrition",
+  "price",
+  "environment",
+  "animal_welfare",
+  "scoring_methodology",
+]);
+export type SourceDimension = z.infer<typeof SourceDimension>;
+
+/** Hvor ofte kilden oppdateres. */
+export const UpdateCadence = z.enum(["static", "periodic", "continuous", "unknown"]);
+export type UpdateCadence = z.infer<typeof UpdateCadence>;
+
+/**
+ * Registeroppføring for en kilde. Andre entiteter refererer til denne via
+ * `SourceMetadata.sourceRecordId`. Registeret er kjernen i en eksplisitt kildepolicy.
+ *
+ * Invariant: en kilde kan bare være `approved` når lisens og tillatt bruk faktisk er
+ * vurdert (lisens satt, `allowedUse` ulik `unknown`, og minst én tillatt dimensjon).
+ * Kandidatkilder skal IKKE markeres som godkjent før dette er gjort.
+ */
+export const SourceRecord = z
+  .object({
+    id: Id,
+    title: z.string().min(1),
+    sourceType: SourceType,
+    publisher: z.string().min(1).optional(),
+    url: z.string().url().optional(),
+    license: z.string().min(1).optional(),
+    sourceVersion: z.string().min(1).optional(),
+    reliabilityTier: SourceReliabilityTier.default("unknown"),
+    /** Vurderingsstatus. Standard er kandidat – ikke godkjent. */
+    approvalStatus: SourceApprovalStatus.default("candidate"),
+    /** Tillatt bruk. Standard `unknown` til rettigheter er vurdert. */
+    allowedUse: SourceAllowedUse.default("unknown"),
+    allowedForDimensions: z.array(SourceDimension).default([]),
+    retrievalMethodsAllowed: z.array(RetrievalMethod).default([]),
+    updateCadence: UpdateCadence.default("unknown"),
+    notes: z.string().optional(),
+    createdAt: IsoDateTime,
+    updatedAt: IsoDateTime,
+  })
+  .refine(
+    (record) =>
+      record.approvalStatus !== "approved" ||
+      (record.license !== undefined &&
+        record.allowedUse !== "unknown" &&
+        record.allowedForDimensions.length > 0),
+    {
+      message:
+        "En 'approved' kilde må ha lisens, en konkret allowedUse (ikke 'unknown') og minst én tillatt dimensjon.",
+      path: ["approvalStatus"],
+    },
+  );
+export type SourceRecord = z.infer<typeof SourceRecord>;

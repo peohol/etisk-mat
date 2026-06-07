@@ -26,17 +26,45 @@ Den er bevisst streng i v1.
 Påkrevd: `id`, `sourceType`, `title`, `retrievedAt`.
 Anbefalt der relevant: `url`, `publisher`, `authors`, `publishedAt`, `license`, `notes`.
 
-## Kandidatkilder (ikke integrert ennå)
+## Kilderegister (`SourceRecord`)
 
-Følgende er **kandidater** for godkjente kilder. De er **ikke** integrert, og bruk krever
-lisens-/vilkårsavklaring per kilde før de tas i bruk. Inntil en kilde er eksplisitt
-godkjent, skal agenter ikke bruke den.
+Før reell datainnhenting skal kilder registreres som `SourceRecord`. Andre entiteter
+refererer til registeret via `SourceMetadata.sourceRecordId`, mens `SourceMetadata`
+fortsatt bærer snapshot-spesifikke felter (`retrievedAt`, `snapshotHash`, `sourceVersion`).
 
-- **Matvaretabellen** (norsk matvaredatabase) – næringsinnhold (dimensjon: helse).
-- **Helsedirektoratets kostråd** – offisielle retningslinjer (dimensjon: helse).
-- **Fagfellevurderte livsløpsanalyser (LCA)** – miljøtall som kg CO2e (dimensjon: miljø).
+En `SourceRecord` bærer blant annet `approvalStatus`, `allowedUse`, `allowedForDimensions`,
+`reliabilityTier`, `retrievalMethodsAllowed` og `updateCadence`.
 
-Hver kilde får en `reliabilityTier` (high/medium/low/unknown) som inngår i confidence.
+### Vurderingsstatus (`approvalStatus`)
+
+- `candidate` – identifisert, men lisens/bruksrett er ikke vurdert. **Skal ikke brukes.**
+- `approved` – lisens og tillatt bruk er vurdert og godkjent. Kun disse kan brukes til reell
+  data. Krever lisens, konkret `allowedUse` (ikke `unknown`) og minst én tillatt dimensjon.
+- `restricted` – kan brukes, men med begrensninger beskrevet i `notes`/`allowedUse`.
+- `rejected` – vurdert og forkastet (f.eks. opphavsrett eller kvalitet).
+
+Det er en teknisk invariant i domeneskjemaet at en kilde ikke kan settes til `approved` uten
+lisens, konkret `allowedUse` og minst én tillatt dimensjon.
+
+## Kandidatkilder (status: candidate – IKKE godkjent)
+
+Listen under er en **foreløpig, manuell** oversikt for vurdering. Ingenting her er godkjent,
+integrert eller hentet inn. Lisens og bruksrett er **ikke** vurdert, og ingen crawling skjer.
+Hver kilde må gjennom `SourceRecord`-vurdering før eventuell bruk.
+
+| Kilde | Dimensjon | Foreslått status | Merknad (lisens ikke vurdert) |
+| --- | --- | --- | --- |
+| Matvaretabellen (Mattilsynet/Helsedirektoratet/UiO) | nutrition | candidate | Offisiell norsk matvaredatabase |
+| Helsedirektoratets kostråd | scoring_methodology | candidate | Offisielle norske kostholdsråd |
+| SSB – konsumprisindeks for matvarer | price | candidate | Aggregerte prisindekser, ikke butikkpriser |
+| Dagligvarekjeders prisdata | price | restricted | Krever eksplisitt avtale/tillatelse |
+| Fagfellevurderte LCA-studier for matvarer | environment | candidate | Klimatall (kg CO2e), vann-/arealbruk |
+| CONCITO – Den Store Klimadatabase (DK) | environment | candidate | Dansk; relevans og lisens må vurderes |
+| Mattilsynet (regelverk/tilsyn) | animal_welfare | candidate | Offentlig myndighetskilde |
+| Dyrevelferdsmerking/sertifiseringsordninger | animal_welfare | candidate | Vilkår per ordning |
+| Oppskriftsnettsteder, kokebøker, matblogger | recipe | restricted | Opphavsrettsbeskyttet; krever manuell lisensvurdering |
+
+`reliabilityTier` (high/medium/low/unknown) settes per kilde ved vurdering og inngår i confidence.
 
 ## Innhenting i v1
 
@@ -46,7 +74,7 @@ Hver kilde får en `reliabilityTier` (high/medium/low/unknown) som inngår i con
 
 ## Agentregler
 
-- Agenter får en eksplisitt liste over godkjente kilder og skal kun bruke disse.
+- Agenter skal kun bruke kilder registrert som `SourceRecord` med `approvalStatus = approved`.
 - Hver påstand knyttes til en `EvidenceItem` med kilde og confidence.
 - Agenter skal ikke finne på kilder eller fakta. Mangler kilde, skal påstanden utelates.
 

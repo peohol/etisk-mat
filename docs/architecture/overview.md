@@ -43,7 +43,9 @@ Orkestrering er tenkt kjørt som Inngest-workflows i `apps/worker`.
 
 Vi skiller mellom to former for provenance:
 
-- **Kilde-provenance** (`SourceMetadata`, `EvidenceItem`): hvor data kommer fra.
+- **Kilde-provenance** (`SourceRecord`, `SourceMetadata`, `EvidenceItem`): hvor data kommer
+  fra. `SourceRecord` er kilderegisteret med godkjenningsstatus; `SourceMetadata` peker til
+  det via `sourceRecordId` og bærer snapshot-spesifikke felter.
 - **Pipeline-provenance** (`ProvenanceRun`, `AgentStep`, `AgentOutput`,
   `PromptVersionRef`, `ModelRef`, `InputSnapshotRef`): hvilken agent/prosess som
   produserte, tolket eller transformerte data.
@@ -74,6 +76,7 @@ Modellene er rene datakontrakter i v1: ingen database og ingen modell-API. Å kn
 - Domenemodeller endres kun i `packages/domain`.
 - Ingen lagring uten validering mot et domeneskjema.
 - Ingen publisering uten `SourceMetadata`.
+- Reell datainnhenting krever en `SourceRecord` med `approvalStatus = approved`.
 - Skåringsformler er versjonerte; oppskriftsskår beregnes fra grunndata.
 - Visningsenheter: `g`, `ml`, `ts`, `ss`, `stk`; intern beregning på kanoniske enheter (g/ml). Mengdekonsistens valideres der et deterministisk grunnlag finnes.
 
