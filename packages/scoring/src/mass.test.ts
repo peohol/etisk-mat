@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
 import {
   estimateRecipeTotalMassGrams,
+  estimateServingMassGrams,
   resolveIngredientMassGrams,
   resolveRecipeIngredientMasses,
 } from "./index";
@@ -38,12 +39,12 @@ function makeLine(
   };
 }
 
-function makeRecipe(lines: RecipeIngredient[]): Recipe {
+function makeRecipe(lines: RecipeIngredient[], servings = 2): Recipe {
   return {
     id: "recipe-1",
     title: "Testoppskrift",
     slug: "testoppskrift",
-    servings: 2,
+    servings,
     ingredients: lines,
     steps: ["Bland alt sammen."],
     source: {
@@ -148,5 +149,45 @@ describe("estimateRecipeTotalMassGrams", () => {
     expect(estimate.unresolved).toHaveLength(1);
     expect(estimate.unresolved[0]?.ingredientId).toBe("c");
     expect(estimate.unresolved[0]?.reason).toBe("missing_density");
+  });
+});
+
+describe("estimateServingMassGrams", () => {
+  it("total masse / servings gir riktig porsjonsmasse", () => {
+    const recipe = makeRecipe([makeLine("a", "g", 100), makeLine("b", "g", 100)], 4);
+    const byId = new Map<string, Ingredient>([
+      ["a", makeIngredient("a")],
+      ["b", makeIngredient("b")],
+    ]);
+    const est = estimateServingMassGrams(recipe, byId);
+    expect(est.totalResolvedMassGrams).toBeCloseTo(200, 6);
+    expect(est.servings).toBe(4);
+    expect(est.estimatedServingMassGrams).toBeCloseTo(50, 6); // 200 / 4
+    expect(est.massCoverage).toBeCloseTo(1, 6);
+    expect(est.complete).toBe(true);
+    expect(est.unresolvedMassLines).toHaveLength(0);
+  });
+
+  it("ml + tetthet inngår i porsjonsmassen", () => {
+    const recipe = makeRecipe([makeLine("a", "ml", 200)], 2);
+    const byId = new Map<string, Ingredient>([["a", makeIngredient("a", 1.5)]]); // 200*1.5 = 300 g
+    const est = estimateServingMassGrams(recipe, byId);
+    expect(est.totalResolvedMassGrams).toBeCloseTo(300, 6);
+    expect(est.estimatedServingMassGrams).toBeCloseTo(150, 6); // 300 / 2
+  });
+
+  it("uløst linje gir ufullstendig porsjonsmasse (delsum) og lavere dekning", () => {
+    const recipe = makeRecipe([makeLine("a", "g", 100), makeLine("b", "ml", 100)], 2);
+    const byId = new Map<string, Ingredient>([
+      ["a", makeIngredient("a")],
+      ["b", makeIngredient("b")], // ml uten tetthet → uløst
+    ]);
+    const est = estimateServingMassGrams(recipe, byId);
+    expect(est.complete).toBe(false);
+    expect(est.totalResolvedMassGrams).toBeCloseTo(100, 6); // bare a
+    expect(est.estimatedServingMassGrams).toBeCloseTo(50, 6); // 100 / 2 (delsum)
+    expect(est.massCoverage).toBeCloseTo(0.5, 6);
+    expect(est.unresolvedMassLines).toHaveLength(1);
+    expect(est.unresolvedMassLines[0]?.reason).toBe("missing_density");
   });
 });

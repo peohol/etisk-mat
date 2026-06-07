@@ -55,6 +55,18 @@ En `Score`: `subjectType="recipe"`, `dimension="health"`, `basis="per_100g"`,
 `isExampleData` (true hvis oppskriften eller en ingrediens er eksempeldata), og `explanation` med
 massevektede ingrediensbidrag, uløste linjer og forbehold.
 
+## Per-porsjon-masse (forklarende kontekst)
+
+`estimateServingMassGrams(recipe, ingredientsById)` gir strukturert kontekst:
+`totalResolvedMassGrams`, `estimatedServingMassGrams = totalResolvedMassGrams / recipe.servings`,
+`servings`, `massCoverage` (løste/totalt linjer) og `unresolvedMassLines`. `recipeHealthScore`
+legger dette inn i `explanation.caveats` (lesbart).
+
+**VIKTIG:** dette er FORKLARENDE metadata, ikke skårbasisen. Skåreverdien er fortsatt et massevektet
+per-100g-snitt; per-porsjon-massen endrer verken `value`, `confidence` eller `basis`. Ved
+ufullstendig massedekning er porsjonsmassen en **delsum** (kun løste linjer) og merkes som
+ufullstendig i `caveats`.
+
 ## Begrensninger
 
 - Heuristisk – ikke validert. Samme variabelsett som `health@0.2.0`.

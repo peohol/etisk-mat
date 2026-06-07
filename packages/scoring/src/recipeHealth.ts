@@ -1,7 +1,11 @@
 import { Score, type EvidenceItem, type Ingredient, type Recipe, type ScoreExplanation } from "@etisk-mat/domain";
 import { FORMULA_VERSIONS } from "./versions";
 import { healthScore } from "./health";
-import { resolveIngredientMassGrams, type MassResolutionReason } from "./mass";
+import {
+  estimateServingMassGrams,
+  resolveIngredientMassGrams,
+  type MassResolutionReason,
+} from "./mass";
 
 /**
  * Massevektet oppskriftsaggregering av `health@0.2.0` (`health-recipe@0.2.0`).
@@ -17,6 +21,10 @@ import { resolveIngredientMassGrams, type MassResolutionReason } from "./mass";
  *
  * Basis: `per_100g` – verdien er et massevektet snitt av ingrediensenes per-100g-helseskår, altså
  * en intensiv «per 100 g av oppskriftens samlede masse»-verdi (ikke en ekstensiv total).
+ *
+ * Per-porsjon: forklaringen inkluderer per-porsjon-massekontekst (total beregnet masse, estimert
+ * porsjonsmasse = total / `servings`, og massedekning) som CAVEATS via `estimateServingMassGrams`.
+ * Dette er forklarende metadata, IKKE skårbasisen – selve verdien er fortsatt per 100 g.
  */
 
 const RECIPE_BASELINE = 50;
@@ -149,6 +157,23 @@ export function recipeHealthScore(
   }
   if (anyExampleData) {
     caveats.push("Eksempeldata – ikke en reell vurdering.");
+  }
+
+  // Forklarende per-porsjon-massekontekst (IKKE skårbasis – verdien er fortsatt per 100 g).
+  const servingMass = estimateServingMassGrams(recipe, ingredientsById);
+  caveats.push(
+    `Total beregnet masse: ${servingMass.totalResolvedMassGrams.toFixed(1)} g over ` +
+      `${servingMass.resolvedLines}/${servingMass.totalLines} linjer ` +
+      `(massedekning ${(servingMass.massCoverage * 100).toFixed(0)} %).`,
+  );
+  caveats.push(
+    `Estimert porsjonsmasse: ${servingMass.estimatedServingMassGrams.toFixed(1)} g per porsjon ` +
+      `(${servingMass.servings} porsjon(er)), basert på løst massegrunnlag – ikke skårbasis.`,
+  );
+  if (!servingMass.complete) {
+    caveats.push(
+      `Porsjonsmassen er ufullstendig: ${servingMass.unresolvedMassLines.length} linje(r) mangler masse.`,
+    );
   }
 
   const explanation: ScoreExplanation = {
