@@ -1,0 +1,366 @@
+# Database-/persistensdesign (forslag)
+
+> **Status:** Dette er et **forslag**, ikke kjørbare migrations. Ingen database er koblet
+> til, ingen Supabase-klient finnes, og ingen env-verdier er lagt inn. Se ADR 0011.
+
+Målet er å beskrive hvordan domenemodellene (`packages/domain`) skal mappes til
+Postgres/Supabase, slik at vi kan implementere persistens i Fase 8B uten å gjette på
+strukturen.
+
+## Prinsipper
+
+1. **Zod er kilde til sannhet.** Tabellene speiler domeneskjemaene. Når domenet endres,
+   oppdateres skjemaforslaget her. Repository-laget validerer mot Zod før innskriving.
+2. **Validering før lagring.** All skriving går via repository-laget (se
+   `packages/repository`). Ingen direkte `insert`/`update` utenom dette laget.
+3. **UUID i produksjon.** Primærnøkler er `uuid`. Lesbare fixture-ID-er lagres ikke i
+   produksjonstabeller (se ADR 0009 og `idMeetsPolicy`).
+4. **Enums som `text` + `CHECK`.** Vi speiler Zod-enums med `CHECK`-constraints framfor
+   native Postgres-enums, slik at vokabular kan utvides uten tunge migrations. Zod forblir
+   autoritativ.
+5. **JSONB for innebygde strukturer.** Sammensatte felter uten egen tabell (f.eks.
+   `ScoreExplanation`, `PromptVersionRef`) lagres som `jsonb`.
+6. **Invarianter speiles der det er praktisk.** Enkle invarianter blir `CHECK`; invarianter
+   som spenner over flere tabeller håndheves i repository-laget (dokumentert per tabell).
+
+## Konvensjoner
+
+- `id uuid primary key` med mindre annet er nevnt.
+- `created_at`/`updated_at`/`*_at` er `timestamptz`.
+- Tallverdier: `double precision` (kan strammes til `numeric` ved behov).
+- Referansetabeller (`*_id uuid references ...`) der integritet er klar.
+- Polymorfe referanser (`subject_type` + `subject_id`) har **ingen** hard FK; integritet
+  håndheves i repository-laget.
+
+## Tabeller
+
+### source_records
+Speiler `SourceRecord` (kilderegisteret).
+
+```sql
+create table source_records (
+  id uuid primary key,
+  title text not null,
+  source_type text not null
+    check (source_type in ('scientific_publication','database','official_guideline','manufacturer','manual_entry','other')),
+  publisher text,
+  url text,
+  license text,
+  source_version text,
+  reliability_tier text not null default 'unknown'
+    check (reliability_tier in ('high','medium','low','unknown')),
+  approval_status text not null default 'candidate'
+    check (approval_status in ('candidate','approved','restricted','rejected')),
+  allowed_use text not null default 'unknown'
+    check (allowed_use in ('full','reference_only','metadata_only','restricted','unknown')),
+  allowed_for_dimensions text[] not null default '{}',
+  retrieval_methods_allowed text[] not null default '{}',
+  update_cadence text not null default 'unknown'
+    check (update_cadence in ('static','periodic','continuous','unknown')),
+  notes text,
+  created_at timestamptz not null,
+  updated_at timestamptz not null,
+  -- Speiler Zod-refine: approved krever lisens + konkret allowedUse + minst én dimensjon.
+  constraint source_records_approved_requires_assessment check (
+    approval_status <> 'approved'
+    or (license is not null and allowed_use <> 'unknown' and array_length(allowed_for_dimensions, 1) >= 1)
+  )
+);
+```
+
+### source_snapshots
+Speiler `SourceMetadata` (snapshot-spesifikk provenance). I domenet er denne innebygd i
+oppskrifter/bevis; i databasen normaliseres den til egne rader, og andre tabeller refererer
+via `source_snapshot_id`.
+
+```sql
+create table source_snapshots (
+  id uuid primary key,
+  source_record_id uuid references source_records(id),
+  source_type text not null
+    check (source_type in ('scientific_publication','database','official_guideline','manufacturer','manual_entry','other')),
+  title text not null,
+  url text,
+  publisher text,
+  authors text[],
+  published_at date,
+  retrieved_at timestamptz not null,
+  retrieval_method text not null default 'manual'
+    check (retrieval_method in ('manual','api','file_import','other')),
+  reliability_tier text not null default 'unknown'
+    check (reliability_tier in ('high','medium','low','unknown')),
+  source_version text,
+  snapshot_hash text,
+  license text,
+  notes text
+);
+```
+
+### evidence_items
+Speiler `EvidenceItem`. `subject_*` er polymorf.
+
+```sql
+create table evidence_items (
+  id uuid primary key,
+  subject_type text check (subject_type in ('ingredient','recipe')),
+  subject_id uuid,
+  claim text not null,
+  dimension text
+    check (dimension in ('health','environment','welfare','ethics','price','availability','hedonism')),
+  value double precision,
+  value_unit text
+    check (value_unit in ('g','mg','µg','kcal','kJ','g_protein','g_fat','g_carbohydrate','g_fiber','g_salt','kg_co2e','l_water','m2_land','nok','unknown')),
+  value_unit_text text,
+  value_basis text
+    check (value_basis in ('per_100g','per_kg','per_serving','per_item','absolute')),
+  source_snapshot_id uuid not null references source_snapshots(id),
+  confidence double precision not null check (confidence between 0 and 1),
+  retrieved_at timestamptz not null,
+  notes text,
+  -- Speiler Zod-refine: tallbevis krever enhet og grunnlag.
+  constraint evidence_items_value_requires_unit_basis check (
+    value is null or (value_unit is not null and value_basis is not null)
+  )
+);
+```
+
+### provenance_runs
+Speiler `ProvenanceRun`. `steps`/`outputs` normaliseres til egne tabeller (under).
+`promptVersion`/`modelRef`/`inputSnapshot` lagres som `jsonb` (små referanseobjekter).
+
+```sql
+create table provenance_runs (
+  id uuid primary key,
+  run_type text not null
+    check (run_type in ('recipe_import','recipe_standardization','ingredient_extraction','evidence_review','scoring')),
+  status text not null default 'draft'
+    check (status in ('draft','succeeded','failed','needs_review')),
+  created_by text not null check (created_by in ('human','agent','system')),
+  started_at timestamptz not null,
+  completed_at timestamptz,
+  prompt_version jsonb,
+  model_ref jsonb,
+  input_hash text,
+  output_hash text,
+  input_snapshot jsonb,
+  source_ids uuid[] not null default '{}',
+  evidence_ids uuid[] not null default '{}',
+  confidence double precision check (confidence between 0 and 1),
+  errors text[] not null default '{}',
+  warnings text[] not null default '{}',
+  notes text,
+  -- Speiler Zod-refine: succeeded krever outputHash.
+  constraint provenance_runs_succeeded_requires_output_hash check (
+    status <> 'succeeded' or output_hash is not null
+  )
+);
+```
+
+### agent_steps
+Speiler `AgentStep` (delsteg i en kjøring). `step_order` bevarer rekkefølge.
+
+```sql
+create table agent_steps (
+  id uuid primary key,
+  provenance_run_id uuid not null references provenance_runs(id) on delete cascade,
+  step_type text not null
+    check (step_type in ('source_review','extraction','translation','unit_conversion','validation','scoring','critique')),
+  status text not null default 'pending'
+    check (status in ('pending','succeeded','failed','skipped','needs_review')),
+  started_at timestamptz,
+  completed_at timestamptz,
+  input jsonb,
+  confidence double precision check (confidence between 0 and 1),
+  errors text[] not null default '{}',
+  warnings text[] not null default '{}',
+  notes text,
+  step_order int
+);
+```
+
+### agent_outputs
+Speiler `AgentOutput`. Domenet har ingen egen `id`; databasen legger til en surrogatnøkkel.
+Output kan høre til en kjøring og/eller et delsteg.
+
+```sql
+create table agent_outputs (
+  id uuid primary key,
+  provenance_run_id uuid references provenance_runs(id) on delete cascade,
+  agent_step_id uuid references agent_steps(id) on delete cascade,
+  schema_name text not null,
+  schema_version text not null,
+  validated boolean not null default false,
+  validation_errors text[] not null default '{}',
+  output_hash text,
+  stored_entity_ids uuid[] not null default '{}',
+  -- Speiler Zod-refine: lagrede entiteter krever validated = true.
+  constraint agent_outputs_stored_requires_validated check (
+    array_length(stored_entity_ids, 1) is null or validated = true
+  ),
+  constraint agent_outputs_belongs_to_run_or_step check (
+    provenance_run_id is not null or agent_step_id is not null
+  )
+);
+```
+
+### ingredients
+Speiler `Ingredient`. `evidenceIds` modelleres som koblingstabell (under) for integritet;
+"publisert krever bevis" håndheves i repository-laget (spenner over tabeller).
+
+```sql
+create table ingredients (
+  id uuid primary key,
+  canonical_name text not null,
+  slug text not null unique,
+  category text not null
+    check (category in ('korn','grønnsak','frukt','belgfrukt','nøtter_frø','meieri','kjøtt','fisk_skalldyr','egg','fett_olje','krydder_urter','annet')),
+  density_gram_per_ml double precision check (density_gram_per_ml > 0),
+  gram_per_piece double precision check (gram_per_piece > 0),
+  description text,
+  status text not null default 'draft' check (status in ('draft','needs_review','published')),
+  is_example_data boolean not null default false,
+  created_at timestamptz not null,
+  updated_at timestamptz not null,
+  constraint ingredients_published_not_example check (status <> 'published' or is_example_data = false)
+);
+
+create table ingredient_evidence (
+  ingredient_id uuid not null references ingredients(id) on delete cascade,
+  evidence_id uuid not null references evidence_items(id) on delete cascade,
+  primary key (ingredient_id, evidence_id)
+);
+```
+
+### ingredient_aliases
+Speiler `IngredientAlias`.
+
+```sql
+create table ingredient_aliases (
+  id uuid primary key,
+  ingredient_id uuid not null references ingredients(id) on delete cascade,
+  alias text not null,
+  locale text not null default 'nb-NO',
+  source_snapshot_id uuid references source_snapshots(id)
+);
+```
+
+### recipes
+Speiler `Recipe`. `source` er påkrevd → `source_snapshot_id not null`. `ingredients`/`scores`
+er egne tabeller (under).
+
+```sql
+create table recipes (
+  id uuid primary key,
+  title text not null,
+  slug text not null unique,
+  description text,
+  servings int not null check (servings > 0),
+  source_snapshot_id uuid not null references source_snapshots(id),
+  status text not null default 'draft' check (status in ('draft','needs_review','published')),
+  is_example_data boolean not null default false,
+  tags text[] not null default '{}',
+  created_at timestamptz not null,
+  updated_at timestamptz not null,
+  constraint recipes_published_not_example check (status <> 'published' or is_example_data = false)
+);
+```
+
+### recipe_ingredients
+Speiler `RecipeIngredient`. Mengdekonsistens (g/ml/ts/ss) håndheves i repository/Zod, ikke
+som `CHECK` (krever omregningslogikk).
+
+```sql
+create table recipe_ingredients (
+  id uuid primary key,
+  recipe_id uuid not null references recipes(id) on delete cascade,
+  ingredient_id uuid not null references ingredients(id),
+  display_quantity double precision not null check (display_quantity > 0),
+  display_unit text not null check (display_unit in ('g','ml','ts','ss','stk')),
+  canonical_quantity double precision not null check (canonical_quantity > 0),
+  canonical_unit text not null check (canonical_unit in ('g','ml')),
+  note text,
+  optional boolean not null default false,
+  position int
+);
+```
+
+### scores
+Speiler `Score`. Domenet har ingen egen `id` → databasen legger til surrogatnøkkel.
+`subject_*` er polymorf. `explanation` lagres som `jsonb`.
+
+```sql
+create table scores (
+  id uuid primary key,
+  subject_type text not null check (subject_type in ('ingredient','recipe')),
+  subject_id uuid not null,
+  dimension text not null
+    check (dimension in ('health','environment','welfare','ethics','price','availability','hedonism')),
+  basis text not null default 'unspecified'
+    check (basis in ('per_serving','per_100g','total','unspecified')),
+  value double precision not null check (value between 0 and 100),
+  confidence double precision not null check (confidence between 0 and 1),
+  formula_version text not null,
+  data_version text,
+  computed_at timestamptz not null,
+  explanation jsonb not null,
+  is_example_data boolean not null default false
+);
+```
+
+### attribute_provenance
+Speiler `AttributeProvenance`.
+
+```sql
+create table attribute_provenance (
+  id uuid primary key,
+  subject_type text not null check (subject_type in ('ingredient','recipe')),
+  subject_id uuid not null,
+  attribute text not null,
+  value double precision,
+  value_unit text,
+  evidence_ids uuid[] not null default '{}',
+  source_ids uuid[] not null default '{}',
+  confidence double precision not null check (confidence between 0 and 1),
+  provenance_run_id uuid references provenance_runs(id),
+  created_at timestamptz not null,
+  notes text,
+  -- Speiler Zod-refine: minst ett bevis eller én kilde.
+  constraint attribute_provenance_requires_backing check (
+    array_length(evidence_ids, 1) >= 1 or array_length(source_ids, 1) >= 1
+  )
+);
+```
+
+## Indekser (foreslått)
+
+- Unike: `ingredients.slug`, `recipes.slug`.
+- FK-indekser: `recipe_ingredients(recipe_id)`, `agent_steps(provenance_run_id)`,
+  `agent_outputs(provenance_run_id)`, `ingredient_aliases(ingredient_id)`, m.fl.
+- Polymorfe oppslag: `scores(subject_type, subject_id)`,
+  `evidence_items(subject_type, subject_id)`, `attribute_provenance(subject_type, subject_id)`.
+
+## Hvordan repository-laget håndhever kontraktene
+
+- **Valider mot Zod** (`unknown` → domenetype) før enhver `insert`/`update`.
+- **Krev UUID** for produksjonslagring (`idMeetsPolicy` + `DEFAULT_PRODUCTION_POLICY`);
+  fixture-ID-er avvises i produksjonskontekst.
+- **Referansesjekker** (`ReferenceValidationPolicy`) før lagring:
+  - `source_snapshot_id`/`sourceRecordId` finnes, og referert `SourceRecord` har
+    `approval_status = 'approved'`.
+  - `provenance_run_id` finnes når satt.
+- **Returner validerte domenetyper** (samme kontrakt som `InMemoryRepository`).
+- **Ingen direkte databasebruk** utenom repository-laget.
+
+## Åpne beslutninger (før Fase 8B)
+
+- **Referanselister:** koblingstabeller vs. `uuid[]` for `evidence_ids`/`source_ids`
+  (integritet vs. enkelhet). Forslaget bruker koblingstabell for ingrediens↔bevis og
+  `uuid[]` for løsere lister.
+- **Polymorfe FK-er:** `subject_type/subject_id` uten hard FK – vurder evt. delte
+  partielle FK-er eller egne kolonner per type.
+- **Enum-håndtering:** `text` + `CHECK` nå; vurder generering av `CHECK` fra Zod for å unngå
+  drift.
+- **`numeric` vs `double precision`** for nærings-/miljøtall (presisjon).
+- **Row Level Security (RLS)** i Supabase: policyer defineres i 8B.
+- **Migrasjonsverktøy:** Supabase migrations vs. annet – velges i 8B.
+- **Sletting/versjonering:** soft delete? historikk på skårer?

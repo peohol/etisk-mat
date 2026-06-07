@@ -84,5 +84,7 @@ Modellene er rene datakontrakter i v1: ingen database og ingen modell-API. Å kn
 
 ## Bevisst utelatt i v1
 
-Database, auth, faktisk Inngest-kjøring, datainnhenting, reelle skåringsformler, søk,
-bilder og deploy-konfigurasjon. Se `TODO.md`.
+Database-/Supabase-tilkobling, auth, faktisk Inngest-kjøring, datainnhenting, reelle
+skåringsformler, søk, bilder og deploy-konfigurasjon. Se `TODO.md`. Persistensdesignet
+(Postgres/Supabase) er beskrevet i `database-schema.md` og ADR 0011, men ingen database er
+koblet til ennå.
