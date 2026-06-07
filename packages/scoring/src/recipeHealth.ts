@@ -4,11 +4,11 @@ import { healthScore } from "./health";
 import { resolveIngredientMassGrams, type MassResolutionReason } from "./mass";
 
 /**
- * Massevektet oppskriftsaggregering av `health@0.1.0` (`health-recipe@0.1.0`).
+ * Massevektet oppskriftsaggregering av `health@0.2.0` (`health-recipe@0.2.0`).
  *
  * VIKTIG: FORELØPIG og HEURISTISK – ikke en validert helseskår. Skåren kombinerer ingrediensenes
- * `health@0.1.0` (per 100 g) vektet etter masse fra masselaget (`mass.ts`). Den utvider IKKE
- * næringsvariablene (fortsatt bare fiber/protein/salt via ingrediensformelen) og lagrer ingenting.
+ * `health@0.2.0` (per 100 g) vektet etter masse fra masselaget (`mass.ts`), og lagrer ingenting.
+ * Massevektingen er uendret fra 0.1.0; det er ingrediensformelen som fikk flere variabler.
  *
  * Delvis dekning: hvis en linje mangler ingrediensdata eller tetthet, kastes ingenting. Skåren
  * beregnes fra de linjene som KAN beregnes; de uløste listes i forklaringen og senker confidence.
@@ -23,8 +23,8 @@ const RECIPE_BASELINE = 50;
 const SCORE_FLOOR = 1;
 const SCORE_CEIL = 100;
 
-/** Viser at skåren bygger på health@0.1.0 + masselaget. */
-const HEALTH_RECIPE_DATA_VERSION = "health@0.1.0+mass@0.1.0";
+/** Viser at skåren bygger på health@0.2.0 + masselaget. */
+const HEALTH_RECIPE_DATA_VERSION = "health@0.2.0+mass@0.1.0";
 
 export interface RecipeHealthScoreInput {
   recipe: Recipe;
@@ -101,8 +101,8 @@ export function recipeHealthScore(
   const totalResolvedMass = resolved.reduce((sum, r) => sum + r.grams, 0);
 
   const caveats: string[] = [
-    "Foreløpig heuristisk oppskriftsaggregering (health-recipe@0.1.0) – ikke en validert helseskår.",
-    "Verdien er et massevektet snitt av ingrediensenes per-100g helseskår (health@0.1.0); basis per_100g.",
+    "Foreløpig heuristisk oppskriftsaggregering (health-recipe@0.2.0) – ikke en validert helseskår.",
+    "Verdien er et massevektet snitt av ingrediensenes per-100g helseskår (health@0.2.0); basis per_100g.",
   ];
   const factors: ScoreExplanation["factors"] = [];
   const usedEvidenceIds = new Set<string>();

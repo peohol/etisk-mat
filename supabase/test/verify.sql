@@ -9,6 +9,7 @@ do $$
 declare
   t text;
   fn text;
+  v_value_unit_check text;
   -- Tabeller som skal finnes og ha RLS aktivert.
   expected_tables text[] := array[
     'source_records', 'source_snapshots', 'evidence_items',
@@ -60,6 +61,18 @@ begin
       raise exception 'authenticated har EXECUTE (skal være revoket) på: %', fn;
     end if;
   end loop;
+
+  -- (6) evidence_items.value_unit CHECK må inkludere de nye næringsenhetene (speiler Zod-enum).
+  select pg_get_constraintdef(oid) into v_value_unit_check
+  from pg_constraint
+  where conrelid = 'evidence_items'::regclass and conname = 'evidence_items_value_unit_check';
+  if v_value_unit_check is null then
+    raise exception 'Mangler CHECK evidence_items_value_unit_check';
+  end if;
+  if position('g_sugar' in v_value_unit_check) = 0
+     or position('g_saturated_fat' in v_value_unit_check) = 0 then
+    raise exception 'evidence_items.value_unit CHECK mangler g_sugar/g_saturated_fat';
+  end if;
 
   raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',
     array_length(expected_tables, 1), array_length(expected_functions, 1);

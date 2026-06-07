@@ -63,7 +63,7 @@ describe("healthScore (health@0.1.0)", () => {
     expect(score.dimension).toBe("health");
     expect(score.subjectType).toBe("ingredient");
     expect(score.subjectId).toBe(ING_ID);
-    expect(score.formulaVersion).toBe("health@0.1.0");
+    expect(score.formulaVersion).toBe("health@0.2.0");
     expect(score.basis).toBe("per_100g");
     expect(score.dataVersion).toBeDefined();
     expect(score.isExampleData).toBe(true);
@@ -81,6 +81,20 @@ describe("healthScore (health@0.1.0)", () => {
     expect(score.value).toBeLessThan(50);
     // 50 - min(2*15,60) = 50 - 30 = 20
     expect(score.value).toBeCloseTo(20, 6);
+  });
+
+  it("sukker trekker skåren ned", () => {
+    const score = run([nutrient("g_sugar", 5)]);
+    expect(score.value).toBeLessThan(50);
+    // 50 - min(5*2,30) = 50 - 10 = 40
+    expect(score.value).toBeCloseTo(40, 6);
+  });
+
+  it("mettet fett trekker skåren ned", () => {
+    const score = run([nutrient("g_saturated_fat", 5)]);
+    expect(score.value).toBeLessThan(50);
+    // 50 - min(5*3,30) = 50 - 15 = 35
+    expect(score.value).toBeCloseTo(35, 6);
   });
 
   it("manglende data gir lav confidence og baseline-verdi", () => {
@@ -125,12 +139,20 @@ describe("healthScore (health@0.1.0)", () => {
     expect(score.explanation.caveats.some((c) => c.toLowerCase().includes("salt"))).toBe(true);
   });
 
-  it("confidence øker med antall funne variabler", () => {
-    const one = run([nutrient("g_fiber", 5)]);
-    const three = run([nutrient("g_fiber", 5), nutrient("g_protein", 4), nutrient("g_salt", 1)]);
-    expect(three.confidence).toBeGreaterThan(one.confidence);
-    // full dekning × snitt-confidence 0.8
-    expect(three.confidence).toBeCloseTo(0.8, 6);
+  it("full dekning (fem variabler) gir høyere confidence enn delvis dekning", () => {
+    const partial = run([nutrient("g_fiber", 5)]);
+    const full = run([
+      nutrient("g_fiber", 5),
+      nutrient("g_protein", 4),
+      nutrient("g_salt", 1),
+      nutrient("g_sugar", 2),
+      nutrient("g_saturated_fat", 1),
+    ]);
+    expect(full.confidence).toBeGreaterThan(partial.confidence);
+    // full dekning (5/5) × snitt-confidence 0.8
+    expect(full.confidence).toBeCloseTo(0.8, 6);
+    // delvis (1/5) × 0.8
+    expect(partial.confidence).toBeCloseTo(0.16, 6);
   });
 
   it("computedAt: default er faktisk tidspunkt, option respekteres", () => {

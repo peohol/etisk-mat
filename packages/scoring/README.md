@@ -8,30 +8,31 @@ Versjonerte skåringsfunksjoner og forklarbare beregningshjelpere.
 
 ## Innhold
 
-- `healthScore` – **første heuristiske** helseskår per ingrediens (`health@0.1.0`), beregnet fra
-  strukturerte `EvidenceItem`-næringstall. Foreløpig og IKKE validert. Se under + `docs/scoring/health-0.1.0.md`.
+- `healthScore` – **heuristisk** helseskår per ingrediens (`health@0.2.0`), beregnet fra
+  strukturerte `EvidenceItem`-næringstall. Foreløpig og IKKE validert. Se under + `docs/scoring/health-0.2.0.md`.
 - `environmentScore` / `welfareScore` / `ethicsScore` / `hedonismScore` – placeholder-skårer per ingrediens.
 - `scoreRecipe` – placeholder-skårer på oppskriftsnivå (tar inn grunndata, ikke ferdige skårer).
-- `FORMULA_VERSIONS` – versjonerte formel-identifikatorer (`health@0.1.0`; øvrige `…-placeholder`).
+- `FORMULA_VERSIONS` – versjonerte formel-identifikatorer (`health@0.2.0`, `health-recipe@0.2.0`; øvrige `…-placeholder`).
 - **Masseberegning** (`mass.ts`) – tetthetsbasert volum→masse-konvertering (se under).
 
-## Helseskår (`health@0.1.0`, ingrediensnivå)
+## Helseskår (`health@0.2.0`, ingrediensnivå)
 
 `healthScore({ ingredient, evidence })` kombinerer noen få næringsvariabler (per 100 g) til en
 transparent, forklarbar verdi i `[1, 100]`:
 
 - positivt: `g_fiber` (+4/g, tak +30), `g_protein` (+3/g, tak +30)
-- negativt: `g_salt` (−15/g, tak −60), fra baseline 50, deretter clamp til `[1, 100]`.
+- negativt: `g_salt` (−15/g, tak −60), `g_sugar` (−2/g, tak −30), `g_saturated_fat` (−3/g, tak −30)
+- fra baseline 50, deretter clamp til `[1, 100]`.
 
 Bruker bare bevis som matcher ingrediensen, `dimension: "health"`, `valueBasis: "per_100g"` og en
-støttet `valueUnit`. `confidence = dekning × snitt(EvidenceItem.confidence)`, så få/svake variabler
-gir lav confidence. Sukker og mettet fett er bevisst utelatt (krever ny `EvidenceValueUnit` +
-DB-CHECK-migrasjon – se TODO). **Foreløpig heuristikk, ikke validert.** Detaljer: `docs/scoring/health-0.1.0.md`.
+støttet `valueUnit`. `confidence = dekning × snitt(EvidenceItem.confidence)` med 5 forventede
+variabler, så få/svake variabler gir lav confidence. **Foreløpig heuristikk, ikke validert.**
+Detaljer: `docs/scoring/health-0.2.0.md` (0.1.0 er erstattet).
 
-## Oppskrifts-helseskår (`health-recipe@0.1.0`)
+## Oppskrifts-helseskår (`health-recipe@0.2.0`)
 
 `recipeHealthScore({ recipe, ingredientsById, evidenceByIngredientId }, options?)` kombinerer
-ingrediensenes `health@0.1.0` **vektet etter masse** (fra masselaget):
+ingrediensenes `health@0.2.0` **vektet etter masse** (fra masselaget):
 
 ```
 value = clamp( Σ(gramsᵢ × healthᵢ) / Σ(gramsᵢ), 1, 100 )   // basis per_100g (intensivt snitt)
@@ -40,7 +41,7 @@ value = clamp( Σ(gramsᵢ × healthᵢ) / Σ(gramsᵢ), 1, 100 )   // basis per
 Delvis dekning kaster ikke: linjer uten ingrediens/tetthet utelates, listes i `explanation.caveats`
 og senker confidence. Uten beregnbare linjer returneres en baseline-skår (50) med confidence 0.
 `confidence = dekning(løste linjer/totalt) × massevektet snitt av ingrediensskårenes confidence`.
-**Foreløpig heuristikk, ikke validert.** Detaljer: `docs/scoring/health-recipe-0.1.0.md`.
+**Foreløpig heuristikk, ikke validert.** Detaljer: `docs/scoring/health-recipe-0.2.0.md`.
 
 ## Masseberegning (volum → masse)
 

@@ -41,6 +41,19 @@ describe("EvidenceItem", () => {
     ).toThrow();
   });
 
+  it("godtar g_sugar og g_saturated_fat (per 100 g)", () => {
+    for (const valueUnit of ["g_sugar", "g_saturated_fat"]) {
+      const evidence = EvidenceItem.parse({
+        ...base,
+        dimension: "health",
+        value: 3.2,
+        valueUnit,
+        valueBasis: "per_100g",
+      });
+      expect(evidence.valueUnit).toBe(valueUnit);
+    }
+  });
+
   it("tillater rent beskrivende bevis uten value", () => {
     const evidence = EvidenceItem.parse({ ...base, claim: "Produseres i Norge." });
     expect(evidence.value).toBeUndefined();

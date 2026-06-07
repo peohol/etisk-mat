@@ -20,6 +20,8 @@ ligger her. Migrations kjøres manuelt mot ditt eget Supabase-prosjekt.
   `upsert_attribute_provenance`, server-only).
 - Fase 8B-2C-ii-d: nullable `provenance_run_id`-FK på `ingredients`, `recipes` og `evidence_items`
   (ingen backfill, ikke NOT NULL); ingrediens-/oppskrift-RPC-ene oppdatert til å sette kolonnen.
+- `evidence_items.value_unit`-CHECK utvidet med `g_sugar`/`g_saturated_fat` (`…210000`, speiler
+  `EvidenceValueUnit`; drop + re-add av CHECK-en, ingen annen tabellendring).
 
 Øvrige tabeller kommer senere (se `docs/architecture/database-schema.md`). Kjør migrasjonene
 i tidsstemplet rekkefølge (filnavnene styrer rekkefølgen).
