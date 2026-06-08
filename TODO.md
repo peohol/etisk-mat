@@ -8,7 +8,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - Autentisering og brukerkontoer.
 - Inngest-kjøring (`apps/worker` er kun plassholder).
 - Reelle skåringsformler (kun versjonerte placeholdere).
-- Faktisk datainnhenting/standardisering (ingen scraping, ingen API-kall).
+- Faktisk datainnhenting/standardisering i drift (ingen scraping; ingen live API-avhengighet i
+  runtime). Unntak: én kontrollert, manuell henting fra Matvaretabellen (approved kilde, kun
+  `nutrition`) for å lage en liten lokal snapshot-fixture – se egen oppføring under.
 - Søk, bilder, deploy-konfigurasjon (Vercel).
 - Detaljsider for oppskrifter/ingredienser.
 
@@ -151,6 +153,22 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       beskriver nå de tre lagene i `packages/scoring` (masselag, faktabaserte per-porsjon-aggregeringer,
       heuristiske skårer) og publiserbarhetsgaten (provenance/kilde) vs. livssyklusporten. Rettet utdatert
       «(placeholder)»-omtale. Kun dokumentasjon.
+- [x] **Kontrollert testimport fra Matvaretabellen (3–5 ingredienser):** liten, lokal snapshot-fixture
+      (`apps/worker/src/import/matvaretabellen/`) for havregryn (`05.003`), gulrot rå (`06.036`), røde linser
+      tørre (`06.184`), tofu (`06.704`) og rapsolje (`08.235`) – generiske/rå basisvarer valgt og begrunnet i
+      en eksplisitt mappingtabell. Mappingmodul: Zod-råschema, `foods`→`Ingredient` (status `needs_review`,
+      IKKE eksempeldata), næringsverdier→`EvidenceItem` (per 100 g, kilde `src-matvaretabellen`,
+      `retrievalMethod: api`, `reliabilityTier: high`, `snapshotHash`/`retrievedAt`, confidence 0.85) og
+      `AttributeProvenance` per faktatall. Eksplisitt enhetsmapping til de ni tillatte `EvidenceValueUnit`-ene
+      (kcal/kJ + gram-makroer). NB: `EvidenceItem.dimension` er en `ScoreDimension`, så næringstall bæres som
+      `health` (input til helseskår); KILDE-godkjenningen skjer mot `SourceDimension` `nutrition`. Tester:
+      råschema-validering, reproduserbar `snapshotHash`, Ingredient/EvidenceItem-validering,
+      `assessEvidenceSourceApproval` passerer for `nutrition` men ikke `environment`, og
+      `estimateRecipeNutrientsPerServing` bruker de importerte bevisene. API-et ble KUN brukt én gang for å
+      lage snapshotet (`scripts/buildSnapshot.ts`, ingen runtime-/web-avhengighet, ingen Supabase, ingen
+      fullimport, ingen scoringformel-endring). Se `docs/source-policy/reviews/matvaretabellen.md`. Gjenstår
+      før større import: mappingreview, importkommando/workflow, DB-persistens, UI-visning og
+      publiserbarhetsgate i faktisk brukerflyt.
 
 ## Neste anbefalte oppgaver
 
@@ -161,7 +179,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       Innført i Fase 9B-1 (`migrations`-jobb i CI + `supabase/test/`).
 
 ### Datagrunnlag og policy
-- [~] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register + praktisk vurderingsflyt (`/admin/sources`, `docs/source-policy/source-approval-policy.md`) er på plass. **Matvaretabellen er menneskelig godkjent for `nutrition`** (første reelle approved-kilde). Gjenstår: vurdering av øvrige kandidatkilder per dimensjon.
+- [~] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register + praktisk vurderingsflyt (`/admin/sources`, `docs/source-policy/source-approval-policy.md`) er på plass. **Matvaretabellen er menneskelig godkjent for `nutrition`** (første reelle approved-kilde), og en **kontrollert testimport av 3–5 ingredienser** er gjennomført (`apps/worker/src/import/matvaretabellen/`). Gjenstår: vurdering av øvrige kandidatkilder per dimensjon, og oppskalering av importen (mappingreview, workflow, DB, UI).
 - [x] Enhetshåndtering for antall/stykk: `stk` innført, med standardvekt `gramPerPiece` eller eksplisitt `canonicalQuantity` som sporbart grunnlag (ADR 0006).
 - [x] Tetthetsbasert konvertering volum→masse (`ml`→`g`) der `densityGramPerMl` finnes: forklarbart
       masselag i `@etisk-mat/scoring` (`mass.ts`). Gjenstår: `AttributeProvenance` på `densityGramPerMl`

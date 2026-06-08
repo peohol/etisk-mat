@@ -11,7 +11,7 @@ pnpm workspace med to apper og fem pakker:
 
 ```
 apps/web        Next.js (App Router) – brukerflate
-apps/worker     Plassholder for planlagte Inngest-workflows
+apps/worker     Plassholder for planlagte Inngest-workflows + kontrollert Matvaretabellen-testimport (src/import/)
 packages/domain      Zod-domenemodeller + utledede typer + enheter
 packages/scoring     Skåring: masselag, faktabaserte aggregeringer, heuristiske skårer, publiserbarhetsgate
 packages/validation  Validering mot domeneskjemaer (før lagring)
@@ -101,8 +101,11 @@ brukbar?) har en praktisk flyt: policy i `docs/source-policy/source-approval-pol
 fixture/admin-dev-visning på `/admin/sources` (data i `apps/web/src/data/sources.ts`). Review-metadata
 (reviewer, dato, caveats, confidence, geografi, lisensnotater) ligger i et admin-lag (`SourceAssessment`),
 ikke i domenet. **Matvaretabellen er menneskelig godkjent for `nutrition`** (`approved + full`; se
-`docs/source-policy/reviews/matvaretabellen.md`); øvrige reelle kilder er ikke godkjent. Ingen
-dataimport eller crawling skjer ennå.
+`docs/source-policy/reviews/matvaretabellen.md`); øvrige reelle kilder er ikke godkjent. En **liten,
+kontrollert testimport** av fem ingredienser fra Matvaretabellen ligger i
+`apps/worker/src/import/matvaretabellen/` (statisk snapshot-fixture + mapping til `Ingredient`/
+`EvidenceItem`/`AttributeProvenance`, status `needs_review`). Det er ingen fullimport, ingen crawling
+og ingen live API-avhengighet i runtime; API-et ble kun brukt én gang for å lage snapshotet.
 
 ## Teknologivalg (planlagt stack)
 

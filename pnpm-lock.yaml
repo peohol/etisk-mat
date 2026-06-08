@@ -93,6 +93,9 @@ importers:
       '@etisk-mat/validation':
         specifier: workspace:*
         version: link:../../packages/validation
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
     devDependencies:
       tsx:
         specifier: ^4.19.2

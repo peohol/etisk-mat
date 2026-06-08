@@ -2,8 +2,10 @@
 
 > **Beslutningsprotokoll.** Matvaretabellen er **menneskelig godkjent** som kilde for `nutrition`
 > (`approved + full`). Dette dokumentet er både beslutningsgrunnlaget og protokollen for beslutningen.
-> **Ingen data er importert ennå**, ingen tilkobling/scraping er gjort, og godkjenningen gjelder
-> **kun `nutrition`**. Se `docs/source-policy/source-approval-policy.md` for vurderingsflyten.
+> En **liten, kontrollert testimport** av fem ingredienser er nå gjennomført (se «Kontrollert
+> testimport» under); det er **ingen fullimport**, ingen scraping og ingen live API-avhengighet i
+> runtime, og godkjenningen gjelder **kun `nutrition`**. Se
+> `docs/source-policy/source-approval-policy.md` for vurderingsflyten.
 
 ## Beslutning (protokoll)
 
@@ -45,12 +47,93 @@ Lagre per importert verdi/rad via `SourceMetadata`:
 - `url`/endepunkt (original kilde),
 - matvare-id fra Matvaretabellen (for sporbar mapping).
 
-### Gjenstående tekniske krav før dataimport
+### Tekniske krav før dataimport (oppfylt av testimporten)
 
-- [ ] Importplan for 3–5 ingredienser (kontrollert testimport)
-- [ ] Mappingstrategi fra Matvaretabellen-matvarer til egne `Ingredient`-id-er
-- [ ] `AttributeProvenance`/`EvidenceItem` per næringsverdi (per 100 g, med kilde)
-- [ ] Test av publiserbarhetsgaten med Matvaretabellen som reell `approved` kilde
+- [x] Importplan for 3–5 ingredienser (kontrollert testimport) – se «Kontrollert testimport» under.
+- [x] Mappingstrategi fra Matvaretabellen-matvarer til egne `Ingredient`-id-er (eksplisitt tabell).
+- [x] `AttributeProvenance`/`EvidenceItem` per næringsverdi (per 100 g, med kilde).
+- [x] Test av publiserbarhetsgaten med Matvaretabellen som reell `approved` kilde.
+
+## Kontrollert testimport (gjennomført 2026-06-08)
+
+En **liten, kontrollert testimport** er gjennomført som første steg. Koden ligger i
+`apps/worker/src/import/matvaretabellen/` og er bevisst avgrenset: **ikke** en fullimport, **ikke**
+hele tabellen i repoet, **ingen** live API-avhengighet i runtime, **ingen** Supabase, og **kun**
+`nutrition`.
+
+### Valgte ingredienser (generiske/rå basisvarer)
+
+Ved tvetydige treff er den mest generiske/rå basisvaren valgt:
+
+| Matvarekode | Matvaretabellen-navn | → Ingrediens (`id`)   | Kategori  | Begrunnelse                                    |
+| ----------- | -------------------- | --------------------- | --------- | ---------------------------------------------- |
+| `05.003`    | Havregryn            | `ing-mvt-havregryn`   | korn      | Generisk; ikke «økologiske»/sammensatte retter. |
+| `06.036`    | Gulrot, norsk, rå    | `ing-mvt-gulrot`      | grønnsak  | Rå basisvare; ikke kokt/importert/fryst.        |
+| `06.184`    | Linser, røde, tørre  | `ing-mvt-rode-linser` | belgfrukt | Tørr basisvare; ikke hermetisk.                 |
+| `06.704`    | Tofu                 | `ing-mvt-tofu`        | annet     | Naturell; ikke røkt/silke. Bearbeidet soyaprodukt uten egen kategori → «annet». |
+| `08.235`    | Rapsolje             | `ing-mvt-rapsolje`    | fett_olje | Generisk; ikke merkevare (kaldpresset).         |
+
+### Hvordan rådata ble hentet
+
+API-kall er gjort **kun én gang** i denne PR-en, manuelt, for å lage snapshotet:
+
+```
+curl -o /tmp/foods.json   https://www.matvaretabellen.no/api/nb/foods.json
+curl -o /tmp/sources.json https://www.matvaretabellen.no/api/nb/sources.json
+```
+
+`scripts/buildSnapshot.ts` leser disse **lokale** filene (det gjør selv ingen nettverkskall), plukker
+ut de fem matvarene, beholder nok råstruktur til at mappingen er etterprøvbar (matvarekode,
+`foodGroupId`, energi/kalorier og de mappede næringskonstituentene med Matvaretabellens egne
+`sourceId`-koder), og skriver `fixtures/matvaretabellen-test-snapshot.json`.
+
+### Hvorfor dette ikke er en fullimport
+
+- Bare 5 av ~2100 matvarer er tatt med, og kun de næringsfeltene domenet har enheter for.
+- Snapshotet er en statisk fixture; web-/worker-runtime gjør ingen API-kall.
+- Importen produserer `needs_review`-ingredienser (ikke `published`, ikke eksempeldata), og de er
+  bevisst ikke koblet inn i brukerflaten ennå.
+
+### Mapping og enheter
+
+- Eksplisitt enhetsmapping (`nutrientMapping.ts`) til de ni tillatte `EvidenceValueUnit`-ene:
+  `kcal`←`calories`, `kJ`←`energy`, `g_protein`←`Protein`, `g_fat`←`Fett`, `g_carbohydrate`←`Karbo`,
+  `g_fiber`←`Fiber`, `g_sugar`←`Mono+Di` (Sukkerarter, totalt sukker), `g_saturated_fat`←`Mettet`,
+  `g_salt`←`NaCl`.
+- Hver verdi blir et `EvidenceItem` (per 100 g, `valueBasis: per_100g`, kilde `src-matvaretabellen`,
+  `retrievalMethod: api`, `reliabilityTier: high`, `snapshotHash` + `retrievedAt`, confidence 0.85)
+  og en `AttributeProvenance` (`attribute: nutrition.per100g.<enhet>`) som knytter faktatallet til
+  sitt bevis.
+- **Dimensjonsnyanse:** `EvidenceItem.dimension` er en `ScoreDimension` (helse/miljø/…), ikke en
+  `SourceDimension`. Næringstall er inputdata til helseskår og bæres derfor som `health` – det er også
+  dimensjonen `estimateRecipeNutrientsPerServing` leser. KILDE-godkjenningen skjer separat mot
+  `SourceDimension` `nutrition` via `assessEvidenceSourceApproval`. («nutrition» finnes ikke i
+  `ScoreDimension`, så det kan ikke settes på `EvidenceItem.dimension`.)
+
+### Hvordan `snapshotHash` ble beregnet
+
+`snapshotHash` (per rad) = `sha256:<hex>` over en **kanonisk JSON** av radens `raw`-objekt: rekursivt
+alfabetisk sorterte objektnøkler, og konstituenter sortert på `nutrientId`, slik at hashen er
+uavhengig av nøkkel-/feltrekkefølge. Funksjonen `computeSnapshotHash` (`snapshotHash.ts`) brukes både
+ved generering og i test (som gjenberegner hashen fra lagret `raw` og sammenligner). Hashen dekker
+ikke `retrievedAt`, så den er stabil ved ny generering så lenge kildedataene er uendret.
+
+### Hvordan Matvaretabellen skal attribueres senere
+
+- Brukerrettet tekst som viser disse næringsverdiene skal **oppgi Matvaretabellen som kilde**.
+- Hvert bevis bærer `source.sourceRecordId = src-matvaretabellen`, `title`, `url` (foods-endepunktet),
+  `publisher`, lisens og `snapshotHash`, slik at verdien kan spores tilbake til kilden og utgaven.
+- Snapshotet lagrer i tillegg Matvaretabellens egne `sourceId`-koder (med beskrivelser i
+  `_meta.sourceCodes`) for finkornet analytisk sporbarhet.
+
+### Gjenstår før en større import
+
+- [ ] **Mappingreview:** menneskelig gjennomgang av matvare→ingrediens-valg, navn og kategorier.
+- [ ] **Importkommando/workflow:** ta `build-ingredient`-workflowen i bruk (Inngest), ikke et engangsskript.
+- [ ] **DB-persistens:** lagre via repository-laget til Supabase (validér → UUID → skriv).
+- [ ] **UI-visning:** vise næringsdata med tydelig kildeangivelse i brukerflaten.
+- [ ] **Publiserbarhetsgate i faktisk brukerflyt:** koble `assessEvidenceSourceApproval` + livssyklusport
+      inn der data faktisk publiseres (i dag kun verifisert i test).
 
 ## Kort konklusjon
 
