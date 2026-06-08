@@ -195,10 +195,13 @@ ligger i `notes`/`inputHash`/`outputHash`, ikke i typevokabularet.
 
 - [ ] **Mappingreview:** menneskelig gjennomgang av matvare→ingrediens-valg, navn og kategorier.
 - [ ] **Importkommando/workflow:** ta `build-ingredient`-workflowen i bruk (Inngest), ikke et engangsskript.
-- [~] **DB-persistens:** `persistMatvaretabellenImport` skriver via repository-laget, nå verifisert mot
+- [~] **DB-persistens:** `persistMatvaretabellenImport` skriver via repository-laget, verifisert mot
       **ephemeral Postgres** gjennom de EKTE Supabase-repositoryene (ADR 0025): seeder `SourceRecord` →
-      `source_snapshots`, skriver `ProvenanceRun` først, og er idempotent. Gjenstår: faktisk **live**
-      Supabase-kjøring (service-role-credentials utenfor repoet) i et kontrollert dev-miljø.
+      `source_snapshots`, skriver `ProvenanceRun` først, og er idempotent. En **guarded dev-seed** er nå
+      forberedt (`pnpm seed:matvaretabellen:test`, standard dry-run; krever eksplisitt opt-in og er
+      blokkert mot produksjon) med runbook `docs/runbooks/seed-matvaretabellen-dev.md`. Gjenstår: faktisk
+      **live** kjøring – repo-eier kjører seeden manuelt mot et dev-prosjekt etter at Supabase-env er satt
+      opp (service-role-credentials utenfor repoet).
 - [ ] **UI-visning:** vise næringsdata med tydelig kildeangivelse i brukerflaten.
 - [ ] **Publiserbarhetsgate i faktisk brukerflyt:** koble `assessEvidenceSourceApproval` + livssyklusport
       inn der data faktisk publiseres (i dag kun verifisert i test).
@@ -209,8 +212,10 @@ ligger i `notes`/`inputHash`/`outputHash`, ikke i typevokabularet.
 - **Ikke** brukt for miljø, pris, dyrevelferd, oppskrifter eller etikk.
 - Implementert som en **kontrollert testimport** med delt pakke, admin-review-side og en
   repository-persistens-orchestrator. Importen er verifisert skrevet gjennom de EKTE Supabase-
-  repositoryene mot **ephemeral Postgres** (ADR 0025). **Live Supabase er ikke koblet til.** Neste
-  steg: faktisk live Supabase-seed (dev-prosjekt), Inngest-workflow eller brukerrettet UI-shell.
+  repositoryene mot **ephemeral Postgres** (ADR 0025), og en **guarded dev-seed** er forberedt
+  (`pnpm seed:matvaretabellen:test`, standard dry-run; runbook i `docs/runbooks/`). **Live Supabase er
+  ikke koblet til.** Neste steg: manuell dev-seed mot et dev-prosjekt, Inngest-workflow eller
+  brukerrettet UI-shell.
 
 ## Kildeidentitet
 

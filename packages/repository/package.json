@@ -10,7 +10,8 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seed:matvaretabellen": "tsx src/scripts/seedMatvaretabellenTestImport.ts"
   },
   "dependencies": {
     "@etisk-mat/domain": "workspace:*",
@@ -23,6 +24,7 @@
     "@types/node": "^22.10.2",
     "@types/pg": "^8.11.10",
     "pg": "^8.13.0",
+    "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }
 }

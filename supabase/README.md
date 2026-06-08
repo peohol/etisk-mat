@@ -82,6 +82,14 @@ docker run --rm -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=etisk_mat_test -p 5
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/etisk_mat_test pnpm test:supabase-import
 ```
 
+## Kontrollert dev-seed (manuell, opt-in – ikke i CI)
+
+`pnpm seed:matvaretabellen:test` kan seede de 5 Matvaretabellen-testingrediensene til et eget Supabase
+**dev/test**-prosjekt gjennom repository-laget. **Standard er dry-run** (skriver ingenting). Faktisk
+skriving krever eksplisitt opt-in (`ALLOW_DEV_SEED=true` + `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY`,
+og `NODE_ENV !== production`). Dette kjøres **aldri** i CI og **aldri** mot produksjon. Full
+fremgangsmåte, barrierer og kontroll av resultatet: `docs/runbooks/seed-matvaretabellen-dev.md`.
+
 ## Sikkerhet
 
 - Tabellen har RLS aktivert uten policyer ⇒ kun **service-role** (server-side) har tilgang.
