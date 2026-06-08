@@ -15,7 +15,8 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "vitest run",
     "test:supabase-import": "vitest run packages/repository/src/import/matvaretabellen.pg.test.ts",
-    "seed:matvaretabellen:test": "pnpm --filter @etisk-mat/repository run seed:matvaretabellen"
+    "seed:matvaretabellen:test": "pnpm --filter @etisk-mat/repository run seed:matvaretabellen",
+    "migrate:supabase:development": "pnpm --filter @etisk-mat/repository run migrate:supabase:development"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

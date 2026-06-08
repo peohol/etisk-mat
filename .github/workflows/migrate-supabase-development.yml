@@ -1,0 +1,77 @@
+name: Supabase dev-migrering (manuell)
+
+# KUN manuell kjøring (workflow_dispatch). Kjører ALDRI på push/pull_request og ALDRI automatisk.
+# Standard er DRY-RUN (kjører ingen migrasjoner). Faktisk migrering krever eksplisitt opt-in:
+#   dry_run=false  +  allow_migrate=true  +  confirm_target=DEV
+# OG at migrerings-scriptets egne guards passerer (NODE_ENV != production, SUPABASE_URL +
+# SUPABASE_SERVICE_ROLE_KEY til stede, og en Postgres-tilkobling SUPABASE_DB_URL for selve DDL-en).
+# Skal ALDRI brukes mot produksjon. Seeder INGENTING (kjør Matvaretabellen dev-seed-workflowen
+# separat ETTER vellykket migrering). Se docs/runbooks/migrate-supabase-development.md.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_target:
+        description: "Skriv DEV for å bekrefte at målet er dev/test (ikke produksjon)"
+        type: string
+        required: true
+      dry_run:
+        description: "Kjør uten å bruke migrasjoner (anbefalt – viser hva som ville kjørt)"
+        type: boolean
+        default: true
+      allow_migrate:
+        description: "Tillat faktisk migrasjonskjøring når dry_run=false"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: Migrer dev-Supabase
+    runs-on: ubuntu-latest
+    # GitHub Environment for dev-secrets + ev. beskyttelsesregler (required reviewers).
+    # Opprett miljøet "development" og legg SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY (+ SUPABASE_DB_URL
+    # for faktisk migrering) der.
+    environment: development
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Preflight: koden må være sunn før vi vurderer å migrere en database.
+      - name: Preflight (lint, typecheck, test)
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+
+      # Defense-in-depth: stopp tidlig hvis migrering er forespurt uten korrekt bekreftelse.
+      # (Migrerings-scriptet håndhever de samme barrierene og skriver Step Summary uansett.)
+      - name: Valider bekreftelse
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          ALLOW_MIGRATE: ${{ inputs.allow_migrate }}
+          CONFIRM_TARGET: ${{ inputs.confirm_target }}
+        run: |
+          if [ "$DRY_RUN" = "false" ] && [ "$ALLOW_MIGRATE" = "true" ] && [ "$CONFIRM_TARGET" != "DEV" ]; then
+            echo "::error::Migrering forespurt (dry_run=false, allow_migrate=true), men confirm_target != 'DEV'. Skriv DEV for å bekrefte dev/test-mål."
+            exit 1
+          fi
+
+      # Kjør migrerings-scriptet. Secrets/connection-string injiseres som env (logges aldri).
+      # Standard er dry-run; faktisk migrering krever dry_run=false + allow_migrate=true + confirm_target=DEV.
+      - name: Kjør migrering (dry-run som standard)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Postgres connection string (URI) for FAKTISK migrering. DDL kan ikke kjøres via PostgREST.
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          MIGRATE_CONFIRM_TARGET: ${{ inputs.confirm_target }}
+          MIGRATE_DRY_RUN: ${{ inputs.dry_run }}
+          MIGRATE_ALLOW: ${{ inputs.allow_migrate }}
+        run: pnpm migrate:supabase:development

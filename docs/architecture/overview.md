@@ -111,10 +111,14 @@ repository-laget via `persistMatvaretabellenImport` og spores som én `Provenanc
 typen **`source_import`** (ADR 0024). Den er **verifisert skrevet gjennom de EKTE Supabase-repositoryene
 mot en ephemeral Postgres** (ADR 0025: `pg`-backede stores → samme RPC/skjema, `postgres`-superbruker
 speiler service-role; fixture-id-er remappet til deterministiske UUID-er; egen CI-jobb gated på
-`DATABASE_URL`). En **guarded dev-seed** (`pnpm seed:matvaretabellen:test`, standard dry-run, eksplisitt
-opt-in, blokkert mot produksjon) er forberedt for en senere manuell kjøring mot et dev-prosjekt – både
-fra terminal og fra en **manuell GitHub Actions-workflow** (`workflow_dispatch`, aldri automatisk, dry-run
-som default, med Step Summary) – se runbook i `docs/runbooks/seed-matvaretabellen-dev.md`. Det er ingen
+`DATABASE_URL`). Migrasjonene kan kjøres mot et dev-prosjekt via en **guarded manuell migrerings-workflow**
+(`pnpm migrate:supabase:development` / `.github/workflows/migrate-supabase-development.yml`,
+`workflow_dispatch`, standard dry-run, blokkert mot produksjon; DDL via en ekte Postgres-tilkobling siden
+service-role ikke kan kjøre DDL via PostgREST) – den **må kjøres før** seed (runbook
+`docs/runbooks/migrate-supabase-development.md`). En **guarded dev-seed** (`pnpm seed:matvaretabellen:test`,
+standard dry-run, eksplisitt opt-in, blokkert mot produksjon) er forberedt for en senere manuell kjøring mot
+et dev-prosjekt – både fra terminal og fra en **manuell GitHub Actions-workflow** (`workflow_dispatch`, aldri
+automatisk, dry-run som default, med Step Summary) – se runbook i `docs/runbooks/seed-matvaretabellen-dev.md`. Det er ingen
 fullimport, ingen crawling, ingen **live**
 Supabase/Inngest og ingen live API-avhengighet i runtime; API-et ble kun brukt én gang for å lage
 snapshotet.

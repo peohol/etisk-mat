@@ -11,7 +11,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "seed:matvaretabellen": "tsx src/scripts/seedMatvaretabellenTestImport.ts"
+    "seed:matvaretabellen": "tsx src/scripts/seedMatvaretabellenTestImport.ts",
+    "migrate:supabase:development": "tsx src/scripts/migrateSupabaseDevelopment.ts"
   },
   "dependencies": {
     "@etisk-mat/domain": "workspace:*",

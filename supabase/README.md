@@ -42,6 +42,18 @@ supabase db push
 
 Lim inn innholdet i migrasjonsfilene under `migrations/` (i tidsstemplet rekkefølge) og kjør.
 
+**Alternativ C – manuell GitHub Actions-workflow (fra nettleseren):**
+
+`.github/workflows/migrate-supabase-development.yml` (`workflow_dispatch`, aldri automatisk) kjører
+migrasjonene mot et **dev/test**-prosjekt uten lokal terminal. **Standard er dry-run** (kjører
+ingenting; viser planlagte filer). Faktisk migrering krever `dry_run=false` + `allow_migrate=true` +
+`confirm_target=DEV`, og secrets i et GitHub Environment `development` (`SUPABASE_URL`,
+`SUPABASE_SERVICE_ROLE_KEY`, samt `SUPABASE_DB_URL` – en ekte Postgres-URI – for selve DDL-en, siden
+service-role-nøkkelen ikke kan kjøre DDL via PostgREST). Stopper ved første SQL-feil og skriver Step
+Summary. Workflowen er **ikke kjørt** ennå. Full fremgangsmåte:
+`docs/runbooks/migrate-supabase-development.md`. Samme guards finnes lokalt via
+`pnpm migrate:supabase:development` (dry-run som default).
+
 ## Integrasjonstest av migrasjonene (CI)
 
 `migrations`-jobben i CI (`.github/workflows/ci.yml`) kjører **alle** migrasjonene mot en
