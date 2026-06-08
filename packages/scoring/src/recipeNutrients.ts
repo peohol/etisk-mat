@@ -16,9 +16,24 @@ import { resolveRecipeMassLines, type MassResolutionReason } from "./mass";
  * per-porsjon-skår.
  */
 
-/** Næringsenheter (per 100 g) vi summerer per porsjon. Speiler `health@0.2.0`-variablene. */
-const NUTRIENT_UNITS = ["g_fiber", "g_protein", "g_salt", "g_sugar", "g_saturated_fat"] as const;
+/**
+ * Kjernenæringsstoff (per 100 g) – `health@0.2.0`-variablene. Disse avgjør `complete`: et fullt
+ * resultat krever dekning for hele dette settet (slik det alltid har gjort).
+ */
+const CORE_NUTRIENT_UNITS = ["g_fiber", "g_protein", "g_salt", "g_sugar", "g_saturated_fat"] as const;
+
+/**
+ * Supplerende gram-makroer (fett, karbohydrat) for et mer komplett næringspanel. De RAPPORTERES når
+ * bevis finnes, men kreves IKKE for `complete` og gir ingen «mangler bevis»-caveat når de er
+ * fraværende – så det å legge dem til endrer ikke `complete`/caveats for eksisterende input.
+ */
+const SUPPLEMENTARY_NUTRIENT_UNITS = ["g_fat", "g_carbohydrate"] as const;
+
+/** Alle gram-næringsstoff vi summerer per porsjon. Energi (`kcal`/`kJ`) håndteres ikke her. */
+const NUTRIENT_UNITS = [...CORE_NUTRIENT_UNITS, ...SUPPLEMENTARY_NUTRIENT_UNITS] as const;
 export type NutrientUnit = (typeof NUTRIENT_UNITS)[number];
+
+const CORE_UNIT_SET: ReadonlySet<NutrientUnit> = new Set(CORE_NUTRIENT_UNITS);
 
 export interface RecipeNutrientsInput {
   recipe: Recipe;
@@ -96,12 +111,14 @@ export function estimateRecipeNutrientsPerServing(
       total += (l.grams / 100) * value;
       contributingLines += 1;
     }
+    const isCore = CORE_UNIT_SET.has(unit);
     if (contributingLines === 0) {
-      allNutrientsComplete = false;
+      // Bare kjernenæringsstoff påvirker `complete`; supplerende makroer er valgfrie.
+      if (isCore) allNutrientsComplete = false;
       continue;
     }
     const complete = contributingLines === resolvedLines;
-    if (!complete) allNutrientsComplete = false;
+    if (isCore && !complete) allNutrientsComplete = false;
     nutrientsPerServing[unit] = {
       gramsPerServing: servings > 0 ? total / servings : 0,
       contributingLines,
@@ -124,7 +141,10 @@ export function estimateRecipeNutrientsPerServing(
   for (const unit of NUTRIENT_UNITS) {
     const entry = nutrientsPerServing[unit];
     if (entry === undefined) {
-      caveats.push(`${unit}: ingen bevis funnet; utelatt fra per-porsjon-mengdene.`);
+      // Fraværende supplerende makroer er forventet/valgfritt – ingen caveat for dem.
+      if (CORE_UNIT_SET.has(unit)) {
+        caveats.push(`${unit}: ingen bevis funnet; utelatt fra per-porsjon-mengdene.`);
+      }
     } else if (!entry.complete) {
       caveats.push(
         `${unit}: kun ${entry.contributingLines} av ${resolvedLines} masse-løste linjer har bevis; delsum.`,

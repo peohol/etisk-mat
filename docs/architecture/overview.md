@@ -72,7 +72,7 @@ hverandre:
    som vekter etter masse. Kaster ikke; uløste linjer bærer årsak.
 2. **Faktabaserte per-porsjon-aggregeringer** (IKKE skårer): konkrete mengder per porsjon, summert fra
    `EvidenceItem` og vektet etter masse, delt på `servings`:
-   - `estimateRecipeNutrientsPerServing` – næring (g fiber/protein/salt/sukker/mettet fett).
+   - `estimateRecipeNutrientsPerServing` – næring (gram-makroer: fiber/protein/fett/karbohydrat/salt/sukker/mettet fett).
    - `estimateRecipeEnvironmentPerServing` – miljø (`kg_co2e`/`l_water`/`m2_land`).
    - `estimateRecipePricePerServing` – kostnad (NOK).
    Disse har ingen normalisert 0–100-verdi og ingen `Score`; de gir faktatall med dekning og `caveats`.
