@@ -1,8 +1,12 @@
 import { SourceRecord } from "@etisk-mat/domain";
 
-// VIKTIG: Dette er fixture-/eksempeldata for en admin/dev-vurderingsflyt.
-// - Ingen REELL kilde er satt til `approved`.
-// - Ingen live import, crawling eller eksterne API-kall skjer.
+// VIKTIG: Dette er fixture-/dev-data for en admin/kildevurderingsflyt.
+// - Matvaretabellen er den ENESTE reelle approved-kilden, og godkjenningen gjelder KUN `nutrition`
+//   (menneskelig review, se docs/source-policy/reviews/matvaretabellen.md). Alle andre reelle kilder
+//   er fortsatt `candidate`.
+// - Ingen live import, crawling eller eksterne API-kall skjer i denne filen. Den kontrollerte
+//   test-snapshoten fra Matvaretabellen ligger i apps/worker/src/import/matvaretabellen/ (egen PR),
+//   ikke her.
 // - "TEST ONLY"-kildene er IKKE reelle kilder; de finnes kun for å teste gaten.
 // Rike vurderingsfelter (review-dato, caveats, confidence, lisensnotater) ligger i admin-laget
 // (`SourceAssessment`), ikke i domenet – se docs/source-policy/source-approval-policy.md.
@@ -155,7 +159,10 @@ const rawSourceRecords = [
   },
 ];
 
-/** Validerte kilderegister-oppføringer (domenemodell). Ingen reell kilde er `approved`. */
+/**
+ * Validerte kilderegister-oppføringer (domenemodell). Matvaretabellen er eneste reelle approved-kilde
+ * (kun `nutrition`); øvrige reelle kilder er `candidate`.
+ */
 export const sourceRecords: SourceRecord[] = rawSourceRecords.map((raw) => SourceRecord.parse(raw));
 
 /**

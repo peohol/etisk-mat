@@ -1,0 +1,73 @@
+import { z } from "zod";
+import { IsoDateTime } from "@etisk-mat/domain";
+
+/**
+ * Zod-schema for den MINIMALE Matvaretabellen-råstrukturen vi lagrer i test-snapshotet.
+ *
+ * Dette er bevisst bare et utsnitt av `foods.json`-formatet – nok til at mappingen til `Ingredient`/
+ * `EvidenceItem` er etterprøvbar (matvarekode, energi/kalorier og de næringskonstituentene vi mapper),
+ * og nok til å gjenberegne `snapshotHash`. Det er IKKE en full modell av Matvaretabellens API.
+ */
+
+/** En målt verdi i Matvaretabellen: tallverdi, enhet og kildekode (sourceId). */
+export const RawMeasuredValue = z.object({
+  sourceId: z.string().min(1),
+  quantity: z.number(),
+  unit: z.string().min(1),
+});
+export type RawMeasuredValue = z.infer<typeof RawMeasuredValue>;
+
+/** En næringskonstituent (per 100 g) slik den ligger i `food.constituents`. */
+export const RawConstituent = z.object({
+  nutrientId: z.string().min(1),
+  sourceId: z.string().min(1),
+  quantity: z.number(),
+  unit: z.string().min(1),
+});
+export type RawConstituent = z.infer<typeof RawConstituent>;
+
+/** Den lagrede delen av én matvare. Energi (kJ) og kalorier (kcal) ligger på toppnivå. */
+export const RawFood = z.object({
+  foodId: z.string().min(1),
+  foodName: z.string().min(1),
+  foodGroupId: z.string().min(1),
+  /** Energi i kJ (Matvaretabellens `energy`). */
+  energy: RawMeasuredValue,
+  /** Energi i kcal (Matvaretabellens `calories`). */
+  calories: RawMeasuredValue,
+  constituents: z.array(RawConstituent).min(1),
+});
+export type RawFood = z.infer<typeof RawFood>;
+
+/** Én snapshot-rad: rådata fra kilden + hentetidspunkt og reproduserbar hash. */
+export const SnapshotRow = z.object({
+  retrievedAt: IsoDateTime,
+  snapshotHash: z.string().regex(/^sha256:[0-9a-f]{64}$/, "snapshotHash må være 'sha256:<64 hex-tegn>'."),
+  raw: RawFood,
+});
+export type SnapshotRow = z.infer<typeof SnapshotRow>;
+
+/** Metadata for hele snapshotet. Dokumenterer kilde, lisens og at dette IKKE er en fullimport. */
+export const SnapshotMeta = z.object({
+  description: z.string().min(1),
+  sourceRecordId: z.literal("src-matvaretabellen"),
+  endpoint: z.string().url(),
+  locale: z.string().min(1),
+  license: z.string().min(1),
+  attribution: z.string().min(1),
+  retrievedAt: IsoDateTime,
+  snapshotHashAlgorithm: z.string().min(1),
+  /** Eksplisitt invariant: dette er en kontrollert testimport, ikke en fullimport. */
+  isFullImport: z.literal(false),
+  /** Matvaretabellen-kildekoder brukt i snapshotet (sourceId → beskrivelse), for sporbarhet. */
+  sourceCodes: z.record(z.string(), z.string()),
+  note: z.string().min(1),
+});
+export type SnapshotMeta = z.infer<typeof SnapshotMeta>;
+
+/** Hele test-snapshotet: metadata + 3–5 rader (kontrollert, lite utvalg). */
+export const Snapshot = z.object({
+  _meta: SnapshotMeta,
+  rows: z.array(SnapshotRow).min(3).max(5),
+});
+export type Snapshot = z.infer<typeof Snapshot>;
