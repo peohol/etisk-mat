@@ -55,6 +55,10 @@ export type {
   EnvironmentUnit,
 } from "./recipeEnvironment";
 
+// Faktabasert kostnad per porsjon (ingen Score, ingen normalisering). Speiler recipeNutrients.
+export { estimateRecipePricePerServing } from "./recipePrice";
+export type { RecipePriceInput, RecipePricePerServing, PricePerServing } from "./recipePrice";
+
 // Provenance-dekning for masse-faktatall (ren sjekk, ingen håndheving). Se ADR 0022.
 export {
   assessMassProvenanceCoverage,
