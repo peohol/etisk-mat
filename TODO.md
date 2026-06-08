@@ -220,6 +220,19 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       Supabase er fortsatt ikke koblet til**, fortsatt bare 5 ingredienser, ingenting publiseres, ingen
       scoringendring. Neste steg: (a) live Supabase-seed i dev-prosjekt, (b) Inngest-workflow, eller
       (c) brukerrettet UI-shell.
+- [x] **Guarded dev-seed + runbook for Matvaretabellen-testimporten:** forberedt – men IKKE kjørt – en
+      trygg seed-mekanisme for et SENERE Supabase **dev/test**-prosjekt. CLI `pnpm seed:matvaretabellen:test`
+      (`packages/repository/src/scripts/…`, kjøres via tsx) gjenbruker `prepareMatvaretabellenTestImport`/
+      `seedMatvaretabellenTestImport` + Supabase-repositoryene. **Standard er dry-run** (skriver
+      ingenting). Skriving krever eksplisitt opt-in og ALLE barrierer: `ALLOW_DEV_SEED=true`,
+      `NODE_ENV !== "production"`, `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` til stede, og at
+      Matvaretabellen-`SourceRecord` er approved/full/nutrition; `SEED_DRY_RUN=true`/`--dry-run` tvinger
+      dry-run. Ren, testbar guard/plan-/runner-logikk (`devSeed.ts`) med injiserbar repo-bygger – fullt
+      enhetstestet (guard-permutasjoner + write-path mot in-memory-repos, ingen live Supabase). Secrets
+      leses kun fra miljø, logges aldri; target-host logges med dev-advarsel. `.env.example` utvidet
+      (`ALLOW_DEV_SEED`/`SEED_DRY_RUN`); runbook `docs/runbooks/seed-matvaretabellen-dev.md`. **Ingen live
+      Supabase i CI**, ingen Matvaretabellen-API-kall, ingen flere ingredienser, ingen publisering, ingen
+      scoringendring. Neste steg: repo-eier kjører seeden manuelt mot et dev-prosjekt etter Supabase-oppsett.
 
 ## Neste anbefalte oppgaver
 
