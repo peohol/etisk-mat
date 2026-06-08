@@ -116,6 +116,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       NOK per porsjon fra `EvidenceItem` (`dimension: "price"`, `valueUnit: "nok"`, `per_100g`+`per_kg`),
       via `resolveRecipeMassLines`. Faktabasert, ingen normalisert prisskår. Kun masse-baserte priser
       (per-stk/absolutt hoppes over). Kaster ikke (delsummer + caveats).
+- [x] **Integrasjonstest av masselag + provenance-gate på eksempeldata:** kjører `resolveRecipeMassLines`
+      og `assessMassProvenanceCoverage` på de faktiske seed-oppskriftene (ingen oppdiktede tall):
+      verifiserer at masse beregnes (g direkte + ts/ss→ml via tetthet), og at eksempeldata korrekt IKKE
+      er publiserbar (tetthet uten `AttributeProvenance`). Demonstrerer at gaten blokkerer ubelagt data.
 
 ## Neste anbefalte oppgaver
 
