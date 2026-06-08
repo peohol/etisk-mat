@@ -66,6 +66,22 @@ PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres PGDATABASE=etisk_mat_test \
   bash supabase/test/run-migrations.sh
 ```
 
+## Integrasjonstest av Matvaretabellen-importen (CI)
+
+`supabase-import`-jobben i CI skriver den kontrollerte Matvaretabellen-testimporten gjennom de EKTE
+Supabase-repository-klassene mot samme type ephemeral Postgres, via tynne `pg`-backede stores som kaller
+de SAMME RPC-funksjonene og tabellene (se `packages/repository/src/testing/` og ADR 0025). Tilkobling som
+`postgres`-superbruker speiler service-role (`BYPASSRLS`) server-side, så det trengs **ingen** PostgREST,
+JWT eller secrets. Testen kjører selv migrasjonene først. Den er gated på `DATABASE_URL`, så `pnpm test`
+(uten DB) hopper den over.
+
+Kjøre lokalt (wegwerf-database):
+
+```bash
+docker run --rm -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=etisk_mat_test -p 5432:5432 -d postgres:16
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/etisk_mat_test pnpm test:supabase-import
+```
+
 ## Sikkerhet
 
 - Tabellen har RLS aktivert uten policyer ⇒ kun **service-role** (server-side) har tilgang.

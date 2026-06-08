@@ -156,9 +156,18 @@ til kilden (`src-matvaretabellen` må finnes – den opprettes ikke), og skriver
 rekkefølge **EvidenceItem → Ingredient → AttributeProvenance**. Den støtter `dryRun`, er idempotent
 (`upsert`) og returnerer et strukturert resultat (created/updated/skipped + caveats + errors).
 
-- **Ingen live Supabase:** testet kun mot `InMemoryRepository`. Faktisk Supabase-kjøring krever et
-  kontrollert miljø med service-role-credentials (utenfor repoet) og at `source_snapshots` opprettes
-  før `evidence_items` (Supabase-lagets splitting av `SourceMetadata`).
+- **Verifisert mot ephemeral Postgres (ADR 0025):** importen er nå skrevet gjennom de EKTE
+  `Supabase*Repository`-klassene mot en ephemeral Postgres (samme `postgres:16`-service som
+  migrasjonsjobben), via tynne `pg`-backede stores som kaller de SAMME RPC-funksjonene/tabellene.
+  Tilkobling som `postgres`-superbruker speiler service-role (`BYPASSRLS`) server-side, så vi unngår
+  PostgREST/JWT. Verifiserer repository-laget + RPC-SQL + skjema/constraints; de tynne HTTP-adapterne er
+  fortsatt fake-enhetstestet.
+- **`source_snapshots` før `evidence_items`:** EvidenceItem-repoet validerer mot det LAGREDE snapshotet
+  (ikke embedded `source`), så seed-funksjonen seeder `SourceRecord` → `source_snapshots` → persist.
+- **Fixture-id → UUID:** produksjonsskjemaet har `uuid`-kolonner, så testimportens lesbare id-er remappes
+  deterministisk til UUIDv5 (`createFixtureIdToUuidMapper`) før skriving. Stabilt → idempotent.
+- **Live Supabase er fortsatt ikke koblet til:** ingen secrets, ingen API-kall, kun ephemeral Postgres i
+  test (egen CI-jobb `supabase-import`). En live seed mot et dev-Supabase-prosjekt er et senere steg.
 - **Admin-siden** kobler ikke web til repository-laget: persistens verifiseres i tester (å vise en
   dry-run i web ville dratt inn Supabase-klienten – bevisst utelatt).
 
@@ -186,9 +195,10 @@ ligger i `notes`/`inputHash`/`outputHash`, ikke i typevokabularet.
 
 - [ ] **Mappingreview:** menneskelig gjennomgang av matvare→ingrediens-valg, navn og kategorier.
 - [ ] **Importkommando/workflow:** ta `build-ingredient`-workflowen i bruk (Inngest), ikke et engangsskript.
-- [~] **DB-persistens:** `persistMatvaretabellenImport` skriver via repository-laget (in-memory testet,
-      dry-run-støtte, valgfri `ProvenanceRun` skrevet først). Gjenstår: faktisk Supabase-kjøring
-      (service-role, `source_snapshots` før `evidence_items`) i et kontrollert miljø.
+- [~] **DB-persistens:** `persistMatvaretabellenImport` skriver via repository-laget, nå verifisert mot
+      **ephemeral Postgres** gjennom de EKTE Supabase-repositoryene (ADR 0025): seeder `SourceRecord` →
+      `source_snapshots`, skriver `ProvenanceRun` først, og er idempotent. Gjenstår: faktisk **live**
+      Supabase-kjøring (service-role-credentials utenfor repoet) i et kontrollert dev-miljø.
 - [ ] **UI-visning:** vise næringsdata med tydelig kildeangivelse i brukerflaten.
 - [ ] **Publiserbarhetsgate i faktisk brukerflyt:** koble `assessEvidenceSourceApproval` + livssyklusport
       inn der data faktisk publiseres (i dag kun verifisert i test).
@@ -198,8 +208,9 @@ ligger i `notes`/`inputHash`/`outputHash`, ikke i typevokabularet.
 - **Status:** `approved + full` for `nutrition` (besluttet 2026-06-08).
 - **Ikke** brukt for miljø, pris, dyrevelferd, oppskrifter eller etikk.
 - Implementert som en **kontrollert testimport** med delt pakke, admin-review-side og en
-  repository-persistens-orchestrator (in-memory/dry-run). **Live Supabase er ikke koblet til.** Neste
-  steg: faktisk Supabase-seed, Inngest-workflow eller brukerrettet UI-shell.
+  repository-persistens-orchestrator. Importen er verifisert skrevet gjennom de EKTE Supabase-
+  repositoryene mot **ephemeral Postgres** (ADR 0025). **Live Supabase er ikke koblet til.** Neste
+  steg: faktisk live Supabase-seed (dev-prosjekt), Inngest-workflow eller brukerrettet UI-shell.
 
 ## Kildeidentitet
 

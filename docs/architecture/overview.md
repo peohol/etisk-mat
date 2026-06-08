@@ -107,10 +107,12 @@ kontrollert testimport** av fem ingredienser fra Matvaretabellen ligger i pakken
 `@etisk-mat/matvaretabellen` (`packages/matvaretabellen/`): statisk snapshot-fixture + mapping til
 `Ingredient`/`EvidenceItem`/`AttributeProvenance`, status `needs_review`. Den kan reviewes på en
 intern admin/dev-side, **`/admin/matvaretabellen-import`** (se ADR 0023). Importen kan skrives gjennom
-repository-laget via `persistMatvaretabellenImport` (in-memory/dry-run) og spores som én `ProvenanceRun`
-av den generelle typen **`source_import`** (ADR 0024). Det er ingen fullimport, ingen crawling, ingen
-**live** Supabase/Inngest og ingen live API-avhengighet i runtime; API-et ble kun brukt én gang for å
-lage snapshotet.
+repository-laget via `persistMatvaretabellenImport` og spores som én `ProvenanceRun` av den generelle
+typen **`source_import`** (ADR 0024). Den er **verifisert skrevet gjennom de EKTE Supabase-repositoryene
+mot en ephemeral Postgres** (ADR 0025: `pg`-backede stores → samme RPC/skjema, `postgres`-superbruker
+speiler service-role; fixture-id-er remappet til deterministiske UUID-er; egen CI-jobb gated på
+`DATABASE_URL`). Det er ingen fullimport, ingen crawling, ingen **live** Supabase/Inngest og ingen live
+API-avhengighet i runtime; API-et ble kun brukt én gang for å lage snapshotet.
 
 ## Teknologivalg (planlagt stack)
 
