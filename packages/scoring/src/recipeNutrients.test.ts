@@ -157,6 +157,48 @@ describe("estimateRecipeNutrientsPerServing", () => {
     expect(r.nutrientsPerServing.g_carbohydrate?.gramsPerServing).toBeCloseTo(30, 6);
   });
 
+  it("summerer energi (kcal/kJ) i eget felt, uten å påvirke complete", () => {
+    // 100 g × 250/100 = 250 kcal; / 1 = 250 per porsjon. kJ: 100 × 1046/100 = 1046; / 1 = 1046.
+    const r = run(
+      [line("a", "g", 100)],
+      [ing("a")],
+      [
+        nut("a", "g_fiber", 1),
+        nut("a", "g_protein", 2),
+        nut("a", "g_salt", 0.5),
+        nut("a", "g_sugar", 3),
+        nut("a", "g_saturated_fat", 1),
+        nut("a", "kcal", 250),
+        nut("a", "kJ", 1046),
+      ],
+      1,
+    );
+    expect(r.energyPerServing.kcal?.amountPerServing).toBeCloseTo(250, 6);
+    expect(r.energyPerServing.kJ?.amountPerServing).toBeCloseTo(1046, 6);
+    expect(r.energyPerServing.kcal?.complete).toBe(true);
+    // Kjernesettet er fullt dekket → complete; energi ligger i eget felt.
+    expect(r.complete).toBe(true);
+  });
+
+  it("ingen energibevis gir tomt energyPerServing uten å påvirke complete", () => {
+    const r = run(
+      [line("a", "g", 100)],
+      [ing("a")],
+      [
+        nut("a", "g_fiber", 1),
+        nut("a", "g_protein", 2),
+        nut("a", "g_salt", 0.5),
+        nut("a", "g_sugar", 3),
+        nut("a", "g_saturated_fat", 1),
+      ],
+      1,
+    );
+    expect(r.energyPerServing.kcal).toBeUndefined();
+    expect(r.energyPerServing.kJ).toBeUndefined();
+    expect(r.complete).toBe(true);
+    expect(r.caveats.some((c) => c.includes("kcal"))).toBe(false);
+  });
+
   it("supplerende makroer (fett/karbo) påvirker ikke complete for kjernesettet", () => {
     // Full dekning av de fem kjernenæringsstoffene, men ingen fett/karbo → fortsatt complete,
     // og ingen «mangler bevis»-caveat for de supplerende makroene.

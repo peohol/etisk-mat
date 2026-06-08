@@ -124,7 +124,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       `g_fat` og `g_carbohydrate` i tillegg til de fem `health@0.2.0`-kjernevariablene, for et mer
       komplett per-porsjon-næringspanel. Kjernesettet avgjør fortsatt `complete`; de supplerende
       rapporteres når bevis finnes, men endrer ikke `complete`/caveats for eksisterende input (Codex
-      P2 på #40). Kun gram-enheter (energi `kcal`/`kJ` håndteres ikke ennå). Faktabasert.
+      P2 på #40). Faktabasert.
+- [x] **Energi per porsjon (`estimateRecipeNutrientsPerServing`):** summerer `kcal`/`kJ` per porsjon i
+      et eget felt `energyPerServing` (ikke gram), massevektet fra per-100g-bevis. Påvirker ikke
+      `complete` (separat fra kjernenæringsstoffene). Fullfører det faktabaserte næringspanelet.
 - [x] **Arkitektur-oversikt oppdatert for skåring/publiserbarhet:** `docs/architecture/overview.md`
       beskriver nå de tre lagene i `packages/scoring` (masselag, faktabaserte per-porsjon-aggregeringer,
       heuristiske skårer) og publiserbarhetsgaten (provenance/kilde) vs. livssyklusporten. Rettet utdatert
