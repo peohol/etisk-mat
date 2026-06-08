@@ -96,9 +96,13 @@ describe("admin-data er konsistent med domenemodellen", () => {
     }
   });
 
-  it("Matvaretabellen er en kandidat for nutrition, ikke godkjent", () => {
+  it("Matvaretabellen er en kandidat for nutrition, ikke godkjent, med vurderingsdossier", () => {
     const matvare = rec("src-matvaretabellen");
     expect(matvare.approvalStatus).toBe("candidate");
     expect(matvare.allowedForDimensions).toContain("nutrition");
+    expect(isApprovedForFullUse(matvare)).toBe(false);
+    expect(publishable("src-matvaretabellen")).toBe(false);
+    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-matvaretabellen");
+    expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/matvaretabellen.md");
   });
 });
