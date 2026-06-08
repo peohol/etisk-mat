@@ -10,6 +10,7 @@ declare
   t text;
   fn text;
   v_value_unit_check text;
+  v_run_type_check text;
   -- Tabeller som skal finnes og ha RLS aktivert.
   expected_tables text[] := array[
     'source_records', 'source_snapshots', 'evidence_items',
@@ -72,6 +73,17 @@ begin
   if position('g_sugar' in v_value_unit_check) = 0
      or position('g_saturated_fat' in v_value_unit_check) = 0 then
     raise exception 'evidence_items.value_unit CHECK mangler g_sugar/g_saturated_fat';
+  end if;
+
+  -- (7) provenance_runs.run_type CHECK må inkludere den generelle 'source_import'-typen (speiler Zod-enum).
+  select pg_get_constraintdef(oid) into v_run_type_check
+  from pg_constraint
+  where conrelid = 'provenance_runs'::regclass and conname = 'provenance_runs_run_type_check';
+  if v_run_type_check is null then
+    raise exception 'Mangler CHECK provenance_runs_run_type_check';
+  end if;
+  if position('source_import' in v_run_type_check) = 0 then
+    raise exception 'provenance_runs.run_type CHECK mangler source_import';
   end if;
 
   raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',

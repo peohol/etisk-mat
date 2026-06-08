@@ -1,4 +1,10 @@
-import { AttributeProvenance, EvidenceItem, Ingredient, type SourceRecord } from "@etisk-mat/domain";
+import {
+  AttributeProvenance,
+  EvidenceItem,
+  Ingredient,
+  ProvenanceRun,
+  type SourceRecord,
+} from "@etisk-mat/domain";
 import { formatIssues, validate } from "@etisk-mat/validation";
 import type { z } from "zod";
 import type { Repository } from "../types";
@@ -14,8 +20,10 @@ import type { Repository } from "../types";
  * Avgrensning (forberedelse, ikke live-kjøring):
  * - Oppretter IKKE Matvaretabellen-`SourceRecord` (den finnes allerede i kilderegisteret). Hvis et
  *   `sourceRecords`-repo oppgis, brukes det kun til en referansesjekk.
- * - Oppretter ingen `ProvenanceRun` (se docs – neste steg; domenets `ProvenanceRunType`/`status`-
- *   vokabular og `provenanceRunId`-kobling krever en større endring).
+ * - Bygger IKKE en `ProvenanceRun` selv. En kjøring kan oppgis via `options.provenanceRun` (+ et
+ *   `provenanceRuns`-repo); da skrives den FØR de øvrige entitetene, og entitetenes `provenanceRunId`
+ *   sjekkes mot kjøringen. Uten kjøring fungerer flyten som før (med en caveat). Bygging/kobling av
+ *   kjøringen ligger i `@etisk-mat/matvaretabellen`.
  * - Gjør ingen ingrediens `published`, og endrer ikke `isExampleData`.
  */
 
@@ -34,6 +42,8 @@ export interface MatvaretabellenImportRepositories {
   attributeProvenance: Repository<AttributeProvenance>;
   /** Valgfritt: brukes KUN til referansesjekk (verifiser at kilden finnes). Skrives aldri til. */
   sourceRecords?: Repository<SourceRecord>;
+  /** Valgfritt: kreves når en `provenanceRun` oppgis (kjøringen skrives før de øvrige entitetene). */
+  provenanceRuns?: Repository<ProvenanceRun>;
 }
 
 export interface PersistMatvaretabellenOptions {
@@ -41,9 +51,18 @@ export interface PersistMatvaretabellenOptions {
   dryRun?: boolean;
   /** Forventet `sourceRecordId` for referansesjekk + at alle bevis peker hit. Standard Matvaretabellen. */
   expectedSourceRecordId?: string;
+  /**
+   * Valgfri ProvenanceRun for å spore importen som én kjøring. Oppgis sammen med `provenanceRuns`-repo;
+   * skrives da før de øvrige entitetene. Orchestratoren BYGGER ikke en kjøring selv.
+   */
+  provenanceRun?: ProvenanceRun;
 }
 
-export type PersistedEntityKind = "evidence" | "ingredient" | "attributeProvenance";
+export type PersistedEntityKind =
+  | "provenanceRun"
+  | "evidence"
+  | "ingredient"
+  | "attributeProvenance";
 
 export interface PersistPhaseResult {
   entity: PersistedEntityKind;
@@ -66,6 +85,8 @@ export interface PersistMatvaretabellenResult {
   caveats: string[];
   /** Validerings-/invariant-/referansefeil (tom = alt OK). Tom betyr ikke at skriving skjedde (se dryRun). */
   errors: string[];
+  /** Id-en til ProvenanceRun-en importen ble sporet som, hvis en ble oppgitt. */
+  provenanceRunId?: string;
 }
 
 function entityId(item: unknown): string | undefined {
@@ -178,6 +199,40 @@ export async function persistMatvaretabellenImport(
     }
   }
 
+  // 2c) ProvenanceRun (valgfri): valider kjøringen, krev et repo å skrive den til, og sjekk at
+  //     entitetenes `provenanceRunId` er konsistent med kjøringen (ingen dangling run-referanse).
+  const provenanceRun = options.provenanceRun;
+  if (provenanceRun !== undefined) {
+    collectSchemaErrors(ProvenanceRun, [provenanceRun], "ProvenanceRun", errors);
+    if (repositories.provenanceRuns === undefined) {
+      errors.push("provenanceRun er oppgitt, men mangler et provenanceRuns-repository å skrive den til.");
+    }
+  }
+  const referencedRunIds = new Set<string>();
+  for (const ingredient of data.ingredients) {
+    if (ingredient.provenanceRunId !== undefined) referencedRunIds.add(ingredient.provenanceRunId);
+  }
+  for (const item of data.evidence) {
+    if (item.provenanceRunId !== undefined) referencedRunIds.add(item.provenanceRunId);
+  }
+  for (const attribute of data.attributeProvenance) {
+    if (attribute.provenanceRunId !== undefined) referencedRunIds.add(attribute.provenanceRunId);
+  }
+  if (referencedRunIds.size > 0 && provenanceRun === undefined) {
+    errors.push(
+      `Entiteter refererer provenanceRunId (${[...referencedRunIds].join(", ")}), men ingen provenanceRun er oppgitt.`,
+    );
+  }
+  if (provenanceRun !== undefined) {
+    for (const runId of referencedRunIds) {
+      if (runId !== provenanceRun.id) {
+        errors.push(
+          `Entitet refererer provenanceRunId "${runId}", men oppgitt ProvenanceRun har id "${provenanceRun.id}".`,
+        );
+      }
+    }
+  }
+
   // 3) Referansesjekk: Matvaretabellen-kilden må allerede finnes (den opprettes IKKE her).
   if (repositories.sourceRecords !== undefined) {
     const record = await repositories.sourceRecords.findById(expectedSourceRecordId);
@@ -194,19 +249,27 @@ export async function persistMatvaretabellenImport(
 
   const wrote = errors.length === 0 && !dryRun;
 
-  // 4) Skriv i avhengighetstrygg rekkefølge: EvidenceItem → Ingredient → AttributeProvenance.
-  //    Ingrediensens evidence-kobling og AttributeProvenance refererer bevis (må finnes først); bevisets
-  //    polymorfe `subjectId` FK-sjekkes ikke (se ADR 0020/0022).
-  const phases: PersistPhaseResult[] = [
-    await persistPhase("evidence", data.evidence, repositories.evidence, wrote),
-    await persistPhase("ingredient", data.ingredients, repositories.ingredients, wrote),
+  // 4) Skriv i avhengighetstrygg rekkefølge. ProvenanceRun FØRST når den er oppgitt (entitetene
+  //    refererer den via `provenanceRunId`), deretter EvidenceItem → Ingredient → AttributeProvenance
+  //    (ingrediensens evidence-kobling og AttributeProvenance refererer bevis; bevisets polymorfe
+  //    `subjectId` FK-sjekkes ikke – se ADR 0020/0022).
+  const phases: PersistPhaseResult[] = [];
+  if (provenanceRun !== undefined && repositories.provenanceRuns !== undefined) {
+    phases.push(await persistPhase("provenanceRun", [provenanceRun], repositories.provenanceRuns, wrote));
+  }
+  phases.push(await persistPhase("evidence", data.evidence, repositories.evidence, wrote));
+  phases.push(await persistPhase("ingredient", data.ingredients, repositories.ingredients, wrote));
+  phases.push(
     await persistPhase("attributeProvenance", data.attributeProvenance, repositories.attributeProvenance, wrote),
-  ];
+  );
 
   if (errors.length > 0) {
     caveats.push("Validering/referansesjekk feilet – ingenting ble skrevet.");
   } else if (dryRun) {
     caveats.push("Dry-run: alt validert og kontrollert, men ingenting ble skrevet til repository-laget.");
+  }
+  if (provenanceRun === undefined) {
+    caveats.push("Ingen ProvenanceRun oppgitt – importen spores ikke som én kjøring.");
   }
   caveats.push("Live Supabase er ikke koblet til; skriving går mot de oppgitte repository-portene (in-memory i test).");
   caveats.push("Ingrediensene forblir needs_review – ingen publisering.");
@@ -220,5 +283,6 @@ export async function persistMatvaretabellenImport(
     phases,
     caveats,
     errors,
+    provenanceRunId: provenanceRun?.id,
   };
 }

@@ -6,6 +6,7 @@ import {
   importSummary,
   ingredientReviews,
   nutritionGate,
+  provenanceRunView,
 } from "./matvaretabellen-import";
 
 /** De ni domeneenhetene testimporten skal dekke per ingrediens. */
@@ -97,5 +98,12 @@ describe("Matvaretabellen-testimport (admin-review-data)", () => {
       // Per porsjon (100 g, 1 porsjon) skal tilsvare per 100 g.
       expect(row?.perServing).toBeCloseTo(value, 4);
     }
+  });
+
+  it("bygger en source_import ProvenanceRun for sporing med deterministisk outputHash", () => {
+    expect(provenanceRunView.runType).toBe("source_import");
+    expect(provenanceRunView.status).toBe("succeeded");
+    expect(provenanceRunView.outputHash).toMatch(/^sha256:[0-9a-f]{64}$/);
+    expect(provenanceRunView.evidenceCount).toBe(matvaretabellenImport.evidence.length);
   });
 });

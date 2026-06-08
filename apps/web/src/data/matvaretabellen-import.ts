@@ -12,6 +12,7 @@ import {
   MATVARETABELLEN_PUBLISHER,
   MATVARETABELLEN_TITLE,
   NUTRIENT_MAPPING,
+  buildMatvaretabellenImportProvenanceRun,
   matvaretabellenImport,
   matvaretabellenTestSnapshot,
   type NutrientMappingEntry,
@@ -134,6 +135,24 @@ export const provenancePanel = {
   reliabilityTier: firstEvidence?.source.reliabilityTier ?? "high",
   sourceVersion: firstEvidence?.source.sourceVersion ?? "—",
   caveats: sourceAssessments.find((a) => a.sourceRecordId === "src-matvaretabellen")?.caveats ?? [],
+} as const;
+
+// --- Provenance-kjøring (sporing) -------------------------------------------------------------
+
+// Importen kan spores som ÉN ProvenanceRun (generell type `source_import`). Vi bygger den her bare
+// for visning/sporing – ingen skriving, ingen DB. Persistens skjer i repository-laget (egen flyt).
+const provenanceRun = buildMatvaretabellenImportProvenanceRun();
+
+export const provenanceRunView = {
+  id: provenanceRun.id,
+  runType: provenanceRun.runType,
+  status: provenanceRun.status,
+  createdBy: provenanceRun.createdBy,
+  startedAt: provenanceRun.startedAt,
+  inputHash: provenanceRun.inputHash,
+  outputHash: provenanceRun.outputHash,
+  evidenceCount: provenanceRun.evidenceIds.length,
+  sourceCount: provenanceRun.sourceIds.length,
 } as const;
 
 // --- Kildegate-demo (ADR 0022) ----------------------------------------------------------------

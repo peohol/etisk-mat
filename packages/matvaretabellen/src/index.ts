@@ -8,4 +8,5 @@ export * from "./rawSchema";
 export * from "./nutrientMapping";
 export * from "./mapFood";
 export * from "./snapshotHash";
+export * from "./provenance";
 export { matvaretabellenTestSnapshot, matvaretabellenImport } from "./snapshot";
