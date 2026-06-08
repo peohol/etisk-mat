@@ -58,6 +58,17 @@ describe("ProvenanceRun", () => {
     expect(ok.outputHash).toBe("def456");
   });
 
+  it("godtar source_import som generell kildeimport-type", () => {
+    const run = ProvenanceRun.parse({
+      ...baseRun,
+      runType: "source_import",
+      status: "succeeded",
+      completedAt: "2026-06-07T00:01:00.000Z",
+      outputHash: "hash-123",
+    });
+    expect(run.runType).toBe("source_import");
+  });
+
   it("kan inneholde delsteg (AgentStep) med validert output", () => {
     const run = ProvenanceRun.parse({
       ...baseRun,

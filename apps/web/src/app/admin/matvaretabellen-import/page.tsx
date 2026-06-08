@@ -9,6 +9,7 @@ import {
   environmentGate,
   nutritionGate,
   provenancePanel,
+  provenanceRunView,
 } from "@/data/matvaretabellen-import";
 
 export const metadata: Metadata = {
@@ -209,6 +210,39 @@ export default function MatvaretabellenImportPage() {
               </ul>
             </div>
           ) : null}
+        </div>
+      </section>
+
+      {/* Provenance-kjøring */}
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Provenance-kjøring (sporing)</h2>
+        <p className="text-sm text-gray-600">
+          Importen kan spores som én <code>ProvenanceRun</code> av den generelle typen{" "}
+          <code>{provenanceRunView.runType}</code>. Bygges her kun for visning – persistens skjer i
+          repository-laget (ingen DB-kobling på siden).
+        </p>
+        <div className="rounded-lg border border-gray-200 p-4">
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+            <Field label="Run-id">
+              <code>{provenanceRunView.id}</code>
+            </Field>
+            <Field label="Type">{provenanceRunView.runType}</Field>
+            <Field label="Status">{provenanceRunView.status}</Field>
+            <Field label="createdBy">{provenanceRunView.createdBy}</Field>
+            <Field label="startedAt">{provenanceRunView.startedAt}</Field>
+            <div className="sm:col-span-2">
+              <dt className="inline font-medium text-gray-500">inputHash: </dt>
+              <dd className="inline break-all font-mono text-xs text-gray-700">
+                {provenanceRunView.inputHash ?? "—"}
+              </dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="inline font-medium text-gray-500">outputHash: </dt>
+              <dd className="inline break-all font-mono text-xs text-gray-700">
+                {provenanceRunView.outputHash ?? "—"}
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
 

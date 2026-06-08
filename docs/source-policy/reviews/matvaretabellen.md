@@ -159,20 +159,36 @@ rekkefølge **EvidenceItem → Ingredient → AttributeProvenance**. Den støtte
 - **Ingen live Supabase:** testet kun mot `InMemoryRepository`. Faktisk Supabase-kjøring krever et
   kontrollert miljø med service-role-credentials (utenfor repoet) og at `source_snapshots` opprettes
   før `evidence_items` (Supabase-lagets splitting av `SourceMetadata`).
-- **Ingen `ProvenanceRun`** i denne omgangen: domenets `ProvenanceRunType` mangler en passende verdi
-  (nærmest er `ingredient_extraction`), `status` bruker `succeeded` (ikke `completed`), en `succeeded`
-  kjøring krever `outputHash`, og å koble `provenanceRunId` inn i entitetene krever re-mapping. Lagt
-  som neste steg for å holde PR-en liten.
-- **Admin-siden er uendret:** å vise en dry-run i web ville koblet web til repository-laget (og
-  Supabase-klienten) – bevisst utelatt.
+- **Admin-siden** kobler ikke web til repository-laget: persistens verifiseres i tester (å vise en
+  dry-run i web ville dratt inn Supabase-klienten – bevisst utelatt).
+
+#### ProvenanceRun (sporing av importen som én kjøring)
+
+Importen kan spores som **én `ProvenanceRun`** av den **generelle, kilde-agnostiske** typen
+`source_import` (ADR 0024). Vi la bevisst ikke til en `matvaretabellen_import`-type – kildekonteksten
+ligger i `notes`/`inputHash`/`outputHash`, ikke i typevokabularet.
+
+- `buildMatvaretabellenImportProvenanceRun()` (`@etisk-mat/matvaretabellen`) bygger en gyldig kjøring
+  (`status: succeeded`, `createdBy: system`). `inputHash` er en deterministisk hash av kildesnapshotet;
+  `outputHash` er en deterministisk hash av de produserte objektene – **sorterte** ingrediens-/bevis-/
+  attributt-id-er + snapshot-hasher + `sourceRecordId` + antall (via `computeSnapshotHash`), uten
+  ustabil rekkefølge. Kjøringens `evidenceIds`/`sourceIds` holdes **tomme**: kjøringen skrives først,
+  og Supabase-repoet referansesjekker disse, så populerte forover-referanser ville gitt en FK-syklus –
+  koblingen bæres i stedet av `provenanceRunId` på entitetene (og bevis-id-ene inngår i `outputHash`).
+- `attachProvenanceRunToMatvaretabellenImport(import, runId)` returnerer en ny kopi (ingen mutasjon) der
+  `provenanceRunId` er satt på `Ingredient`/`EvidenceItem`/`AttributeProvenance`.
+- `persistMatvaretabellenImport` tar valgfritt `provenanceRun` + et `provenanceRuns`-repo og skriver
+  kjøringen **før** de øvrige entitetene, med konsistenssjekk av `provenanceRunId`. Uten kjøring
+  fungerer flyten som før (med caveat). `/admin/matvaretabellen-import` viser run-id + input/outputHash.
+- Fortsatt **ingen live Supabase/Inngest**; alt er verifisert in-memory + `next build`.
 
 ### Gjenstår før en større import
 
 - [ ] **Mappingreview:** menneskelig gjennomgang av matvare→ingrediens-valg, navn og kategorier.
 - [ ] **Importkommando/workflow:** ta `build-ingredient`-workflowen i bruk (Inngest), ikke et engangsskript.
 - [~] **DB-persistens:** `persistMatvaretabellenImport` skriver via repository-laget (in-memory testet,
-      dry-run-støtte). Gjenstår: faktisk Supabase-kjøring (service-role, `source_snapshots` før
-      `evidence_items`) i et kontrollert miljø, og evt. `ProvenanceRun`-kobling.
+      dry-run-støtte, valgfri `ProvenanceRun` skrevet først). Gjenstår: faktisk Supabase-kjøring
+      (service-role, `source_snapshots` før `evidence_items`) i et kontrollert miljø.
 - [ ] **UI-visning:** vise næringsdata med tydelig kildeangivelse i brukerflaten.
 - [ ] **Publiserbarhetsgate i faktisk brukerflyt:** koble `assessEvidenceSourceApproval` + livssyklusport
       inn der data faktisk publiseres (i dag kun verifisert i test).

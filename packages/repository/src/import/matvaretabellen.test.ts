@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { AttributeProvenance, EvidenceItem, Ingredient, SourceRecord } from "@etisk-mat/domain";
-import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import {
+  AttributeProvenance,
+  EvidenceItem,
+  Ingredient,
+  ProvenanceRun,
+  SourceRecord,
+} from "@etisk-mat/domain";
+import {
+  attachProvenanceRunToMatvaretabellenImport,
+  buildMatvaretabellenImportProvenanceRun,
+  matvaretabellenImport,
+} from "@etisk-mat/matvaretabellen";
 import { InMemoryRepository } from "../inMemory";
 import type { Repository } from "../types";
 import { MATVARETABELLEN_SOURCE_RECORD_ID, persistMatvaretabellenImport } from "./matvaretabellen";
@@ -32,10 +42,11 @@ async function makeRepos(options: { seedSource?: boolean } = {}) {
   const evidence = new InMemoryRepository(EvidenceItem, { name: "EvidenceItem" });
   const attributeProvenance = new InMemoryRepository(AttributeProvenance, { name: "AttributeProvenance" });
   const sourceRecords = new InMemoryRepository(SourceRecord, { name: "SourceRecord" });
+  const provenanceRuns = new InMemoryRepository(ProvenanceRun, { name: "ProvenanceRun" });
   if (options.seedSource !== false) {
     await sourceRecords.save(matvaretabellenSourceRecord());
   }
-  return { ingredients, evidence, attributeProvenance, sourceRecords };
+  return { ingredients, evidence, attributeProvenance, sourceRecords, provenanceRuns };
 }
 
 describe("persistMatvaretabellenImport (in-memory)", () => {
@@ -206,5 +217,84 @@ describe("persistMatvaretabellenImport (in-memory)", () => {
     await expect(
       persistMatvaretabellenImport(matvaretabellenImport, { ...repos, evidence: failingEvidence }),
     ).rejects.toThrow("skrivefeil");
+  });
+});
+
+describe("persistMatvaretabellenImport med ProvenanceRun", () => {
+  function buildAttached() {
+    const run = buildMatvaretabellenImportProvenanceRun();
+    const attached = attachProvenanceRunToMatvaretabellenImport(matvaretabellenImport, run.id);
+    return { run, attached };
+  }
+
+  it("skriver ProvenanceRun før de øvrige entitetene og kobler provenanceRunId", async () => {
+    const repos = await makeRepos();
+    const { run, attached } = buildAttached();
+    const result = await persistMatvaretabellenImport(attached, repos, { provenanceRun: run });
+
+    expect(result.errors).toEqual([]);
+    expect(result.wrote).toBe(true);
+    expect(result.provenanceRunId).toBe(run.id);
+    expect(result.phases.map((p) => p.entity)).toEqual([
+      "provenanceRun",
+      "evidence",
+      "ingredient",
+      "attributeProvenance",
+    ]);
+
+    expect(await repos.provenanceRuns.findById(run.id)).not.toBeNull();
+    for (const ingredient of await repos.ingredients.list()) {
+      expect(ingredient.provenanceRunId).toBe(run.id);
+      expect(ingredient.status).toBe("needs_review");
+      expect(ingredient.isExampleData).toBe(false);
+    }
+    for (const evidence of await repos.evidence.list()) expect(evidence.provenanceRunId).toBe(run.id);
+    for (const attr of await repos.attributeProvenance.list()) expect(attr.provenanceRunId).toBe(run.id);
+  });
+
+  it("uten ProvenanceRun: skriver fortsatt, men med caveat og uten run-fase", async () => {
+    const repos = await makeRepos();
+    const result = await persistMatvaretabellenImport(matvaretabellenImport, repos);
+    expect(result.wrote).toBe(true);
+    expect(result.provenanceRunId).toBeUndefined();
+    expect(result.caveats.some((c) => c.includes("Ingen ProvenanceRun"))).toBe(true);
+    expect(result.phases.map((p) => p.entity)).not.toContain("provenanceRun");
+  });
+
+  it("dry-run skriver ingenting, også med ProvenanceRun", async () => {
+    const repos = await makeRepos();
+    const { run, attached } = buildAttached();
+    const result = await persistMatvaretabellenImport(attached, repos, { provenanceRun: run, dryRun: true });
+    expect(result.wrote).toBe(false);
+    expect(await repos.provenanceRuns.list()).toHaveLength(0);
+    expect(await repos.ingredients.list()).toHaveLength(0);
+    for (const phase of result.phases) expect(phase.skipped).toBe(phase.total);
+  });
+
+  it("ProvenanceRun uten provenanceRuns-repo gir tydelig feil og skriver ingenting", async () => {
+    const repos = await makeRepos();
+    const { run, attached } = buildAttached();
+    const result = await persistMatvaretabellenImport(
+      attached,
+      {
+        ingredients: repos.ingredients,
+        evidence: repos.evidence,
+        attributeProvenance: repos.attributeProvenance,
+        sourceRecords: repos.sourceRecords,
+      },
+      { provenanceRun: run },
+    );
+    expect(result.wrote).toBe(false);
+    expect(result.errors.some((e) => e.includes("provenanceRuns-repository"))).toBe(true);
+    expect(await repos.ingredients.list()).toHaveLength(0);
+  });
+
+  it("entiteter som refererer en run uten at en run oppgis gir feil", async () => {
+    const repos = await makeRepos();
+    const { attached } = buildAttached(); // entitetene har provenanceRunId satt
+    const result = await persistMatvaretabellenImport(attached, repos); // men ingen provenanceRun
+    expect(result.wrote).toBe(false);
+    expect(result.errors.some((e) => e.includes("provenanceRunId"))).toBe(true);
+    expect(await repos.ingredients.list()).toHaveLength(0);
   });
 });

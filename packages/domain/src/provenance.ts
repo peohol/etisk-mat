@@ -18,6 +18,10 @@ export const ProvenanceRunType = z.enum([
   "ingredient_extraction",
   "evidence_review",
   "scoring",
+  // Generell, kilde-agnostisk import av data fra en godkjent kilde (snapshot → entiteter).
+  // Kildespesifikk kontekst (hvilken kilde, antall, hashes) hører hjemme i notes/inputHash/
+  // outputHash, ikke i selve typen.
+  "source_import",
 ]);
 export type ProvenanceRunType = z.infer<typeof ProvenanceRunType>;
 

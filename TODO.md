@@ -191,6 +191,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kravene. Bevisst utelatt (neste steg): `ProvenanceRun` (vokabular-/koblings-gap) og en faktisk
       Supabase-integrasjonstest (`source_snapshots` før `evidence_items`, service-role-miljø). Admin-siden
       er uendret (unngår web→repository-kobling).
+- [x] **ProvenanceRun for Matvaretabellen-testimport (ADR 0024):** la til én GENERELL, kilde-agnostisk
+      run-type `source_import` i `ProvenanceRunType` (domene + Supabase CHECK-migrasjon
+      `20260608120000_*` + `verify.sql`-sjekk i migrasjons-CI) – ikke en Matvaretabellen-spesifikk type.
+      `@etisk-mat/matvaretabellen`: `buildMatvaretabellenImportProvenanceRun` (gyldig `succeeded`-kjøring
+      med deterministisk input/outputHash via `computeSnapshotHash`) og
+      `attachProvenanceRunToMatvaretabellenImport` (setter `provenanceRunId` på alle tre entitetstyper,
+      uten mutasjon). `persistMatvaretabellenImport` tar valgfritt `provenanceRun` + `provenanceRuns`-repo,
+      skriver kjøringen først og sjekker `provenanceRunId`-konsistens; uten kjøring fungerer flyten som før
+      (caveat). `/admin/matvaretabellen-import` viser run-id + input/outputHash. **Ingen live
+      Supabase/Inngest**, ingen secrets, ingen flere ingredienser, ingen scoringendring, ikke `published`;
+      verifisert med lint/typecheck/test + `next build`.
 
 ## Neste anbefalte oppgaver
 
