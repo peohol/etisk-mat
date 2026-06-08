@@ -26,7 +26,10 @@ ligger i `notes`/`inputHash`/`outputHash`, IKKE i typevokabularet. Vi la bevisst
 
 - `buildMatvaretabellenImportProvenanceRun()` → en gyldig `source_import`-kjøring (`status: succeeded`,
   `createdBy: system`) med deterministisk `inputHash` (kildesnapshotet) og `outputHash` (sorterte
-  id-er/snapshot-hasher/antall fra de produserte objektene, via `computeSnapshotHash`).
+  id-er/snapshot-hasher/antall fra de produserte objektene, via `computeSnapshotHash`). Kjøringens
+  `evidenceIds`/`sourceIds` holdes **tomme**: kjøringen skrives først, og Supabase-repoet
+  referansesjekker disse mot eksisterende rader – populerte forover-referanser ville gitt en FK-syklus
+  (run → bevis → run). Koblingen run↔entitet bæres av `provenanceRunId` på entitetene.
 - `attachProvenanceRunToMatvaretabellenImport(import, runId)` → ny kopi (ingen mutasjon) der
   `provenanceRunId` er satt på `Ingredient`/`EvidenceItem`/`AttributeProvenance` (alle støtter feltet,
   ADR 0019), re-validert mot domeneskjemaet.

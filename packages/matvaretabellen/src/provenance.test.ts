@@ -28,14 +28,15 @@ describe("buildMatvaretabellenImportProvenanceRun", () => {
     expect(run.inputHash).toMatch(/^sha256:[0-9a-f]{64}$/);
   });
 
-  it("peker til Matvaretabellen-konteksten (kilde, antall, bevis)", () => {
+  it("peker til Matvaretabellen-konteksten via notes, uten forover-FK-er", () => {
     const run = buildMatvaretabellenImportProvenanceRun();
     expect(run.notes).toContain("src-matvaretabellen");
     expect(run.notes).toContain("Matvaretabellen");
-    expect(run.evidenceIds).toHaveLength(matvaretabellenImport.evidence.length);
-    // sourceIds er Matvaretabellen-SourceMetadata-id-er (én per matvare).
-    expect(run.sourceIds.length).toBe(matvaretabellenImport.ingredients.length);
-    for (const id of run.sourceIds) expect(id.startsWith("srcm-mvt-")).toBe(true);
+    expect(run.notes).toContain(String(matvaretabellenImport.evidence.length));
+    // evidenceIds/sourceIds er bevisst tomme: kjøringen skrives før bevis/snapshot, så populerte
+    // forover-referanser ville gitt en FK-syklus. Koblingen bæres av provenanceRunId på entitetene.
+    expect(run.evidenceIds).toEqual([]);
+    expect(run.sourceIds).toEqual([]);
   });
 });
 

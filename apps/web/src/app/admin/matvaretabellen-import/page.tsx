@@ -229,8 +229,7 @@ export default function MatvaretabellenImportPage() {
             <Field label="Type">{provenanceRunView.runType}</Field>
             <Field label="Status">{provenanceRunView.status}</Field>
             <Field label="createdBy">{provenanceRunView.createdBy}</Field>
-            <Field label="Bevis i kjøring">{provenanceRunView.evidenceCount}</Field>
-            <Field label="Kilder i kjøring">{provenanceRunView.sourceCount}</Field>
+            <Field label="startedAt">{provenanceRunView.startedAt}</Field>
             <div className="sm:col-span-2">
               <dt className="inline font-medium text-gray-500">inputHash: </dt>
               <dd className="inline break-all font-mono text-xs text-gray-700">

@@ -103,7 +103,7 @@ describe("Matvaretabellen-testimport (admin-review-data)", () => {
   it("bygger en source_import ProvenanceRun for sporing med deterministisk outputHash", () => {
     expect(provenanceRunView.runType).toBe("source_import");
     expect(provenanceRunView.status).toBe("succeeded");
+    expect(provenanceRunView.createdBy).toBe("system");
     expect(provenanceRunView.outputHash).toMatch(/^sha256:[0-9a-f]{64}$/);
-    expect(provenanceRunView.evidenceCount).toBe(matvaretabellenImport.evidence.length);
   });
 });

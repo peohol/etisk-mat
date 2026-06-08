@@ -151,8 +151,6 @@ export const provenanceRunView = {
   startedAt: provenanceRun.startedAt,
   inputHash: provenanceRun.inputHash,
   outputHash: provenanceRun.outputHash,
-  evidenceCount: provenanceRun.evidenceIds.length,
-  sourceCount: provenanceRun.sourceIds.length,
 } as const;
 
 // --- Kildegate-demo (ADR 0022) ----------------------------------------------------------------

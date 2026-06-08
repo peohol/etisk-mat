@@ -85,9 +85,11 @@ export function buildMatvaretabellenImportProvenanceRun(
     completedAt: startedAt,
     inputHash: computeImportInputHash(snapshot),
     outputHash: computeImportOutputHash(data),
-    // Kilder (SourceMetadata-id-er) og bevis som inngikk i kjøringen.
-    sourceIds: sortedUnique(data.evidence.map((e) => e.source.id)),
-    evidenceIds: sortedUnique(data.evidence.map((e) => e.id)),
+    // `evidenceIds`/`sourceIds` holdes bevisst TOMME. Kjøringen skrives FØR bevis/snapshot, og
+    // Supabase-ProvenanceRun-repoet referansesjekker disse mot eksisterende rader – populerte
+    // forover-referanser her ville gitt en FK-syklus (run → bevis → run). Koblingen run↔entitet
+    // bæres i stedet av `provenanceRunId` på hver entitet; bevis-id-ene inngår dessuten i den
+    // deterministiske outputHash-en, og antallene ligger i `notes`.
     notes,
   });
 }

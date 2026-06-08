@@ -172,7 +172,9 @@ ligger i `notes`/`inputHash`/`outputHash`, ikke i typevokabularet.
   (`status: succeeded`, `createdBy: system`). `inputHash` er en deterministisk hash av kildesnapshotet;
   `outputHash` er en deterministisk hash av de produserte objektene – **sorterte** ingrediens-/bevis-/
   attributt-id-er + snapshot-hasher + `sourceRecordId` + antall (via `computeSnapshotHash`), uten
-  ustabil rekkefølge.
+  ustabil rekkefølge. Kjøringens `evidenceIds`/`sourceIds` holdes **tomme**: kjøringen skrives først,
+  og Supabase-repoet referansesjekker disse, så populerte forover-referanser ville gitt en FK-syklus –
+  koblingen bæres i stedet av `provenanceRunId` på entitetene (og bevis-id-ene inngår i `outputHash`).
 - `attachProvenanceRunToMatvaretabellenImport(import, runId)` returnerer en ny kopi (ingen mutasjon) der
   `provenanceRunId` er satt på `Ingredient`/`EvidenceItem`/`AttributeProvenance`.
 - `persistMatvaretabellenImport` tar valgfritt `provenanceRun` + et `provenanceRuns`-repo og skriver

@@ -252,7 +252,9 @@ export async function persistMatvaretabellenImport(
   // 4) Skriv i avhengighetstrygg rekkefølge. ProvenanceRun FØRST når den er oppgitt (entitetene
   //    refererer den via `provenanceRunId`), deretter EvidenceItem → Ingredient → AttributeProvenance
   //    (ingrediensens evidence-kobling og AttributeProvenance refererer bevis; bevisets polymorfe
-  //    `subjectId` FK-sjekkes ikke – se ADR 0020/0022).
+  //    `subjectId` FK-sjekkes ikke – se ADR 0020/0022). NB: siden kjøringen skrives først, må den IKKE
+  //    enumerere `evidenceIds`/`sourceIds` som peker på rader skrevet i senere faser – Supabase-repoet
+  //    referansesjekker dem. `buildMatvaretabellenImportProvenanceRun` holder dem derfor tomme.
   const phases: PersistPhaseResult[] = [];
   if (provenanceRun !== undefined && repositories.provenanceRuns !== undefined) {
     phases.push(await persistPhase("provenanceRun", [provenanceRun], repositories.provenanceRuns, wrote));
