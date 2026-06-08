@@ -120,6 +120,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       og `assessMassProvenanceCoverage` på de faktiske seed-oppskriftene (ingen oppdiktede tall):
       verifiserer at masse beregnes (g direkte + ts/ss→ml via tetthet), og at eksempeldata korrekt IKKE
       er publiserbar (tetthet uten `AttributeProvenance`). Demonstrerer at gaten blokkerer ubelagt data.
+- [x] **Arkitektur-oversikt oppdatert for skåring/publiserbarhet:** `docs/architecture/overview.md`
+      beskriver nå de tre lagene i `packages/scoring` (masselag, faktabaserte per-porsjon-aggregeringer,
+      heuristiske skårer) og publiserbarhetsgaten (provenance/kilde) vs. livssyklusporten. Rettet utdatert
+      «(placeholder)»-omtale. Kun dokumentasjon.
 
 ## Neste anbefalte oppgaver
 
