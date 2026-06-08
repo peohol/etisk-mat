@@ -112,6 +112,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       (løste/uløste linjer + aggregater) fra `estimateRecipeNutrientsPerServing`/
       `estimateRecipeEnvironmentPerServing` til én funksjon i `mass.ts`. Ren refaktor, oppførsel
       uendret (eksisterende tester grønne); gjør framtidige dimensjons-aggregeringer trivielle.
+- [x] **Faktabasert per-porsjon-kostnad (`estimateRecipePricePerServing`):** massevektet summering av
+      NOK per porsjon fra `EvidenceItem` (`dimension: "price"`, `valueUnit: "nok"`, `per_100g`+`per_kg`),
+      via `resolveRecipeMassLines`. Faktabasert, ingen normalisert prisskår. Kun masse-baserte priser
+      (per-stk/absolutt hoppes over). Kaster ikke (delsummer + caveats).
 
 ## Neste anbefalte oppgaver
 
@@ -155,7 +159,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [ ] Egen `per_serving`-helseskår (normalisert): semantikk avklart og bevisst utsatt i ADR 0021
       (krever terskler/valideringsgrunnlag; egen formelversjon + `dataVersion` med masse/servings +
       lav confidence ved manglende dekning når den lages).
-- [ ] Definér `price` og `availability` (funksjoner finnes ikke ennå).
+- [x] Faktabasert per-porsjon-kostnad for `price` (`estimateRecipePricePerServing`, NOK, masse-vektet).
+      Gjenstår: `availability` (ingen masse-kombinerbar enhet ennå), og evt. normaliserte pris-/
+      tilgjengelighetsskårer når metodikk/terskler finnes.
 - [x] Confidence fra dekning/kvalitet på bevis – innført i `health@0.1.0` (dekning × snitt av
       `EvidenceItem.confidence`); mønsteret skal gjenbrukes i øvrige formler.
 

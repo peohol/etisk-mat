@@ -19,9 +19,10 @@ Plattformen planlegger skårer for:
 
 Skåringsmodulen implementerer en første heuristisk `health`-formel på ingrediensnivå
 (`health@0.2.0`) og en massevektet oppskriftsaggregering av den (`health-recipe@0.2.1`) – se
-`health-0.2.0.md` og `health-recipe-0.2.1.md`. For `environment`, `welfare`, `ethics` og `hedonism`
-finnes bare placeholder. `price` og `availability` er definert i domenemodellen, men har ennå
-ingen funksjon.
+`health-0.2.0.md` og `health-recipe-0.2.1.md`. For `welfare`, `ethics` og `hedonism` finnes bare
+placeholder. I tillegg finnes **faktabaserte** (ikke-normaliserte) per-porsjon-aggregeringer for
+næring, `environment` (`kg_co2e`/`l_water`/`m2_land`) og `price` (NOK) – konkrete mengder/kostnad, ikke
+skårer. `availability` er definert i domenemodellen, men har ennå ingen funksjon.
 
 ## Prinsipper (ikke-forhandlelige)
 

@@ -80,6 +80,21 @@ næringsfunksjonen støttes både `valueBasis: "per_100g"` og `"per_kg"` (miljø
 andre basiser hoppes over. Samme robusthet: manglende masse/bevis gir delsummer, lavere dekning og
 forklarende `caveats` i stedet for å kaste. **Foreløpig, ikke validert.**
 
+## Per-porsjon-kostnad (faktabasert, ingen skår)
+
+`estimateRecipePricePerServing({ recipe, ingredientsById, evidenceByIngredientId })` summerer konkret
+kostnad (NOK) per porsjon fra `EvidenceItem` med `dimension: "price"`, `valueUnit: "nok"` – **ikke** en
+normalisert prisskår.
+
+```
+bidragᵢ = massGramsᵢ × (nokVerdiᵢ / divisor)   // divisor = 100 (per_100g) eller 1000 (per_kg)
+per porsjon = Σ bidrag / recipe.servings
+```
+
+Bare **masse-baserte** priser (`per_100g`/`per_kg`) håndteres; per-stk/absolutt pris kombineres ikke
+via masse og hoppes over. `price` er `undefined` hvis ingen linje hadde prisbevis. Samme robusthet og
+delsum-/`caveats`-mønster som de andre faktabaserte aggregeringene. **Foreløpig, ikke validert.**
+
 ## Masseberegning (volum → masse)
 
 Et lite, **forklarbart** hjelpelag som gjør en oppskriftslinjes kanoniske mengde (g/ml) om til
