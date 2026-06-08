@@ -29,11 +29,19 @@ const CORE_NUTRIENT_UNITS = ["g_fiber", "g_protein", "g_salt", "g_sugar", "g_sat
  */
 const SUPPLEMENTARY_NUTRIENT_UNITS = ["g_fat", "g_carbohydrate"] as const;
 
-/** Alle gram-næringsstoff vi summerer per porsjon. Energi (`kcal`/`kJ`) håndteres ikke her. */
+/** Alle gram-næringsstoff vi summerer per porsjon. Energi rapporteres separat (se `ENERGY_UNITS`). */
 const NUTRIENT_UNITS = [...CORE_NUTRIENT_UNITS, ...SUPPLEMENTARY_NUTRIENT_UNITS] as const;
 export type NutrientUnit = (typeof NUTRIENT_UNITS)[number];
 
 const CORE_UNIT_SET: ReadonlySet<NutrientUnit> = new Set(CORE_NUTRIENT_UNITS);
+
+/**
+ * Energienheter (per 100 g). Rapporteres i et eget `energyPerServing`-felt (ikke gram), og påvirker
+ * IKKE `complete` (som gjelder kjernenæringsstoffene). `kcal` og `kJ` er to representasjoner av samme
+ * energi; vi summerer hver for seg ut fra hvilke bevis som finnes.
+ */
+const ENERGY_UNITS = ["kcal", "kJ"] as const;
+export type EnergyUnit = (typeof ENERGY_UNITS)[number];
 
 export interface RecipeNutrientsInput {
   recipe: Recipe;
@@ -50,6 +58,13 @@ export interface NutrientPerServing {
   complete: boolean;
 }
 
+export interface EnergyPerServing {
+  /** Energi per porsjon i enhetens mål (kcal eller kJ). Delsum hvis ikke alle linjer hadde bevis. */
+  amountPerServing: number;
+  contributingLines: number;
+  complete: boolean;
+}
+
 export interface RecipeNutrientsPerServing {
   servings: number;
   totalResolvedMassGrams: number;
@@ -59,18 +74,20 @@ export interface RecipeNutrientsPerServing {
   resolvedLines: number;
   totalLines: number;
   unresolvedMassLines: { ingredientId: string; reason: MassResolutionReason }[];
-  /** Per-porsjon-mengde per næringsstoff som minst én linje hadde bevis for. */
+  /** Per-porsjon-mengde per gram-næringsstoff som minst én linje hadde bevis for. */
   nutrientsPerServing: Partial<Record<NutrientUnit, NutrientPerServing>>;
-  /** True bare hvis ALL masse er løst OG alle næringsstoff er fullt dekket. */
+  /** Per-porsjon-energi (kcal/kJ) som minst én linje hadde bevis for. Påvirker ikke `complete`. */
+  energyPerServing: Partial<Record<EnergyUnit, EnergyPerServing>>;
+  /** True bare hvis ALL masse er løst OG alle KJERNE-næringsstoff er fullt dekket. */
   complete: boolean;
   caveats: string[];
 }
 
-/** Finner per-100g-verdien for ett næringsstoff på én ingrediens (første treff). */
+/** Finner per-100g-verdien for ett næringsstoff/energienhet på én ingrediens (første treff). */
 function findNutrientValue(
   evidence: EvidenceItem[],
   ingredientId: string,
-  unit: NutrientUnit,
+  unit: NutrientUnit | EnergyUnit,
 ): number | undefined {
   for (const ev of evidence) {
     if (ev.subjectType !== "ingredient") continue;
@@ -126,6 +143,25 @@ export function estimateRecipeNutrientsPerServing(
     };
   }
 
+  // Energi summeres separat (eget felt, ikke gram) og påvirker ikke `complete`.
+  const energyPerServing: Partial<Record<EnergyUnit, EnergyPerServing>> = {};
+  for (const unit of ENERGY_UNITS) {
+    let total = 0;
+    let contributingLines = 0;
+    for (const l of resolvedMassLines) {
+      const value = findNutrientValue(evidenceByIngredientId.get(l.ingredientId) ?? [], l.ingredientId, unit);
+      if (value === undefined) continue;
+      total += (l.grams / 100) * value;
+      contributingLines += 1;
+    }
+    if (contributingLines === 0) continue;
+    energyPerServing[unit] = {
+      amountPerServing: servings > 0 ? total / servings : 0,
+      contributingLines,
+      complete: contributingLines === resolvedLines,
+    };
+  }
+
   const caveats: string[] = [
     "Faktabaserte per-porsjon-næringsmengder (ikke en normalisert helseskår). Foreløpig, ikke validert.",
   ];
@@ -151,6 +187,14 @@ export function estimateRecipeNutrientsPerServing(
       );
     }
   }
+  for (const unit of ENERGY_UNITS) {
+    const entry = energyPerServing[unit];
+    if (entry !== undefined && !entry.complete) {
+      caveats.push(
+        `${unit}: kun ${entry.contributingLines} av ${resolvedLines} masse-løste linjer har bevis; delsum.`,
+      );
+    }
+  }
   if (resolvedLines === 0) {
     caveats.push("Ingen linjer fikk masse; ingen porsjonsmengder kunne beregnes.");
   }
@@ -164,6 +208,7 @@ export function estimateRecipeNutrientsPerServing(
     totalLines,
     unresolvedMassLines,
     nutrientsPerServing,
+    energyPerServing,
     complete: unresolvedMassLines.length === 0 && allNutrientsComplete,
     caveats,
   };
