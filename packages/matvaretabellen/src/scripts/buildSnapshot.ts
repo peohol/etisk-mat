@@ -9,8 +9,8 @@
  * Kjør så (valgfrie argumenter er stier til de nedlastede filene; default er /tmp/...):
  *
  *   RETRIEVED_AT=2026-06-08T00:00:00.000Z \
- *     pnpm --filter @etisk-mat/worker exec tsx \
- *       src/import/matvaretabellen/scripts/buildSnapshot.ts /tmp/foods.json /tmp/sources.json
+ *     pnpm --filter @etisk-mat/matvaretabellen exec tsx \
+ *       src/scripts/buildSnapshot.ts /tmp/foods.json /tmp/sources.json
  *
  * Resultatet skrives til ../fixtures/matvaretabellen-test-snapshot.json og valideres mot Snapshot.
  */
@@ -128,8 +128,8 @@ function main(): void {
       isFullImport: false,
       sourceCodes,
       note:
-        "Generert av apps/worker/src/import/matvaretabellen/scripts/buildSnapshot.ts mot en lokalt " +
-        "nedlastet foods.json (ingen live API-avhengighet i runtime). Se " +
+        "Generert av packages/matvaretabellen/src/scripts/buildSnapshot.ts mot en lokalt nedlastet " +
+        "foods.json (ingen live API-avhengighet i runtime). Se " +
         "docs/source-policy/reviews/matvaretabellen.md.",
     },
     rows,

@@ -7,17 +7,18 @@ En trygg, ryddig og utvidbar grunnmur. Datakontrakter er sentrale: domenemodelle
 
 ## Monorepo
 
-pnpm workspace med to apper og fem pakker:
+pnpm workspace med to apper og seks pakker:
 
 ```
 apps/web        Next.js (App Router) – brukerflate
-apps/worker     Plassholder for planlagte Inngest-workflows + kontrollert Matvaretabellen-testimport (src/import/)
-packages/domain      Zod-domenemodeller + utledede typer + enheter
-packages/scoring     Skåring: masselag, faktabaserte aggregeringer, heuristiske skårer, publiserbarhetsgate
-packages/validation  Validering mot domeneskjemaer (før lagring)
-packages/repository  Lagringsuavhengig repository-lag (validerer før lagring)
-packages/prompts     Versjonerte agent-prompter (kun tekst)
-packages/ui          Delte presentasjonskomponenter
+apps/worker     Plassholder for planlagte Inngest-workflows
+packages/domain          Zod-domenemodeller + utledede typer + enheter
+packages/scoring         Skåring: masselag, faktabaserte aggregeringer, heuristiske skårer, publiserbarhetsgate
+packages/validation      Validering mot domeneskjemaer (før lagring)
+packages/repository      Lagringsuavhengig repository-lag (validerer før lagring)
+packages/matvaretabellen Kontrollert Matvaretabellen-testimport (snapshot-fixture + mapping)
+packages/prompts         Versjonerte agent-prompter (kun tekst)
+packages/ui              Delte presentasjonskomponenter
 ```
 
 Interne pakker eksporterer TypeScript-kilde (`./src/index.ts`). Web-appen kompilerer dem
@@ -102,10 +103,12 @@ fixture/admin-dev-visning på `/admin/sources` (data i `apps/web/src/data/source
 (reviewer, dato, caveats, confidence, geografi, lisensnotater) ligger i et admin-lag (`SourceAssessment`),
 ikke i domenet. **Matvaretabellen er menneskelig godkjent for `nutrition`** (`approved + full`; se
 `docs/source-policy/reviews/matvaretabellen.md`); øvrige reelle kilder er ikke godkjent. En **liten,
-kontrollert testimport** av fem ingredienser fra Matvaretabellen ligger i
-`apps/worker/src/import/matvaretabellen/` (statisk snapshot-fixture + mapping til `Ingredient`/
-`EvidenceItem`/`AttributeProvenance`, status `needs_review`). Det er ingen fullimport, ingen crawling
-og ingen live API-avhengighet i runtime; API-et ble kun brukt én gang for å lage snapshotet.
+kontrollert testimport** av fem ingredienser fra Matvaretabellen ligger i pakken
+`@etisk-mat/matvaretabellen` (`packages/matvaretabellen/`): statisk snapshot-fixture + mapping til
+`Ingredient`/`EvidenceItem`/`AttributeProvenance`, status `needs_review`. Den kan reviewes på en
+intern admin/dev-side, **`/admin/matvaretabellen-import`** (se ADR 0023). Det er ingen fullimport,
+ingen crawling, ingen DB-persistens og ingen live API-avhengighet i runtime; API-et ble kun brukt én
+gang for å lage snapshotet.
 
 ## Teknologivalg (planlagt stack)
 
