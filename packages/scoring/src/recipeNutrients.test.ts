@@ -157,6 +157,28 @@ describe("estimateRecipeNutrientsPerServing", () => {
     expect(r.nutrientsPerServing.g_carbohydrate?.gramsPerServing).toBeCloseTo(30, 6);
   });
 
+  it("supplerende makroer (fett/karbo) påvirker ikke complete for kjernesettet", () => {
+    // Full dekning av de fem kjernenæringsstoffene, men ingen fett/karbo → fortsatt complete,
+    // og ingen «mangler bevis»-caveat for de supplerende makroene.
+    const r = run(
+      [line("a", "g", 100)],
+      [ing("a")],
+      [
+        nut("a", "g_fiber", 1),
+        nut("a", "g_protein", 2),
+        nut("a", "g_salt", 0.5),
+        nut("a", "g_sugar", 3),
+        nut("a", "g_saturated_fat", 1),
+      ],
+      1,
+    );
+    expect(r.complete).toBe(true);
+    expect(r.nutrientsPerServing.g_fat).toBeUndefined();
+    expect(r.nutrientsPerServing.g_carbohydrate).toBeUndefined();
+    expect(r.caveats.some((c) => c.includes("g_fat"))).toBe(false);
+    expect(r.caveats.some((c) => c.includes("g_carbohydrate"))).toBe(false);
+  });
+
   it("manglende masse gir ufullstendig output og caveat", () => {
     // b er ml uten tetthet → uløst masse.
     const r = run(
