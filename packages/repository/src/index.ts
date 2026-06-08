@@ -135,3 +135,17 @@ export type {
   AttributeReferenceChecker,
   StoredAttributeProvenance,
 } from "./supabase/attributeProvenanceRow";
+
+// Lagringsuavhengig persistens-orchestrator for Matvaretabellen-testimporten (ingen live Supabase).
+export {
+  persistMatvaretabellenImport,
+  MATVARETABELLEN_SOURCE_RECORD_ID,
+} from "./import/matvaretabellen";
+export type {
+  MatvaretabellenImportData,
+  MatvaretabellenImportRepositories,
+  PersistMatvaretabellenOptions,
+  PersistMatvaretabellenResult,
+  PersistPhaseResult,
+  PersistedEntityKind,
+} from "./import/matvaretabellen";

@@ -1,0 +1,224 @@
+import { AttributeProvenance, EvidenceItem, Ingredient, type SourceRecord } from "@etisk-mat/domain";
+import { formatIssues, validate } from "@etisk-mat/validation";
+import type { z } from "zod";
+import type { Repository } from "../types";
+
+/**
+ * Persistens-orchestrator for den kontrollerte Matvaretabellen-testimporten.
+ *
+ * Skriver de ferdig mappede domeneobjektene (Ingredient/EvidenceItem/AttributeProvenance) til
+ * repository-laget i en avhengighetstrygg rekkefølge. Den er **lagringsuavhengig**: den tar inn
+ * `Repository<T>`-porter, så den kjører like godt mot `InMemoryRepository` (test) som mot en framtidig
+ * Supabase-impl – UTEN at noe her kobler til en live database.
+ *
+ * Avgrensning (forberedelse, ikke live-kjøring):
+ * - Oppretter IKKE Matvaretabellen-`SourceRecord` (den finnes allerede i kilderegisteret). Hvis et
+ *   `sourceRecords`-repo oppgis, brukes det kun til en referansesjekk.
+ * - Oppretter ingen `ProvenanceRun` (se docs – neste steg; domenets `ProvenanceRunType`/`status`-
+ *   vokabular og `provenanceRunId`-kobling krever en større endring).
+ * - Gjør ingen ingrediens `published`, og endrer ikke `isExampleData`.
+ */
+
+/** SourceRecord-id for Matvaretabellen (eksisterende kilde; opprettes ikke av importen). */
+export const MATVARETABELLEN_SOURCE_RECORD_ID = "src-matvaretabellen";
+
+export interface MatvaretabellenImportData {
+  ingredients: readonly Ingredient[];
+  evidence: readonly EvidenceItem[];
+  attributeProvenance: readonly AttributeProvenance[];
+}
+
+export interface MatvaretabellenImportRepositories {
+  ingredients: Repository<Ingredient>;
+  evidence: Repository<EvidenceItem>;
+  attributeProvenance: Repository<AttributeProvenance>;
+  /** Valgfritt: brukes KUN til referansesjekk (verifiser at kilden finnes). Skrives aldri til. */
+  sourceRecords?: Repository<SourceRecord>;
+}
+
+export interface PersistMatvaretabellenOptions {
+  /** Valider og kontroller uten å skrive noe. Standard `false`. */
+  dryRun?: boolean;
+  /** Forventet `sourceRecordId` for referansesjekk + at alle bevis peker hit. Standard Matvaretabellen. */
+  expectedSourceRecordId?: string;
+}
+
+export type PersistedEntityKind = "evidence" | "ingredient" | "attributeProvenance";
+
+export interface PersistPhaseResult {
+  entity: PersistedEntityKind;
+  total: number;
+  created: number;
+  updated: number;
+  /** Ikke skrevet (dry-run, eller stoppet pga. valideringsfeil). */
+  skipped: number;
+}
+
+export interface PersistMatvaretabellenResult {
+  dryRun: boolean;
+  /** True bare hvis det faktisk ble skrevet (ingen feil, ikke dry-run). */
+  wrote: boolean;
+  ingredientCount: number;
+  evidenceCount: number;
+  attributeProvenanceCount: number;
+  /** Per entitetstype, i skriverekkefølge. */
+  phases: PersistPhaseResult[];
+  caveats: string[];
+  /** Validerings-/invariant-/referansefeil (tom = alt OK). Tom betyr ikke at skriving skjedde (se dryRun). */
+  errors: string[];
+}
+
+function entityId(item: unknown): string | undefined {
+  if (item !== null && typeof item === "object" && "id" in item) {
+    const id = (item as { id: unknown }).id;
+    if (typeof id === "string") return id;
+  }
+  return undefined;
+}
+
+function collectSchemaErrors(
+  schema: z.ZodTypeAny,
+  items: readonly unknown[],
+  name: string,
+  errors: string[],
+): void {
+  for (const item of items) {
+    const result = validate(schema, item);
+    if (!result.ok) {
+      const id = entityId(item);
+      errors.push(`${name}${id !== undefined ? ` "${id}"` : ""} validerer ikke: ${formatIssues(result.issues)}`);
+    }
+  }
+}
+
+async function persistPhase<T extends { id: string }>(
+  entity: PersistedEntityKind,
+  items: readonly T[],
+  repository: Repository<T>,
+  writeEnabled: boolean,
+): Promise<PersistPhaseResult> {
+  if (!writeEnabled) {
+    return { entity, total: items.length, created: 0, updated: 0, skipped: items.length };
+  }
+  let created = 0;
+  let updated = 0;
+  for (const item of items) {
+    // `upsert` gjør operasjonen idempotent (ny kjøring → updated, ikke duplikatfeil). `findById`
+    // skiller bare created fra updated for rapportering. Feiler en repo-operasjon, kastes feilen.
+    const existing = await repository.findById(item.id);
+    await repository.upsert(item);
+    if (existing === null) created += 1;
+    else updated += 1;
+  }
+  return { entity, total: items.length, created, updated, skipped: 0 };
+}
+
+/**
+ * Validerer og skriver Matvaretabellen-testimporten via de oppgitte repository-portene.
+ * Kaster hvis en repository-operasjon feiler under skriving; validerings-/referansefeil rapporteres i
+ * `errors` (uten skriving) i stedet for å kaste, slik at dry-run/safe-bruk gir et tydelig resultat.
+ */
+export async function persistMatvaretabellenImport(
+  data: MatvaretabellenImportData,
+  repositories: MatvaretabellenImportRepositories,
+  options: PersistMatvaretabellenOptions = {},
+): Promise<PersistMatvaretabellenResult> {
+  const dryRun = options.dryRun ?? false;
+  const expectedSourceRecordId = options.expectedSourceRecordId ?? MATVARETABELLEN_SOURCE_RECORD_ID;
+  const caveats: string[] = [];
+  const errors: string[] = [];
+
+  // 1) Domeneskjema-validering FØR lagring (repositoryene validerer også, men vi vil ha et samlet,
+  //    ikke-kastende bilde som virker i dry-run).
+  collectSchemaErrors(Ingredient, data.ingredients, "Ingredient", errors);
+  collectSchemaErrors(EvidenceItem, data.evidence, "EvidenceItem", errors);
+  collectSchemaErrors(AttributeProvenance, data.attributeProvenance, "AttributeProvenance", errors);
+
+  // 2) Importinvarianter: testdata skal ikke publiseres / ikke være eksempeldata; bevis skal peke på
+  //    Matvaretabellen. (Et `published` faktatall ville vært gyldig mot skjemaet, så dette må sjekkes her.)
+  for (const ingredient of data.ingredients) {
+    if (ingredient.status === "published") {
+      errors.push(`Ingrediens "${ingredient.id}" er published; testimporten skal ikke publiseres.`);
+    }
+    if (ingredient.isExampleData) {
+      errors.push(
+        `Ingrediens "${ingredient.id}" har isExampleData=true; importert kildedata skal ikke være eksempeldata.`,
+      );
+    }
+  }
+  for (const item of data.evidence) {
+    if (item.source.sourceRecordId !== expectedSourceRecordId) {
+      errors.push(
+        `Bevis "${item.id}" har sourceRecordId "${item.source.sourceRecordId ?? "(mangler)"}", forventet "${expectedSourceRecordId}".`,
+      );
+    }
+  }
+
+  // 2b) Kryssreferanser innenfor importsettet: alle `evidenceIds` på ingredienser og
+  //     attributt-provenance må peke på bevis som faktisk importeres. Disse er harde FK-er via
+  //     join-tabeller i Supabase, men `InMemoryRepository` schema-validerer kun – uten denne sjekken
+  //     ville en remapping-bug skrevet «dangling» referanser og rapportert suksess i dry-run/in-memory.
+  const importedEvidenceIds = new Set(data.evidence.map((item) => item.id));
+  for (const ingredient of data.ingredients) {
+    for (const evidenceId of ingredient.evidenceIds) {
+      if (!importedEvidenceIds.has(evidenceId)) {
+        errors.push(
+          `Ingrediens "${ingredient.id}" refererer EvidenceItem "${evidenceId}" som ikke finnes i importen.`,
+        );
+      }
+    }
+  }
+  for (const attribute of data.attributeProvenance) {
+    for (const evidenceId of attribute.evidenceIds) {
+      if (!importedEvidenceIds.has(evidenceId)) {
+        errors.push(
+          `AttributeProvenance "${attribute.id}" refererer EvidenceItem "${evidenceId}" som ikke finnes i importen.`,
+        );
+      }
+    }
+  }
+
+  // 3) Referansesjekk: Matvaretabellen-kilden må allerede finnes (den opprettes IKKE her).
+  if (repositories.sourceRecords !== undefined) {
+    const record = await repositories.sourceRecords.findById(expectedSourceRecordId);
+    if (record === null) {
+      errors.push(
+        `Kilden "${expectedSourceRecordId}" finnes ikke i kilderegisteret; registrer den før import (den opprettes ikke her).`,
+      );
+    }
+  } else {
+    caveats.push(
+      `Ingen SourceRecord-repository oppgitt – referansesjekk for "${expectedSourceRecordId}" ble hoppet over (forutsetter at kilden finnes).`,
+    );
+  }
+
+  const wrote = errors.length === 0 && !dryRun;
+
+  // 4) Skriv i avhengighetstrygg rekkefølge: EvidenceItem → Ingredient → AttributeProvenance.
+  //    Ingrediensens evidence-kobling og AttributeProvenance refererer bevis (må finnes først); bevisets
+  //    polymorfe `subjectId` FK-sjekkes ikke (se ADR 0020/0022).
+  const phases: PersistPhaseResult[] = [
+    await persistPhase("evidence", data.evidence, repositories.evidence, wrote),
+    await persistPhase("ingredient", data.ingredients, repositories.ingredients, wrote),
+    await persistPhase("attributeProvenance", data.attributeProvenance, repositories.attributeProvenance, wrote),
+  ];
+
+  if (errors.length > 0) {
+    caveats.push("Validering/referansesjekk feilet – ingenting ble skrevet.");
+  } else if (dryRun) {
+    caveats.push("Dry-run: alt validert og kontrollert, men ingenting ble skrevet til repository-laget.");
+  }
+  caveats.push("Live Supabase er ikke koblet til; skriving går mot de oppgitte repository-portene (in-memory i test).");
+  caveats.push("Ingrediensene forblir needs_review – ingen publisering.");
+
+  return {
+    dryRun,
+    wrote,
+    ingredientCount: data.ingredients.length,
+    evidenceCount: data.evidence.length,
+    attributeProvenanceCount: data.attributeProvenance.length,
+    phases,
+    caveats,
+    errors,
+  };
+}

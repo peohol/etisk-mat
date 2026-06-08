@@ -146,11 +146,33 @@ ingen DB, ingen API-kall, ingen publisering). Den viser:
 Pakken konsumeres av både `apps/web` (review-siden) og – senere – `apps/worker` (importkjøring); se
 ADR 0023 for hvorfor importen ble flyttet ut av `apps/worker` til en delt pakke.
 
+### Repository-persistens (forberedt, ikke live)
+
+Importen kan nå sendes gjennom det eksisterende repository-laget via `persistMatvaretabellenImport`
+(`@etisk-mat/repository`, `src/import/matvaretabellen.ts`). Den er lagringsuavhengig: den tar inn
+`Repository<T>`-porter (in-memory i test, Supabase senere), validerer mot domeneskjema, sjekker
+importinvarianter (ikke `published`, ikke eksempeldata, bevis peker på Matvaretabellen) og referansen
+til kilden (`src-matvaretabellen` må finnes – den opprettes ikke), og skriver i avhengighetstrygg
+rekkefølge **EvidenceItem → Ingredient → AttributeProvenance**. Den støtter `dryRun`, er idempotent
+(`upsert`) og returnerer et strukturert resultat (created/updated/skipped + caveats + errors).
+
+- **Ingen live Supabase:** testet kun mot `InMemoryRepository`. Faktisk Supabase-kjøring krever et
+  kontrollert miljø med service-role-credentials (utenfor repoet) og at `source_snapshots` opprettes
+  før `evidence_items` (Supabase-lagets splitting av `SourceMetadata`).
+- **Ingen `ProvenanceRun`** i denne omgangen: domenets `ProvenanceRunType` mangler en passende verdi
+  (nærmest er `ingredient_extraction`), `status` bruker `succeeded` (ikke `completed`), en `succeeded`
+  kjøring krever `outputHash`, og å koble `provenanceRunId` inn i entitetene krever re-mapping. Lagt
+  som neste steg for å holde PR-en liten.
+- **Admin-siden er uendret:** å vise en dry-run i web ville koblet web til repository-laget (og
+  Supabase-klienten) – bevisst utelatt.
+
 ### Gjenstår før en større import
 
 - [ ] **Mappingreview:** menneskelig gjennomgang av matvare→ingrediens-valg, navn og kategorier.
 - [ ] **Importkommando/workflow:** ta `build-ingredient`-workflowen i bruk (Inngest), ikke et engangsskript.
-- [ ] **DB-persistens:** lagre via repository-laget til Supabase (validér → UUID → skriv).
+- [~] **DB-persistens:** `persistMatvaretabellenImport` skriver via repository-laget (in-memory testet,
+      dry-run-støtte). Gjenstår: faktisk Supabase-kjøring (service-role, `source_snapshots` før
+      `evidence_items`) i et kontrollert miljø, og evt. `ProvenanceRun`-kobling.
 - [ ] **UI-visning:** vise næringsdata med tydelig kildeangivelse i brukerflaten.
 - [ ] **Publiserbarhetsgate i faktisk brukerflyt:** koble `assessEvidenceSourceApproval` + livssyklusport
       inn der data faktisk publiseres (i dag kun verifisert i test).
@@ -159,7 +181,9 @@ ADR 0023 for hvorfor importen ble flyttet ut av `apps/worker` til en delt pakke.
 
 - **Status:** `approved + full` for `nutrition` (besluttet 2026-06-08).
 - **Ikke** brukt for miljø, pris, dyrevelferd, oppskrifter eller etikk.
-- Import er **ikke** implementert; neste steg er en kontrollert testimport.
+- Implementert som en **kontrollert testimport** med delt pakke, admin-review-side og en
+  repository-persistens-orchestrator (in-memory/dry-run). **Live Supabase er ikke koblet til.** Neste
+  steg: faktisk Supabase-seed, Inngest-workflow eller brukerrettet UI-shell.
 
 ## Kildeidentitet
 

@@ -180,6 +180,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       (100 g havregryn). Server Component (verifisert med `next build`); ingen DB, ingen API-kall, ingen
       publisering, ingen flere ingredienser. Diskré lenker fra footer og `/admin/sources`. Neste steg:
       (a) mappingreview + Supabase-persistens for testimporten, eller (b) UI-shell når Claude Design er ferdig.
+- [x] **Repository-forberedelse for Matvaretabellen-testimport:** lagringsuavhengig orchestrator
+      `persistMatvaretabellenImport` (`packages/repository/src/import/matvaretabellen.ts`) som skriver de
+      mappede domeneobjektene via eksisterende `Repository<T>`-porter (in-memory i test, Supabase senere) i
+      avhengighetstrygg rekkefølge EvidenceItem → Ingredient → AttributeProvenance. Validerer mot
+      domeneskjema + importinvarianter (ikke `published`, ikke eksempeldata, bevis → Matvaretabellen),
+      referansesjekker at `src-matvaretabellen` finnes (oppretter den ikke), støtter `dryRun`, er
+      idempotent (`upsert`) og returnerer strukturert resultat (created/updated/skipped + caveats +
+      errors). **Ingen live Supabase**, ingen secrets, ingen ekstern DB; in-memory-tester dekker alle
+      kravene. Bevisst utelatt (neste steg): `ProvenanceRun` (vokabular-/koblings-gap) og en faktisk
+      Supabase-integrasjonstest (`source_snapshots` før `evidence_items`, service-role-miljø). Admin-siden
+      er uendret (unngår web→repository-kobling).
 
 ## Neste anbefalte oppgaver
 
