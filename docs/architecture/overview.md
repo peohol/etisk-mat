@@ -96,6 +96,12 @@ Dette er **provenance-/kildegaten**, og er forskjellig fra **livssyklusporten** 
 selv er provenance-agnostiske (de beregner alltid på tilgjengelige data); gaten er det et senere
 publiseringslag bruker for å avgjøre hva som kan vises som reelt.
 
+**Kildevurdering.** Den menneskelige beslutningen bak gaten (er en kilde god nok / rettighetsmessig
+brukbar?) har en praktisk flyt: policy i `docs/source-policy/source-approval-policy.md` og en
+fixture/admin-dev-visning på `/admin/sources` (data i `apps/web/src/data/sources.ts`). Review-metadata
+(reviewer, dato, caveats, confidence, geografi, lisensnotater) ligger i et admin-lag (`SourceAssessment`),
+ikke i domenet. **Ingen reell kilde er `approved`**, og ingen import/crawling skjer.
+
 ## Teknologivalg (planlagt stack)
 
 - **Next.js + TypeScript (strict) + Tailwind** for web.
