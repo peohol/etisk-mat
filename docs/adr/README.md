@@ -24,6 +24,9 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0020 – Harmonisert referanse-eksistenssjekk i repository-laget (9B-2B)](0020-reference-check-policy.md)
 - [0021 – Semantikk for per-porsjon-helseskår (før implementasjon)](0021-per-serving-score-semantics.md)
 - [0022 – Attributt-provenance for skåring og publisering (plan)](0022-attribute-provenance-for-scoring.md)
+- [0023 – Matvaretabellen-pakke og admin-review av testimport](0023-matvaretabellen-package-and-admin-review.md)
+- [0024 – Generell `source_import` ProvenanceRun-type](0024-source-import-provenance-run-type.md)
+- [0025 – Integrasjonstest av Matvaretabellen-importen mot ephemeral Postgres](0025-supabase-import-integration-test.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).

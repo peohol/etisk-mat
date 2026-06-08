@@ -202,6 +202,24 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       (caveat). `/admin/matvaretabellen-import` viser run-id + input/outputHash. **Ingen live
       Supabase/Inngest**, ingen secrets, ingen flere ingredienser, ingen scoringendring, ikke `published`;
       verifisert med lint/typecheck/test + `next build`.
+- [x] **Supabase-importtest mot ephemeral Postgres (ADR 0025):** integrasjonstest som skriver
+      testimporten gjennom de EKTE `Supabase*Repository`-klassene mot en ephemeral Postgres (samme
+      `postgres:16`-service som migrasjonsjobben), via tynne `pg`-backede stores som kaller de SAMME
+      RPC-funksjonene/tabellene (`src/testing/pgStores.ts`). Tilkobling som `postgres`-superbruker speiler
+      service-role (`BYPASSRLS`) server-side, så vi slipper PostgREST/JWT/`authenticator`-rolle. Fixture-
+      id-er remappes til deterministiske UUIDv5 (produksjonsskjemaet har `uuid`-kolonner). Ny seed-funksjon
+      `seedMatvaretabellenTestImport(repositories, { mapId })` seeder `SourceRecord` → `source_snapshots`
+      (EvidenceItem-repoet validerer mot LAGRET snapshot) → persist (run → bevis → ingrediens → attributt).
+      Testen kjører selv migrasjonene og verifiserer: 1 `ProvenanceRun` (`source_import`/`succeeded`,
+      deterministisk `outputHash`), 5 `Ingredient` (`needs_review`, aldri `published`, `isExampleData:
+      false`, `provenanceRunId` satt), 45 `EvidenceItem` (kilde `src-matvaretabellen`, `provenanceRunId`),
+      45 `AttributeProvenance`, **idempotens** (andre kjøring → `updated`, ikke duplikat) og en **negativ**
+      test (manglende `SourceRecord` → stopp før skriving, ingen delvis skriving). Egen CI-jobb
+      `supabase-import` (gated på `DATABASE_URL`, så `pnpm test` uten DB hopper den over – enhetstestene
+      forblir raske); in-memory enhetstest av seed-/remapping-logikken kjører i `test`-jobben. **Live
+      Supabase er fortsatt ikke koblet til**, fortsatt bare 5 ingredienser, ingenting publiseres, ingen
+      scoringendring. Neste steg: (a) live Supabase-seed i dev-prosjekt, (b) Inngest-workflow, eller
+      (c) brukerrettet UI-shell.
 
 ## Neste anbefalte oppgaver
 
