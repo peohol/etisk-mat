@@ -169,6 +169,28 @@ describe("persistMatvaretabellenImport (in-memory)", () => {
     expect(await repos.ingredients.list()).toHaveLength(0);
   });
 
+  it("rapporterer dangling evidence-referanser og skriver ingenting", async () => {
+    const repos = await makeRepos();
+    const first = matvaretabellenImport.ingredients[0];
+    expect(first).toBeDefined();
+    if (first === undefined) return;
+
+    const result = await persistMatvaretabellenImport(
+      {
+        // Ingrediens med en evidenceId som ikke finnes blant de importerte bevisene.
+        ingredients: [{ ...first, evidenceIds: [...first.evidenceIds, "ev-finnes-ikke"] }],
+        evidence: matvaretabellenImport.evidence,
+        attributeProvenance: [],
+      },
+      repos,
+    );
+
+    expect(result.wrote).toBe(false);
+    expect(result.errors.some((e) => e.includes("ev-finnes-ikke"))).toBe(true);
+    expect(await repos.ingredients.list()).toHaveLength(0);
+    expect(await repos.evidence.list()).toHaveLength(0);
+  });
+
   it("kaster når en repository-operasjon feiler under skriving", async () => {
     const repos = await makeRepos();
     const failingEvidence: Repository<EvidenceItem> = {

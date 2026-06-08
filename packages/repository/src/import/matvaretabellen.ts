@@ -154,6 +154,30 @@ export async function persistMatvaretabellenImport(
     }
   }
 
+  // 2b) Kryssreferanser innenfor importsettet: alle `evidenceIds` på ingredienser og
+  //     attributt-provenance må peke på bevis som faktisk importeres. Disse er harde FK-er via
+  //     join-tabeller i Supabase, men `InMemoryRepository` schema-validerer kun – uten denne sjekken
+  //     ville en remapping-bug skrevet «dangling» referanser og rapportert suksess i dry-run/in-memory.
+  const importedEvidenceIds = new Set(data.evidence.map((item) => item.id));
+  for (const ingredient of data.ingredients) {
+    for (const evidenceId of ingredient.evidenceIds) {
+      if (!importedEvidenceIds.has(evidenceId)) {
+        errors.push(
+          `Ingrediens "${ingredient.id}" refererer EvidenceItem "${evidenceId}" som ikke finnes i importen.`,
+        );
+      }
+    }
+  }
+  for (const attribute of data.attributeProvenance) {
+    for (const evidenceId of attribute.evidenceIds) {
+      if (!importedEvidenceIds.has(evidenceId)) {
+        errors.push(
+          `AttributeProvenance "${attribute.id}" refererer EvidenceItem "${evidenceId}" som ikke finnes i importen.`,
+        );
+      }
+    }
+  }
+
   // 3) Referansesjekk: Matvaretabellen-kilden må allerede finnes (den opprettes IKKE her).
   if (repositories.sourceRecords !== undefined) {
     const record = await repositories.sourceRecords.findById(expectedSourceRecordId);
