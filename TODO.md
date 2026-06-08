@@ -154,7 +154,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       heuristiske skårer) og publiserbarhetsgaten (provenance/kilde) vs. livssyklusporten. Rettet utdatert
       «(placeholder)»-omtale. Kun dokumentasjon.
 - [x] **Kontrollert testimport fra Matvaretabellen (3–5 ingredienser):** liten, lokal snapshot-fixture
-      (`apps/worker/src/import/matvaretabellen/`) for havregryn (`05.003`), gulrot rå (`06.036`), røde linser
+      (`packages/matvaretabellen/`) for havregryn (`05.003`), gulrot rå (`06.036`), røde linser
       tørre (`06.184`), tofu (`06.704`) og rapsolje (`08.235`) – generiske/rå basisvarer valgt og begrunnet i
       en eksplisitt mappingtabell. Mappingmodul: Zod-råschema, `foods`→`Ingredient` (status `needs_review`,
       IKKE eksempeldata), næringsverdier→`EvidenceItem` (per 100 g, kilde `src-matvaretabellen`,
@@ -169,6 +169,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       fullimport, ingen scoringformel-endring). Se `docs/source-policy/reviews/matvaretabellen.md`. Gjenstår
       før større import: mappingreview, importkommando/workflow, DB-persistens, UI-visning og
       publiserbarhetsgate i faktisk brukerflyt.
+- [x] **Admin-review av Matvaretabellen-testimport + pakkeuttrekk (ADR 0023):** flyttet importmodulen
+      til den delte pakken `@etisk-mat/matvaretabellen` (`packages/matvaretabellen/`) slik at både web
+      og worker kan lese den (apper avhenger av pakker, ikke av hverandre; web → worker unngått). Ny
+      intern admin/dev-side `/admin/matvaretabellen-import` viser oversikt (antall ingredienser/
+      `EvidenceItem`/`AttributeProvenance`, kilde, `sourceRecordId`, `retrievedAt`, fullimport=nei,
+      kildegate-status), per-ingrediens mapping/metadata, næringspanel per 100 g (verdi,
+      `EvidenceItem`-id, Matvaretabellen-kildekode, confidence, `AttributeProvenance`), felles kilde-/
+      provenance-panel, kildegate-demo (`nutrition` ja / `environment` nei) og en næringsaggregator-demo
+      (100 g havregryn). Server Component (verifisert med `next build`); ingen DB, ingen API-kall, ingen
+      publisering, ingen flere ingredienser. Diskré lenker fra footer og `/admin/sources`. Neste steg:
+      (a) mappingreview + Supabase-persistens for testimporten, eller (b) UI-shell når Claude Design er ferdig.
 
 ## Neste anbefalte oppgaver
 
@@ -179,7 +190,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       Innført i Fase 9B-1 (`migrations`-jobb i CI + `supabase/test/`).
 
 ### Datagrunnlag og policy
-- [~] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register + praktisk vurderingsflyt (`/admin/sources`, `docs/source-policy/source-approval-policy.md`) er på plass. **Matvaretabellen er menneskelig godkjent for `nutrition`** (første reelle approved-kilde), og en **kontrollert testimport av 3–5 ingredienser** er gjennomført (`apps/worker/src/import/matvaretabellen/`). Gjenstår: vurdering av øvrige kandidatkilder per dimensjon, og oppskalering av importen (mappingreview, workflow, DB, UI).
+- [~] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register + praktisk vurderingsflyt (`/admin/sources`, `docs/source-policy/source-approval-policy.md`) er på plass. **Matvaretabellen er menneskelig godkjent for `nutrition`** (første reelle approved-kilde), og en **kontrollert testimport av 3–5 ingredienser** er gjennomført (`packages/matvaretabellen/`). Gjenstår: vurdering av øvrige kandidatkilder per dimensjon, og oppskalering av importen (mappingreview, workflow, DB, UI).
 - [x] Enhetshåndtering for antall/stykk: `stk` innført, med standardvekt `gramPerPiece` eller eksplisitt `canonicalQuantity` som sporbart grunnlag (ADR 0006).
 - [x] Tetthetsbasert konvertering volum→masse (`ml`→`g`) der `densityGramPerMl` finnes: forklarbart
       masselag i `@etisk-mat/scoring` (`mass.ts`). Gjenstår: `AttributeProvenance` på `densityGramPerMl`

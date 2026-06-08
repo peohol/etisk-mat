@@ -38,6 +38,9 @@ importers:
       '@etisk-mat/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@etisk-mat/matvaretabellen':
+        specifier: workspace:*
+        version: link:../../packages/matvaretabellen
       '@etisk-mat/scoring':
         specifier: workspace:*
         version: link:../../packages/scoring
@@ -93,9 +96,6 @@ importers:
       '@etisk-mat/validation':
         specifier: workspace:*
         version: link:../../packages/validation
-      zod:
-        specifier: ^3.24.1
-        version: 3.25.76
     devDependencies:
       tsx:
         specifier: ^4.19.2
@@ -110,6 +110,25 @@ importers:
         specifier: ^3.24.1
         version: 3.25.76
     devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  packages/matvaretabellen:
+    dependencies:
+      '@etisk-mat/domain':
+        specifier: workspace:*
+        version: link:../domain
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
+    devDependencies:
+      '@etisk-mat/scoring':
+        specifier: workspace:*
+        version: link:../scoring
+      tsx:
+        specifier: ^4.19.2
+        version: 4.22.4
       typescript:
         specifier: ^5.7.2
         version: 5.9.3

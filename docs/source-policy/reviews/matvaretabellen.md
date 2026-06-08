@@ -56,10 +56,11 @@ Lagre per importert verdi/rad via `SourceMetadata`:
 
 ## Kontrollert testimport (gjennomført 2026-06-08)
 
-En **liten, kontrollert testimport** er gjennomført som første steg. Koden ligger i
-`apps/worker/src/import/matvaretabellen/` og er bevisst avgrenset: **ikke** en fullimport, **ikke**
-hele tabellen i repoet, **ingen** live API-avhengighet i runtime, **ingen** Supabase, og **kun**
-`nutrition`.
+En **liten, kontrollert testimport** er gjennomført som første steg. Koden ligger i pakken
+`@etisk-mat/matvaretabellen` (`packages/matvaretabellen/`) og er bevisst avgrenset: **ikke** en
+fullimport, **ikke** hele tabellen i repoet, **ingen** live API-avhengighet i runtime, **ingen**
+Supabase, og **kun** `nutrition`. Importen kan reviewes på en intern admin/dev-side (se
+«Admin/dev-review-side» under; ADR 0023).
 
 ### Valgte ingredienser (generiske/rå basisvarer)
 
@@ -125,6 +126,25 @@ ikke `retrievedAt`, så den er stabil ved ny generering så lenge kildedataene e
   `publisher`, lisens og `snapshotHash`, slik at verdien kan spores tilbake til kilden og utgaven.
 - Snapshotet lagrer i tillegg Matvaretabellens egne `sourceId`-koder (med beskrivelser i
   `_meta.sourceCodes`) for finkornet analytisk sporbarhet.
+
+### Admin/dev-review-side
+
+Importen kan kontrolleres på den interne siden **`/admin/matvaretabellen-import`** (Server Component;
+ingen DB, ingen API-kall, ingen publisering). Den viser:
+
+- oversikt: antall ingredienser/`EvidenceItem`/`AttributeProvenance`, kilde, `sourceRecordId`,
+  `retrievedAt`, fullimport = nei, og kildegate-status for `nutrition`;
+- per ingrediens: kanonisk navn, Matvaretabellen-navn, matvarekode, intern `Ingredient`-id, kategori,
+  status, `isExampleData`, mapping-begrunnelse, `snapshotHash` og `retrievedAt`;
+- næringspanel per 100 g: verdi, `EvidenceItem`-id, Matvaretabellen-kildekode, confidence og om
+  `AttributeProvenance` finnes;
+- et felles kilde-/provenance-panel (tittel, utgiver, lisens/attribusjon, `retrievalMethod`,
+  `reliabilityTier`, `sourceVersion`, caveats);
+- en kildegate-demo (`nutrition` → publiserbar, `environment` → ikke) og en næringsaggregator-demo
+  (100 g havregryn, 1 porsjon).
+
+Pakken konsumeres av både `apps/web` (review-siden) og – senere – `apps/worker` (importkjøring); se
+ADR 0023 for hvorfor importen ble flyttet ut av `apps/worker` til en delt pakke.
 
 ### Gjenstår før en større import
 

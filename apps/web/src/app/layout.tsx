@@ -51,9 +51,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               forklarbare.
             </p>
             <p className="mt-1">Denne tidlige versjonen bruker eksempeldata.</p>
-            <p className="mt-1">
+            <p className="mt-1 flex flex-wrap gap-x-4">
               <Link href="/admin/sources" className="text-gray-400 hover:text-gray-600">
                 Kildevurdering (dev)
+              </Link>
+              <Link
+                href="/admin/matvaretabellen-import"
+                className="text-gray-400 hover:text-gray-600"
+              >
+                Matvaretabellen-testimport (dev)
               </Link>
             </p>
           </div>

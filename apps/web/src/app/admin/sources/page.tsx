@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import type { SourceApprovalStatus } from "@etisk-mat/domain";
 import { assessedSources, isApprovedForFullUse } from "@/data/sources";
 
@@ -30,6 +31,11 @@ export default function AdminSourcesPage() {
         <p className="text-gray-600">
           Vurderingsgrunnlag for kilder. Dette er <strong>fixture-/eksempeldata</strong> for en
           manuell vurderingsflyt – ingen database, ingen import, ingen crawling.
+        </p>
+        <p className="text-sm">
+          <Link href="/admin/matvaretabellen-import" className="text-blue-700 hover:underline">
+            Se Matvaretabellen-testimport →
+          </Link>
         </p>
       </header>
 

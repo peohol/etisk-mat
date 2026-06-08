@@ -11,8 +11,7 @@
     "@etisk-mat/domain": "workspace:*",
     "@etisk-mat/prompts": "workspace:*",
     "@etisk-mat/scoring": "workspace:*",
-    "@etisk-mat/validation": "workspace:*",
-    "zod": "^3.24.1"
+    "@etisk-mat/validation": "workspace:*"
   },
   "devDependencies": {
     "tsx": "^4.19.2",
