@@ -5,8 +5,9 @@ Denne policyen beskriver **hvordan** en kilde vurderes og besluttes brukt, og ut
 et menneske trygt kan avgjøre om en kilde kan brukes, og at status er synlig.
 
 > **Status i dette repoet:** Flyten finnes foreløpig som **fixture/admin-dev-visning**
-> (`/admin/sources`, data i `apps/web/src/data/sources.ts`). **Ingen reell kilde er `approved`**,
-> ingen live import eller crawling skjer, og ingen ekstern tjeneste er koblet til.
+> (`/admin/sources`, data i `apps/web/src/data/sources.ts`). **Matvaretabellen er menneskelig godkjent
+> for `nutrition`** (`approved + full`; se `reviews/matvaretabellen.md`); øvrige reelle kilder er ikke
+> godkjent. Ingen live import eller crawling skjer, og ingen ekstern tjeneste er koblet til.
 
 ## Formål
 

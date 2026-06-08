@@ -34,12 +34,13 @@ export default function AdminSourcesPage() {
       </header>
 
       <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-        <p className="font-semibold">Ingen reell kilde er godkjent.</p>
+        <p className="font-semibold">Kun Matvaretabellen er godkjent – og bare for nutrition.</p>
         <p className="mt-1">
-          Ingen av kildene under er klare for publiserbare faktapaneler eller skårer. Publiserbar
-          (full) bruk krever <code>approved</code> + <code>allowedUse = full</code> og er en
-          menneskelig beslutning. «TEST ONLY»-kilder er ikke reelle kilder; de finnes kun for å teste
-          publiserbarhetsgaten. Se{" "}
+          Matvaretabellen er menneskelig godkjent som ernæringskilde (<code>approved</code> +{" "}
+          <code>allowedUse = full</code>, kun <code>nutrition</code>). Øvrige reelle kilder er{" "}
+          <strong>ikke</strong> godkjent for publiserbare faktapaneler eller skårer. Publiserbar (full)
+          bruk krever <code>approved</code> + <code>allowedUse = full</code> og er en menneskelig
+          beslutning. «TEST ONLY»-kilder er ikke reelle kilder. Se{" "}
           <code>docs/source-policy/source-approval-policy.md</code>.
         </p>
       </div>

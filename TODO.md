@@ -138,8 +138,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Kildevurderingsdossier for Matvaretabellen:** `docs/source-policy/reviews/matvaretabellen.md`
       – beslutningsgrunnlag (ikke godkjenning) for `nutrition`: identitet, teknisk/faglig egnethet,
       åpne lisens-/bruksrettsspørsmål, foreslått `allowedUse`, caveats og en sjekkliste før approval.
-      Fixturen lenker til dossieret og forblir `candidate` (ingen import, ingen API-kall). **Neste
-      menneskelige beslutning:** om Matvaretabellen kan settes `approved + full` for `nutrition`.
+      Fixturen lenker til dossieret og forblir `candidate` (ingen import, ingen API-kall).
+- [x] **Matvaretabellen menneskelig godkjent for `nutrition`:** repo-eier vurderte API-teksten
+      (mellomlagring tillatt, kildeangivelse forventes, årlige oppdateringer, `foods`-endepunkt) som
+      tilstrekkelig → fixturen satt til `approved` + `allowedUse: full`, kun `nutrition`. Dossieret er
+      gjort om til en beslutningsprotokoll. Gjelder IKKE miljø/pris/velferd/oppskrifter/etikk. Ingen
+      import implementert. **Neste anbefalte oppgave:** kontrollert testimport av 3–5 ingredienser fra
+      Matvaretabellen (med mapping til `Ingredient`, `EvidenceItem`/`AttributeProvenance` per
+      næringsverdi, snapshot/hash, og test av publiserbarhetsgaten med en reell approved kilde).
+      Import er fortsatt **ikke** implementert.
 - [x] **Arkitektur-oversikt oppdatert for skåring/publiserbarhet:** `docs/architecture/overview.md`
       beskriver nå de tre lagene i `packages/scoring` (masselag, faktabaserte per-porsjon-aggregeringer,
       heuristiske skårer) og publiserbarhetsgaten (provenance/kilde) vs. livssyklusporten. Rettet utdatert
@@ -154,7 +161,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       Innført i Fase 9B-1 (`migrations`-jobb i CI + `supabase/test/`).
 
 ### Datagrunnlag og policy
-- [ ] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register er på plass (ADR 0008), og en praktisk vurderingsflyt finnes som fixture/admin-dev-visning (`/admin/sources`, `docs/source-policy/source-approval-policy.md`). Gjenstår: faktisk menneskelig lisens-/egnethetsvurdering per kilde (selve `approved`-beslutningen).
+- [~] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register + praktisk vurderingsflyt (`/admin/sources`, `docs/source-policy/source-approval-policy.md`) er på plass. **Matvaretabellen er menneskelig godkjent for `nutrition`** (første reelle approved-kilde). Gjenstår: vurdering av øvrige kandidatkilder per dimensjon.
 - [x] Enhetshåndtering for antall/stykk: `stk` innført, med standardvekt `gramPerPiece` eller eksplisitt `canonicalQuantity` som sporbart grunnlag (ADR 0006).
 - [x] Tetthetsbasert konvertering volum→masse (`ml`→`g`) der `densityGramPerMl` finnes: forklarbart
       masselag i `@etisk-mat/scoring` (`mass.ts`). Gjenstår: `AttributeProvenance` på `densityGramPerMl`
