@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+import { EvidenceItem, SourceRecord } from "@etisk-mat/domain";
+import { assessEvidenceSourceApproval } from "@etisk-mat/scoring";
+import { assessedSources, isApprovedForFullUse, sourceAssessments, sourceRecords } from "./sources";
+
+const TS = "2026-06-01T00:00:00.000Z";
+const recordsById = new Map(sourceRecords.map((r) => [r.id, r] as const));
+
+function rec(id: string): SourceRecord {
+  const record = sourceRecords.find((r) => r.id === id);
+  if (record === undefined) throw new Error(`Mangler kilde ${id}`);
+  return record;
+}
+
+/** Et bevis hvis kilde peker på en gitt SourceRecord (for å teste publiserbarhetsgaten). */
+function evidenceFrom(sourceRecordId: string): EvidenceItem {
+  return EvidenceItem.parse({
+    id: `ev-${sourceRecordId}`,
+    claim: "fixture-bevis",
+    source: {
+      id: `meta-${sourceRecordId}`,
+      sourceType: "database",
+      title: "fixture",
+      retrievedAt: TS,
+      sourceRecordId,
+    },
+    confidence: 0.8,
+    retrievedAt: TS,
+  });
+}
+
+function publishable(sourceRecordId: string): boolean {
+  return assessEvidenceSourceApproval({
+    evidence: [evidenceFrom(sourceRecordId)],
+    sourceRecordsById: recordsById,
+    requiredDimension: "nutrition",
+  }).publishable;
+}
+
+describe("kilde-fixtures validerer mot domeneskjemaet", () => {
+  it("alle kilderegister-oppføringer er gyldige SourceRecord", () => {
+    expect(sourceRecords.length).toBeGreaterThan(0);
+    for (const record of sourceRecords) {
+      expect(() => SourceRecord.parse(record)).not.toThrow();
+    }
+  });
+
+  it("ingen REELL kilde er approved (kun test-fixtures kan være det)", () => {
+    for (const { record, assessment } of assessedSources) {
+      if (record.approvalStatus === "approved") {
+        expect(assessment.testOnly).toBe(true);
+      }
+      if (!assessment.testOnly) {
+        // Alle reelle kilder er fortsatt kandidater.
+        expect(record.approvalStatus).toBe("candidate");
+        expect(isApprovedForFullUse(record)).toBe(false);
+      }
+    }
+  });
+});
+
+describe("publiserbarhetsgaten på kilde-fixtures", () => {
+  it("candidate-kilde gir ikke publishable", () => {
+    expect(publishable("src-matvaretabellen")).toBe(false);
+  });
+
+  it("restricted-kilde gir ikke publishable for full bruk", () => {
+    expect(publishable("src-test-restricted")).toBe(false);
+  });
+
+  it("rejected-kilde gir ikke publishable", () => {
+    expect(publishable("src-test-rejected")).toBe(false);
+  });
+
+  it("test-only approved-fixture kan passere (positiv case)", () => {
+    expect(publishable("src-test-approved")).toBe(true);
+    // ...men den er tydelig merket test-only og er ikke en reell kilde.
+    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-test-approved");
+    expect(assessment?.testOnly).toBe(true);
+  });
+});
+
+describe("admin-data er konsistent med domenemodellen", () => {
+  it("hver vurdering peker på en kjent kilde, og hver kilde har én vurdering", () => {
+    const ids = new Set(sourceRecords.map((r) => r.id));
+    for (const assessment of sourceAssessments) {
+      expect(ids.has(assessment.sourceRecordId)).toBe(true);
+    }
+    expect(assessedSources).toHaveLength(sourceRecords.length);
+  });
+
+  it("confidence ligger i [0, 1]", () => {
+    for (const assessment of sourceAssessments) {
+      expect(assessment.confidence).toBeGreaterThanOrEqual(0);
+      expect(assessment.confidence).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("Matvaretabellen er en kandidat for nutrition, ikke godkjent", () => {
+    const matvare = rec("src-matvaretabellen");
+    expect(matvare.approvalStatus).toBe("candidate");
+    expect(matvare.allowedForDimensions).toContain("nutrition");
+  });
+});

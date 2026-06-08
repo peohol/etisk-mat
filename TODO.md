@@ -128,6 +128,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Energi per porsjon (`estimateRecipeNutrientsPerServing`):** summerer `kcal`/`kJ` per porsjon i
       et eget felt `energyPerServing` (ikke gram), massevektet fra per-100g-bevis. Påvirker ikke
       `complete` (separat fra kjernenæringsstoffene). Fullfører det faktabaserte næringspanelet.
+- [x] **Kildevurderingsflyt (candidate/restricted/rejected):** praktisk vurderingspolicy
+      (`docs/source-policy/source-approval-policy.md`), admin/dev-side **`/admin/sources`** med
+      fixture-kilder (reelle kandidatkilder + tydelig merkede TEST ONLY-fixtures; **INGEN reell kilde
+      `approved`**), et admin-lags `SourceAssessment` (reviewer/review-dato/neste revurdering/caveats/
+      confidence/geografi/lisensnotater – holdt utenfor domenet), og tester som viser at
+      candidate/restricted/rejected ikke blir publiserbare mens en test-only approved-fixture passerer
+      gaten. Ingen domeneendring, ingen DB/live-import/crawling.
 - [x] **Arkitektur-oversikt oppdatert for skåring/publiserbarhet:** `docs/architecture/overview.md`
       beskriver nå de tre lagene i `packages/scoring` (masselag, faktabaserte per-porsjon-aggregeringer,
       heuristiske skårer) og publiserbarhetsgaten (provenance/kilde) vs. livssyklusporten. Rettet utdatert
@@ -142,7 +149,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       Innført i Fase 9B-1 (`migrations`-jobb i CI + `supabase/test/`).
 
 ### Datagrunnlag og policy
-- [ ] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register er på plass (ADR 0008).
+- [ ] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register er på plass (ADR 0008), og en praktisk vurderingsflyt finnes som fixture/admin-dev-visning (`/admin/sources`, `docs/source-policy/source-approval-policy.md`). Gjenstår: faktisk menneskelig lisens-/egnethetsvurdering per kilde (selve `approved`-beslutningen).
 - [x] Enhetshåndtering for antall/stykk: `stk` innført, med standardvekt `gramPerPiece` eller eksplisitt `canonicalQuantity` som sporbart grunnlag (ADR 0006).
 - [x] Tetthetsbasert konvertering volum→masse (`ml`→`g`) der `densityGramPerMl` finnes: forklarbart
       masselag i `@etisk-mat/scoring` (`mass.ts`). Gjenstår: `AttributeProvenance` på `densityGramPerMl`
