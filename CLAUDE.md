@@ -60,7 +60,11 @@ docs/
 CI (GitHub Actions) kjører lint, typecheck og test på pull requests.
 
 - **PR-er:** Opprett PR automatisk når en fases arbeid er committet og pushet – uten å spørre
-  først (stående autorisering fra repo-eier). PR-tittel/-tekst på norsk bokmål.
+  først (stående autorisering fra repo-eier). PR-tittel/-tekst på norsk bokmål. **Følg egne PR-er
+  automatisk:** abonner på PR-aktiviteten når en PR er opprettet og hold deg på til den er merget
+  eller lukket – fiks CI-feil og svar på review-kommentarer underveis (spør først kun ved
+  tvetydige eller arkitektonisk vesentlige endringer), uten å spørre om lov til å følge med. Ingen
+  autonom merge uten at CI/review-status er verifisert.
 
 ## Konvensjoner
 
