@@ -21,12 +21,14 @@ export { scoreRecipe } from "./recipe";
 export {
   resolveIngredientMassGrams,
   resolveRecipeIngredientMasses,
+  resolveRecipeMassLines,
   estimateRecipeTotalMassGrams,
   estimateServingMassGrams,
 } from "./mass";
 export type {
   IngredientMassResult,
   RecipeMassEstimate,
+  RecipeMassLines,
   RecipeServingMassEstimate,
   MassResolutionReason,
 } from "./mass";

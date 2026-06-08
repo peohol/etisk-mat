@@ -105,6 +105,12 @@ med `ok`, `grams?`, `reason?` og `assumptions[]` – ikke bare et tall – slik 
 forklare når og hvorfor masse ikke kunne fastsettes. `estimateRecipeTotalMassGrams` gir en delsum og
 `ok: false` når minst én linje mangler tetthet/ingrediens.
 
+`resolveRecipeMassLines(recipe, ingredientsById)` deler linjene i `resolvedMassLines` (med gram) og
+`unresolvedMassLines` (med `reason`), pluss aggregater (`totalLines`/`resolvedLines`/
+`totalResolvedMassGrams`). Dette er den **delte byggesteinen** de faktabaserte per-porsjon-
+aggregeringene (`estimateRecipeNutrientsPerServing`, `estimateRecipeEnvironmentPerServing`) bruker for
+massegrunnlaget, slik at masseoppløsningen finnes ett sted.
+
 **`stk`:** en `stk`-linje er allerede løst til kanonisk g/ml ved oppskriftsbygging (standardvekt
 `gramPerPiece` eller eksplisitt `canonicalQuantity`, ADR 0006), så den konsumeres via
 `canonicalUnit`/`canonicalQuantity` som alle andre. Ingen egen `stk`-håndtering her.

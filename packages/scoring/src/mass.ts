@@ -117,6 +117,48 @@ export function resolveRecipeIngredientMasses(
   });
 }
 
+/** Oppskriftens linjer delt i løste (med gram) og uløste (med årsak), pluss aggregater. */
+export interface RecipeMassLines {
+  /** Linjer som fikk masse, i oppskriftens rekkefølge. */
+  resolvedMassLines: { ingredientId: string; grams: number }[];
+  /** Linjer uten beregnbar masse, med årsak. */
+  unresolvedMassLines: { ingredientId: string; reason: MassResolutionReason }[];
+  totalLines: number;
+  resolvedLines: number;
+  /** Sum av de løste linjenes masse (gram). Delsum når dekningen er ufullstendig. */
+  totalResolvedMassGrams: number;
+}
+
+/**
+ * Løser massen for hver oppskriftslinje og deler i løste/uløste linjer med aggregater. Felles
+ * byggestein for faktabaserte per-porsjon-aggregeringer (næring, miljø, …) som vekter etter masse.
+ * Kaster ikke – uløste linjer bærer `reason`.
+ */
+export function resolveRecipeMassLines(
+  recipe: Recipe,
+  ingredientsById: ReadonlyMap<string, Ingredient>,
+): RecipeMassLines {
+  const resolvedMassLines: { ingredientId: string; grams: number }[] = [];
+  const unresolvedMassLines: { ingredientId: string; reason: MassResolutionReason }[] = [];
+  for (const result of resolveRecipeIngredientMasses(recipe, ingredientsById)) {
+    if (result.ok && result.grams !== undefined) {
+      resolvedMassLines.push({ ingredientId: result.ingredientId, grams: result.grams });
+    } else {
+      unresolvedMassLines.push({
+        ingredientId: result.ingredientId,
+        reason: result.reason ?? "missing_density",
+      });
+    }
+  }
+  return {
+    resolvedMassLines,
+    unresolvedMassLines,
+    totalLines: recipe.ingredients.length,
+    resolvedLines: resolvedMassLines.length,
+    totalResolvedMassGrams: resolvedMassLines.reduce((sum, l) => sum + l.grams, 0),
+  };
+}
+
 /**
  * Estimerer total masse (gram) for en oppskrift. `ok` er true bare når ALLE linjer ble løst;
  * `totalGrams` er likevel summen av de løste linjene (delsum) for delvis forklarbarhet.
