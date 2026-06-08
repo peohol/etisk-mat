@@ -1,5 +1,5 @@
 import type { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
-import { resolveRecipeIngredientMasses, type MassResolutionReason } from "./mass";
+import { resolveRecipeMassLines, type MassResolutionReason } from "./mass";
 
 /**
  * Faktabaserte per-porsjon-miljømengder for en oppskrift.
@@ -83,23 +83,8 @@ export function estimateRecipeEnvironmentPerServing(
   const { recipe, ingredientsById, evidenceByIngredientId } = input;
   const servings = recipe.servings;
 
-  const masses = resolveRecipeIngredientMasses(recipe, ingredientsById);
-  const resolvedMassLines: { ingredientId: string; grams: number }[] = [];
-  const unresolvedMassLines: { ingredientId: string; reason: MassResolutionReason }[] = [];
-  for (const result of masses) {
-    if (result.ok && result.grams !== undefined) {
-      resolvedMassLines.push({ ingredientId: result.ingredientId, grams: result.grams });
-    } else {
-      unresolvedMassLines.push({
-        ingredientId: result.ingredientId,
-        reason: result.reason ?? "missing_density",
-      });
-    }
-  }
-
-  const totalLines = recipe.ingredients.length;
-  const resolvedLines = resolvedMassLines.length;
-  const totalResolvedMassGrams = resolvedMassLines.reduce((sum, l) => sum + l.grams, 0);
+  const { resolvedMassLines, unresolvedMassLines, totalLines, resolvedLines, totalResolvedMassGrams } =
+    resolveRecipeMassLines(recipe, ingredientsById);
   const estimatedServingMassGrams = servings > 0 ? totalResolvedMassGrams / servings : 0;
   const massCoverage = totalLines === 0 ? 0 : resolvedLines / totalLines;
 

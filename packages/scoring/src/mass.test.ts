@@ -5,6 +5,7 @@ import {
   estimateServingMassGrams,
   resolveIngredientMassGrams,
   resolveRecipeIngredientMasses,
+  resolveRecipeMassLines,
 } from "./index";
 
 const TS = "2026-06-01T00:00:00.000Z";
@@ -189,5 +190,35 @@ describe("estimateServingMassGrams", () => {
     expect(est.massCoverage).toBeCloseTo(0.5, 6);
     expect(est.unresolvedMassLines).toHaveLength(1);
     expect(est.unresolvedMassLines[0]?.reason).toBe("missing_density");
+  });
+});
+
+describe("resolveRecipeMassLines", () => {
+  it("deler i løste og uløste linjer med aggregater, i rekkefølge", () => {
+    const recipe = makeRecipe([
+      makeLine("a", "g", 100),
+      makeLine("b", "ml", 100), // ml uten tetthet → uløst
+      makeLine("c", "g", 50),
+    ]);
+    const byId = new Map<string, Ingredient>([
+      ["a", makeIngredient("a")],
+      ["b", makeIngredient("b")],
+      ["c", makeIngredient("c")],
+    ]);
+    const r = resolveRecipeMassLines(recipe, byId);
+    expect(r.resolvedMassLines).toEqual([
+      { ingredientId: "a", grams: 100 },
+      { ingredientId: "c", grams: 50 },
+    ]);
+    expect(r.unresolvedMassLines).toEqual([{ ingredientId: "b", reason: "missing_density" }]);
+    expect(r.totalLines).toBe(3);
+    expect(r.resolvedLines).toBe(2);
+    expect(r.totalResolvedMassGrams).toBeCloseTo(150, 6);
+  });
+
+  it("manglende ingrediens gir missing_ingredient", () => {
+    const r = resolveRecipeMassLines(makeRecipe([makeLine("x", "g", 10)]), new Map());
+    expect(r.resolvedMassLines).toHaveLength(0);
+    expect(r.unresolvedMassLines[0]?.reason).toBe("missing_ingredient");
   });
 });

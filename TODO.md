@@ -108,6 +108,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       summering av `kg_co2e`/`l_water`/`m2_land` per porsjon fra `EvidenceItem` (`dimension:
       "environment"`, `per_100g`+`per_kg`), via masselaget. Speiler næringsfunksjonen; ingen
       normalisert miljøskår, ingen terskler. Kaster ikke (delsummer + caveats ved manglende masse/bevis).
+- [x] **Delt masse-byggestein (`resolveRecipeMassLines`):** trakk ut den felles masseoppløsningen
+      (løste/uløste linjer + aggregater) fra `estimateRecipeNutrientsPerServing`/
+      `estimateRecipeEnvironmentPerServing` til én funksjon i `mass.ts`. Ren refaktor, oppførsel
+      uendret (eksisterende tester grønne); gjør framtidige dimensjons-aggregeringer trivielle.
 
 ## Neste anbefalte oppgaver
 
