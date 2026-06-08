@@ -63,6 +63,23 @@ Bruker masselaget for gram og `EvidenceItem` per 100 g (`dimension: "health"`, `
 masse senker `massCoverage` og listes i `unresolvedMassLines`; manglende bevis gir lavere
 `contributingLines`/`complete` per næringsstoff. Ufullstendig grunnlag merkes som delsum i `caveats`.
 
+## Per-porsjon-miljømengder (faktabasert, ingen skår)
+
+`estimateRecipeEnvironmentPerServing({ recipe, ingredientsById, evidenceByIngredientId })` er
+miljø-motstykket til næringsfunksjonen over: den summerer konkrete miljømengder per porsjon –
+**ikke** en normalisert skår, ingen `Score`, ingen terskler.
+
+```
+bidragᵢ = massGramsᵢ × (evidenceValueᵢ / divisor)   // divisor = 100 (per_100g) eller 1000 (per_kg)
+per porsjon = Σ bidrag / recipe.servings
+```
+
+Bruker masselaget (`resolveRecipeIngredientMasses`) for gram og `EvidenceItem` med
+`dimension: "environment"` for indikatorene `kg_co2e`/`l_water`/`m2_land`. Til forskjell fra
+næringsfunksjonen støttes både `valueBasis: "per_100g"` og `"per_kg"` (miljødata oppgis typisk per kg);
+andre basiser hoppes over. Samme robusthet: manglende masse/bevis gir delsummer, lavere dekning og
+forklarende `caveats` i stedet for å kaste. **Foreløpig, ikke validert.**
+
 ## Masseberegning (volum → masse)
 
 Et lite, **forklarbart** hjelpelag som gjør en oppskriftslinjes kanoniske mengde (g/ml) om til

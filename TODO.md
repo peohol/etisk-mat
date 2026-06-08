@@ -104,6 +104,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       → `sourceRecordId`), `evidenceIds` → `EvidenceItem` → `source.sourceRecordId`. Lukker både
       falsk-positiv (#33: ubelagt kilde passerte) og falsk-negativ (#34: snapshot-id-er ble feilaktig
       slått opp som record-id-er). Dimensjon sjekkes ikke for masse-faktatall (ingen ren `SourceDimension`).
+- [x] **Faktabaserte per-porsjon-miljømengder (`estimateRecipeEnvironmentPerServing`):** massevektet
+      summering av `kg_co2e`/`l_water`/`m2_land` per porsjon fra `EvidenceItem` (`dimension:
+      "environment"`, `per_100g`+`per_kg`), via masselaget. Speiler næringsfunksjonen; ingen
+      normalisert miljøskår, ingen terskler. Kaster ikke (delsummer + caveats ved manglende masse/bevis).
 
 ## Neste anbefalte oppgaver
 

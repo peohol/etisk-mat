@@ -114,7 +114,10 @@ provenance-/kildegaten; livssyklusporten (`status`/`isExampleData`) er separat o
 - `health`: `health@0.2.0` (fiber/protein positivt; salt/sukker/mettet fett negativt, per 100 g) er
   på plass som heuristikk. Neste: kalibrering mot kildebelagt næringsdatabase, energitetthet/flere
   variabler, og normalisering per porsjon i aggregeringen.
-- `environment`: livsløpsdata (kg CO2e, vann-/arealbruk), vektet etter masse.
+- `environment`: faktabaserte **per-porsjon-miljømengder** (`estimateRecipeEnvironmentPerServing`:
+  `kg_co2e`/`l_water`/`m2_land`, `per_100g`+`per_kg`, massevektet) er på plass som første steg –
+  speiler næringsfunksjonen, ikke en normalisert skår. Gjenstår: en normalisert miljøskår med
+  kalibrering og livsløpsmetodikk.
 - `welfare`: kildebelagte indikatorer, kun for relevante ingredienser.
 - `ethics`: tydelig avgrenset mot helse/miljø/velferd, basert på kilder.
 - `hedonism`: dokumentert metodikk for smaks-/nytelsesvurdering; typisk høy usikkerhet.
