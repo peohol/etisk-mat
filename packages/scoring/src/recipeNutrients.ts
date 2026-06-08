@@ -16,8 +16,20 @@ import { resolveRecipeMassLines, type MassResolutionReason } from "./mass";
  * per-porsjon-skår.
  */
 
-/** Næringsenheter (per 100 g) vi summerer per porsjon. Speiler `health@0.2.0`-variablene. */
-const NUTRIENT_UNITS = ["g_fiber", "g_protein", "g_salt", "g_sugar", "g_saturated_fat"] as const;
+/**
+ * Gram-næringsstoff (per 100 g) vi summerer per porsjon: `health@0.2.0`-variablene pluss makroene
+ * fett og karbohydrat, for et mer komplett næringspanel. Kun gram-enheter – energi (`kcal`/`kJ`)
+ * håndteres ikke her, siden `gramsPerServing` er gram per porsjon.
+ */
+const NUTRIENT_UNITS = [
+  "g_fiber",
+  "g_protein",
+  "g_fat",
+  "g_carbohydrate",
+  "g_salt",
+  "g_sugar",
+  "g_saturated_fat",
+] as const;
 export type NutrientUnit = (typeof NUTRIENT_UNITS)[number];
 
 export interface RecipeNutrientsInput {

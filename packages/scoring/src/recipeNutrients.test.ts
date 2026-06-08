@@ -145,6 +145,18 @@ describe("estimateRecipeNutrientsPerServing", () => {
     expect(r.nutrientsPerServing.g_salt?.gramsPerServing).toBeCloseTo(1, 6);
   });
 
+  it("summerer fett og karbohydrat (utvidet næringspanel)", () => {
+    // 200 g × 10/100 = 20 g fett totalt; / 2 = 10. 200 × 30/100 = 60 g karbo; / 2 = 30.
+    const r = run(
+      [line("a", "g", 200)],
+      [ing("a")],
+      [nut("a", "g_fat", 10), nut("a", "g_carbohydrate", 30)],
+      2,
+    );
+    expect(r.nutrientsPerServing.g_fat?.gramsPerServing).toBeCloseTo(10, 6);
+    expect(r.nutrientsPerServing.g_carbohydrate?.gramsPerServing).toBeCloseTo(30, 6);
+  });
+
   it("manglende masse gir ufullstendig output og caveat", () => {
     // b er ml uten tetthet → uløst masse.
     const r = run(

@@ -59,7 +59,8 @@ per porsjon = Σ bidrag / recipe.servings
 ```
 
 Bruker masselaget for gram og `EvidenceItem` per 100 g (`dimension: "health"`, `valueBasis:
-"per_100g"`) for `g_fiber`/`g_protein`/`g_salt`/`g_sugar`/`g_saturated_fat`. Kaster aldri: manglende
+"per_100g"`) for gram-makroene `g_fiber`/`g_protein`/`g_fat`/`g_carbohydrate`/`g_salt`/`g_sugar`/
+`g_saturated_fat` (energi `kcal`/`kJ` håndteres ikke her). Kaster aldri: manglende
 masse senker `massCoverage` og listes i `unresolvedMassLines`; manglende bevis gir lavere
 `contributingLines`/`complete` per næringsstoff. Ufullstendig grunnlag merkes som delsum i `caveats`.
 
