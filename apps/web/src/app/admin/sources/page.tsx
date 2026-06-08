@@ -131,6 +131,12 @@ export default function AdminSourcesPage() {
                   Detaljer (lisens, kvalitet, hva som mangler)
                 </summary>
                 <div className="mt-2 space-y-2 border-l-2 border-gray-100 pl-3 text-gray-700">
+                  {assessment.reviewDoc ? (
+                    <p>
+                      <span className="font-medium">Vurderingsdossier: </span>
+                      <code>{assessment.reviewDoc}</code>
+                    </p>
+                  ) : null}
                   <p>
                     <span className="font-medium">Lisensnotater: </span>
                     {assessment.licenseNotes}

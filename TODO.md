@@ -135,6 +135,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       confidence/geografi/lisensnotater – holdt utenfor domenet), og tester som viser at
       candidate/restricted/rejected ikke blir publiserbare mens en test-only approved-fixture passerer
       gaten. Ingen domeneendring, ingen DB/live-import/crawling.
+- [x] **Kildevurderingsdossier for Matvaretabellen:** `docs/source-policy/reviews/matvaretabellen.md`
+      – beslutningsgrunnlag (ikke godkjenning) for `nutrition`: identitet, teknisk/faglig egnethet,
+      åpne lisens-/bruksrettsspørsmål, foreslått `allowedUse`, caveats og en sjekkliste før approval.
+      Fixturen lenker til dossieret og forblir `candidate` (ingen import, ingen API-kall). **Neste
+      menneskelige beslutning:** om Matvaretabellen kan settes `approved + full` for `nutrition`.
 - [x] **Arkitektur-oversikt oppdatert for skåring/publiserbarhet:** `docs/architecture/overview.md`
       beskriver nå de tre lagene i `packages/scoring` (masselag, faktabaserte per-porsjon-aggregeringer,
       heuristiske skårer) og publiserbarhetsgaten (provenance/kilde) vs. livssyklusporten. Rettet utdatert

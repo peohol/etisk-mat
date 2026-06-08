@@ -185,6 +185,8 @@ export interface SourceAssessment {
   whatIsMissing?: string[];
   /** Fixture-only kilde som aldri skal vises som reell. */
   testOnly?: boolean;
+  /** Repo-sti til et fyldigere kildevurderingsdossier, hvis det finnes. */
+  reviewDoc?: string;
 }
 
 const PENDING_RIGHTS = "Lisens/bruksrett er ikke vurdert ennå (kandidat).";
@@ -212,6 +214,7 @@ export const sourceAssessments: SourceAssessment[] = [
     nextReviewDueAt: "2026-12-01",
     whyNotApproved: PENDING_RIGHTS,
     whatIsMissing: RIGHTS_CHECKLIST,
+    reviewDoc: "docs/source-policy/reviews/matvaretabellen.md",
   },
   {
     sourceRecordId: "src-helsedir-kostrad",
