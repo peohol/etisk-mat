@@ -13,7 +13,7 @@ pnpm workspace med to apper og fem pakker:
 apps/web        Next.js (App Router) – brukerflate
 apps/worker     Plassholder for planlagte Inngest-workflows
 packages/domain      Zod-domenemodeller + utledede typer + enheter
-packages/scoring     Versjonerte skåringsfunksjoner (placeholder)
+packages/scoring     Skåring: masselag, faktabaserte aggregeringer, heuristiske skårer, publiserbarhetsgate
 packages/validation  Validering mot domeneskjemaer (før lagring)
 packages/repository  Lagringsuavhengig repository-lag (validerer før lagring)
 packages/prompts     Versjonerte agent-prompter (kun tekst)
@@ -61,6 +61,40 @@ validert.
 
 Modellene er rene datakontrakter i v1: ingen database og ingen modell-API. Å knytte en
 `provenanceRunId` inn i `Recipe`/`Ingredient`/`Score` er et senere steg (se `TODO.md`).
+
+## Skåring og publiserbarhet (status i `packages/scoring`)
+
+Skåringspakken har nå flere lag med ulik modenhet og betydning – det er viktig å holde dem fra
+hverandre:
+
+1. **Forklarbart masselag** (`mass.ts`): gjør en oppskriftslinjes kanoniske mengde (g/ml) om til masse
+   i gram (`ml`→`g` via `densityGramPerMl`). `resolveRecipeMassLines` er den delte byggesteinen for alt
+   som vekter etter masse. Kaster ikke; uløste linjer bærer årsak.
+2. **Faktabaserte per-porsjon-aggregeringer** (IKKE skårer): konkrete mengder per porsjon, summert fra
+   `EvidenceItem` og vektet etter masse, delt på `servings`:
+   - `estimateRecipeNutrientsPerServing` – næring (g fiber/protein/salt/sukker/mettet fett).
+   - `estimateRecipeEnvironmentPerServing` – miljø (`kg_co2e`/`l_water`/`m2_land`).
+   - `estimateRecipePricePerServing` – kostnad (NOK).
+   Disse har ingen normalisert 0–100-verdi og ingen `Score`; de gir faktatall med dekning og `caveats`.
+3. **Heuristiske skårer** (foreløpige, ikke validerte): `healthScore` (`health@0.2.0`, ingrediensnivå)
+   og `recipeHealthScore` (`health-recipe@0.2.1`, massevektet oppskrift). Øvrige dimensjoner
+   (`environment`/`welfare`/`ethics`/`hedonism`) har kun tydelig merkede placeholder-skårer. Detaljer i
+   `docs/scoring/principles.md`.
+
+**Publiserbarhetsgate (provenance/kilde).** Før faktatall kan vises som *reelle* (ikke `isExampleData`)
+må de være sporbare. Rene, ikke-håndhevende sjekker (ADR 0022):
+
+- `assessMassProvenanceCoverage` – har hvert masse-faktatall (`densityGramPerMl`/`gramPerPiece`/
+  eksplisitt `stk`-`canonicalQuantity`) både verdi og en value-konsistent `AttributeProvenance`?
+- `assessEvidenceSourceApproval` – kommer bevisverdiene fra en *godkjent* kilde for dimensjonen
+  (`approved` + `allowedUse = full`)?
+- `assessRecipePublishability` – komponerer de to (inkl. kildene bak masse-provenance) til ett
+  `publishable`-svar.
+
+Dette er **provenance-/kildegaten**, og er forskjellig fra **livssyklusporten** (`status` /
+`isExampleData`, håndhevet i domeneskjemaet). Begge må passeres før reell publisering. Skåringsfunksjonene
+selv er provenance-agnostiske (de beregner alltid på tilgjengelige data); gaten er det et senere
+publiseringslag bruker for å avgjøre hva som kan vises som reelt.
 
 ## Teknologivalg (planlagt stack)
 
