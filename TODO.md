@@ -247,6 +247,27 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       «Kjøring fra GitHub Actions». **Workflowen er ikke kjørt**, ingen secrets i repo, ingen live Supabase
       i CI, ingen Matvaretabellen-API-kall, ingen flere ingredienser, ingen publisering, ingen
       scoringendring. Neste steg: repo-eier setter GitHub-secrets i `development` og kjører dry-run manuelt.
+- [x] **Manuell GitHub Actions-migrering for Supabase development:** ny workflow
+      `.github/workflows/migrate-supabase-development.yml` (KUN `workflow_dispatch` – aldri push/PR, aldri
+      automatisk) som lar repo-eier kjøre `supabase/migrations/*.sql` mot et **dev/test**-prosjekt fra
+      nettleseren – **før** dev-seed. Inputs: `confirm_target` (påkrevd – må være `DEV`), `dry_run`
+      (default true), `allow_migrate` (default false). Faktisk migrering tillates KUN når `dry_run=false`
+      + `allow_migrate=true` + `confirm_target=DEV`; scriptets egne guards må også passere
+      (`NODE_ENV != production`, `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` til stede). DDL kjøres via en
+      ekte Postgres-tilkobling (`SUPABASE_DB_URL`/`DATABASE_URL`) siden service-role ikke kan kjøre DDL via
+      PostgREST – mangler den, gis en tydelig feil og ingenting kjøres. Ny ren, testbar guard-/plan-/runner-
+      logikk (`packages/repository/src/migrate/devMigrate.ts`, kjøres via `pnpm migrate:supabase:development`)
+      med injiserbar `pg`-executor (lazy-importert, kun i write-modus) som leser filene sortert, **stopper
+      ved første SQL-feil** og er idempotent (migrasjonene er `create ... if not exists`/`create or replace`).
+      Strukturert **Step Summary** (modus, mål-host uten secrets, antall + kjørerekkefølge, kjørte filer,
+      status, neste steg: seed dry-run). Bruker GitHub Environment `development`; kjører preflight
+      (lint/typecheck/test) før migrering. Fullt enhetstestet (guard-permutasjoner: dry-run default,
+      manglende/feil `confirm_target`, `allow_migrate=false`, `NODE_ENV=production`, manglende env/tilkobling,
+      deterministisk sortering; write-path mot injisert executor). Runbook
+      `docs/runbooks/migrate-supabase-development.md`; `.env.example`/`supabase/README.md`/overview oppdatert.
+      **Workflowen er ikke kjørt**, ingen secrets i repo, ingen live Supabase i CI, ingen Matvaretabellen-
+      API-kall, ingen seeding, ingen domene-/scoringendring. Neste steg: repo-eier setter `development`-
+      secrets (inkl. `SUPABASE_DB_URL`), kjører dry-run, deretter faktisk migrering, så dev-seed.
 
 ## Neste anbefalte oppgaver
 
