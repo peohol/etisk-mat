@@ -82,9 +82,14 @@ med en feil før migrering. Alt annet (inkl. default) kjører som dry-run.
 - `NODE_ENV=production` → blokkert.
 - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` mangler → blokkert.
 - `SUPABASE_DB_URL` / `DATABASE_URL` mangler → tydelig feil (ingen tilkobling, ingenting kjøres).
+- `SUPABASE_DB_URL` peker på et **annet** Supabase-prosjekt enn `SUPABASE_URL` (ulik prosjekt-ref) →
+  blokkert (defense-in-depth mot at en forvekslet connection string migrerer feil database, mens
+  `confirm_target`/loggingen gjelder `SUPABASE_URL`).
 
 Hvis URL-en ikke åpenbart ser ut som dev/test, vises en **advarsel** (ikke en blokkering) – kontrollér
-manuelt at du ikke peker på produksjon. Hosten logges, men nøkkelen/connection-stringen logges aldri.
+manuelt at du ikke peker på produksjon. Det samme gjelder hvis prosjekt-ref ikke kan utledes fra
+DB-tilkoblingen (f.eks. localhost/self-hosted): da advares det i stedet for å blokkere. Hosten logges,
+men nøkkelen/connection-stringen logges aldri.
 
 ## 5. Verifisere at tabellene finnes
 

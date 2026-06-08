@@ -163,6 +163,77 @@ export function resolveMigrationConnection(env: MigrateEnv): MigrationConnection
   };
 }
 
+/** Trekker ut Supabase-prosjekt-ref fra en `*.supabase.(co|com|net)`-host (valgfri `db.`-prefiks). */
+function projectRefFromSupabaseHost(host: string): string | undefined {
+  const ref = /^(?:db\.)?([a-z0-9]+)\.supabase\.(?:co|com|net)$/i.exec(host)?.[1];
+  return ref ? ref.toLowerCase() : undefined;
+}
+
+/** Prosjekt-ref fra SUPABASE_URL (API-URL). */
+function projectRefFromUrl(url: string): string | undefined {
+  try {
+    return projectRefFromSupabaseHost(new URL(url).hostname);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Prosjekt-ref fra en Postgres connection string: direkte host eller pooler-brukernavn. */
+function projectRefFromConnectionString(connectionString: string): string | undefined {
+  let parsed: URL;
+  try {
+    parsed = new URL(connectionString);
+  } catch {
+    return undefined;
+  }
+  // Pooler-tilkobling: brukernavn på formen "postgres.<ref>".
+  const poolerRef = /^postgres\.([a-z0-9]+)$/i.exec(decodeURIComponent(parsed.username))?.[1];
+  if (poolerRef) return poolerRef.toLowerCase();
+  // Direkte tilkobling: host "db.<ref>.supabase.co".
+  return projectRefFromSupabaseHost(parsed.hostname);
+}
+
+export interface TargetConsistency {
+  ok: boolean;
+  /** Blokkerende grunn (tilkoblingen peker på et annet prosjekt enn SUPABASE_URL). */
+  reason?: string;
+  /** Ikke-blokkerende advarsel (kunne ikke bekreftes). */
+  warning?: string;
+}
+
+/**
+ * Krysssjekker at Postgres-tilkoblingen peker på SAMME Supabase-prosjekt som SUPABASE_URL – det målet
+ * `confirm_target` og loggingen gjelder. Hindrer at en feilkonfigurert/forvekslet `SUPABASE_DB_URL`
+ * migrerer FEIL database mens den bekreftede/loggede hosten kommer fra SUPABASE_URL (defense-in-depth,
+ * samme prinsipp som dev-seedens "skriv til samme target guarden validerte"). Avviker refene → blokkér.
+ * Kan ikke alltid avgjøres (localhost/self-hosted/custom domene) – da advarer vi i stedet for å blokkere.
+ */
+export function checkMigrationTargetConsistency(
+  supabaseUrl: string | undefined,
+  connectionString: string,
+): TargetConsistency {
+  const urlRef = supabaseUrl ? projectRefFromUrl(supabaseUrl) : undefined;
+  const dbRef = projectRefFromConnectionString(connectionString);
+  if (urlRef && dbRef) {
+    if (urlRef === dbRef) return { ok: true };
+    return {
+      ok: false,
+      reason:
+        `Postgres-tilkoblingen peker på et ANNET Supabase-prosjekt (ref «${dbRef}») enn SUPABASE_URL ` +
+        `(ref «${urlRef}») – avbryter for å unngå migrering mot feil database (mulig secret-forveksling).`,
+    };
+  }
+  if (urlRef && !dbRef) {
+    return {
+      ok: true,
+      warning:
+        "Kunne ikke utlede prosjekt-ref fra Postgres-tilkoblingen for å bekrefte at den matcher " +
+        "SUPABASE_URL – kontrollér MANUELT at begge peker på samme DEV-database.",
+    };
+  }
+  return { ok: true };
+}
+
 export interface MigrateLogger {
   log(line: string): void;
 }
@@ -269,6 +340,29 @@ export async function runSupabaseDevMigrations(
     return { mode: "write", wrote: false, errors: [connection.error], ...base };
   }
 
+  // Defense-in-depth: tilkoblingen MÅ peke på samme prosjekt som confirm_target/loggingen gjelder
+  // (SUPABASE_URL). Ellers kunne en feilkonfigurert/forvekslet SUPABASE_DB_URL migrert FEIL database.
+  const url = options.env.SUPABASE_URL ?? options.env.NEXT_PUBLIC_SUPABASE_URL;
+  const consistency = checkMigrationTargetConsistency(url, connection.connectionString as string);
+  const warnings = consistency.warning
+    ? [...decision.warnings, consistency.warning]
+    : decision.warnings;
+  if (consistency.warning) logger.log(`Advarsel: ${consistency.warning}`);
+  if (!consistency.ok) {
+    const reason = consistency.reason as string;
+    logger.log(`FEIL: ${reason}`);
+    return {
+      mode: "write",
+      wrote: false,
+      plannedFiles,
+      appliedFiles: [],
+      reasons: decision.reasons,
+      warnings,
+      errors: [reason],
+      targetHost: decision.targetHost,
+    };
+  }
+
   logger.log(`MIGRERER mot Supabase (dev) via ${connection.source} …`);
   const execute =
     options.executeMigrations ?? (await import("./migratePgExecutor")).executeMigrationsWithPg;
@@ -292,7 +386,7 @@ export async function runSupabaseDevMigrations(
     plannedFiles,
     appliedFiles,
     reasons: decision.reasons,
-    warnings: decision.warnings,
+    warnings,
     errors,
     targetHost: decision.targetHost,
   };

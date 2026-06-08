@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  checkMigrationTargetConsistency,
   defaultMigrationsDir,
   evaluateMigrationGuard,
   formatMigrationStepSummary,
@@ -11,15 +12,19 @@ import {
   type MigrateEnv,
 } from "./devMigrate";
 
-/** Et komplett, gyldig write-miljø (peker på et tydelig dev-prosjekt + DB-tilkobling). */
+/**
+ * Et komplett, gyldig write-miljø: SUPABASE_URL og SUPABASE_DB_URL peker på SAMME dev-prosjekt
+ * (ref `devtestproject1234`, host inneholder "test" → ser tydelig ut som dev/test).
+ */
+const DEV_REF = "devtestproject1234";
 const WRITE_ENV: MigrateEnv = {
   MIGRATE_DRY_RUN: "false",
   MIGRATE_ALLOW: "true",
   MIGRATE_CONFIRM_TARGET: "DEV",
   NODE_ENV: "development",
-  SUPABASE_URL: "https://dev-project.supabase.co",
+  SUPABASE_URL: `https://${DEV_REF}.supabase.co`,
   SUPABASE_SERVICE_ROLE_KEY: "test-service-role-key",
-  SUPABASE_DB_URL: "postgres://postgres:pwd@db.dev-project.supabase.co:5432/postgres",
+  SUPABASE_DB_URL: `postgresql://postgres:pwd@db.${DEV_REF}.supabase.co:5432/postgres?sslmode=require`,
 };
 
 /** Executor som feiler hvis den kalles (verifiserer at write-fasen IKKE nås). */
@@ -132,6 +137,53 @@ describe("resolveMigrationConnection", () => {
   });
 });
 
+describe("checkMigrationTargetConsistency", () => {
+  it("samme prosjekt-ref (direkte host) → ok, ingen advarsel", () => {
+    const result = checkMigrationTargetConsistency(
+      `https://${DEV_REF}.supabase.co`,
+      `postgresql://postgres:pwd@db.${DEV_REF}.supabase.co:5432/postgres`,
+    );
+    expect(result.ok).toBe(true);
+    expect(result.warning).toBeUndefined();
+  });
+
+  it("samme prosjekt-ref (pooler-brukernavn) → ok", () => {
+    const result = checkMigrationTargetConsistency(
+      `https://${DEV_REF}.supabase.co`,
+      `postgresql://postgres.${DEV_REF}:pwd@aws-0-eu-north-1.pooler.supabase.com:6543/postgres`,
+    );
+    expect(result.ok).toBe(true);
+  });
+
+  it("ulik prosjekt-ref → blokkerer (peker på FEIL database)", () => {
+    const result = checkMigrationTargetConsistency(
+      `https://${DEV_REF}.supabase.co`,
+      "postgresql://postgres:pwd@db.someotherproject99.supabase.co:5432/postgres",
+    );
+    expect(result.ok).toBe(false);
+    expect(result.reason).toMatch(/ANNET Supabase-prosjekt/);
+    expect(result.reason).toContain("someotherproject99");
+  });
+
+  it("ukjent DB-host men kjent SUPABASE_URL → advarsel, ikke blokkering", () => {
+    const result = checkMigrationTargetConsistency(
+      `https://${DEV_REF}.supabase.co`,
+      "postgres://postgres:postgres@localhost:5432/etisk_mat_test",
+    );
+    expect(result.ok).toBe(true);
+    expect(result.warning).toBeDefined();
+  });
+
+  it("localhost begge veier → ok, ingen advarsel (ingenting å sammenligne)", () => {
+    const result = checkMigrationTargetConsistency(
+      undefined,
+      "postgres://postgres:postgres@localhost:5432/etisk_mat_test",
+    );
+    expect(result.ok).toBe(true);
+    expect(result.warning).toBeUndefined();
+  });
+});
+
 describe("runSupabaseDevMigrations", () => {
   it("dry-run som standard: kjører ingenting, kaller ikke executor", async () => {
     const result = await runSupabaseDevMigrations({
@@ -168,6 +220,22 @@ describe("runSupabaseDevMigrations", () => {
     expect(result.mode).toBe("write");
     expect(result.wrote).toBe(false);
     expect(result.errors.some((e) => e.includes("SUPABASE_DB_URL"))).toBe(true);
+  });
+
+  it("write-modus blokkerer når DB-tilkoblingen peker på et ANNET prosjekt enn SUPABASE_URL", async () => {
+    const result = await runSupabaseDevMigrations({
+      env: {
+        ...WRITE_ENV,
+        SUPABASE_DB_URL: "postgresql://postgres:pwd@db.someotherproject99.supabase.co:5432/postgres",
+      },
+      logger: { log: () => {} },
+      listFiles: fakeListFiles,
+      executeMigrations: throwingExecutor,
+    });
+    expect(result.mode).toBe("write");
+    expect(result.wrote).toBe(false);
+    expect(result.appliedFiles).toEqual([]);
+    expect(result.errors.some((e) => e.includes("ANNET Supabase-prosjekt"))).toBe(true);
   });
 
   it("write-modus kjører alle planlagte filer i sortert rekkefølge via injisert executor", async () => {
