@@ -186,6 +186,21 @@ describe("runMatvaretabellenDevSeed", () => {
     }
   });
 
+  it("gir den guardede env-en videre til repo-byggeren (ikke process.env)", async () => {
+    const repos = makeInMemoryRepos();
+    let receivedEnv: DevSeedEnv | undefined;
+    await runMatvaretabellenDevSeed({
+      env: WRITE_ENV,
+      logger: { log: () => {} },
+      buildRepositories: (env) => {
+        receivedEnv = env;
+        return repos;
+      },
+    });
+    // Samme target som guarden validerte – ikke det process.env tilfeldigvis peker på.
+    expect(receivedEnv).toBe(WRITE_ENV);
+  });
+
   it("write-modus er idempotent (ny kjøring oppdaterer, dupliserer ikke)", async () => {
     const repos = makeInMemoryRepos();
     await runMatvaretabellenDevSeed({ env: WRITE_ENV, logger: { log: () => {} }, buildRepositories: () => repos });

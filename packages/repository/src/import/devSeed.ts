@@ -162,9 +162,16 @@ export function isMatvaretabellenSourceApproved(record: SourceRecord): boolean {
   );
 }
 
-/** Bygger de 6 Supabase-repositoryene fra en service-role-klient (kun i write-modus). */
-export function buildSupabaseSeedRepositories(): MatvaretabellenSeedRepositories {
-  const client = createSupabaseServerClient();
+/**
+ * Bygger de 6 Supabase-repositoryene fra en service-role-klient (kun i write-modus). Klienten kobles
+ * til SAMME target som guarden ble evaluert mot (den oppgitte `env`), ikke det `process.env`
+ * tilfeldigvis peker på – ellers kunne guarden godkjent ett mål og skrivingen truffet et annet.
+ */
+export function buildSupabaseSeedRepositories(env: DevSeedEnv): MatvaretabellenSeedRepositories {
+  const client = createSupabaseServerClient({
+    url: env.SUPABASE_URL ?? env.NEXT_PUBLIC_SUPABASE_URL,
+    serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+  });
   return {
     sourceRecords: SupabaseSourceRecordRepository.fromSupabaseClient(client),
     sourceSnapshots: SupabaseSourceSnapshotRepository.fromSupabaseClient(client),
@@ -188,8 +195,11 @@ export interface RunDevSeedOptions {
   /** `--dry-run`-flagg. */
   dryRun?: boolean;
   logger?: DevSeedLogger;
-  /** Injiserbar for test (default: ekte Supabase-repos fra service-role-klient). */
-  buildRepositories?: () => MatvaretabellenSeedRepositories;
+  /**
+   * Injiserbar for test (default: ekte Supabase-repos fra service-role-klient). Mottar den GUARDEDE
+   * `env`-en, slik at en custom builder kobler til samme target som guarden validerte.
+   */
+  buildRepositories?: (env: DevSeedEnv) => MatvaretabellenSeedRepositories;
 }
 
 export interface DevSeedRunResult {
@@ -252,7 +262,7 @@ export async function runMatvaretabellenDevSeed(
 
   // write-modus
   logger.log("SKRIVER til Supabase (dev) …");
-  const repositories = (options.buildRepositories ?? buildSupabaseSeedRepositories)();
+  const repositories = (options.buildRepositories ?? buildSupabaseSeedRepositories)(options.env);
   const { persist } = await seedMatvaretabellenTestImport(repositories, { mapId });
 
   logger.log("Resultat per fase (entitet: created/updated/skipped av total):");
