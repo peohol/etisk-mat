@@ -44,6 +44,15 @@ export type {
   NutrientUnit,
 } from "./recipeNutrients";
 
+// Faktabaserte per-porsjon-miljømengder (ingen Score, ingen normalisering). Speiler recipeNutrients.
+export { estimateRecipeEnvironmentPerServing } from "./recipeEnvironment";
+export type {
+  RecipeEnvironmentInput,
+  RecipeEnvironmentPerServing,
+  EnvironmentAmountPerServing,
+  EnvironmentUnit,
+} from "./recipeEnvironment";
+
 // Provenance-dekning for masse-faktatall (ren sjekk, ingen håndheving). Se ADR 0022.
 export {
   assessMassProvenanceCoverage,
