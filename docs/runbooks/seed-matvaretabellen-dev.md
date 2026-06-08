@@ -2,7 +2,9 @@
 
 > **Status:** dev-seed er **forberedt, men ikke kjørt**. Live Supabase er fortsatt ikke koblet til i
 > CI. Denne runbooken beskriver hvordan en repo-eier MANUELT kan seede de fem testingrediensene til et
-> eget **dev/test** Supabase-prosjekt etter at Supabase-miljøet er satt opp.
+> eget **dev/test** Supabase-prosjekt – enten fra lokal terminal eller fra **GitHub Actions i
+> nettleseren** (manuell `workflow_dispatch`, se «Kjøring fra GitHub Actions» under). Begge krever
+> eksplisitt opt-in for å skrive; standard er dry-run.
 
 ## Formål
 
@@ -76,6 +78,56 @@ avhengighetstrygg rekkefølge: `SourceRecord` → `source_snapshots` → `Proven
 
 Hvis URL-en ikke åpenbart ser ut som dev/test, vises en **advarsel** (ikke en blokkering) – kontrollér
 manuelt at du ikke peker på produksjon. Hosten logges, men nøkkelen logges aldri.
+
+## Kjøring fra GitHub Actions (browser – uten lokal terminal)
+
+Workflowen `.github/workflows/seed-matvaretabellen-dev.yml` lar deg kjøre dev-seeden fra GitHub i
+nettleseren. Den kjører **kun manuelt** (`workflow_dispatch`) – **aldri** på push/pull_request og
+**aldri** automatisk. Standard er dry-run.
+
+### Engangsoppsett (repo-eier)
+
+1. **Opprett et GitHub Environment** kalt `development` (Settings → Environments → New environment).
+   Vurder å legge på *Required reviewers* for ekstra kontroll før skriving.
+2. **Legg secrets i miljøet** `development` (Settings → Environments → development → Secrets):
+   - `SUPABASE_URL` – URL-en til ditt **dev/test**-prosjekt (ALDRI produksjon).
+   - `SUPABASE_SERVICE_ROLE_KEY` – service-role-nøkkel for dev-prosjektet.
+   Secrets logges aldri av workflowen/scriptet.
+
+### Kjøre dry-run fra browser (skriver ingenting)
+
+1. Actions → **«Matvaretabellen dev-seed (manuell)»** → **Run workflow**.
+2. La `dry_run` stå på `true`. Skriv `DEV` i `confirm_target` (feltet er påkrevd).
+3. Kjør. Workflowen kjører preflight (lint/typecheck/test) og seed-scriptet i dry-run, og skriver en
+   **Step Summary** med plan og status. Ingenting skrives til Supabase.
+
+### Kjøre faktisk seed fra browser (eksplisitt opt-in mot DEV)
+
+1. Run workflow med:
+   - `dry_run` = **false**
+   - `allow_write` = **true**
+   - `confirm_target` = **DEV**
+2. Workflowen tillater skriving KUN når alle tre er satt som over. Den setter da `ALLOW_DEV_SEED=true`
+   og `SEED_DRY_RUN=false`, og seed-scriptets egne barrierer (Supabase-env til stede, kilden
+   approved/full/nutrition, ikke `production`) må også passere – ellers blokkeres skrivingen.
+
+Hvis `dry_run=false` + `allow_write=true`, men `confirm_target` ikke er `DEV`, **stopper** workflowen
+med en feil før skriving. Alt annet (inkl. default) kjører som dry-run.
+
+### Tolke Step Summary
+
+Step Summary (øverst på workflow-kjøringen) viser: **modus** (dry-run/write), **mål: dev/test**,
+plan-tellinger (SourceRecord/SourceSnapshot/ProvenanceRun/Ingredient/EvidenceItem/AttributeProvenance),
+og ved skriving en **per-fase-tabell** (`created/updated/skipped`) + ev. caveats/feil. Den minner om at
+dette kun gjelder **5 testingredienser** og at ingenting publiseres. Hele datasettet og secrets logges
+aldri.
+
+### Unngå produksjonsseed
+
+- Legg secrets KUN i `development`-miljøet og pek dem på et **dev/test**-prosjekt.
+- `confirm_target` må være `DEV`; `NODE_ENV=production` blokkeres av scriptet; URL som ikke ser ut som
+  dev gir en advarsel i loggen.
+- Ikke gjenbruk produksjons-service-role-nøkkelen.
 
 ## Kontrollere resultatet
 

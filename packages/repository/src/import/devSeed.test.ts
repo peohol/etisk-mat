@@ -11,6 +11,7 @@ import { InMemoryRepository } from "../inMemory";
 import {
   describeMatvaretabellenSeedPlan,
   evaluateDevSeedGuard,
+  formatDevSeedStepSummary,
   isMatvaretabellenSourceApproved,
   runMatvaretabellenDevSeed,
   type DevSeedEnv,
@@ -216,5 +217,36 @@ describe("runMatvaretabellenDevSeed", () => {
     }
     expect(await repos.ingredients.list()).toHaveLength(EXPECTED_INGREDIENTS);
     expect(await repos.evidence.list()).toHaveLength(EXPECTED_EVIDENCE);
+  });
+});
+
+describe("formatDevSeedStepSummary", () => {
+  it("dry-run: viser modus, plan-tellinger og 5-ingrediens-omfang, men ingen fase-tabell", async () => {
+    const result = await runMatvaretabellenDevSeed({
+      env: {},
+      logger: { log: () => {} },
+      buildRepositories: throwingBuilder,
+    });
+    const summary = formatDevSeedStepSummary(result);
+    expect(summary).toContain("## Matvaretabellen dev-seed");
+    expect(summary).toContain("`dry-run`");
+    expect(summary).toContain("5 testingredienser");
+    expect(summary).toContain(`| Ingredient | ${EXPECTED_INGREDIENTS} |`);
+    expect(summary).toContain(`| EvidenceItem | ${EXPECTED_EVIDENCE} |`);
+    expect(summary).not.toContain("Resultat per fase");
+  });
+
+  it("write: inkluderer per-fase created/updated/skipped-tabell", async () => {
+    const repos = makeInMemoryRepos();
+    const result = await runMatvaretabellenDevSeed({
+      env: WRITE_ENV,
+      logger: { log: () => {} },
+      buildRepositories: () => repos,
+    });
+    const summary = formatDevSeedStepSummary(result);
+    expect(summary).toContain("`write`");
+    expect(summary).toContain("### Resultat per fase");
+    expect(summary).toContain("| ingredient |");
+    expect(summary).toContain("| provenanceRun |");
   });
 });

@@ -285,3 +285,62 @@ export async function runMatvaretabellenDevSeed(
     persist,
   };
 }
+
+/**
+ * Bygger en Markdown-oppsummering (for GitHub Actions Step Summary) av et dev-seed-resultat.
+ * Inneholder INGEN secrets og ikke hele datasettet – kun modus, plan-tellinger, per-fase-resultat
+ * (created/updated/skipped) og caveats/feil. Ren funksjon.
+ */
+export function formatDevSeedStepSummary(result: DevSeedRunResult): string {
+  const lines: string[] = [
+    "## Matvaretabellen dev-seed",
+    "",
+    `- **Modus:** \`${result.mode}\``,
+    `- **Mål:** dev/test`,
+    `- **Skrevet:** \`${result.wrote}\``,
+    "- **Omfang:** kun **5 testingredienser** – ingen fullimport, ingen produksjonsdata, " +
+      "ingenting publiseres (`needs_review`).",
+    "",
+    "### Plan (antall rader)",
+    "| Entitet | Antall |",
+    "| --- | ---: |",
+    `| SourceRecord | ${result.plan.sourceRecord} |`,
+    `| SourceSnapshot | ${result.plan.sourceSnapshots} |`,
+    `| ProvenanceRun | ${result.plan.provenanceRun} |`,
+    `| Ingredient | ${result.plan.ingredients} |`,
+    `| EvidenceItem | ${result.plan.evidence} |`,
+    `| AttributeProvenance | ${result.plan.attributeProvenance} |`,
+  ];
+
+  if (result.persist !== undefined) {
+    lines.push("", "### Resultat per fase", "| Entitet | created | updated | skipped | total |");
+    lines.push("| --- | ---: | ---: | ---: | ---: |");
+    for (const phase of result.persist.phases) {
+      lines.push(
+        `| ${phase.entity} | ${phase.created} | ${phase.updated} | ${phase.skipped} | ${phase.total} |`,
+      );
+    }
+  }
+
+  if (result.reasons.length > 0) {
+    lines.push("", "### Begrunnelse");
+    for (const reason of result.reasons) lines.push(`- ${reason}`);
+  }
+  if (result.warnings.length > 0) {
+    lines.push("", "### Advarsler");
+    for (const warning of result.warnings) lines.push(`- ⚠️ ${warning}`);
+  }
+  const caveats = result.persist?.caveats ?? [];
+  if (caveats.length > 0) {
+    lines.push("", "### Caveats");
+    for (const caveat of caveats) lines.push(`- ${caveat}`);
+  }
+  const errors = result.persist?.errors ?? [];
+  if (errors.length > 0) {
+    lines.push("", "### Feil");
+    for (const error of errors) lines.push(`- ❌ ${error}`);
+  }
+
+  lines.push("");
+  return lines.join("\n");
+}

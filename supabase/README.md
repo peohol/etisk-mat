@@ -90,6 +90,11 @@ skriving krever eksplisitt opt-in (`ALLOW_DEV_SEED=true` + `SUPABASE_URL`/`SUPAB
 og `NODE_ENV !== production`). Dette kjøres **aldri** i CI og **aldri** mot produksjon. Full
 fremgangsmåte, barrierer og kontroll av resultatet: `docs/runbooks/seed-matvaretabellen-dev.md`.
 
+Det samme kan kjøres **fra nettleseren** via den manuelle workflowen
+`.github/workflows/seed-matvaretabellen-dev.yml` (`workflow_dispatch`, aldri automatisk; dry-run som
+default; skriving krever `dry_run=false` + `allow_write=true` + `confirm_target=DEV` og secrets i et
+GitHub Environment `development`). Workflowen er **ikke kjørt** ennå.
+
 ## Sikkerhet
 
 - Tabellen har RLS aktivert uten policyer ⇒ kun **service-role** (server-side) har tilgang.

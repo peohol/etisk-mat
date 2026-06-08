@@ -112,8 +112,10 @@ typen **`source_import`** (ADR 0024). Den er **verifisert skrevet gjennom de EKT
 mot en ephemeral Postgres** (ADR 0025: `pg`-backede stores → samme RPC/skjema, `postgres`-superbruker
 speiler service-role; fixture-id-er remappet til deterministiske UUID-er; egen CI-jobb gated på
 `DATABASE_URL`). En **guarded dev-seed** (`pnpm seed:matvaretabellen:test`, standard dry-run, eksplisitt
-opt-in, blokkert mot produksjon) er forberedt for en senere manuell kjøring mot et dev-prosjekt (runbook
-i `docs/runbooks/seed-matvaretabellen-dev.md`). Det er ingen fullimport, ingen crawling, ingen **live**
+opt-in, blokkert mot produksjon) er forberedt for en senere manuell kjøring mot et dev-prosjekt – både
+fra terminal og fra en **manuell GitHub Actions-workflow** (`workflow_dispatch`, aldri automatisk, dry-run
+som default, med Step Summary) – se runbook i `docs/runbooks/seed-matvaretabellen-dev.md`. Det er ingen
+fullimport, ingen crawling, ingen **live**
 Supabase/Inngest og ingen live API-avhengighet i runtime; API-et ble kun brukt én gang for å lage
 snapshotet.
 

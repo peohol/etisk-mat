@@ -233,6 +233,20 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       (`ALLOW_DEV_SEED`/`SEED_DRY_RUN`); runbook `docs/runbooks/seed-matvaretabellen-dev.md`. **Ingen live
       Supabase i CI**, ingen Matvaretabellen-API-kall, ingen flere ingredienser, ingen publisering, ingen
       scoringendring. Neste steg: repo-eier kjører seeden manuelt mot et dev-prosjekt etter Supabase-oppsett.
+- [x] **Manuell GitHub Actions-dev-seed for Matvaretabellen:** ny workflow
+      `.github/workflows/seed-matvaretabellen-dev.yml` (KUN `workflow_dispatch` – aldri push/PR, aldri
+      automatisk) som lar repo-eier kjøre dev-seeden fra nettleseren uten lokal terminal. Inputs:
+      `dry_run` (default true), `allow_write` (default false), `confirm_target` (påkrevd – må være `DEV`).
+      Skriving tillates KUN når `dry_run=false` + `allow_write=true` + `confirm_target=DEV`; da settes
+      `ALLOW_DEV_SEED=true`/`SEED_DRY_RUN=false`, og seed-scriptets egne guards fra #51 må fortsatt passere
+      (defense-in-depth). Bruker GitHub Environment `development` for secrets (`SUPABASE_URL`/
+      `SUPABASE_SERVICE_ROLE_KEY`), kjører preflight (lint/typecheck/test) før seed, og skriver en
+      strukturert **Step Summary** (modus, plan-tellinger, per-fase created/updated/skipped, caveats/feil,
+      «kun 5 testingredienser»). Ny ren `formatDevSeedStepSummary` + script skriver til
+      `GITHUB_STEP_SUMMARY` når satt (begge enhetstestet); secrets logges aldri. Runbook utvidet med
+      «Kjøring fra GitHub Actions». **Workflowen er ikke kjørt**, ingen secrets i repo, ingen live Supabase
+      i CI, ingen Matvaretabellen-API-kall, ingen flere ingredienser, ingen publisering, ingen
+      scoringendring. Neste steg: repo-eier setter GitHub-secrets i `development` og kjører dry-run manuelt.
 
 ## Neste anbefalte oppgaver
 
