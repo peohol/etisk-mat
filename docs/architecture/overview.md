@@ -100,7 +100,9 @@ publiseringslag bruker for å avgjøre hva som kan vises som reelt.
 brukbar?) har en praktisk flyt: policy i `docs/source-policy/source-approval-policy.md` og en
 fixture/admin-dev-visning på `/admin/sources` (data i `apps/web/src/data/sources.ts`). Review-metadata
 (reviewer, dato, caveats, confidence, geografi, lisensnotater) ligger i et admin-lag (`SourceAssessment`),
-ikke i domenet. **Ingen reell kilde er `approved`**, og ingen import/crawling skjer.
+ikke i domenet. **Matvaretabellen er menneskelig godkjent for `nutrition`** (`approved + full`; se
+`docs/source-policy/reviews/matvaretabellen.md`); øvrige reelle kilder er ikke godkjent. Ingen
+dataimport eller crawling skjer ennå.
 
 ## Teknologivalg (planlagt stack)
 

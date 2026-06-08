@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EvidenceItem, SourceRecord } from "@etisk-mat/domain";
+import { EvidenceItem, SourceRecord, type SourceDimension } from "@etisk-mat/domain";
 import { assessEvidenceSourceApproval } from "@etisk-mat/scoring";
 import { assessedSources, isApprovedForFullUse, sourceAssessments, sourceRecords } from "./sources";
 
@@ -29,11 +29,11 @@ function evidenceFrom(sourceRecordId: string): EvidenceItem {
   });
 }
 
-function publishable(sourceRecordId: string): boolean {
+function publishable(sourceRecordId: string, requiredDimension: SourceDimension = "nutrition"): boolean {
   return assessEvidenceSourceApproval({
     evidence: [evidenceFrom(sourceRecordId)],
     sourceRecordsById: recordsById,
-    requiredDimension: "nutrition",
+    requiredDimension,
   }).publishable;
 }
 
@@ -45,13 +45,13 @@ describe("kilde-fixtures validerer mot domeneskjemaet", () => {
     }
   });
 
-  it("ingen REELL kilde er approved (kun test-fixtures kan være det)", () => {
+  it("kun Matvaretabellen er approved blant reelle kilder; øvrige er fortsatt candidate", () => {
     for (const { record, assessment } of assessedSources) {
-      if (record.approvalStatus === "approved") {
-        expect(assessment.testOnly).toBe(true);
+      if (record.approvalStatus === "approved" && !assessment.testOnly) {
+        // Den eneste reelle approved-kilden er Matvaretabellen (menneskelig beslutning).
+        expect(record.id).toBe("src-matvaretabellen");
       }
-      if (!assessment.testOnly) {
-        // Alle reelle kilder er fortsatt kandidater.
+      if (!assessment.testOnly && record.id !== "src-matvaretabellen") {
         expect(record.approvalStatus).toBe("candidate");
         expect(isApprovedForFullUse(record)).toBe(false);
       }
@@ -61,7 +61,7 @@ describe("kilde-fixtures validerer mot domeneskjemaet", () => {
 
 describe("publiserbarhetsgaten på kilde-fixtures", () => {
   it("candidate-kilde gir ikke publishable", () => {
-    expect(publishable("src-matvaretabellen")).toBe(false);
+    expect(publishable("src-helsedir-kostrad")).toBe(false);
   });
 
   it("restricted-kilde gir ikke publishable for full bruk", () => {
@@ -96,13 +96,17 @@ describe("admin-data er konsistent med domenemodellen", () => {
     }
   });
 
-  it("Matvaretabellen er en kandidat for nutrition, ikke godkjent, med vurderingsdossier", () => {
+  it("Matvaretabellen er approved + full for nutrition (menneskelig beslutning), med protokoll", () => {
     const matvare = rec("src-matvaretabellen");
-    expect(matvare.approvalStatus).toBe("candidate");
-    expect(matvare.allowedForDimensions).toContain("nutrition");
-    expect(isApprovedForFullUse(matvare)).toBe(false);
-    expect(publishable("src-matvaretabellen")).toBe(false);
+    expect(matvare.approvalStatus).toBe("approved");
+    expect(matvare.allowedUse).toBe("full");
+    expect(matvare.allowedForDimensions).toEqual(["nutrition"]);
+    expect(isApprovedForFullUse(matvare)).toBe(true);
+    // Publiserbar for nutrition, men ikke for feil dimensjon.
+    expect(publishable("src-matvaretabellen", "nutrition")).toBe(true);
+    expect(publishable("src-matvaretabellen", "environment")).toBe(false);
     const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-matvaretabellen");
     expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/matvaretabellen.md");
+    expect(assessment?.whyNotApproved).toBeUndefined();
   });
 });
