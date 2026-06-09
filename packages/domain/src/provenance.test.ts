@@ -69,6 +69,17 @@ describe("ProvenanceRun", () => {
     expect(run.runType).toBe("source_import");
   });
 
+  it("godtar guided_step_generation som kjøringstype (veiledede steg)", () => {
+    const run = ProvenanceRun.parse({
+      ...baseRun,
+      runType: "guided_step_generation",
+      status: "succeeded",
+      completedAt: "2026-06-07T00:01:00.000Z",
+      outputHash: "hash-steps",
+    });
+    expect(run.runType).toBe("guided_step_generation");
+  });
+
   it("kan inneholde delsteg (AgentStep) med validert output", () => {
     const run = ProvenanceRun.parse({
       ...baseRun,
