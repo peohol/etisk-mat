@@ -50,8 +50,8 @@ async function LiveIngredientsSection() {
       <section className="space-y-3">
         <h2 className="text-2xl font-semibold">Fra databasen</h2>
         <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-900">
-          <p className="text-sm font-medium">Kunne ikke hente ingredienser fra databasen.</p>
-          <p className="mt-1 text-xs text-red-700">{result.message}</p>
+          <p className="text-sm font-medium">Kunne ikke hente ingredienser fra databasen akkurat nå.</p>
+          <p className="mt-1 text-xs text-red-700">Prøv igjen senere.</p>
         </div>
       </section>
     );

@@ -12,7 +12,7 @@ import { createSupabaseServerClient, SupabaseIngredientRepository } from "@etisk
 
 export type LiveIngredientsResult =
   | { status: "not_configured" }
-  | { status: "error"; message: string }
+  | { status: "error" }
   | { status: "ok"; ingredients: Ingredient[] };
 
 /** Leser alle ingredienser fra databasen. Kaster aldri – returnerer en forklarende tilstand. */
@@ -21,7 +21,10 @@ export async function getLiveIngredients(): Promise<LiveIngredientsResult> {
     throw new Error("getLiveIngredients er kun server-side (service-role).");
   }
 
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  // Speil URL-oppløsningen i createSupabaseServerClient (SUPABASE_URL ?? NEXT_PUBLIC_SUPABASE_URL),
+  // ellers ville et miljø som kun setter NEXT_PUBLIC_SUPABASE_URL feilaktig gi `not_configured`.
+  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!url || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return { status: "not_configured" };
   }
 
@@ -33,6 +36,9 @@ export async function getLiveIngredients(): Promise<LiveIngredientsResult> {
     ingredients.sort((a, b) => a.canonicalName.localeCompare(b.canonicalName, "nb"));
     return { status: "ok", ingredients };
   } catch (error) {
-    return { status: "error", message: error instanceof Error ? error.message : String(error) };
+    // Detaljen kan inneholde interne tabell-/RPC-navn (service-role) – logg den KUN server-side, og
+    // returner en generisk tilstand slik at brukeren aldri ser implementasjonsdetaljer.
+    console.error("Feil ved henting av ingredienser fra Supabase:", error);
+    return { status: "error" };
   }
 }
