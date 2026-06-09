@@ -37,7 +37,9 @@ Konsekvenser for de andre lagene:
   **ingen masse-faktatall**, og krever derfor ingen `AttributeProvenance`. Den blokkerer ikke
   masse-publiserbarhet (men bidrar heller ikke med masse til publiserte masse-baserte skårer).
 - **Persistens (`recipe_ingredients`):** `canonical_quantity`/`canonical_unit` gjøres `nullable`, med en
-  paringssjekk (`(canonical_quantity is null) = (canonical_unit is null)`) som speiler domeneinvarianten.
+  CHECK som speiler domeneinvarianten: mengde + enhet oppgis samlet, OG kun `display_unit = 'stk'` får
+  utelate kanonisk masse (deterministiske enheter må ha den). Slik kan ikke en RPC/direkte SQL-skriving
+  lagre en g/ml-linje uten masse som domenet ville avvist.
 
 ## Visning
 

@@ -12,8 +12,14 @@
 alter table recipe_ingredients alter column canonical_quantity drop not null;
 alter table recipe_ingredients alter column canonical_unit drop not null;
 
--- Paringssjekk (defense-in-depth, speiler Zod-superRefine): begge satt eller begge null.
+-- Paringssjekk (defense-in-depth, speiler Zod-superRefine): mengde og enhet oppgis samlet (begge
+-- eller ingen), OG kun `stk` får utelate kanonisk masse – deterministiske enheter (g/ml/ts/ss) MÅ ha
+-- den. Uten display-unit-betingelsen kunne en RPC/direkte SQL-skriving lagre en g-linje uten masse
+-- som domenet (RecipeIngredient) ville avvist (Codex P2 på #80).
 alter table recipe_ingredients drop constraint if exists recipe_ingredients_canonical_pairing;
 alter table recipe_ingredients
   add constraint recipe_ingredients_canonical_pairing
-  check ((canonical_quantity is null) = (canonical_unit is null));
+  check (
+    ((canonical_quantity is null) = (canonical_unit is null))
+    and (display_unit = 'stk' or canonical_quantity is not null)
+  );

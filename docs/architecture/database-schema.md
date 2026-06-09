@@ -313,14 +313,17 @@ create table recipe_ingredients (
   position integer not null,
   display_quantity double precision not null check (display_quantity > 0),
   display_unit text not null check (display_unit in ('g','ml','ts','ss','stk')),
-  -- ADR 0029: kanonisk masse er nullable (telte `stk`-linjer uten standardvekt), med paringssjekk.
+  -- ADR 0029: kanonisk masse er nullable (telte `stk`-linjer uten standardvekt). Kun `stk` får
+  -- utelate den; deterministiske enheter (g/ml/ts/ss) må ha den, paret.
   canonical_quantity double precision check (canonical_quantity > 0),
   canonical_unit text check (canonical_unit in ('g','ml')),
   note text,
   optional boolean not null default false,
   primary key (recipe_id, position),
-  constraint recipe_ingredients_canonical_pairing
-    check ((canonical_quantity is null) = (canonical_unit is null))
+  constraint recipe_ingredients_canonical_pairing check (
+    ((canonical_quantity is null) = (canonical_unit is null))
+    and (display_unit = 'stk' or canonical_quantity is not null)
+  )
 );
 ```
 
