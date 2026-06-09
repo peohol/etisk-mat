@@ -321,6 +321,33 @@ create table recipe_ingredients (
 );
 ```
 
+### recipe_steps
+Speiler `RecipeStep` (ADR 0026/0027). **Implementert** (migrasjon + atomisk RPC `replace_recipe_steps`)
+i matlagingsmodus fase 3. Komposittnøkkel `(recipe_id, position)` (`position` = `RecipeStep.order`);
+liste-/strukturfelt som `jsonb`; `provenance_run_id` peker på agent-genereringskjøringen (null for
+deterministisk baseline). `ingredient_refs[].recipeIngredientPosition` pre-sjekkes mot
+`recipe_ingredients(recipe_id, position)` i repository-laget (ikke FK siden den ligger i `jsonb`).
+
+```sql
+create table recipe_steps (
+  recipe_id uuid not null references recipes(id) on delete cascade,
+  position integer not null,
+  step_id text not null,
+  kind text not null check (kind in (
+    'preheat','gather_ingredients','gather_equipment','prep','measure','combine',
+    'cook','bake','wait','rest','serve','note'
+  )),
+  step_text text not null,
+  timer jsonb,
+  sensory_cue text,
+  ingredient_refs jsonb not null default '[]'::jsonb,
+  equipment jsonb not null default '[]'::jsonb,
+  depends_on jsonb not null default '[]'::jsonb,
+  provenance_run_id uuid references provenance_runs(id),
+  primary key (recipe_id, position)
+);
+```
+
 ### scores
 Speiler `Score`. **Implementert** i Fase 8B-2C-ii-b. Domenet har ingen egen `id`; repository-laget
 pakker Score i en `ScoreRecord` (`{ id, score, provenanceRunId? }`) – se ADR 0017. `subject_*` er
