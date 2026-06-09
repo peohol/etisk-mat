@@ -4,9 +4,16 @@ import type { Ingredient, Recipe, StepKind } from "@etisk-mat/domain";
 /**
  * Deterministisk «steg-bygger» for den veiledede matlagingsmodusen (matlagingsmodus fase 2).
  *
- * Gjør en oppskrift om til STRUKTURERTE `RecipeStep` (ADR 0026) uten KI/nettverk: et mise en
- * place-steg som lister alle ingrediensene, deretter ett steg per fritekst-linje i `recipe.steps`,
- * med heuristisk steg-type og automatisk gjenkjente timere («3 minutter» → timer).
+ * Gjør en oppskrift om til STRUKTURERTE `RecipeStep` (ADR 0026) uten KI/nettverk, i opptil fire
+ * seksjoner (repo-eiers visjon, jf. `docs/product/guided-cooking-mode.md`):
+ *   1. Ingredienser – ett `gather_ingredients`-steg som lister alle ingrediensene.
+ *   2. Utstyr – ett `gather_equipment`-steg fra `recipe.equipment` (utelates hvis tomt).
+ *   3. Forberedelser – ett steg per linje i `recipe.preparationSteps` (mise en place).
+ *   4. Tilbereding – ett steg per linje i `recipe.cookingSteps`.
+ * Hvert instruksjonssteg får heuristisk steg-type og automatisk gjenkjente timere («3 minutter» → timer).
+ *
+ * Bakoverkompatibelt: har oppskriften ikke strukturert `preparationSteps`/`cookingSteps`, faller vi
+ * tilbake til den flate, kanoniske `recipe.steps`-lista (én seksjon med instruksjoner).
  *
  * Dette er en FORELØPIG, deterministisk baseline. En senere KI-agent (egen fase, krever tilkobling til
  * modellleverandør) kan forfine stegene – f.eks. koble ingredienser per steg, utlede utstyr og gruppere
@@ -52,8 +59,27 @@ export function buildGuidedSteps(input: BuildGuidedStepsInput): RecipeStep[] {
     order += 1;
   }
 
-  // 2) Ett steg per fremgangsmåte-linje, med heuristisk type og evt. timer.
-  for (const text of recipe.steps) {
+  // 2) Utstyr: finn frem utstyret før vi begynner (utelates hvis oppskriften ikke lister noe).
+  if (recipe.equipment.length > 0) {
+    rawSteps.push({
+      id: `${recipe.id}-step-${order}`,
+      order,
+      kind: "gather_equipment" satisfies StepKind,
+      text: `Finn frem utstyr: ${recipe.equipment.join(", ")}.`,
+      equipment: [...recipe.equipment],
+    });
+    order += 1;
+  }
+
+  // 3+4) Instruksjoner: bruk strukturerte forberedelser + tilbereding når de finnes, ellers den
+  // flate `steps`-lista (bakoverkompatibelt). Forberedelser kommer alltid før tilbereding.
+  const hasStructuredInstructions =
+    recipe.preparationSteps.length > 0 || recipe.cookingSteps.length > 0;
+  const instructionLines = hasStructuredInstructions
+    ? [...recipe.preparationSteps, ...recipe.cookingSteps]
+    : recipe.steps;
+
+  for (const text of instructionLines) {
     const timer = detectTimer(text);
     rawSteps.push({
       id: `${recipe.id}-step-${order}`,

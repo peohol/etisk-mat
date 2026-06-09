@@ -56,6 +56,7 @@ export default async function CookPage({ params }: { params: Promise<{ slug: str
       recipeTitle={recipe.title}
       steps={steps}
       gatherGroups={gatherGroups}
+      equipmentItems={recipe.equipment}
     />
   );
 }
