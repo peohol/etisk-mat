@@ -1,0 +1,389 @@
+"use client";
+
+import { useState } from "react";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import type { ScoreDimension } from "@etisk-mat/domain";
+import {
+  BandLegend,
+  CaveatBox,
+  Chip,
+  DETAIL_DIMENSIONS,
+  EmptyInline,
+  ExplanationPanel,
+  Icon,
+  NutritionPanel,
+  RatingHistogram,
+  RatingStars,
+  ScoreRow,
+  SourceRow,
+  scoreState,
+} from "@etisk-mat/ui";
+import type { ExplanationSubject, SourceLike } from "@etisk-mat/ui";
+import type { RecipeCardChip } from "@/components/RecipeCard";
+import type { RecipeView } from "@/lib/recipe-data";
+
+/* Oppskriftsdetalj med porsjonsskalering, enhetsbytte og «Hvorfor?»-forklaring.
+   Tro port av design/app/desktop2.jsx (DRecipeDetail) + screens2.jsx, koblet til ekte data. */
+
+const VOL_FACTOR: Record<string, number> = { ml: 1, ts: 5, ss: 15 };
+const isVol = (unit: string) => unit === "ml" || unit === "ts" || unit === "ss";
+const cycleVol = (unit: string) => (unit === "ml" ? "ts" : unit === "ts" ? "ss" : "ml");
+
+function fmtQty(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)).replace(".", ",");
+}
+
+function StepList({ steps }: { steps: string[] }) {
+  return (
+    <div>
+      {steps.map((step, index) => (
+        <div className="em-step" key={index}>
+          <span className="em-step__n em-mono">{index + 1}</span>
+          <span className="em-step__t">{step}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Section({
+  title,
+  right,
+  children,
+}: {
+  title: string;
+  right?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="em-card em-card--pad emd-section">
+      <div className="em-sechead">
+        <h2 className="em-display" style={{ fontSize: 19 }}>
+          {title}
+        </h2>
+        {right}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function RecipeDetail({
+  recipe,
+  chips,
+  sources,
+}: {
+  recipe: RecipeView;
+  chips: RecipeCardChip[];
+  sources: SourceLike[];
+}) {
+  const [servings, setServings] = useState(recipe.servings);
+  const [units, setUnits] = useState<Record<number, string>>({});
+  const [why, setWhy] = useState<ExplanationSubject | null>(null);
+  const scale = servings / recipe.servings;
+
+  const allUnscored = DETAIL_DIMENSIONS.every(
+    (dimension) => scoreState(recipe.scores.find((s) => s.dimension === dimension)).kind === "unscored",
+  );
+
+  const openWhy = (dimension: ScoreDimension) =>
+    setWhy({
+      dimension,
+      score: recipe.scores.find((s) => s.dimension === dimension),
+      subjectTitle: recipe.title,
+      sources,
+    });
+
+  return (
+    <div className="emd-page">
+      <Link href="/recipes" className="emd-back">
+        <Icon name="back" size={15} /> Oppskrifter
+      </Link>
+
+      <header style={{ marginBottom: 26, maxWidth: 760 }}>
+        <h1 className="emd-h1" style={{ fontSize: 36 }}>
+          {recipe.title}
+        </h1>
+        {recipe.description ? (
+          <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.5, marginTop: 10 }}>
+            {recipe.description}
+          </p>
+        ) : null}
+        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 14 }}>
+          {recipe.totalTimeMinutes != null ? (
+            <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+              <Icon name="clock" size={15} />
+              {recipe.totalTimeMinutes} min
+            </span>
+          ) : null}
+          <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+            <Icon name="portions" size={15} />
+            {recipe.servings} porsj. (oppskrift)
+          </span>
+          <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+            <Icon name="price" size={15} />
+            {recipe.pricePerServingNok != null ? `ca. ${recipe.pricePerServingNok} kr/porsj.` : "pris mangler"}
+          </span>
+        </div>
+        {(chips.length > 0 || recipe.dietChips.length > 0) ? (
+          <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 14 }}>
+            {recipe.dietChips.map((chip, index) => (
+              <Chip key={`diet-${index}`} kind={chip.kind} icon={chip.icon}>
+                {chip.label}
+              </Chip>
+            ))}
+            {chips.map((chip, index) => (
+              <Chip key={index} kind={chip.kind} icon={chip.icon}>
+                {chip.label}
+              </Chip>
+            ))}
+          </div>
+        ) : null}
+        {recipe.rating && recipe.rating.count > 0 ? (
+          <div style={{ marginTop: 14 }}>
+            <RatingStars average={recipe.rating.average} count={recipe.rating.count} size={16} />
+          </div>
+        ) : null}
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20, alignItems: "center" }}>
+          <Link href={`/recipes/${recipe.slug}/cook`} className="em-btn em-btn--primary">
+            <Icon name="play" size={15} /> Start veiledning
+          </Link>
+          <span className="em-faint" style={{ fontSize: 12.5, maxWidth: 320, lineHeight: 1.4 }}>
+            Steg for steg, håndfri — med avkryssing, timere og opplesing.
+          </span>
+        </div>
+      </header>
+
+      <div className="emd-detail">
+        <div className="emd-detail__main">
+          <Section
+            title="Ingredienser"
+            right={
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <button
+                  type="button"
+                  className="em-sheet__close"
+                  style={{ width: 30, height: 30, background: "var(--em-surface)", border: "1px solid var(--em-line-strong)" }}
+                  onClick={() => setServings((value) => Math.max(1, value - 1))}
+                  aria-label="Færre porsjoner"
+                >
+                  <Icon name="close" size={12} style={{ transform: "rotate(45deg)" }} />
+                </button>
+                <span style={{ fontWeight: 700, fontSize: 14, minWidth: 70, textAlign: "center" }}>{servings} porsj.</span>
+                <button
+                  type="button"
+                  className="em-sheet__close"
+                  style={{ width: 30, height: 30, background: "var(--em-surface)", border: "1px solid var(--em-line-strong)" }}
+                  onClick={() => setServings((value) => value + 1)}
+                  aria-label="Flere porsjoner"
+                >
+                  <Icon name="plus" size={14} />
+                </button>
+              </div>
+            }
+          >
+            <div>
+              {recipe.ingredients.map((line, index) => {
+                const baseUnit = line.displayUnit;
+                let unit = units[index] ?? baseUnit;
+                let qty = line.displayQuantity * scale;
+                if (isVol(baseUnit) && isVol(unit)) {
+                  qty =
+                    (line.displayQuantity * scale * (VOL_FACTOR[baseUnit] ?? 1)) /
+                    (VOL_FACTOR[unit] ?? 1);
+                } else {
+                  unit = baseUnit;
+                }
+                const canCycle = isVol(baseUnit);
+                const aside =
+                  baseUnit === "stk" && line.gramPerPiece
+                    ? `~${fmtQty(line.displayQuantity * scale * line.gramPerPiece)} g`
+                    : null;
+                return (
+                  <div className="em-ingline" key={index}>
+                    <span className="em-ingline__q em-mono">{fmtQty(qty)}</span>
+                    <button
+                      type="button"
+                      onClick={() => canCycle && setUnits({ ...units, [index]: cycleVol(unit) })}
+                      className="em-ingline__unit em-mono"
+                      style={{
+                        cursor: canCycle ? "pointer" : "default",
+                        color: canCycle ? "var(--em-data-ink)" : "var(--em-ink-3)",
+                        borderColor: canCycle ? "var(--em-data)" : "var(--em-line-strong)",
+                        background: "none",
+                      }}
+                      title={canCycle ? "Bytt enhet (ml/ts/ss)" : ""}
+                    >
+                      {unit}
+                      {canCycle ? <Icon name="swap" size={10} style={{ marginLeft: 3, verticalAlign: "-1px" }} /> : null}
+                    </button>
+                    <span className="em-ingline__n">
+                      {line.slug ? (
+                        <Link href={`/ingredients/${line.slug}`}>{line.name}</Link>
+                      ) : (
+                        line.name
+                      )}
+                      {line.note ? <span className="em-faint" style={{ fontSize: 12 }}> · {line.note}</span> : null}
+                      {line.optional ? <span className="em-faint" style={{ fontSize: 11 }}> (valgfritt)</span> : null}
+                      {aside ? <span className="em-faint" style={{ fontSize: 11 }}> · {aside}</span> : null}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="em-faint" style={{ fontSize: 11.5 }}>
+              Trykk på enheten (ts/ss/ml) for å bytte. Volum regnes om uten ingrediensdata; gram
+              krever tetthet.
+            </p>
+          </Section>
+
+          {recipe.equipment.length > 0 ? (
+            <Section title="Utstyr">
+              <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+                {recipe.equipment.map((item, index) => (
+                  <Chip key={index} kind="neutral" icon="flask">
+                    {item}
+                  </Chip>
+                ))}
+              </div>
+            </Section>
+          ) : null}
+
+          {recipe.preparationSteps.length > 0 || recipe.cookingSteps.length > 0 ? (
+            <>
+              {recipe.preparationSteps.length > 0 ? (
+                <Section title="Forberedelser">
+                  <StepList steps={recipe.preparationSteps} />
+                </Section>
+              ) : null}
+              {recipe.cookingSteps.length > 0 ? (
+                <Section title="Tilbereding">
+                  <StepList steps={recipe.cookingSteps} />
+                </Section>
+              ) : null}
+            </>
+          ) : (
+            <Section title="Fremgangsmåte">
+              <StepList steps={recipe.steps} />
+            </Section>
+          )}
+
+          <Section title="Vurderinger" right={<span className="em-faint" style={{ fontSize: 12 }}>Trykk «Hvorfor?»</span>}>
+            {allUnscored ? (
+              <EmptyInline
+                icon="missing"
+                title="Ikke vurdert ennå"
+                text="Denne oppskriften mangler kildebelagt grunnlag for å regne ut skårer. Vi viser den heller enn å gjette."
+              />
+            ) : (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "18px 30px" }}>
+                {DETAIL_DIMENSIONS.map((dimension) => (
+                  <ScoreRow
+                    key={dimension}
+                    dimension={dimension}
+                    score={recipe.scores.find((s) => s.dimension === dimension)}
+                    onWhy={openWhy}
+                  />
+                ))}
+              </div>
+            )}
+            <div style={{ borderTop: "1px solid var(--em-line)", paddingTop: 12 }}>
+              <BandLegend />
+            </div>
+            <CaveatBox title="Om disse vurderingene. ">
+              Skårer er foreløpige og bygger på en uvalidert heuristikk. Faktatall (næring,
+              miljømengder, pris) vises som mengder, ikke som skår.
+            </CaveatBox>
+          </Section>
+
+          {recipe.rating && recipe.rating.count > 0 ? (
+            <Section
+              title="Brukervurderinger"
+              right={<RatingStars average={recipe.rating.average} count={recipe.rating.count} size={15} />}
+            >
+              <RatingHistogram distribution={recipe.rating.distribution} />
+              <CaveatBox icon="info">
+                Eksempel-stemmer. Når innlogging og lagring er på plass, kan brukere selv gi terningkast
+                fra 1 til 5. Søylene er normalisert, så høyden viser fordeling – ikke antall stemmer.
+              </CaveatBox>
+            </Section>
+          ) : null}
+        </div>
+
+        <aside className="emd-detail__rail">
+          <Section title="Næring per porsjon">
+            <NutritionPanel
+              rows={recipe.nutritionRows}
+              perLabel="per porsjon"
+              source={recipe.nutritionSource}
+              coverage={recipe.nutritionRows ? "god" : "mangler"}
+            />
+            {recipe.nutritionRows ? (
+              <CaveatBox icon="info">
+                Per-porsjon-mengdene er beregnet fra Matvaretabellen (godkjent kun for ernæring),
+                vektet etter masse og delt på antall porsjoner.
+              </CaveatBox>
+            ) : null}
+          </Section>
+
+          <Section title="Miljø per porsjon">
+            <EmptyInline
+              icon="leaf"
+              title="Mangler miljødata"
+              text="Vi har ikke en godkjent miljøkilde for denne oppskriften ennå, så vi viser ingen miljøtall."
+            />
+          </Section>
+
+          <Section title="Pris">
+            {recipe.pricePerServingNok != null ? (
+              <>
+                <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
+                  <span>
+                    <span className="em-display" style={{ fontSize: 24 }}>
+                      ca. {recipe.pricePerServingNok} kr
+                    </span>
+                    <span className="em-faint" style={{ fontSize: 12 }}>
+                      {" "}
+                      / porsjon
+                    </span>
+                  </span>
+                  <Chip kind="neutral" icon="info">
+                    Grovt anslag
+                  </Chip>
+                </div>
+                <CaveatBox icon="info">
+                  Prisanslag fra et kjedeutvalg (kandidatkilde). Varierer med butikk og sesong, og er
+                  ikke godkjent for publisering som reelt tall.
+                </CaveatBox>
+              </>
+            ) : (
+              <EmptyInline
+                icon="price"
+                title="Mangler prisdata"
+                text="Vi har ikke prisanslag for ingrediensene i denne oppskriften ennå."
+              />
+            )}
+          </Section>
+
+          <Section title="Kilder">
+            {sources.map((source, index) => (
+              <SourceRow key={index} source={source} />
+            ))}
+            <CaveatBox icon="info">
+              Bare kilder med status <b>Godkjent</b> kan brukes til reelle, publiserbare tall. De
+              øvrige er kandidater eller demodata.
+            </CaveatBox>
+          </Section>
+        </aside>
+      </div>
+
+      <p className="em-faint" style={{ fontSize: 11, textAlign: "center", marginTop: 28 }}>
+        Hele oppskriften er eksempeldata.
+      </p>
+
+      {why ? <ExplanationPanel subject={why} centered onClose={() => setWhy(null)} /> : null}
+    </div>
+  );
+}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { RecipeStep, StepKind } from "@etisk-mat/domain";
+import { BrandMark } from "@etisk-mat/ui";
 import { lowerFirst } from "@/lib/text";
 
 /** Norske etiketter for steg-typene. */
@@ -91,15 +92,6 @@ function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
           <path d="M12 8h.01" />
         </>
       )}
-    </svg>
-  );
-}
-
-/** Brandmerke (leire-blad) til avslutnings-hilsenen. */
-function BrandMark({ size = 40 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-      <path d="M26 4C13 4 6 12 6 26c12 0 20-8 20-22z" />
     </svg>
   );
 }
@@ -465,7 +457,7 @@ export function CookingMode({
         <div className="emd-cook__main">
           <header className="emd-cook__head">
             <div className="emd-cook__bar">
-              <Link href="/recipes" className="emd-cook__exit">
+              <Link href={`/recipes/${recipeSlug}`} className="emd-cook__exit">
                 <Icon name="close" size={14} /> Avslutt veiledning
               </Link>
               <div className="emd-cook__controls">

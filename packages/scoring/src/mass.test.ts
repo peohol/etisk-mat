@@ -47,6 +47,9 @@ function makeRecipe(lines: RecipeIngredient[], servings = 2): Recipe {
     slug: "testoppskrift",
     servings,
     ingredients: lines,
+    equipment: [],
+    preparationSteps: [],
+    cookingSteps: [],
     steps: ["Bland alt sammen."],
     source: {
       id: "src-1",

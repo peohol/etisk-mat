@@ -38,14 +38,28 @@ export const sourcedDemoRecipe: Recipe = Recipe.parse({
     "Demo-oppskrift der per-porsjon-næringsinnholdet er beregnet fra Matvaretabellen (godkjent " +
     "kilde for ernæring). Selve oppskriften er eksempeldata; næringstallene er faktabaserte.",
   servings: 4,
+  totalTimeMinutes: 35,
+  pricePerServingNok: 18,
   ingredients: [
     gramLine("ing-mvt-rode-linser", 200, "tørre, skylles"),
     gramLine("ing-mvt-gulrot", 150, "i terninger"),
     gramLine("ing-mvt-tofu", 150, "i terninger"),
     gramLine("ing-mvt-rapsolje", 15, "til steking"),
   ],
+  equipment: ["Kjele", "Skjærebrett", "Kniv"],
+  preparationSteps: [
+    "Skyll de røde linsene godt.",
+    "Skjær gulrot og tofu i terninger.",
+  ],
+  cookingSteps: [
+    "Varm rapsoljen i en kjele på middels varme.",
+    "Tilsett gulrot i terninger og surr et par minutter.",
+    "Tilsett tofu i terninger og surr videre.",
+    "Tilsett linser og vann, og la det småkoke til alt er mørt.",
+  ],
   steps: [
     "Skyll de røde linsene godt.",
+    "Skjær gulrot og tofu i terninger.",
     "Varm rapsoljen i en kjele på middels varme.",
     "Tilsett gulrot i terninger og surr et par minutter.",
     "Tilsett tofu i terninger og surr videre.",

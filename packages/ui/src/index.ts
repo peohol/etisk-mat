@@ -1,5 +1,40 @@
-// Delte presentasjonskomponenter (server-komponenter, ingen klient-tilstand).
+// Delte presentasjonskomponenter for Etisk Mat-designsystemet.
 export { ExampleDataBadge } from "./ExampleDataBadge";
 export { Container } from "./Container";
 export { Card } from "./Card";
 export { ScoreBar } from "./ScoreBar";
+
+// Designsystem (tro port av Claude Design).
+export { Icon, BrandMark } from "./Icon";
+export type { IconName } from "./Icon";
+export {
+  CARD_DIMENSIONS,
+  DETAIL_DIMENSIONS,
+  BAND_COLORS,
+  bandColor,
+  confInfo,
+  dimLabel,
+  scoreState,
+  scoreFor,
+} from "./score-logic";
+export type { ScoreState, ScoreBand, ScoreKind, BandColor, ConfInfo } from "./score-logic";
+export {
+  Chip,
+  ConfidenceMeter,
+  ScoreRow,
+  CompactScores,
+  CaveatBox,
+  DataBanner,
+  StatGrid,
+  NutritionPanel,
+  SourceRow,
+  SourceStatusBadge,
+  EmptyInline,
+  EmptyState,
+  BandLegend,
+  Sheet,
+} from "./design";
+export type { NutritionRow, SourceLike } from "./design";
+export { ExplanationPanel } from "./ExplanationPanel";
+export type { ExplanationSubject } from "./ExplanationPanel";
+export { RatingStars, RatingHistogram } from "./Rating";

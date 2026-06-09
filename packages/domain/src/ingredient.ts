@@ -63,6 +63,17 @@ export const Ingredient = z.object({
    */
   gramPerPiece: z.number().positive().optional(),
   description: z.string().optional(),
+  /**
+   * Kostholdsegenskaper for ingrediensen. Brukes til å utlede oppskriftens
+   * kosthold (vegansk/vegetarisk/glutenfri). Valgfritt i v1.
+   */
+  diet: z
+    .object({
+      vegansk: z.boolean(),
+      vegetarisk: z.boolean(),
+      glutenfri: z.boolean(),
+    })
+    .optional(),
   /** EvidenceItem-id-er som underbygger data om ingrediensen. */
   evidenceIds: z.array(Id).default([]),
   /** Hvilken pipeline-kjøring som produserte/oppdaterte ingrediensen (valgfri kobling). */

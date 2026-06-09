@@ -36,6 +36,9 @@ const recipe: Recipe = {
       optional: false,
     },
   ],
+  equipment: [],
+  preparationSteps: [],
+  cookingSteps: [],
   steps: ["Bland alt sammen."],
   source: {
     id: "src-1",
