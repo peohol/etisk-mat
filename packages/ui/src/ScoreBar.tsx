@@ -9,25 +9,25 @@ export function ScoreBar({ score }: { score: Score }) {
   const confidencePct = Math.round(score.confidence * 100);
 
   return (
-    <div className="space-y-1">
-      <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="font-medium text-gray-800">{label}</span>
-        <span className="flex items-center gap-2 text-gray-500">
-          {score.isExampleData ? <ExampleDataBadge /> : null}
-          <span>{score.value}/100</span>
-        </span>
-      </div>
+    <div className="em-scorerow">
+      <span className="em-scorerow__label">{label}</span>
+      <span className="em-scorerow__band" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+        {score.isExampleData ? <ExampleDataBadge /> : null}
+        <span>{score.value}/100</span>
+      </span>
       <div
-        className="h-2 w-full overflow-hidden rounded-full bg-gray-100"
+        className="em-bar"
         role="meter"
         aria-valuenow={score.value}
         aria-valuemin={0}
         aria-valuemax={SCORE_MAX}
         aria-label={label}
       >
-        <div className="h-full rounded-full bg-emerald-500" style={{ width: `${widthPct}%` }} />
+        <div className="em-bar__fill" style={{ width: `${widthPct}%` }} />
       </div>
-      <p className="text-xs text-gray-400">Sikkerhet (confidence): {confidencePct}%</p>
+      <span className="em-faint" style={{ gridColumn: "1 / -1", fontSize: 11 }}>
+        Sikkerhet (confidence): {confidencePct}%
+      </span>
     </div>
   );
 }
