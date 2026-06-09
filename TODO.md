@@ -268,6 +268,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       **Workflowen er ikke kjørt**, ingen secrets i repo, ingen live Supabase i CI, ingen Matvaretabellen-
       API-kall, ingen seeding, ingen domene-/scoringendring. Neste steg: repo-eier setter `development`-
       secrets (inkl. `SUPABASE_DB_URL`), kjører dry-run, deretter faktisk migrering, så dev-seed.
+- [x] **Faktabasert næringspanel i brukerflaten (`/recipes`):** første gang kildebelagte tall vises for
+      brukere. Ny demo-oppskrift (`apps/web/src/data/factual-nutrition.ts`) bygd på de fire importerte
+      Matvaretabellen-ingrediensene (røde linser, gulrot, tofu, rapsolje) oppgitt i gram, slik at masse
+      løses direkte uten tetthet. `estimateRecipeNutrientsPerServing` beregner per-porsjon-energi og
+      gram-makroer fra per-100g-bevisene i `@etisk-mat/matvaretabellen` (ingen oppdiktede tall; dekning
+      `complete`). Oppskriften selv er `isExampleData: true`, ikke `published`; næringspanelet er tydelig
+      merket «Kildebelagt – Matvaretabellen» med hentedato og forbehold (foreløpig, ikke validert).
+      Test (`factual-nutrition.test.ts`) verifiserer skjemavalidering, full massedekning, kjernedekning
+      (salt = 0 g for rå råvarer er korrekt) og positivt protein/fiber. Ingen DB, ingen API-kall, ingen
+      ny skåringsformel, ingen domeneendring. Verifisert med lint/typecheck/test + `next build`.
 
 ## Neste anbefalte oppgaver
 
