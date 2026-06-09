@@ -330,6 +330,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   - [x] **Kategorisert «finn frem»-sjekkliste (repo-eier-tilbakemelding):** «Finn frem»-steget vises som
         en avkryssingsliste gruppert etter ingredienskategori (kryddere/grønnsaker/oljer samlet); avkrysset
         rad blir delvis gjennomsiktig. Eksempeloppskriftene fikk realistiske tider så timerne kan testes.
+  - [x] **UX-runde 2 (repo-eier-tilbakemelding):** liten forbokstav i ingredienslister; auto-videre når
+        alt er krysset av; Forrige-knapp OVER kortet og Neste-knapp UNDER, begge med forhåndsvisning av
+        nabokortet; tastatur-navigasjon (pil/mellomrom/backspace); serielle timere (Start-knappen disables
+        med «Vent til forrige timer er ferdig om mm:ss» mens en timer løper); avslutnings-hilsen i 2 s.
+        Gjenstår fra ønskelisten: ekte PARALLELLE timere krever steg-metadata (parallell/avhengighet) –
+        agent-oppgave.
   - [ ] **Fire-seksjons oppskriftsstruktur (repo-eier-visjon):** Ingredienser, Utstyr, Forberedelser,
         Tilbereding – med skjul/vis for Utstyr og Forberedelser, og samme avkryssings-/kategorimønster for
         utstyr. Krever utstyrsutledning + pålitelig prep/tilbered-separasjon (agent-oppgave) og en utvidet

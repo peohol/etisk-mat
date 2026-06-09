@@ -10,6 +10,7 @@ import type {
 } from "@etisk-mat/scoring";
 import { recipes } from "@/data/recipes";
 import { ingredients } from "@/data/ingredients";
+import { lowerFirst } from "@/lib/text";
 import {
   sourcedDemoRecipe,
   sourcedIngredientName,
@@ -75,7 +76,7 @@ function FactualNutritionSection() {
             <ul className="list-inside list-disc text-sm text-gray-700">
               {recipe.ingredients.map((item, index) => (
                 <li key={`${recipe.id}-${item.ingredientId}-${index}`}>
-                  {item.displayQuantity} {item.displayUnit} {sourcedIngredientName(item.ingredientId)}
+                  {item.displayQuantity} {item.displayUnit} {lowerFirst(sourcedIngredientName(item.ingredientId))}
                   {item.note ? ` (${item.note})` : ""}
                 </li>
               ))}
@@ -163,7 +164,7 @@ export default function RecipesPage() {
                   <ul className="list-inside list-disc text-sm text-gray-700">
                     {recipe.ingredients.map((item, index) => (
                       <li key={`${recipe.id}-${item.ingredientId}-${index}`}>
-                        {item.displayQuantity} {item.displayUnit} {nameOf(item.ingredientId)}
+                        {item.displayQuantity} {item.displayUnit} {lowerFirst(nameOf(item.ingredientId))}
                         {item.note ? ` (${item.note})` : ""}
                       </li>
                     ))}
