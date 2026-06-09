@@ -373,10 +373,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
         `ExampleDataBadge`) + oppskriftssiden; ingredienser + ingrediensdetalj; metode + om. Varme
         nøytraler + leire + serif overalt; tabell-semantikk bevart. Admin/dev-sider beholder gammel stil.
   - [ ] Gjenstår: dødtid-forslag under lange timere, og å kjøre modusen på DB-oppskrifter (fase 3).
-  - [ ] **Fire-seksjons oppskriftsstruktur (repo-eier-visjon):** Ingredienser, Utstyr, Forberedelser,
-        Tilbereding – med skjul/vis for Utstyr og Forberedelser, og samme avkryssings-/kategorimønster for
-        utstyr. Krever utstyrsutledning + pålitelig prep/tilbered-separasjon (agent-oppgave) og en utvidet
-        modell. Se `docs/product/guided-cooking-mode.md`.
+  - [~] **Fire-seksjons oppskriftsstruktur (repo-eier-visjon):** Ingredienser, Utstyr, Forberedelser,
+        Tilbereding. **Innført i matlagingsmodusen:** `buildGuidedSteps` bygger nå fire seksjoner –
+        `gather_ingredients` → `gather_equipment` (fra `recipe.equipment`) → forberedelser
+        (`preparationSteps`) → tilbereding (`cookingSteps`), med grasiøs fallback til flat `steps` når de
+        strukturerte feltene mangler (bakoverkompatibelt). Cook-UI-et viser utstyret som en avkryssingsliste
+        (samme mønster som «finn frem»-ingrediensene, med lagret framdrift). Gjenstår: skjul/vis for
+        Utstyr/Forberedelser, kategorisering av utstyr, og agent-basert utstyrsutledning + prep/tilbered-
+        separasjon for vilkårlige (ikke håndskrevne) oppskrifter. Se `docs/product/guided-cooking-mode.md`.
 - [ ] **Naturlige/telte enheter uten tvungen masseomregning:** behold `stk` i visningen («3 egg», ikke
       «180 g egg»), og tillat telte ingredienser **uten** kjent kanonisk masse (f.eks. «frø fra 3
       kardemommekapsler»). Bygger på ADR 0006; krever en domeneendring (gjøre `canonicalQuantity` valgfri

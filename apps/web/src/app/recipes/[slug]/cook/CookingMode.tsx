@@ -130,6 +130,7 @@ function formatClock(seconds: number): string {
 function stepPreview(step: RecipeStep | undefined): string {
   if (step === undefined) return "";
   if (step.kind === "gather_ingredients") return "Finn frem ingrediensene";
+  if (step.kind === "gather_equipment") return "Finn frem utstyret";
   const text = step.text.trim();
   return text.length <= 70 ? text : `${text.slice(0, 69).trimEnd()}…`;
 }
@@ -181,6 +182,7 @@ function beep(): void {
 interface SavedProgress {
   current: number;
   gathered: number[];
+  gatheredEquipment: number[];
   completed: number[];
 }
 
@@ -189,17 +191,21 @@ export function CookingMode({
   recipeTitle,
   steps,
   gatherGroups,
+  equipmentItems = [],
 }: {
   recipeSlug: string;
   recipeTitle: string;
   steps: RecipeStep[];
   gatherGroups: GatherGroup[];
+  /** Utstyr som kan krysses av i utstyrs-steget (samme mønster som «finn frem»-ingrediensene). */
+  equipmentItems?: readonly string[];
 }) {
   const router = useRouter();
   const storageKey = `etisk-mat:cook:${recipeSlug}`;
   const [current, setCurrent] = useState(0);
   const [timers, setTimers] = useState<ActiveTimer[]>([]);
   const [gathered, setGathered] = useState<ReadonlySet<number>>(new Set());
+  const [gatheredEquipment, setGatheredEquipment] = useState<ReadonlySet<number>>(new Set());
   const [completed, setCompleted] = useState<ReadonlySet<number>>(new Set());
   const [finished, setFinished] = useState(false);
   const [readAloud, setReadAloud] = useState(false);
@@ -219,6 +225,8 @@ export function CookingMode({
           if (saved.current > 0) didAutoAdvance.current = true;
         }
         if (Array.isArray(saved.gathered)) setGathered(new Set(saved.gathered));
+        if (Array.isArray(saved.gatheredEquipment))
+          setGatheredEquipment(new Set(saved.gatheredEquipment));
         if (Array.isArray(saved.completed)) setCompleted(new Set(saved.completed));
       }
     } catch {
@@ -235,13 +243,14 @@ export function CookingMode({
       const payload: SavedProgress = {
         current,
         gathered: [...gathered],
+        gatheredEquipment: [...gatheredEquipment],
         completed: [...completed],
       };
       window.localStorage.setItem(storageKey, JSON.stringify(payload));
     } catch {
       // Ignorer.
     }
-  }, [hydrated, finished, current, gathered, completed, storageKey]);
+  }, [hydrated, finished, current, gathered, gatheredEquipment, completed, storageKey]);
 
   const totalGather = useMemo(
     () => gatherGroups.reduce((sum, group) => sum + group.items.length, 0),
@@ -265,6 +274,7 @@ export function CookingMode({
   const resetProgress = useCallback(() => {
     setCurrent(0);
     setGathered(new Set());
+    setGatheredEquipment(new Set());
     setCompleted(new Set());
     didAutoAdvance.current = false;
     try {
@@ -395,6 +405,15 @@ export function CookingMode({
     });
   }, []);
 
+  const toggleGatheredEquipment = useCallback((index: number) => {
+    setGatheredEquipment((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  }, []);
+
   const startTimer = useCallback((target: RecipeStep) => {
     if (!target.timer) return;
     counter.current += 1;
@@ -450,6 +469,7 @@ export function CookingMode({
   const progress = Math.round(((current + 1) / steps.length) * 100);
   const runningTimer = timers.find((timer) => !timer.done);
   const showChecklist = step.kind === "gather_ingredients" && gatherGroups.length > 0;
+  const showEquipmentChecklist = step.kind === "gather_equipment" && equipmentItems.length > 0;
 
   return (
     <div className="em-app emd-cook-screen">
@@ -461,7 +481,7 @@ export function CookingMode({
                 <Icon name="close" size={14} /> Avslutt veiledning
               </Link>
               <div className="emd-cook__controls">
-                {current > 0 || completed.size > 0 || gathered.size > 0 ? (
+                {current > 0 || completed.size > 0 || gathered.size > 0 || gatheredEquipment.size > 0 ? (
                   <button type="button" className="emd-cook__ctrl" onClick={resetProgress}>
                     <Icon name="swap" size={13} /> Start på nytt
                   </button>
@@ -544,11 +564,35 @@ export function CookingMode({
                   </div>
                 ))}
               </div>
+            ) : showEquipmentChecklist ? (
+              <div className="emd-gather">
+                <p className="emd-cook__steptext em-display">Finn frem utstyret — kryss av etter hvert.</p>
+                <ul className="emd-gather__list">
+                  {equipmentItems.map((item, index) => {
+                    const checked = gatheredEquipment.has(index);
+                    return (
+                      <li key={`${item}-${index}`}>
+                        <button
+                          type="button"
+                          className={`emd-gather__item${checked ? " is-checked" : ""}`}
+                          aria-pressed={checked}
+                          onClick={() => toggleGatheredEquipment(index)}
+                        >
+                          <span className="emd-gather__box">
+                            {checked ? <Icon name="check" size={13} /> : null}
+                          </span>
+                          <span className="emd-gather__label">{item}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             ) : (
               <p className="emd-cook__steptext em-display">{step.text}</p>
             )}
 
-            {step.equipment.length > 0 ? (
+            {step.equipment.length > 0 && !showEquipmentChecklist ? (
               <p className="emd-cook__meta">
                 <Icon name="flask" size={14} /> Utstyr: {step.equipment.join(", ")}
               </p>

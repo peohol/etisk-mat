@@ -91,3 +91,47 @@ describe("buildGuidedSteps", () => {
     expect(sta?.timer?.durationSeconds).toBe(30 * 60);
   });
 });
+
+describe("buildGuidedSteps – fire seksjoner (utstyr + forberedelser + tilbereding)", () => {
+  const structuredRecipe = Recipe.parse({
+    ...recipe,
+    equipment: ["Kjele", "Skjærebrett", "Kniv"],
+    preparationSteps: ["Skyll løken godt.", "Hakk løken fint."],
+    cookingSteps: ["Stek løken i 3 minutter.", "Kok opp og la trekke i 10 minutter."],
+    // Flat `steps` finnes fortsatt (kanonisk), men skal ikke brukes når strukturerte finnes.
+    steps: ["Denne flate linja skal IKKE dukke opp."],
+  });
+  const steps = buildGuidedSteps({ recipe: structuredRecipe, ingredientsById });
+
+  it("legger utstyrs-steget (gather_equipment) rett etter ingredienssteget", () => {
+    expect(steps[0]?.kind).toBe("gather_ingredients");
+    expect(steps[1]?.kind).toBe("gather_equipment");
+    expect(steps[1]?.equipment).toEqual(["Kjele", "Skjærebrett", "Kniv"]);
+    expect(steps[1]?.text).toContain("Kjele");
+  });
+
+  it("bruker forberedelser før tilbereding og hopper over den flate steps-lista", () => {
+    const texts = steps.map((step) => step.text);
+    expect(texts.some((t) => t.includes("IKKE dukke opp"))).toBe(false);
+    const prepIndex = texts.findIndex((t) => t.includes("Hakk løken fint"));
+    const cookIndex = texts.findIndex((t) => t.includes("Kok opp"));
+    expect(prepIndex).toBeGreaterThan(-1);
+    expect(cookIndex).toBeGreaterThan(prepIndex);
+  });
+
+  it("gir fortløpende order: 2 gather + 2 forberedelser + 2 tilbereding = 6 steg", () => {
+    expect(steps).toHaveLength(6);
+    expect(steps.map((step) => step.order)).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+
+  it("gjenkjenner timere i tilberedings-seksjonen", () => {
+    const trekk = steps.find((step) => step.text.includes("trekke"));
+    expect(trekk?.timer?.durationSeconds).toBe(10 * 60);
+  });
+
+  it("utelater utstyrs-steget når oppskriften ikke lister utstyr", () => {
+    const noEquipment = Recipe.parse({ ...structuredRecipe, equipment: [] });
+    const built = buildGuidedSteps({ recipe: noEquipment, ingredientsById });
+    expect(built.some((step) => step.kind === "gather_equipment")).toBe(false);
+  });
+});
