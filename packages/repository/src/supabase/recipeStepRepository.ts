@@ -26,8 +26,10 @@ const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
  *  - Validerer hvert steg mot Zod (`RecipeStep`).
  *  - Håndhever UUID-policy på `recipeId` (og `provenanceRunId` hvis satt).
  *  - Krever unik `order` per steg.
- *  - PRE-SJEKKER at hver `ingredientRefs.recipeIngredientPosition` finnes i `recipe_ingredients`
- *    (kan ikke være FK siden den ligger i `jsonb`). DB-cascade på `recipe_id` er fortsatt autoritativ.
+ *  - Rask pre-sjekk at hver `ingredientRefs.recipeIngredientPosition` finnes (fail-fast/tydelig feil).
+ *    AUTORITATIV: `replace_recipe_steps`-RPC-en validerer referansene OG låser ingredienslinjene
+ *    (FOR SHARE) i SAMME transaksjon som skrivingen, så en samtidig redigering ikke gir dinglende
+ *    referanser (kan ikke være FK siden refs ligger i `jsonb`).
  *  - Skriver atomisk via `replace_recipe_steps` (slett + sett inn alle stegene).
  */
 export class SupabaseRecipeStepRepository {
@@ -82,7 +84,9 @@ export class SupabaseRecipeStepRepository {
       validated.push(result.data);
     }
 
-    // Pre-sjekk: hver refererte ingredienslinje må finnes i oppskriften.
+    // Rask pre-sjekk for tydelig feilmelding/fail-fast. AUTORITATIV integritet håndheves
+    // transaksjonelt i `replace_recipe_steps`-RPC-en (validerer + låser linjene FOR SHARE i samme
+    // transaksjon som skrivingen), så en samtidig redigering ikke gir dinglende referanser.
     const referenced = validated.some((step) => step.ingredientRefs.length > 0);
     if (referenced) {
       const positions = new Set(await this.store.selectIngredientPositions(recipeId));
