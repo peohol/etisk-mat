@@ -281,6 +281,20 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 
 ## Neste anbefalte oppgaver
 
+### Produkt og brukeropplevelse
+- [ ] **Veiledet matlagingsmodus («presentasjonsmodus»):** interaktiv, fortløpende steg-for-steg-
+      veiledning med «play»-knapp, mise en place (klargjør alt først), utstyrsliste, og **flere parallelle
+      timere**. Krever strukturerte steg (`RecipeStep`-skjema i `packages/domain` + egen ADR) i stedet for
+      dagens fritekst-`steps`, og at oppskrifts-agentene utleder/foreslår stegene (validert JSON,
+      confidence, `ProvenanceRun`, review-status). Se `docs/product/guided-cooking-mode.md` for full
+      beskrivelse, datamodell-skisse, foreslåtte forbedringer og mulig fasing. Modellér `RecipeStep`
+      tidlig (før mye fritekst-innhold må migreres).
+- [ ] **Naturlige/telte enheter uten tvungen masseomregning:** behold `stk` i visningen («3 egg», ikke
+      «180 g egg»), og tillat telte ingredienser **uten** kjent kanonisk masse (f.eks. «frø fra 3
+      kardemommekapsler»). Bygger på ADR 0006; krever en domeneendring (gjøre `canonicalQuantity` valgfri
+      for `stk`) + egen ADR, og en gjennomgang av antakelser om at masse alltid finnes. Skåringslaget
+      degraderer allerede grasiøst ved manglende masse. Se `docs/product/natural-and-count-quantities.md`.
+
 ### Stabilisering (oppfølging fra Fase 9A-audit)
 - [x] Harmonisér referanse-eksistenssjekk i repositoryene (Fase 9B-2B, ADR 0020).
 - [x] Samle de strukturelt like `provenanceRunExists`-portene til én delt port (Fase 9B-2A).
