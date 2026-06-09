@@ -308,13 +308,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 ## Neste anbefalte oppgaver
 
 ### Produkt og brukeropplevelse
-- [ ] **Veiledet matlagingsmodus («presentasjonsmodus»):** interaktiv, fortløpende steg-for-steg-
+- [~] **Veiledet matlagingsmodus («presentasjonsmodus»):** interaktiv, fortløpende steg-for-steg-
       veiledning med «play»-knapp, mise en place (klargjør alt først), utstyrsliste, og **flere parallelle
-      timere**. Krever strukturerte steg (`RecipeStep`-skjema i `packages/domain` + egen ADR) i stedet for
-      dagens fritekst-`steps`, og at oppskrifts-agentene utleder/foreslår stegene (validert JSON,
-      confidence, `ProvenanceRun`, review-status). Se `docs/product/guided-cooking-mode.md` for full
-      beskrivelse, datamodell-skisse, foreslåtte forbedringer og mulig fasing. Modellér `RecipeStep`
-      tidlig (før mye fritekst-innhold må migreres).
+      timere**. Se `docs/product/guided-cooking-mode.md` for full beskrivelse, datamodell-skisse,
+      foreslåtte forbedringer og mulig fasing.
+  - [x] **Fase 1 – domenemodell (ADR 0026):** strukturert `RecipeStep`-skjema i `packages/domain`
+        (`kind`-vokabular, påkrevd `text`-fallback, `ingredientRefs` med valgfri mengde, `equipment`,
+        valgfri parallell-`timer`, `dependsOn`, `sensoryCue`) + tester. Kun datakontrakt – ingen
+        `Recipe`-kobling, persistens, agent-generering eller UI ennå.
+  - [ ] Fase 2 – agent-generering av steg (validert JSON, confidence, `ProvenanceRun`, review-status).
+  - [ ] Fase 3 – kobling til `Recipe` + persistens (DB-migrasjon/mapping).
+  - [ ] Fase 4 – presentasjonsmodus-UI (parallelle timere, avkryssing, skjerm-våken, TTS).
 - [ ] **Naturlige/telte enheter uten tvungen masseomregning:** behold `stk` i visningen («3 egg», ikke
       «180 g egg»), og tillat telte ingredienser **uten** kjent kanonisk masse (f.eks. «frø fra 3
       kardemommekapsler»). Bygger på ADR 0006; krever en domeneendring (gjøre `canonicalQuantity` valgfri
