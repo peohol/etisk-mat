@@ -9,40 +9,63 @@ import { Score } from "./score";
  * Visningsmengden holdes i tillatt visningsenhet (g/ml/ts/ss/stk), mens kanonisk
  * mengde (g/ml) brukes til all intern beregning.
  *
- * Konsistens: når visningsenheten har en deterministisk omregning (g/ml/ts/ss),
- * må `canonicalUnit`/`canonicalQuantity` stemme med den. For `stk` finnes ikke
- * omregningsgrunnlaget i RecipeIngredient alene (det krever standardvekt per
- * ingrediens), så konsistensen valideres ikke her – men kanonisk mengde må
- * fortsatt oppgis eksplisitt (g/ml).
+ * Konsistens (ADR 0006 + ADR 0029): når visningsenheten har en deterministisk omregning
+ * (g/ml/ts/ss), er `canonicalQuantity`/`canonicalUnit` PÅKREVD og må stemme med omregningen.
+ * For `stk` finnes ikke omregningsgrunnlaget i RecipeIngredient alene (det krever standardvekt
+ * per ingrediens), så kanonisk masse er VALGFRI – telte råvarer uten kjent/meningsfull standardvekt
+ * (f.eks. «frø fra 3 kardemommekapsler») kan oppgis uten masse. Oppgis den, må mengde og enhet
+ * oppgis sammen. Skåringslaget degraderer grasiøst når massen mangler (`missing_canonical_mass`).
  */
 export const RecipeIngredient = z
   .object({
     ingredientId: Id,
     displayQuantity: z.number().positive(),
     displayUnit: DisplayUnit,
-    canonicalQuantity: z.number().positive(),
-    canonicalUnit: CanonicalUnit,
+    /** Kanonisk mengde (g/ml). Påkrevd for g/ml/ts/ss; valgfri for `stk` (ADR 0029). */
+    canonicalQuantity: z.number().positive().optional(),
+    /** Kanonisk enhet (g/ml). Oppgis sammen med `canonicalQuantity`. */
+    canonicalUnit: CanonicalUnit.optional(),
     /** Tilberedningsnotat, f.eks. "finhakket". Norsk bokmål. */
     note: z.string().min(1).optional(),
     optional: z.boolean().default(false),
   })
   .superRefine((ingredient, ctx) => {
-    if (!hasDeterministicConversion(ingredient.displayUnit)) {
+    if (hasDeterministicConversion(ingredient.displayUnit)) {
+      // Deterministisk visningsenhet: kanonisk mengde er påkrevd og må stemme med omregningen.
+      if (ingredient.canonicalQuantity === undefined || ingredient.canonicalUnit === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["canonicalQuantity"],
+          message: `Visningsenhet "${ingredient.displayUnit}" har deterministisk omregning; kanonisk mengde og enhet er påkrevd.`,
+        });
+        return;
+      }
+      const expected = displayToCanonical(ingredient.displayQuantity, ingredient.displayUnit);
+      if (ingredient.canonicalUnit !== expected.unit) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["canonicalUnit"],
+          message: `Forventet kanonisk enhet "${expected.unit}" for visningsenhet "${ingredient.displayUnit}".`,
+        });
+      }
+      if (Math.abs(ingredient.canonicalQuantity - expected.quantity) > 1e-6) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["canonicalQuantity"],
+          message: `Kanonisk mengde ${ingredient.canonicalQuantity} stemmer ikke med forventet ${expected.quantity} (${ingredient.displayQuantity} ${ingredient.displayUnit}).`,
+        });
+      }
       return;
     }
-    const expected = displayToCanonical(ingredient.displayQuantity, ingredient.displayUnit);
-    if (ingredient.canonicalUnit !== expected.unit) {
+
+    // `stk`: kanonisk masse er valgfri, men mengde og enhet må oppgis samlet (begge eller ingen).
+    const hasQuantity = ingredient.canonicalQuantity !== undefined;
+    const hasUnit = ingredient.canonicalUnit !== undefined;
+    if (hasQuantity !== hasUnit) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["canonicalUnit"],
-        message: `Forventet kanonisk enhet "${expected.unit}" for visningsenhet "${ingredient.displayUnit}".`,
-      });
-    }
-    if (Math.abs(ingredient.canonicalQuantity - expected.quantity) > 1e-6) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["canonicalQuantity"],
-        message: `Kanonisk mengde ${ingredient.canonicalQuantity} stemmer ikke med forventet ${expected.quantity} (${ingredient.displayQuantity} ${ingredient.displayUnit}).`,
+        path: [hasQuantity ? "canonicalUnit" : "canonicalQuantity"],
+        message: "Kanonisk mengde og enhet må oppgis sammen (eller utelates begge) for stk.",
       });
     }
   });

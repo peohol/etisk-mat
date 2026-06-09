@@ -115,6 +115,21 @@ describe("assessMassProvenanceCoverage", () => {
     expect(withProv.perLine[0]?.covered).toBe(true);
   });
 
+  it("telt stk-linje uten kanonisk masse krever ingen masse-faktatall og blokkerer ikke (ADR 0029)", () => {
+    const countLine: Record<string, unknown> = {
+      ingredientId: "kapsel",
+      displayQuantity: 3,
+      displayUnit: "stk",
+      optional: false,
+    };
+    const r = run([countLine], [ing("kapsel")], []);
+    expect(r.publishable).toBe(true);
+    expect(r.linesRequiringProvenance).toBe(0);
+    expect(r.perLine[0]?.requiredFacts).toHaveLength(0);
+    expect(r.perLine[0]?.covered).toBe(true);
+    expect(r.perLine[0]?.canonicalUnit).toBeUndefined();
+  });
+
   it("stk→g dekkes av gramPerPiece-provenance (vei 1)", () => {
     const lines = [
       line({ id: "a", displayUnit: "stk", canonicalUnit: "g", canonicalQuantity: 120, displayQuantity: 2 }),

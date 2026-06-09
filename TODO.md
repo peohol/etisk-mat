@@ -381,11 +381,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
         (samme mønster som «finn frem»-ingrediensene, med lagret framdrift). Gjenstår: skjul/vis for
         Utstyr/Forberedelser, kategorisering av utstyr, og agent-basert utstyrsutledning + prep/tilbered-
         separasjon for vilkårlige (ikke håndskrevne) oppskrifter. Se `docs/product/guided-cooking-mode.md`.
-- [ ] **Naturlige/telte enheter uten tvungen masseomregning:** behold `stk` i visningen («3 egg», ikke
-      «180 g egg»), og tillat telte ingredienser **uten** kjent kanonisk masse (f.eks. «frø fra 3
-      kardemommekapsler»). Bygger på ADR 0006; krever en domeneendring (gjøre `canonicalQuantity` valgfri
-      for `stk`) + egen ADR, og en gjennomgang av antakelser om at masse alltid finnes. Skåringslaget
-      degraderer allerede grasiøst ved manglende masse. Se `docs/product/natural-and-count-quantities.md`.
+- [~] **Naturlige/telte enheter uten tvungen masseomregning (ADR 0029):** `canonicalQuantity`/
+      `canonicalUnit` er nå **valgfrie for `stk`** (påkrevd + konsistenssjekket for g/ml/ts/ss som før).
+      Telte råvarer uten kjent standardvekt («frø fra 3 kardemommekapsler») kan lagres uten masse.
+      Masselaget gir `missing_canonical_mass` (ingen massebidrag, ingen feil); provenance-/publiserbarhets-
+      gaten krever ingen masse-faktatall for slike linjer. DB: `recipe_ingredients.canonical_quantity/-unit`
+      gjort nullable + paringssjekk (verifisert i migrasjons-CI). `stk` beholdes i visningen.
+      **Gjenstår (bevisst utsatt, ADR 0029):** sammensatte/kvalifiserte mengder (egen «fri mengde»-
+      representasjon eller note-basert), og kildebelagte `gramPerPiece`-standardvekter der vi *ønsker*
+      masse. Se `docs/product/natural-and-count-quantities.md`.
 
 ### Stabilisering (oppfølging fra Fase 9A-audit)
 - [x] Harmonisér referanse-eksistenssjekk i repositoryene (Fase 9B-2B, ADR 0020).

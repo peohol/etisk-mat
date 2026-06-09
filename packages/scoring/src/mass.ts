@@ -15,15 +15,19 @@ import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
  * PUBLISERTE skårer. Dette laget innfører ingen ny provenance-logikk og håndhever det ikke; en
  * publiseringsflyt må sjekke det. Se docs/scoring/principles.md.
  *
- * `stk`: en `stk`-linje er allerede løst til kanonisk g/ml ved oppskriftsbygging (standardvekt
- * `gramPerPiece` eller eksplisitt `canonicalQuantity`, se ADR 0006), så den konsumeres her via
- * `canonicalUnit`/`canonicalQuantity` som alle andre linjer. Ingen egen `stk`-håndtering trengs nå.
+ * `stk`: en `stk`-linje MED kanonisk masse (standardvekt `gramPerPiece` eller eksplisitt
+ * `canonicalQuantity`, se ADR 0006) konsumeres via `canonicalUnit`/`canonicalQuantity` som alle
+ * andre linjer. En `stk`-linje UTEN kanonisk masse (telt råvare uten kjent standardvekt, ADR 0029)
+ * gir `reason: "missing_canonical_mass"` – ingen massebidrag, men ingen feil.
  * TODO(mass-from-pieces): hvis vi senere vil utlede masse direkte fra antall stykk uten å gå via
  * `canonicalQuantity`, kan en `gramPerPiece`-basert variant legges til (kun når verdien er belagt).
  */
 
 /** Hvorfor masse ikke kunne fastsettes for en linje. */
-export type MassResolutionReason = "missing_density" | "missing_ingredient";
+export type MassResolutionReason =
+  | "missing_density"
+  | "missing_ingredient"
+  | "missing_canonical_mass";
 
 /** Strukturert, forklarbart masseresultat for én oppskriftslinje. */
 export interface IngredientMassResult {
@@ -64,6 +68,18 @@ export function resolveIngredientMassGrams(
 ): IngredientMassResult {
   const ingredientId = recipeIngredient.ingredientId;
   const { canonicalQuantity, canonicalUnit } = recipeIngredient;
+
+  // Telt råvare (`stk`) uten kjent kanonisk masse (ADR 0029): ingen massebidrag, men ingen feil.
+  if (canonicalQuantity === undefined || canonicalUnit === undefined) {
+    return {
+      ingredientId,
+      ok: false,
+      reason: "missing_canonical_mass",
+      assumptions: [
+        "Linjen mangler kanonisk masse (telt enhet uten kjent standardvekt); gir ikke massebidrag.",
+      ],
+    };
+  }
 
   if (canonicalUnit === "g") {
     return {
