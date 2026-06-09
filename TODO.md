@@ -332,8 +332,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
         pre-sjekk av `recipeIngredientPosition`, og ny `guided_step_generation` run-type. Implementasjon:
     - [x] **`guided_step_generation` run-type:** lagt til i `ProvenanceRunType` (domene) + CHECK-migrasjon
           `20260609130000_*` + `verify.sql`-sjekk i migrasjons-CI + domenetest. Speiler `source_import` (ADR 0024).
-    - [ ] `recipe_steps`-migrasjon + atomisk RPC (+ verify), radmapping + `SupabaseRecipeStepRepository`
-          + pre-sjekk, og til slutt lese/skrive i app (sistnevnte etter resten av design-reskinnen).
+    - [x] **`recipe_steps`-migrasjon + atomisk RPC:** tabell (komposittnøkkel `(recipe_id, position)`,
+          cascade, RLS, `jsonb`-felt, nullable `provenance_run_id`-FK) + `replace_recipe_steps`-RPC; verifisert
+          i migrasjons-CI. Skjema-doc oppdatert.
+    - [x] **`SupabaseRecipeStepRepository` + mapping:** `replaceForRecipe` (validerer, krever unik `order`,
+          pre-sjekker `recipeIngredientPosition` mot `recipe_ingredients`, skriver atomisk via RPC) +
+          `listByRecipe` (`fromRecipeStepRow`). Skriver validerte `RecipeStep` rett som jsonb (domenefeltene
+          matcher RPC-en). Enhetstestet med injisert store.
+    - [ ] Gjenstår: lese/skrive i app + agent-generering (etter resten av design-reskinnen / modell-tilkobling).
   - [~] **Fase 4 – presentasjonsmodus-UI:** ny rute `/recipes/[slug]/cook` (server) bygger steg via
         `buildGuidedSteps` for eksempeloppskriftene og rendrer klient-komponenten `CookingMode`: ett steg
         om gangen (Forrige/Neste + framdrift), «Start timer» med **flere parallelle nedtellinger** i en

@@ -92,6 +92,12 @@ export type {
   StoredRecipe,
 } from "./supabase/recipeRow";
 
+// Supabase-backet RecipeStep-repository (matlagingsmodus fase 3; ADR 0027).
+export { SupabaseRecipeStepRepository } from "./supabase/recipeStepRepository";
+export { createSupabaseRecipeStepStore } from "./supabase/recipeStepStore";
+export { fromRecipeStepRow } from "./supabase/recipeStepRow";
+export type { RecipeStepRow, RecipeStepRowStore } from "./supabase/recipeStepRow";
+
 // Supabase-backet ProvenanceRun-repository (Fase 8B-2C-ii-a).
 export { SupabaseProvenanceRunRepository } from "./supabase/provenanceRunRepository";
 export { createSupabaseProvenanceRunStore } from "./supabase/provenanceRunStore";
