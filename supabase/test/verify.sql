@@ -15,7 +15,7 @@ declare
   expected_tables text[] := array[
     'source_records', 'source_snapshots', 'evidence_items',
     'ingredients', 'ingredient_evidence', 'ingredient_aliases',
-    'recipes', 'recipe_ingredients',
+    'recipes', 'recipe_ingredients', 'recipe_steps',
     'provenance_runs', 'agent_steps', 'agent_outputs',
     'provenance_run_sources', 'provenance_run_evidence',
     'scores',
@@ -28,6 +28,7 @@ declare
     'upsert_ingredient_with_evidence(jsonb, uuid[])',
     'insert_recipe_with_ingredients(jsonb, jsonb)',
     'upsert_recipe_with_ingredients(jsonb, jsonb)',
+    'replace_recipe_steps(uuid, jsonb, uuid)',
     'insert_provenance_run(jsonb, jsonb, jsonb, uuid[], uuid[])',
     'upsert_provenance_run(jsonb, jsonb, jsonb, uuid[], uuid[])',
     'insert_attribute_provenance(jsonb, uuid[], uuid[])',
