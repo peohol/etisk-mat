@@ -321,6 +321,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
         heuristisk `kind` og auto-gjenkjente timere («3 minutter»→180 s). Ren/testbar, ingen KI/nettverk.
         Gjenstår: KI-agent-generering (validert JSON, confidence, `ProvenanceRun`, review-status) som
         forfiner stegene – krever tilkobling til modellleverandør (egen, senere fase).
+  - [~] **Agent-prompt forberedt:** versjonert `guidedStepGenerationPrompt`
+        (`guided-step-generation@0.1.0`, `packages/prompts`) som koder inn fire-fase-flyten (Ingredienser
+        → Utstyr → Forberedelser → Tilbereding), kategorisert «finn frem», utstyrsutledning (inkl.
+        mellomlagringsbeholdere), `recipeIngredientPosition`-referanser, timere og `confidence`/
+        `needs_review`. Bygger kun tekst (ingen API-kall); klar når en modell senere kobles på.
   - [ ] Fase 3 – kobling til `Recipe` + persistens (DB-migrasjon/mapping).
   - [~] **Fase 4 – presentasjonsmodus-UI:** ny rute `/recipes/[slug]/cook` (server) bygger steg via
         `buildGuidedSteps` for eksempeloppskriftene og rendrer klient-komponenten `CookingMode`: ett steg

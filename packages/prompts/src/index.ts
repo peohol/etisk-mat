@@ -13,3 +13,9 @@ export type { IngredientExtractionContext } from "./ingredientExtraction";
 
 export { evidenceGatheringPrompt } from "./evidenceGathering";
 export type { EvidenceGatheringContext } from "./evidenceGathering";
+
+export { guidedStepGenerationPrompt } from "./guidedStepGeneration";
+export type {
+  GuidedStepGenerationContext,
+  GuidedStepIngredientContext,
+} from "./guidedStepGeneration";

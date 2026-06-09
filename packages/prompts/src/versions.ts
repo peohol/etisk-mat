@@ -6,6 +6,7 @@ export const PROMPT_VERSIONS = {
   recipeStandardization: "recipe-standardization@0.2.0",
   ingredientExtraction: "ingredient-extraction@0.2.0",
   evidenceGathering: "evidence-gathering@0.2.0",
+  guidedStepGeneration: "guided-step-generation@0.1.0",
 } as const;
 
 export type PromptKey = keyof typeof PROMPT_VERSIONS;
