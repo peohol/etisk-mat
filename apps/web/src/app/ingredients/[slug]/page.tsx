@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
@@ -70,14 +71,8 @@ export default async function IngredientDetailPage({
   }
 
   if (result.status === "not_found") {
-    return (
-      <div className="space-y-4">
-        <BackLink />
-        <div className="rounded-xl border border-gray-200 bg-gray-50 p-5 text-gray-700">
-          <p className="text-sm">Fant ingen ingrediens med denne adressen.</p>
-        </div>
-      </div>
-    );
+    // Riktig HTTP 404 (rendrer not-found.tsx) i stedet for en 200-side for en ingrediens som ikke finnes.
+    notFound();
   }
 
   if (result.status === "error") {
