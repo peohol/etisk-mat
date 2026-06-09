@@ -322,7 +322,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
         Gjenstår: KI-agent-generering (validert JSON, confidence, `ProvenanceRun`, review-status) som
         forfiner stegene – krever tilkobling til modellleverandør (egen, senere fase).
   - [ ] Fase 3 – kobling til `Recipe` + persistens (DB-migrasjon/mapping).
-  - [ ] Fase 4 – presentasjonsmodus-UI (parallelle timere, avkryssing, skjerm-våken, TTS).
+  - [~] **Fase 4 – presentasjonsmodus-UI:** ny rute `/recipes/[slug]/cook` (server) bygger steg via
+        `buildGuidedSteps` for eksempeloppskriftene og rendrer klient-komponenten `CookingMode`: ett steg
+        om gangen (Forrige/Neste + framdrift), «Start timer» med **flere parallelle nedtellinger** i en
+        bunnstripe (pip + «Ferdig!» ved 0), skjerm-våken (wake lock, best-effort). «▶ Start veiledet
+        matlaging»-knapp på `/recipes`. Gjenstår: avkryssing/lagret framdrift, TTS/stemme, dødtid-forslag,
+        utstyrsutledning, og å kjøre på DB-oppskrifter (fase 3).
 - [ ] **Naturlige/telte enheter uten tvungen masseomregning:** behold `stk` i visningen («3 egg», ikke
       «180 g egg»), og tillat telte ingredienser **uten** kjent kanonisk masse (f.eks. «frø fra 3
       kardemommekapsler»). Bygger på ADR 0006; krever en domeneendring (gjøre `canonicalQuantity` valgfri
