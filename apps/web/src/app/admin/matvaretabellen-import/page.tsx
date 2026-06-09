@@ -46,7 +46,7 @@ function formatNumber(value: number | undefined): string {
 
 export default function MatvaretabellenImportPage() {
   return (
-    <div className="space-y-8">
+    <div className="emd-page space-y-8">
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">Matvaretabellen-testimport (admin/dev)</h1>
         <p className="text-gray-600">

@@ -25,7 +25,7 @@ function Badge({ children, className }: { children: ReactNode; className: string
 
 export default function AdminSourcesPage() {
   return (
-    <div className="space-y-6">
+    <div className="emd-page space-y-6">
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">Kildevurdering (admin/dev)</h1>
         <p className="text-gray-600">

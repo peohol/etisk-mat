@@ -465,7 +465,7 @@ export function CookingMode({
         <div className="emd-cook__main">
           <header className="emd-cook__head">
             <div className="emd-cook__bar">
-              <Link href="/recipes" className="emd-cook__exit">
+              <Link href={`/recipes/${recipeSlug}`} className="emd-cook__exit">
                 <Icon name="close" size={14} /> Avslutt veiledning
               </Link>
               <div className="emd-cook__controls">

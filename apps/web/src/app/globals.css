@@ -1,13 +1,14 @@
-@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ──────────────────────────────────────────────────────────────────────────
-   Etisk Mat – designsystem (tokens + komponentstiler). Lift fra design/.
-   Tokens defineres på .em-app slik at flater kan velges inn i designsystemet.
-   ────────────────────────────────────────────────────────────────────────── */
+/* ════════════════════════════════════════════════════════════════════════════
+   Etisk Mat – designsystem (tokens + komponentstiler).
+   Tro port av Claude Design (design/app/styles.css + desktop.css). Tokens ligger
+   på .em-app (på <body>); standardpalett er «Varme nøytraler + leire», serif-display.
+   ════════════════════════════════════════════════════════════════════════════ */
 .em-app {
   --em-bg: #f1ece2;
   --em-surface: #ffffff;
@@ -44,14 +45,18 @@
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-/* Tailwind sin preflight nullstiller allerede p/h-marginer; vi legger IKKE en egen
-   `.em-app p/h { margin: 0 }` her, da den (lastet etter utilities) ville overstyrt `mt-*`-
-   utilities på flater som ennå ikke er reskinnet. Designkomponentene setter egne marginer. */
+
+/* Grunnleggende. (Tailwind-preflight nullstiller marginer; designkomponentene setter sine egne.) */
+.em-app h1,
+.em-app h2,
+.em-app h3,
+.em-app h4 {
+  font-weight: 600;
+}
 .em-app button {
   font-family: inherit;
   cursor: pointer;
 }
-
 .em-display {
   font-family: var(--em-font-display);
   letter-spacing: -0.01em;
@@ -59,21 +64,39 @@
 .em-mono {
   font-family: var(--em-font-mono);
 }
-.em-eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--em-ink-3);
+.em-muted {
+  color: var(--em-ink-2);
 }
 .em-faint {
   color: var(--em-ink-3);
 }
-.em-muted {
-  color: var(--em-ink-2);
+
+/* ── App-skall (mobil-flate) ───────────────────────────────────────────────── */
+.em-content {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-/* Type-chip (StepKind). Tone-klasser: --data / --accent / --good / --neutral */
+/* ── Kort ──────────────────────────────────────────────────────────────────── */
+.em-card {
+  background: var(--em-surface);
+  border: 1px solid var(--em-line);
+  border-radius: var(--em-r-lg);
+  overflow: hidden;
+}
+.em-card--pad {
+  padding: 16px;
+}
+.em-card__body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ── Chips / etiketter ─────────────────────────────────────────────────────── */
 .em-chip {
   display: inline-flex;
   align-items: center;
@@ -86,6 +109,10 @@
   line-height: 1;
   white-space: nowrap;
   border: 1px solid transparent;
+}
+.em-chip svg {
+  width: 12px;
+  height: 12px;
 }
 .em-chip--neutral {
   background: var(--em-surface-sunken);
@@ -108,167 +135,37 @@
   background: var(--em-warn-soft);
   color: var(--em-warn-ink);
 }
-
-/* ── Komponentbibliotek (lift fra design/prototype/styles.css) ─────────────── */
-.em-card {
-  background: var(--em-surface);
-  border: 1px solid var(--em-line);
-  border-radius: var(--em-r-lg);
+.em-chip--missing {
+  background: transparent;
+  color: var(--em-ink-3);
+  border: 1px dashed var(--em-line-strong);
 }
-.em-card--pad {
-  padding: 18px;
-}
-.em-card__head {
-  padding: 16px 18px 0;
-}
-.em-card__body {
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.em-chip--lg {
+  height: 28px;
+  font-size: 12.5px;
+  padding: 0 11px;
 }
 
-.em-hero {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.em-hero__title {
-  font-family: var(--em-font-display);
-  font-weight: 600;
-  font-size: 38px;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-}
-.em-hero__lede {
-  font-size: 16px;
-  line-height: 1.55;
-  color: var(--em-ink-2);
-  max-width: 42em;
-}
-
-.em-sechead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-.em-sechead h2 {
-  font-family: var(--em-font-display);
-  font-weight: 600;
-  font-size: 24px;
-  letter-spacing: -0.01em;
-}
-.em-cardtitle {
-  font-family: var(--em-font-display);
-  font-weight: 600;
-  font-size: 20px;
-  letter-spacing: -0.01em;
-}
-
-.em-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  font-size: 14.5px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.em-btn--primary {
-  background: var(--em-accent);
-  color: #fff;
-}
-.em-btn--primary:hover {
-  filter: brightness(1.06);
-}
-.em-btn--ghost {
-  background: var(--em-surface);
-  color: var(--em-ink);
-  border-color: var(--em-line-strong);
-}
-.em-btn--ghost:hover {
-  background: var(--em-surface-sunken);
-}
-.em-btn--sm {
-  height: 38px;
-  font-size: 13px;
-  padding: 0 14px;
-}
-.em-linkbtn {
-  background: none;
-  border: none;
-  color: var(--em-data-ink);
-  font-weight: 600;
-  font-size: 13.5px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  text-decoration: none;
-}
-.em-linkbtn:hover {
-  color: var(--em-accent-ink);
-}
-
-/* Ingrediensliste-rad */
-.em-ingline {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--em-line);
-  font-size: 14.5px;
-}
-.em-ingline:last-child {
-  border-bottom: none;
-}
-.em-ingline__q {
-  font-family: var(--em-font-mono);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  min-width: 70px;
-}
-.em-ingline__n {
-  flex: 1;
-}
-
-/* Næringstabell */
-.em-nutri {
-  display: flex;
-  flex-direction: column;
-}
-.em-nutri__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--em-line);
-  font-size: 13.5px;
-}
-.em-nutri__row:last-child {
-  border-bottom: none;
-}
-.em-nutri__row--indent {
-  padding-left: 14px;
-  color: var(--em-ink-2);
-}
-.em-nutri__v {
-  font-family: var(--em-font-mono);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-/* Skår-rad med stolpe */
+/* ── Skår: rad med stolpe ──────────────────────────────────────────────────── */
 .em-scorerow {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 22px 1fr auto;
   align-items: center;
-  gap: 6px 10px;
+  gap: 10px;
+}
+.em-scorerow__icon {
+  color: var(--em-ink-2);
+  display: flex;
+}
+.em-scorerow__main {
+  min-width: 0;
+}
+.em-scorerow__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
 }
 .em-scorerow__label {
   font-size: 13px;
@@ -280,8 +177,8 @@
   color: var(--em-ink-2);
   white-space: nowrap;
 }
+
 .em-bar {
-  grid-column: 1 / -1;
   height: 8px;
   border-radius: 999px;
   background: var(--em-surface-sunken);
@@ -300,10 +197,14 @@
     var(--em-accent) 0 4px,
     color-mix(in srgb, var(--em-accent) 45%, #fff) 4px 8px
   );
-  opacity: 0.8;
+  opacity: 0.75;
+}
+.em-bar--missing {
+  border: 1px dashed var(--em-line-strong);
+  background: transparent;
 }
 
-/* Confidence-måler */
+/* ── Confidence-måler ──────────────────────────────────────────────────────── */
 .em-conf {
   display: inline-flex;
   align-items: center;
@@ -335,11 +236,11 @@
   height: 12px;
 }
 
-/* Forbehold / caveat */
+/* ── Caveat / forbehold ────────────────────────────────────────────────────── */
 .em-caveat {
   display: flex;
   gap: 10px;
-  padding: 11px 13px;
+  padding: 11px 12px;
   border-radius: var(--em-r-md);
   background: var(--em-data-soft);
   color: var(--em-data-ink);
@@ -350,22 +251,493 @@
   background: var(--em-warn-soft);
   color: var(--em-warn-ink);
 }
+.em-caveat svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.em-caveat ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+}
+.em-caveat li {
+  margin-bottom: 2px;
+}
 
-/* Eksempeldata-/info-banner */
+/* ── Eksempeldata-banner ───────────────────────────────────────────────────── */
 .em-databanner {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
   padding: 8px 14px;
   background: var(--em-warn-soft);
   color: var(--em-warn-ink);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
-  text-align: center;
+  text-align: left;
+}
+.em-databanner svg {
+  flex-shrink: 0;
 }
 
-/* Kilderad / status-badge */
+/* ── Knapper ───────────────────────────────────────────────────────────────── */
+.em-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.em-btn--primary {
+  background: var(--em-accent);
+  color: #fff;
+}
+.em-btn--primary:hover {
+  filter: brightness(1.06);
+}
+.em-btn--ghost {
+  background: var(--em-surface);
+  color: var(--em-ink);
+  border-color: var(--em-line-strong);
+}
+.em-btn--ghost:hover {
+  background: var(--em-surface-sunken);
+}
+.em-btn--block {
+  width: 100%;
+}
+.em-btn--sm {
+  height: 38px;
+  font-size: 13px;
+  padding: 0 14px;
+}
+
+.em-linkbtn {
+  background: none;
+  border: none;
+  color: var(--em-data-ink);
+  font-weight: 600;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  text-decoration: none;
+}
+.em-linkbtn:hover {
+  color: var(--em-accent-ink);
+}
+.em-linkbtn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ── Søk + filterlinje ─────────────────────────────────────────────────────── */
+.em-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 14px;
+  background: var(--em-surface);
+  border: 1px solid var(--em-line-strong);
+  border-radius: 999px;
+  color: var(--em-ink-3);
+}
+.em-search input {
+  border: none;
+  outline: none;
+  background: none;
+  flex: 1;
+  font: inherit;
+  font-size: 14.5px;
+  color: var(--em-ink);
+}
+.em-filterrow {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.em-filterrow::-webkit-scrollbar {
+  height: 0;
+}
+.em-filterchip {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--em-line-strong);
+  background: var(--em-surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--em-ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.em-filterchip[aria-pressed="true"] {
+  background: var(--em-accent);
+  color: #fff;
+  border-color: var(--em-accent);
+}
+.em-filterchip .count {
+  background: var(--em-surface-sunken);
+  color: var(--em-ink-2);
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+.em-filterchip[aria-pressed="true"] .count {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+/* ── Sheets / overlay ──────────────────────────────────────────────────────── */
+.em-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(30, 26, 22, 0.34);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.em-sheet {
+  background: var(--em-surface);
+  border-radius: var(--em-r-xl) var(--em-r-xl) 0 0;
+  max-height: 88%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
+}
+.em-sheet__grab {
+  width: 38px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--em-line-strong);
+  margin: 10px auto 4px;
+  flex-shrink: 0;
+}
+.em-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 18px 12px;
+  border-bottom: 1px solid var(--em-line);
+}
+.em-sheet__body {
+  overflow-y: auto;
+  padding: 16px 18px calc(env(safe-area-inset-bottom) + 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.em-sheet__body > * {
+  flex-shrink: 0;
+}
+.em-sheet__close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--em-surface-sunken);
+  color: var(--em-ink-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Sentrert modal-variant (desktop «Hvorfor?») */
+.em-overlay--centered {
+  justify-content: center;
+  align-items: center;
+  padding: 28px;
+}
+.em-overlay--centered .em-sheet {
+  border-radius: var(--em-r-xl);
+  max-width: 600px;
+  width: 100%;
+  max-height: 86%;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28);
+}
+.em-overlay--centered .em-sheet__grab {
+  display: none;
+}
+.em-overlay--centered .em-sheet__head {
+  padding-top: 16px;
+}
+
+/* segment toggle (enkel/teknisk) */
+.em-seg {
+  display: inline-flex;
+  background: var(--em-surface-sunken);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.em-seg button {
+  border: none;
+  background: none;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--em-ink-2);
+}
+.em-seg button[aria-pressed="true"] {
+  background: var(--em-surface);
+  color: var(--em-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* faktor-liste i forklaring */
+.em-factor {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.em-factor__sign {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  margin-top: 1px;
+}
+.em-factor--pos .em-factor__sign {
+  background: var(--em-good-soft);
+  color: var(--em-good);
+}
+.em-factor--neg .em-factor__sign {
+  background: #f1e3dc;
+  color: #9a5638;
+}
+.em-factor--miss .em-factor__sign {
+  background: var(--em-surface-sunken);
+  color: var(--em-ink-3);
+}
+
+/* nøkkeltall-grid */
+.em-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--em-line);
+  border-radius: var(--em-r-md);
+  overflow: hidden;
+  border: 1px solid var(--em-line);
+}
+.em-stat {
+  background: var(--em-surface);
+  padding: 11px 12px;
+}
+.em-stat__k {
+  font-size: 11px;
+  color: var(--em-ink-3);
+  font-weight: 600;
+}
+.em-stat__v {
+  font-size: 17px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+.em-stat__v small {
+  font-size: 11px;
+  color: var(--em-ink-3);
+  font-weight: 600;
+}
+
+/* næringstabell */
+.em-nutri {
+  display: flex;
+  flex-direction: column;
+}
+.em-nutri__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--em-line);
+  font-size: 13.5px;
+}
+.em-nutri__row:last-child {
+  border-bottom: none;
+}
+.em-nutri__row b {
+  font-weight: 600;
+}
+
+/* ingrediensliste */
+.em-ingline {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--em-line);
+  font-size: 14px;
+}
+.em-ingline:last-child {
+  border-bottom: none;
+}
+.em-ingline__q {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-width: 64px;
+}
+.em-ingline__n {
+  flex: 1;
+}
+.em-ingline__n a {
+  color: var(--em-data-ink);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--em-data) 35%, transparent);
+  cursor: pointer;
+}
+.em-ingline__unit {
+  font-size: 11px;
+  color: var(--em-ink-3);
+  border: 1px solid var(--em-line-strong);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+
+/* steg */
+.em-step {
+  display: flex;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--em-line);
+}
+.em-step:last-child {
+  border-bottom: none;
+}
+.em-step__n {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--em-accent-soft);
+  color: var(--em-accent-ink);
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.em-step__t {
+  font-size: 14px;
+  line-height: 1.5;
+  padding-top: 2px;
+}
+
+/* seksjonsoverskrift */
+.em-sechead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.em-sechead h2,
+.em-sechead h3 {
+  font-family: var(--em-font-display);
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.em-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--em-ink-3);
+}
+
+/* tomtilstand / skeleton */
+.em-empty {
+  text-align: center;
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.em-empty__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--em-surface-sunken);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--em-ink-3);
+}
+.em-skel {
+  background: linear-gradient(
+    90deg,
+    var(--em-surface-sunken) 25%,
+    #efe9dd 37%,
+    var(--em-surface-sunken) 63%
+  );
+  background-size: 400% 100%;
+  animation: em-shimmer 1.3s infinite;
+  border-radius: 8px;
+}
+@keyframes em-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+/* provenance / kilderad */
+.em-srcrow {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--em-line);
+}
+.em-srcrow:last-child {
+  border-bottom: none;
+}
+.em-srcrow__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--em-surface-sunken);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--em-ink-2);
+  flex-shrink: 0;
+}
+.em-srcrow__title {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.em-srcrow__meta {
+  font-size: 11.5px;
+  color: var(--em-ink-3);
+  margin-top: 1px;
+}
+
+/* status-badge for kilde */
 .em-srcstatus {
   display: inline-flex;
   align-items: center;
@@ -381,86 +753,448 @@
   background: var(--em-good-soft);
   color: var(--em-good);
 }
+.em-srcstatus--candidate {
+  background: var(--em-warn-soft);
+  color: var(--em-warn-ink);
+}
 .em-srcstatus--needs_review {
   background: var(--em-warn-soft);
   color: var(--em-warn-ink);
 }
+.em-srcstatus--restricted {
+  background: #f1e6da;
+  color: #8a5e2a;
+}
+.em-srcstatus--rejected {
+  background: #f0e0dc;
+  color: #93503c;
+}
 
-/* ── Global ramme (nettsted) ───────────────────────────────────────────────── */
-.em-sitebody {
+/* hero (mobil) */
+.em-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.em-hero__title {
+  font-family: var(--em-font-display);
+  font-size: 30px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.em-hero__lede {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--em-ink-2);
+}
+
+.em-legenddot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Responsivt skall: desktop topp-nav (≥861px) ↔ mobil bunnfaner (≤860px).
+   ════════════════════════════════════════════════════════════════════════════ */
+.em-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
-.em-sitenav {
+
+/* Desktop topbar (fra desktop.css) */
+.emd-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--em-bg) 86%, #fff);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--em-line);
-  background: color-mix(in srgb, var(--em-bg) 88%, transparent);
-  backdrop-filter: blur(6px);
 }
-.em-sitenav__inner {
-  max-width: 64rem;
+.emd-topbar__inner {
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 16px 20px;
+  padding: 0 28px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.emd-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  text-decoration: none;
+  color: var(--em-ink);
+}
+.emd-brand__mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--em-accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.emd-brand__name {
+  font-family: var(--em-font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.emd-nav {
+  display: flex;
+  gap: 4px;
+}
+.emd-nav a {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--em-ink-2);
+  padding: 8px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+}
+.emd-nav a:hover {
+  background: var(--em-surface-sunken);
+  color: var(--em-ink);
+}
+.emd-nav a[aria-current="true"] {
+  background: var(--em-accent-soft);
+  color: var(--em-accent-ink);
+}
+.emd-topbar__search {
+  flex: 1;
+  max-width: 360px;
+  margin-left: auto;
+}
+.emd-databanner {
+  background: var(--em-warn-soft);
+  color: var(--em-warn-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  padding: 7px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Mobil topbar + bunnfaner (skjult på desktop) */
+.em-mtopbar {
+  display: none;
+}
+.em-tabbar {
+  display: none;
+}
+
+/* Sidegrunnmur (felles) */
+.em-main {
+  flex: 1;
+  width: 100%;
+}
+
+/* ── Side ──────────────────────────────────────────────────────────────────── */
+.emd-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 36px 28px 80px;
+}
+.emd-pagehead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.emd-h1 {
+  font-family: var(--em-font-display);
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.emd-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--em-ink-2);
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 16px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.emd-back:hover {
+  color: var(--em-accent-ink);
+}
+
+/* ── Forside ───────────────────────────────────────────────────────────────── */
+.emd-hero {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 40px;
+  align-items: center;
+  padding: 28px 0 44px;
+}
+.emd-hero__title {
+  font-family: var(--em-font-display);
+  font-size: 50px;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+.emd-hero__lede {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--em-ink-2);
+  margin-top: 26px;
+  max-width: 30em;
+}
+.emd-hero__cta {
+  display: flex;
+  gap: 12px;
+  margin-top: 26px;
+  flex-wrap: wrap;
+}
+.emd-band {
+  background: var(--em-accent-soft);
+  border-radius: var(--em-r-xl);
+  padding: 34px 38px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 28px;
   flex-wrap: wrap;
-}
-.em-sitenav__brand {
-  font-family: var(--em-font-display);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--em-ink);
-  text-decoration: none;
-}
-.em-sitenav__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  font-size: 14px;
-}
-.em-sitenav__links a {
-  color: var(--em-ink-2);
-  text-decoration: none;
-}
-.em-sitenav__links a:hover {
-  color: var(--em-accent-ink);
-}
-.em-sitemain {
-  flex: 1;
-  width: 100%;
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 40px 20px;
-}
-.em-sitefoot {
-  border-top: 1px solid var(--em-line);
-}
-.em-sitefoot__inner {
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 24px 20px;
-  font-size: 13px;
-  color: var(--em-ink-3);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.em-sitefoot__inner a {
-  color: var(--em-ink-3);
-  text-decoration: none;
-}
-.em-sitefoot__inner a:hover {
-  color: var(--em-ink-2);
 }
 
-/* ── Veiledet matlaging (cook mode) — fokus-modus over resten av appen ─────── */
+/* ── Kortrutenett ──────────────────────────────────────────────────────────── */
+.emd-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+/* ── Liste m/ rail ─────────────────────────────────────────────────────────── */
+.emd-list {
+  display: grid;
+  grid-template-columns: 264px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+.emd-rail {
+  position: sticky;
+  top: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.emd-rail__group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.emd-listmain {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.emd-listbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+/* ── Detaljsider ───────────────────────────────────────────────────────────── */
+.emd-detail {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 34px;
+  align-items: start;
+}
+.emd-detail__rail {
+  position: sticky;
+  top: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.emd-detail__main {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+.emd-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.emd-section > h2 {
+  font-family: var(--em-font-display);
+  font-size: 21px;
+  letter-spacing: -0.01em;
+}
+
+/* ── Artikkel (metode/om) ──────────────────────────────────────────────────── */
+.emd-article {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.emd-twocol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* ── Hover ─────────────────────────────────────────────────────────────────── */
+.em-card {
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    border-color 0.14s ease;
+}
+button.em-card:hover,
+a.em-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(40, 32, 22, 0.1);
+  border-color: var(--em-line-strong);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Mobil (≤860px): skjul desktop-nav, vis topbar + bunnfaner, full-bleed kort.
+   ════════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 860px) {
+  .emd-topbar {
+    display: none;
+  }
+  .em-mtopbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
+    background: color-mix(in srgb, var(--em-bg) 90%, #fff);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--em-line);
+  }
+  .em-mtopbar__mark {
+    width: 31px;
+    height: 31px;
+    border-radius: 9px;
+    background: var(--em-accent);
+    color: #f6f1e7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .em-mtopbar__title {
+    font-family: var(--em-font-display);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    flex: 1;
+    min-width: 0;
+    text-decoration: none;
+    color: var(--em-ink);
+  }
+  .em-tabbar {
+    display: flex;
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    background: var(--em-surface);
+    border-top: 1px solid var(--em-line);
+    padding: 8px 8px calc(env(safe-area-inset-bottom) + 12px);
+  }
+  .em-tab {
+    flex: 1;
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 0;
+    color: var(--em-ink-3);
+    text-decoration: none;
+  }
+  .em-tab[aria-current="true"] {
+    color: var(--em-accent-ink);
+  }
+  .em-tab span {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .emd-page {
+    padding: 20px 16px 92px;
+  }
+  .emd-pagehead {
+    margin-bottom: 18px;
+  }
+  .emd-h1 {
+    font-size: 25px;
+  }
+  .emd-hero {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 8px 0 26px;
+  }
+  .emd-hero__title {
+    font-size: 34px;
+  }
+  .emd-hero__lede {
+    font-size: 15.5px;
+    margin-top: 18px;
+  }
+  .emd-list {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .emd-rail {
+    position: static;
+  }
+  .emd-detail {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .emd-detail__rail {
+    position: static;
+  }
+  .emd-twocol {
+    grid-template-columns: 1fr;
+  }
+  .emd-band {
+    padding: 24px 22px;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Veiledet matlaging (cook mode) — fokus-modus over resten av appen.
+   ════════════════════════════════════════════════════════════════════════════ */
 .emd-cook-screen {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 60;
   overflow-y: auto;
   background: var(--em-bg);
 }
@@ -474,7 +1208,6 @@
   flex-direction: column;
   gap: 16px;
 }
-
 .emd-cook__head {
   display: flex;
   flex-direction: column;
@@ -499,6 +1232,7 @@
   color: var(--em-ink-2);
   white-space: nowrap;
   flex-shrink: 0;
+  text-decoration: none;
 }
 .emd-cook__exit:hover {
   color: var(--em-accent-ink);
@@ -535,7 +1269,6 @@
 }
 .emd-cook__title {
   font-family: var(--em-font-display);
-  font-weight: 600;
   letter-spacing: -0.02em;
   font-size: 30px;
   line-height: 1.1;
@@ -567,7 +1300,6 @@
   font-size: 11.5px;
   margin-top: 2px;
 }
-
 .emd-cook__prev {
   display: flex;
   flex-direction: column;
@@ -591,7 +1323,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .emd-cook__stepcard {
   background: var(--em-surface);
   border: 1px solid var(--em-line);
@@ -640,7 +1371,6 @@
 .emd-cook__cue {
   font-style: italic;
 }
-
 .emd-cook__timerbtn {
   align-self: flex-start;
   display: inline-flex;
@@ -666,7 +1396,6 @@
   cursor: not-allowed;
   filter: none;
 }
-
 .emd-gather {
   display: flex;
   flex-direction: column;
@@ -731,7 +1460,6 @@
 .emd-gather__qty {
   font-weight: 600;
 }
-
 .emd-cook__next,
 .emd-cook__finish {
   width: 100%;
@@ -778,11 +1506,10 @@
 .emd-cook__finish:hover {
   filter: brightness(1.06);
 }
-
 .emd-cook__timers {
   position: fixed;
   inset: auto 0 0 0;
-  z-index: 50;
+  z-index: 70;
   padding: 12px 16px calc(env(safe-area-inset-bottom) + 14px);
   background: color-mix(in srgb, var(--em-surface) 92%, transparent);
   backdrop-filter: blur(10px);
@@ -840,7 +1567,6 @@
   opacity: 1;
   background: rgba(0, 0, 0, 0.06);
 }
-
 .emd-cook__blessing {
   min-height: 78vh;
   display: flex;
@@ -874,7 +1600,7 @@
   }
 }
 
-/* ── Mobil / telefon: fokus-modus som fyller skjermen, timer-stripe som fotnote ── */
+/* Telefon: fokus-modus fyller skjermen, timer-stripe som fotnote. */
 @media (max-width: 640px) {
   .emd-cook-screen {
     overflow: hidden;
@@ -893,7 +1619,7 @@
     min-height: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding: 18px 16px 20px;
+    padding: calc(env(safe-area-inset-top) + 18px) 16px 20px;
     gap: 14px;
   }
   .emd-cook__title {

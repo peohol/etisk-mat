@@ -1,31 +1,21 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
-import { Card } from "@etisk-mat/ui";
+import { CaveatBox, Chip, EmptyInline, Icon } from "@etisk-mat/ui";
+import { aliasesFor, ingredients } from "@/data/ingredients";
 import { getLiveIngredientDetail } from "@/data/live-ingredients";
+import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
+import { recipeViews } from "@/lib/recipe-data";
 
 export const metadata: Metadata = {
   title: "Ingrediensdetalj – Etisk Mat",
 };
 
-// Les fra databasen ved hver forespørsel (ikke ved bygg).
 export const dynamic = "force-dynamic";
 
-const STATUS_LABELS_NB: Record<Ingredient["status"], string> = {
-  draft: "Utkast",
-  needs_review: "Til vurdering",
-  published: "Publisert",
-};
-
-const STATUS_CHIP: Record<Ingredient["status"], string> = {
-  draft: "neutral",
-  needs_review: "warn",
-  published: "good",
-};
-
-/** Norske etiketter for næringsenhetene som vises. */
 const UNIT_LABELS_NB: Record<string, string> = {
   kcal: "Energi (kcal)",
   kJ: "Energi (kJ)",
@@ -38,19 +28,63 @@ const UNIT_LABELS_NB: Record<string, string> = {
   g_salt: "Salt",
 };
 
-/** Formatterer en verdi for visning: energi som heltall, gram-makroer med inntil én desimal. */
 function formatValue(unit: string, value: number): string {
-  if (unit === "kcal" || unit === "kJ") {
-    return `${Math.round(value)} ${unit}`;
-  }
+  if (unit === "kcal" || unit === "kJ") return `${Math.round(value)} ${unit}`;
   return `${Number(value.toFixed(1)).toLocaleString("nb-NO")} g`;
 }
 
-function BackLink() {
+function fmtQty(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)).replace(".", ",");
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Link href="/ingredients" className="em-linkbtn">
-      ← Tilbake til ingredienser
-    </Link>
+    <section className="em-card em-card--pad emd-section">
+      <h2 className="em-display" style={{ fontSize: 19 }}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function conversionsFor(ingredient: Ingredient): [string, string][] {
+  const rows: [string, string][] = [];
+  if (ingredient.densityGramPerMl) {
+    rows.push(["1 ts (5 ml)", `${fmtQty(5 * ingredient.densityGramPerMl)} g`]);
+    rows.push(["1 ss (15 ml)", `${fmtQty(15 * ingredient.densityGramPerMl)} g`]);
+    rows.push(["1 dl (100 ml)", `${fmtQty(100 * ingredient.densityGramPerMl)} g`]);
+  }
+  if (ingredient.gramPerPiece) rows.push(["1 stk", `${ingredient.gramPerPiece} g (anslått)`]);
+  return rows;
+}
+
+function usedInRecipes(ingredientId: string) {
+  return recipeViews.filter((recipe) =>
+    recipe.ingredients.some((line) => line.ingredientId === ingredientId),
+  );
+}
+
+function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }) {
+  if (evidence.length === 0) {
+    return (
+      <EmptyInline
+        icon="missing"
+        title="Ingen kildebelagt næringsdata ennå"
+        text="Næringsdata for denne ingrediensen mangler kilde i dette miljøet og vises derfor ikke."
+      />
+    );
+  }
+  return (
+    <div className="em-nutri">
+      {evidence.map((item) => (
+        <div className="em-nutri__row" key={item.valueUnit}>
+          <span>{UNIT_LABELS_NB[item.valueUnit] ?? item.valueUnit}</span>
+          <b className="em-mono">{formatValue(item.valueUnit, item.value)}</b>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -60,117 +94,143 @@ export default async function IngredientDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const result = await getLiveIngredientDetail(slug);
+  const example = ingredients.find((ingredient) => ingredient.slug === slug);
+  const live = await getLiveIngredientDetail(slug);
 
-  if (result.status === "not_configured") {
-    return (
-      <div className="space-y-4">
-        <BackLink />
-        <div className="em-caveat">
-          <div>
-            Live-databasen er ikke konfigurert i dette miljøet, så ingrediensdetaljer kan ikke vises
-            her.
-          </div>
+  const liveIngredient = live.status === "ok" ? live.detail.ingredient : null;
+  const ingredient = example ?? liveIngredient;
+  if (!ingredient) {
+    if (live.status === "not_found") notFound();
+    if (live.status === "error") {
+      return (
+        <div className="emd-page">
+          <Link href="/ingredients" className="emd-back">
+            <Icon name="back" size={15} /> Ingredienser
+          </Link>
+          <CaveatBox warn>Kunne ikke hente ingrediensen akkurat nå. Prøv igjen senere.</CaveatBox>
         </div>
-      </div>
-    );
-  }
-
-  if (result.status === "not_found") {
-    // Riktig HTTP 404 (rendrer not-found.tsx) i stedet for en 200-side for en ingrediens som ikke finnes.
+      );
+    }
     notFound();
   }
 
-  if (result.status === "error") {
-    return (
-      <div className="space-y-4">
-        <BackLink />
-        <div className="em-caveat em-caveat--warn">
-          <div>Kunne ikke hente ingrediensen akkurat nå. Prøv igjen senere.</div>
-        </div>
-      </div>
-    );
-  }
-
-  const { ingredient, evidence } = result.detail;
+  const aliases = aliasesFor(ingredient.id).map((alias) => alias.alias);
+  const evidence = live.status === "ok" ? live.detail.evidence : [];
+  const conversions = conversionsFor(ingredient);
+  const usedIn = usedInRecipes(ingredient.id);
 
   return (
-    <div className="space-y-6">
-      <BackLink />
+    <div className="emd-page">
+      <Link href="/ingredients" className="emd-back">
+        <Icon name="back" size={15} /> Ingredienser
+      </Link>
 
-      <header className="space-y-2">
-        <h1 className="em-display" style={{ fontSize: 32, fontWeight: 600, letterSpacing: "-0.02em" }}>
+      <header style={{ marginBottom: 26, maxWidth: 760 }}>
+        <span className="em-eyebrow">{INGREDIENT_CATEGORY_LABELS_NB[ingredient.category]}</span>
+        <h1 className="emd-h1" style={{ fontSize: 36, marginTop: 6 }}>
           {ingredient.canonicalName}
         </h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="em-faint" style={{ fontSize: 13 }}>
-            {INGREDIENT_CATEGORY_LABELS_NB[ingredient.category]}
-            {ingredient.densityGramPerMl ? ` · ${ingredient.densityGramPerMl} g/ml` : ""}
-          </span>
-          <span className={`em-chip em-chip--${STATUS_CHIP[ingredient.status]}`}>
-            {STATUS_LABELS_NB[ingredient.status]}
-          </span>
-        </div>
+        {aliases.length > 0 ? (
+          <p className="em-faint" style={{ fontSize: 13, marginTop: 6 }}>
+            Også kjent som: {aliases.join(", ")}
+          </p>
+        ) : null}
         {ingredient.description ? (
-          <p className="em-muted" style={{ maxWidth: "42em", lineHeight: 1.5 }}>
+          <p className="em-muted" style={{ fontSize: 15.5, lineHeight: 1.5, marginTop: 10 }}>
             {ingredient.description}
           </p>
         ) : null}
+        <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 14 }}>
+          <Chip kind={evidence.length > 0 ? "good" : "missing"} icon={evidence.length > 0 ? "check" : "missing"}>
+            {evidence.length > 0 ? "God dekning" : "Mangler næringsdata"}
+          </Chip>
+          {ingredient.densityGramPerMl ? (
+            <Chip kind="neutral" icon="info">
+              {String(ingredient.densityGramPerMl).replace(".", ",")} g/ml
+            </Chip>
+          ) : null}
+        </div>
       </header>
 
-      <Card title="Næringsinnhold per 100 g – med kilde">
-        {evidence.length === 0 ? (
-          <p className="em-muted">Ingen næringsbevis registrert for denne ingrediensen.</p>
-        ) : (
-          <div className="space-y-4">
-            <p className="em-muted" style={{ fontSize: 13.5, lineHeight: 1.5 }}>
-              Hver verdi er et eget bevis (<code className="em-mono">EvidenceItem</code>) med kilde og
-              et usikkerhetstall (confidence) mellom 0 og 1. Kildebelagte data fra Matvaretabellen.
-            </p>
-            <div className="overflow-x-auto">
-              <table style={{ width: "100%", fontSize: 13.5, borderCollapse: "collapse" }}>
-                <thead>
-                  <tr style={{ borderBottom: "1px solid var(--em-line-strong)" }}>
-                    <th className="em-eyebrow" style={{ textAlign: "left", padding: "8px 16px 8px 0" }}>
-                      Næringsstoff
-                    </th>
-                    <th className="em-eyebrow" style={{ textAlign: "left", padding: "8px 16px 8px 0" }}>
-                      Per 100 g
-                    </th>
-                    <th className="em-eyebrow" style={{ textAlign: "left", padding: "8px 16px 8px 0" }}>
-                      Confidence
-                    </th>
-                    <th className="em-eyebrow" style={{ textAlign: "left", padding: "8px 0" }}>
-                      Kilde
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {evidence.map((item) => (
-                    <tr
-                      key={item.valueUnit}
-                      style={{ borderBottom: "1px solid var(--em-line)", verticalAlign: "top" }}
-                    >
-                      <td style={{ padding: "8px 16px 8px 0", fontWeight: 600 }}>
-                        {UNIT_LABELS_NB[item.valueUnit] ?? item.valueUnit}
-                      </td>
-                      <td className="em-mono" style={{ padding: "8px 16px 8px 0", fontWeight: 600 }}>
-                        {formatValue(item.valueUnit, item.value)}
-                      </td>
-                      <td className="em-mono" style={{ padding: "8px 16px 8px 0", color: "var(--em-ink-2)" }}>
-                        {item.confidence.toLocaleString("nb-NO")}
-                      </td>
-                      <td className="em-faint" style={{ padding: "8px 0", fontSize: 12 }}>
-                        {item.notes ?? item.claim}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </Card>
+      <div className="emd-detail">
+        <div className="emd-detail__main">
+          <Section title="Næringsinnhold per 100 g">
+            <NutritionEvidence evidence={evidence} />
+            {evidence.length > 0 ? (
+              <p className="em-faint" style={{ fontSize: 11.5 }}>
+                Hver verdi er et eget bevis (EvidenceItem) med kilde og et usikkerhetstall mellom 0
+                og 1. Kildebelagte data fra Matvaretabellen.
+              </p>
+            ) : null}
+          </Section>
+
+          {usedIn.length > 0 ? (
+            <Section title="Brukes i">
+              <div className="emd-cards">
+                {usedIn.map((recipe) => (
+                  <Link
+                    key={recipe.id}
+                    href={`/recipes/${recipe.slug}`}
+                    className="em-card em-card--pad"
+                    style={{ textDecoration: "none", color: "inherit", display: "flex", alignItems: "center", gap: 11 }}
+                  >
+                    <span className="em-srcrow__icon">
+                      <Icon name="book" size={16} />
+                    </span>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontWeight: 600, fontSize: 14 }}>{recipe.title}</div>
+                      <div className="em-faint" style={{ fontSize: 12 }}>
+                        {recipe.servings} porsjoner
+                      </div>
+                    </div>
+                    <Icon name="chevron" size={14} style={{ color: "var(--em-ink-3)" }} />
+                  </Link>
+                ))}
+              </div>
+            </Section>
+          ) : null}
+        </div>
+
+        <aside className="emd-detail__rail">
+          {conversions.length > 0 ? (
+            <Section title="Volum og vekt">
+              <div className="em-nutri">
+                {conversions.map(([label, value]) => (
+                  <div className="em-nutri__row" key={label}>
+                    <span>{label}</span>
+                    <b className="em-mono">{value}</b>
+                  </div>
+                ))}
+              </div>
+              <CaveatBox icon="info">
+                {ingredient.densityGramPerMl
+                  ? `Tetthet ${String(ingredient.densityGramPerMl).replace(".", ",")} g/ml`
+                  : "Standardvekt per stk"}{" "}
+                brukes til omregning, men trenger egen kilde (attributt-provenance) før den inngår i
+                publiserte tall.
+              </CaveatBox>
+            </Section>
+          ) : null}
+
+          <Section title="Kilder og dekning">
+            {evidence.length > 0 ? (
+              <CaveatBox icon="sourced">
+                Næringsdata fra Matvaretabellen (godkjent kilde, kun for ernæring).
+              </CaveatBox>
+            ) : (
+              <EmptyInline
+                icon="missing"
+                title="Ingen godkjent næringskilde"
+                text="Næringsdata for denne ingrediensen mangler kilde og vises derfor ikke."
+              />
+            )}
+          </Section>
+        </aside>
+      </div>
+
+      <p className="em-faint" style={{ fontSize: 11, textAlign: "center", marginTop: 28 }}>
+        Ingrediensdata er eksempeldata.
+      </p>
     </div>
   );
 }

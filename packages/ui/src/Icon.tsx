@@ -1,0 +1,282 @@
+import type { CSSProperties, ReactNode } from "react";
+
+/* Etisk Mat — linje-ikoner (currentColor). Tro port av design/app/icons.jsx. */
+
+export type IconName =
+  // dimensjoner
+  | "health"
+  | "environment"
+  | "price"
+  | "ethics"
+  | "hedonism"
+  | "welfare"
+  | "availability"
+  // ui
+  | "search"
+  | "back"
+  | "chevron"
+  | "chevronDown"
+  | "close"
+  | "info"
+  | "alert"
+  | "check"
+  | "filter"
+  | "sort"
+  | "clock"
+  | "portions"
+  | "book"
+  | "list"
+  | "ingredient"
+  | "method"
+  | "home"
+  | "sourced"
+  | "link"
+  | "missing"
+  | "plus"
+  | "external"
+  | "leaf"
+  | "flask"
+  | "swap"
+  | "allergen"
+  | "spark"
+  | "play"
+  | "sound";
+
+const PATHS: Record<IconName, ReactNode> = {
+  health: (
+    <g>
+      <circle cx="12" cy="5" r="2.5" />
+      <path d="M7.6 12.4c0-2.6 2-4.3 4.4-4.3s4.4 1.7 4.4 4.3" />
+      <path d="M9.4 11.6L9.9 20M14.6 11.6L14.1 20" />
+    </g>
+  ),
+  environment: (
+    <g>
+      <path d="M12 2.6L15.4 8.4L13.9 8.4L17.4 14L15.5 14L19 19.4L5 19.4L8.5 14L6.6 14L10.1 8.4L8.6 8.4Z" />
+      <path d="M12 19.4V22" />
+    </g>
+  ),
+  price: (
+    <g>
+      <rect x="2.6" y="6.4" width="12.4" height="8" rx="1.5" />
+      <circle cx="8.8" cy="10.4" r="1.7" />
+      <circle cx="16.6" cy="15.4" r="4" />
+    </g>
+  ),
+  ethics: <path d="M12 20s-7-4.6-7-9.2A3.8 3.8 0 0112 8a3.8 3.8 0 017 2.8C19 15.4 12 20 12 20z" />,
+  hedonism: <path d="M12 3c2.5 3 4 5 4 7.5a4 4 0 11-8 0C8 8 9.5 6 12 3z" />,
+  welfare: (
+    <g>
+      <circle cx="7" cy="10" r="1.7" />
+      <circle cx="12" cy="8" r="1.7" />
+      <circle cx="17" cy="10" r="1.7" />
+      <path d="M8.5 16.5c0-2.2 1.6-3.8 3.5-3.8s3.5 1.6 3.5 3.8c0 1.6-1.4 2.3-3.5 2.3s-3.5-.7-3.5-2.3z" />
+    </g>
+  ),
+  availability: (
+    <g>
+      <path d="M12 21s6-5.3 6-10a6 6 0 10-12 0c0 4.7 6 10 6 10z" />
+      <circle cx="12" cy="11" r="2" />
+    </g>
+  ),
+  search: (
+    <g>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4 4" />
+    </g>
+  ),
+  back: <path d="M15 5l-7 7 7 7" />,
+  chevron: <path d="M9 5l7 7-7 7" />,
+  chevronDown: <path d="M5 9l7 7 7-7" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  info: (
+    <g>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11v5" />
+      <circle cx="12" cy="7.8" r="0.4" fill="currentColor" />
+    </g>
+  ),
+  alert: (
+    <g>
+      <path d="M12 4l9 15.5H3z" />
+      <path d="M12 10v4.5" />
+      <circle cx="12" cy="17.5" r="0.4" fill="currentColor" />
+    </g>
+  ),
+  check: <path d="M5 12.5l4.5 4.5L19 7" />,
+  filter: (
+    <g>
+      <path d="M4 7h16M7 12h10M10 17h4" />
+    </g>
+  ),
+  sort: (
+    <g>
+      <path d="M7 5v14M7 19l-3-3M7 5l3 3M17 19V5M17 5l-3 3M17 19l3-3" />
+    </g>
+  ),
+  clock: (
+    <g>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </g>
+  ),
+  portions: (
+    <g>
+      <path d="M4 13h16a8 8 0 01-16 0z" />
+      <path d="M9 9c0-1 .8-1.6.8-2.6S9 4.5 9 4.5M13 9c0-1 .8-1.6.8-2.6S13 4.5 13 4.5" />
+    </g>
+  ),
+  book: (
+    <g>
+      <path d="M5 4h11a2 2 0 012 2v14H7a2 2 0 01-2-2z" />
+      <path d="M5 17h11" />
+    </g>
+  ),
+  list: (
+    <g>
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <circle cx="5" cy="6" r="1" fill="currentColor" />
+      <circle cx="5" cy="12" r="1" fill="currentColor" />
+      <circle cx="5" cy="18" r="1" fill="currentColor" />
+    </g>
+  ),
+  ingredient: (
+    <g>
+      <path d="M17 4c-2 0-3.5 1.5-3.5 1.5C9 9 5 14 4 19c5-1 10-5 13.5-9.5C17.5 9.5 19 8 19 6a2 2 0 00-2-2z" />
+      <path d="M14 6l3 3" />
+    </g>
+  ),
+  method: (
+    <g>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M14.5 9.5L11 11l-1.5 3.5L13 13z" />
+    </g>
+  ),
+  home: <path d="M4 11l8-7 8 7M6 9.5V20h12V9.5" />,
+  sourced: (
+    <g>
+      <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />
+      <path d="M9 11.5l2 2 4-4" />
+    </g>
+  ),
+  link: (
+    <g>
+      <path d="M9 14a3.5 3.5 0 010-5l2-2a3.5 3.5 0 015 5l-1 1" />
+      <path d="M15 10a3.5 3.5 0 010 5l-2 2a3.5 3.5 0 01-5-5l1-1" />
+    </g>
+  ),
+  missing: <circle cx="12" cy="12" r="8" strokeDasharray="3 3" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  external: (
+    <g>
+      <path d="M14 5h5v5" />
+      <path d="M19 5l-8 8" />
+      <path d="M18 13v5a1 1 0 01-1 1H6a1 1 0 01-1-1V7a1 1 0 011-1h5" />
+    </g>
+  ),
+  leaf: <path d="M6 18C6 10 12 5 19 5c0 8-5 13-13 13zM6 18c0-3 1.6-5.6 4-7.4" />,
+  flask: (
+    <g>
+      <path d="M9 3h6M10 3v6l-5 8a2 2 0 002 3h10a2 2 0 002-3l-5-8V3" />
+      <path d="M7.5 15h9" />
+    </g>
+  ),
+  swap: (
+    <g>
+      <path d="M4 8h13M14 5l3 3-3 3" />
+      <path d="M20 16H7M10 13l-3 3 3 3" />
+    </g>
+  ),
+  allergen: (
+    <g>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 8v5" />
+      <circle cx="12" cy="16" r="0.4" fill="currentColor" />
+    </g>
+  ),
+  spark: <path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z" />,
+  play: <path d="M7 5l12 7-12 7z" />,
+  sound: (
+    <g>
+      <path d="M4 9.5v5h3.5L13 19V5L7.5 9.5z" />
+      <path d="M16 9a4 4 0 010 6" />
+      <path d="M18.5 6.5a7 7 0 010 11" />
+    </g>
+  ),
+};
+
+export function Icon({
+  name,
+  size = 18,
+  strokeWidth = 1.7,
+  style,
+  className,
+}: {
+  name: IconName;
+  size?: number;
+  strokeWidth?: number;
+  style?: CSSProperties;
+  className?: string;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={style}
+      className={className}
+      aria-hidden="true"
+    >
+      {PATHS[name] ?? PATHS.info}
+    </svg>
+  );
+}
+
+/* ── Brandmerke (parametrisk EM-monogram). Arver farge fra konteksten. ───────── */
+function UModule() {
+  return (
+    <g>
+      <path d="M 0 -25 A 100 100 0 0 0 0 175 L 0 125 A 50 50 0 0 1 0 25 Z" fillRule="evenodd" />
+      <path d="M 0 125 A 100 100 0 0 0 0 325 L 0 275 A 50 50 0 0 1 0 175 Z" fillRule="evenodd" />
+      <rect x="-0.75" y="-25" width="150.75" height="50" />
+      <rect x="-0.75" y="125" width="150.75" height="50" />
+      <rect x="-0.75" y="275" width="151.5" height="50" />
+      <circle cx="150" cy="0" r="25" />
+      <circle cx="150" cy="150" r="25" />
+    </g>
+  );
+}
+
+export function BrandMark({
+  size = 22,
+  style,
+  className,
+}: {
+  size?: number;
+  style?: CSSProperties;
+  className?: string;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="-137.1787 -349.3108 910.7536 910.7536"
+      fill="currentColor"
+      style={style}
+      className={className}
+      aria-hidden="true"
+    >
+      <g transform="rotate(-45)">
+        <UModule />
+        <g transform="matrix(-1 0 0 -1 300 600)">
+          <UModule />
+        </g>
+      </g>
+    </svg>
+  );
+}
