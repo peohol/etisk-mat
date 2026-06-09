@@ -127,34 +127,6 @@ export function RecipeDetail({
 
       <div className="emd-detail">
         <div className="emd-detail__main">
-          <Section title="Vurderinger" right={<span className="em-faint" style={{ fontSize: 12 }}>Trykk «Hvorfor?»</span>}>
-            {allUnscored ? (
-              <EmptyInline
-                icon="missing"
-                title="Ikke vurdert ennå"
-                text="Denne oppskriften mangler kildebelagt grunnlag for å regne ut skårer. Vi viser den heller enn å gjette."
-              />
-            ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "18px 30px" }}>
-                {DETAIL_DIMENSIONS.map((dimension) => (
-                  <ScoreRow
-                    key={dimension}
-                    dimension={dimension}
-                    score={recipe.scores.find((s) => s.dimension === dimension)}
-                    onWhy={openWhy}
-                  />
-                ))}
-              </div>
-            )}
-            <div style={{ borderTop: "1px solid var(--em-line)", paddingTop: 12 }}>
-              <BandLegend />
-            </div>
-            <CaveatBox title="Om disse vurderingene. ">
-              Skårer er foreløpige og bygger på en uvalidert heuristikk. Faktatall (næring,
-              miljømengder, pris) vises som mengder, ikke som skår.
-            </CaveatBox>
-          </Section>
-
           <Section
             title="Ingredienser"
             right={
@@ -245,6 +217,34 @@ export function RecipeDetail({
                 </div>
               ))}
             </div>
+          </Section>
+
+          <Section title="Vurderinger" right={<span className="em-faint" style={{ fontSize: 12 }}>Trykk «Hvorfor?»</span>}>
+            {allUnscored ? (
+              <EmptyInline
+                icon="missing"
+                title="Ikke vurdert ennå"
+                text="Denne oppskriften mangler kildebelagt grunnlag for å regne ut skårer. Vi viser den heller enn å gjette."
+              />
+            ) : (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "18px 30px" }}>
+                {DETAIL_DIMENSIONS.map((dimension) => (
+                  <ScoreRow
+                    key={dimension}
+                    dimension={dimension}
+                    score={recipe.scores.find((s) => s.dimension === dimension)}
+                    onWhy={openWhy}
+                  />
+                ))}
+              </div>
+            )}
+            <div style={{ borderTop: "1px solid var(--em-line)", paddingTop: 12 }}>
+              <BandLegend />
+            </div>
+            <CaveatBox title="Om disse vurderingene. ">
+              Skårer er foreløpige og bygger på en uvalidert heuristikk. Faktatall (næring,
+              miljømengder, pris) vises som mengder, ikke som skår.
+            </CaveatBox>
           </Section>
         </div>
 

@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import type { Score } from "@etisk-mat/domain";
 import { EmptyState, Icon } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
-import type { RecipeCardChip } from "@/components/RecipeCard";
 
 export interface RecipeListItem {
   slug: string;
@@ -14,7 +13,6 @@ export interface RecipeListItem {
   servings: number;
   tags: string[];
   scores: Score[];
-  chips: RecipeCardChip[];
   healthValue: number | null;
   healthKind: "scored" | "preliminary" | "unscored";
   hasNutrition: boolean;
@@ -250,8 +248,6 @@ export function RecipesList({
                   href={`/recipes/${recipe.slug}`}
                   title={recipe.title}
                   description={recipe.description}
-                  meta={[{ icon: "portions", label: `${recipe.servings} porsj.` }]}
-                  chips={recipe.chips}
                   scores={recipe.scores}
                 />
               ))}

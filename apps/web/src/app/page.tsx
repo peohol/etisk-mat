@@ -100,7 +100,6 @@ export default function HomePage() {
               href={`/recipes/${recipe.slug}`}
               title={recipe.title}
               description={recipe.description}
-              meta={[{ icon: "portions", label: `${recipe.servings} porsj.` }]}
               scores={recipe.scores}
             />
           ))}

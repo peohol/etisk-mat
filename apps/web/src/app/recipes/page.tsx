@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { scoreState } from "@etisk-mat/ui";
-import { deriveLabels, recipeViews } from "@/lib/recipe-data";
+import { recipeViews } from "@/lib/recipe-data";
 import { RecipesList } from "@/components/RecipesList";
 import type { RecipeListItem } from "@/components/RecipesList";
 
@@ -17,7 +17,6 @@ const items: RecipeListItem[] = recipeViews.map((recipe) => {
     servings: recipe.servings,
     tags: recipe.tags,
     scores: recipe.scores,
-    chips: deriveLabels(recipe),
     healthValue: health.value ?? null,
     healthKind: health.kind,
     hasNutrition: recipe.nutritionRows != null,

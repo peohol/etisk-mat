@@ -3,7 +3,11 @@ import type { Score } from "@etisk-mat/domain";
 import { Chip, CompactScores, EmptyInline, Icon, scoreState } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 
-/* Oppskriftskort (lenkebasert, Next-ruting). Tro port av design/app/components2.jsx. */
+/* Oppskriftskort (lenkebasert, Next-ruting). Tro port av design/app/components2.jsx.
+   Kortet holdes bevisst enkelt: tid/pris og ev. kosthold-tagger over, og kvalitative
+   symboler for helse, miljø, etikk og nytelse (ikke pris – anslått pris vises som tall). */
+
+const CARD_SCORE_DIMS = ["health", "environment", "ethics", "hedonism"] as const;
 
 export interface RecipeCardChip {
   kind?: "neutral" | "data" | "accent" | "good" | "warn" | "missing";
@@ -26,7 +30,7 @@ export function RecipeCard({
   chips?: RecipeCardChip[];
   scores: readonly Score[];
 }) {
-  const allUnscored = ["health", "environment", "price", "ethics", "hedonism"].every(
+  const allUnscored = CARD_SCORE_DIMS.every(
     (dimension) => scoreState(scores.find((s) => s.dimension === dimension)).kind === "unscored",
   );
   return (
@@ -85,7 +89,7 @@ export function RecipeCard({
           />
         ) : (
           <div style={{ marginTop: 2 }}>
-            <CompactScores scores={scores} />
+            <CompactScores scores={scores} dims={[...CARD_SCORE_DIMS]} />
           </div>
         )}
       </div>
