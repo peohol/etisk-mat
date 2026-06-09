@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Score } from "@etisk-mat/domain";
-import { Chip, CompactScores, EmptyInline, Icon, scoreState } from "@etisk-mat/ui";
+import { Chip, CompactScores, EmptyInline, Icon, RatingStars, scoreState } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 
 /* Oppskriftskort (lenkebasert, Next-ruting). Tro port av design/app/components2.jsx.
@@ -21,6 +21,7 @@ export function RecipeCard({
   description,
   meta = [],
   chips = [],
+  rating,
   scores,
 }: {
   href: string;
@@ -28,6 +29,7 @@ export function RecipeCard({
   description?: string;
   meta?: { icon: IconName; label: string }[];
   chips?: RecipeCardChip[];
+  rating?: { average: number; count: number };
   scores: readonly Score[];
 }) {
   const allUnscored = CARD_SCORE_DIMS.every(
@@ -79,6 +81,10 @@ export function RecipeCard({
               </Chip>
             ))}
           </div>
+        ) : null}
+
+        {rating && rating.count > 0 ? (
+          <RatingStars average={rating.average} count={rating.count} size={14} />
         ) : null}
 
         {allUnscored ? (

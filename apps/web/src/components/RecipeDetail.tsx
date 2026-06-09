@@ -13,6 +13,8 @@ import {
   ExplanationPanel,
   Icon,
   NutritionPanel,
+  RatingHistogram,
+  RatingStars,
   ScoreRow,
   SourceRow,
   scoreState,
@@ -31,6 +33,19 @@ const cycleVol = (unit: string) => (unit === "ml" ? "ts" : unit === "ts" ? "ss" 
 function fmtQty(value: number): string {
   const rounded = Math.round(value * 10) / 10;
   return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)).replace(".", ",");
+}
+
+function StepList({ steps }: { steps: string[] }) {
+  return (
+    <div>
+      {steps.map((step, index) => (
+        <div className="em-step" key={index}>
+          <span className="em-step__n em-mono">{index + 1}</span>
+          <span className="em-step__t">{step}</span>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function Section({
@@ -97,22 +112,38 @@ export function RecipeDetail({
           </p>
         ) : null}
         <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 14 }}>
+          {recipe.totalTimeMinutes != null ? (
+            <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+              <Icon name="clock" size={15} />
+              {recipe.totalTimeMinutes} min
+            </span>
+          ) : null}
           <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
             <Icon name="portions" size={15} />
             {recipe.servings} porsj. (oppskrift)
           </span>
           <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
             <Icon name="price" size={15} />
-            pris mangler
+            {recipe.pricePerServingNok != null ? `ca. ${recipe.pricePerServingNok} kr/porsj.` : "pris mangler"}
           </span>
         </div>
-        {chips.length > 0 ? (
+        {(chips.length > 0 || recipe.dietChips.length > 0) ? (
           <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 14 }}>
+            {recipe.dietChips.map((chip, index) => (
+              <Chip key={`diet-${index}`} kind={chip.kind} icon={chip.icon}>
+                {chip.label}
+              </Chip>
+            ))}
             {chips.map((chip, index) => (
               <Chip key={index} kind={chip.kind} icon={chip.icon}>
                 {chip.label}
               </Chip>
             ))}
+          </div>
+        ) : null}
+        {recipe.rating && recipe.rating.count > 0 ? (
+          <div style={{ marginTop: 14 }}>
+            <RatingStars average={recipe.rating.average} count={recipe.rating.count} size={16} />
           </div>
         ) : null}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20, alignItems: "center" }}>
@@ -208,16 +239,36 @@ export function RecipeDetail({
             </p>
           </Section>
 
-          <Section title="Fremgangsmåte">
-            <div>
-              {recipe.steps.map((step, index) => (
-                <div className="em-step" key={index}>
-                  <span className="em-step__n em-mono">{index + 1}</span>
-                  <span className="em-step__t">{step}</span>
-                </div>
-              ))}
-            </div>
-          </Section>
+          {recipe.equipment.length > 0 ? (
+            <Section title="Utstyr">
+              <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+                {recipe.equipment.map((item, index) => (
+                  <Chip key={index} kind="neutral" icon="flask">
+                    {item}
+                  </Chip>
+                ))}
+              </div>
+            </Section>
+          ) : null}
+
+          {recipe.preparationSteps.length > 0 || recipe.cookingSteps.length > 0 ? (
+            <>
+              {recipe.preparationSteps.length > 0 ? (
+                <Section title="Forberedelser">
+                  <StepList steps={recipe.preparationSteps} />
+                </Section>
+              ) : null}
+              {recipe.cookingSteps.length > 0 ? (
+                <Section title="Tilbereding">
+                  <StepList steps={recipe.cookingSteps} />
+                </Section>
+              ) : null}
+            </>
+          ) : (
+            <Section title="Fremgangsmåte">
+              <StepList steps={recipe.steps} />
+            </Section>
+          )}
 
           <Section title="Vurderinger" right={<span className="em-faint" style={{ fontSize: 12 }}>Trykk «Hvorfor?»</span>}>
             {allUnscored ? (
@@ -246,6 +297,19 @@ export function RecipeDetail({
               miljømengder, pris) vises som mengder, ikke som skår.
             </CaveatBox>
           </Section>
+
+          {recipe.rating && recipe.rating.count > 0 ? (
+            <Section
+              title="Brukervurderinger"
+              right={<RatingStars average={recipe.rating.average} count={recipe.rating.count} size={15} />}
+            >
+              <RatingHistogram distribution={recipe.rating.distribution} />
+              <CaveatBox icon="info">
+                Eksempel-stemmer. Når innlogging og lagring er på plass, kan brukere selv gi terningkast
+                fra 1 til 5. Søylene er normalisert, så høyden viser fordeling – ikke antall stemmer.
+              </CaveatBox>
+            </Section>
+          ) : null}
         </div>
 
         <aside className="emd-detail__rail">
@@ -273,11 +337,34 @@ export function RecipeDetail({
           </Section>
 
           <Section title="Pris">
-            <EmptyInline
-              icon="price"
-              title="Mangler prisdata"
-              text="Vi har ikke prisanslag for ingrediensene i denne oppskriften ennå."
-            />
+            {recipe.pricePerServingNok != null ? (
+              <>
+                <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
+                  <span>
+                    <span className="em-display" style={{ fontSize: 24 }}>
+                      ca. {recipe.pricePerServingNok} kr
+                    </span>
+                    <span className="em-faint" style={{ fontSize: 12 }}>
+                      {" "}
+                      / porsjon
+                    </span>
+                  </span>
+                  <Chip kind="neutral" icon="info">
+                    Grovt anslag
+                  </Chip>
+                </div>
+                <CaveatBox icon="info">
+                  Prisanslag fra et kjedeutvalg (kandidatkilde). Varierer med butikk og sesong, og er
+                  ikke godkjent for publisering som reelt tall.
+                </CaveatBox>
+              </>
+            ) : (
+              <EmptyInline
+                icon="price"
+                title="Mangler prisdata"
+                text="Vi har ikke prisanslag for ingrediensene i denne oppskriften ennå."
+              />
+            )}
           </Section>
 
           <Section title="Kilder">

@@ -55,8 +55,21 @@ export const Recipe = z.object({
   slug: Slug,
   description: z.string().optional(),
   servings: z.number().int().positive(),
+  /** Anslått total tilberedningstid i minutter (valgfri metadata). */
+  totalTimeMinutes: z.number().int().positive().optional(),
+  /**
+   * Anslått pris per porsjon i norske kroner. Faktatall (grovt anslag) – bør på sikt
+   * knyttes til en priskilde. Valgfritt i v1; vises tydelig som anslag.
+   */
+  pricePerServingNok: z.number().nonnegative().optional(),
   ingredients: z.array(RecipeIngredient).min(1),
-  /** Fremgangsmåte, ett steg per element. Norsk bokmål. */
+  /** Utstyr som trengs (valgfritt). Norsk bokmål. */
+  equipment: z.array(z.string().min(1)).default([]),
+  /** Forberedelser (mise en place), ett steg per element. Norsk bokmål. */
+  preparationSteps: z.array(z.string().min(1)).default([]),
+  /** Tilbereding (selve kokingen/stekingen), ett steg per element. Norsk bokmål. */
+  cookingSteps: z.array(z.string().min(1)).default([]),
+  /** Flat fremgangsmåte (kanonisk for matlagingsmodus), ett steg per element. Norsk bokmål. */
   steps: z.array(z.string().min(1)).min(1),
   /** Ikke-forhandlelig: provenance er PÅKREVD. Ingen oppskrift uten kilde. */
   source: SourceMetadata,

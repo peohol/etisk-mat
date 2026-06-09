@@ -1,3 +1,4 @@
+import { recipeRatingStats } from "@etisk-mat/domain";
 import type { IngredientCategory, Score, SourceType } from "@etisk-mat/domain";
 import { scoreRecipe } from "@etisk-mat/scoring";
 import type { NutrientUnit, ResolvedRecipeIngredient } from "@etisk-mat/scoring";
@@ -6,6 +7,7 @@ import type { NutritionRow, SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { recipes } from "@/data/recipes";
 import { ingredients } from "@/data/ingredients";
+import { ratingForRecipe } from "@/data/ratings";
 import {
   sourcedDemoRecipe,
   sourcedIngredientName,
@@ -28,21 +30,75 @@ export interface RecipeIngredientView {
   category: IngredientCategory;
 }
 
+export interface RecipeRatingView {
+  average: number;
+  count: number;
+  distribution: number[];
+}
+
 export interface RecipeView {
   id: string;
   slug: string;
   title: string;
   description?: string;
   servings: number;
+  totalTimeMinutes?: number;
+  pricePerServingNok?: number;
   tags: string[];
   ingredients: RecipeIngredientView[];
+  equipment: string[];
+  preparationSteps: string[];
+  cookingSteps: string[];
   steps: string[];
   source: SourceLike;
+  priceSource: SourceLike | null;
+  dietChips: RecipeCardChip[];
+  rating?: RecipeRatingView;
   scores: Score[];
   /** Faktabaserte per-porsjon-næringsrader (kun der vi har kildebelagte tall). */
   nutritionRows: NutritionRow[] | null;
   nutritionSource: SourceLike | null;
   energyLabel: string | null;
+}
+
+/** Priskilde for grovt anslag (kandidat – ikke godkjent for publisering). */
+const PRICE_SOURCE: SourceLike = {
+  title: "Prisanslag (kjedeutvalg)",
+  sourceType: "other",
+  approvalStatus: "candidate",
+  notes: "Grovt anslag, varierer med butikk og sesong. Eksempeldata.",
+};
+
+/** Utleder kosthold-tagger (Vegansk/Vegetarisk/Glutenfri) fra ingrediensenes diett-flagg. */
+function deriveDietChips(ingredientIds: string[]): RecipeCardChip[] {
+  const diets = ingredientIds.map((id) => ingredientById.get(id)?.diet);
+  if (diets.length === 0 || diets.some((diet) => diet === undefined)) return [];
+  const all = (pick: (d: NonNullable<(typeof diets)[number]>) => boolean) =>
+    diets.every((diet) => diet !== undefined && pick(diet));
+  const chips: RecipeCardChip[] = [];
+  if (all((d) => d.vegansk)) chips.push({ kind: "neutral", icon: "leaf", label: "Vegansk" });
+  else if (all((d) => d.vegetarisk)) chips.push({ kind: "neutral", icon: "leaf", label: "Vegetarisk" });
+  if (all((d) => d.glutenfri)) chips.push({ kind: "neutral", label: "Glutenfri" });
+  return chips;
+}
+
+/** Kort-metadata (tid + pris) under tittelen. Porsjoner vises bevisst ikke (justeres fleksibelt). */
+export function recipeCardMeta(view: {
+  totalTimeMinutes?: number;
+  pricePerServingNok?: number;
+}): { icon: "clock" | "price"; label: string }[] {
+  const meta: { icon: "clock" | "price"; label: string }[] = [];
+  if (view.totalTimeMinutes != null) meta.push({ icon: "clock", label: `${view.totalTimeMinutes} min` });
+  if (view.pricePerServingNok != null)
+    meta.push({ icon: "price", label: `ca. ${view.pricePerServingNok} kr` });
+  return meta;
+}
+
+function ratingView(recipeId: string): RecipeRatingView | undefined {
+  const rating = ratingForRecipe(recipeId);
+  if (!rating) return undefined;
+  const { count, average } = recipeRatingStats(rating);
+  return { average, count, distribution: [...rating.distribution] };
 }
 
 const ingredientById = new Map(ingredients.map((ingredient) => [ingredient.id, ingredient]));
@@ -138,10 +194,18 @@ function exampleRecipeView(recipe: (typeof recipes)[number]): RecipeView {
     title: recipe.title,
     description: recipe.description,
     servings: recipe.servings,
+    totalTimeMinutes: recipe.totalTimeMinutes,
+    pricePerServingNok: recipe.pricePerServingNok,
     tags: recipe.tags,
     ingredients: ingredientViews,
+    equipment: recipe.equipment,
+    preparationSteps: recipe.preparationSteps,
+    cookingSteps: recipe.cookingSteps,
     steps: recipe.steps,
     source: toSourceLike(recipe.source),
+    priceSource: recipe.pricePerServingNok != null ? PRICE_SOURCE : null,
+    dietChips: deriveDietChips(recipe.ingredients.map((line) => line.ingredientId)),
+    rating: ratingView(recipe.id),
     scores,
     nutritionRows: null,
     nutritionSource: null,
@@ -175,10 +239,18 @@ function sourcedDemoView(): RecipeView {
     title: sourcedDemoRecipe.title,
     description: sourcedDemoRecipe.description,
     servings: sourcedDemoRecipe.servings,
+    totalTimeMinutes: sourcedDemoRecipe.totalTimeMinutes,
+    pricePerServingNok: sourcedDemoRecipe.pricePerServingNok,
     tags: sourcedDemoRecipe.tags,
     ingredients: ingredientViews,
+    equipment: sourcedDemoRecipe.equipment,
+    preparationSteps: sourcedDemoRecipe.preparationSteps,
+    cookingSteps: sourcedDemoRecipe.cookingSteps,
     steps: sourcedDemoRecipe.steps,
     source: toSourceLike(sourcedDemoRecipe.source),
+    priceSource: sourcedDemoRecipe.pricePerServingNok != null ? PRICE_SOURCE : null,
+    dietChips: deriveDietChips(sourcedDemoRecipe.ingredients.map((line) => line.ingredientId)),
+    rating: ratingView(sourcedDemoRecipe.id),
     scores: [],
     nutritionRows: rows,
     nutritionSource,

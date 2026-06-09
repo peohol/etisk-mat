@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BandLegend, Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
-import { recipeViews } from "@/lib/recipe-data";
+import { recipeCardMeta, recipeViews } from "@/lib/recipe-data";
 
 const READING: { icon: IconName; t: string; d: string }[] = [
   {
@@ -100,6 +100,9 @@ export default function HomePage() {
               href={`/recipes/${recipe.slug}`}
               title={recipe.title}
               description={recipe.description}
+              meta={recipeCardMeta(recipe)}
+              chips={recipe.dietChips}
+              rating={recipe.rating}
               scores={recipe.scores}
             />
           ))}

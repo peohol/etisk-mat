@@ -5,21 +5,34 @@ import type { ReactNode } from "react";
 import type { Score } from "@etisk-mat/domain";
 import { EmptyState, Icon } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
+import type { RecipeCardChip } from "@/components/RecipeCard";
 
 export interface RecipeListItem {
   slug: string;
   title: string;
   description?: string;
   servings: number;
+  totalTimeMinutes?: number;
+  pricePerServingNok?: number;
   tags: string[];
   scores: Score[];
+  dietChips: RecipeCardChip[];
+  rating?: { average: number; count: number };
   healthValue: number | null;
   healthKind: "scored" | "preliminary" | "unscored";
   hasNutrition: boolean;
   searchText: string;
 }
 
-type SortKey = "relevance" | "health";
+function metaFor(item: RecipeListItem): { icon: "clock" | "price"; label: string }[] {
+  const meta: { icon: "clock" | "price"; label: string }[] = [];
+  if (item.totalTimeMinutes != null) meta.push({ icon: "clock", label: `${item.totalTimeMinutes} min` });
+  if (item.pricePerServingNok != null)
+    meta.push({ icon: "price", label: `ca. ${item.pricePerServingNok} kr` });
+  return meta;
+}
+
+type SortKey = "relevance" | "rating" | "health";
 
 interface Filters {
   sort: SortKey;
@@ -46,6 +59,7 @@ const MEALS: [string, string][] = [
 
 const SORTS: [SortKey, string][] = [
   ["relevance", "Relevans"],
+  ["rating", "Mest likt"],
   ["health", "Helse"],
 ];
 
@@ -62,6 +76,8 @@ function applyFilters(items: RecipeListItem[], query: string, filters: Filters):
   });
   if (filters.sort === "health") {
     list = [...list].sort((a, b) => (b.healthValue ?? -1) - (a.healthValue ?? -1));
+  } else if (filters.sort === "rating") {
+    list = [...list].sort((a, b) => (b.rating?.average ?? -1) - (a.rating?.average ?? -1));
   }
   return list;
 }
@@ -248,6 +264,9 @@ export function RecipesList({
                   href={`/recipes/${recipe.slug}`}
                   title={recipe.title}
                   description={recipe.description}
+                  meta={metaFor(recipe)}
+                  chips={recipe.dietChips}
+                  rating={recipe.rating}
                   scores={recipe.scores}
                 />
               ))}
