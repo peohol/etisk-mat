@@ -85,6 +85,9 @@ begin
   if position('source_import' in v_run_type_check) = 0 then
     raise exception 'provenance_runs.run_type CHECK mangler source_import';
   end if;
+  if position('guided_step_generation' in v_run_type_check) = 0 then
+    raise exception 'provenance_runs.run_type CHECK mangler guided_step_generation';
+  end if;
 
   raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',
     array_length(expected_tables, 1), array_length(expected_functions, 1);
