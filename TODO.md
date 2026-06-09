@@ -326,8 +326,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
         `buildGuidedSteps` for eksempeloppskriftene og rendrer klient-komponenten `CookingMode`: ett steg
         om gangen (Forrige/Neste + framdrift), «Start timer» med **flere parallelle nedtellinger** i en
         bunnstripe (pip + «Ferdig!» ved 0), skjerm-våken (wake lock, best-effort). «▶ Start veiledet
-        matlaging»-knapp på `/recipes`. Gjenstår: avkryssing/lagret framdrift, TTS/stemme, dødtid-forslag,
-        utstyrsutledning, og å kjøre på DB-oppskrifter (fase 3).
+        matlaging»-knapp på `/recipes`.
+  - [x] **Kategorisert «finn frem»-sjekkliste (repo-eier-tilbakemelding):** «Finn frem»-steget vises som
+        en avkryssingsliste gruppert etter ingredienskategori (kryddere/grønnsaker/oljer samlet); avkrysset
+        rad blir delvis gjennomsiktig. Eksempeloppskriftene fikk realistiske tider så timerne kan testes.
+  - [ ] **Fire-seksjons oppskriftsstruktur (repo-eier-visjon):** Ingredienser, Utstyr, Forberedelser,
+        Tilbereding – med skjul/vis for Utstyr og Forberedelser, og samme avkryssings-/kategorimønster for
+        utstyr. Krever utstyrsutledning + pålitelig prep/tilbered-separasjon (agent-oppgave) og en utvidet
+        modell. Se `docs/product/guided-cooking-mode.md`.
+  - [ ] Gjenstår ellers: avkryssing/lagret framdrift for alle steg, TTS/stemme, dødtid-forslag, og å kjøre
+        på DB-oppskrifter (fase 3).
 - [ ] **Naturlige/telte enheter uten tvungen masseomregning:** behold `stk` i visningen («3 egg», ikke
       «180 g egg»), og tillat telte ingredienser **uten** kjent kanonisk masse (f.eks. «frø fra 3
       kardemommekapsler»). Bygger på ADR 0006; krever en domeneendring (gjøre `canonicalQuantity` valgfri

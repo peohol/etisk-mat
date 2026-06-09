@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { Ingredient } from "@etisk-mat/domain";
+import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
+import type { Ingredient, IngredientCategory, Recipe } from "@etisk-mat/domain";
 import { buildGuidedSteps } from "@etisk-mat/scoring";
 import { recipes } from "@/data/recipes";
 import { ingredients } from "@/data/ingredients";
 import { CookingMode } from "./CookingMode";
+import type { GatherGroup } from "./CookingMode";
 
 export const metadata: Metadata = {
   title: "Veiledet matlaging – Etisk Mat",
@@ -14,6 +16,30 @@ const ingredientsById: ReadonlyMap<string, Ingredient> = new Map(
   ingredients.map((ingredient) => [ingredient.id, ingredient]),
 );
 
+/**
+ * Bygger «finn frem»-listen gruppert etter ingredienskategori (alle kryddere/grønnsaker/oljer samlet),
+ * så brukeren slipper å løpe frem og tilbake på kjøkkenet.
+ */
+function buildGatherGroups(recipe: Recipe): GatherGroup[] {
+  const byCategory = new Map<IngredientCategory, GatherGroup["items"]>();
+  recipe.ingredients.forEach((line, position) => {
+    const ingredient = ingredientsById.get(line.ingredientId);
+    const category: IngredientCategory = ingredient?.category ?? "annet";
+    const name = ingredient?.canonicalName ?? line.ingredientId;
+    const quantity = `${line.displayQuantity} ${line.displayUnit}${line.note ? ` (${line.note})` : ""}`;
+    const items = byCategory.get(category) ?? [];
+    items.push({ position, name, quantity });
+    byCategory.set(category, items);
+  });
+
+  return [...byCategory.entries()]
+    .map(([category, items]) => ({
+      categoryLabel: INGREDIENT_CATEGORY_LABELS_NB[category],
+      items: [...items].sort((a, b) => a.name.localeCompare(b.name, "nb")),
+    }))
+    .sort((a, b) => a.categoryLabel.localeCompare(b.categoryLabel, "nb"));
+}
+
 export default async function CookPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const recipe = recipes.find((candidate) => candidate.slug === slug);
@@ -22,6 +48,7 @@ export default async function CookPage({ params }: { params: Promise<{ slug: str
   }
 
   const steps = buildGuidedSteps({ recipe, ingredientsById });
+  const gatherGroups = buildGatherGroups(recipe);
 
-  return <CookingMode recipeTitle={recipe.title} steps={steps} />;
+  return <CookingMode recipeTitle={recipe.title} steps={steps} gatherGroups={gatherGroups} />;
 }

@@ -20,6 +20,19 @@ const KIND_LABELS_NB: Record<StepKind, string> = {
   note: "Merknad",
 };
 
+export interface GatherItem {
+  /** Ingredienslinjens posisjon i oppskriften (stabil nøkkel for avkryssing). */
+  position: number;
+  name: string;
+  /** Mengde + evt. notat, f.eks. «200 g (revet)». */
+  quantity: string;
+}
+
+export interface GatherGroup {
+  categoryLabel: string;
+  items: GatherItem[];
+}
+
 interface ActiveTimer {
   key: string;
   label: string;
@@ -58,10 +71,28 @@ function beep(): void {
   }
 }
 
-export function CookingMode({ recipeTitle, steps }: { recipeTitle: string; steps: RecipeStep[] }) {
+export function CookingMode({
+  recipeTitle,
+  steps,
+  gatherGroups,
+}: {
+  recipeTitle: string;
+  steps: RecipeStep[];
+  gatherGroups: GatherGroup[];
+}) {
   const [current, setCurrent] = useState(0);
   const [timers, setTimers] = useState<ActiveTimer[]>([]);
+  const [gathered, setGathered] = useState<ReadonlySet<number>>(new Set());
   const counter = useRef(0);
+
+  const toggleGathered = useCallback((position: number) => {
+    setGathered((prev) => {
+      const next = new Set(prev);
+      if (next.has(position)) next.delete(position);
+      else next.add(position);
+      return next;
+    });
+  }, []);
 
   // Oppdaterer nedtellingen hvert sekund ut fra VEGGKLOKKEN (absolutt slutt-tid), slik at en strupet
   // bakgrunnsfane (vanlig på mobil) tar igjen og markerer timeren som ferdig når tiden faktisk er ute.
@@ -150,7 +181,53 @@ export function CookingMode({ recipeTitle, steps }: { recipeTitle: string; steps
         <span className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">
           {KIND_LABELS_NB[step.kind]}
         </span>
-        <p className="text-xl leading-relaxed text-gray-900">{step.text}</p>
+
+        {step.kind === "gather_ingredients" && gatherGroups.length > 0 ? (
+          <div className="space-y-4">
+            <p className="text-xl leading-relaxed text-gray-900">Finn frem følgende – kryss av etter hvert:</p>
+            {gatherGroups.map((group) => (
+              <div key={group.categoryLabel} className="space-y-1.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  {group.categoryLabel}
+                </h3>
+                <ul className="space-y-1.5">
+                  {group.items.map((item) => {
+                    const checked = gathered.has(item.position);
+                    return (
+                      <li key={item.position}>
+                        <button
+                          type="button"
+                          onClick={() => toggleGathered(item.position)}
+                          aria-pressed={checked}
+                          className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left transition ${
+                            checked
+                              ? "border-gray-200 bg-gray-50 opacity-50"
+                              : "border-gray-300 bg-white hover:border-emerald-400"
+                          }`}
+                        >
+                          <span
+                            className={`flex h-5 w-5 flex-none items-center justify-center rounded border text-xs ${
+                              checked
+                                ? "border-emerald-500 bg-emerald-500 text-white"
+                                : "border-gray-400 text-transparent"
+                            }`}
+                          >
+                            ✓
+                          </span>
+                          <span className={`text-gray-900 ${checked ? "line-through" : ""}`}>
+                            <span className="font-medium">{item.quantity}</span> {item.name}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xl leading-relaxed text-gray-900">{step.text}</p>
+        )}
 
         {step.equipment.length > 0 ? (
           <p className="text-sm text-gray-600">Utstyr: {step.equipment.join(", ")}</p>
