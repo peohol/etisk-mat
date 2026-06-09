@@ -27,6 +27,12 @@ const STATUS_LABELS_NB: Record<Ingredient["status"], string> = {
   published: "Publisert",
 };
 
+const STATUS_CHIP: Record<Ingredient["status"], string> = {
+  draft: "neutral",
+  needs_review: "warn",
+  published: "good",
+};
+
 /** Næringsstoff (per 100 g) som vises, i rekkefølge og med norske etiketter. `g`-makroer i gram. */
 const NUTRITION_GRAM_ROWS: { unit: string; label: string; indent?: boolean }[] = [
   { unit: "g_protein", label: "Protein" },
@@ -50,27 +56,50 @@ function NutritionPer100gTable({ nutrition }: { nutrition: Record<string, number
   if (energy === undefined && gramRows.length === 0) return null;
 
   return (
-    <div className="space-y-1 rounded-lg bg-emerald-50 p-3">
-      <p className="text-xs font-medium text-emerald-800">Næringsinnhold per 100 g</p>
-      <table className="w-full text-sm text-emerald-950">
+    <div
+      className="space-y-1"
+      style={{ background: "var(--em-surface-sunken)", borderRadius: "var(--em-r-md)", padding: 12 }}
+    >
+      <div className="em-eyebrow">Næringsinnhold per 100 g</div>
+      <table style={{ width: "100%", fontSize: 13, borderCollapse: "collapse" }}>
         <tbody>
           {energy !== undefined ? (
-            <tr className="border-b border-emerald-100">
-              <td className="py-0.5 font-medium">Energi</td>
-              <td className="py-0.5 text-right tabular-nums">{Math.round(energy)} kcal</td>
+            <tr style={{ borderBottom: "1px solid var(--em-line)" }}>
+              <td style={{ padding: "3px 0", fontWeight: 600 }}>Energi</td>
+              <td className="em-mono" style={{ padding: "3px 0", textAlign: "right", fontWeight: 600 }}>
+                {Math.round(energy)} kcal
+              </td>
             </tr>
           ) : null}
           {gramRows.map((row) => (
-            <tr key={row.unit} className="border-b border-emerald-100 last:border-0">
-              <td className={`py-0.5 ${row.indent ? "pl-3 text-emerald-800" : "font-medium"}`}>
+            <tr key={row.unit} style={{ borderBottom: "1px solid var(--em-line)" }}>
+              <td
+                style={{
+                  padding: "3px 0",
+                  paddingLeft: row.indent ? 12 : 0,
+                  fontWeight: row.indent ? 400 : 600,
+                  color: row.indent ? "var(--em-ink-2)" : undefined,
+                }}
+              >
                 {row.label}
               </td>
-              <td className="py-0.5 text-right tabular-nums">{grams(nutrition[row.unit] as number)}</td>
+              <td className="em-mono" style={{ padding: "3px 0", textAlign: "right", fontWeight: 600 }}>
+                {grams(nutrition[row.unit] as number)}
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+  );
+}
+
+function CategoryLine({ ingredient }: { ingredient: Ingredient }) {
+  return (
+    <span className="em-faint" style={{ fontSize: 13 }}>
+      {INGREDIENT_CATEGORY_LABELS_NB[ingredient.category]}
+      {ingredient.densityGramPerMl ? ` · ${ingredient.densityGramPerMl} g/ml` : ""}
+    </span>
   );
 }
 
@@ -81,13 +110,15 @@ async function LiveIngredientsSection() {
   if (result.status === "not_configured") {
     return (
       <section className="space-y-3">
-        <h2 className="text-2xl font-semibold">Fra databasen</h2>
-        <div className="rounded-xl border border-sky-200 bg-sky-50 p-5 text-sky-900">
-          <p className="text-sm">
+        <div className="em-sechead">
+          <h2>Fra databasen</h2>
+        </div>
+        <div className="em-caveat">
+          <div>
             Live-databasen er ikke konfigurert i dette miljøet. Når Supabase-nøklene er satt (f.eks.
             ved publisering), vises de lagrede, kildebelagte ingrediensene her – hentet direkte fra
             databasen.
-          </p>
+          </div>
         </div>
       </section>
     );
@@ -96,10 +127,11 @@ async function LiveIngredientsSection() {
   if (result.status === "error") {
     return (
       <section className="space-y-3">
-        <h2 className="text-2xl font-semibold">Fra databasen</h2>
-        <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-900">
-          <p className="text-sm font-medium">Kunne ikke hente ingredienser fra databasen akkurat nå.</p>
-          <p className="mt-1 text-xs text-red-700">Prøv igjen senere.</p>
+        <div className="em-sechead">
+          <h2>Fra databasen</h2>
+        </div>
+        <div className="em-caveat em-caveat--warn">
+          <div>Kunne ikke hente ingredienser fra databasen akkurat nå. Prøv igjen senere.</div>
         </div>
       </section>
     );
@@ -107,18 +139,18 @@ async function LiveIngredientsSection() {
 
   return (
     <section className="space-y-4">
-      <header className="space-y-2">
-        <h2 className="text-2xl font-semibold">Fra databasen</h2>
-        <p className="text-gray-600">
-          {result.items.length} ingrediens
-          {result.items.length === 1 ? "" : "er"} hentet direkte fra databasen – kildebelagte data
-          fra Matvaretabellen, ikke eksempeldata.
-        </p>
-      </header>
+      <div className="em-sechead">
+        <h2>Fra databasen</h2>
+      </div>
+      <p className="em-muted">
+        {result.items.length} ingrediens
+        {result.items.length === 1 ? "" : "er"} hentet direkte fra databasen – kildebelagte data fra
+        Matvaretabellen, ikke eksempeldata.
+      </p>
 
       {result.items.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-gray-50 p-5 text-gray-700">
-          <p className="text-sm">Databasen er tilkoblet, men inneholder ingen ingredienser ennå.</p>
+        <div className="em-caveat">
+          <div>Databasen er tilkoblet, men inneholder ingen ingredienser ennå.</div>
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
@@ -126,26 +158,18 @@ async function LiveIngredientsSection() {
             <Card key={ingredient.id} title={ingredient.canonicalName}>
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm text-gray-500">
-                    {INGREDIENT_CATEGORY_LABELS_NB[ingredient.category]}
-                    {ingredient.densityGramPerMl ? ` · ${ingredient.densityGramPerMl} g/ml` : ""}
-                  </span>
-                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                  <CategoryLine ingredient={ingredient} />
+                  <span className={`em-chip em-chip--${STATUS_CHIP[ingredient.status]}`}>
                     {STATUS_LABELS_NB[ingredient.status]}
                   </span>
                 </div>
-                {ingredient.description ? (
-                  <p className="text-sm text-gray-700">{ingredient.description}</p>
-                ) : null}
+                {ingredient.description ? <p className="em-muted">{ingredient.description}</p> : null}
                 <NutritionPer100gTable nutrition={nutrition} />
                 <div className="flex items-center justify-between">
-                  <p className="text-xs text-gray-400">
+                  <span className="em-faint" style={{ fontSize: 12 }}>
                     Kilde: Matvaretabellen · {ingredient.evidenceIds.length} næringsbevis.
-                  </p>
-                  <Link
-                    href={`/ingredients/${ingredient.slug}`}
-                    className="text-xs font-medium text-emerald-700 hover:text-emerald-900"
-                  >
+                  </span>
+                  <Link href={`/ingredients/${ingredient.slug}`} className="em-linkbtn">
                     Se kilde og detaljer →
                   </Link>
                 </div>
@@ -162,12 +186,12 @@ async function LiveIngredientsSection() {
 function ExampleIngredientsSection() {
   return (
     <section className="space-y-4">
-      <header className="space-y-2">
-        <h2 className="text-2xl font-semibold">Eksempelingredienser</h2>
-        <p className="text-gray-600">
-          Fem eksempelingredienser. Skårene under er eksempeldata og ikke reelle vurderinger.
-        </p>
-      </header>
+      <div className="em-sechead">
+        <h2>Eksempelingredienser</h2>
+      </div>
+      <p className="em-muted">
+        Fem eksempelingredienser. Skårene under er eksempeldata og ikke reelle vurderinger.
+      </p>
 
       <div className="grid gap-6 md:grid-cols-2">
         {ingredients.map((ingredient) => {
@@ -183,19 +207,21 @@ function ExampleIngredientsSection() {
           return (
             <Card key={ingredient.id} title={ingredient.canonicalName}>
               <div className="space-y-3">
-                <p className="text-sm text-gray-500">
-                  {INGREDIENT_CATEGORY_LABELS_NB[ingredient.category]}
-                  {ingredient.densityGramPerMl ? ` · ${ingredient.densityGramPerMl} g/ml` : ""}
-                </p>
-                {ingredient.description ? (
-                  <p className="text-sm text-gray-700">{ingredient.description}</p>
-                ) : null}
+                <CategoryLine ingredient={ingredient} />
+                {ingredient.description ? <p className="em-muted">{ingredient.description}</p> : null}
                 {aliases.length > 0 ? (
-                  <p className="text-xs text-gray-500">
+                  <p className="em-faint" style={{ fontSize: 12 }}>
                     Alias: {aliases.map((alias) => alias.alias).join(", ")}
                   </p>
                 ) : null}
-                <div className="space-y-3 rounded-lg bg-gray-50 p-4">
+                <div
+                  className="space-y-3"
+                  style={{
+                    background: "var(--em-surface-sunken)",
+                    borderRadius: "var(--em-r-md)",
+                    padding: 14,
+                  }}
+                >
                   {scores.map((score) => (
                     <ScoreBar key={`${ingredient.id}-${score.dimension}`} score={score} />
                   ))}
@@ -213,8 +239,10 @@ export default function IngredientsPage() {
   return (
     <div className="space-y-12">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold">Ingredienser</h1>
-        <p className="text-gray-600">
+        <h1 className="em-display" style={{ fontSize: 30, fontWeight: 600, letterSpacing: "-0.02em" }}>
+          Ingredienser
+        </h1>
+        <p className="em-muted" style={{ maxWidth: "44em", lineHeight: 1.55 }}>
           Kildebelagte ingredienser fra databasen vises øverst. Eksempelingrediensene med
           eksempel-skårer vises under.
         </p>
