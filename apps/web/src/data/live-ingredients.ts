@@ -1,21 +1,33 @@
-// Server-side lesing av ingredienser fra den ekte Supabase-databasen.
+// Server-side lesing av ingredienser (med næringstall per 100 g) fra Supabase.
 //
-// VIKTIG: Denne modulen bruker service-role-klienten (omgår RLS) og skal ALDRI importeres fra en
-// klientkomponent ("use client"). Den importeres kun fra server-komponenter (sider uten "use client").
-// En defensiv guard kaster hvis den ved et uhell kjøres i nettleseren.
+// VIKTIG: Bruker service-role-klienten (omgår RLS) og skal ALDRI importeres fra en klientkomponent
+// ("use client"). Kun fra server-komponenter. Defensiv guard kaster ved bruk i nettleser.
 //
-// Når miljøvariablene ikke er satt (f.eks. lokalt eller i CI uten secrets), returneres `not_configured`
-// slik at siden viser en tydelig melding i stedet for å feile. Reelle feil fanges og rapporteres pent.
+// Når miljøvariablene ikke er satt (lokalt/CI uten secrets) returneres `not_configured` slik at siden
+// viser en tydelig melding i stedet for å feile. Reelle feil fanges og logges KUN server-side.
 
 import type { Ingredient } from "@etisk-mat/domain";
-import { createSupabaseServerClient, SupabaseIngredientRepository } from "@etisk-mat/repository";
+import {
+  createSupabaseEvidenceItemStore,
+  createSupabaseServerClient,
+  SupabaseIngredientRepository,
+} from "@etisk-mat/repository";
+
+/** Næringstall per 100 g for én ingrediens, nøklet på `EvidenceValueUnit` (f.eks. `g_protein`). */
+export type NutritionPer100g = Partial<Record<string, number>>;
+
+export interface LiveIngredientView {
+  ingredient: Ingredient;
+  /** Per-100g-verdier fra `health`-bevis (kcal/kJ + gram-makroer). Tom hvis ingen bevis. */
+  nutrition: NutritionPer100g;
+}
 
 export type LiveIngredientsResult =
   | { status: "not_configured" }
   | { status: "error" }
-  | { status: "ok"; ingredients: Ingredient[] };
+  | { status: "ok"; items: LiveIngredientView[] };
 
-/** Leser alle ingredienser fra databasen. Kaster aldri – returnerer en forklarende tilstand. */
+/** Leser ingredienser + per-100g-næringstall fra databasen. Kaster aldri – returnerer en tilstand. */
 export async function getLiveIngredients(): Promise<LiveIngredientsResult> {
   if (typeof window !== "undefined") {
     throw new Error("getLiveIngredients er kun server-side (service-role).");
@@ -30,15 +42,41 @@ export async function getLiveIngredients(): Promise<LiveIngredientsResult> {
 
   try {
     const client = createSupabaseServerClient();
-    const repository = SupabaseIngredientRepository.fromSupabaseClient(client);
-    const ingredients = await repository.list();
-    // Deterministisk visningsrekkefølge (norsk sortering på navn).
-    ingredients.sort((a, b) => a.canonicalName.localeCompare(b.canonicalName, "nb"));
-    return { status: "ok", ingredients };
+    const ingredients = await SupabaseIngredientRepository.fromSupabaseClient(client).list();
+    const nutritionBySubject = await readNutritionPer100g(client);
+
+    const items: LiveIngredientView[] = ingredients
+      .map((ingredient) => ({
+        ingredient,
+        nutrition: nutritionBySubject.get(ingredient.id) ?? {},
+      }))
+      // Deterministisk visningsrekkefølge (norsk sortering på navn).
+      .sort((a, b) => a.ingredient.canonicalName.localeCompare(b.ingredient.canonicalName, "nb"));
+
+    return { status: "ok", items };
   } catch (error) {
-    // Detaljen kan inneholde interne tabell-/RPC-navn (service-role) – logg den KUN server-side, og
+    // Detaljen kan inneholde interne tabell-/RPC-navn (service-role) – logg KUN server-side, og
     // returner en generisk tilstand slik at brukeren aldri ser implementasjonsdetaljer.
     console.error("Feil ved henting av ingredienser fra Supabase:", error);
     return { status: "error" };
   }
+}
+
+/**
+ * Henter alle næringsbevis i én spørring (unngår N+1) og bygger et oppslag
+ * `ingredientId → { value_unit → verdi }` for `health`-bevis oppgitt per 100 g.
+ */
+async function readNutritionPer100g(
+  client: ReturnType<typeof createSupabaseServerClient>,
+): Promise<Map<string, NutritionPer100g>> {
+  const rows = await createSupabaseEvidenceItemStore(client).selectAll();
+  const bySubject = new Map<string, NutritionPer100g>();
+  for (const row of rows) {
+    if (row.dimension !== "health" || row.value_basis !== "per_100g") continue;
+    if (row.subject_id === null || row.value_unit === null || row.value === null) continue;
+    const nutrition = bySubject.get(row.subject_id) ?? {};
+    nutrition[row.value_unit] = row.value;
+    bySubject.set(row.subject_id, nutrition);
+  }
+  return bySubject;
 }

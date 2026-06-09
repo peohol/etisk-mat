@@ -290,6 +290,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       en «Fra databasen»-seksjon øverst. Pen fallback (`not_configured`) når miljøet mangler nøkler (lokalt/
       CI), og fanget feiltilstand. `force-dynamic` for ferske lesninger. Test av fallback-kontrakten.
       Gjenstår: deploy (Vercel) så dataene vises på et publisert nettsted; live nærings-/oppskriftsvisning.
+- [x] **Deploy på Vercel + næringstall per 100 g fra databasen:** appen er publisert på Vercel (Root
+      Directory `apps/web`, miljøvariabler `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY`), og auto-deployer
+      ved hver push til `main`. `/ingredients` viser nå også **næringsinnhold per 100 g** (energi + gram-
+      makroer) for hver databaseingrediens, lest fra `health`-bevisene. `getLiveIngredients` henter alle
+      bevis i én spørring via `createSupabaseEvidenceItemStore(client).selectAll()` (ingen N+1) og bygger
+      `ingredientId → { value_unit → verdi }` for `per_100g`-bevis. Fallback/feilhåndtering uendret.
+      Verifisert med lint/typecheck/test + `next build`; live verifisert på den publiserte siden.
 
 ## Neste anbefalte oppgaver
 
