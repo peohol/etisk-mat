@@ -90,3 +90,7 @@ export type {
   RecipePublishabilityInput,
   RecipePublishabilityResult,
 } from "./recipePublishability";
+
+// Veiledet matlagingsmodus: deterministisk steg-bygger (recipe → RecipeStep[]). Se ADR 0026.
+export { buildGuidedSteps } from "./guidedSteps";
+export type { BuildGuidedStepsInput } from "./guidedSteps";
