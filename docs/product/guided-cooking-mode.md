@@ -93,6 +93,45 @@ Stegene er **agent-utledet** fra råoppskriften. Det betyr at de skal følge pla
 3. UI: presentasjonsmodus (ett steg om gangen), parallelle timere, avkryssing, skjerm-våken.
 4. Forbedringer: TTS/stemme, dødtid-forslag, porsjonsskalering, sensoriske signaler.
 
+## Oppskriftsstruktur: fire seksjoner (repo-eiers tilbakemelding 2026-06-09)
+
+Repo-eier ønsker at oppskrifter (og dermed veiledningen) struktureres i **fire seksjoner**, i denne
+rekkefølgen:
+
+1. **Ingredienser** – hva som skal finnes frem.
+2. **Utstyr** – hva man trenger (utledes av agenten; se forbedring 2). Brukeren kan **skjule** denne
+   for en mer tradisjonell oppskriftsvisning.
+3. **Forberedelser** – en punktliste over hvordan hver ingrediens skal prosesseres/klargjøres FØR selve
+   tilberedingen (mise en place: hakke, rive, måle opp, blande krydder i småskåler). Kan også **skjules**.
+4. **Tilbereding** – selve matlagingen med de allerede klargjorte ingrediensene.
+
+I veiledet modus blir flyten dermed: **finn frem matvarer → finn frem utstyr → klargjør ingrediensene
+(forberedelser) → tilbered retten.**
+
+### Kategoriserte avkryssingslister for «finn frem»
+
+«Ingredienser»- og «Utstyr»-stegene skal vises som **avkryssingslister**:
+
+- Brukeren krysser av én og én; avkrysset rad blir **delvis gjennomsiktig** så det er tydelig hva som
+  gjenstår.
+- Elementene **grupperes etter kategori** (alle kryddere sammen, alle grønnsaker sammen, alle oljer/
+  sauser sammen osv.) – de ligger gjerne samme sted på kjøkkenet, så man slipper å løpe frem og tilbake.
+
+### Avhengighet av agenten
+
+- **Utstyr** finnes ikke i datamodellen ennå og må **utledes av agenten** (egen, senere fase). Når det
+  finnes, listes utstyret med samme avkryssings-/kategorimønster.
+- **Pålitelig deling i Forberedelser vs. Tilbereding** krever at agenten forstår oppskriften (hvilke steg
+  som er klargjøring vs. varmebehandling). Den deterministiske `buildGuidedSteps` klassifiserer `kind`
+  heuristisk, men skal IKKE omrokere fritekst-steg på egen hånd (risiko for feil rekkefølge) – ekte
+  prep/tilbered-separasjon er en agent-oppgave.
+
+### Implementert så langt
+
+- Kategorisert avkryssingsliste for «Finn frem»-steget (ingredienser) i presentasjonsmodus. Resten
+  (utstyr-seksjon, forberedelser/tilbered-separasjon, skjul/vis-seksjoner) avhenger av agent-generering
+  og en utvidet `Recipe`/`RecipeStep`-modell.
+
 ## Bevisst utelatt nå
 
 Ingen implementering i denne omgang. Notatet finnes for at funksjonen skal håndteres på et naturlig

@@ -35,8 +35,8 @@ const rawRecipes = [
     steps: [
       "Visp eggene lett sammen.",
       "Varm rapsoljen i en panne på middels varme.",
-      "Tilsett revet gulrot og stek kort.",
-      "Hell i eggene og rør forsiktig til ønsket konsistens.",
+      "Tilsett revet gulrot og stek i 2 minutter.",
+      "Hell i eggene og rør forsiktig i 3 minutter til ønsket konsistens.",
     ],
     source: {
       id: "src-demo-eggerore",
@@ -63,8 +63,8 @@ const rawRecipes = [
     steps: [
       "Skyll de røde linsene godt.",
       "Varm rapsoljen i en kjele på middels varme.",
-      "Tilsett gulrot i terninger og surr et par minutter.",
-      "Tilsett linser og vann, og la det småkoke til alt er mørt.",
+      "Tilsett gulrot i terninger og surr i 3 minutter.",
+      "Tilsett linser og vann, og la det småkoke i 20 minutter til alt er mørt.",
     ],
     source: {
       id: "src-demo-linsegryte",
