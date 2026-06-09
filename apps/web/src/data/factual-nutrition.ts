@@ -1,0 +1,98 @@
+import type { EvidenceItem, Ingredient } from "@etisk-mat/domain";
+import { Recipe } from "@etisk-mat/domain";
+import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { estimateRecipeNutrientsPerServing } from "@etisk-mat/scoring";
+import type { RecipeNutrientsPerServing } from "@etisk-mat/scoring";
+
+// VIKTIG: Dette er en demo-oppskrift (eksempeldata), MEN næringstallene som vises er
+// FAKTABASERTE: de er hentet fra Matvaretabellen (en menneskelig godkjent kilde, kun for
+// ernæring) via den kontrollerte testimporten i `@etisk-mat/matvaretabellen`. Ingen tall er
+// oppdiktet. Per-porsjon-mengdene beregnes av `estimateRecipeNutrientsPerServing` fra
+// per-100g-bevisene, vektet etter masse og delt på antall porsjoner. Se ADR 0021/0023.
+
+const TIMESTAMP = "2026-06-09T00:00:00.000Z";
+
+/** Oppskriftsingrediens oppgitt i gram (kanonisk = visning, ingen tetthet/omregning nødvendig). */
+function gramLine(ingredientId: string, grams: number, note?: string) {
+  return {
+    ingredientId,
+    displayQuantity: grams,
+    displayUnit: "g" as const,
+    canonicalQuantity: grams,
+    canonicalUnit: "g" as const,
+    optional: false,
+    ...(note ? { note } : {}),
+  };
+}
+
+/**
+ * Demo-oppskrift som bruker de fire importerte Matvaretabellen-ingrediensene som inngår i en
+ * gryte. Mengdene er i gram slik at masse løses direkte (ingen tetthet kreves), og hver linje har
+ * kildebelagte næringsbevis. Selve oppskriften er `isExampleData: true` (konstruert demo).
+ */
+export const sourcedDemoRecipe: Recipe = Recipe.parse({
+  id: "recipe-mvt-linsegryte",
+  title: "Rød linsegryte med tofu og gulrot",
+  slug: "rod-linsegryte-tofu-gulrot-faktagrunnlag",
+  description:
+    "Demo-oppskrift der per-porsjon-næringsinnholdet er beregnet fra Matvaretabellen (godkjent " +
+    "kilde for ernæring). Selve oppskriften er eksempeldata; næringstallene er faktabaserte.",
+  servings: 4,
+  ingredients: [
+    gramLine("ing-mvt-rode-linser", 200, "tørre, skylles"),
+    gramLine("ing-mvt-gulrot", 150, "i terninger"),
+    gramLine("ing-mvt-tofu", 150, "i terninger"),
+    gramLine("ing-mvt-rapsolje", 15, "til steking"),
+  ],
+  steps: [
+    "Skyll de røde linsene godt.",
+    "Varm rapsoljen i en kjele på middels varme.",
+    "Tilsett gulrot i terninger og surr et par minutter.",
+    "Tilsett tofu i terninger og surr videre.",
+    "Tilsett linser og vann, og la det småkoke til alt er mørt.",
+  ],
+  source: {
+    id: "src-demo-mvt-linsegryte",
+    sourceType: "manual_entry",
+    title: "Eksempeloppskrift (intern demodata)",
+    retrievedAt: TIMESTAMP,
+    notes: "Eksempeldata – ikke en publisert oppskrift. Næringstall fra Matvaretabellen.",
+  },
+  tags: ["eksempel", "faktagrunnlag", "middag"],
+  isExampleData: true,
+  createdAt: TIMESTAMP,
+  updatedAt: TIMESTAMP,
+});
+
+/** Slå opp en importert ingrediens (med kildebasert metadata) på id. */
+const sourcedIngredientsById: ReadonlyMap<string, Ingredient> = new Map(
+  matvaretabellenImport.ingredients.map((ingredient) => [ingredient.id, ingredient]),
+);
+
+/** Grupper de importerte bevisene per ingrediens (subjektet bevisene gjelder). */
+const sourcedEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = (() => {
+  const byId = new Map<string, EvidenceItem[]>();
+  for (const evidence of matvaretabellenImport.evidence) {
+    if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
+    const list = byId.get(evidence.subjectId) ?? [];
+    list.push(evidence);
+    byId.set(evidence.subjectId, list);
+  }
+  return byId;
+})();
+
+/** Faktabaserte per-porsjon-næringsmengder for demo-oppskriften (beregnet fra kildedata). */
+export const sourcedNutritionPerServing: RecipeNutrientsPerServing =
+  estimateRecipeNutrientsPerServing({
+    recipe: sourcedDemoRecipe,
+    ingredientsById: sourcedIngredientsById,
+    evidenceByIngredientId: sourcedEvidenceByIngredientId,
+  });
+
+/** Visningsnavn for en importert ingrediens (faller tilbake til id om ukjent). */
+export function sourcedIngredientName(ingredientId: string): string {
+  return sourcedIngredientsById.get(ingredientId)?.canonicalName ?? ingredientId;
+}
+
+/** Kildemetadata bak næringstallene (samme kilde for alle bevisene i importen). */
+export const sourcedNutritionSource = matvaretabellenImport.evidence[0]?.source;
