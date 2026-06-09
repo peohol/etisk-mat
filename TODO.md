@@ -336,12 +336,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
         med «Vent til forrige timer er ferdig om mm:ss» mens en timer løper); avslutnings-hilsen i 2 s.
         Gjenstår fra ønskelisten: ekte PARALLELLE timere krever steg-metadata (parallell/avhengighet) –
         agent-oppgave.
+  - [x] **Opplesing (TTS) + lengre hilsen:** «🔊 Les opp»-bryter som leser gjeldende steg på norsk
+        (`SpeechSynthesis`, best-effort) håndfritt, leser nytt steg ved hvert bytte og stopper ved av/
+        avslutning. Avslutnings-hilsenen forlenget til 4 sekunder.
+  - [ ] Gjenstår: avkryssing/lagret framdrift for alle steg, dødtid-forslag under lange timere, og å
+        kjøre modusen på DB-oppskrifter (fase 3).
   - [ ] **Fire-seksjons oppskriftsstruktur (repo-eier-visjon):** Ingredienser, Utstyr, Forberedelser,
         Tilbereding – med skjul/vis for Utstyr og Forberedelser, og samme avkryssings-/kategorimønster for
         utstyr. Krever utstyrsutledning + pålitelig prep/tilbered-separasjon (agent-oppgave) og en utvidet
         modell. Se `docs/product/guided-cooking-mode.md`.
-  - [ ] Gjenstår ellers: avkryssing/lagret framdrift for alle steg, TTS/stemme, dødtid-forslag, og å kjøre
-        på DB-oppskrifter (fase 3).
 - [ ] **Naturlige/telte enheter uten tvungen masseomregning:** behold `stk` i visningen («3 egg», ikke
       «180 g egg»), og tillat telte ingredienser **uten** kjent kanonisk masse (f.eks. «frø fra 3
       kardemommekapsler»). Bygger på ADR 0006; krever en domeneendring (gjøre `canonicalQuantity` valgfri
