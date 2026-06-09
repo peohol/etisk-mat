@@ -316,7 +316,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
         (`kind`-vokabular, påkrevd `text`-fallback, `ingredientRefs` med valgfri mengde, `equipment`,
         valgfri parallell-`timer`, `dependsOn`, `sensoryCue`) + tester. Kun datakontrakt – ingen
         `Recipe`-kobling, persistens, agent-generering eller UI ennå.
-  - [ ] Fase 2 – agent-generering av steg (validert JSON, confidence, `ProvenanceRun`, review-status).
+  - [~] **Fase 2 – steg-bygger:** deterministisk `buildGuidedSteps(recipe, ingredientsById)` i
+        `@etisk-mat/scoring` som lager mise en place + ett strukturert steg per fritekst-linje, med
+        heuristisk `kind` og auto-gjenkjente timere («3 minutter»→180 s). Ren/testbar, ingen KI/nettverk.
+        Gjenstår: KI-agent-generering (validert JSON, confidence, `ProvenanceRun`, review-status) som
+        forfiner stegene – krever tilkobling til modellleverandør (egen, senere fase).
   - [ ] Fase 3 – kobling til `Recipe` + persistens (DB-migrasjon/mapping).
   - [ ] Fase 4 – presentasjonsmodus-UI (parallelle timere, avkryssing, skjerm-våken, TTS).
 - [ ] **Naturlige/telte enheter uten tvungen masseomregning:** behold `stk` i visningen («3 egg», ikke
