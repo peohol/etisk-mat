@@ -106,27 +106,39 @@ function FactualNutritionSection() {
               <div className="em-eyebrow">Næringsinnhold per porsjon</div>
               <span className="em-chip em-chip--data">Kildebelagt – Matvaretabellen</span>
             </div>
-            <div className="em-nutri">
-              {energy ? (
-                <div className="em-nutri__row">
-                  <span style={{ fontWeight: 600 }}>Energi</span>
-                  <span className="em-nutri__v">{energy}</span>
-                </div>
-              ) : null}
-              {NUTRIENT_ROWS.map((row) => {
-                const entry = nutrition.nutrientsPerServing[row.unit];
-                if (!entry) return null;
-                return (
-                  <div
-                    key={row.unit}
-                    className={`em-nutri__row${row.indent ? " em-nutri__row--indent" : ""}`}
-                  >
-                    <span style={row.indent ? undefined : { fontWeight: 600 }}>{row.label}</span>
-                    <span className="em-nutri__v">{grams(entry.gramsPerServing)}</span>
-                  </div>
-                );
-              })}
-            </div>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
+              <tbody>
+                {energy ? (
+                  <tr style={{ borderBottom: "1px solid var(--em-line)" }}>
+                    <td style={{ padding: "9px 0", fontWeight: 600 }}>Energi</td>
+                    <td className="em-mono" style={{ padding: "9px 0", textAlign: "right", fontWeight: 600 }}>
+                      {energy}
+                    </td>
+                  </tr>
+                ) : null}
+                {NUTRIENT_ROWS.map((row) => {
+                  const entry = nutrition.nutrientsPerServing[row.unit];
+                  if (!entry) return null;
+                  return (
+                    <tr key={row.unit} style={{ borderBottom: "1px solid var(--em-line)" }}>
+                      <td
+                        style={{
+                          padding: "9px 0",
+                          paddingLeft: row.indent ? 14 : 0,
+                          fontWeight: row.indent ? 400 : 600,
+                          color: row.indent ? "var(--em-ink-2)" : undefined,
+                        }}
+                      >
+                        {row.label}
+                      </td>
+                      <td className="em-mono" style={{ padding: "9px 0", textAlign: "right", fontWeight: 600 }}>
+                        {grams(entry.gramsPerServing)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
 
           <p className="em-faint" style={{ fontSize: 12, lineHeight: 1.5 }}>
