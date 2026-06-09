@@ -227,7 +227,9 @@ export function CookingMode({
     }
     const active = steps[current];
     if (active === undefined) return;
-    speakText(active.kind === "gather_ingredients" ? "Finn frem ingrediensene." : active.text);
+    // Les hele teksten – for «Finn frem»-steget inneholder den selve lista (mengder + ingredienser),
+    // som er nettopp det håndfri-modus trenger.
+    speakText(active.text);
     return () => cancelSpeech();
   }, [current, readAloud, finished, steps]);
 
