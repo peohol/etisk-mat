@@ -40,6 +40,7 @@
 
   font-family: var(--em-font-ui);
   color: var(--em-ink);
+  background: var(--em-bg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -109,6 +110,354 @@
 .em-chip--good {
   background: var(--em-good-soft);
   color: var(--em-good);
+}
+.em-chip--warn {
+  background: var(--em-warn-soft);
+  color: var(--em-warn-ink);
+}
+
+/* ── Komponentbibliotek (lift fra design/prototype/styles.css) ─────────────── */
+.em-card {
+  background: var(--em-surface);
+  border: 1px solid var(--em-line);
+  border-radius: var(--em-r-lg);
+}
+.em-card--pad {
+  padding: 18px;
+}
+.em-card__head {
+  padding: 16px 18px 0;
+}
+.em-card__body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.em-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.em-hero__title {
+  font-family: var(--em-font-display);
+  font-size: 38px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.em-hero__lede {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--em-ink-2);
+  max-width: 42em;
+}
+
+.em-sechead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.em-sechead h2 {
+  font-family: var(--em-font-display);
+  font-size: 24px;
+  letter-spacing: -0.01em;
+}
+.em-cardtitle {
+  font-family: var(--em-font-display);
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+.em-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.em-btn--primary {
+  background: var(--em-accent);
+  color: #fff;
+}
+.em-btn--primary:hover {
+  filter: brightness(1.06);
+}
+.em-btn--ghost {
+  background: var(--em-surface);
+  color: var(--em-ink);
+  border-color: var(--em-line-strong);
+}
+.em-btn--ghost:hover {
+  background: var(--em-surface-sunken);
+}
+.em-btn--sm {
+  height: 38px;
+  font-size: 13px;
+  padding: 0 14px;
+}
+.em-linkbtn {
+  background: none;
+  border: none;
+  color: var(--em-data-ink);
+  font-weight: 600;
+  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  text-decoration: none;
+}
+.em-linkbtn:hover {
+  color: var(--em-accent-ink);
+}
+
+/* Ingrediensliste-rad */
+.em-ingline {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--em-line);
+  font-size: 14.5px;
+}
+.em-ingline:last-child {
+  border-bottom: none;
+}
+.em-ingline__q {
+  font-family: var(--em-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-width: 70px;
+}
+.em-ingline__n {
+  flex: 1;
+}
+
+/* Næringstabell */
+.em-nutri {
+  display: flex;
+  flex-direction: column;
+}
+.em-nutri__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--em-line);
+  font-size: 13.5px;
+}
+.em-nutri__row:last-child {
+  border-bottom: none;
+}
+.em-nutri__row--indent {
+  padding-left: 14px;
+  color: var(--em-ink-2);
+}
+.em-nutri__v {
+  font-family: var(--em-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Skår-rad med stolpe */
+.em-scorerow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 10px;
+}
+.em-scorerow__label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.em-scorerow__band {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--em-ink-2);
+  white-space: nowrap;
+}
+.em-bar {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--em-surface-sunken);
+  position: relative;
+  overflow: hidden;
+}
+.em-bar__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--em-accent);
+}
+.em-bar--preliminary .em-bar__fill {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--em-accent) 0 4px,
+    color-mix(in srgb, var(--em-accent) 45%, #fff) 4px 8px
+  );
+  opacity: 0.8;
+}
+
+/* Confidence-måler */
+.em-conf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--em-ink-2);
+}
+.em-conf__bars {
+  display: inline-flex;
+  gap: 2px;
+  align-items: flex-end;
+}
+.em-conf__bars i {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--em-line-strong);
+  display: block;
+}
+.em-conf__bars i.on {
+  background: var(--em-data);
+}
+.em-conf__bars i:nth-child(1) {
+  height: 6px;
+}
+.em-conf__bars i:nth-child(2) {
+  height: 9px;
+}
+.em-conf__bars i:nth-child(3) {
+  height: 12px;
+}
+
+/* Forbehold / caveat */
+.em-caveat {
+  display: flex;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: var(--em-r-md);
+  background: var(--em-data-soft);
+  color: var(--em-data-ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.em-caveat--warn {
+  background: var(--em-warn-soft);
+  color: var(--em-warn-ink);
+}
+
+/* Eksempeldata-/info-banner */
+.em-databanner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--em-warn-soft);
+  color: var(--em-warn-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Kilderad / status-badge */
+.em-srcstatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.em-srcstatus--approved {
+  background: var(--em-good-soft);
+  color: var(--em-good);
+}
+.em-srcstatus--needs_review {
+  background: var(--em-warn-soft);
+  color: var(--em-warn-ink);
+}
+
+/* ── Global ramme (nettsted) ───────────────────────────────────────────────── */
+.em-sitebody {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.em-sitenav {
+  border-bottom: 1px solid var(--em-line);
+  background: color-mix(in srgb, var(--em-bg) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+.em-sitenav__inner {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.em-sitenav__brand {
+  font-family: var(--em-font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--em-ink);
+  text-decoration: none;
+}
+.em-sitenav__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 14px;
+}
+.em-sitenav__links a {
+  color: var(--em-ink-2);
+  text-decoration: none;
+}
+.em-sitenav__links a:hover {
+  color: var(--em-accent-ink);
+}
+.em-sitemain {
+  flex: 1;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+.em-sitefoot {
+  border-top: 1px solid var(--em-line);
+}
+.em-sitefoot__inner {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 24px 20px;
+  font-size: 13px;
+  color: var(--em-ink-3);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.em-sitefoot__inner a {
+  color: var(--em-ink-3);
+  text-decoration: none;
+}
+.em-sitefoot__inner a:hover {
+  color: var(--em-ink-2);
 }
 
 /* ── Veiledet matlaging (cook mode) — fokus-modus over resten av appen ─────── */
