@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import type { RecipeIngredient } from "@etisk-mat/domain";
 import { Card, ScoreBar } from "@etisk-mat/ui";
@@ -194,6 +195,13 @@ export default function RecipesPage() {
                   Kilde: {recipe.source.title}
                   {recipe.source.notes ? ` — ${recipe.source.notes}` : ""}
                 </p>
+
+                <Link
+                  href={`/recipes/${recipe.slug}/cook`}
+                  className="inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+                >
+                  ▶ Start veiledet matlaging
+                </Link>
               </div>
             </Card>
           );
