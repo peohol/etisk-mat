@@ -326,7 +326,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
         → Utstyr → Forberedelser → Tilbereding), kategorisert «finn frem», utstyrsutledning (inkl.
         mellomlagringsbeholdere), `recipeIngredientPosition`-referanser, timere og `confidence`/
         `needs_review`. Bygger kun tekst (ingen API-kall); klar når en modell senere kobles på.
-  - [ ] Fase 3 – kobling til `Recipe` + persistens (DB-migrasjon/mapping).
+  - [~] Fase 3 – kobling til `Recipe` + persistens. **Design klart (ADR 0027):** egen `recipe_steps`-
+        tabell (komposittnøkkel `(recipe_id, position)`, atomisk RPC, `jsonb` for refs/utstyr/dependsOn,
+        nullable `provenance_run_id`), eget `SupabaseRecipeStepRepository` (uendret `Recipe`-kontrakt),
+        pre-sjekk av `recipeIngredientPosition`, og ny `guided_step_generation` run-type. Implementasjon
+        gjenstår (migrasjon → mapping/repo → run-type → lese/skrive i app etter Design-sammenslåing).
   - [~] **Fase 4 – presentasjonsmodus-UI:** ny rute `/recipes/[slug]/cook` (server) bygger steg via
         `buildGuidedSteps` for eksempeloppskriftene og rendrer klient-komponenten `CookingMode`: ett steg
         om gangen (Forrige/Neste + framdrift), «Start timer» med **flere parallelle nedtellinger** i en
