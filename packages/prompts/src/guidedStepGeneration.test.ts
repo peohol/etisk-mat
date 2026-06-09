@@ -14,10 +14,15 @@ const ctx = {
 describe("guidedStepGenerationPrompt", () => {
   const prompt = guidedStepGenerationPrompt(ctx);
 
-  it("inkluderer versjon og at output skal være RecipeStep-JSON", () => {
+  it("inkluderer versjon og en eksplisitt konvolutt-utdata med steps/confidence/status", () => {
     expect(prompt).toContain(PROMPT_VERSIONS.guidedStepGeneration);
     expect(prompt).toContain("RecipeStep");
     expect(prompt).toContain("JSON");
+    expect(prompt).toContain('"steps"');
+    expect(prompt).toContain('"confidence"');
+    expect(prompt).toContain('"status"');
+    // confidence/status skal høre til konvolutten, ikke det enkelte steget.
+    expect(prompt).toContain("KONVOLUTTEN");
   });
 
   it("koder inn fire-faser-flyten og kategorisert finn frem", () => {
