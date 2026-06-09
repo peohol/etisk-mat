@@ -278,6 +278,18 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       Test (`factual-nutrition.test.ts`) verifiserer skjemavalidering, full massedekning, kjernedekning
       (salt = 0 g for rå råvarer er korrekt) og positivt protein/fiber. Ingen DB, ingen API-kall, ingen
       ny skåringsformel, ingen domeneendring. Verifisert med lint/typecheck/test + `next build`.
+- [x] **Live Supabase tatt i bruk (dev) + web leser fra databasen:** repo-eier satte opp et Supabase
+      **dev**-prosjekt, la `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY`/`SUPABASE_DB_URL` i GitHub-miljøet
+      `development`, og kjørte migrerings- og seed-workflowene (først dry-run, så ekte) via GitHub Actions.
+      Resultat i dev-DB: 11 migrasjoner, 1 kilde, 5 snapshots, 1 ProvenanceRun, **5 ingredienser**, 45
+      EvidenceItem, 45 AttributeProvenance (alle `needs_review`, `isExampleData: false`). NB: bruk
+      **Session pooler**-tilkoblingen for `SUPABASE_DB_URL` (IPv4) – direct connection er IPv6-only og
+      feiler fra GitHub-runnere. Web: `@etisk-mat/repository` lagt til som web-avhengighet +
+      `transpilePackages`; ny server-side `getLiveIngredients` (`apps/web/src/data/live-ingredients.ts`)
+      leser via `SupabaseIngredientRepository.list()` med service-role-klient, og `/ingredients` viser nå
+      en «Fra databasen»-seksjon øverst. Pen fallback (`not_configured`) når miljøet mangler nøkler (lokalt/
+      CI), og fanget feiltilstand. `force-dynamic` for ferske lesninger. Test av fallback-kontrakten.
+      Gjenstår: deploy (Vercel) så dataene vises på et publisert nettsted; live nærings-/oppskriftsvisning.
 
 ## Neste anbefalte oppgaver
 
