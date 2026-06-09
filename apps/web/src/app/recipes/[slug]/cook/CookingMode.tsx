@@ -106,23 +106,70 @@ function beep(): void {
   }
 }
 
+interface SavedProgress {
+  current: number;
+  gathered: number[];
+  completed: number[];
+}
+
 export function CookingMode({
+  recipeSlug,
   recipeTitle,
   steps,
   gatherGroups,
 }: {
+  recipeSlug: string;
   recipeTitle: string;
   steps: RecipeStep[];
   gatherGroups: GatherGroup[];
 }) {
   const router = useRouter();
+  const storageKey = `etisk-mat:cook:${recipeSlug}`;
   const [current, setCurrent] = useState(0);
   const [timers, setTimers] = useState<ActiveTimer[]>([]);
   const [gathered, setGathered] = useState<ReadonlySet<number>>(new Set());
+  const [completed, setCompleted] = useState<ReadonlySet<number>>(new Set());
   const [finished, setFinished] = useState(false);
   const [readAloud, setReadAloud] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const counter = useRef(0);
   const didAutoAdvance = useRef(false);
+
+  // Hent lagret framdrift (lokalt i nettleseren) ved oppstart, så man kan fortsette der man slapp.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) {
+        const saved = JSON.parse(raw) as Partial<SavedProgress>;
+        const maxIndex = steps.length - 1;
+        if (typeof saved.current === "number") {
+          setCurrent(Math.min(Math.max(0, saved.current), maxIndex));
+          if (saved.current > 0) didAutoAdvance.current = true;
+        }
+        if (Array.isArray(saved.gathered)) setGathered(new Set(saved.gathered));
+        if (Array.isArray(saved.completed)) setCompleted(new Set(saved.completed));
+      }
+    } catch {
+      // Ignorer ugyldig/utilgjengelig lagring.
+    }
+    setHydrated(true);
+    // Kjøres ved oppstart per oppskrift (storageKey er stabil for en gitt slug).
+  }, [storageKey, steps.length]);
+
+  // Lagre framdrift når den endres (etter hydrering, og ikke etter at retten er fullført).
+  useEffect(() => {
+    if (!hydrated || finished) return;
+    try {
+      const payload: SavedProgress = {
+        current,
+        gathered: [...gathered],
+        completed: [...completed],
+      };
+      window.localStorage.setItem(storageKey, JSON.stringify(payload));
+    } catch {
+      // Ignorer.
+    }
+  }, [hydrated, finished, current, gathered, completed, storageKey]);
 
   const totalGather = useMemo(
     () => gatherGroups.reduce((sum, group) => sum + group.items.length, 0),
@@ -134,14 +181,26 @@ export function CookingMode({
 
   const goPrev = useCallback(() => setCurrent((index) => Math.max(0, index - 1)), []);
   const goNext = useCallback(() => {
-    setCurrent((index) => {
-      if (index >= steps.length - 1) {
-        setFinished(true);
-        return index;
-      }
-      return index + 1;
+    setCompleted((prev) => {
+      const next = new Set(prev);
+      next.add(current);
+      return next;
     });
-  }, [steps.length]);
+    if (current >= steps.length - 1) setFinished(true);
+    else setCurrent(current + 1);
+  }, [current, steps.length]);
+
+  const resetProgress = useCallback(() => {
+    setCurrent(0);
+    setGathered(new Set());
+    setCompleted(new Set());
+    didAutoAdvance.current = false;
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      // Ignorer.
+    }
+  }, [storageKey]);
 
   // Teller ned alle løpende timere hvert sekund ut fra VEGGKLOKKEN (tar igjen ved bakgrunns-strupning).
   useEffect(() => {
@@ -243,12 +302,17 @@ export function CookingMode({
     return () => window.clearTimeout(id);
   }, [gathered, step, totalGather, goNext]);
 
-  // Vis avslutnings-hilsenen i 4 sekunder, og gå så tilbake til oppskriftene.
+  // Vis avslutnings-hilsenen i 4 sekunder, og gå så tilbake til oppskriftene. Nullstill lagret framdrift.
   useEffect(() => {
     if (!finished) return;
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      // Ignorer.
+    }
     const id = window.setTimeout(() => router.push("/recipes"), 4000);
     return () => window.clearTimeout(id);
-  }, [finished, router]);
+  }, [finished, router, storageKey]);
 
   const toggleGathered = useCallback((position: number) => {
     setGathered((prev) => {
@@ -311,18 +375,29 @@ export function CookingMode({
         </div>
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs text-gray-400">Tips: piltaster, mellomrom (neste) eller backspace (forrige).</p>
-          <button
-            type="button"
-            onClick={() => setReadAloud((on) => !on)}
-            aria-pressed={readAloud}
-            className={`flex-none rounded-lg border px-3 py-1 text-xs font-medium transition ${
-              readAloud
-                ? "border-emerald-500 bg-emerald-50 text-emerald-800"
-                : "border-gray-300 text-gray-600 hover:bg-gray-50"
-            }`}
-          >
-            🔊 Les opp: {readAloud ? "på" : "av"}
-          </button>
+          <div className="flex flex-none items-center gap-2">
+            {current > 0 || completed.size > 0 || gathered.size > 0 ? (
+              <button
+                type="button"
+                onClick={resetProgress}
+                className="rounded-lg border border-gray-300 px-3 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50"
+              >
+                Start på nytt
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setReadAloud((on) => !on)}
+              aria-pressed={readAloud}
+              className={`rounded-lg border px-3 py-1 text-xs font-medium transition ${
+                readAloud
+                  ? "border-emerald-500 bg-emerald-50 text-emerald-800"
+                  : "border-gray-300 text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              🔊 Les opp: {readAloud ? "på" : "av"}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -332,15 +407,22 @@ export function CookingMode({
           onClick={goPrev}
           className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-left hover:border-gray-300"
         >
-          <span className="text-xs font-medium text-gray-400">↑ Forrige</span>
+          <span className="text-xs font-medium text-gray-400">
+            ↑ Forrige{completed.has(current - 1) ? " · ✓ fullført" : ""}
+          </span>
           <span className="block truncate text-sm text-gray-600">{stepPreview(steps[current - 1])}</span>
         </button>
       ) : null}
 
       <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-        <span className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">
-          {KIND_LABELS_NB[step.kind]}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">
+            {KIND_LABELS_NB[step.kind]}
+          </span>
+          {completed.has(current) ? (
+            <span className="text-xs font-medium text-emerald-600">✓ Fullført</span>
+          ) : null}
+        </div>
 
         {step.kind === "gather_ingredients" && gatherGroups.length > 0 ? (
           <div className="space-y-4">

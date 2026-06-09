@@ -339,8 +339,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   - [x] **Opplesing (TTS) + lengre hilsen:** «🔊 Les opp»-bryter som leser gjeldende steg på norsk
         (`SpeechSynthesis`, best-effort) håndfritt, leser nytt steg ved hvert bytte og stopper ved av/
         avslutning. Avslutnings-hilsenen forlenget til 4 sekunder.
-  - [ ] Gjenstår: avkryssing/lagret framdrift for alle steg, dødtid-forslag under lange timere, og å
-        kjøre modusen på DB-oppskrifter (fase 3).
+  - [x] **Avkryssing + lagret framdrift:** framdrift (gjeldende steg, avkryssede ingredienser, fullførte
+        steg) lagres lokalt per oppskrift (`localStorage`), så man kan ta en pause og fortsette der man
+        slapp. Fullførte steg markeres «✓ Fullført» (også i Forrige-forhåndsvisningen). «Start på nytt»-
+        knapp nullstiller; framdriften ryddes ved fullføring.
+  - [ ] Gjenstår: dødtid-forslag under lange timere, og å kjøre modusen på DB-oppskrifter (fase 3).
   - [ ] **Fire-seksjons oppskriftsstruktur (repo-eier-visjon):** Ingredienser, Utstyr, Forberedelser,
         Tilbereding – med skjul/vis for Utstyr og Forberedelser, og samme avkryssings-/kategorimønster for
         utstyr. Krever utstyrsutledning + pålitelig prep/tilbered-separasjon (agent-oppgave) og en utvidet

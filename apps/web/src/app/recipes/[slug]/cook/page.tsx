@@ -50,5 +50,12 @@ export default async function CookPage({ params }: { params: Promise<{ slug: str
   const steps = buildGuidedSteps({ recipe, ingredientsById });
   const gatherGroups = buildGatherGroups(recipe);
 
-  return <CookingMode recipeTitle={recipe.title} steps={steps} gatherGroups={gatherGroups} />;
+  return (
+    <CookingMode
+      recipeSlug={recipe.slug}
+      recipeTitle={recipe.title}
+      steps={steps}
+      gatherGroups={gatherGroups}
+    />
+  );
 }
