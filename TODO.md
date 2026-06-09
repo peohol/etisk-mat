@@ -367,8 +367,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
         `CookingMode.tsx` reskinnet med `.emd-cook*`-klasser, linje-ikoner og chip-toner per steg-type,
         som en fokus-modus (fast overlay over global nav). **All logikk uendret.** Designreferansene fra
         handoffen ligger i `design/` (README + prototype + skjermbilder). Fonter (Source Serif 4, Hanken
-        Grotesk, IBM Plex Mono) lastes via `@import`. Gjenstår: reskinne øvrige flater (oppskrifter,
-        ingredienser, næringspaneler, hjem, global nav) til samme tokens.
+        Grotesk, IBM Plex Mono) lastes via `@import`.
+  - [x] **Reskin av øvrige brukerflater til designsystemet (4 PR-er):** komponent-CSS app-bredt + global
+        ramme (nav/banner/footer/bakgrunn) + forside; delte UI-komponenter (`Card`/`ScoreBar`/
+        `ExampleDataBadge`) + oppskriftssiden; ingredienser + ingrediensdetalj; metode + om. Varme
+        nøytraler + leire + serif overalt; tabell-semantikk bevart. Admin/dev-sider beholder gammel stil.
   - [ ] Gjenstår: dødtid-forslag under lange timere, og å kjøre modusen på DB-oppskrifter (fase 3).
   - [ ] **Fire-seksjons oppskriftsstruktur (repo-eier-visjon):** Ingredienser, Utstyr, Forberedelser,
         Tilbereding – med skjul/vis for Utstyr og Forberedelser, og samme avkryssings-/kategorimønster for
