@@ -297,6 +297,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       bevis i én spørring via `createSupabaseEvidenceItemStore(client).selectAll()` (ingen N+1) og bygger
       `ingredientId → { value_unit → verdi }` for `per_100g`-bevis. Fallback/feilhåndtering uendret.
       Verifisert med lint/typecheck/test + `next build`; live verifisert på den publiserte siden.
+- [x] **Ingrediensdetaljside med provenance (`/ingredients/[slug]`):** ny dynamisk side som leser én
+      ingrediens (på `slug`) fra databasen med ALLE per-100g `health`-bevisene, og viser hver
+      næringsverdi med kilde-påstand, **confidence** og kildenotat (Matvaretabellen-kildekode) i en
+      tabell. `getLiveIngredientDetail(slug)` (`not_configured`/`not_found`/`error`/`ok`), polymorf-
+      filter (`subject_type = ingredient`), visningsrekkefølge energi→makroer. Listekortene lenker til
+      detaljsiden. Gjør «forklarbar og sporbar»-løftet konkret på ingrediensnivå. Verifisert med
+      lint/typecheck/test (inkl. detaljens not_configured-kontrakt) + `next build`.
 
 ## Neste anbefalte oppgaver
 
