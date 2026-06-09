@@ -62,6 +62,29 @@ function stepPreview(step: RecipeStep | undefined): string {
   return text.length <= 70 ? text : `${text.slice(0, 69).trimEnd()}…`;
 }
 
+/** Leser opp en tekst på norsk (best-effort; gjør ingenting uten tale-API). */
+function speakText(text: string): void {
+  try {
+    const synth = window.speechSynthesis;
+    if (!synth) return;
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "nb-NO";
+    synth.speak(utterance);
+  } catch {
+    // Tale ikke tilgjengelig – stille degradering.
+  }
+}
+
+/** Stopper pågående opplesing. */
+function cancelSpeech(): void {
+  try {
+    window.speechSynthesis?.cancel();
+  } catch {
+    // Ignorer.
+  }
+}
+
 /** Kort pip når en timer er ferdig (best-effort; feiler stille uten lyd-API). */
 function beep(): void {
   try {
@@ -97,6 +120,7 @@ export function CookingMode({
   const [timers, setTimers] = useState<ActiveTimer[]>([]);
   const [gathered, setGathered] = useState<ReadonlySet<number>>(new Set());
   const [finished, setFinished] = useState(false);
+  const [readAloud, setReadAloud] = useState(false);
   const counter = useRef(0);
   const didAutoAdvance = useRef(false);
 
@@ -195,6 +219,18 @@ export function CookingMode({
     };
   }, []);
 
+  // Les opp gjeldende steg når opplesing er på (og ved hvert stegbytte). Stopper ved av/avslutning.
+  useEffect(() => {
+    if (!readAloud || finished) {
+      cancelSpeech();
+      return;
+    }
+    const active = steps[current];
+    if (active === undefined) return;
+    speakText(active.kind === "gather_ingredients" ? "Finn frem ingrediensene." : active.text);
+    return () => cancelSpeech();
+  }, [current, readAloud, finished, steps]);
+
   // Gå automatisk videre i det øyeblikket ALT som skal finnes frem er krysset av (kun én gang).
   useEffect(() => {
     if (didAutoAdvance.current) return;
@@ -205,10 +241,10 @@ export function CookingMode({
     return () => window.clearTimeout(id);
   }, [gathered, step, totalGather, goNext]);
 
-  // Vis avslutnings-hilsenen i 2 sekunder, og gå så tilbake til oppskriftene.
+  // Vis avslutnings-hilsenen i 4 sekunder, og gå så tilbake til oppskriftene.
   useEffect(() => {
     if (!finished) return;
-    const id = window.setTimeout(() => router.push("/recipes"), 2000);
+    const id = window.setTimeout(() => router.push("/recipes"), 4000);
     return () => window.clearTimeout(id);
   }, [finished, router]);
 
@@ -271,7 +307,21 @@ export function CookingMode({
         <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
           <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${progress}%` }} />
         </div>
-        <p className="text-xs text-gray-400">Tips: bruk piltaster, mellomrom (neste) eller backspace (forrige).</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs text-gray-400">Tips: piltaster, mellomrom (neste) eller backspace (forrige).</p>
+          <button
+            type="button"
+            onClick={() => setReadAloud((on) => !on)}
+            aria-pressed={readAloud}
+            className={`flex-none rounded-lg border px-3 py-1 text-xs font-medium transition ${
+              readAloud
+                ? "border-emerald-500 bg-emerald-50 text-emerald-800"
+                : "border-gray-300 text-gray-600 hover:bg-gray-50"
+            }`}
+          >
+            🔊 Les opp: {readAloud ? "på" : "av"}
+          </button>
+        </div>
       </header>
 
       {current > 0 ? (
