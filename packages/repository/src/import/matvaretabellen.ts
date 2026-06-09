@@ -273,7 +273,9 @@ export async function persistMatvaretabellenImport(
   if (provenanceRun === undefined) {
     caveats.push("Ingen ProvenanceRun oppgitt – importen spores ikke som én kjøring.");
   }
-  caveats.push("Live Supabase er ikke koblet til; skriving går mot de oppgitte repository-portene (in-memory i test).");
+  caveats.push(
+    "Skriving går mot de oppgitte repository-portene (in-memory i enhetstest, Supabase-repos i dev-seed/integrasjonstest).",
+  );
   caveats.push("Ingrediensene forblir needs_review – ingen publisering.");
 
   return {
