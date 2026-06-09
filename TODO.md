@@ -352,6 +352,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
         steg) lagres lokalt per oppskrift (`localStorage`), så man kan ta en pause og fortsette der man
         slapp. Fullførte steg markeres «✓ Fullført» (også i Forrige-forhåndsvisningen). «Start på nytt»-
         knapp nullstiller; framdriften ryddes ved fullføring.
+  - [x] **Designsystem-reskin av matlagingsmodusen (Claude Design-handoff):** cook-modusen følger nå
+        Etisk Mat-designsystemet (varme nøytraler + leire, serif-display, egne tokens) i stedet for den
+        generiske emerald/gray-Tailwind-paletten. Tokens + cook-stiler + responsiv variant i `globals.css`;
+        `CookingMode.tsx` reskinnet med `.emd-cook*`-klasser, linje-ikoner og chip-toner per steg-type,
+        som en fokus-modus (fast overlay over global nav). **All logikk uendret.** Designreferansene fra
+        handoffen ligger i `design/` (README + prototype + skjermbilder). Fonter (Source Serif 4, Hanken
+        Grotesk, IBM Plex Mono) lastes via `@import`. Gjenstår: reskinne øvrige flater (oppskrifter,
+        ingredienser, næringspaneler, hjem, global nav) til samme tokens.
   - [ ] Gjenstår: dødtid-forslag under lange timere, og å kjøre modusen på DB-oppskrifter (fase 3).
   - [ ] **Fire-seksjons oppskriftsstruktur (repo-eier-visjon):** Ingredienser, Utstyr, Forberedelser,
         Tilbereding – med skjul/vis for Utstyr og Forberedelser, og samme avkryssings-/kategorimønster for
