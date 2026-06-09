@@ -24,6 +24,86 @@ const KIND_LABELS_NB: Record<StepKind, string> = {
 
 const BLESSING = "Måtte denne maten gi deg energi til å gjøre noe godt for andre og deg selv🙏";
 
+/** Visuell tone for steg-type-chip (designsystemet: data/accent/good/neutral). */
+const KIND_CHIP: Record<StepKind, "neutral" | "data" | "accent" | "good"> = {
+  preheat: "accent",
+  gather_ingredients: "data",
+  gather_equipment: "data",
+  prep: "neutral",
+  measure: "neutral",
+  combine: "neutral",
+  cook: "accent",
+  bake: "accent",
+  wait: "neutral",
+  rest: "neutral",
+  serve: "good",
+  note: "neutral",
+};
+
+type IconName = "close" | "check" | "clock" | "sound" | "swap" | "flask" | "info";
+
+/** Enkle linje-ikoner (designsystemet bruker linjeikoner, ikke emoji). */
+function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {name === "close" && <path d="M6 6l12 12M18 6L6 18" />}
+      {name === "check" && <path d="M5 12.5l4.5 4.5L19 7.5" />}
+      {name === "clock" && (
+        <>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 7.6V12l3 1.9" />
+        </>
+      )}
+      {name === "sound" && (
+        <>
+          <path d="M5 9.5h2.6L12 6v12l-4.4-3.5H5z" />
+          <path d="M15.6 9.4a4 4 0 010 5.2" />
+        </>
+      )}
+      {name === "swap" && (
+        <>
+          <path d="M4.6 12a7.4 7.4 0 0112.7-5.1" />
+          <path d="M17.6 4v3.4h-3.4" />
+          <path d="M19.4 12a7.4 7.4 0 01-12.7 5.1" />
+          <path d="M6.4 20v-3.4h3.4" />
+        </>
+      )}
+      {name === "flask" && (
+        <>
+          <path d="M9 3h6" />
+          <path d="M10 3v5.6L5.6 17a2 2 0 001.8 3h9.2a2 2 0 001.8-3L14 8.6V3" />
+        </>
+      )}
+      {name === "info" && (
+        <>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 11v5" />
+          <path d="M12 8h.01" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** Brandmerke (leire-blad) til avslutnings-hilsenen. */
+function BrandMark({ size = 40 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+      <path d="M26 4C13 4 6 12 6 26c12 0 20-8 20-22z" />
+    </svg>
+  );
+}
+
 export interface GatherItem {
   /** Ingredienslinjens posisjon i oppskriften (stabil nøkkel for avkryssing). */
   position: number;
@@ -346,205 +426,197 @@ export function CookingMode({
 
   if (finished) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <p className="max-w-xl text-center text-2xl font-medium leading-relaxed text-gray-900">{BLESSING}</p>
+      <div className="em-app emd-cook-screen">
+        <div className="emd-cook">
+          <div className="emd-cook__blessing">
+            <span className="emd-cook__blessingmark">
+              <BrandMark size={40} />
+            </span>
+            <p className="emd-cook__blessingtext em-display">{BLESSING}</p>
+            <p className="em-faint" style={{ fontSize: 13 }}>
+              Tar deg tilbake til oppskriftene …
+            </p>
+          </div>
+        </div>
       </div>
     );
   }
 
   if (step === undefined) {
-    return <p className="text-gray-600">Ingen steg å vise.</p>;
+    return (
+      <div className="em-app emd-cook-screen">
+        <div className="emd-cook">
+          <div className="emd-cook__main">
+            <p className="em-muted">Ingen steg å vise.</p>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const isLast = current === lastIndex;
   const progress = Math.round(((current + 1) / steps.length) * 100);
   const runningTimer = timers.find((timer) => !timer.done);
+  const showChecklist = step.kind === "gather_ingredients" && gatherGroups.length > 0;
 
   return (
-    <div className="space-y-4 pb-28">
-      <header className="space-y-2">
-        <Link href="/recipes" className="text-sm text-gray-500 hover:text-gray-800">
-          ← Avslutt veiledning
-        </Link>
-        <h1 className="text-2xl font-bold">{recipeTitle}</h1>
-        <p className="text-sm text-gray-500">
-          Steg {current + 1} av {steps.length}
-        </p>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
-          <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${progress}%` }} />
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs text-gray-400">Tips: piltaster, mellomrom (neste) eller backspace (forrige).</p>
-          <div className="flex flex-none items-center gap-2">
-            {current > 0 || completed.size > 0 || gathered.size > 0 ? (
-              <button
-                type="button"
-                onClick={resetProgress}
-                className="rounded-lg border border-gray-300 px-3 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50"
-              >
-                Start på nytt
-              </button>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => setReadAloud((on) => !on)}
-              aria-pressed={readAloud}
-              className={`rounded-lg border px-3 py-1 text-xs font-medium transition ${
-                readAloud
-                  ? "border-emerald-500 bg-emerald-50 text-emerald-800"
-                  : "border-gray-300 text-gray-600 hover:bg-gray-50"
-              }`}
-            >
-              🔊 Les opp: {readAloud ? "på" : "av"}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {current > 0 ? (
-        <button
-          type="button"
-          onClick={goPrev}
-          className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-left hover:border-gray-300"
-        >
-          <span className="text-xs font-medium text-gray-400">
-            ↑ Forrige{completed.has(current - 1) ? " · ✓ fullført" : ""}
-          </span>
-          <span className="block truncate text-sm text-gray-600">{stepPreview(steps[current - 1])}</span>
-        </button>
-      ) : null}
-
-      <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-        <div className="flex items-center gap-2">
-          <span className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">
-            {KIND_LABELS_NB[step.kind]}
-          </span>
-          {completed.has(current) ? (
-            <span className="text-xs font-medium text-emerald-600">✓ Fullført</span>
-          ) : null}
-        </div>
-
-        {step.kind === "gather_ingredients" && gatherGroups.length > 0 ? (
-          <div className="space-y-4">
-            <p className="text-xl leading-relaxed text-gray-900">Finn frem følgende – kryss av etter hvert:</p>
-            {gatherGroups.map((group) => (
-              <div key={group.categoryLabel} className="space-y-1.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  {group.categoryLabel}
-                </h3>
-                <ul className="space-y-1.5">
-                  {group.items.map((item) => {
-                    const checked = gathered.has(item.position);
-                    return (
-                      <li key={item.position}>
-                        <button
-                          type="button"
-                          onClick={() => toggleGathered(item.position)}
-                          aria-pressed={checked}
-                          className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left transition ${
-                            checked
-                              ? "border-gray-200 bg-gray-50 opacity-50"
-                              : "border-gray-300 bg-white hover:border-emerald-400"
-                          }`}
-                        >
-                          <span
-                            className={`flex h-5 w-5 flex-none items-center justify-center rounded border text-xs ${
-                              checked
-                                ? "border-emerald-500 bg-emerald-500 text-white"
-                                : "border-gray-400 text-transparent"
-                            }`}
-                          >
-                            ✓
-                          </span>
-                          <span className={`text-gray-900 ${checked ? "line-through" : ""}`}>
-                            <span className="font-medium">{item.quantity}</span> {lowerFirst(item.name)}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-xl leading-relaxed text-gray-900">{step.text}</p>
-        )}
-
-        {step.equipment.length > 0 ? (
-          <p className="text-sm text-gray-600">Utstyr: {step.equipment.join(", ")}</p>
-        ) : null}
-        {step.sensoryCue ? (
-          <p className="text-sm italic text-gray-600">Tegn på at det er klart: {step.sensoryCue}</p>
-        ) : null}
-
-        {step.timer ? (
-          runningTimer ? (
-            <button
-              type="button"
-              disabled
-              className="cursor-not-allowed rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-500"
-            >
-              Vent til forrige timer er ferdig om {formatClock(runningTimer.remaining)}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => startTimer(step)}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
-            >
-              Start timer ({formatClock(step.timer.durationSeconds)})
-            </button>
-          )
-        ) : null}
-      </section>
-
-      {isLast ? (
-        <button
-          type="button"
-          onClick={() => setFinished(true)}
-          className="w-full rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-medium text-white hover:bg-emerald-700"
-        >
-          Ferdig 🎉
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={goNext}
-          className="w-full rounded-xl bg-gray-900 px-4 py-2 text-left text-white hover:bg-gray-700"
-        >
-          <span className="text-xs font-medium text-gray-300">↓ Neste</span>
-          <span className="block truncate text-sm">{stepPreview(steps[current + 1])}</span>
-        </button>
-      )}
-
-      {timers.length > 0 ? (
-        <div className="fixed inset-x-0 bottom-0 border-t border-gray-200 bg-white/95 p-3 backdrop-blur">
-          <div className="mx-auto flex max-w-3xl flex-wrap gap-2">
-            {timers.map((timer) => (
-              <div
-                key={timer.key}
-                className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${
-                  timer.done
-                    ? "border-amber-300 bg-amber-50 text-amber-900"
-                    : "border-emerald-200 bg-emerald-50 text-emerald-900"
-                }`}
-              >
-                <span className="font-medium">{timer.label}</span>
-                <span className="tabular-nums">{timer.done ? "Ferdig!" : formatClock(timer.remaining)}</span>
+    <div className="em-app emd-cook-screen">
+      <div className="emd-cook">
+        <div className="emd-cook__main">
+          <header className="emd-cook__head">
+            <div className="emd-cook__bar">
+              <Link href="/recipes" className="emd-cook__exit">
+                <Icon name="close" size={14} /> Avslutt veiledning
+              </Link>
+              <div className="emd-cook__controls">
+                {current > 0 || completed.size > 0 || gathered.size > 0 ? (
+                  <button type="button" className="emd-cook__ctrl" onClick={resetProgress}>
+                    <Icon name="swap" size={13} /> Start på nytt
+                  </button>
+                ) : null}
                 <button
                   type="button"
-                  onClick={() => dismissTimer(timer.key)}
-                  className="text-gray-400 hover:text-gray-700"
-                  aria-label="Lukk timer"
+                  className={`emd-cook__ctrl${readAloud ? " is-on" : ""}`}
+                  aria-pressed={readAloud}
+                  onClick={() => setReadAloud((on) => !on)}
                 >
-                  ✕
+                  <Icon name="sound" size={14} /> Les opp · {readAloud ? "på" : "av"}
                 </button>
               </div>
-            ))}
-          </div>
+            </div>
+            <h1 className="emd-cook__title em-display">{recipeTitle}</h1>
+            <div className="emd-cook__progresshead">
+              <span className="em-eyebrow">
+                Steg {current + 1} av {steps.length}
+              </span>
+              <span className="em-faint" style={{ fontSize: 12 }}>
+                {progress}%
+              </span>
+            </div>
+            <div className="emd-cook__progress">
+              <span style={{ width: `${progress}%` }} />
+            </div>
+            <p className="em-faint emd-cook__tips">
+              Tips: piltaster, mellomrom (neste) eller backspace (forrige).
+            </p>
+          </header>
+
+          {current > 0 ? (
+            <button type="button" className="emd-cook__prev" onClick={goPrev}>
+              <span className="em-eyebrow">
+                ↑ Forrige{completed.has(current - 1) ? " · ✓ fullført" : ""}
+              </span>
+              <span className="emd-cook__prevtext">{stepPreview(steps[current - 1])}</span>
+            </button>
+          ) : null}
+
+          <section className="emd-cook__stepcard">
+            <div className="emd-cook__steptop">
+              <span className={`em-chip em-chip--${KIND_CHIP[step.kind]}`}>{KIND_LABELS_NB[step.kind]}</span>
+              {completed.has(current) ? (
+                <span className="emd-cook__done">
+                  <Icon name="check" size={13} /> Fullført
+                </span>
+              ) : null}
+            </div>
+
+            {showChecklist ? (
+              <div className="emd-gather">
+                <p className="emd-cook__steptext em-display">Finn frem — kryss av etter hvert.</p>
+                {gatherGroups.map((group) => (
+                  <div className="emd-gather__group" key={group.categoryLabel}>
+                    <div className="em-eyebrow">{group.categoryLabel}</div>
+                    <ul className="emd-gather__list">
+                      {group.items.map((item) => {
+                        const checked = gathered.has(item.position);
+                        return (
+                          <li key={item.position}>
+                            <button
+                              type="button"
+                              className={`emd-gather__item${checked ? " is-checked" : ""}`}
+                              aria-pressed={checked}
+                              onClick={() => toggleGathered(item.position)}
+                            >
+                              <span className="emd-gather__box">
+                                {checked ? <Icon name="check" size={13} /> : null}
+                              </span>
+                              <span className="emd-gather__label">
+                                <span className="em-mono emd-gather__qty">{item.quantity}</span>{" "}
+                                {lowerFirst(item.name)}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="emd-cook__steptext em-display">{step.text}</p>
+            )}
+
+            {step.equipment.length > 0 ? (
+              <p className="emd-cook__meta">
+                <Icon name="flask" size={14} /> Utstyr: {step.equipment.join(", ")}
+              </p>
+            ) : null}
+            {step.sensoryCue ? (
+              <p className="emd-cook__cue">
+                <Icon name="info" size={14} /> Tegn på at det er klart: {step.sensoryCue}
+              </p>
+            ) : null}
+
+            {step.timer ? (
+              runningTimer ? (
+                <button type="button" className="emd-cook__timerbtn is-disabled" disabled>
+                  <Icon name="clock" size={15} /> Vent til forrige timer er ferdig om{" "}
+                  {formatClock(runningTimer.remaining)}
+                </button>
+              ) : (
+                <button type="button" className="emd-cook__timerbtn" onClick={() => startTimer(step)}>
+                  <Icon name="clock" size={15} /> Start timer ({formatClock(step.timer.durationSeconds)})
+                </button>
+              )
+            ) : null}
+          </section>
+
+          {isLast ? (
+            <button type="button" className="emd-cook__finish" onClick={() => setFinished(true)}>
+              <Icon name="check" size={17} /> Ferdig
+            </button>
+          ) : (
+            <button type="button" className="emd-cook__next" onClick={goNext}>
+              <span className="emd-cook__nexteyebrow">↓ Neste</span>
+              <span className="emd-cook__nexttext">{stepPreview(steps[current + 1])}</span>
+            </button>
+          )}
         </div>
-      ) : null}
+
+        {timers.length > 0 ? (
+          <div className="emd-cook__timers">
+            <div className="emd-cook__timersinner">
+              {timers.map((timer) => (
+                <div key={timer.key} className={`emd-timerchip${timer.done ? " is-done" : ""}`}>
+                  <Icon name="clock" size={14} />
+                  <span className="emd-timerchip__label">{timer.label}</span>
+                  <span className="em-mono emd-timerchip__clock">
+                    {timer.done ? "Ferdig!" : formatClock(timer.remaining)}
+                  </span>
+                  <button
+                    type="button"
+                    className="emd-timerchip__x"
+                    aria-label="Lukk timer"
+                    onClick={() => dismissTimer(timer.key)}
+                  >
+                    <Icon name="close" size={12} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

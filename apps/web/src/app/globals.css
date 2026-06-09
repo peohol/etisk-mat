@@ -1,3 +1,603 @@
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Etisk Mat – designsystem (tokens + komponentstiler). Lift fra design/.
+   Tokens defineres på .em-app slik at flater kan velges inn i designsystemet.
+   ────────────────────────────────────────────────────────────────────────── */
+.em-app {
+  --em-bg: #f1ece2;
+  --em-surface: #ffffff;
+  --em-surface-2: #faf6ee;
+  --em-surface-sunken: #f3eee4;
+  --em-ink: #292420;
+  --em-ink-2: #6b6254;
+  --em-ink-3: #9a9080;
+  --em-line: #e8e1d3;
+  --em-line-strong: #dad0bd;
+  --em-accent: #b0673e;
+  --em-accent-ink: #8c4e2c;
+  --em-accent-soft: #f1e2d5;
+  --em-data: #426079;
+  --em-data-ink: #324c61;
+  --em-data-soft: #e4ebf0;
+  --em-warn-ink: #8a5e1a;
+  --em-warn-soft: #f6ead2;
+  --em-good: #4f6f5e;
+  --em-good-soft: #e3ece5;
+
+  --em-font-display: "Source Serif 4", Georgia, serif;
+  --em-font-ui: "Hanken Grotesk", system-ui, sans-serif;
+  --em-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --em-r-sm: 8px;
+  --em-r-md: 12px;
+  --em-r-lg: 18px;
+  --em-r-xl: 26px;
+
+  font-family: var(--em-font-ui);
+  color: var(--em-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.em-app h1,
+.em-app h2,
+.em-app h3,
+.em-app h4 {
+  margin: 0;
+  font-weight: 600;
+}
+.em-app p {
+  margin: 0;
+}
+.em-app button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.em-display {
+  font-family: var(--em-font-display);
+  letter-spacing: -0.01em;
+}
+.em-mono {
+  font-family: var(--em-font-mono);
+}
+.em-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--em-ink-3);
+}
+.em-faint {
+  color: var(--em-ink-3);
+}
+.em-muted {
+  color: var(--em-ink-2);
+}
+
+/* Type-chip (StepKind). Tone-klasser: --data / --accent / --good / --neutral */
+.em-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.em-chip--neutral {
+  background: var(--em-surface-sunken);
+  color: var(--em-ink-2);
+  border-color: var(--em-line);
+}
+.em-chip--data {
+  background: var(--em-data-soft);
+  color: var(--em-data-ink);
+}
+.em-chip--accent {
+  background: var(--em-accent-soft);
+  color: var(--em-accent-ink);
+}
+.em-chip--good {
+  background: var(--em-good-soft);
+  color: var(--em-good);
+}
+
+/* ── Veiledet matlaging (cook mode) — fokus-modus over resten av appen ─────── */
+.emd-cook-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow-y: auto;
+  background: var(--em-bg);
+}
+.emd-cook {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 30px 28px 150px;
+}
+.emd-cook__main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.emd-cook__head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.emd-cook__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.emd-cook__exit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--em-ink-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.emd-cook__exit:hover {
+  color: var(--em-accent-ink);
+}
+.emd-cook__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.emd-cook__ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--em-line-strong);
+  background: var(--em-surface);
+  color: var(--em-ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.emd-cook__ctrl:hover {
+  background: var(--em-surface-sunken);
+  color: var(--em-ink);
+}
+.emd-cook__ctrl.is-on {
+  background: var(--em-accent-soft);
+  border-color: transparent;
+  color: var(--em-accent-ink);
+}
+.emd-cook__title {
+  font-family: var(--em-font-display);
+  letter-spacing: -0.02em;
+  font-size: 30px;
+  line-height: 1.1;
+  margin-top: 2px;
+}
+.emd-cook__progresshead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.emd-cook__progresshead .em-eyebrow {
+  white-space: nowrap;
+}
+.emd-cook__progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--em-surface-sunken);
+  overflow: hidden;
+}
+.emd-cook__progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--em-accent);
+  transition: width 0.35s ease;
+}
+.emd-cook__tips {
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+
+.emd-cook__prev {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  text-align: left;
+  background: var(--em-surface-2);
+  border: 1px solid var(--em-line);
+  border-radius: var(--em-r-md);
+  padding: 11px 16px;
+  color: var(--em-ink-2);
+}
+.emd-cook__prev:hover {
+  border-color: var(--em-line-strong);
+  background: var(--em-surface-sunken);
+}
+.emd-cook__prevtext {
+  font-size: 13.5px;
+  color: var(--em-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.emd-cook__stepcard {
+  background: var(--em-surface);
+  border: 1px solid var(--em-line);
+  border-radius: var(--em-r-xl);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 0 12px 36px rgba(40, 32, 22, 0.06);
+}
+.emd-cook__steptop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.emd-cook__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--em-good);
+}
+.emd-cook__steptext {
+  font-family: var(--em-font-display);
+  letter-spacing: -0.01em;
+  font-size: 27px;
+  line-height: 1.32;
+  color: var(--em-ink);
+  text-wrap: pretty;
+}
+.emd-cook__meta,
+.emd-cook__cue {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--em-ink-2);
+}
+.emd-cook__meta svg,
+.emd-cook__cue svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--em-ink-3);
+}
+.emd-cook__cue {
+  font-style: italic;
+}
+
+.emd-cook__timerbtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--em-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+.emd-cook__timerbtn:hover {
+  filter: brightness(1.06);
+}
+.emd-cook__timerbtn.is-disabled {
+  background: var(--em-surface-sunken);
+  color: var(--em-ink-3);
+  border-color: var(--em-line);
+  cursor: not-allowed;
+  filter: none;
+}
+
+.emd-gather {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.emd-gather__group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.emd-gather__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.emd-gather__item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  text-align: left;
+  background: var(--em-surface);
+  border: 1px solid var(--em-line-strong);
+  border-radius: var(--em-r-md);
+  padding: 11px 14px;
+  color: var(--em-ink);
+  font-size: 15px;
+  transition:
+    opacity 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+}
+.emd-gather__item:hover {
+  border-color: var(--em-accent);
+}
+.emd-gather__item.is-checked {
+  opacity: 0.5;
+  background: var(--em-surface-2);
+  border-color: var(--em-line);
+}
+.emd-gather__box {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid var(--em-line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fff;
+}
+.emd-gather__item.is-checked .emd-gather__box {
+  background: var(--em-accent);
+  border-color: var(--em-accent);
+}
+.emd-gather__item.is-checked .emd-gather__label {
+  text-decoration: line-through;
+}
+.emd-gather__qty {
+  font-weight: 600;
+}
+
+.emd-cook__next,
+.emd-cook__finish {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: var(--em-r-lg);
+  font: inherit;
+}
+.emd-cook__next {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  padding: 14px 20px;
+  background: var(--em-ink);
+  color: #fff;
+}
+.emd-cook__next:hover {
+  filter: brightness(1.12);
+}
+.emd-cook__nexteyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+.emd-cook__nexttext {
+  font-size: 14.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.emd-cook__finish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 16px;
+  background: var(--em-accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+.emd-cook__finish:hover {
+  filter: brightness(1.06);
+}
+
+.emd-cook__timers {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 50;
+  padding: 12px 16px calc(env(safe-area-inset-bottom) + 14px);
+  background: color-mix(in srgb, var(--em-surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--em-line);
+}
+.emd-cook__timersinner {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.emd-timerchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--em-data);
+  background: var(--em-data-soft);
+  color: var(--em-data-ink);
+  font-size: 13.5px;
+}
+.emd-timerchip.is-done {
+  border-color: var(--em-warn-ink);
+  background: var(--em-warn-soft);
+  color: var(--em-warn-ink);
+}
+.emd-timerchip__label {
+  font-weight: 600;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.emd-timerchip__clock {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.emd-timerchip__x {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.emd-timerchip__x:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.emd-cook__blessing {
+  min-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  text-align: center;
+  padding: 40px 28px;
+  animation: emd-cook-fade 0.6s ease both;
+}
+.emd-cook__blessingmark {
+  color: var(--em-accent);
+  display: flex;
+}
+.emd-cook__blessingtext {
+  font-size: 30px;
+  line-height: 1.4;
+  max-width: 17em;
+  color: var(--em-ink);
+  text-wrap: balance;
+}
+@keyframes emd-cook-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Mobil / telefon: fokus-modus som fyller skjermen, timer-stripe som fotnote ── */
+@media (max-width: 640px) {
+  .emd-cook-screen {
+    overflow: hidden;
+  }
+  .emd-cook {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+  }
+  .emd-cook__main {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 18px 16px 20px;
+    gap: 14px;
+  }
+  .emd-cook__title {
+    font-size: 23px;
+  }
+  .emd-cook__stepcard {
+    padding: 20px;
+    border-radius: var(--em-r-lg);
+    gap: 16px;
+    box-shadow: none;
+  }
+  .emd-cook__steptext {
+    font-size: 21px;
+  }
+  .emd-cook__tips {
+    display: none;
+  }
+  .emd-cook__controls {
+    gap: 6px;
+  }
+  .emd-cook__ctrl {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .emd-cook__timers {
+    position: static;
+    z-index: auto;
+    backdrop-filter: none;
+    flex-shrink: 0;
+    padding: 10px 14px calc(env(safe-area-inset-bottom) + 12px);
+    background: var(--em-surface);
+    border-top: 1px solid var(--em-line);
+  }
+  .emd-cook__timersinner {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .emd-timerchip {
+    flex-shrink: 0;
+  }
+  .emd-timerchip__label {
+    max-width: 150px;
+  }
+  .emd-cook__blessing {
+    min-height: 100%;
+    padding: 32px 24px;
+    gap: 18px;
+  }
+  .emd-cook__blessingtext {
+    font-size: 23px;
+  }
+}
