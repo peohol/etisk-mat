@@ -62,6 +62,96 @@ export async function getLiveIngredients(): Promise<LiveIngredientsResult> {
   }
 }
 
+/** Ett næringsbevis (per 100 g) med sporbarhet: verdi, kilde-påstand, confidence og notat. */
+export interface NutritionEvidenceDetail {
+  valueUnit: string;
+  value: number;
+  /** Kilde-påstanden, f.eks. «Protein: 13.5 g per 100 g (Matvaretabellen, matvare 05.003)». */
+  claim: string;
+  confidence: number;
+  notes: string | null;
+}
+
+export interface LiveIngredientDetail {
+  ingredient: Ingredient;
+  /** Per-100g `health`-bevis for ingrediensen, i visningsrekkefølge. */
+  evidence: NutritionEvidenceDetail[];
+}
+
+export type LiveIngredientDetailResult =
+  | { status: "not_configured" }
+  | { status: "error" }
+  | { status: "not_found" }
+  | { status: "ok"; detail: LiveIngredientDetail };
+
+/** Visningsrekkefølge for næringsstoffene på detaljsiden (energi først, så makroer). */
+const EVIDENCE_UNIT_ORDER = [
+  "kcal",
+  "kJ",
+  "g_protein",
+  "g_fat",
+  "g_saturated_fat",
+  "g_carbohydrate",
+  "g_sugar",
+  "g_fiber",
+  "g_salt",
+];
+
+/**
+ * Leser én ingrediens (på slug) med alle dens per-100g `health`-bevis, inkludert kilde-påstand og
+ * confidence per verdi. Kaster aldri – returnerer en forklarende tilstand.
+ */
+export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredientDetailResult> {
+  if (typeof window !== "undefined") {
+    throw new Error("getLiveIngredientDetail er kun server-side (service-role).");
+  }
+
+  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!url || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return { status: "not_configured" };
+  }
+
+  try {
+    const client = createSupabaseServerClient();
+    const ingredients = await SupabaseIngredientRepository.fromSupabaseClient(client).list();
+    const ingredient = ingredients.find((candidate) => candidate.slug === slug);
+    if (ingredient === undefined) {
+      return { status: "not_found" };
+    }
+
+    const rows = await createSupabaseEvidenceItemStore(client).selectAll();
+    const evidence: NutritionEvidenceDetail[] = rows
+      .filter(
+        (row) =>
+          row.subject_type === "ingredient" &&
+          row.subject_id === ingredient.id &&
+          row.dimension === "health" &&
+          row.value_basis === "per_100g" &&
+          row.value_unit !== null &&
+          row.value !== null,
+      )
+      .map((row) => ({
+        valueUnit: row.value_unit as string,
+        value: row.value as number,
+        claim: row.claim,
+        confidence: row.confidence,
+        notes: row.notes,
+      }))
+      .sort((a, b) => orderIndex(a.valueUnit) - orderIndex(b.valueUnit));
+
+    return { status: "ok", detail: { ingredient, evidence } };
+  } catch (error) {
+    console.error("Feil ved henting av ingrediensdetalj fra Supabase:", error);
+    return { status: "error" };
+  }
+}
+
+/** Sorteringsindeks for en næringsenhet; ukjente enheter havner sist. */
+function orderIndex(unit: string): number {
+  const index = EVIDENCE_UNIT_ORDER.indexOf(unit);
+  return index === -1 ? EVIDENCE_UNIT_ORDER.length : index;
+}
+
 /**
  * Henter alle næringsbevis i én spørring (unngår N+1) og bygger et oppslag
  * `ingredientId → { value_unit → verdi }` for `health`-bevis oppgitt per 100 g.

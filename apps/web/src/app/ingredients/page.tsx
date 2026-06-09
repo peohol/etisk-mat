@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
@@ -137,9 +138,17 @@ async function LiveIngredientsSection() {
                   <p className="text-sm text-gray-700">{ingredient.description}</p>
                 ) : null}
                 <NutritionPer100gTable nutrition={nutrition} />
-                <p className="text-xs text-gray-400">
-                  Kilde: Matvaretabellen · {ingredient.evidenceIds.length} næringsbevis.
-                </p>
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-gray-400">
+                    Kilde: Matvaretabellen · {ingredient.evidenceIds.length} næringsbevis.
+                  </p>
+                  <Link
+                    href={`/ingredients/${ingredient.slug}`}
+                    className="text-xs font-medium text-emerald-700 hover:text-emerald-900"
+                  >
+                    Se kilde og detaljer →
+                  </Link>
+                </div>
               </div>
             </Card>
           ))}
