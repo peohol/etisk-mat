@@ -78,4 +78,16 @@ describe("buildGuidedSteps", () => {
   it("alle steg validerer mot RecipeStep-skjemaet (buildGuidedSteps kaster ikke)", () => {
     expect(() => buildGuidedSteps({ recipe, ingredientsById })).not.toThrow();
   });
+
+  it("tolker norske desimal-varigheter riktig (1,5 time = 90 min, ikke 5 timer)", () => {
+    const decimalRecipe = Recipe.parse({
+      ...recipe,
+      steps: ["La deigen heve i 1,5 time.", "La det stå i 0,5 time."],
+    });
+    const built = buildGuidedSteps({ recipe: decimalRecipe, ingredientsById });
+    const heve = built.find((step) => step.text.includes("heve"));
+    const sta = built.find((step) => step.text.includes("stå"));
+    expect(heve?.timer?.durationSeconds).toBe(90 * 60);
+    expect(sta?.timer?.durationSeconds).toBe(30 * 60);
+  });
 });

@@ -70,17 +70,29 @@ export function buildGuidedSteps(input: BuildGuidedStepsInput): RecipeStep[] {
 
 /** Gjenkjenner en varighet i minutter/timer fra fritekst og lager en timer med kort etikett. */
 function detectTimer(text: string): { durationSeconds: number; label: string } | undefined {
-  const minutes = text.match(/(\d+)(?:\s*[–-]\s*\d+)?\s*(?:minutter|minutt|min)\b/i)?.[1];
+  const minutes = matchDuration(text, "minutter|minutt|min");
   if (minutes !== undefined) {
-    const value = Number.parseInt(minutes, 10);
-    if (value > 0) return { durationSeconds: value * 60, label: shortLabel(text) };
+    return { durationSeconds: Math.round(minutes * 60), label: shortLabel(text) };
   }
-  const hours = text.match(/(\d+)(?:\s*[–-]\s*\d+)?\s*(?:timer|time)\b/i)?.[1];
+  const hours = matchDuration(text, "timer|time");
   if (hours !== undefined) {
-    const value = Number.parseInt(hours, 10);
-    if (value > 0) return { durationSeconds: value * 3600, label: shortLabel(text) };
+    return { durationSeconds: Math.round(hours * 3600), label: shortLabel(text) };
   }
   return undefined;
+}
+
+/**
+ * Finner et (evt. desimal-) tall foran en enhet. Negativt lookbehind `(?<![\d.,])` hindrer at
+ * brøkhalen i f.eks. «1,5 time» matches som et frittstående «5 time» (5 timer i stedet for 90 min).
+ * Godtar både komma og punktum som desimaltegn (norsk «1,5» og «1.5»).
+ */
+function matchDuration(text: string, unitAlternation: string): number | undefined {
+  const match = text.match(
+    new RegExp(`(?<![\\d.,])(\\d+(?:[.,]\\d+)?)\\s*(?:${unitAlternation})\\b`, "i"),
+  )?.[1];
+  if (match === undefined) return undefined;
+  const value = Number.parseFloat(match.replace(",", "."));
+  return Number.isFinite(value) && value > 0 ? value : undefined;
 }
 
 /** Kort, énlinjes etikett (maks ~40 tegn) til timer-stripa. */
