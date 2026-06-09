@@ -90,6 +90,21 @@ begin
     raise exception 'provenance_runs.run_type CHECK mangler guided_step_generation';
   end if;
 
+  -- (8) ADR 0029: recipe_ingredients.canonical_quantity/-unit skal være nullable, med paringssjekk.
+  if (select attnotnull from pg_attribute
+      where attrelid = 'recipe_ingredients'::regclass and attname = 'canonical_quantity') then
+    raise exception 'recipe_ingredients.canonical_quantity skal være nullable (ADR 0029)';
+  end if;
+  if (select attnotnull from pg_attribute
+      where attrelid = 'recipe_ingredients'::regclass and attname = 'canonical_unit') then
+    raise exception 'recipe_ingredients.canonical_unit skal være nullable (ADR 0029)';
+  end if;
+  if not exists (select 1 from pg_constraint
+      where conrelid = 'recipe_ingredients'::regclass
+        and conname = 'recipe_ingredients_canonical_pairing') then
+    raise exception 'Mangler CHECK recipe_ingredients_canonical_pairing (ADR 0029)';
+  end if;
+
   raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',
     array_length(expected_tables, 1), array_length(expected_functions, 1);
 end $$;

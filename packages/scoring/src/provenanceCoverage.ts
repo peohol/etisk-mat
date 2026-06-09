@@ -79,7 +79,8 @@ export interface LineMassProvenanceStatus {
   index: number;
   ingredientId: string;
   displayUnit: string;
-  canonicalUnit: string;
+  /** Kanonisk enhet (g/ml), eller undefined for en telt `stk`-linje uten kanonisk masse (ADR 0029). */
+  canonicalUnit: string | undefined;
   /** True hvis ingrediensdata mangler i `ingredientsById` (kan ikke vurderes). */
   unknownIngredient: boolean;
   /** Faktatallene linjen krever (tom for direkte g-måling). */
@@ -171,12 +172,14 @@ export function assessMassProvenanceCoverage(
     }
 
     const requiredFacts: RequiredMassFact[] = [];
-    // Den eksplisitte linje-mengden (canonicalQuantity) er alltid satt på RecipeIngredient.
+    // Den eksplisitte linje-mengden (canonicalQuantity). For en telt `stk`-linje uten kanonisk masse
+    // (ADR 0029) er den undefined – men da treffer ingen av masse-grenene under, så `lineQuantitySource`
+    // forblir ubrukt og linjen krever ingen masse-faktatall.
     const lineQuantitySource: AcceptableProvenance = {
       subjectType: "recipe",
       subjectId: recipe.id,
       attribute: recipeLineCanonicalQuantityAttribute(index),
-      valuePresent: true,
+      valuePresent: line.canonicalQuantity !== undefined,
       expectedValue: line.canonicalQuantity,
     };
 

@@ -94,6 +94,20 @@ describe("resolveIngredientMassGrams", () => {
     expect(result.grams).toBeUndefined();
     expect(result.assumptions.length).toBeGreaterThan(0);
   });
+
+  it("stk uten kanonisk masse → missing_canonical_mass (kaster ikke, ADR 0029)", () => {
+    const countLine: RecipeIngredient = {
+      ingredientId: "ing-kapsel",
+      displayQuantity: 3,
+      displayUnit: "stk",
+      optional: false,
+    };
+    const result = resolveIngredientMassGrams(countLine, makeIngredient("ing-kapsel"));
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe("missing_canonical_mass");
+    expect(result.grams).toBeUndefined();
+    expect(result.assumptions.length).toBeGreaterThan(0);
+  });
 });
 
 describe("resolveRecipeIngredientMasses", () => {
@@ -223,5 +237,25 @@ describe("resolveRecipeMassLines", () => {
     const r = resolveRecipeMassLines(makeRecipe([makeLine("x", "g", 10)]), new Map());
     expect(r.resolvedMassLines).toHaveLength(0);
     expect(r.unresolvedMassLines[0]?.reason).toBe("missing_ingredient");
+  });
+
+  it("telt stk-linje uten masse degraderer grasiøst (delsum + missing_canonical_mass)", () => {
+    const countLine: RecipeIngredient = {
+      ingredientId: "kapsel",
+      displayQuantity: 3,
+      displayUnit: "stk",
+      optional: false,
+    };
+    const recipe = makeRecipe([makeLine("a", "g", 100), countLine]);
+    const byId = new Map<string, Ingredient>([
+      ["a", makeIngredient("a")],
+      ["kapsel", makeIngredient("kapsel")],
+    ]);
+    const r = resolveRecipeMassLines(recipe, byId);
+    expect(r.resolvedMassLines).toEqual([{ ingredientId: "a", grams: 100 }]);
+    expect(r.unresolvedMassLines).toEqual([
+      { ingredientId: "kapsel", reason: "missing_canonical_mass" },
+    ]);
+    expect(r.totalResolvedMassGrams).toBeCloseTo(100, 6);
   });
 });

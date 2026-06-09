@@ -90,4 +90,41 @@ describe("RecipeIngredient – mengdekonsistens", () => {
     expect(parsed.displayUnit).toBe("stk");
     expect(parsed.canonicalQuantity).toBe(120);
   });
+
+  it("godtar stk UTEN kanonisk masse (telt råvare uten standardvekt, ADR 0029)", () => {
+    const parsed = RecipeIngredient.parse({
+      ingredientId: "ing-kardemommekapsel",
+      displayQuantity: 3,
+      displayUnit: "stk",
+      note: "bruk frøene",
+    });
+    expect(parsed.displayUnit).toBe("stk");
+    expect(parsed.canonicalQuantity).toBeUndefined();
+    expect(parsed.canonicalUnit).toBeUndefined();
+  });
+
+  it("avviser stk med bare én av kanonisk mengde/enhet (må oppgis samlet)", () => {
+    expect(() =>
+      RecipeIngredient.parse({
+        ingredientId: "ing-egg",
+        displayQuantity: 2,
+        displayUnit: "stk",
+        canonicalQuantity: 120,
+      }),
+    ).toThrow();
+    expect(() =>
+      RecipeIngredient.parse({
+        ingredientId: "ing-egg",
+        displayQuantity: 2,
+        displayUnit: "stk",
+        canonicalUnit: "g",
+      }),
+    ).toThrow();
+  });
+
+  it("krever fortsatt kanonisk masse for deterministiske enheter (g/ml/ts/ss)", () => {
+    expect(() =>
+      RecipeIngredient.parse({ ingredientId: "ing-1", displayQuantity: 100, displayUnit: "g" }),
+    ).toThrow();
+  });
 });

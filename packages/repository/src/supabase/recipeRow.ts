@@ -22,8 +22,9 @@ export interface RecipeIngredientRow {
   ingredient_id: string;
   display_quantity: number;
   display_unit: string;
-  canonical_quantity: number;
-  canonical_unit: string;
+  /** Kanonisk masse (g/ml). Nullable for telte `stk`-linjer uten standardvekt (ADR 0029). */
+  canonical_quantity: number | null;
+  canonical_unit: string | null;
   note: string | null;
   optional: boolean;
 }
@@ -49,8 +50,8 @@ export function toRecipeIngredientRow(ingredient: RecipeIngredient): RecipeIngre
     ingredient_id: ingredient.ingredientId,
     display_quantity: ingredient.displayQuantity,
     display_unit: ingredient.displayUnit,
-    canonical_quantity: ingredient.canonicalQuantity,
-    canonical_unit: ingredient.canonicalUnit,
+    canonical_quantity: ingredient.canonicalQuantity ?? null,
+    canonical_unit: ingredient.canonicalUnit ?? null,
     note: ingredient.note ?? null,
     optional: ingredient.optional,
   };
@@ -99,8 +100,8 @@ export function fromRecipeRow(
       ingredientId: line.ingredient_id,
       displayQuantity: line.display_quantity,
       displayUnit: line.display_unit,
-      canonicalQuantity: line.canonical_quantity,
-      canonicalUnit: line.canonical_unit,
+      canonicalQuantity: line.canonical_quantity ?? undefined,
+      canonicalUnit: line.canonical_unit ?? undefined,
       note: line.note ?? undefined,
       optional: line.optional,
     })),
