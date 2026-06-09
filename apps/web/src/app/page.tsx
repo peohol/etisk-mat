@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Card } from "@etisk-mat/ui";
 
 const principles = [
   {
@@ -31,44 +30,42 @@ const principles = [
 export default function HomePage() {
   return (
     <div className="space-y-12">
-      <section className="space-y-4">
-        <h1 className="text-4xl font-bold tracking-tight">Etisk Mat</h1>
-        <p className="max-w-2xl text-lg text-gray-600">
+      <section className="em-hero">
+        <h1 className="em-hero__title">Etisk Mat</h1>
+        <p className="em-hero__lede">
           En kildebelagt oppskriftsplattform som standardiserer matoppskrifter til norsk bokmål og
           norske enheter, bygger en ingrediensdatabase, og etter hvert beregner forklarbare skårer
           for blant annet helse, miljø, dyrevelferd, etikk og nytelse.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link
-            href="/recipes"
-            className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-          >
+          <Link href="/recipes" className="em-btn em-btn--primary">
             Se oppskrifter
           </Link>
-          <Link
-            href="/methodology"
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50"
-          >
+          <Link href="/methodology" className="em-btn em-btn--ghost">
             Les om metoden
           </Link>
         </div>
       </section>
 
-      <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
-        <h2 className="text-lg font-semibold">Tidlig versjon</h2>
-        <p className="mt-1 text-sm">
-          Dette er grunnmuren for prosjektet. Skårene du ser er <strong>eksempeldata</strong> og
-          representerer ingen reelle helse-, miljø- eller etikkvurderinger ennå.
-        </p>
+      <section className="em-caveat em-caveat--warn">
+        <div>
+          <strong>Tidlig versjon.</strong> Dette er grunnmuren for prosjektet. Skårene du ser er
+          eksempeldata og representerer ingen reelle helse-, miljø- eller etikkvurderinger ennå.
+        </div>
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold">Prinsipper</h2>
+        <div className="em-sechead">
+          <h2>Prinsipper</h2>
+        </div>
         <div className="grid gap-6 md:grid-cols-2">
           {principles.map((principle) => (
-            <Card key={principle.title} title={principle.title}>
-              <p className="text-sm text-gray-700">{principle.body}</p>
-            </Card>
+            <div key={principle.title} className="em-card em-card--pad">
+              <h3 className="em-cardtitle">{principle.title}</h3>
+              <p style={{ marginTop: 6, fontSize: 14, lineHeight: 1.5, color: "var(--em-ink-2)" }}>
+                {principle.body}
+              </p>
+            </div>
           ))}
         </div>
       </section>
