@@ -66,6 +66,30 @@ CI (GitHub Actions) kjører lint, typecheck og test på pull requests.
   tvetydige eller arkitektonisk vesentlige endringer), uten å spørre om lov til å følge med. Ingen
   autonom merge uten at CI/review-status er verifisert.
 
+### Stående arbeidsmåte (repo-eier-preferanser)
+
+Repo-eier er lege, ikke utvikler, og «vibe coder» – overlat det tekniske til Claude og forklar
+kort og i klartekst når noe må avgjøres. Anta lite forhåndskunnskap om koding, databaser, agenter
+og crawling. Jobb **så autonomt som mulig** og ikke stopp før det faktisk kreves en manuell
+handling eller en beslutning bare repo-eier kan ta.
+
+Standard løkke for hver oppgave:
+
+1. **Finn neste naturlige steg** selv (se `TODO.md`) og sett i gang uten å spørre når det kan
+   gjøres autonomt. Foretrekk arbeid som ikke krever manuelle operasjoner fra repo-eier.
+2. **Bygg, verifiser** (`pnpm lint`/`typecheck`/`test`, og `next build` ved web-endringer).
+3. **Kritisk selvgjennomgang:** vurder alltid egne kode- og systemendringer kritisk, og let aktivt
+   etter **bugs og sikkerhetshull** før du går videre (bruk gjerne `/code-review` og
+   `/security-review`).
+4. **Commit + push** til arbeidsgrenen, **opprett PR** og **abonner** på PR-aktiviteten.
+5. **Vent på reviews:** sett en timer på ca. **5 minutter** for å la andre agenter (f.eks. Codex)
+   rekke å reviewe, og adressér tilbakemeldingene.
+6. Når **alt er grønt** (CI) og reviews er adressert: **squash-merge** og gå videre til neste
+   naturlige steg. Ingen merge før CI/review-status er verifisert.
+
+Spør kun (via `AskUserQuestion`) ved ekte veivalg, tvetydige reviews eller arkitektonisk vesentlige
+endringer – ikke for ting med et fornuftig standardvalg.
+
 ## Konvensjoner
 
 - TypeScript i `strict`-modus. Unngå `any`.
