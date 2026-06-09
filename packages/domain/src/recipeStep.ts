@@ -44,13 +44,21 @@ export const StepTimer = z.object({
 export type StepTimer = z.infer<typeof StepTimer>;
 
 /**
- * Referanse fra et steg til en ingrediens det gjelder, med valgfri mengde for steg som ber om en
- * spesifikk mengde (oppmåling/veiing). Konsistens: mengde og enhet oppgis sammen eller ikke i det
- * hele tatt.
+ * Referanse fra et steg til en INGREDIENSLINJE i oppskriften, med valgfri mengde for steg som ber om
+ * en spesifikk mengde (oppmåling/veiing).
+ *
+ * Vi refererer linjens POSISJON, ikke `ingredientId`: `Recipe.ingredients` er en ordnet liste, og DB-
+ * nøkkelen for `recipe_ingredients` er `(recipe_id, position)`. Samme ingrediens kan derfor forekomme
+ * på flere linjer (f.eks. olje til steking OG til dressing) – da må et steg vite NØYAKTIG hvilken linje
+ * det gjelder for å skalere/vise riktig mengde. Selve ingrediensen utledes fra
+ * `recipe.ingredients[recipeIngredientPosition]`.
+ *
+ * Konsistens: mengde og enhet oppgis sammen eller ikke i det hele tatt.
  */
 export const StepIngredientRef = z
   .object({
-    ingredientId: Id,
+    /** 0-basert posisjon i `Recipe.ingredients` (= DB-nøkkelen `(recipe_id, position)`). */
+    recipeIngredientPosition: z.number().int().nonnegative(),
     displayQuantity: z.number().positive().optional(),
     displayUnit: DisplayUnit.optional(),
     /** Tilberedningsnotat for denne ingrediensen i dette steget, f.eks. «finhakket». */
@@ -73,7 +81,7 @@ export const RecipeStep = z.object({
   kind: StepKind,
   /** Brukerrettet instruksjon på norsk bokmål. ALLTID påkrevd – fallback for visning. */
   text: z.string().min(1),
-  /** Ingrediensene steget gjelder (for skalering og naturlig enhetsvisning). */
+  /** Ingredienslinjene (posisjoner) steget gjelder, for skalering og naturlig enhetsvisning. */
   ingredientRefs: z.array(StepIngredientRef).default([]),
   /** Utstyr steget krever (utledet), f.eks. «stekepanne», «målebeger», «liten skål». */
   equipment: z.array(z.string().min(1)).default([]),

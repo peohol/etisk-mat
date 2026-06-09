@@ -33,13 +33,13 @@ describe("RecipeStep", () => {
 });
 
 describe("StepIngredientRef", () => {
-  it("godtar referanse uten mengde", () => {
-    expect(() => StepIngredientRef.parse({ ingredientId: "ing-egg" })).not.toThrow();
+  it("godtar referanse til en linjeposisjon uten mengde", () => {
+    expect(() => StepIngredientRef.parse({ recipeIngredientPosition: 0 })).not.toThrow();
   });
 
   it("godtar mengde + enhet sammen", () => {
     const ref = StepIngredientRef.parse({
-      ingredientId: "ing-mel",
+      recipeIngredientPosition: 2,
       displayQuantity: 150,
       displayUnit: "g",
     });
@@ -47,7 +47,16 @@ describe("StepIngredientRef", () => {
   });
 
   it("avviser mengde uten enhet (og omvendt)", () => {
-    expect(() => StepIngredientRef.parse({ ingredientId: "ing-mel", displayQuantity: 150 })).toThrow();
-    expect(() => StepIngredientRef.parse({ ingredientId: "ing-mel", displayUnit: "g" })).toThrow();
+    expect(() =>
+      StepIngredientRef.parse({ recipeIngredientPosition: 2, displayQuantity: 150 }),
+    ).toThrow();
+    expect(() =>
+      StepIngredientRef.parse({ recipeIngredientPosition: 2, displayUnit: "g" }),
+    ).toThrow();
+  });
+
+  it("avviser negativ eller ikke-heltallig posisjon", () => {
+    expect(() => StepIngredientRef.parse({ recipeIngredientPosition: -1 })).toThrow();
+    expect(() => StepIngredientRef.parse({ recipeIngredientPosition: 1.5 })).toThrow();
   });
 });

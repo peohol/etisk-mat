@@ -26,8 +26,11 @@ Felter (se `recipeStep.ts` for fasit):
   `combine`, `cook`, `bake`, `wait`, `rest`, `serve`, `note`). Styrer gruppering (mise en place først) og
   visning.
 - `text`: brukerrettet instruksjon på norsk bokmål – **alltid påkrevd**, fallback for visning.
-- `ingredientRefs`: referanser til ingredienser steget gjelder, med valgfri mengde (for oppmåling/veiing)
-  og notat. Mengde + enhet oppgis sammen eller ikke i det hele tatt (`refine`).
+- `ingredientRefs`: referanser til oppskriftens **ingredienslinjer** (`recipeIngredientPosition`, 0-basert),
+  ikke til `ingredientId`. `Recipe.ingredients` er ordnet og DB-nøkkelen er `(recipe_id, position)`, så samme
+  ingrediens kan forekomme på flere linjer (olje til steking vs. dressing); et steg må vite nøyaktig hvilken
+  linje for å skalere/vise riktig mengde. Valgfri mengde (for oppmåling/veiing) + notat; mengde + enhet
+  oppgis sammen eller ikke i det hele tatt (`refine`).
 - `equipment`: utstyr steget krever (inkl. mellomlagringsbeholdere).
 - `timer`: valgfri `{ durationSeconds, label, optional }`. Flere steg kan ha timer; UI kjører dem parallelt.
 - `dependsOn`: valgfrie steg-`id`-er steget forutsetter (liten avhengighetsgraf → kan fylle «dødtid» under
