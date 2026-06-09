@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { RecipeStep, StepKind } from "@etisk-mat/domain";
+import { lowerFirst } from "@/lib/text";
 
 /** Norske etiketter for steg-typene. */
 const KIND_LABELS_NB: Record<StepKind, string> = {
@@ -19,6 +21,8 @@ const KIND_LABELS_NB: Record<StepKind, string> = {
   serve: "Servering",
   note: "Merknad",
 };
+
+const BLESSING = "Måtte denne maten gi deg energi til å gjøre noe godt for andre og deg selv🙏";
 
 export interface GatherItem {
   /** Ingredienslinjens posisjon i oppskriften (stabil nøkkel for avkryssing). */
@@ -48,6 +52,14 @@ function formatClock(seconds: number): string {
   const m = Math.floor(safe / 60);
   const s = safe % 60;
   return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+/** Kort oppsummering av et steg til Forrige/Neste-knappene (hele teksten hvis den er kort). */
+function stepPreview(step: RecipeStep | undefined): string {
+  if (step === undefined) return "";
+  if (step.kind === "gather_ingredients") return "Finn frem ingrediensene";
+  const text = step.text.trim();
+  return text.length <= 70 ? text : `${text.slice(0, 69).trimEnd()}…`;
 }
 
 /** Kort pip når en timer er ferdig (best-effort; feiler stille uten lyd-API). */
@@ -80,22 +92,34 @@ export function CookingMode({
   steps: RecipeStep[];
   gatherGroups: GatherGroup[];
 }) {
+  const router = useRouter();
   const [current, setCurrent] = useState(0);
   const [timers, setTimers] = useState<ActiveTimer[]>([]);
   const [gathered, setGathered] = useState<ReadonlySet<number>>(new Set());
+  const [finished, setFinished] = useState(false);
   const counter = useRef(0);
+  const didAutoAdvance = useRef(false);
 
-  const toggleGathered = useCallback((position: number) => {
-    setGathered((prev) => {
-      const next = new Set(prev);
-      if (next.has(position)) next.delete(position);
-      else next.add(position);
-      return next;
+  const totalGather = useMemo(
+    () => gatherGroups.reduce((sum, group) => sum + group.items.length, 0),
+    [gatherGroups],
+  );
+
+  const lastIndex = steps.length - 1;
+  const step = steps[current];
+
+  const goPrev = useCallback(() => setCurrent((index) => Math.max(0, index - 1)), []);
+  const goNext = useCallback(() => {
+    setCurrent((index) => {
+      if (index >= steps.length - 1) {
+        setFinished(true);
+        return index;
+      }
+      return index + 1;
     });
-  }, []);
+  }, [steps.length]);
 
-  // Oppdaterer nedtellingen hvert sekund ut fra VEGGKLOKKEN (absolutt slutt-tid), slik at en strupet
-  // bakgrunnsfane (vanlig på mobil) tar igjen og markerer timeren som ferdig når tiden faktisk er ute.
+  // Teller ned alle løpende timere hvert sekund ut fra VEGGKLOKKEN (tar igjen ved bakgrunns-strupning).
   useEffect(() => {
     const id = window.setInterval(() => {
       setTimers((prev) => {
@@ -116,6 +140,44 @@ export function CookingMode({
     return () => window.clearInterval(id);
   }, []);
 
+  // Tastatur-navigasjon: pil opp/venstre + backspace = forrige, pil ned/høyre + mellomrom = neste.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (finished) return;
+      const target = event.target as HTMLElement | null;
+      const inControl =
+        target instanceof HTMLButtonElement ||
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement;
+      switch (event.key) {
+        case "ArrowLeft":
+        case "ArrowUp":
+          event.preventDefault();
+          goPrev();
+          break;
+        case "ArrowRight":
+        case "ArrowDown":
+          event.preventDefault();
+          goNext();
+          break;
+        case " ":
+          // La mellomrom få lov til å krysse av et fokusert listeelement.
+          if (inControl) return;
+          event.preventDefault();
+          goNext();
+          break;
+        case "Backspace":
+          event.preventDefault();
+          goPrev();
+          break;
+        default:
+          break;
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [finished, goNext, goPrev]);
+
   // Hold skjermen våken mens man lager mat (best-effort; ignoreres der det ikke støttes).
   useEffect(() => {
     let lock: { release: () => Promise<void> } | null = null;
@@ -133,14 +195,40 @@ export function CookingMode({
     };
   }, []);
 
-  const startTimer = useCallback((step: RecipeStep) => {
-    if (!step.timer) return;
+  // Gå automatisk videre i det øyeblikket ALT som skal finnes frem er krysset av (kun én gang).
+  useEffect(() => {
+    if (didAutoAdvance.current) return;
+    if (step?.kind !== "gather_ingredients") return;
+    if (totalGather === 0 || gathered.size < totalGather) return;
+    didAutoAdvance.current = true;
+    const id = window.setTimeout(() => goNext(), 500);
+    return () => window.clearTimeout(id);
+  }, [gathered, step, totalGather, goNext]);
+
+  // Vis avslutnings-hilsenen i 2 sekunder, og gå så tilbake til oppskriftene.
+  useEffect(() => {
+    if (!finished) return;
+    const id = window.setTimeout(() => router.push("/recipes"), 2000);
+    return () => window.clearTimeout(id);
+  }, [finished, router]);
+
+  const toggleGathered = useCallback((position: number) => {
+    setGathered((prev) => {
+      const next = new Set(prev);
+      if (next.has(position)) next.delete(position);
+      else next.add(position);
+      return next;
+    });
+  }, []);
+
+  const startTimer = useCallback((target: RecipeStep) => {
+    if (!target.timer) return;
     counter.current += 1;
-    const { durationSeconds, label } = step.timer;
+    const { durationSeconds, label } = target.timer;
     setTimers((prev) => [
       ...prev,
       {
-        key: `${step.id}-${counter.current}`,
+        key: `${target.id}-${counter.current}`,
         label,
         totalSeconds: durationSeconds,
         endsAt: Date.now() + durationSeconds * 1000,
@@ -154,16 +242,24 @@ export function CookingMode({
     setTimers((prev) => prev.filter((timer) => timer.key !== key));
   }, []);
 
-  const step = steps[current];
+  if (finished) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <p className="max-w-xl text-center text-2xl font-medium leading-relaxed text-gray-900">{BLESSING}</p>
+      </div>
+    );
+  }
+
   if (step === undefined) {
     return <p className="text-gray-600">Ingen steg å vise.</p>;
   }
 
-  const isLast = current === steps.length - 1;
+  const isLast = current === lastIndex;
   const progress = Math.round(((current + 1) / steps.length) * 100);
+  const runningTimer = timers.find((timer) => !timer.done);
 
   return (
-    <div className="space-y-6 pb-28">
+    <div className="space-y-4 pb-28">
       <header className="space-y-2">
         <Link href="/recipes" className="text-sm text-gray-500 hover:text-gray-800">
           ← Avslutt veiledning
@@ -175,7 +271,19 @@ export function CookingMode({
         <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
           <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${progress}%` }} />
         </div>
+        <p className="text-xs text-gray-400">Tips: bruk piltaster, mellomrom (neste) eller backspace (forrige).</p>
       </header>
+
+      {current > 0 ? (
+        <button
+          type="button"
+          onClick={goPrev}
+          className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-left hover:border-gray-300"
+        >
+          <span className="text-xs font-medium text-gray-400">↑ Forrige</span>
+          <span className="block truncate text-sm text-gray-600">{stepPreview(steps[current - 1])}</span>
+        </button>
+      ) : null}
 
       <section className="space-y-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
         <span className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">
@@ -215,7 +323,7 @@ export function CookingMode({
                             ✓
                           </span>
                           <span className={`text-gray-900 ${checked ? "line-through" : ""}`}>
-                            <span className="font-medium">{item.quantity}</span> {item.name}
+                            <span className="font-medium">{item.quantity}</span> {lowerFirst(item.name)}
                           </span>
                         </button>
                       </li>
@@ -237,42 +345,44 @@ export function CookingMode({
         ) : null}
 
         {step.timer ? (
-          <button
-            type="button"
-            onClick={() => startTimer(step)}
-            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
-          >
-            Start timer ({formatClock(step.timer.durationSeconds)})
-          </button>
+          runningTimer ? (
+            <button
+              type="button"
+              disabled
+              className="cursor-not-allowed rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-500"
+            >
+              Vent til forrige timer er ferdig om {formatClock(runningTimer.remaining)}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => startTimer(step)}
+              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+            >
+              Start timer ({formatClock(step.timer.durationSeconds)})
+            </button>
+          )
         ) : null}
       </section>
 
-      <div className="flex items-center justify-between gap-3">
+      {isLast ? (
         <button
           type="button"
-          onClick={() => setCurrent((index) => Math.max(0, index - 1))}
-          disabled={current === 0}
-          className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-800 enabled:hover:bg-gray-50 disabled:opacity-40"
+          onClick={() => setFinished(true)}
+          className="w-full rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-medium text-white hover:bg-emerald-700"
         >
-          ← Forrige
+          Ferdig 🎉
         </button>
-        {isLast ? (
-          <Link
-            href="/recipes"
-            className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-          >
-            Ferdig 🎉
-          </Link>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setCurrent((index) => Math.min(steps.length - 1, index + 1))}
-            className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-          >
-            Neste →
-          </button>
-        )}
-      </div>
+      ) : (
+        <button
+          type="button"
+          onClick={goNext}
+          className="w-full rounded-xl bg-gray-900 px-4 py-2 text-left text-white hover:bg-gray-700"
+        >
+          <span className="text-xs font-medium text-gray-300">↓ Neste</span>
+          <span className="block truncate text-sm">{stepPreview(steps[current + 1])}</span>
+        </button>
+      )}
 
       {timers.length > 0 ? (
         <div className="fixed inset-x-0 bottom-0 border-t border-gray-200 bg-white/95 p-3 backdrop-blur">
