@@ -72,6 +72,9 @@ async function readNutritionPer100g(
   const rows = await createSupabaseEvidenceItemStore(client).selectAll();
   const bySubject = new Map<string, NutritionPer100g>();
   for (const row of rows) {
+    // Bevistabellen er polymorf: ta KUN ingrediens-bevis (samme kontrakt som health-skåringen),
+    // ellers kunne et oppskrifts-bevis med samme UUID havne på et ingredienskort.
+    if (row.subject_type !== "ingredient") continue;
     if (row.dimension !== "health" || row.value_basis !== "per_100g") continue;
     if (row.subject_id === null || row.value_unit === null || row.value === null) continue;
     const nutrition = bySubject.get(row.subject_id) ?? {};
