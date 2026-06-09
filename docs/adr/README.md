@@ -27,6 +27,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0023 – Matvaretabellen-pakke og admin-review av testimport](0023-matvaretabellen-package-and-admin-review.md)
 - [0024 – Generell `source_import` ProvenanceRun-type](0024-source-import-provenance-run-type.md)
 - [0025 – Integrasjonstest av Matvaretabellen-importen mot ephemeral Postgres](0025-supabase-import-integration-test.md)
+- [0026 – Strukturert RecipeStep-modell for veiledet matlagingsmodus](0026-recipe-step-model.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).

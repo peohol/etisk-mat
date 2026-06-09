@@ -1,0 +1,94 @@
+import { z } from "zod";
+import { Id } from "./common";
+import { DisplayUnit } from "./units";
+
+/**
+ * Strukturert oppskriftssteg for den veiledede matlagingsmodusen («presentasjonsmodus»).
+ *
+ * Bakgrunn: `Recipe.steps` er i dag fri tekst (`string[]`). Den veiledede modusen trenger
+ * MASKINLESBARE steg slik at vi kan kjøre mise en place, vise utstyr, og kjøre flere parallelle
+ * timere. Dette skjemaet definerer kontrakten for ETT slikt steg. Se ADR 0026 og
+ * `docs/product/guided-cooking-mode.md`.
+ *
+ * VIKTIG (v1, denne PR-en): dette er KUN datakontrakten. Steg er ikke knyttet til `Recipe` ennå,
+ * ikke persistert, og ikke agent-generert. `text` er alltid påkrevd og er fallback for visning, slik
+ * at den fulle oppskriften kan utledes fra de strukturerte stegene senere.
+ */
+
+/** Hva slags steg dette er. Styrer gruppering (mise en place først) og visning i presentasjonsmodus. */
+export const StepKind = z.enum([
+  "preheat", // Forvarm ovn/utstyr (settes tidlig nok til å være klart i tide).
+  "gather_ingredients", // Finn fram ingredienser.
+  "gather_equipment", // Finn fram utstyr (panner, boller, målebeger, vekt, beholdere).
+  "prep", // Klargjøring: kutte, skrelle, rive.
+  "measure", // Måle/veie opp en mengde.
+  "combine", // Blande/tilsette.
+  "cook", // Steke/koke på komfyr.
+  "bake", // Steke i ovn.
+  "wait", // Vente (heving, hvile uten aktiv handling).
+  "rest", // La retten hvile etter tilberedning.
+  "serve", // Anrette/servere.
+  "note", // Generelt tips/merknad.
+]);
+export type StepKind = z.infer<typeof StepKind>;
+
+/**
+ * Valgfri timer for et steg. Flere steg kan ha timer; presentasjonsmodus kjører dem PARALLELT.
+ * `label` vises i timer-stripa (f.eks. «Løk – steking»). `optional` lar brukeren droppe timeren.
+ */
+export const StepTimer = z.object({
+  durationSeconds: z.number().int().positive(),
+  label: z.string().min(1),
+  optional: z.boolean().default(true),
+});
+export type StepTimer = z.infer<typeof StepTimer>;
+
+/**
+ * Referanse fra et steg til en INGREDIENSLINJE i oppskriften, med valgfri mengde for steg som ber om
+ * en spesifikk mengde (oppmåling/veiing).
+ *
+ * Vi refererer linjens POSISJON, ikke `ingredientId`: `Recipe.ingredients` er en ordnet liste, og DB-
+ * nøkkelen for `recipe_ingredients` er `(recipe_id, position)`. Samme ingrediens kan derfor forekomme
+ * på flere linjer (f.eks. olje til steking OG til dressing) – da må et steg vite NØYAKTIG hvilken linje
+ * det gjelder for å skalere/vise riktig mengde. Selve ingrediensen utledes fra
+ * `recipe.ingredients[recipeIngredientPosition]`.
+ *
+ * Konsistens: mengde og enhet oppgis sammen eller ikke i det hele tatt.
+ */
+export const StepIngredientRef = z
+  .object({
+    /** 0-basert posisjon i `Recipe.ingredients` (= DB-nøkkelen `(recipe_id, position)`). */
+    recipeIngredientPosition: z.number().int().nonnegative(),
+    displayQuantity: z.number().positive().optional(),
+    displayUnit: DisplayUnit.optional(),
+    /** Tilberedningsnotat for denne ingrediensen i dette steget, f.eks. «finhakket». */
+    note: z.string().min(1).optional(),
+  })
+  .refine(
+    (ref) => (ref.displayQuantity === undefined) === (ref.displayUnit === undefined),
+    { message: "displayQuantity og displayUnit må oppgis sammen (eller ingen av dem)." },
+  );
+export type StepIngredientRef = z.infer<typeof StepIngredientRef>;
+
+/**
+ * Ett strukturert steg. `order` gir sekvensen; `dependsOn` lar oss modellere at noe kan gjøres mens
+ * en timer går (en liten avhengighetsgraf), uten å bryte med en enkel lineær visning.
+ */
+export const RecipeStep = z.object({
+  id: Id,
+  /** Sekvensnummer i oppskriften (0-basert). Unikhet/rekkefølge håndheves på oppskriftsnivå senere. */
+  order: z.number().int().nonnegative(),
+  kind: StepKind,
+  /** Brukerrettet instruksjon på norsk bokmål. ALLTID påkrevd – fallback for visning. */
+  text: z.string().min(1),
+  /** Ingredienslinjene (posisjoner) steget gjelder, for skalering og naturlig enhetsvisning. */
+  ingredientRefs: z.array(StepIngredientRef).default([]),
+  /** Utstyr steget krever (utledet), f.eks. «stekepanne», «målebeger», «liten skål». */
+  equipment: z.array(z.string().min(1)).default([]),
+  timer: StepTimer.optional(),
+  /** Andre stegs `id`-er dette steget forutsetter (valgfri avhengighetsgraf). */
+  dependsOn: z.array(Id).default([]),
+  /** Sensorisk signal i stedet for/i tillegg til tid, f.eks. «til løken er blank». */
+  sensoryCue: z.string().min(1).optional(),
+});
+export type RecipeStep = z.infer<typeof RecipeStep>;
