@@ -24,6 +24,8 @@ interface ActiveTimer {
   key: string;
   label: string;
   totalSeconds: number;
+  /** Absolutt slutt-tidspunkt (ms). Nedtelling utledes fra veggklokken så den tar igjen ved strupning. */
+  endsAt: number;
   remaining: number;
   done: boolean;
 }
@@ -61,14 +63,15 @@ export function CookingMode({ recipeTitle, steps }: { recipeTitle: string; steps
   const [timers, setTimers] = useState<ActiveTimer[]>([]);
   const counter = useRef(0);
 
-  // Teller ned alle løpende timere hvert sekund.
+  // Oppdaterer nedtellingen hvert sekund ut fra VEGGKLOKKEN (absolutt slutt-tid), slik at en strupet
+  // bakgrunnsfane (vanlig på mobil) tar igjen og markerer timeren som ferdig når tiden faktisk er ute.
   useEffect(() => {
     const id = window.setInterval(() => {
       setTimers((prev) => {
         let anyDone = false;
         const next = prev.map((timer) => {
           if (timer.done) return timer;
-          const remaining = timer.remaining - 1;
+          const remaining = Math.max(0, Math.ceil((timer.endsAt - Date.now()) / 1000));
           if (remaining <= 0) {
             anyDone = true;
             return { ...timer, remaining: 0, done: true };
@@ -102,13 +105,15 @@ export function CookingMode({ recipeTitle, steps }: { recipeTitle: string; steps
   const startTimer = useCallback((step: RecipeStep) => {
     if (!step.timer) return;
     counter.current += 1;
+    const { durationSeconds, label } = step.timer;
     setTimers((prev) => [
       ...prev,
       {
         key: `${step.id}-${counter.current}`,
-        label: step.timer!.label,
-        totalSeconds: step.timer!.durationSeconds,
-        remaining: step.timer!.durationSeconds,
+        label,
+        totalSeconds: durationSeconds,
+        endsAt: Date.now() + durationSeconds * 1000,
+        remaining: durationSeconds,
         done: false,
       },
     ]);
