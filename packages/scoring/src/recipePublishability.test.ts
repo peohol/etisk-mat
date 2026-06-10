@@ -126,6 +126,7 @@ function run(args: {
   backingEvidence?: EvidenceItem[];
   snapshots?: SourceMetadata[];
   records: SourceRecord[];
+  ethicsVetoes?: { ingredientId: string; vetoReasons: string[] }[];
 }) {
   return assessRecipePublishability({
     recipe: recipeOf(args.lines),
@@ -136,6 +137,7 @@ function run(args: {
     sourceMetadataById: new Map((args.snapshots ?? []).map((s) => [s.id, s] as const)),
     sourceRecordsById: new Map(args.records.map((r) => [r.id, r] as const)),
     requiredDimension: "nutrition",
+    ethicsVetoes: args.ethicsVetoes,
   });
 }
 
@@ -245,5 +247,31 @@ describe("assessRecipePublishability", () => {
     expect(r.caveats.some((c) => c.toLowerCase().includes("ikke passert"))).toBe(true);
     expect(r.caveats.some((c) => c.includes("masse-faktatall"))).toBe(true);
     expect(r.caveats.some((c) => c.toLowerCase().includes("kildegodkjenning"))).toBe(true);
+  });
+
+  it("etisk veto blokkerer gaten selv når provenance og kilder er i orden (ADR 0035)", () => {
+    const ok = {
+      lines: [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })],
+      ingredients: [ing("a", { density: 1.03 })],
+      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["snap-mass"] })],
+      nutrientEvidence: [evidence("ev-1", "rec-nut")],
+      snapshots: [sourceMeta("snap-mass", "rec-mass")],
+      records: [approvedRecord("rec-mass"), approvedRecord("rec-nut")],
+    };
+    const withVeto = run({
+      ...ok,
+      ethicsVetoes: [
+        { ingredientId: "a", vetoReasons: ["God helse: 10/100 er under kritisk terskel (20)."] },
+      ],
+    });
+    expect(withVeto.publishable).toBe(false);
+    expect(withVeto.ethicsVetoes).toHaveLength(1);
+    expect(withVeto.caveats.some((c) => c.includes("ETISK VETO"))).toBe(true);
+    expect(withVeto.caveats.some((c) => c.includes("manuell vurdering"))).toBe(true);
+
+    // Tomme veto-lister endrer ingenting (bakoverkompatibelt).
+    const without = run({ ...ok, ethicsVetoes: [{ ingredientId: "a", vetoReasons: [] }] });
+    expect(without.publishable).toBe(true);
+    expect(without.ethicsVetoes).toHaveLength(0);
   });
 });
