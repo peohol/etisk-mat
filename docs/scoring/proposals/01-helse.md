@@ -1,7 +1,8 @@
 # Forslag: Helseskår `health@1.0.0` (ingrediensnivå)
 
-> **Status:** FORSLAG – venter på godkjenning fra repo-eier. Erstatter den foreløpige heuristikken
-> `health@0.2.0` (fiber/protein/salt/sukker/mettet fett) først når den er godkjent og implementert.
+> **Status:** GODKJENT og IMPLEMENTERT (struktur/vekter). Se spesifikasjonen i
+> `../health-1.0.0.md` og ADR 0032. To av fem delskårer har datagrunnlag i dag; de tre øvrige er
+> stubbet til egne bevistyper innføres. Dette forslaget beholdes som begrunnelse/historikk.
 
 ## Mål og skala
 

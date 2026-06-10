@@ -11,6 +11,8 @@ export type {
 } from "./types";
 
 export { healthScore } from "./health";
+export { healthScoreV1 } from "./healthV1";
+export type { HealthScoreV1Options } from "./healthV1";
 export { environmentScore } from "./environment";
 export { welfareScore } from "./welfare";
 export { ethicsScore } from "./ethics";

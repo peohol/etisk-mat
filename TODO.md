@@ -55,6 +55,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       (`resolveIngredientMassGrams`/`resolveRecipeIngredientMasses`/`estimateRecipeTotalMassGrams`)
       som bruker `densityGramPerMl` for `ml`→`g`, med strukturerte resultater (`missing_density`/
       `missing_ingredient`). Byggesteg for masse-vektet aggregering. Ingen DB-/skåringsformel-endring.
+- [x] **Skåringsmetodikk dokumentert som forslag** (`docs/scoring/proposals/`): helse, miljø,
+      dyrevelferd, etikk, oppskriftsaggregering, hedonisme – med vekter, kildehierarki og åpne
+      beslutninger til repo-eier.
+- [x] **Helseskår `health@1.0.0` (ingrediensnivå):** godkjent femdelt modell (Næringstetthet 30,
+      Uheldig belastning 25, Matrise/prosessering 15, Biotilgjengelighet 10, Utfallsdata 20),
+      implementert som `healthScoreV1` med re-normalisering over tilgjengelige delskårer og
+      dekningsbasert confidence. To delskårer har data i dag; tre er stubbet til egne bevistyper
+      innføres. Ikke-brytende (0.2.0 + oppskriftsaggregering urørt). Se ADR 0032 og
+      `docs/scoring/health-1.0.0.md`. Gjenstår: migrere `health-recipe` til 1.0.0; egne bevistyper +
+      avbildning for de tre øvrige delskårene; implementere miljø/dyrevelferd/etikk etter godkjenning.
 - [x] **Helseskår `health@0.1.0` (ingrediensnivå):** første versjonerte, FORELØPIG HEURISTISKE
       health-formel fra strukturerte `EvidenceItem`-tall (fiber/protein/salt per 100 g), med
       forklaring (brukte/manglende variabler) og dekningsbasert confidence. Ikke validert; ingen
