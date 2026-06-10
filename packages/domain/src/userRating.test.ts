@@ -70,6 +70,25 @@ describe("aggregering teller én stemme per bruker", () => {
     expect(agg.distribution).toEqual([0, 0, 0, 0, 1]);
   });
 
+  it("velger nyeste etter UTC-instant, ikke streng (ulik tidssone-offset)", () => {
+    // +02:00 10:00 = 08:00Z (eldre) enn 09:30Z (nyere). Leksikografisk ville '10:00+02:00' vunnet.
+    const earlierUtc = rating({
+      id: "r1",
+      userId: "u1",
+      stars: 1,
+      updatedAt: "2026-06-01T10:00:00+02:00",
+    });
+    const laterUtc = rating({
+      id: "r2",
+      userId: "u1",
+      stars: 5,
+      updatedAt: "2026-06-01T09:30:00Z",
+    });
+    const agg = aggregateUserRatings("recipe-1", [earlierUtc, laterUtc]);
+    // Den nyeste i UTC (5★ @ 09:30Z) skal vinne, ikke 1★ @ 10:00+02:00.
+    expect(agg.distribution).toEqual([0, 0, 0, 0, 1]);
+  });
+
   it("filtrerer på oppskrift og utleder snitt/antall", () => {
     const ratings = [
       rating({ id: "r1", userId: "u1", stars: 4 }),
