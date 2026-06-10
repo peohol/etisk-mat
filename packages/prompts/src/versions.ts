@@ -9,6 +9,7 @@ export const PROMPT_VERSIONS = {
   ingredientCanonicalization: "ingredient-canonicalization@0.1.0",
   evidenceGathering: "evidence-gathering@0.2.0",
   skepticReview: "skeptic-review@0.1.0",
+  explanationGeneration: "explanation-generation@0.1.0",
   guidedStepGeneration: "guided-step-generation@0.1.0",
 } as const;
 

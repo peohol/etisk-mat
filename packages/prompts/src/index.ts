@@ -26,6 +26,9 @@ export type { EvidenceGatheringContext } from "./evidenceGathering";
 export { skepticReviewPrompt } from "./skepticReview";
 export type { SkepticReviewContext } from "./skepticReview";
 
+export { explanationGenerationPrompt } from "./explanationGeneration";
+export type { ExplanationGenerationContext } from "./explanationGeneration";
+
 export { guidedStepGenerationPrompt } from "./guidedStepGeneration";
 export type {
   GuidedStepGenerationContext,

@@ -24,6 +24,8 @@ export const ProvenanceRunType = z.enum([
   "source_import",
   // Agent-generering av strukturerte veiledede steg (RecipeStep[]) for en oppskrift. Se ADR 0027.
   "guided_step_generation",
+  // Agent-generering av forklaringer (kort + teknisk) for en ingrediens/oppskrift. Se ADR 0031.
+  "explanation_generation",
 ]);
 export type ProvenanceRunType = z.infer<typeof ProvenanceRunType>;
 
