@@ -1,0 +1,93 @@
+import { z } from "zod";
+import { Confidence } from "./common";
+import { SkepticReviewStatus } from "./skepticReview";
+
+/**
+ * Publiserings-gate: en DETERMINISTISK guardrail som avgjør om en ingrediens/oppskrift kan publiseres.
+ *
+ * Bevisst ikke en KI-vurdering: publisering skal være forutsigbar, reproduserbar og kunne forklares.
+ * Selve forklaringstekstene (kort + teknisk) genereres i et eget steg; her sjekker vi bare at de FINNES,
+ * sammen med de ikke-forhandlelige kravene: kilde (provenance), ikke eksempeldata, confidence over
+ * terskel, og ingen åpne røde flagg fra skeptiker-agenten.
+ */
+
+/** Laveste samlede confidence som tillater publisering. FORELØPIG verdi (kan revideres). */
+export const MIN_PUBLISH_CONFIDENCE = 0.6;
+
+/** Utfall av publiserings-gaten. */
+export const PublicationDecisionStatus = z.enum(["publish", "hold"]);
+export type PublicationDecisionStatus = z.infer<typeof PublicationDecisionStatus>;
+
+export const PublicationDecision = z
+  .object({
+    status: PublicationDecisionStatus,
+    /** Konkrete grunner til at innholdet holdes tilbake (tom ved `publish`). */
+    blockers: z.array(z.string().min(1)).default([]),
+    /** Ikke-blokkerende merknader. */
+    notes: z.array(z.string().min(1)).default([]),
+  })
+  .refine((d) => d.status !== "publish" || d.blockers.length === 0, {
+    message: "status 'publish' kan ikke ha blockers.",
+    path: ["status"],
+  })
+  .refine((d) => d.status !== "hold" || d.blockers.length > 0, {
+    message: "status 'hold' krever minst én blocker.",
+    path: ["status"],
+  });
+export type PublicationDecision = z.infer<typeof PublicationDecision>;
+
+/** Inndata til publiserings-gaten. Sammenstilles fra entiteten, dens evidens og skeptiker-resultatet. */
+export interface PublicationGateInput {
+  /** Har innholdet en kilde (provenance)? Ikke-forhandlelig krav. */
+  hasSource: boolean;
+  /** Er innholdet merket som eksempel-/placeholderdata? Da kan det ikke publiseres. */
+  isExampleData: boolean;
+  /** Samlet confidence for innholdet. */
+  confidence: Confidence;
+  /** Laveste tillatte confidence. Standard `MIN_PUBLISH_CONFIDENCE`. */
+  minConfidence?: number;
+  /** Status fra skeptiker-agenten, hvis kjørt. */
+  skepticStatus?: SkepticReviewStatus;
+  /** Antall åpne publiseringsblokkere fra skeptiker-agenten. */
+  skepticPublishBlockers?: number;
+  /** Finnes en kort forklaring i klart språk? */
+  hasShortExplanation: boolean;
+  /** Finnes en teknisk forklaring? */
+  hasTechnicalExplanation: boolean;
+}
+
+/**
+ * Avgjør deterministisk om innholdet kan publiseres. Returnerer en validert `PublicationDecision`
+ * med alle blokkere samlet (ikke bare den første), slik at det er tydelig hva som må rettes.
+ */
+export function evaluatePublication(input: PublicationGateInput): PublicationDecision {
+  const minConfidence = input.minConfidence ?? MIN_PUBLISH_CONFIDENCE;
+  const blockers: string[] = [];
+  const notes: string[] = [];
+
+  if (!input.hasSource) blockers.push("Mangler kilde (provenance).");
+  if (input.isExampleData) blockers.push("Eksempeldata kan ikke publiseres.");
+  if (input.confidence < minConfidence) {
+    blockers.push(`Confidence ${input.confidence} er under terskelen ${minConfidence}.`);
+  }
+  if (input.skepticStatus === "fail") {
+    blockers.push("Skeptiker-agenten ga status 'fail'.");
+  }
+  if ((input.skepticPublishBlockers ?? 0) > 0) {
+    blockers.push("Skeptiker-agenten har åpne publiseringsblokkere.");
+  }
+  if (!input.hasShortExplanation) blockers.push("Mangler kort forklaring (klart språk).");
+  if (!input.hasTechnicalExplanation) blockers.push("Mangler teknisk forklaring.");
+
+  if (input.skepticStatus === undefined) {
+    notes.push("Ingen skeptiker-gjennomgang registrert.");
+  } else if (input.skepticStatus === "pass_with_warnings") {
+    notes.push("Skeptiker-agenten ga 'pass_with_warnings'.");
+  }
+
+  return PublicationDecision.parse({
+    status: blockers.length === 0 ? "publish" : "hold",
+    blockers,
+    notes,
+  });
+}
