@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { EvidenceItem, SourceRecord, type SourceDimension } from "@etisk-mat/domain";
 import { assessEvidenceSourceApproval } from "@etisk-mat/scoring";
-import { assessedSources, isApprovedForFullUse, sourceAssessments, sourceRecords } from "./sources";
+import {
+  APPROVED_REAL_SOURCE_IDS,
+  assessedSources,
+  isApprovedForFullUse,
+  sourceAssessments,
+  sourceRecords,
+} from "./sources";
 
 const TS = "2026-06-01T00:00:00.000Z";
 const recordsById = new Map(sourceRecords.map((r) => [r.id, r] as const));
@@ -45,13 +51,14 @@ describe("kilde-fixtures validerer mot domeneskjemaet", () => {
     }
   });
 
-  it("kun Matvaretabellen er approved blant reelle kilder; øvrige er fortsatt candidate", () => {
+  it("kun de menneskelig godkjente reelle kildene er approved; øvrige er fortsatt candidate", () => {
+    const approved = new Set<string>(APPROVED_REAL_SOURCE_IDS);
     for (const { record, assessment } of assessedSources) {
       if (record.approvalStatus === "approved" && !assessment.testOnly) {
-        // Den eneste reelle approved-kilden er Matvaretabellen (menneskelig beslutning).
-        expect(record.id).toBe("src-matvaretabellen");
+        // Reelle approved-kilder må stå på den eksplisitte, menneskelig besluttede listen.
+        expect(approved.has(record.id)).toBe(true);
       }
-      if (!assessment.testOnly && record.id !== "src-matvaretabellen") {
+      if (!assessment.testOnly && !approved.has(record.id)) {
         expect(record.approvalStatus).toBe("candidate");
         expect(isApprovedForFullUse(record)).toBe(false);
       }
@@ -108,5 +115,32 @@ describe("admin-data er konsistent med domenemodellen", () => {
     const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-matvaretabellen");
     expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/matvaretabellen.md");
     expect(assessment?.whyNotApproved).toBeUndefined();
+  });
+
+  it("Poore & Nemecek er approved + full for environment (og ikke for andre dimensjoner)", () => {
+    const pn = rec("src-poore-nemecek-2018");
+    expect(pn.approvalStatus).toBe("approved");
+    expect(pn.allowedUse).toBe("full");
+    expect(pn.allowedForDimensions).toEqual(["environment"]);
+    expect(publishable("src-poore-nemecek-2018", "environment")).toBe(true);
+    expect(publishable("src-poore-nemecek-2018", "nutrition")).toBe(false);
+    expect(pn.license).toBeDefined();
+    expect(
+      sourceAssessments.find((a) => a.sourceRecordId === "src-poore-nemecek-2018")?.reviewDoc,
+    ).toBe("docs/source-policy/reviews/poore-nemecek-2018.md");
+  });
+
+  it("Veterinærinstituttet er approved + full for animal_welfare (og ikke for andre)", () => {
+    const vi = rec("src-veterinaerinstituttet-fiskehelse");
+    expect(vi.approvalStatus).toBe("approved");
+    expect(vi.allowedUse).toBe("full");
+    expect(vi.allowedForDimensions).toEqual(["animal_welfare"]);
+    expect(publishable("src-veterinaerinstituttet-fiskehelse", "animal_welfare")).toBe(true);
+    expect(publishable("src-veterinaerinstituttet-fiskehelse", "environment")).toBe(false);
+  });
+
+  it("Mattilsynet åpne data er fortsatt candidate (ikke publiserbar) til endepunkt/lisens er bekreftet", () => {
+    expect(rec("src-mattilsynet-opendata").approvalStatus).toBe("candidate");
+    expect(publishable("src-mattilsynet-opendata", "animal_welfare")).toBe(false);
   });
 });
