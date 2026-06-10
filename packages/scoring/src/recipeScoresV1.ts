@@ -4,7 +4,9 @@ import { resolveRecipeMassLines } from "./mass";
 import { HEALTH_SUBSCORE_WEIGHTS, mapBurdenPer100g, mapNutrientDensityPer100g } from "./healthV1";
 import {
   ENVIRONMENT_SUBSCORE_WEIGHTS,
+  mapAcidificationPerKg,
   mapClimatePerKg,
+  mapEutrophicationPerKg,
   mapLandUsePerKg,
   mapWaterPerKg,
 } from "./environmentV1";
@@ -310,10 +312,41 @@ function recipeEnvironment(
   ];
   const STUBS = [
     { key: "biodiversity" as const, label: "Biodiversitet og avskoging", reason: "Krever biodiversitetsbevis – ikke tilgjengelig ennå." },
-    { key: "eutrophication" as const, label: "Eutrofiering og forsuring", reason: "Krever eutrofierings-/forsuringsbevis – ikke tilgjengelig ennå." },
     { key: "pesticides" as const, label: "Pesticid- og økotoksisk belastning", reason: "Krever pesticidbevis – ikke tilgjengelig ennå." },
     { key: "logistics" as const, label: "Norsk logistikk, sesong og kjølekjede", reason: "Krever logistikkbevis – ikke tilgjengelig ennå." },
   ];
+
+  /** Rettens massevektede intensitet per kg for én LCA-enhet (null hvis ingen linje har bevis). */
+  function dishIntensity(unit: string): {
+    intensityPerKg: number;
+    evidenceIds: string[];
+    confidences: number[];
+    agreement: number;
+    coveredMass: number;
+  } | null {
+    let burdenWeightedSum = 0;
+    let coveredMass = 0;
+    const evidenceIds: string[] = [];
+    const confidences: number[] = [];
+    const lineAgreements: number[] = [];
+    for (const line of lines) {
+      const hit = environmentPerKg(line, unit);
+      if (!hit) continue;
+      burdenWeightedSum += hit.value * (line.massGrams / 1000);
+      coveredMass += line.massGrams;
+      evidenceIds.push(...hit.evidenceIds);
+      confidences.push(...hit.confidences);
+      lineAgreements.push(hit.agreement);
+    }
+    if (coveredMass === 0) return null;
+    return {
+      intensityPerKg: Number((burdenWeightedSum / (coveredMass / 1000)).toFixed(6)),
+      evidenceIds,
+      confidences,
+      agreement: avg(lineAgreements),
+      coveredMass,
+    };
+  }
 
   const factors: ScoreFactor[] = [];
   const usedEvidenceIds: string[] = [];
@@ -354,6 +387,35 @@ function recipeEnvironment(
     available.push({ key: ind.key, label: ind.label, value: mapped.value, note: mapped.note, evidenceIds, confidences });
     agreements.push(avg(lineAgreements));
     unitMassCoverages.push(totalMass > 0 ? coveredMass / totalMass : 0);
+  }
+  // Kombinert delskår «eutrofiering og forsuring»: snitt av forsuring (g_so2e) + eutrofiering (g_po4e),
+  // hver massevektet over retten. Tilgjengelig hvis minst én av dem finnes.
+  {
+    const acid = dishIntensity("g_so2e");
+    const eutr = dishIntensity("g_po4e");
+    if (!acid && !eutr) {
+      unavailable.push({
+        key: "eutrophication",
+        label: "Eutrofiering og forsuring",
+        reason: "Krever eutrofierings-/forsuringsbevis – ikke tilgjengelig ennå.",
+      });
+    } else {
+      const mapped = [
+        acid ? mapAcidificationPerKg(acid.intensityPerKg) : null,
+        eutr ? mapEutrophicationPerKg(eutr.intensityPerKg) : null,
+      ].filter((m): m is { value: number; note: string } => m !== null);
+      const parts = [acid, eutr].filter((p): p is NonNullable<typeof p> => p !== null);
+      available.push({
+        key: "eutrophication",
+        label: "Eutrofiering og forsuring",
+        value: mapped.reduce((s, m) => s + m.value, 0) / mapped.length,
+        note: `snitt av ${mapped.map((m) => m.note).join(" og ")}`,
+        evidenceIds: parts.flatMap((p) => p.evidenceIds),
+        confidences: parts.flatMap((p) => p.confidences),
+      });
+      agreements.push(avg(parts.map((p) => p.agreement)));
+      unitMassCoverages.push(totalMass > 0 ? Math.max(...parts.map((p) => p.coveredMass)) / totalMass : 0);
+    }
   }
   for (const stub of STUBS) unavailable.push(stub);
 

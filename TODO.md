@@ -75,6 +75,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Miljø: «eutrofiering og forsuring»-delskåren tent (ADR 0039):** nye bevisenheter g_so2e
+      (forsuring) + g_po4e (eutrofiering) per kg; delskåren beregnes nå som snitt av to log-avbildninger
+      (foreløpig/kalibrerbar), innenfor environment@1.0.0 (planlagt aktivering, ingen versjonsbump).
+      Verifiserte P&N-tall importert for demo-/eksempelingrediensene → miljøboksen lyser opp i appen.
+      Gjenstår: knapphetsvektet vann (P&N stress-weighted), biodiversitet/avskoging (DeDuCE),
+      pesticider, norsk logistikk.
 - [x] **Kildegodkjenning runde 2 (ChatGPT-research + repo-eier-beslutning):** sju åpne, kommersielt
       trygge kilder godkjent (`approved + full`, dimensjons-avgrenset): + AGRIBALYSE/DeDuCE (miljø),
       Fineli (næring), NNR 2023-bakgrunnsartikler (metodikk) – i tillegg til Matvaretabellen/P&N/
