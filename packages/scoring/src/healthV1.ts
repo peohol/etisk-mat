@@ -216,7 +216,6 @@ export function healthScoreV1(
   const usedEvidenceIds: string[] = [];
   const allConfidences: number[] = [];
   const caveats: string[] = [
-    "Vektene/strukturen er godkjent (health@1.0.0); intern avbildning per delskår er foreløpig.",
   ];
 
   // Re-normaliser over tilgjengelige delskårer.
@@ -229,7 +228,7 @@ export function healthScoreV1(
   for (const { key, label, result } of subscores) {
     const weight = HEALTH_SUBSCORE_WEIGHTS[key];
     if (!result.available) {
-      caveats.push(`${label} (vekt ${weight}): ${result.reason}`);
+      caveats.push(`${label}: ${result.reason}`);
       factors.push({
         label,
         contribution: 0,
@@ -264,9 +263,9 @@ export function healthScoreV1(
   const confidence = clamp(coverage * avgEvidenceConfidence, 0, 1);
 
   if (availableWeight === 0) {
-    caveats.push("Ingen helsedata funnet – verdien er en nedre grense, ikke en vurdering.");
+    caveats.push("Ingen helsedata funnet – dette er ikke en reell vurdering, bare en plassholder.");
   } else if (coverage < 1) {
-    caveats.push(`Lav dekning: ${availableWeight} av 100 vektpoeng har datagrunnlag.`);
+    caveats.push("Vi har data for bare deler av dette, så vurderingen er ufullstendig.");
   }
   if (ingredient.isExampleData) {
     caveats.push("Eksempeldata – ikke en reell vurdering.");

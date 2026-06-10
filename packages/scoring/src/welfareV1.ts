@@ -166,7 +166,6 @@ export function welfareScoreV1(
   const agreements: number[] = [];
   const criticalFlags: string[] = [];
   const caveats: string[] = [
-    "Vektene/strukturen er godkjent (welfare@1.0.0); intern avbildning per delskår er foreløpig.",
   ];
 
   // Dekning teller bare delskårer med faktiske bevis. For fisk får manglende delskårer en streng
@@ -203,7 +202,7 @@ export function welfareScoreV1(
           note: `Mangler bevis (${def.unit}); streng modell for fisk antar lav velferd (${FISH_STRICT_DEFAULT}/100)`,
         });
         caveats.push(
-          `${def.label} (vekt ${weight}): mangler data – streng lav antakelse (${FISH_STRICT_DEFAULT}/100) for fisk.`,
+          `${def.label}: vi mangler data, så for fisk antar vi forsiktig at det er dårlig (føre-var).`,
         );
       } else {
         factors.push({
@@ -213,7 +212,7 @@ export function welfareScoreV1(
           evidenceIds: [],
           note: `Ikke tilgjengelig: mangler bevis (${def.unit}).`,
         });
-        caveats.push(`${def.label} (vekt ${weight}): mangler bevis (${def.unit}).`);
+        caveats.push(`${def.label}: vi mangler data for dette, så det er holdt utenfor.`);
       }
       continue;
     }
@@ -269,12 +268,12 @@ export function welfareScoreV1(
   }
   if (usedStrictDefault) {
     caveats.push(
-      "Streng modell for oppdretts-/villfisk: manglende delskårer antatt lave (føre-var), ikke nøytrale.",
+      "Streng modell for fisk: når vi mangler data antar vi heller dårlig enn nøytral velferd (føre-var).",
     );
   }
   if (hasScenarioSpread) {
     caveats.push(
-      "Flere observasjoner med sprik (f.eks. ulike produksjonssystemer): konservativt estimat publisert; sprik senker confidence.",
+      "Kildene spriker (ulike produksjonssystemer), så vi har brukt det mest konservativt (forsiktige) anslaget. Det senker sikkerheten.",
     );
   }
   if (criticalFlags.length > 0) {
