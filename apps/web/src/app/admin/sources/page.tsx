@@ -41,18 +41,19 @@ export default function AdminSourcesPage() {
 
       <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
         <p className="font-semibold">
-          Tre reelle kilder er godkjent – hver kun for sin dimensjon.
+          Sju reelle kilder er godkjent – hver kun for sin dimensjon.
         </p>
         <p className="mt-1">
           Menneskelig godkjent (<code>approved</code> + <code>allowedUse = full</code>):{" "}
-          <strong>Matvaretabellen</strong> (<code>nutrition</code>),{" "}
-          <strong>Poore &amp; Nemecek 2018</strong> (<code>environment</code>) og{" "}
-          <strong>Veterinærinstituttets Fiskehelserapport</strong> (<code>animal_welfare</code>).
-          Godkjenningen er avgrenset per dimensjon, så en kilde er ikke publiserbar for andre
-          dimensjoner. Øvrige reelle kilder (inkl. Mattilsynets åpne data) er <strong>ikke</strong>{" "}
-          godkjent ennå. Publiserbar (full) bruk krever <code>approved</code> +{" "}
-          <code>allowedUse = full</code> for den aktuelle dimensjonen og er en menneskelig beslutning.
-          «TEST ONLY»-kilder er ikke reelle kilder. Se{" "}
+          <strong>Matvaretabellen</strong> &amp; <strong>Fineli</strong> (<code>nutrition</code>),{" "}
+          <strong>Poore &amp; Nemecek 2018</strong>, <strong>AGRIBALYSE</strong> &amp;{" "}
+          <strong>DeDuCE</strong> (<code>environment</code>),{" "}
+          <strong>Veterinærinstituttets Fiskehelserapport</strong> (<code>animal_welfare</code>) og{" "}
+          <strong>NNR 2023-bakgrunnsartikler</strong> (<code>scoring_methodology</code>). Godkjenningen
+          er avgrenset per dimensjon. <strong>Ikke-kommersielle</strong> kilder (GBD/IHME, PhyFoodComp)
+          er <code>restricted</code> – kun metode-/valideringsreferanse, ikke innebygd data. Øvrige
+          reelle kilder (inkl. BarentsWatch, Open Food Facts, Mattilsynets data) er <strong>ikke</strong>{" "}
+          godkjent ennå. «TEST ONLY»-kilder er ikke reelle kilder. Se{" "}
           <code>docs/source-policy/source-approval-policy.md</code>.
         </p>
       </div>
