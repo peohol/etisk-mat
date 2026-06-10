@@ -43,25 +43,25 @@ Gjelder **bare `animal_welfare`**. Ikke godkjent for andre dimensjoner.
 - Komplementeres senere av Mattilsynets åpne tilsynsdata (egen, ikke ennå godkjent kilde –
   `src-mattilsynet-opendata`).
 
-## Provisorisk wq_*-avbildning (i bruk, ikke ratifisert)
+## wq_*-avbildning via vedtatt rubrikk (welfare-rubric@0.1.0)
 
 Et lite kildebelagt utvalg er importert i `apps/web/src/data/sourced-impact.ts` for ingrediensen
 `ing-oppdrettslaks`. Fordi `welfare@1.0.0` konsumerer `wq_*`-delvurderinger i `[0, 100]` (ikke rå
-dødelighet), er rapportens funn avbildet **konservativt** (i tråd med den godkjente strenge
-fiskemodellen):
+dødelighet), kjøres rapportens funn gjennom den vedtatte rubrikken `welfare-rubric@0.1.0`
+(`mapFishWelfareRubric`, ADR 0038), konservativt (streng fiskemodell):
 
-| Delskår | Verdi | Begrunnelse (fra rapportens funn) |
+| Delskår | Verdi | Begrunnelse (rubrikk fra rapportens funn) |
 | --- | ---: | --- |
-| `wq_health` | 25 | Høy sjøfasedødelighet (14,2 % laks i sjøfasen, 2025), sykdoms-/skadebyrde |
-| `wq_environment` | 35 | Sjømerd: vannkvalitet, lakselus, tetthet |
-| `wq_behaviour` | 40 | Begrenset naturlig atferd |
-| `wq_slaughter` | 45 | Håndtering/avlusing og slaktemetode |
-| `wq_feeding` | 55 | Fôring i hovedsak ivaretatt |
+| `wq_health` | 28,2 | Sjøfasedødelighet 14,2 % via vedtatt kurve (≤5→70 … ≥20→10) |
+| `wq_environment` | 35 | Sjømerd: lus/vannkvalitet/tetthet (sjablong) |
+| `wq_behaviour` | 40 | Begrenset naturlig atferd (sjablong) |
+| `wq_slaughter` | 45 | 55 − 10 for stressende avlusing |
+| `wq_feeding` | 55 | Fôring i hovedsak ivaretatt (sjablong) |
 
 De **rå tallene er verifisert** mot den opplastede rapporten (`sources/fiskehelserapporten-2025.pdf`,
 s. 7–8: 14,2 % beregnet dødelighetsrisiko for laks i sjøfasen, 54,8 mill. døde laks).
 
-**Status:** avbildningsrubrikken (rå funn → `wq_*`) er **foreløpig og ikke vedtatt**. Hvert bevis har
-moderat confidence (0.4) og et eksplisitt forbehold – usikkerheten ligger i *mappingen*, ikke i
-kildetallet. En egen, godkjenningspliktig mappemetodikk bør ratifisere terskler/vekter før dette
-regnes som en endelig velferdsvurdering.
+**Status:** avbildningen er nå **vedtatt og versjonert** (`welfare-rubric@0.1.0`, ADR 0038,
+`docs/scoring/welfare-rubric-0.1.0.md`); importlaget kaller `mapFishWelfareRubric` i stedet for å
+hardkode `wq_*`. Confidence holdes moderat (0,4) fordi rubrikken er en tidlig versjon – sjablongene
+for lus/vannkvalitet strammes når egne rådata-bevistyper innføres.

@@ -31,7 +31,7 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
       expect(ev.valueBasis).toBe("absolute");
       expect(ev.valueUnit?.startsWith("wq_")).toBe(true);
       expect(ev.source.sourceRecordId).toBe("src-veterinaerinstituttet-fiskehelse");
-      expect(ev.notes ?? "").toContain("Provisorisk");
+      expect(ev.notes ?? "").toContain("welfare-rubric@0.1.0");
     }
   });
 

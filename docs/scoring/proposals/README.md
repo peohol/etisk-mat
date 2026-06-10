@@ -38,7 +38,7 @@ ja, nei eller justerer.
 | [04](04-etikk.md) | Etikk | `ethics@1.0.0` | ✅ Implementert (ADR 0035) | Vektet geometrisk middel med veto-regler |
 | [05](05-oppskriftsaggregering.md) | Retter | `*-recipe@1.0.0` | ✅ Implementert (ADR 0037) | Dimensjonsspesifikk aggregering, publisert per 100 g |
 | [06](06-hedonisme.md) | Hedonisme | – | ❌ Forkastet (ADR 0036) | Smak dekkes av brukervurderinger, ikke beregnet skår |
-| [07](07-velferdsrubrikk.md) | Velferdsrubrikk | `welfare-rubric@0.1.0` | 🟡 Venter på godkjenning | Avbildning av rådata (dødelighet/velferdshendelser) → `wq_*`-delskårer |
+| [07](07-velferdsrubrikk.md) | Velferdsrubrikk | `welfare-rubric@0.1.0` | ✅ Implementert (ADR 0038) | Avbildning av rådata (dødelighet/velferdshendelser) → `wq_*`-delskårer |
 
 ## Samlet beslutningsliste (kort)
 
@@ -48,5 +48,5 @@ ja, nei eller justerer.
 7. **Datakilder:** delvis avgjort – Matvaretabellen (`nutrition`), Poore & Nemecek (`environment`)
    og Veterinærinstituttet (`animal_welfare`) er godkjent; Mattilsynets åpne data avventer
    endepunkt/lisens. Se `docs/source-policy/`.
-8. **Velferdsrubrikk (NY, åpen):** Hvordan skal rådata (dødelighet, lus, avlusing, slaktemetode)
-   avbildes til `wq_*`-delskårene i `[0,100]`? Se forslag 07.
+8. **Velferdsrubrikk:** ✅ avgjort og implementert – kurve/sjablonger vedtatt (ADR 0038,
+   `welfare-rubric@0.1.0`). Gjenstår mot 1.0.0: egne bevistyper for lus/vannkvalitet.

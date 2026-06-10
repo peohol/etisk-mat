@@ -1,5 +1,6 @@
 import { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import type { SourceMetadata } from "@etisk-mat/domain";
+import { mapFishWelfareRubric } from "@etisk-mat/scoring";
 
 // Lite, KILDEBELAGT utvalg av miljø- (Poore & Nemecek 2018) og dyrevelferdstall
 // (Veterinærinstituttets Fiskehelserapport 2025). Kildene er menneskelig godkjent (se
@@ -143,38 +144,27 @@ export const oppdrettslaksIngredient: Ingredient = Ingredient.parse({
   updatedAt: TS,
 });
 
-// PROVISORISK velferdsavbildning (se docs/source-policy/reviews/veterinaerinstituttet-fiskehelse.md):
-// Fiskehelserapporten 2025 (s. 7–8) oppgir 14,2 % beregnet dødelighetsrisiko for laks i sjøfasen
-// (54,8 mill. døde laks) og omfattende velferdshendelser (håndtering, avlusing). Welfare@1.0.0
-// konsumerer wq_*-delvurderinger i [0,100], så vi MÅ avbilde de rå funnene til delskårer.
-// Avbildningen er KONSERVATIV (godkjent streng fiskemodell) og FORELØPIG – selve rubrikken
-// (dødelighet/avlusing → wq_*) er ikke ratifisert. De rå tallene er verifisert mot kilden;
-// usikkerheten ligger i mappingen, derfor moderat confidence + forbehold på hvert bevis.
+// Velferdsavbildning via den GODKJENTE rubrikken welfare-rubric@0.1.0 (ADR 0038), ikke lenger
+// hardkodet. Rådatum: Fiskehelserapporten 2025 (s. 7–8) – 14,2 % beregnet dødelighetsrisiko for laks
+// i sjøfasen (54,8 mill. døde laks) + omfattende avlusing. Rubrikken avbilder dette konservativt til
+// de fem wq_*-delskårene. Det RÅ dødelighetstallet er verifisert mot kilden; rubrikken er en tidlig
+// (0.1.0) vedtatt versjon, derfor moderat confidence.
+const SEA_PHASE_MORTALITY_PCT_2025 = 14.2;
+const welfareRubric = mapFishWelfareRubric({
+  seaPhaseMortalityPct: SEA_PHASE_MORTALITY_PCT_2025,
+  stressfulDelousing: true,
+});
 const WELFARE_NOTE =
-  "Provisorisk avbildning fra Fiskehelserapportens funn (dødelighet/velferdshendelser) til wq_*-delskår; " +
-  "konservativ (streng fiskemodell). Rubrikken er ikke endelig vedtatt – verifiseres/ratifiseres.";
+  `Avbildet med ${welfareRubric.formulaVersion} fra Fiskehelserapporten 2025 (sjøfasedødelighet ` +
+  `${SEA_PHASE_MORTALITY_PCT_2025} %). Konservativ (streng fiskemodell); tidlig versjon av rubrikken.`;
 
-interface WqRow {
-  unit: "wq_feeding" | "wq_environment" | "wq_health" | "wq_behaviour" | "wq_slaughter";
-  value: number;
-  rationale: string;
-}
-
-const WQ_ROWS: WqRow[] = [
-  { unit: "wq_health", value: 25, rationale: "Høy sjøfasedødelighet (14,2 % laks, 2025) og sykdoms-/skadebyrde" },
-  { unit: "wq_environment", value: 35, rationale: "Sjømerd: vannkvalitet, lakselus, tetthet" },
-  { unit: "wq_behaviour", value: 40, rationale: "Begrenset naturlig atferd i merd" },
-  { unit: "wq_slaughter", value: 45, rationale: "Håndtering/avlusing og slaktemetode som velferdsrisiko" },
-  { unit: "wq_feeding", value: 55, rationale: "Fôring i hovedsak ivaretatt" },
-];
-
-/** Dyrevelferdsbevis (wq_*, [0,100]) for oppdrettslaks – provisorisk, konservativ avbildning. */
-export const fiskehelseWelfareEvidence: EvidenceItem[] = WQ_ROWS.map((row) =>
+/** Dyrevelferdsbevis (wq_*, [0,100]) for oppdrettslaks – fra welfare-rubric@0.1.0. */
+export const fiskehelseWelfareEvidence: EvidenceItem[] = welfareRubric.subscores.map((row) =>
   EvidenceItem.parse({
     id: `ev-fhr-${row.unit}`,
     subjectType: "ingredient",
     subjectId: "ing-oppdrettslaks",
-    claim: `Oppdrettslaks ${row.unit} ≈ ${row.value}/100: ${row.rationale} (Fiskehelserapporten 2025, s. 7–8)`,
+    claim: `Oppdrettslaks ${row.unit} = ${row.value}/100: ${row.rationale} (Fiskehelserapporten 2025, s. 7–8)`,
     dimension: "welfare",
     value: row.value,
     valueUnit: row.unit,
