@@ -44,7 +44,7 @@ export const ENVIRONMENT_SUBSCORE_WEIGHTS = {
 const ENVIRONMENT_V1_DATA_VERSION = "environment-subscores@1.0.0";
 
 /** LCA-enheter med datagrunnlag i dag. Verdier normaliseres til per kg. */
-const SUPPORTED_UNITS = ["kg_co2e", "m2_land", "l_water"] as const;
+const SUPPORTED_UNITS = ["kg_co2e", "m2_land", "l_water", "g_so2e", "g_po4e"] as const;
 type EnvironmentEvidenceUnit = (typeof SUPPORTED_UNITS)[number];
 
 /** Ett scenario (én observasjon) for en indikator, normalisert til per kg. */
@@ -146,6 +146,49 @@ export function mapWaterPerKg(litersPerKg: number): { value: number; note: strin
     note: `${litersPerKg} l/kg → 100 − 18·log2(1 + v/100); UVEKTET volum (knapphetsvekting mangler)`,
   };
 }
+/** Forsuring (g SO2-ekv per kg) → [0,100]. Foreløpig avbildning (ADR 0039), kalibrerbar. */
+export function mapAcidificationPerKg(gSo2ePerKg: number): { value: number; note: string } {
+  return {
+    value: logIntensityScore(gSo2ePerKg, 10, 15),
+    note: `${gSo2ePerKg} g SO2e/kg → 100 − 15·log2(1 + v/10)`,
+  };
+}
+/** Eutrofiering (g PO4-ekv per kg) → [0,100]. Foreløpig avbildning (ADR 0039), kalibrerbar. */
+export function mapEutrophicationPerKg(gPo4ePerKg: number): { value: number; note: string } {
+  return {
+    value: logIntensityScore(gPo4ePerKg, 10, 15),
+    note: `${gPo4ePerKg} g PO4e/kg → 100 − 15·log2(1 + v/10)`,
+  };
+}
+
+/**
+ * Kombinert delskår «eutrofiering og forsuring»: snitt av forsuring (g_so2e) og eutrofiering (g_po4e),
+ * der minst én av dem finnes. Konservativt (verste) scenario per indikator, som de øvrige.
+ */
+function acidEutrophSubscore(
+  scenarios: Map<EnvironmentEvidenceUnit, IndicatorScenarios>,
+): SubscoreResult {
+  const acid = scenarios.get("g_so2e");
+  const eutr = scenarios.get("g_po4e");
+  if (!acid && !eutr) {
+    return { available: false, reason: "Krever eutrofierings-/forsuringsbevis – ikke tilgjengelig ennå." };
+  }
+  const parts: { mapped: { value: number; note: string }; ind: IndicatorScenarios }[] = [];
+  if (acid) parts.push({ mapped: mapAcidificationPerKg(acid.conservative.valuePerKg), ind: acid });
+  if (eutr) parts.push({ mapped: mapEutrophicationPerKg(eutr.conservative.valuePerKg), ind: eutr });
+  const value = parts.reduce((s, p) => s + p.mapped.value, 0) / parts.length;
+  const evidenceIds = parts.flatMap((p) => p.ind.hits.map((h) => h.evidenceId));
+  const confidences = parts.flatMap((p) => p.ind.hits.map((h) => h.confidence));
+  const agreement = parts.reduce((s, p) => s + p.ind.agreement, 0) / parts.length;
+  return {
+    available: true,
+    value,
+    evidenceIds,
+    confidences,
+    agreement,
+    note: `Snitt av ${parts.map((p) => p.mapped.note).join(" og ")}`,
+  };
+}
 
 function scenarioSubscore(
   scenarios: Map<EnvironmentEvidenceUnit, IndicatorScenarios>,
@@ -228,10 +271,7 @@ export function environmentScoreV1(
     {
       key: "eutrophication",
       label: "Eutrofiering og forsuring",
-      result: {
-        available: false,
-        reason: "Krever eutrofierings-/forsuringsbevis – ikke tilgjengelig ennå.",
-      },
+      result: acidEutrophSubscore(scenarios),
     },
     {
       key: "pesticides",

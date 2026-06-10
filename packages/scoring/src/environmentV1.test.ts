@@ -106,6 +106,21 @@ describe("environmentScoreV1 (environment@1.0.0)", () => {
     expect(score.confidence).toBeCloseTo(0.5 * 0.8, 5);
   });
 
+  it("eutrofiering og forsuring tennes fra g_so2e + g_po4e (snitt av to avbildninger)", () => {
+    const score = run([lca("g_so2e", 10), lca("g_po4e", 10)]);
+    const eutr = score.explanation.factors.find((f) => f.label === "Eutrofiering og forsuring");
+    expect(eutr).toBeDefined();
+    // Note skal IKKE merkes «Ikke tilgjengelig» når data finnes.
+    expect((eutr?.note ?? "").includes("Ikke tilgjengelig")).toBe(false);
+    // Bare denne delskåren har data → verdien er dens egen [0,100]-verdi.
+    expect(score.value).toBeGreaterThan(1);
+    // Bare eutrofiering har data her → de øvrige seks delskårene er utilgjengelige.
+    const unavailable = score.explanation.factors.filter((f) =>
+      (f.note ?? "").includes("Ikke tilgjengelig"),
+    );
+    expect(unavailable).toHaveLength(6);
+  });
+
   it("vannbruk merkes som uvektet volum (knapphetsvekting mangler)", () => {
     const score = run([lca("l_water", 100)]);
     expect(score.explanation.caveats.some((c) => c.includes("vannknapt"))).toBe(true);

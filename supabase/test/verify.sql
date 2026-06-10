@@ -82,6 +82,10 @@ begin
      or position('wq_slaughter' in v_value_unit_check) = 0 then
     raise exception 'evidence_items.value_unit CHECK mangler wq_*-velferdsenhetene (ADR 0034)';
   end if;
+  if position('g_so2e' in v_value_unit_check) = 0
+     or position('g_po4e' in v_value_unit_check) = 0 then
+    raise exception 'evidence_items.value_unit CHECK mangler g_so2e/g_po4e (ADR 0039)';
+  end if;
 
   -- (6b) dimension-CHECK-ene skal finnes og IKKE lenger tillate 'hedonism' (fjernet, ADR 0036).
   select pg_get_constraintdef(oid) into v_value_unit_check

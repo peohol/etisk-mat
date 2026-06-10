@@ -35,6 +35,10 @@ export const EvidenceValueUnit = z.enum([
   "kg_co2e",
   "l_water",
   "m2_land",
+  // Miljø, ekstra LCA-indikatorer (per kg). Se ADR 0039: forsuring (g SO2-ekv) og eutrofiering
+  // (g PO4-ekv) – tenner delskåren «eutrofiering og forsuring» i environment@1.0.0.
+  "g_so2e",
+  "g_po4e",
   // Dyrevelferd: Welfare Quality-delvurderinger i [0, 100] (basis `absolute`). Se ADR 0034.
   "wq_feeding",
   "wq_environment",
