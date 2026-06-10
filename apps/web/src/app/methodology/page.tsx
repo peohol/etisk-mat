@@ -82,8 +82,9 @@ export default function MethodologyPage() {
               <div>
                 <div style={{ fontWeight: 600, fontSize: 14 }}>Skårer er en tolkning</div>
                 <p className="em-muted" style={{ fontSize: 13, lineHeight: 1.45 }}>
-                  Helse, etikk og nytelse normaliseres til et nivå (Lav/Middels/God) via en
-                  versjonert formel. De er en vurdering, ikke en måling.
+                  Helse og etikk normaliseres til et nivå (Lav/Middels/God) via en
+                  versjonert formel. De er en vurdering, ikke en måling. Smak skårer vi ikke —
+                  den overlates til brukervurderinger.
                 </p>
               </div>
             </div>

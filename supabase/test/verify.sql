@@ -83,6 +83,26 @@ begin
     raise exception 'evidence_items.value_unit CHECK mangler wq_*-velferdsenhetene (ADR 0034)';
   end if;
 
+  -- (6b) dimension-CHECK-ene skal finnes og IKKE lenger tillate 'hedonism' (fjernet, ADR 0036).
+  select pg_get_constraintdef(oid) into v_value_unit_check
+  from pg_constraint
+  where conrelid = 'evidence_items'::regclass and conname = 'evidence_items_dimension_check';
+  if v_value_unit_check is null then
+    raise exception 'Mangler CHECK evidence_items_dimension_check';
+  end if;
+  if position('hedonism' in v_value_unit_check) > 0 then
+    raise exception 'evidence_items.dimension CHECK tillater fortsatt hedonism (ADR 0036)';
+  end if;
+  select pg_get_constraintdef(oid) into v_value_unit_check
+  from pg_constraint
+  where conrelid = 'scores'::regclass and conname = 'scores_dimension_check';
+  if v_value_unit_check is null then
+    raise exception 'Mangler CHECK scores_dimension_check';
+  end if;
+  if position('hedonism' in v_value_unit_check) > 0 then
+    raise exception 'scores.dimension CHECK tillater fortsatt hedonism (ADR 0036)';
+  end if;
+
   -- (7) provenance_runs.run_type CHECK må inkludere den generelle 'source_import'-typen (speiler Zod-enum).
   select pg_get_constraintdef(oid) into v_run_type_check
   from pg_constraint

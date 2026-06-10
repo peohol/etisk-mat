@@ -3,7 +3,8 @@ import { Confidence, Id, IsoDateTime, SubjectType } from "./common";
 
 /**
  * Alle skåringsdimensjoner plattformen planlegger.
- * Skåringsmodulen i v1 implementerer kun placeholder for et utvalg av disse.
+ * Nytelse/hedonisme er bevisst FJERNET (ADR 0036): smak er subjektivt og skal dekkes av
+ * fremtidige brukervurderinger, ikke en beregnet skår.
  */
 export const ScoreDimension = z.enum([
   "health",
@@ -12,7 +13,6 @@ export const ScoreDimension = z.enum([
   "ethics",
   "price",
   "availability",
-  "hedonism",
 ]);
 export type ScoreDimension = z.infer<typeof ScoreDimension>;
 
@@ -24,7 +24,6 @@ export const SCORE_DIMENSION_LABELS_NB: Record<ScoreDimension, string> = {
   ethics: "Etikk",
   price: "Pris",
   availability: "Tilgjengelighet",
-  hedonism: "Nytelse",
 };
 
 /** Skala for skårverdier. Høyere verdi = bedre langs dimensjonen. */

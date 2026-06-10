@@ -10,7 +10,8 @@ ingrediensdatabase, og beregner forklarbare skårer for flere dimensjoner.
 
 - **Standardiserte oppskrifter** på norsk bokmål, med tillatte visningsenheter `g`, `ml`, `ts`, `ss`.
 - **En ingrediensdatabase** med kanoniske navn, aliaser og kildebelagte data.
-- **Forklarbare skårer** for helse, miljø, dyrevelferd, etikk, pris, tilgjengelighet og nytelse.
+- **Forklarbare skårer** for helse, miljø, dyrevelferd, etikk, pris og tilgjengelighet.
+  Smak/nytelse skåres ikke (ADR 0036): den dekkes av brukervurderinger fra ekte mennesker.
 - **Sporbarhet:** hver opplysning og hver skår kan spores tilbake til en kilde.
 
 ## Verdier / prinsipper

@@ -13,10 +13,9 @@ dimensjon beregnes fra **underliggende absolutte data**, ikke fra ferdige ingred
 | Næring og helse | Summer næringsstoffer/energi/natrium/fiber over alle ingredienser, korriger for spiselig andel og evt. tilberedning, skår derfra | Helse henger på faktisk inntak, ikke på snitt av kortskårer |
 | Miljø | Summer **absolutte belastninger per brukt mengde** (masse/edibel mengde) | LCA-belastning henger på produsert masse, ikke energiverdi |
 | Dyrevelferd | Summer absolutte belastninger per brukt mengde av animalske ingredienser | Som miljø |
-| Hedonisme | Vurderes på oppskriftsnivå ut fra komposisjon | Ikke meningsfullt massevektet |
 
-Konsekvens: en krydderurt kan ha minimal betydning for klima, men stor betydning for opplevd kvalitet.
-Det er ikke et problem – ulike dimensjoner *skal* beregnes ulikt.
+(Hedonisme er fjernet som dimensjon, ADR 0036 – smak dekkes av brukervurderinger.)
+Ulike dimensjoner *skal* beregnes ulikt – det er et poeng, ikke et problem.
 
 ## Eksempel (miljø)
 
@@ -27,7 +26,7 @@ Det er ikke et problem – ulike dimensjoner *skal* beregnes ulikt.
 ## Åpne spørsmål til repo-eier
 
 1. **Godkjenner du den dimensjonsspesifikke aggregeringen** (helse fra næringssum; miljø/velferd
-   massevektet; hedonisme komposisjonsbasert)?
+   massevektet)?
 2. **Tilberedningskorreksjon for helse** (f.eks. vannavgang, fettopptak): ta med i v1, eller utsette?
 3. **Normalisering per porsjon vs. per 100 g** som publisert oppskriftsskår – hvilken er
    hovedvisningen?

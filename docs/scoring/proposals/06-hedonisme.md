@@ -1,7 +1,9 @@
 # Forslag: Hedonismeskår `hedonism@0.1.0`
 
-> **Status:** FORSLAG – venter på godkjenning fra repo-eier. Foreslås **eksperimentell** og med
-> lavere reliabilitet enn de andre dimensjonene.
+> **Status:** FORKASTET (repo-eier, ADR 0036). Nytelse/hedonisme skal ikke skåres av plattformen –
+> smak er subjektivt, og brukervurderinger taler for seg selv (kun registrerte brukere, én vurdering
+> per bruker per oppskrift; bygges når database/auth finnes). Dimensjonen er fjernet fra domenet,
+> skåringspakken, UI og DB-skjemaet. Beholdes som historikk.
 
 ## Mål og forbehold
 

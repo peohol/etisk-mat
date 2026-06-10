@@ -14,13 +14,12 @@ export interface ScoreState {
   value?: number;
 }
 
-/** De fem dimensjonene som vises på oppskriftskort. */
+/** Dimensjonene som vises på oppskriftskort. */
 export const CARD_DIMENSIONS: ScoreDimension[] = [
   "health",
   "environment",
   "price",
   "ethics",
-  "hedonism",
 ];
 
 /** Dimensjonene som vises i full skårliste på detaljsiden (pris vises som faktatall, ikke skår). */
@@ -28,7 +27,6 @@ export const DETAIL_DIMENSIONS: ScoreDimension[] = [
   "health",
   "environment",
   "ethics",
-  "hedonism",
   "welfare",
   "availability",
 ];

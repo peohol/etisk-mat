@@ -15,11 +15,10 @@ Plattformen planlegger skårer for:
 - `ethics` (etikk)
 - `price` (pris)
 - `availability` (tilgjengelighet)
-- `hedonism` (nytelse)
 
 Skåringsmodulen implementerer en første heuristisk `health`-formel på ingrediensnivå
 (`health@0.2.0`) og en massevektet oppskriftsaggregering av den (`health-recipe@0.2.1`) – se
-`health-0.2.0.md` og `health-recipe-0.2.1.md`. For `welfare`, `ethics` og `hedonism` finnes bare
+`health-0.2.0.md` og `health-recipe-0.2.1.md`. For `welfare` og `ethics` finnes bare
 placeholder. I tillegg finnes **faktabaserte** (ikke-normaliserte) per-porsjon-aggregeringer for
 næring, `environment` (`kg_co2e`/`l_water`/`m2_land`) og `price` (NOK) – konkrete mengder/kostnad, ikke
 skårer. `availability` er definert i domenemodellen, men har ennå ingen funksjon.
@@ -61,10 +60,10 @@ Placeholder-skårene i v1 ligger bevisst i nederste bånd (0.1).
 
 ## Målmetodikk (forslag, ikke vedtatt)
 
-Den planlagte metodikken for reelle skårer (helse, miljø, dyrevelferd, etikk, oppskriftsaggregering,
-hedonisme) er beskrevet som **forslag til godkjenning** i [`proposals/`](proposals/README.md).
-Forslagene erstatter ikke dagens heuristikker før repo-eier har godkjent vekter og terskler; da skrives
-en ADR og en endelig `<dimensjon>-<versjon>.md`.
+Den planlagte metodikken for reelle skårer (helse, miljø, dyrevelferd, etikk, oppskriftsaggregering)
+er beskrevet i [`proposals/`](proposals/README.md). Helse, miljø, dyrevelferd og etikk er godkjent og
+implementert (ADR 0032–0035, `<dimensjon>-1.0.0.md`). Nytelse/hedonisme skåres ikke (ADR 0036) –
+smak dekkes av fremtidige brukervurderinger.
 
 ## Mengde, masse og tetthet
 
@@ -128,7 +127,6 @@ provenance-/kildegaten; livssyklusporten (`status`/`isExampleData`) er separat o
   kalibrering og livsløpsmetodikk.
 - `welfare`: kildebelagte indikatorer, kun for relevante ingredienser.
 - `ethics`: tydelig avgrenset mot helse/miljø/velferd, basert på kilder.
-- `hedonism`: dokumentert metodikk for smaks-/nytelsesvurdering; typisk høy usikkerhet.
 - Oppskriftsaggregering: massevektet `health`-aggregering (`health-recipe@0.2.1`) er på plass
   (heuristisk, basis per_100g), nå med forklarende per-porsjon-massekontekst i forklaringen
   (`estimateServingMassGrams`). Faktabaserte **per-porsjon-næringsmengder**

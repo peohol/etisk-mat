@@ -10,7 +10,7 @@ Versjonerte skåringsfunksjoner og forklarbare beregningshjelpere.
 
 - `healthScore` – **heuristisk** helseskår per ingrediens (`health@0.2.0`), beregnet fra
   strukturerte `EvidenceItem`-næringstall. Foreløpig og IKKE validert. Se under + `docs/scoring/health-0.2.0.md`.
-- `environmentScore` / `welfareScore` / `ethicsScore` / `hedonismScore` – placeholder-skårer per ingrediens.
+- `environmentScore` / `welfareScore` / `ethicsScore` – placeholder-skårer per ingrediens.
 - `scoreRecipe` – placeholder-skårer på oppskriftsnivå (tar inn grunndata, ikke ferdige skårer).
 - `FORMULA_VERSIONS` – versjonerte formel-identifikatorer (`health@0.2.0`, `health-recipe@0.2.1`; øvrige `…-placeholder`).
 - **Masseberegning** (`mass.ts`) – tetthetsbasert volum→masse-konvertering (se under).

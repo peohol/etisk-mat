@@ -36,7 +36,7 @@ ja, nei eller justerer.
 | [03](03-dyrevelferd.md) | Dyrevelferd | `welfare@1.0.0` | Welfare Quality + norsk lov; streng modell for oppdrettsfisk |
 | [04](04-etikk.md) | Etikk | `ethics@1.0.0` | Vektet geometrisk middel med veto-regler |
 | [05](05-oppskriftsaggregering.md) | Retter | `*-recipe@1.0.0` | Dimensjonsspesifikk aggregering (masse vs. energi vs. komposisjon) |
-| [06](06-hedonisme.md) | Hedonisme | `hedonism@0.1.0` | Eksperimentell, lav reliabilitet, tydelig merket |
+| [06](06-hedonisme.md) | Hedonisme | – | **FORKASTET (ADR 0036):** smak dekkes av brukervurderinger, ikke beregnet skår |
 
 ## Samlet beslutningsliste (kort)
 
@@ -49,4 +49,5 @@ Disse må avgjøres før implementering (detaljer i hvert dokument):
 4. **Etikk:** Godkjenne geometrisk middel + veto-tersklene (dyrevelferd < 20 → cap 25; miljø < 15 → cap 30)?
 5. **Datakilder:** Hvilke konkrete kilder skal inn i allowlisten per dimensjon (Matvaretabellen, NNR 2023,
    USDA FDC, Poore & Nemecek, Mattilsynet, Veterinærinstituttet …)?
-6. **Hedonisme:** Skal den i det hele tatt skåres i v1, eller bare merkes som eksperimentell og utsettes?
+6. **Hedonisme:** AVGJORT – skal ikke skåres; dimensjonen er fjernet (ADR 0036) og smak dekkes
+   av fremtidige brukervurderinger (kun registrerte brukere, én vurdering per bruker per oppskrift).
