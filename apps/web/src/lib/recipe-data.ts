@@ -13,6 +13,7 @@ import {
   sourcedIngredientName,
   sourcedNutritionPerServing,
   sourcedNutritionSource,
+  sourcedEnvironmentSource,
   sourcedRecipeScores,
 } from "@/data/factual-nutrition";
 
@@ -59,6 +60,8 @@ export interface RecipeView {
   /** Faktabaserte per-porsjon-næringsrader (kun der vi har kildebelagte tall). */
   nutritionRows: NutritionRow[] | null;
   nutritionSource: SourceLike | null;
+  /** Kilde for miljøskåren (attribution-krav når miljøbevis er i bruk). */
+  environmentSource: SourceLike | null;
   energyLabel: string | null;
 }
 
@@ -237,6 +240,7 @@ function exampleRecipeView(recipe: (typeof recipes)[number]): RecipeView {
     scores,
     nutritionRows: null,
     nutritionSource: null,
+    environmentSource: null,
     energyLabel: null,
   };
 }
@@ -261,6 +265,17 @@ function sourcedDemoView(): RecipeView {
         allowedForDimensions: ["nutrition"],
       }
     : null;
+  // Attribution-krav (kildepolicyen): miljøskåren kommer fra Poore & Nemecek og skal krediteres.
+  const environmentSource: SourceLike | null =
+    sourcedRecipeScores.environment && sourcedEnvironmentSource
+      ? {
+          title: sourcedEnvironmentSource.title,
+          sourceType: sourcedEnvironmentSource.sourceType,
+          publisher: sourcedEnvironmentSource.publisher,
+          approvalStatus: "approved",
+          allowedForDimensions: ["environment"],
+        }
+      : null;
   return {
     id: sourcedDemoRecipe.id,
     slug: sourcedDemoRecipe.slug,
@@ -283,6 +298,7 @@ function sourcedDemoView(): RecipeView {
     scores: scoresFromRecipeResult(sourcedRecipeScores),
     nutritionRows: rows,
     nutritionSource,
+    environmentSource,
     energyLabel,
   };
 }

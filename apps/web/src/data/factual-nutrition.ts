@@ -123,6 +123,9 @@ export const sourcedRecipeScores: RecipeScoresV1Result = recipeScoresV1(
   { computedAt: TIMESTAMP },
 );
 
+/** Kilden bak miljøbevisene (Poore & Nemecek) – for attribution i visningen (kildepolicy-krav). */
+export const sourcedEnvironmentSource = pooreNemecekEnvironmentEvidence[0]?.source;
+
 /** Visningsnavn for en importert ingrediens (faller tilbake til id om ukjent). */
 export function sourcedIngredientName(ingredientId: string): string {
   return sourcedIngredientsById.get(ingredientId)?.canonicalName ?? ingredientId;

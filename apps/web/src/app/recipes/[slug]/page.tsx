@@ -29,6 +29,7 @@ export default async function RecipeDetailPage({
 
   const sources: SourceLike[] = [recipe.source];
   if (recipe.nutritionSource) sources.push(recipe.nutritionSource);
+  if (recipe.environmentSource) sources.push(recipe.environmentSource);
   if (recipe.priceSource) sources.push(recipe.priceSource);
 
   return <RecipeDetail recipe={recipe} chips={deriveLabels(recipe)} sources={sources} />;
