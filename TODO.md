@@ -459,6 +459,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       – håndhever at røde flagg gir `fail` og at `pass` er fri for kritiske funn. Prompt
       (`skeptic-review@0.1.0`) + `runSkepticReview(input, client)`-workflow (run-type `evidence_review`,
       steg `critique`).
+- [~] **Kildesøk-agent (frakoblet, ADR 0030):** `SourceCandidate`/`SourceSearchResult`-skjema (domene) +
+      en DETERMINISTISK `enforceSourceAllowlist(candidates, allowlist)` som kun slipper gjennom kandidater
+      fra godkjente domener (subdomener støttet) og tillatte dimensjoner – agenten kan ikke utvide
+      allowlisten («ingen fri crawling»). Prompt (`source-search@0.1.0`) + `searchSources(input, client)`-
+      workflow (run-type `source_import`, steg `source_review`) som kjører agenten og håndhever allowlisten.
 - [~] **Publiserings-gate (deterministisk):** `evaluatePublication(input)` + `PublicationDecision`-skjema
       (domene) – en DETERMINISTISK guardrail (ikke KI) som avgjør publish/hold ut fra de ikke-forhandlelige
       kravene: kilde (provenance), ikke eksempeldata, confidence over `MIN_PUBLISH_CONFIDENCE`, ingen åpne

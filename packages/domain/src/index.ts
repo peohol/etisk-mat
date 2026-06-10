@@ -4,6 +4,7 @@
 export * from "./common";
 export * from "./units";
 export * from "./source";
+export * from "./sourceSearch";
 export * from "./evidence";
 export * from "./score";
 export * from "./ingredient";

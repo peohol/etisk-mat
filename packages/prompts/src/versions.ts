@@ -3,6 +3,7 @@
  * slik at output kan spores tilbake til nøyaktig hvilken prompt som ble brukt.
  */
 export const PROMPT_VERSIONS = {
+  sourceSearch: "source-search@0.1.0",
   recipeStandardization: "recipe-standardization@0.2.0",
   ingredientExtraction: "ingredient-extraction@0.3.0",
   ingredientCanonicalization: "ingredient-canonicalization@0.1.0",
