@@ -10,9 +10,14 @@
 ## Kontekst (les dette først)
 
 Vi bygger en norsk, **kildebelagt** oppskriftsplattform. Hver tallverdi vi viser er et `EvidenceItem`
-med: en **dimensjon** (`nutrition`/`environment`/`animal_welfare`/`price`/…), en **enhet**
-(`valueUnit`, f.eks. `kg_co2e`), et **grunnlag** (`valueBasis`, f.eks. `per_kg`), en **confidence**, og
-en lenke til en godkjent **kilde** (`SourceRecord`). Versjonerte formler kombinerer disse til
+med: en **dimensjon** (`EvidenceItem.dimension`, fra vokabularet `health`, `environment`, `welfare`,
+`ethics`, `price`, `availability`), en **enhet** (`valueUnit`, f.eks. `kg_co2e`), et **grunnlag**
+(`valueBasis`, f.eks. `per_kg`), en **confidence**, og en lenke til en godkjent **kilde**
+(`SourceRecord`). Kilden vurderes separat for hva den er *tillatt brukt til*
+(`SourceRecord.allowedForDimensions`, et eget vokabular: `nutrition`, `environment`, `animal_welfare`,
+`price`, `recipe`, `scoring_methodology`). Merk skillet: f.eks. lagres næringsbevis som
+`EvidenceItem.dimension = health`, mens kilden godkjennes for `nutrition`; velferdsbevis lagres som
+`welfare`, mens kilden godkjennes for `animal_welfare`. Versjonerte formler kombinerer disse til
 forklarbare skårer for **helse, miljø, dyrevelferd og etikk**, på ingrediens- og oppskriftsnivå.
 
 **Ikke-forhandlelig:** ingen påstand uten kilde. Vi reproduserer kun **faktatall** (som ikke er
@@ -50,8 +55,8 @@ akseptable som reserve, men marker at norsk kontekst må justeres separat. Range
 ## Behov 1 – Helse: tre delskårer mangler datagrunnlag
 
 Helseskåren har fem delskårer; to er dekket (næringstetthet, uheldig belastning fra Matvaretabellen).
-Vi trenger kilder til de tre andre. Hver verdi blir et `EvidenceItem` (dimensjon `nutrition`/health)
-med en `[0,100]`-delskår **per matvare eller matgruppe**.
+Vi trenger kilder til de tre andre. Hver verdi blir et `EvidenceItem` med `dimension = health`
+(kilden godkjennes for `nutrition`) og en `[0,100]`-delskår **per matvare eller matgruppe**.
 
 1. **Matrise og prosessering (vekt 15):** En klassifisering av **prosesseringsgrad** per matvare
    (f.eks. NOVA-gruppe 1–4) som vi kan avbilde til `[0,100]`. *Bruk:* hver ingrediens får en
