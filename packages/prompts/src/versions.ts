@@ -10,6 +10,7 @@ export const PROMPT_VERSIONS = {
   evidenceGathering: "evidence-gathering@0.2.0",
   skepticReview: "skeptic-review@0.1.0",
   explanationGeneration: "explanation-generation@0.1.0",
+  monitorReview: "monitor-review@0.1.0",
   guidedStepGeneration: "guided-step-generation@0.1.0",
 } as const;
 

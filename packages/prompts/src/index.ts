@@ -29,6 +29,9 @@ export type { SkepticReviewContext } from "./skepticReview";
 export { explanationGenerationPrompt } from "./explanationGeneration";
 export type { ExplanationGenerationContext } from "./explanationGeneration";
 
+export { monitorReviewPrompt } from "./monitorReview";
+export type { MonitorReviewContext } from "./monitorReview";
+
 export { guidedStepGenerationPrompt } from "./guidedStepGeneration";
 export type {
   GuidedStepGenerationContext,

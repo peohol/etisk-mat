@@ -16,6 +16,7 @@ export {
   canonicalizeIngredient,
   runSkepticReview,
   generateExplanation,
+  runMonitorReview,
 } from "./workflows";
 export type {
   PlannedWorkflow,
@@ -32,6 +33,8 @@ export type {
   SkepticReviewOptions,
   GenerateExplanationInput,
   GenerateExplanationOptions,
+  MonitorReviewInput,
+  MonitorReviewOptions,
 } from "./workflows";
 
 /** Returnerer navnene på de planlagte workflowene. */
