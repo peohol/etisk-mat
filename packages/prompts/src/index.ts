@@ -5,6 +5,9 @@
 export { PROMPT_VERSIONS, SHARED_AGENT_RULES } from "./versions";
 export type { PromptKey } from "./versions";
 
+export { sourceSearchPrompt } from "./sourceSearch";
+export type { SourceSearchContext } from "./sourceSearch";
+
 export { recipeStandardizationPrompt } from "./recipeStandardization";
 export type { RecipeStandardizationContext } from "./recipeStandardization";
 

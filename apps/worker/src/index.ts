@@ -10,6 +10,7 @@ import { workflows } from "./workflows";
 
 export {
   workflows,
+  searchSources,
   standardizeRecipe,
   buildIngredient,
   canonicalizeIngredient,
@@ -17,6 +18,9 @@ export {
 } from "./workflows";
 export type {
   PlannedWorkflow,
+  SearchSourcesInput,
+  SearchSourcesOptions,
+  SearchSourcesOutcome,
   StandardizeRecipeInput,
   StandardizeRecipeOptions,
   BuildIngredientInput,
