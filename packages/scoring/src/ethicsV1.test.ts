@@ -88,13 +88,13 @@ describe("ethicsScoreV1 (ethics@1.0.0)", () => {
     // Uten cap: 100·(0.9)^0.3·(0.9)^0.35·(0.19)^0.35 ≈ 52 → cappes til 25.
     const result = run(90, 90, welfareOf(19));
     expect(result.score.value).toBe(25);
-    expect(result.score.explanation.caveats.some((c) => c.includes("Cap utløst"))).toBe(true);
+    expect(result.score.explanation.caveats.some((c) => c.includes("Tak slått inn"))).toBe(true);
   });
 
   it("cap: miljø < 15 → maks 30 (også uten dyrevelferd)", () => {
     const result = run(90, 14, NOT_APPLICABLE, { category: "grønnsak" });
     expect(result.score.value).toBeLessThanOrEqual(30);
-    expect(result.score.explanation.caveats.some((c) => c.includes("Cap utløst"))).toBe(true);
+    expect(result.score.explanation.caveats.some((c) => c.includes("Tak slått inn"))).toBe(true);
   });
 
   it("kritiske velferdsflagg gir etisk veto-markør selv uten cap", () => {
@@ -129,7 +129,7 @@ describe("ethicsScoreV1 (ethics@1.0.0)", () => {
       { computedAt: TS },
     );
     expect(result.score.confidence).toBe(0);
-    expect(result.score.explanation.caveats.some((c) => c.includes("confidence 0"))).toBe(true);
+    expect(result.score.explanation.caveats.some((c) => c.includes("usikker"))).toBe(true);
   });
 
   it("kaster når animalsk ingrediens mangler dyrevelferdsskår (ingen stille planteformel)", () => {

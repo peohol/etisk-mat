@@ -205,7 +205,7 @@ export function ethicsScoreV1(
   if (!withWelfare) {
     caveats.push(`Dyrevelferd ikke aktuelt: ${welfare.applicable === false ? welfare.reason : ""}`);
   }
-  for (const cap of caps) caveats.push(`Cap utløst: ${cap}`);
+  for (const cap of caps) caveats.push(`Tak slått inn: ${cap}`);
   if (veto) {
     caveats.push(
       `ETISK VETO: ${vetoReasons.length} kritisk(e) velferdsfunn – skal vurderes manuelt før publisering.`,
@@ -217,7 +217,7 @@ export function ethicsScoreV1(
     .map((s) => s.dimension);
   if (componentCaveat.length > 0) {
     caveats.push(
-      `Delskår uten datagrunnlag (confidence 0): ${componentCaveat.join(", ")} – etikk-confidence er 0.`,
+      `Vi mangler sikre data for ${componentCaveat.join(", ")}, så hele den etiske vurderingen er usikker.`,
     );
   }
 

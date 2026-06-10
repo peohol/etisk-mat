@@ -108,7 +108,7 @@ describe("environmentScoreV1 (environment@1.0.0)", () => {
 
   it("vannbruk merkes som uvektet volum (knapphetsvekting mangler)", () => {
     const score = run([lca("l_water", 100)]);
-    expect(score.explanation.caveats.some((c) => c.includes("knapphetsvekting"))).toBe(true);
+    expect(score.explanation.caveats.some((c) => c.includes("vannknapt"))).toBe(true);
   });
 
   it("uten miljødata: nedre grense og confidence 0, med tydelig forbehold", () => {

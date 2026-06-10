@@ -250,7 +250,6 @@ export function environmentScoreV1(
   const allConfidences: number[] = [];
   const agreements: number[] = [];
   const caveats: string[] = [
-    "Vektene/strukturen er godkjent (environment@1.0.0); intern avbildning per delskår er foreløpig.",
   ];
 
   let availableWeight = 0;
@@ -263,7 +262,7 @@ export function environmentScoreV1(
   for (const { key, label, result } of subscores) {
     const weight = ENVIRONMENT_SUBSCORE_WEIGHTS[key];
     if (!result.available) {
-      caveats.push(`${label} (vekt ${weight}): ${result.reason}`);
+      caveats.push(`${label}: ${result.reason}`);
       factors.push({
         label,
         contribution: 0,
@@ -302,17 +301,17 @@ export function environmentScoreV1(
   const confidence = clamp(coverage * avgEvidenceConfidence * avgAgreement, 0, 1);
 
   if (availableWeight === 0) {
-    caveats.push("Ingen miljødata funnet – verdien er en nedre grense, ikke en vurdering.");
+    caveats.push("Ingen miljødata funnet – dette er ikke en reell vurdering, bare en plassholder.");
   } else if (coverage < 1) {
-    caveats.push(`Lav dekning: ${availableWeight} av 100 vektpoeng har datagrunnlag.`);
+    caveats.push("Vi har data for bare deler av dette, så vurderingen er ufullstendig.");
   }
   if (hasScenarioSpread) {
     caveats.push(
-      "Flere scenarioer med sprik (f.eks. ukjent opprinnelse): konservativt estimat publisert; sprik senker confidence.",
+      "Vi er usikre på ingrediensens opprinnelse, så vi har brukt det mest konservativt (forsiktige) anslaget. Det senker sikkerheten.",
     );
   }
   if (scenarios.has("l_water")) {
-    caveats.push("Vannbruk er uvektet volum – knapphetsvekting mangler i denne versjonen.");
+    caveats.push("Vannbruk teller foreløpig bare totalt forbruk; vi mangler tall som tar hensyn til hvor vannknapt området er.");
   }
   if (ingredient.isExampleData) {
     caveats.push("Eksempeldata – ikke en reell vurdering.");

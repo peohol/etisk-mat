@@ -218,7 +218,6 @@ function recipeHealth(
   const usedEvidenceIds: string[] = [];
   const allConfidences: number[] = [];
   const caveats = [
-    "Vektene/strukturen er godkjent (health-recipe@1.0.0); intern avbildning per delskår er foreløpig.",
     COOKING_CAVEAT,
     MISSING_DATA_CAVEAT,
     ...massCaveats,
@@ -246,7 +245,7 @@ function recipeHealth(
   for (const sub of subscores) {
     const weight = HEALTH_SUBSCORE_WEIGHTS[sub.key];
     if (!sub.mapped) {
-      caveats.push(`${sub.label} (vekt ${weight}): ${sub.reason}`);
+      caveats.push(`${sub.label}: ${sub.reason}`);
       factors.push({ label: sub.label, contribution: 0, weight: weight / 100, evidenceIds: [], note: `Ikke tilgjengelig: ${sub.reason}` });
       continue;
     }
@@ -273,7 +272,7 @@ function recipeHealth(
   const value = clamp(weightedSum, SCORE_FLOOR, SCORE_CEIL);
   const coverage = availableWeight / 100;
   const confidence = clamp(coverage * avg(allConfidences) * avg(unitMassCoverages) * (massCoverage > 0 ? massCoverage : 0), 0, 1);
-  if (coverage < 1) caveats.push(`Lav dekning: ${availableWeight} av 100 vektpoeng har datagrunnlag.`);
+  if (coverage < 1) caveats.push("Vi har data for bare deler av dette, så vurderingen er ufullstendig.");
   const isExampleData = recipe.isExampleData || lines.some((line) => line.ingredient.isExampleData);
   if (isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");
 
@@ -322,7 +321,6 @@ function recipeEnvironment(
   const agreements: number[] = [];
   const unitMassCoverages: number[] = [];
   const caveats = [
-    "Vektene/strukturen er godkjent (environment-recipe@1.0.0); intern avbildning per delskår er foreløpig.",
     MISSING_DATA_CAVEAT,
     ...massCaveats,
   ];
@@ -381,17 +379,17 @@ function recipeEnvironment(
   }
   for (const sub of unavailable) {
     const weight = ENVIRONMENT_SUBSCORE_WEIGHTS[sub.key];
-    caveats.push(`${sub.label} (vekt ${weight}): ${sub.reason}`);
+    caveats.push(`${sub.label}: ${sub.reason}`);
     factors.push({ label: sub.label, contribution: 0, weight: weight / 100, evidenceIds: [], note: `Ikke tilgjengelig: ${sub.reason}` });
   }
   if (available.some((s) => s.key === "water")) {
-    caveats.push("Vannbruk er uvektet volum – knapphetsvekting mangler i denne versjonen.");
+    caveats.push("Vannbruk teller foreløpig bare totalt forbruk; vi mangler tall som tar hensyn til hvor vannknapt området er.");
   }
 
   const value = clamp(weightedSum, SCORE_FLOOR, SCORE_CEIL);
   const coverage = availableWeight / 100;
   const confidence = clamp(coverage * avg(allConfidences) * avg(agreements) * avg(unitMassCoverages), 0, 1);
-  if (coverage < 1) caveats.push(`Lav dekning: ${availableWeight} av 100 vektpoeng har datagrunnlag.`);
+  if (coverage < 1) caveats.push("Vi har data for bare deler av dette, så vurderingen er ufullstendig.");
   const isExampleData = recipe.isExampleData || lines.some((line) => line.ingredient.isExampleData);
   if (isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");
 
