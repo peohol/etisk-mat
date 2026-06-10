@@ -20,6 +20,9 @@ export type {
 export { evidenceGatheringPrompt } from "./evidenceGathering";
 export type { EvidenceGatheringContext } from "./evidenceGathering";
 
+export { skepticReviewPrompt } from "./skepticReview";
+export type { SkepticReviewContext } from "./skepticReview";
+
 export { guidedStepGenerationPrompt } from "./guidedStepGeneration";
 export type {
   GuidedStepGenerationContext,
