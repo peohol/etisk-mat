@@ -20,9 +20,14 @@ export interface ExplanationSubject {
   sources?: SourceLike[];
 }
 
-/** Er denne faktoren faktisk tatt med (har data), eller mangler den grunnlag? */
-function factorHasData(factor: Score["explanation"]["factors"][number]): boolean {
-  return (factor.evidenceIds?.length ?? 0) > 0 || factor.contribution !== 0;
+/**
+ * Er denne faktoren holdt UTENFOR fordi den mangler data? Scoringlaget markerer slike faktorer
+ * eksplisitt med en note som starter på «Ikke tilgjengelig». Vi stoler på den markøren i stedet for
+ * å gjette ut fra `contribution`/`evidenceIds` – ellers ville en faktor med en legitim lav/null-verdi
+ * (f.eks. en etikk-delskår uten egne bevis) feilaktig blitt regnet som utelatt.
+ */
+function factorExcluded(factor: Score["explanation"]["factors"][number]): boolean {
+  return (factor.note ?? "").toLowerCase().includes("ikke tilgjengelig");
 }
 
 /** «Teller ca. 25 %» – hvor mye faktoren betyr, i vanlig språk. */
@@ -53,8 +58,8 @@ export function ExplanationPanel({
   }`;
 
   const factors = explanation?.factors ?? [];
-  const counted = factors.filter(factorHasData);
-  const missing = factors.filter((factor) => !factorHasData(factor));
+  const counted = factors.filter((factor) => !factorExcluded(factor));
+  const missing = factors.filter(factorExcluded);
   const caveats = explanation?.caveats ?? [];
 
   // En kort, vanlig-språklig oppsummering generert av nivået – uavhengig av den tekniske
