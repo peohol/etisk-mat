@@ -4,6 +4,7 @@ import {
   sourcedDemoRecipe,
   sourcedNutritionPerServing,
   sourcedNutritionSource,
+  sourcedRecipeScores,
 } from "./factual-nutrition";
 
 describe("faktabasert næringsdemo (Matvaretabellen)", () => {
@@ -50,5 +51,17 @@ describe("faktabasert næringsdemo (Matvaretabellen)", () => {
 
   it("næringstallene er knyttet til Matvaretabellen som kilde", () => {
     expect(sourcedNutritionSource?.title).toBe("Matvaretabellen");
+  });
+
+  it("rettens helseskår (health-recipe@1.0.0) beregnes fra de kildebelagte bevisene", () => {
+    expect(sourcedRecipeScores.health).not.toBeNull();
+    const health = sourcedRecipeScores.health!;
+    expect(health.formulaVersion).toBe("health-recipe@1.0.0");
+    expect(health.basis).toBe("per_100g");
+    expect(health.value).toBeGreaterThan(1);
+    expect(health.confidence).toBeGreaterThan(0);
+    expect(health.explanation.evidenceIds.length).toBeGreaterThan(0);
+    // Miljøbevis finnes ikke ennå → ærlig null («ikke vurdert»), ikke en gulv-skår.
+    expect(sourcedRecipeScores.environment).toBeNull();
   });
 });

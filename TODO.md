@@ -58,6 +58,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Skåringsmetodikk dokumentert som forslag** (`docs/scoring/proposals/`): helse, miljø,
       dyrevelferd, etikk, oppskriftsaggregering, hedonisme – med vekter, kildehierarki og åpne
       beslutninger til repo-eier.
+- [x] **Web migrert til `recipeScoresV1`:** oppskriftsvisningen bruker nå den godkjente metodikken
+      i stedet for placeholder-`scoreRecipe`. Demo-oppskriften får reell helseskår fra
+      Matvaretabellen-bevisene; eksempeloppskrifter uten bevis viser ærlig «ikke vurdert».
+      Seed-test låser at rettens helseskår beregnes (health-recipe@1.0.0, confidence > 0) og at
+      miljø er ærlig null uten bevis. Gjenstår: fjerne placeholder-`scoreRecipe`/gamle heuristikker
+      når ingenting bruker dem.
 - [x] **Oppskriftsskårer `*-recipe@1.0.0` (forslag 05 godkjent):** `recipeScoresV1` beregner
       rettens helse (næringsprofil per 100 g), miljø (massevektet intensitet, konservative
       scenarioer), dyrevelferd (massevektet over animalske ingredienser) og etikk (vedtatt
