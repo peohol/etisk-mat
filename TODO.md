@@ -444,11 +444,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       needs_review/failed). Frakoblet stub + fulle tester. **Gjenstår (krever repo-eier):** velg
       modellleverandør + legg inn API-nøkkel (`.env`), confidence-rubrikk + retry/kritikk som ADR,
       og en ekte adapter i `apps/worker`.
-- [~] **`standardize-recipe`-workflow (frakoblet, ADR 0030):** `apps/worker` har nå en ekte, komponerbar
-      `standardizeRecipe(input, client)` som bygger prompten (`@etisk-mat/prompts`), kjører den gjennom
-      `runAgent` og validerer mot `Recipe` → `ProvenanceRun`. Tar en injisert `ModelClient` (stub i test),
-      gjør ingen nettverkskall, lagrer ingenting. Gjenstår: `build-ingredient`/`score`-workflowene på
-      samme mønster, ekte leverandør-adapter, og Inngest-trigger.
+- [~] **`standardize-recipe`- og `build-ingredient`-workflowene (frakoblet, ADR 0030):** `apps/worker`
+      har nå ekte, komponerbare `standardizeRecipe(input, client)` og `buildIngredient(input, client)` som
+      bygger prompten (`@etisk-mat/prompts`), kjører den gjennom `runAgent` og validerer mot
+      `Recipe`/`Ingredient` → `ProvenanceRun`. Tar en injisert `ModelClient` (stub i test), gjør ingen
+      nettverkskall, lagrer ingenting. Gjenstår: kanoniserings-/skeptiker-/fag-/publiseringsagentene,
+      `score`-workflowen (blokkert på skåringsmetodikk-beslutninger), ekte leverandør-adapter, Inngest-trigger.
 - [ ] Sett opp Inngest-trigger i `apps/worker` (kobler arrangementer til `standardizeRecipe` m.fl.).
 - [ ] Legg til `.env.example` når miljøvariabler trengs.
 - [ ] Deploy-oppsett (Vercel).

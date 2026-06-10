@@ -11,6 +11,12 @@ export type {
   StandardizeRecipeOptions,
 } from "./standardizeRecipe";
 
+export { buildIngredient } from "./buildIngredient";
+export type {
+  BuildIngredientInput,
+  BuildIngredientOptions,
+} from "./buildIngredient";
+
 export const workflows: PlannedWorkflow[] = [
   standardizeRecipeWorkflow,
   buildIngredientWorkflow,

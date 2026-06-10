@@ -8,11 +8,13 @@
  */
 import { workflows } from "./workflows";
 
-export { workflows, standardizeRecipe } from "./workflows";
+export { workflows, standardizeRecipe, buildIngredient } from "./workflows";
 export type {
   PlannedWorkflow,
   StandardizeRecipeInput,
   StandardizeRecipeOptions,
+  BuildIngredientInput,
+  BuildIngredientOptions,
 } from "./workflows";
 
 /** Returnerer navnene på de planlagte workflowene. */
