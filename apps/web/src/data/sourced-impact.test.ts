@@ -8,7 +8,7 @@ import {
 } from "./sourced-impact";
 
 describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () => {
-  it("alle miljøbevis er gyldige, peker på godkjent kilde og bærer verifiseringsforbehold", () => {
+  it("alle miljøbevis er gyldige, peker på godkjent kilde og siterer datasettet", () => {
     expect(pooreNemecekEnvironmentEvidence.length).toBeGreaterThan(0);
     for (const ev of pooreNemecekEnvironmentEvidence) {
       expect(() => EvidenceItem.parse(ev)).not.toThrow();
@@ -16,7 +16,8 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
       expect(ev.valueBasis).toBe("per_kg");
       expect(["kg_co2e", "m2_land"]).toContain(ev.valueUnit);
       expect(ev.source.sourceRecordId).toBe("src-poore-nemecek-2018");
-      expect(ev.notes ?? "").toContain("verifiseres");
+      // Verdiene er verifisert mot datasett S2; kilden siterer arket presist.
+      expect(ev.source.sourceVersion ?? "").toContain("Results - Retail Weight");
     }
   });
 
