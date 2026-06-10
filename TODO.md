@@ -453,8 +453,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       avgjørelse `match_existing`/`create_new`/`needs_review`, alias-/kategoriforslag og en terskel
       (`MIN_MERGE_CONFIDENCE`) som håndhever «ingen aggressiv merge». Prompt
       (`ingredient-canonicalization@0.1.0`) + `canonicalizeIngredient(input, client)`-workflow på samme
-      frakoblede mønster. Gjenstår: skeptiker-/fag-/publiseringsagentene,
-      `score`-workflowen (blokkert på skåringsmetodikk-beslutninger), ekte leverandør-adapter, Inngest-trigger.
+      frakoblede mønster.
+- [~] **Skeptiker-agent (frakoblet, ADR 0030):** `SkepticReview`-skjema (domene) med status
+      `pass`/`pass_with_warnings`/`fail`, kategoriserte funn, påkrevde handlinger og publiseringsblokkere
+      – håndhever at røde flagg gir `fail` og at `pass` er fri for kritiske funn. Prompt
+      (`skeptic-review@0.1.0`) + `runSkepticReview(input, client)`-workflow (run-type `evidence_review`,
+      steg `critique`). Gjenstår: fag-/publiseringsagentene, `score`-workflowen (blokkert på
+      skåringsmetodikk-beslutninger), ekte leverandør-adapter, Inngest-trigger.
 - [ ] Sett opp Inngest-trigger i `apps/worker` (kobler arrangementer til `standardizeRecipe` m.fl.).
 - [ ] Legg til `.env.example` når miljøvariabler trengs.
 - [ ] Deploy-oppsett (Vercel).

@@ -13,6 +13,7 @@ export {
   standardizeRecipe,
   buildIngredient,
   canonicalizeIngredient,
+  runSkepticReview,
 } from "./workflows";
 export type {
   PlannedWorkflow,
@@ -22,6 +23,8 @@ export type {
   BuildIngredientOptions,
   CanonicalizeIngredientInput,
   CanonicalizeIngredientOptions,
+  SkepticReviewInput,
+  SkepticReviewOptions,
 } from "./workflows";
 
 /** Returnerer navnene på de planlagte workflowene. */
