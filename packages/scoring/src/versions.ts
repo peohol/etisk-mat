@@ -9,6 +9,12 @@
 export const FORMULA_VERSIONS = {
   /** Heuristisk ingrediens-helseskår. 0.2.0 la til sukker + mettet fett som negative variabler. */
   health: "health@0.2.0",
+  /**
+   * Godkjent målmetodikk for ingrediens-helseskår: fem vektede delskårer (30/25/15/10/20).
+   * Se docs/scoring/health-1.0.0.md og ADR 0032. To delskårer (næringstetthet, uheldig belastning)
+   * har datagrunnlag i dag; de tre øvrige lyser opp når egne bevistyper innføres.
+   */
+  healthV1: "health@1.0.0",
   /** Massevektet oppskriftsaggregering av `health@0.2.0`. 0.2.1 la til per-porsjon-kontekst. */
   healthRecipe: "health-recipe@0.2.1",
   environment: "environment@0.1.0-placeholder",
