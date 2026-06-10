@@ -1,7 +1,10 @@
 # Forslag: Oppskriftsaggregering `*-recipe@1.0.0`
 
-> **Status:** FORSLAG – venter på godkjenning fra repo-eier. I dag finnes en massevektet
-> helseaggregering (`health-recipe@0.2.1`) og faktabaserte per-porsjon-aggregeringer for næring/miljø/pris.
+> **Status:** GODKJENT (repo-eier, med svar på alle åpne spørsmål) og IMPLEMENTERT. Se
+> spesifikasjonen i `../recipe-aggregation-1.0.0.md` og ADR 0037. Vedtatt: dimensjonsspesifikk
+> aggregering (ja), rå råvarer + tilberedningsforbehold (korreksjon senere), publisert grunnlag
+> **per 100 g** (porsjon er forfatterdefinert), og ingen retter holdes tilbake pga. manglende data
+> (manglende data signaliseres, retten vises). Beholdes som begrunnelse/historikk.
 
 ## Hovedprinsipp
 

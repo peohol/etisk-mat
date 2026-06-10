@@ -65,6 +65,62 @@ function clamp(value: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, value));
 }
 
+/** Ren komposisjon av etikkverdien (delt med oppskriftsnivået): geometri + caps. */
+export function composeEthics(args: {
+  healthValue: number;
+  environmentValue: number;
+  /** null = dyrevelferd ikke aktuelt (planteformelen 0.50/0.50 brukes). */
+  welfareValue: number | null;
+  healthConfidence: number;
+  environmentConfidence: number;
+  welfareConfidence: number | null;
+}): { value: number; confidence: number; caps: string[]; formulaText: string } {
+  const h = clamp(args.healthValue, SCORE_FLOOR, SCORE_CEIL) / 100;
+  const m = clamp(args.environmentValue, SCORE_FLOOR, SCORE_CEIL) / 100;
+  let raw: number;
+  let confidence: number;
+  let formulaText: string;
+  if (args.welfareValue !== null) {
+    const v = clamp(args.welfareValue, SCORE_FLOOR, SCORE_CEIL) / 100;
+    raw =
+      100 *
+      Math.pow(h, EXP_WITH_WELFARE.health) *
+      Math.pow(m, EXP_WITH_WELFARE.environment) *
+      Math.pow(v, EXP_WITH_WELFARE.welfare);
+    confidence =
+      Math.pow(args.healthConfidence, EXP_WITH_WELFARE.health) *
+      Math.pow(args.environmentConfidence, EXP_WITH_WELFARE.environment) *
+      Math.pow(args.welfareConfidence ?? 0, EXP_WITH_WELFARE.welfare);
+    formulaText = "100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35";
+  } else {
+    raw = 100 * Math.pow(h, EXP_WITHOUT_WELFARE.health) * Math.pow(m, EXP_WITHOUT_WELFARE.environment);
+    confidence =
+      Math.pow(args.healthConfidence, EXP_WITHOUT_WELFARE.health) *
+      Math.pow(args.environmentConfidence, EXP_WITHOUT_WELFARE.environment);
+    formulaText = "100 × (Helse/100)^0,50 × (Miljø/100)^0,50";
+  }
+  const caps: string[] = [];
+  let value = raw;
+  if (args.welfareValue !== null && args.welfareValue < WELFARE_CAP_THRESHOLD) {
+    value = Math.min(value, WELFARE_CAP_VALUE);
+    caps.push(
+      `Dyrevelferd ${args.welfareValue.toFixed(1)} < ${WELFARE_CAP_THRESHOLD} → tak ${WELFARE_CAP_VALUE}.`,
+    );
+  }
+  if (args.environmentValue < ENVIRONMENT_CAP_THRESHOLD) {
+    value = Math.min(value, ENVIRONMENT_CAP_VALUE);
+    caps.push(
+      `Miljø ${args.environmentValue.toFixed(1)} < ${ENVIRONMENT_CAP_THRESHOLD} → tak ${ENVIRONMENT_CAP_VALUE}.`,
+    );
+  }
+  return {
+    value: clamp(value, SCORE_FLOOR, SCORE_CEIL),
+    confidence: clamp(confidence, 0, 1),
+    caps,
+    formulaText,
+  };
+}
+
 function assertComponent(score: Score, expectedDimension: string, ingredientId: string): void {
   if (score.dimension !== expectedDimension) {
     throw new Error(
@@ -102,52 +158,20 @@ export function ethicsScoreV1(
   const withWelfare = welfare.applicable;
   const exponents = withWelfare ? EXP_WITH_WELFARE : EXP_WITHOUT_WELFARE;
 
-  // Geometrisk middel over [1, 100]-delskårer (delskårene har gulv 1, så log er definert).
-  const h = clamp(health.value, SCORE_FLOOR, SCORE_CEIL) / 100;
-  const m = clamp(environment.value, SCORE_FLOOR, SCORE_CEIL) / 100;
-  let raw: number;
-  let formulaText: string;
-  if (withWelfare) {
-    const v = clamp(welfare.score.value, SCORE_FLOOR, SCORE_CEIL) / 100;
-    raw = 100 * Math.pow(h, exponents.health) * Math.pow(m, exponents.environment) * Math.pow(v, 0.35);
-    formulaText = "100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35";
-  } else {
-    raw = 100 * Math.pow(h, 0.5) * Math.pow(m, 0.5);
-    formulaText = "100 × (Helse/100)^0,50 × (Miljø/100)^0,50";
-  }
-
-  // Cap-regler: en svært dårlig dimensjon kan ikke kompenseres bort.
-  const caps: string[] = [];
-  let value = raw;
-  if (withWelfare && welfare.score.value < WELFARE_CAP_THRESHOLD) {
-    value = Math.min(value, WELFARE_CAP_VALUE);
-    caps.push(
-      `Dyrevelferd ${welfare.score.value.toFixed(1)} < ${WELFARE_CAP_THRESHOLD} → tak ${WELFARE_CAP_VALUE}.`,
-    );
-  }
-  if (environment.value < ENVIRONMENT_CAP_THRESHOLD) {
-    value = Math.min(value, ENVIRONMENT_CAP_VALUE);
-    caps.push(
-      `Miljø ${environment.value.toFixed(1)} < ${ENVIRONMENT_CAP_THRESHOLD} → tak ${ENVIRONMENT_CAP_VALUE}.`,
-    );
-  }
-  value = clamp(value, SCORE_FLOOR, SCORE_CEIL);
+  // Delt komposisjon (geometri + caps + confidence) – samme som oppskriftsnivået.
+  const composed = composeEthics({
+    healthValue: health.value,
+    environmentValue: environment.value,
+    welfareValue: withWelfare ? welfare.score.value : null,
+    healthConfidence: health.confidence,
+    environmentConfidence: environment.confidence,
+    welfareConfidence: withWelfare ? welfare.score.confidence : null,
+  });
+  const { value, confidence, caps, formulaText } = composed;
 
   // Etisk veto-markør: kritiske velferdsflagg skal aldri skjules bak pene snitt.
   const vetoReasons = welfare.applicable ? [...welfare.criticalFlags] : [];
   const veto = vetoReasons.length > 0;
-
-  // Confidence: geometrisk middel med samme eksponenter – laveste ledd veier tungt.
-  let confidence: number;
-  if (withWelfare) {
-    confidence =
-      Math.pow(health.confidence, exponents.health) *
-      Math.pow(environment.confidence, exponents.environment) *
-      Math.pow(welfare.score.confidence, 0.35);
-  } else {
-    confidence = Math.pow(health.confidence, 0.5) * Math.pow(environment.confidence, 0.5);
-  }
-  confidence = clamp(confidence, 0, 1);
 
   const factors: ScoreFactor[] = [
     {

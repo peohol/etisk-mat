@@ -58,6 +58,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Skåringsmetodikk dokumentert som forslag** (`docs/scoring/proposals/`): helse, miljø,
       dyrevelferd, etikk, oppskriftsaggregering, hedonisme – med vekter, kildehierarki og åpne
       beslutninger til repo-eier.
+- [x] **Oppskriftsskårer `*-recipe@1.0.0` (forslag 05 godkjent):** `recipeScoresV1` beregner
+      rettens helse (næringsprofil per 100 g), miljø (massevektet intensitet, konservative
+      scenarioer), dyrevelferd (massevektet over animalske ingredienser) og etikk (vedtatt
+      geometri/caps) fra underliggende data – aldri naivt snitt. Vedtatt: per 100 g som grunnlag,
+      rå råvarer + tilberedningsforbehold, ingen retter holdes tilbake (manglende data
+      signaliseres). Delskår-avbildningene deles bokstavelig med ingrediensnivået. Kritiske
+      velferdsflagg → `ethicsVetoes` (gate-kontrakten). Se ADR 0037 og
+      `docs/scoring/recipe-aggregation-1.0.0.md`. Gjenstår: migrere web-appens oppskriftsvisning,
+      tilberedningskorreksjon, spiselig andel, pris-/tilgjengelighetsskår på rett-nivå.
 - [x] **Etisk veto koblet inn i publiserings-gaten:** `assessRecipePublishability` tar valgfritt
       `ethicsVetoes` (fra `ethicsScoreV1`); veto blokkerer `publishable` med «ETISK VETO»-caveats
       til manuell vurdering. Bakoverkompatibelt (utelatt/tomt felt endrer ingenting).

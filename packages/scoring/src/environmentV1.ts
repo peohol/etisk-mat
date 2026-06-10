@@ -30,7 +30,7 @@ const SCORE_FLOOR = 1;
 const SCORE_CEIL = 100;
 
 /** Nominelle vekter for de sju delskårene (summerer til 100). Vedtatt av repo-eier. */
-const SUBSCORE_WEIGHTS = {
+export const ENVIRONMENT_SUBSCORE_WEIGHTS = {
   climate: 25,
   landUse: 15,
   biodiversity: 20,
@@ -127,6 +127,26 @@ function logIntensityScore(valuePerKg: number, scale: number, pointsPerDoubling:
   return clamp(100 - pointsPerDoubling * Math.log2(1 + valuePerKg / scale), 0, 100);
 }
 
+/** Rene avbildninger per indikator (delt med oppskriftsnivået). Verdi inn er intensitet per kg. */
+export function mapClimatePerKg(kgCo2ePerKg: number): { value: number; note: string } {
+  return {
+    value: logIntensityScore(kgCo2ePerKg, 1, 20),
+    note: `${kgCo2ePerKg} kg CO2e/kg → 100 − 20·log2(1 + v)`,
+  };
+}
+export function mapLandUsePerKg(m2PerKg: number): { value: number; note: string } {
+  return {
+    value: logIntensityScore(m2PerKg, 1, 16),
+    note: `${m2PerKg} m²/kg → 100 − 16·log2(1 + v)`,
+  };
+}
+export function mapWaterPerKg(litersPerKg: number): { value: number; note: string } {
+  return {
+    value: logIntensityScore(litersPerKg, 100, 18),
+    note: `${litersPerKg} l/kg → 100 − 18·log2(1 + v/100); UVEKTET volum (knapphetsvekting mangler)`,
+  };
+}
+
 function scenarioSubscore(
   scenarios: Map<EnvironmentEvidenceUnit, IndicatorScenarios>,
   unit: EnvironmentEvidenceUnit,
@@ -166,7 +186,7 @@ export function environmentScoreV1(
   const { ingredient } = input;
   const scenarios = selectScenarios(input);
 
-  const subscores: { key: keyof typeof SUBSCORE_WEIGHTS; label: string; result: SubscoreResult }[] = [
+  const subscores: { key: keyof typeof ENVIRONMENT_SUBSCORE_WEIGHTS; label: string; result: SubscoreResult }[] = [
     {
       key: "climate",
       label: "Klimagassutslipp",
@@ -174,8 +194,8 @@ export function environmentScoreV1(
         scenarios,
         "kg_co2e",
         "Mangler klimagasstall per kg (kg_co2e).",
-        (v) => logIntensityScore(v, 1, 20),
-        (v) => `${v} kg CO2e/kg → 100 − 20·log2(1 + v)`,
+        (v) => mapClimatePerKg(v).value,
+        (v) => mapClimatePerKg(v).note,
       ),
     },
     {
@@ -185,8 +205,8 @@ export function environmentScoreV1(
         scenarios,
         "m2_land",
         "Mangler arealtall per kg (m2_land).",
-        (v) => logIntensityScore(v, 1, 16),
-        (v) => `${v} m²/kg → 100 − 16·log2(1 + v)`,
+        (v) => mapLandUsePerKg(v).value,
+        (v) => mapLandUsePerKg(v).note,
       ),
     },
     {
@@ -201,8 +221,8 @@ export function environmentScoreV1(
         scenarios,
         "l_water",
         "Mangler vanntall per kg (l_water).",
-        (v) => logIntensityScore(v, 100, 18),
-        (v) => `${v} l/kg → 100 − 18·log2(1 + v/100); UVEKTET volum (knapphetsvekting mangler)`,
+        (v) => mapWaterPerKg(v).value,
+        (v) => mapWaterPerKg(v).note,
       ),
     },
     {
@@ -236,12 +256,12 @@ export function environmentScoreV1(
   let availableWeight = 0;
   let weightedSum = 0;
   for (const { key, result } of subscores) {
-    if (result.available) availableWeight += SUBSCORE_WEIGHTS[key];
+    if (result.available) availableWeight += ENVIRONMENT_SUBSCORE_WEIGHTS[key];
   }
 
   let hasScenarioSpread = false;
   for (const { key, label, result } of subscores) {
-    const weight = SUBSCORE_WEIGHTS[key];
+    const weight = ENVIRONMENT_SUBSCORE_WEIGHTS[key];
     if (!result.available) {
       caveats.push(`${label} (vekt ${weight}): ${result.reason}`);
       factors.push({

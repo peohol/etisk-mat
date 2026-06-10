@@ -27,7 +27,7 @@ const SCORE_FLOOR = 1;
 const SCORE_CEIL = 100;
 
 /** Nominelle vekter for de fem delskårene (summerer til 100). Vedtatt av repo-eier. */
-const SUBSCORE_WEIGHTS = {
+export const HEALTH_SUBSCORE_WEIGHTS = {
   nutrientDensity: 30,
   burden: 25,
   matrixProcessing: 15,
@@ -86,6 +86,27 @@ function selectNutrients(input: IngredientScoringInput): Map<HealthNutrientUnit,
   return byUnit;
 }
 
+/** Ren avbildning: næringstetthet [0, 100] fra fiber/protein per 100 g. Delt med oppskriftsnivået. */
+export function mapNutrientDensityPer100g(
+  fiberG: number | undefined,
+  proteinG: number | undefined,
+): { value: number; note: string } | null {
+  if (fiberG === undefined && proteinG === undefined) return null;
+  let value = 40;
+  const parts: string[] = ["base 40"];
+  if (fiberG !== undefined) {
+    const add = Math.min(Math.max(0, fiberG) * 5, 35);
+    value += add;
+    parts.push(`fiber ${fiberG} g → +${add.toFixed(1)} (tak 35)`);
+  }
+  if (proteinG !== undefined) {
+    const add = Math.min(Math.max(0, proteinG) * 2.5, 25);
+    value += add;
+    parts.push(`protein ${proteinG} g → +${add.toFixed(1)} (tak 25)`);
+  }
+  return { value: clamp(value, 0, 100), note: parts.join("; ") };
+}
+
 /**
  * Næringstetthet [0, 100] fra fiber/protein per 100 g.
  * Foreløpig avbildning: base 40, + opptil 35 for fiber, + opptil 25 for protein.
@@ -93,28 +114,18 @@ function selectNutrients(input: IngredientScoringInput): Map<HealthNutrientUnit,
 function nutrientDensitySubscore(nutrients: Map<HealthNutrientUnit, NutrientHit>): SubscoreResult {
   const fiber = nutrients.get("g_fiber");
   const protein = nutrients.get("g_protein");
-  if (!fiber && !protein) {
+  const mapped = mapNutrientDensityPer100g(fiber?.value, protein?.value);
+  if (!mapped) {
     return { available: false, reason: "Mangler fiber/protein per 100 g (g_fiber/g_protein)." };
   }
-  const evidenceIds: string[] = [];
-  const confidences: number[] = [];
-  let value = 40;
-  const parts: string[] = ["base 40"];
-  if (fiber) {
-    const add = Math.min(fiber.value * 5, 35);
-    value += add;
-    parts.push(`fiber ${fiber.value} g → +${add.toFixed(1)} (tak 35)`);
-    evidenceIds.push(fiber.evidenceId);
-    confidences.push(fiber.confidence);
-  }
-  if (protein) {
-    const add = Math.min(protein.value * 2.5, 25);
-    value += add;
-    parts.push(`protein ${protein.value} g → +${add.toFixed(1)} (tak 25)`);
-    evidenceIds.push(protein.evidenceId);
-    confidences.push(protein.confidence);
-  }
-  return { available: true, value: clamp(value, 0, 100), evidenceIds, confidences, note: parts.join("; ") };
+  const hits = [fiber, protein].filter((h): h is NutrientHit => h !== undefined);
+  return {
+    available: true,
+    value: mapped.value,
+    evidenceIds: hits.map((h) => h.evidenceId),
+    confidences: hits.map((h) => h.confidence),
+    note: mapped.note,
+  };
 }
 
 /**
@@ -137,23 +148,36 @@ function burdenSubscore(nutrients: Map<HealthNutrientUnit, NutrientHit>): Subsco
       reason: `Krever alle negative næringsstoffene per 100 g; mangler ${missing.join(", ")}.`,
     };
   }
-  const saltSub = Math.min(salt.value * 20, 50);
-  const sugarSub = Math.min(sugar.value * 2, 30);
-  const satfatSub = Math.min(satfat.value * 3, 30);
+  const mapped = mapBurdenPer100g(salt.value, sugar.value, satfat.value);
+  return {
+    available: true,
+    value: mapped.value,
+    evidenceIds: [salt.evidenceId, sugar.evidenceId, satfat.evidenceId],
+    confidences: [salt.confidence, sugar.confidence, satfat.confidence],
+    note: mapped.note,
+  };
+}
+
+/**
+ * Ren avbildning: uheldig belastning [0, 100] (høyere = lavere belastning) fra salt/sukker/mettet
+ * fett per 100 g. Krever alle tre (kalleren håndhever); delt med oppskriftsnivået.
+ */
+export function mapBurdenPer100g(
+  saltG: number,
+  sugarG: number,
+  satfatG: number,
+): { value: number; note: string } {
+  const saltSub = Math.min(Math.max(0, saltG) * 20, 50);
+  const sugarSub = Math.min(Math.max(0, sugarG) * 2, 30);
+  const satfatSub = Math.min(Math.max(0, satfatG) * 3, 30);
   const value = clamp(100 - saltSub - sugarSub - satfatSub, 0, 100);
   const note = [
     "base 100",
-    `salt ${salt.value} g → −${saltSub.toFixed(1)} (tak 50)`,
-    `sukker ${sugar.value} g → −${sugarSub.toFixed(1)} (tak 30)`,
-    `mettet fett ${satfat.value} g → −${satfatSub.toFixed(1)} (tak 30)`,
+    `salt ${saltG} g → −${saltSub.toFixed(1)} (tak 50)`,
+    `sukker ${sugarG} g → −${sugarSub.toFixed(1)} (tak 30)`,
+    `mettet fett ${satfatG} g → −${satfatSub.toFixed(1)} (tak 30)`,
   ].join("; ");
-  return {
-    available: true,
-    value,
-    evidenceIds: [salt.evidenceId, sugar.evidenceId, satfat.evidenceId],
-    confidences: [salt.confidence, sugar.confidence, satfat.confidence],
-    note,
-  };
+  return { value, note };
 }
 
 /**
@@ -168,7 +192,7 @@ export function healthScoreV1(
   const nutrients = selectNutrients(input);
 
   // Beregn de delskårene vi kan; de tre øvrige krever egne bevistyper som ikke finnes ennå.
-  const subscores: { key: keyof typeof SUBSCORE_WEIGHTS; label: string; result: SubscoreResult }[] = [
+  const subscores: { key: keyof typeof HEALTH_SUBSCORE_WEIGHTS; label: string; result: SubscoreResult }[] = [
     { key: "nutrientDensity", label: "Næringstetthet", result: nutrientDensitySubscore(nutrients) },
     { key: "burden", label: "Uheldig belastning", result: burdenSubscore(nutrients) },
     {
@@ -199,11 +223,11 @@ export function healthScoreV1(
   let availableWeight = 0;
   let weightedSum = 0;
   for (const { key, result } of subscores) {
-    if (result.available) availableWeight += SUBSCORE_WEIGHTS[key];
+    if (result.available) availableWeight += HEALTH_SUBSCORE_WEIGHTS[key];
   }
 
   for (const { key, label, result } of subscores) {
-    const weight = SUBSCORE_WEIGHTS[key];
+    const weight = HEALTH_SUBSCORE_WEIGHTS[key];
     if (!result.available) {
       caveats.push(`${label} (vekt ${weight}): ${result.reason}`);
       factors.push({
