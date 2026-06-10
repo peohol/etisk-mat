@@ -73,6 +73,19 @@ describe("enforceSourceAllowlist", () => {
     expect(v.rejected[0]?.reason).toContain("ikke godkjent for dimensjonen");
   });
 
+  it("godkjenner når en av flere overlappende oppføringer tillater dimensjonen (rekkefølge-uavhengig)", () => {
+    const overlapping: SourceAllowlistEntry[] = [
+      { domain: "matvaretabellen.no", dimensions: ["nutrition"] },
+      { domain: "data.matvaretabellen.no", dimensions: ["price"] },
+    ];
+    const v = enforceSourceAllowlist(
+      [candidate("https://data.matvaretabellen.no/priser", "price")],
+      overlapping,
+    );
+    expect(v.approved).toHaveLength(1);
+    expect(v.rejected).toHaveLength(0);
+  });
+
   it("godtar alle dimensjoner når oppføringen ikke begrenser dem", () => {
     const v = enforceSourceAllowlist(
       [candidate("https://en.wikibooks.org/wiki/Cookbook", "recipe")],

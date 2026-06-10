@@ -77,16 +77,21 @@ export function enforceSourceAllowlist(
       continue;
     }
 
-    const entry = allowlist.find((e) => hostMatchesDomain(host, e.domain));
-    if (!entry) {
+    // Vurder ALLE oppføringer som matcher vertsdomenet, ikke bare den første: med overlappende
+    // oppføringer (f.eks. samme domene fra flere kilderegister-rader) skal kandidaten godkjennes hvis
+    // NOEN matchende oppføring tillater dimensjonen. Ellers blir dommen avhengig av rekkefølgen.
+    const matching = allowlist.filter((e) => hostMatchesDomain(host, e.domain));
+    if (matching.length === 0) {
       rejected.push({ candidate, reason: `Domenet ${normalizeHost(host)} er ikke på allowlisten.` });
       continue;
     }
 
-    const dimensionAllowed =
-      entry.dimensions === undefined ||
-      entry.dimensions.length === 0 ||
-      entry.dimensions.includes(candidate.dimension);
+    const dimensionAllowed = matching.some(
+      (e) =>
+        e.dimensions === undefined ||
+        e.dimensions.length === 0 ||
+        e.dimensions.includes(candidate.dimension),
+    );
     if (!dimensionAllowed) {
       rejected.push({
         candidate,
