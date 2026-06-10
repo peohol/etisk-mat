@@ -458,7 +458,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       `pass`/`pass_with_warnings`/`fail`, kategoriserte funn, påkrevde handlinger og publiseringsblokkere
       – håndhever at røde flagg gir `fail` og at `pass` er fri for kritiske funn. Prompt
       (`skeptic-review@0.1.0`) + `runSkepticReview(input, client)`-workflow (run-type `evidence_review`,
-      steg `critique`). Gjenstår: fag-/publiseringsagentene, `score`-workflowen (blokkert på
+      steg `critique`).
+- [~] **Publiserings-gate (deterministisk):** `evaluatePublication(input)` + `PublicationDecision`-skjema
+      (domene) – en DETERMINISTISK guardrail (ikke KI) som avgjør publish/hold ut fra de ikke-forhandlelige
+      kravene: kilde (provenance), ikke eksempeldata, confidence over `MIN_PUBLISH_CONFIDENCE`, ingen åpne
+      røde flagg fra skeptikeren, og at kort+teknisk forklaring finnes. Samler alle blokkere. Gjenstår:
+      forklaringsgenerering (eget LLM-steg), kildesøk-/monitor-agentene, `score`-workflowen (blokkert på
       skåringsmetodikk-beslutninger), ekte leverandør-adapter, Inngest-trigger.
 - [ ] Sett opp Inngest-trigger i `apps/worker` (kobler arrangementer til `standardizeRecipe` m.fl.).
 - [ ] Legg til `.env.example` når miljøvariabler trengs.
