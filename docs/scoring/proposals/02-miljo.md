@@ -1,7 +1,10 @@
 # Forslag: Miljøskår `environment@1.0.0` (ingrediensnivå)
 
-> **Status:** FORSLAG – venter på godkjenning fra repo-eier. I dag finnes kun faktabaserte
-> per-porsjon-aggregeringer (`kg_co2e`/`l_water`/`m2_land`) og placeholder-skår.
+> **Status:** GODKJENT og IMPLEMENTERT (struktur/vekter). Se spesifikasjonen i
+> `../environment-1.0.0.md` og ADR 0033. Tre av sju delskårer har datagrunnlag i dag (klima, areal,
+> vann-proxy); de fire øvrige er stubbet til egne bevistyper innføres. Standardvalg for åpne
+> spørsmål 2 (konservativt estimat + spenn i forklaring) er dokumentert i ADR 0033. Dette forslaget
+> beholdes som begrunnelse/historikk.
 
 ## Mål og skala
 

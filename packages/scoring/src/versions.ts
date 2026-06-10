@@ -18,6 +18,13 @@ export const FORMULA_VERSIONS = {
   /** Massevektet oppskriftsaggregering av `health@0.2.0`. 0.2.1 la til per-porsjon-kontekst. */
   healthRecipe: "health-recipe@0.2.1",
   environment: "environment@0.1.0-placeholder",
+  /**
+   * Godkjent målmetodikk for ingrediens-miljøskår: sju vektede delskårer (25/15/20/10/10/10/10)
+   * med scenariohåndtering (konservativt estimat + samsvar i confidence). Se
+   * docs/scoring/environment-1.0.0.md og ADR 0033. Tre delskårer (klima, areal, vann) har
+   * datagrunnlag i dag; de fire øvrige lyser opp når egne bevistyper innføres.
+   */
+  environmentV1: "environment@1.0.0",
   welfare: "welfare@0.1.0-placeholder",
   ethics: "ethics@0.1.0-placeholder",
   hedonism: "hedonism@0.1.0-placeholder",

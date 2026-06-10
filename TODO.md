@@ -58,6 +58,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Skåringsmetodikk dokumentert som forslag** (`docs/scoring/proposals/`): helse, miljø,
       dyrevelferd, etikk, oppskriftsaggregering, hedonisme – med vekter, kildehierarki og åpne
       beslutninger til repo-eier.
+- [x] **Miljøskår `environment@1.0.0` (ingrediensnivå):** godkjent sjudelt modell (Klima 25,
+      Areal 15, Biodiversitet 20, Vann 10, Eutrofiering 10, Pesticider 10, Norsk logistikk 10),
+      implementert som `environmentScoreV1` med scenariohåndtering (konservativt estimat, spenn i
+      forklaring, samsvar i confidence). Tre delskårer har data i dag; fire er stubbet. Se ADR 0033
+      og `docs/scoring/environment-1.0.0.md`. Gjenstår: bevistyper for biodiversitet/eutrofiering/
+      pesticider/logistikk, knapphetsvektet vann, kalibrering av log-avbildninger, migrering av
+      placeholder-forbrukere.
 - [x] **Helseskår `health@1.0.0` (ingrediensnivå):** godkjent femdelt modell (Næringstetthet 30,
       Uheldig belastning 25, Matrise/prosessering 15, Biotilgjengelighet 10, Utfallsdata 20),
       implementert som `healthScoreV1` med re-normalisering over tilgjengelige delskårer og
