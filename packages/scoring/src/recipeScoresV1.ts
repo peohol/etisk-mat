@@ -55,7 +55,13 @@ export interface RecipeScoresV1Options {
 }
 
 export type RecipeWelfareV1Result =
-  | { applicable: true; score: Score; criticalFlags: string[] }
+  | {
+      applicable: true;
+      score: Score;
+      criticalFlags: string[];
+      /** Samme flagg gruppert per ingrediens-id – bærer id-en gjennom til gate-kontrakten. */
+      criticalFlagsByIngredient: { ingredientId: string; flags: string[] }[];
+    }
   | { applicable: false; reason: string };
 
 export interface RecipeScoresV1Result {
@@ -155,13 +161,13 @@ export function recipeScoresV1(
   const environment = totalMass > 0 ? recipeEnvironment(recipe, lines, totalMass, massCaveats, computedAt) : null;
   const welfare = recipeWelfare(recipe, lines, massCoverage, massCaveats, computedAt);
 
-  // Velferdens kritiske flagg (for publiserings-gaten). Flaggtekstene bærer ingrediensnavn.
-  const vetoes: { ingredientId: string; vetoReasons: string[] }[] = [];
-  if (welfare.applicable && welfare.criticalFlags.length > 0) {
-    // Flaggene bærer ingrediensnavn i teksten; gate-kontrakten trenger id + grunner. Vi samler
-    // dem per oppskrift under rettens id (ingrediens-id-ene står i flagg-tekstene).
-    vetoes.push({ ingredientId: recipe.id, vetoReasons: welfare.criticalFlags });
-  }
+  // Velferdens kritiske flagg per ingrediens (for publiserings-gaten, som forventer ingrediens-id).
+  const vetoes: { ingredientId: string; vetoReasons: string[] }[] = welfare.applicable
+    ? welfare.criticalFlagsByIngredient.map((entry) => ({
+        ingredientId: entry.ingredientId,
+        vetoReasons: entry.flags,
+      }))
+    : [];
 
   let ethics: Score | null = null;
   let ethicsUnavailableReason: string | undefined;
@@ -268,6 +274,8 @@ function recipeHealth(
   const coverage = availableWeight / 100;
   const confidence = clamp(coverage * avg(allConfidences) * avg(unitMassCoverages) * (massCoverage > 0 ? massCoverage : 0), 0, 1);
   if (coverage < 1) caveats.push(`Lav dekning: ${availableWeight} av 100 vektpoeng har datagrunnlag.`);
+  const isExampleData = recipe.isExampleData || lines.some((line) => line.ingredient.isExampleData);
+  if (isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");
 
   return Score.parse({
     subjectType: "recipe",
@@ -285,7 +293,7 @@ function recipeHealth(
       evidenceIds: usedEvidenceIds,
       caveats,
     },
-    isExampleData: recipe.isExampleData,
+    isExampleData,
   });
 }
 
@@ -384,6 +392,8 @@ function recipeEnvironment(
   const coverage = availableWeight / 100;
   const confidence = clamp(coverage * avg(allConfidences) * avg(agreements) * avg(unitMassCoverages), 0, 1);
   if (coverage < 1) caveats.push(`Lav dekning: ${availableWeight} av 100 vektpoeng har datagrunnlag.`);
+  const isExampleData = recipe.isExampleData || lines.some((line) => line.ingredient.isExampleData);
+  if (isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");
 
   return Score.parse({
     subjectType: "recipe",
@@ -401,7 +411,7 @@ function recipeEnvironment(
       evidenceIds: usedEvidenceIds,
       caveats,
     },
-    isExampleData: recipe.isExampleData,
+    isExampleData,
   });
 }
 
@@ -432,6 +442,7 @@ function recipeWelfare(
   ];
 
   const animalMass = animalLines.reduce((sum, line) => sum + line.massGrams, 0);
+  const criticalFlagsByIngredient: { ingredientId: string; flags: string[] }[] = [];
   let weightedValue = 0;
   let weightedConfidence = 0;
   for (const line of animalLines) {
@@ -441,8 +452,10 @@ function recipeWelfare(
     weightedValue += share * result.score.value;
     weightedConfidence += share * result.score.confidence;
     usedEvidenceIds.push(...result.score.explanation.evidenceIds);
-    for (const flag of result.criticalFlags) {
-      criticalFlags.push(`${line.ingredient.canonicalName}: ${flag}`);
+    if (result.criticalFlags.length > 0) {
+      const flags = result.criticalFlags.map((flag) => `${line.ingredient.canonicalName}: ${flag}`);
+      criticalFlags.push(...flags);
+      criticalFlagsByIngredient.push({ ingredientId: line.ingredient.id, flags });
     }
     factors.push({
       label: line.ingredient.canonicalName,
@@ -456,6 +469,9 @@ function recipeWelfare(
     caveats.push(`Kritiske velferdsflagg: ${criticalFlags.length} funn (se etikk-veto).`);
   }
 
+  const welfareIsExample =
+    recipe.isExampleData || animalLines.some((line) => line.ingredient.isExampleData);
+  if (welfareIsExample) caveats.push("Eksempeldata – ikke en reell vurdering.");
   const score = Score.parse({
     subjectType: "recipe",
     subjectId: recipe.id,
@@ -472,9 +488,9 @@ function recipeWelfare(
       evidenceIds: usedEvidenceIds,
       caveats,
     },
-    isExampleData: recipe.isExampleData,
+    isExampleData: welfareIsExample,
   });
-  return { applicable: true, score, criticalFlags };
+  return { applicable: true, score, criticalFlags, criticalFlagsByIngredient };
 }
 
 function recipeEthics(
@@ -512,6 +528,12 @@ function recipeEthics(
     factors.push({ label: "Dyrevelferd (rett)", contribution: welfare.score.value, weight: 0.35, evidenceIds: [], note: `${welfare.score.value.toFixed(1)}/100 (${welfare.score.formulaVersion})` });
   }
 
+  const ethicsIsExample =
+    recipe.isExampleData ||
+    health.isExampleData ||
+    environment.isExampleData ||
+    (welfare.applicable && welfare.score.isExampleData);
+  if (ethicsIsExample) caveats.push("Eksempeldata – ikke en reell vurdering.");
   return Score.parse({
     subjectType: "recipe",
     subjectId: recipe.id,
@@ -528,6 +550,6 @@ function recipeEthics(
       evidenceIds: [],
       caveats,
     },
-    isExampleData: recipe.isExampleData,
+    isExampleData: ethicsIsExample,
   });
 }

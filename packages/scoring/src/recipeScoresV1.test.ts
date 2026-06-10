@@ -177,7 +177,34 @@ describe("recipeScoresV1 (*-recipe@1.0.0)", () => {
     // Velferd < 20 → cap 25 skal gjelde også på rettsnivå.
     expect(result.ethics!.value).toBeLessThanOrEqual(25);
     expect(result.ethicsVetoes).toHaveLength(1);
+    // Gate-kontrakten forventer INGREDIENS-id, ikke oppskrifts-id.
+    expect(result.ethicsVetoes[0]!.ingredientId).toBe("meat");
     expect(result.ethicsVetoes[0]!.vetoReasons[0]).toContain("meat");
+  });
+
+  it("isExampleData smitter fra ingrediensene selv når oppskriften ikke er eksempeldata", () => {
+    const realRecipe = Recipe.parse({
+      id: "recipe-1",
+      title: "Testoppskrift",
+      slug: "testoppskrift",
+      servings: 2,
+      ingredients: [gLine("a", 100)],
+      steps: ["Bland alt sammen."],
+      source: SOURCE,
+      isExampleData: false,
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const result = recipeScoresV1(
+      {
+        recipe: realRecipe,
+        ingredientsById: new Map([["a", ing("a")]]), // ingrediens er eksempeldata
+        evidenceByIngredientId: new Map([["a", [ev("a", "health", "g_fiber", 10)]]]),
+      },
+      { computedAt: TS },
+    );
+    expect(result.health!.isExampleData).toBe(true);
+    expect(result.health!.explanation.caveats.some((c) => c.includes("Eksempeldata"))).toBe(true);
   });
 
   it("etikk uten helse/miljø-grunnlag: null med forklaring (retten holdes ikke tilbake)", () => {
