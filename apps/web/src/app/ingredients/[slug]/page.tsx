@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
-import type { Ingredient } from "@etisk-mat/domain";
-import { CaveatBox, Chip, EmptyInline, Icon } from "@etisk-mat/ui";
+import type { Ingredient, Score } from "@etisk-mat/domain";
+import { CaveatBox, Chip, ConfidenceMeter, EmptyInline, Icon, ScoreRow } from "@etisk-mat/ui";
 import { aliasesFor, ingredients } from "@/data/ingredients";
 import { getLiveIngredientDetail } from "@/data/live-ingredients";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
@@ -88,6 +88,37 @@ function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }
   );
 }
 
+/** Forklarbar helseskår (health@1.0.0) beregnet fra bevisene over. Viser delskårer og forbehold. */
+function HealthScoreSection({ score }: { score: Score }) {
+  return (
+    <Section title="Helseskår (beregnet)">
+      <ScoreRow dimension="health" score={score} />
+      <div style={{ marginTop: 10 }}>
+        <ConfidenceMeter confidence={score.confidence} />
+      </div>
+      <div className="em-nutri" style={{ marginTop: 12 }}>
+        {score.explanation.factors.map((factor) => (
+          <div className="em-nutri__row" key={factor.label}>
+            <span>
+              {factor.label}
+              <span className="em-faint" style={{ marginLeft: 6, fontSize: 11 }}>
+                vekt {Math.round((factor.weight ?? 0) * 100)}
+              </span>
+            </span>
+            <b className="em-mono">
+              {factor.evidenceIds.length > 0 ? `+${factor.contribution.toFixed(1)}` : "mangler data"}
+            </b>
+          </div>
+        ))}
+      </div>
+      <CaveatBox icon="info">
+        Beregnet med {score.formulaVersion} fra de kildebelagte næringstallene over. Delskårer uten
+        datagrunnlag teller ikke; lav dekning gir lav konfidens. Dette er en tolkning, ikke en måling.
+      </CaveatBox>
+    </Section>
+  );
+}
+
 export default async function IngredientDetailPage({
   params,
 }: {
@@ -116,6 +147,7 @@ export default async function IngredientDetailPage({
 
   const aliases = aliasesFor(ingredient.id).map((alias) => alias.alias);
   const evidence = live.status === "ok" ? live.detail.evidence : [];
+  const healthScore = live.status === "ok" ? live.detail.healthScore : null;
   const conversions = conversionsFor(ingredient);
   const usedIn = usedInRecipes(ingredient.id);
 
@@ -163,6 +195,8 @@ export default async function IngredientDetailPage({
               </p>
             ) : null}
           </Section>
+
+          {healthScore ? <HealthScoreSection score={healthScore} /> : null}
 
           {usedIn.length > 0 ? (
             <Section title="Brukes i">
