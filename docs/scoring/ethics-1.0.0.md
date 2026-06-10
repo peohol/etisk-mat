@@ -52,9 +52,14 @@ omgår velferds-cap og veto.
 
 Pris, tilgjengelighet og hedonisme holdes utenfor etikkskåren – de er egne dimensjoner.
 
+## Publiserings-gate
+
+Veto-markøren er koblet inn i provenance-/kildegaten: `assessRecipePublishability` tar et valgfritt
+`ethicsVetoes`-felt, og ett eller flere veto blokkerer `publishable` med «ETISK VETO …»-caveats til
+funnene er manuelt vurdert. Utelatt/tomt felt endrer ingenting (bakoverkompatibelt).
+
 ## Gjenstår
 
 - Konkrete veto-tilstander fra miljø (avskoging over terskel) og fisk (dødelighet over terskel) når
   bevistypene finnes (forslagets åpne spørsmål 4).
 - Oppskriftsaggregering for etikk (fra underliggende data, ikke snitt av ingrediens-etikk).
-- Kobling av veto-markøren inn i publiserings-gaten (`recipePublishability`).

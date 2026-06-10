@@ -23,7 +23,8 @@ import {
  * - `assessEvidenceSourceApproval` – kommer de publiserte bevisverdiene fra en godkjent kilde for
  *   dimensjonen?
  *
- * `publishable` er TRUE bare når BEGGE er det. Dette er en REN sjekk – ingen håndheving, ingen kasting.
+ * `publishable` er TRUE bare når begge er det OG ingen etisk veto-markør står (ADR 0035; valgfritt
+ * tredje ledd). Dette er en REN sjekk – ingen håndheving, ingen kasting.
  *
  * Masse-provenance-kildene: en `AttributeProvenance` for f.eks. `densityGramPerMl`/`gramPerPiece`
  * peker på kilder via `sourceIds` (kilde-SNAPSHOT-id-er, jf. persistert kontrakt
@@ -52,6 +53,12 @@ export interface RecipePublishabilityInput {
   sourceRecordsById: ReadonlyMap<string, SourceRecord>;
   /** Dimensjonen de publiserte bevisene må være godkjent for (f.eks. "nutrition"). */
   requiredDimension: SourceDimension;
+  /**
+   * Etiske veto-markører fra `ethicsScoreV1` for oppskriftens ingredienser (ADR 0035): kritiske
+   * velferdsfunn skal ikke skjules bak pene snitt. Ett eller flere veto blokkerer gaten til funnene
+   * er manuelt vurdert. Valgfritt – utelatt/tomt felt endrer ingenting (bakoverkompatibelt).
+   */
+  ethicsVetoes?: readonly { ingredientId: string; vetoReasons: readonly string[] }[];
 }
 
 export interface RecipePublishabilityResult {
@@ -59,7 +66,9 @@ export interface RecipePublishabilityResult {
   massProvenance: MassProvenanceCoverageResult;
   /** Delresultat: kildegodkjenning for bevisverdier. */
   sourceApproval: EvidenceSourceApprovalResult;
-  /** True bare når BÅDE masse-provenance OG kildegodkjenning er publiserbare. */
+  /** Delresultat: etiske veto (kritiske velferdsfunn). Tom liste = ingen veto. */
+  ethicsVetoes: { ingredientId: string; vetoReasons: string[] }[];
+  /** True bare når masse-provenance OG kildegodkjenning er publiserbare OG ingen etisk veto står. */
   publishable: boolean;
   caveats: string[];
 }
@@ -73,6 +82,9 @@ export function assessRecipePublishability(
 ): RecipePublishabilityResult {
   const { recipe, ingredientsById, attributeProvenance, evidence, evidenceById, sourceMetadataById, sourceRecordsById, requiredDimension } =
     input;
+  const ethicsVetoes = (input.ethicsVetoes ?? [])
+    .filter((veto) => veto.vetoReasons.length > 0)
+    .map((veto) => ({ ingredientId: veto.ingredientId, vetoReasons: [...veto.vetoReasons] }));
 
   // En masse-provenance-post er dekkende bare hvis minst én kilde bak den er publiserbar
   // (approved + full). sourceIds er kilde-snapshot-id-er → SourceMetadata → sourceRecordId;
@@ -97,7 +109,8 @@ export function assessRecipePublishability(
     isProvenanceAcceptable: isMassProvenanceAcceptable,
   });
   const sourceApproval = assessEvidenceSourceApproval({ evidence, sourceRecordsById, requiredDimension });
-  const publishable = massProvenance.publishable && sourceApproval.publishable;
+  const publishable =
+    massProvenance.publishable && sourceApproval.publishable && ethicsVetoes.length === 0;
 
   const caveats: string[] = [
     publishable
@@ -107,6 +120,11 @@ export function assessRecipePublishability(
   ];
   if (!massProvenance.publishable) caveats.push(...massProvenance.caveats);
   if (!sourceApproval.publishable) caveats.push(...sourceApproval.caveats);
+  for (const veto of ethicsVetoes) {
+    caveats.push(
+      `ETISK VETO (${veto.ingredientId}): ${veto.vetoReasons.join(" ")} Krever manuell vurdering før publisering.`,
+    );
+  }
 
-  return { massProvenance, sourceApproval, publishable, caveats };
+  return { massProvenance, sourceApproval, ethicsVetoes, publishable, caveats };
 }

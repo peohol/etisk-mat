@@ -58,6 +58,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Skåringsmetodikk dokumentert som forslag** (`docs/scoring/proposals/`): helse, miljø,
       dyrevelferd, etikk, oppskriftsaggregering, hedonisme – med vekter, kildehierarki og åpne
       beslutninger til repo-eier.
+- [x] **Etisk veto koblet inn i publiserings-gaten:** `assessRecipePublishability` tar valgfritt
+      `ethicsVetoes` (fra `ethicsScoreV1`); veto blokkerer `publishable` med «ETISK VETO»-caveats
+      til manuell vurdering. Bakoverkompatibelt (utelatt/tomt felt endrer ingenting).
 - [x] **`health@1.0.0` i bruk på ingrediensdetaljsiden:** live-detaljlaget bygger validerte
       `EvidenceItem` (rader + kilde-snapshots) og beregner helseskåren server-side; siden viser
       skår, konfidens, delskårer (med vekt og manglende-data-merking) og forbehold. Bevis uten
