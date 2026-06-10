@@ -58,6 +58,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Skåringsmetodikk dokumentert som forslag** (`docs/scoring/proposals/`): helse, miljø,
       dyrevelferd, etikk, oppskriftsaggregering, hedonisme – med vekter, kildehierarki og åpne
       beslutninger til repo-eier.
+- [x] **Pensjonert placeholder-/heuristikk-stakken i scoring:** fjernet `scoreRecipe`,
+      `environment/welfare/ethics`-placeholderne, `health@0.2.0`, `health-recipe@0.2.1`,
+      `makeExampleScore` og `EXAMPLE_COMPUTED_AT` (død kode etter web-migreringen). Dokumentasjonen
+      for de pensjonerte versjonene står som historikk i `docs/scoring/`. README omskrevet til
+      1.0.0-API-et.
 - [x] **Web migrert til `recipeScoresV1`:** oppskriftsvisningen bruker nå den godkjente metodikken
       i stedet for placeholder-`scoreRecipe`. Demo-oppskriften får reell helseskår fra
       Matvaretabellen-bevisene; eksempeloppskrifter uten bevis viser ærlig «ikke vurdert».
