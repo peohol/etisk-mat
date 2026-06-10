@@ -42,3 +42,22 @@ Gjelder **bare `animal_welfare`**. Ikke godkjent for andre dimensjoner.
 - Verdier legges inn **manuelt** med sitering – ingen API/crawling i v1.
 - Komplementeres senere av Mattilsynets åpne tilsynsdata (egen, ikke ennå godkjent kilde –
   `src-mattilsynet-opendata`).
+
+## Provisorisk wq_*-avbildning (i bruk, ikke ratifisert)
+
+Et lite kildebelagt utvalg er importert i `apps/web/src/data/sourced-impact.ts` for ingrediensen
+`ing-oppdrettslaks`. Fordi `welfare@1.0.0` konsumerer `wq_*`-delvurderinger i `[0, 100]` (ikke rå
+dødelighet), er rapportens funn avbildet **konservativt** (i tråd med den godkjente strenge
+fiskemodellen):
+
+| Delskår | Verdi | Begrunnelse (fra rapportens funn) |
+| --- | ---: | --- |
+| `wq_health` | 25 | Høy sjøfasedødelighet (~15–16 %), sykdoms-/skadebyrde |
+| `wq_environment` | 35 | Sjømerd: vannkvalitet, lakselus, tetthet |
+| `wq_behaviour` | 40 | Begrenset naturlig atferd |
+| `wq_slaughter` | 45 | Håndtering/avlusing og slaktemetode |
+| `wq_feeding` | 55 | Fôring i hovedsak ivaretatt |
+
+**Status:** avbildningsrubrikken (rå funn → `wq_*`) er **foreløpig og ikke vedtatt**. Hvert bevis har
+moderat confidence (0.4) og et eksplisitt forbehold. En egen, godkjenningspliktig mappemetodikk bør
+ratifisere terskler/vekter før dette regnes som en endelig velferdsvurdering.
