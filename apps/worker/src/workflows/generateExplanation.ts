@@ -1,4 +1,4 @@
-import { Explanation } from "@etisk-mat/domain";
+import { explanationSchemaFor, type Explanation } from "@etisk-mat/domain";
 import { PROMPT_VERSIONS, explanationGenerationPrompt } from "@etisk-mat/prompts";
 import { runAgent, type ModelClient, type RunAgentResult } from "@etisk-mat/agents";
 import type { PlannedWorkflow } from "./types";
@@ -59,7 +59,8 @@ export function generateExplanation(
     stepType: "translation",
     promptVersion,
     prompt: explanationGenerationPrompt(input),
-    schema: Explanation,
+    // Bundet til bestilt subjekt: et svar med feil subjectType avvises på validering.
+    schema: explanationSchemaFor(input.subjectType),
     schemaName: "Explanation",
     schemaVersion: promptVersion.version,
     client,

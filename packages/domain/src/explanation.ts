@@ -21,3 +21,15 @@ export const Explanation = z.object({
   caveats: z.array(z.string().min(1)).default([]),
 });
 export type Explanation = z.infer<typeof Explanation>;
+
+/**
+ * Bygger et `Explanation`-skjema bundet til et FORVENTET subjekt. Håndheves på validering (ikke bare
+ * i prompten): et ellers gyldig svar med feil `subjectType` (f.eks. `recipe` når det ble bedt om en
+ * ingrediensforklaring) avvises, slik at en feilklassifisert forklaring aldri når lagring/publisering.
+ */
+export function explanationSchemaFor(expectedSubjectType: SubjectType) {
+  return Explanation.refine((e) => e.subjectType === expectedSubjectType, {
+    message: `subjectType må være '${expectedSubjectType}' (forklaringen ble bestilt for dette subjektet).`,
+    path: ["subjectType"],
+  });
+}

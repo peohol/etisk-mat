@@ -43,6 +43,20 @@ describe("generateExplanation (frakoblet)", () => {
     expect(result.data).toBeUndefined();
   });
 
+  it("feil subjectType i svaret → needs_review (bundet til bestilt subjekt)", async () => {
+    const client = createStubModelClient(() =>
+      JSON.stringify({
+        subjectType: "recipe", // bestilt: ingredient
+        shortText: "Kort tekst.",
+        technicalText: "Teknisk tekst.",
+      }),
+    );
+    const result = await generateExplanation(input, client, { now: fixedNow, createId: seqId });
+
+    expect(result.run.status).toBe("needs_review");
+    expect(result.data).toBeUndefined();
+  });
+
   it("modellfeil → failed uten data", async () => {
     const client = createStubModelClient(() => {
       throw new Error("leverandør utilgjengelig");

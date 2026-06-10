@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Explanation } from "./explanation";
+import { Explanation, explanationSchemaFor } from "./explanation";
 
 describe("Explanation", () => {
   it("godtar gyldig forklaring og fyller default caveats", () => {
@@ -26,6 +26,20 @@ describe("Explanation", () => {
         technicalText: "",
       }).success,
     ).toBe(false);
+  });
+
+  it("explanationSchemaFor avviser feil subjectType (gyldig ellers)", () => {
+    const forIngredient = explanationSchemaFor("ingredient");
+    const recipeExplanation = {
+      subjectType: "recipe",
+      shortText: "Kort.",
+      technicalText: "Teknisk.",
+    };
+    expect(Explanation.safeParse(recipeExplanation).success).toBe(true);
+    expect(forIngredient.safeParse(recipeExplanation).success).toBe(false);
+    expect(
+      forIngredient.safeParse({ ...recipeExplanation, subjectType: "ingredient" }).success,
+    ).toBe(true);
   });
 
   it("avviser ukjent subjectType", () => {
