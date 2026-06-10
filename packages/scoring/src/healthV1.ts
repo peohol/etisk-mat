@@ -120,43 +120,40 @@ function nutrientDensitySubscore(nutrients: Map<HealthNutrientUnit, NutrientHit>
 /**
  * Uheldig belastning [0, 100], der HØYERE = lavere belastning (bedre).
  * Foreløpig avbildning: base 100, − for salt/sukker/mettet fett per 100 g.
+ *
+ * Krever ALLE tre negative næringsstoffene. Et fravær er ikke det samme som «null belastning»:
+ * å starte fra 100 og bare trekke fra for de som finnes, ville gitt en ugunstig ingrediens en
+ * uberettiget høy skår fordi manglende salt/sukker/mettet fett ble antatt = 0 uten kilde. Det bryter
+ * med «ingen påstand uten EvidenceItem». Mangler ett tall, er delskåren ikke tilgjengelig.
  */
 function burdenSubscore(nutrients: Map<HealthNutrientUnit, NutrientHit>): SubscoreResult {
   const salt = nutrients.get("g_salt");
   const sugar = nutrients.get("g_sugar");
   const satfat = nutrients.get("g_saturated_fat");
-  if (!salt && !sugar && !satfat) {
+  if (!salt || !sugar || !satfat) {
+    const missing = NEGATIVE_UNITS.filter((u) => !nutrients.has(u));
     return {
       available: false,
-      reason: "Mangler salt/sukker/mettet fett per 100 g (g_salt/g_sugar/g_saturated_fat).",
+      reason: `Krever alle negative næringsstoffene per 100 g; mangler ${missing.join(", ")}.`,
     };
   }
-  const evidenceIds: string[] = [];
-  const confidences: number[] = [];
-  let value = 100;
-  const parts: string[] = ["base 100"];
-  if (salt) {
-    const sub = Math.min(salt.value * 20, 50);
-    value -= sub;
-    parts.push(`salt ${salt.value} g → −${sub.toFixed(1)} (tak 50)`);
-    evidenceIds.push(salt.evidenceId);
-    confidences.push(salt.confidence);
-  }
-  if (sugar) {
-    const sub = Math.min(sugar.value * 2, 30);
-    value -= sub;
-    parts.push(`sukker ${sugar.value} g → −${sub.toFixed(1)} (tak 30)`);
-    evidenceIds.push(sugar.evidenceId);
-    confidences.push(sugar.confidence);
-  }
-  if (satfat) {
-    const sub = Math.min(satfat.value * 3, 30);
-    value -= sub;
-    parts.push(`mettet fett ${satfat.value} g → −${sub.toFixed(1)} (tak 30)`);
-    evidenceIds.push(satfat.evidenceId);
-    confidences.push(satfat.confidence);
-  }
-  return { available: true, value: clamp(value, 0, 100), evidenceIds, confidences, note: parts.join("; ") };
+  const saltSub = Math.min(salt.value * 20, 50);
+  const sugarSub = Math.min(sugar.value * 2, 30);
+  const satfatSub = Math.min(satfat.value * 3, 30);
+  const value = clamp(100 - saltSub - sugarSub - satfatSub, 0, 100);
+  const note = [
+    "base 100",
+    `salt ${salt.value} g → −${saltSub.toFixed(1)} (tak 50)`,
+    `sukker ${sugar.value} g → −${sugarSub.toFixed(1)} (tak 30)`,
+    `mettet fett ${satfat.value} g → −${satfatSub.toFixed(1)} (tak 30)`,
+  ].join("; ");
+  return {
+    available: true,
+    value,
+    evidenceIds: [salt.evidenceId, sugar.evidenceId, satfat.evidenceId],
+    confidences: [salt.confidence, sugar.confidence, satfat.confidence],
+    note,
+  };
 }
 
 /**

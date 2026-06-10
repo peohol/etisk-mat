@@ -25,11 +25,15 @@ delskår-verdi er **foreløpig** og kan finjusteres uten å endre den vedtatte s
 40 (base) + min(fiber_g × 5, 35) + min(protein_g × 2.5, 25)   → clamp [0, 100]
 ```
 
-**Uheldig belastning** `[0, 100]` (høyere = lavere belastning), tilgjengelig hvis salt/sukker/mettet
-fett finnes:
+**Uheldig belastning** `[0, 100]` (høyere = lavere belastning), tilgjengelig **kun når alle tre**
+negative næringsstoffene (salt, sukker, mettet fett) er kildebelagt:
 ```
 100 (base) − min(salt_g × 20, 50) − min(sugar_g × 2, 30) − min(satfat_g × 3, 30)   → clamp [0, 100]
 ```
+Fravær av et negativt næringsstoff er **ikke** det samme som «null belastning». Å starte fra 100 og
+bare trekke fra de som finnes, ville gitt en ugunstig ingrediens en uberettiget høy skår basert på en
+ukildet, gunstig antakelse. Mangler ett av de tre tallene, er delskåren «ikke tilgjengelig» (og
+dekningen/​confidence faller deretter). Et kildebelagt `0` teller derimot som fullt grunnlag.
 
 De tre øvrige delskårene returnerer «ikke tilgjengelig» til egne bevistyper innføres (prosessering,
 biotilgjengelighet, matgruppe-utfall). De lyser opp uten endring i vektene når datagrunnlaget finnes.

@@ -76,16 +76,35 @@ describe("healthScoreV1 (health@1.0.0)", () => {
   });
 
   it("kombinerer næringstetthet og belastning vektet (30 vs 25) når begge finnes", () => {
-    // Næringstetthet: base 40 + fiber 4*5=20 → 60. Belastning: base 100 − salt 1*20=20 → 80.
-    // Re-normalisert: (30*60 + 25*80) / 55 = (1800 + 2000)/55 = 69.09...
-    const score = run([nutrient("g_fiber", 4), nutrient("g_salt", 1)]);
+    // Næringstetthet: base 40 + fiber 4*5=20 → 60. Belastning: base 100 − salt 1*20=20 → 80
+    // (sukker/mettet fett = 0, men kildebelagt). Re-normalisert: (30*60 + 25*80)/55 = 69.09...
+    const score = run([
+      nutrient("g_fiber", 4),
+      nutrient("g_salt", 1),
+      nutrient("g_sugar", 0),
+      nutrient("g_saturated_fat", 0),
+    ]);
     expect(score.value).toBeCloseTo(3800 / 55, 4);
   });
 
   it("dekning og confidence reflekterer andel av nominell vekt", () => {
     // Begge databærende delskårer (30+25=55 av 100) → coverage 0.55 × snitt-confidence 0.8 = 0.44.
-    const score = run([nutrient("g_fiber", 4), nutrient("g_salt", 1)]);
+    const score = run([
+      nutrient("g_fiber", 4),
+      nutrient("g_salt", 1),
+      nutrient("g_sugar", 0),
+      nutrient("g_saturated_fat", 0),
+    ]);
     expect(score.confidence).toBeCloseTo(0.55 * 0.8, 5);
+  });
+
+  it("belastning krever ALLE tre negative næringsstoffene (ingen gunstig antakelse uten kilde)", () => {
+    // Kun salt → belastning skal IKKE være tilgjengelig; bare næringstetthet driver verdien.
+    const score = run([nutrient("g_fiber", 4), nutrient("g_salt", 0)]);
+    expect(score.value).toBeCloseTo(60, 5); // ren næringstetthet (base 40 + 20)
+    const burden = score.explanation.factors.find((f) => f.label === "Uheldig belastning");
+    expect(burden?.note).toContain("Ikke tilgjengelig");
+    expect(score.explanation.caveats.some((c) => c.includes("mangler"))).toBe(true);
   });
 
   it("uten helsedata: nedre grense og confidence 0, med tydelig forbehold", () => {
@@ -96,9 +115,14 @@ describe("healthScoreV1 (health@1.0.0)", () => {
   });
 
   it("merker de tre avanserte delskårene uten datagrunnlag som ikke tilgjengelig", () => {
-    // Med både positiv og negativ næring er næringstetthet + belastning tilgjengelige,
+    // Med både positiv og full negativ næring er næringstetthet + belastning tilgjengelige,
     // slik at nøyaktig de tre øvrige (prosessering/biotilgjengelighet/utfall) gjenstår.
-    const score = run([nutrient("g_fiber", 5), nutrient("g_salt", 1)]);
+    const score = run([
+      nutrient("g_fiber", 5),
+      nutrient("g_salt", 1),
+      nutrient("g_sugar", 0),
+      nutrient("g_saturated_fat", 0),
+    ]);
     const unavailable = score.explanation.factors.filter((f) =>
       (f.note ?? "").includes("Ikke tilgjengelig"),
     );
