@@ -121,13 +121,20 @@ function grams(value: number): string {
   return `${Number(value.toFixed(1)).toLocaleString("nb-NO")} g`;
 }
 
-/** Plukker de beregnede rett-skårene (ikke-null) ut som flat liste for visning. */
+/**
+ * Plukker de beregnede rett-skårene ut som flat liste for visning. Skårer uten reelt grunnlag
+ * vises IKKE (de skal fremstå som «ikke vurdert», ikke som en gulv-verdi): dyrevelferd må ha brukt
+ * bevis, og etikk må ha confidence > 0 (etikkens evidenceIds er tom by design – bevisene ligger hos
+ * delskårene, så confidence er riktig gate der).
+ */
 function scoresFromRecipeResult(result: RecipeScoresV1Result): Score[] {
   const scores: Score[] = [];
   if (result.health) scores.push(result.health);
   if (result.environment) scores.push(result.environment);
-  if (result.welfare.applicable) scores.push(result.welfare.score);
-  if (result.ethics) scores.push(result.ethics);
+  if (result.welfare.applicable && result.welfare.score.explanation.evidenceIds.length > 0) {
+    scores.push(result.welfare.score);
+  }
+  if (result.ethics && result.ethics.confidence > 0) scores.push(result.ethics);
   return scores;
 }
 
