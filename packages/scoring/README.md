@@ -2,50 +2,30 @@
 
 Versjonerte skåringsfunksjoner og forklarbare beregningshjelpere.
 
-> **Status (v1):** Skårene er **versjonerte placeholdere** som returnerer tydelig merkede
-> eksempel-skårer (`isExampleData: true`, confidence i nederste bånd). Ingen reell, vitenskapelig
-> skåring ennå. Se `docs/scoring/principles.md`.
+> **Status:** Formlene implementerer den **godkjente metodikken** (ADR 0032–0037), versjonert som
+> `*@1.0.0`. De interne avbildningene er foreløpige og kalibrerbare; all output bærer confidence,
+> forklaring og forbehold. Skårer uten kildebelagte `EvidenceItem` finnes ikke – manglende data gir
+> lav/ingen confidence, aldri oppdiktede tall. Se `docs/scoring/principles.md`.
 
 ## Innhold
 
-- `healthScore` – **heuristisk** helseskår per ingrediens (`health@0.2.0`), beregnet fra
-  strukturerte `EvidenceItem`-næringstall. Foreløpig og IKKE validert. Se under + `docs/scoring/health-0.2.0.md`.
-- `environmentScore` / `welfareScore` / `ethicsScore` – placeholder-skårer per ingrediens.
-- `scoreRecipe` – placeholder-skårer på oppskriftsnivå (tar inn grunndata, ikke ferdige skårer).
-- `FORMULA_VERSIONS` – versjonerte formel-identifikatorer (`health@0.2.0`, `health-recipe@0.2.1`; øvrige `…-placeholder`).
+- `healthScoreV1` – ingrediens-helse (`health@1.0.0`): fem vektede delskårer (30/25/15/10/20).
+  Se `docs/scoring/health-1.0.0.md` / ADR 0032.
+- `environmentScoreV1` – ingrediens-miljø (`environment@1.0.0`): sju vektede delskårer med
+  scenariohåndtering (konservativt estimat, samsvar i confidence). Se
+  `docs/scoring/environment-1.0.0.md` / ADR 0033.
+- `welfareScoreV1` – dyrevelferd (`welfare@1.0.0`): Welfare Quality-struktur (15/20/30/20/15),
+  `not_applicable` for planter, streng lav-antakelse for fisk, kritiske velferdsflagg. Se
+  `docs/scoring/welfare-1.0.0.md` / ADR 0034.
+- `ethicsScoreV1` – etikk (`ethics@1.0.0`): vektet geometrisk middel (0.30/0.35/0.35; 0.50/0.50
+  uten velferd) med cap-/veto-regler. Se `docs/scoring/ethics-1.0.0.md` / ADR 0035.
+- `recipeScoresV1` – rettens skårer (`*-recipe@1.0.0`): dimensjonsspesifikk aggregering fra
+  underliggende data, publisert per 100 g. Se `docs/scoring/recipe-aggregation-1.0.0.md` / ADR 0037.
+- `FORMULA_VERSIONS` – versjonerte formel-identifikatorer. Pensjonerte versjoner (placeholder-skårene
+  og de heuristiske `health@0.x`) er fjernet fra koden; dokumentasjonen står som historikk.
 - **Masseberegning** (`mass.ts`) – tetthetsbasert volum→masse-konvertering (se under).
-
-## Helseskår (`health@0.2.0`, ingrediensnivå)
-
-`healthScore({ ingredient, evidence })` kombinerer noen få næringsvariabler (per 100 g) til en
-transparent, forklarbar verdi i `[1, 100]`:
-
-- positivt: `g_fiber` (+4/g, tak +30), `g_protein` (+3/g, tak +30)
-- negativt: `g_salt` (−15/g, tak −60), `g_sugar` (−2/g, tak −30), `g_saturated_fat` (−3/g, tak −30)
-- fra baseline 50, deretter clamp til `[1, 100]`.
-
-Bruker bare bevis som matcher ingrediensen, `dimension: "health"`, `valueBasis: "per_100g"` og en
-støttet `valueUnit`. `confidence = dekning × snitt(EvidenceItem.confidence)` med 5 forventede
-variabler, så få/svake variabler gir lav confidence. **Foreløpig heuristikk, ikke validert.**
-Detaljer: `docs/scoring/health-0.2.0.md` (0.1.0 er erstattet).
-
-## Oppskrifts-helseskår (`health-recipe@0.2.1`)
-
-`recipeHealthScore({ recipe, ingredientsById, evidenceByIngredientId }, options?)` kombinerer
-ingrediensenes `health@0.2.0` **vektet etter masse** (fra masselaget):
-
-```
-value = clamp( Σ(gramsᵢ × healthᵢ) / Σ(gramsᵢ), 1, 100 )   // basis per_100g (intensivt snitt)
-```
-
-Delvis dekning kaster ikke: linjer uten ingrediens/tetthet utelates, listes i `explanation.caveats`
-og senker confidence. Uten beregnbare linjer returneres en baseline-skår (50) med confidence 0.
-`confidence = dekning(løste linjer/totalt) × massevektet snitt av ingrediensskårenes confidence`.
-
-Forklaringen inkluderer også **per-porsjon-massekontekst** (`estimateServingMassGrams`): total
-beregnet masse og estimert porsjonsmasse (`total / recipe.servings`), massedekning og uløste linjer –
-lagt i `caveats` som forklarende metadata, **ikke** skårbasis (verdien er fortsatt per 100 g).
-**Foreløpig heuristikk, ikke validert.** Detaljer: `docs/scoring/health-recipe-0.2.1.md`.
+- **Faktabaserte per-porsjon-aggregeringer** (næring/miljø/pris) og **provenance-/kildegate** med
+  etisk veto-støtte (se under).
 
 ## Per-porsjon-næringsmengder (faktabasert, ingen skår)
 
