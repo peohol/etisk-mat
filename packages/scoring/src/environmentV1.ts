@@ -1,0 +1,321 @@
+import { Score, type ScoreExplanation, type ScoreFactor } from "@etisk-mat/domain";
+import { FORMULA_VERSIONS } from "./versions";
+import type { IngredientScoringInput } from "./types";
+
+/**
+ * Miljøskår for én ingrediens, versjon `environment@1.0.0`.
+ *
+ * Implementerer den GODKJENTE målmetodikken (se docs/scoring/environment-1.0.0.md og ADR 0033):
+ * sju vektede delskårer som settes sammen til én verdi i [1, 100]. Strukturen og vektene er vedtatt
+ * av repo-eier; den interne avbildningen fra LCA-tall til delskår-verdi er foreløpig og dokumentert.
+ *
+ *   Delskår                                  Vekt   Status i denne versjonen
+ *   ---------------------------------------  -----  ---------------------------------------------
+ *   Klimagassutslipp (inkl. arealbruksendr.)  25    Beregnes fra kg_co2e per kg
+ *   Landbruk / arealbeslag                    15    Beregnes fra m2_land per kg
+ *   Biodiversitet / habitat / avskoging       20    Krever biodiversitetsbevis – ikke tilgj. ennå
+ *   Vannbruk (knapphetsvektet)                10    Foreløpig proxy: rått vannvolum (l_water)
+ *   Eutrofiering og forsuring                 10    Krever eutrofierings-/forsuringsbevis – ikke ennå
+ *   Pesticid-/økotoksisk belastning           10    Krever pesticidbevis – ikke tilgjengelig ennå
+ *   Norsk logistikk / sesong / kjølekjede     10    Krever logistikkbevis – ikke tilgjengelig ennå
+ *
+ * SCENARIOER: Flere bevis for samme indikator tolkes som scenarioer (f.eks. norsk drivhus vs.
+ * importert friland). Publisert verdi bruker det KONSERVATIVE (verste) scenarioet; spennet vises i
+ * forklaringen, og sprik mellom scenarioer senker confidence (samsvar-leddet i rubrikken).
+ * Den samlede verdien re-normaliseres over delskårene som faktisk har datagrunnlag, og confidence =
+ * dekning × bevis-confidence × samsvar. Ingen miljøpåstand uten kildebelagt `EvidenceItem`.
+ */
+
+const SCORE_FLOOR = 1;
+const SCORE_CEIL = 100;
+
+/** Nominelle vekter for de sju delskårene (summerer til 100). Vedtatt av repo-eier. */
+const SUBSCORE_WEIGHTS = {
+  climate: 25,
+  landUse: 15,
+  biodiversity: 20,
+  water: 10,
+  eutrophication: 10,
+  pesticides: 10,
+  logistics: 10,
+} as const;
+
+/** Beskriver inndata-kontrakten formelen brukte (for reproduserbarhet via `dataVersion`). */
+const ENVIRONMENT_V1_DATA_VERSION = "environment-subscores@1.0.0";
+
+/** LCA-enheter med datagrunnlag i dag. Verdier normaliseres til per kg. */
+const SUPPORTED_UNITS = ["kg_co2e", "m2_land", "l_water"] as const;
+type EnvironmentEvidenceUnit = (typeof SUPPORTED_UNITS)[number];
+
+/** Ett scenario (én observasjon) for en indikator, normalisert til per kg. */
+interface ScenarioHit {
+  valuePerKg: number;
+  evidenceId: string;
+  confidence: number;
+}
+
+/** Alle scenarioer for en indikator, sortert stigende (best → verst). */
+interface IndicatorScenarios {
+  hits: ScenarioHit[];
+  /** Konservativt (høyeste, dvs. verste) per-kg-tall – grunnlag for publisert delskår. */
+  conservative: ScenarioHit;
+  /** min/max-forhold som samsvarsmål i [0, 1]; 1 = scenarioene er enige. */
+  agreement: number;
+}
+
+type SubscoreResult =
+  | {
+      available: true;
+      value: number;
+      evidenceIds: string[];
+      confidences: number[];
+      agreement: number;
+      note: string;
+    }
+  | { available: false; reason: string };
+
+export interface EnvironmentScoreV1Options {
+  /** Overstyr beregningstidspunktet (determinisme i tester). Default er faktisk tidspunkt. */
+  computedAt?: string;
+}
+
+function clamp(value: number, lo: number, hi: number): number {
+  return Math.min(hi, Math.max(lo, value));
+}
+
+/**
+ * Leser LCA-bevis: subjekt = denne ingrediensen, dimensjon `environment`, basis `per_kg`/`per_100g`,
+ * støttet enhet. ALLE treff per enhet beholdes som scenarioer (ulikt health, der første treff vinner).
+ */
+function selectScenarios(
+  input: IngredientScoringInput,
+): Map<EnvironmentEvidenceUnit, IndicatorScenarios> {
+  const supported = new Set<string>(SUPPORTED_UNITS);
+  const byUnit = new Map<EnvironmentEvidenceUnit, ScenarioHit[]>();
+  for (const evidence of input.evidence) {
+    if (evidence.subjectType !== "ingredient") continue;
+    if (evidence.subjectId !== input.ingredient.id) continue;
+    if (evidence.dimension !== "environment") continue;
+    if (evidence.value === undefined || evidence.valueUnit === undefined) continue;
+    if (!supported.has(evidence.valueUnit)) continue;
+    let valuePerKg: number;
+    if (evidence.valueBasis === "per_kg") valuePerKg = Math.max(0, evidence.value);
+    else if (evidence.valueBasis === "per_100g") valuePerKg = Math.max(0, evidence.value) * 10;
+    else continue;
+    const unit = evidence.valueUnit as EnvironmentEvidenceUnit;
+    const list = byUnit.get(unit) ?? [];
+    list.push({ valuePerKg, evidenceId: evidence.id, confidence: evidence.confidence });
+    byUnit.set(unit, list);
+  }
+  const result = new Map<EnvironmentEvidenceUnit, IndicatorScenarios>();
+  for (const [unit, hits] of byUnit) {
+    hits.sort((a, b) => a.valuePerKg - b.valuePerKg);
+    const best = hits[0]!.valuePerKg;
+    const worst = hits[hits.length - 1]!.valuePerKg;
+    const agreement = hits.length <= 1 || worst === 0 ? 1 : clamp(best / worst, 0, 1);
+    result.set(unit, { hits, conservative: hits[hits.length - 1]!, agreement });
+  }
+  return result;
+}
+
+/**
+ * Foreløpig avbildning per indikator: logaritmisk intensitet → [0, 100], høyere = bedre.
+ * Log-skala fordi LCA-intensiteter spenner flere størrelsesordener (grønnsaker ~0,5 vs.
+ * storfe ~60 kg CO2e/kg); lineær skala ville visket ut forskjellene mellom plantevarer.
+ */
+function logIntensityScore(valuePerKg: number, scale: number, pointsPerDoubling: number): number {
+  return clamp(100 - pointsPerDoubling * Math.log2(1 + valuePerKg / scale), 0, 100);
+}
+
+function scenarioSubscore(
+  scenarios: Map<EnvironmentEvidenceUnit, IndicatorScenarios>,
+  unit: EnvironmentEvidenceUnit,
+  unavailableReason: string,
+  toScore: (valuePerKg: number) => number,
+  describe: (valuePerKg: number) => string,
+): SubscoreResult {
+  const indicator = scenarios.get(unit);
+  if (!indicator) return { available: false, reason: unavailableReason };
+  const value = toScore(indicator.conservative.valuePerKg);
+  const parts = [describe(indicator.conservative.valuePerKg)];
+  if (indicator.hits.length > 1) {
+    const best = indicator.hits[0]!.valuePerKg;
+    const worst = indicator.conservative.valuePerKg;
+    parts.push(
+      `${indicator.hits.length} scenarioer (spenn ${best}–${worst} per kg); konservativt (verste) brukt`,
+    );
+  }
+  return {
+    available: true,
+    value,
+    evidenceIds: indicator.hits.map((h) => h.evidenceId),
+    confidences: indicator.hits.map((h) => h.confidence),
+    agreement: indicator.agreement,
+    note: parts.join("; "),
+  };
+}
+
+/**
+ * Beregner `environment@1.0.0` for én ingrediens. Kaster ikke på manglende data – da blir dekning
+ * og confidence lav, og delskårene som mangler grunnlag merkes tydelig i forklaringen.
+ */
+export function environmentScoreV1(
+  input: IngredientScoringInput,
+  options: EnvironmentScoreV1Options = {},
+): Score {
+  const { ingredient } = input;
+  const scenarios = selectScenarios(input);
+
+  const subscores: { key: keyof typeof SUBSCORE_WEIGHTS; label: string; result: SubscoreResult }[] = [
+    {
+      key: "climate",
+      label: "Klimagassutslipp",
+      result: scenarioSubscore(
+        scenarios,
+        "kg_co2e",
+        "Mangler klimagasstall per kg (kg_co2e).",
+        (v) => logIntensityScore(v, 1, 20),
+        (v) => `${v} kg CO2e/kg → 100 − 20·log2(1 + v)`,
+      ),
+    },
+    {
+      key: "landUse",
+      label: "Arealbeslag",
+      result: scenarioSubscore(
+        scenarios,
+        "m2_land",
+        "Mangler arealtall per kg (m2_land).",
+        (v) => logIntensityScore(v, 1, 16),
+        (v) => `${v} m²/kg → 100 − 16·log2(1 + v)`,
+      ),
+    },
+    {
+      key: "biodiversity",
+      label: "Biodiversitet og avskoging",
+      result: { available: false, reason: "Krever biodiversitetsbevis – ikke tilgjengelig ennå." },
+    },
+    {
+      key: "water",
+      label: "Vannbruk",
+      result: scenarioSubscore(
+        scenarios,
+        "l_water",
+        "Mangler vanntall per kg (l_water).",
+        (v) => logIntensityScore(v, 100, 18),
+        (v) => `${v} l/kg → 100 − 18·log2(1 + v/100); UVEKTET volum (knapphetsvekting mangler)`,
+      ),
+    },
+    {
+      key: "eutrophication",
+      label: "Eutrofiering og forsuring",
+      result: {
+        available: false,
+        reason: "Krever eutrofierings-/forsuringsbevis – ikke tilgjengelig ennå.",
+      },
+    },
+    {
+      key: "pesticides",
+      label: "Pesticid- og økotoksisk belastning",
+      result: { available: false, reason: "Krever pesticidbevis – ikke tilgjengelig ennå." },
+    },
+    {
+      key: "logistics",
+      label: "Norsk logistikk, sesong og kjølekjede",
+      result: { available: false, reason: "Krever logistikkbevis – ikke tilgjengelig ennå." },
+    },
+  ];
+
+  const factors: ScoreFactor[] = [];
+  const usedEvidenceIds: string[] = [];
+  const allConfidences: number[] = [];
+  const agreements: number[] = [];
+  const caveats: string[] = [
+    "Vektene/strukturen er godkjent (environment@1.0.0); intern avbildning per delskår er foreløpig.",
+  ];
+
+  let availableWeight = 0;
+  let weightedSum = 0;
+  for (const { key, result } of subscores) {
+    if (result.available) availableWeight += SUBSCORE_WEIGHTS[key];
+  }
+
+  let hasScenarioSpread = false;
+  for (const { key, label, result } of subscores) {
+    const weight = SUBSCORE_WEIGHTS[key];
+    if (!result.available) {
+      caveats.push(`${label} (vekt ${weight}): ${result.reason}`);
+      factors.push({
+        label,
+        contribution: 0,
+        weight: weight / 100,
+        evidenceIds: [],
+        note: `Ikke tilgjengelig: ${result.reason}`,
+      });
+      continue;
+    }
+    const share = availableWeight > 0 ? weight / availableWeight : 0;
+    const contribution = share * result.value;
+    weightedSum += contribution;
+    usedEvidenceIds.push(...result.evidenceIds);
+    allConfidences.push(...result.confidences);
+    agreements.push(result.agreement);
+    if (result.agreement < 1) hasScenarioSpread = true;
+    factors.push({
+      label,
+      contribution,
+      weight: weight / 100,
+      evidenceIds: result.evidenceIds,
+      note: `Delskår ${result.value.toFixed(1)}/100 (${result.note}); re-normalisert andel ${(share * 100).toFixed(0)} %`,
+    });
+  }
+
+  const value = availableWeight > 0 ? clamp(weightedSum, SCORE_FLOOR, SCORE_CEIL) : SCORE_FLOOR;
+
+  // Confidence etter rubrikken: dekning × kildekvalitet (bevis-confidence) × samsvar (scenarioenighet).
+  const coverage = availableWeight / 100;
+  const avgEvidenceConfidence =
+    allConfidences.length === 0
+      ? 0
+      : allConfidences.reduce((sum, c) => sum + c, 0) / allConfidences.length;
+  const avgAgreement =
+    agreements.length === 0 ? 0 : agreements.reduce((sum, a) => sum + a, 0) / agreements.length;
+  const confidence = clamp(coverage * avgEvidenceConfidence * avgAgreement, 0, 1);
+
+  if (availableWeight === 0) {
+    caveats.push("Ingen miljødata funnet – verdien er en nedre grense, ikke en vurdering.");
+  } else if (coverage < 1) {
+    caveats.push(`Lav dekning: ${availableWeight} av 100 vektpoeng har datagrunnlag.`);
+  }
+  if (hasScenarioSpread) {
+    caveats.push(
+      "Flere scenarioer med sprik (f.eks. ukjent opprinnelse): konservativt estimat publisert; sprik senker confidence.",
+    );
+  }
+  if (scenarios.has("l_water")) {
+    caveats.push("Vannbruk er uvektet volum – knapphetsvekting mangler i denne versjonen.");
+  }
+  if (ingredient.isExampleData) {
+    caveats.push("Eksempeldata – ikke en reell vurdering.");
+  }
+
+  const explanation: ScoreExplanation = {
+    summary: `Miljøskår (environment@1.0.0) fra ${availableWeight} av 100 vektpoeng med datagrunnlag.`,
+    factors,
+    evidenceIds: usedEvidenceIds,
+    caveats,
+  };
+
+  return Score.parse({
+    subjectType: "ingredient",
+    subjectId: ingredient.id,
+    dimension: "environment",
+    basis: "per_100g",
+    value,
+    confidence,
+    formulaVersion: FORMULA_VERSIONS.environmentV1,
+    dataVersion: ENVIRONMENT_V1_DATA_VERSION,
+    computedAt: options.computedAt ?? new Date().toISOString(),
+    explanation,
+    isExampleData: ingredient.isExampleData,
+  });
+}
