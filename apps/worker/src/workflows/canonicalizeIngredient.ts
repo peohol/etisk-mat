@@ -1,4 +1,8 @@
-import { IngredientCanonicalization, MIN_MERGE_CONFIDENCE } from "@etisk-mat/domain";
+import {
+  ingredientCanonicalizationSchema,
+  MIN_MERGE_CONFIDENCE,
+  type IngredientCanonicalization,
+} from "@etisk-mat/domain";
 import {
   PROMPT_VERSIONS,
   ingredientCanonicalizationPrompt,
@@ -68,7 +72,7 @@ export function canonicalizeIngredient(
       candidates: input.candidates,
       minMergeConfidence,
     }),
-    schema: IngredientCanonicalization,
+    schema: ingredientCanonicalizationSchema(minMergeConfidence),
     schemaName: "IngredientCanonicalization",
     schemaVersion: promptVersion.version,
     client,

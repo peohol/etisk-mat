@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   IngredientCanonicalization,
+  ingredientCanonicalizationSchema,
   MIN_MERGE_CONFIDENCE,
 } from "./ingredientCanonicalization";
 
@@ -56,6 +57,19 @@ describe("IngredientCanonicalization", () => {
       mergeConfidence: 0.4,
     });
     expect(missing.success).toBe(false);
+  });
+
+  it("håndhever en strengere kaller-terskel på validering", () => {
+    const strict = ingredientCanonicalizationSchema(0.9);
+    const match = {
+      ...base,
+      decision: "match_existing" as const,
+      canonicalIngredientId: "ing-gulrot",
+      mergeConfidence: 0.8,
+    };
+    // Over domeneterskelen (0.7), men under kaller-terskelen (0.9).
+    expect(IngredientCanonicalization.safeParse(match).success).toBe(true);
+    expect(strict.safeParse(match).success).toBe(false);
   });
 
   it("tillater needs_review med lav confidence og review-flagg", () => {

@@ -48,6 +48,25 @@ describe("canonicalizeIngredient (frakoblet)", () => {
     expect(result.data).toBeUndefined();
   });
 
+  it("strengere kaller-terskel håndheves på validering → needs_review", async () => {
+    const client = createStubModelClient(() =>
+      JSON.stringify({
+        decision: "match_existing",
+        canonicalIngredientId: "ing-varlok",
+        mergeConfidence: 0.8, // over domeneterskel (0.7), under kaller-terskel (0.95)
+        mergeReason: "Sannsynlig match, men ikke sikker nok for streng terskel.",
+      }),
+    );
+    const result = await canonicalizeIngredient(
+      { ...input, minMergeConfidence: 0.95 },
+      client,
+      { now: fixedNow, createId: seqId },
+    );
+
+    expect(result.run.status).toBe("needs_review");
+    expect(result.data).toBeUndefined();
+  });
+
   it("modellfeil → failed uten data", async () => {
     const client = createStubModelClient(() => {
       throw new Error("leverandør utilgjengelig");
