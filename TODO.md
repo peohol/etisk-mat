@@ -111,6 +111,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       skår, konfidens, delskårer (med vekt og manglende-data-merking) og forbehold. Bevis uten
       oppløselig kilde-snapshot brukes ikke (provenance-krav); ingrediens uten helsebevis viser
       «ikke vurdert» i stedet for gulv-skår.
+- [~] **Brukervurderinger – domenefundament (`UserRating`):** datakontrakt for én stemme per bruker
+      (1–5 stjerner) + aggregeringsregler som håndhever de vedtatte kravene: `upsertUserRating`
+      (ny erstatter brukerens gamle), `dedupeUserRatings` (én stemme per bruker, nyeste vinner),
+      `aggregateUserRatings`/`userRatingStats` (histogram + snitt/antall). Testet. Gjenstår (krever
+      database + auth, bevisst ikke i v1): persistens, innloggingskrav (kun registrerte kan rate),
+      API/handling for å avgi/endre stemme, og å vise ekte statistikk i appen.
 - [x] **Nytelse/hedonisme fjernet som skåringsdimensjon (ADR 0036):** repo-eiers beslutning – smak
       er subjektivt og skal dekkes av brukervurderinger, ikke en beregnet skår. Fjernet fra domenet
       (`ScoreDimension`), skåringspakken, UI, web-tekster og DB-constraintene. Fremtidig

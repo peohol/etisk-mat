@@ -15,6 +15,7 @@ export * from "./explanation";
 export * from "./monitorReview";
 export * from "./recipe";
 export * from "./recipeRating";
+export * from "./userRating";
 export * from "./recipeStep";
 export * from "./provenance";
 export * from "./attributeProvenance";
