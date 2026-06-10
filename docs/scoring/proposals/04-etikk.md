@@ -1,6 +1,9 @@
 # Forslag: Etikkskår `ethics@1.0.0` (ingrediensnivå)
 
-> **Status:** FORSLAG – venter på godkjenning fra repo-eier. I dag kun placeholder.
+> **Status:** GODKJENT (med justerte eksponenter) og IMPLEMENTERT. Repo-eier endret vektingen til
+> `Etikk = 100 × (Helse/100)^0.30 × (Miljø/100)^0.35 × (Dyrevelferd/100)^0.35` (dyrevelferd opp,
+> helse ned i forhold til forslaget under). Cap-/veto-reglene godkjent som foreslått. Se
+> spesifikasjonen i `../ethics-1.0.0.md` og ADR 0035. Beholdes som begrunnelse/historikk.
 
 ## Mål
 

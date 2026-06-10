@@ -35,6 +35,12 @@ export const EvidenceValueUnit = z.enum([
   "kg_co2e",
   "l_water",
   "m2_land",
+  // Dyrevelferd: Welfare Quality-delvurderinger i [0, 100] (basis `absolute`). Se ADR 0034.
+  "wq_feeding",
+  "wq_environment",
+  "wq_health",
+  "wq_behaviour",
+  "wq_slaughter",
   "nok",
   "unknown",
 ]);

@@ -26,7 +26,19 @@ export const FORMULA_VERSIONS = {
    */
   environmentV1: "environment@1.0.0",
   welfare: "welfare@0.1.0-placeholder",
+  /**
+   * Godkjent målmetodikk for dyrevelferd: Welfare Quality-strukturen (15/20/30/20/15), planter =
+   * not_applicable, streng lav-antakelse for fisk ved manglende data. Se docs/scoring/welfare-1.0.0.md
+   * og ADR 0034.
+   */
+  welfareV1: "welfare@1.0.0",
   ethics: "ethics@0.1.0-placeholder",
+  /**
+   * Godkjent målmetodikk for etikk: vektet geometrisk middel av helse/miljø/dyrevelferd med
+   * eksponentene 0.30/0.35/0.35 (0.50/0.50 uten dyrevelferd) + cap-/veto-regler. Se
+   * docs/scoring/ethics-1.0.0.md og ADR 0035.
+   */
+  ethicsV1: "ethics@1.0.0",
   hedonism: "hedonism@0.1.0-placeholder",
   recipeAggregate: "recipe-aggregate@0.1.0-placeholder",
 } as const;

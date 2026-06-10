@@ -1,6 +1,8 @@
 # Forslag: Dyrevelferdsskår `welfare@1.0.0` (ingrediensnivå)
 
-> **Status:** FORSLAG – venter på godkjenning fra repo-eier. I dag kun placeholder.
+> **Status:** GODKJENT (som foreslått) og IMPLEMENTERT. Se spesifikasjonen i `../welfare-1.0.0.md`
+> og ADR 0034. Welfare Quality-vektene 15/20/30/20/15, planter = `not_applicable`, streng
+> lav-antakelse for fisk ved manglende data. Dette forslaget beholdes som begrunnelse/historikk.
 
 ## Mål og skala
 

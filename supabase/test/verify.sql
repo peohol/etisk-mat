@@ -75,6 +75,13 @@ begin
      or position('g_saturated_fat' in v_value_unit_check) = 0 then
     raise exception 'evidence_items.value_unit CHECK mangler g_sugar/g_saturated_fat';
   end if;
+  if position('wq_feeding' in v_value_unit_check) = 0
+     or position('wq_environment' in v_value_unit_check) = 0
+     or position('wq_health' in v_value_unit_check) = 0
+     or position('wq_behaviour' in v_value_unit_check) = 0
+     or position('wq_slaughter' in v_value_unit_check) = 0 then
+    raise exception 'evidence_items.value_unit CHECK mangler wq_*-velferdsenhetene (ADR 0034)';
+  end if;
 
   -- (7) provenance_runs.run_type CHECK må inkludere den generelle 'source_import'-typen (speiler Zod-enum).
   select pg_get_constraintdef(oid) into v_run_type_check
