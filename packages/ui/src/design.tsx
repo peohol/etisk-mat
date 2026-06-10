@@ -141,7 +141,7 @@ export function ScoreRow({
 /** Kompakt skåroversikt for oppskriftskort: fargekodede dimensjons-merker. */
 export function CompactScores({
   scores,
-  dims = ["health", "environment", "price", "ethics", "hedonism"],
+  dims = ["health", "environment", "price", "ethics"],
 }: {
   scores: readonly Score[];
   dims?: ScoreDimension[];

@@ -39,7 +39,6 @@ export const FORMULA_VERSIONS = {
    * docs/scoring/ethics-1.0.0.md og ADR 0035.
    */
   ethicsV1: "ethics@1.0.0",
-  hedonism: "hedonism@0.1.0-placeholder",
   recipeAggregate: "recipe-aggregate@0.1.0-placeholder",
 } as const;
 

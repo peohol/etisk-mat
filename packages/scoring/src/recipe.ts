@@ -28,7 +28,6 @@ export function scoreRecipe(input: RecipeScoringInput): Score[] {
     { dimension: "environment" as const, value: 54 },
     { dimension: "welfare" as const, value: 64 },
     { dimension: "ethics" as const, value: 61 },
-    { dimension: "hedonism" as const, value: 69 },
   ];
 
   return dimensions.map((d) =>

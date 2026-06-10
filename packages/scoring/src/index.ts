@@ -22,7 +22,6 @@ export type { WelfareScoreV1Options, WelfareScoreV1Result } from "./welfareV1";
 export { ethicsScore } from "./ethics";
 export { ethicsScoreV1 } from "./ethicsV1";
 export type { EthicsScoreV1Input, EthicsScoreV1Options, EthicsScoreV1Result } from "./ethicsV1";
-export { hedonismScore } from "./hedonism";
 export { scoreRecipe } from "./recipe";
 
 // Tetthetsbasert masseberegning (volum → masse). Forklarbart hjelpelag, ingen skåring.

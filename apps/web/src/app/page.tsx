@@ -33,8 +33,8 @@ export default function HomePage() {
             Sunn, god og etisk mat — uten synsing.
           </h1>
           <p className="emd-hero__lede">
-            Finn, lag og forstå mat du kan stå inne for. Vi viser helse, miljø, pris, etikk og
-            nytelse — og er åpne om hva vi vet, hva vi anslår, og hva vi ennå ikke kan svare på.
+            Finn, lag og forstå mat du kan stå inne for. Vi viser helse, miljø, pris og etikk —
+            og er åpne om hva vi vet, hva vi anslår, og hva vi ennå ikke kan svare på.
           </p>
           <div className="emd-hero__cta">
             <Link href="/recipes" className="em-btn em-btn--primary">

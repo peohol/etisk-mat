@@ -58,6 +58,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Skåringsmetodikk dokumentert som forslag** (`docs/scoring/proposals/`): helse, miljø,
       dyrevelferd, etikk, oppskriftsaggregering, hedonisme – med vekter, kildehierarki og åpne
       beslutninger til repo-eier.
+- [x] **Nytelse/hedonisme fjernet som skåringsdimensjon (ADR 0036):** repo-eiers beslutning – smak
+      er subjektivt og skal dekkes av brukervurderinger, ikke en beregnet skår. Fjernet fra domenet
+      (`ScoreDimension`), skåringspakken, UI, web-tekster og DB-constraintene. Fremtidig
+      brukervurderingsfunksjon (krever database + auth, bevisst ikke i v1) har vedtatte krav: kun
+      registrerte brukere kan rate, én vurdering per bruker per oppskrift (ny erstatter gammel),
+      og vurderinger vises som brukerstatistikk – ikke som plattformskår.
 - [x] **Dyrevelferdsskår `welfare@1.0.0` + etikkskår `ethics@1.0.0` (ingrediensnivå):** godkjent
       Welfare Quality-modell (15/20/30/20/15) med `not_applicable` for planter, streng lav-antakelse
       for fisk ved manglende data, konservative observasjoner og kritiske velferdsflagg; fem nye

@@ -79,7 +79,7 @@ hverandre:
    Disse har ingen normalisert 0–100-verdi og ingen `Score`; de gir faktatall med dekning og `caveats`.
 3. **Heuristiske skårer** (foreløpige, ikke validerte): `healthScore` (`health@0.2.0`, ingrediensnivå)
    og `recipeHealthScore` (`health-recipe@0.2.1`, massevektet oppskrift). Øvrige dimensjoner
-   (`environment`/`welfare`/`ethics`/`hedonism`) har kun tydelig merkede placeholder-skårer. Detaljer i
+   (`environment`/`welfare`/`ethics`) har kun tydelig merkede placeholder-skårer. Detaljer i
    `docs/scoring/principles.md`.
 
 **Publiserbarhetsgate (provenance/kilde).** Før faktatall kan vises som *reelle* (ikke `isExampleData`)

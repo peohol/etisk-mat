@@ -27,8 +27,9 @@ export default function AboutPage() {
           <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>
             Etisk Mat er en oppskriftsplattform under utvikling. Målet er å samle matoppskrifter,
             standardisere dem til norsk bokmål og norske enheter, bygge en ingrediensdatabase, og
-            etter hvert beregne forklarbare skårer for helse, miljø, dyrevelferd, etikk, pris,
-            tilgjengelighet og nytelse.
+            etter hvert beregne forklarbare skårer for helse, miljø, dyrevelferd, etikk, pris og
+            tilgjengelighet. Hvor god maten smaker, overlater vi til brukerne: vurderinger fra
+            ekte mennesker, ikke en beregnet «nytelsesskår».
           </p>
         </header>
 

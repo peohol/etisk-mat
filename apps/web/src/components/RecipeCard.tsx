@@ -5,9 +5,9 @@ import type { IconName } from "@etisk-mat/ui";
 
 /* Oppskriftskort (lenkebasert, Next-ruting). Tro port av design/app/components2.jsx.
    Kortet holdes bevisst enkelt: tid/pris og ev. kosthold-tagger over, og kvalitative
-   symboler for helse, miljø, etikk og nytelse (ikke pris – anslått pris vises som tall). */
+   symboler for helse, miljø og etikk (ikke pris – anslått pris vises som tall). */
 
-const CARD_SCORE_DIMS = ["health", "environment", "ethics", "hedonism"] as const;
+const CARD_SCORE_DIMS = ["health", "environment", "ethics"] as const;
 
 export interface RecipeCardChip {
   kind?: "neutral" | "data" | "accent" | "good" | "warn" | "missing";

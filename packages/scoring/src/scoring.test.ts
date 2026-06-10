@@ -3,7 +3,6 @@ import { Score, type Ingredient, type Recipe } from "@etisk-mat/domain";
 import {
   ethicsScore,
   environmentScore,
-  hedonismScore,
   scoreRecipe,
   welfareScore,
 } from "./index";
@@ -59,7 +58,7 @@ const recipe: Recipe = {
 const ingredientInput: IngredientScoringInput = { ingredient, evidence: [] };
 
 describe("ingrediens-skårer (placeholder)", () => {
-  const fns = [environmentScore, welfareScore, ethicsScore, hedonismScore];
+  const fns = [environmentScore, welfareScore, ethicsScore];
 
   it("returnerer gyldige, eksempel-merkede skårer", () => {
     for (const fn of fns) {
@@ -84,9 +83,9 @@ describe("scoreRecipe (placeholder)", () => {
     ingredients: [{ recipeIngredient: recipe.ingredients[0]!, ingredient, evidence: [] }],
   };
 
-  it("gir eksempel-skårer for fem dimensjoner", () => {
+  it("gir eksempel-skårer for fire dimensjoner (hedonisme fjernet, ADR 0036)", () => {
     const scores = scoreRecipe(input);
-    expect(scores).toHaveLength(5);
+    expect(scores).toHaveLength(4);
     for (const score of scores) {
       expect(() => Score.parse(score)).not.toThrow();
       expect(score.subjectType).toBe("recipe");

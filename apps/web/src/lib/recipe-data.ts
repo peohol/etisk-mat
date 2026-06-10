@@ -134,7 +134,7 @@ function resolveExampleIngredients(
 
 /** Avledede tilstandsmerker (chips) for en oppskrift, basert på tilgjengelig data. */
 export function deriveLabels(view: RecipeView): RecipeCardChip[] {
-  const cardScores = ["health", "environment", "price", "ethics", "hedonism"].map((dimension) =>
+  const cardScores = ["health", "environment", "price", "ethics"].map((dimension) =>
     scoreState(view.scores.find((s) => s.dimension === dimension)),
   );
   const allUnscored = cardScores.every((s) => s.kind === "unscored");

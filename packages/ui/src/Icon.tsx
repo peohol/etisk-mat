@@ -8,7 +8,6 @@ export type IconName =
   | "environment"
   | "price"
   | "ethics"
-  | "hedonism"
   | "welfare"
   | "availability"
   // ui
@@ -64,7 +63,6 @@ const PATHS: Record<IconName, ReactNode> = {
     </g>
   ),
   ethics: <path d="M12 20s-7-4.6-7-9.2A3.8 3.8 0 0112 8a3.8 3.8 0 017 2.8C19 15.4 12 20 12 20z" />,
-  hedonism: <path d="M12 3c2.5 3 4 5 4 7.5a4 4 0 11-8 0C8 8 9.5 6 12 3z" />,
   welfare: (
     <g>
       <circle cx="7" cy="10" r="1.7" />
