@@ -39,6 +39,8 @@ export const EvidenceValueUnit = z.enum([
   // (g PO4-ekv) – tenner delskåren «eutrofiering og forsuring» i environment@1.0.0.
   "g_so2e",
   "g_po4e",
+  // Knapphetsvektet vannbruk (L-ekv per kg), foretrukket over rått `l_water`. Se ADR 0040.
+  "l_water_scarcity",
   // Dyrevelferd: Welfare Quality-delvurderinger i [0, 100] (basis `absolute`). Se ADR 0034.
   "wq_feeding",
   "wq_environment",

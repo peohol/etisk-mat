@@ -44,7 +44,7 @@ export const ENVIRONMENT_SUBSCORE_WEIGHTS = {
 const ENVIRONMENT_V1_DATA_VERSION = "environment-subscores@1.0.0";
 
 /** LCA-enheter med datagrunnlag i dag. Verdier normaliseres til per kg. */
-const SUPPORTED_UNITS = ["kg_co2e", "m2_land", "l_water", "g_so2e", "g_po4e"] as const;
+const SUPPORTED_UNITS = ["kg_co2e", "m2_land", "l_water", "l_water_scarcity", "g_so2e", "g_po4e"] as const;
 type EnvironmentEvidenceUnit = (typeof SUPPORTED_UNITS)[number];
 
 /** Ett scenario (én observasjon) for en indikator, normalisert til per kg. */
@@ -145,6 +145,38 @@ export function mapWaterPerKg(litersPerKg: number): { value: number; note: strin
     value: logIntensityScore(litersPerKg, 100, 18),
     note: `${litersPerKg} l/kg → 100 − 18·log2(1 + v/100); UVEKTET volum (knapphetsvekting mangler)`,
   };
+}
+/** Knapphetsvektet vannbruk (L-ekv per kg) → [0,100]. Foreløpig avbildning (ADR 0040), kalibrerbar. */
+export function mapWaterScarcityPerKg(litersEqPerKg: number): { value: number; note: string } {
+  return {
+    value: logIntensityScore(litersEqPerKg, 1000, 16),
+    note: `${litersEqPerKg} L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)`,
+  };
+}
+
+/**
+ * Vann-delskåren. Foretrekker knapphetsvektet vann (`l_water_scarcity`) når det finnes; faller ellers
+ * tilbake på rått volum (`l_water`) som en svakere proxy (flagges i forklaringen).
+ */
+function waterSubscore(
+  scenarios: Map<EnvironmentEvidenceUnit, IndicatorScenarios>,
+): SubscoreResult {
+  if (scenarios.has("l_water_scarcity")) {
+    return scenarioSubscore(
+      scenarios,
+      "l_water_scarcity",
+      "Mangler vanntall per kg.",
+      (v) => mapWaterScarcityPerKg(v).value,
+      (v) => mapWaterScarcityPerKg(v).note,
+    );
+  }
+  return scenarioSubscore(
+    scenarios,
+    "l_water",
+    "Mangler vanntall per kg (l_water).",
+    (v) => mapWaterPerKg(v).value,
+    (v) => mapWaterPerKg(v).note,
+  );
 }
 /** Forsuring (g SO2-ekv per kg) → [0,100]. Foreløpig avbildning (ADR 0039), kalibrerbar. */
 export function mapAcidificationPerKg(gSo2ePerKg: number): { value: number; note: string } {
@@ -260,13 +292,7 @@ export function environmentScoreV1(
     {
       key: "water",
       label: "Vannbruk",
-      result: scenarioSubscore(
-        scenarios,
-        "l_water",
-        "Mangler vanntall per kg (l_water).",
-        (v) => mapWaterPerKg(v).value,
-        (v) => mapWaterPerKg(v).note,
-      ),
+      result: waterSubscore(scenarios),
     },
     {
       key: "eutrophication",
@@ -350,7 +376,7 @@ export function environmentScoreV1(
       "Vi er usikre på ingrediensens opprinnelse, så vi har brukt det mest konservativt (forsiktige) anslaget. Det senker sikkerheten.",
     );
   }
-  if (scenarios.has("l_water")) {
+  if (scenarios.has("l_water") && !scenarios.has("l_water_scarcity")) {
     caveats.push("Vannbruk teller foreløpig bare totalt forbruk; vi mangler tall som tar hensyn til hvor vannknapt området er.");
   }
   if (ingredient.isExampleData) {

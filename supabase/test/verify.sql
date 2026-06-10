@@ -86,6 +86,9 @@ begin
      or position('g_po4e' in v_value_unit_check) = 0 then
     raise exception 'evidence_items.value_unit CHECK mangler g_so2e/g_po4e (ADR 0039)';
   end if;
+  if position('l_water_scarcity' in v_value_unit_check) = 0 then
+    raise exception 'evidence_items.value_unit CHECK mangler l_water_scarcity (ADR 0040)';
+  end if;
 
   -- (6b) dimension-CHECK-ene skal finnes og IKKE lenger tillate 'hedonism' (fjernet, ADR 0036).
   select pg_get_constraintdef(oid) into v_value_unit_check

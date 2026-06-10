@@ -16,7 +16,7 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
       expect(() => EvidenceItem.parse(ev)).not.toThrow();
       expect(ev.dimension).toBe("environment");
       expect(ev.valueBasis).toBe("per_kg");
-      expect(["kg_co2e", "m2_land", "g_so2e", "g_po4e"]).toContain(ev.valueUnit);
+      expect(["kg_co2e", "m2_land", "g_so2e", "g_po4e", "l_water_scarcity"]).toContain(ev.valueUnit);
       expect(ev.source.sourceRecordId).toBe("src-poore-nemecek-2018");
       // Verdiene er verifisert mot datasett S2; kilden siterer arket presist.
       expect(ev.source.sourceVersion ?? "").toContain("Results - Retail Weight");

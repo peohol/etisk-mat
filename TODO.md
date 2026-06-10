@@ -75,6 +75,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Miljø: knapphetsvektet vann (ADR 0040):** ny enhet l_water_scarcity; vann-delskåren
+      foretrekker P&N stress-weighted water over rå-volum-proxyen (proxy-forbehold vises bare ved
+      fallback). Verifiserte P&N-tall importert. Gjenstår: biodiversitet/avskoging (DeDuCE), pesticider,
+      norsk logistikk.
 - [x] **Miljø: «eutrofiering og forsuring»-delskåren tent (ADR 0039):** nye bevisenheter g_so2e
       (forsuring) + g_po4e (eutrofiering) per kg; delskåren beregnes nå som snitt av to log-avbildninger
       (foreløpig/kalibrerbar), innenfor environment@1.0.0 (planlagt aktivering, ingen versjonsbump).
