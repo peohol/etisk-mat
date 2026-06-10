@@ -1,31 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import type { ReactNode } from "react";
 import type { Score, ScoreDimension } from "@etisk-mat/domain";
 import { Icon } from "./Icon";
-import { bandColor, dimLabel, scoreState } from "./score-logic";
-import {
-  CaveatBox,
-  ConfidenceMeter,
-  EmptyInline,
-  Sheet,
-  SourceRow,
-} from "./design";
+import { bandColor, confInfo, dimLabel, DIMENSION_EXPLAINERS, scoreState } from "./score-logic";
+import { CaveatBox, ConfidenceMeter, EmptyInline, Sheet, SourceRow } from "./design";
 import type { SourceLike } from "./design";
 
-/* «Hvorfor denne vurderingen?» — enkel + teknisk forklaring. Tro port av design/app/components2.jsx,
-   tilpasset domenets `Score` (factors med fortegnsbærende contribution). */
-
-function FactorItem({ kind, children }: { kind: "pos" | "neg" | "miss"; children: ReactNode }) {
-  const sign = kind === "pos" ? "+" : kind === "neg" ? "−" : "?";
-  return (
-    <div className={`em-factor em-factor--${kind}`}>
-      <span className="em-factor__sign">{sign}</span>
-      <span style={{ paddingTop: 1 }}>{children}</span>
-    </div>
-  );
-}
+/* «Hvorfor denne vurderingen?» — enkel + teknisk forklaring, begge i naturlig språk uten formler.
+   Målet er at vanlige brukere skal forstå alt: den enkle teksten er kort og overordnet, den
+   tekniske går mer i detalj på HVORDAN vi tenker – men fortsatt med vanlige ord. */
 
 export interface ExplanationSubject {
   dimension: ScoreDimension;
@@ -34,6 +18,17 @@ export interface ExplanationSubject {
   subjectTitle: string;
   /** Kilder bak vurderingen, oppløst av siden (recipe.source m.m.). */
   sources?: SourceLike[];
+}
+
+/** Er denne faktoren faktisk tatt med (har data), eller mangler den grunnlag? */
+function factorHasData(factor: Score["explanation"]["factors"][number]): boolean {
+  return (factor.evidenceIds?.length ?? 0) > 0 || factor.contribution !== 0;
+}
+
+/** «Teller ca. 25 %» – hvor mye faktoren betyr, i vanlig språk. */
+function weightPhrase(weight: number | undefined): string | null {
+  if (weight == null || weight <= 0) return null;
+  return `Teller ca. ${Math.round(weight * 100)} %`;
 }
 
 export function ExplanationPanel({
@@ -50,15 +45,25 @@ export function ExplanationPanel({
   const state = scoreState(score);
   const color = bandColor(state);
   const explanation = score?.explanation;
+  const explainer = DIMENSION_EXPLAINERS[dimension];
+  const conf = confInfo(score?.confidence);
   const pct = state.value != null ? Math.max(6, Math.min(100, state.value)) : 0;
   const barClass = `em-bar${state.kind === "preliminary" ? " em-bar--preliminary" : ""}${
     state.kind === "unscored" ? " em-bar--missing" : ""
   }`;
 
   const factors = explanation?.factors ?? [];
-  const positives = factors.filter((factor) => factor.contribution > 0);
-  const negatives = factors.filter((factor) => factor.contribution < 0);
+  const counted = factors.filter(factorHasData);
+  const missing = factors.filter((factor) => !factorHasData(factor));
   const caveats = explanation?.caveats ?? [];
+
+  // En kort, vanlig-språklig oppsummering generert av nivået – uavhengig av den tekniske
+  // formel-teksten som scoringlaget lager.
+  const plainHeadline =
+    state.kind === "unscored"
+      ? `Dette er ikke vurdert ennå, fordi vi mangler gode nok data.`
+      : `Samlet gir dette en ${state.bandLabel.toLowerCase()} vurdering` +
+        (state.value != null ? ` (rundt ${Math.round(state.value)} av 100).` : ".");
 
   return (
     <Sheet
@@ -77,7 +82,7 @@ export function ExplanationPanel({
         </div>
       }
     >
-      {/* topp: nivå + stolpe + confidence */}
+      {/* topp: nivå + stolpe + sikkerhet i ord */}
       <div className="em-card em-card--pad" style={{ background: "var(--em-surface-2)" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 9 }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 15 }}>
@@ -86,8 +91,8 @@ export function ExplanationPanel({
             </span>
             {state.bandLabel}
             {state.value != null ? (
-              <span className="em-mono em-faint" style={{ fontWeight: 500, fontSize: 12 }}>
-                ~{Math.round(state.value)}/100
+              <span className="em-faint" style={{ fontWeight: 500, fontSize: 12 }}>
+                rundt {Math.round(state.value)} av 100
               </span>
             ) : null}
           </span>
@@ -98,54 +103,28 @@ export function ExplanationPanel({
             <span className="em-bar__fill" style={{ right: `${100 - pct}%`, background: color.solid }} />
           ) : null}
         </div>
-        {score?.formulaVersion ? (
-          <div style={{ marginTop: 10 }}>
-            <span className="em-chip em-chip--neutral em-mono" style={{ fontSize: 10.5 }}>
-              {score.formulaVersion}
-            </span>
-          </div>
-        ) : null}
+        <p className="em-faint" style={{ fontSize: 12, marginTop: 9 }}>
+          Sikkerhet: {conf.label.toLowerCase()} – {state.kind === "unscored" ? "ingen data ennå" : "hvor mye vi vet om dette"}.
+        </p>
       </div>
 
-      {!explanation?.summary ? (
+      {state.kind === "unscored" ? (
         <EmptyInline
           icon="missing"
-          title="Ingen forklaring tilgjengelig"
-          text="Denne dimensjonen er ikke vurdert ennå, så det finnes ikke noe forklaringsgrunnlag."
+          title="Ikke vurdert ennå"
+          text={`Vi vurderer ${explainer.what} Det mangler gode nok kilder til dette ennå, så vi viser ingen verdi i stedet for å gjette.`}
         />
       ) : tab === "enkel" ? (
         <>
-          <p style={{ fontSize: 14, lineHeight: 1.55 }}>{explanation.summary}</p>
-
-          {positives.length > 0 ? (
-            <div>
-              <div className="em-eyebrow" style={{ marginBottom: 8 }}>
-                Trekker opp
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {positives.map((factor, index) => (
-                  <FactorItem key={index} kind="pos">
-                    {factor.label}
-                  </FactorItem>
-                ))}
-              </div>
-            </div>
+          <p style={{ fontSize: 14, lineHeight: 1.55 }}>
+            Dette forteller deg {explainer.what} {plainHeadline}
+          </p>
+          {missing.length > 0 ? (
+            <CaveatBox icon="info" title="Kjent hull. ">
+              Noen forhold mangler det gode data for, så de er holdt utenfor regnestykket. Vi viser
+              vurderingen likevel, men vær klar over at den ikke er komplett.
+            </CaveatBox>
           ) : null}
-          {negatives.length > 0 ? (
-            <div>
-              <div className="em-eyebrow" style={{ marginBottom: 8 }}>
-                Trekker ned
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {negatives.map((factor, index) => (
-                  <FactorItem key={index} kind="neg">
-                    {factor.label}
-                  </FactorItem>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          {caveats.length > 0 ? <CaveatBox title="Forbehold. " items={caveats} /> : null}
           <div>
             <div className="em-eyebrow" style={{ marginBottom: 8 }}>
               Kilder brukt
@@ -165,37 +144,30 @@ export function ExplanationPanel({
         <>
           <div>
             <div className="em-eyebrow" style={{ marginBottom: 6 }}>
-              Formelversjon
+              Hva vi vurderer
             </div>
-            <span className="em-chip em-chip--neutral em-mono" style={{ fontSize: 11 }}>
-              {score?.formulaVersion ?? "–"}
-            </span>
+            <p style={{ fontSize: 13.5, lineHeight: 1.5 }}>
+              Dette forteller deg {explainer.what}
+            </p>
           </div>
           <div>
             <div className="em-eyebrow" style={{ marginBottom: 6 }}>
-              Datagrunnlag
+              Slik er det regnet ut
             </div>
-            <p style={{ fontSize: 13.5, lineHeight: 1.5 }}>{explanation.summary}</p>
+            <p style={{ fontSize: 13.5, lineHeight: 1.5 }}>{explainer.how}</p>
           </div>
-          {factors.length > 0 ? (
+          {counted.length > 0 ? (
             <div>
               <div className="em-eyebrow" style={{ marginBottom: 8 }}>
-                Faktorer
+                Hva som teller med
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {factors.map((factor, index) => (
+                {counted.map((factor, index) => (
                   <div key={index} className="em-card" style={{ padding: 11, borderRadius: 12 }}>
                     <div style={{ fontSize: 13, fontWeight: 600 }}>{factor.label}</div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 7, flexWrap: "wrap" }}>
-                      <span className="em-chip em-chip--data em-mono" style={{ fontSize: 10.5 }}>
-                        bidrag {factor.contribution > 0 ? "+" : ""}
-                        {factor.contribution}
-                        {factor.weight != null ? ` · vekt ${factor.weight}` : ""}
-                      </span>
-                    </div>
-                    {factor.note ? (
-                      <div className="em-srcrow__meta" style={{ marginTop: 6 }}>
-                        {factor.note}
+                    {weightPhrase(factor.weight) ? (
+                      <div className="em-faint" style={{ fontSize: 12, marginTop: 4 }}>
+                        {weightPhrase(factor.weight)} av den samlede {dimLabel(dimension).toLowerCase()}vurderingen.
                       </div>
                     ) : null}
                   </div>
@@ -203,10 +175,24 @@ export function ExplanationPanel({
               </div>
             </div>
           ) : null}
+          {missing.length > 0 ? (
+            <div>
+              <div className="em-eyebrow" style={{ marginBottom: 8 }}>
+                Holdt utenfor (mangler data)
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                {missing.map((factor, index) => (
+                  <div key={index} className="em-faint" style={{ fontSize: 12.5 }}>
+                    {factor.label} – vi mangler gode nok data, så dette er holdt utenfor.
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <div className="em-stats">
             <div className="em-stat">
-              <div className="em-stat__k">Confidence</div>
-              <div className="em-stat__v em-mono">{score?.confidence != null ? score.confidence.toFixed(2) : "–"}</div>
+              <div className="em-stat__k">Sikkerhet</div>
+              <div className="em-stat__v" style={{ fontSize: 14 }}>{conf.label}</div>
             </div>
             <div className="em-stat">
               <div className="em-stat__k">Eksempeldata</div>
@@ -216,9 +202,16 @@ export function ExplanationPanel({
             </div>
           </div>
           {caveats.length > 0 ? <CaveatBox title="Forbehold. " items={caveats} /> : null}
-          <CaveatBox warn icon="alert" title="Ikke publiserbar. ">
-            Eksempeldata med lav sikkerhet. Skal ikke vises som en reell vurdering.
-          </CaveatBox>
+          {score?.isExampleData ? (
+            <CaveatBox warn icon="alert" title="Ikke publiserbar. ">
+              Dette er eksempeldata med lav sikkerhet, ikke en reell vurdering.
+            </CaveatBox>
+          ) : null}
+          {score?.formulaVersion ? (
+            <p className="em-faint" style={{ fontSize: 11, marginTop: 2 }}>
+              Metode: {score.formulaVersion}
+            </p>
+          ) : null}
         </>
       )}
 

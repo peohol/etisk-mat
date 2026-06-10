@@ -35,6 +35,43 @@ export function dimLabel(dimension: ScoreDimension): string {
   return SCORE_DIMENSION_LABELS_NB[dimension] ?? dimension;
 }
 
+/**
+ * Naturlig-språk-forklaring per dimensjon, beregnet på vanlige brukere (ikke fagfolk).
+ * `what` = hva vurderingen handler om; `how` = hvordan vi kommer fram til den, konseptuelt og uten
+ * formler. Brukes i «Hvorfor denne vurderingen?» slik at både den enkle og den tekniske teksten er
+ * forståelig.
+ */
+export interface DimensionExplainer {
+  what: string;
+  how: string;
+}
+export const DIMENSION_EXPLAINERS: Record<ScoreDimension, DimensionExplainer> = {
+  health: {
+    what: "hvor sunn maten er ut fra næringsinnholdet.",
+    how: "Vi ser på næringsstoffer som teller positivt (som fiber og protein) og noen som bør holdes nede (som salt, sukker og mettet fett), og veier dem sammen. Jo mer vi vet om maten, jo sikrere blir vurderingen.",
+  },
+  environment: {
+    what: "hvor stor belastning maten er for miljøet.",
+    how: "Vi summerer miljøbelastningen for hver ingrediens – blant annet klimagassutslipp og hvor mye areal som trengs – og vekter dem etter hvor mye av hver ingrediens som er i retten. Mangler vi tall for noe, sier vi tydelig fra.",
+  },
+  welfare: {
+    what: "hvor godt dyrene har hatt det.",
+    how: "Gjelder bare mat fra dyr. Vi ser på forhold som helse, levemiljø, fôr og hvordan dyra håndteres og slaktes. Ved dårlig dokumentasjon er vi bevisst forsiktige og lar tvilen komme dyret til gode.",
+  },
+  ethics: {
+    what: "en samlet etisk vurdering av helse, miljø og dyrevelferd.",
+    how: "Vi setter sammen de tre vurderingene slik at én svært dårlig side trekker helheten tydelig ned – du kan ikke veie opp for alvorlig dårlig dyrevelferd med god helse. Alvorlige funn gir et eget varsel.",
+  },
+  price: {
+    what: "omtrent hva retten koster.",
+    how: "Vi summerer anslått pris for ingrediensene og deler på antall porsjoner.",
+  },
+  availability: {
+    what: "hvor lett maten er å få tak i.",
+    how: "Vi ser på sesong og tilgjengelighet i vanlige butikker.",
+  },
+};
+
 export function scoreState(score: Score | undefined): ScoreState {
   if (!score || score.value == null) {
     return { kind: "unscored", band: "missing", bandLabel: "Ikke vurdert" };
