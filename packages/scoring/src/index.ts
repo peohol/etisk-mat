@@ -17,7 +17,11 @@ export { environmentScore } from "./environment";
 export { environmentScoreV1 } from "./environmentV1";
 export type { EnvironmentScoreV1Options } from "./environmentV1";
 export { welfareScore } from "./welfare";
+export { welfareScoreV1, isWelfareApplicableCategory, WELFARE_CRITICAL_THRESHOLD } from "./welfareV1";
+export type { WelfareScoreV1Options, WelfareScoreV1Result } from "./welfareV1";
 export { ethicsScore } from "./ethics";
+export { ethicsScoreV1 } from "./ethicsV1";
+export type { EthicsScoreV1Input, EthicsScoreV1Options, EthicsScoreV1Result } from "./ethicsV1";
 export { hedonismScore } from "./hedonism";
 export { scoreRecipe } from "./recipe";
 

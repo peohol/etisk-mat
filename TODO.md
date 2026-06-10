@@ -58,6 +58,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Skåringsmetodikk dokumentert som forslag** (`docs/scoring/proposals/`): helse, miljø,
       dyrevelferd, etikk, oppskriftsaggregering, hedonisme – med vekter, kildehierarki og åpne
       beslutninger til repo-eier.
+- [x] **Dyrevelferdsskår `welfare@1.0.0` + etikkskår `ethics@1.0.0` (ingrediensnivå):** godkjent
+      Welfare Quality-modell (15/20/30/20/15) med `not_applicable` for planter, streng lav-antakelse
+      for fisk ved manglende data, konservative observasjoner og kritiske velferdsflagg; fem nye
+      `wq_*`-bevisenheter i domenet. Etikk = vektet geometrisk middel med repo-eiers eksponenter
+      (helse 0.30 / miljø 0.35 / dyrevelferd 0.35; 0.50/0.50 uten velferd), cap-regler
+      (velferd < 20 → 25; miljø < 15 → 30) og etisk veto-markør fra velferdsflagg. Se ADR 0034/0035,
+      `docs/scoring/welfare-1.0.0.md` og `docs/scoring/ethics-1.0.0.md`. Gjenstår: norske
+      arts-/systemdata som bevis, fiskeindikatorer (dødelighet/avlusing), villfanget-indikatorer,
+      veto inn i publiserings-gaten, oppskriftsaggregering for velferd/etikk.
 - [x] **Miljøskår `environment@1.0.0` (ingrediensnivå):** godkjent sjudelt modell (Klima 25,
       Areal 15, Biodiversitet 20, Vann 10, Eutrofiering 10, Pesticider 10, Norsk logistikk 10),
       implementert som `environmentScoreV1` med scenariohåndtering (konservativt estimat, spenn i
