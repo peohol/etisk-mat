@@ -24,6 +24,12 @@ export const FORMULA_VERSIONS = {
   welfareRecipeV1: "welfare-recipe@1.0.0",
   ethicsRecipeV1: "ethics-recipe@1.0.0",
   /**
+   * Godkjent velferdsrubrikk: avbilder rådata (sjøfasedødelighet m.m.) → `wq_*`-delskårer for
+   * oppdrettsfisk. Konservativ (streng fiskemodell). Se docs/scoring/welfare-rubric-0.1.0.md og
+   * ADR 0038. Mater `welfare@1.0.0`.
+   */
+  welfareRubric: "welfare-rubric@0.1.0",
+  /**
    * Godkjent målmetodikk for ingrediens-miljøskår: sju vektede delskårer (25/15/20/10/10/10/10)
    * med scenariohåndtering (konservativt estimat + samsvar i confidence). Se
    * docs/scoring/environment-1.0.0.md og ADR 0033. Tre delskårer (klima, areal, vann) har

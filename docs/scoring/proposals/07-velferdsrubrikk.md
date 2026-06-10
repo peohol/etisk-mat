@@ -1,11 +1,10 @@
 # Forslag: Velferdsrubrikk `welfare-rubric@0.1.0` (rådata → `wq_*`-delskårer)
 
-> **Status:** FORSLAG – venter på godkjenning fra repo-eier. `welfare@1.0.0` (ADR 0034) er allerede
-> godkjent og implementert. Dette forslaget dekker den **gjenstående luken**: hvordan kildebelagte
-> *rådata* (dødelighet, lakselus, avlusing, slaktemetode m.m.) avbildes til de fem Welfare
-> Quality-delskårene `wq_*` i `[0, 100]`. I dag gjøres avbildningen **provisorisk og konservativt** i
-> `apps/web/src/data/sourced-impact.ts` (oppdrettslaks) – dette forslaget gjør den til en eksplisitt,
-> versjonert rubrikk.
+> **Status:** GODKJENT og IMPLEMENTERT som `welfare-rubric@0.1.0` (`mapFishWelfareRubric` i
+> `@etisk-mat/scoring`). Se spesifikasjonen i `../welfare-rubric-0.1.0.md` og ADR 0038. Den vedtatte
+> kurven (≤5 %→70, 10 %→45, 15 %→25, ≥20 %→10) og sjablongene er nå en eksplisitt, versjonert,
+> testet avbildning; importlaget kaller den i stedet for å hardkode `wq_*`. Beholdes som
+> begrunnelse/historikk.
 
 ## Hvorfor en egen rubrikk
 

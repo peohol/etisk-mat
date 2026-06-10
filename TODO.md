@@ -58,10 +58,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Skåringsmetodikk dokumentert som forslag** (`docs/scoring/proposals/`): helse, miljø,
       dyrevelferd, etikk, oppskriftsaggregering, hedonisme – med vekter, kildehierarki og åpne
       beslutninger til repo-eier.
-- [ ] **Velferdsrubrikk `welfare-rubric@0.1.0` (venter på godkjenning):** forslag 07 formaliserer
-      avbildningen rådata (dødelighet/lus/avlusing/slakt) → `wq_*`-delskårer, som i dag gjøres
-      provisorisk/konservativt i importlaget. Etter godkjenning: ren avbildningsfunksjon i scoring +
-      egne bevistyper for rådataene, så importlaget slutter å hardkode `wq_*`.
+- [x] **Velferdsrubrikk `welfare-rubric@0.1.0` (godkjent, ADR 0038):** `mapFishWelfareRubric` i
+      `@etisk-mat/scoring` avbilder rådata (sjøfasedødelighet) → `wq_*`-delskårer via vedtatt kurve
+      (≤5 %→70, 10 %→45, 15 %→25, ≥20 %→10) + sjablonger; importlaget kaller den i stedet for å
+      hardkode `wq_*`. Gjenstår mot 1.0.0: egne bevistyper for lus/vannkvalitet (strammer
+      sjablongene), `wq_health`-bidrag fra sår/deformiteter, rubrikker for landdyr/villfanget fisk.
 - [x] **Miljøskår på eksempel-oppskriftene:** eksempel-ingrediensene (havregryn/gulrot/linser/
       rapsolje/egg) har nå kildebelagte Poore & Nemecek-miljøbevis, så begge eksempel-oppskriftene
       får reell `environment-recipe@1.0.0`-skår med P&N-attribution (ikke lenger «ikke vurdert»).
