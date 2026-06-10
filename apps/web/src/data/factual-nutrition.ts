@@ -3,6 +3,7 @@ import { Recipe } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { estimateRecipeNutrientsPerServing, recipeScoresV1 } from "@etisk-mat/scoring";
 import type { RecipeNutrientsPerServing, RecipeScoresV1Result } from "@etisk-mat/scoring";
+import { pooreNemecekEnvironmentEvidence } from "./sourced-impact";
 
 // VIKTIG: Dette er en demo-oppskrift (eksempeldata), MEN næringstallene som vises er
 // FAKTABASERTE: de er hentet fra Matvaretabellen (en menneskelig godkjent kilde, kun for
@@ -83,10 +84,14 @@ const sourcedIngredientsById: ReadonlyMap<string, Ingredient> = new Map(
   matvaretabellenImport.ingredients.map((ingredient) => [ingredient.id, ingredient]),
 );
 
-/** Grupper de importerte bevisene per ingrediens (subjektet bevisene gjelder). */
+/**
+ * Grupper de importerte bevisene per ingrediens (subjektet bevisene gjelder). Inkluderer både
+ * Matvaretabellen-næring (helse) og det kildebelagte miljøutvalget fra Poore & Nemecek, slik at
+ * demo-oppskriften får BÅDE helse- og miljøskår etter den godkjente metodikken.
+ */
 const sourcedEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = (() => {
   const byId = new Map<string, EvidenceItem[]>();
-  for (const evidence of matvaretabellenImport.evidence) {
+  for (const evidence of [...matvaretabellenImport.evidence, ...pooreNemecekEnvironmentEvidence]) {
     if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
     const list = byId.get(evidence.subjectId) ?? [];
     list.push(evidence);
@@ -105,9 +110,9 @@ export const sourcedNutritionPerServing: RecipeNutrientsPerServing =
 
 /**
  * Rettens skårer etter den GODKJENTE metodikken (*-recipe@1.0.0, ADR 0037), beregnet fra de samme
- * kildebelagte bevisene. Helse får reelt grunnlag (Matvaretabellen); miljø/velferd mangler bevis
- * ennå og blir null/not_applicable – det vises ærlig som «ikke vurdert». Fast tidsstempel for
- * deterministiske seed-tester (oppskriften er eksempeldata).
+ * kildebelagte bevisene. Helse fra Matvaretabellen og miljø fra Poore & Nemecek får reelt grunnlag;
+ * dyrevelferd er `not_applicable` (planteoppskrift). Fast tidsstempel for deterministiske seed-tester
+ * (oppskriften er eksempeldata).
  */
 export const sourcedRecipeScores: RecipeScoresV1Result = recipeScoresV1(
   {
@@ -117,6 +122,9 @@ export const sourcedRecipeScores: RecipeScoresV1Result = recipeScoresV1(
   },
   { computedAt: TIMESTAMP },
 );
+
+/** Kilden bak miljøbevisene (Poore & Nemecek) – for attribution i visningen (kildepolicy-krav). */
+export const sourcedEnvironmentSource = pooreNemecekEnvironmentEvidence[0]?.source;
 
 /** Visningsnavn for en importert ingrediens (faller tilbake til id om ukjent). */
 export function sourcedIngredientName(ingredientId: string): string {

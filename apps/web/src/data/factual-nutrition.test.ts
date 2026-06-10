@@ -61,7 +61,17 @@ describe("faktabasert næringsdemo (Matvaretabellen)", () => {
     expect(health.value).toBeGreaterThan(1);
     expect(health.confidence).toBeGreaterThan(0);
     expect(health.explanation.evidenceIds.length).toBeGreaterThan(0);
-    // Miljøbevis finnes ikke ennå → ærlig null («ikke vurdert»), ikke en gulv-skår.
-    expect(sourcedRecipeScores.environment).toBeNull();
+  });
+
+  it("rettens miljøskår (environment-recipe@1.0.0) beregnes fra Poore & Nemecek-bevisene", () => {
+    expect(sourcedRecipeScores.environment).not.toBeNull();
+    const env = sourcedRecipeScores.environment!;
+    expect(env.formulaVersion).toBe("environment-recipe@1.0.0");
+    expect(env.basis).toBe("per_100g");
+    expect(env.value).toBeGreaterThan(1);
+    expect(env.confidence).toBeGreaterThan(0);
+    expect(env.explanation.evidenceIds.length).toBeGreaterThan(0);
+    // Planteoppskrift → dyrevelferd er ikke aktuelt.
+    expect(sourcedRecipeScores.welfare.applicable).toBe(false);
   });
 });

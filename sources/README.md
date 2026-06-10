@@ -1,1 +1,46 @@
-Legg inn beskrivelser/notater til kildefilene i dette dokumentet.
+# Kildefiler (rådokumenter)
+
+Originaldokumentene bak de **menneskelig godkjente** miljø- og dyrevelferdskildene. Disse er
+*referansegrunnlaget* – verdier herfra transkriberes manuelt til kildebelagte `EvidenceItem`
+(se `apps/web/src/data/sourced-impact.ts`), med sporbar sitering. Godkjenningsprotokoller ligger i
+`docs/source-policy/reviews/`.
+
+## Poore & Nemecek (2018) – miljø/LCA (`environment`)
+
+> J. Poore & T. Nemecek, «Reducing food's environmental impacts through producers and consumers»,
+> *Science* 360(6392):987–992 (2018). DOI: 10.1126/science.aaq0216.
+> Godkjent kilde: `src-poore-nemecek-2018` (review: `docs/source-policy/reviews/poore-nemecek-2018.md`).
+
+| Fil | Hva det er |
+| --- | --- |
+| `poore-nemecek-2018-science-fulltext.pdf` | Selve artikkelen (fulltekst). |
+| `poore-nemecek-2018-supplementary-materials.pdf` | Supplerende materiale (metode, tabeller). |
+| `poore-nemecek-2018-supplementary-materials-revision1.pdf` | Revidert utgave av supplerende materiale. |
+| `poore-nemecek-2018-dataset-s1-studies.xls` | Datasett S1: inkluderte/ekskluderte studier og referanser. |
+| `poore-nemecek-2018-dataset-s2-results.xls` | **Datasett S2: resultattabellene** – per-produkt LCA-indikatorer (areal, klimagass, vann, forsuring, eutrofiering) med persentiler. Arket «Results - Retail Weight» er primærkilden for de importerte tallene (kolonnen «Mean»). |
+
+**Brukt så langt** (per kg produkt, «Results - Retail Weight», Mean): areal (m²/kg) og klimagass
+(kg CO₂e/kg) for de aktuelle varene. Vann med knapphetsvekting er bevisst utelatt til en egen,
+vektet kilde finnes.
+
+## Veterinærinstituttet – Fiskehelserapporten 2025 (`animal_welfare`)
+
+> Veterinærinstituttet, *Fiskehelserapporten 2025*.
+> Godkjent kilde: `src-veterinaerinstituttet-fiskehelse`
+> (review: `docs/source-policy/reviews/veterinaerinstituttet-fiskehelse.md`).
+
+| Fil | Hva det er |
+| --- | --- |
+| `fiskehelserapporten-2025.pdf` | Årlig fiskehelse-/velferdsrapport for norsk akvakultur. |
+
+**Sentrale tall (2025, sjøfase), s. 7–8:** beregnet dødelighetsrisiko **14,2 % for laks** (17,0 % for
+regnbueørret); **54,8 millioner laks** døde i sjøfasen («dødfisk»-kategorien), 67,5 mill. laks tapt
+totalt inkl. andre kategorier. Hovedårsaker bl.a. sår, behandlings-/håndteringsrelatert dødelighet,
+infeksjons- og miljøforhold; 12,7 mill. døde rensefisk. Disse funnene ligger til grunn for den
+(foreløpige, konservative) avbildningen til `wq_*`-velferdsdelskårer – se review-dokumentet.
+
+## Viktig
+
+- Filene er **rådokumenter for referanse/sitering**, ikke noe appen leser i runtime. Ingen
+  scraping/API; ingen automatisk parsing i drift.
+- Hver importert verdi skal kunne spores hit (kilde + tabell/side/årgang).

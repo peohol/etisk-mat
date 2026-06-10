@@ -120,7 +120,7 @@ const rawSourceRecords = [
     createdAt: TS,
     updatedAt: TS,
   },
-  // ---- TEST ONLY-fixtures (IKKE reelle kilder) ----
+  // ---- Nye reelle approved-kilder (menneskelig review 2026-06-10) ----
   {
     id: "src-poore-nemecek-2018",
     title: "Poore & Nemecek (2018) – Reducing food's environmental impacts",
@@ -142,10 +142,10 @@ const rawSourceRecords = [
   },
   {
     id: "src-veterinaerinstituttet-fiskehelse",
-    title: "Veterinærinstituttet – Fiskehelserapporten",
+    title: "Veterinærinstituttet – Fiskehelserapporten",  // siste utgave: 2025
     sourceType: "scientific_publication",
     publisher: "Veterinærinstituttet",
-    url: "https://www.vetinst.no/rapporter-og-publikasjoner/rapporter/2025/fiskehelserapporten-2024",
+    url: "https://www.vetinst.no/rapporter-og-publikasjoner/rapporter/2025/fiskehelserapporten-2025",
     license:
       "Institusjonell overvåkingsrapport, åpent publisert. Faktatall (f.eks. dødelighet, velferdshendelser) gjengis med eksplisitt og sporbar kildehenvisning (rapport + årgang). Godkjent av repo-eier 2026-06-10.",
     reliabilityTier: "high",

@@ -58,6 +58,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Skåringsmetodikk dokumentert som forslag** (`docs/scoring/proposals/`): helse, miljø,
       dyrevelferd, etikk, oppskriftsaggregering, hedonisme – med vekter, kildehierarki og åpne
       beslutninger til repo-eier.
+- [x] **Kildebelagt miljø-/velferdsimport (lite utvalg):** `apps/web/src/data/sourced-impact.ts`
+      importerer Poore & Nemecek-miljøtall (kg_co2e/m2_land per kg) for demo-ingrediensene +
+      oppdrettslaks, og Fiskehelserapport-baserte wq_*-velferdsdelskårer for oppdrettslaks – som
+      validerte `EvidenceItem` mot de godkjente kildene. Demo-oppskriften får nå BÅDE helse- og
+      miljøskår i appen. Forbehold: tall transkribert manuelt uten nettilgang (verifiseres mot
+      kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
+      rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
+      rubrikk, og surface laks-/velferdsdemo i appen.
 - [x] **Kildegodkjenning: miljø + dyrevelferd (repo-eier-beslutning):** Poore & Nemecek 2018
       godkjent for `environment` (fagfellevurdert, åpent; faktatall med kildehenvisning) og
       Veterinærinstituttets Fiskehelserapport for `animal_welfare` (publisert rapport, sporbar
