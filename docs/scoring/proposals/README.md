@@ -1,11 +1,12 @@
 # Skåringsmetodikk – forslag til godkjenning
 
-> **Status:** FORSLAG. Disse dokumentene beskriver *målmetodikken* for de normative skårene
-> (helse, miljø, dyrevelferd, etikk, oppskriftsaggregering, hedonisme). Ingenting her er implementert
-> eller satt i produksjon. De erstatter ikke dagens foreløpige heuristikker (`health@0.2.0` m.fl.)
-> før repo-eier har **godkjent** metodikken. Når et forslag godkjennes, skrives en ADR, formelen
-> versjoneres i `packages/scoring/src/versions.ts`, og en endelig `docs/scoring/<dimensjon>-<versjon>.md`
-> opprettes.
+> **Status (oppdatert):** Forslag 01–05 er **godkjent og implementert** (`health@1.0.0`,
+> `environment@1.0.0`, `welfare@1.0.0`, `ethics@1.0.0`, `*-recipe@1.0.0`; se ADR 0032–0037 og de
+> endelige `docs/scoring/<dimensjon>-<versjon>.md`). Forslag 06 (hedonisme) er **forkastet** (ADR
+> 0036). De gamle heuristikkene (`health@0.2.0` m.fl.) er pensjonert. Disse dokumentene beholdes som
+> **begrunnelse/historikk**; nye, fortsatt åpne metodikkvalg får egne forslag (se 07 under). Når et
+> forslag godkjennes skrives en ADR, formelen versjoneres i `packages/scoring/src/versions.ts`, og en
+> endelig `docs/scoring/<dimensjon>-<versjon>.md` opprettes.
 
 ## Hvorfor forslag, ikke ferdige formler
 
@@ -29,25 +30,23 @@ ja, nei eller justerer.
 
 ## Forslagene
 
-| # | Dimensjon | Foreslått målversjon | Kjerne |
-| --- | --- | --- | --- |
-| [01](01-helse.md) | Helse | `health@1.0.0` | 5 delskårer; ultraprosessering som modererende faktor |
-| [02](02-miljo.md) | Miljø | `environment@1.0.0` | 7 LCA-/kontekstindikatorer; scenarioer ved ukjent opprinnelse |
-| [03](03-dyrevelferd.md) | Dyrevelferd | `welfare@1.0.0` | Welfare Quality + norsk lov; streng modell for oppdrettsfisk |
-| [04](04-etikk.md) | Etikk | `ethics@1.0.0` | Vektet geometrisk middel med veto-regler |
-| [05](05-oppskriftsaggregering.md) | Retter | `*-recipe@1.0.0` | Dimensjonsspesifikk aggregering (masse vs. energi vs. komposisjon) |
-| [06](06-hedonisme.md) | Hedonisme | – | **FORKASTET (ADR 0036):** smak dekkes av brukervurderinger, ikke beregnet skår |
+| # | Dimensjon | Målversjon | Status | Kjerne |
+| --- | --- | --- | --- | --- |
+| [01](01-helse.md) | Helse | `health@1.0.0` | ✅ Implementert (ADR 0032) | 5 delskårer; ultraprosessering som modererende faktor |
+| [02](02-miljo.md) | Miljø | `environment@1.0.0` | ✅ Implementert (ADR 0033) | 7 LCA-/kontekstindikatorer; scenarioer ved ukjent opprinnelse |
+| [03](03-dyrevelferd.md) | Dyrevelferd | `welfare@1.0.0` | ✅ Implementert (ADR 0034) | Welfare Quality + norsk lov; streng modell for oppdrettsfisk |
+| [04](04-etikk.md) | Etikk | `ethics@1.0.0` | ✅ Implementert (ADR 0035) | Vektet geometrisk middel med veto-regler |
+| [05](05-oppskriftsaggregering.md) | Retter | `*-recipe@1.0.0` | ✅ Implementert (ADR 0037) | Dimensjonsspesifikk aggregering, publisert per 100 g |
+| [06](06-hedonisme.md) | Hedonisme | – | ❌ Forkastet (ADR 0036) | Smak dekkes av brukervurderinger, ikke beregnet skår |
+| [07](07-velferdsrubrikk.md) | Velferdsrubrikk | `welfare-rubric@0.1.0` | 🟡 Venter på godkjenning | Avbildning av rådata (dødelighet/velferdshendelser) → `wq_*`-delskårer |
 
 ## Samlet beslutningsliste (kort)
 
-Disse må avgjøres før implementering (detaljer i hvert dokument):
-
-1. **Helse:** Godkjenne de fem delskårene og vektene (30/25/15/10/20)? Hvor hardt skal
-   ultraprosessering og antinæringsstoffer veie?
-2. **Miljø:** Godkjenne de sju indikatorene og vektene? Hvordan håndtere ukjent opprinnelse (scenarioer)?
-3. **Dyrevelferd:** Godkjenne Welfare Quality-strukturen og den strenge oppdrettsfisk-modellen?
-4. **Etikk:** Godkjenne geometrisk middel + veto-tersklene (dyrevelferd < 20 → cap 25; miljø < 15 → cap 30)?
-5. **Datakilder:** Hvilke konkrete kilder skal inn i allowlisten per dimensjon (Matvaretabellen, NNR 2023,
-   USDA FDC, Poore & Nemecek, Mattilsynet, Veterinærinstituttet …)?
-6. **Hedonisme:** AVGJORT – skal ikke skåres; dimensjonen er fjernet (ADR 0036) og smak dekkes
-   av fremtidige brukervurderinger (kun registrerte brukere, én vurdering per bruker per oppskrift).
+1–4. **Helse / miljø / dyrevelferd / etikk:** ✅ avgjort og implementert (ADR 0032–0035).
+5. **Oppskriftsaggregering:** ✅ avgjort og implementert – per 100 g, fra grunndata (ADR 0037).
+6. **Hedonisme:** ✅ avgjort – fjernet (ADR 0036); smak dekkes av brukervurderinger.
+7. **Datakilder:** delvis avgjort – Matvaretabellen (`nutrition`), Poore & Nemecek (`environment`)
+   og Veterinærinstituttet (`animal_welfare`) er godkjent; Mattilsynets åpne data avventer
+   endepunkt/lisens. Se `docs/source-policy/`.
+8. **Velferdsrubrikk (NY, åpen):** Hvordan skal rådata (dødelighet, lus, avlusing, slaktemetode)
+   avbildes til `wq_*`-delskårene i `[0,100]`? Se forslag 07.
