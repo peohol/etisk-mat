@@ -75,6 +75,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Landdyr-velferd: verpehøne/egg fra Animalia (ADR 0041):** Animalia «Kjøttets tilstand»
+      godkjent som animal_welfare-kilde (åtte godkjente kilder totalt). Ny rubrikk
+      welfare-rubric-hen@0.1.0 avbilder norske velferdsfakta (bur-forbud 2012, DVP verpehøns,
+      fjørfehelse) til wq_*; egg får reell, kildebelagt velferdsskår (mater etikk). Konservativ/
+      kvalitativt forankret (Animalia beregner ikke verpehøne-dødelighet). Gjenstår: storfe/gris/
+      fjørfe-rubrikker når slike ingredienser legges inn; hannkyllingdestruksjon i etikklaget.
 - [x] **Miljø: knapphetsvektet vann (ADR 0040):** ny enhet l_water_scarcity; vann-delskåren
       foretrekker P&N stress-weighted water over rå-volum-proxyen (proxy-forbehold vises bare ved
       fallback). Verifiserte P&N-tall importert. Gjenstår: biodiversitet/avskoging (DeDuCE), pesticider,

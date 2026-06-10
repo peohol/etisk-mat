@@ -17,7 +17,7 @@ import {
   sourcedRecipeScores,
 } from "@/data/factual-nutrition";
 import {
-  exampleEnvironmentEvidenceByIngredientId,
+  exampleSourcedEvidenceByIngredientId,
   pooreNemecekSourceMeta,
 } from "@/data/sourced-impact";
 
@@ -153,8 +153,8 @@ function resolveExampleIngredients(
     if (!ingredient) {
       throw new Error(`Ukjent ingrediens i eksempeldata: ${recipeIngredient.ingredientId}`);
     }
-    // Kildebelagte miljøbevis (Poore & Nemecek) der vi har dem for ingrediensen; ellers tomt.
-    const evidence = exampleEnvironmentEvidenceByIngredientId.get(ingredient.id) ?? [];
+    // Kildebelagte bevis (P&N-miljø + Animalia-velferd for egg) der vi har dem; ellers tomt.
+    const evidence = exampleSourcedEvidenceByIngredientId.get(ingredient.id) ?? [];
     return { recipeIngredient, ingredient, evidence };
   });
 }

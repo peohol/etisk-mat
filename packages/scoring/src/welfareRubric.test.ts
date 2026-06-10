@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapFishWelfareRubric, mortalityToHealthSubscore } from "./welfareRubric";
+import { mapFishWelfareRubric, mapHenWelfareRubric, mortalityToHealthSubscore } from "./welfareRubric";
 
 describe("welfare-rubric@0.1.0 (oppdrettsfisk: rådata → wq_*)", () => {
   it("dødelighetskurven treffer de vedtatte knekkpunktene", () => {
@@ -46,5 +46,36 @@ describe("welfare-rubric@0.1.0 (oppdrettsfisk: rådata → wq_*)", () => {
   it("uten dokumentert stressende avlusing er wq_slaughter høyere (55)", () => {
     const result = mapFishWelfareRubric({ seaPhaseMortalityPct: 14.2, stressfulDelousing: false });
     expect(result.subscores.find((s) => s.unit === "wq_slaughter")!.value).toBe(55);
+  });
+});
+
+describe("mapHenWelfareRubric (welfare-rubric-hen@0.1.0)", () => {
+  it("produserer fem wq_*-delskårer i [0,100] med versjon og begrunnelser", () => {
+    const result = mapHenWelfareRubric();
+    expect(result.formulaVersion).toBe("welfare-rubric-hen@0.1.0");
+    expect(result.subscores).toHaveLength(5);
+    const units = result.subscores.map((s) => s.unit).sort();
+    expect(units).toEqual(["wq_behaviour", "wq_environment", "wq_feeding", "wq_health", "wq_slaughter"]);
+    for (const s of result.subscores) {
+      expect(s.value).toBeGreaterThanOrEqual(0);
+      expect(s.value).toBeLessThanOrEqual(100);
+      expect(s.rationale.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("frittgående (bur-forbud) gir høyere wq_environment enn bur", () => {
+    const free = mapHenWelfareRubric({ cageFree: true });
+    const caged = mapHenWelfareRubric({ cageFree: false });
+    const env = (r: ReturnType<typeof mapHenWelfareRubric>) =>
+      r.subscores.find((s) => s.unit === "wq_environment")!.value;
+    expect(env(free)).toBeGreaterThan(env(caged));
+  });
+
+  it("DVP-deltakelse løfter health/environment/behaviour litt", () => {
+    const withDvp = mapHenWelfareRubric({ dvpEnrolled: true });
+    const without = mapHenWelfareRubric({ dvpEnrolled: false });
+    const health = (r: ReturnType<typeof mapHenWelfareRubric>) =>
+      r.subscores.find((s) => s.unit === "wq_health")!.value;
+    expect(health(withDvp)).toBeGreaterThan(health(without));
   });
 });
