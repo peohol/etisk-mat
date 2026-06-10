@@ -61,14 +61,26 @@ export interface PublicationGateInput {
  * med alle blokkere samlet (ikke bare den første), slik at det er tydelig hva som må rettes.
  */
 export function evaluatePublication(input: PublicationGateInput): PublicationDecision {
-  const minConfidence = input.minConfidence ?? MIN_PUBLISH_CONFIDENCE;
   const blockers: string[] = [];
   const notes: string[] = [];
 
+  // Validér tall ved runtime: PublicationGateInput er bare et TS-grensesnitt, så en kaller kan sende
+  // ugyldige verdier (NaN eller prosent-skala som 80). Gaten skal feile trygt (hold) på slikt.
+  const confidenceCheck = Confidence.safeParse(input.confidence);
+  const thresholdCheck = Confidence.safeParse(input.minConfidence ?? MIN_PUBLISH_CONFIDENCE);
+  const minConfidence = thresholdCheck.success ? thresholdCheck.data : MIN_PUBLISH_CONFIDENCE;
+  if (!thresholdCheck.success) {
+    notes.push(
+      `Ugyldig minConfidence oppgitt; bruker standard ${MIN_PUBLISH_CONFIDENCE} i stedet.`,
+    );
+  }
+
   if (!input.hasSource) blockers.push("Mangler kilde (provenance).");
   if (input.isExampleData) blockers.push("Eksempeldata kan ikke publiseres.");
-  if (input.confidence < minConfidence) {
-    blockers.push(`Confidence ${input.confidence} er under terskelen ${minConfidence}.`);
+  if (!confidenceCheck.success) {
+    blockers.push("Ugyldig confidence-verdi (må være et tall i [0, 1]).");
+  } else if (confidenceCheck.data < minConfidence) {
+    blockers.push(`Confidence ${confidenceCheck.data} er under terskelen ${minConfidence}.`);
   }
   if (input.skepticStatus === "fail") {
     blockers.push("Skeptiker-agenten ga status 'fail'.");
