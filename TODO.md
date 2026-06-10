@@ -58,6 +58,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Skåringsmetodikk dokumentert som forslag** (`docs/scoring/proposals/`): helse, miljø,
       dyrevelferd, etikk, oppskriftsaggregering, hedonisme – med vekter, kildehierarki og åpne
       beslutninger til repo-eier.
+- [x] **`health@1.0.0` i bruk på ingrediensdetaljsiden:** live-detaljlaget bygger validerte
+      `EvidenceItem` (rader + kilde-snapshots) og beregner helseskåren server-side; siden viser
+      skår, konfidens, delskårer (med vekt og manglende-data-merking) og forbehold. Bevis uten
+      oppløselig kilde-snapshot brukes ikke (provenance-krav); ingrediens uten helsebevis viser
+      «ikke vurdert» i stedet for gulv-skår.
 - [x] **Nytelse/hedonisme fjernet som skåringsdimensjon (ADR 0036):** repo-eiers beslutning – smak
       er subjektivt og skal dekkes av brukervurderinger, ikke en beregnet skår. Fjernet fra domenet
       (`ScoreDimension`), skåringspakken, UI, web-tekster og DB-constraintene. Fremtidig

@@ -6,12 +6,15 @@
 // Når miljøvariablene ikke er satt (lokalt/CI uten secrets) returneres `not_configured` slik at siden
 // viser en tydelig melding i stedet for å feile. Reelle feil fanges og logges KUN server-side.
 
-import type { Ingredient } from "@etisk-mat/domain";
+import type { Ingredient, Score } from "@etisk-mat/domain";
 import {
   createSupabaseEvidenceItemStore,
   createSupabaseServerClient,
+  fromEvidenceItemRow,
   SupabaseIngredientRepository,
+  SupabaseSourceSnapshotRepository,
 } from "@etisk-mat/repository";
+import { healthScoreV1 } from "@etisk-mat/scoring";
 
 /** Næringstall per 100 g for én ingrediens, nøklet på `EvidenceValueUnit` (f.eks. `g_protein`). */
 export type NutritionPer100g = Partial<Record<string, number>>;
@@ -76,6 +79,11 @@ export interface LiveIngredientDetail {
   ingredient: Ingredient;
   /** Per-100g `health`-bevis for ingrediensen, i visningsrekkefølge. */
   evidence: NutritionEvidenceDetail[];
+  /**
+   * Helseskår (`health@1.0.0`) beregnet server-side fra bevisene over. `null` når ingrediensen
+   * ikke har helsebevis (da vises «ikke vurdert» i stedet for en intetsigende gulv-skår).
+   */
+  healthScore: Score | null;
 }
 
 export type LiveIngredientDetailResult =
@@ -139,7 +147,32 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
       }))
       .sort((a, b) => orderIndex(a.valueUnit) - orderIndex(b.valueUnit));
 
-    return { status: "ok", detail: { ingredient, evidence } };
+    // Helseskår fra de samme bevisene: map rader -> validerte EvidenceItem (krever kilde-snapshot)
+    // og kjør den godkjente formelen. Kun når det finnes helsebevis; ellers null («ikke vurdert»).
+    let healthScore: Score | null = null;
+    const healthRows = rows.filter(
+      (row) =>
+        row.subject_type === "ingredient" &&
+        row.subject_id === ingredient.id &&
+        row.dimension === "health",
+    );
+    if (healthRows.length > 0) {
+      const snapshots = await SupabaseSourceSnapshotRepository.fromSupabaseClient(client).list();
+      const snapshotById = new Map(snapshots.map((snapshot) => [snapshot.id, snapshot]));
+      const items = healthRows.flatMap((row) => {
+        const source = snapshotById.get(row.source_snapshot_id);
+        // Bevis uten oppløselig kilde-snapshot brukes ikke i skåring (provenance-krav).
+        return source ? [fromEvidenceItemRow(row, source)] : [];
+      });
+      if (items.length > 0) {
+        const computed = healthScoreV1({ ingredient, evidence: items });
+        // Vis kun når formelen faktisk BRUKTE bevis. Bevis i enheter formelen ikke forstår
+        // (f.eks. kun kcal/fett/karbohydrat) gir ellers en misvisende gulv-skår.
+        healthScore = computed.explanation.evidenceIds.length > 0 ? computed : null;
+      }
+    }
+
+    return { status: "ok", detail: { ingredient, evidence, healthScore } };
   } catch (error) {
     console.error("Feil ved henting av ingrediensdetalj fra Supabase:", error);
     return { status: "error" };
