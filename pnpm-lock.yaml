@@ -107,6 +107,22 @@ importers:
         specifier: ^5.7.2
         version: 5.9.3
 
+  packages/agents:
+    dependencies:
+      '@etisk-mat/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@etisk-mat/validation':
+        specifier: workspace:*
+        version: link:../validation
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
   packages/domain:
     dependencies:
       zod:

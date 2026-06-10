@@ -439,7 +439,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 
 ### Plattform
 - [ ] Koble til Supabase/Postgres (env via `.env`, aldri i repo) – se Fase 8B.
-- [ ] Sett opp Inngest-workflows i `apps/worker` (standardize, build-ingredient, score).
+- [~] **Frakoblet agent-kjøringslag (`@etisk-mat/agents`, ADR 0030):** `ModelClient`-port + `runAgent`
+      som validerer modell-output mot domeneskjema og pakker det i en `ProvenanceRun` (succeeded/
+      needs_review/failed). Frakoblet stub + fulle tester. **Gjenstår (krever repo-eier):** velg
+      modellleverandør + legg inn API-nøkkel (`.env`), confidence-rubrikk + retry/kritikk som ADR,
+      og en ekte adapter i `apps/worker`.
+- [ ] Sett opp Inngest-workflows i `apps/worker` (standardize, build-ingredient, score) – kan nå bygge
+      på `runAgent` når leverandør-adapteren er på plass.
 - [ ] Legg til `.env.example` når miljøvariabler trengs.
 - [ ] Deploy-oppsett (Vercel).
 
