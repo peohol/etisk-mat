@@ -58,6 +58,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Skåringsmetodikk dokumentert som forslag** (`docs/scoring/proposals/`): helse, miljø,
       dyrevelferd, etikk, oppskriftsaggregering, hedonisme – med vekter, kildehierarki og åpne
       beslutninger til repo-eier.
+- [ ] **Velferdsrubrikk `welfare-rubric@0.1.0` (venter på godkjenning):** forslag 07 formaliserer
+      avbildningen rådata (dødelighet/lus/avlusing/slakt) → `wq_*`-delskårer, som i dag gjøres
+      provisorisk/konservativt i importlaget. Etter godkjenning: ren avbildningsfunksjon i scoring +
+      egne bevistyper for rådataene, så importlaget slutter å hardkode `wq_*`.
 - [x] **Kildebelagt miljø-/velferdsimport (lite utvalg):** `apps/web/src/data/sourced-impact.ts`
       importerer Poore & Nemecek-miljøtall (kg_co2e/m2_land per kg) for demo-ingrediensene +
       oppdrettslaks, og Fiskehelserapport-baserte wq_*-velferdsdelskårer for oppdrettslaks – som
