@@ -448,7 +448,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       har nå ekte, komponerbare `standardizeRecipe(input, client)` og `buildIngredient(input, client)` som
       bygger prompten (`@etisk-mat/prompts`), kjører den gjennom `runAgent` og validerer mot
       `Recipe`/`Ingredient` → `ProvenanceRun`. Tar en injisert `ModelClient` (stub i test), gjør ingen
-      nettverkskall, lagrer ingenting. Gjenstår: kanoniserings-/skeptiker-/fag-/publiseringsagentene,
+      nettverkskall, lagrer ingenting.
+- [~] **Kanoniserings-agent (frakoblet, ADR 0030):** `IngredientCanonicalization`-skjema (domene) med
+      avgjørelse `match_existing`/`create_new`/`needs_review`, alias-/kategoriforslag og en terskel
+      (`MIN_MERGE_CONFIDENCE`) som håndhever «ingen aggressiv merge». Prompt
+      (`ingredient-canonicalization@0.1.0`) + `canonicalizeIngredient(input, client)`-workflow på samme
+      frakoblede mønster. Gjenstår: skeptiker-/fag-/publiseringsagentene,
       `score`-workflowen (blokkert på skåringsmetodikk-beslutninger), ekte leverandør-adapter, Inngest-trigger.
 - [ ] Sett opp Inngest-trigger i `apps/worker` (kobler arrangementer til `standardizeRecipe` m.fl.).
 - [ ] Legg til `.env.example` når miljøvariabler trengs.

@@ -1,6 +1,7 @@
 import type { PlannedWorkflow } from "./types";
 import { standardizeRecipeWorkflow } from "./standardizeRecipe";
 import { buildIngredientWorkflow } from "./buildIngredient";
+import { canonicalizeIngredientWorkflow } from "./canonicalizeIngredient";
 import { scoreRecipeWorkflow } from "./scoreRecipe";
 
 export type { PlannedWorkflow } from "./types";
@@ -17,8 +18,15 @@ export type {
   BuildIngredientOptions,
 } from "./buildIngredient";
 
+export { canonicalizeIngredient } from "./canonicalizeIngredient";
+export type {
+  CanonicalizeIngredientInput,
+  CanonicalizeIngredientOptions,
+} from "./canonicalizeIngredient";
+
 export const workflows: PlannedWorkflow[] = [
   standardizeRecipeWorkflow,
   buildIngredientWorkflow,
+  canonicalizeIngredientWorkflow,
   scoreRecipeWorkflow,
 ];

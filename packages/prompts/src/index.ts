@@ -11,6 +11,12 @@ export type { RecipeStandardizationContext } from "./recipeStandardization";
 export { ingredientExtractionPrompt } from "./ingredientExtraction";
 export type { IngredientExtractionContext } from "./ingredientExtraction";
 
+export { ingredientCanonicalizationPrompt } from "./ingredientCanonicalization";
+export type {
+  IngredientCanonicalizationContext,
+  CanonicalIngredientCandidate,
+} from "./ingredientCanonicalization";
+
 export { evidenceGatheringPrompt } from "./evidenceGathering";
 export type { EvidenceGatheringContext } from "./evidenceGathering";
 
