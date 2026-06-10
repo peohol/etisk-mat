@@ -1,6 +1,6 @@
 import { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import type { SourceMetadata } from "@etisk-mat/domain";
-import { mapFishWelfareRubric } from "@etisk-mat/scoring";
+import { mapFishWelfareRubric, mapHenWelfareRubric } from "@etisk-mat/scoring";
 
 // Lite, KILDEBELAGT utvalg av miljø- (Poore & Nemecek 2018) og dyrevelferdstall
 // (Veterinærinstituttets Fiskehelserapport 2025). Kildene er menneskelig godkjent (se
@@ -197,3 +197,61 @@ export const fiskehelseWelfareEvidence: EvidenceItem[] = welfareRubric.subscores
     notes: WELFARE_NOTE,
   }),
 );
+
+/** Felles kildemetadata for Animalia «Kjøttets tilstand» (peker på den godkjente SourceRecord-en). */
+function animaliaSource(id: string): SourceMetadata {
+  return {
+    id,
+    sourceRecordId: "src-animalia-kjottets-tilstand",
+    sourceType: "scientific_publication",
+    title: "Animalia – Kjøttets tilstand 2025",
+    url: "https://www.animalia.no/no/dyr/kjottets-tilstand/",
+    publishedAt: "2025-10-01",
+    retrievedAt: TS,
+    retrievalMethod: "manual",
+    sourceVersion: "Kjøttets tilstand 2025, kap. 1.4/2.4/3 (verpehøns)",
+    reliabilityTier: "high",
+    license: "Faktatall (velferdsindikatorer) gjengitt med sporbar sitering (rapport + årgang + kapittel).",
+  };
+}
+
+// Verpehøne-velferd via rubrikken welfare-rubric-hen@0.1.0 (ADR 0041). Forankret på verifiserbare
+// norske velferdsfakta fra Animalia 2025: forbud mot tradisjonelle bur (fra 2012) → frittgående/
+// miljøinnredning; DVP verpehøns fra 2020; svært god fjørfehelse med lavt legemiddelforbruk. Animalia
+// beregner IKKE verpehøne-dødelighet (16–71 uker), så wq_health er kvalitativt forankret. Konservativ,
+// foreløpig rubrikk → moderat confidence.
+const henWelfareRubric = mapHenWelfareRubric({ cageFree: true, dvpEnrolled: true });
+const HEN_WELFARE_NOTE =
+  `Avbildet med ${henWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» ` +
+  "(bur-forbud, DVP verpehøns, fjørfehelse). Kvalitativt forankret/konservativ; tidlig rubrikk.";
+
+/** Dyrevelferdsbevis (wq_*, [0,100]) for egg/verpehøns – fra welfare-rubric-hen@0.1.0. */
+export const animaliaHenWelfareEvidence: EvidenceItem[] = henWelfareRubric.subscores.map((row) =>
+  EvidenceItem.parse({
+    id: `ev-animalia-egg-${row.unit}`,
+    subjectType: "ingredient",
+    subjectId: "ing-egg",
+    claim: `Egg (verpehøns) ${row.unit} = ${row.value}/100: ${row.rationale} (Animalia 2025)`,
+    dimension: "welfare",
+    value: row.value,
+    valueUnit: row.unit,
+    valueBasis: "absolute",
+    source: animaliaSource(`srcm-animalia-egg-${row.unit}`),
+    confidence: 0.35,
+    retrievedAt: TS,
+    notes: HEN_WELFARE_NOTE,
+  }),
+);
+
+/**
+ * Alle kildebelagte eksempel-bevis per ingrediens-id (miljø + dyrevelferd), for eksempel-oppskriftene.
+ * Slår sammen P&N-miljøbevis og Animalia-velferdsbevis (egg) per ingrediens.
+ */
+export const exampleSourcedEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = (() => {
+  const map = new Map<string, EvidenceItem[]>();
+  for (const [id, evidence] of exampleEnvironmentEvidenceByIngredientId) {
+    map.set(id, [...evidence]);
+  }
+  map.set("ing-egg", [...(map.get("ing-egg") ?? []), ...animaliaHenWelfareEvidence]);
+  return map;
+})();

@@ -41,14 +41,14 @@ export default function AdminSourcesPage() {
 
       <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
         <p className="font-semibold">
-          Sju reelle kilder er godkjent – hver kun for sin dimensjon.
+          Åtte reelle kilder er godkjent – hver kun for sin dimensjon.
         </p>
         <p className="mt-1">
           Menneskelig godkjent (<code>approved</code> + <code>allowedUse = full</code>):{" "}
           <strong>Matvaretabellen</strong> &amp; <strong>Fineli</strong> (<code>nutrition</code>),{" "}
           <strong>Poore &amp; Nemecek 2018</strong>, <strong>AGRIBALYSE</strong> &amp;{" "}
           <strong>DeDuCE</strong> (<code>environment</code>),{" "}
-          <strong>Veterinærinstituttets Fiskehelserapport</strong> (<code>animal_welfare</code>) og{" "}
+          <strong>Veterinærinstituttets Fiskehelserapport</strong> &amp; <strong>Animalia (Kjøttets tilstand)</strong> (<code>animal_welfare</code>) og{" "}
           <strong>NNR 2023-bakgrunnsartikler</strong> (<code>scoring_methodology</code>). Godkjenningen
           er avgrenset per dimensjon. <strong>Ikke-kommersielle</strong> kilder (GBD/IHME, PhyFoodComp)
           er <code>restricted</code> – kun metode-/valideringsreferanse, ikke innebygd data. Øvrige

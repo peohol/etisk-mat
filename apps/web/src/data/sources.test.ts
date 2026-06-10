@@ -141,6 +141,15 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(publishable("src-veterinaerinstituttet-fiskehelse", "environment")).toBe(false);
   });
 
+  it("Animalia er approved + full for animal_welfare (landdyr-velferd)", () => {
+    const a = rec("src-animalia-kjottets-tilstand");
+    expect(a.approvalStatus).toBe("approved");
+    expect(a.allowedUse).toBe("full");
+    expect(a.allowedForDimensions).toEqual(["animal_welfare"]);
+    expect(publishable("src-animalia-kjottets-tilstand", "animal_welfare")).toBe(true);
+    expect(publishable("src-animalia-kjottets-tilstand", "nutrition")).toBe(false);
+  });
+
   it("Mattilsynet åpne data er fortsatt candidate (ikke publiserbar) til endepunkt/lisens er bekreftet", () => {
     expect(rec("src-mattilsynet-opendata").approvalStatus).toBe("candidate");
     expect(publishable("src-mattilsynet-opendata", "animal_welfare")).toBe(false);

@@ -16,11 +16,12 @@ export type { EnvironmentScoreV1Options } from "./environmentV1";
 export { welfareScoreV1, isWelfareApplicableCategory, WELFARE_CRITICAL_THRESHOLD } from "./welfareV1";
 export type { WelfareScoreV1Options, WelfareScoreV1Result } from "./welfareV1";
 export { ethicsScoreV1 } from "./ethicsV1";
-export { mapFishWelfareRubric, mortalityToHealthSubscore } from "./welfareRubric";
+export { mapFishWelfareRubric, mapHenWelfareRubric, mortalityToHealthSubscore } from "./welfareRubric";
 export type {
   FishWelfareRubricInput,
   FishWelfareRubricResult,
   FishWelfareRubricSubscore,
+  HenWelfareRubricInput,
   WqUnit,
 } from "./welfareRubric";
 export type { EthicsScoreV1Input, EthicsScoreV1Options, EthicsScoreV1Result } from "./ethicsV1";

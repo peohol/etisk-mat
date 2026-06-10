@@ -5,10 +5,10 @@ Denne policyen beskriver **hvordan** en kilde vurderes og besluttes brukt, og ut
 et menneske trygt kan avgjøre om en kilde kan brukes, og at status er synlig.
 
 > **Status i dette repoet:** Flyten finnes foreløpig som **fixture/admin-dev-visning**
-> (`/admin/sources`, data i `apps/web/src/data/sources.ts`). **Sju** reelle kilder er menneskelig
+> (`/admin/sources`, data i `apps/web/src/data/sources.ts`). **Åtte** reelle kilder er menneskelig
 > godkjent (`approved + full`), alle åpne + kommersielt trygge og dimensjons-avgrenset:
 > **Matvaretabellen** og **Fineli** (`nutrition`); **Poore & Nemecek 2018**, **AGRIBALYSE** og
-> **DeDuCE** (`environment`); **Veterinærinstituttets Fiskehelserapport** (`animal_welfare`); og
+> **DeDuCE** (`environment`); **Veterinærinstituttets Fiskehelserapport** og **Animalia (Kjøttets tilstand)** (`animal_welfare`); og
 > **NNR 2023-bakgrunnsartikler** (`scoring_methodology`). **Ikke-kommersielle** kilder (**GBD/IHME**,
 > **PhyFoodComp**) er `restricted` – kun metode-/valideringsreferanse, aldri innebygd data (appen kan
 > bli kommersiell). Øvrige reelle kilder (BarentsWatch, Open Food Facts, Mattilsynet-data m.fl.) er

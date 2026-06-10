@@ -1,7 +1,7 @@
 import { SourceRecord } from "@etisk-mat/domain";
 
 // VIKTIG: Dette er fixture-/dev-data for en admin/kildevurderingsflyt.
-// - Sju reelle approved-kilder etter menneskelig review (alle åpne + kommersielt trygge,
+// - Åtte reelle approved-kilder etter menneskelig review (alle åpne + kommersielt trygge,
 //   dimensjons-avgrenset): Matvaretabellen + Fineli (`nutrition`), Poore & Nemecek 2018 +
 //   AGRIBALYSE + DeDuCE (`environment`), Veterinærinstituttets Fiskehelserapport (`animal_welfare`),
 //   NNR 2023-bakgrunnsartikler (`scoring_methodology`).
@@ -169,6 +169,25 @@ const rawSourceRecords = [
     updateCadence: "periodic",
     notes:
       "Årlig fiskehelse-/velferdsrapport for norsk akvakultur (oppdrettsfisk). Sentral for den strenge fiskemodellen i welfare@1.0.0. Verdier transkriberes manuelt med presis sitering (rapport, årgang, side).",
+    createdAt: TS,
+    updatedAt: TS,
+  },
+  {
+    id: "src-animalia-kjottets-tilstand",
+    title: "Animalia – Kjøttets tilstand",  // siste utgave: 2025
+    sourceType: "scientific_publication",
+    publisher: "Animalia AS",
+    url: "https://www.animalia.no/no/dyr/kjottets-tilstand/",
+    license:
+      "Bransjens årlige statusrapport, åpent publisert. Faktatall (dyrevelferdsindikatorer, dødelighet/avgang, bedøvingsmetoder) gjengis med eksplisitt og sporbar sitering (rapport + årgang + side/tabell). Godkjent av repo-eier 2026-06-10.",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["animal_welfare"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "periodic",
+    notes:
+      "Årlig velferds-/helsestatus for norsk husdyrhold (storfe, gris, fjørfe, egg). Grunnlag for landdyr-velferdsrubrikker i welfare@1.0.0. Verdier transkriberes manuelt med presis sitering.",
     createdAt: TS,
     updatedAt: TS,
   },
@@ -368,6 +387,7 @@ export const APPROVED_REAL_SOURCE_IDS = [
   "src-matvaretabellen",
   "src-poore-nemecek-2018",
   "src-veterinaerinstituttet-fiskehelse",
+  "src-animalia-kjottets-tilstand",
   "src-agribalyse",
   "src-nnr-2023",
   "src-deduce-deforestation",
@@ -570,6 +590,23 @@ export const sourceAssessments: SourceAssessment[] = [
     lastReviewedAt: "2026-06-10T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
     reviewDoc: "docs/source-policy/reviews/veterinaerinstituttet-fiskehelse.md",
+  },
+  {
+    sourceRecordId: "src-animalia-kjottets-tilstand",
+    geographicRelevance: "Norge (landdyr: storfe, gris, fjørfe, egg)",
+    relevantDimensions: ["welfare"],
+    licenseNotes:
+      "Åpent publisert bransjerapport; faktatall gjengis med sporbar sitering (rapport + årgang + tabell). Godkjent av repo-eier 2026-06-10.",
+    qualityNotes: "Autoritativ norsk husdyrvelferds-/helsestatus; god dekning av norske driftsforhold.",
+    caveats: [
+      "Verdier transkriberes manuelt med presis sitering (rapport, årgang, tabell).",
+      "Mest kvalitative velferdsindikatorer; verpehøne-dødelighet beregnes ikke (rubrikken blir delvis sjablong).",
+      "Næringens egen rapport – tolkes med faglig skjønn, ikke ukritisk.",
+    ],
+    confidence: 0.6,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-10T00:00:00.000Z",
+    nextReviewDueAt: "2026-12-01",
   },
   {
     sourceRecordId: "src-mattilsynet-opendata",

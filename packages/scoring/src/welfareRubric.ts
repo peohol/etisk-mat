@@ -120,3 +120,72 @@ export function mapFishWelfareRubric(input: FishWelfareRubricInput): FishWelfare
 
   return { formulaVersion: FORMULA_VERSIONS.welfareRubric, subscores };
 }
+
+/**
+ * Velferdsrubrikk `welfare-rubric-hen@0.1.0` (verpehøns/egg) – forslag, ADR 0041.
+ *
+ * I motsetning til fisk har vi ikke en ren dødelighetsprosent å forankre `wq_health` på (Animalia
+ * «Kjøttets tilstand 2025» beregner ikke verpehøne-dødelighet 16–71 uker). Rubrikken forankres derfor
+ * på verifiserbare KVALITATIVE norske velferdsfakta:
+ *   - Forbud mot tradisjonelle bur (fra 2012) → frittgående/miljøinnredning (reelt velferdsløft).
+ *   - Dyrevelferdsprogram for verpehøns (fra 2020): veterinæravtale + besøk per innsett.
+ *   - Svært god fjørfehelse med lavt legemiddelforbruk og lav sykdomsforekomst.
+ * Verdiene er konservative sjablonger (som fiskerubrikkens ikke-dødelighetsdelskårer) og kan
+ * kalibreres uten å endre `welfare@1.0.0`. Hannkyllingdestruksjon fanges IKKE av delskårene og må
+ * adresseres i etikk-/forbeholdslaget senere.
+ */
+export interface HenWelfareRubricInput {
+  /** Bur-forbud i kraft → frittgående/miljøinnredning. Default `true` (Norge fra 2012). */
+  cageFree?: boolean;
+  /** Med i dyrevelferdsprogram for verpehøns. Default `true` (Norge fra 2020). */
+  dvpEnrolled?: boolean;
+}
+
+/** Sjablonger for norsk eggproduksjon (vedtas/kalibreres i review; ADR 0041). */
+const HEN_CAGEFREE_ENVIRONMENT = 65; // frittgående/miljøinnredning etter bur-forbud
+const HEN_CAGED_ENVIRONMENT = 30; // bur (ikke tillatt i Norge; fallback for sammenligning)
+const HEN_HEALTH = 60; // svært god fjørfehelse, lavt legemiddelforbruk (ingen mortalitetstall)
+const HEN_BEHAVIOUR_CAGEFREE = 55; // vagle/reir/sandbad innendørs
+const HEN_BEHAVIOUR_CAGED = 30;
+const HEN_SLAUGHTER = 50; // avliving ved endt verpeperiode; hannkyllingdestruksjon trekker ned
+const HEN_FEEDING = 60; // fôring i hovedsak ivaretatt
+const HEN_DVP_BONUS = 5; // systematisk velferdsarbeid via DVP
+
+/** Beregner de fem `wq_*`-delskårene for verpehøns fra norske velferdsfakta. Ren funksjon. */
+export function mapHenWelfareRubric(input: HenWelfareRubricInput = {}): FishWelfareRubricResult {
+  const cageFree = input.cageFree ?? true;
+  const dvpEnrolled = input.dvpEnrolled ?? true;
+  const dvp = dvpEnrolled ? HEN_DVP_BONUS : 0;
+
+  const subscores: FishWelfareRubricSubscore[] = [
+    {
+      unit: "wq_environment",
+      value: clamp((cageFree ? HEN_CAGEFREE_ENVIRONMENT : HEN_CAGED_ENVIRONMENT) + dvp, 0, 100),
+      rationale: cageFree
+        ? "Bur-forbud (2012) → frittgående/miljøinnredning (kildebelagt velferdsløft)"
+        : "Bur (ikke tillatt i Norge)",
+    },
+    {
+      unit: "wq_health",
+      value: clamp(HEN_HEALTH + dvp, 0, 100),
+      rationale: "Svært god norsk fjørfehelse, lavt legemiddelforbruk (kvalitativt; ingen mortalitetstall)",
+    },
+    {
+      unit: "wq_behaviour",
+      value: clamp((cageFree ? HEN_BEHAVIOUR_CAGEFREE : HEN_BEHAVIOUR_CAGED) + dvp, 0, 100),
+      rationale: cageFree ? "Vagle/reir/sandbad innendørs (sjablong)" : "Begrenset atferd i bur (sjablong)",
+    },
+    {
+      unit: "wq_slaughter",
+      value: clamp(HEN_SLAUGHTER, 0, 100),
+      rationale: "Avliving ved endt verpeperiode; hannkyllingdestruksjon ikke fanget (sjablong)",
+    },
+    {
+      unit: "wq_feeding",
+      value: clamp(HEN_FEEDING, 0, 100),
+      rationale: "Fôring i hovedsak ivaretatt (sjablong)",
+    },
+  ];
+
+  return { formulaVersion: FORMULA_VERSIONS.welfareRubricHen, subscores };
+}
