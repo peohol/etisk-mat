@@ -40,13 +40,19 @@ export default function AdminSourcesPage() {
       </header>
 
       <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-        <p className="font-semibold">Kun Matvaretabellen er godkjent – og bare for nutrition.</p>
+        <p className="font-semibold">
+          Tre reelle kilder er godkjent – hver kun for sin dimensjon.
+        </p>
         <p className="mt-1">
-          Matvaretabellen er menneskelig godkjent som ernæringskilde (<code>approved</code> +{" "}
-          <code>allowedUse = full</code>, kun <code>nutrition</code>). Øvrige reelle kilder er{" "}
-          <strong>ikke</strong> godkjent for publiserbare faktapaneler eller skårer. Publiserbar (full)
-          bruk krever <code>approved</code> + <code>allowedUse = full</code> og er en menneskelig
-          beslutning. «TEST ONLY»-kilder er ikke reelle kilder. Se{" "}
+          Menneskelig godkjent (<code>approved</code> + <code>allowedUse = full</code>):{" "}
+          <strong>Matvaretabellen</strong> (<code>nutrition</code>),{" "}
+          <strong>Poore &amp; Nemecek 2018</strong> (<code>environment</code>) og{" "}
+          <strong>Veterinærinstituttets Fiskehelserapport</strong> (<code>animal_welfare</code>).
+          Godkjenningen er avgrenset per dimensjon, så en kilde er ikke publiserbar for andre
+          dimensjoner. Øvrige reelle kilder (inkl. Mattilsynets åpne data) er <strong>ikke</strong>{" "}
+          godkjent ennå. Publiserbar (full) bruk krever <code>approved</code> +{" "}
+          <code>allowedUse = full</code> for den aktuelle dimensjonen og er en menneskelig beslutning.
+          «TEST ONLY»-kilder er ikke reelle kilder. Se{" "}
           <code>docs/source-policy/source-approval-policy.md</code>.
         </p>
       </div>

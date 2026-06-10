@@ -1,9 +1,11 @@
 import { SourceRecord } from "@etisk-mat/domain";
 
 // VIKTIG: Dette er fixture-/dev-data for en admin/kildevurderingsflyt.
-// - Matvaretabellen er den ENESTE reelle approved-kilden, og godkjenningen gjelder KUN `nutrition`
-//   (menneskelig review, se docs/source-policy/reviews/matvaretabellen.md). Alle andre reelle kilder
-//   er fortsatt `candidate`.
+// - Tre reelle approved-kilder etter menneskelig review (se docs/source-policy/reviews/):
+//   Matvaretabellen (`nutrition`), Poore & Nemecek 2018 (`environment`) og Veterinærinstituttets
+//   Fiskehelserapport (`animal_welfare`). Godkjenningen er dimensjons-avgrenset per kilde.
+// - Øvrige reelle kilder er fortsatt `candidate` (inkl. Mattilsynet åpne data – klarert i prinsippet,
+//   men konkret endepunkt/lisens må bekreftes ved en kontrollert henting som ikke gjøres i v1).
 // - Ingen live import, crawling eller eksterne API-kall skjer i denne filen. Den kontrollerte
 //   test-snapshoten fra Matvaretabellen ligger i apps/worker/src/import/matvaretabellen/ (egen PR),
 //   ikke her.
@@ -120,6 +122,62 @@ const rawSourceRecords = [
   },
   // ---- TEST ONLY-fixtures (IKKE reelle kilder) ----
   {
+    id: "src-poore-nemecek-2018",
+    title: "Poore & Nemecek (2018) – Reducing food's environmental impacts",
+    sourceType: "scientific_publication",
+    publisher: "Science (AAAS)",
+    url: "https://www.science.org/doi/10.1126/science.aaq0216",
+    license:
+      "Fagfellevurdert artikkel (Science 360:987–992, 2018; DOI 10.1126/science.aaq0216), åpent tilgjengelig. Numeriske LCA-faktatall brukes med eksplisitt kildehenvisning; faktaopplysninger er ikke opphavsrettsbeskyttet. Godkjent av repo-eier 2026-06-10.",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["environment"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "static",
+    notes:
+      "Global LCA-sammenstilling (~38 000 gårder, 5 sentrale indikatorer). Krever kildehenvisning til artikkelen. Verdier transkriberes manuelt fra artikkel/datasett – ingen API/crawling.",
+    createdAt: TS,
+    updatedAt: TS,
+  },
+  {
+    id: "src-veterinaerinstituttet-fiskehelse",
+    title: "Veterinærinstituttet – Fiskehelserapporten",
+    sourceType: "scientific_publication",
+    publisher: "Veterinærinstituttet",
+    url: "https://www.vetinst.no/rapporter-og-publikasjoner/rapporter/2025/fiskehelserapporten-2024",
+    license:
+      "Institusjonell overvåkingsrapport, åpent publisert. Faktatall (f.eks. dødelighet, velferdshendelser) gjengis med eksplisitt og sporbar kildehenvisning (rapport + årgang). Godkjent av repo-eier 2026-06-10.",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["animal_welfare"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "periodic",
+    notes:
+      "Årlig fiskehelse-/velferdsrapport for norsk akvakultur (oppdrettsfisk). Sentral for den strenge fiskemodellen i welfare@1.0.0. Verdier transkriberes manuelt med presis sitering (rapport, årgang, side).",
+    createdAt: TS,
+    updatedAt: TS,
+  },
+  {
+    id: "src-mattilsynet-opendata",
+    title: "Mattilsynet – åpne data/API-er",
+    sourceType: "database",
+    publisher: "Mattilsynet",
+    url: "https://www.mattilsynet.no/om-mattilsynet/apne-data",
+    reliabilityTier: "high",
+    approvalStatus: "candidate",
+    allowedUse: "unknown",
+    allowedForDimensions: ["animal_welfare"],
+    retrievalMethodsAllowed: ["api"],
+    updateCadence: "periodic",
+    notes:
+      "Repo-eier har gitt klarsignal til å bruke de ÅPNE (gratis) API-ene; eventuelle betalte API-er utsettes. Gjenstår før godkjenning: identifisere konkret åpent endepunkt og bekrefte lisensen (typisk NLOD/CC BY for norske offentlige data). Ingen live henting i v1.",
+    createdAt: TS,
+    updatedAt: TS,
+  },
+  // ---- TEST ONLY-fixtures (IKKE reelle kilder) ----
+  {
     id: "src-test-approved",
     title: "TEST ONLY – Approved Source Fixture",
     sourceType: "other",
@@ -160,10 +218,18 @@ const rawSourceRecords = [
 ];
 
 /**
- * Validerte kilderegister-oppføringer (domenemodell). Matvaretabellen er eneste reelle approved-kilde
- * (kun `nutrition`); øvrige reelle kilder er `candidate`.
+ * Validerte kilderegister-oppføringer (domenemodell). Reelle approved-kilder: Matvaretabellen
+ * (`nutrition`), Poore & Nemecek 2018 (`environment`) og Veterinærinstituttets Fiskehelserapport
+ * (`animal_welfare`); øvrige reelle kilder er `candidate`.
  */
 export const sourceRecords: SourceRecord[] = rawSourceRecords.map((raw) => SourceRecord.parse(raw));
+
+/** Reelle, menneskelig godkjente kilder (id-er). Test-only-fixtures er holdt utenfor. */
+export const APPROVED_REAL_SOURCE_IDS = [
+  "src-matvaretabellen",
+  "src-poore-nemecek-2018",
+  "src-veterinaerinstituttet-fiskehelse",
+] as const;
 
 /**
  * Admin/dev-lagets vurderingsmetadata for en kilde. Dette er IKKE en domenemodell – det holder de
@@ -326,6 +392,64 @@ export const sourceAssessments: SourceAssessment[] = [
     nextReviewDueAt: "2026-12-01",
     whyNotApproved: PENDING_RIGHTS,
     whatIsMissing: RIGHTS_CHECKLIST,
+  },
+  {
+    sourceRecordId: "src-poore-nemecek-2018",
+    geographicRelevance: "Globalt (produsentvariasjon; norske forhold må vurderes per vare)",
+    relevantDimensions: ["environment"],
+    licenseNotes:
+      "Fagfellevurdert, åpent tilgjengelig artikkel; faktatall brukes med kildehenvisning. Godkjent av repo-eier 2026-06-10.",
+    qualityNotes: "Metodisk transparent global LCA-sammenstilling; mye brukt referanse.",
+    caveats: [
+      "Globale snitt med stor produsentvariasjon; norsk kontekst (produksjon/transport/sesong) må vurderes separat.",
+      "Verdier transkriberes manuelt med kildehenvisning – ingen API/crawling.",
+      "Krever attribution til artikkelen i brukerrettet tekst.",
+    ],
+    confidence: 0.8,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-10T00:00:00.000Z",
+    nextReviewDueAt: "2026-12-01",
+    reviewDoc: "docs/source-policy/reviews/poore-nemecek-2018.md",
+  },
+  {
+    sourceRecordId: "src-veterinaerinstituttet-fiskehelse",
+    geographicRelevance: "Norge (oppdrettsfisk)",
+    relevantDimensions: ["welfare"],
+    licenseNotes:
+      "Åpent publisert institusjonell rapport; faktatall gjengis med sporbar sitering (rapport + årgang). Godkjent av repo-eier 2026-06-10.",
+    qualityNotes: "Autoritativ norsk fiskehelse-/velferdsovervåking; høy faglig kvalitet.",
+    caveats: [
+      "Verdier transkriberes manuelt med presis sitering (rapport, årgang, side).",
+      "Aggregerte nasjonale tall; må oversettes til artsspesifikke velferdskriterier (wq_*) før scoring.",
+    ],
+    confidence: 0.8,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-10T00:00:00.000Z",
+    nextReviewDueAt: "2026-12-01",
+    reviewDoc: "docs/source-policy/reviews/veterinaerinstituttet-fiskehelse.md",
+  },
+  {
+    sourceRecordId: "src-mattilsynet-opendata",
+    geographicRelevance: "Norge",
+    relevantDimensions: ["welfare"],
+    licenseNotes:
+      "Repo-eier har godkjent bruk av de åpne API-ene; konkret endepunkt og lisens (NLOD/CC BY?) må bekreftes ved import. Betalte API-er utsatt.",
+    qualityNotes: "Offentlige tilsyns-/overvåkingsdata; potensielt sterkt velferdsgrunnlag.",
+    caveats: [
+      "Krever en live, kontrollert henting som ikke gjøres i v1.",
+      "Eksakt åpent endepunkt og dets lisens må fastslås før godkjenning.",
+    ],
+    confidence: 0.5,
+    reviewedBy: "Repo-eier (klarsignal til åpne API-er)",
+    lastReviewedAt: "2026-06-10T00:00:00.000Z",
+    nextReviewDueAt: "2026-12-01",
+    whyNotApproved:
+      "Åpne data er klarert i prinsippet, men konkret endepunkt + lisens er ikke fastslått (ingen live henting i v1).",
+    whatIsMissing: [
+      "Identifiser konkret åpent Mattilsynet-endepunkt (gratis)",
+      "Bekreft lisensen for det endepunktet (typisk NLOD/CC BY)",
+      "Sett allowedUse og godkjenn etter kontrollert prøvehenting",
+    ],
   },
   {
     sourceRecordId: "src-test-approved",

@@ -58,6 +58,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Skåringsmetodikk dokumentert som forslag** (`docs/scoring/proposals/`): helse, miljø,
       dyrevelferd, etikk, oppskriftsaggregering, hedonisme – med vekter, kildehierarki og åpne
       beslutninger til repo-eier.
+- [x] **Kildegodkjenning: miljø + dyrevelferd (repo-eier-beslutning):** Poore & Nemecek 2018
+      godkjent for `environment` (fagfellevurdert, åpent; faktatall med kildehenvisning) og
+      Veterinærinstituttets Fiskehelserapport for `animal_welfare` (publisert rapport, sporbar
+      sitering) – begge `approved + full`, dimensjons-avgrenset, med review-dokumenter. Mattilsynets
+      åpne API-er er klarert i prinsippet, men står som `candidate` til konkret endepunkt/lisens er
+      bekreftet (betalte API-er utsatt). Ingen live henting i v1. Gjenstår: manuell, kildebelagt
+      import av LCA-/velferdstall (egne `EvidenceItem` per `sourceRecordId`) – da lyser miljø-/
+      velferdsskårene opp i appen.
 - [x] **Pensjonert placeholder-/heuristikk-stakken i scoring:** fjernet `scoreRecipe`,
       `environment/welfare/ethics`-placeholderne, `health@0.2.0`, `health-recipe@0.2.1`,
       `makeExampleScore` og `EXAMPLE_COMPUTED_AT` (død kode etter web-migreringen). Dokumentasjonen
