@@ -41,7 +41,10 @@ og en delskår uten datagrunnlag (confidence 0) gir etikk-confidence 0 med tydel
 
 `ethicsScoreV1` henter **ingen** nye kilder og gjør ingen egne målinger. Inndata er ferdige
 `Score`-objekter (helse + miljø) og et `WelfareScoreV1Result` (skår eller `not_applicable`).
-Kontraktsbrudd (feil dimensjon/subjekt) kaster – det er programmeringsfeil, ikke datamangel.
+Kontraktsbrudd kaster – det er programmeringsfeil, ikke datamangel: feil dimensjon/subjekt, og
+`not_applicable` for en **animalsk** ingrediens (kategoriene kjøtt/fisk_skalldyr/egg/meieri). Det
+siste hindrer at en hoppet over/feilet velferdsskåring stille gir den mildere planteformelen og
+omgår velferds-cap og veto.
 `evidenceIds` er tom; bevisene ligger hos delskårene. `dataVersion = "ethics-composition@1.0.0"`.
 `isExampleData` smitter fra ingrediens eller delskårer.
 

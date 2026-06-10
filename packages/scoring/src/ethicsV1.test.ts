@@ -132,6 +132,13 @@ describe("ethicsScoreV1 (ethics@1.0.0)", () => {
     expect(result.score.explanation.caveats.some((c) => c.includes("confidence 0"))).toBe(true);
   });
 
+  it("kaster når animalsk ingrediens mangler dyrevelferdsskår (ingen stille planteformel)", () => {
+    expect(() => run(80, 60, NOT_APPLICABLE, { category: "kjøtt" })).toThrow(/dyrevelferdsskår/);
+    expect(() => run(80, 60, NOT_APPLICABLE, { category: "fisk_skalldyr" })).toThrow(
+      /dyrevelferdsskår/,
+    );
+  });
+
   it("kaster på kontraktsbrudd (feil dimensjon eller feil subjekt)", () => {
     expect(() =>
       ethicsScoreV1(
