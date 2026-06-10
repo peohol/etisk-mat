@@ -59,6 +59,13 @@ og samsvar mellom kilder:
 
 Placeholder-skårene i v1 ligger bevisst i nederste bånd (0.1).
 
+## Målmetodikk (forslag, ikke vedtatt)
+
+Den planlagte metodikken for reelle skårer (helse, miljø, dyrevelferd, etikk, oppskriftsaggregering,
+hedonisme) er beskrevet som **forslag til godkjenning** i [`proposals/`](proposals/README.md).
+Forslagene erstatter ikke dagens heuristikker før repo-eier har godkjent vekter og terskler; da skrives
+en ADR og en endelig `<dimensjon>-<versjon>.md`.
+
 ## Mengde, masse og tetthet
 
 Skåring som vekter etter masse trenger ingrediensmengder i gram. Visningsenheter omregnes til
