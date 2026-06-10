@@ -75,6 +75,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Kildegodkjenning runde 2 (ChatGPT-research + repo-eier-beslutning):** sju åpne, kommersielt
+      trygge kilder godkjent (`approved + full`, dimensjons-avgrenset): + AGRIBALYSE/DeDuCE (miljø),
+      Fineli (næring), NNR 2023-bakgrunnsartikler (metodikk) – i tillegg til Matvaretabellen/P&N/
+      Veterinærinstituttet fra runde 1. Ikke-kommersielle kilder (GBD/IHME, PhyFoodComp) registrert
+      som `restricted` (kun metode-/valideringsreferanse, ikke innebygd data – appen kan bli
+      kommersiell). BarentsWatch/Open Food Facts/Mattilsynet-pesticid som `candidate` (lisens/endepunkt
+      gjenstår). Gjenstår: manuell, kildebelagt import per dimensjon; bekrefte candidate-lisensene.
 - [x] **Kildegodkjenning: miljø + dyrevelferd (repo-eier-beslutning):** Poore & Nemecek 2018
       godkjent for `environment` (fagfellevurdert, åpent; faktatall med kildehenvisning) og
       Veterinærinstituttets Fiskehelserapport for `animal_welfare` (publisert rapport, sporbar

@@ -59,7 +59,9 @@ describe("kilde-fixtures validerer mot domeneskjemaet", () => {
         expect(approved.has(record.id)).toBe(true);
       }
       if (!assessment.testOnly && !approved.has(record.id)) {
-        expect(record.approvalStatus).toBe("candidate");
+        // Ikke-godkjente reelle kilder kan være candidate, restricted eller rejected – men aldri
+        // approved, og aldri publiserbare for full bruk.
+        expect(record.approvalStatus).not.toBe("approved");
         expect(isApprovedForFullUse(record)).toBe(false);
       }
     }
@@ -142,5 +144,21 @@ describe("admin-data er konsistent med domenemodellen", () => {
   it("Mattilsynet åpne data er fortsatt candidate (ikke publiserbar) til endepunkt/lisens er bekreftet", () => {
     expect(rec("src-mattilsynet-opendata").approvalStatus).toBe("candidate");
     expect(publishable("src-mattilsynet-opendata", "animal_welfare")).toBe(false);
+  });
+
+  it("nye åpne kilder er publiserbare for sin dimensjon (AGRIBALYSE/DeDuCE/Fineli/NNR)", () => {
+    expect(publishable("src-agribalyse", "environment")).toBe(true);
+    expect(publishable("src-deduce-deforestation", "environment")).toBe(true);
+    expect(publishable("src-fineli", "nutrition")).toBe(true);
+    expect(publishable("src-nnr-2023", "scoring_methodology")).toBe(true);
+    // ...men avgrenset: ikke publiserbar for feil dimensjon.
+    expect(publishable("src-fineli", "environment")).toBe(false);
+  });
+
+  it("ikke-kommersielle kilder (GBD/PhyFoodComp) er restricted og ikke publiserbare", () => {
+    for (const id of ["src-gbd-ihme", "src-phyfoodcomp"]) {
+      expect(rec(id).approvalStatus).toBe("restricted");
+      expect(publishable(id, "scoring_methodology")).toBe(false);
+    }
   });
 });
