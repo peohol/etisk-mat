@@ -89,6 +89,9 @@ begin
   if position('guided_step_generation' in v_run_type_check) = 0 then
     raise exception 'provenance_runs.run_type CHECK mangler guided_step_generation';
   end if;
+  if position('explanation_generation' in v_run_type_check) = 0 then
+    raise exception 'provenance_runs.run_type CHECK mangler explanation_generation';
+  end if;
 
   -- (8) ADR 0029: recipe_ingredients.canonical_quantity/-unit skal være nullable, med paringssjekk.
   if (select attnotnull from pg_attribute

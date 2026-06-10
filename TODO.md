@@ -464,6 +464,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       fra godkjente domener (subdomener støttet) og tillatte dimensjoner – agenten kan ikke utvide
       allowlisten («ingen fri crawling»). Prompt (`source-search@0.1.0`) + `searchSources(input, client)`-
       workflow (run-type `source_import`, steg `source_review`) som kjører agenten og håndhever allowlisten.
+- [~] **Forklarings-agent (frakoblet, ADR 0031):** `Explanation`-skjema (domene: `shortText` i klart
+      språk + `technicalText` + `caveats[]`), ny run-type `explanation_generation` (additiv migrasjon av
+      `provenance_runs.run_type`-CHECK, verifisert i `verify.sql`), prompt (`explanation-generation@0.1.0`,
+      forbyr nye vurderinger) og `generateExplanation(input, client)`-workflow. Produserer de to
+      forklaringene publiserings-gaten krever. Gjenstår: fagagentene/skåring (blokkert på
+      skåringsmetodikk-beslutninger), monitor-agent, ekte leverandør-adapter, Inngest-trigger.
 - [~] **Publiserings-gate (deterministisk):** `evaluatePublication(input)` + `PublicationDecision`-skjema
       (domene) – en DETERMINISTISK guardrail (ikke KI) som avgjør publish/hold ut fra de ikke-forhandlelige
       kravene: kilde (provenance), ikke eksempeldata, confidence over `MIN_PUBLISH_CONFIDENCE`, ingen åpne

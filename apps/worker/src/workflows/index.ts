@@ -4,6 +4,7 @@ import { standardizeRecipeWorkflow } from "./standardizeRecipe";
 import { buildIngredientWorkflow } from "./buildIngredient";
 import { canonicalizeIngredientWorkflow } from "./canonicalizeIngredient";
 import { skepticReviewWorkflow } from "./skepticReview";
+import { generateExplanationWorkflow } from "./generateExplanation";
 import { scoreRecipeWorkflow } from "./scoreRecipe";
 
 export type { PlannedWorkflow } from "./types";
@@ -39,11 +40,18 @@ export type {
   SkepticReviewOptions,
 } from "./skepticReview";
 
+export { generateExplanation } from "./generateExplanation";
+export type {
+  GenerateExplanationInput,
+  GenerateExplanationOptions,
+} from "./generateExplanation";
+
 export const workflows: PlannedWorkflow[] = [
   searchSourcesWorkflow,
   standardizeRecipeWorkflow,
   buildIngredientWorkflow,
   canonicalizeIngredientWorkflow,
   skepticReviewWorkflow,
+  generateExplanationWorkflow,
   scoreRecipeWorkflow,
 ];
