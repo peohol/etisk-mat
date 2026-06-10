@@ -468,8 +468,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       språk + `technicalText` + `caveats[]`), ny run-type `explanation_generation` (additiv migrasjon av
       `provenance_runs.run_type`-CHECK, verifisert i `verify.sql`), prompt (`explanation-generation@0.1.0`,
       forbyr nye vurderinger) og `generateExplanation(input, client)`-workflow. Produserer de to
-      forklaringene publiserings-gaten krever. Gjenstår: fagagentene/skåring (blokkert på
-      skåringsmetodikk-beslutninger), monitor-agent, ekte leverandør-adapter, Inngest-trigger.
+      forklaringene publiserings-gaten krever.
+- [~] **Monitor-agent (frakoblet, ADR 0030):** `MonitorReview`-skjema (domene: shouldReview,
+      triggerReason, newFindings[], likelyScoreImpact, diffSummary, recommendedNextStep, confidence;
+      konsistensregler + subjekt-binding), prompt (`monitor-review@0.1.0`, forbyr direkte
+      skåroppdatering og egen kildehenting) og `runMonitorReview(input, client)`-workflow (run-type
+      `evidence_review`, steg `source_review`). Produserer kun review-kandidater med diff. Gjenstår:
+      fagagentene/skåring (blokkert på skåringsmetodikk-beslutninger), ekte leverandør-adapter,
+      Inngest-trigger.
 - [~] **Publiserings-gate (deterministisk):** `evaluatePublication(input)` + `PublicationDecision`-skjema
       (domene) – en DETERMINISTISK guardrail (ikke KI) som avgjør publish/hold ut fra de ikke-forhandlelige
       kravene: kilde (provenance), ikke eksempeldata, confidence over `MIN_PUBLISH_CONFIDENCE`, ingen åpne
