@@ -87,6 +87,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@etisk-mat/agents':
+        specifier: workspace:*
+        version: link:../../packages/agents
       '@etisk-mat/domain':
         specifier: workspace:*
         version: link:../../packages/domain

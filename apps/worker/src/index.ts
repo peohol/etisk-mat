@@ -1,15 +1,19 @@
 /**
  * apps/worker – planlagt bakgrunnsprosessering (Inngest).
  *
- * I v1 er dette KUN en plassholder. Ingen tilkobling til Inngest, Supabase
- * eller andre eksterne tjenester er satt opp, og ingen nettverkskall gjøres.
- * Workflowene beskriver den planlagte flyten og kaster bevisst feil til de er
- * implementert.
+ * I v1 er Inngest-/Supabase-tilkoblingen IKKE satt opp, og ingen nettverkskall gjøres herfra.
+ * `standardizeRecipe` er likevel implementert som en frakoblet, komponerbar funksjon (prompt → runAgent
+ * → validert Recipe), som tar en injisert `ModelClient` (stub i test/lokal; ekte adapter senere).
+ * De øvrige workflowene er fortsatt plassholdere som kaster til de er implementert.
  */
 import { workflows } from "./workflows";
 
-export { workflows };
-export type { PlannedWorkflow } from "./workflows";
+export { workflows, standardizeRecipe } from "./workflows";
+export type {
+  PlannedWorkflow,
+  StandardizeRecipeInput,
+  StandardizeRecipeOptions,
+} from "./workflows";
 
 /** Returnerer navnene på de planlagte workflowene. */
 export function listPlannedWorkflows(): string[] {

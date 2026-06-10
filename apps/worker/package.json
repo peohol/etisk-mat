@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@etisk-mat/agents": "workspace:*",
     "@etisk-mat/domain": "workspace:*",
     "@etisk-mat/prompts": "workspace:*",
     "@etisk-mat/scoring": "workspace:*",
