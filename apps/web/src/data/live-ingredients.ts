@@ -165,7 +165,10 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
         return source ? [fromEvidenceItemRow(row, source)] : [];
       });
       if (items.length > 0) {
-        healthScore = healthScoreV1({ ingredient, evidence: items });
+        const computed = healthScoreV1({ ingredient, evidence: items });
+        // Vis kun når formelen faktisk BRUKTE bevis. Bevis i enheter formelen ikke forstår
+        // (f.eks. kun kcal/fett/karbohydrat) gir ellers en misvisende gulv-skår.
+        healthScore = computed.explanation.evidenceIds.length > 0 ? computed : null;
       }
     }
 
