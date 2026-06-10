@@ -76,37 +76,60 @@ const ENV_ROWS: EnvRow[] = [
   { ingredientId: "ing-oppdrettslaks", label: "Oppdrettsfisk (Fish, farmed)", kgCo2ePerKg: 13.63, m2LandPerKg: 8.41 },
 ];
 
-/** Miljøbevis (per kg) fra Poore & Nemecek for demo-ingrediensene + oppdrettslaks. */
-export const pooreNemecekEnvironmentEvidence: EvidenceItem[] = ENV_ROWS.flatMap((row) => [
-  EvidenceItem.parse({
-    id: `ev-pn-co2e-${row.ingredientId}`,
-    subjectType: "ingredient",
-    subjectId: row.ingredientId,
-    claim: `${row.label}: ${row.kgCo2ePerKg} kg CO2e per kg (Poore & Nemecek 2018, globalt snitt)`,
-    dimension: "environment",
-    value: row.kgCo2ePerKg,
-    valueUnit: "kg_co2e",
-    valueBasis: "per_kg",
-    source: pooreNemecekSource(`srcm-pn-co2e-${row.ingredientId}`),
-    confidence: 0.8,
-    retrievedAt: TS,
-    notes: VERIFY_ENV,
-  }),
-  EvidenceItem.parse({
-    id: `ev-pn-land-${row.ingredientId}`,
-    subjectType: "ingredient",
-    subjectId: row.ingredientId,
-    claim: `${row.label}: ${row.m2LandPerKg} m² land per kg/år (Poore & Nemecek 2018, globalt snitt)`,
-    dimension: "environment",
-    value: row.m2LandPerKg,
-    valueUnit: "m2_land",
-    valueBasis: "per_kg",
-    source: pooreNemecekSource(`srcm-pn-land-${row.ingredientId}`),
-    confidence: 0.8,
-    retrievedAt: TS,
-    notes: VERIFY_ENV,
-  }),
-]);
+/** Bygger klima- og arealbevis (per kg) for én ingrediens fra en P&N-rad. */
+function buildEnvironmentEvidence(row: EnvRow): EvidenceItem[] {
+  return [
+    EvidenceItem.parse({
+      id: `ev-pn-co2e-${row.ingredientId}`,
+      subjectType: "ingredient",
+      subjectId: row.ingredientId,
+      claim: `${row.label}: ${row.kgCo2ePerKg} kg CO2e per kg (Poore & Nemecek 2018, globalt snitt)`,
+      dimension: "environment",
+      value: row.kgCo2ePerKg,
+      valueUnit: "kg_co2e",
+      valueBasis: "per_kg",
+      source: pooreNemecekSource(`srcm-pn-co2e-${row.ingredientId}`),
+      confidence: 0.8,
+      retrievedAt: TS,
+      notes: VERIFY_ENV,
+    }),
+    EvidenceItem.parse({
+      id: `ev-pn-land-${row.ingredientId}`,
+      subjectType: "ingredient",
+      subjectId: row.ingredientId,
+      claim: `${row.label}: ${row.m2LandPerKg} m² land per kg/år (Poore & Nemecek 2018, globalt snitt)`,
+      dimension: "environment",
+      value: row.m2LandPerKg,
+      valueUnit: "m2_land",
+      valueBasis: "per_kg",
+      source: pooreNemecekSource(`srcm-pn-land-${row.ingredientId}`),
+      confidence: 0.8,
+      retrievedAt: TS,
+      notes: VERIFY_ENV,
+    }),
+  ];
+}
+
+/** Miljøbevis (per kg) fra Poore & Nemecek for demo-ingrediensene (Matvaretabellen-ids) + oppdrettslaks. */
+export const pooreNemecekEnvironmentEvidence: EvidenceItem[] = ENV_ROWS.flatMap(buildEnvironmentEvidence);
+
+// Samme P&N-snitt avbildet på EKSEMPEL-ingrediensenes ids (apps/web/src/data/ingredients.ts), slik at
+// eksempel-oppskriftene også får reelle miljøskårer. Havre = «Oatmeal», egg = «Eggs».
+const EXAMPLE_ENV_ROWS: EnvRow[] = [
+  { ingredientId: "ing-havregryn", label: "Havregryn (Oatmeal)", kgCo2ePerKg: 2.48, m2LandPerKg: 7.6 },
+  { ingredientId: "ing-gulrot", label: "Rotgrønnsaker (Root Vegetables)", kgCo2ePerKg: 0.43, m2LandPerKg: 0.33 },
+  { ingredientId: "ing-rode-linser", label: "Belgvekster/linser (Other Pulses)", kgCo2ePerKg: 1.79, m2LandPerKg: 15.57 },
+  { ingredientId: "ing-rapsolje", label: "Rapsolje (Rapeseed Oil)", kgCo2ePerKg: 3.77, m2LandPerKg: 10.63 },
+  { ingredientId: "ing-egg", label: "Egg (Eggs)", kgCo2ePerKg: 4.67, m2LandPerKg: 6.27 },
+];
+
+/** Miljøbevis per eksempel-ingrediens-id (for eksempel-oppskriftene). */
+export const exampleEnvironmentEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = new Map(
+  EXAMPLE_ENV_ROWS.map((row) => [row.ingredientId, buildEnvironmentEvidence(row)] as const),
+);
+
+/** Kildemetadata (Poore & Nemecek) for attribution i visningen. */
+export const pooreNemecekSourceMeta = pooreNemecekSource("srcm-pn-attribution");
 
 /** Eksempel-ingrediens for å vise dyrevelferd: norsk oppdrettslaks. */
 export const oppdrettslaksIngredient: Ingredient = Ingredient.parse({

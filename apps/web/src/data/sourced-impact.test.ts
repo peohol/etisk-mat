@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { EvidenceItem } from "@etisk-mat/domain";
 import { welfareScoreV1 } from "@etisk-mat/scoring";
 import {
+  exampleEnvironmentEvidenceByIngredientId,
   fiskehelseWelfareEvidence,
   oppdrettslaksIngredient,
   pooreNemecekEnvironmentEvidence,
 } from "./sourced-impact";
+import { recipeViewBySlug } from "@/lib/recipe-data";
 
 describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () => {
   it("alle miljøbevis er gyldige, peker på godkjent kilde og siterer datasettet", () => {
@@ -47,5 +49,27 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
     // Konservativ modell: lav velferd (helse-delskår 25) trekker ned, men ikke under kritisk terskel.
     expect(result.score.value).toBeLessThan(60);
     expect(result.criticalFlags).toHaveLength(0);
+  });
+
+  it("eksempel-miljøbevisene er gyldige og peker på den godkjente kilden", () => {
+    expect(exampleEnvironmentEvidenceByIngredientId.size).toBeGreaterThan(0);
+    for (const [, evidence] of exampleEnvironmentEvidenceByIngredientId) {
+      for (const ev of evidence) {
+        expect(() => EvidenceItem.parse(ev)).not.toThrow();
+        expect(ev.dimension).toBe("environment");
+        expect(ev.source.sourceRecordId).toBe("src-poore-nemecek-2018");
+      }
+    }
+  });
+
+  it("eksempel-oppskriftene får nå reell miljøskår med Poore & Nemecek-attribution", () => {
+    for (const slug of ["eggerore-med-revet-gulrot", "rod-linsegryte-med-gulrot"]) {
+      const view = recipeViewBySlug(slug);
+      expect(view, `mangler oppskrift ${slug}`).toBeDefined();
+      const env = view!.scores.find((s) => s.dimension === "environment");
+      expect(env, `${slug} mangler miljøskår`).toBeDefined();
+      expect(env!.formulaVersion).toBe("environment-recipe@1.0.0");
+      expect(view!.environmentSource?.title).toContain("Poore & Nemecek");
+    }
   });
 });

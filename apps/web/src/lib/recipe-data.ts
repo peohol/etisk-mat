@@ -16,6 +16,10 @@ import {
   sourcedEnvironmentSource,
   sourcedRecipeScores,
 } from "@/data/factual-nutrition";
+import {
+  exampleEnvironmentEvidenceByIngredientId,
+  pooreNemecekSourceMeta,
+} from "@/data/sourced-impact";
 
 /* Felles, serialiserbar visningsmodell for oppskrifter. Bygges server-side fra de
    validerte dataene + skåringsfunksjonene, og sendes til klientskjermene. */
@@ -149,7 +153,9 @@ function resolveExampleIngredients(
     if (!ingredient) {
       throw new Error(`Ukjent ingrediens i eksempeldata: ${recipeIngredient.ingredientId}`);
     }
-    return { recipeIngredient, ingredient, evidence: [] };
+    // Kildebelagte miljøbevis (Poore & Nemecek) der vi har dem for ingrediensen; ellers tomt.
+    const evidence = exampleEnvironmentEvidenceByIngredientId.get(ingredient.id) ?? [];
+    return { recipeIngredient, ingredient, evidence };
   });
 }
 
@@ -196,15 +202,23 @@ function exampleRecipeView(recipe: (typeof recipes)[number]): RecipeView {
   const resolved = resolveExampleIngredients(recipe.ingredients);
   // Godkjent metodikk (*-recipe@1.0.0): eksempelingrediensene mangler bevis, så skårene blir
   // null/not_applicable og vises ærlig som «ikke vurdert» (vedtak: retten vises uansett).
-  const scores = scoresFromRecipeResult(
-    recipeScoresV1({
-      recipe,
-      ingredientsById: new Map(resolved.map((r) => [r.ingredient.id, r.ingredient] as const)),
-      evidenceByIngredientId: new Map(
-        resolved.map((r) => [r.ingredient.id, r.evidence] as const),
-      ),
-    }),
-  );
+  const recipeResult = recipeScoresV1({
+    recipe,
+    ingredientsById: new Map(resolved.map((r) => [r.ingredient.id, r.ingredient] as const)),
+    evidenceByIngredientId: new Map(resolved.map((r) => [r.ingredient.id, r.evidence] as const)),
+  });
+  const scores = scoresFromRecipeResult(recipeResult);
+  // Attribution: krediter Poore & Nemecek når miljøskåren faktisk vises (kildepolicy-krav).
+  const environmentSource: SourceLike | null =
+    recipeResult.environment && pooreNemecekSourceMeta
+      ? {
+          title: pooreNemecekSourceMeta.title,
+          sourceType: pooreNemecekSourceMeta.sourceType,
+          publisher: pooreNemecekSourceMeta.publisher,
+          approvalStatus: "approved",
+          allowedForDimensions: ["environment"],
+        }
+      : null;
   const ingredientViews: RecipeIngredientView[] = recipe.ingredients.map((line) => {
     const ingredient = ingredientById.get(line.ingredientId);
     return {
@@ -240,7 +254,7 @@ function exampleRecipeView(recipe: (typeof recipes)[number]): RecipeView {
     scores,
     nutritionRows: null,
     nutritionSource: null,
-    environmentSource: null,
+    environmentSource,
     energyLabel: null,
   };
 }
