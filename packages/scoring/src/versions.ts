@@ -17,6 +17,16 @@ export const FORMULA_VERSIONS = {
   healthV1: "health@1.0.0",
   /** Massevektet oppskriftsaggregering av `health@0.2.0`. 0.2.1 la til per-porsjon-kontekst. */
   healthRecipe: "health-recipe@0.2.1",
+  /**
+   * Godkjente oppskriftsskårer (forslag 05, ADR 0037): dimensjonsspesifikk aggregering fra
+   * underliggende data, publisert per 100 g (vedtatt grunnlag). Helse fra rettens næringsprofil;
+   * miljø fra massevektet intensitet; dyrevelferd massevektet over animalske ingredienser;
+   * etikk via vedtatt geometri/caps over rettens delskårer.
+   */
+  healthRecipeV1: "health-recipe@1.0.0",
+  environmentRecipeV1: "environment-recipe@1.0.0",
+  welfareRecipeV1: "welfare-recipe@1.0.0",
+  ethicsRecipeV1: "ethics-recipe@1.0.0",
   environment: "environment@0.1.0-placeholder",
   /**
    * Godkjent målmetodikk for ingrediens-miljøskår: sju vektede delskårer (25/15/20/10/10/10/10)

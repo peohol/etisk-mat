@@ -40,6 +40,15 @@ export type {
   MassResolutionReason,
 } from "./mass";
 
+// Godkjente oppskriftsskårer (forslag 05, ADR 0037): per 100 g, fra underliggende data.
+export { recipeScoresV1 } from "./recipeScoresV1";
+export type {
+  RecipeScoresV1Input,
+  RecipeScoresV1Options,
+  RecipeScoresV1Result,
+  RecipeWelfareV1Result,
+} from "./recipeScoresV1";
+
 // Massevektet oppskriftsaggregering av health@0.1.0 (health-recipe@0.1.0). Heuristisk.
 export { recipeHealthScore } from "./recipeHealth";
 export type { RecipeHealthScoreInput, RecipeHealthScoreOptions } from "./recipeHealth";
