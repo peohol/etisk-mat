@@ -414,7 +414,9 @@ function recipeEnvironment(
         confidences: parts.flatMap((p) => p.confidences),
       });
       agreements.push(avg(parts.map((p) => p.agreement)));
-      unitMassCoverages.push(totalMass > 0 ? Math.max(...parts.map((p) => p.coveredMass)) / totalMass : 0);
+      // Snitt av indikatorenes dekte masse (ikke maks): delvis dekning for én indikator skal senke
+      // confidence, ikke skjules av den andre (Codex P2).
+      unitMassCoverages.push(totalMass > 0 ? avg(parts.map((p) => p.coveredMass)) / totalMass : 0);
     }
   }
   for (const stub of STUBS) unavailable.push(stub);
