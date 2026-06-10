@@ -41,6 +41,7 @@ packages/
   validation/  Validering av data mot domeneskjemaer før lagring
   repository/  Lagringsuavhengig repository-lag (validerer før lagring)
   prompts/     Versjonerte agent-prompter (bygger kun tekst, ingen API-kall)
+  agents/      Frakoblet agent-kjøringslag: ModelClient-port + runAgent (ingen leverandør-tilkobling)
   ui/          Delte presentasjonskomponenter
 docs/
   architecture/  Arkitektur
