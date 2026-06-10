@@ -9,6 +9,7 @@ import {
   mapEutrophicationPerKg,
   mapLandUsePerKg,
   mapWaterPerKg,
+  mapWaterScarcityPerKg,
 } from "./environmentV1";
 import { composeEthics } from "./ethicsV1";
 import { welfareScoreV1 } from "./welfareV1";
@@ -308,7 +309,6 @@ function recipeEnvironment(
   const INDICATORS = [
     { key: "climate" as const, label: "Klimagassutslipp", unit: "kg_co2e", map: mapClimatePerKg, reason: "Mangler klimagasstall for retten." },
     { key: "landUse" as const, label: "Arealbeslag", unit: "m2_land", map: mapLandUsePerKg, reason: "Mangler arealtall for retten." },
-    { key: "water" as const, label: "Vannbruk", unit: "l_water", map: mapWaterPerKg, reason: "Mangler vanntall for retten." },
   ];
   const STUBS = [
     { key: "biodiversity" as const, label: "Biodiversitet og avskoging", reason: "Krever biodiversitetsbevis – ikke tilgjengelig ennå." },
@@ -388,6 +388,32 @@ function recipeEnvironment(
     agreements.push(avg(lineAgreements));
     unitMassCoverages.push(totalMass > 0 ? coveredMass / totalMass : 0);
   }
+  // Vann-delskår: foretrekk knapphetsvektet vann (l_water_scarcity); fall ellers tilbake på rått
+  // volum (l_water) som svakere proxy.
+  let usedRawWaterProxy = false;
+  {
+    const scarcity = dishIntensity("l_water_scarcity");
+    const raw = scarcity ? null : dishIntensity("l_water");
+    const chosen = scarcity ?? raw;
+    if (!chosen) {
+      unavailable.push({ key: "water", label: "Vannbruk", reason: "Mangler vanntall for retten." });
+    } else {
+      const mapped = scarcity
+        ? mapWaterScarcityPerKg(chosen.intensityPerKg)
+        : mapWaterPerKg(chosen.intensityPerKg);
+      usedRawWaterProxy = !scarcity;
+      available.push({
+        key: "water",
+        label: "Vannbruk",
+        value: mapped.value,
+        note: mapped.note,
+        evidenceIds: chosen.evidenceIds,
+        confidences: chosen.confidences,
+      });
+      agreements.push(chosen.agreement);
+      unitMassCoverages.push(totalMass > 0 ? chosen.coveredMass / totalMass : 0);
+    }
+  }
   // Kombinert delskår «eutrofiering og forsuring»: snitt av forsuring (g_so2e) + eutrofiering (g_po4e),
   // hver massevektet over retten. Tilgjengelig hvis minst én av dem finnes.
   {
@@ -446,7 +472,7 @@ function recipeEnvironment(
     caveats.push(`${sub.label}: ${sub.reason}`);
     factors.push({ label: sub.label, contribution: 0, weight: weight / 100, evidenceIds: [], note: `Ikke tilgjengelig: ${sub.reason}` });
   }
-  if (available.some((s) => s.key === "water")) {
+  if (usedRawWaterProxy) {
     caveats.push("Vannbruk teller foreløpig bare totalt forbruk; vi mangler tall som tar hensyn til hvor vannknapt området er.");
   }
 

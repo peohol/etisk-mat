@@ -126,6 +126,14 @@ describe("environmentScoreV1 (environment@1.0.0)", () => {
     expect(score.explanation.caveats.some((c) => c.includes("vannknapt"))).toBe(true);
   });
 
+  it("knapphetsvektet vann foretrekkes over rått volum (ingen uvektet-volum-forbehold)", () => {
+    const score = run([lca("l_water", 100), lca("l_water_scarcity", 1000)]);
+    // Når knapphetsvektet vann finnes, skal proxy-forbeholdet IKKE vises.
+    expect(score.explanation.caveats.some((c) => c.includes("vannknapt"))).toBe(false);
+    const water = score.explanation.factors.find((f) => f.label === "Vannbruk");
+    expect((water?.note ?? "").includes("knapphetsvektet")).toBe(true);
+  });
+
   it("uten miljødata: nedre grense og confidence 0, med tydelig forbehold", () => {
     const score = run([]);
     expect(score.value).toBe(1);

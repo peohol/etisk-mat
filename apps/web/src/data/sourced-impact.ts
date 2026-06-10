@@ -62,25 +62,28 @@ interface EnvRow {
   gSo2ePerKg: number;
   /** g PO4-ekv per kg (eutrofiering, globalt snitt). */
   gPo4ePerKg: number;
+  /** L-ekv per kg (knapphetsvektet vann / stress-weighted water, globalt snitt). */
+  lWaterScarcityPerKg: number;
   label: string;
 }
 
-// Verifiserte snitt-verdier (Mean) fra P&N datasett S2, «Results - Retail Weight». Klima, areal,
-// forsuring (g SO2eq) og eutrofiering (g PO4eq) er hentet direkte fra arket. Vann (knapphetsvektet)
-// utelates bevisst til egen oppfølging. Radnavnet i datasettet er oppgitt per linje.
+// Verifiserte snitt-verdier (Mean) fra P&N datasett S2, «Results - Retail Weight»: klima, areal,
+// forsuring (g SO2eq), eutrofiering (g PO4eq) og knapphetsvektet vann (Stress-Weighted Water Use).
+// Radnavnet i datasettet er oppgitt per linje.
 const ENV_ROWS: EnvRow[] = [
-  { ingredientId: "ing-mvt-rode-linser", label: "Belgvekster/linser (Other Pulses)", kgCo2ePerKg: 1.79, m2LandPerKg: 15.57, gSo2ePerKg: 22.07, gPo4ePerKg: 17.08 },
-  { ingredientId: "ing-mvt-gulrot", label: "Rotgrønnsaker (Root Vegetables)", kgCo2ePerKg: 0.43, m2LandPerKg: 0.33, gSo2ePerKg: 2.9, gPo4ePerKg: 1.61 },
-  { ingredientId: "ing-mvt-tofu", label: "Tofu", kgCo2ePerKg: 3.16, m2LandPerKg: 3.52, gSo2ePerKg: 6.7, gPo4ePerKg: 6.16 },
-  { ingredientId: "ing-mvt-rapsolje", label: "Rapsolje (Rapeseed Oil)", kgCo2ePerKg: 3.77, m2LandPerKg: 10.63, gSo2ePerKg: 28.51, gPo4ePerKg: 19.19 },
-  { ingredientId: "ing-oppdrettslaks", label: "Oppdrettsfisk (Fish, farmed)", kgCo2ePerKg: 13.63, m2LandPerKg: 8.41, gSo2ePerKg: 65.91, gPo4ePerKg: 235.12 },
+  { ingredientId: "ing-mvt-rode-linser", label: "Belgvekster/linser (Other Pulses)", kgCo2ePerKg: 1.79, m2LandPerKg: 15.57, gSo2ePerKg: 22.07, gPo4ePerKg: 17.08, lWaterScarcityPerKg: 22477.4 },
+  { ingredientId: "ing-mvt-gulrot", label: "Rotgrønnsaker (Root Vegetables)", kgCo2ePerKg: 0.43, m2LandPerKg: 0.33, gSo2ePerKg: 2.9, gPo4ePerKg: 1.61, lWaterScarcityPerKg: 929.2 },
+  { ingredientId: "ing-mvt-tofu", label: "Tofu", kgCo2ePerKg: 3.16, m2LandPerKg: 3.52, gSo2ePerKg: 6.7, gPo4ePerKg: 6.16, lWaterScarcityPerKg: 5113.2 },
+  { ingredientId: "ing-mvt-rapsolje", label: "Rapsolje (Rapeseed Oil)", kgCo2ePerKg: 3.77, m2LandPerKg: 10.63, gSo2ePerKg: 28.51, gPo4ePerKg: 19.19, lWaterScarcityPerKg: 10593.7 },
+  { ingredientId: "ing-oppdrettslaks", label: "Oppdrettsfisk (Fish, farmed)", kgCo2ePerKg: 13.63, m2LandPerKg: 8.41, gSo2ePerKg: 65.91, gPo4ePerKg: 235.12, lWaterScarcityPerKg: 41572.2 },
 ];
 
 /** Bygger klima-, areal-, forsurings- og eutrofieringsbevis (per kg) for én ingrediens fra en P&N-rad. */
 function buildEnvironmentEvidence(row: EnvRow): EvidenceItem[] {
-  const extra: [string, "g_so2e" | "g_po4e", number, string][] = [
+  const extra: [string, "g_so2e" | "g_po4e" | "l_water_scarcity", number, string][] = [
     ["so2e", "g_so2e", row.gSo2ePerKg, `${row.gSo2ePerKg} g SO2e per kg (forsuring)`],
     ["po4e", "g_po4e", row.gPo4ePerKg, `${row.gPo4ePerKg} g PO4e per kg (eutrofiering)`],
+    ["watersc", "l_water_scarcity", row.lWaterScarcityPerKg, `${row.lWaterScarcityPerKg} L-ekv per kg (knapphetsvektet vann)`],
   ];
   return [
     ...extra.map(([key, unit, value, label]) =>
@@ -136,11 +139,11 @@ export const pooreNemecekEnvironmentEvidence: EvidenceItem[] = ENV_ROWS.flatMap(
 // Samme P&N-snitt avbildet på EKSEMPEL-ingrediensenes ids (apps/web/src/data/ingredients.ts), slik at
 // eksempel-oppskriftene også får reelle miljøskårer. Havre = «Oatmeal», egg = «Eggs».
 const EXAMPLE_ENV_ROWS: EnvRow[] = [
-  { ingredientId: "ing-havregryn", label: "Havregryn (Oatmeal)", kgCo2ePerKg: 2.48, m2LandPerKg: 7.6, gSo2ePerKg: 10.68, gPo4ePerKg: 11.23 },
-  { ingredientId: "ing-gulrot", label: "Rotgrønnsaker (Root Vegetables)", kgCo2ePerKg: 0.43, m2LandPerKg: 0.33, gSo2ePerKg: 2.9, gPo4ePerKg: 1.61 },
-  { ingredientId: "ing-rode-linser", label: "Belgvekster/linser (Other Pulses)", kgCo2ePerKg: 1.79, m2LandPerKg: 15.57, gSo2ePerKg: 22.07, gPo4ePerKg: 17.08 },
-  { ingredientId: "ing-rapsolje", label: "Rapsolje (Rapeseed Oil)", kgCo2ePerKg: 3.77, m2LandPerKg: 10.63, gSo2ePerKg: 28.51, gPo4ePerKg: 19.19 },
-  { ingredientId: "ing-egg", label: "Egg (Eggs)", kgCo2ePerKg: 4.67, m2LandPerKg: 6.27, gSo2ePerKg: 53.67, gPo4ePerKg: 21.76 },
+  { ingredientId: "ing-havregryn", label: "Havregryn (Oatmeal)", kgCo2ePerKg: 2.48, m2LandPerKg: 7.6, gSo2ePerKg: 10.68, gPo4ePerKg: 11.23, lWaterScarcityPerKg: 18786.2 },
+  { ingredientId: "ing-gulrot", label: "Rotgrønnsaker (Root Vegetables)", kgCo2ePerKg: 0.43, m2LandPerKg: 0.33, gSo2ePerKg: 2.9, gPo4ePerKg: 1.61, lWaterScarcityPerKg: 929.2 },
+  { ingredientId: "ing-rode-linser", label: "Belgvekster/linser (Other Pulses)", kgCo2ePerKg: 1.79, m2LandPerKg: 15.57, gSo2ePerKg: 22.07, gPo4ePerKg: 17.08, lWaterScarcityPerKg: 22477.4 },
+  { ingredientId: "ing-rapsolje", label: "Rapsolje (Rapeseed Oil)", kgCo2ePerKg: 3.77, m2LandPerKg: 10.63, gSo2ePerKg: 28.51, gPo4ePerKg: 19.19, lWaterScarcityPerKg: 10593.7 },
+  { ingredientId: "ing-egg", label: "Egg (Eggs)", kgCo2ePerKg: 4.67, m2LandPerKg: 6.27, gSo2ePerKg: 53.67, gPo4ePerKg: 21.76, lWaterScarcityPerKg: 17982.7 },
 ];
 
 /** Miljøbevis per eksempel-ingrediens-id (for eksempel-oppskriftene). */
