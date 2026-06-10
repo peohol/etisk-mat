@@ -1,24 +1,33 @@
 import { PROMPT_VERSIONS, SHARED_AGENT_RULES } from "./versions";
 
 export interface IngredientExtractionContext {
-  /** Tekst det skal trekkes ingredienser ut fra (f.eks. en standardisert oppskrift). */
+  /**
+   * Én ingrediensreferanse som skal normaliseres til ett kanonisk Ingredient-objekt,
+   * f.eks. en enkelt ingredienslinje ("60 g revet gulrot") eller et rånavn ("gulrot").
+   * Den fulle ingredienslisten for en oppskrift kommer fra standardiseringssteget
+   * (`Recipe.ingredients[]`); dette steget kanoniserer én ingrediens om gangen.
+   */
   text: string;
 }
 
 /**
- * Placeholder-prompt for å trekke ut og normalisere ingredienser.
+ * Placeholder-prompt for å normalisere ÉN ingrediens til ett kanonisk Ingredient-objekt.
  * Gjør INGEN API-kall – returnerer kun selve prompt-teksten.
+ *
+ * Utdata-formen er bevisst nøyaktig ett Ingredient-objekt (ikke en liste eller wrapper), slik at
+ * den matcher valideringen i build-ingredient-workflowen. Aliaser (IngredientAlias) håndteres som
+ * et eget, senere kanoniseringssteg og inngår ikke her.
  */
 export function ingredientExtractionPrompt(ctx: IngredientExtractionContext): string {
   return [
     `# Oppgave (versjon ${PROMPT_VERSIONS.ingredientExtraction})`,
-    "Trekk ut ingredienser og normalisér til kanoniske navn på norsk bokmål.",
-    "Produser JSON som validerer mot Ingredient/IngredientAlias-skjemaene i @etisk-mat/domain.",
+    "Normalisér ingrediensreferansen under til ÉN kanonisk ingrediens på norsk bokmål.",
+    "Produser nøyaktig ETT JSON-objekt som validerer mot Ingredient-skjemaet i @etisk-mat/domain.",
+    "Ikke returner en liste, et array eller et wrapper-objekt – kun selve Ingredient-objektet.",
     "",
     "## Regler",
     ...SHARED_AGENT_RULES.map((rule) => `- ${rule}`),
-    "- Foreslå aliaser kun når de er reelle synonymer, ikke gjetting.",
     "",
-    `## Tekst\n${ctx.text}`,
+    `## Ingrediensreferanse\n${ctx.text}`,
   ].join("\n");
 }

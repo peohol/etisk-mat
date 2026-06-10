@@ -6,7 +6,7 @@ import type { PlannedWorkflow } from "./types";
 /**
  * Build-ingredient-workflow (frakoblet, ADR 0030).
  *
- * Trekker ut og normaliserer én ingrediens fra tekst (typisk en standardisert oppskrift) til en validert
+ * Normaliserer ÉN ingrediensreferanse (én ingredienslinje eller et rånavn) til en validert
  * `Ingredient`. Samme frakoblede mønster som `standardizeRecipe`: bygg-prompten lages av
  * `@etisk-mat/prompts`, kjøres gjennom `runAgent` (`@etisk-mat/agents`) med en INJISERT `ModelClient`,
  * og output valideres mot `Ingredient`-skjemaet før det pakkes i en `ProvenanceRun`. Gjør ingen
@@ -15,7 +15,7 @@ import type { PlannedWorkflow } from "./types";
  */
 
 export interface BuildIngredientInput {
-  /** Tekst det skal trekkes ingrediens ut fra (f.eks. en standardisert oppskrift eller ingredienslinje). */
+  /** Én ingrediensreferanse å kanonisere: en ingredienslinje ("60 g revet gulrot") eller et rånavn ("gulrot"). */
   text: string;
 }
 
