@@ -1,7 +1,7 @@
 import { recipeRatingStats } from "@etisk-mat/domain";
 import type { IngredientCategory, Score, SourceType } from "@etisk-mat/domain";
-import { scoreRecipe } from "@etisk-mat/scoring";
-import type { NutrientUnit, ResolvedRecipeIngredient } from "@etisk-mat/scoring";
+import { recipeScoresV1 } from "@etisk-mat/scoring";
+import type { NutrientUnit, RecipeScoresV1Result, ResolvedRecipeIngredient } from "@etisk-mat/scoring";
 import { scoreState } from "@etisk-mat/ui";
 import type { NutritionRow, SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
@@ -13,6 +13,7 @@ import {
   sourcedIngredientName,
   sourcedNutritionPerServing,
   sourcedNutritionSource,
+  sourcedRecipeScores,
 } from "@/data/factual-nutrition";
 
 /* Felles, serialiserbar visningsmodell for oppskrifter. Bygges server-side fra de
@@ -120,6 +121,16 @@ function grams(value: number): string {
   return `${Number(value.toFixed(1)).toLocaleString("nb-NO")} g`;
 }
 
+/** Plukker de beregnede rett-skårene (ikke-null) ut som flat liste for visning. */
+function scoresFromRecipeResult(result: RecipeScoresV1Result): Score[] {
+  const scores: Score[] = [];
+  if (result.health) scores.push(result.health);
+  if (result.environment) scores.push(result.environment);
+  if (result.welfare.applicable) scores.push(result.welfare.score);
+  if (result.ethics) scores.push(result.ethics);
+  return scores;
+}
+
 function resolveExampleIngredients(
   items: (typeof recipes)[number]["ingredients"],
 ): ResolvedRecipeIngredient[] {
@@ -173,7 +184,17 @@ function toSourceLike(source: { title: string; sourceType?: string; notes?: stri
 
 function exampleRecipeView(recipe: (typeof recipes)[number]): RecipeView {
   const resolved = resolveExampleIngredients(recipe.ingredients);
-  const scores = scoreRecipe({ recipe, ingredients: resolved });
+  // Godkjent metodikk (*-recipe@1.0.0): eksempelingrediensene mangler bevis, så skårene blir
+  // null/not_applicable og vises ærlig som «ikke vurdert» (vedtak: retten vises uansett).
+  const scores = scoresFromRecipeResult(
+    recipeScoresV1({
+      recipe,
+      ingredientsById: new Map(resolved.map((r) => [r.ingredient.id, r.ingredient] as const)),
+      evidenceByIngredientId: new Map(
+        resolved.map((r) => [r.ingredient.id, r.evidence] as const),
+      ),
+    }),
+  );
   const ingredientViews: RecipeIngredientView[] = recipe.ingredients.map((line) => {
     const ingredient = ingredientById.get(line.ingredientId);
     return {
@@ -251,7 +272,8 @@ function sourcedDemoView(): RecipeView {
     priceSource: sourcedDemoRecipe.pricePerServingNok != null ? PRICE_SOURCE : null,
     dietChips: deriveDietChips(sourcedDemoRecipe.ingredients.map((line) => line.ingredientId)),
     rating: ratingView(sourcedDemoRecipe.id),
-    scores: [],
+    // Rettens skårer etter godkjent metodikk – helse har reelt Matvaretabellen-grunnlag.
+    scores: scoresFromRecipeResult(sourcedRecipeScores),
     nutritionRows: rows,
     nutritionSource,
     energyLabel,

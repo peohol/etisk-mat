@@ -1,8 +1,8 @@
 import type { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import { Recipe } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { estimateRecipeNutrientsPerServing } from "@etisk-mat/scoring";
-import type { RecipeNutrientsPerServing } from "@etisk-mat/scoring";
+import { estimateRecipeNutrientsPerServing, recipeScoresV1 } from "@etisk-mat/scoring";
+import type { RecipeNutrientsPerServing, RecipeScoresV1Result } from "@etisk-mat/scoring";
 
 // VIKTIG: Dette er en demo-oppskrift (eksempeldata), MEN næringstallene som vises er
 // FAKTABASERTE: de er hentet fra Matvaretabellen (en menneskelig godkjent kilde, kun for
@@ -102,6 +102,21 @@ export const sourcedNutritionPerServing: RecipeNutrientsPerServing =
     ingredientsById: sourcedIngredientsById,
     evidenceByIngredientId: sourcedEvidenceByIngredientId,
   });
+
+/**
+ * Rettens skårer etter den GODKJENTE metodikken (*-recipe@1.0.0, ADR 0037), beregnet fra de samme
+ * kildebelagte bevisene. Helse får reelt grunnlag (Matvaretabellen); miljø/velferd mangler bevis
+ * ennå og blir null/not_applicable – det vises ærlig som «ikke vurdert». Fast tidsstempel for
+ * deterministiske seed-tester (oppskriften er eksempeldata).
+ */
+export const sourcedRecipeScores: RecipeScoresV1Result = recipeScoresV1(
+  {
+    recipe: sourcedDemoRecipe,
+    ingredientsById: sourcedIngredientsById,
+    evidenceByIngredientId: sourcedEvidenceByIngredientId,
+  },
+  { computedAt: TIMESTAMP },
+);
 
 /** Visningsnavn for en importert ingrediens (faller tilbake til id om ukjent). */
 export function sourcedIngredientName(ingredientId: string): string {
