@@ -19,7 +19,8 @@ declare
     'provenance_runs', 'agent_steps', 'agent_outputs',
     'provenance_run_sources', 'provenance_run_evidence',
     'scores',
-    'attribute_provenance', 'attribute_provenance_evidence', 'attribute_provenance_sources'
+    'attribute_provenance', 'attribute_provenance_evidence', 'attribute_provenance_sources',
+    'user_ratings'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -143,6 +144,18 @@ begin
       where conrelid = 'recipe_ingredients'::regclass
         and conname = 'recipe_ingredients_canonical_pairing') then
     raise exception 'Mangler CHECK recipe_ingredients_canonical_pairing (ADR 0029)';
+  end if;
+
+  -- (9) ADR 0043: user_ratings skal håndheve ÉN vurdering per (bruker, oppskrift).
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'user_ratings'::regclass and contype = 'u'
+      and conkey @> (
+        select array_agg(attnum) from pg_attribute
+        where attrelid = 'user_ratings'::regclass and attname in ('user_id', 'recipe_id')
+      )
+  ) then
+    raise exception 'Mangler UNIQUE(user_id, recipe_id) på user_ratings (ADR 0043)';
   end if;
 
   raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',
