@@ -19,6 +19,7 @@ import {
   scoreState,
 } from "@etisk-mat/ui";
 import type { ExplanationSubject, SourceLike } from "@etisk-mat/ui";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
 import type { RecipeView } from "@/lib/recipe-data";
@@ -76,12 +77,15 @@ export function RecipeDetail({
   chips,
   sources,
   userRatings,
+  favorite,
 }: {
   recipe: RecipeView;
   chips: RecipeCardChip[];
   sources: SourceLike[];
   /** Ekte brukervurderinger (med stemme-UI). Null/utelatt → eksempelvisningen beholdes. */
   userRatings?: RecipeUserRatingsProps | null;
+  /** Favorittknapp for innlogget bruker. Null/utelatt → knappen vises ikke. */
+  favorite?: { active: boolean } | null;
 }) {
   const [servings, setServings] = useState(recipe.servings);
   const [units, setUnits] = useState<Record<number, string>>({});
@@ -157,6 +161,7 @@ export function RecipeDetail({
           <Link href={`/recipes/${recipe.slug}/cook`} className="em-btn em-btn--primary">
             <Icon name="play" size={15} /> Start veiledning
           </Link>
+          {favorite ? <FavoriteButton kind="recipe" slug={recipe.slug} active={favorite.active} /> : null}
           <span className="em-faint" style={{ fontSize: 12.5, maxWidth: 320, lineHeight: 1.4 }}>
             Steg for steg, håndfri — med avkryssing, timere og opplesing.
           </span>

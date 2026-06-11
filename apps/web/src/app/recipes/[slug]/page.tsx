@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { SourceLike } from "@etisk-mat/ui";
 import { deriveLabels, recipeViewBySlug } from "@/lib/recipe-data";
+import { getFavoriteButtonState } from "@/lib/favorites/favorites";
 import { getLiveRecipeRatings } from "@/lib/ratings/live-ratings";
 import { RecipeDetail } from "@/components/RecipeDetail";
 
@@ -30,6 +31,8 @@ export default async function RecipeDetailPage({
 
   // Ekte brukervurderinger fra databasen. Null (Supabase ikke konfigurert) → eksempelvisningen.
   const liveRatings = await getLiveRecipeRatings(recipe.id);
+  // Favorittknapp kun for innlogget bruker (null ellers).
+  const favorite = await getFavoriteButtonState("recipe", slug);
   const view = liveRatings
     ? {
         ...recipe,
@@ -55,6 +58,7 @@ export default async function RecipeDetailPage({
       chips={deriveLabels(view)}
       sources={sources}
       userRatings={liveRatings ? { slug: recipe.slug, ...liveRatings } : null}
+      favorite={favorite ? { active: favorite.active } : null}
     />
   );
 }

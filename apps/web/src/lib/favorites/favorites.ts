@@ -1,0 +1,180 @@
+// Server-side favoritthjelpere: kanonisk subjekt-oppslag, knappetilstand og «Mine favoritter».
+//
+// Subjekt-id-er er LAGRINGS-id-ene (uuid) fra dev-seeden (ADR 0049): oppskrifter mappes
+// deterministisk fra fixture-id, og ingredienser kanoniseres som i seeden – eksempelingredienser
+// med Matvaretabellen-motpart peker på den importerte raden (delt slug), resten på sin egen rad.
+// Slik peker en favoritt alltid på samme rad som resten av appen bruker.
+//
+// Lesing/skriving av selve favorittene skjer med AUTH-klienten (RLS: egne rader). Oppslag av
+// live-ingredienser (navn/slug) bruker service-role (ingredients-tabellen er server-only) og skal
+// derfor ALDRI importeres fra en klientkomponent.
+
+import { exampleIngredientIdToMatvaretabellenId } from "@etisk-mat/example-data";
+import type { Favorite, FavoriteKind } from "@etisk-mat/domain";
+import {
+  createFixtureIdToUuidMapper,
+  SupabaseFavoriteRepository,
+  SupabaseIngredientRepository,
+} from "@etisk-mat/repository";
+import { ingredients as exampleIngredients } from "@/data/ingredients";
+import { recipeViews } from "@/lib/recipe-data";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
+
+const mapId = createFixtureIdToUuidMapper();
+
+/** Kanonisk fixture-id for en ingrediens (Matvaretabellen-motparten der den finnes, som i seeden). */
+function canonicalIngredientFixtureId(id: string): string {
+  return exampleIngredientIdToMatvaretabellenId[id] ?? id;
+}
+
+/** Et favoriserbart subjekt: lagrings-id (uuid) + visningsdata. */
+export interface FavoriteSubject {
+  subjectId: string;
+  title: string;
+  href: string;
+}
+
+/**
+ * Slår opp subjektet for en favoritt på (kind, slug) – KUN i appens egne data, så det kan ikke
+ * favoriseres vilkårlige id-er. Returnerer null for ukjent slug (eller når oppslaget krever en
+ * ukonfigurert Supabase).
+ */
+export async function resolveFavoriteSubject(
+  kind: FavoriteKind,
+  slug: string,
+): Promise<FavoriteSubject | null> {
+  if (typeof window !== "undefined") {
+    throw new Error("resolveFavoriteSubject er kun server-side.");
+  }
+  if (kind === "recipe") {
+    const view = recipeViews.find((recipe) => recipe.slug === slug);
+    if (!view) return null;
+    return { subjectId: mapId(view.id), title: view.title, href: `/recipes/${view.slug}` };
+  }
+
+  // Ingrediens: eksempeldata først (samme oppløsning som ingredienssiden), ellers live-raden.
+  const example = exampleIngredients.find((ingredient) => ingredient.slug === slug);
+  if (example) {
+    return {
+      subjectId: mapId(canonicalIngredientFixtureId(example.id)),
+      title: example.canonicalName,
+      href: `/ingredients/${example.slug}`,
+    };
+  }
+  const admin = createSupabaseAdminClient();
+  if (!admin) return null;
+  try {
+    const live = (await SupabaseIngredientRepository.fromSupabaseClient(admin).list()).find(
+      (ingredient) => ingredient.slug === slug,
+    );
+    if (!live) return null;
+    return {
+      subjectId: live.id,
+      title: live.canonicalName,
+      href: `/ingredients/${live.slug}`,
+    };
+  } catch (error) {
+    console.error("Feil ved oppslag av ingrediens for favoritt:", error);
+    return null;
+  }
+}
+
+/** Tilstand for favorittknappen på en side. Null → knappen vises ikke (ikke innlogget e.l.). */
+export interface FavoriteButtonState {
+  kind: FavoriteKind;
+  slug: string;
+  active: boolean;
+}
+
+/**
+ * Tilstanden for favorittknappen for innlogget bruker, eller null når knappen ikke skal vises
+ * (ikke innlogget, ukjent subjekt eller Supabase ikke konfigurert). Kaster aldri.
+ */
+export async function getFavoriteButtonState(
+  kind: FavoriteKind,
+  slug: string,
+): Promise<FavoriteButtonState | null> {
+  const user = await getAuthenticatedUser();
+  const client = await createSupabaseAuthClient();
+  if (!user || !client) return null;
+  const subject = await resolveFavoriteSubject(kind, slug);
+  if (!subject) return null;
+  try {
+    const favorites = await SupabaseFavoriteRepository.fromSupabaseClient(client).listForUser(
+      user.id,
+    );
+    const active = favorites.some(
+      (favorite) => favorite.kind === kind && favorite.subjectId === subject.subjectId,
+    );
+    return { kind, slug, active };
+  } catch (error) {
+    console.error("Feil ved henting av favorittstatus:", error);
+    return null;
+  }
+}
+
+/** Én rad i «Mine favoritter» (med nok info til lenke + fjerning). */
+export interface FavoriteListItem {
+  favoriteId: string;
+  kind: FavoriteKind;
+  title: string;
+  href: string | null;
+}
+
+/**
+ * Innlogget brukers favoritter med oppløste titler/lenker. Subjekter som ikke lenger finnes vises
+ * som «(ukjent)» uten lenke, slik at de fortsatt kan fjernes. Null når ikke innlogget/konfigurert.
+ */
+export async function listMyFavorites(): Promise<FavoriteListItem[] | null> {
+  const user = await getAuthenticatedUser();
+  const client = await createSupabaseAuthClient();
+  if (!user || !client) return null;
+
+  let favorites: Favorite[];
+  try {
+    favorites = await SupabaseFavoriteRepository.fromSupabaseClient(client).listForUser(user.id);
+  } catch (error) {
+    console.error("Feil ved henting av favoritter:", error);
+    return null;
+  }
+  if (favorites.length === 0) return [];
+
+  // Oppskrifter: lagrings-id → visning (deterministisk mapping av appens egne oppskrifter).
+  const recipeBySubjectId = new Map(recipeViews.map((view) => [mapId(view.id), view]));
+
+  // Ingredienser: live-radene dekker alle seedede subjekter (service-role; tom ved feil/ukonfigurert).
+  const ingredientBySubjectId = new Map<string, { name: string; slug: string }>();
+  const admin = createSupabaseAdminClient();
+  if (admin && favorites.some((favorite) => favorite.kind === "ingredient")) {
+    try {
+      for (const ingredient of await SupabaseIngredientRepository.fromSupabaseClient(admin).list()) {
+        ingredientBySubjectId.set(ingredient.id, {
+          name: ingredient.canonicalName,
+          slug: ingredient.slug,
+        });
+      }
+    } catch (error) {
+      console.error("Feil ved oppslag av ingrediensnavn for favoritter:", error);
+    }
+  }
+
+  return favorites.map((favorite) => {
+    if (favorite.kind === "recipe") {
+      const view = recipeBySubjectId.get(favorite.subjectId);
+      return {
+        favoriteId: favorite.id,
+        kind: favorite.kind,
+        title: view?.title ?? "(ukjent oppskrift)",
+        href: view ? `/recipes/${view.slug}` : null,
+      };
+    }
+    const ingredient = ingredientBySubjectId.get(favorite.subjectId);
+    return {
+      favoriteId: favorite.id,
+      kind: favorite.kind,
+      title: ingredient?.name ?? "(ukjent ingrediens)",
+      href: ingredient ? `/ingredients/${ingredient.slug}` : null,
+    };
+  });
+}
