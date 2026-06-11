@@ -9,6 +9,7 @@ import {
   type MatchIngredientLike,
   type MatchRecipeLike,
 } from "@etisk-mat/domain";
+// (IngredientPreferences brukes både som verdi (parse) og type.)
 
 export interface PantryIngredient {
   id: string;
@@ -26,14 +27,24 @@ export interface PantryMatcherProps {
   recipes: PantryRecipe[];
   /** Forhåndsvalgt utvalg (lagret «hva har jeg» for innlogget bruker). */
   initialAvailableIds?: string[];
+  /** Lagrede ingredienspreferanser (utelat/erstatt) for innlogget bruker. */
+  savedPreferences?: IngredientPreferences;
 }
 
 const MEAT_FISH: IngredientCategory[] = ["kjøtt", "fisk_skalldyr"];
 
-export function PantryMatcher({ ingredients, recipes, initialAvailableIds }: PantryMatcherProps) {
+export function PantryMatcher({
+  ingredients,
+  recipes,
+  initialAvailableIds,
+  savedPreferences,
+}: PantryMatcherProps) {
   const [selected, setSelected] = useState<Set<string>>(new Set(initialAvailableIds ?? []));
   const [query, setQuery] = useState("");
-  const [substituteMeat, setSubstituteMeat] = useState(false);
+  // Lagret substitusjonsvalg fra kontoen forhåndsvelger bryteren.
+  const [substituteMeat, setSubstituteMeat] = useState(
+    (savedPreferences?.substitutions.length ?? 0) > 0,
+  );
 
   const ingredientsById = useMemo(
     () => new Map<string, MatchIngredientLike>(ingredients.map((i) => [i.id, i])),
@@ -50,15 +61,33 @@ export function PantryMatcher({ ingredients, recipes, initialAvailableIds }: Pan
   );
 
   const preferences = useMemo(() => {
-    if (!substituteMeat || vegAlternatives.length === 0) return undefined;
-    return IngredientPreferences.parse({
-      excludedCategories: MEAT_FISH,
-      substitutions: MEAT_FISH.map((category) => ({
-        fromCategory: category,
-        toIngredientIds: vegAlternatives,
-      })),
-    });
-  }, [substituteMeat, vegAlternatives]);
+    const saved = savedPreferences;
+    const toggleSubstitutions =
+      substituteMeat && vegAlternatives.length > 0
+        ? MEAT_FISH.map((category) => ({
+            fromCategory: category,
+            toIngredientIds: vegAlternatives,
+          }))
+        : [];
+    // Lagrede preferanser (utelatelser + egne regler) gjelder ALLTID; bryteren styrer kun
+    // standard kjøtt/fisk-byttet. Når bryteren er av, beholdes brukerens egne regler.
+    const substitutions = substituteMeat && saved ? saved.substitutions : toggleSubstitutions;
+    const merged = {
+      excludedIngredientIds: saved?.excludedIngredientIds ?? [],
+      excludedCategories: [
+        ...new Set([...(saved?.excludedCategories ?? []), ...(substituteMeat ? MEAT_FISH : [])]),
+      ],
+      substitutions: substitutions.length > 0 ? substitutions : toggleSubstitutions,
+    };
+    if (
+      merged.excludedIngredientIds.length === 0 &&
+      merged.excludedCategories.length === 0 &&
+      merged.substitutions.length === 0
+    ) {
+      return undefined;
+    }
+    return IngredientPreferences.parse(merged);
+  }, [substituteMeat, vegAlternatives, savedPreferences]);
 
   const results = useMemo(
     () =>

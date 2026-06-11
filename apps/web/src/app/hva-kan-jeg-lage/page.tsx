@@ -61,6 +61,7 @@ export default async function HvaKanJegLagePage() {
         ingredients={pantryIngredients}
         recipes={pantryRecipes}
         initialAvailableIds={initialAvailableIds}
+        savedPreferences={preferences?.ingredients}
       />
     </div>
   );

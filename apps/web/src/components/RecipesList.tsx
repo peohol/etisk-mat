@@ -34,7 +34,7 @@ function metaFor(item: RecipeListItem): { icon: "clock" | "price"; label: string
 
 type SortKey = "relevance" | "rating" | "health";
 
-interface Filters {
+export interface Filters {
   sort: SortKey;
   meals: string[];
   minHealth: number;
@@ -176,12 +176,15 @@ function FilterRail({ filters, setFilters }: { filters: Filters; setFilters: (f:
 export function RecipesList({
   items,
   initialQuery,
+  initialFilters,
 }: {
   items: RecipeListItem[];
   initialQuery: string;
+  /** Lagrede standardvalg (innlogget bruker); slås sammen med standardfiltrene. */
+  initialFilters?: Partial<Filters>;
 }) {
   const [q, setQ] = useState(initialQuery);
-  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
+  const [filters, setFilters] = useState<Filters>({ ...DEFAULT_FILTERS, ...initialFilters });
   const results = useMemo(() => applyFilters(items, q, filters), [items, q, filters]);
 
   return (
