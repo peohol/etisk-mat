@@ -4,20 +4,20 @@ import { useState } from "react";
 import type { Score, ScoreDimension } from "@etisk-mat/domain";
 import { Icon } from "./Icon";
 import { bandColor, confInfo, dimLabel, DIMENSION_EXPLAINERS, scoreState } from "./score-logic";
-import { CaveatBox, ConfidenceMeter, EmptyInline, Sheet, SourceRow } from "./design";
-import type { SourceLike } from "./design";
+import { CaveatBox, ConfidenceMeter, EmptyInline, Sheet } from "./design";
 
 /* «Hvorfor denne vurderingen?» — enkel + teknisk forklaring, begge i naturlig språk uten formler.
-   Målet er at vanlige brukere skal forstå alt: den enkle teksten er kort og overordnet, den
-   tekniske går mer i detalj på HVORDAN vi tenker – men fortsatt med vanlige ord. */
+   Fokuset er på HVA som er vurdert: hvilke forhold (og for dyrevelferd: hvilke ingredienser) som
+   teller med for retten som helhet, og hva som mangler data. Kildeoversikten med beskrivelser
+   ligger samlet under «Metode og kilder» i stedet for å gjentas her. */
 
 export interface ExplanationSubject {
   dimension: ScoreDimension;
   score: Score | undefined;
   /** Tittel på subjektet (oppskrift/ingrediens) som vises i undertittelen. */
   subjectTitle: string;
-  /** Kilder bak vurderingen, oppløst av siden (recipe.source m.m.). */
-  sources?: SourceLike[];
+  /** Hva slags subjekt vurderingen gjelder (styrer formuleringen om helheten). */
+  subjectKind?: "recipe" | "ingredient";
 }
 
 /**
@@ -46,7 +46,7 @@ export function ExplanationPanel({
   onClose: () => void;
 }) {
   const [tab, setTab] = useState<"enkel" | "teknisk">("enkel");
-  const { dimension, score, subjectTitle, sources = [] } = subject;
+  const { dimension, score, subjectTitle, subjectKind = "recipe" } = subject;
   const state = scoreState(score);
   const color = bandColor(state);
   const explanation = score?.explanation;
@@ -69,6 +69,17 @@ export function ExplanationPanel({
       ? `Dette er ikke vurdert ennå, fordi vi mangler gode nok data.`
       : `Samlet gir dette en ${state.bandLabel.toLowerCase()} vurdering` +
         (state.value != null ? ` (rundt ${Math.round(state.value)} av 100).` : ".");
+
+  // Hva som er vurdert: for dyrevelferd er faktorene de enkelte (animalske) ingrediensene,
+  // ellers er de forholdene som veies sammen for retten som helhet.
+  const countedHeading =
+    dimension === "welfare" ? "Ingrediensene som er vurdert" : "Dette teller med";
+  const wholeSubjectPhrase =
+    subjectKind === "recipe"
+      ? dimension === "welfare"
+        ? "Vurderingen gjelder retten som helhet: hver ingrediens fra dyr teller etter hvor mye av den retten inneholder."
+        : "Vurderingen gjelder retten som helhet: hver ingrediens teller etter hvor mye av den retten inneholder."
+      : "Vurderingen gjelder denne ingrediensen.";
 
   return (
     <Sheet
@@ -124,26 +135,50 @@ export function ExplanationPanel({
           <p style={{ fontSize: 14, lineHeight: 1.55 }}>
             Dette forteller deg {explainer.what} {plainHeadline}
           </p>
-          {missing.length > 0 ? (
-            <CaveatBox icon="info" title="Kjent hull. ">
-              Noen forhold mangler det gode data for, så de er holdt utenfor regnestykket. Vi viser
-              vurderingen likevel, men vær klar over at den ikke er komplett.
-            </CaveatBox>
-          ) : null}
-          <div>
-            <div className="em-eyebrow" style={{ marginBottom: 8 }}>
-              Kilder brukt
+          <p className="em-muted" style={{ fontSize: 13, lineHeight: 1.5 }}>
+            {wholeSubjectPhrase}
+          </p>
+          {counted.length > 0 ? (
+            <div>
+              <div className="em-eyebrow" style={{ marginBottom: 8 }}>
+                {countedHeading}
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {counted.map((factor, index) => (
+                  <div key={index} className="em-factor em-factor--pos">
+                    <span className="em-factor__sign">
+                      <Icon name="check" size={11} />
+                    </span>
+                    <div>
+                      <b>{factor.label}</b>
+                      {weightPhrase(factor.weight) ? (
+                        <span className="em-faint"> · {weightPhrase(factor.weight)?.toLowerCase()}</span>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-            {sources.length > 0 ? (
-              sources.map((source, index) => <SourceRow key={index} source={source} />)
-            ) : (
-              <EmptyInline
-                icon="missing"
-                title="Ingen godkjente kilder"
-                text="Vurderingen bygger ikke på en godkjent kilde og kan ikke publiseres som reell."
-              />
-            )}
-          </div>
+          ) : null}
+          {missing.length > 0 ? (
+            <div>
+              <div className="em-eyebrow" style={{ marginBottom: 8 }}>
+                Mangler data – holdt utenfor
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {missing.map((factor, index) => (
+                  <div key={index} className="em-factor em-factor--miss">
+                    <span className="em-factor__sign">–</span>
+                    <div className="em-muted">{factor.label}</div>
+                  </div>
+                ))}
+              </div>
+              <p className="em-faint" style={{ fontSize: 12, marginTop: 8, lineHeight: 1.5 }}>
+                Disse er holdt utenfor regnestykket fordi vi mangler gode nok data. Vurderingen vises
+                likevel, men den er ikke komplett.
+              </p>
+            </div>
+          ) : null}
         </>
       ) : (
         <>
@@ -219,6 +254,10 @@ export function ExplanationPanel({
           ) : null}
         </>
       )}
+
+      <a className="em-linkbtn" href="/methodology" style={{ alignSelf: "flex-start" }}>
+        Kildene og metodene vi bruker <Icon name="chevron" size={12} />
+      </a>
 
       <p className="em-faint" style={{ fontSize: 11, textAlign: "center", marginTop: 4 }}>
         Alle tall her er eksempeldata.

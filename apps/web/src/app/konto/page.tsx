@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CaveatBox } from "@etisk-mat/ui";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
 import { recipeViews } from "@/lib/recipe-data";
 import { ingredients } from "@/data/ingredients";
@@ -23,7 +24,7 @@ function selectablePrefIngredients(): PrefIngredient[] {
 }
 
 export const metadata: Metadata = {
-  title: "Min konto – Etisk Mat",
+  title: "Min konto – Etisk mat",
 };
 
 // Auth leser cookies per forespørsel – siden kan ikke prerendres statisk.
@@ -40,61 +41,67 @@ export default async function KontoPage({
   const { feil, slettet } = await searchParams;
 
   return (
-    <div className="emd-page space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold">Min konto</h1>
-        <p className="text-gray-600">
-          Med en konto kan du vurdere retter, lagre favoritter og sette egne standardvalg for
-          filtrering og ingredienser.
-        </p>
-      </header>
-
-      {feil === "bekreftelse" ? (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-          Bekreftelseslenken virket ikke (utløpt eller allerede brukt). Logg inn under, eller be om en
-          ny lenke ved å registrere deg på nytt.
-        </div>
-      ) : null}
-      {slettet === "1" ? (
-        <div className="rounded-lg border border-green-300 bg-green-50 p-4 text-sm text-green-900">
-          Kontoen din er slettet. Takk for at du prøvde Etisk Mat.
-        </div>
-      ) : null}
-
-      {!configured ? (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-          Innlogging er ikke konfigurert i dette miljøet ennå (mangler SUPABASE_URL /
-          SUPABASE_ANON_KEY).
-        </div>
-      ) : user ? (
-        <div className="space-y-4">
-          <p>
-            Du er logget inn som <strong>{user.email}</strong>.
+    <div className="emd-page">
+      <div className="emd-pagehead">
+        <div>
+          <h1 className="emd-h1">Min konto</h1>
+          <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 560 }}>
+            Med en konto kan du vurdere retter, lagre favoritter og sette egne standardvalg for
+            filtrering og ingredienser.
           </p>
-          <p className="text-sm text-gray-600">
-            Favoritter, egne vurderinger og lagrede preferanser kobles på her i neste steg.
-          </p>
-          <form action={signOut}>
-            <button type="submit" className="em-btn">
-              Logg ut
-            </button>
-          </form>
+        </div>
+      </div>
 
-          {preferences ? (
-            <div className="rounded-lg border border-gray-200 p-4">
-              <h2 className="mb-1 text-xl font-semibold">Mine preferanser</h2>
-              <p className="mb-4 text-sm text-gray-600">
-                Disse brukes i «hva kan jeg lage» og som standard i oppskriftslisten.
+      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        {feil === "bekreftelse" ? (
+          <CaveatBox warn icon="alert">
+            Bekreftelseslenken virket ikke (utløpt eller allerede brukt). Logg inn under, eller be om
+            en ny lenke ved å registrere deg på nytt.
+          </CaveatBox>
+        ) : null}
+        {slettet === "1" ? (
+          <CaveatBox icon="check">Kontoen din er slettet. Takk for at du prøvde Etisk mat.</CaveatBox>
+        ) : null}
+
+        {!configured ? (
+          <CaveatBox warn>
+            Innlogging er ikke konfigurert i dette miljøet ennå (mangler SUPABASE_URL /
+            SUPABASE_ANON_KEY).
+          </CaveatBox>
+        ) : user ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 760 }}>
+            <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <p style={{ fontSize: 14.5 }}>
+                Du er logget inn som <strong>{user.email}</strong>.
               </p>
-              <PreferenceForm ingredients={selectablePrefIngredients()} initial={preferences} />
+              <p className="em-muted" style={{ fontSize: 13 }}>
+                Favoritter, egne vurderinger og lagrede preferanser kobles på her i neste steg.
+              </p>
+              <form action={signOut}>
+                <button type="submit" className="em-btn em-btn--ghost em-btn--sm">
+                  Logg ut
+                </button>
+              </form>
             </div>
-          ) : null}
 
-          <DeleteAccount />
-        </div>
-      ) : (
-        <AuthForms />
-      )}
+            {preferences ? (
+              <div className="em-card em-card--pad">
+                <h2 className="em-display" style={{ fontSize: 19 }}>
+                  Mine preferanser
+                </h2>
+                <p className="em-muted" style={{ fontSize: 13, marginTop: 4, marginBottom: 18 }}>
+                  Disse brukes i «Hva kan jeg lage?» og som standard i oppskriftslisten.
+                </p>
+                <PreferenceForm ingredients={selectablePrefIngredients()} initial={preferences} />
+              </div>
+            ) : null}
+
+            <DeleteAccount />
+          </div>
+        ) : (
+          <AuthForms />
+        )}
+      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import type { IngredientCategory, RecipeSortKey, UserPreferences } from "@etisk-mat/domain";
+import { Icon } from "@etisk-mat/ui";
 import { savePreferences } from "./preferences-actions";
 
 export interface PrefIngredient {
@@ -23,6 +24,21 @@ const EXCLUDABLE: [IngredientCategory, string][] = [
 ];
 
 const SUBSTITUTE_FROM: IngredientCategory[] = ["kjøtt", "fisk_skalldyr"];
+
+function GroupHeading({ title, text }: { title: string; text?: string }) {
+  return (
+    <div>
+      <h3 className="em-display" style={{ fontSize: 16.5 }}>
+        {title}
+      </h3>
+      {text ? (
+        <p className="em-muted" style={{ fontSize: 13, marginTop: 3 }}>
+          {text}
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 export function PreferenceForm({ ingredients, initial }: PreferenceFormProps) {
   const altCandidates = useMemo(
@@ -88,23 +104,37 @@ export function PreferenceForm({ ingredients, initial }: PreferenceFormProps) {
   }
 
   return (
-    <div className="space-y-8">
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Mine ingredienser («hva har jeg»)</h2>
-        <p className="text-sm text-gray-600">
-          Krysser du av her, huskes utvalget – og «hva kan jeg lage» fylles ut automatisk.
-        </p>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Søk etter ingrediens…"
-          className="w-full max-w-sm rounded border border-gray-300 px-3 py-2 text-sm"
+    <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
+      <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <GroupHeading
+          title="Mine ingredienser («hva har jeg»)"
+          text="Krysser du av her, huskes utvalget – og «Hva kan jeg lage?» fylles ut automatisk."
         />
-        <ul className="grid max-h-72 grid-cols-2 gap-1 overflow-y-auto pr-2 sm:grid-cols-3">
+        <div className="em-search" style={{ height: 40, maxWidth: 360 }}>
+          <Icon name="search" size={16} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Søk etter ingrediens …"
+            aria-label="Søk etter ingrediens"
+          />
+        </div>
+        <ul
+          style={{
+            listStyle: "none",
+            margin: 0,
+            padding: 0,
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
+            gap: 2,
+            maxHeight: 290,
+            overflowY: "auto",
+          }}
+        >
           {filteredIngredients.map((i) => (
             <li key={i.id}>
-              <label className="flex items-center gap-2 text-sm">
+              <label className="em-checkrow">
                 <input type="checkbox" checked={pantry.has(i.id)} onChange={() => toggleSet(setPantry, i.id)} />
                 {i.name}
               </label>
@@ -113,12 +143,14 @@ export function PreferenceForm({ ingredients, initial }: PreferenceFormProps) {
         </ul>
       </section>
 
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Utelat ingredienskategorier</h2>
-        <p className="text-sm text-gray-600">Disse regnes aldri som tilgjengelige i forslagene.</p>
-        <div className="flex flex-wrap gap-3">
+      <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <GroupHeading
+          title="Utelat ingredienskategorier"
+          text="Disse regnes aldri som tilgjengelige i forslagene."
+        />
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
           {EXCLUDABLE.map(([cat, label]) => (
-            <label key={cat} className="flex items-center gap-2 text-sm">
+            <label key={cat} className="em-checkrow">
               <input type="checkbox" checked={excluded.has(cat)} onChange={() => toggleSet(setExcluded, cat)} />
               {label}
             </label>
@@ -126,16 +158,16 @@ export function PreferenceForm({ ingredients, initial }: PreferenceFormProps) {
         </div>
       </section>
 
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Erstatt kjøtt og fisk når mulig</h2>
-        <label className="flex items-center gap-2 text-sm">
+      <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <GroupHeading title="Erstatt kjøtt og fisk når mulig" />
+        <label className="em-checkrow">
           <input type="checkbox" checked={substitute} onChange={(e) => setSubstitute(e.target.checked)} />
           Foreslå retter der kjøtt/fisk byttes med alternativene under
         </label>
         {substitute ? (
-          <div className="flex flex-wrap gap-3 pl-6">
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 4, paddingLeft: 22 }}>
             {altCandidates.map((i) => (
-              <label key={i.id} className="flex items-center gap-2 text-sm">
+              <label key={i.id} className="em-checkrow">
                 <input
                   type="checkbox"
                   checked={alternatives.has(i.id)}
@@ -148,11 +180,11 @@ export function PreferenceForm({ ingredients, initial }: PreferenceFormProps) {
         ) : null}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Standard oppskriftsfiltre</h2>
-        <div className="flex flex-wrap gap-4">
+      <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <GroupHeading title="Standard oppskriftsfiltre" />
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
           {(["vegansk", "vegetarisk", "glutenfri"] as const).map((diet) => (
-            <label key={diet} className="flex items-center gap-2 text-sm capitalize">
+            <label key={diet} className="em-checkrow" style={{ textTransform: "capitalize" }}>
               <input
                 type="checkbox"
                 checked={diets[diet]}
@@ -162,8 +194,8 @@ export function PreferenceForm({ ingredients, initial }: PreferenceFormProps) {
             </label>
           ))}
         </div>
-        <label className="block text-sm">
-          Minste helseskår: {minHealth === 0 ? "ingen grense" : `~${minHealth}`}
+        <label className="em-field" style={{ maxWidth: 360 }}>
+          Minste helsenivå: {minHealth === 0 ? "ingen grense" : `~${minHealth}`}
           <input
             type="range"
             min={0}
@@ -171,27 +203,27 @@ export function PreferenceForm({ ingredients, initial }: PreferenceFormProps) {
             step={5}
             value={minHealth}
             onChange={(e) => setMinHealth(Number(e.target.value))}
-            className="mt-1 block w-full max-w-sm"
+            style={{ width: "100%", accentColor: "var(--em-accent)" }}
           />
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="em-checkrow">
           <input type="checkbox" checked={onlySourced} onChange={(e) => setOnlySourced(e.target.checked)} />
           Bare oppskrifter med kildebelagt næring
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="em-checkrow">
           <input
             type="checkbox"
             checked={hidePreliminary}
             onChange={(e) => setHidePreliminary(e.target.checked)}
           />
-          Skjul oppskrifter med foreløpige/uskårede verdier
+          Skjul oppskrifter med foreløpige/manglende vurderinger
         </label>
-        <label className="block text-sm">
+        <label className="em-field" style={{ maxWidth: 220 }}>
           Sortering
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as RecipeSortKey)}
-            className="mt-1 block rounded border border-gray-300 px-2 py-1"
+            className="em-input"
           >
             <option value="relevance">Relevans</option>
             <option value="rating">Mest likt</option>
@@ -200,13 +232,17 @@ export function PreferenceForm({ ingredients, initial }: PreferenceFormProps) {
         </label>
       </section>
 
-      <div className="flex items-center gap-3">
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <button type="button" onClick={onSave} disabled={pending} className="em-btn em-btn--primary">
-          {pending ? "Lagrer…" : "Lagre preferanser"}
+          {pending ? "Lagrer …" : "Lagre preferanser"}
         </button>
-        {status === "saved" ? <span className="text-sm text-green-800">Lagret.</span> : null}
+        {status === "saved" ? (
+          <span style={{ fontSize: 13, color: "var(--em-good)", fontWeight: 600 }}>Lagret.</span>
+        ) : null}
         {status === "error" ? (
-          <span className="text-sm text-red-700">Klarte ikke å lagre. Prøv igjen.</span>
+          <span style={{ fontSize: 13, color: "#9a3b2e", fontWeight: 600 }}>
+            Klarte ikke å lagre. Prøv igjen.
+          </span>
         ) : null}
       </div>
     </div>

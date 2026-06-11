@@ -11,7 +11,7 @@ import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
 import { recipeViews } from "@/lib/recipe-data";
 
 export const metadata: Metadata = {
-  title: "Ingrediensdetalj – Etisk Mat",
+  title: "Ingrediensdetalj – Etisk mat",
 };
 
 export const dynamic = "force-dynamic";
@@ -113,7 +113,7 @@ function HealthScoreSection({ score }: { score: Score }) {
       </div>
       <CaveatBox icon="info">
         Beregnet med {score.formulaVersion} fra de kildebelagte næringstallene over. Delskårer uten
-        datagrunnlag teller ikke; lav dekning gir lav konfidens. Dette er en tolkning, ikke en måling.
+        datagrunnlag teller ikke; lav dekning gir lav sikkerhet. Dette er en tolkning, ikke en måling.
       </CaveatBox>
     </Section>
   );
@@ -190,8 +190,8 @@ export default async function IngredientDetailPage({
             <NutritionEvidence evidence={evidence} />
             {evidence.length > 0 ? (
               <p className="em-faint" style={{ fontSize: 11.5 }}>
-                Hver verdi er et eget bevis (EvidenceItem) med kilde og et usikkerhetstall mellom 0
-                og 1. Kildebelagte data fra Matvaretabellen.
+                Hver verdi er et eget, kildebelagt datapunkt med et sikkerhetstall mellom 0
+                og 1. Dataene kommer fra Matvaretabellen.
               </p>
             ) : null}
           </Section>

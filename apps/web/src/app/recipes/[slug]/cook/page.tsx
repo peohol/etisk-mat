@@ -9,7 +9,7 @@ import { CookingMode } from "./CookingMode";
 import type { GatherGroup } from "./CookingMode";
 
 export const metadata: Metadata = {
-  title: "Veiledet matlaging – Etisk Mat",
+  title: "Veiledet matlaging – Etisk mat",
 };
 
 const ingredientsById: ReadonlyMap<string, Ingredient> = new Map(
@@ -26,9 +26,9 @@ function buildGatherGroups(recipe: Recipe): GatherGroup[] {
     const ingredient = ingredientsById.get(line.ingredientId);
     const category: IngredientCategory = ingredient?.category ?? "annet";
     const name = ingredient?.canonicalName ?? line.ingredientId;
-    const quantity = `${line.displayQuantity} ${line.displayUnit}${line.note ? ` (${line.note})` : ""}`;
+    const quantity = `${line.displayQuantity} ${line.displayUnit}`;
     const items = byCategory.get(category) ?? [];
-    items.push({ position, name, quantity });
+    items.push({ position, name, quantity, note: line.note });
     byCategory.set(category, items);
   });
 

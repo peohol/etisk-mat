@@ -1,4 +1,4 @@
-// Delte presentasjonskomponenter for Etisk Mat-designsystemet.
+// Delte presentasjonskomponenter for Etisk mat-designsystemet.
 export { ExampleDataBadge } from "./ExampleDataBadge";
 export { Container } from "./Container";
 export { Card } from "./Card";
@@ -10,6 +10,7 @@ export type { IconName } from "./Icon";
 export {
   CARD_DIMENSIONS,
   DETAIL_DIMENSIONS,
+  DIMENSION_EXPLAINERS,
   BAND_COLORS,
   bandColor,
   confInfo,
@@ -17,7 +18,7 @@ export {
   scoreState,
   scoreFor,
 } from "./score-logic";
-export type { ScoreState, ScoreBand, ScoreKind, BandColor, ConfInfo } from "./score-logic";
+export type { ScoreState, ScoreBand, ScoreKind, BandColor, ConfInfo, DimensionExplainer } from "./score-logic";
 export {
   Chip,
   ConfidenceMeter,
@@ -29,6 +30,7 @@ export {
   NutritionPanel,
   SourceRow,
   SourceStatusBadge,
+  SOURCE_DIMENSION_LABELS_NB,
   EmptyInline,
   EmptyState,
   BandLegend,

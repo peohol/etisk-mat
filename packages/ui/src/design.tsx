@@ -44,7 +44,7 @@ export function ConfidenceMeter({
   return (
     <span
       className="em-conf"
-      title={`Sikkerhet (confidence): ${confidence != null ? confidence.toFixed(2) : "–"}`}
+      title={`Sikkerhet: ${confidence != null ? confidence.toFixed(2) : "–"}`}
     >
       <span className="em-conf__bars" aria-hidden="true">
         <i className={info.level >= 1 ? "on" : ""} />
@@ -337,6 +337,16 @@ const SOURCE_TYPE_LABEL: Record<string, string> = {
   other: "Annet",
 };
 
+/** Norske etiketter for kildedimensjonene (domenets `SourceDimension`-koder). */
+export const SOURCE_DIMENSION_LABELS_NB: Record<string, string> = {
+  recipe: "oppskrifter",
+  nutrition: "næringsinnhold",
+  price: "pris",
+  environment: "miljø",
+  animal_welfare: "dyrevelferd",
+  scoring_methodology: "vurderingsmetode",
+};
+
 const STATUS_LABEL: Record<string, string> = {
   approved: "Godkjent",
   candidate: "Kandidat",
@@ -354,7 +364,9 @@ export function SourceRow({ source, showStatus = true }: { source: SourceLike; s
     source.sourceType ? (SOURCE_TYPE_LABEL[source.sourceType] ?? source.sourceType) : null,
     source.publisher,
     source.allowedForDimensions && source.allowedForDimensions.length > 0
-      ? `for ${source.allowedForDimensions.join(", ")}`
+      ? `for ${source.allowedForDimensions
+          .map((dimension) => SOURCE_DIMENSION_LABELS_NB[dimension] ?? dimension)
+          .join(", ")}`
       : null,
   ].filter(Boolean);
   return (

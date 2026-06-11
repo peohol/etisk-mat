@@ -100,8 +100,10 @@ export interface GatherItem {
   /** Ingredienslinjens posisjon i oppskriften (stabil nøkkel for avkryssing). */
   position: number;
   name: string;
-  /** Mengde + evt. notat, f.eks. «200 g (revet)». */
+  /** Mengde, f.eks. «200 g». */
   quantity: string;
+  /** Tilleggsopplysning, f.eks. «i terninger» – vises etter ingrediensnavnet. */
+  note?: string;
 }
 
 export interface GatherGroup {
@@ -553,8 +555,11 @@ export function CookingMode({
                                 {checked ? <Icon name="check" size={13} /> : null}
                               </span>
                               <span className="emd-gather__label">
-                                <span className="em-mono emd-gather__qty">{item.quantity}</span>{" "}
+                                <span className="emd-gather__qty">{item.quantity}</span>{" "}
                                 {lowerFirst(item.name)}
+                                {item.note ? (
+                                  <span className="em-faint"> · {item.note}</span>
+                                ) : null}
                               </span>
                             </button>
                           </li>

@@ -221,8 +221,8 @@ export function RecipesList({
           <input
             value={q}
             onChange={(event) => setQ(event.target.value)}
-            placeholder="Søk oppskrift eller ingrediens …"
-            aria-label="Søk oppskrift"
+            placeholder="Søk i oppskrifter …"
+            aria-label="Søk i oppskrifter"
           />
           {q ? (
             <button

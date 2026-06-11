@@ -9,6 +9,7 @@ import {
   type MatchIngredientLike,
   type MatchRecipeLike,
 } from "@etisk-mat/domain";
+import { EmptyInline, Icon } from "@etisk-mat/ui";
 // (IngredientPreferences brukes både som verdi (parse) og type.)
 
 export interface PantryIngredient {
@@ -117,78 +118,111 @@ export function PantryMatcher({
   }
 
   return (
-    <div className="grid gap-8 md:grid-cols-[20rem_1fr]">
-      <section aria-labelledby="kurv-tittel" className="space-y-3">
-        <h2 id="kurv-tittel" className="text-lg font-semibold">
-          Hva har du tilgjengelig?
-        </h2>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Søk etter ingrediens…"
-          className="w-full rounded border border-gray-300 px-3 py-2 text-sm"
-        />
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={substituteMeat}
-            onChange={(e) => setSubstituteMeat(e.target.checked)}
-          />
-          Erstatt kjøtt/fisk med tilgjengelige vegetariske alternativer
-        </label>
-        <ul className="max-h-[28rem] space-y-1 overflow-y-auto pr-2">
-          {filteredIngredients.map((ingredient) => (
-            <li key={ingredient.id}>
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={selected.has(ingredient.id)}
-                  onChange={() => toggle(ingredient.id)}
-                />
-                {ingredient.name}
-              </label>
-            </li>
-          ))}
-        </ul>
-        {selected.size > 0 ? (
-          <button
-            type="button"
-            onClick={() => setSelected(new Set())}
-            className="text-sm text-blue-700 hover:underline"
+    <div className="emd-list">
+      <aside className="emd-rail">
+        <section
+          aria-labelledby="kurv-tittel"
+          className="em-card em-card--pad"
+          style={{ display: "flex", flexDirection: "column", gap: 12 }}
+        >
+          <h2 id="kurv-tittel" className="em-display" style={{ fontSize: 17 }}>
+            Hva har du tilgjengelig?
+          </h2>
+          <div className="em-search" style={{ height: 40 }}>
+            <Icon name="search" size={16} />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Søk etter ingrediens …"
+              aria-label="Søk etter ingrediens"
+            />
+            {query ? (
+              <button
+                type="button"
+                className="em-sheet__close"
+                style={{ width: 22, height: 22 }}
+                onClick={() => setQuery("")}
+                aria-label="Tøm søk"
+              >
+                <Icon name="close" size={12} />
+              </button>
+            ) : null}
+          </div>
+          <label className="em-checkrow" style={{ fontSize: 13 }}>
+            <input
+              type="checkbox"
+              checked={substituteMeat}
+              onChange={(e) => setSubstituteMeat(e.target.checked)}
+            />
+            Erstatt kjøtt/fisk med tilgjengelige vegetariske alternativer
+          </label>
+          <ul
+            style={{
+              listStyle: "none",
+              margin: 0,
+              padding: 0,
+              maxHeight: 420,
+              overflowY: "auto",
+              display: "flex",
+              flexDirection: "column",
+              gap: 2,
+            }}
           >
-            Nullstill ({selected.size} valgt)
-          </button>
-        ) : null}
-      </section>
+            {filteredIngredients.map((ingredient) => (
+              <li key={ingredient.id}>
+                <label className="em-checkrow">
+                  <input
+                    type="checkbox"
+                    checked={selected.has(ingredient.id)}
+                    onChange={() => toggle(ingredient.id)}
+                  />
+                  {ingredient.name}
+                </label>
+              </li>
+            ))}
+          </ul>
+          {selected.size > 0 ? (
+            <button type="button" onClick={() => setSelected(new Set())} className="em-linkbtn">
+              Nullstill ({selected.size} valgt)
+            </button>
+          ) : null}
+        </section>
+      </aside>
 
-      <section aria-labelledby="forslag-tittel" className="space-y-3">
-        <h2 id="forslag-tittel" className="text-lg font-semibold">
+      <section aria-labelledby="forslag-tittel" className="emd-listmain">
+        <h2 id="forslag-tittel" className="em-display" style={{ fontSize: 19 }}>
           Forslag til retter
         </h2>
         {selected.size === 0 ? (
-          <p className="text-sm text-gray-600">
-            Velg ingrediensene du har, så rangerer vi oppskriftene etter hvor godt de passer.
-          </p>
+          <EmptyInline
+            icon="search"
+            title="Velg ingrediensene du har"
+            text="Så rangerer vi oppskriftene etter hvor godt de passer med det du har hjemme."
+          />
         ) : (
-          <ul className="space-y-3">
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
             {results.map((match) => {
               const recipe = recipeById.get(match.recipeId);
               if (!recipe) return null;
               const pct = Math.round(match.coverage * 100);
+              const complete = match.missing.length === 0;
               return (
-                <li key={match.recipeId} className="rounded-lg border border-gray-200 p-4">
-                  <div className="flex items-baseline justify-between gap-3">
+                <li key={match.recipeId} className="em-card em-card--pad">
+                  <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
                     <Link
                       href={`/recipes/${recipe.slug}`}
-                      className="font-semibold text-blue-700 hover:underline"
+                      className="em-display"
+                      style={{ fontSize: 17, fontWeight: 600, color: "var(--em-ink)", textDecoration: "none" }}
                     >
                       {recipe.title}
                     </Link>
-                    <span className="text-sm font-medium text-gray-700">{pct}% dekket</span>
+                    <span className={`em-chip ${complete ? "em-chip--good" : "em-chip--neutral"}`}>
+                      {pct} % dekket
+                    </span>
                   </div>
                   {match.substituted.length > 0 ? (
-                    <p className="mt-1 text-sm text-gray-600">
+                    <p className="em-muted" style={{ fontSize: 13, marginTop: 7 }}>
                       Erstattet:{" "}
                       {match.substituted
                         .map(
@@ -201,11 +235,13 @@ export function PantryMatcher({
                     </p>
                   ) : null}
                   {match.missing.length > 0 ? (
-                    <p className="mt-1 text-sm text-amber-800">
+                    <p style={{ fontSize: 13, marginTop: 7, color: "var(--em-warn-ink)" }}>
                       Mangler: {match.missing.map((id) => nameById.get(id) ?? id).join(", ")}
                     </p>
                   ) : (
-                    <p className="mt-1 text-sm text-green-800">Du har alt du trenger.</p>
+                    <p style={{ fontSize: 13, marginTop: 7, color: "var(--em-good)", fontWeight: 600 }}>
+                      Du har alt du trenger.
+                    </p>
                   )}
                 </li>
               );

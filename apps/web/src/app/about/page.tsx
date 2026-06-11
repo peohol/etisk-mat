@@ -3,15 +3,15 @@ import type { Metadata } from "next";
 import { CaveatBox, Icon } from "@etisk-mat/ui";
 
 export const metadata: Metadata = {
-  title: "Om – Etisk Mat",
+  title: "Om – Etisk mat",
 };
 
 const principles = [
-  "Ingenting publiseres uten kilde (provenance).",
-  "Ingen fri crawling av tilfeldige nettsider.",
-  "All agent-output valideres mot eksplisitte skjemaer før lagring.",
+  "Ingenting publiseres uten en dokumentert kilde.",
+  "Ingen fri innhenting av data fra tilfeldige nettsider.",
+  "All agent-produsert data kontrolleres mot eksplisitte regler før lagring.",
   "Alle skåringsformler er versjonerte.",
-  "Alle vurderinger har et confidence-/usikkerhetstall.",
+  "Alle vurderinger har et eget sikkerhetstall som viser hvor godt belagt de er.",
   "Brukerrettet tekst er på norsk bokmål.",
 ];
 
@@ -25,7 +25,7 @@ export default function AboutPage() {
             Om prosjektet
           </h1>
           <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>
-            Etisk Mat er en oppskriftsplattform under utvikling. Målet er å samle matoppskrifter,
+            Etisk mat er en oppskriftsplattform under utvikling. Målet er å samle matoppskrifter,
             standardisere dem til norsk bokmål og norske enheter, bygge en ingrediensdatabase, og
             etter hvert beregne forklarbare skårer for helse, miljø, dyrevelferd, etikk, pris og
             tilgjengelighet. Hvor god maten smaker, overlater vi til brukerne: vurderinger fra

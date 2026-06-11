@@ -5,7 +5,7 @@ import type { SourceApprovalStatus } from "@etisk-mat/domain";
 import { assessedSources, isApprovedForFullUse } from "@/data/sources";
 
 export const metadata: Metadata = {
-  title: "Kildevurdering (dev) – Etisk Mat",
+  title: "Kildevurdering (dev) – Etisk mat",
 };
 
 const STATUS_STYLE: Record<SourceApprovalStatus, string> = {
@@ -98,7 +98,7 @@ export default function AdminSourcesPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="inline font-medium text-gray-500">Confidence: </dt>
+                  <dt className="inline font-medium text-gray-500">Sikkerhet: </dt>
                   <dd className="inline text-gray-800">{assessment.confidence.toFixed(2)}</dd>
                 </div>
                 <div>
