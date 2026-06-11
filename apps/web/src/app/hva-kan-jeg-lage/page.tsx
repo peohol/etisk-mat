@@ -6,7 +6,7 @@ import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 
 export const metadata: Metadata = {
-  title: "Hva kan jeg lage? – Etisk Mat",
+  title: "Hva kan jeg lage? – Etisk mat",
   description: "Velg ingrediensene du har, så foreslår vi oppskrifter rangert etter hvor godt de passer.",
 };
 
@@ -52,14 +52,18 @@ export default async function HvaKanJegLagePage() {
     : null;
 
   return (
-    <div className="emd-page space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold">Hva kan jeg lage?</h1>
-        <p className="text-gray-600">
-          Huk av ingrediensene du har hjemme, så rangerer vi oppskriftene etter hvor godt de passer.
-          Utvalget huskes automatisk{isLoggedIn ? " på kontoen din (følger deg på alle enheter)" : " i denne nettleseren"}.
-        </p>
-      </header>
+    <div className="emd-page">
+      <div className="emd-pagehead">
+        <div>
+          <h1 className="emd-h1">Hva kan jeg lage?</h1>
+          <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 620 }}>
+            Huk av ingrediensene du har hjemme, så rangerer vi oppskriftene etter hvor godt de
+            passer. Du kan også la oss erstatte kjøtt og fisk med vegetariske alternativer du har
+            tilgjengelig. Utvalget huskes automatisk
+            {isLoggedIn ? " på kontoen din (følger deg på alle enheter)" : " i denne nettleseren"}.
+          </p>
+        </div>
+      </div>
       <PantryMatcher
         ingredients={pantryIngredients}
         recipes={pantryRecipes}

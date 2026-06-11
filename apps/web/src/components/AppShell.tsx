@@ -28,7 +28,7 @@ const NAV: { href: string; label: string; icon: IconName; match: (path: string) 
 
 function activeLabel(path: string): string {
   const item = [...NAV].reverse().find((nav) => nav.match(path));
-  return item?.label ?? "Etisk Mat";
+  return item?.label ?? "Etisk mat";
 }
 
 function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
@@ -36,7 +36,8 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
   const [q, setQ] = useState("");
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    router.push(q ? `/recipes?q=${encodeURIComponent(q)}` : "/recipes");
+    // Samlet søkeside med både oppskrifter og ingredienser.
+    if (q.trim()) router.push(`/sok?q=${encodeURIComponent(q.trim())}`);
   };
   return (
     <form onSubmit={submit} className="em-search" style={heightDesktop ? { height: 40 } : undefined}>
@@ -84,7 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="emd-brand__mark">
               <BrandMark size={21} />
             </span>
-            <span className="emd-brand__name">Etisk Mat</span>
+            <span className="emd-brand__name">Etisk mat</span>
           </Link>
           <nav className="emd-nav">
             {NAV.map((item) => (
@@ -101,7 +102,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Mobil: topbar */}
       <div className="em-mtopbar">
-        <Link href="/" className="em-mtopbar__mark" aria-label="Etisk Mat – forside">
+        <Link href="/" className="em-mtopbar__mark" aria-label="Etisk mat – forside">
           <BrandMark size={19} />
         </Link>
         <Link href="/" className="em-mtopbar__title">

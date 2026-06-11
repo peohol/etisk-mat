@@ -132,7 +132,7 @@ function FilterRail({
           </button>
         </div>
 
-        <label className="emd-rail__group" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+        <label className="em-checkrow" style={{ fontSize: 13 }}>
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
           Husk mine preferanser
         </label>
@@ -248,8 +248,8 @@ export function RecipesList({
           <input
             value={q}
             onChange={(event) => setQ(event.target.value)}
-            placeholder="Søk oppskrift eller ingrediens …"
-            aria-label="Søk oppskrift"
+            placeholder="Søk i oppskrifter …"
+            aria-label="Søk i oppskrifter"
           />
           {q ? (
             <button

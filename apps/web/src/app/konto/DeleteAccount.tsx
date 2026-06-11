@@ -19,37 +19,42 @@ export function DeleteAccount() {
   }
 
   return (
-    <div className="mt-8 border-t border-gray-200 pt-4">
-      <h2 className="text-base font-semibold text-red-800">Slett konto</h2>
-      <p className="mt-1 text-sm text-gray-600">
+    <div style={{ borderTop: "1px solid var(--em-line)", paddingTop: 18, marginTop: 8 }}>
+      <h2 className="em-display" style={{ fontSize: 16.5, color: "#9a3b2e" }}>
+        Slett konto
+      </h2>
+      <p className="em-muted" style={{ fontSize: 13, marginTop: 4, maxWidth: 560, lineHeight: 1.5 }}>
         Dette sletter kontoen din og alle data knyttet til den (vurderinger, favoritter og lagrede
         preferanser). Handlingen kan ikke angres.
       </p>
-      {error ? <p className="mt-2 text-sm text-red-700">{error}</p> : null}
+      {error ? (
+        <p style={{ fontSize: 13, color: "#9a3b2e", marginTop: 8 }}>{error}</p>
+      ) : null}
       {!confirming ? (
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="em-btn mt-3 border-red-300 text-red-800"
+          className="em-btn em-btn--ghost em-btn--sm"
+          style={{ marginTop: 12, color: "#9a3b2e", borderColor: "#d8b2a6" }}
         >
           Slett kontoen min
         </button>
       ) : (
-        <div className="mt-3 flex items-center gap-3">
+        <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <button
             type="button"
             onClick={onDelete}
             disabled={pending}
-            className="em-btn em-btn--primary"
-            style={{ background: "#b91c1c", borderColor: "#b91c1c" }}
+            className="em-btn em-btn--primary em-btn--sm"
+            style={{ background: "#9a3b2e", borderColor: "#9a3b2e" }}
           >
-            {pending ? "Sletter…" : "Ja, slett alt permanent"}
+            {pending ? "Sletter …" : "Ja, slett alt permanent"}
           </button>
           <button
             type="button"
             onClick={() => setConfirming(false)}
             disabled={pending}
-            className="em-btn"
+            className="em-btn em-btn--ghost em-btn--sm"
           >
             Avbryt
           </button>

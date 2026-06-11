@@ -15,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const recipe = recipeViewBySlug(slug);
-  return { title: recipe ? `${recipe.title} – Etisk Mat` : "Oppskrift – Etisk Mat" };
+  return { title: recipe ? `${recipe.title} – Etisk mat` : "Oppskrift – Etisk mat" };
 }
 
 export default async function RecipeDetailPage({

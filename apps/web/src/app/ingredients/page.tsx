@@ -1,13 +1,14 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory } from "@etisk-mat/domain";
-import { CaveatBox, Icon } from "@etisk-mat/ui";
+import { CaveatBox } from "@etisk-mat/ui";
 import { aliasesFor, ingredients } from "@/data/ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
+import { IngredientsBrowser } from "@/components/IngredientsBrowser";
+import type { BrowsableIngredient, IngredientGroup } from "@/components/IngredientsBrowser";
 
 export const metadata: Metadata = {
-  title: "Ingredienser – Etisk Mat",
+  title: "Ingredienser – Etisk mat",
 };
 
 // Les fra databasen ved hver forespørsel (ikke ved bygg), slik at innholdet er ferskt.
@@ -23,116 +24,68 @@ function coverageOf(ingredient: Ingredient): "god" | "delvis" | "mangler" {
   return ingredient.evidenceIds.length > 0 ? "god" : "mangler";
 }
 
-function IngredientCardLink({ ingredient }: { ingredient: Ingredient }) {
+function toBrowsable(ingredient: Ingredient): BrowsableIngredient {
   const aliases = aliasesFor(ingredient.id).map((alias) => alias.alias);
-  return (
-    <Link
-      href={`/ingredients/${ingredient.slug}`}
-      className="em-card em-card--pad"
-      style={{ textDecoration: "none", color: "inherit", display: "flex", alignItems: "center", gap: 12 }}
-    >
-      <span
-        className="em-legenddot"
-        style={{ background: COVER_DOT[coverageOf(ingredient)], flexShrink: 0 }}
-        title={`Dekning: ${coverageOf(ingredient)}`}
-      />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 600, fontSize: 15 }}>{ingredient.canonicalName}</div>
-        <div className="em-faint" style={{ fontSize: 12 }}>
-          {aliases.length > 0 ? aliases.join(", ") : INGREDIENT_CATEGORY_LABELS_NB[ingredient.category]}
-        </div>
-      </div>
-      <Icon name="chevron" size={15} style={{ color: "var(--em-ink-3)" }} />
-    </Link>
-  );
+  const categoryLabel = INGREDIENT_CATEGORY_LABELS_NB[ingredient.category];
+  const coverage = coverageOf(ingredient);
+  return {
+    slug: ingredient.slug,
+    name: ingredient.canonicalName,
+    sub: aliases.length > 0 ? aliases.join(", ") : categoryLabel,
+    dotColor: COVER_DOT[coverage],
+    dotTitle: `Datadekning: ${coverage}`,
+    searchText: [ingredient.canonicalName, ...aliases, categoryLabel].join(" ").toLowerCase(),
+  };
 }
 
-function groupByCategory(list: Ingredient[]): [IngredientCategory, Ingredient[]][] {
-  const byCategory = new Map<IngredientCategory, Ingredient[]>();
+function groupByCategory(list: Ingredient[]): IngredientGroup[] {
+  const byCategory = new Map<IngredientCategory, BrowsableIngredient[]>();
   for (const ingredient of list) {
     const items = byCategory.get(ingredient.category) ?? [];
-    items.push(ingredient);
+    items.push(toBrowsable(ingredient));
     byCategory.set(ingredient.category, items);
   }
-  return [...byCategory.entries()];
+  return [...byCategory.entries()].map(([category, items]) => ({
+    label: INGREDIENT_CATEGORY_LABELS_NB[category],
+    items,
+  }));
 }
 
-async function LiveSection() {
-  const result = await getLiveIngredients();
-  if (result.status === "not_configured") {
-    return (
-      <section>
-        <div className="em-eyebrow" style={{ marginBottom: 12 }}>
-          Fra databasen
-        </div>
-        <CaveatBox>
-          Live-databasen er ikke konfigurert i dette miljøet. Når Supabase-nøklene er satt, vises de
-          lagrede, kildebelagte ingrediensene her – hentet direkte fra databasen.
-        </CaveatBox>
-      </section>
-    );
-  }
-  if (result.status === "error") {
-    return (
-      <section>
-        <div className="em-eyebrow" style={{ marginBottom: 12 }}>
-          Fra databasen
-        </div>
-        <CaveatBox warn>Kunne ikke hente ingredienser fra databasen akkurat nå. Prøv igjen senere.</CaveatBox>
-      </section>
-    );
-  }
-  if (result.items.length === 0) {
-    return (
-      <section>
-        <div className="em-eyebrow" style={{ marginBottom: 12 }}>
-          Fra databasen
-        </div>
-        <CaveatBox>Databasen er tilkoblet, men inneholder ingen ingredienser ennå.</CaveatBox>
-      </section>
-    );
-  }
-  return (
-    <section>
-      <div className="em-eyebrow" style={{ marginBottom: 12 }}>
-        Fra databasen · kildebelagt
-      </div>
-      <div className="emd-cards">
-        {result.items.map(({ ingredient }) => (
-          <IngredientCardLink key={ingredient.id} ingredient={ingredient} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export default function IngredientsPage() {
+export default async function IngredientsPage() {
   const groups = groupByCategory(ingredients);
+
+  // Kildebelagte ingredienser fra databasen (hvis konfigurert) – søkbare sammen med resten.
+  const live = await getLiveIngredients();
+  let liveCaveat: { warn?: boolean; text: string } | null = null;
+  if (live.status === "not_configured") {
+    liveCaveat = {
+      text: "Live-databasen er ikke konfigurert i dette miljøet. Når databasen er koblet til, vises de lagrede, kildebelagte ingrediensene her også.",
+    };
+  } else if (live.status === "error") {
+    liveCaveat = { warn: true, text: "Kunne ikke hente ingredienser fra databasen akkurat nå. Prøv igjen senere." };
+  } else if (live.items.length === 0) {
+    liveCaveat = { text: "Databasen er tilkoblet, men inneholder ingen ingredienser ennå." };
+  } else {
+    groups.unshift({
+      label: "Fra databasen · kildebelagt",
+      items: live.items.map(({ ingredient }) => toBrowsable(ingredient)),
+    });
+  }
+
   return (
     <div className="emd-page">
       <div className="emd-pagehead">
         <div>
           <h1 className="emd-h1">Ingredienser</h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6 }}>
-            Kanoniske navn, næringsdata og datadekning per ingrediens. Eksempeldata.
+            Standardiserte navn, næringsdata og datadekning per ingrediens. Eksempeldata.
           </p>
         </div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
-        <LiveSection />
-        {groups.map(([category, list]) => (
-          <section key={category}>
-            <div className="em-eyebrow" style={{ marginBottom: 12 }}>
-              {INGREDIENT_CATEGORY_LABELS_NB[category]}
-            </div>
-            <div className="emd-cards">
-              {list.map((ingredient) => (
-                <IngredientCardLink key={ingredient.id} ingredient={ingredient} />
-              ))}
-            </div>
-          </section>
-        ))}
+      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        {liveCaveat ? <CaveatBox warn={liveCaveat.warn}>{liveCaveat.text}</CaveatBox> : null}
+        <IngredientsBrowser groups={groups} />
       </div>
 
       <p className="em-faint" style={{ fontSize: 11, textAlign: "center", marginTop: 28 }}>

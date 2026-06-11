@@ -13,7 +13,7 @@ import {
 } from "@/data/matvaretabellen-import";
 
 export const metadata: Metadata = {
-  title: "Matvaretabellen-testimport (dev) – Etisk Mat",
+  title: "Matvaretabellen-testimport (dev) – Etisk mat",
 };
 
 function Badge({ children, className }: { children: ReactNode; className: string }) {
@@ -141,7 +141,7 @@ export default function MatvaretabellenImportPage() {
                       <th className="py-1 pr-3 font-medium">Per 100 g</th>
                       <th className="py-1 pr-3 font-medium">EvidenceItem</th>
                       <th className="py-1 pr-3 font-medium">Kildekode</th>
-                      <th className="py-1 pr-3 font-medium">Confidence</th>
+                      <th className="py-1 pr-3 font-medium">Sikkerhet</th>
                       <th className="py-1 pr-3 font-medium">AttrProvenance</th>
                     </tr>
                   </thead>

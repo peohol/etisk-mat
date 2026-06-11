@@ -16,12 +16,12 @@ import {
   RatingHistogram,
   RatingStars,
   ScoreRow,
-  SourceRow,
   scoreState,
 } from "@etisk-mat/ui";
 import type { ExplanationSubject, SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import type { RecipeView } from "@/lib/recipe-data";
+import { lowerFirst } from "@/lib/text";
 
 /* Oppskriftsdetalj med porsjonsskalering, enhetsbytte og «Hvorfor?»-forklaring.
    Tro port av design/app/desktop2.jsx (DRecipeDetail) + screens2.jsx, koblet til ekte data. */
@@ -93,8 +93,11 @@ export function RecipeDetail({
       dimension,
       score: recipe.scores.find((s) => s.dimension === dimension),
       subjectTitle: recipe.title,
-      sources,
     });
+
+  // Kildeangivelse (lisenskrav for datakildene) – som en diskré linje nederst,
+  // mens selve kildeoversikten med beskrivelser ligger under «Metode og kilder».
+  const sourceTitles = [...new Set(sources.map((source) => source.title))];
 
   return (
     <div className="emd-page">
@@ -221,9 +224,9 @@ export function RecipeDetail({
                     </button>
                     <span className="em-ingline__n">
                       {line.slug ? (
-                        <Link href={`/ingredients/${line.slug}`}>{line.name}</Link>
+                        <Link href={`/ingredients/${line.slug}`}>{lowerFirst(line.name)}</Link>
                       ) : (
-                        line.name
+                        lowerFirst(line.name)
                       )}
                       {line.note ? <span className="em-faint" style={{ fontSize: 12 }}> · {line.note}</span> : null}
                       {line.optional ? <span className="em-faint" style={{ fontSize: 11 }}> (valgfritt)</span> : null}
@@ -367,20 +370,15 @@ export function RecipeDetail({
             )}
           </Section>
 
-          <Section title="Kilder">
-            {sources.map((source, index) => (
-              <SourceRow key={index} source={source} />
-            ))}
-            <CaveatBox icon="info">
-              Bare kilder med status <b>Godkjent</b> kan brukes til reelle, publiserbare tall. De
-              øvrige er kandidater eller demodata.
-            </CaveatBox>
-          </Section>
         </aside>
       </div>
 
-      <p className="em-faint" style={{ fontSize: 11, textAlign: "center", marginTop: 28 }}>
-        Hele oppskriften er eksempeldata.
+      <p className="em-faint" style={{ fontSize: 11.5, textAlign: "center", marginTop: 28, lineHeight: 1.6 }}>
+        Hele oppskriften er eksempeldata. Datagrunnlag: {sourceTitles.join(" · ")}.{" "}
+        <Link href="/methodology" style={{ color: "var(--em-data-ink)" }}>
+          Les mer under Metode og kilder
+        </Link>
+        .
       </p>
 
       {why ? <ExplanationPanel subject={why} centered onClose={() => setWhy(null)} /> : null}
