@@ -1,27 +1,9 @@
 import type { Metadata } from "next";
 import { CaveatBox } from "@etisk-mat/ui";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
-import { recipeViews } from "@/lib/recipe-data";
-import { ingredients } from "@/data/ingredients";
 import { AuthForms } from "./AuthForms";
 import { DeleteAccount } from "./DeleteAccount";
-import { PreferenceForm, type PrefIngredient } from "./PreferenceForm";
-import { loadPreferences } from "./preferences-actions";
 import { signOut } from "./actions";
-
-/** Ingredienser som faktisk brukes i oppskriftene (de matchingen/forslagene kan dekke). */
-function selectablePrefIngredients(): PrefIngredient[] {
-  const usedIds = new Set(
-    recipeViews.flatMap((recipe) => recipe.ingredients.map((line) => line.ingredientId)),
-  );
-  return ingredients
-    .filter((ingredient) => usedIds.has(ingredient.id))
-    .map((ingredient) => ({
-      id: ingredient.id,
-      name: ingredient.canonicalName,
-      category: ingredient.category,
-    }));
-}
 
 export const metadata: Metadata = {
   title: "Min konto – Etisk mat",
@@ -37,7 +19,6 @@ export default async function KontoPage({
 }) {
   const configured = isSupabaseAuthConfigured();
   const user = configured ? await getAuthenticatedUser() : null;
-  const preferences = user ? await loadPreferences() : null;
   const { feil, slettet } = await searchParams;
 
   return (
@@ -46,8 +27,9 @@ export default async function KontoPage({
         <div>
           <h1 className="emd-h1">Min konto</h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 560 }}>
-            Med en konto kan du vurdere retter, lagre favoritter og sette egne standardvalg for
-            filtrering og ingredienser.
+            Logger du inn, følger preferansene dine (lagret utvalg og filtre) deg på tvers av
+            enheter. Innstillingene gjør du der de hører hjemme – på «Hva kan jeg lage?» og
+            «Oppskrifter».
           </p>
         </div>
       </div>
@@ -75,7 +57,8 @@ export default async function KontoPage({
                 Du er logget inn som <strong>{user.email}</strong>.
               </p>
               <p className="em-muted" style={{ fontSize: 13 }}>
-                Favoritter, egne vurderinger og lagrede preferanser kobles på her i neste steg.
+                Valgene du gjør på «Hva kan jeg lage?» og «Oppskrifter» lagres automatisk på kontoen
+                din og følger deg på alle enheter.
               </p>
               <form action={signOut}>
                 <button type="submit" className="em-btn em-btn--ghost em-btn--sm">
@@ -83,18 +66,6 @@ export default async function KontoPage({
                 </button>
               </form>
             </div>
-
-            {preferences ? (
-              <div className="em-card em-card--pad">
-                <h2 className="em-display" style={{ fontSize: 19 }}>
-                  Mine preferanser
-                </h2>
-                <p className="em-muted" style={{ fontSize: 13, marginTop: 4, marginBottom: 18 }}>
-                  Disse brukes i «Hva kan jeg lage?» og som standard i oppskriftslisten.
-                </p>
-                <PreferenceForm ingredients={selectablePrefIngredients()} initial={preferences} />
-              </div>
-            ) : null}
 
             <DeleteAccount />
           </div>

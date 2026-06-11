@@ -59,3 +59,18 @@ export async function savePreferences(input: SavePreferencesInput): Promise<Save
   revalidatePath("/hva-kan-jeg-lage");
   return { ok: true };
 }
+
+/** Sletter innlogget brukers lagrede preferanser («glem meg»-valget). */
+export async function deletePreferences(): Promise<SavePreferencesState> {
+  const user = await getAuthenticatedUser();
+  const client = await createSupabaseAuthClient();
+  if (!user || !client) return { error: "Du er ikke logget inn." };
+  try {
+    const repo = SupabaseUserPreferencesRepository.fromSupabaseClient(client);
+    await repo.deleteForUser(user.id);
+  } catch {
+    return { error: "Klarte ikke å slette preferansene. Prøv igjen." };
+  }
+  revalidatePath("/hva-kan-jeg-lage");
+  return { ok: true };
+}

@@ -17,3 +17,13 @@
 
 - Krever ny migrasjon kjørt mot prosjektet (pantry-kolonnen). Innlogget bruker får nå vedvarende
   preferanser som mater «hva kan jeg lage» (og senere oppskriftslisten).
+
+## Revisjon (2026-06-11): automatisk lagring, ingen egen preferanseside
+
+Etter tilbakemelding: ingen lagre-knapp og ingen duplisert preferanseside.
+- **Auto-lagring der valgene gjøres:** pantry/ingredienspreferanser på «Hva kan jeg lage», filtre på
+  «Oppskrifter». En **«Husk mine preferanser»**-bryter øverst i filtrene styrer om noe huskes; skrus
+  den av, glemmes alt.
+- **Innlogget:** synkes til Supabase (følger brukeren på tvers av enheter). **Ikke innlogget:**
+  `localStorage` (enhetslokalt). Felles klient-hook `usePreferences` (debounced lagring).
+- `/konto` har ikke lenger noe preferanse-skjema (kun innlogging/utlogging/sletting).

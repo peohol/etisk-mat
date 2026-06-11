@@ -3,14 +3,14 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  IngredientPreferences,
   matchRecipesByPantry,
   type IngredientCategory,
   type MatchIngredientLike,
   type MatchRecipeLike,
 } from "@etisk-mat/domain";
 import { EmptyInline, Icon } from "@etisk-mat/ui";
-// (IngredientPreferences brukes både som verdi (parse) og type.)
+import { usePreferences } from "@/lib/preferences/usePreferences";
+import type { PersistedPreferences } from "@/lib/preferences/types";
 
 export interface PantryIngredient {
   id: string;
@@ -26,96 +26,85 @@ export interface PantryRecipe extends MatchRecipeLike {
 export interface PantryMatcherProps {
   ingredients: PantryIngredient[];
   recipes: PantryRecipe[];
-  /** Forhåndsvalgt utvalg (lagret «hva har jeg» for innlogget bruker). */
-  initialAvailableIds?: string[];
-  /** Lagrede ingredienspreferanser (utelat/erstatt) for innlogget bruker. */
-  savedPreferences?: IngredientPreferences;
+  isLoggedIn: boolean;
+  serverInitial: PersistedPreferences | null;
 }
 
 const MEAT_FISH: IngredientCategory[] = ["kjøtt", "fisk_skalldyr"];
 
-export function PantryMatcher({
-  ingredients,
-  recipes,
-  initialAvailableIds,
-  savedPreferences,
-}: PantryMatcherProps) {
-  const [selected, setSelected] = useState<Set<string>>(new Set(initialAvailableIds ?? []));
+export function PantryMatcher({ ingredients, recipes, isLoggedIn, serverInitial }: PantryMatcherProps) {
+  // Auto-lagrende preferanser: utvalget og erstatt-bryteren huskes uten egen lagre-knapp.
+  const { prefs, update, remember } = usePreferences({ isLoggedIn, serverInitial });
   const [query, setQuery] = useState("");
-  // Lagret substitusjonsvalg fra kontoen forhåndsvelger bryteren.
-  const [substituteMeat, setSubstituteMeat] = useState(
-    (savedPreferences?.substitutions.length ?? 0) > 0,
-  );
+  const selected = useMemo(() => new Set(prefs.pantryIngredientIds), [prefs.pantryIngredientIds]);
+  const isMeatFishRule = (cat: IngredientCategory | undefined): boolean =>
+    cat !== undefined && MEAT_FISH.includes(cat);
+  const substituteMeat = prefs.ingredients.substitutions.some((s) => isMeatFishRule(s.fromCategory));
 
   const ingredientsById = useMemo(
     () => new Map<string, MatchIngredientLike>(ingredients.map((i) => [i.id, i])),
     [ingredients],
   );
-  const nameById = useMemo(
-    () => new Map(ingredients.map((i) => [i.id, i.name])),
-    [ingredients],
-  );
-
+  const nameById = useMemo(() => new Map(ingredients.map((i) => [i.id, i.name])), [ingredients]);
   const vegAlternatives = useMemo(
     () => ingredients.filter((i) => i.category === "belgfrukt").map((i) => i.id),
     [ingredients],
   );
 
-  const preferences = useMemo(() => {
-    const saved = savedPreferences;
-    const toggleSubstitutions =
-      substituteMeat && vegAlternatives.length > 0
-        ? MEAT_FISH.map((category) => ({
-            fromCategory: category,
-            toIngredientIds: vegAlternatives,
-          }))
-        : [];
-    // Lagrede preferanser (utelatelser + egne regler) gjelder ALLTID; bryteren styrer kun
-    // standard kjøtt/fisk-byttet. Når bryteren er av, beholdes brukerens egne regler.
-    const substitutions = substituteMeat && saved ? saved.substitutions : toggleSubstitutions;
-    const merged = {
-      excludedIngredientIds: saved?.excludedIngredientIds ?? [],
-      excludedCategories: [
-        ...new Set([...(saved?.excludedCategories ?? []), ...(substituteMeat ? MEAT_FISH : [])]),
-      ],
-      substitutions: substitutions.length > 0 ? substitutions : toggleSubstitutions,
-    };
-    if (
-      merged.excludedIngredientIds.length === 0 &&
-      merged.excludedCategories.length === 0 &&
-      merged.substitutions.length === 0
-    ) {
-      return undefined;
-    }
-    return IngredientPreferences.parse(merged);
-  }, [substituteMeat, vegAlternatives, savedPreferences]);
-
   const results = useMemo(
     () =>
       matchRecipesByPantry({
         recipes,
-        availableIngredientIds: [...selected],
+        availableIngredientIds: prefs.pantryIngredientIds,
         ingredientsById,
-        preferences,
+        preferences: prefs.ingredients,
       }),
-    [recipes, selected, ingredientsById, preferences],
+    [recipes, prefs.pantryIngredientIds, ingredientsById, prefs.ingredients],
   );
-
   const recipeById = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
 
-  const filteredIngredients = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q ? ingredients.filter((i) => i.name.toLowerCase().includes(q)) : ingredients;
-  }, [ingredients, query]);
+  function togglePantry(id: string) {
+    const next = new Set(prefs.pantryIngredientIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    update({ pantryIngredientIds: [...next] });
+  }
 
-  function toggle(id: string) {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
+  function setSubstitute(on: boolean) {
+    const current = prefs.ingredients;
+    // Behold brukerens øvrige preferanser; endre KUN kjøtt/fisk-relaterte oppføringer.
+    const otherSubs = current.substitutions.filter((s) => !isMeatFishRule(s.fromCategory));
+    const otherExcluded = current.excludedCategories.filter((c) => !MEAT_FISH.includes(c));
+    update({
+      ingredients:
+        on && vegAlternatives.length > 0
+          ? {
+              excludedIngredientIds: current.excludedIngredientIds,
+              excludedCategories: [...otherExcluded, ...MEAT_FISH],
+              substitutions: [
+                ...otherSubs,
+                ...MEAT_FISH.map((category) => ({
+                  fromCategory: category,
+                  toIngredientIds: vegAlternatives,
+                })),
+              ],
+            }
+          : {
+              excludedIngredientIds: current.excludedIngredientIds,
+              excludedCategories: otherExcluded,
+              substitutions: otherSubs,
+            },
     });
   }
+
+  const sorted = useMemo(
+    () => [...ingredients].sort((a, b) => a.name.localeCompare(b.name, "nb-NO")),
+    [ingredients],
+  );
+  const filteredIngredients = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? sorted.filter((i) => i.name.toLowerCase().includes(q)) : sorted;
+  }, [sorted, query]);
 
   return (
     <div className="emd-list">
@@ -125,9 +114,16 @@ export function PantryMatcher({
           className="em-card em-card--pad"
           style={{ display: "flex", flexDirection: "column", gap: 12 }}
         >
-          <h2 id="kurv-tittel" className="em-display" style={{ fontSize: 17 }}>
-            Hva har du tilgjengelig?
-          </h2>
+          <div>
+            <h2 id="kurv-tittel" className="em-display" style={{ fontSize: 17 }}>
+              Hva har du tilgjengelig?
+            </h2>
+            <p className="em-faint" style={{ fontSize: 11.5, marginTop: 3 }}>
+              {remember
+                ? "Utvalget huskes automatisk."
+                : "Huking huskes ikke (skrudd av i Oppskrifter)."}
+            </p>
+          </div>
           <div className="em-search" style={{ height: 40 }}>
             <Icon name="search" size={16} />
             <input
@@ -153,7 +149,7 @@ export function PantryMatcher({
             <input
               type="checkbox"
               checked={substituteMeat}
-              onChange={(e) => setSubstituteMeat(e.target.checked)}
+              onChange={(e) => setSubstitute(e.target.checked)}
             />
             Erstatt kjøtt/fisk med tilgjengelige vegetariske alternativer
           </label>
@@ -175,7 +171,7 @@ export function PantryMatcher({
                   <input
                     type="checkbox"
                     checked={selected.has(ingredient.id)}
-                    onChange={() => toggle(ingredient.id)}
+                    onChange={() => togglePantry(ingredient.id)}
                   />
                   {ingredient.name}
                 </label>
@@ -183,7 +179,11 @@ export function PantryMatcher({
             ))}
           </ul>
           {selected.size > 0 ? (
-            <button type="button" onClick={() => setSelected(new Set())} className="em-linkbtn">
+            <button
+              type="button"
+              onClick={() => update({ pantryIngredientIds: [] })}
+              className="em-linkbtn"
+            >
               Nullstill ({selected.size} valgt)
             </button>
           ) : null}

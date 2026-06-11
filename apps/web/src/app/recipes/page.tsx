@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { RecipesList } from "@/components/RecipesList";
-import type { Filters } from "@/components/RecipesList";
 import { recipeListItems } from "@/lib/search-data";
 import { loadPreferences } from "@/app/konto/preferences-actions";
+import type { PersistedPreferences } from "@/lib/preferences/types";
 
 export const metadata: Metadata = {
   title: "Oppskrifter – Etisk mat",
@@ -17,17 +17,22 @@ export default async function RecipesPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
-  // Innlogget brukers lagrede standardfiltre (null om ikke innlogget/konfigurert).
-  const preferences = await loadPreferences();
-  const saved = preferences?.recipeFilters;
-  const initialFilters: Partial<Filters> | undefined = saved
+  // Innlogget brukers serverlagrede preferanser (null → klienten bruker localStorage).
+  const userPrefs = await loadPreferences();
+  const isLoggedIn = userPrefs !== null;
+  const serverInitial: PersistedPreferences | null = userPrefs
     ? {
-        sort: saved.sort,
-        meals: saved.meals,
-        minHealth: saved.minHealth,
-        onlySourced: saved.onlySourced,
-        hidePreliminary: saved.hidePreliminary,
+        pantryIngredientIds: userPrefs.pantryIngredientIds,
+        ingredients: userPrefs.ingredients,
+        recipeFilters: userPrefs.recipeFilters,
       }
-    : undefined;
-  return <RecipesList items={recipeListItems} initialQuery={q ?? ""} initialFilters={initialFilters} />;
+    : null;
+  return (
+    <RecipesList
+      items={recipeListItems}
+      initialQuery={q ?? ""}
+      isLoggedIn={isLoggedIn}
+      serverInitial={serverInitial}
+    />
+  );
 }
