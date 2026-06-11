@@ -79,13 +79,15 @@ async function requestOrigin(): Promise<string> {
 
 /**
  * «Glemt passord»: sender en e-post med lenke som til slutt lander på /auth/reset (der brukeren
- * setter nytt passord). Recovery-koden veksles inn i /auth/callback (route handler – cookies kan
- * bare SETTES der/i server actions, ikke i server components), som så sender videre til
- * /auth/reset. Svarer ALLTID nøytralt («hvis adressen er registrert …») – uavhengig av om
+ * setter nytt passord). Svarer ALLTID nøytralt («hvis adressen er registrert …») – uavhengig av om
  * e-posten finnes – så skjemaet ikke kan brukes til å sjekke hvem som har konto.
  *
- * NB: redirect-URL-en må stå i Supabase sin allowlist (Authentication → URL Configuration),
- * ellers faller lenken tilbake til Site URL og brukeren lander på forsiden uten skjema.
+ * Lenkeflyt: «Reset password»-e-postmalen bør peke på token_hash-flyten
+ * (`{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/auth/reset`) –
+ * den virker også når e-posten åpnes i en annen nettleser/enhet. `redirectTo` under er fallback
+ * for standardmalen ({{ .ConfirmationURL }}): da går lenken via /auth/callback (PKCE-kodeflyt),
+ * som KUN virker i nettleseren som ba om lenken, og redirect-URL-en må stå i Supabase sin
+ * allowlist (Authentication → URL Configuration).
  */
 export async function requestPasswordReset(
   _prev: AuthFormState,
