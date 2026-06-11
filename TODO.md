@@ -75,6 +75,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Vurderings-UI (stjerner) på oppskriftssidene:** /recipes/[slug] viser nå EKTE
+      brukerstatistikk fra user_ratings (service-role-lesing; aggregat er offentlig) og lar
+      innloggede avgi/endre sin stemme 1–5 via server-handlingen rateRecipe (auth-klient; RLS
+      auth.uid()=user_id sikrer egen rad; én stemme per bruker, ny erstatter gammel). Uinnloggede
+      får «logg inn for å vurdere». Uten Supabase-nøkler degraderer siden til eksempelvisningen
+      (tydelig merket). Forsidekortene viser fortsatt eksempel-stemmer (følges opp).
 - [x] **Eksempeloppskrifter: dev-seed + delt datapakke (ADR 0049):** ny pakke
       `@etisk-mat/example-data` (de 3 eksempeloppskriftene + 5 eksempelingrediensene, delt av web og
       seed); guarded dev-seed (`pnpm seed:example-recipes`, workflow

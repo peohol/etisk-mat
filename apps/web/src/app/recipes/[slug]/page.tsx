@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { SourceLike } from "@etisk-mat/ui";
-import { deriveLabels, recipeViewBySlug, recipeViews } from "@/lib/recipe-data";
+import { deriveLabels, recipeViewBySlug } from "@/lib/recipe-data";
+import { getLiveRecipeRatings } from "@/lib/ratings/live-ratings";
 import { RecipeDetail } from "@/components/RecipeDetail";
 
-export function generateStaticParams() {
-  return recipeViews.map((recipe) => ({ slug: recipe.slug }));
-}
+// Siden viser ekte brukervurderinger (per request) og innlogget brukers egen stemme (cookies),
+// så den må alltid renderes dynamisk – aldri prerendres med innbakt statistikk.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -27,10 +28,33 @@ export default async function RecipeDetailPage({
   const recipe = recipeViewBySlug(slug);
   if (!recipe) notFound();
 
-  const sources: SourceLike[] = [recipe.source];
-  if (recipe.nutritionSource) sources.push(recipe.nutritionSource);
-  for (const envSource of recipe.environmentSources) sources.push(envSource);
-  if (recipe.priceSource) sources.push(recipe.priceSource);
+  // Ekte brukervurderinger fra databasen. Null (Supabase ikke konfigurert) → eksempelvisningen.
+  const liveRatings = await getLiveRecipeRatings(recipe.id);
+  const view = liveRatings
+    ? {
+        ...recipe,
+        rating:
+          liveRatings.count > 0
+            ? {
+                average: liveRatings.average,
+                count: liveRatings.count,
+                distribution: liveRatings.distribution,
+              }
+            : undefined,
+      }
+    : recipe;
 
-  return <RecipeDetail recipe={recipe} chips={deriveLabels(recipe)} sources={sources} />;
+  const sources: SourceLike[] = [view.source];
+  if (view.nutritionSource) sources.push(view.nutritionSource);
+  for (const envSource of view.environmentSources) sources.push(envSource);
+  if (view.priceSource) sources.push(view.priceSource);
+
+  return (
+    <RecipeDetail
+      recipe={view}
+      chips={deriveLabels(view)}
+      sources={sources}
+      userRatings={liveRatings ? { slug: recipe.slug, ...liveRatings } : null}
+    />
+  );
 }

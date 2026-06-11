@@ -6,13 +6,16 @@ import type { CSSProperties } from "react";
 const STAR_PATH =
   "M12 2l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.77l-5.9 3.1 1.13-6.57L2.45 8.94l6.6-.96z";
 
-function Star({ size, fill }: { size: number; fill: string }) {
+/** Én stjerne (ikon). Eksportert for interaktive stjernevelgere i appene. */
+export function RatingStarIcon({ size, fill }: { size: number; fill: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: "block" }}>
       <path d={STAR_PATH} fill={fill} />
     </svg>
   );
 }
+
+const Star = RatingStarIcon;
 
 function fmtAverage(average: number): string {
   return average.toFixed(1).replace(".", ",");
