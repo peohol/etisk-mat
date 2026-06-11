@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { scoreState } from "@etisk-mat/ui";
 import { recipeViews } from "@/lib/recipe-data";
 import { RecipesList } from "@/components/RecipesList";
-import type { Filters, RecipeListItem } from "@/components/RecipesList";
+import type { RecipeListItem } from "@/components/RecipesList";
 import { loadPreferences } from "@/app/konto/preferences-actions";
+import type { PersistedPreferences } from "@/lib/preferences/types";
 
 export const metadata: Metadata = {
   title: "Oppskrifter – Etisk Mat",
@@ -45,17 +46,22 @@ export default async function RecipesPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
-  // Innlogget brukers lagrede standardfiltre (null om ikke innlogget/konfigurert).
-  const preferences = await loadPreferences();
-  const saved = preferences?.recipeFilters;
-  const initialFilters: Partial<Filters> | undefined = saved
+  // Innlogget brukers serverlagrede preferanser (null → klienten bruker localStorage).
+  const userPrefs = await loadPreferences();
+  const isLoggedIn = userPrefs !== null;
+  const serverInitial: PersistedPreferences | null = userPrefs
     ? {
-        sort: saved.sort,
-        meals: saved.meals,
-        minHealth: saved.minHealth,
-        onlySourced: saved.onlySourced,
-        hidePreliminary: saved.hidePreliminary,
+        pantryIngredientIds: userPrefs.pantryIngredientIds,
+        ingredients: userPrefs.ingredients,
+        recipeFilters: userPrefs.recipeFilters,
       }
-    : undefined;
-  return <RecipesList items={items} initialQuery={q ?? ""} initialFilters={initialFilters} />;
+    : null;
+  return (
+    <RecipesList
+      items={items}
+      initialQuery={q ?? ""}
+      isLoggedIn={isLoggedIn}
+      serverInitial={serverInitial}
+    />
+  );
 }

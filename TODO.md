@@ -75,6 +75,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Brukerpreferanser: automatisk lagring (ADR 0048, revidert):** ingen lagre-knapp/egen
+      preferanseside. Pantry/ingredienspreferanser auto-lagres på «Hva kan jeg lage», filtre på
+      «Oppskrifter» (med «Husk mine preferanser»-bryter). Innlogget → Supabase (på tvers av enheter);
+      ellers localStorage. Felles hook usePreferences. /konto ryddet for preferanser.
 - [x] **Brukerpreferanser: skjema + lagret pantry (ADR 0048):** UserPreferences.pantryIngredientIds
       (ny kolonne); /konto-preferanseskjema (pantry, utelat kategorier, erstatt kjøtt/fisk, standard
       filtre) lagret per bruker via auth-klient/RLS; /hva-kan-jeg-lage forhåndsvelger lagret pantry.

@@ -3,13 +3,14 @@ import { PantryMatcher, type PantryIngredient, type PantryRecipe } from "@/compo
 import { recipeViews } from "@/lib/recipe-data";
 import { ingredients } from "@/data/ingredients";
 import { loadPreferences } from "@/app/konto/preferences-actions";
+import type { PersistedPreferences } from "@/lib/preferences/types";
 
 export const metadata: Metadata = {
   title: "Hva kan jeg lage? – Etisk Mat",
   description: "Velg ingrediensene du har, så foreslår vi oppskrifter rangert etter hvor godt de passer.",
 };
 
-// Leser ev. innlogget brukers lagrede pantry – kan ikke prerendres statisk.
+// Leser ev. innlogget brukers lagrede preferanser – kan ikke prerendres statisk.
 export const dynamic = "force-dynamic";
 
 export default async function HvaKanJegLagePage() {
@@ -23,11 +24,9 @@ export default async function HvaKanJegLagePage() {
       id: ingredient.id,
       name: ingredient.canonicalName,
       category: ingredient.category,
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name, "nb-NO"));
+    }));
 
-  // Bare oppskrifter der ALLE ingredienser er valgbare i kurven. Det utelater bl.a. den importerte
-  // demo-oppskriften (ing-mvt-*), som ellers ville stått fast på 0 % og vist rå id-er som manglende.
+  // Bare oppskrifter der ALLE ingredienser er valgbare i kurven.
   const selectableIds = new Set(pantryIngredients.map((ingredient) => ingredient.id));
   const pantryRecipes: PantryRecipe[] = recipeViews
     .filter((recipe) => recipe.ingredients.every((line) => selectableIds.has(line.ingredientId)))
@@ -41,9 +40,16 @@ export default async function HvaKanJegLagePage() {
       })),
     }));
 
-  // Forhåndsvelg innlogget brukers lagrede «hva har jeg»-utvalg (null om ikke innlogget/konfigurert).
-  const preferences = await loadPreferences();
-  const initialAvailableIds = preferences?.pantryIngredientIds ?? [];
+  // Innlogget brukers serverlagrede preferanser (null hvis ikke innlogget → klienten bruker localStorage).
+  const userPrefs = await loadPreferences();
+  const isLoggedIn = userPrefs !== null;
+  const serverInitial: PersistedPreferences | null = userPrefs
+    ? {
+        pantryIngredientIds: userPrefs.pantryIngredientIds,
+        ingredients: userPrefs.ingredients,
+        recipeFilters: userPrefs.recipeFilters,
+      }
+    : null;
 
   return (
     <div className="emd-page space-y-6">
@@ -51,17 +57,14 @@ export default async function HvaKanJegLagePage() {
         <h1 className="text-3xl font-bold">Hva kan jeg lage?</h1>
         <p className="text-gray-600">
           Huk av ingrediensene du har hjemme, så rangerer vi oppskriftene etter hvor godt de passer.
-          Du kan også la oss erstatte kjøtt og fisk med vegetariske alternativer du har tilgjengelig.
-          {initialAvailableIds.length > 0
-            ? " Vi har fylt ut det du har lagret på kontoen din."
-            : " Logg inn for å lagre utvalget ditt."}
+          Utvalget huskes automatisk{isLoggedIn ? " på kontoen din (følger deg på alle enheter)" : " i denne nettleseren"}.
         </p>
       </header>
       <PantryMatcher
         ingredients={pantryIngredients}
         recipes={pantryRecipes}
-        initialAvailableIds={initialAvailableIds}
-        savedPreferences={preferences?.ingredients}
+        isLoggedIn={isLoggedIn}
+        serverInitial={serverInitial}
       />
     </div>
   );
