@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { CaveatBox } from "@etisk-mat/ui";
+import { listMyFavorites } from "@/lib/favorites/favorites";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
 import { AuthForms } from "./AuthForms";
 import { DeleteAccount } from "./DeleteAccount";
+import { MyFavorites } from "./MyFavorites";
 import { signOut } from "./actions";
 
 export const metadata: Metadata = {
@@ -19,6 +21,7 @@ export default async function KontoPage({
 }) {
   const configured = isSupabaseAuthConfigured();
   const user = configured ? await getAuthenticatedUser() : null;
+  const favorites = user ? await listMyFavorites() : null;
   const { feil, slettet } = await searchParams;
 
   return (
@@ -66,6 +69,8 @@ export default async function KontoPage({
                 </button>
               </form>
             </div>
+
+            {favorites !== null ? <MyFavorites favorites={favorites} /> : null}
 
             <DeleteAccount />
           </div>

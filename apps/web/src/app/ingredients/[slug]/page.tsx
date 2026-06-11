@@ -8,6 +8,8 @@ import { CaveatBox, Chip, ConfidenceMeter, EmptyInline, Icon, ScoreRow } from "@
 import { aliasesFor, ingredients } from "@/data/ingredients";
 import { getLiveIngredientDetail } from "@/data/live-ingredients";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { getFavoriteButtonState } from "@/lib/favorites/favorites";
 import { recipeViews } from "@/lib/recipe-data";
 
 export const metadata: Metadata = {
@@ -150,6 +152,8 @@ export default async function IngredientDetailPage({
   const healthScore = live.status === "ok" ? live.detail.healthScore : null;
   const conversions = conversionsFor(ingredient);
   const usedIn = usedInRecipes(ingredient.id);
+  // Favorittknapp kun for innlogget bruker (null ellers).
+  const favorite = await getFavoriteButtonState("ingredient", slug);
 
   return (
     <div className="emd-page">
@@ -172,7 +176,7 @@ export default async function IngredientDetailPage({
             {ingredient.description}
           </p>
         ) : null}
-        <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 14 }}>
+        <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 14, alignItems: "center" }}>
           <Chip kind={evidence.length > 0 ? "good" : "missing"} icon={evidence.length > 0 ? "check" : "missing"}>
             {evidence.length > 0 ? "God dekning" : "Mangler næringsdata"}
           </Chip>
@@ -180,6 +184,9 @@ export default async function IngredientDetailPage({
             <Chip kind="neutral" icon="info">
               {String(ingredient.densityGramPerMl).replace(".", ",")} g/ml
             </Chip>
+          ) : null}
+          {favorite ? (
+            <FavoriteButton kind="ingredient" slug={slug} active={favorite.active} />
           ) : null}
         </div>
       </header>

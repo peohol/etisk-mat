@@ -38,6 +38,7 @@ export type IconName =
   | "flask"
   | "swap"
   | "allergen"
+  | "heart"
   | "spark"
   | "play"
   | "sound";
@@ -64,6 +65,8 @@ const PATHS: Record<IconName, ReactNode> = {
     </g>
   ),
   ethics: <path d="M12 20s-7-4.6-7-9.2A3.8 3.8 0 0112 8a3.8 3.8 0 017 2.8C19 15.4 12 20 12 20z" />,
+  // Favoritt-hjertet (samme form som etikk-hjertet; fylles via style={{ fill: "currentColor" }}).
+  heart: <path d="M12 20s-7-4.6-7-9.2A3.8 3.8 0 0112 8a3.8 3.8 0 017 2.8C19 15.4 12 20 12 20z" />,
   welfare: (
     <g>
       <circle cx="7" cy="10" r="1.7" />

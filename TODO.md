@@ -75,6 +75,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Favoritter (hjerte) for innloggede:** favorittknapp på oppskrifts- og ingredienssidene
+      (vises kun innlogget) via SupabaseFavoriteRepository med auth-klient (RLS: egne rader);
+      subjekt-id-er kanoniseres som i seeden (eksempelingrediens → Matvaretabellen-motpart, ADR
+      0049) så de peker på samme rader som resten av appen. «Mine favoritter» på /konto med lenker
+      og fjern-knapp. Ett hjerteikon i UI-settet.
 - [x] **Vurderings-UI (stjerner) på oppskriftssidene:** /recipes/[slug] viser nå EKTE
       brukerstatistikk fra user_ratings (service-role-lesing; aggregat er offentlig) og lar
       innloggede avgi/endre sin stemme 1–5 via server-handlingen rateRecipe (auth-klient; RLS
