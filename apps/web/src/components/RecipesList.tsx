@@ -6,6 +6,8 @@ import type { Score } from "@etisk-mat/domain";
 import { EmptyState, Icon } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeCardChip } from "@/components/RecipeCard";
+import { usePreferences } from "@/lib/preferences/usePreferences";
+import type { PersistedPreferences } from "@/lib/preferences/types";
 
 export interface RecipeListItem {
   slug: string;
@@ -102,7 +104,17 @@ function Toggle({
   );
 }
 
-function FilterRail({ filters, setFilters }: { filters: Filters; setFilters: (f: Filters) => void }) {
+function FilterRail({
+  filters,
+  setFilters,
+  remember,
+  setRemember,
+}: {
+  filters: Filters;
+  setFilters: (f: Filters) => void;
+  remember: boolean;
+  setRemember: (value: boolean) => void;
+}) {
   const update = (patch: Partial<Filters>) => setFilters({ ...filters, ...patch });
   const toggleMeal = (meal: string) =>
     update({
@@ -119,6 +131,11 @@ function FilterRail({ filters, setFilters }: { filters: Filters; setFilters: (f:
             Nullstill
           </button>
         </div>
+
+        <label className="emd-rail__group" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          Husk mine preferanser
+        </label>
 
         <div className="emd-rail__group">
           <div className="em-eyebrow">Måltid</div>
@@ -176,15 +193,25 @@ function FilterRail({ filters, setFilters }: { filters: Filters; setFilters: (f:
 export function RecipesList({
   items,
   initialQuery,
-  initialFilters,
+  isLoggedIn,
+  serverInitial,
 }: {
   items: RecipeListItem[];
   initialQuery: string;
-  /** Lagrede standardvalg (innlogget bruker); slås sammen med standardfiltrene. */
-  initialFilters?: Partial<Filters>;
+  isLoggedIn: boolean;
+  serverInitial: PersistedPreferences | null;
 }) {
   const [q, setQ] = useState(initialQuery);
-  const [filters, setFilters] = useState<Filters>({ ...DEFAULT_FILTERS, ...initialFilters });
+  const { prefs, update: updatePrefs, remember, setRemember } = usePreferences({ isLoggedIn, serverInitial });
+  const filters: Filters = {
+    sort: prefs.recipeFilters.sort,
+    meals: prefs.recipeFilters.meals,
+    minHealth: prefs.recipeFilters.minHealth,
+    onlySourced: prefs.recipeFilters.onlySourced,
+    hidePreliminary: prefs.recipeFilters.hidePreliminary,
+  };
+  const setFilters = (f: Filters) =>
+    updatePrefs({ recipeFilters: { ...prefs.recipeFilters, ...f } });
   const results = useMemo(() => applyFilters(items, q, filters), [items, q, filters]);
 
   return (
@@ -239,7 +266,7 @@ export function RecipesList({
       </div>
 
       <div className="emd-list">
-        <FilterRail filters={filters} setFilters={setFilters} />
+        <FilterRail filters={filters} setFilters={setFilters} remember={remember} setRemember={setRemember} />
         <div className="emd-listmain">
           {results.length === 0 ? (
             <EmptyState
