@@ -75,6 +75,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Supabase Auth: server-side innlogging (ADR 0047):** @supabase/ssr med cookie-økt; /konto
+      (innlogging/registrering/utlogging, norsk klartekst, degraderer pent uten nøkler); middleware
+      for token-fornyelse; per-bruker-RLS (auth.uid()=user_id, betinget så plain-Postgres-CI går).
+      Krever i kjøretidsmiljøet: SUPABASE_URL + SUPABASE_ANON_KEY (ny secret; service_role brukes
+      aldri i brukerflyt). Gjenstår: koble favoritter/vurderinger/preferanser til innlogget bruker i
+      UI + mate preferanser inn i filtre/«hva kan jeg lage».
 - [x] **Innlogget brukerlag: migrasjoner + repository (ADR 0046):** tabeller user_preferences (én rad
       per bruker) + favorites (UNIQUE(user_id,kind,subject_id)) med RLS + verify-sjekker;
       SupabaseUserPreferencesRepository (getForUser/saveForUser) + SupabaseFavoriteRepository

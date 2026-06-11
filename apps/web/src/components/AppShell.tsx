@@ -23,6 +23,7 @@ const NAV: { href: string; label: string; icon: IconName; match: (path: string) 
     match: (p) => p.startsWith("/ingredients"),
   },
   { href: "/methodology", label: "Metode", icon: "method", match: (p) => p.startsWith("/methodology") },
+  { href: "/konto", label: "Konto", icon: "check", match: (p) => p.startsWith("/konto") },
 ];
 
 function activeLabel(path: string): string {
