@@ -3,7 +3,11 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { Favorite, FavoriteKind } from "@etisk-mat/domain";
-import { DuplicateEntityError, SupabaseFavoriteRepository } from "@etisk-mat/repository";
+import {
+  DuplicateEntityError,
+  EntityNotFoundError,
+  SupabaseFavoriteRepository,
+} from "@etisk-mat/repository";
 import { resolveFavoriteSubject } from "@/lib/favorites/favorites";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 
@@ -15,14 +19,23 @@ export interface FavoriteActionState {
 }
 
 /**
- * Slår favorittmarkering av/på for innlogget bruker. userId settes ALLTID fra økten, skrivingen
- * går via auth-klienten (RLS: auth.uid() = user_id håndhever egne rader), og subjektet slås opp på
- * (kind, slug) i appens egne data – det kan ikke favoriseres vilkårlige id-er.
+ * Setter favorittmarkering til ØNSKET tilstand for innlogget bruker. Klienten sender intensjonen
+ * (`nextActive`) eksplisitt – ikke «toggle» – slik at et klikk i en utdatert fane aldri gjør det
+ * motsatte av det brukeren ser; «allerede i ønsket tilstand» er suksess (idempotent).
+ *
+ * userId settes ALLTID fra økten, skrivingen går via auth-klienten (RLS: auth.uid() = user_id
+ * håndhever egne rader), og subjektet slås opp på (kind, slug) i appens egne data – det kan ikke
+ * favoriseres vilkårlige id-er.
  */
-export async function toggleFavorite(kindInput: string, slug: string): Promise<FavoriteActionState> {
+export async function setFavorite(
+  kindInput: string,
+  slug: string,
+  nextActive: boolean,
+): Promise<FavoriteActionState> {
   const kindParsed = FavoriteKind.safeParse(kindInput);
   if (!kindParsed.success) return { error: "Ugyldig favorittype." };
   const kind = kindParsed.data;
+  if (typeof nextActive !== "boolean") return { error: "Ugyldig favorittilstand." };
 
   const user = await getAuthenticatedUser();
   const client = await createSupabaseAuthClient();
@@ -36,27 +49,35 @@ export async function toggleFavorite(kindInput: string, slug: string): Promise<F
     const existing = (await repo.listForUser(user.id)).find(
       (favorite) => favorite.kind === kind && favorite.subjectId === subject.subjectId,
     );
-    if (existing) {
+
+    if (nextActive) {
+      if (!existing) {
+        await repo.save(
+          Favorite.parse({
+            id: randomUUID(),
+            userId: user.id,
+            kind,
+            subjectId: subject.subjectId,
+            createdAt: new Date().toISOString(),
+          }),
+        );
+      }
+    } else if (existing) {
       await repo.delete(existing.id);
-      revalidateFavoritePaths(kind, slug);
-      return { ok: true, active: false };
     }
-    await repo.save(
-      Favorite.parse({
-        id: randomUUID(),
-        userId: user.id,
-        kind,
-        subjectId: subject.subjectId,
-        createdAt: new Date().toISOString(),
-      }),
-    );
+
     revalidateFavoritePaths(kind, slug);
-    return { ok: true, active: true };
+    return { ok: true, active: nextActive };
   } catch (error) {
-    // To raske klikk kan kappløpe om samme rad: duplikat ved insert = allerede markert.
-    if (error instanceof DuplicateEntityError) {
+    // Kappløp med en annen fane/økt: raden kom til/forsvant mellom les og skriv. Begge utfall
+    // betyr at ønsket tilstand alt er nådd.
+    if (error instanceof DuplicateEntityError && nextActive) {
       revalidateFavoritePaths(kind, slug);
       return { ok: true, active: true };
+    }
+    if (error instanceof EntityNotFoundError && !nextActive) {
+      revalidateFavoritePaths(kind, slug);
+      return { ok: true, active: false };
     }
     return { error: "Klarte ikke å lagre favoritten. Prøv igjen." };
   }

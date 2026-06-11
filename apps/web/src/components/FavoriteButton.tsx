@@ -3,11 +3,12 @@
 import { useState, useTransition } from "react";
 import type { FavoriteKind } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
-import { toggleFavorite } from "@/app/konto/favorite-actions";
+import { setFavorite } from "@/app/konto/favorite-actions";
 
 /* Favoritt-hjerte for innloggede brukere (vises ikke for uinnloggede – tilstanden kommer fra
-   serveren). Optimistisk fylling mens lagringen pågår; feil vises i klartekst og tilstanden
-   rulles tilbake. */
+   serveren). Klienten sender ØNSKET tilstand (ikke «toggle»), så et klikk i en utdatert fane gjør
+   aldri det motsatte av det brukeren ser. Optimistisk fylling mens lagringen pågår; feil vises i
+   klartekst og tilstanden rulles tilbake. */
 
 export function FavoriteButton({
   kind,
@@ -27,7 +28,7 @@ export function FavoriteButton({
     const next = !active;
     setActive(next);
     startTransition(async () => {
-      const result = await toggleFavorite(kind, slug);
+      const result = await setFavorite(kind, slug, next);
       if (result.error) {
         setActive(!next);
         setError(result.error);
