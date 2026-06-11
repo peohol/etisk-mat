@@ -6,6 +6,7 @@ import {
   ENVIRONMENT_SUBSCORE_WEIGHTS,
   mapAcidificationPerKg,
   mapClimatePerKg,
+  mapEcotoxicityPerKg,
   mapEutrophicationPerKg,
   mapLandUsePerKg,
   mapWaterPerKg,
@@ -309,10 +310,10 @@ function recipeEnvironment(
   const INDICATORS = [
     { key: "climate" as const, label: "Klimagassutslipp", unit: "kg_co2e", map: mapClimatePerKg, reason: "Mangler klimagasstall for retten." },
     { key: "landUse" as const, label: "Arealbeslag", unit: "m2_land", map: mapLandUsePerKg, reason: "Mangler arealtall for retten." },
+    { key: "pesticides" as const, label: "Pesticid- og økotoksisk belastning", unit: "ctue_ecotox", map: mapEcotoxicityPerKg, reason: "Krever økotoksisitetsbevis (CTUe) for retten." },
   ];
   const STUBS = [
     { key: "biodiversity" as const, label: "Biodiversitet og avskoging", reason: "Krever biodiversitetsbevis – ikke tilgjengelig ennå." },
-    { key: "pesticides" as const, label: "Pesticid- og økotoksisk belastning", reason: "Krever pesticidbevis – ikke tilgjengelig ennå." },
     { key: "logistics" as const, label: "Norsk logistikk, sesong og kjølekjede", reason: "Krever logistikkbevis – ikke tilgjengelig ennå." },
   ];
 

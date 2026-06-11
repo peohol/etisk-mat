@@ -44,7 +44,7 @@ export const ENVIRONMENT_SUBSCORE_WEIGHTS = {
 const ENVIRONMENT_V1_DATA_VERSION = "environment-subscores@1.0.0";
 
 /** LCA-enheter med datagrunnlag i dag. Verdier normaliseres til per kg. */
-const SUPPORTED_UNITS = ["kg_co2e", "m2_land", "l_water", "l_water_scarcity", "g_so2e", "g_po4e"] as const;
+const SUPPORTED_UNITS = ["kg_co2e", "m2_land", "l_water", "l_water_scarcity", "g_so2e", "g_po4e", "ctue_ecotox"] as const;
 type EnvironmentEvidenceUnit = (typeof SUPPORTED_UNITS)[number];
 
 /** Ett scenario (én observasjon) for en indikator, normalisert til per kg. */
@@ -192,6 +192,13 @@ export function mapEutrophicationPerKg(gPo4ePerKg: number): { value: number; not
     note: `${gPo4ePerKg} g PO4e/kg → 100 − 15·log2(1 + v/10)`,
   };
 }
+/** Ferskvanns-økotoksisitet (CTUe per kg, EF 3.1) → [0,100]. Foreløpig avbildning (ADR 0042). */
+export function mapEcotoxicityPerKg(ctuePerKg: number): { value: number; note: string } {
+  return {
+    value: logIntensityScore(ctuePerKg, 10, 16),
+    note: `${ctuePerKg} CTUe/kg → 100 − 16·log2(1 + v/10)`,
+  };
+}
 
 /**
  * Kombinert delskår «eutrofiering og forsuring»: snitt av forsuring (g_so2e) og eutrofiering (g_po4e),
@@ -302,7 +309,13 @@ export function environmentScoreV1(
     {
       key: "pesticides",
       label: "Pesticid- og økotoksisk belastning",
-      result: { available: false, reason: "Krever pesticidbevis – ikke tilgjengelig ennå." },
+      result: scenarioSubscore(
+        scenarios,
+        "ctue_ecotox",
+        "Krever økotoksisitetsbevis (CTUe) – ikke tilgjengelig ennå.",
+        (v) => mapEcotoxicityPerKg(v).value,
+        (v) => mapEcotoxicityPerKg(v).note,
+      ),
     },
     {
       key: "logistics",

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import { welfareScoreV1 } from "@etisk-mat/scoring";
 import {
+  agribalyseEcotoxEvidence,
   animaliaHenWelfareEvidence,
   exampleEnvironmentEvidenceByIngredientId,
   exampleSourcedEvidenceByIngredientId,
@@ -88,6 +89,18 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
     expect(result.score.explanation.evidenceIds.length).toBe(5);
   });
 
+  it("AGRIBALYSE-økotoksisitetsbevis er gyldige (ctue_ecotox) og peker på godkjent kilde", () => {
+    expect(agribalyseEcotoxEvidence.length).toBeGreaterThan(0);
+    for (const ev of agribalyseEcotoxEvidence) {
+      expect(() => EvidenceItem.parse(ev)).not.toThrow();
+      expect(ev.dimension).toBe("environment");
+      expect(ev.valueBasis).toBe("per_kg");
+      expect(ev.valueUnit).toBe("ctue_ecotox");
+      expect(ev.source.sourceRecordId).toBe("src-agribalyse");
+      expect(ev.source.sourceVersion ?? "").toContain("AGRIBALYSE v3.2");
+    }
+  });
+
   it("egg har både miljø- og velferdsbevis i den samlede eksempel-bevismappen", () => {
     const eggEvidence = exampleSourcedEvidenceByIngredientId.get("ing-egg") ?? [];
     expect(eggEvidence.some((e) => e.dimension === "environment")).toBe(true);
@@ -112,7 +125,11 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
       const env = view!.scores.find((s) => s.dimension === "environment");
       expect(env, `${slug} mangler miljøskår`).toBeDefined();
       expect(env!.formulaVersion).toBe("environment-recipe@1.0.0");
-      expect(view!.environmentSource?.title).toContain("Poore & Nemecek");
+      expect(view!.environmentSources.some((s) => (s.title ?? "").includes("Poore & Nemecek"))).toBe(
+        true,
+      );
+      // AGRIBALYSE-økotoksisitet er nå med i miljøskåren → må krediteres (Etalab-attribusjon).
+      expect(view!.environmentSources.some((s) => (s.title ?? "").includes("AGRIBALYSE"))).toBe(true);
     }
   });
 });

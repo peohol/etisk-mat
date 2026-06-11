@@ -41,6 +41,9 @@ export const EvidenceValueUnit = z.enum([
   "g_po4e",
   // Knapphetsvektet vannbruk (L-ekv per kg), foretrukket over rått `l_water`. Se ADR 0040.
   "l_water_scarcity",
+  // Ferskvanns-økotoksisitet (CTUe per kg), EF 3.1 / AGRIBALYSE. Tenner delskåren «pesticid- og
+  // økotoksisk belastning» i environment@1.0.0. Se ADR 0042.
+  "ctue_ecotox",
   // Dyrevelferd: Welfare Quality-delvurderinger i [0, 100] (basis `absolute`). Se ADR 0034.
   "wq_feeding",
   "wq_environment",

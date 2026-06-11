@@ -3,7 +3,7 @@ import { Recipe } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { estimateRecipeNutrientsPerServing, recipeScoresV1 } from "@etisk-mat/scoring";
 import type { RecipeNutrientsPerServing, RecipeScoresV1Result } from "@etisk-mat/scoring";
-import { pooreNemecekEnvironmentEvidence } from "./sourced-impact";
+import { agribalyseEcotoxEvidence, pooreNemecekEnvironmentEvidence } from "./sourced-impact";
 
 // VIKTIG: Dette er en demo-oppskrift (eksempeldata), MEN næringstallene som vises er
 // FAKTABASERTE: de er hentet fra Matvaretabellen (en menneskelig godkjent kilde, kun for
@@ -91,7 +91,11 @@ const sourcedIngredientsById: ReadonlyMap<string, Ingredient> = new Map(
  */
 const sourcedEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = (() => {
   const byId = new Map<string, EvidenceItem[]>();
-  for (const evidence of [...matvaretabellenImport.evidence, ...pooreNemecekEnvironmentEvidence]) {
+  for (const evidence of [
+    ...matvaretabellenImport.evidence,
+    ...pooreNemecekEnvironmentEvidence,
+    ...agribalyseEcotoxEvidence,
+  ]) {
     if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
     const list = byId.get(evidence.subjectId) ?? [];
     list.push(evidence);
@@ -125,6 +129,25 @@ export const sourcedRecipeScores: RecipeScoresV1Result = recipeScoresV1(
 
 /** Kilden bak miljøbevisene (Poore & Nemecek) – for attribution i visningen (kildepolicy-krav). */
 export const sourcedEnvironmentSource = pooreNemecekEnvironmentEvidence[0]?.source;
+
+/**
+ * Alle DISTINKTE miljøkilder som faktisk inngår i demo-skåren (P&N + AGRIBALYSE-økotoksisitet).
+ * Avledet fra de aggregerte bevisene, slik at attribusjonen følger dataene som faktisk er i bruk
+ * (Etalab-lisensen krever AGRIBALYSE-attribusjon der dens data vises).
+ */
+export const sourcedEnvironmentSources = (() => {
+  const seen = new Set<string>();
+  const out: NonNullable<EvidenceItem["source"]>[] = [];
+  for (const list of sourcedEvidenceByIngredientId.values()) {
+    for (const ev of list) {
+      if (ev.dimension !== "environment" || !ev.source) continue;
+      if (seen.has(ev.source.title)) continue;
+      seen.add(ev.source.title);
+      out.push(ev.source);
+    }
+  }
+  return out;
+})();
 
 /** Visningsnavn for en importert ingrediens (faller tilbake til id om ukjent). */
 export function sourcedIngredientName(ingredientId: string): string {

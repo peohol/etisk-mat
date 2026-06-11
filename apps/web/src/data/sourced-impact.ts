@@ -154,6 +154,76 @@ export const exampleEnvironmentEvidenceByIngredientId: ReadonlyMap<string, Evide
 /** Kildemetadata (Poore & Nemecek) for attribution i visningen. */
 export const pooreNemecekSourceMeta = pooreNemecekSource("srcm-pn-attribution");
 
+/** Felles kildemetadata for AGRIBALYSE (peker på den godkjente SourceRecord-en). */
+function agribalyseSource(id: string): SourceMetadata {
+  return {
+    id,
+    sourceRecordId: "src-agribalyse",
+    sourceType: "database",
+    title: "Source ADEME, données AGRIBALYSE v3.2",
+    url: "https://doc.agribalyse.fr/documentation-en/agribalyse-data/data-access",
+    publishedAt: "2025-08-01",
+    retrievedAt: TS,
+    retrievalMethod: "manual",
+    sourceVersion: "AGRIBALYSE v3.2, ark «Synthese», EF 3.1 – Écotoxicité eau douce (CTUe/kg)",
+    reliabilityTier: "medium",
+    license:
+      "Etalab Open License (kommersiell bruk tillatt med attribusjon «Source ADEME, données AGRIBALYSE v3.2»). Transkribert manuelt fra sources/agribalyse/.",
+  };
+}
+
+const VERIFY_ECOTOX =
+  "Ferskvanns-økotoksisitet (CTUe/kg, EF 3.1) fra AGRIBALYSE v3.2 «Synthese» (rå vare). Fransk/EU " +
+  "produksjonskontekst – norsk overførbarhet må vurderes per vare.";
+
+interface EcotoxRow {
+  ingredientId: string;
+  /** Ferskvanns-økotoksisitet (CTUe per kg produkt). */
+  ctuePerKg: number;
+  /** AGRIBALYSE-radnavn (fransk) for sporbarhet. */
+  agbName: string;
+}
+
+// Verifiserte CTUe/kg fra AGRIBALYSE v3.2 «Synthese» (rå varianter). Demo-ids (Matvaretabellen) +
+// eksempel-ids speiler samme vare. Radnavnet er oppgitt for sporbarhet.
+const ECOTOX_ROWS: EcotoxRow[] = [
+  { ingredientId: "ing-mvt-rode-linser", ctuePerKg: 139, agbName: "Lentille, sèche" },
+  { ingredientId: "ing-mvt-gulrot", ctuePerKg: 18.2, agbName: "Carotte, crue" },
+  { ingredientId: "ing-mvt-tofu", ctuePerKg: 6.34, agbName: "Tofu, nature" },
+  { ingredientId: "ing-mvt-rapsolje", ctuePerKg: 47.2, agbName: "Huile de colza" },
+  { ingredientId: "ing-oppdrettslaks", ctuePerKg: 102, agbName: "Saumon, cru, élevage" },
+  { ingredientId: "ing-havregryn", ctuePerKg: 12.5, agbName: "Flocon d'avoine" },
+  { ingredientId: "ing-gulrot", ctuePerKg: 18.2, agbName: "Carotte, crue" },
+  { ingredientId: "ing-rode-linser", ctuePerKg: 139, agbName: "Lentille, sèche" },
+  { ingredientId: "ing-rapsolje", ctuePerKg: 47.2, agbName: "Huile de colza" },
+  { ingredientId: "ing-egg", ctuePerKg: 61.4, agbName: "Oeuf, cru" },
+];
+
+function buildEcotoxEvidence(row: EcotoxRow): EvidenceItem {
+  return EvidenceItem.parse({
+    id: `ev-agb-ecotox-${row.ingredientId}`,
+    subjectType: "ingredient",
+    subjectId: row.ingredientId,
+    claim: `${row.agbName}: ${row.ctuePerKg} CTUe per kg (ferskvanns-økotoksisitet, AGRIBALYSE v3.2)`,
+    dimension: "environment",
+    value: row.ctuePerKg,
+    valueUnit: "ctue_ecotox",
+    valueBasis: "per_kg",
+    source: agribalyseSource(`srcm-agb-ecotox-${row.ingredientId}`),
+    confidence: 0.7,
+    retrievedAt: TS,
+    notes: VERIFY_ECOTOX,
+  });
+}
+
+/** Økotoksisitetsbevis (CTUe/kg) per ingrediens-id, fra AGRIBALYSE v3.2. */
+export const agribalyseEcotoxEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = new Map(
+  ECOTOX_ROWS.map((row) => [row.ingredientId, [buildEcotoxEvidence(row)]] as const),
+);
+
+/** Alle AGRIBALYSE-økotoksisitetsbevis (flat), for aggregering i faktaskårene. */
+export const agribalyseEcotoxEvidence: EvidenceItem[] = ECOTOX_ROWS.map(buildEcotoxEvidence);
+
 /** Eksempel-ingrediens for å vise dyrevelferd: norsk oppdrettslaks. */
 export const oppdrettslaksIngredient: Ingredient = Ingredient.parse({
   id: "ing-oppdrettslaks",
@@ -251,6 +321,10 @@ export const exampleSourcedEvidenceByIngredientId: ReadonlyMap<string, EvidenceI
   const map = new Map<string, EvidenceItem[]>();
   for (const [id, evidence] of exampleEnvironmentEvidenceByIngredientId) {
     map.set(id, [...evidence]);
+  }
+  // AGRIBALYSE-økotoksisitet per ingrediens (der vi har den).
+  for (const [id, evidence] of agribalyseEcotoxEvidenceByIngredientId) {
+    if (map.has(id)) map.set(id, [...(map.get(id) ?? []), ...evidence]);
   }
   map.set("ing-egg", [...(map.get("ing-egg") ?? []), ...animaliaHenWelfareEvidence]);
   return map;

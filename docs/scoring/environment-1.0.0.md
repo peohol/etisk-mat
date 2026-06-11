@@ -13,7 +13,7 @@
 | Biodiversitet / habitat / avskoging | 20 | Krever biodiversitetsbevis – **ikke tilgjengelig ennå** |
 | Vannbruk (knapphetsvektet) | 10 | `l_water_scarcity` (P&N stress-weighted) når tilgjengelig; ellers proxy `l_water` (ADR 0040) |
 | Eutrofiering og forsuring | 10 | `g_so2e` (forsuring) + `g_po4e` (eutrofiering) per kg – **tent fra P&N** (ADR 0039) |
-| Pesticid- og økotoksisk belastning | 10 | Krever pesticidbevis – **ikke tilgjengelig ennå** |
+| Pesticid- og økotoksisk belastning | 10 | `ctue_ecotox` (ferskvanns-økotoksisitet per kg) – **tent fra AGRIBALYSE v3.2** (ADR 0042) |
 | Norsk logistikk / sesong / kjølekjede | 10 | Krever logistikkbevis – **ikke tilgjengelig ennå** |
 
 Vektene (25/15/20/10/10/10/10) er **vedtatt**. Den interne avbildningen fra LCA-tall til
