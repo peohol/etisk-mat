@@ -54,6 +54,8 @@ export const UserPreferences = z.object({
   userId: Id,
   recipeFilters: RecipeFilterPreferences.default({}),
   ingredients: IngredientPreferences.default({}),
+  /** «Hva har jeg»-utvalget (ingrediens-id-er), lagret så brukeren slipper å fylle ut på nytt. */
+  pantryIngredientIds: z.array(Id).default([]),
   updatedAt: IsoDateTime,
 });
 export type UserPreferences = z.infer<typeof UserPreferences>;

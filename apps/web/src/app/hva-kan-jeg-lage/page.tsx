@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import { PantryMatcher, type PantryIngredient, type PantryRecipe } from "@/components/PantryMatcher";
 import { recipeViews } from "@/lib/recipe-data";
 import { ingredients } from "@/data/ingredients";
+import { loadPreferences } from "@/app/konto/preferences-actions";
 
 export const metadata: Metadata = {
   title: "Hva kan jeg lage? – Etisk Mat",
   description: "Velg ingrediensene du har, så foreslår vi oppskrifter rangert etter hvor godt de passer.",
 };
 
-export default function HvaKanJegLagePage() {
+// Leser ev. innlogget brukers lagrede pantry – kan ikke prerendres statisk.
+export const dynamic = "force-dynamic";
+
+export default async function HvaKanJegLagePage() {
   // Bare ingredienser som faktisk brukes i oppskriftene – det er disse matchingen kan dekke.
   const usedIds = new Set(
     recipeViews.flatMap((recipe) => recipe.ingredients.map((line) => line.ingredientId)),
@@ -37,6 +41,10 @@ export default function HvaKanJegLagePage() {
       })),
     }));
 
+  // Forhåndsvelg innlogget brukers lagrede «hva har jeg»-utvalg (null om ikke innlogget/konfigurert).
+  const preferences = await loadPreferences();
+  const initialAvailableIds = preferences?.pantryIngredientIds ?? [];
+
   return (
     <div className="emd-page space-y-6">
       <header className="space-y-2">
@@ -44,9 +52,17 @@ export default function HvaKanJegLagePage() {
         <p className="text-gray-600">
           Huk av ingrediensene du har hjemme, så rangerer vi oppskriftene etter hvor godt de passer.
           Du kan også la oss erstatte kjøtt og fisk med vegetariske alternativer du har tilgjengelig.
+          {initialAvailableIds.length > 0
+            ? " Vi har fylt ut det du har lagret på kontoen din."
+            : " Logg inn for å lagre utvalget ditt."}
         </p>
       </header>
-      <PantryMatcher ingredients={pantryIngredients} recipes={pantryRecipes} />
+      <PantryMatcher
+        ingredients={pantryIngredients}
+        recipes={pantryRecipes}
+        initialAvailableIds={initialAvailableIds}
+        savedPreferences={preferences?.ingredients}
+      />
     </div>
   );
 }
