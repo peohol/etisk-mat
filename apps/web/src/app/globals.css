@@ -368,6 +368,8 @@
   border: 1px solid var(--em-line-strong);
   border-radius: var(--em-r-md);
   font: inherit;
+  /* Feltet ligger gjerne i en .em-field-etikett (fet); selve inntastingen skal være normal. */
+  font-weight: 400;
   font-size: 14.5px;
   color: var(--em-ink);
 }
