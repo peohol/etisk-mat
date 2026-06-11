@@ -23,7 +23,7 @@ const NAV: { href: string; label: string; icon: IconName; match: (path: string) 
     match: (p) => p.startsWith("/ingredients"),
   },
   { href: "/methodology", label: "Metode", icon: "method", match: (p) => p.startsWith("/methodology") },
-  { href: "/konto", label: "Konto", icon: "check", match: (p) => p.startsWith("/konto") },
+  { href: "/konto", label: "Konto", icon: "user", match: (p) => p.startsWith("/konto") },
 ];
 
 function activeLabel(path: string): string {
@@ -83,14 +83,20 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="emd-topbar__inner">
           <Link href="/" className="emd-brand">
             <span className="emd-brand__mark">
-              <BrandMark size={21} />
+              <BrandMark size={28.5} />
             </span>
             <span className="emd-brand__name">Etisk mat</span>
           </Link>
           <nav className="emd-nav">
             {NAV.map((item) => (
-              <Link key={item.href} href={item.href} aria-current={item.match(pathname)}>
-                {item.label}
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={item.match(pathname)}
+                aria-label={item.label}
+              >
+                <Icon name={item.icon} size={15} />
+                <span className="emd-nav__label">{item.label}</span>
               </Link>
             ))}
           </nav>
@@ -103,7 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobil: topbar */}
       <div className="em-mtopbar">
         <Link href="/" className="em-mtopbar__mark" aria-label="Etisk mat – forside">
-          <BrandMark size={19} />
+          <BrandMark size={26} />
         </Link>
         <Link href="/" className="em-mtopbar__title">
           {activeLabel(pathname)}

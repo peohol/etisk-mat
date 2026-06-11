@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Favicon: EM-monogrammet (krem på leire) i badge, jf. design/logo.html «Skala». -->
+  <rect width="64" height="64" rx="14" fill="#b0673e"/>
+  <svg x="5.12" y="0" width="53.76" height="64" viewBox="-47.97 -132.07 732.33 476.27" fill="#f6f1e7">
+    <g transform="rotate(-45)">
+      <g>
+        <path d="M 0 -25 A 100 100 0 0 0 0 175 L 0 125 A 50 50 0 0 1 0 25 Z" fill-rule="evenodd"/>
+        <path d="M 0 125 A 100 100 0 0 0 0 325 L 0 275 A 50 50 0 0 1 0 175 Z" fill-rule="evenodd"/>
+        <rect x="-0.75" y="-25" width="150.75" height="50"/>
+        <rect x="-0.75" y="125" width="150.75" height="50"/>
+        <rect x="-0.75" y="275" width="151.5" height="50"/>
+        <circle cx="150" cy="0" r="25"/>
+        <circle cx="150" cy="150" r="25"/>
+      </g>
+      <g transform="matrix(-1 0 0 -1 300 600)">
+        <path d="M 0 -25 A 100 100 0 0 0 0 175 L 0 125 A 50 50 0 0 1 0 25 Z" fill-rule="evenodd"/>
+        <path d="M 0 125 A 100 100 0 0 0 0 325 L 0 275 A 50 50 0 0 1 0 175 Z" fill-rule="evenodd"/>
+        <rect x="-0.75" y="-25" width="150.75" height="50"/>
+        <rect x="-0.75" y="125" width="150.75" height="50"/>
+        <rect x="-0.75" y="275" width="151.5" height="50"/>
+        <circle cx="150" cy="0" r="25"/>
+        <circle cx="150" cy="150" r="25"/>
+      </g>
+    </g>
+  </svg>
+</svg>
