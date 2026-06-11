@@ -38,3 +38,14 @@ Registreringsskjemaet sier dette eksplisitt.
   migrasjonene er kjørt mot prosjektet.
 - Neste steg: koble favoritter/vurderinger/preferanser til innlogget bruker i UI, og mate lagrede
   preferanser inn i oppskriftsfiltre + «hva kan jeg lage».
+
+## Tillegg (2026-06-11): bekreftelse + kontosletting
+
+- **E-postbekreftelse** krever to ting: (1) callback-ruter i appen – `/auth/callback`
+  (`exchangeCodeForSession`, PKCE/code-flyt) og `/auth/confirm` (`verifyOtp` via `token_hash`); og
+  (2) at Supabase-prosjektets **Site URL** og **Redirect URLs** peker på det faktiske domenet
+  (Vercel), ikke `localhost`. Uten (2) får brukeren en bekreftelseslenke som ikke virker. Brukeren
+  blir likevel opprettet ved registrering (auth.users); bekreftelsen setter bare `email_confirmed_at`.
+- **Kontosletting** (`deleteAccount`): server-handling med service_role (`auth.admin.deleteUser`).
+  Sletter først brukerens data (user_ratings/favorites/user_preferences – ingen FK til auth.users),
+  deretter selve auth-brukeren. To-trinns bekreftelse i UI.
