@@ -28,6 +28,7 @@ export type IconName =
   | "ingredient"
   | "method"
   | "home"
+  | "user"
   | "sourced"
   | "link"
   | "missing"
@@ -57,9 +58,9 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   price: (
     <g>
-      <rect x="2.6" y="6.4" width="12.4" height="8" rx="1.5" />
-      <circle cx="8.8" cy="10.4" r="1.7" />
-      <circle cx="16.6" cy="15.4" r="4" />
+      <rect x="2.75" y="5.5" width="18.5" height="13" rx="2" />
+      <path d="M2.75 9.75h18.5" />
+      <path d="M6.25 14.75h4.5" />
     </g>
   ),
   ethics: <path d="M12 20s-7-4.6-7-9.2A3.8 3.8 0 0112 8a3.8 3.8 0 017 2.8C19 15.4 12 20 12 20z" />,
@@ -151,6 +152,12 @@ const PATHS: Record<IconName, ReactNode> = {
     </g>
   ),
   home: <path d="M4 11l8-7 8 7M6 9.5V20h12V9.5" />,
+  user: (
+    <g>
+      <circle cx="12" cy="8" r="3.4" />
+      <path d="M5.3 19.6a6.9 6.9 0 0113.4 0" />
+    </g>
+  ),
   sourced: (
     <g>
       <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />
@@ -250,11 +257,16 @@ function UModule() {
   );
 }
 
+/* Tett beholder rundt symbolet (jf. design/logo.html); bredde:høyde ≈ 1,54:1. */
+const BRAND_MARK_VIEWBOX = "-47.97 -132.07 732.33 476.27";
+const BRAND_MARK_RATIO = 732.33 / 476.27;
+
 export function BrandMark({
   size = 22,
   style,
   className,
 }: {
+  /** Merkets bredde i piksler; høyden følger av merkets faste proporsjon. */
   size?: number;
   style?: CSSProperties;
   className?: string;
@@ -262,8 +274,8 @@ export function BrandMark({
   return (
     <svg
       width={size}
-      height={size}
-      viewBox="-137.1787 -349.3108 910.7536 910.7536"
+      height={Number((size / BRAND_MARK_RATIO).toFixed(2))}
+      viewBox={BRAND_MARK_VIEWBOX}
       fill="currentColor"
       style={style}
       className={className}

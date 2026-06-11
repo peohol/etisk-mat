@@ -443,7 +443,7 @@ export function CookingMode({
         <div className="emd-cook">
           <div className="emd-cook__blessing">
             <span className="emd-cook__blessingmark">
-              <BrandMark size={40} />
+              <BrandMark size={36} />
             </span>
             <p className="emd-cook__blessingtext em-display">{BLESSING}</p>
             <p className="em-faint" style={{ fontSize: 13 }}>

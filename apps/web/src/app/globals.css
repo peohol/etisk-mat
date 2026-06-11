@@ -354,6 +354,7 @@
   outline: none;
   background: none;
   flex: 1;
+  min-width: 0;
   font: inherit;
   font-size: 14.5px;
   color: var(--em-ink);
@@ -928,6 +929,7 @@
 .emd-nav {
   display: flex;
   gap: 4px;
+  flex-shrink: 0;
 }
 .emd-nav a {
   background: none;
@@ -936,9 +938,25 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--em-ink-2);
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: 999px;
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.emd-nav a svg {
+  flex-shrink: 0;
+}
+/* Smal desktop: fanene vises som rene ikoner så søket beholder plass. */
+@media (min-width: 861px) and (max-width: 1080px) {
+  .emd-nav__label {
+    display: none;
+  }
+  .emd-nav a {
+    padding: 9px 11px;
+  }
 }
 .emd-nav a:hover {
   background: var(--em-surface-sunken);
@@ -951,6 +969,7 @@
 .emd-topbar__search {
   flex: 1;
   max-width: 360px;
+  min-width: 120px;
   margin-left: auto;
 }
 .emd-databanner {
