@@ -75,6 +75,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Innlogget brukerlag: migrasjoner + repository (ADR 0046):** tabeller user_preferences (én rad
+      per bruker) + favorites (UNIQUE(user_id,kind,subject_id)) med RLS + verify-sjekker;
+      SupabaseUserPreferencesRepository (getForUser/saveForUser) + SupabaseFavoriteRepository
+      (save/listForUser/delete). UserProfile trenger ingen egen tabell (Supabase auth.users). Gjenstår:
+      auth-tilkobling + per-bruker-RLS (auth.uid()) + UI (krever Supabase-nøkler).
 - [x] **Innlogget brukerlag: domenemodeller (ADR 0046):** UserProfile (kun id + e-post, ingen
       PII), RecipeFilterPreferences (standard oppskriftsfiltre), UserPreferences (filtre +
       ingrediens-preferanser), Favorite (oppskrift/ingrediens). Gjenstår: migrasjoner + repository

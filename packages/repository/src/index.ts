@@ -148,6 +148,17 @@ export { createSupabaseUserRatingStore } from "./supabase/userRatingStore";
 export { toUserRatingRow, fromUserRatingRow } from "./supabase/userRatingRow";
 export type { UserRatingRow, UserRatingRowStore } from "./supabase/userRatingRow";
 
+// Innlogget brukerlag: favoritter + preferanser (ADR 0046). Server-side; ingen klientbruk.
+export { SupabaseFavoriteRepository } from "./supabase/favoriteRepository";
+export { createSupabaseFavoriteStore } from "./supabase/favoriteStore";
+export { toFavoriteRow, fromFavoriteRow } from "./supabase/favoriteRow";
+export type { FavoriteRow, FavoriteRowStore } from "./supabase/favoriteRow";
+
+export { SupabaseUserPreferencesRepository } from "./supabase/userPreferencesRepository";
+export { createSupabaseUserPreferencesStore } from "./supabase/userPreferencesStore";
+export { toUserPreferencesRow, fromUserPreferencesRow } from "./supabase/userPreferencesRow";
+export type { UserPreferencesRow, UserPreferencesRowStore } from "./supabase/userPreferencesRow";
+
 // Lagringsuavhengig persistens-orchestrator for Matvaretabellen-testimporten (ingen live Supabase).
 export {
   persistMatvaretabellenImport,
