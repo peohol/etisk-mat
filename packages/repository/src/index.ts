@@ -172,3 +172,13 @@ export type {
   PersistPhaseResult,
   PersistedEntityKind,
 } from "./import/matvaretabellen";
+
+// Deterministisk fixture-id → UUID-mapping for dev-seedede data (ADR 0025/0049). App-laget bruker
+// denne for å finne lagrings-id-en til en seedet eksempeloppskrift/-ingrediens (f.eks. ved
+// vurderinger/favoritter) uten databaseoppslag. Bevisst uten seed-fixturene (devDependencies).
+export {
+  createFixtureIdToUuidMapper,
+  identityIdMapper,
+  DEV_SEED_UUID_NAMESPACE,
+} from "./import/idMapping";
+export type { IdMapper } from "./import/idMapping";

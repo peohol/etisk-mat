@@ -38,6 +38,8 @@ apps/
   worker/      Plassholder for planlagte Inngest-workflows (ingen tilkobling ennå)
 packages/
   domain/      Zod-domenemodeller (kilde til sannhet for datakontrakter)
+  example-data/ Eksempeloppskrifter/-ingredienser (delt av web-appen og dev-seeden; fjernes når ekte data tar over)
+  matvaretabellen/ Kontrollert Matvaretabellen-testimport (snapshot-fixture + mapping)
   scoring/     Versjonerte skåringsfunksjoner (placeholder i v1)
   validation/  Validering av data mot domeneskjemaer før lagring
   repository/  Lagringsuavhengig repository-lag (validerer før lagring)

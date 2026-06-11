@@ -14,6 +14,7 @@ import { DuplicateEntityError, RepositoryError } from "../errors";
 import { createReferenceChecker } from "../supabase/referenceChecker";
 import type {
   EvidenceReferenceChecker,
+  IngredientReferenceChecker,
   ReferenceChecker,
   SourceRecordReferenceChecker,
   SourceSnapshotReferenceChecker,
@@ -40,12 +41,19 @@ import type {
   ProvenanceRunRowStore,
   ProvenanceRunWrite,
 } from "../supabase/provenanceRunRow";
+import type {
+  RecipeIngredientRow,
+  RecipeRow,
+  RecipeRowStore,
+  StoredRecipe,
+} from "../supabase/recipeRow";
 import { SupabaseSourceRecordRepository } from "../supabase/sourceRecordRepository";
 import { SupabaseSourceSnapshotRepository } from "../supabase/sourceSnapshotRepository";
 import { SupabaseEvidenceItemRepository } from "../supabase/evidenceItemRepository";
 import { SupabaseIngredientRepository } from "../supabase/ingredientRepository";
 import { SupabaseAttributeProvenanceRepository } from "../supabase/attributeProvenanceRepository";
 import { SupabaseProvenanceRunRepository } from "../supabase/provenanceRunRepository";
+import { SupabaseRecipeRepository } from "../supabase/recipeRepository";
 
 const UNIQUE_VIOLATION = "23505";
 
@@ -252,6 +260,77 @@ function createPgAttributeProvenanceStore(pool: PgPool): AttributeProvenanceRowS
   };
 }
 
+/** DB-rad for en oppskriftslinje (med recipe_id/position som lagringen styrer). */
+interface RecipeIngredientDbRow extends RecipeIngredientRow {
+  recipe_id: string;
+  position: number;
+}
+
+function toRecipeLine(row: RecipeIngredientDbRow): RecipeIngredientRow {
+  return {
+    ingredient_id: row.ingredient_id,
+    display_quantity: row.display_quantity,
+    display_unit: row.display_unit,
+    canonical_quantity: row.canonical_quantity,
+    canonical_unit: row.canonical_unit,
+    note: row.note,
+    optional: row.optional,
+  };
+}
+
+/** Recipe-store: atomisk skriving via RPC (rad + linjer), lesing med linjer ordnet etter position. */
+function createPgRecipeStore(pool: PgPool): RecipeRowStore {
+  async function selectLines(recipeId: string): Promise<RecipeIngredientRow[]> {
+    const result = await pool.query<RecipeIngredientDbRow>(
+      "select * from recipe_ingredients where recipe_id = $1 order by position",
+      [recipeId],
+    );
+    return result.rows.map(toRecipeLine);
+  }
+
+  return {
+    async insert(row: RecipeRow, lines: RecipeIngredientRow[]): Promise<void> {
+      try {
+        await pool.query("select insert_recipe_with_ingredients($1::jsonb, $2::jsonb)", [
+          JSON.stringify(row),
+          JSON.stringify(lines),
+        ]);
+      } catch (error) {
+        throw mapWriteError(error, "Recipe", row.id);
+      }
+    },
+    async upsert(row: RecipeRow, lines: RecipeIngredientRow[]): Promise<void> {
+      try {
+        await pool.query("select upsert_recipe_with_ingredients($1::jsonb, $2::jsonb)", [
+          JSON.stringify(row),
+          JSON.stringify(lines),
+        ]);
+      } catch (error) {
+        throw mapWriteError(error, "Recipe", row.id);
+      }
+    },
+    async selectById(id: string): Promise<StoredRecipe | null> {
+      const result = await pool.query<RecipeRow>("select * from recipes where id = $1", [id]);
+      const row = result.rows[0] ?? null;
+      if (row === null) return null;
+      return { row, lines: await selectLines(id) };
+    },
+    async selectAll(): Promise<StoredRecipe[]> {
+      const result = await pool.query<RecipeRow>("select * from recipes");
+      const stored: StoredRecipe[] = [];
+      for (const row of result.rows) {
+        stored.push({ row, lines: await selectLines(row.id) });
+      }
+      return stored;
+    },
+    async deleteById(id: string): Promise<boolean> {
+      // recipe_ingredients slettes via ON DELETE CASCADE.
+      const result = await pool.query("delete from recipes where id = $1 returning id", [id]);
+      return (result.rowCount ?? 0) > 0;
+    },
+  };
+}
+
 interface AgentStepDbRow {
   id: string;
   step_type: string;
@@ -404,6 +483,7 @@ export interface PgRepositories {
   ingredients: SupabaseIngredientRepository;
   attributeProvenance: SupabaseAttributeProvenanceRepository;
   provenanceRuns: SupabaseProvenanceRunRepository;
+  recipes: SupabaseRecipeRepository;
 }
 
 /**
@@ -422,6 +502,7 @@ export function createPgRepositories(pool: PgPool): PgRepositories {
   const ingredientStore = createPgIngredientStore(pool);
   const attributeStore = createPgAttributeProvenanceStore(pool);
   const provenanceRunStore = createPgProvenanceRunStore(pool);
+  const recipeStore = createPgRecipeStore(pool);
 
   // Referansesjekk-porter (samme fabrikk repositoryene bruker for kilde-flyten).
   const references: ReferenceChecker = createReferenceChecker({
@@ -437,6 +518,9 @@ export function createPgRepositories(pool: PgPool): PgRepositories {
   };
   const sourceSnapshotChecker: SourceSnapshotReferenceChecker = {
     sourceSnapshotExists: (id) => rowExists(pool, "source_snapshots", id),
+  };
+  const ingredientChecker: IngredientReferenceChecker = {
+    ingredientExists: (id) => rowExists(pool, "ingredients", id),
   };
   const attributeReferenceChecker: AttributeReferenceChecker = {
     ...evidenceChecker,
@@ -469,6 +553,13 @@ export function createPgRepositories(pool: PgPool): PgRepositories {
       provenanceRunStore,
       sourceSnapshotChecker,
       evidenceChecker,
+    ),
+    recipes: new SupabaseRecipeRepository(
+      recipeStore,
+      sourceSnapshotStore as SourceSnapshotRowStore,
+      references,
+      ingredientChecker,
+      provenanceRunChecker,
     ),
   };
 }

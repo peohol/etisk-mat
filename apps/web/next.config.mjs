@@ -4,6 +4,7 @@ const nextConfig = {
   // Interne pakker eksporteres som TypeScript-kilde og kompileres av Next.
   transpilePackages: [
     "@etisk-mat/domain",
+    "@etisk-mat/example-data",
     "@etisk-mat/matvaretabellen",
     "@etisk-mat/repository",
     "@etisk-mat/scoring",

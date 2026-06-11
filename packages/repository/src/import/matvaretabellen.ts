@@ -64,14 +64,17 @@ export type PersistedEntityKind =
   | "ingredient"
   | "attributeProvenance";
 
-export interface PersistPhaseResult {
-  entity: PersistedEntityKind;
+/** Resultat for én skrivefase (generisk over entitetsnavn, gjenbrukes av andre seeder). */
+export interface SeedPhaseResult<K extends string = PersistedEntityKind> {
+  entity: K;
   total: number;
   created: number;
   updated: number;
   /** Ikke skrevet (dry-run, eller stoppet pga. valideringsfeil). */
   skipped: number;
 }
+
+export type PersistPhaseResult = SeedPhaseResult;
 
 export interface PersistMatvaretabellenResult {
   dryRun: boolean;
@@ -112,12 +115,12 @@ function collectSchemaErrors(
   }
 }
 
-async function persistPhase<T extends { id: string }>(
-  entity: PersistedEntityKind,
+export async function persistPhase<T extends { id: string }, K extends string>(
+  entity: K,
   items: readonly T[],
   repository: Repository<T>,
   writeEnabled: boolean,
-): Promise<PersistPhaseResult> {
+): Promise<SeedPhaseResult<K>> {
   if (!writeEnabled) {
     return { entity, total: items.length, created: 0, updated: 0, skipped: items.length };
   }

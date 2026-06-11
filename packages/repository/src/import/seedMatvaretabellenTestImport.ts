@@ -11,7 +11,6 @@
 // `mapId` kan remappe ALLE id-er + referanser til deterministiske UUID-er (UUIDv5) før lagring.
 // Standard er identitet (for in-memory, der UUID ikke kreves). Se ADR 0025.
 
-import { createHash } from "node:crypto";
 import {
   AttributeProvenance,
   EvidenceItem,
@@ -19,7 +18,6 @@ import {
   ProvenanceRun,
   SourceMetadata,
   SourceRecord,
-  isUuid,
 } from "@etisk-mat/domain";
 import {
   buildMatvaretabellenImportProvenanceRun,
@@ -33,6 +31,7 @@ import {
   type MatvaretabellenImport,
 } from "@etisk-mat/matvaretabellen";
 import type { Repository } from "../types";
+import { createFixtureIdToUuidMapper, identityIdMapper, type IdMapper } from "./idMapping";
 import {
   persistMatvaretabellenImport,
   type MatvaretabellenImportData,
@@ -41,57 +40,10 @@ import {
 } from "./matvaretabellen";
 
 // --- ID-mapping (fixture-id → deterministisk UUID) ---
-
-/** Funksjon som mapper en (fixture-)id til en lagrings-id. */
-export type IdMapper = (id: string) => string;
-
-/** Identitets-mapper: behold id-ene (brukbar for in-memory der UUID ikke kreves). */
-export const identityIdMapper: IdMapper = (id) => id;
-
-// Fast namespace for deterministisk UUIDv5. Verdien er vilkårlig, men stabil, slik at samme
-// fixture-id ALLTID gir samme UUID – nødvendig for idempotens (ny kjøring → upsert, ikke duplikat).
-const MATVARETABELLEN_UUID_NAMESPACE = "6f3b6c2e-1a2b-4c3d-8e4f-5a6b7c8d9e0f";
-
-function uuidToBytes(uuid: string): Buffer {
-  return Buffer.from(uuid.replace(/-/g, ""), "hex");
-}
-
-function bytesToUuid(bytes: Buffer): string {
-  const hex = bytes.toString("hex");
-  return (
-    `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-` +
-    `${hex.slice(16, 20)}-${hex.slice(20, 32)}`
-  );
-}
-
-/** RFC 4122 v5 (SHA-1 over namespace + navn). Deterministisk og stabil. */
-function uuidV5(name: string, namespace: string): string {
-  const hash = createHash("sha1")
-    .update(Buffer.concat([uuidToBytes(namespace), Buffer.from(name, "utf8")]))
-    .digest();
-  const bytes = hash.subarray(0, 16);
-  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x50; // versjon 5
-  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80; // RFC 4122-variant
-  return bytesToUuid(bytes);
-}
-
-/**
- * Deterministisk fixture-id → UUIDv5-mapper. Allerede gyldige UUID-er beholdes uendret. Cacher per
- * instans (og er stabil på tvers av instanser pga. fast namespace).
- */
-export function createFixtureIdToUuidMapper(
-  namespace = MATVARETABELLEN_UUID_NAMESPACE,
-): IdMapper {
-  const cache = new Map<string, string>();
-  return (id) => {
-    if (isUuid(id)) return id;
-    const cached = cache.get(id);
-    if (cached !== undefined) return cached;
-    const mapped = uuidV5(id, namespace);
-    cache.set(id, mapped);
-    return mapped;
-  };
-}
+// Bor i ./idMapping (delt med eksempeloppskrift-seeden og eksportert fra pakkens index).
+// Re-eksporteres her for eksisterende importpunkter.
+export { createFixtureIdToUuidMapper, identityIdMapper };
+export type { IdMapper };
 
 // --- Bygging + remapping av importobjektene ---
 
