@@ -20,6 +20,7 @@ import {
 } from "@etisk-mat/ui";
 import type { ExplanationSubject, SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
+import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
 import type { RecipeView } from "@/lib/recipe-data";
 import { lowerFirst } from "@/lib/text";
 
@@ -74,10 +75,13 @@ export function RecipeDetail({
   recipe,
   chips,
   sources,
+  userRatings,
 }: {
   recipe: RecipeView;
   chips: RecipeCardChip[];
   sources: SourceLike[];
+  /** Ekte brukervurderinger (med stemme-UI). Null/utelatt → eksempelvisningen beholdes. */
+  userRatings?: RecipeUserRatingsProps | null;
 }) {
   const [servings, setServings] = useState(recipe.servings);
   const [units, setUnits] = useState<Record<number, string>>({});
@@ -301,7 +305,16 @@ export function RecipeDetail({
             </CaveatBox>
           </Section>
 
-          {recipe.rating && recipe.rating.count > 0 ? (
+          {userRatings ? (
+            <Section
+              title="Brukervurderinger"
+              right={
+                <RatingStars average={userRatings.average} count={userRatings.count} size={15} />
+              }
+            >
+              <RecipeUserRatings {...userRatings} />
+            </Section>
+          ) : recipe.rating && recipe.rating.count > 0 ? (
             <Section
               title="Brukervurderinger"
               right={<RatingStars average={recipe.rating.average} count={recipe.rating.count} size={15} />}

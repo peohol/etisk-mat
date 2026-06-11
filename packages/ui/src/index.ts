@@ -39,4 +39,4 @@ export {
 export type { NutritionRow, SourceLike } from "./design";
 export { ExplanationPanel } from "./ExplanationPanel";
 export type { ExplanationSubject } from "./ExplanationPanel";
-export { RatingStars, RatingHistogram } from "./Rating";
+export { RatingStars, RatingHistogram, RatingStarIcon } from "./Rating";
