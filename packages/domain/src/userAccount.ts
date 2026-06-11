@@ -1,0 +1,82 @@
+import { z } from "zod";
+import { Id, IsoDateTime } from "./common";
+import { IngredientPreferences } from "./ingredientPreferences";
+
+/**
+ * Det innloggede brukerlaget – bevisst MINIMALT med personopplysninger (ADR 0046).
+ *
+ * Vi lagrer kun det som trengs for funksjonene: en id (= auth-bruker-id) og e-post som brukernavn.
+ * INGEN navn, adresse, telefon, profilbilde e.l. Selve e-post/passord forvaltes av auth-laget
+ * (Supabase Auth); her speiler `UserProfile` bare id + e-post for visning/kobling.
+ */
+export const UserProfile = z.object({
+  /** = auth-bruker-id (uuid). */
+  id: Id,
+  /** E-post som brukernavn. Eneste direkte personopplysning vi lagrer selv. */
+  email: z.string().email(),
+  createdAt: IsoDateTime,
+  updatedAt: IsoDateTime,
+});
+export type UserProfile = z.infer<typeof UserProfile>;
+
+/** Sorteringsvalg for oppskriftslisten (speiler web-filtrene). */
+export const RecipeSortKey = z.enum(["relevance", "rating", "health"]);
+export type RecipeSortKey = z.infer<typeof RecipeSortKey>;
+
+/** Diett-flagg brukeren kan filtrere på som standard. */
+export const DietPreferences = z.object({
+  vegansk: z.boolean().default(false),
+  vegetarisk: z.boolean().default(false),
+  glutenfri: z.boolean().default(false),
+});
+export type DietPreferences = z.infer<typeof DietPreferences>;
+
+/** Lagrede standardvalg for oppskriftsfiltrering (speiler filtrene i RecipesList). */
+export const RecipeFilterPreferences = z.object({
+  sort: RecipeSortKey.default("relevance"),
+  /** Måltidstagger som forhåndsvelges (f.eks. "middag", "suppe"). */
+  meals: z.array(z.string().min(1)).default([]),
+  /** Minste helseskår (0 = ingen grense). */
+  minHealth: z.number().min(0).max(100).default(0),
+  /** Bare oppskrifter med kildebelagt næring. */
+  onlySourced: z.boolean().default(false),
+  /** Skjul oppskrifter med foreløpige/uskårede verdier. */
+  hidePreliminary: z.boolean().default(false),
+  diets: DietPreferences.default({}),
+});
+export type RecipeFilterPreferences = z.infer<typeof RecipeFilterPreferences>;
+
+/**
+ * En brukers samlede preferanser: standard oppskriftsfiltre + ingrediens-preferanser (utelat/erstatt,
+ * gjenbrukt fra `IngredientPreferences`). Mates inn i oppskriftslisten og «hva kan jeg lage».
+ */
+export const UserPreferences = z.object({
+  userId: Id,
+  recipeFilters: RecipeFilterPreferences.default({}),
+  ingredients: IngredientPreferences.default({}),
+  updatedAt: IsoDateTime,
+});
+export type UserPreferences = z.infer<typeof UserPreferences>;
+
+/** Hva en favoritt peker på. */
+export const FavoriteKind = z.enum(["recipe", "ingredient"]);
+export type FavoriteKind = z.infer<typeof FavoriteKind>;
+
+/**
+ * En brukers favorittmarkering av en oppskrift eller ingrediens. Én markering per (bruker, type,
+ * subjekt) håndheves i persistenslaget (UNIQUE).
+ */
+export const Favorite = z.object({
+  id: Id,
+  userId: Id,
+  kind: FavoriteKind,
+  /** Oppskrift-id eller ingrediens-id, avhengig av `kind`. */
+  subjectId: Id,
+  createdAt: IsoDateTime,
+});
+export type Favorite = z.infer<typeof Favorite>;
+
+/** Standardpreferanser for en ny bruker (tomme filtre/ingrediens-preferanser). */
+export function defaultUserPreferences(userId: string, updatedAt: string): UserPreferences {
+  return UserPreferences.parse({ userId, updatedAt });
+}
