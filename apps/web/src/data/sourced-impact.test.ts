@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import { welfareScoreV1 } from "@etisk-mat/scoring";
 import {
+  agribalyseEcotoxEvidence,
   animaliaHenWelfareEvidence,
   exampleEnvironmentEvidenceByIngredientId,
   exampleSourcedEvidenceByIngredientId,
@@ -86,6 +87,18 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
     expect(result.score.value).toBeGreaterThan(1);
     expect(result.score.confidence).toBeGreaterThan(0);
     expect(result.score.explanation.evidenceIds.length).toBe(5);
+  });
+
+  it("AGRIBALYSE-økotoksisitetsbevis er gyldige (ctue_ecotox) og peker på godkjent kilde", () => {
+    expect(agribalyseEcotoxEvidence.length).toBeGreaterThan(0);
+    for (const ev of agribalyseEcotoxEvidence) {
+      expect(() => EvidenceItem.parse(ev)).not.toThrow();
+      expect(ev.dimension).toBe("environment");
+      expect(ev.valueBasis).toBe("per_kg");
+      expect(ev.valueUnit).toBe("ctue_ecotox");
+      expect(ev.source.sourceRecordId).toBe("src-agribalyse");
+      expect(ev.source.sourceVersion ?? "").toContain("AGRIBALYSE v3.2");
+    }
   });
 
   it("egg har både miljø- og velferdsbevis i den samlede eksempel-bevismappen", () => {

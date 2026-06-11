@@ -106,6 +106,14 @@ describe("environmentScoreV1 (environment@1.0.0)", () => {
     expect(score.confidence).toBeCloseTo(0.5 * 0.8, 5);
   });
 
+  it("pesticid-/økotoksisk belastning tennes fra ctue_ecotox", () => {
+    const score = run([lca("ctue_ecotox", 10)]);
+    const pest = score.explanation.factors.find((f) => f.label === "Pesticid- og økotoksisk belastning");
+    expect(pest).toBeDefined();
+    expect((pest?.note ?? "").includes("Ikke tilgjengelig")).toBe(false);
+    expect(score.value).toBeGreaterThan(1);
+  });
+
   it("eutrofiering og forsuring tennes fra g_so2e + g_po4e (snitt av to avbildninger)", () => {
     const score = run([lca("g_so2e", 10), lca("g_po4e", 10)]);
     const eutr = score.explanation.factors.find((f) => f.label === "Eutrofiering og forsuring");

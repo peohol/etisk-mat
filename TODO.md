@@ -75,6 +75,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Miljø: «pesticid- og økotoksisk belastning» tent (ADR 0042):** ny enhet ctue_ecotox;
+      delskåren beregnes fra AGRIBALYSE v3.2 ferskvanns-økotoksisitet (CTUe/kg), log-avbildning.
+      Mattilsynet-rester forkastet for denne delskåren (måler mattrygghet, ikke miljø-økotoks).
+      Verifiserte AGRIBALYSE-tall importert. Fem av sju miljø-delskårer nå tent. Gjenstår:
+      biodiversitet/avskoging (DeDuCE per-tonn), norsk logistikk.
 - [x] **Landdyr-velferd: verpehøne/egg fra Animalia (ADR 0041):** Animalia «Kjøttets tilstand»
       godkjent som animal_welfare-kilde (åtte godkjente kilder totalt). Ny rubrikk
       welfare-rubric-hen@0.1.0 avbilder norske velferdsfakta (bur-forbud 2012, DVP verpehøns,

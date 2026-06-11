@@ -3,7 +3,7 @@ import { Recipe } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { estimateRecipeNutrientsPerServing, recipeScoresV1 } from "@etisk-mat/scoring";
 import type { RecipeNutrientsPerServing, RecipeScoresV1Result } from "@etisk-mat/scoring";
-import { pooreNemecekEnvironmentEvidence } from "./sourced-impact";
+import { agribalyseEcotoxEvidence, pooreNemecekEnvironmentEvidence } from "./sourced-impact";
 
 // VIKTIG: Dette er en demo-oppskrift (eksempeldata), MEN næringstallene som vises er
 // FAKTABASERTE: de er hentet fra Matvaretabellen (en menneskelig godkjent kilde, kun for
@@ -91,7 +91,11 @@ const sourcedIngredientsById: ReadonlyMap<string, Ingredient> = new Map(
  */
 const sourcedEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = (() => {
   const byId = new Map<string, EvidenceItem[]>();
-  for (const evidence of [...matvaretabellenImport.evidence, ...pooreNemecekEnvironmentEvidence]) {
+  for (const evidence of [
+    ...matvaretabellenImport.evidence,
+    ...pooreNemecekEnvironmentEvidence,
+    ...agribalyseEcotoxEvidence,
+  ]) {
     if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
     const list = byId.get(evidence.subjectId) ?? [];
     list.push(evidence);
