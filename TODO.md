@@ -75,6 +75,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Brukervurderinger: persistensfundament (ADR 0043):** tabell user_ratings (UNIQUE(user_id,
+      recipe_id) håndhever én stemme per bruker per oppskrift) + RLS + verify-sjekk;
+      SupabaseUserRatingRepository (validerer mot UserRating, upsert=avgi/erstatt stemme,
+      listForRecipe/statsForRecipe/aggregateForRecipe). Gjenstår (når Supabase Auth kobles på):
+      per-bruker-RLS (auth.uid()=user_id), innlogging/auth-UI og stemme-handling i web.
 - [x] **Miljø: «pesticid- og økotoksisk belastning» tent (ADR 0042):** ny enhet ctue_ecotox;
       delskåren beregnes fra AGRIBALYSE v3.2 ferskvanns-økotoksisitet (CTUe/kg), log-avbildning.
       Mattilsynet-rester forkastet for denne delskåren (måler mattrygghet, ikke miljø-økotoks).

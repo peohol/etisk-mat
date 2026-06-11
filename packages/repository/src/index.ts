@@ -142,6 +142,12 @@ export type {
   StoredAttributeProvenance,
 } from "./supabase/attributeProvenanceRow";
 
+// Supabase-backet UserRating-repository (brukervurderinger; ADR 0043). Server-side; ingen klientbruk.
+export { SupabaseUserRatingRepository } from "./supabase/userRatingRepository";
+export { createSupabaseUserRatingStore } from "./supabase/userRatingStore";
+export { toUserRatingRow, fromUserRatingRow } from "./supabase/userRatingRow";
+export type { UserRatingRow, UserRatingRowStore } from "./supabase/userRatingRow";
+
 // Lagringsuavhengig persistens-orchestrator for Matvaretabellen-testimporten (ingen live Supabase).
 export {
   persistMatvaretabellenImport,
