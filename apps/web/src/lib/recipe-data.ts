@@ -1,5 +1,5 @@
 import { recipeRatingStats } from "@etisk-mat/domain";
-import type { IngredientCategory, Score, SourceType } from "@etisk-mat/domain";
+import type { EvidenceItem, IngredientCategory, Score, SourceType } from "@etisk-mat/domain";
 import { recipeScoresV1 } from "@etisk-mat/scoring";
 import type { NutrientUnit, RecipeScoresV1Result, ResolvedRecipeIngredient } from "@etisk-mat/scoring";
 import { scoreState } from "@etisk-mat/ui";
@@ -10,16 +10,41 @@ import { ingredients } from "@/data/ingredients";
 import { ratingForRecipe } from "@/data/ratings";
 import {
   sourcedDemoRecipe,
+  sourcedEnvironmentSources,
   sourcedIngredientName,
   sourcedNutritionPerServing,
   sourcedNutritionSource,
-  sourcedEnvironmentSource,
   sourcedRecipeScores,
 } from "@/data/factual-nutrition";
-import {
-  exampleSourcedEvidenceByIngredientId,
-  pooreNemecekSourceMeta,
-} from "@/data/sourced-impact";
+import { exampleSourcedEvidenceByIngredientId } from "@/data/sourced-impact";
+
+/** Gjør om kildemetadata til en attribusjons-SourceLike for miljødimensjonen. */
+function toEnvironmentSourceLike(meta: {
+  title: string;
+  sourceType: string;
+  publisher?: string;
+}): SourceLike {
+  return {
+    title: meta.title,
+    sourceType: meta.sourceType,
+    publisher: meta.publisher,
+    approvalStatus: "approved",
+    allowedForDimensions: ["environment"],
+  };
+}
+
+/** Distinkte miljøkilder som faktisk inngår i et sett ingrediensbevis (for attribusjon). */
+function distinctEnvironmentSources(evidence: readonly EvidenceItem[]): SourceLike[] {
+  const seen = new Set<string>();
+  const out: SourceLike[] = [];
+  for (const ev of evidence) {
+    if (ev.dimension !== "environment" || !ev.source) continue;
+    if (seen.has(ev.source.title)) continue;
+    seen.add(ev.source.title);
+    out.push(toEnvironmentSourceLike(ev.source));
+  }
+  return out;
+}
 
 /* Felles, serialiserbar visningsmodell for oppskrifter. Bygges server-side fra de
    validerte dataene + skåringsfunksjonene, og sendes til klientskjermene. */
@@ -64,8 +89,8 @@ export interface RecipeView {
   /** Faktabaserte per-porsjon-næringsrader (kun der vi har kildebelagte tall). */
   nutritionRows: NutritionRow[] | null;
   nutritionSource: SourceLike | null;
-  /** Kilde for miljøskåren (attribution-krav når miljøbevis er i bruk). */
-  environmentSource: SourceLike | null;
+  /** Kilder for miljøskåren (attribution-krav når miljøbevis er i bruk; kan være flere). */
+  environmentSources: SourceLike[];
   energyLabel: string | null;
 }
 
@@ -208,17 +233,11 @@ function exampleRecipeView(recipe: (typeof recipes)[number]): RecipeView {
     evidenceByIngredientId: new Map(resolved.map((r) => [r.ingredient.id, r.evidence] as const)),
   });
   const scores = scoresFromRecipeResult(recipeResult);
-  // Attribution: krediter Poore & Nemecek når miljøskåren faktisk vises (kildepolicy-krav).
-  const environmentSource: SourceLike | null =
-    recipeResult.environment && pooreNemecekSourceMeta
-      ? {
-          title: pooreNemecekSourceMeta.title,
-          sourceType: pooreNemecekSourceMeta.sourceType,
-          publisher: pooreNemecekSourceMeta.publisher,
-          approvalStatus: "approved",
-          allowedForDimensions: ["environment"],
-        }
-      : null;
+  // Attribution: krediter ALLE miljøkilder som faktisk inngår (P&N + AGRIBALYSE), avledet fra de
+  // brukte bevisene (kildepolicy- og Etalab-lisenskrav).
+  const environmentSources: SourceLike[] = recipeResult.environment
+    ? distinctEnvironmentSources(resolved.flatMap((r) => r.evidence))
+    : [];
   const ingredientViews: RecipeIngredientView[] = recipe.ingredients.map((line) => {
     const ingredient = ingredientById.get(line.ingredientId);
     return {
@@ -254,7 +273,7 @@ function exampleRecipeView(recipe: (typeof recipes)[number]): RecipeView {
     scores,
     nutritionRows: null,
     nutritionSource: null,
-    environmentSource,
+    environmentSources,
     energyLabel: null,
   };
 }
@@ -279,17 +298,11 @@ function sourcedDemoView(): RecipeView {
         allowedForDimensions: ["nutrition"],
       }
     : null;
-  // Attribution-krav (kildepolicyen): miljøskåren kommer fra Poore & Nemecek og skal krediteres.
-  const environmentSource: SourceLike | null =
-    sourcedRecipeScores.environment && sourcedEnvironmentSource
-      ? {
-          title: sourcedEnvironmentSource.title,
-          sourceType: sourcedEnvironmentSource.sourceType,
-          publisher: sourcedEnvironmentSource.publisher,
-          approvalStatus: "approved",
-          allowedForDimensions: ["environment"],
-        }
-      : null;
+  // Attribution-krav (kildepolicyen + Etalab): krediter ALLE miljøkilder som inngår i demo-skåren
+  // (P&N + AGRIBALYSE-økotoksisitet), avledet fra de faktisk brukte bevisene.
+  const environmentSources: SourceLike[] = sourcedRecipeScores.environment
+    ? sourcedEnvironmentSources.map(toEnvironmentSourceLike)
+    : [];
   return {
     id: sourcedDemoRecipe.id,
     slug: sourcedDemoRecipe.slug,
@@ -312,7 +325,7 @@ function sourcedDemoView(): RecipeView {
     scores: scoresFromRecipeResult(sourcedRecipeScores),
     nutritionRows: rows,
     nutritionSource,
-    environmentSource,
+    environmentSources,
     energyLabel,
   };
 }

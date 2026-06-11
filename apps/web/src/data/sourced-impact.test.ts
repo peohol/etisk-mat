@@ -125,7 +125,11 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
       const env = view!.scores.find((s) => s.dimension === "environment");
       expect(env, `${slug} mangler miljøskår`).toBeDefined();
       expect(env!.formulaVersion).toBe("environment-recipe@1.0.0");
-      expect(view!.environmentSource?.title).toContain("Poore & Nemecek");
+      expect(view!.environmentSources.some((s) => (s.title ?? "").includes("Poore & Nemecek"))).toBe(
+        true,
+      );
+      // AGRIBALYSE-økotoksisitet er nå med i miljøskåren → må krediteres (Etalab-attribusjon).
+      expect(view!.environmentSources.some((s) => (s.title ?? "").includes("AGRIBALYSE"))).toBe(true);
     }
   });
 });
