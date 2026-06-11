@@ -75,6 +75,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Eksempeloppskrifter: dev-seed + delt datapakke (ADR 0049):** ny pakke
+      `@etisk-mat/example-data` (de 3 eksempeloppskriftene + 5 eksempelingrediensene, delt av web og
+      seed); guarded dev-seed (`pnpm seed:example-recipes`, workflow
+      `seed-example-recipes-dev.yml`, runbook) som skriver dem til dev-Supabase med deterministiske
+      UUIDv5-id-er (delt namespace med Matvaretabellen-seeden; `createFixtureIdToUuidMapper`
+      eksportert for app-oppslag). FK-grunnlag for vurderinger/favoritter. Integrasjonstestet mot
+      ephemeral Postgres i CI. Gjenstår: vurderings-UI (stjerner) og favoritter i web.
 - [x] **Brukerpreferanser: automatisk lagring (ADR 0048, revidert):** ingen lagre-knapp/egen
       preferanseside. Pantry/ingredienspreferanser auto-lagres på «Hva kan jeg lage», filtre på
       «Oppskrifter» (med «Husk mine preferanser»-bryter). Innlogget → Supabase (på tvers av enheter);

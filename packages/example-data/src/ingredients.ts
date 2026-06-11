@@ -1,0 +1,103 @@
+import { Ingredient, IngredientAlias } from "@etisk-mat/domain";
+
+// VIKTIG: Dette er eksempeldata for demonstrasjon. Data valideres mot
+// domeneskjemaet ved innlasting, akkurat som ekte data skal gjøre.
+
+const TIMESTAMP = "2026-06-06T00:00:00.000Z";
+
+const rawIngredients = [
+  {
+    id: "ing-havregryn",
+    canonicalName: "Havregryn",
+    slug: "havregryn",
+    category: "korn",
+    description: "Valsede havregryn. Eksempeldata.",
+    diet: { vegansk: true, vegetarisk: true, glutenfri: false },
+    evidenceIds: [],
+    createdAt: TIMESTAMP,
+    updatedAt: TIMESTAMP,
+  },
+  {
+    id: "ing-gulrot",
+    canonicalName: "Gulrot",
+    slug: "gulrot",
+    category: "grønnsak",
+    description: "Frisk gulrot. Eksempeldata.",
+    diet: { vegansk: true, vegetarisk: true, glutenfri: true },
+    evidenceIds: [],
+    createdAt: TIMESTAMP,
+    updatedAt: TIMESTAMP,
+  },
+  {
+    id: "ing-rode-linser",
+    canonicalName: "Røde linser",
+    slug: "rode-linser",
+    category: "belgfrukt",
+    description: "Tørkede røde linser. Eksempeldata.",
+    diet: { vegansk: true, vegetarisk: true, glutenfri: true },
+    evidenceIds: [],
+    createdAt: TIMESTAMP,
+    updatedAt: TIMESTAMP,
+  },
+  {
+    id: "ing-rapsolje",
+    canonicalName: "Rapsolje",
+    slug: "rapsolje",
+    category: "fett_olje",
+    densityGramPerMl: 0.92,
+    description: "Raffinert rapsolje. Eksempeldata.",
+    diet: { vegansk: true, vegetarisk: true, glutenfri: true },
+    evidenceIds: [],
+    createdAt: TIMESTAMP,
+    updatedAt: TIMESTAMP,
+  },
+  {
+    id: "ing-egg",
+    canonicalName: "Egg",
+    slug: "egg",
+    category: "egg",
+    gramPerPiece: 60,
+    description: "Hønseegg. Eksempeldata. Standardvekt ~60 g/stk (uten kilde i v1).",
+    diet: { vegansk: false, vegetarisk: true, glutenfri: true },
+    evidenceIds: [],
+    createdAt: TIMESTAMP,
+    updatedAt: TIMESTAMP,
+  },
+];
+
+export const exampleIngredients: Ingredient[] = rawIngredients.map((raw) =>
+  Ingredient.parse({ ...raw, isExampleData: true }),
+);
+
+/**
+ * Eksempelingredienser som ER samme råvare som en importert Matvaretabellen-ingrediens
+ * (`@etisk-mat/matvaretabellen`). Sluggene er bevisst like (f.eks. `gulrot`), slik at
+ * ingredienslenker fra eksempeloppskriftene lander på de live ingredienssidene – og databasen
+ * håndhever unik slug. Ved seeding brukes derfor den importerte ingrediensen som lagringsidentitet
+ * for disse linjene; kun eksempelingredienser UTEN motpart (egg) seedes som egne rader.
+ */
+export const exampleIngredientIdToMatvaretabellenId: Readonly<Record<string, string>> = {
+  "ing-havregryn": "ing-mvt-havregryn",
+  "ing-gulrot": "ing-mvt-gulrot",
+  "ing-rode-linser": "ing-mvt-rode-linser",
+  "ing-rapsolje": "ing-mvt-rapsolje",
+};
+
+const rawAliases = [
+  { id: "alias-havreflak", ingredientId: "ing-havregryn", alias: "Havreflak", locale: "nb-NO" },
+  { id: "alias-gulrotter", ingredientId: "ing-gulrot", alias: "Gulrøtter", locale: "nb-NO" },
+  {
+    id: "alias-splittlinser",
+    ingredientId: "ing-rode-linser",
+    alias: "Røde splittlinser",
+    locale: "nb-NO",
+  },
+];
+
+export const exampleIngredientAliases: IngredientAlias[] = rawAliases.map((raw) =>
+  IngredientAlias.parse(raw),
+);
+
+export function aliasesFor(ingredientId: string): IngredientAlias[] {
+  return exampleIngredientAliases.filter((alias) => alias.ingredientId === ingredientId);
+}

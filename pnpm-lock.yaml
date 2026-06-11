@@ -38,6 +38,9 @@ importers:
       '@etisk-mat/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@etisk-mat/example-data':
+        specifier: workspace:*
+        version: link:../../packages/example-data
       '@etisk-mat/matvaretabellen':
         specifier: workspace:*
         version: link:../../packages/matvaretabellen
@@ -142,6 +145,16 @@ importers:
         specifier: ^5.7.2
         version: 5.9.3
 
+  packages/example-data:
+    dependencies:
+      '@etisk-mat/domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
   packages/matvaretabellen:
     dependencies:
       '@etisk-mat/domain':
@@ -182,6 +195,9 @@ importers:
         specifier: ^3.24.1
         version: 3.25.76
     devDependencies:
+      '@etisk-mat/example-data':
+        specifier: workspace:*
+        version: link:../example-data
       '@etisk-mat/matvaretabellen':
         specifier: workspace:*
         version: link:../matvaretabellen
