@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createSupabaseAuthClient } from "@/lib/supabase/server";
+import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export interface AuthFormState {
   error?: string;
@@ -67,4 +68,31 @@ export async function signOut(): Promise<void> {
   if (client) await client.auth.signOut();
   revalidatePath("/", "layout");
   redirect("/konto");
+}
+
+/** Tabeller eid av brukeren – ryddes ved kontosletting (ingen FK til auth.users, så manuelt). */
+const USER_OWNED_TABLES = ["user_ratings", "favorites", "user_preferences"] as const;
+
+/**
+ * Sletter brukerens konto OG alle data knyttet til den (vurderinger, favoritter, preferanser).
+ * Krever service_role (auth.admin). Logger ut og sender til /konto etterpå.
+ */
+export async function deleteAccount(): Promise<AuthFormState> {
+  const user = await getAuthenticatedUser();
+  if (!user) return { error: "Du er ikke logget inn." };
+  const admin = createSupabaseAdminClient();
+  if (!admin) return NOT_CONFIGURED;
+
+  // Rydd brukerdata først (service_role omgår RLS), så selve auth-brukeren.
+  for (const table of USER_OWNED_TABLES) {
+    const { error } = await admin.from(table).delete().eq("user_id", user.id);
+    if (error) return { error: "Klarte ikke å slette kontodataene dine. Prøv igjen." };
+  }
+  const { error } = await admin.auth.admin.deleteUser(user.id);
+  if (error) return { error: "Klarte ikke å slette kontoen. Prøv igjen." };
+
+  const authClient = await createSupabaseAuthClient();
+  if (authClient) await authClient.auth.signOut();
+  revalidatePath("/", "layout");
+  redirect("/konto?slettet=1");
 }
