@@ -75,6 +75,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Brukerfunksjon: «hva kan jeg lage» + ingrediens-preferanser (ADR 0045):** domenemodell
+      IngredientPreferences (utelat/erstatt, personvernsvennlig) + ren matchRecipesByPantry (rangerer
+      oppskrifter etter dekning, med substitusjoner/utelatelser) + web-side /hva-kan-jeg-lage. Ingen
+      auth-avhengighet. Gjenstår (krever Supabase Auth): innlogging, per-bruker-persistens av
+      preferanser/favoritter/vurderinger + mate dem inn i matching/filtre.
 - [x] **Miljø: «biodiversitet og avskoging» tent som DeDuCE-risikoflagg (ADR 0044):** ny enhet
       biodiversity_risk (direkte [0,100], ikke per-kg) + rubrikk deforestation-risk@0.1.0 (vare→risiko
       fra DeDuCEs rangering). Seks av sju miljø-delskårer nå tent (kun norsk logistikk gjenstår).

@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import { PantryMatcher, type PantryIngredient, type PantryRecipe } from "@/components/PantryMatcher";
+import { recipeViews } from "@/lib/recipe-data";
+import { ingredients } from "@/data/ingredients";
+
+export const metadata: Metadata = {
+  title: "Hva kan jeg lage? – Etisk Mat",
+  description: "Velg ingrediensene du har, så foreslår vi oppskrifter rangert etter hvor godt de passer.",
+};
+
+export default function HvaKanJegLagePage() {
+  // Bare ingredienser som faktisk brukes i oppskriftene – det er disse matchingen kan dekke.
+  const usedIds = new Set(
+    recipeViews.flatMap((recipe) => recipe.ingredients.map((line) => line.ingredientId)),
+  );
+  const pantryIngredients: PantryIngredient[] = ingredients
+    .filter((ingredient) => usedIds.has(ingredient.id))
+    .map((ingredient) => ({
+      id: ingredient.id,
+      name: ingredient.canonicalName,
+      category: ingredient.category,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, "nb-NO"));
+
+  const pantryRecipes: PantryRecipe[] = recipeViews.map((recipe) => ({
+    id: recipe.id,
+    title: recipe.title,
+    slug: recipe.slug,
+    ingredients: recipe.ingredients.map((line) => ({
+      ingredientId: line.ingredientId,
+      optional: line.optional,
+    })),
+  }));
+
+  return (
+    <div className="emd-page space-y-6">
+      <header className="space-y-2">
+        <h1 className="text-3xl font-bold">Hva kan jeg lage?</h1>
+        <p className="text-gray-600">
+          Huk av ingrediensene du har hjemme, så rangerer vi oppskriftene etter hvor godt de passer.
+          Du kan også la oss erstatte kjøtt og fisk med vegetariske alternativer du har tilgjengelig.
+        </p>
+      </header>
+      <PantryMatcher ingredients={pantryIngredients} recipes={pantryRecipes} />
+    </div>
+  );
+}
