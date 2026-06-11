@@ -1,6 +1,11 @@
 import { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import type { SourceMetadata } from "@etisk-mat/domain";
-import { mapFishWelfareRubric, mapHenWelfareRubric } from "@etisk-mat/scoring";
+import {
+  mapDeforestationRisk,
+  mapFishWelfareRubric,
+  mapHenWelfareRubric,
+  type DeforestationRisk,
+} from "@etisk-mat/scoring";
 
 // Lite, KILDEBELAGT utvalg av miljø- (Poore & Nemecek 2018) og dyrevelferdstall
 // (Veterinærinstituttets Fiskehelserapport 2025). Kildene er menneskelig godkjent (se
@@ -224,6 +229,75 @@ export const agribalyseEcotoxEvidenceByIngredientId: ReadonlyMap<string, Evidenc
 /** Alle AGRIBALYSE-økotoksisitetsbevis (flat), for aggregering i faktaskårene. */
 export const agribalyseEcotoxEvidence: EvidenceItem[] = ECOTOX_ROWS.map(buildEcotoxEvidence);
 
+/** Felles kildemetadata for DeDuCE (peker på den godkjente SourceRecord-en). */
+function deduceSource(id: string): SourceMetadata {
+  return {
+    id,
+    sourceRecordId: "src-deduce-deforestation",
+    sourceType: "scientific_publication",
+    title: "Singh & Persson (2026), DeDuCE (Zenodo 18953516)",
+    url: "https://zenodo.org/records/18953516",
+    publishedAt: "2026-01-01",
+    retrievedAt: TS,
+    retrievalMethod: "manual",
+    sourceVersion: "DeDuCE v2.1 – avskogingsattribusjon per vare (risikorangering)",
+    reliabilityTier: "medium",
+    license: "CC BY 4.0. Risikorangering avledet fra DeDuCE; transkribert fra sources/zenodo/.",
+  };
+}
+
+const VERIFY_BIO =
+  "Avskogings-RISIKOFLAGG (ikke per-kg) avledet fra DeDuCE-rangeringen av varedrevet avskoging. " +
+  "Foreløpig/konservativ tier; lav confidence.";
+
+interface BioRow {
+  ingredientId: string;
+  risk: DeforestationRisk;
+  /** Råvaren risikoen knyttes til (for sporbarhet). */
+  commodity: string;
+}
+
+// Avskogings-risikotier per ingrediens (vare→risiko fra DeDuCE-rangeringen). Animalske produkter med
+// soyafôr får «moderate» (indirekte risiko som datasettets fysiske modell ikke fanger direkte).
+const BIO_ROWS: BioRow[] = [
+  { ingredientId: "ing-mvt-tofu", risk: "very_high", commodity: "soya" },
+  { ingredientId: "ing-mvt-rode-linser", risk: "low", commodity: "belgvekster (temperert)" },
+  { ingredientId: "ing-mvt-gulrot", risk: "low", commodity: "rotgrønnsaker" },
+  { ingredientId: "ing-mvt-rapsolje", risk: "low", commodity: "raps" },
+  { ingredientId: "ing-oppdrettslaks", risk: "moderate", commodity: "oppdrettsfisk (soyafôr, indirekte)" },
+  { ingredientId: "ing-havregryn", risk: "low", commodity: "havre" },
+  { ingredientId: "ing-gulrot", risk: "low", commodity: "rotgrønnsaker" },
+  { ingredientId: "ing-rode-linser", risk: "low", commodity: "belgvekster (temperert)" },
+  { ingredientId: "ing-rapsolje", risk: "low", commodity: "raps" },
+  { ingredientId: "ing-egg", risk: "moderate", commodity: "egg (soyafôr, indirekte)" },
+];
+
+function buildBiodiversityEvidence(row: BioRow): EvidenceItem {
+  const mapped = mapDeforestationRisk(row.risk);
+  return EvidenceItem.parse({
+    id: `ev-deduce-bio-${row.ingredientId}`,
+    subjectType: "ingredient",
+    subjectId: row.ingredientId,
+    claim: `${row.commodity}: avskogingsrisiko ${row.risk} → ${mapped.value}/100 (${mapped.rationale})`,
+    dimension: "environment",
+    value: mapped.value,
+    valueUnit: "biodiversity_risk",
+    valueBasis: "absolute",
+    source: deduceSource(`srcm-deduce-bio-${row.ingredientId}`),
+    confidence: 0.3,
+    retrievedAt: TS,
+    notes: VERIFY_BIO,
+  });
+}
+
+/** Biodiversitets-/avskogingsbevis per ingrediens-id (DeDuCE-risikoflagg). */
+export const deduceBiodiversityEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = new Map(
+  BIO_ROWS.map((row) => [row.ingredientId, [buildBiodiversityEvidence(row)]] as const),
+);
+
+/** Alle DeDuCE-biodiversitetsbevis (flat), for aggregering i faktaskårene. */
+export const deduceBiodiversityEvidence: EvidenceItem[] = BIO_ROWS.map(buildBiodiversityEvidence);
+
 /** Eksempel-ingrediens for å vise dyrevelferd: norsk oppdrettslaks. */
 export const oppdrettslaksIngredient: Ingredient = Ingredient.parse({
   id: "ing-oppdrettslaks",
@@ -324,6 +398,10 @@ export const exampleSourcedEvidenceByIngredientId: ReadonlyMap<string, EvidenceI
   }
   // AGRIBALYSE-økotoksisitet per ingrediens (der vi har den).
   for (const [id, evidence] of agribalyseEcotoxEvidenceByIngredientId) {
+    if (map.has(id)) map.set(id, [...(map.get(id) ?? []), ...evidence]);
+  }
+  // DeDuCE-biodiversitets-risikoflagg per ingrediens (der vi har det).
+  for (const [id, evidence] of deduceBiodiversityEvidenceByIngredientId) {
     if (map.has(id)) map.set(id, [...(map.get(id) ?? []), ...evidence]);
   }
   map.set("ing-egg", [...(map.get("ing-egg") ?? []), ...animaliaHenWelfareEvidence]);

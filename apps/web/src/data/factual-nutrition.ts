@@ -3,7 +3,11 @@ import { Recipe } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { estimateRecipeNutrientsPerServing, recipeScoresV1 } from "@etisk-mat/scoring";
 import type { RecipeNutrientsPerServing, RecipeScoresV1Result } from "@etisk-mat/scoring";
-import { agribalyseEcotoxEvidence, pooreNemecekEnvironmentEvidence } from "./sourced-impact";
+import {
+  agribalyseEcotoxEvidence,
+  deduceBiodiversityEvidence,
+  pooreNemecekEnvironmentEvidence,
+} from "./sourced-impact";
 
 // VIKTIG: Dette er en demo-oppskrift (eksempeldata), MEN næringstallene som vises er
 // FAKTABASERTE: de er hentet fra Matvaretabellen (en menneskelig godkjent kilde, kun for
@@ -95,6 +99,7 @@ const sourcedEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = (() =
     ...matvaretabellenImport.evidence,
     ...pooreNemecekEnvironmentEvidence,
     ...agribalyseEcotoxEvidence,
+    ...deduceBiodiversityEvidence,
   ]) {
     if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
     const list = byId.get(evidence.subjectId) ?? [];

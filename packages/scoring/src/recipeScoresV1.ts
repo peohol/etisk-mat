@@ -313,9 +313,39 @@ function recipeEnvironment(
     { key: "pesticides" as const, label: "Pesticid- og økotoksisk belastning", unit: "ctue_ecotox", map: mapEcotoxicityPerKg, reason: "Krever økotoksisitetsbevis (CTUe) for retten." },
   ];
   const STUBS = [
-    { key: "biodiversity" as const, label: "Biodiversitet og avskoging", reason: "Krever biodiversitetsbevis – ikke tilgjengelig ennå." },
     { key: "logistics" as const, label: "Norsk logistikk, sesong og kjølekjede", reason: "Krever logistikkbevis – ikke tilgjengelig ennå." },
   ];
+
+  /** Rettens massevektede biodiversitets-risikoverdi [0,100] (konservativt per linje; null hvis ingen). */
+  function dishBiodiversity(): {
+    value: number;
+    evidenceIds: string[];
+    confidences: number[];
+    coveredMass: number;
+  } | null {
+    let weightedSum = 0;
+    let coveredMass = 0;
+    const evidenceIds: string[] = [];
+    const confidences: number[] = [];
+    for (const line of lines) {
+      const lineHits: { value: number; evidenceId: string; confidence: number }[] = [];
+      for (const ev of line.evidence) {
+        if (ev.subjectType !== "ingredient" || ev.subjectId !== line.ingredient.id) continue;
+        if (ev.dimension !== "environment" || ev.valueUnit !== "biodiversity_risk") continue;
+        if (ev.value === undefined || ev.valueBasis !== "absolute") continue;
+        lineHits.push({ value: clamp(ev.value, 0, 100), evidenceId: ev.id, confidence: ev.confidence });
+      }
+      if (lineHits.length === 0) continue;
+      lineHits.sort((a, b) => a.value - b.value);
+      const worst = lineHits[0]!; // laveste = verste risiko
+      weightedSum += worst.value * (line.massGrams / 1000);
+      coveredMass += line.massGrams;
+      evidenceIds.push(...lineHits.map((h) => h.evidenceId));
+      confidences.push(...lineHits.map((h) => h.confidence));
+    }
+    if (coveredMass === 0) return null;
+    return { value: weightedSum / (coveredMass / 1000), evidenceIds, confidences, coveredMass };
+  }
 
   /** Rettens massevektede intensitet per kg for én LCA-enhet (null hvis ingen linje har bevis). */
   function dishIntensity(unit: string): {
@@ -413,6 +443,28 @@ function recipeEnvironment(
       });
       agreements.push(chosen.agreement);
       unitMassCoverages.push(totalMass > 0 ? chosen.coveredMass / totalMass : 0);
+    }
+  }
+  // Biodiversitet og avskoging: massevektet DeDuCE-risikoflagg [0,100] (ikke per-kg).
+  {
+    const bio = dishBiodiversity();
+    if (!bio) {
+      unavailable.push({
+        key: "biodiversity",
+        label: "Biodiversitet og avskoging",
+        reason: "Krever avskogings-/biodiversitetsbevis – ikke tilgjengelig ennå.",
+      });
+    } else {
+      available.push({
+        key: "biodiversity",
+        label: "Biodiversitet og avskoging",
+        value: clamp(bio.value, SCORE_FLOOR, SCORE_CEIL),
+        note: `massevektet avskogings-risikoflagg ${bio.value.toFixed(1)}/100 (DeDuCE-tier; ikke per-kg)`,
+        evidenceIds: bio.evidenceIds,
+        confidences: bio.confidences,
+      });
+      agreements.push(1);
+      unitMassCoverages.push(totalMass > 0 ? bio.coveredMass / totalMass : 0);
     }
   }
   // Kombinert delskår «eutrofiering og forsuring»: snitt av forsuring (g_so2e) + eutrofiering (g_po4e),

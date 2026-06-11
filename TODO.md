@@ -75,6 +75,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Miljø: «biodiversitet og avskoging» tent som DeDuCE-risikoflagg (ADR 0044):** ny enhet
+      biodiversity_risk (direkte [0,100], ikke per-kg) + rubrikk deforestation-risk@0.1.0 (vare→risiko
+      fra DeDuCEs rangering). Seks av sju miljø-delskårer nå tent (kun norsk logistikk gjenstår).
+      Tydelig merket risikoflagg, lav confidence, kalibrerbart. AGRIBALYSE er per-kg-ryggrad; P&N/DeDuCE
+      er referanse-/per-indikatorkilder.
 - [x] **Brukervurderinger: persistensfundament (ADR 0043):** tabell user_ratings (UNIQUE(user_id,
       recipe_id) håndhever én stemme per bruker per oppskrift) + RLS + verify-sjekk;
       SupabaseUserRatingRepository (validerer mot UserRating, upsert=avgi/erstatt stemme,

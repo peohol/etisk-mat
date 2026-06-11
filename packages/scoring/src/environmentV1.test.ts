@@ -106,6 +106,28 @@ describe("environmentScoreV1 (environment@1.0.0)", () => {
     expect(score.confidence).toBeCloseTo(0.5 * 0.8, 5);
   });
 
+  it("biodiversitet og avskoging tennes fra biodiversity_risk (direkte [0,100], basis absolute)", () => {
+    const score = run([
+      EvidenceItem.parse({
+        id: "ev-bio-1",
+        subjectType: "ingredient",
+        subjectId: ING_ID,
+        claim: "soya avskogingsrisiko",
+        dimension: "environment",
+        value: 25,
+        valueUnit: "biodiversity_risk",
+        valueBasis: "absolute",
+        source: SOURCE,
+        confidence: 0.3,
+        retrievedAt: TS,
+      }),
+    ]);
+    const bio = score.explanation.factors.find((f) => f.label === "Biodiversitet og avskoging");
+    expect(bio).toBeDefined();
+    expect((bio?.note ?? "").includes("Ikke tilgjengelig")).toBe(false);
+    expect(score.value).toBeGreaterThan(1);
+  });
+
   it("pesticid-/økotoksisk belastning tennes fra ctue_ecotox", () => {
     const score = run([lca("ctue_ecotox", 10)]);
     const pest = score.explanation.factors.find((f) => f.label === "Pesticid- og økotoksisk belastning");

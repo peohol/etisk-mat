@@ -17,6 +17,8 @@ export { welfareScoreV1, isWelfareApplicableCategory, WELFARE_CRITICAL_THRESHOLD
 export type { WelfareScoreV1Options, WelfareScoreV1Result } from "./welfareV1";
 export { ethicsScoreV1 } from "./ethicsV1";
 export { mapFishWelfareRubric, mapHenWelfareRubric, mortalityToHealthSubscore } from "./welfareRubric";
+export { mapDeforestationRisk } from "./deforestationRubric";
+export type { DeforestationRisk, DeforestationRiskResult } from "./deforestationRubric";
 export type {
   FishWelfareRubricInput,
   FishWelfareRubricResult,
