@@ -75,6 +75,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Auth-forbedringer: bekreft passord + glemt passord (ADR 0047-tillegg):** registrering ber
+      om passordet to ganger (server-validert, «Passordene er ikke like»); «Glemt passord?» på
+      innloggingsfanen sender recovery-lenke via resetPasswordForEmail (nøytralt svar – ingen
+      e-post-enumerering) til /auth/reset, der brukeren setter nytt passord (updateUser).
+      Recovery-lenken bør gå via token_hash-flyten (/auth/confirm, type=recovery) som virker på
+      tvers av enheter; PKCE-kodeflyten (/auth/callback) er fallback for standardmalen og krever
+      samme nettleser. `next`-redirects er herdet (kun relative stier). MANUELT (Supabase):
+      (1) sett «Reset password»-e-postmalen til
+      `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/auth/reset`,
+      (2) legg `https://www.etiskmat.no/auth/*` i redirect-allowlisten (Authentication → URL
+      Configuration).
 - [x] **Favoritter (hjerte) for innloggede:** favorittknapp på oppskrifts- og ingredienssidene
       (vises kun innlogget) via SupabaseFavoriteRepository med auth-klient (RLS: egne rader);
       subjekt-id-er kanoniseres som i seeden (eksempelingrediens → Matvaretabellen-motpart, ADR

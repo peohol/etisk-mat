@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -37,6 +38,9 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   if (!client) return NOT_CONFIGURED;
   const credentials = readCredentials(formData);
   if (!credentials) return { error: "Oppgi både e-post og passord." };
+  // Bekreft passord: skrivefeil i et skjult felt skal ikke gi en konto man ikke kommer inn på.
+  const passwordConfirm = String(formData.get("passwordConfirm") ?? "");
+  if (credentials.password !== passwordConfirm) return { error: "Passordene er ikke like." };
 
   const { data, error } = await client.auth.signUp(credentials);
   if (error) return { error: friendlyAuthError(error.message) };
@@ -61,6 +65,50 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
   if (error) return { error: friendlyAuthError(error.message) };
   revalidatePath("/", "layout");
   redirect("/konto");
+}
+
+/** Origin for denne forespørselen (for redirect-lenker i e-poster). Vercel setter x-forwarded-*. */
+async function requestOrigin(): Promise<string> {
+  const headerStore = await headers();
+  const origin = headerStore.get("origin");
+  if (origin) return origin;
+  const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host") ?? "";
+  const proto = headerStore.get("x-forwarded-proto") ?? "https";
+  return `${proto}://${host}`;
+}
+
+/**
+ * «Glemt passord»: sender en e-post med lenke som til slutt lander på /auth/reset (der brukeren
+ * setter nytt passord). Svarer ALLTID nøytralt («hvis adressen er registrert …») – uavhengig av om
+ * e-posten finnes – så skjemaet ikke kan brukes til å sjekke hvem som har konto.
+ *
+ * Lenkeflyt: «Reset password»-e-postmalen bør peke på token_hash-flyten
+ * (`{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/auth/reset`) –
+ * den virker også når e-posten åpnes i en annen nettleser/enhet. `redirectTo` under er fallback
+ * for standardmalen ({{ .ConfirmationURL }}): da går lenken via /auth/callback (PKCE-kodeflyt),
+ * som KUN virker i nettleseren som ba om lenken, og redirect-URL-en må stå i Supabase sin
+ * allowlist (Authentication → URL Configuration).
+ */
+export async function requestPasswordReset(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const client = await createSupabaseAuthClient();
+  if (!client) return NOT_CONFIGURED;
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { error: "Oppgi e-postadressen din." };
+
+  const { error } = await client.auth.resetPasswordForEmail(email, {
+    redirectTo: `${await requestOrigin()}/auth/callback?next=/auth/reset`,
+  });
+  // Rate limit er verdt å vise; alt annet får det nøytrale svaret (ingen e-post-enumerering).
+  if (error && error.message.toLowerCase().includes("rate limit")) {
+    return { error: "For mange forsøk – vent litt og prøv igjen." };
+  }
+  return {
+    message:
+      "Hvis adressen er registrert hos oss, har vi sendt en e-post med lenke for å sette nytt passord.",
+  };
 }
 
 export async function signOut(): Promise<void> {
