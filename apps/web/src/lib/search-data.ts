@@ -1,4 +1,5 @@
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
+import type { Ingredient } from "@etisk-mat/domain";
 import { scoreState } from "@etisk-mat/ui";
 import type { RecipeListItem } from "@/components/RecipesList";
 import { recipeViews } from "@/lib/recipe-data";
@@ -44,7 +45,8 @@ export interface IngredientSearchItem {
   searchText: string;
 }
 
-export const ingredientSearchItems: IngredientSearchItem[] = ingredients.map((ingredient) => {
+/** Gjør en ingrediens (statisk eller fra databasen) om til et søkbart listeelement. */
+export function toIngredientSearchItem(ingredient: Ingredient): IngredientSearchItem {
   const aliases = aliasesFor(ingredient.id).map((alias) => alias.alias);
   const categoryLabel = INGREDIENT_CATEGORY_LABELS_NB[ingredient.category];
   return {
@@ -53,4 +55,6 @@ export const ingredientSearchItems: IngredientSearchItem[] = ingredients.map((in
     sub: aliases.length > 0 ? aliases.join(", ") : categoryLabel,
     searchText: [ingredient.canonicalName, ...aliases, categoryLabel].join(" ").toLowerCase(),
   };
-});
+}
+
+export const ingredientSearchItems: IngredientSearchItem[] = ingredients.map(toIngredientSearchItem);
