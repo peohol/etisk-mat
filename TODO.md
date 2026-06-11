@@ -75,6 +75,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Innlogget brukerlag: domenemodeller (ADR 0046):** UserProfile (kun id + e-post, ingen
+      PII), RecipeFilterPreferences (standard oppskriftsfiltre), UserPreferences (filtre +
+      ingrediens-preferanser), Favorite (oppskrift/ingrediens). Gjenstår: migrasjoner + repository
+      (persistens) og auth-tilkobling + UI (krever Supabase-nøkler).
 - [x] **Brukerfunksjon: «hva kan jeg lage» + ingrediens-preferanser (ADR 0045):** domenemodell
       IngredientPreferences (utelat/erstatt, personvernsvennlig) + ren matchRecipesByPantry (rangerer
       oppskrifter etter dekning, med substitusjoner/utelatelser) + web-side /hva-kan-jeg-lage. Ingen

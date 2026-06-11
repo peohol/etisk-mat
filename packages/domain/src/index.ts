@@ -18,6 +18,7 @@ export * from "./recipeRating";
 export * from "./userRating";
 export * from "./ingredientPreferences";
 export * from "./recipeMatching";
+export * from "./userAccount";
 export * from "./recipeStep";
 export * from "./provenance";
 export * from "./attributeProvenance";
