@@ -22,15 +22,20 @@ export default function HvaKanJegLagePage() {
     }))
     .sort((a, b) => a.name.localeCompare(b.name, "nb-NO"));
 
-  const pantryRecipes: PantryRecipe[] = recipeViews.map((recipe) => ({
-    id: recipe.id,
-    title: recipe.title,
-    slug: recipe.slug,
-    ingredients: recipe.ingredients.map((line) => ({
-      ingredientId: line.ingredientId,
-      optional: line.optional,
-    })),
-  }));
+  // Bare oppskrifter der ALLE ingredienser er valgbare i kurven. Det utelater bl.a. den importerte
+  // demo-oppskriften (ing-mvt-*), som ellers ville stått fast på 0 % og vist rå id-er som manglende.
+  const selectableIds = new Set(pantryIngredients.map((ingredient) => ingredient.id));
+  const pantryRecipes: PantryRecipe[] = recipeViews
+    .filter((recipe) => recipe.ingredients.every((line) => selectableIds.has(line.ingredientId)))
+    .map((recipe) => ({
+      id: recipe.id,
+      title: recipe.title,
+      slug: recipe.slug,
+      ingredients: recipe.ingredients.map((line) => ({
+        ingredientId: line.ingredientId,
+        optional: line.optional,
+      })),
+    }));
 
   return (
     <div className="emd-page space-y-6">

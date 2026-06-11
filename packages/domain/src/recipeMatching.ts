@@ -56,13 +56,17 @@ function findSubstitute(
   category: IngredientCategory | undefined,
   prefs: IngredientPreferences,
   available: ReadonlySet<string>,
+  categoryOf: (id: string) => IngredientCategory | undefined,
 ): string | undefined {
   const matches = (rule: SubstitutionRule): boolean =>
     rule.fromIngredientId === ingredientId ||
     (rule.fromCategory !== undefined && rule.fromCategory === category);
   for (const rule of prefs.substitutions) {
     if (!matches(rule)) continue;
-    const alt = rule.toIngredientIds.find((id) => available.has(id));
+    // Et alternativ må være tilgjengelig OG ikke selv være utelatt («aldri vil ha»-semantikken).
+    const alt = rule.toIngredientIds.find(
+      (id) => available.has(id) && !isExcluded(id, categoryOf(id), prefs),
+    );
     if (alt !== undefined) return alt;
   }
   return undefined;
@@ -109,7 +113,7 @@ export function matchRecipesByPantry(args: {
         result.available.push(line.ingredientId);
         continue;
       }
-      const substitute = findSubstitute(line.ingredientId, category, prefs, available);
+      const substitute = findSubstitute(line.ingredientId, category, prefs, available, categoryOf);
       if (substitute !== undefined) {
         result.substituted.push({ ingredientId: line.ingredientId, withIngredientId: substitute });
         continue;

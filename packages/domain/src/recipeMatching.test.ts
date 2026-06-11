@@ -86,6 +86,23 @@ describe("matchRecipesByPantry", () => {
     expect(gryte.missing).toEqual(["ing-kjott"]); // utelatt + ingen substitusjon
   });
 
+  it("velger ikke en erstatning som selv er utelatt, selv om den er tilgjengelig", () => {
+    const prefs = IngredientPreferences.parse({
+      excludedCategories: ["kjøtt"],
+      excludedIngredientIds: ["ing-tofu"], // tofu er også utelatt
+      substitutions: [{ fromCategory: "kjøtt", toIngredientIds: ["ing-tofu", "ing-bonner"] }],
+    });
+    const result = matchRecipesByPantry({
+      recipes,
+      availableIngredientIds: ["ing-gulrot", "ing-tofu", "ing-bonner"],
+      ingredientsById,
+      preferences: prefs,
+    });
+    const gryte = result.find((r) => r.recipeId === "r-kjottgryte")!;
+    // Skal hoppe over utelatt tofu og bruke bønner i stedet.
+    expect(gryte.substituted).toEqual([{ ingredientId: "ing-kjott", withIngredientId: "ing-bonner" }]);
+  });
+
   it("substitusjonsregel krever nøyaktig én from-kilde", () => {
     expect(() =>
       IngredientPreferences.parse({
