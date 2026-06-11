@@ -11,6 +11,12 @@ const NAV: { href: string; label: string; icon: IconName; match: (path: string) 
   { href: "/", label: "Forside", icon: "home", match: (p) => p === "/" },
   { href: "/recipes", label: "Oppskrifter", icon: "list", match: (p) => p.startsWith("/recipes") },
   {
+    href: "/hva-kan-jeg-lage",
+    label: "Hva kan jeg lage?",
+    icon: "search",
+    match: (p) => p.startsWith("/hva-kan-jeg-lage"),
+  },
+  {
     href: "/ingredients",
     label: "Ingredienser",
     icon: "ingredient",
