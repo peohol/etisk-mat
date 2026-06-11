@@ -41,11 +41,12 @@ describe("RecipeFilterPreferences", () => {
 });
 
 describe("UserPreferences", () => {
-  it("defaultUserPreferences gir tomme filtre + ingrediens-preferanser", () => {
+  it("defaultUserPreferences gir tomme filtre + ingrediens-preferanser + tom pantry", () => {
     const p = defaultUserPreferences(UID, TS);
     expect(p.userId).toBe(UID);
     expect(p.ingredients.excludedCategories).toEqual([]);
     expect(p.recipeFilters.sort).toBe("relevance");
+    expect(p.pantryIngredientIds).toEqual([]);
   });
 
   it("tar imot ingrediens-preferanser (utelat/erstatt)", () => {

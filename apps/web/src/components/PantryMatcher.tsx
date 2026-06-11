@@ -24,12 +24,14 @@ export interface PantryRecipe extends MatchRecipeLike {
 export interface PantryMatcherProps {
   ingredients: PantryIngredient[];
   recipes: PantryRecipe[];
+  /** Forhåndsvalgt utvalg (lagret «hva har jeg» for innlogget bruker). */
+  initialAvailableIds?: string[];
 }
 
 const MEAT_FISH: IngredientCategory[] = ["kjøtt", "fisk_skalldyr"];
 
-export function PantryMatcher({ ingredients, recipes }: PantryMatcherProps) {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+export function PantryMatcher({ ingredients, recipes, initialAvailableIds }: PantryMatcherProps) {
+  const [selected, setSelected] = useState<Set<string>>(new Set(initialAvailableIds ?? []));
   const [query, setQuery] = useState("");
   const [substituteMeat, setSubstituteMeat] = useState(false);
 

@@ -5,6 +5,7 @@ export interface UserPreferencesRow {
   user_id: string;
   recipe_filters: RecipeFilterPreferences;
   ingredient_preferences: IngredientPreferences;
+  pantry_ingredient_ids: string[];
   updated_at: string;
 }
 
@@ -21,6 +22,7 @@ export function toUserPreferencesRow(prefs: UserPreferences): UserPreferencesRow
     user_id: prefs.userId,
     recipe_filters: prefs.recipeFilters,
     ingredient_preferences: prefs.ingredients,
+    pantry_ingredient_ids: prefs.pantryIngredientIds,
     updated_at: prefs.updatedAt,
   };
 }
@@ -31,6 +33,7 @@ export function fromUserPreferencesRow(row: UserPreferencesRow): UserPreferences
     userId: row.user_id,
     recipeFilters: row.recipe_filters,
     ingredients: row.ingredient_preferences,
+    pantryIngredientIds: row.pantry_ingredient_ids ?? [],
     updatedAt: row.updated_at,
   });
 }

@@ -1,8 +1,26 @@
 import type { Metadata } from "next";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
+import { recipeViews } from "@/lib/recipe-data";
+import { ingredients } from "@/data/ingredients";
 import { AuthForms } from "./AuthForms";
 import { DeleteAccount } from "./DeleteAccount";
+import { PreferenceForm, type PrefIngredient } from "./PreferenceForm";
+import { loadPreferences } from "./preferences-actions";
 import { signOut } from "./actions";
+
+/** Ingredienser som faktisk brukes i oppskriftene (de matchingen/forslagene kan dekke). */
+function selectablePrefIngredients(): PrefIngredient[] {
+  const usedIds = new Set(
+    recipeViews.flatMap((recipe) => recipe.ingredients.map((line) => line.ingredientId)),
+  );
+  return ingredients
+    .filter((ingredient) => usedIds.has(ingredient.id))
+    .map((ingredient) => ({
+      id: ingredient.id,
+      name: ingredient.canonicalName,
+      category: ingredient.category,
+    }));
+}
 
 export const metadata: Metadata = {
   title: "Min konto – Etisk Mat",
@@ -18,6 +36,7 @@ export default async function KontoPage({
 }) {
   const configured = isSupabaseAuthConfigured();
   const user = configured ? await getAuthenticatedUser() : null;
+  const preferences = user ? await loadPreferences() : null;
   const { feil, slettet } = await searchParams;
 
   return (
@@ -60,6 +79,17 @@ export default async function KontoPage({
               Logg ut
             </button>
           </form>
+
+          {preferences ? (
+            <div className="rounded-lg border border-gray-200 p-4">
+              <h2 className="mb-1 text-xl font-semibold">Mine preferanser</h2>
+              <p className="mb-4 text-sm text-gray-600">
+                Disse brukes i «hva kan jeg lage» og som standard i oppskriftslisten.
+              </p>
+              <PreferenceForm ingredients={selectablePrefIngredients()} initial={preferences} />
+            </div>
+          ) : null}
+
           <DeleteAccount />
         </div>
       ) : (
