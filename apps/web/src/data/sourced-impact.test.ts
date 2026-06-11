@@ -3,6 +3,7 @@ import { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import { welfareScoreV1 } from "@etisk-mat/scoring";
 import {
   agribalyseEcotoxEvidence,
+  deduceBiodiversityEvidence,
   animaliaHenWelfareEvidence,
   exampleEnvironmentEvidenceByIngredientId,
   exampleSourcedEvidenceByIngredientId,
@@ -98,6 +99,19 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
       expect(ev.valueUnit).toBe("ctue_ecotox");
       expect(ev.source.sourceRecordId).toBe("src-agribalyse");
       expect(ev.source.sourceVersion ?? "").toContain("AGRIBALYSE v3.2");
+    }
+  });
+
+  it("DeDuCE-biodiversitetsbevis er gyldige (biodiversity_risk, absolute) og peker på godkjent kilde", () => {
+    expect(deduceBiodiversityEvidence.length).toBeGreaterThan(0);
+    for (const ev of deduceBiodiversityEvidence) {
+      expect(() => EvidenceItem.parse(ev)).not.toThrow();
+      expect(ev.dimension).toBe("environment");
+      expect(ev.valueBasis).toBe("absolute");
+      expect(ev.valueUnit).toBe("biodiversity_risk");
+      expect(ev.value).toBeGreaterThanOrEqual(0);
+      expect(ev.value).toBeLessThanOrEqual(100);
+      expect(ev.source.sourceRecordId).toBe("src-deduce-deforestation");
     }
   });
 

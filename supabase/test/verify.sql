@@ -93,6 +93,9 @@ begin
   if position('ctue_ecotox' in v_value_unit_check) = 0 then
     raise exception 'evidence_items.value_unit CHECK mangler ctue_ecotox (ADR 0042)';
   end if;
+  if position('biodiversity_risk' in v_value_unit_check) = 0 then
+    raise exception 'evidence_items.value_unit CHECK mangler biodiversity_risk (ADR 0044)';
+  end if;
 
   -- (6b) dimension-CHECK-ene skal finnes og IKKE lenger tillate 'hedonism' (fjernet, ADR 0036).
   select pg_get_constraintdef(oid) into v_value_unit_check

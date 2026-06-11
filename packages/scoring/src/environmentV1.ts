@@ -258,6 +258,40 @@ function scenarioSubscore(
 }
 
 /**
+ * Leser «biodiversitet og avskoging» som et direkte risikoflagg: `biodiversity_risk`-bevis i [0,100]
+ * (basis `absolute`, høyere = lavere risiko). IKKE per-kg – derfor egen lesesti utenom `selectScenarios`.
+ * Konservativt: laveste verdi (verste risiko) blant flere bevis brukes.
+ */
+function biodiversityRiskSubscore(input: IngredientScoringInput): SubscoreResult {
+  const hits: { value: number; evidenceId: string; confidence: number }[] = [];
+  for (const evidence of input.evidence) {
+    if (evidence.subjectType !== "ingredient" || evidence.subjectId !== input.ingredient.id) continue;
+    if (evidence.dimension !== "environment" || evidence.valueUnit !== "biodiversity_risk") continue;
+    if (evidence.value === undefined || evidence.valueBasis !== "absolute") continue;
+    hits.push({
+      value: clamp(evidence.value, 0, 100),
+      evidenceId: evidence.id,
+      confidence: evidence.confidence,
+    });
+  }
+  if (hits.length === 0) {
+    return { available: false, reason: "Krever avskogings-/biodiversitetsbevis – ikke tilgjengelig ennå." };
+  }
+  hits.sort((a, b) => a.value - b.value);
+  const worst = hits[0]!; // lavest verdi = verste risiko = konservativt
+  const best = hits[hits.length - 1]!.value;
+  const agreement = hits.length <= 1 || best === 0 ? 1 : clamp(worst.value / best, 0, 1);
+  return {
+    available: true,
+    value: worst.value,
+    evidenceIds: hits.map((h) => h.evidenceId),
+    confidences: hits.map((h) => h.confidence),
+    agreement,
+    note: `Avskogings-risikoflagg ${worst.value}/100 (DeDuCE-tier; ikke per-kg)`,
+  };
+}
+
+/**
  * Beregner `environment@1.0.0` for én ingrediens. Kaster ikke på manglende data – da blir dekning
  * og confidence lav, og delskårene som mangler grunnlag merkes tydelig i forklaringen.
  */
@@ -294,7 +328,7 @@ export function environmentScoreV1(
     {
       key: "biodiversity",
       label: "Biodiversitet og avskoging",
-      result: { available: false, reason: "Krever biodiversitetsbevis – ikke tilgjengelig ennå." },
+      result: biodiversityRiskSubscore(input),
     },
     {
       key: "water",

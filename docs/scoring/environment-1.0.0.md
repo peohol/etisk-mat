@@ -10,7 +10,7 @@
 | --- | ---: | --- |
 | Klimagassutslipp (inkl. arealbruksendring) | 25 | `kg_co2e` per kg |
 | Landbruk / arealbeslag | 15 | `m2_land` per kg |
-| Biodiversitet / habitat / avskoging | 20 | Krever biodiversitetsbevis – **ikke tilgjengelig ennå** |
+| Biodiversitet / habitat / avskoging | 20 | `biodiversity_risk` – **DeDuCE-risikoflagg** [0,100], ikke per-kg (ADR 0044) |
 | Vannbruk (knapphetsvektet) | 10 | `l_water_scarcity` (P&N stress-weighted) når tilgjengelig; ellers proxy `l_water` (ADR 0040) |
 | Eutrofiering og forsuring | 10 | `g_so2e` (forsuring) + `g_po4e` (eutrofiering) per kg – **tent fra P&N** (ADR 0039) |
 | Pesticid- og økotoksisk belastning | 10 | `ctue_ecotox` (ferskvanns-økotoksisitet per kg) – **tent fra AGRIBALYSE v3.2** (ADR 0042) |

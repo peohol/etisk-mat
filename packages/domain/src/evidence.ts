@@ -44,6 +44,9 @@ export const EvidenceValueUnit = z.enum([
   // Ferskvanns-økotoksisitet (CTUe per kg), EF 3.1 / AGRIBALYSE. Tenner delskåren «pesticid- og
   // økotoksisk belastning» i environment@1.0.0. Se ADR 0042.
   "ctue_ecotox",
+  // Avskogings-/biodiversitets-RISIKO som direkte delskårverdi i [0, 100] (basis `absolute`; høyere =
+  // lavere risiko). Kildebelagt risikotier fra DeDuCE – IKKE et per-kg-mål. Se ADR 0044.
+  "biodiversity_risk",
   // Dyrevelferd: Welfare Quality-delvurderinger i [0, 100] (basis `absolute`). Se ADR 0034.
   "wq_feeding",
   "wq_environment",
