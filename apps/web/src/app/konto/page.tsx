@@ -17,12 +17,12 @@ export const dynamic = "force-dynamic";
 export default async function KontoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ feil?: string; slettet?: string }>;
+  searchParams: Promise<{ feil?: string; slettet?: string; passordEndret?: string }>;
 }) {
   const configured = isSupabaseAuthConfigured();
   const user = configured ? await getAuthenticatedUser() : null;
   const favorites = user ? await listMyFavorites() : null;
-  const { feil, slettet } = await searchParams;
+  const { feil, slettet, passordEndret } = await searchParams;
 
   return (
     <div className="emd-page">
@@ -46,6 +46,9 @@ export default async function KontoPage({
         ) : null}
         {slettet === "1" ? (
           <CaveatBox icon="check">Kontoen din er slettet. Takk for at du prøvde Etisk mat.</CaveatBox>
+        ) : null}
+        {passordEndret === "1" ? (
+          <CaveatBox icon="check">Passordet er endret, og du er logget inn.</CaveatBox>
         ) : null}
 
         {!configured ? (
