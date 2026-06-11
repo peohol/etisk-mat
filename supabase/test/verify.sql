@@ -20,7 +20,7 @@ declare
     'provenance_run_sources', 'provenance_run_evidence',
     'scores',
     'attribute_provenance', 'attribute_provenance_evidence', 'attribute_provenance_sources',
-    'user_ratings'
+    'user_ratings', 'user_preferences', 'favorites'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -159,6 +159,18 @@ begin
       )
   ) then
     raise exception 'Mangler UNIQUE(user_id, recipe_id) på user_ratings (ADR 0043)';
+  end if;
+
+  -- (10) ADR 0046: favorites skal håndheve ÉN favoritt per (bruker, type, subjekt).
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'favorites'::regclass and contype = 'u'
+      and conkey @> (
+        select array_agg(attnum) from pg_attribute
+        where attrelid = 'favorites'::regclass and attname in ('user_id', 'kind', 'subject_id')
+      )
+  ) then
+    raise exception 'Mangler UNIQUE(user_id, kind, subject_id) på favorites (ADR 0046)';
   end if;
 
   raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',
