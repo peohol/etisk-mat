@@ -34,7 +34,9 @@ const MEAT_FISH: IngredientCategory[] = ["kjøtt", "fisk_skalldyr"];
 export function PantryMatcher({ ingredients, recipes, isLoggedIn, serverInitial }: PantryMatcherProps) {
   const { prefs, update, remember } = usePreferences({ isLoggedIn, serverInitial });
   const selected = useMemo(() => new Set(prefs.pantryIngredientIds), [prefs.pantryIngredientIds]);
-  const substituteMeat = prefs.ingredients.substitutions.length > 0;
+  const isMeatFishRule = (cat: IngredientCategory | undefined): boolean =>
+    cat !== undefined && MEAT_FISH.includes(cat);
+  const substituteMeat = prefs.ingredients.substitutions.some((s) => isMeatFishRule(s.fromCategory));
 
   const ingredientsById = useMemo(
     () => new Map<string, MatchIngredientLike>(ingredients.map((i) => [i.id, i])),
@@ -66,18 +68,29 @@ export function PantryMatcher({ ingredients, recipes, isLoggedIn, serverInitial 
   }
 
   function setSubstitute(on: boolean) {
+    const current = prefs.ingredients;
+    // Behold brukerens øvrige preferanser; endre KUN kjøtt/fisk-relaterte oppføringer.
+    const otherSubs = current.substitutions.filter((s) => !isMeatFishRule(s.fromCategory));
+    const otherExcluded = current.excludedCategories.filter((c) => !MEAT_FISH.includes(c));
     update({
       ingredients:
         on && vegAlternatives.length > 0
           ? {
-              excludedIngredientIds: [],
-              excludedCategories: MEAT_FISH,
-              substitutions: MEAT_FISH.map((category) => ({
-                fromCategory: category,
-                toIngredientIds: vegAlternatives,
-              })),
+              excludedIngredientIds: current.excludedIngredientIds,
+              excludedCategories: [...otherExcluded, ...MEAT_FISH],
+              substitutions: [
+                ...otherSubs,
+                ...MEAT_FISH.map((category) => ({
+                  fromCategory: category,
+                  toIngredientIds: vegAlternatives,
+                })),
+              ],
             }
-          : { excludedIngredientIds: [], excludedCategories: [], substitutions: [] },
+          : {
+              excludedIngredientIds: current.excludedIngredientIds,
+              excludedCategories: otherExcluded,
+              substitutions: otherSubs,
+            },
     });
   }
 

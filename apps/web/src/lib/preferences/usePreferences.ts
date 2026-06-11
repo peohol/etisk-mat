@@ -82,6 +82,11 @@ export function usePreferences({ isLoggedIn, serverInitial }: UsePreferencesOpti
     (value: boolean) => {
       setRememberState(value);
       writeRemember(value);
+      // Avbryt en ev. planlagt debounce-lagring, så den ikke gjenoppretter det vi nettopp glemte.
+      if (timer.current) {
+        clearTimeout(timer.current);
+        timer.current = null;
+      }
       if (value) {
         persist(prefs); // begynn å huske gjeldende valg
       } else if (isLoggedIn) {
