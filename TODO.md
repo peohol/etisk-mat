@@ -75,6 +75,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Orkestratorens import-halvdel (`runImportPipeline`, ADR 0052):** lagringsuavhengig
+      statusmaskin-kjøring i `apps/worker/src/pipeline/` (samme mønster som Matvaretabellen-
+      importen): fetched → forfilter (fingeravtrykk mot arkiv+korpus via injiserte porter) →
+      ekstraksjon → standardisering (som nå også fyller parser-feltene – prompt v0.4.0, så
+      standardized→parsed skjer uten egen modellkjøring i v1) → semantisk dedup (unique/duplicate/
+      needs_review). `canTransitionCandidate` håndheves ved hver overgang; feilede/ugyldige steg
+      stopper kandidaten i gjeldende status med `lastError` (aldri delvis fremdrift); forkastninger
+      arkiveres med grunn/duplikat-referanse. Porter: CandidateStore/RejectedCandidateStore/Corpus
+      (in-memory i test, Supabase i neste byggesteg). 6 integrasjonstester med stub-modell per
+      prompt-nøkkel. Gjenstår: vurderingshalvdelen (kanonisering → fag → skåring → gate →
+      forklaring → utstyr → skeptiker → publisering), Supabase-migrasjoner + stores, crawler.
 - [x] **Utstyrsreglene R1–R9 i guided-step-generation (ADR 0052 steg 13):** beholder-regelsettet
       fra ADR 0052 (egen beholder per tilsetningstrinn, samtidig-tilsatt kan deles, tørt/vått
       aldri sammen uten eksplisitt blanding, krydder kun med krydder, væsker kun med væsker,
@@ -715,8 +726,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kildegodkjenningen deterministisk før publisering.
 - [x] Utstyrsregler R1–R9 inn i `guided-step-generation@0.2.0` (eksplisitt regelsett +
       beholder-gruppering etter tilsetningstrinn).
-- [ ] Orkestrator: statusmaskin i `apps/worker` (batch-kjørbar via Routine/Actions/CLI) +
-      `recipe_candidates`-migrasjon.
+- [~] Orkestrator: import-halvdelen (`runImportPipeline`) er bygget lagringsuavhengig med
+      in-memory-tester. Gjenstår: vurderingshalvdelen (kanonisering → … → publisering),
+      `recipe_candidates`/`rejected_candidates`-migrasjoner + Supabase-stores, og batch-kjøring
+      via Routine/Actions/CLI.
 - [ ] Crawler/henter (deterministisk kode: robots-bevisst, identifiserende User-Agent, rate limits,
       tak per domene, snapshot + fingeravtrykk). ADR 0051 er vedtatt; hvert domene må likevel
       godkjennes enkeltvis (`approved` + `full` + `recipe`) før første henting.

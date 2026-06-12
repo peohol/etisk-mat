@@ -5,7 +5,7 @@
 export const PROMPT_VERSIONS = {
   sourceSearch: "source-search@0.1.0",
   recipeExtraction: "recipe-extraction@0.1.0",
-  recipeStandardization: "recipe-standardization@0.3.0",
+  recipeStandardization: "recipe-standardization@0.4.0",
   recipeDedup: "recipe-dedup@0.1.0",
   ingredientExtraction: "ingredient-extraction@0.3.0",
   ingredientCanonicalization: "ingredient-canonicalization@0.1.0",
