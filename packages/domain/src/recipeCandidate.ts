@@ -1,0 +1,177 @@
+import { z } from "zod";
+import { Id, IsoDateTime } from "./common";
+
+/**
+ * Kandidat-statusmaskinen for oppskriftspipelinen (ADR 0052).
+ *
+ * En oppskriftskandidat beveger seg sekvensielt gjennom pipelinen; statusen er navnet på det
+ * SIST FULLFØRTE steget, og hvert pipelinesteg er den eneste komponenten som kan flytte
+ * kandidaten videre. Dette er rene datakontrakter – orkestratoren (apps/worker) håndhever
+ * overgangene via `canTransitionCandidate`.
+ */
+
+/** Status = sist fullførte pipelinesteg (pluss utfallene rejected/needs_review/published). */
+export const RecipeCandidateStatus = z.enum([
+  "discovered", // funnet av crawler/kilde-oppdagelse, ikke hentet ennå
+  "fetched", // råinnhold hentet med snapshot
+  "prefiltered", // passert deterministisk dedup-forfilter (URL/tittel-fingeravtrykk)
+  "extracted", // strukturert JSON trukket ut av råkilden (kildespråk)
+  "standardized", // oversatt til bokmål, enheter og stilguide
+  "parsed", // ingredienslinjer parset til strukturerte komponenter
+  "deduped", // passert semantisk dedup («samme rett?»)
+  "canonicalized", // ingredienser kanonisert (aliaser/kategorier)
+  "evidence_gathered", // fagagentene har levert bevis for sine dimensjoner
+  "scored", // versjonerte skåringsformler kjørt
+  "explained", // forklaringer (kort + teknisk) generert
+  "equipped", // utstyrsliste + omskrevne trinn (beholder-reglene R1–R9)
+  "reviewed", // skeptiker + deterministisk publiserings-gate har vurdert
+  "published", // publisert (livssyklus-gaten i Recipe styrer selve synligheten)
+  "needs_review", // stoppet for manuell vurdering
+  "rejected", // forkastet (se RejectedCandidate-arkivet)
+]);
+export type RecipeCandidateStatus = z.infer<typeof RecipeCandidateStatus>;
+
+/**
+ * Tillatte statusoverganger (ADR 0052):
+ * den lineære løypa + forkastningsgrenene (forfilter, semantisk dedup, etikk-gate, review),
+ * needs_review-utfallet fra review, manuell retur needs_review → reviewed, og
+ * oppdateringsagentens re-inntak published → evidence_gathered (nye kilder/formelversjoner).
+ */
+export const RECIPE_CANDIDATE_TRANSITIONS: Readonly<
+  Record<RecipeCandidateStatus, readonly RecipeCandidateStatus[]>
+> = {
+  discovered: ["fetched"],
+  fetched: ["prefiltered", "rejected"],
+  prefiltered: ["extracted"],
+  extracted: ["standardized"],
+  standardized: ["parsed"],
+  parsed: ["deduped", "rejected"],
+  deduped: ["canonicalized"],
+  canonicalized: ["evidence_gathered"],
+  evidence_gathered: ["scored"],
+  scored: ["explained", "rejected"],
+  explained: ["equipped"],
+  equipped: ["reviewed"],
+  reviewed: ["published", "needs_review", "rejected"],
+  published: ["evidence_gathered"],
+  needs_review: ["reviewed", "rejected"],
+  rejected: [],
+};
+
+/** Avgjør om en statusovergang er tillatt i statusmaskinen. */
+export function canTransitionCandidate(
+  from: RecipeCandidateStatus,
+  to: RecipeCandidateStatus,
+): boolean {
+  return RECIPE_CANDIDATE_TRANSITIONS[from].includes(to);
+}
+
+/** `rejected` er terminal; `published` kan re-inntas av oppdateringsagenten. */
+export function isTerminalCandidateStatus(status: RecipeCandidateStatus): boolean {
+  return RECIPE_CANDIDATE_TRANSITIONS[status].length === 0;
+}
+
+/**
+ * En oppskriftskandidat i pipelinen. Bevisst slank: artefaktene (snapshot, utkast-Recipe,
+ * bevis, skårer) bor i sine egne modeller og refereres med id-er; kandidaten bærer status
+ * og sporbarheten mellom stegene.
+ */
+export const RecipeCandidate = z.object({
+  id: Id,
+  status: RecipeCandidateStatus,
+  /** Godkjent kilde (SourceRecord) kandidaten kommer fra. Krav: approved + full + recipe (ADR 0051). */
+  sourceRecordId: Id,
+  /** Kandidatens kilde-URL. */
+  sourceUrl: z.string().url(),
+  /** Deterministisk fingeravtrykk (URL-/tittel-hash) for dedup-forfilteret og arkivoppslag. */
+  fingerprint: z.string().min(1),
+  /** Snapshot av råinnholdet (settes ved `fetched`). */
+  sourceSnapshotId: Id.optional(),
+  /** Utkast-oppskriften kandidaten bygger (settes ved `extracted`/`standardized`). */
+  recipeId: Id.optional(),
+  /** Tittel slik den fremstår i kilden (kan avvike fra standardisert tittel). */
+  sourceTitle: z.string().min(1).optional(),
+  /** Kildespråk (BCP 47, f.eks. "en", "nb"). */
+  sourceLanguage: z.string().min(2).optional(),
+  /** ProvenanceRun-id-er for stegene som er kjørt, i rekkefølge. */
+  provenanceRunIds: z.array(Id).default([]),
+  /** Siste feilmelding når et steg feilet (kandidaten blir stående i forrige status). */
+  lastError: z.string().min(1).optional(),
+  discoveredAt: IsoDateTime,
+  /** Når statusen sist endret seg. */
+  statusChangedAt: IsoDateTime,
+});
+export type RecipeCandidate = z.infer<typeof RecipeCandidate>;
+
+/**
+ * Forkastningsterskelen for etikk-skåren (0–100): kandidater med skår UNDER terskelen
+ * forkastes automatisk av den deterministiske gaten (ADR 0052 steg 11) og arkiveres.
+ * Versjonert konstant – endres den, skal det skje bevisst og dokumentert.
+ */
+export const MIN_ETHICS_SCORE = 10;
+
+/** Avgjør om en etikk-skår (0–100) er under forkastningsterskelen. */
+export function shouldRejectForEthics(ethicsScore: number, minScore = MIN_ETHICS_SCORE): boolean {
+  return ethicsScore < minScore;
+}
+
+/** Hvorfor en kandidat ble forkastet. */
+export const RejectedCandidateReason = z.enum([
+  "duplicate_prefilter", // deterministisk forfilter: samme URL/tittel-fingeravtrykk
+  "duplicate_semantic", // semantisk dedup: samme rett som eksisterende oppskrift
+  "ethics_below_threshold", // etikk-skår under MIN_ETHICS_SCORE
+  "review_failed", // skeptiker/publiserings-gate avviste
+  "manual", // manuell beslutning
+]);
+export type RejectedCandidateReason = z.infer<typeof RejectedCandidateReason>;
+
+/**
+ * Arkiv over forkastede kandidater (ADR 0052 steg 11): hindrer at samme kilde vurderes på nytt.
+ * `formulaVersion` er PÅKREVD ved etikk-forkastning, slik at oppdateringsagenten kan re-åpne
+ * arkiverte forkastninger når skåringsmetodikken endres vesentlig.
+ */
+export const RejectedCandidate = z
+  .object({
+    id: Id,
+    /** Kandidaten som ble forkastet (kan mangle for forfilter-treff som aldri ble kandidat). */
+    candidateId: Id.optional(),
+    /** Fingeravtrykk (samme som RecipeCandidate.fingerprint) – oppslagsnøkkelen for crawleren. */
+    fingerprint: z.string().min(1),
+    sourceUrl: z.string().url().optional(),
+    reason: RejectedCandidateReason,
+    /** Etikk-skåren (0–100) som utløste forkastningen. */
+    ethicsScore: z.number().min(0).max(100).optional(),
+    /** Skåringsformel-versjonen som ble brukt (f.eks. "ethics-recipe@1.0.0"). */
+    formulaVersion: z.string().min(1).optional(),
+    /** Eksisterende oppskrift kandidaten var duplikat av (ved dedup-forkastning). */
+    duplicateOfRecipeId: Id.optional(),
+    notes: z.string().min(1).optional(),
+    rejectedAt: IsoDateTime,
+  })
+  .superRefine((rejected, ctx) => {
+    if (rejected.reason === "ethics_below_threshold") {
+      if (rejected.formulaVersion === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["formulaVersion"],
+          message:
+            "formulaVersion er påkrevd ved ethics_below_threshold (oppdateringsagenten trenger den for re-åpning).",
+        });
+      }
+      if (rejected.ethicsScore === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["ethicsScore"],
+          message: "ethicsScore er påkrevd ved ethics_below_threshold.",
+        });
+      }
+    }
+    if (rejected.reason === "duplicate_semantic" && rejected.duplicateOfRecipeId === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["duplicateOfRecipeId"],
+        message: "duplicateOfRecipeId er påkrevd ved duplicate_semantic (hvilken rett er den lik?).",
+      });
+    }
+  });
+export type RejectedCandidate = z.infer<typeof RejectedCandidate>;

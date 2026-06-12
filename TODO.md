@@ -75,6 +75,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Pipeline-domenemodeller (ADR 0052, første byggesteg):** `RecipeCandidate` med
+      status-vokabular og eksplisitt statusmaskin (`RECIPE_CANDIDATE_TRANSITIONS`,
+      `canTransitionCandidate`, `isTerminalCandidateStatus`; lineær løype + forkastningsgrener +
+      needs_review-utfall + oppdaterings-re-inntak published→evidence_gathered),
+      `RejectedCandidate`-arkivmodellen (fingeravtrykk-oppslag; formulaVersion+ethicsScore påkrevd
+      ved etikk-forkastning, duplicateOfRecipeId ved semantisk duplikat), forkastningsterskelen
+      `MIN_ETHICS_SCORE` (10/100) + `shouldRejectForEthics`, og parser-feltene
+      `form`/`condition`/`isGarnish` på `RecipeIngredient` (valgfrie/additive; persistens-kolonner
+      kommer med pipeline-migrasjonene). Testet. Gjenstår: migrasjoner + repositoryer, nye
+      prompter, orkestrator.
 - [x] **Agentpipeline-design vedtatt + kildepolicy-forslag (ADR 0051/0052):** repo-eiers rolleskisse
       (crawler → dedup → ekstraksjon → standardisering → parsing → kanonisering → fagagenter →
       skåring → forkastning → forklaring → utstyr → kontroll/publisering → oppdatering) revidert og
@@ -656,9 +666,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **ADR 0051 vedtatt** (repo-eier 2026-06-12): crawling kun fra domener med `approved` +
       `allowedUse: full` + `recipe`-dimensjon. CLAUDE.md presisert; policy-dokument
       `docs/source-policy/recipe-crawling-policy.md` opprettet.
-- [ ] Domeneutvidelser: `RecipeCandidate` + status-vokabular, `RecipeIngredient`-felter
-      (form/tilstand, valgfrihet, garnityr), `rejected_candidates`-arkiv (med formelversjon),
-      `MIN_ETHICS_SCORE` (10/100).
+- [~] Domeneutvidelser: GJORT i domenet (`RecipeCandidate` + statusmaskin, `RejectedCandidate`,
+      `MIN_ETHICS_SCORE`, `form`/`condition`/`isGarnish` på `RecipeIngredient`). Gjenstår:
+      Supabase-migrasjoner (`recipe_candidates`, `rejected_candidates`, nye
+      `recipe_ingredients`-kolonner) + repositoryer.
 - [ ] Stilguide for standardisering (docs) + prompt-splitt: ny `recipe-extraction` (kildespråk,
       kun felter, ingen prosa) separat fra `recipe-standardization`.
 - [ ] `recipe-dedup`-prompt (semantisk «samme rett?», lav terskel for forkastning) + deterministisk
