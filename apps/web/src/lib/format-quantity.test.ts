@@ -22,6 +22,13 @@ describe("roundToSignificantDigits", () => {
     expect(Number.isInteger(roundToSignificantDigits(1550))).toBe(true);
   });
 
+  it("runder «halvveis»-tilfeller oppover trass i binær representasjon (9,95 → 10)", () => {
+    // 9.95 lagres binært som 9.9499…; en naiv toPrecision/Math.round ville gitt 9,9.
+    expect(roundToSignificantDigits(9.95)).toBe(10);
+    expect(roundToSignificantDigits(0.0995)).toBe(0.1);
+    expect(roundToSignificantDigits(19.95)).toBe(20);
+  });
+
   it("håndterer 0 og ikke-endelige tall uten å kaste/gi NaN", () => {
     expect(roundToSignificantDigits(0)).toBe(0);
     expect(roundToSignificantDigits(Number.NaN)).toBeNaN();
