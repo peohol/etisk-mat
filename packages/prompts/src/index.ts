@@ -8,8 +8,13 @@ export type { PromptKey } from "./versions";
 export { sourceSearchPrompt } from "./sourceSearch";
 export type { SourceSearchContext } from "./sourceSearch";
 
+export { recipeExtractionPrompt } from "./recipeExtraction";
+export type { RecipeExtractionContext } from "./recipeExtraction";
+
 export { recipeStandardizationPrompt } from "./recipeStandardization";
 export type { RecipeStandardizationContext } from "./recipeStandardization";
+
+export { RECIPE_STYLE_RULES } from "./styleGuide";
 
 export { ingredientExtractionPrompt } from "./ingredientExtraction";
 export type { IngredientExtractionContext } from "./ingredientExtraction";

@@ -1,0 +1,33 @@
+# Stilguide for publiserte oppskrifter
+
+Standardiseringsagenten (ADR 0052 steg 5) omskriver alle oppskrifter til denne stilguiden.
+**Kilden agentene faktisk får er den versjonerte konstanten `RECIPE_STYLE_RULES` i
+`packages/prompts/src/styleGuide.ts`** – dette dokumentet forklarer reglene for mennesker.
+Endringer gjøres i konstanten og skal alltid følges av versjonsbump på
+`recipe-standardization` i `packages/prompts/src/versions.ts`.
+
+## Reglene (v0.3.0)
+
+1. **Norsk bokmål, du-form med imperativ.** «Hakk løken», ikke «Løken hakkes». Konsistent
+   tiltaleform gjør trinnene korte og entydige – og lette å lese opp i matlagingsmodusen.
+2. **Ett trinn = én handling** (maks to nært beslektede). Korte, konkrete setninger uten fyllord.
+3. **Alt omskrives med egne ord.** Kildens formuleringer, anekdoter, historier og markedsføring
+   gjenbrukes aldri – det er både stilkravet og det opphavsrettslige kravet (ADR 0051).
+4. **Ingen kulturelle markører eller personlige referanser.** «Slik bestemor lagde den» og
+   «vår families favoritt» fjernes; oppskriften skal stå på egne ben.
+5. **Beskrivende, nøytrale titler** uten varemerker og superlativer: «Linsegryte med gulrot»,
+   ikke «Verdens beste gryte».
+6. **Kun tillatte enheter:** g, ml, ts, ss, stk. Utenlandske mål (cups, oz, pund, sticks)
+   regnes om til metrisk.
+7. **Celsius og minutter** for temperatur og tid.
+8. **Konsistente ingrediensnavn:** liten forbokstav i lister, og trinnene bruker samme navn som
+   ingredienslisten («tilsett linsene», ikke «tilsett belgfruktene»).
+9. **Ingen helse-, miljø- eller etikkpåstander i oppskriftsteksten.** Slike utsagn hører til de
+   kildebelagte, forklarbare skårene – aldri som løs prosa i en oppskrift.
+
+## Hvorfor en stilguide?
+
+- **Enhetlig brukeropplevelse:** alle oppskrifter leses, søkes og brukes likt.
+- **Juridisk trygghet:** konsekvent omskriving er en del av kildepolicyen (ADR 0051).
+- **Maskinlesbarhet:** korte imperativ-trinn gir bedre steg-bygging i matlagingsmodusen og
+  enklere parsing/validering i pipelinen.
