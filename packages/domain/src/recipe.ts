@@ -28,6 +28,14 @@ export const RecipeIngredient = z
     /** Tilberedningsnotat, f.eks. "finhakket". Norsk bokmål. */
     note: z.string().min(1).optional(),
     optional: z.boolean().default(false),
+    // Strukturerte parser-felter (ADR 0052, ingrediensparsing-steget). Valgfrie og UTEN defaults
+    // så de er rent additive; persistens-kolonner kommer med pipeline-migrasjonene (TODO.md).
+    /** Bearbeidingsform, f.eks. "finhakket", "i terninger", "revet". Norsk bokmål. */
+    form: z.string().min(1).optional(),
+    /** Tilstand, f.eks. "rå", "kokt", "hermetisert", "tørket". Norsk bokmål. */
+    condition: z.string().min(1).optional(),
+    /** Garnityrstatus: ingrediensen er pynt/tilbehør, ikke del av selve retten. */
+    isGarnish: z.boolean().optional(),
   })
   .superRefine((ingredient, ctx) => {
     if (hasDeterministicConversion(ingredient.displayUnit)) {

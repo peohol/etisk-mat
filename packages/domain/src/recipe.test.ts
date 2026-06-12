@@ -79,6 +79,22 @@ describe("RecipeIngredient – mengdekonsistens", () => {
     expect(() => RecipeIngredient.parse({ ...base, canonicalUnit: "g" })).toThrow();
   });
 
+  it("godtar parser-feltene form/condition/isGarnish, og utelater dem som default (ADR 0052)", () => {
+    const parsed = RecipeIngredient.parse({
+      ...base,
+      form: "finhakket",
+      condition: "rå",
+      isGarnish: true,
+    });
+    expect(parsed.form).toBe("finhakket");
+    expect(parsed.condition).toBe("rå");
+    expect(parsed.isGarnish).toBe(true);
+
+    const without = RecipeIngredient.parse(base);
+    expect(without.form).toBeUndefined();
+    expect(without.isGarnish).toBeUndefined();
+  });
+
   it("godtar stk med eksplisitt kanonisk mengde (ingen deterministisk sjekk)", () => {
     const parsed = RecipeIngredient.parse({
       ingredientId: "ing-egg",
