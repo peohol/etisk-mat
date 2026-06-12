@@ -54,3 +54,31 @@ export async function rateRecipe(slug: string, stars: number): Promise<RateRecip
   revalidatePath(`/recipes/${slug}`);
   return { ok: true };
 }
+
+/**
+ * Fjern innlogget brukers egen stemme på en oppskrift.
+ *
+ * Som i {@link rateRecipe} settes userId ALLTID fra økten, og slettingen går via auth-klienten slik
+ * at RLS (auth.uid() = user_id) håndhever at man kun kan fjerne sin egen stemme. Sletter atomisk på
+ * (user_id, recipe_id). Det er ikke en feil å «fjerne» når det ikke finnes en stemme – resultatet er
+ * uansett at brukeren ikke har noen vurdering.
+ */
+export async function removeRating(slug: string): Promise<RateRecipeState> {
+  const view = recipeViewBySlug(slug);
+  if (!view) return { error: "Ukjent oppskrift." };
+
+  const user = await getAuthenticatedUser();
+  const client = await createSupabaseAuthClient();
+  if (!user || !client) return { error: "Du må være logget inn for å vurdere." };
+
+  try {
+    await SupabaseUserRatingRepository.fromSupabaseClient(client).deleteByUserRecipe(
+      user.id,
+      mapRecipeId(view.id),
+    );
+  } catch {
+    return { error: "Klarte ikke å fjerne vurderingen. Prøv igjen." };
+  }
+  revalidatePath(`/recipes/${slug}`);
+  return { ok: true };
+}

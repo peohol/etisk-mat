@@ -68,5 +68,18 @@ export function createSupabaseUserRatingStore(client: SupabaseClient): UserRatin
       }
       return ((data as unknown[] | null) ?? []).length > 0;
     },
+
+    async deleteByUserRecipe(userId: string, recipeId: string): Promise<boolean> {
+      const { data, error } = await client
+        .from(TABLE)
+        .delete()
+        .eq("user_id", userId)
+        .eq("recipe_id", recipeId)
+        .select("id");
+      if (error) {
+        throw new RepositoryError(`Supabase delete feilet: ${error.message}`);
+      }
+      return ((data as unknown[] | null) ?? []).length > 0;
+    },
   };
 }

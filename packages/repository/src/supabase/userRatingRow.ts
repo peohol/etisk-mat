@@ -20,6 +20,8 @@ export interface UserRatingRowStore {
   selectByRecipe(recipeId: string): Promise<UserRatingRow[]>;
   selectAll(): Promise<UserRatingRow[]>;
   deleteById(id: string): Promise<boolean>;
+  /** Slett en brukers stemme på en oppskrift (atomisk på (user_id, recipe_id)). */
+  deleteByUserRecipe(userId: string, recipeId: string): Promise<boolean>;
 }
 
 /** Mapper en validert UserRating til en databaserad. */

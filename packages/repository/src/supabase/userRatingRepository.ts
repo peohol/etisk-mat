@@ -138,6 +138,16 @@ export class SupabaseUserRatingRepository implements Repository<UserRating> {
     }
   }
 
+  /**
+   * Fjern en brukers egen stemme på en oppskrift (atomisk på (user_id, recipe_id)). Returnerer
+   * `true` hvis en rad ble slettet, `false` hvis brukeren ikke hadde noen stemme der.
+   */
+  async deleteByUserRecipe(userId: string, recipeId: string): Promise<boolean> {
+    this.assertIdPolicy(userId, "userId");
+    this.assertIdPolicy(recipeId, "recipeId");
+    return this.store.deleteByUserRecipe(userId, recipeId);
+  }
+
   async clear(): Promise<void> {
     throw new RepositoryError("clear() er ikke støttet for SupabaseUserRatingRepository.");
   }

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { CaveatBox, EmptyInline, RatingHistogram, RatingStarIcon } from "@etisk-mat/ui";
-import { rateRecipe } from "@/app/recipes/[slug]/rating-actions";
+import { rateRecipe, removeRating } from "@/app/recipes/[slug]/rating-actions";
 
 /* Ekte brukervurderinger for en oppskrift: histogram av avgitte stemmer + innlogget brukers egen
    stemme (1–5 stjerner, klikkbar). Ikke-innloggede får en «logg inn for å vurdere»-lenke.
@@ -37,6 +37,15 @@ export function RecipeUserRatings({
     setError(null);
     startTransition(async () => {
       const result = await rateRecipe(slug, stars);
+      if (result.error) setError(result.error);
+    });
+  };
+
+  const remove = () => {
+    setError(null);
+    setHover(null);
+    startTransition(async () => {
+      const result = await removeRating(slug);
       if (result.error) setError(result.error);
     });
   };
@@ -98,9 +107,27 @@ export function RecipeUserRatings({
                 Lagrer …
               </span>
             ) : ownStars != null ? (
-              <span className="em-faint" style={{ fontSize: 12 }}>
-                Du ga {ownStars} av 5 – trykk for å endre.
-              </span>
+              <>
+                <span className="em-faint" style={{ fontSize: 12 }}>
+                  Du ga {ownStars} av 5 – trykk for å endre.
+                </span>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={remove}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    padding: 0,
+                    fontSize: 12,
+                    cursor: pending ? "wait" : "pointer",
+                    color: "var(--em-data-ink)",
+                    textDecoration: "underline",
+                  }}
+                >
+                  Fjern vurdering
+                </button>
+              </>
             ) : null}
           </div>
         ) : (
@@ -117,8 +144,9 @@ export function RecipeUserRatings({
       </div>
 
       <CaveatBox icon="info">
-        Stemmer fra innloggede brukere. Én stemme per bruker – en ny stemme erstatter den forrige.
-        Søylene er normalisert, så høyden viser fordeling – ikke antall stemmer.
+        Stemmer fra innloggede brukere. Én stemme per bruker – en ny stemme erstatter den forrige, og
+        du kan fjerne stemmen din igjen. Søylene er normalisert, så høyden viser fordeling – ikke
+        antall stemmer.
       </CaveatBox>
     </>
   );
