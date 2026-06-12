@@ -33,6 +33,17 @@ describe("guidedStepGenerationPrompt", () => {
     expect(prompt).toContain("mellomlagringsbeholdere");
   });
 
+  it("koder inn beholder-reglene R1–R9 (ADR 0052)", () => {
+    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.2.0");
+    for (const rule of ["R1:", "R2:", "R3:", "R4:", "R5:", "R6:", "R7:", "R8:", "R9:"]) {
+      expect(prompt).toContain(rule);
+    }
+    expect(prompt).toContain("blandes ALDRI i samme beholder");
+    expect(prompt).toContain("Tørt og vått aldri i samme beholder");
+    expect(prompt).toContain("aldri i samme beholder");
+    expect(prompt).toContain("standard kjøkkenutstyr");
+  });
+
   it("ber agenten referere ingredienslinjer på posisjon, ikke ingrediens-id", () => {
     expect(prompt).toContain("recipeIngredientPosition");
     expect(prompt).toContain("IKKE ingrediens-id");
