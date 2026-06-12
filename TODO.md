@@ -81,11 +81,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       vedtatt som statusmaskin i ADR 0052: hvert steg er eneste eier av sin statusovergang, én
       `ProvenanceRun` per steg, KI kun der det trengs skjønn (skåring, forkastningsterskel,
       publisering og crawling er deterministisk kode), beholder-regelsett R1–R9 for utstyrsagenten,
-      og opptrappingsplan til 100 % automatikk (manuell publisering i fase A). ADR 0051 (crawling
-      kun fra domener godkjent for `recipe` i kilderegisteret; robots/vilkår/databasevern-regler;
-      attribusjon; advokatsjekk før stor skala) står som FORESLÅTT og venter på repo-eiers ja/nei –
-      ingen crawling-kode før vedtak. Byggeplan: se «Agentpipeline (ADR 0052)» under Neste
-      anbefalte oppgaver.
+      og opptrappingsplan til 100 % automatikk (manuell publisering i fase A). ADR 0051 ble
+      VEDTATT av repo-eier samme dag: crawling kun fra domener godkjent i kilderegisteret med
+      `approved` + `allowedUse: full` + `recipe`-dimensjon (Codex-P2: full-kravet speiler
+      bevis-gaten); robots/vilkår/databasevern-regler, attribusjon, advokatsjekk før stor skala.
+      CLAUDE.md presisert og `docs/source-policy/recipe-crawling-policy.md` opprettet. Byggeplan:
+      se «Agentpipeline (ADR 0052)» under Neste anbefalte oppgaver.
 - [x] **Anthropic-adapter for agent-laget (ADR 0050):** repo-eier valgte Anthropic som
       modellleverandør med `claude-opus-4-8` som standardmodell. Tynn adapter
       `createAnthropicModelClient` i `apps/worker` (offisiell SDK, adaptiv tenking, maks 16k
@@ -652,8 +653,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       `EvidenceItem.confidence`); mønsteret skal gjenbrukes i øvrige formler.
 
 ### Agentpipeline (ADR 0052)
-- [ ] **Repo-eier: ja/nei til ADR 0051** (crawling kun fra godkjente domener). Ved ja: ADR-status →
-      Akseptert, CLAUDE.md-presisering og policy-dokument i `docs/source-policy/`.
+- [x] **ADR 0051 vedtatt** (repo-eier 2026-06-12): crawling kun fra domener med `approved` +
+      `allowedUse: full` + `recipe`-dimensjon. CLAUDE.md presisert; policy-dokument
+      `docs/source-policy/recipe-crawling-policy.md` opprettet.
 - [ ] Domeneutvidelser: `RecipeCandidate` + status-vokabular, `RecipeIngredient`-felter
       (form/tilstand, valgfrihet, garnityr), `rejected_candidates`-arkiv (med formelversjon),
       `MIN_ETHICS_SCORE` (10/100).
@@ -667,7 +669,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [ ] Orkestrator: statusmaskin i `apps/worker` (batch-kjørbar via Routine/Actions/CLI) +
       `recipe_candidates`-migrasjon.
 - [ ] Crawler/henter (deterministisk kode: robots-bevisst, identifiserende User-Agent, rate limits,
-      tak per domene, snapshot + fingeravtrykk) – **BLOKKERT til ADR 0051 er vedtatt**.
+      tak per domene, snapshot + fingeravtrykk). ADR 0051 er vedtatt; hvert domene må likevel
+      godkjennes enkeltvis (`approved` + `full` + `recipe`) før første henting.
 
 ### Plattform
 - [ ] Koble til Supabase/Postgres (env via `.env`, aldri i repo) – se Fase 8B.

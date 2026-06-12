@@ -1,6 +1,6 @@
 # ADR 0051: Kildepolicy for oppskrifter – crawling kun fra godkjente domener
 
-- Status: **Foreslått – krever eksplisitt repo-eier-vedtak** (endrer et ikke-forhandlelig prinsipp)
+- Status: Akseptert (vedtatt av repo-eier 2026-06-12; endret et ikke-forhandlelig prinsipp)
 - Dato: 2026-06-12
 - Relatert: ADR 0008 (kilderegister `SourceRecord`), `docs/source-policy/source-approval-policy.md`,
   ADR 0052 (agentpipeline – crawler-steget er gatet på denne ADR-en), CLAUDE.md («Ingen fri
@@ -28,15 +28,18 @@ Kjernen i resonnementet er riktig, men trenger tre presiseringer:
    gråsone (og markedsføringslovens generalklausul kan i teorien ramme systematisk snylting), men er
    først og fremst en omdømmerisiko for en plattform som har etikk og sporbarhet som merkevare.
 
-## Beslutning (foreslått)
+## Beslutning
 
 Prinsippet endres fra «ingen crawling» til **«crawling kun fra godkjente domener»**:
 
 1. **Domene-nivå-godkjenning.** Crawleren henter KUN fra domener som har et `SourceRecord` med
-   `approvalStatus = approved` og dimensjonen `recipe` i `allowedForDimensions` (vokabularet har
-   allerede `recipe` – ingen domeneendring trengs). Kilde-oppdagelsesagenten (`searchSources`, med
-   deterministisk allowlist-håndheving) foreslår domener; godkjenningen er en lettvekts menneskelig
-   beslutning per domene, dokumentert i `docs/source-policy/reviews/`.
+   `approvalStatus = approved`, **`allowedUse = full`** og dimensjonen `recipe` i
+   `allowedForDimensions` (vokabularet har allerede `recipe` – ingen domeneendring trengs).
+   `full` kreves fordi vi gjengir omskrevet innhold i produktet; `metadata_only`/`reference_only`/
+   `restricted` gir IKKE crawlinggrunnlag – samme regel som bevis-gaten
+   (`assessEvidenceSourceApproval`) håndhever for faktakilder. Kilde-oppdagelsesagenten
+   (`searchSources`, med deterministisk allowlist-håndheving) foreslår domener; godkjenningen er en
+   lettvekts menneskelig beslutning per domene, dokumentert i `docs/source-policy/reviews/`.
 2. **Godkjenningskriterier per domene:** robots.txt tillater henting; bruksvilkårene forbyr ikke
    gjenbruk av faktainnhold; innholdet er offentlig tilgjengelig uten innlogging/betalingsmur.
 3. **Skånsom henting (håndheves i kode, ikke i KI):** respekter robots.txt; identifiserende
@@ -51,12 +54,13 @@ Prinsippet endres fra «ingen crawling» til **«crawling kun fra godkjente dome
 6. **Advokatsjekk før stor skala:** policyen og praksisen bør vurderes av jurist før kommersiell
    drift i stort volum. Denne ADR-en er en risikoreduserende arbeidspolicy, ikke en juridisk garanti.
 
-### Endringer i styrende dokumenter når vedtatt
+### Endringer i styrende dokumenter (gjennomført ved vedtak)
 
-- CLAUDE.md «Ingen fri crawling»-prinsippet beholdes, men presiseres: «kun fra domener godkjent for
-  `recipe` i kilderegisteret (ADR 0051)». Linjen «Ikke scrape eller crawle noe» erstattes med
+- CLAUDE.md: «Ingen fri crawling»-prinsippet beholdt, men presisert til «kun fra domener godkjent
+  for `recipe` i kilderegisteret (ADR 0051)»; «Ikke scrape eller crawle noe»-linjen erstattet med
   henvisning til denne policyen.
-- `docs/source-policy/` får et eget policy-dokument for oppskriftskilder (kriterier + sjekkliste).
+- `docs/source-policy/recipe-crawling-policy.md`: operativt policy-dokument for oppskriftskilder
+  (godkjenningskriterier, henteregler, sjekkliste per domene).
 
 ## Konsekvenser
 
@@ -74,5 +78,6 @@ Prinsippet endres fra «ingen crawling» til **«crawling kun fra godkjente dome
 
 ## Aktivering
 
-Ingen crawling-kode kjøres før repo-eier har bekreftet denne ADR-en (status endres da til
-Akseptert, og dokumentendringene over gjennomføres).
+Vedtatt av repo-eier 2026-06-12; dokumentendringene over er gjennomført. Crawler-koden (ADR 0052
+steg 2) kan nå bygges – men hvert enkelt domene må fortsatt godkjennes i kilderegisteret før noe
+hentes derfra, og advokatsjekken (punkt 6) står ved lag før kommersiell stor skala.
