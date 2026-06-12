@@ -30,7 +30,7 @@
         "form": "finhakket"
       },
       {
-        "ingredientId": "ing-gulrot",
+        "ingredientId": "ing-mvt-gulrot",
         "displayQuantity": 1,
         "displayUnit": "stk",
         "section": "Tomatsaus",
@@ -211,10 +211,10 @@
       "sourceType": "manual_entry",
       "title": "Lasagne",
       "url": "https://www.etiskmat.no/egne-oppskrifter/lasagne",
+      "publisher": "Etisk Mat (repo-eier)",
       "retrievedAt": "2026-06-12T19:33:29.845Z",
       "retrievalMethod": "manual",
       "reliabilityTier": "high",
-      "publisher": "Etisk Mat (repo-eier)",
       "license": "Eget originalinnhold – full opphavsrett og publiseringsrett."
     },
     "scores": [],
@@ -222,7 +222,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2026-06-12T19:34:26.178Z",
-    "updatedAt": "2026-06-12T19:34:26.178Z"
+    "updatedAt": "2026-06-12T20:55:39.757Z"
   },
   "sourceIngredientLines": [
     "1 pakke vegansk kjøttdeig",

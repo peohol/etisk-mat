@@ -212,6 +212,7 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
           categories: ["belgfrukt"],
           mergeConfidence: 0.9,
           mergeReason: "Ingen eksisterende kandidat dekker råvaren.",
+          reviewFlags: ["uspesifisert sort i kilden"],
         },
       ],
     });
@@ -227,6 +228,10 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     expect(draft.slug).toBe("rode-linser");
     expect(draft.status).toBe("draft");
     expect(draft.isExampleData).toBe(false);
+    // Forbehold (reviewFlags) reiser med utkastet som beskrivelse (Codex-review, PR #149).
+    expect((draft as { description?: string }).description).toBe(
+      "Kanoniseringsforbehold: uspesifisert sort i kilden.",
+    );
     const workRecipe = Recipe.parse(
       JSON.parse(
         await readFile(path.join(baseDir, "work", candidateId, "recipe.json"), "utf8"),
