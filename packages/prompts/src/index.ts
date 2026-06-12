@@ -16,6 +16,9 @@ export type { RecipeStandardizationContext } from "./recipeStandardization";
 
 export { RECIPE_STYLE_RULES } from "./styleGuide";
 
+export { recipeDedupPrompt } from "./recipeDedup";
+export type { RecipeDedupContext, RecipeDedupExistingRecipe } from "./recipeDedup";
+
 export { ingredientExtractionPrompt } from "./ingredientExtraction";
 export type { IngredientExtractionContext } from "./ingredientExtraction";
 

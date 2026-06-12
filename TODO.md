@@ -75,6 +75,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Dedup-steget (ADR 0052 steg 3+7):** deterministiske fingeravtrykk-nøkler i domenet
+      (`normalizeSourceUrlKey` – samme kildeside → forkast i forfilteret; `normalizeTitleKey` – til
+      henting av sammenligningskandidater, forkaster ikke alene), beslutningsskjema
+      `RecipeDedupDecision` (unique/duplicate/needs_review; duplicate krever duplicateOfRecipeId),
+      prompt `recipe-dedup@0.1.0` (LAV terskel for å forkaste nesten-duplikater – repo-eier-policy)
+      og frakoblet workflow `dedupRecipe` med referanse-lås (duplicateOfRecipeId må være en av de
+      oppgitte kandidatene – modell-oppfunnede id-er gir needs_review). Testet. Gjenstår i
+      prompt-sporet: fagagent-instanser, utstyrsregler R1–R9.
 - [x] **Ekstraksjon/standardisering-splitt + stilguide (ADR 0052 steg 4–5):** nytt domeneskjema
       `ExtractedRecipe` (kilde-tro fakta på kildespråket: tittel, ingredienslinjer, trinn, tider,
       porsjoner, kategori, kilde-URL – aldri prosa, jf. ADR 0051), ny prompt
@@ -682,8 +690,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] Stilguide for standardisering (`RECIPE_STYLE_RULES` + docs) + prompt-splitt: ny
       `recipe-extraction@0.1.0` (kildespråk, kun felter, ingen prosa) separat fra
       `recipe-standardization@0.3.0`; `ExtractedRecipe`-skjema + `extractRecipe`-workflow.
-- [ ] `recipe-dedup`-prompt (semantisk «samme rett?», lav terskel for forkastning) + deterministisk
-      forfilter (URL-/tittel-fingeravtrykk).
+- [x] `recipe-dedup@0.1.0`-prompt (semantisk «samme rett?», lav terskel) + `dedupRecipe`-workflow
+      med referanse-lås + deterministiske fingeravtrykk-nøkler (`normalizeSourceUrlKey`/
+      `normalizeTitleKey`). Selve forfilter-oppslaget (mot korpus/arkiv) kommer i orkestratoren.
 - [ ] Fagagent-instanser (ernæring/miljø/dyrevelferd) på `evidence-gathering`-prompten;
       dimensjonsavgrensede kilder håndheves av eksisterende `assessEvidenceSourceApproval`.
 - [ ] Utstyrsregler R1–R9 inn i `guided-step-generation` (ny promptversjon).
