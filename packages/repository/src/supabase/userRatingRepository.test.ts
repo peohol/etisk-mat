@@ -46,6 +46,16 @@ class FakeUserRatingStore implements UserRatingRowStore {
   async deleteById(id: string): Promise<boolean> {
     return this.rows.delete(id);
   }
+  async deleteByUserRecipe(userId: string, recipeId: string): Promise<boolean> {
+    let deleted = false;
+    for (const [id, existing] of this.rows) {
+      if (existing.user_id === userId && existing.recipe_id === recipeId) {
+        this.rows.delete(id);
+        deleted = true;
+      }
+    }
+    return deleted;
+  }
 }
 
 function ratingInput(
@@ -104,6 +114,29 @@ describe("SupabaseUserRatingRepository", () => {
     expect(stats.average).toBeCloseTo(4, 5);
     const histogram = await repo.aggregateForRecipe(RECIPE_UUID);
     expect(histogram.distribution).toEqual([0, 0, 1, 0, 1]);
+  });
+
+  it("deleteByUserRecipe fjerner kun brukerens egen stemme på oppskriften", async () => {
+    const repo = new SupabaseUserRatingRepository(new FakeUserRatingStore(), FIXTURE_OPTS);
+    await repo.save(ratingInput(ID1, USER_A, 5));
+    await repo.save(ratingInput(ID2, USER_B, 3));
+    const removed = await repo.deleteByUserRecipe(USER_A, RECIPE_UUID);
+    expect(removed).toBe(true);
+    const remaining = await repo.listForRecipe(RECIPE_UUID);
+    expect(remaining).toHaveLength(1);
+    expect(remaining[0]!.userId).toBe(USER_B);
+  });
+
+  it("deleteByUserRecipe returnerer false når brukeren ikke har en stemme", async () => {
+    const repo = new SupabaseUserRatingRepository(new FakeUserRatingStore(), FIXTURE_OPTS);
+    expect(await repo.deleteByUserRecipe(USER_A, RECIPE_UUID)).toBe(false);
+  });
+
+  it("deleteByUserRecipe håndhever UUID-policy i produksjon", async () => {
+    const repo = new SupabaseUserRatingRepository(new FakeUserRatingStore(), FIXTURE_OPTS);
+    await expect(repo.deleteByUserRecipe("ikke-uuid", RECIPE_UUID)).rejects.toBeInstanceOf(
+      RepositoryError,
+    );
   });
 
   it("avviser ugyldige stjerner (utenfor 1–5) via domeneskjemaet", async () => {
