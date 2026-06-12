@@ -2,17 +2,36 @@ import { mkdtemp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { Recipe } from "@etisk-mat/domain";
+import { Recipe, SourceRecord } from "@etisk-mat/domain";
 import { handleStart, handleStatus, handleSubmit } from "./pipelineCli";
 import { listCandidates, loadCandidate } from "./fileStores";
 
 const TS = "2026-06-12T12:00:00.000Z";
+
+/** Test-kilde som passerer ADR 0051-gaten (testen skal ikke avhenge av det reelle registeret). */
+const TEST_SOURCE_RECORD = SourceRecord.parse({
+  id: "src-godkjent-domene",
+  title: "Godkjent testdomene",
+  sourceType: "manual_entry",
+  publisher: "Test-utgiver",
+  url: "https://www.example.com/oppskrift",
+  license: "Test-lisens (fixture).",
+  reliabilityTier: "high",
+  approvalStatus: "approved",
+  allowedUse: "full",
+  allowedForDimensions: ["recipe"],
+  retrievalMethodsAllowed: ["manual"],
+  createdAt: TS,
+  updatedAt: TS,
+});
+
 const io = () => {
   let counter = 0;
   return {
     now: () => new Date(TS),
     createId: () => `id-${(counter += 1)}`,
     modelName: "claude-code-test",
+    sourceRecords: [TEST_SOURCE_RECORD],
   };
 };
 
@@ -154,6 +173,113 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     expect(recovered.status).toBe("extracted");
     // Codex P2: vellykket overgang skal nullstille gammel lastError fra det stoppede forsøket.
     expect(recovered.lastError).toBeUndefined();
+  });
+
+  it("kildepolicy-gaten avviser start når kilden ikke er godkjent for recipe (ADR 0051)", async () => {
+    await putInbox("linsegryte.json", INBOX_ITEM);
+
+    // Ukjent kilde (tomt register).
+    const unknown = await handleStart("linsegryte.json", baseDir, { ...io(), sourceRecords: [] });
+    expect(unknown.ok).toBe(false);
+    expect(unknown.message).toContain("finnes ikke i kilderegisteret");
+
+    // Kjent, men ikke godkjent kilde.
+    const candidateOnly = SourceRecord.parse({
+      ...TEST_SOURCE_RECORD,
+      approvalStatus: "candidate",
+      allowedUse: "unknown",
+      allowedForDimensions: [],
+      license: undefined,
+    });
+    const notApproved = await handleStart("linsegryte.json", baseDir, {
+      ...io(),
+      sourceRecords: [candidateOnly],
+    });
+    expect(notApproved.ok).toBe(false);
+    expect(notApproved.message).toContain("ikke godkjent");
+
+    // URL utenfor registeroppføringens domene.
+    await putInbox("fremmed.json", { ...INBOX_ITEM, sourceUrl: "https://www.other.com/x" });
+    const wrongHost = await handleStart("fremmed.json", baseDir, io());
+    expect(wrongHost.ok).toBe(false);
+    expect(wrongHost.message).toContain("domene");
+
+    // Ingen kandidat er opprettet, og innboks-filene ligger urørt.
+    expect(await listCandidates(baseDir)).toEqual([]);
+    expect((await readdir(path.join(baseDir, "inbox"))).sort()).toEqual([
+      "fremmed.json",
+      "linsegryte.json",
+    ]);
+  });
+
+  it("standardisering: provenance settes deterministisk fra kandidat + register (ADR 0055)", async () => {
+    const testIo = io();
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+
+    // Svaret følger prompt v0.6.0: UTEN source/createdAt/updatedAt.
+    const { source: _source, createdAt: _createdAt, updatedAt: _updatedAt, ...slim } = VALID_RECIPE;
+    await putResponse(candidateId, "standardize", slim);
+    const result = await handleSubmit(candidateId, "standardize", baseDir, testIo);
+    expect(result.ok).toBe(true);
+
+    const recipe = Recipe.parse(
+      JSON.parse(await readFile(path.join(baseDir, "work", candidateId, "recipe.json"), "utf8")),
+    );
+    expect(recipe.source).toMatchObject({
+      id: "srcmeta-linsegryte-med-gulrot",
+      sourceRecordId: "src-godkjent-domene",
+      sourceType: "manual_entry",
+      title: "Red Lentil Stew", // kandidatens sourceTitle (fra ekstraksjonen)
+      url: INBOX_ITEM.sourceUrl,
+      retrievedAt: TS, // kandidatens discoveredAt
+      retrievalMethod: "manual",
+      reliabilityTier: "high",
+      publisher: "Test-utgiver",
+      license: "Test-lisens (fixture).",
+    });
+    expect(recipe.createdAt).toBe(TS);
+    expect(recipe.updatedAt).toBe(TS);
+  });
+
+  it("Codex-P2-regresjon: feil provenance i svaret overstyres deterministisk", async () => {
+    const testIo = io();
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+
+    // Modellen «finner på» provenance som bryter kildepolicyen (file_import er ikke tillatt)
+    // og egne tidsstempler – ingenting av det skal overleve.
+    await putResponse(candidateId, "standardize", {
+      ...VALID_RECIPE,
+      source: {
+        ...VALID_RECIPE.source,
+        sourceRecordId: "src-en-helt-annen-kilde",
+        sourceType: "other",
+        retrievalMethod: "file_import",
+        reliabilityTier: "low",
+      },
+      createdAt: "2020-01-01T00:00:00.000Z",
+      updatedAt: "2020-01-01T00:00:00.000Z",
+    });
+    const result = await handleSubmit(candidateId, "standardize", baseDir, testIo);
+    expect(result.ok).toBe(true);
+
+    const recipe = Recipe.parse(
+      JSON.parse(await readFile(path.join(baseDir, "work", candidateId, "recipe.json"), "utf8")),
+    );
+    expect(recipe.source.sourceRecordId).toBe("src-godkjent-domene");
+    expect(recipe.source.sourceType).toBe("manual_entry");
+    expect(recipe.source.retrievalMethod).toBe("manual");
+    expect(recipe.source.reliabilityTier).toBe("high");
+    // Modell-leverte tidsstempler overstyres alltid med pipelinens klokke.
+    expect(recipe.createdAt).toBe(TS);
+    expect(recipe.updatedAt).toBe(TS);
   });
 
   it("endret korpus etter dedup-prompten → regenerert prompt og nytt svar kreves (Codex P1)", async () => {

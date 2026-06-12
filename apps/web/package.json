@@ -15,6 +15,7 @@
     "@etisk-mat/matvaretabellen": "workspace:*",
     "@etisk-mat/repository": "workspace:*",
     "@etisk-mat/scoring": "workspace:*",
+    "@etisk-mat/sources": "workspace:*",
     "@etisk-mat/ui": "workspace:*",
     "@etisk-mat/validation": "workspace:*",
     "@supabase/ssr": "^0.12.0",

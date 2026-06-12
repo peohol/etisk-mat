@@ -207,17 +207,19 @@
   "source": {
     "id": "srcmeta-lasagne-etisk-mat",
     "sourceRecordId": "src-etisk-mat-egne-oppskrifter",
-    "sourceType": "other",
+    "sourceType": "manual_entry",
     "title": "Lasagne",
     "url": "https://www.etiskmat.no/egne-oppskrifter/lasagne",
-    "retrievedAt": "2026-06-12T00:00:00.000Z",
+    "retrievedAt": "2026-06-12T19:33:29.845Z",
     "retrievalMethod": "manual",
-    "reliabilityTier": "unknown"
+    "reliabilityTier": "high",
+    "publisher": "Etisk Mat (repo-eier)",
+    "license": "Eget originalinnhold – full opphavsrett og publiseringsrett."
   },
   "scores": [],
   "tags": [],
   "status": "draft",
   "isExampleData": false,
-  "createdAt": "2026-06-12T00:00:00.000Z",
-  "updatedAt": "2026-06-12T00:00:00.000Z"
+  "createdAt": "2026-06-12T19:34:26.178Z",
+  "updatedAt": "2026-06-12T19:34:26.178Z"
 }

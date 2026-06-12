@@ -7,17 +7,20 @@ En trygg, ryddig og utvidbar grunnmur. Datakontrakter er sentrale: domenemodelle
 
 ## Monorepo
 
-pnpm workspace med to apper og seks pakker:
+pnpm workspace med to apper og ti pakker:
 
 ```
 apps/web        Next.js (App Router) – brukerflate
-apps/worker     Plassholder for planlagte Inngest-workflows
+apps/worker     Agent-workflows, pipeline-CLI (ADR 0053) og modelladapter; Inngest ikke koblet til
 packages/domain          Zod-domenemodeller + utledede typer + enheter
+packages/example-data    Eksempeloppskrifter/-ingredienser (fjernes når ekte data tar over)
 packages/scoring         Skåring: masselag, faktabaserte aggregeringer, heuristiske skårer, publiserbarhetsgate
 packages/validation      Validering mot domeneskjemaer (før lagring)
 packages/repository      Lagringsuavhengig repository-lag (validerer før lagring)
 packages/matvaretabellen Kontrollert Matvaretabellen-testimport (snapshot-fixture + mapping)
+packages/sources         Kilderegisteret: SourceRecord-data + vurderinger, delt av web og worker (ADR 0055)
 packages/prompts         Versjonerte agent-prompter (kun tekst)
+packages/agents          Frakoblet agent-kjøringslag: ModelClient-port + runAgent
 packages/ui              Delte presentasjonskomponenter
 ```
 

@@ -10,8 +10,7 @@ import { SourceRecord } from "@etisk-mat/domain";
 // - Øvrige reelle kilder er `candidate` (BarentsWatch, Open Food Facts, Mattilsynet-data m.fl. –
 //   lisens/endepunkt må bekreftes). Ingen live henting i v1.
 // - Ingen live import, crawling eller eksterne API-kall skjer i denne filen. Den kontrollerte
-//   test-snapshoten fra Matvaretabellen ligger i apps/worker/src/import/matvaretabellen/ (egen PR),
-//   ikke her.
+//   test-snapshoten fra Matvaretabellen ligger i packages/matvaretabellen/, ikke her.
 // - "TEST ONLY"-kildene er IKKE reelle kilder; de finnes kun for å teste gaten.
 // Rike vurderingsfelter (review-dato, caveats, confidence, lisensnotater) ligger i admin-laget
 // (`SourceAssessment`), ikke i domenet – se docs/source-policy/source-approval-policy.md.
@@ -821,4 +820,9 @@ export const assessedSources: AssessedSource[] = sourceRecords.map((record) => {
  */
 export function isApprovedForFullUse(record: SourceRecord): boolean {
   return record.approvalStatus === "approved" && record.allowedUse === "full";
+}
+
+/** Slår opp en kilde i registeret på id. Returnerer `undefined` når id-en ikke finnes. */
+export function findSourceRecord(sourceRecordId: string): SourceRecord | undefined {
+  return sourceRecords.find((record) => record.id === sourceRecordId);
 }

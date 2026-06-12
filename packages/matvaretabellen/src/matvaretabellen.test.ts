@@ -146,7 +146,7 @@ describe("AttributeProvenance for importerte næringsverdier", () => {
 
 describe("Kildegodkjenning (assessEvidenceSourceApproval)", () => {
   // Test-fixtures som speiler kilderegisteret. Den autoritative invarianten "kun Matvaretabellen er
-  // approved blant reelle kilder" testes i apps/web/src/data/sources.test.ts (der registeret bor).
+  // approved blant reelle kilder" testes i packages/sources/src/sources.test.ts (der registeret bor).
   const matvareRecord = SourceRecord.parse({
     id: "src-matvaretabellen",
     title: "Matvaretabellen",

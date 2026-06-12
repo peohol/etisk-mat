@@ -8,6 +8,7 @@ const nextConfig = {
     "@etisk-mat/matvaretabellen",
     "@etisk-mat/repository",
     "@etisk-mat/scoring",
+    "@etisk-mat/sources",
     "@etisk-mat/ui",
     "@etisk-mat/validation",
   ],

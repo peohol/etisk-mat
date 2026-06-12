@@ -9,10 +9,12 @@ import {
   type Recipe,
   type RecipeCandidateStatus,
   type RecipeDedupDecision,
+  type SourceRecord,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import type { RecipeDedupExistingRecipe } from "@etisk-mat/prompts";
 import type { ModelClient } from "@etisk-mat/agents";
+import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
 import { dedupRecipe } from "../workflows/dedupRecipe";
 import { extractRecipe } from "../workflows/extractRecipe";
 import { standardizeRecipe } from "../workflows/standardizeRecipe";
@@ -54,6 +56,9 @@ export interface PipelineStores {
   candidates: CandidateStorePort;
   rejected: RejectedCandidateStorePort;
   corpus: CorpusPort;
+  /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
+   *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
+  sourceRecords?: SourceRecord[];
   now?: () => Date;
   createId?: () => string;
 }
@@ -70,6 +75,112 @@ export interface StepResult<TData = undefined> {
 
 function nowOf(stores: PipelineStores): () => Date {
   return stores.now ?? (() => new Date());
+}
+
+/** Slår opp kandidatens kilde i registeret (injisert i test, ellers det delte registeret). */
+export function sourceRecordOf(
+  stores: Pick<PipelineStores, "sourceRecords">,
+  sourceRecordId: string,
+): SourceRecord | undefined {
+  return (stores.sourceRecords ?? registrySourceRecords).find(
+    (record) => record.id === sourceRecordId,
+  );
+}
+
+/** Hostnavn uten ledende «www.» – for domenesammenligning mot registeret. */
+function comparableHost(url: string): string | undefined {
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Deterministisk kildepolicy-sjekk for oppskriftsimport (ADR 0051/0055): kilden må finnes i
+ * registeret og være `approved` + `allowedUse: full` + godkjent for `recipe`, `manual` må være
+ * tillatt hentemetode (fil-innboksen ER manuell registrering, ADR 0053), og kandidatens URL må
+ * ligge på samme domene som registeroppføringen. Returnerer `null` når alt er i orden, ellers
+ * en forklarende feiltekst (brukes til å avvise/stoppe FØR noe arbeid gjøres).
+ */
+export function recipeImportPolicyViolation(
+  record: SourceRecord | undefined,
+  input: { sourceRecordId: string; sourceUrl: string },
+): string | null {
+  if (!record) {
+    return `Kilden «${input.sourceRecordId}» finnes ikke i kilderegisteret (@etisk-mat/sources).`;
+  }
+  if (record.approvalStatus !== "approved") {
+    return `Kilden «${record.id}» er ikke godkjent (approvalStatus: ${record.approvalStatus}).`;
+  }
+  if (record.allowedUse !== "full") {
+    return `Kilden «${record.id}» tillater ikke full bruk (allowedUse: ${record.allowedUse}).`;
+  }
+  if (!record.allowedForDimensions.includes("recipe")) {
+    return `Kilden «${record.id}» er ikke godkjent for dimensjonen «recipe» (godkjent: ${record.allowedForDimensions.join(", ") || "ingen"}).`;
+  }
+  if (!record.retrievalMethodsAllowed.includes("manual")) {
+    return `Kilden «${record.id}» tillater ikke manuell henting (retrievalMethodsAllowed: ${record.retrievalMethodsAllowed.join(", ") || "ingen"}); fil-innboksen er manuell registrering (ADR 0053).`;
+  }
+  const inputHost = comparableHost(input.sourceUrl);
+  const recordHost = record.url ? comparableHost(record.url) : undefined;
+  if (recordHost !== undefined && inputHost !== recordHost) {
+    return `Kilde-URL-en (${input.sourceUrl}) ligger ikke på registeroppføringens domene (${record.url}).`;
+  }
+  return null;
+}
+
+/**
+ * Pakker modellklienten slik at de MEKANISKE provenance-feltene i standardiseringssvaret settes
+ * deterministisk (ADR 0055): `source` bygges alltid fra kandidaten + kilderegisteret, og
+ * `createdAt`/`updatedAt` settes alltid til pipelinens klokke – aldri av modellen (Codex P2:
+ * modell-leverte tidsstempler skal heller ikke overleve). Resten av svaret beholdes uendret,
+ * og valideres som før mot Recipe-skjemaet i runAgent. Svar som ikke er parsbar JSON passerer
+ * urørt (runAgent gir da needs_review med JSON-feilen).
+ */
+function withDeterministicProvenance(
+  client: ModelClient,
+  context: {
+    candidate: Pick<RecipeCandidate, "id" | "sourceRecordId" | "sourceUrl" | "sourceTitle" | "discoveredAt">;
+    record: SourceRecord;
+    extractTitle: string;
+    now: () => Date;
+  },
+): ModelClient {
+  return {
+    generate: async (request) => {
+      const response = await client.generate(request);
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(response.text) as unknown;
+      } catch {
+        return response;
+      }
+      if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return response;
+      const value = parsed as Record<string, unknown>;
+      const recipeId =
+        typeof value.id === "string" && value.id.length > 0 ? value.id : context.candidate.id;
+      const timestamp = context.now().toISOString();
+      const next = {
+        ...value,
+        source: {
+          id: `srcmeta-${recipeId.replace(/^recipe-/, "")}`,
+          sourceRecordId: context.candidate.sourceRecordId,
+          sourceType: context.record.sourceType,
+          title: context.candidate.sourceTitle ?? context.extractTitle,
+          url: context.candidate.sourceUrl,
+          retrievedAt: context.candidate.discoveredAt,
+          retrievalMethod: "manual",
+          reliabilityTier: context.record.reliabilityTier,
+          ...(context.record.publisher ? { publisher: context.record.publisher } : {}),
+          ...(context.record.license ? { license: context.record.license } : {}),
+        },
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      };
+      return { ...response, text: JSON.stringify(next) };
+    },
+  };
 }
 
 function createIdOf(stores: PipelineStores): () => string {
@@ -217,12 +328,25 @@ export async function runStandardizeStep(
   client: ModelClient,
   stores: PipelineStores,
 ): Promise<StepResult<Recipe>> {
+  // Kildepolicy-gate (defense-in-depth; CLI-en sjekker også ved start) + deterministisk
+  // provenance: source-blokken bygges av pipelinen, aldri av modellen (ADR 0055).
+  const record = sourceRecordOf(stores, candidate.sourceRecordId);
+  const violation = recipeImportPolicyViolation(record, candidate);
+  if (violation !== null || record === undefined) {
+    const halted = await haltCandidate(candidate, violation ?? "Ukjent kilde.", stores);
+    return { candidate: halted, outcome: "halted" };
+  }
   const standardization = await standardizeRecipe(
     {
       rawRecipeText: JSON.stringify(extract),
       sourceDescription: standardizeSourceDescription(candidate),
     },
-    client,
+    withDeterministicProvenance(client, {
+      candidate,
+      record,
+      extractTitle: extract.title,
+      now: nowOf(stores),
+    }),
   );
   if (!standardization.data) {
     const halted = await haltCandidate(

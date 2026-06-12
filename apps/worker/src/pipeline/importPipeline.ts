@@ -30,10 +30,12 @@ export type {
 export {
   advanceCandidate,
   haltCandidate,
+  recipeImportPolicyViolation,
   runDedupStep,
   runExtractStep,
   runPrefilterStep,
   runStandardizeStep,
+  sourceRecordOf,
   standardizeSourceDescription,
   startCandidate,
 } from "./steps";
