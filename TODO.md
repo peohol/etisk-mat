@@ -75,6 +75,22 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Routine-kjørbar import uten API-nøkkel (ADR 0053) + utstyrsregel R10:** repo-eier valgte
+      bort Anthropic Console (krever min. 5 USD forhåndsbetaling) – Claude Code Routines på
+      abonnementet er kjøreflaten, Console er senere oppgradering ved behov. Fil-håndtrykket:
+      `pnpm pipeline start` skriver den eksakte versjonerte prompten til
+      `data/pipeline/work/<id>/`, Routinen svarer med KUN JSON i svar-filen, og `pnpm pipeline
+      submit` mater svaret gjennom det ordinære steget via en ekko-`ModelClient` – identisk
+      validering, låser, statusmaskin og `ProvenanceRun` som med API-klienten (`modelRef`
+      spores som `anthropic/claude-code-routine`). Steg-funksjonene trukket ut i
+      `pipeline/steps.ts` (runImportPipeline komponerer dem; alle tester grønne), fil-baserte
+      porter (`fileStores.ts`) over `data/pipeline/` (inbox/candidates/work/runs/rejected/
+      recipes), CLI med start/submit/status og retry-på-valideringsfeil (status står urørt).
+      Runbook med ferdig Routine-instruks: `docs/runbooks/routine-oppskriftsimport.md`.
+      R10 (repo-eier-tillegg) i `guided-step-generation@0.3.0`: implisitt utstyr utledes fra
+      handlingene (kutting → kniv+skjærefjøl, avhelling av kokevann → dørslag, veiing →
+      kjøkkenvekt osv.). MANUELT (repo-eier): opprett Routinen på claude.ai/code/routines med
+      prompten fra runbooken, og legg første innboks-element i `data/pipeline/inbox/`.
 - [x] **Orkestratorens import-halvdel (`runImportPipeline`, ADR 0052):** lagringsuavhengig
       statusmaskin-kjøring i `apps/worker/src/pipeline/` (samme mønster som Matvaretabellen-
       importen): fetched → forfilter (fingeravtrykk mot arkiv+korpus via injiserte porter) →
@@ -148,11 +164,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       nøkkel kun fra env, logges aldri; `ANTHROPIC_MODEL` overstyrer). Røyktest `pnpm agent:smoke`
       (dry-run som standard) + manuell workflow `agent-smoke.yml` (confirm_spend=JA, preflight,
       Step Summary; `needs_review` = grønn tilkobling). Tester med injisert transport – ingen
-      nettverkskall eller nøkkel i CI; `packages/agents` forblir leverandør-frakoblet. MANUELT
-      (repo-eier): opprett API-nøkkel i Anthropic Console, legg den i `.env` lokalt og som secret
-      `ANTHROPIC_API_KEY` i GitHub-miljøet `development`, kjør så workflowen. Gjenstår:
-      skjemaberikede prompter (førstekjøringer gir trolig `needs_review`), structured outputs,
-      retry-/kritikk-policy + confidence-rubrikk, Inngest-trigger.
+      nettverkskall eller nøkkel i CI; `packages/agents` forblir leverandør-frakoblet.
+      UTSATT (repo-eier 2026-06-12): Console/API-nøkkel droppes inntil videre (min. 5 USD
+      forhåndsbetaling) – Routines er kjøreflaten (ADR 0053); adapteren ligger sovende og
+      aktiveres ved å legge inn `ANTHROPIC_API_KEY` når/hvis behovet kommer. Gjenstår da:
+      røyktest-workflowen, structured outputs, retry-/kritikk-policy + confidence-rubrikk,
+      Inngest-trigger.
 - [x] **Auth: endre passord + live passord-match-tilbakemelding:** innlogget bruker kan endre
       passord på /konto (nåværende passord verifiseres via re-autentisering, to nye felt). Delt
       `PasswordMatchFields` gir levende «Passordene er like / ikke like»-tilbakemelding i endre
@@ -726,10 +743,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kildegodkjenningen deterministisk før publisering.
 - [x] Utstyrsregler R1–R9 inn i `guided-step-generation@0.2.0` (eksplisitt regelsett +
       beholder-gruppering etter tilsetningstrinn).
-- [~] Orkestrator: import-halvdelen (`runImportPipeline`) er bygget lagringsuavhengig med
-      in-memory-tester. Gjenstår: vurderingshalvdelen (kanonisering → … → publisering),
-      `recipe_candidates`/`rejected_candidates`-migrasjoner + Supabase-stores, og batch-kjøring
-      via Routine/Actions/CLI.
+- [~] Orkestrator: import-halvdelen er bygget (steg-funksjoner + `runImportPipeline`) og
+      KJØRBAR via Routine/CLI uten API-nøkkel (ADR 0053: fil-porter over `data/pipeline/`,
+      `pnpm pipeline start|submit|status`, runbook med Routine-instruks). Gjenstår:
+      vurderingshalvdelen (kanonisering → fag → skåring → forkastningsgate → forklaring →
+      utstyr → skeptiker → publiseringsgate) og senere Supabase-porter når volumet krever det.
 - [ ] Crawler/henter (deterministisk kode: robots-bevisst, identifiserende User-Agent, rate limits,
       tak per domene, snapshot + fingeravtrykk). ADR 0051 er vedtatt; hvert domene må likevel
       godkjennes enkeltvis (`approved` + `full` + `recipe`) før første henting.

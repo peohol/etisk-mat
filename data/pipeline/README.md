@@ -1,0 +1,24 @@
+# data/pipeline – fil-basert kandidatkø for oppskriftspipelinen
+
+Kandidatkøen for den Routine-kjørbare importen (ADR 0052/0053). Alt her er **arbeidsdata med
+full provenance** – committes via PR-er fra Routinen, slik at hver import kan reviewes før den
+går videre. Ingenting her er publisert; publiseringsgaten (ADR 0022) gjelder som alltid.
+
+| Katalog | Innhold |
+|---|---|
+| `inbox/` | Innkommende råkilder som JSON: `{ "sourceRecordId", "sourceUrl", "sourceTitle"?, "rawSourceContent" }`. Kun fra kilder godkjent for `recipe` i kilderegisteret (ADR 0051). |
+| `candidates/` | Én JSON-fil per kandidat (`RecipeCandidate`) – oppdateres ved hver statusovergang. |
+| `work/<id>/` | Arbeidsfiler per kandidat: prompt-filer (`*.prompt.md`), svar-filer (`*.response.json`), validerte artefakter (`extract.json`, `recipe.json`) og arkivert innboks-element. |
+| `runs/` | `ProvenanceRun` per modellsteg (sporbarhet). |
+| `rejected/` | Forkastningsarkivet (`RejectedCandidate`) – kilder her vurderes aldri på nytt. |
+| `recipes/` | Importerte oppskriftsutkast (med kilde-ingredienslinjene, som er dedup-grunnlaget). |
+
+Kommandoer (fra repo-roten):
+
+```
+pnpm pipeline start --inbox <filnavn>
+pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup>
+pnpm pipeline status
+```
+
+Se `docs/runbooks/routine-oppskriftsimport.md` for hele flyten og Routine-instruksen.

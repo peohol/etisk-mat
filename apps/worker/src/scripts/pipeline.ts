@@ -1,0 +1,76 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { handleStart, handleStatus, handleSubmit, type SubmitStep } from "../pipeline/pipelineCli";
+
+/**
+ * Pipeline-CLI (ADR 0053): Routine-kjørbar oppskriftsimport uten API-nøkkel.
+ *
+ *   pnpm pipeline start --inbox <filnavn i data/pipeline/inbox/>
+ *   pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup>
+ *   pnpm pipeline status
+ *
+ * Datakatalogen er data/pipeline/ i repo-roten (overstyr med PIPELINE_DATA_DIR).
+ */
+
+function findRepoRoot(startDir: string): string {
+  let dir = startDir;
+  for (let i = 0; i < 10; i += 1) {
+    if (existsSync(path.join(dir, "pnpm-workspace.yaml"))) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  throw new Error("Fant ikke repo-roten (pnpm-workspace.yaml). Kjør fra repoet eller sett PIPELINE_DATA_DIR.");
+}
+
+function arg(name: string): string | undefined {
+  const index = process.argv.indexOf(`--${name}`);
+  return index === -1 ? undefined : process.argv[index + 1];
+}
+
+async function main(): Promise<number> {
+  const baseDir =
+    process.env.PIPELINE_DATA_DIR ?? path.join(findRepoRoot(process.cwd()), "data", "pipeline");
+  const command = process.argv[2];
+
+  if (command === "start") {
+    const inbox = arg("inbox");
+    if (!inbox) {
+      console.error("Bruk: pnpm pipeline start --inbox <filnavn i data/pipeline/inbox/>");
+      return 1;
+    }
+    const result = await handleStart(inbox, baseDir);
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
+  if (command === "submit") {
+    const candidate = arg("candidate");
+    const step = arg("step") as SubmitStep | undefined;
+    if (!candidate || !step || !["extract", "standardize", "dedup"].includes(step)) {
+      console.error("Bruk: pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup>");
+      return 1;
+    }
+    const result = await handleSubmit(candidate, step, baseDir);
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
+  if (command === "status") {
+    const result = await handleStatus(baseDir);
+    console.log(result.message);
+    return 0;
+  }
+
+  console.error("Ukjent kommando. Bruk: pipeline start|submit|status (se docs/runbooks/routine-oppskriftsimport.md).");
+  return 1;
+}
+
+main()
+  .then((code) => {
+    process.exitCode = code;
+  })
+  .catch((error: unknown) => {
+    console.error("Pipeline-CLI feilet:", error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });

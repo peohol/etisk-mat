@@ -1,0 +1,90 @@
+# Runbook: Oppskriftsimport via Claude Code Routine (ADR 0053)
+
+Slik kjøres import-pipelinen (forfilter → ekstraksjon → standardisering → dedup) av en Claude
+Code-Routine på abonnementet – **uten API-nøkkel**. Resultatet leveres som PR, så du reviewer
+hver import før den går videre (fase A, ADR 0052).
+
+## Forutsetninger
+
+- Innboks-elementer i `data/pipeline/inbox/` (JSON, se format under). I fase A legger du dem inn
+  selv (manuelt eller via en økt); crawleren overtar senere (ADR 0051 – kun godkjente domener).
+- Kilden MÅ være godkjent for `recipe` i kilderegisteret (`approved` + `allowedUse: full`).
+
+Innboks-format (`data/pipeline/inbox/<navn>.json`):
+
+```json
+{
+  "sourceRecordId": "src-<kilde-id>",
+  "sourceUrl": "https://…",
+  "sourceTitle": "(valgfri)",
+  "rawSourceContent": "(rå tekst/HTML fra kildesiden)"
+}
+```
+
+## Manuell kjøring (fungerer også i en vanlig økt)
+
+```bash
+pnpm pipeline status                                  # oversikt + neste handling
+pnpm pipeline start --inbox <filnavn>                 # kandidat + forfilter + extract-prompt
+# les work/<id>/extract.prompt.md → skriv KUN JSON til work/<id>/extract.response.json
+pnpm pipeline submit --candidate <id> --step extract
+# … tilsvarende for standardize og dedup
+```
+
+Ugyldige svar stopper kandidaten i samme status med valideringsfeil i klartekst – rett
+svar-filen og kjør samme `submit` på nytt.
+
+## Opprette Routinen (gjøres av repo-eier, én gang)
+
+1. Gå til **claude.ai/code/routines** → **New routine**.
+2. Navn: `Oppskriftsimport (etisk-mat)`. Repo: `peohol/etisk-mat`.
+3. Trigger: f.eks. **daglig** (eller manuell kjøring når du har lagt noe i innboksen).
+4. Lim inn prompten under, lagre.
+
+### Routine-prompt (lim inn som den er)
+
+```
+Du kjører import-pipelinen for oppskrifter i dette repoet (ADR 0052/0053).
+Les docs/runbooks/routine-oppskriftsimport.md før du starter.
+
+GJØR DETTE:
+1. Kjør `pnpm install`, deretter `pnpm pipeline status`.
+2. For hver JSON-fil i data/pipeline/inbox/: kjør
+   `pnpm pipeline start --inbox <filnavn>`.
+3. Kjør `pnpm pipeline status` i loop til ingen kandidater har en «neste»-handling igjen:
+   - Når en kandidat venter på et svar: les HELE work/<id>/<steg>.prompt.md og følg den som
+     din instruks. Skriv svaret som KUN gyldig JSON (ingen markdown, ingen forklaring) til
+     work/<id>/<steg>.response.json, og kjør
+     `pnpm pipeline submit --candidate <id> --step <steg>`.
+   - Hvis submit melder STOPPET med valideringsfeil: les feilene, rett svar-filen og kjør
+     samme submit-kommando på nytt (maks 3 forsøk per steg; gi opp og gå videre etterpå).
+4. Når alt er kjørt: kjør `pnpm lint && pnpm typecheck && pnpm test` for å bekrefte at repoet
+   er friskt. Commit ALLE endringer under data/pipeline/ til en gren med prefiks claude/,
+   push, og opprett en PR med tittel «Oppskriftsimport (Routine): <antall> kandidater» og en
+   kort norsk oppsummering per kandidat (importert/forkastet/stoppet + hvorfor).
+
+REGLER (ufravikelige):
+- ALDRI hent innhold fra nettet. Du jobber KUN med det som ligger i data/pipeline/inbox/.
+- ALDRI rediger filer utenfor data/pipeline/. Ikke endre kode, prompter eller dokumentasjon.
+- ALDRI rediger candidates/, rejected/, runs/ eller recipes/ for hånd – kun CLI-en skriver dit.
+  Du skriver KUN *.response.json-filer i work/<id>/.
+- Svar-filene skal være KUN JSON som følger skjemaet prompt-filen beskriver.
+- Er innboksen tom: avslutt uten å lage PR.
+```
+
+## Hva skjer under panseret
+
+- `submit` mater svar-filen gjennom de ordinære workflow-stegene via en ekko-`ModelClient` –
+  samme Zod-validering, samme provenance-/kilde-låser, samme statusmaskin som med en direkte
+  API-klient (ADR 0050-adapteren). `modelRef` spores som `anthropic/claude-code-routine`.
+- Alle statusendringer, `ProvenanceRun`-er og forkastninger ligger som JSON i `data/pipeline/`
+  og kommer med i PR-en – det er hele beslutningsgrunnlaget ditt i review.
+
+## Feilsøking
+
+- **«Kandidaten har status X, men steget krever Y»**: kjør `pnpm pipeline status` og følg
+  «neste»-handlingen.
+- **Kandidat står med `lastError`**: svaret validerte ikke. Se feilteksten (også i
+  `data/pipeline/runs/`), rett svar-filen, kjør `submit` på nytt.
+- **Forkastet i forfilteret**: kildesiden er sett før (samme normaliserte URL). Det er riktig
+  oppførsel – ikke prøv å omgå det.

@@ -72,6 +72,12 @@ discovered → fetched → prefiltered → extracted → standardized → parsed
   fremgår hvilket utstyr som brukes når.
 - **R9:** Agenten antar standard kjøkkenutstyr og skal ikke innføre spesialutstyr uten grunnlag i
   trinnene.
+- **R10 (tillegg fra repo-eier 2026-06-12):** Implisitt utstyr UTLEDES fra handlingene selv når
+  oppskriften ikke nevner det: kutting/hakking → kniv + skjærefjøl; koking → kjele/gryte; steking
+  → stekepanne (i ovn: stekebrett/ildfast form); skylling → dørslag eller bolle; koking der
+  kokevannet helles av (pasta, poteter, linser) → dørslag; veiing → kjøkkenvekt; oppmåling →
+  målebeger/måleskjeer; riving → rivjern; visping → visp; røring → sleiv/slikkepott; mosing →
+  stamper. Samme prinsipp gjelder for lignende handlinger som ikke er listet.
 
 ### 4. Opptrapping til 100 % automatikk
 

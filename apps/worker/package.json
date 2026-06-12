@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "typecheck": "tsc --noEmit",
-    "agent:smoke": "tsx src/scripts/agentSmoke.ts"
+    "agent:smoke": "tsx src/scripts/agentSmoke.ts",
+    "pipeline": "tsx src/scripts/pipeline.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.104.1",
@@ -14,7 +15,8 @@
     "@etisk-mat/domain": "workspace:*",
     "@etisk-mat/prompts": "workspace:*",
     "@etisk-mat/scoring": "workspace:*",
-    "@etisk-mat/validation": "workspace:*"
+    "@etisk-mat/validation": "workspace:*",
+    "zod": "^3.24.1"
   },
   "devDependencies": {
     "tsx": "^4.19.2",
