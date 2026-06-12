@@ -75,6 +75,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Ekstraksjon/standardisering-splitt + stilguide (ADR 0052 steg 4–5):** nytt domeneskjema
+      `ExtractedRecipe` (kilde-tro fakta på kildespråket: tittel, ingredienslinjer, trinn, tider,
+      porsjoner, kategori, kilde-URL – aldri prosa, jf. ADR 0051), ny prompt
+      `recipe-extraction@0.1.0` (med eksplisitt «ingen komplett oppskrift funnet»-konvensjon) og
+      frakoblet workflow `extractRecipe` i worker (runType `recipe_import`, stub-testet).
+      Stilguiden innført som versjonert regelsett `RECIPE_STYLE_RULES` (`packages/prompts/src/
+      styleGuide.ts`, forklart i `docs/product/stilguide-oppskrifter.md`) og bakt inn i
+      `recipe-standardization@0.3.0` (bump fra 0.2.0; tar nå typisk ExtractedRecipe-JSON som
+      inndata). Gjenstår i prompt-sporet: `recipe-dedup`, fagagent-instanser, utstyrsregler R1–R9.
 - [x] **Pipeline-domenemodeller (ADR 0052, første byggesteg):** `RecipeCandidate` med
       status-vokabular og eksplisitt statusmaskin (`RECIPE_CANDIDATE_TRANSITIONS`,
       `canTransitionCandidate`, `isTerminalCandidateStatus`; lineær løype + forkastningsgrener +
@@ -670,8 +679,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       `MIN_ETHICS_SCORE`, `form`/`condition`/`isGarnish` på `RecipeIngredient`). Gjenstår:
       Supabase-migrasjoner (`recipe_candidates`, `rejected_candidates`, nye
       `recipe_ingredients`-kolonner) + repositoryer.
-- [ ] Stilguide for standardisering (docs) + prompt-splitt: ny `recipe-extraction` (kildespråk,
-      kun felter, ingen prosa) separat fra `recipe-standardization`.
+- [x] Stilguide for standardisering (`RECIPE_STYLE_RULES` + docs) + prompt-splitt: ny
+      `recipe-extraction@0.1.0` (kildespråk, kun felter, ingen prosa) separat fra
+      `recipe-standardization@0.3.0`; `ExtractedRecipe`-skjema + `extractRecipe`-workflow.
 - [ ] `recipe-dedup`-prompt (semantisk «samme rett?», lav terskel for forkastning) + deterministisk
       forfilter (URL-/tittel-fingeravtrykk).
 - [ ] Fagagent-instanser (ernæring/miljø/dyrevelferd) på `evidence-gathering`-prompten;

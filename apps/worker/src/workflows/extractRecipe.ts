@@ -1,0 +1,77 @@
+import { ExtractedRecipe } from "@etisk-mat/domain";
+import { PROMPT_VERSIONS, recipeExtractionPrompt } from "@etisk-mat/prompts";
+import { runAgent, type ModelClient, type RunAgentResult } from "@etisk-mat/agents";
+import type { PlannedWorkflow } from "./types";
+
+/**
+ * Ekstraksjons-workflow (ADR 0052 steg 4, frakoblet som de øvrige).
+ *
+ * Trekker strukturerte fakta ut av råinnhold fra en GODKJENT kilde (ADR 0051) til et validert
+ * `ExtractedRecipe` på kildespråket – uten omskriving. Oversettelse/stil skjer i neste steg
+ * (`standardizeRecipe`). Tar en injisert `ModelClient`; gjør ingen nettverkskall selv og lagrer
+ * ingenting.
+ */
+
+export interface ExtractRecipeInput {
+  /** Råinnhold (tekst/HTML) fra snapshotet av en godkjent kilde. */
+  rawSourceContent: string;
+  /** URL-en innholdet ble hentet fra. */
+  sourceUrl: string;
+}
+
+export interface ExtractRecipeOptions {
+  /** Kallerbestemt confidence (rubrikk er en åpen beslutning, jf. ADR 0030). */
+  confidence?: number;
+  /** Kilde-id-er (SourceMetadata) som inngikk i kjøringen. */
+  sourceIds?: string[];
+  /** Injiserbar klokke/id-generator for deterministiske tester. */
+  now?: () => Date;
+  createId?: () => string;
+}
+
+/** Splitter en "key@version"-streng (PROMPT_VERSIONS) til en PromptVersionRef. */
+function promptVersionRef(value: string): { promptKey: string; version: string } {
+  const at = value.lastIndexOf("@");
+  return at === -1
+    ? { promptKey: value, version: "0.0.0" }
+    : { promptKey: value.slice(0, at), version: value.slice(at + 1) };
+}
+
+/**
+ * Ekstraherer strukturerte oppskriftsfakta via en injisert `ModelClient`.
+ * Returnerer en `ProvenanceRun` (succeeded/needs_review/failed) og – ved suksess – ekstraktet.
+ */
+export function extractRecipe(
+  input: ExtractRecipeInput,
+  client: ModelClient,
+  options: ExtractRecipeOptions = {},
+): Promise<RunAgentResult<ExtractedRecipe>> {
+  const promptVersion = promptVersionRef(PROMPT_VERSIONS.recipeExtraction);
+  return runAgent({
+    runType: "recipe_import",
+    stepType: "extraction",
+    promptVersion,
+    prompt: recipeExtractionPrompt(input),
+    schema: ExtractedRecipe,
+    schemaName: "ExtractedRecipe",
+    schemaVersion: promptVersion.version,
+    client,
+    confidence: options.confidence,
+    sourceIds: options.sourceIds,
+    now: options.now,
+    createId: options.createId,
+  });
+}
+
+export const extractRecipeWorkflow: PlannedWorkflow = {
+  name: "extract-recipe",
+  description:
+    "Trekker strukturerte fakta (tittel, ingredienslinjer, trinn, tider, porsjoner) ut av råinnhold " +
+    "fra en GODKJENT kilde til et validert ExtractedRecipe på kildespråket – uten prosa/omskriving.",
+  run: async () => {
+    throw new Error(
+      "Orkestratoren er ikke koblet på. Kall extractRecipe(input, client) direkte med en ModelClient. " +
+        "Se ADR 0052 og TODO.md.",
+    );
+  },
+};

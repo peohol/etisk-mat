@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { recipeExtractionPrompt } from "./recipeExtraction";
+import { recipeStandardizationPrompt } from "./recipeStandardization";
+import { RECIPE_STYLE_RULES } from "./styleGuide";
+import { PROMPT_VERSIONS } from "./versions";
+
+describe("recipeExtractionPrompt", () => {
+  const prompt = recipeExtractionPrompt({
+    rawSourceContent: "<html>1 cup red lentils ... Simmer for 20 minutes.</html>",
+    sourceUrl: "https://example.com/red-lentil-stew",
+  });
+
+  it("inkluderer versjon, skjema og kilde-URL", () => {
+    expect(prompt).toContain(PROMPT_VERSIONS.recipeExtraction);
+    expect(prompt).toContain("ExtractedRecipe");
+    expect(prompt).toContain("https://example.com/red-lentil-stew");
+  });
+
+  it("krever kildespråk/kilde-tro ekstrakt og forbyr prosa (ADR 0051)", () => {
+    expect(prompt).toContain("KILDESPRÅKET");
+    expect(prompt).toContain("ikke oversett");
+    expect(prompt).toContain("ALDRI ta med beskrivende prosa");
+    expect(prompt).toContain("ADR 0051");
+  });
+
+  it("har en feil-konvensjon når ingen komplett oppskrift finnes", () => {
+    expect(prompt).toContain("ingen komplett oppskrift funnet");
+  });
+});
+
+describe("recipeStandardizationPrompt (v0.3.0 med stilguide)", () => {
+  const prompt = recipeStandardizationPrompt({
+    rawRecipeText: '{"title":"Red Lentil Stew"}',
+    sourceDescription: "Eksempelkilde.",
+  });
+
+  it("inkluderer ny versjon og ALLE stilguide-reglene", () => {
+    expect(prompt).toContain(PROMPT_VERSIONS.recipeStandardization);
+    expect(PROMPT_VERSIONS.recipeStandardization).toContain("0.3.0");
+    for (const rule of RECIPE_STYLE_RULES) {
+      expect(prompt).toContain(rule);
+    }
+  });
+
+  it("forventer typisk ExtractedRecipe-JSON som inndata", () => {
+    expect(prompt).toContain("ExtractedRecipe-JSON");
+  });
+});

@@ -21,6 +21,7 @@ export type {
 export {
   workflows,
   searchSources,
+  extractRecipe,
   standardizeRecipe,
   buildIngredient,
   canonicalizeIngredient,
@@ -33,6 +34,8 @@ export type {
   SearchSourcesInput,
   SearchSourcesOptions,
   SearchSourcesOutcome,
+  ExtractRecipeInput,
+  ExtractRecipeOptions,
   StandardizeRecipeInput,
   StandardizeRecipeOptions,
   BuildIngredientInput,

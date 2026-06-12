@@ -1,5 +1,6 @@
 import type { PlannedWorkflow } from "./types";
 import { searchSourcesWorkflow } from "./searchSources";
+import { extractRecipeWorkflow } from "./extractRecipe";
 import { standardizeRecipeWorkflow } from "./standardizeRecipe";
 import { buildIngredientWorkflow } from "./buildIngredient";
 import { canonicalizeIngredientWorkflow } from "./canonicalizeIngredient";
@@ -16,6 +17,12 @@ export type {
   SearchSourcesOptions,
   SearchSourcesOutcome,
 } from "./searchSources";
+
+export { extractRecipe } from "./extractRecipe";
+export type {
+  ExtractRecipeInput,
+  ExtractRecipeOptions,
+} from "./extractRecipe";
 
 export { standardizeRecipe } from "./standardizeRecipe";
 export type {
@@ -55,6 +62,7 @@ export type {
 
 export const workflows: PlannedWorkflow[] = [
   searchSourcesWorkflow,
+  extractRecipeWorkflow,
   standardizeRecipeWorkflow,
   buildIngredientWorkflow,
   canonicalizeIngredientWorkflow,
