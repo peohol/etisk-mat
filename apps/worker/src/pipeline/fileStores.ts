@@ -1,0 +1,187 @@
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import {
+  Recipe,
+  RecipeCandidate,
+  RejectedCandidate,
+  type ProvenanceRun,
+} from "@etisk-mat/domain";
+import { validateOrThrow } from "@etisk-mat/validation";
+import type { RecipeDedupExistingRecipe } from "@etisk-mat/prompts";
+import type { PipelineStores } from "./steps";
+
+/**
+ * Fil-baserte porter for pipeline-CLI-en (ADR 0053): kandidatkøen bor som JSON-filer under
+ * `data/pipeline/` i repoet, slik at en Claude Code-Routine kan kjøre stegene og levere
+ * resultatet som en PR – uten database eller API-nøkkel. Supabase-stores kan erstatte disse
+ * senere uten å endre stegene (samme porter).
+ *
+ * Katalogstruktur under basiskatalogen:
+ *   inbox/      innkommende råkilder (JSON: sourceRecordId, sourceUrl, rawSourceContent, …)
+ *   candidates/ én JSON-fil per kandidat (RecipeCandidate, oppdateres ved hver statusendring)
+ *   rejected/   forkastningsarkivet (RejectedCandidate)
+ *   runs/       ProvenanceRun per modellsteg
+ *   work/<id>/  arbeidsfiler per kandidat (prompt-/svar-filer + validerte artefakter)
+ *   recipes/    importerte oppskriftsutkast (komposit med kilde-ingredienslinjer for dedup)
+ */
+
+export const PIPELINE_SUBDIRS = [
+  "inbox",
+  "candidates",
+  "rejected",
+  "runs",
+  "work",
+  "recipes",
+] as const;
+
+/** Maks antall sammenligningskandidater dedup-agenten får (lite korpus lenge; revurderes senere). */
+const MAX_COMPARABLE_RECIPES = 25;
+
+/** Importert oppskriftsutkast + kilde-ingredienslinjene (trengs som navnegrunnlag for dedup). */
+export interface ImportedRecipeFile {
+  recipe: Recipe;
+  sourceIngredientLines: string[];
+  candidateId: string;
+}
+
+function candidatePath(baseDir: string, id: string): string {
+  return path.join(baseDir, "candidates", `${id}.json`);
+}
+
+async function writeJson(filePath: string, value: unknown): Promise<void> {
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await writeFile(filePath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+}
+
+async function readJson(filePath: string): Promise<unknown> {
+  const text = await readFile(filePath, "utf8");
+  try {
+    return JSON.parse(text) as unknown;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`Ugyldig JSON i ${filePath}: ${message}`);
+  }
+}
+
+async function listJsonFiles(dir: string): Promise<string[]> {
+  try {
+    const entries = await readdir(dir);
+    return entries
+      .filter((entry) => entry.endsWith(".json"))
+      .sort()
+      .map((entry) => path.join(dir, entry));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+}
+
+export async function ensurePipelineDirs(baseDir: string): Promise<void> {
+  for (const sub of PIPELINE_SUBDIRS) {
+    await mkdir(path.join(baseDir, sub), { recursive: true });
+  }
+}
+
+export async function loadCandidate(baseDir: string, id: string): Promise<RecipeCandidate> {
+  return validateOrThrow(RecipeCandidate, await readJson(candidatePath(baseDir, id)), "RecipeCandidate");
+}
+
+export async function listCandidates(baseDir: string): Promise<RecipeCandidate[]> {
+  const files = await listJsonFiles(path.join(baseDir, "candidates"));
+  const candidates: RecipeCandidate[] = [];
+  for (const file of files) {
+    candidates.push(validateOrThrow(RecipeCandidate, await readJson(file), "RecipeCandidate"));
+  }
+  return candidates;
+}
+
+export async function saveRun(baseDir: string, run: ProvenanceRun): Promise<void> {
+  await writeJson(path.join(baseDir, "runs", `${run.id}.json`), run);
+}
+
+export async function saveImportedRecipe(
+  baseDir: string,
+  imported: ImportedRecipeFile,
+): Promise<void> {
+  validateOrThrow(Recipe, imported.recipe, "Recipe");
+  await writeJson(path.join(baseDir, "recipes", `${imported.recipe.id}.json`), imported);
+}
+
+export async function listImportedRecipes(baseDir: string): Promise<ImportedRecipeFile[]> {
+  const files = await listJsonFiles(path.join(baseDir, "recipes"));
+  const imported: ImportedRecipeFile[] = [];
+  for (const file of files) {
+    const raw = (await readJson(file)) as ImportedRecipeFile;
+    imported.push({
+      recipe: validateOrThrow(Recipe, raw.recipe, "Recipe"),
+      sourceIngredientLines: Array.isArray(raw.sourceIngredientLines)
+        ? raw.sourceIngredientLines.map(String)
+        : [],
+      candidateId: String(raw.candidateId ?? ""),
+    });
+  }
+  return imported;
+}
+
+export interface FilePipelineStoreOptions {
+  /** Kandidat-id som IKKE skal regnes som «sett før» i fingeravtrykk-oppslaget (kandidaten selv). */
+  excludeCandidateId?: string;
+  now?: () => Date;
+  createId?: () => string;
+}
+
+/** Lager fil-baserte porter for steg-funksjonene. */
+export function createFilePipelineStores(
+  baseDir: string,
+  options: FilePipelineStoreOptions = {},
+): PipelineStores {
+  return {
+    candidates: {
+      save: async (candidate) => {
+        await writeJson(candidatePath(baseDir, candidate.id), candidate);
+      },
+    },
+    rejected: {
+      existsByFingerprint: async (fingerprint) => {
+        for (const file of await listJsonFiles(path.join(baseDir, "rejected"))) {
+          const rejected = validateOrThrow(
+            RejectedCandidate,
+            await readJson(file),
+            "RejectedCandidate",
+          );
+          if (rejected.fingerprint === fingerprint) return true;
+        }
+        return false;
+      },
+      save: async (rejected) => {
+        await writeJson(path.join(baseDir, "rejected", `${rejected.id}.json`), rejected);
+      },
+    },
+    corpus: {
+      hasFingerprint: async (fingerprint) => {
+        for (const file of await listJsonFiles(path.join(baseDir, "candidates"))) {
+          const candidate = validateOrThrow(
+            RecipeCandidate,
+            await readJson(file),
+            "RecipeCandidate",
+          );
+          if (candidate.id === options.excludeCandidateId) continue;
+          if (candidate.fingerprint === fingerprint) return true;
+        }
+        return false;
+      },
+      findComparableRecipes: async (): Promise<RecipeDedupExistingRecipe[]> => {
+        // Lite korpus i lang tid: gi agenten hele listen (med tak) og la den dømme.
+        // Tittel-/ingrediensbasert forhåndsfiltrering innføres når korpuset vokser.
+        const imported = await listImportedRecipes(baseDir);
+        return imported.slice(0, MAX_COMPARABLE_RECIPES).map((entry) => ({
+          recipeId: entry.recipe.id,
+          title: entry.recipe.title,
+          ingredientNames: entry.sourceIngredientLines,
+        }));
+      },
+    },
+    ...(options.now ? { now: options.now } : {}),
+    ...(options.createId ? { createId: options.createId } : {}),
+  };
+}

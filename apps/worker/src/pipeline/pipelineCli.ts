@@ -1,0 +1,300 @@
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { z } from "zod";
+import { ExtractedRecipe, Recipe, normalizeTitleKey } from "@etisk-mat/domain";
+import { validateOrThrow } from "@etisk-mat/validation";
+import {
+  recipeDedupPrompt,
+  recipeExtractionPrompt,
+  recipeStandardizationPrompt,
+} from "@etisk-mat/prompts";
+import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
+import {
+  createFilePipelineStores,
+  ensurePipelineDirs,
+  listCandidates,
+  loadCandidate,
+  saveImportedRecipe,
+  saveRun,
+} from "./fileStores";
+import {
+  runDedupStep,
+  runExtractStep,
+  runPrefilterStep,
+  runStandardizeStep,
+  standardizeSourceDescription,
+  startCandidate,
+  type StepResult,
+} from "./steps";
+
+/**
+ * CLI-kjernen for den Routine-kjørbare import-pipelinen (ADR 0053).
+ *
+ * Fil-håndtrykket: `start` skriver den EKSAKTE versjonerte prompten til en fil; Claude Code
+ * (Routinen, på abonnement – ingen API-nøkkel) skriver svaret til en svar-fil; `submit` mater
+ * svaret gjennom det ordinære steget via en ekko-`ModelClient`, slik at validering, låser,
+ * statusmaskin og `ProvenanceRun` er NØYAKTIG som med en direkte API-klient. Ugyldige svar gir
+ * `halted` med valideringsfeil – da rettes svar-filen og `submit` kjøres på nytt (statusen står
+ * urørt, så det er trygt).
+ */
+
+export const INBOX_ITEM_SCHEMA = z.object({
+  /** Godkjent kilde (ADR 0051: approved + full + recipe i kilderegisteret). */
+  sourceRecordId: z.string().min(1),
+  sourceUrl: z.string().url(),
+  sourceTitle: z.string().min(1).optional(),
+  /** Råinnhold (tekst/HTML) fra kildesiden. */
+  rawSourceContent: z.string().min(1),
+});
+export type InboxItem = z.infer<typeof INBOX_ITEM_SCHEMA>;
+
+export type SubmitStep = "extract" | "standardize" | "dedup";
+
+export interface CliResult {
+  /** Menneskelesbar oppsummering (skrives til stdout). */
+  message: string;
+  /** false = forventet stopp (ugyldig svar / usikker dedup) som krever retting + nytt forsøk. */
+  ok: boolean;
+}
+
+interface CliIo {
+  now?: () => Date;
+  createId?: () => string;
+  /** Modellnavnet som spores i provenance for Routine-leverte svar. */
+  modelName?: string;
+}
+
+function workDir(baseDir: string, candidateId: string): string {
+  return path.join(baseDir, "work", candidateId);
+}
+
+function workPath(baseDir: string, candidateId: string, file: string): string {
+  return path.join(workDir(baseDir, candidateId), file);
+}
+
+async function writeText(filePath: string, text: string): Promise<void> {
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await writeFile(filePath, text.endsWith("\n") ? text : `${text}\n`, "utf8");
+}
+
+/** Ekko-klient: «modellen» er svar-filen Routinen skrev. Spores ærlig i provenance. */
+function echoClient(responseText: string, modelName: string): ModelClient {
+  return createStubModelClient(() => responseText, {
+    provider: "anthropic",
+    name: modelName,
+  });
+}
+
+function nextInstruction(baseDir: string, candidateId: string, step: SubmitStep): string {
+  const prompts: Record<SubmitStep, string> = {
+    extract: "extract.prompt.md",
+    standardize: "standardize.prompt.md",
+    dedup: "dedup.prompt.md",
+  };
+  const prompt = workPath(baseDir, candidateId, prompts[step]);
+  const response = workPath(baseDir, candidateId, `${step}.response.json`);
+  return [
+    `NESTE: les ${prompt}`,
+    `svar med KUN JSON i ${response}`,
+    `og kjør: pnpm pipeline submit --candidate ${candidateId} --step ${step}`,
+  ].join("\n  ");
+}
+
+function describeHalt(result: StepResult<unknown>): string {
+  const validationErrors = result.run?.outputs[0]?.validationErrors ?? [];
+  const detail = validationErrors.length
+    ? `Valideringsfeil:\n${validationErrors.join("\n").slice(0, 3000)}`
+    : (result.candidate.lastError ?? "Ukjent feil.");
+  return [
+    `STOPPET (status uendret: ${result.candidate.status}).`,
+    detail,
+    "Rett svar-filen og kjør samme submit-kommando på nytt.",
+  ].join("\n");
+}
+
+/** `pipeline start --inbox <fil>`: kandidat + forfilter + ekstraksjons-prompt. */
+export async function handleStart(
+  inboxFileName: string,
+  baseDir: string,
+  io: CliIo = {},
+): Promise<CliResult> {
+  await ensurePipelineDirs(baseDir);
+  const inboxPath = path.join(baseDir, "inbox", inboxFileName);
+  const item = INBOX_ITEM_SCHEMA.parse(JSON.parse(await readFile(inboxPath, "utf8")));
+
+  const stores = createFilePipelineStores(baseDir, { now: io.now, createId: io.createId });
+  const candidate = await startCandidate(item, stores);
+
+  // Arkiver innboks-elementet i arbeidsmappa og fjern originalen (hindrer dobbel start).
+  await writeText(
+    workPath(baseDir, candidate.id, "inbox.json"),
+    JSON.stringify(item, null, 2),
+  );
+  await writeText(workPath(baseDir, candidate.id, "source.txt"), item.rawSourceContent);
+  await rm(inboxPath);
+
+  const prefilterStores = createFilePipelineStores(baseDir, {
+    excludeCandidateId: candidate.id,
+    now: io.now,
+    createId: io.createId,
+  });
+  const prefilter = await runPrefilterStep(candidate, prefilterStores);
+  if (prefilter.outcome === "rejected") {
+    return {
+      ok: true,
+      message: `FORKASTET i forfilteret (kjent kildeside): ${candidate.fingerprint}. Kandidat ${candidate.id} er arkivert.`,
+    };
+  }
+
+  await writeText(
+    workPath(baseDir, candidate.id, "extract.prompt.md"),
+    recipeExtractionPrompt({
+      rawSourceContent: item.rawSourceContent,
+      sourceUrl: item.sourceUrl,
+    }),
+  );
+  return {
+    ok: true,
+    message: `Kandidat ${candidate.id} opprettet (${prefilter.candidate.status}).\n  ${nextInstruction(baseDir, candidate.id, "extract")}`,
+  };
+}
+
+/** `pipeline submit --candidate <id> --step <extract|standardize|dedup>`. */
+export async function handleSubmit(
+  candidateId: string,
+  step: SubmitStep,
+  baseDir: string,
+  io: CliIo = {},
+): Promise<CliResult> {
+  const expectedStatus: Record<SubmitStep, string> = {
+    extract: "prefiltered",
+    standardize: "extracted",
+    dedup: "parsed",
+  };
+  const candidate = await loadCandidate(baseDir, candidateId);
+  if (candidate.status !== expectedStatus[step]) {
+    return {
+      ok: false,
+      message: `Kandidaten har status «${candidate.status}», men steget «${step}» krever «${expectedStatus[step]}». Kjør «pnpm pipeline status» for å se neste handling.`,
+    };
+  }
+
+  const responseText = await readFile(
+    workPath(baseDir, candidateId, `${step}.response.json`),
+    "utf8",
+  );
+  const client = echoClient(responseText, io.modelName ?? process.env.PIPELINE_MODEL_NAME ?? "claude-code-routine");
+  const stores = createFilePipelineStores(baseDir, {
+    excludeCandidateId: candidateId,
+    now: io.now,
+    createId: io.createId,
+  });
+
+  if (step === "extract") {
+    const rawSourceContent = await readFile(workPath(baseDir, candidateId, "source.txt"), "utf8");
+    const result = await runExtractStep(candidate, rawSourceContent, client, stores);
+    if (result.run) await saveRun(baseDir, result.run);
+    if (result.outcome !== "advanced" || !result.data) {
+      return { ok: false, message: describeHalt(result) };
+    }
+    await writeText(
+      workPath(baseDir, candidateId, "extract.json"),
+      JSON.stringify(result.data, null, 2),
+    );
+    await writeText(
+      workPath(baseDir, candidateId, "standardize.prompt.md"),
+      recipeStandardizationPrompt({
+        rawRecipeText: JSON.stringify(result.data),
+        sourceDescription: standardizeSourceDescription(result.candidate),
+      }),
+    );
+    return {
+      ok: true,
+      message: `Ekstraksjon godkjent («${result.data.title}», ${result.data.ingredientLines.length} ingredienslinjer).\n  ${nextInstruction(baseDir, candidateId, "standardize")}`,
+    };
+  }
+
+  const extract = validateOrThrow(
+    ExtractedRecipe,
+    JSON.parse(await readFile(workPath(baseDir, candidateId, "extract.json"), "utf8")),
+    "ExtractedRecipe",
+  );
+
+  if (step === "standardize") {
+    const result = await runStandardizeStep(candidate, extract, client, stores);
+    if (result.run) await saveRun(baseDir, result.run);
+    if (result.outcome !== "advanced" || !result.data) {
+      return { ok: false, message: describeHalt(result) };
+    }
+    await writeText(
+      workPath(baseDir, candidateId, "recipe.json"),
+      JSON.stringify(result.data, null, 2),
+    );
+    // Dedup-prompten bygges på nytt i submit-steget (korpuset kan ha endret seg); denne fila er
+    // arbeidsgrunnlaget Routinen svarer på.
+    const comparable = await stores.corpus.findComparableRecipes(
+      normalizeTitleKey(result.data.title),
+      extract.ingredientLines,
+    );
+    await writeText(
+      workPath(baseDir, candidateId, "dedup.prompt.md"),
+      recipeDedupPrompt({
+        candidateTitle: result.data.title,
+        candidateIngredientNames: extract.ingredientLines,
+        existing: comparable,
+      }),
+    );
+    return {
+      ok: true,
+      message: `Standardisering godkjent («${result.data.title}»).\n  ${nextInstruction(baseDir, candidateId, "dedup")}`,
+    };
+  }
+
+  const recipe = validateOrThrow(
+    Recipe,
+    JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
+    "Recipe",
+  );
+  const result = await runDedupStep(candidate, { extract, recipe }, client, stores);
+  if (result.run) await saveRun(baseDir, result.run);
+  if (result.outcome === "rejected") {
+    return {
+      ok: true,
+      message: `FORKASTET som semantisk duplikat av ${result.data?.duplicateOfRecipeId ?? "?"}. Arkivert; kilden vurderes ikke på nytt.`,
+    };
+  }
+  if (result.outcome !== "advanced") {
+    return { ok: false, message: describeHalt(result) };
+  }
+  await saveImportedRecipe(baseDir, {
+    recipe,
+    sourceIngredientLines: extract.ingredientLines,
+    candidateId,
+  });
+  return {
+    ok: true,
+    message: `IMPORTERT: «${recipe.title}» (kandidat ${candidateId}, status ${result.candidate.status}). Utkastet ligger i data/pipeline/recipes/${recipe.id}.json og venter på vurderingshalvdelen.`,
+  };
+}
+
+/** `pipeline status`: oversikt + neste handling per kandidat. */
+export async function handleStatus(baseDir: string): Promise<CliResult> {
+  await ensurePipelineDirs(baseDir);
+  const candidates = await listCandidates(baseDir);
+  if (candidates.length === 0) {
+    return { ok: true, message: "Ingen kandidater. Legg en JSON-fil i data/pipeline/inbox/ og kjør «pnpm pipeline start --inbox <filnavn>»." };
+  }
+  const nextBy: Record<string, string> = {
+    prefiltered: "svar på extract.prompt.md → submit --step extract",
+    extracted: "svar på standardize.prompt.md → submit --step standardize",
+    parsed: "svar på dedup.prompt.md → submit --step dedup",
+    deduped: "venter på vurderingshalvdelen (neste byggesteg)",
+    rejected: "-",
+  };
+  const lines = candidates.map((candidate) => {
+    const next = nextBy[candidate.status] ?? "-";
+    const error = candidate.lastError ? ` [lastError: ${candidate.lastError.slice(0, 120)}]` : "";
+    return `- ${candidate.id} | ${candidate.status} | ${candidate.sourceUrl}${error}\n    neste: ${next}`;
+  });
+  return { ok: true, message: ["Kandidater:", ...lines].join("\n") };
+}

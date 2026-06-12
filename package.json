@@ -18,7 +18,8 @@
     "seed:matvaretabellen:test": "pnpm --filter @etisk-mat/repository run seed:matvaretabellen",
     "seed:example-recipes": "pnpm --filter @etisk-mat/repository run seed:example-recipes",
     "migrate:supabase:development": "pnpm --filter @etisk-mat/repository run migrate:supabase:development",
-    "agent:smoke": "pnpm --filter @etisk-mat/worker run agent:smoke"
+    "agent:smoke": "pnpm --filter @etisk-mat/worker run agent:smoke",
+    "pipeline": "pnpm --filter @etisk-mat/worker run pipeline"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
