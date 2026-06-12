@@ -6,15 +6,42 @@
  * Rene strengoperasjoner – ingen avhengigheter, trygt i alle miljøer.
  */
 
+/** Sporingsparametre som strippes fra URL-nøkkelen (utm*-prefiks + kjente enkeltnavn). */
+const TRACKING_PARAM_PREFIX = /^(utm|_ga|_gl)/i;
+const TRACKING_PARAMS = new Set([
+  "fbclid",
+  "gclid",
+  "dclid",
+  "msclkid",
+  "mc_cid",
+  "mc_eid",
+  "igshid",
+  "ref",
+  "ref_src",
+]);
+
 /**
- * Normalisert URL-nøkkel: små bokstaver, uten protokoll/www/query/fragment/avsluttende skråstrek.
- * Eksakt treff betyr «samme kildeside» → forkastes i forfilteret (duplicate_prefilter).
+ * Normalisert URL-nøkkel: små bokstaver, uten protokoll/www/fragment/avsluttende skråstrek.
+ * Query-parametre BEHOLDES (sortert deterministisk) fordi noen kilder identifiserer oppskriften
+ * via query (f.eks. `/oppskrift?id=123`); kun kjente sporingsparametre strippes. Eksakt treff
+ * betyr «samme kildeside» → forkastes i forfilteret (duplicate_prefilter).
  */
 export function normalizeSourceUrlKey(sourceUrl: string): string {
   const url = new URL(sourceUrl);
   const host = url.hostname.toLowerCase().replace(/^www\./, "");
   const path = url.pathname.replace(/\/+$/, "").toLowerCase();
-  return `url:${host}${path}`;
+  const params = [...url.searchParams.entries()]
+    .filter(
+      ([key]) => !TRACKING_PARAM_PREFIX.test(key) && !TRACKING_PARAMS.has(key.toLowerCase()),
+    )
+    .map(([key, value]) => [key.toLowerCase(), value] as const)
+    // Deterministisk, locale-uavhengig sortering på nøkkel, så verdi.
+    .sort(([aKey, aValue], [bKey, bValue]) =>
+      aKey < bKey ? -1 : aKey > bKey ? 1 : aValue < bValue ? -1 : aValue > bValue ? 1 : 0,
+    )
+    .map(([key, value]) => `${key}=${value}`)
+    .join("&");
+  return params ? `url:${host}${path}?${params}` : `url:${host}${path}`;
 }
 
 /**

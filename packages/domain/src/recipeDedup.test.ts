@@ -17,6 +17,26 @@ describe("candidateFingerprint", () => {
     );
   });
 
+  it("beholder identifiserende query-parametre (Codex P2: /oppskrift?id=123 ≠ ?id=456)", () => {
+    expect(normalizeSourceUrlKey("https://example.com/oppskrift?id=123")).not.toBe(
+      normalizeSourceUrlKey("https://example.com/oppskrift?id=456"),
+    );
+    expect(normalizeSourceUrlKey("https://example.com/oppskrift?id=123")).toBe(
+      "url:example.com/oppskrift?id=123",
+    );
+  });
+
+  it("stripper kun sporingsparametre og normaliserer parameterrekkefølgen", () => {
+    expect(
+      normalizeSourceUrlKey(
+        "https://example.com/oppskrift?utm_source=nyhetsbrev&id=123&fbclid=xyz",
+      ),
+    ).toBe("url:example.com/oppskrift?id=123");
+    expect(normalizeSourceUrlKey("https://example.com/sok?b=2&a=1")).toBe(
+      normalizeSourceUrlKey("https://example.com/sok?a=1&b=2"),
+    );
+  });
+
   it("normaliserer titler (tegnsetting, store bokstaver, æøå beholdes)", () => {
     expect(normalizeTitleKey("  Linsegryte – med gulrot!  ")).toBe(
       "tittel:linsegryte med gulrot",
