@@ -20,6 +20,24 @@ const TS = "2026-06-08T00:00:00.000Z";
 
 const rawSourceRecords = [
   {
+    id: "src-etisk-mat-egne-oppskrifter",
+    title: "Etisk Mat – egne oppskrifter",
+    sourceType: "manual_entry",
+    publisher: "Etisk Mat (repo-eier)",
+    url: "https://www.etiskmat.no/egne-oppskrifter",
+    license: "Eget originalinnhold – full opphavsrett og publiseringsrett.",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["recipe"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "unknown",
+    notes:
+      "Repo-eiers egne originaloppskrifter, registrert manuelt i pipeline-innboksen. Menneskelig godkjent av repo-eier 2026-06-12 KUN for recipe (ADR 0051-gaten: approved + full + recipe). Se docs/source-policy/reviews/etisk-mat-egne-oppskrifter.md.",
+    createdAt: "2026-06-12T00:00:00.000Z",
+    updatedAt: "2026-06-12T00:00:00.000Z",
+  },
+  {
     id: "src-matvaretabellen",
     title: "Matvaretabellen",
     sourceType: "database",
@@ -384,6 +402,7 @@ export const sourceRecords: SourceRecord[] = rawSourceRecords.map((raw) => Sourc
 
 /** Reelle, menneskelig godkjente kilder (id-er). Test-only-fixtures er holdt utenfor. */
 export const APPROVED_REAL_SOURCE_IDS = [
+  "src-etisk-mat-egne-oppskrifter",
   "src-matvaretabellen",
   "src-poore-nemecek-2018",
   "src-veterinaerinstituttet-fiskehelse",
@@ -436,6 +455,24 @@ const RIGHTS_CHECKLIST = [
 ];
 
 export const sourceAssessments: SourceAssessment[] = [
+  {
+    sourceRecordId: "src-etisk-mat-egne-oppskrifter",
+    geographicRelevance: "Norge",
+    relevantDimensions: ["recipe"],
+    licenseNotes:
+      "Repo-eiers eget originalinnhold – full opphavsrett og publiseringsrett. Godkjent av repo-eier 2026-06-12.",
+    qualityNotes:
+      "Førstehånds originaloppskrifter levert manuelt til pipeline-innboksen; ingen tredjepartskilde.",
+    caveats: [
+      "Godkjenningen gjelder bare recipe-dimensjonen.",
+      "Faktapåstander (næring, miljø, dyrevelferd) skal belegges av fagagentene mot egne godkjente kilder.",
+    ],
+    confidence: 0.95,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-12T00:00:00.000Z",
+    nextReviewDueAt: "2027-06-01",
+    reviewDoc: "docs/source-policy/reviews/etisk-mat-egne-oppskrifter.md",
+  },
   {
     sourceRecordId: "src-matvaretabellen",
     geographicRelevance: "Norge",
