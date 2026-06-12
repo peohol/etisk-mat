@@ -15,7 +15,7 @@ Vi bygger grunnmur før produkt. Hold endringer små, ryddige og utvidbare.
 ## Ikke-forhandlelige prinsipper
 
 1. **Provenance:** Ingen oppskrift eller ingrediensvurdering publiseres uten kilde (`SourceMetadata`). Publisering styres av `status` (`draft`/`needs_review`/`published`); `published` krever kilde og kan ikke være eksempeldata (håndheves i domeneskjemaet).
-2. **Ingen fri crawling:** Ikke hent data fra tilfeldige nettsider. Kun godkjente kilder (se `docs/source-policy/`).
+2. **Ingen fri crawling:** Ikke hent data fra tilfeldige nettsider. Kun kilder/domener godkjent i kilderegisteret (se `docs/source-policy/`; for oppskrifts-crawling gjelder ADR 0051).
 3. **Validering:** All agent-output valideres mot et eksplisitt Zod-skjema (`packages/domain`) før lagring. Bruk `packages/validation`.
 4. **Versjonerte formler:** Alle skåringsformler er versjonerte (se `packages/scoring/src/versions.ts`).
 5. **Confidence:** Alle vurderinger har et confidence-/usikkerhetstall i `[0, 1]`. Sett det etter rubrikken i `docs/scoring/principles.md` (kildekvalitet × dekning × samsvar).
@@ -29,7 +29,9 @@ Vi bygger grunnmur før produkt. Hold endringer små, ryddige og utvidbare.
 - Eksterne tjenester kobles til kun etter eksplisitt repo-eier-beslutning. I bruk: Supabase
   (dev-prosjekt, ADR 0047) og Anthropic som modellleverandør for agent-laget (ADR 0050;
   `claude-opus-4-8`, nøkkel kun via env/GitHub-secrets). Inngest er fortsatt ikke koblet til.
-- **Ikke** scrape eller crawle noe.
+- Crawling KUN fra domener godkjent for `recipe` i kilderegisteret, etter reglene i ADR 0051
+  (robots.txt respekteres, identifiserende User-Agent, rate limits, ingen systematisk tømming av
+  enkeltdomener, kun strukturerte fakta – aldri prosa/bilder). All annen scraping er fortsatt forbudt.
 - **Ikke** presenter reelle helse-, miljø- eller etikkpåstander uten kilde. Alle skårer i v1 er eksempeldata og skal merkes tydelig (`isExampleData: true`).
 
 ## Repo-struktur

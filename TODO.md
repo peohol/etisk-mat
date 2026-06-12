@@ -75,6 +75,18 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Agentpipeline-design vedtatt + kildepolicy-forslag (ADR 0051/0052):** repo-eiers rolleskisse
+      (crawler → dedup → ekstraksjon → standardisering → parsing → kanonisering → fagagenter →
+      skåring → forkastning → forklaring → utstyr → kontroll/publisering → oppdatering) revidert og
+      vedtatt som statusmaskin i ADR 0052: hvert steg er eneste eier av sin statusovergang, én
+      `ProvenanceRun` per steg, KI kun der det trengs skjønn (skåring, forkastningsterskel,
+      publisering og crawling er deterministisk kode), beholder-regelsett R1–R9 for utstyrsagenten,
+      og opptrappingsplan til 100 % automatikk (manuell publisering i fase A). ADR 0051 ble
+      VEDTATT av repo-eier samme dag: crawling kun fra domener godkjent i kilderegisteret med
+      `approved` + `allowedUse: full` + `recipe`-dimensjon (Codex-P2: full-kravet speiler
+      bevis-gaten); robots/vilkår/databasevern-regler, attribusjon, advokatsjekk før stor skala.
+      CLAUDE.md presisert og `docs/source-policy/recipe-crawling-policy.md` opprettet. Byggeplan:
+      se «Agentpipeline (ADR 0052)» under Neste anbefalte oppgaver.
 - [x] **Anthropic-adapter for agent-laget (ADR 0050):** repo-eier valgte Anthropic som
       modellleverandør med `claude-opus-4-8` som standardmodell. Tynn adapter
       `createAnthropicModelClient` i `apps/worker` (offisiell SDK, adaptiv tenking, maks 16k
@@ -639,6 +651,26 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       tilgjengelighetsskårer når metodikk/terskler finnes.
 - [x] Confidence fra dekning/kvalitet på bevis – innført i `health@0.1.0` (dekning × snitt av
       `EvidenceItem.confidence`); mønsteret skal gjenbrukes i øvrige formler.
+
+### Agentpipeline (ADR 0052)
+- [x] **ADR 0051 vedtatt** (repo-eier 2026-06-12): crawling kun fra domener med `approved` +
+      `allowedUse: full` + `recipe`-dimensjon. CLAUDE.md presisert; policy-dokument
+      `docs/source-policy/recipe-crawling-policy.md` opprettet.
+- [ ] Domeneutvidelser: `RecipeCandidate` + status-vokabular, `RecipeIngredient`-felter
+      (form/tilstand, valgfrihet, garnityr), `rejected_candidates`-arkiv (med formelversjon),
+      `MIN_ETHICS_SCORE` (10/100).
+- [ ] Stilguide for standardisering (docs) + prompt-splitt: ny `recipe-extraction` (kildespråk,
+      kun felter, ingen prosa) separat fra `recipe-standardization`.
+- [ ] `recipe-dedup`-prompt (semantisk «samme rett?», lav terskel for forkastning) + deterministisk
+      forfilter (URL-/tittel-fingeravtrykk).
+- [ ] Fagagent-instanser (ernæring/miljø/dyrevelferd) på `evidence-gathering`-prompten;
+      dimensjonsavgrensede kilder håndheves av eksisterende `assessEvidenceSourceApproval`.
+- [ ] Utstyrsregler R1–R9 inn i `guided-step-generation` (ny promptversjon).
+- [ ] Orkestrator: statusmaskin i `apps/worker` (batch-kjørbar via Routine/Actions/CLI) +
+      `recipe_candidates`-migrasjon.
+- [ ] Crawler/henter (deterministisk kode: robots-bevisst, identifiserende User-Agent, rate limits,
+      tak per domene, snapshot + fingeravtrykk). ADR 0051 er vedtatt; hvert domene må likevel
+      godkjennes enkeltvis (`approved` + `full` + `recipe`) før første henting.
 
 ### Plattform
 - [ ] Koble til Supabase/Postgres (env via `.env`, aldri i repo) – se Fase 8B.
