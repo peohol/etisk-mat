@@ -1,0 +1,86 @@
+{
+  "title": "Lasagne",
+  "language": "nb",
+  "ingredientLines": [
+    "1 pakke vegansk kjøttdeig",
+    "1 løk",
+    "2 hvitløksfedd",
+    "1 gulrot",
+    "400 g hermetiske tomater",
+    "2 ss tomatpuré",
+    "4 ss misopaste",
+    "2 dl vann",
+    "Masse basilikum",
+    "Salt etter behov",
+    "½ teskje pepper",
+    "Olivenolje til steking",
+    "2 ss smør",
+    "3 ss hvetemel",
+    "6 dl melk",
+    "5 ss revet parmesan",
+    "1 ts salt",
+    "0.5 ts pepper",
+    "0.5 ts muskattnøtt",
+    "lasagneplater",
+    "revet ost"
+  ],
+  "ingredientSections": [
+    {
+      "name": "Tomatsaus",
+      "lines": [
+        "1 pakke vegansk kjøttdeig",
+        "1 løk",
+        "2 hvitløksfedd",
+        "1 gulrot",
+        "400 g hermetiske tomater",
+        "2 ss tomatpuré",
+        "4 ss misopaste",
+        "2 dl vann",
+        "Masse basilikum",
+        "Salt etter behov",
+        "½ teskje pepper",
+        "Olivenolje til steking"
+      ]
+    },
+    {
+      "name": "Hvit saus",
+      "lines": [
+        "2 ss smør",
+        "3 ss hvetemel",
+        "6 dl melk",
+        "5 ss revet parmesan",
+        "1 ts salt",
+        "0.5 ts pepper",
+        "0.5 ts muskattnøtt"
+      ]
+    },
+    {
+      "name": "Avsluttende tilbereding",
+      "lines": [
+        "lasagneplater",
+        "revet ost"
+      ]
+    }
+  ],
+  "steps": [
+    "Sett ovnen på 225 °C.",
+    "Hakk løk og hvitløk. Riv gulrot.",
+    "Stek “kjøttdeig” for seg selv i litt olivenolje, og overfør til en beholder.",
+    "Stek løken i olivenolje. Fortsett å steke til den har fått mye farge, ca. 5 minutter.",
+    "Tilsett hvitløken og stek i et minutt til.",
+    "Tilsett tomatpuréen og stek i et minutt til.",
+    "Tilsett resten. La alt småkoke i 10 minutter, til den begynner å tykne.",
+    "Riv parmesanost og muskattnøtt, og mal pepper. Smelt smør og rør inn mel. Ikke la det brunes.",
+    "Tilsett en liten mengde melk under omrøring og rør til det blir en jevn paste.",
+    "Tilsett ⅓ av den resterende melken og rør til konsistensen blir jevn.",
+    "Tilsett resten av melken, og rør til sausen tykner og begynner å boble.",
+    "Tilsett ost og krydder.",
+    "Start og slutt med et lag hvit saus.",
+    "Legg på lasagneplater, rød saus, hvit saus, lasgneplater osv.",
+    "Dryss ost oppå det siste laget med hvit saus.",
+    "Stek i 25 minutter, midt i ovnen på over- og undervarme.",
+    "La kjøle seg ned i 20 minutter før servering."
+  ],
+  "servings": 4,
+  "sourceUrl": "https://www.etiskmat.no/egne-oppskrifter/lasagne"
+}

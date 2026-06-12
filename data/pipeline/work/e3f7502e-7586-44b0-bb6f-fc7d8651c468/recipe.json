@@ -1,0 +1,223 @@
+{
+  "id": "recipe-lasagne-etisk-mat",
+  "title": "Lasagne",
+  "slug": "lasagne",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-vegansk-kjottdeig",
+      "unspecifiedQuantity": true,
+      "note": "1 pakke",
+      "section": "Tomatsaus",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "section": "Tomatsaus",
+      "optional": false,
+      "form": "finhakket"
+    },
+    {
+      "ingredientId": "ing-hvitloksfedd",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "note": "fedd",
+      "section": "Tomatsaus",
+      "optional": false,
+      "form": "finhakket"
+    },
+    {
+      "ingredientId": "ing-gulrot",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "section": "Tomatsaus",
+      "optional": false,
+      "form": "revet"
+    },
+    {
+      "ingredientId": "ing-hermetiske-tomater",
+      "displayQuantity": 400,
+      "displayUnit": "g",
+      "canonicalQuantity": 400,
+      "canonicalUnit": "g",
+      "section": "Tomatsaus",
+      "optional": false,
+      "condition": "hermetisert"
+    },
+    {
+      "ingredientId": "ing-tomatpure",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "section": "Tomatsaus",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-misopaste",
+      "displayQuantity": 4,
+      "displayUnit": "ss",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "ml",
+      "section": "Tomatsaus",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-vann",
+      "displayQuantity": 200,
+      "displayUnit": "ml",
+      "canonicalQuantity": 200,
+      "canonicalUnit": "ml",
+      "section": "Tomatsaus",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-basilikum",
+      "unspecifiedQuantity": true,
+      "note": "masse",
+      "section": "Tomatsaus",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter behov",
+      "section": "Tomatsaus",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "section": "Tomatsaus",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "unspecifiedQuantity": true,
+      "note": "til steking",
+      "section": "Tomatsaus",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-smor",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "section": "Hvit saus",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-hvetemel",
+      "displayQuantity": 3,
+      "displayUnit": "ss",
+      "canonicalQuantity": 45,
+      "canonicalUnit": "ml",
+      "section": "Hvit saus",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-melk",
+      "displayQuantity": 600,
+      "displayUnit": "ml",
+      "canonicalQuantity": 600,
+      "canonicalUnit": "ml",
+      "section": "Hvit saus",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-revet-parmesan",
+      "displayQuantity": 5,
+      "displayUnit": "ss",
+      "canonicalQuantity": 75,
+      "canonicalUnit": "ml",
+      "section": "Hvit saus",
+      "optional": false,
+      "form": "revet"
+    },
+    {
+      "ingredientId": "ing-salt",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "section": "Hvit saus",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "section": "Hvit saus",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-muskatnott",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "section": "Hvit saus",
+      "optional": false,
+      "form": "revet"
+    },
+    {
+      "ingredientId": "ing-lasagneplater",
+      "unspecifiedQuantity": true,
+      "note": "etter formstørrelse",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-revet-ost",
+      "unspecifiedQuantity": true,
+      "note": "til dryssing",
+      "optional": false,
+      "form": "revet"
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [],
+  "cookingSteps": [],
+  "steps": [
+    "Forvarm ovnen til 225 °C.",
+    "Hakk løken og hvitløken fint, og riv gulroten.",
+    "Brun den veganske kjøttdeigen i litt olivenolje, og sett den til side.",
+    "Surr løken i olivenolje til den er gyllen, omtrent 5 minutter.",
+    "Tilsett hvitløken og surr ett minutt til.",
+    "Rør inn tomatpuréen og surr ett minutt.",
+    "Ha i kjøttdeigen, hermetiske tomater, misopaste, vann og basilikum, og smak til med salt og pepper.",
+    "La tomatsausen småkoke i 10 minutter til den tykner.",
+    "Smelt smøret til hvit saus og rør inn hvetemelet uten å la det bli brunt.",
+    "Spe med litt melk om gangen under omrøring til sausen er jevn.",
+    "Kok opp til sausen tykner og begynner å boble.",
+    "Rør inn revet parmesan, salt, pepper og revet muskatnøtt.",
+    "Smør et tynt lag hvit saus i bunnen av en ildfast form.",
+    "Legg på lasagneplater, så tomatsaus og hvit saus, og gjenta lagene til formen er full.",
+    "Avslutt med et lag hvit saus og dryss revet ost over.",
+    "Stek lasagnen midt i ovnen på over- og undervarme i 25 minutter.",
+    "La lasagnen hvile i 20 minutter før servering."
+  ],
+  "source": {
+    "id": "srcmeta-lasagne-etisk-mat",
+    "sourceRecordId": "src-etisk-mat-egne-oppskrifter",
+    "sourceType": "other",
+    "title": "Lasagne",
+    "url": "https://www.etiskmat.no/egne-oppskrifter/lasagne",
+    "retrievedAt": "2026-06-12T00:00:00.000Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "unknown"
+  },
+  "scores": [],
+  "tags": [],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-06-12T00:00:00.000Z",
+  "updatedAt": "2026-06-12T00:00:00.000Z"
+}
