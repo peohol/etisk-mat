@@ -590,6 +590,12 @@ export async function runCanonicalizeStep(
         canonicalName: decision.proposedNameNb,
         slug: decision.recipeIngredientId.replace(/^ing-/, ""),
         category: decision.categories[0],
+        // Forbehold fra kanoniseringen skal REISE MED utkastet (Codex-review, PR #149): senere
+        // steg (fagagenter, skeptiker, publiseringsgate) og mennesker skal se dem uten å måtte
+        // grave i runs-/svar-artefaktene.
+        ...(decision.reviewFlags.length > 0
+          ? { description: `Kanoniseringsforbehold: ${decision.reviewFlags.join("; ")}.` }
+          : {}),
         evidenceIds: [],
         status: "draft",
         isExampleData: false,

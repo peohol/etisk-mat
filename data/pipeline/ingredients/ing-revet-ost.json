@@ -3,6 +3,7 @@
   "canonicalName": "Revet ost",
   "slug": "revet-ost",
   "category": "meieri",
+  "description": "Kanoniseringsforbehold: uspesifisert osttype i kilden.",
   "evidenceIds": [],
   "status": "draft",
   "isExampleData": false,
