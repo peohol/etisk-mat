@@ -9,6 +9,8 @@ hver import før den går videre (fase A, ADR 0052).
 - Innboks-elementer i `data/pipeline/inbox/` (JSON, se format under). I fase A legger du dem inn
   selv (manuelt eller via en økt); crawleren overtar senere (ADR 0051 – kun godkjente domener).
 - Kilden MÅ være godkjent for `recipe` i kilderegisteret (`approved` + `allowedUse: full`).
+  Dette håndheves deterministisk av `pipeline start` (ADR 0055): ikke-godkjente kilder avvises
+  før noe arbeid gjøres, og innboks-fila ligger urørt igjen.
 
 Innboks-format (`data/pipeline/inbox/<navn>.json`):
 
@@ -77,6 +79,9 @@ REGLER (ufravikelige):
 - `submit` mater svar-filen gjennom de ordinære workflow-stegene via en ekko-`ModelClient` –
   samme Zod-validering, samme provenance-/kilde-låser, samme statusmaskin som med en direkte
   API-klient (ADR 0050-adapteren). `modelRef` spores som `anthropic/claude-code-routine`.
+- `source`-blokken (og `createdAt`/`updatedAt`) i det standardiserte utkastet settes
+  DETERMINISTISK av pipelinen fra kandidaten + kilderegisteret (ADR 0055) – agenten skal
+  utelate dem i svaret, og eventuelle agent-leverte verdier overstyres uansett.
 - Alle statusendringer, `ProvenanceRun`-er og forkastninger ligger som JSON i `data/pipeline/`
   og kommer med i PR-en – det er hele beslutningsgrunnlaget ditt i review.
 

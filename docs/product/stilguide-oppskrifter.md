@@ -6,7 +6,7 @@ Standardiseringsagenten (ADR 0052 steg 5) omskriver alle oppskrifter til denne s
 Endringer gjøres i konstanten og skal alltid følges av versjonsbump på
 `recipe-standardization` i `packages/prompts/src/versions.ts`.
 
-## Reglene (v0.5.0)
+## Reglene (v0.6.0 – uendret regelsett; 0.6.0 gjelder deterministisk provenance, ADR 0055)
 
 1. **Norsk bokmål, du-form med imperativ.** «Hakk løken», ikke «Løken hakkes». Konsistent
    tiltaleform gjør trinnene korte og entydige – og lette å lese opp i matlagingsmodusen.

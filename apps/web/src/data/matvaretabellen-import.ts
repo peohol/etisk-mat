@@ -23,7 +23,7 @@ import {
   estimateRecipeNutrientsPerServing,
   type NutrientUnit,
 } from "@etisk-mat/scoring";
-import { sourceAssessments, sourceRecords } from "./sources";
+import { sourceAssessments, sourceRecords } from "@etisk-mat/sources";
 
 const HAVREGRYN_ID = "ing-mvt-havregryn";
 const TS = "2026-06-08T00:00:00.000Z";

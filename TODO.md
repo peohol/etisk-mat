@@ -75,6 +75,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Deterministisk import-provenance + delt kilderegister (ADR 0055):** etter første reelle
+      Routine-import (lasagne, PR #146) der agenten gjettet provenance-felter feil (Codex-P2 om
+      `retrievalMethod`, pluss `sourceType`/`reliabilityTier`-avvik): kilderegisteret flyttet til
+      `packages/sources` (delt av web + worker), deterministisk ADR 0051-gate i `pipeline start`
+      (avviser ikke-godkjente kilder før noe arbeid gjøres), og `source`/`createdAt`/`updatedAt`
+      settes nå av pipelinen fra kandidaten + registeret – aldri av modellen (prompt
+      `recipe-standardization@0.6.0` ber agenten utelate dem; sparer tokens og fjerner hele
+      feilklassen). Regresjonstest for P2-tilfellet; lasagne-utkastets provenance korrigert.
 - [x] **Routine-kjørbar import uten API-nøkkel (ADR 0053) + utstyrsregel R10:** repo-eier valgte
       bort Anthropic Console (krever min. 5 USD forhåndsbetaling) – Claude Code Routines på
       abonnementet er kjøreflaten, Console er senere oppgradering ved behov. Fil-håndtrykket:

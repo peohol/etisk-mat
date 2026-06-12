@@ -10,7 +10,7 @@ import {
   SOURCE_DIMENSION_LABELS_NB,
   SourceStatusBadge,
 } from "@etisk-mat/ui";
-import { assessedSources } from "@/data/sources";
+import { assessedSources } from "@etisk-mat/sources";
 
 export const metadata: Metadata = {
   title: "Metode og kilder – Etisk mat",

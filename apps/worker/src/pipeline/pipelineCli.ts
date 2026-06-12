@@ -1,7 +1,7 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { ExtractedRecipe, Recipe, normalizeTitleKey } from "@etisk-mat/domain";
+import { ExtractedRecipe, Recipe, normalizeTitleKey, type SourceRecord } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import {
   recipeDedupPrompt,
@@ -18,10 +18,12 @@ import {
   saveRun,
 } from "./fileStores";
 import {
+  recipeImportPolicyViolation,
   runDedupStep,
   runExtractStep,
   runPrefilterStep,
   runStandardizeStep,
+  sourceRecordOf,
   standardizeSourceDescription,
   startCandidate,
   type StepResult,
@@ -62,6 +64,8 @@ interface CliIo {
   createId?: () => string;
   /** Modellnavnet som spores i provenance for Routine-leverte svar. */
   modelName?: string;
+  /** Kilderegister-overstyring for tester. Default: det delte registeret (@etisk-mat/sources). */
+  sourceRecords?: SourceRecord[];
 }
 
 function workDir(baseDir: string, candidateId: string): string {
@@ -161,7 +165,24 @@ export async function handleStart(
   const inboxPath = path.join(baseDir, "inbox", inboxFileName);
   const item = INBOX_ITEM_SCHEMA.parse(JSON.parse(await readFile(inboxPath, "utf8")));
 
-  const stores = createFilePipelineStores(baseDir, { now: io.now, createId: io.createId });
+  // Deterministisk kildepolicy-gate (ADR 0051/0055) FØR noe arbeid gjøres: avvises kilden,
+  // ligger innboks-fila urørt igjen (ingen kandidat, ingenting arkivert).
+  const violation = recipeImportPolicyViolation(
+    sourceRecordOf({ sourceRecords: io.sourceRecords }, item.sourceRecordId),
+    item,
+  );
+  if (violation !== null) {
+    return {
+      ok: false,
+      message: `AVVIST av kildepolicyen (ADR 0051): ${violation}\nInnboks-fila er urørt. Rett kilderegisteret (packages/sources) eller innboks-elementet, og kjør start på nytt.`,
+    };
+  }
+
+  const stores = createFilePipelineStores(baseDir, {
+    now: io.now,
+    createId: io.createId,
+    sourceRecords: io.sourceRecords,
+  });
   const candidate = await startCandidate(item, stores);
 
   // Arkiver innboks-elementet i arbeidsmappa og fjern originalen (hindrer dobbel start).
@@ -176,6 +197,7 @@ export async function handleStart(
     excludeCandidateId: candidate.id,
     now: io.now,
     createId: io.createId,
+    sourceRecords: io.sourceRecords,
   });
   const prefilter = await runPrefilterStep(candidate, prefilterStores);
   if (prefilter.outcome === "rejected") {
@@ -227,6 +249,7 @@ export async function handleSubmit(
     excludeCandidateId: candidateId,
     now: io.now,
     createId: io.createId,
+    sourceRecords: io.sourceRecords,
   });
 
   if (step === "extract") {

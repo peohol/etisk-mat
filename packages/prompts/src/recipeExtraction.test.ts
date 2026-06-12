@@ -34,7 +34,7 @@ describe("recipeExtractionPrompt", () => {
   });
 });
 
-describe("recipeStandardizationPrompt (v0.5.0 med stilguide)", () => {
+describe("recipeStandardizationPrompt (v0.6.0 med stilguide)", () => {
   const prompt = recipeStandardizationPrompt({
     rawRecipeText: '{"title":"Red Lentil Stew"}',
     sourceDescription: "Eksempelkilde.",
@@ -42,10 +42,15 @@ describe("recipeStandardizationPrompt (v0.5.0 med stilguide)", () => {
 
   it("inkluderer ny versjon og ALLE stilguide-reglene", () => {
     expect(prompt).toContain(PROMPT_VERSIONS.recipeStandardization);
-    expect(PROMPT_VERSIONS.recipeStandardization).toContain("0.5.0");
+    expect(PROMPT_VERSIONS.recipeStandardization).toContain("0.6.0");
     for (const rule of RECIPE_STYLE_RULES) {
       expect(prompt).toContain(rule);
     }
+  });
+
+  it("instruerer at provenance-feltene settes deterministisk av pipelinen (ADR 0055)", () => {
+    expect(prompt).toContain("DETERMINISTISK av pipelinen");
+    expect(prompt).toContain("UTELAT dem i svaret");
   });
 
   it("instruerer parser-feltene (parsing utføres av standardiseringsagenten i v1)", () => {

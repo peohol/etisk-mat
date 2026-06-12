@@ -15,6 +15,7 @@
     "@etisk-mat/domain": "workspace:*",
     "@etisk-mat/prompts": "workspace:*",
     "@etisk-mat/scoring": "workspace:*",
+    "@etisk-mat/sources": "workspace:*",
     "@etisk-mat/validation": "workspace:*",
     "zod": "^3.24.1"
   },

@@ -52,6 +52,8 @@ export function recipeStandardizationPrompt(ctx: RecipeStandardizationContext): 
     "  hjemme i (eller uten seksjon). Trinnene skal aldri bruke ingredienser som ikke står i lista.",
     "",
     `## Kilde (provenance)\n${ctx.sourceDescription}`,
+    'Feltene "source", "createdAt" og "updatedAt" settes DETERMINISTISK av pipelinen',
+    "(kilderegisteret + kandidaten) og overstyres uansett – UTELAT dem i svaret.",
     "",
     `## Oppskrift (ekstrakt eller råtekst)\n${ctx.rawRecipeText}`,
   ].join("\n");

@@ -5,6 +5,7 @@ import {
   RecipeCandidate,
   RejectedCandidate,
   type ProvenanceRun,
+  type SourceRecord,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import type { RecipeDedupExistingRecipe } from "@etisk-mat/prompts";
@@ -126,6 +127,8 @@ export async function listImportedRecipes(baseDir: string): Promise<ImportedReci
 export interface FilePipelineStoreOptions {
   /** Kandidat-id som IKKE skal regnes som «sett før» i fingeravtrykk-oppslaget (kandidaten selv). */
   excludeCandidateId?: string;
+  /** Kilderegister-overstyring for tester. Default: det delte registeret (@etisk-mat/sources). */
+  sourceRecords?: SourceRecord[];
   now?: () => Date;
   createId?: () => string;
 }
@@ -181,6 +184,7 @@ export function createFilePipelineStores(
         }));
       },
     },
+    ...(options.sourceRecords ? { sourceRecords: options.sourceRecords } : {}),
     ...(options.now ? { now: options.now } : {}),
     ...(options.createId ? { createId: options.createId } : {}),
   };

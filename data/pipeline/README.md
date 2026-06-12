@@ -6,7 +6,7 @@ går videre. Ingenting her er publisert; publiseringsgaten (ADR 0022) gjelder so
 
 | Katalog | Innhold |
 |---|---|
-| `inbox/` | Innkommende råkilder som JSON: `{ "sourceRecordId", "sourceUrl", "sourceTitle"?, "rawSourceContent" }`. Kun fra kilder godkjent for `recipe` i kilderegisteret (ADR 0051). |
+| `inbox/` | Innkommende råkilder som JSON: `{ "sourceRecordId", "sourceUrl", "sourceTitle"?, "rawSourceContent" }`. Kun fra kilder godkjent for `recipe` i kilderegisteret (ADR 0051; håndheves deterministisk av `pipeline start`, ADR 0055). |
 | `candidates/` | Én JSON-fil per kandidat (`RecipeCandidate`) – oppdateres ved hver statusovergang. |
 | `work/<id>/` | Arbeidsfiler per kandidat: prompt-filer (`*.prompt.md`), svar-filer (`*.response.json`), validerte artefakter (`extract.json`, `recipe.json`) og arkivert innboks-element. |
 | `runs/` | `ProvenanceRun` per modellsteg (sporbarhet). |

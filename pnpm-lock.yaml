@@ -50,6 +50,9 @@ importers:
       '@etisk-mat/scoring':
         specifier: workspace:*
         version: link:../../packages/scoring
+      '@etisk-mat/sources':
+        specifier: workspace:*
+        version: link:../../packages/sources
       '@etisk-mat/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -111,6 +114,9 @@ importers:
       '@etisk-mat/scoring':
         specifier: workspace:*
         version: link:../../packages/scoring
+      '@etisk-mat/sources':
+        specifier: workspace:*
+        version: link:../../packages/sources
       '@etisk-mat/validation':
         specifier: workspace:*
         version: link:../../packages/validation
@@ -229,6 +235,19 @@ importers:
         specifier: workspace:*
         version: link:../domain
     devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  packages/sources:
+    dependencies:
+      '@etisk-mat/domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
+      '@etisk-mat/scoring':
+        specifier: workspace:*
+        version: link:../scoring
       typescript:
         specifier: ^5.7.2
         version: 5.9.3

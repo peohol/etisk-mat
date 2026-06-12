@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { SourceApprovalStatus } from "@etisk-mat/domain";
-import { assessedSources, isApprovedForFullUse } from "@/data/sources";
+import { assessedSources, isApprovedForFullUse } from "@etisk-mat/sources";
 
 export const metadata: Metadata = {
   title: "Kildevurdering (dev) – Etisk mat",

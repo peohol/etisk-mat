@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RecipeCandidate, RejectedCandidate } from "@etisk-mat/domain";
+import { SourceRecord, type RecipeCandidate, type RejectedCandidate } from "@etisk-mat/domain";
 import { createStubModelClient } from "@etisk-mat/agents";
 import type { ModelRequest } from "@etisk-mat/agents";
 import {
@@ -10,6 +10,22 @@ import {
 
 const TS = "2026-06-12T10:00:00.000Z";
 const fixedNow = () => new Date(TS);
+
+/** Test-kilde som passerer ADR 0051-gaten (testen skal ikke avhenge av det reelle registeret). */
+const TEST_SOURCE_RECORD = SourceRecord.parse({
+  id: "src-godkjent-domene",
+  title: "Godkjent testdomene",
+  sourceType: "manual_entry",
+  url: "https://www.example.com/oppskrift",
+  license: "Test-lisens (fixture).",
+  reliabilityTier: "high",
+  approvalStatus: "approved",
+  allowedUse: "full",
+  allowedForDimensions: ["recipe"],
+  retrievalMethodsAllowed: ["manual"],
+  createdAt: TS,
+  updatedAt: TS,
+});
 
 const INPUT = {
   sourceRecordId: "src-godkjent-domene",
@@ -77,6 +93,7 @@ function memoryDeps(options: {
   archiveHasFingerprint?: boolean;
   corpusHasFingerprint?: boolean;
   comparable?: Awaited<ReturnType<CorpusPort["findComparableRecipes"]>>;
+  sourceRecords?: SourceRecord[];
 } = {}) {
   const savedCandidates: RecipeCandidate[] = [];
   const savedRejected: RejectedCandidate[] = [];
@@ -100,6 +117,7 @@ function memoryDeps(options: {
       hasFingerprint: () => Promise.resolve(options.corpusHasFingerprint ?? false),
       findComparableRecipes: () => Promise.resolve(options.comparable ?? []),
     },
+    sourceRecords: options.sourceRecords ?? [TEST_SOURCE_RECORD],
     now: fixedNow,
     createId: () => `id-${(idCounter += 1)}`,
   };
@@ -129,6 +147,25 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
     expect(result.candidate.recipeId).toBe("recipe-linsegryte-med-gulrot");
     expect(result.recipe?.title).toBe("Linsegryte med gulrot");
     expect(result.runs.map((run) => run.status)).toEqual(["succeeded", "succeeded", "succeeded"]);
+    // Provenance settes deterministisk fra kandidaten + kilderegisteret (ADR 0055).
+    expect(result.recipe?.source).toMatchObject({
+      sourceRecordId: INPUT.sourceRecordId,
+      sourceType: "manual_entry",
+      url: INPUT.sourceUrl,
+      retrievalMethod: "manual",
+      reliabilityTier: "high",
+    });
+  });
+
+  it("ikke-godkjent kilde stopper standardiseringen (defense-in-depth, ADR 0051/0055)", async () => {
+    const { deps, savedCandidates } = memoryDeps({ sourceRecords: [] });
+    const result = await runImportPipeline(INPUT, deps);
+
+    expect(result.outcome).toBe("halted");
+    expect(result.haltedAt).toBe("standardize");
+    const last = savedCandidates.at(-1);
+    expect(last?.status).toBe("extracted");
+    expect(last?.lastError).toContain("kilderegisteret");
   });
 
   it("kjent fingeravtrykk i korpus → forkastes i forfilteret uten modellkall", async () => {
