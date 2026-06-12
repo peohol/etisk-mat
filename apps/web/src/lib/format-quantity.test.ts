@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { fmtQty, roundToSignificantDigits } from "./format-quantity";
+
+describe("roundToSignificantDigits", () => {
+  it("runder til 2 gjeldende siffer (standard)", () => {
+    expect(roundToSignificantDigits(166.6)).toBe(170);
+    expect(roundToSignificantDigits(12.4)).toBe(12);
+    expect(roundToSignificantDigits(225)).toBe(230);
+    expect(roundToSignificantDigits(1234)).toBe(1200);
+    expect(roundToSignificantDigits(9.33)).toBe(9.3);
+    expect(roundToSignificantDigits(0.0456)).toBe(0.046);
+  });
+
+  it("lar tall som allerede har ≤2 siffer stå urørt", () => {
+    expect(roundToSignificantDigits(47)).toBe(47);
+    expect(roundToSignificantDigits(2.5)).toBe(2.5);
+    expect(roundToSignificantDigits(200)).toBe(200);
+  });
+
+  it("gir ikke flyttalls-støy", () => {
+    expect(roundToSignificantDigits(1550)).toBe(1600);
+    expect(Number.isInteger(roundToSignificantDigits(1550))).toBe(true);
+  });
+
+  it("runder «halvveis»-tilfeller oppover trass i binær representasjon (9,95 → 10)", () => {
+    // 9.95 lagres binært som 9.9499…; en naiv toPrecision/Math.round ville gitt 9,9.
+    expect(roundToSignificantDigits(9.95)).toBe(10);
+    expect(roundToSignificantDigits(0.0995)).toBe(0.1);
+    expect(roundToSignificantDigits(19.95)).toBe(20);
+  });
+
+  it("håndterer 0 og ikke-endelige tall uten å kaste/gi NaN", () => {
+    expect(roundToSignificantDigits(0)).toBe(0);
+    expect(roundToSignificantDigits(Number.NaN)).toBeNaN();
+    expect(roundToSignificantDigits(Number.POSITIVE_INFINITY)).toBe(Number.POSITIVE_INFINITY);
+  });
+
+  it("støtter annet antall siffer", () => {
+    expect(roundToSignificantDigits(1234, 3)).toBe(1230);
+    expect(roundToSignificantDigits(1234, 1)).toBe(1000);
+  });
+});
+
+describe("fmtQty", () => {
+  it("bruker norsk desimalkomma", () => {
+    expect(fmtQty(9.33)).toBe("9,3");
+    expect(fmtQty(0.0456)).toBe("0,046");
+  });
+
+  it("viser heltall uten desimaler", () => {
+    expect(fmtQty(166.6)).toBe("170");
+    expect(fmtQty(200)).toBe("200");
+  });
+});

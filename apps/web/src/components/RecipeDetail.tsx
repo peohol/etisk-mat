@@ -22,6 +22,7 @@ import type { ExplanationSubject, SourceLike } from "@etisk-mat/ui";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
+import { fmtQty } from "@/lib/format-quantity";
 import type { RecipeView } from "@/lib/recipe-data";
 import { lowerFirst } from "@/lib/text";
 
@@ -31,11 +32,6 @@ import { lowerFirst } from "@/lib/text";
 const VOL_FACTOR: Record<string, number> = { ml: 1, ts: 5, ss: 15 };
 const isVol = (unit: string) => unit === "ml" || unit === "ts" || unit === "ss";
 const cycleVol = (unit: string) => (unit === "ml" ? "ts" : unit === "ts" ? "ss" : "ml");
-
-function fmtQty(value: number): string {
-  const rounded = Math.round(value * 10) / 10;
-  return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)).replace(".", ",");
-}
 
 function StepList({ steps }: { steps: string[] }) {
   return (
