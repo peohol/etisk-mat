@@ -13,6 +13,7 @@
     "@anthropic-ai/sdk": "^0.104.1",
     "@etisk-mat/agents": "workspace:*",
     "@etisk-mat/domain": "workspace:*",
+    "@etisk-mat/matvaretabellen": "workspace:*",
     "@etisk-mat/prompts": "workspace:*",
     "@etisk-mat/scoring": "workspace:*",
     "@etisk-mat/sources": "workspace:*",

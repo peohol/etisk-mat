@@ -117,6 +117,10 @@ function memoryDeps(options: {
       hasFingerprint: () => Promise.resolve(options.corpusHasFingerprint ?? false),
       findComparableRecipes: () => Promise.resolve(options.comparable ?? []),
     },
+    ingredients: {
+      listCanonical: () => Promise.resolve([]),
+      saveDraft: () => Promise.resolve(),
+    },
     sourceRecords: options.sourceRecords ?? [TEST_SOURCE_RECORD],
     now: fixedNow,
     createId: () => `id-${(idCounter += 1)}`,

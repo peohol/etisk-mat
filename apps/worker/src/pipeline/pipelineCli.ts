@@ -1,12 +1,20 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { ExtractedRecipe, Recipe, normalizeTitleKey, type SourceRecord } from "@etisk-mat/domain";
+import {
+  ExtractedRecipe,
+  MIN_MERGE_CONFIDENCE,
+  Recipe,
+  normalizeTitleKey,
+  type SourceRecord,
+} from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import {
+  recipeCanonicalizationPrompt,
   recipeDedupPrompt,
   recipeExtractionPrompt,
   recipeStandardizationPrompt,
+  type CanonicalIngredientCandidate,
 } from "@etisk-mat/prompts";
 import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
 import {
@@ -18,7 +26,9 @@ import {
   saveRun,
 } from "./fileStores";
 import {
+  recipeCanonicalizationReferences,
   recipeImportPolicyViolation,
+  runCanonicalizeStep,
   runDedupStep,
   runExtractStep,
   runPrefilterStep,
@@ -26,6 +36,7 @@ import {
   sourceRecordOf,
   standardizeSourceDescription,
   startCandidate,
+  type PipelineStores,
   type StepResult,
 } from "./steps";
 
@@ -50,7 +61,7 @@ export const INBOX_ITEM_SCHEMA = z.object({
 });
 export type InboxItem = z.infer<typeof INBOX_ITEM_SCHEMA>;
 
-export type SubmitStep = "extract" | "standardize" | "dedup";
+export type SubmitStep = "extract" | "standardize" | "dedup" | "canonicalize";
 
 export interface CliResult {
   /** Menneskelesbar oppsummering (skrives til stdout). */
@@ -66,6 +77,8 @@ interface CliIo {
   modelName?: string;
   /** Kilderegister-overstyring for tester. Default: det delte registeret (@etisk-mat/sources). */
   sourceRecords?: SourceRecord[];
+  /** Basis-ingredienskorpus-overstyring for tester. Default: Matvaretabellen-importen. */
+  canonicalIngredients?: CanonicalIngredientCandidate[];
 }
 
 function workDir(baseDir: string, candidateId: string): string {
@@ -120,6 +133,40 @@ async function writeDedupPrompt(
   return comparable;
 }
 
+/** Kanonisk form for ingredienskorpuset – brukes til ferskhetssjekken før canonicalize-submit. */
+function canonicalIngredientCorpus(candidates: CanonicalIngredientCandidate[]): string {
+  return JSON.stringify(
+    [...candidates].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+  );
+}
+
+/**
+ * Skriver kanoniserings-prompten + korpus-snapshotet den ble bygget på. Snapshotet sjekkes mot
+ * korpuset ved submit (samme mønster som dedup): har det endret seg (nytt ingrediens-utkast
+ * importert i mellomtiden), regenereres prompten og et nytt svar kreves.
+ */
+async function writeCanonicalizePrompt(
+  baseDir: string,
+  candidateId: string,
+  recipe: Recipe,
+  extract: ExtractedRecipe,
+  stores: PipelineStores,
+): Promise<void> {
+  const candidates = await stores.ingredients.listCanonical();
+  await writeText(
+    workPath(baseDir, candidateId, "canonicalize.prompt.md"),
+    recipeCanonicalizationPrompt({
+      references: recipeCanonicalizationReferences(recipe, extract),
+      candidates,
+      minMergeConfidence: MIN_MERGE_CONFIDENCE,
+    }),
+  );
+  await writeText(
+    workPath(baseDir, candidateId, "canonicalize.corpus.json"),
+    canonicalIngredientCorpus(candidates),
+  );
+}
+
 /** Ekko-klient: «modellen» er svar-filen Routinen skrev. Spores ærlig i provenance. */
 function echoClient(responseText: string, modelName: string): ModelClient {
   return createStubModelClient(() => responseText, {
@@ -133,6 +180,7 @@ function nextInstruction(baseDir: string, candidateId: string, step: SubmitStep)
     extract: "extract.prompt.md",
     standardize: "standardize.prompt.md",
     dedup: "dedup.prompt.md",
+    canonicalize: "canonicalize.prompt.md",
   };
   const prompt = workPath(baseDir, candidateId, prompts[step]);
   const response = workPath(baseDir, candidateId, `${step}.response.json`);
@@ -182,6 +230,7 @@ export async function handleStart(
     now: io.now,
     createId: io.createId,
     sourceRecords: io.sourceRecords,
+    canonicalIngredients: io.canonicalIngredients,
   });
   const candidate = await startCandidate(item, stores);
 
@@ -198,6 +247,7 @@ export async function handleStart(
     now: io.now,
     createId: io.createId,
     sourceRecords: io.sourceRecords,
+    canonicalIngredients: io.canonicalIngredients,
   });
   const prefilter = await runPrefilterStep(candidate, prefilterStores);
   if (prefilter.outcome === "rejected") {
@@ -231,6 +281,7 @@ export async function handleSubmit(
     extract: "prefiltered",
     standardize: "extracted",
     dedup: "parsed",
+    canonicalize: "deduped",
   };
   const candidate = await loadCandidate(baseDir, candidateId);
   if (candidate.status !== expectedStatus[step]) {
@@ -240,17 +291,41 @@ export async function handleSubmit(
     };
   }
 
-  const responseText = await readFile(
-    workPath(baseDir, candidateId, `${step}.response.json`),
-    "utf8",
-  );
-  const client = echoClient(responseText, io.modelName ?? process.env.PIPELINE_MODEL_NAME ?? "claude-code-routine");
   const stores = createFilePipelineStores(baseDir, {
     excludeCandidateId: candidateId,
     now: io.now,
     createId: io.createId,
     sourceRecords: io.sourceRecords,
+    canonicalIngredients: io.canonicalIngredients,
   });
+
+  // Manglende svar-fil er en forventet tilstand (Routinen har ikke svart ennå) – gi veiledning i
+  // stedet for ENOENT. For canonicalize (re)genereres prompten samtidig, slik at kandidater som
+  // ble deduped FØR steget fantes også får prompt-filen sin her.
+  const responseText = await readFile(
+    workPath(baseDir, candidateId, `${step}.response.json`),
+    "utf8",
+  ).catch(() => undefined);
+  if (responseText === undefined) {
+    if (step === "canonicalize") {
+      const extractForPrompt = validateOrThrow(
+        ExtractedRecipe,
+        JSON.parse(await readFile(workPath(baseDir, candidateId, "extract.json"), "utf8")),
+        "ExtractedRecipe",
+      );
+      const recipeForPrompt = validateOrThrow(
+        Recipe,
+        JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
+        "Recipe",
+      );
+      await writeCanonicalizePrompt(baseDir, candidateId, recipeForPrompt, extractForPrompt, stores);
+    }
+    return {
+      ok: false,
+      message: `Svar-filen mangler for steget «${step}».\n  ${nextInstruction(baseDir, candidateId, step)}`,
+    };
+  }
+  const client = echoClient(responseText, io.modelName ?? process.env.PIPELINE_MODEL_NAME ?? "claude-code-routine");
 
   if (step === "extract") {
     const rawSourceContent = await readFile(workPath(baseDir, candidateId, "source.txt"), "utf8");
@@ -304,6 +379,50 @@ export async function handleSubmit(
     JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
     "Recipe",
   );
+
+  if (step === "canonicalize") {
+    // Ferskhetssjekk mot ingredienskorpuset (samme mønster som dedup): et svar mot et utdatert
+    // korpus skal aldri aksepteres – nye utkast kan ha kommet til siden prompten ble skrevet.
+    const storedCorpus = await readFile(
+      workPath(baseDir, candidateId, "canonicalize.corpus.json"),
+      "utf8",
+    )
+      .then((text) => text.trim())
+      .catch(() => undefined);
+    const freshCorpus = canonicalIngredientCorpus(await stores.ingredients.listCanonical());
+    if (storedCorpus !== freshCorpus) {
+      await writeCanonicalizePrompt(baseDir, candidateId, recipe, extract, stores);
+      await rm(workPath(baseDir, candidateId, "canonicalize.response.json"), { force: true });
+      return {
+        ok: false,
+        message: `Ingredienskorpuset har endret seg siden kanoniserings-prompten ble laget. Prompten er regenerert og det utdaterte svaret er slettet – svar på nytt.\n  ${nextInstruction(baseDir, candidateId, "canonicalize")}`,
+      };
+    }
+    const result = await runCanonicalizeStep(candidate, { extract, recipe }, client, stores);
+    if (result.run) await saveRun(baseDir, result.run);
+    if (result.outcome !== "advanced" || !result.data) {
+      return { ok: false, message: describeHalt(result) };
+    }
+    // Skriv den kanoniserte oppskriften tilbake (arbeidskopi + importert utkast).
+    await writeText(
+      workPath(baseDir, candidateId, "recipe.json"),
+      JSON.stringify(result.data.recipe, null, 2),
+    );
+    await saveImportedRecipe(baseDir, {
+      recipe: result.data.recipe,
+      sourceIngredientLines: extract.ingredientLines,
+      candidateId,
+    });
+    const matched = result.data.result.decisions.filter(
+      (decision) => decision.decision === "match_existing",
+    ).length;
+    const created = result.data.result.decisions.length - matched;
+    return {
+      ok: true,
+      message: `Kanonisering godkjent: ${matched} matchet eksisterende ingredienser, ${created} nye utkast i data/pipeline/ingredients/. Kandidaten er «canonicalized» og venter på fagagent-steget (neste byggesteg).`,
+    };
+  }
+
   // Ferskhetssjekk: svaret må gjelde DAGENS korpus. Er en ny oppskrift importert siden
   // dedup-prompten ble skrevet, regenereres prompten, det utdaterte svaret slettes, og et
   // nytt svar kreves – et stale «unique» skal aldri kunne slippe et duplikat forbi.
@@ -341,9 +460,10 @@ export async function handleSubmit(
     sourceIngredientLines: extract.ingredientLines,
     candidateId,
   });
+  await writeCanonicalizePrompt(baseDir, candidateId, recipe, extract, stores);
   return {
     ok: true,
-    message: `IMPORTERT: «${recipe.title}» (kandidat ${candidateId}, status ${result.candidate.status}). Utkastet ligger i data/pipeline/recipes/${recipe.id}.json og venter på vurderingshalvdelen.`,
+    message: `IMPORTERT: «${recipe.title}» (kandidat ${candidateId}, status ${result.candidate.status}). Utkastet ligger i data/pipeline/recipes/${recipe.id}.json. Neste: kanonisering.\n  ${nextInstruction(baseDir, candidateId, "canonicalize")}`,
   };
 }
 
@@ -358,7 +478,8 @@ export async function handleStatus(baseDir: string): Promise<CliResult> {
     prefiltered: "svar på extract.prompt.md → submit --step extract",
     extracted: "svar på standardize.prompt.md → submit --step standardize",
     parsed: "svar på dedup.prompt.md → submit --step dedup",
-    deduped: "venter på vurderingshalvdelen (neste byggesteg)",
+    deduped: "svar på canonicalize.prompt.md → submit --step canonicalize",
+    canonicalized: "venter på fagagent-steget (neste byggesteg)",
     rejected: "-",
   };
   const lines = candidates.map((candidate) => {

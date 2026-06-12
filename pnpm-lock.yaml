@@ -108,6 +108,9 @@ importers:
       '@etisk-mat/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@etisk-mat/matvaretabellen':
+        specifier: workspace:*
+        version: link:../../packages/matvaretabellen
       '@etisk-mat/prompts':
         specifier: workspace:*
         version: link:../../packages/prompts

@@ -32,7 +32,21 @@ const io = () => {
     createId: () => `id-${(counter += 1)}`,
     modelName: "claude-code-test",
     sourceRecords: [TEST_SOURCE_RECORD],
+    // Hermetisk ingredienskorpus (testen skal ikke avhenge av Matvaretabellen-fixturen).
+    canonicalIngredients: [{ id: "ing-mvt-rode-linser", canonicalName: "Røde linser" }],
   };
+};
+
+const MATCH_CANONICALIZATION = {
+  decisions: [
+    {
+      recipeIngredientId: "ing-rode-linser",
+      decision: "match_existing",
+      canonicalIngredientId: "ing-mvt-rode-linser",
+      mergeConfidence: 0.95,
+      mergeReason: "Samme råvare (røde linser).",
+    },
+  ],
 };
 
 const INBOX_ITEM = {
@@ -139,15 +153,167 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     const deduped = await handleSubmit(candidateId, "dedup", baseDir, testIo);
     expect(deduped.ok).toBe(true);
     expect(deduped.message).toContain("IMPORTERT");
+    // Dedup-suksess skriver kanoniserings-prompten for neste steg.
+    const canonPrompt = await readFile(
+      path.join(baseDir, "work", candidateId, "canonicalize.prompt.md"),
+      "utf8",
+    );
+    expect(canonPrompt).toContain("ing-rode-linser");
+    expect(canonPrompt).toContain("ing-mvt-rode-linser: Røde linser");
+
+    await putResponse(candidateId, "canonicalize", MATCH_CANONICALIZATION);
+    const canonicalized = await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+    expect(canonicalized.ok).toBe(true);
+    expect(canonicalized.message).toContain("1 matchet eksisterende");
 
     const final = await loadCandidate(baseDir, candidateId);
-    expect(final.status).toBe("deduped");
-    expect(final.provenanceRunIds).toHaveLength(3);
-    // Importert utkast + tre ProvenanceRun-filer er skrevet.
+    expect(final.status).toBe("canonicalized");
+    expect(final.provenanceRunIds).toHaveLength(4);
+    // Importert utkast + fire ProvenanceRun-filer er skrevet, og oppskriften peker nå på den
+    // kanoniske ingrediensen (både arbeidskopien og det importerte utkastet).
     expect(await readdir(path.join(baseDir, "recipes"))).toEqual([
       "recipe-linsegryte-med-gulrot.json",
     ]);
-    expect((await readdir(path.join(baseDir, "runs"))).length).toBe(3);
+    expect((await readdir(path.join(baseDir, "runs"))).length).toBe(4);
+    const workRecipe = Recipe.parse(
+      JSON.parse(
+        await readFile(path.join(baseDir, "work", candidateId, "recipe.json"), "utf8"),
+      ),
+    );
+    expect(workRecipe.ingredients[0]?.ingredientId).toBe("ing-mvt-rode-linser");
+    const imported = JSON.parse(
+      await readFile(path.join(baseDir, "recipes", "recipe-linsegryte-med-gulrot.json"), "utf8"),
+    ) as { recipe: unknown };
+    expect(Recipe.parse(imported.recipe).ingredients[0]?.ingredientId).toBe(
+      "ing-mvt-rode-linser",
+    );
+    // Ingen nye utkast ved ren match.
+    expect(await readdir(path.join(baseDir, "ingredients"))).toEqual([]);
+  });
+
+  it("canonicalize: create_new skriver ingrediens-utkast og beholder id-en", async () => {
+    const testIo = io();
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+    await putResponse(candidateId, "standardize", VALID_RECIPE);
+    await handleSubmit(candidateId, "standardize", baseDir, testIo);
+    await putResponse(candidateId, "dedup", UNIQUE_DECISION);
+    await handleSubmit(candidateId, "dedup", baseDir, testIo);
+
+    await putResponse(candidateId, "canonicalize", {
+      decisions: [
+        {
+          recipeIngredientId: "ing-rode-linser",
+          decision: "create_new",
+          proposedNameNb: "røde linser",
+          categories: ["belgfrukt"],
+          mergeConfidence: 0.9,
+          mergeReason: "Ingen eksisterende kandidat dekker råvaren.",
+        },
+      ],
+    });
+    const result = await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("1 nye utkast");
+
+    const draft = JSON.parse(
+      await readFile(path.join(baseDir, "ingredients", "ing-rode-linser.json"), "utf8"),
+    ) as { id: string; canonicalName: string; slug: string; status: string; isExampleData: boolean };
+    expect(draft.id).toBe("ing-rode-linser");
+    expect(draft.canonicalName).toBe("røde linser");
+    expect(draft.slug).toBe("rode-linser");
+    expect(draft.status).toBe("draft");
+    expect(draft.isExampleData).toBe(false);
+    const workRecipe = Recipe.parse(
+      JSON.parse(
+        await readFile(path.join(baseDir, "work", candidateId, "recipe.json"), "utf8"),
+      ),
+    );
+    expect(workRecipe.ingredients[0]?.ingredientId).toBe("ing-rode-linser");
+  });
+
+  it("canonicalize: deterministiske låser stopper ukjente referanser og kandidat-id-er", async () => {
+    const testIo = io();
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+    await putResponse(candidateId, "standardize", VALID_RECIPE);
+    await handleSubmit(candidateId, "standardize", baseDir, testIo);
+    await putResponse(candidateId, "dedup", UNIQUE_DECISION);
+    await handleSubmit(candidateId, "dedup", baseDir, testIo);
+
+    // Modellen «finner på» en kandidat-id som ikke står i listen.
+    await putResponse(candidateId, "canonicalize", {
+      decisions: [
+        {
+          recipeIngredientId: "ing-rode-linser",
+          decision: "match_existing",
+          canonicalIngredientId: "ing-funnet-paa",
+          mergeConfidence: 0.95,
+          mergeReason: "Feilaktig match.",
+        },
+      ],
+    });
+    const invented = await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+    expect(invented.ok).toBe(false);
+    expect(invented.message).toContain("ukjent kandidat");
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("deduped");
+
+    // Avgjørelse for en referanse som ikke finnes i oppskriften.
+    await putResponse(candidateId, "canonicalize", {
+      decisions: [
+        { ...MATCH_CANONICALIZATION.decisions[0] },
+        {
+          recipeIngredientId: "ing-ukjent",
+          decision: "create_new",
+          proposedNameNb: "ukjent",
+          categories: ["annet"],
+          mergeConfidence: 0.9,
+          mergeReason: "Finnes ikke.",
+        },
+      ],
+    });
+    const extra = await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+    expect(extra.ok).toBe(false);
+    expect(extra.message).toContain("ukjent referanse");
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("deduped");
+    // Ingen utkast skal være skrevet av de stoppede forsøkene.
+    expect(await readdir(path.join(baseDir, "ingredients"))).toEqual([]);
+
+    // Korrekt svar går gjennom etterpå.
+    await putResponse(candidateId, "canonicalize", MATCH_CANONICALIZATION);
+    const retried = await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+    expect(retried.ok).toBe(true);
+  });
+
+  it("canonicalize: manglende svar-fil gir veiledning og (re)genererer prompten", async () => {
+    const testIo = io();
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+    await putResponse(candidateId, "standardize", VALID_RECIPE);
+    await handleSubmit(candidateId, "standardize", baseDir, testIo);
+    await putResponse(candidateId, "dedup", UNIQUE_DECISION);
+    await handleSubmit(candidateId, "dedup", baseDir, testIo);
+
+    // Slett prompten (simulerer kandidater som ble deduped FØR steget fantes, f.eks. lasagnen).
+    const { rm } = await import("node:fs/promises");
+    await rm(path.join(baseDir, "work", candidateId, "canonicalize.prompt.md"));
+
+    const missing = await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+    expect(missing.ok).toBe(false);
+    expect(missing.message).toContain("Svar-filen mangler");
+    // Prompten er regenerert.
+    await expect(
+      readFile(path.join(baseDir, "work", candidateId, "canonicalize.prompt.md"), "utf8"),
+    ).resolves.toContain("ing-rode-linser");
   });
 
   it("ugyldig svar gir stopp med valideringsfeil, og nytt forsøk går gjennom", async () => {

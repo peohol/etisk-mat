@@ -1,6 +1,6 @@
 # Runbook: Oppskriftsimport via Claude Code Routine (ADR 0053)
 
-Slik kjøres import-pipelinen (forfilter → ekstraksjon → standardisering → dedup) av en Claude
+Slik kjøres import-pipelinen (forfilter → ekstraksjon → standardisering → dedup → kanonisering) av en Claude
 Code-Routine på abonnementet – **uten API-nøkkel**. Resultatet leveres som PR, så du reviewer
 hver import før den går videre (fase A, ADR 0052).
 
@@ -30,7 +30,7 @@ pnpm pipeline status                                  # oversikt + neste handlin
 pnpm pipeline start --inbox <filnavn>                 # kandidat + forfilter + extract-prompt
 # les work/<id>/extract.prompt.md → skriv KUN JSON til work/<id>/extract.response.json
 pnpm pipeline submit --candidate <id> --step extract
-# … tilsvarende for standardize og dedup
+# … tilsvarende for standardize, dedup og canonicalize
 ```
 
 Ugyldige svar stopper kandidaten i samme status med valideringsfeil i klartekst – rett
@@ -82,6 +82,10 @@ REGLER (ufravikelige):
 - `source`-blokken (og `createdAt`/`updatedAt`) i det standardiserte utkastet settes
   DETERMINISTISK av pipelinen fra kandidaten + kilderegisteret (ADR 0055) – agenten skal
   utelate dem i svaret, og eventuelle agent-leverte verdier overstyres uansett.
+- Kanoniseringssteget (ADR 0056) kjører som ÉN batch per oppskrift: alle ingrediensreferansene
+  vurderes mot det kanoniske korpuset (Matvaretabellen + tidligere pipeline-utkast) i én
+  modellrundtur. match_existing peker oppskriften om til kanonisk id; create_new skriver et
+  minimalt ingrediens-utkast til `data/pipeline/ingredients/`; needs_review stopper kandidaten.
 - Alle statusendringer, `ProvenanceRun`-er og forkastninger ligger som JSON i `data/pipeline/`
   og kommer med i PR-en – det er hele beslutningsgrunnlaget ditt i review.
 
