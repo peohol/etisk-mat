@@ -1,7 +1,11 @@
 import { PROMPT_VERSIONS, SHARED_AGENT_RULES } from "./versions";
 
-/** Dimensjonene som har egne fagagenter (ADR 0052 steg 9). */
-export type EvidenceGatheringDimension = "health" | "environment" | "animal_welfare";
+/**
+ * Dimensjonene som har egne fagagenter (ADR 0052 steg 9). NB: dette er SKÅRINGS-dimensjoner
+ * (`ScoreDimension`, der dyrevelferd heter "welfare") – kilderegisterets `SourceDimension`
+ * bruker "animal_welfare", og den mappingen eier kalleren når kildene velges ut.
+ */
+export type EvidenceGatheringDimension = "health" | "environment" | "welfare";
 
 export interface EvidenceSourceExcerpt {
   /** Godkjent kilde (SourceRecord-id) utdraget kommer fra. */
@@ -39,12 +43,12 @@ const DIMENSION_GUIDANCE: Record<EvidenceGatheringDimension, string[]> = {
     'direkte delskår i [0, 100] med valueBasis "absolute". Sett dimension til "environment".',
     "Oppgi scenario/forbehold (f.eks. produksjonsland) i notes når kilden skiller.",
   ],
-  animal_welfare: [
+  welfare: [
     "Du er FAGAGENT FOR DYREVELFERD. Hent velferdsobservasjoner for arten/produksjonssystemet.",
     "Strukturerte verdier: wq_feeding, wq_environment, wq_health, wq_behaviour, wq_slaughter i",
     '[0, 100] med valueBasis "absolute" – KUN når kilden gir grunnlag for nivået; ellers',
     "beskrivende claims uten value (rådata som dødelighet beskrives i claim/notes).",
-    'Sett dimension til "animal_welfare". For planteingredienser: ingen claims (tom liste).',
+    'Sett dimension til "welfare". For planteingredienser: ingen claims (tom liste).',
   ],
 };
 

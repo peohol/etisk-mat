@@ -71,6 +71,40 @@ describe("gatherEvidence (frakoblet)", () => {
     expect(result.run.outputs[0]?.validationErrors.join(" ")).toContain("sourceRecordId");
   });
 
+  it("dyrevelferd bruker skåringsdimensjonen «welfare» og kan lykkes (Codex P1)", async () => {
+    const welfareInput = {
+      dimension: "welfare" as const,
+      subjectId: "ing-oppdrettslaks",
+      subjectName: "oppdrettslaks",
+      sources: [
+        {
+          sourceRecordId: "src-fiskehelserapporten",
+          title: "Fiskehelserapporten",
+          excerpt: "Sjøfasedødelighet for laks var 15 % i 2025.",
+        },
+      ],
+    };
+    const client = createStubModelClient(() =>
+      JSON.stringify({
+        dimension: "welfare",
+        subjectType: "ingredient",
+        subjectId: "ing-oppdrettslaks",
+        claims: [
+          {
+            claim: "Sjøfasedødelighet for oppdrettslaks var 15 % i 2025.",
+            sourceRecordId: "src-fiskehelserapporten",
+            confidence: 0.8,
+          },
+        ],
+        coverageSummary: "Rapporten ga dødelighetsdata, ikke wq_*-nivåer.",
+      }),
+    );
+    const result = await gatherEvidence(welfareInput, client, { now: fixedNow, createId: seqId });
+
+    expect(result.run.status).toBe("succeeded");
+    expect(result.data?.dimension).toBe("welfare");
+  });
+
   it("feil subjectId → needs_review (subjektlås)", async () => {
     const client = createStubModelClient(() =>
       JSON.stringify({ ...validOutput, subjectId: "ing-annen" }),
