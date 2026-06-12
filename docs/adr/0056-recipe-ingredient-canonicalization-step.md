@@ -67,6 +67,12 @@ veiledning i stedet for ENOENT.
 ## Konsekvenser
 
 - Lasagne-kandidaten kan kanoniseres med ÉN modellrundtur i stedet for 19–21.
+- **Utkastet i `recipes/` skrives fortsatt ved dedup-suksess og BEHOLDES mens kanoniseringen
+  pågår** (vurdert mot Codex-forslag om å vente til `canonicalized`): `recipes/` er semantisk
+  dedup-grunnlag, og en kandidat som venter på kanonisering SKAL blokkere nesten like oppskrifter
+  fra andre URL-er (forfilteret fanger bare samme kildeside). Statusen er fortsatt kun `deduped`;
+  `recipes/` betyr «importert utkast», ikke «ferdig vurdert» – publiseringsgaten gjelder som før.
+  Opprydding av forlatte kandidater hører til en fremtidig manuell forkastningsflyt.
 - Aliaser foreslått ved `match_existing` (`aliasesToAdd`) ligger foreløpig kun i
   kanoniserings-artefakten (`runs/` + svar-filen) – å føre dem inn på eksisterende ingredienser
   hører til ingrediensbyggingen (senere steg).
