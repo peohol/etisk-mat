@@ -157,6 +157,38 @@ describe("toRecipeRow / fromRecipeRow", () => {
     expect(row.steps).toEqual(["Skyll linsene.", "Kok alt mørt."]);
     expect(fromRecipeRow(row, lines, source)).toEqual(recipe);
   });
+
+  it("round-trip med uspesifisert mengde og seksjoner (ADR 0054)", () => {
+    const source = SourceMetadata.parse(sourceInput());
+    const recipe = Recipe.parse(
+      recipeInput(RECIPE_UUID, {
+        ingredients: [
+          {
+            ingredientId: ING1_UUID,
+            displayQuantity: 100,
+            displayUnit: "g",
+            canonicalQuantity: 100,
+            canonicalUnit: "g",
+            section: "Tomatsaus",
+          },
+          {
+            ingredientId: ING2_UUID,
+            unspecifiedQuantity: true,
+            note: "etter behov",
+            section: "Tomatsaus",
+          },
+        ],
+      }),
+    );
+    const lines = recipe.ingredients.map(toRecipeIngredientRow);
+    // Uspesifisert mengde lagres som NULL-par (ingen egen kolonne).
+    expect(lines[1]?.display_quantity).toBeNull();
+    expect(lines[1]?.display_unit).toBeNull();
+    expect(lines[1]?.section).toBe("Tomatsaus");
+    const restored = fromRecipeRow(toRecipeRow(recipe), lines, source);
+    expect(restored).toEqual(recipe);
+    expect(restored.ingredients[1]?.unspecifiedQuantity).toBe(true);
+  });
 });
 
 describe("SupabaseRecipeRepository (fakes)", () => {

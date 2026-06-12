@@ -27,4 +27,45 @@ describe("ExtractedRecipe", () => {
     const { sourceUrl: _omit, ...withoutUrl } = valid;
     expect(ExtractedRecipe.safeParse(withoutUrl).success).toBe(false);
   });
+
+  it("godtar seksjonsinndelt ingrediensliste som flater ut til ingredientLines (ADR 0054)", () => {
+    const parsed = ExtractedRecipe.parse({
+      ...valid,
+      ingredientLines: ["1 cup red lentils", "2 carrots, diced", "salt to taste"],
+      ingredientSections: [
+        { name: "Stew", lines: ["1 cup red lentils", "2 carrots, diced"] },
+        { name: "Seasoning", lines: ["salt to taste"] },
+      ],
+    });
+    expect(parsed.ingredientSections).toHaveLength(2);
+    expect(parsed.ingredientSections?.[0]?.name).toBe("Stew");
+  });
+
+  it("godtar en innledende seksjon uten navn (linjer før første overskrift)", () => {
+    const parsed = ExtractedRecipe.parse({
+      ...valid,
+      ingredientSections: [
+        { lines: ["1 cup red lentils"] },
+        { name: "Topping", lines: ["2 carrots, diced"] },
+      ],
+    });
+    expect(parsed.ingredientSections?.[0]?.name).toBeUndefined();
+  });
+
+  it("avviser seksjoner som ikke flater ut til nøyaktig ingredientLines", () => {
+    // Manglende linje.
+    expect(
+      ExtractedRecipe.safeParse({
+        ...valid,
+        ingredientSections: [{ name: "Stew", lines: ["1 cup red lentils"] }],
+      }).success,
+    ).toBe(false);
+    // Feil rekkefølge.
+    expect(
+      ExtractedRecipe.safeParse({
+        ...valid,
+        ingredientSections: [{ name: "Stew", lines: ["2 carrots, diced", "1 cup red lentils"] }],
+      }).success,
+    ).toBe(false);
+  });
 });

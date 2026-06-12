@@ -6,7 +6,7 @@ Standardiseringsagenten (ADR 0052 steg 5) omskriver alle oppskrifter til denne s
 Endringer gjøres i konstanten og skal alltid følges av versjonsbump på
 `recipe-standardization` i `packages/prompts/src/versions.ts`.
 
-## Reglene (v0.3.0)
+## Reglene (v0.5.0)
 
 1. **Norsk bokmål, du-form med imperativ.** «Hakk løken», ikke «Løken hakkes». Konsistent
    tiltaleform gjør trinnene korte og entydige – og lette å lese opp i matlagingsmodusen.
@@ -24,6 +24,10 @@ Endringer gjøres i konstanten og skal alltid følges av versjonsbump på
    ingredienslisten («tilsett linsene», ikke «tilsett belgfruktene»).
 9. **Ingen helse-, miljø- eller etikkpåstander i oppskriftsteksten.** Slike utsagn hører til de
    kildebelagte, forklarbare skårene – aldri som løs prosa i en oppskrift.
+10. **Korte seksjonsnavn i ingredienslisten** når retten har komponenter som tilberedes hver for
+    seg: bokmål med stor forbokstav («Tomatsaus», «Hvit saus»). Se ADR 0054 – som også beskriver
+    uspesifiserte mengder («salt etter behov» uten tall) og at trinn-nevnte ingredienser skal inn
+    i ingredienslisten.
 
 ## Hvorfor en stilguide?
 

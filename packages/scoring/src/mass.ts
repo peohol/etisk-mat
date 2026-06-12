@@ -18,7 +18,8 @@ import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
  * `stk`: en `stk`-linje MED kanonisk masse (standardvekt `gramPerPiece` eller eksplisitt
  * `canonicalQuantity`, se ADR 0006) konsumeres via `canonicalUnit`/`canonicalQuantity` som alle
  * andre linjer. En `stk`-linje UTEN kanonisk masse (telt råvare uten kjent standardvekt, ADR 0029)
- * gir `reason: "missing_canonical_mass"` – ingen massebidrag, men ingen feil.
+ * gir `reason: "missing_canonical_mass"` – ingen massebidrag, men ingen feil. Linjer med
+ * uspesifisert mengde (`unspecifiedQuantity`, ADR 0054) degraderer på samme måte.
  * TODO(mass-from-pieces): hvis vi senere vil utlede masse direkte fra antall stykk uten å gå via
  * `canonicalQuantity`, kan en `gramPerPiece`-basert variant legges til (kun når verdien er belagt).
  */
@@ -69,14 +70,15 @@ export function resolveIngredientMassGrams(
   const ingredientId = recipeIngredient.ingredientId;
   const { canonicalQuantity, canonicalUnit } = recipeIngredient;
 
-  // Telt råvare (`stk`) uten kjent kanonisk masse (ADR 0029): ingen massebidrag, men ingen feil.
+  // Telt råvare uten kjent standardvekt (ADR 0029) eller uspesifisert mengde (ADR 0054):
+  // ingen massebidrag, men ingen feil.
   if (canonicalQuantity === undefined || canonicalUnit === undefined) {
     return {
       ingredientId,
       ok: false,
       reason: "missing_canonical_mass",
       assumptions: [
-        "Linjen mangler kanonisk masse (telt enhet uten kjent standardvekt); gir ikke massebidrag.",
+        "Linjen mangler kanonisk masse (uspesifisert mengde eller telt enhet uten kjent standardvekt); gir ikke massebidrag.",
       ],
     };
   }

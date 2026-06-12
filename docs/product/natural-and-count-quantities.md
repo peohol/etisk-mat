@@ -1,10 +1,12 @@
 # Produktnotat: Naturlige enheter og telte/ikke-omregnelige mengder
 
 - Status: Delvis implementert – kjernemekanismen (valgfri kanonisk masse for `stk`) er innført i
-  ADR 0029. Sammensatte/kvalifiserte mengder (punkt 3) er fortsatt ikke implementert.
+  ADR 0029. «Fri mengde»-delen av punkt 3 er dekket av ADR 0054 (`unspecifiedQuantity` for mengder
+  som styres av individuelle forhold); sammensatte/kvalifiserte mengder er fortsatt ikke implementert.
 - Foreslått av: repo-eier (2026-06-09)
 - Relatert: ADR 0006 (`stk` som visningsenhet), ADR 0007 (AttributeProvenance),
-  **ADR 0029 (valgfri kanonisk masse for `stk`)**, `docs/product/guided-cooking-mode.md`
+  **ADR 0029 (valgfri kanonisk masse for `stk`)**, ADR 0054 (uspesifiserte mengder + seksjoner),
+  `docs/product/guided-cooking-mode.md`
 
 ## Problemet
 

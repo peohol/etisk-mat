@@ -78,7 +78,8 @@ export interface LineMassProvenanceStatus {
   /** Posisjon i `recipe.ingredients` (0-basert). */
   index: number;
   ingredientId: string;
-  displayUnit: string;
+  /** Visningsenhet, eller undefined for en linje med uspesifisert mengde (ADR 0054). */
+  displayUnit: string | undefined;
   /** Kanonisk enhet (g/ml), eller undefined for en telt `stk`-linje uten kanonisk masse (ADR 0029). */
   canonicalUnit: string | undefined;
   /** True hvis ingrediensdata mangler i `ingredientsById` (kan ikke vurderes). */

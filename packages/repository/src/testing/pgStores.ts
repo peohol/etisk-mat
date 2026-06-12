@@ -274,6 +274,7 @@ function toRecipeLine(row: RecipeIngredientDbRow): RecipeIngredientRow {
     canonical_quantity: row.canonical_quantity,
     canonical_unit: row.canonical_unit,
     note: row.note,
+    section: row.section,
     optional: row.optional,
   };
 }

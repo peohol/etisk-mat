@@ -20,12 +20,18 @@ export interface RecipeRow {
 /** Én linje i `recipe_ingredients` (uten recipe_id/position – disse styres av lagringen). */
 export interface RecipeIngredientRow {
   ingredient_id: string;
-  display_quantity: number;
-  display_unit: string;
+  /**
+   * Visningsmengde + enhet. Begge NULL betyr uspesifisert mengde (ADR 0054) – domenets
+   * `unspecifiedQuantity`-markør har ingen egen kolonne, den utledes av NULL ved lesing.
+   */
+  display_quantity: number | null;
+  display_unit: string | null;
   /** Kanonisk masse (g/ml). Nullable for telte `stk`-linjer uten standardvekt (ADR 0029). */
   canonical_quantity: number | null;
   canonical_unit: string | null;
   note: string | null;
+  /** Seksjon i ingredienslisten («Tomatsaus»), ADR 0054. */
+  section: string | null;
   optional: boolean;
 }
 
@@ -48,11 +54,12 @@ export interface RecipeRowStore {
 export function toRecipeIngredientRow(ingredient: RecipeIngredient): RecipeIngredientRow {
   return {
     ingredient_id: ingredient.ingredientId,
-    display_quantity: ingredient.displayQuantity,
-    display_unit: ingredient.displayUnit,
+    display_quantity: ingredient.displayQuantity ?? null,
+    display_unit: ingredient.displayUnit ?? null,
     canonical_quantity: ingredient.canonicalQuantity ?? null,
     canonical_unit: ingredient.canonicalUnit ?? null,
     note: ingredient.note ?? null,
+    section: ingredient.section ?? null,
     optional: ingredient.optional,
   };
 }
@@ -98,11 +105,14 @@ export function fromRecipeRow(
     steps: row.steps,
     ingredients: lines.map((line) => ({
       ingredientId: line.ingredient_id,
-      displayQuantity: line.display_quantity,
-      displayUnit: line.display_unit,
+      // NULL mengde+enhet i DB betyr uspesifisert mengde (ADR 0054).
+      ...(line.display_quantity !== null && line.display_unit !== null
+        ? { displayQuantity: line.display_quantity, displayUnit: line.display_unit }
+        : { unspecifiedQuantity: true }),
       canonicalQuantity: line.canonical_quantity ?? undefined,
       canonicalUnit: line.canonical_unit ?? undefined,
       note: line.note ?? undefined,
+      section: line.section ?? undefined,
       optional: line.optional,
     })),
     source,

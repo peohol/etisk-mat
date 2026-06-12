@@ -144,3 +144,76 @@ describe("RecipeIngredient – mengdekonsistens", () => {
     ).toThrow();
   });
 });
+
+describe("RecipeIngredient – uspesifisert mengde og seksjoner (ADR 0054)", () => {
+  it("godtar en uspesifisert linje uten mengdefelter, med doseringshint i note", () => {
+    const parsed = RecipeIngredient.parse({
+      ingredientId: "ing-basilikum",
+      unspecifiedQuantity: true,
+      note: "masse",
+    });
+    expect(parsed.unspecifiedQuantity).toBe(true);
+    expect(parsed.displayQuantity).toBeUndefined();
+    expect(parsed.displayUnit).toBeUndefined();
+    expect(parsed.canonicalQuantity).toBeUndefined();
+  });
+
+  it("avviser uspesifisert linje som likevel oppgir mengdefelter", () => {
+    expect(() =>
+      RecipeIngredient.parse({
+        ingredientId: "ing-basilikum",
+        unspecifiedQuantity: true,
+        displayQuantity: 10,
+        displayUnit: "g",
+      }),
+    ).toThrow();
+    expect(() =>
+      RecipeIngredient.parse({
+        ingredientId: "ing-basilikum",
+        unspecifiedQuantity: true,
+        canonicalQuantity: 10,
+        canonicalUnit: "g",
+      }),
+    ).toThrow();
+  });
+
+  it("avviser manglende mengde UTEN unspecifiedQuantity (glemt mengde ≠ uspesifisert)", () => {
+    expect(() => RecipeIngredient.parse({ ingredientId: "ing-salt" })).toThrow();
+    expect(() =>
+      RecipeIngredient.parse({ ingredientId: "ing-salt", displayQuantity: 1 }),
+    ).toThrow();
+    expect(() => RecipeIngredient.parse({ ingredientId: "ing-salt", displayUnit: "g" })).toThrow();
+  });
+
+  it("avviser unspecifiedQuantity: false (markøren er enten satt eller utelatt)", () => {
+    expect(() =>
+      RecipeIngredient.parse({
+        ingredientId: "ing-1",
+        unspecifiedQuantity: false,
+        displayQuantity: 100,
+        displayUnit: "g",
+        canonicalQuantity: 100,
+        canonicalUnit: "g",
+      }),
+    ).toThrow();
+  });
+
+  it("godtar seksjonsnavn på både mengdebestemte og uspesifiserte linjer", () => {
+    const withQuantity = RecipeIngredient.parse({
+      ingredientId: "ing-tomat",
+      displayQuantity: 400,
+      displayUnit: "g",
+      canonicalQuantity: 400,
+      canonicalUnit: "g",
+      section: "Tomatsaus",
+    });
+    expect(withQuantity.section).toBe("Tomatsaus");
+
+    const unspecified = RecipeIngredient.parse({
+      ingredientId: "ing-lasagneplater",
+      unspecifiedQuantity: true,
+      section: "Montering",
+    });
+    expect(unspecified.section).toBe("Montering");
+  });
+});

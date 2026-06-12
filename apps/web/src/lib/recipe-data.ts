@@ -51,8 +51,13 @@ function distinctEnvironmentSources(evidence: readonly EvidenceItem[]): SourceLi
 
 export interface RecipeIngredientView {
   ingredientId: string;
-  displayQuantity: number;
-  displayUnit: "g" | "ml" | "ts" | "ss" | "stk";
+  /** Utelatt (sammen med enheten) for linjer med uspesifisert mengde (ADR 0054). */
+  displayQuantity?: number;
+  displayUnit?: "g" | "ml" | "ts" | "ss" | "stk";
+  /** Uspesifisert mengde: linjen vises uten mengde og porsjonsskaleres ikke (ADR 0054). */
+  unspecifiedQuantity?: true;
+  /** Seksjon i ingredienslisten, f.eks. «Tomatsaus» (ADR 0054). */
+  section?: string;
   note?: string;
   optional: boolean;
   name: string;
@@ -244,6 +249,8 @@ function exampleRecipeView(recipe: (typeof recipes)[number]): RecipeView {
       ingredientId: line.ingredientId,
       displayQuantity: line.displayQuantity,
       displayUnit: line.displayUnit,
+      unspecifiedQuantity: line.unspecifiedQuantity,
+      section: line.section,
       note: line.note,
       optional: line.optional,
       name: ingredient?.canonicalName ?? line.ingredientId,
@@ -284,6 +291,8 @@ function sourcedDemoView(): RecipeView {
     ingredientId: line.ingredientId,
     displayQuantity: line.displayQuantity,
     displayUnit: line.displayUnit,
+    unspecifiedQuantity: line.unspecifiedQuantity,
+    section: line.section,
     note: line.note,
     optional: line.optional,
     name: sourcedIngredientName(line.ingredientId),

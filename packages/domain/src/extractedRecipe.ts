@@ -8,20 +8,54 @@ import { z } from "zod";
  * Oversettelse til bokmål, enhetsnormalisering og stilguide skjer i NESTE steg
  * (standardiseringsagenten); dette skjemaet er bevisst tapsfritt og kilde-tro.
  */
-export const ExtractedRecipe = z.object({
-  /** Tittel slik den står i kilden (kildespråk, uendret). */
-  title: z.string().min(1),
-  /** Kildespråk (BCP 47, f.eks. "en", "nb", "sv"). */
-  language: z.string().min(2),
-  /** Rå ingredienslinjer, én per linje, med kildens ordlyd. */
-  ingredientLines: z.array(z.string().min(1)).min(1),
-  /** Trinn som korte handlinger (kun faktainnholdet i fremgangsmåten). */
-  steps: z.array(z.string().min(1)).min(1),
-  servings: z.number().int().positive().optional(),
-  totalTimeMinutes: z.number().int().positive().optional(),
-  /** Kategori slik kilden oppgir den (fritekst, kildespråk). */
-  category: z.string().min(1).optional(),
-  /** URL-en innholdet ble hentet fra (provenance). */
-  sourceUrl: z.string().url(),
+/**
+ * En navngitt del av kildens ingrediensliste (ADR 0054), f.eks. «Tomatsaus» / «Hvit saus».
+ * `name` utelates for linjer som står før første overskrift i kilden.
+ */
+export const ExtractedIngredientSection = z.object({
+  /** Seksjonsnavn slik kilden oppgir det (kildespråk, uendret). */
+  name: z.string().min(1).optional(),
+  /** Linjene i seksjonen, i kildens rekkefølge (samme ordlyd som i `ingredientLines`). */
+  lines: z.array(z.string().min(1)).min(1),
 });
+export type ExtractedIngredientSection = z.infer<typeof ExtractedIngredientSection>;
+
+export const ExtractedRecipe = z
+  .object({
+    /** Tittel slik den står i kilden (kildespråk, uendret). */
+    title: z.string().min(1),
+    /** Kildespråk (BCP 47, f.eks. "en", "nb", "sv"). */
+    language: z.string().min(2),
+    /** Rå ingredienslinjer, én per linje, med kildens ordlyd. */
+    ingredientLines: z.array(z.string().min(1)).min(1),
+    /**
+     * Kildens seksjonsinndeling av ingredienslisten (ADR 0054), når den har en. Tapsfri
+     * gjengivelse: flatet ut skal seksjonene gi NØYAKTIG `ingredientLines` (håndheves under),
+     * slik at `ingredientLines` forblir den kanoniske lista for dedup m.m.
+     */
+    ingredientSections: z.array(ExtractedIngredientSection).min(1).optional(),
+    /** Trinn som korte handlinger (kun faktainnholdet i fremgangsmåten). */
+    steps: z.array(z.string().min(1)).min(1),
+    servings: z.number().int().positive().optional(),
+    totalTimeMinutes: z.number().int().positive().optional(),
+    /** Kategori slik kilden oppgir den (fritekst, kildespråk). */
+    category: z.string().min(1).optional(),
+    /** URL-en innholdet ble hentet fra (provenance). */
+    sourceUrl: z.string().url(),
+  })
+  .superRefine((extract, ctx) => {
+    if (extract.ingredientSections === undefined) return;
+    const flattened = extract.ingredientSections.flatMap((section) => section.lines);
+    const matches =
+      flattened.length === extract.ingredientLines.length &&
+      flattened.every((line, index) => line === extract.ingredientLines[index]);
+    if (!matches) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["ingredientSections"],
+        message:
+          "ingredientSections flatet ut må være identisk med ingredientLines (samme linjer i samme rekkefølge).",
+      });
+    }
+  });
 export type ExtractedRecipe = z.infer<typeof ExtractedRecipe>;

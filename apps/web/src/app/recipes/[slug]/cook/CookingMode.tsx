@@ -100,8 +100,8 @@ export interface GatherItem {
   /** Ingredienslinjens posisjon i oppskriften (stabil nøkkel for avkryssing). */
   position: number;
   name: string;
-  /** Mengde, f.eks. «200 g». */
-  quantity: string;
+  /** Mengde, f.eks. «200 g». Utelatt for linjer med uspesifisert mengde (ADR 0054). */
+  quantity?: string;
   /** Tilleggsopplysning, f.eks. «i terninger» – vises etter ingrediensnavnet. */
   note?: string;
 }
@@ -566,7 +566,11 @@ export function CookingMode({
                                 {checked ? <Icon name="check" size={13} /> : null}
                               </span>
                               <span className="emd-gather__label">
-                                <span className="emd-gather__qty">{item.quantity}</span>{" "}
+                                {item.quantity ? (
+                                  <>
+                                    <span className="emd-gather__qty">{item.quantity}</span>{" "}
+                                  </>
+                                ) : null}
                                 {lowerFirst(item.name)}
                                 {item.note ? (
                                   <span className="em-faint"> · {item.note}</span>
