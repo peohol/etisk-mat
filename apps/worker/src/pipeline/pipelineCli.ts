@@ -77,6 +77,45 @@ async function writeText(filePath: string, text: string): Promise<void> {
   await writeFile(filePath, text.endsWith("\n") ? text : `${text}\n`, "utf8");
 }
 
+/** Kanonisk form for sammenligningsgrunnlaget – brukes til ferskhetssjekken før dedup-submit. */
+function canonicalComparables(comparable: { recipeId: string; title: string; ingredientNames: string[] }[]): string {
+  return JSON.stringify(
+    [...comparable].sort((a, b) => (a.recipeId < b.recipeId ? -1 : a.recipeId > b.recipeId ? 1 : 0)),
+  );
+}
+
+/**
+ * Skriver dedup-prompten + sammenligningsgrunnlaget den ble bygget på. Grunnlaget sjekkes mot
+ * korpuset ved submit: har det endret seg (ny oppskrift importert i mellomtiden), regenereres
+ * prompten og et nytt svar kreves – et utdatert «unique»-svar skal aldri aksepteres mot et
+ * nyere korpus.
+ */
+async function writeDedupPrompt(
+  baseDir: string,
+  candidateId: string,
+  recipeTitle: string,
+  ingredientLines: string[],
+  stores: ReturnType<typeof createFilePipelineStores>,
+): Promise<{ recipeId: string; title: string; ingredientNames: string[] }[]> {
+  const comparable = await stores.corpus.findComparableRecipes(
+    normalizeTitleKey(recipeTitle),
+    ingredientLines,
+  );
+  await writeText(
+    workPath(baseDir, candidateId, "dedup.prompt.md"),
+    recipeDedupPrompt({
+      candidateTitle: recipeTitle,
+      candidateIngredientNames: ingredientLines,
+      existing: comparable,
+    }),
+  );
+  await writeText(
+    workPath(baseDir, candidateId, "dedup.comparables.json"),
+    canonicalComparables(comparable),
+  );
+  return comparable;
+}
+
 /** Ekko-klient: «modellen» er svar-filen Routinen skrev. Spores ærlig i provenance. */
 function echoClient(responseText: string, modelName: string): ModelClient {
   return createStubModelClient(() => responseText, {
@@ -230,20 +269,7 @@ export async function handleSubmit(
       workPath(baseDir, candidateId, "recipe.json"),
       JSON.stringify(result.data, null, 2),
     );
-    // Dedup-prompten bygges på nytt i submit-steget (korpuset kan ha endret seg); denne fila er
-    // arbeidsgrunnlaget Routinen svarer på.
-    const comparable = await stores.corpus.findComparableRecipes(
-      normalizeTitleKey(result.data.title),
-      extract.ingredientLines,
-    );
-    await writeText(
-      workPath(baseDir, candidateId, "dedup.prompt.md"),
-      recipeDedupPrompt({
-        candidateTitle: result.data.title,
-        candidateIngredientNames: extract.ingredientLines,
-        existing: comparable,
-      }),
-    );
+    await writeDedupPrompt(baseDir, candidateId, result.data.title, extract.ingredientLines, stores);
     return {
       ok: true,
       message: `Standardisering godkjent («${result.data.title}»).\n  ${nextInstruction(baseDir, candidateId, "dedup")}`,
@@ -255,6 +281,27 @@ export async function handleSubmit(
     JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
     "Recipe",
   );
+  // Ferskhetssjekk: svaret må gjelde DAGENS korpus. Er en ny oppskrift importert siden
+  // dedup-prompten ble skrevet, regenereres prompten, det utdaterte svaret slettes, og et
+  // nytt svar kreves – et stale «unique» skal aldri kunne slippe et duplikat forbi.
+  const storedComparables = await readFile(
+    workPath(baseDir, candidateId, "dedup.comparables.json"),
+    "utf8",
+  )
+    .then((text) => text.trim())
+    .catch(() => undefined);
+  const freshComparable = await stores.corpus.findComparableRecipes(
+    normalizeTitleKey(recipe.title),
+    extract.ingredientLines,
+  );
+  if (storedComparables !== canonicalComparables(freshComparable)) {
+    await writeDedupPrompt(baseDir, candidateId, recipe.title, extract.ingredientLines, stores);
+    await rm(workPath(baseDir, candidateId, "dedup.response.json"), { force: true });
+    return {
+      ok: false,
+      message: `Korpuset har endret seg siden dedup-prompten ble laget. Prompten er regenerert og det utdaterte svaret er slettet – svar på nytt.\n  ${nextInstruction(baseDir, candidateId, "dedup")}`,
+    };
+  }
   const result = await runDedupStep(candidate, { extract, recipe }, client, stores);
   if (result.run) await saveRun(baseDir, result.run);
   if (result.outcome === "rejected") {

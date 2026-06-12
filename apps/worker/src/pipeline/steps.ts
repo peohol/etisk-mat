@@ -92,8 +92,11 @@ export async function advanceCandidate(
       `Ulovlig statusovergang ${candidate.status} → ${to} (programmeringsfeil i orkestratoren).`,
     );
   }
+  // En vellykket overgang nullstiller gammel lastError (fra et tidligere stoppet forsøk),
+  // med mindre kalleren eksplisitt setter en ny.
+  const { lastError: _staleError, ...rest } = candidate;
   const next = parseCandidate({
-    ...candidate,
+    ...rest,
     ...changes,
     status: to,
     statusChangedAt: nowOf(stores)().toISOString(),
