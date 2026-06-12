@@ -9,7 +9,7 @@ export const PROMPT_VERSIONS = {
   recipeDedup: "recipe-dedup@0.1.0",
   ingredientExtraction: "ingredient-extraction@0.3.0",
   ingredientCanonicalization: "ingredient-canonicalization@0.1.0",
-  evidenceGathering: "evidence-gathering@0.2.0",
+  evidenceGathering: "evidence-gathering@0.3.0",
   skepticReview: "skeptic-review@0.1.0",
   explanationGeneration: "explanation-generation@0.1.0",
   monitorReview: "monitor-review@0.1.0",

@@ -29,7 +29,11 @@ export type {
 } from "./ingredientCanonicalization";
 
 export { evidenceGatheringPrompt } from "./evidenceGathering";
-export type { EvidenceGatheringContext } from "./evidenceGathering";
+export type {
+  EvidenceGatheringContext,
+  EvidenceGatheringDimension,
+  EvidenceSourceExcerpt,
+} from "./evidenceGathering";
 
 export { skepticReviewPrompt } from "./skepticReview";
 export type { SkepticReviewContext } from "./skepticReview";

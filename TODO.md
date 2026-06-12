@@ -75,6 +75,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Fagagent-laget (ADR 0052 steg 9):** lett agent-output-skjema `GatheredEvidence`
+      (kildebundne påstander med value/valueUnit/valueBasis/confidence + coverageSummary;
+      orkestratoren – deterministisk kode – beriker senere til fulle `EvidenceItem` før lagring),
+      `evidence-gathering@0.3.0` med fagrolle-veiledning per dimensjon (ernæring per_100g-enheter,
+      miljø per_kg-LCA + biodiversity_risk, dyrevelferd wq_* med konservative krav) og kildeutdrag
+      i prompten (agenten henter aldri selv), og frakoblet `gatherEvidence`-workflow med
+      dimensjons-, subjekt- og kildelåser (avvik → needs_review). Testet. Gjenstår i prompt-sporet:
+      utstyrsregler R1–R9.
 - [x] **Dedup-steget (ADR 0052 steg 3+7):** deterministiske fingeravtrykk-nøkler i domenet
       (`normalizeSourceUrlKey` – samme kildeside → forkast i forfilteret; `normalizeTitleKey` – til
       henting av sammenligningskandidater, forkaster ikke alene), beslutningsskjema
@@ -693,8 +701,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] `recipe-dedup@0.1.0`-prompt (semantisk «samme rett?», lav terskel) + `dedupRecipe`-workflow
       med referanse-lås + deterministiske fingeravtrykk-nøkler (`normalizeSourceUrlKey`/
       `normalizeTitleKey`). Selve forfilter-oppslaget (mot korpus/arkiv) kommer i orkestratoren.
-- [ ] Fagagent-instanser (ernæring/miljø/dyrevelferd) på `evidence-gathering`-prompten;
-      dimensjonsavgrensede kilder håndheves av eksisterende `assessEvidenceSourceApproval`.
+- [x] Fagagent-instanser (ernæring/miljø/dyrevelferd): `evidence-gathering@0.3.0` med
+      fagrolle-veiledning per dimensjon + `GatheredEvidence`-skjema + `gatherEvidence`-workflow
+      med dimensjons-/subjekt-/kildelåser; `assessEvidenceSourceApproval` håndhever fortsatt
+      kildegodkjenningen deterministisk før publisering.
 - [ ] Utstyrsregler R1–R9 inn i `guided-step-generation` (ny promptversjon).
 - [ ] Orkestrator: statusmaskin i `apps/worker` (batch-kjørbar via Routine/Actions/CLI) +
       `recipe_candidates`-migrasjon.
