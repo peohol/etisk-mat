@@ -111,6 +111,41 @@ export async function requestPasswordReset(
   };
 }
 
+/**
+ * Endrer passordet for den innloggede brukeren. Krever nåværende passord (verifiseres ved å
+ * re-autentisere – `signInWithPassword` feiler ved feil passord), og at de to nye feltene er like.
+ * userId/økt kommer fra cookien; ingenting tas fra klienten utover passordene selv.
+ */
+export async function changePassword(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const client = await createSupabaseAuthClient();
+  if (!client) return NOT_CONFIGURED;
+  const user = await getAuthenticatedUser();
+  if (!user) return { error: "Du er ikke logget inn." };
+
+  const currentPassword = String(formData.get("currentPassword") ?? "");
+  const password = String(formData.get("password") ?? "");
+  const passwordConfirm = String(formData.get("passwordConfirm") ?? "");
+  if (!currentPassword || !password) return { error: "Fyll ut både nåværende og nytt passord." };
+  if (password !== passwordConfirm) return { error: "Passordene er ikke like." };
+  if (password === currentPassword) return { error: "Det nye passordet må være ulikt det gamle." };
+
+  // Verifiser nåværende passord (re-autentisering). Feil passord → tydelig, avgrenset feilmelding.
+  const { error: signInError } = await client.auth.signInWithPassword({
+    email: user.email,
+    password: currentPassword,
+  });
+  if (signInError) return { error: "Feil nåværende passord." };
+
+  const { error } = await client.auth.updateUser({ password });
+  if (error) return { error: friendlyAuthError(error.message) };
+
+  revalidatePath("/konto");
+  return { message: "Passordet er endret." };
+}
+
 export async function signOut(): Promise<void> {
   const client = await createSupabaseAuthClient();
   if (client) await client.auth.signOut();

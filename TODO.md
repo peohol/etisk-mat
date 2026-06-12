@@ -75,6 +75,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Auth: endre passord + live passord-match-tilbakemelding:** innlogget bruker kan endre
+      passord på /konto (nåværende passord verifiseres via re-autentisering, to nye felt). Delt
+      `PasswordMatchFields` gir levende «Passordene er like / ikke like»-tilbakemelding i endre
+      passord, «glemt passord»-skjemaet (/auth/reset) og registreringen. Server-siden validerer
+      likhet på nytt.
 - [x] **Auth-forbedringer: bekreft passord + glemt passord (ADR 0047-tillegg):** registrering ber
       om passordet to ganger (server-validert, «Passordene er ikke like»); «Glemt passord?» på
       innloggingsfanen sender recovery-lenke via resetPasswordForEmail (nøytralt svar – ingen
