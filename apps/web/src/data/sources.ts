@@ -402,6 +402,7 @@ export const sourceRecords: SourceRecord[] = rawSourceRecords.map((raw) => Sourc
 
 /** Reelle, menneskelig godkjente kilder (id-er). Test-only-fixtures er holdt utenfor. */
 export const APPROVED_REAL_SOURCE_IDS = [
+  "src-etisk-mat-egne-oppskrifter",
   "src-matvaretabellen",
   "src-poore-nemecek-2018",
   "src-veterinaerinstituttet-fiskehelse",
@@ -454,6 +455,24 @@ const RIGHTS_CHECKLIST = [
 ];
 
 export const sourceAssessments: SourceAssessment[] = [
+  {
+    sourceRecordId: "src-etisk-mat-egne-oppskrifter",
+    geographicRelevance: "Norge",
+    relevantDimensions: ["recipe"],
+    licenseNotes:
+      "Repo-eiers eget originalinnhold – full opphavsrett og publiseringsrett. Godkjent av repo-eier 2026-06-12.",
+    qualityNotes:
+      "Førstehånds originaloppskrifter levert manuelt til pipeline-innboksen; ingen tredjepartskilde.",
+    caveats: [
+      "Godkjenningen gjelder bare recipe-dimensjonen.",
+      "Faktapåstander (næring, miljø, dyrevelferd) skal belegges av fagagentene mot egne godkjente kilder.",
+    ],
+    confidence: 0.95,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-12T00:00:00.000Z",
+    nextReviewDueAt: "2027-06-01",
+    reviewDoc: "docs/source-policy/reviews/etisk-mat-egne-oppskrifter.md",
+  },
   {
     sourceRecordId: "src-matvaretabellen",
     geographicRelevance: "Norge",
