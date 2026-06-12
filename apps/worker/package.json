@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "agent:smoke": "tsx src/scripts/agentSmoke.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.104.1",
     "@etisk-mat/agents": "workspace:*",
     "@etisk-mat/domain": "workspace:*",
     "@etisk-mat/prompts": "workspace:*",

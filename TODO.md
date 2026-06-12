@@ -75,6 +75,18 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Anthropic-adapter for agent-laget (ADR 0050):** repo-eier valgte Anthropic som
+      modellleverandør med `claude-opus-4-8` som standardmodell. Tynn adapter
+      `createAnthropicModelClient` i `apps/worker` (offisiell SDK, adaptiv tenking, maks 16k
+      output-tokens, fence-normalisering; refusal/avkuttet/tomt svar kastes → `failed`-kjøring;
+      nøkkel kun fra env, logges aldri; `ANTHROPIC_MODEL` overstyrer). Røyktest `pnpm agent:smoke`
+      (dry-run som standard) + manuell workflow `agent-smoke.yml` (confirm_spend=JA, preflight,
+      Step Summary; `needs_review` = grønn tilkobling). Tester med injisert transport – ingen
+      nettverkskall eller nøkkel i CI; `packages/agents` forblir leverandør-frakoblet. MANUELT
+      (repo-eier): opprett API-nøkkel i Anthropic Console, legg den i `.env` lokalt og som secret
+      `ANTHROPIC_API_KEY` i GitHub-miljøet `development`, kjør så workflowen. Gjenstår:
+      skjemaberikede prompter (førstekjøringer gir trolig `needs_review`), structured outputs,
+      retry-/kritikk-policy + confidence-rubrikk, Inngest-trigger.
 - [x] **Auth: endre passord + live passord-match-tilbakemelding:** innlogget bruker kan endre
       passord på /konto (nåværende passord verifiseres via re-autentisering, to nye felt). Delt
       `PasswordMatchFields` gir levende «Passordene er like / ikke like»-tilbakemelding i endre
@@ -632,9 +644,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [ ] Koble til Supabase/Postgres (env via `.env`, aldri i repo) – se Fase 8B.
 - [~] **Frakoblet agent-kjøringslag (`@etisk-mat/agents`, ADR 0030):** `ModelClient`-port + `runAgent`
       som validerer modell-output mot domeneskjema og pakker det i en `ProvenanceRun` (succeeded/
-      needs_review/failed). Frakoblet stub + fulle tester. **Gjenstår (krever repo-eier):** velg
-      modellleverandør + legg inn API-nøkkel (`.env`), confidence-rubrikk + retry/kritikk som ADR,
-      og en ekte adapter i `apps/worker`.
+      needs_review/failed). Frakoblet stub + fulle tester. **Leverandør valgt og adapter bygget
+      (ADR 0050):** Anthropic, `claude-opus-4-8`, `createAnthropicModelClient` i `apps/worker`.
+      Gjenstår (krever repo-eier): legg `ANTHROPIC_API_KEY` i `.env`/GitHub-secret og kjør
+      røyktesten; deretter confidence-rubrikk + retry/kritikk som ADR.
 - [~] **`standardize-recipe`- og `build-ingredient`-workflowene (frakoblet, ADR 0030):** `apps/worker`
       har nå ekte, komponerbare `standardizeRecipe(input, client)` og `buildIngredient(input, client)` som
       bygger prompten (`@etisk-mat/prompts`), kjører den gjennom `runAgent` og validerer mot

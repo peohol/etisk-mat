@@ -1,12 +1,22 @@
 /**
  * apps/worker – planlagt bakgrunnsprosessering (Inngest).
  *
- * I v1 er Inngest-/Supabase-tilkoblingen IKKE satt opp, og ingen nettverkskall gjøres herfra.
- * `standardizeRecipe` er likevel implementert som en frakoblet, komponerbar funksjon (prompt → runAgent
- * → validert Recipe), som tar en injisert `ModelClient` (stub i test/lokal; ekte adapter senere).
- * De øvrige workflowene er fortsatt plassholdere som kaster til de er implementert.
+ * Inngest-triggeren er IKKE satt opp ennå. Workflowene (`standardizeRecipe` m.fl.) er komponerbare
+ * funksjoner (prompt → runAgent → validert domeneobjekt) som tar en injisert `ModelClient`:
+ * stub i tester, eller den EKTE Anthropic-adapteren `createAnthropicModelClient` (ADR 0050) når
+ * `ANTHROPIC_API_KEY` finnes i miljøet. Røyktest: `pnpm agent:smoke` (dry-run som standard).
  */
 import { workflows } from "./workflows";
+
+export {
+  DEFAULT_ANTHROPIC_MODEL,
+  createAnthropicModelClient,
+  stripJsonCodeFence,
+} from "./modelClient/anthropicModelClient";
+export type {
+  AnthropicMessagesTransport,
+  AnthropicModelClientOptions,
+} from "./modelClient/anthropicModelClient";
 
 export {
   workflows,

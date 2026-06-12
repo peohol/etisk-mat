@@ -26,7 +26,9 @@ Vi bygger grunnmur før produkt. Hold endringer små, ryddige og utvidbare.
 ## Sikkerhet og avgrensninger (v1)
 
 - **Ikke** legg inn API-nøkler eller hemmeligheter i repoet. Bruk `.env` lokalt (gitignored) og dokumentér via `.env.example` ved behov.
-- **Ikke** koble til eksterne tjenester (Supabase, Inngest, modellleverandører) ennå.
+- Eksterne tjenester kobles til kun etter eksplisitt repo-eier-beslutning. I bruk: Supabase
+  (dev-prosjekt, ADR 0047) og Anthropic som modellleverandør for agent-laget (ADR 0050;
+  `claude-opus-4-8`, nøkkel kun via env/GitHub-secrets). Inngest er fortsatt ikke koblet til.
 - **Ikke** scrape eller crawle noe.
 - **Ikke** presenter reelle helse-, miljø- eller etikkpåstander uten kilde. Alle skårer i v1 er eksempeldata og skal merkes tydelig (`isExampleData: true`).
 
@@ -35,7 +37,7 @@ Vi bygger grunnmur før produkt. Hold endringer små, ryddige og utvidbare.
 ```
 apps/
   web/         Next.js (App Router) – brukerflate
-  worker/      Plassholder for planlagte Inngest-workflows (ingen tilkobling ennå)
+  worker/      Agent-workflows + AnthropicModelClient-adapteren (ADR 0050); Inngest ikke koblet til
 packages/
   domain/      Zod-domenemodeller (kilde til sannhet for datakontrakter)
   example-data/ Eksempeloppskrifter/-ingredienser (delt av web-appen og dev-seeden; fjernes når ekte data tar over)
@@ -44,7 +46,7 @@ packages/
   validation/  Validering av data mot domeneskjemaer før lagring
   repository/  Lagringsuavhengig repository-lag (validerer før lagring)
   prompts/     Versjonerte agent-prompter (bygger kun tekst, ingen API-kall)
-  agents/      Frakoblet agent-kjøringslag: ModelClient-port + runAgent (ingen leverandør-tilkobling)
+  agents/      Frakoblet agent-kjøringslag: ModelClient-port + runAgent (selve adapteren bor i apps/worker)
   ui/          Delte presentasjonskomponenter
 docs/
   architecture/  Arkitektur
