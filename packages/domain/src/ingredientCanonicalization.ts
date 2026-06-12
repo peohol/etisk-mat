@@ -70,3 +70,87 @@ export function ingredientCanonicalizationSchema(
 /** Standard kanoniseringsskjema med domeneterskelen `MIN_MERGE_CONFIDENCE`. */
 export const IngredientCanonicalization = ingredientCanonicalizationSchema();
 export type IngredientCanonicalization = z.infer<typeof IngredientCanonicalizationBase>;
+
+/**
+ * Batch-kanonisering for ÉN oppskrift (pipelinens steg 8, ADR 0052/0056): én avgjørelse per
+ * DISTINKT ingrediensreferanse i oppskriftsutkastet, i én modellkjøring (i stedet for én kjøring
+ * per ingrediens – sparer tokens og rundturer i Routine-fil-håndtrykket).
+ */
+const RecipeCanonicalizationItemBase = IngredientCanonicalizationBase.extend({
+  /** ingredientId slik den står i oppskriftsutkastet (f.eks. "ing-vegansk-kjottdeig"). */
+  recipeIngredientId: Id,
+});
+
+/**
+ * Legger merge-terskel-reglene (de samme som i enkeltskjemaet) på et batch-element.
+ * `basePath` prefikser feilstiene (f.eks. ["decisions", 3]) så meldingene peker på riktig element.
+ */
+function addCanonicalizationIssues(
+  value: z.infer<typeof RecipeCanonicalizationItemBase>,
+  ctx: z.RefinementCtx,
+  minMergeConfidence: number,
+  basePath: (string | number)[],
+): void {
+  if (value.decision === "match_existing" && value.canonicalIngredientId === undefined) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: [...basePath, "canonicalIngredientId"],
+      message: "decision 'match_existing' krever canonicalIngredientId.",
+    });
+  }
+  if (value.decision === "create_new" && value.proposedNameNb === undefined) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: [...basePath, "proposedNameNb"],
+      message: "decision 'create_new' krever proposedNameNb.",
+    });
+  }
+  if (value.decision === "match_existing" && value.mergeConfidence < minMergeConfidence) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: [...basePath, "mergeConfidence"],
+      message: `'match_existing' krever mergeConfidence >= ${minMergeConfidence} (ellers 'needs_review'). Ingen aggressiv merge ved lav confidence.`,
+    });
+  }
+  // Batch-tillegg: create_new-utkast skal kunne skrives som gyldig Ingredient, og Ingredient
+  // krever kategori – så agenten må oppgi minst én.
+  if (value.decision === "create_new" && value.categories.length === 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: [...basePath, "categories"],
+      message: "decision 'create_new' krever minst én kategori (Ingredient-utkastet trenger den).",
+    });
+  }
+}
+
+const RecipeCanonicalizationResultBase = z.object({
+  /** Én avgjørelse per distinkt ingredientId i oppskriften – dekningskravet håndheves av steget. */
+  decisions: z.array(RecipeCanonicalizationItemBase).min(1),
+});
+export type RecipeCanonicalizationResult = z.infer<typeof RecipeCanonicalizationResultBase>;
+
+/**
+ * Bygger batch-skjemaet med eksplisitt merge-terskel (samme håndheving som enkeltskjemaet,
+ * per element) + unikhetskrav på `recipeIngredientId` (én avgjørelse per referanse).
+ */
+export function recipeCanonicalizationResultSchema(
+  minMergeConfidence: number = MIN_MERGE_CONFIDENCE,
+) {
+  return RecipeCanonicalizationResultBase.superRefine((result, ctx) => {
+    const seen = new Set<string>();
+    result.decisions.forEach((decision, index) => {
+      addCanonicalizationIssues(decision, ctx, minMergeConfidence, ["decisions", index]);
+      if (seen.has(decision.recipeIngredientId)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["decisions", index, "recipeIngredientId"],
+          message: `Duplikat avgjørelse for ${decision.recipeIngredientId} – én per referanse.`,
+        });
+      }
+      seen.add(decision.recipeIngredientId);
+    });
+  });
+}
+
+/** Standard batch-skjema med domeneterskelen `MIN_MERGE_CONFIDENCE`. */
+export const RecipeCanonicalizationResult = recipeCanonicalizationResultSchema();

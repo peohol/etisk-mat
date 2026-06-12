@@ -6,6 +6,7 @@ import { dedupRecipeWorkflow } from "./dedupRecipe";
 import { gatherEvidenceWorkflow } from "./gatherEvidence";
 import { buildIngredientWorkflow } from "./buildIngredient";
 import { canonicalizeIngredientWorkflow } from "./canonicalizeIngredient";
+import { canonicalizeRecipeIngredientsWorkflow } from "./canonicalizeRecipeIngredients";
 import { skepticReviewWorkflow } from "./skepticReview";
 import { generateExplanationWorkflow } from "./generateExplanation";
 import { monitorReviewWorkflow } from "./monitorReview";
@@ -56,6 +57,12 @@ export type {
   CanonicalizeIngredientOptions,
 } from "./canonicalizeIngredient";
 
+export { canonicalizeRecipeIngredients } from "./canonicalizeRecipeIngredients";
+export type {
+  CanonicalizeRecipeIngredientsInput,
+  CanonicalizeRecipeIngredientsOptions,
+} from "./canonicalizeRecipeIngredients";
+
 export { runSkepticReview } from "./skepticReview";
 export type {
   SkepticReviewInput,
@@ -82,6 +89,7 @@ export const workflows: PlannedWorkflow[] = [
   gatherEvidenceWorkflow,
   buildIngredientWorkflow,
   canonicalizeIngredientWorkflow,
+  canonicalizeRecipeIngredientsWorkflow,
   skepticReviewWorkflow,
   generateExplanationWorkflow,
   monitorReviewWorkflow,

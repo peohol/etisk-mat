@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
+  Ingredient,
   Recipe,
   RecipeCandidate,
   RejectedCandidate,
@@ -8,7 +9,8 @@ import {
   type SourceRecord,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
-import type { RecipeDedupExistingRecipe } from "@etisk-mat/prompts";
+import type { CanonicalIngredientCandidate, RecipeDedupExistingRecipe } from "@etisk-mat/prompts";
+import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import type { PipelineStores } from "./steps";
 
 /**
@@ -33,6 +35,7 @@ export const PIPELINE_SUBDIRS = [
   "runs",
   "work",
   "recipes",
+  "ingredients",
 ] as const;
 
 /** Maks antall sammenligningskandidater dedup-agenten får (lite korpus lenge; revurderes senere). */
@@ -129,6 +132,8 @@ export interface FilePipelineStoreOptions {
   excludeCandidateId?: string;
   /** Kilderegister-overstyring for tester. Default: det delte registeret (@etisk-mat/sources). */
   sourceRecords?: SourceRecord[];
+  /** Basis-ingredienskorpus-overstyring for tester. Default: Matvaretabellen-importen. */
+  canonicalIngredients?: CanonicalIngredientCandidate[];
   now?: () => Date;
   createId?: () => string;
 }
@@ -158,6 +163,29 @@ export function createFilePipelineStores(
       },
       save: async (rejected) => {
         await writeJson(path.join(baseDir, "rejected", `${rejected.id}.json`), rejected);
+      },
+    },
+    ingredients: {
+      // Kanonisk korpus = plattformens kildebaserte ingredienser (Matvaretabellen-importen) +
+      // tidligere pipeline-utkast i ingredients/. Eksempeldata (@etisk-mat/example-data) er
+      // BEVISST utelatt: reelle importer skal ikke bindes til placeholder-id-er (ADR 0056).
+      listCanonical: async (): Promise<CanonicalIngredientCandidate[]> => {
+        const base =
+          options.canonicalIngredients ??
+          matvaretabellenImport.ingredients.map((ingredient) => ({
+            id: ingredient.id,
+            canonicalName: ingredient.canonicalName,
+          }));
+        const drafts: CanonicalIngredientCandidate[] = [];
+        for (const file of await listJsonFiles(path.join(baseDir, "ingredients"))) {
+          const draft = validateOrThrow(Ingredient, await readJson(file), "Ingredient");
+          drafts.push({ id: draft.id, canonicalName: draft.canonicalName });
+        }
+        return [...base, ...drafts];
+      },
+      saveDraft: async (ingredient) => {
+        const validated = validateOrThrow(Ingredient, ingredient, "Ingredient");
+        await writeJson(path.join(baseDir, "ingredients", `${validated.id}.json`), validated);
       },
     },
     corpus: {

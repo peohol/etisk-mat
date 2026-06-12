@@ -1,20 +1,24 @@
 import {
+  Ingredient,
+  Recipe,
   RecipeCandidate,
   RejectedCandidate,
+  Slug,
   canTransitionCandidate,
   normalizeSourceUrlKey,
   normalizeTitleKey,
   type ExtractedRecipe,
   type ProvenanceRun,
-  type Recipe,
   type RecipeCandidateStatus,
+  type RecipeCanonicalizationResult,
   type RecipeDedupDecision,
   type SourceRecord,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
-import type { RecipeDedupExistingRecipe } from "@etisk-mat/prompts";
+import type { CanonicalIngredientCandidate, RecipeDedupExistingRecipe } from "@etisk-mat/prompts";
 import type { ModelClient } from "@etisk-mat/agents";
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
+import { canonicalizeRecipeIngredients } from "../workflows/canonicalizeRecipeIngredients";
 import { dedupRecipe } from "../workflows/dedupRecipe";
 import { extractRecipe } from "../workflows/extractRecipe";
 import { standardizeRecipe } from "../workflows/standardizeRecipe";
@@ -51,11 +55,20 @@ export interface CorpusPort {
   ): Promise<RecipeDedupExistingRecipe[]>;
 }
 
+/** Port mot ingredienskorpuset (kanoniseringssteget, ADR 0056). */
+export interface IngredientStorePort {
+  /** Eksisterende kanoniske ingredienser (plattformkorpus + tidligere pipeline-utkast). */
+  listCanonical(): Promise<CanonicalIngredientCandidate[]>;
+  /** Lagrer et nytt ingrediens-utkast (create_new-avgjørelse). */
+  saveDraft(ingredient: Ingredient): Promise<void>;
+}
+
 /** Portene + injiserbar klokke/id-generator (modellklienten holdes utenfor – den er per steg). */
 export interface PipelineStores {
   candidates: CandidateStorePort;
   rejected: RejectedCandidateStorePort;
   corpus: CorpusPort;
+  ingredients: IngredientStorePort;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
    *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
   sourceRecords?: SourceRecord[];
@@ -443,5 +456,173 @@ export async function runDedupStep(
     run: dedup.run,
     outcome: "advanced",
     data: dedup.data,
+  };
+}
+
+/**
+ * Bygger kanoniseringsreferansene for en oppskrift: én per DISTINKT ingredientId, med kildens
+ * ingredienslinjer som kontekst når linjene er posisjonsjusterte (samme antall som i ekstraktet –
+ * slik standardiserings-prompten krever). Ellers refereres bare id-en.
+ */
+export function recipeCanonicalizationReferences(
+  recipe: Pick<Recipe, "ingredients">,
+  extract: Pick<ExtractedRecipe, "ingredientLines">,
+): { recipeIngredientId: string; sourceLines: string[] }[] {
+  const aligned = recipe.ingredients.length === extract.ingredientLines.length;
+  const byId = new Map<string, string[]>();
+  recipe.ingredients.forEach((line, index) => {
+    const sourceLines = byId.get(line.ingredientId) ?? [];
+    const sourceLine = aligned ? extract.ingredientLines[index] : undefined;
+    if (sourceLine !== undefined) sourceLines.push(sourceLine);
+    byId.set(line.ingredientId, sourceLines);
+  });
+  return [...byId.entries()].map(([recipeIngredientId, sourceLines]) => ({
+    recipeIngredientId,
+    sourceLines,
+  }));
+}
+
+/**
+ * Steg 8: kanonisering (ADR 0052/0056) – deduped → canonicalized. Én batch-modellkjøring per
+ * oppskrift; deterministiske låser etterpå:
+ *
+ *   - DEKNING: nøyaktig én avgjørelse per distinkt ingredientId (ingen utelatt, ingen ekstra).
+ *   - MÅL-LÅS: match_existing må peke på en id fra kandidatlisten (modell-oppfunnede id-er stoppes).
+ *   - create_new: utkastet beholder oppskriftens id; slug avledes deterministisk av id-en.
+ *   - needs_review-avgjørelser stopper kandidaten for manuell vurdering.
+ *
+ * Ved suksess skrives nye ingrediens-utkast via porten, og oppskriftens ingredientId-er pekes om
+ * til de kanoniske id-ene (revalidert mot Recipe-skjemaet).
+ */
+export async function runCanonicalizeStep(
+  candidate: RecipeCandidate,
+  artifacts: { extract: ExtractedRecipe; recipe: Recipe },
+  client: ModelClient,
+  stores: PipelineStores,
+): Promise<StepResult<{ recipe: Recipe; result: RecipeCanonicalizationResult }>> {
+  const references = recipeCanonicalizationReferences(artifacts.recipe, artifacts.extract);
+  const candidates = await stores.ingredients.listCanonical();
+  const canonicalization = await canonicalizeRecipeIngredients(
+    { references, candidates },
+    client,
+  );
+  if (!canonicalization.data) {
+    const halted = await haltCandidate(
+      candidate,
+      canonicalization.run.errors.join("; ") || "Kanoniseringen validerte ikke.",
+      stores,
+    );
+    return { candidate: halted, run: canonicalization.run, outcome: "halted" };
+  }
+  const decisions = canonicalization.data.decisions;
+
+  // Deterministiske låser. Alle brudd samles før vi stopper, så feilmeldingen er komplett.
+  const referenceIds = new Set(references.map((reference) => reference.recipeIngredientId));
+  const decidedIds = new Set(decisions.map((decision) => decision.recipeIngredientId));
+  const candidateIds = new Set(candidates.map((entry) => entry.id));
+  const violations: string[] = [];
+  for (const id of referenceIds) {
+    if (!decidedIds.has(id)) violations.push(`Mangler avgjørelse for ${id}.`);
+  }
+  for (const id of decidedIds) {
+    if (!referenceIds.has(id)) violations.push(`Avgjørelse for ukjent referanse ${id}.`);
+  }
+  for (const decision of decisions) {
+    if (
+      decision.decision === "match_existing" &&
+      decision.canonicalIngredientId !== undefined &&
+      !candidateIds.has(decision.canonicalIngredientId)
+    ) {
+      violations.push(
+        `match_existing for ${decision.recipeIngredientId} peker på ukjent kandidat ${decision.canonicalIngredientId}.`,
+      );
+    }
+    if (decision.decision === "create_new") {
+      const slug = decision.recipeIngredientId.replace(/^ing-/, "");
+      if (!Slug.safeParse(slug).success) {
+        violations.push(
+          `create_new for ${decision.recipeIngredientId}: kan ikke avlede gyldig slug («${slug}»).`,
+        );
+      }
+    }
+  }
+  if (violations.length > 0) {
+    const halted = await haltCandidate(
+      candidate,
+      `Kanonisering avvist av deterministiske låser: ${violations.join(" ")}`,
+      stores,
+    );
+    return { candidate: halted, run: canonicalization.run, outcome: "halted" };
+  }
+
+  // needs_review stopper kandidaten for manuell vurdering (ingen delvis fremdrift).
+  const needsReview = decisions.filter((decision) => decision.decision === "needs_review");
+  if (needsReview.length > 0) {
+    const summary = needsReview
+      .map((decision) => `${decision.recipeIngredientId} (${decision.mergeReason})`)
+      .join("; ");
+    const halted = await haltCandidate(
+      candidate,
+      `Kanonisering krever manuell vurdering: ${summary}`,
+      stores,
+    );
+    return {
+      candidate: halted,
+      run: canonicalization.run,
+      outcome: "halted",
+      data: { recipe: artifacts.recipe, result: canonicalization.data },
+    };
+  }
+
+  // Bygg og lagre create_new-utkast (validert), og pek oppskriftens linjer om til kanoniske id-er.
+  const timestamp = nowOf(stores)().toISOString();
+  const idMapping = new Map<string, string>();
+  for (const decision of decisions) {
+    if (decision.decision === "match_existing" && decision.canonicalIngredientId !== undefined) {
+      idMapping.set(decision.recipeIngredientId, decision.canonicalIngredientId);
+      continue;
+    }
+    idMapping.set(decision.recipeIngredientId, decision.recipeIngredientId);
+    const draft = validateOrThrow(
+      Ingredient,
+      {
+        id: decision.recipeIngredientId,
+        canonicalName: decision.proposedNameNb,
+        slug: decision.recipeIngredientId.replace(/^ing-/, ""),
+        category: decision.categories[0],
+        evidenceIds: [],
+        status: "draft",
+        isExampleData: false,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      },
+      "Ingredient",
+    );
+    await stores.ingredients.saveDraft(draft);
+  }
+  const updatedRecipe = validateOrThrow(
+    Recipe,
+    {
+      ...artifacts.recipe,
+      ingredients: artifacts.recipe.ingredients.map((line) => ({
+        ...line,
+        ingredientId: idMapping.get(line.ingredientId) ?? line.ingredientId,
+      })),
+      updatedAt: timestamp,
+    },
+    "Recipe",
+  );
+
+  const advanced = await advanceCandidate(
+    candidate,
+    "canonicalized",
+    { provenanceRunIds: [...candidate.provenanceRunIds, canonicalization.run.id] },
+    stores,
+  );
+  return {
+    candidate: advanced,
+    run: canonicalization.run,
+    outcome: "advanced",
+    data: { recipe: updatedRecipe, result: canonicalization.data },
   };
 }

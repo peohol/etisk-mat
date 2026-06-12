@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   IngredientCanonicalization,
+  RecipeCanonicalizationResult,
   ingredientCanonicalizationSchema,
+  recipeCanonicalizationResultSchema,
   MIN_MERGE_CONFIDENCE,
 } from "./ingredientCanonicalization";
 
@@ -80,5 +82,56 @@ describe("IngredientCanonicalization", () => {
       reviewFlags: ["mulig_feilidentitet"],
     });
     expect(parsed.reviewFlags).toContain("mulig_feilidentitet");
+  });
+});
+
+describe("RecipeCanonicalizationResult (batch, ADR 0056)", () => {
+  const matchDecision = {
+    recipeIngredientId: "ing-gulrot",
+    decision: "match_existing" as const,
+    canonicalIngredientId: "ing-mvt-gulrot",
+    mergeConfidence: 0.95,
+    mergeReason: "Samme råvare.",
+  };
+  const createDecision = {
+    recipeIngredientId: "ing-misopaste",
+    decision: "create_new" as const,
+    proposedNameNb: "misopaste",
+    categories: ["annet" as const],
+    mergeConfidence: 0.9,
+    mergeReason: "Finnes ikke i korpuset.",
+  };
+
+  it("validerer en batch med match + create_new", () => {
+    const parsed = RecipeCanonicalizationResult.parse({
+      decisions: [matchDecision, createDecision],
+    });
+    expect(parsed.decisions).toHaveLength(2);
+  });
+
+  it("håndhever merge-terskelen per element", () => {
+    const result = RecipeCanonicalizationResult.safeParse({
+      decisions: [{ ...matchDecision, mergeConfidence: 0.5 }],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("avviser create_new uten kategori (Ingredient-utkastet trenger den)", () => {
+    const result = RecipeCanonicalizationResult.safeParse({
+      decisions: [{ ...createDecision, categories: [] }],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("avviser duplikate avgjørelser for samme referanse", () => {
+    const result = RecipeCanonicalizationResult.safeParse({
+      decisions: [matchDecision, { ...matchDecision }],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("håndhever en strengere kaller-terskel", () => {
+    const strict = recipeCanonicalizationResultSchema(0.99);
+    expect(strict.safeParse({ decisions: [matchDecision] }).success).toBe(false);
   });
 });

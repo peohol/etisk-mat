@@ -75,6 +75,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Kanoniseringssteget i pipelinen (ADR 0052 steg 8 / ADR 0056):** `deduped → canonicalized`
+      som ÉN batch-modellkjøring per oppskrift (`RecipeCanonicalizationResult` med merge-terskel
+      per element, `recipe-canonicalization@0.1.0`, frakoblet workflow). Deterministiske låser:
+      dekning (én avgjørelse per distinkt ingredientId), mål-lås (match_existing må peke på en
+      kandidat-id), slug avledet av id, needs_review stopper kandidaten. Kanonisk korpus =
+      Matvaretabellen + `data/pipeline/ingredients/`-utkast (eksempeldata bevisst utelatt);
+      ferskhetssjekk som dedup. CLI: `submit --step canonicalize` (+ prompt auto-generert ved
+      dedup-suksess og ved første forsøk for eldre kandidater). Gjenstår i vurderingshalvdelen:
+      fagagent-steget (`canonicalized → evidence_gathered`), skåring, gate, forklaring, utstyr,
+      skeptiker, publisering.
 - [x] **Deterministisk import-provenance + delt kilderegister (ADR 0055):** etter første reelle
       Routine-import (lasagne, PR #146) der agenten gjettet provenance-felter feil (Codex-P2 om
       `retrievalMethod`, pluss `sourceType`/`reliabilityTier`-avvik): kilderegisteret flyttet til

@@ -30,7 +30,9 @@ export type {
 export {
   advanceCandidate,
   haltCandidate,
+  recipeCanonicalizationReferences,
   recipeImportPolicyViolation,
+  runCanonicalizeStep,
   runDedupStep,
   runExtractStep,
   runPrefilterStep,

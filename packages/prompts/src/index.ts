@@ -28,6 +28,12 @@ export type {
   CanonicalIngredientCandidate,
 } from "./ingredientCanonicalization";
 
+export { recipeCanonicalizationPrompt } from "./recipeCanonicalization";
+export type {
+  RecipeCanonicalizationContext,
+  RecipeCanonicalizationReference,
+} from "./recipeCanonicalization";
+
 export { evidenceGatheringPrompt } from "./evidenceGathering";
 export type {
   EvidenceGatheringContext,
