@@ -3,6 +3,7 @@ import { searchSourcesWorkflow } from "./searchSources";
 import { extractRecipeWorkflow } from "./extractRecipe";
 import { standardizeRecipeWorkflow } from "./standardizeRecipe";
 import { dedupRecipeWorkflow } from "./dedupRecipe";
+import { gatherEvidenceWorkflow } from "./gatherEvidence";
 import { buildIngredientWorkflow } from "./buildIngredient";
 import { canonicalizeIngredientWorkflow } from "./canonicalizeIngredient";
 import { skepticReviewWorkflow } from "./skepticReview";
@@ -36,6 +37,12 @@ export type {
   DedupRecipeInput,
   DedupRecipeOptions,
 } from "./dedupRecipe";
+
+export { gatherEvidence } from "./gatherEvidence";
+export type {
+  GatherEvidenceInput,
+  GatherEvidenceOptions,
+} from "./gatherEvidence";
 
 export { buildIngredient } from "./buildIngredient";
 export type {
@@ -72,6 +79,7 @@ export const workflows: PlannedWorkflow[] = [
   extractRecipeWorkflow,
   standardizeRecipeWorkflow,
   dedupRecipeWorkflow,
+  gatherEvidenceWorkflow,
   buildIngredientWorkflow,
   canonicalizeIngredientWorkflow,
   skepticReviewWorkflow,
