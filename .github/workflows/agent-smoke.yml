@@ -1,0 +1,56 @@
+name: Agent-røyktest Anthropic (manuell)
+
+# KUN manuell kjøring (workflow_dispatch). Kjører ALDRI på push/pull_request og ALDRI automatisk.
+# Gjør ETT betalt modellkall mot Claude-API-et (Anthropic) via AnthropicModelClient +
+# standardizeRecipe (ADR 0050). Lagrer ingenting, publiserer ingenting, logger aldri nøkkelen.
+# Krever secret ANTHROPIC_API_KEY i GitHub-miljøet "development".
+# Merk: succeeded OG needs_review regnes som grønn røyktest (tilkoblingen virker);
+# kun failed (transport-/nøkkelfeil) feiler jobben.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_spend:
+        description: "Skriv JA for å bekrefte ETT betalt modellkall mot Anthropic"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Røyktest av modell-adapteren
+    runs-on: ubuntu-latest
+    # GitHub Environment for dev-secrets. Legg ANTHROPIC_API_KEY i miljøet "development".
+    environment: development
+    steps:
+      - name: Bekreft kostnad
+        env:
+          CONFIRM: ${{ inputs.confirm_spend }}
+        run: |
+          if [ "$CONFIRM" != "JA" ]; then
+            echo "::error::confirm_spend må være nøyaktig 'JA' for å kjøre (ett betalt modellkall)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Preflight: koden må være sunn før vi bruker penger på et modellkall.
+      - name: Preflight (lint, typecheck, test)
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+
+      # Ett ekte modellkall. Resultatet (status + tolkning) skrives til Step Summary.
+      - name: Kjør røyktest (ett modellkall)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AGENT_SMOKE_RUN: "true"
+        run: pnpm agent:smoke

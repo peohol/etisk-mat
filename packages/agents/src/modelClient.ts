@@ -3,9 +3,9 @@ import type { ModelRef, PromptVersionRef } from "@etisk-mat/domain";
 /**
  * Modell-agnostisk port for å kjøre en agent-prompt.
  *
- * VIKTIG (v1): dette er KUN et grensesnitt (en «port»). Pakken kobler IKKE til noen modellleverandør
- * og gjør INGEN nettverkskall. En ekte adapter (f.eks. mot Anthropic/OpenAI/Vertex) lages senere i
- * apps/worker når repo-eier har lagt inn API-nøkkel/hemmeligheter og valgt leverandør (se ADR 0030).
+ * VIKTIG: dette er KUN et grensesnitt (en «port»). Pakken kobler IKKE til noen modellleverandør og
+ * gjør INGEN nettverkskall. Den ekte adapteren er `createAnthropicModelClient` i apps/worker
+ * (ADR 0050, leverandør valgt av repo-eier); denne pakken forblir leverandør-frakoblet.
  * Til tester og lokal utvikling finnes `createStubModelClient`, som er helt frakoblet.
  */
 
