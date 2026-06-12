@@ -55,8 +55,9 @@ fra kandidaten + registeret:
 | `retrievalMethod` | konstant `manual` (fil-innboksen, ADR 0053) |
 | `sourceType`, `reliabilityTier`, `publisher`, `license` | registeroppføringen |
 
-`createdAt`/`updatedAt` fylles inn når de mangler. Valideringen mot `Recipe`-skjemaet skjer som
-før i `runAgent`; agentens rå svar ligger fortsatt uendret i `work/<id>/standardize.response.json`
+`createdAt`/`updatedAt` settes alltid til pipelinens klokke – modell-leverte tidsstempler
+overlever heller ikke (Codex-P2 i review). Valideringen mot `Recipe`-skjemaet skjer som før i
+`runAgent`; agentens rå svar ligger fortsatt uendret i `work/<id>/standardize.response.json`
 (ærlig provenance for hva modellen faktisk svarte).
 
 ### 4. Prompt `recipe-standardization@0.6.0`

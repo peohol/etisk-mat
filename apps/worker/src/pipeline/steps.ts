@@ -132,10 +132,11 @@ export function recipeImportPolicyViolation(
 
 /**
  * Pakker modellklienten slik at de MEKANISKE provenance-feltene i standardiseringssvaret settes
- * deterministisk (ADR 0055): `source` bygges alltid fra kandidaten + kilderegisteret – aldri av
- * modellen – og `createdAt`/`updatedAt` fylles inn når de mangler. Resten av svaret beholdes
- * uendret, og valideres som før mot Recipe-skjemaet i runAgent. Svar som ikke er parsbar JSON
- * passerer urørt (runAgent gir da needs_review med JSON-feilen).
+ * deterministisk (ADR 0055): `source` bygges alltid fra kandidaten + kilderegisteret, og
+ * `createdAt`/`updatedAt` settes alltid til pipelinens klokke – aldri av modellen (Codex P2:
+ * modell-leverte tidsstempler skal heller ikke overleve). Resten av svaret beholdes uendret,
+ * og valideres som før mot Recipe-skjemaet i runAgent. Svar som ikke er parsbar JSON passerer
+ * urørt (runAgent gir da needs_review med JSON-feilen).
  */
 function withDeterministicProvenance(
   client: ModelClient,
@@ -174,8 +175,8 @@ function withDeterministicProvenance(
           ...(context.record.publisher ? { publisher: context.record.publisher } : {}),
           ...(context.record.license ? { license: context.record.license } : {}),
         },
-        createdAt: typeof value.createdAt === "string" ? value.createdAt : timestamp,
-        updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : timestamp,
+        createdAt: timestamp,
+        updatedAt: timestamp,
       };
       return { ...response, text: JSON.stringify(next) };
     },

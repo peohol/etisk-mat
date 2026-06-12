@@ -253,7 +253,8 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     await putResponse(candidateId, "extract", VALID_EXTRACT);
     await handleSubmit(candidateId, "extract", baseDir, testIo);
 
-    // Modellen «finner på» provenance som bryter kildepolicyen (file_import er ikke tillatt).
+    // Modellen «finner på» provenance som bryter kildepolicyen (file_import er ikke tillatt)
+    // og egne tidsstempler – ingenting av det skal overleve.
     await putResponse(candidateId, "standardize", {
       ...VALID_RECIPE,
       source: {
@@ -263,6 +264,8 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
         retrievalMethod: "file_import",
         reliabilityTier: "low",
       },
+      createdAt: "2020-01-01T00:00:00.000Z",
+      updatedAt: "2020-01-01T00:00:00.000Z",
     });
     const result = await handleSubmit(candidateId, "standardize", baseDir, testIo);
     expect(result.ok).toBe(true);
@@ -274,6 +277,9 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     expect(recipe.source.sourceType).toBe("manual_entry");
     expect(recipe.source.retrievalMethod).toBe("manual");
     expect(recipe.source.reliabilityTier).toBe("high");
+    // Modell-leverte tidsstempler overstyres alltid med pipelinens klokke.
+    expect(recipe.createdAt).toBe(TS);
+    expect(recipe.updatedAt).toBe(TS);
   });
 
   it("endret korpus etter dedup-prompten → regenerert prompt og nytt svar kreves (Codex P1)", async () => {
