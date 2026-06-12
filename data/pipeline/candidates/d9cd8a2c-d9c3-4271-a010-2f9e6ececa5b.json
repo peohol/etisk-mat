@@ -1,0 +1,17 @@
+{
+  "id": "d9cd8a2c-d9c3-4271-a010-2f9e6ececa5b",
+  "status": "deduped",
+  "sourceRecordId": "src-etisk-mat-egne-oppskrifter",
+  "sourceUrl": "https://www.etiskmat.no/egne-oppskrifter/lasagne",
+  "fingerprint": "url:etiskmat.no/egne-oppskrifter/lasagne",
+  "recipeId": "recipe-lasagne",
+  "sourceTitle": "Lasagne",
+  "sourceLanguage": "nb",
+  "provenanceRunIds": [
+    "run-1781281075660-1",
+    "run-1781281431214-1",
+    "run-1781281443354-1"
+  ],
+  "discoveredAt": "2026-06-12T16:17:15.032Z",
+  "statusChangedAt": "2026-06-12T16:24:03.355Z"
+}

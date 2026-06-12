@@ -1,0 +1,198 @@
+{
+  "id": "recipe-lasagne",
+  "title": "Lasagne",
+  "slug": "lasagne",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "vegansk-kjottdeig",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "optional": false
+    },
+    {
+      "ingredientId": "lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "optional": false
+    },
+    {
+      "ingredientId": "hvitloksfedd",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "optional": false
+    },
+    {
+      "ingredientId": "gulrot",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "optional": false
+    },
+    {
+      "ingredientId": "hermetiske-tomater",
+      "displayQuantity": 400,
+      "displayUnit": "g",
+      "canonicalQuantity": 400,
+      "canonicalUnit": "g",
+      "optional": false,
+      "condition": "hermetisert"
+    },
+    {
+      "ingredientId": "tomatpure",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "misopaste",
+      "displayQuantity": 4,
+      "displayUnit": "ss",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "vann",
+      "displayQuantity": 200,
+      "displayUnit": "ml",
+      "canonicalQuantity": 200,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "basilikum",
+      "displayQuantity": 20,
+      "displayUnit": "g",
+      "canonicalQuantity": 20,
+      "canonicalUnit": "g",
+      "note": "etter smak",
+      "optional": false
+    },
+    {
+      "ingredientId": "salt",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "note": "etter smak",
+      "optional": true
+    },
+    {
+      "ingredientId": "pepper",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "olivenolje",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "note": "til steking",
+      "optional": false
+    },
+    {
+      "ingredientId": "smor",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "hvetemel",
+      "displayQuantity": 3,
+      "displayUnit": "ss",
+      "canonicalQuantity": 45,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "melk",
+      "displayQuantity": 600,
+      "displayUnit": "ml",
+      "canonicalQuantity": 600,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "parmesan",
+      "displayQuantity": 5,
+      "displayUnit": "ss",
+      "canonicalQuantity": 75,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "revet"
+    },
+    {
+      "ingredientId": "salt",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "pepper",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "muskattnott",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "revet"
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [],
+  "cookingSteps": [],
+  "steps": [
+    "Forvarm ovnen til 225 °C.",
+    "Finhakk løken og hvitløken. Riv gulroten grovt.",
+    "Stek kjøttdeigen separat i litt olivenolje. Overfør til en bolle.",
+    "Stek løken i olivenolje på middels varme til gyllenbrun, ca. 5 minutter.",
+    "Tilsett hvitløken og la det surre i 1 minutt.",
+    "Rør inn tomatpuréen og la det surre i ytterligere 1 minutt.",
+    "Ha i hermetiske tomater, misopaste, vann, basilikum og pepper. Smak til med salt. La sausen småkoke i 10 minutter til den tykner, og bland deretter inn kjøttdeigen.",
+    "Riv parmesanen og muskattnøtten. Mal pepperet.",
+    "Smelt smøret i en kasserolle på middels varme. Rør inn hvetemelet uten å brune blandingen.",
+    "Rør inn en skvett melk og arbeid blandingen til en jevn paste.",
+    "Tilsett en tredjedel av resten av melken og rør til jevn konsistens.",
+    "Ha i resten av melken og rør til sausen tykner og begynner å putre.",
+    "Rør inn parmesan, salt, pepper og muskattnøtt.",
+    "Fordel et lag hvit saus i bunnen av en ildfast form.",
+    "Legg på lasagneplater, tomatsaus og hvit saus. Gjenta lagene til ingrediensene er brukt opp, og avslutt med et lag hvit saus.",
+    "Dryss revet parmesan over det øverste laget.",
+    "Sett formen midt i ovnen og stek i 25 minutter på over- og undervarme.",
+    "La lasagnen hvile i 20 minutter før den serveres."
+  ],
+  "source": {
+    "id": "src-etiskmat-lasagne",
+    "sourceRecordId": "src-etisk-mat-egne-oppskrifter",
+    "sourceType": "other",
+    "title": "Lasagne – etiskmat.no egne oppskrifter",
+    "url": "https://www.etiskmat.no/egne-oppskrifter/lasagne",
+    "publisher": "etiskmat.no",
+    "retrievedAt": "2026-06-12T00:00:00.000Z",
+    "retrievalMethod": "file_import",
+    "reliabilityTier": "medium"
+  },
+  "scores": [],
+  "tags": [],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-06-12T00:00:00.000Z",
+  "updatedAt": "2026-06-12T00:00:00.000Z"
+}
