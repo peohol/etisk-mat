@@ -20,6 +20,24 @@ const TS = "2026-06-08T00:00:00.000Z";
 
 const rawSourceRecords = [
   {
+    id: "src-etisk-mat-egne-oppskrifter",
+    title: "Etisk Mat – egne oppskrifter",
+    sourceType: "manual_entry",
+    publisher: "Etisk Mat (repo-eier)",
+    url: "https://www.etiskmat.no/egne-oppskrifter",
+    license: "Eget originalinnhold – full opphavsrett og publiseringsrett.",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["recipe"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "unknown",
+    notes:
+      "Repo-eiers egne originaloppskrifter, registrert manuelt i pipeline-innboksen. Menneskelig godkjent av repo-eier 2026-06-12 KUN for recipe (ADR 0051-gaten: approved + full + recipe). Se docs/source-policy/reviews/etisk-mat-egne-oppskrifter.md.",
+    createdAt: "2026-06-12T00:00:00.000Z",
+    updatedAt: "2026-06-12T00:00:00.000Z",
+  },
+  {
     id: "src-matvaretabellen",
     title: "Matvaretabellen",
     sourceType: "database",

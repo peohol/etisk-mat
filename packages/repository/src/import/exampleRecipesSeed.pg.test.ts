@@ -88,7 +88,9 @@ describe.skipIf(!DATABASE_URL)(
       }
     });
 
-    it("er idempotent: andre kjøring oppdaterer i stedet for å duplisere", async () => {
+    // To fulle seed-runder mot ephemeral Postgres kan ta >5 s på trege CI-runnere
+    // (flaky timeout observert ved 5,36 s) – gi testen romslig margin.
+    it("er idempotent: andre kjøring oppdaterer i stedet for å duplisere", { timeout: 30_000 }, async () => {
       const repos = createPgRepositories(pool);
       await seedExampleRecipes(repos, { mapId });
       const second = await seedExampleRecipes(repos, { mapId });
