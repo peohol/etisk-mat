@@ -47,12 +47,19 @@ export function extractRecipe(
   options: ExtractRecipeOptions = {},
 ): Promise<RunAgentResult<ExtractedRecipe>> {
   const promptVersion = promptVersionRef(PROMPT_VERSIONS.recipeExtraction);
+  // Provenance-lås: ekstraktet MÅ peke på nøyaktig den URL-en vi ga som input. Uten denne ville
+  // en modell som bytter til en annen (syntaktisk gyldig) URL stille koble faktaene til feil
+  // kilde og likevel få `succeeded`.
+  const schema = ExtractedRecipe.refine((data) => data.sourceUrl === input.sourceUrl, {
+    path: ["sourceUrl"],
+    message: `sourceUrl må være nøyaktig input-URL-en (${input.sourceUrl}).`,
+  });
   return runAgent({
     runType: "recipe_import",
     stepType: "extraction",
     promptVersion,
     prompt: recipeExtractionPrompt(input),
-    schema: ExtractedRecipe,
+    schema,
     schemaName: "ExtractedRecipe",
     schemaVersion: promptVersion.version,
     client,

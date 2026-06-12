@@ -48,6 +48,17 @@ describe("extractRecipe (frakoblet)", () => {
     expect(result.data).toBeUndefined();
   });
 
+  it("modellen bytter kilde-URL → needs_review (provenance-lås)", async () => {
+    const client = createStubModelClient(() =>
+      JSON.stringify({ ...validExtract, sourceUrl: "https://example.com/en-annen-side" }),
+    );
+    const result = await extractRecipe(input, client, { now: fixedNow, createId: seqId });
+
+    expect(result.run.status).toBe("needs_review");
+    expect(result.run.outputs[0]?.validationErrors.join(" ")).toContain("sourceUrl");
+    expect(result.data).toBeUndefined();
+  });
+
   it("modellfeil → failed uten data", async () => {
     const client = createStubModelClient(() => {
       throw new Error("leverandør utilgjengelig");
