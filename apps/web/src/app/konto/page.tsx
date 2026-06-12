@@ -3,6 +3,7 @@ import { CaveatBox } from "@etisk-mat/ui";
 import { listMyFavorites } from "@/lib/favorites/favorites";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
 import { AuthForms } from "./AuthForms";
+import { ChangePasswordForm } from "./ChangePasswordForm";
 import { DeleteAccount } from "./DeleteAccount";
 import { MyFavorites } from "./MyFavorites";
 import { signOut } from "./actions";
@@ -72,6 +73,8 @@ export default async function KontoPage({
                 </button>
               </form>
             </div>
+
+            <ChangePasswordForm />
 
             {favorites !== null ? <MyFavorites favorites={favorites} /> : null}
 

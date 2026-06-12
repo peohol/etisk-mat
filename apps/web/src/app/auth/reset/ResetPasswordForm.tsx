@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { PasswordMatchFields } from "@/components/PasswordMatchFields";
 import { updatePassword } from "./actions";
 import type { AuthFormState } from "@/app/konto/actions";
 
@@ -12,28 +13,7 @@ export function ResetPasswordForm() {
 
   return (
     <form action={action} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <label className="em-field">
-        Nytt passord
-        <input
-          type="password"
-          name="password"
-          required
-          minLength={6}
-          autoComplete="new-password"
-          className="em-input"
-        />
-      </label>
-      <label className="em-field">
-        Gjenta nytt passord
-        <input
-          type="password"
-          name="passwordConfirm"
-          required
-          minLength={6}
-          autoComplete="new-password"
-          className="em-input"
-        />
-      </label>
+      <PasswordMatchFields label="Nytt passord" confirmLabel="Gjenta nytt passord" />
       {state.error ? (
         <p style={{ fontSize: 13, color: "#9a3b2e", margin: 0 }}>{state.error}</p>
       ) : null}

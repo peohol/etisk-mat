@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { PasswordMatchFields } from "@/components/PasswordMatchFields";
 import { requestPasswordReset, signIn, signUp, type AuthFormState } from "./actions";
 
 const INITIAL: AuthFormState = {};
@@ -78,30 +79,21 @@ export function AuthForms() {
               E-post
               <input type="email" name="email" required autoComplete="email" className="em-input" />
             </label>
-            <label className="em-field">
-              Passord
-              <input
-                type="password"
-                name="password"
-                required
-                minLength={6}
-                autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                className="em-input"
-              />
-            </label>
-            {mode === "signup" ? (
+            {mode === "signin" ? (
               <label className="em-field">
-                Gjenta passord
+                Passord
                 <input
                   type="password"
-                  name="passwordConfirm"
+                  name="password"
                   required
                   minLength={6}
-                  autoComplete="new-password"
+                  autoComplete="current-password"
                   className="em-input"
                 />
               </label>
-            ) : null}
+            ) : (
+              <PasswordMatchFields label="Passord" confirmLabel="Gjenta passord" />
+            )}
             {state.error ? (
               <p style={{ fontSize: 13, color: "#9a3b2e", margin: 0 }}>{state.error}</p>
             ) : null}
