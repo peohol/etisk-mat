@@ -75,6 +75,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Utstyrsreglene R1–R9 i guided-step-generation (ADR 0052 steg 13):** beholder-regelsettet
+      fra ADR 0052 (egen beholder per tilsetningstrinn, samtidig-tilsatt kan deles, tørt/vått
+      aldri sammen uten eksplisitt blanding, krydder kun med krydder, væsker kun med væsker,
+      komplett utstyrsliste + utstyrsreferanser i trinnene, standard kjøkkenutstyr) kodet
+      eksplisitt inn i prompten som R1–R9 med instruks om å gruppere beholdere etter
+      tilsetningstrinn og navngi dem konsekvent. Versjon bumpet til
+      `guided-step-generation@0.2.0`. Prompt-sporet i ADR 0052 er dermed KOMPLETT; neste er
+      orkestratoren med migrasjoner.
 - [x] **Fagagent-laget (ADR 0052 steg 9):** lett agent-output-skjema `GatheredEvidence`
       (kildebundne påstander med value/valueUnit/valueBasis/confidence + coverageSummary;
       orkestratoren – deterministisk kode – beriker senere til fulle `EvidenceItem` før lagring),
@@ -705,7 +713,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       fagrolle-veiledning per dimensjon + `GatheredEvidence`-skjema + `gatherEvidence`-workflow
       med dimensjons-/subjekt-/kildelåser; `assessEvidenceSourceApproval` håndhever fortsatt
       kildegodkjenningen deterministisk før publisering.
-- [ ] Utstyrsregler R1–R9 inn i `guided-step-generation` (ny promptversjon).
+- [x] Utstyrsregler R1–R9 inn i `guided-step-generation@0.2.0` (eksplisitt regelsett +
+      beholder-gruppering etter tilsetningstrinn).
 - [ ] Orkestrator: statusmaskin i `apps/worker` (batch-kjørbar via Routine/Actions/CLI) +
       `recipe_candidates`-migrasjon.
 - [ ] Crawler/henter (deterministisk kode: robots-bevisst, identifiserende User-Agent, rate limits,

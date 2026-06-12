@@ -13,7 +13,7 @@ export const PROMPT_VERSIONS = {
   skepticReview: "skeptic-review@0.1.0",
   explanationGeneration: "explanation-generation@0.1.0",
   monitorReview: "monitor-review@0.1.0",
-  guidedStepGeneration: "guided-step-generation@0.1.0",
+  guidedStepGeneration: "guided-step-generation@0.2.0",
 } as const;
 
 export type PromptKey = keyof typeof PROMPT_VERSIONS;
