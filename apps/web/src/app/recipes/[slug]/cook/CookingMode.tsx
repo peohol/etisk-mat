@@ -213,7 +213,8 @@ export function CookingMode({
   const [readAloud, setReadAloud] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const counter = useRef(0);
-  const didAutoAdvance = useRef(false);
+  // Hvilke steg-indekser som allerede har gått automatisk videre (så man fritt kan navigere tilbake).
+  const didAutoAdvance = useRef<Set<number>>(new Set());
 
   // Hent lagret framdrift (lokalt i nettleseren) ved oppstart, så man kan fortsette der man slapp.
   useEffect(() => {
@@ -223,8 +224,10 @@ export function CookingMode({
         const saved = JSON.parse(raw) as Partial<SavedProgress>;
         const maxIndex = steps.length - 1;
         if (typeof saved.current === "number") {
-          setCurrent(Math.min(Math.max(0, saved.current), maxIndex));
-          if (saved.current > 0) didAutoAdvance.current = true;
+          const restored = Math.min(Math.max(0, saved.current), maxIndex);
+          setCurrent(restored);
+          // Ikke gå automatisk videre fra steg man allerede har nådd/passert ved gjenoppptak.
+          for (let i = 0; i <= restored; i += 1) didAutoAdvance.current.add(i);
         }
         if (Array.isArray(saved.gathered)) setGathered(new Set(saved.gathered));
         if (Array.isArray(saved.gatheredEquipment))
@@ -278,7 +281,7 @@ export function CookingMode({
     setGathered(new Set());
     setGatheredEquipment(new Set());
     setCompleted(new Set());
-    didAutoAdvance.current = false;
+    didAutoAdvance.current = new Set();
     try {
       window.localStorage.removeItem(storageKey);
     } catch {
@@ -376,15 +379,23 @@ export function CookingMode({
     return () => cancelSpeech();
   }, [current, readAloud, finished, steps]);
 
-  // Gå automatisk videre i det øyeblikket ALT som skal finnes frem er krysset av (kun én gang).
+  // Gå automatisk videre i det øyeblikket ALT som skal finnes frem er krysset av
+  // (gjelder både ingrediens- og utstyrs-steget, og kun én gang per steg).
   useEffect(() => {
-    if (didAutoAdvance.current) return;
-    if (step?.kind !== "gather_ingredients") return;
-    if (totalGather === 0 || gathered.size < totalGather) return;
-    didAutoAdvance.current = true;
+    if (step === undefined || didAutoAdvance.current.has(current)) return;
+    let allChecked = false;
+    if (step.kind === "gather_ingredients") {
+      allChecked = totalGather > 0 && gathered.size >= totalGather;
+    } else if (step.kind === "gather_equipment") {
+      allChecked = equipmentItems.length > 0 && gatheredEquipment.size >= equipmentItems.length;
+    } else {
+      return;
+    }
+    if (!allChecked) return;
+    didAutoAdvance.current.add(current);
     const id = window.setTimeout(() => goNext(), 500);
     return () => window.clearTimeout(id);
-  }, [gathered, step, totalGather, goNext]);
+  }, [gathered, gatheredEquipment, step, current, totalGather, equipmentItems.length, goNext]);
 
   // Vis avslutnings-hilsenen i 4 sekunder, og gå så tilbake til oppskriftene. Nullstill lagret framdrift.
   useEffect(() => {
