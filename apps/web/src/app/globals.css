@@ -910,11 +910,11 @@
   color: var(--em-ink);
 }
 .emd-brand__mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  /* Rektangulær primærvariant: kremfarget monogram på leire (jf. design/logo.html). */
+  padding: 8px 11px;
+  border-radius: 10px;
   background: var(--em-accent);
-  color: #fff;
+  color: #f6f1e7;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1192,8 +1192,8 @@ a.em-card:hover {
     border-bottom: 1px solid var(--em-line);
   }
   .em-mtopbar__mark {
-    width: 31px;
-    height: 31px;
+    /* Rektangulær primærvariant: kremfarget monogram på leire (jf. design/logo.html). */
+    padding: 7px 10px;
     border-radius: 9px;
     background: var(--em-accent);
     color: #f6f1e7;
