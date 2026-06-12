@@ -15,18 +15,34 @@ import { Score } from "./score";
  * per ingrediens), så kanonisk masse er VALGFRI – telte råvarer uten kjent/meningsfull standardvekt
  * (f.eks. «frø fra 3 kardemommekapsler») kan oppgis uten masse. Oppgis den, må mengde og enhet
  * oppgis sammen. Skåringslaget degraderer grasiøst når massen mangler (`missing_canonical_mass`).
+ *
+ * Uspesifisert mengde (ADR 0054): mengder som styres av individuelle forhold (formstørrelse,
+ * antall lag, smak – f.eks. lasagneplater, «masse basilikum», «salt etter behov») markeres
+ * eksplisitt med `unspecifiedQuantity: true`. Da utelates ALLE mengdefeltene, doseringshintet
+ * legges i `note`, og linjen porsjonsskaleres ikke. Markøren er bevisst `literal(true)`:
+ * fravær betyr at mengde+enhet er påkrevd, slik at en agent ikke kan «glemme» mengden og få
+ * linjen godkjent som uspesifisert.
  */
 export const RecipeIngredient = z
   .object({
     ingredientId: Id,
-    displayQuantity: z.number().positive(),
-    displayUnit: DisplayUnit,
+    /** Visningsmengde. Utelates KUN sammen med `unspecifiedQuantity: true` (ADR 0054). */
+    displayQuantity: z.number().positive().optional(),
+    /** Visningsenhet. Oppgis sammen med `displayQuantity`. */
+    displayUnit: DisplayUnit.optional(),
+    /** Eksplisitt markør for uspesifisert mengde (ADR 0054). Se skjemakommentaren. */
+    unspecifiedQuantity: z.literal(true).optional(),
     /** Kanonisk mengde (g/ml). Påkrevd for g/ml/ts/ss; valgfri for `stk` (ADR 0029). */
     canonicalQuantity: z.number().positive().optional(),
     /** Kanonisk enhet (g/ml). Oppgis sammen med `canonicalQuantity`. */
     canonicalUnit: CanonicalUnit.optional(),
-    /** Tilberedningsnotat, f.eks. "finhakket". Norsk bokmål. */
+    /** Tilberedningsnotat eller doseringshint, f.eks. "finhakket", "etter behov". Norsk bokmål. */
     note: z.string().min(1).optional(),
+    /**
+     * Seksjon i ingredienslisten når retten har komponenter som tilberedes hver for seg,
+     * f.eks. "Tomatsaus" / "Hvit saus" (ADR 0054). Norsk bokmål. Linjer uten seksjon vises samlet.
+     */
+    section: z.string().min(1).optional(),
     optional: z.boolean().default(false),
     // Strukturerte parser-felter (ADR 0052, ingrediensparsing-steget). Valgfrie og UTEN defaults
     // så de er rent additive; persistens-kolonner kommer med pipeline-migrasjonene (TODO.md).
@@ -38,6 +54,36 @@ export const RecipeIngredient = z
     isGarnish: z.boolean().optional(),
   })
   .superRefine((ingredient, ctx) => {
+    if (ingredient.unspecifiedQuantity) {
+      // Uspesifisert mengde: ingen mengdefelter tillatt (ADR 0054).
+      const quantityFields = [
+        "displayQuantity",
+        "displayUnit",
+        "canonicalQuantity",
+        "canonicalUnit",
+      ] as const;
+      for (const field of quantityFields) {
+        if (ingredient[field] !== undefined) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [field],
+            message: `"${field}" kan ikke oppgis når unspecifiedQuantity er satt (ADR 0054).`,
+          });
+        }
+      }
+      return;
+    }
+
+    if (ingredient.displayQuantity === undefined || ingredient.displayUnit === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [ingredient.displayQuantity === undefined ? "displayQuantity" : "displayUnit"],
+        message:
+          "displayQuantity og displayUnit er påkrevd når unspecifiedQuantity ikke er satt (ADR 0054).",
+      });
+      return;
+    }
+
     if (hasDeterministicConversion(ingredient.displayUnit)) {
       // Deterministisk visningsenhet: kanonisk mengde er påkrevd og må stemme med omregningen.
       if (ingredient.canonicalQuantity === undefined || ingredient.canonicalUnit === undefined) {

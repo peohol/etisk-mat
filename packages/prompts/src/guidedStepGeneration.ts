@@ -5,8 +5,9 @@ export interface GuidedStepIngredientContext {
   /** 0-basert posisjon i oppskriftens ingrediensliste (stabil linjereferanse). */
   position: number;
   name: string;
-  displayQuantity: number;
-  displayUnit: string;
+  /** Utelates for linjer med uspesifisert mengde (ADR 0054) – oppgis ellers sammen med enheten. */
+  displayQuantity?: number;
+  displayUnit?: string;
   /** Ingredienskategori (for gruppering i «finn frem»), f.eks. «grønnsak», «krydder». */
   category?: string;
   /** Tilberedningsnotat fra oppskriften, f.eks. «revet». */
@@ -20,11 +21,15 @@ export interface GuidedStepGenerationContext {
   freeformSteps: string[];
 }
 
-/** Formaterer én ingredienslinje for prompten. */
+/** Formaterer én ingredienslinje for prompten. Uspesifiserte mengder (ADR 0054) har ingen mengde. */
 function formatIngredient(line: GuidedStepIngredientContext): string {
   const category = line.category ? `, kategori: ${line.category}` : "";
   const note = line.note ? ` (${line.note})` : "";
-  return `  [${line.position}] ${line.displayQuantity} ${line.displayUnit} ${line.name}${note}${category}`;
+  const quantity =
+    line.displayQuantity !== undefined && line.displayUnit !== undefined
+      ? `${line.displayQuantity} ${line.displayUnit} `
+      : "";
+  return `  [${line.position}] ${quantity}${line.name}${note}${category}`;
 }
 
 /**

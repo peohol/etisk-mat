@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { ScoreDimension } from "@etisk-mat/domain";
@@ -23,6 +23,7 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
 import { fmtQty } from "@/lib/format-quantity";
+import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import type { RecipeView } from "@/lib/recipe-data";
 import { lowerFirst } from "@/lib/text";
 
@@ -193,53 +194,74 @@ export function RecipeDetail({
             }
           >
             <div>
-              {recipe.ingredients.map((line, index) => {
-                const baseUnit = line.displayUnit;
-                let unit = units[index] ?? baseUnit;
-                let qty = line.displayQuantity * scale;
-                if (isVol(baseUnit) && isVol(unit)) {
-                  qty =
-                    (line.displayQuantity * scale * (VOL_FACTOR[baseUnit] ?? 1)) /
-                    (VOL_FACTOR[unit] ?? 1);
-                } else {
-                  unit = baseUnit;
-                }
-                const canCycle = isVol(baseUnit);
-                const aside =
-                  baseUnit === "stk" && line.gramPerPiece
-                    ? `~${fmtQty(line.displayQuantity * scale * line.gramPerPiece)} g`
-                    : null;
-                return (
-                  <div className="em-ingline" key={index}>
-                    <span className="em-ingline__q em-mono">{fmtQty(qty)}</span>
-                    <button
-                      type="button"
-                      onClick={() => canCycle && setUnits({ ...units, [index]: cycleVol(unit) })}
-                      className="em-ingline__unit em-mono"
-                      style={{
-                        cursor: canCycle ? "pointer" : "default",
-                        color: canCycle ? "var(--em-data-ink)" : "var(--em-ink-3)",
-                        borderColor: canCycle ? "var(--em-data)" : "var(--em-line-strong)",
-                        background: "none",
-                      }}
-                      title={canCycle ? "Bytt enhet (ml/ts/ss)" : ""}
-                    >
-                      {unit}
-                      {canCycle ? <Icon name="swap" size={10} style={{ marginLeft: 3, verticalAlign: "-1px" }} /> : null}
-                    </button>
-                    <span className="em-ingline__n">
-                      {line.slug ? (
-                        <Link href={`/ingredients/${line.slug}`}>{lowerFirst(line.name)}</Link>
-                      ) : (
-                        lowerFirst(line.name)
-                      )}
-                      {line.note ? <span className="em-faint" style={{ fontSize: 12 }}> · {line.note}</span> : null}
-                      {line.optional ? <span className="em-faint" style={{ fontSize: 11 }}> (valgfritt)</span> : null}
-                      {aside ? <span className="em-faint" style={{ fontSize: 11 }}> · {aside}</span> : null}
-                    </span>
-                  </div>
-                );
-              })}
+              {groupIngredientsBySection(recipe.ingredients).map((group, groupIndex) => (
+                <Fragment key={group.name ?? `uten-seksjon-${groupIndex}`}>
+                  {group.name ? <h3 className="em-ingsection">{group.name}</h3> : null}
+                  {group.items.map(({ line, index }) => {
+                    // Uspesifisert mengde (ADR 0054): vis kun navn + notat, uten porsjonsskalering.
+                    if (line.displayQuantity === undefined || line.displayUnit === undefined) {
+                      return (
+                        <div className="em-ingline" key={index}>
+                          <span className="em-ingline__q em-mono" aria-hidden="true" />
+                          <span className="em-ingline__n">
+                            {line.slug ? (
+                              <Link href={`/ingredients/${line.slug}`}>{lowerFirst(line.name)}</Link>
+                            ) : (
+                              lowerFirst(line.name)
+                            )}
+                            {line.note ? <span className="em-faint" style={{ fontSize: 12 }}> · {line.note}</span> : null}
+                            {line.optional ? <span className="em-faint" style={{ fontSize: 11 }}> (valgfritt)</span> : null}
+                          </span>
+                        </div>
+                      );
+                    }
+                    const baseQty = line.displayQuantity;
+                    const baseUnit = line.displayUnit;
+                    let unit = units[index] ?? baseUnit;
+                    let qty = baseQty * scale;
+                    if (isVol(baseUnit) && isVol(unit)) {
+                      qty = (baseQty * scale * (VOL_FACTOR[baseUnit] ?? 1)) / (VOL_FACTOR[unit] ?? 1);
+                    } else {
+                      unit = baseUnit;
+                    }
+                    const canCycle = isVol(baseUnit);
+                    const aside =
+                      baseUnit === "stk" && line.gramPerPiece
+                        ? `~${fmtQty(baseQty * scale * line.gramPerPiece)} g`
+                        : null;
+                    return (
+                      <div className="em-ingline" key={index}>
+                        <span className="em-ingline__q em-mono">{fmtQty(qty)}</span>
+                        <button
+                          type="button"
+                          onClick={() => canCycle && setUnits({ ...units, [index]: cycleVol(unit) })}
+                          className="em-ingline__unit em-mono"
+                          style={{
+                            cursor: canCycle ? "pointer" : "default",
+                            color: canCycle ? "var(--em-data-ink)" : "var(--em-ink-3)",
+                            borderColor: canCycle ? "var(--em-data)" : "var(--em-line-strong)",
+                            background: "none",
+                          }}
+                          title={canCycle ? "Bytt enhet (ml/ts/ss)" : ""}
+                        >
+                          {unit}
+                          {canCycle ? <Icon name="swap" size={10} style={{ marginLeft: 3, verticalAlign: "-1px" }} /> : null}
+                        </button>
+                        <span className="em-ingline__n">
+                          {line.slug ? (
+                            <Link href={`/ingredients/${line.slug}`}>{lowerFirst(line.name)}</Link>
+                          ) : (
+                            lowerFirst(line.name)
+                          )}
+                          {line.note ? <span className="em-faint" style={{ fontSize: 12 }}> · {line.note}</span> : null}
+                          {line.optional ? <span className="em-faint" style={{ fontSize: 11 }}> (valgfritt)</span> : null}
+                          {aside ? <span className="em-faint" style={{ fontSize: 11 }}> · {aside}</span> : null}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </Fragment>
+              ))}
             </div>
             <p className="em-faint" style={{ fontSize: 11.5 }}>
               Trykk på enheten (ts/ss/ml) for å bytte. Volum regnes om uten ingrediensdata; gram

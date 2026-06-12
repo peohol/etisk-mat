@@ -26,7 +26,11 @@ function buildGatherGroups(recipe: Recipe): GatherGroup[] {
     const ingredient = ingredientsById.get(line.ingredientId);
     const category: IngredientCategory = ingredient?.category ?? "annet";
     const name = ingredient?.canonicalName ?? line.ingredientId;
-    const quantity = `${line.displayQuantity} ${line.displayUnit}`;
+    // Uspesifisert mengde (ADR 0054): linjen vises uten mengde.
+    const quantity =
+      line.displayQuantity !== undefined && line.displayUnit !== undefined
+        ? `${line.displayQuantity} ${line.displayUnit}`
+        : undefined;
     const items = byCategory.get(category) ?? [];
     items.push({ position, name, quantity, note: line.note });
     byCategory.set(category, items);

@@ -88,6 +88,37 @@ describe.skipIf(!DATABASE_URL)(
       }
     });
 
+    it("lagrer uspesifisert mengde og seksjoner gjennom RPC-en (ADR 0054)", async () => {
+      const repos = createPgRepositories(pool);
+      await seedExampleRecipes(repos, { mapId });
+
+      // Bygg videre på en seedet oppskrift: seksjon på en eksisterende linje + en ny
+      // uspesifisert linje (gjenbruker en seedet ingrediens-id for FK-grunnlag).
+      const [seeded] = await repos.recipes.list();
+      if (!seeded) throw new Error("Forventet minst én seedet oppskrift.");
+      const firstLine = seeded.ingredients[0];
+      if (!firstLine) throw new Error("Forventet minst én ingredienslinje.");
+      await repos.recipes.upsert({
+        ...seeded,
+        ingredients: [
+          { ...firstLine, section: "Tomatsaus" },
+          {
+            ingredientId: firstLine.ingredientId,
+            unspecifiedQuantity: true,
+            note: "etter behov",
+            section: "Tomatsaus",
+          },
+        ],
+      });
+
+      const restored = await repos.recipes.getById(seeded.id);
+      expect(restored.ingredients).toHaveLength(2);
+      expect(restored.ingredients[0]?.section).toBe("Tomatsaus");
+      expect(restored.ingredients[1]?.unspecifiedQuantity).toBe(true);
+      expect(restored.ingredients[1]?.displayQuantity).toBeUndefined();
+      expect(restored.ingredients[1]?.note).toBe("etter behov");
+    });
+
     // To fulle seed-runder mot ephemeral Postgres kan ta >5 s på trege CI-runnere
     // (flaky timeout observert ved 5,36 s) – gi testen romslig margin.
     it("er idempotent: andre kjøring oppdaterer i stedet for å duplisere", { timeout: 30_000 }, async () => {

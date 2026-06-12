@@ -134,7 +134,9 @@ begin
     raise exception 'provenance_runs.run_type CHECK mangler explanation_generation';
   end if;
 
-  -- (8) ADR 0029: recipe_ingredients.canonical_quantity/-unit skal være nullable, med paringssjekk.
+  -- (8) ADR 0029 + 0054: recipe_ingredients' mengdefelter skal være nullable, med samlet
+  -- paringssjekk (recipe_ingredients_quantity_pairing erstattet canonical_pairing i ADR 0054),
+  -- og section-kolonnen skal finnes.
   if (select attnotnull from pg_attribute
       where attrelid = 'recipe_ingredients'::regclass and attname = 'canonical_quantity') then
     raise exception 'recipe_ingredients.canonical_quantity skal være nullable (ADR 0029)';
@@ -143,10 +145,22 @@ begin
       where attrelid = 'recipe_ingredients'::regclass and attname = 'canonical_unit') then
     raise exception 'recipe_ingredients.canonical_unit skal være nullable (ADR 0029)';
   end if;
+  if (select attnotnull from pg_attribute
+      where attrelid = 'recipe_ingredients'::regclass and attname = 'display_quantity') then
+    raise exception 'recipe_ingredients.display_quantity skal være nullable (ADR 0054)';
+  end if;
+  if (select attnotnull from pg_attribute
+      where attrelid = 'recipe_ingredients'::regclass and attname = 'display_unit') then
+    raise exception 'recipe_ingredients.display_unit skal være nullable (ADR 0054)';
+  end if;
+  if not exists (select 1 from pg_attribute
+      where attrelid = 'recipe_ingredients'::regclass and attname = 'section' and not attisdropped) then
+    raise exception 'Mangler kolonnen recipe_ingredients.section (ADR 0054)';
+  end if;
   if not exists (select 1 from pg_constraint
       where conrelid = 'recipe_ingredients'::regclass
-        and conname = 'recipe_ingredients_canonical_pairing') then
-    raise exception 'Mangler CHECK recipe_ingredients_canonical_pairing (ADR 0029)';
+        and conname = 'recipe_ingredients_quantity_pairing') then
+    raise exception 'Mangler CHECK recipe_ingredients_quantity_pairing (ADR 0054)';
   end if;
 
   -- (9) ADR 0043: user_ratings skal håndheve ÉN vurdering per (bruker, oppskrift).

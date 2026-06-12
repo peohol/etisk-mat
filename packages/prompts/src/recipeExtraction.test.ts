@@ -26,9 +26,15 @@ describe("recipeExtractionPrompt", () => {
   it("har en feil-konvensjon når ingen komplett oppskrift finnes", () => {
     expect(prompt).toContain("ingen komplett oppskrift funnet");
   });
+
+  it("instruerer trinn-nevnte ingredienser og seksjoner (ADR 0054)", () => {
+    expect(PROMPT_VERSIONS.recipeExtraction).toContain("0.2.0");
+    expect(prompt).toContain("kun nevnes i fremgangsmåten");
+    expect(prompt).toContain("ingredientSections");
+  });
 });
 
-describe("recipeStandardizationPrompt (v0.3.0 med stilguide)", () => {
+describe("recipeStandardizationPrompt (v0.5.0 med stilguide)", () => {
   const prompt = recipeStandardizationPrompt({
     rawRecipeText: '{"title":"Red Lentil Stew"}',
     sourceDescription: "Eksempelkilde.",
@@ -36,7 +42,7 @@ describe("recipeStandardizationPrompt (v0.3.0 med stilguide)", () => {
 
   it("inkluderer ny versjon og ALLE stilguide-reglene", () => {
     expect(prompt).toContain(PROMPT_VERSIONS.recipeStandardization);
-    expect(PROMPT_VERSIONS.recipeStandardization).toContain("0.4.0");
+    expect(PROMPT_VERSIONS.recipeStandardization).toContain("0.5.0");
     for (const rule of RECIPE_STYLE_RULES) {
       expect(prompt).toContain(rule);
     }
@@ -47,6 +53,13 @@ describe("recipeStandardizationPrompt (v0.3.0 med stilguide)", () => {
       expect(prompt).toContain(field);
     }
     expect(prompt).toContain("Ikke gjett");
+  });
+
+  it("instruerer uspesifiserte mengder, seksjoner og trinn-nevnte ingredienser (ADR 0054)", () => {
+    expect(prompt).toContain('"unspecifiedQuantity": true');
+    expect(prompt).toContain("ALDRI estimer");
+    expect(prompt).toContain('"section"');
+    expect(prompt).toContain("mangler i ingredienslisten");
   });
 
   it("forventer typisk ExtractedRecipe-JSON som inndata", () => {

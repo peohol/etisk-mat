@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Confidence } from "./common";
-import { SkepticReviewStatus } from "./skepticReview";
+import type { SkepticReviewStatus } from "./skepticReview";
 
 /**
  * Publiserings-gate: en DETERMINISTISK guardrail som avgjør om en ingrediens/oppskrift kan publiseres.

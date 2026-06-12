@@ -33,16 +33,21 @@ export function buildGuidedSteps(input: BuildGuidedStepsInput): RecipeStep[] {
   let order = 0;
 
   // 1) Mise en place: finn frem alle ingrediensene (med mengde og navn).
+  // Linjer med uspesifisert mengde (ADR 0054) vises uten mengde og refereres uten mengdefelter.
   const ingredientParts = recipe.ingredients.map((line, position) => {
     const name = ingredientsById.get(line.ingredientId)?.canonicalName ?? line.ingredientId;
     const noteText = line.note ? ` (${line.note})` : "";
+    const hasQuantity = line.displayQuantity !== undefined && line.displayUnit !== undefined;
     return {
       position,
-      label: `${line.displayQuantity} ${line.displayUnit} ${name}${noteText}`,
+      label: hasQuantity
+        ? `${line.displayQuantity} ${line.displayUnit} ${name}${noteText}`
+        : `${name}${noteText}`,
       ref: {
         recipeIngredientPosition: position,
-        displayQuantity: line.displayQuantity,
-        displayUnit: line.displayUnit,
+        ...(hasQuantity
+          ? { displayQuantity: line.displayQuantity, displayUnit: line.displayUnit }
+          : {}),
         ...(line.note ? { note: line.note } : {}),
       },
     };

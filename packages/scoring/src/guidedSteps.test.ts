@@ -90,6 +90,27 @@ describe("buildGuidedSteps", () => {
     expect(heve?.timer?.durationSeconds).toBe(90 * 60);
     expect(sta?.timer?.durationSeconds).toBe(30 * 60);
   });
+
+  it("viser uspesifiserte mengder (ADR 0054) uten mengde, og refererer dem uten mengdefelter", () => {
+    const unspecifiedRecipe = Recipe.parse({
+      ...recipe,
+      ingredients: [
+        ...recipe.ingredients,
+        { ingredientId: "ing-basilikum", unspecifiedQuantity: true, note: "masse" },
+      ],
+    });
+    const withName = new Map(ingredientsById);
+    withName.set("ing-basilikum", ingredient("ing-basilikum", "Basilikum"));
+    const built = buildGuidedSteps({ recipe: unspecifiedRecipe, ingredientsById: withName });
+    const gather = built[0];
+    if (gather === undefined) throw new Error("forventet minst ett steg");
+    expect(gather.text).toContain("Basilikum (masse)");
+    expect(gather.text).not.toContain("undefined");
+    const ref = gather.ingredientRefs[2];
+    expect(ref?.recipeIngredientPosition).toBe(2);
+    expect(ref?.displayQuantity).toBeUndefined();
+    expect(ref?.displayUnit).toBeUndefined();
+  });
 });
 
 describe("buildGuidedSteps – fire seksjoner (utstyr + forberedelser + tilbereding)", () => {
