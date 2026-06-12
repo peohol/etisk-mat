@@ -13,6 +13,15 @@ export {
   createAnthropicModelClient,
   stripJsonCodeFence,
 } from "./modelClient/anthropicModelClient";
+export { runImportPipeline } from "./pipeline/importPipeline";
+export type {
+  CandidateStorePort,
+  CorpusPort,
+  ImportCandidateInput,
+  ImportPipelineDeps,
+  ImportPipelineResult,
+  RejectedCandidateStorePort,
+} from "./pipeline/importPipeline";
 export type {
   AnthropicMessagesTransport,
   AnthropicModelClientOptions,

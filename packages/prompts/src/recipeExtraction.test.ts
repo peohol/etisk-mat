@@ -36,10 +36,17 @@ describe("recipeStandardizationPrompt (v0.3.0 med stilguide)", () => {
 
   it("inkluderer ny versjon og ALLE stilguide-reglene", () => {
     expect(prompt).toContain(PROMPT_VERSIONS.recipeStandardization);
-    expect(PROMPT_VERSIONS.recipeStandardization).toContain("0.3.0");
+    expect(PROMPT_VERSIONS.recipeStandardization).toContain("0.4.0");
     for (const rule of RECIPE_STYLE_RULES) {
       expect(prompt).toContain(rule);
     }
+  });
+
+  it("instruerer parser-feltene (parsing utføres av standardiseringsagenten i v1)", () => {
+    for (const field of ['"form"', '"condition"', '"optional"', '"isGarnish"']) {
+      expect(prompt).toContain(field);
+    }
+    expect(prompt).toContain("Ikke gjett");
   });
 
   it("forventer typisk ExtractedRecipe-JSON som inndata", () => {
