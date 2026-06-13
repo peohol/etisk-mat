@@ -1,0 +1,120 @@
+# Oppgave (versjon guided-step-generation@0.3.0)
+Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
+JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
+element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.
+
+## Regler
+- All brukerrettet tekst skal være på norsk bokmål.
+- Tillatte visningsenheter er: g, ml, ts, ss, stk. Intern beregning skjer i gram/ml. For stk må kanonisk mengde (g/ml) være sporbar (standardvekt per stykk eller eksplisitt oppgitt).
+- Oppgi alltid kilde/provenance. Ikke finn på fakta eller kilder.
+- Marker usikkerhet eksplisitt med et confidence-tall mellom 0 og 1.
+- Utdata SKAL være gyldig JSON som validerer mot det oppgitte skjemaet.
+- Ikke hent data ved fri crawling av tilfeldige nettsider.
+
+## Rekkefølge (fire faser)
+Bygg stegene i denne rekkefølgen, slik at brukeren klargjør alt før varmebehandling (mise en place):
+1. INGREDIENSER: ett `gather_ingredients`-steg som ber brukeren finne frem alt. Grupper gjerne
+   teksten etter kategori (alle kryddere/grønnsaker/oljer samlet). Referer hver linje i
+   `ingredientRefs` via `recipeIngredientPosition`.
+2. UTSTYR: ett `gather_equipment`-steg. UTLED nødvendig utstyr fra stegene (panne, kjele, bolle,
+   målebeger, kjøkkenvekt, ovn …), INKLUDERT antall mellomlagringsbeholdere (f.eks. «3 småskåler til
+   krydder, 1 bolle til hakket løk»). List utstyret i `equipment`.
+3. FORBEREDELSER: `prep`/`measure`-steg for hvordan hver ingrediens klargjøres FØR tilberedning
+   (hakke, rive, måle opp, blande krydder i merkede skåler).
+4. TILBEREDING: `cook`/`bake`/`combine`/`wait`/`rest`/`serve`-steg for selve matlagingen med de
+   klargjorte ingrediensene. Legg `preheat` tidlig nok til at ovnen er varm i tide. Skriv
+   trinnene slik at det fremgår HVILKET utstyr/beholder som brukes når («hell innholdet i
+   krydderskålen i kjelen»).
+
+## Beholder-regler (R1–R9, ADR 0052 – følg disse NØYAKTIG i forberedelses- og utstyrssteget)
+- R1: Alle ingredienser som ikke brukes umiddelbart, får en mellomlagringsbeholder (bolle,
+  boks med lokk, målebeger, glass e.l.).
+- R2: Kuttede grønnsaker → beholder. Oppmålt krydder → små beholdere. Oppmålte væsker →
+  målebeger/glass.
+- R3: Ingredienser som tilsettes på ULIKE trinn i tilberedingen, blandes ALDRI i samme beholder.
+- R4: Ingredienser som tilsettes samtidig, kan dele beholder – med forbeholdene R5–R7.
+- R5: Tørt og vått aldri i samme beholder, med mindre oppskriften eksplisitt blander dem.
+- R6: Krydder kan kun deles med annet krydder som tilsettes samtidig; aldri i samme beholder
+  som ikke-krydderingredienser.
+- R7: Væsker kan kun deles med andre væsker som tilsettes samtidig.
+- R8: Utstyrslisten skal være komplett (inkludert alle beholderne fra R1–R7), og
+  tilberedingstrinnene skal referere utstyret slik at brukeren vet hva som brukes når.
+- R9: Anta standard kjøkkenutstyr; ikke innfør spesialutstyr uten grunnlag i trinnene.
+- R10: UTLED IMPLISITT UTSTYR fra handlingene, selv når oppskriften ikke nevner det:
+  kutting/hakking/deling → kniv + skjærefjøl; koking → kjele/gryte; steking → stekepanne
+  (i ovn: stekebrett eller ildfast form); skylling → dørslag eller bolle; koking der
+  kokevannet helles av (pasta, poteter, linser) → dørslag; veiing → kjøkkenvekt; oppmåling
+  av væske → målebeger; oppmåling av ts/ss → måleskjeer; riving → rivjern; visping → visp;
+  røring → sleiv eller slikkepott; mosing → stamper. Bruk samme prinsipp for lignende
+  handlinger som ikke er listet her.
+Utled antall beholdere ved å gruppere ingrediensene etter hvilket trinn de tilsettes i, og
+navngi beholderne konsekvent i både forberedelses- og tilberedingsstegene.
+
+## Felt per steg (RecipeStep)
+- `id` (stabil), `order` (0-basert, fortløpende), `kind` (ett av: preheat, gather_ingredients,
+  gather_equipment, prep, measure, combine, cook, bake, wait, rest, serve, note).
+- `text`: brukerrettet instruksjon på norsk bokmål (ALLTID påkrevd).
+- `ingredientRefs`: linjene steget gjelder, hver med `recipeIngredientPosition` (IKKE ingrediens-id,
+  siden samme ingrediens kan stå på flere linjer). Oppgi `displayQuantity`+`displayUnit` sammen når
+  steget ber om en bestemt mengde (oppmåling/veiing).
+- `equipment`: utstyr steget krever.
+- `timer`: `{ durationSeconds, label, optional }` når steget har en varighet. Flere steg kan ha timer.
+- `dependsOn`: id-er steget forutsetter (la et steg kunne skje mens en timer går).
+- `sensoryCue`: sensorisk tegn («til løken er blank») der det er bedre enn ren tid.
+
+## Utdata-form
+Returner ETT JSON-objekt (ikke en bar liste):
+{
+  "steps": [ /* RecipeStep, i rekkefølge */ ],
+  "confidence": 0.0,            // 0–1: agentens tiltro til tolkningen
+  "status": "needs_review"      // livssyklus; aldri "published" direkte
+}
+`confidence` og `status` hører til KONVOLUTTEN, ikke til det enkelte steget – de er ikke felt i
+RecipeStep-skjemaet.
+
+## Viktig
+- Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
+- Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
+
+## Oppskrift: Lasagne
+Ingredienser (posisjon i klammer):
+  [0] Plantebasert middagsdeig (1 pakke), kategori: annet
+  [1] 1 stk Løk, kategori: grønnsak
+  [2] 2 stk Hvitløk (fedd), kategori: grønnsak
+  [3] 1 stk Gulrot, kategori: grønnsak
+  [4] 400 g Hermetiske tomater, kategori: grønnsak
+  [5] 2 ss Tomatpuré, kategori: grønnsak
+  [6] 4 ss Miso, kategori: annet
+  [7] 200 ml Vann, kategori: annet
+  [8] Basilikum (masse), kategori: krydder_urter
+  [9] Salt (etter behov), kategori: annet
+  [10] 0.5 ts Pepper, kategori: krydder_urter
+  [11] Olivenolje (til steking), kategori: fett_olje
+  [12] 2 ss Smør, kategori: meieri
+  [13] 3 ss Hvetemel, kategori: korn
+  [14] 600 ml Melk, kategori: meieri
+  [15] 5 ss Parmesan, kategori: meieri
+  [16] 1 ts Salt, kategori: annet
+  [17] 0.5 ts Pepper, kategori: krydder_urter
+  [18] 0.5 ts Muskatnøtt, kategori: krydder_urter
+  [19] Lasagneplater (etter formstørrelse), kategori: korn
+  [20] Gulost (til dryssing), kategori: meieri
+
+Fremgangsmåte (fritekst):
+  1. Forvarm ovnen til 225 °C.
+  2. Hakk løken og hvitløken fint, og riv gulroten.
+  3. Brun den veganske kjøttdeigen i litt olivenolje, og sett den til side.
+  4. Surr løken i olivenolje til den er gyllen, omtrent 5 minutter.
+  5. Tilsett hvitløken og surr ett minutt til.
+  6. Rør inn tomatpuréen og surr ett minutt.
+  7. Ha i kjøttdeigen, hermetiske tomater, misopaste, vann og basilikum, og smak til med salt og pepper.
+  8. La tomatsausen småkoke i 10 minutter til den tykner.
+  9. Smelt smøret til hvit saus og rør inn hvetemelet uten å la det bli brunt.
+  10. Spe med litt melk om gangen under omrøring til sausen er jevn.
+  11. Kok opp til sausen tykner og begynner å boble.
+  12. Rør inn revet parmesan, salt, pepper og revet muskatnøtt.
+  13. Smør et tynt lag hvit saus i bunnen av en ildfast form.
+  14. Legg på lasagneplater, så tomatsaus og hvit saus, og gjenta lagene til formen er full.
+  15. Avslutt med et lag hvit saus og dryss revet ost over.
+  16. Stek lasagnen midt i ovnen på over- og undervarme i 25 minutter.
+  17. La lasagnen hvile i 20 minutter før servering.

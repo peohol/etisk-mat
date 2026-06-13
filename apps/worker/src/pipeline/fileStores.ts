@@ -7,6 +7,7 @@ import {
   Recipe,
   RecipeCandidate,
   RecipeEvidenceGatheringResult,
+  RecipeStepGenerationResult,
   RejectedCandidate,
   Score,
   type EvidenceItem,
@@ -44,6 +45,7 @@ export const PIPELINE_SUBDIRS = [
   "evidence",
   "scores",
   "explanations",
+  "steps",
 ] as const;
 
 /** Maks antall sammenligningskandidater dedup-agenten får (lite korpus lenge; revurderes senere). */
@@ -165,6 +167,33 @@ export async function saveExplanation(
 ): Promise<void> {
   validateOrThrow(Explanation, explanation, "Explanation");
   await writeJson(path.join(baseDir, "explanations", `${candidateId}.json`), { candidateId, explanation });
+}
+
+/** Lagrer utstyrssteget (ADR 0064): rettens strukturerte, veiledede steg, nøklet på kandidat-id. */
+export async function saveGuidedSteps(
+  baseDir: string,
+  candidateId: string,
+  result: RecipeStepGenerationResult,
+): Promise<void> {
+  validateOrThrow(RecipeStepGenerationResult, result, "RecipeStepGenerationResult");
+  await writeJson(path.join(baseDir, "steps", `${candidateId}.json`), { candidateId, result });
+}
+
+/**
+ * Oppdaterer et lagret oppskriftsutkast (recipes/<id>.json) med en ny `recipe` (f.eks. etter
+ * utstyrssteget oppdaterte `equipment`). Bevarer kilde-ingredienslinjene og kandidat-id-en, som
+ * senere steg (dedup-grunnlag) og arkivet er avhengige av.
+ */
+export async function updateImportedRecipe(baseDir: string, recipe: Recipe): Promise<void> {
+  const file = path.join(baseDir, "recipes", `${recipe.id}.json`);
+  const raw = (await readJson(file)) as ImportedRecipeFile;
+  await writeJson(file, {
+    recipe: validateOrThrow(Recipe, recipe, "Recipe"),
+    sourceIngredientLines: Array.isArray(raw.sourceIngredientLines)
+      ? raw.sourceIngredientLines.map(String)
+      : [],
+    candidateId: String(raw.candidateId ?? ""),
+  });
 }
 
 export async function listImportedRecipes(baseDir: string): Promise<ImportedRecipeFile[]> {
