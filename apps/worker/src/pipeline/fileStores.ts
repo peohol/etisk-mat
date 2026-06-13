@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
+  Explanation,
   Ingredient,
   Recipe,
   RecipeCandidate,
@@ -42,6 +43,7 @@ export const PIPELINE_SUBDIRS = [
   "ingredients",
   "evidence",
   "scores",
+  "explanations",
 ] as const;
 
 /** Maks antall sammenligningskandidater dedup-agenten får (lite korpus lenge; revurderes senere). */
@@ -131,6 +133,38 @@ export async function saveEvidenceReport(
 export async function saveScores(baseDir: string, candidateId: string, scores: Score[]): Promise<void> {
   for (const score of scores) validateOrThrow(Score, score, "Score");
   await writeJson(path.join(baseDir, "scores", `${candidateId}.json`), { candidateId, scores });
+}
+
+/** Finnes skåre-artefakten for kandidaten? (Skiller «mangler» fra «finnes med tom liste».) */
+export function scoresArtifactExists(baseDir: string, candidateId: string): boolean {
+  return existsSync(path.join(baseDir, "scores", `${candidateId}.json`));
+}
+
+/**
+ * Leser rettens skårer (skåringssteget). KASTER hvis artefakten mangler – en `scored` kandidat skal
+ * alltid ha en skåre-fil, så en manglende fil er en feiltilstand (crash/avbrutt skriving), IKKE
+ * «ingen skår» (Codex P2). En eksplisitt lagret `scores: []` er derimot gyldig (tom vurdering).
+ */
+export async function loadScores(baseDir: string, candidateId: string): Promise<Score[]> {
+  const file = path.join(baseDir, "scores", `${candidateId}.json`);
+  if (!existsSync(file)) {
+    throw new Error(
+      `Skåre-artefakten mangler (data/pipeline/scores/${candidateId}.json). Kjør «submit --step score» på nytt.`,
+    );
+  }
+  const raw = (await readJson(file)) as { scores?: unknown };
+  const list = Array.isArray(raw.scores) ? raw.scores : [];
+  return list.map((score) => validateOrThrow(Score, score, "Score"));
+}
+
+/** Lagrer forklaringssteget (ADR 0063): rettens forklaring, nøklet på kandidat-id. */
+export async function saveExplanation(
+  baseDir: string,
+  candidateId: string,
+  explanation: Explanation,
+): Promise<void> {
+  validateOrThrow(Explanation, explanation, "Explanation");
+  await writeJson(path.join(baseDir, "explanations", `${candidateId}.json`), { candidateId, explanation });
 }
 
 export async function listImportedRecipes(baseDir: string): Promise<ImportedRecipeFile[]> {

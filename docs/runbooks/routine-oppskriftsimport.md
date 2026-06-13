@@ -1,6 +1,6 @@
 # Runbook: Oppskriftsimport via Claude Code Routine (ADR 0053)
 
-Slik kjøres import-pipelinen (forfilter → ekstraksjon → standardisering → dedup → kanonisering → bevisinnsamling → skåring) av en Claude
+Slik kjøres import-pipelinen (forfilter → ekstraksjon → standardisering → dedup → kanonisering → bevisinnsamling → skåring → forklaring) av en Claude
 Code-Routine på abonnementet – **uten API-nøkkel**. Resultatet leveres som PR, så du reviewer
 hver import før den går videre (fase A, ADR 0052).
 
@@ -35,6 +35,8 @@ pnpm pipeline submit --candidate <id> --step extract
 pnpm pipeline submit --candidate <id> --step evidence
 # skåring er også deterministisk:
 pnpm pipeline submit --candidate <id> --step score
+# forklaring er et KI-steg (svar-fil):
+pnpm pipeline submit --candidate <id> --step explain
 ```
 
 Ugyldige svar stopper kandidaten i samme status med valideringsfeil i klartekst – rett
@@ -101,6 +103,9 @@ REGLER (ufravikelige):
   over rettens masse-løste, kildebelagte ingredienser og lagrer skårene i
   `data/pipeline/scores/<kandidat>.json`. Kjør `submit --step score` direkte (ingen svar-fil).
   Uspesifiserte/uløste mengder gir lav confidence («grovt estimert»), ikke oppdiktede tall.
+- Forklaringssteget (ADR 0063) er et KI-steg: agenten skriver kort + teknisk forklaring av
+  skåringsgrunnlaget (ingen nye vurderinger). `submit --step explain` med KUN JSON i svar-filen;
+  resultatet lagres i `data/pipeline/explanations/<kandidat>.json`.
 - Alle statusendringer, `ProvenanceRun`-er og forkastninger ligger som JSON i `data/pipeline/`
   og kommer med i PR-en – det er hele beslutningsgrunnlaget ditt i review.
 

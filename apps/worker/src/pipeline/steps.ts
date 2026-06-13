@@ -11,6 +11,7 @@ import {
   normalizeTitleKey,
   shouldRejectForEthics,
   type EvidenceItem,
+  type Explanation,
   type ExtractedRecipe,
   type RecipeCandidateStatus,
   type RecipeCanonicalizationResult,
@@ -26,6 +27,7 @@ import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
 import { canonicalizeRecipeIngredients } from "../workflows/canonicalizeRecipeIngredients";
 import { dedupRecipe } from "../workflows/dedupRecipe";
 import { extractRecipe } from "../workflows/extractRecipe";
+import { generateExplanation } from "../workflows/generateExplanation";
 import { standardizeRecipe } from "../workflows/standardizeRecipe";
 
 /**
@@ -870,4 +872,72 @@ export async function runScoreStep(
   }
 
   return { candidate: scored, run, outcome: "advanced", data: { scores, result } };
+}
+
+/** Kort, lesbar subjektbeskrivelse av oppskriften (tittel + porsjoner) til forklarings-prompten. */
+export function recipeSubjectDescription(recipe: Pick<Recipe, "title" | "servings" | "ingredients">): string {
+  const distinct = new Set(recipe.ingredients.map((line) => line.ingredientId)).size;
+  return `${recipe.title} (${recipe.servings} porsjoner, ${distinct} ulike ingredienser).`;
+}
+
+/**
+ * Deterministisk vurderingsgrunnlag (ADR 0063) til forklarings-prompten: rettens skårer med verdi,
+ * confidence, delskår-faktorer og forbehold. Agenten skal KUN formidle dette – ikke vurdere på nytt.
+ */
+export function recipeAssessmentSummary(scores: readonly Score[]): string {
+  if (scores.length === 0) {
+    return "Ingen skårer kunne beregnes (for lite kildebelagt data). Forklar at vurderingen mangler grunnlag.";
+  }
+  return scores
+    .map((score) => {
+      const factors = score.explanation.factors
+        .map((f) => `${f.label} (bidrag ${(f.contribution ?? 0).toFixed(1)}, vekt ${((f.weight ?? 0) * 100).toFixed(0)} %)`)
+        .join("; ");
+      const caveats = score.explanation.caveats.length
+        ? `\n  Forbehold: ${score.explanation.caveats.join(" | ")}`
+        : "";
+      return (
+        `### ${score.dimension} = ${score.value.toFixed(1)}/100 (confidence ${(score.confidence * 100).toFixed(0)} %, ${score.formulaVersion})\n` +
+        `  ${score.explanation.summary}\n  Delskårer: ${factors || "ingen"}${caveats}`
+      );
+    })
+    .join("\n\n");
+}
+
+/**
+ * Steg 12: forklaring (ADR 0052 / ADR 0063) – scored → explained. KI-steg: forklarings-agenten
+ * skriver kort (klart språk) + teknisk forklaring av det FORELIGGENDE skåringsgrunnlaget (ingen nye
+ * vurderinger). Grunnlaget bygges deterministisk fra rettens skårer; agenten formidler det ærlig,
+ * inkludert usikkerhet. Validert mot Explanation før kandidaten avanseres.
+ */
+export async function runExplainStep(
+  candidate: RecipeCandidate,
+  recipe: Recipe,
+  scores: readonly Score[],
+  client: ModelClient,
+  stores: PipelineStores,
+): Promise<StepResult<Explanation>> {
+  const explanation = await generateExplanation(
+    {
+      subjectType: "recipe",
+      subjectDescription: recipeSubjectDescription(recipe),
+      assessmentSummary: recipeAssessmentSummary(scores),
+    },
+    client,
+  );
+  if (!explanation.data) {
+    const halted = await haltCandidate(
+      candidate,
+      explanation.run.errors.join("; ") || "Forklaringen validerte ikke.",
+      stores,
+    );
+    return { candidate: halted, run: explanation.run, outcome: "halted" };
+  }
+  const advanced = await advanceCandidate(
+    candidate,
+    "explained",
+    { provenanceRunIds: [...candidate.provenanceRunIds, explanation.run.id] },
+    stores,
+  );
+  return { candidate: advanced, run: explanation.run, outcome: "advanced", data: explanation.data };
 }

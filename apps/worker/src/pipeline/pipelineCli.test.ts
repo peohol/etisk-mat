@@ -327,6 +327,92 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     expect(wrong.message).toContain("krever «evidence_gathered»");
   });
 
+  it("explain: KI-forklaring av skåringsgrunnlaget gir «explained» (ADR 0063)", async () => {
+    const testIo = { ...io(), nutritionEvidence: undefined }; // ekte bevis ⇒ helseskår finnes
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+    await putResponse(candidateId, "standardize", VALID_RECIPE);
+    await handleSubmit(candidateId, "standardize", baseDir, testIo);
+    await putResponse(candidateId, "dedup", UNIQUE_DECISION);
+    await handleSubmit(candidateId, "dedup", baseDir, testIo);
+    await putResponse(candidateId, "canonicalize", MATCH_CANONICALIZATION);
+    await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+    await handleSubmit(candidateId, "evidence", baseDir, testIo);
+    const scored = await handleSubmit(candidateId, "score", baseDir, testIo);
+    expect(scored.ok).toBe(true);
+
+    // Skåre-suksess skrev forklarings-prompten med grunnlaget.
+    const prompt = await readFile(
+      path.join(baseDir, "work", candidateId, "explain.prompt.md"),
+      "utf8",
+    );
+    expect(prompt).toContain("Vurderingsgrunnlag");
+    expect(prompt).toContain("health");
+
+    await putResponse(candidateId, "explain", {
+      subjectType: "recipe",
+      shortText: "Grovt anslag for helse; lav sikkerhet pga. ufullstendige data.",
+      technicalText: "health-recipe@1.0.0 med lav confidence; flere delskårer mangler bevis.",
+      caveats: ["Grovt estimat."],
+    });
+    const explained = await handleSubmit(candidateId, "explain", baseDir, testIo);
+    expect(explained.ok).toBe(true);
+    expect(explained.message).toContain("Forklaring godkjent");
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("explained");
+
+    const saved = JSON.parse(
+      await readFile(path.join(baseDir, "explanations", `${candidateId}.json`), "utf8"),
+    ) as { explanation: { subjectType: string; shortText: string; technicalText: string } };
+    expect(saved.explanation.subjectType).toBe("recipe");
+    expect(saved.explanation.shortText.length).toBeGreaterThan(0);
+    expect(saved.explanation.technicalText.length).toBeGreaterThan(0);
+  });
+
+  it("explain: feil status avvises med veiledning", async () => {
+    const testIo = io();
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    const wrong = await handleSubmit(candidateId, "explain", baseDir, testIo);
+    expect(wrong.ok).toBe(false);
+    expect(wrong.message).toContain("krever «scored»");
+  });
+
+  it("explain: manglende skåre-artefakt stopper i stedet for å late som «ingen skår» (Codex P2)", async () => {
+    const testIo = { ...io(), nutritionEvidence: undefined };
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+    await putResponse(candidateId, "standardize", VALID_RECIPE);
+    await handleSubmit(candidateId, "standardize", baseDir, testIo);
+    await putResponse(candidateId, "dedup", UNIQUE_DECISION);
+    await handleSubmit(candidateId, "dedup", baseDir, testIo);
+    await putResponse(candidateId, "canonicalize", MATCH_CANONICALIZATION);
+    await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+    await handleSubmit(candidateId, "evidence", baseDir, testIo);
+    await handleSubmit(candidateId, "score", baseDir, testIo);
+
+    // Simuler tapt skåre-artefakt (crash mellom statusovergang og skriving).
+    const { rm } = await import("node:fs/promises");
+    await rm(path.join(baseDir, "scores", `${candidateId}.json`));
+
+    await putResponse(candidateId, "explain", {
+      subjectType: "recipe",
+      shortText: "x",
+      technicalText: "y",
+    });
+    const result = await handleSubmit(candidateId, "explain", baseDir, testIo);
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("Skåre-artefakten mangler");
+    // Kandidaten skal IKKE ha avansert til explained.
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("scored");
+  });
+
   it("canonicalize: create_new skriver ingrediens-utkast og beholder id-en", async () => {
     const testIo = io();
     await putInbox("linsegryte.json", INBOX_ITEM);
