@@ -99,6 +99,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       skåren som `approximate`, og en modelleringsbeslutning om kilden for sjablongverdiene (standard
       porsjonstabell vs. per ingrediens). Sjablong brukes KUN i bakgrunnen, aldri som vist
       ingrediensmengde (forenlig med ADR 0054).
+- [x] **Skåringssteget i pipelinen (ADR 0052 steg 10–11 / ADR 0061):** `evidence_gathered → scored`
+      (evt. `→ rejected` via etikk-gaten). Deterministisk `runScoreStep` kjører de ratifiserte
+      `*-recipe@1.0.0`-formlene (`recipeScoresV1`) over rettens masse-løste, kildebelagte
+      ingredienser og lagrer skårene i `data/pipeline/scores/`. Manglende data senker confidence
+      («grovt estimert»), holder aldri retten tilbake. Masselaget bruker nå `gramPerPiece` for
+      `stk`-linjer (ADR 0060-oppfølging). CLI: `submit --step score` (deterministisk). Lasagnen
+      skåret: helse 63/100, lav confidence (massedekning 48 %). Gjenstår i vurderingshalvdelen:
+      forklaring → utstyr → skeptiker → publiseringsgate; samt Supabase admin-skrivepath.
 - [ ] **Enhets-semantikk for `stk` som ikke er «hel vare» (f.eks. hvitløk «fedd»):** oppskriftslinjer
       som teller `fedd`/`skive`/«båt» kanoniseres i dag til `stk` med `note`, men masselaget bruker
       ingrediensens `gramPerPiece` (hel vare) → overestimat (2 fedd ≈ 6 g, men 2 × 45 g hel løk).

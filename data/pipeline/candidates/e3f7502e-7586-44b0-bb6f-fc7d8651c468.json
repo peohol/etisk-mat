@@ -1,6 +1,6 @@
 {
   "id": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
-  "status": "evidence_gathered",
+  "status": "scored",
   "sourceRecordId": "src-etisk-mat-egne-oppskrifter",
   "sourceUrl": "https://www.etiskmat.no/egne-oppskrifter/lasagne",
   "fingerprint": "url:etiskmat.no/egne-oppskrifter/lasagne",
@@ -12,8 +12,9 @@
     "run-1781292866180-1",
     "run-1781292872864-1",
     "run-1781319869003-1",
-    "b22d22c9-231d-43b1-924e-321c42282d6b"
+    "b22d22c9-231d-43b1-924e-321c42282d6b",
+    "3f9f0c67-46ca-45b0-99af-9b4ef48c840b"
   ],
   "discoveredAt": "2026-06-12T19:33:29.845Z",
-  "statusChangedAt": "2026-06-13T03:04:30.582Z"
+  "statusChangedAt": "2026-06-13T05:16:58.020Z"
 }

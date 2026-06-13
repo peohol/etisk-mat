@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import {
+  EvidenceItem,
+  Ingredient,
+  Recipe,
+  RecipeCandidate,
+  type RejectedCandidate,
+} from "@etisk-mat/domain";
+import { runScoreStep } from "./steps";
+import type { PipelineStores } from "./steps";
+
+const TS = "2026-06-13T00:00:00.000Z";
+
+/** En ingrediens med både helse- og miljøbevis kalibrert for å gi svært lav etikkskår. */
+function badIngredient(): { ingredient: Ingredient; evidence: EvidenceItem[] } {
+  const source = {
+    id: "srcmeta-test",
+    sourceType: "database" as const,
+    title: "Testkilde",
+    retrievedAt: TS,
+  };
+  const ingredient = Ingredient.parse({
+    id: "ing-test-bad",
+    canonicalName: "Testråvare",
+    slug: "test-bad",
+    category: "annet",
+    evidenceIds: [],
+    status: "needs_review",
+    isExampleData: false,
+    createdAt: TS,
+    updatedAt: TS,
+  });
+  const ev = (id: string, unit: string, value: number, dimension: "health" | "environment", basis: "per_100g" | "per_kg") =>
+    EvidenceItem.parse({
+      id,
+      subjectType: "ingredient",
+      subjectId: "ing-test-bad",
+      claim: `${unit}=${value}`,
+      dimension,
+      value,
+      valueUnit: unit,
+      valueBasis: basis,
+      source,
+      confidence: 0.9,
+      retrievedAt: TS,
+    });
+  // Helse: høy belastning (salt/sukker/mettet), null gunstige → lav helseskår.
+  // Miljø: ekstremt høyt klimagassutslipp → lav miljøskår. Sammen ⇒ etikk under terskelen.
+  const evidence = [
+    ev("ev-h-fiber", "g_fiber", 0, "health", "per_100g"),
+    ev("ev-h-protein", "g_protein", 0, "health", "per_100g"),
+    ev("ev-h-salt", "g_salt", 90, "health", "per_100g"),
+    ev("ev-h-sugar", "g_sugar", 90, "health", "per_100g"),
+    ev("ev-h-satfat", "g_saturated_fat", 90, "health", "per_100g"),
+    ev("ev-e-climate", "kg_co2e", 100000, "environment", "per_kg"),
+    ev("ev-e-land", "m2_land", 100000, "environment", "per_kg"),
+    ev("ev-e-ecotox", "ctue_ecotox", 100000, "environment", "per_kg"),
+    ev("ev-e-water", "l_water_scarcity", 1000000, "environment", "per_kg"),
+  ];
+  return { ingredient, evidence };
+}
+
+function stores(
+  ingredient: Ingredient,
+  evidence: EvidenceItem[],
+  saved: { candidates: RecipeCandidate[]; rejected: RejectedCandidate[] },
+): PipelineStores {
+  let idCounter = 0;
+  return {
+    candidates: { save: (c) => (saved.candidates.push(c), Promise.resolve()) },
+    rejected: {
+      existsByFingerprint: () => Promise.resolve(false),
+      save: (r) => (saved.rejected.push(r), Promise.resolve()),
+    },
+    corpus: { hasFingerprint: () => Promise.resolve(false), findComparableRecipes: () => Promise.resolve([]) },
+    ingredients: {
+      listCanonical: () => Promise.resolve([]),
+      saveDraft: () => Promise.resolve(),
+      getById: (id) => Promise.resolve(id === ingredient.id ? ingredient : undefined),
+    },
+    evidence: { nutritionFor: (id) => Promise.resolve(id === ingredient.id ? evidence : []) },
+    now: () => new Date(TS),
+    createId: () => `run-${(idCounter += 1)}`,
+  };
+}
+
+function candidate(): RecipeCandidate {
+  return RecipeCandidate.parse({
+    id: "cand-1",
+    status: "evidence_gathered",
+    sourceRecordId: "src-test",
+    sourceUrl: "https://www.example.com/x",
+    fingerprint: "url:example.com/x",
+    recipeId: "recipe-test-bad",
+    provenanceRunIds: ["a", "b", "c", "d"],
+    discoveredAt: TS,
+    statusChangedAt: TS,
+  });
+}
+
+function recipe(): Recipe {
+  return Recipe.parse({
+    id: "recipe-test-bad",
+    title: "Testrett",
+    slug: "testrett",
+    servings: 2,
+    ingredients: [
+      { ingredientId: "ing-test-bad", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+    ],
+    steps: ["Bland alt."],
+    source: { id: "srcmeta-test", sourceType: "database", title: "Testkilde", retrievedAt: TS },
+    createdAt: TS,
+    updatedAt: TS,
+  });
+}
+
+describe("runScoreStep", () => {
+  it("etikk-forkastning går gjennom scored → rejected (gyldig overgang, Codex P2)", async () => {
+    const { ingredient, evidence } = badIngredient();
+    const saved = { candidates: [] as RecipeCandidate[], rejected: [] as RejectedCandidate[] };
+    const result = await runScoreStep(candidate(), recipe(), stores(ingredient, evidence, saved));
+
+    // Kalibreringssjekk: etikk MÅTTE faktisk være under terskelen for at testen er meningsfull.
+    expect(result.data?.result.ethics?.value).toBeLessThan(10);
+    expect(result.outcome).toBe("rejected");
+    expect(result.candidate.status).toBe("rejected");
+    // Gikk innom `scored` underveis (gyldig statusmaskin-sti), uten å kaste.
+    expect(saved.candidates.map((c) => c.status)).toEqual(["scored", "rejected"]);
+    expect(saved.rejected[0]?.reason).toBe("ethics_below_threshold");
+    expect(saved.rejected[0]?.formulaVersion).toBeDefined();
+  });
+
+  it("normal sak avanserer evidence_gathered → scored", async () => {
+    const { ingredient, evidence } = badIngredient();
+    // Fjern miljøbevis ⇒ etikk kan ikke beregnes ⇒ ingen forkastning, bare scored.
+    const healthOnly = evidence.filter((e) => e.dimension === "health");
+    const saved = { candidates: [] as RecipeCandidate[], rejected: [] as RejectedCandidate[] };
+    const result = await runScoreStep(candidate(), recipe(), stores(ingredient, healthOnly, saved));
+
+    expect(result.outcome).toBe("advanced");
+    expect(result.candidate.status).toBe("scored");
+    expect(saved.rejected).toHaveLength(0);
+  });
+});

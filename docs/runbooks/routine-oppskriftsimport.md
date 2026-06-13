@@ -1,6 +1,6 @@
 # Runbook: Oppskriftsimport via Claude Code Routine (ADR 0053)
 
-Slik kjøres import-pipelinen (forfilter → ekstraksjon → standardisering → dedup → kanonisering → bevisinnsamling) av en Claude
+Slik kjøres import-pipelinen (forfilter → ekstraksjon → standardisering → dedup → kanonisering → bevisinnsamling → skåring) av en Claude
 Code-Routine på abonnementet – **uten API-nøkkel**. Resultatet leveres som PR, så du reviewer
 hver import før den går videre (fase A, ADR 0052).
 
@@ -33,6 +33,8 @@ pnpm pipeline submit --candidate <id> --step extract
 # … tilsvarende for standardize, dedup og canonicalize
 # bevisinnsamling er DETERMINISTISK (ingen svar-fil):
 pnpm pipeline submit --candidate <id> --step evidence
+# skåring er også deterministisk:
+pnpm pipeline submit --candidate <id> --step score
 ```
 
 Ugyldige svar stopper kandidaten i samme status med valideringsfeil i klartekst – rett
@@ -95,6 +97,10 @@ REGLER (ufravikelige):
   mot godkjent, strukturert kilde (Matvaretabellen) og skriver en dekningsrapport til
   `data/pipeline/evidence/<kandidat>.json`. Ingen prompt/svar-fil – kjør `submit --step evidence`
   direkte. Ingredienser uten kilde rapporteres som hull (aldri oppdiktede verdier).
+- Skåringssteget (ADR 0061) er også DETERMINISTISK: det kjører de ratifiserte recipe@1.0.0-formlene
+  over rettens masse-løste, kildebelagte ingredienser og lagrer skårene i
+  `data/pipeline/scores/<kandidat>.json`. Kjør `submit --step score` direkte (ingen svar-fil).
+  Uspesifiserte/uløste mengder gir lav confidence («grovt estimert»), ikke oppdiktede tall.
 - Alle statusendringer, `ProvenanceRun`-er og forkastninger ligger som JSON i `data/pipeline/`
   og kommer med i PR-en – det er hele beslutningsgrunnlaget ditt i review.
 

@@ -26,6 +26,7 @@ import {
   saveEvidenceReport,
   saveImportedRecipe,
   saveRun,
+  saveScores,
 } from "./fileStores";
 import {
   recipeCanonicalizationReferences,
@@ -35,6 +36,7 @@ import {
   runExtractStep,
   runGatherEvidenceStep,
   runPrefilterStep,
+  runScoreStep,
   runStandardizeStep,
   sourceRecordOf,
   standardizeSourceDescription,
@@ -64,10 +66,10 @@ export const INBOX_ITEM_SCHEMA = z.object({
 });
 export type InboxItem = z.infer<typeof INBOX_ITEM_SCHEMA>;
 
-export type SubmitStep = "extract" | "standardize" | "dedup" | "canonicalize" | "evidence";
+export type SubmitStep = "extract" | "standardize" | "dedup" | "canonicalize" | "evidence" | "score";
 
 /** Steg som er DETERMINISTISKE (ingen modell/svar-fil): kjøres rett av CLI-en. */
-const DETERMINISTIC_STEPS: ReadonlySet<SubmitStep> = new Set<SubmitStep>(["evidence"]);
+const DETERMINISTIC_STEPS: ReadonlySet<SubmitStep> = new Set<SubmitStep>(["evidence", "score"]);
 
 export interface CliResult {
   /** Menneskelesbar oppsummering (skrives til stdout). */
@@ -188,13 +190,13 @@ function nextInstruction(baseDir: string, candidateId: string, step: SubmitStep)
   if (DETERMINISTIC_STEPS.has(step)) {
     return `NESTE (deterministisk – ingen svar-fil): kjør pnpm pipeline submit --candidate ${candidateId} --step ${step}`;
   }
-  const prompts: Record<Exclude<SubmitStep, "evidence">, string> = {
+  const prompts: Record<Exclude<SubmitStep, "evidence" | "score">, string> = {
     extract: "extract.prompt.md",
     standardize: "standardize.prompt.md",
     dedup: "dedup.prompt.md",
     canonicalize: "canonicalize.prompt.md",
   };
-  const prompt = workPath(baseDir, candidateId, prompts[step as Exclude<SubmitStep, "evidence">]);
+  const prompt = workPath(baseDir, candidateId, prompts[step as Exclude<SubmitStep, "evidence" | "score">]);
   const response = workPath(baseDir, candidateId, `${step}.response.json`);
   return [
     `NESTE: les ${prompt}`,
@@ -295,6 +297,7 @@ export async function handleSubmit(
     dedup: "parsed",
     canonicalize: "deduped",
     evidence: "canonicalized",
+    score: "evidence_gathered",
   };
   const candidate = await loadCandidate(baseDir, candidateId);
   if (candidate.status !== expectedStatus[step]) {
@@ -338,6 +341,39 @@ export async function handleSubmit(
         `Bevisinnsamling (ernæring) godkjent: ${coveredCount}/${coverage.length} ingredienser dekket av godkjent kilde, ${gapCount} hull.` +
         (gapCount > 0 ? `\n  Mangler ernæringskilde: ${gaps}.` : "") +
         `\n  Dekningsrapport: data/pipeline/evidence/${candidateId}.json. Kandidaten er «evidence_gathered» og venter på skåringssteget (neste byggesteg).`,
+    };
+  }
+
+  // Deterministisk steg (ADR 0061): skåring – ingen svar-fil. Kjører de ratifiserte recipe@1.0.0-
+  // formlene over rettens masse-løste, kildebelagte ingredienser.
+  if (step === "score") {
+    const recipe = validateOrThrow(
+      Recipe,
+      JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
+      "Recipe",
+    );
+    const result = await runScoreStep(candidate, recipe, stores);
+    if (result.run) await saveRun(baseDir, result.run);
+    if (!result.data) {
+      return { ok: false, message: describeHalt(result) };
+    }
+    await saveScores(baseDir, candidateId, result.data.scores);
+    const { scores, result: scoresResult } = result.data;
+    const summary = scores.length
+      ? scores.map((s) => `${s.dimension} ${s.value.toFixed(0)}/100 (sikkerhet ${(s.confidence * 100).toFixed(0)} %)`).join(", ")
+      : "ingen skår (for lite kildebelagt data)";
+    if (result.outcome === "rejected") {
+      return {
+        ok: true,
+        message: `FORKASTET av etikk-gaten (etikkskår under terskel). Arkivert. Skårer i data/pipeline/scores/${candidateId}.json.`,
+      };
+    }
+    return {
+      ok: true,
+      message:
+        `Skåring godkjent: ${summary}.` +
+        `\n  Massedekning ${(scoresResult.massCoverage * 100).toFixed(0)} % (uspesifiserte/uløste mengder gir grovt estimat).` +
+        `\n  Skårer: data/pipeline/scores/${candidateId}.json. Kandidaten er «scored» og venter på forklaringssteget (neste byggesteg).`,
     };
   }
 
@@ -524,7 +560,8 @@ export async function handleStatus(baseDir: string): Promise<CliResult> {
     parsed: "svar på dedup.prompt.md → submit --step dedup",
     deduped: "svar på canonicalize.prompt.md → submit --step canonicalize",
     canonicalized: "kjør submit --step evidence (deterministisk ernæringsbevis)",
-    evidence_gathered: "venter på skåringssteget (neste byggesteg)",
+    evidence_gathered: "kjør submit --step score (deterministisk skåring)",
+    scored: "venter på forklaringssteget (neste byggesteg)",
     rejected: "-",
   };
   const lines = candidates.map((candidate) => {

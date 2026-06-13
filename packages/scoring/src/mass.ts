@@ -68,7 +68,24 @@ export function resolveIngredientMassGrams(
   ingredient: Ingredient,
 ): IngredientMassResult {
   const ingredientId = recipeIngredient.ingredientId;
-  const { canonicalQuantity, canonicalUnit } = recipeIngredient;
+  const { canonicalQuantity, canonicalUnit, displayQuantity, displayUnit } = recipeIngredient;
+
+  // Telt råvare (`stk`) uten kanonisk masse, men med kjent standardvekt per stykk (ADR 0060):
+  // masse = antall × gramPerPiece. Dette er den deterministiske `stk→g`-grenen som
+  // `assessMassProvenanceCoverage` forventer (gramPerPiece er kildebelagt fra porsjonsdata).
+  if (
+    canonicalQuantity === undefined &&
+    displayUnit === "stk" &&
+    displayQuantity !== undefined &&
+    ingredient.gramPerPiece !== undefined
+  ) {
+    return {
+      ingredientId,
+      ok: true,
+      grams: displayQuantity * ingredient.gramPerPiece,
+      assumptions: [`Telt enhet: ${displayQuantity} stk × ${ingredient.gramPerPiece} g/stk (standardvekt).`],
+    };
+  }
 
   // Telt råvare uten kjent standardvekt (ADR 0029) eller uspesifisert mengde (ADR 0054):
   // ingen massebidrag, men ingen feil.

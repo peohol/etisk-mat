@@ -9,16 +9,19 @@ import {
   canTransitionCandidate,
   normalizeSourceUrlKey,
   normalizeTitleKey,
+  shouldRejectForEthics,
   type EvidenceItem,
   type ExtractedRecipe,
   type RecipeCandidateStatus,
   type RecipeCanonicalizationResult,
   type RecipeDedupDecision,
+  type Score,
   type SourceRecord,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import type { CanonicalIngredientCandidate, RecipeDedupExistingRecipe } from "@etisk-mat/prompts";
 import { contentHash, type ModelClient } from "@etisk-mat/agents";
+import { recipeScoresV1, type RecipeScoresV1Result } from "@etisk-mat/scoring";
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
 import { canonicalizeRecipeIngredients } from "../workflows/canonicalizeRecipeIngredients";
 import { dedupRecipe } from "../workflows/dedupRecipe";
@@ -63,6 +66,8 @@ export interface IngredientStorePort {
   listCanonical(): Promise<CanonicalIngredientCandidate[]>;
   /** Lagrer et nytt ingrediens-utkast (create_new-avgjørelse). */
   saveDraft(ingredient: Ingredient): Promise<void>;
+  /** Full ingrediens-record (plattformkorpus + utkast) – trengs til masse/skåring (ADR 0061). */
+  getById(ingredientId: string): Promise<Ingredient | undefined>;
 }
 
 /** Port mot godkjent ernæringsbevis (fagagent-steget, ADR 0057). */
@@ -770,4 +775,99 @@ export async function runGatherEvidenceStep(
     stores,
   );
   return { candidate: advanced, run, outcome: "advanced", data: result };
+}
+
+export interface ScoreStepData {
+  /** Ikke-null skårer (health/environment/welfare/ethics) for retten. */
+  scores: Score[];
+  result: RecipeScoresV1Result;
+}
+
+/**
+ * Steg 10 (+11): skåring (ADR 0052 / ADR 0061) – evidence_gathered → scored, eller → rejected via
+ * etikk-forkastningsgaten. DETERMINISTISK kode (ingen KI; sterkere garanti, ADR 0052 steg 10):
+ * kjører de ratifiserte `*-recipe@1.0.0`-formlene over rettens masse-løste, kildebelagte
+ * ingredienser. Manglende data holder aldri retten tilbake – skår/confidence reflekterer dekningen
+ * (lav confidence + caveats), og uspesifiserte/uløste mengder gir «grovt estimert».
+ */
+export async function runScoreStep(
+  candidate: RecipeCandidate,
+  recipe: Recipe,
+  stores: PipelineStores,
+): Promise<StepResult<ScoreStepData>> {
+  const startedAt = nowOf(stores)().toISOString();
+  const computedAt = startedAt;
+
+  const distinctIds = [...new Set(recipe.ingredients.map((line) => line.ingredientId))];
+  const ingredientsById = new Map<string, Ingredient>();
+  const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
+  for (const id of distinctIds) {
+    const ingredient = await stores.ingredients.getById(id);
+    if (ingredient) ingredientsById.set(id, ingredient);
+    evidenceByIngredientId.set(id, await stores.evidence.nutritionFor(id));
+  }
+
+  const result = recipeScoresV1({ recipe, ingredientsById, evidenceByIngredientId }, { computedAt });
+  const scores: Score[] = [
+    result.health,
+    result.environment,
+    result.welfare.applicable ? result.welfare.score : null,
+    result.ethics,
+  ].filter((s): s is Score => s !== null);
+
+  const completedAt = nowOf(stores)().toISOString();
+  const run = validateOrThrow(
+    ProvenanceRun,
+    {
+      id: createIdOf(stores)(),
+      runType: "scoring",
+      status: "succeeded",
+      createdBy: "system",
+      startedAt,
+      completedAt,
+      inputHash: contentHash(JSON.stringify({ recipeId: recipe.id, distinctIds })),
+      outputHash: contentHash(JSON.stringify(scores)),
+      sourceIds: [],
+      steps: [
+        { id: createIdOf(stores)(), stepType: "scoring", status: "succeeded", startedAt, completedAt, errors: [] },
+      ],
+      notes:
+        `Skåring (recipe@1.0.0): ${scores.map((s) => `${s.dimension}=${s.value.toFixed(0)}`).join(", ") || "ingen skår (manglende data)"}; ` +
+        `massedekning ${(result.massCoverage * 100).toFixed(0)} %.`,
+    },
+    "ProvenanceRun",
+  );
+
+  // Statusmaskinen tillater bare evidence_gathered → scored (og scored → rejected). Avanser derfor
+  // ALLTID til `scored` først; etikk-forkastningsgaten (steg 11) tar deretter scored → rejected.
+  const scored = await advanceCandidate(
+    candidate,
+    "scored",
+    { provenanceRunIds: [...candidate.provenanceRunIds, run.id] },
+    stores,
+  );
+
+  // Etikk-forkastningsgaten: KUN når etikk faktisk kunne beregnes og er under terskelen.
+  if (result.ethics && shouldRejectForEthics(result.ethics.value)) {
+    await stores.rejected.save(
+      validateOrThrow(
+        RejectedCandidate,
+        {
+          id: createIdOf(stores)(),
+          candidateId: candidate.id,
+          fingerprint: candidate.fingerprint,
+          sourceUrl: candidate.sourceUrl,
+          reason: "ethics_below_threshold",
+          ethicsScore: result.ethics.value,
+          formulaVersion: result.ethics.formulaVersion,
+          rejectedAt: completedAt,
+        },
+        "RejectedCandidate",
+      ),
+    );
+    const rejected = await advanceCandidate(scored, "rejected", {}, stores);
+    return { candidate: rejected, run, outcome: "rejected", data: { scores, result } };
+  }
+
+  return { candidate: scored, run, outcome: "advanced", data: { scores, result } };
 }
