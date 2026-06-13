@@ -84,6 +84,19 @@ describe("Mapping til Ingredient", () => {
       }
     }
   });
+
+  it("utleder tetthet fra dl-porsjonen og gram-per-stykk kun ved entydig stk (ADR 0060)", () => {
+    const byId = new Map(matvaretabellenImport.ingredients.map((i) => [i.id, i] as const));
+    // Tetthet fra dl-porsjon: melk 100 g/dl = 1,0; smør 90 g/dl = 0,9.
+    expect(byId.get("ing-mvt-melk")?.densityGramPerMl).toBe(1);
+    expect(byId.get("ing-mvt-smor")?.densityGramPerMl).toBe(0.9);
+    // Entydig stk → gramPerPiece (løk 160 g, gulrot 80 g).
+    expect(byId.get("ing-mvt-lok")?.gramPerPiece).toBe(160);
+    expect(byId.get("ing-mvt-gulrot")?.gramPerPiece).toBe(80);
+    // Tvetydig stk (hvitløk: hel 45 g vs fedd 3 g; smør 5 g vs 10 g) → INGEN gramPerPiece.
+    expect(byId.get("ing-mvt-hvitlok")?.gramPerPiece).toBeUndefined();
+    expect(byId.get("ing-mvt-smor")?.gramPerPiece).toBeUndefined();
+  });
 });
 
 describe("Mapping til EvidenceItem", () => {

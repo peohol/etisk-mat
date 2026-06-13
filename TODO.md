@@ -99,6 +99,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       skåren som `approximate`, og en modelleringsbeslutning om kilden for sjablongverdiene (standard
       porsjonstabell vs. per ingrediens). Sjablong brukes KUN i bakgrunnen, aldri som vist
       ingrediensmengde (forenlig med ADR 0054).
+- [x] **Masse­oppløsning fra porsjonsdata (ADR 0060):** standard porsjonstabell = Matvaretabellens
+      egne `portions`. Lagret i snapshoten (utenfor nærings-hashen, så bevis-provenance er bevart),
+      og `mapFood` setter `densityGramPerMl` (fra dl-porsjon) + `gramPerPiece` (kun ved entydig stk;
+      tvetydige som hvitløk fedd/hel utelates). Forutsetning for masse-vektet skåring. Gjenstår:
+      selve skåringssteget (`evidence_gathered → scored`) med sjablong + «grovt estimert»-merking
+      for uspesifiserte mengder, og Supabase admin-skrivepath (repo-eier valgte Supabase).
 - [x] **Matvaretabellen-korpuset utvidet – «åpne datakranen» (ADR 0058):** den kontrollerte
       Matvaretabellen-snapshoten gikk fra 5 til 22 håndplukkede basisvarer (kontrollert henting fra
       godkjent API, lisens tillater mellomlagring; de 5 opprinnelige radene bevart byte-identisk).

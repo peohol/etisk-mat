@@ -295,6 +295,31 @@ export interface RowImport {
   attributeProvenance: AttributeProvenance[];
 }
 
+/**
+ * Utleder masse­konstanter fra Matvaretabellens porsjonsdata (ADR 0060):
+ *   - `densityGramPerMl` fra «dl»-porsjonen (entydig: 1 dl = 100 ml ⇒ tetthet = gram/100),
+ *     som lar masselaget regne om ml/dl/ss/ts → gram.
+ *   - `gramPerPiece` fra «stk»-porsjonen KUN når det finnes nøyaktig én (entydig hel vare).
+ *     Flere «stk»-porsjoner (f.eks. hvitløk: hel 45 g vs fedd 3 g) er tvetydige → utelates.
+ * Begge er kildebelagte (Matvaretabellen), men settes bare når kilden gir et entydig grunnlag.
+ */
+function resolvePortionMeasures(
+  portions: SnapshotRow["portions"],
+): { densityGramPerMl?: number; gramPerPiece?: number } {
+  if (!portions || portions.length === 0) return {};
+  const result: { densityGramPerMl?: number; gramPerPiece?: number } = {};
+
+  const dl = portions.filter((p) => p.portionUnit === "dl" && p.unit === "g" && p.quantity > 0);
+  if (dl.length === 1 && dl[0]) {
+    result.densityGramPerMl = Number((dl[0].quantity / 100).toFixed(4));
+  }
+  const stk = portions.filter((p) => p.portionUnit === "stk" && p.unit === "g" && p.quantity > 0);
+  if (stk.length === 1 && stk[0]) {
+    result.gramPerPiece = stk[0].quantity;
+  }
+  return result;
+}
+
 function mapRow(row: SnapshotRow): RowImport {
   const { raw } = row;
   const selection = SELECTION_BY_FOOD_ID.get(raw.foodId);
@@ -353,6 +378,8 @@ function mapRow(row: SnapshotRow): RowImport {
     );
   }
 
+  const portionMeasures = resolvePortionMeasures(row.portions);
+
   const ingredient = Ingredient.parse({
     id: selection.ingredientId,
     canonicalName: selection.canonicalName,
@@ -361,6 +388,7 @@ function mapRow(row: SnapshotRow): RowImport {
     description:
       `Kildebasert testimport fra ${MATVARETABELLEN_TITLE} (matvarekode ${raw.foodId}: ` +
       `«${raw.foodName}»). Næringsverdier per 100 g. ${selection.rationale}`,
+    ...portionMeasures,
     evidenceIds,
     status: "needs_review",
     isExampleData: false,

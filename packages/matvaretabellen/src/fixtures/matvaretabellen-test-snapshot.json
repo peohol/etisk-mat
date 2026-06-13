@@ -107,7 +107,27 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 6,
+          "unit": "g"
+        },
+        {
+          "portionName": "porsjon",
+          "portionUnit": "stk",
+          "quantity": 100,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-08T00:00:00.000Z",
@@ -170,7 +190,15 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "stk",
+          "portionUnit": "stk",
+          "quantity": 80,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-08T00:00:00.000Z",
@@ -233,7 +261,27 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 85,
+          "unit": "g"
+        },
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 13,
+          "unit": "g"
+        },
+        {
+          "portionName": "porsjon",
+          "portionUnit": "stk",
+          "quantity": 85,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-08T00:00:00.000Z",
@@ -296,7 +344,15 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 100,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-08T00:00:00.000Z",
@@ -359,7 +415,21 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 90,
+          "unit": "g"
+        },
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 10,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -422,7 +492,21 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 55,
+          "unit": "g"
+        },
+        {
+          "portionName": "stk",
+          "portionUnit": "stk",
+          "quantity": 160,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -485,7 +569,21 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "fedd",
+          "portionUnit": "stk",
+          "quantity": 3,
+          "unit": "g"
+        },
+        {
+          "portionName": "stk",
+          "portionUnit": "stk",
+          "quantity": 45,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -548,7 +646,21 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "portionName": "boks",
+          "portionUnit": "stk",
+          "quantity": 400,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -611,7 +723,21 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 18,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -674,7 +800,15 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -737,7 +871,21 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 130,
+          "unit": "g"
+        },
+        {
+          "portionName": "teskje",
+          "portionUnit": "stk",
+          "quantity": 7,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -800,7 +948,15 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "teskje",
+          "portionUnit": "stk",
+          "quantity": 3,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -863,7 +1019,21 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 90,
+          "unit": "g"
+        },
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 10,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -926,7 +1096,27 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 90,
+          "unit": "g"
+        },
+        {
+          "portionName": "pr brødskive",
+          "portionUnit": "stk",
+          "quantity": 5,
+          "unit": "g"
+        },
+        {
+          "portionName": "beger",
+          "portionUnit": "stk",
+          "quantity": 10,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -989,7 +1179,21 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 55,
+          "unit": "g"
+        },
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 9,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -1052,7 +1256,21 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "portionName": "glass",
+          "portionUnit": "stk",
+          "quantity": 200,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -1115,7 +1333,21 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 6,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -1178,7 +1410,15 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "teskje",
+          "portionUnit": "stk",
+          "quantity": 4,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -1241,7 +1481,21 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 35,
+          "unit": "g"
+        },
+        {
+          "portionName": "porsjon",
+          "portionUnit": "stk",
+          "quantity": 75,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
@@ -1304,7 +1558,27 @@
             "unit": "g"
           }
         ]
-      }
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "portionName": "skive",
+          "portionUnit": "stk",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "portionName": "pr brødskive",
+          "portionUnit": "stk",
+          "quantity": 20,
+          "unit": "g"
+        }
+      ]
     },
     {
       "retrievedAt": "2026-06-13T00:00:00.000Z",
