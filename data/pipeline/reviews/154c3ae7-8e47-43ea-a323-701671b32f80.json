@@ -1,0 +1,26 @@
+{
+  "candidateId": "154c3ae7-8e47-43ea-a323-701671b32f80",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Helseskåren (89,5/100) bygger på bare 2 av 5 delskårer (confidence 47 %). Dette er ærlig oppgitt i forklaringen og forbeholdene, men confidence-en bør ikke leses som høyere enn dekningen tilsier."
+      },
+      {
+        "category": "overtolkning",
+        "detail": "Miljøtallene er globale gjennomsnitt (Poore & Nemecek 2018); norsk produksjon/sesong kan avvike. Korrekt merket som forbehold."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "publish",
+    "blockers": [],
+    "notes": [
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

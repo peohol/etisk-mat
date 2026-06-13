@@ -1,0 +1,11 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Dette er en enkel, plantebasert hverdagsgryte som kommer godt ut på både helse (ca. 90 av 100) og miljø (ca. 67 av 100). Tallene er likevel grove anslag: for helse har vi foreløpig bare data for to av fem delvurderinger, så sikkerheten er lav. Miljøtallene bygger på globale gjennomsnitt for råvarene. Fordi retten er helt plantebasert, vurderes ikke dyrevelferd.",
+  "technicalText": "Helse 89,5/100 (health-recipe@1.0.0) med confidence 47 %: bare næringstetthet og uheldig belastning (55 av 100 vektpoeng) er dekket; matrise/prosessering, biotilgjengelighet og matgruppe-utfall mangler bevistyper. Næringstall fra Matvaretabellen (per 100 g rå råvare), full massedekning. Miljø 66,8/100 (environment-recipe@1.0.0) med confidence 56 %: klima, areal, vann, økotoksisitet, eutrofiering/forsuring og biodiversitet dekket (Poore & Nemecek 2018, AGRIBALYSE v3.2, DeDuCE) – 90 av 100 vektpoeng; kun norsk logistikk/sesong mangler. Etikk 77,3/100 (ethics-recipe@1.0.0) som geometrisk middel av helse og miljø (0,50/0,50). Dyrevelferd er ikke aktuelt (ingen animalske ingredienser).",
+  "caveats": [
+    "Grovt estimat: helseskåren bygger på 2 av 5 delvurderinger (confidence 47 %).",
+    "Beregnet fra rå råvarer; den ferdige retten kan avvike (vanntap, fettopptak).",
+    "Miljøtall er globale gjennomsnitt for råvarene; norsk logistikk/sesong er ikke inkludert.",
+    "Dyrevelferd er ikke vurdert fordi retten er plantebasert."
+  ]
+}

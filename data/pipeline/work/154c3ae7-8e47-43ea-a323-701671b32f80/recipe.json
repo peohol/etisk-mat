@@ -1,0 +1,373 @@
+{
+  "id": "recipe-rod-linsegryte",
+  "title": "Rød linsegryte med gulrot",
+  "slug": "rod-linsegryte-med-gulrot",
+  "servings": 4,
+  "totalTimeMinutes": 30,
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-rode-linser",
+      "displayQuantity": 250,
+      "displayUnit": "g",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "g",
+      "optional": false,
+      "condition": "tørket"
+    },
+    {
+      "ingredientId": "ing-mvt-gulrot",
+      "displayQuantity": 250,
+      "displayUnit": "g",
+      "canonicalQuantity": 250,
+      "canonicalUnit": "g",
+      "optional": false,
+      "form": "revet"
+    },
+    {
+      "ingredientId": "ing-mvt-lok",
+      "displayQuantity": 75,
+      "displayUnit": "g",
+      "canonicalQuantity": 75,
+      "canonicalUnit": "g",
+      "optional": false,
+      "form": "finhakket"
+    },
+    {
+      "ingredientId": "ing-mvt-rapsolje",
+      "displayQuantity": 20,
+      "displayUnit": "g",
+      "canonicalQuantity": 20,
+      "canonicalUnit": "g",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "displayQuantity": 4,
+      "displayUnit": "g",
+      "canonicalQuantity": 4,
+      "canonicalUnit": "g",
+      "optional": false
+    }
+  ],
+  "equipment": [
+    "Gryte",
+    "Kniv",
+    "Skjærefjøl",
+    "Rivjern",
+    "Dørslag",
+    "Sleiv",
+    "Målebeger",
+    "Liten skål til løk",
+    "Liten skål til revet gulrot"
+  ],
+  "preparationSteps": [
+    "Finhakk løken.",
+    "Skrell og riv gulroten.",
+    "Skyll de røde linsene."
+  ],
+  "cookingSteps": [
+    "Surr løken blank i rapsolje i en gryte.",
+    "Tilsett den revne gulroten og surr et par minutter.",
+    "Ha i de røde linsene og 5 dl vann.",
+    "Kok opp og la gryta småkoke i cirka 20 minutter til linsene er møre.",
+    "Smak til med salt og server."
+  ],
+  "steps": [
+    "Finhakk løken og surr den blank i rapsolje i en gryte.",
+    "Skrell og riv gulroten, og tilsett den.",
+    "Skyll de røde linsene og ha dem i gryta sammen med 5 dl vann.",
+    "Kok opp og la gryta småkoke i cirka 20 minutter til linsene er møre.",
+    "Smak til med salt og server."
+  ],
+  "source": {
+    "id": "srcmeta-rod-linsegryte",
+    "sourceRecordId": "src-etisk-mat-egne-oppskrifter",
+    "sourceType": "manual_entry",
+    "title": "Rød linsegryte med gulrot",
+    "url": "https://www.etiskmat.no/egne-oppskrifter/rod-linsegryte",
+    "publisher": "Etisk Mat (repo-eier)",
+    "retrievedAt": "2026-06-13T19:36:16.132Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "high",
+    "license": "Eget originalinnhold – full opphavsrett og publiseringsrett."
+  },
+  "scores": [
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-rod-linsegryte",
+      "dimension": "health",
+      "basis": "per_100g",
+      "value": 89.51282440431021,
+      "confidence": 0.4675000000000001,
+      "formulaVersion": "health-recipe@1.0.0",
+      "dataVersion": "health-recipe-profile@1.0.0",
+      "computedAt": "2026-06-13T19:38:13.404Z",
+      "explanation": {
+        "summary": "Rettens helseskår (health-recipe@1.0.0) fra næringsprofil per 100 g (55 av 100 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Næringstetthet",
+            "contribution": 53.894369403551366,
+            "weight": 0.3,
+            "evidenceIds": [
+              "ev-mvt-06-184-g-fiber",
+              "ev-mvt-06-036-g-fiber",
+              "ev-mvt-06-042-g-fiber",
+              "ev-mvt-08-235-g-fiber",
+              "ev-mvt-12-022-g-fiber",
+              "ev-mvt-06-184-g-protein",
+              "ev-mvt-06-036-g-protein",
+              "ev-mvt-06-042-g-protein",
+              "ev-mvt-08-235-g-protein",
+              "ev-mvt-12-022-g-protein"
+            ],
+            "note": "Delskår 98.8/100 (rettens profil per 100 g: base 40; fiber 9.265442404006679 g → +35.0 (tak 35); protein 9.52253756260434 g → +23.8 (tak 25)); re-normalisert andel 55 %"
+          },
+          {
+            "label": "Uheldig belastning",
+            "contribution": 35.61845500075884,
+            "weight": 0.25,
+            "evidenceIds": [
+              "ev-mvt-06-184-g-salt",
+              "ev-mvt-06-036-g-salt",
+              "ev-mvt-06-042-g-salt",
+              "ev-mvt-08-235-g-salt",
+              "ev-mvt-12-022-g-salt",
+              "ev-mvt-06-184-g-sugar",
+              "ev-mvt-06-036-g-sugar",
+              "ev-mvt-06-042-g-sugar",
+              "ev-mvt-08-235-g-sugar",
+              "ev-mvt-12-022-g-sugar",
+              "ev-mvt-06-184-g-saturated-fat",
+              "ev-mvt-06-036-g-saturated-fat",
+              "ev-mvt-06-042-g-saturated-fat",
+              "ev-mvt-08-235-g-saturated-fat",
+              "ev-mvt-12-022-g-saturated-fat"
+            ],
+            "note": "Delskår 78.4/100 (rettens profil per 100 g: base 100; salt 0.6564273789649416 g → −13.1 (tak 50); sukker 3.6393989983305506 g → −7.3 (tak 30); mettet fett 0.41068447412353926 g → −1.2 (tak 30)); re-normalisert andel 45 %"
+          },
+          {
+            "label": "Matrise og prosessering",
+            "contribution": 0,
+            "weight": 0.15,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever prosesseringsbevis – ikke tilgjengelig ennå."
+          },
+          {
+            "label": "Biotilgjengelighet og interaksjoner",
+            "contribution": 0,
+            "weight": 0.1,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå."
+          },
+          {
+            "label": "Utfallsdata for matgruppen",
+            "contribution": 0,
+            "weight": 0.2,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå."
+          }
+        ],
+        "evidenceIds": [
+          "ev-mvt-06-184-g-fiber",
+          "ev-mvt-06-036-g-fiber",
+          "ev-mvt-06-042-g-fiber",
+          "ev-mvt-08-235-g-fiber",
+          "ev-mvt-12-022-g-fiber",
+          "ev-mvt-06-184-g-protein",
+          "ev-mvt-06-036-g-protein",
+          "ev-mvt-06-042-g-protein",
+          "ev-mvt-08-235-g-protein",
+          "ev-mvt-12-022-g-protein",
+          "ev-mvt-06-184-g-salt",
+          "ev-mvt-06-036-g-salt",
+          "ev-mvt-06-042-g-salt",
+          "ev-mvt-08-235-g-salt",
+          "ev-mvt-12-022-g-salt",
+          "ev-mvt-06-184-g-sugar",
+          "ev-mvt-06-036-g-sugar",
+          "ev-mvt-06-042-g-sugar",
+          "ev-mvt-08-235-g-sugar",
+          "ev-mvt-12-022-g-sugar",
+          "ev-mvt-06-184-g-saturated-fat",
+          "ev-mvt-06-036-g-saturated-fat",
+          "ev-mvt-06-042-g-saturated-fat",
+          "ev-mvt-08-235-g-saturated-fat",
+          "ev-mvt-12-022-g-saturated-fat"
+        ],
+        "caveats": [
+          "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Matrise og prosessering: Krever prosesseringsbevis – ikke tilgjengelig ennå.",
+          "Biotilgjengelighet og interaksjoner: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå.",
+          "Utfallsdata for matgruppen: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå.",
+          "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-rod-linsegryte",
+      "dimension": "environment",
+      "basis": "per_100g",
+      "value": 66.82164298092592,
+      "confidence": 0.5580729787741477,
+      "formulaVersion": "environment-recipe@1.0.0",
+      "dataVersion": "environment-recipe-intensity@1.0.0",
+      "computedAt": "2026-06-13T19:38:13.404Z",
+      "explanation": {
+        "summary": "Rettens miljøskår (environment-recipe@1.0.0) fra massevektet intensitet (90 av 100 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Klimagassutslipp",
+            "contribution": 21.413598593464094,
+            "weight": 0.25,
+            "evidenceIds": [
+              "ev-pn-co2e-ing-mvt-rode-linser",
+              "ev-pn-co2e-ing-mvt-gulrot",
+              "ev-pn-co2e-ing-mvt-rapsolje"
+            ],
+            "note": "Delskår 77.1/100 (rettens massevektede intensitet: 1.212308 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+          },
+          {
+            "label": "Arealbeslag",
+            "contribution": 8.190911399624351,
+            "weight": 0.15,
+            "evidenceIds": [
+              "ev-pn-land-ing-mvt-rode-linser",
+              "ev-pn-land-ing-mvt-gulrot",
+              "ev-pn-land-ing-mvt-rapsolje"
+            ],
+            "note": "Delskår 49.1/100 (rettens massevektede intensitet: 8.053077 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+          },
+          {
+            "label": "Pesticid- og økotoksisk belastning",
+            "contribution": 5.551099904410269,
+            "weight": 0.1,
+            "evidenceIds": [
+              "ev-agb-ecotox-ing-mvt-rode-linser",
+              "ev-agb-ecotox-ing-mvt-gulrot",
+              "ev-agb-ecotox-ing-mvt-rapsolje"
+            ],
+            "note": "Delskår 50.0/100 (rettens massevektede intensitet: 77.392308 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Vannbruk",
+            "contribution": 4.600397330020286,
+            "weight": 0.1,
+            "evidenceIds": [
+              "ev-pn-watersc-ing-mvt-rode-linser",
+              "ev-pn-watersc-ing-mvt-gulrot",
+              "ev-pn-watersc-ing-mvt-rapsolje"
+            ],
+            "note": "Delskår 41.4/100 (rettens massevektede intensitet: 11660.623077 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Biodiversitet og avskoging",
+            "contribution": 17.77777777777778,
+            "weight": 0.2,
+            "evidenceIds": [
+              "ev-deduce-bio-ing-mvt-rode-linser",
+              "ev-deduce-bio-ing-mvt-gulrot",
+              "ev-deduce-bio-ing-mvt-rapsolje"
+            ],
+            "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+          },
+          {
+            "label": "Eutrofiering og forsuring",
+            "contribution": 9.287857975629139,
+            "weight": 0.1,
+            "evidenceIds": [
+              "ev-pn-so2e-ing-mvt-rode-linser",
+              "ev-pn-so2e-ing-mvt-gulrot",
+              "ev-pn-so2e-ing-mvt-rapsolje",
+              "ev-pn-po4e-ing-mvt-rode-linser",
+              "ev-pn-po4e-ing-mvt-gulrot",
+              "ev-pn-po4e-ing-mvt-rapsolje"
+            ],
+            "note": "Delskår 83.6/100 (rettens massevektede intensitet: snitt av 13.101346 g SO2e/kg → 100 − 15·log2(1 + v/10) og 9.723654 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Norsk logistikk, sesong og kjølekjede",
+            "contribution": 0,
+            "weight": 0.1,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever logistikkbevis – ikke tilgjengelig ennå."
+          }
+        ],
+        "evidenceIds": [
+          "ev-pn-co2e-ing-mvt-rode-linser",
+          "ev-pn-co2e-ing-mvt-gulrot",
+          "ev-pn-co2e-ing-mvt-rapsolje",
+          "ev-pn-land-ing-mvt-rode-linser",
+          "ev-pn-land-ing-mvt-gulrot",
+          "ev-pn-land-ing-mvt-rapsolje",
+          "ev-agb-ecotox-ing-mvt-rode-linser",
+          "ev-agb-ecotox-ing-mvt-gulrot",
+          "ev-agb-ecotox-ing-mvt-rapsolje",
+          "ev-pn-watersc-ing-mvt-rode-linser",
+          "ev-pn-watersc-ing-mvt-gulrot",
+          "ev-pn-watersc-ing-mvt-rapsolje",
+          "ev-deduce-bio-ing-mvt-rode-linser",
+          "ev-deduce-bio-ing-mvt-gulrot",
+          "ev-deduce-bio-ing-mvt-rapsolje",
+          "ev-pn-so2e-ing-mvt-rode-linser",
+          "ev-pn-so2e-ing-mvt-gulrot",
+          "ev-pn-so2e-ing-mvt-rapsolje",
+          "ev-pn-po4e-ing-mvt-rode-linser",
+          "ev-pn-po4e-ing-mvt-gulrot",
+          "ev-pn-po4e-ing-mvt-rapsolje"
+        ],
+        "caveats": [
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Norsk logistikk, sesong og kjølekjede: Krever logistikkbevis – ikke tilgjengelig ennå.",
+          "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-rod-linsegryte",
+      "dimension": "ethics",
+      "basis": "unspecified",
+      "value": 77.3394724222963,
+      "confidence": 0.5107828477708645,
+      "formulaVersion": "ethics-recipe@1.0.0",
+      "dataVersion": "ethics-recipe-composition@1.0.0",
+      "computedAt": "2026-06-13T19:38:13.404Z",
+      "explanation": {
+        "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+        "factors": [
+          {
+            "label": "Helse (rett)",
+            "contribution": 89.51282440431021,
+            "weight": 0.5,
+            "evidenceIds": [],
+            "note": "89.5/100 (health-recipe@1.0.0)"
+          },
+          {
+            "label": "Miljø (rett)",
+            "contribution": 66.82164298092592,
+            "weight": 0.5,
+            "evidenceIds": [],
+            "note": "66.8/100 (environment-recipe@1.0.0)"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Dyrevelferd ikke aktuelt: Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt."
+        ]
+      },
+      "isExampleData": false
+    }
+  ],
+  "tags": [],
+  "status": "published",
+  "isExampleData": false,
+  "createdAt": "2026-06-13T19:37:33.525Z",
+  "updatedAt": "2026-06-13T19:40:00.027Z"
+}

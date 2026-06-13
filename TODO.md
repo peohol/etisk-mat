@@ -105,10 +105,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
         (web re-eksporterer). `EvidenceStorePort.environmentFor` + `runScoreStep` slår sammen helse- og
         miljøbevis, så importerte oppskrifter får MILJØ- + ETIKKskår, ikke bare helse. Målt plantebasert
         rett: helse 47 % / miljø 64 % / etikk 55 % confidence (samlet ≈ 47 %).
-  - [ ] **Sett v1-publiseringsterskel + publiser en ekte oppskrift:** senk `MIN_PUBLISH_CONFIDENCE`
-        til en dokumentert v1-verdi (~0,4) og kjør en plantebasert oppskrift helt til `published` med
-        tydelige «grovt estimert»-merker. (Helse-confidence er strukturelt ≤ ~0,55 til flere
-        helse-delskår-bevistyper innføres.)
+  - [x] **Sett v1-publiseringsterskel + publiser en ekte oppskrift (ADR 0070):** `MIN_PUBLISH_CONFIDENCE`
+        senket til 0,4 (dokumentert v1-verdi, bundet til helse-confidence-taket). Plattformens FØRSTE
+        publiserte, kildebelagte oppskrift: **«Rød linsegryte med gulrot»** (repo-eiers egen, plantebasert)
+        kjørt hele veien gjennom pipelinen → `published` (helse 90@47 %, miljø 67@56 %, etikk 77@51 %,
+        dyrevelferd N/A; massedekning 100 %; ærlig merket grovt anslag). GJENSTÅR: heve taket når flere
+        helse-delskår-bevistyper innføres; surface publiserte pipeline-oppskrifter i web-appen.
 - [x] **Oppdateringsagenten – re-vurdering av publiserte oppskrifter (ADR 0068):** `pnpm pipeline
       reassess [--dry-run]` skanner publiserte kandidater, finner dem med utdaterte skårer (eldre
       formelversjon enn gjeldende `FORMULA_VERSIONS`) og re-innta dem `published → evidence_gathered`,

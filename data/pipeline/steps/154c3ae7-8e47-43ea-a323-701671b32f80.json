@@ -1,0 +1,219 @@
+{
+  "candidateId": "154c3ae7-8e47-43ea-a323-701671b32f80",
+  "result": {
+    "steps": [
+      {
+        "id": "g-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: røde linser, gulrot, løk, rapsolje og salt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 250,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 250,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 75,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 20,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 4,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [],
+        "dependsOn": []
+      },
+      {
+        "id": "g-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: gryte, kniv og skjærefjøl, rivjern, dørslag, sleiv og målebeger. Sett også frem to små skåler – én til hakket løk og én til revet gulrot (de tilsettes på ulike trinn).",
+        "ingredientRefs": [],
+        "equipment": [
+          "Gryte",
+          "Kniv",
+          "Skjærefjøl",
+          "Rivjern",
+          "Dørslag",
+          "Sleiv",
+          "Målebeger",
+          "Liten skål til løk",
+          "Liten skål til revet gulrot"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-2",
+        "order": 2,
+        "kind": "prep",
+        "text": "Finhakk løken på skjærefjølen og ha den i den lille skålen til løk.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 75,
+            "displayUnit": "g",
+            "note": "finhakket"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Liten skål til løk"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-3",
+        "order": 3,
+        "kind": "prep",
+        "text": "Skrell og riv gulroten, og ha den i den lille skålen til revet gulrot.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 250,
+            "displayUnit": "g",
+            "note": "revet"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Rivjern",
+          "Liten skål til revet gulrot"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-4",
+        "order": 4,
+        "kind": "prep",
+        "text": "Skyll de røde linsene godt i dørslaget.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 250,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Dørslag"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-5",
+        "order": 5,
+        "kind": "cook",
+        "text": "Varm rapsoljen i gryta og surr løken fra den lille skålen til den er blank.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 20,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "Gryte",
+          "Sleiv",
+          "Liten skål til løk"
+        ],
+        "dependsOn": [],
+        "sensoryCue": "til løken er blank"
+      },
+      {
+        "id": "g-6",
+        "order": 6,
+        "kind": "cook",
+        "text": "Tilsett den revne gulroten og surr et par minutter.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "Gryte",
+          "Sleiv",
+          "Liten skål til revet gulrot"
+        ],
+        "timer": {
+          "durationSeconds": 120,
+          "label": "Surr gulrot",
+          "optional": true
+        },
+        "dependsOn": []
+      },
+      {
+        "id": "g-7",
+        "order": 7,
+        "kind": "combine",
+        "text": "Ha de skylte linsene i gryta og mål opp 5 dl vann i målebegeret og hell det i.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "Gryte",
+          "Dørslag",
+          "Målebeger",
+          "Sleiv"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-8",
+        "order": 8,
+        "kind": "cook",
+        "text": "Kok opp og la gryta småkoke i cirka 20 minutter til linsene er møre.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Gryte",
+          "Sleiv"
+        ],
+        "timer": {
+          "durationSeconds": 1200,
+          "label": "Småkok linsegryta",
+          "optional": true
+        },
+        "dependsOn": [],
+        "sensoryCue": "til linsene er møre"
+      },
+      {
+        "id": "g-9",
+        "order": 9,
+        "kind": "serve",
+        "text": "Smak til med salt og server.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 4,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Gryte",
+          "Sleiv"
+        ],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.6,
+    "status": "needs_review"
+  }
+}

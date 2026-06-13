@@ -11,8 +11,18 @@ import type { SkepticReviewStatus } from "./skepticReview";
  * terskel, og ingen åpne røde flagg fra skeptiker-agenten.
  */
 
-/** Laveste samlede confidence som tillater publisering. FORELØPIG verdi (kan revideres). */
-export const MIN_PUBLISH_CONFIDENCE = 0.6;
+/**
+ * Laveste samlede confidence som tillater publisering. BEVISST v1-verdi (ADR 0070).
+ *
+ * Helse-oppskriftsskårens confidence er strukturelt begrenset til ~0,47–0,55 så lenge bare 2 av 5
+ * helse-delskårer har bevistyper (matrise/prosessering, biotilgjengelighet og matgruppe-utfall mangler
+ * ennå). En terskel på 0,6 ville derfor holdt ENHVER oppskrift tilbake uansett datamengde. Repo-eier
+ * har valgt å la godt dekkede retter publiseres på et ÆRLIG, lavere nivå – tydelig merket «grovt
+ * estimert» (ADR 0059) – framfor å skjule dem. En godt dekket plantebasert rett lander rundt 0,47
+ * (helse bindende); tynt dekkede retter (manglende dyrevelferds-/miljødata) holdes fortsatt igjen.
+ * Heves igjen når flere bevistyper løfter helse-confidence-taket.
+ */
+export const MIN_PUBLISH_CONFIDENCE = 0.4;
 
 /** Utfall av publiserings-gaten. */
 export const PublicationDecisionStatus = z.enum(["publish", "hold"]);

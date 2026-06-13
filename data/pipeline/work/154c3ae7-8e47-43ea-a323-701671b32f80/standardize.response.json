@@ -1,0 +1,33 @@
+{
+  "id": "recipe-rod-linsegryte",
+  "title": "Rød linsegryte med gulrot",
+  "slug": "rod-linsegryte-med-gulrot",
+  "servings": 4,
+  "totalTimeMinutes": 30,
+  "ingredients": [
+    { "ingredientId": "ing-rode-linser", "displayQuantity": 250, "displayUnit": "g", "canonicalQuantity": 250, "canonicalUnit": "g", "condition": "tørket" },
+    { "ingredientId": "ing-gulrot", "displayQuantity": 250, "displayUnit": "g", "canonicalQuantity": 250, "canonicalUnit": "g", "form": "revet" },
+    { "ingredientId": "ing-lok", "displayQuantity": 75, "displayUnit": "g", "canonicalQuantity": 75, "canonicalUnit": "g", "form": "finhakket" },
+    { "ingredientId": "ing-rapsolje", "displayQuantity": 20, "displayUnit": "g", "canonicalQuantity": 20, "canonicalUnit": "g" },
+    { "ingredientId": "ing-salt", "displayQuantity": 4, "displayUnit": "g", "canonicalQuantity": 4, "canonicalUnit": "g" }
+  ],
+  "preparationSteps": [
+    "Finhakk løken.",
+    "Skrell og riv gulroten.",
+    "Skyll de røde linsene."
+  ],
+  "cookingSteps": [
+    "Surr løken blank i rapsolje i en gryte.",
+    "Tilsett den revne gulroten og surr et par minutter.",
+    "Ha i de røde linsene og 5 dl vann.",
+    "Kok opp og la gryta småkoke i cirka 20 minutter til linsene er møre.",
+    "Smak til med salt og server."
+  ],
+  "steps": [
+    "Finhakk løken og surr den blank i rapsolje i en gryte.",
+    "Skrell og riv gulroten, og tilsett den.",
+    "Skyll de røde linsene og ha dem i gryta sammen med 5 dl vann.",
+    "Kok opp og la gryta småkoke i cirka 20 minutter til linsene er møre.",
+    "Smak til med salt og server."
+  ]
+}
