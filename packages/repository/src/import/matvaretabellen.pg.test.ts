@@ -29,7 +29,8 @@ import {
 const DATABASE_URL = process.env.DATABASE_URL;
 
 const EXPECTED_INGREDIENTS = 22;
-const EXPECTED_EVIDENCE = 217;
+const EXPECTED_EVIDENCE = 217; // evidence_items: 198 nærings + 19 masse
+const EXPECTED_INGREDIENT_EVIDENCE = 198; // kun nærings-bevis lenkes via ingredient.evidenceIds (22×9)
 const EXPECTED_ATTRIBUTE_PROVENANCE = 217;
 const EXPECTED_SNAPSHOTS = 22;
 
@@ -66,7 +67,7 @@ describe.skipIf(!DATABASE_URL)(
       expect(await countRows(pool, "ingredients")).toBe(EXPECTED_INGREDIENTS);
       expect(await countRows(pool, "evidence_items")).toBe(EXPECTED_EVIDENCE);
       expect(await countRows(pool, "attribute_provenance")).toBe(EXPECTED_ATTRIBUTE_PROVENANCE);
-      expect(await countRows(pool, "ingredient_evidence")).toBe(EXPECTED_EVIDENCE);
+      expect(await countRows(pool, "ingredient_evidence")).toBe(EXPECTED_INGREDIENT_EVIDENCE);
       expect(await countRows(pool, "attribute_provenance_evidence")).toBe(
         EXPECTED_ATTRIBUTE_PROVENANCE,
       );
@@ -122,7 +123,7 @@ describe.skipIf(!DATABASE_URL)(
       expect(await countRows(pool, "ingredients")).toBe(EXPECTED_INGREDIENTS);
       expect(await countRows(pool, "evidence_items")).toBe(EXPECTED_EVIDENCE);
       expect(await countRows(pool, "attribute_provenance")).toBe(EXPECTED_ATTRIBUTE_PROVENANCE);
-      expect(await countRows(pool, "ingredient_evidence")).toBe(EXPECTED_EVIDENCE);
+      expect(await countRows(pool, "ingredient_evidence")).toBe(EXPECTED_INGREDIENT_EVIDENCE);
     });
 
     it("stopper før skriving når SourceRecord mangler (ingen delvis skriving)", async () => {
