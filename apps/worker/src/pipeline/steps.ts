@@ -83,7 +83,7 @@ export interface IngredientStorePort {
   getById(ingredientId: string): Promise<Ingredient | undefined>;
 }
 
-/** Port mot godkjent ernæringsbevis (fagagent-steget, ADR 0057). */
+/** Port mot godkjent strukturert bevis (fagagent-steget, ADR 0057/0069). */
 export interface EvidenceStorePort {
   /**
    * Deterministisk ernæringsbevis (dimensjon health, per_100g) for en kanonisk ingrediens, fra
@@ -92,6 +92,12 @@ export interface EvidenceStorePort {
    * en agent som leser en tabell (ADR 0052 steg 10 / ADR 0057).
    */
   nutritionFor(ingredientId: string): Promise<EvidenceItem[]>;
+  /**
+   * Deterministisk miljøbevis (dimensjon environment, per_kg/absolute) for en kanonisk ingrediens,
+   * fra godkjente, strukturerte kilder (Poore & Nemecek + AGRIBALYSE + DeDuCE, @etisk-mat/impact,
+   * ADR 0069). Tom liste = ingen dekning.
+   */
+  environmentFor(ingredientId: string): Promise<EvidenceItem[]>;
 }
 
 /** Portene + injiserbar klokke/id-generator (modellklienten holdes utenfor – den er per steg). */
@@ -817,7 +823,12 @@ export async function runScoreStep(
   for (const id of distinctIds) {
     const ingredient = await stores.ingredients.getById(id);
     if (ingredient) ingredientsById.set(id, ingredient);
-    evidenceByIngredientId.set(id, await stores.evidence.nutritionFor(id));
+    // Slå sammen ernærings- (health) og miljøbevis (environment) – recipeScoresV1 plukker hver
+    // dimensjon fra samme bevis-liste, så miljø-/etikkskår beregnes når miljøbevis finnes (ADR 0069).
+    evidenceByIngredientId.set(id, [
+      ...(await stores.evidence.nutritionFor(id)),
+      ...(await stores.evidence.environmentFor(id)),
+    ]);
   }
 
   const result = recipeScoresV1({ recipe, ingredientsById, evidenceByIngredientId }, { computedAt });

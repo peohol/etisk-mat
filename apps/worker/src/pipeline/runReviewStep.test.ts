@@ -17,7 +17,7 @@ function stores(saved: { candidates: RecipeCandidate[] }): PipelineStores {
       saveDraft: () => Promise.resolve(),
       getById: () => Promise.resolve(undefined),
     },
-    evidence: { nutritionFor: () => Promise.resolve([]) },
+    evidence: { nutritionFor: () => Promise.resolve([]), environmentFor: () => Promise.resolve([]) },
     now: () => new Date(TS),
     createId: () => `run-${(idCounter += 1)}`,
   };

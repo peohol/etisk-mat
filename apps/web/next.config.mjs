@@ -5,6 +5,7 @@ const nextConfig = {
   transpilePackages: [
     "@etisk-mat/domain",
     "@etisk-mat/example-data",
+    "@etisk-mat/impact",
     "@etisk-mat/matvaretabellen",
     "@etisk-mat/repository",
     "@etisk-mat/scoring",

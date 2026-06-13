@@ -41,6 +41,9 @@ importers:
       '@etisk-mat/example-data':
         specifier: workspace:*
         version: link:../../packages/example-data
+      '@etisk-mat/impact':
+        specifier: workspace:*
+        version: link:../../packages/impact
       '@etisk-mat/matvaretabellen':
         specifier: workspace:*
         version: link:../../packages/matvaretabellen
@@ -108,6 +111,9 @@ importers:
       '@etisk-mat/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@etisk-mat/impact':
+        specifier: workspace:*
+        version: link:../../packages/impact
       '@etisk-mat/matvaretabellen':
         specifier: workspace:*
         version: link:../../packages/matvaretabellen
@@ -171,6 +177,19 @@ importers:
       '@etisk-mat/domain':
         specifier: workspace:*
         version: link:../domain
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  packages/impact:
+    dependencies:
+      '@etisk-mat/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@etisk-mat/scoring':
+        specifier: workspace:*
+        version: link:../scoring
     devDependencies:
       typescript:
         specifier: ^5.7.2

@@ -99,6 +99,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       skåren som `approximate`, og en modelleringsbeslutning om kilden for sjablongverdiene (standard
       porsjonstabell vs. per ingrediens). Sjablong brukes KUN i bakgrunnen, aldri som vist
       ingrediensmengde (forenlig med ADR 0054).
+- [~] **Mot første publiserte oppskrift (repo-eier-beslutning: senk bar + ærlige merker + wire miljø):**
+  - [x] **Delt miljø-/velferds-evidens + miljøskår i pipelinen (ADR 0069):** flyttet den kildebelagte
+        evidensen (Poore & Nemecek/AGRIBALYSE/DeDuCE + velferd) til delt pakke `@etisk-mat/impact`
+        (web re-eksporterer). `EvidenceStorePort.environmentFor` + `runScoreStep` slår sammen helse- og
+        miljøbevis, så importerte oppskrifter får MILJØ- + ETIKKskår, ikke bare helse. Målt plantebasert
+        rett: helse 47 % / miljø 64 % / etikk 55 % confidence (samlet ≈ 47 %).
+  - [ ] **Sett v1-publiseringsterskel + publiser en ekte oppskrift:** senk `MIN_PUBLISH_CONFIDENCE`
+        til en dokumentert v1-verdi (~0,4) og kjør en plantebasert oppskrift helt til `published` med
+        tydelige «grovt estimert»-merker. (Helse-confidence er strukturelt ≤ ~0,55 til flere
+        helse-delskår-bevistyper innføres.)
 - [x] **Oppdateringsagenten – re-vurdering av publiserte oppskrifter (ADR 0068):** `pnpm pipeline
       reassess [--dry-run]` skanner publiserte kandidater, finner dem med utdaterte skårer (eldre
       formelversjon enn gjeldende `FORMULA_VERSIONS`) og re-innta dem `published → evidence_gathered`,
