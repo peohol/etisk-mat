@@ -15,12 +15,13 @@ går videre. Ingenting her er publisert; publiseringsgaten (ADR 0022) gjelder so
 | `ingredients/` | Ingrediens-utkast opprettet av kanoniseringssteget (`create_new`, ADR 0056) – minimale, beriket av senere steg. |
 | `evidence/` | Dekningsrapport per kandidat fra bevisinnsamlingssteget (ADR 0057): hvilke ingredienser som har ernæringskilde og hvilke som er hull. |
 | `scores/` | Rettens skårer fra skåringssteget (ADR 0061): health/environment/welfare/ethics med confidence + caveats. |
+| `explanations/` | Rettens forklaring fra forklaringssteget (ADR 0063): kort (klart språk) + teknisk + caveats. |
 
 Kommandoer (fra repo-roten):
 
 ```
 pnpm pipeline start --inbox <filnavn>
-pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score>
+pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score|explain>
 pnpm pipeline status
 ```
 

@@ -111,6 +111,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       ingrediens, RLS server-only, CHECK-paring, CI-verifisert i `migrations`-jobben);
       `SupabaseIngredientReviewDecisionRepository` (valider → UUID-policy på id → upsert på
       ingredient_id). Tester for domene + repository (in-memory fake-store).
+- [x] **Forklaringssteget i pipelinen (ADR 0052 steg 12 / ADR 0063):** `scored → explained`.
+      KI-steg (fil-håndtrykk): `generateExplanation` skriver kort + teknisk forklaring av det
+      DETERMINISTISK byggede skåringsgrunnlaget (`recipeAssessmentSummary`), uten nye vurderinger.
+      Lagres i `data/pipeline/explanations/`. CLI: `submit --step explain`. Lasagnen forklart
+      (ærlig om grovt estimat / lav confidence). Begge forklaringene publiseringsgaten krever finnes
+      nå. Gjenstår: utstyr → skeptiker → publiseringsgate.
 - [x] **Skåringssteget i pipelinen (ADR 0052 steg 10–11 / ADR 0061):** `evidence_gathered → scored`
       (evt. `→ rejected` via etikk-gaten). Deterministisk `runScoreStep` kjører de ratifiserte
       `*-recipe@1.0.0`-formlene (`recipeScoresV1`) over rettens masse-løste, kildebelagte
