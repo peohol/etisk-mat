@@ -1,0 +1,250 @@
+{
+  "steps": [
+    {
+      "id": "recipe-lasagne-etisk-mat-step-0",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem alt. Tomatsaus: plantebasert middagsdeig, løk, hvitløk, gulrot, hermetiske tomater, tomatpuré, miso, vann, basilikum, salt, pepper og olivenolje. Hvit saus: smør, hvetemel, melk, parmesan, salt, pepper og muskatnøtt. Til montering: lasagneplater og gulost.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0 },
+        { "recipeIngredientPosition": 1 },
+        { "recipeIngredientPosition": 2 },
+        { "recipeIngredientPosition": 3 },
+        { "recipeIngredientPosition": 4 },
+        { "recipeIngredientPosition": 5 },
+        { "recipeIngredientPosition": 6 },
+        { "recipeIngredientPosition": 7 },
+        { "recipeIngredientPosition": 8 },
+        { "recipeIngredientPosition": 9 },
+        { "recipeIngredientPosition": 10 },
+        { "recipeIngredientPosition": 11 },
+        { "recipeIngredientPosition": 12 },
+        { "recipeIngredientPosition": 13 },
+        { "recipeIngredientPosition": 14 },
+        { "recipeIngredientPosition": 15 },
+        { "recipeIngredientPosition": 16 },
+        { "recipeIngredientPosition": 17 },
+        { "recipeIngredientPosition": 18 },
+        { "recipeIngredientPosition": 19 },
+        { "recipeIngredientPosition": 20 }
+      ]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-1",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyret: stor stekepanne til tomatsausen, kjele til hvit saus og en ildfast form til lasagnen. Sett også frem kniv og skjærefjøl, rivjern, måleskjeer, målebeger, sleiv, visp og slikkepott. Til mellomlagring trenger du én bolle til den brunede middagsdeigen, én liten bolle til løk og gulrot, og fire små skåler – én til hvitløk, én til revet parmesan, én til revet muskatnøtt og én til revet gulost.",
+      "equipment": [
+        "Stor stekepanne",
+        "Kjele",
+        "Ildfast form",
+        "Kniv",
+        "Skjærefjøl",
+        "Rivjern",
+        "Måleskjeer",
+        "Målebeger",
+        "Sleiv",
+        "Visp",
+        "Slikkepott",
+        "Bolle til brunet middagsdeig",
+        "Liten bolle til løk og gulrot",
+        "Liten skål til hvitløk",
+        "Liten skål til revet parmesan",
+        "Liten skål til revet muskatnøtt",
+        "Liten skål til revet gulost"
+      ]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-2",
+      "order": 2,
+      "kind": "preheat",
+      "text": "Forvarm ovnen til 225 °C på over- og undervarme, slik at den er klar når lasagnen skal stekes.",
+      "equipment": ["Ildfast form"]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-3",
+      "order": 3,
+      "kind": "prep",
+      "text": "Finhakk løken på skjærefjølen og ha den i den lille bollen til løk og gulrot.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 1, "displayQuantity": 1, "displayUnit": "stk", "note": "finhakket" }],
+      "equipment": ["Kniv", "Skjærefjøl", "Liten bolle til løk og gulrot"]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-4",
+      "order": 4,
+      "kind": "prep",
+      "text": "Riv gulroten og ha den i samme bolle som løken (de surres sammen).",
+      "ingredientRefs": [{ "recipeIngredientPosition": 3, "displayQuantity": 1, "displayUnit": "stk", "note": "revet" }],
+      "equipment": ["Rivjern", "Liten bolle til løk og gulrot"]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-5",
+      "order": 5,
+      "kind": "prep",
+      "text": "Finhakk hvitløken og ha den i en egen liten skål – den tilsettes senere enn løken, så den må ligge for seg selv.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 2, "displayQuantity": 2, "displayUnit": "stk", "note": "finhakket (fedd)" }],
+      "equipment": ["Kniv", "Skjærefjøl", "Liten skål til hvitløk"]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-6",
+      "order": 6,
+      "kind": "prep",
+      "text": "Riv parmesan, muskatnøtt og gulost – hver i sin egen lille skål, siden de tilsettes på ulike trinn.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 15, "displayQuantity": 5, "displayUnit": "ss", "note": "revet" },
+        { "recipeIngredientPosition": 18, "displayQuantity": 0.5, "displayUnit": "ts", "note": "revet" },
+        { "recipeIngredientPosition": 20, "note": "revet" }
+      ],
+      "equipment": ["Rivjern", "Liten skål til revet parmesan", "Liten skål til revet muskatnøtt", "Liten skål til revet gulost"]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-7",
+      "order": 7,
+      "kind": "cook",
+      "text": "Brun den plantebaserte middagsdeigen i litt olivenolje i den store stekepannen, og ha den deretter over i bollen til brunet middagsdeig.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0 },
+        { "recipeIngredientPosition": 11 }
+      ],
+      "equipment": ["Stor stekepanne", "Sleiv", "Bolle til brunet middagsdeig"]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-8",
+      "order": 8,
+      "kind": "cook",
+      "text": "Surr løken og gulroten fra den lille bollen i litt olivenolje i den samme pannen til de er gylne, omtrent 5 minutter.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 1 },
+        { "recipeIngredientPosition": 3 },
+        { "recipeIngredientPosition": 11 }
+      ],
+      "equipment": ["Stor stekepanne", "Sleiv", "Liten bolle til løk og gulrot"],
+      "timer": { "durationSeconds": 300, "label": "Surr løk og gulrot" },
+      "sensoryCue": "til løken er gyllen og blank"
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-9",
+      "order": 9,
+      "kind": "cook",
+      "text": "Tilsett den finhakkede hvitløken fra den lille skålen og surr ett minutt til.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 2 }],
+      "equipment": ["Stor stekepanne", "Sleiv", "Liten skål til hvitløk"],
+      "timer": { "durationSeconds": 60, "label": "Surr hvitløk" }
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-10",
+      "order": 10,
+      "kind": "combine",
+      "text": "Rør inn tomatpuréen og surr ett minutt så den får godt med smak.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 5, "displayQuantity": 2, "displayUnit": "ss" }],
+      "equipment": ["Stor stekepanne", "Sleiv", "Måleskjeer"],
+      "timer": { "durationSeconds": 60, "label": "Surr tomatpuré" }
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-11",
+      "order": 11,
+      "kind": "combine",
+      "text": "Ha den brunede middagsdeigen tilbake i pannen sammen med hermetiske tomater, miso, vann og basilikum. Mål opp vannet i målebegeret og misoen med måleskje. Smak til med salt og pepper.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0 },
+        { "recipeIngredientPosition": 4, "displayQuantity": 400, "displayUnit": "g" },
+        { "recipeIngredientPosition": 6, "displayQuantity": 4, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 7, "displayQuantity": 200, "displayUnit": "ml" },
+        { "recipeIngredientPosition": 8 },
+        { "recipeIngredientPosition": 9 },
+        { "recipeIngredientPosition": 10, "displayQuantity": 0.5, "displayUnit": "ts" }
+      ],
+      "equipment": ["Stor stekepanne", "Sleiv", "Målebeger", "Måleskjeer", "Bolle til brunet middagsdeig"]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-12",
+      "order": 12,
+      "kind": "cook",
+      "text": "La tomatsausen småkoke i omtrent 10 minutter til den tykner. Rør innimellom.",
+      "equipment": ["Stor stekepanne", "Sleiv"],
+      "timer": { "durationSeconds": 600, "label": "Småkok tomatsaus" },
+      "sensoryCue": "til sausen har tyknet"
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-13",
+      "order": 13,
+      "kind": "cook",
+      "text": "Smelt smøret i kjelen og rør inn hvetemelet med vispen til en jevn røre uten at den blir brun.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 12, "displayQuantity": 2, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 13, "displayQuantity": 3, "displayUnit": "ss" }
+      ],
+      "equipment": ["Kjele", "Visp", "Måleskjeer"]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-14",
+      "order": 14,
+      "kind": "cook",
+      "text": "Spe med melken litt om gangen under stadig omrøring med vispen, til sausen er helt jevn. Mål opp melken i målebegeret.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 14, "displayQuantity": 600, "displayUnit": "ml" }],
+      "equipment": ["Kjele", "Visp", "Målebeger"]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-15",
+      "order": 15,
+      "kind": "cook",
+      "text": "Kok opp den hvite sausen til den tykner og begynner å boble.",
+      "equipment": ["Kjele", "Visp"],
+      "sensoryCue": "til sausen tykner og bobler"
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-16",
+      "order": 16,
+      "kind": "combine",
+      "text": "Rør inn revet parmesan fra skålen, salt, pepper og revet muskatnøtt i den hvite sausen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 15 },
+        { "recipeIngredientPosition": 16, "displayQuantity": 1, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 17, "displayQuantity": 0.5, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 18 }
+      ],
+      "equipment": ["Kjele", "Visp", "Liten skål til revet parmesan", "Liten skål til revet muskatnøtt"]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-17",
+      "order": 17,
+      "kind": "combine",
+      "text": "Smør et tynt lag hvit saus i bunnen av den ildfaste formen med slikkepotten.",
+      "equipment": ["Ildfast form", "Slikkepott", "Kjele"]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-18",
+      "order": 18,
+      "kind": "combine",
+      "text": "Legg på lasagneplater, så et lag tomatsaus og et lag hvit saus. Gjenta lagene til formen er full.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 19 }],
+      "equipment": ["Ildfast form", "Stor stekepanne", "Kjele", "Slikkepott"]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-19",
+      "order": 19,
+      "kind": "combine",
+      "text": "Avslutt med et lag hvit saus og dryss den revede gulosten fra skålen jevnt over.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 20 }],
+      "equipment": ["Ildfast form", "Slikkepott", "Liten skål til revet gulost"]
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-20",
+      "order": 20,
+      "kind": "bake",
+      "text": "Stek lasagnen midt i den forvarmede ovnen på over- og undervarme i 25 minutter.",
+      "equipment": ["Ildfast form"],
+      "timer": { "durationSeconds": 1500, "label": "Stek lasagne" },
+      "sensoryCue": "til osten er gylden og boblende"
+    },
+    {
+      "id": "recipe-lasagne-etisk-mat-step-21",
+      "order": 21,
+      "kind": "rest",
+      "text": "La lasagnen hvile i 20 minutter før servering, så lagene setter seg.",
+      "timer": { "durationSeconds": 1200, "label": "Hvile før servering" }
+    }
+  ],
+  "confidence": 0.55,
+  "status": "needs_review"
+}

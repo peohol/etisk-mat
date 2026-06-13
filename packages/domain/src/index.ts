@@ -27,5 +27,6 @@ export * from "./ingredientPreferences";
 export * from "./recipeMatching";
 export * from "./userAccount";
 export * from "./recipeStep";
+export * from "./recipeStepGeneration";
 export * from "./provenance";
 export * from "./attributeProvenance";

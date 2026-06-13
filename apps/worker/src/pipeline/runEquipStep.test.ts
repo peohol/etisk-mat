@@ -1,0 +1,159 @@
+import { describe, expect, it } from "vitest";
+import { Ingredient, Recipe, RecipeCandidate } from "@etisk-mat/domain";
+import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
+import { deriveRecipeEquipment, runEquipStep } from "./steps";
+import type { PipelineStores } from "./steps";
+
+const TS = "2026-06-13T00:00:00.000Z";
+
+function ingredient(id: string, name: string, category: string): Ingredient {
+  return Ingredient.parse({
+    id,
+    canonicalName: name,
+    slug: id.replace(/^ing-/, ""),
+    category,
+    evidenceIds: [],
+    status: "needs_review",
+    isExampleData: false,
+    createdAt: TS,
+    updatedAt: TS,
+  });
+}
+
+const INGREDIENTS = new Map<string, Ingredient>([
+  ["ing-lok", ingredient("ing-lok", "Løk", "grønnsak")],
+  ["ing-vann", ingredient("ing-vann", "Vann", "annet")],
+]);
+
+function stores(saved: { candidates: RecipeCandidate[] }): PipelineStores {
+  let idCounter = 0;
+  return {
+    candidates: { save: (c) => (saved.candidates.push(c), Promise.resolve()) },
+    rejected: { existsByFingerprint: () => Promise.resolve(false), save: () => Promise.resolve() },
+    corpus: { hasFingerprint: () => Promise.resolve(false), findComparableRecipes: () => Promise.resolve([]) },
+    ingredients: {
+      listCanonical: () => Promise.resolve([...INGREDIENTS.values()].map((i) => ({ id: i.id, canonicalName: i.canonicalName }))),
+      saveDraft: () => Promise.resolve(),
+      getById: (id) => Promise.resolve(INGREDIENTS.get(id)),
+    },
+    evidence: { nutritionFor: () => Promise.resolve([]) },
+    now: () => new Date(TS),
+    createId: () => `run-${(idCounter += 1)}`,
+  };
+}
+
+function candidate(): RecipeCandidate {
+  return RecipeCandidate.parse({
+    id: "cand-1",
+    status: "explained",
+    sourceRecordId: "src-test",
+    sourceUrl: "https://www.example.com/x",
+    fingerprint: "url:example.com/x",
+    recipeId: "recipe-test",
+    provenanceRunIds: ["a", "b", "c", "d", "e"],
+    discoveredAt: TS,
+    statusChangedAt: TS,
+  });
+}
+
+function recipe(): Recipe {
+  return Recipe.parse({
+    id: "recipe-test",
+    title: "Løkgryte",
+    slug: "lokgryte",
+    servings: 2,
+    ingredients: [
+      { ingredientId: "ing-lok", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g", note: "hakket" },
+      { ingredientId: "ing-vann", displayQuantity: 200, displayUnit: "ml", canonicalQuantity: 200, canonicalUnit: "ml" },
+    ],
+    steps: ["Hakk løken.", "Stek løken i 3 minutter.", "Tilsett vann og kok opp."],
+    source: { id: "srcmeta-test", sourceType: "manual_entry", title: "Testkilde", retrievedAt: TS },
+    createdAt: TS,
+    updatedAt: TS,
+  });
+}
+
+/** Et gyldig guided-step-svar med utstyr fordelt på flere steg (for å teste unionen). */
+function guidedResponse(): string {
+  return JSON.stringify({
+    steps: [
+      {
+        id: "s-0",
+        order: 0,
+        kind: "gather_ingredients",
+        text: "Finn frem løk og vann.",
+        ingredientRefs: [{ recipeIngredientPosition: 0 }, { recipeIngredientPosition: 1 }],
+      },
+      {
+        id: "s-1",
+        order: 1,
+        kind: "gather_equipment",
+        text: "Finn frem utstyr.",
+        equipment: ["Stekepanne", "Kniv", "Skjærefjøl", "Liten skål", "Målebeger"],
+      },
+      {
+        id: "s-2",
+        order: 2,
+        kind: "prep",
+        text: "Hakk løken og ha den i en liten skål.",
+        ingredientRefs: [{ recipeIngredientPosition: 0 }],
+        equipment: ["Kniv", "Skjærefjøl", "Liten skål"],
+      },
+      { id: "s-3", order: 3, kind: "cook", text: "Stek løken i 3 minutter.", equipment: ["Stekepanne"] },
+    ],
+    confidence: 0.5,
+    status: "needs_review",
+  });
+}
+
+describe("deriveRecipeEquipment", () => {
+  it("tar unionen over alle steg, dedupliserer og bevarer rekkefølge", () => {
+    const equipment = deriveRecipeEquipment([
+      RecipeStepFromEquipment(["Kniv", "Skjærefjøl"]),
+      RecipeStepFromEquipment(["Skjærefjøl", "Kjele"]),
+    ]);
+    expect(equipment).toEqual(["Kniv", "Skjærefjøl", "Kjele"]);
+  });
+});
+
+function RecipeStepFromEquipment(equipment: string[]) {
+  return { id: "x", order: 0, kind: "gather_equipment" as const, text: "t", ingredientRefs: [], equipment, dependsOn: [] };
+}
+
+describe("runEquipStep", () => {
+  it("avanserer explained → equipped og utleder utstyrslista fra stegene", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const client: ModelClient = createStubModelClient(() => guidedResponse());
+    const result = await runEquipStep(candidate(), recipe(), client, stores(saved));
+
+    expect(result.outcome).toBe("advanced");
+    expect(result.candidate.status).toBe("equipped");
+    // Utstyrslista er unionen over alle steg, deduplisert og i rekkefølge.
+    expect(result.data?.recipe.equipment).toEqual([
+      "Stekepanne",
+      "Kniv",
+      "Skjærefjøl",
+      "Liten skål",
+      "Målebeger",
+    ]);
+    expect(result.data?.result.steps).toHaveLength(4);
+    expect(result.run?.runType).toBe("guided_step_generation");
+  });
+
+  it("stopper (halted) ved ugyldig svar uten å avansere", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    // Mangler gather_equipment-steg ⇒ valideringsfeil ⇒ ingen data.
+    const client: ModelClient = createStubModelClient(() =>
+      JSON.stringify({
+        steps: [{ id: "s-0", order: 0, kind: "cook", text: "Kok alt." }],
+        confidence: 0.4,
+        status: "needs_review",
+      }),
+    );
+    const result = await runEquipStep(candidate(), recipe(), client, stores(saved));
+
+    expect(result.outcome).toBe("halted");
+    expect(result.candidate.status).toBe("explained");
+    expect(result.data).toBeUndefined();
+  });
+});

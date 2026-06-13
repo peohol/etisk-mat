@@ -183,7 +183,25 @@
         "form": "revet"
       }
     ],
-    "equipment": [],
+    "equipment": [
+      "Stor stekepanne",
+      "Kjele",
+      "Ildfast form",
+      "Kniv",
+      "Skjærefjøl",
+      "Rivjern",
+      "Måleskjeer",
+      "Målebeger",
+      "Sleiv",
+      "Visp",
+      "Slikkepott",
+      "Bolle til brunet middagsdeig",
+      "Liten bolle til løk og gulrot",
+      "Liten skål til hvitløk",
+      "Liten skål til revet parmesan",
+      "Liten skål til revet muskatnøtt",
+      "Liten skål til revet gulost"
+    ],
     "preparationSteps": [],
     "cookingSteps": [],
     "steps": [
@@ -222,7 +240,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2026-06-12T19:34:26.178Z",
-    "updatedAt": "2026-06-13T03:04:29.004Z"
+    "updatedAt": "2026-06-13T06:41:52.110Z"
   },
   "sourceIngredientLines": [
     "1 pakke vegansk kjøttdeig",

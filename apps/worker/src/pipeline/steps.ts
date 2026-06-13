@@ -16,11 +16,17 @@ import {
   type RecipeCandidateStatus,
   type RecipeCanonicalizationResult,
   type RecipeDedupDecision,
+  type RecipeStep,
+  type RecipeStepGenerationResult,
   type Score,
   type SourceRecord,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
-import type { CanonicalIngredientCandidate, RecipeDedupExistingRecipe } from "@etisk-mat/prompts";
+import type {
+  CanonicalIngredientCandidate,
+  GuidedStepGenerationContext,
+  RecipeDedupExistingRecipe,
+} from "@etisk-mat/prompts";
 import { contentHash, type ModelClient } from "@etisk-mat/agents";
 import { recipeScoresV1, type RecipeScoresV1Result } from "@etisk-mat/scoring";
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
@@ -28,6 +34,7 @@ import { canonicalizeRecipeIngredients } from "../workflows/canonicalizeRecipeIn
 import { dedupRecipe } from "../workflows/dedupRecipe";
 import { extractRecipe } from "../workflows/extractRecipe";
 import { generateExplanation } from "../workflows/generateExplanation";
+import { generateGuidedSteps } from "../workflows/generateGuidedSteps";
 import { standardizeRecipe } from "../workflows/standardizeRecipe";
 
 /**
@@ -940,4 +947,98 @@ export async function runExplainStep(
     stores,
   );
   return { candidate: advanced, run: explanation.run, outcome: "advanced", data: explanation.data };
+}
+
+/**
+ * Bygger konteksten utstyrssteget (guided-step-generation, ADR 0064) gir agenten: rettens tittel,
+ * ingredienslinjene med posisjon/navn/kategori/mengde og fritekst-fremgangsmåten. Navn og kategori
+ * hentes fra ingredienskorpuset (Matvaretabellen + pipeline-utkast); ukjente faller tilbake på id-en.
+ * Strukturerte forberedelser/tilbereding brukes når de finnes, ellers den flate `steps`-lista.
+ */
+export async function recipeGuidedStepContext(
+  recipe: Pick<Recipe, "title" | "ingredients" | "preparationSteps" | "cookingSteps" | "steps">,
+  stores: Pick<PipelineStores, "ingredients">,
+): Promise<GuidedStepGenerationContext> {
+  const ingredients: GuidedStepGenerationContext["ingredients"] = [];
+  for (const [position, line] of recipe.ingredients.entries()) {
+    const full = await stores.ingredients.getById(line.ingredientId);
+    ingredients.push({
+      position,
+      name: full?.canonicalName ?? line.ingredientId,
+      ...(line.displayQuantity !== undefined && line.displayUnit !== undefined
+        ? { displayQuantity: line.displayQuantity, displayUnit: line.displayUnit }
+        : {}),
+      ...(full?.category ? { category: full.category } : {}),
+      ...(line.note ? { note: line.note } : {}),
+    });
+  }
+  const freeformSteps =
+    recipe.preparationSteps.length > 0 || recipe.cookingSteps.length > 0
+      ? [...recipe.preparationSteps, ...recipe.cookingSteps]
+      : recipe.steps;
+  return { recipeTitle: recipe.title, ingredients, freeformSteps };
+}
+
+/**
+ * Komplett, deduplisert utstyrsliste utledet DETERMINISTISK av de genererte stegene (rekkefølge
+ * bevart). R8 krever at utstyrslista er komplett; vi tar unionen over ALLE steg (ikke bare
+ * `gather_equipment`), slik at et beholder som bare nevnes i et forberedelsessteg likevel havner på lista.
+ */
+export function deriveRecipeEquipment(steps: readonly RecipeStep[]): string[] {
+  const seen = new Set<string>();
+  const equipment: string[] = [];
+  for (const step of steps) {
+    for (const item of step.equipment) {
+      const trimmed = item.trim();
+      if (trimmed.length === 0 || seen.has(trimmed)) continue;
+      seen.add(trimmed);
+      equipment.push(trimmed);
+    }
+  }
+  return equipment;
+}
+
+/**
+ * Steg 13: utstyr/veiledede steg (ADR 0052 / ADR 0064) – explained → equipped. KI-steg
+ * (guided-step-generation): agenten gjør rettens fritekst-trinn om til STRUKTURERTE `RecipeStep`,
+ * utleder utstyr og mellomlagringsbeholdere (beholder-reglene R1–R10) og refererer ingrediensene på
+ * posisjon. Svaret valideres mot `RecipeStepGenerationResult` BUNDET til rettens ingredienslinjer
+ * (posisjoner utenfor området avvises). Ved suksess utledes en komplett utstyrsliste deterministisk
+ * fra stegene og skrives tilbake på oppskriften (`recipe.equipment`); de strukturerte stegene lagres
+ * som egen artefakt av CLI-en.
+ */
+export async function runEquipStep(
+  candidate: RecipeCandidate,
+  recipe: Recipe,
+  client: ModelClient,
+  stores: PipelineStores,
+): Promise<StepResult<{ recipe: Recipe; result: RecipeStepGenerationResult }>> {
+  const context = await recipeGuidedStepContext(recipe, stores);
+  const generation = await generateGuidedSteps(context, client);
+  if (!generation.data) {
+    const halted = await haltCandidate(
+      candidate,
+      generation.run.errors.join("; ") || "Veiledede steg validerte ikke.",
+      stores,
+    );
+    return { candidate: halted, run: generation.run, outcome: "halted" };
+  }
+  const timestamp = nowOf(stores)().toISOString();
+  const updatedRecipe = validateOrThrow(
+    Recipe,
+    { ...recipe, equipment: deriveRecipeEquipment(generation.data.steps), updatedAt: timestamp },
+    "Recipe",
+  );
+  const advanced = await advanceCandidate(
+    candidate,
+    "equipped",
+    { provenanceRunIds: [...candidate.provenanceRunIds, generation.run.id] },
+    stores,
+  );
+  return {
+    candidate: advanced,
+    run: generation.run,
+    outcome: "advanced",
+    data: { recipe: updatedRecipe, result: generation.data },
+  };
 }

@@ -12,6 +12,7 @@ import {
 import { validateOrThrow } from "@etisk-mat/validation";
 import {
   explanationGenerationPrompt,
+  guidedStepGenerationPrompt,
   recipeCanonicalizationPrompt,
   recipeDedupPrompt,
   recipeExtractionPrompt,
@@ -28,17 +29,21 @@ import {
   scoresArtifactExists,
   saveEvidenceReport,
   saveExplanation,
+  saveGuidedSteps,
   saveImportedRecipe,
   saveRun,
   saveScores,
+  updateImportedRecipe,
 } from "./fileStores";
 import {
   recipeCanonicalizationReferences,
+  recipeGuidedStepContext,
   recipeImportPolicyViolation,
   runCanonicalizeStep,
   recipeAssessmentSummary,
   recipeSubjectDescription,
   runDedupStep,
+  runEquipStep,
   runExplainStep,
   runExtractStep,
   runGatherEvidenceStep,
@@ -73,7 +78,15 @@ export const INBOX_ITEM_SCHEMA = z.object({
 });
 export type InboxItem = z.infer<typeof INBOX_ITEM_SCHEMA>;
 
-export type SubmitStep = "extract" | "standardize" | "dedup" | "canonicalize" | "evidence" | "score" | "explain";
+export type SubmitStep =
+  | "extract"
+  | "standardize"
+  | "dedup"
+  | "canonicalize"
+  | "evidence"
+  | "score"
+  | "explain"
+  | "equip";
 
 /** Steg som er DETERMINISTISKE (ingen modell/svar-fil): kjøres rett av CLI-en. */
 const DETERMINISTIC_STEPS: ReadonlySet<SubmitStep> = new Set<SubmitStep>(["evidence", "score"]);
@@ -204,6 +217,23 @@ async function writeExplainPrompt(
   );
 }
 
+/**
+ * Skriver utstyrs-/veiledede-steg-prompten fra oppskriften (tittel, ingredienslinjer med navn/kategori,
+ * fritekst-fremgangsmåte). Genereres ved forklarings-suksess og (re)genereres ved første equip-submit
+ * hvis svar-filen mangler (samme robusthet som kanonisering/forklaring).
+ */
+async function writeEquipPrompt(
+  baseDir: string,
+  candidateId: string,
+  recipe: Recipe,
+  stores: PipelineStores,
+): Promise<void> {
+  await writeText(
+    workPath(baseDir, candidateId, "equip.prompt.md"),
+    guidedStepGenerationPrompt(await recipeGuidedStepContext(recipe, stores)),
+  );
+}
+
 /** Ekko-klient: «modellen» er svar-filen Routinen skrev. Spores ærlig i provenance. */
 function echoClient(responseText: string, modelName: string): ModelClient {
   return createStubModelClient(() => responseText, {
@@ -223,6 +253,7 @@ function nextInstruction(baseDir: string, candidateId: string, step: SubmitStep)
     dedup: "dedup.prompt.md",
     canonicalize: "canonicalize.prompt.md",
     explain: "explain.prompt.md",
+    equip: "equip.prompt.md",
   };
   const prompt = workPath(baseDir, candidateId, prompts[step as Exclude<SubmitStep, "evidence" | "score">]);
   const response = workPath(baseDir, candidateId, `${step}.response.json`);
@@ -327,6 +358,7 @@ export async function handleSubmit(
     evidence: "canonicalized",
     score: "evidence_gathered",
     explain: "scored",
+    equip: "explained",
   };
   const candidate = await loadCandidate(baseDir, candidateId);
   if (candidate.status !== expectedStatus[step]) {
@@ -444,6 +476,14 @@ export async function handleSubmit(
       );
       await writeExplainPrompt(baseDir, candidateId, recipeForPrompt, await loadScores(baseDir, candidateId));
     }
+    if (step === "equip") {
+      const recipeForPrompt = validateOrThrow(
+        Recipe,
+        JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
+        "Recipe",
+      );
+      await writeEquipPrompt(baseDir, candidateId, recipeForPrompt, stores);
+    }
     return {
       ok: false,
       message: `Svar-filen mangler for steget «${step}».\n  ${nextInstruction(baseDir, candidateId, step)}`,
@@ -496,11 +536,46 @@ export async function handleSubmit(
       return { ok: false, message: describeHalt(result) };
     }
     await saveExplanation(baseDir, candidateId, result.data);
+    // Skriv utstyrs-prompten for neste steg (KI-handshake).
+    await writeEquipPrompt(baseDir, candidateId, recipe, stores);
     return {
       ok: true,
       message:
         `Forklaring godkjent (kort + teknisk).` +
-        `\n  Forklaring: data/pipeline/explanations/${candidateId}.json. Kandidaten er «explained» og venter på utstyrssteget (neste byggesteg).`,
+        `\n  Forklaring: data/pipeline/explanations/${candidateId}.json. Kandidaten er «explained». Neste: utstyr.` +
+        `\n  ${nextInstruction(baseDir, candidateId, "equip")}`,
+    };
+  }
+
+  // Utstyrssteget (KI-handshake): leser oppskriften, mater svar-filen gjennom generateGuidedSteps.
+  // Avhenger ikke av extract – plasseres før extract.json-lesingen under (som forklaringssteget).
+  if (step === "equip") {
+    const recipe = validateOrThrow(
+      Recipe,
+      JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
+      "Recipe",
+    );
+    const result = await runEquipStep(candidate, recipe, client, stores);
+    if (result.run) await saveRun(baseDir, result.run);
+    if (result.outcome !== "advanced" || !result.data) {
+      return { ok: false, message: describeHalt(result) };
+    }
+    await saveGuidedSteps(baseDir, candidateId, result.data.result);
+    // Skriv den utstyrte oppskriften tilbake (arbeidskopi + importert utkast med ny utstyrsliste).
+    await writeText(
+      workPath(baseDir, candidateId, "recipe.json"),
+      JSON.stringify(result.data.recipe, null, 2),
+    );
+    await updateImportedRecipe(baseDir, result.data.recipe);
+    const { steps: guidedSteps } = result.data.result;
+    const equipment = result.data.recipe.equipment;
+    const equipmentPreview =
+      equipment.slice(0, 6).join(", ") + (equipment.length > 6 ? ", …" : "");
+    return {
+      ok: true,
+      message:
+        `Utstyr/veiledede steg godkjent: ${guidedSteps.length} steg, ${equipment.length} utstyr (${equipmentPreview}).` +
+        `\n  Steg: data/pipeline/steps/${candidateId}.json. Kandidaten er «equipped» og venter på skeptiker-/review-steget (neste byggesteg).`,
     };
   }
 
@@ -637,7 +712,8 @@ export async function handleStatus(baseDir: string): Promise<CliResult> {
     canonicalized: "kjør submit --step evidence (deterministisk ernæringsbevis)",
     evidence_gathered: "kjør submit --step score (deterministisk skåring)",
     scored: "svar på explain.prompt.md → submit --step explain",
-    explained: "venter på utstyrssteget (neste byggesteg)",
+    explained: "svar på equip.prompt.md → submit --step equip",
+    equipped: "venter på skeptiker-/review-steget (neste byggesteg)",
     rejected: "-",
   };
   const lines = candidates.map((candidate) => {
