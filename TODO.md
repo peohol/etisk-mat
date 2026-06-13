@@ -99,6 +99,18 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       skåren som `approximate`, og en modelleringsbeslutning om kilden for sjablongverdiene (standard
       porsjonstabell vs. per ingrediens). Sjablong brukes KUN i bakgrunnen, aldri som vist
       ingrediensmengde (forenlig med ADR 0054).
+- [ ] **Supabase-admin, byggekloss 2 – review-kø-UI:** `/admin`-handlinger (godkjenn / velg match
+      fra kategorisortert liste / forkast) som server actions mot
+      `SupabaseIngredientReviewDecisionRepository` via service-role-klienten; køen = fil-utkast uten
+      beslutning. Senere: rediger oppskrifter, og skriv `approved`-ingredienser inn i Supabase
+      `ingredients` + publiseringsflyt som web leser fra. MANUELT: kjør migrasjonen mot dev-Supabase.
+- [x] **Supabase-admin, byggekloss 1 – review-beslutnings-persistens (ADR 0062):** «Supabase som
+      fasit, filer som innboks». Domenemodell `IngredientReviewDecision` (én per ingrediens;
+      approved_new/matched_existing/rejected, Zod-håndhevet match-paring) + hjelper
+      `pendingReviewIngredientIds`; Supabase-tabell `ingredient_review_decisions` (unik per
+      ingrediens, RLS server-only, CHECK-paring, CI-verifisert i `migrations`-jobben);
+      `SupabaseIngredientReviewDecisionRepository` (valider → UUID-policy på id → upsert på
+      ingredient_id). Tester for domene + repository (in-memory fake-store).
 - [x] **Skåringssteget i pipelinen (ADR 0052 steg 10–11 / ADR 0061):** `evidence_gathered → scored`
       (evt. `→ rejected` via etikk-gaten). Deterministisk `runScoreStep` kjører de ratifiserte
       `*-recipe@1.0.0`-formlene (`recipeScoresV1`) over rettens masse-løste, kildebelagte
