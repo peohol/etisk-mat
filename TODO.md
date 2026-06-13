@@ -99,11 +99,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       skåren som `approximate`, og en modelleringsbeslutning om kilden for sjablongverdiene (standard
       porsjonstabell vs. per ingrediens). Sjablong brukes KUN i bakgrunnen, aldri som vist
       ingrediensmengde (forenlig med ADR 0054).
-- [ ] **Supabase-admin, byggekloss 2 – review-kø-UI:** `/admin`-handlinger (godkjenn / velg match
-      fra kategorisortert liste / forkast) som server actions mot
-      `SupabaseIngredientReviewDecisionRepository` via service-role-klienten; køen = fil-utkast uten
-      beslutning. Senere: rediger oppskrifter, og skriv `approved`-ingredienser inn i Supabase
-      `ingredients` + publiseringsflyt som web leser fra. MANUELT: kjør migrasjonen mot dev-Supabase.
+- [x] **Supabase-admin, byggekloss 2 – review-kø-UI (ADR 0066):** `/admin/ingredients` (dynamisk) lar
+      admin godkjenne som ny / slå sammen (nedtrekk gruppert etter kategori over hele korpuset) /
+      avvise hvert ventende ingrediens-utkast, med «Angre». Server actions
+      (`decideIngredient`/`undoDecision`) skriver til `SupabaseIngredientReviewDecisionRepository` via
+      service-role; køen = fil-utkast uten beslutning (`splitReviewQueue`). Rene hjelpere er enhetstestet,
+      siden degraderer pent uten Supabase. GJENSTÅR: admin-auth; en «apply»-jobb som realiserer
+      `matched_existing`/`rejected` i fil-køen/korpuset; rikere match-forslag (fuzzy); oversikt over
+      `needs_review`-oppskrifter + redigering av ferdige oppskrifter (ingredienser/utstyr/steg).
 - [x] **Supabase-admin, byggekloss 1 – review-beslutnings-persistens (ADR 0062):** «Supabase som
       fasit, filer som innboks». Domenemodell `IngredientReviewDecision` (én per ingrediens;
       approved_new/matched_existing/rejected, Zod-håndhevet match-paring) + hjelper

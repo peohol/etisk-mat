@@ -109,7 +109,11 @@ export default function AdminPipelinePage() {
           <Section title={`Ingrediens-reviewkø (${ingredientDrafts.length})`}>
             <p className="mb-3 text-sm text-gray-600">
               Nye kanoniske ingredienser pipelinen har opprettet (ikke matchet mot et eksisterende
-              korpus). Manuell godkjenning/sammenslåing via UI kommer.
+              korpus). Godkjenn, slå sammen eller avvis i{" "}
+              <Link href="/admin/ingredients" className="font-medium text-gray-900 hover:underline">
+                ingrediens-reviewkøen
+              </Link>
+              .
             </p>
             {ingredientDrafts.length === 0 ? (
               <p className="text-sm text-gray-600">Ingen nye ingrediens-utkast.</p>

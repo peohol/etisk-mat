@@ -8,10 +8,16 @@ export const metadata: Metadata = {
 
 const TOOLS = [
   {
+    href: "/admin/ingredients",
+    title: "Ingrediens-reviewkø",
+    description:
+      "Godkjenn nye ingredienser, slå dem sammen med eksisterende, eller avvis – lagres i Supabase.",
+  },
+  {
     href: "/admin/pipeline",
     title: "Oppskriftspipeline",
     description:
-      "Oversikt over kandidater i innboksen og under prosessering, og ingrediens-reviewkøen.",
+      "Oversikt over kandidater i innboksen og under prosessering (read-only).",
   },
   {
     href: "/admin/matvaretabellen-import",
