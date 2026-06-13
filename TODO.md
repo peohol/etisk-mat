@@ -75,6 +75,19 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Fagagent-/bevisinnsamlingssteget (ADR 0052 steg 9 / ADR 0057):** `canonicalized →
+      evidence_gathered`. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
+      beleggingen er DETERMINISTISK (ingen KI – sterkere garanti, ADR 0052 steg 10):
+      `runGatherEvidenceStep` slår hver ingrediens opp mot godkjent ernæringsbevis og skriver en
+      `RecipeEvidenceGatheringResult`-dekningsrapport til `data/pipeline/evidence/`. Ingen påstand
+      uten kilde: udekkede ingredienser får tom evidens og rapporteres som hull (skjemaet håndhever
+      covered⇒evidenceId). Deterministisk ProvenanceRun (`source_import`/`system`, ingen migrasjon).
+      CLI: `submit --step evidence` (deterministisk, ingen svar-fil). KI-fagagenten `gatherEvidence`
+      er reservert ustrukturerte miljø-/velferdskilder og aktiveres når kildeutdrag finnes.
+      MANUELT/BESLUTNING (repo-eier): for at systemet skal «leve sitt eget liv» må ernæringskilden
+      utvides (kontrollert Matvaretabellen-henting for flere matvarer) – ekstern tjeneste, derfor
+      repo-eier-beslutning. Gjenstår ellers i vurderingshalvdelen: skåring, gate, forklaring,
+      utstyr, skeptiker, publisering.
 - [x] **Kanoniseringssteget i pipelinen (ADR 0052 steg 8 / ADR 0056):** `deduped → canonicalized`
       som ÉN batch-modellkjøring per oppskrift (`RecipeCanonicalizationResult` med merge-terskel
       per element, `recipe-canonicalization@0.1.0`, frakoblet workflow). Deterministiske låser:

@@ -1,0 +1,170 @@
+{
+  "recipeId": "recipe-lasagne-etisk-mat",
+  "dimension": "health",
+  "coverage": [
+    {
+      "ingredientId": "ing-vegansk-kjottdeig",
+      "ingredientName": "Vegansk kjøttdeig",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-lok",
+      "ingredientName": "Løk",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-hvitloksfedd",
+      "ingredientName": "Hvitløk",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-mvt-gulrot",
+      "ingredientName": "Gulrot",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-036-kcal",
+        "ev-mvt-06-036-kj",
+        "ev-mvt-06-036-g-protein",
+        "ev-mvt-06-036-g-fat",
+        "ev-mvt-06-036-g-carbohydrate",
+        "ev-mvt-06-036-g-fiber",
+        "ev-mvt-06-036-g-sugar",
+        "ev-mvt-06-036-g-saturated-fat",
+        "ev-mvt-06-036-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-hermetiske-tomater",
+      "ingredientName": "Hermetiske tomater",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-tomatpure",
+      "ingredientName": "Tomatpuré",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-misopaste",
+      "ingredientName": "Misopaste",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-vann",
+      "ingredientName": "Vann",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-basilikum",
+      "ingredientName": "Basilikum",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-salt",
+      "ingredientName": "Salt",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "ingredientName": "Pepper",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "ingredientName": "Olivenolje",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-smor",
+      "ingredientName": "Smør",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-hvetemel",
+      "ingredientName": "Hvetemel",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-melk",
+      "ingredientName": "Melk",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-revet-parmesan",
+      "ingredientName": "Parmesan",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-muskatnott",
+      "ingredientName": "Muskatnøtt",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-lasagneplater",
+      "ingredientName": "Lasagneplater",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-revet-ost",
+      "ingredientName": "Revet ost",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    }
+  ],
+  "coveredCount": 1,
+  "gapCount": 18
+}

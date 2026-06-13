@@ -4,7 +4,9 @@ import {
   Ingredient,
   Recipe,
   RecipeCandidate,
+  RecipeEvidenceGatheringResult,
   RejectedCandidate,
+  type EvidenceItem,
   type ProvenanceRun,
   type SourceRecord,
 } from "@etisk-mat/domain";
@@ -36,6 +38,7 @@ export const PIPELINE_SUBDIRS = [
   "work",
   "recipes",
   "ingredients",
+  "evidence",
 ] as const;
 
 /** Maks antall sammenligningskandidater dedup-agenten får (lite korpus lenge; revurderes senere). */
@@ -111,6 +114,16 @@ export async function saveImportedRecipe(
   await writeJson(path.join(baseDir, "recipes", `${imported.recipe.id}.json`), imported);
 }
 
+/** Lagrer fagagent-stegets dekningsrapport (ADR 0057), nøklet på kandidat-id. */
+export async function saveEvidenceReport(
+  baseDir: string,
+  candidateId: string,
+  result: RecipeEvidenceGatheringResult,
+): Promise<void> {
+  validateOrThrow(RecipeEvidenceGatheringResult, result, "RecipeEvidenceGatheringResult");
+  await writeJson(path.join(baseDir, "evidence", `${candidateId}.json`), result);
+}
+
 export async function listImportedRecipes(baseDir: string): Promise<ImportedRecipeFile[]> {
   const files = await listJsonFiles(path.join(baseDir, "recipes"));
   const imported: ImportedRecipeFile[] = [];
@@ -134,6 +147,8 @@ export interface FilePipelineStoreOptions {
   sourceRecords?: SourceRecord[];
   /** Basis-ingredienskorpus-overstyring for tester. Default: Matvaretabellen-importen. */
   canonicalIngredients?: CanonicalIngredientCandidate[];
+  /** Ernæringsbevis-overstyring for tester. Default: Matvaretabellen-importens EvidenceItem-er. */
+  nutritionEvidence?: EvidenceItem[];
   now?: () => Date;
   createId?: () => string;
 }
@@ -186,6 +201,22 @@ export function createFilePipelineStores(
       saveDraft: async (ingredient) => {
         const validated = validateOrThrow(Ingredient, ingredient, "Ingredient");
         await writeJson(path.join(baseDir, "ingredients", `${validated.id}.json`), validated);
+      },
+    },
+    evidence: {
+      // Deterministisk ernæringsbevis fra den godkjente Matvaretabellen-snapshoten (health,
+      // per_100g). Ustrukturerte kilder (miljø/velferd) belegges av KI-fagagenten senere når
+      // kildeutdrag finnes – ADR 0057. Eksempeldata holdes utenfor (reelle skårer kun fra kilde).
+      nutritionFor: async (ingredientId): Promise<EvidenceItem[]> => {
+        const source =
+          options.nutritionEvidence ??
+          (matvaretabellenImport.evidence as EvidenceItem[]);
+        return source.filter(
+          (item) =>
+            item.subjectType === "ingredient" &&
+            item.subjectId === ingredientId &&
+            item.dimension === "health",
+        );
       },
     },
     corpus: {

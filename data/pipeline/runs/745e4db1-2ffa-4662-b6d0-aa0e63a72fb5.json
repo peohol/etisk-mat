@@ -1,0 +1,39 @@
+{
+  "id": "745e4db1-2ffa-4662-b6d0-aa0e63a72fb5",
+  "runType": "source_import",
+  "status": "succeeded",
+  "createdBy": "system",
+  "startedAt": "2026-06-13T02:40:48.167Z",
+  "completedAt": "2026-06-13T02:40:48.184Z",
+  "inputHash": "fnv1a-ced8389c",
+  "outputHash": "fnv1a-8e2eb836",
+  "steps": [
+    {
+      "id": "7980d0fe-8d09-4563-b8fb-c0383af50eda",
+      "stepType": "validation",
+      "status": "succeeded",
+      "startedAt": "2026-06-13T02:40:48.167Z",
+      "completedAt": "2026-06-13T02:40:48.184Z",
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "outputs": [],
+  "sourceIds": [
+    "src-matvaretabellen"
+  ],
+  "evidenceIds": [
+    "ev-mvt-06-036-kcal",
+    "ev-mvt-06-036-kj",
+    "ev-mvt-06-036-g-protein",
+    "ev-mvt-06-036-g-fat",
+    "ev-mvt-06-036-g-carbohydrate",
+    "ev-mvt-06-036-g-fiber",
+    "ev-mvt-06-036-g-sugar",
+    "ev-mvt-06-036-g-saturated-fat",
+    "ev-mvt-06-036-g-salt"
+  ],
+  "errors": [],
+  "warnings": [],
+  "notes": "Deterministisk ernæringsbevis (health): 1/19 ingredienser dekket."
+}

@@ -25,6 +25,31 @@ const TEST_SOURCE_RECORD = SourceRecord.parse({
   updatedAt: TS,
 });
 
+// Hermetisk ernæringsbevis (testen skal ikke avhenge av Matvaretabellen-fixturen).
+const NUTRITION_EVIDENCE = [
+  {
+    id: "ev-test-rode-linser-kcal",
+    subjectType: "ingredient" as const,
+    subjectId: "ing-mvt-rode-linser",
+    claim: "Energi: 116 kcal per 100 g",
+    dimension: "health" as const,
+    value: 116,
+    valueUnit: "kcal" as const,
+    valueBasis: "per_100g" as const,
+    source: {
+      id: "srcm-test-rode-linser",
+      sourceRecordId: "src-matvaretabellen",
+      sourceType: "database" as const,
+      title: "Matvaretabellen",
+      retrievedAt: TS,
+      retrievalMethod: "api" as const,
+      reliabilityTier: "high" as const,
+    },
+    confidence: 0.85,
+    retrievedAt: TS,
+  },
+];
+
 const io = () => {
   let counter = 0;
   return {
@@ -34,6 +59,7 @@ const io = () => {
     sourceRecords: [TEST_SOURCE_RECORD],
     // Hermetisk ingredienskorpus (testen skal ikke avhenge av Matvaretabellen-fixturen).
     canonicalIngredients: [{ id: "ing-mvt-rode-linser", canonicalName: "Røde linser" }],
+    nutritionEvidence: NUTRITION_EVIDENCE,
   };
 };
 
@@ -189,6 +215,75 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     );
     // Ingen nye utkast ved ren match.
     expect(await readdir(path.join(baseDir, "ingredients"))).toEqual([]);
+
+    // Bevisinnsamling (deterministisk, ingen svar-fil): gulrot/linser dekkes av Matvaretabellen.
+    const evidence = await handleSubmit(candidateId, "evidence", baseDir, testIo);
+    expect(evidence.ok).toBe(true);
+    expect(evidence.message).toContain("1/1 ingredienser dekket");
+    const gathered = await loadCandidate(baseDir, candidateId);
+    expect(gathered.status).toBe("evidence_gathered");
+    expect(gathered.provenanceRunIds).toHaveLength(5);
+    expect((await readdir(path.join(baseDir, "runs"))).length).toBe(5);
+    const report = JSON.parse(
+      await readFile(path.join(baseDir, "evidence", `${candidateId}.json`), "utf8"),
+    ) as {
+      coveredCount: number;
+      gapCount: number;
+      coverage: { ingredientId: string; covered: boolean; evidenceIds: string[] }[];
+    };
+    expect(report.coveredCount).toBe(1);
+    expect(report.gapCount).toBe(0);
+    expect(report.coverage[0]?.ingredientId).toBe("ing-mvt-rode-linser");
+    expect(report.coverage[0]?.evidenceIds).toContain("ev-test-rode-linser-kcal");
+  });
+
+  it("evidence: ingrediens uten godkjent kilde rapporteres som hull (ingen påstand uten kilde)", async () => {
+    const testIo = io();
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+    await putResponse(candidateId, "standardize", VALID_RECIPE);
+    await handleSubmit(candidateId, "standardize", baseDir, testIo);
+    await putResponse(candidateId, "dedup", UNIQUE_DECISION);
+    await handleSubmit(candidateId, "dedup", baseDir, testIo);
+    // create_new beholder id-en ing-rode-linser, som IKKE har ernæringsbevis (kun ing-mvt-* har).
+    await putResponse(candidateId, "canonicalize", {
+      decisions: [
+        {
+          recipeIngredientId: "ing-rode-linser",
+          decision: "create_new",
+          proposedNameNb: "røde linser",
+          categories: ["belgfrukt"],
+          mergeConfidence: 0.9,
+          mergeReason: "Ingen eksisterende kandidat dekker råvaren.",
+        },
+      ],
+    });
+    await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+
+    const evidence = await handleSubmit(candidateId, "evidence", baseDir, testIo);
+    expect(evidence.ok).toBe(true);
+    expect(evidence.message).toContain("0/1 ingredienser dekket");
+    expect(evidence.message).toContain("Mangler ernæringskilde");
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("evidence_gathered");
+    const report = JSON.parse(
+      await readFile(path.join(baseDir, "evidence", `${candidateId}.json`), "utf8"),
+    ) as { coveredCount: number; gapCount: number; coverage: { covered: boolean }[] };
+    expect(report.coveredCount).toBe(0);
+    expect(report.gapCount).toBe(1);
+    expect(report.coverage[0]?.covered).toBe(false);
+  });
+
+  it("evidence: feil status avvises med veiledning", async () => {
+    const testIo = io();
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    const wrong = await handleSubmit(candidateId, "evidence", baseDir, testIo);
+    expect(wrong.ok).toBe(false);
+    expect(wrong.message).toContain("krever «canonicalized»");
   });
 
   it("canonicalize: create_new skriver ingrediens-utkast og beholder id-en", async () => {
