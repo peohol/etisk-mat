@@ -33,7 +33,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function AdminPipelinePage() {
-  const { available, candidates, ingredientDrafts } = loadPipelineAdminData();
+  const { available, inbox, candidates, ingredientDrafts } = loadPipelineAdminData();
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
@@ -54,6 +54,26 @@ export default function AdminPipelinePage() {
         </p>
       ) : (
         <>
+          <Section title={`Innboks – ubehandlet (${inbox.length})`}>
+            {inbox.length === 0 ? (
+              <p className="text-sm text-gray-600">Ingen ubehandlede innboks-elementer.</p>
+            ) : (
+              <ul className="space-y-2">
+                {inbox.map((item) => (
+                  <li key={item.fileName} className="rounded-lg border border-gray-200 p-3">
+                    <span className="font-medium text-gray-900">
+                      {item.sourceTitle ?? item.fileName}
+                    </span>
+                    <p className="mt-1 break-all text-xs text-gray-500">{item.sourceUrl}</p>
+                    <p className="mt-1 text-sm text-gray-600">
+                      Kilde: {item.sourceRecordId} – venter på «pnpm pipeline start»
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+
           <Section title={`Kandidater (${candidates.length})`}>
             {candidates.length === 0 ? (
               <p className="text-sm text-gray-600">Ingen kandidater i køen.</p>

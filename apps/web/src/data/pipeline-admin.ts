@@ -30,19 +30,19 @@ function findPipelineDir(): string | undefined {
   return undefined;
 }
 
-function readJsonFiles(dir: string): unknown[] {
+function readJsonFiles(dir: string): { name: string; value: unknown }[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((name) => name.endsWith(".json"))
     .sort()
     .map((name) => {
       try {
-        return JSON.parse(readFileSync(path.join(dir, name), "utf8")) as unknown;
+        return { name, value: JSON.parse(readFileSync(path.join(dir, name), "utf8")) as unknown };
       } catch {
         return undefined;
       }
     })
-    .filter((value): value is unknown => value !== undefined);
+    .filter((entry): entry is { name: string; value: unknown } => entry !== undefined);
 }
 
 export interface PipelineCandidateView {
@@ -65,8 +65,17 @@ export interface PipelineIngredientDraftView {
   note?: string;
 }
 
+/** Ubehandlet innboks-element (ennå ikke startet med `pnpm pipeline start`). */
+export interface PipelineInboxView {
+  fileName: string;
+  sourceUrl: string;
+  sourceRecordId: string;
+  sourceTitle?: string;
+}
+
 export interface PipelineAdminData {
   available: boolean;
+  inbox: PipelineInboxView[];
   candidates: PipelineCandidateView[];
   ingredientDrafts: PipelineIngredientDraftView[];
 }
@@ -88,22 +97,40 @@ export function statusNextAction(status: string): string {
   return NEXT_ACTION[status] ?? "–";
 }
 
-/** Bygger admin-visningsdata fra pipeline-køen. Leses ved bygg (force-static i siden). */
-export function loadPipelineAdminData(): PipelineAdminData {
-  const baseDir = findPipelineDir();
-  if (!baseDir) {
-    return { available: false, candidates: [], ingredientDrafts: [] };
+/**
+ * Bygger admin-visningsdata fra pipeline-køen. Leses ved bygg (force-static i siden).
+ * `baseDir` kan overstyres i test (peker på en temp-katalog) – ellers søkes repo-rotens
+ * `data/pipeline` opp fra arbeidskatalogen.
+ */
+export function loadPipelineAdminData(baseDir = findPipelineDir()): PipelineAdminData {
+  if (!baseDir || !existsSync(baseDir)) {
+    return { available: false, inbox: [], candidates: [], ingredientDrafts: [] };
+  }
+
+  // Ubehandlede innboks-elementer (ennå ikke startet) – ellers ville dashbordet vist «0
+  // kandidater» selv om innboksarbeid venter (Codex-review, PR #153).
+  const inbox: PipelineInboxView[] = [];
+  for (const { name, value } of readJsonFiles(path.join(baseDir, "inbox"))) {
+    if (typeof value !== "object" || value === null) continue;
+    const item = value as Record<string, unknown>;
+    if (typeof item.sourceUrl !== "string" || typeof item.sourceRecordId !== "string") continue;
+    inbox.push({
+      fileName: name,
+      sourceUrl: item.sourceUrl,
+      sourceRecordId: item.sourceRecordId,
+      ...(typeof item.sourceTitle === "string" ? { sourceTitle: item.sourceTitle } : {}),
+    });
   }
 
   const evidenceByRecipe = new Map<string, RecipeEvidenceGatheringResult>();
-  for (const raw of readJsonFiles(path.join(baseDir, "evidence"))) {
-    const parsed = RecipeEvidenceGatheringResult.safeParse(raw);
+  for (const { value } of readJsonFiles(path.join(baseDir, "evidence"))) {
+    const parsed = RecipeEvidenceGatheringResult.safeParse(value);
     if (parsed.success) evidenceByRecipe.set(parsed.data.recipeId, parsed.data);
   }
 
   const candidates: PipelineCandidateView[] = [];
-  for (const raw of readJsonFiles(path.join(baseDir, "candidates"))) {
-    const parsed = RecipeCandidate.safeParse(raw);
+  for (const { value } of readJsonFiles(path.join(baseDir, "candidates"))) {
+    const parsed = RecipeCandidate.safeParse(value);
     if (!parsed.success) continue;
     const candidate = parsed.data;
     const report = candidate.recipeId ? evidenceByRecipe.get(candidate.recipeId) : undefined;
@@ -127,7 +154,7 @@ export function loadPipelineAdminData(): PipelineAdminData {
   }
 
   const ingredientDrafts: PipelineIngredientDraftView[] = [];
-  for (const raw of readJsonFiles(path.join(baseDir, "ingredients"))) {
+  for (const { value: raw } of readJsonFiles(path.join(baseDir, "ingredients"))) {
     const value = raw as Partial<Ingredient>;
     if (typeof value.id !== "string" || typeof value.canonicalName !== "string") continue;
     ingredientDrafts.push({
@@ -138,7 +165,7 @@ export function loadPipelineAdminData(): PipelineAdminData {
     });
   }
 
-  return { available: true, candidates, ingredientDrafts };
+  return { available: true, inbox, candidates, ingredientDrafts };
 }
 
 /** Validerer (og dropper) – brukt av test for å bekrefte at Recipe-utkast kan leses. */
