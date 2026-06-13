@@ -295,29 +295,52 @@ export interface RowImport {
   attributeProvenance: AttributeProvenance[];
 }
 
+/** Ett utledet masse-faktatall fra en porsjon, med nok kontekst til å bygge AttributeProvenance. */
+interface DerivedMassFact {
+  field: "densityGramPerMl" | "gramPerPiece";
+  value: number;
+  /** Fritekst-enhet for AttributeProvenance (g/ml, g/stk). */
+  attributeUnit: string;
+  /** Kildemål porsjonen ga (for sporbar notes-tekst). */
+  sourceMeasure: string;
+}
+
 /**
- * Utleder masse­konstanter fra Matvaretabellens porsjonsdata (ADR 0060):
+ * Utleder masse­faktatall fra Matvaretabellens porsjonsdata (ADR 0060):
  *   - `densityGramPerMl` fra «dl»-porsjonen (entydig: 1 dl = 100 ml ⇒ tetthet = gram/100),
  *     som lar masselaget regne om ml/dl/ss/ts → gram.
- *   - `gramPerPiece` fra «stk»-porsjonen KUN når det finnes nøyaktig én (entydig hel vare).
- *     Flere «stk»-porsjoner (f.eks. hvitløk: hel 45 g vs fedd 3 g) er tvetydige → utelates.
- * Begge er kildebelagte (Matvaretabellen), men settes bare når kilden gir et entydig grunnlag.
+ *   - `gramPerPiece` KUN fra en porsjon med `portionName === "stk"` (ekte tellbart stykk) når det
+ *     finnes nøyaktig én. VIKTIG (Codex P2): `portionUnit === "stk"` er IKKE nok – Matvaretabellen
+ *     bruker det også for «spiseskje», «teskje», «glass», «porsjon», «fedd» osv. Filtrering på
+ *     `portionName === "stk"` hindrer at en skje-/glassvekt feilaktig blir gram-per-stykk.
+ * Begge er kildebelagte (Matvaretabellen), men settes bare ved entydig grunnlag.
  */
-function resolvePortionMeasures(
-  portions: SnapshotRow["portions"],
-): { densityGramPerMl?: number; gramPerPiece?: number } {
-  if (!portions || portions.length === 0) return {};
-  const result: { densityGramPerMl?: number; gramPerPiece?: number } = {};
+function resolvePortionMassFacts(portions: SnapshotRow["portions"]): DerivedMassFact[] {
+  if (!portions || portions.length === 0) return [];
+  const facts: DerivedMassFact[] = [];
 
   const dl = portions.filter((p) => p.portionUnit === "dl" && p.unit === "g" && p.quantity > 0);
   if (dl.length === 1 && dl[0]) {
-    result.densityGramPerMl = Number((dl[0].quantity / 100).toFixed(4));
+    facts.push({
+      field: "densityGramPerMl",
+      value: Number((dl[0].quantity / 100).toFixed(4)),
+      attributeUnit: "g/ml",
+      sourceMeasure: `1 dl = ${dl[0].quantity} g`,
+    });
   }
-  const stk = portions.filter((p) => p.portionUnit === "stk" && p.unit === "g" && p.quantity > 0);
+  // Kun ekte stykk (portionName === "stk"), ikke skje/glass/porsjon/fedd.
+  const stk = portions.filter(
+    (p) => p.portionUnit === "stk" && p.portionName === "stk" && p.unit === "g" && p.quantity > 0,
+  );
   if (stk.length === 1 && stk[0]) {
-    result.gramPerPiece = stk[0].quantity;
+    facts.push({
+      field: "gramPerPiece",
+      value: stk[0].quantity,
+      attributeUnit: "g/stk",
+      sourceMeasure: `1 stk = ${stk[0].quantity} g`,
+    });
   }
-  return result;
+  return facts;
 }
 
 function mapRow(row: SnapshotRow): RowImport {
@@ -378,7 +401,46 @@ function mapRow(row: SnapshotRow): RowImport {
     );
   }
 
-  const portionMeasures = resolvePortionMeasures(row.portions);
+  // Masse-faktatall fra porsjonsdata (ADR 0060): sett feltene OG emit bevis + AttributeProvenance,
+  // slik at masse-dekningsgaten (assessMassProvenanceCoverage) ser dem som kildebelagte (Codex P2).
+  // Masse-beviset holdes UTENFOR ingrediensens nærings-`evidenceIds` (de forblir de ni næringstallene),
+  // men inngår i importens samlede bevis/attributter (1:1, så `length`-invarianten holder).
+  const massFacts = resolvePortionMassFacts(row.portions);
+  const portionMeasures: { densityGramPerMl?: number; gramPerPiece?: number } = {};
+  for (const fact of massFacts) {
+    portionMeasures[fact.field] = fact.value;
+    const key = fact.field === "densityGramPerMl" ? "density" : "grampiece";
+    const massEvidenceId = `ev-mvt-${foodKey(raw.foodId)}-${key}`;
+    evidence.push(
+      EvidenceItem.parse({
+        id: massEvidenceId,
+        subjectType: "ingredient",
+        subjectId: selection.ingredientId,
+        claim:
+          `${fact.field === "densityGramPerMl" ? "Tetthet" : "Standardvekt per stykk"} ` +
+          `${fact.value} ${fact.attributeUnit} utledet av porsjonsmål (${fact.sourceMeasure}, ` +
+          `${MATVARETABELLEN_TITLE}, matvare ${raw.foodId}).`,
+        source,
+        confidence: NUTRITION_CONFIDENCE,
+        retrievedAt: row.retrievedAt,
+        notes: `Masse-faktatall for enhetsomregning (ikke et næringstall).`,
+      }),
+    );
+    attributeProvenance.push(
+      AttributeProvenance.parse({
+        id: `attr-mvt-${foodKey(raw.foodId)}-${key}`,
+        subjectType: "ingredient",
+        subjectId: selection.ingredientId,
+        attribute: fact.field,
+        value: fact.value,
+        valueUnit: fact.attributeUnit,
+        evidenceIds: [massEvidenceId],
+        confidence: NUTRITION_CONFIDENCE,
+        createdAt: row.retrievedAt,
+        notes: `Utledet av porsjonsmål (${fact.sourceMeasure}) fra ${MATVARETABELLEN_TITLE} (matvare ${raw.foodId}).`,
+      }),
+    );
+  }
 
   const ingredient = Ingredient.parse({
     id: selection.ingredientId,

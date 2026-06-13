@@ -30,11 +30,26 @@ har porsjonsdata (miso og plantebasert middagsdeig mangler den i API-et).
 `mapFood` setter på `Ingredient`:
 - **`densityGramPerMl`** fra «dl»-porsjonen (entydig: 1 dl = 100 ml ⇒ tetthet = gram/100). Lar
   masselaget regne `ml`/`dl`/`ss`/`ts` → gram.
-- **`gramPerPiece`** fra «stk»-porsjonen KUN når det finnes nøyaktig én. Flere «stk»-porsjoner er
-  TVETYDIGE (hvitløk: hel 45 g vs fedd 3 g; smør 5 g vs 10 g) og utelates – vi gjetter ikke. Slike
-  ingredienser forblir uoppløste for `stk`-linjer, som da degraderer skåren (ærlig, ikke oppdiktet).
+- **`gramPerPiece`** KUN fra en porsjon med `portionName === "stk"` (ekte tellbart stykk) når det
+  finnes nøyaktig én. VIKTIG (Codex-review): `portionUnit === "stk"` er IKKE nok – Matvaretabellen
+  bruker den enheten også for «spiseskje», «teskje», «glass», «porsjon» og «fedd». Uten
+  `portionName`-filteret ville salt/pepper/olje/mel/melk fått en skje-/glassvekt som «gram per
+  stykk». Filteret hindrer det; matvarer uten en ekte stk-porsjon forblir uoppløste for `stk`-linjer.
 
-Begge er kildebelagte. Ingen verdi settes når kilden ikke gir et entydig grunnlag.
+Begge er kildebelagte, og **emit som faktatall**: hver utledet verdi får et eget (beskrivende)
+`EvidenceItem` + en `AttributeProvenance` (`attribute: "densityGramPerMl"`/`"gramPerPiece"`), slik
+at masse-dekningsgaten (`assessMassProvenanceCoverage`) ser dem som kildebelagte ved skåring/
+publisering. Masse-beviset holdes utenfor ingrediensens nærings-`evidenceIds` (de forblir de ni
+næringstallene), men inngår 1:1 i importens samlede bevis/attributter.
+
+### 3. Kjent begrensning: `stk` som betyr noe annet enn «hel vare»
+
+For hvitløk er den ekte «stk»-porsjonen den HELE løken (45 g), mens oppskrifter typisk teller
+`fedd` (~3 g). `gramPerPiece` blir derfor den hele løken, og en «2 stk»-linje som egentlig betyr
+«2 fedd» overestimeres. Dette er et oppskriftslinje-/enhetsproblem (linjen bærer i dag bare
+`note: "fedd"`), ikke et ingrediensproblem, og løses senere på enhetsnivå (se TODO). Effekten på
+en oppskriftsskår er liten (hvitløk er et marginalt massebidrag) og skåren er uansett «grovt
+estimert».
 
 ## Konsekvenser
 

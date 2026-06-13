@@ -85,25 +85,36 @@ describe("Mapping til Ingredient", () => {
     }
   });
 
-  it("utleder tetthet fra dl-porsjonen og gram-per-stykk kun ved entydig stk (ADR 0060)", () => {
+  it("utleder tetthet fra dl-porsjonen og gram-per-stykk kun fra ekte stk-porsjon (ADR 0060)", () => {
     const byId = new Map(matvaretabellenImport.ingredients.map((i) => [i.id, i] as const));
-    // Tetthet fra dl-porsjon: melk 100 g/dl = 1,0; smør 90 g/dl = 0,9.
+    // Tetthet fra dl-porsjon: melk 100 g/dl = 1,0; smør 90 g/dl = 0,9; salt 130 g/dl = 1,3.
     expect(byId.get("ing-mvt-melk")?.densityGramPerMl).toBe(1);
     expect(byId.get("ing-mvt-smor")?.densityGramPerMl).toBe(0.9);
-    // Entydig stk → gramPerPiece (løk 160 g, gulrot 80 g).
+    expect(byId.get("ing-mvt-salt")?.densityGramPerMl).toBe(1.3);
+    // gram-per-stykk fra ekte «stk»-porsjon: løk 160 g, gulrot 80 g, hvitløk 45 g (helt løk).
     expect(byId.get("ing-mvt-lok")?.gramPerPiece).toBe(160);
     expect(byId.get("ing-mvt-gulrot")?.gramPerPiece).toBe(80);
-    // Tvetydig stk (hvitløk: hel 45 g vs fedd 3 g; smør 5 g vs 10 g) → INGEN gramPerPiece.
-    expect(byId.get("ing-mvt-hvitlok")?.gramPerPiece).toBeUndefined();
+    expect(byId.get("ing-mvt-hvitlok")?.gramPerPiece).toBe(45);
+    // Codex P2: skje-/glass-porsjoner (portionName ≠ "stk") blir ALDRI gram-per-stykk.
+    // Salt (teskje), pepper (teskje), smør (pr brødskive/beger), melk (glass) → ingen gramPerPiece.
+    expect(byId.get("ing-mvt-salt")?.gramPerPiece).toBeUndefined();
+    expect(byId.get("ing-mvt-pepper")?.gramPerPiece).toBeUndefined();
     expect(byId.get("ing-mvt-smor")?.gramPerPiece).toBeUndefined();
+    expect(byId.get("ing-mvt-melk")?.gramPerPiece).toBeUndefined();
   });
 });
 
+// Næringsbevis vs. masse-bevis (ADR 0060): masse-faktatall (tetthet/gram-per-stykk) er en egen
+// bevistype uten dimension/value, blandet inn i de samme importarrayene.
+const isMassEvidence = (id: string): boolean => /-density$|-grampiece$/.test(id);
+
 describe("Mapping til EvidenceItem", () => {
   const rowHashes = new Set(matvaretabellenTestSnapshot.rows.map((r) => r.snapshotHash));
+  const nutritionEvidence = matvaretabellenImport.evidence.filter((e) => !isMassEvidence(e.id));
+  const massEvidence = matvaretabellenImport.evidence.filter((e) => isMassEvidence(e.id));
 
-  it("hvert bevis er gyldig og har korrekt næringskontrakt og kildemetadata", () => {
-    for (const ev of matvaretabellenImport.evidence) {
+  it("hvert næringsbevis er gyldig og har korrekt næringskontrakt og kildemetadata", () => {
+    for (const ev of nutritionEvidence) {
       expect(() => EvidenceItem.parse(ev)).not.toThrow();
       // Næringstall bæres som ScoreDimension `health` (input til helseskår), per_100g.
       expect(ev.dimension).toBe(NUTRITION_SCORE_DIMENSION);
@@ -129,10 +140,25 @@ describe("Mapping til EvidenceItem", () => {
     }
   });
 
-  it("dekker nøyaktig de ni tillatte domeneenhetene per ingrediens", () => {
+  it("masse-bevis (tetthet/gram-per-stykk) er gyldig, beskrivende og fra Matvaretabellen (ADR 0060)", () => {
+    expect(massEvidence.length).toBeGreaterThan(0);
+    for (const ev of massEvidence) {
+      expect(() => EvidenceItem.parse(ev)).not.toThrow();
+      // Masse-faktatall er IKKE et næringstall: ingen dimension/value/valueUnit.
+      expect(ev.dimension).toBeUndefined();
+      expect(ev.value).toBeUndefined();
+      expect(ev.subjectType).toBe("ingredient");
+      expect(ev.source.sourceRecordId).toBe(MATVARETABELLEN_SOURCE_RECORD_ID);
+    }
+  });
+
+  it("dekker nøyaktig de ni tillatte domeneenhetene per ingrediens (næringsbevis)", () => {
     expect([...MAPPED_VALUE_UNITS].sort()).toEqual(ALLOWED_UNITS);
     for (const row of matvaretabellenImport.rows) {
-      const units = row.evidence.map((e) => e.valueUnit).sort();
+      const units = row.evidence
+        .filter((e) => !isMassEvidence(e.id))
+        .map((e) => e.valueUnit)
+        .sort();
       expect(units).toEqual(ALLOWED_UNITS);
     }
   });
@@ -143,14 +169,17 @@ describe("Mapping til EvidenceItem", () => {
   });
 });
 
-describe("AttributeProvenance for importerte næringsverdier", () => {
-  it("er gyldig og knytter hvert faktatall til sitt EvidenceItem", () => {
+describe("AttributeProvenance for importerte faktatall", () => {
+  it("er gyldig og knytter hvert faktatall (nærings- + masse) til sitt EvidenceItem", () => {
     const evidenceIds = new Set(matvaretabellenImport.evidence.map((e) => e.id));
+    // 1:1 nærings- + masse-bevis ↔ attributter.
     expect(matvaretabellenImport.attributeProvenance.length).toBe(matvaretabellenImport.evidence.length);
     for (const attr of matvaretabellenImport.attributeProvenance) {
       expect(() => AttributeProvenance.parse(attr)).not.toThrow();
       expect(attr.subjectType).toBe("ingredient");
-      expect(attr.attribute.startsWith("nutrition.per100g.")).toBe(true);
+      const isNutrition = attr.attribute.startsWith("nutrition.per100g.");
+      const isMass = attr.attribute === "densityGramPerMl" || attr.attribute === "gramPerPiece";
+      expect(isNutrition || isMass).toBe(true);
       expect(attr.evidenceIds.length).toBe(1);
       for (const id of attr.evidenceIds) {
         expect(evidenceIds.has(id)).toBe(true);
