@@ -99,6 +99,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       skåren som `approximate`, og en modelleringsbeslutning om kilden for sjablongverdiene (standard
       porsjonstabell vs. per ingrediens). Sjablong brukes KUN i bakgrunnen, aldri som vist
       ingrediensmengde (forenlig med ADR 0054).
+- [x] **Oppdateringsagenten – re-vurdering av publiserte oppskrifter (ADR 0068):** `pnpm pipeline
+      reassess [--dry-run]` skanner publiserte kandidater, finner dem med utdaterte skårer (eldre
+      formelversjon enn gjeldende `FORMULA_VERSIONS`) og re-innta dem `published → evidence_gathered`,
+      slik at bevis → skåring → forklaring → utstyr → review kjøres på nytt og re-publisering går gjennom
+      samme publiseringsgate (ingen snarvei). Ren planlegger (`planReassessment` + `isScoreStale`,
+      dimensjoner uten oppskrifts-formel regnes aldri utdatert) + tynt CLI-lag. 9 tester. GJENSTÅR:
+      trigger også på endret ingrediens-sammensetning (koble til `apply-reviews`) og ny kildeevidens
+      (monitor-agenten), og en orkestrator som kjører hele re-kjøringen automatisk.
 - [x] **Realiser review-beslutninger på korpuset (ADR 0067):** `pnpm pipeline apply-reviews [--dry-run]`
       leser admins beslutninger fra Supabase og anvender dem på fil-køen: `matched_existing` peker
       oppskriftslinjer om til match-målet og sletter utkastet, `rejected` sletter utkastet (advarer hvis
