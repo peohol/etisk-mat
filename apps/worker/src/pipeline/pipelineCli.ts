@@ -17,6 +17,7 @@ import {
   recipeDedupPrompt,
   recipeExtractionPrompt,
   recipeStandardizationPrompt,
+  skepticReviewPrompt,
   type CanonicalIngredientCandidate,
 } from "@etisk-mat/prompts";
 import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
@@ -25,12 +26,15 @@ import {
   ensurePipelineDirs,
   listCandidates,
   loadCandidate,
+  explanationArtifactExists,
+  loadExplanation,
   loadScores,
   scoresArtifactExists,
   saveEvidenceReport,
   saveExplanation,
   saveGuidedSteps,
   saveImportedRecipe,
+  saveReview,
   saveRun,
   saveScores,
   updateImportedRecipe,
@@ -41,6 +45,7 @@ import {
   recipeImportPolicyViolation,
   runCanonicalizeStep,
   recipeAssessmentSummary,
+  recipeSkepticEvidenceSummary,
   recipeSubjectDescription,
   runDedupStep,
   runEquipStep,
@@ -48,6 +53,7 @@ import {
   runExtractStep,
   runGatherEvidenceStep,
   runPrefilterStep,
+  runReviewStep,
   runScoreStep,
   runStandardizeStep,
   sourceRecordOf,
@@ -86,7 +92,8 @@ export type SubmitStep =
   | "evidence"
   | "score"
   | "explain"
-  | "equip";
+  | "equip"
+  | "review";
 
 /** Steg som er DETERMINISTISKE (ingen modell/svar-fil): kjøres rett av CLI-en. */
 const DETERMINISTIC_STEPS: ReadonlySet<SubmitStep> = new Set<SubmitStep>(["evidence", "score"]);
@@ -234,6 +241,27 @@ async function writeEquipPrompt(
   );
 }
 
+/**
+ * Skriver skeptiker-prompten fra evidenspakken (kilde, skårer, forklaringer). Genereres ved
+ * utstyrs-suksess og (re)genereres ved første review-submit hvis svar-filen mangler.
+ */
+async function writeReviewPrompt(
+  baseDir: string,
+  candidateId: string,
+  recipe: Recipe,
+  scores: Parameters<typeof recipeSkepticEvidenceSummary>[1],
+  explanation: Parameters<typeof recipeSkepticEvidenceSummary>[2],
+): Promise<void> {
+  await writeText(
+    workPath(baseDir, candidateId, "review.prompt.md"),
+    skepticReviewPrompt({
+      subjectType: "recipe",
+      subjectDescription: recipeSubjectDescription(recipe),
+      evidenceSummary: recipeSkepticEvidenceSummary(recipe, scores, explanation),
+    }),
+  );
+}
+
 /** Ekko-klient: «modellen» er svar-filen Routinen skrev. Spores ærlig i provenance. */
 function echoClient(responseText: string, modelName: string): ModelClient {
   return createStubModelClient(() => responseText, {
@@ -254,6 +282,7 @@ function nextInstruction(baseDir: string, candidateId: string, step: SubmitStep)
     canonicalize: "canonicalize.prompt.md",
     explain: "explain.prompt.md",
     equip: "equip.prompt.md",
+    review: "review.prompt.md",
   };
   const prompt = workPath(baseDir, candidateId, prompts[step as Exclude<SubmitStep, "evidence" | "score">]);
   const response = workPath(baseDir, candidateId, `${step}.response.json`);
@@ -359,6 +388,7 @@ export async function handleSubmit(
     score: "evidence_gathered",
     explain: "scored",
     equip: "explained",
+    review: "equipped",
   };
   const candidate = await loadCandidate(baseDir, candidateId);
   if (candidate.status !== expectedStatus[step]) {
@@ -484,6 +514,26 @@ export async function handleSubmit(
       );
       await writeEquipPrompt(baseDir, candidateId, recipeForPrompt, stores);
     }
+    if (step === "review") {
+      if (!scoresArtifactExists(baseDir, candidateId) || !explanationArtifactExists(baseDir, candidateId)) {
+        return {
+          ok: false,
+          message: `Skåre-/forklarings-artefakten mangler for review-steget. Kjør skåring og forklaring på nytt.`,
+        };
+      }
+      const recipeForPrompt = validateOrThrow(
+        Recipe,
+        JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
+        "Recipe",
+      );
+      await writeReviewPrompt(
+        baseDir,
+        candidateId,
+        recipeForPrompt,
+        await loadScores(baseDir, candidateId),
+        await loadExplanation(baseDir, candidateId),
+      );
+    }
     return {
       ok: false,
       message: `Svar-filen mangler for steget «${step}».\n  ${nextInstruction(baseDir, candidateId, step)}`,
@@ -567,6 +617,14 @@ export async function handleSubmit(
       JSON.stringify(result.data.recipe, null, 2),
     );
     await updateImportedRecipe(baseDir, result.data.recipe);
+    // Skriv skeptiker-prompten for neste steg (KI-handshake) fra evidenspakken.
+    await writeReviewPrompt(
+      baseDir,
+      candidateId,
+      result.data.recipe,
+      await loadScores(baseDir, candidateId),
+      await loadExplanation(baseDir, candidateId),
+    );
     const { steps: guidedSteps } = result.data.result;
     const equipment = result.data.recipe.equipment;
     const equipmentPreview =
@@ -575,7 +633,59 @@ export async function handleSubmit(
       ok: true,
       message:
         `Utstyr/veiledede steg godkjent: ${guidedSteps.length} steg, ${equipment.length} utstyr (${equipmentPreview}).` +
-        `\n  Steg: data/pipeline/steps/${candidateId}.json. Kandidaten er «equipped» og venter på skeptiker-/review-steget (neste byggesteg).`,
+        `\n  Steg: data/pipeline/steps/${candidateId}.json. Kandidaten er «equipped». Neste: skeptiker + publiseringsgate.` +
+        `\n  ${nextInstruction(baseDir, candidateId, "review")}`,
+    };
+  }
+
+  // Review-steget (KI-skeptiker + DETERMINISTISK publiseringsgate): leser oppskrift + skårer +
+  // forklaring, mater skeptiker-svaret gjennom runReviewStep, og gaten avgjør forutsigbart om retten
+  // publiseres. Avhenger ikke av extract – plasseres før extract.json-lesingen under.
+  if (step === "review") {
+    if (!scoresArtifactExists(baseDir, candidateId) || !explanationArtifactExists(baseDir, candidateId)) {
+      return {
+        ok: false,
+        message: `Skåre-/forklarings-artefakten mangler for review-steget. Kjør skåring og forklaring på nytt før review.`,
+      };
+    }
+    const recipe = validateOrThrow(
+      Recipe,
+      JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
+      "Recipe",
+    );
+    const scores = await loadScores(baseDir, candidateId);
+    const explanation = await loadExplanation(baseDir, candidateId);
+    const result = await runReviewStep(candidate, recipe, scores, explanation, client, stores);
+    if (result.run) await saveRun(baseDir, result.run);
+    if (result.outcome !== "advanced" || !result.data) {
+      return { ok: false, message: describeHalt(result) };
+    }
+    await saveReview(baseDir, candidateId, {
+      skepticReview: result.data.skepticReview,
+      decision: result.data.decision,
+    });
+    const { skepticReview, decision, published } = result.data;
+    if (published) {
+      // Påfør skårer + status=published på oppskriftsutkastet (arbeidskopi + importert utkast).
+      await writeText(
+        workPath(baseDir, candidateId, "recipe.json"),
+        JSON.stringify(result.data.recipe, null, 2),
+      );
+      await updateImportedRecipe(baseDir, result.data.recipe);
+      return {
+        ok: true,
+        message:
+          `PUBLISERT: «${recipe.title}» (skeptiker: ${skepticReview.status}). Skårene er påført og status satt til «published».` +
+          `\n  Review: data/pipeline/reviews/${candidateId}.json. Kandidaten er «published».`,
+      };
+    }
+    return {
+      ok: true,
+      message:
+        `TIL MANUELL VURDERING (needs_review): publiseringsgaten holdt retten tilbake (skeptiker: ${skepticReview.status}).` +
+        `\n  Blokkere: ${decision.blockers.join(" | ")}.` +
+        (decision.notes.length ? `\n  Merknader: ${decision.notes.join(" | ")}.` : "") +
+        `\n  Review: data/pipeline/reviews/${candidateId}.json. Kandidaten er «needs_review».`,
     };
   }
 
@@ -713,7 +823,10 @@ export async function handleStatus(baseDir: string): Promise<CliResult> {
     evidence_gathered: "kjør submit --step score (deterministisk skåring)",
     scored: "svar på explain.prompt.md → submit --step explain",
     explained: "svar på equip.prompt.md → submit --step equip",
-    equipped: "venter på skeptiker-/review-steget (neste byggesteg)",
+    equipped: "svar på review.prompt.md → submit --step review",
+    reviewed: "-",
+    published: "publisert ✓ (ferdig)",
+    needs_review: "manuell vurdering kreves (se review-artefakten)",
     rejected: "-",
   };
   const lines = candidates.map((candidate) => {

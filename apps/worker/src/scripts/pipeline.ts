@@ -6,7 +6,7 @@ import { handleStart, handleStatus, handleSubmit, type SubmitStep } from "../pip
  * Pipeline-CLI (ADR 0053): Routine-kjørbar oppskriftsimport uten API-nøkkel.
  *
  *   pnpm pipeline start --inbox <filnavn i data/pipeline/inbox/>
- *   pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score|explain|equip>
+ *   pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score|explain|equip|review>
  *   pnpm pipeline status
  *
  * Datakatalogen er data/pipeline/ i repo-roten (overstyr med PIPELINE_DATA_DIR).
@@ -50,10 +50,10 @@ async function main(): Promise<number> {
     if (
       !candidate ||
       !step ||
-      !["extract", "standardize", "dedup", "canonicalize", "evidence", "score", "explain", "equip"].includes(step)
+      !["extract", "standardize", "dedup", "canonicalize", "evidence", "score", "explain", "equip", "review"].includes(step)
     ) {
       console.error(
-        "Bruk: pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score|explain|equip>",
+        "Bruk: pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score|explain|equip|review>",
       );
       return 1;
     }

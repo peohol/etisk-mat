@@ -4,12 +4,14 @@ import path from "node:path";
 import {
   Explanation,
   Ingredient,
+  PublicationDecision,
   Recipe,
   RecipeCandidate,
   RecipeEvidenceGatheringResult,
   RecipeStepGenerationResult,
   RejectedCandidate,
   Score,
+  SkepticReview,
   type EvidenceItem,
   type ProvenanceRun,
   type SourceRecord,
@@ -46,6 +48,7 @@ export const PIPELINE_SUBDIRS = [
   "scores",
   "explanations",
   "steps",
+  "reviews",
 ] as const;
 
 /** Maks antall sammenligningskandidater dedup-agenten får (lite korpus lenge; revurderes senere). */
@@ -167,6 +170,41 @@ export async function saveExplanation(
 ): Promise<void> {
   validateOrThrow(Explanation, explanation, "Explanation");
   await writeJson(path.join(baseDir, "explanations", `${candidateId}.json`), { candidateId, explanation });
+}
+
+/** Finnes forklarings-artefakten for kandidaten? (Guard for review-steget.) */
+export function explanationArtifactExists(baseDir: string, candidateId: string): boolean {
+  return existsSync(path.join(baseDir, "explanations", `${candidateId}.json`));
+}
+
+/**
+ * Leser rettens forklaring (forklaringssteget). KASTER hvis artefakten mangler – en `explained`/
+ * `equipped` kandidat skal alltid ha en forklarings-fil, så en manglende fil er en feiltilstand
+ * (samme robusthet som `loadScores`).
+ */
+export async function loadExplanation(baseDir: string, candidateId: string): Promise<Explanation> {
+  const file = path.join(baseDir, "explanations", `${candidateId}.json`);
+  if (!existsSync(file)) {
+    throw new Error(
+      `Forklarings-artefakten mangler (data/pipeline/explanations/${candidateId}.json). Kjør «submit --step explain» på nytt.`,
+    );
+  }
+  const raw = (await readJson(file)) as { explanation?: unknown };
+  return validateOrThrow(Explanation, raw.explanation, "Explanation");
+}
+
+/**
+ * Lagrer review-steget (ADR 0065): skeptiker-resultatet + den deterministiske publiserings-
+ * beslutningen, nøklet på kandidat-id.
+ */
+export async function saveReview(
+  baseDir: string,
+  candidateId: string,
+  review: { skepticReview: SkepticReview; decision: PublicationDecision },
+): Promise<void> {
+  validateOrThrow(SkepticReview, review.skepticReview, "SkepticReview");
+  validateOrThrow(PublicationDecision, review.decision, "PublicationDecision");
+  await writeJson(path.join(baseDir, "reviews", `${candidateId}.json`), { candidateId, ...review });
 }
 
 /** Lagrer utstyrssteget (ADR 0064): rettens strukturerte, veiledede steg, nøklet på kandidat-id. */

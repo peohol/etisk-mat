@@ -1,0 +1,39 @@
+{
+  "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Helseskåren (63,4/100) bygger på bare 2 av 5 delskårer og 10 av 21 ingredienslinjer med masse. Confidence 22 % er lav, men ærlig oppgitt og dekket av forbeholdene."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferdsskåren (1/100) har confidence 0 % – det finnes ingen velferdsbevis for melk, smør eller parmesan. Forklaringen sier dette eksplisitt, men selve tallverdien kan likevel misforstås som en reell vurdering og bør ikke vises før det finnes grunnlag."
+      },
+      {
+        "category": "overtolkning",
+        "detail": "Skåren er beregnet fra rå råvarer per 100 g; den ferdig tilberedte lasagnen kan avvike (vanntap, fettopptak, prosessering). Dette er korrekt oppgitt i forbeholdene."
+      },
+      {
+        "category": "enhetskonvertering",
+        "detail": "Flere mengder er uspesifiserte («masse basilikum», «salt etter behov», antall lasagneplater) og inngår ikke i massevektingen. Håndteringen er riktig, men senker dekningen og dermed confidence."
+      }
+    ],
+    "requiredActions": [
+      "Skaff miljø-, dyrevelferds- og etikkbevis for de animalske og øvrige ingrediensene før publisering.",
+      "Øk massedekningen (tetthet/standardvekt for vann, miso, pepper, muskatnøtt) for å heve confidence over publiseringsterskelen."
+    ],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Confidence 0 er under terskelen 0.6."
+    ],
+    "notes": [
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

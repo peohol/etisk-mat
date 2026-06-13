@@ -7,18 +7,21 @@ import {
   RejectedCandidate,
   Slug,
   canTransitionCandidate,
+  evaluatePublication,
   normalizeSourceUrlKey,
   normalizeTitleKey,
   shouldRejectForEthics,
   type EvidenceItem,
   type Explanation,
   type ExtractedRecipe,
+  type PublicationDecision,
   type RecipeCandidateStatus,
   type RecipeCanonicalizationResult,
   type RecipeDedupDecision,
   type RecipeStep,
   type RecipeStepGenerationResult,
   type Score,
+  type SkepticReview,
   type SourceRecord,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
@@ -35,6 +38,7 @@ import { dedupRecipe } from "../workflows/dedupRecipe";
 import { extractRecipe } from "../workflows/extractRecipe";
 import { generateExplanation } from "../workflows/generateExplanation";
 import { generateGuidedSteps } from "../workflows/generateGuidedSteps";
+import { runSkepticReview } from "../workflows/skepticReview";
 import { standardizeRecipe } from "../workflows/standardizeRecipe";
 
 /**
@@ -1040,5 +1044,131 @@ export async function runEquipStep(
     run: generation.run,
     outcome: "advanced",
     data: { recipe: updatedRecipe, result: generation.data },
+  };
+}
+
+/**
+ * Rettens samlede confidence for publiserings-gaten: den LAVESTE delskår-confidence-en (svakeste
+ * ledd). Mangler skårer helt, er confidence 0 (gaten holder retten tilbake). Bevisst konservativ –
+ * en rett skal ikke auto-publiseres på et tynt eller ufullstendig vurderingsgrunnlag.
+ */
+export function recipeOverallConfidence(scores: readonly Score[]): number {
+  if (scores.length === 0) return 0;
+  return Math.min(...scores.map((score) => score.confidence));
+}
+
+/**
+ * Bygger evidenspakke-oppsummeringen skeptikeren (ADR 0030) skal angripe: kilde, skårer (med
+ * confidence, delskårer og forbehold) og begge forklaringene. Bygges deterministisk fra foreliggende
+ * artefakter – skeptikeren henter ingen nye kilder, kun vurderer det som ligger her.
+ */
+export function recipeSkepticEvidenceSummary(
+  recipe: Pick<Recipe, "source">,
+  scores: readonly Score[],
+  explanation: Explanation,
+): string {
+  const lines = [
+    `Kilde: ${recipe.source.title}${recipe.source.sourceRecordId ? ` (${recipe.source.sourceRecordId})` : ""}.`,
+    "",
+    "Skårer:",
+    recipeAssessmentSummary(scores),
+    "",
+    `Forklaring (kort): ${explanation.shortText}`,
+    `Forklaring (teknisk): ${explanation.technicalText}`,
+  ];
+  if (explanation.caveats.length > 0) {
+    lines.push(`Forbehold: ${explanation.caveats.join(" | ")}`);
+  }
+  return lines.join("\n");
+}
+
+export interface ReviewStepData {
+  skepticReview: SkepticReview;
+  decision: PublicationDecision;
+  /** Oppskriften – med skårer påført og status `published` NÅR gaten slapp den gjennom. */
+  recipe: Recipe;
+  published: boolean;
+}
+
+/**
+ * Steg 14 (siste i vurderingshalvdelen): skeptiker + publiseringsgate (ADR 0052 / ADR 0065) –
+ * `equipped → reviewed`, deretter `reviewed → published` eller `reviewed → needs_review`.
+ *
+ * To deler: (1) en KI-skeptiker (`runSkepticReview`, ADR 0030) angriper evidenspakken og kan sette
+ * publiseringsblokkere, og (2) den DETERMINISTISKE publiserings-gaten (`evaluatePublication`,
+ * ADR 0022) avgjør forutsigbart om retten kan publiseres – krever kilde, ikke-eksempeldata,
+ * confidence over terskel, begge forklaringene og ingen åpne røde flagg. Gaten er KODE, ikke KI, så
+ * selve publiseringsbeslutningen er reproduserbar.
+ *
+ * Kandidaten avanseres ALLTID til `reviewed` (gjennomgangen er gjort). Slipper gaten retten gjennom,
+ * påføres skårene oppskriften, status settes til `published`, og kandidaten går `reviewed → published`.
+ * Ellers går den `reviewed → needs_review` (manuell oppfølging). Steget forkaster ALDRI automatisk –
+ * en skeptiker-«fail» betyr som regel «trenger bedre kilder», ikke at retten er ugyldig (ADR 0065).
+ */
+export async function runReviewStep(
+  candidate: RecipeCandidate,
+  recipe: Recipe,
+  scores: readonly Score[],
+  explanation: Explanation,
+  client: ModelClient,
+  stores: PipelineStores,
+): Promise<StepResult<ReviewStepData>> {
+  const skeptic = await runSkepticReview(
+    {
+      subjectType: "recipe",
+      subjectDescription: recipeSubjectDescription(recipe),
+      evidenceSummary: recipeSkepticEvidenceSummary(recipe, scores, explanation),
+    },
+    client,
+  );
+  if (!skeptic.data) {
+    const halted = await haltCandidate(
+      candidate,
+      skeptic.run.errors.join("; ") || "Skeptiker-gjennomgangen validerte ikke.",
+      stores,
+    );
+    return { candidate: halted, run: skeptic.run, outcome: "halted" };
+  }
+
+  const decision = evaluatePublication({
+    hasSource: Boolean(recipe.source),
+    isExampleData: recipe.isExampleData,
+    confidence: recipeOverallConfidence(scores),
+    skepticStatus: skeptic.data.status,
+    skepticPublishBlockers: skeptic.data.publishBlockers.length,
+    hasShortExplanation: explanation.shortText.length > 0,
+    hasTechnicalExplanation: explanation.technicalText.length > 0,
+  });
+
+  // Gjennomgangen er gjort: alltid equipped → reviewed.
+  const reviewed = await advanceCandidate(
+    candidate,
+    "reviewed",
+    { provenanceRunIds: [...candidate.provenanceRunIds, skeptic.run.id] },
+    stores,
+  );
+
+  if (decision.status === "publish") {
+    const timestamp = nowOf(stores)().toISOString();
+    const publishedRecipe = validateOrThrow(
+      Recipe,
+      { ...recipe, scores: [...scores], status: "published", updatedAt: timestamp },
+      "Recipe",
+    );
+    const published = await advanceCandidate(reviewed, "published", {}, stores);
+    return {
+      candidate: published,
+      run: skeptic.run,
+      outcome: "advanced",
+      data: { skepticReview: skeptic.data, decision, recipe: publishedRecipe, published: true },
+    };
+  }
+
+  const needsReview = await advanceCandidate(reviewed, "needs_review", {}, stores);
+  return {
+    candidate: needsReview,
+    run: skeptic.run,
+    outcome: "advanced",
+    data: { skepticReview: skeptic.data, decision, recipe, published: false },
   };
 }
