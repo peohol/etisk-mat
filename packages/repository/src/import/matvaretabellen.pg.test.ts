@@ -28,10 +28,10 @@ import {
 
 const DATABASE_URL = process.env.DATABASE_URL;
 
-const EXPECTED_INGREDIENTS = 5;
-const EXPECTED_EVIDENCE = 45;
-const EXPECTED_ATTRIBUTE_PROVENANCE = 45;
-const EXPECTED_SNAPSHOTS = 5;
+const EXPECTED_INGREDIENTS = 22;
+const EXPECTED_EVIDENCE = 198;
+const EXPECTED_ATTRIBUTE_PROVENANCE = 198;
+const EXPECTED_SNAPSHOTS = 22;
 
 describe.skipIf(!DATABASE_URL)(
   "Matvaretabellen-testimport mot ephemeral Postgres (Supabase-repositoryer)",

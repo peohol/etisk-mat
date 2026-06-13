@@ -3,28 +3,58 @@
   "dimension": "health",
   "coverage": [
     {
-      "ingredientId": "ing-vegansk-kjottdeig",
-      "ingredientName": "Vegansk kjøttdeig",
+      "ingredientId": "ing-mvt-plantebasert-middagsdeig",
+      "ingredientName": "Plantebasert middagsdeig",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-678-kcal",
+        "ev-mvt-06-678-kj",
+        "ev-mvt-06-678-g-protein",
+        "ev-mvt-06-678-g-fat",
+        "ev-mvt-06-678-g-carbohydrate",
+        "ev-mvt-06-678-g-fiber",
+        "ev-mvt-06-678-g-sugar",
+        "ev-mvt-06-678-g-saturated-fat",
+        "ev-mvt-06-678-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-lok",
+      "ingredientId": "ing-mvt-lok",
       "ingredientName": "Løk",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-042-kcal",
+        "ev-mvt-06-042-kj",
+        "ev-mvt-06-042-g-protein",
+        "ev-mvt-06-042-g-fat",
+        "ev-mvt-06-042-g-carbohydrate",
+        "ev-mvt-06-042-g-fiber",
+        "ev-mvt-06-042-g-sugar",
+        "ev-mvt-06-042-g-saturated-fat",
+        "ev-mvt-06-042-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-hvitloksfedd",
+      "ingredientId": "ing-mvt-hvitlok",
       "ingredientName": "Hvitløk",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-038-kcal",
+        "ev-mvt-06-038-kj",
+        "ev-mvt-06-038-g-protein",
+        "ev-mvt-06-038-g-fat",
+        "ev-mvt-06-038-g-carbohydrate",
+        "ev-mvt-06-038-g-fiber",
+        "ev-mvt-06-038-g-sugar",
+        "ev-mvt-06-038-g-saturated-fat",
+        "ev-mvt-06-038-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
       "ingredientId": "ing-mvt-gulrot",
@@ -45,28 +75,58 @@
       "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-hermetiske-tomater",
+      "ingredientId": "ing-mvt-hermetiske-tomater",
       "ingredientName": "Hermetiske tomater",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-070-kcal",
+        "ev-mvt-06-070-kj",
+        "ev-mvt-06-070-g-protein",
+        "ev-mvt-06-070-g-fat",
+        "ev-mvt-06-070-g-carbohydrate",
+        "ev-mvt-06-070-g-fiber",
+        "ev-mvt-06-070-g-sugar",
+        "ev-mvt-06-070-g-saturated-fat",
+        "ev-mvt-06-070-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-tomatpure",
+      "ingredientId": "ing-mvt-tomatpure",
       "ingredientName": "Tomatpuré",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-080-kcal",
+        "ev-mvt-06-080-kj",
+        "ev-mvt-06-080-g-protein",
+        "ev-mvt-06-080-g-fat",
+        "ev-mvt-06-080-g-carbohydrate",
+        "ev-mvt-06-080-g-fiber",
+        "ev-mvt-06-080-g-sugar",
+        "ev-mvt-06-080-g-saturated-fat",
+        "ev-mvt-06-080-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-misopaste",
-      "ingredientName": "Misopaste",
+      "ingredientId": "ing-mvt-miso",
+      "ingredientName": "Miso",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-10-138-kcal",
+        "ev-mvt-10-138-kj",
+        "ev-mvt-10-138-g-protein",
+        "ev-mvt-10-138-g-fat",
+        "ev-mvt-10-138-g-carbohydrate",
+        "ev-mvt-10-138-g-fiber",
+        "ev-mvt-10-138-g-sugar",
+        "ev-mvt-10-138-g-saturated-fat",
+        "ev-mvt-10-138-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
       "ingredientId": "ing-vann",
@@ -77,94 +137,204 @@
       "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
     },
     {
-      "ingredientId": "ing-basilikum",
+      "ingredientId": "ing-mvt-basilikum",
       "ingredientName": "Basilikum",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-111-kcal",
+        "ev-mvt-06-111-kj",
+        "ev-mvt-06-111-g-protein",
+        "ev-mvt-06-111-g-fat",
+        "ev-mvt-06-111-g-carbohydrate",
+        "ev-mvt-06-111-g-fiber",
+        "ev-mvt-06-111-g-sugar",
+        "ev-mvt-06-111-g-saturated-fat",
+        "ev-mvt-06-111-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-salt",
+      "ingredientId": "ing-mvt-salt",
       "ingredientName": "Salt",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-12-022-kcal",
+        "ev-mvt-12-022-kj",
+        "ev-mvt-12-022-g-protein",
+        "ev-mvt-12-022-g-fat",
+        "ev-mvt-12-022-g-carbohydrate",
+        "ev-mvt-12-022-g-fiber",
+        "ev-mvt-12-022-g-sugar",
+        "ev-mvt-12-022-g-saturated-fat",
+        "ev-mvt-12-022-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-pepper",
+      "ingredientId": "ing-mvt-pepper",
       "ingredientName": "Pepper",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-12-111-kcal",
+        "ev-mvt-12-111-kj",
+        "ev-mvt-12-111-g-protein",
+        "ev-mvt-12-111-g-fat",
+        "ev-mvt-12-111-g-carbohydrate",
+        "ev-mvt-12-111-g-fiber",
+        "ev-mvt-12-111-g-sugar",
+        "ev-mvt-12-111-g-saturated-fat",
+        "ev-mvt-12-111-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-olivenolje",
+      "ingredientId": "ing-mvt-olivenolje",
       "ingredientName": "Olivenolje",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-08-019-kcal",
+        "ev-mvt-08-019-kj",
+        "ev-mvt-08-019-g-protein",
+        "ev-mvt-08-019-g-fat",
+        "ev-mvt-08-019-g-carbohydrate",
+        "ev-mvt-08-019-g-fiber",
+        "ev-mvt-08-019-g-sugar",
+        "ev-mvt-08-019-g-saturated-fat",
+        "ev-mvt-08-019-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-smor",
+      "ingredientId": "ing-mvt-smor",
       "ingredientName": "Smør",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-08-005-kcal",
+        "ev-mvt-08-005-kj",
+        "ev-mvt-08-005-g-protein",
+        "ev-mvt-08-005-g-fat",
+        "ev-mvt-08-005-g-carbohydrate",
+        "ev-mvt-08-005-g-fiber",
+        "ev-mvt-08-005-g-sugar",
+        "ev-mvt-08-005-g-saturated-fat",
+        "ev-mvt-08-005-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-hvetemel",
+      "ingredientId": "ing-mvt-hvetemel",
       "ingredientName": "Hvetemel",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-05-010-kcal",
+        "ev-mvt-05-010-kj",
+        "ev-mvt-05-010-g-protein",
+        "ev-mvt-05-010-g-fat",
+        "ev-mvt-05-010-g-carbohydrate",
+        "ev-mvt-05-010-g-fiber",
+        "ev-mvt-05-010-g-sugar",
+        "ev-mvt-05-010-g-saturated-fat",
+        "ev-mvt-05-010-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-melk",
+      "ingredientId": "ing-mvt-melk",
       "ingredientName": "Melk",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-01-291-kcal",
+        "ev-mvt-01-291-kj",
+        "ev-mvt-01-291-g-protein",
+        "ev-mvt-01-291-g-fat",
+        "ev-mvt-01-291-g-carbohydrate",
+        "ev-mvt-01-291-g-fiber",
+        "ev-mvt-01-291-g-sugar",
+        "ev-mvt-01-291-g-saturated-fat",
+        "ev-mvt-01-291-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-revet-parmesan",
+      "ingredientId": "ing-mvt-parmesan",
       "ingredientName": "Parmesan",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-01-200-kcal",
+        "ev-mvt-01-200-kj",
+        "ev-mvt-01-200-g-protein",
+        "ev-mvt-01-200-g-fat",
+        "ev-mvt-01-200-g-carbohydrate",
+        "ev-mvt-01-200-g-fiber",
+        "ev-mvt-01-200-g-sugar",
+        "ev-mvt-01-200-g-saturated-fat",
+        "ev-mvt-01-200-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-muskatnott",
+      "ingredientId": "ing-mvt-muskatnott",
       "ingredientName": "Muskatnøtt",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-161-kcal",
+        "ev-mvt-06-161-kj",
+        "ev-mvt-06-161-g-protein",
+        "ev-mvt-06-161-g-fat",
+        "ev-mvt-06-161-g-carbohydrate",
+        "ev-mvt-06-161-g-fiber",
+        "ev-mvt-06-161-g-sugar",
+        "ev-mvt-06-161-g-saturated-fat",
+        "ev-mvt-06-161-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-lasagneplater",
+      "ingredientId": "ing-mvt-lasagneplater",
       "ingredientName": "Lasagneplater",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-05-016-kcal",
+        "ev-mvt-05-016-kj",
+        "ev-mvt-05-016-g-protein",
+        "ev-mvt-05-016-g-fat",
+        "ev-mvt-05-016-g-carbohydrate",
+        "ev-mvt-05-016-g-fiber",
+        "ev-mvt-05-016-g-sugar",
+        "ev-mvt-05-016-g-saturated-fat",
+        "ev-mvt-05-016-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-revet-ost",
-      "ingredientName": "Revet ost",
+      "ingredientId": "ing-mvt-gulost",
+      "ingredientName": "Gulost",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-01-185-kcal",
+        "ev-mvt-01-185-kj",
+        "ev-mvt-01-185-g-protein",
+        "ev-mvt-01-185-g-fat",
+        "ev-mvt-01-185-g-carbohydrate",
+        "ev-mvt-01-185-g-fiber",
+        "ev-mvt-01-185-g-sugar",
+        "ev-mvt-01-185-g-saturated-fat",
+        "ev-mvt-01-185-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
     }
   ],
-  "coveredCount": 1,
-  "gapCount": 18
+  "coveredCount": 18,
+  "gapCount": 1
 }

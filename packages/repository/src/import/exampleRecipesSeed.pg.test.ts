@@ -22,8 +22,8 @@ const DATABASE_URL = process.env.DATABASE_URL;
 
 const EXPECTED_RECIPES = 3;
 const EXPECTED_RECIPE_LINES = 10; // 3 + 3 + 4
-const EXPECTED_TOTAL_INGREDIENTS = 6; // 5 Matvaretabellen + egg (linjer med motpart kanoniseres)
-const EXPECTED_TOTAL_SNAPSHOTS = 8; // 3 oppskriftskilder + 5 Matvaretabellen
+const EXPECTED_TOTAL_INGREDIENTS = 23; // 22 Matvaretabellen + egg (linjer med motpart kanoniseres)
+const EXPECTED_TOTAL_SNAPSHOTS = 25; // 3 oppskriftskilder + 22 Matvaretabellen
 
 describe.skipIf(!DATABASE_URL)(
   "Eksempeloppskrift-seed mot ephemeral Postgres (Supabase-repositoryer)",

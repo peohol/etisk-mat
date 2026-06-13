@@ -23,9 +23,9 @@ const EXPECTED_UNITS = [
 ].sort();
 
 describe("Matvaretabellen-testimport (admin-review-data)", () => {
-  it("har 5 importerte ingredienser", () => {
-    expect(importSummary.ingredientCount).toBe(5);
-    expect(ingredientReviews).toHaveLength(5);
+  it("har de importerte ingrediensene", () => {
+    expect(importSummary.ingredientCount).toBe(22);
+    expect(ingredientReviews).toHaveLength(22);
   });
 
   it("alle importerte ingredienser er needs_review, ikke published, ikke eksempeldata", () => {

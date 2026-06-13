@@ -268,3 +268,13 @@ ligger i `notes`/`inputHash`/`outputHash`, ikke i typevokabularet.
 - Mapping fra Matvaretabellen-matvarer til egne `Ingredient`-id-er må reviewes.
 - Næringsdata er inputdata, ikke direkte helseskår.
 - Godkjenningen gjelder bare `nutrition`.
+
+## Kontrollert utvidelse 2026-06-13 (ADR 0058)
+
+Snapshoten ble utvidet fra 5 til 22 matvarer ved en ny **kontrollert henting** fra det godkjente
+API-et (`foods.json`/`sources.json`, lastet ned lokalt én gang – ingen runtime-avhengighet), for å
+dekke ingrediensene i den første reelle oppskriftsimporten (lasagne). Lisensen tillater dette
+(«Bruk tillatt med kildeangivelse; mellomlagring tillatt»). De opprinnelige 5 radene er bevart
+byte-identisk (retrievedAt 2026-06-08); de 17 nye har retrievedAt 2026-06-13. Hver matvare er
+håndplukket med begrunnelse i `INGREDIENT_SELECTION`. Fortsatt KUN `nutrition`, fortsatt ikke en
+fullimport.

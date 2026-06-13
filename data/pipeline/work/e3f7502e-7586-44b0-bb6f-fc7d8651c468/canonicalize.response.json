@@ -2,66 +2,53 @@
   "decisions": [
     {
       "recipeIngredientId": "ing-vegansk-kjottdeig",
-      "decision": "create_new",
-      "proposedNameNb": "Vegansk kjøttdeig",
-      "categories": ["annet"],
-      "aliasesToAdd": ["plantebasert kjøttdeig", "vegetarisk kjøttdeig"],
-      "mergeConfidence": 0.9,
-      "mergeReason": "Plantebasert kjøttdeigerstatning; ingen kandidat i korpuset dekker den. Kategorisert som annet (ikke kjøtt) siden produktet er vegansk."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-plantebasert-middagsdeig",
+      "mergeConfidence": 0.82,
+      "mergeReason": "Vegansk kjøttdeig ≈ Matvaretabellens plantebaserte middagsdeig av soyaprotein (nærmeste generiske basisvare).",
+      "reviewFlags": ["produktvariant: merke/sammensetning uspesifisert i kilden"]
     },
     {
       "recipeIngredientId": "ing-lok",
-      "decision": "create_new",
-      "proposedNameNb": "Løk",
-      "categories": ["grønnsak"],
-      "aliasesToAdd": ["gul løk"],
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
       "mergeConfidence": 0.95,
-      "mergeReason": "Vanlig gul løk; finnes ikke i korpuset."
+      "mergeReason": "Vanlig gul løk = Matvaretabellens rå løk."
     },
     {
       "recipeIngredientId": "ing-hvitloksfedd",
-      "decision": "create_new",
-      "proposedNameNb": "Hvitløk",
-      "categories": ["grønnsak"],
-      "aliasesToAdd": ["hvitløksfedd", "fedd hvitløk"],
-      "stateNormalization": "fedd",
-      "mergeConfidence": 0.9,
-      "mergeReason": "Råvaren er hvitløk; kilden angir mengden i fedd (bevart som alias/tilstand). Ingen kandidat i korpuset."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Hvitløksfedd = Matvaretabellens rå hvitløk (fedd er mengdeangivelse, ikke egen vare)."
     },
     {
-      "recipeIngredientId": "ing-gulrot",
+      "recipeIngredientId": "ing-mvt-gulrot",
       "decision": "match_existing",
       "canonicalIngredientId": "ing-mvt-gulrot",
-      "mergeConfidence": 0.97,
-      "mergeReason": "Samme råvare som Matvaretabellens Gulrot (rå gulrot, revet i oppskriften)."
+      "mergeConfidence": 0.99,
+      "mergeReason": "Allerede kanonisert til Matvaretabellens gulrot."
     },
     {
       "recipeIngredientId": "ing-hermetiske-tomater",
-      "decision": "create_new",
-      "proposedNameNb": "Hermetiske tomater",
-      "categories": ["grønnsak"],
-      "aliasesToAdd": ["hakkede tomater", "tomater på boks"],
-      "stateNormalization": "hermetisert",
-      "mergeConfidence": 0.9,
-      "mergeReason": "Hermetisert tomat er ernæringsmessig og funksjonelt forskjellig fra rå tomat; egen ingrediens. Ingen kandidat i korpuset."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hermetiske-tomater",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Hermetiske tomater = Matvaretabellens hermetiske tomat."
     },
     {
       "recipeIngredientId": "ing-tomatpure",
-      "decision": "create_new",
-      "proposedNameNb": "Tomatpuré",
-      "categories": ["grønnsak"],
-      "aliasesToAdd": ["tomatpure"],
-      "mergeConfidence": 0.9,
-      "mergeReason": "Konsentrert tomatprodukt, skilles fra både rå og hermetisert tomat. Ingen kandidat i korpuset."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomatpure",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Tomatpuré = Matvaretabellens tomatpuré."
     },
     {
       "recipeIngredientId": "ing-misopaste",
-      "decision": "create_new",
-      "proposedNameNb": "Misopaste",
-      "categories": ["annet"],
-      "aliasesToAdd": ["miso"],
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-miso",
       "mergeConfidence": 0.9,
-      "mergeReason": "Fermentert soyapaste brukt som smaksgiver; ingen kandidat i korpuset."
+      "mergeReason": "Misopaste = Matvaretabellens fermenterte soyabønnepasta (miso)."
     },
     {
       "recipeIngredientId": "ing-vann",
@@ -69,106 +56,85 @@
       "proposedNameNb": "Vann",
       "categories": ["annet"],
       "mergeConfidence": 0.95,
-      "mergeReason": "Vann fra springen; finnes ikke i korpuset."
+      "mergeReason": "Springvann; Matvaretabellen har ingen oppføring med fullt næringssett (vann er per definisjon energi-/næringsfritt)."
     },
     {
       "recipeIngredientId": "ing-basilikum",
-      "decision": "create_new",
-      "proposedNameNb": "Basilikum",
-      "categories": ["krydder_urter"],
-      "aliasesToAdd": ["fersk basilikum"],
-      "mergeConfidence": 0.95,
-      "mergeReason": "Urt; ingen kandidat i korpuset."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-basilikum",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Basilikum = Matvaretabellens ferske rå basilikum."
     },
     {
       "recipeIngredientId": "ing-salt",
-      "decision": "create_new",
-      "proposedNameNb": "Salt",
-      "categories": ["krydder_urter"],
-      "aliasesToAdd": ["bordsalt"],
-      "mergeConfidence": 0.95,
-      "mergeReason": "Vanlig salt; ingen kandidat i korpuset."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Salt = Matvaretabellens bordsalt."
     },
     {
       "recipeIngredientId": "ing-pepper",
-      "decision": "create_new",
-      "proposedNameNb": "Pepper",
-      "categories": ["krydder_urter"],
-      "aliasesToAdd": ["sort pepper", "kvernet pepper"],
-      "mergeConfidence": 0.9,
-      "mergeReason": "Krydder; ingen kandidat i korpuset."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Pepper = Matvaretabellens sorte pepper."
     },
     {
       "recipeIngredientId": "ing-olivenolje",
-      "decision": "create_new",
-      "proposedNameNb": "Olivenolje",
-      "categories": ["fett_olje"],
-      "mergeConfidence": 0.95,
-      "mergeReason": "Egen oljetype; skilles fra rapsolje i korpuset (annen råvare og fettsyreprofil)."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Olivenolje = Matvaretabellens olivenolje."
     },
     {
       "recipeIngredientId": "ing-smor",
-      "decision": "create_new",
-      "proposedNameNb": "Smør",
-      "categories": ["meieri"],
-      "mergeConfidence": 0.95,
-      "mergeReason": "Meierifett; kategorisert som meieri (opprinnelsen er relevant for senere velferds-/etikkvurdering). Ingen kandidat i korpuset."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-smor",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Smør = Matvaretabellens smør."
     },
     {
       "recipeIngredientId": "ing-hvetemel",
-      "decision": "create_new",
-      "proposedNameNb": "Hvetemel",
-      "categories": ["korn"],
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvetemel",
       "mergeConfidence": 0.95,
-      "mergeReason": "Malt hvete; ingen kandidat i korpuset."
+      "mergeReason": "Hvetemel = Matvaretabellens siktede hvetemel."
     },
     {
       "recipeIngredientId": "ing-melk",
-      "decision": "create_new",
-      "proposedNameNb": "Melk",
-      "categories": ["meieri"],
-      "aliasesToAdd": ["helmelk", "lettmelk"],
-      "mergeConfidence": 0.9,
-      "mergeReason": "Kumelk (fettprosent uspesifisert i kilden); ingen kandidat i korpuset."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-melk",
+      "mergeConfidence": 0.92,
+      "mergeReason": "Melk = Matvaretabellens uspesifiserte melk."
     },
     {
       "recipeIngredientId": "ing-revet-parmesan",
-      "decision": "create_new",
-      "proposedNameNb": "Parmesan",
-      "categories": ["meieri"],
-      "aliasesToAdd": ["parmesanost", "parmigiano reggiano"],
-      "stateNormalization": "revet",
-      "mergeConfidence": 0.9,
-      "mergeReason": "Fast modnet ost; rivingen er tilberedningstilstand, ikke egen råvare. Ingen kandidat i korpuset."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-parmesan",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Revet parmesan = Matvaretabellens parmesan (riving er tilberedningstilstand)."
     },
     {
       "recipeIngredientId": "ing-muskatnott",
-      "decision": "create_new",
-      "proposedNameNb": "Muskatnøtt",
-      "categories": ["krydder_urter"],
-      "aliasesToAdd": ["muskat"],
-      "stateNormalization": "revet",
-      "mergeConfidence": 0.9,
-      "mergeReason": "Krydder (frø brukt som krydder, ikke nøtt i matallergi-forstand); ingen kandidat i korpuset."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-muskatnott",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Muskatnøtt = Matvaretabellens malte muskat."
     },
     {
       "recipeIngredientId": "ing-lasagneplater",
-      "decision": "create_new",
-      "proposedNameNb": "Lasagneplater",
-      "categories": ["korn"],
-      "aliasesToAdd": ["lasagnepasta"],
-      "mergeConfidence": 0.9,
-      "mergeReason": "Tørr pasta av hvete; ingen kandidat i korpuset."
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lasagneplater",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Lasagneplater = Matvaretabellens naturelle tørre pasta (generisk hvetepasta som ernæringsproxy).",
+      "reviewFlags": ["ernæringsproxy: generisk tørr pasta for lasagneplate"]
     },
     {
       "recipeIngredientId": "ing-revet-ost",
-      "decision": "create_new",
-      "proposedNameNb": "Revet ost",
-      "categories": ["meieri"],
-      "aliasesToAdd": ["gratineringsost"],
-      "stateNormalization": "revet",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gulost",
       "mergeConfidence": 0.85,
-      "mergeReason": "Generisk revet gulost til gratinering; kilden spesifiserer ikke osttype. Skilles fra parmesan (egen linje i oppskriften).",
+      "mergeReason": "Revet ost (uspesifisert) = Matvaretabellens uspesifiserte gulost (generisk gratineringsost).",
       "reviewFlags": ["uspesifisert osttype i kilden"]
     }
   ]

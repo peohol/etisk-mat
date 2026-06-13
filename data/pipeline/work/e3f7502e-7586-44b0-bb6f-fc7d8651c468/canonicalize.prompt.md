@@ -32,7 +32,7 @@ under (samme recipeIngredientId, ingen utelatt, ingen ekstra). Hver avgjørelse 
 - ing-vegansk-kjottdeig — kildelinjer: «1 pakke vegansk kjøttdeig»
 - ing-lok — kildelinjer: «1 løk»
 - ing-hvitloksfedd — kildelinjer: «2 hvitløksfedd»
-- ing-gulrot — kildelinjer: «1 gulrot»
+- ing-mvt-gulrot — kildelinjer: «1 gulrot»
 - ing-hermetiske-tomater — kildelinjer: «400 g hermetiske tomater»
 - ing-tomatpure — kildelinjer: «2 ss tomatpuré»
 - ing-misopaste — kildelinjer: «4 ss misopaste»
@@ -55,3 +55,20 @@ under (samme recipeIngredientId, ingen utelatt, ingen ekstra). Hver avgjørelse 
 - ing-mvt-rode-linser: Røde linser
 - ing-mvt-tofu: Tofu
 - ing-mvt-rapsolje: Rapsolje
+- ing-mvt-lok: Løk
+- ing-mvt-hvitlok: Hvitløk
+- ing-mvt-hermetiske-tomater: Hermetiske tomater
+- ing-mvt-tomatpure: Tomatpuré
+- ing-mvt-basilikum: Basilikum
+- ing-mvt-salt: Salt
+- ing-mvt-pepper: Pepper
+- ing-mvt-olivenolje: Olivenolje
+- ing-mvt-smor: Smør
+- ing-mvt-hvetemel: Hvetemel
+- ing-mvt-melk: Melk
+- ing-mvt-parmesan: Parmesan
+- ing-mvt-muskatnott: Muskatnøtt
+- ing-mvt-lasagneplater: Lasagneplater
+- ing-mvt-gulost: Gulost
+- ing-mvt-plantebasert-middagsdeig: Plantebasert middagsdeig
+- ing-mvt-miso: Miso

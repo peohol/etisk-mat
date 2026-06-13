@@ -50,17 +50,17 @@ async function makeRepos(options: { seedSource?: boolean } = {}) {
 }
 
 describe("persistMatvaretabellenImport (in-memory)", () => {
-  it("skriver alle 5 ingredienser, alle EvidenceItem og alle AttributeProvenance", async () => {
+  it("skriver alle ingredienser, alle EvidenceItem og alle AttributeProvenance", async () => {
     const repos = await makeRepos();
     const result = await persistMatvaretabellenImport(matvaretabellenImport, repos);
 
     expect(result.errors).toEqual([]);
     expect(result.wrote).toBe(true);
-    expect(result.ingredientCount).toBe(5);
+    expect(result.ingredientCount).toBe(22);
     expect(result.evidenceCount).toBe(matvaretabellenImport.evidence.length);
     expect(result.attributeProvenanceCount).toBe(matvaretabellenImport.attributeProvenance.length);
 
-    expect(await repos.ingredients.list()).toHaveLength(5);
+    expect(await repos.ingredients.list()).toHaveLength(22);
     expect(await repos.evidence.list()).toHaveLength(matvaretabellenImport.evidence.length);
     expect(await repos.attributeProvenance.list()).toHaveLength(matvaretabellenImport.attributeProvenance.length);
 
@@ -101,7 +101,7 @@ describe("persistMatvaretabellenImport (in-memory)", () => {
       expect(phase.updated).toBe(phase.total);
       expect(phase.created).toBe(0);
     }
-    expect(await repos.ingredients.list()).toHaveLength(5);
+    expect(await repos.ingredients.list()).toHaveLength(22);
     expect(await repos.evidence.list()).toHaveLength(matvaretabellenImport.evidence.length);
   });
 

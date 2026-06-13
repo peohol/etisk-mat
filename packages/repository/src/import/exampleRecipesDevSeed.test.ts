@@ -17,8 +17,8 @@ import {
 import type { ExampleRecipesSeedRepositories } from "./exampleRecipesSeed";
 
 const EXPECTED_RECIPES = 3;
-const EXPECTED_TOTAL_INGREDIENTS = 6; // 5 Matvaretabellen + egg (linjer med motpart kanoniseres)
-const EXPECTED_TOTAL_SNAPSHOTS = 8; // 3 oppskriftskilder + 5 Matvaretabellen
+const EXPECTED_TOTAL_INGREDIENTS = 23; // 22 Matvaretabellen + egg (linjer med motpart kanoniseres)
+const EXPECTED_TOTAL_SNAPSHOTS = 25; // 3 oppskriftskilder + 22 Matvaretabellen
 
 /** Et komplett, gyldig write-miljø (peker på et tydelig dev-prosjekt). */
 const WRITE_ENV: DevSeedEnv = {
