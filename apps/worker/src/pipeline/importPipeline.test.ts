@@ -120,6 +120,7 @@ function memoryDeps(options: {
     ingredients: {
       listCanonical: () => Promise.resolve([]),
       saveDraft: () => Promise.resolve(),
+      getById: () => Promise.resolve(undefined),
     },
     evidence: {
       nutritionFor: () => Promise.resolve([]),

@@ -286,6 +286,47 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     expect(wrong.message).toContain("krever «canonicalized»");
   });
 
+  it("score: deterministisk skåring gir en kildebelagt helseskår (ADR 0061)", async () => {
+    // Bruk EKTE Matvaretabellen-bevis (ikke den minimale kcal-fixturen) så helseprofilen fylles.
+    const testIo = { ...io(), nutritionEvidence: undefined };
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+    await putResponse(candidateId, "standardize", VALID_RECIPE);
+    await handleSubmit(candidateId, "standardize", baseDir, testIo);
+    await putResponse(candidateId, "dedup", UNIQUE_DECISION);
+    await handleSubmit(candidateId, "dedup", baseDir, testIo);
+    await putResponse(candidateId, "canonicalize", MATCH_CANONICALIZATION);
+    await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+    await handleSubmit(candidateId, "evidence", baseDir, testIo);
+
+    const scored = await handleSubmit(candidateId, "score", baseDir, testIo);
+    expect(scored.ok).toBe(true);
+    expect(scored.message).toContain("Skåring godkjent");
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("scored");
+
+    const saved = JSON.parse(
+      await readFile(path.join(baseDir, "scores", `${candidateId}.json`), "utf8"),
+    ) as { scores: { dimension: string; value: number; confidence: number; isExampleData: boolean }[] };
+    const health = saved.scores.find((s) => s.dimension === "health");
+    expect(health).toBeDefined();
+    expect(health?.value).toBeGreaterThan(0);
+    // Kildebelagt (Matvaretabellen) – ikke eksempeldata.
+    expect(health?.isExampleData).toBe(false);
+  });
+
+  it("score: feil status avvises med veiledning", async () => {
+    const testIo = io();
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    const wrong = await handleSubmit(candidateId, "score", baseDir, testIo);
+    expect(wrong.ok).toBe(false);
+    expect(wrong.message).toContain("krever «evidence_gathered»");
+  });
+
   it("canonicalize: create_new skriver ingrediens-utkast og beholder id-en", async () => {
     const testIo = io();
     await putInbox("linsegryte.json", INBOX_ITEM);

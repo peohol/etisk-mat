@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
@@ -6,6 +7,7 @@ import {
   RecipeCandidate,
   RecipeEvidenceGatheringResult,
   RejectedCandidate,
+  Score,
   type EvidenceItem,
   type ProvenanceRun,
   type SourceRecord,
@@ -39,6 +41,7 @@ export const PIPELINE_SUBDIRS = [
   "recipes",
   "ingredients",
   "evidence",
+  "scores",
 ] as const;
 
 /** Maks antall sammenligningskandidater dedup-agenten får (lite korpus lenge; revurderes senere). */
@@ -124,6 +127,12 @@ export async function saveEvidenceReport(
   await writeJson(path.join(baseDir, "evidence", `${candidateId}.json`), result);
 }
 
+/** Lagrer skåringssteget (ADR 0061): rettens skårer, nøklet på kandidat-id. */
+export async function saveScores(baseDir: string, candidateId: string, scores: Score[]): Promise<void> {
+  for (const score of scores) validateOrThrow(Score, score, "Score");
+  await writeJson(path.join(baseDir, "scores", `${candidateId}.json`), { candidateId, scores });
+}
+
 export async function listImportedRecipes(baseDir: string): Promise<ImportedRecipeFile[]> {
   const files = await listJsonFiles(path.join(baseDir, "recipes"));
   const imported: ImportedRecipeFile[] = [];
@@ -201,6 +210,14 @@ export function createFilePipelineStores(
       saveDraft: async (ingredient) => {
         const validated = validateOrThrow(Ingredient, ingredient, "Ingredient");
         await writeJson(path.join(baseDir, "ingredients", `${validated.id}.json`), validated);
+      },
+      getById: async (ingredientId): Promise<Ingredient | undefined> => {
+        // Plattformkorpus (Matvaretabellen-importen, med tetthet/gram-per-stykk) først, så utkast.
+        const fromImport = matvaretabellenImport.ingredients.find((i) => i.id === ingredientId);
+        if (fromImport) return fromImport;
+        const draftPath = path.join(baseDir, "ingredients", `${ingredientId}.json`);
+        if (!existsSync(draftPath)) return undefined;
+        return validateOrThrow(Ingredient, await readJson(draftPath), "Ingredient");
       },
     },
     evidence: {
