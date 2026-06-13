@@ -124,6 +124,7 @@ function memoryDeps(options: {
     },
     evidence: {
       nutritionFor: () => Promise.resolve([]),
+      environmentFor: () => Promise.resolve([]),
     },
     sourceRecords: options.sourceRecords ?? [TEST_SOURCE_RECORD],
     now: fixedNow,

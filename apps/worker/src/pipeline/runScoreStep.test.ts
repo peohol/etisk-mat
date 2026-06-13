@@ -78,7 +78,10 @@ function stores(
       saveDraft: () => Promise.resolve(),
       getById: (id) => Promise.resolve(id === ingredient.id ? ingredient : undefined),
     },
-    evidence: { nutritionFor: (id) => Promise.resolve(id === ingredient.id ? evidence : []) },
+    evidence: {
+      nutritionFor: (id) => Promise.resolve(id === ingredient.id ? evidence.filter((e) => e.dimension === "health") : []),
+      environmentFor: (id) => Promise.resolve(id === ingredient.id ? evidence.filter((e) => e.dimension === "environment") : []),
+    },
     now: () => new Date(TS),
     createId: () => `run-${(idCounter += 1)}`,
   };
@@ -128,6 +131,17 @@ describe("runScoreStep", () => {
     expect(saved.candidates.map((c) => c.status)).toEqual(["scored", "rejected"]);
     expect(saved.rejected[0]?.reason).toBe("ethics_below_threshold");
     expect(saved.rejected[0]?.formulaVersion).toBeDefined();
+  });
+
+  it("miljøbevis (environmentFor) gir miljø- og etikkskår, ikke bare helse (ADR 0069)", async () => {
+    const { ingredient, evidence } = badIngredient(); // har både health- og environment-bevis
+    const saved = { candidates: [] as RecipeCandidate[], rejected: [] as RejectedCandidate[] };
+    const result = await runScoreStep(candidate(), recipe(), stores(ingredient, evidence, saved));
+    // Miljøskåren beregnes nå fordi environmentFor mater inn miljøbevis (per_kg).
+    expect(result.data?.result.environment).not.toBeNull();
+    expect(result.data?.result.environment?.confidence ?? 0).toBeGreaterThan(0);
+    // Etikk beregnes fra helse + miljø.
+    expect(result.data?.result.ethics).not.toBeNull();
   });
 
   it("normal sak avanserer evidence_gathered → scored", async () => {

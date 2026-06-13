@@ -19,6 +19,7 @@ import {
 import { validateOrThrow } from "@etisk-mat/validation";
 import type { CanonicalIngredientCandidate, RecipeDedupExistingRecipe } from "@etisk-mat/prompts";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { pipelineEnvironmentEvidenceByIngredientId } from "@etisk-mat/impact";
 import type { PipelineStores } from "./steps";
 
 /**
@@ -300,6 +301,8 @@ export interface FilePipelineStoreOptions {
   canonicalIngredients?: CanonicalIngredientCandidate[];
   /** Ernæringsbevis-overstyring for tester. Default: Matvaretabellen-importens EvidenceItem-er. */
   nutritionEvidence?: EvidenceItem[];
+  /** Miljøbevis-overstyring for tester. Default: @etisk-mat/impact (P&N/AGRIBALYSE/DeDuCE). */
+  environmentEvidence?: EvidenceItem[];
   now?: () => Date;
   createId?: () => string;
 }
@@ -376,6 +379,19 @@ export function createFilePipelineStores(
             item.subjectId === ingredientId &&
             item.dimension === "health",
         );
+      },
+      // Miljøbevis (environment) fra de godkjente, strukturerte kildene i @etisk-mat/impact
+      // (Poore & Nemecek + AGRIBALYSE + DeDuCE), nøklet på Matvaretabellen-ids (ADR 0069).
+      environmentFor: async (ingredientId): Promise<EvidenceItem[]> => {
+        if (options.environmentEvidence) {
+          return options.environmentEvidence.filter(
+            (item) =>
+              item.subjectType === "ingredient" &&
+              item.subjectId === ingredientId &&
+              item.dimension === "environment",
+          );
+        }
+        return [...(pipelineEnvironmentEvidenceByIngredientId.get(ingredientId) ?? [])];
       },
     },
     corpus: {

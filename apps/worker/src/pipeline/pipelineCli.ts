@@ -116,6 +116,8 @@ interface CliIo {
   canonicalIngredients?: CanonicalIngredientCandidate[];
   /** Ernæringsbevis-overstyring for tester. Default: Matvaretabellen-importens EvidenceItem-er. */
   nutritionEvidence?: EvidenceItem[];
+  /** Miljøbevis-overstyring for tester. Default: @etisk-mat/impact (P&N/AGRIBALYSE/DeDuCE). */
+  environmentEvidence?: EvidenceItem[];
 }
 
 function workDir(baseDir: string, candidateId: string): string {
@@ -405,6 +407,7 @@ export async function handleSubmit(
     sourceRecords: io.sourceRecords,
     canonicalIngredients: io.canonicalIngredients,
     nutritionEvidence: io.nutritionEvidence,
+    environmentEvidence: io.environmentEvidence,
   });
 
   // Deterministisk steg (ADR 0057): ingen svar-fil – kjør beleggingen direkte mot godkjente,
