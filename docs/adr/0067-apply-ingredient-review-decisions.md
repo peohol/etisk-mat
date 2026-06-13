@@ -40,6 +40,16 @@ skrivingen. Beslutningskilden er injiserbar, så jobben kan testes ende-til-ende
 Beslutninger for id-er som ikke lenger er aktive utkast (allerede anvendt/fjernet) hoppes over, så
 jobben er idempotent.
 
+### 3b. Anvendte vedtak KONSUMERES
+
+Når et `matched_existing`/`rejected`-vedtak anvendes, slettes utkastet – og da SLETTES også vedtaks-
+raden i Supabase. Grunn: `create_new` gjenbruker deterministiske id-er (`ing-<slug>`), så en senere
+oppskrift kan lage et NYTT utkast med samme id. Lot vi det gamle vedtaket ligge, ville det nye utkastet
+arvet det og blitt auto-slått-sammen/-avvist uten ny review (Codex P2, PR #161). Konsumering gjør
+operasjonen one-shot: et gjenbrukt id starter på nytt i køen. `approved_new` beholdes (det holder det
+fortsatt eksisterende utkastet ute av køen). En audit-logg / `appliedAt`-markør kan erstatte sletting
+senere hvis vi vil bevare historikk.
+
 ### 4. Match-mål = det kanoniske korpuset
 
 Gyldige sammenslåingsmål er Matvaretabellen-importen – nøyaktig samme liste som admin-UI-et tilbyr i

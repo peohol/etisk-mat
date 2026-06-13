@@ -27,19 +27,31 @@ export interface ApplyReviewsResult {
   message: string;
 }
 
+/** Minimal port mot review-beslutningene: liste + KONSUMER (slett) en anvendt beslutning. */
+export interface ReviewDecisionsPort {
+  list(): Promise<IngredientReviewDecision[]>;
+  deleteByIngredient(ingredientId: string): Promise<boolean>;
+}
+
 export interface ApplyReviewsOptions {
   /** Vis planen uten å endre noe. */
   dryRun?: boolean;
-  /** Overstyrbar kilde for beslutninger (test). Default: Supabase via service-role. */
-  loadDecisions?: () => Promise<IngredientReviewDecision[]>;
+  /** Overstyrbar beslutningskilde (test). Default: Supabase via service-role. */
+  decisions?: ReviewDecisionsPort;
 }
 
-async function loadDecisionsFromSupabase(): Promise<IngredientReviewDecision[]> {
-  const client = createSupabaseServerClient(); // kaster hvis SUPABASE_URL/SERVICE_ROLE_KEY mangler
-  return SupabaseIngredientReviewDecisionRepository.fromSupabaseClient(client).list();
+/** Default-port: SupabaseIngredientReviewDecisionRepository (kobles til lat, kun ved bruk). */
+function supabaseDecisionsPort(): ReviewDecisionsPort {
+  let repo: SupabaseIngredientReviewDecisionRepository | undefined;
+  const get = (): SupabaseIngredientReviewDecisionRepository =>
+    (repo ??= SupabaseIngredientReviewDecisionRepository.fromSupabaseClient(createSupabaseServerClient()));
+  return {
+    list: () => get().list(),
+    deleteByIngredient: (id) => get().deleteByIngredient(id),
+  };
 }
 
-function formatPlan(plan: ReviewApplicationPlan, dryRun: boolean): string {
+function formatPlan(plan: ReviewApplicationPlan, dryRun: boolean, consumed = 0): string {
   const lines = [
     dryRun ? "TØRRKJØRING – ingenting er endret:" : "Review-beslutninger anvendt:",
     `  Godkjent som ny: ${plan.approvedIds.length}`,
@@ -47,6 +59,7 @@ function formatPlan(plan: ReviewApplicationPlan, dryRun: boolean): string {
     `  Avvist: ${plan.rejectedIds.length}${plan.rejectedIds.length ? ` (${plan.rejectedIds.join(", ")})` : ""}`,
     `  Utkast fjernet: ${plan.removeDraftIds.length}`,
     `  Oppskrifter pekt om: ${plan.recipeRemap.length}${plan.recipeRemap.length ? ` (${plan.recipeRemap.map((r) => r.recipeId).join(", ")})` : ""}`,
+    ...(dryRun ? [] : [`  Beslutninger konsumert: ${consumed}`]),
   ];
   if (plan.skipped.length > 0) {
     lines.push("  Hoppet over:");
@@ -70,9 +83,10 @@ export async function handleApplyReviews(
 ): Promise<ApplyReviewsResult> {
   await ensurePipelineDirs(baseDir);
 
+  const port = options.decisions ?? supabaseDecisionsPort();
   let decisions: IngredientReviewDecision[];
   try {
-    decisions = await (options.loadDecisions ?? loadDecisionsFromSupabase)();
+    decisions = await port.list();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return {
@@ -119,9 +133,16 @@ export async function handleApplyReviews(
     );
     await updateImportedRecipe(baseDir, updated);
   }
+
+  // KONSUMER de anvendte vedtakene (sammenslått + avvist) og slett utkastene. Utkastet er borte, så
+  // vedtaket er brukt opp; å la raden ligge ville latt en fremtidig draft med SAMME deterministiske
+  // id (canonicalize gjenbruker `ing-<slug>`) arve et gammelt vedtak og bli auto-slettet/-flyttet
+  // uten ny review (Codex P2, PR #161). approved_new beholdes (holder utkastet ute av køen).
+  let consumed = 0;
   for (const draftId of plan.removeDraftIds) {
+    if (await port.deleteByIngredient(draftId)) consumed += 1;
     await deleteIngredientDraft(baseDir, draftId);
   }
 
-  return { ok: true, message: formatPlan(plan, false) };
+  return { ok: true, message: formatPlan(plan, false, consumed) };
 }
