@@ -19,6 +19,7 @@ export * from "./recipeCandidate";
 export * from "./candidateFingerprint";
 export * from "./recipeDedup";
 export * from "./gatheredEvidence";
+export * from "./recipeEvidenceGathering";
 export * from "./recipeRating";
 export * from "./userRating";
 export * from "./ingredientPreferences";

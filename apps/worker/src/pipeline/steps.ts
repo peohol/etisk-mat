@@ -1,14 +1,16 @@
 import {
   Ingredient,
+  ProvenanceRun,
   Recipe,
   RecipeCandidate,
+  RecipeEvidenceGatheringResult,
   RejectedCandidate,
   Slug,
   canTransitionCandidate,
   normalizeSourceUrlKey,
   normalizeTitleKey,
+  type EvidenceItem,
   type ExtractedRecipe,
-  type ProvenanceRun,
   type RecipeCandidateStatus,
   type RecipeCanonicalizationResult,
   type RecipeDedupDecision,
@@ -16,7 +18,7 @@ import {
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import type { CanonicalIngredientCandidate, RecipeDedupExistingRecipe } from "@etisk-mat/prompts";
-import type { ModelClient } from "@etisk-mat/agents";
+import { contentHash, type ModelClient } from "@etisk-mat/agents";
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
 import { canonicalizeRecipeIngredients } from "../workflows/canonicalizeRecipeIngredients";
 import { dedupRecipe } from "../workflows/dedupRecipe";
@@ -63,12 +65,24 @@ export interface IngredientStorePort {
   saveDraft(ingredient: Ingredient): Promise<void>;
 }
 
+/** Port mot godkjent ernæringsbevis (fagagent-steget, ADR 0057). */
+export interface EvidenceStorePort {
+  /**
+   * Deterministisk ernæringsbevis (dimensjon health, per_100g) for en kanonisk ingrediens, fra
+   * godkjente, strukturerte kilder (v1: Matvaretabellen-snapshoten). Tom liste = ingen dekning.
+   * Strukturerte kilder belegges deterministisk – ingen KI – fordi det gir sterkere garanti enn
+   * en agent som leser en tabell (ADR 0052 steg 10 / ADR 0057).
+   */
+  nutritionFor(ingredientId: string): Promise<EvidenceItem[]>;
+}
+
 /** Portene + injiserbar klokke/id-generator (modellklienten holdes utenfor – den er per steg). */
 export interface PipelineStores {
   candidates: CandidateStorePort;
   rejected: RejectedCandidateStorePort;
   corpus: CorpusPort;
   ingredients: IngredientStorePort;
+  evidence: EvidenceStorePort;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
    *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
   sourceRecords?: SourceRecord[];
@@ -631,4 +645,129 @@ export async function runCanonicalizeStep(
     outcome: "advanced",
     data: { recipe: updatedRecipe, result: canonicalization.data },
   };
+}
+
+/** Distinkte ingrediens-id-er i en oppskrift, i første-forekomst-rekkefølge (navn fra første treff). */
+function distinctRecipeIngredients(
+  recipe: Pick<Recipe, "ingredients">,
+): { ingredientId: string }[] {
+  const seen = new Set<string>();
+  const result: { ingredientId: string }[] = [];
+  for (const line of recipe.ingredients) {
+    if (seen.has(line.ingredientId)) continue;
+    seen.add(line.ingredientId);
+    result.push({ ingredientId: line.ingredientId });
+  }
+  return result;
+}
+
+/**
+ * Steg 9: fagagent-/bevisinnsamling (ADR 0052 steg 9 / ADR 0057) – canonicalized →
+ * evidence_gathered. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
+ * beleggingen er DETERMINISTISK (ingen modellkjøring): hver ingrediens slås opp mot godkjent
+ * ernæringsbevis, og resultatet er en dekningsrapport som gjør hullene eksplisitte. Ingen
+ * påstand uten kilde – udekkede ingredienser får tom evidens og rapporteres som hull.
+ *
+ * (Den KI-baserte fagagenten `gatherEvidence` er reservert USTRUKTURERTE kilder – f.eks. en
+ * miljø-/velferdsrapport som må leses – og aktiveres når slike kildeutdrag finnes. I dag har vi
+ * kun den strukturerte Matvaretabellen-kilden, så steget er rent deterministisk.)
+ */
+export async function runGatherEvidenceStep(
+  candidate: RecipeCandidate,
+  recipe: Pick<Recipe, "id" | "ingredients">,
+  stores: PipelineStores,
+): Promise<StepResult<RecipeEvidenceGatheringResult>> {
+  const startedAt = nowOf(stores)().toISOString();
+  const ingredients = distinctRecipeIngredients(recipe);
+  // Lesbare navn fra korpuset (Matvaretabellen + pipeline-utkast) – faller tilbake på id-en.
+  const nameById = new Map(
+    (await stores.ingredients.listCanonical()).map((entry) => [entry.id, entry.canonicalName]),
+  );
+
+  const coverage: RecipeEvidenceGatheringResult["coverage"] = [];
+  const gatheredEvidenceIds: string[] = [];
+  const sourceRecordIds = new Set<string>();
+  for (const { ingredientId } of ingredients) {
+    const ingredientName = nameById.get(ingredientId) ?? ingredientId;
+    const evidence = await stores.evidence.nutritionFor(ingredientId);
+    if (evidence.length > 0) {
+      const evidenceIds = evidence.map((item) => item.id);
+      gatheredEvidenceIds.push(...evidenceIds);
+      // Registrer ALLE kilder bak beviset (ikke bare den første), så run-/rapport-provenance er
+      // komplett ved blandede kilder (Codex-review, PR #151).
+      const ingredientSourceIds = [
+        ...new Set(evidence.map((item) => item.source.sourceRecordId).filter((id): id is string => Boolean(id))),
+      ];
+      for (const id of ingredientSourceIds) sourceRecordIds.add(id);
+      coverage.push({
+        ingredientId,
+        ingredientName,
+        dimension: "health",
+        covered: true,
+        evidenceIds,
+        ...(ingredientSourceIds[0] ? { sourceRecordId: ingredientSourceIds[0] } : {}),
+      });
+    } else {
+      coverage.push({
+        ingredientId,
+        ingredientName,
+        dimension: "health",
+        covered: false,
+        evidenceIds: [],
+        note: "Ingen godkjent ernæringskilde dekker ingrediensen ennå.",
+      });
+    }
+  }
+
+  const coveredCount = coverage.filter((entry) => entry.covered).length;
+  const result = validateOrThrow(
+    RecipeEvidenceGatheringResult,
+    {
+      recipeId: recipe.id,
+      dimension: "health",
+      coverage,
+      coveredCount,
+      gapCount: coverage.length - coveredCount,
+    },
+    "RecipeEvidenceGatheringResult",
+  );
+
+  // Deterministisk ProvenanceRun (ingen modell): inn-/ut-hash gjør kjøringen reproduserbar.
+  const completedAt = nowOf(stores)().toISOString();
+  const outputHash = contentHash(JSON.stringify(result));
+  const run = validateOrThrow(
+    ProvenanceRun,
+    {
+      id: createIdOf(stores)(),
+      runType: "source_import",
+      status: "succeeded",
+      createdBy: "system",
+      startedAt,
+      completedAt,
+      inputHash: contentHash(JSON.stringify(ingredients)),
+      outputHash,
+      sourceIds: [...sourceRecordIds],
+      evidenceIds: gatheredEvidenceIds,
+      steps: [
+        {
+          id: createIdOf(stores)(),
+          stepType: "validation",
+          status: "succeeded",
+          startedAt,
+          completedAt,
+          errors: [],
+        },
+      ],
+      notes: `Deterministisk ernæringsbevis (health): ${coveredCount}/${coverage.length} ingredienser dekket.`,
+    },
+    "ProvenanceRun",
+  );
+
+  const advanced = await advanceCandidate(
+    candidate,
+    "evidence_gathered",
+    { provenanceRunIds: [...candidate.provenanceRunIds, run.id] },
+    stores,
+  );
+  return { candidate: advanced, run, outcome: "advanced", data: result };
 }

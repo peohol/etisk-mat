@@ -121,6 +121,9 @@ function memoryDeps(options: {
       listCanonical: () => Promise.resolve([]),
       saveDraft: () => Promise.resolve(),
     },
+    evidence: {
+      nutritionFor: () => Promise.resolve([]),
+    },
     sourceRecords: options.sourceRecords ?? [TEST_SOURCE_RECORD],
     now: fixedNow,
     createId: () => `id-${(idCounter += 1)}`,

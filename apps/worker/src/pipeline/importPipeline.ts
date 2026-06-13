@@ -35,6 +35,7 @@ export {
   runCanonicalizeStep,
   runDedupStep,
   runExtractStep,
+  runGatherEvidenceStep,
   runPrefilterStep,
   runStandardizeStep,
   sourceRecordOf,

@@ -13,12 +13,13 @@ går videre. Ingenting her er publisert; publiseringsgaten (ADR 0022) gjelder so
 | `rejected/` | Forkastningsarkivet (`RejectedCandidate`) – kilder her vurderes aldri på nytt. |
 | `recipes/` | Importerte oppskriftsutkast (med kilde-ingredienslinjene, som er dedup-grunnlaget). |
 | `ingredients/` | Ingrediens-utkast opprettet av kanoniseringssteget (`create_new`, ADR 0056) – minimale, beriket av senere steg. |
+| `evidence/` | Dekningsrapport per kandidat fra bevisinnsamlingssteget (ADR 0057): hvilke ingredienser som har ernæringskilde og hvilke som er hull. |
 
 Kommandoer (fra repo-roten):
 
 ```
 pnpm pipeline start --inbox <filnavn>
-pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize>
+pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence>
 pnpm pipeline status
 ```
 

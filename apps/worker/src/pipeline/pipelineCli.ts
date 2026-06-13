@@ -6,6 +6,7 @@ import {
   MIN_MERGE_CONFIDENCE,
   Recipe,
   normalizeTitleKey,
+  type EvidenceItem,
   type SourceRecord,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
@@ -22,6 +23,7 @@ import {
   ensurePipelineDirs,
   listCandidates,
   loadCandidate,
+  saveEvidenceReport,
   saveImportedRecipe,
   saveRun,
 } from "./fileStores";
@@ -31,6 +33,7 @@ import {
   runCanonicalizeStep,
   runDedupStep,
   runExtractStep,
+  runGatherEvidenceStep,
   runPrefilterStep,
   runStandardizeStep,
   sourceRecordOf,
@@ -61,7 +64,10 @@ export const INBOX_ITEM_SCHEMA = z.object({
 });
 export type InboxItem = z.infer<typeof INBOX_ITEM_SCHEMA>;
 
-export type SubmitStep = "extract" | "standardize" | "dedup" | "canonicalize";
+export type SubmitStep = "extract" | "standardize" | "dedup" | "canonicalize" | "evidence";
+
+/** Steg som er DETERMINISTISKE (ingen modell/svar-fil): kjøres rett av CLI-en. */
+const DETERMINISTIC_STEPS: ReadonlySet<SubmitStep> = new Set<SubmitStep>(["evidence"]);
 
 export interface CliResult {
   /** Menneskelesbar oppsummering (skrives til stdout). */
@@ -79,6 +85,8 @@ interface CliIo {
   sourceRecords?: SourceRecord[];
   /** Basis-ingredienskorpus-overstyring for tester. Default: Matvaretabellen-importen. */
   canonicalIngredients?: CanonicalIngredientCandidate[];
+  /** Ernæringsbevis-overstyring for tester. Default: Matvaretabellen-importens EvidenceItem-er. */
+  nutritionEvidence?: EvidenceItem[];
 }
 
 function workDir(baseDir: string, candidateId: string): string {
@@ -176,13 +184,17 @@ function echoClient(responseText: string, modelName: string): ModelClient {
 }
 
 function nextInstruction(baseDir: string, candidateId: string, step: SubmitStep): string {
-  const prompts: Record<SubmitStep, string> = {
+  // Deterministiske steg har verken prompt eller svar-fil – kjør submit direkte.
+  if (DETERMINISTIC_STEPS.has(step)) {
+    return `NESTE (deterministisk – ingen svar-fil): kjør pnpm pipeline submit --candidate ${candidateId} --step ${step}`;
+  }
+  const prompts: Record<Exclude<SubmitStep, "evidence">, string> = {
     extract: "extract.prompt.md",
     standardize: "standardize.prompt.md",
     dedup: "dedup.prompt.md",
     canonicalize: "canonicalize.prompt.md",
   };
-  const prompt = workPath(baseDir, candidateId, prompts[step]);
+  const prompt = workPath(baseDir, candidateId, prompts[step as Exclude<SubmitStep, "evidence">]);
   const response = workPath(baseDir, candidateId, `${step}.response.json`);
   return [
     `NESTE: les ${prompt}`,
@@ -282,6 +294,7 @@ export async function handleSubmit(
     standardize: "extracted",
     dedup: "parsed",
     canonicalize: "deduped",
+    evidence: "canonicalized",
   };
   const candidate = await loadCandidate(baseDir, candidateId);
   if (candidate.status !== expectedStatus[step]) {
@@ -297,7 +310,36 @@ export async function handleSubmit(
     createId: io.createId,
     sourceRecords: io.sourceRecords,
     canonicalIngredients: io.canonicalIngredients,
+    nutritionEvidence: io.nutritionEvidence,
   });
+
+  // Deterministisk steg (ADR 0057): ingen svar-fil – kjør beleggingen direkte mot godkjente,
+  // strukturerte kilder (Matvaretabellen). Ernæringsbevis er kode, ikke KI (sterkere garanti).
+  if (step === "evidence") {
+    const recipe = validateOrThrow(
+      Recipe,
+      JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
+      "Recipe",
+    );
+    const result = await runGatherEvidenceStep(candidate, recipe, stores);
+    if (result.run) await saveRun(baseDir, result.run);
+    if (result.outcome !== "advanced" || !result.data) {
+      return { ok: false, message: describeHalt(result) };
+    }
+    await saveEvidenceReport(baseDir, candidateId, result.data);
+    const { coveredCount, gapCount, coverage } = result.data;
+    const gaps = coverage
+      .filter((entry) => !entry.covered)
+      .map((entry) => entry.ingredientName)
+      .join(", ");
+    return {
+      ok: true,
+      message:
+        `Bevisinnsamling (ernæring) godkjent: ${coveredCount}/${coverage.length} ingredienser dekket av godkjent kilde, ${gapCount} hull.` +
+        (gapCount > 0 ? `\n  Mangler ernæringskilde: ${gaps}.` : "") +
+        `\n  Dekningsrapport: data/pipeline/evidence/${candidateId}.json. Kandidaten er «evidence_gathered» og venter på skåringssteget (neste byggesteg).`,
+    };
+  }
 
   // Manglende svar-fil er en forventet tilstand (Routinen har ikke svart ennå) – gi veiledning i
   // stedet for ENOENT. For canonicalize (re)genereres prompten samtidig, slik at kandidater som
@@ -419,7 +461,9 @@ export async function handleSubmit(
     const created = result.data.result.decisions.length - matched;
     return {
       ok: true,
-      message: `Kanonisering godkjent: ${matched} matchet eksisterende ingredienser, ${created} nye utkast i data/pipeline/ingredients/. Kandidaten er «canonicalized» og venter på fagagent-steget (neste byggesteg).`,
+      message:
+        `Kanonisering godkjent: ${matched} matchet eksisterende ingredienser, ${created} nye utkast i data/pipeline/ingredients/. Kandidaten er «canonicalized». Neste: bevisinnsamling.` +
+        `\n  ${nextInstruction(baseDir, candidateId, "evidence")}`,
     };
   }
 
@@ -479,7 +523,8 @@ export async function handleStatus(baseDir: string): Promise<CliResult> {
     extracted: "svar på standardize.prompt.md → submit --step standardize",
     parsed: "svar på dedup.prompt.md → submit --step dedup",
     deduped: "svar på canonicalize.prompt.md → submit --step canonicalize",
-    canonicalized: "venter på fagagent-steget (neste byggesteg)",
+    canonicalized: "kjør submit --step evidence (deterministisk ernæringsbevis)",
+    evidence_gathered: "venter på skåringssteget (neste byggesteg)",
     rejected: "-",
   };
   const lines = candidates.map((candidate) => {

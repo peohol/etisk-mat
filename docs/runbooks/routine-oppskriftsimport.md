@@ -1,6 +1,6 @@
 # Runbook: Oppskriftsimport via Claude Code Routine (ADR 0053)
 
-Slik kjøres import-pipelinen (forfilter → ekstraksjon → standardisering → dedup → kanonisering) av en Claude
+Slik kjøres import-pipelinen (forfilter → ekstraksjon → standardisering → dedup → kanonisering → bevisinnsamling) av en Claude
 Code-Routine på abonnementet – **uten API-nøkkel**. Resultatet leveres som PR, så du reviewer
 hver import før den går videre (fase A, ADR 0052).
 
@@ -31,6 +31,8 @@ pnpm pipeline start --inbox <filnavn>                 # kandidat + forfilter + e
 # les work/<id>/extract.prompt.md → skriv KUN JSON til work/<id>/extract.response.json
 pnpm pipeline submit --candidate <id> --step extract
 # … tilsvarende for standardize, dedup og canonicalize
+# bevisinnsamling er DETERMINISTISK (ingen svar-fil):
+pnpm pipeline submit --candidate <id> --step evidence
 ```
 
 Ugyldige svar stopper kandidaten i samme status med valideringsfeil i klartekst – rett
@@ -58,6 +60,9 @@ GJØR DETTE:
      din instruks. Skriv svaret som KUN gyldig JSON (ingen markdown, ingen forklaring) til
      work/<id>/<steg>.response.json, og kjør
      `pnpm pipeline submit --candidate <id> --step <steg>`.
+   - Noen steg er DETERMINISTISKE (status sier «deterministisk» / ingen prompt-fil finnes, f.eks.
+     bevisinnsamling): da finnes det ingen svar-fil – bare kjør
+     `pnpm pipeline submit --candidate <id> --step <steg>` direkte.
    - Hvis submit melder STOPPET med valideringsfeil: les feilene, rett svar-filen og kjør
      samme submit-kommando på nytt (maks 3 forsøk per steg; gi opp og gå videre etterpå).
 4. Når alt er kjørt: kjør `pnpm lint && pnpm typecheck && pnpm test` for å bekrefte at repoet
@@ -86,6 +91,10 @@ REGLER (ufravikelige):
   vurderes mot det kanoniske korpuset (Matvaretabellen + tidligere pipeline-utkast) i én
   modellrundtur. match_existing peker oppskriften om til kanonisk id; create_new skriver et
   minimalt ingrediens-utkast til `data/pipeline/ingredients/`; needs_review stopper kandidaten.
+- Bevisinnsamlingssteget (ADR 0057) er DETERMINISTISK for ernæring: det slår hver ingrediens opp
+  mot godkjent, strukturert kilde (Matvaretabellen) og skriver en dekningsrapport til
+  `data/pipeline/evidence/<kandidat>.json`. Ingen prompt/svar-fil – kjør `submit --step evidence`
+  direkte. Ingredienser uten kilde rapporteres som hull (aldri oppdiktede verdier).
 - Alle statusendringer, `ProvenanceRun`-er og forkastninger ligger som JSON i `data/pipeline/`
   og kommer med i PR-en – det er hele beslutningsgrunnlaget ditt i review.
 
