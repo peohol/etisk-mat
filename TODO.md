@@ -111,6 +111,18 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       ingrediens, RLS server-only, CHECK-paring, CI-verifisert i `migrations`-jobben);
       `SupabaseIngredientReviewDecisionRepository` (valider → UUID-policy på id → upsert på
       ingredient_id). Tester for domene + repository (in-memory fake-store).
+- [x] **Review-steget i pipelinen (ADR 0052 steg 14 / ADR 0065):** `equipped → reviewed`, deretter
+      `reviewed → published` eller `reviewed → needs_review`. To deler: (1) KI-skeptiker
+      (`runSkepticReview`, fil-håndtrykk, run-type `evidence_review`) angriper evidenspakken og kan
+      sette publiseringsblokkere, og (2) den DETERMINISTISKE publiseringsgaten (`evaluatePublication`,
+      ADR 0022) avgjør forutsigbart om retten kan publiseres (kilde + ikke-eksempeldata + samlet
+      confidence ≥ 0.6 + begge forklaringer + ingen røde flagg). Samlet confidence = laveste delskår
+      (`recipeOverallConfidence`). Slipper gaten retten gjennom, påføres skårene og `status` settes til
+      `published`; ellers `needs_review` (forkaster ALDRI automatisk – en skeptiker-fail betyr «trenger
+      bedre grunnlag», ikke ugyldig rett). Lagres i `data/pipeline/reviews/`. CLI: `submit --step
+      review`. Lasagnen → `needs_review` (lav confidence, kun helse skåret) – det ærlige utfallet.
+      **Vurderingshalvdelen er nå komplett.** Gjenstår utenfor pipelinen: Supabase admin-kø (ADR 0059)
+      for `needs_review`, og oppdateringsagenten (`published → evidence_gathered`).
 - [x] **Utstyrssteget i pipelinen (ADR 0052 steg 13 / ADR 0064):** `explained → equipped`. KI-steg
       (fil-håndtrykk): `generateGuidedSteps` (run-type `guided_step_generation`, prompt
       `guided-step-generation@0.3.0`) gjør rettens fritekst-trinn om til strukturerte `RecipeStep`
@@ -119,7 +131,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       binder posisjonsreferanser til oppskriftens ingredienslinjer; order 0-basert og fortløpende;
       `gather_equipment` påkrevd; aldri `published`). Utstyrslista utledes DETERMINISTISK fra stegene
       og skrives på `recipe.equipment`; stegene lagres i `data/pipeline/steps/`. CLI: `submit --step
-      equip`. Lasagnen utstyrt: 22 steg, 17 utstyr/beholdere. Gjenstår: skeptiker → publiseringsgate.
+      equip`. Lasagnen utstyrt: 22 steg, 17 utstyr/beholdere. (Etterfølges av review-steget, ADR 0065.)
 - [x] **Forklaringssteget i pipelinen (ADR 0052 steg 12 / ADR 0063):** `scored → explained`.
       KI-steg (fil-håndtrykk): `generateExplanation` skriver kort + teknisk forklaring av det
       DETERMINISTISK byggede skåringsgrunnlaget (`recipeAssessmentSummary`), uten nye vurderinger.

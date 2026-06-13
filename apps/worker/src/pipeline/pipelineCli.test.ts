@@ -168,6 +168,32 @@ async function putResponse(candidateId: string, step: string, value: unknown): P
   );
 }
 
+/** Driver hele importen + vurderingen fram til status «equipped» og returnerer kandidat-id-en. */
+async function driveToEquipped(testIo: Parameters<typeof handleStart>[2]): Promise<string> {
+  await putInbox("linsegryte.json", INBOX_ITEM);
+  await handleStart("linsegryte.json", baseDir, testIo);
+  const candidateId = (await listCandidates(baseDir))[0]!.id;
+  await putResponse(candidateId, "extract", VALID_EXTRACT);
+  await handleSubmit(candidateId, "extract", baseDir, testIo);
+  await putResponse(candidateId, "standardize", VALID_RECIPE);
+  await handleSubmit(candidateId, "standardize", baseDir, testIo);
+  await putResponse(candidateId, "dedup", UNIQUE_DECISION);
+  await handleSubmit(candidateId, "dedup", baseDir, testIo);
+  await putResponse(candidateId, "canonicalize", MATCH_CANONICALIZATION);
+  await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+  await handleSubmit(candidateId, "evidence", baseDir, testIo);
+  await handleSubmit(candidateId, "score", baseDir, testIo);
+  await putResponse(candidateId, "explain", {
+    subjectType: "recipe",
+    shortText: "Grovt anslag.",
+    technicalText: "Lav confidence; flere delskårer mangler bevis.",
+  });
+  await handleSubmit(candidateId, "explain", baseDir, testIo);
+  await putResponse(candidateId, "equip", VALID_GUIDED_STEPS);
+  await handleSubmit(candidateId, "equip", baseDir, testIo);
+  return candidateId;
+}
+
 beforeEach(async () => {
   baseDir = await mkdtemp(path.join(tmpdir(), "pipeline-cli-"));
 });
@@ -503,6 +529,66 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     const wrong = await handleSubmit(candidateId, "equip", baseDir, testIo);
     expect(wrong.ok).toBe(false);
     expect(wrong.message).toContain("krever «explained»");
+  });
+
+  it("review: skeptiker + publiseringsgate holder lav-confidence-rett til needs_review (ADR 0065)", async () => {
+    const testIo = { ...io(), nutritionEvidence: undefined }; // ekte bevis ⇒ helseskår m/ lav confidence
+    const candidateId = await driveToEquipped(testIo);
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("equipped");
+
+    // Utstyrs-suksess skrev skeptiker-prompten fra evidenspakken.
+    const prompt = await readFile(path.join(baseDir, "work", candidateId, "review.prompt.md"), "utf8");
+    expect(prompt).toContain("Evidenspakke");
+    expect(prompt).toContain("Linsegryte med gulrot");
+
+    await putResponse(candidateId, "review", {
+      status: "pass_with_warnings",
+      noncriticalFindings: [
+        { category: "skjult_usikkerhet", detail: "Bare helse er dekket; lav massedekning." },
+      ],
+    });
+    const reviewed = await handleSubmit(candidateId, "review", baseDir, testIo);
+    expect(reviewed.ok).toBe(true);
+    expect(reviewed.message).toContain("MANUELL VURDERING");
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("needs_review");
+
+    const saved = JSON.parse(
+      await readFile(path.join(baseDir, "reviews", `${candidateId}.json`), "utf8"),
+    ) as { skepticReview: { status: string }; decision: { status: string; blockers: string[] } };
+    expect(saved.skepticReview.status).toBe("pass_with_warnings");
+    expect(saved.decision.status).toBe("hold");
+    // Oppskriftsutkastet er IKKE publisert (status fortsatt draft).
+    const recipeFile = JSON.parse(
+      await readFile(path.join(baseDir, "work", candidateId, "recipe.json"), "utf8"),
+    ) as { status: string };
+    expect(recipeFile.status).toBe("draft");
+  });
+
+  it("review: skeptiker-fail forkaster ikke automatisk, men holder til needs_review", async () => {
+    const testIo = { ...io(), nutritionEvidence: undefined };
+    const candidateId = await driveToEquipped(testIo);
+    await putResponse(candidateId, "review", {
+      status: "fail",
+      criticalFindings: [{ category: "overtolkning", detail: "Tall mer presise enn grunnlaget." }],
+      publishBlockers: ["Helseskåren overtolker et tynt grunnlag."],
+    });
+    const reviewed = await handleSubmit(candidateId, "review", baseDir, testIo);
+    expect(reviewed.ok).toBe(true);
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("needs_review");
+    // Ingen forkastning arkivert.
+    const rejectedDir = path.join(baseDir, "rejected");
+    const rejected = await readdir(rejectedDir).catch(() => []);
+    expect(rejected).toHaveLength(0);
+  });
+
+  it("review: feil status avvises med veiledning", async () => {
+    const testIo = io();
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    const wrong = await handleSubmit(candidateId, "review", baseDir, testIo);
+    expect(wrong.ok).toBe(false);
+    expect(wrong.message).toContain("krever «equipped»");
   });
 
   it("canonicalize: create_new skriver ingrediens-utkast og beholder id-en", async () => {

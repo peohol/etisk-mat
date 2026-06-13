@@ -1,0 +1,167 @@
+import { describe, expect, it } from "vitest";
+import { Explanation, Recipe, RecipeCandidate, Score } from "@etisk-mat/domain";
+import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
+import { recipeOverallConfidence, runReviewStep } from "./steps";
+import type { PipelineStores } from "./steps";
+
+const TS = "2026-06-13T00:00:00.000Z";
+
+function stores(saved: { candidates: RecipeCandidate[] }): PipelineStores {
+  let idCounter = 0;
+  return {
+    candidates: { save: (c) => (saved.candidates.push(c), Promise.resolve()) },
+    rejected: { existsByFingerprint: () => Promise.resolve(false), save: () => Promise.resolve() },
+    corpus: { hasFingerprint: () => Promise.resolve(false), findComparableRecipes: () => Promise.resolve([]) },
+    ingredients: {
+      listCanonical: () => Promise.resolve([]),
+      saveDraft: () => Promise.resolve(),
+      getById: () => Promise.resolve(undefined),
+    },
+    evidence: { nutritionFor: () => Promise.resolve([]) },
+    now: () => new Date(TS),
+    createId: () => `run-${(idCounter += 1)}`,
+  };
+}
+
+function candidate(): RecipeCandidate {
+  return RecipeCandidate.parse({
+    id: "cand-1",
+    status: "equipped",
+    sourceRecordId: "src-test",
+    sourceUrl: "https://www.example.com/x",
+    fingerprint: "url:example.com/x",
+    recipeId: "recipe-test",
+    provenanceRunIds: ["a", "b", "c", "d", "e", "f"],
+    discoveredAt: TS,
+    statusChangedAt: TS,
+  });
+}
+
+function recipe(): Recipe {
+  return Recipe.parse({
+    id: "recipe-test",
+    title: "Testrett",
+    slug: "testrett",
+    servings: 2,
+    ingredients: [
+      { ingredientId: "ing-x", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+    ],
+    equipment: ["Kjele"],
+    steps: ["Kok alt."],
+    source: {
+      id: "srcmeta-test",
+      sourceRecordId: "src-test",
+      sourceType: "manual_entry",
+      title: "Testkilde",
+      retrievedAt: TS,
+    },
+    isExampleData: false,
+    createdAt: TS,
+    updatedAt: TS,
+  });
+}
+
+function score(confidence: number, isExampleData = false): Score {
+  return Score.parse({
+    subjectType: "recipe",
+    subjectId: "recipe-test",
+    dimension: "health",
+    value: 70,
+    confidence,
+    formulaVersion: "health-recipe@1.0.0",
+    computedAt: TS,
+    explanation: { summary: "Test", factors: [], evidenceIds: [], caveats: [] },
+    isExampleData,
+  });
+}
+
+const explanation: Explanation = Explanation.parse({
+  subjectType: "recipe",
+  shortText: "Kort forklaring.",
+  technicalText: "Teknisk forklaring.",
+  caveats: ["Grovt estimat."],
+});
+
+const PASS = JSON.stringify({ status: "pass", criticalFindings: [], noncriticalFindings: [], requiredActions: [], publishBlockers: [] });
+const PASS_WARN = JSON.stringify({
+  status: "pass_with_warnings",
+  noncriticalFindings: [{ category: "skjult_usikkerhet", detail: "Lav dekning." }],
+});
+const FAIL = JSON.stringify({
+  status: "fail",
+  criticalFindings: [{ category: "overtolkning", detail: "Tall mer presise enn grunnlaget." }],
+  publishBlockers: ["Helseskåren overtolker et tynt grunnlag."],
+});
+
+describe("recipeOverallConfidence", () => {
+  it("er laveste delskår-confidence", () => {
+    expect(recipeOverallConfidence([score(0.8), score(0.3), score(0.6)])).toBe(0.3);
+  });
+  it("er 0 uten skårer", () => {
+    expect(recipeOverallConfidence([])).toBe(0);
+  });
+});
+
+describe("runReviewStep", () => {
+  it("skeptiker pass + høy confidence ⇒ published, med skårer påført", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const client: ModelClient = createStubModelClient(() => PASS);
+    const scores = [score(0.8)];
+    const result = await runReviewStep(candidate(), recipe(), scores, explanation, client, stores(saved));
+
+    expect(result.outcome).toBe("advanced");
+    expect(result.data?.published).toBe(true);
+    expect(result.data?.decision.status).toBe("publish");
+    expect(result.candidate.status).toBe("published");
+    // Gikk innom reviewed → published (gyldig statusmaskin-sti).
+    expect(saved.candidates.map((c) => c.status)).toEqual(["reviewed", "published"]);
+    // Skårene er påført den publiserte oppskriften, og status er satt.
+    expect(result.data?.recipe.scores).toHaveLength(1);
+    expect(result.data?.recipe.status).toBe("published");
+  });
+
+  it("lav confidence ⇒ holdt tilbake til needs_review (selv om skeptiker passerer)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const client: ModelClient = createStubModelClient(() => PASS_WARN);
+    const result = await runReviewStep(candidate(), recipe(), [score(0.3)], explanation, client, stores(saved));
+
+    expect(result.data?.published).toBe(false);
+    expect(result.data?.decision.status).toBe("hold");
+    expect(result.candidate.status).toBe("needs_review");
+    expect(saved.candidates.map((c) => c.status)).toEqual(["reviewed", "needs_review"]);
+    expect(result.data?.decision.blockers.join(" ")).toContain("under terskelen");
+  });
+
+  it("eksempeldata-skår holder en ekte rett tilbake (Codex P2)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const client: ModelClient = createStubModelClient(() => PASS);
+    // Ekte rett (recipe.isExampleData = false), men skåren er eksempeldata (arvet fra en
+    // eksempel-ingrediens via recipeScoresV1) og høy confidence ⇒ skal IKKE publiseres.
+    const result = await runReviewStep(candidate(), recipe(), [score(0.9, true)], explanation, client, stores(saved));
+
+    expect(result.data?.published).toBe(false);
+    expect(result.candidate.status).toBe("needs_review");
+    expect(result.data?.decision.blockers.join(" ")).toContain("Eksempeldata");
+  });
+
+  it("skeptiker fail (publiseringsblokker) ⇒ needs_review (forkaster ikke automatisk)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const client: ModelClient = createStubModelClient(() => FAIL);
+    const result = await runReviewStep(candidate(), recipe(), [score(0.9)], explanation, client, stores(saved));
+
+    expect(result.data?.published).toBe(false);
+    expect(result.candidate.status).toBe("needs_review");
+    // Ikke rejected: en skeptiker-fail betyr «trenger bedre grunnlag», ikke at retten er ugyldig.
+    expect(saved.candidates.some((c) => c.status === "rejected")).toBe(false);
+  });
+
+  it("ugyldig skeptiker-svar ⇒ halted uten å avansere", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const client: ModelClient = createStubModelClient(() => JSON.stringify({ status: "ugyldig" }));
+    const result = await runReviewStep(candidate(), recipe(), [score(0.9)], explanation, client, stores(saved));
+
+    expect(result.outcome).toBe("halted");
+    expect(result.candidate.status).toBe("equipped");
+    expect(result.data).toBeUndefined();
+  });
+});
