@@ -99,6 +99,19 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       skåren som `approximate`, og en modelleringsbeslutning om kilden for sjablongverdiene (standard
       porsjonstabell vs. per ingrediens). Sjablong brukes KUN i bakgrunnen, aldri som vist
       ingrediensmengde (forenlig med ADR 0054).
+- [ ] **Enhets-semantikk for `stk` som ikke er «hel vare» (f.eks. hvitløk «fedd»):** oppskriftslinjer
+      som teller `fedd`/`skive`/«båt» kanoniseres i dag til `stk` med `note`, men masselaget bruker
+      ingrediensens `gramPerPiece` (hel vare) → overestimat (2 fedd ≈ 6 g, men 2 × 45 g hel løk).
+      Løs på enhetsnivå (egen fedd-enhet eller gram-mengde på linjen). Liten effekt på skår, men rett
+      det. (Notert under ADR 0060.)
+- [x] **Masse­oppløsning fra porsjonsdata (ADR 0060):** standard porsjonstabell = Matvaretabellens
+      egne `portions`. Lagret i snapshoten (utenfor nærings-hashen, så bevis-provenance er bevart),
+      og `mapFood` setter `densityGramPerMl` (fra dl-porsjon) + `gramPerPiece` (kun fra ekte
+      `portionName: "stk"`; skje/glass/porsjon utelates – Codex P2), med eget bevis +
+      AttributeProvenance så masse-gaten ser dem som kildebelagte. Forutsetning for masse-vektet
+      skåring. Gjenstår:
+      selve skåringssteget (`evidence_gathered → scored`) med sjablong + «grovt estimert»-merking
+      for uspesifiserte mengder, og Supabase admin-skrivepath (repo-eier valgte Supabase).
 - [x] **Matvaretabellen-korpuset utvidet – «åpne datakranen» (ADR 0058):** den kontrollerte
       Matvaretabellen-snapshoten gikk fra 5 til 22 håndplukkede basisvarer (kontrollert henting fra
       godkjent API, lisens tillater mellomlagring; de 5 opprinnelige radene bevart byte-identisk).

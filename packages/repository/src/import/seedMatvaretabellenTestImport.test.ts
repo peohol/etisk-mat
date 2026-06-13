@@ -19,8 +19,8 @@ import {
 } from "./seedMatvaretabellenTestImport";
 
 const EXPECTED_INGREDIENTS = 22;
-const EXPECTED_EVIDENCE = 198;
-const EXPECTED_ATTRIBUTE_PROVENANCE = 198;
+const EXPECTED_EVIDENCE = 217;
+const EXPECTED_ATTRIBUTE_PROVENANCE = 217;
 const EXPECTED_SNAPSHOTS = 22;
 
 function makeRepos(): MatvaretabellenSeedRepositories {

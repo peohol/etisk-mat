@@ -39,11 +39,27 @@ export const RawFood = z.object({
 });
 export type RawFood = z.infer<typeof RawFood>;
 
-/** Én snapshot-rad: rådata fra kilden + hentetidspunkt og reproduserbar hash. */
+/** En porsjon/husholdningsmål fra Matvaretabellens `food.portions` (f.eks. «1 dl = 55 g»). */
+export const RawPortion = z.object({
+  portionName: z.string().min(1),
+  portionUnit: z.string().min(1),
+  quantity: z.number(),
+  unit: z.string().min(1),
+});
+export type RawPortion = z.infer<typeof RawPortion>;
+
+/**
+ * Én snapshot-rad: rådata fra kilden + hentetidspunkt og reproduserbar hash.
+ *
+ * `portions` er valgfri og bevisst UTENFOR `raw`/`snapshotHash` (ADR 0060): porsjonsdataen
+ * brukes til masse­oppløsning (tetthet/gram-per-stykk), ikke til næringsverdiene, så å legge
+ * den til endrer ikke de eksisterende nærings-hashene.
+ */
 export const SnapshotRow = z.object({
   retrievedAt: IsoDateTime,
   snapshotHash: z.string().regex(/^sha256:[0-9a-f]{64}$/, "snapshotHash må være 'sha256:<64 hex-tegn>'."),
   raw: RawFood,
+  portions: z.array(RawPortion).optional(),
 });
 export type SnapshotRow = z.infer<typeof SnapshotRow>;
 

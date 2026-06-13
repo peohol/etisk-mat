@@ -22,8 +22,8 @@ import {
 } from "./seedMatvaretabellenTestImport";
 
 const EXPECTED_INGREDIENTS = 22;
-const EXPECTED_EVIDENCE = 198; // 22 ingredienser × 9 næringsenheter
-const EXPECTED_ATTRIBUTE_PROVENANCE = 198;
+const EXPECTED_EVIDENCE = 217; // 198 nærings (22×9) + 19 masse-faktatall (ADR 0060)
+const EXPECTED_ATTRIBUTE_PROVENANCE = 217;
 const EXPECTED_SNAPSHOTS = 22;
 
 /** Et komplett, gyldig write-miljø (peker på et tydelig dev-prosjekt). */
