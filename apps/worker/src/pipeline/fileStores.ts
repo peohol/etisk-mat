@@ -135,10 +135,23 @@ export async function saveScores(baseDir: string, candidateId: string, scores: S
   await writeJson(path.join(baseDir, "scores", `${candidateId}.json`), { candidateId, scores });
 }
 
-/** Leser rettens skårer (skåringssteget). Tom liste hvis ingen er lagret. */
+/** Finnes skåre-artefakten for kandidaten? (Skiller «mangler» fra «finnes med tom liste».) */
+export function scoresArtifactExists(baseDir: string, candidateId: string): boolean {
+  return existsSync(path.join(baseDir, "scores", `${candidateId}.json`));
+}
+
+/**
+ * Leser rettens skårer (skåringssteget). KASTER hvis artefakten mangler – en `scored` kandidat skal
+ * alltid ha en skåre-fil, så en manglende fil er en feiltilstand (crash/avbrutt skriving), IKKE
+ * «ingen skår» (Codex P2). En eksplisitt lagret `scores: []` er derimot gyldig (tom vurdering).
+ */
 export async function loadScores(baseDir: string, candidateId: string): Promise<Score[]> {
   const file = path.join(baseDir, "scores", `${candidateId}.json`);
-  if (!existsSync(file)) return [];
+  if (!existsSync(file)) {
+    throw new Error(
+      `Skåre-artefakten mangler (data/pipeline/scores/${candidateId}.json). Kjør «submit --step score» på nytt.`,
+    );
+  }
   const raw = (await readJson(file)) as { scores?: unknown };
   const list = Array.isArray(raw.scores) ? raw.scores : [];
   return list.map((score) => validateOrThrow(Score, score, "Score"));

@@ -25,6 +25,7 @@ import {
   listCandidates,
   loadCandidate,
   loadScores,
+  scoresArtifactExists,
   saveEvidenceReport,
   saveExplanation,
   saveImportedRecipe,
@@ -430,6 +431,12 @@ export async function handleSubmit(
       await writeCanonicalizePrompt(baseDir, candidateId, recipeForPrompt, extractForPrompt, stores);
     }
     if (step === "explain") {
+      if (!scoresArtifactExists(baseDir, candidateId)) {
+        return {
+          ok: false,
+          message: `Skåre-artefakten mangler (data/pipeline/scores/${candidateId}.json). Kjør «submit --step score» på nytt.`,
+        };
+      }
       const recipeForPrompt = validateOrThrow(
         Recipe,
         JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
@@ -476,6 +483,12 @@ export async function handleSubmit(
       JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
       "Recipe",
     );
+    if (!scoresArtifactExists(baseDir, candidateId)) {
+      return {
+        ok: false,
+        message: `Skåre-artefakten mangler (data/pipeline/scores/${candidateId}.json). Kjør «submit --step score» på nytt før forklaring.`,
+      };
+    }
     const scores = await loadScores(baseDir, candidateId);
     const result = await runExplainStep(candidate, recipe, scores, client, stores);
     if (result.run) await saveRun(baseDir, result.run);

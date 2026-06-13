@@ -381,6 +381,38 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     expect(wrong.message).toContain("krever «scored»");
   });
 
+  it("explain: manglende skåre-artefakt stopper i stedet for å late som «ingen skår» (Codex P2)", async () => {
+    const testIo = { ...io(), nutritionEvidence: undefined };
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+    await putResponse(candidateId, "standardize", VALID_RECIPE);
+    await handleSubmit(candidateId, "standardize", baseDir, testIo);
+    await putResponse(candidateId, "dedup", UNIQUE_DECISION);
+    await handleSubmit(candidateId, "dedup", baseDir, testIo);
+    await putResponse(candidateId, "canonicalize", MATCH_CANONICALIZATION);
+    await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+    await handleSubmit(candidateId, "evidence", baseDir, testIo);
+    await handleSubmit(candidateId, "score", baseDir, testIo);
+
+    // Simuler tapt skåre-artefakt (crash mellom statusovergang og skriving).
+    const { rm } = await import("node:fs/promises");
+    await rm(path.join(baseDir, "scores", `${candidateId}.json`));
+
+    await putResponse(candidateId, "explain", {
+      subjectType: "recipe",
+      shortText: "x",
+      technicalText: "y",
+    });
+    const result = await handleSubmit(candidateId, "explain", baseDir, testIo);
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("Skåre-artefakten mangler");
+    // Kandidaten skal IKKE ha avansert til explained.
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("scored");
+  });
+
   it("canonicalize: create_new skriver ingrediens-utkast og beholder id-en", async () => {
     const testIo = io();
     await putInbox("linsegryte.json", INBOX_ITEM);
