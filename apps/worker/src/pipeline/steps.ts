@@ -838,7 +838,16 @@ export async function runScoreStep(
     "ProvenanceRun",
   );
 
-  // Etikk-forkastningsgaten (steg 11): KUN når etikk faktisk kunne beregnes og er under terskelen.
+  // Statusmaskinen tillater bare evidence_gathered → scored (og scored → rejected). Avanser derfor
+  // ALLTID til `scored` først; etikk-forkastningsgaten (steg 11) tar deretter scored → rejected.
+  const scored = await advanceCandidate(
+    candidate,
+    "scored",
+    { provenanceRunIds: [...candidate.provenanceRunIds, run.id] },
+    stores,
+  );
+
+  // Etikk-forkastningsgaten: KUN når etikk faktisk kunne beregnes og er under terskelen.
   if (result.ethics && shouldRejectForEthics(result.ethics.value)) {
     await stores.rejected.save(
       validateOrThrow(
@@ -856,20 +865,9 @@ export async function runScoreStep(
         "RejectedCandidate",
       ),
     );
-    const rejected = await advanceCandidate(
-      candidate,
-      "rejected",
-      { provenanceRunIds: [...candidate.provenanceRunIds, run.id] },
-      stores,
-    );
+    const rejected = await advanceCandidate(scored, "rejected", {}, stores);
     return { candidate: rejected, run, outcome: "rejected", data: { scores, result } };
   }
 
-  const advanced = await advanceCandidate(
-    candidate,
-    "scored",
-    { provenanceRunIds: [...candidate.provenanceRunIds, run.id] },
-    stores,
-  );
-  return { candidate: advanced, run, outcome: "advanced", data: { scores, result } };
+  return { candidate: scored, run, outcome: "advanced", data: { scores, result } };
 }
