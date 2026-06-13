@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   Explanation,
@@ -232,6 +232,23 @@ export async function updateImportedRecipe(baseDir: string, recipe: Recipe): Pro
       : [],
     candidateId: String(raw.candidateId ?? ""),
   });
+}
+
+/** Alle ingrediens-utkast i fil-køen (ingredients/) som fulle, validerte Ingredient-objekter. */
+export async function listIngredientDrafts(baseDir: string): Promise<Ingredient[]> {
+  const drafts: Ingredient[] = [];
+  for (const file of await listJsonFiles(path.join(baseDir, "ingredients"))) {
+    drafts.push(validateOrThrow(Ingredient, await readJson(file), "Ingredient"));
+  }
+  return drafts;
+}
+
+/** Sletter et ingrediens-utkast (apply-reviews: sammenslått/avvist). True hvis en fil ble fjernet. */
+export async function deleteIngredientDraft(baseDir: string, ingredientId: string): Promise<boolean> {
+  const file = path.join(baseDir, "ingredients", `${ingredientId}.json`);
+  if (!existsSync(file)) return false;
+  await rm(file);
+  return true;
 }
 
 export async function listImportedRecipes(baseDir: string): Promise<ImportedRecipeFile[]> {

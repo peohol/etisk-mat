@@ -114,6 +114,9 @@ importers:
       '@etisk-mat/prompts':
         specifier: workspace:*
         version: link:../../packages/prompts
+      '@etisk-mat/repository':
+        specifier: workspace:*
+        version: link:../../packages/repository
       '@etisk-mat/scoring':
         specifier: workspace:*
         version: link:../../packages/scoring
@@ -123,6 +126,9 @@ importers:
       '@etisk-mat/validation':
         specifier: workspace:*
         version: link:../../packages/validation
+      '@supabase/supabase-js':
+        specifier: ^2.108.1
+        version: 2.108.1
       zod:
         specifier: ^3.24.1
         version: 3.25.76
