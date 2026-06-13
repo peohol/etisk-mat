@@ -9,6 +9,7 @@ export * from "./evidence";
 export * from "./score";
 export * from "./ingredient";
 export * from "./ingredientCanonicalization";
+export * from "./ingredientReviewDecision";
 export * from "./skepticReview";
 export * from "./publicationGate";
 export * from "./explanation";

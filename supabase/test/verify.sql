@@ -20,7 +20,8 @@ declare
     'provenance_run_sources', 'provenance_run_evidence',
     'scores',
     'attribute_provenance', 'attribute_provenance_evidence', 'attribute_provenance_sources',
-    'user_ratings', 'user_preferences', 'favorites'
+    'user_ratings', 'user_preferences', 'favorites',
+    'ingredient_review_decisions'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -185,6 +186,26 @@ begin
       )
   ) then
     raise exception 'Mangler UNIQUE(user_id, kind, subject_id) på favorites (ADR 0046)';
+  end if;
+
+  -- (11) ADR 0062: ingredient_review_decisions skal håndheve ÉN beslutning per ingrediens og at
+  -- matched_ingredient_id følger avgjørelsen.
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'ingredient_review_decisions'::regclass and contype = 'u'
+      and conkey @> (
+        select array_agg(attnum) from pg_attribute
+        where attrelid = 'ingredient_review_decisions'::regclass and attname in ('ingredient_id')
+      )
+  ) then
+    raise exception 'Mangler UNIQUE(ingredient_id) på ingredient_review_decisions (ADR 0062)';
+  end if;
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'ingredient_review_decisions'::regclass
+      and conname = 'ingredient_review_decisions_match_pairing'
+  ) then
+    raise exception 'Mangler CHECK ingredient_review_decisions_match_pairing (ADR 0062)';
   end if;
 
   raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',
