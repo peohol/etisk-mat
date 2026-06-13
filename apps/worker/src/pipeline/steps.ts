@@ -693,15 +693,19 @@ export async function runGatherEvidenceStep(
     if (evidence.length > 0) {
       const evidenceIds = evidence.map((item) => item.id);
       gatheredEvidenceIds.push(...evidenceIds);
-      const sourceRecordId = evidence[0]?.source.sourceRecordId;
-      if (sourceRecordId) sourceRecordIds.add(sourceRecordId);
+      // Registrer ALLE kilder bak beviset (ikke bare den første), så run-/rapport-provenance er
+      // komplett ved blandede kilder (Codex-review, PR #151).
+      const ingredientSourceIds = [
+        ...new Set(evidence.map((item) => item.source.sourceRecordId).filter((id): id is string => Boolean(id))),
+      ];
+      for (const id of ingredientSourceIds) sourceRecordIds.add(id);
       coverage.push({
         ingredientId,
         ingredientName,
         dimension: "health",
         covered: true,
         evidenceIds,
-        ...(sourceRecordId ? { sourceRecordId } : {}),
+        ...(ingredientSourceIds[0] ? { sourceRecordId: ingredientSourceIds[0] } : {}),
       });
     } else {
       coverage.push({
