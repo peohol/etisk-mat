@@ -75,6 +75,30 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [~] **Admin-flate i appen + ingrediens-reviewkø (ADR 0059, repo-eier-beslutning):** start gjort –
+      read-only `/admin`-landingsside + `/admin/pipeline`-dashbord som leser den fil-baserte
+      pipeline-køen (`data/pipeline/`) på byggetidspunktet og viser kandidater i innboksen/under
+      prosessering + ingrediens-reviewkøen (nye kanoniske ingredienser med kanoniseringsforbehold).
+      Ikke i nav, nås via adresse, ingen passordbeskyttelse foreløpig (som ønsket).
+      GJENSTÅR (eget byggesteg + ARKITEKTURVALG repo-eier): handlings-/skrive-pathen – admin skal
+      ALDRI redigere JSON manuelt, men via UI kunne (a) godkjenne auto-match-forslag eller velge
+      match manuelt fra kategorisortert liste over alle kanoniske ingredienser, (b) se/forvalte
+      innboks + prosessering, (c) redigere ferdige oppskrifter (legge til/fjerne/endre
+      ingredienser, utstyr, matlagingssteg). Krever et SKRIVBART lager (Vercel-FS er read-only):
+      enten fil+PR-modellen (ADR 0053, handlinger → commits) eller flytte pipeline-/review-
+      tilstanden til Supabase. Forslag til flere admin-funksjoner: bulk-godkjenning, søk/filtrering
+      i reviewkøen, forhåndsvisning av oppskrift slik den blir publisert, manuell trigging av
+      pipeline-steg, og audit-logg over admin-handlinger. Auto-match-terskel + review-kø-ruting i
+      kanoniseringssteget hører til her.
+- [~] **Omtrentlig oppskriftsskåring ved uspesifiserte mengder (ADR 0059, repo-eier-beslutning):**
+      start gjort – ren visningsformatering `formatNutritionValue` + `APPROXIMATE_NUTRITION_DISCLAIMER`
+      (tilde + 2 gjeldende siffer: «~ 280 kcal», «~ 3,5 g»; forbehold om grovt estimat).
+      GJENSTÅR: selve skåringssteget (`evidence_gathered → scored`) som kjører `health-recipe@1.0.0`
+      på ESTIMERT masse, et versjonert/dokumentert sjablong-/estimert-masse-lag (inkl. `gramPerPiece`
+      for `stk` og tetthet for `ml` – data som mangler på Matvaretabellen-ingrediensene), flagging av
+      skåren som `approximate`, og en modelleringsbeslutning om kilden for sjablongverdiene (standard
+      porsjonstabell vs. per ingrediens). Sjablong brukes KUN i bakgrunnen, aldri som vist
+      ingrediensmengde (forenlig med ADR 0054).
 - [x] **Matvaretabellen-korpuset utvidet – «åpne datakranen» (ADR 0058):** den kontrollerte
       Matvaretabellen-snapshoten gikk fra 5 til 22 håndplukkede basisvarer (kontrollert henting fra
       godkjent API, lisens tillater mellomlagring; de 5 opprinnelige radene bevart byte-identisk).

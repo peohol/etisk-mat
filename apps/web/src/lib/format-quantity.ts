@@ -25,3 +25,25 @@ export function roundToSignificantDigits(value: number, digits = 2): number {
 export function fmtQty(value: number): string {
   return String(roundToSignificantDigits(value)).replace(".", ",");
 }
+
+/**
+ * Formaterer et OMTRENTLIG næringstall (ADR 0059): rundet til 2 gjeldende siffer, norsk
+ * desimalkomma, og med tilde-prefiks når tallet er estimert (fordi oppskriften har ingredienser
+ * med uspesifisert/uoppløselig mengde der bakgrunnsberegningen bruker sjablongmengder).
+ *
+ *   formatNutritionValue(284.3, "kcal")            → "~ 280 kcal"
+ *   formatNutritionValue(3.49, "g")                → "~ 3,5 g"
+ *   formatNutritionValue(284.3, "kcal", false)     → "280 kcal"   (eksakt, ingen tilde)
+ */
+export function formatNutritionValue(value: number, unit: string, approximate = true): string {
+  const number = fmtQty(value);
+  return `${approximate ? "~ " : ""}${number} ${unit}`.trim();
+}
+
+/**
+ * Standard forbehold som vises under et omtrentlig næringspanel (ADR 0059), når minst én
+ * ingrediens har uspesifisert/uoppløselig mengde.
+ */
+export const APPROXIMATE_NUTRITION_DISCLAIMER =
+  "Fordi oppskriften inneholder ingredienser med uspesifisert mengde, er tallene over grovt estimert.";
+

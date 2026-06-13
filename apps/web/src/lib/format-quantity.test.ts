@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { fmtQty, roundToSignificantDigits } from "./format-quantity";
+import {
+  APPROXIMATE_NUTRITION_DISCLAIMER,
+  fmtQty,
+  formatNutritionValue,
+  roundToSignificantDigits,
+} from "./format-quantity";
 
 describe("roundToSignificantDigits", () => {
   it("runder til 2 gjeldende siffer (standard)", () => {
@@ -50,5 +55,21 @@ describe("fmtQty", () => {
   it("viser heltall uten desimaler", () => {
     expect(fmtQty(166.6)).toBe("170");
     expect(fmtQty(200)).toBe("200");
+  });
+});
+
+describe("formatNutritionValue (ADR 0059)", () => {
+  it("markerer omtrentlige tall med tilde og 2 gjeldende siffer (repo-eiers eksempler)", () => {
+    expect(formatNutritionValue(284.3, "kcal")).toBe("~ 280 kcal");
+    expect(formatNutritionValue(3.49, "g")).toBe("~ 3,5 g");
+  });
+
+  it("utelater tilde når tallet er eksakt", () => {
+    expect(formatNutritionValue(284.3, "kcal", false)).toBe("280 kcal");
+  });
+
+  it("har et forbehold om grovt estimat", () => {
+    expect(APPROXIMATE_NUTRITION_DISCLAIMER).toContain("uspesifisert mengde");
+    expect(APPROXIMATE_NUTRITION_DISCLAIMER).toContain("grovt estimert");
   });
 });
