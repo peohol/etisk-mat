@@ -71,6 +71,13 @@ describe("RecipeStepGenerationResult", () => {
     expect(result.success).toBe(false);
   });
 
+  it("avviser et gather_equipment-steg uten faktisk utstyr (Codex P2)", () => {
+    const broken = validResult();
+    stepAt(broken, 1).equipment = []; // gather_equipment finnes, men uten utstyr ⇒ tom liste
+    const result = RecipeStepGenerationResult.safeParse(broken);
+    expect(result.success).toBe(false);
+  });
+
   it("avviser tom steg-liste", () => {
     const result = RecipeStepGenerationResult.safeParse({ ...validResult(), steps: [] });
     expect(result.success).toBe(false);

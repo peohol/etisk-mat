@@ -45,6 +45,17 @@ export const RecipeStepGenerationResult = z
         message: "Mangler et 'gather_equipment'-steg (en komplett utstyrsliste er påkrevd, R8/ADR 0052).",
       });
     }
+    // Et gather_equipment-steg uten faktisk utstyr (RecipeStep.equipment defaulter til []) ville
+    // gitt en TOM utstyrsliste på retten – stikk i strid med hele hensikten (R8). Krev derfor at
+    // unionen av utstyr over alle steg (det `deriveRecipeEquipment` skriver på `recipe.equipment`)
+    // er ikke-tom. (Codex P2, PR #158.)
+    if (result.steps.every((step) => step.equipment.length === 0)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["steps"],
+        message: "Stegene må liste minst ett utstyr (en tom utstyrsliste er ikke en komplett liste, R8/ADR 0052).",
+      });
+    }
   });
 export type RecipeStepGenerationResult = z.infer<typeof RecipeStepGenerationResult>;
 
