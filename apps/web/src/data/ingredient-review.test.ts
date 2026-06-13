@@ -4,6 +4,7 @@ import {
   buildIngredientReviewDecision,
   canonicalIngredientsByCategory,
   groupCanonicalByCategory,
+  matchIdForDecision,
   splitReviewQueue,
   type CanonicalIngredientOption,
 } from "./ingredient-review";
@@ -54,6 +55,16 @@ describe("splitReviewQueue", () => {
     expect(pending.map((d) => d.id)).toEqual(["ing-1", "ing-3"]);
     expect(decided.map((d) => d.id)).toEqual(["ing-2"]);
     expect(decided[0]?.decision.decision).toBe("approved_new");
+  });
+});
+
+describe("matchIdForDecision (Codex P2: ignorer stale match-valg)", () => {
+  it("beholder match-id-en kun ved matched_existing", () => {
+    expect(matchIdForDecision("matched_existing", "ing-mvt-lok")).toBe("ing-mvt-lok");
+  });
+  it("forkaster et stale dropdown-valg ved godkjenn/avvis", () => {
+    expect(matchIdForDecision("approved_new", "ing-mvt-lok")).toBe("");
+    expect(matchIdForDecision("rejected", "ing-mvt-lok")).toBe("");
   });
 });
 

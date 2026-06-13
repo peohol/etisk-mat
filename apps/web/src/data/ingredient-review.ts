@@ -77,6 +77,18 @@ export function splitReviewQueue(
   return { pending, decided };
 }
 
+/**
+ * Behold match-id-en KUN når beslutningen faktisk er `matched_existing`. Match-nedtrekket deler skjema
+ * med «godkjenn som ny»/«avvis», så et tidligere valgt (stale) nedtrekksvalg ville ellers blitt sendt
+ * med og fått Zod til å avvise en ikke-match-beslutning med match (Codex P2, PR #160).
+ */
+export function matchIdForDecision(
+  decision: IngredientReviewDecisionType,
+  rawMatchId: string,
+): string {
+  return decision === "matched_existing" ? rawMatchId : "";
+}
+
 export interface IngredientReviewDecisionInput {
   ingredientId: string;
   decision: IngredientReviewDecisionType;

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { IngredientReviewDecisionType } from "@etisk-mat/domain";
-import { buildIngredientReviewDecision } from "@/data/ingredient-review";
+import { buildIngredientReviewDecision, matchIdForDecision } from "@/data/ingredient-review";
 import { getIngredientReviewRepository } from "@/lib/supabase/ingredient-review";
 
 const QUEUE_PATH = "/admin/ingredients";
@@ -24,11 +24,14 @@ function finish(status: string): never {
 export async function decideIngredient(formData: FormData): Promise<void> {
   const ingredientId = String(formData.get("ingredientId") ?? "").trim();
   const decisionRaw = String(formData.get("decision") ?? "");
-  const matchedIngredientId = String(formData.get("matchedIngredientId") ?? "");
   const notes = String(formData.get("notes") ?? "");
 
   const decision = IngredientReviewDecisionType.safeParse(decisionRaw);
   if (!ingredientId || !decision.success) finish("error");
+
+  // Match-nedtrekket deler skjema med «godkjenn som ny»/«avvis»: ignorer et stale valg når
+  // beslutningen ikke er matched_existing, ellers ville Zod avvist en ikke-match med match (Codex P2).
+  const matchedIngredientId = matchIdForDecision(decision.data, String(formData.get("matchedIngredientId") ?? ""));
 
   // matched_existing uten valgt match: gi en tydelig egen feil (ellers ville Zod kastet generisk).
   if (decision.data === "matched_existing" && matchedIngredientId.trim() === "") {
