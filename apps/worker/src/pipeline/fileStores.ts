@@ -251,6 +251,30 @@ export async function deleteIngredientDraft(baseDir: string, ingredientId: strin
   return true;
 }
 
+/** De nedstrøms KI-svarfilene en kandidat kan ha igjen fra et tidligere gjennomløp. */
+const DOWNSTREAM_RESPONSE_STEPS = ["explain", "equip", "review"] as const;
+
+/**
+ * Sletter de nedstrøms KI-svarfilene (explain/equip/review) for en kandidat. Brukes ved
+ * oppdaterings-re-inntak (ADR 0068): gamle svar ble laget mot DE FORRIGE skårene, og siden `submit`
+ * godtar en svar-fil når den finnes, ville de ellers blitt gjenbrukt mot et nytt grunnlag. Å slette
+ * dem tvinger friske svar mot de regenererte promptene. Returnerer hvilke filer som ble fjernet.
+ */
+export async function clearDownstreamResponses(
+  baseDir: string,
+  candidateId: string,
+): Promise<string[]> {
+  const cleared: string[] = [];
+  for (const step of DOWNSTREAM_RESPONSE_STEPS) {
+    const file = path.join(baseDir, "work", candidateId, `${step}.response.json`);
+    if (existsSync(file)) {
+      await rm(file);
+      cleared.push(`${step}.response.json`);
+    }
+  }
+  return cleared;
+}
+
 export async function listImportedRecipes(baseDir: string): Promise<ImportedRecipeFile[]> {
   const files = await listJsonFiles(path.join(baseDir, "recipes"));
   const imported: ImportedRecipeFile[] = [];

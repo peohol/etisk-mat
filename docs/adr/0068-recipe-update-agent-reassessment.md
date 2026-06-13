@@ -40,6 +40,12 @@ forklaring → utstyr → review) skjer gjennom de vanlige stegene etterpá. Sli
 vurderingshalvdelen uendret, og re-publisering går gjennom den samme publiseringsgaten (ADR 0065) –
 ingen snarvei forbi kvalitetskontrollen.
 
+Ved re-inntak SLETTES de nedstrøms KI-svarfilene (`explain/equip/review.response.json`) i `work/<id>/`.
+De ble laget mot DE FORRIGE skårene, og siden `submit` godtar en svar-fil når den finnes, ville
+re-kjøringen ellers gjenbrukt en gammel forklaring/skeptiker mot et nytt grunnlag i stedet for å kreve
+friske svar mot de regenererte promptene (Codex P1, PR #162). De deterministiske stegene
+(bevis/skåring) har ingen svar-fil og kjører uansett friskt.
+
 ## Konsekvenser
 
 - `pnpm pipeline reassess [--dry-run]` finnes. Med dagens korpus (ingen publiserte oppskrifter ennå –

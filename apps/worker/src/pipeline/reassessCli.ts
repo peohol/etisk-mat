@@ -2,6 +2,7 @@ import type { Score } from "@etisk-mat/domain";
 import { planReassessment, type ReassessPlanItem } from "./reassess";
 import { advanceCandidate, type PipelineStores } from "./steps";
 import {
+  clearDownstreamResponses,
   createFilePipelineStores,
   ensurePipelineDirs,
   listCandidates,
@@ -77,6 +78,9 @@ export async function handleReassess(
     const candidate = await loadCandidate(baseDir, item.candidateId);
     // published → evidence_gathered er en tillatt overgang (statusmaskinen håndhever den).
     await advanceCandidate(candidate, "evidence_gathered", {}, stores);
+    // Slett gamle KI-svar (explain/equip/review) – de ble laget mot DE FORRIGE skårene. Ellers ville
+    // re-kjøringen gjenbrukt dem mot det nye grunnlaget i stedet for å kreve friske svar (Codex P1).
+    await clearDownstreamResponses(baseDir, item.candidateId);
   }
 
   return { ok: true, message: formatPlan(plan, false) };

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -64,13 +65,32 @@ describe("handleReassess", () => {
     expect((await loadCandidate(baseDir, "c1")).status).toBe("evidence_gathered");
   });
 
-  it("--dry-run endrer ingen status", async () => {
+  it("sletter gamle KI-svar (explain/equip/review) ved re-inntak (Codex P1)", async () => {
+    await writeJson("candidates/c1.json", publishedCandidate("c1"));
+    await writeJson("scores/c1.json", scoresFile("c1", "health-recipe@0.9.0"));
+    // Gamle svar fra forrige publisering ligger igjen i arbeidsmappa.
+    await writeJson("work/c1/explain.response.json", { subjectType: "recipe", shortText: "x", technicalText: "y" });
+    await writeJson("work/c1/equip.response.json", { steps: [], confidence: 0.5, status: "needs_review" });
+    await writeJson("work/c1/review.response.json", { status: "pass" });
+
+    await handleReassess(baseDir, { now: () => new Date(TS) });
+
+    // De nedstrøms svarene er slettet, så re-kjøringen tvinger friske svar mot nye skårer.
+    expect(existsSync(path.join(baseDir, "work", "c1", "explain.response.json"))).toBe(false);
+    expect(existsSync(path.join(baseDir, "work", "c1", "equip.response.json"))).toBe(false);
+    expect(existsSync(path.join(baseDir, "work", "c1", "review.response.json"))).toBe(false);
+  });
+
+  it("--dry-run endrer ingen status og rører ingen filer", async () => {
+    await writeJson("work/c1/explain.response.json", { subjectType: "recipe", shortText: "x", technicalText: "y" });
     await writeJson("candidates/c1.json", publishedCandidate("c1"));
     await writeJson("scores/c1.json", scoresFile("c1", "health-recipe@0.9.0"));
 
     const result = await handleReassess(baseDir, { dryRun: true });
     expect(result.message).toContain("TØRRKJØRING");
     expect((await loadCandidate(baseDir, "c1")).status).toBe("published");
+    // Tørrkjøring rører ingen svar-filer.
+    expect(existsSync(path.join(baseDir, "work", "c1", "explain.response.json"))).toBe(true);
   });
 
   it("rører ikke publiserte oppskrifter på gjeldende formelversjon", async () => {
