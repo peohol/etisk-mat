@@ -22,9 +22,9 @@ const EXPECTED_RECIPES = 3;
 // Kun eksempelingredienser UTEN Matvaretabellen-motpart seedes som egne rader (egg).
 const EXPECTED_EXAMPLE_INGREDIENTS = 1;
 const EXPECTED_RECIPE_SNAPSHOTS = 3;
-// Matvaretabellen-importen (kjøres først som FK-grunnlag).
-const EXPECTED_MVT_INGREDIENTS = 5;
-const EXPECTED_MVT_SNAPSHOTS = 5;
+// Matvaretabellen-importen (kjøres først som FK-grunnlag) – kuratert korpus (ADR 0058).
+const EXPECTED_MVT_INGREDIENTS = 22;
+const EXPECTED_MVT_SNAPSHOTS = 22;
 
 function makeRepos(): ExampleRecipesSeedRepositories {
   return {

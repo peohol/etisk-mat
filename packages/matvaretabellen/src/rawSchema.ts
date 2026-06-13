@@ -65,9 +65,13 @@ export const SnapshotMeta = z.object({
 });
 export type SnapshotMeta = z.infer<typeof SnapshotMeta>;
 
-/** Hele test-snapshotet: metadata + 3–5 rader (kontrollert, lite utvalg). */
+/**
+ * Hele snapshotet: metadata + kuraterte rader. Korpuset er bevisst KONTROLLERT (ikke en
+ * fullimport av hele tabellen), men vokser etter hvert som oppskriftsimporten trenger flere
+ * ingredienser (ADR 0058). Et romslig tak hindrer en utilsiktet fullimport (~6000 matvarer).
+ */
 export const Snapshot = z.object({
   _meta: SnapshotMeta,
-  rows: z.array(SnapshotRow).min(3).max(5),
+  rows: z.array(SnapshotRow).min(3).max(500),
 });
 export type Snapshot = z.infer<typeof Snapshot>;

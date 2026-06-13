@@ -6,14 +6,14 @@
     "servings": 4,
     "ingredients": [
       {
-        "ingredientId": "ing-vegansk-kjottdeig",
+        "ingredientId": "ing-mvt-plantebasert-middagsdeig",
         "unspecifiedQuantity": true,
         "note": "1 pakke",
         "section": "Tomatsaus",
         "optional": false
       },
       {
-        "ingredientId": "ing-lok",
+        "ingredientId": "ing-mvt-lok",
         "displayQuantity": 1,
         "displayUnit": "stk",
         "section": "Tomatsaus",
@@ -21,7 +21,7 @@
         "form": "finhakket"
       },
       {
-        "ingredientId": "ing-hvitloksfedd",
+        "ingredientId": "ing-mvt-hvitlok",
         "displayQuantity": 2,
         "displayUnit": "stk",
         "note": "fedd",
@@ -38,7 +38,7 @@
         "form": "revet"
       },
       {
-        "ingredientId": "ing-hermetiske-tomater",
+        "ingredientId": "ing-mvt-hermetiske-tomater",
         "displayQuantity": 400,
         "displayUnit": "g",
         "canonicalQuantity": 400,
@@ -48,7 +48,7 @@
         "condition": "hermetisert"
       },
       {
-        "ingredientId": "ing-tomatpure",
+        "ingredientId": "ing-mvt-tomatpure",
         "displayQuantity": 2,
         "displayUnit": "ss",
         "canonicalQuantity": 30,
@@ -57,7 +57,7 @@
         "optional": false
       },
       {
-        "ingredientId": "ing-misopaste",
+        "ingredientId": "ing-mvt-miso",
         "displayQuantity": 4,
         "displayUnit": "ss",
         "canonicalQuantity": 60,
@@ -75,21 +75,21 @@
         "optional": false
       },
       {
-        "ingredientId": "ing-basilikum",
+        "ingredientId": "ing-mvt-basilikum",
         "unspecifiedQuantity": true,
         "note": "masse",
         "section": "Tomatsaus",
         "optional": false
       },
       {
-        "ingredientId": "ing-salt",
+        "ingredientId": "ing-mvt-salt",
         "unspecifiedQuantity": true,
         "note": "etter behov",
         "section": "Tomatsaus",
         "optional": false
       },
       {
-        "ingredientId": "ing-pepper",
+        "ingredientId": "ing-mvt-pepper",
         "displayQuantity": 0.5,
         "displayUnit": "ts",
         "canonicalQuantity": 2.5,
@@ -98,14 +98,14 @@
         "optional": false
       },
       {
-        "ingredientId": "ing-olivenolje",
+        "ingredientId": "ing-mvt-olivenolje",
         "unspecifiedQuantity": true,
         "note": "til steking",
         "section": "Tomatsaus",
         "optional": false
       },
       {
-        "ingredientId": "ing-smor",
+        "ingredientId": "ing-mvt-smor",
         "displayQuantity": 2,
         "displayUnit": "ss",
         "canonicalQuantity": 30,
@@ -114,7 +114,7 @@
         "optional": false
       },
       {
-        "ingredientId": "ing-hvetemel",
+        "ingredientId": "ing-mvt-hvetemel",
         "displayQuantity": 3,
         "displayUnit": "ss",
         "canonicalQuantity": 45,
@@ -123,7 +123,7 @@
         "optional": false
       },
       {
-        "ingredientId": "ing-melk",
+        "ingredientId": "ing-mvt-melk",
         "displayQuantity": 600,
         "displayUnit": "ml",
         "canonicalQuantity": 600,
@@ -132,7 +132,7 @@
         "optional": false
       },
       {
-        "ingredientId": "ing-revet-parmesan",
+        "ingredientId": "ing-mvt-parmesan",
         "displayQuantity": 5,
         "displayUnit": "ss",
         "canonicalQuantity": 75,
@@ -142,7 +142,7 @@
         "form": "revet"
       },
       {
-        "ingredientId": "ing-salt",
+        "ingredientId": "ing-mvt-salt",
         "displayQuantity": 1,
         "displayUnit": "ts",
         "canonicalQuantity": 5,
@@ -151,7 +151,7 @@
         "optional": false
       },
       {
-        "ingredientId": "ing-pepper",
+        "ingredientId": "ing-mvt-pepper",
         "displayQuantity": 0.5,
         "displayUnit": "ts",
         "canonicalQuantity": 2.5,
@@ -160,7 +160,7 @@
         "optional": false
       },
       {
-        "ingredientId": "ing-muskatnott",
+        "ingredientId": "ing-mvt-muskatnott",
         "displayQuantity": 0.5,
         "displayUnit": "ts",
         "canonicalQuantity": 2.5,
@@ -170,13 +170,13 @@
         "form": "revet"
       },
       {
-        "ingredientId": "ing-lasagneplater",
+        "ingredientId": "ing-mvt-lasagneplater",
         "unspecifiedQuantity": true,
         "note": "etter formstørrelse",
         "optional": false
       },
       {
-        "ingredientId": "ing-revet-ost",
+        "ingredientId": "ing-mvt-gulost",
         "unspecifiedQuantity": true,
         "note": "til dryssing",
         "optional": false,
@@ -222,7 +222,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2026-06-12T19:34:26.178Z",
-    "updatedAt": "2026-06-12T20:55:39.757Z"
+    "updatedAt": "2026-06-13T03:04:29.004Z"
   },
   "sourceIngredientLines": [
     "1 pakke vegansk kjøttdeig",

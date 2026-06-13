@@ -21,10 +21,10 @@ import {
   type MatvaretabellenSeedRepositories,
 } from "./seedMatvaretabellenTestImport";
 
-const EXPECTED_INGREDIENTS = 5;
-const EXPECTED_EVIDENCE = 45;
-const EXPECTED_ATTRIBUTE_PROVENANCE = 45;
-const EXPECTED_SNAPSHOTS = 5;
+const EXPECTED_INGREDIENTS = 22;
+const EXPECTED_EVIDENCE = 198; // 22 ingredienser × 9 næringsenheter
+const EXPECTED_ATTRIBUTE_PROVENANCE = 198;
+const EXPECTED_SNAPSHOTS = 22;
 
 /** Et komplett, gyldig write-miljø (peker på et tydelig dev-prosjekt). */
 const WRITE_ENV: DevSeedEnv = {
@@ -120,7 +120,7 @@ describe("evaluateDevSeedGuard", () => {
 });
 
 describe("describeMatvaretabellenSeedPlan / isMatvaretabellenSourceApproved", () => {
-  it("planen teller de 5 testingrediensene + bevis/attributter/snapshots", () => {
+  it("planen teller de kuraterte testingrediensene + bevis/attributter/snapshots", () => {
     const prepared = prepareMatvaretabellenTestImport();
     const plan = describeMatvaretabellenSeedPlan(prepared);
     expect(plan).toEqual({
@@ -221,7 +221,7 @@ describe("runMatvaretabellenDevSeed", () => {
 });
 
 describe("formatDevSeedStepSummary", () => {
-  it("dry-run: viser modus, plan-tellinger og 5-ingrediens-omfang, men ingen fase-tabell", async () => {
+  it("dry-run: viser modus, plan-tellinger og ingrediens-omfang, men ingen fase-tabell", async () => {
     const result = await runMatvaretabellenDevSeed({
       env: {},
       logger: { log: () => {} },

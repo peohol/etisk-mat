@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "description": "Kontrollert liten test-snapshot fra Matvaretabellen – en menneskelig godkjent kilde KUN for nutrition. Ikke en fullimport og ikke hele tabellen; kun et lite, sporbart utvalg.",
+    "description": "Kuratert Matvaretabellen-nærings­korpus (menneskelig godkjent kilde, KUN nutrition). Ikke en fullimport: hver matvare er håndplukket med begrunnelse (se INGREDIENT_SELECTION) og vokser etter hvert som oppskriftsimporten trenger flere ingredienser (ADR 0058).",
     "sourceRecordId": "src-matvaretabellen",
     "endpoint": "https://www.matvaretabellen.no/api/nb/foods.json",
     "locale": "nb",
@@ -10,16 +10,32 @@
     "snapshotHashAlgorithm": "sha256 over kanonisk JSON (rekursivt alfabetisk sorterte objektnøkler; konstituenter sortert på nutrientId) av hver rads `raw`-objekt, prefikset 'sha256:'. Reproduserbar via computeSnapshotHash i snapshotHash.ts.",
     "isFullImport": false,
     "sourceCodes": {
+      "20": "Vurdert verdi.",
       "30": "Verdien er beregnet fra lignende matvare.",
       "50": "Vurdert som naturlig forekommende nullverdi, ikke analysert.",
+      "122": "Produktinformasjon, verdi hentet fra næringsdeklarasjon/produsentenes nettside, 2015.",
+      "204": "Statens råd for ernæring og fysisk aktivitet og Statens næringsmiddeltilsyn. Analyseprosjekt 1996. Div. matvarer. Internt notat.",
       "210": "Statens næringsmiddeltilsyn og Sosial- og helsedirektoratet. Analyseprosjekt 2003-2004. Bakervarer, kjeks, frokostblandinger og matolje. Internt notat.",
       "231": "Mattilsynet. Analyseprosjekt 2019-2021. Kornprodukter. Publisert rapport (2021): \"Analyse av næringsstoffer, tungmetaller og mykotoksiner i korn\". https://mattilsynet-xp7prod.enonic.cloud/_/attachment/inline/ab1e2905-1762-4e8d-9440-6d0565b5ce65:5df4fd2205ee60cfd5c0f5817a9c46dc94733bfc/Rapport_%20Analyser%20av%20n%C3%A6ringsstoffer,%20tungmetaller%20og%20mykotoksiner%20i%20kornprodukter%202021.pdf",
+      "232": "Mattilsynet. Analyseprosjekt 2020-2021. Plantebaserte produkter. Publisert rapport (2022): \"Analyse av næringsstoffer og uønskede stoffer i plantebaserte middagsprodukter og drikker\". https://mattilsynet-xp7prod.enonic.cloud/_/attachment/inline/7d9fc8db-bd4f-4bf9-93ea-35e07ea4c1c3:f66e97a97355f3c0ae9f3a3ca5a5e7163d9c4fab/Rapport_%20Analyser%20av%20n%C3%A6ringsstoffer%20og%20u%C3%B8nskede%20stoffer%20i%20plantebaserte%20middagsprodukter%20og%20drikker%202021.pdfv",
       "235": "Mattilsynet. Analyseprosjekt 2024. Næringsstoff- og tungmetallanalyser i grønnsaker. Publisert rapport (2024): \"Analyser av næringsstoffer i norske og importerte grønnsaker\". https://mattilsynet-xp7prod.enonic.cloud/_/attachment/inline/94a783e7-5eda-4c92-9452-c3a7b4b6a466:833bd863d5ac2692557c90ebad14348c5a663440/Analyser%20av%20n%C3%A6ringsstoffer,%20tungmetaller,%20PFAS,%20nitrat%20og%20nitritt%20i%20gr%C3%B8nnsaker%20.pdf",
+      "602": "Pearson, M., Engman, J., Rundberg, B., von Malmborg, A., Wretling, S., Öhrvik V. Grönsaker och rotfrukter – analys av näringsämnen [Rapport 10-2013]. Livsmedelsverket, Uppsala, 2013. Nettversjon, http://www.livsmedelsverket.se/globalassets/rapporter/2013/2013_livsmedelsverket_10_gronsaker_och_rotfrukter_analys_av_naringsamnen.pdf",
       "616": "Jacobsen, J., Danielsen, M., Langwagen, M., Poulsen, A., Trolle, E. Næringsstofindhold i bælgfrukter. DTU Fødevareinstitutet, 2023. Nettversjon, https://www.food.dtu.dk/-/media/institutter/foedevareinstituttet/publikationer/pub-2023/naeringsstofindhold-i-baelgfrugter_070823.pdf",
+      "114a": "Data levert av industrien til Matvaretabellen 2021, uspesifisert grunnlag/kontrollert verdi.",
+      "400c": "Livsmedelsverket. Livsmedelsdatabas, versjon 2013.01.10. ",
+      "400d": "Livsmedelsverket. Livsmedelsdatabas, versjon 2014.01.03. ",
+      "400m": "Livsmedelsverket. Livsmedelsdatabas, versjon 2025-06-09. Nettversjon, https://soknaringsinnehall.livsmedelsverket.se/",
       "420i": "Fødevareinstituttet. Fødevaredatabanken, Frida versjon 5.1. (2023). Nettversjon, http://frida.fooddata.dk",
       "430c": "French Agency for Food, Environmental and Occupational Health safety. French food composition table - Ciqual 2020. Nettversjon, https://ciqual.anses.fr/",
+      "450a": "Food Standards Agency (2002). McCance and Widdowson’s The Composition of Foods, Sixth summary edition. Cambridge: The Royal Society of Chemistry.",
+      "450c": "Public Health England og Institute of food research (2015). McCance and Widdowson`s The Composition of Foods, Seventh summary edition. Cambridge: The Royal Society of Chemistry.",
+      "460e": "U.S. Department of Agriculture, Agricultural Research Service. USDA National Nutrient Database for Standard Reference, versjon 25 (2012). Nutrient Data Laboratory Home Page",
+      "460f": "U.S. Department of Agriculture, Agricultural Research Service. USDA National Nutrient Database for Standard Reference, versjon 27 (2014). Nutrient Data Laboratory Home Page",
       "460g": "U.S. Department of Agriculture, Agricultural Research Service. USDA National Nutrient Database for Standard Reference, versjon 28 (2015). Nutrient Data Laboratory Home Page",
       "500a": "Standard Tables of Food Composition in Japan. Versjon 7 (2015). Nettversjon, www.mext.go.jp/en/policy/science_technology/policy/title01/detail01/1374030.htm",
+      "60a": "Vurdert som nullverdi når analyseverdien er under kvantifiseringsgrensen (bestemmelsesgrensen for metoden).",
+      "701G": "Aggregert verdi fra forskjellige matvarer",
+      "MI_SUGAR_NO": "Beregnet ut fra summering av mono- og disakkarider",
       "MI0114": "Energy calculated according to Regulation (EU) 1169/2011 (kJ)   (ENERCJ[kJ] = 17*PROT[g] + 17*(CHO[g] - POLYL[g]) + 37*FAT[g] + 29*ALC[g] + 8*FIBT[g] + 13*OA[g] + 10*POLYL[g])",
       "MI0115": "Energy calculated according to Regulation (EU) 1169/2011 (kcal)   (ENERCC[kcal] = 4*PROT[g] + 4*(CHO[g] - POLYL[g]) + 9*FAT[g] + 7*ALC[g] + 2*FIBT[g] + 3*OA[g] + 2.4*POLYL[g])",
       "MI0120": "Beregnet som innholdet av natrium x 2,5 /1000",
@@ -340,6 +356,1077 @@
             "nutrientId": "Protein",
             "sourceId": "30",
             "quantity": 0.2,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:5eac2c7a10e630dba7f1209edd8981bdb187471110132122f275b990707a28c9",
+      "raw": {
+        "foodId": "06.042",
+        "foodName": "Løk, gul, norsk, rå",
+        "foodGroupId": "6.2",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 124,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 30,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "235",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "235",
+            "quantity": 4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 4.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "235",
+            "quantity": 4.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "235",
+            "quantity": 1,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:848235e06233ddbafcbf9688609db50f80bc7cc71046d1fae2b0c1561bd043cb",
+      "raw": {
+        "foodId": "06.038",
+        "foodName": "Hvitløk, rå",
+        "foodGroupId": "6.2",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 450,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 106,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "450a",
+            "quantity": 0.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "460f",
+            "quantity": 2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 16.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "450a",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 1.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "450a",
+            "quantity": 7.9,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:7518145ccc63a14e0f0f781b1a325238a9d069c8d7070cbb6c2427d9974df073",
+      "raw": {
+        "foodId": "06.070",
+        "foodName": "Tomat, hermetisk",
+        "foodGroupId": "6.6",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 87,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 21,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "400d",
+            "quantity": 0.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "602",
+            "quantity": 1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 3.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "400d",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 3.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "602",
+            "quantity": 0.8,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:7f1021bacf3a60cb49e18863b4ec2108533b17db9116d71e98f3f487a1a32d96",
+      "raw": {
+        "foodId": "06.080",
+        "foodName": "Tomatpuré",
+        "foodGroupId": "6.6",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 354,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 84,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "450c",
+            "quantity": 0.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "122",
+            "quantity": 2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 14.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "60a",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 14.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "122",
+            "quantity": 4.8,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:5b5d882a40554bd9c62fc3721fe401d4f64d05860bb1cea3bc4e98dcf231038e",
+      "raw": {
+        "foodId": "06.111",
+        "foodName": "Basilikum, rå",
+        "foodGroupId": "16",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 97,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 23,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "460g",
+            "quantity": 0.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "460g",
+            "quantity": 2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 0.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "460g",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 0.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "460g",
+            "quantity": 3.2,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:3f91febcfc23ef206edb710f664310476afd448f04d16d64bec1d0ee31beefd7",
+      "raw": {
+        "foodId": "12.022",
+        "foodName": "Salt, bordsalt",
+        "foodGroupId": "10.7",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 0,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 0,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 98.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "400c",
+            "quantity": 0,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:b1ab4f7fbe073095f4ca3681719e4e7654f9d5636237ba2284aff3ff7646295d",
+      "raw": {
+        "foodId": "12.111",
+        "foodName": "Pepper, sort",
+        "foodGroupId": "16",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 1159.2,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 277,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "460e",
+            "quantity": 3.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "460e",
+            "quantity": 25,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 38.7,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "460e",
+            "quantity": 1.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 0.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "460e",
+            "quantity": 10.4,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:890b2fcf316b98f3de35463d10478076d1a1dabc44c7d8557acc5939f89c5fbb",
+      "raw": {
+        "foodId": "08.019",
+        "foodName": "Olivenolje",
+        "foodGroupId": "8.2",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 3666.4,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 892,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "210",
+            "quantity": 99,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "210",
+            "quantity": 14,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "30",
+            "quantity": 0.2,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:8ab1dbd48a5cfe3d4bdbe8ac67102e8ca40cc572d50a72cf190740b17f374770",
+      "raw": {
+        "foodId": "08.005",
+        "foodName": "Smør",
+        "foodGroupId": "8.1",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 3059.5,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 744,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "114a",
+            "quantity": 82,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 0.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "114a",
+            "quantity": 52,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 0.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 1.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "114a",
+            "quantity": 1,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:b3c9fb76911761927bbd9848395e506eb317679a9d08193dc4ce5a81d2af631e",
+      "raw": {
+        "foodId": "05.010",
+        "foodName": "Hvetemel, siktet",
+        "foodGroupId": "5.1",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 1451.6425,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 343,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "231",
+            "quantity": 1.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "231",
+            "quantity": 5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 68.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "231",
+            "quantity": 0.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "231",
+            "quantity": 0.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "231",
+            "quantity": 12.1,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:d564192715da31039335b34a41acc6082b8c631ded56ad94717244bb9482c83a",
+      "raw": {
+        "foodId": "01.291",
+        "foodName": "Melk, uspesifisert",
+        "foodGroupId": "1.1",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 181,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 43,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "701G",
+            "quantity": 1.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "114a",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 4.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "701G",
+            "quantity": 0.8,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "701G",
+            "quantity": 4.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "701G",
+            "quantity": 3.5,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:5e70e9d064cffb2e1d3af2e2ee06c2e50ea639e61a9164f981c9a9c7bc898ae1",
+      "raw": {
+        "foodId": "01.200",
+        "foodName": "Parmesan, Parmigiano Reggiano, ost",
+        "foodGroupId": "1.4.4",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 1720.1,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 414,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "400m",
+            "quantity": 32.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "MI0208",
+            "quantity": 20.7,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI0512",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 1.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "400m",
+            "quantity": 31.1,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:8ebac6e0c454417deca8d533c3698ff919dca7512245c9e99b91aa52dd759e4e",
+      "raw": {
+        "foodId": "06.161",
+        "foodName": "Muskat, malt",
+        "foodGroupId": "16",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 2093.65,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 506,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "460f",
+            "quantity": 36.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "460f",
+            "quantity": 21,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 28.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "460f",
+            "quantity": 25.9,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "460f",
+            "quantity": 5.8,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:323811bd61189591f883f0e6822d651a73ff721ce8487d8e64ff9d18e4c99229",
+      "raw": {
+        "foodId": "05.016",
+        "foodName": "Pasta, naturell, tørr",
+        "foodGroupId": "5.2",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 1471.04,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 347,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "204",
+            "quantity": 1.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "204",
+            "quantity": 4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 69.8,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "20",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 0.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "204",
+            "quantity": 11.9,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:dba8b6580f53057c2cdbe4af6937da69532bba75731252455c1204d5ee7fe414",
+      "raw": {
+        "foodId": "01.185",
+        "foodName": "Gulost, uspesifisert",
+        "foodGroupId": "1.4.7",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 1444.77,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 348,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "114a",
+            "quantity": 26.7,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "114a",
+            "quantity": 16.9,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 1.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "114a",
+            "quantity": 26.9,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:7b4c1980cc96a308b301df42d148039cf4a33a73c9db4444af73be0924606891",
+      "raw": {
+        "foodId": "06.678",
+        "foodName": "Plantebasert middagsdeig, soyaprotein",
+        "foodGroupId": "10.6",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 681,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 163,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "232",
+            "quantity": 8.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "232",
+            "quantity": 6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 1.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "232",
+            "quantity": 0.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 1.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0.7,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "232",
+            "quantity": 17.2,
+            "unit": "g"
+          }
+        ]
+      }
+    },
+    {
+      "retrievedAt": "2026-06-13T00:00:00.000Z",
+      "snapshotHash": "sha256:5fc4b787f0a898fceea9d19c8e6af60998f0880987c35e503cf3fcaba47d3b8a",
+      "raw": {
+        "foodId": "10.138",
+        "foodName": "Miso, fermentert soyabønnepasta",
+        "foodGroupId": "10.11",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 758,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 182,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "500a",
+            "quantity": 10.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "500a",
+            "quantity": 7,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 1.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "MI0208",
+            "quantity": 1.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 1.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 10.8,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "500a",
+            "quantity": 17.2,
             "unit": "g"
           }
         ]

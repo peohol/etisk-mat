@@ -40,9 +40,11 @@ describe("Matvaretabellen test-snapshot (rå-schema)", () => {
     expect(() => Snapshot.parse(snapshotJson)).not.toThrow();
   });
 
-  it("er et lite, kontrollert utvalg (3–5 rader) med forventede matvarekoder", () => {
+  it("er et kontrollert utvalg (ikke fullimport) med nøyaktig de valgte matvarekodene", () => {
+    // Kuratert korpus som vokser med oppskriftsimporten (ADR 0058) – men aldri en fullimport.
     expect(matvaretabellenTestSnapshot.rows.length).toBeGreaterThanOrEqual(3);
-    expect(matvaretabellenTestSnapshot.rows.length).toBeLessThanOrEqual(5);
+    expect(matvaretabellenTestSnapshot.rows.length).toBeLessThanOrEqual(500);
+    expect(matvaretabellenTestSnapshot.rows.length).toBe(INGREDIENT_SELECTION.length);
     const foodIds = matvaretabellenTestSnapshot.rows.map((r) => r.raw.foodId).sort();
     const selectionFoodIds = INGREDIENT_SELECTION.map((s) => s.foodId).sort();
     expect(foodIds).toEqual(selectionFoodIds);

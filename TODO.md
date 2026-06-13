@@ -75,6 +75,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kilden, moderat confidence), og wq_*-avbildningen er foreløpig/konservativ (ikke ratifisert
       rubrikk – se review-doc). Gjenstår: verifisere tall mot kildene, ratifisere mortalitet→wq_*-
       rubrikk, og surface laks-/velferdsdemo i appen.
+- [x] **Matvaretabellen-korpuset utvidet – «åpne datakranen» (ADR 0058):** den kontrollerte
+      Matvaretabellen-snapshoten gikk fra 5 til 22 håndplukkede basisvarer (kontrollert henting fra
+      godkjent API, lisens tillater mellomlagring; de 5 opprinnelige radene bevart byte-identisk).
+      Korpuset er reframet fra «testfixture» til kuratert, voksende nærings­korpus (skjematak 5→500;
+      aldri fullimport). Lasagne-kandidaten re-prosessert mot det utvidede korpuset (oppdaterings-
+      mønsteret): re-kanonisert (18/19 ingredienser matcher nå Matvaretabellen) + bevis kjørt på
+      nytt ⇒ **18/19 dekket**, eneste hull er Vann (næringsfritt). Test-tellere oppdatert (22
+      ingredienser / 198 bevis / 22 snapshots; eksempel-seed 23/25). Gjenstår mot full autonomi:
+      auto-utvidelse av korpuset når bevis-steget rapporterer hull, og kildedata for miljø/velferd.
 - [x] **Fagagent-/bevisinnsamlingssteget (ADR 0052 steg 9 / ADR 0057):** `canonicalized →
       evidence_gathered`. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
       beleggingen er DETERMINISTISK (ingen KI – sterkere garanti, ADR 0052 steg 10):

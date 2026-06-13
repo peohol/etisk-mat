@@ -1,7 +1,9 @@
-// Kontrollert testimport fra Matvaretabellen (godkjent kilde KUN for nutrition).
+// Kuratert Matvaretabellen-nærings­korpus (godkjent kilde KUN for nutrition).
 //
-// Modulen bygger en liten, lokal snapshot-fixture om til validerte domeneobjekter. Den gjør INGEN
-// nettverkskall i web-/worker-runtime – API-et ble kun brukt én gang for å lage fixturen (se
+// Modulen bygger en lokal, kontrollert snapshot om til validerte domeneobjekter. Korpuset er IKKE
+// en fullimport: hver matvare er håndplukket (INGREDIENT_SELECTION) og det vokser etter hvert som
+// oppskriftsimporten trenger flere ingredienser (ADR 0058). Den gjør INGEN nettverkskall i web-/
+// worker-runtime – API-et brukes kun ved kontrollert henting for å lage/utvide snapshoten (se
 // scripts/buildSnapshot.ts og docs/source-policy/reviews/matvaretabellen.md).
 
 export * from "./rawSchema";
