@@ -1,12 +1,14 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { handleStart, handleStatus, handleSubmit, type SubmitStep } from "../pipeline/pipelineCli";
+import { handleApplyReviews } from "../pipeline/applyReviewsCli";
 
 /**
  * Pipeline-CLI (ADR 0053): Routine-kjørbar oppskriftsimport uten API-nøkkel.
  *
  *   pnpm pipeline start --inbox <filnavn i data/pipeline/inbox/>
  *   pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score|explain|equip|review>
+ *   pnpm pipeline apply-reviews [--dry-run]   (realiser admins review-beslutninger fra Supabase)
  *   pnpm pipeline status
  *
  * Datakatalogen er data/pipeline/ i repo-roten (overstyr med PIPELINE_DATA_DIR).
@@ -62,13 +64,19 @@ async function main(): Promise<number> {
     return result.ok ? 0 : 1;
   }
 
+  if (command === "apply-reviews") {
+    const result = await handleApplyReviews(baseDir, { dryRun: process.argv.includes("--dry-run") });
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
   if (command === "status") {
     const result = await handleStatus(baseDir);
     console.log(result.message);
     return 0;
   }
 
-  console.error("Ukjent kommando. Bruk: pipeline start|submit|status (se docs/runbooks/routine-oppskriftsimport.md).");
+  console.error("Ukjent kommando. Bruk: pipeline start|submit|apply-reviews|status (se docs/runbooks/routine-oppskriftsimport.md).");
   return 1;
 }
 

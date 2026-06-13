@@ -99,6 +99,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       skåren som `approximate`, og en modelleringsbeslutning om kilden for sjablongverdiene (standard
       porsjonstabell vs. per ingrediens). Sjablong brukes KUN i bakgrunnen, aldri som vist
       ingrediensmengde (forenlig med ADR 0054).
+- [x] **Realiser review-beslutninger på korpuset (ADR 0067):** `pnpm pipeline apply-reviews [--dry-run]`
+      leser admins beslutninger fra Supabase og anvender dem på fil-køen: `matched_existing` peker
+      oppskriftslinjer om til match-målet og sletter utkastet, `rejected` sletter utkastet (advarer hvis
+      en oppskrift fortsatt refererer det), `approved_new` beholdes. Ren planlegger
+      (`planReviewApplication`) + tynt I/O-lag (`handleApplyReviews`, injiserbar beslutningskilde);
+      idempotent. 8 tester. GJENSTÅR: re-prosessering av berørte kandidater (oppdateringsagent),
+      opprydding av oppskrifter som refererer avviste ingredienser, og å skrive `approved`-ingredienser
+      inn i et Supabase `ingredients`-lager som web leser fra.
 - [x] **Supabase-admin, byggekloss 2 – review-kø-UI (ADR 0066):** `/admin/ingredients` (dynamisk) lar
       admin godkjenne som ny / slå sammen (nedtrekk gruppert etter kategori over hele korpuset) /
       avvise hvert ventende ingrediens-utkast, med «Angre». Server actions
