@@ -61,7 +61,7 @@ function recipe(): Recipe {
   });
 }
 
-function score(confidence: number): Score {
+function score(confidence: number, isExampleData = false): Score {
   return Score.parse({
     subjectType: "recipe",
     subjectId: "recipe-test",
@@ -71,7 +71,7 @@ function score(confidence: number): Score {
     formulaVersion: "health-recipe@1.0.0",
     computedAt: TS,
     explanation: { summary: "Test", factors: [], evidenceIds: [], caveats: [] },
-    isExampleData: false,
+    isExampleData,
   });
 }
 
@@ -130,6 +130,18 @@ describe("runReviewStep", () => {
     expect(result.candidate.status).toBe("needs_review");
     expect(saved.candidates.map((c) => c.status)).toEqual(["reviewed", "needs_review"]);
     expect(result.data?.decision.blockers.join(" ")).toContain("under terskelen");
+  });
+
+  it("eksempeldata-skår holder en ekte rett tilbake (Codex P2)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const client: ModelClient = createStubModelClient(() => PASS);
+    // Ekte rett (recipe.isExampleData = false), men skåren er eksempeldata (arvet fra en
+    // eksempel-ingrediens via recipeScoresV1) og høy confidence ⇒ skal IKKE publiseres.
+    const result = await runReviewStep(candidate(), recipe(), [score(0.9, true)], explanation, client, stores(saved));
+
+    expect(result.data?.published).toBe(false);
+    expect(result.candidate.status).toBe("needs_review");
+    expect(result.data?.decision.blockers.join(" ")).toContain("Eksempeldata");
   });
 
   it("skeptiker fail (publiseringsblokker) ⇒ needs_review (forkaster ikke automatisk)", async () => {

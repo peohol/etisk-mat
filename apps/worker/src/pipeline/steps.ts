@@ -1132,7 +1132,10 @@ export async function runReviewStep(
 
   const decision = evaluatePublication({
     hasSource: Boolean(recipe.source),
-    isExampleData: recipe.isExampleData,
+    // Eksempeldata-sjekken må dekke BÅDE oppskriften OG skårene: recipeScoresV1 propagerer en
+    // ingrediens' isExampleData ut på skåren, så en ekte rett kan ha eksempeldata-skårer. Slike
+    // skårer skal aldri publiseres (CLAUDE.md: published ≠ eksempeldata). (Codex P2, PR #159.)
+    isExampleData: recipe.isExampleData || scores.some((score) => score.isExampleData),
     confidence: recipeOverallConfidence(scores),
     skepticStatus: skeptic.data.status,
     skepticPublishBlockers: skeptic.data.publishBlockers.length,
