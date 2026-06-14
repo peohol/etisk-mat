@@ -271,18 +271,18 @@
   },
   {
     "ingredientId": "ing-mvt-rode-linser",
-    "ean": "7310130009716",
-    "productName": "GoGreen Røde Linser 380g",
+    "ean": null,
+    "productName": "Hasat Røde Linser 1kg",
     "store": "Coop",
-    "nokPerKg": 28.68,
+    "nokPerKg": 27.5,
     "currency": "NOK",
-    "sourcePrice": 10.9,
-    "packageWeight": 380,
-    "packageUnit": "g",
+    "sourcePrice": 27.5,
+    "packageWeight": 1,
+    "packageUnit": "kg",
     "weightSource": "name",
     "basis": "weight",
-    "url": "https://matlevering.coop.no/frukt-og-gront/hermetiske-gronnsaker/gogreen-rode-linser-380g",
-    "retrievedAt": "2026-06-14T19:35:47.661Z"
+    "url": "https://matlevering.coop.no/frukt-og-gront/hermetiske-gronnsaker/hasat-rode-linser-1kg",
+    "retrievedAt": "2026-06-14T19:53:05.869Z"
   },
   {
     "ingredientId": "ing-mvt-salt",

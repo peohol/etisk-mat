@@ -158,10 +158,10 @@ export const KASSALAPP_INGREDIENT_MAP: readonly KassalappIngredientMapping[] = [
   },
   {
     ingredientId: "ing-mvt-rode-linser",
-    ean: "7310130009716",
+    ean: "7072620000404",
     search: "røde linser",
-    match: "røde linser",
-    note: "GoGreen Røde Linser 380 g – standard tørkede røde linser.",
+    match: "røde linser 1kg",
+    note: "Hasat Røde Linser 1 kg – utvetydig TØRKEDE røde linser (1 kg-pose, ikke hermetisk/våt). Oppskriften bruker linsene i «tørket»-form, så prisen må gjelde tørrvekt.",
   },
   {
     ingredientId: "ing-mvt-salt",
