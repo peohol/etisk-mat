@@ -1,0 +1,51 @@
+{
+  "id": "run-1781429243149-1",
+  "runType": "recipe_import",
+  "status": "succeeded",
+  "createdBy": "agent",
+  "startedAt": "2026-06-14T09:27:23.148Z",
+  "completedAt": "2026-06-14T09:27:23.149Z",
+  "promptVersion": {
+    "promptKey": "recipe-dedup",
+    "version": "0.1.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-9acdb30b",
+  "outputHash": "fnv1a-59067ba6",
+  "steps": [
+    {
+      "id": "run-1781429243149-2",
+      "stepType": "validation",
+      "status": "succeeded",
+      "startedAt": "2026-06-14T09:27:23.148Z",
+      "completedAt": "2026-06-14T09:27:23.149Z",
+      "output": {
+        "schemaName": "RecipeDedupDecision",
+        "schemaVersion": "0.1.0",
+        "validated": true,
+        "validationErrors": [],
+        "outputHash": "fnv1a-59067ba6",
+        "storedEntityIds": []
+      },
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "RecipeDedupDecision",
+      "schemaVersion": "0.1.0",
+      "validated": true,
+      "validationErrors": [],
+      "outputHash": "fnv1a-59067ba6",
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [],
+  "warnings": []
+}

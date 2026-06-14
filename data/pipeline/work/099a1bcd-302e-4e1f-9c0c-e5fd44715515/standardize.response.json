@@ -1,0 +1,27 @@
+{
+  "id": "recipe-ovnsbakte-poteter",
+  "title": "Ovnsbakte poteter med hvitløk",
+  "slug": "ovnsbakte-poteter-med-hvitlok",
+  "servings": 4,
+  "totalTimeMinutes": 45,
+  "ingredients": [
+    { "ingredientId": "ing-potet", "displayQuantity": 800, "displayUnit": "g", "canonicalQuantity": 800, "canonicalUnit": "g" },
+    { "ingredientId": "ing-hvitlok", "displayQuantity": 20, "displayUnit": "g", "canonicalQuantity": 20, "canonicalUnit": "g", "form": "finhakket" },
+    { "ingredientId": "ing-olivenolje", "displayQuantity": 30, "displayUnit": "g", "canonicalQuantity": 30, "canonicalUnit": "g" },
+    { "ingredientId": "ing-salt", "displayQuantity": 5, "displayUnit": "g", "canonicalQuantity": 5, "canonicalUnit": "g" },
+    { "ingredientId": "ing-pepper", "displayQuantity": 1, "displayUnit": "g", "canonicalQuantity": 1, "canonicalUnit": "g" }
+  ],
+  "preparationSteps": ["Sett stekeovnen på 200 °C.", "Skrubb potetene og del dem i båter.", "Finhakk hvitløken."],
+  "cookingSteps": [
+    "Bland hvitløken med olivenolje, salt og pepper.",
+    "Vend potetbåtene i oljeblandingen og legg dem på et stekebrett.",
+    "Stek i cirka 35 minutter til potetene er gylne og møre."
+  ],
+  "steps": [
+    "Sett stekeovnen på 200 °C.",
+    "Skrubb potetene og del dem i båter.",
+    "Finhakk hvitløken og bland den med olivenolje, salt og pepper.",
+    "Vend potetbåtene i oljeblandingen og legg dem på et stekebrett.",
+    "Stek i cirka 35 minutter til potetene er gylne og møre."
+  ]
+}

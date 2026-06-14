@@ -43,6 +43,12 @@ const EXPECTED_INGREDIENT_EVIDENCE = matvaretabellenImport.ingredients.reduce(
 const EXPECTED_ATTRIBUTE_PROVENANCE = matvaretabellenImport.attributeProvenance.length;
 const EXPECTED_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length;
 
+// Skrivetestene gjør EKTE Postgres-round-trips for hele korpuset; idempotens-testen skriver det to
+// ganger. Når korpuset vokser (ADR 0073) nærmer dette seg standardgrensen på 5 s på trege CI-løpere –
+// gi disse integrasjonstestene rikelig margin (migrasjonene har allerede 60 s) uten å la en ekte hang
+// kjøre i det uendelige.
+const PG_WRITE_TIMEOUT_MS = 30_000;
+
 describe.skipIf(!DATABASE_URL)(
   "Matvaretabellen-testimport mot ephemeral Postgres (Supabase-repositoryer)",
   () => {
@@ -113,7 +119,7 @@ describe.skipIf(!DATABASE_URL)(
       expect(run.status).toBe("succeeded");
       // Deterministisk outputHash (identiteten til HVA som ble importert, uavhengig av lagrings-id-er).
       expect(run.outputHash).toBe(computeImportOutputHash());
-    });
+    }, PG_WRITE_TIMEOUT_MS);
 
     it("er idempotent: andre kjøring oppdaterer i stedet for å duplisere", async () => {
       const repos = createPgRepositories(pool);
@@ -133,7 +139,7 @@ describe.skipIf(!DATABASE_URL)(
       expect(await countRows(pool, "evidence_items")).toBe(EXPECTED_EVIDENCE);
       expect(await countRows(pool, "attribute_provenance")).toBe(EXPECTED_ATTRIBUTE_PROVENANCE);
       expect(await countRows(pool, "ingredient_evidence")).toBe(EXPECTED_INGREDIENT_EVIDENCE);
-    });
+    }, PG_WRITE_TIMEOUT_MS);
 
     it("stopper før skriving når SourceRecord mangler (ingen delvis skriving)", async () => {
       const repos = createPgRepositories(pool);

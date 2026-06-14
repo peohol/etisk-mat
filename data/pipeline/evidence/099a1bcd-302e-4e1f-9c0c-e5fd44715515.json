@@ -1,0 +1,98 @@
+{
+  "recipeId": "recipe-ovnsbakte-poteter",
+  "dimension": "health",
+  "coverage": [
+    {
+      "ingredientId": "ing-mvt-potet",
+      "ingredientName": "Potet",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-004-kcal",
+        "ev-mvt-06-004-kj",
+        "ev-mvt-06-004-g-protein",
+        "ev-mvt-06-004-g-fat",
+        "ev-mvt-06-004-g-carbohydrate",
+        "ev-mvt-06-004-g-fiber",
+        "ev-mvt-06-004-g-sugar",
+        "ev-mvt-06-004-g-saturated-fat",
+        "ev-mvt-06-004-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlok",
+      "ingredientName": "Hvitløk",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-038-kcal",
+        "ev-mvt-06-038-kj",
+        "ev-mvt-06-038-g-protein",
+        "ev-mvt-06-038-g-fat",
+        "ev-mvt-06-038-g-carbohydrate",
+        "ev-mvt-06-038-g-fiber",
+        "ev-mvt-06-038-g-sugar",
+        "ev-mvt-06-038-g-saturated-fat",
+        "ev-mvt-06-038-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "ingredientName": "Olivenolje",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-08-019-kcal",
+        "ev-mvt-08-019-kj",
+        "ev-mvt-08-019-g-protein",
+        "ev-mvt-08-019-g-fat",
+        "ev-mvt-08-019-g-carbohydrate",
+        "ev-mvt-08-019-g-fiber",
+        "ev-mvt-08-019-g-sugar",
+        "ev-mvt-08-019-g-saturated-fat",
+        "ev-mvt-08-019-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "ingredientName": "Salt",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-12-022-kcal",
+        "ev-mvt-12-022-kj",
+        "ev-mvt-12-022-g-protein",
+        "ev-mvt-12-022-g-fat",
+        "ev-mvt-12-022-g-carbohydrate",
+        "ev-mvt-12-022-g-fiber",
+        "ev-mvt-12-022-g-sugar",
+        "ev-mvt-12-022-g-saturated-fat",
+        "ev-mvt-12-022-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "ingredientName": "Pepper",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-12-111-kcal",
+        "ev-mvt-12-111-kj",
+        "ev-mvt-12-111-g-protein",
+        "ev-mvt-12-111-g-fat",
+        "ev-mvt-12-111-g-carbohydrate",
+        "ev-mvt-12-111-g-fiber",
+        "ev-mvt-12-111-g-sugar",
+        "ev-mvt-12-111-g-saturated-fat",
+        "ev-mvt-12-111-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    }
+  ],
+  "coveredCount": 5,
+  "gapCount": 0
+}

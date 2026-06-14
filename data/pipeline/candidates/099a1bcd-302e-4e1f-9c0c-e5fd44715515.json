@@ -1,0 +1,27 @@
+{
+  "id": "099a1bcd-302e-4e1f-9c0c-e5fd44715515",
+  "status": "published",
+  "sourceRecordId": "src-etisk-mat-egne-oppskrifter",
+  "sourceUrl": "https://www.etiskmat.no/egne-oppskrifter/ovnsbakte-poteter-med-hvitlok",
+  "fingerprint": "url:etiskmat.no/egne-oppskrifter/ovnsbakte-poteter-med-hvitlok",
+  "recipeId": "recipe-ovnsbakte-poteter",
+  "sourceTitle": "Ovnsbakte poteter med hvitløk",
+  "sourceLanguage": "nb",
+  "provenanceRunIds": [
+    "run-1781429240459-1",
+    "run-1781429241770-1",
+    "run-1781429243149-1",
+    "run-1781429259428-1",
+    "6cea4c6e-f0ff-4b9f-8f8d-d06d52733a61",
+    "b5a7932c-6acb-4df8-957b-fc109bc71900",
+    "run-1781429335773-1",
+    "run-1781429398964-1",
+    "run-1781429420227-1",
+    "a583b1fa-cbbc-4caf-b9f9-fe8283595468",
+    "run-1781430923991-1",
+    "run-1781430952974-1",
+    "run-1781430971782-1"
+  ],
+  "discoveredAt": "2026-06-14T09:26:55.706Z",
+  "statusChangedAt": "2026-06-14T09:56:11.783Z"
+}

@@ -1,0 +1,367 @@
+{
+  "id": "recipe-ovnsbakte-poteter",
+  "title": "Ovnsbakte poteter med hvitløk",
+  "slug": "ovnsbakte-poteter-med-hvitlok",
+  "servings": 4,
+  "totalTimeMinutes": 45,
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-potet",
+      "displayQuantity": 800,
+      "displayUnit": "g",
+      "canonicalQuantity": 800,
+      "canonicalUnit": "g",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlok",
+      "displayQuantity": 20,
+      "displayUnit": "g",
+      "canonicalQuantity": 20,
+      "canonicalUnit": "g",
+      "optional": false,
+      "form": "finhakket"
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "displayQuantity": 30,
+      "displayUnit": "g",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "g",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "displayQuantity": 5,
+      "displayUnit": "g",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "g",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "displayQuantity": 1,
+      "displayUnit": "g",
+      "canonicalQuantity": 1,
+      "canonicalUnit": "g",
+      "optional": false
+    }
+  ],
+  "equipment": [
+    "Stekeovn",
+    "Stekebrett",
+    "Bakepapir",
+    "Kniv",
+    "Skjærefjøl",
+    "Stor bolle",
+    "Spiseskje"
+  ],
+  "preparationSteps": [
+    "Sett stekeovnen på 200 °C.",
+    "Skrubb potetene og del dem i båter.",
+    "Finhakk hvitløken."
+  ],
+  "cookingSteps": [
+    "Bland hvitløken med olivenolje, salt og pepper.",
+    "Vend potetbåtene i oljeblandingen og legg dem på et stekebrett.",
+    "Stek i cirka 35 minutter til potetene er gylne og møre."
+  ],
+  "steps": [
+    "Sett stekeovnen på 200 °C.",
+    "Skrubb potetene og del dem i båter.",
+    "Finhakk hvitløken og bland den med olivenolje, salt og pepper.",
+    "Vend potetbåtene i oljeblandingen og legg dem på et stekebrett.",
+    "Stek i cirka 35 minutter til potetene er gylne og møre."
+  ],
+  "source": {
+    "id": "srcmeta-ovnsbakte-poteter",
+    "sourceRecordId": "src-etisk-mat-egne-oppskrifter",
+    "sourceType": "manual_entry",
+    "title": "Ovnsbakte poteter med hvitløk",
+    "url": "https://www.etiskmat.no/egne-oppskrifter/ovnsbakte-poteter-med-hvitlok",
+    "publisher": "Etisk Mat (repo-eier)",
+    "retrievedAt": "2026-06-14T09:26:55.706Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "high",
+    "license": "Eget originalinnhold – full opphavsrett og publiseringsrett."
+  },
+  "scores": [
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ovnsbakte-poteter",
+      "dimension": "health",
+      "basis": "per_100g",
+      "value": 67.90240016992352,
+      "confidence": 0.4675000000000001,
+      "formulaVersion": "health-recipe@1.0.0",
+      "dataVersion": "health-recipe-profile@1.0.0",
+      "computedAt": "2026-06-14T09:54:40.472Z",
+      "explanation": {
+        "summary": "Rettens helseskår (health-recipe@1.0.0) fra næringsprofil per 100 g (55 av 100 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Næringstetthet",
+            "contribution": 29.82221750212404,
+            "weight": 0.3,
+            "evidenceIds": [
+              "ev-mvt-06-004-g-fiber",
+              "ev-mvt-06-038-g-fiber",
+              "ev-mvt-08-019-g-fiber",
+              "ev-mvt-12-022-g-fiber",
+              "ev-mvt-12-111-g-fiber",
+              "ev-mvt-06-004-g-protein",
+              "ev-mvt-06-038-g-protein",
+              "ev-mvt-08-019-g-protein",
+              "ev-mvt-12-022-g-protein",
+              "ev-mvt-12-111-g-protein"
+            ],
+            "note": "Delskår 54.7/100 (rettens profil per 100 g: base 40; fiber 1.945093457943925 g → +9.7 (tak 35); protein 1.9794392523364484 g → +4.9 (tak 25)); re-normalisert andel 55 %"
+          },
+          {
+            "label": "Uheldig belastning",
+            "contribution": 38.080182667799484,
+            "weight": 0.25,
+            "evidenceIds": [
+              "ev-mvt-06-004-g-salt",
+              "ev-mvt-06-038-g-salt",
+              "ev-mvt-08-019-g-salt",
+              "ev-mvt-12-022-g-salt",
+              "ev-mvt-12-111-g-salt",
+              "ev-mvt-06-004-g-sugar",
+              "ev-mvt-06-038-g-sugar",
+              "ev-mvt-08-019-g-sugar",
+              "ev-mvt-12-022-g-sugar",
+              "ev-mvt-12-111-g-sugar",
+              "ev-mvt-06-004-g-saturated-fat",
+              "ev-mvt-06-038-g-saturated-fat",
+              "ev-mvt-08-019-g-saturated-fat",
+              "ev-mvt-12-022-g-saturated-fat",
+              "ev-mvt-12-111-g-saturated-fat"
+            ],
+            "note": "Delskår 83.8/100 (rettens profil per 100 g: base 100; salt 0.5742990654205608 g → −11.5 (tak 50); sukker 1.6268691588785047 g → −3.3 (tak 30); mettet fett 0.49462616822429906 g → −1.5 (tak 30)); re-normalisert andel 45 %"
+          },
+          {
+            "label": "Matrise og prosessering",
+            "contribution": 0,
+            "weight": 0.15,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever prosesseringsbevis – ikke tilgjengelig ennå."
+          },
+          {
+            "label": "Biotilgjengelighet og interaksjoner",
+            "contribution": 0,
+            "weight": 0.1,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå."
+          },
+          {
+            "label": "Utfallsdata for matgruppen",
+            "contribution": 0,
+            "weight": 0.2,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå."
+          }
+        ],
+        "evidenceIds": [
+          "ev-mvt-06-004-g-fiber",
+          "ev-mvt-06-038-g-fiber",
+          "ev-mvt-08-019-g-fiber",
+          "ev-mvt-12-022-g-fiber",
+          "ev-mvt-12-111-g-fiber",
+          "ev-mvt-06-004-g-protein",
+          "ev-mvt-06-038-g-protein",
+          "ev-mvt-08-019-g-protein",
+          "ev-mvt-12-022-g-protein",
+          "ev-mvt-12-111-g-protein",
+          "ev-mvt-06-004-g-salt",
+          "ev-mvt-06-038-g-salt",
+          "ev-mvt-08-019-g-salt",
+          "ev-mvt-12-022-g-salt",
+          "ev-mvt-12-111-g-salt",
+          "ev-mvt-06-004-g-sugar",
+          "ev-mvt-06-038-g-sugar",
+          "ev-mvt-08-019-g-sugar",
+          "ev-mvt-12-022-g-sugar",
+          "ev-mvt-12-111-g-sugar",
+          "ev-mvt-06-004-g-saturated-fat",
+          "ev-mvt-06-038-g-saturated-fat",
+          "ev-mvt-08-019-g-saturated-fat",
+          "ev-mvt-12-022-g-saturated-fat",
+          "ev-mvt-12-111-g-saturated-fat"
+        ],
+        "caveats": [
+          "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Matrise og prosessering: Krever prosesseringsbevis – ikke tilgjengelig ennå.",
+          "Biotilgjengelighet og interaksjoner: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå.",
+          "Utfallsdata for matgruppen: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå.",
+          "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ovnsbakte-poteter",
+      "dimension": "environment",
+      "basis": "per_100g",
+      "value": 79.35515886304027,
+      "confidence": 0.6383511348464624,
+      "formulaVersion": "environment-recipe@1.0.0",
+      "dataVersion": "environment-recipe-intensity@1.0.0",
+      "computedAt": "2026-06-14T09:54:40.472Z",
+      "explanation": {
+        "summary": "Rettens miljøskår (environment-recipe@1.0.0) fra massevektet intensitet (90 av 100 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Klimagassutslipp",
+            "contribution": 23.832373620668545,
+            "weight": 0.25,
+            "evidenceIds": [
+              "ev-pn-co2e-ing-mvt-potet",
+              "ev-pn-co2e-ing-mvt-hvitlok",
+              "ev-pn-co2e-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 85.8/100 (rettens massevektede intensitet: 0.636 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+          },
+          {
+            "label": "Arealbeslag",
+            "contribution": 12.752530249364249,
+            "weight": 0.15,
+            "evidenceIds": [
+              "ev-pn-land-ing-mvt-potet",
+              "ev-pn-land-ing-mvt-hvitlok",
+              "ev-pn-land-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 76.5/100 (rettens massevektede intensitet: 1.766 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+          },
+          {
+            "label": "Pesticid- og økotoksisk belastning",
+            "contribution": 9.596697319433376,
+            "weight": 0.1,
+            "evidenceIds": [
+              "ev-agb-ecotox-ing-mvt-potet",
+              "ev-agb-ecotox-ing-mvt-hvitlok",
+              "ev-agb-ecotox-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 86.4/100 (rettens massevektede intensitet: 8.048235 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Vannbruk",
+            "contribution": 5.236911676304732,
+            "weight": 0.1,
+            "evidenceIds": [
+              "ev-pn-watersc-ing-mvt-potet",
+              "ev-pn-watersc-ing-mvt-hvitlok",
+              "ev-pn-watersc-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 47.1/100 (rettens massevektede intensitet: 8878.124706 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Biodiversitet og avskoging",
+            "contribution": 17.77777777777778,
+            "weight": 0.2,
+            "evidenceIds": [
+              "ev-deduce-bio-ing-mvt-potet",
+              "ev-deduce-bio-ing-mvt-hvitlok",
+              "ev-deduce-bio-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+          },
+          {
+            "label": "Eutrofiering og forsuring",
+            "contribution": 10.15886821949159,
+            "weight": 0.1,
+            "evidenceIds": [
+              "ev-pn-so2e-ing-mvt-potet",
+              "ev-pn-so2e-ing-mvt-hvitlok",
+              "ev-pn-so2e-ing-mvt-olivenolje",
+              "ev-pn-po4e-ing-mvt-potet",
+              "ev-pn-po4e-ing-mvt-hvitlok",
+              "ev-pn-po4e-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 91.4/100 (rettens massevektede intensitet: snitt av 5.054118 g SO2e/kg → 100 − 15·log2(1 + v/10) og 4.666588 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Norsk logistikk, sesong og kjølekjede",
+            "contribution": 0,
+            "weight": 0.1,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever logistikkbevis – ikke tilgjengelig ennå."
+          }
+        ],
+        "evidenceIds": [
+          "ev-pn-co2e-ing-mvt-potet",
+          "ev-pn-co2e-ing-mvt-hvitlok",
+          "ev-pn-co2e-ing-mvt-olivenolje",
+          "ev-pn-land-ing-mvt-potet",
+          "ev-pn-land-ing-mvt-hvitlok",
+          "ev-pn-land-ing-mvt-olivenolje",
+          "ev-agb-ecotox-ing-mvt-potet",
+          "ev-agb-ecotox-ing-mvt-hvitlok",
+          "ev-agb-ecotox-ing-mvt-olivenolje",
+          "ev-pn-watersc-ing-mvt-potet",
+          "ev-pn-watersc-ing-mvt-hvitlok",
+          "ev-pn-watersc-ing-mvt-olivenolje",
+          "ev-deduce-bio-ing-mvt-potet",
+          "ev-deduce-bio-ing-mvt-hvitlok",
+          "ev-deduce-bio-ing-mvt-olivenolje",
+          "ev-pn-so2e-ing-mvt-potet",
+          "ev-pn-so2e-ing-mvt-hvitlok",
+          "ev-pn-so2e-ing-mvt-olivenolje",
+          "ev-pn-po4e-ing-mvt-potet",
+          "ev-pn-po4e-ing-mvt-hvitlok",
+          "ev-pn-po4e-ing-mvt-olivenolje"
+        ],
+        "caveats": [
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Norsk logistikk, sesong og kjølekjede: Krever logistikkbevis – ikke tilgjengelig ennå.",
+          "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-ovnsbakte-poteter",
+      "dimension": "ethics",
+      "basis": "unspecified",
+      "value": 73.40576103185644,
+      "confidence": 0.5462866972027794,
+      "formulaVersion": "ethics-recipe@1.0.0",
+      "dataVersion": "ethics-recipe-composition@1.0.0",
+      "computedAt": "2026-06-14T09:54:40.472Z",
+      "explanation": {
+        "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+        "factors": [
+          {
+            "label": "Helse (rett)",
+            "contribution": 67.90240016992352,
+            "weight": 0.5,
+            "evidenceIds": [],
+            "note": "67.9/100 (health-recipe@1.0.0)"
+          },
+          {
+            "label": "Miljø (rett)",
+            "contribution": 79.35515886304027,
+            "weight": 0.5,
+            "evidenceIds": [],
+            "note": "79.4/100 (environment-recipe@1.0.0)"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Dyrevelferd ikke aktuelt: Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt."
+        ]
+      },
+      "isExampleData": false
+    }
+  ],
+  "tags": [],
+  "status": "published",
+  "isExampleData": false,
+  "createdAt": "2026-06-14T09:27:21.770Z",
+  "updatedAt": "2026-06-14T09:56:11.783Z"
+}

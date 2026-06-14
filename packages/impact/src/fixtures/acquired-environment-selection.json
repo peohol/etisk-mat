@@ -82,5 +82,11 @@
     "product": "Other Vegetables",
     "label": "Squash (Other Vegetables)",
     "rationale": "Squash mappet til P&N «Other Vegetables» (globalt snitt)."
+  },
+  {
+    "ingredientId": "ing-mvt-potet",
+    "product": "Potatoes",
+    "label": "Potet (Potatoes)",
+    "rationale": "Auto-mappet til P&N-produktkategori «Potatoes» (globalt snitt). Grov kategori – bør reviewes."
   }
 ]

@@ -1,0 +1,36 @@
+{
+  "steps": [
+    { "id": "g-0", "order": 0, "kind": "gather_ingredients", "text": "Finn frem alt: poteter, hvitløk, olivenolje, salt og pepper.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 800, "displayUnit": "g" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 20, "displayUnit": "g" },
+        { "recipeIngredientPosition": 2, "displayQuantity": 30, "displayUnit": "g" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 5, "displayUnit": "g" },
+        { "recipeIngredientPosition": 4, "displayQuantity": 1, "displayUnit": "g" }
+      ] },
+    { "id": "g-1", "order": 1, "kind": "gather_equipment", "text": "Finn frem utstyr: stekeovn, stekebrett med bakepapir, kniv, skjærefjøl, en stor bolle og en spiseskje.",
+      "equipment": ["Stekeovn", "Stekebrett", "Bakepapir", "Kniv", "Skjærefjøl", "Stor bolle", "Spiseskje"] },
+    { "id": "g-2", "order": 2, "kind": "prep", "text": "Sett stekeovnen på 200 °C.", "equipment": ["Stekeovn"] },
+    { "id": "g-3", "order": 3, "kind": "prep", "text": "Finhakk hvitløken og ha den i den store bollen.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 1, "displayQuantity": 20, "displayUnit": "g", "note": "finhakket" }],
+      "equipment": ["Kniv", "Skjærefjøl", "Stor bolle"] },
+    { "id": "g-4", "order": 4, "kind": "combine", "text": "Tilsett olivenolje, salt og pepper i bollen og rør sammen til en marinade.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 2, "displayQuantity": 30, "displayUnit": "g" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 5, "displayUnit": "g" },
+        { "recipeIngredientPosition": 4, "displayQuantity": 1, "displayUnit": "g" }
+      ],
+      "equipment": ["Stor bolle", "Spiseskje"] },
+    { "id": "g-5", "order": 5, "kind": "prep", "text": "Skrubb potetene og del dem i båter.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 0, "displayQuantity": 800, "displayUnit": "g", "note": "i båter" }],
+      "equipment": ["Kniv", "Skjærefjøl"] },
+    { "id": "g-6", "order": 6, "kind": "combine", "text": "Vend potetbåtene i marinaden i bollen, og legg dem deretter utover stekebrettet med bakepapir.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 0 }],
+      "equipment": ["Stor bolle", "Spiseskje", "Stekebrett", "Bakepapir"] },
+    { "id": "g-7", "order": 7, "kind": "cook", "text": "Stek midt i ovnen i cirka 35 minutter til potetene er gylne og møre.",
+      "equipment": ["Stekeovn", "Stekebrett"], "timer": { "durationSeconds": 2100, "label": "Stek poteter" }, "sensoryCue": "til potetene er gylne og møre" },
+    { "id": "g-8", "order": 8, "kind": "serve", "text": "Server potetene varme.", "equipment": ["Stekebrett"] }
+  ],
+  "confidence": 0.6,
+  "status": "needs_review"
+}

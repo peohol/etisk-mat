@@ -1,0 +1,9 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-potet", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-potet", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (potet)." },
+    { "recipeIngredientId": "ing-hvitlok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-hvitlok", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (hvitløk)." },
+    { "recipeIngredientId": "ing-olivenolje", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-olivenolje", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (olivenolje)." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (salt)." },
+    { "recipeIngredientId": "ing-pepper", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pepper", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (pepper)." }
+  ]
+}
