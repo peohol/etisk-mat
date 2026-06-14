@@ -1,0 +1,83 @@
+import { pendingReviewIngredientIds } from "@etisk-mat/domain";
+import { loadPipelineAdminData } from "./pipeline-admin";
+import { loadPublishedPipelineData } from "./published-recipes";
+import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
+
+/**
+ * Samler tallene admin-forsiden trenger for å vise HVA SOM VENTER (handlingsorientert), i klartekst.
+ * Kombinerer den fil-baserte pipeline-køen (ADR 0053) med admins beslutninger i Supabase (ADR 0066).
+ * Robust: degraderer til `available: false` / nuller når køen/Supabase mangler.
+ */
+
+/** Pipeline-statuser som regnes som «under arbeid» (verken ferdig, til manuell vurdering eller forkastet). */
+const IN_PROGRESS_STATUSES = new Set([
+  "fetched",
+  "prefiltered",
+  "extracted",
+  "standardized",
+  "parsed",
+  "deduped",
+  "canonicalized",
+  "evidence_gathered",
+  "scored",
+  "explained",
+  "equipped",
+  "reviewed",
+]);
+
+export interface AdminDashboard {
+  /** Fant vi pipeline-køen i det hele tatt? */
+  available: boolean;
+  /** Ingrediens-utkast som venter på admins review (ikke avgjort i Supabase ennå). */
+  pendingIngredientReviews: number;
+  /** Oppskrifter holdt tilbake av publiseringsgaten (manuell vurdering). */
+  needsReviewRecipes: number;
+  /** Ubehandlede innboks-elementer (ikke startet i pipelinen ennå). */
+  inboxItems: number;
+  /** Publiserte oppskrifter (vises i appen). */
+  publishedRecipes: number;
+  /** Kandidater under arbeid i pipelinen. */
+  inProgressCandidates: number;
+  /** Forkastede kandidater (arkivert). */
+  rejectedCandidates: number;
+}
+
+export async function loadAdminDashboard(): Promise<AdminDashboard> {
+  const pipeline = loadPipelineAdminData();
+  const published = loadPublishedPipelineData();
+  const decisions = await loadIngredientReviewDecisions();
+
+  const pendingIngredientReviews = pendingReviewIngredientIds(
+    pipeline.ingredientDrafts.map((draft) => draft.id),
+    decisions,
+  ).length;
+
+  const counts = countCandidateStatuses(pipeline.candidates.map((candidate) => candidate.status));
+
+  return {
+    available: pipeline.available,
+    pendingIngredientReviews,
+    needsReviewRecipes: counts.needsReview,
+    inboxItems: pipeline.inbox.length,
+    publishedRecipes: published.recipes.length,
+    inProgressCandidates: counts.inProgress,
+    rejectedCandidates: counts.rejected,
+  };
+}
+
+/** Teller kandidat-statuser i grupper (til vurdering / under arbeid / forkastet) – ren funksjon. */
+export function countCandidateStatuses(statuses: readonly string[]): {
+  needsReview: number;
+  inProgress: number;
+  rejected: number;
+} {
+  let needsReview = 0;
+  let inProgress = 0;
+  let rejected = 0;
+  for (const status of statuses) {
+    if (status === "needs_review") needsReview += 1;
+    else if (status === "rejected") rejected += 1;
+    else if (IN_PROGRESS_STATUSES.has(status)) inProgress += 1;
+  }
+  return { needsReview, inProgress, rejected };
+}

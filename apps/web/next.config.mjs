@@ -11,7 +11,7 @@ const nextConfig = {
   // de publiserte oppskriftene i runtime også på Vercel (ADR 0070/0071). Lokalt leses de uansett.
   outputFileTracingRoot: repoRoot,
   outputFileTracingIncludes: {
-    "/**": ["./data/pipeline/recipes/**", "./data/pipeline/ingredients/**"],
+    "/**": ["./data/pipeline/**"],
   },
   // Interne pakker eksporteres som TypeScript-kilde og kompileres av Next.
   transpilePackages: [
