@@ -4,6 +4,7 @@ import {
   publishedIngredientBySlug,
   publishedIngredients,
 } from "./published-ingredients";
+import { aliasesFor } from "./ingredients";
 import { loadPublishedPipelineData } from "./published-recipes";
 
 // Invarianten repo-eier ba om: det skal ALLTID være perfekt samsvar mellom ingrediensene i de
@@ -66,5 +67,23 @@ describe("ingrediens-katalogen speiler de publiserte oppskriftene", () => {
       expect(publishedIngredientBySlug(ingredient.slug)?.id).toBe(ingredient.id);
     }
     expect(publishedIngredientBySlug("finnes-ikke")).toBeUndefined();
+  });
+
+  it("beholder synonymer for katalog-ingredienser etter overgang til Matvaretabellen-id-er", () => {
+    // Aliasene er keyet på eksempel-id-ene (ing-gulrot), men katalogen bruker ing-mvt-*. aliasesFor
+    // skal mappe dem over, ellers forsvinner synonymer som «Gulrøtter» fra kort/detalj/søk.
+    const gulrot = publishedIngredients.find((ingredient) => ingredient.slug === "gulrot");
+    expect(gulrot).toBeDefined();
+    const gulrotAliases = aliasesFor(gulrot!.id).map((alias) => alias.alias);
+    expect(gulrotAliases).toContain("Gulrøtter");
+    // Re-keyet til katalog-id-en, ikke eksempel-id-en.
+    expect(aliasesFor(gulrot!.id).every((alias) => alias.ingredientId === gulrot!.id)).toBe(true);
+
+    const linser = publishedIngredients.find((ingredient) => ingredient.slug === "rode-linser");
+    expect(aliasesFor(linser!.id).map((alias) => alias.alias)).toContain("Røde splittlinser");
+
+    // Ingrediens uten registrert synonym gir tom liste (ingen feil).
+    const salt = publishedIngredients.find((ingredient) => ingredient.slug === "salt");
+    expect(aliasesFor(salt!.id)).toEqual([]);
   });
 });
