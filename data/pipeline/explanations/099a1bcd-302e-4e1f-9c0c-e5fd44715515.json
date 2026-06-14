@@ -1,0 +1,14 @@
+{
+  "candidateId": "099a1bcd-302e-4e1f-9c0c-e5fd44715515",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Et enkelt, rimelig og plantebasert tilbehør som kommer godt ut på både helse (ca. 68 av 100) og miljø (ca. 77 av 100). Tallene er grove anslag: for helse har vi foreløpig bare data for noen av delvurderingene, så sikkerheten er lav (47 %). Miljøtallene bygger i hovedsak på globale gjennomsnitt for råvarene. Fordi retten er helt plantebasert, vurderes ikke dyrevelferd.",
+    "technicalText": "Helse 67,9/100 (health-recipe@1.0.0), confidence 47 %: kun næringstetthet og uheldig belastning er dekket (2 av 5 delvurderinger); matrise/prosessering, biotilgjengelighet og matgruppe-utfall mangler bevistyper. Næringstall fra Matvaretabellen (per 100 g rå råvare), full massedekning. Miljø 76,5/100 (environment-recipe@1.0.0), confidence 45 %: klima, areal, vann, forsuring og eutrofiering fra Poore & Nemecek 2018, samt økotoksisitet (AGRIBALYSE) og biodiversitet (DeDuCE) for de råvarene der det finnes; norsk logistikk/sesong mangler. Etikk 72,1/100 (ethics-recipe@1.0.0) som geometrisk middel av helse og miljø (0,50/0,50). Dyrevelferd er ikke aktuelt (ingen animalske ingredienser).",
+    "caveats": [
+      "Grovt estimat: helseskåren bygger på 2 av 5 delvurderinger (confidence 47 %).",
+      "Beregnet fra rå råvarer; den ferdige retten kan avvike (vanntap ved steking).",
+      "Miljøtall er i hovedsak globale gjennomsnitt for råvarene; norsk logistikk/sesong er ikke inkludert.",
+      "Dyrevelferd er ikke vurdert fordi retten er plantebasert."
+    ]
+  }
+}

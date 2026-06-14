@@ -6,5 +6,13 @@
     "canonicalName": "Squash",
     "category": "grønnsak",
     "rationale": "Auto-hentet fra Matvaretabellen («Squash, zucchini, rå», matvarekode 06.085). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.004",
+    "ingredientId": "ing-mvt-potet",
+    "slug": "potet",
+    "canonicalName": "Potet",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Potet, lagringspotet, rå», matvarekode 06.004). Kategori valgt manuelt – mapping bør reviewes."
   }
 ]

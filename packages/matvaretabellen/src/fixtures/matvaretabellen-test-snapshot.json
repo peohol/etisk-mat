@@ -14,6 +14,7 @@
       "30": "Verdien er beregnet fra lignende matvare.",
       "50": "Vurdert som naturlig forekommende nullverdi, ikke analysert.",
       "122": "Produktinformasjon, verdi hentet fra næringsdeklarasjon/produsentenes nettside, 2015.",
+      "135": "Beregnet verdi fra intern oppskrift (til Matvaretabellen 2015).",
       "204": "Statens råd for ernæring og fysisk aktivitet og Statens næringsmiddeltilsyn. Analyseprosjekt 1996. Div. matvarer. Internt notat.",
       "210": "Statens næringsmiddeltilsyn og Sosial- og helsedirektoratet. Analyseprosjekt 2003-2004. Bakervarer, kjeks, frokostblandinger og matolje. Internt notat.",
       "231": "Mattilsynet. Analyseprosjekt 2019-2021. Kornprodukter. Publisert rapport (2021): \"Analyse av næringsstoffer, tungmetaller og mykotoksiner i korn\". https://mattilsynet-xp7prod.enonic.cloud/_/attachment/inline/ab1e2905-1762-4e8d-9440-6d0565b5ce65:5df4fd2205ee60cfd5c0f5817a9c46dc94733bfc/Rapport_%20Analyser%20av%20n%C3%A6ringsstoffer,%20tungmetaller%20og%20mykotoksiner%20i%20kornprodukter%202021.pdf",
@@ -1780,6 +1781,95 @@
           "portionName": "stk",
           "portionUnit": "stk",
           "quantity": 285,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-14T12:00:00.000Z",
+      "snapshotHash": "sha256:9a14c635e1ee2874320c492becc24fc0139318058c8161e1376e87cd3bd2777b",
+      "raw": {
+        "foodId": "06.004",
+        "foodName": "Potet, lagringspotet, rå",
+        "foodGroupId": "15.1",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 340,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 80,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "135",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "135",
+            "quantity": 2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 17.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "135",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 1.7,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "135",
+            "quantity": 1.9,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "stk (stor)",
+          "portionUnit": "stk",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "portionName": "stk (liten)",
+          "portionUnit": "stk",
+          "quantity": 30,
+          "unit": "g"
+        },
+        {
+          "portionName": "porsjon",
+          "portionUnit": "stk",
+          "quantity": 170,
+          "unit": "g"
+        },
+        {
+          "portionName": "stk (middels)",
+          "portionUnit": "stk",
+          "quantity": 55,
           "unit": "g"
         }
       ]
