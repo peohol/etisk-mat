@@ -3,8 +3,8 @@
 > **Beslutningsprotokoll.** Helsedirektoratets API er **menneskelig godkjent** av repo-eier som kilde
 > for `scoring_methodology` (`approved + full`). Dette dokumentet er både beslutningsgrunnlaget og
 > protokollen. Kilden gir **normativt/metodisk grunnlag** for helseskår – ikke rå ingrediensdata (det
-> er Matvaretabellens rolle). **Ingen live henting har skjedd ennå:** det krever et separat infra-steg
-> (egress-allowlist, se under). Se `docs/source-policy/source-approval-policy.md` for flyten.
+> er Matvaretabellens rolle). **Ingen data er hentet ennå:** API-et krever en abonnementsnøkkel (se
+> under). En nøkkel-gated klient er klar (ADR 0077). Se `docs/source-policy/source-approval-policy.md`.
 
 ## Beslutning (protokoll)
 
@@ -56,18 +56,18 @@ Kilden er et **normativt/metodisk grunnlag** (hvordan vi vekter/vurderer), ikke 
 - **Henting:** når nett er åpnet gjøres en **kontrollert** henting (identifiserende User-Agent, kun
   strukturerte fakta, snapshot + `retrievedAt`/`snapshotHash`), aldri systematisk tømming.
 
-## ⚠️ Forutsetning for live henting: egress-allowlist (infra, ikke kode)
+## ⚠️ Forutsetning for live henting: abonnementsnøkkel (krever repo-eier)
 
-Godkjenning (governance) og **nett-tilgang** (miljøkonfig) er to forskjellige ting. Per nå er
-`api.helsedirektoratet.no` **ikke** i kjøremiljøets egress-allowlist, så et forsøk på henting svarer
-`403 Host not in allowlist`. **Repo-eier må legge til vertene** før data kan hentes:
+`api.helsedirektoratet.no` er nå i egress-allowlisten, men Innholdstjeneste-API-et ligger bak Azure
+API Management og svarer `401 «missing subscription key»` uten en **abonnementsnøkkel**. Nøkkelen er en
+hemmelighet og legges ALDRI i repoet. **Repo-eier må (engangsoppsett):**
 
-- `api.helsedirektoratet.no` (produksjon)
-- `api-qa.helsedirektoratet.no` (QA/test, valgfritt)
+1. Registrere en bruker på <https://utvikler.helsedirektoratet.no>.
+2. Abonnere på «Innholdstjenesten» og kopiere abonnementsnøkkelen.
+3. Sette `HELSEDIR_SUBSCRIPTION_KEY=<nøkkel>` i `.env` lokalt og som GitHub-secret i miljøet.
 
-Dette gjøres i miljøoppsettet for Claude Code på web (ikke i repoet) – se
-<https://code.claude.com/docs/en/claude-code-on-the-web>. Inntil da er kilden **registrert og
-godkjent**, men ingen verdier er hentet eller publisert.
+En nøkkel-gated klient (`@etisk-mat/public-data`, ADR 0077) er klar og feiler trygt/forklarende uten
+nøkkel – den fabrikkerer aldri data. Se runbook `docs/runbooks/offentlig-data-innhenting.md`.
 
 ## Besluttet `allowedUse`
 
@@ -80,11 +80,11 @@ godkjent**, men ingen verdier er hentet eller publisert.
 - Normativt/metodisk grunnlag for helseskår, ikke per-ingrediens-tall.
 - NLOD-attribusjon (oppgi Helsedirektoratet) kreves i brukerrettet tekst.
 - Faglig innhold skal gjengis uendret; vi skal ikke fremstå som/på vegne av Helsedirektoratet.
-- Live henting forutsetter egress-allowlisting (se over); ingen henting har skjedd ennå.
+- Live henting forutsetter en abonnementsnøkkel (se over); ingen henting har skjedd ennå.
 
 ## Kort konklusjon
 
-- **Status:** `approved + full` for `scoring_methodology` (besluttet 2026-06-14).
+- **Status:** `approved + full` for `scoring_methodology` (besluttet 2026-06-14). Klient klar (ADR 0077).
 - **Bruk:** normativt/metodisk grunnlag for helseskår, med kildeangivelse til Helsedirektoratet.
-- **Neste steg (krever repo-eier):** legg `api.helsedirektoratet.no` i egress-allowlist → kontrollert
-  henting av kostråd/referanseverdier → koble inn i helseskårings-metodikken.
+- **Neste steg (krever repo-eier):** skaff en abonnementsnøkkel (`HELSEDIR_SUBSCRIPTION_KEY`) →
+  kontrollert henting av kostråd/referanseverdier → mapp til helseskårings-metodikken.

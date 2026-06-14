@@ -258,6 +258,18 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kålrot automatisk → publisert (#173). GJENSTÅR: AGRIBALYSE-økotoksisitet er fortsatt manuell
       (verifikasjonsgate); de manuelle `acquire-environment`/`acquire-welfare`-CLI-ene bør dele de
       gjenbrukbare kjernene; auto-reskåring når dekningen øker.
+- [~] **Innhenting fra offentlige data – SSB (pris) + Helsedirektoratet (metodikk) (ADR 0077):** ny
+      pakke `@etisk-mat/public-data`. SSB (`price`, NLOD/CC BY) er ÅPEN og hentet LIVE: tynt
+      PxWebApi-lag + ren JSON-stat2-parser + committet, hashet snapshot av konsumprisindeks per
+      matvaregruppe (tabell 14700, COICOP 01.1.1–01.1.9 + totaler, siste måned 2026M05 – fant at
+      03013 ble avsluttet 10.02.2026 og byttet til 14700). Gir prisnivå/-utvikling, ikke butikkpris
+      per ingrediens. CLI `acquire-ssb-price`. Helsedirektoratet (`scoring_methodology`, NLOD) har en
+      nøkkel-gated klient klar (`acquire-helsedir`), men API-et krever en abonnementsnøkkel (Azure
+      APIM) – feiler trygt/forklarende uten, fabrikkerer aldri data. 17 tester. GJENSTÅR: (a)
+      MANUELT/repo-eier: skaff `HELSEDIR_SUBSCRIPTION_KEY` på utvikler.helsedirektoratet.no; (b) en
+      ratifisert, versjonert pris-formel som bruker SSB-nivå/-utvikling + koble pris inn i
+      oppskriftsaggregeringen; (c) mappe Helsedir kostråd/referanseverdier til helseskår-metodikk når
+      nøkkel finnes.
 - [x] **Fagagent-/bevisinnsamlingssteget (ADR 0052 steg 9 / ADR 0057):** `canonicalized →
       evidence_gathered`. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
       beleggingen er DETERMINISTISK (ingen KI – sterkere garanti, ADR 0052 steg 10):

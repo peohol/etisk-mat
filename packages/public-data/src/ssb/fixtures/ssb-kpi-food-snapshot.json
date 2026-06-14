@@ -1,0 +1,166 @@
+{
+  "_meta": {
+    "description": "Kontrollert SSB-pris-snapshot (PxWebApi, tabell 14700: Konsumprisindeks etter vare- og tjenestegruppe). Kuratert utvalg matvaregrupper for siste måned – IKKE en fullimport. Gir prisnivå/-utvikling per matvaregruppe (referanseår = 100 + 12-måneders endring), ikke butikkpriser per ingrediens. Godkjent KUN for price (src-ssb, NLOD/CC BY 4.0).",
+    "sourceRecordId": "src-ssb",
+    "publisher": "Statistisk sentralbyrå",
+    "endpoint": "https://data.ssb.no/api/v0/no/table/14700/",
+    "tableId": "14700",
+    "tableTitle": "14700: Konsumprisindeks, etter vare- og tjenestegruppe, statistikkvariabel og måned",
+    "indexBaseLabel": "Konsumprisindeks (2025=100)",
+    "period": "2026M05",
+    "license": "NLOD/CC BY 4.0 – fri bruk, også kommersielt, med kildeangivelse (oppgi SSB som kilde).",
+    "attribution": "Statistisk sentralbyrå (SSB)",
+    "retrievedAt": "2026-06-14T17:55:19.971Z",
+    "sourceUpdated": "2026-06-10T06:00:00Z",
+    "query": {
+      "query": [
+        {
+          "code": "VareTjenesteGrp",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "00",
+              "01",
+              "01.1",
+              "01.1.1",
+              "01.1.2",
+              "01.1.3",
+              "01.1.4",
+              "01.1.5",
+              "01.1.6",
+              "01.1.7",
+              "01.1.8",
+              "01.1.9"
+            ]
+          }
+        },
+        {
+          "code": "ContentsCode",
+          "selection": {
+            "filter": "item",
+            "values": [
+              "KpiIndMnd",
+              "Manedsendring",
+              "Tolvmanedersendring",
+              "KpiVektMnd"
+            ]
+          }
+        },
+        {
+          "code": "Tid",
+          "selection": {
+            "filter": "top",
+            "values": [
+              "1"
+            ]
+          }
+        }
+      ],
+      "response": {
+        "format": "json-stat2"
+      }
+    },
+    "snapshotHashAlgorithm": "sha256 over kanonisk JSON (rekursivt alfabetisk sorterte objektnøkler) av `rows`-arrayen, prefikset 'sha256:'. Reproduserbar via computeSnapshotHash i snapshotHash.ts.",
+    "snapshotHash": "sha256:3bde9f4ce36d5806266ed73653bf5bf1bc2eff5352485063a350c5f8943da7f1",
+    "isFullImport": false,
+    "note": "Tallene gjengis uendret fra SSB med attribusjon (NLOD/CC BY 4.0). Vekten (promille) viser hvor stor andel av forbruket gruppen utgjør. Mapping til en pris-skår er bevisst ikke gjort her – det krever en ratifisert, versjonert pris-formel (egen beslutning). Tabell 14700 erstattet den avsluttede 03013 fra 10.02.2026."
+  },
+  "rows": [
+    {
+      "groupCode": "00",
+      "groupLabel": "I alt",
+      "index": 103,
+      "monthlyChangePct": 0.2,
+      "yearlyChangePct": 3.1,
+      "weightPerMille": 1000
+    },
+    {
+      "groupCode": "01",
+      "groupLabel": "Matvarer og alkoholfrie drikkevarer",
+      "index": 102.1,
+      "monthlyChangePct": -0.2,
+      "yearlyChangePct": 3.4,
+      "weightPerMille": 104.7
+    },
+    {
+      "groupCode": "01.1",
+      "groupLabel": "Matvarer",
+      "index": 102.2,
+      "monthlyChangePct": 0.3,
+      "yearlyChangePct": 3.4,
+      "weightPerMille": 90.6
+    },
+    {
+      "groupCode": "01.1.1",
+      "groupLabel": "Brød og kornprodukter (IV)",
+      "index": 100.5,
+      "monthlyChangePct": -1.1,
+      "yearlyChangePct": 1.9,
+      "weightPerMille": 11.6
+    },
+    {
+      "groupCode": "01.1.2",
+      "groupLabel": "Kjøtt (IV)",
+      "index": 102.2,
+      "monthlyChangePct": -0.7,
+      "yearlyChangePct": 5,
+      "weightPerMille": 18.1
+    },
+    {
+      "groupCode": "01.1.3",
+      "groupLabel": "Fisk og annen sjømat (IV)",
+      "index": 106,
+      "monthlyChangePct": 0.1,
+      "yearlyChangePct": 6.5,
+      "weightPerMille": 5.7
+    },
+    {
+      "groupCode": "01.1.4",
+      "groupLabel": "Melk, ost, egg og andre meieriprodukter (IV)",
+      "index": 103.4,
+      "monthlyChangePct": 1.5,
+      "yearlyChangePct": 4.8,
+      "weightPerMille": 14.1
+    },
+    {
+      "groupCode": "01.1.5",
+      "groupLabel": "Oljer og fett (IV)",
+      "index": 101.7,
+      "monthlyChangePct": -1.7,
+      "yearlyChangePct": 4.1,
+      "weightPerMille": 1.5
+    },
+    {
+      "groupCode": "01.1.6",
+      "groupLabel": "Frukt og nøtter (IV)",
+      "index": 101.8,
+      "monthlyChangePct": 7,
+      "yearlyChangePct": 5.4,
+      "weightPerMille": 8.5
+    },
+    {
+      "groupCode": "01.1.7",
+      "groupLabel": "Grønnsaker og belgfrukter (IV)",
+      "index": 105.7,
+      "monthlyChangePct": 0.9,
+      "yearlyChangePct": 6,
+      "weightPerMille": 8.3
+    },
+    {
+      "groupCode": "01.1.8",
+      "groupLabel": "Sukker, sylteteøy, honning, sjokolade og sukkervarer (IV)",
+      "index": 98.5,
+      "monthlyChangePct": -4.2,
+      "yearlyChangePct": -2.6,
+      "weightPerMille": 13.2
+    },
+    {
+      "groupCode": "01.1.9",
+      "groupLabel": "Ferdigretter, krydder og andre matvarer (IV)",
+      "index": 103.2,
+      "monthlyChangePct": 2.8,
+      "yearlyChangePct": 3.7,
+      "weightPerMille": 9.6
+    }
+  ]
+}

@@ -3,7 +3,8 @@
 > **Beslutningsprotokoll.** SSBs åpne statistikk-API er **menneskelig godkjent** av repo-eier som
 > kilde for `price` (`approved + full`). Dette dokumentet er både beslutningsgrunnlaget og protokollen.
 > Kilden gir **prisnivå/-utvikling** (konsumpris/prisindeks), ikke presise butikkpriser per ingrediens.
-> **Ingen live henting har skjedd ennå:** det krever et separat infra-steg (egress-allowlist, se under).
+> **Kontrollert live henting er gjort** (ADR 0077): et committet, hashet snapshot av konsumprisindeks
+> per matvaregruppe (tabell 14700) ligger i `@etisk-mat/public-data`.
 > Se `docs/source-policy/source-approval-policy.md` for flyten.
 
 ## Beslutning (protokoll)
@@ -40,17 +41,12 @@ scoringmetodikk.
 - **Henting:** når nett er åpnet gjøres en **kontrollert** henting (identifiserende User-Agent, kun
   strukturerte fakta, snapshot + `retrievedAt`/`snapshotHash`), aldri systematisk tømming.
 
-## ⚠️ Forutsetning for live henting: egress-allowlist (infra, ikke kode)
+## Egress-allowlist (infra) – åpnet
 
-Godkjenning (governance) og **nett-tilgang** (miljøkonfig) er to forskjellige ting. Per nå er
-`data.ssb.no` **ikke** i kjøremiljøets egress-allowlist, så et forsøk på henting svarer
-`403 Host not in allowlist`. **Repo-eier må legge til verten** før data kan hentes:
-
-- `data.ssb.no`
-
-Dette gjøres i miljøoppsettet for Claude Code på web (ikke i repoet) – se
-<https://code.claude.com/docs/en/claude-code-on-the-web>. Inntil da er kilden **registrert og
-godkjent**, men ingen verdier er hentet eller publisert.
+`data.ssb.no` er lagt i kjøremiljøets egress-allowlist, så kontrollert henting fungerer. Henting
+gjøres via `pnpm --filter @etisk-mat/public-data acquire-ssb-price` (identifiserende User-Agent, kun
+strukturerte fakta, snapshot + `retrievedAt`/`snapshotHash`); aldri systematisk tømming. Se runbook
+`docs/runbooks/offentlig-data-innhenting.md`.
 
 ## Besluttet `allowedUse`
 
@@ -62,11 +58,10 @@ godkjent**, men ingen verdier er hentet eller publisert.
 - Gir **prisnivå/-utvikling** (konsumpris/prisindeks), ikke presise butikkpriser per ingrediens –
   egnet til å forankre/justere prisanslag, ikke som fasit per vare.
 - SSB-attribusjon kreves i brukerrettet tekst.
-- Live henting forutsetter egress-allowlisting (se over); ingen henting har skjedd ennå.
 
 ## Kort konklusjon
 
-- **Status:** `approved + full` for `price` (besluttet 2026-06-14).
+- **Status:** `approved + full` for `price` (besluttet 2026-06-14); kontrollert henting gjort (ADR 0077).
 - **Bruk:** prisnivå/-utvikling som grunnlag for pris-dimensjonen, med kildeangivelse til SSB.
-- **Neste steg (krever repo-eier):** legg `data.ssb.no` i egress-allowlist → kontrollert henting av
-  utvalgte prisserier → koble inn i pris-dimensjonen.
+- **Neste steg:** en ratifisert, versjonert pris-formel som bruker SSB-nivå/-utvikling, og å koble
+  pris inn i oppskriftsaggregeringen. Oppdater snapshotet (ny måned) ved å kjøre `acquire-ssb-price`.
