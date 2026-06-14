@@ -35,6 +35,15 @@ export function buildSnapshotRows(parsed: ParsedKpiDataset): SsbPriceRow[] {
     if (indexValue === undefined || indexValue === null) {
       throw new Error(`Varegruppe ${group.code} (${group.label}) mangler konsumprisindeks (KpiIndMnd).`);
     }
+    // Avvis uplausible verdier (Codex P2): under SSBs revisjons-/metadatavindu kan tall midlertidig
+    // komme som 0 før publisering. Prikker blir `null` (avvist over), men en 0 ville ellers passere
+    // og bli hashet/committet som en gyldig rad. KPI for matvaregrupper er alltid positiv.
+    if (!Number.isFinite(indexValue) || indexValue <= 0) {
+      throw new Error(
+        `Varegruppe ${group.code} (${group.label}) har en uplausibel konsumprisindeks (${indexValue}). ` +
+          "KPI skal være positiv – avbryter uten å skrive (kan skje under SSBs revisjonsvindu; prøv igjen senere).",
+      );
+    }
     return SsbPriceRow.parse({
       groupCode: group.code,
       groupLabel: group.label,
