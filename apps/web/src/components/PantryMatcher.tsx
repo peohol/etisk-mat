@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   matchRecipesByPantry,
-  type IngredientCategory,
+  IngredientCategory,
+  INGREDIENT_CATEGORY_LABELS_NB,
   type MatchIngredientLike,
   type MatchRecipeLike,
 } from "@etisk-mat/domain";
@@ -105,6 +106,23 @@ export function PantryMatcher({ ingredients, recipes, isLoggedIn, serverInitial 
     const q = query.trim().toLowerCase();
     return q ? sorted.filter((i) => i.name.toLowerCase().includes(q)) : sorted;
   }, [sorted, query]);
+  // Gruppér på kategori (Krydder og urter, Grønnsak osv.) i fast domene-rekkefølge; innenfor hver
+  // kategori beholdes den alfabetiske sorteringen fra `sorted`.
+  const groupedIngredients = useMemo(() => {
+    const byCategory = new Map<IngredientCategory, PantryIngredient[]>();
+    for (const ingredient of filteredIngredients) {
+      const items = byCategory.get(ingredient.category) ?? [];
+      items.push(ingredient);
+      byCategory.set(ingredient.category, items);
+    }
+    return IngredientCategory.options
+      .filter((category) => byCategory.has(category))
+      .map((category) => ({
+        category,
+        label: INGREDIENT_CATEGORY_LABELS_NB[category],
+        items: byCategory.get(category) ?? [],
+      }));
+  }, [filteredIngredients]);
 
   return (
     <div className="emd-list">
@@ -153,31 +171,52 @@ export function PantryMatcher({ ingredients, recipes, isLoggedIn, serverInitial 
             />
             Erstatt kjøtt/fisk med tilgjengelige vegetariske alternativer
           </label>
-          <ul
+          <div
             style={{
-              listStyle: "none",
-              margin: 0,
-              padding: 0,
               maxHeight: 420,
               overflowY: "auto",
               display: "flex",
               flexDirection: "column",
-              gap: 2,
+              gap: 12,
             }}
           >
-            {filteredIngredients.map((ingredient) => (
-              <li key={ingredient.id}>
-                <label className="em-checkrow">
-                  <input
-                    type="checkbox"
-                    checked={selected.has(ingredient.id)}
-                    onChange={() => togglePantry(ingredient.id)}
-                  />
-                  {ingredient.name}
-                </label>
-              </li>
-            ))}
-          </ul>
+            {groupedIngredients.length === 0 ? (
+              <p className="em-faint" style={{ fontSize: 12, margin: 0 }}>
+                Ingen ingredienser passer søket.
+              </p>
+            ) : (
+              groupedIngredients.map((group) => (
+                <div key={group.category}>
+                  <div className="em-eyebrow" style={{ marginBottom: 6 }}>
+                    {group.label}
+                  </div>
+                  <ul
+                    style={{
+                      listStyle: "none",
+                      margin: 0,
+                      padding: 0,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 2,
+                    }}
+                  >
+                    {group.items.map((ingredient) => (
+                      <li key={ingredient.id}>
+                        <label className="em-checkrow">
+                          <input
+                            type="checkbox"
+                            checked={selected.has(ingredient.id)}
+                            onChange={() => togglePantry(ingredient.id)}
+                          />
+                          {ingredient.name}
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            )}
+          </div>
           {selected.size > 0 ? (
             <button
               type="button"

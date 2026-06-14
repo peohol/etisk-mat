@@ -5,7 +5,9 @@ import type { Metadata } from "next";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, Score } from "@etisk-mat/domain";
 import { CaveatBox, Chip, ConfidenceMeter, EmptyInline, Icon, ScoreRow } from "@etisk-mat/ui";
-import { aliasesFor, ingredients } from "@/data/ingredients";
+import { aliasesFor } from "@/data/ingredients";
+import { publishedIngredientBySlug } from "@/data/published-ingredients";
+import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { getLiveIngredientDetail } from "@/data/live-ingredients";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
 import { FavoriteButton } from "@/components/FavoriteButton";
@@ -127,11 +129,12 @@ export default async function IngredientDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const example = ingredients.find((ingredient) => ingredient.slug === slug);
+  // Katalog-ingrediensen (fra de publiserte oppskriftene) først, ellers en live-rad fra databasen.
+  const published = publishedIngredientBySlug(slug);
   const live = await getLiveIngredientDetail(slug);
 
   const liveIngredient = live.status === "ok" ? live.detail.ingredient : null;
-  const ingredient = example ?? liveIngredient;
+  const ingredient = published ?? liveIngredient;
   if (!ingredient) {
     if (live.status === "not_found") notFound();
     if (live.status === "error") {
@@ -148,8 +151,10 @@ export default async function IngredientDetailPage({
   }
 
   const aliases = aliasesFor(ingredient.id).map((alias) => alias.alias);
-  const evidence = live.status === "ok" ? live.detail.evidence : [];
-  const healthScore = live.status === "ok" ? live.detail.healthScore : null;
+  // Næring + helseskår: fra Matvaretabellen-korpuset for katalog-ingredienser, ellers fra databasen.
+  const corpus = published ? publishedIngredientNutrition(published) : null;
+  const evidence = corpus ? corpus.evidence : live.status === "ok" ? live.detail.evidence : [];
+  const healthScore = corpus ? corpus.healthScore : live.status === "ok" ? live.detail.healthScore : null;
   const conversions = conversionsFor(ingredient);
   const usedIn = usedInRecipes(ingredient.id);
   // Favorittknapp kun for innlogget bruker (null ellers).
@@ -270,7 +275,7 @@ export default async function IngredientDetailPage({
       </div>
 
       <p className="em-faint" style={{ fontSize: 11, textAlign: "center", marginTop: 28 }}>
-        Ingrediensdata er eksempeldata.
+        Næringsdata fra Matvaretabellen (godkjent kilde, kun ernæring).
       </p>
     </div>
   );

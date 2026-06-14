@@ -3,6 +3,7 @@ import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory } from "@etisk-mat/domain";
 import { CaveatBox } from "@etisk-mat/ui";
 import { aliasesFor, ingredients } from "@/data/ingredients";
+import { INGREDIENT_CATEGORY_ORDER } from "@/data/published-ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
 import { IngredientsBrowser } from "@/components/IngredientsBrowser";
 import type { BrowsableIngredient, IngredientGroup } from "@/components/IngredientsBrowser";
@@ -45,9 +46,10 @@ function groupByCategory(list: Ingredient[]): IngredientGroup[] {
     items.push(toBrowsable(ingredient));
     byCategory.set(ingredient.category, items);
   }
-  return [...byCategory.entries()].map(([category, items]) => ({
+  // Fast kategorirekkefølge (domene-rekkefølge), ikke tilfeldig innsettingsrekkefølge.
+  return INGREDIENT_CATEGORY_ORDER.filter((category) => byCategory.has(category)).map((category) => ({
     label: INGREDIENT_CATEGORY_LABELS_NB[category],
-    items,
+    items: byCategory.get(category) ?? [],
   }));
 }
 
@@ -78,7 +80,8 @@ export default async function IngredientsPage() {
         <div>
           <h1 className="emd-h1">Ingredienser</h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6 }}>
-            Standardiserte navn, næringsdata og datadekning per ingrediens. Eksempeldata.
+            Standardiserte navn, næringsdata og datadekning per ingrediens. Listen speiler
+            ingrediensene i de publiserte oppskriftene, med næringsdata fra Matvaretabellen.
           </p>
         </div>
       </div>
@@ -89,7 +92,7 @@ export default async function IngredientsPage() {
       </div>
 
       <p className="em-faint" style={{ fontSize: 11, textAlign: "center", marginTop: 28 }}>
-        Eksempeldata
+        Ingrediensene er hentet fra de publiserte oppskriftene. Næringsdata fra Matvaretabellen.
       </p>
     </div>
   );
