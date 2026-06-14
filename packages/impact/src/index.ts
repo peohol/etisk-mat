@@ -153,6 +153,22 @@ const ECOTOX_ROWS: EcotoxRow[] = [
   { ingredientId: "ing-rode-linser", ctuePerKg: 139, agbName: "Lentille, sèche" },
   { ingredientId: "ing-rapsolje", ctuePerKg: 47.2, agbName: "Huile de colza" },
   { ingredientId: "ing-egg", ctuePerKg: 61.4, agbName: "Oeuf, cru" },
+  // Korpus-utvidelse (ADR 0074-oppfølging): økotoksisitet for resten av Matvaretabellen-korpuset.
+  // Verifisert mot AGRIBALYSE v3.2 «Synthese» (CTUe/kg, EF 3.1) – se scripts/verify-agribalyse-ecotox.py.
+  { ingredientId: "ing-mvt-havregryn", ctuePerKg: 12.5, agbName: "Flocon d'avoine" },
+  { ingredientId: "ing-mvt-lok", ctuePerKg: 5.57, agbName: "Oignon, cru" },
+  { ingredientId: "ing-mvt-hvitlok", ctuePerKg: 5.05, agbName: "Ail, cru" },
+  { ingredientId: "ing-mvt-hermetiske-tomater", ctuePerKg: 9.76, agbName: "Tomate, pelée, appertisée, égouttée" },
+  { ingredientId: "ing-mvt-tomatpure", ctuePerKg: 17.0, agbName: "Tomate, concentré, appertisé" },
+  { ingredientId: "ing-mvt-olivenolje", ctuePerKg: 72.4, agbName: "Huile d'olive vierge extra" },
+  { ingredientId: "ing-mvt-hvetemel", ctuePerKg: 13.4, agbName: "Farine de blé tendre ou froment T65" },
+  { ingredientId: "ing-mvt-melk", ctuePerKg: 14.4, agbName: "Lait demi-écrémé, UHT" },
+  { ingredientId: "ing-mvt-parmesan", ctuePerKg: 73.4, agbName: "Parmesan" },
+  { ingredientId: "ing-mvt-gulost", ctuePerKg: 72.1, agbName: "Gouda" },
+  { ingredientId: "ing-mvt-lasagneplater", ctuePerKg: 14.1, agbName: "Pâtes sèches standard, crues" },
+  { ingredientId: "ing-mvt-plantebasert-middagsdeig", ctuePerKg: 42.7, agbName: "Escalope végétale ou steak à base de soja" },
+  { ingredientId: "ing-mvt-miso", ctuePerKg: 19.0, agbName: "Miso" },
+  { ingredientId: "ing-mvt-squash", ctuePerKg: 4.58, agbName: "Courgette, pulpe et peau, crue" },
 ];
 
 function buildEcotoxEvidence(row: EcotoxRow): EvidenceItem {
@@ -221,6 +237,22 @@ const BIO_ROWS: BioRow[] = [
   { ingredientId: "ing-rode-linser", risk: "low", commodity: "belgvekster (temperert)" },
   { ingredientId: "ing-rapsolje", risk: "low", commodity: "raps" },
   { ingredientId: "ing-egg", risk: "moderate", commodity: "egg (soyafôr, indirekte)" },
+  // Korpus-utvidelse (ADR 0074-oppfølging): avskogings-/biodiversitetsrisiko for resten av korpuset.
+  // Temperert plantedyrking → low; meieri (storfe m/ soyafôr, indirekte) → moderate; soya → very_high.
+  { ingredientId: "ing-mvt-havregryn", risk: "low", commodity: "havre (temperert)" },
+  { ingredientId: "ing-mvt-lok", risk: "low", commodity: "løk (temperert)" },
+  { ingredientId: "ing-mvt-hvitlok", risk: "low", commodity: "hvitløk (temperert)" },
+  { ingredientId: "ing-mvt-hermetiske-tomater", risk: "low", commodity: "tomat (temperert)" },
+  { ingredientId: "ing-mvt-tomatpure", risk: "low", commodity: "tomat (temperert)" },
+  { ingredientId: "ing-mvt-olivenolje", risk: "low", commodity: "oliven (middelhav)" },
+  { ingredientId: "ing-mvt-hvetemel", risk: "low", commodity: "hvete (temperert)" },
+  { ingredientId: "ing-mvt-melk", risk: "moderate", commodity: "melk (storfe, soyafôr indirekte)" },
+  { ingredientId: "ing-mvt-parmesan", risk: "moderate", commodity: "ost (storfe, soyafôr indirekte)" },
+  { ingredientId: "ing-mvt-gulost", risk: "moderate", commodity: "ost (storfe, soyafôr indirekte)" },
+  { ingredientId: "ing-mvt-lasagneplater", risk: "low", commodity: "hvete (pasta, temperert)" },
+  { ingredientId: "ing-mvt-plantebasert-middagsdeig", risk: "very_high", commodity: "soya" },
+  { ingredientId: "ing-mvt-miso", risk: "very_high", commodity: "soya" },
+  { ingredientId: "ing-mvt-squash", risk: "low", commodity: "squash (temperert)" },
 ];
 
 function buildBiodiversityEvidence(row: BioRow): EvidenceItem {

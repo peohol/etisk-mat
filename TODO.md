@@ -226,9 +226,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       `pnpm --filter @etisk-mat/impact acquire-environment`. Impact-pakken lest om til snapshot +
       kuratert/auto-hentet mapping (atferdsbevarende for eksisterende ingredienser). Miljødekningen i
       korpuset gikk 4 → 18 mvt-ingredienser (proxy-valg merket; ærlige hull: salt/pepper/muskatnøtt/
-      basilikum/smør). P&N = 60 % av miljøvekten ⇒ reell, publiserbar miljøskår. GJENSTÅR: utvide
-      AGRIBALYSE (økotoks) + DeDuCE (biodiversitet) til hele korpuset; dyrevelferds-innhenting; koble
-      inn i pipelinen; re-skåre publiserte oppskrifter ved økt dekning.
+      basilikum/smør). P&N = 60 % av miljøvekten ⇒ reell, publiserbar miljøskår.
+- [x] **Miljødekning rundet ut – AGRIBALYSE + DeDuCE (ADR 0074-oppfølging):** de 18 dekkede mvt-
+      ingrediensene fikk også AGRIBALYSE-økotoksisitet (CTUe/kg, EF 3.1; verifisert mot kilden via
+      `scripts/verify-agribalyse-ecotox.py`) og DeDuCE-biodiversitetsrisiko (temperert → low, meieri
+      m/ soyafôr → moderate, soya → very_high). Med P&N (60 %) + økotoks (10 %) + biodiversitet (20 %)
+      har de nå inntil ~90 % miljø-indikatordekning. GJENSTÅR: dyrevelferds-innhenting; norsk
+      logistikk-delskår; koble innhenting inn i pipelinen; re-skåre publiserte oppskrifter ved økt dekning.
 - [x] **Fagagent-/bevisinnsamlingssteget (ADR 0052 steg 9 / ADR 0057):** `canonicalized →
       evidence_gathered`. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
       beleggingen er DETERMINISTISK (ingen KI – sterkere garanti, ADR 0052 steg 10):

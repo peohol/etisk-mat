@@ -115,4 +115,14 @@ describe("korpus-dekning + integritet (ADR 0074)", () => {
     // Ny dekning via agenten: squash har nå P&N-miljøbevis.
     expect(pipelineEnvironmentEvidenceByIngredientId.has("ing-mvt-squash")).toBe(true);
   });
+
+  it("korpuset har nå full miljø-indikatordekning (P&N + AGRIBALYSE-økotoks + DeDuCE-biodiversitet)", () => {
+    for (const id of ["ing-mvt-squash", "ing-mvt-lok", "ing-mvt-melk"]) {
+      const units = new Set((pipelineEnvironmentEvidenceByIngredientId.get(id) ?? []).map((e) => e.valueUnit));
+      expect(units.has("kg_co2e")).toBe(true); // P&N (klima)
+      expect(units.has("l_water_scarcity")).toBe(true); // P&N (vann)
+      expect(units.has("ctue_ecotox")).toBe(true); // AGRIBALYSE (økotoksisitet/pesticider)
+      expect(units.has("biodiversity_risk")).toBe(true); // DeDuCE (biodiversitet)
+    }
+  });
 });
