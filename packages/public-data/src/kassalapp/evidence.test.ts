@@ -3,7 +3,7 @@ import { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
 import { estimateRecipePricePerServing } from "@etisk-mat/scoring";
 import { productToPricePerKg } from "./price";
 import { buildKassalappPriceEvidence, KASSALAPP_SOURCE_RECORD_ID } from "./evidence";
-import type { KassalappProduct } from "./api";
+import { currentPriceNok, type KassalappProduct } from "./api";
 
 const TS = "2026-06-14T00:00:00.000Z";
 
@@ -19,7 +19,7 @@ const FLOUR: KassalappProduct = {
 
 describe("buildKassalappPriceEvidence", () => {
   it("bygger et gyldig price-bevis (nok, per_kg, ingrediens, Kassalapp-kilde)", () => {
-    const price = productToPricePerKg({ currentPrice: FLOUR.current_price, weight: FLOUR.weight, weightUnit: FLOUR.weight_unit });
+    const price = productToPricePerKg({ currentPrice: currentPriceNok(FLOUR), weight: FLOUR.weight, weightUnit: FLOUR.weight_unit });
     expect(price.ok).toBe(true);
     if (!price.ok) return;
     const ev = buildKassalappPriceEvidence({ ingredientId: "ing-test-mel", product: FLOUR, price, retrievedAt: TS });
@@ -40,7 +40,7 @@ describe("buildKassalappPriceEvidence", () => {
 
 describe("ende-til-ende: Kassalapp-pris → prisbevis → estimateRecipePricePerServing", () => {
   it("regner ut kr per porsjon fra et Kassalapp-prisbevis (ingen skår)", () => {
-    const price = productToPricePerKg({ currentPrice: FLOUR.current_price, weight: FLOUR.weight, weightUnit: FLOUR.weight_unit });
+    const price = productToPricePerKg({ currentPrice: currentPriceNok(FLOUR), weight: FLOUR.weight, weightUnit: FLOUR.weight_unit });
     expect(price.ok).toBe(true);
     if (!price.ok) return;
     const evidence = buildKassalappPriceEvidence({ ingredientId: "ing-test-mel", product: FLOUR, price, retrievedAt: TS });

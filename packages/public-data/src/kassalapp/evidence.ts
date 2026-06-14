@@ -1,5 +1,5 @@
 import { EvidenceItem } from "@etisk-mat/domain";
-import type { KassalappProduct } from "./api";
+import { currentPriceNok, type KassalappProduct } from "./api";
 import type { PricePerKgOk } from "./price";
 
 /**
@@ -52,7 +52,7 @@ export function buildKassalappPriceEvidence(input: BuildKassalappPriceEvidenceIn
     id: `ev-kassalapp-price-${ingredientId}`,
     subjectType: "ingredient",
     subjectId: ingredientId,
-    claim: `Veiledende butikkpris for «${product.name}»: ${nokPerKg} kr/kg (${storeName}; ${pkg} til ${product.current_price} kr${eanNote}).`,
+    claim: `Veiledende butikkpris for «${product.name}»: ${nokPerKg} kr/kg (${storeName}; ${pkg} til ${currentPriceNok(product) ?? "?"} kr${eanNote}).`,
     dimension: "price",
     value: nokPerKg,
     valueUnit: "nok",

@@ -41,6 +41,12 @@ describe("productToPricePerKg", () => {
     expect(r).toMatchObject({ ok: true, nokPerKg: 100, basis: "piece" });
   });
 
+  it("godtar Kassalapps engelske enhet «piece» (ikke bare norske aliaser)", () => {
+    // Avocado 2pk: weight_unit "piece", 2 stk × 150 g = 0,3 kg → 30/0,3 = 100 kr/kg.
+    const r = productToPricePerKg({ currentPrice: 30, weight: 2, weightUnit: "piece" }, { gramPerPiece: 150 });
+    expect(r).toMatchObject({ ok: true, nokPerKg: 100, basis: "piece" });
+  });
+
   it("stykkvarer uten gram-per-stykk → missing_gram_per_piece", () => {
     expect(productToPricePerKg({ currentPrice: 36, weight: 6, weightUnit: "stk" })).toEqual({
       ok: false,

@@ -12,7 +12,7 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { readApiToken, searchProducts, productsByEan, type KassalappProduct } from "../api";
+import { readApiToken, searchProducts, productsByEan, currentPriceNok, type KassalappProduct } from "../api";
 import { productToPricePerKg, type PricePerKgContext } from "../price";
 import { buildKassalappPriceEvidence } from "../evidence";
 
@@ -63,7 +63,7 @@ async function main(): Promise<number> {
   let chosen: { product: KassalappProduct; nokPerKg: number; packageKg: number } | undefined;
   for (const product of products) {
     const price = productToPricePerKg(
-      { currentPrice: product.current_price, weight: product.weight, weightUnit: product.weight_unit },
+      { currentPrice: currentPriceNok(product), weight: product.weight, weightUnit: product.weight_unit },
       ctx,
     );
     if (price.ok) {
@@ -85,7 +85,7 @@ async function main(): Promise<number> {
           store: product.store?.name ?? null,
           nokPerKg: evidence.value,
           currency: "NOK",
-          sourcePrice: product.current_price,
+          sourcePrice: currentPriceNok(product) ?? null,
           weight: product.weight,
           weightUnit: product.weight_unit,
           retrievedAt,

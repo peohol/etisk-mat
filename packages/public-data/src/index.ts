@@ -34,6 +34,7 @@ export * from "./kassalapp/evidence";
 export {
   searchProducts,
   productsByEan,
+  currentPriceNok,
   readApiToken,
   MissingKassalappKeyError,
   KassalappProduct,

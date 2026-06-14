@@ -66,8 +66,19 @@ const VOLUME_UNIT_TO_LITER: Record<string, number> = {
   l: 1,
   liter: 1,
 };
-/** Enheter som betyr «stykk». */
-const PIECE_UNITS = new Set(["stk", "stk.", "stykk", "stykker", "pk", "pakke", "stuks"]);
+/** Enheter som betyr «stykk» – inkl. Kassalapps engelske `piece` og norske aliaser. */
+const PIECE_UNITS = new Set([
+  "piece",
+  "pieces",
+  "pcs",
+  "stk",
+  "stk.",
+  "stykk",
+  "stykker",
+  "pk",
+  "pakke",
+  "stuks",
+]);
 
 /**
  * Regner et Kassalapp-produkt om til NOK/kg. Kaster aldri – returnerer `{ ok: false, reason }` når
