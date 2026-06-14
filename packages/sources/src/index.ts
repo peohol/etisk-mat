@@ -70,7 +70,7 @@ const rawSourceRecords = [
     retrievalMethodsAllowed: ["api"],
     updateCadence: "periodic",
     notes:
-      "Nasjonale faglige råd «Kostråd og næringsstoffer» + rapporten «Referanseverdier for energi og næringsstoffer», via Innholdstjeneste-API-et. Normativt/metodisk grunnlag for helseskår (ikke rå ingrediensdata – det er Matvaretabellens rolle). NLOD krever kildeangivelse. MERK: live henting krever at api.helsedirektoratet.no legges til miljøets egress-allowlist (infra-steg utenfor repoet); ingen live henting har skjedd ennå.",
+      "Nasjonale faglige råd «Kostråd og næringsstoffer» + rapporten «Referanseverdier for energi og næringsstoffer», via Innholdstjeneste-API-et. Normativt/metodisk grunnlag for helseskår (ikke rå ingrediensdata – det er Matvaretabellens rolle). NLOD krever kildeangivelse. MERK: API-et krever en abonnementsnøkkel (Azure APIM) fra utvikler.helsedirektoratet.no (HELSEDIR_SUBSCRIPTION_KEY); klient klar i @etisk-mat/public-data (ADR 0077), ingen data hentet før nøkkel finnes.",
     createdAt: TS,
     updatedAt: "2026-06-14T00:00:00.000Z",
   },
@@ -141,7 +141,7 @@ const rawSourceRecords = [
     retrievalMethodsAllowed: ["api"],
     updateCadence: "continuous",
     notes:
-      "Åpent statistikk-API (PxWebApi på data.ssb.no), CC BY 4.0; nyttig for konsumpris/prisindekser og makrodata til pris-dimensjonen. Gir prisnivå/-utvikling, ikke presise butikkpriser per ingrediens. MERK: live henting krever at data.ssb.no legges til miljøets egress-allowlist (infra-steg utenfor repoet); ingen live henting har skjedd ennå.",
+      "Åpent statistikk-API (PxWebApi på data.ssb.no), CC BY 4.0; nyttig for konsumpris/prisindekser og makrodata til pris-dimensjonen. Gir prisnivå/-utvikling, ikke presise butikkpriser per ingrediens. Kontrollert live henting gjort (ADR 0077): committet, hashet snapshot av konsumprisindeks per matvaregruppe (tabell 14700) i @etisk-mat/public-data.",
     createdAt: TS,
     updatedAt: "2026-06-14T00:00:00.000Z",
   },
@@ -517,7 +517,7 @@ export const sourceAssessments: SourceAssessment[] = [
       "Ikke rå ingrediensdata; brukes ikke som direkte næringskilde (det er Matvaretabellens rolle).",
       "Normativt/metodisk grunnlag for helseskår, ikke per-ingrediens-tall.",
       "NLOD-attribusjon kreves i brukerrettet tekst.",
-      "Live henting krever at api.helsedirektoratet.no legges til miljøets egress-allowlist (infra-steg utenfor repoet); ingen live henting ennå.",
+      "Egress åpnet, men API-et krever en abonnementsnøkkel (Azure APIM) fra utvikler.helsedirektoratet.no (miljøvariabel HELSEDIR_SUBSCRIPTION_KEY) – klient klar (ADR 0077), ingen data hentet før nøkkel finnes.",
     ],
     confidence: 0.8,
     reviewedBy: "Repo-eier (menneskelig review)",
@@ -578,7 +578,7 @@ export const sourceAssessments: SourceAssessment[] = [
     qualityNotes: "Offisiell statistikk; høy pålitelighet for prisnivå/-utvikling og makro.",
     caveats: [
       "Gir prisnivå/-utvikling (konsumpris/prisindeks), ikke presise butikkpriser per ingrediens.",
-      "Live henting krever at data.ssb.no legges til miljøets egress-allowlist (infra-steg utenfor repoet); ingen live henting ennå.",
+      "Egress åpnet; kontrollert live henting gjort (ADR 0077): committet, hashet snapshot av konsumprisindeks per matvaregruppe (tabell 14700, siste måned). Gjenstår: versjonert pris-formel.",
     ],
     confidence: 0.7,
     reviewedBy: "Repo-eier (menneskelig review)",

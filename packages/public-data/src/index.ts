@@ -1,0 +1,29 @@
+// @etisk-mat/public-data – kontrollert innhenting fra norske offentlige åpne-data-API-er.
+//
+// To godkjente kilder (kilderegisteret, ADR 0051):
+//   • SSB (src-ssb)            → `price`               – PxWebApi, NLOD/CC BY 4.0. ÅPEN, hentet live.
+//   • Helsedirektoratet        → `scoring_methodology` – Innholdstjenesten, NLOD. Krever
+//     (src-helsedir-kostrad)     abonnementsnøkkel (HELSEDIR_SUBSCRIPTION_KEY) – klart til bruk.
+//
+// Kjernefunksjonene (parsing/bygging/snapshot) gjør INGEN nettverkskall – API-ene treffes KUN av de
+// kontrollerte skriptene (src/ssb/scripts/acquire.ts, src/helsedir/scripts/acquire.ts). Se ADR 0077
+// og docs/runbooks/offentlig-data-innhenting.md.
+
+export * from "./snapshotHash";
+
+// SSB – pris
+export * from "./ssb/jsonStat";
+export * from "./ssb/rawSchema";
+export * from "./ssb/buildSnapshot";
+export { buildFoodGroupQuery, fetchKpiFoodGroups, type FetchKpiOptions, type FetchKpiResult } from "./ssb/api";
+export { ssbPriceSnapshot } from "./ssb/snapshot";
+
+// Helsedirektoratet – scoring_methodology (nøkkel-gated)
+export {
+  fetchInnhold,
+  readSubscriptionKey,
+  MissingHelsedirKeyError,
+  HELSEDIR_INNHOLD_BASE,
+  HELSEDIR_KEY_ENV,
+  type FetchInnholdOptions,
+} from "./helsedir/api";
