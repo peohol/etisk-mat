@@ -98,6 +98,12 @@ export interface EvidenceStorePort {
    * ADR 0069). Tom liste = ingen dekning.
    */
   environmentFor(ingredientId: string): Promise<EvidenceItem[]>;
+  /**
+   * Deterministisk dyrevelferdsbevis (dimensjon welfare, wq_*-enheter, basis absolute) for en ingrediens,
+   * fra godkjente, strukturerte kilder via velferdsrubrikker (melkeku/Animalia, @etisk-mat/impact,
+   * ADR 0075). Tom liste = ingen dekning (f.eks. planteingredienser).
+   */
+  welfareFor(ingredientId: string): Promise<EvidenceItem[]>;
 }
 
 /** Portene + injiserbar klokke/id-generator (modellklienten holdes utenfor – den er per steg). */
@@ -823,11 +829,13 @@ export async function runScoreStep(
   for (const id of distinctIds) {
     const ingredient = await stores.ingredients.getById(id);
     if (ingredient) ingredientsById.set(id, ingredient);
-    // Slå sammen ernærings- (health) og miljøbevis (environment) – recipeScoresV1 plukker hver
-    // dimensjon fra samme bevis-liste, så miljø-/etikkskår beregnes når miljøbevis finnes (ADR 0069).
+    // Slå sammen ernærings- (health), miljø- (environment) og dyrevelferdsbevis (welfare) –
+    // recipeScoresV1 plukker hver dimensjon fra samme bevis-liste, så miljø-/velferds-/etikkskår
+    // beregnes når bevis finnes (ADR 0069 miljø, ADR 0075 velferd).
     evidenceByIngredientId.set(id, [
       ...(await stores.evidence.nutritionFor(id)),
       ...(await stores.evidence.environmentFor(id)),
+      ...(await stores.evidence.welfareFor(id)),
     ]);
   }
 

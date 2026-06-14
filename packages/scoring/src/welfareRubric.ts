@@ -189,3 +189,78 @@ export function mapHenWelfareRubric(input: HenWelfareRubricInput = {}): FishWelf
 
   return { formulaVersion: FORMULA_VERSIONS.welfareRubricHen, subscores };
 }
+
+/**
+ * Velferdsrubrikk `welfare-rubric-cattle@0.1.0` (melkeku/meieri) – forslag, ADR 0075.
+ *
+ * Som verpehøns har vi ikke en ren dødelighetsprosent å forankre `wq_health` på, så rubrikken
+ * forankres på verifiserbare KVALITATIVE norske velferdsfakta (Animalia «Kjøttets tilstand», norsk
+ * dyrevelferdsregelverk):
+ *   - Løsdriftskrav: båsfjøs fases ut (full løsdrift innen 2034); nybygg er løsdrift.
+ *   - Beite-/mosjonskrav: melkekyr skal ut på beite/mosjon deler av året.
+ *   - Dyrevelferdsprogram for storfe (DVP): systematisk veterinæroppfølging.
+ *   - Svært god norsk dyrehelse og lavt legemiddelforbruk.
+ * Verdiene er konservative sjablonger (som de andre 0.1.0-rubrikkene) og kalibreres i review uten å
+ * endre `welfare@1.0.0`. VIKTIG forbehold: tidlig ku-/kalv-separasjon er en kjent melkebruksvelferd-
+ * bekymring som `wq_*` bare delvis fanger (trekker `wq_behaviour` ned); resten hører til etikklaget.
+ */
+export interface CattleWelfareRubricInput {
+  /** Løsdrift (ikke båsfjøs). Default `true` (norsk løsdriftskrav, nybygg/innen 2034). */
+  looseHousing?: boolean;
+  /** Beite-/mosjonskrav oppfylt. Default `true` (norsk regelverk). */
+  grazing?: boolean;
+  /** Med i dyrevelferdsprogram for storfe. Default `true`. */
+  dvpEnrolled?: boolean;
+}
+
+/** Sjablonger for norsk melkeproduksjon (vedtas/kalibreres i review; ADR 0075). */
+const CATTLE_LOOSE_ENVIRONMENT = 55; // løsdrift (båsfjøs under utfasing trekker ned)
+const CATTLE_TIED_ENVIRONMENT = 35; // båsfjøs (lavere bevegelsesfrihet)
+const CATTLE_HEALTH = 65; // svært god norsk dyrehelse, lavt legemiddelforbruk (kvalitativt)
+const CATTLE_BEHAVIOUR_GRAZING = 50; // beite deler av året; tidlig kalv-separasjon trekker ned
+const CATTLE_BEHAVIOUR_NOGRAZING = 35;
+const CATTLE_SLAUGHTER = 50; // transport + bedøving regulert; uttak av melkeku/kalv
+const CATTLE_FEEDING = 60; // fôring i hovedsak ivaretatt
+const CATTLE_DVP_BONUS = 5; // systematisk velferdsarbeid via DVP
+
+/** Beregner de fem `wq_*`-delskårene for melkeku fra norske velferdsfakta. Ren funksjon. */
+export function mapDairyCattleWelfareRubric(input: CattleWelfareRubricInput = {}): FishWelfareRubricResult {
+  const looseHousing = input.looseHousing ?? true;
+  const grazing = input.grazing ?? true;
+  const dvpEnrolled = input.dvpEnrolled ?? true;
+  const dvp = dvpEnrolled ? CATTLE_DVP_BONUS : 0;
+
+  const subscores: FishWelfareRubricSubscore[] = [
+    {
+      unit: "wq_environment",
+      value: clamp((looseHousing ? CATTLE_LOOSE_ENVIRONMENT : CATTLE_TIED_ENVIRONMENT) + dvp, 0, 100),
+      rationale: looseHousing
+        ? "Løsdrift (norsk løsdriftskrav, båsfjøs under utfasing) (sjablong)"
+        : "Båsfjøs: begrenset bevegelsesfrihet (sjablong)",
+    },
+    {
+      unit: "wq_health",
+      value: clamp(CATTLE_HEALTH + dvp, 0, 100),
+      rationale: "Svært god norsk dyrehelse, lavt legemiddelforbruk (kvalitativt; ingen mortalitetsanker)",
+    },
+    {
+      unit: "wq_behaviour",
+      value: clamp((grazing ? CATTLE_BEHAVIOUR_GRAZING : CATTLE_BEHAVIOUR_NOGRAZING) + dvp, 0, 100),
+      rationale: grazing
+        ? "Beite-/mosjonskrav deler av året; tidlig kalv-separasjon trekker ned (sjablong)"
+        : "Lite mosjon; tidlig kalv-separasjon trekker ned (sjablong)",
+    },
+    {
+      unit: "wq_slaughter",
+      value: clamp(CATTLE_SLAUGHTER, 0, 100),
+      rationale: "Transport/bedøving regulert; uttak av melkeku og kalv (sjablong)",
+    },
+    {
+      unit: "wq_feeding",
+      value: clamp(CATTLE_FEEDING, 0, 100),
+      rationale: "Fôring i hovedsak ivaretatt (sjablong)",
+    },
+  ];
+
+  return { formulaVersion: FORMULA_VERSIONS.welfareRubricCattle, subscores };
+}

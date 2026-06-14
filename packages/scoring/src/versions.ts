@@ -36,6 +36,14 @@ export const FORMULA_VERSIONS = {
    */
   welfareRubricHen: "welfare-rubric-hen@0.1.0",
   /**
+   * Velferdsrubrikk for melkeku (meieri): avbilder norske, kildebelagte velferdsfakta (løsdriftskrav,
+   * beite-/mosjonskrav, dyrevelferdsprogram storfe, svært god dyrehelse/lavt legemiddelforbruk) til
+   * wq_*-delskårene. Foreløpig/konservativ – kvalitativt forankret (ingen ren dødelighetsanker, som
+   * verpehøns). Tidlig ku-/kalv-separasjon er en kjent melkebruksvelferd-bekymring som trekker ned.
+   * Se ADR 0075. Mater `welfare@1.0.0`.
+   */
+  welfareRubricCattle: "welfare-rubric-cattle@0.1.0",
+  /**
    * Avskogings-/biodiversitetsrubrikk: avbilder en råvares DeDuCE-dokumenterte avskogingsrisiko til en
    * biodiversitets-delskårverdi [0,100]. Risikoflagg, ikke per-kg-mål. Se ADR 0044. Mater
    * `environment@1.0.0`.
