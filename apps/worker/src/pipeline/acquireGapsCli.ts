@@ -13,6 +13,7 @@ import {
   NON_NORWEGIAN_DAIRY_IDS,
   pipelineEnvironmentEvidenceByIngredientId,
   pipelineWelfareEvidenceByIngredientId,
+  pooreNemecekProductByIngredientId,
   runBiodiversityAcquire,
   runEnvironmentAcquire,
   runWelfareAcquire,
@@ -48,6 +49,8 @@ export interface AcquireGapsOptions {
   alreadyMappedBio?: ReadonlySet<string>;
   alreadyMappedWelfare?: ReadonlySet<string>;
   nonNorwegianDairy?: ReadonlySet<string>;
+  /** Eksisterende P&N-produkt per ingrediens-id (default: index-kartet) – for bio-topp-opp. */
+  envProductById?: ReadonlyMap<string, string>;
 }
 
 interface GapRow {
@@ -96,6 +99,7 @@ export async function handleAcquireGaps(
   const bioMapped = opts.alreadyMappedBio ?? new Set(deduceBiodiversityEvidenceByIngredientId.keys());
   const welfareMapped =
     opts.alreadyMappedWelfare ?? new Set(pipelineWelfareEvidenceByIngredientId.keys());
+  const envProductById = opts.envProductById ?? pooreNemecekProductByIngredientId;
   const denylist = opts.nonNorwegianDairy ?? NON_NORWEGIAN_DAIRY_IDS;
   const dryRun = opts.dryRun ?? false;
 
@@ -139,7 +143,10 @@ export async function handleAcquireGaps(
 
     // Miljø: P&N + biodiversitet (med mindre allerede dekket). P&N-produktet er det sterkeste
     // signalet for biodiversitets-tieren, så vi tråder det videre.
-    let envProduct: string | undefined;
+    // Grunnlag for biodiversitets-tieren: et ALLEREDE kjent P&N-produkt (kuratert/auto-hentet).
+    // Avgjørende når miljø er dekket men biodiversitet mangler (top-up): uten dette ville bio falt
+    // tilbake på kategori og kunne feil-tiere et produkt som egentlig skal til review (Codex P2).
+    let envProduct = envProductById.get(ingredientId);
     if (!envMapped.has(ingredientId)) {
       const env = runEnvironmentAcquire({
         ingredientId,
@@ -148,8 +155,8 @@ export async function handleAcquireGaps(
         dryRun,
         ...(opts.impactFixturesDir ? { fixturesDir: opts.impactFixturesDir } : {}),
       });
-      // Både «acquired» og «already_present» returnerer produktet – tråes videre til biodiversitet.
-      envProduct = env.product;
+      // Både «acquired» og «already_present» returnerer produktet – la et ferskt treff overstyre.
+      envProduct = env.product ?? envProduct;
       if (env.status === "acquired") dimensions.push(`miljø (P&N: ${env.product})`);
     }
     if (!bioMapped.has(ingredientId)) {

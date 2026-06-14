@@ -143,6 +143,46 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     expect(brokkoliLine).not.toContain("biodiversitet");
   });
 
+  it("tråder eksisterende P&N-produkt til biodiversitet ved top-up (Codex P2)", async () => {
+    // Ingrediens som alt har miljømapping (env hoppes over) men mangler biodiversitet. Produktet
+    // «Palm Oil» MÅ gi very_high – ikke kategori-fallbacken (fett_olje → low).
+    const candId = "cand-olje";
+    await mkdir(path.join(baseDir, "work", candId), { recursive: true });
+    await writeFile(
+      path.join(baseDir, "candidates", `${candId}.json`),
+      JSON.stringify({ ...CANDIDATE, id: candId, recipeId: "recipe-olje" }),
+    );
+    await writeFile(
+      path.join(baseDir, "work", candId, "recipe.json"),
+      JSON.stringify({
+        ...RECIPE,
+        id: "recipe-olje",
+        slug: "olje",
+        ingredients: [
+          { ingredientId: "ing-testolje", displayQuantity: 15, displayUnit: "g", canonicalQuantity: 15, canonicalUnit: "g" },
+        ],
+      }),
+    );
+    await writeFile(
+      path.join(baseDir, "work", candId, "extract.json"),
+      JSON.stringify({ ...EXTRACT, title: "Olje", ingredientLines: ["1 ss testolje"] }),
+    );
+
+    const result = await handleAcquireGaps(candId, baseDir, {
+      dryRun: true,
+      foods: [food("99.030", "08.1", "Testolje, rå")],
+      nutritionFixturesDir,
+      impactFixturesDir,
+      alreadyMappedEnv: new Set<string>(["ing-mvt-testolje"]),
+      alreadyMappedBio: new Set<string>(),
+      alreadyMappedWelfare: new Set<string>(),
+      nonNorwegianDairy: new Set<string>(),
+      envProductById: new Map<string, string>([["ing-mvt-testolje", "Palm Oil"]]),
+    });
+    expect(result.message).toContain("biodiversitet (very_high)");
+    expect(result.message).not.toContain("biodiversitet (low)");
+  });
+
   it("avviser kjøring når kandidaten ikke er «deduped»", async () => {
     await writeFile(
       path.join(baseDir, "candidates", `${CANDIDATE.id}.json`),

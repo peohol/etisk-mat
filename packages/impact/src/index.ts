@@ -96,6 +96,15 @@ export const pooreNemecekEnvironmentEvidence: EvidenceItem[] =
 export const pooreNemecekEnvironmentEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> =
   new Map(ALL_POORE_NEMECEK_SELECTION.map((s) => [s.ingredientId, buildPooreNemecekEvidence(s)] as const));
 
+/**
+ * P&N-PRODUKTET per ingrediens-id (kuratert + auto-hentet). Brukes av acquire-gaps til å tråde det
+ * kjente produktet videre til biodiversitets-rubrikken når en ingrediens alt har miljømapping men
+ * mangler biodiversitet (ellers ville bio falt tilbake på kategori og kunne feil-tiere, ADR 0076).
+ */
+export const pooreNemecekProductByIngredientId: ReadonlyMap<string, string> = new Map(
+  ALL_POORE_NEMECEK_SELECTION.map((s) => [s.ingredientId, s.product] as const),
+);
+
 // Samme P&N-snitt avbildet på EKSEMPEL-ingrediensenes ids (apps/web/src/data/ingredients.ts), slik at
 // eksempel-oppskriftene også får reelle miljøskårer. Havre = «Oatmeal», egg = «Eggs».
 export const EXAMPLE_POORE_NEMECEK_SELECTION: readonly PooreNemecekSelection[] = [
