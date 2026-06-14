@@ -80,7 +80,16 @@ describe("suggestPooreNemecekProduct", () => {
 
   it("gir undefined uten treff (krever da eksplisitt --product)", () => {
     expect(suggestPooreNemecekProduct("Zxcvbnm")).toBeUndefined();
+  });
+
+  it("foreslår ALDRI for dokumenterte hull (salt/krydder/urter/meierifett), selv med kategori (ADR 0074)", () => {
+    // Regresjon (Codex P2): matcheren skal ikke fabrikkere en kategori for varer ADR 0074 lister
+    // som hull – heller eksplisitt --product-review enn et auto-mappet, oppdiktet miljøbevis.
     expect(suggestPooreNemecekProduct("Salt", "annet")).toBeUndefined();
+    expect(suggestPooreNemecekProduct("Pepper", "krydder_urter")).toBeUndefined();
+    expect(suggestPooreNemecekProduct("Muskatnøtt", "krydder_urter")).toBeUndefined();
+    expect(suggestPooreNemecekProduct("Basilikum", "grønnsak")).toBeUndefined();
+    expect(suggestPooreNemecekProduct("Smør", "meieri")).toBeUndefined();
   });
 });
 

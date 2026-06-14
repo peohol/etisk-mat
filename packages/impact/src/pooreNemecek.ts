@@ -165,12 +165,6 @@ export function buildPooreNemecekEvidence(selection: PooreNemecekSelection): Evi
   ];
 }
 
-/** Et rangert forslag til P&N-produktkategori for en ingrediens. */
-export interface ProductMatch {
-  product: string;
-  score: number;
-}
-
 // Nøkkelord (norsk) → P&N-produktkategori. Brukes til å FORESLÅ en kategori; mennesket bekrefter.
 const KEYWORD_PRODUCT: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(havre|havregryn)\b/, "Oatmeal"],
@@ -188,7 +182,7 @@ const KEYWORD_PRODUCT: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(løk|hvitløk|purre|sjalott)\b/, "Onions & Leeks"],
   [/\b(gulrot|rotgrønnsak|sellerirot|kålrot|pastinakk|rødbet)\b/, "Root Vegetables"],
   [/\b(brokkoli|blomkål|kål|grønnkål|rosenkål)\b/, "Brassicas"],
-  [/\b(squash|aubergine|paprika|agurk|salat|spinat|basilikum|urt)\b/, "Other Vegetables"],
+  [/\b(squash|aubergine|paprika|agurk|salat|spinat)\b/, "Other Vegetables"],
   [/\b(appelsin|sitron|lime|sitrus|grapefrukt)\b/, "Citrus Fruit"],
   [/\b(banan)\b/, "Bananas"],
   [/\b(eple)\b/, "Apples"],
@@ -216,16 +210,25 @@ const CATEGORY_FALLBACK: Partial<Record<IngredientCategory, string>> = {
   fisk_skalldyr: "Fish (farmed)",
 };
 
+// Ingredienser P&N IKKE har en forsvarlig produktkategori for: krydder/urter (spormengder), salt/
+// mineraler, meierifett (smør/margarin) og vann. ADR 0074 lister disse som ærlige hull, så matcheren
+// foreslår dem ALDRI – de skal til eksplisitt review (Codex P2). En operatør kan fortsatt overstyre
+// bevisst med --product, men ingenting fabrikkeres automatisk.
+const NO_POORE_NEMECEK_MATCH =
+  /\b(salt|pepper|muskat|muskatnott|muskatnøtt|kanel|krydder|urt|urter|basilikum|persille|oregano|timian|dill|smor|smør|margarin|vann)\b/;
+
 /**
  * Foreslår en P&N-produktkategori for en ingrediens ut fra navn (nøkkelord) og evt. kategori
  * (fallback). Best-effort – P&N har grove kategorier, så forslaget MÅ bekreftes av et menneske.
- * Returnerer `undefined` når ingenting passer (krever da eksplisitt `--product`).
+ * Returnerer `undefined` når ingenting passer eller varen er et dokumentert hull (krever da
+ * eksplisitt `--product`).
  */
 export function suggestPooreNemecekProduct(
   ingredientName: string,
   category?: IngredientCategory,
 ): string | undefined {
   const normalized = ingredientName.toLowerCase().normalize("NFC");
+  if (NO_POORE_NEMECEK_MATCH.test(normalized)) return undefined;
   for (const [pattern, product] of KEYWORD_PRODUCT) {
     if (pattern.test(normalized) && PRODUCT_BY_NAME.has(product)) return product;
   }
