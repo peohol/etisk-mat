@@ -531,8 +531,8 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     expect(wrong.message).toContain("krever «explained»");
   });
 
-  it("review: skeptiker + publiseringsgate holder lav-confidence-rett til needs_review (ADR 0065)", async () => {
-    const testIo = { ...io(), nutritionEvidence: undefined }; // ekte bevis ⇒ helseskår m/ lav confidence
+  it("review: godt dekket plantebasert rett publiseres gjennom gaten (ADR 0070)", async () => {
+    const testIo = { ...io(), nutritionEvidence: undefined }; // ekte helse- + miljøbevis ⇒ confidence over terskel
     const candidateId = await driveToEquipped(testIo);
     expect((await loadCandidate(baseDir, candidateId)).status).toBe("equipped");
 
@@ -544,24 +544,25 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     await putResponse(candidateId, "review", {
       status: "pass_with_warnings",
       noncriticalFindings: [
-        { category: "skjult_usikkerhet", detail: "Bare helse er dekket; lav massedekning." },
+        { category: "skjult_usikkerhet", detail: "Helse dekker 2 av 5 delskårer; ærlig oppgitt." },
       ],
     });
     const reviewed = await handleSubmit(candidateId, "review", baseDir, testIo);
     expect(reviewed.ok).toBe(true);
-    expect(reviewed.message).toContain("MANUELL VURDERING");
-    expect((await loadCandidate(baseDir, candidateId)).status).toBe("needs_review");
+    expect(reviewed.message).toContain("PUBLISERT");
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("published");
 
     const saved = JSON.parse(
       await readFile(path.join(baseDir, "reviews", `${candidateId}.json`), "utf8"),
     ) as { skepticReview: { status: string }; decision: { status: string; blockers: string[] } };
     expect(saved.skepticReview.status).toBe("pass_with_warnings");
-    expect(saved.decision.status).toBe("hold");
-    // Oppskriftsutkastet er IKKE publisert (status fortsatt draft).
+    expect(saved.decision.status).toBe("publish");
+    // Oppskriftsutkastet er publisert, med skårer påført.
     const recipeFile = JSON.parse(
       await readFile(path.join(baseDir, "work", candidateId, "recipe.json"), "utf8"),
-    ) as { status: string };
-    expect(recipeFile.status).toBe("draft");
+    ) as { status: string; scores: { dimension: string }[] };
+    expect(recipeFile.status).toBe("published");
+    expect(recipeFile.scores.length).toBeGreaterThan(0);
   });
 
   it("review: skeptiker-fail forkaster ikke automatisk, men holder til needs_review", async () => {

@@ -1,0 +1,9 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-rode-linser", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-rode-linser", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (røde linser)." },
+    { "recipeIngredientId": "ing-gulrot", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-gulrot", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (gulrot)." },
+    { "recipeIngredientId": "ing-lok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-lok", "mergeConfidence": 0.96, "mergeReason": "Samme råvare (løk)." },
+    { "recipeIngredientId": "ing-rapsolje", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-rapsolje", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (rapsolje)." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (salt)." }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "154c3ae7-8e47-43ea-a323-701671b32f80",
+  "status": "published",
+  "sourceRecordId": "src-etisk-mat-egne-oppskrifter",
+  "sourceUrl": "https://www.etiskmat.no/egne-oppskrifter/rod-linsegryte",
+  "fingerprint": "url:etiskmat.no/egne-oppskrifter/rod-linsegryte",
+  "recipeId": "recipe-rod-linsegryte",
+  "sourceTitle": "Rød linsegryte med gulrot",
+  "sourceLanguage": "nb",
+  "provenanceRunIds": [
+    "run-1781379396249-1",
+    "run-1781379453525-1",
+    "run-1781379462331-1",
+    "run-1781379485020-1",
+    "be3385cc-0aa0-428f-a7a7-f75bb477071a",
+    "9abde668-8fd5-4fa2-aeac-36c661ac0e1f",
+    "run-1781379526844-1",
+    "run-1781379580905-1",
+    "run-1781379600025-1"
+  ],
+  "discoveredAt": "2026-06-13T19:36:16.132Z",
+  "statusChangedAt": "2026-06-13T19:40:00.027Z"
+}
