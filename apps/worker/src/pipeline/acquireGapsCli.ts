@@ -10,6 +10,7 @@ import {
 } from "@etisk-mat/matvaretabellen";
 import {
   deduceBiodiversityEvidenceByIngredientId,
+  NON_NORWEGIAN_DAIRY_IDS,
   pipelineEnvironmentEvidenceByIngredientId,
   pipelineWelfareEvidenceByIngredientId,
   pooreNemecekProductByIngredientId,
@@ -47,6 +48,8 @@ export interface AcquireGapsOptions {
   alreadyMappedEnv?: ReadonlySet<string>;
   alreadyMappedBio?: ReadonlySet<string>;
   alreadyMappedWelfare?: ReadonlySet<string>;
+  /** Kjente ikke-norske meierivarer (default: index-settet) – disse er allerede avklart, ikke review. */
+  nonNorwegianDairy?: ReadonlySet<string>;
   /** Eksisterende P&N-produkt per ingrediens-id (default: index-kartet) – for bio-topp-opp. */
   envProductById?: ReadonlyMap<string, string>;
 }
@@ -99,6 +102,7 @@ export async function handleAcquireGaps(
   const bioMapped = opts.alreadyMappedBio ?? new Set(deduceBiodiversityEvidenceByIngredientId.keys());
   const welfareMapped =
     opts.alreadyMappedWelfare ?? new Set(pipelineWelfareEvidenceByIngredientId.keys());
+  const nonNorwegianDairy = opts.nonNorwegianDairy ?? NON_NORWEGIAN_DAIRY_IDS;
   const envProductById = opts.envProductById ?? pooreNemecekProductByIngredientId;
   const dryRun = opts.dryRun ?? false;
 
@@ -177,13 +181,21 @@ export async function handleAcquireGaps(
     // Dyrevelferd hentes IKKE automatisk: melkeku-rubrikken er NORSK-spesifikk (Animalia/regelverk),
     // og katalog-matchingen kan ikke bekrefte opphav (f.eks. importert ost). Flagg meieri for manuell
     // vurdering i stedet for å påføre norsk velferdsprovenans på antagelse (Codex P2 / provenans-prinsippet).
-    if (category === "meieri" && !welfareMapped.has(ingredientId)) {
+    // Kjente ikke-norske meierivarer (denylisten) er allerede avklart (ingen melkeku-rubrikk) – ikke review.
+    if (
+      category === "meieri" &&
+      !welfareMapped.has(ingredientId) &&
+      !nonNorwegianDairy.has(ingredientId)
+    ) {
       needsReview.push("dyrevelferd (bekreft norsk opphav → acquire-welfare)");
     }
 
+    // needsReview > 0 betyr ALLTID manuell oppfølging – også når ingenting ble hentet denne kjøringen
+    // (f.eks. en eksisterende ingrediens med dokumenterte hull). Ellers ville den feilaktig blitt «OK»
+    // og ikke telt med (Codex P2).
     const acquiredSomething = dimensions.length > 0;
     const outcome: GapRow["outcome"] =
-      needsReview.length > 0 && acquiredSomething
+      needsReview.length > 0
         ? "partial"
         : nutrition.status === "acquired"
           ? "acquired"
@@ -191,6 +203,14 @@ export async function handleAcquireGaps(
             ? "topped_up"
             : "already_complete";
     const reviewSuffix = needsReview.length > 0 ? ` — til manuell vurdering: ${needsReview.join(", ")}` : "";
+    const base =
+      nutrition.status === "acquired"
+        ? `«${parsedName}» → ${ingredientId}${dimensions.length ? ` (${dimensions.join(", ")})` : ""}`
+        : acquiredSomething
+          ? `${ingredientId} fantes; toppet opp: ${dimensions.join(", ")}`
+          : needsReview.length > 0
+            ? `${ingredientId} fantes`
+            : `${ingredientId} har allerede full dekning`;
     rows.push({
       recipeIngredientId: ref.recipeIngredientId,
       parsedName,
@@ -198,12 +218,7 @@ export async function handleAcquireGaps(
       ingredientId,
       dimensions,
       needsReview,
-      detail:
-        (nutrition.status === "acquired"
-          ? `«${parsedName}» → ${ingredientId}${dimensions.length ? ` (${dimensions.join(", ")})` : ""}`
-          : acquiredSomething
-            ? `${ingredientId} fantes; toppet opp: ${dimensions.join(", ")}`
-            : `${ingredientId} har allerede full dekning`) + reviewSuffix,
+      detail: base + reviewSuffix,
     });
   }
 

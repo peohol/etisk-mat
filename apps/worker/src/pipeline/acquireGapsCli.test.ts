@@ -189,6 +189,69 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     expect(result.message).not.toContain("biodiversitet (low)");
   });
 
+  it("flagger eksisterende ingrediens med KUN review-hull som DELVIS, ikke OK (Codex P2)", async () => {
+    // Testsalt finnes alt i korpuset (seedet), men mangler miljø/biodiversitet (no_suggestion). Selv om
+    // ingenting hentes denne kjøringen MÅ den telles som «til manuell vurdering», ikke «OK».
+    const candId = "cand-salt";
+    await mkdir(path.join(baseDir, "work", candId), { recursive: true });
+    await writeFile(
+      path.join(baseDir, "candidates", `${candId}.json`),
+      JSON.stringify({ ...CANDIDATE, id: candId, recipeId: "recipe-salt" }),
+    );
+    await writeFile(
+      path.join(baseDir, "work", candId, "recipe.json"),
+      JSON.stringify({
+        ...RECIPE,
+        id: "recipe-salt",
+        slug: "salt",
+        ingredients: [
+          { ingredientId: "ing-testsalt", displayQuantity: 5, displayUnit: "g", canonicalQuantity: 5, canonicalUnit: "g" },
+        ],
+      }),
+    );
+    await writeFile(
+      path.join(baseDir, "work", candId, "extract.json"),
+      JSON.stringify({ ...EXTRACT, title: "Salt", ingredientLines: ["5 g testsalt"] }),
+    );
+    // Seed testsalt som alt-tilstede i ernærings-korpuset (→ nutrition already_present).
+    await writeFile(
+      path.join(nutritionFixturesDir, "acquired-selection.json"),
+      JSON.stringify([
+        { foodId: "99.050", ingredientId: "ing-mvt-testsalt", slug: "testsalt", canonicalName: "Testsalt", category: "annet", rationale: "test" },
+      ]),
+    );
+
+    const result = await handleAcquireGaps(candId, baseDir, {
+      dryRun: true,
+      foods: [food("99.050", "13.1", "Testsalt, rå")],
+      nutritionFixturesDir,
+      impactFixturesDir,
+      alreadyMappedEnv: new Set<string>(),
+      alreadyMappedBio: new Set<string>(),
+      alreadyMappedWelfare: new Set<string>(),
+    });
+    const line = result.message.split("\n").find((l) => l.includes("ing-testsalt")) ?? "";
+    expect(line).toContain("DELVIS");
+    expect(line).toContain("ing-mvt-testsalt");
+    expect(line).not.toContain("full dekning");
+    expect(result.message).toMatch(/trenger manuell vurdering/);
+  });
+
+  it("flagger IKKE velferd for kjent ikke-norsk meieri (denylisten er allerede avklart)", async () => {
+    const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
+      dryRun: true,
+      foods: CATALOGUE,
+      nutritionFixturesDir,
+      impactFixturesDir,
+      alreadyMappedEnv: new Set<string>(),
+      alreadyMappedBio: new Set<string>(),
+      alreadyMappedWelfare: new Set<string>(),
+      nonNorwegianDairy: new Set<string>(["ing-mvt-flote"]),
+    });
+    const flote = result.message.split("\n").find((l) => l.includes("ing-flote")) ?? "";
+    expect(flote).not.toContain("dyrevelferd");
+  });
+
   it("avviser kjøring når kandidaten ikke er «deduped»", async () => {
     await writeFile(
       path.join(baseDir, "candidates", `${CANDIDATE.id}.json`),
