@@ -17,13 +17,17 @@ import {
 import { createPgRepositories } from "../testing/pgStores";
 import { createFixtureIdToUuidMapper } from "./idMapping";
 import { seedExampleRecipes } from "./exampleRecipesSeed";
+import { matvaretabellenImport, matvaretabellenTestSnapshot } from "@etisk-mat/matvaretabellen";
 
 const DATABASE_URL = process.env.DATABASE_URL;
 
 const EXPECTED_RECIPES = 3;
 const EXPECTED_RECIPE_LINES = 10; // 3 + 3 + 4
-const EXPECTED_TOTAL_INGREDIENTS = 23; // 22 Matvaretabellen + egg (linjer med motpart kanoniseres)
-const EXPECTED_TOTAL_SNAPSHOTS = 25; // 3 oppskriftskilder + 22 Matvaretabellen
+// Matvaretabellen-korpuset avledes fra importen (datainnhentingsagenten, ADR 0073) + eksempel-egg.
+const EXPECTED_EXAMPLE_INGREDIENTS = 1; // egg (eneste eksempel-ingrediens uten Matvaretabellen-motpart)
+const EXPECTED_RECIPE_SNAPSHOTS = 3; // 3 oppskriftskilder
+const EXPECTED_TOTAL_INGREDIENTS = matvaretabellenImport.ingredients.length + EXPECTED_EXAMPLE_INGREDIENTS;
+const EXPECTED_TOTAL_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length + EXPECTED_RECIPE_SNAPSHOTS;
 
 describe.skipIf(!DATABASE_URL)(
   "Eksempeloppskrift-seed mot ephemeral Postgres (Supabase-repositoryer)",

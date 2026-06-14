@@ -10,7 +10,11 @@
 // RPC-SQL-en + skjemaet/constraints, ikke de tynne HTTP-adapterne (de er fake-enhetstestet).
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { computeImportOutputHash } from "@etisk-mat/matvaretabellen";
+import {
+  computeImportOutputHash,
+  matvaretabellenImport,
+  matvaretabellenTestSnapshot,
+} from "@etisk-mat/matvaretabellen";
 import {
   applyMigrations,
   countRows,
@@ -28,11 +32,16 @@ import {
 
 const DATABASE_URL = process.env.DATABASE_URL;
 
-const EXPECTED_INGREDIENTS = 22;
-const EXPECTED_EVIDENCE = 217; // evidence_items: 198 nærings + 19 masse
-const EXPECTED_INGREDIENT_EVIDENCE = 198; // kun nærings-bevis lenkes via ingredient.evidenceIds (22×9)
-const EXPECTED_ATTRIBUTE_PROVENANCE = 217;
-const EXPECTED_SNAPSHOTS = 22;
+// Avledet fra importen, så korpus-vekst (datainnhentingsagenten, ADR 0073) ikke bryter testen.
+const EXPECTED_INGREDIENTS = matvaretabellenImport.ingredients.length;
+const EXPECTED_EVIDENCE = matvaretabellenImport.evidence.length; // nærings- + masse-bevis
+// Kun nærings-bevis lenkes via ingredient.evidenceIds (masse-bevis holdes utenfor) – join-tabellen.
+const EXPECTED_INGREDIENT_EVIDENCE = matvaretabellenImport.ingredients.reduce(
+  (sum, ingredient) => sum + ingredient.evidenceIds.length,
+  0,
+);
+const EXPECTED_ATTRIBUTE_PROVENANCE = matvaretabellenImport.attributeProvenance.length;
+const EXPECTED_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length;
 
 describe.skipIf(!DATABASE_URL)(
   "Matvaretabellen-testimport mot ephemeral Postgres (Supabase-repositoryer)",
