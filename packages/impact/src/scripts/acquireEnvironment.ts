@@ -9,39 +9,20 @@
  *
  * - Uten --product: foreslår en P&N-kategori ut fra navn/kategori (best-effort). P&N har grove
  *   kategorier, så forslaget er en kvalitetsgate som bør reviewes; ved tvil oppgi --product eksplisitt.
- * - Verdiene leses fra det verifiserte snapshotet (poore-nemecek-retail-weight.json) – ingen nye tall
- *   transkriberes her. Mappingen skrives til fixtures/acquired-environment-selection.json (committes).
+ * - Match-/skrive-logikken bor i `runEnvironmentAcquire` (delt med auto-innhentingen `acquire-gaps`).
+ *   CLI-en gjør i tillegg kuratert/eksempel-sjekken (runneren vokter bare den auto-hentede fixturen).
  *
  * Kun strukturerte fakta fra én godkjent kilde (src-poore-nemecek-2018); ingen nettverk/crawling.
  */
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { IngredientCategory } from "@etisk-mat/domain";
-import {
-  ACQUIRED_POORE_NEMECEK_SELECTION,
-  EXAMPLE_POORE_NEMECEK_SELECTION,
-  POORE_NEMECEK_SELECTION,
-} from "../index";
-import {
-  buildPooreNemecekEvidence,
-  POORE_NEMECEK_PRODUCT_NAMES,
-  PooreNemecekSelectionSchema,
-  suggestPooreNemecekProduct,
-  type PooreNemecekSelection,
-} from "../pooreNemecek";
+import { EXAMPLE_POORE_NEMECEK_SELECTION, POORE_NEMECEK_SELECTION } from "../index";
+import { POORE_NEMECEK_PRODUCT_NAMES } from "../pooreNemecek";
+import { runEnvironmentAcquire } from "../acquireRunner";
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
   return index === -1 ? undefined : process.argv[index + 1];
 }
-
-const ACQUIRED_PATH = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "fixtures",
-  "acquired-environment-selection.json",
-);
 
 function main(): number {
   const ingredientId = arg("ingredient");
@@ -51,29 +32,29 @@ function main(): number {
     return 1;
   }
 
-  const mapped = new Set([
+  // Kuratert/eksempel-mappinger ligger ikke i den auto-hentede fixturen runneren sjekker – vokt dem her.
+  const curated = new Set([
     ...POORE_NEMECEK_SELECTION.map((s) => s.ingredientId),
     ...EXAMPLE_POORE_NEMECEK_SELECTION.map((s) => s.ingredientId),
-    ...ACQUIRED_POORE_NEMECEK_SELECTION.map((s) => s.ingredientId),
   ]);
-  if (mapped.has(ingredientId)) {
-    console.log(`${ingredientId} har allerede en P&N-miljømapping. Ingenting å gjøre.`);
+  if (curated.has(ingredientId)) {
+    console.log(`${ingredientId} har allerede en kuratert P&N-miljømapping. Ingenting å gjøre.`);
     return 0;
   }
 
-  const name = arg("name") ?? ingredientId;
+  const name = arg("name");
   const categoryArg = arg("category");
-  let ingredientCategory: IngredientCategory | undefined;
+  let category: IngredientCategory | undefined;
   if (categoryArg !== undefined) {
     const parsed = IngredientCategory.safeParse(categoryArg);
     if (!parsed.success) {
       console.error(`Ukjent ingredienskategori «${categoryArg}». Gyldige: ${IngredientCategory.options.join(", ")}.`);
       return 1;
     }
-    ingredientCategory = parsed.data;
+    category = parsed.data;
   }
 
-  let product = arg("product");
+  const product = arg("product");
   if (product !== undefined && !POORE_NEMECEK_PRODUCT_NAMES.includes(product)) {
     console.error(
       `Ukjent P&N-produktkategori «${product}». Gyldige kategorier:\n  ` +
@@ -81,45 +62,38 @@ function main(): number {
     );
     return 1;
   }
-  if (product === undefined) {
-    product = suggestPooreNemecekProduct(name, ingredientCategory);
-    if (product === undefined) {
+
+  const result = runEnvironmentAcquire({
+    ingredientId,
+    ...(name !== undefined ? { name } : {}),
+    ...(category !== undefined ? { category } : {}),
+    ...(product !== undefined ? { product } : {}),
+    ...(arg("label") !== undefined ? { label: arg("label")! } : {}),
+    ...(arg("rationale") !== undefined ? { rationale: arg("rationale")! } : {}),
+    dryRun,
+  });
+
+  switch (result.status) {
+    case "already_present":
+      console.log(`${result.message} Ingenting å gjøre.`);
+      return 0;
+    case "no_suggestion":
       console.error(
-        `Klarte ikke å foreslå en P&N-kategori for «${name}». Oppgi --product eksplisitt. Gyldige:\n  ` +
+        `Klarte ikke å foreslå en P&N-kategori for «${name ?? ingredientId}». Oppgi --product eksplisitt. Gyldige:\n  ` +
           POORE_NEMECEK_PRODUCT_NAMES.join("\n  "),
       );
       return 1;
-    }
-    console.log(`Foreslått P&N-kategori for «${name}»: «${product}» (bør reviewes).`);
+    case "acquired":
+      console.log(`Ny miljømapping: ${ingredientId} → «${result.product}» (5 bevis: klima, areal, forsuring, eutrofiering, vann).`);
+      if (dryRun) {
+        console.log("TØRRKJØRING – ingenting skrevet.");
+        return 0;
+      }
+      console.log(
+        "Skrev mapping til fixtures/acquired-environment-selection.json. Husk å committe. Kjør «pnpm --filter @etisk-mat/web sync:recipes» hvis en publisert oppskrift berøres.",
+      );
+      return 0;
   }
-
-  const selection: PooreNemecekSelection = {
-    ingredientId,
-    product,
-    label: arg("label") ?? `${name} (${product})`,
-    rationale:
-      arg("rationale") ??
-      `Auto-mappet til P&N-produktkategori «${product}» (globalt snitt). Grov kategori – bør reviewes.`,
-  };
-
-  // Validér at mappingen faktisk bygger gyldige bevis (kaster ved ukjent kategori).
-  const evidence = buildPooreNemecekEvidence(selection);
-  console.log(
-    `Ny miljømapping: ${ingredientId} → «${product}» (${evidence.length} bevis: klima, areal, forsuring, eutrofiering, vann).`,
-  );
-  if (dryRun) {
-    console.log("TØRRKJØRING – ingenting skrevet.");
-    return 0;
-  }
-
-  const acquired: PooreNemecekSelection[] = JSON.parse(readFileSync(ACQUIRED_PATH, "utf8"));
-  acquired.push(selection);
-  PooreNemecekSelectionSchema.array().parse(acquired); // revalider
-  writeFileSync(ACQUIRED_PATH, `${JSON.stringify(acquired, null, 2)}\n`, "utf8");
-  console.log(
-    `Skrev mapping til fixtures/acquired-environment-selection.json. Husk å committe. Kjør «pnpm --filter @etisk-mat/web sync:recipes» hvis en publisert oppskrift berøres.`,
-  );
-  return 0;
 }
 
 process.exitCode = main();
