@@ -13,8 +13,10 @@ import {
   NON_NORWEGIAN_DAIRY_IDS,
   pipelineWelfareEvidenceByIngredientId,
   pooreNemecekProductByIngredientId,
+  pooreNemecekProductCategory,
   runBiodiversityAcquire,
   runEnvironmentAcquire,
+  suggestPooreNemecekProduct,
 } from "@etisk-mat/impact";
 import { loadCandidate } from "./fileStores";
 import { recipeCanonicalizationReferences } from "./steps";
@@ -123,9 +125,16 @@ export async function handleAcquireGaps(
       continue;
     }
 
+    // Raffiner kategorien fra P&N-produktet: matvaregruppe 06 (grønt/frukt/belg) gir bare «annet»,
+    // men produktet (f.eks. «Root Vegetables») peker på «grønnsak». Brukes KUN som reserve når
+    // matvaregruppe-utledningen gir «annet» (ADR 0076). Forhåndsberegnet fra navnet.
+    const suggestedProduct = suggestPooreNemecekProduct(parsedName);
+    const categoryFallback = suggestedProduct ? pooreNemecekProductCategory(suggestedProduct) : undefined;
+
     const nutrition = await runNutritionAcquire({
       foods,
       name: parsedName,
+      ...(categoryFallback ? { categoryFallback } : {}),
       dryRun,
       ...(opts.nutritionFixturesDir ? { fixturesDir: opts.nutritionFixturesDir } : {}),
     });
@@ -207,7 +216,7 @@ export async function handleAcquireGaps(
     const reviewSuffix = needsReview.length > 0 ? ` — til manuell vurdering: ${needsReview.join(", ")}` : "";
     const base =
       nutrition.status === "acquired"
-        ? `«${parsedName}» → ${ingredientId}${dimensions.length ? ` (${dimensions.join(", ")})` : ""}`
+        ? `«${parsedName}» → ${ingredientId}${category ? ` [${category}]` : ""}${dimensions.length ? ` (${dimensions.join(", ")})` : ""}`
         : acquiredSomething
           ? `${ingredientId} fantes; toppet opp: ${dimensions.join(", ")}`
           : needsReview.length > 0

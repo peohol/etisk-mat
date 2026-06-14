@@ -3,6 +3,7 @@ import { EvidenceItem } from "@etisk-mat/domain";
 import {
   buildPooreNemecekEvidence,
   POORE_NEMECEK_PRODUCT_NAMES,
+  pooreNemecekProductCategory,
   pooreNemecekProducts,
   suggestPooreNemecekProduct,
 } from "./pooreNemecek";
@@ -124,5 +125,27 @@ describe("korpus-dekning + integritet (ADR 0074)", () => {
       expect(units.has("ctue_ecotox")).toBe(true); // AGRIBALYSE (økotoksisitet/pesticider)
       expect(units.has("biodiversity_risk")).toBe(true); // DeDuCE (biodiversitet)
     }
+  });
+});
+
+describe("pooreNemecekProductCategory (ADR 0076)", () => {
+  it("avleder entydig ingredienskategori fra P&N-produktet", () => {
+    expect(pooreNemecekProductCategory("Root Vegetables")).toBe("grønnsak");
+    expect(pooreNemecekProductCategory("Brassicas")).toBe("grønnsak");
+    expect(pooreNemecekProductCategory("Apples")).toBe("frukt");
+    expect(pooreNemecekProductCategory("Other Pulses")).toBe("belgfrukt");
+    expect(pooreNemecekProductCategory("Oatmeal")).toBe("korn");
+    expect(pooreNemecekProductCategory("Olive Oil")).toBe("fett_olje");
+    expect(pooreNemecekProductCategory("Milk")).toBe("meieri");
+    expect(pooreNemecekProductCategory("Fish (farmed)")).toBe("fisk_skalldyr");
+    expect(pooreNemecekProductCategory("Bovine Meat (beef herd)")).toBe("kjøtt");
+  });
+
+  it("returnerer undefined for produkter uten entydig kategori (→ behold «annet»)", () => {
+    expect(pooreNemecekProductCategory("Coffee")).toBeUndefined();
+    expect(pooreNemecekProductCategory("Dark Chocolate")).toBeUndefined();
+    expect(pooreNemecekProductCategory("Tofu")).toBeUndefined();
+    expect(pooreNemecekProductCategory("Cane Sugar")).toBeUndefined();
+    expect(pooreNemecekProductCategory("Ukjent Produkt")).toBeUndefined();
   });
 });
