@@ -25,6 +25,7 @@ const CATALOGUE: ApiFood[] = [
   food("99.010", "06.2", "Paprika, rød, rå"),
   food("99.011", "06.3", "Paprika, grønn, rå"),
   food("99.020", "01.1", "Fløte, rå"),
+  food("99.040", "06.5", "Banan, rå"),
 ];
 
 const RECIPE = {
@@ -36,6 +37,7 @@ const RECIPE = {
     { ingredientId: "ing-brokkoli", displayQuantity: 200, displayUnit: "g", canonicalQuantity: 200, canonicalUnit: "g" },
     { ingredientId: "ing-paprika", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
     { ingredientId: "ing-flote", displayQuantity: 200, displayUnit: "ml", canonicalQuantity: 200, canonicalUnit: "ml" },
+    { ingredientId: "ing-banan", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
   ],
   steps: ["Bland alt.", "Server."],
   source: { id: "src-meta-1", sourceType: "manual_entry", title: "Godkjent kilde", url: "https://example.com/x", retrievedAt: TS },
@@ -46,7 +48,7 @@ const RECIPE = {
 const EXTRACT = {
   title: "Testgryte",
   language: "nb",
-  ingredientLines: ["200 g brokkoli", "1 paprika", "2 dl fløte"],
+  ingredientLines: ["200 g brokkoli", "1 paprika", "2 dl fløte", "1 banan"],
   steps: ["Bland alt.", "Server."],
   servings: 4,
   sourceUrl: "https://example.com/x",
@@ -100,22 +102,28 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       impactFixturesDir,
       alreadyMappedEnv: new Set<string>(),
       alreadyMappedWelfare: new Set<string>(),
-      nonNorwegianDairy: new Set<string>(),
     });
   }
 
-  it("henter entydige ingredienser (med full dekning) og sender tvetydige til review", async () => {
+  it("henter full dekning for entydige, flagger delvis/tvetydig til manuell vurdering", async () => {
     const result = await run(true);
     expect(result.ok).toBe(true);
-    // Brokkoli (entydig grønnsak): ernæring + miljø + biodiversitet.
-    expect(result.message).toContain("ing-mvt-brokkoli");
-    expect(result.message).toMatch(/brokkoli.*ernæring.*P&N.*biodiversitet/s);
-    // Fløte (meieri): også dyrevelferd (melkeku).
-    expect(result.message).toContain("ing-mvt-flote");
-    expect(result.message).toContain("dyrevelferd (melkeku)");
+    // Brokkoli (entydig grønnsak): full dekning ernæring + miljø + biodiversitet (ingen review).
+    const brokkoli = result.message.split("\n").find((l) => l.includes("ing-brokkoli")) ?? "";
+    expect(brokkoli).toMatch(/HENTET.*ing-mvt-brokkoli.*ernæring.*P&N.*biodiversitet/);
+    expect(brokkoli).not.toContain("manuell vurdering");
+    // Fløte (meieri): dyrevelferd hentes IKKE automatisk (norsk-spesifikk rubrikk) → DELVIS + review.
+    const flote = result.message.split("\n").find((l) => l.includes("ing-flote")) ?? "";
+    expect(flote).toContain("DELVIS");
+    expect(flote).toContain("dyrevelferd (bekreft norsk opphav");
+    expect(result.message).not.toContain("dyrevelferd (melkeku)");
+    // Banan (P&N «Bananas» er bevisst utelatt fra biodiversitets-rubrikken) → biodiversitet til review.
+    const banan = result.message.split("\n").find((l) => l.includes("ing-banan")) ?? "";
+    expect(banan).toContain("DELVIS");
+    expect(banan).toMatch(/manuell vurdering.*biodiversitet/);
     // Paprika (to varianter → tvetydig): review.
     expect(result.message).toMatch(/REVIEW.*ing-paprika/s);
-    expect(result.message).toContain("2 ingrediens(er) ville blitt hentet/toppet opp, 1 til review");
+    expect(result.message).toMatch(/1 fullt hentet, 2 delvis.*1 til review/);
   });
 
   it("dry-run skriver ingenting til fixturene", async () => {
@@ -136,7 +144,6 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       alreadyMappedEnv: new Set<string>(),
       alreadyMappedBio: new Set<string>(["ing-mvt-brokkoli"]),
       alreadyMappedWelfare: new Set<string>(),
-      nonNorwegianDairy: new Set<string>(),
     });
     const brokkoliLine = result.message.split("\n").find((l) => l.includes("ing-brokkoli")) ?? "";
     expect(brokkoliLine).toContain("ing-mvt-brokkoli");
@@ -176,7 +183,6 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       alreadyMappedEnv: new Set<string>(["ing-mvt-testolje"]),
       alreadyMappedBio: new Set<string>(),
       alreadyMappedWelfare: new Set<string>(),
-      nonNorwegianDairy: new Set<string>(),
       envProductById: new Map<string, string>([["ing-mvt-testolje", "Palm Oil"]]),
     });
     expect(result.message).toContain("biodiversitet (very_high)");

@@ -44,11 +44,15 @@ For hver ingrediensreferanse i kandidaten:
    - **Biodiversitet** (`suggestBiodiversityRisk`, ny ren rubrikk): avskogings-tier → ny
      `acquired-biodiversity-selection.json` (samme datadrevne mekanisme som P&N; `BIO_ROWS` var
      hardkodet før).
-   - **Dyrevelferd** (kun meieri → melkeku-rubrikk): mapping → `acquired-welfare-selection.json`.
+   - **Dyrevelferd hentes IKKE automatisk:** melkeku-rubrikken er NORSK-spesifikk (Animalia/regelverk),
+     og katalog-matchingen kan ikke bekrefte opphav (f.eks. importert ost). Meieri-ingredienser
+     flagges derfor for manuell velferdsvurdering (`acquire-welfare`) i stedet for å påføre norsk
+     velferdsprovenans på antagelse (provenans-prinsippet).
    - **AGRIBALYSE-økotoksisitet forblir MANUELT** (krever verifikasjon mot kildefilen `*.xlsx`; kan
      ikke hentes live). Rapporteres som «gjenstår manuelt».
-4. **Rapporter** per ingrediens: hentet (hvilke dimensjoner), allerede i korpuset, eller
-   til-review (med kandidatliste). `--dry-run` skriver ingenting.
+4. **Rapporter** per ingrediens: fullt hentet, DELVIS (hentet noe, men en dimensjon må vurderes
+   manuelt – f.eks. biodiversitet for et bevisst utelatt produkt, eller velferd for meieri), allerede
+   i korpuset, eller til-review (tvetydig/ukjent treff). `--dry-run` skriver ingenting.
 
 Innhentingslogikken trekkes ut i gjenbrukbare kjernefunksjoner i `@etisk-mat/matvaretabellen` og
 `@etisk-mat/impact` (CLI-ene `acquire*` bruker de samme funksjonene), og orkestreres fra

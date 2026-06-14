@@ -247,7 +247,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       (`parseIngredientName`, norsk entallsnormalisering), matcher mot det live katalogen
       (`bestAutoMatch`, nekter å gjette), og henter entydige nye basisvarer inn på TVERS av
       dimensjonene FØR kanonisering (acquire-before-canonicalize) – ernæring (live) + miljø P&N +
-      biodiversitet; meieri → melkeku-velferd. Biodiversitet ble datadrevet (ny
+      biodiversitet. Dyrevelferd hentes IKKE automatisk (norsk-spesifikk rubrikk → meieri flagges
+      for manuell vurdering); manglende dimensjoner rapporteres «DELVIS». Biodiversitet ble datadrevet (ny
       `acquired-biodiversity-selection.json` + `suggestBiodiversityRisk`, primært fra P&N-produktet),
       slik at auto-hentede varer ikke gjenskaper Codex-P2-en (ufullstendig miljødekning). Tvetydige/
       bearbeidede varer hentes IKKE – faller trygt til kanonisering/review. Gjenbrukbare kjerner

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { ExtractedRecipe, Recipe, type IngredientCategory } from "@etisk-mat/domain";
+import { ExtractedRecipe, Recipe } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import {
   fetchFoodsCatalogue,
@@ -10,13 +10,11 @@ import {
 } from "@etisk-mat/matvaretabellen";
 import {
   deduceBiodiversityEvidenceByIngredientId,
-  NON_NORWEGIAN_DAIRY_IDS,
   pipelineEnvironmentEvidenceByIngredientId,
   pipelineWelfareEvidenceByIngredientId,
   pooreNemecekProductByIngredientId,
   runBiodiversityAcquire,
   runEnvironmentAcquire,
-  runWelfareAcquire,
 } from "@etisk-mat/impact";
 import { loadCandidate } from "./fileStores";
 import { recipeCanonicalizationReferences } from "./steps";
@@ -27,9 +25,10 @@ import { recipeCanonicalizationReferences } from "./steps";
  *
  * Kjøres på status `deduped`. For hver ingrediensreferanse renses et navn fra kildelinjen, matches
  * mot det live Matvaretabellen-katalogen, og entydige nye basisvarer hentes inn på tvers av
- * dimensjonene (ernæring live + miljø P&N + biodiversitet; meieri → melkeku-velferd). AGRIBALYSE-
- * økotoksisitet forblir manuell. Best-effort og skadefritt: alt som ikke trygt kan hentes faller
- * gjennom til kanoniseringen og manuell review.
+ * dimensjonene (ernæring live + miljø P&N + biodiversitet). AGRIBALYSE-økotoksisitet og dyrevelferd
+ * (norsk-spesifikk rubrikk) hentes IKKE automatisk – meieri og manglende dimensjoner flagges for
+ * manuell vurdering. Best-effort og skadefritt: alt som ikke trygt kan hentes faller gjennom til
+ * kanoniseringen og manuell review.
  */
 
 export interface AcquireGapsResult {
@@ -48,7 +47,6 @@ export interface AcquireGapsOptions {
   alreadyMappedEnv?: ReadonlySet<string>;
   alreadyMappedBio?: ReadonlySet<string>;
   alreadyMappedWelfare?: ReadonlySet<string>;
-  nonNorwegianDairy?: ReadonlySet<string>;
   /** Eksisterende P&N-produkt per ingrediens-id (default: index-kartet) – for bio-topp-opp. */
   envProductById?: ReadonlyMap<string, string>;
 }
@@ -56,9 +54,11 @@ export interface AcquireGapsOptions {
 interface GapRow {
   recipeIngredientId: string;
   parsedName?: string;
-  outcome: "acquired" | "topped_up" | "already_complete" | "review" | "no_name";
+  outcome: "acquired" | "topped_up" | "partial" | "already_complete" | "review" | "no_name";
   ingredientId?: string;
   dimensions: string[];
+  /** Dimensjoner som IKKE kunne hentes trygt og må vurderes manuelt (no_suggestion / velferd). */
+  needsReview: string[];
   detail: string;
 }
 
@@ -100,7 +100,6 @@ export async function handleAcquireGaps(
   const welfareMapped =
     opts.alreadyMappedWelfare ?? new Set(pipelineWelfareEvidenceByIngredientId.keys());
   const envProductById = opts.envProductById ?? pooreNemecekProductByIngredientId;
-  const denylist = opts.nonNorwegianDairy ?? NON_NORWEGIAN_DAIRY_IDS;
   const dryRun = opts.dryRun ?? false;
 
   const rows: GapRow[] = [];
@@ -112,6 +111,7 @@ export async function handleAcquireGaps(
         recipeIngredientId: ref.recipeIngredientId,
         outcome: "no_name",
         dimensions: [],
+        needsReview: [],
         detail: `Klarte ikke å rense et navn fra «${sourceLine ?? ""}» – overlates til kanonisering/review.`,
       });
       continue;
@@ -130,19 +130,19 @@ export async function handleAcquireGaps(
         parsedName,
         outcome: "review",
         dimensions: [],
+        needsReview: [],
         detail: nutrition.message,
       });
       continue;
     }
 
-    // status acquired | already_present: vi har en ing-mvt-* med kategori – top opp miljø/velferd.
+    // status acquired | already_present: vi har en ing-mvt-* med kategori – top opp miljø/biodiversitet.
     const ingredientId = nutrition.ingredientId!;
     const category = nutrition.category;
     const dimensions: string[] = [];
+    const needsReview: string[] = [];
     if (nutrition.status === "acquired") dimensions.push("ernæring");
 
-    // Miljø: P&N + biodiversitet (med mindre allerede dekket). P&N-produktet er det sterkeste
-    // signalet for biodiversitets-tieren, så vi tråder det videre.
     // Grunnlag for biodiversitets-tieren: et ALLEREDE kjent P&N-produkt (kuratert/auto-hentet).
     // Avgjørende når miljø er dekket men biodiversitet mangler (top-up): uten dette ville bio falt
     // tilbake på kategori og kunne feil-tiere et produkt som egentlig skal til review (Codex P2).
@@ -158,6 +158,7 @@ export async function handleAcquireGaps(
       // Både «acquired» og «already_present» returnerer produktet – la et ferskt treff overstyre.
       envProduct = env.product ?? envProduct;
       if (env.status === "acquired") dimensions.push(`miljø (P&N: ${env.product})`);
+      else if (env.status === "no_suggestion") needsReview.push("miljø");
     }
     if (!bioMapped.has(ingredientId)) {
       const bio = runBiodiversityAcquire({
@@ -169,64 +170,69 @@ export async function handleAcquireGaps(
         ...(opts.impactFixturesDir ? { fixturesDir: opts.impactFixturesDir } : {}),
       });
       if (bio.status === "acquired") dimensions.push(`biodiversitet (${bio.risk})`);
+      // no_suggestion → bevisst utelatt/usikkert produkt: til manuell vurdering, ikke silent hopp (Codex P2).
+      else if (bio.status === "no_suggestion") needsReview.push("biodiversitet");
     }
 
-    // Dyrevelferd: kun norsk meieri (melkeku-rubrikk).
-    if (
-      category === ("meieri" satisfies IngredientCategory) &&
-      !denylist.has(ingredientId) &&
-      !welfareMapped.has(ingredientId)
-    ) {
-      const welfare = runWelfareAcquire({
-        ingredientId,
-        dryRun,
-        ...(opts.impactFixturesDir ? { fixturesDir: opts.impactFixturesDir } : {}),
-      });
-      if (welfare.status === "acquired") dimensions.push("dyrevelferd (melkeku)");
+    // Dyrevelferd hentes IKKE automatisk: melkeku-rubrikken er NORSK-spesifikk (Animalia/regelverk),
+    // og katalog-matchingen kan ikke bekrefte opphav (f.eks. importert ost). Flagg meieri for manuell
+    // vurdering i stedet for å påføre norsk velferdsprovenans på antagelse (Codex P2 / provenans-prinsippet).
+    if (category === "meieri" && !welfareMapped.has(ingredientId)) {
+      needsReview.push("dyrevelferd (bekreft norsk opphav → acquire-welfare)");
     }
 
     const acquiredSomething = dimensions.length > 0;
-    rows.push({
-      recipeIngredientId: ref.recipeIngredientId,
-      parsedName,
-      outcome:
-        nutrition.status === "acquired"
+    const outcome: GapRow["outcome"] =
+      needsReview.length > 0 && acquiredSomething
+        ? "partial"
+        : nutrition.status === "acquired"
           ? "acquired"
           : acquiredSomething
             ? "topped_up"
-            : "already_complete",
+            : "already_complete";
+    const reviewSuffix = needsReview.length > 0 ? ` — til manuell vurdering: ${needsReview.join(", ")}` : "";
+    rows.push({
+      recipeIngredientId: ref.recipeIngredientId,
+      parsedName,
+      outcome,
       ingredientId,
       dimensions,
+      needsReview,
       detail:
-        nutrition.status === "acquired"
-          ? `«${parsedName}» → ${ingredientId} (${dimensions.join(", ")})`
+        (nutrition.status === "acquired"
+          ? `«${parsedName}» → ${ingredientId}${dimensions.length ? ` (${dimensions.join(", ")})` : ""}`
           : acquiredSomething
             ? `${ingredientId} fantes; toppet opp: ${dimensions.join(", ")}`
-            : `${ingredientId} har allerede full dekning.`,
+            : `${ingredientId} har allerede full dekning`) + reviewSuffix,
     });
   }
 
   const acquired = rows.filter((r) => r.outcome === "acquired" || r.outcome === "topped_up");
+  const partial = rows.filter((r) => r.outcome === "partial");
   const review = rows.filter((r) => r.outcome === "review" || r.outcome === "no_name");
+  const gotData = acquired.length + partial.length; // hentet minst én dimensjon
   const lines = rows.map((r) => {
     const tag =
       r.outcome === "acquired"
         ? "HENTET   "
         : r.outcome === "topped_up"
           ? "TOPPET OPP"
-          : r.outcome === "already_complete"
-            ? "OK       "
-            : "REVIEW   ";
+          : r.outcome === "partial"
+            ? "DELVIS   "
+            : r.outcome === "already_complete"
+              ? "OK       "
+              : "REVIEW   ";
     return `  [${tag}] ${r.recipeIngredientId}: ${r.detail}`;
   });
-  const ecotoxNote = acquired.length
+  const ecotoxNote = gotData
     ? `\n  Merk: AGRIBALYSE-økotoksisitet hentes ikke automatisk (manuell verifikasjon) – kjør verify-skriptet ved behov.`
     : "";
   const header = dryRun
-    ? `TØRRKJØRING – ${acquired.length} ingrediens(er) ville blitt hentet/toppet opp, ${review.length} til review:`
-    : `Auto-innhenting ferdig: ${acquired.length} ingrediens(er) hentet/toppet opp, ${review.length} til review.`;
-  const next = review.length
-    ? `\n  ${review.length} ingrediens(er) går til kanonisering/manuell review (tvetydige eller ukjente).`
+    ? `TØRRKJØRING – ${acquired.length} fullt hentet, ${partial.length} delvis (mangler dimensjon), ${review.length} til review:`
+    : `Auto-innhenting ferdig: ${acquired.length} fullt hentet, ${partial.length} delvis, ${review.length} til review.`;
+  const attention = partial.length + review.length;
+  const next = attention
+    ? `\n  ${attention} ingrediens(er) trenger manuell vurdering (delvis dekning eller tvetydig/ukjent treff).`
     : "";
   return {
     ok: true,

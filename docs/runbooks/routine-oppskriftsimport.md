@@ -104,9 +104,10 @@ REGLER (ufravikelige):
   utelate dem i svaret, og eventuelle agent-leverte verdier overstyres uansett.
 - Auto-innhentingen `acquire-gaps` (ADR 0076) kjøres på status `deduped`, FØR kanonisering. Den
   renser et navn fra hver ingredienslinje, matcher mot det live Matvaretabellen-katalogen, og henter
-  entydige nye basisvarer inn på tvers av dimensjonene (ernæring live + miljø P&N + biodiversitet;
-  meieri → melkeku-velferd). AGRIBALYSE-økotoksisitet forblir manuell. Tvetydige/bearbeidede varer
-  hentes IKKE – de faller trygt gjennom til kanonisering/review (matcheren nekter å gjette). Skriver
+  entydige nye basisvarer inn på tvers av dimensjonene (ernæring live + miljø P&N + biodiversitet).
+  AGRIBALYSE-økotoksisitet og dyrevelferd hentes IKKE automatisk: meieri flagges for manuell
+  velferdsvurdering (norsk-spesifikk rubrikk), og manglende dimensjoner rapporteres som «DELVIS».
+  Tvetydige/bearbeidede varer hentes IKKE – de faller trygt gjennom til kanonisering/review. Skriver
   korpus-fixturene (`packages/*/src/fixtures/`) via CLI-en – disse SKAL committes (korpuset vokser,
   ADR 0058). Auto-hentede ingredienser er `needs_review`, aldri auto-`published`.
 - Kanoniseringssteget (ADR 0056) kjører som ÉN batch per oppskrift: alle ingrediensreferansene
