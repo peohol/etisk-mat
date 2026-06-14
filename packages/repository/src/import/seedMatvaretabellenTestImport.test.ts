@@ -9,7 +9,11 @@ import {
   isFixtureId,
   isUuid,
 } from "@etisk-mat/domain";
-import { computeImportOutputHash } from "@etisk-mat/matvaretabellen";
+import {
+  computeImportOutputHash,
+  matvaretabellenImport,
+  matvaretabellenTestSnapshot,
+} from "@etisk-mat/matvaretabellen";
 import { InMemoryRepository } from "../inMemory";
 import {
   createFixtureIdToUuidMapper,
@@ -18,10 +22,11 @@ import {
   type MatvaretabellenSeedRepositories,
 } from "./seedMatvaretabellenTestImport";
 
-const EXPECTED_INGREDIENTS = 22;
-const EXPECTED_EVIDENCE = 217;
-const EXPECTED_ATTRIBUTE_PROVENANCE = 217;
-const EXPECTED_SNAPSHOTS = 22;
+// Avledet fra importen, så korpus-vekst (datainnhentingsagenten, ADR 0073) ikke bryter testen.
+const EXPECTED_INGREDIENTS = matvaretabellenImport.ingredients.length;
+const EXPECTED_EVIDENCE = matvaretabellenImport.evidence.length;
+const EXPECTED_ATTRIBUTE_PROVENANCE = matvaretabellenImport.attributeProvenance.length;
+const EXPECTED_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length;
 
 function makeRepos(): MatvaretabellenSeedRepositories {
   return {

@@ -9,6 +9,7 @@ import {
 import { assessEvidenceSourceApproval, estimateRecipeNutrientsPerServing } from "@etisk-mat/scoring";
 import snapshotJson from "./fixtures/matvaretabellen-test-snapshot.json";
 import {
+  ACQUIRED_SELECTION,
   INGREDIENT_SELECTION,
   MATVARETABELLEN_LICENSE,
   MATVARETABELLEN_SOURCE_RECORD_ID,
@@ -21,6 +22,12 @@ import {
 } from "./index";
 
 const TS = "2026-06-08T00:00:00.000Z";
+
+/**
+ * Korpuset = kuratert basis (`INGREDIENT_SELECTION`) + auto-hentede mappinger fra
+ * datainnhentingsagenten (`ACQUIRED_SELECTION`, ADR 0073). Snapshotet skal samsvare med begge.
+ */
+const COMBINED_SELECTION = [...INGREDIENT_SELECTION, ...ACQUIRED_SELECTION];
 
 /** De ni tillatte domeneenhetene testimporten skal dekke per ingrediens. */
 const ALLOWED_UNITS = [
@@ -41,12 +48,12 @@ describe("Matvaretabellen test-snapshot (rå-schema)", () => {
   });
 
   it("er et kontrollert utvalg (ikke fullimport) med nøyaktig de valgte matvarekodene", () => {
-    // Kuratert korpus som vokser med oppskriftsimporten (ADR 0058) – men aldri en fullimport.
+    // Kuratert + auto-hentet korpus som vokser med oppskriftsimporten (ADR 0058/0073) – aldri fullimport.
     expect(matvaretabellenTestSnapshot.rows.length).toBeGreaterThanOrEqual(3);
     expect(matvaretabellenTestSnapshot.rows.length).toBeLessThanOrEqual(500);
-    expect(matvaretabellenTestSnapshot.rows.length).toBe(INGREDIENT_SELECTION.length);
+    expect(matvaretabellenTestSnapshot.rows.length).toBe(COMBINED_SELECTION.length);
     const foodIds = matvaretabellenTestSnapshot.rows.map((r) => r.raw.foodId).sort();
-    const selectionFoodIds = INGREDIENT_SELECTION.map((s) => s.foodId).sort();
+    const selectionFoodIds = COMBINED_SELECTION.map((s) => s.foodId).sort();
     expect(foodIds).toEqual(selectionFoodIds);
   });
 
@@ -62,11 +69,27 @@ describe("Matvaretabellen test-snapshot (rå-schema)", () => {
       expect(row.retrievedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     }
   });
+
+  it("har en _meta.sourceCodes-beskrivelse for HVER kildekode brukt i HVER rad (ADR 0073)", () => {
+    // Regresjonsvern (Codex P2): en auto-hentet rad skal aldri etterlate en kildekode uten
+    // beskrivelse – ellers mister admin-review-visningen provenansen for de næringsverdiene.
+    const codes = matvaretabellenTestSnapshot._meta.sourceCodes;
+    for (const row of matvaretabellenTestSnapshot.rows) {
+      const used = [
+        row.raw.energy.sourceId,
+        row.raw.calories.sourceId,
+        ...row.raw.constituents.map((c) => c.sourceId),
+      ];
+      for (const id of used) {
+        expect(codes[id], `mangler beskrivelse for kildekode ${id} (matvare ${row.raw.foodId})`).toBeTruthy();
+      }
+    }
+  });
 });
 
 describe("Mapping til Ingredient", () => {
   it("mapper hver matvare til en gyldig, kildebasert Ingredient (needs_review, ikke eksempeldata)", () => {
-    expect(matvaretabellenImport.ingredients.length).toBe(INGREDIENT_SELECTION.length);
+    expect(matvaretabellenImport.ingredients.length).toBe(COMBINED_SELECTION.length);
     for (const ingredient of matvaretabellenImport.ingredients) {
       expect(() => Ingredient.parse(ingredient)).not.toThrow();
       expect(ingredient.isExampleData).toBe(false);

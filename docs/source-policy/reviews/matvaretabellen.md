@@ -278,3 +278,19 @@ dekke ingrediensene i den første reelle oppskriftsimporten (lasagne). Lisensen 
 byte-identisk (retrievedAt 2026-06-08); de 17 nye har retrievedAt 2026-06-13. Hver matvare er
 håndplukket med begrunnelse i `INGREDIENT_SELECTION`. Fortsatt KUN `nutrition`, fortsatt ikke en
 fullimport.
+
+## Datainnhentingsagent 2026-06-14 (ADR 0073)
+
+Innhentingen er nå automatisert som en agent/CLI (`pnpm --filter @etisk-mat/matvaretabellen acquire`)
+som henter LIVE fra det samme godkjente API-et og føyer én ny matvare til korpuset om gangen
+(snapshot-rad + mapping, begge committet). Samme regler som over: identifiserende User-Agent, kun
+strukturerte næringsfakta (aldri prosa/bilder), ingen systematisk tømming – kun de ingrediensene
+oppskriftsimporten trenger. Matcheren auto-henter bare tydelige basisvare-treff; usikre treff må en
+operatør bekrefte med `--food-id`, og mappingen reviewes (status `needs_review`). Fortsatt KUN
+`nutrition`, fortsatt ikke en fullimport (maks-tak håndhevet i `Snapshot`-skjemaet). Første
+agent-hentede matvare: squash (06.085), retrievedAt 2026-06-14.
+
+Når en hentet rad bruker en Matvaretabellen-kildekode som ennå ikke er i snapshotens
+`_meta.sourceCodes`, henter agenten også kildekode-beskrivelsen fra det godkjente `sources.json`
+(samme API, samme regler) og legger den til – slik at provenansen for hver næringsverdi er komplett.
+Mangler beskrivelsen, avbrytes innhentingen.

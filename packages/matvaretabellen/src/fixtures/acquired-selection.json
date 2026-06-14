@@ -1,0 +1,10 @@
+[
+  {
+    "foodId": "06.085",
+    "ingredientId": "ing-mvt-squash",
+    "slug": "squash",
+    "canonicalName": "Squash",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Squash, zucchini, rå», matvarekode 06.085). Kategori valgt manuelt – mapping bør reviewes."
+  }
+]

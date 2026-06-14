@@ -17,14 +17,16 @@ import {
   seedExampleRecipes,
   type ExampleRecipesSeedRepositories,
 } from "./exampleRecipesSeed";
+import { matvaretabellenImport, matvaretabellenTestSnapshot } from "@etisk-mat/matvaretabellen";
 
 const EXPECTED_RECIPES = 3;
 // Kun eksempelingredienser UTEN Matvaretabellen-motpart seedes som egne rader (egg).
 const EXPECTED_EXAMPLE_INGREDIENTS = 1;
 const EXPECTED_RECIPE_SNAPSHOTS = 3;
-// Matvaretabellen-importen (kjøres først som FK-grunnlag) – kuratert korpus (ADR 0058).
-const EXPECTED_MVT_INGREDIENTS = 22;
-const EXPECTED_MVT_SNAPSHOTS = 22;
+// Matvaretabellen-importen (kjøres først som FK-grunnlag) – kuratert + auto-hentet korpus
+// (ADR 0058/0073), avledet fra importen så innhentingsagenten ikke bryter testen.
+const EXPECTED_MVT_INGREDIENTS = matvaretabellenImport.ingredients.length;
+const EXPECTED_MVT_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length;
 
 function makeRepos(): ExampleRecipesSeedRepositories {
   return {

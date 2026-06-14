@@ -10,7 +10,8 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "acquire": "tsx src/scripts/acquire.ts"
   },
   "dependencies": {
     "@etisk-mat/domain": "workspace:*",

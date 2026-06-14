@@ -24,8 +24,10 @@ const EXPECTED_UNITS = [
 
 describe("Matvaretabellen-testimport (admin-review-data)", () => {
   it("har de importerte ingrediensene", () => {
-    expect(importSummary.ingredientCount).toBe(22);
-    expect(ingredientReviews).toHaveLength(22);
+    // Avledet fra importen, så korpus-vekst (datainnhentingsagenten, ADR 0073) ikke bryter testen.
+    const expectedCount = matvaretabellenImport.ingredients.length;
+    expect(importSummary.ingredientCount).toBe(expectedCount);
+    expect(ingredientReviews).toHaveLength(expectedCount);
   });
 
   it("alle importerte ingredienser er needs_review, ikke published, ikke eksempeldata", () => {

@@ -1,0 +1,166 @@
+import type { IngredientCategory } from "@etisk-mat/domain";
+import { computeSnapshotHash } from "./snapshotHash";
+import { MAPPED_CONSTITUENT_IDS } from "./nutrientMapping";
+import { RawFood, SnapshotRow, type RawConstituent, type RawPortion } from "./rawSchema";
+import type { IngredientSelection } from "./mapFood";
+import type { ApiFood } from "./api";
+
+/**
+ * REN mapping fra en API-matvare til en snapshot-rad + et forslag til ingrediens-mapping (ADR 0073).
+ * Ingen nettverk. Gjenbruker buildSnapshot-logikken: behold KUN de mappede konstituentene (sortert),
+ * valider mot RawFood, og beregn den reproduserbare snapshotHash-en. Porsjonsdata tas med (masse).
+ */
+
+/** Bygger en validert SnapshotRow fra en API-matvare. Kaster hvis en mappet konstituent mangler. */
+export function buildAcquiredRow(food: ApiFood, retrievedAt: string): SnapshotRow {
+  const constituents: RawConstituent[] = MAPPED_CONSTITUENT_IDS.map((nutrientId) => {
+    const match = food.constituents.find((c) => c.nutrientId === nutrientId);
+    if (
+      match === undefined ||
+      match.quantity === undefined ||
+      match.unit === undefined ||
+      match.sourceId === undefined
+    ) {
+      throw new Error(
+        `Matvare ${food.foodId} («${food.foodName}») mangler en brukbar konstituent "${nutrientId}".`,
+      );
+    }
+    return { nutrientId, sourceId: match.sourceId, quantity: match.quantity, unit: match.unit };
+  }).sort((a, b) => a.nutrientId.localeCompare(b.nutrientId));
+
+  const raw = RawFood.parse({
+    foodId: food.foodId,
+    foodName: food.foodName,
+    foodGroupId: food.foodGroupId,
+    energy: food.energy,
+    calories: food.calories,
+    constituents,
+  });
+
+  const portions: RawPortion[] = (food.portions ?? []).map((p) => ({
+    portionName: p.portionName,
+    portionUnit: p.portionUnit,
+    quantity: p.quantity,
+    unit: p.unit,
+  }));
+
+  return SnapshotRow.parse({
+    retrievedAt,
+    snapshotHash: computeSnapshotHash(raw),
+    raw,
+    ...(portions.length > 0 ? { portions } : {}),
+  });
+}
+
+/** Hovedmatvaregruppe (tallet før første punktum, to-sifret) → ingredienskategori. Best-effort. */
+const FOOD_GROUP_CATEGORY: Readonly<Record<string, IngredientCategory>> = {
+  "01": "meieri",
+  "02": "egg",
+  "03": "kjøtt",
+  "04": "fisk_skalldyr",
+  "05": "korn",
+  "08": "fett_olje",
+};
+
+/**
+ * Utleder kategori fra hovedmatvaregruppen. Matvaretabellen oppgir gruppen både som «6.2» og «06»;
+ * vi tar tallet før første punktum og null-padder til to sifre («6.2» → «06»). Usikre grupper
+ * (06 grønt/frukt/belg, 12 krydder, 16 sukkervarer …) → «annet» (krever manuelt kategori-valg).
+ */
+export function inferCategory(food: ApiFood): IngredientCategory {
+  const mainGroup = (food.foodGroupId.split(".")[0] ?? "").padStart(2, "0");
+  return FOOD_GROUP_CATEGORY[mainGroup] ?? "annet";
+}
+
+/** Lager en gyldig slug (a–z0–9 + bindestrek) fra et norsk navn (translittererer æ/ø/å m.m.). */
+export function slugify(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize("NFC")
+    .replace(/æ/g, "ae")
+    .replace(/ø/g, "o")
+    .replace(/å/g, "a")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Alle Matvaretabellen-kildekoder en snapshot-rad bruker (energi + kalorier + konstituenter), sortert. */
+export function rowSourceIds(row: SnapshotRow): string[] {
+  const ids = new Set<string>([row.raw.energy.sourceId, row.raw.calories.sourceId]);
+  for (const constituent of row.raw.constituents) ids.add(constituent.sourceId);
+  return [...ids].sort();
+}
+
+/**
+ * Slår beskrivelsene for radens kildekoder inn i `_meta.sourceCodes` (ADR 0073). Eksisterende koder
+ * beholdes uendret (og i rekkefølge); nye koder legges til bakerst med beskrivelse fra `descriptions`.
+ * KASTER hvis en ny kode mangler beskrivelse – da ville provenansen fått hull (Codex P2), og vi
+ * heller avbryter enn å skrive en rad med ubeskrevet kilde.
+ */
+export function mergeSourceCodes(
+  existing: Readonly<Record<string, string>>,
+  row: SnapshotRow,
+  descriptions: ReadonlyMap<string, string>,
+): Record<string, string> {
+  const merged: Record<string, string> = { ...existing };
+  for (const id of rowSourceIds(row)) {
+    if (id in merged) continue;
+    const description = descriptions.get(id);
+    if (description === undefined || description.length === 0) {
+      throw new Error(
+        `Matvaretabellen-kildekode «${id}» mangler beskrivelse i sources.json – avbryter for å ` +
+          "unngå hull i provenansen (_meta.sourceCodes).",
+      );
+    }
+    merged[id] = description;
+  }
+  return merged;
+}
+
+export interface ProposeSelectionOptions {
+  /** Overstyr utledet kategori (review). */
+  category?: IngredientCategory;
+}
+
+/**
+ * Finner en eksisterende mapping som kolliderer med et forslag på `ingredientId` ELLER `slug`
+ * (begge avledes av basisnavnet). Brukes til å avvise at to Matvaretabellen-varianter av samme
+ * basisvare (f.eks. «Gulrot, norsk, rå» og «Gulrot, importert, rå») begge mapper til
+ * `ing-mvt-gulrot` – det ville gitt to `Ingredient` med samme primær-id (Codex P2). Returnerer den
+ * kolliderende oppføringen, eller `undefined`. Oppføringer med samme `foodId` regnes ikke som
+ * kollisjon (det er samme matvare og fanges av foodId-sjekken).
+ */
+export function findSelectionCollision(
+  proposed: IngredientSelection,
+  existing: readonly IngredientSelection[],
+): IngredientSelection | undefined {
+  return existing.find(
+    (s) =>
+      s.foodId !== proposed.foodId &&
+      (s.ingredientId === proposed.ingredientId || s.slug === proposed.slug),
+  );
+}
+
+/**
+ * Foreslår en ingrediens-mapping fra en API-matvare. Bruker BASISNAVNET (delen før komma, f.eks.
+ * «Gulrot» fra «Gulrot, norsk, rå»). Mappingen er kvalitetsgaten – derfor merkes rationale med at
+ * den er auto-hentet og bør reviewes (ingrediensen får uansett status `needs_review` ved import).
+ */
+export function proposeSelection(food: ApiFood, options: ProposeSelectionOptions = {}): IngredientSelection {
+  const baseName = (food.foodName.split(",")[0] ?? food.foodName).trim();
+  const slug = slugify(baseName);
+  if (slug.length === 0) {
+    throw new Error(`Kan ikke utlede slug fra matvarenavn «${food.foodName}».`);
+  }
+  const canonicalName = baseName.charAt(0).toUpperCase() + baseName.slice(1);
+  return {
+    foodId: food.foodId,
+    ingredientId: `ing-mvt-${slug}`,
+    slug,
+    canonicalName,
+    category: options.category ?? inferCategory(food),
+    rationale:
+      `Auto-hentet fra Matvaretabellen («${food.foodName}», matvarekode ${food.foodId}). ` +
+      `Kategori ${options.category ? "valgt manuelt" : "utledet av matvaregruppe"} – mapping bør reviewes.`,
+  };
+}

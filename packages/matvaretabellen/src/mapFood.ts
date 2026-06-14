@@ -1,8 +1,9 @@
+import { z } from "zod";
 import {
   AttributeProvenance,
   EvidenceItem,
   Ingredient,
-  type IngredientCategory,
+  IngredientCategory,
 } from "@etisk-mat/domain";
 import {
   NUTRIENT_MAPPING,
@@ -11,6 +12,7 @@ import {
   type NutrientMappingEntry,
 } from "./nutrientMapping";
 import type { RawFood, Snapshot, SnapshotRow } from "./rawSchema";
+import acquiredSelectionJson from "./fixtures/acquired-selection.json";
 
 /**
  * Mapping fra Matvaretabellen-råstruktur (test-snapshot) til domeneobjekter.
@@ -31,6 +33,7 @@ export const MATVARETABELLEN_SOURCE_RECORD_ID = "src-matvaretabellen";
 export const MATVARETABELLEN_TITLE = "Matvaretabellen";
 export const MATVARETABELLEN_PUBLISHER = "Mattilsynet, Helsedirektoratet og Universitetet i Oslo";
 export const MATVARETABELLEN_FOODS_ENDPOINT = "https://www.matvaretabellen.no/api/nb/foods.json";
+export const MATVARETABELLEN_SOURCES_ENDPOINT = "https://www.matvaretabellen.no/api/nb/sources.json";
 export const MATVARETABELLEN_LICENSE =
   "Bruk tillatt med kildeangivelse (matvaretabellen.no/api); mellomlagring tillatt.";
 /** Høy, men ikke absolutt: offisiell kilde, men mapping og utgave bør reviewes før publisering. */
@@ -237,7 +240,49 @@ export const INGREDIENT_SELECTION: readonly IngredientSelection[] = [
   },
 ];
 
-const SELECTION_BY_FOOD_ID = new Map(INGREDIENT_SELECTION.map((s) => [s.foodId, s] as const));
+/** Skjema for én ingrediens-mapping – validerer den auto-hentede `acquired-selection.json` (ADR 0073). */
+const IngredientSelectionSchema = z.object({
+  foodId: z.string().min(1),
+  ingredientId: z.string().min(1),
+  slug: z.string().min(1),
+  canonicalName: z.string().min(1),
+  category: IngredientCategory,
+  rationale: z.string().min(1),
+});
+
+/**
+ * Auto-hentede mappinger (matvarekode → ingrediens) lagt til av acquire-skriptet (ADR 0073). Slås
+ * sammen med den kuraterte `INGREDIENT_SELECTION`. Validert ved innlasting.
+ */
+export const ACQUIRED_SELECTION: readonly IngredientSelection[] = z
+  .array(IngredientSelectionSchema)
+  .parse(acquiredSelectionJson);
+
+const ALL_SELECTIONS: readonly IngredientSelection[] = [...INGREDIENT_SELECTION, ...ACQUIRED_SELECTION];
+
+/**
+ * Data-integritetsinvariant (Codex P2, ADR 0073): `ingredientId` og `slug` må være unike på tvers av
+ * kuratert + auto-hentet utvalg. To matvarer som mapper til samme `ingredientId` ville gitt to
+ * `Ingredient` med samme primær-id (upsert overskriver, oppblåste tellinger). Kaster ved innlasting
+ * – fanges av tester og hindrer at en hånd-redigert `acquired-selection.json` smugler inn duplikater.
+ */
+function assertUniqueSelections(selections: readonly IngredientSelection[]): void {
+  const seenIngredientIds = new Set<string>();
+  const seenSlugs = new Set<string>();
+  for (const selection of selections) {
+    if (seenIngredientIds.has(selection.ingredientId)) {
+      throw new Error(`Duplikat ingredient-id «${selection.ingredientId}» i ingrediensutvalget (ADR 0073).`);
+    }
+    if (seenSlugs.has(selection.slug)) {
+      throw new Error(`Duplikat slug «${selection.slug}» i ingrediensutvalget (ADR 0073).`);
+    }
+    seenIngredientIds.add(selection.ingredientId);
+    seenSlugs.add(selection.slug);
+  }
+}
+assertUniqueSelections(ALL_SELECTIONS);
+
+const SELECTION_BY_FOOD_ID = new Map(ALL_SELECTIONS.map((s) => [s.foodId, s] as const));
 
 /** "05.003" → "05-003" og "g_protein" → "g-protein", for lesbare, mønster-gyldige id-er. */
 function foodKey(foodId: string): string {
