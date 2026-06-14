@@ -50,6 +50,11 @@ oppskrift og setter `pricePerServingNok` + `priceSource` (Kassalapp, `restricted
 estimatet som et faktatall med Kassalapp-attribusjon og ærlig dekning (delsum-varsel når ikke alle
 ingredienser har pris). Ingen prisskår, ingen «dyrt/billig», ingen kategorier (ADR 0036-/0078-ånd).
 
+For forklarbarhet (samme ånd som skår-forklaringene) returnerer `estimateRecipePricePerServing` nå en
+per-ingrediens-oppdeling (`lineItems`: masse × NOK/kg → kr/porsjon), som RecipeDetail viser som «Slik er
+anslaget regnet ut» med produkt/butikk-proveniens. Tallene kan da etterprøves – f.eks. at en enkel
+linse-/rotgrønnsaksrett faktisk er billig fordi råvarene er billige, ikke pga. en feil.
+
 ## Konsekvenser
 
 - De publiserte oppskriftene viser nå et kr/porsjon-estimat fra faktiske norske butikkpriser

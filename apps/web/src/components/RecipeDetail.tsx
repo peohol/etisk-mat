@@ -401,6 +401,47 @@ export function RecipeDetail({
                     Estimat
                   </Chip>
                 </div>
+                {recipe.priceBreakdown && recipe.priceBreakdown.length > 0 ? (
+                  <details style={{ marginTop: 10 }}>
+                    <summary
+                      className="em-faint"
+                      style={{ fontSize: 12.5, cursor: "pointer", userSelect: "none" }}
+                    >
+                      Slik er anslaget regnet ut ({recipe.priceBreakdown.length} ingredienser)
+                    </summary>
+                    <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 6 }}>
+                      {recipe.priceBreakdown.map((line) => (
+                        <div key={line.ingredientId} style={{ fontSize: 12.5, lineHeight: 1.4 }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                            <span>{line.name}</span>
+                            <span className="em-display" style={{ whiteSpace: "nowrap" }}>
+                              {line.costPerServingNok.toFixed(2)} kr
+                            </span>
+                          </div>
+                          <div className="em-faint" style={{ fontSize: 11 }}>
+                            {Math.round(line.grams)} g × {line.nokPerKg.toFixed(2)} kr/kg ÷{" "}
+                            {recipe.servings} porsj.
+                            {line.productName ? ` · ${line.productName}` : ""}
+                            {line.store ? ` (${line.store})` : ""}
+                          </div>
+                        </div>
+                      ))}
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          gap: 8,
+                          borderTop: "1px solid var(--em-hairline, #e5e5e5)",
+                          paddingTop: 6,
+                          fontSize: 12.5,
+                        }}
+                      >
+                        <span>Sum per porsjon</span>
+                        <span className="em-display">ca. {recipe.pricePerServingNok} kr</span>
+                      </div>
+                    </div>
+                  </details>
+                ) : null}
                 <CaveatBox icon="info">
                   Faktatall, ikke en prisskår: et estimat på kr per porsjon regnet fra faktiske
                   butikkpriser (Kassalapp), vektet etter masse og delt på antall porsjoner.

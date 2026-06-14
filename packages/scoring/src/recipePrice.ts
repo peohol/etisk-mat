@@ -31,6 +31,19 @@ export interface PricePerServing {
   complete: boolean;
 }
 
+/** Per-ingrediens-bidrag til kr/porsjon-estimatet, for en forklarbar oppdeling i visningen. */
+export interface RecipePriceLineItem {
+  ingredientId: string;
+  /** Løst masse for linjen (gram) brukt i beregningen. */
+  grams: number;
+  /** Ingrediensens enhetspris (NOK/kg) fra prisbeviset. */
+  nokPerKg: number;
+  /** Linjens kostnad for hele oppskriften (NOK) = grams × nokPerKg / 1000. */
+  costTotalNok: number;
+  /** Linjens kostnad per porsjon (NOK). */
+  costPerServingNok: number;
+}
+
 export interface RecipePricePerServing {
   servings: number;
   totalResolvedMassGrams: number;
@@ -42,6 +55,8 @@ export interface RecipePricePerServing {
   unresolvedMassLines: { ingredientId: string; reason: MassResolutionReason }[];
   /** Kostnad per porsjon, hvis minst én linje hadde prisbevis. */
   price?: PricePerServing;
+  /** Per-ingrediens-oppdeling (kun linjer med både masse og prisbevis), for forklarbar visning. */
+  lineItems: RecipePriceLineItem[];
   /** True bare hvis ALL masse er løst OG alle masse-løste linjer hadde prisbevis. */
   complete: boolean;
   caveats: string[];
@@ -77,11 +92,20 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
 
   let total = 0;
   let contributingLines = 0;
+  const lineItems: RecipePriceLineItem[] = [];
   for (const l of resolvedMassLines) {
     const perGram = findPricePerGram(evidenceByIngredientId.get(l.ingredientId) ?? [], l.ingredientId);
     if (perGram === undefined) continue;
-    total += l.grams * perGram;
+    const costTotalNok = l.grams * perGram;
+    total += costTotalNok;
     contributingLines += 1;
+    lineItems.push({
+      ingredientId: l.ingredientId,
+      grams: l.grams,
+      nokPerKg: perGram * 1000,
+      costTotalNok,
+      costPerServingNok: servings > 0 ? costTotalNok / servings : 0,
+    });
   }
   const price: PricePerServing | undefined =
     contributingLines > 0
@@ -125,6 +149,7 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
     totalLines,
     unresolvedMassLines,
     price,
+    lineItems,
     complete: unresolvedMassLines.length === 0 && price !== undefined && price.complete,
     caveats,
   };

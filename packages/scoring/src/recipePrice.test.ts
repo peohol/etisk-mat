@@ -110,6 +110,22 @@ describe("estimateRecipePricePerServing", () => {
     expect(r.price?.nokPerServing).toBeCloseTo(10, 6);
   });
 
+  it("gir en forklarbar per-ingrediens-oppdeling (lineItems)", () => {
+    // a: 100 g × 2/100 = 2 nok; b: 300 g × 1/100 = 3 nok; / 2 porsjoner.
+    const r = run(
+      [line("a", "g", 100), line("b", "g", 300)],
+      [ing("a"), ing("b")],
+      [price("a", 2), price("b", 1)],
+      2,
+    );
+    expect(r.lineItems).toHaveLength(2);
+    const a = r.lineItems.find((i) => i.ingredientId === "a");
+    expect(a).toMatchObject({ grams: 100, nokPerKg: 20, costTotalNok: 2, costPerServingNok: 1 });
+    // Summen av per-porsjon-bidragene = totalt kr/porsjon.
+    const sum = r.lineItems.reduce((acc, i) => acc + i.costPerServingNok, 0);
+    expect(sum).toBeCloseTo(r.price?.nokPerServing ?? 0, 6);
+  });
+
   it("summerer flere ingredienser", () => {
     // a: 100 g × 2/100 = 2; b: 300 g × 1/100 = 3 → 5 nok; / 2 = 2.5 per porsjon.
     const r = run(

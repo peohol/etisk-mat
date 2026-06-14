@@ -4,6 +4,7 @@ import type { RecipeScoresV1Result } from "@etisk-mat/scoring";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import {
   kassalappPriceEvidenceByIngredientId,
+  kassalappPriceSelection,
   KASSALAPP_LICENSE,
   KASSALAPP_TITLE,
 } from "@etisk-mat/public-data";
@@ -61,6 +62,21 @@ export interface RecipeIngredientView {
   category: IngredientCategory;
 }
 
+/** Én linje i prisoppdelingen: ingrediensens bidrag til kr/porsjon + hvilket produkt det bygger på. */
+export interface RecipePriceLineView {
+  ingredientId: string;
+  name: string;
+  /** Løst masse (gram) brukt i beregningen. */
+  grams: number;
+  /** Ingrediensens enhetspris (NOK/kg). */
+  nokPerKg: number;
+  /** Bidrag til kr per porsjon (NOK). */
+  costPerServingNok: number;
+  /** Produktet prisen bygger på (Kassalapp), for proveniens. */
+  productName?: string;
+  store?: string;
+}
+
 export interface RecipeRatingView {
   average: number;
   count: number;
@@ -79,6 +95,8 @@ export interface RecipeView {
   pricePerServingNok?: number;
   /** True hvis ALLE masse-løste ingredienser hadde prisbevis (ellers er kr/porsjon en delsum). */
   priceComplete?: boolean;
+  /** Forklarbar per-ingrediens-oppdeling av kr/porsjon-estimatet (med produkt/butikk-proveniens). */
+  priceBreakdown?: RecipePriceLineView[];
   tags: string[];
   ingredients: RecipeIngredientView[];
   equipment: string[];
@@ -141,6 +159,11 @@ const SOURCE_TYPE_FALLBACK: SourceType = "manual_entry";
 /** Matvaretabellen-korpuset (id → ingrediens) for navn/kategori/standardvekt i visningen. */
 const mvtIngredientById = new Map<string, Ingredient>(
   matvaretabellenImport.ingredients.map((ingredient) => [ingredient.id, ingredient]),
+);
+
+/** Kassalapp-produktvalget (navn + butikk) per ingrediens-id, for proveniens i prisoppdelingen. */
+const kassalappSelectionByIngredientId = new Map(
+  kassalappPriceSelection.map((row) => [row.ingredientId, row] as const),
 );
 
 /** Helse-bevis (Matvaretabellen) per ingrediens-id, for skåring i visningen. */
@@ -230,6 +253,23 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
         allowedForDimensions: ["price"],
       }
     : null;
+  // Forklarbar oppdeling: høyest bidrag først, med produkt/butikk-proveniens fra Kassalapp-valget.
+  const priceBreakdown: RecipePriceLineView[] | undefined = hasPrice
+    ? priceResult.lineItems
+        .map((li) => {
+          const sel = kassalappSelectionByIngredientId.get(li.ingredientId);
+          return {
+            ingredientId: li.ingredientId,
+            name: ingredientsById.get(li.ingredientId)?.canonicalName ?? li.ingredientId,
+            grams: li.grams,
+            nokPerKg: li.nokPerKg,
+            costPerServingNok: li.costPerServingNok,
+            productName: sel?.productName,
+            store: sel?.store ?? undefined,
+          };
+        })
+        .sort((a, b) => b.costPerServingNok - a.costPerServingNok)
+    : undefined;
   const scores = scoresFromRecipeResult(recipeResult);
   const environmentSources: SourceLike[] = recipeResult.environment
     ? distinctEnvironmentSources(distinctIds.flatMap((id) => evidenceByIngredientId.get(id) ?? []))
@@ -265,6 +305,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     totalTimeMinutes: recipe.totalTimeMinutes,
     pricePerServingNok,
     priceComplete: hasPrice ? priceResult.price?.complete : undefined,
+    priceBreakdown,
     tags: recipe.tags,
     ingredients: ingredientViews,
     equipment: recipe.equipment,
