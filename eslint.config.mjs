@@ -40,6 +40,15 @@ export default tseslint.config(
     },
   },
   {
+    // Node-skript (.mjs i scripts/) – kjøres med `node`, så Node-globals (console, process …).
+    files: ["**/scripts/**/*.mjs"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: { ...globals.node },
+    },
+  },
+  {
     // Next-spesifikke regler kun for web-appen.
     files: ["apps/web/**/*.{ts,tsx}"],
     plugins: { "@next/next": nextPlugin },
