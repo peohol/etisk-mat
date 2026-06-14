@@ -1,10 +1,11 @@
 import { SourceRecord } from "@etisk-mat/domain";
 
 // VIKTIG: Dette er fixture-/dev-data for en admin/kildevurderingsflyt.
-// - Åtte reelle approved-kilder etter menneskelig review (alle åpne + kommersielt trygge,
-//   dimensjons-avgrenset): Matvaretabellen + Fineli (`nutrition`), Poore & Nemecek 2018 +
-//   AGRIBALYSE + DeDuCE (`environment`), Veterinærinstituttets Fiskehelserapport (`animal_welfare`),
-//   NNR 2023-bakgrunnsartikler (`scoring_methodology`).
+// - Reelle approved-kilder etter menneskelig review (alle åpne/NLOD/CC + kommersielt trygge,
+//   dimensjons-avgrenset): Etisk Mat egne oppskrifter (`recipe`); Matvaretabellen + Fineli
+//   (`nutrition`); Poore & Nemecek 2018 + AGRIBALYSE + DeDuCE (`environment`); Veterinærinstituttets
+//   Fiskehelserapport + Animalia (`animal_welfare`); NNR 2023 + Helsedirektoratet (kostråd/
+//   referanseverdier) (`scoring_methodology`); SSB (`price`). Se APPROVED_REAL_SOURCE_IDS.
 // - Ikke-kommersielle kilder (GBD/IHME, PhyFoodComp) er `restricted`: kun metode-/valideringsreferanse,
 //   aldri innebygd data (appen kan bli kommersiell).
 // - Øvrige reelle kilder er `candidate` (BarentsWatch, Open Food Facts, Mattilsynet-data m.fl. –
@@ -56,17 +57,22 @@ const rawSourceRecords = [
   },
   {
     id: "src-helsedir-kostrad",
-    title: "Helsedirektoratet – Kostråd og næringsstoffer",
+    title: "Helsedirektoratet – kostråd, næringsstoffer og referanseverdier",
     sourceType: "official_guideline",
     publisher: "Helsedirektoratet",
+    url: "https://api.helsedirektoratet.no/innhold",
+    license:
+      "NLOD (Norsk lisens for offentlige data) – fri bruk, også kommersielt, med kildeangivelse. Krav: oppgi Helsedirektoratet som kilde og merk tydelig, ikke fremstå som/på vegne av Helsedirektoratet, ikke endre det faglige innholdet, hold deg innenfor loven. Godkjent av repo-eier 2026-06-14.",
     reliabilityTier: "high",
-    approvalStatus: "candidate",
-    allowedUse: "metadata_only",
+    approvalStatus: "approved",
+    allowedUse: "full",
     allowedForDimensions: ["scoring_methodology"],
+    retrievalMethodsAllowed: ["api"],
     updateCadence: "periodic",
-    notes: "Nasjonale faglige råd; egnet som normativt/metodisk grunnlag for helseskår.",
+    notes:
+      "Nasjonale faglige råd «Kostråd og næringsstoffer» + rapporten «Referanseverdier for energi og næringsstoffer», via Innholdstjeneste-API-et. Normativt/metodisk grunnlag for helseskår (ikke rå ingrediensdata – det er Matvaretabellens rolle). NLOD krever kildeangivelse. MERK: live henting krever at api.helsedirektoratet.no legges til miljøets egress-allowlist (infra-steg utenfor repoet); ingen live henting har skjedd ennå.",
     createdAt: TS,
-    updatedAt: TS,
+    updatedAt: "2026-06-14T00:00:00.000Z",
   },
   {
     id: "src-nnr-2023",
@@ -125,16 +131,19 @@ const rawSourceRecords = [
     title: "Statistisk sentralbyrå (SSB)",
     sourceType: "database",
     publisher: "Statistisk sentralbyrå",
-    license: "CC BY 4.0",
+    url: "https://data.ssb.no/api/",
+    license:
+      "NLOD/CC BY 4.0 – fri bruk, også kommersielt, med kildeangivelse (oppgi SSB som kilde). Godkjent av repo-eier 2026-06-14.",
     reliabilityTier: "high",
-    approvalStatus: "candidate",
-    allowedUse: "reference_only",
+    approvalStatus: "approved",
+    allowedUse: "full",
     allowedForDimensions: ["price"],
     retrievalMethodsAllowed: ["api"],
     updateCadence: "continuous",
-    notes: "Åpne API-er, CC BY 4.0; nyttig for prisindekser, konsumpris og makrodata.",
+    notes:
+      "Åpent statistikk-API (PxWebApi på data.ssb.no), CC BY 4.0; nyttig for konsumpris/prisindekser og makrodata til pris-dimensjonen. Gir prisnivå/-utvikling, ikke presise butikkpriser per ingrediens. MERK: live henting krever at data.ssb.no legges til miljøets egress-allowlist (infra-steg utenfor repoet); ingen live henting har skjedd ennå.",
     createdAt: TS,
-    updatedAt: TS,
+    updatedAt: "2026-06-14T00:00:00.000Z",
   },
   {
     id: "src-mattilsynet-dyrevelferd",
@@ -393,9 +402,9 @@ const rawSourceRecords = [
 ];
 
 /**
- * Validerte kilderegister-oppføringer (domenemodell). Reelle approved-kilder: Matvaretabellen
- * (`nutrition`), Poore & Nemecek 2018 (`environment`) og Veterinærinstituttets Fiskehelserapport
- * (`animal_welfare`); øvrige reelle kilder er `candidate`.
+ * Validerte kilderegister-oppføringer (domenemodell). Reelle approved-kilder dekker `recipe`,
+ * `nutrition`, `environment`, `animal_welfare`, `scoring_methodology` og `price` (se
+ * APPROVED_REAL_SOURCE_IDS); øvrige reelle kilder er fortsatt `candidate`.
  */
 export const sourceRecords: SourceRecord[] = rawSourceRecords.map((raw) => SourceRecord.parse(raw));
 
@@ -410,6 +419,8 @@ export const APPROVED_REAL_SOURCE_IDS = [
   "src-nnr-2023",
   "src-deduce-deforestation",
   "src-fineli",
+  "src-helsedir-kostrad",
+  "src-ssb",
 ] as const;
 
 /**
@@ -498,18 +509,21 @@ export const sourceAssessments: SourceAssessment[] = [
     sourceRecordId: "src-helsedir-kostrad",
     geographicRelevance: "Norge",
     relevantDimensions: ["health_guidance", "scoring_methodology"],
-    licenseNotes: "Offentlig myndighetskilde; bruksvilkår må verifiseres.",
-    qualityNotes: "Nasjonale faglige råd; egnet som normativt/metodisk grunnlag.",
+    licenseNotes:
+      "NLOD – fri bruk (også kommersiell) med kildeangivelse. Krav: oppgi/merk Helsedirektoratet som kilde, ikke fremstå som/på vegne av Helsedirektoratet, ikke endre det faglige innholdet, hold deg innenfor loven. Godkjent av repo-eier 2026-06-14.",
+    qualityNotes:
+      "Nasjonale faglige råd + referanseverdier; autoritativt normativt/metodisk grunnlag for helseskår.",
     caveats: [
-      "Ikke rå ingrediensdata.",
-      "Bør ikke brukes som direkte næringskilde.",
+      "Ikke rå ingrediensdata; brukes ikke som direkte næringskilde (det er Matvaretabellens rolle).",
+      "Normativt/metodisk grunnlag for helseskår, ikke per-ingrediens-tall.",
+      "NLOD-attribusjon kreves i brukerrettet tekst.",
+      "Live henting krever at api.helsedirektoratet.no legges til miljøets egress-allowlist (infra-steg utenfor repoet); ingen live henting ennå.",
     ],
-    confidence: 0.5,
-    reviewedBy: "Triage (foreløpig)",
-    lastReviewedAt: TS,
+    confidence: 0.8,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-14T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
-    whyNotApproved: PENDING_RIGHTS,
-    whatIsMissing: RIGHTS_CHECKLIST,
+    reviewDoc: "docs/source-policy/reviews/helsedirektoratet.md",
   },
   {
     sourceRecordId: "src-nnr-2023",
@@ -559,22 +573,18 @@ export const sourceAssessments: SourceAssessment[] = [
     sourceRecordId: "src-ssb",
     geographicRelevance: "Norge",
     relevantDimensions: ["price"],
-    licenseNotes: "CC BY 4.0 (åpen) – krever kildeangivelse. Lisensen tillater trolig full bruk; må bekreftes formelt.",
-    qualityNotes: "Offisiell statistikk; høy pålitelighet for prisnivå/makro.",
+    licenseNotes:
+      "NLOD/CC BY 4.0 (åpen) – fri bruk, også kommersiell, med kildeangivelse (oppgi SSB som kilde). Godkjent av repo-eier 2026-06-14.",
+    qualityNotes: "Offisiell statistikk; høy pålitelighet for prisnivå/-utvikling og makro.",
     caveats: [
-      "Gir trolig ikke presise butikkpriser per ingrediens; mer egnet som prisnivå-/inflasjonskilde.",
+      "Gir prisnivå/-utvikling (konsumpris/prisindeks), ikke presise butikkpriser per ingrediens.",
+      "Live henting krever at data.ssb.no legges til miljøets egress-allowlist (infra-steg utenfor repoet); ingen live henting ennå.",
     ],
-    confidence: 0.6,
-    reviewedBy: "Triage (foreløpig)",
-    lastReviewedAt: TS,
+    confidence: 0.7,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-14T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
-    whyNotApproved:
-      "Lisens (CC BY 4.0) ser tillatende ut, men formell godkjenning og egnethetsvurdering gjenstår.",
-    whatIsMissing: [
-      "Bekreft at CC BY 4.0 dekker planlagt bruk",
-      "Vurder om prisnivådata er egnet per ingrediens",
-      "Sett reviewer, review-dato og neste revurdering",
-    ],
+    reviewDoc: "docs/source-policy/reviews/ssb.md",
   },
   {
     sourceRecordId: "src-mattilsynet-dyrevelferd",
