@@ -245,6 +245,33 @@ describe("proposeSelection", () => {
     expect(selection.rationale).toMatch(/valgt manuelt/);
   });
 
+  it("bruker categoryFallback NÅR matvaregruppe-utledningen gir «annet» (ADR 0076)", () => {
+    const selection = proposeSelection(
+      buildApiFood({ foodName: "Pastinakk, rå", foodGroupId: "06.0" }),
+      { categoryFallback: "grønnsak" },
+    );
+    expect(selection.category).toBe("grønnsak");
+    expect(selection.rationale).toMatch(/avledet av P&N-produktkategori/);
+  });
+
+  it("IGNORERER categoryFallback når matvaregruppen gir en sikker kategori (01–08)", () => {
+    const selection = proposeSelection(
+      buildApiFood({ foodName: "Melk, lett, rå", foodGroupId: "01.1" }),
+      { categoryFallback: "grønnsak" },
+    );
+    expect(selection.category).toBe("meieri"); // matvaregruppe vinner over reserve
+    expect(selection.rationale).toMatch(/utledet av matvaregruppe/);
+  });
+
+  it("eksplisitt category vinner over categoryFallback", () => {
+    const selection = proposeSelection(
+      buildApiFood({ foodName: "Pastinakk, rå", foodGroupId: "06.0" }),
+      { category: "grønnsak", categoryFallback: "frukt" },
+    );
+    expect(selection.category).toBe("grønnsak");
+    expect(selection.rationale).toMatch(/valgt manuelt/);
+  });
+
   it("kaster hvis navnet ikke gir en brukbar slug", () => {
     expect(() => proposeSelection(buildApiFood({ foodName: "—" }))).toThrow();
   });

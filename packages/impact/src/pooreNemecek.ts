@@ -238,3 +238,50 @@ export function suggestPooreNemecekProduct(
   }
   return undefined;
 }
+
+// P&N-produkt → ingredienskategori. Brukes til å RAFFINERE kategorien for auto-hentede ingredienser
+// når Matvaretabellens matvaregruppe-utledning gir det grove «annet» (særlig matvaregruppe 06, som
+// blander grønt/frukt/belg). Bare produkter med en entydig kategori er med; produkter uten klar
+// kategori (sukker, kaffe, sjokolade, tofu/soyamelk, vin, cassava) utelates → behold «annet».
+const PRODUCT_CATEGORY: Readonly<Record<string, IngredientCategory>> = {
+  Brassicas: "grønnsak",
+  "Onions & Leeks": "grønnsak",
+  "Other Vegetables": "grønnsak",
+  Potatoes: "grønnsak",
+  "Root Vegetables": "grønnsak",
+  Tomatoes: "grønnsak",
+  Apples: "frukt",
+  Bananas: "frukt",
+  "Berries & Grapes": "frukt",
+  "Citrus Fruit": "frukt",
+  "Other Fruit": "frukt",
+  "Other Pulses": "belgfrukt",
+  Peas: "belgfrukt",
+  "Barley (Beer)": "korn",
+  "Maize (Meal)": "korn",
+  Oatmeal: "korn",
+  Rice: "korn",
+  "Wheat & Rye (Bread)": "korn",
+  Groundnuts: "nøtter_frø",
+  Nuts: "nøtter_frø",
+  "Olive Oil": "fett_olje",
+  "Palm Oil": "fett_olje",
+  "Rapeseed Oil": "fett_olje",
+  "Soybean Oil": "fett_olje",
+  "Sunflower Oil": "fett_olje",
+  Cheese: "meieri",
+  Milk: "meieri",
+  Eggs: "egg",
+  "Crustaceans (farmed)": "fisk_skalldyr",
+  "Fish (farmed)": "fisk_skalldyr",
+  "Bovine Meat (beef herd)": "kjøtt",
+  "Bovine Meat (dairy herd)": "kjøtt",
+  "Lamb & Mutton": "kjøtt",
+  "Pig Meat": "kjøtt",
+  "Poultry Meat": "kjøtt",
+};
+
+/** Ingredienskategori avledet av en P&N-produktkategori, eller `undefined` når den ikke er entydig. */
+export function pooreNemecekProductCategory(product: string): IngredientCategory | undefined {
+  return PRODUCT_CATEGORY[product];
+}

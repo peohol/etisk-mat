@@ -53,6 +53,8 @@ export interface NutritionAcquireOptions {
   foodId?: string;
   /** Overstyr utledet kategori. */
   category?: IngredientCategory;
+  /** Reserve-kategori brukt kun når matvaregruppe-utledningen gir «annet» (ADR 0076). */
+  categoryFallback?: IngredientCategory;
   /** Ikke skriv noe (rapporter bare hva som ville skjedd). */
   dryRun?: boolean;
   /** Fixtures-katalog (default: pakkens egen). */
@@ -106,7 +108,10 @@ export async function runNutritionAcquire(
     };
   }
 
-  const selection = proposeSelection(food, opts.category ? { category: opts.category } : {});
+  const selection = proposeSelection(food, {
+    ...(opts.category ? { category: opts.category } : {}),
+    ...(opts.categoryFallback ? { categoryFallback: opts.categoryFallback } : {}),
+  });
   const collision = findSelectionCollision(selection, combined);
   if (collision) {
     return {

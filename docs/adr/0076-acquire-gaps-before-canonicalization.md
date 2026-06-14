@@ -85,7 +85,12 @@ Innhentingslogikken trekkes ut i gjenbrukbare kjernefunksjoner i `@etisk-mat/mat
 - **«Allerede dekket»-vakt for ALLE tre dimensjonene i orkestratoren.** Biodiversitet er kuratert i
   `BIO_ROWS` (ikke bare den auto-hentede fixturen), så orkestratoren gater bio på de kuraterte id-ene
   (som miljø/velferd) – ellers ville en allerede-kuratert ingrediens fått en duplikat-mapping som
-  bryter `ALL_BIO_ROWS`-invarianten ved innlasting.
+  bryter `ALL_BIO_ROWS`-invarianten ved innlasting. Miljø-vakta bruker det P&N-SPESIFIKKE kartet (ikke
+  det aggregerte), så en vare med kun økotoks/biodiversitet likevel får hentet P&N.
+- **Kategori raffineres fra P&N-produktet.** `inferCategory` gir det grove «annet» for Matvaretabellens
+  matvaregruppe 06 (grønt/frukt/belg). `pooreNemecekProductCategory` avleder en finere kategori fra
+  P&N-produktet (Root Vegetables → grønnsak osv.), brukt KUN som reserve når matvaregruppe-utledningen
+  gir «annet» (sikre grupper 01–08 overstyres aldri). Validert live: pastinakk/kålrot → grønnsak.
 - **Gjenstår (oppfølging):** de manuelle CLI-ene `acquire-environment`/`acquire-welfare` bør delegere
   til de samme gjenbrukbare kjernene som `acquire-gaps` bruker (slik `acquire` for ernæring nå gjør),
   for å fjerne duplisert innhentingslogikk. Holdt utenfor denne endringen for å begrense omfanget.

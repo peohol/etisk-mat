@@ -112,6 +112,8 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     const brokkoli = result.message.split("\n").find((l) => l.includes("ing-brokkoli")) ?? "";
     expect(brokkoli).toMatch(/HENTET.*ing-mvt-brokkoli.*ernæring.*P&N.*biodiversitet/);
     expect(brokkoli).not.toContain("manuell vurdering");
+    // Kategori raffinert fra P&N-produktet (Brassicas → grønnsak), ikke det grove «annet» (ADR 0076).
+    expect(brokkoli).toContain("[grønnsak]");
     // Fløte (meieri): dyrevelferd hentes IKKE automatisk (norsk-spesifikk rubrikk) → DELVIS + review.
     const flote = result.message.split("\n").find((l) => l.includes("ing-flote")) ?? "";
     expect(flote).toContain("DELVIS");

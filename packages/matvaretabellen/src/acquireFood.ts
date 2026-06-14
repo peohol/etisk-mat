@@ -120,6 +120,12 @@ export function mergeSourceCodes(
 export interface ProposeSelectionOptions {
   /** Overstyr utledet kategori (review). */
   category?: IngredientCategory;
+  /**
+   * Reserve-kategori brukt KUN når matvaregruppe-utledningen gir det grove «annet» (særlig
+   * matvaregruppe 06: grønt/frukt/belg). Lar f.eks. acquire-gaps raffinere kategorien fra
+   * P&N-produktet uten å overstyre en sikker matvaregruppe-utledning (01–08). ADR 0076.
+   */
+  categoryFallback?: IngredientCategory;
 }
 
 /**
@@ -153,14 +159,23 @@ export function proposeSelection(food: ApiFood, options: ProposeSelectionOptions
     throw new Error(`Kan ikke utlede slug fra matvarenavn «${food.foodName}».`);
   }
   const canonicalName = baseName.charAt(0).toUpperCase() + baseName.slice(1);
+  const inferred = inferCategory(food);
+  const usedFallback =
+    options.category === undefined && inferred === "annet" && options.categoryFallback !== undefined;
+  const category = options.category ?? (usedFallback ? options.categoryFallback! : inferred);
+  const categorySource = options.category
+    ? "valgt manuelt"
+    : usedFallback
+      ? "avledet av P&N-produktkategori"
+      : "utledet av matvaregruppe";
   return {
     foodId: food.foodId,
     ingredientId: `ing-mvt-${slug}`,
     slug,
     canonicalName,
-    category: options.category ?? inferCategory(food),
+    category,
     rationale:
       `Auto-hentet fra Matvaretabellen («${food.foodName}», matvarekode ${food.foodId}). ` +
-      `Kategori ${options.category ? "valgt manuelt" : "utledet av matvaregruppe"} – mapping bør reviewes.`,
+      `Kategori ${categorySource} – mapping bør reviewes.`,
   };
 }
