@@ -270,6 +270,18 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       ratifisert, versjonert pris-formel som bruker SSB-nivå/-utvikling + koble pris inn i
       oppskriftsaggregeringen; (c) mappe Helsedir kostråd/referanseverdier til helseskår-metodikk når
       nøkkel finnes.
+- [~] **Kr per porsjon-estimat fra Kassalapp (ADR 0078, repo-eier-beslutning):** pris som FAKTATALL
+      (kr/porsjon), ikke en «dyrt/billig»-skår (ADR 0036-ånd). Prisformelen fantes allerede
+      (`estimateRecipePricePerServing`, masse-vektet, ingen skår); det som manglet var prisDATA.
+      Repo-eier skaffet Kassalapp-API-nøkkel (faktiske butikkpriser). Ny kilde `src-kassalapp`
+      (`price`, `approved` men `allowedUse: restricted` – gratis-tilgang = ikke-kommersiell). Bygget i
+      `@etisk-mat/public-data/kassalapp`: nøkkel-gated Bearer-klient, ren `productToPricePerKg`
+      (vekt/volum/stykk → NOK/kg), `buildKassalappPriceEvidence` → `price`-EvidenceItem som mates rett
+      inn i formelen. 12 tester (inkl. ende-til-ende). GJENSTÅR: (a) MANUELT/repo-eier: legg
+      `kassal.app` i egress-allowlist + sett `KASSALAPP_API_TOKEN`; (b) bekreft produkt-feltnavn ved
+      første live henting; (c) ingrediens→produkt-mapping i skala + committet prisliste; (d) vis «≈ X
+      kr per porsjon» på oppskriftssidene med Kassalapp-attribusjon; (e) ev. SSB-indeks for å holde
+      cachede priser ferske. Kommersiell lansering krever betalt Kassalapp-tilgang + ny allowedUse-vurdering.
 - [x] **Fagagent-/bevisinnsamlingssteget (ADR 0052 steg 9 / ADR 0057):** `canonicalized →
       evidence_gathered`. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
       beleggingen er DETERMINISTISK (ingen KI – sterkere garanti, ADR 0052 steg 10):

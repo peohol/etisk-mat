@@ -4,8 +4,9 @@ To godkjente, norske offentlige kilder (kilderegisteret, ADR 0051/0055):
 
 | Kilde | Dimensjon | API | Status |
 | --- | --- | --- | --- |
-| SSB (`src-ssb`) | `price` | PxWebApi, `data.ssb.no` | **Åpen** – hentes uten nøkkel |
+| SSB (`src-ssb`) | `price` (prisutvikling) | PxWebApi, `data.ssb.no` | **Åpen** – hentes uten nøkkel |
 | Helsedirektoratet (`src-helsedir-kostrad`) | `scoring_methodology` | Innholdstjenesten, `api.helsedirektoratet.no` | Krever **abonnementsnøkkel** |
+| Kassalapp (`src-kassalapp`) | `price` (kr/porsjon) | `kassal.app/api/v1` | Krever **egress + API-nøkkel** |
 
 Begge bor i pakka `@etisk-mat/public-data`. Kjernefunksjonene gjør ingen nettverkskall; API-ene
 treffes KUN av innhentingsskriptene under. Alle tall gjengis uendret med kildeangivelse (NLOD/CC BY).
@@ -59,3 +60,31 @@ pnpm --filter @etisk-mat/public-data acquire-helsedir -- --path "<ressurs-id ell
 Når nøkkelen er på plass: neste steg er å mappe «Kostråd og næringsstoffer» + «Referanseverdier for
 energi og næringsstoffer» til et metodisk grunnlag for helseskåren (eget steg, ADR 0077). NLOD-krav:
 oppgi Helsedirektoratet som kilde, ikke fremstå som/på vegne av dem, ikke endre det faglige innholdet.
+
+## Kassalapp – kr per porsjon (krever egress + nøkkel)
+
+Faktiske norske butikkpriser per produkt → regnes om til NOK/kg → mates inn i prisformelen
+(`estimateRecipePricePerServing`), som gir et nøytralt **kr/porsjon-ESTIMAT** (ikke en pris-skår,
+ADR 0078). **To engangs-forutsetninger (repo-eier):**
+
+1. Legg `kassal.app` i kjøremiljøets **egress-allowlist** (Claude Code på web – miljøoppsett).
+2. Sett API-nøkkelen (Bearer-token fra <https://kassal.app>, gratis-tilgang = hobbybruk):
+
+   ```bash
+   KASSALAPP_API_TOKEN=<din-token>
+   ```
+
+   Hemmelighet – committes ALDRI. Kommersiell bruk krever betalt Kassalapp-tilgang (revurder da `allowedUse`).
+
+Henting (per ingrediens; volum/stykk-varer trenger tetthet/gram-per-stykk for kr/kg):
+
+```bash
+# Uten egress/nøkkel: forklarer hva som mangler, henter ingenting.
+pnpm --filter @etisk-mat/public-data acquire-kassalapp-price
+
+# Med nøkkel: søk + velg produkt + bygg prisbevis (--dry-run for å se uten å skrive).
+pnpm --filter @etisk-mat/public-data acquire-kassalapp-price -- \
+  --ingredient-id ing-mvt-hvetemel --name "hvetemel" [--ean <ean>] [--density 0.55] [--gram-per-piece 60] [--dry-run]
+```
+
+Attribusjon (Kassalapp) kreves der pris vises. Produkt-feltnavn bør bekreftes ved første live henting.

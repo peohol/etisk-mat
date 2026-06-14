@@ -1,0 +1,117 @@
+/**
+ * Innhentings-/beredskapsskript for pris fra Kassalapp.
+ *
+ *   pnpm --filter @etisk-mat/public-data acquire-kassalapp-price \
+ *     --ingredient-id ing-mvt-melk --name "lettmelk" [--ean 7038010009457] \
+ *     [--density 1.03] [--gram-per-piece 60] [--dry-run]
+ *
+ * Uten API-nøkkel (KASSALAPP_API_TOKEN) eller egress til kassal.app gjør skriptet INGEN kall: det
+ * forklarer hva repo-eier må gjøre, og avslutter rent. Med nøkkel henter det produkter, regner om til
+ * NOK/kg og bygger et `price`-bevis (skriver det ut + appender til en prisliste). Fabrikkerer ALDRI priser.
+ */
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { readApiToken, searchProducts, productsByEan, currentPriceNok, type KassalappProduct } from "../api";
+import { productToPricePerKg, type PricePerKgContext } from "../price";
+import { buildKassalappPriceEvidence } from "../evidence";
+
+const SELECTION_PATH = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "kassalapp-price-selection.json");
+
+function arg(name: string): string | undefined {
+  const index = process.argv.indexOf(`--${name}`);
+  return index === -1 ? undefined : process.argv[index + 1];
+}
+function numArg(name: string): number | undefined {
+  const raw = arg(name);
+  if (raw === undefined) return undefined;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+async function main(): Promise<number> {
+  const ingredientId = arg("ingredient-id");
+  const name = arg("name");
+  const ean = arg("ean");
+  const dryRun = process.argv.includes("--dry-run");
+  const ctx: PricePerKgContext = {
+    ...(numArg("density") !== undefined ? { densityGramPerMl: numArg("density") } : {}),
+    ...(numArg("gram-per-piece") !== undefined ? { gramPerPiece: numArg("gram-per-piece") } : {}),
+  };
+
+  if (readApiToken() === undefined) {
+    console.log(
+      [
+        "BLOKKERT: Kassalapp-innhenting krever to ting (repo-eier-/miljø-handlinger):",
+        "  1. Legg kassal.app i kjøremiljøets egress-allowlist (Claude Code på web – miljøoppsett).",
+        "  2. Sett KASSALAPP_API_TOKEN=<bearer-token> i .env lokalt og som GitHub-secret.",
+        "     Gratis-tilgangen er tiltenkt hobbybruk. Nøkkelen er en hemmelighet og committes ALDRI.",
+        "",
+        "Kjør på nytt når begge er på plass. Ingen priser er hentet.",
+      ].join("\n"),
+    );
+    return 0;
+  }
+  if (ingredientId === undefined || (name === undefined && ean === undefined)) {
+    console.error('Bruk: acquire-kassalapp-price --ingredient-id <id> --name "<søk>" [--ean <ean>] [--density <g/ml>] [--gram-per-piece <g>] [--dry-run]');
+    return 1;
+  }
+
+  const products: KassalappProduct[] = ean !== undefined ? await productsByEan(ean) : await searchProducts(name ?? "");
+  console.log(`Fant ${products.length} produkter for ${ean !== undefined ? `EAN ${ean}` : `«${name}»`}.`);
+
+  let chosen: { product: KassalappProduct; nokPerKg: number; packageKg: number } | undefined;
+  for (const product of products) {
+    const price = productToPricePerKg(
+      { currentPrice: currentPriceNok(product), weight: product.weight, weightUnit: product.weight_unit },
+      ctx,
+    );
+    if (price.ok) {
+      chosen = { product, nokPerKg: price.nokPerKg, packageKg: price.packageKg };
+      const retrievedAt = new Date().toISOString();
+      const evidence = buildKassalappPriceEvidence({ ingredientId, product, price, retrievedAt });
+      console.log(`Valgt: ${product.name} → ${evidence.value} kr/kg (${product.store?.name ?? "?"}).`);
+      console.log(`  ${evidence.claim}`);
+
+      if (!dryRun) {
+        const list: Record<string, unknown>[] = existsSync(SELECTION_PATH)
+          ? (JSON.parse(readFileSync(SELECTION_PATH, "utf8")) as Record<string, unknown>[])
+          : [];
+        const next = list.filter((e) => e.ingredientId !== ingredientId);
+        next.push({
+          ingredientId,
+          ean: product.ean ?? null,
+          productName: product.name,
+          store: product.store?.name ?? null,
+          nokPerKg: evidence.value,
+          currency: "NOK",
+          sourcePrice: currentPriceNok(product) ?? null,
+          weight: product.weight,
+          weightUnit: product.weight_unit,
+          retrievedAt,
+        });
+        next.sort((a, b) => String(a.ingredientId).localeCompare(String(b.ingredientId)));
+        mkdirSync(dirname(SELECTION_PATH), { recursive: true });
+        writeFileSync(SELECTION_PATH, `${JSON.stringify(next, null, 2)}\n`, "utf8");
+        console.log(`Skrev ${SELECTION_PATH}. Husk å committe fixtures/.`);
+      } else {
+        console.log("TØRRKJØRING – ingenting skrevet.");
+      }
+      break;
+    }
+  }
+  if (chosen === undefined) {
+    console.error("Fant ingen produkter med en pris som kunne regnes om til kr/kg (mangler pris/vekt/enhet, eller tetthet/gram-per-stykk for volum-/stykkvare).");
+    return 1;
+  }
+  return 0;
+}
+
+main()
+  .then((code) => {
+    process.exitCode = code;
+  })
+  .catch((error: unknown) => {
+    console.error("Kassalapp-innhenting feilet:", error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  });

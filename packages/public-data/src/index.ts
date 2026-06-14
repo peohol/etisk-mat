@@ -27,3 +27,18 @@ export {
   HELSEDIR_KEY_ENV,
   type FetchInnholdOptions,
 } from "./helsedir/api";
+
+// Kassalapp – pris (nøkkel-gated; faktisk butikkpris → NOK/kg-prisbevis)
+export * from "./kassalapp/price";
+export * from "./kassalapp/evidence";
+export {
+  searchProducts,
+  productsByEan,
+  currentPriceNok,
+  readApiToken,
+  MissingKassalappKeyError,
+  KassalappProduct,
+  KASSALAPP_API_BASE,
+  KASSALAPP_KEY_ENV,
+  type KassalappClientOptions,
+} from "./kassalapp/api";
