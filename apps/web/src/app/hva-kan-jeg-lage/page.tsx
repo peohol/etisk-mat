@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PantryMatcher, type PantryIngredient, type PantryRecipe } from "@/components/PantryMatcher";
 import { recipeViews } from "@/lib/recipe-data";
+import { publishedIngredients } from "@/data/published-ingredients";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 
@@ -13,24 +14,14 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function HvaKanJegLagePage() {
-  // Ingrediensene som faktisk brukes i (de publiserte) oppskriftene – bygget fra oppskriftenes egne
-  // ingrediens-visninger (Matvaretabellen-ids/-navn), så kurven og oppskriftene deler samme korpus
-  // (Codex P2, PR #165). Distinkt på id, første-forekomst-navn/-kategori.
-  const pantryById = new Map<string, PantryIngredient>();
-  for (const recipe of recipeViews) {
-    for (const line of recipe.ingredients) {
-      if (!pantryById.has(line.ingredientId)) {
-        pantryById.set(line.ingredientId, {
-          id: line.ingredientId,
-          name: line.name,
-          category: line.category,
-        });
-      }
-    }
-  }
-  const pantryIngredients: PantryIngredient[] = [...pantryById.values()].sort((a, b) =>
-    a.name.localeCompare(b.name, "nb"),
-  );
+  // Kurvens ingredienser = ingrediens-katalogen, dvs. ingrediensene i de publiserte oppskriftene
+  // (delt kilde med "Ingredienser"-modulen). Slik viser de to modulene alltid nøyaktig samme sett,
+  // og kurven får samme kategori som ingrediensvisningen ellers (for gruppering i UI-et).
+  const pantryIngredients: PantryIngredient[] = publishedIngredients.map((ingredient) => ({
+    id: ingredient.id,
+    name: ingredient.canonicalName,
+    category: ingredient.category,
+  }));
 
   // Bare oppskrifter der ALLE ingredienser er valgbare i kurven.
   const selectableIds = new Set(pantryIngredients.map((ingredient) => ingredient.id));

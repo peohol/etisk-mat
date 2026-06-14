@@ -16,7 +16,7 @@ import {
   SupabaseFavoriteRepository,
   SupabaseIngredientRepository,
 } from "@etisk-mat/repository";
-import { ingredients as exampleIngredients } from "@/data/ingredients";
+import { ingredients as catalogueIngredients } from "@/data/ingredients";
 import { recipeViews } from "@/lib/recipe-data";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
@@ -53,13 +53,13 @@ export async function resolveFavoriteSubject(
     return { subjectId: mapId(view.id), title: view.title, href: `/recipes/${view.slug}` };
   }
 
-  // Ingrediens: eksempeldata først (samme oppløsning som ingredienssiden), ellers live-raden.
-  const example = exampleIngredients.find((ingredient) => ingredient.slug === slug);
-  if (example) {
+  // Ingrediens: katalogen først (samme oppløsning som ingredienssiden), ellers live-raden.
+  const catalogue = catalogueIngredients.find((ingredient) => ingredient.slug === slug);
+  if (catalogue) {
     return {
-      subjectId: mapId(canonicalIngredientFixtureId(example.id)),
-      title: example.canonicalName,
-      href: `/ingredients/${example.slug}`,
+      subjectId: mapId(canonicalIngredientFixtureId(catalogue.id)),
+      title: catalogue.canonicalName,
+      href: `/ingredients/${catalogue.slug}`,
     };
   }
   const admin = createSupabaseAdminClient();

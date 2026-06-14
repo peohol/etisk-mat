@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { Ingredient, Recipe } from "@etisk-mat/domain";
-import { ingredientAliases, ingredients } from "./ingredients";
+// Eksempel-/seed-dataene bor i @etisk-mat/example-data (app-katalogen `@/data/ingredients` peker nå
+// på de publiserte oppskriftenes ingredienser, ikke eksempeldataene – se published-ingredients.ts).
+import {
+  exampleIngredientAliases as ingredientAliases,
+  exampleIngredients as ingredients,
+} from "@etisk-mat/example-data";
 import { recipes } from "./recipes";
 
 describe("eksempeldata (seed) validerer mot domeneskjemaet", () => {

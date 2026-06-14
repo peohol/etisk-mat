@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { assessMassProvenanceCoverage, resolveRecipeMassLines } from "@etisk-mat/scoring";
-import { ingredients } from "./ingredients";
+// Eksempeldataene (eksempel-ingredienser + -oppskrifter) bor i @etisk-mat/example-data; app-katalogen
+// `@/data/ingredients` peker nå på de publiserte oppskriftenes ingredienser (published-ingredients.ts).
+import { exampleIngredients as ingredients } from "@etisk-mat/example-data";
 import { recipes } from "./recipes";
 
 // Integrasjonstest: kjører masselaget og provenance-gaten på den FAKTISKE eksempeldataen
