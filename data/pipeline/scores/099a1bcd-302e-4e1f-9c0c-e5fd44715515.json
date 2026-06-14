@@ -10,7 +10,7 @@
       "confidence": 0.4675000000000001,
       "formulaVersion": "health-recipe@1.0.0",
       "dataVersion": "health-recipe-profile@1.0.0",
-      "computedAt": "2026-06-14T09:27:53.831Z",
+      "computedAt": "2026-06-14T09:54:40.472Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.0.0) fra næringsprofil per 100 g (55 av 100 vektpoeng dekket).",
         "factors": [
@@ -120,11 +120,11 @@
       "subjectId": "recipe-ovnsbakte-poteter",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 76.47588800338043,
-      "confidence": 0.45191834727004454,
+      "value": 79.35515886304027,
+      "confidence": 0.6383511348464624,
       "formulaVersion": "environment-recipe@1.0.0",
       "dataVersion": "environment-recipe-intensity@1.0.0",
-      "computedAt": "2026-06-14T09:27:53.831Z",
+      "computedAt": "2026-06-14T09:54:40.472Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.0.0) fra massevektet intensitet (90 av 100 vektpoeng dekket).",
         "factors": [
@@ -152,13 +152,14 @@
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
-            "contribution": 6.717426459773526,
+            "contribution": 9.596697319433376,
             "weight": 0.1,
             "evidenceIds": [
+              "ev-agb-ecotox-ing-mvt-potet",
               "ev-agb-ecotox-ing-mvt-hvitlok",
               "ev-agb-ecotox-ing-mvt-olivenolje"
             ],
-            "note": "Delskår 60.5/100 (rettens massevektede intensitet: 45.46 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 86.4/100 (rettens massevektede intensitet: 8.048235 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
           },
           {
             "label": "Vannbruk",
@@ -176,6 +177,7 @@
             "contribution": 17.77777777777778,
             "weight": 0.2,
             "evidenceIds": [
+              "ev-deduce-bio-ing-mvt-potet",
               "ev-deduce-bio-ing-mvt-hvitlok",
               "ev-deduce-bio-ing-mvt-olivenolje"
             ],
@@ -210,11 +212,13 @@
           "ev-pn-land-ing-mvt-potet",
           "ev-pn-land-ing-mvt-hvitlok",
           "ev-pn-land-ing-mvt-olivenolje",
+          "ev-agb-ecotox-ing-mvt-potet",
           "ev-agb-ecotox-ing-mvt-hvitlok",
           "ev-agb-ecotox-ing-mvt-olivenolje",
           "ev-pn-watersc-ing-mvt-potet",
           "ev-pn-watersc-ing-mvt-hvitlok",
           "ev-pn-watersc-ing-mvt-olivenolje",
+          "ev-deduce-bio-ing-mvt-potet",
           "ev-deduce-bio-ing-mvt-hvitlok",
           "ev-deduce-bio-ing-mvt-olivenolje",
           "ev-pn-so2e-ing-mvt-potet",
@@ -237,11 +241,11 @@
       "subjectId": "recipe-ovnsbakte-poteter",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 72.06175372939373,
-      "confidence": 0.4596431521830232,
+      "value": 73.40576103185644,
+      "confidence": 0.5462866972027794,
       "formulaVersion": "ethics-recipe@1.0.0",
       "dataVersion": "ethics-recipe-composition@1.0.0",
-      "computedAt": "2026-06-14T09:27:53.831Z",
+      "computedAt": "2026-06-14T09:54:40.472Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
         "factors": [
@@ -254,10 +258,10 @@
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 76.47588800338043,
+            "contribution": 79.35515886304027,
             "weight": 0.5,
             "evidenceIds": [],
-            "note": "76.5/100 (environment-recipe@1.0.0)"
+            "note": "79.4/100 (environment-recipe@1.0.0)"
           }
         ],
         "evidenceIds": [],

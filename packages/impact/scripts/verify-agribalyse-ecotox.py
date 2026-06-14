@@ -49,6 +49,7 @@ EXPECTED = {
     "Escalope végétale ou steak à base de soja": 42.7,
     "Miso": 19.0,
     "Courgette, pulpe et peau, crue": 4.58,
+    "Pomme de terre, sans peau, crue": 5.71,
 }
 
 

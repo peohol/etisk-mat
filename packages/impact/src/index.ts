@@ -171,6 +171,7 @@ const ECOTOX_ROWS: EcotoxRow[] = [
   { ingredientId: "ing-mvt-plantebasert-middagsdeig", ctuePerKg: 42.7, agbName: "Escalope végétale ou steak à base de soja" },
   { ingredientId: "ing-mvt-miso", ctuePerKg: 19.0, agbName: "Miso" },
   { ingredientId: "ing-mvt-squash", ctuePerKg: 4.58, agbName: "Courgette, pulpe et peau, crue" },
+  { ingredientId: "ing-mvt-potet", ctuePerKg: 5.71, agbName: "Pomme de terre, sans peau, crue" },
 ];
 
 function buildEcotoxEvidence(row: EcotoxRow): EvidenceItem {
@@ -255,6 +256,7 @@ const BIO_ROWS: BioRow[] = [
   { ingredientId: "ing-mvt-plantebasert-middagsdeig", risk: "very_high", commodity: "soya" },
   { ingredientId: "ing-mvt-miso", risk: "very_high", commodity: "soya" },
   { ingredientId: "ing-mvt-squash", risk: "low", commodity: "squash (temperert)" },
+  { ingredientId: "ing-mvt-potet", risk: "low", commodity: "potet (temperert)" },
 ];
 
 function buildBiodiversityEvidence(row: BioRow): EvidenceItem {
