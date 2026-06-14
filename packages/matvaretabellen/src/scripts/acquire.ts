@@ -21,7 +21,13 @@ import { Snapshot } from "../rawSchema";
 import { INGREDIENT_SELECTION, ACQUIRED_SELECTION, type IngredientSelection } from "../mapFood";
 import { fetchFoodsCatalogue, fetchSourceCodes } from "../api";
 import { bestAutoMatch } from "../matchFood";
-import { buildAcquiredRow, mergeSourceCodes, proposeSelection, rowSourceIds } from "../acquireFood";
+import {
+  buildAcquiredRow,
+  findSelectionCollision,
+  mergeSourceCodes,
+  proposeSelection,
+  rowSourceIds,
+} from "../acquireFood";
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
@@ -54,7 +60,8 @@ async function main(): Promise<number> {
     category = parsed.data;
   }
 
-  const known = new Map([...INGREDIENT_SELECTION, ...ACQUIRED_SELECTION].map((s) => [s.foodId, s]));
+  const combinedSelections = [...INGREDIENT_SELECTION, ...ACQUIRED_SELECTION];
+  const known = new Map(combinedSelections.map((s) => [s.foodId, s]));
   const foods = await fetchFoodsCatalogue();
   console.log(`Hentet ${foods.length} matvarer fra Matvaretabellen.`);
 
@@ -90,6 +97,19 @@ async function main(): Promise<number> {
   const retrievedAt = process.env.RETRIEVED_AT ?? new Date().toISOString();
   const row = buildAcquiredRow(food, retrievedAt);
   const selection: IngredientSelection = proposeSelection(food, { category });
+
+  // Avvis kollisjon på avledet ingredient-id/slug (en annen variant av samme basisvare) – ellers
+  // ville to Ingredient fått samme primær-id (Codex P2). foodId-duplikat er allerede håndtert over.
+  const collision = findSelectionCollision(selection, combinedSelections);
+  if (collision) {
+    console.error(
+      `Matvare ${food.foodId} («${food.foodName}») gir ingrediens-id «${selection.ingredientId}» / slug ` +
+        `«${selection.slug}» som allerede finnes (matvare ${collision.foodId} → ${collision.ingredientId}). ` +
+        "Ulike Matvaretabellen-varianter av samme basisvare skal ikke dupliseres – hopp over denne, " +
+        "eller utvid den eksisterende mappingen manuelt.",
+    );
+    return 1;
+  }
 
   console.log(
     `Ny ingrediens: ${selection.ingredientId} («${selection.canonicalName}», kategori ${selection.category}) ` +

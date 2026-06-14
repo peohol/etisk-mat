@@ -123,6 +123,25 @@ export interface ProposeSelectionOptions {
 }
 
 /**
+ * Finner en eksisterende mapping som kolliderer med et forslag på `ingredientId` ELLER `slug`
+ * (begge avledes av basisnavnet). Brukes til å avvise at to Matvaretabellen-varianter av samme
+ * basisvare (f.eks. «Gulrot, norsk, rå» og «Gulrot, importert, rå») begge mapper til
+ * `ing-mvt-gulrot` – det ville gitt to `Ingredient` med samme primær-id (Codex P2). Returnerer den
+ * kolliderende oppføringen, eller `undefined`. Oppføringer med samme `foodId` regnes ikke som
+ * kollisjon (det er samme matvare og fanges av foodId-sjekken).
+ */
+export function findSelectionCollision(
+  proposed: IngredientSelection,
+  existing: readonly IngredientSelection[],
+): IngredientSelection | undefined {
+  return existing.find(
+    (s) =>
+      s.foodId !== proposed.foodId &&
+      (s.ingredientId === proposed.ingredientId || s.slug === proposed.slug),
+  );
+}
+
+/**
  * Foreslår en ingrediens-mapping fra en API-matvare. Bruker BASISNAVNET (delen før komma, f.eks.
  * «Gulrot» fra «Gulrot, norsk, rå»). Mappingen er kvalitetsgaten – derfor merkes rationale med at
  * den er auto-hentet og bør reviewes (ingrediensen får uansett status `needs_review` ved import).

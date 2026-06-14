@@ -258,9 +258,31 @@ export const ACQUIRED_SELECTION: readonly IngredientSelection[] = z
   .array(IngredientSelectionSchema)
   .parse(acquiredSelectionJson);
 
-const SELECTION_BY_FOOD_ID = new Map(
-  [...INGREDIENT_SELECTION, ...ACQUIRED_SELECTION].map((s) => [s.foodId, s] as const),
-);
+const ALL_SELECTIONS: readonly IngredientSelection[] = [...INGREDIENT_SELECTION, ...ACQUIRED_SELECTION];
+
+/**
+ * Data-integritetsinvariant (Codex P2, ADR 0073): `ingredientId` og `slug` må være unike på tvers av
+ * kuratert + auto-hentet utvalg. To matvarer som mapper til samme `ingredientId` ville gitt to
+ * `Ingredient` med samme primær-id (upsert overskriver, oppblåste tellinger). Kaster ved innlasting
+ * – fanges av tester og hindrer at en hånd-redigert `acquired-selection.json` smugler inn duplikater.
+ */
+function assertUniqueSelections(selections: readonly IngredientSelection[]): void {
+  const seenIngredientIds = new Set<string>();
+  const seenSlugs = new Set<string>();
+  for (const selection of selections) {
+    if (seenIngredientIds.has(selection.ingredientId)) {
+      throw new Error(`Duplikat ingredient-id «${selection.ingredientId}» i ingrediensutvalget (ADR 0073).`);
+    }
+    if (seenSlugs.has(selection.slug)) {
+      throw new Error(`Duplikat slug «${selection.slug}» i ingrediensutvalget (ADR 0073).`);
+    }
+    seenIngredientIds.add(selection.ingredientId);
+    seenSlugs.add(selection.slug);
+  }
+}
+assertUniqueSelections(ALL_SELECTIONS);
+
+const SELECTION_BY_FOOD_ID = new Map(ALL_SELECTIONS.map((s) => [s.foodId, s] as const));
 
 /** "05.003" → "05-003" og "g_protein" → "g-protein", for lesbare, mønster-gyldige id-er. */
 function foodKey(foodId: string): string {

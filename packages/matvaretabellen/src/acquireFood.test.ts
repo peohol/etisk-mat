@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildAcquiredRow,
+  findSelectionCollision,
   inferCategory,
   mergeSourceCodes,
   proposeSelection,
@@ -11,6 +12,7 @@ import { MAPPED_CONSTITUENT_IDS } from "./nutrientMapping";
 import { computeSnapshotHash } from "./snapshotHash";
 import { SnapshotRow } from "./rawSchema";
 import type { ApiFood } from "./api";
+import type { IngredientSelection } from "./mapFood";
 
 const RETRIEVED_AT = "2026-06-14T10:00:00.000Z";
 
@@ -169,6 +171,55 @@ describe("rowSourceIds + mergeSourceCodes (ADR 0073: provenans for kildekoder)",
         ["B", "b"],
       ])),
     ).toThrow(/C/);
+  });
+});
+
+describe("findSelectionCollision (ADR 0073: ingen dupliserte ingrediens-id-er)", () => {
+  const existing: IngredientSelection[] = [
+    {
+      foodId: "06.036",
+      ingredientId: "ing-mvt-gulrot",
+      slug: "gulrot",
+      canonicalName: "Gulrot",
+      category: "grønnsak",
+      rationale: "kuratert",
+    },
+  ];
+
+  it("flagger en ANNEN variant som gir samme ingredient-id/slug (f.eks. importert gulrot)", () => {
+    const proposed: IngredientSelection = {
+      foodId: "06.747",
+      ingredientId: "ing-mvt-gulrot",
+      slug: "gulrot",
+      canonicalName: "Gulrot",
+      category: "grønnsak",
+      rationale: "auto",
+    };
+    expect(findSelectionCollision(proposed, existing)?.foodId).toBe("06.036");
+  });
+
+  it("flagger IKKE samme foodId (samme matvare, fanges av foodId-sjekken)", () => {
+    const sameFood: IngredientSelection = {
+      foodId: "06.036",
+      ingredientId: "ing-mvt-gulrot",
+      slug: "gulrot",
+      canonicalName: "Gulrot",
+      category: "grønnsak",
+      rationale: "auto",
+    };
+    expect(findSelectionCollision(sameFood, existing)).toBeUndefined();
+  });
+
+  it("flagger IKKE en genuint ny ingrediens", () => {
+    const proposed: IngredientSelection = {
+      foodId: "06.085",
+      ingredientId: "ing-mvt-squash",
+      slug: "squash",
+      canonicalName: "Squash",
+      category: "grønnsak",
+      rationale: "auto",
+    };
+    expect(findSelectionCollision(proposed, existing)).toBeUndefined();
   });
 });
 
