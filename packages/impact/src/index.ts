@@ -16,6 +16,8 @@ import {
   type PooreNemecekSelection,
 } from "./pooreNemecek";
 import acquiredEnvironmentJson from "./fixtures/acquired-environment-selection.json";
+import { BiodiversitySelectionSchema } from "./biodiversityRubric";
+import acquiredBiodiversityJson from "./fixtures/acquired-biodiversity-selection.json";
 
 // Lite, KILDEBELAGT utvalg av miljø- (Poore & Nemecek 2018) og dyrevelferdstall
 // (Veterinærinstituttets Fiskehelserapport 2025). Kildene er menneskelig godkjent (se
@@ -93,6 +95,15 @@ export const pooreNemecekEnvironmentEvidence: EvidenceItem[] =
 /** Miljøbevis (P&N) per ingrediens-id (Matvaretabellen-ids) – for pipelinens skåringssteg (ADR 0069). */
 export const pooreNemecekEnvironmentEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> =
   new Map(ALL_POORE_NEMECEK_SELECTION.map((s) => [s.ingredientId, buildPooreNemecekEvidence(s)] as const));
+
+/**
+ * P&N-PRODUKTET per ingrediens-id (kuratert + auto-hentet). Brukes av acquire-gaps til å tråde det
+ * kjente produktet videre til biodiversitets-rubrikken når en ingrediens alt har miljømapping men
+ * mangler biodiversitet (ellers ville bio falt tilbake på kategori og kunne feil-tiere, ADR 0076).
+ */
+export const pooreNemecekProductByIngredientId: ReadonlyMap<string, string> = new Map(
+  ALL_POORE_NEMECEK_SELECTION.map((s) => [s.ingredientId, s.product] as const),
+);
 
 // Samme P&N-snitt avbildet på EKSEMPEL-ingrediensenes ids (apps/web/src/data/ingredients.ts), slik at
 // eksempel-oppskriftene også får reelle miljøskårer. Havre = «Oatmeal», egg = «Eggs».
@@ -277,13 +288,33 @@ function buildBiodiversityEvidence(row: BioRow): EvidenceItem {
   });
 }
 
+/** Auto-hentede biodiversitets-mappinger (acquire-gaps, ADR 0076). Validert ved innlasting. */
+const ACQUIRED_BIO_ROWS: readonly BioRow[] = z
+  .array(BiodiversitySelectionSchema)
+  .parse(acquiredBiodiversityJson)
+  .map((row) => ({ ingredientId: row.ingredientId, risk: row.risk, commodity: row.commodity }));
+
+/** Kuratert (DeDuCE-utvidelse) + auto-hentet. Datadrevet på linje med P&N (ADR 0076). */
+const ALL_BIO_ROWS: readonly BioRow[] = [...BIO_ROWS, ...ACQUIRED_BIO_ROWS];
+
+// Data-integritetsinvariant (jf. P&N): ingen ingrediens kan ha to biodiversitets-mappinger.
+(() => {
+  const seen = new Set<string>();
+  for (const row of ALL_BIO_ROWS) {
+    if (seen.has(row.ingredientId)) {
+      throw new Error(`Duplikat biodiversitets-mapping for ${row.ingredientId} (ADR 0076).`);
+    }
+    seen.add(row.ingredientId);
+  }
+})();
+
 /** Biodiversitets-/avskogingsbevis per ingrediens-id (DeDuCE-risikoflagg). */
 export const deduceBiodiversityEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = new Map(
-  BIO_ROWS.map((row) => [row.ingredientId, [buildBiodiversityEvidence(row)]] as const),
+  ALL_BIO_ROWS.map((row) => [row.ingredientId, [buildBiodiversityEvidence(row)]] as const),
 );
 
 /** Alle DeDuCE-biodiversitetsbevis (flat), for aggregering i faktaskårene. */
-export const deduceBiodiversityEvidence: EvidenceItem[] = BIO_ROWS.map(buildBiodiversityEvidence);
+export const deduceBiodiversityEvidence: EvidenceItem[] = ALL_BIO_ROWS.map(buildBiodiversityEvidence);
 
 /** Eksempel-ingrediens for å vise dyrevelferd: norsk oppdrettslaks. */
 export const oppdrettslaksIngredient: Ingredient = Ingredient.parse({
@@ -494,3 +525,17 @@ export const pipelineWelfareEvidenceByIngredientId: ReadonlyMap<string, Evidence
 })();
 
 export * from "./pooreNemecek";
+export {
+  suggestBiodiversityRisk,
+  BiodiversitySelectionSchema,
+  type BiodiversitySelection,
+  type BiodiversitySuggestion,
+} from "./biodiversityRubric";
+export {
+  runEnvironmentAcquire,
+  runBiodiversityAcquire,
+  runWelfareAcquire,
+  type EnvironmentAcquireResult,
+  type BiodiversityAcquireResult,
+  type WelfareAcquireResult,
+} from "./acquireRunner";

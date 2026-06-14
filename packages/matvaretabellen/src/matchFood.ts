@@ -27,7 +27,7 @@ function normalize(value: string): string {
 
 /** Bearbeidings-/sammensetnings-markører som gjør en matvare til et dårligere basisvare-treff. */
 const PROCESSED_MARKERS =
-  /(barnemat|baby|tilberedt|kokt|stekt|bakt|grillet|fryst|frossen|hermetisk|pulver|tørket|tørr\b|saus|gryte|suppe|paté|røkt|salt(et)?|panert| og )/;
+  /(barnemat|baby|tilberedt|kokt|stekt|bakt|grillet|fryst|frossen|hermetis|soltørk|tørket|tørr\b|innlag|marinert|lake|avrent|konsentr|gratin|puré|pure\b|pulver|saus|gryte|suppe|paté|røkt|salt(et)?|panert| og )/;
 
 /** Ord-tokens i et matvarenavn (norsk-bevisst: æ/ø/å teller som bokstaver). */
 function words(value: string): Set<string> {

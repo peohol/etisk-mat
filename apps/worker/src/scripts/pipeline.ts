@@ -3,12 +3,14 @@ import path from "node:path";
 import { handleStart, handleStatus, handleSubmit, type SubmitStep } from "../pipeline/pipelineCli";
 import { handleApplyReviews } from "../pipeline/applyReviewsCli";
 import { handleReassess } from "../pipeline/reassessCli";
+import { handleAcquireGaps } from "../pipeline/acquireGapsCli";
 
 /**
  * Pipeline-CLI (ADR 0053): Routine-kjørbar oppskriftsimport uten API-nøkkel.
  *
  *   pnpm pipeline start --inbox <filnavn i data/pipeline/inbox/>
  *   pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score|explain|equip|review>
+ *   pnpm pipeline acquire-gaps --candidate <id> [--dry-run]   (auto-innhent nye ingredienser før kanonisering, ADR 0076)
  *   pnpm pipeline apply-reviews [--dry-run]   (realiser admins review-beslutninger fra Supabase)
  *   pnpm pipeline reassess [--dry-run]        (re-innta publiserte oppskrifter med utdaterte skårer)
  *   pnpm pipeline status
@@ -66,6 +68,19 @@ async function main(): Promise<number> {
     return result.ok ? 0 : 1;
   }
 
+  if (command === "acquire-gaps") {
+    const candidate = arg("candidate");
+    if (!candidate) {
+      console.error("Bruk: pnpm pipeline acquire-gaps --candidate <id> [--dry-run]");
+      return 1;
+    }
+    const result = await handleAcquireGaps(candidate, baseDir, {
+      dryRun: process.argv.includes("--dry-run"),
+    });
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
   if (command === "apply-reviews") {
     const result = await handleApplyReviews(baseDir, { dryRun: process.argv.includes("--dry-run") });
     console.log(result.message);
@@ -84,7 +99,7 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  console.error("Ukjent kommando. Bruk: pipeline start|submit|apply-reviews|reassess|status (se docs/runbooks/routine-oppskriftsimport.md).");
+  console.error("Ukjent kommando. Bruk: pipeline start|submit|acquire-gaps|apply-reviews|reassess|status (se docs/runbooks/routine-oppskriftsimport.md).");
   return 1;
 }
 

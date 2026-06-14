@@ -821,7 +821,7 @@ export async function handleStatus(baseDir: string): Promise<CliResult> {
     prefiltered: "svar på extract.prompt.md → submit --step extract",
     extracted: "svar på standardize.prompt.md → submit --step standardize",
     parsed: "svar på dedup.prompt.md → submit --step dedup",
-    deduped: "svar på canonicalize.prompt.md → submit --step canonicalize",
+    deduped: "kjør acquire-gaps --candidate <id> (auto-innhent nye ingredienser), så submit --step canonicalize",
     canonicalized: "kjør submit --step evidence (deterministisk ernæringsbevis)",
     evidence_gathered: "kjør submit --step score (deterministisk skåring)",
     scored: "svar på explain.prompt.md → submit --step explain",
