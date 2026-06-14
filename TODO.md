@@ -969,3 +969,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [ ] Vurder Prettier for formatering.
 - [ ] Vurder Turborepo/Nx hvis antall oppgaver/pakker vokser.
 - [ ] Vurder byggesteg for pakker hvis rene Node-konsumenter trenger kompilat.
+
+- [x] **Handlingsorientert admin-forside (ADR 0072):** `/admin` er nå et dashbord med «Trenger
+      oppmerksomhet» (ingrediens-review, needs_review-oppskrifter, innboks – med antall + CTA),
+      «Oversikt» (telletall) og «Verktøy» (forklart i klartekst). `loadAdminDashboard` +
+      ren/testet `countCandidateStatuses`. GJENSTÅR: egen handlingsflate for `needs_review`-oppskrifter
+      (overstyr/forkast/rediger) + redigering av ferdige oppskrifter.

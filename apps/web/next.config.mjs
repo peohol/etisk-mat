@@ -7,11 +7,13 @@ const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "
 const nextConfig = {
   reactStrictMode: true,
   // Monorepo: forankre fil-tracing i repo-roten, og bunt med den fil-baserte pipeline-køen
-  // (data/pipeline/) inn i serverless-funksjonene, slik at de dynamiske oppskrifts-rutene kan lese
-  // de publiserte oppskriftene i runtime også på Vercel (ADR 0070/0071). Lokalt leses de uansett.
+  // (data/pipeline/) inn i serverless-funksjonene, slik at de dynamiske ADMIN-sidene kan lese køen
+  // (kandidater/innboks) i runtime også på Vercel. Glob-ene løses fra prosjekt-roten (apps/web), så
+  // køen i repo-roten må adresseres relativt (../../) – ikke ./data (Codex P2, PR #166). De PUBLISERTE
+  // oppskriftene leses ikke herfra lenger; de bakes inn som bundlet JSON (published-recipes.generated.json).
   outputFileTracingRoot: repoRoot,
   outputFileTracingIncludes: {
-    "/**": ["./data/pipeline/recipes/**", "./data/pipeline/ingredients/**"],
+    "/**": ["../../data/pipeline/**"],
   },
   // Interne pakker eksporteres som TypeScript-kilde og kompileres av Next.
   transpilePackages: [
