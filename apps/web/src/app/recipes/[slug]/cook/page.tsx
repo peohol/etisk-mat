@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory, Recipe } from "@etisk-mat/domain";
 import { buildGuidedSteps } from "@etisk-mat/scoring";
-import { recipes } from "@/data/recipes";
-import { ingredients } from "@/data/ingredients";
+import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { loadPublishedPipelineData } from "@/data/published-recipes";
 import { CookingMode } from "./CookingMode";
 import type { GatherGroup } from "./CookingMode";
 
@@ -12,9 +12,14 @@ export const metadata: Metadata = {
   title: "Veiledet matlaging – Etisk mat",
 };
 
-const ingredientsById: ReadonlyMap<string, Ingredient> = new Map(
-  ingredients.map((ingredient) => [ingredient.id, ingredient]),
-);
+// Samme korpus som visningen (ADR 0071): publiserte pipeline-oppskrifter + Matvaretabellen-ingredienser
+// (+ pipeline-utkast). Veiledningen må peke på den PUBLISERTE retten, ikke en eksempel-rett med samme
+// slug (Codex P2, PR #165).
+const published = loadPublishedPipelineData();
+const ingredientsById: ReadonlyMap<string, Ingredient> = new Map<string, Ingredient>([
+  ...matvaretabellenImport.ingredients.map((ingredient) => [ingredient.id, ingredient] as const),
+  ...published.ingredientDrafts.map((ingredient) => [ingredient.id, ingredient] as const),
+]);
 
 /**
  * Bygger «finn frem»-listen gruppert etter ingredienskategori (alle kryddere/grønnsaker/oljer samlet),
@@ -46,7 +51,7 @@ function buildGatherGroups(recipe: Recipe): GatherGroup[] {
 
 export default async function CookPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const recipe = recipes.find((candidate) => candidate.slug === slug);
+  const recipe = published.recipes.find((candidate) => candidate.slug === slug);
   if (recipe === undefined) {
     notFound();
   }

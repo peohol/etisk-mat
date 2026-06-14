@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { PantryMatcher, type PantryIngredient, type PantryRecipe } from "@/components/PantryMatcher";
 import { recipeViews } from "@/lib/recipe-data";
-import { ingredients } from "@/data/ingredients";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 
@@ -14,17 +13,24 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function HvaKanJegLagePage() {
-  // Bare ingredienser som faktisk brukes i oppskriftene – det er disse matchingen kan dekke.
-  const usedIds = new Set(
-    recipeViews.flatMap((recipe) => recipe.ingredients.map((line) => line.ingredientId)),
+  // Ingrediensene som faktisk brukes i (de publiserte) oppskriftene – bygget fra oppskriftenes egne
+  // ingrediens-visninger (Matvaretabellen-ids/-navn), så kurven og oppskriftene deler samme korpus
+  // (Codex P2, PR #165). Distinkt på id, første-forekomst-navn/-kategori.
+  const pantryById = new Map<string, PantryIngredient>();
+  for (const recipe of recipeViews) {
+    for (const line of recipe.ingredients) {
+      if (!pantryById.has(line.ingredientId)) {
+        pantryById.set(line.ingredientId, {
+          id: line.ingredientId,
+          name: line.name,
+          category: line.category,
+        });
+      }
+    }
+  }
+  const pantryIngredients: PantryIngredient[] = [...pantryById.values()].sort((a, b) =>
+    a.name.localeCompare(b.name, "nb"),
   );
-  const pantryIngredients: PantryIngredient[] = ingredients
-    .filter((ingredient) => usedIds.has(ingredient.id))
-    .map((ingredient) => ({
-      id: ingredient.id,
-      name: ingredient.canonicalName,
-      category: ingredient.category,
-    }));
 
   // Bare oppskrifter der ALLE ingredienser er valgbare i kurven.
   const selectableIds = new Set(pantryIngredients.map((ingredient) => ingredient.id));

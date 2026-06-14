@@ -18,7 +18,7 @@ import {
  */
 
 /** Finner repo-rotens `data/pipeline` ved å gå oppover fra arbeidskatalogen. */
-function findPipelineDir(): string | undefined {
+export function findPipelineDir(): string | undefined {
   let dir = process.cwd();
   for (let i = 0; i < 8; i += 1) {
     const candidate = path.join(dir, "data", "pipeline");

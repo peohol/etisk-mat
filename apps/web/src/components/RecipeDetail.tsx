@@ -69,6 +69,15 @@ function Section({
   );
 }
 
+/** Formaterer et ISO-tidsstempel som dd.mm.åååå (norsk). UTC for deterministisk SSR/bygg. */
+function formatUpdatedAt(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const dd = String(date.getUTCDate()).padStart(2, "0");
+  const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
+  return `${dd}.${mm}.${date.getUTCFullYear()}`;
+}
+
 export function RecipeDetail({
   recipe,
   chips,
@@ -410,12 +419,18 @@ export function RecipeDetail({
       </div>
 
       <p className="em-faint" style={{ fontSize: 11.5, textAlign: "center", marginTop: 28, lineHeight: 1.6 }}>
-        Hele oppskriften er eksempeldata. Datagrunnlag: {sourceTitles.join(" · ")}.{" "}
+        Skårene er grovt estimert (lav sikkerhet). Datagrunnlag: {sourceTitles.join(" · ")}.{" "}
         <Link href="/methodology" style={{ color: "var(--em-data-ink)" }}>
           Les mer under Metode og kilder
         </Link>
         .
       </p>
+
+      {recipe.updatedAt ? (
+        <p className="em-faint" style={{ fontSize: 11.5, textAlign: "center", marginTop: 10 }}>
+          Sist oppdatert {formatUpdatedAt(recipe.updatedAt)}
+        </p>
+      ) : null}
 
       {why ? <ExplanationPanel subject={why} centered onClose={() => setWhy(null)} /> : null}
     </div>
