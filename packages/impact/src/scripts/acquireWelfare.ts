@@ -14,7 +14,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cattleWelfareEvidenceByIngredientId, CattleWelfareSelectionSchema } from "../index";
+import {
+  cattleWelfareEvidenceByIngredientId,
+  CattleWelfareSelectionSchema,
+  NON_NORWEGIAN_DAIRY_IDS,
+} from "../index";
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
@@ -42,6 +46,13 @@ function main(): number {
     console.error(
       `Ukjent/ikke-støttet art «${species}». Støttet nå: ${SUPPORTED_SPECIES.join(", ")} ` +
         "(fisk/verpehøns har egne rubrikker; gris/slaktekylling krever ny rubrikk).",
+    );
+    return 1;
+  }
+  if (NON_NORWEGIAN_DAIRY_IDS.has(ingredientId)) {
+    console.error(
+      `${ingredientId} er en kjent ikke-norsk meierivare (f.eks. italiensk parmesan). Melkeku-rubrikken ` +
+        "bygger på norske velferdsfakta og gjelder ikke – avvist (heller hull enn feil provenans).",
     );
     return 1;
   }

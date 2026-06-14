@@ -428,11 +428,18 @@ function buildCattleWelfareEvidence(ingredientId: string): EvidenceItem[] {
   );
 }
 
+/**
+ * Kjente IKKE-norske meierivarer som melkeku-rubrikken (norske velferdsfakta) IKKE gjelder for.
+ * Utelukkes alltid – også om de skulle dukke opp i acquired-fixturen (forsvar i dybden, Codex P2):
+ * heller hull enn feil provenans (jf. parmesan/Parmigiano Reggiano, italiensk).
+ */
+export const NON_NORWEGIAN_DAIRY_IDS: ReadonlySet<string> = new Set(["ing-mvt-parmesan"]);
+
 /** Melkeku-velferdsbevis (wq_*, [0,100]) per meieri-ingrediens-id (kuratert + auto-hentet). */
 export const cattleWelfareEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = new Map(
-  [...new Set([...CATTLE_WELFARE_SELECTION, ...ACQUIRED_CATTLE_WELFARE_SELECTION])].map(
-    (id) => [id, buildCattleWelfareEvidence(id)] as const,
-  ),
+  [...new Set([...CATTLE_WELFARE_SELECTION, ...ACQUIRED_CATTLE_WELFARE_SELECTION])]
+    .filter((id) => !NON_NORWEGIAN_DAIRY_IDS.has(id))
+    .map((id) => [id, buildCattleWelfareEvidence(id)] as const),
 );
 
 /**

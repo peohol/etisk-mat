@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EvidenceItem } from "@etisk-mat/domain";
 import {
   cattleWelfareEvidenceByIngredientId,
+  NON_NORWEGIAN_DAIRY_IDS,
   pipelineWelfareEvidenceByIngredientId,
 } from "./index";
 
@@ -37,6 +38,8 @@ describe("Melkeku-velferd (welfare-rubric-cattle@0.1.0, ADR 0075)", () => {
   });
 
   it("mapper IKKE parmesan (italiensk – norske velferdsfakta gjelder ikke) (Codex P2)", () => {
+    // Denylisten er forsvar i dybden: parmesan utelukkes selv om den skulle dukke opp i acquired.
+    expect(NON_NORWEGIAN_DAIRY_IDS.has("ing-mvt-parmesan")).toBe(true);
     expect(cattleWelfareEvidenceByIngredientId.has("ing-mvt-parmesan")).toBe(false);
     expect(pipelineWelfareEvidenceByIngredientId.has("ing-mvt-parmesan")).toBe(false);
   });
