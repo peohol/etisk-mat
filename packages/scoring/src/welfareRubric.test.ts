@@ -102,9 +102,17 @@ describe("mapDairyCattleWelfareRubric (welfare-rubric-cattle@0.1.0)", () => {
   it("løsdrift gir høyere wq_environment enn båsfjøs", () => {
     const env = (r: ReturnType<typeof mapDairyCattleWelfareRubric>) =>
       r.subscores.find((s) => s.unit === "wq_environment")!.value;
-    expect(env(mapDairyCattleWelfareRubric({ looseHousing: true }))).toBeGreaterThan(
-      env(mapDairyCattleWelfareRubric({ looseHousing: false })),
+    expect(env(mapDairyCattleWelfareRubric({ housing: "loose" }))).toBeGreaterThan(
+      env(mapDairyCattleWelfareRubric({ housing: "tied" })),
     );
+  });
+
+  it("default driftsform «mixed» ligger konservativt mellom løsdrift og båsfjøs (Codex P2)", () => {
+    const env = (r: ReturnType<typeof mapDairyCattleWelfareRubric>) =>
+      r.subscores.find((s) => s.unit === "wq_environment")!.value;
+    const mixed = env(mapDairyCattleWelfareRubric());
+    expect(mixed).toBeLessThan(env(mapDairyCattleWelfareRubric({ housing: "loose" })));
+    expect(mixed).toBeGreaterThan(env(mapDairyCattleWelfareRubric({ housing: "tied" })));
   });
 
   it("beite/mosjon gir høyere wq_behaviour enn uten", () => {

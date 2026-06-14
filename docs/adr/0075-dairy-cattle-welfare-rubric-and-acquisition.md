@@ -54,8 +54,13 @@ massevektet over de animalske ingrediensene, så retter med meieri får nå en r
 
 ## Konsekvenser
 
-- Meieri-ingrediensene (melk, smør, parmesan, gulost) får en kildebelagt velferdsskår; retter som
+- De norske meieri-ingrediensene (melk, smør, gulost) får en kildebelagt velferdsskår; retter som
   bruker dem (f.eks. lasagne) får nå en velferds-dimensjon i pipelinen.
+- **Konservativ driftsform (Codex P2):** generisk meieri bruker driftsform `"mixed"`, ikke full
+  løsdrift – båsfjøs fases fortsatt ut (innen 2034), så `wq_environment` overdrives ikke.
+- **Parmesan utelatt (Codex P2):** `ing-mvt-parmesan` er Parmigiano Reggiano (italiensk); norske
+  velferdsfakta (Animalia/regelverk) gjelder ikke, så den får ikke melkeku-velferd – heller hull enn
+  feil provenans. Provenansen er dessuten parameterisert per dyreslag (verpehøns vs. storfe-kapittel).
 - Verdiene er foreløpige/konservative med lav confidence – tydelig merket og kalibrerbare i review,
   som de andre 0.1.0-rubrikkene. Endringer bumper rubrikkversjonen.
 - Kalv-separasjon er notert som et etikklag-forhold rubrikken bare delvis fanger.

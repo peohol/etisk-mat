@@ -5,7 +5,8 @@ import {
   pipelineWelfareEvidenceByIngredientId,
 } from "./index";
 
-const DAIRY_IDS = ["ing-mvt-melk", "ing-mvt-smor", "ing-mvt-parmesan", "ing-mvt-gulost"];
+// Kun norsk meieri-kontekst; parmesan (italiensk) er bevisst utelatt (Codex P2).
+const DAIRY_IDS = ["ing-mvt-melk", "ing-mvt-smor", "ing-mvt-gulost"];
 const WQ_UNITS = ["wq_behaviour", "wq_environment", "wq_feeding", "wq_health", "wq_slaughter"].sort();
 
 describe("Melkeku-velferd (welfare-rubric-cattle@0.1.0, ADR 0075)", () => {
@@ -33,5 +34,10 @@ describe("Melkeku-velferd (welfare-rubric-cattle@0.1.0, ADR 0075)", () => {
     for (const id of DAIRY_IDS) {
       expect(pipelineWelfareEvidenceByIngredientId.has(id)).toBe(true);
     }
+  });
+
+  it("mapper IKKE parmesan (italiensk – norske velferdsfakta gjelder ikke) (Codex P2)", () => {
+    expect(cattleWelfareEvidenceByIngredientId.has("ing-mvt-parmesan")).toBe(false);
+    expect(pipelineWelfareEvidenceByIngredientId.has("ing-mvt-parmesan")).toBe(false);
   });
 });

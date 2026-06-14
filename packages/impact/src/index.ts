@@ -379,20 +379,24 @@ export const animaliaHenWelfareEvidence: EvidenceItem[] = henWelfareRubric.subsc
 // --- Melkeku-velferd (meieri) via welfare-rubric-cattle@0.1.0 (ADR 0075) ---
 // Animalia «Kjøttets tilstand» dekker storfe; rubrikken avbilder norske velferdsfakta (løsdrift-/
 // beitekrav, DVP storfe, god dyrehelse) til wq_*. Kvalitativt forankret/konservativ; lav confidence.
-const cattleWelfareRubric = mapDairyCattleWelfareRubric({ looseHousing: true, grazing: true, dvpEnrolled: true });
+// Konservativ: «mixed» driftsform – antar IKKE full løsdrift for generisk norsk meieri (båsfjøs
+// fases ut innen 2034), så wq_environment overdrives ikke (Codex P2).
+const cattleWelfareRubric = mapDairyCattleWelfareRubric({ housing: "mixed", grazing: true, dvpEnrolled: true });
 const CATTLE_WELFARE_NOTE =
   `Avbildet med ${cattleWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
-  "regelverk (løsdrifts-/beitekrav, DVP storfe). Kvalitativt forankret/konservativ; tidlig rubrikk. " +
-  "Tidlig kalv-separasjon er en kjent melkebruksvelferd-bekymring som wq_* bare delvis fanger.";
+  "regelverk (løsdrift under utfasing av båsfjøs innen 2034, beitekrav, DVP storfe). Kvalitativt " +
+  "forankret/konservativ (antar ikke full løsdrift); tidlig rubrikk. Tidlig kalv-separasjon er en " +
+  "kjent melkebruksvelferd-bekymring som wq_* bare delvis fanger.";
 
 /** Skjema for én auto-hentet melkeku-velferdsmapping – validerer acquired-welfare-selection.json (ADR 0075). */
 export const CattleWelfareSelectionSchema = z.object({ ingredientId: z.string().min(1) });
 
-/** Kuraterte meieri-ingredienser (storfe) som får melkeku-velferd. */
+// Kuraterte meieri-ingredienser med NORSK produksjonskontekst som melkeku-rubrikken passer for.
+// VIKTIG (Codex P2): parmesan (Parmigiano Reggiano) er italiensk – norske velferdsfakta (Animalia/
+// regelverk) gjelder ikke, så den utelates (heller hull enn feil provenans), som andre proxy-hull.
 const CATTLE_WELFARE_SELECTION: readonly string[] = [
   "ing-mvt-melk",
   "ing-mvt-smor",
-  "ing-mvt-parmesan",
   "ing-mvt-gulost",
 ];
 
