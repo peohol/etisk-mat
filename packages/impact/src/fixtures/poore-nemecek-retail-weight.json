@@ -1,0 +1,360 @@
+{
+  "_meta": {
+    "description": "Poore & Nemecek (2018) datasett S2, «Results - Retail Weight», kolonnen «Mean». Per-kg globale snitt for fem miljøindikatorer. Kontrollert, kildebelagt snapshot – ikke en fullimport av hele datasettet.",
+    "sourceRecordId": "src-poore-nemecek-2018",
+    "sourceFile": "sources/poore-nemecek-2018-dataset-s2-results.xls",
+    "sheet": "Results - Retail Weight",
+    "column": "Mean",
+    "doi": "10.1126/science.aaq0216",
+    "license": "Faktatall gjengitt med kildehenvisning (DOI 10.1126/science.aaq0216).",
+    "extractedBy": "packages/impact/scripts/extract-poore-nemecek.py",
+    "contentHash": "sha256:c7c6f3836e0bbb1de6cbd7a05de391dd18a199a587deb29c13dbff98764b017e",
+    "note": "Globale snitt; norsk produksjons-/transport-/sesongkontekst må vurderes per vare."
+  },
+  "products": [
+    {
+      "product": "Wheat & Rye (Bread)",
+      "m2LandPerKg": 3.85,
+      "kgCo2ePerKg": 1.57,
+      "gSo2ePerKg": 13.35,
+      "gPo4ePerKg": 7.16,
+      "lWaterScarcityPerKg": 33385.6
+    },
+    {
+      "product": "Maize (Meal)",
+      "m2LandPerKg": 2.94,
+      "kgCo2ePerKg": 1.7,
+      "gSo2ePerKg": 11.68,
+      "gPo4ePerKg": 4.03,
+      "lWaterScarcityPerKg": 10863.3
+    },
+    {
+      "product": "Barley (Beer)",
+      "m2LandPerKg": 1.11,
+      "kgCo2ePerKg": 1.18,
+      "gSo2ePerKg": 6.59,
+      "gPo4ePerKg": 2.33,
+      "lWaterScarcityPerKg": 696.4
+    },
+    {
+      "product": "Oatmeal",
+      "m2LandPerKg": 7.6,
+      "kgCo2ePerKg": 2.48,
+      "gSo2ePerKg": 10.68,
+      "gPo4ePerKg": 11.23,
+      "lWaterScarcityPerKg": 18786.2
+    },
+    {
+      "product": "Rice",
+      "m2LandPerKg": 2.8,
+      "kgCo2ePerKg": 4.45,
+      "gSo2ePerKg": 27.19,
+      "gPo4ePerKg": 35.07,
+      "lWaterScarcityPerKg": 49576.3
+    },
+    {
+      "product": "Potatoes",
+      "m2LandPerKg": 0.88,
+      "kgCo2ePerKg": 0.46,
+      "gSo2ePerKg": 3.87,
+      "gPo4ePerKg": 3.48,
+      "lWaterScarcityPerKg": 2754.2
+    },
+    {
+      "product": "Cassava",
+      "m2LandPerKg": 1.81,
+      "kgCo2ePerKg": 1.32,
+      "gSo2ePerKg": 3.42,
+      "gPo4ePerKg": 0.69,
+      "lWaterScarcityPerKg": 0.0
+    },
+    {
+      "product": "Cane Sugar",
+      "m2LandPerKg": 2.04,
+      "kgCo2ePerKg": 3.2,
+      "gSo2ePerKg": 18.02,
+      "gPo4ePerKg": 16.92,
+      "lWaterScarcityPerKg": 16438.6
+    },
+    {
+      "product": "Beet Sugar",
+      "m2LandPerKg": 1.83,
+      "kgCo2ePerKg": 1.81,
+      "gSo2ePerKg": 12.62,
+      "gPo4ePerKg": 5.41,
+      "lWaterScarcityPerKg": 9493.3
+    },
+    {
+      "product": "Other Pulses",
+      "m2LandPerKg": 15.57,
+      "kgCo2ePerKg": 1.79,
+      "gSo2ePerKg": 22.07,
+      "gPo4ePerKg": 17.08,
+      "lWaterScarcityPerKg": 22477.4
+    },
+    {
+      "product": "Peas",
+      "m2LandPerKg": 7.46,
+      "kgCo2ePerKg": 0.98,
+      "gSo2ePerKg": 8.49,
+      "gPo4ePerKg": 7.52,
+      "lWaterScarcityPerKg": 27948.2
+    },
+    {
+      "product": "Nuts",
+      "m2LandPerKg": 12.96,
+      "kgCo2ePerKg": 0.43,
+      "gSo2ePerKg": 45.15,
+      "gPo4ePerKg": 19.15,
+      "lWaterScarcityPerKg": 229889.8
+    },
+    {
+      "product": "Groundnuts",
+      "m2LandPerKg": 9.11,
+      "kgCo2ePerKg": 3.23,
+      "gSo2ePerKg": 22.62,
+      "gPo4ePerKg": 14.14,
+      "lWaterScarcityPerKg": 61797.9
+    },
+    {
+      "product": "Soymilk",
+      "m2LandPerKg": 0.66,
+      "kgCo2ePerKg": 0.98,
+      "gSo2ePerKg": 2.6,
+      "gPo4ePerKg": 1.06,
+      "lWaterScarcityPerKg": 955.6
+    },
+    {
+      "product": "Tofu",
+      "m2LandPerKg": 3.52,
+      "kgCo2ePerKg": 3.16,
+      "gSo2ePerKg": 6.7,
+      "gPo4ePerKg": 6.16,
+      "lWaterScarcityPerKg": 5113.2
+    },
+    {
+      "product": "Soybean Oil",
+      "m2LandPerKg": 10.52,
+      "kgCo2ePerKg": 6.32,
+      "gSo2ePerKg": 15.67,
+      "gPo4ePerKg": 11.69,
+      "lWaterScarcityPerKg": 14888.2
+    },
+    {
+      "product": "Palm Oil",
+      "m2LandPerKg": 2.42,
+      "kgCo2ePerKg": 7.32,
+      "gSo2ePerKg": 17.52,
+      "gPo4ePerKg": 10.67,
+      "lWaterScarcityPerKg": 36.2
+    },
+    {
+      "product": "Sunflower Oil",
+      "m2LandPerKg": 17.66,
+      "kgCo2ePerKg": 3.6,
+      "gSo2ePerKg": 27.96,
+      "gPo4ePerKg": 50.66,
+      "lWaterScarcityPerKg": 36369.4
+    },
+    {
+      "product": "Rapeseed Oil",
+      "m2LandPerKg": 10.63,
+      "kgCo2ePerKg": 3.77,
+      "gSo2ePerKg": 28.51,
+      "gPo4ePerKg": 19.19,
+      "lWaterScarcityPerKg": 10593.7
+    },
+    {
+      "product": "Olive Oil",
+      "m2LandPerKg": 26.31,
+      "kgCo2ePerKg": 5.42,
+      "gSo2ePerKg": 37.58,
+      "gPo4ePerKg": 37.26,
+      "lWaterScarcityPerKg": 177480.2
+    },
+    {
+      "product": "Tomatoes",
+      "m2LandPerKg": 0.8,
+      "kgCo2ePerKg": 2.09,
+      "gSo2ePerKg": 17.21,
+      "gPo4ePerKg": 7.51,
+      "lWaterScarcityPerKg": 5335.7
+    },
+    {
+      "product": "Onions & Leeks",
+      "m2LandPerKg": 0.39,
+      "kgCo2ePerKg": 0.5,
+      "gSo2ePerKg": 3.63,
+      "gPo4ePerKg": 3.24,
+      "lWaterScarcityPerKg": 932.0
+    },
+    {
+      "product": "Root Vegetables",
+      "m2LandPerKg": 0.33,
+      "kgCo2ePerKg": 0.43,
+      "gSo2ePerKg": 2.9,
+      "gPo4ePerKg": 1.61,
+      "lWaterScarcityPerKg": 929.2
+    },
+    {
+      "product": "Brassicas",
+      "m2LandPerKg": 0.55,
+      "kgCo2ePerKg": 0.51,
+      "gSo2ePerKg": 8.21,
+      "gPo4ePerKg": 5.01,
+      "lWaterScarcityPerKg": 8455.1
+    },
+    {
+      "product": "Other Vegetables",
+      "m2LandPerKg": 0.38,
+      "kgCo2ePerKg": 0.53,
+      "gSo2ePerKg": 6.41,
+      "gPo4ePerKg": 2.27,
+      "lWaterScarcityPerKg": 4911.4
+    },
+    {
+      "product": "Citrus Fruit",
+      "m2LandPerKg": 0.86,
+      "kgCo2ePerKg": 0.39,
+      "gSo2ePerKg": 4.04,
+      "gPo4ePerKg": 2.24,
+      "lWaterScarcityPerKg": 4662.7
+    },
+    {
+      "product": "Bananas",
+      "m2LandPerKg": 1.93,
+      "kgCo2ePerKg": 0.86,
+      "gSo2ePerKg": 6.35,
+      "gPo4ePerKg": 3.29,
+      "lWaterScarcityPerKg": 661.9
+    },
+    {
+      "product": "Apples",
+      "m2LandPerKg": 0.63,
+      "kgCo2ePerKg": 0.43,
+      "gSo2ePerKg": 3.52,
+      "gPo4ePerKg": 1.45,
+      "lWaterScarcityPerKg": 12948.6
+    },
+    {
+      "product": "Berries & Grapes",
+      "m2LandPerKg": 2.41,
+      "kgCo2ePerKg": 1.53,
+      "gSo2ePerKg": 12.29,
+      "gPo4ePerKg": 6.12,
+      "lWaterScarcityPerKg": 21162.1
+    },
+    {
+      "product": "Wine",
+      "m2LandPerKg": 1.78,
+      "kgCo2ePerKg": 1.79,
+      "gSo2ePerKg": 12.76,
+      "gPo4ePerKg": 4.57,
+      "lWaterScarcityPerKg": 1149.3
+    },
+    {
+      "product": "Other Fruit",
+      "m2LandPerKg": 0.89,
+      "kgCo2ePerKg": 1.05,
+      "gSo2ePerKg": 5.78,
+      "gPo4ePerKg": 2.43,
+      "lWaterScarcityPerKg": 9533.1
+    },
+    {
+      "product": "Coffee",
+      "m2LandPerKg": 21.62,
+      "kgCo2ePerKg": 28.53,
+      "gSo2ePerKg": 83.14,
+      "gPo4ePerKg": 110.52,
+      "lWaterScarcityPerKg": 337.0
+    },
+    {
+      "product": "Dark Chocolate",
+      "m2LandPerKg": 68.96,
+      "kgCo2ePerKg": 46.65,
+      "gSo2ePerKg": 46.3,
+      "gPo4ePerKg": 87.08,
+      "lWaterScarcityPerKg": 2879.2
+    },
+    {
+      "product": "Bovine Meat (beef herd)",
+      "m2LandPerKg": 326.21,
+      "kgCo2ePerKg": 99.48,
+      "gSo2ePerKg": 318.83,
+      "gPo4ePerKg": 301.41,
+      "lWaterScarcityPerKg": 34732.5
+    },
+    {
+      "product": "Bovine Meat (dairy herd)",
+      "m2LandPerKg": 43.24,
+      "kgCo2ePerKg": 33.3,
+      "gSo2ePerKg": 343.64,
+      "gPo4ePerKg": 365.29,
+      "lWaterScarcityPerKg": 119805.2
+    },
+    {
+      "product": "Lamb & Mutton",
+      "m2LandPerKg": 369.81,
+      "kgCo2ePerKg": 39.72,
+      "gSo2ePerKg": 138.97,
+      "gPo4ePerKg": 97.13,
+      "lWaterScarcityPerKg": 141925.0
+    },
+    {
+      "product": "Pig Meat",
+      "m2LandPerKg": 17.36,
+      "kgCo2ePerKg": 12.31,
+      "gSo2ePerKg": 142.66,
+      "gPo4ePerKg": 76.38,
+      "lWaterScarcityPerKg": 66867.4
+    },
+    {
+      "product": "Poultry Meat",
+      "m2LandPerKg": 12.22,
+      "kgCo2ePerKg": 9.87,
+      "gSo2ePerKg": 102.42,
+      "gPo4ePerKg": 48.7,
+      "lWaterScarcityPerKg": 14177.9
+    },
+    {
+      "product": "Milk",
+      "m2LandPerKg": 8.95,
+      "kgCo2ePerKg": 3.15,
+      "gSo2ePerKg": 20.01,
+      "gPo4ePerKg": 10.65,
+      "lWaterScarcityPerKg": 19786.3
+    },
+    {
+      "product": "Cheese",
+      "m2LandPerKg": 87.79,
+      "kgCo2ePerKg": 23.88,
+      "gSo2ePerKg": 165.54,
+      "gPo4ePerKg": 98.37,
+      "lWaterScarcityPerKg": 180850.6
+    },
+    {
+      "product": "Eggs",
+      "m2LandPerKg": 6.27,
+      "kgCo2ePerKg": 4.67,
+      "gSo2ePerKg": 53.67,
+      "gPo4ePerKg": 21.76,
+      "lWaterScarcityPerKg": 17982.7
+    },
+    {
+      "product": "Fish (farmed)",
+      "m2LandPerKg": 8.41,
+      "kgCo2ePerKg": 13.63,
+      "gSo2ePerKg": 65.91,
+      "gPo4ePerKg": 235.12,
+      "lWaterScarcityPerKg": 41572.2
+    },
+    {
+      "product": "Crustaceans (farmed)",
+      "m2LandPerKg": 2.97,
+      "kgCo2ePerKg": 26.87,
+      "gSo2ePerKg": 133.07,
+      "gPo4ePerKg": 227.22,
+      "lWaterScarcityPerKg": 127259.0
+    }
+  ]
+}

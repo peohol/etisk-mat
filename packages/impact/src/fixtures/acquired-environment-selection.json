@@ -1,0 +1,86 @@
+[
+  {
+    "ingredientId": "ing-mvt-havregryn",
+    "product": "Oatmeal",
+    "label": "Havregryn (Oatmeal)",
+    "rationale": "Havregryn mappet til P&N «Oatmeal» (globalt snitt)."
+  },
+  {
+    "ingredientId": "ing-mvt-lok",
+    "product": "Onions & Leeks",
+    "label": "Løk (Onions & Leeks)",
+    "rationale": "Løk mappet til P&N «Onions & Leeks» (globalt snitt)."
+  },
+  {
+    "ingredientId": "ing-mvt-hvitlok",
+    "product": "Onions & Leeks",
+    "label": "Hvitløk (Onions & Leeks, proxy)",
+    "rationale": "Hvitløk har ingen egen P&N-kategori; nærmeste løkvekst «Onions & Leeks» brukt som proxy. Bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-hermetiske-tomater",
+    "product": "Tomatoes",
+    "label": "Hermetiske tomater (Tomatoes)",
+    "rationale": "Hermetisk tomat mappet til P&N «Tomatoes» (rå tomat som proxy; prosessering ikke fanget)."
+  },
+  {
+    "ingredientId": "ing-mvt-tomatpure",
+    "product": "Tomatoes",
+    "label": "Tomatpuré (Tomatoes)",
+    "rationale": "Tomatpuré (konsentrat) mappet til P&N «Tomatoes» (rå tomat som proxy)."
+  },
+  {
+    "ingredientId": "ing-mvt-olivenolje",
+    "product": "Olive Oil",
+    "label": "Olivenolje (Olive Oil)",
+    "rationale": "Olivenolje mappet til P&N «Olive Oil» (globalt snitt)."
+  },
+  {
+    "ingredientId": "ing-mvt-hvetemel",
+    "product": "Wheat & Rye (Bread)",
+    "label": "Hvetemel (Wheat & Rye)",
+    "rationale": "Hvetemel mappet til P&N «Wheat & Rye (Bread)» (korngrunnlaget; mølling ikke separat)."
+  },
+  {
+    "ingredientId": "ing-mvt-melk",
+    "product": "Milk",
+    "label": "Melk (Milk)",
+    "rationale": "Melk mappet til P&N «Milk» (globalt snitt)."
+  },
+  {
+    "ingredientId": "ing-mvt-parmesan",
+    "product": "Cheese",
+    "label": "Parmesan (Cheese)",
+    "rationale": "Parmesan mappet til P&N «Cheese» (globalt ostesnitt)."
+  },
+  {
+    "ingredientId": "ing-mvt-gulost",
+    "product": "Cheese",
+    "label": "Gulost (Cheese)",
+    "rationale": "Gulost mappet til P&N «Cheese» (globalt ostesnitt)."
+  },
+  {
+    "ingredientId": "ing-mvt-lasagneplater",
+    "product": "Wheat & Rye (Bread)",
+    "label": "Lasagneplater (Wheat & Rye)",
+    "rationale": "Tørr pasta mappet til P&N «Wheat & Rye (Bread)» (hveteråvaren som proxy)."
+  },
+  {
+    "ingredientId": "ing-mvt-plantebasert-middagsdeig",
+    "product": "Tofu",
+    "label": "Plantebasert middagsdeig (Tofu)",
+    "rationale": "Soyaproteinprodukt mappet til P&N «Tofu» (nærmeste soyaprodukt som proxy)."
+  },
+  {
+    "ingredientId": "ing-mvt-miso",
+    "product": "Tofu",
+    "label": "Miso (Tofu)",
+    "rationale": "Fermentert soyabønnepasta mappet til P&N «Tofu» (soyaprodukt som proxy)."
+  },
+  {
+    "ingredientId": "ing-mvt-squash",
+    "product": "Other Vegetables",
+    "label": "Squash (Other Vegetables)",
+    "rationale": "Squash mappet til P&N «Other Vegetables» (globalt snitt)."
+  }
+]

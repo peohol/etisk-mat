@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import type { SourceMetadata } from "@etisk-mat/domain";
 import {
@@ -6,39 +7,29 @@ import {
   mapHenWelfareRubric,
   type DeforestationRisk,
 } from "@etisk-mat/scoring";
+import {
+  buildPooreNemecekEvidence,
+  pooreNemecekSource,
+  PooreNemecekSelectionSchema,
+  type PooreNemecekSelection,
+} from "./pooreNemecek";
+import acquiredEnvironmentJson from "./fixtures/acquired-environment-selection.json";
 
 // Lite, KILDEBELAGT utvalg av miljø- (Poore & Nemecek 2018) og dyrevelferdstall
 // (Veterinærinstituttets Fiskehelserapport 2025). Kildene er menneskelig godkjent (se
 // docs/source-policy/reviews/). Tallene er transkribert MANUELT fra de opplastede originalfilene i
 // `sources/` (se `sources/README.md`) – ingen API/crawling.
 //
-// Miljø: per-kg-snitt («Mean») fra Poore & Nemecek datasett S2, arket «Results - Retail Weight»
-// (`sources/poore-nemecek-2018-dataset-s2-results.xls`). Velferd: avledet av Fiskehelserapporten
-// 2025 (s. 7–8). Eksakte rader/sider er sitert i hvert `claim`. wq_*-avbildningen (rå funn → delskår)
-// er fortsatt FORELØPIG/konservativ og ikke en ratifisert rubrikk – se review-doc.
+// Miljø (P&N): verdiene leses fra det verifiserte snapshotet (fixtures/poore-nemecek-retail-weight.json,
+// uttrukket av scripts/extract-poore-nemecek.py fra datasett S2 «Results - Retail Weight», Mean).
+// Innhentingen for en ingrediens er en MAPPING ingrediens → P&N-produktkategori (ADR 0074): kuratert
+// (POORE_NEMECEK_SELECTION) + auto-hentet (acquired-environment-selection.json). Velferd: avledet av
+// Fiskehelserapporten 2025 (s. 7–8). wq_*-avbildningen er fortsatt FORELØPIG/konservativ.
 //
 // Delt pakke (ADR 0069): både web-appen og pipelinen (worker) bruker disse kildebelagte bevisene, så
 // de bor her i stedet for i apps/web. Web re-eksporterer for bakoverkompatibilitet.
 
 const TS = "2026-06-10T00:00:00.000Z";
-
-/** Felles kildemetadata for Poore & Nemecek (peker på den godkjente SourceRecord-en). */
-function pooreNemecekSource(id: string): SourceMetadata {
-  return {
-    id,
-    sourceRecordId: "src-poore-nemecek-2018",
-    sourceType: "scientific_publication",
-    title: "Poore & Nemecek (2018), Science 360:987–992",
-    url: "https://www.science.org/doi/10.1126/science.aaq0216",
-    publishedAt: "2018-06-01",
-    retrievedAt: TS,
-    retrievalMethod: "manual",
-    reliabilityTier: "high",
-    sourceVersion: "Datasett S2, «Results - Retail Weight», Mean",
-    license:
-      "Faktatall gjengitt med kildehenvisning (DOI 10.1126/science.aaq0216), transkribert fra sources/poore-nemecek-2018-dataset-s2-results.xls.",
-  };
-}
 
 /** Felles kildemetadata for Veterinærinstituttets Fiskehelserapport. */
 function fiskehelseSource(id: string): SourceMetadata {
@@ -57,110 +48,63 @@ function fiskehelseSource(id: string): SourceMetadata {
   };
 }
 
-const VERIFY_ENV =
-  "Globalt snitt (Mean) fra Poore & Nemecek 2018, datasett S2 «Results - Retail Weight». Globale snitt; norsk kontekst må vurderes per vare.";
+// --- Poore & Nemecek miljømapping (ingrediens → produktkategori, ADR 0074) ---
 
-interface EnvRow {
-  ingredientId: string;
-  /** kg CO2e per kg produkt (globalt snitt). */
-  kgCo2ePerKg: number;
-  /** m² landareal per kg produkt per år (globalt snitt). */
-  m2LandPerKg: number;
-  /** g SO2-ekv per kg (forsuring, globalt snitt). */
-  gSo2ePerKg: number;
-  /** g PO4-ekv per kg (eutrofiering, globalt snitt). */
-  gPo4ePerKg: number;
-  /** L-ekv per kg (knapphetsvektet vann / stress-weighted water, globalt snitt). */
-  lWaterScarcityPerKg: number;
-  label: string;
-}
-
-// Verifiserte snitt-verdier (Mean) fra P&N datasett S2, «Results - Retail Weight»: klima, areal,
-// forsuring (g SO2eq), eutrofiering (g PO4eq) og knapphetsvektet vann (Stress-Weighted Water Use).
-// Radnavnet i datasettet er oppgitt per linje.
-const ENV_ROWS: EnvRow[] = [
-  { ingredientId: "ing-mvt-rode-linser", label: "Belgvekster/linser (Other Pulses)", kgCo2ePerKg: 1.79, m2LandPerKg: 15.57, gSo2ePerKg: 22.07, gPo4ePerKg: 17.08, lWaterScarcityPerKg: 22477.4 },
-  { ingredientId: "ing-mvt-gulrot", label: "Rotgrønnsaker (Root Vegetables)", kgCo2ePerKg: 0.43, m2LandPerKg: 0.33, gSo2ePerKg: 2.9, gPo4ePerKg: 1.61, lWaterScarcityPerKg: 929.2 },
-  { ingredientId: "ing-mvt-tofu", label: "Tofu", kgCo2ePerKg: 3.16, m2LandPerKg: 3.52, gSo2ePerKg: 6.7, gPo4ePerKg: 6.16, lWaterScarcityPerKg: 5113.2 },
-  { ingredientId: "ing-mvt-rapsolje", label: "Rapsolje (Rapeseed Oil)", kgCo2ePerKg: 3.77, m2LandPerKg: 10.63, gSo2ePerKg: 28.51, gPo4ePerKg: 19.19, lWaterScarcityPerKg: 10593.7 },
-  { ingredientId: "ing-oppdrettslaks", label: "Oppdrettsfisk (Fish, farmed)", kgCo2ePerKg: 13.63, m2LandPerKg: 8.41, gSo2ePerKg: 65.91, gPo4ePerKg: 235.12, lWaterScarcityPerKg: 41572.2 },
+/**
+ * Kuratert mapping: demo-ingrediensene (Matvaretabellen-ids) + oppdrettslaks → P&N-produktkategori.
+ * `label` beholdes for sporbar/lesbar claim-tekst; verdiene hentes fra det verifiserte snapshotet.
+ */
+export const POORE_NEMECEK_SELECTION: readonly PooreNemecekSelection[] = [
+  { ingredientId: "ing-mvt-rode-linser", product: "Other Pulses", label: "Belgvekster/linser (Other Pulses)" },
+  { ingredientId: "ing-mvt-gulrot", product: "Root Vegetables", label: "Rotgrønnsaker (Root Vegetables)" },
+  { ingredientId: "ing-mvt-tofu", product: "Tofu", label: "Tofu" },
+  { ingredientId: "ing-mvt-rapsolje", product: "Rapeseed Oil", label: "Rapsolje (Rapeseed Oil)" },
+  { ingredientId: "ing-oppdrettslaks", product: "Fish (farmed)", label: "Oppdrettsfisk (Fish, farmed)" },
 ];
 
-/** Bygger klima-, areal-, forsurings- og eutrofieringsbevis (per kg) for én ingrediens fra en P&N-rad. */
-function buildEnvironmentEvidence(row: EnvRow): EvidenceItem[] {
-  const extra: [string, "g_so2e" | "g_po4e" | "l_water_scarcity", number, string][] = [
-    ["so2e", "g_so2e", row.gSo2ePerKg, `${row.gSo2ePerKg} g SO2e per kg (forsuring)`],
-    ["po4e", "g_po4e", row.gPo4ePerKg, `${row.gPo4ePerKg} g PO4e per kg (eutrofiering)`],
-    ["watersc", "l_water_scarcity", row.lWaterScarcityPerKg, `${row.lWaterScarcityPerKg} L-ekv per kg (knapphetsvektet vann)`],
-  ];
-  return [
-    ...extra.map(([key, unit, value, label]) =>
-      EvidenceItem.parse({
-        id: `ev-pn-${key}-${row.ingredientId}`,
-        subjectType: "ingredient",
-        subjectId: row.ingredientId,
-        claim: `${row.label}: ${label} (Poore & Nemecek 2018, globalt snitt)`,
-        dimension: "environment",
-        value,
-        valueUnit: unit,
-        valueBasis: "per_kg",
-        source: pooreNemecekSource(`srcm-pn-${key}-${row.ingredientId}`),
-        confidence: 0.8,
-        retrievedAt: TS,
-        notes: VERIFY_ENV,
-      }),
-    ),
-    EvidenceItem.parse({
-      id: `ev-pn-co2e-${row.ingredientId}`,
-      subjectType: "ingredient",
-      subjectId: row.ingredientId,
-      claim: `${row.label}: ${row.kgCo2ePerKg} kg CO2e per kg (Poore & Nemecek 2018, globalt snitt)`,
-      dimension: "environment",
-      value: row.kgCo2ePerKg,
-      valueUnit: "kg_co2e",
-      valueBasis: "per_kg",
-      source: pooreNemecekSource(`srcm-pn-co2e-${row.ingredientId}`),
-      confidence: 0.8,
-      retrievedAt: TS,
-      notes: VERIFY_ENV,
-    }),
-    EvidenceItem.parse({
-      id: `ev-pn-land-${row.ingredientId}`,
-      subjectType: "ingredient",
-      subjectId: row.ingredientId,
-      claim: `${row.label}: ${row.m2LandPerKg} m² land per kg/år (Poore & Nemecek 2018, globalt snitt)`,
-      dimension: "environment",
-      value: row.m2LandPerKg,
-      valueUnit: "m2_land",
-      valueBasis: "per_kg",
-      source: pooreNemecekSource(`srcm-pn-land-${row.ingredientId}`),
-      confidence: 0.8,
-      retrievedAt: TS,
-      notes: VERIFY_ENV,
-    }),
-  ];
-}
+/** Auto-hentede mappinger lagt til av miljø-innhentingsagenten (ADR 0074). Validert ved innlasting. */
+export const ACQUIRED_POORE_NEMECEK_SELECTION: readonly PooreNemecekSelection[] = z
+  .array(PooreNemecekSelectionSchema)
+  .parse(acquiredEnvironmentJson);
+
+/** Alle P&N-mappinger som feeder pipelinen (Matvaretabellen-ids + oppdrettslaks): kuratert + auto-hentet. */
+const ALL_POORE_NEMECEK_SELECTION: readonly PooreNemecekSelection[] = [
+  ...POORE_NEMECEK_SELECTION,
+  ...ACQUIRED_POORE_NEMECEK_SELECTION,
+];
+
+// Data-integritetsinvariant (jf. matvaretabellen): ingen ingrediens kan ha to P&N-mappinger.
+(() => {
+  const seen = new Set<string>();
+  for (const s of ALL_POORE_NEMECEK_SELECTION) {
+    if (seen.has(s.ingredientId)) {
+      throw new Error(`Duplikat P&N-mapping for ${s.ingredientId} (ADR 0074).`);
+    }
+    seen.add(s.ingredientId);
+  }
+})();
 
 /** Miljøbevis (per kg) fra Poore & Nemecek for demo-ingrediensene (Matvaretabellen-ids) + oppdrettslaks. */
-export const pooreNemecekEnvironmentEvidence: EvidenceItem[] = ENV_ROWS.flatMap(buildEnvironmentEvidence);
+export const pooreNemecekEnvironmentEvidence: EvidenceItem[] =
+  ALL_POORE_NEMECEK_SELECTION.flatMap(buildPooreNemecekEvidence);
 
 /** Miljøbevis (P&N) per ingrediens-id (Matvaretabellen-ids) – for pipelinens skåringssteg (ADR 0069). */
 export const pooreNemecekEnvironmentEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> =
-  new Map(ENV_ROWS.map((row) => [row.ingredientId, buildEnvironmentEvidence(row)] as const));
+  new Map(ALL_POORE_NEMECEK_SELECTION.map((s) => [s.ingredientId, buildPooreNemecekEvidence(s)] as const));
 
 // Samme P&N-snitt avbildet på EKSEMPEL-ingrediensenes ids (apps/web/src/data/ingredients.ts), slik at
 // eksempel-oppskriftene også får reelle miljøskårer. Havre = «Oatmeal», egg = «Eggs».
-const EXAMPLE_ENV_ROWS: EnvRow[] = [
-  { ingredientId: "ing-havregryn", label: "Havregryn (Oatmeal)", kgCo2ePerKg: 2.48, m2LandPerKg: 7.6, gSo2ePerKg: 10.68, gPo4ePerKg: 11.23, lWaterScarcityPerKg: 18786.2 },
-  { ingredientId: "ing-gulrot", label: "Rotgrønnsaker (Root Vegetables)", kgCo2ePerKg: 0.43, m2LandPerKg: 0.33, gSo2ePerKg: 2.9, gPo4ePerKg: 1.61, lWaterScarcityPerKg: 929.2 },
-  { ingredientId: "ing-rode-linser", label: "Belgvekster/linser (Other Pulses)", kgCo2ePerKg: 1.79, m2LandPerKg: 15.57, gSo2ePerKg: 22.07, gPo4ePerKg: 17.08, lWaterScarcityPerKg: 22477.4 },
-  { ingredientId: "ing-rapsolje", label: "Rapsolje (Rapeseed Oil)", kgCo2ePerKg: 3.77, m2LandPerKg: 10.63, gSo2ePerKg: 28.51, gPo4ePerKg: 19.19, lWaterScarcityPerKg: 10593.7 },
-  { ingredientId: "ing-egg", label: "Egg (Eggs)", kgCo2ePerKg: 4.67, m2LandPerKg: 6.27, gSo2ePerKg: 53.67, gPo4ePerKg: 21.76, lWaterScarcityPerKg: 17982.7 },
+export const EXAMPLE_POORE_NEMECEK_SELECTION: readonly PooreNemecekSelection[] = [
+  { ingredientId: "ing-havregryn", product: "Oatmeal", label: "Havregryn (Oatmeal)" },
+  { ingredientId: "ing-gulrot", product: "Root Vegetables", label: "Rotgrønnsaker (Root Vegetables)" },
+  { ingredientId: "ing-rode-linser", product: "Other Pulses", label: "Belgvekster/linser (Other Pulses)" },
+  { ingredientId: "ing-rapsolje", product: "Rapeseed Oil", label: "Rapsolje (Rapeseed Oil)" },
+  { ingredientId: "ing-egg", product: "Eggs", label: "Egg (Eggs)" },
 ];
 
 /** Miljøbevis per eksempel-ingrediens-id (for eksempel-oppskriftene). */
 export const exampleEnvironmentEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = new Map(
-  EXAMPLE_ENV_ROWS.map((row) => [row.ingredientId, buildEnvironmentEvidence(row)] as const),
+  EXAMPLE_POORE_NEMECEK_SELECTION.map((s) => [s.ingredientId, buildPooreNemecekEvidence(s)] as const),
 );
 
 /** Kildemetadata (Poore & Nemecek) for attribution i visningen. */
@@ -430,3 +374,5 @@ export const pipelineEnvironmentEvidenceByIngredientId: ReadonlyMap<string, Evid
   for (const [id, evidence] of deduceBiodiversityEvidenceByIngredientId) add(id, evidence);
   return map;
 })();
+
+export * from "./pooreNemecek";
