@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "ingredientId": "ing-mvt-pastinakk",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-kalrot",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  }
+]

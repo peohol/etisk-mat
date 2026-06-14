@@ -1,0 +1,23 @@
+{
+  "id": "a4fd9b4c-b9ce-4ead-a62b-ada9d92d1edb",
+  "status": "published",
+  "sourceRecordId": "src-etisk-mat-egne-oppskrifter",
+  "sourceUrl": "https://www.etiskmat.no/egne-oppskrifter/ovnsbakte-rotgronnsaker",
+  "fingerprint": "url:etiskmat.no/egne-oppskrifter/ovnsbakte-rotgronnsaker",
+  "recipeId": "recipe-ovnsbakte-rotgronnsaker",
+  "sourceTitle": "Ovnsbakte rotgrønnsaker",
+  "sourceLanguage": "nb",
+  "provenanceRunIds": [
+    "run-1781446173128-1",
+    "run-1781446195048-1",
+    "run-1781446205914-1",
+    "run-1781446312580-1",
+    "c2f75fcd-460e-422f-ba12-3b776f75261f",
+    "5c782355-fa76-4f26-b19a-f9e811fdcfd3",
+    "run-1781446356173-1",
+    "run-1781446384278-1",
+    "run-1781446399629-1"
+  ],
+  "discoveredAt": "2026-06-14T14:09:20.371Z",
+  "statusChangedAt": "2026-06-14T14:13:19.631Z"
+}
