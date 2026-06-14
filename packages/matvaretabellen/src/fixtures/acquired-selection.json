@@ -20,15 +20,15 @@
     "ingredientId": "ing-mvt-pastinakk",
     "slug": "pastinakk",
     "canonicalName": "Pastinakk",
-    "category": "annet",
-    "rationale": "Auto-hentet fra Matvaretabellen («Pastinakk, rå», matvarekode 06.049). Kategori utledet av matvaregruppe – mapping bør reviewes."
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Pastinakk, rå», matvarekode 06.049). Kategori satt til grønnsak ved review (rotgrønnsak; auto-utledningen ga «annet» for matvaregruppe 06)."
   },
   {
     "foodId": "06.041",
     "ingredientId": "ing-mvt-kalrot",
     "slug": "kalrot",
     "canonicalName": "Kålrot",
-    "category": "annet",
-    "rationale": "Auto-hentet fra Matvaretabellen («Kålrot, kålrabi, norsk, rå», matvarekode 06.041). Kategori utledet av matvaregruppe – mapping bør reviewes."
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Kålrot, kålrabi, norsk, rå», matvarekode 06.041). Kategori satt til grønnsak ved review (rotgrønnsak; auto-utledningen ga «annet» for matvaregruppe 06)."
   }
 ]
