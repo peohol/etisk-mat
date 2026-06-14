@@ -11,7 +11,6 @@ import {
 import {
   deduceBiodiversityEvidenceByIngredientId,
   NON_NORWEGIAN_DAIRY_IDS,
-  pipelineEnvironmentEvidenceByIngredientId,
   pipelineWelfareEvidenceByIngredientId,
   pooreNemecekProductByIngredientId,
   runBiodiversityAcquire,
@@ -95,7 +94,10 @@ export async function handleAcquireGaps(
   const references = recipeCanonicalizationReferences(recipe, extract);
 
   const foods = opts.foods ?? (await fetchFoodsCatalogue());
-  const envMapped = opts.alreadyMappedEnv ?? new Set(pipelineEnvironmentEvidenceByIngredientId.keys());
+  // P&N-SPESIFIKK vakt (ikke det aggregerte miljøkartet): en ingrediens kan ha økotoks/biodiversitet
+  // uten P&N-mapping, og da skal P&N-innhentingen fortsatt kjøre (ellers rapporteres miljø som dekket
+  // selv om P&N-dimensjonen mangler, Codex P2). Biodiversitet og velferd har sine egne vakter under.
+  const envMapped = opts.alreadyMappedEnv ?? new Set(pooreNemecekProductByIngredientId.keys());
   // Biodiversitet er KURATERT i BIO_ROWS (ikke bare den auto-hentede fixturen), så vakta må
   // inkludere de kuraterte id-ene – ellers skriver vi et duplikat som bryter ALL_BIO_ROWS-
   // invarianten ved neste innlasting (Codex/code-review: kritisk).

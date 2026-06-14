@@ -148,6 +148,9 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     const brokkoliLine = result.message.split("\n").find((l) => l.includes("ing-brokkoli")) ?? "";
     expect(brokkoliLine).toContain("ing-mvt-brokkoli");
     expect(brokkoliLine).not.toContain("biodiversitet");
+    // Miljø (P&N) skal LIKEVEL hentes – env og bio er gated uavhengig (env på P&N-dekning, ikke
+    // det aggregerte miljøkartet, Codex P2).
+    expect(brokkoliLine).toContain("miljø");
   });
 
   it("tråder eksisterende P&N-produkt til biodiversitet ved top-up (Codex P2)", async () => {
