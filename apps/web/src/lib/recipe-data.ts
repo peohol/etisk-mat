@@ -1,4 +1,3 @@
-import { recipeRatingStats } from "@etisk-mat/domain";
 import type { EvidenceItem, Ingredient, IngredientCategory, Recipe, Score, SourceType } from "@etisk-mat/domain";
 import { recipeScoresV1 } from "@etisk-mat/scoring";
 import type { RecipeScoresV1Result } from "@etisk-mat/scoring";
@@ -6,7 +5,6 @@ import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { scoreState } from "@etisk-mat/ui";
 import type { NutritionRow, SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
-import { ratingForRecipe } from "@/data/ratings";
 import { pipelineEnvironmentEvidenceByIngredientId } from "@/data/sourced-impact";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
 
@@ -131,13 +129,6 @@ export function recipeCardMeta(view: {
   return meta;
 }
 
-function ratingView(recipeId: string): RecipeRatingView | undefined {
-  const rating = ratingForRecipe(recipeId);
-  if (!rating) return undefined;
-  const { count, average } = recipeRatingStats(rating);
-  return { average, count, distribution: [...rating.distribution] };
-}
-
 const SOURCE_TYPE_FALLBACK: SourceType = "manual_entry";
 
 /** Matvaretabellen-korpuset (id → ingrediens) for navn/kategori/standardvekt i visningen. */
@@ -258,7 +249,9 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     source: toSourceLike(recipe.source),
     priceSource: null,
     dietChips,
-    rating: ratingView(recipe.id),
+    // Ingen eksempel-stemmer på ekte publiserte oppskrifter; ekte brukervurderinger legges på
+    // av detaljsiden (getLiveRecipeRatings) når Supabase er tilgjengelig (Codex P2, PR #165).
+    rating: undefined,
     scores,
     nutritionRows: null,
     nutritionSource: null,
