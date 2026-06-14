@@ -41,19 +41,21 @@ export default function AdminSourcesPage() {
 
       <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
         <p className="font-semibold">
-          Åtte reelle kilder er godkjent – hver kun for sin dimensjon.
+          Reelle kilder er godkjent – hver kun for sin dimensjon.
         </p>
         <p className="mt-1">
           Menneskelig godkjent (<code>approved</code> + <code>allowedUse = full</code>):{" "}
           <strong>Matvaretabellen</strong> &amp; <strong>Fineli</strong> (<code>nutrition</code>),{" "}
           <strong>Poore &amp; Nemecek 2018</strong>, <strong>AGRIBALYSE</strong> &amp;{" "}
           <strong>DeDuCE</strong> (<code>environment</code>),{" "}
-          <strong>Veterinærinstituttets Fiskehelserapport</strong> &amp; <strong>Animalia (Kjøttets tilstand)</strong> (<code>animal_welfare</code>) og{" "}
-          <strong>NNR 2023-bakgrunnsartikler</strong> (<code>scoring_methodology</code>). Godkjenningen
+          <strong>Veterinærinstituttets Fiskehelserapport</strong> &amp; <strong>Animalia (Kjøttets tilstand)</strong> (<code>animal_welfare</code>),{" "}
+          <strong>NNR 2023-bakgrunnsartikler</strong> &amp; <strong>Helsedirektoratet</strong> (kostråd/referanseverdier) (<code>scoring_methodology</code>) og{" "}
+          <strong>SSB</strong> (<code>price</code>). Godkjenningen
           er avgrenset per dimensjon. <strong>Ikke-kommersielle</strong> kilder (GBD/IHME, PhyFoodComp)
           er <code>restricted</code> – kun metode-/valideringsreferanse, ikke innebygd data. Øvrige
           reelle kilder (inkl. BarentsWatch, Open Food Facts, Mattilsynets data) er <strong>ikke</strong>{" "}
-          godkjent ennå. «TEST ONLY»-kilder er ikke reelle kilder. Se{" "}
+          godkjent ennå. Henting fra de godkjente API-ene (Helsedirektoratet/SSB) krever i tillegg at
+          vertene legges i miljøets egress-allowlist. «TEST ONLY»-kilder er ikke reelle kilder. Se{" "}
           <code>docs/source-policy/source-approval-policy.md</code>.
         </p>
       </div>
