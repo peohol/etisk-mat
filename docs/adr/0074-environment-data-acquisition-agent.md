@@ -66,6 +66,19 @@ verdi, kilde) – verifisert av at hele testpakken (web sourced-impact, skåring
   pasta/mel→Wheat & Rye, soyaprodukter→Tofu, hermetisk/puré-tomat→Tomatoes) er merket i `rationale`.
 - Publiserte oppskrifter re-skåres IKKE automatisk når dekningen øker (oppdateringsagenten trigger på
   formelversjon, ADR 0068). Re-vurdering ved endret dekning er naturlig neste steg.
-- Avgrenset til P&N i denne omgang. Tilsvarende utvidelse av AGRIBALYSE (økotoksisitet) og DeDuCE
-  (biodiversitet/avskoging) til hele korpuset – og en egen dyrevelferds-innhenting – er videre arbeid.
+- Avgrenset til P&N i første omgang.
+
+## Oppfølging 2026-06-14: rundet ut miljødekningen (AGRIBALYSE + DeDuCE)
+
+Etter P&N-innhentingen ble miljødekningen rundet ut for hele Matvaretabellen-korpuset:
+
+- **AGRIBALYSE-økotoksisitet** (CTUe/kg, EF 3.1, src-agribalyse): de 14 nye ingrediensene mappet til
+  AGRIBALYSE-produkter; verdiene verifisert mot kildefilen (`scripts/verify-agribalyse-ecotox.py`,
+  20 verdier OK). Dekker pesticid-/økotoksisitets-delskåren (10 %).
+- **DeDuCE-biodiversitet** (risikoflagg, src-deduce-deforestation): risikotier per vare for de samme
+  ingrediensene (temperert plantedyrking → low; meieri m/ soyafôr → moderate; soya → very_high).
+  Dekker biodiversitets-delskåren (20 %).
+- Med P&N (60 %) + økotoksisitet (10 %) + biodiversitet (20 %) har de 18 dekkede ingrediensene nå
+  inntil ~90 % miljø-indikatordekning. Gjenstår: norsk logistikk-delskår (10 %), egen
+  dyrevelferds-innhenting, og re-skåring av publiserte oppskrifter ved økt dekning.
 - Fortsatt KUN `environment`, kun godkjente kilder, ingen nettverk i runtime, ingen fri crawling.
