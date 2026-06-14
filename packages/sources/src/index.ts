@@ -6,6 +6,9 @@ import { SourceRecord } from "@etisk-mat/domain";
 //   (`nutrition`); Poore & Nemecek 2018 + AGRIBALYSE + DeDuCE (`environment`); Veterinærinstituttets
 //   Fiskehelserapport + Animalia (`animal_welfare`); NNR 2023 + Helsedirektoratet (kostråd/
 //   referanseverdier) (`scoring_methodology`); SSB (`price`). Se APPROVED_REAL_SOURCE_IDS.
+// - Kassalapp (`price`) er `approved` men `allowedUse: restricted`: faktiske butikkpriser til
+//   kr/porsjon-estimat, godkjent for det IKKE-kommersielle hobbyprosjektet (gratis-tilgang); ikke for
+//   kommersiell bruk uten betalt tilgang. Krever API-nøkkel + egress-allowlist for live henting.
 // - Ikke-kommersielle kilder (GBD/IHME, PhyFoodComp) er `restricted`: kun metode-/valideringsreferanse,
 //   aldri innebygd data (appen kan bli kommersiell).
 // - Øvrige reelle kilder er `candidate` (BarentsWatch, Open Food Facts, Mattilsynet-data m.fl. –
@@ -142,6 +145,25 @@ const rawSourceRecords = [
     updateCadence: "continuous",
     notes:
       "Åpent statistikk-API (PxWebApi på data.ssb.no), CC BY 4.0; nyttig for konsumpris/prisindekser og makrodata til pris-dimensjonen. Gir prisnivå/-utvikling, ikke presise butikkpriser per ingrediens. Kontrollert live henting gjort (ADR 0077): committet, hashet snapshot av konsumprisindeks per matvaregruppe (tabell 14700) i @etisk-mat/public-data.",
+    createdAt: TS,
+    updatedAt: "2026-06-14T00:00:00.000Z",
+  },
+  {
+    id: "src-kassalapp",
+    title: "Kassalapp",
+    sourceType: "database",
+    publisher: "Kassalapp",
+    url: "https://kassal.app/api",
+    license:
+      "Kassalapp API. Gratis-tilgang er tiltenkt hobby/IKKE-kommersiell bruk, med kildeangivelse (oppgi Kassalapp). Kommersiell bruk krever betalt tilgang. Godkjent av repo-eier 2026-06-14 for det ikke-kommersielle hobbyprosjektet.",
+    reliabilityTier: "medium",
+    approvalStatus: "approved",
+    allowedUse: "restricted",
+    allowedForDimensions: ["price"],
+    retrievalMethodsAllowed: ["api"],
+    updateCadence: "continuous",
+    notes:
+      "Norsk dagligvare-/pris-API (faktiske butikkpriser per produkt). Brukes til kr/porsjon-ESTIMAT (faktatall, ingen prisskår). allowedUse=restricted: gratis-tilgangen tillater ikke kommersiell bruk – oppgrader til betalt tilgang og revurder før en evt. kommersiell lansering. Live henting krever API-nøkkel (KASSALAPP_API_TOKEN) + at kassal.app er i egress-allowlisten. Attribusjon (Kassalapp) kreves der pris vises.",
     createdAt: TS,
     updatedAt: "2026-06-14T00:00:00.000Z",
   },
@@ -421,6 +443,7 @@ export const APPROVED_REAL_SOURCE_IDS = [
   "src-fineli",
   "src-helsedir-kostrad",
   "src-ssb",
+  "src-kassalapp",
 ] as const;
 
 /**
@@ -585,6 +608,24 @@ export const sourceAssessments: SourceAssessment[] = [
     lastReviewedAt: "2026-06-14T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
     reviewDoc: "docs/source-policy/reviews/ssb.md",
+  },
+  {
+    sourceRecordId: "src-kassalapp",
+    geographicRelevance: "Norge",
+    relevantDimensions: ["price"],
+    licenseNotes:
+      "Gratis-tilgang tiltenkt hobby/ikke-kommersiell bruk, med kildeangivelse (Kassalapp). Kommersiell bruk krever betalt tilgang. Godkjent av repo-eier 2026-06-14 for det ikke-kommersielle hobbyprosjektet.",
+    qualityNotes: "Faktiske norske butikkpriser per produkt; grunnlag for kr/porsjon-ESTIMAT (ikke en prisskår).",
+    caveats: [
+      "allowedUse=restricted: ikke for kommersiell/full publisert bruk – oppgrader til betalt tilgang + revurder før en evt. kommersiell lansering.",
+      "Butikk-/tidspunktspesifikke priser; ingrediens→produkt-mapping har usikkerhet (moderat confidence).",
+      "Live henting krever API-nøkkel (KASSALAPP_API_TOKEN) + at kassal.app er i egress-allowlisten; ingen priser hentes ellers.",
+    ],
+    confidence: 0.55,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-14T00:00:00.000Z",
+    nextReviewDueAt: "2026-12-01",
+    reviewDoc: "docs/source-policy/reviews/kassalapp.md",
   },
   {
     sourceRecordId: "src-mattilsynet-dyrevelferd",

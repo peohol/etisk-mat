@@ -191,6 +191,20 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(assessment?.whyNotApproved).toBeUndefined();
   });
 
+  it("Kassalapp er approved for price, men allowedUse=restricted (ikke-kommersiell) – ikke publiserbar for full bruk", () => {
+    const k = rec("src-kassalapp");
+    expect(k.approvalStatus).toBe("approved");
+    expect(k.allowedUse).toBe("restricted");
+    expect(k.allowedForDimensions).toEqual(["price"]);
+    expect(k.license).toBeDefined();
+    // approved → står på den eksplisitte, menneskelig besluttede listen ...
+    expect([...APPROVED_REAL_SOURCE_IDS]).toContain("src-kassalapp");
+    // ... men restricted bruk: ikke publiserbar for full/kommersiell gjenbruk (gratis-tilgang).
+    expect(publishable("src-kassalapp", "price")).toBe(false);
+    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-kassalapp");
+    expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/kassalapp.md");
+  });
+
   it("ikke-kommersielle kilder (GBD/PhyFoodComp) er restricted og ikke publiserbare", () => {
     for (const id of ["src-gbd-ihme", "src-phyfoodcomp"]) {
       expect(rec(id).approvalStatus).toBe("restricted");

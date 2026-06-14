@@ -12,13 +12,15 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "acquire-ssb-price": "tsx src/ssb/scripts/acquire.ts",
-    "acquire-helsedir": "tsx src/helsedir/scripts/acquire.ts"
+    "acquire-helsedir": "tsx src/helsedir/scripts/acquire.ts",
+    "acquire-kassalapp-price": "tsx src/kassalapp/scripts/acquire.ts"
   },
   "dependencies": {
     "@etisk-mat/domain": "workspace:*",
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@etisk-mat/scoring": "workspace:*",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }
