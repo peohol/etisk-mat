@@ -50,6 +50,76 @@ export interface KassalappPriceInput {
   weightUnit?: string | null;
 }
 
+/** Pakkestørrelse utledet fra et produktnavn. */
+export interface ParsedWeight {
+  weight: number;
+  unit: string;
+}
+
+/** Alle enheter vi kan tolke i et navn (vekt + volum), for navn-parseren. */
+const NAME_WEIGHT_UNITS = "kg|g|hg|mg|l|dl|cl|ml";
+
+/**
+ * Utleder pakkestørrelse fra et produktNAVN når de strukturerte feltene mangler. Bekreftet ved første
+ * live henting: Kassalapp lar ofte `weight`/`weight_unit` være `null`, og oppgir størrelsen i navnet
+ * («Änglamark Hvetemel 1kg», «Regal Bakerens Utvalgte Hvetemel 2000g», «Hvetemel Siktet 2kg
+ * Møllerens»). Vi tolker derfor navnet KONSERVATIVT:
+ *  - flerpakning «N x M <enhet>» (f.eks. «4stk x 2kg») → N·M (totalvekt),
+ *  - ellers den FØRSTE «<tall> <enhet>»-token i navnet.
+ * Finner vi ingen utvetydig størrelse, returneres `undefined` (vi gjetter ikke). Komma godtas som
+ * desimaltegn (norsk). Enheten valideres siden av `productToPricePerKg`.
+ */
+export function parseWeightFromName(name: string | null | undefined): ParsedWeight | undefined {
+  if (!name) return undefined;
+  const text = name.toLowerCase();
+
+  // Flerpakning: «4 x 2kg», «4stk x 2 kg», «2 × 500 g» → antall · størrelse (totalvekt).
+  const multipack = new RegExp(
+    `(\\d+)\\s*(?:stk\\.?|pk|pakke)?\\s*[x×]\\s*(\\d+(?:[.,]\\d+)?)\\s*(${NAME_WEIGHT_UNITS})\\b`,
+  ).exec(text);
+  if (multipack) {
+    const [, countStr, sizeStr, unit] = multipack;
+    const count = Number(countStr);
+    const size = Number(sizeStr?.replace(",", "."));
+    if (unit && Number.isFinite(count) && Number.isFinite(size) && count > 0 && size > 0) {
+      return { weight: count * size, unit };
+    }
+  }
+
+  // Enkelt størrelses-token: «1kg», «2000 g», «5 dl». Lookbehind `(?<!/)` hindrer at brøk-størrelser
+  // som «1/2kg» feiltolkes som «2 kg» – da returnerer vi heller undefined enn å gjette feil.
+  const single = new RegExp(`(?<![/\\d])(\\d+(?:[.,]\\d+)?)\\s*(${NAME_WEIGHT_UNITS})\\b`).exec(text);
+  if (single) {
+    const [, sizeStr, unit] = single;
+    const size = Number(sizeStr?.replace(",", "."));
+    if (unit && Number.isFinite(size) && size > 0) return { weight: size, unit };
+  }
+  return undefined;
+}
+
+/**
+ * Finner pakkestørrelse for et produkt: foretrekker de strukturerte feltene (`weight`/`weight_unit`),
+ * og faller tilbake på navn-parseren når de mangler. Returnerer `source` for sporbarhet i beviset.
+ */
+export function resolveProductWeight(input: {
+  weight?: number | null;
+  weightUnit?: string | null;
+  name?: string | null;
+}): { weight: number; unit: string; source: "field" | "name" } | undefined {
+  if (
+    input.weight !== undefined &&
+    input.weight !== null &&
+    Number.isFinite(input.weight) &&
+    input.weight > 0 &&
+    typeof input.weightUnit === "string" &&
+    input.weightUnit.trim().length > 0
+  ) {
+    return { weight: input.weight, unit: input.weightUnit, source: "field" };
+  }
+  const parsed = parseWeightFromName(input.name);
+  return parsed ? { weight: parsed.weight, unit: parsed.unit, source: "name" } : undefined;
+}
+
 /** kg per enhet for vektenheter. */
 const MASS_UNIT_TO_KG: Record<string, number> = {
   mg: 1e-6,

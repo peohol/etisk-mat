@@ -21,6 +21,7 @@ const nextConfig = {
     "@etisk-mat/example-data",
     "@etisk-mat/impact",
     "@etisk-mat/matvaretabellen",
+    "@etisk-mat/public-data",
     "@etisk-mat/repository",
     "@etisk-mat/scoring",
     "@etisk-mat/sources",

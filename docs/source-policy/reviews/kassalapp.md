@@ -55,5 +55,7 @@ trygt og forklarende.
 
 - **Status:** `approved` + `allowedUse: restricted` for `price` (besluttet 2026-06-14).
 - **Bruk:** faktiske butikkpriser → kr/porsjon-estimat (faktatall, ingen skår), med Kassalapp-attribusjon.
-- **Neste steg (krever repo-eier):** legg `kassal.app` i egress-allowlist + sett `KASSALAPP_API_TOKEN`
-  → kjør `acquire-kassalapp-price` → vis «≈ X kr per porsjon» på oppskriftssidene.
+- **Live tatt i bruk (2026-06-14, ADR 0079):** egress + `KASSALAPP_API_TOKEN` på plass; feltnavn bekreftet
+  (avvik: pakkestørrelse ofte i navnet – håndtert konservativt). Kuratert ingrediens→produkt-mapping
+  (`ingredientMap.ts`) + committet snapshot (`fixtures/kassalapp-price-selection.json`) → «≈ X kr per
+  porsjon» vises på oppskriftssidene. `ing-mvt-miso` utelatt (ingen prisdata) – ingen pris fabrikkeres.

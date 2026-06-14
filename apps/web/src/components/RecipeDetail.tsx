@@ -398,12 +398,16 @@ export function RecipeDetail({
                     </span>
                   </span>
                   <Chip kind="neutral" icon="info">
-                    Grovt anslag
+                    Estimat
                   </Chip>
                 </div>
                 <CaveatBox icon="info">
-                  Prisanslag fra et kjedeutvalg (kandidatkilde). Varierer med butikk og sesong, og er
-                  ikke godkjent for publisering som reelt tall.
+                  Faktatall, ikke en prisskår: et estimat på kr per porsjon regnet fra faktiske
+                  butikkpriser (Kassalapp), vektet etter masse og delt på antall porsjoner.
+                  {recipe.priceComplete === false
+                    ? " Bare noen av ingrediensene har pris ennå, så tallet er en delsum (reell pris er høyere)."
+                    : ""}{" "}
+                  Varierer med butikk og sesong. Kilde: {recipe.priceSource?.title ?? "Kassalapp"}.
                 </CaveatBox>
               </>
             ) : (

@@ -15,6 +15,7 @@
     "@etisk-mat/example-data": "workspace:*",
     "@etisk-mat/impact": "workspace:*",
     "@etisk-mat/matvaretabellen": "workspace:*",
+    "@etisk-mat/public-data": "workspace:*",
     "@etisk-mat/repository": "workspace:*",
     "@etisk-mat/scoring": "workspace:*",
     "@etisk-mat/sources": "workspace:*",

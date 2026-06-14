@@ -47,6 +47,9 @@ importers:
       '@etisk-mat/matvaretabellen':
         specifier: workspace:*
         version: link:../../packages/matvaretabellen
+      '@etisk-mat/public-data':
+        specifier: workspace:*
+        version: link:../../packages/public-data
       '@etisk-mat/repository':
         specifier: workspace:*
         version: link:../../packages/repository
@@ -235,6 +238,9 @@ importers:
         specifier: ^3.24.1
         version: 3.25.76
     devDependencies:
+      '@etisk-mat/matvaretabellen':
+        specifier: workspace:*
+        version: link:../matvaretabellen
       '@etisk-mat/scoring':
         specifier: workspace:*
         version: link:../scoring
