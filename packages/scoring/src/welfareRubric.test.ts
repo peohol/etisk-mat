@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { mapFishWelfareRubric, mapHenWelfareRubric, mortalityToHealthSubscore } from "./welfareRubric";
+import {
+  mapDairyCattleWelfareRubric,
+  mapFishWelfareRubric,
+  mapHenWelfareRubric,
+  mortalityToHealthSubscore,
+} from "./welfareRubric";
 
 describe("welfare-rubric@0.1.0 (oppdrettsfisk: rådata → wq_*)", () => {
   it("dødelighetskurven treffer de vedtatte knekkpunktene", () => {
@@ -77,5 +82,50 @@ describe("mapHenWelfareRubric (welfare-rubric-hen@0.1.0)", () => {
     const health = (r: ReturnType<typeof mapHenWelfareRubric>) =>
       r.subscores.find((s) => s.unit === "wq_health")!.value;
     expect(health(withDvp)).toBeGreaterThan(health(without));
+  });
+});
+
+describe("mapDairyCattleWelfareRubric (welfare-rubric-cattle@0.1.0)", () => {
+  it("produserer fem wq_*-delskårer i [0,100] med versjon og begrunnelser", () => {
+    const result = mapDairyCattleWelfareRubric();
+    expect(result.formulaVersion).toBe("welfare-rubric-cattle@0.1.0");
+    expect(result.subscores).toHaveLength(5);
+    const units = result.subscores.map((s) => s.unit).sort();
+    expect(units).toEqual(["wq_behaviour", "wq_environment", "wq_feeding", "wq_health", "wq_slaughter"]);
+    for (const s of result.subscores) {
+      expect(s.value).toBeGreaterThanOrEqual(0);
+      expect(s.value).toBeLessThanOrEqual(100);
+      expect(s.rationale.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("løsdrift gir høyere wq_environment enn båsfjøs", () => {
+    const env = (r: ReturnType<typeof mapDairyCattleWelfareRubric>) =>
+      r.subscores.find((s) => s.unit === "wq_environment")!.value;
+    expect(env(mapDairyCattleWelfareRubric({ housing: "loose" }))).toBeGreaterThan(
+      env(mapDairyCattleWelfareRubric({ housing: "tied" })),
+    );
+  });
+
+  it("default driftsform «mixed» ligger konservativt mellom løsdrift og båsfjøs (Codex P2)", () => {
+    const env = (r: ReturnType<typeof mapDairyCattleWelfareRubric>) =>
+      r.subscores.find((s) => s.unit === "wq_environment")!.value;
+    const mixed = env(mapDairyCattleWelfareRubric());
+    expect(mixed).toBeLessThan(env(mapDairyCattleWelfareRubric({ housing: "loose" })));
+    expect(mixed).toBeGreaterThan(env(mapDairyCattleWelfareRubric({ housing: "tied" })));
+  });
+
+  it("beite/mosjon gir høyere wq_behaviour enn uten", () => {
+    const beh = (r: ReturnType<typeof mapDairyCattleWelfareRubric>) =>
+      r.subscores.find((s) => s.unit === "wq_behaviour")!.value;
+    expect(beh(mapDairyCattleWelfareRubric({ grazing: true }))).toBeGreaterThan(
+      beh(mapDairyCattleWelfareRubric({ grazing: false })),
+    );
+  });
+
+  it("er konservativ: ingen delskår over 70 (foreløpig/forsiktig rubrikk)", () => {
+    for (const s of mapDairyCattleWelfareRubric().subscores) {
+      expect(s.value).toBeLessThanOrEqual(70);
+    }
   });
 });

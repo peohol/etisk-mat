@@ -19,7 +19,10 @@ import {
 import { validateOrThrow } from "@etisk-mat/validation";
 import type { CanonicalIngredientCandidate, RecipeDedupExistingRecipe } from "@etisk-mat/prompts";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { pipelineEnvironmentEvidenceByIngredientId } from "@etisk-mat/impact";
+import {
+  pipelineEnvironmentEvidenceByIngredientId,
+  pipelineWelfareEvidenceByIngredientId,
+} from "@etisk-mat/impact";
 import type { PipelineStores } from "./steps";
 
 /**
@@ -303,6 +306,8 @@ export interface FilePipelineStoreOptions {
   nutritionEvidence?: EvidenceItem[];
   /** Miljøbevis-overstyring for tester. Default: @etisk-mat/impact (P&N/AGRIBALYSE/DeDuCE). */
   environmentEvidence?: EvidenceItem[];
+  /** Dyrevelferdsbevis-overstyring for tester. Default: @etisk-mat/impact (melkeku-rubrikk). */
+  welfareEvidence?: EvidenceItem[];
   now?: () => Date;
   createId?: () => string;
 }
@@ -392,6 +397,19 @@ export function createFilePipelineStores(
           );
         }
         return [...(pipelineEnvironmentEvidenceByIngredientId.get(ingredientId) ?? [])];
+      },
+      // Dyrevelferdsbevis (welfare) fra de godkjente velferdsrubrikkene i @etisk-mat/impact
+      // (melkeku/Animalia), nøklet på Matvaretabellen-ids (ADR 0075).
+      welfareFor: async (ingredientId): Promise<EvidenceItem[]> => {
+        if (options.welfareEvidence) {
+          return options.welfareEvidence.filter(
+            (item) =>
+              item.subjectType === "ingredient" &&
+              item.subjectId === ingredientId &&
+              item.dimension === "welfare",
+          );
+        }
+        return [...(pipelineWelfareEvidenceByIngredientId.get(ingredientId) ?? [])];
       },
     },
     corpus: {

@@ -2,11 +2,13 @@ import { z } from "zod";
 import { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import type { SourceMetadata } from "@etisk-mat/domain";
 import {
+  mapDairyCattleWelfareRubric,
   mapDeforestationRisk,
   mapFishWelfareRubric,
   mapHenWelfareRubric,
   type DeforestationRisk,
 } from "@etisk-mat/scoring";
+import acquiredWelfareJson from "./fixtures/acquired-welfare-selection.json";
 import {
   buildPooreNemecekEvidence,
   pooreNemecekSource,
@@ -325,8 +327,12 @@ export const fiskehelseWelfareEvidence: EvidenceItem[] = welfareRubric.subscores
   }),
 );
 
-/** Felles kildemetadata for Animalia «Kjøttets tilstand» (peker på den godkjente SourceRecord-en). */
-function animaliaSource(id: string): SourceMetadata {
+/**
+ * Felles kildemetadata for Animalia «Kjøttets tilstand» (peker på den godkjente SourceRecord-en).
+ * `sourceVersion` parameteriseres per dyreslag/kapittel så hvert bevis siterer riktig del av rapporten
+ * (verpehøns vs. storfe), ikke en hardkodet seksjon (Codex P2).
+ */
+function animaliaSource(id: string, sourceVersion: string): SourceMetadata {
   return {
     id,
     sourceRecordId: "src-animalia-kjottets-tilstand",
@@ -336,7 +342,7 @@ function animaliaSource(id: string): SourceMetadata {
     publishedAt: "2025-10-01",
     retrievedAt: TS,
     retrievalMethod: "manual",
-    sourceVersion: "Kjøttets tilstand 2025, kap. 1.4/2.4/3 (verpehøns)",
+    sourceVersion,
     reliabilityTier: "high",
     license: "Faktatall (velferdsindikatorer) gjengitt med sporbar sitering (rapport + årgang + kapittel).",
   };
@@ -363,11 +369,77 @@ export const animaliaHenWelfareEvidence: EvidenceItem[] = henWelfareRubric.subsc
     value: row.value,
     valueUnit: row.unit,
     valueBasis: "absolute",
-    source: animaliaSource(`srcm-animalia-egg-${row.unit}`),
+    source: animaliaSource(`srcm-animalia-egg-${row.unit}`, "Kjøttets tilstand 2025, kap. 1.4/2.4/3 (verpehøns)"),
     confidence: 0.35,
     retrievedAt: TS,
     notes: HEN_WELFARE_NOTE,
   }),
+);
+
+// --- Melkeku-velferd (meieri) via welfare-rubric-cattle@0.1.0 (ADR 0075) ---
+// Animalia «Kjøttets tilstand» dekker storfe; rubrikken avbilder norske velferdsfakta (løsdrift-/
+// beitekrav, DVP storfe, god dyrehelse) til wq_*. Kvalitativt forankret/konservativ; lav confidence.
+// Konservativ: «mixed» driftsform – antar IKKE full løsdrift for generisk norsk meieri (båsfjøs
+// fases ut innen 2034), så wq_environment overdrives ikke (Codex P2).
+const cattleWelfareRubric = mapDairyCattleWelfareRubric({ housing: "mixed", grazing: true, dvpEnrolled: true });
+const CATTLE_WELFARE_NOTE =
+  `Avbildet med ${cattleWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
+  "regelverk (løsdrift under utfasing av båsfjøs innen 2034, beitekrav, DVP storfe). Kvalitativt " +
+  "forankret/konservativ (antar ikke full løsdrift); tidlig rubrikk. Tidlig kalv-separasjon er en " +
+  "kjent melkebruksvelferd-bekymring som wq_* bare delvis fanger.";
+
+/** Skjema for én auto-hentet melkeku-velferdsmapping – validerer acquired-welfare-selection.json (ADR 0075). */
+export const CattleWelfareSelectionSchema = z.object({ ingredientId: z.string().min(1) });
+
+// Kuraterte meieri-ingredienser med NORSK produksjonskontekst som melkeku-rubrikken passer for.
+// VIKTIG (Codex P2): parmesan (Parmigiano Reggiano) er italiensk – norske velferdsfakta (Animalia/
+// regelverk) gjelder ikke, så den utelates (heller hull enn feil provenans), som andre proxy-hull.
+const CATTLE_WELFARE_SELECTION: readonly string[] = [
+  "ing-mvt-melk",
+  "ing-mvt-smor",
+  "ing-mvt-gulost",
+];
+
+/** Auto-hentede melkeku-velferdsmappinger lagt til av velferdsagenten (ADR 0075). Validert ved innlasting. */
+export const ACQUIRED_CATTLE_WELFARE_SELECTION: readonly string[] = z
+  .array(CattleWelfareSelectionSchema)
+  .parse(acquiredWelfareJson)
+  .map((entry) => entry.ingredientId);
+
+function buildCattleWelfareEvidence(ingredientId: string): EvidenceItem[] {
+  return cattleWelfareRubric.subscores.map((row) =>
+    EvidenceItem.parse({
+      id: `ev-animalia-cattle-${ingredientId}-${row.unit}`,
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      claim: `Melkeku ${row.unit} = ${row.value}/100: ${row.rationale} (Animalia 2025 + norsk regelverk)`,
+      dimension: "welfare",
+      value: row.value,
+      valueUnit: row.unit,
+      valueBasis: "absolute",
+      source: animaliaSource(
+        `srcm-animalia-cattle-${ingredientId}-${row.unit}`,
+        "Kjøttets tilstand 2025 (storfe) + norsk regelverk: løsdrifts-/beitekrav, DVP storfe, dyrehelse",
+      ),
+      confidence: 0.3,
+      retrievedAt: TS,
+      notes: CATTLE_WELFARE_NOTE,
+    }),
+  );
+}
+
+/**
+ * Kjente IKKE-norske meierivarer som melkeku-rubrikken (norske velferdsfakta) IKKE gjelder for.
+ * Utelukkes alltid – også om de skulle dukke opp i acquired-fixturen (forsvar i dybden, Codex P2):
+ * heller hull enn feil provenans (jf. parmesan/Parmigiano Reggiano, italiensk).
+ */
+export const NON_NORWEGIAN_DAIRY_IDS: ReadonlySet<string> = new Set(["ing-mvt-parmesan"]);
+
+/** Melkeku-velferdsbevis (wq_*, [0,100]) per meieri-ingrediens-id (kuratert + auto-hentet). */
+export const cattleWelfareEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = new Map(
+  [...new Set([...CATTLE_WELFARE_SELECTION, ...ACQUIRED_CATTLE_WELFARE_SELECTION])]
+    .filter((id) => !NON_NORWEGIAN_DAIRY_IDS.has(id))
+    .map((id) => [id, buildCattleWelfareEvidence(id)] as const),
 );
 
 /**
@@ -404,6 +476,18 @@ export const pipelineEnvironmentEvidenceByIngredientId: ReadonlyMap<string, Evid
   for (const [id, evidence] of pooreNemecekEnvironmentEvidenceByIngredientId) add(id, evidence);
   for (const [id, evidence] of agribalyseEcotoxEvidenceByIngredientId) add(id, evidence);
   for (const [id, evidence] of deduceBiodiversityEvidenceByIngredientId) add(id, evidence);
+  return map;
+})();
+
+/**
+ * Alt kildebelagt DYREVELFERDsbevis per Matvaretabellen-ingrediens-id (melkeku), for pipelinens
+ * skåringssteg (ADR 0075; samme mønster som miljø i ADR 0069). Kun `ing-mvt-*`-ids.
+ */
+export const pipelineWelfareEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = (() => {
+  const map = new Map<string, EvidenceItem[]>();
+  for (const [id, evidence] of cattleWelfareEvidenceByIngredientId) {
+    if (id.startsWith("ing-mvt-")) map.set(id, [...evidence]);
+  }
   return map;
 })();
 

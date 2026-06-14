@@ -231,8 +231,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       ingrediensene fikk også AGRIBALYSE-økotoksisitet (CTUe/kg, EF 3.1; verifisert mot kilden via
       `scripts/verify-agribalyse-ecotox.py`) og DeDuCE-biodiversitetsrisiko (temperert → low, meieri
       m/ soyafôr → moderate, soya → very_high). Med P&N (60 %) + økotoks (10 %) + biodiversitet (20 %)
-      har de nå inntil ~90 % miljø-indikatordekning. GJENSTÅR: dyrevelferds-innhenting; norsk
-      logistikk-delskår; koble innhenting inn i pipelinen; re-skåre publiserte oppskrifter ved økt dekning.
+      har de nå inntil ~90 % miljø-indikatordekning. GJENSTÅR: norsk logistikk-delskår; koble
+      innhenting inn i pipelinen; re-skåre publiserte oppskrifter ved økt dekning.
+- [x] **Dyrevelferds-innhentingsagent – melkeku (ADR 0075):** ny velferdsrubrikk
+      `welfare-rubric-cattle@0.1.0` (kvalitativt forankret på norske velferdsfakta: løsdrift-/beitekrav,
+      DVP storfe, god dyrehelse; konservativ, lav confidence; kalv-separasjon notert som etikklag-
+      forhold). De fire meieri-ingrediensene (melk, smør, parmesan, gulost) får nå wq_*-velferdsbevis
+      (kilde Animalia, allerede godkjent). `welfareFor` koblet inn i pipelinens skåringssteg
+      (EvidenceStorePort + runScoreStep + fileStores, samme mønster som miljø i ADR 0069), så retter
+      med meieri får en reell velferdsskår. CLI `pnpm --filter @etisk-mat/impact acquire-welfare`.
+      GJENSTÅR: rubrikker for gris/slaktekylling; kvantitative ankre; re-skåring ved økt dekning.
 - [x] **Fagagent-/bevisinnsamlingssteget (ADR 0052 steg 9 / ADR 0057):** `canonicalized →
       evidence_gathered`. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
       beleggingen er DETERMINISTISK (ingen KI – sterkere garanti, ADR 0052 steg 10):

@@ -11,7 +11,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "acquire-environment": "tsx src/scripts/acquireEnvironment.ts"
+    "acquire-environment": "tsx src/scripts/acquireEnvironment.ts",
+    "acquire-welfare": "tsx src/scripts/acquireWelfare.ts"
   },
   "dependencies": {
     "@etisk-mat/domain": "workspace:*",

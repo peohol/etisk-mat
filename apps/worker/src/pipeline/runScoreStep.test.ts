@@ -81,6 +81,7 @@ function stores(
     evidence: {
       nutritionFor: (id) => Promise.resolve(id === ingredient.id ? evidence.filter((e) => e.dimension === "health") : []),
       environmentFor: (id) => Promise.resolve(id === ingredient.id ? evidence.filter((e) => e.dimension === "environment") : []),
+      welfareFor: (id) => Promise.resolve(id === ingredient.id ? evidence.filter((e) => e.dimension === "welfare") : []),
     },
     now: () => new Date(TS),
     createId: () => `run-${(idCounter += 1)}`,
