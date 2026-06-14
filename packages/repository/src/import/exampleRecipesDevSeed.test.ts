@@ -15,10 +15,14 @@ import {
   runExampleRecipesDevSeed,
 } from "./exampleRecipesDevSeed";
 import type { ExampleRecipesSeedRepositories } from "./exampleRecipesSeed";
+import { matvaretabellenImport, matvaretabellenTestSnapshot } from "@etisk-mat/matvaretabellen";
 
 const EXPECTED_RECIPES = 3;
-const EXPECTED_TOTAL_INGREDIENTS = 23; // 22 Matvaretabellen + egg (linjer med motpart kanoniseres)
-const EXPECTED_TOTAL_SNAPSHOTS = 25; // 3 oppskriftskilder + 22 Matvaretabellen
+// Matvaretabellen-korpuset (avledet, så innhentingsagenten ikke bryter testen) + eksempel-egg.
+const EXPECTED_EXAMPLE_INGREDIENTS = 1; // egg (eneste eksempel-ingrediens uten Matvaretabellen-motpart)
+const EXPECTED_RECIPE_SNAPSHOTS = 3; // 3 oppskriftskilder
+const EXPECTED_TOTAL_INGREDIENTS = matvaretabellenImport.ingredients.length + EXPECTED_EXAMPLE_INGREDIENTS;
+const EXPECTED_TOTAL_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length + EXPECTED_RECIPE_SNAPSHOTS;
 
 /** Et komplett, gyldig write-miljø (peker på et tydelig dev-prosjekt). */
 const WRITE_ENV: DevSeedEnv = {

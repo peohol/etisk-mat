@@ -1,8 +1,9 @@
+import { z } from "zod";
 import {
   AttributeProvenance,
   EvidenceItem,
   Ingredient,
-  type IngredientCategory,
+  IngredientCategory,
 } from "@etisk-mat/domain";
 import {
   NUTRIENT_MAPPING,
@@ -11,6 +12,7 @@ import {
   type NutrientMappingEntry,
 } from "./nutrientMapping";
 import type { RawFood, Snapshot, SnapshotRow } from "./rawSchema";
+import acquiredSelectionJson from "./fixtures/acquired-selection.json";
 
 /**
  * Mapping fra Matvaretabellen-råstruktur (test-snapshot) til domeneobjekter.
@@ -237,7 +239,27 @@ export const INGREDIENT_SELECTION: readonly IngredientSelection[] = [
   },
 ];
 
-const SELECTION_BY_FOOD_ID = new Map(INGREDIENT_SELECTION.map((s) => [s.foodId, s] as const));
+/** Skjema for én ingrediens-mapping – validerer den auto-hentede `acquired-selection.json` (ADR 0073). */
+const IngredientSelectionSchema = z.object({
+  foodId: z.string().min(1),
+  ingredientId: z.string().min(1),
+  slug: z.string().min(1),
+  canonicalName: z.string().min(1),
+  category: IngredientCategory,
+  rationale: z.string().min(1),
+});
+
+/**
+ * Auto-hentede mappinger (matvarekode → ingrediens) lagt til av acquire-skriptet (ADR 0073). Slås
+ * sammen med den kuraterte `INGREDIENT_SELECTION`. Validert ved innlasting.
+ */
+export const ACQUIRED_SELECTION: readonly IngredientSelection[] = z
+  .array(IngredientSelectionSchema)
+  .parse(acquiredSelectionJson);
+
+const SELECTION_BY_FOOD_ID = new Map(
+  [...INGREDIENT_SELECTION, ...ACQUIRED_SELECTION].map((s) => [s.foodId, s] as const),
+);
 
 /** "05.003" → "05-003" og "g_protein" → "g-protein", for lesbare, mønster-gyldige id-er. */
 function foodKey(foodId: string): string {

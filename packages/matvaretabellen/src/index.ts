@@ -1,14 +1,19 @@
-// Kuratert Matvaretabellen-nærings­korpus (godkjent kilde KUN for nutrition).
+// Kuratert + auto-hentet Matvaretabellen-nærings­korpus (godkjent kilde KUN for nutrition).
 //
 // Modulen bygger en lokal, kontrollert snapshot om til validerte domeneobjekter. Korpuset er IKKE
-// en fullimport: hver matvare er håndplukket (INGREDIENT_SELECTION) og det vokser etter hvert som
-// oppskriftsimporten trenger flere ingredienser (ADR 0058). Den gjør INGEN nettverkskall i web-/
-// worker-runtime – API-et brukes kun ved kontrollert henting for å lage/utvide snapshoten (se
-// scripts/buildSnapshot.ts og docs/source-policy/reviews/matvaretabellen.md).
+// en fullimport: matvarene er håndplukket (INGREDIENT_SELECTION) eller hentet av
+// datainnhentingsagenten (ACQUIRED_SELECTION, ADR 0073), og det vokser etter hvert som
+// oppskriftsimporten trenger flere ingredienser (ADR 0058). Modulens kjernefunksjoner gjør INGEN
+// nettverkskall – API-et treffes KUN av de kontrollerte skriptene som lager/utvider snapshoten
+// (scripts/buildSnapshot.ts offline, scripts/acquire.ts live; se docs/source-policy/reviews/
+// matvaretabellen.md og ADR 0073).
 
 export * from "./rawSchema";
 export * from "./nutrientMapping";
 export * from "./mapFood";
 export * from "./snapshotHash";
 export * from "./provenance";
+export * from "./matchFood";
+export * from "./acquireFood";
+export { fetchFoodsCatalogue, ApiFood, type FetchCatalogueOptions } from "./api";
 export { matvaretabellenTestSnapshot, matvaretabellenImport } from "./snapshot";

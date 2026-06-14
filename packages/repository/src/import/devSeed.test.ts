@@ -20,11 +20,15 @@ import {
   prepareMatvaretabellenTestImport,
   type MatvaretabellenSeedRepositories,
 } from "./seedMatvaretabellenTestImport";
+import { matvaretabellenImport, matvaretabellenTestSnapshot } from "@etisk-mat/matvaretabellen";
 
-const EXPECTED_INGREDIENTS = 22;
-const EXPECTED_EVIDENCE = 217; // 198 nærings (22×9) + 19 masse-faktatall (ADR 0060)
-const EXPECTED_ATTRIBUTE_PROVENANCE = 217;
-const EXPECTED_SNAPSHOTS = 22;
+// Avledet fra selve importen, så korpus-vekst (datainnhentingsagenten, ADR 0073) ikke bryter
+// seed-testene ved hver nye ingrediens. Det strukturelle (9 enheter per ingrediens, 1:1
+// bevis↔attributt) testes i matvaretabellen.test.ts.
+const EXPECTED_INGREDIENTS = matvaretabellenImport.ingredients.length;
+const EXPECTED_EVIDENCE = matvaretabellenImport.evidence.length;
+const EXPECTED_ATTRIBUTE_PROVENANCE = matvaretabellenImport.attributeProvenance.length;
+const EXPECTED_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length;
 
 /** Et komplett, gyldig write-miljø (peker på et tydelig dev-prosjekt). */
 const WRITE_ENV: DevSeedEnv = {

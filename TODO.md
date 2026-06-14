@@ -206,6 +206,19 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       nytt ⇒ **18/19 dekket**, eneste hull er Vann (næringsfritt). Test-tellere oppdatert (22
       ingredienser / 198 bevis / 22 snapshots; eksempel-seed 23/25). Gjenstår mot full autonomi:
       auto-utvidelse av korpuset når bevis-steget rapporterer hull, og kildedata for miljø/velferd.
+- [x] **Datainnhentingsagent for ernæring (ADR 0073):** automatiserer «åpne datakranen». CLI
+      `pnpm --filter @etisk-mat/matvaretabellen acquire -- --name "X" [--food-id Y] [--category Z]
+      [--dry-run]` henter LIVE fra det godkjente API-et og føyer én ny matvare om gangen til korpuset
+      (snapshot-rad + mapping, begge committet). Tynt nettverkslag (`api.ts`); ren matcher
+      (`matchFood.ts`, foretrekker råvaren, nekter å gjette – usikre treff → review med `--food-id`);
+      ren mapper (`acquireFood.ts` → validert `SnapshotRow` + foreslått `IngredientSelection`).
+      Importen slår sammen `INGREDIENT_SELECTION` ∪ `ACQUIRED_SELECTION`; auto-hentede ingredienser er
+      `needs_review`, ikke eksempeldata, aldri auto-`published`. Seed-/tellings-tester avleder nå
+      korpus-tellingene fra importen (innhenting bryter ikke CI). Første agent-hentede matvare: squash
+      (06.085). To live-data-bugs fanget ved å kjøre agenten: `/\brå\b/` (å ∉ `\w`) → token-sjekk;
+      `inferCategory` en-sifret gruppe («6.2») → normaliser + null-padd. Fortsatt KUN `nutrition`,
+      ingen runtime-nettverk. GJENSTÅR: tilsvarende agenter for miljø/dyrevelferd/pris, og å koble
+      innhentingen automatisk inn i pipelinens kanonisering→bevis-steg.
 - [x] **Fagagent-/bevisinnsamlingssteget (ADR 0052 steg 9 / ADR 0057):** `canonicalized →
       evidence_gathered`. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
       beleggingen er DETERMINISTISK (ingen KI – sterkere garanti, ADR 0052 steg 10):

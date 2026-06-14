@@ -1,0 +1,142 @@
+import { describe, expect, it } from "vitest";
+import { buildAcquiredRow, inferCategory, proposeSelection, slugify } from "./acquireFood";
+import { MAPPED_CONSTITUENT_IDS } from "./nutrientMapping";
+import { computeSnapshotHash } from "./snapshotHash";
+import { SnapshotRow } from "./rawSchema";
+import type { ApiFood } from "./api";
+
+const RETRIEVED_AT = "2026-06-14T10:00:00.000Z";
+
+/** Minimal, men komplett API-matvare: alle mappede konstituenter + energi/kalorier (+ valgfrie ekstra). */
+function buildApiFood(overrides: Partial<ApiFood> = {}): ApiFood {
+  const constituents = [
+    // Bevisst usortert + én umappet ("Sukker") for å vise at vi sorterer og filtrerer.
+    { nutrientId: "Protein", sourceId: "S1", quantity: 1.1, unit: "g" },
+    { nutrientId: "NaCl", sourceId: "S1", quantity: 0.05, unit: "g" },
+    { nutrientId: "Fett", sourceId: "S1", quantity: 0.2, unit: "g" },
+    { nutrientId: "Mettet", sourceId: "S1", quantity: 0.03, unit: "g" },
+    { nutrientId: "Karbo", sourceId: "S1", quantity: 9.6, unit: "g" },
+    { nutrientId: "Mono+Di", sourceId: "S1", quantity: 4.7, unit: "g" },
+    { nutrientId: "Fiber", sourceId: "S1", quantity: 2.8, unit: "g" },
+    { nutrientId: "Sukker", sourceId: "S1", quantity: 0.0, unit: "g" }, // umappet – skal droppes
+  ];
+  return {
+    foodId: "06.999",
+    foodGroupId: "06.1",
+    foodName: "Testvare, rå",
+    energy: { sourceId: "S1", quantity: 180, unit: "kJ" },
+    calories: { sourceId: "S1", quantity: 43, unit: "kcal" },
+    constituents,
+    ...overrides,
+  };
+}
+
+describe("buildAcquiredRow", () => {
+  it("bygger en gyldig SnapshotRow med reproduserbar hash og bare de mappede konstituentene", () => {
+    const row = buildAcquiredRow(buildApiFood(), RETRIEVED_AT);
+
+    // Gyldig mot domeneskjemaet (kaster ellers).
+    expect(() => SnapshotRow.parse(row)).not.toThrow();
+
+    // Bare de 7 mappede konstituentene beholdes – «Sukker» (umappet) er filtrert bort.
+    expect(row.raw.constituents).toHaveLength(MAPPED_CONSTITUENT_IDS.length);
+    const ids = row.raw.constituents.map((c) => c.nutrientId);
+    expect(ids).not.toContain("Sukker");
+    expect([...ids].sort((a, b) => a.localeCompare(b))).toEqual(ids); // sortert
+
+    // Hashen er reproduserbar fra raw (kjernen i provenansen).
+    expect(row.snapshotHash).toBe(computeSnapshotHash(row.raw));
+    expect(row.retrievedAt).toBe(RETRIEVED_AT);
+  });
+
+  it("tar med porsjonsmål når de finnes, og utelater feltet ellers", () => {
+    const withPortions = buildAcquiredRow(
+      buildApiFood({
+        portions: [{ portionName: "dl", portionUnit: "dl", quantity: 55, unit: "g" }],
+      }),
+      RETRIEVED_AT,
+    );
+    expect(withPortions.portions).toHaveLength(1);
+    expect(withPortions.portions?.[0]?.quantity).toBe(55);
+
+    const withoutPortions = buildAcquiredRow(buildApiFood(), RETRIEVED_AT);
+    expect(withoutPortions.portions).toBeUndefined();
+  });
+
+  it("kaster hvis en mappet konstituent mangler", () => {
+    const missingNaCl = buildApiFood({
+      constituents: [
+        { nutrientId: "Protein", sourceId: "S1", quantity: 1.1, unit: "g" },
+        { nutrientId: "Fett", sourceId: "S1", quantity: 0.2, unit: "g" },
+        { nutrientId: "Karbo", sourceId: "S1", quantity: 9.6, unit: "g" },
+        { nutrientId: "Fiber", sourceId: "S1", quantity: 2.8, unit: "g" },
+        { nutrientId: "Mono+Di", sourceId: "S1", quantity: 4.7, unit: "g" },
+        { nutrientId: "Mettet", sourceId: "S1", quantity: 0.03, unit: "g" },
+        // NaCl mangler
+      ],
+    });
+    expect(() => buildAcquiredRow(missingNaCl, RETRIEVED_AT)).toThrow(/NaCl/);
+  });
+});
+
+describe("slugify", () => {
+  it("translittererer norske tegn og lager en mønster-gyldig slug", () => {
+    expect(slugify("Gulrot")).toBe("gulrot");
+    expect(slugify("Rød løk")).toBe("rod-lok");
+    expect(slugify("Grønnkål, rå")).toBe("gronnkal-ra");
+    expect(slugify("  Smør  ")).toBe("smor");
+    expect(slugify("Crème fraîche 35 %")).toBe("cr-me-fra-che-35"); // ukjente tegn → bindestrek
+  });
+});
+
+describe("inferCategory", () => {
+  it("utleder kategori fra hovedmatvaregruppen (to-sifret format)", () => {
+    expect(inferCategory(buildApiFood({ foodGroupId: "01.1" }))).toBe("meieri");
+    expect(inferCategory(buildApiFood({ foodGroupId: "02.2" }))).toBe("egg");
+    expect(inferCategory(buildApiFood({ foodGroupId: "03.5" }))).toBe("kjøtt");
+    expect(inferCategory(buildApiFood({ foodGroupId: "04.0" }))).toBe("fisk_skalldyr");
+    expect(inferCategory(buildApiFood({ foodGroupId: "05.9" }))).toBe("korn");
+    expect(inferCategory(buildApiFood({ foodGroupId: "08.2" }))).toBe("fett_olje");
+  });
+
+  it("håndterer Matvaretabellens en-sifrede live-format («5.2», «1.4.4» …)", () => {
+    // VIKTIG: live-API-et gir «6.2»/«1.1», ikke «06»/«01» – null-paddingen må slå inn.
+    expect(inferCategory(buildApiFood({ foodGroupId: "1.1" }))).toBe("meieri");
+    expect(inferCategory(buildApiFood({ foodGroupId: "5.2" }))).toBe("korn");
+    expect(inferCategory(buildApiFood({ foodGroupId: "8.2" }))).toBe("fett_olje");
+    expect(inferCategory(buildApiFood({ foodGroupId: "1.4.4" }))).toBe("meieri");
+  });
+
+  it("faller tilbake til «annet» for usikre grupper", () => {
+    expect(inferCategory(buildApiFood({ foodGroupId: "6.2" }))).toBe("annet"); // grønt/frukt/belg
+    expect(inferCategory(buildApiFood({ foodGroupId: "12" }))).toBe("annet"); // krydder
+    expect(inferCategory(buildApiFood({ foodGroupId: "16" }))).toBe("annet"); // sukkervarer
+  });
+});
+
+describe("proposeSelection", () => {
+  it("bruker basisnavnet (delen før komma) og utleder id/slug/kategori", () => {
+    const selection = proposeSelection(
+      buildApiFood({ foodId: "06.036", foodName: "Gulrot, norsk, rå", foodGroupId: "06.0" }),
+    );
+    expect(selection.foodId).toBe("06.036");
+    expect(selection.canonicalName).toBe("Gulrot");
+    expect(selection.slug).toBe("gulrot");
+    expect(selection.ingredientId).toBe("ing-mvt-gulrot");
+    expect(selection.category).toBe("annet"); // 06 → utledet «annet»
+    expect(selection.rationale).toMatch(/utledet av matvaregruppe/);
+  });
+
+  it("respekterer en manuelt valgt kategori og noterer det i rationale", () => {
+    const selection = proposeSelection(
+      buildApiFood({ foodName: "Gulrot, norsk, rå" }),
+      { category: "grønnsak" },
+    );
+    expect(selection.category).toBe("grønnsak");
+    expect(selection.rationale).toMatch(/valgt manuelt/);
+  });
+
+  it("kaster hvis navnet ikke gir en brukbar slug", () => {
+    expect(() => proposeSelection(buildApiFood({ foodName: "—" }))).toThrow();
+  });
+});

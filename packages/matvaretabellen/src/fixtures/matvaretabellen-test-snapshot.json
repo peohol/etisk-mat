@@ -1705,6 +1705,83 @@
           }
         ]
       }
+    },
+    {
+      "retrievedAt": "2026-06-14T12:00:00.000Z",
+      "snapshotHash": "sha256:172bb4df06e9676d36683e26ed4ff5c114b5b5c44d1fdd14a4e270b8b6f3322b",
+      "raw": {
+        "foodId": "06.085",
+        "foodName": "Squash, zucchini, rå",
+        "foodGroupId": "6.2",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 73,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 17,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "420h",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "420h",
+            "quantity": 1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 2.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "420h",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "420h",
+            "quantity": 2.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "420h",
+            "quantity": 1.3,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "skive",
+          "portionUnit": "stk",
+          "quantity": 15,
+          "unit": "g"
+        },
+        {
+          "portionName": "stk",
+          "portionUnit": "stk",
+          "quantity": 285,
+          "unit": "g"
+        }
+      ]
     }
   ]
 }
