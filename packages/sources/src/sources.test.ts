@@ -69,8 +69,10 @@ describe("kilde-fixtures validerer mot domeneskjemaet", () => {
 });
 
 describe("publiserbarhetsgaten på kilde-fixtures", () => {
-  it("candidate-kilde gir ikke publishable", () => {
-    expect(publishable("src-helsedir-kostrad")).toBe(false);
+  it("candidate-kilde gir ikke publishable (heller ikke for sin egen dimensjon)", () => {
+    // src-klima-kostrad er fortsatt candidate (miljøveiledning) – blokkeres uansett dimensjon.
+    expect(publishable("src-klima-kostrad")).toBe(false);
+    expect(publishable("src-klima-kostrad", "environment")).toBe(false);
   });
 
   it("restricted-kilde gir ikke publishable for full bruk", () => {
@@ -162,6 +164,31 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(publishable("src-nnr-2023", "scoring_methodology")).toBe(true);
     // ...men avgrenset: ikke publiserbar for feil dimensjon.
     expect(publishable("src-fineli", "environment")).toBe(false);
+  });
+
+  it("Helsedirektoratet er approved + full for scoring_methodology (kostråd/referanseverdier), ikke nutrition", () => {
+    const hdir = rec("src-helsedir-kostrad");
+    expect(hdir.approvalStatus).toBe("approved");
+    expect(hdir.allowedUse).toBe("full");
+    expect(hdir.allowedForDimensions).toEqual(["scoring_methodology"]);
+    expect(hdir.license).toBeDefined();
+    expect(publishable("src-helsedir-kostrad", "scoring_methodology")).toBe(true);
+    expect(publishable("src-helsedir-kostrad", "nutrition")).toBe(false);
+    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-helsedir-kostrad");
+    expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/helsedirektoratet.md");
+    expect(assessment?.whyNotApproved).toBeUndefined();
+  });
+
+  it("SSB er approved + full for price (og ikke for andre dimensjoner)", () => {
+    const ssb = rec("src-ssb");
+    expect(ssb.approvalStatus).toBe("approved");
+    expect(ssb.allowedUse).toBe("full");
+    expect(ssb.allowedForDimensions).toEqual(["price"]);
+    expect(publishable("src-ssb", "price")).toBe(true);
+    expect(publishable("src-ssb", "nutrition")).toBe(false);
+    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-ssb");
+    expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/ssb.md");
+    expect(assessment?.whyNotApproved).toBeUndefined();
   });
 
   it("ikke-kommersielle kilder (GBD/PhyFoodComp) er restricted og ikke publiserbare", () => {
