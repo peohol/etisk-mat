@@ -19,6 +19,9 @@ describe("Melkeku-velferd (welfare-rubric-cattle@0.1.0, ADR 0075)", () => {
         expect(ev.valueBasis).toBe("absolute");
         expect(ev.subjectId).toBe(id);
         expect(ev.source.sourceRecordId).toBe("src-animalia-kjottets-tilstand");
+        // Codex P2: melkeku-bevis må sitere storfe-seksjonen, ikke verpehøns-kapittelet.
+        expect(ev.source.sourceVersion ?? "").toContain("storfe");
+        expect(ev.source.sourceVersion ?? "").not.toContain("verpehøns");
         expect(ev.confidence).toBeGreaterThan(0);
         expect(ev.confidence).toBeLessThan(1);
       }

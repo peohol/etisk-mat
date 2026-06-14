@@ -327,8 +327,12 @@ export const fiskehelseWelfareEvidence: EvidenceItem[] = welfareRubric.subscores
   }),
 );
 
-/** Felles kildemetadata for Animalia «Kjøttets tilstand» (peker på den godkjente SourceRecord-en). */
-function animaliaSource(id: string): SourceMetadata {
+/**
+ * Felles kildemetadata for Animalia «Kjøttets tilstand» (peker på den godkjente SourceRecord-en).
+ * `sourceVersion` parameteriseres per dyreslag/kapittel så hvert bevis siterer riktig del av rapporten
+ * (verpehøns vs. storfe), ikke en hardkodet seksjon (Codex P2).
+ */
+function animaliaSource(id: string, sourceVersion: string): SourceMetadata {
   return {
     id,
     sourceRecordId: "src-animalia-kjottets-tilstand",
@@ -338,7 +342,7 @@ function animaliaSource(id: string): SourceMetadata {
     publishedAt: "2025-10-01",
     retrievedAt: TS,
     retrievalMethod: "manual",
-    sourceVersion: "Kjøttets tilstand 2025, kap. 1.4/2.4/3 (verpehøns)",
+    sourceVersion,
     reliabilityTier: "high",
     license: "Faktatall (velferdsindikatorer) gjengitt med sporbar sitering (rapport + årgang + kapittel).",
   };
@@ -365,7 +369,7 @@ export const animaliaHenWelfareEvidence: EvidenceItem[] = henWelfareRubric.subsc
     value: row.value,
     valueUnit: row.unit,
     valueBasis: "absolute",
-    source: animaliaSource(`srcm-animalia-egg-${row.unit}`),
+    source: animaliaSource(`srcm-animalia-egg-${row.unit}`, "Kjøttets tilstand 2025, kap. 1.4/2.4/3 (verpehøns)"),
     confidence: 0.35,
     retrievedAt: TS,
     notes: HEN_WELFARE_NOTE,
@@ -409,7 +413,10 @@ function buildCattleWelfareEvidence(ingredientId: string): EvidenceItem[] {
       value: row.value,
       valueUnit: row.unit,
       valueBasis: "absolute",
-      source: animaliaSource(`srcm-animalia-cattle-${ingredientId}-${row.unit}`),
+      source: animaliaSource(
+        `srcm-animalia-cattle-${ingredientId}-${row.unit}`,
+        "Kjøttets tilstand 2025 (storfe) + norsk regelverk: løsdrifts-/beitekrav, DVP storfe, dyrehelse",
+      ),
       confidence: 0.3,
       retrievedAt: TS,
       notes: CATTLE_WELFARE_NOTE,
