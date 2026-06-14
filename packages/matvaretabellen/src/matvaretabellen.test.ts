@@ -69,6 +69,22 @@ describe("Matvaretabellen test-snapshot (rå-schema)", () => {
       expect(row.retrievedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     }
   });
+
+  it("har en _meta.sourceCodes-beskrivelse for HVER kildekode brukt i HVER rad (ADR 0073)", () => {
+    // Regresjonsvern (Codex P2): en auto-hentet rad skal aldri etterlate en kildekode uten
+    // beskrivelse – ellers mister admin-review-visningen provenansen for de næringsverdiene.
+    const codes = matvaretabellenTestSnapshot._meta.sourceCodes;
+    for (const row of matvaretabellenTestSnapshot.rows) {
+      const used = [
+        row.raw.energy.sourceId,
+        row.raw.calories.sourceId,
+        ...row.raw.constituents.map((c) => c.sourceId),
+      ];
+      for (const id of used) {
+        expect(codes[id], `mangler beskrivelse for kildekode ${id} (matvare ${row.raw.foodId})`).toBeTruthy();
+      }
+    }
+  });
 });
 
 describe("Mapping til Ingredient", () => {

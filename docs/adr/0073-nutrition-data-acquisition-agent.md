@@ -59,6 +59,12 @@ føyer dem til `fixtures/matvaretabellen-test-snapshot.json` + `fixtures/acquire
 Hele `Snapshot` re-valideres (inkludert maks-taket som hindrer en utilsiktet fullimport). Begge
 fixtures committes.
 
+Introduserer raden en Matvaretabellen-kildekode som ikke alt er i `_meta.sourceCodes`, henter
+skriptet beskrivelsen fra det godkjente `sources.json` og legger den til – ellers ville
+admin-review-visningen mistet provenansen for de næringsverdiene. Mangler en ny kode beskrivelse,
+AVBRYTES innhentingen i stedet for å skrive en rad med ubeskrevet kilde (Codex P2). En test
+håndhever invarianten: hver kildekode brukt i hver rad har en beskrivelse i `_meta.sourceCodes`.
+
 ### 5. Importen slår sammen kuratert + auto-hentet
 
 `mapFood.ts` bygger nå mappingen fra `INGREDIENT_SELECTION` ∪ `ACQUIRED_SELECTION` (sistnevnte lastes

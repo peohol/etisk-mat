@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildAcquiredRow, inferCategory, proposeSelection, slugify } from "./acquireFood";
+import {
+  buildAcquiredRow,
+  inferCategory,
+  mergeSourceCodes,
+  proposeSelection,
+  rowSourceIds,
+  slugify,
+} from "./acquireFood";
 import { MAPPED_CONSTITUENT_IDS } from "./nutrientMapping";
 import { computeSnapshotHash } from "./snapshotHash";
 import { SnapshotRow } from "./rawSchema";
@@ -111,6 +118,57 @@ describe("inferCategory", () => {
     expect(inferCategory(buildApiFood({ foodGroupId: "6.2" }))).toBe("annet"); // grønt/frukt/belg
     expect(inferCategory(buildApiFood({ foodGroupId: "12" }))).toBe("annet"); // krydder
     expect(inferCategory(buildApiFood({ foodGroupId: "16" }))).toBe("annet"); // sukkervarer
+  });
+});
+
+describe("rowSourceIds + mergeSourceCodes (ADR 0073: provenans for kildekoder)", () => {
+  // Rad med distinkte kildekoder: energi «B», kalorier «A», konstituenter «C» (+ én «A»).
+  const row = buildAcquiredRow(
+    buildApiFood({
+      energy: { sourceId: "B", quantity: 180, unit: "kJ" },
+      calories: { sourceId: "A", quantity: 43, unit: "kcal" },
+      constituents: [
+        { nutrientId: "Protein", sourceId: "A", quantity: 1.1, unit: "g" },
+        { nutrientId: "Fett", sourceId: "C", quantity: 0.2, unit: "g" },
+        { nutrientId: "Karbo", sourceId: "C", quantity: 9.6, unit: "g" },
+        { nutrientId: "Fiber", sourceId: "C", quantity: 2.8, unit: "g" },
+        { nutrientId: "Mono+Di", sourceId: "C", quantity: 4.7, unit: "g" },
+        { nutrientId: "Mettet", sourceId: "C", quantity: 0.03, unit: "g" },
+        { nutrientId: "NaCl", sourceId: "C", quantity: 0.05, unit: "g" },
+      ],
+    }),
+    RETRIEVED_AT,
+  );
+
+  it("rowSourceIds gir de unike kildekodene (energi + kalorier + konstituenter), sortert", () => {
+    expect(rowSourceIds(row)).toEqual(["A", "B", "C"]);
+  });
+
+  it("mergeSourceCodes legger til manglende koder fra sources.json og beholder eksisterende", () => {
+    const merged = mergeSourceCodes(
+      { A: "kilde A (uendret)" },
+      row,
+      new Map([
+        ["B", "kilde B"],
+        ["C", "kilde C"],
+      ]),
+    );
+    expect(merged).toEqual({ A: "kilde A (uendret)", B: "kilde B", C: "kilde C" });
+  });
+
+  it("rører ikke eksisterende koder når raden ikke har nye", () => {
+    const existing = { A: "x", B: "y", C: "z" };
+    expect(mergeSourceCodes(existing, row, new Map())).toEqual(existing);
+  });
+
+  it("KASTER hvis en ny kildekode mangler beskrivelse (ingen hull i provenansen)", () => {
+    // «C» mangler i descriptions ⇒ skal kaste.
+    expect(() =>
+      mergeSourceCodes({}, row, new Map([
+        ["A", "a"],
+        ["B", "b"],
+      ])),
+    ).toThrow(/C/);
   });
 });
 

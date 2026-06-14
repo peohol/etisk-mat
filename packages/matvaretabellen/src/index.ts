@@ -15,5 +15,5 @@ export * from "./snapshotHash";
 export * from "./provenance";
 export * from "./matchFood";
 export * from "./acquireFood";
-export { fetchFoodsCatalogue, ApiFood, type FetchCatalogueOptions } from "./api";
+export { fetchFoodsCatalogue, fetchSourceCodes, ApiFood, type FetchCatalogueOptions } from "./api";
 export { matvaretabellenTestSnapshot, matvaretabellenImport } from "./snapshot";

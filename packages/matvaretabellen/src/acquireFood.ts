@@ -84,6 +84,39 @@ export function slugify(name: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Alle Matvaretabellen-kildekoder en snapshot-rad bruker (energi + kalorier + konstituenter), sortert. */
+export function rowSourceIds(row: SnapshotRow): string[] {
+  const ids = new Set<string>([row.raw.energy.sourceId, row.raw.calories.sourceId]);
+  for (const constituent of row.raw.constituents) ids.add(constituent.sourceId);
+  return [...ids].sort();
+}
+
+/**
+ * Slår beskrivelsene for radens kildekoder inn i `_meta.sourceCodes` (ADR 0073). Eksisterende koder
+ * beholdes uendret (og i rekkefølge); nye koder legges til bakerst med beskrivelse fra `descriptions`.
+ * KASTER hvis en ny kode mangler beskrivelse – da ville provenansen fått hull (Codex P2), og vi
+ * heller avbryter enn å skrive en rad med ubeskrevet kilde.
+ */
+export function mergeSourceCodes(
+  existing: Readonly<Record<string, string>>,
+  row: SnapshotRow,
+  descriptions: ReadonlyMap<string, string>,
+): Record<string, string> {
+  const merged: Record<string, string> = { ...existing };
+  for (const id of rowSourceIds(row)) {
+    if (id in merged) continue;
+    const description = descriptions.get(id);
+    if (description === undefined || description.length === 0) {
+      throw new Error(
+        `Matvaretabellen-kildekode «${id}» mangler beskrivelse i sources.json – avbryter for å ` +
+          "unngå hull i provenansen (_meta.sourceCodes).",
+      );
+    }
+    merged[id] = description;
+  }
+  return merged;
+}
+
 export interface ProposeSelectionOptions {
   /** Overstyr utledet kategori (review). */
   category?: IngredientCategory;

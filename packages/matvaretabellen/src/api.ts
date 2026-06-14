@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MATVARETABELLEN_FOODS_ENDPOINT } from "./mapFood";
+import { MATVARETABELLEN_FOODS_ENDPOINT, MATVARETABELLEN_SOURCES_ENDPOINT } from "./mapFood";
 
 /**
  * Tynt klientlag mot Matvaretabellens åpne API (ADR 0073). Dette er det ENESTE laget som gjør et
@@ -71,4 +71,33 @@ export async function fetchFoodsCatalogue(options: FetchCatalogueOptions = {}): 
     if (parsed.success) foods.push(parsed.data);
   }
   return foods;
+}
+
+/** Én kildekode-oppføring i sources.json: koden + den menneskelesbare beskrivelsen. */
+const ApiSource = z.object({ sourceId: z.string().min(1), description: z.string().min(1) }).passthrough();
+
+/**
+ * Henter kildekode-beskrivelsene (sources.json) fra det godkjente API-et og returnerer et oppslag
+ * `sourceId → beskrivelse`. Brukes av innhentingsagenten til å fylle `_meta.sourceCodes` for nye
+ * Matvaretabellen-kildekoder, slik at provenansen ikke får hull. Samme regler som foods.json.
+ */
+export async function fetchSourceCodes(options: FetchCatalogueOptions = {}): Promise<Map<string, string>> {
+  const endpoint = options.endpoint ?? MATVARETABELLEN_SOURCES_ENDPOINT;
+  const doFetch = options.fetchImpl ?? fetch;
+  const response = await doFetch(endpoint, {
+    headers: {
+      "User-Agent": "etisk-mat/0.1 (kildebelagt oppskriftsplattform; nutrition-import)",
+      Accept: "application/json",
+    },
+  });
+  if (!response.ok) {
+    throw new Error(`Matvaretabellen-API-et (sources.json) svarte ${response.status} ${response.statusText}.`);
+  }
+  const json = (await response.json()) as { sources?: unknown[] };
+  const descriptions = new Map<string, string>();
+  for (const raw of json.sources ?? []) {
+    const parsed = ApiSource.safeParse(raw);
+    if (parsed.success) descriptions.set(parsed.data.sourceId, parsed.data.description);
+  }
+  return descriptions;
 }

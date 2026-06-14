@@ -19,9 +19,9 @@ import { fileURLToPath } from "node:url";
 import { IngredientCategory } from "@etisk-mat/domain";
 import { Snapshot } from "../rawSchema";
 import { INGREDIENT_SELECTION, ACQUIRED_SELECTION, type IngredientSelection } from "../mapFood";
-import { fetchFoodsCatalogue } from "../api";
+import { fetchFoodsCatalogue, fetchSourceCodes } from "../api";
 import { bestAutoMatch } from "../matchFood";
-import { buildAcquiredRow, proposeSelection } from "../acquireFood";
+import { buildAcquiredRow, mergeSourceCodes, proposeSelection, rowSourceIds } from "../acquireFood";
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
@@ -101,6 +101,16 @@ async function main(): Promise<number> {
   }
 
   const snapshot = Snapshot.parse(JSON.parse(readFileSync(SNAPSHOT_PATH, "utf8")));
+
+  // Fyll _meta.sourceCodes for radens kildekoder. Henter sources.json KUN hvis raden introduserer
+  // en ny kode (ellers ville beskrivelsen mangle i provenansen – Codex P2).
+  const newSourceIds = rowSourceIds(row).filter((id) => !(id in snapshot._meta.sourceCodes));
+  if (newSourceIds.length > 0) {
+    console.log(`Henter kildekode-beskrivelser for ny(e) kode(r): ${newSourceIds.join(", ")}.`);
+    const descriptions = await fetchSourceCodes();
+    snapshot._meta.sourceCodes = mergeSourceCodes(snapshot._meta.sourceCodes, row, descriptions);
+  }
+
   snapshot.rows.push(row);
   Snapshot.parse(snapshot); // revalider (inkl. maks-tak)
   writeFileSync(SNAPSHOT_PATH, `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");

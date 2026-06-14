@@ -41,7 +41,8 @@
       "MI0120": "Beregnet som innholdet av natrium x 2,5 /1000",
       "MI0181": "Beregnet ut fra summering av stivelse og mono- og disakkarider.",
       "MI0208": "Beregnet som summen av mettede fettsyrer",
-      "MI0512": "Beregnet ut fra summering av individuelle mono- og disakkarider."
+      "MI0512": "Beregnet ut fra summering av individuelle mono- og disakkarider.",
+      "420h": "Fødevareinstituttet. Fødevaredatabanken, Frida versjon 4.1. (2022). Nettversjon, http://frida.fooddata.dk"
     },
     "note": "Generert av packages/matvaretabellen/src/scripts/buildSnapshot.ts mot en lokalt nedlastet foods.json (ingen live API-avhengighet i runtime). Se docs/source-policy/reviews/matvaretabellen.md."
   },

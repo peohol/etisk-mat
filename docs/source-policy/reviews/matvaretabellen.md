@@ -289,3 +289,8 @@ oppskriftsimporten trenger. Matcheren auto-henter bare tydelige basisvare-treff;
 operatør bekrefte med `--food-id`, og mappingen reviewes (status `needs_review`). Fortsatt KUN
 `nutrition`, fortsatt ikke en fullimport (maks-tak håndhevet i `Snapshot`-skjemaet). Første
 agent-hentede matvare: squash (06.085), retrievedAt 2026-06-14.
+
+Når en hentet rad bruker en Matvaretabellen-kildekode som ennå ikke er i snapshotens
+`_meta.sourceCodes`, henter agenten også kildekode-beskrivelsen fra det godkjente `sources.json`
+(samme API, samme regler) og legger den til – slik at provenansen for hver næringsverdi er komplett.
+Mangler beskrivelsen, avbrytes innhentingen.
