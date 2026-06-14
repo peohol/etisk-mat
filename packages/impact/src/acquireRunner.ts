@@ -42,6 +42,10 @@ export function runEnvironmentAcquire(opts: {
   name?: string;
   category?: IngredientCategory;
   product?: string;
+  /** Overstyr visningsetikett (CLI-bruk). Default: «<navn> (<produkt>)». */
+  label?: string;
+  /** Overstyr begrunnelse (CLI-bruk). */
+  rationale?: string;
   dryRun?: boolean;
   fixturesDir?: string;
 }): EnvironmentAcquireResult {
@@ -67,8 +71,10 @@ export function runEnvironmentAcquire(opts: {
   const selection: PooreNemecekSelection = {
     ingredientId: opts.ingredientId,
     product,
-    label: `${name} (${product})`,
-    rationale: `Auto-mappet til P&N-kategori «${product}» (globalt snitt). Grov kategori – bør reviewes.`,
+    label: opts.label ?? `${name} (${product})`,
+    rationale:
+      opts.rationale ??
+      `Auto-mappet til P&N-kategori «${product}» (globalt snitt). Grov kategori – bør reviewes.`,
   };
   buildPooreNemecekEvidence(selection); // valider at mappingen bygger gyldige bevis
   if (!opts.dryRun) {

@@ -11,26 +11,13 @@
  *   rubrikken her; fisk/verpehøns har egne rubrikker, og gris/slaktekylling får egne senere.
  * - Mappingen skrives til fixtures/acquired-welfare-selection.json (committes). Ingen nettverk.
  */
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  cattleWelfareEvidenceByIngredientId,
-  CattleWelfareSelectionSchema,
-  NON_NORWEGIAN_DAIRY_IDS,
-} from "../index";
+import { cattleWelfareEvidenceByIngredientId, NON_NORWEGIAN_DAIRY_IDS } from "../index";
+import { runWelfareAcquire } from "../acquireRunner";
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
   return index === -1 ? undefined : process.argv[index + 1];
 }
-
-const ACQUIRED_PATH = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "fixtures",
-  "acquired-welfare-selection.json",
-);
 
 const SUPPORTED_SPECIES = ["dairy_cattle"];
 
@@ -49,6 +36,8 @@ function main(): number {
     );
     return 1;
   }
+  // Norsk-spesifikk vakt: kjente ikke-norske meierivarer + allerede kuraterte (runneren vokter bare
+  // den auto-hentede fixturen). Skrive-logikken delegeres til den delte `runWelfareAcquire`.
   if (NON_NORWEGIAN_DAIRY_IDS.has(ingredientId)) {
     console.error(
       `${ingredientId} er en kjent ikke-norsk meierivare (f.eks. italiensk parmesan). Melkeku-rubrikken ` +
@@ -61,16 +50,16 @@ function main(): number {
     return 0;
   }
 
+  const result = runWelfareAcquire({ ingredientId, dryRun });
+  if (result.status === "already_present") {
+    console.log(`${result.message} Ingenting å gjøre.`);
+    return 0;
+  }
   console.log(`Ny melkeku-velferdsmapping: ${ingredientId} → welfare-rubric-cattle@0.1.0 (5 wq_*-delskårer).`);
   if (dryRun) {
     console.log("TØRRKJØRING – ingenting skrevet.");
     return 0;
   }
-
-  const acquired: { ingredientId: string }[] = JSON.parse(readFileSync(ACQUIRED_PATH, "utf8"));
-  acquired.push({ ingredientId });
-  CattleWelfareSelectionSchema.array().parse(acquired); // revalider
-  writeFileSync(ACQUIRED_PATH, `${JSON.stringify(acquired, null, 2)}\n`, "utf8");
   console.log(
     "Skrev mapping til fixtures/acquired-welfare-selection.json. Husk å committe. Kjør " +
       "«pnpm --filter @etisk-mat/web sync:recipes» hvis en publisert oppskrift berøres.",

@@ -145,8 +145,8 @@ export const INGREDIENT_SELECTION: readonly IngredientSelection[] = [
     ingredientId: "ing-mvt-salt",
     slug: "salt",
     canonicalName: "Salt",
-    category: "annet",
-    rationale: "Bordsalt; valgt framfor jodert variant. Mineral uten egen kategori → «annet».",
+    category: "krydder_urter",
+    rationale: "Bordsalt; valgt framfor jodert variant. Grupperes med krydder og urter (smakstilsetning).",
   },
   {
     foodId: "12.111",
