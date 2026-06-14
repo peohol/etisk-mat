@@ -19,9 +19,12 @@ Originaldokumentene bak de **menneskelig godkjente** miljø- og dyrevelferdskild
 | `poore-nemecek-2018-dataset-s1-studies.xls` | Datasett S1: inkluderte/ekskluderte studier og referanser. |
 | `poore-nemecek-2018-dataset-s2-results.xls` | **Datasett S2: resultattabellene** – per-produkt LCA-indikatorer (areal, klimagass, vann, forsuring, eutrofiering) med persentiler. Arket «Results - Retail Weight» er primærkilden for de importerte tallene (kolonnen «Mean»). |
 
-**Brukt så langt** (per kg produkt, «Results - Retail Weight», Mean): areal (m²/kg) og klimagass
-(kg CO₂e/kg) for de aktuelle varene. Vann med knapphetsvekting er bevisst utelatt til en egen,
-vektet kilde finnes.
+**Brukt** (per kg produkt, «Results - Retail Weight», Mean): areal (m²/kg), klimagass (kg CO₂e/kg),
+forsuring (g SO₂e/kg), eutrofiering (g PO₄e/kg) og knapphetsvektet vann (L-ekv/kg). Hele tabellen
+(43 produktkategorier) er trukket ut til et committet, verifisert snapshot
+(`packages/impact/src/fixtures/poore-nemecek-retail-weight.json`, via
+`packages/impact/scripts/extract-poore-nemecek.py`). Miljø-innhentingsagenten mapper hver ingrediens
+til en produktkategori (ADR 0074).
 
 ## Veterinærinstituttet – Fiskehelserapporten 2025 (`animal_welfare`)
 

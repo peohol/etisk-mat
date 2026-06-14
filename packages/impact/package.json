@@ -10,13 +10,16 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "acquire-environment": "tsx src/scripts/acquireEnvironment.ts"
   },
   "dependencies": {
     "@etisk-mat/domain": "workspace:*",
-    "@etisk-mat/scoring": "workspace:*"
+    "@etisk-mat/scoring": "workspace:*",
+    "zod": "^3.24.1"
   },
   "devDependencies": {
+    "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }
 }

@@ -219,6 +219,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       `inferCategory` en-sifret gruppe («6.2») → normaliser + null-padd. Fortsatt KUN `nutrition`,
       ingen runtime-nettverk. GJENSTÅR: tilsvarende agenter for miljø/dyrevelferd/pris, og å koble
       innhentingen automatisk inn i pipelinens kanonisering→bevis-steg.
+- [x] **Datainnhentingsagent for miljø (Poore & Nemecek, ADR 0074):** P&N-resultattabellen er trukket
+      ut til et committet, verifisert snapshot (43 produktkategorier × 5 per-kg-metrikker; uttrekket
+      verifisert mot fasitverdiene). Innhentingen = mapping ingrediens → P&N-produktkategori:
+      `buildPooreNemecekEvidence` (ren), `suggestPooreNemecekProduct` (matcher) og CLI
+      `pnpm --filter @etisk-mat/impact acquire-environment`. Impact-pakken lest om til snapshot +
+      kuratert/auto-hentet mapping (atferdsbevarende for eksisterende ingredienser). Miljødekningen i
+      korpuset gikk 4 → 18 mvt-ingredienser (proxy-valg merket; ærlige hull: salt/pepper/muskatnøtt/
+      basilikum/smør). P&N = 60 % av miljøvekten ⇒ reell, publiserbar miljøskår. GJENSTÅR: utvide
+      AGRIBALYSE (økotoks) + DeDuCE (biodiversitet) til hele korpuset; dyrevelferds-innhenting; koble
+      inn i pipelinen; re-skåre publiserte oppskrifter ved økt dekning.
 - [x] **Fagagent-/bevisinnsamlingssteget (ADR 0052 steg 9 / ADR 0057):** `canonicalized →
       evidence_gathered`. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
       beleggingen er DETERMINISTISK (ingen KI – sterkere garanti, ADR 0052 steg 10):
