@@ -132,18 +132,15 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
     }
   });
 
-  it("eksempel-oppskriftene får nå reell miljøskår med Poore & Nemecek-attribution", () => {
-    for (const slug of ["eggerore-med-revet-gulrot", "rod-linsegryte-med-gulrot"]) {
-      const view = recipeViewBySlug(slug);
-      expect(view, `mangler oppskrift ${slug}`).toBeDefined();
-      const env = view!.scores.find((s) => s.dimension === "environment");
-      expect(env, `${slug} mangler miljøskår`).toBeDefined();
-      expect(env!.formulaVersion).toBe("environment-recipe@1.0.0");
-      expect(view!.environmentSources.some((s) => (s.title ?? "").includes("Poore & Nemecek"))).toBe(
-        true,
-      );
-      // AGRIBALYSE-økotoksisitet er nå med i miljøskåren → må krediteres (Etalab-attribusjon).
-      expect(view!.environmentSources.some((s) => (s.title ?? "").includes("AGRIBALYSE"))).toBe(true);
-    }
+  it("den publiserte pipeline-oppskriften får reell miljøskår med Poore & Nemecek-attribution", () => {
+    // Eksempel-oppskriftene er fjernet fra visningen (ADR 0070/0071); vi sjekker den publiserte retten.
+    const view = recipeViewBySlug("rod-linsegryte-med-gulrot");
+    expect(view, "mangler den publiserte oppskriften").toBeDefined();
+    const env = view!.scores.find((s) => s.dimension === "environment");
+    expect(env, "mangler miljøskår").toBeDefined();
+    expect(env!.formulaVersion).toBe("environment-recipe@1.0.0");
+    expect(view!.environmentSources.some((s) => (s.title ?? "").includes("Poore & Nemecek"))).toBe(true);
+    // AGRIBALYSE-økotoksisitet er med i miljøskåren → må krediteres (Etalab-attribusjon).
+    expect(view!.environmentSources.some((s) => (s.title ?? "").includes("AGRIBALYSE"))).toBe(true);
   });
 });

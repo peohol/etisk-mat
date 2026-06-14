@@ -99,6 +99,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       skåren som `approximate`, og en modelleringsbeslutning om kilden for sjablongverdiene (standard
       porsjonstabell vs. per ingrediens). Sjablong brukes KUN i bakgrunnen, aldri som vist
       ingrediensmengde (forenlig med ADR 0054).
+- [x] **Vis publiserte oppskrifter i appen + «Sist oppdatert» (ADR 0071):** `recipeViews` bygges nå fra
+      `data/pipeline/recipes/` (status `published`) via `pipelineRecipeView` (Matvaretabellen-navn +
+      reberegnede *-recipe@1.0.0-skårer fra helse/miljø-bevis). Eksempel-/demo-oppskriftene er fjernet
+      fra visningen (dataene beholdes for dev-seed/ingrediens-sider). Oppskriftssiden viser «Sist
+      oppdatert dd.mm.åååå» (= publiseringsdato; oppdateres når innhold/skårer endres). Vercel-bunting
+      via `outputFileTracingIncludes`. GJENSTÅR: ingrediens-detaljsider for `ing-mvt-*`, per-porsjon-
+      næringstabell for pipeline-oppskrifter, og opprydding av nå-ubrukt `factual-nutrition.ts`.
 - [~] **Mot første publiserte oppskrift (repo-eier-beslutning: senk bar + ærlige merker + wire miljø):**
   - [x] **Delt miljø-/velferds-evidens + miljøskår i pipelinen (ADR 0069):** flyttet den kildebelagte
         evidensen (Poore & Nemecek/AGRIBALYSE/DeDuCE + velferd) til delt pakke `@etisk-mat/impact`
