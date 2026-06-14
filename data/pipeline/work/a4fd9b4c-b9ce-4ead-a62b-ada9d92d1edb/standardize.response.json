@@ -1,0 +1,34 @@
+{
+  "id": "recipe-ovnsbakte-rotgronnsaker",
+  "title": "Ovnsbakte rotgrønnsaker",
+  "slug": "ovnsbakte-rotgronnsaker",
+  "servings": 4,
+  "totalTimeMinutes": 50,
+  "ingredients": [
+    { "ingredientId": "ing-gulrot", "displayQuantity": 400, "displayUnit": "g", "canonicalQuantity": 400, "canonicalUnit": "g" },
+    { "ingredientId": "ing-pastinakk", "displayQuantity": 300, "displayUnit": "g", "canonicalQuantity": 300, "canonicalUnit": "g" },
+    { "ingredientId": "ing-kalrot", "displayQuantity": 300, "displayUnit": "g", "canonicalQuantity": 300, "canonicalUnit": "g" },
+    { "ingredientId": "ing-lok", "displayQuantity": 150, "displayUnit": "g", "canonicalQuantity": 150, "canonicalUnit": "g" },
+    { "ingredientId": "ing-olivenolje", "displayQuantity": 30, "displayUnit": "g", "canonicalQuantity": 30, "canonicalUnit": "g" },
+    { "ingredientId": "ing-salt", "displayQuantity": 5, "displayUnit": "g", "canonicalQuantity": 5, "canonicalUnit": "g" },
+    { "ingredientId": "ing-pepper", "displayQuantity": 2, "displayUnit": "g", "canonicalQuantity": 2, "canonicalUnit": "g" }
+  ],
+  "preparationSteps": [
+    "Sett stekeovnen på 200 °C.",
+    "Skrell gulrot, pastinakk og kålrot, og skjær dem i grove biter.",
+    "Skrell løken og del den i båter."
+  ],
+  "cookingSteps": [
+    "Bland grønnsakene med olivenolje, salt og pepper i en stor bolle.",
+    "Fordel grønnsakene utover et stekebrett med bakepapir.",
+    "Stek midt i ovnen i cirka 40 minutter til grønnsakene er møre og gylne."
+  ],
+  "steps": [
+    "Sett stekeovnen på 200 °C.",
+    "Skrell gulrot, pastinakk og kålrot, og skjær dem i grove biter.",
+    "Skrell løken og del den i båter.",
+    "Bland grønnsakene med olivenolje, salt og pepper i en stor bolle.",
+    "Fordel grønnsakene utover et stekebrett med bakepapir.",
+    "Stek midt i ovnen i cirka 40 minutter til grønnsakene er møre og gylne."
+  ]
+}

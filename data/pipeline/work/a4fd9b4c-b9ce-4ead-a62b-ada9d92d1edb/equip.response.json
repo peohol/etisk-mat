@@ -1,0 +1,42 @@
+{
+  "steps": [
+    { "id": "g-0", "order": 0, "kind": "gather_ingredients", "text": "Finn frem alt: gulrot, pastinakk, kålrot, løk, olivenolje, salt og pepper.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 400, "displayUnit": "g" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 300, "displayUnit": "g" },
+        { "recipeIngredientPosition": 2, "displayQuantity": 300, "displayUnit": "g" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 150, "displayUnit": "g" },
+        { "recipeIngredientPosition": 4, "displayQuantity": 30, "displayUnit": "g" },
+        { "recipeIngredientPosition": 5, "displayQuantity": 5, "displayUnit": "g" },
+        { "recipeIngredientPosition": 6, "displayQuantity": 2, "displayUnit": "g" }
+      ] },
+    { "id": "g-1", "order": 1, "kind": "gather_equipment", "text": "Finn frem utstyr: stekeovn, stekebrett med bakepapir, skrellekniv, kniv, skjærefjøl, en stor bolle og en spiseskje.",
+      "equipment": ["Stekeovn", "Stekebrett", "Bakepapir", "Skrellekniv", "Kniv", "Skjærefjøl", "Stor bolle", "Spiseskje"] },
+    { "id": "g-2", "order": 2, "kind": "prep", "text": "Sett stekeovnen på 200 °C.", "equipment": ["Stekeovn"] },
+    { "id": "g-3", "order": 3, "kind": "prep", "text": "Skrell gulrot, pastinakk og kålrot, og skjær dem i grove biter.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "note": "i grove biter" },
+        { "recipeIngredientPosition": 1, "note": "i grove biter" },
+        { "recipeIngredientPosition": 2, "note": "i grove biter" }
+      ],
+      "equipment": ["Skrellekniv", "Kniv", "Skjærefjøl"] },
+    { "id": "g-4", "order": 4, "kind": "prep", "text": "Skrell løken og del den i båter.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 3, "note": "i båter" }],
+      "equipment": ["Kniv", "Skjærefjøl"] },
+    { "id": "g-5", "order": 5, "kind": "combine", "text": "Ha grønnsakene i den store bollen og vend dem med olivenolje, salt og pepper.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 4, "displayQuantity": 30, "displayUnit": "g" },
+        { "recipeIngredientPosition": 5, "displayQuantity": 5, "displayUnit": "g" },
+        { "recipeIngredientPosition": 6, "displayQuantity": 2, "displayUnit": "g" }
+      ],
+      "equipment": ["Stor bolle", "Spiseskje"] },
+    { "id": "g-6", "order": 6, "kind": "combine", "text": "Fordel grønnsakene utover stekebrettet med bakepapir i ett lag.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 0 }, { "recipeIngredientPosition": 1 }, { "recipeIngredientPosition": 2 }, { "recipeIngredientPosition": 3 }],
+      "equipment": ["Stekebrett", "Bakepapir"] },
+    { "id": "g-7", "order": 7, "kind": "cook", "text": "Stek midt i ovnen i cirka 40 minutter til grønnsakene er møre og gylne.",
+      "equipment": ["Stekeovn", "Stekebrett"], "timer": { "durationSeconds": 2400, "label": "Stek rotgrønnsaker" }, "sensoryCue": "til grønnsakene er møre og gylne" },
+    { "id": "g-8", "order": 8, "kind": "serve", "text": "Server rotgrønnsakene varme.", "equipment": ["Stekebrett"] }
+  ],
+  "confidence": 0.6,
+  "status": "needs_review"
+}

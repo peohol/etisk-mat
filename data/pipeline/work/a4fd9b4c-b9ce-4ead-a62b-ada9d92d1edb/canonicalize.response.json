@@ -1,0 +1,11 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-gulrot", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-gulrot", "mergeConfidence": 0.95, "mergeReason": "Gulrot matcher kanonisk gulrot." },
+    { "recipeIngredientId": "ing-pastinakk", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pastinakk", "mergeConfidence": 0.95, "mergeReason": "Pastinakk matcher nylig innhentet kanonisk pastinakk." },
+    { "recipeIngredientId": "ing-kalrot", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-kalrot", "mergeConfidence": 0.95, "mergeReason": "Kålrot matcher nylig innhentet kanonisk kålrot." },
+    { "recipeIngredientId": "ing-lok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-lok", "mergeConfidence": 0.95, "mergeReason": "Løk matcher kanonisk løk." },
+    { "recipeIngredientId": "ing-olivenolje", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-olivenolje", "mergeConfidence": 0.95, "mergeReason": "Olivenolje matcher kanonisk olivenolje." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.95, "mergeReason": "Salt matcher kanonisk salt." },
+    { "recipeIngredientId": "ing-pepper", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pepper", "mergeConfidence": 0.95, "mergeReason": "Pepper matcher kanonisk pepper." }
+  ]
+}

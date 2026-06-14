@@ -88,5 +88,17 @@
     "product": "Potatoes",
     "label": "Potet (Potatoes)",
     "rationale": "Auto-mappet til P&N-produktkategori «Potatoes» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-pastinakk",
+    "product": "Root Vegetables",
+    "label": "pastinakk (Root Vegetables)",
+    "rationale": "Auto-mappet til P&N-kategori «Root Vegetables» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-kalrot",
+    "product": "Root Vegetables",
+    "label": "kålrot (Root Vegetables)",
+    "rationale": "Auto-mappet til P&N-kategori «Root Vegetables» (globalt snitt). Grov kategori – bør reviewes."
   }
 ]

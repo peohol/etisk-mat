@@ -1,0 +1,10 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    { "category": "skjult_usikkerhet", "detail": "Helseskåren (66,4/100) bygger på 2 av 5 delskårer (confidence 47 %). Ærlig oppgitt i forklaring og forbehold." },
+    { "category": "overtolkning", "detail": "Miljøtallene er i hovedsak globale gjennomsnitt (Poore & Nemecek 2018, AGRIBALYSE/DeDuCE); pastinakk og kålrot ble auto-hentet (grove proxy-kategorier). Korrekt merket som forbehold." }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}
