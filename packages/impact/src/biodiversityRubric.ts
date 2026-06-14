@@ -1,0 +1,114 @@
+import { z } from "zod";
+import type { DeforestationRisk } from "@etisk-mat/scoring";
+import type { IngredientCategory } from "@etisk-mat/domain";
+
+/**
+ * Foreslår en avskogings-/biodiversitets-risikotier for en ingrediens (ADR 0076). REN logikk –
+ * speiler tiltakene i `BIO_ROWS` (ADR 0074). Det STERKESTE signalet er Poore & Nemecek-produktet
+ * (en varekategori, og avskoging er nettopp varedrevet): soya/palme → very_high; kaffe/kakao/
+ * drøvtygger → high; øvrige animalske (fôr, indirekte) → moderate; tempererte plantevekster → low.
+ * Uten produkt faller den tilbake på navne-nøkkelord og kategori. Best-effort kvalitetsgate:
+ * returnerer `undefined` når ingenting passer trygt (→ manuell review, ikke en gjettet tier).
+ */
+
+/** Én auto-hentet biodiversitets-mapping – validerer `acquired-biodiversity-selection.json`. */
+export const BiodiversitySelectionSchema = z.object({
+  ingredientId: z.string().min(1),
+  risk: z.enum(["very_high", "high", "moderate", "low", "negligible"]),
+  /** Råvaren risikoen knyttes til (for sporbarhet i claim-teksten). */
+  commodity: z.string().min(1),
+});
+export type BiodiversitySelection = z.infer<typeof BiodiversitySelectionSchema>;
+
+export interface BiodiversitySuggestion {
+  risk: DeforestationRisk;
+  commodity: string;
+}
+
+// P&N-produkt → (risiko, vare). HELE den faste snapshot-listen er klassifisert eksplisitt: kjente
+// avskogingsdrivere (soya/palme/kaffe/kakao/drøvtygger) og animalske (fôr, indirekte), og tempererte
+// lav-risiko-plantevekster (LOW_PRODUCTS under). Produkter vi IKKE trygt kan tier-sette (tropiske
+// med usikker avskogingskobling: Bananas, Cassava, Cane Sugar) er bevisst UTELATT → `undefined` →
+// manuell review. «low» skal aldri gjettes – derfor er defaulten review, ikke low (code-review).
+const PRODUCT_RISK: Readonly<Record<string, BiodiversitySuggestion>> = {
+  Tofu: { risk: "very_high", commodity: "soya" },
+  "Soybean Oil": { risk: "very_high", commodity: "soya" },
+  Soymilk: { risk: "very_high", commodity: "soya" },
+  "Palm Oil": { risk: "very_high", commodity: "palmeolje" },
+  Coffee: { risk: "high", commodity: "kaffe (tropisk)" },
+  "Dark Chocolate": { risk: "high", commodity: "kakao (tropisk)" },
+  "Bovine Meat (beef herd)": { risk: "high", commodity: "storfe (beite/avskoging)" },
+  "Bovine Meat (dairy herd)": { risk: "high", commodity: "storfe (beite/avskoging)" },
+  "Lamb & Mutton": { risk: "high", commodity: "sau/lam (beite)" },
+  Milk: { risk: "moderate", commodity: "melk (storfe, soyafôr indirekte)" },
+  Cheese: { risk: "moderate", commodity: "ost (storfe, soyafôr indirekte)" },
+  Eggs: { risk: "moderate", commodity: "egg (soyafôr, indirekte)" },
+  "Fish (farmed)": { risk: "moderate", commodity: "oppdrettsfisk (soyafôr, indirekte)" },
+  "Crustaceans (farmed)": { risk: "moderate", commodity: "oppdrett (fôr, indirekte)" },
+  "Poultry Meat": { risk: "moderate", commodity: "fjørfe (soyafôr, indirekte)" },
+  "Pig Meat": { risk: "moderate", commodity: "svin (soyafôr, indirekte)" },
+};
+
+// Tempererte / lav-avskogingsrisiko plantevekster (resten av snapshot-listen). Eksplisitt opplistet
+// så vi ikke gjetter «low» for ukjente/utelatte produkter.
+const LOW_PRODUCTS: ReadonlySet<string> = new Set([
+  "Apples", "Barley (Beer)", "Beet Sugar", "Berries & Grapes", "Brassicas", "Citrus Fruit",
+  "Groundnuts", "Maize (Meal)", "Nuts", "Oatmeal", "Olive Oil", "Onions & Leeks", "Other Fruit",
+  "Other Pulses", "Other Vegetables", "Peas", "Potatoes", "Rapeseed Oil", "Rice", "Root Vegetables",
+  "Sunflower Oil", "Tomatoes", "Wheat & Rye (Bread)", "Wine",
+]);
+
+// Nøkkelord (norsk) → (risiko, vare), brukt KUN når P&N-produkt ikke er kjent. Avskogings-stammene
+// matches som prefiks for å fange sammensatte ord («soyabønner», «palmeolje»); korte kjøtt-ord må
+// være avgrensede ord (\b\b), ellers ville «saus»/«lampe» bommet.
+const KEYWORD_RISK: ReadonlyArray<readonly [RegExp, DeforestationRisk, string]> = [
+  [/\b(soya|tofu|tempeh|edamame|miso|plantebasert)/, "very_high", "soya"],
+  [/\bpalme/, "very_high", "palmeolje"],
+  [/\b(kakao|sjokolade)/, "high", "kakao (tropisk)"],
+  [/\bkaffe/, "high", "kaffe (tropisk)"],
+  [/\b(storfe|biff|oksekjøtt|okse|ku|kalv|lam|sau)\b/, "high", "drøvtygger (beite/fôr)"],
+];
+
+// Fallback per ingredienskategori. Animalske → moderate (fôr, indirekte); tempererte plantevekster
+// → low. Krydder/urter og «annet» er for usikre → undefined (review).
+const CATEGORY_RISK: Partial<Record<IngredientCategory, BiodiversitySuggestion>> = {
+  meieri: { risk: "moderate", commodity: "meieri (storfe, soyafôr indirekte)" },
+  egg: { risk: "moderate", commodity: "egg (soyafôr, indirekte)" },
+  fisk_skalldyr: { risk: "moderate", commodity: "oppdrett (soyafôr, indirekte)" },
+  kjøtt: { risk: "moderate", commodity: "kjøtt (soyafôr, indirekte)" },
+  korn: { risk: "low", commodity: "korn (temperert)" },
+  grønnsak: { risk: "low", commodity: "grønnsak (temperert)" },
+  frukt: { risk: "low", commodity: "frukt (temperert)" },
+  belgfrukt: { risk: "low", commodity: "belgvekster (temperert)" },
+  nøtter_frø: { risk: "low", commodity: "nøtter/frø (temperert)" },
+  fett_olje: { risk: "low", commodity: "vegetabilsk olje (temperert)" },
+};
+
+/**
+ * @param pooreNemecekProduct det allerede valgte P&N-produktet (sterkest signal; anbefalt).
+ */
+export function suggestBiodiversityRisk(
+  ingredientName: string,
+  category?: IngredientCategory,
+  pooreNemecekProduct?: string,
+): BiodiversitySuggestion | undefined {
+  // Sterkest: kjent P&N-produkt. Eksplisitt klassifisert (drivere/animalske), ellers low-listen,
+  // ellers `undefined` (usikkert produkt → review – «low» gjettes aldri).
+  if (pooreNemecekProduct !== undefined) {
+    const explicit = PRODUCT_RISK[pooreNemecekProduct];
+    if (explicit) return explicit;
+    if (LOW_PRODUCTS.has(pooreNemecekProduct)) {
+      return { risk: "low", commodity: "temperert/lav-risiko plantevekst" };
+    }
+    return undefined;
+  }
+  const normalized = ingredientName.toLowerCase().normalize("NFC");
+  for (const [pattern, risk, commodity] of KEYWORD_RISK) {
+    if (pattern.test(normalized)) return { risk, commodity };
+  }
+  if (category) {
+    const fallback = CATEGORY_RISK[category];
+    if (fallback) return fallback;
+  }
+  return undefined;
+}

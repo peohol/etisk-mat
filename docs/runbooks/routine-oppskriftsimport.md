@@ -30,7 +30,11 @@ pnpm pipeline status                                  # oversikt + neste handlin
 pnpm pipeline start --inbox <filnavn>                 # kandidat + forfilter + extract-prompt
 # les work/<id>/extract.prompt.md → skriv KUN JSON til work/<id>/extract.response.json
 pnpm pipeline submit --candidate <id> --step extract
-# … tilsvarende for standardize, dedup og canonicalize
+# … tilsvarende for standardize og dedup
+# auto-innhent nye ingredienser FØR kanonisering (ADR 0076; deterministisk, ingen svar-fil):
+pnpm pipeline acquire-gaps --candidate <id>          # [--dry-run] for å se hva som ville hentes
+# kanonisering (KI-steg) – matcher nå de innhentede ingrediensene:
+pnpm pipeline submit --candidate <id> --step canonicalize
 # bevisinnsamling er DETERMINISTISK (ingen svar-fil):
 pnpm pipeline submit --candidate <id> --step evidence
 # skåring er også deterministisk:
@@ -67,18 +71,25 @@ GJØR DETTE:
    - Noen steg er DETERMINISTISKE (status sier «deterministisk» / ingen prompt-fil finnes, f.eks.
      bevisinnsamling): da finnes det ingen svar-fil – bare kjør
      `pnpm pipeline submit --candidate <id> --step <steg>` direkte.
+   - På status `deduped` sier «neste» at du skal kjøre `pnpm pipeline acquire-gaps --candidate <id>`
+     FØR kanonisering (ADR 0076). Det er deterministisk (ingen svar-fil) og henter inn nye
+     ingredienser korpuset mangler, slik at kanoniseringen kan matche dem. Kjør det, og kjør så
+     `submit --step canonicalize`.
    - Hvis submit melder STOPPET med valideringsfeil: les feilene, rett svar-filen og kjør
      samme submit-kommando på nytt (maks 3 forsøk per steg; gi opp og gå videre etterpå).
 4. Når alt er kjørt: kjør `pnpm lint && pnpm typecheck && pnpm test` for å bekrefte at repoet
-   er friskt. Commit ALLE endringer under data/pipeline/ til en gren med prefiks claude/,
-   push, og opprett en PR med tittel «Oppskriftsimport (Routine): <antall> kandidater» og en
-   kort norsk oppsummering per kandidat (importert/forkastet/stoppet + hvorfor).
+   er friskt. Commit endringene under data/pipeline/ OG korpus-fixturene `acquire-gaps` skrev
+   (`packages/*/src/fixtures/`) til en gren med prefiks claude/, push, og opprett en PR med tittel
+   «Oppskriftsimport (Routine): <antall> kandidater» og en kort norsk oppsummering per kandidat
+   (importert/forkastet/stoppet + hvorfor; nevn hvilke ingredienser som ble auto-hentet).
 
 REGLER (ufravikelige):
-- ALDRI hent innhold fra nettet. Du jobber KUN med det som ligger i data/pipeline/inbox/.
-- ALDRI rediger filer utenfor data/pipeline/. Ikke endre kode, prompter eller dokumentasjon.
-- ALDRI rediger candidates/, rejected/, runs/ eller recipes/ for hånd – kun CLI-en skriver dit.
-  Du skriver KUN *.response.json-filer i work/<id>/.
+- ALDRI hent oppskriftsinnhold fra nettet / fri crawling. Du jobber KUN med det som ligger i
+  data/pipeline/inbox/. UNNTAK: `acquire-gaps` henter strukturerte fakta fra det GODKJENTE
+  Matvaretabellen-API-et (ADR 0073) – det er sanksjonert og skjer kun via CLI-en, ikke for hånd.
+- ALDRI rediger kode, prompter eller dokumentasjon. Du skriver KUN *.response.json-filer i work/<id>/.
+- ALDRI rediger candidates/, rejected/, runs/, recipes/ eller korpus-fixturene for hånd – kun CLI-en
+  (`submit`, `acquire-gaps`) skriver dit. `acquire-gaps` utvider korpuset (ADR 0058); det er forventet.
 - Svar-filene skal være KUN JSON som følger skjemaet prompt-filen beskriver.
 - Er innboksen tom: avslutt uten å lage PR.
 ```
@@ -91,6 +102,13 @@ REGLER (ufravikelige):
 - `source`-blokken (og `createdAt`/`updatedAt`) i det standardiserte utkastet settes
   DETERMINISTISK av pipelinen fra kandidaten + kilderegisteret (ADR 0055) – agenten skal
   utelate dem i svaret, og eventuelle agent-leverte verdier overstyres uansett.
+- Auto-innhentingen `acquire-gaps` (ADR 0076) kjøres på status `deduped`, FØR kanonisering. Den
+  renser et navn fra hver ingredienslinje, matcher mot det live Matvaretabellen-katalogen, og henter
+  entydige nye basisvarer inn på tvers av dimensjonene (ernæring live + miljø P&N + biodiversitet;
+  meieri → melkeku-velferd). AGRIBALYSE-økotoksisitet forblir manuell. Tvetydige/bearbeidede varer
+  hentes IKKE – de faller trygt gjennom til kanonisering/review (matcheren nekter å gjette). Skriver
+  korpus-fixturene (`packages/*/src/fixtures/`) via CLI-en – disse SKAL committes (korpuset vokser,
+  ADR 0058). Auto-hentede ingredienser er `needs_review`, aldri auto-`published`.
 - Kanoniseringssteget (ADR 0056) kjører som ÉN batch per oppskrift: alle ingrediensreferansene
   vurderes mot det kanoniske korpuset (Matvaretabellen + tidligere pipeline-utkast) i én
   modellrundtur. match_existing peker oppskriften om til kanonisk id; create_new skriver et

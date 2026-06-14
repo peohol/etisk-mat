@@ -241,6 +241,19 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       (EvidenceStorePort + runScoreStep + fileStores, samme mønster som miljø i ADR 0069), så retter
       med meieri får en reell velferdsskår. CLI `pnpm --filter @etisk-mat/impact acquire-welfare`.
       GJENSTÅR: rubrikker for gris/slaktekylling; kvantitative ankre; re-skåring ved økt dekning.
+- [x] **Auto-innhenting av nye ingredienser før kanonisering (ADR 0076):** `pnpm pipeline
+      acquire-gaps --candidate <id> [--dry-run]` kobler innhentingen INN i pipelinen (lukker gapet
+      fra ADR 0073/0058). Kjøres på `deduped`: renser et navn fra hver ingredienslinje
+      (`parseIngredientName`, norsk entallsnormalisering), matcher mot det live katalogen
+      (`bestAutoMatch`, nekter å gjette), og henter entydige nye basisvarer inn på TVERS av
+      dimensjonene FØR kanonisering (acquire-before-canonicalize) – ernæring (live) + miljø P&N +
+      biodiversitet; meieri → melkeku-velferd. Biodiversitet ble datadrevet (ny
+      `acquired-biodiversity-selection.json` + `suggestBiodiversityRisk`, primært fra P&N-produktet),
+      slik at auto-hentede varer ikke gjenskaper Codex-P2-en (ufullstendig miljødekning). Tvetydige/
+      bearbeidede varer hentes IKKE – faller trygt til kanonisering/review. Gjenbrukbare kjerner
+      (`runNutritionAcquire`/`runEnvironmentAcquire`/`runBiodiversityAcquire`/`runWelfareAcquire`).
+      GJENSTÅR: AGRIBALYSE-økotoksisitet er fortsatt manuell (verifikasjonsgate); finere kategori enn
+      «annet» for matvaregruppe 06; auto-reskåring når dekningen øker.
 - [x] **Fagagent-/bevisinnsamlingssteget (ADR 0052 steg 9 / ADR 0057):** `canonicalized →
       evidence_gathered`. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
       beleggingen er DETERMINISTISK (ingen KI – sterkere garanti, ADR 0052 steg 10):
