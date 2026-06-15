@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import type { Score } from "@etisk-mat/domain";
-import { EmptyState, Icon } from "@etisk-mat/ui";
+import type { Score, ScoreDimension } from "@etisk-mat/domain";
+import { EmptyState, Icon, scoreState } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 import { priceEstimateLabel } from "@/lib/format-price";
+import { energyScaleFactor } from "@/lib/energy-scaling";
 
 export interface RecipeListItem {
   slug: string;
@@ -32,18 +33,16 @@ export interface RecipeListItem {
   searchText: string;
 }
 
-function metaFor(item: RecipeListItem): { icon: "clock" | "price"; label: string }[] {
+function metaFor(item: RecipeListItem, scale = 1): { icon: "clock" | "price"; label: string }[] {
   const meta: { icon: "clock" | "price"; label: string }[] = [];
   if (item.totalTimeMinutes != null) meta.push({ icon: "clock", label: `${item.totalTimeMinutes} min` });
-  const price = priceEstimateLabel(item);
+  const price = priceEstimateLabel(item, scale);
   if (price != null) meta.push({ icon: "price", label: `${price} per porsjon` });
   return meta;
 }
 
-type SortKey = "relevance" | "rating" | "health";
-
+/** Persisterte filtre (uten sortering – sortering/kcal-mål er transiente og bor i lokal state). */
 export interface Filters {
-  sort: SortKey;
   meals: string[];
   minHealth: number;
   onlySourced: boolean;
@@ -51,7 +50,6 @@ export interface Filters {
 }
 
 const DEFAULT_FILTERS: Filters = {
-  sort: "relevance",
   meals: [],
   minHealth: 0,
   onlySourced: false,
@@ -65,15 +63,73 @@ const MEALS: [string, string][] = [
   ["gryterett", "Gryterett"],
 ];
 
-const SORTS: [SortKey, string][] = [
+/**
+ * Sorteringsnøkler. «ratio-*» = skår per krone («mest mulig helse/miljø/etikk for pengene»). Pris og
+ * ratioene bruker det kcal-skalerte kr/porsjon-estimatet, så de følger kcal-målet i søket.
+ */
+export type SortKey =
+  | "relevance"
+  | "rating"
+  | "price"
+  | "health"
+  | "environment"
+  | "ethics"
+  | "ratio-health"
+  | "ratio-environment"
+  | "ratio-ethics";
+type SortDir = "desc" | "asc";
+
+const SORT_OPTIONS: [SortKey, string][] = [
   ["relevance", "Relevans"],
-  ["rating", "Mest likt"],
-  ["health", "Helse"],
+  ["rating", "Brukervurdering"],
+  ["price", "Pris"],
+  ["health", "Helseskår"],
+  ["environment", "Miljøskår"],
+  ["ethics", "Etikkskår"],
+  ["ratio-health", "Helse per krone"],
+  ["ratio-environment", "Miljø per krone"],
+  ["ratio-ethics", "Etikk per krone"],
 ];
+
+/** Skårverdi (0–100) for en dimensjon, eller null om den mangler/ikke er vurdert. */
+function dimensionValue(item: RecipeListItem, dimension: ScoreDimension): number | null {
+  return scoreState(item.scores.find((s) => s.dimension === dimension)).value ?? null;
+}
+
+/** Kcal-skalert kr/porsjon-estimat (hovedtall) for sortering, eller null uten pris. */
+function scaledPrice(item: RecipeListItem, targetKcal: number | null): number | null {
+  if (item.pricePerServingNok == null) return null;
+  return item.pricePerServingNok * energyScaleFactor(targetKcal, item.energyPerServingKcal);
+}
+
+/** Tallet en oppskrift sorteres på for en gitt nøkkel. `null` = mangler → havner bakerst. */
+export function sortMetric(item: RecipeListItem, key: SortKey, targetKcal: number | null): number | null {
+  switch (key) {
+    case "rating":
+      return item.rating && item.rating.count > 0 ? item.rating.average : null;
+    case "price":
+      return scaledPrice(item, targetKcal);
+    case "health":
+    case "environment":
+    case "ethics":
+      return dimensionValue(item, key);
+    case "ratio-health":
+    case "ratio-environment":
+    case "ratio-ethics": {
+      const dimension = key.slice("ratio-".length) as ScoreDimension;
+      const score = dimensionValue(item, dimension);
+      const price = scaledPrice(item, targetKcal);
+      if (score == null || price == null || price <= 0) return null;
+      return score / price; // skår per krone
+    }
+    default:
+      return null;
+  }
+}
 
 function applyFilters(items: RecipeListItem[], query: string, filters: Filters): RecipeListItem[] {
   const q = query.trim().toLowerCase();
-  let list = items.filter((item) => {
+  return items.filter((item) => {
     if (q && !item.searchText.includes(q)) return false;
     if (filters.meals.length && !filters.meals.some((meal) => item.tags.includes(meal))) return false;
     if (filters.minHealth > 0 && (item.healthValue == null || item.healthValue < filters.minHealth))
@@ -82,12 +138,24 @@ function applyFilters(items: RecipeListItem[], query: string, filters: Filters):
     if (filters.hidePreliminary && item.healthKind !== "scored") return false;
     return true;
   });
-  if (filters.sort === "health") {
-    list = [...list].sort((a, b) => (b.healthValue ?? -1) - (a.healthValue ?? -1));
-  } else if (filters.sort === "rating") {
-    list = [...list].sort((a, b) => (b.rating?.average ?? -1) - (a.rating?.average ?? -1));
-  }
-  return list;
+}
+
+/** Sorterer etter valgt nøkkel/retning. «relevance» beholder rekkefølgen; manglende verdier bakerst. */
+function applySort(
+  list: RecipeListItem[],
+  key: SortKey,
+  dir: SortDir,
+  targetKcal: number | null,
+): RecipeListItem[] {
+  if (key === "relevance") return list;
+  return [...list].sort((a, b) => {
+    const va = sortMetric(a, key, targetKcal);
+    const vb = sortMetric(b, key, targetKcal);
+    if (va == null && vb == null) return 0;
+    if (va == null) return 1;
+    if (vb == null) return -1;
+    return dir === "asc" ? va - vb : vb - va;
+  });
 }
 
 function Toggle({
@@ -210,7 +278,6 @@ export function RecipesList({
   const [q, setQ] = useState(initialQuery);
   const { prefs, update: updatePrefs, remember, setRemember } = usePreferences({ isLoggedIn, serverInitial });
   const filters: Filters = {
-    sort: prefs.recipeFilters.sort,
     meals: prefs.recipeFilters.meals,
     minHealth: prefs.recipeFilters.minHealth,
     onlySourced: prefs.recipeFilters.onlySourced,
@@ -218,7 +285,14 @@ export function RecipesList({
   };
   const setFilters = (f: Filters) =>
     updatePrefs({ recipeFilters: { ...prefs.recipeFilters, ...f } });
-  const results = useMemo(() => applyFilters(items, q, filters), [items, q, filters]);
+  // Sortering og kcal-mål er transiente (ikke persisterte) – de styrer kun denne visningen.
+  const [sortKey, setSortKey] = useState<SortKey>("relevance");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [targetKcal, setTargetKcal] = useState<number | null>(null);
+  const results = useMemo(
+    () => applySort(applyFilters(items, q, filters), sortKey, sortDir, targetKcal),
+    [items, q, filters, sortKey, sortDir, targetKcal],
+  );
 
   return (
     <div className="emd-page">
@@ -229,22 +303,49 @@ export function RecipesList({
             {results.length} {results.length === 1 ? "oppskrift" : "oppskrifter"} · alt er eksempeldata
           </p>
         </div>
-        <div style={{ display: "flex", gap: 7, alignItems: "center", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <label className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12 }}>
+            kcal/porsjon
+            <input
+              type="number"
+              min={0}
+              step={50}
+              inputMode="numeric"
+              value={targetKcal ?? ""}
+              onChange={(event) => {
+                const n = Number(event.target.value);
+                setTargetKcal(event.target.value === "" || !Number.isFinite(n) || n <= 0 ? null : n);
+              }}
+              placeholder="naturlig"
+              aria-label="Mål-kalorier per porsjon (skalerer prisen)"
+              style={{ width: 84, height: 34, borderRadius: 8, border: "1px solid var(--em-line)", padding: "0 8px", fontSize: 13 }}
+            />
+          </label>
           <span className="em-faint" style={{ fontSize: 12 }}>
             Sortér
           </span>
-          {SORTS.map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              className="em-filterchip"
-              style={{ height: 34 }}
-              aria-pressed={filters.sort === value}
-              onClick={() => setFilters({ ...filters, sort: value })}
-            >
-              {label}
-            </button>
-          ))}
+          <select
+            value={sortKey}
+            onChange={(event) => setSortKey(event.target.value as SortKey)}
+            aria-label="Sortér oppskrifter etter"
+            style={{ height: 34, borderRadius: 8, border: "1px solid var(--em-line)", padding: "0 8px", fontSize: 13 }}
+          >
+            {SORT_OPTIONS.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="em-filterchip"
+            style={{ height: 34, opacity: sortKey === "relevance" ? 0.5 : 1 }}
+            disabled={sortKey === "relevance"}
+            aria-label={sortDir === "desc" ? "Høy til lav" : "Lav til høy"}
+            onClick={() => setSortDir(sortDir === "desc" ? "asc" : "desc")}
+          >
+            {sortDir === "desc" ? "Høy–lav" : "Lav–høy"}
+          </button>
         </div>
       </div>
 
@@ -300,7 +401,7 @@ export function RecipesList({
                   href={`/recipes/${recipe.slug}`}
                   title={recipe.title}
                   description={recipe.description}
-                  meta={metaFor(recipe)}
+                  meta={metaFor(recipe, energyScaleFactor(targetKcal, recipe.energyPerServingKcal))}
                   chips={recipe.dietChips}
                   rating={recipe.rating}
                   scores={recipe.scores}
