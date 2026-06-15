@@ -2,7 +2,8 @@ import Link from "next/link";
 import { BandLegend, Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
-import { recipeCardMeta, publishedRecipeViews } from "@/lib/recipe-data";
+import { recipeCardMeta } from "@/lib/recipe-data";
+import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import { liveRatingsBySlug } from "@/lib/ratings/card-ratings";
 
 // Hent ekte brukervurderinger til kortene, men behold statisk forside med jevnlig ISR-oppdatering.
@@ -28,7 +29,8 @@ const READING: { icon: IconName; t: string; d: string }[] = [
 ];
 
 export default async function HomePage() {
-  const featured = (await publishedRecipeViews()).slice(0, 3);
+  // Synlige oppskrifter = publiserte + admin-godkjente (ADR 0082) minus skjulte/slettede (ADR 0085).
+  const featured = (await loadVisibleRecipeViews()).slice(0, 3);
   const ratingsBySlug = await liveRatingsBySlug();
   return (
     <div className="emd-page">

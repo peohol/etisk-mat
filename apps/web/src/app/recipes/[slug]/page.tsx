@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { SourceLike } from "@etisk-mat/ui";
 import { deriveLabels, publishedRecipeViewBySlug } from "@/lib/recipe-data";
+import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { getFavoriteButtonState } from "@/lib/favorites/favorites";
 import { getLiveRecipeRatings } from "@/lib/ratings/live-ratings";
 import { RecipeDetail } from "@/components/RecipeDetail";
@@ -17,7 +18,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const recipe = await publishedRecipeViewBySlug(slug);
-  return { title: recipe ? `${recipe.title} – Etisk mat` : "Oppskrift – Etisk mat" };
+  // Skjulte/slettede oppskrifter (ADR 0085) skal ikke lekke tittelen sin i metadata/sosial-preview.
+  const visible = recipe && isRecipeSlugVisible(slug, await loadRecipeVisibility());
+  return { title: visible ? `${recipe.title} – Etisk mat` : "Oppskrift – Etisk mat" };
 }
 
 export default async function RecipeDetailPage({
@@ -28,6 +31,9 @@ export default async function RecipeDetailPage({
   const { slug } = await params;
   const recipe = await publishedRecipeViewBySlug(slug);
   if (!recipe) notFound();
+
+  // Skjulte/slettede oppskrifter (admin-overlegg, ADR 0085) er ikke offentlig tilgjengelige.
+  if (!isRecipeSlugVisible(slug, await loadRecipeVisibility())) notFound();
 
   // Ekte brukervurderinger fra databasen. Null (Supabase ikke konfigurert) → eksempelvisningen.
   const liveRatings = await getLiveRecipeRatings(recipe.id);
