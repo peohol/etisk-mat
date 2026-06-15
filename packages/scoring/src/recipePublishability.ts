@@ -31,8 +31,11 @@ import {
  * `attribute_provenance_sources.source_snapshot_id` → `SourceMetadata` via `sourceMetadataById` →
  * `sourceRecordId`) og/eller `evidenceIds` (→ `EvidenceItem` → `source.sourceRecordId`). Begge ender
  * i en `SourceRecord` som må være publiserbar (`approved` + `allowedUse = full`); posten regnes som
- * dekkende hvis MINST én slik kilde er det. Dimensjonen sjekkes IKKE for masse-faktatall (ingen ren
- * `SourceDimension` for fysiske mål); rettighetene må likevel være avklart.
+ * dekkende hvis MINST én slik kilde er det. For `densityGramPerMl` (vekt↔volum-tetthet) kreves i
+ * tillegg at kilden er godkjent SPESIFIKT for `density`-dimensjonen (ADR 0081) – ellers ville en
+ * tetthet belagt med en hvilken som helst approved-kilde (f.eks. en næringskilde) feilaktig passere.
+ * For `gramPerPiece`/eksplisitt `canonicalQuantity` finnes ingen ren `SourceDimension`, så de gates
+ * kun på `approved + full`; rettighetene må likevel være avklart.
  *
  * Avgrensning: dette er PROVENANCE-/kildegaten, ikke livssyklusporten. Den endelige
  * publiseringsporten (`status` / `isExampleData`, håndhevet i domeneskjemaet) er SEPARAT og må også
@@ -88,18 +91,28 @@ export function assessRecipePublishability(
 
   // En masse-provenance-post er dekkende bare hvis minst én kilde bak den er publiserbar
   // (approved + full). sourceIds er kilde-snapshot-id-er → SourceMetadata → sourceRecordId;
-  // evidenceIds → EvidenceItem → source.sourceRecordId. Begge ender i en SourceRecord. Dimensjon
-  // sjekkes ikke for masse-faktatall (ingen ren SourceDimension for fysiske mål).
+  // evidenceIds → EvidenceItem → source.sourceRecordId. Begge ender i en SourceRecord.
   const sourceRecordPublishable = (recordId: string | undefined): boolean =>
     recordId !== undefined && isSourceRecordPublishable(sourceRecordsById.get(recordId));
+  // For `densityGramPerMl` kreves i tillegg at kilden er godkjent for `density`-dimensjonen (ADR
+  // 0081), slik at den nye dimensjonen faktisk håndheves for verdiene den ble innført for å verne.
+  const sourceRecordPublishableForDensity = (recordId: string | undefined): boolean => {
+    if (recordId === undefined) return false;
+    const record = sourceRecordsById.get(recordId);
+    return (
+      record !== undefined &&
+      isSourceRecordPublishable(record) &&
+      record.allowedForDimensions.includes("density")
+    );
+  };
   const isMassProvenanceAcceptable = (ap: AttributeProvenance): boolean => {
+    const recordOk =
+      ap.attribute === "densityGramPerMl" ? sourceRecordPublishableForDensity : sourceRecordPublishable;
     const viaSnapshot = ap.sourceIds.some((id) =>
-      sourceRecordPublishable(sourceMetadataById.get(id)?.sourceRecordId),
+      recordOk(sourceMetadataById.get(id)?.sourceRecordId),
     );
     if (viaSnapshot) return true;
-    return ap.evidenceIds.some((evId) =>
-      sourceRecordPublishable(evidenceById.get(evId)?.source.sourceRecordId),
-    );
+    return ap.evidenceIds.some((evId) => recordOk(evidenceById.get(evId)?.source.sourceRecordId));
   };
 
   const massProvenance = assessMassProvenanceCoverage({
