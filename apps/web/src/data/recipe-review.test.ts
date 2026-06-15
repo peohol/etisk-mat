@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { RecipeReviewDecision } from "@etisk-mat/domain";
 import {
   buildRecipeReviewDecision,
+  isCandidateAwaitingReview,
   loadRecipeReviewDetail,
   splitRecipeReviewQueue,
 } from "./recipe-review";
@@ -176,5 +177,37 @@ describe("loadRecipeReviewDetail", () => {
   it("returnerer undefined for ukjent kandidat", async () => {
     const baseDir = await makeQueue();
     expect(loadRecipeReviewDetail("ukjent-id", baseDir)).toBeUndefined();
+  });
+});
+
+describe("isCandidateAwaitingReview", () => {
+  async function makeCandidates(): Promise<string> {
+    const baseDir = await mkdtemp(path.join(tmpdir(), "recipe-review-status-"));
+    await mkdir(path.join(baseDir, "candidates"), { recursive: true });
+    const write = (id: string, status: string) =>
+      writeFile(
+        path.join(baseDir, "candidates", `${id}.json`),
+        JSON.stringify({
+          id,
+          status,
+          sourceRecordId: "src-x",
+          sourceUrl: `https://example.test/${id}`,
+          fingerprint: `url:example.test/${id}`,
+          provenanceRunIds: [],
+          discoveredAt: TS,
+          statusChangedAt: TS,
+        }),
+        "utf8",
+      );
+    await write("await-1", "needs_review");
+    await write("done-1", "published");
+    return baseDir;
+  }
+
+  it("true bare når kandidaten står til vurdering", async () => {
+    const baseDir = await makeCandidates();
+    expect(isCandidateAwaitingReview("await-1", baseDir)).toBe(true);
+    expect(isCandidateAwaitingReview("done-1", baseDir)).toBe(false);
+    expect(isCandidateAwaitingReview("ukjent", baseDir)).toBe(false);
   });
 });

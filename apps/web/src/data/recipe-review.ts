@@ -68,6 +68,16 @@ function candidateById(candidateId: string, baseDir?: string): PipelineCandidate
 }
 
 /**
+ * Er kandidaten fortsatt til manuell vurdering (`needs_review`) i fil-køen? Server-actionen sjekker
+ * dette FØR den lagrer en beslutning, slik at et utdatert (eller manipulert) skjema ikke kan skrive
+ * en beslutning for en kandidat pipelinen allerede har flyttet videre – ellers ville raden blitt en
+ * skjult/foreldreløs «verdikt» som et senere steg kunne konsumere som ekte.
+ */
+export function isCandidateAwaitingReview(candidateId: string, baseDir?: string): boolean {
+  return candidateById(candidateId, baseDir)?.status === "needs_review";
+}
+
+/**
  * Bygger review-detaljene for én kandidat ved å lese oppskrift-, review-, skår- og forklaringsfilene
  * fra fil-køen. Robust: hver del er valgfri (degraderer pent om en fil mangler eller er ugyldig).
  */

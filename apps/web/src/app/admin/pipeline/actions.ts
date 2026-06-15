@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { RecipeReviewDecisionType } from "@etisk-mat/domain";
-import { buildRecipeReviewDecision } from "@/data/recipe-review";
+import { buildRecipeReviewDecision, isCandidateAwaitingReview } from "@/data/recipe-review";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 
 /** Felles avslutning: revalidér køen + detaljsiden og hopp tilbake til kandidaten med status-flagg. */
@@ -27,6 +27,10 @@ export async function decideRecipe(formData: FormData): Promise<void> {
 
   const decision = RecipeReviewDecisionType.safeParse(decisionRaw);
   if (!candidateId || !decision.success) finish(candidateId, "error");
+
+  // Avvis utdaterte/manipulerte skjemaer: kandidaten må fortsatt stå til vurdering i fil-køen, ellers
+  // ville vi lagret en skjult/foreldreløs beslutning et senere pipeline-steg kunne konsumere (Codex P2).
+  if (!isCandidateAwaitingReview(candidateId)) finish(candidateId, "stale");
 
   const repo = getRecipeReviewRepository();
   if (!repo) finish(candidateId, "nostore");

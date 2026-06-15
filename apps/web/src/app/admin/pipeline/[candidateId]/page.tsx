@@ -29,6 +29,10 @@ const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
     text: "Supabase er ikke konfigurert i dette miljøet – beslutningen ble ikke lagret.",
   },
+  stale: {
+    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    text: "Kandidaten står ikke lenger til vurdering (pipelinen har flyttet den) – beslutningen ble ikke lagret.",
+  },
   error: {
     tone: "bg-red-50 text-red-800 border-red-200",
     text: "Klarte ikke å lagre beslutningen. Prøv igjen.",
