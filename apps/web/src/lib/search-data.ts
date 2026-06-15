@@ -26,8 +26,6 @@ export const recipeListItems: RecipeListItem[] = recipeViews.map((recipe) => {
     dietChips: recipe.dietChips,
     rating: recipe.rating ? { average: recipe.rating.average, count: recipe.rating.count } : undefined,
     healthValue: health.value ?? null,
-    healthKind: health.kind,
-    hasNutrition: recipe.nutritionRows != null,
     searchText: [
       recipe.title,
       recipe.description ?? "",

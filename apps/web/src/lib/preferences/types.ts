@@ -15,8 +15,8 @@ export const DEFAULT_RECIPE_FILTERS: RecipeFilterPreferences = {
   sort: "relevance",
   meals: [],
   minHealth: 0,
-  onlySourced: false,
-  hidePreliminary: false,
+  minEnvironment: 0,
+  minEthics: 0,
   diets: { vegansk: false, vegetarisk: false, glutenfri: false },
 };
 

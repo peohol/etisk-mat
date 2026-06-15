@@ -32,11 +32,15 @@ describe("RecipeFilterPreferences", () => {
     expect(p.sort).toBe("relevance");
     expect(p.meals).toEqual([]);
     expect(p.minHealth).toBe(0);
+    expect(p.minEnvironment).toBe(0);
+    expect(p.minEthics).toBe(0);
     expect(p.diets).toEqual({ vegansk: false, vegetarisk: false, glutenfri: false });
   });
 
-  it("avviser minHealth utenfor [0,100]", () => {
+  it("avviser min-skårer utenfor [0,100]", () => {
     expect(() => RecipeFilterPreferences.parse({ minHealth: 120 })).toThrow();
+    expect(() => RecipeFilterPreferences.parse({ minEnvironment: 120 })).toThrow();
+    expect(() => RecipeFilterPreferences.parse({ minEthics: -5 })).toThrow();
   });
 });
 

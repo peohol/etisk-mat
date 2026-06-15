@@ -83,19 +83,32 @@ export function RecipeCard({
           </div>
         ) : null}
 
-        {rating && rating.count > 0 ? (
-          <RatingStars average={rating.average} count={rating.count} size={14} />
-        ) : null}
-
         {allUnscored ? (
-          <EmptyInline
-            icon="missing"
-            title="Ingen vurderinger ennå"
-            text="Oppskriften er ny. Skårer vises når kildebelagt data er på plass."
-          />
+          <>
+            {rating && rating.count > 0 ? (
+              <RatingStars average={rating.average} count={rating.count} size={14} />
+            ) : null}
+            <EmptyInline
+              icon="missing"
+              title="Ingen vurderinger ennå"
+              text="Oppskriften er ny. Skårer vises når kildebelagt data er på plass."
+            />
+          </>
         ) : (
-          <div style={{ marginTop: 2 }}>
+          <div
+            style={{
+              marginTop: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              flexWrap: "wrap",
+            }}
+          >
             <CompactScores scores={scores} dims={[...CARD_SCORE_DIMS]} />
+            {rating && rating.count > 0 ? (
+              <RatingStars average={rating.average} count={rating.count} size={14} />
+            ) : null}
           </div>
         )}
       </div>

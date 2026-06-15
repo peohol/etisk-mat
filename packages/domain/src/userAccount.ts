@@ -36,12 +36,12 @@ export const RecipeFilterPreferences = z.object({
   sort: RecipeSortKey.default("relevance"),
   /** Måltidstagger som forhåndsvelges (f.eks. "middag", "suppe"). */
   meals: z.array(z.string().min(1)).default([]),
-  /** Minste helseskår (0 = ingen grense). */
+  /** Minimum helseskår (0 = ingen grense). */
   minHealth: z.number().min(0).max(100).default(0),
-  /** Bare oppskrifter med kildebelagt næring. */
-  onlySourced: z.boolean().default(false),
-  /** Skjul oppskrifter med foreløpige/uskårede verdier. */
-  hidePreliminary: z.boolean().default(false),
+  /** Minimum miljøskår (0 = ingen grense). */
+  minEnvironment: z.number().min(0).max(100).default(0),
+  /** Minimum etikkskår (0 = ingen grense). */
+  minEthics: z.number().min(0).max(100).default(0),
   diets: DietPreferences.default({}),
 });
 export type RecipeFilterPreferences = z.infer<typeof RecipeFilterPreferences>;
