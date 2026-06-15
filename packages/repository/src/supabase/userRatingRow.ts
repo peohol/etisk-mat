@@ -18,6 +18,8 @@ export interface UserRatingRowStore {
   upsertByUserRecipe(row: UserRatingRow): Promise<void>;
   selectById(id: string): Promise<UserRatingRow | null>;
   selectByRecipe(recipeId: string): Promise<UserRatingRow[]>;
+  /** Alle vurderinger for flere oppskrifter i ett kall (for kort-aggregater i lister). */
+  selectByRecipes(recipeIds: string[]): Promise<UserRatingRow[]>;
   selectAll(): Promise<UserRatingRow[]>;
   deleteById(id: string): Promise<boolean>;
   /** Slett en brukers stemme på en oppskrift (atomisk på (user_id, recipe_id)). */

@@ -6,6 +6,7 @@ import {
   toIngredientSearchItem,
 } from "@/lib/search-data";
 import { getLiveIngredients } from "@/data/live-ingredients";
+import { withLiveRatings } from "@/lib/ratings/card-ratings";
 
 export const metadata: Metadata = {
   title: "Søk – Etisk mat",
@@ -22,6 +23,9 @@ export default async function SearchPage({
 }) {
   const { q } = await searchParams;
 
+  // Ekte brukervurderinger til oppskriftskortene (snitt + antall), hentet i ett batch-kall.
+  const recipes = await withLiveRatings(recipeListItems);
+
   // Kildebelagte ingredienser fra databasen skal også være søkbare (som på Ingredienser-fanen).
   // Statiske ingredienser vinner ved slug-kollisjon, slik ingrediens-detaljsiden også gjør.
   const live = await getLiveIngredients();
@@ -35,7 +39,7 @@ export default async function SearchPage({
 
   return (
     <SearchResults
-      recipes={recipeListItems}
+      recipes={recipes}
       ingredients={[...ingredientSearchItems, ...liveItems]}
       initialQuery={q ?? ""}
     />
