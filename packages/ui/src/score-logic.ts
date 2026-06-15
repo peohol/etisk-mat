@@ -117,6 +117,27 @@ export function bandColor(state: ScoreState): BandColor {
   return BAND_COLORS[state.band] ?? BAND_COLORS.missing;
 }
 
+/** WCAG relativ luminans for en hex-farge, i [0, 1]. */
+function relativeLuminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).map((channel) => {
+    const s = channel / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * Velg symbol-/tekstfarge (svart eller hvit) med best kontrast mot en fylt bakgrunnsfarge.
+ * Sammenligner WCAG-kontrasten mot svart og hvit og returnerer vinneren. For de dempede,
+ * middels lyse skala-fargene (leire-rød → oker → salvie) vinner svart gjennomgående.
+ */
+export function readableInk(bgHex: string): "#000000" | "#ffffff" {
+  const l = relativeLuminance(bgHex);
+  const contrastWithBlack = (l + 0.05) / 0.05;
+  const contrastWithWhite = 1.05 / (l + 0.05);
+  return contrastWithBlack >= contrastWithWhite ? "#000000" : "#ffffff";
+}
+
 /* ── Trinnløs fargeskala ──────────────────────────────────────────────────────
    Fargekodingen skal ikke vise tre diskrete trinn, men gli trinnløst: rød ved skår 0,
    gradvis over til gul ved 50 og videre til grønn ved 100. Ankerfargene gjenbruker de

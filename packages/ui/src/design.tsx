@@ -5,6 +5,7 @@ import type { IconName } from "./Icon";
 import {
   barFillStyle,
   scoreColor,
+  readableInk,
   SCALE_GRADIENT_CSS,
   confInfo,
   dimLabel,
@@ -153,6 +154,7 @@ export function CompactScores({
         const state = scoreState(scores.find((s) => s.dimension === dimension));
         const color = scoreColor(state);
         const missing = state.band === "missing";
+        // Fullmettet bakgrunnsfarge med symbol i den fargen (svart/hvit) som gir best kontrast.
         return (
           <span
             key={dimension}
@@ -164,8 +166,8 @@ export function CompactScores({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              background: missing ? "transparent" : color.soft,
-              color: missing ? "var(--em-ink-3)" : color.ink,
+              background: missing ? "transparent" : color.solid,
+              color: missing ? "var(--em-ink-3)" : readableInk(color.solid),
               border: missing ? "1px dashed var(--em-line-strong)" : "1px solid transparent",
               opacity: state.band === "prelim" ? 0.7 : 1,
             }}
