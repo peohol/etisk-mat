@@ -122,6 +122,25 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(assessment?.whyNotApproved).toBeUndefined();
   });
 
+  it("Wikibooks Cookbook er approved + full for recipe (første crawlekilde, ADR 0086)", () => {
+    const wb = rec("src-wikibooks-cookbook");
+    expect(wb.approvalStatus).toBe("approved");
+    expect(wb.allowedUse).toBe("full");
+    expect(wb.allowedForDimensions).toEqual(["recipe"]);
+    expect(wb.license).toBeDefined();
+    expect(isApprovedForFullUse(wb)).toBe(true);
+    expect([...APPROVED_REAL_SOURCE_IDS]).toContain("src-wikibooks-cookbook");
+    // Import-gaten krever «manual» (fil-innboksen); crawleren henter via «api».
+    expect(wb.retrievalMethodsAllowed).toContain("manual");
+    expect(wb.retrievalMethodsAllowed).toContain("api");
+    // Publiserbar for recipe, men ikke for faktadimensjoner.
+    expect(publishable("src-wikibooks-cookbook", "recipe")).toBe(true);
+    expect(publishable("src-wikibooks-cookbook", "nutrition")).toBe(false);
+    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-wikibooks-cookbook");
+    expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/wikibooks-cookbook.md");
+    expect(assessment?.whyNotApproved).toBeUndefined();
+  });
+
   it("Poore & Nemecek er approved + full for environment (og ikke for andre dimensjoner)", () => {
     const pn = rec("src-poore-nemecek-2018");
     expect(pn.approvalStatus).toBe("approved");

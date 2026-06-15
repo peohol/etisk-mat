@@ -16,6 +16,7 @@
     "@etisk-mat/impact": "workspace:*",
     "@etisk-mat/matvaretabellen": "workspace:*",
     "@etisk-mat/prompts": "workspace:*",
+    "@etisk-mat/recipe-crawler": "workspace:*",
     "@etisk-mat/repository": "workspace:*",
     "@etisk-mat/scoring": "workspace:*",
     "@etisk-mat/sources": "workspace:*",

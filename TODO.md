@@ -1010,14 +1010,21 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kildegodkjenningen deterministisk før publisering.
 - [x] Utstyrsregler R1–R9 inn i `guided-step-generation@0.2.0` (eksplisitt regelsett +
       beholder-gruppering etter tilsetningstrinn).
-- [~] Orkestrator: import-halvdelen er bygget (steg-funksjoner + `runImportPipeline`) og
-      KJØRBAR via Routine/CLI uten API-nøkkel (ADR 0053: fil-porter over `data/pipeline/`,
-      `pnpm pipeline start|submit|status`, runbook med Routine-instruks). Gjenstår:
-      vurderingshalvdelen (kanonisering → fag → skåring → forkastningsgate → forklaring →
-      utstyr → skeptiker → publiseringsgate) og senere Supabase-porter når volumet krever det.
-- [ ] Crawler/henter (deterministisk kode: robots-bevisst, identifiserende User-Agent, rate limits,
-      tak per domene, snapshot + fingeravtrykk). ADR 0051 er vedtatt; hvert domene må likevel
-      godkjennes enkeltvis (`approved` + `full` + `recipe`) før første henting.
+- [x] Orkestrator: import- OG vurderingshalvdelen er kjørbar fra én kommando. `pnpm pipeline run`
+      (ADR 0086, `orchestrateCli.ts`) crawler (valgfritt) → `start`-er innboksen → avanserer hver
+      kandidat: deterministiske steg (acquire-gaps, bevis, skåring) kjøres direkte, KI-steg via en
+      injisert `respond`-funksjon (uten den: stopp + handoff-rapport til Routine; med den, f.eks.
+      Anthropic-adapteren: helt til published/needs_review). `runImportPipeline` (in-memory) består.
+      Gjenstår: koble `respond` til den sovende leverandør-adapteren (API-nøkkel), Routine-trigger,
+      og at orkestratoren også kjører `apply-recipe-reviews` + `sync:recipes`.
+- [x] **Crawler/henter (ADR 0086):** deterministisk `@etisk-mat/recipe-crawler` (robots.txt-parser,
+      identifiserende User-Agent, rate limit/crawl-delay, snapshot via rå wikitekst, seen-sjekk mot
+      `normalizeSourceUrlKey`). Tynt MediaWiki-API-lag (injiserbar fetch). Første godkjente
+      crawlekilde: **Wikibooks Cookbook** (`src-wikibooks-cookbook`, CC BY-SA 3.0, repo-eier-godkjent
+      2026-06-15) med kuratert frøliste på 5 enkle oppskrifter. CLI: `pnpm pipeline crawl
+      [--limit N] [--dry-run]`. Testet med injisert nett (ingen live crawling i CI). GJENSTÅR
+      (MANUELT/repo-eier): legg `en.wikibooks.org` i egress-allowlisten – uten det svarer hentingen
+      403 og crawleren feiler forklarende. Per-domene må fortsatt godkjennes enkeltvis før crawling.
 
 ### Plattform
 - [ ] Koble til Supabase/Postgres (env via `.env`, aldri i repo) – se Fase 8B.
