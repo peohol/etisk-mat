@@ -169,7 +169,7 @@ export default async function IngredientDetailPage({
   const healthScore = corpus ? corpus.healthScore : live.status === "ok" ? live.detail.healthScore : null;
   const conversions = conversionsFor(ingredient);
   // Kildestatus for masse-faktatall (tetthet/standardvekt) til «Volum og vekt»-kortet.
-  const massFactProvenance = massFactProvenanceFor(ingredient.id);
+  const massFactProvenance = massFactProvenanceFor(ingredient);
   const densityProvenance = massFactProvenance.find((p) => p.attribute === "densityGramPerMl");
   const pieceProvenance = massFactProvenance.find((p) => p.attribute === "gramPerPiece");
   // Hvilket faktatall kortet faktisk viser (tetthet har forrang når begge finnes).
