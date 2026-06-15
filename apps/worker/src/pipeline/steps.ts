@@ -11,6 +11,7 @@ import {
   normalizeSourceUrlKey,
   normalizeTitleKey,
   shouldRejectForEthics,
+  type AttributeProvenance,
   type EvidenceItem,
   type Explanation,
   type ExtractedRecipe,
@@ -33,6 +34,7 @@ import type {
 import { contentHash, type ModelClient } from "@etisk-mat/agents";
 import { recipeScoresV1, type RecipeScoresV1Result } from "@etisk-mat/scoring";
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
+import { resolveIngredientMassFacts } from "@etisk-mat/matvaretabellen";
 import { canonicalizeRecipeIngredients } from "../workflows/canonicalizeRecipeIngredients";
 import { dedupRecipe } from "../workflows/dedupRecipe";
 import { extractRecipe } from "../workflows/extractRecipe";
@@ -106,6 +108,24 @@ export interface EvidenceStorePort {
   welfareFor(ingredientId: string): Promise<EvidenceItem[]>;
 }
 
+/** Masse-faktatall-belegg (bevis + attributt-provenance) for en ingrediens. */
+export interface MassFactsBundle {
+  evidence: EvidenceItem[];
+  attributeProvenance: AttributeProvenance[];
+}
+
+/**
+ * Port for å PERSISTERE masse-faktatall-belegg (tetthet/standardvekt + kilde) når en ingrediens
+ * opprettes i pipelinen (ADR 0082/0083). Valgfri: tester som ikke bryr seg om masse-faktatall kan
+ * utelate den, og kanoniseringssteget setter da bare verdiene på utkastet uten å lagre belegget.
+ */
+export interface MassFactsStorePort {
+  /** Lagrer belegg (bevis + attributt-provenance) for en nyopprettet ingrediens. */
+  saveDraft(bundle: MassFactsBundle): Promise<void>;
+  /** Leser belegget for en ingrediens (bevis + attributt-provenance). */
+  listFor(ingredientId: string): Promise<MassFactsBundle>;
+}
+
 /** Portene + injiserbar klokke/id-generator (modellklienten holdes utenfor – den er per steg). */
 export interface PipelineStores {
   candidates: CandidateStorePort;
@@ -113,6 +133,8 @@ export interface PipelineStores {
   corpus: CorpusPort;
   ingredients: IngredientStorePort;
   evidence: EvidenceStorePort;
+  /** Persistering av masse-faktatall-belegg (valgfri; settes av fil-storen, utelates i smale tester). */
+  massFacts?: MassFactsStorePort;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
    *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
   sourceRecords?: SourceRecord[];
@@ -627,6 +649,13 @@ export async function runCanonicalizeStep(
       continue;
     }
     idMapping.set(decision.recipeIngredientId, decision.recipeIngredientId);
+    // Masse-faktatall (tetthet/standardvekt) belegges fra start fra en godkjent kilde – Matvaretabellen
+    // primær, FAO fallback (ADR 0082/0083). «Volum og vekt»-kortet skal alltid ha riktig, kildebelagt
+    // info når en ingrediens opprettes. Settes bare ved et trygt kildetreff (ellers ingen verdi).
+    const massFacts =
+      decision.proposedNameNb !== undefined
+        ? resolveIngredientMassFacts(decision.recipeIngredientId, decision.proposedNameNb, timestamp)
+        : undefined;
     const draft = validateOrThrow(
       Ingredient,
       {
@@ -640,6 +669,10 @@ export async function runCanonicalizeStep(
         ...(decision.reviewFlags.length > 0
           ? { description: `Kanoniseringsforbehold: ${decision.reviewFlags.join("; ")}.` }
           : {}),
+        ...(massFacts?.densityGramPerMl !== undefined
+          ? { densityGramPerMl: massFacts.densityGramPerMl }
+          : {}),
+        ...(massFacts?.gramPerPiece !== undefined ? { gramPerPiece: massFacts.gramPerPiece } : {}),
         evidenceIds: [],
         status: "draft",
         isExampleData: false,
@@ -649,6 +682,14 @@ export async function runCanonicalizeStep(
       "Ingredient",
     );
     await stores.ingredients.saveDraft(draft);
+    // Persistér belegget (bevis + attributt-provenance) når storen finnes, slik at masse-faktatallene
+    // er kildebelagte fra start (ellers er verdien satt, men uten lagret provenance).
+    if (massFacts !== undefined && stores.massFacts !== undefined) {
+      await stores.massFacts.saveDraft({
+        evidence: massFacts.evidence,
+        attributeProvenance: massFacts.attributeProvenance,
+      });
+    }
   }
   const updatedRecipe = validateOrThrow(
     Recipe,
