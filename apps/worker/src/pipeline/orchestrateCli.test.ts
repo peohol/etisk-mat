@@ -158,6 +158,18 @@ describe("pipeline run (orkestrator, ADR 0086)", () => {
     expect(result.message).toContain("--step extract");
   });
 
+  it("dry-run uten crawl forhåndsviser uten å mutere innboksen (Codex P2)", async () => {
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    const result = await handleOrchestrate(baseDir, { io: io(), dryRun: true, acquireGaps: false });
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("DRY-RUN");
+    expect(result.message).toContain("linsegryte.json");
+    // Ingen kandidat startet, innboks-fila ligger urørt.
+    expect(await listCandidates(baseDir)).toHaveLength(0);
+    const { readdir } = await import("node:fs/promises");
+    expect(await readdir(path.join(baseDir, "inbox"))).toEqual(["linsegryte.json"]);
+  });
+
   it("crawl + dry-run rapporterer plan uten å starte noe", async () => {
     const fakeFetch = (async (input: string | URL) => {
       const url = typeof input === "string" ? input : input.toString();

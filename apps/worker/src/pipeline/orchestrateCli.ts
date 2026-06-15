@@ -157,16 +157,36 @@ export async function handleOrchestrate(
       ...options.crawlOptions,
     });
     log.push(crawl.message);
-    if (!crawl.ok || options.dryRun) {
-      return { ok: crawl.ok, message: log.join("\n\n") };
-    }
+    if (!crawl.ok) return { ok: false, message: log.join("\n\n") };
   }
 
-  // 2) Start hvert innboks-element.
   const inboxDir = path.join(baseDir, "inbox");
   const inboxFiles = (await readdir(inboxDir).catch(() => [] as string[]))
     .filter((f) => f.endsWith(".json"))
     .sort();
+
+  // Dry-run: forhåndsvisning UTEN å mutere noe (starter ikke kandidater, fjerner ikke innboks-
+  // filer, rører ikke work-/candidate-artefakter). Gjelder ALLE dry-run-kjøringer, ikke bare
+  // --crawl (Codex P2, PR #203): `run --dry-run` skal kunne forhåndsvise eksisterende innboks-arbeid.
+  if (options.dryRun) {
+    const candidates = await listCandidates(baseDir);
+    const candLines = candidates.map(
+      (c) =>
+        `  - ${c.id} | ${c.status}${STEP_BY_STATUS[c.status] ? ` → neste: ${STEP_BY_STATUS[c.status]}` : " (ingen auto-steg)"}`,
+    );
+    log.push(
+      "DRY-RUN (ingen mutasjon: starter ikke kandidater, rører ikke innboks/work/candidates).",
+      inboxFiles.length
+        ? `Ville startet ${inboxFiles.length} innboks-element(er):\n${inboxFiles.map((f) => `  - ${f}`).join("\n")}`
+        : "Innboksen er tom.",
+      candidates.length
+        ? `Eksisterende kandidater:\n${candLines.join("\n")}`
+        : "Ingen eksisterende kandidater.",
+    );
+    return { ok: true, message: log.join("\n\n") };
+  }
+
+  // 2) Start hvert innboks-element.
   for (const file of inboxFiles) {
     const started = await handleStart(file, baseDir, options.io);
     log.push(`start ${file}: ${firstLine(started.message)}`);

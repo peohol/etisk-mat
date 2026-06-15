@@ -13,7 +13,8 @@ function fakeFetch(): typeof fetch {
   return (async (input: string | URL) => {
     const url = typeof input === "string" ? input : input.toString();
     if (url.endsWith("/robots.txt")) {
-      return new Response("User-agent: *\nDisallow: /w/\nAllow: /wiki/", { status: 200 });
+      // Realistisk: API-endepunktet er tillatt (Wikimedia tillater API-tilgang).
+      return new Response("User-agent: *\nDisallow: /wiki/Special:", { status: 200 });
     }
     const requested = new URL(url).searchParams.get("titles") ?? "";
     return new Response(
@@ -59,16 +60,24 @@ describe("pipeline crawl (Wikibooks Cookbook, ADR 0086)", () => {
     expect(item.rawSourceContent).toContain("Ingredients");
   });
 
-  it("dry-run skriver ingenting", async () => {
+  it("dry-run skriver ingenting OG gjør ingen nettverkskall (ren planlegging)", async () => {
+    let fetchCalls = 0;
+    const countingFetch = (async (...args: Parameters<typeof fetch>) => {
+      fetchCalls += 1;
+      return fakeFetch()(...args);
+    }) as unknown as typeof fetch;
     const result = await handleCrawl(baseDir, {
       seeds: SEEDS,
       dryRun: true,
-      fetchImpl: fakeFetch(),
+      fetchImpl: countingFetch,
       sleepImpl: async () => {},
     });
     expect(result.ok).toBe(true);
     expect(result.message).toContain("DRY-RUN");
+    expect(result.message).toContain("wikibooks-guacamole.json");
     expect(await readdir(path.join(baseDir, "inbox"))).toEqual([]);
+    // Codex P2: dry-run skal ikke hente robots.txt eller sider.
+    expect(fetchCalls).toBe(0);
   });
 
   it("henter ikke sider som allerede er køet (re-kjøring hopper over)", async () => {

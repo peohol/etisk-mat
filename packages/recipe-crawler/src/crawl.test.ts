@@ -14,7 +14,9 @@ const SEEDS = [
   { title: "Cookbook:Hummus", note: "b" },
 ] as const;
 
-const ROBOTS_ALLOW_ALL = "User-agent: *\nDisallow: /w/\nAllow: /wiki/";
+// Realistisk robots.txt: API-endepunktet (/w/api.php) og innholdssidene er tillatt; kun Special:
+// e.l. er sperret. (Wikimedia tillater API-tilgang.)
+const ROBOTS_ALLOW_ALL = "User-agent: *\nDisallow: /wiki/Special:";
 
 /** Fake fetch som ruter på URL: robots.txt + API-svar per tittel. */
 function fakeFetch(opts: {
@@ -123,6 +125,22 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
     });
     expect(result.items).toHaveLength(0);
     expect(result.skipped.every((s) => s.reason.includes("robots.txt"))).toBe(true);
+  });
+
+  it("respekterer robots.txt for API-endepunktet vi faktisk henter fra (Codex P1)", async () => {
+    // robots tillater leser-stien /wiki/, men sperrer /w/ (API-et). Da skal vi IKKE hente via API-et
+    // og late som vi respekterte robots.
+    const result = await crawlWikibooksCookbook({
+      sourceRecordId: "src-wikibooks-cookbook",
+      seeds: SEEDS,
+      fetchImpl: fakeFetch({
+        robots: "User-agent: *\nDisallow: /w/\nAllow: /wiki/",
+        pages: { "Cookbook:Guacamole": {}, "Cookbook:Hummus": {} },
+      }),
+      sleepImpl: async () => {},
+    });
+    expect(result.items).toHaveLength(0);
+    expect(result.skipped.every((s) => s.reason.includes("API-endepunktet"))).toBe(true);
   });
 
   it("hopper over sider som ikke finnes (ingen oppdiktet oppskrift)", async () => {

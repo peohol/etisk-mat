@@ -5,6 +5,7 @@ import { findSourceRecord, isApprovedForFullUse } from "@etisk-mat/sources";
 import {
   crawlWikibooksCookbook,
   inboxFileName,
+  planCrawl,
   type CookbookSeed,
   type CrawledInboxItem,
 } from "@etisk-mat/recipe-crawler";
@@ -82,6 +83,24 @@ export async function handleCrawl(
 
   const seenUrlKeys = await collectSeenUrlKeys(baseDir);
 
+  // Dry-run: ren planlegging/rapportering UTEN nettverk (henter verken robots.txt eller sider).
+  // Speiler runbookens «henter ikke»-løfte og fungerer i egress-restriktive miljøer (Codex P2).
+  if (options.dryRun) {
+    const plan = planCrawl({ seeds: options.seeds, seenUrlKeys, limit: options.limit });
+    const wouldFetch = plan.toFetch.map((e) => `  - ${inboxFileName(e.seed.title)} (${e.url})`);
+    const skippedLines = plan.skipped.map((s) => `  - ${s.title}: ${s.reason}`);
+    return {
+      ok: true,
+      message: [
+        `DRY-RUN (planlegging, ingen henting): ville hentet ${plan.toFetch.length} oppskrift(er). robots.txt + rate limit håndheves først ved reell henting.`,
+        wouldFetch.length ? `Ville skrevet:\n${wouldFetch.join("\n")}` : "Ingen nye innboks-elementer.",
+        skippedLines.length ? `Hoppet over:\n${skippedLines.join("\n")}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    };
+  }
+
   let result: Awaited<ReturnType<typeof crawlWikibooksCookbook>>;
   try {
     result = await crawlWikibooksCookbook({
@@ -102,25 +121,18 @@ export async function handleCrawl(
   const written: string[] = [];
   for (const item of result.items) {
     const fileName = inboxFileName(item.sourceTitle);
-    if (options.dryRun) {
-      written.push(`${fileName} (dry-run)`);
-      continue;
-    }
     await writeInboxItem(baseDir, fileName, item);
     written.push(fileName);
   }
 
   const skippedLines = result.skipped.map((s) => `  - ${s.title}: ${s.reason}`);
-  const head = options.dryRun
-    ? `DRY-RUN: ville hentet ${result.items.length} oppskrift(er) (pause ${result.delaySeconds}s mellom kall).`
-    : `Crawlet ${result.items.length} oppskrift(er) → innboks (pause ${result.delaySeconds}s mellom kall).`;
   return {
     ok: true,
     message: [
-      head,
+      `Crawlet ${result.items.length} oppskrift(er) → innboks (pause ${result.delaySeconds}s mellom kall).`,
       written.length ? `Innboks-elementer:\n${written.map((w) => `  - ${w}`).join("\n")}` : "Ingen nye innboks-elementer.",
       skippedLines.length ? `Hoppet over:\n${skippedLines.join("\n")}` : "",
-      options.dryRun ? "" : "Neste: kjør «pnpm pipeline run» (orkestrator) eller «pnpm pipeline start --inbox <fil>».",
+      "Neste: kjør «pnpm pipeline run» (orkestrator) eller «pnpm pipeline start --inbox <fil>».",
     ]
       .filter(Boolean)
       .join("\n"),
