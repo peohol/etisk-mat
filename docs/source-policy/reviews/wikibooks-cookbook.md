@@ -14,10 +14,12 @@ plattformens **første godkjente oppskrifts-crawlekilde** (ADR 0086).
 
 ## Sjekkliste (recipe-crawling-policy.md)
 
-1. **robots.txt:** Wikimedia tillater henting via det offentlige MediaWiki-API-et
-   (`/w/api.php`). Crawleren henter robots.txt først og håndhever `Disallow`/`Allow` +
-   `Crawl-delay` deterministisk i kode (`@etisk-mat/recipe-crawler/robots.ts`) for vår
-   User-Agent. Ved tvil/avslag hentes ingenting.
+1. **robots.txt:** Wikimedia sin robots.txt NEKTER action-API-et (`Disallow: /w/`), men TILLATER
+   leser-stien (`/wiki/`). Crawleren henter derfor rå wikitekst via leser-stien
+   `/wiki/<tittel>?action=raw` (ADR 0087), ikke `/w/api.php`. Den henter robots.txt først og
+   håndhever `Disallow`/`Allow` + `Crawl-delay` deterministisk i kode
+   (`@etisk-mat/recipe-crawler/robots.ts`) for vår User-Agent – mot nettopp den stien den henter fra.
+   Ved tvil/avslag hentes ingenting.
 2. **Bruksvilkår:** Wikibooks-innhold er dobbeltlisensiert **CC BY-SA 3.0** (+ GFDL). Maskinell
    lesing og gjenbruk av faktainnhold er tillatt med kildeangivelse og share-alike. Vi gjengir kun
    strukturerte fakta og omskriver dem til stilguiden.
@@ -42,8 +44,9 @@ plattformens **første godkjente oppskrifts-crawlekilde** (ADR 0086).
 
 - Godkjenningen gjelder **kun** `recipe`-dimensjonen (oppskriftsstruktur), `approved` +
   `allowedUse: full`. IKKE næring/miljø/pris/dyrevelferd/etikk.
-- `retrievalMethodsAllowed: ["api", "manual"]` – crawleren henter via MediaWiki-API-et (`api`),
-  og fil-innboks-håndtrykket regnes som manuell registrering av import-gaten (ADR 0053/0055).
+- `retrievalMethodsAllowed: ["api", "manual"]` – crawleren henter programmatisk wikitekst fra
+  MediaWiki (`api`; via den robots-tillatte leser-stien `?action=raw`, ADR 0087), og
+  fil-innboks-håndtrykket regnes som manuell registrering av import-gaten (ADR 0053/0055).
 
 ## Revurdering
 

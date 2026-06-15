@@ -54,13 +54,14 @@ const rawSourceRecords = [
     approvalStatus: "approved",
     allowedUse: "full",
     allowedForDimensions: ["recipe"],
-    // `api`: crawleren henter sidens wikitekst via det åpne MediaWiki-API-et (robots-vennlig,
-    // identifiserende User-Agent). `manual`: fil-innboks-håndtrykket regnes som manuell registrering
-    // av import-gaten (ADR 0053/0055), så begge kreves for at recipe-import-gaten skal slippe gjennom.
+    // `api`: crawleren henter sidens wikitekst programmatisk fra MediaWiki – via den robots-TILLATTE
+    // leser-stien `/wiki/<tittel>?action=raw` (ADR 0087), ikke det robots-nektede `/w/api.php`.
+    // `manual`: fil-innboks-håndtrykket regnes som manuell registrering av import-gaten (ADR
+    // 0053/0055), så begge kreves for at recipe-import-gaten skal slippe gjennom.
     retrievalMethodsAllowed: ["api", "manual"],
     updateCadence: "continuous",
     notes:
-      "Åpent, fellesskapsdrevet kokebok-prosjekt (en.wikibooks.org/wiki/Cookbook:). Første godkjente OPPSKRIFTS-crawlekilde (ADR 0051/0086). Crawleren (@etisk-mat/recipe-crawler) henter et KURATERT, lite utvalg via MediaWiki-API-et – ingen systematisk tømming – respekterer robots.txt og rate limits, og snapshotter rå wikitekst med hash. CC BY-SA krever attribusjon + share-alike: publiserte oppskrifter oppgir «Kilde/inspirert av Wikibooks Cookbook». Se docs/source-policy/reviews/wikibooks-cookbook.md.",
+      "Åpent, fellesskapsdrevet kokebok-prosjekt (en.wikibooks.org/wiki/Cookbook:). Første godkjente OPPSKRIFTS-crawlekilde (ADR 0051/0086). Crawleren (@etisk-mat/recipe-crawler) henter et KURATERT, lite utvalg via den robots-tillatte leser-stien (?action=raw, ADR 0087) – ingen systematisk tømming – respekterer robots.txt og rate limits, og snapshotter rå wikitekst med hash. CC BY-SA krever attribusjon + share-alike: publiserte oppskrifter oppgir «Kilde/inspirert av Wikibooks Cookbook». Se docs/source-policy/reviews/wikibooks-cookbook.md.",
     createdAt: "2026-06-15T00:00:00.000Z",
     updatedAt: "2026-06-15T00:00:00.000Z",
   },
@@ -564,7 +565,7 @@ export const sourceAssessments: SourceAssessment[] = [
       "Fellesskapsredigert kokebok uten redaksjonell fagfellevurdering – kvaliteten varierer per oppskrift. Egnet for enkle basisoppskrifter; faktapåstander (næring/miljø/velferd) belegges uansett av fagagentene mot egne godkjente kilder, ikke av oppskriftsteksten.",
     caveats: [
       "Godkjenningen gjelder bare recipe-dimensjonen (oppskriftsstruktur), ikke faktatall.",
-      "Crawling skjer KUN fra et kuratert, lite utvalg via MediaWiki-API-et (ADR 0051/0086) – robots.txt + rate limits håndheves i crawler-koden.",
+      "Crawling skjer KUN fra et kuratert, lite utvalg via den robots-tillatte leser-stien ?action=raw (ADR 0051/0086/0087) – robots.txt + rate limits håndheves i crawler-koden.",
       "CC BY-SA krever attribusjon + share-alike i brukerrettet visning («Kilde/inspirert av Wikibooks Cookbook»).",
       "Engelskspråklig – ingredienser/trinn oversettes og standardiseres til norsk bokmål av pipelinen.",
     ],

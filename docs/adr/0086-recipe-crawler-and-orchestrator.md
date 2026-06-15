@@ -3,6 +3,11 @@
 Status: akseptert
 Dato: 2026-06-15
 
+> **Oppdatering (ADR 0087):** Hente-mekanismen under – MediaWiki action-API-et
+> (`/w/api.php?action=query`) – viste seg robots-nektet av Wikimedia (`Disallow: /w/`) ved første
+> reelle crawl. Crawleren henter nå rå wikitekst via den robots-TILLATTE leser-stien
+> (`/wiki/<tittel>?action=raw`). Resten av ADR 0086 (orkestrator, godkjent kilde, henteregler) står.
+
 ## Kontekst
 
 ADR 0051/0052 vedtok at oppskrifter kan crawles, men KUN fra domener som er menneskelig godkjent i

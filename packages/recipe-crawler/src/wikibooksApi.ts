@@ -1,11 +1,16 @@
-import { z } from "zod";
 import { WIKIBOOKS_COOKBOOK_ORIGIN, cookbookPageUrl } from "./seed";
 
 /**
- * Tynt klientlag mot Wikibooks' åpne MediaWiki-API (ADR 0086). Dette er det ENESTE laget som gjør
+ * Tynt klientlag mot Wikibooks (ADR 0086, justert i ADR 0087). Dette er det ENESTE laget som gjør
  * nettverkskall i crawleren – robots-parsing, planlegging og bygging av innboks-elementer er
  * rene/offline (testbare). Vi henter STRUKTURERT wikitekst (ikke prosa-rendring/bilder) og lar
  * ekstraksjons-steget i pipelinen trekke ut feltene; ingen fri crawling utover frølisten.
+ *
+ * Vi henter wikiteksten via LESER-stien `/wiki/<tittel>?action=raw`, IKKE via MediaWiki action-API-et
+ * på `/w/api.php`. Grunnen er robots.txt (ADR 0087): Wikimedia har `Disallow: /w/`, så `/w/api.php` er
+ * nektet for vanlige bots, mens `/wiki/`-stien (den lesere henter) er tillatt. `?action=raw` gir den
+ * samme strukturerte wikiteksten som action-API-et ville gitt, og er dessuten et LETTERE kall enn å
+ * hente hele den rendrede HTML-siden – altså mer skånsomt mot kilden.
  */
 
 /** Identifiserende User-Agent (Wikimedia UA-policy + ADR 0051). */
@@ -17,10 +22,6 @@ export interface FetchOptions {
   fetchImpl?: typeof fetch;
   /** Overstyr origin (test). Default: en.wikibooks.org. */
   origin?: string;
-}
-
-function headers(): Record<string, string> {
-  return { "User-Agent": CRAWLER_USER_AGENT, Accept: "application/json" };
 }
 
 /** Henter robots.txt for origin som rå tekst. Kaster med forklarende melding ved ikke-OK svar. */
@@ -36,50 +37,37 @@ export async function fetchRobotsTxt(options: FetchOptions = {}): Promise<string
   return response.text();
 }
 
-/** Resultatet av en sidehenting: kanonisk tittel + revisjon + rå wikitekst + leservennlig URL. */
+/** Resultatet av en sidehenting: kanonisk tittel (etter redirect) + rå wikitekst + leservennlig URL. */
 export interface CookbookPage {
   /** Forespurt tittel (frølisten). */
   requestedTitle: string;
-  /** Kanonisk tittel etter redirect-oppløsning. */
+  /** Kanonisk tittel etter at `#REDIRECT` er fulgt. */
   title: string;
-  pageId: number;
-  revisionId: number;
   /** Rå wikitekst (strukturkilde for ekstraksjons-steget). */
   wikitext: string;
   /** Leservennlig side-URL (provenance). */
   url: string;
 }
 
-const QueryResponse = z.object({
-  query: z
-    .object({
-      pages: z
-        .array(
-          z.object({
-            pageid: z.number().optional(),
-            title: z.string(),
-            missing: z.boolean().optional(),
-            revisions: z
-              .array(
-                z.object({
-                  revid: z.number(),
-                  slots: z.object({
-                    main: z.object({ content: z.string() }),
-                  }),
-                }),
-              )
-              .optional(),
-          }),
-        )
-        .optional(),
-    })
-    .optional(),
-});
+/** Maks antall `#REDIRECT`-hopp vi følger før vi gir opp (verner mot redirect-løkker). */
+const MAX_REDIRECTS = 5;
+
+/** HenteUrl for rå wikitekst på den robots-tillatte leser-stien: `/wiki/<tittel>?action=raw`. */
+function rawWikitextUrl(title: string, origin: string): string {
+  return `${cookbookPageUrl(title, origin)}?action=raw`;
+}
+
+/** Leser `#REDIRECT`-målet fra wikitekst (uten visningstekst/seksjons-anker), ellers `null`. */
+function redirectTarget(wikitext: string): string | null {
+  const match = wikitext.match(/^\s*#redirect\s*:?\s*\[\[\s*([^\]|#]+?)\s*(?:[#|][^\]]*)?\]\]/i);
+  const target = match?.[1]?.trim();
+  return target ? target : null;
+}
 
 /**
- * Henter wikiteksten for én Cookbook-side via `action=query&prop=revisions` (følger redirects).
- * Returnerer `null` når siden ikke finnes (frøtittelen er feil) – crawleren hopper da trygt over
- * den i stedet for å finne på innhold.
+ * Henter wikiteksten for én Cookbook-side via leser-stien `?action=raw` og følger `#REDIRECT`
+ * (slik action-API-et gjorde med `redirects=1`). Returnerer `null` når siden ikke finnes (HTTP 404
+ * eller tom side) – crawleren hopper da trygt over den i stedet for å finne på innhold.
  */
 export async function fetchCookbookPage(
   requestedTitle: string,
@@ -87,33 +75,26 @@ export async function fetchCookbookPage(
 ): Promise<CookbookPage | null> {
   const origin = options.origin ?? WIKIBOOKS_COOKBOOK_ORIGIN;
   const doFetch = options.fetchImpl ?? fetch;
-  const params = new URLSearchParams({
-    action: "query",
-    format: "json",
-    formatversion: "2",
-    prop: "revisions",
-    rvprop: "ids|content",
-    rvslots: "main",
-    redirects: "1",
-    titles: requestedTitle,
-  });
-  const response = await doFetch(`${origin}/w/api.php?${params.toString()}`, { headers: headers() });
-  if (!response.ok) {
-    throw new Error(
-      `Wikibooks-API-et svarte ${response.status} ${response.statusText} for «${requestedTitle}».`,
-    );
+  let title = requestedTitle;
+
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    const response = await doFetch(rawWikitextUrl(title, origin), {
+      headers: { "User-Agent": CRAWLER_USER_AGENT, Accept: "text/x-wiki, text/plain" },
+    });
+    if (response.status === 404) return null; // siden finnes ikke
+    if (!response.ok) {
+      throw new Error(
+        `Wikibooks svarte ${response.status} ${response.statusText} for «${title}» (action=raw).`,
+      );
+    }
+    const wikitext = await response.text();
+    if (wikitext.trim() === "") return null; // tom side ⇒ behandles som manglende
+    const target = redirectTarget(wikitext);
+    if (target) {
+      title = target;
+      continue;
+    }
+    return { requestedTitle, title, wikitext, url: cookbookPageUrl(title, origin) };
   }
-  const parsed = QueryResponse.parse(await response.json());
-  const page = parsed.query?.pages?.[0];
-  if (!page || page.missing || page.pageid === undefined) return null;
-  const revision = page.revisions?.[0];
-  if (!revision) return null;
-  return {
-    requestedTitle,
-    title: page.title,
-    pageId: page.pageid,
-    revisionId: revision.revid,
-    wikitext: revision.slots.main.content,
-    url: cookbookPageUrl(page.title, origin),
-  };
+  throw new Error(`For mange #REDIRECT-hopp for «${requestedTitle}» (over ${MAX_REDIRECTS}).`);
 }

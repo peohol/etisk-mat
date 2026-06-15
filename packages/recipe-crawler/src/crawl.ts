@@ -50,9 +50,6 @@ function pagePath(url: string): string {
   return new URL(url).pathname;
 }
 
-/** Stien crawleren faktisk HENTER fra (MediaWiki-API-et), som robots også må tillate. */
-export const WIKIBOOKS_API_PATH = "/w/api.php";
-
 /**
  * Ren planlegger: dropper frø som allerede er sett (samme normaliserte kilde-URL som forfilteret
  * bruker, så vi ikke henter en side pipelinen allerede kjenner) og kapper til `limit`.
@@ -144,22 +141,14 @@ export async function crawlWikibooksCookbook(options: CrawlOptions): Promise<Cra
     origin: options.origin,
   });
 
-  // robots.txt må tillate BÅDE innholdssiden (/wiki/…) OG endepunktet vi faktisk henter fra
-  // (/w/api.php). Sjekkes API-stien bare på innholdsstien, kan vi ende opp med å hente en
-  // robots-nektet endepunkt mens vi rapporterer at vi respekterte robots (Codex P1, PR #203).
-  const apiAllowed = isPathAllowed(robots, CRAWLER_USER_AGENT, WIKIBOOKS_API_PATH);
-
   const items: CrawledInboxItem[] = [];
   const skipped = [...plan.skipped];
   let fetched = 0;
   for (const entry of plan.toFetch) {
-    if (!apiAllowed) {
-      skipped.push({
-        title: entry.seed.title,
-        reason: `nektet av robots.txt (API-endepunktet ${WIKIBOOKS_API_PATH})`,
-      });
-      continue;
-    }
+    // robots.txt vurderes mot stien vi FAKTISK henter fra. Etter ADR 0087 henter vi rå wikitekst via
+    // leser-stien (`/wiki/<tittel>?action=raw`), så det er nettopp innholdsstien `entry.path` som må
+    // være tillatt – det finnes ingen separat `/w/api.php`-sti lenger (det løser Codex P1 fra PR #203
+    // ved konstruksjon: sjekket sti = hentet sti). Redirect-mål holder seg innenfor samme `/wiki/`-rom.
     if (!isPathAllowed(robots, CRAWLER_USER_AGENT, entry.path)) {
       skipped.push({ title: entry.seed.title, reason: `nektet av robots.txt (${entry.path})` });
       continue;
