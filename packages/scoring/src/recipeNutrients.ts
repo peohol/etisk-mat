@@ -30,7 +30,7 @@ const CORE_NUTRIENT_UNITS = ["g_fiber", "g_protein", "g_salt", "g_sugar", "g_sat
 const SUPPLEMENTARY_NUTRIENT_UNITS = ["g_fat", "g_carbohydrate"] as const;
 
 /** Alle gram-næringsstoff vi summerer per porsjon. Energi rapporteres separat (se `ENERGY_UNITS`). */
-const NUTRIENT_UNITS = [...CORE_NUTRIENT_UNITS, ...SUPPLEMENTARY_NUTRIENT_UNITS] as const;
+export const NUTRIENT_UNITS = [...CORE_NUTRIENT_UNITS, ...SUPPLEMENTARY_NUTRIENT_UNITS] as const;
 export type NutrientUnit = (typeof NUTRIENT_UNITS)[number];
 
 const CORE_UNIT_SET: ReadonlySet<NutrientUnit> = new Set(CORE_NUTRIENT_UNITS);
@@ -40,7 +40,7 @@ const CORE_UNIT_SET: ReadonlySet<NutrientUnit> = new Set(CORE_NUTRIENT_UNITS);
  * IKKE `complete` (som gjelder kjernenæringsstoffene). `kcal` og `kJ` er to representasjoner av samme
  * energi; vi summerer hver for seg ut fra hvilke bevis som finnes.
  */
-const ENERGY_UNITS = ["kcal", "kJ"] as const;
+export const ENERGY_UNITS = ["kcal", "kJ"] as const;
 export type EnergyUnit = (typeof ENERGY_UNITS)[number];
 
 export interface RecipeNutrientsInput {
@@ -84,7 +84,7 @@ export interface RecipeNutrientsPerServing {
 }
 
 /** Finner per-100g-verdien for ett næringsstoff/energienhet på én ingrediens (første treff). */
-function findNutrientValue(
+export function findNutrientValue(
   evidence: EvidenceItem[],
   ingredientId: string,
   unit: NutrientUnit | EnergyUnit,

@@ -63,7 +63,7 @@ export interface RecipePricePerServing {
 }
 
 /** Finner per-gram-prisen (NOK) for én ingrediens (første treff). Støtter `per_100g` og `per_kg`. */
-function findPricePerGram(evidence: EvidenceItem[], ingredientId: string): number | undefined {
+export function findPricePerGram(evidence: EvidenceItem[], ingredientId: string): number | undefined {
   for (const ev of evidence) {
     if (ev.subjectType !== "ingredient") continue;
     if (ev.subjectId !== ingredientId) continue;

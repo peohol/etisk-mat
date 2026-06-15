@@ -1,11 +1,19 @@
 import type { EvidenceItem, Ingredient, IngredientCategory, Recipe, Score, SourceType } from "@etisk-mat/domain";
 import {
+  ENERGY_UNITS,
+  ENVIRONMENT_UNITS,
+  NUTRIENT_UNITS,
   estimateRecipeEnvironmentPerServing,
   estimateRecipeNutrientsPerServing,
   estimateRecipePricePerServing,
+  findEnvironmentPerGram,
+  findNutrientValue,
+  findPricePerGram,
   recipeScoresV1,
+  resolveIngredientMassGrams,
 } from "@etisk-mat/scoring";
 import type {
+  EnergyUnit,
   EnvironmentUnit,
   NutrientUnit,
   RecipeEnvironmentPerServing,
@@ -65,6 +73,8 @@ export interface NutritionAmountRow {
   amountPerServing: number;
   /** Enhet/formatering: energi (kcal) eller masse (gram). */
   unit: "kcal" | "g";
+  /** Kildenøkkelen radens verdi summeres fra (for å koble til per-linje-bidrag ved avrunding). */
+  sourceUnit: NutrientUnit | EnergyUnit;
   indent?: boolean;
 }
 
@@ -109,13 +119,19 @@ function buildNutritionRows(nutrients: RecipeNutrientsPerServing): BuiltRows<Nut
   let displayedComplete = true;
   const kcal = nutrients.energyPerServing.kcal;
   if (kcal) {
-    rows.push({ label: "Energi", amountPerServing: kcal.amountPerServing, unit: "kcal" });
+    rows.push({ label: "Energi", amountPerServing: kcal.amountPerServing, unit: "kcal", sourceUnit: "kcal" });
     if (!kcal.complete) displayedComplete = false;
   }
   for (const def of NUTRIENT_ROW_ORDER) {
     const entry = nutrients.nutrientsPerServing[def.unit];
     if (!entry) continue;
-    rows.push({ label: def.label, amountPerServing: entry.gramsPerServing, unit: "g", indent: def.indent });
+    rows.push({
+      label: def.label,
+      amountPerServing: entry.gramsPerServing,
+      unit: "g",
+      sourceUnit: def.unit,
+      indent: def.indent,
+    });
     if (!entry.complete) displayedComplete = false;
   }
   if (rows.length === 0) return null;
@@ -144,6 +160,71 @@ function buildEnvironmentRows(environment: RecipeEnvironmentPerServing): BuiltRo
   }
   if (rows.length === 0) return null;
   return { rows, complete: environment.unresolvedMassLines.length === 0 && displayedComplete };
+}
+
+/**
+ * Per ingredienslinje (i oppskriftens rekkefølge): linjens BASE-bidrag til hvert faktatall (hele
+ * oppskriften ved dens egen base). Klienten bruker dette + linjens avrundingsforhold til å beregne
+ * per-porsjon-kortene fra de AVRUNDEDE mengdene brukeren faktisk måler opp.
+ */
+export interface IngredientContribution {
+  ingredientId: string;
+  name: string;
+  /** Linjens kanoniske masse (gram) ved oppskriftens base (for visning i prisoppdelingen). */
+  grams?: number;
+  /** Base-bidrag per nærings-/energienhet (gram, hele oppskriften). */
+  nutrients: Partial<Record<NutrientUnit | EnergyUnit, number>>;
+  /** Base-bidrag per miljøindikator (indikatorens enhet, hele oppskriften). */
+  environment: Partial<Record<EnvironmentUnit, number>>;
+  /** Base-bidrag til kr (hele oppskriften) – hovedtall og typisk lav/høy. */
+  priceCentralNok?: number;
+  priceLowNok?: number;
+  priceHighNok?: number;
+}
+
+/**
+ * Bygger per-linje-bidrag aligned til `recipe.ingredients`-rekkefølgen, via de samme bevis-oppslagene
+ * som de aggregerte estimatene (ingen divergens). Uløste linjer (uten masse/bevis) får tomme bidrag.
+ */
+function buildIngredientContributions(
+  recipe: Recipe,
+  ingredientsById: ReadonlyMap<string, Ingredient>,
+  evidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>,
+): IngredientContribution[] {
+  return recipe.ingredients.map((line) => {
+    const ingredient = ingredientsById.get(line.ingredientId);
+    const evidence = evidenceByIngredientId.get(line.ingredientId) ?? [];
+    const contribution: IngredientContribution = {
+      ingredientId: line.ingredientId,
+      name: ingredient?.canonicalName ?? line.ingredientId,
+      nutrients: {},
+      environment: {},
+    };
+    if (!ingredient) return contribution;
+    const mass = resolveIngredientMassGrams(line, ingredient);
+    if (!mass.ok || mass.grams === undefined) return contribution;
+    const grams = mass.grams;
+    contribution.grams = grams;
+    for (const unit of [...ENERGY_UNITS, ...NUTRIENT_UNITS]) {
+      const value = findNutrientValue(evidence, line.ingredientId, unit);
+      if (value !== undefined) contribution.nutrients[unit] = (grams / 100) * value;
+    }
+    for (const unit of ENVIRONMENT_UNITS) {
+      const perGram = findEnvironmentPerGram(evidence, line.ingredientId, unit);
+      if (perGram !== undefined) contribution.environment[unit] = grams * perGram;
+    }
+    const perGramPrice = findPricePerGram(evidence, line.ingredientId);
+    if (perGramPrice !== undefined) {
+      const central = grams * perGramPrice;
+      const sel = kassalappSelectionByIngredientId.get(line.ingredientId);
+      const lowRatio = sel?.nokPerKgLow != null && sel.nokPerKg > 0 ? sel.nokPerKgLow / sel.nokPerKg : 1;
+      const highRatio = sel?.nokPerKgHigh != null && sel.nokPerKg > 0 ? sel.nokPerKgHigh / sel.nokPerKg : 1;
+      contribution.priceCentralNok = central;
+      contribution.priceLowNok = central * lowRatio;
+      contribution.priceHighNok = central * highRatio;
+    }
+    return contribution;
+  });
 }
 
 /* Felles, serialiserbar visningsmodell for oppskrifter. Bygges server-side fra de
@@ -235,6 +316,11 @@ export interface RecipeView {
    * den kan brukes til å skalere ingredienslisten mot et ønsket kcal-mål per porsjon. `null` ellers.
    */
   energyPerServingKcal: number | null;
+  /**
+   * Per-linje-bidrag (rekkefølge = `ingredients`) til hvert faktatall ved oppskriftens base. Lar
+   * detaljsiden re-beregne per-porsjon-kortene fra de AVRUNDEDE ingrediensmengdene brukeren måler opp.
+   */
+  ingredientContributions: IngredientContribution[];
 }
 
 /** Animalske ingredienskategorier (for å utlede Vegansk/Vegetarisk fra rettens ingredienser). */
@@ -502,6 +588,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     environmentSources,
     energyLabel: null,
     energyPerServingKcal,
+    ingredientContributions: buildIngredientContributions(recipe, ingredientsById, evidenceByIngredientId),
   };
 }
 

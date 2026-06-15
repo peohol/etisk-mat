@@ -261,21 +261,20 @@ export default async function IngredientDetailPage({
 
         <aside className="emd-detail__rail">
           {price ? (
-            <Section title="Pris">
+            <Section title="Kilopris">
               <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
                 <span className="em-display" style={{ fontSize: 24 }}>
                   {priceKgLabel}
                 </span>
-                <span className="em-faint" style={{ fontSize: 12 }}>per kg</span>
               </div>
               {hasPriceBand ? (
                 <p className="em-faint" style={{ fontSize: 12.5, marginTop: 4 }}>
-                  Typisk {formatNok(price.nokPerKg)} kr per kg
-                  {price.bandSampleSize ? ` (${price.bandSampleSize} varer)` : ""}
+                  Typisk {formatNok(price.nokPerKg)} kr
                 </p>
               ) : null}
               <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
                 Sist sjekket {fmtDate(price.retrievedAt)} · Kilde: Kassalapp
+                {price.bandSampleSize ? ` (${price.bandSampleSize} varer)` : ""}
               </p>
               <CaveatBox icon="info">
                 Faktatall (ikke en prisskår). Hovedtallet er en representativ hverdagsvare; «typisk»
