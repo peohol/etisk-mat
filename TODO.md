@@ -180,6 +180,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       `gather_equipment` påkrevd; aldri `published`). Utstyrslista utledes DETERMINISTISK fra stegene
       og skrives på `recipe.equipment`; stegene lagres i `data/pipeline/steps/`. CLI: `submit --step
       equip`. Lasagnen utstyrt: 22 steg, 17 utstyr/beholdere. (Etterfølges av review-steget, ADR 0065.)
+- [x] **Beholderbruk inn i selve oppskriftsteksten (R11, repo-eier-tillegg, ADR 0052 §3 / steg 13):**
+      utstyrsagenten (`guided-step-generation@0.4.0`) skriver nå mellomlagringen EKSPLISITT inn i
+      trinnteksten (`RecipeStep.text`), ikke bare på utstyrslisten: hvert forberedelsessteg avsluttes
+      med hvor det klargjorte havner i en navngitt beholder («Hakk løken og ha den i en bolle.»;
+      hvitløk + ingefær i felles bolle; krydder i egen liten skål), og tilberedingstrinnene henter fra
+      de navngitte beholderne. Selvforklarende standardredskap (kniv, panne, stekespade) skal IKKE stå
+      i teksten – det hører kun hjemme på utstyrslisten (R10). Forberedelse i beholdere er nettopp den
+      mise en place folk flest hopper over, og som appen skal lære dem. Prompt bumpet 0.3.0 → 0.4.0;
+      tester + ADR 0052 §3 oppdatert.
 - [x] **Forklaringssteget i pipelinen (ADR 0052 steg 12 / ADR 0063):** `scored → explained`.
       KI-steg (fil-håndtrykk): `generateExplanation` skriver kort + teknisk forklaring av det
       DETERMINISTISK byggede skåringsgrunnlaget (`recipeAssessmentSummary`), uten nye vurderinger.

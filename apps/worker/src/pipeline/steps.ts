@@ -1065,7 +1065,7 @@ export function deriveRecipeEquipment(steps: readonly RecipeStep[]): string[] {
 /**
  * Steg 13: utstyr/veiledede steg (ADR 0052 / ADR 0064) – explained → equipped. KI-steg
  * (guided-step-generation): agenten gjør rettens fritekst-trinn om til STRUKTURERTE `RecipeStep`,
- * utleder utstyr og mellomlagringsbeholdere (beholder-reglene R1–R10) og refererer ingrediensene på
+ * utleder utstyr og mellomlagringsbeholdere (beholder-reglene R1–R11) og refererer ingrediensene på
  * posisjon. Svaret valideres mot `RecipeStepGenerationResult` BUNDET til rettens ingredienslinjer
  * (posisjoner utenfor området avvises). Ved suksess utledes en komplett utstyrsliste deterministisk
  * fra stegene og skrives tilbake på oppskriften (`recipe.equipment`); de strukturerte stegene lagres

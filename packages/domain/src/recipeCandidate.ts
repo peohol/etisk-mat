@@ -23,7 +23,7 @@ export const RecipeCandidateStatus = z.enum([
   "evidence_gathered", // fagagentene har levert bevis for sine dimensjoner
   "scored", // versjonerte skåringsformler kjørt
   "explained", // forklaringer (kort + teknisk) generert
-  "equipped", // utstyrsliste + omskrevne trinn (beholder-reglene R1–R9)
+  "equipped", // utstyrsliste + omskrevne trinn (beholder-reglene R1–R11)
   "reviewed", // skeptiker + deterministisk publiserings-gate har vurdert
   "published", // publisert (livssyklus-gaten i Recipe styrer selve synligheten)
   "needs_review", // stoppet for manuell vurdering

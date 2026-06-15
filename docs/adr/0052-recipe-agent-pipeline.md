@@ -78,6 +78,15 @@ discovered → fetched → prefiltered → extracted → standardized → parsed
   kokevannet helles av (pasta, poteter, linser) → dørslag; veiing → kjøkkenvekt; oppmåling →
   målebeger/måleskjeer; riving → rivjern; visping → visp; røring → sleiv/slikkepott; mosing →
   stamper. Samme prinsipp gjelder for lignende handlinger som ikke er listet.
+- **R11 (tillegg fra repo-eier 2026-06-15):** Beholderbruken skal stå EKSPLISITT i selve
+  oppskriftsteksten (`RecipeStep.text`), ikke bare på utstyrslisten – det er hovedpoenget med
+  forberedelsesstegene. Hvert forberedelsessteg avsluttes med hvor det klargjorte havner, med
+  navngitt beholder («Hakk løken og ha den i en bolle.», «hakk hvitløk og ingefær og ha dem i en
+  felles bolle.», «mål opp krydderne i en egen liten skål.»); tilberedingstrinnene henter eksplisitt
+  fra de navngitte beholderne. MOTSATT skal selvforklarende standardredskap (kniv/skjærefjøl,
+  panne/stekespade) IKKE skrives inn i teksten – det er åpenbart og hører kun hjemme på utstyrslisten
+  (R10). Mise en place i beholdere er nettopp det folk flest hopper over og som appen skal lære dem,
+  derfor er den alltid eksplisitt i trinnteksten.
 
 ### 4. Opptrapping til 100 % automatikk
 
