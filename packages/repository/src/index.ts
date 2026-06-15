@@ -197,6 +197,15 @@ export type {
   PersistedEntityKind,
 } from "./import/matvaretabellen";
 
+// Persistens-orchestrator for masse-faktatall-belegg fra pipelinen (ADR 0084).
+export { persistPipelineMassFacts } from "./import/pipelineMassFacts";
+export type {
+  PipelineMassFactsData,
+  PipelineMassFactsRepositories,
+  PersistPipelineMassFactsOptions,
+  PersistPipelineMassFactsResult,
+} from "./import/pipelineMassFacts";
+
 // Deterministisk fixture-id → UUID-mapping for dev-seedede data (ADR 0025/0049). App-laget bruker
 // denne for å finne lagrings-id-en til en seedet eksempeloppskrift/-ingrediens (f.eks. ved
 // vurderinger/favoritter) uten databaseoppslag. Bevisst uten seed-fixturene (devDependencies).
