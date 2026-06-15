@@ -1,11 +1,18 @@
 import type { EvidenceItem, Ingredient, IngredientCategory, Recipe, Score, SourceType } from "@etisk-mat/domain";
 import {
+  estimateRecipeEnvironmentPerServing,
   estimateRecipeNutrientsPerServing,
   estimateRecipePricePerServing,
   recipeScoresV1,
 } from "@etisk-mat/scoring";
-import type { RecipeScoresV1Result } from "@etisk-mat/scoring";
-import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import type {
+  EnvironmentUnit,
+  NutrientUnit,
+  RecipeEnvironmentPerServing,
+  RecipeNutrientsPerServing,
+  RecipeScoresV1Result,
+} from "@etisk-mat/scoring";
+import { matvaretabellenImport, MATVARETABELLEN_TITLE } from "@etisk-mat/matvaretabellen";
 import {
   kassalappPriceEvidenceByIngredientId,
   kassalappPriceSelection,
@@ -45,6 +52,60 @@ function distinctEnvironmentSources(evidence: readonly EvidenceItem[]): SourceLi
     out.push(toEnvironmentSourceLike(ev.source));
   }
   return out;
+}
+
+/** Gram med norsk desimaltegn (én desimal), f.eks. «12,3 g». */
+function fmtGrams(value: number): string {
+  return `${Number(value.toFixed(1)).toLocaleString("nb-NO")} g`;
+}
+
+/** Rekkefølge + norske etiketter for næringsradene (energi rapporteres separat først). */
+const NUTRIENT_ROW_ORDER: { unit: NutrientUnit; label: string; indent?: boolean }[] = [
+  { unit: "g_protein", label: "Protein" },
+  { unit: "g_fat", label: "Fett" },
+  { unit: "g_saturated_fat", label: "Mettet fett", indent: true },
+  { unit: "g_carbohydrate", label: "Karbohydrat" },
+  { unit: "g_sugar", label: "Sukkerarter", indent: true },
+  { unit: "g_fiber", label: "Kostfiber" },
+  { unit: "g_salt", label: "Salt" },
+];
+
+/**
+ * Bygger faktabaserte per-porsjon-næringsrader fra `estimateRecipeNutrientsPerServing`. Tar bare med
+ * næringsstoff som faktisk har bevis (resten utelates), og energien (kcal) øverst. `null` når ingen
+ * tall kunne beregnes (da viser panelet «mangler»).
+ */
+function buildNutritionRows(nutrients: RecipeNutrientsPerServing): NutritionRow[] | null {
+  const rows: NutritionRow[] = [];
+  const kcal = nutrients.energyPerServing.kcal;
+  if (kcal) rows.push({ label: "Energi", value: `${Math.round(kcal.amountPerServing)} kcal` });
+  for (const def of NUTRIENT_ROW_ORDER) {
+    const entry = nutrients.nutrientsPerServing[def.unit];
+    if (!entry) continue;
+    rows.push({ label: def.label, value: fmtGrams(entry.gramsPerServing), indent: def.indent });
+  }
+  return rows.length > 0 ? rows : null;
+}
+
+/** Rekkefølge + norske etiketter/formatering for miljøindikatorene per porsjon. */
+const ENVIRONMENT_ROW_ORDER: { unit: EnvironmentUnit; label: string; format: (value: number) => string }[] = [
+  { unit: "kg_co2e", label: "Klimagassutslipp", format: (v) => `${Number(v.toFixed(2)).toLocaleString("nb-NO")} kg CO₂e` },
+  { unit: "l_water", label: "Vannforbruk", format: (v) => `${Math.round(v).toLocaleString("nb-NO")} l` },
+  { unit: "m2_land", label: "Arealbruk", format: (v) => `${Number(v.toFixed(1)).toLocaleString("nb-NO")} m²` },
+];
+
+/**
+ * Bygger faktabaserte per-porsjon-miljørader fra `estimateRecipeEnvironmentPerServing`. Tar bare med
+ * indikatorer som faktisk har bevis. `null` når ingen tall kunne beregnes.
+ */
+function buildEnvironmentRows(environment: RecipeEnvironmentPerServing): NutritionRow[] | null {
+  const rows: NutritionRow[] = [];
+  for (const def of ENVIRONMENT_ROW_ORDER) {
+    const entry = environment.environmentPerServing[def.unit];
+    if (!entry) continue;
+    rows.push({ label: def.label, value: def.format(entry.amountPerServing) });
+  }
+  return rows.length > 0 ? rows : null;
 }
 
 /* Felles, serialiserbar visningsmodell for oppskrifter. Bygges server-side fra de
@@ -120,6 +181,12 @@ export interface RecipeView {
   /** Faktabaserte per-porsjon-næringsrader (kun der vi har kildebelagte tall). */
   nutritionRows: NutritionRow[] | null;
   nutritionSource: SourceLike | null;
+  /** True når alle masse-løste linjer hadde komplette kjerne-næringstall (ellers delsum). */
+  nutritionComplete: boolean;
+  /** Faktabaserte per-porsjon-miljørader (kun der vi har kildebelagte tall). */
+  environmentRows: NutritionRow[] | null;
+  /** True når alle masse-løste linjer hadde komplette miljøtall (ellers delsum). */
+  environmentComplete: boolean;
   /** Kilder for miljøskåren (attribution-krav når miljøbevis er i bruk; kan være flere). */
   environmentSources: SourceLike[];
   energyLabel: string | null;
@@ -261,6 +328,19 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     energyKcal !== undefined && energyKcal.complete && nutrients.unresolvedMassLines.length === 0
       ? Math.round(energyKcal.amountPerServing)
       : null;
+  // Faktabaserte per-porsjon-nærings- og miljømengder (ikke skårer; ADR 0021). Vises i høyrekolonnen
+  // når minst ett kildebelagt tall finnes – ellers viser kortene «mangler».
+  const nutritionRows = buildNutritionRows(nutrients);
+  const nutritionSource: SourceLike | null = nutritionRows
+    ? {
+        title: MATVARETABELLEN_TITLE,
+        sourceType: "database",
+        approvalStatus: "approved",
+        allowedForDimensions: ["nutrition"],
+      }
+    : null;
+  const environment = estimateRecipeEnvironmentPerServing({ recipe, ingredientsById, evidenceByIngredientId });
+  const environmentRows = buildEnvironmentRows(environment);
   // Faktabasert kr/porsjon-estimat fra Kassalapp-prisbevis (ikke en skår; ADR 0078/0079). Vises bare
   // når minst én masse-løst linje hadde prisbevis – ellers ingen pris (ikke en oppdiktet 0).
   const priceResult = estimateRecipePricePerServing({ recipe, ingredientsById, evidenceByIngredientId });
@@ -308,9 +388,12 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
         .sort((a, b) => b.costPerServingNok - a.costPerServingNok)
     : undefined;
   const scores = scoresFromRecipeResult(recipeResult);
-  const environmentSources: SourceLike[] = recipeResult.environment
-    ? distinctEnvironmentSources(distinctIds.flatMap((id) => evidenceByIngredientId.get(id) ?? []))
-    : [];
+  // Attribusjon for miljøkortet: tas med så snart vi viser miljøtall (rader) eller en miljøskår,
+  // ikke bare når den normaliserte skåren finnes.
+  const environmentSources: SourceLike[] =
+    recipeResult.environment || environmentRows
+      ? distinctEnvironmentSources(distinctIds.flatMap((id) => evidenceByIngredientId.get(id) ?? []))
+      : [];
   const ingredientViews: RecipeIngredientView[] = recipe.ingredients.map((line) => {
     const ingredient = ingredientsById.get(line.ingredientId);
     return {
@@ -358,8 +441,11 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     // av detaljsiden (getLiveRecipeRatings) når Supabase er tilgjengelig (Codex P2, PR #165).
     rating: undefined,
     scores,
-    nutritionRows: null,
-    nutritionSource: null,
+    nutritionRows,
+    nutritionSource,
+    nutritionComplete: nutrients.complete,
+    environmentRows,
+    environmentComplete: environment.complete,
     environmentSources,
     energyLabel: null,
     energyPerServingKcal,

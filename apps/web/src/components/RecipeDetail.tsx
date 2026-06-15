@@ -127,6 +127,8 @@ export function RecipeDetail({
   // Kildeangivelse (lisenskrav for datakildene) – som en diskré linje nederst,
   // mens selve kildeoversikten med beskrivelser ligger under «Metode og kilder».
   const sourceTitles = [...new Set(sources.map((source) => source.title))];
+  // Distinkte miljøkilder (titler) for attribusjon i miljøkortets forbehold.
+  const environmentSources = [...new Set(recipe.environmentSources.map((source) => source.title))];
 
   return (
     <div className="emd-page">
@@ -461,22 +463,51 @@ export function RecipeDetail({
               rows={recipe.nutritionRows}
               perLabel="per porsjon"
               source={recipe.nutritionSource}
-              coverage={recipe.nutritionRows ? "god" : "mangler"}
+              coverage={recipe.nutritionRows ? (recipe.nutritionComplete ? "god" : "delvis") : "mangler"}
             />
             {recipe.nutritionRows ? (
               <CaveatBox icon="info">
-                Per-porsjon-mengdene er beregnet fra Matvaretabellen (godkjent kun for ernæring),
-                vektet etter masse og delt på antall porsjoner.
+                Faktatall, ikke en helseskår: per-porsjon-mengdene er beregnet fra Matvaretabellen
+                (godkjent kun for ernæring), vektet etter masse og delt på antall porsjoner.
+                {recipe.nutritionComplete
+                  ? ""
+                  : " Noen ingredienser mangler komplette næringstall ennå, så tallene er delsummer (reelle verdier er høyere)."}
               </CaveatBox>
             ) : null}
           </Section>
 
           <Section title="Miljø per porsjon">
-            <EmptyInline
-              icon="leaf"
-              title="Mangler miljødata"
-              text="Vi har ikke en godkjent miljøkilde for denne oppskriften ennå, så vi viser ingen miljøtall."
-            />
+            {recipe.environmentRows ? (
+              <>
+                <div className="em-nutri">
+                  {recipe.environmentRows.map((row) => (
+                    <div className="em-nutri__row" key={row.label}>
+                      <span>{row.label}</span>
+                      <b className="em-mono">{row.value}</b>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ marginTop: 10 }}>
+                  <span className="em-faint" style={{ fontSize: 11 }}>
+                    per porsjon
+                  </span>
+                </div>
+                <CaveatBox icon="info">
+                  Faktatall, ikke en miljøskår: mengdene er beregnet fra livssyklusdata, vektet etter
+                  masse og delt på antall porsjoner.
+                  {recipe.environmentComplete
+                    ? ""
+                    : " Noen ingredienser mangler komplette miljøtall ennå, så tallene er delsummer (reelle verdier er høyere)."}
+                  {environmentSources.length > 0 ? ` Kilde: ${environmentSources.join(", ")}.` : ""}
+                </CaveatBox>
+              </>
+            ) : (
+              <EmptyInline
+                icon="leaf"
+                title="Mangler miljødata"
+                text="Vi har ikke en godkjent miljøkilde for denne oppskriften ennå, så vi viser ingen miljøtall."
+              />
+            )}
           </Section>
 
           <Section title="Pris">
