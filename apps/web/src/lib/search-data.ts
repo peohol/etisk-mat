@@ -2,14 +2,14 @@ import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
 import { scoreState } from "@etisk-mat/ui";
 import type { RecipeListItem } from "@/components/RecipesList";
-import { recipeViews } from "@/lib/recipe-data";
+import type { RecipeView } from "@/lib/recipe-data";
 import { aliasesFor, ingredients } from "@/data/ingredients";
 
 /* Felles, serialiserbare søkedata for oppskrifter og ingredienser. Brukes både av
    oppskriftslisten og den samlede søkesiden (/sok). */
 
-/** Oppskrifter som flate listeelementer med ferdigbygd søketekst. */
-export const recipeListItems: RecipeListItem[] = recipeViews.map((recipe) => {
+/** Gjør en oppskrifts-visningsmodell om til et flatt listeelement med ferdigbygd søketekst. */
+export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
   const health = scoreState(recipe.scores.find((s) => s.dimension === "health"));
   return {
     slug: recipe.slug,
@@ -35,7 +35,8 @@ export const recipeListItems: RecipeListItem[] = recipeViews.map((recipe) => {
       .join(" ")
       .toLowerCase(),
   };
-});
+}
+
 
 /** Én søkbar ingrediens (navn + synonymer + kategori). */
 export interface IngredientSearchItem {

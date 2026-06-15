@@ -107,14 +107,15 @@ describe("admin-data er konsistent med domenemodellen", () => {
     }
   });
 
-  it("Matvaretabellen er approved + full for nutrition (menneskelig beslutning), med protokoll", () => {
+  it("Matvaretabellen er approved + full for nutrition og density (menneskelig beslutning), med protokoll", () => {
     const matvare = rec("src-matvaretabellen");
     expect(matvare.approvalStatus).toBe("approved");
     expect(matvare.allowedUse).toBe("full");
-    expect(matvare.allowedForDimensions).toEqual(["nutrition"]);
+    expect(matvare.allowedForDimensions).toEqual(["nutrition", "density"]);
     expect(isApprovedForFullUse(matvare)).toBe(true);
-    // Publiserbar for nutrition, men ikke for feil dimensjon.
+    // Publiserbar for nutrition og density (primær tetthetskilde), men ikke for feil dimensjon.
     expect(publishable("src-matvaretabellen", "nutrition")).toBe(true);
+    expect(publishable("src-matvaretabellen", "density")).toBe(true);
     expect(publishable("src-matvaretabellen", "environment")).toBe(false);
     const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-matvaretabellen");
     expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/matvaretabellen.md");
@@ -203,6 +204,22 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(publishable("src-kassalapp", "price")).toBe(false);
     const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-kassalapp");
     expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/kassalapp.md");
+  });
+
+  it("FAO/INFOODS Density Database er approved + full for density (vekt-volum-omregning)", () => {
+    const fao = rec("src-fao-infoods-density");
+    expect(fao.approvalStatus).toBe("approved");
+    expect(fao.allowedUse).toBe("full");
+    expect(fao.allowedForDimensions).toEqual(["density"]);
+    expect(fao.license).toBeDefined();
+    expect(isApprovedForFullUse(fao)).toBe(true);
+    expect([...APPROVED_REAL_SOURCE_IDS]).toContain("src-fao-infoods-density");
+    // Publiserbar for density, men ikke for feil dimensjon.
+    expect(publishable("src-fao-infoods-density", "density")).toBe(true);
+    expect(publishable("src-fao-infoods-density", "nutrition")).toBe(false);
+    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-fao-infoods-density");
+    expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/fao-infoods-density.md");
+    expect(assessment?.whyNotApproved).toBeUndefined();
   });
 
   it("ikke-kommersielle kilder (GBD/PhyFoodComp) er restricted og ikke publiserbare", () => {

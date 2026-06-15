@@ -18,7 +18,7 @@ export default async function RecipesPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
-  // Skjulte/slettede oppskrifter (admin-overlegg, ADR 0082) filtreres bort før visning.
+  // Synlige oppskrifter = publiserte + admin-godkjente (ADR 0082) minus skjulte/slettede (ADR 0085).
   const visibleItems = await loadVisibleRecipeListItems();
   // Ekte brukervurderinger til kortene (snitt + antall), hentet i ett batch-kall.
   const items = await withLiveRatings(visibleItems);

@@ -1,7 +1,8 @@
-import { pendingReviewIngredientIds } from "@etisk-mat/domain";
+import { pendingReviewCandidateIds, pendingReviewIngredientIds } from "@etisk-mat/domain";
 import { loadPipelineAdminData } from "./pipeline-admin";
 import { loadPublishedPipelineData } from "./published-recipes";
 import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
+import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 
 /**
  * Samler tallene admin-forsiden trenger for å vise HVA SOM VENTER (handlingsorientert), i klartekst.
@@ -30,7 +31,7 @@ export interface AdminDashboard {
   available: boolean;
   /** Ingrediens-utkast som venter på admins review (ikke avgjort i Supabase ennå). */
   pendingIngredientReviews: number;
-  /** Oppskrifter holdt tilbake av publiseringsgaten (manuell vurdering). */
+  /** Oppskrifter holdt tilbake av publiseringsgaten som ennå ikke er vurdert av admin. */
   needsReviewRecipes: number;
   /** Ubehandlede innboks-elementer (ikke startet i pipelinen ennå). */
   inboxItems: number;
@@ -46,6 +47,7 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
   const pipeline = loadPipelineAdminData();
   const published = loadPublishedPipelineData();
   const decisions = await loadIngredientReviewDecisions();
+  const recipeDecisions = await loadRecipeReviewDecisions();
 
   const pendingIngredientReviews = pendingReviewIngredientIds(
     pipeline.ingredientDrafts.map((draft) => draft.id),
@@ -54,10 +56,19 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
 
   const counts = countCandidateStatuses(pipeline.candidates.map((candidate) => candidate.status));
 
+  // Trekk fra oppskrifter admin allerede har vurdert (Supabase), så «trenger oppmerksomhet» tømmes.
+  const needsReviewCandidateIds = pipeline.candidates
+    .filter((candidate) => candidate.status === "needs_review")
+    .map((candidate) => candidate.id);
+  const pendingNeedsReviewRecipes = pendingReviewCandidateIds(
+    needsReviewCandidateIds,
+    recipeDecisions,
+  ).length;
+
   return {
     available: pipeline.available,
     pendingIngredientReviews,
-    needsReviewRecipes: counts.needsReview,
+    needsReviewRecipes: pendingNeedsReviewRecipes,
     inboxItems: pipeline.inbox.length,
     publishedRecipes: published.recipes.length,
     inProgressCandidates: counts.inProgress,

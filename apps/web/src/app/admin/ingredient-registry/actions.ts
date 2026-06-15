@@ -17,7 +17,7 @@ function finish(status: string): never {
 
 /**
  * Slett en ingrediens fra registeret (Supabase `ingredients`) – KUN når den ikke er i bruk i noen
- * oppskrift (ADR 0082). Ingredienser fjernes aldri automatisk; dette er en bevisst admin-handling.
+ * oppskrift (ADR 0085). Ingredienser fjernes aldri automatisk; dette er en bevisst admin-handling.
  *
  * To vakter: (1) vi avviser tidlig og forklarende hvis en publisert oppskrift refererer ingrediensen,
  * og (2) databasens fremmednøkkel (`recipe_ingredients → ingredients`, uten cascade) blokkerer

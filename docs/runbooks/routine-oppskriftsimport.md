@@ -46,6 +46,22 @@ pnpm pipeline submit --candidate <id> --step explain
 Ugyldige svar stopper kandidaten i samme status med valideringsfeil i klartekst – rett
 svar-filen og kjør samme `submit` på nytt.
 
+## Effektuere admins vurdering av needs_review-oppskrifter (ADR 0082)
+
+En kandidat som stoppet på `needs_review` venter på at admin godkjenner eller forkaster den i
+admin-flaten (`/admin/pipeline`). Beslutningen lagres i Supabase. For å REALISERE beslutningen på
+fil-køen:
+
+```bash
+pnpm pipeline apply-recipe-reviews --dry-run   # vis hva som ville skje
+pnpm pipeline apply-recipe-reviews             # godkjent → published (+ skårer), avvist → rejected
+pnpm --filter @etisk-mat/web sync:recipes      # bak den publiserte oppskriften inn i web-bunten
+```
+
+Commit de endrede filene (`data/pipeline/` + `published-recipes.generated.json`) – da blir oppskriften
+synlig i appen ved neste deploy. Krever `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (leser
+beslutningene). Idempotent: kandidater som ikke står til vurdering hoppes over.
+
 ## Opprette Routinen (gjøres av repo-eier, én gang)
 
 1. Gå til **claude.ai/code/routines** → **New routine**.

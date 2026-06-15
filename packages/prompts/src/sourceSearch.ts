@@ -30,7 +30,7 @@ export function sourceSearchPrompt(ctx: SourceSearchContext): string {
     ...SHARED_AGENT_RULES.map((rule) => `- ${rule}`),
     "- Foreslå KUN kandidater fra de godkjente domenene under. Ikke utvid listen selv.",
     "- Ikke crawl eller hent innhold. Foreslå kun kandidat-URL-er med klassifisering og begrunnelse.",
-    "- Sett dimensjon (recipe/nutrition/price/environment/animal_welfare/scoring_methodology) per kandidat.",
+    "- Sett dimensjon (recipe/nutrition/price/environment/animal_welfare/scoring_methodology/density) per kandidat.",
     "- Hvis ingen godkjent kilde passer: returner en tom kandidatliste.",
     "",
     `## Søk\n${ctx.query}`,

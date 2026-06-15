@@ -29,15 +29,36 @@ function readJsonDir(dir) {
     .filter((value) => value !== undefined);
 }
 
+// Kandidater som venter på admins vurdering (needs_review). Oppskriftene deres bakes med som
+// `reviewable`, slik at admins «Godkjenn» kan vise dem i runtime uten ny deploy (ADR 0082). De er
+// IKKE publisert i seg selv – web-appen viser dem kun når det finnes en godkjenning i Supabase.
+// Koblingen går via oppskriftsfilas egen `candidateId` (autoritativ), ikke via filnavn/recipe.id.
+const needsReviewCandidateIds = new Set();
+for (const raw of readJsonDir(path.join(pipelineDir, "candidates"))) {
+  if (raw && typeof raw === "object" && raw.status === "needs_review" && typeof raw.id === "string") {
+    needsReviewCandidateIds.add(raw.id);
+  }
+}
+
 const recipes = [];
+const reviewable = [];
 for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
   const recipe = raw && typeof raw === "object" ? raw.recipe : undefined;
-  if (recipe && recipe.status === "published") recipes.push(recipe);
+  if (!recipe) continue;
+  if (recipe.status === "published") recipes.push(recipe);
+  const candidateId = raw && typeof raw === "object" ? raw.candidateId : undefined;
+  if (typeof candidateId === "string" && needsReviewCandidateIds.has(candidateId)) {
+    reviewable.push({ candidateId, recipe });
+  }
 }
 const ingredientDrafts = readJsonDir(path.join(pipelineDir, "ingredients"));
 
 const outFile = path.join(webRoot, "src", "data", "published-recipes.generated.json");
-writeFileSync(outFile, `${JSON.stringify({ recipes, ingredientDrafts }, null, 2)}\n`, "utf8");
+writeFileSync(
+  outFile,
+  `${JSON.stringify({ recipes, ingredientDrafts, reviewable }, null, 2)}\n`,
+  "utf8",
+);
 console.log(
-  `Skrev ${recipes.length} publiserte oppskrifter + ${ingredientDrafts.length} ingrediens-utkast til ${path.relative(repoRoot, outFile)}`,
+  `Skrev ${recipes.length} publiserte oppskrifter + ${ingredientDrafts.length} ingrediens-utkast + ${reviewable.length} til vurdering til ${path.relative(repoRoot, outFile)}`,
 );

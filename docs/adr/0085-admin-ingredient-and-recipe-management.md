@@ -1,10 +1,11 @@
-# ADR 0082: Admin-styring av ingrediensregisteret og oppskrifter (behold, skjul, slett)
+# ADR 0085: Admin-styring av ingrediensregisteret og oppskrifter (behold, skjul, slett)
 
 - Status: Akseptert
 - Dato: 2026-06-15
 - Relatert: ADR 0049 (eksempel-seed + fixture-id → UUIDv5), ADR 0062/0066 (admin-beslutninger i
   Supabase, «Supabase som fasit, filer som innboks»), ADR 0070/0071 (publiserte pipeline-oppskrifter
-  vises i appen som bundlet JSON), ADR 0081 (polymorf recipe_id uten hard FK)
+  vises i appen som bundlet JSON), ADR 0081 (polymorf recipe_id uten hard FK), ADR 0082
+  (admin-review av oppskrifts-import-køen – `publishedRecipeViews()` som synlighetsfilteret pakker)
 
 ## Kontekst
 

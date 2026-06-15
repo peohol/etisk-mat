@@ -1,17 +1,19 @@
 # Kildevurdering og beslutning: Matvaretabellen (ernæringskilde)
 
 > **Beslutningsprotokoll.** Matvaretabellen er **menneskelig godkjent** som kilde for `nutrition`
-> (`approved + full`). Dette dokumentet er både beslutningsgrunnlaget og protokollen for beslutningen.
-> En **liten, kontrollert testimport** av fem ingredienser er nå gjennomført (se «Kontrollert
-> testimport» under); det er **ingen fullimport**, ingen scraping og ingen live API-avhengighet i
-> runtime, og godkjenningen gjelder **kun `nutrition`**. Se
-> `docs/source-policy/source-approval-policy.md` for vurderingsflyten.
+> (`approved + full`, 2026-06-08) og – som en utvidelse – for `density` (tetthet/vekt-volum,
+> 2026-06-15; se «Kontrollert utvidelse til density» under). Dette dokumentet er både
+> beslutningsgrunnlaget og protokollen. En **liten, kontrollert testimport** av fem ingredienser er
+> gjennomført (se «Kontrollert testimport» under); det er **ingen fullimport**, ingen scraping og
+> ingen live API-avhengighet i runtime. Se `docs/source-policy/source-approval-policy.md` for
+> vurderingsflyten.
 
 ## Beslutning (protokoll)
 
 - **Dato:** 2026-06-08
 - **Beslutningstaker:** repo-eier (menneskelig review).
-- **Status:** `approved` + `allowedUse: full` for `allowedForDimensions: ["nutrition"]`.
+- **Status:** `approved` + `allowedUse: full` for `allowedForDimensions: ["nutrition", "density"]`
+  (nutrition 2026-06-08; density 2026-06-15).
 - **Grunnlag (lest av menneske på `https://www.matvaretabellen.no/api/`):**
   - Data kan trygt **mellomlagres**.
   - Matvaretabellen **ber om å bli oppgitt som kilde** ved bruk (kildeangivelse forventes).
@@ -278,6 +280,25 @@ dekke ingrediensene i den første reelle oppskriftsimporten (lasagne). Lisensen 
 byte-identisk (retrievedAt 2026-06-08); de 17 nye har retrievedAt 2026-06-13. Hver matvare er
 håndplukket med begrunnelse i `INGREDIENT_SELECTION`. Fortsatt KUN `nutrition`, fortsatt ikke en
 fullimport.
+
+## Kontrollert utvidelse til density 2026-06-15 (ADR 0082/0083)
+
+Godkjenningen er utvidet med dimensjonen **`density`** (tetthet/vekt-volum). Bakgrunn: Matvaretabellen
+oppgir for mange matvarer en **«1 dl = X g»-porsjon**, som entydig gir tetthet i g/ml (1 dl = 100 ml ⇒
+`densityGramPerMl = X/100`). Dette utledes allerede i `mapFood.ts` (`resolvePortionMassFacts`), med
+`EvidenceItem` + `AttributeProvenance` belagt mot Matvaretabellen – samme kilde, samme lisens som
+næringstallene. Eksempel: Rapsolje (matvare `08.235`) har 1 dl = 90 g ⇒ **0,90 g/ml**.
+
+- **Beslutning:** repo-eier, 2026-06-15. `allowedForDimensions` utvidet til `["nutrition", "density"]`.
+- **Prioritet (ADR 0082/0083):** Matvaretabellen er **primær** tetthetskilde for norske varer den
+  dekker. **FAO/INFOODS Density Database** (`src-fao-infoods-density`, `@etisk-mat/density`) er
+  **fallback** for varer/former Matvaretabellen ikke dekker (pure liquids, internasjonale varer, eller
+  uten «dl»-porsjon).
+- **Avgrensning:** tetthet settes KUN ved en entydig «dl»-porsjon. Lisensen dekker dette (samme bruk
+  med kildeangivelse som næringsdata).
+- **Gate:** masse-/kildegaten (`assessRecipePublishability`) krever at en `densityGramPerMl`-provenance
+  kommer fra en `density`-godkjent kilde; denne utvidelsen er det som gjør Matvaretabellens
+  tetthetsverdier publiserbare.
 
 ## Datainnhentingsagent 2026-06-14 (ADR 0073)
 

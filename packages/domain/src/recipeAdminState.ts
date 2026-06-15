@@ -2,7 +2,7 @@ import { z } from "zod";
 import { IsoDateTime } from "./common";
 
 /**
- * Admin-overlegg for å skjule eller slette en oppskrift (ADR 0082).
+ * Admin-overlegg for å skjule eller slette en oppskrift (ADR 0085).
  *
  * Oppskriftene som vises i appen leses fra bundlet JSON (ADR 0070/0071), ikke fra en levende
  * oppskriftstabell, så «skjul/slett» kan ikke redigere en oppskriftsrad. I stedet lagres én

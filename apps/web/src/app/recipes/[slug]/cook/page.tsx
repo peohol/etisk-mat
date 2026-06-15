@@ -5,6 +5,7 @@ import type { Ingredient, IngredientCategory, Recipe } from "@etisk-mat/domain";
 import { buildGuidedSteps } from "@etisk-mat/scoring";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { publishedRecipes } from "@/lib/recipe-data";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { CookingMode } from "./CookingMode";
 import type { GatherGroup } from "./CookingMode";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   title: "Veiledet matlaging – Etisk mat",
 };
 
-// Synlighetsguarden (skjul/slett, ADR 0082) leses per forespørsel – siden må aldri prerendres/caches.
+// Synlighetsguarden (skjul/slett, ADR 0085) leses per forespørsel – siden må aldri prerendres/caches.
 export const dynamic = "force-dynamic";
 
 // Samme korpus som visningen (ADR 0071): publiserte pipeline-oppskrifter + Matvaretabellen-ingredienser
@@ -55,12 +56,13 @@ function buildGatherGroups(recipe: Recipe): GatherGroup[] {
 
 export default async function CookPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const recipe = published.recipes.find((candidate) => candidate.slug === slug);
+  // Inkluderer oppskrifter admin har godkjent i appen (ADR 0082), så veiledet matlaging finner dem.
+  const recipe = (await publishedRecipes()).find((candidate) => candidate.slug === slug);
   if (recipe === undefined) {
     notFound();
   }
 
-  // Skjulte/slettede oppskrifter (admin-overlegg, ADR 0082) er ikke offentlig tilgjengelige.
+  // Skjulte/slettede oppskrifter (admin-overlegg, ADR 0085) er ikke offentlig tilgjengelige.
   if (!isRecipeSlugVisible(slug, await loadRecipeVisibility())) {
     notFound();
   }

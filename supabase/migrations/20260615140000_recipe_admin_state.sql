@@ -1,4 +1,4 @@
--- Admin-overlegg for å skjule/slette oppskrifter (ADR 0082). Oppskriftene som vises i appen leses
+-- Admin-overlegg for å skjule/slette oppskrifter (ADR 0085). Oppskriftene som vises i appen leses
 -- fra bundlet JSON (ADR 0070/0071), ikke fra en levende oppskriftstabell, så «skjul/slett» kan ikke
 -- redigere en oppskriftsrad. I stedet lagrer vi én liten overleggspost per oppskrift som filtreres
 -- bort ved visning: 'hidden' (reversibelt – kan gjenopprettes) eller 'deleted' (permanent, kan ikke

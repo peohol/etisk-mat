@@ -16,7 +16,7 @@ function finish(status: string): never {
   redirect(`${PAGE}?status=${status}`);
 }
 
-/** Sett (eller erstatt) skjul/slett-tilstanden for én oppskrift (ADR 0082). */
+/** Sett (eller erstatt) skjul/slett-tilstanden for én oppskrift (ADR 0085). */
 async function setRecipeState(slug: string, state: RecipeVisibilityState): Promise<never> {
   if (!slug) finish("error");
   const repo = getRecipeAdminStateRepository();

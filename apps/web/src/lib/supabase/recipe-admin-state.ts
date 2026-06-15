@@ -3,7 +3,7 @@ import { SupabaseRecipeAdminStateRepository } from "@etisk-mat/repository";
 import { createSupabaseAdminClient } from "./admin";
 
 /**
- * Server-only tilgang til admins skjul/slett-overlegg for oppskrifter (ADR 0082).
+ * Server-only tilgang til admins skjul/slett-overlegg for oppskrifter (ADR 0085).
  *
  * `recipe_admin_state` har RLS uten policyer (server-only), så både lesing (på offentlige sider, for
  * å filtrere bort skjulte/slettede oppskrifter) og skriving (admin) går via service_role-klienten –

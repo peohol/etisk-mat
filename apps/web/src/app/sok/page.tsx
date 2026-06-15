@@ -21,7 +21,7 @@ export default async function SearchPage({
   const { q } = await searchParams;
 
   // Ekte brukervurderinger til oppskriftskortene (snitt + antall), hentet i ett batch-kall.
-  // Skjulte/slettede oppskrifter (admin-overlegg, ADR 0082) filtreres bort før søk.
+  // Synlige oppskrifter = publiserte + admin-godkjente (ADR 0082) minus skjulte/slettede (ADR 0085).
   const recipes = await withLiveRatings(await loadVisibleRecipeListItems());
 
   // Kildebelagte ingredienser fra databasen skal også være søkbare (som på Ingredienser-fanen).

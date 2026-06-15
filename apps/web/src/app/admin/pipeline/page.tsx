@@ -2,14 +2,20 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { loadPipelineAdminData, statusNextAction } from "@/data/pipeline-admin";
+import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 
 export const metadata: Metadata = {
   title: "Oppskriftspipeline (admin) – Etisk mat",
   robots: { index: false, follow: false },
 };
 
-// Leses fra data/pipeline/ på byggetidspunktet (ADR 0059). Read-only foreløpig.
-export const dynamic = "force-static";
+// Leser fil-køen + admins oppskrifts-beslutninger (Supabase) per forespørsel (ADR 0082).
+export const dynamic = "force-dynamic";
+
+const RECIPE_DECISION_LABEL: Record<string, string> = {
+  approved: "Godkjent for publisering",
+  rejected: "Forkastet",
+};
 
 function StatusBadge({ status }: { status: string }) {
   const tone =
@@ -32,8 +38,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export default function AdminPipelinePage() {
+export default async function AdminPipelinePage() {
   const { available, inbox, candidates, ingredientDrafts } = loadPipelineAdminData();
+  const recipeDecisions = await loadRecipeReviewDecisions();
+  const decisionByCandidate = new Map(recipeDecisions.map((d) => [d.candidateId, d]));
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
@@ -45,7 +53,8 @@ export default function AdminPipelinePage() {
       <h1 className="mt-2 text-2xl font-semibold text-gray-900">Oppskriftspipeline</h1>
       <p className="mt-2 text-sm text-gray-600">
         Kandidater i innboksen og under prosessering, og ingredienser pipelinen har opprettet som
-        kan trenge review. Read-only foreløpig – godkjenning/redigering via UI kommer (ADR 0059).
+        kan trenge review. Oppskrifter med status «needs_review» kan du vurdere (godkjenne eller
+        forkaste) – trykk «Vurder oppskrift» (ADR 0082).
       </p>
 
       {!available ? (
@@ -79,7 +88,9 @@ export default function AdminPipelinePage() {
               <p className="text-sm text-gray-600">Ingen kandidater i køen.</p>
             ) : (
               <ul className="space-y-3">
-                {candidates.map((candidate) => (
+                {candidates.map((candidate) => {
+                  const decision = decisionByCandidate.get(candidate.id);
+                  return (
                   <li key={candidate.id} className="rounded-lg border border-gray-200 p-4">
                     <div className="flex items-center justify-between gap-3">
                       <span className="font-medium text-gray-900">
@@ -89,6 +100,32 @@ export default function AdminPipelinePage() {
                     </div>
                     <p className="mt-1 break-all text-xs text-gray-500">{candidate.sourceUrl}</p>
                     <p className="mt-1 text-sm text-gray-600">Neste: {statusNextAction(candidate.status)}</p>
+                    {candidate.status === "needs_review" ? (
+                      <p className="mt-2 text-sm">
+                        {decision ? (
+                          <span className="text-gray-700">
+                            Din vurdering:{" "}
+                            <span className="font-medium">
+                              {RECIPE_DECISION_LABEL[decision.decision] ?? decision.decision}
+                            </span>{" "}
+                            –{" "}
+                            <Link
+                              href={`/admin/pipeline/${candidate.id}`}
+                              className="font-medium text-gray-900 hover:underline"
+                            >
+                              endre
+                            </Link>
+                          </span>
+                        ) : (
+                          <Link
+                            href={`/admin/pipeline/${candidate.id}`}
+                            className="font-medium text-amber-800 hover:underline"
+                          >
+                            Vurder oppskrift →
+                          </Link>
+                        )}
+                      </p>
+                    ) : null}
                     {candidate.coverage ? (
                       <p className="mt-1 text-sm text-gray-700">
                         Ernæringsdekning: {candidate.coverage.covered}/{candidate.coverage.total}
@@ -101,7 +138,8 @@ export default function AdminPipelinePage() {
                       <p className="mt-1 text-sm text-red-700">Feil: {candidate.lastError}</p>
                     ) : null}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </Section>

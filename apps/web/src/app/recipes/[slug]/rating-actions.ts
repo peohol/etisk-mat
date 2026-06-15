@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { UserRating } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper, SupabaseUserRatingRepository } from "@etisk-mat/repository";
-import { recipeViewBySlug } from "@/lib/recipe-data";
+import { publishedRecipeViewBySlug } from "@/lib/recipe-data";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 
@@ -25,9 +25,9 @@ const mapRecipeId = createFixtureIdToUuidMapper();
  * slug i appens egne data, så det kan ikke stemmes på vilkårlige id-er.
  */
 export async function rateRecipe(slug: string, stars: number): Promise<RateRecipeState> {
-  const view = recipeViewBySlug(slug);
+  const view = await publishedRecipeViewBySlug(slug);
   if (!view) return { error: "Ukjent oppskrift." };
-  // Skjulte/slettede oppskrifter (ADR 0082) skal ikke kunne motta nye vurderinger.
+  // Skjulte/slettede oppskrifter (ADR 0085) skal ikke kunne motta nye vurderinger.
   if (!isRecipeSlugVisible(slug, await loadRecipeVisibility())) {
     return { error: "Denne oppskriften er ikke tilgjengelig lenger." };
   }
@@ -69,7 +69,7 @@ export async function rateRecipe(slug: string, stars: number): Promise<RateRecip
  * uansett at brukeren ikke har noen vurdering.
  */
 export async function removeRating(slug: string): Promise<RateRecipeState> {
-  const view = recipeViewBySlug(slug);
+  const view = await publishedRecipeViewBySlug(slug);
   if (!view) return { error: "Ukjent oppskrift." };
 
   const user = await getAuthenticatedUser();

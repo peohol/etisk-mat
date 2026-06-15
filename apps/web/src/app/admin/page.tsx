@@ -117,9 +117,9 @@ export default async function AdminLandingPage() {
                 tone="review"
                 count={d.needsReviewRecipes}
                 title="Oppskrifter til vurdering"
-                description="Holdt tilbake av publiseringsgaten – som regel for tynt datagrunnlag (lav sikkerhet eller manglende kilder)."
+                description="Holdt tilbake av publiseringsgaten – som regel for tynt datagrunnlag (lav sikkerhet eller manglende kilder). Godkjenn for publisering eller forkast."
                 href="/admin/pipeline"
-                cta="Se dem i pipelinen"
+                cta="Vurder dem"
               />
             ) : null}
             {d.inboxItems > 0 ? (
@@ -160,7 +160,7 @@ export default async function AdminLandingPage() {
           <ToolLink
             href="/admin/pipeline"
             title="Oppskriftspipeline"
-            description="Full status for alle oppskrifter i innboksen og under prosessering (read-only)."
+            description="Full status for alle oppskrifter i innboksen og under prosessering – og vurdér dem som venter på review."
           />
           <ToolLink
             href="/admin/recipes"

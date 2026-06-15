@@ -11,7 +11,7 @@ import { createSupabaseRecipeAdminStateStore } from "./recipeAdminStateStore";
 
 /**
  * Repository for admins skjul/slett-overlegg for oppskrifter, backet av `recipe_admin_state`
- * (ADR 0082). «Supabase som fasit, bundlet JSON som visning».
+ * (ADR 0085). «Supabase som fasit, bundlet JSON som visning».
  *
  * Kontrakt:
  *  - `setState` tar `unknown` og validerer mot `RecipeAdminState`. Én tilstand per oppskrift

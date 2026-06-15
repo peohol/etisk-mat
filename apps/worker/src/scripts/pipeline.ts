@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { handleStart, handleStatus, handleSubmit, type SubmitStep } from "../pipeline/pipelineCli";
 import { handleApplyReviews } from "../pipeline/applyReviewsCli";
+import { handleApplyRecipeReviews } from "../pipeline/applyRecipeReviewsCli";
 import { handleReassess } from "../pipeline/reassessCli";
 import { handleAcquireGaps } from "../pipeline/acquireGapsCli";
 
@@ -11,7 +12,8 @@ import { handleAcquireGaps } from "../pipeline/acquireGapsCli";
  *   pnpm pipeline start --inbox <filnavn i data/pipeline/inbox/>
  *   pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score|explain|equip|review>
  *   pnpm pipeline acquire-gaps --candidate <id> [--dry-run]   (auto-innhent nye ingredienser før kanonisering, ADR 0076)
- *   pnpm pipeline apply-reviews [--dry-run]   (realiser admins review-beslutninger fra Supabase)
+ *   pnpm pipeline apply-reviews [--dry-run]   (realiser admins ingrediens-review-beslutninger fra Supabase)
+ *   pnpm pipeline apply-recipe-reviews [--dry-run]   (publiser/forkast oppskrifter admin har vurdert, ADR 0082)
  *   pnpm pipeline reassess [--dry-run]        (re-innta publiserte oppskrifter med utdaterte skårer)
  *   pnpm pipeline status
  *
@@ -87,6 +89,14 @@ async function main(): Promise<number> {
     return result.ok ? 0 : 1;
   }
 
+  if (command === "apply-recipe-reviews") {
+    const result = await handleApplyRecipeReviews(baseDir, {
+      dryRun: process.argv.includes("--dry-run"),
+    });
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
   if (command === "reassess") {
     const result = await handleReassess(baseDir, { dryRun: process.argv.includes("--dry-run") });
     console.log(result.message);
@@ -99,7 +109,7 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  console.error("Ukjent kommando. Bruk: pipeline start|submit|acquire-gaps|apply-reviews|reassess|status (se docs/runbooks/routine-oppskriftsimport.md).");
+  console.error("Ukjent kommando. Bruk: pipeline start|submit|acquire-gaps|apply-reviews|apply-recipe-reviews|reassess|status (se docs/runbooks/routine-oppskriftsimport.md).");
   return 1;
 }
 

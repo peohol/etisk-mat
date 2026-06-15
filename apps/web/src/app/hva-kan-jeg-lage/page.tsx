@@ -23,8 +23,8 @@ export default async function HvaKanJegLagePage() {
     category: ingredient.category,
   }));
 
-  // Bare oppskrifter der ALLE ingredienser er valgbare i kurven. Skjulte/slettede oppskrifter
-  // (admin-overlegg, ADR 0082) foreslås ikke.
+  // Bare oppskrifter der ALLE ingredienser er valgbare i kurven. Inkluderer admin-godkjente
+  // (ADR 0082), men ikke skjulte/slettede (ADR 0085).
   const selectableIds = new Set(pantryIngredients.map((ingredient) => ingredient.id));
   const pantryRecipes: PantryRecipe[] = (await loadVisibleRecipeViews())
     .filter((recipe) => recipe.ingredients.every((line) => selectableIds.has(line.ingredientId)))

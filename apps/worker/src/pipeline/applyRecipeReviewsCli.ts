@@ -1,0 +1,185 @@
+import { randomUUID } from "node:crypto";
+import {
+  Recipe,
+  RejectedCandidate,
+  type RecipeCandidate,
+  type RecipeReviewDecision,
+} from "@etisk-mat/domain";
+import { validateOrThrow } from "@etisk-mat/validation";
+import {
+  SupabaseRecipeReviewDecisionRepository,
+  createSupabaseServerClient,
+} from "@etisk-mat/repository";
+import {
+  planRecipeReviewApplication,
+  type RecipeReviewApplicationPlan,
+} from "./applyRecipeReviews";
+import { advanceCandidate } from "./steps";
+import {
+  createFilePipelineStores,
+  ensurePipelineDirs,
+  listCandidates,
+  listImportedRecipes,
+  loadScores,
+  updateImportedRecipe,
+} from "./fileStores";
+
+/**
+ * CLI-laget for å REALISERE admins OPPSKRIFTS-review-beslutninger på fil-køen (ADR 0082).
+ *
+ * Henter beslutningene fra Supabase («fasit»), leser kandidatene/oppskriftene fra fil-køen («innboks»),
+ * planlegger deterministisk (planRecipeReviewApplication), og anvender:
+ *   - approved → needs_review → reviewed → published, oppskriften får status `published` + skårene påført.
+ *   - rejected → needs_review → rejected, arkivert som RejectedCandidate (manual).
+ *
+ * `--dry-run` viser planen uten å skrive. Etter en faktisk kjøring må `pnpm --filter @etisk-mat/web
+ * sync:recipes` kjøres for å bake den publiserte oppskriften inn i web-bunten (ADR 0070/0071).
+ *
+ * Beslutningene SLETTES bevisst IKKE: kandidat-id-ene er tilfeldige UUID-er (ingen gjenbruk slik som
+ * ingrediensenes deterministiske `ing-<slug>`), så statussjekken alene gjør jobben idempotent, og raden
+ * blir et varig revisjonsspor av admins verdikt.
+ */
+
+export interface ApplyRecipeReviewsResult {
+  ok: boolean;
+  message: string;
+}
+
+/** Minimal port mot oppskrifts-review-beslutningene: bare liste (beslutningene beholdes). */
+export interface RecipeReviewDecisionsPort {
+  list(): Promise<RecipeReviewDecision[]>;
+}
+
+export interface ApplyRecipeReviewsOptions {
+  /** Vis planen uten å endre noe. */
+  dryRun?: boolean;
+  /** Overstyrbar beslutningskilde (test). Default: Supabase via service-role. */
+  decisions?: RecipeReviewDecisionsPort;
+  /** Klokke (test). Default: systemtid. */
+  now?: () => Date;
+}
+
+/** Default-port: SupabaseRecipeReviewDecisionRepository (kobles til lat, kun ved bruk). */
+function supabaseDecisionsPort(): RecipeReviewDecisionsPort {
+  let repo: SupabaseRecipeReviewDecisionRepository | undefined;
+  const get = (): SupabaseRecipeReviewDecisionRepository =>
+    (repo ??= SupabaseRecipeReviewDecisionRepository.fromSupabaseClient(createSupabaseServerClient()));
+  return { list: () => get().list() };
+}
+
+function formatPlan(plan: RecipeReviewApplicationPlan, dryRun: boolean): string {
+  const lines = [
+    dryRun ? "TØRRKJØRING – ingenting er endret:" : "Oppskrifts-review-beslutninger anvendt:",
+    `  Publisert: ${plan.publish.length}${plan.publish.length ? ` (${plan.publish.map((p) => p.recipeId).join(", ")})` : ""}`,
+    `  Forkastet: ${plan.reject.length}${plan.reject.length ? ` (${plan.reject.map((r) => r.candidateId).join(", ")})` : ""}`,
+  ];
+  if (plan.skipped.length > 0) {
+    lines.push("  Hoppet over:");
+    for (const s of plan.skipped) lines.push(`    - ${s.candidateId}: ${s.reason}`);
+  }
+  if (plan.warnings.length > 0) {
+    lines.push("  ⚠ Advarsler:");
+    for (const w of plan.warnings) lines.push(`    - ${w}`);
+  }
+  if (!dryRun && plan.publish.length > 0) {
+    lines.push(
+      "  Merk: kjør «pnpm --filter @etisk-mat/web sync:recipes» og commit den genererte fila for å vise oppskriften i appen.",
+    );
+  }
+  return lines.join("\n");
+}
+
+export async function handleApplyRecipeReviews(
+  baseDir: string,
+  options: ApplyRecipeReviewsOptions = {},
+): Promise<ApplyRecipeReviewsResult> {
+  await ensurePipelineDirs(baseDir);
+
+  const port = options.decisions ?? supabaseDecisionsPort();
+  let decisions: RecipeReviewDecision[];
+  try {
+    decisions = await port.list();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      ok: false,
+      message:
+        `Kunne ikke hente review-beslutninger fra Supabase: ${message}\n` +
+        `  Sett SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY (se .env.example) og prøv igjen.`,
+    };
+  }
+
+  const candidates = await listCandidates(baseDir);
+  const candidateById = new Map<string, RecipeCandidate>(candidates.map((c) => [c.id, c]));
+
+  const plan = planRecipeReviewApplication({
+    candidates: candidates.map((c) => ({
+      id: c.id,
+      status: c.status,
+      ...(c.recipeId ? { recipeId: c.recipeId } : {}),
+    })),
+    decisions,
+  });
+
+  if (options.dryRun) {
+    return { ok: true, message: formatPlan(plan, true) };
+  }
+
+  const now = options.now ?? (() => new Date());
+  const stores = createFilePipelineStores(baseDir, { now });
+  const recipeById = new Map(
+    (await listImportedRecipes(baseDir)).map((entry) => [entry.recipe.id, entry.recipe]),
+  );
+
+  // Publiser: needs_review → reviewed → published, påfør skårene og sett status `published`.
+  for (const { candidateId, recipeId } of plan.publish) {
+    const candidate = candidateById.get(candidateId);
+    const recipe = recipeById.get(recipeId);
+    if (!candidate || !recipe) continue;
+
+    let scores;
+    try {
+      scores = await loadScores(baseDir, candidateId);
+    } catch (error) {
+      plan.warnings.push(
+        `Publisering av ${candidateId} hoppet over: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      continue;
+    }
+
+    const publishedRecipe = validateOrThrow(
+      Recipe,
+      { ...recipe, scores: [...scores], status: "published", updatedAt: now().toISOString() },
+      "Recipe",
+    );
+    // Skriv oppskriftsfila FØR kandidaten avanseres: feiler skrivingen, står kandidaten fortsatt på
+    // needs_review og en ny kjøring prøver på nytt. Motsatt rekkefølge ville etterlatt en publisert
+    // kandidat med et upublisert oppskriftsutkast (planleggeren ville da hoppet over den for alltid).
+    await updateImportedRecipe(baseDir, publishedRecipe);
+    const reviewed = await advanceCandidate(candidate, "reviewed", {}, stores);
+    await advanceCandidate(reviewed, "published", {}, stores);
+  }
+
+  // Forkast: needs_review → rejected, arkivert (manual) slik at kilden ikke vurderes på nytt.
+  for (const { candidateId, notes } of plan.reject) {
+    const candidate = candidateById.get(candidateId);
+    if (!candidate) continue;
+    await advanceCandidate(candidate, "rejected", {}, stores);
+    const rejected = validateOrThrow(
+      RejectedCandidate,
+      {
+        id: randomUUID(),
+        candidateId: candidate.id,
+        fingerprint: candidate.fingerprint,
+        sourceUrl: candidate.sourceUrl,
+        reason: "manual",
+        ...(notes ? { notes } : {}),
+        rejectedAt: now().toISOString(),
+      },
+      "RejectedCandidate",
+    );
+    await stores.rejected.save(rejected);
+  }
+
+  return { ok: true, message: formatPlan(plan, false) };
+}

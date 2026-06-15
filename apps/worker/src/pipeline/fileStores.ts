@@ -12,7 +12,8 @@ import {
   RejectedCandidate,
   Score,
   SkepticReview,
-  type EvidenceItem,
+  AttributeProvenance,
+  EvidenceItem,
   type ProvenanceRun,
   type SourceRecord,
 } from "@etisk-mat/domain";
@@ -49,6 +50,7 @@ export const PIPELINE_SUBDIRS = [
   "recipes",
   "ingredients",
   "evidence",
+  "mass-facts",
   "scores",
   "explanations",
   "steps",
@@ -434,6 +436,38 @@ export function createFilePipelineStores(
           title: entry.recipe.title,
           ingredientNames: entry.sourceIngredientLines,
         }));
+      },
+    },
+    massFacts: {
+      // Masse-faktatall-belegg (tetthet/standardvekt + kilde) per ingrediens: én JSON-fil
+      // `mass-facts/<ingredientId>.json` med bevis + attributt-provenance, så det kan leses tilbake
+      // (kort/gate) og senere skrives til Supabase via repository-laget.
+      saveDraft: async (bundle) => {
+        const ingredientId =
+          bundle.attributeProvenance[0]?.subjectId ?? bundle.evidence[0]?.subjectId;
+        if (ingredientId === undefined) return; // ingenting å lagre
+        const evidence = bundle.evidence.map((item) => validateOrThrow(EvidenceItem, item, "EvidenceItem"));
+        const attributeProvenance = bundle.attributeProvenance.map((ap) =>
+          validateOrThrow(AttributeProvenance, ap, "AttributeProvenance"),
+        );
+        await writeJson(path.join(baseDir, "mass-facts", `${ingredientId}.json`), {
+          evidence,
+          attributeProvenance,
+        });
+      },
+      listFor: async (ingredientId) => {
+        const file = path.join(baseDir, "mass-facts", `${ingredientId}.json`);
+        if (!existsSync(file)) return { evidence: [], attributeProvenance: [] };
+        const raw = (await readJson(file)) as {
+          evidence?: unknown[];
+          attributeProvenance?: unknown[];
+        };
+        return {
+          evidence: (raw.evidence ?? []).map((item) => validateOrThrow(EvidenceItem, item, "EvidenceItem")),
+          attributeProvenance: (raw.attributeProvenance ?? []).map((ap) =>
+            validateOrThrow(AttributeProvenance, ap, "AttributeProvenance"),
+          ),
+        };
       },
     },
     ...(options.sourceRecords ? { sourceRecords: options.sourceRecords } : {}),

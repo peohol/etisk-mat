@@ -1,6 +1,6 @@
 // Admin: ingrediensregisteret = ingrediensene i databasen (Supabase `ingredients`). Disse beholdes
 // uavhengig av oppskrifter og slettes ALDRI automatisk når en oppskrift fjernes – arbeidet i hver
-// ingrediens er verdt å ta vare på (ADR 0082). Men admin skal kunne slette en ingrediens som ikke er
+// ingrediens er verdt å ta vare på (ADR 0085). Men admin skal kunne slette en ingrediens som ikke er
 // i bruk i NOEN oppskrift. Denne modulen regner ut hvilke lagrings-id-er (uuid) som er referert av
 // de publiserte oppskriftene, slik at en ingrediens trygt kan markeres som «ubrukt» (kan slettes).
 //

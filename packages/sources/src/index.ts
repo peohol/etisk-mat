@@ -5,7 +5,8 @@ import { SourceRecord } from "@etisk-mat/domain";
 //   dimensjons-avgrenset): Etisk Mat egne oppskrifter (`recipe`); Matvaretabellen + Fineli
 //   (`nutrition`); Poore & Nemecek 2018 + AGRIBALYSE + DeDuCE (`environment`); Veterinærinstituttets
 //   Fiskehelserapport + Animalia (`animal_welfare`); NNR 2023 + Helsedirektoratet (kostråd/
-//   referanseverdier) (`scoring_methodology`); SSB (`price`). Se APPROVED_REAL_SOURCE_IDS.
+//   referanseverdier) (`scoring_methodology`); SSB (`price`); FAO/INFOODS Density Database
+//   (`density`, tetthet/vekt-volum-omregning). Se APPROVED_REAL_SOURCE_IDS.
 // - Kassalapp (`price`) er `approved` men `allowedUse: restricted`: faktiske butikkpriser til
 //   kr/porsjon-estimat, godkjent for det IKKE-kommersielle hobbyprosjektet (gratis-tilgang); ikke for
 //   kommersiell bruk uten betalt tilgang. Krever API-nøkkel + egress-allowlist for live henting.
@@ -50,13 +51,13 @@ const rawSourceRecords = [
     reliabilityTier: "high",
     approvalStatus: "approved",
     allowedUse: "full",
-    allowedForDimensions: ["nutrition"],
+    allowedForDimensions: ["nutrition", "density"],
     retrievalMethodsAllowed: ["api"],
     updateCadence: "periodic",
     notes:
-      "Norsk matvare- og næringsdatabase med API (foods-endepunkt); krever kildeangivelse; årlige oppdateringer. Menneskelig godkjent KUN for nutrition.",
+      "Norsk matvare- og næringsdatabase med API (foods-endepunkt); krever kildeangivelse; årlige oppdateringer. Godkjent for nutrition (næringstall) og density (tetthet utledet av «1 dl = X g»-porsjonen, mapFood.ts; 1 dl = 100 ml ⇒ g/ml = X/100). Matvaretabellen er PRIMÆR tetthetskilde for norske varer; FAO/INFOODS er fallback (ADR 0082/0083). Godkjent for density av repo-eier 2026-06-15.",
     createdAt: TS,
-    updatedAt: TS,
+    updatedAt: "2026-06-15T00:00:00.000Z",
   },
   {
     id: "src-helsedir-kostrad",
@@ -238,6 +239,26 @@ const rawSourceRecords = [
       "Årlig velferds-/helsestatus for norsk husdyrhold (storfe, gris, fjørfe, egg). Grunnlag for landdyr-velferdsrubrikker i welfare@1.0.0. Verdier transkriberes manuelt med presis sitering.",
     createdAt: TS,
     updatedAt: TS,
+  },
+  {
+    id: "src-fao-infoods-density",
+    title: "FAO/INFOODS Density Database",
+    sourceType: "database",
+    publisher: "FAO/INFOODS (Charrondiere m.fl.)",
+    url: "https://www.fao.org/infoods/infoods/tables-and-databases/faoinfoods-databases/en/",
+    sourceVersion: "2.0 (2012)",
+    license:
+      "© FAO 2012, «All rights reserved» (E-ISBN 978-92-5-107346-9). IKKE en åpen/CC-lisens: ikke-kommersiell bruk tillates gratis på forespørsel, kommersiell reproduksjon kan kreve gebyr/avtale (copyright@fao.org). Numeriske TETTHETSVERDIER (g/ml) er fysiske faktaopplysninger og ikke opphavsrettsbeskyttet – de transkriberes manuelt med eksplisitt kildehenvisning til FAO, på linje med Poore & Nemecek-tallene. Godkjent av repo-eier 2026-06-15.",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["density"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "static",
+    notes:
+      "Internasjonal sammenstilling av tetthet/spesifikk vekt (g/ml) for matvarer og væsker – grunnlaget for sporbar `ml`→`g`-omregning (densityGramPerMl, ADR 0006/masselaget). Kun de tetthetsverdiene vi trenger transkriberes manuelt med presis sitering (tabell/rad/side); ingen prosa/figurer gjengis utover normal sitering, ingen API/crawling. Krever attribusjon til FAO/INFOODS der avledede masser vises. Se docs/source-policy/reviews/fao-infoods-density.md og ADR 0082.",
+    createdAt: "2026-06-15T00:00:00.000Z",
+    updatedAt: "2026-06-15T00:00:00.000Z",
   },
   {
     id: "src-mattilsynet-opendata",
@@ -425,7 +446,7 @@ const rawSourceRecords = [
 
 /**
  * Validerte kilderegister-oppføringer (domenemodell). Reelle approved-kilder dekker `recipe`,
- * `nutrition`, `environment`, `animal_welfare`, `scoring_methodology` og `price` (se
+ * `nutrition`, `environment`, `animal_welfare`, `scoring_methodology`, `price` og `density` (se
  * APPROVED_REAL_SOURCE_IDS); øvrige reelle kilder er fortsatt `candidate`.
  */
 export const sourceRecords: SourceRecord[] = rawSourceRecords.map((raw) => SourceRecord.parse(raw));
@@ -444,6 +465,7 @@ export const APPROVED_REAL_SOURCE_IDS = [
   "src-helsedir-kostrad",
   "src-ssb",
   "src-kassalapp",
+  "src-fao-infoods-density",
 ] as const;
 
 /**
@@ -509,10 +531,11 @@ export const sourceAssessments: SourceAssessment[] = [
   {
     sourceRecordId: "src-matvaretabellen",
     geographicRelevance: "Norge",
-    relevantDimensions: ["nutrition"],
+    relevantDimensions: ["nutrition", "density"],
     licenseNotes:
-      "Bruk tillatt med kildeangivelse; mellomlagring tillatt (vurdert ut fra matvaretabellen.no/api). Godkjent av repo-eier 2026-06-08.",
-    qualityNotes: "Offisiell norsk næringsdatabase; høy faglig kvalitet.",
+      "Bruk tillatt med kildeangivelse; mellomlagring tillatt (vurdert ut fra matvaretabellen.no/api). Godkjent av repo-eier 2026-06-08; utvidet til density 2026-06-15.",
+    qualityNotes:
+      "Offisiell norsk næringsdatabase; høy faglig kvalitet. Tetthet utledes entydig av «1 dl = X g»-porsjonen (mapFood.ts) – samme kilde og lisens som næringstallene.",
     caveats: [
       "API-et er ikke eksplisitt versjonert.",
       "Data oppdateres årlig.",
@@ -520,11 +543,11 @@ export const sourceAssessments: SourceAssessment[] = [
       "Snapshot/hentetidspunkt/hash må lagres ved senere import.",
       "Mapping fra Matvaretabellen-matvarer til egne Ingredient-id-er må reviewes.",
       "Næringsdata er inputdata, ikke direkte helseskår.",
-      "Godkjenningen gjelder bare nutrition.",
+      "Tetthet (density) settes KUN ved entydig «dl»-porsjon; ellers brukes FAO/INFOODS-fallback.",
     ],
     confidence: 0.9,
     reviewedBy: "Repo-eier (menneskelig review)",
-    lastReviewedAt: TS,
+    lastReviewedAt: "2026-06-15T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
     reviewDoc: "docs/source-policy/reviews/matvaretabellen.md",
   },
@@ -694,6 +717,28 @@ export const sourceAssessments: SourceAssessment[] = [
     reviewedBy: "Repo-eier (menneskelig review)",
     lastReviewedAt: "2026-06-10T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
+  },
+  {
+    sourceRecordId: "src-fao-infoods-density",
+    geographicRelevance: "Globalt (fysiske tetthetsverdier; lite geografisk avhengige)",
+    relevantDimensions: ["density"],
+    licenseNotes:
+      "© FAO 2012, «All rights reserved» (ikke CC). Ikke-kommersiell bruk gratis på forespørsel; kommersiell reproduksjon kan kreve gebyr. Numeriske tetthetsverdier er fysiske faktaopplysninger (ikke opphavsrettsbeskyttet) og gjengis manuelt MED kildehenvisning til FAO – samme faktatall-prinsipp som for Poore & Nemecek. Godkjent av repo-eier 2026-06-15.",
+    copyrightNotes:
+      "Vi gjengir IKKE rapportens tekst/figurer utover normal sitering; kun de enkelte tetthetstallene vi faktisk bruker, med presis kildeangivelse. Revurder dersom appen kommersialiseres bredt og store deler av tabellen reproduseres.",
+    qualityNotes:
+      "Autoritativ FAO/INFOODS-sammenstilling av tetthet/spesifikk vekt for et bredt utvalg matvarer og væsker; etablert referanse for enhetsomregning.",
+    caveats: [
+      "Tetthet varierer med temperatur, bearbeiding og form (hel/oppmalt/kokt) – velg riktig oppføring og noter antakelsen.",
+      "Verdier transkriberes manuelt med presis sitering (tabell, rad, side, versjon 2.0/2012) – ingen API/crawling.",
+      "Krever attribusjon til FAO/INFOODS i brukerrettet tekst der avledede masser/skårer vises.",
+      "Ikke-kommersiell lisens: re-vurder rettighetene før en eventuell bred kommersiell reproduksjon av tabellen.",
+    ],
+    confidence: 0.85,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-15T00:00:00.000Z",
+    nextReviewDueAt: "2027-06-01",
+    reviewDoc: "docs/source-policy/reviews/fao-infoods-density.md",
   },
   {
     sourceRecordId: "src-mattilsynet-opendata",

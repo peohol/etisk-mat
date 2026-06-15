@@ -11,6 +11,7 @@ export * from "./ingredient";
 export * from "./ingredientCanonicalization";
 export * from "./ingredientReviewDecision";
 export * from "./recipeAdminState";
+export * from "./recipeReviewDecision";
 export * from "./skepticReview";
 export * from "./publicationGate";
 export * from "./explanation";
