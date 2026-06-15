@@ -29,6 +29,12 @@
 
 - **Oppgi Mattilsynet som kilde** (kildeangivelse) i brukerrettet tekst der data/veiledning brukes.
 - **Kun åpne (gratis) endepunkter.** Betalte API-er utsettes (egen vurdering ved behov).
+- **Foreløpig kun manuell bruk** (`retrievalMethodsAllowed: ["manual"]`): transkribér åpent publisert
+  dyrevelferdsregelverk/-veiledning manuelt med sitering. **API-/open-data-bevis opprettes først etter
+  at det konkrete åpne endepunktets lisens er bekreftet** ved en kontrollert prøvehenting – da utvides
+  `retrievalMethodsAllowed` med `"api"`. Publiserbarhetsgaten (`assessEvidenceSourceApproval`) sjekker
+  bare `approved + full + dimensjon`, ikke retrieval-metode, så denne disiplinen holder ikke-verifiserte
+  API-data ute inntil endepunktet er bekreftet.
 
 ## Avgrensning av godkjenningen
 
