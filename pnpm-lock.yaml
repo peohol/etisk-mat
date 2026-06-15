@@ -278,6 +278,9 @@ importers:
       '@etisk-mat/domain':
         specifier: workspace:*
         version: link:../domain
+      '@etisk-mat/sources':
+        specifier: workspace:*
+        version: link:../sources
       '@etisk-mat/validation':
         specifier: workspace:*
         version: link:../validation
