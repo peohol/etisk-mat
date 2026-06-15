@@ -401,6 +401,12 @@ export function RecipeDetail({
                     Estimat
                   </Chip>
                 </div>
+                {recipe.priceRangeLowNok != null && recipe.priceRangeHighNok != null ? (
+                  <p className="em-faint" style={{ fontSize: 12.5, marginTop: 4 }}>
+                    Typisk {recipe.priceRangeLowNok}–{recipe.priceRangeHighNok} kr / porsjon
+                    (avhengig av merke-/varevalg)
+                  </p>
+                ) : null}
                 {recipe.priceBreakdown && recipe.priceBreakdown.length > 0 ? (
                   <details style={{ marginTop: 10 }}>
                     <summary
@@ -439,6 +445,17 @@ export function RecipeDetail({
                         <span>Sum per porsjon</span>
                         <span className="em-display">ca. {recipe.pricePerServingNok} kr</span>
                       </div>
+                      {recipe.priceRangeLowNok != null && recipe.priceRangeHighNok != null ? (
+                        <div
+                          className="em-faint"
+                          style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11.5 }}
+                        >
+                          <span>Typisk spenn</span>
+                          <span>
+                            {recipe.priceRangeLowNok}–{recipe.priceRangeHighNok} kr
+                          </span>
+                        </div>
+                      ) : null}
                     </div>
                   </details>
                 ) : null}

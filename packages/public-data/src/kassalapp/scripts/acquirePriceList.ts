@@ -21,7 +21,7 @@ import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { readApiToken, searchProducts, productsByEan, currentPriceNok, type KassalappProduct } from "../api";
 import { productToPricePerKg, resolveProductWeight } from "../price";
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "../ingredientMap";
-import { computePriceBand } from "../priceBand";
+import { computePriceBand, type PriceBand } from "../priceBand";
 import type { KassalappPriceSelectionRow } from "../priceList";
 
 /**
@@ -169,8 +169,15 @@ async function main(): Promise<number> {
         candidates.sort((a, b) => a.row.nokPerKg - b.row.nokPerKg);
         const best = candidates[0]!.row;
         // Typisk spenn: trimmet bånd fra sammenlignbare hverdagsvarer (ekskl. økologisk/premium).
-        await sleep(1100);
-        const band = computePriceBand(await collectBandValues(m), best.nokPerKg);
+        // Båndet er VALGFRITT – en transient feil her (f.eks. 429) skal degradere til «uten spenn»,
+        // ikke droppe det gyldige hovedtallet vi allerede har for ingrediensen.
+        let band: PriceBand | undefined;
+        try {
+          await sleep(1100);
+          band = computePriceBand(await collectBandValues(m), best.nokPerKg);
+        } catch (error) {
+          console.log(`    (spenn hoppet over for ${m.ingredientId}: ${error instanceof Error ? error.message : error})`);
+        }
         if (band) {
           best.nokPerKgLow = band.low;
           best.nokPerKgHigh = band.high;
