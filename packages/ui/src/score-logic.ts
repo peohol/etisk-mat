@@ -167,7 +167,9 @@ export function scaleColor(value: number): BandColor {
   for (let i = 0; i < SCALE_STOPS.length - 1; i++) {
     const a = SCALE_STOPS[i]!;
     const b = SCALE_STOPS[i + 1]!;
-    if (v >= a.at && v <= b.at) {
+    // Strikt øvre grense: en eksakt grenseverdi (f.eks. 50) hører til det øvre segmentet.
+    // v = 100 faller gjennom til standardverdiene (første→siste, t = 1) og treffer siste anker.
+    if (v >= a.at && v < b.at) {
       lower = a;
       upper = b;
       break;
