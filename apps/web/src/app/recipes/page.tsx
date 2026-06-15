@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { RecipesList } from "@/components/RecipesList";
-import { recipeListItems } from "@/lib/search-data";
+import { toRecipeListItem } from "@/lib/search-data";
+import { publishedRecipeViews } from "@/lib/recipe-data";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
@@ -18,8 +19,8 @@ export default async function RecipesPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
-  // Ekte brukervurderinger til kortene (snitt + antall), hentet i ett batch-kall.
-  const items = await withLiveRatings(recipeListItems);
+  // Inkluderer oppskrifter admin har godkjent i appen (ADR 0082), så de vises uten ny deploy.
+  const items = await withLiveRatings((await publishedRecipeViews()).map(toRecipeListItem));
   // Innlogget brukers serverlagrede preferanser (null → klienten bruker localStorage).
   const userPrefs = await loadPreferences();
   const isLoggedIn = userPrefs !== null;

@@ -11,6 +11,9 @@ import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 function finish(candidateId: string, status: string): never {
   revalidatePath("/admin/pipeline");
   revalidatePath(`/admin/pipeline/${candidateId}`);
+  // Forsiden er ISR-bufret (revalidate=300); de øvrige oppskriftsflatene er force-dynamic. Tøm
+  // forsidebufferen så en godkjent/forkastet oppskrift slår igjennom uten å vente på ny deploy (ADR 0082).
+  revalidatePath("/");
   redirect(`/admin/pipeline/${candidateId}?status=${status}`);
 }
 

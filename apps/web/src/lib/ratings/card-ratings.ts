@@ -6,12 +6,14 @@
 // injiserer oppsummeringen i listeelementene. Degraderer til ingen vurdering når Supabase mangler.
 
 import { getLiveRecipeRatingsBatch, type RecipeRatingSummary } from "./live-ratings";
-import { recipeViews } from "@/lib/recipe-data";
+import { publishedRecipeViews } from "@/lib/recipe-data";
 import type { RecipeListItem } from "@/components/RecipesList";
 
 /** Henter ekte vurderinger for ALLE oppskrifter i ett kall, nøklet på slug (tomt kart ved feil). */
 export async function liveRatingsBySlug(): Promise<Map<string, RecipeRatingSummary>> {
-  const recipeIdBySlug = new Map(recipeViews.map((view) => [view.slug, view.id] as const));
+  const recipeIdBySlug = new Map(
+    (await publishedRecipeViews()).map((view) => [view.slug, view.id] as const),
+  );
   const byFixtureId = await getLiveRecipeRatingsBatch([...recipeIdBySlug.values()]);
   const bySlug = new Map<string, RecipeRatingSummary>();
   for (const [slug, recipeId] of recipeIdBySlug) {

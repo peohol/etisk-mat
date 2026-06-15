@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { SearchResults } from "@/components/SearchResults";
 import {
   ingredientSearchItems,
-  recipeListItems,
   toIngredientSearchItem,
+  toRecipeListItem,
 } from "@/lib/search-data";
+import { publishedRecipeViews } from "@/lib/recipe-data";
 import { getLiveIngredients } from "@/data/live-ingredients";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
 
@@ -24,7 +25,8 @@ export default async function SearchPage({
   const { q } = await searchParams;
 
   // Ekte brukervurderinger til oppskriftskortene (snitt + antall), hentet i ett batch-kall.
-  const recipes = await withLiveRatings(recipeListItems);
+  // Inkluderer oppskrifter admin har godkjent i appen (ADR 0082).
+  const recipes = await withLiveRatings((await publishedRecipeViews()).map(toRecipeListItem));
 
   // Kildebelagte ingredienser fra databasen skal også være søkbare (som på Ingredienser-fanen).
   // Statiske ingredienser vinner ved slug-kollisjon, slik ingrediens-detaljsiden også gjør.
