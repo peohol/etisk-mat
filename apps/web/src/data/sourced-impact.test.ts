@@ -143,4 +143,15 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
     // AGRIBALYSE-økotoksisitet er med i miljøskåren → må krediteres (Etalab-attribusjon).
     expect(view!.environmentSources.some((s) => (s.title ?? "").includes("AGRIBALYSE"))).toBe(true);
   });
+
+  it("den publiserte pipeline-oppskriften viser faktabaserte nærings- og miljøtall per porsjon", () => {
+    const view = recipeViewBySlug("rod-linsegryte-med-gulrot");
+    expect(view, "mangler den publiserte oppskriften").toBeDefined();
+    // Nærings- og miljøkortene skal vise tall (ikke «mangler») når vi har kildebelagt data.
+    expect(view!.nutritionRows, "mangler næringsrader").toBeTruthy();
+    expect(view!.nutritionRows!.length).toBeGreaterThan(0);
+    expect(view!.nutritionSource?.title).toContain("Matvaretabellen");
+    expect(view!.environmentRows, "mangler miljørader").toBeTruthy();
+    expect(view!.environmentRows!.length).toBeGreaterThan(0);
+  });
 });
