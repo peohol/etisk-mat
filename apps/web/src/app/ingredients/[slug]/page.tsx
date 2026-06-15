@@ -10,6 +10,7 @@ import { ingredientPriceView } from "@/data/ingredient-price";
 import { formatNok, priceEstimateLabel } from "@/lib/format-price";
 import { publishedIngredientBySlug } from "@/data/published-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
+import { massFactProvenanceFor } from "@/data/ingredient-mass-provenance";
 import { getLiveIngredientDetail } from "@/data/live-ingredients";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
 import { FavoriteButton } from "@/components/FavoriteButton";
@@ -167,6 +168,12 @@ export default async function IngredientDetailPage({
   const evidence = corpus ? corpus.evidence : live.status === "ok" ? live.detail.evidence : [];
   const healthScore = corpus ? corpus.healthScore : live.status === "ok" ? live.detail.healthScore : null;
   const conversions = conversionsFor(ingredient);
+  // Kildestatus for masse-faktatall (tetthet/standardvekt) til «Volum og vekt»-kortet.
+  const massFactProvenance = massFactProvenanceFor(ingredient.id);
+  const densityProvenance = massFactProvenance.find((p) => p.attribute === "densityGramPerMl");
+  const pieceProvenance = massFactProvenance.find((p) => p.attribute === "gramPerPiece");
+  // Hvilket faktatall kortet faktisk viser (tetthet har forrang når begge finnes).
+  const shownMassProvenance = ingredient.densityGramPerMl ? densityProvenance : pieceProvenance;
   const usedIn = usedInRecipes(ingredient.id);
   const price = ingredientPriceView(ingredient.id);
   // Pris vises som spenn (kr/kg) som standard, med «Typisk»-hovedtallet under – samme mønster som
@@ -294,13 +301,22 @@ export default async function IngredientDetailPage({
                   </div>
                 ))}
               </div>
-              <CaveatBox icon="info">
-                {ingredient.densityGramPerMl
-                  ? `Tetthet ${String(ingredient.densityGramPerMl).replace(".", ",")} g/ml`
-                  : "Standardvekt per stk"}{" "}
-                brukes til omregning, men trenger egen kilde (attributt-provenance) før den inngår i
-                publiserte tall.
-              </CaveatBox>
+              {shownMassProvenance?.publishable ? (
+                <CaveatBox icon="sourced">
+                  {ingredient.densityGramPerMl
+                    ? `Tetthet ${String(ingredient.densityGramPerMl).replace(".", ",")} g/ml`
+                    : "Standardvekt per stk"}{" "}
+                  brukes til omregning. Kildebelagt fra {shownMassProvenance.sourceTitle}.
+                </CaveatBox>
+              ) : (
+                <CaveatBox icon="info">
+                  {ingredient.densityGramPerMl
+                    ? `Tetthet ${String(ingredient.densityGramPerMl).replace(".", ",")} g/ml`
+                    : "Standardvekt per stk"}{" "}
+                  brukes til omregning, men trenger egen kilde (attributt-provenance) før den inngår i
+                  publiserte tall.
+                </CaveatBox>
+              )}
             </Section>
           ) : null}
 
