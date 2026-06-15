@@ -33,6 +33,7 @@ export type IconName =
   | "link"
   | "missing"
   | "plus"
+  | "minus"
   | "external"
   | "leaf"
   | "flask"
@@ -175,6 +176,7 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   missing: <circle cx="12" cy="12" r="8" strokeDasharray="3 3" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
   external: (
     <g>
       <path d="M14 5h5v5" />
