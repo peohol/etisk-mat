@@ -1254,6 +1254,9 @@ a.em-card:hover {
   .emd-page {
     padding: 20px 16px 92px;
   }
+  .emd-admin-shell {
+    padding-bottom: 52px;
+  }
   .emd-pagehead {
     margin-bottom: 18px;
   }
