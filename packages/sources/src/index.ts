@@ -2,7 +2,8 @@ import { SourceRecord } from "@etisk-mat/domain";
 
 // VIKTIG: Dette er fixture-/dev-data for en admin/kildevurderingsflyt.
 // - Reelle approved-kilder etter menneskelig review (alle åpne/NLOD/CC + kommersielt trygge,
-//   dimensjons-avgrenset): Etisk Mat egne oppskrifter (`recipe`); Matvaretabellen + Fineli
+//   dimensjons-avgrenset): Etisk Mat egne oppskrifter + Wikibooks Cookbook (`recipe`);
+//   Matvaretabellen + Fineli
 //   (`nutrition`); Poore & Nemecek 2018 + AGRIBALYSE + DeDuCE (`environment`); Veterinærinstituttets
 //   Fiskehelserapport + Animalia (`animal_welfare`); NNR 2023 + Helsedirektoratet (kostråd/
 //   referanseverdier) (`scoring_methodology`); SSB (`price`); FAO/INFOODS Density Database
@@ -40,6 +41,28 @@ const rawSourceRecords = [
       "Repo-eiers egne originaloppskrifter, registrert manuelt i pipeline-innboksen. Menneskelig godkjent av repo-eier 2026-06-12 KUN for recipe (ADR 0051-gaten: approved + full + recipe). Se docs/source-policy/reviews/etisk-mat-egne-oppskrifter.md.",
     createdAt: "2026-06-12T00:00:00.000Z",
     updatedAt: "2026-06-12T00:00:00.000Z",
+  },
+  {
+    id: "src-wikibooks-cookbook",
+    title: "Wikibooks Cookbook",
+    sourceType: "other",
+    publisher: "Wikimedia Foundation / Wikibooks-bidragsytere",
+    url: "https://en.wikibooks.org/wiki/Cookbook:Table_of_Contents",
+    license:
+      "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086).",
+    reliabilityTier: "medium",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["recipe"],
+    // `api`: crawleren henter sidens wikitekst via det åpne MediaWiki-API-et (robots-vennlig,
+    // identifiserende User-Agent). `manual`: fil-innboks-håndtrykket regnes som manuell registrering
+    // av import-gaten (ADR 0053/0055), så begge kreves for at recipe-import-gaten skal slippe gjennom.
+    retrievalMethodsAllowed: ["api", "manual"],
+    updateCadence: "continuous",
+    notes:
+      "Åpent, fellesskapsdrevet kokebok-prosjekt (en.wikibooks.org/wiki/Cookbook:). Første godkjente OPPSKRIFTS-crawlekilde (ADR 0051/0086). Crawleren (@etisk-mat/recipe-crawler) henter et KURATERT, lite utvalg via MediaWiki-API-et – ingen systematisk tømming – respekterer robots.txt og rate limits, og snapshotter rå wikitekst med hash. CC BY-SA krever attribusjon + share-alike: publiserte oppskrifter oppgir «Kilde/inspirert av Wikibooks Cookbook». Se docs/source-policy/reviews/wikibooks-cookbook.md.",
+    createdAt: "2026-06-15T00:00:00.000Z",
+    updatedAt: "2026-06-15T00:00:00.000Z",
   },
   {
     id: "src-matvaretabellen",
@@ -454,6 +477,7 @@ export const sourceRecords: SourceRecord[] = rawSourceRecords.map((raw) => Sourc
 /** Reelle, menneskelig godkjente kilder (id-er). Test-only-fixtures er holdt utenfor. */
 export const APPROVED_REAL_SOURCE_IDS = [
   "src-etisk-mat-egne-oppskrifter",
+  "src-wikibooks-cookbook",
   "src-matvaretabellen",
   "src-poore-nemecek-2018",
   "src-veterinaerinstituttet-fiskehelse",
@@ -527,6 +551,28 @@ export const sourceAssessments: SourceAssessment[] = [
     lastReviewedAt: "2026-06-12T00:00:00.000Z",
     nextReviewDueAt: "2027-06-01",
     reviewDoc: "docs/source-policy/reviews/etisk-mat-egne-oppskrifter.md",
+  },
+  {
+    sourceRecordId: "src-wikibooks-cookbook",
+    geographicRelevance: "Internasjonalt (engelskspråklig; oppskrifter standardiseres til norsk)",
+    relevantDimensions: ["recipe"],
+    licenseNotes:
+      "CC BY-SA 3.0 (+ GFDL). Fri, også kommersiell, bruk med kildeangivelse og share-alike. Vi henter kun strukturerte fakta og omskriver dem; opprinnelig kilde oppgis. Godkjent av repo-eier 2026-06-15.",
+    copyrightNotes:
+      "Vi gjengir IKKE den verna prosaen/historiene/bildene – kun ingredienslinjer, trinn, tider og porsjoner (faktaopplysninger). Share-alike (BY-SA) håndteres ved tydelig kildeangivelse til Wikibooks Cookbook der oppskriften vises.",
+    qualityNotes:
+      "Fellesskapsredigert kokebok uten redaksjonell fagfellevurdering – kvaliteten varierer per oppskrift. Egnet for enkle basisoppskrifter; faktapåstander (næring/miljø/velferd) belegges uansett av fagagentene mot egne godkjente kilder, ikke av oppskriftsteksten.",
+    caveats: [
+      "Godkjenningen gjelder bare recipe-dimensjonen (oppskriftsstruktur), ikke faktatall.",
+      "Crawling skjer KUN fra et kuratert, lite utvalg via MediaWiki-API-et (ADR 0051/0086) – robots.txt + rate limits håndheves i crawler-koden.",
+      "CC BY-SA krever attribusjon + share-alike i brukerrettet visning («Kilde/inspirert av Wikibooks Cookbook»).",
+      "Engelskspråklig – ingredienser/trinn oversettes og standardiseres til norsk bokmål av pipelinen.",
+    ],
+    confidence: 0.6,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-15T00:00:00.000Z",
+    nextReviewDueAt: "2027-06-01",
+    reviewDoc: "docs/source-policy/reviews/wikibooks-cookbook.md",
   },
   {
     sourceRecordId: "src-matvaretabellen",
