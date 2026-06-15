@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { RecipeSortKey, RecipeSortDirection, Score, ScoreDimension } from "@etisk-mat/domain";
-import { EmptyState, Icon, scoreState } from "@etisk-mat/ui";
+import { EmptyState, Icon, scaleColor, scoreState } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { usePreferences } from "@/lib/preferences/usePreferences";
@@ -195,7 +195,8 @@ function MinScoreSlider({
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
         aria-label={label}
-        style={{ width: "100%", accentColor: "var(--em-accent)" }}
+        // Håndtaket følger skår-gradienten: rød ved 0, gul ved 50, grønn ved 100.
+        style={{ width: "100%", accentColor: scaleColor(value).solid }}
       />
     </div>
   );
