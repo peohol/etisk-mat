@@ -11,7 +11,7 @@ import type { PlannedWorkflow } from "./types";
  * Veiledet steg-generering (frakoblet, ADR 0027/0064).
  *
  * Gjør en oppskrifts fritekst-fremgangsmåte om til STRUKTURERTE `RecipeStep` (ADR 0026): mise en
- * place, utledet utstyr og mellomlagringsbeholdere (beholder-reglene R1–R10) og ingrediensreferanser
+ * place, utledet utstyr og mellomlagringsbeholdere (beholder-reglene R1–R11) og ingrediensreferanser
  * på posisjon. Samme frakoblede mønster som de øvrige workflowene: prompten bygges av
  * `@etisk-mat/prompts`, kjøres gjennom `runAgent` (`@etisk-mat/agents`) med en INJISERT `ModelClient`,
  * og output valideres mot `RecipeStepGenerationResult` – bundet til oppskriftens ingredienslinjer, så
@@ -72,7 +72,7 @@ export const generateGuidedStepsWorkflow: PlannedWorkflow = {
   name: "generate-guided-steps",
   description:
     "Gjør en oppskrift om til strukturerte, veiledede steg (RecipeStep[]) med utledet utstyr og " +
-    "mellomlagringsbeholdere (beholder-reglene R1–R10). Validerer mot RecipeStepGenerationResult.",
+    "mellomlagringsbeholdere (beholder-reglene R1–R11). Validerer mot RecipeStepGenerationResult.",
   run: async () => {
     throw new Error(
       "Inngest-trigger ikke koblet på. Kall generateGuidedSteps(input, client) direkte med en ModelClient " +
