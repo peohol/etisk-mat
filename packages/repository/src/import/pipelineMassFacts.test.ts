@@ -59,6 +59,31 @@ describe("persistPipelineMassFacts (in-memory)", () => {
     expect(result.phases.every((p) => p.skipped === p.total)).toBe(true);
   });
 
+  it("avviser (skriver ingenting) når et bevis mangler sourceRecordId", async () => {
+    const repos = makeRepos();
+    const base = rapsoljeMassFacts();
+    // Fjern source.sourceRecordId fra beviset (gyldig mot skjemaet, men ikke tillatt her).
+    const evidence = base.evidence.map((item) =>
+      EvidenceItem.parse({ ...item, source: { ...item.source, sourceRecordId: undefined } }),
+    );
+    const result = await persistPipelineMassFacts({ ...base, evidence }, repos);
+    expect(result.errors.some((e) => e.includes("sourceRecordId"))).toBe(true);
+    expect(await repos.evidence.list()).toHaveLength(0);
+    expect(await repos.sourceSnapshots.list()).toHaveLength(0);
+  });
+
+  it("avviser (skriver ingenting) ved en dangling sourceId på attributt-provenance", async () => {
+    const repos = makeRepos();
+    const base = rapsoljeMassFacts();
+    const attributeProvenance = base.attributeProvenance.map((ap) =>
+      AttributeProvenance.parse({ ...ap, sourceIds: ["srcm-finnes-ikke"] }),
+    );
+    const result = await persistPipelineMassFacts({ ...base, attributeProvenance }, repos);
+    expect(result.errors.some((e) => e.includes("kilde-snapshot"))).toBe(true);
+    expect(await repos.evidence.list()).toHaveLength(0);
+    expect(await repos.attributeProvenance.list()).toHaveLength(0);
+  });
+
   it("remapper id-er når mapId oppgis (UUID-lagring)", async () => {
     const repos = makeRepos();
     const mapId = (id: string): string => `uuid:${id}`;

@@ -92,9 +92,18 @@ export async function persistPipelineMassFacts(
   const errors: string[] = [];
 
   // Kilde-records seedes fra kilderegisteret (originale id-er), remappet til lagrings-id.
+  // Et masse-faktatall UTEN registrert kilde (`source.sourceRecordId`) er ikke tillatt – da ville et
+  // snapshot blitt skrevet med `source_record_id = null`, og kilde-gaten i EvidenceItem-repoet
+  // håndhever ikke godkjenning uten en kilde. «Ingen påstand uten kilde»: feil, skriv ingenting.
   const originalSourceRecordIds = new Set<string>();
   for (const item of data.evidence) {
-    if (item.source.sourceRecordId !== undefined) originalSourceRecordIds.add(item.source.sourceRecordId);
+    if (item.source.sourceRecordId === undefined) {
+      errors.push(
+        `EvidenceItem «${item.id}» mangler source.sourceRecordId; masse-faktatall må peke på en registrert kilde.`,
+      );
+      continue;
+    }
+    originalSourceRecordIds.add(item.source.sourceRecordId);
   }
   const sourceRecords: SourceRecord[] = [];
   for (const originalId of originalSourceRecordIds) {
@@ -117,13 +126,24 @@ export async function persistPipelineMassFacts(
   }
   const sourceSnapshots = [...snapshotsById.values()];
 
-  // Kryssreferanse: hver `evidenceId` på attributt-provenance må peke på et bevis i settet.
+  // Kryssreferanse: hver `evidenceId` på attributt-provenance må peke på et bevis i settet, og hver
+  // `sourceId` må peke på et kilde-snapshot som faktisk persisteres. Uten sourceId-sjekken ville en
+  // «dangling» sourceId gitt suksess in-memory, men kastet i Supabase ETTER at kilder/snapshots/bevis
+  // var skrevet – i strid med «feil → skriv ingenting»-kontrakten.
   const evidenceIds = new Set(evidence.map((item) => item.id));
+  const snapshotIds = new Set(sourceSnapshots.map((snapshot) => snapshot.id));
   for (const ap of attributeProvenance) {
     for (const evidenceId of ap.evidenceIds) {
       if (!evidenceIds.has(evidenceId)) {
         errors.push(
           `AttributeProvenance «${ap.id}» refererer EvidenceItem «${evidenceId}» som ikke er i belegget.`,
+        );
+      }
+    }
+    for (const sourceId of ap.sourceIds) {
+      if (!snapshotIds.has(sourceId)) {
+        errors.push(
+          `AttributeProvenance «${ap.id}» refererer kilde-snapshot «${sourceId}» som ikke persisteres.`,
         );
       }
     }
