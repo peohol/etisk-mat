@@ -154,7 +154,12 @@ export async function signOut(): Promise<void> {
 }
 
 /** Tabeller eid av brukeren – ryddes ved kontosletting (ingen FK til auth.users, så manuelt). */
-const USER_OWNED_TABLES = ["user_ratings", "favorites", "user_preferences"] as const;
+const USER_OWNED_TABLES = [
+  "user_ratings",
+  "favorites",
+  "user_preferences",
+  "shopping_lists",
+] as const;
 
 /**
  * Sletter brukerens konto OG alle data knyttet til den (vurderinger, favoritter, preferanser).

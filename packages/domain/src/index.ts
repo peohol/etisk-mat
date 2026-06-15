@@ -28,6 +28,7 @@ export * from "./userRating";
 export * from "./ingredientPreferences";
 export * from "./recipeMatching";
 export * from "./userAccount";
+export * from "./shoppingList";
 export * from "./recipeStep";
 export * from "./recipeStepGeneration";
 export * from "./provenance";

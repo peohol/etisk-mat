@@ -3,6 +3,7 @@ import { PantryMatcher, type PantryIngredient, type PantryRecipe } from "@/compo
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import { publishedIngredients } from "@/data/published-ingredients";
 import { loadPreferences } from "@/app/konto/preferences-actions";
+import { loadPlannedRecipeIds } from "@/lib/shopping-list/shopping-list";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 
 export const metadata: Metadata = {
@@ -48,6 +49,8 @@ export default async function HvaKanJegLagePage() {
         recipeFilters: userPrefs.recipeFilters,
       }
     : null;
+  // Rettene som allerede ligger i handlelista (kun innlogget) – for «I handlelista»-tilstand på kortene.
+  const plannedRecipeIds = isLoggedIn ? [...(await loadPlannedRecipeIds())] : [];
 
   return (
     <div className="emd-page">
@@ -59,6 +62,10 @@ export default async function HvaKanJegLagePage() {
             passer. Du kan også la oss erstatte kjøtt og fisk med vegetariske alternativer du har
             tilgjengelig. Utvalget huskes automatisk
             {isLoggedIn ? " på kontoen din (følger deg på alle enheter)" : " i denne nettleseren"}.
+            {isLoggedIn
+              ? " Trykk «Legg til i handleliste» på en rett for å samle det du mangler under Min" +
+                " handleliste på konto-siden."
+              : " Logg inn for å legge retter i handlelista di."}
           </p>
         </div>
       </div>
@@ -67,6 +74,7 @@ export default async function HvaKanJegLagePage() {
         recipes={pantryRecipes}
         isLoggedIn={isLoggedIn}
         serverInitial={serverInitial}
+        plannedRecipeIds={plannedRecipeIds}
       />
     </div>
   );
