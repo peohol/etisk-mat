@@ -17,6 +17,7 @@ import type { NutritionRow, SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { pipelineEnvironmentEvidenceByIngredientId } from "@/data/sourced-impact";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { aggregateRecipePriceRange } from "@/lib/price-range";
 
 /** Gjør om kildemetadata til en attribusjons-SourceLike for miljødimensjonen. */
 function toEnvironmentSourceLike(meta: {
@@ -97,6 +98,10 @@ export interface RecipeView {
   servings: number;
   totalTimeMinutes?: number;
   pricePerServingNok?: number;
+  /** Typisk kr/porsjon-spenn (lav), aggregert fra ingrediensenes bånd. Kun når et bånd finnes. */
+  priceRangeLowNok?: number;
+  /** Typisk kr/porsjon-spenn (høy). */
+  priceRangeHighNok?: number;
   /** True hvis ALLE masse-løste ingredienser hadde prisbevis (ellers er kr/porsjon en delsum). */
   priceComplete?: boolean;
   /** Forklarbar per-ingrediens-oppdeling av kr/porsjon-estimatet (med produkt/butikk-proveniens). */
@@ -272,6 +277,19 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
         allowedForDimensions: ["price"],
       }
     : null;
+  // Typisk kr/porsjon-spenn: summen av ingrediensenes lav-/høy-bånd, skalert fra hovedtall-bidragene.
+  const priceRange = hasPrice
+    ? aggregateRecipePriceRange(
+        priceResult.lineItems.map((li) => ({ nokPerKg: li.nokPerKg, costPerServingNok: li.costPerServingNok })),
+        priceResult.lineItems.map((li) => {
+          const sel = kassalappSelectionByIngredientId.get(li.ingredientId);
+          return { nokPerKgLow: sel?.nokPerKgLow, nokPerKgHigh: sel?.nokPerKgHigh };
+        }),
+      )
+    : undefined;
+  const round1 = (n: number) => Math.round(n * 10) / 10;
+  const priceRangeLowNok = priceRange?.hasBand ? round1(priceRange.lowNok) : undefined;
+  const priceRangeHighNok = priceRange?.hasBand ? round1(priceRange.highNok) : undefined;
   // Forklarbar oppdeling: høyest bidrag først, med produkt/butikk-proveniens fra Kassalapp-valget.
   const priceBreakdown: RecipePriceLineView[] | undefined = hasPrice
     ? priceResult.lineItems
@@ -323,6 +341,8 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     servings: recipe.servings,
     totalTimeMinutes: recipe.totalTimeMinutes,
     pricePerServingNok,
+    priceRangeLowNok,
+    priceRangeHighNok,
     priceComplete: hasPrice ? priceResult.price?.complete : undefined,
     priceBreakdown,
     tags: recipe.tags,

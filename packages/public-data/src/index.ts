@@ -30,6 +30,7 @@ export {
 
 // Kassalapp – pris (nøkkel-gated; faktisk butikkpris → NOK/kg-prisbevis)
 export * from "./kassalapp/price";
+export * from "./kassalapp/priceBand";
 export * from "./kassalapp/evidence";
 export * from "./kassalapp/priceList";
 export { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "./kassalapp/ingredientMap";

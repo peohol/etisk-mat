@@ -6,6 +6,7 @@ import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, Score } from "@etisk-mat/domain";
 import { CaveatBox, Chip, ConfidenceMeter, EmptyInline, Icon, ScoreRow } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
+import { ingredientPriceView } from "@/data/ingredient-price";
 import { publishedIngredientBySlug } from "@/data/published-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { getLiveIngredientDetail } from "@/data/live-ingredients";
@@ -40,6 +41,20 @@ function formatValue(unit: string, value: number): string {
 function fmtQty(value: number): string {
   const rounded = Math.round(value * 10) / 10;
   return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)).replace(".", ",");
+}
+
+/** Kroner med norsk desimaltegn, uten unødvendige nuller (f.eks. 27,5 / 109 / 7,9). */
+function fmtKr(value: number): string {
+  return (Math.round(value * 100) / 100).toLocaleString("nb-NO", { maximumFractionDigits: 2 });
+}
+
+/** dd.mm.åååå fra et ISO-tidsstempel (for «Sist sjekket»). */
+function fmtDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const dd = String(date.getUTCDate()).padStart(2, "0");
+  const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
+  return `${dd}.${mm}.${date.getUTCFullYear()}`;
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -157,6 +172,7 @@ export default async function IngredientDetailPage({
   const healthScore = corpus ? corpus.healthScore : live.status === "ok" ? live.detail.healthScore : null;
   const conversions = conversionsFor(ingredient);
   const usedIn = usedInRecipes(ingredient.id);
+  const price = ingredientPriceView(ingredient.id);
   // Favorittknapp kun for innlogget bruker (null ellers).
   const favorite = await getFavoriteButtonState("ingredient", slug);
 
@@ -238,6 +254,32 @@ export default async function IngredientDetailPage({
         </div>
 
         <aside className="emd-detail__rail">
+          {price ? (
+            <Section title="Pris">
+              <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
+                <span className="em-display" style={{ fontSize: 24 }}>
+                  {fmtKr(price.nokPerKg)} kr
+                </span>
+                <span className="em-faint" style={{ fontSize: 12 }}>/ kg</span>
+              </div>
+              {price.nokPerKgLow != null && price.nokPerKgHigh != null ? (
+                <p className="em-faint" style={{ fontSize: 12.5, marginTop: 4 }}>
+                  Typisk {fmtKr(price.nokPerKgLow)}–{fmtKr(price.nokPerKgHigh)} kr/kg
+                  {price.bandSampleSize ? ` (${price.bandSampleSize} varer)` : ""}
+                </p>
+              ) : null}
+              <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
+                Sist sjekket {fmtDate(price.retrievedAt)} · Kilde: Kassalapp
+                {price.productName ? ` · ${price.productName}${price.store ? ` (${price.store})` : ""}` : ""}
+              </p>
+              <CaveatBox icon="info">
+                Faktatall (ikke en prisskår). Hovedtallet er en representativ hverdagsvare; «typisk»
+                viser hvor mye kiloprisen varierer mellom merker/varer. Økologiske og premium-varer er
+                holdt utenfor. Varierer med butikk og sesong.
+              </CaveatBox>
+            </Section>
+          ) : null}
+
           {conversions.length > 0 ? (
             <Section title="Volum og vekt">
               <div className="em-nutri">

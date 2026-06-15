@@ -22,8 +22,14 @@ export const KassalappPriceSelectionRow = z.object({
   productName: z.string().min(1),
   /** Butikken prisen ble observert i. */
   store: z.string().nullable().optional(),
-  /** Pris per kilo i NOK (faktatall). */
+  /** Pris per kilo i NOK (faktatall) – HOVEDTALLET (det kuraterte, representative produktet). */
   nokPerKg: z.number().positive(),
+  /** Nedre «typisk» kr/kg (trimmet bånd fra sammenlignbare hverdagsvarer, ekskl. økologisk/premium). */
+  nokPerKgLow: z.number().positive().optional(),
+  /** Øvre «typisk» kr/kg. */
+  nokPerKgHigh: z.number().positive().optional(),
+  /** Antall sammenlignbare varer båndet bygger på. */
+  bandSampleSize: z.number().int().nonnegative().optional(),
   currency: z.literal("NOK"),
   /** Pakkeprisen (NOK) prisen ble regnet fra. */
   sourcePrice: z.number().nullable().optional(),

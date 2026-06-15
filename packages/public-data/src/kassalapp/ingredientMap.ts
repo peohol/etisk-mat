@@ -24,6 +24,11 @@ export interface KassalappIngredientMapping {
   search: string;
   /** Delstreng (lowercase) navnet må inneholde i fallback-søket, for å unngå sammensatte treff. */
   match: string;
+  /**
+   * Delstrenger (lowercase) som skal EKSKLUDERES fra «typisk spenn»-grunnlaget for denne ingrediensen
+   * (utover den globale økologisk/premium-lista), f.eks. former som ikke hører til. Sjelden nødvendig.
+   */
+  exclude?: string[];
   /** Kort begrunnelse for valget (representativt råvare-/basisprodukt). */
   note: string;
 }
