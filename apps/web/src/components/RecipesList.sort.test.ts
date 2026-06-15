@@ -16,8 +16,6 @@ function item(partial: Partial<RecipeListItem>): RecipeListItem {
     scores: [],
     dietChips: [],
     healthValue: null,
-    healthKind: "unscored",
-    hasNutrition: false,
     searchText: "",
     ...partial,
   };

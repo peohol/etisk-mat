@@ -118,6 +118,12 @@ export class SupabaseUserRatingRepository implements Repository<UserRating> {
     return rows.map((row) => fromUserRatingRow(row));
   }
 
+  /** Alle vurderinger for flere oppskrifter i ett kall (for kort-aggregater i lister). */
+  async listForRecipes(recipeIds: string[]): Promise<UserRating[]> {
+    const rows = await this.store.selectByRecipes(recipeIds);
+    return rows.map((row) => fromUserRatingRow(row));
+  }
+
   /** Brukerstatistikk (snitt, antall, fordeling) for én oppskrift – deduplisert per bruker. */
   async statsForRecipe(recipeId: string): Promise<RecipeRatingStats> {
     return userRatingStats(recipeId, await this.listForRecipe(recipeId));

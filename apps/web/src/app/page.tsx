@@ -3,6 +3,10 @@ import { BandLegend, Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import { recipeCardMeta, recipeViews } from "@/lib/recipe-data";
+import { liveRatingsBySlug } from "@/lib/ratings/card-ratings";
+
+// Hent ekte brukervurderinger til kortene, men behold statisk forside med jevnlig ISR-oppdatering.
+export const revalidate = 300;
 
 const READING: { icon: IconName; t: string; d: string }[] = [
   {
@@ -22,8 +26,9 @@ const READING: { icon: IconName; t: string; d: string }[] = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
   const featured = recipeViews.slice(0, 3);
+  const ratingsBySlug = await liveRatingsBySlug();
   return (
     <div className="emd-page">
       <section className="emd-hero">
@@ -102,7 +107,7 @@ export default function HomePage() {
               description={recipe.description}
               meta={recipeCardMeta(recipe)}
               chips={recipe.dietChips}
-              rating={recipe.rating}
+              rating={ratingsBySlug.get(recipe.slug)}
               scores={recipe.scores}
             />
           ))}

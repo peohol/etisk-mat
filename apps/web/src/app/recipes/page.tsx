@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { RecipesList } from "@/components/RecipesList";
 import { recipeListItems } from "@/lib/search-data";
+import { withLiveRatings } from "@/lib/ratings/card-ratings";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 
@@ -17,6 +18,8 @@ export default async function RecipesPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
+  // Ekte brukervurderinger til kortene (snitt + antall), hentet i ett batch-kall.
+  const items = await withLiveRatings(recipeListItems);
   // Innlogget brukers serverlagrede preferanser (null → klienten bruker localStorage).
   const userPrefs = await loadPreferences();
   const isLoggedIn = userPrefs !== null;
@@ -29,7 +32,7 @@ export default async function RecipesPage({
     : null;
   return (
     <RecipesList
-      items={recipeListItems}
+      items={items}
       initialQuery={q ?? ""}
       isLoggedIn={isLoggedIn}
       serverInitial={serverInitial}
