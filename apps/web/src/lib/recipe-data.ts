@@ -170,6 +170,8 @@ function buildEnvironmentRows(environment: RecipeEnvironmentPerServing): BuiltRo
 export interface IngredientContribution {
   ingredientId: string;
   name: string;
+  /** Linjens kanoniske masse (gram) ved oppskriftens base (for visning i prisoppdelingen). */
+  grams?: number;
   /** Base-bidrag per nærings-/energienhet (gram, hele oppskriften). */
   nutrients: Partial<Record<NutrientUnit | EnergyUnit, number>>;
   /** Base-bidrag per miljøindikator (indikatorens enhet, hele oppskriften). */
@@ -202,6 +204,7 @@ function buildIngredientContributions(
     const mass = resolveIngredientMassGrams(line, ingredient);
     if (!mass.ok || mass.grams === undefined) return contribution;
     const grams = mass.grams;
+    contribution.grams = grams;
     for (const unit of [...ENERGY_UNITS, ...NUTRIENT_UNITS]) {
       const value = findNutrientValue(evidence, line.ingredientId, unit);
       if (value !== undefined) contribution.nutrients[unit] = (grams / 100) * value;
