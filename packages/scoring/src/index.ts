@@ -61,7 +61,12 @@ export type {
 
 
 // Faktabaserte per-porsjon-næringsmengder (ingen Score, ingen normalisering). Se ADR 0021.
-export { estimateRecipeNutrientsPerServing } from "./recipeNutrients";
+export {
+  estimateRecipeNutrientsPerServing,
+  findNutrientValue,
+  NUTRIENT_UNITS,
+  ENERGY_UNITS,
+} from "./recipeNutrients";
 export type {
   RecipeNutrientsInput,
   RecipeNutrientsPerServing,
@@ -72,7 +77,11 @@ export type {
 } from "./recipeNutrients";
 
 // Faktabaserte per-porsjon-miljømengder (ingen Score, ingen normalisering). Speiler recipeNutrients.
-export { estimateRecipeEnvironmentPerServing } from "./recipeEnvironment";
+export {
+  estimateRecipeEnvironmentPerServing,
+  findEnvironmentPerGram,
+  ENVIRONMENT_UNITS,
+} from "./recipeEnvironment";
 export type {
   RecipeEnvironmentInput,
   RecipeEnvironmentPerServing,
@@ -81,7 +90,7 @@ export type {
 } from "./recipeEnvironment";
 
 // Faktabasert kostnad per porsjon (ingen Score, ingen normalisering). Speiler recipeNutrients.
-export { estimateRecipePricePerServing } from "./recipePrice";
+export { estimateRecipePricePerServing, findPricePerGram } from "./recipePrice";
 export type {
   RecipePriceInput,
   RecipePricePerServing,
