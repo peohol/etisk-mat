@@ -3,6 +3,10 @@
 Kildebelagt tetthetslag (vekt↔volum) bygget på **FAO/INFOODS Density Database Version 2.0 (2012)**.
 Gjør en oppskriftslinje i `ml` om til sporbar masse i gram (`densityGramPerMl`), med kilde.
 
+> **Prioritet (ADR 0082/0083):** Matvaretabellen er **primær** tetthetskilde for norske varer den
+> dekker (tetthet fra «1 dl = X g»-porsjonen, `mapFood.ts`). Denne FAO-pakken er **fallback** for
+> varer/former Matvaretabellen ikke dekker.
+
 ## Hva pakken inneholder
 
 - `src/fixtures/fao-infoods-density.json` – et committet, **hashet** snapshot (matvarenavn → tetthet

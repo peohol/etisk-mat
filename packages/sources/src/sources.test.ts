@@ -107,14 +107,15 @@ describe("admin-data er konsistent med domenemodellen", () => {
     }
   });
 
-  it("Matvaretabellen er approved + full for nutrition (menneskelig beslutning), med protokoll", () => {
+  it("Matvaretabellen er approved + full for nutrition og density (menneskelig beslutning), med protokoll", () => {
     const matvare = rec("src-matvaretabellen");
     expect(matvare.approvalStatus).toBe("approved");
     expect(matvare.allowedUse).toBe("full");
-    expect(matvare.allowedForDimensions).toEqual(["nutrition"]);
+    expect(matvare.allowedForDimensions).toEqual(["nutrition", "density"]);
     expect(isApprovedForFullUse(matvare)).toBe(true);
-    // Publiserbar for nutrition, men ikke for feil dimensjon.
+    // Publiserbar for nutrition og density (primær tetthetskilde), men ikke for feil dimensjon.
     expect(publishable("src-matvaretabellen", "nutrition")).toBe(true);
+    expect(publishable("src-matvaretabellen", "density")).toBe(true);
     expect(publishable("src-matvaretabellen", "environment")).toBe(false);
     const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-matvaretabellen");
     expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/matvaretabellen.md");

@@ -51,13 +51,13 @@ const rawSourceRecords = [
     reliabilityTier: "high",
     approvalStatus: "approved",
     allowedUse: "full",
-    allowedForDimensions: ["nutrition"],
+    allowedForDimensions: ["nutrition", "density"],
     retrievalMethodsAllowed: ["api"],
     updateCadence: "periodic",
     notes:
-      "Norsk matvare- og næringsdatabase med API (foods-endepunkt); krever kildeangivelse; årlige oppdateringer. Menneskelig godkjent KUN for nutrition.",
+      "Norsk matvare- og næringsdatabase med API (foods-endepunkt); krever kildeangivelse; årlige oppdateringer. Godkjent for nutrition (næringstall) og density (tetthet utledet av «1 dl = X g»-porsjonen, mapFood.ts; 1 dl = 100 ml ⇒ g/ml = X/100). Matvaretabellen er PRIMÆR tetthetskilde for norske varer; FAO/INFOODS er fallback (ADR 0082/0083). Godkjent for density av repo-eier 2026-06-15.",
     createdAt: TS,
-    updatedAt: TS,
+    updatedAt: "2026-06-15T00:00:00.000Z",
   },
   {
     id: "src-helsedir-kostrad",
@@ -531,10 +531,11 @@ export const sourceAssessments: SourceAssessment[] = [
   {
     sourceRecordId: "src-matvaretabellen",
     geographicRelevance: "Norge",
-    relevantDimensions: ["nutrition"],
+    relevantDimensions: ["nutrition", "density"],
     licenseNotes:
-      "Bruk tillatt med kildeangivelse; mellomlagring tillatt (vurdert ut fra matvaretabellen.no/api). Godkjent av repo-eier 2026-06-08.",
-    qualityNotes: "Offisiell norsk næringsdatabase; høy faglig kvalitet.",
+      "Bruk tillatt med kildeangivelse; mellomlagring tillatt (vurdert ut fra matvaretabellen.no/api). Godkjent av repo-eier 2026-06-08; utvidet til density 2026-06-15.",
+    qualityNotes:
+      "Offisiell norsk næringsdatabase; høy faglig kvalitet. Tetthet utledes entydig av «1 dl = X g»-porsjonen (mapFood.ts) – samme kilde og lisens som næringstallene.",
     caveats: [
       "API-et er ikke eksplisitt versjonert.",
       "Data oppdateres årlig.",
@@ -542,11 +543,11 @@ export const sourceAssessments: SourceAssessment[] = [
       "Snapshot/hentetidspunkt/hash må lagres ved senere import.",
       "Mapping fra Matvaretabellen-matvarer til egne Ingredient-id-er må reviewes.",
       "Næringsdata er inputdata, ikke direkte helseskår.",
-      "Godkjenningen gjelder bare nutrition.",
+      "Tetthet (density) settes KUN ved entydig «dl»-porsjon; ellers brukes FAO/INFOODS-fallback.",
     ],
     confidence: 0.9,
     reviewedBy: "Repo-eier (menneskelig review)",
-    lastReviewedAt: TS,
+    lastReviewedAt: "2026-06-15T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
     reviewDoc: "docs/source-policy/reviews/matvaretabellen.md",
   },

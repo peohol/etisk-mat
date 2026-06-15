@@ -5,7 +5,8 @@
 // dev/test-prosjekt (se `packages/repository/src/import/exampleRecipesSeed.ts`). Når ekte,
 // kildebelagt innhold tar over, kan pakken fjernes i sin helhet.
 //
-// Kun validerte domeneobjekter fra `@etisk-mat/domain` – ingen lagring, ingen nettverkskall.
+// Kun validerte domeneobjekter fra `@etisk-mat/domain` – ingen lagring, ingen nettverkskall. Unntak:
+// kildebelagte tettheter (`sourcedDensities`) bygges fra FAO/INFOODS-laget i `@etisk-mat/density`.
 
 export {
   exampleIngredients,
@@ -15,3 +16,9 @@ export {
 } from "./ingredients";
 export { exampleRecipes } from "./recipes";
 export { sourcedDemoRecipe } from "./sourcedDemoRecipe";
+export {
+  exampleSourcedDensities,
+  densityForIngredient,
+  exampleDensityEvidence,
+  exampleDensityAttributeProvenance,
+} from "./sourcedDensities";

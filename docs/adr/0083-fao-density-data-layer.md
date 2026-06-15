@@ -36,12 +36,20 @@ seksjoner med ulik verdi) kaster og ber om en mer spesifikk beskrivelse.
 `EvidenceValueUnit` får `g_per_ml` (basis `absolute`), slik at et tetthetsbevis er fullt strukturert
 i stedet for å bruke `unknown` + fritekst.
 
+## Kildeprioritet: Matvaretabellen primær, FAO fallback (repo-eier 2026-06-15)
+
+Matvaretabellen oppgir alt tetthet via «1 dl = X g»-porsjonen (utledet i `mapFood.ts`) og er en
+norsk, allerede godkjent kilde. Den er derfor **primær** tetthetskilde for varer den dekker;
+Matvaretabellen er nå godkjent også for `density` (se review-doc + `src-matvaretabellen`). FAO/INFOODS
+(`@etisk-mat/density`) er **fallback** for varer/former Matvaretabellen ikke dekker (rene væsker,
+internasjonale varer, eller uten «dl»-porsjon). Eksempel: rapsolje belegges fra Matvaretabellen
+(1 dl = 90 g ⇒ 0,90 g/ml), ikke FAO.
+
 ## Konsekvenser
 
 - Tetthetsverdier er nå et committet, kildebelagt datasett (638 rader) med en builder som gjør dem
   publiserbare gjennom masse-/kildegaten (verifisert ende-til-ende i `density.test.ts` mot den ekte
-  registeroppføringen).
+  registeroppføringen) – tilgjengelig som **fallback** etter Matvaretabellen.
 - Ingen nettverk/runtime-avhengighet; snapshotet regenereres deterministisk fra CSV-en.
-- Selve **ingrediens→FAO-rad-mappingen** (hvilke av våre ingredienser som får hvilken rad) gjøres
-  gradvis der det trengs (volum-/`ml`-målte varer), på samme måte som miljø-mappingen (ADR 0074).
-  Eksempel-ingrediensene er fortsatt `isExampleData` og rewires ved behov.
+- Selve **ingrediens→kilde-mappingen** (hvilke ingredienser som får tetthet/standardvekt) gjøres der
+  ingredienser opprettes (Matvaretabellen-import + pipelinen), med FAO som fallback.
