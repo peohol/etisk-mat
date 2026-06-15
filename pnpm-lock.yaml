@@ -225,6 +225,9 @@ importers:
 
   packages/matvaretabellen:
     dependencies:
+      '@etisk-mat/density':
+        specifier: workspace:*
+        version: link:../density
       '@etisk-mat/domain':
         specifier: workspace:*
         version: link:../domain

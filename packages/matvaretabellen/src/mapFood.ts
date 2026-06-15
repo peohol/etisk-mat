@@ -341,7 +341,7 @@ export interface RowImport {
 }
 
 /** Ett utledet masse-faktatall fra en porsjon, med nok kontekst til å bygge AttributeProvenance. */
-interface DerivedMassFact {
+export interface DerivedMassFact {
   field: "densityGramPerMl" | "gramPerPiece";
   value: number;
   /** Fritekst-enhet for AttributeProvenance (g/ml, g/stk). */
@@ -360,7 +360,7 @@ interface DerivedMassFact {
  *     `portionName === "stk"` hindrer at en skje-/glassvekt feilaktig blir gram-per-stykk.
  * Begge er kildebelagte (Matvaretabellen), men settes bare ved entydig grunnlag.
  */
-function resolvePortionMassFacts(portions: SnapshotRow["portions"]): DerivedMassFact[] {
+export function resolvePortionMassFacts(portions: SnapshotRow["portions"]): DerivedMassFact[] {
   if (!portions || portions.length === 0) return [];
   const facts: DerivedMassFact[] = [];
 

@@ -641,6 +641,54 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     expect(workRecipe.ingredients[0]?.ingredientId).toBe("ing-rode-linser");
   });
 
+  it("canonicalize: create_new får kildebelagt masse-faktatall fra start (Matvaretabellen)", async () => {
+    const testIo = io();
+    await putInbox("linsegryte.json", INBOX_ITEM);
+    await handleStart("linsegryte.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    await putResponse(candidateId, "extract", VALID_EXTRACT);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+    await putResponse(candidateId, "standardize", VALID_RECIPE);
+    await handleSubmit(candidateId, "standardize", baseDir, testIo);
+    await putResponse(candidateId, "dedup", UNIQUE_DECISION);
+    await handleSubmit(candidateId, "dedup", baseDir, testIo);
+
+    // Det FORESLÅTTE navnet styrer det deterministiske masse-faktatall-oppslaget (Matvaretabellen
+    // primær). «Rapsolje» har «1 dl = 90 g» ⇒ tetthet 0,90 g/ml.
+    await putResponse(candidateId, "canonicalize", {
+      decisions: [
+        {
+          recipeIngredientId: "ing-rode-linser",
+          decision: "create_new",
+          proposedNameNb: "Rapsolje",
+          categories: ["fett_olje"],
+          mergeConfidence: 0.9,
+          mergeReason: "Ny råvare.",
+          reviewFlags: [],
+        },
+      ],
+    });
+    const result = await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+    expect(result.ok).toBe(true);
+
+    // Verdien er satt på utkastet fra start.
+    const draft = JSON.parse(
+      await readFile(path.join(baseDir, "ingredients", "ing-rode-linser.json"), "utf8"),
+    ) as { densityGramPerMl?: number };
+    expect(draft.densityGramPerMl).toBe(0.9);
+
+    // Belegget (bevis + attributt-provenance) er persistert og peker på Matvaretabellen.
+    const massFacts = JSON.parse(
+      await readFile(path.join(baseDir, "mass-facts", "ing-rode-linser.json"), "utf8"),
+    ) as {
+      evidence: { source: { sourceRecordId?: string } }[];
+      attributeProvenance: { attribute: string; value?: number }[];
+    };
+    const densityAttr = massFacts.attributeProvenance.find((a) => a.attribute === "densityGramPerMl");
+    expect(densityAttr?.value).toBe(0.9);
+    expect(massFacts.evidence[0]?.source.sourceRecordId).toBe("src-matvaretabellen");
+  });
+
   it("canonicalize: deterministiske låser stopper ukjente referanser og kandidat-id-er", async () => {
     const testIo = io();
     await putInbox("linsegryte.json", INBOX_ITEM);
