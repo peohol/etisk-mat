@@ -1,0 +1,170 @@
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { beforeEach, describe, expect, it } from "vitest";
+import { RecipeReviewDecision } from "@etisk-mat/domain";
+import { handleApplyRecipeReviews, type RecipeReviewDecisionsPort } from "./applyRecipeReviewsCli";
+
+const TS = "2026-06-15T00:00:00.000Z";
+
+function fakePort(decisions: RecipeReviewDecision[]): RecipeReviewDecisionsPort {
+  return { list: async () => decisions };
+}
+
+let baseDir: string;
+
+beforeEach(async () => {
+  baseDir = await mkdtemp(path.join(tmpdir(), "apply-recipe-reviews-"));
+});
+
+async function writeJson(rel: string, value: unknown): Promise<void> {
+  const file = path.join(baseDir, rel);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+}
+
+const CANDIDATE_ID = "11111111-1111-4111-8111-111111111111";
+
+const CANDIDATE = {
+  id: CANDIDATE_ID,
+  status: "needs_review",
+  sourceRecordId: "src-etisk-mat-egne-oppskrifter",
+  sourceUrl: "https://www.etiskmat.no/egne-oppskrifter/lasagne",
+  fingerprint: "url:etiskmat.no/egne-oppskrifter/lasagne",
+  recipeId: "recipe-lasagne",
+  sourceTitle: "Lasagne",
+  provenanceRunIds: [],
+  discoveredAt: TS,
+  statusChangedAt: TS,
+};
+
+const IMPORTED_RECIPE = {
+  recipe: {
+    id: "recipe-lasagne",
+    title: "Lasagne",
+    slug: "lasagne",
+    servings: 4,
+    ingredients: [
+      { ingredientId: "ing-mvt-lok", displayQuantity: 1, displayUnit: "stk", canonicalQuantity: 75, canonicalUnit: "g" },
+    ],
+    steps: ["Stek løken."],
+    source: { id: "srcmeta-1", sourceType: "manual_entry", title: "Lasagne", retrievedAt: TS },
+    status: "draft",
+    isExampleData: false,
+    createdAt: TS,
+    updatedAt: TS,
+  },
+  sourceIngredientLines: ["1 løk"],
+  candidateId: CANDIDATE_ID,
+};
+
+const SCORES = {
+  candidateId: CANDIDATE_ID,
+  scores: [
+    {
+      subjectType: "recipe",
+      subjectId: "recipe-lasagne",
+      dimension: "health",
+      basis: "per_100g",
+      value: 63.4,
+      confidence: 0.22,
+      formulaVersion: "health-recipe@1.0.0",
+      dataVersion: "health-recipe-profile@1.0.0",
+      computedAt: TS,
+      explanation: { summary: "Helse.", factors: [], evidenceIds: [], caveats: [] },
+    },
+  ],
+};
+
+function reviewDecision(d: "approved" | "rejected"): RecipeReviewDecision {
+  return RecipeReviewDecision.parse({
+    id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    candidateId: CANDIDATE_ID,
+    decision: d,
+    createdAt: TS,
+    updatedAt: TS,
+  });
+}
+
+async function readRecipeFile(): Promise<{ recipe: { status: string; scores: unknown[] }; sourceIngredientLines: string[] }> {
+  return JSON.parse(await readFile(path.join(baseDir, "recipes", "recipe-lasagne.json"), "utf8"));
+}
+
+async function readCandidateStatus(): Promise<string> {
+  const raw = JSON.parse(await readFile(path.join(baseDir, "candidates", `${CANDIDATE_ID}.json`), "utf8"));
+  return raw.status as string;
+}
+
+describe("handleApplyRecipeReviews", () => {
+  it("approved: publiserer oppskriften (status + skårer) og avanserer kandidaten", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
+    await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
+
+    const result = await handleApplyRecipeReviews(baseDir, {
+      decisions: fakePort([reviewDecision("approved")]),
+      now: () => new Date(TS),
+    });
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("Publisert: 1");
+
+    const saved = await readRecipeFile();
+    expect(saved.recipe.status).toBe("published");
+    expect(saved.recipe.scores).toHaveLength(1);
+    expect(saved.sourceIngredientLines).toEqual(["1 løk"]); // kilde-linjene bevart
+    expect(await readCandidateStatus()).toBe("published");
+  });
+
+  it("rejected: forkaster kandidaten og arkiverer den", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
+
+    const result = await handleApplyRecipeReviews(baseDir, {
+      decisions: fakePort([reviewDecision("rejected")]),
+      now: () => new Date(TS),
+    });
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("Forkastet: 1");
+    expect(await readCandidateStatus()).toBe("rejected");
+    const saved = await readRecipeFile();
+    expect(saved.recipe.status).toBe("draft"); // oppskriftsfila røres ikke ved forkasting
+  });
+
+  it("--dry-run endrer ingenting", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
+    await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
+
+    const result = await handleApplyRecipeReviews(baseDir, {
+      dryRun: true,
+      decisions: fakePort([reviewDecision("approved")]),
+    });
+    expect(result.message).toContain("TØRRKJØRING");
+    expect((await readRecipeFile()).recipe.status).toBe("draft");
+    expect(await readCandidateStatus()).toBe("needs_review");
+  });
+
+  it("idempotent: en allerede publisert kandidat hoppes over", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, { ...CANDIDATE, status: "published" });
+    await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
+
+    const result = await handleApplyRecipeReviews(baseDir, {
+      decisions: fakePort([reviewDecision("approved")]),
+      now: () => new Date(TS),
+    });
+    expect(result.message).toContain("Publisert: 0");
+    expect(result.message).toContain("Hoppet over");
+  });
+
+  it("feil ved henting av beslutninger gir en tydelig melding (ikke krasj)", async () => {
+    const result = await handleApplyRecipeReviews(baseDir, {
+      decisions: {
+        list: async () => {
+          throw new Error("mangler nøkkel");
+        },
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("Kunne ikke hente review-beslutninger");
+  });
+});

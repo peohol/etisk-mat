@@ -63,8 +63,25 @@ reviewkøen: `available: false` når køen mangler).
 ## Konsekvenser
 
 - Admin kan nå faktisk vurdere en oppskrift fra appen, ikke bare se at den venter.
-- Beslutningen er **registrering av en verdikt**, ikke selve effektueringen: en senere pipeline-
-  kjøring leser beslutningen og flytter kandidaten i statusmaskinen (`needs_review → reviewed →
-  published`, eller `→ rejected`) og baker en publisert oppskrift inn (ADR 0070/0071). Denne
-  worker-integrasjonen er IKKE en del av denne ADR-en og spores i `TODO.md`.
+- Beslutningen er **registrering av en verdikt**; selve effektueringen skjer i et eget pipeline-steg.
+
+### Effektuering: `pnpm pipeline apply-recipe-reviews`
+
+En CLI-/Routine-kjørbar kommando (`apps/worker/src/pipeline/applyRecipeReviewsCli.ts`) leser
+beslutningene fra Supabase og REALISERER dem på fil-køen, deterministisk og idempotent:
+
+- `approved` → kandidaten avanseres `needs_review → reviewed → published`, og oppskriftsutkastet får
+  status `published` med skårene påført (nøyaktig som auto-publiseringen i review-steget,
+  `runReviewStep`). Deretter baker `pnpm --filter @etisk-mat/web sync:recipes` oppskriften inn i
+  web-bunten (ADR 0070/0071), og en commit + deploy gjør den synlig.
+- `rejected` → kandidaten avanseres `needs_review → rejected` og arkiveres som `RejectedCandidate`
+  (`reason: manual`), så kilden ikke vurderes på nytt.
+- Den rene planleggeren (`planRecipeReviewApplication`) er enhetstestet; kandidater som ikke står til
+  vurdering (allerede anvendt/ukjent) hoppes over, så kjøringen er trygg å gjenta. Beslutningsradene
+  beholdes som revisjonsspor (kandidat-id-ene er tilfeldige UUID-er, ingen gjenbruksfare slik som
+  ingrediensenes deterministiske `ing-<slug>`).
+
+GJENSTÅR: admin-auth; å trigge `apply-recipe-reviews` + `sync:recipes` automatisk (Routine) i stedet
+for manuelt; redigering av ferdige oppskrifter fra admin-flaten.
+
 - Konsistent med ADR 0062/0066: filer = innboks/arbeidsbenk, Supabase = fasit.

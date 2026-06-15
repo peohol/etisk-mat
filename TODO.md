@@ -140,9 +140,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       oppskriften, og tar avgjørelsen Godkjenn/Forkast (+ notat, «Angre»). Domenemodell
       `RecipeReviewDecision` (én per kandidat) + `SupabaseRecipeReviewDecisionRepository` (upsert på
       `candidate_id`), tabell `recipe_review_decisions`. Rene hjelpere enhetstestet; degraderer pent uten
-      Supabase. GJENSTÅR: admin-auth; en «apply»-jobb i workeren som realiserer beslutningen i
-      statusmaskinen (`needs_review → reviewed → published`/`→ rejected`) og baker publisert oppskrift inn;
-      redigering av ferdige oppskrifter (ingredienser/utstyr/steg).
+      Supabase. Effektueres av `pnpm pipeline apply-recipe-reviews` (godkjent → `needs_review → reviewed →
+      published` med skårene påført; avvist → `rejected` + arkiv), deretter `pnpm --filter @etisk-mat/web
+      sync:recipes` for å bake oppskriften inn. GJENSTÅR: admin-auth; trigge apply + sync automatisk
+      (Routine) i stedet for manuelt; redigering av ferdige oppskrifter (ingredienser/utstyr/steg).
 - [x] **Supabase-admin, byggekloss 2 – review-kø-UI (ADR 0066):** `/admin/ingredients` (dynamisk) lar
       admin godkjenne som ny / slå sammen (nedtrekk gruppert etter kategori over hele korpuset) /
       avvise hvert ventende ingrediens-utkast, med «Angre». Server actions
