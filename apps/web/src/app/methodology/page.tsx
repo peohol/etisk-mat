@@ -57,8 +57,6 @@ const SOURCE_DESCRIPTIONS_NB: Record<string, string> = {
     "Fransk åpen database med miljøtall (livsløpsanalyser) for tusenvis av matvarer. Brukes til miljøtall der vi mangler andre kilder.",
   "src-ssb":
     "Norsk offisiell statistikk, blant annet om matpriser og prisutvikling. Aktuell for prisanslagene.",
-  "src-mattilsynet-dyrevelferd":
-    "Mattilsynets regelverk, tilsyn og veiledning om dyrevelferd i Norge.",
   "src-poore-nemecek-2018":
     "En stor vitenskapelig studie publisert i tidsskriftet Science, som samler miljøtall for matproduksjon fra rundt 38 000 gårder verden over. Hovedkilde for miljøvurderingen.",
   "src-veterinaerinstituttet-fiskehelse":
@@ -66,7 +64,7 @@ const SOURCE_DESCRIPTIONS_NB: Record<string, string> = {
   "src-animalia-kjottets-tilstand":
     "Kjøtt- og eggbransjens årlige statusrapport om norsk husdyrhold (storfe, gris, fjørfe og egg). Brukes i dyrevelferdsvurderingen av landdyr – med faglig skjønn, siden den er utgitt av næringen selv.",
   "src-mattilsynet-opendata":
-    "Mattilsynets åpne datasett og API-er, blant annet fra tilsyn. Vurderes som fremtidig kilde for dyrevelferd.",
+    "Mattilsynets åpne datasett og API-er, samt regelverk og veiledning om dyrevelferd. Grunnlag for dyrevelferdsvurderingen av landdyr, sammen med Animalia.",
   "src-deduce-deforestation":
     "Et åpent forskningsdatasett som kobler varer som soya, kaffe, kakao og storfe til avskoging i produksjonslandene. Brukes som varsel om avskogingsrisiko i miljøvurderingen.",
   "src-fineli":
@@ -78,7 +76,7 @@ const SOURCE_DESCRIPTIONS_NB: Record<string, string> = {
   "src-mattilsynet-pesticid":
     "Norsk offentlig overvåking av rester av plantevernmidler i mat. Aktuell for miljøvurderingen.",
   "src-gbd-ihme":
-    "En global helsestudie som tallfester sammenhengen mellom kosthold og sykdom. Brukes kun som faglig referanse for metoden – ikke som tallkilde (lisensen tillater ikke kommersiell bruk).",
+    "En global helsestudie som tallfester sammenhengen mellom kosthold og sykdom (kosteksponering 1990–2021). Faglig grunnlag for helsevurderingsmetoden. Lisensen tillater bare ikke-kommersiell bruk, så den må revurderes hvis prosjektet en dag blir kommersielt.",
   "src-phyfoodcomp":
     "FAO-database om hvor godt kroppen tar opp jern og sink fra ulik mat. Brukes kun som faglig referanse for metoden.",
 };

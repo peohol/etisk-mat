@@ -70,9 +70,9 @@ describe("kilde-fixtures validerer mot domeneskjemaet", () => {
 
 describe("publiserbarhetsgaten på kilde-fixtures", () => {
   it("candidate-kilde gir ikke publishable (heller ikke for sin egen dimensjon)", () => {
-    // src-klima-kostrad er fortsatt candidate (miljøveiledning) – blokkeres uansett dimensjon.
-    expect(publishable("src-klima-kostrad")).toBe(false);
-    expect(publishable("src-klima-kostrad", "environment")).toBe(false);
+    // src-openfoodfacts er fortsatt candidate – blokkeres uansett dimensjon.
+    expect(publishable("src-openfoodfacts")).toBe(false);
+    expect(publishable("src-openfoodfacts", "nutrition")).toBe(false);
   });
 
   it("restricted-kilde gir ikke publishable for full bruk", () => {
@@ -153,9 +153,33 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(publishable("src-animalia-kjottets-tilstand", "nutrition")).toBe(false);
   });
 
-  it("Mattilsynet åpne data er fortsatt candidate (ikke publiserbar) til endepunkt/lisens er bekreftet", () => {
-    expect(rec("src-mattilsynet-opendata").approvalStatus).toBe("candidate");
-    expect(publishable("src-mattilsynet-opendata", "animal_welfare")).toBe(false);
+  it("Mattilsynet (åpne data + dyrevelferd, sammenslått) er approved + full for animal_welfare", () => {
+    const m = rec("src-mattilsynet-opendata");
+    expect(m.approvalStatus).toBe("approved");
+    expect(m.allowedUse).toBe("full");
+    expect(m.allowedForDimensions).toEqual(["animal_welfare"]);
+    expect(m.license).toBeDefined();
+    expect(publishable("src-mattilsynet-opendata", "animal_welfare")).toBe(true);
+    expect(publishable("src-mattilsynet-opendata", "nutrition")).toBe(false);
+    // Den gamle frittstående «Mattilsynet – Dyrevelferd»-kilden er slått sammen inn i denne.
+    expect(sourceRecords.find((r) => r.id === "src-mattilsynet-dyrevelferd")).toBeUndefined();
+    expect(sourceAssessments.find((a) => a.sourceRecordId === "src-mattilsynet-dyrevelferd")).toBeUndefined();
+    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-mattilsynet-opendata");
+    expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/mattilsynet.md");
+    expect(assessment?.whyNotApproved).toBeUndefined();
+  });
+
+  it("Helsedir/Miljødir klima-kostråd er approved + full for environment", () => {
+    const klima = rec("src-klima-kostrad");
+    expect(klima.approvalStatus).toBe("approved");
+    expect(klima.allowedUse).toBe("full");
+    expect(klima.allowedForDimensions).toEqual(["environment"]);
+    expect(klima.license).toBeDefined();
+    expect(publishable("src-klima-kostrad", "environment")).toBe(true);
+    expect(publishable("src-klima-kostrad", "nutrition")).toBe(false);
+    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-klima-kostrad");
+    expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/klima-kostrad.md");
+    expect(assessment?.whyNotApproved).toBeUndefined();
   });
 
   it("nye åpne kilder er publiserbare for sin dimensjon (AGRIBALYSE/DeDuCE/Fineli/NNR)", () => {
@@ -192,16 +216,18 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(assessment?.whyNotApproved).toBeUndefined();
   });
 
-  it("Kassalapp er approved for price, men allowedUse=restricted (ikke-kommersiell) – ikke publiserbar for full bruk", () => {
+  it("Kassalapp er approved + full for price (ikke-kommersielt prosjekt)", () => {
     const k = rec("src-kassalapp");
     expect(k.approvalStatus).toBe("approved");
-    expect(k.allowedUse).toBe("restricted");
+    expect(k.allowedUse).toBe("full");
     expect(k.allowedForDimensions).toEqual(["price"]);
     expect(k.license).toBeDefined();
-    // approved → står på den eksplisitte, menneskelig besluttede listen ...
+    expect(isApprovedForFullUse(k)).toBe(true);
+    // approved → står på den eksplisitte, menneskelig besluttede listen.
     expect([...APPROVED_REAL_SOURCE_IDS]).toContain("src-kassalapp");
-    // ... men restricted bruk: ikke publiserbar for full/kommersiell gjenbruk (gratis-tilgang).
-    expect(publishable("src-kassalapp", "price")).toBe(false);
+    // Publiserbar for price (det ikke-kommersielle prosjektet), men ikke for feil dimensjon.
+    expect(publishable("src-kassalapp", "price")).toBe(true);
+    expect(publishable("src-kassalapp", "nutrition")).toBe(false);
     const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-kassalapp");
     expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/kassalapp.md");
   });
@@ -222,10 +248,23 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(assessment?.whyNotApproved).toBeUndefined();
   });
 
-  it("ikke-kommersielle kilder (GBD/PhyFoodComp) er restricted og ikke publiserbare", () => {
-    for (const id of ["src-gbd-ihme", "src-phyfoodcomp"]) {
-      expect(rec(id).approvalStatus).toBe("restricted");
-      expect(publishable(id, "scoring_methodology")).toBe(false);
-    }
+  it("GBD/IHME er approved + full for scoring_methodology (ikke-kommersielt prosjekt)", () => {
+    const gbd = rec("src-gbd-ihme");
+    expect(gbd.approvalStatus).toBe("approved");
+    expect(gbd.allowedUse).toBe("full");
+    expect(gbd.allowedForDimensions).toEqual(["scoring_methodology"]);
+    expect(gbd.license).toBeDefined();
+    expect(isApprovedForFullUse(gbd)).toBe(true);
+    expect([...APPROVED_REAL_SOURCE_IDS]).toContain("src-gbd-ihme");
+    expect(publishable("src-gbd-ihme", "scoring_methodology")).toBe(true);
+    expect(publishable("src-gbd-ihme", "nutrition")).toBe(false);
+    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-gbd-ihme");
+    expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/gbd-ihme.md");
+    expect(assessment?.whyNotApproved).toBeUndefined();
+  });
+
+  it("PhyFoodComp er fortsatt restricted (ikke-kommersiell) og ikke publiserbar", () => {
+    expect(rec("src-phyfoodcomp").approvalStatus).toBe("restricted");
+    expect(publishable("src-phyfoodcomp", "scoring_methodology")).toBe(false);
   });
 });

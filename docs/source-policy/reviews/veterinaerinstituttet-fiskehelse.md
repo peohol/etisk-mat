@@ -40,8 +40,8 @@ Gjelder **bare `animal_welfare`**. Ikke godkjent for andre dimensjoner.
   velferdskriterier (`wq_*`-bevis i `[0,100]`) før de mater scoring – en egen, dokumentert
   mappemetodikk.
 - Verdier legges inn **manuelt** med sitering – ingen API/crawling i v1.
-- Komplementeres senere av Mattilsynets åpne tilsynsdata (egen, ikke ennå godkjent kilde –
-  `src-mattilsynet-opendata`).
+- Komplementeres senere av Mattilsynets åpne tilsynsdata (egen, godkjent kilde –
+  `src-mattilsynet-opendata`, `approved + full` for `animal_welfare`; ingen live henting i v1).
 
 ## wq_*-avbildning via vedtatt rubrikk (welfare-rubric@0.1.0)
 
