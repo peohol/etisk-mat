@@ -1,13 +1,17 @@
 // Kildestatus for en ingrediens' masse-faktatall (densityGramPerMl / gramPerPiece) til «Volum og
-// vekt»-kortet. Matvaretabellen-importen produserer alt AttributeProvenance + EvidenceItem for disse
-// (mapFood.ts: tetthet fra «1 dl = X g», standardvekt fra ekte «stk»-porsjon). Kortet skal vise at
-// verdien er KILDEBELAGT når den er det – ikke en generisk «trenger egen kilde»-advarsel uansett.
+// vekt»-kortet. Kortet skal vise at verdien er KILDEBELAGT når den er det – ikke en generisk
+// «trenger egen kilde»-advarsel uansett.
 //
-// Avgrensning: dekker katalog-/Matvaretabellen-ingredienser. Live (Supabase) AttributeProvenance og
-// pipeline-utkast belegges der de opprettes; mangler belegg, faller kortet tilbake på advarselen.
+// To kilder, i prioritert rekkefølge:
+//   1. Katalog-provenance: Matvaretabellen-importen produserer AttributeProvenance + EvidenceItem
+//      for sine ingredienser (mapFood.ts). Eksakt oppslag på ingrediens-id.
+//   2. Re-utledning: for ingredienser UTEN katalog-provenance (pipeline-utkast, live-rader) utledes
+//      kilden DETERMINISTISK på nytt fra navnet via `resolveIngredientMassFacts` (Matvaretabellen
+//      primær, FAO fallback, ADR 0084) – men kun når den re-utledede verdien STEMMER med verdien
+//      ingrediensen faktisk viser (ingen feilattribuering).
 
-import type { AttributeProvenance, EvidenceItem } from "@etisk-mat/domain";
-import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import type { AttributeProvenance, EvidenceItem, Ingredient } from "@etisk-mat/domain";
+import { matvaretabellenImport, resolveIngredientMassFacts } from "@etisk-mat/matvaretabellen";
 import { findSourceRecord } from "@etisk-mat/sources";
 
 type MassAttribute = "densityGramPerMl" | "gramPerPiece";
@@ -21,21 +25,39 @@ export interface MassFactProvenance {
   publishable: boolean;
 }
 
-const evidenceById = new Map(
+const TS = "2026-01-01T00:00:00.000Z"; // kun til builder-kall; ingenting persisteres her
+
+const catalogEvidenceById = new Map(
   (matvaretabellenImport.evidence as EvidenceItem[]).map((item) => [item.id, item] as const),
 );
 
-const provenanceByIngredient = new Map<string, AttributeProvenance[]>();
+const catalogProvenanceByIngredient = new Map<string, AttributeProvenance[]>();
 for (const ap of matvaretabellenImport.attributeProvenance as AttributeProvenance[]) {
   if (ap.subjectType !== "ingredient" || !ap.subjectId) continue;
   if (ap.attribute !== "densityGramPerMl" && ap.attribute !== "gramPerPiece") continue;
-  const list = provenanceByIngredient.get(ap.subjectId) ?? [];
+  const list = catalogProvenanceByIngredient.get(ap.subjectId) ?? [];
   list.push(ap);
-  provenanceByIngredient.set(ap.subjectId, list);
+  catalogProvenanceByIngredient.set(ap.subjectId, list);
 }
 
-/** Kilde-id-en bak et masse-bevis (via attributtets `evidenceIds`). */
-function backingSourceRecordId(ap: AttributeProvenance): string | undefined {
+/** Er kilden godkjent for å reprodusere verdien? `densityGramPerMl` krever `density`-dimensjonen. */
+function publishableFor(attribute: MassAttribute, sourceRecordId: string | undefined): {
+  publishable: boolean;
+  sourceTitle: string;
+} {
+  const record = sourceRecordId !== undefined ? findSourceRecord(sourceRecordId) : undefined;
+  if (record === undefined) return { publishable: false, sourceTitle: "ukjent kilde" };
+  const approved = record.approvalStatus === "approved" && record.allowedUse === "full";
+  const publishable =
+    approved && (attribute !== "densityGramPerMl" || record.allowedForDimensions.includes("density"));
+  return { publishable, sourceTitle: record.title };
+}
+
+/** Kilde-id-en bak et masse-bevis (via attributtets `evidenceIds`), gitt et bevis-oppslag. */
+function backingSourceRecordId(
+  ap: AttributeProvenance,
+  evidenceById: ReadonlyMap<string, EvidenceItem>,
+): string | undefined {
   for (const evidenceId of ap.evidenceIds) {
     const sourceRecordId = evidenceById.get(evidenceId)?.source.sourceRecordId;
     if (sourceRecordId !== undefined) return sourceRecordId;
@@ -43,30 +65,50 @@ function backingSourceRecordId(ap: AttributeProvenance): string | undefined {
   return undefined;
 }
 
-/**
- * Er kilden bak `ap` godkjent for å reprodusere verdien? `densityGramPerMl` krever en kilde godkjent
- * for `density`-dimensjonen (jf. masse-/kildegaten, ADR 0082); `gramPerPiece` har ingen ren
- * `SourceDimension` og krever bare `approved + full`.
- */
-function isPublishable(ap: AttributeProvenance, sourceRecordId: string | undefined): boolean {
-  if (sourceRecordId === undefined) return false;
-  const record = findSourceRecord(sourceRecordId);
-  if (record === undefined) return false;
-  if (record.approvalStatus !== "approved" || record.allowedUse !== "full") return false;
-  if (ap.attribute === "densityGramPerMl") return record.allowedForDimensions.includes("density");
-  return true;
+/** Katalog-provenance (Matvaretabellen-importen) for en ingrediens-id. */
+function fromCatalog(ingredientId: string): MassFactProvenance[] {
+  const provenance = catalogProvenanceByIngredient.get(ingredientId) ?? [];
+  return provenance.map((ap) => {
+    const { publishable, sourceTitle } = publishableFor(
+      ap.attribute as MassAttribute,
+      backingSourceRecordId(ap, catalogEvidenceById),
+    );
+    return { attribute: ap.attribute as MassAttribute, sourceTitle, publishable };
+  });
 }
 
-/** Masse-faktatallenes kildestatus for en katalog-ingrediens (tom liste når ingen er belagt). */
-export function massFactProvenanceFor(ingredientId: string): MassFactProvenance[] {
-  const provenance = provenanceByIngredient.get(ingredientId) ?? [];
-  return provenance.map((ap) => {
-    const sourceRecordId = backingSourceRecordId(ap);
-    const record = sourceRecordId !== undefined ? findSourceRecord(sourceRecordId) : undefined;
-    return {
-      attribute: ap.attribute as MassAttribute,
-      sourceTitle: record?.title ?? "ukjent kilde",
-      publishable: isPublishable(ap, sourceRecordId),
-    };
-  });
+/** Relativ/absolutt toleranse for at en re-utledet verdi «stemmer» med den viste. */
+function valuesMatch(a: number, b: number): boolean {
+  return Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b));
+}
+
+/** Re-utled kilden fra navnet (pipeline-utkast/live) – kun når verdien stemmer med den viste. */
+function fromResolver(ingredient: Ingredient): MassFactProvenance[] {
+  const resolved = resolveIngredientMassFacts(ingredient.id, ingredient.canonicalName, TS);
+  if (resolved === undefined) return [];
+  const evidenceById = new Map(resolved.evidence.map((item) => [item.id, item] as const));
+  const result: MassFactProvenance[] = [];
+  for (const ap of resolved.attributeProvenance) {
+    const attribute = ap.attribute as MassAttribute;
+    const shown = attribute === "densityGramPerMl" ? ingredient.densityGramPerMl : ingredient.gramPerPiece;
+    // Bare attributter der den re-utledede verdien faktisk er den ingrediensen viser.
+    if (shown === undefined || ap.value === undefined || !valuesMatch(ap.value, shown)) continue;
+    const { publishable, sourceTitle } = publishableFor(
+      attribute,
+      backingSourceRecordId(ap, evidenceById),
+    );
+    result.push({ attribute, sourceTitle, publishable });
+  }
+  return result;
+}
+
+/**
+ * Masse-faktatallenes kildestatus for en ingrediens. Katalog-provenance (Matvaretabellen-importen)
+ * har forrang; ellers re-utledes kilden deterministisk fra navnet (verdi-verifisert). Tom liste når
+ * ingen kilde dekker verdien.
+ */
+export function massFactProvenanceFor(ingredient: Ingredient): MassFactProvenance[] {
+  const catalog = fromCatalog(ingredient.id);
+  if (catalog.length > 0) return catalog;
+  return fromResolver(ingredient);
 }
