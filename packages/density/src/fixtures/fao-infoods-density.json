@@ -1,0 +1,3406 @@
+{
+  "_meta": {
+    "description": "FAO/INFOODS Density Database Version 2.0 (2012): matvare -> tetthet (g/ml) og/eller spesifikk vekt. Numeriske faktatall gjengitt med kildehenvisning (ADR 0082). Kontrollert, kildebelagt snapshot fra den repo-eier-konverterte CSV-en.",
+    "sourceRecordId": "src-fao-infoods-density",
+    "sourceFile": "sources/food_density_table.csv",
+    "originalSource": "sources/FAO INFOODS Density Database Version 2.0 (2012).pdf",
+    "version": "2.0 (2012)",
+    "eIsbn": "978-92-5-107346-9",
+    "license": "© FAO 2012, ikke-kommersiell. Numeriske tetthetsverdier er fysiske fakta og gjengis med kildehenvisning til FAO/INFOODS.",
+    "extractedBy": "packages/density/scripts/extract-density.py",
+    "rowCount": 638,
+    "contentHash": "sha256:c81c123dabddca22907ed371215b3d8938593131dc720638a53ec6583d75af4b"
+  },
+  "rows": [
+    {
+      "foodName": "Apple juice, canned or bottled, unsweetened, with added ascorbic acid",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.04,
+      "specificGravity": 1.05
+    },
+    {
+      "foodName": "Apple juice, canned or bottled, unsweetened, without added ascorbic acid",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.04,
+      "specificGravity": 1.05
+    },
+    {
+      "foodName": "Beverages, fruit juice drink, reduced sugar, with vitamin E added",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.04,
+      "specificGravity": 1.05
+    },
+    {
+      "foodName": "Carbonated beverage, tonic water",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.02,
+      "specificGravity": 1.02
+    },
+    {
+      "foodName": "Cranberry juice cocktail, bottled",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.05,
+      "specificGravity": 1.05
+    },
+    {
+      "foodName": "Cranberry-apple juice drink, bottled",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.06,
+      "specificGravity": 1.07
+    },
+    {
+      "foodName": "Fruit drinks, low calories, undiluted",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "specificGravityRange": [
+        1.01,
+        1.03
+      ]
+    },
+    {
+      "foodName": "Fruit drinks, undiluted",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "specificGravityRange": [
+        1.09,
+        1.12
+      ]
+    },
+    {
+      "foodName": "Fruit juice",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.06
+    },
+    {
+      "foodName": "Fruit juice drinks",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "specificGravity": 1.04
+    },
+    {
+      "foodName": "Fruit juice drinks, ready to drink",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "specificGravityRange": [
+        1.03,
+        1.04
+      ]
+    },
+    {
+      "foodName": "Grape juice",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.054
+    },
+    {
+      "foodName": "Grape juice, canned or bottled, unsweetened, with added ascorbic acid",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.06,
+      "specificGravity": 1.07
+    },
+    {
+      "foodName": "Grape juice, canned or bottled, unsweetened, without added ascorbic acid",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.06,
+      "specificGravity": 1.07
+    },
+    {
+      "foodName": "Guanabana nectar, canned",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.02,
+      "specificGravity": 1.02
+    },
+    {
+      "foodName": "Guava nectar, canned",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.02,
+      "specificGravity": 1.02
+    },
+    {
+      "foodName": "Ice, crushed",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityRange": [
+        0.56,
+        0.72
+      ]
+    },
+    {
+      "foodName": "Juice, apple and grape blend, with added ascorbic acid",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.05,
+      "specificGravity": 1.05
+    },
+    {
+      "foodName": "Juice, apple, grape and pear blend, with added ascorbic acid and calcium",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.05,
+      "specificGravity": 1.05
+    },
+    {
+      "foodName": "Lemonade, frozen concentrate, pink",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.24,
+      "specificGravity": 1.24
+    },
+    {
+      "foodName": "Lemonade, frozen concentrate, white",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.17,
+      "specificGravity": 1.17
+    },
+    {
+      "foodName": "Lime juice cordial, undiluted",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "specificGravity": 1.102
+    },
+    {
+      "foodName": "Mango nectar, canned",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.0,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Meal supplement drink, NESTLE, SUPLIGEN, canned, peanut flavor",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.04,
+      "specificGravity": 1.04
+    },
+    {
+      "foodName": "Orange juice",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.038
+    },
+    {
+      "foodName": "Orange juice with calcium",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.038
+    },
+    {
+      "foodName": "Orange juice, canned, unsweetened",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.04,
+      "specificGravity": 1.05
+    },
+    {
+      "foodName": "Orange soda (sweetened with sugar)",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.029
+    },
+    {
+      "foodName": "QUAKER OATS, PROPEL Fitness Water, fruit- flavored, non-carbonated",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.0,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Soft drinks, cola type",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "specificGravity": 1.04
+    },
+    {
+      "foodName": "Soft drinks, diet soda",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 0.988
+    },
+    {
+      "foodName": "Soft drinks, lemonade type",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "specificGravity": 1.02
+    },
+    {
+      "foodName": "Soft drinks, lucozade type",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "specificGravity": 1.07
+    },
+    {
+      "foodName": "Soy drink",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.08
+    },
+    {
+      "foodName": "Soya + milk + sugar",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.05
+    },
+    {
+      "foodName": "Soya + sugar",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.05
+    },
+    {
+      "foodName": "Sports drink, COCA-COLA, POWERADE, lemon- lime flavored, ready-to-drink",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.03,
+      "specificGravity": 1.03
+    },
+    {
+      "foodName": "Sports drink, PEPSICO QUAKER GATORADE, GATORADE, original, fruit-flavored, ready-to- drink",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.03,
+      "specificGravity": 1.03
+    },
+    {
+      "foodName": "Tamarind nectar, canned",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 1.01,
+      "specificGravity": 1.01
+    },
+    {
+      "foodName": "Water",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Water, ice, 0 °C",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 0.916
+    },
+    {
+      "foodName": "Water, ice, 4 °C",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 0.999
+    },
+    {
+      "foodName": "Water, liquid, 20 °C",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityGramPerMl": 0.998
+    },
+    {
+      "foodName": "Water, mineralwater",
+      "category": "Beverages, non-alcoholic (including soft drinks and juices)",
+      "densityRange": [
+        1.035,
+        1.04
+      ]
+    },
+    {
+      "foodName": "Coffee, brewed",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 1.0
+    },
+    {
+      "foodName": "Coffee, expresso",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 1.0
+    },
+    {
+      "foodName": "Coffee, green (beans)",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityRange": [
+        0.59,
+        0.62
+      ],
+      "specificGravityRange": [
+        0.59,
+        0.62
+      ]
+    },
+    {
+      "foodName": "Coffee, powder (nescafé)",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 0.25
+    },
+    {
+      "foodName": "Coffee, roasted (beans)",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityRange": [
+        0.35,
+        0.38
+      ],
+      "specificGravityRange": [
+        0.35,
+        0.38
+      ]
+    },
+    {
+      "foodName": "Miso, broth, ready to drink",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 1.06
+    },
+    {
+      "foodName": "Powder, chocolate drinking powder",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityRange": [
+        0.5,
+        0.55
+      ]
+    },
+    {
+      "foodName": "Powders",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityRange": [
+        0.2,
+        0.25
+      ]
+    },
+    {
+      "foodName": "Tea, black (tea leaves)",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 0.48
+    },
+    {
+      "foodName": "Tea, herbal, Ciakimora (leaves + water)",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 1.0
+    },
+    {
+      "foodName": "Tea, herbal, Ciakimora leaves",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 0.23
+    },
+    {
+      "foodName": "Tea, flakes",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 0.38
+    },
+    {
+      "foodName": "Tea, powdered",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 0.43
+    },
+    {
+      "foodName": "Tea, liquid",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 1.0
+    },
+    {
+      "foodName": "Tea, only (tea leaves + water)",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 1.0
+    },
+    {
+      "foodName": "Tea, ready-to-drink, ARIZONA iced tea, with lemon flavor",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 1.03,
+      "specificGravity": 1.04
+    },
+    {
+      "foodName": "Tea, ready-to-drink, LIPTON BRISK iced tea, with lemon flavor",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 1.03,
+      "specificGravity": 1.03
+    },
+    {
+      "foodName": "Tea, ready-to-drink, NESTLE, COOL NESTEA ice tea lemon flavor",
+      "category": "Tea, cacao, coffee and drinking powders",
+      "densityGramPerMl": 1.03,
+      "specificGravity": 1.04
+    },
+    {
+      "foodName": "Beer, lager",
+      "category": "Beer",
+      "specificGravity": 1.005
+    },
+    {
+      "foodName": "Beer, light",
+      "category": "Beer",
+      "densityGramPerMl": 1.0,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Beer, light, BUD LIGHT",
+      "category": "Beer",
+      "densityGramPerMl": 1.0,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Beer, light, BUDWEISER SELECT",
+      "category": "Beer",
+      "densityGramPerMl": 1.0,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Beer, light, MICHELOB ULTRA",
+      "category": "Beer",
+      "densityGramPerMl": 1.0,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Beer, local (non specific)",
+      "category": "Beer",
+      "densityGramPerMl": 0.96
+    },
+    {
+      "foodName": "Beer, pale ale",
+      "category": "Beer",
+      "specificGravity": 1.003
+    },
+    {
+      "foodName": "Beer, pilsner",
+      "category": "Beer",
+      "densityGramPerMl": 1.007
+    },
+    {
+      "foodName": "Beer, pilsner, 4 °C",
+      "category": "Beer",
+      "densityGramPerMl": 1.008
+    },
+    {
+      "foodName": "Beer, regular, all",
+      "category": "Beer",
+      "densityGramPerMl": 1.01,
+      "specificGravity": 1.01
+    },
+    {
+      "foodName": "Beer, regular, BUDWEISER",
+      "category": "Beer",
+      "densityGramPerMl": 1.0,
+      "specificGravity": 1.01
+    },
+    {
+      "foodName": "Beer, stout, bottled",
+      "category": "Beer",
+      "specificGravity": 1.014
+    },
+    {
+      "foodName": "Beer, stout, extra",
+      "category": "Beer",
+      "specificGravity": 1.002
+    },
+    {
+      "foodName": "Beer, strong ale",
+      "category": "Beer",
+      "specificGravity": 1.018
+    },
+    {
+      "foodName": "Beer, type bitter or brown ale",
+      "category": "Beer",
+      "specificGravity": 1.008
+    },
+    {
+      "foodName": "Beer, type draught",
+      "category": "Beer",
+      "specificGravity": 1.004
+    },
+    {
+      "foodName": "Beer, type Keg",
+      "category": "Beer",
+      "specificGravity": 1.001
+    },
+    {
+      "foodName": "Beer, type mild, draught",
+      "category": "Beer",
+      "specificGravity": 1.009
+    },
+    {
+      "foodName": "Beer, commercial (white cap etc.)",
+      "category": "Beer",
+      "densityGramPerMl": 0.97
+    },
+    {
+      "foodName": "Alcohol, ethyl",
+      "category": "Spirits and liqueurs",
+      "densityGramPerMl": 0.789
+    },
+    {
+      "foodName": "Amaretto",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.1
+    },
+    {
+      "foodName": "Amaretto di Saranno",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.08
+    },
+    {
+      "foodName": "Anisette",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.175
+    },
+    {
+      "foodName": "Apricot brandy",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.06
+    },
+    {
+      "foodName": "Apricot liquor",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.09
+    },
+    {
+      "foodName": "Bailey's irish cream",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.05
+    },
+    {
+      "foodName": "Benedictine",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.04
+    },
+    {
+      "foodName": "Benedictine D.O.M.",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.07
+    },
+    {
+      "foodName": "Blackberry brandy",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.06
+    },
+    {
+      "foodName": "Blackberry liquor",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.1
+    },
+    {
+      "foodName": "Blue curacao",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.11
+    },
+    {
+      "foodName": "Brandy",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.04
+    },
+    {
+      "foodName": "Campari",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.06
+    },
+    {
+      "foodName": "Cherry brandy",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.06
+    },
+    {
+      "foodName": "Cherry liqueur",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.12
+    },
+    {
+      "foodName": "Coffee liquor",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.13
+    },
+    {
+      "foodName": "Cointreau",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.04
+    },
+    {
+      "foodName": "Crème de almond",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.16
+    },
+    {
+      "foodName": "Crème de banana",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.14
+    },
+    {
+      "foodName": "Crème de cacao",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.14
+    },
+    {
+      "foodName": "Creme de cassis",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.18
+    },
+    {
+      "foodName": "Crème de noyaux",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.165
+    },
+    {
+      "foodName": "Drambuie",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.08
+    },
+    {
+      "foodName": "Frangelico",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.08
+    },
+    {
+      "foodName": "Galliano",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.11
+    },
+    {
+      "foodName": "Green chartreuse",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.01
+    },
+    {
+      "foodName": "Green crème de menthe",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.12
+    },
+    {
+      "foodName": "Kummel",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.04
+    },
+    {
+      "foodName": "Liqueur",
+      "category": "Spirits and liqueurs",
+      "densityRange": [
+        1.03,
+        1.15
+      ]
+    },
+    {
+      "foodName": "Liqueur, type advocaat",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.093
+    },
+    {
+      "foodName": "Liqueur, type cherry brandy",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.093
+    },
+    {
+      "foodName": "Liqueur, type curacao",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.052
+    },
+    {
+      "foodName": "Midori melon liquor",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.05
+    },
+    {
+      "foodName": "Orange curacao",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.08
+    },
+    {
+      "foodName": "Parfrait d'amour",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.13
+    },
+    {
+      "foodName": "Peach brandy",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.06
+    },
+    {
+      "foodName": "Peach liqueur",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.04
+    },
+    {
+      "foodName": "Peppermint schnapps",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.04
+    },
+    {
+      "foodName": "Port",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.026
+    },
+    {
+      "foodName": "Rock and Rye",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.05
+    },
+    {
+      "foodName": "Sherry, dry",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 0.988
+    },
+    {
+      "foodName": "Sherry, medium",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 0.998
+    },
+    {
+      "foodName": "Sherry, sweet",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.009
+    },
+    {
+      "foodName": "Sloe gin",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.04
+    },
+    {
+      "foodName": "Southern comfort",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 0.97
+    },
+    {
+      "foodName": "Spirits, 40% alcohol",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 0.95
+    },
+    {
+      "foodName": "Spirits, 45% alcohol (whiskey)",
+      "category": "Spirits and liqueurs",
+      "densityGramPerMl": 0.939
+    },
+    {
+      "foodName": "Spirits, 70% alcohol",
+      "category": "Spirits and liqueurs",
+      "densityGramPerMl": 0.885
+    },
+    {
+      "foodName": "Spirits, 75% alcohol",
+      "category": "Spirits and liqueurs",
+      "densityGramPerMl": 0.873
+    },
+    {
+      "foodName": "Strawberry liqueur",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.12
+    },
+    {
+      "foodName": "Tia Maria",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.09
+    },
+    {
+      "foodName": "Triple sec",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.09
+    },
+    {
+      "foodName": "Tuaca",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 0.98
+    },
+    {
+      "foodName": "Vermouth, dry",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.005
+    },
+    {
+      "foodName": "Vermouth, sweet",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.046
+    },
+    {
+      "foodName": "White crème de cacao",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.14
+    },
+    {
+      "foodName": "White crème de menthe",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.12
+    },
+    {
+      "foodName": "Yellow chartreuse",
+      "category": "Spirits and liqueurs",
+      "specificGravity": 1.06
+    },
+    {
+      "foodName": "Cider, dry",
+      "category": "Wine and Cider",
+      "specificGravity": 1.007
+    },
+    {
+      "foodName": "Cider, sweet",
+      "category": "Wine and Cider",
+      "specificGravity": 1.012
+    },
+    {
+      "foodName": "Cider, vintage",
+      "category": "Wine and Cider",
+      "specificGravity": 1.017
+    },
+    {
+      "foodName": "Wine, red",
+      "category": "Wine and Cider",
+      "specificGravity": 0.998
+    },
+    {
+      "foodName": "Wine, rose, medium",
+      "category": "Wine and Cider",
+      "specificGravity": 1.003
+    },
+    {
+      "foodName": "Wine, table, all",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, red",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, red, Barbera",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, red, Burgundy",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 1.0,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Wine, table, red, Cabernet Franc",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, red, Cabernet Sauvignon",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, red, Carignane",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Wine, table, red, Claret",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Wine, table, red, Gamay",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, red, Lemberger",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Wine, table, red, Merlot",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, red, Mouvedre",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, red, Petite Sirah",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Wine, table, red, Pinot Noir",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, red, Sangiovese",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, red, Syrah",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, red, Zinfandel",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, white",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, white, Chardonnay",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, white, Chenin Blanc",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 1.0,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Wine, table, white, Fume Blanc",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, white, Gewurztraminer",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Wine, table, white, late harvest",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 1.04,
+      "specificGravity": 1.04
+    },
+    {
+      "foodName": "Wine, table, white, late harvest, Gewurztraminer",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 1.03,
+      "specificGravity": 1.03
+    },
+    {
+      "foodName": "Wine, table, white, Muller Thurgau",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 1.0,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Wine, table, white, Muscat",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 1.01,
+      "specificGravity": 1.01
+    },
+    {
+      "foodName": "Wine, table, white, Pinot Blanc",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, white, Pinot Gris (Grigio)",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, white, Riesling",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 1.0,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Wine, table, white, Sauvignon Blanc",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 0.99,
+      "specificGravity": 0.99
+    },
+    {
+      "foodName": "Wine, table, white, Semillon",
+      "category": "Wine and Cider",
+      "densityGramPerMl": 1.0,
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Wine, white",
+      "category": "Wine and Cider",
+      "densityRange": [
+        1.0,
+        1.04
+      ]
+    },
+    {
+      "foodName": "Wine, white, dry or sparkling",
+      "category": "Wine and Cider",
+      "specificGravity": 0.995
+    },
+    {
+      "foodName": "Wine, white, medium",
+      "category": "Wine and Cider",
+      "specificGravity": 1.005
+    },
+    {
+      "foodName": "Wine, white, sweet",
+      "category": "Wine and Cider",
+      "specificGravity": 1.016
+    },
+    {
+      "foodName": "Milk (at 15.6 C)",
+      "category": "Milk",
+      "specificGravityRange": [
+        1.02,
+        1.05
+      ]
+    },
+    {
+      "foodName": "Milk (non-fat dry)",
+      "category": "Milk",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Milk (powdered whole)",
+      "category": "Milk",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Milk (powdered)",
+      "category": "Milk",
+      "densityGramPerMl": 0.21
+    },
+    {
+      "foodName": "Milk shake, fruit and other",
+      "category": "Milk",
+      "densityGramPerMl": 1.0
+    },
+    {
+      "foodName": "Milk, acidophilus cultured",
+      "category": "Milk",
+      "densityGramPerMl": 1.01
+    },
+    {
+      "foodName": "Milk, buttermilk",
+      "category": "Milk",
+      "densityGramPerMl": 1.022
+    },
+    {
+      "foodName": "Milk, chocolate milk, skimmed",
+      "category": "Milk",
+      "densityGramPerMl": 1.056
+    },
+    {
+      "foodName": "Milk, cow, whole",
+      "category": "Milk",
+      "densityGramPerMl": 1.04
+    },
+    {
+      "foodName": "Milk, evaporated",
+      "category": "Milk",
+      "specificGravity": 1.07
+    },
+    {
+      "foodName": "Milk, goat, whole",
+      "category": "Milk",
+      "densityGramPerMl": 1.08
+    },
+    {
+      "foodName": "Milk, liquid (whole, semi-skimmed, skimmed)",
+      "category": "Milk",
+      "specificGravity": 1.03
+    },
+    {
+      "foodName": "Milk, liquid, partially skimmed",
+      "category": "Milk",
+      "densityGramPerMl": 1.034
+    },
+    {
+      "foodName": "Milk, liquid, skimmed",
+      "category": "Milk",
+      "densityGramPerMl": 1.033
+    },
+    {
+      "foodName": "Milk, liquid, skimmed",
+      "category": "Milk",
+      "densityGramPerMl": 1.036
+    },
+    {
+      "foodName": "Milk, liquid, whole",
+      "category": "Milk",
+      "densityGramPerMl": 1.03
+    },
+    {
+      "foodName": "Milk, liquid, whole",
+      "category": "Milk",
+      "densityGramPerMl": 1.031
+    },
+    {
+      "foodName": "Butter",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.911
+    },
+    {
+      "foodName": "Butter, margarine",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.96
+    },
+    {
+      "foodName": "Buttermilk, dried",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.5
+    },
+    {
+      "foodName": "Casein",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.58
+    },
+    {
+      "foodName": "Cheese, emmentaler, grated",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.34
+    },
+    {
+      "foodName": "Cream, 13% fat",
+      "category": "Dairy products",
+      "densityGramPerMl": 1.013
+    },
+    {
+      "foodName": "Cream, 38% fat",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.984
+    },
+    {
+      "foodName": "Cream, 9% fat",
+      "category": "Dairy products",
+      "densityGramPerMl": 1.017
+    },
+    {
+      "foodName": "Cream, double (about 40-50% fat)",
+      "category": "Dairy products",
+      "specificGravity": 0.94
+    },
+    {
+      "foodName": "Cream, heavy",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.994
+    },
+    {
+      "foodName": "Cream, light",
+      "category": "Dairy products",
+      "densityGramPerMl": 1.012
+    },
+    {
+      "foodName": "Cream, single (about 20% fat)",
+      "category": "Dairy products",
+      "specificGravity": 1.0
+    },
+    {
+      "foodName": "Cream, sour (crème fraiche about 18% fat)",
+      "category": "Dairy products",
+      "densityGramPerMl": 1.005
+    },
+    {
+      "foodName": "Cream, sour (crème fraiche about 38% fat)",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.978
+    },
+    {
+      "foodName": "Cream, whipped",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.496
+    },
+    {
+      "foodName": "Cream, whipping (about 40% fat)",
+      "category": "Dairy products",
+      "specificGravity": 0.96
+    },
+    {
+      "foodName": "Ice cream",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.554
+    },
+    {
+      "foodName": "Ice cream, dairy",
+      "category": "Dairy products",
+      "specificGravity": 0.61
+    },
+    {
+      "foodName": "Ice cream, light (formerly ice milk)",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Ice cream, light, no sugar added",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.58
+    },
+    {
+      "foodName": "Ice cream, no sugar added",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.54
+    },
+    {
+      "foodName": "Ice cream, non dairy",
+      "category": "Dairy products",
+      "specificGravity": 0.51
+    },
+    {
+      "foodName": "Ice cream, regular",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Ice cream, rich",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.62
+    },
+    {
+      "foodName": "Sour milk, cow, whole",
+      "category": "Dairy products",
+      "densityGramPerMl": 0.98
+    },
+    {
+      "foodName": "Yoghurt, berry, low fat, artificially sweetened",
+      "category": "Dairy products",
+      "densityGramPerMl": 1.06
+    },
+    {
+      "foodName": "Yoghurt, fruits",
+      "category": "Dairy products",
+      "densityRange": [
+        1.045,
+        1.06
+      ]
+    },
+    {
+      "foodName": "Yoghurt, low fat, fruit",
+      "category": "Dairy products",
+      "specificGravity": 1.08
+    },
+    {
+      "foodName": "Yoghurt, plain, unsweetened",
+      "category": "Dairy products",
+      "densityGramPerMl": 1.06
+    },
+    {
+      "foodName": "Yoghurt, plain, unsweetened",
+      "category": "Dairy products",
+      "densityGramPerMl": 1.031
+    },
+    {
+      "foodName": "Yoghurt, strawberry, low fat",
+      "category": "Dairy products",
+      "densityGramPerMl": 1.08
+    },
+    {
+      "foodName": "Cooking oil, elianto oil, salad, golden fry, rina",
+      "category": "Oils",
+      "densityGramPerMl": 0.88
+    },
+    {
+      "foodName": "Cooking oil, sima",
+      "category": "Oils",
+      "densityGramPerMl": 0.88
+    },
+    {
+      "foodName": "Cooking oil, tily, chipo, pura",
+      "category": "Oils",
+      "densityGramPerMl": 0.88
+    },
+    {
+      "foodName": "Oil, cod (at 15.6 C)",
+      "category": "Oils",
+      "specificGravity": 0.928
+    },
+    {
+      "foodName": "Oil, corn (at 15.6 C)",
+      "category": "Oils",
+      "specificGravity": 0.924
+    },
+    {
+      "foodName": "Oil, cotton seed (at 15.6 C)",
+      "category": "Oils",
+      "specificGravityRange": [
+        0.88,
+        0.93
+      ]
+    },
+    {
+      "foodName": "Oil, lard (at 15.6 C)",
+      "category": "Oils",
+      "specificGravityRange": [
+        0.91,
+        0.93
+      ]
+    },
+    {
+      "foodName": "Oil, linseed (at 15.6 C)",
+      "category": "Oils",
+      "specificGravityRange": [
+        0.93,
+        0.94
+      ]
+    },
+    {
+      "foodName": "Oil, olive (at 15.6 C)",
+      "category": "Oils",
+      "specificGravityRange": [
+        0.91,
+        0.92
+      ]
+    },
+    {
+      "foodName": "Oil, other than palmoil",
+      "category": "Oils",
+      "densityGramPerMl": 0.92
+    },
+    {
+      "foodName": "Oil, palm (at 15.6 C)",
+      "category": "Oils",
+      "specificGravity": 0.924
+    },
+    {
+      "foodName": "Oil, palmoil",
+      "category": "Oils",
+      "densityGramPerMl": 0.89
+    },
+    {
+      "foodName": "Oil, peanut (at 15.6 C)",
+      "category": "Oils",
+      "specificGravity": 0.92
+    },
+    {
+      "foodName": "Oil, rapeseed (at 20 C)",
+      "category": "Oils",
+      "specificGravity": 0.92
+    },
+    {
+      "foodName": "Oil, seasame seed (at 15.6 C)",
+      "category": "Oils",
+      "specificGravity": 0.923
+    },
+    {
+      "foodName": "Oil, sunflower",
+      "category": "Oils",
+      "densityGramPerMl": 0.96
+    },
+    {
+      "foodName": "Oil, vegetable, coconut",
+      "category": "Oils",
+      "densityGramPerMl": 0.924
+    },
+    {
+      "foodName": "Oil, vegetable, corn",
+      "category": "Oils",
+      "densityGramPerMl": 0.922
+    },
+    {
+      "foodName": "Oil, vegetable, olive",
+      "category": "Oils",
+      "densityGramPerMl": 0.918
+    },
+    {
+      "foodName": "Oil, vegetable, palm",
+      "category": "Oils",
+      "densityGramPerMl": 0.915
+    },
+    {
+      "foodName": "Oil, vegetable, peanut",
+      "category": "Oils",
+      "densityGramPerMl": 0.914
+    },
+    {
+      "foodName": "Oil, vegetable, soya",
+      "category": "Oils",
+      "densityGramPerMl": 0.927
+    },
+    {
+      "foodName": "Oil, whale (at 15.6 C)",
+      "category": "Oils",
+      "specificGravity": 0.925
+    },
+    {
+      "foodName": "Animal fat",
+      "category": "Fats and other",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Lard",
+      "category": "Fats and other",
+      "densityGramPerMl": 0.919
+    },
+    {
+      "foodName": "Lard (at 15.6 C)",
+      "category": "Fats and other",
+      "specificGravity": 0.96
+    },
+    {
+      "foodName": "Mayonnaise, light",
+      "category": "Fats and other",
+      "densityGramPerMl": 1.0
+    },
+    {
+      "foodName": "Mayonnaise, traditional",
+      "category": "Fats and other",
+      "densityGramPerMl": 0.91
+    },
+    {
+      "foodName": "Solid vegetable fat kimbo",
+      "category": "Fats and other",
+      "densityGramPerMl": 0.6
+    },
+    {
+      "foodName": "Solid vegetable fat rina",
+      "category": "Fats and other",
+      "densityGramPerMl": 0.67
+    },
+    {
+      "foodName": "Barley",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.62
+    },
+    {
+      "foodName": "Barley malt, flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.72
+    },
+    {
+      "foodName": "Barley, fine ground",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.74
+    },
+    {
+      "foodName": "Barley, meal",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.45
+    },
+    {
+      "foodName": "Barley, flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.61
+    },
+    {
+      "foodName": "Barley, flour, malted",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.64
+    },
+    {
+      "foodName": "Barley, ground",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.38,
+        0.42
+      ]
+    },
+    {
+      "foodName": "Barley, malted",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.49
+    },
+    {
+      "foodName": "Barley, rolled",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.34,
+        0.38
+      ]
+    },
+    {
+      "foodName": "Barley, scoured",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.66
+    },
+    {
+      "foodName": "Barley, whole",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.61,
+        0.69
+      ]
+    },
+    {
+      "foodName": "Biscuits",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.41,
+        0.53
+      ]
+    },
+    {
+      "foodName": "Bran",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Bread",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.29
+    },
+    {
+      "foodName": "Bread, cornbread",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.433
+    },
+    {
+      "foodName": "Bread, roll, soft",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.18
+    },
+    {
+      "foodName": "Bread, white",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.42
+    },
+    {
+      "foodName": "Bread, white, sliced, prepacked",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.29
+    },
+    {
+      "foodName": "Breadcrumbs",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.45
+    },
+    {
+      "foodName": "Breakfast cereal, cornflakes (dry cereal)",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.117
+    },
+    {
+      "foodName": "Breakfast cereal, muesli w/ fruits&nuts",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.37
+    },
+    {
+      "foodName": "Breakfast cereal, raisin bran",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.26
+    },
+    {
+      "foodName": "Breakfast cereal, type Cheerios",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.13
+    },
+    {
+      "foodName": "Breakfast cereal, type Corn flakes",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.1
+    },
+    {
+      "foodName": "Breakfast cereal, type Crispix",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.13
+    },
+    {
+      "foodName": "Breakfast cereal, type frosted flakes",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.18
+    },
+    {
+      "foodName": "Breakfast cereal, type Just Right",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.24
+    },
+    {
+      "foodName": "Breakfast cereal, type rice krispies",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.12
+    },
+    {
+      "foodName": "Buckwheat, bran",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.25
+    },
+    {
+      "foodName": "Buckwheat, flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.66
+    },
+    {
+      "foodName": "Buckwheat, whole",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.59,
+        0.66
+      ]
+    },
+    {
+      "foodName": "Bulrush mille, fermented flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Cake",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.415
+    },
+    {
+      "foodName": "Cake mix",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Corn/maize flour, white",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.55
+    },
+    {
+      "foodName": "Corn/maize starch, loosely packed",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.54
+    },
+    {
+      "foodName": "Corn/maize sugar",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.33
+    },
+    {
+      "foodName": "Corn/maize, boiled",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.9
+    },
+    {
+      "foodName": "Corn/maize, boiled with fat",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.9
+    },
+    {
+      "foodName": "Corn/maize, bran",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.21
+    },
+    {
+      "foodName": "Corn/maize, chops (coarse)",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.64,
+        0.7
+      ]
+    },
+    {
+      "foodName": "Corn/maize, chops (fine)",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.58,
+        0.62
+      ]
+    },
+    {
+      "foodName": "Corn/maize, chops (medium)",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.61,
+        0.67
+      ]
+    },
+    {
+      "foodName": "Corn/maize, cobs",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.27
+    },
+    {
+      "foodName": "Corn/maize, cracked (coarse)",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.64
+    },
+    {
+      "foodName": "Corn/maize, ear",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.9
+    },
+    {
+      "foodName": "Corn/maize, ear",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.9
+    },
+    {
+      "foodName": "Corn/maize, fermented flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.55
+    },
+    {
+      "foodName": "Corn/maize, flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.82
+    },
+    {
+      "foodName": "Corn/maize, meal",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.64
+    },
+    {
+      "foodName": "Corn/maize, flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.62
+    },
+    {
+      "foodName": "Corn/maize, germ flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Corn/maize, gluten flour",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.51,
+        0.69
+      ]
+    },
+    {
+      "foodName": "Corn/maize, grits",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.64,
+        0.69
+      ]
+    },
+    {
+      "foodName": "Corn/maize, ground",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.54,
+        0.58
+      ]
+    },
+    {
+      "foodName": "Corn/maize, kibbled",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.32,
+        0.35
+      ]
+    },
+    {
+      "foodName": "Corn/maize, mash",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.72
+    },
+    {
+      "foodName": "Corn/maize, shelled",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.72
+    },
+    {
+      "foodName": "Corn/maize, starch",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.67
+    },
+    {
+      "foodName": "Corn/maize, starch, tightly packed",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.63
+    },
+    {
+      "foodName": "Corn/maize, white, boiled",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.85
+    },
+    {
+      "foodName": "Corn/maize, white, dry",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.81
+    },
+    {
+      "foodName": "Corn/maize, whole kernel, dried, cracked (Njenga)",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.81
+    },
+    {
+      "foodName": "Corn/maize, whole kernel, dried, cracked, boiled (Njenga)",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 1.07
+    },
+    {
+      "foodName": "Corn/maize, whole shelled",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.72
+    },
+    {
+      "foodName": "Donut mix",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.64
+    },
+    {
+      "foodName": "Dough mix",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.59
+    },
+    {
+      "foodName": "Finger millet, fermented flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.61
+    },
+    {
+      "foodName": "Millet",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.64
+    },
+    {
+      "foodName": "Millet",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.64
+    },
+    {
+      "foodName": "Millet flour, bulrush",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Millet flour, finger",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.61
+    },
+    {
+      "foodName": "Millet, bulrush",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.9
+    },
+    {
+      "foodName": "Millet, finger",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.81
+    },
+    {
+      "foodName": "Oat Flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.53
+    },
+    {
+      "foodName": "Oat middlings",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.61
+    },
+    {
+      "foodName": "Oats",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.41
+    },
+    {
+      "foodName": "Oats",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.43
+    },
+    {
+      "foodName": "Oats groats, whole",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.74
+    },
+    {
+      "foodName": "Oats, ground",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.46
+    },
+    {
+      "foodName": "Oats, hulls",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.13
+    },
+    {
+      "foodName": "Oats, rolled",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.3,
+        0.38
+      ]
+    },
+    {
+      "foodName": "Pasta, short macaroni style, boiled",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.55
+    },
+    {
+      "foodName": "Pasta, short macaroni style, raw",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.39
+    },
+    {
+      "foodName": "Pasta/ noodles, boiled",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.59
+    },
+    {
+      "foodName": "Porridge flour bonavist, boiled",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.73
+    },
+    {
+      "foodName": "Porridge flour bonavist, raw",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.84
+    },
+    {
+      "foodName": "Porridge flour ken-uji + lemon extract",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.54
+    },
+    {
+      "foodName": "Porridge flour ken-uji:F.mill, bul, sorg, wheat",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.6
+    },
+    {
+      "foodName": "Porridge, maize, flour + water",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 1.05
+    },
+    {
+      "foodName": "Rice",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.72
+    },
+    {
+      "foodName": "Rice, boiled",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.73
+    },
+    {
+      "foodName": "Rice, boiled with fat",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Rice, bran",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.42
+    },
+    {
+      "foodName": "Rice, hulled",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.75
+    },
+    {
+      "foodName": "Rice, puffed",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.1
+    },
+    {
+      "foodName": "Rice, raw",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.85
+    },
+    {
+      "foodName": "Rice, rough",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.58
+    },
+    {
+      "foodName": "Rice, white, boiled",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.73
+    },
+    {
+      "foodName": "Rice, white, raw",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.82
+    },
+    {
+      "foodName": "Rye",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.72
+    },
+    {
+      "foodName": "Rye, bran",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.24,
+        0.32
+      ]
+    },
+    {
+      "foodName": "Rye, flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.67
+    },
+    {
+      "foodName": "Rye, malted",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.51
+    },
+    {
+      "foodName": "Rye, middlings",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.67
+    },
+    {
+      "foodName": "Rye, shorts",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.54
+    },
+    {
+      "foodName": "Rye, whole",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.69,
+        0.72
+      ]
+    },
+    {
+      "foodName": "Semolina, raw",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.78
+    },
+    {
+      "foodName": "Sorghum, fermented flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.54
+    },
+    {
+      "foodName": "Sorghum, flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.54
+    },
+    {
+      "foodName": "Sorghum, seed",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.51,
+        0.56
+      ]
+    },
+    {
+      "foodName": "Soy, flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Soya, flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.64
+    },
+    {
+      "foodName": "Wheat",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.77
+    },
+    {
+      "foodName": "Wheat, bran",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.18,
+        0.26
+      ]
+    },
+    {
+      "foodName": "Wheat, cracked",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Wheat, cut",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.74
+    },
+    {
+      "foodName": "Wheat, flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.48
+    },
+    {
+      "foodName": "Wheat, flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.58
+    },
+    {
+      "foodName": "Wheat, flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.67
+    },
+    {
+      "foodName": "Wheat, flour",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.521
+    },
+    {
+      "foodName": "Wheat, flour, malted",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.66
+    },
+    {
+      "foodName": "Wheat, flour, white",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.67
+    },
+    {
+      "foodName": "Wheat, flour, wholemeal",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.55
+    },
+    {
+      "foodName": "Wheat, gluten",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.69
+    },
+    {
+      "foodName": "Wheat, hulls",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Wheat, middlings",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.24
+    },
+    {
+      "foodName": "Wheat, shaved",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.54
+    },
+    {
+      "foodName": "Wheat, whole",
+      "category": "Cereal and cereal products",
+      "densityRange": [
+        0.72,
+        0.83
+      ]
+    },
+    {
+      "foodName": "Whey",
+      "category": "Cereal and cereal products",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Arrowroot/cocoyam, boiled",
+      "category": "Tubers and products",
+      "densityGramPerMl": 0.54
+    },
+    {
+      "foodName": "Arrowroot/cocoyam, raw",
+      "category": "Tubers and products",
+      "densityGramPerMl": 0.52
+    },
+    {
+      "foodName": "Cassava,flour",
+      "category": "Tubers and products",
+      "densityGramPerMl": 0.55
+    },
+    {
+      "foodName": "Cassava, boiled",
+      "category": "Tubers and products",
+      "densityGramPerMl": 0.63
+    },
+    {
+      "foodName": "Cassava, raw",
+      "category": "Tubers and products",
+      "densityGramPerMl": 0.63
+    },
+    {
+      "foodName": "Potato, english, boiled",
+      "category": "Tubers and products",
+      "densityGramPerMl": 0.59
+    },
+    {
+      "foodName": "Potato, english, raw",
+      "category": "Tubers and products",
+      "densityGramPerMl": 0.59
+    },
+    {
+      "foodName": "Potatoes, flakes",
+      "category": "Tubers and products",
+      "densityGramPerMl": 0.21
+    },
+    {
+      "foodName": "Potatoes, powdered",
+      "category": "Tubers and products",
+      "densityGramPerMl": 0.77
+    },
+    {
+      "foodName": "Sweet potato, boiled",
+      "category": "Tubers and products",
+      "densityGramPerMl": 0.65
+    },
+    {
+      "foodName": "Sweet potato, raw",
+      "category": "Tubers and products",
+      "densityGramPerMl": 0.44
+    },
+    {
+      "foodName": "Yam, boiled",
+      "category": "Tubers and products",
+      "densityGramPerMl": 0.79
+    },
+    {
+      "foodName": "Yam, raw",
+      "category": "Tubers and products",
+      "densityGramPerMl": 0.66
+    },
+    {
+      "foodName": "Almonds",
+      "category": "Nuts and seeds",
+      "densityGramPerMl": 0.46
+    },
+    {
+      "foodName": "Cashews",
+      "category": "Nuts and seeds",
+      "densityGramPerMl": 0.5
+    },
+    {
+      "foodName": "Coconut Chips",
+      "category": "Nuts and seeds",
+      "densityGramPerMl": 0.61
+    },
+    {
+      "foodName": "Flaxseed",
+      "category": "Nuts and seeds",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Nuts",
+      "category": "Nuts and seeds",
+      "densityGramPerMl": 0.63
+    },
+    {
+      "foodName": "Peanuts",
+      "category": "Nuts and seeds",
+      "densityGramPerMl": 0.53
+    },
+    {
+      "foodName": "Peanuts, shelled",
+      "category": "Nuts and seeds",
+      "densityGramPerMl": 0.69
+    },
+    {
+      "foodName": "Peanuts, unshelled",
+      "category": "Nuts and seeds",
+      "densityRange": [
+        0.27,
+        0.38
+      ]
+    },
+    {
+      "foodName": "Pistachio, raw, with shell",
+      "category": "Nuts and seeds",
+      "densityGramPerMl": 0.6
+    },
+    {
+      "foodName": "Pistachio, raw, without shell",
+      "category": "Nuts and seeds",
+      "densityGramPerMl": 0.646
+    },
+    {
+      "foodName": "Rapeseed",
+      "category": "Nuts and seeds",
+      "densityGramPerMl": 0.77
+    },
+    {
+      "foodName": "Sunflower, seed",
+      "category": "Nuts and seeds",
+      "densityGramPerMl": 0.62
+    },
+    {
+      "foodName": "Apple slices, dried",
+      "category": "Fruits",
+      "densityGramPerMl": 0.24
+    },
+    {
+      "foodName": "Loquat",
+      "category": "Fruits",
+      "densityGramPerMl": 0.6
+    },
+    {
+      "foodName": "Paw Paw, unripe",
+      "category": "Fruits",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Alfalfa, leaf, meal",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.23
+    },
+    {
+      "foodName": "Alfalfa,meal, dehydrated 13%",
+      "category": "Vegetables",
+      "densityRange": [
+        0.26,
+        0.29
+      ]
+    },
+    {
+      "foodName": "Alfalfa, meal, dehydrated 17%",
+      "category": "Vegetables",
+      "densityRange": [
+        0.29,
+        0.35
+      ]
+    },
+    {
+      "foodName": "Alfalfa, meal, fine ground",
+      "category": "Vegetables",
+      "densityRange": [
+        0.24,
+        0.35
+      ]
+    },
+    {
+      "foodName": "Alfalfa, meal, suncured 13%",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.22
+    },
+    {
+      "foodName": "Alfalfa, seed",
+      "category": "Vegetables",
+      "densityRange": [
+        0.72,
+        0.77
+      ]
+    },
+    {
+      "foodName": "Alfalfa, stem meal",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.19
+    },
+    {
+      "foodName": "Carrot, raw, chopped",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.54
+    },
+    {
+      "foodName": "Carrot, raw, grated",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.71
+    },
+    {
+      "foodName": "Cauliflower, boiled",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.45
+    },
+    {
+      "foodName": "Chili, green",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.5
+    },
+    {
+      "foodName": "Chili, red",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.5
+    },
+    {
+      "foodName": "French green beans",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.53
+    },
+    {
+      "foodName": "Fresh green peas (minji)",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.73
+    },
+    {
+      "foodName": "Leaves, managu, raw (black night shade)",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.2
+    },
+    {
+      "foodName": "Leaves, onion, spring onion, raw",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.44
+    },
+    {
+      "foodName": "Corn/maize, green, sweet corn, boiled",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.73
+    },
+    {
+      "foodName": "Corn/maize, green, sweet corn, raw",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.61
+    },
+    {
+      "foodName": "Olives, green, with stone",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.65
+    },
+    {
+      "foodName": "Onions, chopped",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.22
+    },
+    {
+      "foodName": "Onions, minced",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.13
+    },
+    {
+      "foodName": "Onions, powdered",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.4
+    },
+    {
+      "foodName": "Onions, fried, cubed",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.75
+    },
+    {
+      "foodName": "Onions, raw, cubed",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.55
+    },
+    {
+      "foodName": "Salad, green, leaves, raw",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.06
+    },
+    {
+      "foodName": "Spinach, frozen, cooked",
+      "category": "Vegetables",
+      "densityGramPerMl": 1.046
+    },
+    {
+      "foodName": "Spinach, leaves, raw",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.08
+    },
+    {
+      "foodName": "Sweet pepper, raw, cubes",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.51
+    },
+    {
+      "foodName": "Sweet pepper, raw, half rings",
+      "category": "Vegetables",
+      "densityGramPerMl": 0.39
+    },
+    {
+      "foodName": "Beans, white",
+      "category": "Legumes",
+      "densityRange": [
+        0.69,
+        0.77
+      ]
+    },
+    {
+      "foodName": "Cowpeas",
+      "category": "Legumes",
+      "densityGramPerMl": 0.72
+    },
+    {
+      "foodName": "Cowpeas, dried, boiled",
+      "category": "Legumes",
+      "densityGramPerMl": 0.75
+    },
+    {
+      "foodName": "Cowpeas, dried, raw",
+      "category": "Legumes",
+      "densityGramPerMl": 0.96
+    },
+    {
+      "foodName": "Greengram, boiled",
+      "category": "Legumes",
+      "densityGramPerMl": 0.76
+    },
+    {
+      "foodName": "Greengram, raw",
+      "category": "Legumes",
+      "densityGramPerMl": 0.79
+    },
+    {
+      "foodName": "Kidney beans, dry, boiled",
+      "category": "Legumes",
+      "densityGramPerMl": 0.79
+    },
+    {
+      "foodName": "Kidney beans, dry, raw",
+      "category": "Legumes",
+      "densityGramPerMl": 0.75
+    },
+    {
+      "foodName": "Kidney beans, green, boiled",
+      "category": "Legumes",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Kidney beans, green, raw",
+      "category": "Legumes",
+      "densityGramPerMl": 0.68
+    },
+    {
+      "foodName": "Lentils, green, small, boiled",
+      "category": "Legumes",
+      "densityGramPerMl": 0.85
+    },
+    {
+      "foodName": "Lentils, green, small, raw",
+      "category": "Legumes",
+      "densityGramPerMl": 0.89
+    },
+    {
+      "foodName": "Pigeon peas, boiled",
+      "category": "Legumes",
+      "densityGramPerMl": 0.75
+    },
+    {
+      "foodName": "Pigeon peas, raw",
+      "category": "Legumes",
+      "densityGramPerMl": 0.84
+    },
+    {
+      "foodName": "Soybean",
+      "category": "Legumes",
+      "densityGramPerMl": 0.74
+    },
+    {
+      "foodName": "Soybean, flakes",
+      "category": "Legumes",
+      "densityGramPerMl": 0.58
+    },
+    {
+      "foodName": "Soybean, hulls",
+      "category": "Legumes",
+      "densityGramPerMl": 0.4
+    },
+    {
+      "foodName": "Soybean, meal",
+      "category": "Legumes",
+      "densityGramPerMl": 0.64
+    },
+    {
+      "foodName": "Soybean, boiled",
+      "category": "Legumes",
+      "densityGramPerMl": 0.79
+    },
+    {
+      "foodName": "Soybean, boiled with fat",
+      "category": "Legumes",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Cinnamon, powder",
+      "category": "Herbes and spices",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Clover, seed",
+      "category": "Herbes and spices",
+      "densityGramPerMl": 0.77
+    },
+    {
+      "foodName": "Dry flavoring mix Roiko and other flavorings",
+      "category": "Herbes and spices",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Garlic, flakes",
+      "category": "Herbes and spices",
+      "densityGramPerMl": 0.35
+    },
+    {
+      "foodName": "Garlic, powder",
+      "category": "Herbes and spices",
+      "densityGramPerMl": 0.32
+    },
+    {
+      "foodName": "Sage, leaves",
+      "category": "Herbes and spices",
+      "densityGramPerMl": 0.29
+    },
+    {
+      "foodName": "Spice, barbecue",
+      "category": "Herbes and spices",
+      "densityGramPerMl": 0.48
+    },
+    {
+      "foodName": "Spice, blend",
+      "category": "Herbes and spices",
+      "densityGramPerMl": 0.58
+    },
+    {
+      "foodName": "Prawns, whole, boiled, with shell",
+      "category": "Fish and fish products",
+      "densityGramPerMl": 0.58
+    },
+    {
+      "foodName": "Prawns, whole, boiled, without shell",
+      "category": "Fish and fish products",
+      "densityGramPerMl": 0.77
+    },
+    {
+      "foodName": "Egg, yoke, powder",
+      "category": "Egg and egg products",
+      "densityGramPerMl": 0.37
+    },
+    {
+      "foodName": "Egg, chicken, boiled/poached",
+      "category": "Egg and egg products",
+      "densityGramPerMl": 0.6
+    },
+    {
+      "foodName": "Eggs, powdered",
+      "category": "Egg and egg products",
+      "densityGramPerMl": 0.35
+    },
+    {
+      "foodName": "Blood, flour",
+      "category": "Meat and meat products",
+      "densityGramPerMl": 0.48
+    },
+    {
+      "foodName": "Blood, meal",
+      "category": "Meat and meat products",
+      "densityGramPerMl": 0.62
+    },
+    {
+      "foodName": "Bone and meat meal, loose",
+      "category": "Meat and meat products",
+      "densityGramPerMl": 0.72
+    },
+    {
+      "foodName": "Bone meal, loose",
+      "category": "Meat and meat products",
+      "densityRange": [
+        0.8,
+        0.96
+      ]
+    },
+    {
+      "foodName": "Cow intestine, boiled",
+      "category": "Meat and meat products",
+      "densityGramPerMl": 0.58
+    },
+    {
+      "foodName": "Cow, lean, no bone, raw",
+      "category": "Meat and meat products",
+      "densityGramPerMl": 0.96
+    },
+    {
+      "foodName": "Cow, intestine, raw",
+      "category": "Meat and meat products",
+      "densityGramPerMl": 0.93
+    },
+    {
+      "foodName": "Goat, intestine, boiled",
+      "category": "Meat and meat products",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Goat, intestine, raw",
+      "category": "Meat and meat products",
+      "densityGramPerMl": 0.83
+    },
+    {
+      "foodName": "Pork, fatty, with bone, boiled",
+      "category": "Meat and meat products",
+      "densityGramPerMl": 0.63
+    },
+    {
+      "foodName": "Pork, fatty, with bone, raw",
+      "category": "Meat and meat products",
+      "densityGramPerMl": 0.97
+    },
+    {
+      "foodName": "Pork, medium, with bone, boiled",
+      "category": "Meat and meat products",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Pork, medium, with bone, raw",
+      "category": "Meat and meat products",
+      "densityGramPerMl": 0.93
+    },
+    {
+      "foodName": "Potato chips",
+      "category": "Snacks",
+      "densityGramPerMl": 0.09
+    },
+    {
+      "foodName": "Potato chips, pringles",
+      "category": "Snacks",
+      "densityGramPerMl": 0.12
+    },
+    {
+      "foodName": "Snacks, puffed, lowfat",
+      "category": "Snacks",
+      "densityGramPerMl": 0.11
+    },
+    {
+      "foodName": "Glucolin, glucose",
+      "category": "Sweets",
+      "densityGramPerMl": 0.4
+    },
+    {
+      "foodName": "Glucose (at 15.6 C)",
+      "category": "Sweets",
+      "specificGravityRange": [
+        1.35,
+        1.44
+      ]
+    },
+    {
+      "foodName": "Jam",
+      "category": "Sweets",
+      "densityGramPerMl": 1.333
+    },
+    {
+      "foodName": "Jam, sweetened",
+      "category": "Sweets",
+      "densityGramPerMl": 1.43
+    },
+    {
+      "foodName": "Jelly",
+      "category": "Sweets",
+      "densityGramPerMl": 1.245
+    },
+    {
+      "foodName": "Nutella",
+      "category": "Sweets",
+      "densityGramPerMl": 1.26
+    },
+    {
+      "foodName": "Sucrose",
+      "category": "Sweets",
+      "densityGramPerMl": 0.85
+    },
+    {
+      "foodName": "Sucrose Octoacetate",
+      "category": "Sweets",
+      "densityGramPerMl": 0.53
+    },
+    {
+      "foodName": "Sugar",
+      "category": "Sweets",
+      "densityGramPerMl": 0.95
+    },
+    {
+      "foodName": "Sugar, dextrose",
+      "category": "Sweets",
+      "densityGramPerMl": 0.62
+    },
+    {
+      "foodName": "Sugar, dextrose",
+      "category": "Sweets",
+      "densityGramPerMl": 0.58
+    },
+    {
+      "foodName": "Sugar, granulated",
+      "category": "Sweets",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Sugar, powdered",
+      "category": "Sweets",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Sugar, white",
+      "category": "Sweets",
+      "densityGramPerMl": 0.9
+    },
+    {
+      "foodName": "Sugar, white",
+      "category": "Sweets",
+      "densityGramPerMl": 0.88
+    },
+    {
+      "foodName": "Syrup, blackcurrant, undiluted",
+      "category": "Sweets",
+      "specificGravity": 1.28
+    },
+    {
+      "foodName": "Syrup, corn",
+      "category": "Sweets",
+      "densityGramPerMl": 1.38
+    },
+    {
+      "foodName": "Syrup, corn, light",
+      "category": "Sweets",
+      "densityGramPerMl": 1.4,
+      "specificGravity": 1.41
+    },
+    {
+      "foodName": "Syrup, fruit, blackberry",
+      "category": "Sweets",
+      "densityGramPerMl": 1.34
+    },
+    {
+      "foodName": "Syrup, grenadine",
+      "category": "Sweets",
+      "specificGravity": 1.18
+    },
+    {
+      "foodName": "Syrup, maple",
+      "category": "Sweets",
+      "densityGramPerMl": 1.32,
+      "specificGravity": 1.32
+    },
+    {
+      "foodName": "Syrup, pancake",
+      "category": "Sweets",
+      "densityGramPerMl": 1.312
+    },
+    {
+      "foodName": "Baking powder",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 0.9
+    },
+    {
+      "foodName": "Gelatin",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 0.72
+    },
+    {
+      "foodName": "Monosodium glutamate",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 1.62
+    },
+    {
+      "foodName": "Mustard powdered",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 0.26
+    },
+    {
+      "foodName": "Protein supplement",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 0.54
+    },
+    {
+      "foodName": "Salad dressing",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 1.1
+    },
+    {
+      "foodName": "Salt, sodium chloride",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 2.165
+    },
+    {
+      "foodName": "Salt, fine table",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 1.38
+    },
+    {
+      "foodName": "Salt, granulated",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 1.28
+    },
+    {
+      "foodName": "Salt, table",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 1.217
+    },
+    {
+      "foodName": "Sauce, soy",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 1.12
+    },
+    {
+      "foodName": "Sodium bicarbonate",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 2.2
+    },
+    {
+      "foodName": "Vitamin additive",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 0.66
+    },
+    {
+      "foodName": "Vitamin compound",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 0.67
+    },
+    {
+      "foodName": "Vitamin enrichment",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 0.64
+    },
+    {
+      "foodName": "Vitamin mix",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Vitamin powder",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 0.56
+    },
+    {
+      "foodName": "Yeast",
+      "category": "Miscellaneous foods",
+      "densityGramPerMl": 0.95
+    },
+    {
+      "foodName": "Bean soup",
+      "category": "Soups",
+      "densityGramPerMl": 1.054
+    },
+    {
+      "foodName": "Cheddar cheese soup",
+      "category": "Soups",
+      "densityGramPerMl": 1.046
+    },
+    {
+      "foodName": "Chicken noodle soup",
+      "category": "Soups",
+      "densityGramPerMl": 1.0
+    },
+    {
+      "foodName": "Egg drop soup",
+      "category": "Soups",
+      "densityGramPerMl": 1.017
+    },
+    {
+      "foodName": "Mushroom soup",
+      "category": "Soups",
+      "densityGramPerMl": 1.017
+    },
+    {
+      "foodName": "Soup, meat",
+      "category": "Soups",
+      "densityGramPerMl": 1.04
+    },
+    {
+      "foodName": "Soup, mixed",
+      "category": "Soups",
+      "densityGramPerMl": 1.05
+    },
+    {
+      "foodName": "Soup, thick (squash, potato)",
+      "category": "Soups",
+      "densityGramPerMl": 1.09
+    },
+    {
+      "foodName": "Soup, vegetable",
+      "category": "Soups",
+      "densityGramPerMl": 0.99
+    },
+    {
+      "foodName": "Tomato soup",
+      "category": "Soups",
+      "densityGramPerMl": 1.017
+    },
+    {
+      "foodName": "Beef and noodles (no sauce)",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.65
+    },
+    {
+      "foodName": "Beef and noodles in gravy (mixture)",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.04
+    },
+    {
+      "foodName": "Beef stew, canned",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.05
+    },
+    {
+      "foodName": "Beef, noodles and vegetables (no sauce)",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.68
+    },
+    {
+      "foodName": "Broccoli casserole",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.95
+    },
+    {
+      "foodName": "Cheese tortellini",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.03
+    },
+    {
+      "foodName": "Chicken and dumplings (mixture)",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.04
+    },
+    {
+      "foodName": "Eggplant parmesan",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.83
+    },
+    {
+      "foodName": "Githeri (muthugo + beans) + meat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.95
+    },
+    {
+      "foodName": "Githeri (muthugo + beans) + meat + vegetable + potato/banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.99
+    },
+    {
+      "foodName": "Githeri (muthugo + beans) + onion, boiled with fat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.98
+    },
+    {
+      "foodName": "Githeri (muthugo + beans) + potato/banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.88
+    },
+    {
+      "foodName": "Githeri (muthugo + beans) + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.04
+    },
+    {
+      "foodName": "Githeri (muthugo + beans) + vegetable + meat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.94
+    },
+    {
+      "foodName": "Githeri + meat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.75
+    },
+    {
+      "foodName": "Githeri + meat + vegetable + potato/banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.05
+    },
+    {
+      "foodName": "Githeri + onion, boiled with fat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.83
+    },
+    {
+      "foodName": "Githeri + peas",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.04
+    },
+    {
+      "foodName": "Githeri + potato/banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.1
+    },
+    {
+      "foodName": "Githeri + roots + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.13
+    },
+    {
+      "foodName": "Githeri + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.3
+    },
+    {
+      "foodName": "Githeri + vegetable + meat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.84
+    },
+    {
+      "foodName": "Githeri + vegetable + potato/banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.95
+    },
+    {
+      "foodName": "Githeri plain (muthugo + beans + water)",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.98
+    },
+    {
+      "foodName": "Githeri, beans + vegetable + potatoes",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.93
+    },
+    {
+      "foodName": "Githeri, maize + peas",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.97
+    },
+    {
+      "foodName": "Githeri, plain (maize + beans + water)",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.71
+    },
+    {
+      "foodName": "Gitwero, banana + beans",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.2
+    },
+    {
+      "foodName": "Gitwero, banana + beans + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.2
+    },
+    {
+      "foodName": "Gitwero, banana + potato + beans",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.04
+    },
+    {
+      "foodName": "Gitwero, banana + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.2
+    },
+    {
+      "foodName": "Gitwero, banana, boiled with fat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.19
+    },
+    {
+      "foodName": "Gitwero, banana/potato",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.3
+    },
+    {
+      "foodName": "Gitwero, banana/potato + meat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.08
+    },
+    {
+      "foodName": "Gitwero, banana/potato + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.22
+    },
+    {
+      "foodName": "Gitwero, root (yam, arrowroot, etc.)",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.14
+    },
+    {
+      "foodName": "Gitwero, roots + banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.03
+    },
+    {
+      "foodName": "Gitwero, roots + banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.03
+    },
+    {
+      "foodName": "Green bean casserole",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.95
+    },
+    {
+      "foodName": "Lasagna",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.04
+    },
+    {
+      "foodName": "Macaroni and cheese, canned",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.0
+    },
+    {
+      "foodName": "Mataha (Maize stew) (Maize stew), maize + peas",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.86
+    },
+    {
+      "foodName": "Mataha (maize stew), beans + banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.22
+    },
+    {
+      "foodName": "Mataha (maize stew), beans + banana + potato",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.25
+    },
+    {
+      "foodName": "Mataha (maize stew), beans + banana + potato + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.15
+    },
+    {
+      "foodName": "Mataha (maize stew), beans + potato/banana + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.14
+    },
+    {
+      "foodName": "Mataha (maize stew), beans + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.02
+    },
+    {
+      "foodName": "Mataha (maize stew), beans + vegetable + banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.0
+    },
+    {
+      "foodName": "Mataha (maize stew), maize + banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.09
+    },
+    {
+      "foodName": "Mataha (maize stew), maize + banana/potato + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.1
+    },
+    {
+      "foodName": "Mataha (maize stew), maize + beans + potato",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.75
+    },
+    {
+      "foodName": "Mataha (maize stew), maize + beans + potato + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.95
+    },
+    {
+      "foodName": "Mataha (maize stew), maize + beans + potato, boiled with fat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.75
+    },
+    {
+      "foodName": "Mataha (maize stew), maize + beans + vegetable + banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Mataha (maize stew), maize + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.9
+    },
+    {
+      "foodName": "Mataha (maize stew), paw paw",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.33
+    },
+    {
+      "foodName": "Mexican casserole w/beef, beans, cheese, chips",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.6
+    },
+    {
+      "foodName": "Mini ravioli, canned",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.05
+    },
+    {
+      "foodName": "Moussaka",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.85
+    },
+    {
+      "foodName": "Muthugo (maize without germ and cover) only",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.76
+    },
+    {
+      "foodName": "Noodles/pasta with fat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.8
+    },
+    {
+      "foodName": "Rice + beans",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.75
+    },
+    {
+      "foodName": "Rice + beans + potato/banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.85
+    },
+    {
+      "foodName": "Rice + meat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.73
+    },
+    {
+      "foodName": "Rice + meat + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.83
+    },
+    {
+      "foodName": "Rice + potato/banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.8
+    },
+    {
+      "foodName": "Rice + roots (yam, arrowroot etc.)",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.9
+    },
+    {
+      "foodName": "Rice + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.65
+    },
+    {
+      "foodName": "Rice + vegetable + potato/banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.8
+    },
+    {
+      "foodName": "Rice, plain (rice + water)",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.7
+    },
+    {
+      "foodName": "Spaghetti and meat balls, canned",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.04
+    },
+    {
+      "foodName": "Stew, banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.07
+    },
+    {
+      "foodName": "Stew, banana + potato + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.06
+    },
+    {
+      "foodName": "Stew, beans",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.01
+    },
+    {
+      "foodName": "Stew, beans/ peas + meat + vegetables",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.94
+    },
+    {
+      "foodName": "Stew, beans/ peas + vegetables",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.07
+    },
+    {
+      "foodName": "Stew, meat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.12
+    },
+    {
+      "foodName": "Stew, pea + potato/banana",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.1
+    },
+    {
+      "foodName": "Stew, pea + potato/banana + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.22
+    },
+    {
+      "foodName": "Stew, potato",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.1
+    },
+    {
+      "foodName": "Stew, potato + beans + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.08
+    },
+    {
+      "foodName": "Stew, vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.68
+    },
+    {
+      "foodName": "Stew, vegetable + meat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.86
+    },
+    {
+      "foodName": "Stew, vegetable + potato",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.1
+    },
+    {
+      "foodName": "Stew, vegetable + potato + meat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.08
+    },
+    {
+      "foodName": "Stew: eggs + veg",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.68
+    },
+    {
+      "foodName": "Tuna noodle casserole",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.93
+    },
+    {
+      "foodName": "Ugali + beans",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.8
+    },
+    {
+      "foodName": "Ugali + beans + vegetable",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.8
+    },
+    {
+      "foodName": "Ugali + vegetable, crumbed",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.75
+    },
+    {
+      "foodName": "Ugali + vegetables, boiled with fat",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.2
+    },
+    {
+      "foodName": "Ugali, plain (flour + water), crumbed",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.75
+    },
+    {
+      "foodName": "Wieners and sauerkraut (mixture)",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 0.61
+    },
+    {
+      "foodName": "Zesty Italian ‘‘hamburger helper’’",
+      "category": "Mixed dishes",
+      "densityGramPerMl": 1.04
+    }
+  ]
+}

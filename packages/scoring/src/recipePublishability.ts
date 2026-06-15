@@ -32,7 +32,7 @@ import {
  * `sourceRecordId`) og/eller `evidenceIds` (→ `EvidenceItem` → `source.sourceRecordId`). Begge ender
  * i en `SourceRecord` som må være publiserbar (`approved` + `allowedUse = full`); posten regnes som
  * dekkende hvis MINST én slik kilde er det. For `densityGramPerMl` (vekt↔volum-tetthet) kreves i
- * tillegg at kilden er godkjent SPESIFIKT for `density`-dimensjonen (ADR 0081) – ellers ville en
+ * tillegg at kilden er godkjent SPESIFIKT for `density`-dimensjonen (ADR 0082) – ellers ville en
  * tetthet belagt med en hvilken som helst approved-kilde (f.eks. en næringskilde) feilaktig passere.
  * For `gramPerPiece`/eksplisitt `canonicalQuantity` finnes ingen ren `SourceDimension`, så de gates
  * kun på `approved + full`; rettighetene må likevel være avklart.
@@ -95,7 +95,7 @@ export function assessRecipePublishability(
   const sourceRecordPublishable = (recordId: string | undefined): boolean =>
     recordId !== undefined && isSourceRecordPublishable(sourceRecordsById.get(recordId));
   // For `densityGramPerMl` kreves i tillegg at kilden er godkjent for `density`-dimensjonen (ADR
-  // 0081), slik at den nye dimensjonen faktisk håndheves for verdiene den ble innført for å verne.
+  // 0082), slik at den nye dimensjonen faktisk håndheves for verdiene den ble innført for å verne.
   const sourceRecordPublishableForDensity = (recordId: string | undefined): boolean => {
     if (recordId === undefined) return false;
     const record = sourceRecordsById.get(recordId);

@@ -114,7 +114,7 @@ function approvedRecord(id: string): SourceRecord {
   });
 }
 
-/** Godkjent kilde for `density`-dimensjonen (vekt↔volum-tetthet), jf. ADR 0081. */
+/** Godkjent kilde for `density`-dimensjonen (vekt↔volum-tetthet), jf. ADR 0082. */
 function approvedDensityRecord(id: string): SourceRecord {
   return SourceRecord.parse({
     id,
@@ -172,7 +172,7 @@ describe("assessRecipePublishability", () => {
     expect(r.caveats.some((c) => c.includes("passert"))).toBe(true);
   });
 
-  it("densityGramPerMl belagt med en approved kilde UTEN density-dimensjon er ikke dekkende (ADR 0081)", () => {
+  it("densityGramPerMl belagt med en approved kilde UTEN density-dimensjon er ikke dekkende (ADR 0082)", () => {
     const r = run({
       lines: [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })],
       ingredients: [ing("a", { density: 1.03 })],

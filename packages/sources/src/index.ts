@@ -256,7 +256,7 @@ const rawSourceRecords = [
     retrievalMethodsAllowed: ["manual"],
     updateCadence: "static",
     notes:
-      "Internasjonal sammenstilling av tetthet/spesifikk vekt (g/ml) for matvarer og væsker – grunnlaget for sporbar `ml`→`g`-omregning (densityGramPerMl, ADR 0006/masselaget). Kun de tetthetsverdiene vi trenger transkriberes manuelt med presis sitering (tabell/rad/side); ingen prosa/figurer gjengis utover normal sitering, ingen API/crawling. Krever attribusjon til FAO/INFOODS der avledede masser vises. Se docs/source-policy/reviews/fao-infoods-density.md og ADR 0081.",
+      "Internasjonal sammenstilling av tetthet/spesifikk vekt (g/ml) for matvarer og væsker – grunnlaget for sporbar `ml`→`g`-omregning (densityGramPerMl, ADR 0006/masselaget). Kun de tetthetsverdiene vi trenger transkriberes manuelt med presis sitering (tabell/rad/side); ingen prosa/figurer gjengis utover normal sitering, ingen API/crawling. Krever attribusjon til FAO/INFOODS der avledede masser vises. Se docs/source-policy/reviews/fao-infoods-density.md og ADR 0082.",
     createdAt: "2026-06-15T00:00:00.000Z",
     updatedAt: "2026-06-15T00:00:00.000Z",
   },

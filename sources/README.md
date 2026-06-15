@@ -46,11 +46,12 @@ infeksjons- og miljøforhold; 12,7 mill. døde rensefisk. Disse funnene ligger t
 
 > FAO/INFOODS, *Density Database Version 2.0*, Rome, 2012. E-ISBN 978-92-5-107346-9.
 > Godkjent kilde: `src-fao-infoods-density`
-> (review: `docs/source-policy/reviews/fao-infoods-density.md`; ADR 0081).
+> (review: `docs/source-policy/reviews/fao-infoods-density.md`; ADR 0082).
 
 | Fil | Hva det er |
 | --- | --- |
 | `FAO INFOODS Density Database Version 2.0 (2012).pdf` | Internasjonal sammenstilling av tetthet/spesifikk vekt (g/ml) for matvarer og væsker. Grunnlag for sporbar `ml`→`g`-omregning (`densityGramPerMl`, ADR 0006). |
+| `food_density_table.csv` | Repo-eier-konvertert CSV av tabellen i PDF-en (matvarenavn, tetthet g/ml, spesifikk vekt). PDF-en selv er ikke maskinlesbar (subset-fonter). Trekkes ut til et committet, hashet snapshot i `@etisk-mat/density` (ADR 0083). |
 
 **Lisens:** «© FAO 2012. All rights reserved» – **ikke** en åpen/CC-lisens. Ikke-kommersiell bruk
 gratis på forespørsel; kommersiell reproduksjon kan kreve gebyr. Godkjenningen hviler på at numeriske

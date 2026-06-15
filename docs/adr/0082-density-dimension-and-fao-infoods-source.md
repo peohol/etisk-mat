@@ -1,4 +1,4 @@
-# ADR 0081: `density`-dimensjon for kilder + godkjenning av FAO/INFOODS Density Database
+# ADR 0082: `density`-dimensjon for kilder + godkjenning av FAO/INFOODS Density Database
 
 - Status: Akseptert
 - Dato: 2026-06-15

@@ -4,7 +4,7 @@
 > kilde for `density` (`approved + full`). Dette dokumentet er både beslutningsgrunnlaget og
 > protokollen. Ingen scraping og ingen live API-avhengighet i runtime; numeriske tetthetsverdier
 > transkriberes **manuelt** med eksplisitt kildehenvisning til FAO. Se
-> `docs/source-policy/source-approval-policy.md` for flyten og ADR 0081 for `density`-dimensjonen.
+> `docs/source-policy/source-approval-policy.md` for flyten og ADR 0082 for `density`-dimensjonen.
 
 ## Beslutning (protokoll)
 

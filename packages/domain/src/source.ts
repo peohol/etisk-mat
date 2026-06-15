@@ -75,7 +75,7 @@ export const SourceDimension = z.enum([
   "animal_welfare",
   "scoring_methodology",
   // Fysiske mål for enhetsomregning (vekt↔volum), f.eks. tetthet (g/ml) som gjør `ml`→`g`-masse
-  // sporbar. Egen dimensjon fordi tetthet ikke er næring/miljø/etc.; se ADR 0081.
+  // sporbar. Egen dimensjon fordi tetthet ikke er næring/miljø/etc.; se ADR 0082.
   "density",
 ]);
 export type SourceDimension = z.infer<typeof SourceDimension>;
