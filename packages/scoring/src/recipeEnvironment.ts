@@ -17,7 +17,7 @@ import { resolveRecipeMassLines, type MassResolutionReason } from "./mass";
  */
 
 /** Miljøindikatorer (EvidenceValueUnit) vi summerer per porsjon. */
-const ENVIRONMENT_UNITS = ["kg_co2e", "l_water", "m2_land"] as const;
+export const ENVIRONMENT_UNITS = ["kg_co2e", "l_water", "m2_land"] as const;
 export type EnvironmentUnit = (typeof ENVIRONMENT_UNITS)[number];
 
 export interface RecipeEnvironmentInput {
@@ -55,7 +55,7 @@ export interface RecipeEnvironmentPerServing {
  * Finner per-gram-bidraget for én indikator på én ingrediens (første treff). Støtter `per_100g` og
  * `per_kg`; andre basiser hoppes over (miljøtall kombineres med masse, ikke per porsjon/stk).
  */
-function findEnvironmentPerGram(
+export function findEnvironmentPerGram(
   evidence: EvidenceItem[],
   ingredientId: string,
   unit: EnvironmentUnit,

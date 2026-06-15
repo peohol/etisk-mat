@@ -23,10 +23,16 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
 import { energyScaleFactor } from "@/lib/energy-scaling";
-import { formatNok, priceEstimateLabel, roundPriceDisplay } from "@/lib/format-price";
+import { formatNok, roundPriceDisplay } from "@/lib/format-price";
 import { fmtQty } from "@/lib/format-quantity";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
-import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
+import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
+import type {
+  EnvironmentAmountRow,
+  NutritionAmountRow,
+  RecipePriceLineView,
+  RecipeView,
+} from "@/lib/recipe-data";
 import { lowerFirst } from "@/lib/text";
 
 /* Oppskriftsdetalj med porsjonsskalering, enhetsbytte og «Hvorfor?»-forklaring.
@@ -121,37 +127,75 @@ export function RecipeDetail({
   // til porsjonsvalget – den justerer mengdene slik at hver porsjon treffer kcal-målet.
   const scale = (servings / recipe.servings) * energyScale;
 
-  // Et kcal-mål endrer porsjonsstørrelsen, så kr/porsjon følger energiskalaen (større porsjon →
-  // mer mat → høyere pris). Porsjonsvalget påvirker derimot ikke kr/porsjon (mer mat, flere porsjoner).
-  // Pris vises som et SPENN (typisk lav–høy), skalert med kalori-målet og rundet til lett-leselige tall.
-  // «Typisk ca.»-tallet under er hovedtallet (enkeltverdien). Begge følger porsjonens energiskala.
-  const priceLabel = priceEstimateLabel(recipe, energyScale); // «ca. x–y kr» (eller «ca. x kr»)
-  const hasPriceBand = recipe.priceRangeLowNok != null && recipe.priceRangeHighNok != null;
-  const typicalPriceNok =
-    recipe.pricePerServingNok != null ? formatNok(recipe.pricePerServingNok * energyScale) : undefined;
-  // Spenn-etikett (uten «ca.») for én oppdelingslinje/summen, skalert med energiskalaen.
-  const priceRangeText = (lowNok: number, highNok: number): string => {
-    const low = roundPriceDisplay(lowNok * energyScale);
-    const high = Math.max(low, roundPriceDisplay(highNok * energyScale));
-    return low !== high ? `${formatNok(low)}—${formatNok(high)} kr` : `${formatNok(low)} kr`;
-  };
   const porsjonWord = (n: number) => (n === 1 ? "porsjon" : "porsjoner");
 
-  // Nærings- og miljøtall er per porsjon og følger energiskalaen (et kcal-mål endrer porsjonens
-  // størrelse). Mengdene er rå fra serveren; her skaleres og formateres de for visning.
+  // Brukeren måler opp de AVRUNDEDE ingrediensmengdene som vises i ingredienslisten – ikke de
+  // underliggende eksakte tallene. Per-porsjon-kortene beregnes derfor fra de avrundede mengdene, så
+  // de reflekterer det man faktisk lager. Per linje: avrundingsforhold = avrundet(vist mengde)/vist
+  // mengde (enhets-uavhengig). Følger både kcal-mål (energiskala) og valgt antall porsjoner.
+  const lineRatios = recipe.ingredients.map((line) =>
+    roundingRatio(line.displayQuantity != null ? line.displayQuantity * scale : undefined),
+  );
+  const ratioByIngredientId = new Map<string, number>();
+  recipe.ingredients.forEach((line, index) => ratioByIngredientId.set(line.ingredientId, lineRatios[index] ?? 1));
+
+  // Per-porsjon-verdi for et nærings-/miljøtall, summert fra per-linje-bidragene med avrunding.
+  const perServingFromContributions = (
+    pick: (contribution: RecipeView["ingredientContributions"][number]) => number | undefined,
+  ): number =>
+    correctedPerServing(recipe.ingredientContributions.map(pick), lineRatios, energyScale, recipe.servings);
+
+  // Når brukeren har oppgitt et kcal-mål, kan avrundingen av mengdene gi et lite avvik mellom ønsket
+  // og faktisk kcal per porsjon. Da markerer vi energiraden med en asterisk og forklarer i en fotnote.
+  const showKcalRoundingNote = targetKcal != null && baseKcal != null;
   const scaledNutritionRows: NutritionRow[] | null = recipe.nutritionRows
-    ? recipe.nutritionRows.map((row) => ({
-        label: row.label,
-        value: fmtNutritionValue(row.unit, row.amountPerServing * energyScale),
-        indent: row.indent,
-      }))
+    ? recipe.nutritionRows.map((row) => {
+        const formatted = fmtNutritionValue(row.unit, perServingFromContributions((c) => c.nutrients[row.sourceUnit]));
+        return {
+          label: row.label,
+          value: showKcalRoundingNote && row.sourceUnit === "kcal" ? `${formatted} *` : formatted,
+          indent: row.indent,
+        };
+      })
     : null;
   const scaledEnvironmentRows: NutritionRow[] | null = recipe.environmentRows
     ? recipe.environmentRows.map((row) => ({
         label: row.label,
-        value: fmtEnvironmentValue(row.unit, row.amountPerServing * energyScale),
+        value: fmtEnvironmentValue(row.unit, perServingFromContributions((c) => c.environment[row.unit])),
       }))
     : null;
+
+  // Pris (kr/porsjon): summer prisoppdelingens per-linje-bidrag med avrunding per linje, × energiskala.
+  const scaledPrice = (pick: (line: RecipePriceLineView) => number): number =>
+    energyScale *
+    (recipe.priceBreakdown?.reduce(
+      (sum, line) => sum + pick(line) * (ratioByIngredientId.get(line.ingredientId) ?? 1),
+      0,
+    ) ?? 0);
+  const priceCentralPerServing = scaledPrice((line) => line.costPerServingNok);
+  const priceLowPerServing = scaledPrice((line) => line.costPerServingLowNok);
+  const priceHighPerServing = scaledPrice((line) => line.costPerServingHighNok);
+  // Kr-etikett (avrundet, lang tankestrek) – spenn når avrundede ender skiller seg, ellers ett tall.
+  const moneyRange = (lowNok: number, highNok: number, withPrefix: boolean): string => {
+    const low = roundPriceDisplay(lowNok);
+    const high = Math.max(low, roundPriceDisplay(highNok));
+    const body = low !== high ? `${formatNok(low)}—${formatNok(high)} kr` : `${formatNok(low)} kr`;
+    return withPrefix ? `ca. ${body}` : body;
+  };
+  const priceLabel =
+    recipe.pricePerServingNok != null ? moneyRange(priceLowPerServing, priceHighPerServing, true) : null;
+  const hasPriceBand = roundPriceDisplay(priceLowPerServing) !== roundPriceDisplay(priceHighPerServing);
+  const typicalPriceNok =
+    recipe.pricePerServingNok != null ? formatNok(priceCentralPerServing) : undefined;
+  // Spenn-etikett (uten «ca.») for én oppdelingslinje, med linjens avrunding.
+  const lineRangeText = (line: RecipePriceLineView): string => {
+    const ratio = ratioByIngredientId.get(line.ingredientId) ?? 1;
+    return moneyRange(
+      line.costPerServingLowNok * energyScale * ratio,
+      line.costPerServingHighNok * energyScale * ratio,
+      false,
+    );
+  };
 
   const allUnscored = DETAIL_DIMENSIONS.every(
     (dimension) => scoreState(recipe.scores.find((s) => s.dimension === dimension)).kind === "unscored",
@@ -505,6 +549,12 @@ export function RecipeDetail({
               source={recipe.nutritionSource}
               coverage={scaledNutritionRows ? (recipe.nutritionComplete ? "god" : "delvis") : "mangler"}
             />
+            {scaledNutritionRows && showKcalRoundingNote ? (
+              <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+                * Ingrediensmengdene rundes av til pene tall, og det kan derfor oppstå små avvik mellom
+                hvor mange kcal du ba om og hvor mange kcal du faktisk får av en porsjon.
+              </p>
+            ) : null}
             {scaledNutritionRows ? (
               <CaveatBox icon="info">
                 Faktatall, ikke en helseskår: per-porsjon-mengdene er beregnet fra Matvaretabellen
@@ -577,11 +627,12 @@ export function RecipeDetail({
                           <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                             <span>{line.name}</span>
                             <span className="em-display" style={{ whiteSpace: "nowrap" }}>
-                              {priceRangeText(line.costPerServingLowNok, line.costPerServingHighNok)}
+                              {lineRangeText(line)}
                             </span>
                           </div>
                           <div className="em-faint" style={{ fontSize: 11 }}>
-                            {Math.round(line.grams * scale)} g ÷ {servings} {porsjonWord(servings)}
+                            {Math.round(line.grams * scale * (ratioByIngredientId.get(line.ingredientId) ?? 1))} g
+                            ÷ {servings} {porsjonWord(servings)}
                           </div>
                         </div>
                       ))}
@@ -597,10 +648,7 @@ export function RecipeDetail({
                       >
                         <span>Sum</span>
                         <span className="em-display">
-                          {priceRangeText(
-                            recipe.priceRangeLowNok ?? recipe.pricePerServingNok ?? 0,
-                            recipe.priceRangeHighNok ?? recipe.pricePerServingNok ?? 0,
-                          )}
+                          {moneyRange(priceLowPerServing, priceHighPerServing, false)}
                         </span>
                       </div>
                       {hasPriceBand && typicalPriceNok != null ? (
