@@ -5,6 +5,7 @@ import type { Ingredient, IngredientCategory, Recipe } from "@etisk-mat/domain";
 import { buildGuidedSteps } from "@etisk-mat/scoring";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { publishedRecipes } from "@/lib/recipe-data";
 import { CookingMode } from "./CookingMode";
 import type { GatherGroup } from "./CookingMode";
 
@@ -51,7 +52,8 @@ function buildGatherGroups(recipe: Recipe): GatherGroup[] {
 
 export default async function CookPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const recipe = published.recipes.find((candidate) => candidate.slug === slug);
+  // Inkluderer oppskrifter admin har godkjent i appen (ADR 0082), så veiledet matlaging finner dem.
+  const recipe = (await publishedRecipes()).find((candidate) => candidate.slug === slug);
   if (recipe === undefined) {
     notFound();
   }

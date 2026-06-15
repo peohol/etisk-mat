@@ -15,7 +15,7 @@ import { getLiveIngredientDetail } from "@/data/live-ingredients";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { getFavoriteButtonState } from "@/lib/favorites/favorites";
-import { recipeViews } from "@/lib/recipe-data";
+import { publishedRecipeViews } from "@/lib/recipe-data";
 
 export const metadata: Metadata = {
   title: "Ingrediensdetalj – Etisk mat",
@@ -76,8 +76,8 @@ function conversionsFor(ingredient: Ingredient): [string, string][] {
   return rows;
 }
 
-function usedInRecipes(ingredientId: string) {
-  return recipeViews.filter((recipe) =>
+async function usedInRecipes(ingredientId: string) {
+  return (await publishedRecipeViews()).filter((recipe) =>
     recipe.ingredients.some((line) => line.ingredientId === ingredientId),
   );
 }
@@ -174,7 +174,7 @@ export default async function IngredientDetailPage({
   const pieceProvenance = massFactProvenance.find((p) => p.attribute === "gramPerPiece");
   // Hvilket faktatall kortet faktisk viser (tetthet har forrang når begge finnes).
   const shownMassProvenance = ingredient.densityGramPerMl ? densityProvenance : pieceProvenance;
-  const usedIn = usedInRecipes(ingredient.id);
+  const usedIn = await usedInRecipes(ingredient.id);
   const price = ingredientPriceView(ingredient.id);
   // Pris vises som spenn (kr/kg) som standard, med «Typisk»-hovedtallet under – samme mønster som
   // oppskriftene (lang tankestrek, avrunding, «per», ingen konkrete varenavn).

@@ -17,7 +17,7 @@ import {
   SupabaseIngredientRepository,
 } from "@etisk-mat/repository";
 import { ingredients as catalogueIngredients } from "@/data/ingredients";
-import { recipeViews } from "@/lib/recipe-data";
+import { publishedRecipeViews } from "@/lib/recipe-data";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 
@@ -48,7 +48,7 @@ export async function resolveFavoriteSubject(
     throw new Error("resolveFavoriteSubject er kun server-side.");
   }
   if (kind === "recipe") {
-    const view = recipeViews.find((recipe) => recipe.slug === slug);
+    const view = (await publishedRecipeViews()).find((recipe) => recipe.slug === slug);
     if (!view) return null;
     return { subjectId: mapId(view.id), title: view.title, href: `/recipes/${view.slug}` };
   }
@@ -141,7 +141,9 @@ export async function listMyFavorites(): Promise<FavoriteListItem[] | null> {
   if (favorites.length === 0) return [];
 
   // Oppskrifter: lagrings-id → visning (deterministisk mapping av appens egne oppskrifter).
-  const recipeBySubjectId = new Map(recipeViews.map((view) => [mapId(view.id), view]));
+  const recipeBySubjectId = new Map(
+    (await publishedRecipeViews()).map((view) => [mapId(view.id), view]),
+  );
 
   // Ingredienser: live-radene dekker alle seedede subjekter (service-role; tom ved feil/ukonfigurert).
   const ingredientBySubjectId = new Map<string, { name: string; slug: string }>();

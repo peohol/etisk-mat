@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { UserRating } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper, SupabaseUserRatingRepository } from "@etisk-mat/repository";
-import { recipeViewBySlug } from "@/lib/recipe-data";
+import { publishedRecipeViewBySlug } from "@/lib/recipe-data";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 
 export interface RateRecipeState {
@@ -24,7 +24,7 @@ const mapRecipeId = createFixtureIdToUuidMapper();
  * slug i appens egne data, så det kan ikke stemmes på vilkårlige id-er.
  */
 export async function rateRecipe(slug: string, stars: number): Promise<RateRecipeState> {
-  const view = recipeViewBySlug(slug);
+  const view = await publishedRecipeViewBySlug(slug);
   if (!view) return { error: "Ukjent oppskrift." };
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
     return { error: "Vurderingen må være et helt tall fra 1 til 5 stjerner." };
@@ -64,7 +64,7 @@ export async function rateRecipe(slug: string, stars: number): Promise<RateRecip
  * uansett at brukeren ikke har noen vurdering.
  */
 export async function removeRating(slug: string): Promise<RateRecipeState> {
-  const view = recipeViewBySlug(slug);
+  const view = await publishedRecipeViewBySlug(slug);
   if (!view) return { error: "Ukjent oppskrift." };
 
   const user = await getAuthenticatedUser();

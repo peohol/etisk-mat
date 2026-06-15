@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { SourceLike } from "@etisk-mat/ui";
-import { deriveLabels, recipeViewBySlug } from "@/lib/recipe-data";
+import { deriveLabels, publishedRecipeViewBySlug } from "@/lib/recipe-data";
 import { getFavoriteButtonState } from "@/lib/favorites/favorites";
 import { getLiveRecipeRatings } from "@/lib/ratings/live-ratings";
 import { RecipeDetail } from "@/components/RecipeDetail";
@@ -16,7 +16,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const recipe = recipeViewBySlug(slug);
+  const recipe = await publishedRecipeViewBySlug(slug);
   return { title: recipe ? `${recipe.title} – Etisk mat` : "Oppskrift – Etisk mat" };
 }
 
@@ -26,7 +26,7 @@ export default async function RecipeDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const recipe = recipeViewBySlug(slug);
+  const recipe = await publishedRecipeViewBySlug(slug);
   if (!recipe) notFound();
 
   // Ekte brukervurderinger fra databasen. Null (Supabase ikke konfigurert) → eksempelvisningen.

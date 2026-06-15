@@ -11,16 +11,28 @@ import generated from "./published-recipes.generated.json";
  * publiseres.
  */
 
+/** En needs_review-oppskrift som admin kan godkjenne for publisering i appen (ADR 0082). */
+export interface ReviewableRecipe {
+  candidateId: string;
+  recipe: Recipe;
+}
+
 export interface PublishedPipelineData {
   recipes: Recipe[];
   ingredientDrafts: Ingredient[];
+  /** Oppskrifter som venter på admins vurdering; vises kun når det finnes en godkjenning i Supabase. */
+  reviewable: ReviewableRecipe[];
 }
 
 let cached: PublishedPipelineData | undefined;
 
 export function loadPublishedPipelineData(): PublishedPipelineData {
   if (cached) return cached;
-  const source = generated as { recipes?: unknown[]; ingredientDrafts?: unknown[] };
+  const source = generated as {
+    recipes?: unknown[];
+    ingredientDrafts?: unknown[];
+    reviewable?: unknown[];
+  };
   const recipes = (source.recipes ?? []).flatMap((raw) => {
     const parsed = Recipe.safeParse(raw);
     return parsed.success && parsed.data.status === "published" ? [parsed.data] : [];
@@ -29,6 +41,13 @@ export function loadPublishedPipelineData(): PublishedPipelineData {
     const parsed = Ingredient.safeParse(raw);
     return parsed.success ? [parsed.data] : [];
   });
-  cached = { recipes, ingredientDrafts };
+  const reviewable = (source.reviewable ?? []).flatMap((raw) => {
+    if (typeof raw !== "object" || raw === null) return [];
+    const entry = raw as { candidateId?: unknown; recipe?: unknown };
+    if (typeof entry.candidateId !== "string") return [];
+    const parsed = Recipe.safeParse(entry.recipe);
+    return parsed.success ? [{ candidateId: entry.candidateId, recipe: parsed.data }] : [];
+  });
+  cached = { recipes, ingredientDrafts, reviewable };
   return cached;
 }

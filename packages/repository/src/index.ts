@@ -160,6 +160,18 @@ export type {
   IngredientReviewDecisionRowStore,
 } from "./supabase/ingredientReviewDecisionRow";
 
+// Supabase-backet admin-review-repository for oppskrifts-import-køen (ADR 0082). Server-side.
+export { SupabaseRecipeReviewDecisionRepository } from "./supabase/recipeReviewDecisionRepository";
+export { createSupabaseRecipeReviewDecisionStore } from "./supabase/recipeReviewDecisionStore";
+export {
+  toRecipeReviewDecisionRow,
+  fromRecipeReviewDecisionRow,
+} from "./supabase/recipeReviewDecisionRow";
+export type {
+  RecipeReviewDecisionRow,
+  RecipeReviewDecisionRowStore,
+} from "./supabase/recipeReviewDecisionRow";
+
 // Innlogget brukerlag: favoritter + preferanser (ADR 0046). Server-side; ingen klientbruk.
 export { SupabaseFavoriteRepository } from "./supabase/favoriteRepository";
 export { createSupabaseFavoriteStore } from "./supabase/favoriteStore";

@@ -32,6 +32,7 @@ import type { SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { pipelineEnvironmentEvidenceByIngredientId } from "@/data/sourced-impact";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { aggregateRecipePriceRange } from "@/lib/price-range";
 import { priceEstimateLabel } from "@/lib/format-price";
 
@@ -368,10 +369,17 @@ export function recipeCardMeta(
 
 const SOURCE_TYPE_FALLBACK: SourceType = "manual_entry";
 
-/** Matvaretabellen-korpuset (id → ingrediens) for navn/kategori/standardvekt i visningen. */
+/**
+ * Ingrediens-oppslag (id → ingrediens) for navn/kategori/standardvekt i visningen: Matvaretabellen-
+ * korpuset + pipeline-ingrediens-utkastene (f.eks. `ing-vann`), slik at oppskrifter som refererer et
+ * pipeline-opprettet utkast viser navnet (ikke den rå id-en). Korpuset vinner ved id-kollisjon.
+ */
 const mvtIngredientById = new Map<string, Ingredient>(
   matvaretabellenImport.ingredients.map((ingredient) => [ingredient.id, ingredient]),
 );
+for (const draft of loadPublishedPipelineData().ingredientDrafts) {
+  if (!mvtIngredientById.has(draft.id)) mvtIngredientById.set(draft.id, draft);
+}
 
 /** Kassalapp-produktvalget (navn + butikk) per ingrediens-id, for proveniens i prisoppdelingen. */
 const kassalappSelectionByIngredientId = new Map(
@@ -592,9 +600,92 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
   };
 }
 
-/** Alle PUBLISERTE oppskrifter fra pipeline-køen (ADR 0070) som visningsmodell. */
+/** Alle PUBLISERTE oppskrifter fra pipeline-køen (ADR 0070) som visningsmodell (innbakt). */
 export const recipeViews: RecipeView[] = loadPublishedPipelineData().recipes.map(pipelineRecipeView);
 
 export function recipeViewBySlug(slug: string): RecipeView | undefined {
   return recipeViews.find((view) => view.slug === slug);
+}
+
+/**
+ * Visningsmodeller for oppskrifter som venter på admins vurdering (needs_review), nøklet på
+ * `candidateId`. Bygges én gang (samme som `recipeViews`); skårene beregnes på nytt fra de innbakte
+ * bevisene, så de kan vises straks admin godkjenner – uten ny deploy (ADR 0082).
+ */
+const reviewableViewByCandidateId: Map<string, RecipeView> = new Map(
+  loadPublishedPipelineData().reviewable.map((entry) => [
+    entry.candidateId,
+    pipelineRecipeView(entry.recipe),
+  ]),
+);
+
+/**
+ * Slår sammen de innbakte publiserte oppskriftene med de needs_review-oppskriftene admin har
+ * godkjent (`approvedCandidateIds`). Ren funksjon – deduplisert på oppskrift-id (innbakt vinner).
+ */
+export function mergeApprovedReviewableViews(
+  published: readonly RecipeView[],
+  reviewableByCandidateId: ReadonlyMap<string, RecipeView>,
+  approvedCandidateIds: ReadonlySet<string>,
+): RecipeView[] {
+  if (approvedCandidateIds.size === 0) return [...published];
+  const byId = new Map(published.map((view) => [view.id, view]));
+  // Dedup på BÅDE id og slug: en godkjent oppskrift som deler id eller slug med en innbakt utelates
+  // (innbakt vinner), så vi aldri får duplikatkort eller kolliderende React-nøkler/slug-oppslag.
+  const slugs = new Set(published.map((view) => view.slug));
+  for (const [candidateId, view] of reviewableByCandidateId) {
+    if (approvedCandidateIds.has(candidateId) && !byId.has(view.id) && !slugs.has(view.slug)) {
+      byId.set(view.id, view);
+      slugs.add(view.slug);
+    }
+  }
+  return [...byId.values()];
+}
+
+/** Kandidat-id-er admin har godkjent for publisering (Supabase). Tom mengde ved feil/ukonfigurert. */
+async function approvedCandidateIds(): Promise<Set<string>> {
+  const decisions = await loadRecipeReviewDecisions();
+  return new Set(
+    decisions.filter((decision) => decision.decision === "approved").map((d) => d.candidateId),
+  );
+}
+
+/**
+ * Effektivt PUBLISERTE oppskrifter PER FORESPØRSEL: de innbakte publiserte + de needs_review-
+ * oppskriftene admin har godkjent i appen (ADR 0082). Godkjenningene leses fra Supabase, så en
+ * oppskrift blir synlig straks admin trykker «Godkjenn» – uten ny deploy. Degraderer til kun de
+ * innbakte når Supabase mangler/feiler.
+ */
+export async function publishedRecipeViews(): Promise<RecipeView[]> {
+  return mergeApprovedReviewableViews(
+    recipeViews,
+    reviewableViewByCandidateId,
+    await approvedCandidateIds(),
+  );
+}
+
+export async function publishedRecipeViewBySlug(slug: string): Promise<RecipeView | undefined> {
+  return (await publishedRecipeViews()).find((view) => view.slug === slug);
+}
+
+/**
+ * Effektivt publiserte RÅ oppskrifter (`Recipe`) per forespørsel: innbakte publiserte + godkjente
+ * needs_review-oppskrifter (ADR 0082). For konsumenter som trenger selve oppskriften, ikke visnings-
+ * modellen (f.eks. veiledet matlaging). Deduplisert på id (innbakt vinner).
+ */
+export async function publishedRecipes(): Promise<Recipe[]> {
+  const approved = await approvedCandidateIds();
+  const data = loadPublishedPipelineData();
+  const byId = new Map(data.recipes.map((recipe) => [recipe.id, recipe]));
+  if (approved.size > 0) {
+    const slugs = new Set(data.recipes.map((recipe) => recipe.slug));
+    for (const entry of data.reviewable) {
+      const { recipe } = entry;
+      if (approved.has(entry.candidateId) && !byId.has(recipe.id) && !slugs.has(recipe.slug)) {
+        byId.set(recipe.id, recipe);
+        slugs.add(recipe.slug);
+      }
+    }
+  }
+  return [...byId.values()];
 }
