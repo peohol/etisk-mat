@@ -54,6 +54,9 @@ export const EvidenceValueUnit = z.enum([
   "wq_behaviour",
   "wq_slaughter",
   "nok",
+  // Tetthet for vekt↔volum-omregning (gram per milliliter, basis `absolute`). Tenner den
+  // sporbare `ml`→`g`-massen; kilde må være godkjent for `density`-dimensjonen. Se ADR 0082/0083.
+  "g_per_ml",
   "unknown",
 ]);
 export type EvidenceValueUnit = z.infer<typeof EvidenceValueUnit>;

@@ -13,12 +13,17 @@ export {
   DIMENSION_EXPLAINERS,
   BAND_COLORS,
   bandColor,
+  readableInk,
+  scaleColor,
+  scoreColor,
+  barFillStyle,
+  SCALE_GRADIENT_CSS,
   confInfo,
   dimLabel,
   scoreState,
   scoreFor,
 } from "./score-logic";
-export type { ScoreState, ScoreBand, ScoreKind, BandColor, ConfInfo, DimensionExplainer } from "./score-logic";
+export type { ScoreState, ScoreBand, ScoreKind, BandColor, BarFillStyle, ConfInfo, DimensionExplainer } from "./score-logic";
 export {
   Chip,
   ConfidenceMeter,

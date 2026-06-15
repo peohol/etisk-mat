@@ -298,7 +298,7 @@ export function RecipeDetail({
                   onClick={() => setServings((value) => Math.max(1, value - 1))}
                   aria-label="Færre porsjoner"
                 >
-                  <Icon name="close" size={12} style={{ transform: "rotate(45deg)" }} />
+                  <Icon name="minus" size={14} />
                 </button>
                 <span style={{ fontWeight: 700, fontSize: 14, minWidth: 70, textAlign: "center" }}>{servings} porsj.</span>
                 <button

@@ -3,8 +3,10 @@ import type { Score, ScoreDimension, SourceType } from "@etisk-mat/domain";
 import { Icon } from "./Icon";
 import type { IconName } from "./Icon";
 import {
-  BAND_COLORS,
-  bandColor,
+  barFillStyle,
+  scoreColor,
+  readableInk,
+  SCALE_GRADIENT_CSS,
   confInfo,
   dimLabel,
   scoreState,
@@ -69,7 +71,7 @@ export function ScoreRow({
   onWhy?: (dimension: ScoreDimension) => void;
 }) {
   const state = scoreState(score);
-  const color = bandColor(state);
+  const color = scoreColor(state);
   const pct = state.value != null ? Math.max(6, Math.min(100, state.value)) : 0;
   const unscored = state.kind === "unscored";
   const hasExplanation = Boolean(score?.explanation?.summary);
@@ -105,7 +107,7 @@ export function ScoreRow({
               className="em-bar__fill"
               style={{
                 right: `${100 - pct}%`,
-                background: color.solid,
+                ...barFillStyle(state),
                 opacity: state.kind === "preliminary" ? 0.5 : 1,
               }}
             />
@@ -150,8 +152,9 @@ export function CompactScores({
     <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
       {dims.map((dimension) => {
         const state = scoreState(scores.find((s) => s.dimension === dimension));
-        const color = bandColor(state);
+        const color = scoreColor(state);
         const missing = state.band === "missing";
+        // Fullmettet bakgrunnsfarge med symbol i den fargen (svart/hvit) som gir best kontrast.
         return (
           <span
             key={dimension}
@@ -163,8 +166,8 @@ export function CompactScores({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              background: missing ? "transparent" : color.soft,
-              color: missing ? "var(--em-ink-3)" : color.ink,
+              background: missing ? "transparent" : color.solid,
+              color: missing ? "var(--em-ink-3)" : readableInk(color.solid),
               border: missing ? "1px dashed var(--em-line-strong)" : "1px solid transparent",
               opacity: state.band === "prelim" ? 0.7 : 1,
             }}
@@ -345,6 +348,7 @@ export const SOURCE_DIMENSION_LABELS_NB: Record<string, string> = {
   environment: "miljø",
   animal_welfare: "dyrevelferd",
   scoring_methodology: "vurderingsmetode",
+  density: "tetthet/omregning",
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -453,23 +457,24 @@ export function EmptyState({
   );
 }
 
-/** Liten fargenøkkel for skår-skalaen (Lav → Middels → God). */
+/** Liten fargenøkkel for skår-skalaen: trinnløs gradient fra Lav (rød) til God (grønn). */
 export function BandLegend({ compact }: { compact?: boolean }) {
-  const items: [keyof typeof BAND_COLORS, string][] = [
-    ["low", "Lav"],
-    ["mid", "Middels"],
-    ["high", "God"],
-  ];
   return (
     <div style={{ display: "flex", alignItems: "center", gap: compact ? 10 : 14, flexWrap: "wrap" }}>
-      {items.map(([band, label]) => (
-        <span key={band} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12 }}>
-          <span
-            style={{ width: 12, height: 12, borderRadius: 4, background: BAND_COLORS[band].solid, flexShrink: 0 }}
-          />
-          <span className="em-muted">{label}</span>
-        </span>
-      ))}
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 12 }}>
+        <span className="em-muted">Lav</span>
+        <span
+          aria-hidden="true"
+          style={{
+            width: compact ? 84 : 120,
+            height: 10,
+            borderRadius: 999,
+            background: SCALE_GRADIENT_CSS,
+            flexShrink: 0,
+          }}
+        />
+        <span className="em-muted">God</span>
+      </span>
       <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12 }}>
         <span
           style={{ width: 12, height: 12, borderRadius: 4, border: "1px dashed var(--em-line-strong)", flexShrink: 0 }}
