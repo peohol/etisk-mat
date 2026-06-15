@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import type { Score, ScoreDimension } from "@etisk-mat/domain";
+import type { RecipeSortKey, RecipeSortDirection, Score, ScoreDimension } from "@etisk-mat/domain";
 import { EmptyState, Icon, scoreState } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeCardChip } from "@/components/RecipeCard";
@@ -39,7 +39,7 @@ function metaFor(item: RecipeListItem, scale = 1): { icon: "clock" | "price"; la
   return meta;
 }
 
-/** Persisterte filtre (uten sortering – sortering/kcal-mål er transiente og bor i lokal state). */
+/** Filter-delmengde (måltid/min-skårer). Sortering og kcal-mål huskes separat på recipeFilters. */
 export interface Filters {
   meals: string[];
   minHealth: number;
@@ -62,20 +62,12 @@ const MEALS: [string, string][] = [
 ];
 
 /**
- * Sorteringsnøkler. «ratio-*» = skår per krone («mest mulig helse/miljø/etikk for pengene»). Pris og
- * ratioene bruker det kcal-skalerte kr/porsjon-estimatet, så de følger kcal-målet i søket.
+ * Sorteringsnøkler (domenet er kilde til sannhet). «ratio-*» = skår per krone («mest mulig
+ * helse/miljø/etikk for pengene»). Pris og ratioene bruker det kcal-skalerte kr/porsjon-estimatet,
+ * så de følger kcal-målet i søket.
  */
-export type SortKey =
-  | "relevance"
-  | "rating"
-  | "price"
-  | "health"
-  | "environment"
-  | "ethics"
-  | "ratio-health"
-  | "ratio-environment"
-  | "ratio-ethics";
-type SortDir = "desc" | "asc";
+export type SortKey = RecipeSortKey;
+type SortDir = RecipeSortDirection;
 
 const SORT_OPTIONS: [SortKey, string][] = [
   ["relevance", "Relevans"],
@@ -363,10 +355,16 @@ export function RecipesList({
   };
   const setFilters = (f: Filters) =>
     updatePrefs({ recipeFilters: { ...prefs.recipeFilters, ...f } });
-  // Sortering og kcal-mål er transiente (ikke persisterte) – de styrer kun denne visningen.
-  const [sortKey, setSortKey] = useState<SortKey>("relevance");
-  const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [targetKcal, setTargetKcal] = useState<number | null>(null);
+  // Sortering og kcal-mål huskes som de øvrige filtrene (innlogget bruker / localStorage).
+  const sortKey = prefs.recipeFilters.sort;
+  const setSortKey = (key: SortKey) =>
+    updatePrefs({ recipeFilters: { ...prefs.recipeFilters, sort: key } });
+  const sortDir = prefs.recipeFilters.sortDir;
+  const setSortDir = (dir: SortDir) =>
+    updatePrefs({ recipeFilters: { ...prefs.recipeFilters, sortDir: dir } });
+  const targetKcal = prefs.recipeFilters.targetKcal;
+  const setTargetKcal = (value: number | null) =>
+    updatePrefs({ recipeFilters: { ...prefs.recipeFilters, targetKcal: value } });
   const results = useMemo(
     () => applySort(applyFilters(items, q, filters), sortKey, sortDir, targetKcal),
     [items, q, filters, sortKey, sortDir, targetKcal],
