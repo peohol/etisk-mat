@@ -76,15 +76,26 @@ ADR 0078). **To engangs-forutsetninger (repo-eier):**
 
    Hemmelighet – committes ALDRI. Kommersiell bruk krever betalt Kassalapp-tilgang (revurder da `allowedUse`).
 
-Henting (per ingrediens; volum/stykk-varer trenger tetthet/gram-per-stykk for kr/kg):
+Henting – to skript (begge gjør INGEN kall uten egress + nøkkel):
 
 ```bash
-# Uten egress/nøkkel: forklarer hva som mangler, henter ingenting.
-pnpm --filter @etisk-mat/public-data acquire-kassalapp-price
+# 1) BATCH (anbefalt): hele den kuraterte mappingen (ingredientMap.ts) for de publiserte
+#    oppskriftene → committer fixtures/kassalapp-price-selection.json. Rate-limit-vennlig.
+pnpm --filter @etisk-mat/public-data acquire-kassalapp-pricelist [--dry-run]
 
-# Med nøkkel: søk + velg produkt + bygg prisbevis (--dry-run for å se uten å skrive).
+# 2) ENKELT (beredskap, per ingrediens; volum/stykk-varer trenger tetthet/gram-per-stykk):
 pnpm --filter @etisk-mat/public-data acquire-kassalapp-price -- \
   --ingredient-id ing-mvt-hvetemel --name "hvetemel" [--ean <ean>] [--density 0.55] [--gram-per-piece 60] [--dry-run]
 ```
 
-Attribusjon (Kassalapp) kreves der pris vises. Produkt-feltnavn bør bekreftes ved første live henting.
+Batch-runneren pinner et representativt produkt per ingrediens (`ingredientMap.ts`), slår opp via EAN
+(fallback: søk + navnefilter), henter tetthet/gram-per-stykk fra Matvaretabellen-ingrediensen, og
+velger deterministisk laveste gyldige NOK/kg. Snapshotet bygges om til `price`-`EvidenceItem`-er av
+`priceList.ts` og vises som «≈ X kr per porsjon» på oppskriftssidene.
+
+**Bekreftet ved første live henting (2026-06-14):** feltnavnene stemmer med det tolerante skjemaet
+(`current_price` som tall i søk og `{ price }` ved EAN-oppslag; `weight`/`weight_unit`; `store.name`;
+`products`-wrapper). Ett reelt avvik: `weight`/`weight_unit` er ofte `null` og pakkestørrelsen står i
+NAVNET (f.eks. «Hvetemel 1kg») – håndteres av `parseWeightFromName`/`resolveProductWeight` (konservativ,
+gjetter ikke). `ing-mvt-miso` finnes som paste i katalogen, men uten prisdata → utelatt (ingen pris
+fabrikkeres). Attribusjon (Kassalapp) kreves der pris vises.

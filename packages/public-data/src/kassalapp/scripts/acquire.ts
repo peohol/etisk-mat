@@ -13,7 +13,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { readApiToken, searchProducts, productsByEan, currentPriceNok, type KassalappProduct } from "../api";
-import { productToPricePerKg, type PricePerKgContext } from "../price";
+import { productToPricePerKg, resolveProductWeight, type PricePerKgContext } from "../price";
 import { buildKassalappPriceEvidence } from "../evidence";
 
 const SELECTION_PATH = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "kassalapp-price-selection.json");
@@ -62,8 +62,10 @@ async function main(): Promise<number> {
 
   let chosen: { product: KassalappProduct; nokPerKg: number; packageKg: number } | undefined;
   for (const product of products) {
+    const rw = resolveProductWeight({ weight: product.weight, weightUnit: product.weight_unit, name: product.name });
+    if (!rw) continue;
     const price = productToPricePerKg(
-      { currentPrice: currentPriceNok(product), weight: product.weight, weightUnit: product.weight_unit },
+      { currentPrice: currentPriceNok(product), weight: rw.weight, weightUnit: rw.unit },
       ctx,
     );
     if (price.ok) {
@@ -78,16 +80,20 @@ async function main(): Promise<number> {
           ? (JSON.parse(readFileSync(SELECTION_PATH, "utf8")) as Record<string, unknown>[])
           : [];
         const next = list.filter((e) => e.ingredientId !== ingredientId);
+        // Samme rad-format som batch-runneren (validert av KassalappPriceSelection i priceList.ts).
         next.push({
           ingredientId,
           ean: product.ean ?? null,
           productName: product.name,
           store: product.store?.name ?? null,
-          nokPerKg: evidence.value,
+          nokPerKg: Math.round(price.nokPerKg * 100) / 100,
           currency: "NOK",
           sourcePrice: currentPriceNok(product) ?? null,
-          weight: product.weight,
-          weightUnit: product.weight_unit,
+          packageWeight: rw.weight,
+          packageUnit: rw.unit,
+          weightSource: rw.source,
+          basis: price.basis,
+          url: product.url ?? null,
           retrievedAt,
         });
         next.sort((a, b) => String(a.ingredientId).localeCompare(String(b.ingredientId)));
