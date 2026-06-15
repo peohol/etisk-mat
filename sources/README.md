@@ -42,6 +42,22 @@ totalt inkl. andre kategorier. Hovedårsaker bl.a. sår, behandlings-/håndterin
 infeksjons- og miljøforhold; 12,7 mill. døde rensefisk. Disse funnene ligger til grunn for den
 (foreløpige, konservative) avbildningen til `wq_*`-velferdsdelskårer – se review-dokumentet.
 
+## FAO/INFOODS Density Database – tetthet/omregning (`density`)
+
+> FAO/INFOODS, *Density Database Version 2.0*, Rome, 2012. E-ISBN 978-92-5-107346-9.
+> Godkjent kilde: `src-fao-infoods-density`
+> (review: `docs/source-policy/reviews/fao-infoods-density.md`; ADR 0081).
+
+| Fil | Hva det er |
+| --- | --- |
+| `FAO INFOODS Density Database Version 2.0 (2012).pdf` | Internasjonal sammenstilling av tetthet/spesifikk vekt (g/ml) for matvarer og væsker. Grunnlag for sporbar `ml`→`g`-omregning (`densityGramPerMl`, ADR 0006). |
+
+**Lisens:** «© FAO 2012. All rights reserved» – **ikke** en åpen/CC-lisens. Ikke-kommersiell bruk
+gratis på forespørsel; kommersiell reproduksjon kan kreve gebyr. Godkjenningen hviler på at numeriske
+**tetthetsverdier er fysiske faktaopplysninger** (ikke opphavsrettsbeskyttet): kun enkeltverdier vi
+trenger transkriberes manuelt MED kildehenvisning til FAO/INFOODS – samme faktatall-prinsipp som for
+Poore & Nemecek. Re-vurder rettighetene før en eventuell bred kommersiell reproduksjon av tabellverket.
+
 ## Viktig
 
 - Filene er **rådokumenter for referanse/sitering**, ikke noe appen leser i runtime. Ingen

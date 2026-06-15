@@ -205,6 +205,22 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/kassalapp.md");
   });
 
+  it("FAO/INFOODS Density Database er approved + full for density (vekt-volum-omregning)", () => {
+    const fao = rec("src-fao-infoods-density");
+    expect(fao.approvalStatus).toBe("approved");
+    expect(fao.allowedUse).toBe("full");
+    expect(fao.allowedForDimensions).toEqual(["density"]);
+    expect(fao.license).toBeDefined();
+    expect(isApprovedForFullUse(fao)).toBe(true);
+    expect([...APPROVED_REAL_SOURCE_IDS]).toContain("src-fao-infoods-density");
+    // Publiserbar for density, men ikke for feil dimensjon.
+    expect(publishable("src-fao-infoods-density", "density")).toBe(true);
+    expect(publishable("src-fao-infoods-density", "nutrition")).toBe(false);
+    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-fao-infoods-density");
+    expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/fao-infoods-density.md");
+    expect(assessment?.whyNotApproved).toBeUndefined();
+  });
+
   it("ikke-kommersielle kilder (GBD/PhyFoodComp) er restricted og ikke publiserbare", () => {
     for (const id of ["src-gbd-ihme", "src-phyfoodcomp"]) {
       expect(rec(id).approvalStatus).toBe("restricted");
