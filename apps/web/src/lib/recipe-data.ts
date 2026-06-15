@@ -630,8 +630,14 @@ export function mergeApprovedReviewableViews(
 ): RecipeView[] {
   if (approvedCandidateIds.size === 0) return [...published];
   const byId = new Map(published.map((view) => [view.id, view]));
+  // Dedup på BÅDE id og slug: en godkjent oppskrift som deler id eller slug med en innbakt utelates
+  // (innbakt vinner), så vi aldri får duplikatkort eller kolliderende React-nøkler/slug-oppslag.
+  const slugs = new Set(published.map((view) => view.slug));
   for (const [candidateId, view] of reviewableByCandidateId) {
-    if (approvedCandidateIds.has(candidateId) && !byId.has(view.id)) byId.set(view.id, view);
+    if (approvedCandidateIds.has(candidateId) && !byId.has(view.id) && !slugs.has(view.slug)) {
+      byId.set(view.id, view);
+      slugs.add(view.slug);
+    }
   }
   return [...byId.values()];
 }
@@ -672,9 +678,12 @@ export async function publishedRecipes(): Promise<Recipe[]> {
   const data = loadPublishedPipelineData();
   const byId = new Map(data.recipes.map((recipe) => [recipe.id, recipe]));
   if (approved.size > 0) {
+    const slugs = new Set(data.recipes.map((recipe) => recipe.slug));
     for (const entry of data.reviewable) {
-      if (approved.has(entry.candidateId) && !byId.has(entry.recipe.id)) {
-        byId.set(entry.recipe.id, entry.recipe);
+      const { recipe } = entry;
+      if (approved.has(entry.candidateId) && !byId.has(recipe.id) && !slugs.has(recipe.slug)) {
+        byId.set(recipe.id, recipe);
+        slugs.add(recipe.slug);
       }
     }
   }

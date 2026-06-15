@@ -2,7 +2,7 @@ import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
 import { scoreState } from "@etisk-mat/ui";
 import type { RecipeListItem } from "@/components/RecipesList";
-import { recipeViews, type RecipeView } from "@/lib/recipe-data";
+import type { RecipeView } from "@/lib/recipe-data";
 import { aliasesFor, ingredients } from "@/data/ingredients";
 
 /* Felles, serialiserbare søkedata for oppskrifter og ingredienser. Brukes både av
@@ -37,8 +37,6 @@ export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
   };
 }
 
-/** Innbakte publiserte oppskrifter som flate listeelementer (godkjente vises via publishedRecipeViews). */
-export const recipeListItems: RecipeListItem[] = recipeViews.map(toRecipeListItem);
 
 /** Én søkbar ingrediens (navn + synonymer + kategori). */
 export interface IngredientSearchItem {

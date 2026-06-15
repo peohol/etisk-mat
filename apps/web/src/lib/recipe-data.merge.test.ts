@@ -34,4 +34,10 @@ describe("mergeApprovedReviewableViews", () => {
     const out = mergeApprovedReviewableViews(published, dupReviewable, new Set(["cand-x"]));
     expect(out.map((v) => v.id)).toEqual(["recipe-1", "recipe-2"]);
   });
+
+  it("dedupliserer også på slug (ingen duplikatkort/kolliderende nøkler)", () => {
+    const slugClash = new Map<string, RecipeView>([["cand-y", view("recipe-9", "recipe-1")]]);
+    const out = mergeApprovedReviewableViews(published, slugClash, new Set(["cand-y"]));
+    expect(out.map((v) => v.id)).toEqual(["recipe-1", "recipe-2"]);
+  });
 });

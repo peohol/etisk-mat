@@ -29,14 +29,14 @@ function readJsonDir(dir) {
     .filter((value) => value !== undefined);
 }
 
-// Kandidater som venter på admins vurdering (needs_review): recipeId → candidateId. Disse
-// oppskriftene bakes med som `reviewable`, slik at admins «Godkjenn» kan vise dem i runtime uten ny
-// deploy (ADR 0082). De er IKKE publisert i seg selv – web-appen viser dem kun når det finnes en
-// godkjenning i Supabase.
-const candidateIdByRecipeId = new Map();
+// Kandidater som venter på admins vurdering (needs_review). Oppskriftene deres bakes med som
+// `reviewable`, slik at admins «Godkjenn» kan vise dem i runtime uten ny deploy (ADR 0082). De er
+// IKKE publisert i seg selv – web-appen viser dem kun når det finnes en godkjenning i Supabase.
+// Koblingen går via oppskriftsfilas egen `candidateId` (autoritativ), ikke via filnavn/recipe.id.
+const needsReviewCandidateIds = new Set();
 for (const raw of readJsonDir(path.join(pipelineDir, "candidates"))) {
-  if (raw && typeof raw === "object" && raw.status === "needs_review" && typeof raw.recipeId === "string") {
-    candidateIdByRecipeId.set(raw.recipeId, raw.id);
+  if (raw && typeof raw === "object" && raw.status === "needs_review" && typeof raw.id === "string") {
+    needsReviewCandidateIds.add(raw.id);
   }
 }
 
@@ -46,8 +46,10 @@ for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
   const recipe = raw && typeof raw === "object" ? raw.recipe : undefined;
   if (!recipe) continue;
   if (recipe.status === "published") recipes.push(recipe);
-  const candidateId = candidateIdByRecipeId.get(recipe.id);
-  if (candidateId) reviewable.push({ candidateId, recipe });
+  const candidateId = raw && typeof raw === "object" ? raw.candidateId : undefined;
+  if (typeof candidateId === "string" && needsReviewCandidateIds.has(candidateId)) {
+    reviewable.push({ candidateId, recipe });
+  }
 }
 const ingredientDrafts = readJsonDir(path.join(pipelineDir, "ingredients"));
 
