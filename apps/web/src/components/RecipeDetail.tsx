@@ -501,7 +501,7 @@ export function RecipeDetail({
           <Section title="Næring per porsjon">
             <NutritionPanel
               rows={scaledNutritionRows}
-              perLabel="per porsjon"
+              perLabel=""
               source={recipe.nutritionSource}
               coverage={scaledNutritionRows ? (recipe.nutritionComplete ? "god" : "delvis") : "mangler"}
             />
@@ -528,11 +528,6 @@ export function RecipeDetail({
                     </div>
                   ))}
                 </div>
-                <div style={{ marginTop: 10 }}>
-                  <span className="em-faint" style={{ fontSize: 11 }}>
-                    per porsjon
-                  </span>
-                </div>
                 <CaveatBox icon="info">
                   Faktatall, ikke en miljøskår: mengdene er beregnet fra livssyklusdata, vektet etter
                   masse og delt på antall porsjoner.
@@ -552,18 +547,12 @@ export function RecipeDetail({
             )}
           </Section>
 
-          <Section title="Pris">
+          <Section title="Pris per porsjon">
             {recipe.pricePerServingNok != null ? (
               <>
                 <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-                  <span>
-                    <span className="em-display" style={{ fontSize: 24 }}>
-                      {priceLabel}
-                    </span>
-                    <span className="em-faint" style={{ fontSize: 12 }}>
-                      {" "}
-                      per porsjon
-                    </span>
+                  <span className="em-display" style={{ fontSize: 24 }}>
+                    {priceLabel}
                   </span>
                   <Chip kind="neutral" icon="info">
                     Estimat
@@ -571,7 +560,7 @@ export function RecipeDetail({
                 </div>
                 {hasPriceBand && typicalPriceNok != null ? (
                   <p className="em-faint" style={{ fontSize: 12.5, marginTop: 4 }}>
-                    Typisk {typicalPriceNok} kr per porsjon
+                    Typisk {typicalPriceNok} kr
                   </p>
                 ) : null}
                 {recipe.priceBreakdown && recipe.priceBreakdown.length > 0 ? (
@@ -606,7 +595,7 @@ export function RecipeDetail({
                           fontSize: 12.5,
                         }}
                       >
-                        <span>Sum per porsjon</span>
+                        <span>Sum</span>
                         <span className="em-display">
                           {priceRangeText(
                             recipe.priceRangeLowNok ?? recipe.pricePerServingNok ?? 0,
