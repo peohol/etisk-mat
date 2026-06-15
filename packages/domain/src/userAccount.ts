@@ -19,9 +19,26 @@ export const UserProfile = z.object({
 });
 export type UserProfile = z.infer<typeof UserProfile>;
 
-/** Sorteringsvalg for oppskriftslisten (speiler web-filtrene). */
-export const RecipeSortKey = z.enum(["relevance", "rating", "health"]);
+/**
+ * Sorteringsvalg for oppskriftslisten (speiler web-filtrene i RecipesList).
+ * «ratio-*» = skår per krone.
+ */
+export const RecipeSortKey = z.enum([
+  "relevance",
+  "rating",
+  "price",
+  "health",
+  "environment",
+  "ethics",
+  "ratio-health",
+  "ratio-environment",
+  "ratio-ethics",
+]);
 export type RecipeSortKey = z.infer<typeof RecipeSortKey>;
+
+/** Sorteringsretning: høy→lav (desc) eller lav→høy (asc). */
+export const RecipeSortDirection = z.enum(["desc", "asc"]);
+export type RecipeSortDirection = z.infer<typeof RecipeSortDirection>;
 
 /** Diett-flagg brukeren kan filtrere på som standard. */
 export const DietPreferences = z.object({
@@ -34,14 +51,18 @@ export type DietPreferences = z.infer<typeof DietPreferences>;
 /** Lagrede standardvalg for oppskriftsfiltrering (speiler filtrene i RecipesList). */
 export const RecipeFilterPreferences = z.object({
   sort: RecipeSortKey.default("relevance"),
+  /** Sorteringsretning for valgt sortering (ignoreres for "relevance"). */
+  sortDir: RecipeSortDirection.default("desc"),
+  /** Mål-kalorier per porsjon (skalerer pris-/ratio-tall). `null` = naturlig (ingen skalering). */
+  targetKcal: z.number().positive().nullable().default(null),
   /** Måltidstagger som forhåndsvelges (f.eks. "middag", "suppe"). */
   meals: z.array(z.string().min(1)).default([]),
-  /** Minste helseskår (0 = ingen grense). */
+  /** Minimum helseskår (0 = ingen grense). */
   minHealth: z.number().min(0).max(100).default(0),
-  /** Bare oppskrifter med kildebelagt næring. */
-  onlySourced: z.boolean().default(false),
-  /** Skjul oppskrifter med foreløpige/uskårede verdier. */
-  hidePreliminary: z.boolean().default(false),
+  /** Minimum miljøskår (0 = ingen grense). */
+  minEnvironment: z.number().min(0).max(100).default(0),
+  /** Minimum etikkskår (0 = ingen grense). */
+  minEthics: z.number().min(0).max(100).default(0),
   diets: DietPreferences.default({}),
 });
 export type RecipeFilterPreferences = z.infer<typeof RecipeFilterPreferences>;

@@ -40,6 +40,10 @@ class FakeUserRatingStore implements UserRatingRowStore {
   async selectByRecipe(recipeId: string): Promise<UserRatingRow[]> {
     return [...this.rows.values()].filter((r) => r.recipe_id === recipeId);
   }
+  async selectByRecipes(recipeIds: string[]): Promise<UserRatingRow[]> {
+    const set = new Set(recipeIds);
+    return [...this.rows.values()].filter((r) => set.has(r.recipe_id));
+  }
   async selectAll(): Promise<UserRatingRow[]> {
     return [...this.rows.values()];
   }
@@ -114,6 +118,19 @@ describe("SupabaseUserRatingRepository", () => {
     expect(stats.average).toBeCloseTo(4, 5);
     const histogram = await repo.aggregateForRecipe(RECIPE_UUID);
     expect(histogram.distribution).toEqual([0, 0, 1, 0, 1]);
+  });
+
+  it("listForRecipes henter vurderinger for flere oppskrifter i ett kall", async () => {
+    const repo = new SupabaseUserRatingRepository(new FakeUserRatingStore(), FIXTURE_OPTS);
+    const OTHER_RECIPE = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    await repo.save(ratingInput(ID1, USER_A, 5));
+    await repo.save(ratingInput(ID2, USER_B, 3, { recipeId: OTHER_RECIPE }));
+    const all = await repo.listForRecipes([RECIPE_UUID, OTHER_RECIPE]);
+    expect(all).toHaveLength(2);
+    const byRecipe = new Set(all.map((r) => r.recipeId));
+    expect(byRecipe).toEqual(new Set([RECIPE_UUID, OTHER_RECIPE]));
+    // Ukjent oppskrift uten stemmer gir ingen rader; tom liste gir tom liste.
+    expect(await repo.listForRecipes([])).toHaveLength(0);
   });
 
   it("deleteByUserRecipe fjerner kun brukerens egen stemme på oppskriften", async () => {

@@ -13,10 +13,12 @@ export interface PersistedPreferences {
 
 export const DEFAULT_RECIPE_FILTERS: RecipeFilterPreferences = {
   sort: "relevance",
+  sortDir: "desc",
+  targetKcal: null,
   meals: [],
   minHealth: 0,
-  onlySourced: false,
-  hidePreliminary: false,
+  minEnvironment: 0,
+  minEthics: 0,
   diets: { vegansk: false, vegetarisk: false, glutenfri: false },
 };
 
