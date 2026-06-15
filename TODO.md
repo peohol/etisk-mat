@@ -16,6 +16,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 
 ## Fra kritisk gjennomgang
 
+- [x] **«Min handleliste» – planlagte retter + utledet handleliste (ADR 0086):** innlogget bruker kan
+      trykke «Legg til i handleliste» på oppskriftskortene i «Hva kan jeg lage?» (under «x % dekket»).
+      Retten havner under «Planlagte retter» på konto-siden, og ingrediensene brukeren manglet samles
+      på en handleliste – summert på tvers av retter, sortert etter kategori, med avkryssingsbokser og
+      et grovt prisanslag per ingrediens (+ samlet sum) fra Kassalapp-kiloprisen (samme lav–høy-bånd
+      som kilopris-kortet). Fjerner man en rett, trekkes bare dens fraksjon fra (lista UTLEDES fra de
+      gjenværende rettene; ingen lagret sum). Lagring: `shopping_lists` (én jsonb-rad per bruker,
+      per-bruker-RLS, ryddes ved kontosletting) + `SupabaseShoppingListRepository`; domenemodell
+      `ShoppingList`/`PlannedRecipe`; ren `aggregateShoppingList`. 16 nye tester. GJENSTÅR: ev. vise
+      stk/fedd der det er naturlig (mengder vises i gram nå), og dele handlelista uten innlogging.
 - [x] **Fase 1:** publiseringsport (`status`), merking på entitetsnivå (`isExampleData`),
       seed-validering i CI, confidence-rubrikk og kandidatkilder dokumentert.
 - [x] **Fase 2:** provenance-felter i datamodellen (Score-subjekt/basis/dataVersion,

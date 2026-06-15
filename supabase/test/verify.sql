@@ -20,7 +20,7 @@ declare
     'provenance_run_sources', 'provenance_run_evidence',
     'scores',
     'attribute_provenance', 'attribute_provenance_evidence', 'attribute_provenance_sources',
-    'user_ratings', 'user_preferences', 'favorites',
+    'user_ratings', 'user_preferences', 'favorites', 'shopping_lists',
     'ingredient_review_decisions', 'recipe_review_decisions'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og

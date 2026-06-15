@@ -12,6 +12,7 @@ import {
 import { EmptyInline, Icon } from "@etisk-mat/ui";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences } from "@/lib/preferences/types";
+import { AddToShoppingListButton } from "@/components/AddToShoppingListButton";
 
 export interface PantryIngredient {
   id: string;
@@ -29,11 +30,20 @@ export interface PantryMatcherProps {
   recipes: PantryRecipe[];
   isLoggedIn: boolean;
   serverInitial: PersistedPreferences | null;
+  /** Recipe-id-er som allerede ligger i brukerens handleliste (for «I handlelista»-tilstand). */
+  plannedRecipeIds: string[];
 }
 
 const MEAT_FISH: IngredientCategory[] = ["kjøtt", "fisk_skalldyr"];
 
-export function PantryMatcher({ ingredients, recipes, isLoggedIn, serverInitial }: PantryMatcherProps) {
+export function PantryMatcher({
+  ingredients,
+  recipes,
+  isLoggedIn,
+  serverInitial,
+  plannedRecipeIds,
+}: PantryMatcherProps) {
+  const plannedRecipes = useMemo(() => new Set(plannedRecipeIds), [plannedRecipeIds]);
   // Auto-lagrende preferanser: utvalget og erstatt-bryteren huskes uten egen lagre-knapp.
   const { prefs, update, remember } = usePreferences({ isLoggedIn, serverInitial });
   const [query, setQuery] = useState("");
@@ -248,7 +258,7 @@ export function PantryMatcher({ ingredients, recipes, isLoggedIn, serverInitial 
               const complete = match.missing.length === 0;
               return (
                 <li key={match.recipeId} className="em-card em-card--pad">
-                  <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
                     <Link
                       href={`/recipes/${recipe.slug}`}
                       className="em-display"
@@ -256,9 +266,26 @@ export function PantryMatcher({ ingredients, recipes, isLoggedIn, serverInitial 
                     >
                       {recipe.title}
                     </Link>
-                    <span className={`em-chip ${complete ? "em-chip--good" : "em-chip--neutral"}`}>
-                      {pct} % dekket
-                    </span>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "flex-end",
+                        gap: 8,
+                        flexShrink: 0,
+                      }}
+                    >
+                      <span className={`em-chip ${complete ? "em-chip--good" : "em-chip--neutral"}`}>
+                        {pct} % dekket
+                      </span>
+                      {isLoggedIn ? (
+                        <AddToShoppingListButton
+                          recipeId={match.recipeId}
+                          missingIngredientIds={match.missing}
+                          initialPlanned={plannedRecipes.has(match.recipeId)}
+                        />
+                      ) : null}
+                    </div>
                   </div>
                   {match.substituted.length > 0 ? (
                     <p className="em-muted" style={{ fontSize: 13, marginTop: 7 }}>
