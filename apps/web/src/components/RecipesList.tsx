@@ -8,6 +8,7 @@ import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences } from "@/lib/preferences/types";
+import { priceEstimateLabel } from "@/lib/format-price";
 
 export interface RecipeListItem {
   slug: string;
@@ -16,6 +17,11 @@ export interface RecipeListItem {
   servings: number;
   totalTimeMinutes?: number;
   pricePerServingNok?: number;
+  /** Typisk kr/porsjon-spenn (lav/høy) – vises som spenn på kortene når båndet finnes. */
+  priceRangeLowNok?: number;
+  priceRangeHighNok?: number;
+  /** Naturlig energi (kcal) per porsjon når fullt kildebelagt – for kcal-mål-skalering i søket. */
+  energyPerServingKcal: number | null;
   tags: string[];
   scores: Score[];
   dietChips: RecipeCardChip[];
@@ -29,8 +35,8 @@ export interface RecipeListItem {
 function metaFor(item: RecipeListItem): { icon: "clock" | "price"; label: string }[] {
   const meta: { icon: "clock" | "price"; label: string }[] = [];
   if (item.totalTimeMinutes != null) meta.push({ icon: "clock", label: `${item.totalTimeMinutes} min` });
-  if (item.pricePerServingNok != null)
-    meta.push({ icon: "price", label: `ca. ${item.pricePerServingNok} kr` });
+  const price = priceEstimateLabel(item);
+  if (price != null) meta.push({ icon: "price", label: `${price} per porsjon` });
   return meta;
 }
 

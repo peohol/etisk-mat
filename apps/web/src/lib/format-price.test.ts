@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { formatNok, priceEstimateLabel, roundPriceDisplay } from "./format-price";
+
+describe("roundPriceDisplay", () => {
+  it("runder til to gjeldende siffer med nærmeste 5 på det andre", () => {
+    expect(roundPriceDisplay(1.4)).toBeCloseTo(1.5, 6);
+    expect(roundPriceDisplay(19)).toBe(20);
+    expect(roundPriceDisplay(63)).toBe(65);
+    expect(roundPriceDisplay(143)).toBe(150);
+    expect(roundPriceDisplay(1387)).toBe(1500);
+  });
+
+  it("håndterer 0 og ugyldige tall", () => {
+    expect(roundPriceDisplay(0)).toBe(0);
+    expect(roundPriceDisplay(Number.NaN)).toBe(0);
+  });
+});
+
+describe("formatNok", () => {
+  it("viser norsk format uten unødvendige desimaler", () => {
+    expect(formatNok(1.4)).toBe("1,5");
+    expect(formatNok(19)).toBe("20");
+    expect(formatNok(143)).toBe("150");
+  });
+});
+
+describe("priceEstimateLabel", () => {
+  it("viser et spenn når bånd finnes", () => {
+    expect(
+      priceEstimateLabel({ pricePerServingNok: 6, priceRangeLowNok: 4.2, priceRangeHighNok: 9.8 }),
+    ).toBe("ca. 4—10 kr");
+  });
+
+  it("viser ett tall når bånd mangler", () => {
+    expect(priceEstimateLabel({ pricePerServingNok: 6 })).toBe("ca. 6 kr");
+  });
+
+  it("kollapser til ett tall når båndet runder likt", () => {
+    expect(
+      priceEstimateLabel({ pricePerServingNok: 6, priceRangeLowNok: 5.9, priceRangeHighNok: 6.1 }),
+    ).toBe("ca. 6 kr");
+  });
+
+  it("skalerer (kalori-mål) før avrunding", () => {
+    expect(
+      priceEstimateLabel({ pricePerServingNok: 6, priceRangeLowNok: 4, priceRangeHighNok: 8 }, 2),
+    ).toBe("ca. 8—15 kr");
+  });
+
+  it("returnerer null uten pris", () => {
+    expect(priceEstimateLabel({})).toBeNull();
+  });
+});

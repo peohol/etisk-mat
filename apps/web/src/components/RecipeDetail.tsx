@@ -23,6 +23,7 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
 import { energyScaleFactor } from "@/lib/energy-scaling";
+import { formatNok, priceEstimateLabel, roundPriceDisplay } from "@/lib/format-price";
 import { fmtQty } from "@/lib/format-quantity";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import type { RecipeView } from "@/lib/recipe-data";
@@ -109,9 +110,19 @@ export function RecipeDetail({
 
   // Et kcal-mål endrer porsjonsstørrelsen, så kr/porsjon følger energiskalaen (større porsjon →
   // mer mat → høyere pris). Porsjonsvalget påvirker derimot ikke kr/porsjon (mer mat, flere porsjoner).
-  const round1 = (value: number) => Math.round(value * 10) / 10;
-  const scaledPricePerServingNok =
-    recipe.pricePerServingNok != null ? round1(recipe.pricePerServingNok * energyScale) : undefined;
+  // Pris vises som et SPENN (typisk lav–høy), skalert med kalori-målet og rundet til lett-leselige tall.
+  // «Typisk ca.»-tallet under er hovedtallet (enkeltverdien). Begge følger porsjonens energiskala.
+  const priceLabel = priceEstimateLabel(recipe, energyScale); // «ca. x–y kr» (eller «ca. x kr»)
+  const hasPriceBand = recipe.priceRangeLowNok != null && recipe.priceRangeHighNok != null;
+  const typicalPriceNok =
+    recipe.pricePerServingNok != null ? formatNok(recipe.pricePerServingNok * energyScale) : undefined;
+  // Spenn-etikett (uten «ca.») for én oppdelingslinje/summen, skalert med energiskalaen.
+  const priceRangeText = (lowNok: number, highNok: number): string => {
+    const low = roundPriceDisplay(lowNok * energyScale);
+    const high = Math.max(low, roundPriceDisplay(highNok * energyScale));
+    return low !== high ? `${formatNok(low)}—${formatNok(high)} kr` : `${formatNok(low)} kr`;
+  };
+  const porsjonWord = (n: number) => (n === 1 ? "porsjon" : "porsjoner");
 
   const allUnscored = DETAIL_DIMENSIONS.every(
     (dimension) => scoreState(recipe.scores.find((s) => s.dimension === dimension)).kind === "unscored",
@@ -152,11 +163,11 @@ export function RecipeDetail({
           ) : null}
           <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
             <Icon name="portions" size={15} />
-            {recipe.servings} porsj. (oppskrift)
+            {recipe.servings} {porsjonWord(recipe.servings)} (oppskrift)
           </span>
           <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
             <Icon name="price" size={15} />
-            {scaledPricePerServingNok != null ? `ca. ${scaledPricePerServingNok} kr/porsj.` : "pris mangler"}
+            {priceLabel != null ? `${priceLabel} per porsjon` : "pris mangler"}
           </span>
         </div>
         {(chips.length > 0 || recipe.dietChips.length > 0) ? (
@@ -485,21 +496,20 @@ export function RecipeDetail({
                 <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
                   <span>
                     <span className="em-display" style={{ fontSize: 24 }}>
-                      ca. {scaledPricePerServingNok} kr
+                      {priceLabel}
                     </span>
                     <span className="em-faint" style={{ fontSize: 12 }}>
                       {" "}
-                      / porsjon
+                      per porsjon
                     </span>
                   </span>
                   <Chip kind="neutral" icon="info">
                     Estimat
                   </Chip>
                 </div>
-                {recipe.priceRangeLowNok != null && recipe.priceRangeHighNok != null ? (
+                {hasPriceBand && typicalPriceNok != null ? (
                   <p className="em-faint" style={{ fontSize: 12.5, marginTop: 4 }}>
-                    Typisk {recipe.priceRangeLowNok}–{recipe.priceRangeHighNok} kr / porsjon
-                    (avhengig av merke-/varevalg)
+                    Typisk {typicalPriceNok} kr per porsjon
                   </p>
                 ) : null}
                 {recipe.priceBreakdown && recipe.priceBreakdown.length > 0 ? (
@@ -516,14 +526,11 @@ export function RecipeDetail({
                           <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                             <span>{line.name}</span>
                             <span className="em-display" style={{ whiteSpace: "nowrap" }}>
-                              {(line.costPerServingNok * energyScale).toFixed(2)} kr
+                              {priceRangeText(line.costPerServingLowNok, line.costPerServingHighNok)}
                             </span>
                           </div>
                           <div className="em-faint" style={{ fontSize: 11 }}>
-                            {Math.round(line.grams * energyScale)} g × {line.nokPerKg.toFixed(2)} kr/kg ÷{" "}
-                            {recipe.servings} porsj.
-                            {line.productName ? ` · ${line.productName}` : ""}
-                            {line.store ? ` (${line.store})` : ""}
+                            {Math.round(line.grams * scale)} g ÷ {servings} {porsjonWord(servings)}
                           </div>
                         </div>
                       ))}
@@ -538,25 +545,29 @@ export function RecipeDetail({
                         }}
                       >
                         <span>Sum per porsjon</span>
-                        <span className="em-display">ca. {scaledPricePerServingNok} kr</span>
+                        <span className="em-display">
+                          {priceRangeText(
+                            recipe.priceRangeLowNok ?? recipe.pricePerServingNok ?? 0,
+                            recipe.priceRangeHighNok ?? recipe.pricePerServingNok ?? 0,
+                          )}
+                        </span>
                       </div>
-                      {recipe.priceRangeLowNok != null && recipe.priceRangeHighNok != null ? (
+                      {hasPriceBand && typicalPriceNok != null ? (
                         <div
                           className="em-faint"
                           style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11.5 }}
                         >
-                          <span>Typisk spenn</span>
-                          <span>
-                            {recipe.priceRangeLowNok}–{recipe.priceRangeHighNok} kr
-                          </span>
+                          <span>Typisk</span>
+                          <span>ca. {typicalPriceNok} kr</span>
                         </div>
                       ) : null}
                     </div>
                   </details>
                 ) : null}
                 <CaveatBox icon="info">
-                  Faktatall, ikke en prisskår: et estimat på kr per porsjon regnet fra faktiske
-                  butikkpriser (Kassalapp), vektet etter masse og delt på antall porsjoner.
+                  Faktatall, ikke en prisskår: et anslått spenn for kr per porsjon, regnet fra faktiske
+                  butikkpriser, vektet etter masse og delt på antall porsjoner. Spennet viser hvor mye
+                  merke-/varevalg slår ut (økologisk/premium holdt utenfor).
                   {recipe.priceComplete === false
                     ? " Bare noen av ingrediensene har pris ennå, så tallet er en delsum (reell pris er høyere)."
                     : ""}
