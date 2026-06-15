@@ -153,6 +153,11 @@ export default async function AdminLandingPage() {
             description="Godkjenn nye ingredienser, slå dem sammen med eksisterende, eller avvis – lagres i Supabase."
           />
           <ToolLink
+            href="/admin/ingredient-registry"
+            title="Ingrediensregister"
+            description="Alle ingrediensene i databasen. Slett ingredienser som ikke er i bruk i noen oppskrift."
+          />
+          <ToolLink
             href="/admin/pipeline"
             title="Oppskriftspipeline"
             description="Full status for alle oppskrifter i innboksen og under prosessering (read-only)."
