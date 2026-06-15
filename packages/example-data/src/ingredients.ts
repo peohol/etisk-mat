@@ -1,9 +1,15 @@
 import { Ingredient, IngredientAlias } from "@etisk-mat/domain";
+import { densityForIngredient } from "./sourcedDensities";
 
 // VIKTIG: Dette er eksempeldata for demonstrasjon. Data valideres mot
 // domeneskjemaet ved innlasting, akkurat som ekte data skal gjøre.
 
 const TIMESTAMP = "2026-06-06T00:00:00.000Z";
+
+// Kildebelagt tetthet for rapsolje fra Matvaretabellen (primær tetthetskilde, ADR 0082/0083): 1 dl =
+// 90 g ⇒ 0,90 g/ml. Rapsolje måles i ss/ts (volum) i eksempeloppskriftene, så `densityGramPerMl`
+// trengs for ml→g – nå med kilde, ikke et løst tall.
+const rapsoljeDensity = densityForIngredient("ing-rapsolje");
 
 const rawIngredients = [
   {
@@ -44,10 +50,10 @@ const rawIngredients = [
     canonicalName: "Rapsolje",
     slug: "rapsolje",
     category: "fett_olje",
-    densityGramPerMl: 0.92,
-    description: "Raffinert rapsolje. Eksempeldata.",
+    densityGramPerMl: rapsoljeDensity?.densityGramPerMl ?? 0.9,
+    description: "Raffinert rapsolje. Eksempeldata; tetthet fra Matvaretabellen (kildebelagt).",
     diet: { vegansk: true, vegetarisk: true, glutenfri: true },
-    evidenceIds: [],
+    evidenceIds: rapsoljeDensity ? [rapsoljeDensity.evidence.id] : [],
     createdAt: TIMESTAMP,
     updatedAt: TIMESTAMP,
   },

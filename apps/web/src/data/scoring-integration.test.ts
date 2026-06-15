@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { assessMassProvenanceCoverage, resolveRecipeMassLines } from "@etisk-mat/scoring";
+import { assessMassProvenanceCoverage, assessRecipePublishability, resolveRecipeMassLines } from "@etisk-mat/scoring";
 // Eksempeldataene (eksempel-ingredienser + -oppskrifter) bor i @etisk-mat/example-data; app-katalogen
 // `@/data/ingredients` peker nå på de publiserte oppskriftenes ingredienser (published-ingredients.ts).
-import { exampleIngredients as ingredients } from "@etisk-mat/example-data";
+import {
+  exampleIngredients as ingredients,
+  exampleDensityAttributeProvenance,
+  exampleDensityEvidence,
+} from "@etisk-mat/example-data";
+import { findSourceRecord } from "@etisk-mat/sources";
 import { recipes } from "./recipes";
 
 // Integrasjonstest: kjører masselaget og provenance-gaten på den FAKTISKE eksempeldataen
@@ -22,21 +27,21 @@ describe("eksempeldata gjennom masselaget", () => {
     const masses = resolveRecipeMassLines(recipeById("recipe-eggerore-gulrot"), ingredientsById);
     expect(masses.unresolvedMassLines).toHaveLength(0);
     expect(masses.resolvedLines).toBe(3);
-    // 200 g egg + 60 g gulrot + 2 ts (=10 ml) rapsolje × 0.92 g/ml = 9.2 g → 269.2 g
-    expect(masses.totalResolvedMassGrams).toBeCloseTo(269.2, 6);
+    // 200 g egg + 60 g gulrot + 2 ts (=10 ml) rapsolje × 0.90 g/ml = 9.0 g → 269.0 g
+    expect(masses.totalResolvedMassGrams).toBeCloseTo(269.0, 6);
   });
 
   it("alle linjer i linsegryta får masse", () => {
     const masses = resolveRecipeMassLines(recipeById("recipe-rod-linsegryte"), ingredientsById);
     expect(masses.unresolvedMassLines).toHaveLength(0);
-    // 200 g linser + 150 g gulrot + 1 ss (=15 ml) rapsolje × 0.92 = 13.8 g → 363.8 g
-    expect(masses.totalResolvedMassGrams).toBeCloseTo(363.8, 6);
+    // 200 g linser + 150 g gulrot + 1 ss (=15 ml) rapsolje × 0.90 = 13.5 g → 363.5 g
+    expect(masses.totalResolvedMassGrams).toBeCloseTo(363.5, 6);
   });
 });
 
 describe("eksempeldata gjennom provenance-gaten", () => {
-  it("eksempeloppskrift er IKKE publiserbar via masse-provenance (tetthet uten kilde)", () => {
-    // Ingen AttributeProvenance i eksempeldata → tetthetsbaserte (ml) linjer mangler kildebelegg.
+  it("uten provenance er rapsolje-linja (ml) ikke dekket", () => {
+    // Tom AttributeProvenance → tetthetsbaserte (ml) linjer mangler kildebelegg.
     const coverage = assessMassProvenanceCoverage({
       recipe: recipeById("recipe-eggerore-gulrot"),
       ingredientsById,
@@ -48,5 +53,23 @@ describe("eksempeldata gjennom provenance-gaten", () => {
     expect(coverage.publishable).toBe(false);
     expect(coverage.uncovered).toHaveLength(1);
     expect(coverage.uncovered[0]?.ingredientId).toBe("ing-rapsolje");
+  });
+
+  it("med Matvaretabellen-belagt tetthet blir rapsolje-linjas masse publiserbar", () => {
+    // Den kildebelagte tettheten (Matvaretabellen, primær tetthetskilde) dekker rapsolje-linja, og
+    // den density-godkjente kilden gjør masse-provenancen publiserbar.
+    const density = findSourceRecord("src-matvaretabellen");
+    expect(density?.allowedForDimensions).toContain("density");
+    const result = assessRecipePublishability({
+      recipe: recipeById("recipe-eggerore-gulrot"),
+      ingredientsById,
+      attributeProvenance: exampleDensityAttributeProvenance,
+      evidence: [],
+      evidenceById: new Map(exampleDensityEvidence.map((e) => [e.id, e] as const)),
+      sourceMetadataById: new Map(),
+      sourceRecordsById: new Map(density ? [[density.id, density]] : []),
+      requiredDimension: "nutrition",
+    });
+    expect(result.massProvenance.publishable).toBe(true);
   });
 });

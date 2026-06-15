@@ -348,6 +348,7 @@ export const SOURCE_DIMENSION_LABELS_NB: Record<string, string> = {
   environment: "miljø",
   animal_welfare: "dyrevelferd",
   scoring_methodology: "vurderingsmetode",
+  density: "tetthet/omregning",
 };
 
 const STATUS_LABEL: Record<string, string> = {

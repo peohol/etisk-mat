@@ -114,6 +114,21 @@ function approvedRecord(id: string): SourceRecord {
   });
 }
 
+/** Godkjent kilde for `density`-dimensjonen (vekt↔volum-tetthet), jf. ADR 0082. */
+function approvedDensityRecord(id: string): SourceRecord {
+  return SourceRecord.parse({
+    id,
+    title: `Tetthetskilde ${id}`,
+    sourceType: "database",
+    license: "© FAO 2012 (faktatall)",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["density"],
+    createdAt: TS,
+    updatedAt: TS,
+  });
+}
+
 function candidateRecord(id: string): SourceRecord {
   return SourceRecord.parse({ id, title: id, sourceType: "database", createdAt: TS, updatedAt: TS });
 }
@@ -149,12 +164,27 @@ describe("assessRecipePublishability", () => {
       attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["snap-mass"] })],
       nutrientEvidence: [evidence("ev-1", "rec-nut")],
       snapshots: [sourceMeta("snap-mass", "rec-mass")],
-      records: [approvedRecord("rec-mass"), approvedRecord("rec-nut")],
+      records: [approvedDensityRecord("rec-mass"), approvedRecord("rec-nut")],
     });
     expect(r.publishable).toBe(true);
     expect(r.massProvenance.publishable).toBe(true);
     expect(r.sourceApproval.publishable).toBe(true);
     expect(r.caveats.some((c) => c.includes("passert"))).toBe(true);
+  });
+
+  it("densityGramPerMl belagt med en approved kilde UTEN density-dimensjon er ikke dekkende (ADR 0082)", () => {
+    const r = run({
+      lines: [line({ id: "a", displayUnit: "ml", canonicalUnit: "ml", canonicalQuantity: 100 })],
+      ingredients: [ing("a", { density: 1.03 })],
+      attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["snap-mass"] })],
+      nutrientEvidence: [evidence("ev-1", "rec-nut")],
+      snapshots: [sourceMeta("snap-mass", "rec-mass")],
+      // rec-mass er approved + full, men kun for `nutrition` – ikke godkjent for `density`.
+      records: [approvedRecord("rec-mass"), approvedRecord("rec-nut")],
+    });
+    expect(r.publishable).toBe(false);
+    expect(r.massProvenance.publishable).toBe(false);
+    expect(r.sourceApproval.publishable).toBe(true);
   });
 
   it("ikke publiserbar når masse-provenance finnes men kilden bak ikke er godkjent", () => {
@@ -191,7 +221,7 @@ describe("assessRecipePublishability", () => {
       attributeProvenance: [ap("densityGramPerMl", { value: 1.03, evidenceIds: ["ev-dens"] })],
       nutrientEvidence: [evidence("ev-1", "rec-nut")],
       backingEvidence: [evidence("ev-dens", "rec-mass")],
-      records: [approvedRecord("rec-mass"), approvedRecord("rec-nut")],
+      records: [approvedDensityRecord("rec-mass"), approvedRecord("rec-nut")],
     });
     expect(r.publishable).toBe(true);
   });
@@ -256,7 +286,7 @@ describe("assessRecipePublishability", () => {
       attributeProvenance: [ap("densityGramPerMl", { value: 1.03, sourceIds: ["snap-mass"] })],
       nutrientEvidence: [evidence("ev-1", "rec-nut")],
       snapshots: [sourceMeta("snap-mass", "rec-mass")],
-      records: [approvedRecord("rec-mass"), approvedRecord("rec-nut")],
+      records: [approvedDensityRecord("rec-mass"), approvedRecord("rec-nut")],
     };
     const withVeto = run({
       ...ok,

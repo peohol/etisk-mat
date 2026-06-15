@@ -165,6 +165,25 @@ importers:
         specifier: ^5.7.2
         version: 5.9.3
 
+  packages/density:
+    dependencies:
+      '@etisk-mat/domain':
+        specifier: workspace:*
+        version: link:../domain
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
+    devDependencies:
+      '@etisk-mat/scoring':
+        specifier: workspace:*
+        version: link:../scoring
+      '@etisk-mat/sources':
+        specifier: workspace:*
+        version: link:../sources
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
   packages/domain:
     dependencies:
       zod:
