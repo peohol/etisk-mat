@@ -21,7 +21,27 @@ import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { readApiToken, searchProducts, productsByEan, currentPriceNok, type KassalappProduct } from "../api";
 import { productToPricePerKg, resolveProductWeight } from "../price";
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "../ingredientMap";
+import { computePriceBand } from "../priceBand";
 import type { KassalappPriceSelectionRow } from "../priceList";
+
+/**
+ * Global eksklusjon fra «typisk spenn»-grunnlaget. Økologisk/premium holdes utenfor (repo-eier-valg).
+ * I tillegg utelukker vi tydelig bearbeidede former/sammensatte produkter og barnemat/snacks som ofte
+ * sniker seg inn på et råvare-søk og forvrenger kr/kg (f.eks. «stappe», «6mnd», kjente barnemat-merker).
+ */
+const GLOBAL_BAND_EXCLUDE = [
+  "økologisk", "organic", "øko ", "demeter", "biodynamisk", "premium", "luksus", "gourmet",
+  "stappe", "mos", "puré av", "suppe", "grøt", "smoothie", "puffs", "puffer", "snack",
+  "baby", "ellas", "semper", "nestle", "nestlé", "lillego",
+];
+
+/** Bredere navnefilter for båndet: `match` uten størrelses-token (beholder form-ord som «siktet»/«knuste»). */
+function bandMatchOf(match: string): string {
+  return match
+    .replace(/\b\d+(?:[.,]\d+)?\s*(kg|g|hg|mg|l|dl|cl|ml|stk|pk)\b/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 const SELECTION_PATH = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -97,6 +117,29 @@ async function collectCandidates(m: KassalappIngredientMapping, retrievedAt: str
   return candidates;
 }
 
+/** Samler kr/kg for sammenlignbare HVERDAGSvarer (samme form, uten økologisk/premium) til båndet. */
+async function collectBandValues(m: KassalappIngredientMapping): Promise<number[]> {
+  const ingredient = ingredientById.get(m.ingredientId);
+  const density = ingredient?.densityGramPerMl;
+  const gpp = ingredient?.gramPerPiece;
+  const needle = bandMatchOf(m.match);
+  const excludes = [...GLOBAL_BAND_EXCLUDE, ...(m.exclude ?? [])];
+  const values: number[] = [];
+  for (const product of await searchProducts(m.search)) {
+    const name = product.name.toLowerCase();
+    if (!name.includes(needle)) continue;
+    if (excludes.some((ex) => name.includes(ex))) continue;
+    const rw = resolveProductWeight({ weight: product.weight, weightUnit: product.weight_unit, name: product.name });
+    if (!rw) continue;
+    const price = productToPricePerKg(
+      { currentPrice: currentPriceNok(product), weight: rw.weight, weightUnit: rw.unit },
+      { densityGramPerMl: density, gramPerPiece: gpp },
+    );
+    if (price.ok) values.push(round2(price.nokPerKg));
+  }
+  return values;
+}
+
 async function main(): Promise<number> {
   const dryRun = process.argv.includes("--dry-run");
 
@@ -122,12 +165,22 @@ async function main(): Promise<number> {
         missing.push(m.ingredientId);
         console.log(`  – ${m.ingredientId}: ingen konverterbare treff (EAN ${m.ean} / «${m.search}»).`);
       } else {
-        // Deterministisk: laveste gyldige NOK/kg (beste tilgjengelige pris).
+        // Hovedtall: laveste gyldige NOK/kg for det kuraterte produktet (deterministisk).
         candidates.sort((a, b) => a.row.nokPerKg - b.row.nokPerKg);
         const best = candidates[0]!.row;
+        // Typisk spenn: trimmet bånd fra sammenlignbare hverdagsvarer (ekskl. økologisk/premium).
+        await sleep(1100);
+        const band = computePriceBand(await collectBandValues(m), best.nokPerKg);
+        if (band) {
+          best.nokPerKgLow = band.low;
+          best.nokPerKgHigh = band.high;
+          best.bandSampleSize = band.sampleSize;
+        }
         rows.push(best);
         console.log(
-          `  ✓ ${m.ingredientId}: ${best.nokPerKg} kr/kg – ${best.productName} (${best.store ?? "?"}; ${best.weightSource}).`,
+          `  ✓ ${m.ingredientId}: ${best.nokPerKg} kr/kg` +
+            (band ? ` (typisk ${band.low}–${band.high}, n=${band.sampleSize})` : " (uten spenn)") +
+            ` – ${best.productName} (${best.store ?? "?"}).`,
         );
       }
     } catch (error) {

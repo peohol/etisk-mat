@@ -90,8 +90,15 @@ pnpm --filter @etisk-mat/public-data acquire-kassalapp-price -- \
 
 Batch-runneren pinner et representativt produkt per ingrediens (`ingredientMap.ts`), slår opp via EAN
 (fallback: søk + navnefilter), henter tetthet/gram-per-stykk fra Matvaretabellen-ingrediensen, og
-velger deterministisk laveste gyldige NOK/kg. Snapshotet bygges om til `price`-`EvidenceItem`-er av
-`priceList.ts` og vises som «≈ X kr per porsjon» på oppskriftssidene.
+velger deterministisk laveste gyldige NOK/kg som **hovedtall**. I tillegg beregnes et **«typisk
+spenn»** (`computePriceBand`, ADR 0080) fra sammenlignbare hverdagsvarer i samme søk – økologisk/
+premium/barnemat filtreres bort, og spennet trimmes rundt hovedtallet. Snapshotet bygges om til
+`price`-`EvidenceItem`-er av `priceList.ts`; oppskriftssidene viser «≈ X kr per porsjon» og ingrediens­-
+sidene viser kr/kg + «typisk X–Y kr/kg» + «Sist sjekket dd.mm.åååå».
+
+**Cadence:** råvarepris beveger seg sakte – kjør batch-runneren med jevne mellomrom (kvartalsvis er
+nok) og commit det nye snapshotet. Hentingen skalerer med antall DISTINKTE ingredienser, ikke
+oppskrifter. Selve planleggingen (Routine/cron, ADR 0053) er en repo-eier-/miljøhandling.
 
 **Bekreftet ved første live henting (2026-06-14):** feltnavnene stemmer med det tolerante skjemaet
 (`current_price` som tall i søk og `{ price }` ved EAN-oppslag; `weight`/`weight_unit`; `store.name`;
