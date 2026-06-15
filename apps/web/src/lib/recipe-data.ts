@@ -1,5 +1,9 @@
 import type { EvidenceItem, Ingredient, IngredientCategory, Recipe, Score, SourceType } from "@etisk-mat/domain";
-import { estimateRecipePricePerServing, recipeScoresV1 } from "@etisk-mat/scoring";
+import {
+  estimateRecipeNutrientsPerServing,
+  estimateRecipePricePerServing,
+  recipeScoresV1,
+} from "@etisk-mat/scoring";
 import type { RecipeScoresV1Result } from "@etisk-mat/scoring";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import {
@@ -114,6 +118,12 @@ export interface RecipeView {
   /** Kilder for miljøskåren (attribution-krav når miljøbevis er i bruk; kan være flere). */
   environmentSources: SourceLike[];
   energyLabel: string | null;
+  /**
+   * Oppskriftens naturlige energiinnhold (kcal) per porsjon, beregnet fra Matvaretabellen-bevis.
+   * Kun satt når energien er FULLT dekket (all masse løst og kcal-bevis for alle linjer), slik at
+   * den kan brukes til å skalere ingredienslisten mot et ønsket kcal-mål per porsjon. `null` ellers.
+   */
+  energyPerServingKcal: number | null;
 }
 
 /** Animalske ingredienskategorier (for å utlede Vegansk/Vegetarisk fra rettens ingredienser). */
@@ -237,6 +247,15 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     ]);
   }
   const recipeResult = recipeScoresV1({ recipe, ingredientsById, evidenceByIngredientId });
+  // Naturlig energi (kcal) per porsjon fra Matvaretabellen-bevisene. Kun når den er fullt dekket –
+  // all masse løst OG kcal-bevis for alle linjer – så den trygt kan brukes til kcal-skalering av
+  // ingredienslisten. Ufullstendig grunnlag ville gitt en delsum som ville overdrevet skaleringen.
+  const nutrients = estimateRecipeNutrientsPerServing({ recipe, ingredientsById, evidenceByIngredientId });
+  const energyKcal = nutrients.energyPerServing.kcal;
+  const energyPerServingKcal =
+    energyKcal !== undefined && energyKcal.complete && nutrients.unresolvedMassLines.length === 0
+      ? Math.round(energyKcal.amountPerServing)
+      : null;
   // Faktabasert kr/porsjon-estimat fra Kassalapp-prisbevis (ikke en skår; ADR 0078/0079). Vises bare
   // når minst én masse-løst linje hadde prisbevis – ellers ingen pris (ikke en oppdiktet 0).
   const priceResult = estimateRecipePricePerServing({ recipe, ingredientsById, evidenceByIngredientId });
@@ -323,6 +342,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     nutritionSource: null,
     environmentSources,
     energyLabel: null,
+    energyPerServingKcal,
   };
 }
 

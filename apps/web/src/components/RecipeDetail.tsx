@@ -22,6 +22,7 @@ import type { ExplanationSubject, SourceLike } from "@etisk-mat/ui";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
+import { energyScaleFactor } from "@/lib/energy-scaling";
 import { fmtQty } from "@/lib/format-quantity";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import type { RecipeView } from "@/lib/recipe-data";
@@ -96,7 +97,21 @@ export function RecipeDetail({
   const [servings, setServings] = useState(recipe.servings);
   const [units, setUnits] = useState<Record<number, string>>({});
   const [why, setWhy] = useState<ExplanationSubject | null>(null);
-  const scale = servings / recipe.servings;
+  // Ønsket energi (kcal) per porsjon. `null` = ikke oppgitt (standard) → oppskriftens egen energi.
+  const [targetKcal, setTargetKcal] = useState<number | null>(null);
+  // Oppskriftens naturlige kcal/porsjon (kun satt når energien er fullt kildebelagt). Når den
+  // finnes kan brukeren oppgi et kcal-mål, og ingredienslisten skaleres for å treffe det.
+  const baseKcal = recipe.energyPerServingKcal;
+  const energyScale = energyScaleFactor(targetKcal, baseKcal);
+  // Samlet skala: porsjonsvalg × energiskala. Energiskalaen påvirker ikke kcal/porsjon-relasjonen
+  // til porsjonsvalget – den justerer mengdene slik at hver porsjon treffer kcal-målet.
+  const scale = (servings / recipe.servings) * energyScale;
+
+  // Et kcal-mål endrer porsjonsstørrelsen, så kr/porsjon følger energiskalaen (større porsjon →
+  // mer mat → høyere pris). Porsjonsvalget påvirker derimot ikke kr/porsjon (mer mat, flere porsjoner).
+  const round1 = (value: number) => Math.round(value * 10) / 10;
+  const scaledPricePerServingNok =
+    recipe.pricePerServingNok != null ? round1(recipe.pricePerServingNok * energyScale) : undefined;
 
   const allUnscored = DETAIL_DIMENSIONS.every(
     (dimension) => scoreState(recipe.scores.find((s) => s.dimension === dimension)).kind === "unscored",
@@ -141,7 +156,7 @@ export function RecipeDetail({
           </span>
           <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
             <Icon name="price" size={15} />
-            {recipe.pricePerServingNok != null ? `ca. ${recipe.pricePerServingNok} kr/porsj.` : "pris mangler"}
+            {scaledPricePerServingNok != null ? `ca. ${scaledPricePerServingNok} kr/porsj.` : "pris mangler"}
           </span>
         </div>
         {(chips.length > 0 || recipe.dietChips.length > 0) ? (
@@ -202,6 +217,86 @@ export function RecipeDetail({
               </div>
             }
           >
+            {baseKcal != null ? (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 10,
+                  padding: "10px 12px",
+                  marginBottom: 14,
+                  borderRadius: 12,
+                  border: "1px solid var(--em-line)",
+                  background: "var(--em-surface)",
+                }}
+              >
+                <label
+                  htmlFor="em-kcal-target"
+                  style={{ fontSize: 13, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}
+                >
+                  <Icon name="spark" size={14} />
+                  Energi per porsjon
+                </label>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <input
+                    id="em-kcal-target"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    step={10}
+                    value={targetKcal ?? ""}
+                    placeholder={String(baseKcal)}
+                    onChange={(event) => {
+                      const raw = event.target.value;
+                      if (raw === "") {
+                        setTargetKcal(null);
+                        return;
+                      }
+                      const parsed = Number(raw);
+                      setTargetKcal(Number.isFinite(parsed) && parsed > 0 ? parsed : null);
+                    }}
+                    className="em-mono"
+                    aria-describedby="em-kcal-help"
+                    style={{
+                      width: 84,
+                      padding: "5px 8px",
+                      fontSize: 14,
+                      textAlign: "right",
+                      borderRadius: 8,
+                      border: "1px solid var(--em-line-strong)",
+                      background: "var(--em-bg, #fff)",
+                      color: "inherit",
+                    }}
+                  />
+                  <span className="em-mono" style={{ fontSize: 13 }}>
+                    kcal
+                  </span>
+                </span>
+                {targetKcal != null ? (
+                  <button
+                    type="button"
+                    onClick={() => setTargetKcal(null)}
+                    className="em-faint"
+                    style={{
+                      fontSize: 12.5,
+                      background: "none",
+                      border: "none",
+                      cursor: "pointer",
+                      textDecoration: "underline",
+                      padding: 0,
+                    }}
+                  >
+                    Nullstill
+                  </button>
+                ) : null}
+                <span id="em-kcal-help" className="em-faint" style={{ fontSize: 11.5, flexBasis: "100%" }}>
+                  {targetKcal != null
+                    ? `Mengdene er skalert for å gi ca. ${targetKcal} kcal per porsjon. Oppskriften gir ellers ca. ${baseKcal} kcal.`
+                    : `Oppskriften gir ca. ${baseKcal} kcal per porsjon. Oppgi et eget mål for å skalere ingredienslisten.`}
+                </span>
+              </div>
+            ) : null}
             <div>
               {groupIngredientsBySection(recipe.ingredients).map((group, groupIndex) => (
                 <Fragment key={group.name ?? `uten-seksjon-${groupIndex}`}>
@@ -390,7 +485,7 @@ export function RecipeDetail({
                 <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
                   <span>
                     <span className="em-display" style={{ fontSize: 24 }}>
-                      ca. {recipe.pricePerServingNok} kr
+                      ca. {scaledPricePerServingNok} kr
                     </span>
                     <span className="em-faint" style={{ fontSize: 12 }}>
                       {" "}
@@ -415,11 +510,11 @@ export function RecipeDetail({
                           <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                             <span>{line.name}</span>
                             <span className="em-display" style={{ whiteSpace: "nowrap" }}>
-                              {line.costPerServingNok.toFixed(2)} kr
+                              {(line.costPerServingNok * energyScale).toFixed(2)} kr
                             </span>
                           </div>
                           <div className="em-faint" style={{ fontSize: 11 }}>
-                            {Math.round(line.grams)} g × {line.nokPerKg.toFixed(2)} kr/kg ÷{" "}
+                            {Math.round(line.grams * energyScale)} g × {line.nokPerKg.toFixed(2)} kr/kg ÷{" "}
                             {recipe.servings} porsj.
                             {line.productName ? ` · ${line.productName}` : ""}
                             {line.store ? ` (${line.store})` : ""}
@@ -437,7 +532,7 @@ export function RecipeDetail({
                         }}
                       >
                         <span>Sum per porsjon</span>
-                        <span className="em-display">ca. {recipe.pricePerServingNok} kr</span>
+                        <span className="em-display">ca. {scaledPricePerServingNok} kr</span>
                       </div>
                     </div>
                   </details>
@@ -447,6 +542,9 @@ export function RecipeDetail({
                   butikkpriser (Kassalapp), vektet etter masse og delt på antall porsjoner.
                   {recipe.priceComplete === false
                     ? " Bare noen av ingrediensene har pris ennå, så tallet er en delsum (reell pris er høyere)."
+                    : ""}
+                  {energyScale !== 1
+                    ? " Justert til kcal-målet du har valgt (porsjonen er skalert opp/ned)."
                     : ""}{" "}
                   Varierer med butikk og sesong. Kilde: {recipe.priceSource?.title ?? "Kassalapp"}.
                 </CaveatBox>
