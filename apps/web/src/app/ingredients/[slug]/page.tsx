@@ -15,6 +15,7 @@ import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { getFavoriteButtonState } from "@/lib/favorites/favorites";
 import { recipeViews } from "@/lib/recipe-data";
+import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 
 export const metadata: Metadata = {
   title: "Ingrediensdetalj – Etisk mat",
@@ -167,7 +168,11 @@ export default async function IngredientDetailPage({
   const evidence = corpus ? corpus.evidence : live.status === "ok" ? live.detail.evidence : [];
   const healthScore = corpus ? corpus.healthScore : live.status === "ok" ? live.detail.healthScore : null;
   const conversions = conversionsFor(ingredient);
-  const usedIn = usedInRecipes(ingredient.id);
+  // «Brukes i» skal ikke lenke til skjulte/slettede oppskrifter (admin-overlegg, ADR 0082).
+  const recipeVisibility = await loadRecipeVisibility();
+  const usedIn = usedInRecipes(ingredient.id).filter((recipe) =>
+    isRecipeSlugVisible(recipe.slug, recipeVisibility),
+  );
   const price = ingredientPriceView(ingredient.id);
   // Pris vises som spenn (kr/kg) som standard, med «Typisk»-hovedtallet under – samme mønster som
   // oppskriftene (lang tankestrek, avrunding, «per», ingen konkrete varenavn).

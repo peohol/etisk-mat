@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PantryMatcher, type PantryIngredient, type PantryRecipe } from "@/components/PantryMatcher";
-import { recipeViews } from "@/lib/recipe-data";
+import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import { publishedIngredients } from "@/data/published-ingredients";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
@@ -23,9 +23,10 @@ export default async function HvaKanJegLagePage() {
     category: ingredient.category,
   }));
 
-  // Bare oppskrifter der ALLE ingredienser er valgbare i kurven.
+  // Bare oppskrifter der ALLE ingredienser er valgbare i kurven. Skjulte/slettede oppskrifter
+  // (admin-overlegg, ADR 0082) foreslås ikke.
   const selectableIds = new Set(pantryIngredients.map((ingredient) => ingredient.id));
-  const pantryRecipes: PantryRecipe[] = recipeViews
+  const pantryRecipes: PantryRecipe[] = (await loadVisibleRecipeViews())
     .filter((recipe) => recipe.ingredients.every((line) => selectableIds.has(line.ingredientId)))
     .map((recipe) => ({
       id: recipe.id,

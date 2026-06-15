@@ -48,13 +48,23 @@ tillegg er databasens fremmednøkkel `recipe_ingredients → ingredients` (uten 
 hard guard: en referert ingrediens kan ikke slettes. Tilknyttede `ingredient_evidence`/
 `ingredient_aliases` har cascade, så ingen foreldreløse koblingsrader oppstår.
 
-### Admin: skjul/slett oppskrifter (kommer som egen leveranse)
+### Admin: skjul/slett oppskrifter
 
-Skjul/slett implementeres som et Supabase-overlegg (en liten tabell `recipe_admin_state` med
-`recipe_id` + `state ∈ {hidden, deleted}`), som filtreres bort i alle offentlige oppskriftsvisninger
-ved forespørselstid. «Skjul» er reversibelt (gjenopprett = fjern raden); «slett» er en permanent
-markør som aldri kan gjenopprettes fra flaten, og kildefila kan ryddes ved en senere innholds-synk.
-Detaljene fastsettes i implementasjonen, men mønsteret (overlegg, ikke filredigering) er bestemt her.
+Skjul/slett er et Supabase-overlegg: tabellen `recipe_admin_state` med `recipe_slug` (primærnøkkel,
+tekst-referanse uten hard fremmednøkkel) + `state ∈ {hidden, deleted}`. Overlegget keyes på `slug` fordi det er det
+URL-ene og alle visningene allerede bruker, så filtreringen blir triviell overalt. Admin-siden
+`/admin/recipes` lister de publiserte oppskriftene og lar admin skjule, gjenopprette eller slette.
+
+Offentlige visninger filtrerer bort skjulte/slettede oppskrifter ved forespørselstid via
+`loadRecipeVisibility()` (lest med service_role; RLS server-only). Filteret er anvendt overalt
+oppskrifter eksponeres: oppskriftslisten, søk, detalj- og matlagingssiden (404), forsidens utvalg,
+«Hva kan jeg lage», «Brukes i» på ingrediens-detalj, og favorittlisten. Lesefeil/ukonfigurert
+degraderer til «alt synlig» (fail-open – en database-blipp skal ikke ta ned katalogen).
+
+«Skjul» er reversibelt (gjenopprett = fjern overleggsraden). «Slett» setter `state = deleted` og er
+bevisst irreversibelt fra flaten (gjenopprett-handlingen nekter å angre en sletting). Den bundlede
+JSON-en endres ikke av handlingen; den slettede oppskriften filtreres bort umiddelbart, og kildefila
+kan ryddes ved en senere innholds-synk.
 
 ## Alternativ vurdert
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { RecipesList } from "@/components/RecipesList";
-import { recipeListItems } from "@/lib/search-data";
+import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
@@ -18,8 +18,10 @@ export default async function RecipesPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
+  // Skjulte/slettede oppskrifter (admin-overlegg, ADR 0082) filtreres bort før visning.
+  const visibleItems = await loadVisibleRecipeListItems();
   // Ekte brukervurderinger til kortene (snitt + antall), hentet i ett batch-kall.
-  const items = await withLiveRatings(recipeListItems);
+  const items = await withLiveRatings(visibleItems);
   // Innlogget brukers serverlagrede preferanser (null → klienten bruker localStorage).
   const userPrefs = await loadPreferences();
   const isLoggedIn = userPrefs !== null;

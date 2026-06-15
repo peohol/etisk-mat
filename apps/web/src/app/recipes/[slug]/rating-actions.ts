@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { UserRating } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper, SupabaseUserRatingRepository } from "@etisk-mat/repository";
 import { recipeViewBySlug } from "@/lib/recipe-data";
+import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 
 export interface RateRecipeState {
@@ -26,6 +27,10 @@ const mapRecipeId = createFixtureIdToUuidMapper();
 export async function rateRecipe(slug: string, stars: number): Promise<RateRecipeState> {
   const view = recipeViewBySlug(slug);
   if (!view) return { error: "Ukjent oppskrift." };
+  // Skjulte/slettede oppskrifter (ADR 0082) skal ikke kunne motta nye vurderinger.
+  if (!isRecipeSlugVisible(slug, await loadRecipeVisibility())) {
+    return { error: "Denne oppskriften er ikke tilgjengelig lenger." };
+  }
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
     return { error: "Vurderingen må være et helt tall fra 1 til 5 stjerner." };
   }

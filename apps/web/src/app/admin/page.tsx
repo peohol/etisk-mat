@@ -163,6 +163,11 @@ export default async function AdminLandingPage() {
             description="Full status for alle oppskrifter i innboksen og under prosessering (read-only)."
           />
           <ToolLink
+            href="/admin/recipes"
+            title="Oppskrifter"
+            description="Skjul oppskrifter (reversibelt) eller slett dem permanent fra appen."
+          />
+          <ToolLink
             href="/admin/sources"
             title="Kilderegister"
             description="Vurderte kilder med godkjenningsstatus og tillatt bruk (referanse)."

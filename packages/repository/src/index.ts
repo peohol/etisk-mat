@@ -160,6 +160,18 @@ export type {
   IngredientReviewDecisionRowStore,
 } from "./supabase/ingredientReviewDecisionRow";
 
+// Supabase-backet admin-overlegg for å skjule/slette oppskrifter (ADR 0082). Server-side.
+export { SupabaseRecipeAdminStateRepository } from "./supabase/recipeAdminStateRepository";
+export { createSupabaseRecipeAdminStateStore } from "./supabase/recipeAdminStateStore";
+export {
+  toRecipeAdminStateRow,
+  fromRecipeAdminStateRow,
+} from "./supabase/recipeAdminStateRow";
+export type {
+  RecipeAdminStateRow,
+  RecipeAdminStateRowStore,
+} from "./supabase/recipeAdminStateRow";
+
 // Innlogget brukerlag: favoritter + preferanser (ADR 0046). Server-side; ingen klientbruk.
 export { SupabaseFavoriteRepository } from "./supabase/favoriteRepository";
 export { createSupabaseFavoriteStore } from "./supabase/favoriteStore";

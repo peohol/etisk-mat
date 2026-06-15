@@ -18,6 +18,7 @@ import {
 } from "@etisk-mat/repository";
 import { ingredients as catalogueIngredients } from "@/data/ingredients";
 import { recipeViews } from "@/lib/recipe-data";
+import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 
@@ -140,8 +141,14 @@ export async function listMyFavorites(): Promise<FavoriteListItem[] | null> {
   }
   if (favorites.length === 0) return [];
 
-  // Oppskrifter: lagrings-id → visning (deterministisk mapping av appens egne oppskrifter).
-  const recipeBySubjectId = new Map(recipeViews.map((view) => [mapId(view.id), view]));
+  // Oppskrifter: lagrings-id → visning (deterministisk mapping av appens egne oppskrifter). Skjulte/
+  // slettede oppskrifter (admin-overlegg, ADR 0082) utelates, så de vises som «(ukjent)» uten lenke.
+  const recipeVisibility = await loadRecipeVisibility();
+  const recipeBySubjectId = new Map(
+    recipeViews
+      .filter((view) => isRecipeSlugVisible(view.slug, recipeVisibility))
+      .map((view) => [mapId(view.id), view]),
+  );
 
   // Ingredienser: live-radene dekker alle seedede subjekter (service-role; tom ved feil/ukonfigurert).
   const ingredientBySubjectId = new Map<string, { name: string; slug: string }>();

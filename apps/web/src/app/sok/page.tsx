@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import { SearchResults } from "@/components/SearchResults";
-import {
-  ingredientSearchItems,
-  recipeListItems,
-  toIngredientSearchItem,
-} from "@/lib/search-data";
+import { ingredientSearchItems, toIngredientSearchItem } from "@/lib/search-data";
 import { getLiveIngredients } from "@/data/live-ingredients";
+import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
 
 export const metadata: Metadata = {
@@ -24,7 +21,8 @@ export default async function SearchPage({
   const { q } = await searchParams;
 
   // Ekte brukervurderinger til oppskriftskortene (snitt + antall), hentet i ett batch-kall.
-  const recipes = await withLiveRatings(recipeListItems);
+  // Skjulte/slettede oppskrifter (admin-overlegg, ADR 0082) filtreres bort før søk.
+  const recipes = await withLiveRatings(await loadVisibleRecipeListItems());
 
   // Kildebelagte ingredienser fra databasen skal også være søkbare (som på Ingredienser-fanen).
   // Statiske ingredienser vinner ved slug-kollisjon, slik ingrediens-detaljsiden også gjør.
