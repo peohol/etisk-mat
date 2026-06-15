@@ -172,7 +172,7 @@ export function recipeCardMeta(
   const meta: { icon: "clock" | "price"; label: string }[] = [];
   if (view.totalTimeMinutes != null) meta.push({ icon: "clock", label: `${view.totalTimeMinutes} min` });
   const price = priceEstimateLabel(view, scale);
-  if (price != null) meta.push({ icon: "price", label: price });
+  if (price != null) meta.push({ icon: "price", label: `${price} per porsjon` });
   return meta;
 }
 

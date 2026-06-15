@@ -19,9 +19,9 @@ export function formatNok(value: number): string {
 }
 
 /**
- * Bygger en kr-etikett for et pris-ESTIMAT per porsjon. Viser et spenn («ca. 4,5–10 kr») når et bånd
- * finnes, ellers ett tall («ca. 6 kr»). `scale` (f.eks. kalori-skalering) ganges inn før avrunding.
- * Returnerer `null` når det ikke finnes noen pris.
+ * Bygger en kr-etikett for et pris-ESTIMAT per porsjon. Viser et spenn («ca. 4—10 kr») når et bånd
+ * finnes, ellers ett tall («ca. 6 kr»). Lang tankestrek (—) for lesbarhet. `scale` (f.eks. kalori-
+ * skalering) ganges inn før avrunding. Returnerer `null` når det ikke finnes noen pris.
  */
 export function priceEstimateLabel(
   price: { pricePerServingNok?: number; priceRangeLowNok?: number; priceRangeHighNok?: number },
@@ -31,7 +31,7 @@ export function priceEstimateLabel(
   if (price.priceRangeLowNok != null && price.priceRangeHighNok != null) {
     const low = roundPriceDisplay(price.priceRangeLowNok * scale);
     const high = Math.max(low, roundPriceDisplay(price.priceRangeHighNok * scale));
-    if (low !== high) return `ca. ${formatNok(low)}–${formatNok(high)} kr`;
+    if (low !== high) return `ca. ${formatNok(low)}—${formatNok(high)} kr`;
     return `ca. ${formatNok(low)} kr`;
   }
   return `ca. ${formatNok(price.pricePerServingNok * scale)} kr`;

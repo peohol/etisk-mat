@@ -120,8 +120,9 @@ export function RecipeDetail({
   const priceRangeText = (lowNok: number, highNok: number): string => {
     const low = roundPriceDisplay(lowNok * energyScale);
     const high = Math.max(low, roundPriceDisplay(highNok * energyScale));
-    return low !== high ? `${formatNok(low)}–${formatNok(high)} kr` : `${formatNok(low)} kr`;
+    return low !== high ? `${formatNok(low)}—${formatNok(high)} kr` : `${formatNok(low)} kr`;
   };
+  const porsjonWord = (n: number) => (n === 1 ? "porsjon" : "porsjoner");
 
   const allUnscored = DETAIL_DIMENSIONS.every(
     (dimension) => scoreState(recipe.scores.find((s) => s.dimension === dimension)).kind === "unscored",
@@ -162,11 +163,11 @@ export function RecipeDetail({
           ) : null}
           <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
             <Icon name="portions" size={15} />
-            {recipe.servings} porsj. (oppskrift)
+            {recipe.servings} {porsjonWord(recipe.servings)} (oppskrift)
           </span>
           <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
             <Icon name="price" size={15} />
-            {priceLabel != null ? `${priceLabel}/porsj.` : "pris mangler"}
+            {priceLabel != null ? `${priceLabel} per porsjon` : "pris mangler"}
           </span>
         </div>
         {(chips.length > 0 || recipe.dietChips.length > 0) ? (
@@ -508,7 +509,7 @@ export function RecipeDetail({
                 </div>
                 {hasPriceBand && typicalPriceNok != null ? (
                   <p className="em-faint" style={{ fontSize: 12.5, marginTop: 4 }}>
-                    Typisk ca. {typicalPriceNok} kr / porsjon (spennet avhenger av merke-/varevalg)
+                    Typisk {typicalPriceNok} kr per porsjon
                   </p>
                 ) : null}
                 {recipe.priceBreakdown && recipe.priceBreakdown.length > 0 ? (
@@ -529,7 +530,7 @@ export function RecipeDetail({
                             </span>
                           </div>
                           <div className="em-faint" style={{ fontSize: 11 }}>
-                            {Math.round(line.grams * energyScale)} g ÷ {recipe.servings} porsj.
+                            {Math.round(line.grams * scale)} g ÷ {servings} {porsjonWord(servings)}
                           </div>
                         </div>
                       ))}

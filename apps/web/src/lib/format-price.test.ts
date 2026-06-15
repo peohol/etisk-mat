@@ -28,7 +28,7 @@ describe("priceEstimateLabel", () => {
   it("viser et spenn når bånd finnes", () => {
     expect(
       priceEstimateLabel({ pricePerServingNok: 6, priceRangeLowNok: 4.2, priceRangeHighNok: 9.8 }),
-    ).toBe("ca. 4–10 kr");
+    ).toBe("ca. 4—10 kr");
   });
 
   it("viser ett tall når bånd mangler", () => {
@@ -44,7 +44,7 @@ describe("priceEstimateLabel", () => {
   it("skalerer (kalori-mål) før avrunding", () => {
     expect(
       priceEstimateLabel({ pricePerServingNok: 6, priceRangeLowNok: 4, priceRangeHighNok: 8 }, 2),
-    ).toBe("ca. 8–15 kr");
+    ).toBe("ca. 8—15 kr");
   });
 
   it("returnerer null uten pris", () => {
