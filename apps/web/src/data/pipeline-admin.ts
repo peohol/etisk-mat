@@ -30,6 +30,16 @@ export function findPipelineDir(): string | undefined {
   return undefined;
 }
 
+/** Leser én JSON-fil trygt; returnerer `undefined` ved manglende fil eller ugyldig JSON. */
+export function readJsonFile(file: string): unknown {
+  if (!existsSync(file)) return undefined;
+  try {
+    return JSON.parse(readFileSync(file, "utf8")) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
 function readJsonFiles(dir: string): { name: string; value: unknown }[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)

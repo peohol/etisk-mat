@@ -1,0 +1,259 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { loadRecipeReviewDetail } from "@/data/recipe-review";
+import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
+import { decideRecipe, undoRecipeDecision } from "../actions";
+
+export const metadata: Metadata = {
+  title: "Vurder oppskrift (admin) – Etisk mat",
+  robots: { index: false, follow: false },
+};
+
+// Leser admins beslutning fra Supabase + kandidaten fra fil-køen per forespørsel – kan ikke være statisk.
+export const dynamic = "force-dynamic";
+
+const DECISION_LABEL: Record<string, string> = {
+  approved: "Godkjent for publisering",
+  rejected: "Forkastet",
+};
+
+const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
+  ok: { tone: "bg-green-50 text-green-800 border-green-200", text: "Beslutningen er lagret." },
+  undone: {
+    tone: "bg-gray-50 text-gray-700 border-gray-200",
+    text: "Beslutningen er angret – oppskriften er tilbake i køen.",
+  },
+  nostore: {
+    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    text: "Supabase er ikke konfigurert i dette miljøet – beslutningen ble ikke lagret.",
+  },
+  error: {
+    tone: "bg-red-50 text-red-800 border-red-200",
+    text: "Klarte ikke å lagre beslutningen. Prøv igjen.",
+  },
+};
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-8">
+      <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+function formatScore(value: number): string {
+  return value.toLocaleString("nb-NO", { maximumFractionDigits: 1 });
+}
+
+function formatPercent(value: number): string {
+  return `${Math.round(value * 100)} %`;
+}
+
+export default async function AdminRecipeReviewPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ candidateId: string }>;
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const { candidateId } = await params;
+  const { status } = await searchParams;
+  const detail = loadRecipeReviewDetail(candidateId);
+  if (!detail) notFound();
+
+  const repo = getRecipeReviewRepository();
+  const decision = repo ? await repo.findByCandidate(candidateId).catch(() => null) : null;
+  const banner = status ? STATUS_BANNER[status] : undefined;
+  const title = detail.recipe?.title ?? detail.candidate.sourceTitle ?? candidateId;
+
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-10">
+      <p className="text-sm text-gray-500">
+        <Link href="/admin/pipeline" className="hover:underline">
+          ← Pipeline
+        </Link>
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-semibold text-gray-900">{title}</h1>
+        <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+          {detail.candidate.status}
+        </span>
+      </div>
+      <p className="mt-1 break-all text-xs text-gray-500">{detail.candidate.sourceUrl}</p>
+
+      {banner ? (
+        <p className={`mt-4 rounded-lg border p-3 text-sm ${banner.tone}`}>{banner.text}</p>
+      ) : null}
+
+      {/* Hvorfor holdt tilbake – det viktigste for vurderingen. */}
+      <Section title="Hvorfor holdt tilbake">
+        {detail.blockers.length === 0 ? (
+          <p className="text-sm text-gray-600">
+            Ingen registrerte blokkere – kandidaten står til manuell vurdering.
+          </p>
+        ) : (
+          <ul className="list-disc space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-4 pl-8 text-sm text-amber-900">
+            {detail.blockers.map((blocker, i) => (
+              <li key={i}>{blocker}</li>
+            ))}
+          </ul>
+        )}
+        {detail.requiredActions.length > 0 ? (
+          <>
+            <p className="mt-4 text-sm font-medium text-gray-900">Hva som skal til:</p>
+            <ul className="mt-1 list-disc space-y-1 pl-6 text-sm text-gray-700">
+              {detail.requiredActions.map((action, i) => (
+                <li key={i}>{action}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+      </Section>
+
+      {/* Skårer (grovt estimat, eksempel-/utkastdata). */}
+      {detail.scores.length > 0 ? (
+        <Section title="Skårer (grovt estimat)">
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {detail.scores.map((score) => (
+              <li
+                key={score.dimension}
+                className="flex items-baseline justify-between rounded-lg border border-gray-200 p-3"
+              >
+                <span className="text-sm text-gray-700">{score.label}</span>
+                <span className="text-sm text-gray-900">
+                  <span className="font-semibold">{formatScore(score.value)}</span>
+                  <span className="text-gray-400">/100</span>
+                  <span className="ml-2 text-xs text-gray-500">
+                    sikkerhet {formatPercent(score.confidence)}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
+      {/* Forklaring i klart språk. */}
+      {detail.explanationShort ? (
+        <Section title="Forklaring">
+          <p className="text-sm text-gray-700">{detail.explanationShort}</p>
+          {detail.explanationCaveats.length > 0 ? (
+            <ul className="mt-2 list-disc space-y-1 pl-6 text-xs text-gray-500">
+              {detail.explanationCaveats.map((caveat, i) => (
+                <li key={i}>{caveat}</li>
+              ))}
+            </ul>
+          ) : null}
+          {detail.explanationTechnical ? (
+            <details className="mt-3 text-sm text-gray-600">
+              <summary className="cursor-pointer text-gray-700">Teknisk forklaring</summary>
+              <p className="mt-2 whitespace-pre-line">{detail.explanationTechnical}</p>
+            </details>
+          ) : null}
+        </Section>
+      ) : null}
+
+      {/* Selve oppskriften. */}
+      {detail.recipe ? (
+        <Section title="Oppskriften">
+          <p className="text-sm text-gray-600">{detail.recipe.servings} porsjoner</p>
+          {detail.recipe.ingredientLines.length > 0 ? (
+            <>
+              <p className="mt-3 text-sm font-medium text-gray-900">Ingredienser</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-6 text-sm text-gray-700">
+                {detail.recipe.ingredientLines.map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+          {detail.recipe.steps.length > 0 ? (
+            <>
+              <p className="mt-4 text-sm font-medium text-gray-900">Fremgangsmåte</p>
+              <ol className="mt-1 list-decimal space-y-0.5 pl-6 text-sm text-gray-700">
+                {detail.recipe.steps.map((step, i) => (
+                  <li key={i}>{step}</li>
+                ))}
+              </ol>
+            </>
+          ) : null}
+          {detail.recipe.sourcePublisher || detail.recipe.sourceLicense ? (
+            <p className="mt-4 text-xs text-gray-500">
+              Kilde: {detail.recipe.sourcePublisher}
+              {detail.recipe.sourceLicense ? ` – ${detail.recipe.sourceLicense}` : ""}
+            </p>
+          ) : null}
+        </Section>
+      ) : (
+        <Section title="Oppskriften">
+          <p className="text-sm text-gray-600">
+            Fant ikke oppskriftsutkastet i fil-køen for denne kandidaten.
+          </p>
+        </Section>
+      )}
+
+      {/* Beslutning. */}
+      <Section title="Din vurdering">
+        {decision ? (
+          <div className="rounded-lg border border-gray-200 p-4">
+            <p className="text-sm text-gray-900">
+              Avgjort:{" "}
+              <span className="font-medium">
+                {DECISION_LABEL[decision.decision] ?? decision.decision}
+              </span>
+            </p>
+            {decision.notes ? <p className="mt-1 text-sm text-gray-600">{decision.notes}</p> : null}
+            <form action={undoRecipeDecision} className="mt-3">
+              <input type="hidden" name="candidateId" value={candidateId} />
+              <button
+                type="submit"
+                className="text-xs text-gray-500 hover:text-gray-800 hover:underline"
+              >
+                Angre beslutning
+              </button>
+            </form>
+          </div>
+        ) : (
+          <form action={decideRecipe} className="rounded-lg border border-gray-200 p-4">
+            <input type="hidden" name="candidateId" value={candidateId} />
+            <label htmlFor="notes" className="block text-sm font-medium text-gray-900">
+              Notat (valgfritt)
+            </label>
+            <textarea
+              id="notes"
+              name="notes"
+              rows={3}
+              className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
+              placeholder="Begrunnelse for beslutningen …"
+            />
+            <p className="mt-3 text-xs text-gray-500">
+              Beslutningen lagres i Supabase. «Godkjenn» merker oppskriften for publisering, «Forkast»
+              arkiverer den – pipelinen effektuerer valget ved neste kjøring (ADR 0082).
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="submit"
+                name="decision"
+                value="approved"
+                className="rounded bg-green-600 px-3 py-1 text-sm font-medium text-white hover:bg-green-700"
+              >
+                Godkjenn for publisering
+              </button>
+              <button
+                type="submit"
+                name="decision"
+                value="rejected"
+                className="rounded border border-red-300 px-3 py-1 text-sm font-medium text-red-700 hover:bg-red-50"
+              >
+                Forkast
+              </button>
+            </div>
+          </form>
+        )}
+      </Section>
+    </main>
+  );
+}
