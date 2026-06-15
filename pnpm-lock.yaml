@@ -123,6 +123,9 @@ importers:
       '@etisk-mat/prompts':
         specifier: workspace:*
         version: link:../../packages/prompts
+      '@etisk-mat/recipe-crawler':
+        specifier: workspace:*
+        version: link:../../packages/recipe-crawler
       '@etisk-mat/repository':
         specifier: workspace:*
         version: link:../../packages/repository
@@ -269,6 +272,19 @@ importers:
       tsx:
         specifier: ^4.19.2
         version: 4.22.4
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  packages/recipe-crawler:
+    dependencies:
+      '@etisk-mat/domain':
+        specifier: workspace:*
+        version: link:../domain
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
+    devDependencies:
       typescript:
         specifier: ^5.7.2
         version: 5.9.3

@@ -33,9 +33,9 @@ describe("guidedStepGenerationPrompt", () => {
     expect(prompt).toContain("mellomlagringsbeholdere");
   });
 
-  it("koder inn beholder-reglene R1–R9 (ADR 0052)", () => {
-    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.3.0");
-    for (const rule of ["R1:", "R2:", "R3:", "R4:", "R5:", "R6:", "R7:", "R8:", "R9:"]) {
+  it("koder inn beholder-reglene R1–R11 (ADR 0052)", () => {
+    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.4.0");
+    for (const rule of ["R1:", "R2:", "R3:", "R4:", "R5:", "R6:", "R7:", "R8:", "R9:", "R10:", "R11:"]) {
       expect(prompt).toContain(rule);
     }
     expect(prompt).toContain("blandes ALDRI i samme beholder");
@@ -50,6 +50,18 @@ describe("guidedStepGenerationPrompt", () => {
     expect(prompt).toContain("dørslag");
     expect(prompt).toContain("kokevannet helles av");
     expect(prompt).toContain("kjøkkenvekt");
+  });
+
+  it("krever beholderbruk i selve trinnteksten og holder åpenbart redskap utenfor (R11, repo-eier-tillegg)", () => {
+    expect(prompt).toContain("R11:");
+    // Beholderbruken skal stå EKSPLISITT i selve trinnteksten, med konkret eksempel (løk / hvitløk+ingefær / krydder).
+    expect(prompt).toContain("SELVE TRINNTEKSTEN");
+    expect(prompt).toContain("Hakk løken og ha den i en bolle");
+    expect(prompt).toContain("hvitløk");
+    expect(prompt).toContain("ingefær");
+    // Åpenbart standardredskap (kniv/stekespade) skrives IKKE inn i teksten, kun på utstyrslisten.
+    expect(prompt).toContain("stekespade");
+    expect(prompt).toContain("utstyrslisten");
   });
 
   it("ber agenten referere ingredienslinjer på posisjon, ikke ingrediens-id", () => {

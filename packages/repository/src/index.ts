@@ -195,6 +195,12 @@ export { createSupabaseUserPreferencesStore } from "./supabase/userPreferencesSt
 export { toUserPreferencesRow, fromUserPreferencesRow } from "./supabase/userPreferencesRow";
 export type { UserPreferencesRow, UserPreferencesRowStore } from "./supabase/userPreferencesRow";
 
+// Innlogget brukerlag: handleliste / planlagte retter (ADR 0086). Server-side; ingen klientbruk.
+export { SupabaseShoppingListRepository } from "./supabase/shoppingListRepository";
+export { createSupabaseShoppingListStore } from "./supabase/shoppingListStore";
+export { toShoppingListRow, fromShoppingListRow } from "./supabase/shoppingListRow";
+export type { ShoppingListRow, ShoppingListRowStore } from "./supabase/shoppingListRow";
+
 // Lagringsuavhengig persistens-orchestrator for Matvaretabellen-testimporten (ingen live Supabase).
 export {
   persistMatvaretabellenImport,

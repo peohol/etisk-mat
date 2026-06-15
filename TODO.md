@@ -16,6 +16,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 
 ## Fra kritisk gjennomgang
 
+- [x] **«Min handleliste» – planlagte retter + utledet handleliste (ADR 0086):** innlogget bruker kan
+      trykke «Legg til i handleliste» på oppskriftskortene i «Hva kan jeg lage?» (under «x % dekket»).
+      Retten havner under «Planlagte retter» på konto-siden, og ingrediensene brukeren manglet samles
+      på en handleliste – summert på tvers av retter, sortert etter kategori, med avkryssingsbokser og
+      et grovt prisanslag per ingrediens (+ samlet sum) fra Kassalapp-kiloprisen (samme lav–høy-bånd
+      som kilopris-kortet). Fjerner man en rett, trekkes bare dens fraksjon fra (lista UTLEDES fra de
+      gjenværende rettene; ingen lagret sum). Lagring: `shopping_lists` (én jsonb-rad per bruker,
+      per-bruker-RLS, ryddes ved kontosletting) + `SupabaseShoppingListRepository`; domenemodell
+      `ShoppingList`/`PlannedRecipe`; ren `aggregateShoppingList`. 16 nye tester. GJENSTÅR: ev. vise
+      stk/fedd der det er naturlig (mengder vises i gram nå), og dele handlelista uten innlogging.
 - [x] **Fase 1:** publiseringsport (`status`), merking på entitetsnivå (`isExampleData`),
       seed-validering i CI, confidence-rubrikk og kandidatkilder dokumentert.
 - [x] **Fase 2:** provenance-felter i datamodellen (Score-subjekt/basis/dataVersion,
@@ -180,6 +190,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       `gather_equipment` påkrevd; aldri `published`). Utstyrslista utledes DETERMINISTISK fra stegene
       og skrives på `recipe.equipment`; stegene lagres i `data/pipeline/steps/`. CLI: `submit --step
       equip`. Lasagnen utstyrt: 22 steg, 17 utstyr/beholdere. (Etterfølges av review-steget, ADR 0065.)
+- [x] **Beholderbruk inn i selve oppskriftsteksten (R11, repo-eier-tillegg, ADR 0052 §3 / steg 13):**
+      utstyrsagenten (`guided-step-generation@0.4.0`) skriver nå mellomlagringen EKSPLISITT inn i
+      trinnteksten (`RecipeStep.text`), ikke bare på utstyrslisten: hvert forberedelsessteg avsluttes
+      med hvor det klargjorte havner i en navngitt beholder («Hakk løken og ha den i en bolle.»;
+      hvitløk + ingefær i felles bolle; krydder i egen liten skål), og tilberedingstrinnene henter fra
+      de navngitte beholderne. Selvforklarende standardredskap (kniv, panne, stekespade) skal IKKE stå
+      i teksten – det hører kun hjemme på utstyrslisten (R10). Forberedelse i beholdere er nettopp den
+      mise en place folk flest hopper over, og som appen skal lære dem. Prompt bumpet 0.3.0 → 0.4.0;
+      tester + ADR 0052 §3 oppdatert.
 - [x] **Forklaringssteget i pipelinen (ADR 0052 steg 12 / ADR 0063):** `scored → explained`.
       KI-steg (fil-håndtrykk): `generateExplanation` skriver kort + teknisk forklaring av det
       DETERMINISTISK byggede skåringsgrunnlaget (`recipeAssessmentSummary`), uten nye vurderinger.
@@ -1002,14 +1021,21 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       kildegodkjenningen deterministisk før publisering.
 - [x] Utstyrsregler R1–R9 inn i `guided-step-generation@0.2.0` (eksplisitt regelsett +
       beholder-gruppering etter tilsetningstrinn).
-- [~] Orkestrator: import-halvdelen er bygget (steg-funksjoner + `runImportPipeline`) og
-      KJØRBAR via Routine/CLI uten API-nøkkel (ADR 0053: fil-porter over `data/pipeline/`,
-      `pnpm pipeline start|submit|status`, runbook med Routine-instruks). Gjenstår:
-      vurderingshalvdelen (kanonisering → fag → skåring → forkastningsgate → forklaring →
-      utstyr → skeptiker → publiseringsgate) og senere Supabase-porter når volumet krever det.
-- [ ] Crawler/henter (deterministisk kode: robots-bevisst, identifiserende User-Agent, rate limits,
-      tak per domene, snapshot + fingeravtrykk). ADR 0051 er vedtatt; hvert domene må likevel
-      godkjennes enkeltvis (`approved` + `full` + `recipe`) før første henting.
+- [x] Orkestrator: import- OG vurderingshalvdelen er kjørbar fra én kommando. `pnpm pipeline run`
+      (ADR 0086, `orchestrateCli.ts`) crawler (valgfritt) → `start`-er innboksen → avanserer hver
+      kandidat: deterministiske steg (acquire-gaps, bevis, skåring) kjøres direkte, KI-steg via en
+      injisert `respond`-funksjon (uten den: stopp + handoff-rapport til Routine; med den, f.eks.
+      Anthropic-adapteren: helt til published/needs_review). `runImportPipeline` (in-memory) består.
+      Gjenstår: koble `respond` til den sovende leverandør-adapteren (API-nøkkel), Routine-trigger,
+      og at orkestratoren også kjører `apply-recipe-reviews` + `sync:recipes`.
+- [x] **Crawler/henter (ADR 0086):** deterministisk `@etisk-mat/recipe-crawler` (robots.txt-parser,
+      identifiserende User-Agent, rate limit/crawl-delay, snapshot via rå wikitekst, seen-sjekk mot
+      `normalizeSourceUrlKey`). Tynt MediaWiki-API-lag (injiserbar fetch). Første godkjente
+      crawlekilde: **Wikibooks Cookbook** (`src-wikibooks-cookbook`, CC BY-SA 3.0, repo-eier-godkjent
+      2026-06-15) med kuratert frøliste på 5 enkle oppskrifter. CLI: `pnpm pipeline crawl
+      [--limit N] [--dry-run]`. Testet med injisert nett (ingen live crawling i CI). GJENSTÅR
+      (MANUELT/repo-eier): legg `en.wikibooks.org` i egress-allowlisten – uten det svarer hentingen
+      403 og crawleren feiler forklarende. Per-domene må fortsatt godkjennes enkeltvis før crawling.
 
 ### Plattform
 - [ ] Koble til Supabase/Postgres (env via `.env`, aldri i repo) – se Fase 8B.

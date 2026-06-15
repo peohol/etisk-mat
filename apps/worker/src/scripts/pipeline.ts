@@ -1,6 +1,8 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { handleStart, handleStatus, handleSubmit, type SubmitStep } from "../pipeline/pipelineCli";
+import { handleCrawl } from "../pipeline/crawlCli";
+import { handleOrchestrate } from "../pipeline/orchestrateCli";
 import { handleApplyReviews } from "../pipeline/applyReviewsCli";
 import { handleApplyRecipeReviews } from "../pipeline/applyRecipeReviewsCli";
 import { handleReassess } from "../pipeline/reassessCli";
@@ -9,6 +11,8 @@ import { handleAcquireGaps } from "../pipeline/acquireGapsCli";
 /**
  * Pipeline-CLI (ADR 0053): Routine-kjørbar oppskriftsimport uten API-nøkkel.
  *
+ *   pnpm pipeline crawl [--limit N] [--dry-run]   (hent kuratert utvalg fra Wikibooks Cookbook → innboks, ADR 0086)
+ *   pnpm pipeline run [--crawl] [--limit N] [--no-acquire-gaps] [--dry-run]   (orkestrator: crawl + start + alle deterministiske steg)
  *   pnpm pipeline start --inbox <filnavn i data/pipeline/inbox/>
  *   pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score|explain|equip|review>
  *   pnpm pipeline acquire-gaps --candidate <id> [--dry-run]   (auto-innhent nye ingredienser før kanonisering, ADR 0076)
@@ -70,6 +74,28 @@ async function main(): Promise<number> {
     return result.ok ? 0 : 1;
   }
 
+  if (command === "crawl") {
+    const limitArg = arg("limit");
+    const result = await handleCrawl(baseDir, {
+      dryRun: process.argv.includes("--dry-run"),
+      limit: limitArg ? Number.parseInt(limitArg, 10) : undefined,
+    });
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
+  if (command === "run") {
+    const limitArg = arg("limit");
+    const result = await handleOrchestrate(baseDir, {
+      crawl: process.argv.includes("--crawl"),
+      dryRun: process.argv.includes("--dry-run"),
+      acquireGaps: !process.argv.includes("--no-acquire-gaps"),
+      limit: limitArg ? Number.parseInt(limitArg, 10) : undefined,
+    });
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
   if (command === "acquire-gaps") {
     const candidate = arg("candidate");
     if (!candidate) {
@@ -109,7 +135,7 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  console.error("Ukjent kommando. Bruk: pipeline start|submit|acquire-gaps|apply-reviews|apply-recipe-reviews|reassess|status (se docs/runbooks/routine-oppskriftsimport.md).");
+  console.error("Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|apply-recipe-reviews|reassess|status (se docs/runbooks/routine-oppskriftsimport.md).");
   return 1;
 }
 

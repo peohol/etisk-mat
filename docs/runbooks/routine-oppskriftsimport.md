@@ -23,6 +23,37 @@ Innboks-format (`data/pipeline/inbox/<navn>.json`):
 }
 ```
 
+## Crawling fra Wikibooks Cookbook (ADR 0086)
+
+Innboksen kan fylles automatisk fra den godkjente kilden Wikibooks Cookbook
+(`src-wikibooks-cookbook`, CC BY-SA 3.0). Crawleren henter et **kuratert utvalg** (frølisten i
+`@etisk-mat/recipe-crawler`), respekterer robots.txt + rate limits, identifiserer seg, og hopper
+over sider pipelinen allerede kjenner.
+
+```bash
+pnpm pipeline crawl --dry-run        # vis hva som ville hentes (henter ikke)
+pnpm pipeline crawl                  # hent → skriv innboks-elementer i data/pipeline/inbox/
+pnpm pipeline crawl --limit 2        # begrens antallet
+```
+
+**Forutsetning (repo-eier, én gang):** `en.wikibooks.org` må ligge i miljøets egress-allowlist.
+Uten det svarer hentingen 403 og crawleren feiler forklarende (den finner aldri på data).
+
+## Orkestrator: én kommando for hele løypa (ADR 0086)
+
+```bash
+pnpm pipeline run --crawl            # crawl → start → alle DETERMINISTISKE steg, så langt det går
+pnpm pipeline run                    # samme, men uten crawl (bruker det som ligger i innboksen)
+pnpm pipeline run --crawl --dry-run  # vis crawl-planen uten å starte noe
+pnpm pipeline run --no-acquire-gaps  # hopp over acquire-gaps (f.eks. uten Matvaretabellen-egress)
+```
+
+Orkestratoren kjører de deterministiske stegene (acquire-gaps, bevis, skåring) automatisk og stopper
+ved hvert KI-steg. Den skriver da ut nøyaktig hvilken prompt-fil som venter på svar – følg den som
+under «Manuell kjøring», og kjør `pnpm pipeline run` på nytt for å fortsette til neste KI-steg (eller
+kjør `submit` direkte). (Når en modellklient/API-nøkkel kobles på, kan orkestratoren også kjøre
+KI-stegene selv – da går løypa helt til published/needs_review uten mellomstopp.)
+
 ## Manuell kjøring (fungerer også i en vanlig økt)
 
 ```bash
