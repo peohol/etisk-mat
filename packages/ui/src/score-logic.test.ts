@@ -3,6 +3,7 @@ import type { Score } from "@etisk-mat/domain";
 import {
   BAND_COLORS,
   barFillStyle,
+  readableInk,
   scaleColor,
   scoreColor,
   scoreState,
@@ -61,6 +62,26 @@ describe("scoreColor", () => {
 
     const missing = scoreState(undefined);
     expect(scoreColor(missing).solid).toBe(BAND_COLORS.missing.solid);
+  });
+});
+
+describe("readableInk", () => {
+  it("velger svart symbol mot de fullmettede skala-fargene (best kontrast)", () => {
+    // Leire-rød, oker og salvie er alle middels lyse → svart gir best kontrast.
+    expect(readableInk(BAND_COLORS.low.solid)).toBe("#000000");
+    expect(readableInk(BAND_COLORS.mid.solid)).toBe("#000000");
+    expect(readableInk(BAND_COLORS.high.solid)).toBe("#000000");
+  });
+
+  it("velger svart over hele den trinnløse skalaen", () => {
+    for (const v of [0, 20, 40, 50, 60, 80, 100]) {
+      expect(readableInk(scaleColor(v).solid)).toBe("#000000");
+    }
+  });
+
+  it("velger hvitt symbol mot mørke bakgrunner", () => {
+    expect(readableInk("#000000")).toBe("#ffffff");
+    expect(readableInk("#222222")).toBe("#ffffff");
   });
 });
 

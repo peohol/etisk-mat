@@ -13,6 +13,7 @@ export {
   DIMENSION_EXPLAINERS,
   BAND_COLORS,
   bandColor,
+  readableInk,
   scaleColor,
   scoreColor,
   barFillStyle,
