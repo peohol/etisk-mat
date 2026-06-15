@@ -18,6 +18,7 @@ import type { RecipeCardChip } from "@/components/RecipeCard";
 import { pipelineEnvironmentEvidenceByIngredientId } from "@/data/sourced-impact";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
 import { aggregateRecipePriceRange } from "@/lib/price-range";
+import { priceEstimateLabel } from "@/lib/format-price";
 
 /** Gjør om kildemetadata til en attribusjons-SourceLike for miljødimensjonen. */
 function toEnvironmentSourceLike(meta: {
@@ -67,7 +68,7 @@ export interface RecipeIngredientView {
   category: IngredientCategory;
 }
 
-/** Én linje i prisoppdelingen: ingrediensens bidrag til kr/porsjon + hvilket produkt det bygger på. */
+/** Én linje i prisoppdelingen: ingrediensens bidrag til kr/porsjon (hovedtall + typisk spenn). */
 export interface RecipePriceLineView {
   ingredientId: string;
   name: string;
@@ -75,11 +76,12 @@ export interface RecipePriceLineView {
   grams: number;
   /** Ingrediensens enhetspris (NOK/kg). */
   nokPerKg: number;
-  /** Bidrag til kr per porsjon (NOK). */
+  /** Bidrag til kr per porsjon (NOK) – hovedtall. */
   costPerServingNok: number;
-  /** Produktet prisen bygger på (Kassalapp), for proveniens. */
-  productName?: string;
-  store?: string;
+  /** Bidrag til kr per porsjon, lav ende av typisk spenn (lik hovedtallet når bånd mangler). */
+  costPerServingLowNok: number;
+  /** Bidrag til kr per porsjon, høy ende av typisk spenn. */
+  costPerServingHighNok: number;
 }
 
 export interface RecipeRatingView {
@@ -157,15 +159,20 @@ function deriveDietChipsFromCategories(categories: IngredientCategory[]): Recipe
   return [];
 }
 
-/** Kort-metadata (tid + pris) under tittelen. Porsjoner vises bevisst ikke (justeres fleksibelt). */
-export function recipeCardMeta(view: {
-  totalTimeMinutes?: number;
-  pricePerServingNok?: number;
-}): { icon: "clock" | "price"; label: string }[] {
+/** Kort-metadata (tid + pris). Pris vises som et SPENN (typisk lav–høy) når et bånd finnes. */
+export function recipeCardMeta(
+  view: {
+    totalTimeMinutes?: number;
+    pricePerServingNok?: number;
+    priceRangeLowNok?: number;
+    priceRangeHighNok?: number;
+  },
+  scale = 1,
+): { icon: "clock" | "price"; label: string }[] {
   const meta: { icon: "clock" | "price"; label: string }[] = [];
   if (view.totalTimeMinutes != null) meta.push({ icon: "clock", label: `${view.totalTimeMinutes} min` });
-  if (view.pricePerServingNok != null)
-    meta.push({ icon: "price", label: `ca. ${view.pricePerServingNok} kr` });
+  const price = priceEstimateLabel(view, scale);
+  if (price != null) meta.push({ icon: "price", label: price });
   return meta;
 }
 
@@ -290,19 +297,26 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
   const round1 = (n: number) => Math.round(n * 10) / 10;
   const priceRangeLowNok = priceRange?.hasBand ? round1(priceRange.lowNok) : undefined;
   const priceRangeHighNok = priceRange?.hasBand ? round1(priceRange.highNok) : undefined;
-  // Forklarbar oppdeling: høyest bidrag først, med produkt/butikk-proveniens fra Kassalapp-valget.
+  // Forklarbar oppdeling: høyest bidrag først. Per linje viser vi hovedtall + typisk spenn (skalert
+  // fra båndets forhold til hovedtallet). Vi navngir bevisst IKKE konkrete produkter/merker.
   const priceBreakdown: RecipePriceLineView[] | undefined = hasPrice
     ? priceResult.lineItems
         .map((li) => {
           const sel = kassalappSelectionByIngredientId.get(li.ingredientId);
+          const hasBand =
+            sel?.nokPerKgLow != null && sel?.nokPerKgHigh != null && li.nokPerKg > 0;
           return {
             ingredientId: li.ingredientId,
             name: ingredientsById.get(li.ingredientId)?.canonicalName ?? li.ingredientId,
             grams: li.grams,
             nokPerKg: li.nokPerKg,
             costPerServingNok: li.costPerServingNok,
-            productName: sel?.productName,
-            store: sel?.store ?? undefined,
+            costPerServingLowNok: hasBand
+              ? li.costPerServingNok * (sel!.nokPerKgLow! / li.nokPerKg)
+              : li.costPerServingNok,
+            costPerServingHighNok: hasBand
+              ? li.costPerServingNok * (sel!.nokPerKgHigh! / li.nokPerKg)
+              : li.costPerServingNok,
           };
         })
         .sort((a, b) => b.costPerServingNok - a.costPerServingNok)

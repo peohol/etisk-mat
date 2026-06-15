@@ -6,14 +6,15 @@ import { EmptyState, Icon } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeListItem } from "@/components/RecipesList";
 import type { IngredientSearchItem } from "@/lib/search-data";
+import { priceEstimateLabel } from "@/lib/format-price";
 
 /* Samlet søk: viser treff blant både oppskrifter og enkeltingredienser. */
 
 function recipeMeta(item: RecipeListItem): { icon: "clock" | "price"; label: string }[] {
   const meta: { icon: "clock" | "price"; label: string }[] = [];
   if (item.totalTimeMinutes != null) meta.push({ icon: "clock", label: `${item.totalTimeMinutes} min` });
-  if (item.pricePerServingNok != null)
-    meta.push({ icon: "price", label: `ca. ${item.pricePerServingNok} kr` });
+  const price = priceEstimateLabel(item);
+  if (price != null) meta.push({ icon: "price", label: price });
   return meta;
 }
 
