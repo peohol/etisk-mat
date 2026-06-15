@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Score, ScoreDimension } from "@etisk-mat/domain";
 import { Icon } from "./Icon";
-import { bandColor, confInfo, dimLabel, DIMENSION_EXPLAINERS, scoreState } from "./score-logic";
+import { barFillStyle, confInfo, dimLabel, DIMENSION_EXPLAINERS, scoreColor, scoreState } from "./score-logic";
 import { CaveatBox, ConfidenceMeter, EmptyInline, Sheet } from "./design";
 
 /* «Hvorfor denne vurderingen?» — enkel + teknisk forklaring, begge i naturlig språk uten formler.
@@ -48,7 +48,7 @@ export function ExplanationPanel({
   const [tab, setTab] = useState<"enkel" | "teknisk">("enkel");
   const { dimension, score, subjectTitle, subjectKind = "recipe" } = subject;
   const state = scoreState(score);
-  const color = bandColor(state);
+  const color = scoreColor(state);
   const explanation = score?.explanation;
   const explainer = DIMENSION_EXPLAINERS[dimension];
   const conf = confInfo(score?.confidence);
@@ -116,7 +116,7 @@ export function ExplanationPanel({
         </div>
         <div className={barClass}>
           {state.kind !== "unscored" ? (
-            <span className="em-bar__fill" style={{ right: `${100 - pct}%`, background: color.solid }} />
+            <span className="em-bar__fill" style={{ right: `${100 - pct}%`, ...barFillStyle(state) }} />
           ) : null}
         </div>
         <p className="em-faint" style={{ fontSize: 12, marginTop: 9 }}>

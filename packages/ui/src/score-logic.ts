@@ -117,6 +117,112 @@ export function bandColor(state: ScoreState): BandColor {
   return BAND_COLORS[state.band] ?? BAND_COLORS.missing;
 }
 
+/* ── Trinnløs fargeskala ──────────────────────────────────────────────────────
+   Fargekodingen skal ikke vise tre diskrete trinn, men gli trinnløst: rød ved skår 0,
+   gradvis over til gul ved 50 og videre til grønn ved 100. Ankerfargene gjenbruker de
+   dempede båndfargene over, slik at paletten beholdes – men verdiene mellom dem
+   interpoleres jevnt. */
+
+/** Ankerstopp på skalaen: skårverdi → farge. */
+const SCALE_STOPS: readonly { at: number; color: BandColor }[] = [
+  { at: 0, color: BAND_COLORS.low },
+  { at: 50, color: BAND_COLORS.mid },
+  { at: 100, color: BAND_COLORS.high },
+];
+
+function hexToRgb(hex: string): [number, number, number] {
+  const h = hex.replace("#", "");
+  return [
+    parseInt(h.slice(0, 2), 16),
+    parseInt(h.slice(2, 4), 16),
+    parseInt(h.slice(4, 6), 16),
+  ];
+}
+
+function rgbToHex(rgb: readonly [number, number, number]): string {
+  return (
+    "#" +
+    rgb
+      .map((channel) => Math.round(Math.max(0, Math.min(255, channel))).toString(16).padStart(2, "0"))
+      .join("")
+  );
+}
+
+/** Lineær blanding av to hex-farger; `t` i [0, 1]. */
+function mixHex(a: string, b: string, t: number): string {
+  const ca = hexToRgb(a);
+  const cb = hexToRgb(b);
+  return rgbToHex([
+    ca[0] + (cb[0] - ca[0]) * t,
+    ca[1] + (cb[1] - ca[1]) * t,
+    ca[2] + (cb[2] - ca[2]) * t,
+  ]);
+}
+
+/** Trinnløs farge (soft/ink/solid) for en skårverdi i [0, 100]: rød → gul → grønn. */
+export function scaleColor(value: number): BandColor {
+  const v = Math.max(0, Math.min(100, value));
+  let lower = SCALE_STOPS[0]!;
+  let upper = SCALE_STOPS[SCALE_STOPS.length - 1]!;
+  for (let i = 0; i < SCALE_STOPS.length - 1; i++) {
+    const a = SCALE_STOPS[i]!;
+    const b = SCALE_STOPS[i + 1]!;
+    if (v >= a.at && v <= b.at) {
+      lower = a;
+      upper = b;
+      break;
+    }
+  }
+  const span = upper.at - lower.at;
+  const t = span === 0 ? 0 : (v - lower.at) / span;
+  return {
+    soft: mixHex(lower.color.soft, upper.color.soft, t),
+    ink: mixHex(lower.color.ink, upper.color.ink, t),
+    solid: mixHex(lower.color.solid, upper.color.solid, t),
+  };
+}
+
+/**
+ * Farge for en skår-tilstand. Skårede verdier får en trinnløs gradientfarge etter verdien;
+ * foreløpige og uvurderte tilstander beholder sine dempede båndfarger (de signaliserer
+ * usikkerhet/manglende data, ikke et nivå på skalaen).
+ */
+export function scoreColor(state: ScoreState): BandColor {
+  if (state.kind === "scored" && state.value != null) {
+    return scaleColor(state.value);
+  }
+  return bandColor(state);
+}
+
+/** CSS-gradient for hele skalaen (rød → gul → grønn), brukt på analoge stolper og fargenøkkelen. */
+export const SCALE_GRADIENT_CSS = `linear-gradient(to right, ${BAND_COLORS.low.solid} 0%, ${BAND_COLORS.mid.solid} 50%, ${BAND_COLORS.high.solid} 100%)`;
+
+export interface BarFillStyle {
+  background?: string;
+  backgroundImage?: string;
+  backgroundSize?: string;
+  backgroundPosition?: string;
+}
+
+/**
+ * Bakgrunns-stil for den fylte delen av en analog skår-stolpe. Skårede verdier får hele
+ * skalagradienten lagt langs HELE sporet, men klippet til verdiens bredde – slik at stolpens
+ * høyre kant treffer akkurat fargen som hører til verdien (rødt nederst, grønt øverst).
+ * Foreløpige verdier beholder den dempede gråtonen.
+ */
+export function barFillStyle(state: ScoreState): BarFillStyle {
+  if (state.kind === "scored" && state.value != null) {
+    const pct = Math.max(6, Math.min(100, state.value));
+    // Gradienten skaleres slik at den dekker hele sporet; bare den fylte delen vises.
+    return {
+      backgroundImage: SCALE_GRADIENT_CSS,
+      backgroundSize: `${(10000 / pct).toFixed(2)}% 100%`,
+      backgroundPosition: "left center",
+    };
+  }
+  return { background: bandColor(state).solid };
+}
+
 /** Slå opp én skår etter dimensjon i en liste (oppskriftsskårer er en `Score[]`). */
 export function scoreFor(
   scores: readonly Score[] | undefined,
