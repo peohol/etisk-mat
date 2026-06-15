@@ -20,7 +20,7 @@ import {
   KASSALAPP_TITLE,
 } from "@etisk-mat/public-data";
 import { scoreState } from "@etisk-mat/ui";
-import type { NutritionRow, SourceLike } from "@etisk-mat/ui";
+import type { SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { pipelineEnvironmentEvidenceByIngredientId } from "@/data/sourced-impact";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
@@ -54,9 +54,25 @@ function distinctEnvironmentSources(evidence: readonly EvidenceItem[]): SourceLi
   return out;
 }
 
-/** Gram med norsk desimaltegn (én desimal), f.eks. «12,3 g». */
-function fmtGrams(value: number): string {
-  return `${Number(value.toFixed(1)).toLocaleString("nb-NO")} g`;
+/**
+ * Én faktabasert næringsrad med RÅ per-porsjon-mengde (ikke formatert). Mengden gjelder oppskriftens
+ * egen energi; klienten skalerer den med kcal-målet og formaterer etter `unit`.
+ */
+export interface NutritionAmountRow {
+  label: string;
+  /** Per-porsjon-mengde ved oppskriftens egen energi (uskalert). */
+  amountPerServing: number;
+  /** Enhet/formatering: energi (kcal) eller masse (gram). */
+  unit: "kcal" | "g";
+  indent?: boolean;
+}
+
+/** Én faktabasert miljørad med RÅ per-porsjon-mengde (skaleres/formateres på klienten). */
+export interface EnvironmentAmountRow {
+  label: string;
+  /** Per-porsjon-mengde ved oppskriftens egen energi (uskalert). */
+  amountPerServing: number;
+  unit: EnvironmentUnit;
 }
 
 /** Rekkefølge + norske etiketter for næringsradene (energi rapporteres separat først). */
@@ -70,42 +86,63 @@ const NUTRIENT_ROW_ORDER: { unit: NutrientUnit; label: string; indent?: boolean 
   { unit: "g_salt", label: "Salt" },
 ];
 
+/** Bygde rader + om de VISTE radene er fullstendige (alle masse-løste linjer dekket, all masse løst). */
+interface BuiltRows<Row> {
+  rows: Row[];
+  /**
+   * True når de VISTE radene dekker hele oppskriften: all masse er løst OG hver viste indikator har
+   * bevis for alle masse-løste linjer. Bevisst basert på det som faktisk vises – ikke på indikatorer
+   * vi aldri viser (f.eks. vann lagres som `l_water_scarcity`, ikke `l_water`), så «delsum»-forbeholdet
+   * stemmer med tallene på skjermen.
+   */
+  complete: boolean;
+}
+
 /**
  * Bygger faktabaserte per-porsjon-næringsrader fra `estimateRecipeNutrientsPerServing`. Tar bare med
- * næringsstoff som faktisk har bevis (resten utelates), og energien (kcal) øverst. `null` når ingen
- * tall kunne beregnes (da viser panelet «mangler»).
+ * næringsstoff som faktisk har bevis (resten utelates), og energien (kcal) øverst. Mengdene er rå
+ * (uskalert) – klienten skalerer dem med kcal-målet. `null` når ingen tall kunne beregnes.
  */
-function buildNutritionRows(nutrients: RecipeNutrientsPerServing): NutritionRow[] | null {
-  const rows: NutritionRow[] = [];
+function buildNutritionRows(nutrients: RecipeNutrientsPerServing): BuiltRows<NutritionAmountRow> | null {
+  const rows: NutritionAmountRow[] = [];
+  let displayedComplete = true;
   const kcal = nutrients.energyPerServing.kcal;
-  if (kcal) rows.push({ label: "Energi", value: `${Math.round(kcal.amountPerServing)} kcal` });
+  if (kcal) {
+    rows.push({ label: "Energi", amountPerServing: kcal.amountPerServing, unit: "kcal" });
+    if (!kcal.complete) displayedComplete = false;
+  }
   for (const def of NUTRIENT_ROW_ORDER) {
     const entry = nutrients.nutrientsPerServing[def.unit];
     if (!entry) continue;
-    rows.push({ label: def.label, value: fmtGrams(entry.gramsPerServing), indent: def.indent });
+    rows.push({ label: def.label, amountPerServing: entry.gramsPerServing, unit: "g", indent: def.indent });
+    if (!entry.complete) displayedComplete = false;
   }
-  return rows.length > 0 ? rows : null;
+  if (rows.length === 0) return null;
+  return { rows, complete: nutrients.unresolvedMassLines.length === 0 && displayedComplete };
 }
 
-/** Rekkefølge + norske etiketter/formatering for miljøindikatorene per porsjon. */
-const ENVIRONMENT_ROW_ORDER: { unit: EnvironmentUnit; label: string; format: (value: number) => string }[] = [
-  { unit: "kg_co2e", label: "Klimagassutslipp", format: (v) => `${Number(v.toFixed(2)).toLocaleString("nb-NO")} kg CO₂e` },
-  { unit: "l_water", label: "Vannforbruk", format: (v) => `${Math.round(v).toLocaleString("nb-NO")} l` },
-  { unit: "m2_land", label: "Arealbruk", format: (v) => `${Number(v.toFixed(1)).toLocaleString("nb-NO")} m²` },
+/** Rekkefølge + norske etiketter for miljøindikatorene per porsjon. */
+const ENVIRONMENT_ROW_ORDER: { unit: EnvironmentUnit; label: string }[] = [
+  { unit: "kg_co2e", label: "Klimagassutslipp" },
+  { unit: "l_water", label: "Vannforbruk" },
+  { unit: "m2_land", label: "Arealbruk" },
 ];
 
 /**
  * Bygger faktabaserte per-porsjon-miljørader fra `estimateRecipeEnvironmentPerServing`. Tar bare med
- * indikatorer som faktisk har bevis. `null` når ingen tall kunne beregnes.
+ * indikatorer som faktisk har bevis. Mengdene er rå (uskalert). `null` når ingen tall kunne beregnes.
  */
-function buildEnvironmentRows(environment: RecipeEnvironmentPerServing): NutritionRow[] | null {
-  const rows: NutritionRow[] = [];
+function buildEnvironmentRows(environment: RecipeEnvironmentPerServing): BuiltRows<EnvironmentAmountRow> | null {
+  const rows: EnvironmentAmountRow[] = [];
+  let displayedComplete = true;
   for (const def of ENVIRONMENT_ROW_ORDER) {
     const entry = environment.environmentPerServing[def.unit];
     if (!entry) continue;
-    rows.push({ label: def.label, value: def.format(entry.amountPerServing) });
+    rows.push({ label: def.label, amountPerServing: entry.amountPerServing, unit: def.unit });
+    if (!entry.complete) displayedComplete = false;
   }
-  return rows.length > 0 ? rows : null;
+  if (rows.length === 0) return null;
+  return { rows, complete: environment.unresolvedMassLines.length === 0 && displayedComplete };
 }
 
 /* Felles, serialiserbar visningsmodell for oppskrifter. Bygges server-side fra de
@@ -178,13 +215,13 @@ export interface RecipeView {
   dietChips: RecipeCardChip[];
   rating?: RecipeRatingView;
   scores: Score[];
-  /** Faktabaserte per-porsjon-næringsrader (kun der vi har kildebelagte tall). */
-  nutritionRows: NutritionRow[] | null;
+  /** Faktabaserte per-porsjon-næringsrader med rå mengder (kun der vi har kildebelagte tall). */
+  nutritionRows: NutritionAmountRow[] | null;
   nutritionSource: SourceLike | null;
   /** True når alle masse-løste linjer hadde komplette kjerne-næringstall (ellers delsum). */
   nutritionComplete: boolean;
-  /** Faktabaserte per-porsjon-miljørader (kun der vi har kildebelagte tall). */
-  environmentRows: NutritionRow[] | null;
+  /** Faktabaserte per-porsjon-miljørader med rå mengder (kun der vi har kildebelagte tall). */
+  environmentRows: EnvironmentAmountRow[] | null;
   /** True når alle masse-løste linjer hadde komplette miljøtall (ellers delsum). */
   environmentComplete: boolean;
   /** Kilder for miljøskåren (attribution-krav når miljøbevis er i bruk; kan være flere). */
@@ -330,7 +367,8 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       : null;
   // Faktabaserte per-porsjon-nærings- og miljømengder (ikke skårer; ADR 0021). Vises i høyrekolonnen
   // når minst ett kildebelagt tall finnes – ellers viser kortene «mangler».
-  const nutritionRows = buildNutritionRows(nutrients);
+  const nutrition = buildNutritionRows(nutrients);
+  const nutritionRows = nutrition?.rows ?? null;
   const nutritionSource: SourceLike | null = nutritionRows
     ? {
         title: MATVARETABELLEN_TITLE,
@@ -340,7 +378,8 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       }
     : null;
   const environment = estimateRecipeEnvironmentPerServing({ recipe, ingredientsById, evidenceByIngredientId });
-  const environmentRows = buildEnvironmentRows(environment);
+  const environmentResult = buildEnvironmentRows(environment);
+  const environmentRows = environmentResult?.rows ?? null;
   // Faktabasert kr/porsjon-estimat fra Kassalapp-prisbevis (ikke en skår; ADR 0078/0079). Vises bare
   // når minst én masse-løst linje hadde prisbevis – ellers ingen pris (ikke en oppdiktet 0).
   const priceResult = estimateRecipePricePerServing({ recipe, ingredientsById, evidenceByIngredientId });
@@ -443,9 +482,9 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     scores,
     nutritionRows,
     nutritionSource,
-    nutritionComplete: nutrients.complete,
+    nutritionComplete: nutrition?.complete ?? false,
     environmentRows,
-    environmentComplete: environment.complete,
+    environmentComplete: environmentResult?.complete ?? false,
     environmentSources,
     energyLabel: null,
     energyPerServingKcal,

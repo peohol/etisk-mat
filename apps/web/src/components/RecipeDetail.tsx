@@ -18,14 +18,14 @@ import {
   ScoreRow,
   scoreState,
 } from "@etisk-mat/ui";
-import type { ExplanationSubject, SourceLike } from "@etisk-mat/ui";
+import type { ExplanationSubject, NutritionRow, SourceLike } from "@etisk-mat/ui";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
 import { energyScaleFactor } from "@/lib/energy-scaling";
 import { fmtQty } from "@/lib/format-quantity";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
-import type { RecipeView } from "@/lib/recipe-data";
+import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
 import { lowerFirst } from "@/lib/text";
 
 /* Oppskriftsdetalj med porsjonsskalering, enhetsbytte og «Hvorfor?»-forklaring.
@@ -34,6 +34,19 @@ import { lowerFirst } from "@/lib/text";
 const VOL_FACTOR: Record<string, number> = { ml: 1, ts: 5, ss: 15 };
 const isVol = (unit: string) => unit === "ml" || unit === "ts" || unit === "ss";
 const cycleVol = (unit: string) => (unit === "ml" ? "ts" : unit === "ts" ? "ss" : "ml");
+
+/** Formaterer en (skalert) næringsmengde til visningstekst med norsk desimaltegn. */
+function fmtNutritionValue(unit: NutritionAmountRow["unit"], amount: number): string {
+  if (unit === "kcal") return `${Math.round(amount)} kcal`;
+  return `${Number(amount.toFixed(1)).toLocaleString("nb-NO")} g`;
+}
+
+/** Formaterer en (skalert) miljømengde til visningstekst med norsk desimaltegn. */
+function fmtEnvironmentValue(unit: EnvironmentAmountRow["unit"], amount: number): string {
+  if (unit === "kg_co2e") return `${Number(amount.toFixed(2)).toLocaleString("nb-NO")} kg CO₂e`;
+  if (unit === "l_water") return `${Math.round(amount).toLocaleString("nb-NO")} l`;
+  return `${Number(amount.toFixed(1)).toLocaleString("nb-NO")} m²`;
+}
 
 function StepList({ steps }: { steps: string[] }) {
   return (
@@ -112,6 +125,22 @@ export function RecipeDetail({
   const round1 = (value: number) => Math.round(value * 10) / 10;
   const scaledPricePerServingNok =
     recipe.pricePerServingNok != null ? round1(recipe.pricePerServingNok * energyScale) : undefined;
+
+  // Nærings- og miljøtall er per porsjon og følger energiskalaen (et kcal-mål endrer porsjonens
+  // størrelse). Mengdene er rå fra serveren; her skaleres og formateres de for visning.
+  const scaledNutritionRows: NutritionRow[] | null = recipe.nutritionRows
+    ? recipe.nutritionRows.map((row) => ({
+        label: row.label,
+        value: fmtNutritionValue(row.unit, row.amountPerServing * energyScale),
+        indent: row.indent,
+      }))
+    : null;
+  const scaledEnvironmentRows: NutritionRow[] | null = recipe.environmentRows
+    ? recipe.environmentRows.map((row) => ({
+        label: row.label,
+        value: fmtEnvironmentValue(row.unit, row.amountPerServing * energyScale),
+      }))
+    : null;
 
   const allUnscored = DETAIL_DIMENSIONS.every(
     (dimension) => scoreState(recipe.scores.find((s) => s.dimension === dimension)).kind === "unscored",
@@ -460,27 +489,28 @@ export function RecipeDetail({
         <aside className="emd-detail__rail">
           <Section title="Næring per porsjon">
             <NutritionPanel
-              rows={recipe.nutritionRows}
+              rows={scaledNutritionRows}
               perLabel="per porsjon"
               source={recipe.nutritionSource}
-              coverage={recipe.nutritionRows ? (recipe.nutritionComplete ? "god" : "delvis") : "mangler"}
+              coverage={scaledNutritionRows ? (recipe.nutritionComplete ? "god" : "delvis") : "mangler"}
             />
-            {recipe.nutritionRows ? (
+            {scaledNutritionRows ? (
               <CaveatBox icon="info">
                 Faktatall, ikke en helseskår: per-porsjon-mengdene er beregnet fra Matvaretabellen
                 (godkjent kun for ernæring), vektet etter masse og delt på antall porsjoner.
                 {recipe.nutritionComplete
                   ? ""
                   : " Noen ingredienser mangler komplette næringstall ennå, så tallene er delsummer (reelle verdier er høyere)."}
+                {energyScale !== 1 ? " Justert til kcal-målet du har valgt (porsjonen er skalert opp/ned)." : ""}
               </CaveatBox>
             ) : null}
           </Section>
 
           <Section title="Miljø per porsjon">
-            {recipe.environmentRows ? (
+            {scaledEnvironmentRows ? (
               <>
                 <div className="em-nutri">
-                  {recipe.environmentRows.map((row) => (
+                  {scaledEnvironmentRows.map((row) => (
                     <div className="em-nutri__row" key={row.label}>
                       <span>{row.label}</span>
                       <b className="em-mono">{row.value}</b>
@@ -498,6 +528,7 @@ export function RecipeDetail({
                   {recipe.environmentComplete
                     ? ""
                     : " Noen ingredienser mangler komplette miljøtall ennå, så tallene er delsummer (reelle verdier er høyere)."}
+                  {energyScale !== 1 ? " Justert til kcal-målet du har valgt (porsjonen er skalert opp/ned)." : ""}
                   {environmentSources.length > 0 ? ` Kilde: ${environmentSources.join(", ")}.` : ""}
                 </CaveatBox>
               </>
