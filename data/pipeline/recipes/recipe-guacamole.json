@@ -1,0 +1,150 @@
+{
+  "recipe": {
+    "id": "recipe-guacamole",
+    "title": "Guacamole",
+    "slug": "guacamole",
+    "servings": 4,
+    "totalTimeMinutes": 10,
+    "ingredients": [
+      {
+        "ingredientId": "ing-avokado",
+        "displayQuantity": 4,
+        "displayUnit": "stk",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-pico-de-gallo",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-lime",
+        "displayQuantity": 0.5,
+        "displayUnit": "stk",
+        "note": "kun saften",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-jalapeno",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "note": "eller chiliflak eller cayennepepper",
+        "optional": false,
+        "form": "hakket"
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 4,
+        "displayUnit": "ts",
+        "canonicalQuantity": 20,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-hvitlok",
+        "displayQuantity": 1.5,
+        "displayUnit": "ts",
+        "canonicalQuantity": 7.5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "finhakket"
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "displayQuantity": 0.5,
+        "displayUnit": "ts",
+        "canonicalQuantity": 2.5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "malt"
+      },
+      {
+        "ingredientId": "ing-chili",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "note": "eller serranochili",
+        "optional": false,
+        "form": "finhakket"
+      },
+      {
+        "ingredientId": "ing-koriander",
+        "unspecifiedQuantity": true,
+        "note": "til pynt",
+        "optional": false,
+        "isGarnish": true
+      }
+    ],
+    "equipment": [
+      "Kniv",
+      "Skjærefjøl",
+      "Stor bolle",
+      "Stamper eller gaffel",
+      "Spiseskje",
+      "Måleskjeer",
+      "Sitruspresse",
+      "Liten grønnsaksskål",
+      "Liten krydderskål",
+      "Liten oljeskål",
+      "Liten pico de gallo-skål"
+    ],
+    "preparationSteps": [
+      "Del avokadoene i to, fjern steinen og skjær et rutemønster i kjøttet.",
+      "Skrap avokadokjøttet ut i en bolle."
+    ],
+    "cookingSteps": [
+      "Tilsett limesaft og rør til avokadoen er jevnt dekket.",
+      "Rør og mos inn pico de gallo, hvitløk, olivenolje, jalapeño, salt og pepper til ønsket konsistens.",
+      "Vend resten av avokadobitene forsiktig inn."
+    ],
+    "steps": [
+      "Del avokadoene i to og fjern steinen.",
+      "Skjær et rutemønster i avokadokjøttet uten å skjære gjennom skallet.",
+      "Skrap ut kjøttet med en skje og ha det i en bolle.",
+      "Tilsett limesaft og rør til avokadoen er jevnt dekket.",
+      "Rør og mos inn pico de gallo, hvitløk, olivenolje, jalapeño, salt og pepper til ønsket konsistens.",
+      "Vend resten av avokadobitene forsiktig inn.",
+      "Pynt med frisk koriander før servering."
+    ],
+    "source": {
+      "id": "srcmeta-guacamole",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Guacamole I",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Guacamole_I",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2026-06-15T19:25:44.937Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [],
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2026-06-15T19:36:00.964Z",
+    "updatedAt": "2026-06-15T19:45:23.872Z"
+  },
+  "sourceIngredientLines": [
+    "4 avocados",
+    "2 tablespoons pico de gallo",
+    "Juice of ½ lime",
+    "2 chopped Jalapeño OR 2 tablespoons of crushed red pepper OR 1 tablespoon of cayenne pepper",
+    "1 teaspoon salt",
+    "4 teaspoons olive oil",
+    "1 ½ teaspoon minced garlic",
+    "½ teaspoon of ground black pepper",
+    "1 minced jalapeño OR 2 minced serrano chiles OR 2 tablespoon minced of any chile pepper like (adjust for spiciness)"
+  ],
+  "candidateId": "801197af-ebb8-4c8b-8865-a790ee44a0b7"
+}

@@ -1,0 +1,162 @@
+{
+  "candidateId": "6c948be6-a528-457e-8df3-fb36999420e6",
+  "result": {
+    "steps": [
+      {
+        "id": "g-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: rødvinseddik, olivenolje, dijonsennep, salt og pepper.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 6,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 2,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [],
+        "dependsOn": []
+      },
+      {
+        "id": "g-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: en liten bolle, visp, måleskjeer, et målebeger og en tett beholder til eventuell oppbevaring.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Liten bolle",
+          "Visp",
+          "Måleskjeer",
+          "Målebeger",
+          "Tett beholder"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-2",
+        "order": 2,
+        "kind": "measure",
+        "text": "Mål opp rødvinseddik og dijonsennep i den lille bollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 2,
+            "displayUnit": "ts"
+          }
+        ],
+        "equipment": [
+          "Måleskjeer",
+          "Liten bolle"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-3",
+        "order": 3,
+        "kind": "combine",
+        "text": "Visp sammen eddik og sennep i den lille bollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "Visp",
+          "Liten bolle"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-4",
+        "order": 4,
+        "kind": "measure",
+        "text": "Mål opp olivenoljen i målebegeret.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 6,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [
+          "Målebeger"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-5",
+        "order": 5,
+        "kind": "combine",
+        "text": "Tilsett olivenoljen fra målebegeret i en tynn stråle mens du visper kraftig til dressingen tykner.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "Visp",
+          "Liten bolle",
+          "Målebeger"
+        ],
+        "dependsOn": [
+          "g-3"
+        ]
+      },
+      {
+        "id": "g-6",
+        "order": 6,
+        "kind": "combine",
+        "text": "Smak til med salt og pepper.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "Liten bolle"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-7",
+        "order": 7,
+        "kind": "serve",
+        "text": "Server dressingen straks, eller oppbevar den kaldt i en tett beholder.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Tett beholder"
+        ],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.65,
+    "status": "needs_review"
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "candidateId": "6c948be6-a528-457e-8df3-fb36999420e6",
+  "scores": [
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-basic-vinaigrette",
+      "dimension": "health",
+      "basis": "per_100g",
+      "value": 53.90909090909091,
+      "confidence": 0.09350000000000001,
+      "formulaVersion": "health-recipe@1.0.0",
+      "dataVersion": "health-recipe-profile@1.0.0",
+      "computedAt": "2026-06-15T19:41:02.527Z",
+      "explanation": {
+        "summary": "Rettens helseskår (health-recipe@1.0.0) fra næringsprofil per 100 g (55 av 100 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Næringstetthet",
+            "contribution": 22.09090909090909,
+            "weight": 0.3,
+            "evidenceIds": [
+              "ev-mvt-08-019-g-fiber",
+              "ev-mvt-08-019-g-protein"
+            ],
+            "note": "Delskår 40.5/100 (rettens profil per 100 g: base 40; fiber 0 g → +0.0 (tak 35); protein 0.20000000000000004 g → +0.5 (tak 25)); re-normalisert andel 55 %"
+          },
+          {
+            "label": "Uheldig belastning",
+            "contribution": 31.818181818181817,
+            "weight": 0.25,
+            "evidenceIds": [
+              "ev-mvt-08-019-g-salt",
+              "ev-mvt-08-019-g-sugar",
+              "ev-mvt-08-019-g-saturated-fat"
+            ],
+            "note": "Delskår 70.0/100 (rettens profil per 100 g: base 100; salt 0 g → −0.0 (tak 50); sukker 0 g → −0.0 (tak 30); mettet fett 13.999999999999998 g → −30.0 (tak 30)); re-normalisert andel 45 %"
+          },
+          {
+            "label": "Matrise og prosessering",
+            "contribution": 0,
+            "weight": 0.15,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever prosesseringsbevis – ikke tilgjengelig ennå."
+          },
+          {
+            "label": "Biotilgjengelighet og interaksjoner",
+            "contribution": 0,
+            "weight": 0.1,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå."
+          },
+          {
+            "label": "Utfallsdata for matgruppen",
+            "contribution": 0,
+            "weight": 0.2,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå."
+          }
+        ],
+        "evidenceIds": [
+          "ev-mvt-08-019-g-fiber",
+          "ev-mvt-08-019-g-protein",
+          "ev-mvt-08-019-g-salt",
+          "ev-mvt-08-019-g-sugar",
+          "ev-mvt-08-019-g-saturated-fat"
+        ],
+        "caveats": [
+          "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 1 av 5 linjer fikk masse; uløste linjer inngår ikke.",
+          "Matrise og prosessering: Krever prosesseringsbevis – ikke tilgjengelig ennå.",
+          "Biotilgjengelighet og interaksjoner: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå.",
+          "Utfallsdata for matgruppen: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå.",
+          "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-basic-vinaigrette",
+      "dimension": "environment",
+      "basis": "per_100g",
+      "value": 47.66601512891674,
+      "confidence": 0.6428571428571428,
+      "formulaVersion": "environment-recipe@1.0.0",
+      "dataVersion": "environment-recipe-intensity@1.0.0",
+      "computedAt": "2026-06-15T19:41:02.527Z",
+      "explanation": {
+        "summary": "Rettens miljøskår (environment-recipe@1.0.0) fra massevektet intensitet (90 av 100 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Klimagassutslipp",
+            "contribution": 12.874592792513456,
+            "weight": 0.25,
+            "evidenceIds": [
+              "ev-pn-co2e-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 46.3/100 (rettens massevektede intensitet: 5.42 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+          },
+          {
+            "label": "Arealbeslag",
+            "contribution": 3.9430469093585025,
+            "weight": 0.15,
+            "evidenceIds": [
+              "ev-pn-land-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 23.7/100 (rettens massevektede intensitet: 26.31 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+          },
+          {
+            "label": "Pesticid- og økotoksisk belastning",
+            "contribution": 5.7019656223849,
+            "weight": 0.1,
+            "evidenceIds": [
+              "ev-agb-ecotox-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 51.3/100 (rettens massevektede intensitet: 72.4 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Vannbruk",
+            "contribution": 0,
+            "weight": 0.1,
+            "evidenceIds": [
+              "ev-pn-watersc-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 0.0/100 (rettens massevektede intensitet: 177480.2 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Biodiversitet og avskoging",
+            "contribution": 17.77777777777778,
+            "weight": 0.2,
+            "evidenceIds": [
+              "ev-deduce-bio-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+          },
+          {
+            "label": "Eutrofiering og forsuring",
+            "contribution": 7.3686320268821035,
+            "weight": 0.1,
+            "evidenceIds": [
+              "ev-pn-so2e-ing-mvt-olivenolje",
+              "ev-pn-po4e-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 66.3/100 (rettens massevektede intensitet: snitt av 37.58 g SO2e/kg → 100 − 15·log2(1 + v/10) og 37.26 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Norsk logistikk, sesong og kjølekjede",
+            "contribution": 0,
+            "weight": 0.1,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever logistikkbevis – ikke tilgjengelig ennå."
+          }
+        ],
+        "evidenceIds": [
+          "ev-pn-co2e-ing-mvt-olivenolje",
+          "ev-pn-land-ing-mvt-olivenolje",
+          "ev-agb-ecotox-ing-mvt-olivenolje",
+          "ev-pn-watersc-ing-mvt-olivenolje",
+          "ev-deduce-bio-ing-mvt-olivenolje",
+          "ev-pn-so2e-ing-mvt-olivenolje",
+          "ev-pn-po4e-ing-mvt-olivenolje"
+        ],
+        "caveats": [
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 1 av 5 linjer fikk masse; uløste linjer inngår ikke.",
+          "Norsk logistikk, sesong og kjølekjede: Krever logistikkbevis – ikke tilgjengelig ennå.",
+          "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-basic-vinaigrette",
+      "dimension": "ethics",
+      "basis": "unspecified",
+      "value": 50.69153324628162,
+      "confidence": 0.24516758117080417,
+      "formulaVersion": "ethics-recipe@1.0.0",
+      "dataVersion": "ethics-recipe-composition@1.0.0",
+      "computedAt": "2026-06-15T19:41:02.527Z",
+      "explanation": {
+        "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+        "factors": [
+          {
+            "label": "Helse (rett)",
+            "contribution": 53.90909090909091,
+            "weight": 0.5,
+            "evidenceIds": [],
+            "note": "53.9/100 (health-recipe@1.0.0)"
+          },
+          {
+            "label": "Miljø (rett)",
+            "contribution": 47.66601512891674,
+            "weight": 0.5,
+            "evidenceIds": [],
+            "note": "47.7/100 (environment-recipe@1.0.0)"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 1 av 5 linjer fikk masse; uløste linjer inngår ikke.",
+          "Dyrevelferd ikke aktuelt: Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt."
+        ]
+      },
+      "isExampleData": false
+    }
+  ]
+}

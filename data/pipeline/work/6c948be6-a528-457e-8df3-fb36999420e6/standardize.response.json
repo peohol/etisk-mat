@@ -1,0 +1,28 @@
+{
+  "id": "recipe-basic-vinaigrette",
+  "title": "Enkel vinaigrette",
+  "slug": "enkel-vinaigrette",
+  "servings": 8,
+  "totalTimeMinutes": 5,
+  "ingredients": [
+    { "ingredientId": "ing-rodvinseddik", "displayQuantity": 2, "displayUnit": "ss", "canonicalQuantity": 30, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-olivenolje", "displayQuantity": 6, "displayUnit": "ss", "canonicalQuantity": 90, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-dijonsennep", "displayQuantity": 2, "displayUnit": "ts", "canonicalQuantity": 10, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-salt", "unspecifiedQuantity": true, "note": "etter behov" },
+    { "ingredientId": "ing-sort-pepper", "unspecifiedQuantity": true, "note": "etter behov" }
+  ],
+  "preparationSteps": [
+    "Mål opp eddik, olivenolje og sennep."
+  ],
+  "cookingSteps": [
+    "Visp sammen eddik og sennep.",
+    "Tilsett olivenoljen i en tynn stråle mens du visper hele tiden.",
+    "Smak til med salt og pepper."
+  ],
+  "steps": [
+    "Visp sammen eddik og sennep.",
+    "Tilsett olivenoljen i en tynn stråle mens du visper hele tiden.",
+    "Smak til med salt og pepper.",
+    "Server dressingen straks, eller oppbevar den kaldt."
+  ]
+}

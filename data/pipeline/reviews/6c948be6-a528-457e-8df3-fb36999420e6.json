@@ -1,0 +1,34 @@
+{
+  "candidateId": "6c948be6-a528-457e-8df3-fb36999420e6",
+  "skepticReview": {
+    "status": "fail",
+    "criticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Helseskåren (53,9/100, confidence 9 %) bygger utelukkende på olivenolje (1 av 5 linjer med løst masse). Rødvinseddik og dijonsennep mangler nærings-/miljødata, og salt/pepper er uspesifisert. Skåren er ikke et dekkende bilde av dressingen."
+      }
+    ],
+    "noncriticalFindings": [
+      {
+        "category": "overtolkning",
+        "detail": "Miljøskåren (47,7/100, confidence 64 %) er rimelig fordi olivenolje utgjør mesteparten av massen, men hviler likevel på én råvare og globale gjennomsnitt (Poore & Nemecek/AGRIBALYSE/DeDuCE)."
+      }
+    ],
+    "requiredActions": [
+      "Skaff nærings- og miljødata for rødvinseddik og dijonsennep før publisering.",
+      "Vurder en sporbar mengde for salt/pepper, eller behold dem som uspesifisert med tydelig forbehold."
+    ],
+    "publishBlockers": [
+      "Helse-confidence 9 % og manglende data for 2 av 5 ingredienser gjør skårene for svakt belagt til publisering."
+    ]
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Confidence 0.09350000000000001 er under terskelen 0.4.",
+      "Skeptiker-agenten ga status 'fail'.",
+      "Skeptiker-agenten har åpne publiseringsblokkere."
+    ],
+    "notes": []
+  }
+}

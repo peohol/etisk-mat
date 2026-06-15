@@ -1,0 +1,17 @@
+{
+  "candidateId": "801197af-ebb8-4c8b-8865-a790ee44a0b7",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Tallene her er grove anslag med lav sikkerhet. Hovedingrediensen avokado – og flere andre råvarer (lime, jalapeño, koriander, pico de gallo) – mangler foreløpig kildebelagte nærings- og miljødata, og de fleste mengdene er oppgitt i stykk uten standardvekt. Derfor er bare en liten del av retten (i praksis salt og olivenolje) regnet med, og helse- og miljøtallene gjenspeiler ikke hele retten. Fordi retten er helt plantebasert, vurderes ikke dyrevelferd.",
+    "technicalText": "Helse 31,1/100 (health-recipe@1.0.0), confidence 9 %: bare næringstetthet (vekt 30 %) og uheldig belastning (vekt 25 %) er dekket; matrise/prosessering, biotilgjengelighet og matgruppe-utfall mangler bevis. Massedekningen er kun ~20 % (2 av 10 linjer fikk masse), og den delen domineres av salt og olivenolje – derav lav næringstetthet og høy saltbelastning per 100 g. Miljø 47,7/100 (environment-recipe@1.0.0), confidence 47 %: alle delskårer bygger utelukkende på olivenolje (ing-mvt-olivenolje), den eneste ingrediensen med både løst masse og miljødata (Poore & Nemecek, AGRIBALYSE-økotoksisitet, DeDuCE-biodiversitet); vannbruk får 0/100 pga. olivenoljens knapphetsvektede vannfotavtrykk; norsk logistikk mangler. Etikk 38,5/100 (ethics-recipe@1.0.0) = geometrisk middel av helse og miljø (0,50/0,50). Dyrevelferd er ikke aktuelt (ingen animalske ingredienser).",
+    "caveats": [
+      "Hovedingrediensen avokado er et nytt ingrediens-utkast uten nærings- eller miljødata og inngår derfor ikke i skårene.",
+      "6 av 10 ingredienser mangler ernæringskilde (avokado, pico de gallo, lime, jalapeño, chili, koriander).",
+      "Bare ~20 % av massen er løst (2 av 10 linjer); stykk-ingredienser uten standardvekt ble ikke regnet med.",
+      "Per-100g-profilen domineres av salt og olivenolje og er ikke representativ for retten.",
+      "Miljøskåren bygger reelt bare på olivenolje; svært lav datadekning gir grovt estimat.",
+      "Beregnet fra rå råvarer; ferdig rett kan avvike.",
+      "Dyrevelferd er ikke vurdert fordi retten er plantebasert."
+    ]
+  }
+}

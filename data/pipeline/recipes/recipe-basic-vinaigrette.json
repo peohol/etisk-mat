@@ -1,0 +1,94 @@
+{
+  "recipe": {
+    "id": "recipe-basic-vinaigrette",
+    "title": "Enkel vinaigrette",
+    "slug": "enkel-vinaigrette",
+    "servings": 8,
+    "totalTimeMinutes": 5,
+    "ingredients": [
+      {
+        "ingredientId": "ing-rodvinseddik",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 6,
+        "displayUnit": "ss",
+        "canonicalQuantity": 90,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-dijonsennep",
+        "displayQuantity": 2,
+        "displayUnit": "ts",
+        "canonicalQuantity": 10,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "unspecifiedQuantity": true,
+        "note": "etter behov",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "unspecifiedQuantity": true,
+        "note": "etter behov",
+        "optional": false
+      }
+    ],
+    "equipment": [
+      "Liten bolle",
+      "Visp",
+      "Måleskjeer",
+      "Målebeger",
+      "Tett beholder"
+    ],
+    "preparationSteps": [
+      "Mål opp eddik, olivenolje og sennep."
+    ],
+    "cookingSteps": [
+      "Visp sammen eddik og sennep.",
+      "Tilsett olivenoljen i en tynn stråle mens du visper hele tiden.",
+      "Smak til med salt og pepper."
+    ],
+    "steps": [
+      "Visp sammen eddik og sennep.",
+      "Tilsett olivenoljen i en tynn stråle mens du visper hele tiden.",
+      "Smak til med salt og pepper.",
+      "Server dressingen straks, eller oppbevar den kaldt."
+    ],
+    "source": {
+      "id": "srcmeta-basic-vinaigrette",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Basic Vinaigrette",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Basic_Vinaigrette",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2026-06-15T19:25:44.928Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [],
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2026-06-15T19:36:02.455Z",
+    "updatedAt": "2026-06-15T19:45:25.349Z"
+  },
+  "sourceIngredientLines": [
+    "2 tbsp red wine vinegar",
+    "6 tbsp extra-virgin olive oil",
+    "2 tsp Dijon mustard",
+    "Salt, to taste",
+    "Pepper, to taste"
+  ],
+  "candidateId": "6c948be6-a528-457e-8df3-fb36999420e6"
+}

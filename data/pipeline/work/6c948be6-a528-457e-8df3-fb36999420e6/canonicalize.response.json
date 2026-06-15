@@ -1,0 +1,9 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-rodvinseddik", "decision": "create_new", "proposedNameNb": "rødvinseddik", "categories": ["annet"], "aliasesToAdd": ["red wine vinegar"], "mergeConfidence": 0.85, "mergeReason": "Rødvinseddik finnes ikke i korpuset; opprettes som ny basisvare." },
+    { "recipeIngredientId": "ing-olivenolje", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-olivenolje", "mergeConfidence": 0.95, "mergeReason": "Ekstra virgin olivenolje tilsvarer den eksisterende «Olivenolje»." },
+    { "recipeIngredientId": "ing-dijonsennep", "decision": "create_new", "proposedNameNb": "dijonsennep", "categories": ["annet"], "aliasesToAdd": ["dijon mustard"], "mergeConfidence": 0.8, "mergeReason": "Dijonsennep (bearbeidet smakstilsetning) finnes ikke i korpuset." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Salt finnes allerede som kanonisk ingrediens." },
+    { "recipeIngredientId": "ing-sort-pepper", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pepper", "aliasesToAdd": ["sort pepper"], "mergeConfidence": 0.8, "mergeReason": "Sort pepper tilsvarer den eksisterende «Pepper»." }
+  ]
+}

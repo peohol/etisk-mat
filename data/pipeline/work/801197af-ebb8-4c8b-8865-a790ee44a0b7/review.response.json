@@ -1,0 +1,18 @@
+{
+  "status": "fail",
+  "criticalFindings": [
+    { "category": "skjult_usikkerhet", "detail": "Hovedingrediensen avokado (mesteparten av rettens masse) er et nytt ingrediens-utkast uten nærings- eller miljødata og er helt utelatt fra skåringen. Helse- og miljøtallene er derfor ikke representative for retten." },
+    { "category": "formell_inkonsistens", "detail": "Bare ~20 % av massen er løst (2 av 10 linjer). Per-100g-helseprofilen domineres av salt og olivenolje, noe som gir kunstig lav næringstetthet og høy saltbelastning – ikke et bilde av en avokadodipp." }
+  ],
+  "noncriticalFindings": [
+    { "category": "merge_identitet", "detail": "«chili» (posisjon 8) og «jalapeño» (posisjon 3) overlapper og bør trolig slås sammen ved review; pico de gallo er en sammensatt salsa som ideelt brytes ned i delingredienser." },
+    { "category": "enhetskonvertering", "detail": "Stykk-ingredienser (avokado, lime, jalapeño, chili) mangler standardvekt (gramPerPiece), så de bidrar ikke med masse til skåringen." }
+  ],
+  "requiredActions": [
+    "Skaff nærings- og miljødata for avokado (og helst lime/jalapeño/koriander) og knytt standardvekt til stykk-ingrediensene før publisering.",
+    "Vurder å slå sammen chili og jalapeño, og å bryte ned pico de gallo i delingredienser."
+  ],
+  "publishBlockers": [
+    "Skårene representerer ikke retten: hovedingrediensen avokado er uten data og utelatt; massedekning kun ~20 %; helse-confidence 9 %."
+  ]
+}

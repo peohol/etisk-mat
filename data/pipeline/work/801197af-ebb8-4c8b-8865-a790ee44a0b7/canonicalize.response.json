@@ -1,0 +1,14 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-avokado", "decision": "create_new", "proposedNameNb": "avokado", "categories": ["frukt"], "aliasesToAdd": ["avocado"], "mergeConfidence": 0.9, "mergeReason": "Avokado finnes ikke i korpuset; opprettes som ny basisvare (hovedingrediens)." },
+    { "recipeIngredientId": "ing-pico-de-gallo", "decision": "create_new", "proposedNameNb": "pico de gallo", "categories": ["annet"], "mergeConfidence": 0.5, "mergeReason": "Sammensatt salsa (tomat/løk/koriander/lime), ikke en enkel basisvare.", "reviewFlags": ["Sammensatt ingrediens – bør på sikt brytes ned i delingredienser eller behandles som deloppskrift."] },
+    { "recipeIngredientId": "ing-lime", "decision": "create_new", "proposedNameNb": "lime", "categories": ["frukt"], "mergeConfidence": 0.9, "mergeReason": "Lime finnes ikke i korpuset; opprettes som ny basisvare." },
+    { "recipeIngredientId": "ing-jalapeno", "decision": "create_new", "proposedNameNb": "jalapeño", "categories": ["grønnsak"], "aliasesToAdd": ["jalapeno"], "mergeConfidence": 0.85, "mergeReason": "Fersk jalapeño-chili; finnes ikke i korpuset." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Salt finnes allerede som kanonisk ingrediens." },
+    { "recipeIngredientId": "ing-olivenolje", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-olivenolje", "mergeConfidence": 0.97, "mergeReason": "Olivenolje finnes allerede som kanonisk ingrediens." },
+    { "recipeIngredientId": "ing-hvitlok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-hvitlok", "mergeConfidence": 0.95, "mergeReason": "Hvitløk finnes allerede som kanonisk ingrediens." },
+    { "recipeIngredientId": "ing-sort-pepper", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pepper", "aliasesToAdd": ["sort pepper"], "stateNormalization": "malt", "mergeConfidence": 0.8, "mergeReason": "Malt sort pepper tilsvarer den eksisterende «Pepper»." },
+    { "recipeIngredientId": "ing-chili", "decision": "create_new", "proposedNameNb": "chili", "categories": ["grønnsak"], "mergeConfidence": 0.55, "mergeReason": "Kildelinjen angir «hvilken som helst chili» som alternativ til jalapeño; opprettes som generisk chili.", "reviewFlags": ["Overlapper med jalapeño i samme oppskrift – bør vurderes slått sammen ved review."] },
+    { "recipeIngredientId": "ing-koriander", "decision": "create_new", "proposedNameNb": "koriander", "categories": ["krydder_urter"], "aliasesToAdd": ["korianderblad", "cilantro"], "mergeConfidence": 0.85, "mergeReason": "Frisk koriander brukt som pynt; finnes ikke i korpuset." }
+  ]
+}

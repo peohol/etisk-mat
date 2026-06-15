@@ -1,0 +1,37 @@
+{
+  "id": "recipe-guacamole",
+  "title": "Guacamole",
+  "slug": "guacamole",
+  "servings": 4,
+  "totalTimeMinutes": 10,
+  "ingredients": [
+    { "ingredientId": "ing-avokado", "displayQuantity": 4, "displayUnit": "stk" },
+    { "ingredientId": "ing-pico-de-gallo", "displayQuantity": 2, "displayUnit": "ss", "canonicalQuantity": 30, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-lime", "displayQuantity": 0.5, "displayUnit": "stk", "note": "kun saften" },
+    { "ingredientId": "ing-jalapeno", "displayQuantity": 2, "displayUnit": "stk", "form": "hakket", "note": "eller chiliflak eller cayennepepper" },
+    { "ingredientId": "ing-salt", "displayQuantity": 1, "displayUnit": "ts", "canonicalQuantity": 5, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-olivenolje", "displayQuantity": 4, "displayUnit": "ts", "canonicalQuantity": 20, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-hvitlok", "displayQuantity": 1.5, "displayUnit": "ts", "canonicalQuantity": 7.5, "canonicalUnit": "ml", "form": "finhakket" },
+    { "ingredientId": "ing-sort-pepper", "displayQuantity": 0.5, "displayUnit": "ts", "canonicalQuantity": 2.5, "canonicalUnit": "ml", "form": "malt" },
+    { "ingredientId": "ing-chili", "displayQuantity": 1, "displayUnit": "stk", "form": "finhakket", "note": "eller serranochili" },
+    { "ingredientId": "ing-koriander", "unspecifiedQuantity": true, "note": "til pynt", "isGarnish": true }
+  ],
+  "preparationSteps": [
+    "Del avokadoene i to, fjern steinen og skjær et rutemønster i kjøttet.",
+    "Skrap avokadokjøttet ut i en bolle."
+  ],
+  "cookingSteps": [
+    "Tilsett limesaft og rør til avokadoen er jevnt dekket.",
+    "Rør og mos inn pico de gallo, hvitløk, olivenolje, jalapeño, salt og pepper til ønsket konsistens.",
+    "Vend resten av avokadobitene forsiktig inn."
+  ],
+  "steps": [
+    "Del avokadoene i to og fjern steinen.",
+    "Skjær et rutemønster i avokadokjøttet uten å skjære gjennom skallet.",
+    "Skrap ut kjøttet med en skje og ha det i en bolle.",
+    "Tilsett limesaft og rør til avokadoen er jevnt dekket.",
+    "Rør og mos inn pico de gallo, hvitløk, olivenolje, jalapeño, salt og pepper til ønsket konsistens.",
+    "Vend resten av avokadobitene forsiktig inn.",
+    "Pynt med frisk koriander før servering."
+  ]
+}

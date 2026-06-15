@@ -1,0 +1,20 @@
+{
+  "title": "Basic Vinaigrette",
+  "language": "en",
+  "ingredientLines": [
+    "2 tbsp red wine vinegar",
+    "6 tbsp extra-virgin olive oil",
+    "2 tsp Dijon mustard",
+    "Salt, to taste",
+    "Pepper, to taste"
+  ],
+  "steps": [
+    "Whisk together vinegar and mustard.",
+    "Slowly stream in oil while whisking continuously.",
+    "Taste and check for seasoning; adjust as desired.",
+    "Toss with salad greens and serve."
+  ],
+  "totalTimeMinutes": 5,
+  "category": "Salad dressing recipes",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Basic_Vinaigrette"
+}

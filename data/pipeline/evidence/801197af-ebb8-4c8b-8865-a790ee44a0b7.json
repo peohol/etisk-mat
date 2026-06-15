@@ -1,0 +1,128 @@
+{
+  "recipeId": "recipe-guacamole",
+  "dimension": "health",
+  "coverage": [
+    {
+      "ingredientId": "ing-avokado",
+      "ingredientName": "avokado",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-pico-de-gallo",
+      "ingredientName": "pico de gallo",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-lime",
+      "ingredientName": "lime",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-jalapeno",
+      "ingredientName": "jalapeño",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "ingredientName": "Salt",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-12-022-kcal",
+        "ev-mvt-12-022-kj",
+        "ev-mvt-12-022-g-protein",
+        "ev-mvt-12-022-g-fat",
+        "ev-mvt-12-022-g-carbohydrate",
+        "ev-mvt-12-022-g-fiber",
+        "ev-mvt-12-022-g-sugar",
+        "ev-mvt-12-022-g-saturated-fat",
+        "ev-mvt-12-022-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "ingredientName": "Olivenolje",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-08-019-kcal",
+        "ev-mvt-08-019-kj",
+        "ev-mvt-08-019-g-protein",
+        "ev-mvt-08-019-g-fat",
+        "ev-mvt-08-019-g-carbohydrate",
+        "ev-mvt-08-019-g-fiber",
+        "ev-mvt-08-019-g-sugar",
+        "ev-mvt-08-019-g-saturated-fat",
+        "ev-mvt-08-019-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlok",
+      "ingredientName": "Hvitløk",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-038-kcal",
+        "ev-mvt-06-038-kj",
+        "ev-mvt-06-038-g-protein",
+        "ev-mvt-06-038-g-fat",
+        "ev-mvt-06-038-g-carbohydrate",
+        "ev-mvt-06-038-g-fiber",
+        "ev-mvt-06-038-g-sugar",
+        "ev-mvt-06-038-g-saturated-fat",
+        "ev-mvt-06-038-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "ingredientName": "Pepper",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-12-111-kcal",
+        "ev-mvt-12-111-kj",
+        "ev-mvt-12-111-g-protein",
+        "ev-mvt-12-111-g-fat",
+        "ev-mvt-12-111-g-carbohydrate",
+        "ev-mvt-12-111-g-fiber",
+        "ev-mvt-12-111-g-sugar",
+        "ev-mvt-12-111-g-saturated-fat",
+        "ev-mvt-12-111-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-chili",
+      "ingredientName": "chili",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-koriander",
+      "ingredientName": "koriander",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    }
+  ],
+  "coveredCount": 4,
+  "gapCount": 6
+}

@@ -1,0 +1,23 @@
+{
+  "id": "6c948be6-a528-457e-8df3-fb36999420e6",
+  "status": "needs_review",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Basic_Vinaigrette",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:basic_vinaigrette",
+  "recipeId": "recipe-basic-vinaigrette",
+  "sourceTitle": "Cookbook:Basic Vinaigrette",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1781551684021-1",
+    "run-1781552162456-1",
+    "run-1781552213464-1",
+    "run-1781552438630-1",
+    "e24c1447-de26-4185-85d4-e975cd32eb68",
+    "5cc0a83d-dacc-4d58-88e6-cecd113b0483",
+    "run-1781552584181-1",
+    "run-1781552725349-1",
+    "run-1781552856535-1"
+  ],
+  "discoveredAt": "2026-06-15T19:25:44.928Z",
+  "statusChangedAt": "2026-06-15T19:47:36.537Z"
+}

@@ -1,0 +1,16 @@
+{
+  "candidateId": "6c948be6-a528-457e-8df3-fb36999420e6",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Også her er tallene grove anslag. Bare olivenoljen – som utgjør mesteparten av dressingen – har kildebelagte data og fikk beregnet mengde; eddik og dijonsennep mangler foreløpig nærings- og miljødata, og salt og pepper er oppgitt «etter behov» (uten mengde). Helse- og miljøtallene gjenspeiler derfor i praksis olivenoljen alene. Fordi retten er helt plantebasert, vurderes ikke dyrevelferd.",
+    "technicalText": "Helse 53,9/100 (health-recipe@1.0.0), confidence 9 %: bare næringstetthet og uheldig belastning er dekket (av 5 delvurderinger); massedekning ~20 % (1 av 5 linjer – olivenoljen). Miljø 47,7/100 (environment-recipe@1.0.0), confidence 64 %: alle delskårer bygger på olivenolje (ing-mvt-olivenolje), den eneste ingrediensen med løst masse og miljødata (Poore & Nemecek, AGRIBALYSE-økotoksisitet, DeDuCE-biodiversitet); vannbruk trekker ned pga. olivenoljens knapphetsvektede vannfotavtrykk; norsk logistikk mangler. Etikk 50,7/100 (ethics-recipe@1.0.0) = geometrisk middel av helse og miljø (0,50/0,50). Dyrevelferd er ikke aktuelt (ingen animalske ingredienser).",
+    "caveats": [
+      "Eddik og dijonsennep er nye ingrediens-utkast uten nærings- eller miljødata og inngår ikke i skårene.",
+      "Salt og pepper er oppgitt «etter behov» (uspesifisert mengde) og inngår ikke i massen.",
+      "Bare ~20 % av massen er løst (1 av 5 linjer – olivenoljen); skårene gjenspeiler i praksis olivenoljen alene.",
+      "Helseskåren bygger på 2 av 5 delvurderinger (confidence 9 %).",
+      "Beregnet fra rå råvarer; ferdig rett kan avvike.",
+      "Dyrevelferd er ikke vurdert fordi retten er plantebasert."
+    ]
+  }
+}

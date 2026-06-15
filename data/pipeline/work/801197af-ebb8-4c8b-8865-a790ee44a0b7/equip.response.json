@@ -1,0 +1,60 @@
+{
+  "steps": [
+    { "id": "g-0", "order": 0, "kind": "gather_ingredients", "text": "Finn frem alt: avokado, pico de gallo, lime, jalapeño, chili, hvitløk, olivenolje, salt, pepper og koriander.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 4, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 2, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 2, "displayQuantity": 0.5, "displayUnit": "stk", "note": "kun saften" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 2, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 4, "displayQuantity": 1, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 5, "displayQuantity": 4, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 6, "displayQuantity": 1.5, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 7, "displayQuantity": 0.5, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 8, "displayQuantity": 1, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 9 }
+      ] },
+    { "id": "g-1", "order": 1, "kind": "gather_equipment", "text": "Finn frem utstyr: kniv, skjærefjøl, en stor bolle, stamper eller gaffel, spiseskje, måleskjeer, sitruspresse og fire små skåler (til grønnsaker, krydder, olje og pico de gallo).",
+      "equipment": ["Kniv", "Skjærefjøl", "Stor bolle", "Stamper eller gaffel", "Spiseskje", "Måleskjeer", "Sitruspresse", "Liten grønnsaksskål", "Liten krydderskål", "Liten oljeskål", "Liten pico de gallo-skål"] },
+    { "id": "g-2", "order": 2, "kind": "prep", "text": "Del avokadoene i to, fjern steinen og skrap kjøttet ut i den store bollen.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 0, "displayQuantity": 4, "displayUnit": "stk" }],
+      "equipment": ["Kniv", "Skjærefjøl", "Spiseskje", "Stor bolle"] },
+    { "id": "g-3", "order": 3, "kind": "prep", "text": "Press saften av en halv lime rett over avokadoen i den store bollen.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 2, "displayQuantity": 0.5, "displayUnit": "stk", "note": "kun saften" }],
+      "equipment": ["Sitruspresse", "Stor bolle"] },
+    { "id": "g-4", "order": 4, "kind": "prep", "text": "Hakk jalapeño og chili og finhakk hvitløken, og ha alt i den lille grønnsaksskålen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 3, "displayQuantity": 2, "displayUnit": "stk", "note": "hakket" },
+        { "recipeIngredientPosition": 8, "displayQuantity": 1, "displayUnit": "stk", "note": "finhakket" },
+        { "recipeIngredientPosition": 6, "displayQuantity": 1.5, "displayUnit": "ts", "note": "finhakket" }
+      ],
+      "equipment": ["Kniv", "Skjærefjøl", "Liten grønnsaksskål"] },
+    { "id": "g-5", "order": 5, "kind": "measure", "text": "Mål opp salt og pepper i den lille krydderskålen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 4, "displayQuantity": 1, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 7, "displayQuantity": 0.5, "displayUnit": "ts" }
+      ],
+      "equipment": ["Måleskjeer", "Liten krydderskål"] },
+    { "id": "g-6", "order": 6, "kind": "measure", "text": "Mål opp olivenoljen i den lille oljeskålen, og ha pico de gallo i sin egen lille skål.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 5, "displayQuantity": 4, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 2, "displayUnit": "ss" }
+      ],
+      "equipment": ["Måleskjeer", "Liten oljeskål", "Liten pico de gallo-skål"] },
+    { "id": "g-7", "order": 7, "kind": "combine", "text": "Tilsett innholdet i grønnsaksskålen, krydderskålen, oljeskålen og pico de gallo-skålen i den store bollen, og mos til ønsket konsistens.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 1 },
+        { "recipeIngredientPosition": 3 },
+        { "recipeIngredientPosition": 4 },
+        { "recipeIngredientPosition": 5 },
+        { "recipeIngredientPosition": 6 },
+        { "recipeIngredientPosition": 7 },
+        { "recipeIngredientPosition": 8 }
+      ],
+      "equipment": ["Stor bolle", "Stamper eller gaffel"],
+      "dependsOn": ["g-4", "g-5", "g-6"] },
+    { "id": "g-8", "order": 8, "kind": "serve", "text": "Pynt med frisk koriander og server.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 9 }] }
+  ],
+  "confidence": 0.55,
+  "status": "needs_review"
+}
