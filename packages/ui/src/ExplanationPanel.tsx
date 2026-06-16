@@ -255,7 +255,7 @@ export function ExplanationPanel({
         </>
       )}
 
-      <a className="em-linkbtn" href="/methodology" style={{ alignSelf: "flex-start" }}>
+      <a className="em-linkbtn" href="/metode" style={{ alignSelf: "flex-start" }}>
         Kildene og metodene vi bruker <Icon name="chevron" size={12} />
       </a>
 

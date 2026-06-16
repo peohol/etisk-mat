@@ -22,7 +22,7 @@ const NAV: { href: string; label: string; icon: IconName; match: (path: string) 
     icon: "ingredient",
     match: (p) => p.startsWith("/ingredienser"),
   },
-  { href: "/methodology", label: "Metode", icon: "method", match: (p) => p.startsWith("/methodology") },
+  { href: "/metode", label: "Metode", icon: "method", match: (p) => p.startsWith("/metode") || p.startsWith("/kilder") },
   { href: "/konto", label: "Konto", icon: "user", match: (p) => p.startsWith("/konto") },
 ];
 

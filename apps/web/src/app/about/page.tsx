@@ -60,7 +60,7 @@ export default function AboutPage() {
           vurderinger.
         </CaveatBox>
 
-        <Link href="/methodology" className="em-btn em-btn--ghost em-btn--sm" style={{ alignSelf: "flex-start" }}>
+        <Link href="/metode" className="em-btn em-btn--ghost em-btn--sm" style={{ alignSelf: "flex-start" }}>
           <Icon name="method" size={15} /> Les om metoden
         </Link>
       </div>

@@ -48,7 +48,7 @@ export default async function HomePage() {
             <Link href="/oppskrifter" className="em-btn em-btn--primary">
               <Icon name="list" size={16} /> Utforsk oppskrifter
             </Link>
-            <Link href="/methodology" className="em-btn em-btn--ghost">
+            <Link href="/metode" className="em-btn em-btn--ghost">
               Slik vurderer vi
             </Link>
           </div>
@@ -130,7 +130,7 @@ export default async function HomePage() {
             Skårene er versjonerte og forklarbare — du kan alltid spørre «hvorfor?» og se grunnlaget.
           </p>
         </div>
-        <Link href="/methodology" className="em-btn em-btn--ghost">
+        <Link href="/metode" className="em-btn em-btn--ghost">
           <Icon name="method" size={16} /> Metode og kilder
         </Link>
       </section>

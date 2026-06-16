@@ -696,8 +696,8 @@ export function RecipeDetail({
 
       <p className="em-faint" style={{ fontSize: 11.5, textAlign: "center", marginTop: 28, lineHeight: 1.6 }}>
         Skårene er grovt estimert (lav sikkerhet). Datagrunnlag: {sourceTitles.join(" · ")}.{" "}
-        <Link href="/methodology" style={{ color: "var(--em-data-ink)" }}>
-          Les mer under Metode og kilder
+        <Link href="/kilder" style={{ color: "var(--em-data-ink)" }}>
+          Les mer under Kilder
         </Link>
         .
       </p>

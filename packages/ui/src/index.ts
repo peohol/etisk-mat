@@ -34,6 +34,7 @@ export {
   StatGrid,
   NutritionPanel,
   SourceRow,
+  SourceTag,
   SourceStatusBadge,
   SOURCE_DIMENSION_LABELS_NB,
   EmptyInline,

@@ -858,6 +858,24 @@
   color: #93503c;
 }
 
+/* klikkbar kildemerkelapp (skjold + navn) → lenker til kildekortet på /kilder */
+a.em-srctag {
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+}
+a.em-srctag:hover {
+  background: var(--em-data);
+  color: #fff;
+}
+
+/* kildekort på /kilder: gi anker-scroll litt klaring under den klistrede toppen */
+.em-srccard {
+  scroll-margin-top: 84px;
+}
+
 /* hero (mobil) */
 .em-hero {
   display: flex;

@@ -23,6 +23,9 @@ const nextConfig = {
       { source: "/recipes/:path*", destination: "/oppskrifter/:path*", permanent: false },
       { source: "/ingredients", destination: "/ingredienser", permanent: false },
       { source: "/ingredients/:path*", destination: "/ingredienser/:path*", permanent: false },
+      // «Metode og kilder» er delt i to sider; gamle lenker peker til metodesiden.
+      { source: "/methodology", destination: "/metode", permanent: false },
+      { source: "/metode-og-kilder", destination: "/metode", permanent: false },
     ];
   },
   // Interne pakker eksporteres som TypeScript-kilde og kompileres av Next.
