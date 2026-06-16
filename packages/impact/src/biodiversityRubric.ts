@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { DeforestationRisk } from "@etisk-mat/scoring";
-import { foldDiacritics } from "@etisk-mat/domain";
+import { foldDiacritics, NORWEGIAN_INFLECTION_SUFFIX } from "@etisk-mat/domain";
 import type { IngredientCategory } from "@etisk-mat/domain";
 
 /**
@@ -60,23 +60,29 @@ const LOW_PRODUCTS: ReadonlySet<string> = new Set([
 ]);
 
 // Nøkkelord (norsk) → (risiko, vare), brukt KUN når P&N-produkt ikke er kjent. Avskogings-stammene
-// matches som prefiks for å fange sammensatte ord («soyabønner», «palmeolje»); korte kjøtt-ord må
-// være avgrensede ord (\b\b), ellers ville «saus»/«lampe» bommet.
-const KEYWORD_RISK: ReadonlyArray<readonly [RegExp, DeforestationRisk, string]> = [
-  [/\b(soya|tofu|tempeh|edamame|miso|plantebasert)/, "very_high", "soya"],
-  [/\bpalme/, "very_high", "palmeolje"],
-  [/\b(kakao|sjokolade)/, "high", "kakao (tropisk)"],
-  [/\bkaffe/, "high", "kaffe (tropisk)"],
-  [/\b(storfe|biff|oksekjøtt|okse|ku|kalv|lam|sau)\b/, "high", "drøvtygger (beite/fôr)"],
+// matches som PREFIKS for å fange sammensatte ord («soyabønner», «palmeolje», «sjokoladekake»); korte
+// kjøtt-ord må være avgrensede ord, ellers ville «saus»/«lampe» bommet. Kjøtt-ordene er bøynings-
+// tolerante (ADR 0091): «sau»→«sauer», «lam»→«lammet», «okse»→«okser», «ku»→«kuer» – men avgrenset, så
+// «saus»/«lampe» fortsatt IKKE treffer (`s`/`pe` er ikke bøyningsendelser etter `sau`/`lam` slik at
+// hele ordet dekkes). Flagget skiller PREFIKS- fra BØYNINGS-ledd.
+const KEYWORD_RISK: ReadonlyArray<readonly [string, DeforestationRisk, string, "prefix" | "inflected"]> = [
+  ["soya|tofu|tempeh|edamame|miso|plantebasert", "very_high", "soya", "prefix"],
+  ["palme", "very_high", "palmeolje", "prefix"],
+  ["kakao|sjokolade", "high", "kakao (tropisk)", "prefix"],
+  ["kaffe", "high", "kaffe (tropisk)", "prefix"],
+  ["storfe|biff|oksekjøtt|okse|ku|kalv|lam|sau", "high", "drøvtygger (beite/fôr)", "inflected"],
 ];
 
-// Diakritikk-foldede mønstre (ADR 0086-oppfølging): ASCII-slugger («oksekjott») skal treffe samme
-// regel som det aksentuerte navnet («oksekjøtt»). Mønstrene foldes én gang; søkenavnet foldes per kall.
+// Diakritikk-foldede mønstre (ADR 0086/0091): ASCII-slugger («oksekjott») skal treffe samme regel som
+// det aksentuerte navnet («oksekjøtt»), og kjøtt-ord skal treffe sine norske bøyninger. Stammene
+// foldes (én gang) før de pakkes; prefiks-ledd får ingen avslutning, bøynings-ledd får
+// `<bøyning>` (NORWEGIAN_INFLECTION_SUFFIX, ender på `\b`). Søkenavnet foldes per kall.
 const FOLDED_KEYWORD_RISK: ReadonlyArray<readonly [RegExp, DeforestationRisk, string]> =
-  KEYWORD_RISK.map(
-    ([pattern, risk, commodity]) =>
-      [new RegExp(foldDiacritics(pattern.source), pattern.flags), risk, commodity] as const,
-  );
+  KEYWORD_RISK.map(([stems, risk, commodity, mode]) => {
+    const folded = foldDiacritics(stems);
+    const source = mode === "prefix" ? `\\b(?:${folded})` : `\\b(?:${folded})${NORWEGIAN_INFLECTION_SUFFIX}`;
+    return [new RegExp(source), risk, commodity] as const;
+  });
 
 // Fallback per ingredienskategori. Animalske → moderate (fôr, indirekte); tempererte plantevekster
 // → low. Krydder/urter og «annet» er for usikre → undefined (review).

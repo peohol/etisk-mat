@@ -1,5 +1,5 @@
 import type { Ingredient, Recipe } from "@etisk-mat/domain";
-import { suggestPooreNemecekProduct } from "@etisk-mat/impact";
+import { isEnvironmentDocumentedHole } from "@etisk-mat/impact";
 import type { PipelineStores } from "./steps";
 
 /**
@@ -55,15 +55,21 @@ function isNutritionExempt(ingredient: Ingredient | undefined): boolean {
 }
 
 /**
- * Er miljø N/A (ikke mulig å skaffe) for ingrediensen? Avgjøres av P&N-matcheren: returnerer den
- * `undefined`, er varen et dokumentert hull (salt/krydder/urter/vann m.m.) eller ikke mappbar – da
- * kan vi ikke skaffe miljøbevis, så manglende miljø skal IKKE blokkere. Returnerer den et produkt,
- * ER miljø skaffbart, og manglende miljøbevis teller som hull. (Biodiversitet er bevisst buntet inn
- * i «miljø» for v1 – gates ikke separat; se ADR 0089.)
+ * Er miljø N/A (ikke mulig å skaffe) for ingrediensen? Avgjøres av den AUTORITATIVE hull-listen
+ * `isEnvironmentDocumentedHole` (`@etisk-mat/impact`): KUN dokumenterte hull (salt/pepper/krydder/
+ * urter, smør/margarin, vann – og deres bøyninger) er N/A, for kun DE kan ikke skaffe miljøbevis.
+ *
+ * VIKTIG (ADR 0091): dette er strengere enn før. Tidligere ble «alt P&N ikke kunne mappe» behandlet
+ * som N/A, men det var et hull i gaten: en ikke-mappbar ikke-hull-vare (f.eks. en feilkategorisert
+ * høy-impact-ingrediens) slapp da forbi OG telte som NULL miljøbelastning. Nå: er varen ikke et
+ * dokumentert hull og mangler miljøbevis, er det et ekte hull → retten PARKERES (i stedet for å
+ * skåres på et kunstig lavt grunnlag). Bøynings-fiksen (ADR 0091) sørger for at belgvekster
+ * (kikerter/linser/bønner) mapper riktig, så de ikke parkerer i utrengsmål. (Biodiversitet er
+ * bevisst buntet inn i «miljø» for v1 – gates ikke separat; se ADR 0089.)
  */
 function isEnvironmentNotApplicable(ingredient: Ingredient | undefined): boolean {
   if (ingredient === undefined) return false;
-  return suggestPooreNemecekProduct(ingredient.canonicalName, ingredient.category) === undefined;
+  return isEnvironmentDocumentedHole(ingredient.canonicalName);
 }
 
 /**

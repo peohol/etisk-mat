@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EvidenceItem } from "@etisk-mat/domain";
 import {
   buildPooreNemecekEvidence,
+  isEnvironmentDocumentedHole,
   POORE_NEMECEK_PRODUCT_NAMES,
   pooreNemecekProductCategory,
   pooreNemecekProducts,
@@ -99,6 +100,82 @@ describe("suggestPooreNemecekProduct", () => {
     expect(suggestPooreNemecekProduct("Muskatnøtt", "krydder_urter")).toBeUndefined();
     expect(suggestPooreNemecekProduct("Basilikum", "grønnsak")).toBeUndefined();
     expect(suggestPooreNemecekProduct("Smør", "meieri")).toBeUndefined();
+  });
+
+  it("matcher norske BØYNINGER (entall/flertall/bestemt form), ikke bare grunnformen (ADR 0091)", () => {
+    // Selve bugen som blåste opp en demo-skår: «kikerter» bommet før (\b sperret -er), så
+    // belgvekstene (~22 % masse) fikk null miljøbelastning. Nå treffer bøyningene riktig kategori.
+    expect(suggestPooreNemecekProduct("kikerter")).toBe("Other Pulses");
+    expect(suggestPooreNemecekProduct("kikert")).toBe("Other Pulses");
+    expect(suggestPooreNemecekProduct("linser")).toBe("Other Pulses");
+    expect(suggestPooreNemecekProduct("bønner")).toBe("Other Pulses");
+    expect(suggestPooreNemecekProduct("bønne")).toBe("Other Pulses");
+    expect(suggestPooreNemecekProduct("belgfrukter")).toBe("Other Pulses");
+    expect(suggestPooreNemecekProduct("belgvekster")).toBe("Other Pulses");
+    expect(suggestPooreNemecekProduct("erter")).toBe("Peas");
+    expect(suggestPooreNemecekProduct("ert")).toBe("Peas");
+    // Flere regelrette bøyninger på tvers av kategorier:
+    expect(suggestPooreNemecekProduct("tomater")).toBe("Tomatoes");
+    expect(suggestPooreNemecekProduct("poteter")).toBe("Potatoes");
+    expect(suggestPooreNemecekProduct("epler")).toBe("Apples");
+    // Bestemt form av regelrette ord:
+    expect(suggestPooreNemecekProduct("tomaten")).toBe("Tomatoes");
+  });
+
+  it("bevarer spesifikk→generell-ruting (rekkefølge): bøyning sluker ikke en ny ordstamme (ADR 0091)", () => {
+    // KRITISK: en for vid suffiks (f.eks. [a-z]*) ville latt «kål» (Brassicas, tidligere i lista)
+    // sluke «kålrot» og feilrute den vekk fra Root Vegetables. De avgrensede bøyningssuffiksene
+    // hindrer det. Disse må holde uansett bøynings-fiksen:
+    expect(suggestPooreNemecekProduct("kålrot")).toBe("Root Vegetables"); // IKKE Brassicas
+    expect(suggestPooreNemecekProduct("kål")).toBe("Brassicas");
+    expect(suggestPooreNemecekProduct("gulrot")).toBe("Root Vegetables");
+    expect(suggestPooreNemecekProduct("sjokolade")).toBe("Dark Chocolate"); // IKKE Milk
+    expect(suggestPooreNemecekProduct("kakao")).toBe("Dark Chocolate"); // IKKE Milk
+    expect(suggestPooreNemecekProduct("melk")).toBe("Milk");
+    expect(suggestPooreNemecekProduct("tomat")).toBe("Tomatoes");
+    expect(suggestPooreNemecekProduct("løk")).toBe("Onions & Leeks");
+    expect(suggestPooreNemecekProduct("hvitløk")).toBe("Onions & Leeks");
+  });
+});
+
+describe("isEnvironmentDocumentedHole (ADR 0091)", () => {
+  it("er sant for dokumenterte hull og deres bøyninger (salt/pepper/krydder/urter/smør/vann)", () => {
+    expect(isEnvironmentDocumentedHole("salt")).toBe(true);
+    expect(isEnvironmentDocumentedHole("Pepper")).toBe(true);
+    expect(isEnvironmentDocumentedHole("krydder")).toBe(true);
+    expect(isEnvironmentDocumentedHole("urt")).toBe(true);
+    expect(isEnvironmentDocumentedHole("urter")).toBe(true); // bøyning av «urt»
+    expect(isEnvironmentDocumentedHole("urten")).toBe(true);
+    expect(isEnvironmentDocumentedHole("basilikum")).toBe(true);
+    expect(isEnvironmentDocumentedHole("muskatnøtt")).toBe(true); // stamme «muskat»
+    expect(isEnvironmentDocumentedHole("smør")).toBe(true);
+    expect(isEnvironmentDocumentedHole("smor")).toBe(true); // ASCII-slug (folding)
+    expect(isEnvironmentDocumentedHole("margarin")).toBe(true);
+    expect(isEnvironmentDocumentedHole("vann")).toBe(true);
+  });
+
+  it("er IKKE et hull for ekte matvarer – bøynings-suffikset er avgrenset (ADR 0091)", () => {
+    // Vakt mot at hull-listen sluker mat: belgvekstene MÅ være skaffbare (de får ekte P&N-data),
+    // ellers ville fiksen vært meningsløs. Også sammensatte ord med et hull-ord som prefiks/infiks.
+    expect(isEnvironmentDocumentedHole("bønner")).toBe(false);
+    expect(isEnvironmentDocumentedHole("bønne")).toBe(false);
+    expect(isEnvironmentDocumentedHole("kikerter")).toBe(false);
+    expect(isEnvironmentDocumentedHole("linser")).toBe(false);
+    expect(isEnvironmentDocumentedHole("salat")).toBe(false); // ikke «salt»
+    expect(isEnvironmentDocumentedHole("peppermynte")).toBe(false);
+    expect(isEnvironmentDocumentedHole("vannmelon")).toBe(false);
+    expect(isEnvironmentDocumentedHole("eksotiskfrukt")).toBe(false);
+  });
+
+  it("er konsistent med suggest: dokumenterte hull → ingen P&N-mapping (ADR 0091)", () => {
+    // Hull-listen er den samme som suggest avviser; men suggest avviser i tillegg via fravær av
+    // treff/fallback. Derfor: hull ⊆ {suggest === undefined}, og belgvekstene er IKKE hull.
+    for (const hole of ["salt", "pepper", "krydder", "urter", "smør", "vann"]) {
+      expect(suggestPooreNemecekProduct(hole)).toBeUndefined();
+      expect(isEnvironmentDocumentedHole(hole)).toBe(true);
+    }
+    expect(isEnvironmentDocumentedHole("bønner")).toBe(false);
+    expect(suggestPooreNemecekProduct("bønner")).toBe("Other Pulses");
   });
 });
 
