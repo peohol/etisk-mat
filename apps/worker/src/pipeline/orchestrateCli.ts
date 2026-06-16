@@ -20,9 +20,9 @@ import { listCandidates, loadCandidate } from "./fileStores";
  * Determinismen, låsene, statusmaskinen og provenance er nøyaktig som ved manuell `submit` – dette
  * laget orkestrerer bare rekkefølgen.
  *
- * Fullstendighets-gaten (ADR 0089): bevissteget kan PARKERE en kandidat (canonicalized →
- * blocked_on_ingredients) når en substansiell ingrediens mangler kjernedata. Parkert er et terminalt
- * stopp for orkestratoren (ingen `STEP_BY_STATUS`-oppføring ⇒ løkka avanserer den ikke videre); den
+ * Levedyktighets-gaten (ADR 0093, reviderer ADR 0089): bevissteget kan HOLDE TILBAKE en kandidat
+ * (canonicalized → blocked_on_ingredients) når retten er for tynn til å gi noen skår. Tilbakeholdt er
+ * et stopp for orkestratoren (ingen `STEP_BY_STATUS`-oppføring ⇒ løkka avanserer den ikke videre); den
  * rapporteres tydelig i oppsummeringen og venter på data-påfyll + re-inntak, ikke på en agent.
  */
 
@@ -251,16 +251,17 @@ export async function handleOrchestrate(
 
   log.push(`Status etter orkestrering: ${statusLine || "ingen kandidater"}.`);
 
-  // Fullstendighets-gaten (ADR 0089): parkerte kandidater (blocked_on_ingredients) er et TERMINALT
-  // stopp for orkestratoren – de mangler kjernedata og kan ikke avanseres autonomt (status mangler
-  // i STEP_BY_STATUS, så løkka rører dem ikke). Rapportér dem tydelig, separat fra KI-handoff og
-  // manuell review: de venter på data-påfyll, ikke på en agent eller et menneske.
+  // Levedyktighets-gaten (ADR 0093, reviderer ADR 0089): tilbakeholdte kandidater
+  // (blocked_on_ingredients) er et stopp for orkestratoren – de er for tynne til noen skår og kan
+  // ikke avanseres autonomt (status mangler i STEP_BY_STATUS, så løkka rører dem ikke). Rapportér dem
+  // tydelig, separat fra KI-handoff og manuell review: de venter på data-påfyll (admin-utfylling),
+  // ikke på en agent eller et menneske.
   const parkedLines = finalCandidates
     .filter((c) => c.status === "blocked_on_ingredients")
-    .map((c) => `  - ${c.id}: ${c.lastError ?? "ufullstendige ingredienser"}`);
+    .map((c) => `  - ${c.id}: ${c.lastError ?? "for tynn til noen skår"}`);
   if (parkedLines.length) {
     log.push(
-      `Parkert (ufullstendige ingredienser – fyll data, re-innta til canonicalized, kjør på nytt):\n${parkedLines.join("\n")}`,
+      `Holdt tilbake (for tynn til noen skår – fyll data, re-innta til canonicalized, kjør på nytt):\n${parkedLines.join("\n")}`,
     );
   }
 

@@ -305,8 +305,8 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     await putResponse(candidateId, "dedup", UNIQUE_DECISION);
     await handleSubmit(candidateId, "dedup", baseDir, testIo);
     // create_new beholder id-en ing-rode-linser, som IKKE har ernæringsbevis (kun ing-mvt-* har) og
-    // ikke miljøbevis. Den er en SUBSTANSIELL linje (200 g, ikke uspesifisert/garnityr) ⇒ gaten skal
-    // parkere retten i stedet for å skåre den på et tomt grunnlag (ingen påstand uten kilde).
+    // ikke miljøbevis. Den er den ENESTE substansielle linjen (200 g) ⇒ retten kan ikke gi NOEN
+    // delskår ⇒ levedyktighets-gaten (ADR 0093) holder den tilbake (ingen påstand uten kilde).
     await putResponse(candidateId, "canonicalize", {
       decisions: [
         {
@@ -322,15 +322,15 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
 
     const evidence = await handleSubmit(candidateId, "evidence", baseDir, testIo);
-    // Parkering er et FORVENTET, gyldig utfall (ikke en valideringsstopp) ⇒ ok=true.
+    // Hold-tilbake er et FORVENTET, gyldig utfall (ikke en valideringsstopp) ⇒ ok=true.
     expect(evidence.ok).toBe(true);
-    expect(evidence.message).toContain("PARKERT");
+    expect(evidence.message).toContain("HOLDT TILBAKE");
     expect(evidence.message).toContain("røde linser mangler ernæring, miljø");
     expect(evidence.message).toContain("blocked_on_ingredients");
     const parked = await loadCandidate(baseDir, candidateId);
     expect(parked.status).toBe("blocked_on_ingredients");
-    expect(parked.lastError).toContain("PARKERT");
-    // Ingen dekningsrapport skrives når retten parkeres (den kom aldri til bevisinnsamlingen).
+    expect(parked.lastError).toContain("HOLDT TILBAKE");
+    // Ingen dekningsrapport skrives når retten holdes tilbake (den kom aldri til bevisinnsamlingen).
     const { existsSync } = await import("node:fs");
     expect(existsSync(path.join(baseDir, "evidence", `${candidateId}.json`))).toBe(false);
   });

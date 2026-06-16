@@ -420,15 +420,16 @@ export async function handleSubmit(
     );
     const result = await runGatherEvidenceStep(candidate, recipe, stores);
     if (result.run) await saveRun(baseDir, result.run);
-    // Fullstendighets-gaten (ADR 0089): retten kan ha blitt PARKERT fordi en substansiell ingrediens
-    // mangler kjernedata. Det er et forventet, gyldig utfall (status endret til blocked_on_ingredients),
-    // ikke en valideringsstopp – rapportér hvilke data som mangler og hvordan den re-inntas.
+    // Levedyktighets-gaten (ADR 0093, reviderer ADR 0089): retten kan ha blitt HOLDT TILBAKE fordi den
+    // er for tynn til å gi NOEN delskår. Det er et forventet, gyldig utfall (status endret til
+    // blocked_on_ingredients – en admin-kø for datautfylling), ikke en valideringsstopp – rapportér
+    // hvilke data som mangler og hvordan den re-inntas.
     if (result.candidate.status === "blocked_on_ingredients") {
       return {
         ok: true,
         message:
-          `${result.candidate.lastError ?? "PARKERT (ufullstendige ingredienser)."}\n` +
-          `  Kandidat ${candidateId} er PARKERT (blocked_on_ingredients) – IKKE til manuell vurdering.\n` +
+          `${result.candidate.lastError ?? "HOLDT TILBAKE (for lite kildebelagt data til å beregne noen skår)."}\n` +
+          `  Kandidat ${candidateId} er HOLDT TILBAKE (blocked_on_ingredients) – IKKE til manuell vurdering.\n` +
           `  Fyll dataene (kjør «acquire-gaps --candidate ${candidateId}» eller kurater ingrediensene),\n` +
           `  re-innta kandidaten til «canonicalized» og kjør «submit --step evidence» på nytt.`,
       };
@@ -837,7 +838,7 @@ export async function handleStatus(baseDir: string): Promise<CliResult> {
     deduped: "kjør acquire-gaps --candidate <id> (auto-innhent nye ingredienser), så submit --step canonicalize",
     canonicalized: "kjør submit --step evidence (deterministisk ernæringsbevis)",
     blocked_on_ingredients:
-      "PARKERT (ufullstendige ingredienser, IKKE manuell review): fyll dataene (acquire-gaps/kurater), re-innta til canonicalized og kjør på nytt (se lastError)",
+      "HOLDT TILBAKE (for tynn til noen skår, IKKE manuell review): fyll dataene (acquire-gaps/kurater), re-innta til canonicalized og kjør på nytt (se lastError)",
     evidence_gathered: "kjør submit --step score (deterministisk skåring)",
     scored: "svar på explain.prompt.md → submit --step explain",
     explained: "svar på equip.prompt.md → submit --step equip",

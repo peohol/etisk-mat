@@ -35,7 +35,7 @@ import { contentHash, type ModelClient } from "@etisk-mat/agents";
 import { recipeScoresV1, type RecipeScoresV1Result } from "@etisk-mat/scoring";
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
 import { resolveIngredientMassFacts } from "@etisk-mat/matvaretabellen";
-import { assessIngredientReadiness, describeReadinessGaps } from "./ingredientReadiness";
+import { assessIngredientReadiness, describeHeldBack } from "./ingredientReadiness";
 import { canonicalizeRecipeIngredients } from "../workflows/canonicalizeRecipeIngredients";
 import { dedupRecipe } from "../workflows/dedupRecipe";
 import { extractRecipe } from "../workflows/extractRecipe";
@@ -751,12 +751,14 @@ export async function runGatherEvidenceStep(
 ): Promise<StepResult<RecipeEvidenceGatheringResult>> {
   const startedAt = nowOf(stores)().toISOString();
 
-  // FULLSTENDIGHETS-GATEN (ADR 0089) kjøres FØRST: mangler en substansiell ingrediens kjernedata
-  // (masse/ernæring/miljø), parkeres retten (canonicalized → blocked_on_ingredients) med en presis
-  // rapport, i stedet for å beregne en ikke-representativ skår. Parkering er IKKE admin-review.
+  // LEVEDYKTIGHETS-GATEN (ADR 0093, reviderer ADR 0089) kjøres FØRST: bare «de aller tynneste»
+  // holdes tilbake. Kan retten ikke gi NOEN delskår (ingen substansiell linje har både løst masse og
+  // et dimensjonsbevis), holdes den tilbake (canonicalized → blocked_on_ingredients) med en presis
+  // arbeidsliste – en re-inntakbar admin-kø for datautfylling, ikke innholds-review. Ellers
+  // fortsetter retten til skåring; manglende dimensjoner vises senere som «Ikke vurdert».
   const readiness = await assessIngredientReadiness(recipe, stores);
-  if (!readiness.ready) {
-    const report = describeReadinessGaps(readiness.gaps);
+  if (!readiness.viable) {
+    const report = describeHeldBack(readiness.gaps);
     const parked = await advanceCandidate(
       candidate,
       "blocked_on_ingredients",
