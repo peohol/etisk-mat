@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-
+    types: [ready_for_review]
+    
 # Avbryt eldre kjøringer for samme ref når en ny push kommer.
 concurrency:
   group: ci-${{ github.ref }}
