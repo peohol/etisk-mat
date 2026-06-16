@@ -31,10 +31,33 @@
 - **Kun åpne (gratis) endepunkter.** Betalte API-er utsettes (egen vurdering ved behov).
 - **Foreløpig kun manuell bruk** (`retrievalMethodsAllowed: ["manual"]`): transkribér åpent publisert
   dyrevelferdsregelverk/-veiledning manuelt med sitering. **API-/open-data-bevis opprettes først etter
-  at det konkrete åpne endepunktets lisens er bekreftet** ved en kontrollert prøvehenting – da utvides
-  `retrievalMethodsAllowed` med `"api"`. Publiserbarhetsgaten (`assessEvidenceSourceApproval`) sjekker
-  bare `approved + full + dimensjon`, ikke retrieval-metode, så denne disiplinen holder ikke-verifiserte
+  at det konkrete åpne endepunktets lisens er bekreftet** ved en kontrollert prøvehenting – og da
+  skilles API-/open-data-delen ut som en EGEN kilde (se «Planlagt håndheving» under), ikke bare ved å
+  utvide `retrievalMethodsAllowed`. Publiserbarhetsgaten (`assessEvidenceSourceApproval`) sjekker bare
+  `approved + full + dimensjon`, ikke retrieval-metode, så denne disiplinen holder ikke-verifiserte
   API-data ute inntil endepunktet er bekreftet.
+
+## Planlagt håndheving når API-et tas i bruk (besluttet 2026-06-16)
+
+I dag (v1) er den manuelle delen (dyrevelferdsregelverk) den eneste autoriserte bruken, og «kun
+manuell»-regelen over er en **dokumentert disiplin** – ikke en teknisk sperre, fordi gaten ikke leser
+`retrievalMethodsAllowed`. Repo-eier har besluttet at vi beholder dette enkle oppsettet (én sammenslått
+kilde) nå, siden ingenting henter data automatisk i v1.
+
+**Når Mattilsynets API faktisk skal tas i bruk**, gjør vi følgende i stedet for bare å legge `"api"`
+til på den godkjente kilden:
+
+1. **Skill API-/open-data-delen ut som en egen kilde** (f.eks. `src-mattilsynet-opendata-api`) som
+   starter som `candidate` (ikke `approved`). Da **hard-blokkerer** publiserbarhetsgaten alle
+   API-bevis automatisk, mens den manuelle dyrevelferdskilden (`src-mattilsynet-opendata`) fortsatt er
+   `approved + full`.
+2. Bekreft lisensen til det konkrete åpne endepunktet (typisk NLOD/CC BY) ved en kontrollert
+   prøvehenting.
+3. Først når lisensen er bekreftet, settes API-kilden til `approved + full` med en egen
+   review-/beslutningsprotokoll.
+
+Slik flyttes sikkerheten fra «huskeregel» til noe koden selv håndhever, akkurat på det tidspunktet det
+begynner å bety noe.
 
 ## Avgrensning av godkjenningen
 
@@ -54,5 +77,6 @@ av plantevernmidler er en **egen** kilde, `src-mattilsynet-pesticid`, og er ikke
 - **Status:** `approved + full` for `animal_welfare` (besluttet 2026-06-15; sammenslåing av to tidligere
   oppføringer).
 - **Bruk:** åpne tilsyns-/overvåkingsdata + dyrevelferdsregelverk som grunnlag for landdyr-velferd.
-- **Neste steg:** identifiser konkret åpent endepunkt, bekreft endepunktets lisens, åpne egress og
-  gjør en kontrollert prøvehenting før reelle tall mates inn.
+- **Neste steg:** identifiser konkret åpent endepunkt, og når API-et tas i bruk: skill det ut som egen
+  `candidate`-kilde (hard gate-håndheving), bekreft endepunktets lisens, åpne egress og gjør en
+  kontrollert prøvehenting før reelle tall mates inn (se «Planlagt håndheving»).

@@ -556,6 +556,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       IKKE-kommersielle lisenser: `full` gjelder fordi repo-eier behandler prosjektet som
       ikke-kommersielt og MÅ revurderes før en evt. kommersialisering (PhyFoodComp forblir `restricted`).
       Ingen live henting i v1. Gjenstår: manuell, kildebelagt import per dimensjon.
+- [ ] **Mattilsynet API-/open-data: hard gate-håndheving når API-et tas i bruk (besluttet 2026-06-16):**
+      I dag er Mattilsynet én sammenslått `approved + full`-kilde for `animal_welfare` med
+      `retrievalMethodsAllowed: ["manual"]` – en DOKUMENTERT disiplin, ikke en teknisk sperre (gaten
+      leser ikke retrieval-metode). NÅR API-et faktisk skal tas i bruk: skill API-/open-data-delen ut
+      som EGEN `candidate`-kilde (da hard-blokkerer publiserbarhetsgaten uverifiserte API-data),
+      bekreft endepunktets lisens ved kontrollert prøvehenting, og sett den til `approved + full` med
+      egen protokoll. Se `docs/source-policy/reviews/mattilsynet.md` («Planlagt håndheving»).
 - [x] **Pensjonert placeholder-/heuristikk-stakken i scoring:** fjernet `scoreRecipe`,
       `environment/welfare/ethics`-placeholderne, `health@0.2.0`, `health-recipe@0.2.1`,
       `makeExampleScore` og `EXAMPLE_COMPUTED_AT` (død kode etter web-migreringen). Dokumentasjonen
