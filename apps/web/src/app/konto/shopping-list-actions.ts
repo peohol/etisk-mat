@@ -26,7 +26,7 @@ async function resolveRepo(): Promise<
 }
 
 function revalidate(): void {
-  revalidatePath("/konto");
+  revalidatePath("/handleliste");
   revalidatePath("/hva-kan-jeg-lage");
 }
 

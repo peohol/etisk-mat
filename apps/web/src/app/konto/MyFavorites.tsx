@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Icon } from "@etisk-mat/ui";
 import type { FavoriteListItem } from "@/lib/favorites/favorites";
 import { removeFavorite } from "./favorite-actions";
 
@@ -14,9 +13,6 @@ const KIND_LABELS: Record<FavoriteListItem["kind"], string> = {
 export function MyFavorites({ favorites }: { favorites: FavoriteListItem[] }) {
   return (
     <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <h2 className="em-display" style={{ fontSize: 19, display: "flex", alignItems: "center", gap: 8 }}>
-        <Icon name="heart" size={17} /> Mine favoritter
-      </h2>
       {favorites.length === 0 ? (
         <p className="em-muted" style={{ fontSize: 13.5, margin: 0 }}>
           Ingen favoritter ennå. Trykk på hjertet på en oppskrift eller ingrediens for å samle dem

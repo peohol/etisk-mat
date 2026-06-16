@@ -63,8 +63,8 @@ export default async function HvaKanJegLagePage() {
             tilgjengelig. Utvalget huskes automatisk
             {isLoggedIn ? " på kontoen din (følger deg på alle enheter)" : " i denne nettleseren"}.
             {isLoggedIn
-              ? " Trykk «Legg til i handleliste» på en rett for å samle det du mangler under Min" +
-                " handleliste på konto-siden."
+              ? " Trykk «Legg til i handleliste» på en rett for å samle det du mangler på" +
+                " Handleliste-siden."
               : " Logg inn for å legge retter i handlelista di."}
           </p>
         </div>

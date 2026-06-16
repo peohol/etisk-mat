@@ -876,6 +876,139 @@ a.em-srctag:hover {
   scroll-margin-top: 84px;
 }
 
+/* ── Nedtrekksmenyer i toppnav (desktop, hover/fokus) ────────────────────────── */
+.emd-navgroup {
+  position: relative;
+}
+.emd-navtrigger {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--em-ink-2);
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.emd-navtrigger:hover,
+.emd-navgroup:hover .emd-navtrigger,
+.emd-navgroup:focus-within .emd-navtrigger {
+  background: var(--em-surface-sunken);
+  color: var(--em-ink);
+}
+.emd-navtrigger[data-active="true"] {
+  background: var(--em-accent-soft);
+  color: var(--em-accent-ink);
+}
+@media (min-width: 861px) and (max-width: 1080px) {
+  .emd-navtrigger .emd-nav__label {
+    display: none;
+  }
+  .emd-navtrigger {
+    padding: 9px 11px;
+  }
+}
+/* usynlig bro over gapet, så hover ikke faller når musa går fra knapp til meny */
+.emd-navgroup::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 8px;
+}
+.emd-navmenu {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  min-width: 210px;
+  background: var(--em-surface);
+  border: 1px solid var(--em-line);
+  border-radius: var(--em-r-md);
+  box-shadow: 0 12px 30px rgba(40, 32, 22, 0.13);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease,
+    visibility 0.12s;
+  z-index: 50;
+}
+.emd-navgroup:hover .emd-navmenu,
+.emd-navgroup:focus-within .emd-navmenu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.emd-navmenu a {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--em-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.emd-navmenu a:hover {
+  background: var(--em-surface-sunken);
+  color: var(--em-ink);
+}
+.emd-navmenu a[data-active="true"] {
+  background: var(--em-accent-soft);
+  color: var(--em-accent-ink);
+}
+
+/* ── Oppsprett-meny i mobil bunnfane (dropup, ved trykk) ──────────────────────── */
+.em-tab {
+  font: inherit;
+  cursor: pointer;
+}
+.em-tabbackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: transparent;
+}
+.em-tabmenu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 8px;
+  right: 8px;
+  background: var(--em-surface);
+  border: 1px solid var(--em-line);
+  border-radius: var(--em-r-lg);
+  box-shadow: 0 -10px 34px rgba(40, 32, 22, 0.18);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 41;
+}
+.em-tabmenu a {
+  display: block;
+  padding: 13px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--em-ink);
+  text-decoration: none;
+}
+.em-tabmenu a[data-active="true"] {
+  background: var(--em-accent-soft);
+  color: var(--em-accent-ink);
+}
+
 /* hero (mobil) */
 .em-hero {
   display: flex;

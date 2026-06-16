@@ -1,34 +1,90 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BrandMark, Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 
-const NAV: { href: string; label: string; icon: IconName; match: (path: string) => boolean }[] = [
-  { href: "/", label: "Forside", icon: "home", match: (p) => p === "/" },
-  { href: "/oppskrifter", label: "Oppskrifter", icon: "list", match: (p) => p.startsWith("/oppskrifter") },
+/* Toppnav (desktop) og bunnfaner (mobil). Noen punkter er grupper: knappen fører ingensteds selv,
+   men avdekker undersider i en nedtrekksmeny (desktop, ved hover/fokus) eller en oppsprett-meny
+   (mobil, ved trykk). */
+
+type NavLeaf = { href: string; label: string };
+type NavLink = {
+  kind: "link";
+  href: string;
+  label: string;
+  icon: IconName;
+  match: (path: string) => boolean;
+};
+type NavGroup = {
+  kind: "group";
+  label: string;
+  /** Kortere etikett for den smale mobil-fanen (faller tilbake til `label`). */
+  mobileLabel?: string;
+  icon: IconName;
+  match: (path: string) => boolean;
+  items: NavLeaf[];
+};
+type NavItem = NavLink | NavGroup;
+
+const NAV: NavItem[] = [
+  { kind: "link", href: "/", label: "Forside", icon: "home", match: (p) => p === "/" },
   {
-    href: "/hva-kan-jeg-lage",
-    label: "Hva kan jeg lage?",
+    kind: "group",
+    label: "Oppskrifter og ingredienser",
+    mobileLabel: "Utforsk",
     icon: "search",
-    match: (p) => p.startsWith("/hva-kan-jeg-lage"),
+    match: (p) => p.startsWith("/oppskrifter") || p.startsWith("/ingredienser"),
+    items: [
+      { href: "/oppskrifter", label: "Oppskrifter" },
+      { href: "/ingredienser", label: "Ingredienser" },
+    ],
   },
   {
-    href: "/ingredienser",
-    label: "Ingredienser",
-    icon: "ingredient",
-    match: (p) => p.startsWith("/ingredienser"),
+    kind: "group",
+    label: "Planlegg",
+    icon: "list",
+    match: (p) =>
+      p.startsWith("/hva-kan-jeg-lage") || p.startsWith("/handleliste") || p.startsWith("/favoritter"),
+    items: [
+      { href: "/hva-kan-jeg-lage", label: "Hva kan jeg lage?" },
+      { href: "/handleliste", label: "Handleliste" },
+      { href: "/favoritter", label: "Favoritter" },
+    ],
   },
-  { href: "/metode", label: "Metode", icon: "method", match: (p) => p.startsWith("/metode") || p.startsWith("/kilder") },
-  { href: "/konto", label: "Konto", icon: "user", match: (p) => p.startsWith("/konto") },
+  {
+    kind: "group",
+    label: "Metode og kilder",
+    mobileLabel: "Metode",
+    icon: "method",
+    match: (p) => p.startsWith("/metode") || p.startsWith("/kilder"),
+    items: [
+      { href: "/metode", label: "Metode" },
+      { href: "/kilder", label: "Kilder" },
+    ],
+  },
+  { kind: "link", href: "/konto", label: "Konto", icon: "user", match: (p) => p.startsWith("/konto") },
 ];
 
+/** Er denne stien akkurat denne undersiden (eller en underside av den)? */
+function leafActive(path: string, href: string): boolean {
+  return path === href || path.startsWith(`${href}/`);
+}
+
+/** Tittel for mobil-toppbaren: mest spesifikke treff (underside foran gruppe). */
 function activeLabel(path: string): string {
-  const item = [...NAV].reverse().find((nav) => nav.match(path));
-  return item?.label ?? "Etisk mat";
+  for (const item of NAV) {
+    if (item.kind === "group") {
+      const leaf = item.items.find((l) => leafActive(path, l.href));
+      if (leaf) return leaf.label;
+    } else if (item.match(path)) {
+      return item.label;
+    }
+  }
+  return "Etisk mat";
 }
 
 function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
@@ -65,11 +121,22 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
+  // Åpen mobil-oppsprett (gruppe-etikett). Desktop-menyene styres rent med CSS (hover/fokus).
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+
+  // Lukk oppsprett-menyen ved navigasjon.
+  useEffect(() => {
+    setOpenGroup(null);
+  }, [pathname]);
 
   // Veiledet matlaging er en fokus-modus uten nettsted-chrome.
   if (pathname.endsWith("/cook")) {
     return <>{children}</>;
   }
+
+  const openItems = NAV.find(
+    (item): item is NavGroup => item.kind === "group" && item.label === openGroup,
+  );
 
   return (
     <div className="em-shell">
@@ -88,17 +155,44 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="emd-brand__name">Etisk mat</span>
           </Link>
           <nav className="emd-nav">
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={item.match(pathname)}
-                aria-label={item.label}
-              >
-                <Icon name={item.icon} size={15} />
-                <span className="emd-nav__label">{item.label}</span>
-              </Link>
-            ))}
+            {NAV.map((item) =>
+              item.kind === "link" ? (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={item.match(pathname)}
+                  aria-label={item.label}
+                >
+                  <Icon name={item.icon} size={15} />
+                  <span className="emd-nav__label">{item.label}</span>
+                </Link>
+              ) : (
+                <div key={item.label} className="emd-navgroup">
+                  <button
+                    type="button"
+                    className="emd-navtrigger"
+                    data-active={item.match(pathname)}
+                    aria-haspopup="true"
+                  >
+                    <Icon name={item.icon} size={15} />
+                    <span className="emd-nav__label">{item.label}</span>
+                    <Icon name="chevronDown" size={13} />
+                  </button>
+                  <div className="emd-navmenu" role="menu">
+                    {item.items.map((leaf) => (
+                      <Link
+                        key={leaf.href}
+                        href={leaf.href}
+                        role="menuitem"
+                        data-active={leafActive(pathname, leaf.href)}
+                      >
+                        {leaf.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ),
+            )}
           </nav>
           <div className="emd-topbar__search">
             <SearchBox heightDesktop />
@@ -118,14 +212,52 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main className="em-main">{children}</main>
 
-      {/* Mobil: bunnfaner */}
+      {/* Mobil: bunnfaner (grupper åpner en oppsprett-meny). Bakteppet ligger UTENFOR fanelinja, så
+          fanene selv forblir trykkbare mens menyen er åpen. */}
+      {openItems ? (
+        <div className="em-tabbackdrop" aria-hidden="true" onClick={() => setOpenGroup(null)} />
+      ) : null}
       <nav className="em-tabbar">
-        {NAV.map((item) => (
-          <Link key={item.href} href={item.href} className="em-tab" aria-current={item.match(pathname)}>
-            <Icon name={item.icon} size={21} strokeWidth={item.match(pathname) ? 2 : 1.7} />
-            <span>{item.label}</span>
-          </Link>
-        ))}
+        {openItems ? (
+          <div className="em-tabmenu" role="menu">
+            {openItems.items.map((leaf) => (
+              <Link
+                key={leaf.href}
+                href={leaf.href}
+                role="menuitem"
+                data-active={leafActive(pathname, leaf.href)}
+              >
+                {leaf.label}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+        {NAV.map((item) =>
+          item.kind === "link" ? (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="em-tab"
+              aria-current={item.match(pathname)}
+            >
+              <Icon name={item.icon} size={21} strokeWidth={item.match(pathname) ? 2 : 1.7} />
+              <span>{item.label}</span>
+            </Link>
+          ) : (
+            <button
+              key={item.label}
+              type="button"
+              className="em-tab"
+              aria-current={item.match(pathname)}
+              aria-haspopup="true"
+              aria-expanded={openGroup === item.label}
+              onClick={() => setOpenGroup(openGroup === item.label ? null : item.label)}
+            >
+              <Icon name={item.icon} size={21} strokeWidth={item.match(pathname) ? 2 : 1.7} />
+              <span>{item.mobileLabel ?? item.label}</span>
+            </button>
+          ),
+        )}
       </nav>
     </div>
   );
