@@ -123,6 +123,9 @@ importers:
       '@etisk-mat/prompts':
         specifier: workspace:*
         version: link:../../packages/prompts
+      '@etisk-mat/public-data':
+        specifier: workspace:*
+        version: link:../../packages/public-data
       '@etisk-mat/recipe-crawler':
         specifier: workspace:*
         version: link:../../packages/recipe-crawler

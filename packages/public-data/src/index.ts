@@ -33,6 +33,12 @@ export * from "./kassalapp/price";
 export * from "./kassalapp/priceBand";
 export * from "./kassalapp/evidence";
 export * from "./kassalapp/priceList";
+export {
+  runPriceAcquire,
+  type PriceAcquireOptions,
+  type PriceAcquireResult,
+  type PriceAcquireStatus,
+} from "./kassalapp/acquireRunner";
 export { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "./kassalapp/ingredientMap";
 export {
   searchProducts,

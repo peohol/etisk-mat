@@ -1,7 +1,8 @@
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApiFood } from "@etisk-mat/matvaretabellen";
 import { handleAcquireGaps } from "./acquireGapsCli";
 
@@ -69,6 +70,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
   let baseDir: string;
   let nutritionFixturesDir: string;
   let impactFixturesDir: string;
+  let priceFixturesDir: string;
 
   beforeEach(async () => {
     baseDir = await mkdtemp(path.join(tmpdir(), "acq-gaps-"));
@@ -88,10 +90,12 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     ]) {
       await writeFile(path.join(impactFixturesDir, f), "[]\n");
     }
+    priceFixturesDir = await mkdtemp(path.join(tmpdir(), "acq-pris-"));
+    await writeFile(path.join(priceFixturesDir, "kassalapp-price-selection.json"), "[]\n");
   });
 
   afterEach(() => {
-    baseDir = nutritionFixturesDir = impactFixturesDir = "";
+    baseDir = nutritionFixturesDir = impactFixturesDir = priceFixturesDir = "";
   });
 
   function run(dryRun: boolean) {
@@ -102,6 +106,9 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       impactFixturesDir,
       alreadyMappedEnv: new Set<string>(),
       alreadyMappedWelfare: new Set<string>(),
+      // Pris er best-effort og uavhengig (ADR 0090) – holdes AV i dimensjons-/dekningstestene
+      // (og uten nettverk i CI). Egne pris-tester under dekker pris-stien eksplisitt.
+      priceEnabled: false,
     });
   }
 
@@ -146,6 +153,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       alreadyMappedEnv: new Set<string>(),
       alreadyMappedBio: new Set<string>(["ing-mvt-brokkoli"]),
       alreadyMappedWelfare: new Set<string>(),
+      priceEnabled: false,
     });
     const brokkoliLine = result.message.split("\n").find((l) => l.includes("ing-brokkoli")) ?? "";
     expect(brokkoliLine).toContain("ing-mvt-brokkoli");
@@ -189,6 +197,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       alreadyMappedBio: new Set<string>(),
       alreadyMappedWelfare: new Set<string>(),
       envProductById: new Map<string, string>([["ing-mvt-testolje", "Palm Oil"]]),
+      priceEnabled: false,
     });
     expect(result.message).toContain("biodiversitet (very_high)");
     expect(result.message).not.toContain("biodiversitet (low)");
@@ -234,6 +243,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       alreadyMappedEnv: new Set<string>(),
       alreadyMappedBio: new Set<string>(),
       alreadyMappedWelfare: new Set<string>(),
+      priceEnabled: false,
     });
     const line = result.message.split("\n").find((l) => l.includes("ing-testsalt")) ?? "";
     expect(line).toContain("DELVIS");
@@ -252,6 +262,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       alreadyMappedBio: new Set<string>(),
       alreadyMappedWelfare: new Set<string>(),
       nonNorwegianDairy: new Set<string>(["ing-mvt-flote"]),
+      priceEnabled: false,
     });
     const flote = result.message.split("\n").find((l) => l.includes("ing-flote")) ?? "";
     expect(flote).not.toContain("dyrevelferd");
@@ -291,6 +302,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       alreadyMappedEnv: new Set<string>(),
       alreadyMappedBio: new Set<string>(),
       alreadyMappedWelfare: new Set<string>(),
+      priceEnabled: false,
     });
     // Kjernen i fiksen: ernæringen blir HENTET via det norske navnet (før traff den engelske linjen 0).
     // (Miljø/biodiversitet for avokado er en egen dekningssak – P&N mangler produktet – så raden er DELVIS.)
@@ -307,5 +319,120 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     const result = await run(true);
     expect(result.ok).toBe(false);
     expect(result.message).toContain("acquire-gaps kjøres på «deduped»");
+  });
+
+  // ---- Pris (Kassalapp) – BEST-EFFORT (ADR 0090): blokkerer ALDRI (ADR 0089) ----
+  describe("pris (best-effort, ADR 0090)", () => {
+    // En brokkoli-svar fra Kassalapp (søk-formen): 1 kg til 30 kr → 30 kr/kg (vektvare, ingen tetthet nødvendig).
+    const brokkoliPrice = () =>
+      new Response(
+        JSON.stringify({ data: [{ name: "Brokkoli 1kg", current_price: 30, weight: 1, weight_unit: "kg", store: { name: "KIWI" } }] }),
+        { status: 200 },
+      );
+    function readPriceRows() {
+      return JSON.parse(readFileSync(path.join(priceFixturesDir, "kassalapp-price-selection.json"), "utf8")) as unknown[];
+    }
+    /** Kjør med pris PÅ og injisert Kassalapp-fetch (ingen ekte nettverk). */
+    function runWithPrice(over: { dryRun?: boolean; kassalappFetch?: typeof fetch; priceEnabled?: boolean } = {}) {
+      return handleAcquireGaps(CANDIDATE.id, baseDir, {
+        dryRun: over.dryRun ?? false,
+        foods: CATALOGUE,
+        nutritionFixturesDir,
+        impactFixturesDir,
+        alreadyMappedEnv: new Set<string>(),
+        alreadyMappedWelfare: new Set<string>(),
+        priceEnabled: over.priceEnabled ?? true,
+        kassalappToken: "test-token",
+        ...(over.kassalappFetch ? { kassalappFetch: over.kassalappFetch } : {}),
+        priceFixturesDir,
+        alreadyPricedIds: new Set<string>(),
+      });
+    }
+
+    it("henter og rapporterer pris når et produkt matcher (legges til radens dimensjoner)", async () => {
+      // Dry-run: ernærings-skriving krever fulle konstituenter, men pris-STIEN testes uavhengig –
+      // den faktiske prisrad-skrivingen er grundig dekket i acquireRunner.test.ts (injisert fetch).
+      const fetchImpl = vi.fn().mockResolvedValue(brokkoliPrice()) as unknown as typeof fetch;
+      const result = await runWithPrice({ dryRun: true, kassalappFetch: fetchImpl });
+      expect(result.ok).toBe(true);
+      const brokkoli = result.message.split("\n").find((l) => l.includes("ing-brokkoli")) ?? "";
+      expect(brokkoli).toContain("pris (30 kr/kg)");
+      // Dry-run skriver INGEN prisrad.
+      expect(readPriceRows()).toHaveLength(0);
+      // Pris endrer ikke kjernedekningen (brokkoli forblir HENTET, ikke nedgradert/review).
+      expect(brokkoli).toContain("HENTET");
+      expect(result.message).toMatch(/1 fullt hentet, 2 delvis.*1 til review/);
+    });
+
+    it("uten nøkkel/deaktivert: pris hoppes over UTEN nettverkskall, og blokkerer ikke (rapporterer best-effort)", async () => {
+      const fetchImpl = vi.fn() as unknown as typeof fetch;
+      const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
+        dryRun: true,
+        foods: CATALOGUE,
+        nutritionFixturesDir,
+        impactFixturesDir,
+        alreadyMappedEnv: new Set<string>(),
+        alreadyMappedWelfare: new Set<string>(),
+        priceEnabled: false,
+        kassalappFetch: fetchImpl,
+        priceFixturesDir,
+        alreadyPricedIds: new Set<string>(),
+      });
+      expect(result.ok).toBe(true);
+      expect(fetchImpl as unknown as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
+      expect(result.message).not.toContain("pris (");
+      expect(result.message).toContain("Pris (Kassalapp): hoppet over");
+      // Dekningstall uendret (samme som uten pris): pris teller ALDRI som review/park.
+      expect(result.message).toMatch(/1 fullt hentet, 2 delvis.*1 til review/);
+    });
+
+    it("ingen produkt-treff → skadefritt hopp, IKKE needsReview/park, og dekningen er uendret", async () => {
+      // Kassalapp returnerer tomt for alt → no_match for hver ingrediens. Må ikke endre outcome.
+      const fetchImpl = vi
+        .fn()
+        .mockResolvedValue(new Response(JSON.stringify({ data: [] }), { status: 200 })) as unknown as typeof fetch;
+      const result = await runWithPrice({ dryRun: true, kassalappFetch: fetchImpl });
+      expect(result.ok).toBe(true);
+      expect(result.message).not.toContain("pris (");
+      // Pris-hopp rapporteres som ikke-blokkerende notat, ikke som «trenger manuell vurdering».
+      expect(result.message).toContain("Pris (Kassalapp) ikke hentet");
+      // Brokkoli forblir HENTET (full kjernedekning) – ikke nedgradert av manglende pris.
+      const brokkoli = result.message.split("\n").find((l) => l.includes("ing-brokkoli")) ?? "";
+      expect(brokkoli).toContain("HENTET");
+      expect(brokkoli).not.toContain("manuell vurdering");
+      // Samme dekningsfordeling som uten pris (pris påvirker ALDRI gaten).
+      expect(result.message).toMatch(/1 fullt hentet, 2 delvis.*1 til review/);
+    });
+
+    it("Kassalapp-API-feil (429) → skadefritt hopp, kaster ikke og blokkerer ikke", async () => {
+      const fetchImpl = vi
+        .fn()
+        .mockResolvedValue(new Response("nope", { status: 429, statusText: "Too Many Requests" })) as unknown as typeof fetch;
+      const result = await runWithPrice({ dryRun: true, kassalappFetch: fetchImpl });
+      expect(result.ok).toBe(true);
+      expect(result.message).not.toContain("pris (");
+      expect(result.message).toContain("Pris (Kassalapp) ikke hentet");
+      // Dekningen er uendret – API-feilen påvirker ikke kjerne-outcome/review.
+      expect(result.message).toMatch(/1 fullt hentet, 2 delvis.*1 til review/);
+    });
+
+    it("allerede priset ingrediens hoppes over (ingen duplikat-rad)", async () => {
+      const fetchImpl = vi.fn().mockResolvedValue(brokkoliPrice()) as unknown as typeof fetch;
+      const result = await handleAcquireGaps(CANDIDATE.id, baseDir, {
+        dryRun: true,
+        foods: CATALOGUE,
+        nutritionFixturesDir,
+        impactFixturesDir,
+        alreadyMappedEnv: new Set<string>(),
+        alreadyMappedWelfare: new Set<string>(),
+        priceEnabled: true,
+        kassalappToken: "test-token",
+        kassalappFetch: fetchImpl,
+        priceFixturesDir,
+        alreadyPricedIds: new Set<string>(["ing-mvt-brokkoli"]),
+      });
+      const brokkoli = result.message.split("\n").find((l) => l.includes("ing-brokkoli")) ?? "";
+      expect(brokkoli).not.toContain("pris (");
+    });
   });
 });
