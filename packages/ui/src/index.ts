@@ -19,6 +19,7 @@ export {
   barFillStyle,
   SCALE_GRADIENT_CSS,
   confInfo,
+  describeScoreFactor,
   dimLabel,
   scoreState,
   scoreFor,

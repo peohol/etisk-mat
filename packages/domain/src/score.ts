@@ -43,6 +43,12 @@ export type ScoreBasis = z.infer<typeof ScoreBasis>;
 export const ScoreFactor = z.object({
   label: z.string().min(1),
   contribution: z.number(),
+  /**
+   * Delskårens egen verdi i [0, 100] (høyere = bedre langs dimensjonen), uavhengig av vekt og
+   * re-normalisering. Brukes til å gi en muntlig beskrivelse av delskåren i «Hvorfor?»-forklaringen.
+   * Utelatt for delskårer uten datagrunnlag.
+   */
+  value: z.number().min(0).max(100).optional(),
   weight: z.number().min(0).max(1).optional(),
   evidenceIds: z.array(Id).default([]),
   note: z.string().optional(),

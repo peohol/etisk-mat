@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, Score } from "@etisk-mat/domain";
-import { CaveatBox, Chip, ConfidenceMeter, EmptyInline, Icon, ScoreRow, SourceTag } from "@etisk-mat/ui";
+import { CaveatBox, Chip, describeScoreFactor, EmptyInline, Icon, ScoreRow, SourceTag } from "@etisk-mat/ui";
 import type { SourceLike } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
 import { ingredientPriceView } from "@/data/ingredient-price";
@@ -112,27 +112,25 @@ function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }
 
 /** Forklarbar helseskår (health@1.0.0) beregnet fra bevisene over. Viser delskårer og forbehold. */
 function HealthScoreSection({ score }: { score: Score }) {
+  const described = score.explanation.factors.filter((factor) => factor.value != null);
+  const hasMissing = described.length < score.explanation.factors.length;
   return (
     <Section title="Helseskår (beregnet)">
       <ScoreRow dimension="health" score={score} />
-      <div style={{ marginTop: 10 }}>
-        <ConfidenceMeter confidence={score.confidence} />
-      </div>
-      <div className="em-nutri" style={{ marginTop: 12 }}>
-        {score.explanation.factors.map((factor) => (
-          <div className="em-nutri__row" key={factor.label}>
-            <span>
-              {factor.label}
-              <span className="em-faint" style={{ marginLeft: 6, fontSize: 11 }}>
-                vekt {Math.round((factor.weight ?? 0) * 100)}
+      {described.length > 0 ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {described.map((factor) => (
+            <div key={factor.label} className="em-factor em-factor--pos">
+              <span className="em-factor__sign">
+                <Icon name="check" size={11} />
               </span>
-            </span>
-            <b className="em-mono">
-              {factor.evidenceIds.length > 0 ? `+${factor.contribution.toFixed(1)}` : "mangler data"}
-            </b>
-          </div>
-        ))}
-      </div>
+              <div style={{ fontSize: 13.5, lineHeight: 1.5 }}>
+                {describeScoreFactor("health", factor, "ingredient")}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
       <div
         style={{
           display: "flex",
@@ -140,7 +138,6 @@ function HealthScoreSection({ score }: { score: Score }) {
           justifyContent: "space-between",
           gap: 8,
           flexWrap: "wrap",
-          marginTop: 6,
         }}
       >
         <span className="em-faint" style={{ fontSize: 12 }}>
@@ -148,6 +145,12 @@ function HealthScoreSection({ score }: { score: Score }) {
         </span>
         <SourceTag source={MATVARETABELLEN_TAG} />
       </div>
+      {hasMissing ? (
+        <CaveatBox icon="info">
+          Det er også andre ting som påvirker hvor sunn ingrediensen er, men det har vi ikke gode nok
+          data på ennå. Vi jobber med saken.
+        </CaveatBox>
+      ) : null}
     </Section>
   );
 }

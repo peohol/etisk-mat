@@ -67,6 +67,62 @@ export const DIMENSION_EXPLAINERS: Record<ScoreDimension, DimensionExplainer> = 
   },
 };
 
+// ── Muntlig beskrivelse av en delskår ────────────────────────────────────────
+// 0–20 → 0, 20–40 → 1, 40–60 → 2, 60–80 → 3, 80–100 → 4.
+function scoreBucket(value: number): number {
+  return Math.min(4, Math.max(0, Math.floor(value / 20)));
+}
+
+// Mengde-/nivå-ord etter delskårens verdi. «GOOD»: høy verdi = mye av noe bra. «BAD»: høy verdi =
+// lite av noe uheldig (snudd). «BURDEN»: høy verdi = liten belastning (snudd). «WELFARE»/«LEVEL»: nivå.
+const AMOUNT_GOOD = ["et lavt", "et ganske lavt", "et middels høyt", "et ganske høyt", "et høyt"];
+const AMOUNT_BAD = ["et høyt", "et ganske høyt", "et middels høyt", "et ganske lavt", "et lavt"];
+const BURDEN = ["stor", "ganske stor", "middels", "ganske liten", "liten"];
+const WELFARE_LEVEL = ["dårlig", "ganske dårlig", "middels", "ganske bra", "bra"];
+const LEVEL = ["lav", "ganske lav", "middels", "ganske god", "god"];
+
+/** Enklere, forståelige navn på miljø-delskårene (de interne er lange/tekniske). */
+const ENV_FRIENDLY: Record<string, string> = {
+  Klimagassutslipp: "Klimagassutslipp",
+  Arealbeslag: "Arealbruk",
+  Vannbruk: "Vannbruk",
+  "Biodiversitet og avskoging": "Naturmangfold og avskoging",
+  "Eutrofiering og forsuring": "Forurensning av vann og jord",
+  "Pesticid- og økotoksisk belastning": "Sprøytemidler og giftstoffer",
+};
+
+/**
+ * Muntlig, lettfattelig beskrivelse av én delskår ut fra verdien (0–100). Brukes i
+ * «Hvorfor denne vurderingen?» og på ingrediens-detaljsiden, så forklaringene er like.
+ */
+export function describeScoreFactor(
+  dimension: ScoreDimension,
+  factor: Score["explanation"]["factors"][number],
+  subjectKind: "recipe" | "ingredient" = "recipe",
+): string {
+  const subjectWord = subjectKind === "ingredient" ? "Ingrediensen" : "Retten";
+  const b = scoreBucket(factor.value ?? 0);
+  if (dimension === "health") {
+    if (factor.label === "Uheldig belastning") {
+      return `${subjectWord} har ${AMOUNT_BAD[b]} innhold av stoffer vi bør få i oss mindre av (som mye salt, sukker og mettet fett).`;
+    }
+    if (factor.label === "Næringstetthet") {
+      return `${subjectWord} har ${AMOUNT_GOOD[b]} innhold av næringsstoffer som er bra for oss (som fiber og protein).`;
+    }
+    return `${factor.label}: ${LEVEL[b]}.`;
+  }
+  if (dimension === "environment") {
+    return `${ENV_FRIENDLY[factor.label] ?? factor.label}: ${BURDEN[b]} belastning.`;
+  }
+  if (dimension === "welfare") {
+    return `${factor.label}: dyra ser ut til å ha hatt det ${WELFARE_LEVEL[b]}.`;
+  }
+  if (dimension === "ethics") {
+    return `${factor.label.replace(" (rett)", "")}: ${LEVEL[b]}.`;
+  }
+  return `${factor.label}: ${LEVEL[b]}.`;
+}
+
 export function scoreState(score: Score | undefined): ScoreState {
   if (!score || score.value == null) {
     return { kind: "unscored", band: "missing", bandLabel: "Ikke vurdert" };
