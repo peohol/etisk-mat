@@ -81,9 +81,21 @@ describe("statusmaskinen (ADR 0052)", () => {
     expect(canTransitionCandidate("rejected", "discovered")).toBe(false);
   });
 
-  it("rejected er eneste terminale status", () => {
+  it("fullstendighets-gaten (ADR 0089): canonicalized kan parkeres og re-inntas/forkastes", () => {
+    // canonicalized → blocked_on_ingredients (parkert) eller videre til evidence_gathered.
+    expect(canTransitionCandidate("canonicalized", "blocked_on_ingredients")).toBe(true);
+    expect(canTransitionCandidate("canonicalized", "evidence_gathered")).toBe(true);
+    // Re-inntak (ny sjekk etter datapåfyll) og forkastning – men ALDRI til admin-review.
+    expect(canTransitionCandidate("blocked_on_ingredients", "canonicalized")).toBe(true);
+    expect(canTransitionCandidate("blocked_on_ingredients", "rejected")).toBe(true);
+    expect(canTransitionCandidate("blocked_on_ingredients", "needs_review")).toBe(false);
+    expect(canTransitionCandidate("blocked_on_ingredients", "evidence_gathered")).toBe(false);
+  });
+
+  it("rejected er eneste terminale status (parkert er IKKE terminal)", () => {
     const terminal = RecipeCandidateStatus.options.filter(isTerminalCandidateStatus);
     expect(terminal).toEqual(["rejected"]);
+    expect(isTerminalCandidateStatus("blocked_on_ingredients")).toBe(false);
   });
 });
 

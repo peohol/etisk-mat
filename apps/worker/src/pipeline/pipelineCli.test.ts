@@ -293,7 +293,7 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     expect(report.coverage[0]?.evidenceIds).toContain("ev-test-rode-linser-kcal");
   });
 
-  it("evidence: ingrediens uten godkjent kilde rapporteres som hull (ingen påstand uten kilde)", async () => {
+  it("evidence: substansiell ingrediens uten kjernedata PARKERER retten (fullstendighets-gaten, ADR 0089)", async () => {
     const testIo = io();
     await putInbox("linsegryte.json", INBOX_ITEM);
     await handleStart("linsegryte.json", baseDir, testIo);
@@ -304,7 +304,9 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     await handleSubmit(candidateId, "standardize", baseDir, testIo);
     await putResponse(candidateId, "dedup", UNIQUE_DECISION);
     await handleSubmit(candidateId, "dedup", baseDir, testIo);
-    // create_new beholder id-en ing-rode-linser, som IKKE har ernæringsbevis (kun ing-mvt-* har).
+    // create_new beholder id-en ing-rode-linser, som IKKE har ernæringsbevis (kun ing-mvt-* har) og
+    // ikke miljøbevis. Den er en SUBSTANSIELL linje (200 g, ikke uspesifisert/garnityr) ⇒ gaten skal
+    // parkere retten i stedet for å skåre den på et tomt grunnlag (ingen påstand uten kilde).
     await putResponse(candidateId, "canonicalize", {
       decisions: [
         {
@@ -320,16 +322,17 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
 
     const evidence = await handleSubmit(candidateId, "evidence", baseDir, testIo);
+    // Parkering er et FORVENTET, gyldig utfall (ikke en valideringsstopp) ⇒ ok=true.
     expect(evidence.ok).toBe(true);
-    expect(evidence.message).toContain("0/1 ingredienser dekket");
-    expect(evidence.message).toContain("Mangler ernæringskilde");
-    expect((await loadCandidate(baseDir, candidateId)).status).toBe("evidence_gathered");
-    const report = JSON.parse(
-      await readFile(path.join(baseDir, "evidence", `${candidateId}.json`), "utf8"),
-    ) as { coveredCount: number; gapCount: number; coverage: { covered: boolean }[] };
-    expect(report.coveredCount).toBe(0);
-    expect(report.gapCount).toBe(1);
-    expect(report.coverage[0]?.covered).toBe(false);
+    expect(evidence.message).toContain("PARKERT");
+    expect(evidence.message).toContain("røde linser mangler ernæring, miljø");
+    expect(evidence.message).toContain("blocked_on_ingredients");
+    const parked = await loadCandidate(baseDir, candidateId);
+    expect(parked.status).toBe("blocked_on_ingredients");
+    expect(parked.lastError).toContain("PARKERT");
+    // Ingen dekningsrapport skrives når retten parkeres (den kom aldri til bevisinnsamlingen).
+    const { existsSync } = await import("node:fs");
+    expect(existsSync(path.join(baseDir, "evidence", `${candidateId}.json`))).toBe(false);
   });
 
   it("evidence: feil status avvises med veiledning", async () => {
