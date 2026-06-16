@@ -3,20 +3,23 @@ import { isEnvironmentDocumentedHole } from "@etisk-mat/impact";
 import type { PipelineStores } from "./steps";
 
 /**
- * Fullstendighets-gaten (ADR 0089): deterministisk vurdering av om en kanonisert oppskrift har nok
- * KJERNEDATA til at en representativ skår kan beregnes. Holder retten tilbake (PARKERT,
- * `blocked_on_ingredients`) til dataene er fylt, i stedet for å produsere en skår på et tynt
- * grunnlag (f.eks. avokado uten ernæring + uløst masse). Parkering er IKKE admin-review: en parkert
- * kandidat kan re-inntas til `canonicalized` og sjekkes på nytt etter at hullene er fylt.
+ * Levedyktighets- og arbeidsliste-vurdering for en kanonisert oppskrift (ADR 0093, reviderer ADR
+ * 0089). Deterministisk; ingen modellkall. Skiller to ting:
  *
- * Kjernedimensjonene en SUBSTANSIELL linje må ha (alt annet er best-effort og blokkerer ikke):
- *   - masse (vekt/volum): mengden må kunne løses kanonisk.
- *   - ernæring (health): minst ett godkjent ernæringsbevis (vann er unntatt – ernæringsmessig inert).
- *   - miljø (environment): minst ett godkjent miljøbevis ELLER at miljø er N/A for ingrediensen
- *     (dokumentert P&N-hull / ikke mappbar – kan ikke skaffes, så det skal ikke blokkere).
+ *   - **`viable`** (avgjør HOLD-TILBAKE): kan retten gi minst én delskår? Sant når MINST ÉN
+ *     substansiell linje har BÅDE løst masse OG minst ett dimensjonsbevis (ernæring eller miljø).
+ *     Usant ⇒ «de aller tynneste» (f.eks. ingen masse i det hele tatt) ⇒ retten holdes tilbake
+ *     (`blocked_on_ingredients`, en re-inntakbar admin-kø for datautfylling – IKKE innholds-review).
+ *   - **`gaps`** (ARBEIDSLISTE): substansielle linjer som mangler en kjernedimensjon. Blokkerer IKKE
+ *     lenger publisering (ADR 0093) – manglende dimensjoner vises som «Ikke vurdert» og mater
+ *     admin-utfyllingen. Kjernedimensjonene en linje vurderes mot:
+ *       - masse (vekt/volum): mengden må kunne løses kanonisk.
+ *       - ernæring (health): minst ett godkjent ernæringsbevis (vann er unntatt – ernæringsmessig inert).
+ *       - miljø (environment): minst ett godkjent miljøbevis ELLER at miljø er N/A for ingrediensen
+ *         (dokumentert P&N-hull / ikke mappbar – kan ikke skaffes, så det er ikke et ekte hull).
  *
- * Linjer som ER unntatt (blokkerer aldri): uspesifisert mengde (`unspecifiedQuantity`, f.eks. «salt
- * etter behov») og garnityr (`isGarnish`) – spor/valgfrie mengder som ikke bærer skåren.
+ * Linjer som ER unntatt (teller verken i `viable` eller `gaps`): uspesifisert mengde
+ * (`unspecifiedQuantity`, f.eks. «salt etter behov») og garnityr (`isGarnish`).
  */
 
 /** Hvilke kjernedimensjoner som mangler for én substansiell ingredienslinje. */
@@ -29,9 +32,12 @@ export interface IngredientGap {
 }
 
 export interface ReadinessAssessment {
-  /** True når INGEN substansiell linje mangler en kjernedimensjon. */
-  ready: boolean;
-  /** Kun linjer med ≥1 manglende kjernedimensjon. */
+  /**
+   * Kan retten skåres i det hele tatt? Sant når ≥1 substansiell linje har BÅDE løst masse OG minst
+   * ett dimensjonsbevis. Usant ⇒ hold tilbake (`blocked_on_ingredients`) – for tynn til en skår.
+   */
+  viable: boolean;
+  /** Arbeidsliste: linjer med ≥1 manglende kjernedimensjon (driver «Ikke vurdert» + admin-utfylling). */
   gaps: IngredientGap[];
 }
 
@@ -73,55 +79,59 @@ function isEnvironmentNotApplicable(ingredient: Ingredient | undefined): boolean
 }
 
 /**
- * Vurderer hver SUBSTANSIELL ingredienslinje i en kanonisert oppskrift mot kjernedimensjonene
- * (masse + ernæring + miljø) og samler hullene. Deterministisk; ingen modellkall.
+ * Vurderer hver SUBSTANSIELL ingredienslinje i en kanonisert oppskrift: bygger arbeidslista (`gaps`)
+ * mot kjernedimensjonene (masse + ernæring + miljø) OG avgjør om retten er `viable` (kan gi minst én
+ * delskår). Deterministisk; ingen modellkall (ADR 0093).
  */
 export async function assessIngredientReadiness(
   recipe: Pick<Recipe, "ingredients">,
   stores: Pick<PipelineStores, "ingredients" | "evidence">,
 ): Promise<ReadinessAssessment> {
   const gaps: IngredientGap[] = [];
+  let viable = false;
 
   for (const line of recipe.ingredients) {
-    // Unntatte linjer (spor/garnityr) blokkerer aldri.
+    // Unntatte linjer (spor/garnityr) teller verken i viable eller gaps.
     if (line.unspecifiedQuantity === true || line.isGarnish === true) continue;
 
     const ingredient = await stores.ingredients.getById(line.ingredientId);
     const name = ingredient?.canonicalName ?? line.ingredientId;
+    const massResolvable = isMassResolvable(line, ingredient);
+    const nutrition = await stores.evidence.nutritionFor(line.ingredientId);
+    const environment = await stores.evidence.environmentFor(line.ingredientId);
+
+    // Levedyktighet (ADR 0093): minst én substansiell linje med løst masse OG ≥1 dimensjonsbevis
+    // (ernæring eller miljø) – da kan retten gi minst én delskår, så den skal ikke holdes tilbake.
+    if (massResolvable && (nutrition.length > 0 || environment.length > 0)) viable = true;
+
     const missing: string[] = [];
-
     // Masse (vekt/volum).
-    if (!isMassResolvable(line, ingredient)) missing.push("masse");
-
+    if (!massResolvable) missing.push("masse");
     // Ernæring (health) – vann er unntatt.
-    if (!isNutritionExempt(ingredient)) {
-      const nutrition = await stores.evidence.nutritionFor(line.ingredientId);
-      if (nutrition.length === 0) missing.push("ernæring");
-    }
-
-    // Miljø (environment) – unntatt når miljø er N/A for ingrediensen.
-    if (!isEnvironmentNotApplicable(ingredient)) {
-      const environment = await stores.evidence.environmentFor(line.ingredientId);
-      if (environment.length === 0) missing.push("miljø");
-    }
+    if (!isNutritionExempt(ingredient) && nutrition.length === 0) missing.push("ernæring");
+    // Miljø (environment) – unntatt når miljø er N/A (dokumentert hull) for ingrediensen.
+    if (!isEnvironmentNotApplicable(ingredient) && environment.length === 0) missing.push("miljø");
 
     if (missing.length > 0) gaps.push({ ingredientId: line.ingredientId, name, missing });
   }
 
-  return { ready: gaps.length === 0, gaps };
+  return { viable, gaps };
 }
 
 /**
- * Bygger den menneskelesbare parkeringsrapporten (norsk bokmål) fra hullene. Brukes som
- * kandidatens `lastError` og i CLI-/orkestrator-utdata, slik at repo-eier ser nøyaktig hvilke
- * ingredienser som mangler hvilke kjernedata før dataene fylles og retten kjøres på nytt.
+ * Bygger den menneskelesbare HOLD-TILBAKE-meldingen (norsk bokmål) for en oppskrift som er for tynn
+ * til å skåres (ADR 0093). Brukes som kandidatens `lastError`, slik at repo-eier ser hvilke
+ * ingredienser som mangler hvilke kjernedata før dataene fylles (admin-utfylling) og retten kjøres
+ * på nytt. Tom arbeidsliste håndteres pent (f.eks. en oppskrift uten substansielle linjer).
  */
-export function describeReadinessGaps(gaps: readonly IngredientGap[]): string {
+export function describeHeldBack(gaps: readonly IngredientGap[]): string {
   const perIngredient = gaps
     .map((gap) => `${gap.name} mangler ${gap.missing.join(", ")}`)
     .join("; ");
+  const detail = perIngredient.length > 0 ? ` Mangler: ${perIngredient}.` : "";
   return (
-    `PARKERT (ufullstendige ingredienser): ${perIngredient}. ` +
-    "Fyll dataene (acquire-gaps / kurater) og kjør på nytt."
+    "HOLDT TILBAKE (for lite kildebelagt data til å beregne noen skår)." +
+    detail +
+    " Fyll inn manglende data (admin-utfylling / acquire-gaps) og kjør på nytt."
   );
 }
