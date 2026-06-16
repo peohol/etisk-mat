@@ -195,7 +195,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                         href={leaf.href}
                         role="menuitem"
                         data-active={leafActive(pathname, leaf.href)}
-                        onClick={() => setDismissed(item.label)}
+                        onClick={(event) => {
+                          // Lukk nedtrekket, og fjern fokus fra lenka så :focus-within ikke holder
+                          // menyen åpen etter navigasjon (særlig til forhåndslastede/statiske sider).
+                          setDismissed(item.label);
+                          event.currentTarget.blur();
+                        }}
                       >
                         {leaf.label}
                       </Link>
