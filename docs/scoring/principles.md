@@ -14,14 +14,13 @@ Plattformen planlegger skårer for:
 - `welfare` (dyrevelferd)
 - `ethics` (etikk)
 - `price` (pris)
-- `availability` (tilgjengelighet)
 
 Skåringsmodulen implementerer en første heuristisk `health`-formel på ingrediensnivå
 (`health@0.2.0`) og en massevektet oppskriftsaggregering av den (`health-recipe@0.2.1`) – se
 `health-0.2.0.md` og `health-recipe-0.2.1.md`. For `welfare` og `ethics` finnes bare
 placeholder. I tillegg finnes **faktabaserte** (ikke-normaliserte) per-porsjon-aggregeringer for
 næring, `environment` (`kg_co2e`/`l_water`/`m2_land`) og `price` (NOK) – konkrete mengder/kostnad, ikke
-skårer. `availability` er definert i domenemodellen, men har ennå ingen funksjon.
+skårer. (`availability`/tilgjengelighet er fjernet – se ADR 0089.)
 
 ## Prinsipper (ikke-forhandlelige)
 

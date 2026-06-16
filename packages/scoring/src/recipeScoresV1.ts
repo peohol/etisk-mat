@@ -267,6 +267,7 @@ function recipeHealth(
     factors.push({
       label: sub.label,
       contribution,
+      value: sub.mapped.value,
       weight: weight / 100,
       evidenceIds,
       note: `Delskår ${sub.mapped.value.toFixed(1)}/100 (rettens profil per 100 g: ${sub.mapped.note}); re-normalisert andel ${(share * 100).toFixed(0)} %`,
@@ -515,6 +516,7 @@ function recipeEnvironment(
     factors.push({
       label: sub.label,
       contribution,
+      value: sub.value,
       weight: weight / 100,
       evidenceIds: sub.evidenceIds,
       note: `Delskår ${sub.value.toFixed(1)}/100 (rettens massevektede intensitet: ${sub.note}); re-normalisert andel ${(share * 100).toFixed(0)} %`,
@@ -601,6 +603,7 @@ function recipeWelfare(
     factors.push({
       label: line.ingredient.canonicalName,
       contribution: share * result.score.value,
+      value: result.score.value,
       weight: Number(share.toFixed(4)),
       evidenceIds: result.score.explanation.evidenceIds,
       note: `welfare@1.0.0 ${result.score.value.toFixed(1)}/100 × masseandel ${(share * 100).toFixed(0)} % (confidence ${result.score.confidence.toFixed(2)})`,
@@ -662,11 +665,11 @@ function recipeEthics(
   }
 
   const factors: ScoreFactor[] = [
-    { label: "Helse (rett)", contribution: health.value, weight: welfare.applicable ? 0.3 : 0.5, evidenceIds: [], note: `${health.value.toFixed(1)}/100 (${health.formulaVersion})` },
-    { label: "Miljø (rett)", contribution: environment.value, weight: welfare.applicable ? 0.35 : 0.5, evidenceIds: [], note: `${environment.value.toFixed(1)}/100 (${environment.formulaVersion})` },
+    { label: "Helse (rett)", contribution: health.value, value: health.value, weight: welfare.applicable ? 0.3 : 0.5, evidenceIds: [], note: `${health.value.toFixed(1)}/100 (${health.formulaVersion})` },
+    { label: "Miljø (rett)", contribution: environment.value, value: environment.value, weight: welfare.applicable ? 0.35 : 0.5, evidenceIds: [], note: `${environment.value.toFixed(1)}/100 (${environment.formulaVersion})` },
   ];
   if (welfare.applicable) {
-    factors.push({ label: "Dyrevelferd (rett)", contribution: welfare.score.value, weight: 0.35, evidenceIds: [], note: `${welfare.score.value.toFixed(1)}/100 (${welfare.score.formulaVersion})` });
+    factors.push({ label: "Dyrevelferd (rett)", contribution: welfare.score.value, value: welfare.score.value, weight: 0.35, evidenceIds: [], note: `${welfare.score.value.toFixed(1)}/100 (${welfare.score.formulaVersion})` });
   }
 
   const ethicsIsExample =

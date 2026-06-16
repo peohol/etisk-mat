@@ -5,6 +5,7 @@ import { Confidence, Id, IsoDateTime, SubjectType } from "./common";
  * Alle skåringsdimensjoner plattformen planlegger.
  * Nytelse/hedonisme er bevisst FJERNET (ADR 0036): smak er subjektivt og skal dekkes av
  * fremtidige brukervurderinger, ikke en beregnet skår.
+ * Tilgjengelighet er FJERNET (ADR 0089): vi har ikke data på den og forventer ikke å få det.
  */
 export const ScoreDimension = z.enum([
   "health",
@@ -12,7 +13,6 @@ export const ScoreDimension = z.enum([
   "welfare",
   "ethics",
   "price",
-  "availability",
 ]);
 export type ScoreDimension = z.infer<typeof ScoreDimension>;
 
@@ -23,7 +23,6 @@ export const SCORE_DIMENSION_LABELS_NB: Record<ScoreDimension, string> = {
   welfare: "Dyrevelferd",
   ethics: "Etikk",
   price: "Pris",
-  availability: "Tilgjengelighet",
 };
 
 /** Skala for skårverdier. Høyere verdi = bedre langs dimensjonen. */
@@ -44,6 +43,12 @@ export type ScoreBasis = z.infer<typeof ScoreBasis>;
 export const ScoreFactor = z.object({
   label: z.string().min(1),
   contribution: z.number(),
+  /**
+   * Delskårens egen verdi i [0, 100] (høyere = bedre langs dimensjonen), uavhengig av vekt og
+   * re-normalisering. Brukes til å gi en muntlig beskrivelse av delskåren i «Hvorfor?»-forklaringen.
+   * Utelatt for delskårer uten datagrunnlag.
+   */
+  value: z.number().min(0).max(100).optional(),
   weight: z.number().min(0).max(1).optional(),
   evidenceIds: z.array(Id).default([]),
   note: z.string().optional(),

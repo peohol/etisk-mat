@@ -17,8 +17,9 @@ import {
   RatingStars,
   ScoreRow,
   scoreState,
+  SourceTag,
 } from "@etisk-mat/ui";
-import type { ExplanationSubject, NutritionRow, SourceLike } from "@etisk-mat/ui";
+import type { ExplanationSubject, NutritionRow } from "@etisk-mat/ui";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
@@ -115,13 +116,11 @@ function formatUpdatedAt(iso: string): string {
 export function RecipeDetail({
   recipe,
   chips,
-  sources,
   userRatings,
   favorite,
 }: {
   recipe: RecipeView;
   chips: RecipeCardChip[];
-  sources: SourceLike[];
   /** Ekte brukervurderinger (med stemme-UI). Null/utelatt → eksempelvisningen beholdes. */
   userRatings?: RecipeUserRatingsProps | null;
   /** Favorittknapp for innlogget bruker. Null/utelatt → knappen vises ikke. */
@@ -218,15 +217,9 @@ export function RecipeDetail({
       subjectTitle: recipe.title,
     });
 
-  // Kildeangivelse (lisenskrav for datakildene) – som en diskré linje nederst,
-  // mens selve kildeoversikten med beskrivelser ligger under «Metode og kilder».
-  const sourceTitles = [...new Set(sources.map((source) => source.title))];
-  // Distinkte miljøkilder (titler) for attribusjon i miljøkortets forbehold.
-  const environmentSources = [...new Set(recipe.environmentSources.map((source) => source.title))];
-
   return (
     <div className="emd-page">
-      <Link href="/recipes" className="emd-back">
+      <Link href="/oppskrifter" className="emd-back">
         <Icon name="back" size={15} /> Oppskrifter
       </Link>
 
@@ -275,7 +268,7 @@ export function RecipeDetail({
           </div>
         ) : null}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20, alignItems: "center" }}>
-          <Link href={`/recipes/${recipe.slug}/cook`} className="em-btn em-btn--primary">
+          <Link href={`/oppskrifter/${recipe.slug}/cook`} className="em-btn em-btn--primary">
             <Icon name="play" size={15} /> Start veiledning
           </Link>
           {favorite ? <FavoriteButton kind="recipe" slug={recipe.slug} active={favorite.active} /> : null}
@@ -405,7 +398,7 @@ export function RecipeDetail({
                           <span className="em-ingline__q em-mono" aria-hidden="true" />
                           <span className="em-ingline__n">
                             {line.slug ? (
-                              <Link href={`/ingredients/${line.slug}`}>{lowerFirst(line.name)}</Link>
+                              <Link href={`/ingredienser/${line.slug}`}>{lowerFirst(line.name)}</Link>
                             ) : (
                               lowerFirst(line.name)
                             )}
@@ -446,7 +439,7 @@ export function RecipeDetail({
                         </button>
                         <span className="em-ingline__n">
                           {line.slug ? (
-                            <Link href={`/ingredients/${line.slug}`}>{lowerFirst(line.name)}</Link>
+                            <Link href={`/ingredienser/${line.slug}`}>{lowerFirst(line.name)}</Link>
                           ) : (
                             lowerFirst(line.name)
                           )}
@@ -502,7 +495,7 @@ export function RecipeDetail({
               <EmptyInline
                 icon="missing"
                 title="Ikke vurdert ennå"
-                text="Denne oppskriften mangler kildebelagt grunnlag for å regne ut skårer. Vi viser den heller enn å gjette."
+                text="Vi har ikke nok sikre data til å vurdere denne oppskriften ennå, så vi viser den uten karakterer."
               />
             ) : (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "18px 30px" }}>
@@ -519,10 +512,6 @@ export function RecipeDetail({
             <div style={{ borderTop: "1px solid var(--em-line)", paddingTop: 12 }}>
               <BandLegend />
             </div>
-            <CaveatBox title="Om disse vurderingene. ">
-              Skårer er foreløpige og bygger på en uvalidert heuristikk. Faktatall (næring,
-              miljømengder, pris) vises som mengder, ikke som skår.
-            </CaveatBox>
           </Section>
 
           {userRatings ? (
@@ -562,16 +551,6 @@ export function RecipeDetail({
                 hvor mange kcal du ba om og hvor mange kcal du faktisk får av en porsjon.
               </p>
             ) : null}
-            {scaledNutritionRows ? (
-              <CaveatBox icon="info">
-                Faktatall, ikke en helseskår: per-porsjon-mengdene er beregnet fra Matvaretabellen
-                (godkjent kun for ernæring), vektet etter masse og delt på antall porsjoner.
-                {recipe.nutritionComplete
-                  ? ""
-                  : " Noen ingredienser mangler komplette næringstall ennå, så tallene er delsummer (reelle verdier er høyere)."}
-                {energyScale !== 1 ? " Justert til kcal-målet du har valgt (porsjonen er skalert opp/ned)." : ""}
-              </CaveatBox>
-            ) : null}
           </Section>
 
           <Section title="Miljø per porsjon">
@@ -585,15 +564,21 @@ export function RecipeDetail({
                     </div>
                   ))}
                 </div>
-                <CaveatBox icon="info">
-                  Faktatall, ikke en miljøskår: mengdene er beregnet fra livssyklusdata, vektet etter
-                  masse og delt på antall porsjoner.
-                  {recipe.environmentComplete
-                    ? ""
-                    : " Noen ingredienser mangler komplette miljøtall ennå, så tallene er delsummer (reelle verdier er høyere)."}
-                  {energyScale !== 1 ? " Justert til kcal-målet du har valgt (porsjonen er skalert opp/ned)." : ""}
-                  {environmentSources.length > 0 ? ` Kilde: ${environmentSources.join(", ")}.` : ""}
-                </CaveatBox>
+                {recipe.environmentSources.length > 0 ? (
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
+                    {recipe.environmentSources.map((environmentSource) => (
+                      <SourceTag
+                        key={environmentSource.id ?? environmentSource.title}
+                        source={environmentSource}
+                      />
+                    ))}
+                  </div>
+                ) : null}
+                {!recipe.environmentComplete ? (
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                    Noen ingredienser mangler miljøtall ennå, så summen er et minstemål.
+                  </p>
+                ) : null}
               </>
             ) : (
               <EmptyInline
@@ -669,18 +654,26 @@ export function RecipeDetail({
                     </div>
                   </details>
                 ) : null}
-                <CaveatBox icon="info">
-                  Faktatall, ikke en prisskår: et anslått spenn for kr per porsjon, regnet fra faktiske
-                  butikkpriser, vektet etter masse og delt på antall porsjoner. Spennet viser hvor mye
-                  merke-/varevalg slår ut (økologisk/premium holdt utenfor).
-                  {recipe.priceComplete === false
-                    ? " Bare noen av ingrediensene har pris ennå, så tallet er en delsum (reell pris er høyere)."
-                    : ""}
-                  {energyScale !== 1
-                    ? " Justert til kcal-målet du har valgt (porsjonen er skalert opp/ned)."
-                    : ""}{" "}
-                  Varierer med butikk og sesong. Kilde: {recipe.priceSource?.title ?? "Kassalapp"}.
-                </CaveatBox>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    flexWrap: "wrap",
+                    marginTop: 10,
+                  }}
+                >
+                  <span className="em-faint" style={{ fontSize: 11.5 }}>
+                    Varierer med butikk og sesong
+                  </span>
+                  {recipe.priceSource ? <SourceTag source={recipe.priceSource} /> : null}
+                </div>
+                {recipe.priceComplete === false ? (
+                  <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
+                    Bare noen av ingrediensene har pris ennå, så tallet er et minstemål.
+                  </p>
+                ) : null}
               </>
             ) : (
               <EmptyInline
@@ -694,13 +687,21 @@ export function RecipeDetail({
         </aside>
       </div>
 
-      <p className="em-faint" style={{ fontSize: 11.5, textAlign: "center", marginTop: 28, lineHeight: 1.6 }}>
-        Skårene er grovt estimert (lav sikkerhet). Datagrunnlag: {sourceTitles.join(" · ")}.{" "}
-        <Link href="/methodology" style={{ color: "var(--em-data-ink)" }}>
-          Les mer under Metode og kilder
-        </Link>
-        .
-      </p>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 6,
+          flexWrap: "wrap",
+          marginTop: 28,
+        }}
+      >
+        <span className="em-faint" style={{ fontSize: 11.5 }}>
+          Oppskrift fra
+        </span>
+        <SourceTag source={recipe.source} />
+      </div>
 
       {recipe.updatedAt ? (
         <p className="em-faint" style={{ fontSize: 11.5, textAlign: "center", marginTop: 10 }}>

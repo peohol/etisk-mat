@@ -21,6 +21,8 @@ export interface MassFactProvenance {
   attribute: MassAttribute;
   /** Tittelen på kilden bak verdien (f.eks. «Matvaretabellen»). */
   sourceTitle: string;
+  /** Kilde-record-id-en (f.eks. «src-matvaretabellen»), for å lenke til kildekortet. */
+  sourceId?: string;
   /** Er kilden godkjent for å reprodusere verdien i publiserte tall? */
   publishable: boolean;
 }
@@ -44,13 +46,14 @@ for (const ap of matvaretabellenImport.attributeProvenance as AttributeProvenanc
 function publishableFor(attribute: MassAttribute, sourceRecordId: string | undefined): {
   publishable: boolean;
   sourceTitle: string;
+  sourceId?: string;
 } {
   const record = sourceRecordId !== undefined ? findSourceRecord(sourceRecordId) : undefined;
   if (record === undefined) return { publishable: false, sourceTitle: "ukjent kilde" };
   const approved = record.approvalStatus === "approved" && record.allowedUse === "full";
   const publishable =
     approved && (attribute !== "densityGramPerMl" || record.allowedForDimensions.includes("density"));
-  return { publishable, sourceTitle: record.title };
+  return { publishable, sourceTitle: record.title, sourceId: record.id };
 }
 
 /** Kilde-id-en bak et masse-bevis (via attributtets `evidenceIds`), gitt et bevis-oppslag. */
@@ -69,11 +72,11 @@ function backingSourceRecordId(
 function fromCatalog(ingredientId: string): MassFactProvenance[] {
   const provenance = catalogProvenanceByIngredient.get(ingredientId) ?? [];
   return provenance.map((ap) => {
-    const { publishable, sourceTitle } = publishableFor(
+    const { publishable, sourceTitle, sourceId } = publishableFor(
       ap.attribute as MassAttribute,
       backingSourceRecordId(ap, catalogEvidenceById),
     );
-    return { attribute: ap.attribute as MassAttribute, sourceTitle, publishable };
+    return { attribute: ap.attribute as MassAttribute, sourceTitle, sourceId, publishable };
   });
 }
 
@@ -93,11 +96,11 @@ function fromResolver(ingredient: Ingredient): MassFactProvenance[] {
     const shown = attribute === "densityGramPerMl" ? ingredient.densityGramPerMl : ingredient.gramPerPiece;
     // Bare attributter der den re-utledede verdien faktisk er den ingrediensen viser.
     if (shown === undefined || ap.value === undefined || !valuesMatch(ap.value, shown)) continue;
-    const { publishable, sourceTitle } = publishableFor(
+    const { publishable, sourceTitle, sourceId } = publishableFor(
       attribute,
       backingSourceRecordId(ap, evidenceById),
     );
-    result.push({ attribute, sourceTitle, publishable });
+    result.push({ attribute, sourceTitle, sourceId, publishable });
   }
   return result;
 }

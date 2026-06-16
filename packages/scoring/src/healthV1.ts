@@ -246,6 +246,7 @@ export function healthScoreV1(
     factors.push({
       label,
       contribution,
+      value: result.value,
       weight: weight / 100,
       evidenceIds: result.evidenceIds,
       note: `Delskår ${result.value.toFixed(1)}/100 (${result.note}); re-normalisert andel ${(share * 100).toFixed(0)} %`,

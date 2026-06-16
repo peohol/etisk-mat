@@ -313,6 +313,8 @@ export function NutritionPanel({
 }
 
 export interface SourceLike {
+  /** Kilde-id (f.eks. "src-matvaretabellen"); brukes til å lenke kildemerket til riktig kildekort. */
+  id?: string;
   title: string;
   sourceType?: SourceType | string;
   publisher?: string;
@@ -321,12 +323,28 @@ export interface SourceLike {
   allowedForDimensions?: string[];
 }
 
-function SourceTag({ source }: { source: SourceLike }) {
-  const approved = source.approvalStatus === "approved";
-  return (
-    <span className="em-chip em-chip--data" style={{ height: 22 }}>
+/**
+ * Liten kildemerkelapp (skjold + navn). Når kilden har en id, blir merket en lenke til kildekortet
+ * på «Kilder»-siden (#id), så brukeren kan lese mer om kilden og hvordan vi bruker den.
+ */
+export function SourceTag({ source }: { source: SourceLike }) {
+  const approved = source.approvalStatus !== "candidate" && source.approvalStatus !== "rejected";
+  const body = (
+    <>
       <Icon name={approved ? "sourced" : "info"} size={12} />
       {source.title}
+    </>
+  );
+  if (source.id) {
+    return (
+      <a className="em-chip em-chip--data em-srctag" href={`/kilder#${source.id}`} style={{ height: 22 }}>
+        {body}
+      </a>
+    );
+  }
+  return (
+    <span className="em-chip em-chip--data" style={{ height: 22 }}>
+      {body}
     </span>
   );
 }

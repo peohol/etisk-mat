@@ -15,6 +15,19 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/**": ["../../data/pipeline/**"],
   },
+  // Gamle engelske stier omdirigeres til de nye norske, så lagrede lenker/bokmerker fortsatt virker.
+  // Midlertidige (307) mens appen er under aktiv endring – kan gjøres permanente senere.
+  async redirects() {
+    return [
+      { source: "/recipes", destination: "/oppskrifter", permanent: false },
+      { source: "/recipes/:path*", destination: "/oppskrifter/:path*", permanent: false },
+      { source: "/ingredients", destination: "/ingredienser", permanent: false },
+      { source: "/ingredients/:path*", destination: "/ingredienser/:path*", permanent: false },
+      // «Metode og kilder» er delt i to sider; gamle lenker peker til metodesiden.
+      { source: "/methodology", destination: "/metode", permanent: false },
+      { source: "/metode-og-kilder", destination: "/metode", permanent: false },
+    ];
+  },
   // Interne pakker eksporteres som TypeScript-kilde og kompileres av Next.
   transpilePackages: [
     "@etisk-mat/density",

@@ -582,7 +582,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       signaliseres). Delskår-avbildningene deles bokstavelig med ingrediensnivået. Kritiske
       velferdsflagg → `ethicsVetoes` (gate-kontrakten). Se ADR 0037 og
       `docs/scoring/recipe-aggregation-1.0.0.md`. Gjenstår: migrere web-appens oppskriftsvisning,
-      tilberedningskorreksjon, spiselig andel, pris-/tilgjengelighetsskår på rett-nivå.
+      tilberedningskorreksjon, spiselig andel, prisskår på rett-nivå.
 - [x] **Etisk veto koblet inn i publiserings-gaten:** `assessRecipePublishability` tar valgfritt
       `ethicsVetoes` (fra `ethicsScoreV1`); veto blokkerer `publishable` med «ETISK VETO»-caveats
       til manuell vurdering. Bakoverkompatibelt (utelatt/tomt felt endrer ingenting).
@@ -1003,8 +1003,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       (krever terskler/valideringsgrunnlag; egen formelversjon + `dataVersion` med masse/servings +
       lav confidence ved manglende dekning når den lages).
 - [x] Faktabasert per-porsjon-kostnad for `price` (`estimateRecipePricePerServing`, NOK, masse-vektet).
-      Gjenstår: `availability` (ingen masse-kombinerbar enhet ennå), og evt. normaliserte pris-/
-      tilgjengelighetsskårer når metodikk/terskler finnes.
+      Gjenstår: evt. normaliserte prisskårer når metodikk/terskler finnes. (`availability` er
+      fjernet – se ADR 0089.)
 - [x] Confidence fra dekning/kvalitet på bevis – innført i `health@0.1.0` (dekning × snitt av
       `EvidenceItem.confidence`); mønsteret skal gjenbrukes i øvrige formler.
 

@@ -7,8 +7,9 @@ Permanente instruksjoner for Claude Code-økter i dette repoet. Les hele filen f
 Et monorepo for en norsk, kildebelagt oppskriftsplattform drevet av KI-agenter.
 Plattformen skal samle matoppskrifter, standardisere dem til norsk bokmål og norske
 enheter, bygge en ingrediensdatabase, og etter hvert beregne forklarbare skårer for
-helse, miljø, dyrevelferd, etikk, pris og tilgjengelighet. Nytelse/hedonisme skåres bevisst
-IKKE (ADR 0036) – smak dekkes av fremtidige brukervurderinger.
+helse, miljø, dyrevelferd, etikk og pris. Nytelse/hedonisme skåres bevisst
+IKKE (ADR 0036) – smak dekkes av fremtidige brukervurderinger. Tilgjengelighet er også fjernet
+(ADR 0089) – vi har ikke data på den.
 
 Vi bygger grunnmur før produkt. Hold endringer små, ryddige og utvidbare.
 

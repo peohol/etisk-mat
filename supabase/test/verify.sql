@@ -98,7 +98,8 @@ begin
     raise exception 'evidence_items.value_unit CHECK mangler biodiversity_risk (ADR 0044)';
   end if;
 
-  -- (6b) dimension-CHECK-ene skal finnes og IKKE lenger tillate 'hedonism' (fjernet, ADR 0036).
+  -- (6b) dimension-CHECK-ene skal finnes og IKKE lenger tillate 'hedonism' (fjernet, ADR 0036)
+  --       eller 'availability' (fjernet, ADR 0089).
   select pg_get_constraintdef(oid) into v_value_unit_check
   from pg_constraint
   where conrelid = 'evidence_items'::regclass and conname = 'evidence_items_dimension_check';
@@ -108,6 +109,9 @@ begin
   if position('hedonism' in v_value_unit_check) > 0 then
     raise exception 'evidence_items.dimension CHECK tillater fortsatt hedonism (ADR 0036)';
   end if;
+  if position('availability' in v_value_unit_check) > 0 then
+    raise exception 'evidence_items.dimension CHECK tillater fortsatt availability (ADR 0089)';
+  end if;
   select pg_get_constraintdef(oid) into v_value_unit_check
   from pg_constraint
   where conrelid = 'scores'::regclass and conname = 'scores_dimension_check';
@@ -116,6 +120,9 @@ begin
   end if;
   if position('hedonism' in v_value_unit_check) > 0 then
     raise exception 'scores.dimension CHECK tillater fortsatt hedonism (ADR 0036)';
+  end if;
+  if position('availability' in v_value_unit_check) > 0 then
+    raise exception 'scores.dimension CHECK tillater fortsatt availability (ADR 0089)';
   end if;
 
   -- (7) provenance_runs.run_type CHECK må inkludere den generelle 'source_import'-typen (speiler Zod-enum).

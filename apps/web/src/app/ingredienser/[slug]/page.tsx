@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, Score } from "@etisk-mat/domain";
-import { CaveatBox, Chip, ConfidenceMeter, EmptyInline, Icon, ScoreRow } from "@etisk-mat/ui";
+import { CaveatBox, Chip, describeScoreFactor, EmptyInline, Icon, ScoreRow, SourceTag } from "@etisk-mat/ui";
+import type { SourceLike } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
 import { ingredientPriceView } from "@/data/ingredient-price";
 import { formatNok, priceEstimateLabel } from "@/lib/format-price";
@@ -23,6 +24,10 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
+
+// Kildemerker (skjold + navn) som lenker til kildekortet på /kilder.
+const MATVARETABELLEN_TAG: SourceLike = { id: "src-matvaretabellen", title: "Matvaretabellen", approvalStatus: "approved" };
+const KASSALAPP_TAG: SourceLike = { id: "src-kassalapp", title: "Kassalapp", approvalStatus: "approved" };
 
 const UNIT_LABELS_NB: Record<string, string> = {
   kcal: "Energi (kcal)",
@@ -69,6 +74,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function conversionsFor(ingredient: Ingredient): [string, string][] {
   const rows: [string, string][] = [];
   if (ingredient.densityGramPerMl) {
+    rows.push(["Tetthet", `${String(ingredient.densityGramPerMl).replace(".", ",")} g/ml`]);
     rows.push(["1 ts (5 ml)", `${fmtQty(5 * ingredient.densityGramPerMl)} g`]);
     rows.push(["1 ss (15 ml)", `${fmtQty(15 * ingredient.densityGramPerMl)} g`]);
     rows.push(["1 dl (100 ml)", `${fmtQty(100 * ingredient.densityGramPerMl)} g`]);
@@ -88,8 +94,8 @@ function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }
     return (
       <EmptyInline
         icon="missing"
-        title="Ingen kildebelagt næringsdata ennå"
-        text="Næringsdata for denne ingrediensen mangler kilde i dette miljøet og vises derfor ikke."
+        title="Ingen næringsdata ennå"
+        text="Vi mangler næringsdata for denne ingrediensen, så vi viser ingen tall her."
       />
     );
   }
@@ -107,31 +113,45 @@ function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }
 
 /** Forklarbar helseskår (health@1.0.0) beregnet fra bevisene over. Viser delskårer og forbehold. */
 function HealthScoreSection({ score }: { score: Score }) {
+  const described = score.explanation.factors.filter((factor) => factor.value != null);
+  const hasMissing = described.length < score.explanation.factors.length;
   return (
     <Section title="Helseskår (beregnet)">
       <ScoreRow dimension="health" score={score} />
-      <div style={{ marginTop: 10 }}>
-        <ConfidenceMeter confidence={score.confidence} />
-      </div>
-      <div className="em-nutri" style={{ marginTop: 12 }}>
-        {score.explanation.factors.map((factor) => (
-          <div className="em-nutri__row" key={factor.label}>
-            <span>
-              {factor.label}
-              <span className="em-faint" style={{ marginLeft: 6, fontSize: 11 }}>
-                vekt {Math.round((factor.weight ?? 0) * 100)}
+      {described.length > 0 ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {described.map((factor) => (
+            <div key={factor.label} className="em-factor em-factor--pos">
+              <span className="em-factor__sign">
+                <Icon name="check" size={11} />
               </span>
-            </span>
-            <b className="em-mono">
-              {factor.evidenceIds.length > 0 ? `+${factor.contribution.toFixed(1)}` : "mangler data"}
-            </b>
-          </div>
-        ))}
+              <div style={{ fontSize: 13.5, lineHeight: 1.5 }}>
+                {describeScoreFactor("health", factor, "ingredient")}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          flexWrap: "wrap",
+        }}
+      >
+        <span className="em-faint" style={{ fontSize: 12 }}>
+          Regnet ut fra næringsinnholdet over
+        </span>
+        <SourceTag source={MATVARETABELLEN_TAG} />
       </div>
-      <CaveatBox icon="info">
-        Beregnet med {score.formulaVersion} fra de kildebelagte næringstallene over. Delskårer uten
-        datagrunnlag teller ikke; lav dekning gir lav sikkerhet. Dette er en tolkning, ikke en måling.
-      </CaveatBox>
+      {hasMissing ? (
+        <CaveatBox icon="info">
+          Det er også andre ting som påvirker hvor sunn ingrediensen er, men det har vi ikke gode nok
+          data på ennå. Vi jobber med saken.
+        </CaveatBox>
+      ) : null}
     </Section>
   );
 }
@@ -153,7 +173,7 @@ export default async function IngredientDetailPage({
     if (live.status === "error") {
       return (
         <div className="emd-page">
-          <Link href="/ingredients" className="emd-back">
+          <Link href="/ingredienser" className="emd-back">
             <Icon name="back" size={15} /> Ingredienser
           </Link>
           <CaveatBox warn>Kunne ikke hente ingrediensen akkurat nå. Prøv igjen senere.</CaveatBox>
@@ -196,7 +216,7 @@ export default async function IngredientDetailPage({
 
   return (
     <div className="emd-page">
-      <Link href="/ingredients" className="emd-back">
+      <Link href="/ingredienser" className="emd-back">
         <Icon name="back" size={15} /> Ingredienser
       </Link>
 
@@ -235,10 +255,9 @@ export default async function IngredientDetailPage({
           <Section title="Næringsinnhold per 100 g">
             <NutritionEvidence evidence={evidence} />
             {evidence.length > 0 ? (
-              <p className="em-faint" style={{ fontSize: 11.5 }}>
-                Hver verdi er et eget, kildebelagt datapunkt med et sikkerhetstall mellom 0
-                og 1. Dataene kommer fra Matvaretabellen.
-              </p>
+              <div style={{ marginTop: 10 }}>
+                <SourceTag source={MATVARETABELLEN_TAG} />
+              </div>
             ) : null}
           </Section>
 
@@ -250,7 +269,7 @@ export default async function IngredientDetailPage({
                 {usedIn.map((recipe) => (
                   <Link
                     key={recipe.id}
-                    href={`/recipes/${recipe.slug}`}
+                    href={`/oppskrifter/${recipe.slug}`}
                     className="em-card em-card--pad"
                     style={{ textDecoration: "none", color: "inherit", display: "flex", alignItems: "center", gap: 11 }}
                   >
@@ -285,14 +304,11 @@ export default async function IngredientDetailPage({
                 </p>
               ) : null}
               <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
-                Sist sjekket {fmtDate(price.retrievedAt)} · Kilde: Kassalapp
-                {price.bandSampleSize ? ` (${price.bandSampleSize} varer)` : ""}
+                Sist sjekket {fmtDate(price.retrievedAt)} · varierer med butikk og sesong
               </p>
-              <CaveatBox icon="info">
-                Faktatall (ikke en prisskår). Hovedtallet er en representativ hverdagsvare; «typisk»
-                viser hvor mye kiloprisen varierer mellom merker/varer. Økologiske og premium-varer er
-                holdt utenfor. Varierer med butikk og sesong.
-              </CaveatBox>
+              <div style={{ marginTop: 8 }}>
+                <SourceTag source={KASSALAPP_TAG} />
+              </div>
             </Section>
           ) : null}
 
@@ -306,44 +322,27 @@ export default async function IngredientDetailPage({
                   </div>
                 ))}
               </div>
-              {shownMassProvenance?.publishable ? (
-                <CaveatBox icon="sourced">
-                  {ingredient.densityGramPerMl
-                    ? `Tetthet ${String(ingredient.densityGramPerMl).replace(".", ",")} g/ml`
-                    : "Standardvekt per stk"}{" "}
-                  brukes til omregning. Kildebelagt fra {shownMassProvenance.sourceTitle}.
-                </CaveatBox>
+              {shownMassProvenance?.publishable && shownMassProvenance.sourceId ? (
+                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 4 }}>
+                  <SourceTag
+                    source={{
+                      id: shownMassProvenance.sourceId,
+                      title: shownMassProvenance.sourceTitle,
+                      approvalStatus: "approved",
+                    }}
+                  />
+                </div>
               ) : (
-                <CaveatBox icon="info">
-                  {ingredient.densityGramPerMl
-                    ? `Tetthet ${String(ingredient.densityGramPerMl).replace(".", ",")} g/ml`
-                    : "Standardvekt per stk"}{" "}
-                  brukes til omregning, men trenger egen kilde (attributt-provenance) før den inngår i
-                  publiserte tall.
-                </CaveatBox>
+                <p className="em-faint" style={{ fontSize: 11.5, marginTop: 4 }}>
+                  Tallene brukes til omregning, men mangler en egen kilde ennå.
+                </p>
               )}
             </Section>
           ) : null}
 
-          <Section title="Kilder og dekning">
-            {evidence.length > 0 ? (
-              <CaveatBox icon="sourced">
-                Næringsdata fra Matvaretabellen (godkjent kilde, kun for ernæring).
-              </CaveatBox>
-            ) : (
-              <EmptyInline
-                icon="missing"
-                title="Ingen godkjent næringskilde"
-                text="Næringsdata for denne ingrediensen mangler kilde og vises derfor ikke."
-              />
-            )}
-          </Section>
         </aside>
       </div>
 
-      <p className="em-faint" style={{ fontSize: 11, textAlign: "center", marginTop: 28 }}>
-        Næringsdata fra Matvaretabellen (godkjent kilde, kun ernæring).
-      </p>
     </div>
   );
 }

@@ -27,9 +27,9 @@ export default function AboutPage() {
           <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>
             Etisk mat er en oppskriftsplattform under utvikling. Målet er å samle matoppskrifter,
             standardisere dem til norsk bokmål og norske enheter, bygge en ingrediensdatabase, og
-            etter hvert beregne forklarbare skårer for helse, miljø, dyrevelferd, etikk, pris og
-            tilgjengelighet. Hvor god maten smaker, overlater vi til brukerne: vurderinger fra
-            ekte mennesker, ikke en beregnet «nytelsesskår».
+            etter hvert beregne forklarbare skårer for helse, miljø, dyrevelferd, etikk og pris.
+            Hvor god maten smaker, overlater vi til brukerne: vurderinger fra ekte mennesker, ikke
+            en beregnet «nytelsesskår».
           </p>
         </header>
 
@@ -60,7 +60,7 @@ export default function AboutPage() {
           vurderinger.
         </CaveatBox>
 
-        <Link href="/methodology" className="em-btn em-btn--ghost em-btn--sm" style={{ alignSelf: "flex-start" }}>
+        <Link href="/metode" className="em-btn em-btn--ghost em-btn--sm" style={{ alignSelf: "flex-start" }}>
           <Icon name="method" size={15} /> Les om metoden
         </Link>
       </div>

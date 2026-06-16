@@ -260,7 +260,7 @@ export function PantryMatcher({
                 <li key={match.recipeId} className="em-card em-card--pad">
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
                     <Link
-                      href={`/recipes/${recipe.slug}`}
+                      href={`/oppskrifter/${recipe.slug}`}
                       className="em-display"
                       style={{ fontSize: 17, fontWeight: 600, color: "var(--em-ink)", textDecoration: "none" }}
                     >

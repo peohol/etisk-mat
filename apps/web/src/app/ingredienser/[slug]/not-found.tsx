@@ -4,7 +4,7 @@ import Link from "next/link";
 export default function IngredientNotFound() {
   return (
     <div className="space-y-4">
-      <Link href="/ingredients" className="em-linkbtn">
+      <Link href="/ingredienser" className="em-linkbtn">
         ← Tilbake til ingredienser
       </Link>
       <div className="em-caveat">

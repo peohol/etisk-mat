@@ -97,10 +97,10 @@ export async function removeFavorite(favoriteId: string): Promise<void> {
   } catch {
     // Raden finnes ikke (lenger) – målet er uansett nådd; listen under revalideres.
   }
-  revalidatePath("/konto");
+  revalidatePath("/favoritter");
 }
 
 function revalidateFavoritePaths(kind: FavoriteKind, slug: string): void {
-  revalidatePath(kind === "recipe" ? `/recipes/${slug}` : `/ingredients/${slug}`);
-  revalidatePath("/konto");
+  revalidatePath(kind === "recipe" ? `/oppskrifter/${slug}` : `/ingredienser/${slug}`);
+  revalidatePath("/favoritter");
 }

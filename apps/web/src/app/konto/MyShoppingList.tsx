@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { Icon } from "@etisk-mat/ui";
 import { fmtQty } from "@/lib/format-quantity";
 import { priceEstimateLabel } from "@/lib/format-price";
 import type { MyShoppingListData } from "@/lib/shopping-list/shopping-list";
@@ -87,16 +86,6 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
 
   return (
     <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div>
-        <h2 className="em-display" style={{ fontSize: 19, display: "flex", alignItems: "center", gap: 8 }}>
-          <Icon name="list" size={17} /> Min handleliste
-        </h2>
-        <p className="em-muted" style={{ fontSize: 13, marginTop: 4 }}>
-          Legg til retter fra «Hva kan jeg lage?». Ingrediensene du mangler samles her, summert og
-          sortert etter kategori, med et grovt prisanslag.
-        </p>
-      </div>
-
       {error ? (
         <p style={{ fontSize: 13, color: "#9a3b2e" }} role="alert">
           {error}

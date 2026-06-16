@@ -1,13 +1,22 @@
 import { describe, expect, it } from "vitest";
-import type { Score } from "@etisk-mat/domain";
+import type { Score, ScoreDimension } from "@etisk-mat/domain";
 import {
   BAND_COLORS,
   barFillStyle,
+  describeScoreFactor,
   readableInk,
   scaleColor,
   scoreColor,
   scoreState,
 } from "./score-logic";
+
+type Factor = Score["explanation"]["factors"][number];
+function factor(label: string, value: number): Factor {
+  return { label, contribution: value, value, evidenceIds: [] } as unknown as Factor;
+}
+function describe1(dimension: ScoreDimension, label: string, value: number): string {
+  return describeScoreFactor(dimension, factor(label, value), "recipe");
+}
 
 function makeScore(value: number, confidence = 0.7): Score {
   return {
@@ -19,6 +28,39 @@ function makeScore(value: number, confidence = 0.7): Score {
     explanation: { summary: "", factors: [], caveats: [] },
   } as unknown as Score;
 }
+
+describe("describeScoreFactor", () => {
+  it("beskriver næringstetthet: lav verdi = lavt innhold, høy verdi = høyt innhold", () => {
+    expect(describe1("health", "Næringstetthet", 10)).toContain("et lavt innhold av næringsstoffer");
+    expect(describe1("health", "Næringstetthet", 90)).toContain("et høyt innhold av næringsstoffer");
+  });
+
+  it("snur «usunne stoffer»: lav verdi = høyt innhold, høy verdi = lavt innhold", () => {
+    expect(describe1("health", "Uheldig belastning", 10)).toContain("et høyt innhold av stoffer");
+    expect(describe1("health", "Uheldig belastning", 90)).toContain("et lavt innhold av stoffer");
+  });
+
+  it("miljø: høy verdi = liten belastning, og bruker forenklet navn", () => {
+    expect(describe1("environment", "Pesticid- og økotoksisk belastning", 90)).toBe(
+      "Sprøytemidler og giftstoffer: liten belastning.",
+    );
+    expect(describe1("environment", "Klimagassutslipp", 10)).toBe("Klimagassutslipp: stor belastning.");
+  });
+
+  it("dyrevelferd: beskriver hvordan dyra har hatt det", () => {
+    expect(describe1("welfare", "Storfe", 90)).toBe("Storfe: dyra ser ut til å ha hatt det bra.");
+  });
+
+  it("etikk: nivå-ord og stripper «(rett)»", () => {
+    expect(describe1("ethics", "Helse (rett)", 90)).toBe("Helse: god.");
+    expect(describe1("ethics", "Miljø (rett)", 10)).toBe("Miljø: lav.");
+  });
+
+  it("grensene 20/40/60/80 hører til øvre bøtte", () => {
+    expect(describe1("ethics", "Helse (rett)", 60)).toBe("Helse: ganske god.");
+    expect(describe1("ethics", "Helse (rett)", 40)).toBe("Helse: middels.");
+  });
+});
 
 describe("scaleColor", () => {
   it("treffer ankerfargene eksakt ved 0, 50 og 100", () => {

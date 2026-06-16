@@ -30,7 +30,7 @@ describe("isScoreStale", () => {
   it("er ikke utdatert på gjeldende versjon", () => {
     expect(isScoreStale(score("health", CURRENT_RECIPE_FORMULA_VERSIONS.health!))).toBe(false);
   });
-  it("dimensjoner uten oppskrifts-formel (price/availability) regnes aldri som utdaterte", () => {
+  it("dimensjoner uten oppskrifts-formel (pris) regnes aldri som utdaterte", () => {
     expect(isScoreStale(score("price", "noe@0.1.0"))).toBe(false);
   });
 });
