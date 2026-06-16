@@ -1,19 +1,21 @@
 import { SourceRecord } from "@etisk-mat/domain";
 
 // VIKTIG: Dette er fixture-/dev-data for en admin/kildevurderingsflyt.
-// - Reelle approved-kilder etter menneskelig review (alle åpne/NLOD/CC + kommersielt trygge,
-//   dimensjons-avgrenset): Etisk Mat egne oppskrifter + Wikibooks Cookbook (`recipe`);
-//   Matvaretabellen + Fineli
-//   (`nutrition`); Poore & Nemecek 2018 + AGRIBALYSE + DeDuCE (`environment`); Veterinærinstituttets
-//   Fiskehelserapport + Animalia (`animal_welfare`); NNR 2023 + Helsedirektoratet (kostråd/
-//   referanseverdier) (`scoring_methodology`); SSB (`price`); FAO/INFOODS Density Database
-//   (`density`, tetthet/vekt-volum-omregning). Se APPROVED_REAL_SOURCE_IDS.
-// - Kassalapp (`price`) er `approved` men `allowedUse: restricted`: faktiske butikkpriser til
-//   kr/porsjon-estimat, godkjent for det IKKE-kommersielle hobbyprosjektet (gratis-tilgang); ikke for
-//   kommersiell bruk uten betalt tilgang. Krever API-nøkkel + egress-allowlist for live henting.
-// - Ikke-kommersielle kilder (GBD/IHME, PhyFoodComp) er `restricted`: kun metode-/valideringsreferanse,
-//   aldri innebygd data (appen kan bli kommersiell).
-// - Øvrige reelle kilder er `candidate` (BarentsWatch, Open Food Facts, Mattilsynet-data m.fl. –
+// - Reelle approved-kilder etter menneskelig review (åpne/NLOD/CC der ikke annet er nevnt,
+//   dimensjons-avgrenset): Etisk Mat egne oppskrifter + Wikibooks Cookbook (`recipe`); Matvaretabellen
+//   + Fineli (`nutrition`); Poore & Nemecek 2018 + AGRIBALYSE + DeDuCE + Helsedirektoratet/
+//   Miljødirektoratet (klima/miljø-kostråd) (`environment`); Veterinærinstituttets Fiskehelserapport +
+//   Animalia + Mattilsynet (åpne data/dyrevelferd) (`animal_welfare`); NNR 2023 + Helsedirektoratet
+//   (kostråd/referanseverdier) + GBD/IHME (`scoring_methodology`); SSB + Kassalapp (`price`); FAO/INFOODS
+//   Density Database (`density`, tetthet/vekt-volum-omregning). Se APPROVED_REAL_SOURCE_IDS.
+// - IKKE-KOMMERSIELLE lisenser, men godkjent `full` fordi repo-eier behandler prosjektet som
+//   ikke-kommersielt (beslutning 2026-06-15): Kassalapp (`price`, gratis-tilgang tiltenkt hobby/
+//   ikke-kommersiell bruk) og GBD/IHME (`scoring_methodology`, IHME non-commercial agreement). Begge
+//   MÅ revurderes (betalt/oppgradert tilgang + ny lisensvurdering) før en eventuell kommersialisering;
+//   begge krever attribusjon.
+// - PhyFoodComp er fortsatt `restricted` (CC BY-NC-SA): kun metode-/valideringsreferanse, aldri
+//   innebygd data.
+// - Øvrige reelle kilder er `candidate` (BarentsWatch, Open Food Facts, Mattilsynet-pesticid m.fl. –
 //   lisens/endepunkt må bekreftes). Ingen live henting i v1.
 // - Ingen live import, crawling eller eksterne API-kall skjer i denne filen. Den kontrollerte
 //   test-snapshoten fra Matvaretabellen ligger i packages/matvaretabellen/, ikke her.
@@ -125,14 +127,19 @@ const rawSourceRecords = [
     title: "Helsedirektoratet/Miljødirektoratet – Gode valg for klima og miljø innen kostrådene",
     sourceType: "official_guideline",
     publisher: "Helsedirektoratet og Miljødirektoratet",
+    url: "https://www.helsedirektoratet.no/faglige-rad/kostradene-og-naeringsstoffer",
+    license:
+      "Offentlig norsk myndighetsveiledning (Helsedirektoratet/Miljødirektoratet), NLOD – fri bruk, også kommersielt, med kildeangivelse (oppgi Helsedirektoratet/Miljødirektoratet, ikke fremstå som/på vegne av dem, ikke endre det faglige innholdet). Godkjent av repo-eier 2026-06-15.",
     reliabilityTier: "high",
-    approvalStatus: "candidate",
-    allowedUse: "metadata_only",
+    approvalStatus: "approved",
+    allowedUse: "full",
     allowedForDimensions: ["environment"],
+    retrievalMethodsAllowed: ["manual"],
     updateCadence: "periodic",
-    notes: "Norsk miljøveiledning innen kostrådene.",
+    notes:
+      "Norsk klima-/miljøveiledning innen kostrådene («Gode valg for klima og miljø»). Normativt/kvalitativt grunnlag for miljø-dimensjonen (matgruppe-/valgnivå), ikke en LCA-tabell per ingrediens – kvantitative miljøtall kommer fra P&N/AGRIBALYSE/DeDuCE. NLOD krever kildeangivelse. Tekst/anbefalinger transkriberes manuelt med sitering; ingen API/crawling. Godkjent for environment av repo-eier 2026-06-15.",
     createdAt: TS,
-    updatedAt: TS,
+    updatedAt: "2026-06-15T00:00:00.000Z",
   },
   {
     id: "src-agribalyse",
@@ -179,31 +186,17 @@ const rawSourceRecords = [
     publisher: "Kassalapp",
     url: "https://kassal.app/api",
     license:
-      "Kassalapp API. Gratis-tilgang er tiltenkt hobby/IKKE-kommersiell bruk, med kildeangivelse (oppgi Kassalapp). Kommersiell bruk krever betalt tilgang. Godkjent av repo-eier 2026-06-14 for det ikke-kommersielle hobbyprosjektet.",
+      "Kassalapp API. Gratis-tilgang er tiltenkt hobby/IKKE-kommersiell bruk, med kildeangivelse (oppgi Kassalapp). Kommersiell bruk krever betalt tilgang. Godkjent av repo-eier 2026-06-14; hevet til allowedUse=full 2026-06-15 fordi prosjektet behandles som ikke-kommersielt.",
     reliabilityTier: "medium",
     approvalStatus: "approved",
-    allowedUse: "restricted",
+    allowedUse: "full",
     allowedForDimensions: ["price"],
     retrievalMethodsAllowed: ["api"],
     updateCadence: "continuous",
     notes:
-      "Norsk dagligvare-/pris-API (faktiske butikkpriser per produkt). Brukes til kr/porsjon-ESTIMAT (faktatall, ingen prisskår). allowedUse=restricted: gratis-tilgangen tillater ikke kommersiell bruk – oppgrader til betalt tilgang og revurder før en evt. kommersiell lansering. Live henting krever API-nøkkel (KASSALAPP_API_TOKEN) + at kassal.app er i egress-allowlisten. Attribusjon (Kassalapp) kreves der pris vises.",
+      "Norsk dagligvare-/pris-API (faktiske butikkpriser per produkt). Brukes til kr/porsjon-ESTIMAT (faktatall, ingen prisskår). allowedUse=full for det IKKE-kommersielle prosjektet (gratis-tilgang) – men gratis-tilgangen tillater ikke kommersiell bruk: MÅ oppgraderes til betalt tilgang og allowedUse revurderes før en eventuell kommersiell lansering. Live henting krever API-nøkkel (KASSALAPP_API_TOKEN) + at kassal.app er i egress-allowlisten. Attribusjon (Kassalapp) kreves der pris vises.",
     createdAt: TS,
-    updatedAt: "2026-06-14T00:00:00.000Z",
-  },
-  {
-    id: "src-mattilsynet-dyrevelferd",
-    title: "Mattilsynet – Dyrevelferd",
-    sourceType: "official_guideline",
-    publisher: "Mattilsynet",
-    reliabilityTier: "high",
-    approvalStatus: "candidate",
-    allowedUse: "metadata_only",
-    allowedForDimensions: ["animal_welfare"],
-    updateCadence: "periodic",
-    notes: "Regelverk, tilsyn og veiledning om dyrevelferd.",
-    createdAt: TS,
-    updatedAt: TS,
+    updatedAt: "2026-06-15T00:00:00.000Z",
   },
   // ---- Nye reelle approved-kilder (menneskelig review 2026-06-10) ----
   {
@@ -285,20 +278,22 @@ const rawSourceRecords = [
   },
   {
     id: "src-mattilsynet-opendata",
-    title: "Mattilsynet – åpne data/API-er",
+    title: "Mattilsynet – åpne data og dyrevelferd",
     sourceType: "database",
     publisher: "Mattilsynet",
     url: "https://www.mattilsynet.no/om-mattilsynet/apne-data",
+    license:
+      "Mattilsynets åpne (gratis) data/API-er + regelverk/tilsyn/veiledning om dyrevelferd. Offentlige norske data, NLOD – fri bruk, også kommersielt, med kildeangivelse (oppgi Mattilsynet). Den eksakte lisensen til det konkrete åpne endepunktet bekreftes ved første kontrollerte henting. Godkjent av repo-eier 2026-06-15. Betalte API-er er ikke omfattet.",
     reliabilityTier: "high",
-    approvalStatus: "candidate",
-    allowedUse: "unknown",
+    approvalStatus: "approved",
+    allowedUse: "full",
     allowedForDimensions: ["animal_welfare"],
-    retrievalMethodsAllowed: ["api"],
+    retrievalMethodsAllowed: ["manual"],
     updateCadence: "periodic",
     notes:
-      "Repo-eier har gitt klarsignal til å bruke de ÅPNE (gratis) API-ene; eventuelle betalte API-er utsettes. Gjenstår før godkjenning: identifisere konkret åpent endepunkt og bekrefte lisensen (typisk NLOD/CC BY for norske offentlige data). Ingen live henting i v1.",
+      "Sammenslått kilde (tidligere «Mattilsynet – åpne data/API-er» + «Mattilsynet – Dyrevelferd»): Mattilsynets ÅPNE (gratis) datasett/API-er fra tilsyn, samt regelverk/tilsyn/veiledning om dyrevelferd. Grunnlag for dyrevelferd (landdyr) sammen med Animalia. Aggregerte/offentlige data oversettes til artsspesifikke velferdskriterier (wq_*) før scoring – ikke direkte ingrediensskår. Kun åpne endepunkter; betalte API-er utsettes. Ingen live henting i v1 (egress-allowlist + bekreftelse av endepunktets lisens kreves først). Inntil det konkrete åpne endepunktets lisens er bekreftet ved en kontrollert prøvehenting er KUN manuell transkripsjon av åpent publisert dyrevelferdsregelverk/-veiledning autorisert (retrievalMethodsAllowed: ['manual']); «api» legges til – og API-/open-data-bevis opprettes – først etter den bekreftelsen, slik at ikke-verifiserte API-data ikke kan slippe gjennom publiserbarhetsgaten.",
     createdAt: TS,
-    updatedAt: TS,
+    updatedAt: "2026-06-15T00:00:00.000Z",
   },
   {
     id: "src-deduce-deforestation",
@@ -389,24 +384,29 @@ const rawSourceRecords = [
     createdAt: TS,
     updatedAt: TS,
   },
-  // ---- IKKE-KOMMERSIELLE lisenser: registrert, men IKKE brukbar som innebygd data ----
+  // ---- IKKE-KOMMERSIELLE lisenser ----
+  // GBD/IHME er hevet til approved + full for det IKKE-kommersielle prosjektet (beslutning 2026-06-15);
+  // PhyFoodComp forblir restricted (kun metode-/valideringsreferanse). Begge MÅ revurderes (egen lisens)
+  // før en eventuell kommersialisering.
   {
     id: "src-gbd-ihme",
-    title: "GBD 2019 / IHME (kostholdsrisiko og relativ risiko)",
+    title: "GBD 2019 / IHME – Dietary Risk Exposure Estimates (1990–2021)",
     sourceType: "database",
     publisher: "Institute for Health Metrics and Evaluation (IHME)",
     url: "https://ghdx.healthdata.org/gbd-2019",
+    sourceVersion: "GBD / Dietary Risk Exposure Estimates 1990–2021",
     license:
-      "Kun ikke-kommersiell bruk uten egen lisens. Siden appen kan bli kommersiell: KUN metode-/valideringsreferanse, ikke innebygd data.",
+      "IHME Free-of-Charge Non-Commercial User Agreement – fri bruk til IKKE-kommersielle formål med kildeangivelse (oppgi IHME/GBD). Godkjent av repo-eier 2026-06-15 med allowedUse=full fordi prosjektet behandles som ikke-kommersielt. MÅ revurderes (egen lisens fra IHME) før en eventuell kommersialisering.",
     reliabilityTier: "high",
-    approvalStatus: "restricted",
-    allowedUse: "reference_only",
+    approvalStatus: "approved",
+    allowedUse: "full",
     allowedForDimensions: ["scoring_methodology"],
+    retrievalMethodsAllowed: ["manual"],
     updateCadence: "static",
     notes:
-      "Sterkeste maskinlesbare kilde for epidemiologiske utfall per matgruppe, men ikke-kommersiell lisens. Informerer/validerer metodikk, ikke tall vi viser.",
+      "Sterkeste maskinlesbare kilde for epidemiologiske utfall og kosteksponering per matgruppe (Dietary Risk Exposure Estimates 1990–2021: eksponerings-/inntaksnivå + relativ risiko per kostholdsrisikofaktor). Grunnlag/validering for helse-skåringsmetodikken (scoring_methodology), ikke per-ingrediens-næringstall. Ikke-kommersiell lisens: allowedUse=full gjelder det ikke-kommersielle prosjektet – revurder før kommersialisering. Verdier hentes manuelt fra GHDx-resultatverktøyet med presis sitering; attribusjon til IHME/GBD kreves.",
     createdAt: TS,
-    updatedAt: TS,
+    updatedAt: "2026-06-15T00:00:00.000Z",
   },
   {
     id: "src-phyfoodcomp",
@@ -487,9 +487,12 @@ export const APPROVED_REAL_SOURCE_IDS = [
   "src-deduce-deforestation",
   "src-fineli",
   "src-helsedir-kostrad",
+  "src-klima-kostrad",
   "src-ssb",
   "src-kassalapp",
   "src-fao-infoods-density",
+  "src-mattilsynet-opendata",
+  "src-gbd-ihme",
 ] as const;
 
 /**
@@ -524,14 +527,6 @@ export interface SourceAssessment {
   /** Repo-sti til et fyldigere kildevurderingsdossier, hvis det finnes. */
   reviewDoc?: string;
 }
-
-const PENDING_RIGHTS = "Lisens/bruksrett er ikke vurdert ennå (kandidat).";
-const RIGHTS_CHECKLIST = [
-  "Vurder lisens/bruksrett og dokumentér den",
-  "Sett konkret allowedUse (full kun der reproduksjon er tillatt)",
-  "Vurder egnethet per dimensjon",
-  "Sett reviewer, review-dato og neste revurdering",
-];
 
 export const sourceAssessments: SourceAssessment[] = [
   {
@@ -635,16 +630,21 @@ export const sourceAssessments: SourceAssessment[] = [
   {
     sourceRecordId: "src-klima-kostrad",
     geographicRelevance: "Norge",
-    relevantDimensions: ["environment_guidance"],
-    licenseNotes: "Offentlig myndighetskilde; bruksvilkår må verifiseres.",
-    qualityNotes: "Norsk miljøveiledning innen kostrådene.",
-    caveats: ["Kvalitativ/semikvantitativ kilde; ikke full LCA-tabell per ingrediens."],
-    confidence: 0.45,
-    reviewedBy: "Triage (foreløpig)",
-    lastReviewedAt: TS,
+    relevantDimensions: ["environment", "environment_guidance"],
+    licenseNotes:
+      "Offentlig norsk myndighetsveiledning (Helsedirektoratet/Miljødirektoratet), NLOD – fri bruk (også kommersiell) med kildeangivelse. Godkjent av repo-eier 2026-06-15.",
+    qualityNotes:
+      "Norsk klima-/miljøveiledning innen kostrådene; autoritativt normativt grunnlag for miljø-dimensjonen på matgruppe-/valgnivå.",
+    caveats: [
+      "Kvalitativ/semikvantitativ kilde; ikke en full LCA-tabell per ingrediens (kvantitative miljøtall kommer fra P&N/AGRIBALYSE/DeDuCE).",
+      "NLOD-attribusjon (Helsedirektoratet/Miljødirektoratet) kreves i brukerrettet tekst.",
+      "Tekst/anbefalinger transkriberes manuelt med sitering – ingen API/crawling.",
+    ],
+    confidence: 0.7,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-15T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
-    whyNotApproved: PENDING_RIGHTS,
-    whatIsMissing: RIGHTS_CHECKLIST,
+    reviewDoc: "docs/source-policy/reviews/klima-kostrad.md",
   },
   {
     sourceRecordId: "src-agribalyse",
@@ -683,34 +683,19 @@ export const sourceAssessments: SourceAssessment[] = [
     geographicRelevance: "Norge",
     relevantDimensions: ["price"],
     licenseNotes:
-      "Gratis-tilgang tiltenkt hobby/ikke-kommersiell bruk, med kildeangivelse (Kassalapp). Kommersiell bruk krever betalt tilgang. Godkjent av repo-eier 2026-06-14 for det ikke-kommersielle hobbyprosjektet.",
+      "Gratis-tilgang tiltenkt hobby/ikke-kommersiell bruk, med kildeangivelse (Kassalapp). Kommersiell bruk krever betalt tilgang. Godkjent av repo-eier 2026-06-14; hevet til allowedUse=full 2026-06-15 fordi prosjektet behandles som ikke-kommersielt.",
     qualityNotes: "Faktiske norske butikkpriser per produkt; grunnlag for kr/porsjon-ESTIMAT (ikke en prisskår).",
     caveats: [
-      "allowedUse=restricted: ikke for kommersiell/full publisert bruk – oppgrader til betalt tilgang + revurder før en evt. kommersiell lansering.",
+      "allowedUse=full gjelder det IKKE-kommersielle prosjektet (gratis-tilgang). Gratis-tilgangen tillater ikke kommersiell bruk: oppgrader til betalt tilgang + revurder allowedUse før en evt. kommersiell lansering.",
       "Butikk-/tidspunktspesifikke priser; ingrediens→produkt-mapping har usikkerhet (moderat confidence).",
       "Live henting krever API-nøkkel (KASSALAPP_API_TOKEN) + at kassal.app er i egress-allowlisten; ingen priser hentes ellers.",
+      "Kassalapp-attribusjon kreves der pris vises.",
     ],
     confidence: 0.55,
     reviewedBy: "Repo-eier (menneskelig review)",
-    lastReviewedAt: "2026-06-14T00:00:00.000Z",
+    lastReviewedAt: "2026-06-15T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
     reviewDoc: "docs/source-policy/reviews/kassalapp.md",
-  },
-  {
-    sourceRecordId: "src-mattilsynet-dyrevelferd",
-    geographicRelevance: "Norge",
-    relevantDimensions: ["welfare"],
-    licenseNotes: "Offentlig myndighetskilde; bruksvilkår må verifiseres.",
-    qualityNotes: "Regelverk, tilsyn og veiledning om dyrevelferd.",
-    caveats: [
-      "Gir ikke direkte ingrediensskår; må oversettes til eksplisitte velferdskriterier før scoring.",
-    ],
-    confidence: 0.45,
-    reviewedBy: "Triage (foreløpig)",
-    lastReviewedAt: TS,
-    nextReviewDueAt: "2026-12-01",
-    whyNotApproved: PENDING_RIGHTS,
-    whatIsMissing: RIGHTS_CHECKLIST,
   },
   {
     sourceRecordId: "src-poore-nemecek-2018",
@@ -789,25 +774,23 @@ export const sourceAssessments: SourceAssessment[] = [
   {
     sourceRecordId: "src-mattilsynet-opendata",
     geographicRelevance: "Norge",
-    relevantDimensions: ["welfare"],
+    relevantDimensions: ["welfare", "animal_welfare"],
     licenseNotes:
-      "Repo-eier har godkjent bruk av de åpne API-ene; konkret endepunkt og lisens (NLOD/CC BY?) må bekreftes ved import. Betalte API-er utsatt.",
-    qualityNotes: "Offentlige tilsyns-/overvåkingsdata; potensielt sterkt velferdsgrunnlag.",
+      "Mattilsynets åpne (gratis) data/API-er + regelverk/tilsyn/veiledning om dyrevelferd. Offentlige norske data, NLOD – fri bruk (også kommersiell) med kildeangivelse. Eksakt lisens for det konkrete åpne endepunktet bekreftes ved første kontrollerte henting. Godkjent av repo-eier 2026-06-15; betalte API-er ikke omfattet.",
+    qualityNotes:
+      "Offentlige tilsyns-/overvåkingsdata + dyrevelferdsregelverk; sterkt grunnlag for landdyr-velferd sammen med Animalia.",
     caveats: [
-      "Krever en live, kontrollert henting som ikke gjøres i v1.",
-      "Eksakt åpent endepunkt og dets lisens må fastslås før godkjenning.",
+      "Sammenslått kilde (tidligere «åpne data/API-er» + «Dyrevelferd»).",
+      "Gir ikke direkte ingrediensskår; aggregerte/offentlige data må oversettes til artsspesifikke velferdskriterier (wq_*) før scoring.",
+      "Kun åpne (gratis) endepunkter; betalte API-er utsatt.",
+      "Live henting gjøres ikke i v1 (krever egress-allowlist + bekreftelse av endepunktets lisens).",
+      "Foreløpig kun manuell transkripsjon autorisert; API-/open-data-bevis opprettes først etter at det konkrete endepunktets lisens er bekreftet (da utvides retrievalMethodsAllowed med «api»). Slik holdes ikke-verifiserte API-data utenfor publiserbarhetsgaten.",
     ],
-    confidence: 0.5,
-    reviewedBy: "Repo-eier (klarsignal til åpne API-er)",
-    lastReviewedAt: "2026-06-10T00:00:00.000Z",
+    confidence: 0.6,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-15T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
-    whyNotApproved:
-      "Åpne data er klarert i prinsippet, men konkret endepunkt + lisens er ikke fastslått (ingen live henting i v1).",
-    whatIsMissing: [
-      "Identifiser konkret åpent Mattilsynet-endepunkt (gratis)",
-      "Bekreft lisensen for det endepunktet (typisk NLOD/CC BY)",
-      "Sett allowedUse og godkjenn etter kontrollert prøvehenting",
-    ],
+    reviewDoc: "docs/source-policy/reviews/mattilsynet.md",
   },
   {
     sourceRecordId: "src-deduce-deforestation",
@@ -883,15 +866,23 @@ export const sourceAssessments: SourceAssessment[] = [
   {
     sourceRecordId: "src-gbd-ihme",
     geographicRelevance: "Global (inkl. Norge)",
-    relevantDimensions: ["scoring_methodology"],
-    licenseNotes: "Ikke-kommersiell lisens. Appen kan bli kommersiell → kun metode-/valideringsreferanse.",
-    qualityNotes: "Sterkeste maskinlesbare kilde for epidemiologiske utfall per matgruppe.",
-    caveats: ["Skal IKKE importeres som innebygd data (NC-lisens) – kun informere/validere metodikk."],
-    confidence: 0.6,
+    relevantDimensions: ["scoring_methodology", "health_guidance"],
+    licenseNotes:
+      "IHME Free-of-Charge Non-Commercial User Agreement – fri bruk til IKKE-kommersielle formål med kildeangivelse (IHME/GBD). Godkjent av repo-eier 2026-06-15 med allowedUse=full fordi prosjektet behandles som ikke-kommersielt.",
+    copyrightNotes:
+      "Ikke-kommersiell lisens. allowedUse=full gjelder kun så lenge prosjektet er ikke-kommersielt; en egen lisens fra IHME må innhentes før en eventuell kommersialisering.",
+    qualityNotes:
+      "Sterkeste maskinlesbare kilde for epidemiologiske utfall og kosteksponering per matgruppe (Dietary Risk Exposure Estimates 1990–2021).",
+    caveats: [
+      "Ikke-kommersiell lisens: revurder (egen IHME-lisens) før en evt. kommersialisering.",
+      "Grunnlag/validering for helse-skåringsmetodikken, ikke per-ingrediens-næringstall.",
+      "Verdier hentes manuelt fra GHDx-resultatverktøyet med presis sitering; IHME/GBD-attribusjon kreves.",
+    ],
+    confidence: 0.7,
     reviewedBy: "Repo-eier (menneskelig review)",
-    lastReviewedAt: "2026-06-10T00:00:00.000Z",
+    lastReviewedAt: "2026-06-15T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
-    whyNotApproved: "Ikke-kommersiell lisens; utelukker innebygd bruk i en mulig kommersiell app.",
+    reviewDoc: "docs/source-policy/reviews/gbd-ihme.md",
   },
   {
     sourceRecordId: "src-phyfoodcomp",

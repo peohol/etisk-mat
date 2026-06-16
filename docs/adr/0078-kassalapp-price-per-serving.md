@@ -4,6 +4,11 @@
 - Dato: 2026-06-14
 - Relatert: ADR 0036 (nytelse/hedonisme skåres bevisst ikke), ADR 0051 (kildepolicy), ADR 0055
   (kilderegisteret), ADR 0073/0074/0077 (innhentingsmønsteret), ADR 0060 (masse fra porsjoner).
+- **Oppdatering 2026-06-15:** `src-kassalapp` er hevet fra `allowedUse: restricted` til
+  `allowedUse: full` (for `price`) fordi repo-eier behandler prosjektet som ikke-kommersielt.
+  Det ikke-kommersielle forbeholdet i punkt 1 under gjelder fortsatt: gratis-tilgangen tillater ikke
+  kommersiell bruk, og `allowedUse` må revurderes (betalt tilgang) før en eventuell kommersialisering.
+  Se `docs/source-policy/reviews/kassalapp.md`.
 
 ## Kontekst
 

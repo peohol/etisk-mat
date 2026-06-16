@@ -1,16 +1,20 @@
 # Kildevurdering og beslutning: Kassalapp – pris (kr per porsjon)
 
 > **Beslutningsprotokoll.** Kassalapps dagligvare-/pris-API er **menneskelig godkjent** av repo-eier
-> som kilde for `price`, men med **`allowedUse: restricted`** (gratis-tilgangen er ikke-kommersiell).
-> Brukes til et nøytralt **kr/porsjon-ESTIMAT** (faktatall), ikke en pris-skår (ADR 0036-ånd, ADR 0078).
+> som kilde for `price`. Opprinnelig `allowedUse: restricted` (2026-06-14); **hevet til
+> `allowedUse: full` 2026-06-15** fordi repo-eier behandler prosjektet som ikke-kommersielt.
+> Gratis-tilgangen er fortsatt bare for ikke-kommersiell bruk (se forbeholdet under). Brukes til et
+> nøytralt **kr/porsjon-ESTIMAT** (faktatall), ikke en pris-skår (ADR 0036-ånd, ADR 0078).
 > Se `docs/source-policy/source-approval-policy.md` for flyten.
 
 ## Beslutning (protokoll)
 
-- **Dato:** 2026-06-14
+- **Dato:** 2026-06-14 (godkjent `restricted`); **2026-06-15** (hevet til `full`).
 - **Beslutningstaker:** repo-eier (menneskelig review). «Jeg har fått en API-nøkkel til Kassalapp …
   Denne tilfredsstiller nok kravene. Jeg har bare gratis-tilgangen som er tiltenkt hobbybruk.»
-- **Status:** `approved` + `allowedUse: restricted` for `allowedForDimensions: ["price"]`.
+  Senere besluttet repo-eier at prosjektet behandles som ikke-kommersielt, og hevet `allowedUse` til
+  `full`.
+- **Status:** `approved` + `allowedUse: full` for `allowedForDimensions: ["price"]` (fra 2026-06-15).
 - **Kilde-id:** `src-kassalapp`.
 - **Hva vi bruker:** faktiske norske butikkpriser per produkt (kassal.app), regnet om til NOK/kg og
   matet inn i kr/porsjon-estimatet.
@@ -29,10 +33,9 @@
 ## Avgrensning av godkjenningen
 
 - Gjelder **bare `price`**.
-- **`allowedUse: restricted`** (ikke `full`): prisbevis er IKKE publiserbart for kommersiell/full
-  gjenbruk (`assessEvidenceSourceApproval` krever `full`). Prisformelen
-  (`estimateRecipePricePerServing`) gater ikke på kilde, så kr/porsjon-estimatet beregnes likevel for
-  det ikke-kommersielle prosjektet.
+- **`allowedUse: full`** (fra 2026-06-15): prisbevis er publiserbart for `price` i det
+  **ikke-kommersielle** prosjektet (`assessEvidenceSourceApproval` krever `full`). Forbeholdet under
+  gjelder fortsatt: gratis-tilgangen tillater ikke kommersiell bruk.
 
 ## ⚠️ Forutsetninger for live henting (repo-eier-/miljøhandlinger)
 
@@ -53,7 +56,8 @@ trygt og forklarende.
 
 ## Kort konklusjon
 
-- **Status:** `approved` + `allowedUse: restricted` for `price` (besluttet 2026-06-14).
+- **Status:** `approved` + `allowedUse: full` for `price` (godkjent 2026-06-14, hevet til `full`
+  2026-06-15 for det ikke-kommersielle prosjektet).
 - **Bruk:** faktiske butikkpriser → kr/porsjon-estimat (faktatall, ingen skår), med Kassalapp-attribusjon.
 - **Live tatt i bruk (2026-06-14, ADR 0079):** egress + `KASSALAPP_API_TOKEN` på plass; feltnavn bekreftet
   (avvik: pakkestørrelse ofte i navnet – håndtert konservativt). Kuratert ingrediens→produkt-mapping

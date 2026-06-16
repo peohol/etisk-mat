@@ -6,16 +6,21 @@ et menneske trygt kan avgjøre om en kilde kan brukes, og at status er synlig.
 
 > **Status i dette repoet:** Flyten finnes foreløpig som **fixture/admin-dev-visning**
 > (`/admin/sources`, data i pakken `@etisk-mat/sources`). Flere reelle kilder er menneskelig
-> godkjent (`approved + full`), alle åpne/NLOD/CC + kommersielt trygge og dimensjons-avgrenset:
-> **Matvaretabellen** og **Fineli** (`nutrition`); **Poore & Nemecek 2018**, **AGRIBALYSE** og
-> **DeDuCE** (`environment`); **Veterinærinstituttets Fiskehelserapport** og **Animalia (Kjøttets
-> tilstand)** (`animal_welfare`); **NNR 2023-bakgrunnsartikler** og **Helsedirektoratet**
-> (kostråd/referanseverdier) (`scoring_methodology`); og **SSB** (`price`). **Ikke-kommersielle**
-> kilder (**GBD/IHME**, **PhyFoodComp**) er `restricted` – kun metode-/valideringsreferanse, aldri
-> innebygd data (appen kan bli kommersiell). Øvrige reelle kilder (BarentsWatch, Open Food Facts,
-> Mattilsynet-data m.fl.) er `candidate` til lisens/endepunkt er bekreftet. Ingen live import eller
-> crawling skjer ennå; henting fra de godkjente API-ene (Helsedirektoratet/SSB) forutsetter dessuten
-> at vertene legges i miljøets egress-allowlist.
+> godkjent (`approved + full`), dimensjons-avgrenset: **Matvaretabellen** og **Fineli**
+> (`nutrition`); **Poore & Nemecek 2018**, **AGRIBALYSE**, **DeDuCE** og
+> **Helsedirektoratet/Miljødirektoratet** (klima/miljø-kostråd) (`environment`);
+> **Veterinærinstituttets Fiskehelserapport**, **Animalia (Kjøttets tilstand)** og **Mattilsynet**
+> (åpne data/dyrevelferd) (`animal_welfare`); **NNR 2023-bakgrunnsartikler**, **Helsedirektoratet**
+> (kostråd/referanseverdier) og **GBD/IHME** (`scoring_methodology`); **SSB** og **Kassalapp**
+> (`price`); **Matvaretabellen** og **FAO/INFOODS Density Database** (`density`). De fleste er
+> åpne/NLOD/CC og kommersielt trygge. **Kassalapp** og **GBD/IHME** har derimot **ikke-kommersielle**
+> lisenser og er bare satt til `full` fordi repo-eier behandler prosjektet som ikke-kommersielt
+> (beslutning 2026-06-15) – begge **må revurderes** (betalt/oppgradert tilgang + ny lisensvurdering)
+> før en eventuell kommersialisering. **PhyFoodComp** (CC BY-NC-SA) er fortsatt `restricted` – kun
+> metode-/valideringsreferanse, aldri innebygd data. Øvrige reelle kilder (BarentsWatch, Open Food
+> Facts, Mattilsynet-pesticid m.fl.) er `candidate` til lisens/endepunkt er bekreftet. Ingen live
+> import eller crawling skjer ennå; henting fra de godkjente API-ene (Helsedirektoratet/SSB/Kassalapp/
+> Mattilsynet) forutsetter dessuten at vertene legges i miljøets egress-allowlist.
 
 ## Formål
 

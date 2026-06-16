@@ -303,7 +303,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       (kr/porsjon), ikke en «dyrt/billig»-skår (ADR 0036-ånd). Prisformelen fantes allerede
       (`estimateRecipePricePerServing`, masse-vektet, ingen skår); det som manglet var prisDATA.
       Repo-eier skaffet Kassalapp-API-nøkkel (faktiske butikkpriser). Ny kilde `src-kassalapp`
-      (`price`, `approved` men `allowedUse: restricted` – gratis-tilgang = ikke-kommersiell). Bygget i
+      (`price`, `approved`; `allowedUse` opprinnelig `restricted`, hevet til `full` 2026-06-15 for det
+      ikke-kommersielle prosjektet – se runde 3). Bygget i
       `@etisk-mat/public-data/kassalapp`: nøkkel-gated Bearer-klient, ren `productToPricePerKg`
       (vekt/volum/stykk → NOK/kg), `buildKassalappPriceEvidence` → `price`-EvidenceItem som mates rett
       inn i formelen. 12 tester (inkl. ende-til-ende). GJENSTÅR: (a) MANUELT/repo-eier: legg
@@ -545,6 +546,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       bekreftet (betalte API-er utsatt). Ingen live henting i v1. Gjenstår: manuell, kildebelagt
       import av LCA-/velferdstall (egne `EvidenceItem` per `sourceRecordId`) – da lyser miljø-/
       velferdsskårene opp i appen.
+- [x] **Kildegodkjenning runde 3 (repo-eier-beslutning 2026-06-15):** fire kilder hevet til
+      `approved + full`, dimensjons-avgrenset, med review-dokumenter. (a) Helsedirektoratet/
+      Miljødirektoratet «Gode valg for klima og miljø» (`environment`, NLOD); (b) **Mattilsynet – åpne
+      data + dyrevelferd** (`animal_welfare`, NLOD) – den gamle frittstående «Mattilsynet – Dyrevelferd»-
+      oppføringen er slått sammen inn i `src-mattilsynet-opendata`; (c) **Kassalapp** (`price`) hevet fra
+      `restricted` til `full`; (d) **GBD/IHME Dietary Risk Exposure Estimates 1990–2021**
+      (`scoring_methodology`) fra `restricted`/`reference_only` til `full`. Kassalapp og GBD/IHME har
+      IKKE-kommersielle lisenser: `full` gjelder fordi repo-eier behandler prosjektet som
+      ikke-kommersielt og MÅ revurderes før en evt. kommersialisering (PhyFoodComp forblir `restricted`).
+      Ingen live henting i v1. Gjenstår: manuell, kildebelagt import per dimensjon.
 - [x] **Pensjonert placeholder-/heuristikk-stakken i scoring:** fjernet `scoreRecipe`,
       `environment/welfare/ethics`-placeholderne, `health@0.2.0`, `health-recipe@0.2.1`,
       `makeExampleScore` og `EXAMPLE_COMPUTED_AT` (død kode etter web-migreringen). Dokumentasjonen
