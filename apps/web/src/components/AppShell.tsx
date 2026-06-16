@@ -118,15 +118,76 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
   );
 }
 
+/**
+ * Én desktop-nedtrekksknapp. Avdekkes ved hover (mus), Enter (tastatur) og trykk (touch);
+ * lukkes når man velger en underside, forlater gruppa med musa, trykker Esc, eller flytter fokus
+ * ut. Synligheten styres KUN av `open` (klassen `is-open`) – ingen CSS-hover som kan henge etter et
+ * klikk. Alle gruppene rendres gjennom denne komponenten, så de oppfører seg likt (og nye grupper
+ * arver oppførselen automatisk).
+ */
+function DesktopNavGroup({
+  item,
+  pathname,
+  open,
+  onOpen,
+  onClose,
+}: {
+  item: NavGroup;
+  pathname: string;
+  open: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <div
+      className="emd-navgroup"
+      onMouseEnter={onOpen}
+      onMouseLeave={onClose}
+      onBlur={(event) => {
+        // Lukk når fokus forlater hele gruppa (tastatur: tab ut av menyen).
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onClose();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onClose();
+      }}
+    >
+      <button
+        type="button"
+        className="emd-navtrigger"
+        data-active={item.match(pathname)}
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => (open ? onClose() : onOpen())}
+      >
+        <Icon name={item.icon} size={15} />
+        <span className="emd-nav__label">{item.label}</span>
+        <Icon name="chevronDown" size={13} />
+      </button>
+      <div className={`emd-navmenu${open ? " is-open" : ""}`} role="menu">
+        {item.items.map((leaf) => (
+          <Link
+            key={leaf.href}
+            href={leaf.href}
+            role="menuitem"
+            data-active={leafActive(pathname, leaf.href)}
+            onClick={onClose}
+          >
+            {leaf.label}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
-  // Mobil-oppsprett (gruppe-etikett) styres med JS (trykk). Desktop-nedtrekket avdekkes med CSS
-  // (hover/fokus); `dismissed` lukker det umiddelbart når man velger en underside, helt til musa
-  // forlater gruppa (da kan hover åpne det igjen).
+  // ÉN åpen gruppe (etikett) for hele navet. Både desktop-nedtrekket og mobil-oppsprett styres av
+  // denne ene tilstanden, så alle dropdown-knapper oppfører seg likt: de avdekkes ved hover/trykk og
+  // lukkes deterministisk når man velger en underside (ingen CSS-hover som «henger» etterpå).
   const [openGroup, setOpenGroup] = useState<string | null>(null);
-  const [dismissed, setDismissed] = useState<string | null>(null);
 
-  // Lukk mobil-oppsprett ved navigasjon.
+  // Lukk åpen gruppe ved navigasjon (gjelder begge layout).
   useEffect(() => {
     setOpenGroup(null);
   }, [pathname]);
@@ -169,39 +230,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <span className="emd-nav__label">{item.label}</span>
                 </Link>
               ) : (
-                <div
+                <DesktopNavGroup
                   key={item.label}
-                  className="emd-navgroup"
-                  onMouseLeave={() => setDismissed(null)}
-                >
-                  <button
-                    type="button"
-                    className="emd-navtrigger"
-                    data-active={item.match(pathname)}
-                    aria-haspopup="true"
-                    onFocus={() => setDismissed(null)}
-                  >
-                    <Icon name={item.icon} size={15} />
-                    <span className="emd-nav__label">{item.label}</span>
-                    <Icon name="chevronDown" size={13} />
-                  </button>
-                  <div
-                    className={`emd-navmenu${dismissed === item.label ? " is-dismissed" : ""}`}
-                    role="menu"
-                  >
-                    {item.items.map((leaf) => (
-                      <Link
-                        key={leaf.href}
-                        href={leaf.href}
-                        role="menuitem"
-                        data-active={leafActive(pathname, leaf.href)}
-                        onClick={() => setDismissed(item.label)}
-                      >
-                        {leaf.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
+                  item={item}
+                  pathname={pathname}
+                  open={openGroup === item.label}
+                  onOpen={() => setOpenGroup(item.label)}
+                  onClose={() => setOpenGroup(null)}
+                />
               ),
             )}
           </nav>
