@@ -913,19 +913,12 @@ a.em-srctag:hover {
     padding: 9px 11px;
   }
 }
-/* usynlig bro over gapet, så hover ikke faller når musa går fra knapp til meny */
-.emd-navgroup::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  height: 8px;
-}
+/* Menyen åpnes/lukkes via JS (is-open) – hover/fokus setter is-open i React, og et klikk på en
+   underside lukker den umiddelbart. Midtstilt horisontalt under knappen, flush mot knappen. */
 .emd-navmenu {
   position: absolute;
-  top: calc(100% + 7px);
-  left: 0;
+  top: 100%;
+  left: 50%;
   min-width: 210px;
   background: var(--em-surface);
   border: 1px solid var(--em-line);
@@ -937,18 +930,17 @@ a.em-srctag:hover {
   gap: 2px;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-4px);
+  transform: translateX(-50%) translateY(-4px);
   transition:
     opacity 0.12s ease,
     transform 0.12s ease,
     visibility 0.12s;
   z-index: 50;
 }
-.emd-navgroup:hover .emd-navmenu,
-.emd-navgroup:focus-within .emd-navmenu {
+.emd-navmenu.is-open {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+  transform: translateX(-50%) translateY(0);
 }
 .emd-navmenu a {
   display: block;

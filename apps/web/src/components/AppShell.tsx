@@ -34,8 +34,7 @@ const NAV: NavItem[] = [
   { kind: "link", href: "/", label: "Forside", icon: "home", match: (p) => p === "/" },
   {
     kind: "group",
-    label: "Oppskrifter og ingredienser",
-    mobileLabel: "Utforsk",
+    label: "Utforsk",
     icon: "search",
     match: (p) => p.startsWith("/oppskrifter") || p.startsWith("/ingredienser"),
     items: [
@@ -167,24 +166,40 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <span className="emd-nav__label">{item.label}</span>
                 </Link>
               ) : (
-                <div key={item.label} className="emd-navgroup">
+                <div
+                  key={item.label}
+                  className="emd-navgroup"
+                  onMouseEnter={() => setOpenGroup(item.label)}
+                  onMouseLeave={() => setOpenGroup(null)}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                      setOpenGroup(null);
+                    }
+                  }}
+                >
                   <button
                     type="button"
                     className="emd-navtrigger"
                     data-active={item.match(pathname)}
                     aria-haspopup="true"
+                    aria-expanded={openGroup === item.label}
+                    onClick={() => setOpenGroup(openGroup === item.label ? null : item.label)}
                   >
                     <Icon name={item.icon} size={15} />
                     <span className="emd-nav__label">{item.label}</span>
                     <Icon name="chevronDown" size={13} />
                   </button>
-                  <div className="emd-navmenu" role="menu">
+                  <div
+                    className={`emd-navmenu${openGroup === item.label ? " is-open" : ""}`}
+                    role="menu"
+                  >
                     {item.items.map((leaf) => (
                       <Link
                         key={leaf.href}
                         href={leaf.href}
                         role="menuitem"
                         data-active={leafActive(pathname, leaf.href)}
+                        onClick={() => setOpenGroup(null)}
                       >
                         {leaf.label}
                       </Link>
@@ -226,6 +241,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href={leaf.href}
                 role="menuitem"
                 data-active={leafActive(pathname, leaf.href)}
+                onClick={() => setOpenGroup(null)}
               >
                 {leaf.label}
               </Link>

@@ -74,6 +74,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function conversionsFor(ingredient: Ingredient): [string, string][] {
   const rows: [string, string][] = [];
   if (ingredient.densityGramPerMl) {
+    rows.push(["Tetthet", `${String(ingredient.densityGramPerMl).replace(".", ",")} g/ml`]);
     rows.push(["1 ts (5 ml)", `${fmtQty(5 * ingredient.densityGramPerMl)} g`]);
     rows.push(["1 ss (15 ml)", `${fmtQty(15 * ingredient.densityGramPerMl)} g`]);
     rows.push(["1 dl (100 ml)", `${fmtQty(100 * ingredient.densityGramPerMl)} g`]);
@@ -321,20 +322,20 @@ export default async function IngredientDetailPage({
                   </div>
                 ))}
               </div>
-              {shownMassProvenance?.publishable ? (
-                <CaveatBox icon="sourced">
-                  {ingredient.densityGramPerMl
-                    ? `Tetthet ${String(ingredient.densityGramPerMl).replace(".", ",")} g/ml`
-                    : "Standardvekt per stk"}{" "}
-                  brukes til omregning. Kildebelagt fra {shownMassProvenance.sourceTitle}.
-                </CaveatBox>
+              {shownMassProvenance?.publishable && shownMassProvenance.sourceId ? (
+                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 4 }}>
+                  <SourceTag
+                    source={{
+                      id: shownMassProvenance.sourceId,
+                      title: shownMassProvenance.sourceTitle,
+                      approvalStatus: "approved",
+                    }}
+                  />
+                </div>
               ) : (
-                <CaveatBox icon="info">
-                  {ingredient.densityGramPerMl
-                    ? `Tetthet ${String(ingredient.densityGramPerMl).replace(".", ",")} g/ml`
-                    : "Standardvekt per stk"}{" "}
-                  brukes til omregning, men mangler en egen kilde ennå.
-                </CaveatBox>
+                <p className="em-faint" style={{ fontSize: 11.5, marginTop: 4 }}>
+                  Tallene brukes til omregning, men mangler en egen kilde ennå.
+                </p>
               )}
             </Section>
           ) : null}
