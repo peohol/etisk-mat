@@ -1,0 +1,19 @@
+{
+  "id": "3befbdbc-9fec-4d24-99c1-12bbe224f346",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Guacamole_I",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:guacamole_i",
+  "recipeId": "recipe-guacamole",
+  "sourceTitle": "Cookbook:Guacamole I",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1781608034973-1",
+    "run-1781608188637-1",
+    "run-1781608213812-1",
+    "run-1781608368490-1"
+  ],
+  "lastError": "PARKERT (ufullstendige ingredienser): Avokado mangler masse, miljø; pico de gallo mangler ernæring, miljø; Lime mangler masse; Jalapeño mangler miljø; Jalapeño mangler miljø. Fyll dataene (acquire-gaps / kurater) og kjør på nytt.",
+  "discoveredAt": "2026-06-16T11:06:17.296Z",
+  "statusChangedAt": "2026-06-16T11:12:56.337Z"
+}

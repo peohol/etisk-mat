@@ -100,5 +100,11 @@
     "product": "Root Vegetables",
     "label": "kålrot (Root Vegetables)",
     "rationale": "Auto-mappet til P&N-kategori «Root Vegetables» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-lime",
+    "product": "Citrus Fruit",
+    "label": "lime (Citrus Fruit)",
+    "rationale": "Auto-mappet til P&N-kategori «Citrus Fruit» (globalt snitt). Grov kategori – bør reviewes."
   }
 ]

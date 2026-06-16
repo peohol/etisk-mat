@@ -8,5 +8,10 @@
     "ingredientId": "ing-mvt-kalrot",
     "risk": "low",
     "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-lime",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
   }
 ]

@@ -30,5 +30,45 @@
     "canonicalName": "Kålrot",
     "category": "grønnsak",
     "rationale": "Auto-hentet fra Matvaretabellen («Kålrot, kålrabi, norsk, rå», matvarekode 06.041). Kategori satt til grønnsak ved review (rotgrønnsak; auto-utledningen ga «annet» for matvaregruppe 06)."
+  },
+  {
+    "foodId": "06.524",
+    "ingredientId": "ing-mvt-avokado",
+    "slug": "avokado",
+    "canonicalName": "Avokado",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Avokado, rå», matvarekode 06.524). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.603",
+    "ingredientId": "ing-mvt-lime",
+    "slug": "lime",
+    "canonicalName": "Lime",
+    "category": "frukt",
+    "rationale": "Auto-hentet fra Matvaretabellen («Lime, rå», matvarekode 06.603). Kategori avledet av P&N-produktkategori – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.125",
+    "ingredientId": "ing-mvt-jalape-o",
+    "slug": "jalape-o",
+    "canonicalName": "Jalapeño",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Jalapeño, rå», matvarekode 06.125). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.121",
+    "ingredientId": "ing-mvt-koriander",
+    "slug": "koriander",
+    "canonicalName": "Koriander",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Koriander, rå», matvarekode 06.121). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "12.119",
+    "ingredientId": "ing-mvt-rodvinseddik",
+    "slug": "rodvinseddik",
+    "canonicalName": "Rødvinseddik",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Rødvinseddik», matvarekode 12.119). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

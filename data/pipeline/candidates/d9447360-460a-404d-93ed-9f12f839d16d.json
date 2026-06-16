@@ -1,0 +1,19 @@
+{
+  "id": "d9447360-460a-404d-93ed-9f12f839d16d",
+  "status": "blocked_on_ingredients",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Basic_Vinaigrette",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:basic_vinaigrette",
+  "recipeId": "recipe-enkel-vinaigrette",
+  "sourceTitle": "Cookbook:Basic Vinaigrette",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1781608040669-1",
+    "run-1781608190393-1",
+    "run-1781608237373-1",
+    "run-1781608467404-1"
+  ],
+  "lastError": "PARKERT (ufullstendige ingredienser): Rødvinseddik mangler miljø; dijonsennep mangler ernæring, miljø. Fyll dataene (acquire-gaps / kurater) og kjør på nytt.",
+  "discoveredAt": "2026-06-16T11:06:26.744Z",
+  "statusChangedAt": "2026-06-16T11:14:29.280Z"
+}

@@ -1,0 +1,74 @@
+{
+  "id": "recipe-enkel-vinaigrette",
+  "title": "Enkel vinaigrette",
+  "slug": "enkel-vinaigrette",
+  "description": "Enkel salatdressing av eddik, olje og sennep.",
+  "servings": 4,
+  "totalTimeMinutes": 5,
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-rodvinseddik",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "displayQuantity": 6,
+      "displayUnit": "ss",
+      "canonicalQuantity": 90,
+      "canonicalUnit": "ml",
+      "note": "ekstra virgin",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-dijonsennep",
+      "displayQuantity": 2,
+      "displayUnit": "ts",
+      "canonicalQuantity": 10,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter behov",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter behov",
+      "optional": false
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [],
+  "cookingSteps": [],
+  "steps": [
+    "Visp sammen eddik og sennep.",
+    "Tilsett oljen i en tynn stråle mens du visper hele tiden.",
+    "Smak til og juster med salt og pepper etter ønske.",
+    "Vend dressingen sammen med salatblader og server."
+  ],
+  "source": {
+    "id": "srcmeta-enkel-vinaigrette",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Basic Vinaigrette",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Basic_Vinaigrette",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2026-06-16T11:06:26.744Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-06-16T11:09:50.392Z",
+  "updatedAt": "2026-06-16T11:14:27.404Z"
+}

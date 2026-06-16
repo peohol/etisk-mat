@@ -1,0 +1,42 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-rodvinseddik",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-rodvinseddik",
+      "mergeConfidence": 0.93,
+      "mergeReason": "«red wine vinegar» er rødvinseddik; entydig match mot kanonisk rødvinseddik."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.95,
+      "mergeReason": "«extra-virgin olive oil» er olivenolje; entydig match."
+    },
+    {
+      "recipeIngredientId": "ing-dijonsennep",
+      "decision": "create_new",
+      "proposedNameNb": "dijonsennep",
+      "categories": ["krydder_urter"],
+      "aliasesToAdd": ["dijon mustard", "sennep"],
+      "mergeConfidence": 0.6,
+      "mergeReason": "Dijonsennep er en bearbeidet sennepsvariant og finnes ikke i korpuset. Opprettes som egen kanonisk ingrediens; bør ikke slås sammen med en uspesifikk råvare.",
+      "reviewFlags": ["bearbeidet produkt uten råvaredekning"]
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.97,
+      "mergeReason": "«salt» matcher kanonisk salt entydig."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "«pepper» matcher kanonisk pepper entydig."
+    }
+  ]
+}

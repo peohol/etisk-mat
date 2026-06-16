@@ -22,6 +22,7 @@
       "235": "Mattilsynet. Analyseprosjekt 2024. Næringsstoff- og tungmetallanalyser i grønnsaker. Publisert rapport (2024): \"Analyser av næringsstoffer i norske og importerte grønnsaker\". https://mattilsynet-xp7prod.enonic.cloud/_/attachment/inline/94a783e7-5eda-4c92-9452-c3a7b4b6a466:833bd863d5ac2692557c90ebad14348c5a663440/Analyser%20av%20n%C3%A6ringsstoffer,%20tungmetaller,%20PFAS,%20nitrat%20og%20nitritt%20i%20gr%C3%B8nnsaker%20.pdf",
       "237": "Mattilsynet. Analyseprosjekt 2025. Næringsstoff- og tungmetallanalyser i norske og importerte grønnsaker. Publisert rapport (2025): \"Analyser av næringsstoffer, tungmetaller, PFAS, nitrat og nitritt i grønnsaker\". https://mattilsynet-xp7prod.enonic.cloud/_/attachment/inline/b1013736-f8c4-45b8-b84d-e6751ab85afb:ee0f97efd3bfcccfe3397e6c874236c72344b095/Analyser%20av%20n%C3%A6ringsstoffer,%20tungmetaller,%20PFAS,%20nitrat%20og%20nitritt%20i%20gr%C3%B8nnsaker.pdf",
       "602": "Pearson, M., Engman, J., Rundberg, B., von Malmborg, A., Wretling, S., Öhrvik V. Grönsaker och rotfrukter – analys av näringsämnen [Rapport 10-2013]. Livsmedelsverket, Uppsala, 2013. Nettversjon, http://www.livsmedelsverket.se/globalassets/rapporter/2013/2013_livsmedelsverket_10_gronsaker_och_rotfrukter_analys_av_naringsamnen.pdf",
+      "610": "Public Health England. Nutrient analysis of fresh and processed fruit and vegetables with respect to fibre. Analytical report. Public Health England, London, 2017. Nettversjon, https://www.gov.uk/government/uploads/system/uploads/attachment_data/file/603483/fruit_and_vegetable_survey_2015_analytical_report.pdf",
       "616": "Jacobsen, J., Danielsen, M., Langwagen, M., Poulsen, A., Trolle, E. Næringsstofindhold i bælgfrukter. DTU Fødevareinstitutet, 2023. Nettversjon, https://www.food.dtu.dk/-/media/institutter/foedevareinstituttet/publikationer/pub-2023/naeringsstofindhold-i-baelgfrugter_070823.pdf",
       "114a": "Data levert av industrien til Matvaretabellen 2021, uspesifisert grunnlag/kontrollert verdi.",
       "400c": "Livsmedelsverket. Livsmedelsdatabas, versjon 2013.01.10. ",
@@ -2019,6 +2020,397 @@
           "portionName": "stk",
           "portionUnit": "stk",
           "quantity": 830,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-16T11:11:02.031Z",
+      "snapshotHash": "sha256:eadee324b4608cd81dadca1fd6d4734bac7a0b1e097eb96242717656bd2bd3fe",
+      "raw": {
+        "foodId": "06.524",
+        "foodName": "Avokado, rå",
+        "foodGroupId": "6.2",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 787,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 191,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "400d",
+            "quantity": 19.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "610",
+            "quantity": 3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 0.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "400d",
+            "quantity": 3.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 0.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "610",
+            "quantity": 1.8,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "stk (liten)",
+          "portionUnit": "stk",
+          "quantity": 130,
+          "unit": "g"
+        },
+        {
+          "portionName": "stk (stor)",
+          "portionUnit": "stk",
+          "quantity": 220,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-16T11:11:02.548Z",
+      "snapshotHash": "sha256:c1671349d8d8c7841306a10ad10d2e48b57ae89773b7d850af3cdec2cd3275e0",
+      "raw": {
+        "foodId": "06.603",
+        "foodName": "Lime, rå",
+        "foodGroupId": "13.2",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 71,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 17,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "460e",
+            "quantity": 0.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "460e",
+            "quantity": 3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 1.7,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "460e",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 1.7,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "460e",
+            "quantity": 0.7,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "stk",
+          "portionUnit": "stk",
+          "quantity": 65,
+          "unit": "g"
+        },
+        {
+          "portionName": "skive",
+          "portionUnit": "stk",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "portionName": "båt",
+          "portionUnit": "stk",
+          "quantity": 10,
+          "unit": "g"
+        },
+        {
+          "portionName": "stk",
+          "portionUnit": "stk",
+          "quantity": 17,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-16T11:11:02.930Z",
+      "snapshotHash": "sha256:1ab1bd948db1507b6aebe37e9b9d1f75ce51537c269e3c461d5a53efe68887cb",
+      "raw": {
+        "foodId": "06.125",
+        "foodName": "Jalapeño, rå",
+        "foodGroupId": "6.2",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 121,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 29,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "460e",
+            "quantity": 0.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "460e",
+            "quantity": 3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 4.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "460e",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 4.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "460e",
+            "quantity": 0.9,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "stk",
+          "portionUnit": "stk",
+          "quantity": 14,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-16T11:11:03.261Z",
+      "snapshotHash": "sha256:9ea42cda484afc58a17d8172b17126ed3ebf41aa10b5b0980c25eb85d832b097",
+      "raw": {
+        "foodId": "06.121",
+        "foodName": "Koriander, rå",
+        "foodGroupId": "16",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 98,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 24,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "460f",
+            "quantity": 0.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "460f",
+            "quantity": 3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 1.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "460f",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 0.9,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "460f",
+            "quantity": 2.1,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-16T11:11:23.922Z",
+      "snapshotHash": "sha256:3c6480c6ded0e33abab9ba44a63a98e1a3b2a850ebb25f650fdef88bb220cc3d",
+      "raw": {
+        "foodId": "12.119",
+        "foodName": "Rødvinseddik",
+        "foodGroupId": "10.7",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 0,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 0,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "430c",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "MI0208",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI0512",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "430c",
+            "quantity": 0,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 11,
+          "unit": "g"
+        },
+        {
+          "portionName": "teskje",
+          "portionUnit": "stk",
+          "quantity": 5,
           "unit": "g"
         }
       ]

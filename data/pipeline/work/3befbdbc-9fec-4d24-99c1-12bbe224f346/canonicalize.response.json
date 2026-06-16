@@ -1,0 +1,72 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-avokado",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-avokado",
+      "mergeConfidence": 0.97,
+      "mergeReason": "«avocados» er avokado; entydig match mot kanonisk avokado."
+    },
+    {
+      "recipeIngredientId": "ing-pico-de-gallo",
+      "decision": "create_new",
+      "proposedNameNb": "pico de gallo",
+      "categories": ["annet"],
+      "mergeConfidence": 0.6,
+      "mergeReason": "Pico de gallo er en sammensatt frisk salsa (tomat, løk, chili, lime, koriander). Finnes ikke som råvare i korpuset og bør ikke slås sammen med en enkeltråvare; opprettes som eget, sammensatt produkt.",
+      "reviewFlags": ["sammensatt produkt uten enkeltråvaredekning"]
+    },
+    {
+      "recipeIngredientId": "ing-lime",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lime",
+      "mergeConfidence": 0.95,
+      "mergeReason": "«lime» matcher kanonisk lime entydig."
+    },
+    {
+      "recipeIngredientId": "ing-jalapeno",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-jalape-o",
+      "aliasesToAdd": ["jalapeño", "jalapeno"],
+      "mergeConfidence": 0.9,
+      "mergeReason": "Begge kildelinjene har jalapeño som primærvalg; matcher kanonisk jalapeño. Alternativene (chiliflak, cayenne, serrano) er valgfrie erstatninger og endrer ikke hovedidentiteten."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.97,
+      "mergeReason": "«salt» matcher kanonisk salt entydig."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.97,
+      "mergeReason": "«olive oil» er olivenolje; entydig match."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.96,
+      "mergeReason": "«minced garlic» er hvitløk; entydig match."
+    },
+    {
+      "recipeIngredientId": "ing-sort-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "aliasesToAdd": ["sort pepper", "svart pepper"],
+      "mergeConfidence": 0.82,
+      "mergeReason": "«ground black pepper» er malt sort pepper; matcher kanonisk pepper (som i praksis er sort pepper). Legger til alias for sort/svart pepper."
+    },
+    {
+      "recipeIngredientId": "ing-koriander",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-koriander",
+      "aliasesToAdd": ["cilantro", "korianderblad"],
+      "mergeConfidence": 0.85,
+      "mergeReason": "«cilantro»/korianderblad slås sammen med koriander (jf. regelens eksempel korianderblad/cilantro)."
+    }
+  ]
+}

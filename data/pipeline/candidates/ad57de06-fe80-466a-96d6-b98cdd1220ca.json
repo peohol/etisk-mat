@@ -1,0 +1,12 @@
+{
+  "id": "ad57de06-fe80-466a-96d6-b98cdd1220ca",
+  "status": "prefiltered",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Hummus",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:hummus",
+  "sourceTitle": "Cookbook:Hummus",
+  "provenanceRunIds": [],
+  "lastError": "Output ble ikke validert; krever gjennomgang.",
+  "discoveredAt": "2026-06-16T11:06:19.320Z",
+  "statusChangedAt": "2026-06-16T11:06:19.328Z"
+}

@@ -1,10 +1,28 @@
 [
   {
+    "ingredientId": "ing-mvt-avokado",
+    "ean": "2000630800009",
+    "productName": "Avokado 300g Økologisk",
+    "store": "Coop",
+    "nokPerKg": 126.33,
+    "currency": "NOK",
+    "sourcePrice": 37.9,
+    "packageWeight": 300,
+    "packageUnit": "g",
+    "weightSource": "name",
+    "basis": "weight",
+    "url": "https://matlevering.coop.no/frukt-og-gront/gronnsaker/avokado-oko-300g-stk",
+    "retrievedAt": "2026-06-16T11:11:02.215Z"
+  },
+  {
     "ingredientId": "ing-mvt-basilikum",
     "ean": "7027620012001",
     "productName": "Basilikum 12cm Stor Potte",
     "store": "Meny",
     "nokPerKg": 86.82,
+    "nokPerKgLow": 86.82,
+    "nokPerKgHigh": 112.08,
+    "bandSampleSize": 2,
     "currency": "NOK",
     "sourcePrice": 36.9,
     "packageWeight": 425,
@@ -12,10 +30,7 @@
     "weightSource": "field",
     "basis": "weight",
     "url": "https://meny.no/Varer/frukt-gront/krydderurter/basilikum/basilikum-7027620012001",
-    "retrievedAt": "2026-06-15T03:39:17.864Z",
-    "nokPerKgLow": 86.82,
-    "nokPerKgHigh": 112.08,
-    "bandSampleSize": 2
+    "retrievedAt": "2026-06-15T03:39:17.864Z"
   },
   {
     "ingredientId": "ing-mvt-gulost",
@@ -23,6 +38,9 @@
     "productName": "Gulost Original Ca1kg Synnøve",
     "store": "KIWI",
     "nokPerKg": 109,
+    "nokPerKgLow": 109,
+    "nokPerKgHigh": 246,
+    "bandSampleSize": 7,
     "currency": "NOK",
     "sourcePrice": 109,
     "packageWeight": 1,
@@ -30,10 +48,7 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://kiwi.no/aktuelt/dagligvarer/#2382663900001",
-    "retrievedAt": "2026-06-15T03:39:22.400Z",
-    "nokPerKgLow": 109,
-    "nokPerKgHigh": 246,
-    "bandSampleSize": 7
+    "retrievedAt": "2026-06-15T03:39:22.400Z"
   },
   {
     "ingredientId": "ing-mvt-gulrot",
@@ -41,6 +56,9 @@
     "productName": "Gulrot 1kg",
     "store": "Coop",
     "nokPerKg": 31.9,
+    "nokPerKgLow": 14.9,
+    "nokPerKgHigh": 36.9,
+    "bandSampleSize": 9,
     "currency": "NOK",
     "sourcePrice": 31.9,
     "packageWeight": 1,
@@ -48,10 +66,7 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://matlevering.coop.no/frukt-og-gront/gronnsaker/gulrot-1kg-pose",
-    "retrievedAt": "2026-06-15T03:39:25.082Z",
-    "nokPerKgLow": 14.9,
-    "nokPerKgHigh": 36.9,
-    "bandSampleSize": 9
+    "retrievedAt": "2026-06-15T03:39:25.082Z"
   },
   {
     "ingredientId": "ing-mvt-hermetiske-tomater",
@@ -59,6 +74,9 @@
     "productName": "Tomater Knuste 400g Mutti",
     "store": "KIWI",
     "nokPerKg": 46,
+    "nokPerKgLow": 46,
+    "nokPerKgHigh": 81.67,
+    "bandSampleSize": 4,
     "currency": "NOK",
     "sourcePrice": 18.4,
     "packageWeight": 400,
@@ -66,10 +84,7 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://kiwi.no/aktuelt/dagligvarer/#80042556",
-    "retrievedAt": "2026-06-15T03:39:27.859Z",
-    "nokPerKgLow": 46,
-    "nokPerKgHigh": 81.67,
-    "bandSampleSize": 4
+    "retrievedAt": "2026-06-15T03:39:27.859Z"
   },
   {
     "ingredientId": "ing-mvt-hvetemel",
@@ -77,6 +92,9 @@
     "productName": "Hvetemel Siktet 1kg Møllerens",
     "store": "KIWI",
     "nokPerKg": 14.9,
+    "nokPerKgLow": 14.9,
+    "nokPerKgHigh": 18.9,
+    "bandSampleSize": 2,
     "currency": "NOK",
     "sourcePrice": 14.9,
     "packageWeight": 1,
@@ -84,10 +102,7 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://kiwi.no/aktuelt/dagligvarer/#7020650113205",
-    "retrievedAt": "2026-06-15T03:39:30.665Z",
-    "nokPerKgLow": 14.9,
-    "nokPerKgHigh": 18.9,
-    "bandSampleSize": 2
+    "retrievedAt": "2026-06-15T03:39:30.665Z"
   },
   {
     "ingredientId": "ing-mvt-hvitlok",
@@ -105,11 +120,29 @@
     "retrievedAt": "2026-06-15T03:39:33.389Z"
   },
   {
+    "ingredientId": "ing-mvt-jalape-o",
+    "ean": "8410076460721",
+    "productName": "Jalapenos 250g Old El Paso",
+    "store": "Joker",
+    "nokPerKg": 127.6,
+    "currency": "NOK",
+    "sourcePrice": 31.9,
+    "packageWeight": 250,
+    "packageUnit": "g",
+    "weightSource": "field",
+    "basis": "weight",
+    "url": "https://joker.no/nettbutikk/varer/middagstilbehor/hermetisk-gront/jalapenos/jalapenos-8410076460721",
+    "retrievedAt": "2026-06-16T11:11:02.935Z"
+  },
+  {
     "ingredientId": "ing-mvt-kalrot",
     "ean": "2000474700008",
     "productName": "Kålrot Kg",
     "store": "SPAR",
     "nokPerKg": 34.9,
+    "nokPerKgLow": 30,
+    "nokPerKgHigh": 34.9,
+    "bandSampleSize": 4,
     "currency": "NOK",
     "sourcePrice": 37.69,
     "packageWeight": 1080,
@@ -117,10 +150,22 @@
     "weightSource": "field",
     "basis": "weight",
     "url": "https://spar.no/nettbutikk/varer/frukt-og-gront/gronnsaker/rotgronnsaker/kalrot/kalrot-2000474700008",
-    "retrievedAt": "2026-06-15T03:39:36.634Z",
-    "nokPerKgLow": 30,
-    "nokPerKgHigh": 34.9,
-    "bandSampleSize": 4
+    "retrievedAt": "2026-06-15T03:39:36.634Z"
+  },
+  {
+    "ingredientId": "ing-mvt-koriander",
+    "ean": "7031540002134",
+    "productName": "Koriander 9cm Potte Gartner",
+    "store": "SPAR",
+    "nokPerKg": 112.08,
+    "currency": "NOK",
+    "sourcePrice": 26.9,
+    "packageWeight": 240,
+    "packageUnit": "g",
+    "weightSource": "field",
+    "basis": "weight",
+    "url": "https://spar.no/nettbutikk/varer/frukt-og-gront/krydderurter/koriander/koriander-7031540002134",
+    "retrievedAt": "2026-06-16T11:11:03.266Z"
   },
   {
     "ingredientId": "ing-mvt-lasagneplater",
@@ -128,6 +173,9 @@
     "productName": "Lasagneplater 500g Eldorado",
     "store": "SPAR",
     "nokPerKg": 65.8,
+    "nokPerKgLow": 47.6,
+    "nokPerKgHigh": 82.8,
+    "bandSampleSize": 6,
     "currency": "NOK",
     "sourcePrice": 32.9,
     "packageWeight": 500,
@@ -135,10 +183,22 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://spar.no/nettbutikk/varer/middag/pasta/lasagneplater/lasagneplater-7035620041624",
-    "retrievedAt": "2026-06-15T03:39:39.593Z",
-    "nokPerKgLow": 47.6,
-    "nokPerKgHigh": 82.8,
-    "bandSampleSize": 6
+    "retrievedAt": "2026-06-15T03:39:39.593Z"
+  },
+  {
+    "ingredientId": "ing-mvt-lime",
+    "ean": "7033330080827",
+    "productName": "Bygglunsj Jordbær&Lime u/Sukker 150g",
+    "store": "Meny",
+    "nokPerKg": 126,
+    "currency": "NOK",
+    "sourcePrice": 18.9,
+    "packageWeight": 150,
+    "packageUnit": "g",
+    "weightSource": "field",
+    "basis": "weight",
+    "url": "https://meny.no/Varer/dessert/smadesserter/bygglunsj-7033330080827",
+    "retrievedAt": "2026-06-16T11:11:02.555Z"
   },
   {
     "ingredientId": "ing-mvt-lok",
@@ -146,6 +206,9 @@
     "productName": "Løk Gul pr Kg First price",
     "store": "SPAR",
     "nokPerKg": 22.88,
+    "nokPerKgLow": 22.88,
+    "nokPerKgHigh": 48.67,
+    "bandSampleSize": 5,
     "currency": "NOK",
     "sourcePrice": 3.66,
     "packageWeight": 160,
@@ -153,10 +216,7 @@
     "weightSource": "field",
     "basis": "weight",
     "url": "https://spar.no/nettbutikk/varer/frukt-og-gront/gronnsaker/lok/lok-gul/lok-gul-2000435800006",
-    "retrievedAt": "2026-06-15T03:39:42.374Z",
-    "nokPerKgLow": 22.88,
-    "nokPerKgHigh": 48.67,
-    "bandSampleSize": 5
+    "retrievedAt": "2026-06-15T03:39:42.374Z"
   },
   {
     "ingredientId": "ing-mvt-melk",
@@ -164,6 +224,9 @@
     "productName": "Lettmelk 0,5% 1l Tine",
     "store": "KIWI",
     "nokPerKg": 17.4,
+    "nokPerKgLow": 17.4,
+    "nokPerKgHigh": 33.9,
+    "bandSampleSize": 10,
     "currency": "NOK",
     "sourcePrice": 17.4,
     "packageWeight": 1,
@@ -171,10 +234,7 @@
     "weightSource": "name",
     "basis": "volume",
     "url": "https://kiwi.no/aktuelt/dagligvarer/#7038010001918",
-    "retrievedAt": "2026-06-15T03:39:45.275Z",
-    "nokPerKgLow": 17.4,
-    "nokPerKgHigh": 33.9,
-    "bandSampleSize": 10
+    "retrievedAt": "2026-06-15T03:39:45.275Z"
   },
   {
     "ingredientId": "ing-mvt-muskatnott",
@@ -182,6 +242,9 @@
     "productName": "Muskatnøtt Malt 12g Pos Hindu",
     "store": "KIWI",
     "nokPerKg": 775,
+    "nokPerKgLow": 521.08,
+    "nokPerKgHigh": 1242.86,
+    "bandSampleSize": 6,
     "currency": "NOK",
     "sourcePrice": 9.3,
     "packageWeight": 12,
@@ -189,10 +252,7 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://kiwi.no/aktuelt/dagligvarer/#7045010001220",
-    "retrievedAt": "2026-06-15T03:39:48.177Z",
-    "nokPerKgLow": 521.08,
-    "nokPerKgHigh": 1242.86,
-    "bandSampleSize": 6
+    "retrievedAt": "2026-06-15T03:39:48.177Z"
   },
   {
     "ingredientId": "ing-mvt-olivenolje",
@@ -200,6 +260,9 @@
     "productName": "Olivenolje 1l First Price",
     "store": "KIWI",
     "nokPerKg": 72.11,
+    "nokPerKgLow": 72.11,
+    "nokPerKgHigh": 143.33,
+    "bandSampleSize": 3,
     "currency": "NOK",
     "sourcePrice": 64.9,
     "packageWeight": 1,
@@ -207,10 +270,7 @@
     "weightSource": "name",
     "basis": "volume",
     "url": "https://kiwi.no/aktuelt/dagligvarer/#7311041019801",
-    "retrievedAt": "2026-06-15T03:39:50.975Z",
-    "nokPerKgLow": 72.11,
-    "nokPerKgHigh": 143.33,
-    "bandSampleSize": 3
+    "retrievedAt": "2026-06-15T03:39:50.975Z"
   },
   {
     "ingredientId": "ing-mvt-parmesan",
@@ -218,6 +278,9 @@
     "productName": "Parmigiano Reggiano Revet Fersk Parmesan DOP 60g",
     "store": "Coop",
     "nokPerKg": 498.33,
+    "nokPerKgLow": 498.33,
+    "nokPerKgHigh": 715,
+    "bandSampleSize": 2,
     "currency": "NOK",
     "sourcePrice": 29.9,
     "packageWeight": 60,
@@ -225,10 +288,7 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://matlevering.coop.no/meieriprodukter/ost/revet-ost/parmareggio-parmigiano-dop-60g",
-    "retrievedAt": "2026-06-15T03:39:54.063Z",
-    "nokPerKgLow": 498.33,
-    "nokPerKgHigh": 715,
-    "bandSampleSize": 2
+    "retrievedAt": "2026-06-15T03:39:54.063Z"
   },
   {
     "ingredientId": "ing-mvt-pastinakk",
@@ -236,6 +296,9 @@
     "productName": "Pastinakk Kg",
     "store": "SPAR",
     "nokPerKg": 109,
+    "nokPerKgLow": 67.3,
+    "nokPerKgHigh": 164.5,
+    "bandSampleSize": 5,
     "currency": "NOK",
     "sourcePrice": 30.52,
     "packageWeight": 280,
@@ -243,10 +306,7 @@
     "weightSource": "field",
     "basis": "weight",
     "url": "https://spar.no/nettbutikk/varer/frukt-og-gront/gronnsaker/rotgronnsaker/pastinakk/pastinakk-2000436300000",
-    "retrievedAt": "2026-06-15T03:39:56.850Z",
-    "nokPerKgLow": 67.3,
-    "nokPerKgHigh": 164.5,
-    "bandSampleSize": 5
+    "retrievedAt": "2026-06-15T03:39:56.850Z"
   },
   {
     "ingredientId": "ing-mvt-pepper",
@@ -254,6 +314,9 @@
     "productName": "Pepper Sort Malt 13g Pos Hindu",
     "store": "KIWI",
     "nokPerKg": 453.85,
+    "nokPerKgLow": 453.85,
+    "nokPerKgHigh": 780.43,
+    "bandSampleSize": 2,
     "currency": "NOK",
     "sourcePrice": 5.9,
     "packageWeight": 13,
@@ -261,10 +324,7 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://kiwi.no/aktuelt/dagligvarer/#7045010001282",
-    "retrievedAt": "2026-06-15T03:39:59.567Z",
-    "nokPerKgLow": 453.85,
-    "nokPerKgHigh": 780.43,
-    "bandSampleSize": 2
+    "retrievedAt": "2026-06-15T03:39:59.567Z"
   },
   {
     "ingredientId": "ing-mvt-plantebasert-middagsdeig",
@@ -272,6 +332,9 @@
     "productName": "Flowfood Mince 400g",
     "store": "Coop",
     "nokPerKg": 139.75,
+    "nokPerKgLow": 139.75,
+    "nokPerKgHigh": 315.2,
+    "bandSampleSize": 2,
     "currency": "NOK",
     "sourcePrice": 55.9,
     "packageWeight": 400,
@@ -279,10 +342,7 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://matlevering.coop.no/vegetar/flowfood-mince-400g",
-    "retrievedAt": "2026-06-15T03:40:04.604Z",
-    "nokPerKgLow": 139.75,
-    "nokPerKgHigh": 315.2,
-    "bandSampleSize": 2
+    "retrievedAt": "2026-06-15T03:40:04.604Z"
   },
   {
     "ingredientId": "ing-mvt-potet",
@@ -290,6 +350,9 @@
     "productName": "Folvapotet 2kg Norsk",
     "store": "Coop",
     "nokPerKg": 21.45,
+    "nokPerKgLow": 16.45,
+    "nokPerKgHigh": 35.2,
+    "bandSampleSize": 9,
     "currency": "NOK",
     "sourcePrice": 42.9,
     "packageWeight": 2,
@@ -297,10 +360,7 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://matlevering.coop.no/frukt-og-gront/poteter/potet-2kg-folva-no",
-    "retrievedAt": "2026-06-15T03:40:07.854Z",
-    "nokPerKgLow": 16.45,
-    "nokPerKgHigh": 35.2,
-    "bandSampleSize": 9
+    "retrievedAt": "2026-06-15T03:40:07.854Z"
   },
   {
     "ingredientId": "ing-mvt-rapsolje",
@@ -308,6 +368,9 @@
     "productName": "Rapsolje 1l Eldorado",
     "store": "Meny",
     "nokPerKg": 39.89,
+    "nokPerKgLow": 39.89,
+    "nokPerKgHigh": 44.33,
+    "bandSampleSize": 3,
     "currency": "NOK",
     "sourcePrice": 35.9,
     "packageWeight": 1000,
@@ -315,10 +378,7 @@
     "weightSource": "field",
     "basis": "volume",
     "url": "https://meny.no/Varer/middagstilbehor/matoljer/rapsolje/rapsolje-7035620048883",
-    "retrievedAt": "2026-06-15T03:40:10.696Z",
-    "nokPerKgLow": 39.89,
-    "nokPerKgHigh": 44.33,
-    "bandSampleSize": 3
+    "retrievedAt": "2026-06-15T03:40:10.696Z"
   },
   {
     "ingredientId": "ing-mvt-rode-linser",
@@ -326,6 +386,9 @@
     "productName": "Hasat Røde Linser 1kg",
     "store": "Coop",
     "nokPerKg": 27.5,
+    "nokPerKgLow": 27.5,
+    "nokPerKgHigh": 45.44,
+    "bandSampleSize": 5,
     "currency": "NOK",
     "sourcePrice": 27.5,
     "packageWeight": 1,
@@ -333,10 +396,7 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://matlevering.coop.no/frukt-og-gront/hermetiske-gronnsaker/hasat-rode-linser-1kg",
-    "retrievedAt": "2026-06-15T03:40:13.417Z",
-    "nokPerKgLow": 27.5,
-    "nokPerKgHigh": 45.44,
-    "bandSampleSize": 5
+    "retrievedAt": "2026-06-15T03:40:13.417Z"
   },
   {
     "ingredientId": "ing-mvt-salt",
@@ -344,6 +404,9 @@
     "productName": "Salt Fint m/Jod 1kg Jozo",
     "store": "KIWI",
     "nokPerKg": 7.9,
+    "nokPerKgLow": 7.9,
+    "nokPerKgHigh": 18.9,
+    "bandSampleSize": 6,
     "currency": "NOK",
     "sourcePrice": 7.9,
     "packageWeight": 1,
@@ -351,10 +414,7 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://kiwi.no/aktuelt/dagligvarer/#5701027004198",
-    "retrievedAt": "2026-06-15T03:40:16.062Z",
-    "nokPerKgLow": 7.9,
-    "nokPerKgHigh": 18.9,
-    "bandSampleSize": 6
+    "retrievedAt": "2026-06-15T03:40:16.062Z"
   },
   {
     "ingredientId": "ing-mvt-smor",
@@ -362,6 +422,9 @@
     "productName": "Meierismør 500g Tine",
     "store": "KIWI",
     "nokPerKg": 94.4,
+    "nokPerKgLow": 94.4,
+    "nokPerKgHigh": 179.6,
+    "bandSampleSize": 9,
     "currency": "NOK",
     "sourcePrice": 47.2,
     "packageWeight": 500,
@@ -369,10 +432,7 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://kiwi.no/aktuelt/dagligvarer/#7038010010187",
-    "retrievedAt": "2026-06-15T03:40:18.821Z",
-    "nokPerKgLow": 94.4,
-    "nokPerKgHigh": 179.6,
-    "bandSampleSize": 9
+    "retrievedAt": "2026-06-15T03:40:18.821Z"
   },
   {
     "ingredientId": "ing-mvt-tomatpure",
@@ -380,6 +440,9 @@
     "productName": "Coop Tomatpure 140g",
     "store": "Coop",
     "nokPerKg": 46.43,
+    "nokPerKgLow": 46.43,
+    "nokPerKgHigh": 114.5,
+    "bandSampleSize": 5,
     "currency": "NOK",
     "sourcePrice": 6.5,
     "packageWeight": 140,
@@ -387,9 +450,6 @@
     "weightSource": "name",
     "basis": "weight",
     "url": "https://matlevering.coop.no/frukt-og-gront/hermetiske-gronnsaker/coop-tomatpure-140g",
-    "retrievedAt": "2026-06-15T03:40:21.614Z",
-    "nokPerKgLow": 46.43,
-    "nokPerKgHigh": 114.5,
-    "bandSampleSize": 5
+    "retrievedAt": "2026-06-15T03:40:21.614Z"
   }
 ]

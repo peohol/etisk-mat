@@ -1,0 +1,48 @@
+{
+  "id": "recipe-enkel-vinaigrette",
+  "title": "Enkel vinaigrette",
+  "slug": "enkel-vinaigrette",
+  "description": "Enkel salatdressing av eddik, olje og sennep.",
+  "servings": 4,
+  "totalTimeMinutes": 5,
+  "ingredients": [
+    {
+      "ingredientId": "ing-rodvinseddik",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml"
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 6,
+      "displayUnit": "ss",
+      "canonicalQuantity": 90,
+      "canonicalUnit": "ml",
+      "note": "ekstra virgin"
+    },
+    {
+      "ingredientId": "ing-dijonsennep",
+      "displayQuantity": 2,
+      "displayUnit": "ts",
+      "canonicalQuantity": 10,
+      "canonicalUnit": "ml"
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter behov"
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "unspecifiedQuantity": true,
+      "note": "etter behov"
+    }
+  ],
+  "steps": [
+    "Visp sammen eddik og sennep.",
+    "Tilsett oljen i en tynn stråle mens du visper hele tiden.",
+    "Smak til og juster med salt og pepper etter ønske.",
+    "Vend dressingen sammen med salatblader og server."
+  ]
+}

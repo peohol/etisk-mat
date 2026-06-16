@@ -1,0 +1,12 @@
+{
+  "id": "0d285916-c7b2-46fa-8346-5fe608745887",
+  "status": "prefiltered",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Pancake",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:pancake",
+  "sourceTitle": "Cookbook:Pancake",
+  "provenanceRunIds": [],
+  "lastError": "Output ble ikke validert; krever gjennomgang.",
+  "discoveredAt": "2026-06-16T11:06:28.550Z",
+  "statusChangedAt": "2026-06-16T11:06:28.560Z"
+}
