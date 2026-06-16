@@ -7,6 +7,7 @@ import { handleApplyReviews } from "../pipeline/applyReviewsCli";
 import { handleApplyRecipeReviews } from "../pipeline/applyRecipeReviewsCli";
 import { handleReassess } from "../pipeline/reassessCli";
 import { handleAcquireGaps } from "../pipeline/acquireGapsCli";
+import { handleFillIn } from "../pipeline/fillInCli";
 
 /**
  * Pipeline-CLI (ADR 0053): Routine-kjørbar oppskriftsimport uten API-nøkkel.
@@ -19,6 +20,7 @@ import { handleAcquireGaps } from "../pipeline/acquireGapsCli";
  *   pnpm pipeline apply-reviews [--dry-run]   (realiser admins ingrediens-review-beslutninger fra Supabase)
  *   pnpm pipeline apply-recipe-reviews [--dry-run]   (publiser/forkast oppskrifter admin har vurdert, ADR 0082)
  *   pnpm pipeline reassess [--dry-run]        (re-innta publiserte oppskrifter med utdaterte skårer)
+ *   pnpm pipeline fill-in [--list | --candidate <id> [--apply]]   (admin fyller masse på tilbakeholdte oppskrifter, ADR 0095)
  *   pnpm pipeline status
  *
  * Datakatalogen er data/pipeline/ i repo-roten (overstyr med PIPELINE_DATA_DIR).
@@ -129,13 +131,24 @@ async function main(): Promise<number> {
     return result.ok ? 0 : 1;
   }
 
+  if (command === "fill-in") {
+    const candidate = arg("candidate");
+    const result = await handleFillIn(baseDir, {
+      list: process.argv.includes("--list"),
+      apply: process.argv.includes("--apply"),
+      ...(candidate ? { candidateId: candidate } : {}),
+    });
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
   if (command === "status") {
     const result = await handleStatus(baseDir);
     console.log(result.message);
     return 0;
   }
 
-  console.error("Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|apply-recipe-reviews|reassess|status (se docs/runbooks/routine-oppskriftsimport.md).");
+  console.error("Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|apply-recipe-reviews|reassess|fill-in|status (se docs/runbooks/routine-oppskriftsimport.md).");
   return 1;
 }
 
