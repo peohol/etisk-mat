@@ -8,6 +8,7 @@ import {
 } from "@etisk-mat/domain";
 import { assessEvidenceSourceApproval, estimateRecipeNutrientsPerServing } from "@etisk-mat/scoring";
 import snapshotJson from "./fixtures/matvaretabellen-test-snapshot.json";
+import { resolvePortionMassFacts } from "./mapFood";
 import {
   ACQUIRED_SELECTION,
   INGREDIENT_SELECTION,
@@ -124,6 +125,64 @@ describe("Mapping til Ingredient", () => {
     expect(byId.get("ing-mvt-pepper")?.gramPerPiece).toBeUndefined();
     expect(byId.get("ing-mvt-smor")?.gramPerPiece).toBeUndefined();
     expect(byId.get("ing-mvt-melk")?.gramPerPiece).toBeUndefined();
+  });
+
+});
+
+// Standardvekt-heuristikken (ADR 0092) testes DIREKTE på resolvePortionMassFacts, uavhengig av hvilke
+// matvarer som ligger i snapshoten – så den dekker størrelsesvarianter selv om de aktuelle varene
+// (avokado/lime/potet) først kommer inn i korpuset via oppskriftsimporten.
+describe("resolvePortionMassFacts: standardvekt fra størrelsesvarianter (ADR 0092)", () => {
+  const gpp = (portions: Parameters<typeof resolvePortionMassFacts>[0]): number | undefined =>
+    resolvePortionMassFacts(portions).find((f) => f.field === "gramPerPiece")?.value;
+
+  it("midtpunkt av «liten»/«stor» når «middels» mangler (avokado-mønster: 130/220 → 175)", () => {
+    expect(
+      gpp([
+        { portionName: "stk (liten)", portionUnit: "stk", quantity: 130, unit: "g" },
+        { portionName: "stk (stor)", portionUnit: "stk", quantity: 220, unit: "g" },
+      ]),
+    ).toBe(175);
+  });
+
+  it("største hele stykk ved duplikate «stk»-mål + delstykker (lime-mønster → 65)", () => {
+    expect(
+      gpp([
+        { portionName: "stk", portionUnit: "stk", quantity: 65, unit: "g" },
+        { portionName: "skive", portionUnit: "stk", quantity: 10, unit: "g" },
+        { portionName: "båt", portionUnit: "stk", quantity: 10, unit: "g" },
+        { portionName: "stk", portionUnit: "stk", quantity: 17, unit: "g" },
+      ]),
+    ).toBe(65);
+  });
+
+  it("foretrekker «middels» når den finnes (potet-mønster → 55)", () => {
+    expect(
+      gpp([
+        { portionName: "stk (stor)", portionUnit: "stk", quantity: 100, unit: "g" },
+        { portionName: "stk (liten)", portionUnit: "stk", quantity: 30, unit: "g" },
+        { portionName: "stk (middels)", portionUnit: "stk", quantity: 55, unit: "g" },
+      ]),
+    ).toBe(55);
+  });
+
+  it("enkelt «stk» gir den vekten (løk-mønster → 160)", () => {
+    expect(
+      gpp([
+        { portionName: "desiliter", portionUnit: "dl", quantity: 55, unit: "g" },
+        { portionName: "stk", portionUnit: "stk", quantity: 160, unit: "g" },
+      ]),
+    ).toBe(160);
+  });
+
+  it("Codex P2: skje/glass/fedd (portionName ≠ «stk») blir ALDRI gram-per-stykk", () => {
+    expect(
+      gpp([
+        { portionName: "spiseskje", portionUnit: "stk", quantity: 15, unit: "g" },
+        { portionName: "glass", portionUnit: "stk", quantity: 200, unit: "g" },
+        { portionName: "fedd", portionUnit: "stk", quantity: 3, unit: "g" },
+      ]),
+    ).toBeUndefined();
   });
 });
 
