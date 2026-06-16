@@ -4,6 +4,11 @@ import path from "node:path";
 import { z } from "zod";
 import { Recipe } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
+import {
+  POORE_NEMECEK_PRODUCT_NAMES,
+  pooreNemecekProductByIngredientId,
+  runEnvironmentAcquire,
+} from "@etisk-mat/impact";
 import { assessIngredientReadiness, type IngredientGap } from "./ingredientReadiness";
 import { advanceCandidate, type PipelineStores } from "./steps";
 import {
@@ -43,6 +48,8 @@ export interface FillInOptions {
   createId?: () => string;
   /** Injiserbare stores (test); default: fil-baserte. */
   stores?: PipelineStores;
+  /** Fixtures-katalog for P&N-miljømapping (test). Default: @etisk-mat/impact sin egen (delt). */
+  impactFixturesDir?: string;
 }
 
 /**
@@ -58,7 +65,9 @@ export const FillInEntry = z.object({
   canonicalQuantity: z.number().positive().nullable().default(null),
   /** Kanonisk enhet. Oppgis sammen med canonicalQuantity. */
   canonicalUnit: z.enum(["g", "ml"]).nullable().default(null),
-  /** Kildebegrunnelse – PÅKREVD når du fyller inn en mengde. Legges på linjas note. */
+  /** P&N-produktnavn for miljø-mapping. Fyll for «miljø»-hull (velg fra pooreNemecekProductOptions). */
+  pooreNemecekProduct: z.string().min(1).nullable().default(null),
+  /** Kildebegrunnelse – PÅKREVD når du fyller inn en verdi (masse eller miljø). */
   rationale: z.string().min(1).nullable().default(null),
 });
 export type FillInEntry = z.infer<typeof FillInEntry>;
@@ -67,6 +76,8 @@ export const FillInTemplate = z.object({
   candidateId: z.string().min(1),
   recipeTitle: z.string().optional(),
   instructions: z.string().optional(),
+  /** Gyldige P&N-produktnavn å velge mellom for miljø (informativt; ignoreres ved apply). */
+  pooreNemecekProductOptions: z.array(z.string()).optional(),
   entries: z.array(FillInEntry),
 });
 export type FillInTemplate = z.infer<typeof FillInTemplate>;
@@ -76,9 +87,10 @@ function workPath(baseDir: string, candidateId: string, file: string): string {
 }
 
 const TEMPLATE_INSTRUCTIONS =
-  "Fyll canonicalQuantity (tall) + canonicalUnit ('g' eller 'ml') + rationale for linjer som mangler " +
-  "«masse» (f.eks. 1 stk avokado ≈ 200 g). Miljø/ernæring kan ikke fylles her (ADR 0095). Kjør så: " +
-  "pnpm pipeline fill-in --candidate <id> --apply";
+  "Fyll inn for hver linje som har et hull, og sett rationale (PÅKREVD når du fyller inn en verdi): " +
+  "for «masse» → canonicalQuantity (tall) + canonicalUnit ('g'/'ml'), f.eks. 1 stk avokado ≈ 200 g; " +
+  "for «miljø» → pooreNemecekProduct (velg ETT navn fra pooreNemecekProductOptions). Ernæring kan " +
+  "ikke fylles her (krever Matvaretabellen-mapping). Kjør så: pnpm pipeline fill-in --candidate <id> --apply";
 
 /** Bygger utfyllingsmala fra arbeidslista (gaps). Ren funksjon. */
 export function buildFillInTemplate(
@@ -90,12 +102,14 @@ export function buildFillInTemplate(
     candidateId,
     recipeTitle,
     instructions: TEMPLATE_INSTRUCTIONS,
+    pooreNemecekProductOptions: [...POORE_NEMECEK_PRODUCT_NAMES],
     entries: gaps.map((gap) => ({
       ingredientId: gap.ingredientId,
       name: gap.name,
       missing: gap.missing,
       canonicalQuantity: null,
       canonicalUnit: null,
+      pooreNemecekProduct: null,
       rationale: null,
     })),
   };
@@ -167,6 +181,71 @@ export function applyMassFillIn(recipe: Recipe, template: FillInTemplate): FillI
   return { recipe: updated, applied, skipped };
 }
 
+export interface EnvFillInOutcome {
+  /** Ingredienser som fikk en P&N-miljømapping. */
+  acquired: { ingredientId: string; name: string; product: string }[];
+  /** Ikke-blokkerende hopp (ufylte/ugyldige/allerede-mappede), som lesbare meldinger. */
+  skipped: string[];
+}
+
+/**
+ * Bruker miljø-verdiene fra mala: for hver rad med `pooreNemecekProduct` + `rationale` mappes
+ * ingrediensen til P&N-produktet via `runEnvironmentAcquire` (SIDE-EFFEKT: skriver den delte
+ * `@etisk-mat/impact`-fixturen, samme mekanisme som auto-innhentingen, ADR 0095). Validerer
+ * produktnavnet mot {@link POORE_NEMECEK_PRODUCT_NAMES} og hopper trygt over ukjente/allerede-mappede
+ * ingredienser i stedet for å kaste. `impactFixturesDir` injiseres i test.
+ */
+export function applyEnvironmentFillIn(
+  template: FillInTemplate,
+  impactFixturesDir?: string,
+): EnvFillInOutcome {
+  const acquired: EnvFillInOutcome["acquired"] = [];
+  const skipped: string[] = [];
+
+  for (const entry of template.entries) {
+    const product = entry.pooreNemecekProduct;
+    if (product == null) {
+      if (entry.missing.includes("miljø")) {
+        skipped.push(`${entry.name}: miljø ikke fylt (pooreNemecekProduct mangler).`);
+      }
+      continue;
+    }
+    if (entry.rationale == null) {
+      skipped.push(`${entry.name}: miljø hoppet over – rationale er påkrevd når du fyller inn en verdi.`);
+      continue;
+    }
+    if (!POORE_NEMECEK_PRODUCT_NAMES.includes(product)) {
+      skipped.push(`${entry.name}: ukjent P&N-produkt «${product}» – velg fra pooreNemecekProductOptions.`);
+      continue;
+    }
+    // Vokt mot dobbel-mapping: en allerede kuratert/auto-hentet ingrediens skal ikke få et duplikat.
+    if (pooreNemecekProductByIngredientId.has(entry.ingredientId)) {
+      skipped.push(`${entry.name}: har allerede en miljømapping – hopper over.`);
+      continue;
+    }
+    try {
+      const result = runEnvironmentAcquire({
+        ingredientId: entry.ingredientId,
+        name: entry.name,
+        product,
+        rationale: `Admin-utfylling (ADR 0095): ${entry.rationale}`,
+        ...(impactFixturesDir ? { fixturesDir: impactFixturesDir } : {}),
+      });
+      if (result.status === "acquired") {
+        acquired.push({ ingredientId: entry.ingredientId, name: entry.name, product });
+      } else {
+        skipped.push(`${entry.name}: ${result.message}`);
+      }
+    } catch (error) {
+      skipped.push(
+        `${entry.name}: kunne ikke mappe miljø (${error instanceof Error ? error.message : String(error)}).`,
+      );
+    }
+  }
+
+  return { acquired, skipped };
+}
+
 /** Lister tilbakeholdte kandidater med arbeidslista (lastError). */
 async function listHeldBack(baseDir: string): Promise<FillInResult> {
   const candidates = await listCandidates(baseDir);
@@ -219,18 +298,17 @@ export async function handleFillIn(
     const template = buildFillInTemplate(candidateId, recipe.title, readiness.gaps);
     await writeFile(templatePath, `${JSON.stringify(template, null, 2)}\n`, "utf8");
     const massGaps = readiness.gaps.filter((g) => g.missing.includes("masse")).length;
-    const otherGaps = readiness.gaps
-      .filter((g) => g.missing.some((m) => m !== "masse"))
-      .map((g) => `${g.name} (${g.missing.filter((m) => m !== "masse").join(", ")})`);
-    const otherNote =
-      otherGaps.length > 0
-        ? `\n  Kan IKKE fylles her (egne mekanismer, ADR 0095): ${otherGaps.join("; ")}.`
+    const envGaps = readiness.gaps.filter((g) => g.missing.includes("miljø")).length;
+    const nutritionGaps = readiness.gaps.filter((g) => g.missing.includes("ernæring")).map((g) => g.name);
+    const nutritionNote =
+      nutritionGaps.length > 0
+        ? `\n  Ernæring kan IKKE fylles her (krever Matvaretabellen-mapping): ${nutritionGaps.join(", ")}.`
         : "";
     return {
       ok: true,
       message:
         `Skrev utfyllingsmal: ${templatePath}\n` +
-        `  ${massGaps} linje(r) mangler masse – fyll canonicalQuantity + canonicalUnit + rationale.${otherNote}\n` +
+        `  Fyllbart: ${massGaps} masse-hull (canonicalQuantity + canonicalUnit), ${envGaps} miljø-hull (pooreNemecekProduct) – husk rationale.${nutritionNote}\n` +
         `  Deretter: pnpm pipeline fill-in --candidate ${candidateId} --apply`,
     };
   }
@@ -254,32 +332,43 @@ export async function handleFillIn(
     };
   }
 
-  const outcome = applyMassFillIn(recipe, template);
-  if (outcome.applied.length === 0) {
-    const detail = outcome.skipped.length > 0 ? `\n${outcome.skipped.map((s) => `  - ${s}`).join("\n")}` : "";
+  const mass = applyMassFillIn(recipe, template);
+  const env = applyEnvironmentFillIn(template, options.impactFixturesDir);
+  const skipped = [...mass.skipped, ...env.skipped];
+
+  if (mass.applied.length === 0 && env.acquired.length === 0) {
+    const detail = skipped.length > 0 ? `\n${skipped.map((s) => `  - ${s}`).join("\n")}` : "";
     return {
       ok: false,
-      message: `Ingen masseverdier fylt inn i mala – ingenting å bruke.${detail}`,
+      message: `Ingen verdier fylt inn i mala – ingenting å bruke.${detail}`,
     };
   }
 
-  await writeFile(
-    workPath(baseDir, candidateId, "recipe.json"),
-    `${JSON.stringify(outcome.recipe, null, 2)}\n`,
-    "utf8",
-  );
+  // Masse settes på oppskriftslinja → skriv recipe.json på nytt (kun ved masse-endringer).
+  if (mass.applied.length > 0) {
+    await writeFile(
+      workPath(baseDir, candidateId, "recipe.json"),
+      `${JSON.stringify(mass.recipe, null, 2)}\n`,
+      "utf8",
+    );
+  }
   // blocked_on_ingredients → canonicalized (tillatt overgang; statusmaskinen håndhever den).
   await advanceCandidate(candidate, "canonicalized", {}, stores);
 
-  const appliedLines = outcome.applied.map(
-    (a) => `  - ${a.name}: ${a.canonicalQuantity} ${a.canonicalUnit}`,
-  );
-  const skipNote = outcome.skipped.length > 0 ? `\n  Hoppet over:\n${outcome.skipped.map((s) => `    - ${s}`).join("\n")}` : "";
+  const appliedLines = [
+    ...mass.applied.map((a) => `  - ${a.name}: masse ${a.canonicalQuantity} ${a.canonicalUnit}`),
+    ...env.acquired.map((a) => `  - ${a.name}: miljø → P&N «${a.product}»`),
+  ];
+  const skipNote = skipped.length > 0 ? `\n  Hoppet over:\n${skipped.map((s) => `    - ${s}`).join("\n")}` : "";
+  const envNote =
+    env.acquired.length > 0
+      ? "\n  Merk: miljømappingen ble skrevet til @etisk-mat/impact-fixturen (commit den sammen med kjøringen)."
+      : "";
   return {
     ok: true,
     message:
-      `Fylte inn masse på ${outcome.applied.length} linje(r) og re-inntok kandidaten (→ canonicalized):\n` +
-      `${appliedLines.join("\n")}${skipNote}\n` +
+      `Fylte inn ${mass.applied.length} masse + ${env.acquired.length} miljø og re-inntok kandidaten (→ canonicalized):\n` +
+      `${appliedLines.join("\n")}${skipNote}${envNote}\n` +
       `  Neste: pnpm pipeline submit --candidate ${candidateId} --step evidence (levedyktighets-gaten sjekker på nytt).`,
   };
 }

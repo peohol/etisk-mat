@@ -35,28 +35,31 @@ Ny CLI `pnpm pipeline fill-in` (fil-håndtrykk, samme mønster som `reassess`/`a
   RE-INNTAR kandidaten `blocked_on_ingredients → canonicalized`. Deretter kjører admin
   `submit --step evidence` (eller `run`) på nytt – levedyktighets-gaten sjekker da på nytt.
 
-### Hva som kan fylles (dette trinnet, 1/2 – masse på oppskriftslinja)
+### Hva som kan fylles
 
-Per hull-linje som mangler **masse**, i mala:
+**Masse** (del 1/2) – per hull-linje som mangler masse, i mala:
 - `canonicalQuantity` (tall) + `canonicalUnit` (`g`/`ml`) – den kanoniske mengden for DENNE
   oppskriftslinja (f.eks. «1 stk avokado ≈ 200 g» → `canonicalQuantity: 200, canonicalUnit: "g"`).
-- `rationale` (tekst) – **påkrevd** når en verdi fylles; legges på linjas `note` (provenans/sporbarhet
-  for den manuelle omregningen). En admin-utfylt mengde er manuell kuratering; oppskriften forblir
-  `needs_review`/utkast inntil den ev. publiseres.
+- Vi setter dette på OPPSKRIFTSLINJA (i `work/<id>/recipe.json`), ikke `gramPerPiece` på ingrediensen.
+  Grunn: `ingredients.getById` returnerer Matvaretabellen-importen FØR et utkast, så et
+  `gramPerPiece`-overstyr ville blitt ignorert for `ing-mvt-*`. Linje-mengden er universelt effektiv
+  (gaten sjekker `line.canonicalQuantity` først) og rører ikke delte fixturer.
 
-Vi setter `canonicalQuantity`/`canonicalUnit` på OPPSKRIFTSLINJA (i `work/<id>/recipe.json`), ikke
-`gramPerPiece` på ingrediensen. Grunn: `ingredients.getById` returnerer Matvaretabellen-importen FØR
-et utkast, så et `gramPerPiece`-overstyr ville blitt ignorert for `ing-mvt-*`. Linje-mengden er
-universelt effektiv (gaten sjekker `line.canonicalQuantity` først) og rører ikke delte fixturer.
-`assessIngredientReadiness.isMassResolvable` ser den med én gang.
+**Miljø** (del 2/2, repo-eier-valg 2026-06-16: «skriv til delt impact-fixtur som auto») – per hull-linje
+som mangler miljø:
+- `pooreNemecekProduct` (navn) – admin velger ETT P&N-produkt fra `pooreNemecekProductOptions`
+  (følger med i mala). Vi kaller `runEnvironmentAcquire` med eksplisitt `product`, som skriver den
+  DELTE `@etisk-mat/impact`-fixturen (`acquired-environment-selection.json`) – nøyaktig samme mekanisme
+  som auto-innhentingen, bare menneskevalgt. Ukjent produkt eller en allerede mappet ingrediens hoppes
+  trygt over (kaster ikke). Mappingen gjelder ingrediensen overalt; commit fixtur-endringen.
 
-### Utenfor dette trinnet (kommer)
+`rationale` (tekst) er **påkrevd** når en verdi (masse eller miljø) fylles. For masse legges den på
+linjas `note`; for miljø går den inn i P&N-seleksjonens `rationale`. «Ingen verdi uten kilde»: P&N-
+produktet er kilden (globalt snitt), masse-mengden er manuell kuratering med begrunnelse. Oppskriften
+forblir `needs_review`/utkast til den ev. publiseres.
 
-- **Miljø (P&N-mapping)** kommer som trinn 2/2: admin velger et P&N-produkt for ingrediensen
-  (`runEnvironmentAcquire` med eksplisitt `product`). Det skriver den DELTE
-  `@etisk-mat/impact`-fixturen (samme mekanisme som auto-innhentingen), og er derfor en mer
-  provenans-følsom endring som tas separat etter en eksplisitt avklaring. Dette er det vanligste
-  hullet på dagens parkerte retter, så det er neste steg.
+### Utenfor dette trinnet
+
 - **`gramPerPiece` på ingrediensnivå** (sett én gang for en egendefinert ingrediens brukt i flere
   oppskrifter) – krever håndtering av import-vs-utkast-presedensen; tas ved behov.
 - **Ernæring** fylles ikke her – det krever en Matvaretabellen-mapping (acquire-gaps/kuratering).
