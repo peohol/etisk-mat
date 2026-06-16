@@ -913,8 +913,8 @@ a.em-srctag:hover {
     padding: 9px 11px;
   }
 }
-/* Avdekkes med ren CSS (hover/fokus) – pålitelig. JS legger på `.is-dismissed` for å lukke
-   umiddelbart når man velger en underside (selv om musa fortsatt er over). Midtstilt under knappen. */
+/* Synlighet styres KUN av klassen `.is-open` (JS) – ingen CSS-hover/fokus-avdekking, så menyen
+   kan ikke «henge» åpen etter et klikk. Midtstilt horisontalt under knappen, flush mot den. */
 .emd-navmenu {
   position: absolute;
   top: 100%;
@@ -937,16 +937,10 @@ a.em-srctag:hover {
     visibility 0.12s;
   z-index: 50;
 }
-.emd-navgroup:hover .emd-navmenu,
-.emd-navgroup:focus-within .emd-navmenu {
+.emd-navmenu.is-open {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(0);
-}
-.emd-navmenu.is-dismissed {
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none;
 }
 .emd-navmenu a {
   display: block;
