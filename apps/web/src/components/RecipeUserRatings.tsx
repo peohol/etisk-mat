@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { CaveatBox, EmptyInline, RatingHistogram, RatingStarIcon } from "@etisk-mat/ui";
-import { rateRecipe, removeRating } from "@/app/recipes/[slug]/rating-actions";
+import { rateRecipe, removeRating } from "@/app/oppskrifter/[slug]/rating-actions";
 
 /* Ekte brukervurderinger for en oppskrift: histogram av avgitte stemmer + innlogget brukers egen
    stemme (1–5 stjerner, klikkbar). Ikke-innloggede får en «logg inn for å vurdere»-lenke.

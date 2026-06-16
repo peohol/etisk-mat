@@ -25,7 +25,7 @@ export interface IngredientGroup {
 function IngredientCardLink({ ingredient }: { ingredient: BrowsableIngredient }) {
   return (
     <Link
-      href={`/ingredients/${ingredient.slug}`}
+      href={`/ingredienser/${ingredient.slug}`}
       className="em-card em-card--pad"
       style={{ textDecoration: "none", color: "inherit", display: "flex", alignItems: "center", gap: 12 }}
     >

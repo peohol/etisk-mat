@@ -9,7 +9,7 @@ import type { IconName } from "@etisk-mat/ui";
 
 const NAV: { href: string; label: string; icon: IconName; match: (path: string) => boolean }[] = [
   { href: "/", label: "Forside", icon: "home", match: (p) => p === "/" },
-  { href: "/recipes", label: "Oppskrifter", icon: "list", match: (p) => p.startsWith("/recipes") },
+  { href: "/oppskrifter", label: "Oppskrifter", icon: "list", match: (p) => p.startsWith("/oppskrifter") },
   {
     href: "/hva-kan-jeg-lage",
     label: "Hva kan jeg lage?",
@@ -17,10 +17,10 @@ const NAV: { href: string; label: string; icon: IconName; match: (path: string) 
     match: (p) => p.startsWith("/hva-kan-jeg-lage"),
   },
   {
-    href: "/ingredients",
+    href: "/ingredienser",
     label: "Ingredienser",
     icon: "ingredient",
-    match: (p) => p.startsWith("/ingredients"),
+    match: (p) => p.startsWith("/ingredienser"),
   },
   { href: "/methodology", label: "Metode", icon: "method", match: (p) => p.startsWith("/methodology") },
   { href: "/konto", label: "Konto", icon: "user", match: (p) => p.startsWith("/konto") },

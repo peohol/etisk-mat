@@ -11,7 +11,7 @@ const PAGE = "/admin/recipes";
 function finish(status: string): never {
   revalidatePath(PAGE);
   // De offentlige visningene filtrerer på overlegget per forespørsel; nullstill ev. rute-cache.
-  revalidatePath("/recipes");
+  revalidatePath("/oppskrifter");
   revalidatePath("/");
   redirect(`${PAGE}?status=${status}`);
 }

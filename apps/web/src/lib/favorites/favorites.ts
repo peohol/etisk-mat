@@ -51,7 +51,7 @@ export async function resolveFavoriteSubject(
   if (kind === "recipe") {
     const view = (await publishedRecipeViews()).find((recipe) => recipe.slug === slug);
     if (!view) return null;
-    return { subjectId: mapId(view.id), title: view.title, href: `/recipes/${view.slug}` };
+    return { subjectId: mapId(view.id), title: view.title, href: `/oppskrifter/${view.slug}` };
   }
 
   // Ingrediens: katalogen først (samme oppløsning som ingredienssiden), ellers live-raden.
@@ -60,7 +60,7 @@ export async function resolveFavoriteSubject(
     return {
       subjectId: mapId(canonicalIngredientFixtureId(catalogue.id)),
       title: catalogue.canonicalName,
-      href: `/ingredients/${catalogue.slug}`,
+      href: `/ingredienser/${catalogue.slug}`,
     };
   }
   const admin = createSupabaseAdminClient();
@@ -73,7 +73,7 @@ export async function resolveFavoriteSubject(
     return {
       subjectId: live.id,
       title: live.canonicalName,
-      href: `/ingredients/${live.slug}`,
+      href: `/ingredienser/${live.slug}`,
     };
   } catch (error) {
     console.error("Feil ved oppslag av ingrediens for favoritt:", error);
@@ -173,7 +173,7 @@ export async function listMyFavorites(): Promise<FavoriteListItem[] | null> {
         favoriteId: favorite.id,
         kind: favorite.kind,
         title: view?.title ?? "(ukjent oppskrift)",
-        href: view ? `/recipes/${view.slug}` : null,
+        href: view ? `/oppskrifter/${view.slug}` : null,
       };
     }
     const ingredient = ingredientBySubjectId.get(favorite.subjectId);
@@ -181,7 +181,7 @@ export async function listMyFavorites(): Promise<FavoriteListItem[] | null> {
       favoriteId: favorite.id,
       kind: favorite.kind,
       title: ingredient?.name ?? "(ukjent ingrediens)",
-      href: ingredient ? `/ingredients/${ingredient.slug}` : null,
+      href: ingredient ? `/ingredienser/${ingredient.slug}` : null,
     };
   });
 }

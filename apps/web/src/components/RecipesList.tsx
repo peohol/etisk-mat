@@ -442,7 +442,7 @@ export function RecipesList({
               {results.map((recipe) => (
                 <RecipeCard
                   key={recipe.slug}
-                  href={`/recipes/${recipe.slug}`}
+                  href={`/oppskrifter/${recipe.slug}`}
                   title={recipe.title}
                   description={recipe.description}
                   meta={metaFor(recipe, energyScaleFactor(targetKcal, recipe.energyPerServingKcal))}

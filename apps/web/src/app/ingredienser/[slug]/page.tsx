@@ -153,7 +153,7 @@ export default async function IngredientDetailPage({
     if (live.status === "error") {
       return (
         <div className="emd-page">
-          <Link href="/ingredients" className="emd-back">
+          <Link href="/ingredienser" className="emd-back">
             <Icon name="back" size={15} /> Ingredienser
           </Link>
           <CaveatBox warn>Kunne ikke hente ingrediensen akkurat nå. Prøv igjen senere.</CaveatBox>
@@ -196,7 +196,7 @@ export default async function IngredientDetailPage({
 
   return (
     <div className="emd-page">
-      <Link href="/ingredients" className="emd-back">
+      <Link href="/ingredienser" className="emd-back">
         <Icon name="back" size={15} /> Ingredienser
       </Link>
 
@@ -250,7 +250,7 @@ export default async function IngredientDetailPage({
                 {usedIn.map((recipe) => (
                   <Link
                     key={recipe.id}
-                    href={`/recipes/${recipe.slug}`}
+                    href={`/oppskrifter/${recipe.slug}`}
                     className="em-card em-card--pad"
                     style={{ textDecoration: "none", color: "inherit", display: "flex", alignItems: "center", gap: 11 }}
                   >

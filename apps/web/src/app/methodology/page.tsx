@@ -311,7 +311,7 @@ export default function MethodologyPage() {
             eksempeldata-status).
           </p>
           <Link
-            href="/recipes/rod-linsegryte-med-gulrot"
+            href="/oppskrifter/rod-linsegryte-med-gulrot"
             className="em-btn em-btn--ghost em-btn--sm"
             style={{ alignSelf: "flex-start" }}
           >

@@ -107,7 +107,7 @@ export async function loadMyShoppingList(): Promise<MyShoppingListData | null> {
     plannedRecipes.push({
       recipeId: planned.recipeId,
       title: view?.title ?? "(ukjent rett)",
-      href: view ? `/recipes/${view.slug}` : null,
+      href: view ? `/oppskrifter/${view.slug}` : null,
       missingCount: planned.missingIngredientIds.length,
     });
     if (!view) continue;

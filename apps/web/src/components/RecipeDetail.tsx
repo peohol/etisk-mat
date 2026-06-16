@@ -226,7 +226,7 @@ export function RecipeDetail({
 
   return (
     <div className="emd-page">
-      <Link href="/recipes" className="emd-back">
+      <Link href="/oppskrifter" className="emd-back">
         <Icon name="back" size={15} /> Oppskrifter
       </Link>
 
@@ -275,7 +275,7 @@ export function RecipeDetail({
           </div>
         ) : null}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20, alignItems: "center" }}>
-          <Link href={`/recipes/${recipe.slug}/cook`} className="em-btn em-btn--primary">
+          <Link href={`/oppskrifter/${recipe.slug}/cook`} className="em-btn em-btn--primary">
             <Icon name="play" size={15} /> Start veiledning
           </Link>
           {favorite ? <FavoriteButton kind="recipe" slug={recipe.slug} active={favorite.active} /> : null}
@@ -405,7 +405,7 @@ export function RecipeDetail({
                           <span className="em-ingline__q em-mono" aria-hidden="true" />
                           <span className="em-ingline__n">
                             {line.slug ? (
-                              <Link href={`/ingredients/${line.slug}`}>{lowerFirst(line.name)}</Link>
+                              <Link href={`/ingredienser/${line.slug}`}>{lowerFirst(line.name)}</Link>
                             ) : (
                               lowerFirst(line.name)
                             )}
@@ -446,7 +446,7 @@ export function RecipeDetail({
                         </button>
                         <span className="em-ingline__n">
                           {line.slug ? (
-                            <Link href={`/ingredients/${line.slug}`}>{lowerFirst(line.name)}</Link>
+                            <Link href={`/ingredienser/${line.slug}`}>{lowerFirst(line.name)}</Link>
                           ) : (
                             lowerFirst(line.name)
                           )}

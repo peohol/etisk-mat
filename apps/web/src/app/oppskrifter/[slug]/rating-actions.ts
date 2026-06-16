@@ -56,7 +56,7 @@ export async function rateRecipe(slug: string, stars: number): Promise<RateRecip
   } catch {
     return { error: "Klarte ikke å lagre vurderingen. Prøv igjen." };
   }
-  revalidatePath(`/recipes/${slug}`);
+  revalidatePath(`/oppskrifter/${slug}`);
   return { ok: true };
 }
 
@@ -84,6 +84,6 @@ export async function removeRating(slug: string): Promise<RateRecipeState> {
   } catch {
     return { error: "Klarte ikke å fjerne vurderingen. Prøv igjen." };
   }
-  revalidatePath(`/recipes/${slug}`);
+  revalidatePath(`/oppskrifter/${slug}`);
   return { ok: true };
 }

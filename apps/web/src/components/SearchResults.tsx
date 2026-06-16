@@ -93,7 +93,7 @@ export function SearchResults({
                 {recipeHits.map((recipe) => (
                   <RecipeCard
                     key={recipe.slug}
-                    href={`/recipes/${recipe.slug}`}
+                    href={`/oppskrifter/${recipe.slug}`}
                     title={recipe.title}
                     description={recipe.description}
                     meta={recipeMeta(recipe)}
@@ -115,7 +115,7 @@ export function SearchResults({
                 {ingredientHits.map((ingredient) => (
                   <Link
                     key={ingredient.slug}
-                    href={`/ingredients/${ingredient.slug}`}
+                    href={`/ingredienser/${ingredient.slug}`}
                     className="em-card em-card--pad"
                     style={{
                       textDecoration: "none",

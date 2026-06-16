@@ -45,7 +45,7 @@ export default async function HomePage() {
             og er åpne om hva vi vet, hva vi anslår, og hva vi ennå ikke kan svare på.
           </p>
           <div className="emd-hero__cta">
-            <Link href="/recipes" className="em-btn em-btn--primary">
+            <Link href="/oppskrifter" className="em-btn em-btn--primary">
               <Icon name="list" size={16} /> Utforsk oppskrifter
             </Link>
             <Link href="/methodology" className="em-btn em-btn--ghost">
@@ -97,7 +97,7 @@ export default async function HomePage() {
           <h2 className="em-display" style={{ fontSize: 22 }}>
             Noen oppskrifter
           </h2>
-          <Link href="/recipes" className="em-linkbtn">
+          <Link href="/oppskrifter" className="em-linkbtn">
             Se alle <Icon name="chevron" size={13} />
           </Link>
         </div>
@@ -105,7 +105,7 @@ export default async function HomePage() {
           {featured.map((recipe) => (
             <RecipeCard
               key={recipe.id}
-              href={`/recipes/${recipe.slug}`}
+              href={`/oppskrifter/${recipe.slug}`}
               title={recipe.title}
               description={recipe.description}
               meta={recipeCardMeta(recipe)}

@@ -101,6 +101,6 @@ export async function removeFavorite(favoriteId: string): Promise<void> {
 }
 
 function revalidateFavoritePaths(kind: FavoriteKind, slug: string): void {
-  revalidatePath(kind === "recipe" ? `/recipes/${slug}` : `/ingredients/${slug}`);
+  revalidatePath(kind === "recipe" ? `/oppskrifter/${slug}` : `/ingredienser/${slug}`);
   revalidatePath("/konto");
 }

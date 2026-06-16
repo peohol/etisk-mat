@@ -1,7 +1,7 @@
 # Handoff: Veiledet matlaging (veiledningsmodus) — redesign
 
 ## Oversikt
-Dette er designspesifikasjonen for å gi **den veiledede matlagingsmodusen** (`apps/web/src/app/recipes/[slug]/cook/`) et visuelt løft, slik at den følger Etisk Mat-designsystemet (varme nøytraler + leire, serif-display) i stedet for den generiske Tailwind-paletten (emerald/gray) som finnes i dagens `CookingMode.tsx`.
+Dette er designspesifikasjonen for å gi **den veiledede matlagingsmodusen** (`apps/web/src/app/oppskrifter/[slug]/cook/`) et visuelt løft, slik at den følger Etisk Mat-designsystemet (varme nøytraler + leire, serif-display) i stedet for den generiske Tailwind-paletten (emerald/gray) som finnes i dagens `CookingMode.tsx`.
 
 Redesignet dekker **både desktop og mobil/telefon** fra én komponent, og omfatter:
 - Steg-for-steg-kort med typeetikett, serif-instruksjon og «Fullført»-merke
