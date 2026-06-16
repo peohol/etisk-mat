@@ -420,6 +420,19 @@ export async function handleSubmit(
     );
     const result = await runGatherEvidenceStep(candidate, recipe, stores);
     if (result.run) await saveRun(baseDir, result.run);
+    // Fullstendighets-gaten (ADR 0089): retten kan ha blitt PARKERT fordi en substansiell ingrediens
+    // mangler kjernedata. Det er et forventet, gyldig utfall (status endret til blocked_on_ingredients),
+    // ikke en valideringsstopp – rapportér hvilke data som mangler og hvordan den re-inntas.
+    if (result.candidate.status === "blocked_on_ingredients") {
+      return {
+        ok: true,
+        message:
+          `${result.candidate.lastError ?? "PARKERT (ufullstendige ingredienser)."}\n` +
+          `  Kandidat ${candidateId} er PARKERT (blocked_on_ingredients) – IKKE til manuell vurdering.\n` +
+          `  Fyll dataene (kjør «acquire-gaps --candidate ${candidateId}» eller kurater ingrediensene),\n` +
+          `  re-innta kandidaten til «canonicalized» og kjør «submit --step evidence» på nytt.`,
+      };
+    }
     if (result.outcome !== "advanced" || !result.data) {
       return { ok: false, message: describeHalt(result) };
     }
@@ -823,6 +836,8 @@ export async function handleStatus(baseDir: string): Promise<CliResult> {
     parsed: "svar på dedup.prompt.md → submit --step dedup",
     deduped: "kjør acquire-gaps --candidate <id> (auto-innhent nye ingredienser), så submit --step canonicalize",
     canonicalized: "kjør submit --step evidence (deterministisk ernæringsbevis)",
+    blocked_on_ingredients:
+      "PARKERT (ufullstendige ingredienser, IKKE manuell review): fyll dataene (acquire-gaps/kurater), re-innta til canonicalized og kjør på nytt (se lastError)",
     evidence_gathered: "kjør submit --step score (deterministisk skåring)",
     scored: "svar på explain.prompt.md → submit --step explain",
     explained: "svar på equip.prompt.md → submit --step equip",

@@ -20,6 +20,7 @@ export const RecipeCandidateStatus = z.enum([
   "parsed", // ingredienslinjer parset til strukturerte komponenter
   "deduped", // passert semantisk dedup («samme rett?»)
   "canonicalized", // ingredienser kanonisert (aliaser/kategorier)
+  "blocked_on_ingredients", // parkert – en ingrediens mangler kjernedata (ikke admin-review)
   "evidence_gathered", // fagagentene har levert bevis for sine dimensjoner
   "scored", // versjonerte skåringsformler kjørt
   "explained", // forklaringer (kort + teknisk) generert
@@ -36,6 +37,10 @@ export type RecipeCandidateStatus = z.infer<typeof RecipeCandidateStatus>;
  * den lineære løypa + forkastningsgrenene (forfilter, semantisk dedup, etikk-gate, review),
  * needs_review-utfallet fra review, manuell retur needs_review → reviewed, og
  * oppdateringsagentens re-inntak published → evidence_gathered (nye kilder/formelversjoner).
+ *
+ * Fullstendighets-gaten (ADR 0089): canonicalized kan også gå til blocked_on_ingredients (parkert –
+ * en ingrediens mangler kjernedata). En parkert kandidat kan re-inntas til canonicalized (ny sjekk
+ * etter at data er lagt til) eller forkastes – den er IKKE terminal og går ALDRI til admin-review.
  */
 export const RECIPE_CANDIDATE_TRANSITIONS: Readonly<
   Record<RecipeCandidateStatus, readonly RecipeCandidateStatus[]>
@@ -47,7 +52,8 @@ export const RECIPE_CANDIDATE_TRANSITIONS: Readonly<
   standardized: ["parsed"],
   parsed: ["deduped", "rejected"],
   deduped: ["canonicalized"],
-  canonicalized: ["evidence_gathered"],
+  canonicalized: ["evidence_gathered", "blocked_on_ingredients"],
+  blocked_on_ingredients: ["canonicalized", "rejected"],
   evidence_gathered: ["scored"],
   scored: ["explained", "rejected"],
   explained: ["equipped"],
