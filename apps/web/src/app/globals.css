@@ -913,8 +913,8 @@ a.em-srctag:hover {
     padding: 9px 11px;
   }
 }
-/* Menyen åpnes/lukkes via JS (is-open) – hover/fokus setter is-open i React, og et klikk på en
-   underside lukker den umiddelbart. Midtstilt horisontalt under knappen, flush mot knappen. */
+/* Avdekkes med ren CSS (hover/fokus) – pålitelig. JS legger på `.is-dismissed` for å lukke
+   umiddelbart når man velger en underside (selv om musa fortsatt er over). Midtstilt under knappen. */
 .emd-navmenu {
   position: absolute;
   top: 100%;
@@ -937,10 +937,16 @@ a.em-srctag:hover {
     visibility 0.12s;
   z-index: 50;
 }
-.emd-navmenu.is-open {
+.emd-navgroup:hover .emd-navmenu,
+.emd-navgroup:focus-within .emd-navmenu {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(0);
+}
+.emd-navmenu.is-dismissed {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none;
 }
 .emd-navmenu a {
   display: block;

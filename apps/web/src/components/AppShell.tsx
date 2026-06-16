@@ -120,10 +120,13 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
-  // Åpen mobil-oppsprett (gruppe-etikett). Desktop-menyene styres rent med CSS (hover/fokus).
+  // Mobil-oppsprett (gruppe-etikett) styres med JS (trykk). Desktop-nedtrekket avdekkes med CSS
+  // (hover/fokus); `dismissed` lukker det umiddelbart når man velger en underside, helt til musa
+  // forlater gruppa (da kan hover åpne det igjen).
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [dismissed, setDismissed] = useState<string | null>(null);
 
-  // Lukk oppsprett-menyen ved navigasjon.
+  // Lukk mobil-oppsprett ved navigasjon.
   useEffect(() => {
     setOpenGroup(null);
   }, [pathname]);
@@ -169,28 +172,21 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <div
                   key={item.label}
                   className="emd-navgroup"
-                  onMouseEnter={() => setOpenGroup(item.label)}
-                  onMouseLeave={() => setOpenGroup(null)}
-                  onBlur={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                      setOpenGroup(null);
-                    }
-                  }}
+                  onMouseLeave={() => setDismissed(null)}
                 >
                   <button
                     type="button"
                     className="emd-navtrigger"
                     data-active={item.match(pathname)}
                     aria-haspopup="true"
-                    aria-expanded={openGroup === item.label}
-                    onClick={() => setOpenGroup(openGroup === item.label ? null : item.label)}
+                    onFocus={() => setDismissed(null)}
                   >
                     <Icon name={item.icon} size={15} />
                     <span className="emd-nav__label">{item.label}</span>
                     <Icon name="chevronDown" size={13} />
                   </button>
                   <div
-                    className={`emd-navmenu${openGroup === item.label ? " is-open" : ""}`}
+                    className={`emd-navmenu${dismissed === item.label ? " is-dismissed" : ""}`}
                     role="menu"
                   >
                     {item.items.map((leaf) => (
@@ -199,7 +195,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         href={leaf.href}
                         role="menuitem"
                         data-active={leafActive(pathname, leaf.href)}
-                        onClick={() => setOpenGroup(null)}
+                        onClick={() => setDismissed(item.label)}
                       >
                         {leaf.label}
                       </Link>
