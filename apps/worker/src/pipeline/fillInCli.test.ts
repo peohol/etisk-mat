@@ -3,7 +3,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Recipe, RecipeCandidate } from "@etisk-mat/domain";
-import { applyMassFillIn, buildFillInTemplate, FillInTemplate, handleFillIn } from "./fillInCli";
+import { POORE_NEMECEK_PRODUCT_NAMES } from "@etisk-mat/impact";
+import {
+  applyEnvironmentFillIn,
+  applyMassFillIn,
+  buildFillInTemplate,
+  FillInTemplate,
+  handleFillIn,
+} from "./fillInCli";
 import { createFilePipelineStores, ensurePipelineDirs, loadCandidate } from "./fileStores";
 
 /**
@@ -79,6 +86,57 @@ describe("applyMassFillIn (ADR 0095)", () => {
   });
 });
 
+describe("applyEnvironmentFillIn (ADR 0095)", () => {
+  let fixturesDir: string;
+
+  beforeEach(async () => {
+    fixturesDir = await mkdtemp(path.join(tmpdir(), "fill-in-impact-"));
+    await writeFile(path.join(fixturesDir, "acquired-environment-selection.json"), "[]\n", "utf8");
+  });
+
+  it("mapper ingrediens til P&N-produkt og skriver til injisert fixtur", async () => {
+    const product = POORE_NEMECEK_PRODUCT_NAMES[0]!;
+    const template = FillInTemplate.parse({
+      candidateId: "c",
+      entries: [
+        { ingredientId: "ing-fill-test", name: "Testvare", missing: ["miljø"], pooreNemecekProduct: product, rationale: "passer kategorien" },
+      ],
+    });
+    const out = applyEnvironmentFillIn(template, fixturesDir);
+    expect(out.acquired).toHaveLength(1);
+    expect(out.acquired[0]?.product).toBe(product);
+    const written = JSON.parse(
+      await readFile(path.join(fixturesDir, "acquired-environment-selection.json"), "utf8"),
+    ) as { ingredientId: string }[];
+    expect(written.some((s) => s.ingredientId === "ing-fill-test")).toBe(true);
+  });
+
+  it("hopper over ukjent P&N-produkt (uten å kaste)", () => {
+    const template = FillInTemplate.parse({
+      candidateId: "c",
+      entries: [
+        { ingredientId: "ing-x", name: "X", missing: ["miljø"], pooreNemecekProduct: "Ikke Et Ekte Produkt", rationale: "x" },
+      ],
+    });
+    const out = applyEnvironmentFillIn(template, fixturesDir);
+    expect(out.acquired).toHaveLength(0);
+    expect(out.skipped.join(" ")).toContain("ukjent P&N-produkt");
+  });
+
+  it("hopper over miljø uten rationale (kilde påkrevd)", () => {
+    const product = POORE_NEMECEK_PRODUCT_NAMES[0]!;
+    const template = FillInTemplate.parse({
+      candidateId: "c",
+      entries: [
+        { ingredientId: "ing-y", name: "Y", missing: ["miljø"], pooreNemecekProduct: product, rationale: null },
+      ],
+    });
+    const out = applyEnvironmentFillIn(template, fixturesDir);
+    expect(out.acquired).toHaveLength(0);
+    expect(out.skipped.join(" ")).toContain("rationale er påkrevd");
+  });
+});
+
 describe("buildFillInTemplate", () => {
   it("lager én rad per hull med tomme (null) masse-felter", () => {
     const template = buildFillInTemplate("cand-1", "Guacamole", [
@@ -87,8 +145,11 @@ describe("buildFillInTemplate", () => {
     expect(template.candidateId).toBe("cand-1");
     expect(template.entries).toHaveLength(1);
     expect(template.entries[0]?.canonicalQuantity).toBeNull();
+    expect(template.entries[0]?.pooreNemecekProduct).toBeNull();
     expect(template.entries[0]?.rationale).toBeNull();
     expect(template.entries[0]?.missing).toEqual(["masse", "miljø"]);
+    // Gyldige P&N-produktnavn følger med som hjelp til å fylle miljø.
+    expect((template.pooreNemecekProductOptions ?? []).length).toBeGreaterThan(0);
   });
 });
 
@@ -172,6 +233,38 @@ describe("handleFillIn (ende-til-ende)", () => {
     const line = recipe.ingredients.find((l) => l.ingredientId === "ing-avokado");
     expect(line?.canonicalQuantity).toBe(200);
     expect(line?.canonicalUnit).toBe("g");
+  });
+
+  it("--apply mapper miljø (injisert impact-fixtur) og re-innta kandidaten", async () => {
+    await seedParked();
+    const fixturesDir = await mkdtemp(path.join(tmpdir(), "fill-in-impact-"));
+    await writeFile(path.join(fixturesDir, "acquired-environment-selection.json"), "[]\n", "utf8");
+    const product = POORE_NEMECEK_PRODUCT_NAMES[0]!;
+    const filled = {
+      candidateId: "cand-guac",
+      entries: [
+        { ingredientId: "ing-fill-miljo", name: "Testvare", missing: ["miljø"], pooreNemecekProduct: product, rationale: "passer kategorien" },
+      ],
+    };
+    await writeFile(
+      path.join(baseDir, "work", "cand-guac", "fill-in.json"),
+      JSON.stringify(filled, null, 2),
+      "utf8",
+    );
+
+    const result = await handleFillIn(baseDir, {
+      candidateId: "cand-guac",
+      apply: true,
+      now: () => new Date(TS),
+      impactFixturesDir: fixturesDir,
+    });
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("miljø → P&N");
+    expect((await loadCandidate(baseDir, "cand-guac")).status).toBe("canonicalized");
+    const written = JSON.parse(
+      await readFile(path.join(fixturesDir, "acquired-environment-selection.json"), "utf8"),
+    ) as { ingredientId: string }[];
+    expect(written.some((s) => s.ingredientId === "ing-fill-miljo")).toBe(true);
   });
 
   it("avviser apply når kandidaten ikke er tilbakeholdt", async () => {
