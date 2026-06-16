@@ -124,16 +124,31 @@ describe("runReviewStep", () => {
     expect(result.data?.recipe.status).toBe("published");
   });
 
-  it("lav confidence ⇒ holdt tilbake til needs_review (selv om skeptiker passerer)", async () => {
+  it("lav confidence ⇒ PUBLISERES med notat (ADR 0093/0094: «Ikke vurdert» + rangeres sist bærer ærligheten)", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const client: ModelClient = createStubModelClient(() => PASS_WARN);
     const result = await runReviewStep(candidate(), recipe(), [score(0.3)], explanation, client, stores(saved));
 
+    // Tidligere (ADR 0070) holdt confidence-gulvet denne tilbake; nå publiseres levedyktige tynne
+    // retter, og confidence-gulvet er av for oppskrifter.
+    expect(result.data?.published).toBe(true);
+    expect(result.data?.decision.status).toBe("publish");
+    expect(result.candidate.status).toBe("published");
+    expect(saved.candidates.map((c) => c.status)).toEqual(["reviewed", "published"]);
+    expect(result.data?.decision.blockers).toEqual([]);
+    expect(result.data?.decision.notes.join(" ")).toContain("Lav samlet confidence");
+  });
+
+  it("ingen beregnet skår ⇒ holdt tilbake til needs_review (ingenting å vise, ADR 0094)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const client: ModelClient = createStubModelClient(() => PASS);
+    // En rett uten noen delskår skal ikke auto-publiseres selv om gulvet er av.
+    const result = await runReviewStep(candidate(), recipe(), [], explanation, client, stores(saved));
+
     expect(result.data?.published).toBe(false);
     expect(result.data?.decision.status).toBe("hold");
     expect(result.candidate.status).toBe("needs_review");
-    expect(saved.candidates.map((c) => c.status)).toEqual(["reviewed", "needs_review"]);
-    expect(result.data?.decision.blockers.join(" ")).toContain("under terskelen");
+    expect(result.data?.decision.blockers.join(" ")).toContain("Ingen skår");
   });
 
   it("eksempeldata-skår holder en ekte rett tilbake (Codex P2)", async () => {

@@ -95,4 +95,37 @@ describe("evaluatePublication", () => {
     const d = evaluatePublication(okInput);
     expect(PublicationDecision.safeParse(d).success).toBe(true);
   });
+
+  // ADR 0093/0094: confidence-gulvet kan slås av for oppskrifter.
+  it("publiserer ved lav confidence når gulvet er av, og noterer det (ADR 0094)", () => {
+    const d = evaluatePublication({
+      ...okInput,
+      confidence: MIN_PUBLISH_CONFIDENCE - 0.2,
+      enforceConfidenceFloor: false,
+    });
+    expect(d.status).toBe("publish");
+    expect(d.blockers).toEqual([]);
+    expect(d.notes.some((n) => n.includes("Lav samlet confidence"))).toBe(true);
+  });
+
+  it("blokkerer fortsatt på UGYLDIG confidence selv med gulvet av (det er en bug, ikke tynt grunnlag)", () => {
+    const d = evaluatePublication({
+      ...okInput,
+      confidence: Number.NaN,
+      enforceConfidenceFloor: false,
+    });
+    expect(d.status).toBe("hold");
+    expect(d.blockers.some((b) => b.includes("Ugyldig confidence"))).toBe(true);
+  });
+
+  it("holder tilbake når ingen skår ble beregnet, selv med høy confidence og gulvet av (ADR 0094)", () => {
+    const d = evaluatePublication({
+      ...okInput,
+      confidence: 0.9,
+      enforceConfidenceFloor: false,
+      hasComputedScore: false,
+    });
+    expect(d.status).toBe("hold");
+    expect(d.blockers.some((b) => b.includes("Ingen skår"))).toBe(true);
+  });
 });
