@@ -195,6 +195,68 @@ describe("assessIngredientReadiness (ADR 0089)", () => {
   });
 });
 
+describe("herdet miljø-N/A-regel: kun dokumenterte hull er N/A (ADR 0091)", () => {
+  /** Bygger en enkel oppskrift med én substansiell linje (løst masse) for ingrediensen. */
+  function oneLineRecipe(ingredientId: string): Recipe {
+    return Recipe.parse({
+      id: "recipe-en-linje",
+      title: "Testrett",
+      slug: "testrett",
+      servings: 1,
+      ingredients: [
+        { ingredientId, displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+      ],
+      steps: ["Bland."],
+      source: { id: "srcm-x", sourceType: "database", title: "Testkilde", retrievedAt: TS },
+      createdAt: TS,
+      updatedAt: TS,
+    });
+  }
+
+  it("en IKKE-mappbar IKKE-hull-ingrediens uten miljøbevis → «miljø» mangler (PARKERER, ADR 0091)", async () => {
+    // Kjernen i herdingen: en oppdiktet «eksotiskfrukt» (kategori «annet», intet P&N-nøkkelord, intet
+    // kategori-fallback) er IKKE et dokumentert hull. Før behandlet gaten «P&N fant ingenting» som
+    // N/A, så den slapp forbi OG telte som null miljø. Nå er den et ekte hull → retten parkeres.
+    const ing = ingredient("ing-eksotiskfrukt", "eksotiskfrukt", "annet");
+    // Har ernæring (så bare miljø er i spill), men ingen miljøbevis.
+    const assessment = await assessIngredientReadiness(
+      oneLineRecipe("ing-eksotiskfrukt"),
+      stores([ing], [nutritionEv("ing-eksotiskfrukt")], []),
+    );
+    expect(assessment.ready).toBe(false);
+    expect(assessment.gaps).toHaveLength(1);
+    expect(assessment.gaps[0]?.missing).toEqual(["miljø"]);
+  });
+
+  it("et dokumentert hull (salt/pepper) uten miljøbevis → IKKE «miljø» (slipper forbi, ADR 0091)", async () => {
+    // Dokumenterte hull kan ikke skaffe miljøbevis, så manglende miljø blokkerer aldri. Salt/pepper
+    // har ernæring her (så ernæring ikke forstyrrer), og ingen miljøbevis – likevel ingen miljø-hull.
+    for (const [id, name] of [
+      ["ing-salt", "salt"],
+      ["ing-pepper", "pepper"],
+    ] as const) {
+      const ing = ingredient(id, name, "annet");
+      const assessment = await assessIngredientReadiness(
+        oneLineRecipe(id),
+        stores([ing], [nutritionEv(id)], []),
+      );
+      expect(assessment.gaps.flatMap((g) => g.missing)).not.toContain("miljø");
+      expect(assessment.ready).toBe(true);
+    }
+  });
+
+  it("en ingrediens MED miljøbevis slipper forbi (sanity, ADR 0091)", async () => {
+    // En ikke-hull-vare som FAKTISK har miljøbevis skal ikke parkere på miljø.
+    const ing = ingredient("ing-eksotiskfrukt", "eksotiskfrukt", "annet");
+    const assessment = await assessIngredientReadiness(
+      oneLineRecipe("ing-eksotiskfrukt"),
+      stores([ing], [nutritionEv("ing-eksotiskfrukt"), environmentEv("ing-eksotiskfrukt")], []),
+    );
+    expect(assessment.ready).toBe(true);
+    expect(assessment.gaps).toHaveLength(0);
+  });
+});
+
 describe("runGatherEvidenceStep + fullstendighets-gaten (ADR 0089)", () => {
   function guacamole(): Recipe {
     return Recipe.parse({

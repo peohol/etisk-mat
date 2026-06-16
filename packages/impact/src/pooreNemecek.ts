@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EvidenceItem, foldDiacritics } from "@etisk-mat/domain";
+import { EvidenceItem, foldDiacritics, NORWEGIAN_INFLECTION_SUFFIX } from "@etisk-mat/domain";
 import type { IngredientCategory, SourceMetadata } from "@etisk-mat/domain";
 import snapshotJson from "./fixtures/poore-nemecek-retail-weight.json";
 
@@ -165,39 +165,44 @@ export function buildPooreNemecekEvidence(selection: PooreNemecekSelection): Evi
   ];
 }
 
-// Nøkkelord (norsk) → P&N-produktkategori. Brukes til å FORESLÅ en kategori; mennesket bekrefter.
-const KEYWORD_PRODUCT: ReadonlyArray<readonly [RegExp, string]> = [
-  [/\b(havre|havregryn)\b/, "Oatmeal"],
-  [/\b(hvete|hvetemel|mel|pasta|lasagne|spaghetti|brød|rug)\b/, "Wheat & Rye (Bread)"],
-  [/\b(ris)\b/, "Rice"],
-  [/\b(potet)\b/, "Potatoes"],
-  [/\b(linse|bønne|kikert|belg)\b/, "Other Pulses"],
-  [/\b(ert)\b/, "Peas"],
-  [/\b(tofu|soya|soyabønne|edamame|miso|tempeh|plantebasert)\b/, "Tofu"],
-  [/\b(rapsolje|raps)\b/, "Rapeseed Oil"],
-  [/\b(olivenolje|oliven)\b/, "Olive Oil"],
-  [/\b(solsikkeolje|solsikke)\b/, "Sunflower Oil"],
-  [/\b(palmeolje|palme)\b/, "Palm Oil"],
-  [/\b(tomat)\b/, "Tomatoes"],
-  [/\b(løk|hvitløk|purre|sjalott)\b/, "Onions & Leeks"],
-  [/\b(gulrot|rotgrønnsak|sellerirot|kålrot|pastinakk|rødbet)\b/, "Root Vegetables"],
-  [/\b(brokkoli|blomkål|kål|grønnkål|rosenkål)\b/, "Brassicas"],
-  [/\b(squash|aubergine|paprika|agurk|salat|spinat)\b/, "Other Vegetables"],
-  [/\b(appelsin|sitron|lime|sitrus|grapefrukt)\b/, "Citrus Fruit"],
-  [/\b(banan)\b/, "Bananas"],
-  [/\b(eple)\b/, "Apples"],
-  [/\b(bær|drue|jordbær|blåbær|bringebær)\b/, "Berries & Grapes"],
-  [/\b(kaffe)\b/, "Coffee"],
-  [/\b(sjokolade|kakao)\b/, "Dark Chocolate"],
-  [/\b(melk)\b/, "Milk"],
-  [/\b(ost|parmesan|gulost)\b/, "Cheese"],
-  [/\b(egg)\b/, "Eggs"],
-  [/\b(laks|ørret|oppdrett|fisk)\b/, "Fish (farmed)"],
-  [/\b(reke|skalldyr|krabbe)\b/, "Crustaceans (farmed)"],
-  [/\b(kylling|fjørfe|kalkun)\b/, "Poultry Meat"],
-  [/\b(svin|gris)\b/, "Pig Meat"],
-  [/\b(storfe|biff|oksekjøtt|ku)\b/, "Bovine Meat (dairy herd)"],
-  [/\b(lam|sau)\b/, "Lamb & Mutton"],
+// Nøkkelord (norsk stamme) → P&N-produktkategori. Brukes til å FORESLÅ en kategori; mennesket
+// bekrefter. Hvert ledd er en `|`-separert liste GRUNNSTAMMER (ingen `\b`/bøyning her); matchingen
+// gjøres bøynings-TOLERANT i FOLDED_KEYWORD_PRODUCT (ADR 0091), så «kikert» treffer «kikerter»,
+// «linse» treffer «linser» osv. – uten at en stamme sluker en ny ordstamme (kålrot ≠ kål, se under).
+// REKKEFØLGEN er spesifikk→generell og betydningsbærende (første treff vinner): «kålrot» må stå før/
+// rutes til Root Vegetables, ikke fanges av «kål» i Brassicas; «sjokolade»/«kakao» før «melk» osv.
+const KEYWORD_PRODUCT: ReadonlyArray<readonly [string, string]> = [
+  ["havre|havregryn", "Oatmeal"],
+  ["hvete|hvetemel|mel|pasta|lasagne|spaghetti|brød|rug", "Wheat & Rye (Bread)"],
+  ["ris", "Rice"],
+  ["potet", "Potatoes"],
+  ["linse|bønne|kikert|belg|belgfrukt|belgvekst", "Other Pulses"],
+  ["ert", "Peas"],
+  ["tofu|soya|soyabønne|edamame|miso|tempeh|plantebasert", "Tofu"],
+  ["rapsolje|raps", "Rapeseed Oil"],
+  ["olivenolje|oliven", "Olive Oil"],
+  ["solsikkeolje|solsikke", "Sunflower Oil"],
+  ["palmeolje|palme", "Palm Oil"],
+  ["tomat", "Tomatoes"],
+  ["løk|hvitløk|purre|sjalott", "Onions & Leeks"],
+  ["gulrot|rotgrønnsak|sellerirot|kålrot|pastinakk|rødbet", "Root Vegetables"],
+  ["brokkoli|blomkål|kål|grønnkål|rosenkål", "Brassicas"],
+  ["squash|aubergine|paprika|agurk|salat|spinat", "Other Vegetables"],
+  ["appelsin|sitron|lime|sitrus|grapefrukt", "Citrus Fruit"],
+  ["banan", "Bananas"],
+  ["eple", "Apples"],
+  ["bær|drue|jordbær|blåbær|bringebær", "Berries & Grapes"],
+  ["kaffe", "Coffee"],
+  ["sjokolade|kakao", "Dark Chocolate"],
+  ["melk", "Milk"],
+  ["ost|parmesan|gulost", "Cheese"],
+  ["egg", "Eggs"],
+  ["laks|ørret|oppdrett|fisk", "Fish (farmed)"],
+  ["reke|skalldyr|krabbe", "Crustaceans (farmed)"],
+  ["kylling|fjørfe|kalkun", "Poultry Meat"],
+  ["svin|gris", "Pig Meat"],
+  ["storfe|biff|oksekjøtt|ku", "Bovine Meat (dairy herd)"],
+  ["lam|sau", "Lamb & Mutton"],
 ];
 
 // Fallback per ingredienskategori når navnet ikke gir et nøkkelordstreff.
@@ -213,9 +218,15 @@ const CATEGORY_FALLBACK: Partial<Record<IngredientCategory, string>> = {
 // Ingredienser P&N IKKE har en forsvarlig produktkategori for: krydder/urter (spormengder), salt/
 // mineraler, meierifett (smør/margarin) og vann. ADR 0074 lister disse som ærlige hull, så matcheren
 // foreslår dem ALDRI – de skal til eksplisitt review (Codex P2). En operatør kan fortsatt overstyre
-// bevisst med --product, men ingenting fabrikkeres automatisk.
-const NO_POORE_NEMECEK_MATCH =
-  /\b(salt|pepper|muskat|muskatnott|muskatnøtt|kanel|krydder|urt|urter|basilikum|persille|oregano|timian|dill|smor|smør|margarin|vann)\b/;
+// bevisst med --product, men ingenting fabrikkeres automatisk. Listen er nå LASTBÆRENDE også for
+// fullstendighets-gaten (ADR 0091): den (ikke «P&N fant ingenting») avgjør om miljø er N/A.
+//
+// Stammer (ikke ferdige bøyninger): matchingen er bøynings-tolerant (ADR 0091), så «urt» dekker
+// «urter»/«urten», «muskat» dekker «muskatnøtt». MÅ IKKE bli for vid: de avgrensede suffiksene gjør
+// at ekte matvarer IKKE blir hull (f.eks. «bønner» fanges ALDRI av et hull-ord). Foldes for
+// ASCII-slugger (smor→smør).
+const NO_POORE_NEMECEK_MATCH_STEMS =
+  "salt|pepper|muskat|muskatnøtt|kanel|krydder|urt|basilikum|persille|oregano|timian|dill|smør|margarin|vann";
 
 /**
  * Foreslår en P&N-produktkategori for en ingrediens ut fra navn (nøkkelord) og evt. kategori
@@ -223,16 +234,32 @@ const NO_POORE_NEMECEK_MATCH =
  * Returnerer `undefined` når ingenting passer eller varen er et dokumentert hull (krever da
  * eksplisitt `--product`).
  */
-// Diakritikk-foldede varianter (ADR 0086-oppfølging): auto-innhentingen mater nå ASCII-slugger
-// («hvitlok», «lok») som ellers bommet på de aksentuerte nøkkelordene (/løk/). Vi folder både
-// mønstrene (én gang) og søkenavnet, så «hvitlok» treffer «hvitløk»-regelen.
+// Diakritikk-foldede, bøynings-tolerante mønstre (ADR 0086/0091). To grep i ett:
+//  - FOLDING (ADR 0086): auto-innhentingen mater ASCII-slugger («hvitlok», «lok», «smor») som ellers
+//    bommet på de aksentuerte stammene; vi folder både stammene (én gang) og søkenavnet.
+//  - BØYNING (ADR 0091): vi pakker hver stamme i `\b(?:…)<bøyning>` (NORWEGIAN_INFLECTION_SUFFIX), så
+//    «kikert»→«kikerter», «linse»→«linser», «bønne»→«bønner» treffer – men avgrenset, så en stamme
+//    ikke sluker en ny ordstamme (kålrot fanges ikke av kål → rutingen bevares).
+// Stammene foldes FØR de pakkes, så bøyningssuffiksene (kun a-z) er aksent-frie.
+function foldedInflectedPattern(stems: string): RegExp {
+  return new RegExp(`\\b(?:${foldDiacritics(stems)})${NORWEGIAN_INFLECTION_SUFFIX}`);
+}
 const FOLDED_KEYWORD_PRODUCT: ReadonlyArray<readonly [RegExp, string]> = KEYWORD_PRODUCT.map(
-  ([pattern, product]) => [new RegExp(foldDiacritics(pattern.source), pattern.flags), product] as const,
+  ([stems, product]) => [foldedInflectedPattern(stems), product] as const,
 );
-const FOLDED_NO_MATCH = new RegExp(
-  foldDiacritics(NO_POORE_NEMECEK_MATCH.source),
-  NO_POORE_NEMECEK_MATCH.flags,
-);
+const FOLDED_NO_MATCH = foldedInflectedPattern(NO_POORE_NEMECEK_MATCH_STEMS);
+
+/**
+ * Er ingrediensnavnet et DOKUMENTERT miljø-hull (ADR 0074/0091)? Sant for salt/pepper/krydder/urter,
+ * smør/margarin og vann (og deres norske bøyninger) – varer P&N bevisst IKKE har en forsvarlig
+ * produktkategori for, så miljøbevis ikke kan skaffes. Avgrenset (ikke «alt P&N ikke kan mappe»):
+ * ekte matvarer som «bønner» er ALDRI hull. Autoritativ for fullstendighets-gatens N/A-regel (ADR
+ * 0091): kun et hull gjør manglende miljø til «ikke skaffbart» (slipper forbi); alt annet uten
+ * miljøbevis er et ekte hull (parkerer). Folder navnet, så ASCII-slugger («smor») også treffer.
+ */
+export function isEnvironmentDocumentedHole(ingredientName: string): boolean {
+  return FOLDED_NO_MATCH.test(foldDiacritics(ingredientName.toLowerCase().normalize("NFC")));
+}
 
 export function suggestPooreNemecekProduct(
   ingredientName: string,

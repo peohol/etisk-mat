@@ -52,6 +52,34 @@ export function foldDiacritics(value: string): string {
     .replace(/ç/g, "c");
 }
 
+/**
+ * Valgfrie norske bøyningsendelser for substantiv/adjektiv, som ett ikke-fangende ledd (ADR 0091).
+ * Brukes til å gjøre nøkkelord-matching bøynings-TOLERANT: en stamme treffer sine norske bøyninger
+ * (kikert→kikerter, linse→linser, bønne→bønner, ert→erter, urt→urter), ikke bare grunnformen.
+ *
+ * BEVISST AVGRENSET (ikke `[a-z]*`): kun de faktiske flertalls-/bestemt-form-endelsene, alltid
+ * etterfulgt av `\b`. To grunner til at det ikke blir for vidt:
+ *   1. Det utelukker at en stamme sluker en NY ordstamme – «kål» matcher IKKE «kålrot» (`rot` er
+ *      ingen bøyningsendelse), så spesifikk→generell-rutingen bevares (kålrot → Root Vegetables).
+ *   2. Genitiv-`s` er BEVISST UTELATT: en valgfri hale-`s` ville latt «sau» sluke «saus», «purre»
+ *      sluke «purres» osv. Ingrediensnavn brukes ikke i genitiv i oppskrifter, så tapet er null mot
+ *      en reell kollisjonsrisiko.
+ * Endelsene dekker bokmål (-er/-ene/-en/-et/-a/-e) og tåler nynorsk (-ar/-ane). Tar `\b`-en med, så
+ * mønsteret avsluttes på en ordgrense. Brukes på diakritikk-FOLDET tekst (kun a-z), så endelsene
+ * trenger ikke aksenter. (Irregulære omlyd-flertall som «gulrot»→«gulrøtter» dekkes bevisst ikke –
+ * de er sjeldne i kildedata og ville krevd en mye videre regel.)
+ */
+export const NORWEGIAN_INFLECTION_SUFFIX = "(?:e|a|en|et|ene|er|ar|ane|r)?\\b";
+
+/**
+ * Bygger et bøynings-tolerant regex fra en `|`-separert liste norske stammer (folded, a-z), på formen
+ * `\b(?:stamme1|stamme2|…)<bøyning>`. Stammene anker ordSTARTEN (`\b`), suffikset kun ordSLUTTEN, så
+ * matchingen er bøyningstolerant uten å bli prefiks-grådig. Innkapsler `NORWEGIAN_INFLECTION_SUFFIX`.
+ */
+export function norwegianStemPattern(stems: string, flags = ""): RegExp {
+  return new RegExp(`\\b(?:${stems})${NORWEGIAN_INFLECTION_SUFFIX}`, flags);
+}
+
 /** ISO 8601 dato-tid. UTC (Z-suffiks) anbefales. */
 export const IsoDateTime = z.string().datetime({ offset: true });
 

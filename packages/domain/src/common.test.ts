@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { Id, Uuid, isFixtureId, isUuid } from "./common";
+import {
+  foldDiacritics,
+  Id,
+  isFixtureId,
+  isUuid,
+  norwegianStemPattern,
+  Uuid,
+} from "./common";
 
 const UUID = "550e8400-e29b-41d4-a716-446655440000";
 
@@ -24,5 +31,34 @@ describe("ID-strategi", () => {
     expect(isFixtureId("src-rec-1")).toBe(true);
     expect(isFixtureId(UUID)).toBe(false);
     expect(isFixtureId("Ugyldig ID")).toBe(false);
+  });
+});
+
+describe("norwegianStemPattern (bøynings-tolerant matching, ADR 0091)", () => {
+  /** Hjelper: test mot diakritikk-foldet, lowercaset navn (slik konsumentene bruker det). */
+  const hit = (re: RegExp, name: string) => re.test(foldDiacritics(name.toLowerCase()));
+
+  it("matcher grunnform og regelrette norske bøyninger (flertall/bestemt form)", () => {
+    const pattern = norwegianStemPattern("kikert|linse|bonne|ert");
+    expect(hit(pattern, "kikert")).toBe(true);
+    expect(hit(pattern, "kikerter")).toBe(true); // flertall
+    expect(hit(pattern, "linser")).toBe(true);
+    expect(hit(pattern, "bønner")).toBe(true); // foldes til bonner
+    expect(hit(pattern, "erten")).toBe(true); // bestemt form
+  });
+
+  it("er avgrenset: en stamme sluker ikke en ny ordstamme (rutings-bevaring)", () => {
+    // «kål» skal IKKE matche «kålrot» – «rot» er ingen bøyningsendelse. Dette er invarianten som
+    // bevarer spesifikk→generell-rekkefølgen i nøkkelordlistene (ADR 0091).
+    const pattern = norwegianStemPattern("kal");
+    expect(hit(pattern, "kal")).toBe(true);
+    expect(hit(pattern, "kalrot")).toBe(false);
+  });
+
+  it("utelater genitiv-`s`, så «sau» ikke sluker «saus»", () => {
+    const pattern = norwegianStemPattern("sau");
+    expect(hit(pattern, "sau")).toBe(true);
+    expect(hit(pattern, "sauer")).toBe(true);
+    expect(hit(pattern, "saus")).toBe(false);
   });
 });

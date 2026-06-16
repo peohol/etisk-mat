@@ -45,6 +45,20 @@ describe("suggestBiodiversityRisk (ADR 0076)", () => {
     expect(suggestBiodiversityRisk("oksekjøtt")?.risk).toBe("high");
   });
 
+  it("fanger regelrette BØYNINGER av de korte kjøtt-ordene, men ikke kolliderende ord (ADR 0091)", () => {
+    // Tidligere bommet flertall/bestemt form på \b\b-grensa («sauer», «okser», «kuer», «kalver»).
+    expect(suggestBiodiversityRisk("sauer")?.risk).toBe("high");
+    expect(suggestBiodiversityRisk("okser")?.risk).toBe("high");
+    expect(suggestBiodiversityRisk("kuer")?.risk).toBe("high");
+    expect(suggestBiodiversityRisk("kalver")?.risk).toBe("high");
+    expect(suggestBiodiversityRisk("biffen")?.risk).toBe("high");
+    // Avgrenset (ikke for vid): kolliderende ord skal IKKE flagges via kjøtt-stammene. Genitiv-`s`
+    // er utelatt nettopp for at «sau» ikke skal sluke «saus» (ADR 0091).
+    expect(suggestBiodiversityRisk("saus")).toBeUndefined(); // ikke «sau»
+    expect(suggestBiodiversityRisk("lampe")).toBeUndefined(); // ikke «lam»
+    expect(suggestBiodiversityRisk("kurv")).toBeUndefined(); // ikke «ku»
+  });
+
   it("setter tempererte plantevekster lavt og animalske moderat", () => {
     expect(suggestBiodiversityRisk("potet", "grønnsak")?.risk).toBe("low");
     expect(suggestBiodiversityRisk("havregryn", "korn")?.risk).toBe("low");

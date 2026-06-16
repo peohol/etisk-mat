@@ -29,6 +29,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0025 – Integrasjonstest av Matvaretabellen-importen mot ephemeral Postgres](0025-supabase-import-integration-test.md)
 - [0026 – Strukturert RecipeStep-modell for veiledet matlagingsmodus](0026-recipe-step-model.md)
 - [0027 – Lagring av veiledede steg og kobling til oppskrift (fase 3, design)](0027-recipe-step-persistence.md)
+- [0091 – Bøynings-tolerant miljø-nøkkelordmatching + herdet «miljø N/A»-gate](0091-miljo-keyword-inflection-og-gate-harding.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).
