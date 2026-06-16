@@ -116,7 +116,7 @@ create table evidence_items (
   subject_id uuid,
   claim text not null,
   dimension text
-    check (dimension in ('health','environment','welfare','ethics','price','availability')),
+    check (dimension in ('health','environment','welfare','ethics','price')),
   value double precision,
   value_unit text
     check (value_unit in ('g','mg','µg','kcal','kJ','g_protein','g_fat','g_carbohydrate','g_fiber','g_salt','g_sugar','g_saturated_fat','kg_co2e','l_water','m2_land','nok','unknown')),
@@ -370,7 +370,7 @@ create table scores (
   subject_type text not null check (subject_type in ('ingredient','recipe')),
   subject_id uuid not null,
   dimension text not null
-    check (dimension in ('health','environment','welfare','ethics','price','availability')),
+    check (dimension in ('health','environment','welfare','ethics','price')),
   basis text not null default 'unspecified'
     check (basis in ('per_serving','per_100g','total','unspecified')),
   value double precision not null check (value between 0 and 100),

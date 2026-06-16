@@ -28,7 +28,6 @@ export const DETAIL_DIMENSIONS: ScoreDimension[] = [
   "environment",
   "ethics",
   "welfare",
-  "availability",
 ];
 
 export function dimLabel(dimension: ScoreDimension): string {
@@ -65,10 +64,6 @@ export const DIMENSION_EXPLAINERS: Record<ScoreDimension, DimensionExplainer> = 
   price: {
     what: "omtrent hva retten koster.",
     how: "Vi summerer anslått pris for ingrediensene og deler på antall porsjoner.",
-  },
-  availability: {
-    what: "hvor lett maten er å få tak i.",
-    how: "Vi ser på sesong og tilgjengelighet i vanlige butikker.",
   },
 };
 

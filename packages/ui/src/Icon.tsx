@@ -9,7 +9,6 @@ export type IconName =
   | "price"
   | "ethics"
   | "welfare"
-  | "availability"
   // ui
   | "search"
   | "back"
@@ -74,12 +73,6 @@ const PATHS: Record<IconName, ReactNode> = {
       <circle cx="12" cy="8" r="1.7" />
       <circle cx="17" cy="10" r="1.7" />
       <path d="M8.5 16.5c0-2.2 1.6-3.8 3.5-3.8s3.5 1.6 3.5 3.8c0 1.6-1.4 2.3-3.5 2.3s-3.5-.7-3.5-2.3z" />
-    </g>
-  ),
-  availability: (
-    <g>
-      <path d="M12 21s6-5.3 6-10a6 6 0 10-12 0c0 4.7 6 10 6 10z" />
-      <circle cx="12" cy="11" r="2" />
     </g>
   ),
   search: (

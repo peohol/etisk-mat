@@ -5,7 +5,7 @@ En avansert matlagings-app som gjør det enklere å lage sunn, god og etisk mat.
 Dette repoet er **grunnmuren** for en norsk, kildebelagt oppskriftsplattform drevet av
 KI-agenter. Plattformen skal samle matoppskrifter, standardisere dem til norsk bokmål og
 norske enheter, bygge en ingrediensdatabase, og etter hvert beregne forklarbare skårer for
-helse, miljø, dyrevelferd, etikk, pris og tilgjengelighet. Smak skåres ikke – den dekkes av
+helse, miljø, dyrevelferd, etikk og pris. Smak skåres ikke – den dekkes av
 fremtidige brukervurderinger (ADR 0036).
 
 > **Status:** Tidlig versjon. Alle skårer er **eksempeldata** og representerer ingen reelle

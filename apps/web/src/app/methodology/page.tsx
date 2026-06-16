@@ -37,7 +37,6 @@ const METHOD_DIMENSIONS: { dimension: ScoreDimension; sourceDimensions: string[]
   { dimension: "welfare", sourceDimensions: ["animal_welfare"] },
   { dimension: "ethics", sourceDimensions: [] },
   { dimension: "price", sourceDimensions: ["price"] },
-  { dimension: "availability", sourceDimensions: [] },
 ];
 
 /**
