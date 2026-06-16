@@ -966,11 +966,19 @@ a.em-srctag:hover {
   font: inherit;
   cursor: pointer;
 }
+/* Bakteppet hører KUN til mobil-oppsprett. På desktop må det ikke rendres – ellers ville dette
+   gjennomsiktige fullskjerm-laget (over toppbaren) stjele hover og lukke nedtrekket umiddelbart. */
 .em-tabbackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 39;
-  background: transparent;
+  display: none;
+}
+@media (max-width: 860px) {
+  .em-tabbackdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: transparent;
+  }
 }
 .em-tabmenu {
   position: absolute;
