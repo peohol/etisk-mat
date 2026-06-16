@@ -257,6 +257,48 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     expect(flote).not.toContain("dyrevelferd");
   });
 
+  it("matcher på det NORSKE ingrediens-navnet (slug), ikke den engelske kildelinjen", async () => {
+    // Regresjon (ADR 0086-oppfølging): Wikibooks-ekstrakter er engelske. Matvaretabellen er norsk, så
+    // den engelske linjen «2 avocados» traff aldri. Nå utledes søkenavnet av sluggen «ing-avokado» →
+    // «avokado», som treffer «Avokado, rå» (diakritikk-folding i matcheren tar ascii ↔ aksent).
+    const candId = "cand-avokado";
+    await mkdir(path.join(baseDir, "work", candId), { recursive: true });
+    await writeFile(
+      path.join(baseDir, "candidates", `${candId}.json`),
+      JSON.stringify({ ...CANDIDATE, id: candId, recipeId: "recipe-avokado" }),
+    );
+    await writeFile(
+      path.join(baseDir, "work", candId, "recipe.json"),
+      JSON.stringify({
+        ...RECIPE,
+        id: "recipe-avokado",
+        slug: "avokado",
+        ingredients: [
+          { ingredientId: "ing-avokado", displayQuantity: 2, displayUnit: "stk" },
+        ],
+      }),
+    );
+    await writeFile(
+      path.join(baseDir, "work", candId, "extract.json"),
+      JSON.stringify({ ...EXTRACT, title: "Avokado", ingredientLines: ["2 avocados"] }),
+    );
+
+    const result = await handleAcquireGaps(candId, baseDir, {
+      dryRun: true,
+      foods: [food("06.avo", "06.9", "Avokado, rå")],
+      nutritionFixturesDir,
+      impactFixturesDir,
+      alreadyMappedEnv: new Set<string>(),
+      alreadyMappedBio: new Set<string>(),
+      alreadyMappedWelfare: new Set<string>(),
+    });
+    // Kjernen i fiksen: ernæringen blir HENTET via det norske navnet (før traff den engelske linjen 0).
+    // (Miljø/biodiversitet for avokado er en egen dekningssak – P&N mangler produktet – så raden er DELVIS.)
+    const line = result.message.split("\n").find((l) => l.includes("ing-avokado")) ?? "";
+    expect(line).toContain("ing-mvt-avokado");
+    expect(line).toContain("ernæring");
+  });
+
   it("avviser kjøring når kandidaten ikke er «deduped»", async () => {
     await writeFile(
       path.join(baseDir, "candidates", `${CANDIDATE.id}.json`),

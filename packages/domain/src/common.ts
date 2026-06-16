@@ -35,6 +35,23 @@ export const Slug = z
   .string()
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Må være en slug i små bokstaver med bindestrek mellom ord");
 
+/**
+ * Folder norske/europeiske diakritiske tegn til ASCII for diakritikk-UAVHENGIG navnesammenligning
+ * (ADR 0086-oppfølging). Ingrediens-id-er/slugger er ASCII (f.eks. «hvitlok» for «hvitløk»,
+ * «jalapeno» for «jalapeño»), så katalog-/nøkkelordmatching som bruder aksenter må folde begge sider.
+ * Brukes KUN til sammenligning – ikke til visningstekst (vi viser alltid korrekt bokmål).
+ */
+export function foldDiacritics(value: string): string {
+  return value
+    .replace(/ø/g, "o")
+    .replace(/æ/g, "ae")
+    .replace(/å/g, "a")
+    .replace(/[éèê]/g, "e")
+    .replace(/ñ/g, "n")
+    .replace(/ü/g, "u")
+    .replace(/ç/g, "c");
+}
+
 /** ISO 8601 dato-tid. UTC (Z-suffiks) anbefales. */
 export const IsoDateTime = z.string().datetime({ offset: true });
 

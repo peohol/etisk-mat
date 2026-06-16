@@ -70,6 +70,19 @@ function workPath(baseDir: string, candidateId: string, file: string): string {
   return path.join(baseDir, "work", candidateId, file);
 }
 
+/**
+ * Norsk søkenavn utledet av ingrediens-id-en/sluggen fra standardiseringen, f.eks.
+ * «ing-rodvinseddik» → «rodvinseddik», «ing-mvt-hvitlok» → «hvitlok». Matvaretabellen-katalogen er
+ * NORSK, så vi matcher mot det norske navnet – ikke den engelske kildelinjen (som aldri traff, ADR
+ * 0086-oppfølging). ASCII-sluggen treffer aksentuerte katalognavn via diakritikk-folding i matcheren.
+ */
+function ingredientNameFromId(id: string): string {
+  return id
+    .replace(/^ing-(mvt-)?/, "")
+    .replace(/-/g, " ")
+    .trim();
+}
+
 export async function handleAcquireGaps(
   candidateId: string,
   baseDir: string,
@@ -112,15 +125,19 @@ export async function handleAcquireGaps(
 
   const rows: GapRow[] = [];
   for (const ref of references) {
+    // Primært: det NORSKE navnet fra ingrediens-sluggen (standardiseringen). Reserve: rens den
+    // engelske kildelinjen (sjelden nyttig mot den norske katalogen, men bedre enn ingenting).
+    const slugName = ingredientNameFromId(ref.recipeIngredientId);
     const sourceLine = ref.sourceLines[0];
-    const parsedName = sourceLine ? parseIngredientName(sourceLine) : undefined;
+    const parsedName =
+      slugName.length > 0 ? slugName : sourceLine ? parseIngredientName(sourceLine) : undefined;
     if (!parsedName) {
       rows.push({
         recipeIngredientId: ref.recipeIngredientId,
         outcome: "no_name",
         dimensions: [],
         needsReview: [],
-        detail: `Klarte ikke å rense et navn fra «${sourceLine ?? ""}» – overlates til kanonisering/review.`,
+        detail: `Klarte ikke å utlede et navn fra «${ref.recipeIngredientId}» – overlates til kanonisering/review.`,
       });
       continue;
     }
