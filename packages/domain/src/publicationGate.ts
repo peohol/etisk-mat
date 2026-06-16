@@ -9,6 +9,11 @@ import type { SkepticReviewStatus } from "./skepticReview";
  * Selve forklaringstekstene (kort + teknisk) genereres i et eget steg; her sjekker vi bare at de FINNES,
  * sammen med de ikke-forhandlelige kravene: kilde (provenance), ikke eksempeldata, confidence over
  * terskel, og ingen åpne røde flagg fra skeptiker-agenten.
+ *
+ * Confidence-terskelen kan slås AV per kall (`enforceConfidenceFloor: false`) for OPPSKRIFTER (ADR
+ * 0093/0094): en levedyktig rett publiseres også med tynt grunnlag, og ærligheten ligger i
+ * per-dimensjon «Ikke vurdert»/«Foreløpig»-visning + at uskårede rangeres sist – ikke i en samlet
+ * confidence-blokk. Kilde- og eksempeldata-kravene er fortsatt ufravikelige.
  */
 
 /**
@@ -56,6 +61,21 @@ export interface PublicationGateInput {
   confidence: Confidence;
   /** Laveste tillatte confidence. Standard `MIN_PUBLISH_CONFIDENCE`. */
   minConfidence?: number;
+  /**
+   * Skal confidence under terskelen BLOKKERE publisering? Standard `true` (ingredienser m.m.).
+   *
+   * Oppskrifter setter `false` (ADR 0093/0094): en levedyktig rett publiseres også med tynt
+   * grunnlag – ærligheten ligger i per-dimensjon «Ikke vurdert»/«Foreløpig»-visning og at uskårede
+   * rangeres sist, ikke i en samlet confidence-blokk. En ugyldig confidence-verdi (NaN/feil skala)
+   * blokkerer fortsatt uansett (det er en bug, ikke et tynt grunnlag); lav-men-gyldig blir et notat.
+   */
+  enforceConfidenceFloor?: boolean;
+  /**
+   * Ble det beregnet minst én skår? Standard `true`. Oppskrifter sender `false` når INGEN dimensjon
+   * kunne beregnes – da er det ingenting å vise, så den auto-publiseres ikke (→ manuell kø), selv om
+   * confidence-gulvet er av (ADR 0093/0094).
+   */
+  hasComputedScore?: boolean;
   /** Status fra skeptiker-agenten, hvis kjørt. */
   skepticStatus?: SkepticReviewStatus;
   /** Antall åpne publiseringsblokkere fra skeptiker-agenten. */
@@ -85,12 +105,27 @@ export function evaluatePublication(input: PublicationGateInput): PublicationDec
     );
   }
 
+  // `hasComputedScore` defaulter til true (bakoverkompatibelt for ingredienser m.m.).
+  const enforceConfidenceFloor = input.enforceConfidenceFloor ?? true;
+  if (input.hasComputedScore === false) {
+    blockers.push("Ingen skår kunne beregnes – ingenting å vise (auto-publiseres ikke).");
+  }
+
   if (!input.hasSource) blockers.push("Mangler kilde (provenance).");
   if (input.isExampleData) blockers.push("Eksempeldata kan ikke publiseres.");
   if (!confidenceCheck.success) {
+    // En ugyldig confidence (NaN/feil skala) er en bug og blokkerer ALLTID – også uten gulv.
     blockers.push("Ugyldig confidence-verdi (må være et tall i [0, 1]).");
   } else if (confidenceCheck.data < minConfidence) {
-    blockers.push(`Confidence ${confidenceCheck.data} er under terskelen ${minConfidence}.`);
+    if (enforceConfidenceFloor) {
+      blockers.push(`Confidence ${confidenceCheck.data} er under terskelen ${minConfidence}.`);
+    } else {
+      // ADR 0093/0094: gulvet er av (oppskrift) – lav confidence blokkerer ikke, men noteres for
+      // åpenhet. Tynne dimensjoner vises som «Ikke vurdert»/«Foreløpig» og rangeres sist i visningen.
+      notes.push(
+        `Lav samlet confidence (${confidenceCheck.data} < ${minConfidence}); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.`,
+      );
+    }
   }
   if (input.skepticStatus === "fail") {
     blockers.push("Skeptiker-agenten ga status 'fail'.");

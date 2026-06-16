@@ -1175,9 +1175,11 @@ export interface ReviewStepData {
  *
  * To deler: (1) en KI-skeptiker (`runSkepticReview`, ADR 0030) angriper evidenspakken og kan sette
  * publiseringsblokkere, og (2) den DETERMINISTISKE publiserings-gaten (`evaluatePublication`,
- * ADR 0022) avgjør forutsigbart om retten kan publiseres – krever kilde, ikke-eksempeldata,
- * confidence over terskel, begge forklaringene og ingen åpne røde flagg. Gaten er KODE, ikke KI, så
- * selve publiseringsbeslutningen er reproduserbar.
+ * ADR 0022) avgjør forutsigbart om retten kan publiseres – krever kilde, ikke-eksempeldata, begge
+ * forklaringene og ingen åpne røde flagg. For OPPSKRIFTER er confidence-gulvet AV (ADR 0093/0094): en
+ * levedyktig rett publiseres også med tynt grunnlag (per-dimensjon «Ikke vurdert»-visning + rangeres
+ * sist bærer ærligheten), men en rett HELT uten beregnet skår auto-publiseres ikke (→ needs_review).
+ * Gaten er KODE, ikke KI, så selve publiseringsbeslutningen er reproduserbar.
  *
  * Kandidaten avanseres ALLTID til `reviewed` (gjennomgangen er gjort). Slipper gaten retten gjennom,
  * påføres skårene oppskriften, status settes til `published`, og kandidaten går `reviewed → published`.
@@ -1216,6 +1218,11 @@ export async function runReviewStep(
     // skårer skal aldri publiseres (CLAUDE.md: published ≠ eksempeldata). (Codex P2, PR #159.)
     isExampleData: recipe.isExampleData || scores.some((score) => score.isExampleData),
     confidence: recipeOverallConfidence(scores),
+    // ADR 0093/0094: en levedyktig rett publiseres også med tynt grunnlag – confidence-gulvet
+    // BLOKKERER ikke (ærligheten ligger i per-dimensjon «Ikke vurdert»-visning + at uskårede rangeres
+    // sist). Men en rett HELT uten beregnet skår auto-publiseres ikke (ingenting å vise) → manuell kø.
+    enforceConfidenceFloor: false,
+    hasComputedScore: scores.length > 0,
     skepticStatus: skeptic.data.status,
     skepticPublishBlockers: skeptic.data.publishBlockers.length,
     hasShortExplanation: explanation.shortText.length > 0,
