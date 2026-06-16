@@ -11,7 +11,7 @@ import {
   physicalUnitLabel,
   type NutrientMappingEntry,
 } from "./nutrientMapping";
-import type { RawFood, Snapshot, SnapshotRow } from "./rawSchema";
+import type { RawFood, RawPortion, Snapshot, SnapshotRow } from "./rawSchema";
 import acquiredSelectionJson from "./fixtures/acquired-selection.json";
 
 /**
@@ -354,10 +354,12 @@ export interface DerivedMassFact {
  * Utleder masse­faktatall fra Matvaretabellens porsjonsdata (ADR 0060):
  *   - `densityGramPerMl` fra «dl»-porsjonen (entydig: 1 dl = 100 ml ⇒ tetthet = gram/100),
  *     som lar masselaget regne om ml/dl/ss/ts → gram.
- *   - `gramPerPiece` KUN fra en porsjon med `portionName === "stk"` (ekte tellbart stykk) når det
- *     finnes nøyaktig én. VIKTIG (Codex P2): `portionUnit === "stk"` er IKKE nok – Matvaretabellen
- *     bruker det også for «spiseskje», «teskje», «glass», «porsjon», «fedd» osv. Filtrering på
- *     `portionName === "stk"` hindrer at en skje-/glassvekt feilaktig blir gram-per-stykk.
+ *   - `gramPerPiece` fra HELE-stykk-porsjoner. VIKTIG (Codex P2): `portionUnit === "stk"` er IKKE
+ *     nok – Matvaretabellen bruker det også for «spiseskje», «teskje», «glass», «porsjon», «fedd»,
+ *     «skive», «båt», «beger», «boks» osv. Vi filtrerer derfor på at `portionName` starter med ORDET
+ *     «stk» (`^stk\b`), som dekker både rene «stk» og størrelsesvariantene «stk (liten/middels/stor)»
+ *     uten å slippe gjennom skje-/glass-/fedd-mål. Flere størrelser slås sammen til ÉN representativ
+ *     vekt i {@link representativePieceWeight}.
  * Begge er kildebelagte (Matvaretabellen), men settes bare ved entydig grunnlag.
  */
 export function resolvePortionMassFacts(portions: SnapshotRow["portions"]): DerivedMassFact[] {
@@ -373,19 +375,44 @@ export function resolvePortionMassFacts(portions: SnapshotRow["portions"]): Deri
       sourceMeasure: `1 dl = ${dl[0].quantity} g`,
     });
   }
-  // Kun ekte stykk (portionName === "stk"), ikke skje/glass/porsjon/fedd.
-  const stk = portions.filter(
-    (p) => p.portionUnit === "stk" && p.portionName === "stk" && p.unit === "g" && p.quantity > 0,
+  // Hele tellbare stykker: portionName starter med ordet «stk» (ev. «stk (liten/middels/stor)»),
+  // ikke skje/glass/porsjon/fedd/skive/båt. Matvaretabellen lister ofte flere størrelser – velg én
+  // representativ standardvekt (se representativePieceWeight) i stedet for å kreve nøyaktig én rad.
+  const wholePieces = portions.filter(
+    (p) => p.portionUnit === "stk" && /^stk\b/i.test(p.portionName) && p.unit === "g" && p.quantity > 0,
   );
-  if (stk.length === 1 && stk[0]) {
+  const gramPerPiece = representativePieceWeight(wholePieces);
+  if (gramPerPiece !== undefined) {
     facts.push({
       field: "gramPerPiece",
-      value: stk[0].quantity,
+      value: gramPerPiece,
       attributeUnit: "g/stk",
-      sourceMeasure: `1 stk = ${stk[0].quantity} g`,
+      sourceMeasure: `1 stk = ${gramPerPiece} g`,
     });
   }
   return facts;
+}
+
+/**
+ * Velger ÉN representativ standardvekt for «1 stk» fra Matvaretabellens hele-stykk-porsjoner, som
+ * ofte kommer i flere størrelser («stk (liten)», «stk (middels)», «stk (stor)») eller med et ekstra
+ * lite «stk»-delmål:
+ *   - finnes «middels» → bruk den (den typiske størrelsen),
+ *   - ellers finnes både «liten» og «stor» → bruk midtpunktet (typisk mellomstørrelse),
+ *   - ellers → bruk det STØRSTE hele-stykk-målet (selve den hele varen; mindre «stk»-mål er delstykker).
+ * Returnerer `undefined` når det ikke finnes noen hele-stykk-porsjon. Alle utfall er kildebelagte
+ * (verdiene kommer rett fra Matvaretabellens porsjonsdata; kun valget mellom dem er vår regel).
+ */
+function representativePieceWeight(wholePieces: readonly RawPortion[]): number | undefined {
+  if (wholePieces.length === 0) return undefined;
+  const middels = wholePieces.find((p) => /\bmiddels\b/i.test(p.portionName))?.quantity;
+  if (middels !== undefined) return middels;
+  const liten = wholePieces.find((p) => /\bliten\b/i.test(p.portionName))?.quantity;
+  const stor = wholePieces.find((p) => /\bstor\b/i.test(p.portionName))?.quantity;
+  if (liten !== undefined && stor !== undefined) {
+    return Number(((liten + stor) / 2).toFixed(4));
+  }
+  return Math.max(...wholePieces.map((p) => p.quantity));
 }
 
 function mapRow(row: SnapshotRow): RowImport {

@@ -125,6 +125,16 @@ describe("Mapping til Ingredient", () => {
     expect(byId.get("ing-mvt-smor")?.gramPerPiece).toBeUndefined();
     expect(byId.get("ing-mvt-melk")?.gramPerPiece).toBeUndefined();
   });
+
+  it("utleder gram-per-stykk fra størrelsesvarianter og duplikate stk-mål (avokado/lime/potet)", () => {
+    const byId = new Map(matvaretabellenImport.ingredients.map((i) => [i.id, i] as const));
+    // Avokado har «stk (liten)» 130 g og «stk (stor)» 220 g (ingen «middels») → midtpunkt 175 g.
+    expect(byId.get("ing-mvt-avokado")?.gramPerPiece).toBe(175);
+    // Lime har to «stk»-mål (65 g helt + 17 g delstykk) + skive/båt → største hele stykk: 65 g.
+    expect(byId.get("ing-mvt-lime")?.gramPerPiece).toBe(65);
+    // Potet har liten/middels/stor → «middels» foretrekkes: 55 g.
+    expect(byId.get("ing-mvt-potet")?.gramPerPiece).toBe(55);
+  });
 });
 
 // Næringsbevis vs. masse-bevis (ADR 0060): masse-faktatall (tetthet/gram-per-stykk) er en egen
