@@ -14,14 +14,16 @@ plattformens **første godkjente oppskrifts-crawlekilde** (ADR 0086).
 
 ## Sjekkliste (recipe-crawling-policy.md)
 
-1. **robots.txt:** Wikimedia tillater henting via det offentlige MediaWiki-API-et
-   (`/w/api.php`). Crawleren henter robots.txt først og håndhever `Disallow`/`Allow` +
-   `Crawl-delay` deterministisk i kode (`@etisk-mat/recipe-crawler/robots.ts`) for vår
-   User-Agent. Ved tvil/avslag hentes ingenting.
+1. **robots.txt:** Wikimedias robots.txt har `Disallow: /w/`, så action-API-et (`/w/api.php`) er
+   robots-nektet for generelle bots – men leser-stien `/wiki/` er tillatt. Crawleren henter derfor
+   wikiteksten via leser-stien `/wiki/<tittel>?action=raw` (ADR 0087), ikke via API-et. Den henter
+   robots.txt først og håndhever `Disallow`/`Allow` + `Crawl-delay` deterministisk i kode
+   (`@etisk-mat/recipe-crawler/robots.ts`) for vår User-Agent. Ved tvil/avslag hentes ingenting.
 2. **Bruksvilkår:** Wikibooks-innhold er dobbeltlisensiert **CC BY-SA 3.0** (+ GFDL). Maskinell
    lesing og gjenbruk av faktainnhold er tillatt med kildeangivelse og share-alike. Vi gjengir kun
    strukturerte fakta og omskriver dem til stilguiden.
-3. **Åpent innhold:** Ingen innlogging, betalingsmur eller tekniske sperrer omgås. API-et er åpent.
+3. **Åpent innhold:** Ingen innlogging, betalingsmur eller tekniske sperrer omgås. Leser-stien
+   (`?action=raw`) er åpen.
 4. **Omfangsvurdering:** Vi henter et begrenset, kuratert utvalg (start: 5 oppskrifter). Ingen
    systematisk tømming av domenet (databasevern, åvl. § 24). Tak settes av frølisten + crawler-
    rate limits.
@@ -42,7 +44,8 @@ plattformens **første godkjente oppskrifts-crawlekilde** (ADR 0086).
 
 - Godkjenningen gjelder **kun** `recipe`-dimensjonen (oppskriftsstruktur), `approved` +
   `allowedUse: full`. IKKE næring/miljø/pris/dyrevelferd/etikk.
-- `retrievalMethodsAllowed: ["api", "manual"]` – crawleren henter via MediaWiki-API-et (`api`),
+- `retrievalMethodsAllowed: ["api", "manual"]` – crawleren henter via leser-stien
+  `/wiki/<tittel>?action=raw` (fortsatt en programmatisk MediaWiki-henting, derav `api`; ADR 0087),
   og fil-innboks-håndtrykket regnes som manuell registrering av import-gaten (ADR 0053/0055).
 
 ## Revurdering

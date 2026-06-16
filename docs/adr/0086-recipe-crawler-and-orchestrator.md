@@ -3,6 +3,13 @@
 Status: akseptert
 Dato: 2026-06-15
 
+> **Oppdatering (ADR 0087):** Henteren bruker IKKE lenger action-API-et `/w/api.php` – Wikimedias
+> robots.txt har `Disallow: /w/`, så det endepunktet er robots-nektet (en live crawl hentet 0
+> sider). Crawleren henter nå wikiteksten via den robots-tillatte leser-stien
+> `/wiki/<tittel>?action=raw` (med manuell `#REDIRECT`-følging). Se
+> `docs/adr/0087-recipe-crawler-leser-sti-action-raw.md`. Referansene til «MediaWiki-API-et» under
+> skal leses i lys av dette.
+
 ## Kontekst
 
 ADR 0051/0052 vedtok at oppskrifter kan crawles, men KUN fra domener som er menneskelig godkjent i

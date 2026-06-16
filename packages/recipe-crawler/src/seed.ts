@@ -3,8 +3,9 @@
  *
  * Vi henter et LITE, håndplukket utvalg – ikke samlingen som sådan (databasevern, ADR 0051). Disse
  * fem er enkle basisoppskrifter som egner seg godt for et første gjennomløp av agent-pipelinen. Den
- * faktiske sidetittelen verifiseres ved første live henting (MediaWiki-API-et følger redirects); en
- * tittel som ikke finnes rapporteres og hoppes trygt over (ingen oppdiktede oppskrifter).
+ * faktiske sidetittelen verifiseres ved første live henting (leser-stien `?action=raw` følges med
+ * manuell `#REDIRECT`-håndtering, ADR 0087); en tittel som ikke finnes rapporteres og hoppes trygt
+ * over (ingen oppdiktede oppskrifter).
  */
 
 export const WIKIBOOKS_COOKBOOK_ORIGIN = "https://en.wikibooks.org";

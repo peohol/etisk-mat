@@ -22,7 +22,6 @@ export {
   buildInboxItem,
   inboxFileName,
   crawlWikibooksCookbook,
-  WIKIBOOKS_API_PATH,
   type CrawledInboxItem,
   type CrawlPlan,
   type CrawlPlanEntry,
