@@ -13,26 +13,18 @@ function fakeFetch(): typeof fetch {
   return (async (input: string | URL) => {
     const url = typeof input === "string" ? input : input.toString();
     if (url.endsWith("/robots.txt")) {
-      // Realistisk: API-endepunktet er tillatt (Wikimedia tillater API-tilgang).
-      return new Response("User-agent: *\nDisallow: /wiki/Special:", { status: 200 });
+      // Realistisk Wikimedia-robots: action-API-et /w/ er nektet, men leser-stien /wiki/ er tillatt
+      // (kun Special: sperret). Crawleren henter via /wiki/<tittel>?action=raw (ADR 0087).
+      return new Response("User-agent: *\nDisallow: /w/\nAllow: /wiki/\nDisallow: /wiki/Special:", {
+        status: 200,
+      });
     }
-    const requested = new URL(url).searchParams.get("titles") ?? "";
-    return new Response(
-      JSON.stringify({
-        query: {
-          pages: [
-            {
-              pageid: 1,
-              title: requested,
-              revisions: [
-                { revid: 9, slots: { main: { content: `== Ingredients ==\n* en ingrediens (${requested})` } } },
-              ],
-            },
-          ],
-        },
-      }),
-      { status: 200 },
+    // Leser-stien gir rå wikitekst (text/x-wiki), ikke JSON.
+    const title = decodeURIComponent(new URL(url).pathname.replace(/^\/wiki\//, "")).replace(
+      /_/g,
+      " ",
     );
+    return new Response(`== Ingredients ==\n* en ingrediens (${title})`, { status: 200 });
   }) as unknown as typeof fetch;
 }
 

@@ -14,43 +14,47 @@ const SEEDS = [
   { title: "Cookbook:Hummus", note: "b" },
 ] as const;
 
-// Realistisk robots.txt: API-endepunktet (/w/api.php) og innholdssidene er tillatt; kun Special:
-// e.l. er sperret. (Wikimedia tillater API-tilgang.)
-const ROBOTS_ALLOW_ALL = "User-agent: *\nDisallow: /wiki/Special:";
+// Realistisk Wikimedia-robots.txt: `/w/` (action-API-et) er DISALLOW-et for generelle bots, mens
+// leser-stien `/wiki/` er tillatt (kun Special: e.l. er sperret). Dette er hele poenget med ADR
+// 0087: vi henter via `/wiki/<tittel>?action=raw`, ikke via `/w/api.php`.
+const WIKIMEDIA_ROBOTS = [
+  "User-agent: *",
+  "Disallow: /w/",
+  "Allow: /wiki/",
+  "Disallow: /wiki/Special:",
+].join("\n");
 
-/** Fake fetch som ruter på URL: robots.txt + API-svar per tittel. */
+/** Trekker MediaWiki-tittelen ut av en leser-URL (`/wiki/<encoded>` → understrek tilbake til mellomrom). */
+function titleFromReaderUrl(url: string): string {
+  const path = new URL(url).pathname; // f.eks. /wiki/Cookbook:Guacamole
+  const encoded = path.replace(/^\/wiki\//, "");
+  return decodeURIComponent(encoded).replace(/_/g, " ");
+}
+
+/**
+ * Fake fetch som ruter på leser-URL (ADR 0087): robots.txt + `?action=raw`-svar per tittel.
+ * - `{ wikitext }` ⇒ 200 med wikiteksten.
+ * - `{ redirectTo }` ⇒ 200 med `#REDIRECT [[redirectTo]]` (manuell redirect-følging testes).
+ * - `{ missing: true }` ⇒ 404 (siden finnes ikke).
+ */
 function fakeFetch(opts: {
   robots?: string;
-  pages?: Record<string, { title?: string; missing?: boolean; wikitext?: string }>;
+  pages?: Record<string, { wikitext?: string; redirectTo?: string; missing?: boolean }>;
 }): typeof fetch {
   return (async (input: string | URL) => {
     const url = typeof input === "string" ? input : input.toString();
     if (url.endsWith("/robots.txt")) {
-      return new Response(opts.robots ?? ROBOTS_ALLOW_ALL, { status: 200 });
+      return new Response(opts.robots ?? WIKIMEDIA_ROBOTS, { status: 200 });
     }
-    const parsed = new URL(url);
-    const requested = parsed.searchParams.get("titles") ?? "";
-    const page = opts.pages?.[requested];
+    const title = titleFromReaderUrl(url);
+    const page = opts.pages?.[title];
     if (page?.missing || page === undefined) {
-      return new Response(
-        JSON.stringify({ query: { pages: [{ title: requested, missing: true }] } }),
-        { status: 200 },
-      );
+      return new Response("Not found", { status: 404 });
     }
-    return new Response(
-      JSON.stringify({
-        query: {
-          pages: [
-            {
-              pageid: 123,
-              title: page.title ?? requested,
-              revisions: [{ revid: 99, slots: { main: { content: page.wikitext ?? "* 1 stk" } } }],
-            },
-          ],
-        },
-      }),
-      { status: 200 },
-    );
+    if (page.redirectTo !== undefined) {
+      return new Response(`#REDIRECT [[${page.redirectTo}]]`, { status: 200 });
+    }
+    return new Response(page.wikitext ?? "* 1 stk", { status: 200 });
   }) as unknown as typeof fetch;
 }
 
@@ -72,8 +76,6 @@ describe("buildInboxItem + inboxFileName (rene byggere)", () => {
     const page: CookbookPage = {
       requestedTitle: "Cookbook:Guacamole",
       title: "Cookbook:Guacamole",
-      pageId: 1,
-      revisionId: 2,
       wikitext: "== Ingredients ==\n* 2 avocados",
       url: cookbookPageUrl("Cookbook:Guacamole"),
     };
@@ -93,8 +95,10 @@ describe("buildInboxItem + inboxFileName (rene byggere)", () => {
 });
 
 describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
-  it("henter sidene, bygger innboks-elementer og venter mellom kall", async () => {
+  it("henter via leser-stien og bygger innboks-elementer SELV med Disallow: /w/, og venter mellom kall", async () => {
     const sleep = vi.fn(async () => {});
+    // Robots har `Disallow: /w/` (action-API-et nektet) – men leser-stien `/wiki/…?action=raw` er
+    // tillatt, så crawleren skal likevel hente sidene. Dette er kjernen i ADR 0087.
     const result = await crawlWikibooksCookbook({
       sourceRecordId: "src-wikibooks-cookbook",
       seeds: SEEDS,
@@ -119,7 +123,10 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
       seeds: SEEDS,
       fetchImpl: fakeFetch({
         robots: "User-agent: *\nDisallow: /wiki/Cookbook:",
-        pages: { "Cookbook:Guacamole": {}, "Cookbook:Hummus": {} },
+        pages: {
+          "Cookbook:Guacamole": { wikitext: "* 2 avocados" },
+          "Cookbook:Hummus": { wikitext: "* 1 can chickpeas" },
+        },
       }),
       sleepImpl: async () => {},
     });
@@ -127,23 +134,29 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
     expect(result.skipped.every((s) => s.reason.includes("robots.txt"))).toBe(true);
   });
 
-  it("respekterer robots.txt for API-endepunktet vi faktisk henter fra (Codex P1)", async () => {
-    // robots tillater leser-stien /wiki/, men sperrer /w/ (API-et). Da skal vi IKKE hente via API-et
-    // og late som vi respekterte robots.
+  it("følger #REDIRECT til den kanoniske tittelen og bruker den i url + tittel", async () => {
     const result = await crawlWikibooksCookbook({
       sourceRecordId: "src-wikibooks-cookbook",
-      seeds: SEEDS,
+      seeds: [{ title: "Cookbook:Guacamole", note: "a" }],
       fetchImpl: fakeFetch({
-        robots: "User-agent: *\nDisallow: /w/\nAllow: /wiki/",
-        pages: { "Cookbook:Guacamole": {}, "Cookbook:Hummus": {} },
+        pages: {
+          // Frøtittelen er en redirect til den kanoniske sida.
+          "Cookbook:Guacamole": { redirectTo: "Cookbook:Guacamole I" },
+          "Cookbook:Guacamole I": { wikitext: "== Ingredients ==\n* 2 avocados" },
+        },
       }),
       sleepImpl: async () => {},
     });
-    expect(result.items).toHaveLength(0);
-    expect(result.skipped.every((s) => s.reason.includes("API-endepunktet"))).toBe(true);
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]).toEqual({
+      sourceRecordId: "src-wikibooks-cookbook",
+      sourceUrl: "https://en.wikibooks.org/wiki/Cookbook:Guacamole_I",
+      sourceTitle: "Cookbook:Guacamole I",
+      rawSourceContent: "== Ingredients ==\n* 2 avocados",
+    });
   });
 
-  it("hopper over sider som ikke finnes (ingen oppdiktet oppskrift)", async () => {
+  it("hopper over sider som ikke finnes (404 ⇒ ingen oppdiktet oppskrift)", async () => {
     const result = await crawlWikibooksCookbook({
       sourceRecordId: "src-wikibooks-cookbook",
       seeds: SEEDS,
@@ -165,7 +178,10 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
       seeds: SEEDS,
       fetchImpl: fakeFetch({
         robots: "User-agent: *\nAllow: /\nCrawl-delay: 5",
-        pages: { "Cookbook:Guacamole": {}, "Cookbook:Hummus": {} },
+        pages: {
+          "Cookbook:Guacamole": { wikitext: "* 2 avocados" },
+          "Cookbook:Hummus": { wikitext: "* 1 can chickpeas" },
+        },
       }),
       sleepImpl: async () => {},
       minDelaySeconds: 1,

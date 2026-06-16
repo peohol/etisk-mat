@@ -174,13 +174,8 @@ describe("pipeline run (orkestrator, ADR 0086)", () => {
     const fakeFetch = (async (input: string | URL) => {
       const url = typeof input === "string" ? input : input.toString();
       if (url.endsWith("/robots.txt")) return new Response("User-agent: *\nAllow: /", { status: 200 });
-      const title = new URL(url).searchParams.get("titles") ?? "";
-      return new Response(
-        JSON.stringify({
-          query: { pages: [{ pageid: 1, title, revisions: [{ revid: 9, slots: { main: { content: "* x" } } }] }] },
-        }),
-        { status: 200 },
-      );
+      // Leser-stien /wiki/<tittel>?action=raw gir rå wikitekst (ADR 0087), ikke JSON.
+      return new Response("* x", { status: 200 });
     }) as unknown as typeof fetch;
 
     const result = await handleOrchestrate(baseDir, {
