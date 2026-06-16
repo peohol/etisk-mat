@@ -75,4 +75,18 @@ describe("bestAutoMatch", () => {
     expect(result.best).toBeNull();
     expect(result.confident).toBe(false);
   });
+
+  it("matcher ASCII-slugnavn mot aksentuerte katalognavn (diakritikk-folding)", () => {
+    // Ingrediens-id-er er ASCII (ing-rodvinseddik, ing-jalapeno, ing-hvitlok), så det slug-utledede
+    // søkenavnet mangler ø/å/ñ. Folding skal likevel gi et trygt basisvare-treff.
+    const foods: MatchableFood[] = [
+      { foodId: "A.1", foodName: "Rødvinseddik" },
+      { foodId: "A.2", foodName: "Hvitløk, rå" },
+      { foodId: "A.3", foodName: "Jalapeño, rå" },
+    ];
+    expect(bestAutoMatch(foods, "rodvinseddik").best?.foodId).toBe("A.1");
+    expect(bestAutoMatch(foods, "rodvinseddik").confident).toBe(true);
+    expect(bestAutoMatch(foods, "hvitlok").best?.foodId).toBe("A.2");
+    expect(bestAutoMatch(foods, "jalapeno").best?.foodId).toBe("A.3");
+  });
 });

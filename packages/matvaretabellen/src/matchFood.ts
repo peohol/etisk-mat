@@ -21,9 +21,16 @@ export interface FoodMatch {
   score: number;
 }
 
+import { foldDiacritics as fold } from "@etisk-mat/domain";
+
 function normalize(value: string): string {
   return value.toLowerCase().normalize("NFC").trim();
 }
+
+// Diakritikk-folding (ADR 0086-oppfølging): ingrediens-id-er/slugger er ASCII («rodvinseddik» for
+// «rødvinseddik»), så slug-utledede søkenavn må sammenlignes diakritikk-uavhengig mot de aksentuerte
+// katalognavnene. Vi folder KUN i likhets-/prefiks-/substring-testene; «rå»/«norsk»-bonusene beholdes
+// på de UFOLDEDE tokenene (ellers ville «rå»→«ra» mistet råvare-bonusen).
 
 /** Bearbeidings-/sammensetnings-markører som gjør en matvare til et dårligere basisvare-treff. */
 const PROCESSED_MARKERS =
@@ -40,12 +47,18 @@ function scoreFood(food: MatchableFood, normalizedName: string): number {
   const base = foodName.split(",")[0]?.trim() ?? foodName;
   const keywords = (food.searchKeywords ?? []).map(normalize);
 
+  // Diakritikk-uavhengig sammenligning (slug-utledede ASCII-navn ↔ aksentuerte katalognavn).
+  const foldedName = fold(normalizedName);
+  const foldedFoodName = fold(foodName);
+  const foldedBase = fold(base);
+  const foldedKeywords = keywords.map(fold);
+
   let score = 0;
-  if (foodName === normalizedName) score += 100;
-  else if (base === normalizedName) score += 80;
-  else if (base.startsWith(`${normalizedName} `)) score += 35;
-  else if (keywords.includes(normalizedName)) score += 30;
-  else if (foodName.includes(normalizedName)) score += 8;
+  if (foldedFoodName === foldedName) score += 100;
+  else if (foldedBase === foldedName) score += 80;
+  else if (foldedBase.startsWith(`${foldedName} `)) score += 35;
+  else if (foldedKeywords.includes(foldedName)) score += 30;
+  else if (foldedFoodName.includes(foldedName)) score += 8;
   else return 0;
 
   // VIKTIG: token-sjekk, IKKE /\brå\b/ – «å» er ikke et \w-tegn, så ordgrense-regexen bommer på «rå».

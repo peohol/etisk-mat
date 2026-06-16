@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EvidenceItem } from "@etisk-mat/domain";
+import { EvidenceItem, foldDiacritics } from "@etisk-mat/domain";
 import type { IngredientCategory, SourceMetadata } from "@etisk-mat/domain";
 import snapshotJson from "./fixtures/poore-nemecek-retail-weight.json";
 
@@ -223,13 +223,24 @@ const NO_POORE_NEMECEK_MATCH =
  * Returnerer `undefined` når ingenting passer eller varen er et dokumentert hull (krever da
  * eksplisitt `--product`).
  */
+// Diakritikk-foldede varianter (ADR 0086-oppfølging): auto-innhentingen mater nå ASCII-slugger
+// («hvitlok», «lok») som ellers bommet på de aksentuerte nøkkelordene (/løk/). Vi folder både
+// mønstrene (én gang) og søkenavnet, så «hvitlok» treffer «hvitløk»-regelen.
+const FOLDED_KEYWORD_PRODUCT: ReadonlyArray<readonly [RegExp, string]> = KEYWORD_PRODUCT.map(
+  ([pattern, product]) => [new RegExp(foldDiacritics(pattern.source), pattern.flags), product] as const,
+);
+const FOLDED_NO_MATCH = new RegExp(
+  foldDiacritics(NO_POORE_NEMECEK_MATCH.source),
+  NO_POORE_NEMECEK_MATCH.flags,
+);
+
 export function suggestPooreNemecekProduct(
   ingredientName: string,
   category?: IngredientCategory,
 ): string | undefined {
-  const normalized = ingredientName.toLowerCase().normalize("NFC");
-  if (NO_POORE_NEMECEK_MATCH.test(normalized)) return undefined;
-  for (const [pattern, product] of KEYWORD_PRODUCT) {
+  const normalized = foldDiacritics(ingredientName.toLowerCase().normalize("NFC"));
+  if (FOLDED_NO_MATCH.test(normalized)) return undefined;
+  for (const [pattern, product] of FOLDED_KEYWORD_PRODUCT) {
     if (pattern.test(normalized) && PRODUCT_BY_NAME.has(product)) return product;
   }
   if (category) {

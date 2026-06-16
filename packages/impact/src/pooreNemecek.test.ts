@@ -83,6 +83,14 @@ describe("suggestPooreNemecekProduct", () => {
     expect(suggestPooreNemecekProduct("Zxcvbnm")).toBeUndefined();
   });
 
+  it("matcher ASCII-slugnavn (diakritikk-folding, ADR 0086-oppfølging)", () => {
+    // Auto-innhentingen mater nå slug-utledede ASCII-navn; folding gjør at de treffer aksentreglene.
+    expect(suggestPooreNemecekProduct("lok")).toBe("Onions & Leeks");
+    expect(suggestPooreNemecekProduct("hvitlok")).toBe("Onions & Leeks");
+    // Dokumenterte hull skal fortsatt avvises på den foldede formen (smor → /smør/).
+    expect(suggestPooreNemecekProduct("smor", "meieri")).toBeUndefined();
+  });
+
   it("foreslår ALDRI for dokumenterte hull (salt/krydder/urter/meierifett), selv med kategori (ADR 0074)", () => {
     // Regresjon (Codex P2): matcheren skal ikke fabrikkere en kategori for varer ADR 0074 lister
     // som hull – heller eksplisitt --product-review enn et auto-mappet, oppdiktet miljøbevis.

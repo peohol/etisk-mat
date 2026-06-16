@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { DeforestationRisk } from "@etisk-mat/scoring";
+import { foldDiacritics } from "@etisk-mat/domain";
 import type { IngredientCategory } from "@etisk-mat/domain";
 
 /**
@@ -69,6 +70,14 @@ const KEYWORD_RISK: ReadonlyArray<readonly [RegExp, DeforestationRisk, string]> 
   [/\b(storfe|biff|oksekjøtt|okse|ku|kalv|lam|sau)\b/, "high", "drøvtygger (beite/fôr)"],
 ];
 
+// Diakritikk-foldede mønstre (ADR 0086-oppfølging): ASCII-slugger («oksekjott») skal treffe samme
+// regel som det aksentuerte navnet («oksekjøtt»). Mønstrene foldes én gang; søkenavnet foldes per kall.
+const FOLDED_KEYWORD_RISK: ReadonlyArray<readonly [RegExp, DeforestationRisk, string]> =
+  KEYWORD_RISK.map(
+    ([pattern, risk, commodity]) =>
+      [new RegExp(foldDiacritics(pattern.source), pattern.flags), risk, commodity] as const,
+  );
+
 // Fallback per ingredienskategori. Animalske → moderate (fôr, indirekte); tempererte plantevekster
 // → low. Krydder/urter og «annet» er for usikre → undefined (review).
 const CATEGORY_RISK: Partial<Record<IngredientCategory, BiodiversitySuggestion>> = {
@@ -102,8 +111,9 @@ export function suggestBiodiversityRisk(
     }
     return undefined;
   }
-  const normalized = ingredientName.toLowerCase().normalize("NFC");
-  for (const [pattern, risk, commodity] of KEYWORD_RISK) {
+  // Diakritikk-folde søkenavn + mønstre (ADR 0086-oppfølging) så ASCII-slugger treffer aksentregler.
+  const normalized = foldDiacritics(ingredientName.toLowerCase().normalize("NFC"));
+  for (const [pattern, risk, commodity] of FOLDED_KEYWORD_RISK) {
     if (pattern.test(normalized)) return { risk, commodity };
   }
   if (category) {
