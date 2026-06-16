@@ -4,8 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [ready_for_review]
-    
+    # Vi lytter på de vanlige PR-hendelsene, men hver jobb hopper over så lenge PR-en er DRAFT
+    # (se `if:` under). Slik kjøres ingen CI mens man jobber i draft; CI starter når PR-en merkes
+    # «Ready for review», og kjører på nytt når man pusher fikser til en klar PR. Sparer Action-tid
+    # uten å låse CI til kun draft→klar-øyeblikket (ADR/diskusjon 2026-06-16).
+    types: [opened, synchronize, reopened, ready_for_review]
+
 # Avbryt eldre kjøringer for samme ref når en ny push kommer.
 concurrency:
   group: ci-${{ github.ref }}
@@ -18,6 +22,8 @@ env:
 jobs:
   lint:
     name: Lint
+    # Draft-vakt: kjør på push (til main) og på PR-er som IKKE er draft. Draft-PR-er hopper over.
+    if: ${{ github.event_name == 'push' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -31,6 +37,7 @@ jobs:
 
   typecheck:
     name: Typecheck
+    if: ${{ github.event_name == 'push' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -44,6 +51,7 @@ jobs:
 
   test:
     name: Test
+    if: ${{ github.event_name == 'push' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -59,6 +67,7 @@ jobs:
   # Fanger skjema-drift, SQL-feil, manglende roller/extensions og feil migrasjonsrekkefølge.
   migrations:
     name: Migrations
+    if: ${{ github.event_name == 'push' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -90,6 +99,7 @@ jobs:
   # `test`-jobben (den hoppes over uten DATABASE_URL), så vanlige enhetstester forblir raske.
   supabase-import:
     name: Supabase-import (Postgres)
+    if: ${{ github.event_name == 'push' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     services:
       postgres:
