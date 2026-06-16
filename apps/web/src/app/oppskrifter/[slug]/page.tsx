@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { SourceLike } from "@etisk-mat/ui";
 import { deriveLabels, publishedRecipeViewBySlug } from "@/lib/recipe-data";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { getFavoriteButtonState } from "@/lib/favorites/favorites";
@@ -53,16 +52,10 @@ export default async function RecipeDetailPage({
       }
     : recipe;
 
-  const sources: SourceLike[] = [view.source];
-  if (view.nutritionSource) sources.push(view.nutritionSource);
-  for (const envSource of view.environmentSources) sources.push(envSource);
-  if (view.priceSource) sources.push(view.priceSource);
-
   return (
     <RecipeDetail
       recipe={view}
       chips={deriveLabels(view)}
-      sources={sources}
       userRatings={liveRatings ? { slug: recipe.slug, ...liveRatings } : null}
       favorite={favorite ? { active: favorite.active } : null}
     />

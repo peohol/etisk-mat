@@ -58,18 +58,14 @@ export default async function IngredientsPage() {
 
   // Kildebelagte ingredienser fra databasen (hvis konfigurert) – søkbare sammen med resten.
   const live = await getLiveIngredients();
+  // Kun en faktisk feil er verdt å vise brukeren; «ikke konfigurert»/«tom database» er interne
+  // tilstander som ikke angår vanlige brukere (lista med ingredienser vises uansett).
   let liveCaveat: { warn?: boolean; text: string } | null = null;
-  if (live.status === "not_configured") {
-    liveCaveat = {
-      text: "Live-databasen er ikke konfigurert i dette miljøet. Når databasen er koblet til, vises de lagrede, kildebelagte ingrediensene her også.",
-    };
-  } else if (live.status === "error") {
-    liveCaveat = { warn: true, text: "Kunne ikke hente ingredienser fra databasen akkurat nå. Prøv igjen senere." };
-  } else if (live.items.length === 0) {
-    liveCaveat = { text: "Databasen er tilkoblet, men inneholder ingen ingredienser ennå." };
-  } else {
+  if (live.status === "error") {
+    liveCaveat = { warn: true, text: "Kunne ikke hente alle ingrediensene akkurat nå. Prøv igjen senere." };
+  } else if (live.status === "ok" && live.items.length > 0) {
     groups.unshift({
-      label: "Fra databasen · kildebelagt",
+      label: "Fra databasen",
       items: live.items.map(({ ingredient }) => toBrowsable(ingredient)),
     });
   }
@@ -80,8 +76,7 @@ export default async function IngredientsPage() {
         <div>
           <h1 className="emd-h1">Ingredienser</h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6 }}>
-            Standardiserte navn, næringsdata og datadekning per ingrediens. Listen speiler
-            ingrediensene i de publiserte oppskriftene, med næringsdata fra Matvaretabellen.
+            Ingrediensene som brukes i oppskriftene våre, med næringsinnhold for hver enkelt.
           </p>
         </div>
       </div>
@@ -91,9 +86,6 @@ export default async function IngredientsPage() {
         <IngredientsBrowser groups={groups} />
       </div>
 
-      <p className="em-faint" style={{ fontSize: 11, textAlign: "center", marginTop: 28 }}>
-        Ingrediensene er hentet fra de publiserte oppskriftene. Næringsdata fra Matvaretabellen.
-      </p>
     </div>
   );
 }

@@ -91,7 +91,7 @@ export function RecipeCard({
             <EmptyInline
               icon="missing"
               title="Ingen vurderinger ennå"
-              text="Oppskriften er ny. Skårer vises når kildebelagt data er på plass."
+              text="Oppskriften er ny. Vurderingene kommer når vi har sikre nok data."
             />
           </>
         ) : (

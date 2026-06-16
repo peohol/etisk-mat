@@ -36,14 +36,23 @@ import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { aggregateRecipePriceRange } from "@/lib/price-range";
 import { priceEstimateLabel } from "@/lib/format-price";
 
+/** Korte, lesbare visningsnavn for miljøkildene (selve bevistitlene er lange og tekniske). */
+const ENV_SOURCE_SHORT_NAME: Record<string, string> = {
+  "src-poore-nemecek-2018": "Poore & Nemecek",
+  "src-agribalyse": "AGRIBALYSE",
+  "src-deduce-deforestation": "DeDuCE",
+};
+
 /** Gjør om kildemetadata til en attribusjons-SourceLike for miljødimensjonen. */
 function toEnvironmentSourceLike(meta: {
+  sourceRecordId?: string;
   title: string;
   sourceType: string;
   publisher?: string;
 }): SourceLike {
   return {
-    title: meta.title,
+    id: meta.sourceRecordId,
+    title: (meta.sourceRecordId && ENV_SOURCE_SHORT_NAME[meta.sourceRecordId]) || meta.title,
     sourceType: meta.sourceType,
     publisher: meta.publisher,
     approvalStatus: "approved",
@@ -57,8 +66,9 @@ function distinctEnvironmentSources(evidence: readonly EvidenceItem[]): SourceLi
   const out: SourceLike[] = [];
   for (const ev of evidence) {
     if (ev.dimension !== "environment" || !ev.source) continue;
-    if (seen.has(ev.source.title)) continue;
-    seen.add(ev.source.title);
+    const key = ev.source.sourceRecordId ?? ev.source.title;
+    if (seen.has(key)) continue;
+    seen.add(key);
     out.push(toEnvironmentSourceLike(ev.source));
   }
   return out;
@@ -422,7 +432,6 @@ export function deriveLabels(view: RecipeView): RecipeCardChip[] {
     return [{ kind: "missing", icon: "missing", label: "Ikke vurdert ennå" }];
   }
   const labels: RecipeCardChip[] = [];
-  if (view.nutritionRows) labels.push({ kind: "data", icon: "sourced", label: "Kildebelagt næring" });
   const anyPrelim = cardScores.some((s) => s.kind === "preliminary");
   if (anyPrelim) labels.push({ kind: "warn", icon: "info", label: "Delvis beregnet" });
   const envState = scoreState(view.scores.find((s) => s.dimension === "environment"));
@@ -430,8 +439,14 @@ export function deriveLabels(view: RecipeView): RecipeCardChip[] {
   return labels;
 }
 
-function toSourceLike(source: { title: string; sourceType?: string; notes?: string }): SourceLike {
+function toSourceLike(source: {
+  sourceRecordId?: string;
+  title: string;
+  sourceType?: string;
+  notes?: string;
+}): SourceLike {
   return {
+    id: source.sourceRecordId,
     title: source.title,
     sourceType: source.sourceType ?? SOURCE_TYPE_FALLBACK,
     notes: source.notes,
@@ -472,6 +487,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
   const nutritionRows = nutrition?.rows ?? null;
   const nutritionSource: SourceLike | null = nutritionRows
     ? {
+        id: "src-matvaretabellen",
         title: MATVARETABELLEN_TITLE,
         sourceType: "database",
         approvalStatus: "approved",
@@ -490,10 +506,11 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     : undefined;
   const priceSource: SourceLike | null = hasPrice
     ? {
+        id: "src-kassalapp",
         title: KASSALAPP_TITLE,
         sourceType: "database",
         notes: KASSALAPP_LICENSE,
-        approvalStatus: "restricted",
+        approvalStatus: "approved",
         allowedForDimensions: ["price"],
       }
     : null;

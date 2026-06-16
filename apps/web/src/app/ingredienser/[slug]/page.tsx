@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, Score } from "@etisk-mat/domain";
-import { CaveatBox, Chip, ConfidenceMeter, EmptyInline, Icon, ScoreRow } from "@etisk-mat/ui";
+import { CaveatBox, Chip, ConfidenceMeter, EmptyInline, Icon, ScoreRow, SourceTag } from "@etisk-mat/ui";
+import type { SourceLike } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
 import { ingredientPriceView } from "@/data/ingredient-price";
 import { formatNok, priceEstimateLabel } from "@/lib/format-price";
@@ -23,6 +24,10 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
+
+// Kildemerker (skjold + navn) som lenker til kildekortet på /kilder.
+const MATVARETABELLEN_TAG: SourceLike = { id: "src-matvaretabellen", title: "Matvaretabellen", approvalStatus: "approved" };
+const KASSALAPP_TAG: SourceLike = { id: "src-kassalapp", title: "Kassalapp", approvalStatus: "approved" };
 
 const UNIT_LABELS_NB: Record<string, string> = {
   kcal: "Energi (kcal)",
@@ -88,8 +93,8 @@ function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }
     return (
       <EmptyInline
         icon="missing"
-        title="Ingen kildebelagt næringsdata ennå"
-        text="Næringsdata for denne ingrediensen mangler kilde i dette miljøet og vises derfor ikke."
+        title="Ingen næringsdata ennå"
+        text="Vi mangler næringsdata for denne ingrediensen, så vi viser ingen tall her."
       />
     );
   }
@@ -128,10 +133,21 @@ function HealthScoreSection({ score }: { score: Score }) {
           </div>
         ))}
       </div>
-      <CaveatBox icon="info">
-        Beregnet med {score.formulaVersion} fra de kildebelagte næringstallene over. Delskårer uten
-        datagrunnlag teller ikke; lav dekning gir lav sikkerhet. Dette er en tolkning, ikke en måling.
-      </CaveatBox>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          flexWrap: "wrap",
+          marginTop: 6,
+        }}
+      >
+        <span className="em-faint" style={{ fontSize: 12 }}>
+          Regnet ut fra næringsinnholdet over
+        </span>
+        <SourceTag source={MATVARETABELLEN_TAG} />
+      </div>
     </Section>
   );
 }
@@ -235,10 +251,9 @@ export default async function IngredientDetailPage({
           <Section title="Næringsinnhold per 100 g">
             <NutritionEvidence evidence={evidence} />
             {evidence.length > 0 ? (
-              <p className="em-faint" style={{ fontSize: 11.5 }}>
-                Hver verdi er et eget, kildebelagt datapunkt med et sikkerhetstall mellom 0
-                og 1. Dataene kommer fra Matvaretabellen.
-              </p>
+              <div style={{ marginTop: 10 }}>
+                <SourceTag source={MATVARETABELLEN_TAG} />
+              </div>
             ) : null}
           </Section>
 
@@ -285,14 +300,11 @@ export default async function IngredientDetailPage({
                 </p>
               ) : null}
               <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
-                Sist sjekket {fmtDate(price.retrievedAt)} · Kilde: Kassalapp
-                {price.bandSampleSize ? ` (${price.bandSampleSize} varer)` : ""}
+                Sist sjekket {fmtDate(price.retrievedAt)} · varierer med butikk og sesong
               </p>
-              <CaveatBox icon="info">
-                Faktatall (ikke en prisskår). Hovedtallet er en representativ hverdagsvare; «typisk»
-                viser hvor mye kiloprisen varierer mellom merker/varer. Økologiske og premium-varer er
-                holdt utenfor. Varierer med butikk og sesong.
-              </CaveatBox>
+              <div style={{ marginTop: 8 }}>
+                <SourceTag source={KASSALAPP_TAG} />
+              </div>
             </Section>
           ) : null}
 
@@ -318,32 +330,15 @@ export default async function IngredientDetailPage({
                   {ingredient.densityGramPerMl
                     ? `Tetthet ${String(ingredient.densityGramPerMl).replace(".", ",")} g/ml`
                     : "Standardvekt per stk"}{" "}
-                  brukes til omregning, men trenger egen kilde (attributt-provenance) før den inngår i
-                  publiserte tall.
+                  brukes til omregning, men mangler en egen kilde ennå.
                 </CaveatBox>
               )}
             </Section>
           ) : null}
 
-          <Section title="Kilder og dekning">
-            {evidence.length > 0 ? (
-              <CaveatBox icon="sourced">
-                Næringsdata fra Matvaretabellen (godkjent kilde, kun for ernæring).
-              </CaveatBox>
-            ) : (
-              <EmptyInline
-                icon="missing"
-                title="Ingen godkjent næringskilde"
-                text="Næringsdata for denne ingrediensen mangler kilde og vises derfor ikke."
-              />
-            )}
-          </Section>
         </aside>
       </div>
 
-      <p className="em-faint" style={{ fontSize: 11, textAlign: "center", marginTop: 28 }}>
-        Næringsdata fra Matvaretabellen (godkjent kilde, kun ernæring).
-      </p>
     </div>
   );
 }
