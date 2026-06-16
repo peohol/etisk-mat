@@ -5,6 +5,7 @@ import { validateOrThrow } from "@etisk-mat/validation";
 import {
   fetchFoodsCatalogue,
   parseIngredientName,
+  resolvePortionMassFacts,
   runNutritionAcquire,
   type ApiFood,
 } from "@etisk-mat/matvaretabellen";
@@ -18,6 +19,11 @@ import {
   runEnvironmentAcquire,
   suggestPooreNemecekProduct,
 } from "@etisk-mat/impact";
+import {
+  kassalappPriceEvidenceByIngredientId,
+  runPriceAcquire,
+  type PriceAcquireResult,
+} from "@etisk-mat/public-data";
 import { loadCandidate } from "./fileStores";
 import { recipeCanonicalizationReferences } from "./steps";
 
@@ -31,6 +37,12 @@ import { recipeCanonicalizationReferences } from "./steps";
  * (norsk-spesifikk rubrikk) hentes IKKE automatisk – meieri og manglende dimensjoner flagges for
  * manuell vurdering. Best-effort og skadefritt: alt som ikke trygt kan hentes faller gjennom til
  * kanoniseringen og manuell review.
+ *
+ * PRIS (Kassalapp, ADR 0090) hentes i tillegg som et BEST-EFFORT-steg per ingrediens: når en
+ * ingrediens er hentet/finnes, forsøker vi en fersk butikkpris (NOK/kg) og legger den til radens
+ * dimensjoner. Pris er IKKE en del av fullstendighets-gaten (ADR 0089) og BLOKKERER ALDRI: mangler
+ * nøkkel/egress, finnes ingen produkt-treff, eller feiler nettverket, hopper vi skadefritt over (kort
+ * notat) – aldri til `needsReview` og aldri endret `outcome`. Vi fabrikkerer aldri priser.
  */
 
 export interface AcquireGapsResult {
@@ -53,6 +65,23 @@ export interface AcquireGapsOptions {
   nonNorwegianDairy?: ReadonlySet<string>;
   /** Eksisterende P&N-produkt per ingrediens-id (default: index-kartet) – for bio-topp-opp. */
   envProductById?: ReadonlyMap<string, string>;
+
+  // --- Pris (Kassalapp, ADR 0090) – BEST-EFFORT, blokkerer aldri ---
+  /**
+   * Slå pris av/på. Default: på når en nøkkel finnes (token-arg eller KASSALAPP_API_TOKEN), ellers av.
+   * Settes `false` eksplisitt for å hoppe over pris helt (degraderer grasiøst uten nøkkel uansett).
+   */
+  priceEnabled?: boolean;
+  /** Eksplisitt Kassalapp-nøkkel (test/live). Default: leses fra miljøet (KASSALAPP_API_TOKEN). */
+  kassalappToken?: string;
+  /** Injiserbar fetch for Kassalapp (test). Default: global fetch (live). */
+  kassalappFetch?: typeof fetch;
+  /** Overstyr Kassalapp-API-basen (test). */
+  kassalappBase?: string;
+  /** Fixtures-katalog for prislista (test). Default: public-data-pakkens egen. */
+  priceFixturesDir?: string;
+  /** Allerede prisede ingrediens-id-er (default: det committede prissnapshotet) – hopp over disse. */
+  alreadyPricedIds?: ReadonlySet<string>;
 }
 
 interface GapRow {
@@ -81,6 +110,26 @@ function ingredientNameFromId(id: string): string {
     .replace(/^ing-(mvt-)?/, "")
     .replace(/-/g, " ")
     .trim();
+}
+
+/**
+ * Henter tetthet/gram-per-stykk for prisomregningen fra den matchede matvarens porsjonsdata (samme
+ * kilde og logikk som masselaget, ADR 0060). Lar volum-/stykkvarer (melk, olje, egg) prises i tillegg
+ * til rene vektvarer. Best-effort: finner vi ingen entydige porsjonsmål, returneres et tomt objekt og
+ * prisrunneren hopper trygt over slike varer i stedet for å gjette.
+ */
+function priceMassContext(
+  foods: ApiFood[],
+  foodId: string | undefined,
+): { densityGramPerMl?: number; gramPerPiece?: number } {
+  if (foodId === undefined) return {};
+  const food = foods.find((f) => f.foodId === foodId);
+  if (!food) return {};
+  const ctx: { densityGramPerMl?: number; gramPerPiece?: number } = {};
+  for (const fact of resolvePortionMassFacts(food.portions)) {
+    ctx[fact.field] = fact.value;
+  }
+  return ctx;
 }
 
 export async function handleAcquireGaps(
@@ -123,7 +172,17 @@ export async function handleAcquireGaps(
   const envProductById = opts.envProductById ?? pooreNemecekProductByIngredientId;
   const dryRun = opts.dryRun ?? false;
 
+  // Pris (Kassalapp, ADR 0090) – BEST-EFFORT. Av når ingen nøkkel finnes (token-arg eller miljøet),
+  // ellers på med mindre `priceEnabled: false`. Uten nøkkel gjør runneren uansett ingen kall.
+  const kassalappToken = opts.kassalappToken ?? process.env.KASSALAPP_API_TOKEN?.trim();
+  const hasToken = kassalappToken !== undefined && kassalappToken.length > 0;
+  const priceEnabled = opts.priceEnabled ?? hasToken;
+  // Allerede prisede ingredienser (det committede snapshotet) hoppes over – ingen duplikat-henting.
+  const alreadyPriced = opts.alreadyPricedIds ?? new Set(kassalappPriceEvidenceByIngredientId.keys());
+
   const rows: GapRow[] = [];
+  /** Kort, ikke-blokkerende notat per ingrediens når pris ble hoppet over (best-effort). */
+  const priceSkips: string[] = [];
   for (const ref of references) {
     // Primært: det NORSKE navnet fra ingrediens-sluggen (standardiseringen). Reserve: rens den
     // engelske kildelinjen (sjelden nyttig mot den norske katalogen, men bedre enn ingenting).
@@ -218,6 +277,42 @@ export async function handleAcquireGaps(
       needsReview.push("dyrevelferd (bekreft norsk opphav → acquire-welfare)");
     }
 
+    // Pris (Kassalapp, ADR 0090) – BEST-EFFORT, helt utenfor outcome/needsReview (ADR 0089).
+    // Forsøk en fersk butikkpris (NOK/kg) for ingrediensen og legg den til dimensjonene ved treff.
+    // Volum-/stykkvarer trenger tetthet/gram-per-stykk: utled dem fra den matchede matvarens
+    // porsjonsdata (samme kilde som masselaget), så f.eks. melk/olje også kan prises. Enhver mangel/
+    // feil gir et stille hopp med et kort notat – ALDRI en blokk, ALDRI needsReview/outcome-endring.
+    if (priceEnabled && !alreadyPriced.has(ingredientId)) {
+      const massCtx = priceMassContext(foods, nutrition.foodId);
+      let priceResult: PriceAcquireResult;
+      try {
+        priceResult = await runPriceAcquire({
+          ingredientId,
+          name: parsedName,
+          ...(massCtx.densityGramPerMl !== undefined ? { densityGramPerMl: massCtx.densityGramPerMl } : {}),
+          ...(massCtx.gramPerPiece !== undefined ? { gramPerPiece: massCtx.gramPerPiece } : {}),
+          ...(kassalappToken ? { apiToken: kassalappToken } : {}),
+          ...(opts.kassalappFetch ? { fetchImpl: opts.kassalappFetch } : {}),
+          ...(opts.kassalappBase ? { base: opts.kassalappBase } : {}),
+          dryRun,
+          ...(opts.priceFixturesDir ? { fixturesDir: opts.priceFixturesDir } : {}),
+        });
+      } catch (error) {
+        // runPriceAcquire skal aldri kaste; defensiv – pris forblir best-effort og blokkerer aldri.
+        priceResult = {
+          status: "error",
+          ingredientId,
+          message: `Pris kunne ikke hentes for ${ingredientId}: ${error instanceof Error ? error.message : String(error)} (best-effort hopp).`,
+        };
+      }
+      if (priceResult.status === "acquired") {
+        dimensions.push(`pris (${priceResult.nokPerKg} kr/kg)`);
+      } else if (priceResult.status !== "already_present") {
+        // no_match/no_token/error: ikke-blokkerende notat (ikke needsReview, ikke en review-rad).
+        priceSkips.push(`${ingredientId}: ${priceResult.message}`);
+      }
+    }
+
     // needsReview > 0 betyr ALLTID manuell oppfølging – også når ingenting ble hentet denne kjøringen
     // (f.eks. en eksisterende ingrediens med dokumenterte hull). Ellers ville den feilaktig blitt «OK»
     // og ikke telt med (Codex P2).
@@ -277,8 +372,15 @@ export async function handleAcquireGaps(
   const next = attention
     ? `\n  ${attention} ingrediens(er) trenger manuell vurdering (delvis dekning eller tvetydig/ukjent treff).`
     : "";
+  // Pris (Kassalapp) er BEST-EFFORT og blokkerer ALDRI (ADR 0089/0090): hopp rapporteres bare som et
+  // kort, ikke-blokkerende notat – det teller ikke som «trenger manuell vurdering».
+  const priceNote = !priceEnabled
+    ? `\n  Pris (Kassalapp): hoppet over (ingen API-nøkkel / deaktivert) – best-effort, blokkerer ikke.`
+    : priceSkips.length > 0
+      ? `\n  Pris (Kassalapp) ikke hentet for ${priceSkips.length} ingrediens(er) (best-effort, blokkerer ikke):\n    ${priceSkips.join("\n    ")}`
+      : "";
   return {
     ok: true,
-    message: `${header}\n${lines.join("\n")}${ecotoxNote}${next}\n  Neste: kjør «submit --step canonicalize» (matcher nå de innhentede ingrediensene).`,
+    message: `${header}\n${lines.join("\n")}${ecotoxNote}${next}${priceNote}\n  Neste: kjør «submit --step canonicalize» (matcher nå de innhentede ingrediensene).`,
   };
 }
