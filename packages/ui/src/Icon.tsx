@@ -210,9 +210,9 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   monitor: (
     <g>
-      <rect x="2" y="3" width="20" height="14" rx="2" />
-      <path d="M7 13V9M12 13V7M17 13V10" />
-      <path d="M12 17v2M8 19h8" />
+      <rect x="2.5" y="3.5" width="19" height="13" rx="2" />
+      <path d="M7 13.5V11M12 13.5V9M17 13.5V6.5" />
+      <path d="M12 16.5V20M8.5 20H15.5" />
     </g>
   ),
   spatula: (
