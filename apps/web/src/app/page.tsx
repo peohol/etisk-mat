@@ -25,34 +25,26 @@ export default async function HomePage() {
           mat. Vi hjelper deg med å oppdage, planlegge og tilberede mat som er bra for deg og
           planeten — og som du har råd til.
         </p>
-        <p style={{ fontSize: 15, marginTop: 12, maxWidth: 640 }}>
-          Vi bruker kun pålitelige{" "}
-          <Link href="/kilder" className="em-link">
-            kilder
-          </Link>{" "}
-          og er helt åpne om{" "}
-          <Link href="/metode" className="em-link">
-            metodene
-          </Link>{" "}
-          våre.
-        </p>
-
         <h2 className="em-display" style={{ fontSize: 20, marginTop: 36, marginBottom: 18 }}>
           Hva gjør Etisk mat spesiell?
         </h2>
         <div className="emd-cards">
           {[
             {
+              title: "Datadrevet skåring",
+              text: "Hver oppskrift skåres på helse, miljø, dyrevelferd og etikk. Vi bruker kun pålitelige kilder.",
+            },
+            {
+              title: "Vi anslår hva maten vil koste",
+              text: "Vi henter regelmessig inn norske matvarepriser for å gi deg oppdaterte prisestimater for hver oppskrift.",
+            },
+            {
               title: "Få mest mulig etikk per krone",
               text: "Filtrer og sorter oppskrifter etter sunnhet, miljøvennlighet, dyrevelferd, etikk og pris.",
             },
             {
               title: "Hva kan jeg lage?",
-              text: "Oppgi hvilke ingredienser du har, så finner vi ut hvilke oppskrifter du enklest kan lage.",
-            },
-            {
-              title: "Handleliste",
-              text: "Hvis du ikke har alt du trenger, lager vi automatisk handlelister for å kjøpe det du mangler.",
+              text: "Vi finner ut hvilke oppskrifter du er nærmest å kunne lage med de matvarene du har. Hvis du mangler noe viktig, lager vi en handleliste for deg.",
             },
             {
               title: "Utstyrslister",
