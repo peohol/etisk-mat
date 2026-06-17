@@ -38,7 +38,7 @@ function orderIndex(unit: string): number {
 export interface PublishedIngredientNutrition {
   /** Per-100g næringsverdier med kilde-påstand og confidence, i visningsrekkefølge. */
   evidence: NutritionEvidenceDetail[];
-  /** Helseskår (`health@1.0.0`) fra de samme bevisene, eller `null` når formelen ikke brukte bevis. */
+  /** Helseskår (`health@1.1.0`) fra de samme bevisene, eller `null` når formelen ikke brukte bevis. */
   healthScore: Score | null;
 }
 

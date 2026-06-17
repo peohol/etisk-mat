@@ -56,7 +56,8 @@ export const sourcedNutritionPerServing: RecipeNutrientsPerServing =
   });
 
 /**
- * Rettens skårer etter den GODKJENTE metodikken (*-recipe@1.0.0, ADR 0037), beregnet fra de samme
+ * Rettens skårer etter den GODKJENTE metodikken (helse/miljø `*-recipe@1.1.0`, ADR 0037/0096),
+ * beregnet fra de samme
  * kildebelagte bevisene. Helse fra Matvaretabellen og miljø fra Poore & Nemecek får reelt grunnlag;
  * dyrevelferd er `not_applicable` (planteoppskrift). Fast tidsstempel for deterministiske seed-tester
  * (oppskriften er eksempeldata).
