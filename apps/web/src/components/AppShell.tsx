@@ -58,7 +58,7 @@ const NAV: NavItem[] = [
     kind: "group",
     label: "Metode og kilder",
     mobileLabel: "Metode",
-    icon: "method",
+    icon: "monitor",
     match: (p) => p.startsWith("/metode") || p.startsWith("/kilder"),
     items: [
       { href: "/metode", label: "Metode" },
