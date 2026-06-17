@@ -1,0 +1,28 @@
+{{Recipe summary
+| Category = Potato recipes
+| Difficulty = 2
+}}
+
+{{Recipe}}
+
+{{1881}}
+
+== Ingredients ==
+
+* [[Cookbook:Potato|Potatoes]]
+* [[Cookbook:Butter|Butter]]
+* [[Cookbook:Milk|Milk]]
+
+== Procedure ==
+
+# [[Cookbook:Boiling|Boil]] the potatoes until tender, then drain.
+# While hot, rub the potatoes through a [[Cookbook:Colander|colander]] into a clean pan.
+# For every [[Cookbook:Pound|pound]] of potatoes, mix in ½ [[Cookbook:Ounce|ounce]] butter and 1 [[Cookbook:Tablespoon|tablespoon]] milk; do not make them too moist.
+# Serve hot.
+
+== Notes, tips, and variations ==
+
+* '''Onion mashed potatoes:''' Prepare some boiled onions, rub them through a [[Cookbook:Sieve|sieve]], and mix them with potatoes.
+
+[[Category:Recipes using potato]]
+[[Category:Recipes using butter]]

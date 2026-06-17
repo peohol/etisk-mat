@@ -1,0 +1,13 @@
+{
+  "candidateId": "8d255769-821b-426f-bc66-a8d19c66ec72",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Salsa får en helseskår på 58/100, en miljøskår på 77/100 og en samlet etikkskår på 67/100. Det er en frisk, plantebasert salsa der hermetisk tomat og løk – som bærer det meste av massen – er kildebelagt på både næring og miljø, så særlig miljøtallet står godt. Koriander og chili er med, men korianderen er oppgitt som «1 bunt» uten mengde.",
+    "technicalText": "Skårene er beregnet med health-recipe@1.1.0, environment-recipe@1.1.0 og ethics-recipe@1.0.0 over rettens masse-løste ingredienser (massedekning 67 %: hermetisk tomat 400 g og løk 75 g bærer massen, pluss chili som telte stykker). Helse (57,7; konfidens 57 %): Næringstetthet (27,2) og Uheldig belastning (30,5). Miljø (77,2; konfidens 65 %) er massevektet intensitet med tomat (P&N Tomatoes) og løk (P&N Onions & Leeks) mappet. Etikk (66,8; konfidens 61 %) = 100 × (Helse/100)^0,50 × (Miljø/100)^0,50; dyrevelferd er ikke aktuelt (ingen animalsk råvare).",
+    "caveats": [
+      "Serranochili er kanonisert til jalapeño som nær chili-slektning (proxy) for å gi næringsgrunnlag.",
+      "Koriander er oppgitt som «1 bunt» (uspesifisert) og bidrar ikke til massen; tomat og løk dominerer.",
+      "Skårene er beregnet fra rå råvarer; salsaen serveres rå."
+    ]
+  }
+}

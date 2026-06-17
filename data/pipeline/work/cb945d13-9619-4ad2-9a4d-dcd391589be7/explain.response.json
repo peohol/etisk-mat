@@ -1,0 +1,11 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Amerikanske pannekaker får en helseskår på 73/100, en miljøskår på 60/100, en dyrevelferdsskår på 48/100 og en samlet etikkskår på 59/100. Mel, melk, egg og sukker er kildebelagt på næring, så helse- og miljøtallene er rimelig sikre. Dyrevelferdstallet er usikkert (16 %) fordi melk og egg mangler norsk velferdsbevis og bør leses som foreløpig.",
+  "technicalText": "Skårene er beregnet med health-recipe@1.1.0, environment-recipe@1.1.0, welfare-recipe@1.0.0 og ethics-recipe@1.0.0 over rettens masse-løste ingredienser (massedekning 67 %). Helse (73,0; konfidens 57 %): Næringstetthet (35,0) og Uheldig belastning (38,0). Miljø (60,1; konfidens 68 %) er massevektet intensitet med hvetemel (P&N Wheat & Rye), melk (P&N Milk), egg (P&N Eggs) og sukker mappet. Dyrevelferd (48,1; konfidens 16 %) er massevektet over melk (vekt 82 %) og egg (18 %) uten norsk velferdsbevis. Etikk (58,9; konfidens 39 %) = 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+  "caveats": [
+    "Dyrevelferd (48/100, 16 %) bygger på melk og egg uten norsk velferdsbevis; bør vises som foreløpig.",
+    "Bakepulver er et nytt ingrediensutkast uten kildebelagt data, og salt er oppgitt som «en klype» (uspesifisert).",
+    "Massedekning 67 %: salt (klype) og delvis ss-mengder inngår ikke; mel/melk/egg bærer massen.",
+    "Skårene er beregnet fra rå råvarer; steking endrer profilen noe."
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "candidateId": "1147951a-0893-43e8-901d-26065b62b6b8",
+  "scores": [
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-krydret-tomatsuppe",
+      "dimension": "health",
+      "basis": "per_100g",
+      "value": 52.08412150884611,
+      "confidence": 0.4857142857142856,
+      "formulaVersion": "health-recipe@1.1.0",
+      "dataVersion": "health-recipe-profile@1.1.0",
+      "computedAt": "2026-06-17T09:00:38.973Z",
+      "explanation": {
+        "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Næringstetthet",
+            "contribution": 25.038519691842463,
+            "value": 45.903952768377856,
+            "weight": 0.5454545454545454,
+            "evidenceIds": [
+              "ev-mvt-06-070-g-fiber",
+              "ev-mvt-01-015-g-fiber",
+              "ev-mvt-09-002-g-fiber",
+              "ev-mvt-12-022-g-fiber",
+              "ev-mvt-06-070-g-protein",
+              "ev-mvt-01-015-g-protein",
+              "ev-mvt-09-002-g-protein",
+              "ev-mvt-12-022-g-protein"
+            ],
+            "note": "Delskår 45.9/100 (rettens profil per 100 g: base 40; fiber 0.460796313629491 g → +2.3 (tak 35); protein 1.4399884800921592 g → +3.6 (tak 25)); re-normalisert andel 55 %"
+          },
+          {
+            "label": "Uheldig belastning",
+            "contribution": 27.04560181700365,
+            "value": 59.50032399740803,
+            "weight": 0.45454545454545453,
+            "evidenceIds": [
+              "ev-mvt-06-070-g-salt",
+              "ev-mvt-01-015-g-salt",
+              "ev-mvt-09-002-g-salt",
+              "ev-mvt-12-022-g-salt",
+              "ev-mvt-06-070-g-sugar",
+              "ev-mvt-01-015-g-sugar",
+              "ev-mvt-09-002-g-sugar",
+              "ev-mvt-12-022-g-sugar",
+              "ev-mvt-06-070-g-saturated-fat",
+              "ev-mvt-01-015-g-saturated-fat",
+              "ev-mvt-09-002-g-saturated-fat",
+              "ev-mvt-12-022-g-saturated-fat"
+            ],
+            "note": "Delskår 59.5/100 (rettens profil per 100 g: base 100; salt 0.19165526675786596 g → −3.8 (tak 50); sukker 3.3332853337173307 g → −6.7 (tak 30); mettet fett 12.534811721506228 g → −30.0 (tak 30)); re-normalisert andel 45 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-mvt-06-070-g-fiber",
+          "ev-mvt-01-015-g-fiber",
+          "ev-mvt-09-002-g-fiber",
+          "ev-mvt-12-022-g-fiber",
+          "ev-mvt-06-070-g-protein",
+          "ev-mvt-01-015-g-protein",
+          "ev-mvt-09-002-g-protein",
+          "ev-mvt-12-022-g-protein",
+          "ev-mvt-06-070-g-salt",
+          "ev-mvt-01-015-g-salt",
+          "ev-mvt-09-002-g-salt",
+          "ev-mvt-12-022-g-salt",
+          "ev-mvt-06-070-g-sugar",
+          "ev-mvt-01-015-g-sugar",
+          "ev-mvt-09-002-g-sugar",
+          "ev-mvt-12-022-g-sugar",
+          "ev-mvt-06-070-g-saturated-fat",
+          "ev-mvt-01-015-g-saturated-fat",
+          "ev-mvt-09-002-g-saturated-fat",
+          "ev-mvt-12-022-g-saturated-fat"
+        ],
+        "caveats": [
+          "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 4 av 7 linjer fikk masse; uløste linjer inngår ikke.",
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-krydret-tomatsuppe",
+      "dimension": "environment",
+      "basis": "per_100g",
+      "value": 67.5623714944889,
+      "confidence": 0.6134350925192599,
+      "formulaVersion": "environment-recipe@1.1.0",
+      "dataVersion": "environment-recipe-intensity@1.1.0",
+      "computedAt": "2026-06-17T09:00:38.973Z",
+      "explanation": {
+        "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Klimagassutslipp",
+            "contribution": 17.37902525591507,
+            "value": 62.56449092129425,
+            "weight": 0.2777777777777778,
+            "evidenceIds": [
+              "ev-pn-co2e-ing-mvt-hermetiske-tomater",
+              "ev-pn-co2e-ing-mvt-kremflote"
+            ],
+            "note": "Delskår 62.6/100 (rettens massevektede intensitet: 2.659827 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+          },
+          {
+            "label": "Arealbeslag",
+            "contribution": 9.658959430671992,
+            "value": 57.95375658403196,
+            "weight": 0.16666666666666666,
+            "evidenceIds": [
+              "ev-pn-land-ing-mvt-hermetiske-tomater",
+              "ev-pn-land-ing-mvt-kremflote"
+            ],
+            "note": "Delskår 58.0/100 (rettens massevektede intensitet: 5.181214 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+          },
+          {
+            "label": "Pesticid- og økotoksisk belastning",
+            "contribution": 9.364296983248726,
+            "value": 84.27867284923855,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-agb-ecotox-ing-mvt-hermetiske-tomater"
+            ],
+            "note": "Delskår 84.3/100 (rettens massevektede intensitet: 9.76 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Vannbruk",
+            "contribution": 4.323508439530905,
+            "value": 38.91157595577815,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-watersc-ing-mvt-hermetiske-tomater",
+              "ev-pn-watersc-ing-mvt-kremflote"
+            ],
+            "note": "Delskår 38.9/100 (rettens massevektede intensitet: 13103.941618 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Biodiversitet og avskoging",
+            "contribution": 17.77777777777778,
+            "value": 80,
+            "weight": 0.2222222222222222,
+            "evidenceIds": [
+              "ev-deduce-bio-ing-mvt-hermetiske-tomater"
+            ],
+            "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+          },
+          {
+            "label": "Eutrofiering og forsuring",
+            "contribution": 9.058803607344434,
+            "value": 81.52923246609991,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-so2e-ing-mvt-hermetiske-tomater",
+              "ev-pn-so2e-ing-mvt-kremflote",
+              "ev-pn-po4e-ing-mvt-hermetiske-tomater",
+              "ev-pn-po4e-ing-mvt-kremflote"
+            ],
+            "note": "Delskår 81.5/100 (rettens massevektede intensitet: snitt av 18.715202 g SO2e/kg → 100 − 15·log2(1 + v/10) og 9.197977 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-pn-co2e-ing-mvt-hermetiske-tomater",
+          "ev-pn-co2e-ing-mvt-kremflote",
+          "ev-pn-land-ing-mvt-hermetiske-tomater",
+          "ev-pn-land-ing-mvt-kremflote",
+          "ev-agb-ecotox-ing-mvt-hermetiske-tomater",
+          "ev-pn-watersc-ing-mvt-hermetiske-tomater",
+          "ev-pn-watersc-ing-mvt-kremflote",
+          "ev-deduce-bio-ing-mvt-hermetiske-tomater",
+          "ev-pn-so2e-ing-mvt-hermetiske-tomater",
+          "ev-pn-so2e-ing-mvt-kremflote",
+          "ev-pn-po4e-ing-mvt-hermetiske-tomater",
+          "ev-pn-po4e-ing-mvt-kremflote"
+        ],
+        "caveats": [
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 4 av 7 linjer fikk masse; uløste linjer inngår ikke.",
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-krydret-tomatsuppe",
+      "dimension": "welfare",
+      "basis": "unspecified",
+      "value": 1,
+      "confidence": 0,
+      "formulaVersion": "welfare-recipe@1.0.0",
+      "dataVersion": "welfare-recipe-massweighted@1.0.0",
+      "computedAt": "2026-06-17T09:00:38.973Z",
+      "explanation": {
+        "summary": "Rettens dyrevelferd (welfare-recipe@1.0.0): massevektet over 1 animalske ingredienser.",
+        "factors": [
+          {
+            "label": "Kremfløte",
+            "contribution": 1,
+            "value": 1,
+            "weight": 1,
+            "evidenceIds": [],
+            "note": "welfare@1.0.0 1.0/100 × masseandel 100 % (confidence 0.00)"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Massevektet welfare@1.0.0 over rettens animalske ingredienser (intensiv størrelse).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 4 av 7 linjer fikk masse; uløste linjer inngår ikke."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-krydret-tomatsuppe",
+      "dimension": "ethics",
+      "basis": "unspecified",
+      "value": 14.302380007695374,
+      "confidence": 0,
+      "formulaVersion": "ethics-recipe@1.0.0",
+      "dataVersion": "ethics-recipe-composition@1.0.0",
+      "computedAt": "2026-06-17T09:00:38.973Z",
+      "explanation": {
+        "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer, med cap.",
+        "factors": [
+          {
+            "label": "Helse (rett)",
+            "contribution": 52.08412150884611,
+            "value": 52.08412150884611,
+            "weight": 0.3,
+            "evidenceIds": [],
+            "note": "52.1/100 (health-recipe@1.1.0)"
+          },
+          {
+            "label": "Miljø (rett)",
+            "contribution": 67.5623714944889,
+            "value": 67.5623714944889,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "67.6/100 (environment-recipe@1.1.0)"
+          },
+          {
+            "label": "Dyrevelferd (rett)",
+            "contribution": 1,
+            "value": 1,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "1.0/100 (welfare-recipe@1.0.0)"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 4 av 7 linjer fikk masse; uløste linjer inngår ikke.",
+          "Cap utløst: Dyrevelferd 1.0 < 20 → tak 25."
+        ]
+      },
+      "isExampleData": false
+    }
+  ]
+}

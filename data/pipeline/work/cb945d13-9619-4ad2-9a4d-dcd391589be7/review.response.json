@@ -1,0 +1,10 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    { "category": "skjult_usikkerhet", "detail": "Dyrevelferd (48,1/100, 16 %) bygger på melk og egg uten norsk velferdsbevis; bør vises som foreløpig. Nettlaget viser velferd bare med velferdsbevis." },
+    { "category": "merge_identitet", "detail": "Bakepulver opprettet som create_new uten kildedata (minimal mengde). Salt er «en klype» (uspesifisert)." }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

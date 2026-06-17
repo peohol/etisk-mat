@@ -1,0 +1,34 @@
+{{recipesummary|Salad recipes|servings=6|time=10 minutes|difficulty=1|Image=[[Image:Bowl'o'Coleslaw modified.jpg|300px]]}}
+{{recipe}} | [[Cookbook:Salad|Salads]] 
+
+==Ingredients==
+
+* 4 [[Cookbook:Tablespoon|tablespoons]] [[Cookbook:Mayonnaise|mayonnaise]] or 2 [[Cookbook:Deciliter|dL]] [[Cookbook:Olive Oil|olive oil]]
+* ¼&ndash;½ cup (about 50–100ml) [[Cookbook:Cider vinegar|cider vinegar]] (optional)
+* 1 head white [[Cookbook:Cabbage|cabbage]]
+* 1 medium red [[Cookbook:Onion|onion]], thinly [[Cookbook:Slicing|sliced]]
+
+==Procedure==
+
+# If adding cider vinegar, add it to the mayonnaise and mix together well.
+# Slice or shred the cabbage, as coarsely or finely as desired. 
+# In a large bowl, mix cabbage and onion together with mayonnaise.
+# Set aside to allow the flavours to merge at least 20 minutes but preferably for a couple of hours.
+
+==Notes, tips and variations==
+* Savoy cabbage can be used instead of white cabbage
+* Other vegetables can be added to the coleslaw for greater variety, including:
+** Sliced [[Cookbook:Bell Pepper|bell peppers]] (red, yellow, and orange)
+** [[Cookbook:Grater|Grated]] [[Cookbook:Carrot|carrots]]
+** Chopped [[Cookbook:Nuts and seeds|nuts]] (e.g. [[Cookbook:Almond|almonds]], [[Cookbook:Walnut|walnuts]])
+* Some people prefer to sweeten the dressing by adding up to 2 tablespoons of [[Cookbook:Sugar|sugar]] to the mayonnaise and vinegar
+* Spices can be added to the dressing to "liven it up" (e.g. ground [[Cookbook:Pepper|black pepper]], [[Cookbook:Celery|celery seeds]])
+
+[[Category:Inexpensive recipes]]
+[[Category:Recipes for salad]]
+[[Category:Vegetarian recipes]]
+[[Category:Naturally gluten-free recipes]]
+[[Category:Recipes using green cabbage]]
+[[Category:Recipes using onion]]
+[[Category:Recipes_with_metric_units|{{PAGENAME}}]]
+[[Category:Recipes using mayonnaise]]

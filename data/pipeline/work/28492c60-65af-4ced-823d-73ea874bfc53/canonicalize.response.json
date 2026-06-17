@@ -1,0 +1,15 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-bulgur", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-bulgurgryn", "mergeConfidence": 0.93, "mergeReason": "Bulgur = bulgurgryn (tørr)." },
+    { "recipeIngredientId": "ing-olivenolje", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-olivenolje", "mergeConfidence": 0.97, "mergeReason": "Olivenolje." },
+    { "recipeIngredientId": "ing-sitronsaft", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-sitronsaft", "mergeConfidence": 0.95, "mergeReason": "Sitronsaft (lemon juice)." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Salt." },
+    { "recipeIngredientId": "ing-pepper", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pepper", "mergeConfidence": 0.9, "mergeReason": "Malt svart pepper." },
+    { "recipeIngredientId": "ing-persille", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-persille", "mergeConfidence": 0.95, "mergeReason": "Persille." },
+    { "recipeIngredientId": "ing-gronn-paprika", "decision": "create_new", "proposedNameNb": "grønn paprika", "categories": ["grønnsak"], "mergeConfidence": 0.7, "mergeReason": "Grønn paprika (valgfri); ikke matchet for å unngå feilaktig fargemerge." },
+    { "recipeIngredientId": "ing-rod-paprika", "decision": "create_new", "proposedNameNb": "rød paprika", "categories": ["grønnsak"], "mergeConfidence": 0.7, "mergeReason": "Rød paprika (valgfri)." },
+    { "recipeIngredientId": "ing-oliven", "decision": "create_new", "proposedNameNb": "oliven", "categories": ["frukt"], "mergeConfidence": 0.7, "mergeReason": "Modne oliven (valgfri); ingen entydig treff." },
+    { "recipeIngredientId": "ing-muskatnott", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-muskatnott", "mergeConfidence": 0.9, "mergeReason": "Muskatnøtt." },
+    { "recipeIngredientId": "ing-tomat", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-tomat", "mergeConfidence": 0.95, "mergeReason": "Fersk tomat." }
+  ]
+}

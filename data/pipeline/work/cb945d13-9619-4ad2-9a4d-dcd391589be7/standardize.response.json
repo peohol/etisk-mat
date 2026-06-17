@@ -1,0 +1,33 @@
+{
+  "id": "recipe-amerikanske-pannekaker",
+  "title": "Amerikanske pannekaker",
+  "slug": "amerikanske-pannekaker",
+  "description": "Tykke, luftige amerikanske pannekaker med mel, melk og egg.",
+  "servings": 4,
+  "totalTimeMinutes": 25,
+  "ingredients": [
+    { "ingredientId": "ing-hvetemel", "displayQuantity": 120, "displayUnit": "g", "canonicalQuantity": 120, "canonicalUnit": "g" },
+    { "ingredientId": "ing-bakepulver", "displayQuantity": 1.5, "displayUnit": "ts", "canonicalQuantity": 7.5, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-salt", "unspecifiedQuantity": true, "note": "en klype" },
+    { "ingredientId": "ing-melk", "displayQuantity": 250, "displayUnit": "ml", "canonicalQuantity": 250, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-egg", "displayQuantity": 1, "displayUnit": "stk", "note": "delt" },
+    { "ingredientId": "ing-sukker", "displayQuantity": 1, "displayUnit": "ss", "canonicalQuantity": 15, "canonicalUnit": "ml", "optional": true, "note": "valgfritt" }
+  ],
+  "preparationSteps": [
+    "Bland mel, bakepulver og salt i en stor bolle."
+  ],
+  "cookingSteps": [
+    "Tilsett melken og rør til en glatt røre.",
+    "Del egget. Ha plommen i røren og hviten i en egen bolle, og rør røren godt.",
+    "Visp eggehviten stiv og vend den forsiktig inn i røren.",
+    "Hell små slanter av røren i en stekepanne, én om gangen.",
+    "Stek til kantene er tørre og det danner seg bobler på overflaten, snu og stek til pannekakene er gylne."
+  ],
+  "steps": [
+    "Bland mel, bakepulver og salt i en stor bolle.",
+    "Tilsett melken og rør til en glatt røre.",
+    "Del egget. Ha plommen i røren og hviten i en egen bolle, og rør røren godt.",
+    "Visp eggehviten stiv og vend den forsiktig inn i røren.",
+    "Hell små slanter av røren i en stekepanne, og stek til kantene er tørre og det danner seg bobler, snu og stek til pannekakene er gylne."
+  ]
+}

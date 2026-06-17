@@ -15,6 +15,8 @@ export const IngredientCategory = z.enum([
   "egg",
   "fett_olje",
   "krydder_urter",
+  "sauser_smakstilsetninger",
+  "tørrvarer_bakevarer",
   "annet",
 ]);
 export type IngredientCategory = z.infer<typeof IngredientCategory>;
@@ -32,6 +34,8 @@ export const INGREDIENT_CATEGORY_LABELS_NB: Record<IngredientCategory, string> =
   egg: "Egg",
   fett_olje: "Fett og olje",
   krydder_urter: "Krydder og urter",
+  sauser_smakstilsetninger: "Sauser, pastaer, smakstilsetninger og væsker",
+  tørrvarer_bakevarer: "Tørrvarer og bakevarer",
   annet: "Annet",
 };
 

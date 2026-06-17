@@ -1,0 +1,14 @@
+{
+  "candidateId": "c8748e13-32fb-4ef1-a829-50ccabc3ab64",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Potetmos får en helseskår på 71/100, en miljøskår på 83/100, en dyrevelferdsskår på 59/100 og en samlet etikkskår på 70/100. Alle mengdene er kjent (full massedekning) og kildebelagt på næring, så helse- og miljøtallene er rimelig sikre. Det er en enkel, plantebasert-tung rett (mest potet) med litt smør og melk. Dyrevelferdstallet er mindre sikkert fordi vi mangler norske velferdsdata for meieriet.",
+    "technicalText": "Skårene er beregnet med health-recipe@1.1.0, environment-recipe@1.1.0, welfare-recipe@1.0.0 og ethics-recipe@1.0.0 over rettens masse-løste ingredienser (massedekning 100 %). Helse (71,0; konfidens 85 %): Næringstetthet (bidrag 29,6) og Uheldig belastning (bidrag 41,4), full næringsdekning (3/3). Miljø (83,1; konfidens 67 %) er massevektet intensitet; potet (P&N Potatoes) og melk (P&N Milk) er mappet, smør mangler P&N. Dyrevelferd (58,5; konfidens 30 %) er massevektet over smør og melk uten norsk velferdsbevis. Etikk (70,1; konfidens 54 %) er 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+    "caveats": [
+      "Mengdene er skalert fra kildens forhold (½ oz smør og 1 ss melk per pund potet) til 800 g potet; potet dominerer massen uansett valgt basismengde.",
+      "Smør mangler P&N-miljømapping; potet og melk er mappet.",
+      "Dyrevelferd (59/100, 30 %) bygger på smør og melk uten norsk velferdsbevis og bør leses som foreløpig.",
+      "Skårene er beregnet fra rå råvarer; koking endrer profilen lite for potet."
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f",
+  "status": "published",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Guacamole_I",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:guacamole_i",
+  "recipeId": "recipe-guacamole",
+  "sourceTitle": "Cookbook:Guacamole I",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1781684455182-1",
+    "run-1781684672567-1",
+    "run-1781684689063-1",
+    "run-1781684880047-1",
+    "e6062b7e-a5f0-44f1-ba8e-4c43b074935d",
+    "065c2057-911e-4816-939c-3845da5987bd",
+    "run-1781684954659-1",
+    "run-1781685013469-1",
+    "run-1781685065190-1"
+  ],
+  "discoveredAt": "2026-06-17T08:20:13.138Z",
+  "statusChangedAt": "2026-06-17T08:31:05.192Z"
+}

@@ -1,0 +1,11 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Tabbouleh får en helseskår på 52/100, en miljøskår på 63/100 og en samlet etikkskår på 57/100. Det er en plantebasert urtesalat der bulgur, olivenolje, sitronsaft, persille og tomat er kildebelagt på næring, og de fleste også på miljø. Den rikelige olivenoljen trekker ned helsetallet noe, og samlet sikkerhet er moderat.",
+  "technicalText": "Skårene er beregnet med health-recipe@1.1.0, environment-recipe@1.1.0 og ethics-recipe@1.0.0 over rettens masse-løste ingredienser (massedekning 73 %). Helse (51,5; konfidens 51 %): Næringstetthet (32,9) og Uheldig belastning (18,6) – mye olje gir fett-belastning. Miljø (62,6; konfidens 45 %) er massevektet intensitet med bulgur (P&N Wheat & Rye), olivenolje (Olive Oil), tomat (Tomatoes), persille (Other Vegetables, proxy) og sitronsaft (Citrus Fruit) mappet. Etikk (56,8; konfidens 48 %) = 100 × (Helse/100)^0,50 × (Miljø/100)^0,50; dyrevelferd er ikke aktuelt (ingen animalsk råvare).",
+  "caveats": [
+    "Bulgurmengden (140 g for «1 kopp tørr») og persille (50 g for «1 bunt») er kuratert porsjonsomregning fra kopp/bunt; kildemålet er bevart i note.",
+    "Grønn/rød paprika og oliven er valgfrie og opprettet som nye ingrediensutkast uten kildedata.",
+    "Persille er miljømappet til P&N «Other Vegetables» som proxy (ingen egen urtekategori).",
+    "Skårene er beregnet fra rå råvarer; salaten serveres kald."
+  ]
+}

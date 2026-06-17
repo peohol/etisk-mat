@@ -1,0 +1,23 @@
+{
+  "id": "92c07894-ca67-472c-8ef9-309810b97d71",
+  "status": "published",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:banana_bread_i",
+  "recipeId": "recipe-bananbrod",
+  "sourceTitle": "Cookbook:Banana Bread I",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1781685342032-1",
+    "run-1781685386977-1",
+    "run-1781685398475-1",
+    "run-1781685599303-1",
+    "c5dab45e-bc58-495d-9832-ee2507f9a55d",
+    "5afd20df-4949-4429-ab88-1765f5db0c56",
+    "run-1781685712487-1",
+    "run-1781685713782-1",
+    "run-1781685715083-1"
+  ],
+  "discoveredAt": "2026-06-17T08:35:20.719Z",
+  "statusChangedAt": "2026-06-17T08:41:55.085Z"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "recipe-tabbouleh",
+  "title": "Tabbouleh",
+  "slug": "tabbouleh",
+  "description": "Libanesisk urtesalat med bulgur, mye persille, tomat, sitron og olivenolje.",
+  "servings": 6,
+  "totalTimeMinutes": 30,
+  "ingredients": [
+    { "ingredientId": "ing-bulgur", "displayQuantity": 140, "displayUnit": "g", "canonicalQuantity": 140, "canonicalUnit": "g", "note": "1 kopp, tørr" },
+    { "ingredientId": "ing-olivenolje", "displayQuantity": 120, "displayUnit": "ml", "canonicalQuantity": 120, "canonicalUnit": "ml", "note": "½ kopp" },
+    { "ingredientId": "ing-sitronsaft", "displayQuantity": 120, "displayUnit": "ml", "canonicalQuantity": 120, "canonicalUnit": "ml", "note": "½ kopp" },
+    { "ingredientId": "ing-salt", "displayQuantity": 1, "displayUnit": "ss", "canonicalQuantity": 15, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-pepper", "unspecifiedQuantity": true, "form": "malt", "note": "etter behov" },
+    { "ingredientId": "ing-persille", "displayQuantity": 50, "displayUnit": "g", "canonicalQuantity": 50, "canonicalUnit": "g", "form": "finhakket", "note": "1 bunt" },
+    { "ingredientId": "ing-gronn-paprika", "displayQuantity": 75, "displayUnit": "g", "canonicalQuantity": 75, "canonicalUnit": "g", "form": "finhakket", "optional": true, "note": "ca. ½ grønn paprika" },
+    { "ingredientId": "ing-rod-paprika", "displayQuantity": 75, "displayUnit": "g", "canonicalQuantity": 75, "canonicalUnit": "g", "form": "finhakket", "optional": true, "note": "ca. ½ rød paprika" },
+    { "ingredientId": "ing-oliven", "unspecifiedQuantity": true, "optional": true, "note": "modne, i skiver" },
+    { "ingredientId": "ing-muskatnott", "unspecifiedQuantity": true, "optional": true, "note": "en klype, malt" },
+    { "ingredientId": "ing-tomat", "displayQuantity": 3, "displayUnit": "stk", "form": "finhakket", "note": "2–3 modne, uten frø" }
+  ],
+  "preparationSteps": [
+    "Dekk bulguren med kokende vann og la den stå i 5 minutter, og hell deretter av vannet."
+  ],
+  "cookingSteps": [
+    "Rør sitronsaft, olivenolje, salt og pepper inn i bulguren, og sett den kaldt mens grønnsakene hakkes.",
+    "Kjern ut og finhakk paprikaene.",
+    "Fjern de groveste stilkene fra persillen og finhakk den.",
+    "Skåld og skrell tomatene, fjern frøene og hakk dem fint.",
+    "Bland alle grønnsakene sammen med oliven og muskatnøtt inn i bulguren.",
+    "Sett salaten kaldt i minst 4 timer."
+  ],
+  "steps": [
+    "Dekk bulguren med kokende vann og la den stå i 5 minutter, og hell deretter av vannet.",
+    "Rør sitronsaft, olivenolje, salt og pepper inn i bulguren, og sett den kaldt mens grønnsakene hakkes.",
+    "Kjern ut og finhakk paprikaene, og finhakk persillen.",
+    "Skåld og skrell tomatene, fjern frøene og hakk dem fint.",
+    "Bland alle grønnsakene sammen med oliven og muskatnøtt inn i bulguren, og sett salaten kaldt i minst 4 timer."
+  ]
+}

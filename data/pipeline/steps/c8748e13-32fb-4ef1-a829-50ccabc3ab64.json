@@ -1,0 +1,137 @@
+{
+  "candidateId": "c8748e13-32fb-4ef1-a829-50ccabc3ab64",
+  "result": {
+    "steps": [
+      {
+        "id": "g-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: poteter, smør og melk.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 800,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 25,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 26,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [],
+        "dependsOn": []
+      },
+      {
+        "id": "g-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: kjele, dørslag, en ren kjele eller bolle til mosen, kniv, skjærefjøl og slikkepott.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Kjele",
+          "Dørslag",
+          "Bolle",
+          "Kniv",
+          "Skjærefjøl",
+          "Slikkepott"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-2",
+        "order": 2,
+        "kind": "prep",
+        "text": "Skrell og del potetene i grove biter.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 800,
+            "displayUnit": "g",
+            "note": "i grove biter"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-3",
+        "order": 3,
+        "kind": "cook",
+        "text": "Kok potetene møre i kjelen, og hell deretter av kokevannet i dørslaget.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "Kjele",
+          "Dørslag"
+        ],
+        "timer": {
+          "durationSeconds": 1200,
+          "label": "Kok poteter",
+          "optional": true
+        },
+        "dependsOn": [],
+        "sensoryCue": "til potetene er møre"
+      },
+      {
+        "id": "g-4",
+        "order": 4,
+        "kind": "prep",
+        "text": "Press de varme potetene gjennom dørslaget ned i en ren kjele eller bolle.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Dørslag",
+          "Bolle"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-5",
+        "order": 5,
+        "kind": "combine",
+        "text": "Rør inn smør og melk til en jevn mos; ikke gjør den for bløt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 25,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 26,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Bolle",
+          "Slikkepott"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-6",
+        "order": 6,
+        "kind": "serve",
+        "text": "Server potetmosen varm.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Bolle"
+        ],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.7,
+    "status": "needs_review"
+  }
+}

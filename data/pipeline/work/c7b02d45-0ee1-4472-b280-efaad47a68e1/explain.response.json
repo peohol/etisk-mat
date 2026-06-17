@@ -1,0 +1,10 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Pico de gallo er en frisk, plantebasert salsa og får en helseskår på 65/100, en miljøskår på 79/100 og en samlet etikkskår på 72/100. Tomat og løk – som utgjør størstedelen av retten – er kildebelagt på både næring og miljø, så særlig miljøtallet står på rimelig grunnlag. De små mengdene krydder, lime og chili er oppgitt i skjeer og inngår ikke i massen, så samlet sikkerhet er moderat.",
+  "technicalText": "Skårene er beregnet med health-recipe@1.1.0, environment-recipe@1.1.0 og ethics-recipe@1.0.0 over rettens masse-løste ingredienser (massedekning 56 %: tomat 360 g og løk 80 g bærer massen). Helse (65,1; konfidens 47 %): Næringstetthet (bidrag 27,8, vekt 55 %) og Uheldig belastning (bidrag 37,3, vekt 45 %). Miljø (78,7; konfidens 55 %) er massevektet intensitet med tomat (P&N Tomatoes) og løk (P&N Onions & Leeks) mappet: Klima 19,9, Areal 14,6, Pesticider 10,0, Vann 6,9, Biodiversitet 17,8, Eutrofiering/forsuring 9,5. Etikk (71,5; konfidens 51 %) er det geometriske middelet 100 × (Helse/100)^0,50 × (Miljø/100)^0,50; dyrevelferd er ikke aktuelt (ingen animalske ingredienser med løst masse).",
+  "caveats": [
+    "Massedekning 56 %: koriander, salt, lime, pepper og jalapeño er oppgitt i ts/ss uten tetthet og bidrar ikke til massen; tomat og løk dominerer likevel retten.",
+    "chilisaus er et nytt ingrediensutkast uten kildebelagt nærings-/miljødata, og er valgfri.",
+    "Skårene er beregnet fra rå råvarer; retten serveres rå, så tilberedning endrer lite."
+  ]
+}

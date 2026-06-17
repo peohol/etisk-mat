@@ -1,0 +1,28 @@
+{
+  "id": "recipe-potetmos",
+  "title": "Potetmos",
+  "slug": "potetmos",
+  "description": "Klassisk potetmos med smør og melk. Mengdene følger kildens forhold (½ oz smør og 1 ss melk per pund potet), skalert til 800 g potet.",
+  "servings": 4,
+  "totalTimeMinutes": 30,
+  "ingredients": [
+    { "ingredientId": "ing-potet", "displayQuantity": 800, "displayUnit": "g", "canonicalQuantity": 800, "canonicalUnit": "g" },
+    { "ingredientId": "ing-smor", "displayQuantity": 25, "displayUnit": "g", "canonicalQuantity": 25, "canonicalUnit": "g", "note": "½ oz per pund potet" },
+    { "ingredientId": "ing-melk", "displayQuantity": 26, "displayUnit": "ml", "canonicalQuantity": 26, "canonicalUnit": "ml", "note": "1 ss per pund potet" }
+  ],
+  "preparationSteps": [
+    "Skrell og del potetene i grove biter."
+  ],
+  "cookingSteps": [
+    "Kok potetene møre og hell av kokevannet.",
+    "Press de varme potetene gjennom et dørslag ned i en ren kjele.",
+    "Rør inn smør og melk til en jevn mos; ikke gjør den for bløt.",
+    "Server varm."
+  ],
+  "steps": [
+    "Skrell og del potetene i grove biter.",
+    "Kok potetene møre og hell av kokevannet.",
+    "Press de varme potetene gjennom et dørslag ned i en ren kjele.",
+    "Rør inn smør og melk til en jevn mos; ikke gjør den for bløt, og server varm."
+  ]
+}

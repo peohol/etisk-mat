@@ -8,5 +8,10 @@
     "ingredientId": "ing-mvt-kalrot",
     "risk": "low",
     "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-smor",
+    "risk": "moderate",
+    "commodity": "meieri (storfe, soyafôr indirekte)"
   }
 ]

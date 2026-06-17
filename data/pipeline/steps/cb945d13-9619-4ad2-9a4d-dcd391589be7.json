@@ -1,0 +1,174 @@
+{
+  "candidateId": "cb945d13-9619-4ad2-9a4d-dcd391589be7",
+  "result": {
+    "steps": [
+      {
+        "id": "g-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: hvetemel, bakepulver, salt, melk, egg og eventuelt sukker.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 120,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 250,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [],
+        "dependsOn": []
+      },
+      {
+        "id": "g-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: stor bolle, en medium bolle til eggehviten, visp, målebeger, måleskjeer, stekepanne og stekespade.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stor bolle",
+          "Medium bolle",
+          "Visp",
+          "Målebeger",
+          "Måleskjeer",
+          "Stekepanne",
+          "Stekespade"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-2",
+        "order": 2,
+        "kind": "combine",
+        "text": "Bland hvetemel, bakepulver, salt og eventuelt sukker i den store bollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 120,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [
+          "Stor bolle",
+          "Måleskjeer"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-3",
+        "order": 3,
+        "kind": "combine",
+        "text": "Tilsett melken og rør til en glatt røre.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 250,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Stor bolle",
+          "Målebeger",
+          "Visp"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-4",
+        "order": 4,
+        "kind": "prep",
+        "text": "Del egget. Ha plommen i røren og hviten i den medium bollen, og rør røren godt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "stk",
+            "note": "delt"
+          }
+        ],
+        "equipment": [
+          "Stor bolle",
+          "Medium bolle"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-5",
+        "order": 5,
+        "kind": "combine",
+        "text": "Visp eggehviten stiv i den medium bollen og vend den forsiktig inn i røren.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "Medium bolle",
+          "Visp",
+          "Stor bolle"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-6",
+        "order": 6,
+        "kind": "cook",
+        "text": "Hell små slanter av røren i stekepannen, én om gangen, og stek til kantene er tørre og det danner seg bobler. Snu og stek til pannekakene er gylne.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekepanne",
+          "Stekespade"
+        ],
+        "dependsOn": [],
+        "sensoryCue": "til kantene er tørre og overflaten bobler"
+      },
+      {
+        "id": "g-7",
+        "order": 7,
+        "kind": "serve",
+        "text": "Server pannekakene varme.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekespade"
+        ],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.65,
+    "status": "needs_review"
+  }
+}

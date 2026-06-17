@@ -1,0 +1,32 @@
+{
+  "id": "recipe-krydret-tomatsuppe",
+  "title": "Krydret tomatsuppe",
+  "slug": "krydret-tomatsuppe",
+  "description": "Kremet, krydret tomatsuppe av hermetiske tomater og fløte.",
+  "servings": 4,
+  "totalTimeMinutes": 60,
+  "ingredients": [
+    { "ingredientId": "ing-hermetiske-tomater", "displayQuantity": 800, "displayUnit": "g", "canonicalQuantity": 800, "canonicalUnit": "g", "form": "i terninger", "note": "ca. 4 kopper" },
+    { "ingredientId": "ing-kremflote", "displayQuantity": 930, "displayUnit": "g", "canonicalQuantity": 930, "canonicalUnit": "g", "note": "ca. 4 kopper kremfløte" },
+    { "ingredientId": "ing-sukker", "displayQuantity": 1, "displayUnit": "ts", "canonicalQuantity": 5, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-pepper", "displayQuantity": 0.5, "displayUnit": "ts", "canonicalQuantity": 2.5, "canonicalUnit": "ml", "form": "malt", "note": "hvit pepper" },
+    { "ingredientId": "ing-salt", "displayQuantity": 0.25, "displayUnit": "ts", "canonicalQuantity": 1.25, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-hvitlokspulver", "displayQuantity": 0.25, "displayUnit": "ts", "canonicalQuantity": 1.25, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-kajennepepper", "displayQuantity": 0.125, "displayUnit": "ts", "canonicalQuantity": 0.625, "canonicalUnit": "ml" }
+  ],
+  "preparationSteps": [
+    "Finn frem blender eller stavmikser."
+  ],
+  "cookingSteps": [
+    "Kjør tomater, fløte, sukker, pepper, salt, hvitløkspulver og kajennepepper til en jevn puré i blenderen.",
+    "Hell suppen over i en kjele og kok den opp.",
+    "Skru ned varmen og la suppen småkoke under omrøring til den tykner, 20–30 minutter.",
+    "Server varm."
+  ],
+  "steps": [
+    "Kjør tomater, fløte, sukker, pepper, salt, hvitløkspulver og kajennepepper til en jevn puré i en blender.",
+    "Hell suppen over i en kjele og kok den opp.",
+    "Skru ned varmen og la suppen småkoke under omrøring til den tykner, 20–30 minutter.",
+    "Server varm."
+  ]
+}

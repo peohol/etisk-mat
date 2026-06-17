@@ -1,0 +1,11 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-hermetiske-tomater", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-hermetiske-tomater", "mergeConfidence": 0.95, "mergeReason": "Hermetiske/dicede tomater." },
+    { "recipeIngredientId": "ing-kremflote", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-kremflote", "mergeConfidence": 0.95, "mergeReason": "Kremfløte (heavy cream)." },
+    { "recipeIngredientId": "ing-sukker", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-sukker", "mergeConfidence": 0.95, "mergeReason": "Hvitt sukker." },
+    { "recipeIngredientId": "ing-pepper", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pepper", "mergeConfidence": 0.9, "mergeReason": "Hvit pepper kanoniseres til pepper.", "aliasesToAdd": ["hvit pepper"] },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (salt)." },
+    { "recipeIngredientId": "ing-hvitlokspulver", "decision": "create_new", "proposedNameNb": "hvitløkspulver", "categories": ["krydder_urter"], "mergeConfidence": 0.7, "mergeReason": "Tørket hvitløkspulver; skilles fra fersk hvitløk (ernæringsmessig konsentrert)." },
+    { "recipeIngredientId": "ing-kajennepepper", "decision": "create_new", "proposedNameNb": "kajennepepper", "categories": ["krydder_urter"], "mergeConfidence": 0.7, "mergeReason": "Kajennepepper (malt chili); ingen treff i korpuset." }
+  ]
+}

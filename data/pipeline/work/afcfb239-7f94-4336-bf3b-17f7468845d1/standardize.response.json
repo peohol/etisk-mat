@@ -1,0 +1,30 @@
+{
+  "id": "recipe-bruschetta",
+  "title": "Bruschetta",
+  "slug": "bruschetta",
+  "description": "Ristet brød gnidd med hvitløk og ringlet med olivenolje. Toppes med ferske råvarer etter ønske.",
+  "servings": 4,
+  "totalTimeMinutes": 10,
+  "ingredients": [
+    { "ingredientId": "ing-loff", "displayQuantity": 400, "displayUnit": "g", "canonicalQuantity": 400, "canonicalUnit": "g", "form": "i skiver", "note": "ca. 1 brød" },
+    { "ingredientId": "ing-hvitlok", "displayQuantity": 25, "displayUnit": "g", "canonicalQuantity": 25, "canonicalUnit": "g", "note": "ca. ½ hvitløk" },
+    { "ingredientId": "ing-salt", "unspecifiedQuantity": true, "note": "etter behov" },
+    { "ingredientId": "ing-pepper", "unspecifiedQuantity": true, "form": "malt", "note": "etter behov" },
+    { "ingredientId": "ing-olivenolje", "unspecifiedQuantity": true, "note": "til ringling" }
+  ],
+  "preparationSteps": [
+    "Del brødet i skiver på skrå."
+  ],
+  "cookingSteps": [
+    "Rist brødskivene til de er gylne.",
+    "Gni de varme skivene med snittflaten av en hvitløksbåt.",
+    "Dryss over salt og pepper, og ringle godt med olivenolje.",
+    "Server lune, toppet med ferske råvarer etter ønske."
+  ],
+  "steps": [
+    "Del brødet i skiver på skrå.",
+    "Rist brødskivene til de er gylne.",
+    "Gni de varme skivene med snittflaten av en hvitløksbåt.",
+    "Dryss over salt og pepper, ringle godt med olivenolje, og server lune toppet med ferske råvarer etter ønske."
+  ]
+}

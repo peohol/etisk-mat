@@ -1,0 +1,62 @@
+{
+  "recipeId": "recipe-potetmos",
+  "dimension": "health",
+  "coverage": [
+    {
+      "ingredientId": "ing-mvt-potet",
+      "ingredientName": "Potet",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-004-kcal",
+        "ev-mvt-06-004-kj",
+        "ev-mvt-06-004-g-protein",
+        "ev-mvt-06-004-g-fat",
+        "ev-mvt-06-004-g-carbohydrate",
+        "ev-mvt-06-004-g-fiber",
+        "ev-mvt-06-004-g-sugar",
+        "ev-mvt-06-004-g-saturated-fat",
+        "ev-mvt-06-004-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-smor",
+      "ingredientName": "Smør",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-08-005-kcal",
+        "ev-mvt-08-005-kj",
+        "ev-mvt-08-005-g-protein",
+        "ev-mvt-08-005-g-fat",
+        "ev-mvt-08-005-g-carbohydrate",
+        "ev-mvt-08-005-g-fiber",
+        "ev-mvt-08-005-g-sugar",
+        "ev-mvt-08-005-g-saturated-fat",
+        "ev-mvt-08-005-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-melk",
+      "ingredientName": "Melk",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-01-291-kcal",
+        "ev-mvt-01-291-kj",
+        "ev-mvt-01-291-g-protein",
+        "ev-mvt-01-291-g-fat",
+        "ev-mvt-01-291-g-carbohydrate",
+        "ev-mvt-01-291-g-fiber",
+        "ev-mvt-01-291-g-sugar",
+        "ev-mvt-01-291-g-saturated-fat",
+        "ev-mvt-01-291-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    }
+  ],
+  "coveredCount": 3,
+  "gapCount": 0
+}

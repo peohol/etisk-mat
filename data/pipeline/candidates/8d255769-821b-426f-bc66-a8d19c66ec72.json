@@ -1,0 +1,23 @@
+{
+  "id": "8d255769-821b-426f-bc66-a8d19c66ec72",
+  "status": "published",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Salsa_(recipe)",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:salsa_(recipe)",
+  "recipeId": "recipe-salsa",
+  "sourceTitle": "Cookbook:Salsa (recipe)",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1781687388160-1",
+    "run-1781687511962-1",
+    "run-1781687513280-1",
+    "run-1781687760020-1",
+    "704649e5-dcbb-4bd7-9039-660012d44e65",
+    "2cab7324-7307-45a6-862b-311020044b81",
+    "run-1781687931747-1",
+    "run-1781687932999-1",
+    "run-1781687934236-1"
+  ],
+  "discoveredAt": "2026-06-17T09:08:56.350Z",
+  "statusChangedAt": "2026-06-17T09:18:54.238Z"
+}

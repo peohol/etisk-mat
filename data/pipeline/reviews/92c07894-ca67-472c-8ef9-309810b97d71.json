@@ -1,0 +1,31 @@
+{
+  "candidateId": "92c07894-ca67-472c-8ef9-309810b97d71",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferd (22,4/100) har bare 11 % konfidens fordi smør, egg og kjernemelk mangler norsk velferdsbevis og faller til en intensiv-antakelse. Ærlig fremstilt og bør vises som «Foreløpig»/«Ikke vurdert»; nettlaget viser uansett bare velferd for animalske retter med velferdsbevis."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Miljø (72,2/100, 32 %) bygger på de mappede råvarene (banan, smør, hvetemel, natron). Sukker (200 g) og egg mangler P&N-mapping, så miljøtallet dekker ikke hele massen. Korrekt merket."
+      },
+      {
+        "category": "merge_identitet",
+        "detail": "kjernemelk og vaniljeekstrakt er nye ingrediensutkast uten kildebelagt data (ingen Matvaretabellen-treff). Riktig håndtert som create_new, ikke tvunget match."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "publish",
+    "blockers": [],
+    "notes": [
+      "Lav samlet confidence (0.11151315789473684 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

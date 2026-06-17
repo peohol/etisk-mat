@@ -1,0 +1,9 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-loff", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-loff", "mergeConfidence": 0.9, "mergeReason": "Italiensk/fransk hvitt brød kanoniseres til loff (fint hvetebrød)." },
+    { "recipeIngredientId": "ing-hvitlok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-hvitlok", "mergeConfidence": 0.95, "mergeReason": "Hvitløk." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Salt." },
+    { "recipeIngredientId": "ing-pepper", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pepper", "mergeConfidence": 0.95, "mergeReason": "Malt svart pepper kanoniseres til pepper." },
+    { "recipeIngredientId": "ing-olivenolje", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-olivenolje", "mergeConfidence": 0.97, "mergeReason": "Ekstra virgin olivenolje." }
+  ]
+}

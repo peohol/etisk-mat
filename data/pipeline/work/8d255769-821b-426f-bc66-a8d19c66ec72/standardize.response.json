@@ -1,0 +1,33 @@
+{
+  "id": "recipe-salsa",
+  "title": "Salsa",
+  "slug": "salsa",
+  "description": "Frisk meksikansk salsa av hermetisk tomat, koriander, chili og løk, kjørt i blender.",
+  "servings": 6,
+  "totalTimeMinutes": 10,
+  "ingredients": [
+    { "ingredientId": "ing-hermetiske-tomater", "displayQuantity": 400, "displayUnit": "g", "canonicalQuantity": 400, "canonicalUnit": "g", "form": "i terninger", "note": "1 boks, 14–16 oz" },
+    { "ingredientId": "ing-koriander", "unspecifiedQuantity": true, "note": "1 bunt, hakket" },
+    { "ingredientId": "ing-serranochili", "displayQuantity": 3, "displayUnit": "stk", "form": "hakket", "note": "3–6 etter ønsket styrke" },
+    { "ingredientId": "ing-lok", "displayQuantity": 75, "displayUnit": "g", "canonicalQuantity": 75, "canonicalUnit": "g", "form": "finhakket", "note": "ca. ½ løk" },
+    { "ingredientId": "ing-salt", "displayQuantity": 1, "displayUnit": "ts", "canonicalQuantity": 5, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-pepper", "unspecifiedQuantity": true, "optional": true, "note": "og/eller hvitløk, etter smak" }
+  ],
+  "preparationSteps": [
+    "Skyll og hakk koriander og chili."
+  ],
+  "cookingSteps": [
+    "Ha løk i blenderen.",
+    "Tilsett koriander og chili.",
+    "Tilsett de hermetiske tomatene og saltet.",
+    "Kjør forsiktig så ingrediensene blandes, men ikke helt glatt.",
+    "Server kald."
+  ],
+  "steps": [
+    "Ha løk i blenderen.",
+    "Skyll og hakk koriander og chili, og tilsett dem i blenderen.",
+    "Tilsett de hermetiske tomatene og saltet.",
+    "Kjør forsiktig så ingrediensene blandes, men ikke helt glatt, og smak til med pepper.",
+    "Server kald."
+  ]
+}

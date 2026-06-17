@@ -1,0 +1,26 @@
+{
+  "candidateId": "28492c60-65af-4ced-823d-73ea874bfc53",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "enhetskonvertering",
+        "detail": "Bulgur (1 kopp tørr → 140 g) og persille (1 bunt → 50 g) er kuratert porsjonsomregning med kildemål i note. Bulgur, tomat og persille bærer massen."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Massedekning 73 %; grønn/rød paprika og oliven er valgfrie utkast uten kildedata, og pepper er «etter behov». Persille miljømappet via «Other Vegetables»-proxy. Confidence (45–51 %) ærlig fremstilt."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "publish",
+    "blockers": [],
+    "notes": [
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

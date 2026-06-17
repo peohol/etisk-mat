@@ -26,17 +26,27 @@ export interface CookbookSeed {
 export const WIKIBOOKS_COOKBOOK_SEED: readonly CookbookSeed[] = [
   // Plantebaserte retter (skåres på helse/miljø/etikk).
   { title: "Cookbook:Guacamole", note: "Plantebasert, få ingredienser (avokado/løk/lime)." },
-  { title: "Cookbook:Hummus", note: "Plantebasert basisrett, godt dekket i Matvaretabellen." },
-  { title: "Cookbook:Tabbouleh", note: "Plantebasert urtesalat (bulgur/persille/tomat/sitron)." },
+  // MERK (2026-06-17): «Cookbook:Hummus» er en ingrediens-/oversiktsside UTEN ingrediensliste eller
+  // fremgangsmåte, og lenker ikke til en egen oppskriftsside (kun til ingrediensen «Chickpea»). Den
+  // stoppes derfor i ekstraksjons-steget («ingen komplett oppskrift funnet»). Beholdt her til
+  // repo-eier kan peke den til en faktisk hummus-oppskriftsside. Se wikibooks-import-logg.md.
+  { title: "Cookbook:Hummus", note: "Oversiktsside (ingen oppskrift); avventer en konkret oppskriftstittel." },
+  // Frøet pekte opprinnelig på «Cookbook:Tabbouleh», som er en disambiguerings-/oversiktsside uten
+  // ingrediensliste; den faktiske oppskriften er «Tabbouleh I» (lenket fra oversiktssida). Rettet
+  // 2026-06-17 (Wikibooks-import-batch) – se docs/runbooks/wikibooks-import-logg.md.
+  { title: "Cookbook:Tabbouleh I", note: "Plantebasert urtesalat (bulgur/persille/tomat/sitron)." },
   { title: "Cookbook:Bruschetta", note: "Plantebasert (brød/tomat/hvitløk/olivenolje)." },
   { title: "Cookbook:Pico de Gallo", note: "Plantebasert frisk salsa (tomat/løk/chili/lime)." },
-  { title: "Cookbook:Salsa", note: "Plantebasert tomatsalsa." },
+  // «Cookbook:Salsa» er en ingrediens-/oversiktsside; den faktiske oppskriften er «Salsa (recipe)».
+  { title: "Cookbook:Salsa (recipe)", note: "Plantebasert tomatsalsa." },
   { title: "Cookbook:Spicy Tomato Soup", note: "Suppe med vanlige råvarer (kan inneholde fløte)." },
   { title: "Cookbook:Coleslaw I", note: "Kålsalat med dressing – tester sammensatte mengder." },
   { title: "Cookbook:Mashed Potatoes", note: "Potetmos (smør/melk) – tester meieri-velferd." },
   // Egg/meieri-retter (tester dyrevelferds- + etikk-dimensjonen).
   { title: "Cookbook:Scrambled Eggs", note: "Eggerøre – tester velferd via egg." },
-  { title: "Cookbook:Pancake", note: "Klassisk basisoppskrift med egg/melk/mel." },
+  // «Cookbook:Pancake» er en oversiktsside (varianter), ikke én oppskrift; «Pancakes (North
+  // American)» er den konkrete oppskriften.
+  { title: "Cookbook:Pancakes (North American)", note: "Klassisk basisoppskrift med egg/melk/mel." },
   { title: "Cookbook:Banana Bread I", note: "Bakst med egg/meieri – tester velferd + bakemengder." },
 ] as const;
 

@@ -1,0 +1,29 @@
+{
+  "id": "recipe-coleslaw",
+  "title": "Coleslaw (kålsalat)",
+  "slug": "coleslaw",
+  "description": "Kålsalat av hvitkål og rødløk i majonesdressing.",
+  "servings": 6,
+  "totalTimeMinutes": 30,
+  "ingredients": [
+    { "ingredientId": "ing-majones", "displayQuantity": 4, "displayUnit": "ss", "canonicalQuantity": 60, "canonicalUnit": "ml", "note": "eller 2 dl olivenolje" },
+    { "ingredientId": "ing-eplesidereddik", "displayQuantity": 75, "displayUnit": "ml", "canonicalQuantity": 75, "canonicalUnit": "ml", "optional": true, "note": "valgfritt, ca. ¼–½ kopp" },
+    { "ingredientId": "ing-hvitkal", "displayQuantity": 900, "displayUnit": "g", "canonicalQuantity": 900, "canonicalUnit": "g", "form": "strimlet", "note": "ca. 1 hode" },
+    { "ingredientId": "ing-lok", "displayQuantity": 150, "displayUnit": "g", "canonicalQuantity": 150, "canonicalUnit": "g", "form": "tynt skåret", "note": "1 middels rødløk" }
+  ],
+  "preparationSteps": [
+    "Strimle hvitkålen så grovt eller fint du ønsker.",
+    "Skjær rødløken i tynne skiver."
+  ],
+  "cookingSteps": [
+    "Rør eventuelt eplesidereddiken inn i majonesen.",
+    "Bland kål og løk med majonesen i en stor bolle.",
+    "La salaten stå i minst 20 minutter, gjerne et par timer, så smakene setter seg."
+  ],
+  "steps": [
+    "Strimle hvitkålen så grovt eller fint du ønsker, og skjær rødløken i tynne skiver.",
+    "Rør eventuelt eplesidereddiken inn i majonesen.",
+    "Bland kål og løk med majonesen i en stor bolle.",
+    "La salaten stå i minst 20 minutter, gjerne et par timer, så smakene setter seg."
+  ]
+}

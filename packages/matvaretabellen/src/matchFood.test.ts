@@ -89,4 +89,23 @@ describe("bestAutoMatch", () => {
     expect(bestAutoMatch(foods, "hvitlok").best?.foodId).toBe("A.2");
     expect(bestAutoMatch(foods, "jalapeno").best?.foodId).toBe("A.3");
   });
+
+  it("auto-matcher en vare som SELV er en saus/pulver (markøren straffes ikke når søkeordet ER varen)", () => {
+    const foods: MatchableFood[] = [
+      { foodId: "10.177", foodName: "Chilisaus, søt" },
+      { foodId: "12.018", foodName: "Bakepulver" },
+    ];
+    expect(bestAutoMatch(foods, "chilisaus").confident).toBe(true);
+    expect(bestAutoMatch(foods, "chilisaus").best?.foodId).toBe("10.177");
+    expect(bestAutoMatch(foods, "bakepulver").confident).toBe(true);
+    expect(bestAutoMatch(foods, "bakepulver").best?.foodId).toBe("12.018");
+  });
+
+  it("beholder bearbeidings-straffen når søkeordet er en RÅVARE (gulrot slår ikke om til gulrotsaus)", () => {
+    const foods: MatchableFood[] = [
+      { foodId: "06.036", foodName: "Gulrot, rå" },
+      { foodId: "Z.9", foodName: "Gulrotsaus" },
+    ];
+    expect(bestAutoMatch(foods, "gulrot").best?.foodId).toBe("06.036");
+  });
 });

@@ -1,0 +1,23 @@
+{
+  "id": "28492c60-65af-4ced-823d-73ea874bfc53",
+  "status": "published",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Tabbouleh_I",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:tabbouleh_i",
+  "recipeId": "recipe-tabbouleh",
+  "sourceTitle": "Cookbook:Tabbouleh I",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1781687389388-1",
+    "run-1781687514529-1",
+    "run-1781687515856-1",
+    "run-1781687763922-1",
+    "bc280207-6e61-4c5a-b593-e0b09d2ee109",
+    "67676c02-7da6-46e6-ba95-ae5b2903d51c",
+    "run-1781687935528-1",
+    "run-1781687936858-1",
+    "run-1781687938119-1"
+  ],
+  "discoveredAt": "2026-06-17T09:08:57.647Z",
+  "statusChangedAt": "2026-06-17T09:18:58.120Z"
+}

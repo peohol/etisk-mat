@@ -151,11 +151,14 @@ describe("assessIngredientReadiness (ADR 0093)", () => {
     expect(assessment.gaps[0]?.ingredientId).toBe("ing-avokado");
     expect(assessment.gaps[0]?.name).toBe("avokado");
     expect(assessment.gaps[0]?.missing).toEqual(["ernæring", "miljø"]);
+    // Avokado mangler all næringsdata ⇒ tom ingrediensside ⇒ holder tilbake (ADR 0098).
+    expect(assessment.incompleteIngredients.map((g) => g.ingredientId)).toEqual(["ing-avokado"]);
   });
 
-  it("levedyktig så snart ÉN linje har masse + ernæring, selv om en annen er tom (ADR 0093)", async () => {
-    // Avokado komplett (masse + ernæring) ⇒ retten kan gi en delskår ⇒ levedyktig. Tomat mangler alt
-    // ⇒ står i arbeidslista (vises som «Ikke vurdert»), men holder ikke retten tilbake.
+  it("tom næringsside holder tilbake selv om retten er levedyktig (ADR 0098); tynt miljø gjør det ikke", async () => {
+    // Avokado: masse + ernæring, men UTEN miljø ⇒ levedyktig, og «tynt miljø» holder IKKE tilbake
+    // (vises som «Ikke vurdert», ADR 0093/0094). Tomat: ingen næringsdata ⇒ tom ingrediensside ⇒
+    // holder retten tilbake (ADR 0098) til den fylles eller merkes «ikke mulig å fylle ut».
     const ingredients = [
       ingredient("ing-avokado", "avokado", "frukt"),
       ingredient("ing-tomat", "tomat", "grønnsak"),
@@ -179,8 +182,9 @@ describe("assessIngredientReadiness (ADR 0093)", () => {
       stores(ingredients, [nutritionEv("ing-avokado")], []),
     );
     expect(assessment.viable).toBe(true);
-    // Avokado mangler miljø; tomat mangler ernæring + miljø – men retten holdes ikke tilbake.
     expect(assessment.gaps.map((g) => g.ingredientId)).toEqual(["ing-avokado", "ing-tomat"]);
+    // Kun tomat (tom næringsside) holder tilbake; avokado mangler bare miljø (tynt ⇒ publiseres).
+    expect(assessment.incompleteIngredients.map((g) => g.ingredientId)).toEqual(["ing-tomat"]);
   });
 
   it("uløst masse på stk uten gramPerPiece teller som manglende masse", async () => {
@@ -322,9 +326,9 @@ describe("runGatherEvidenceStep + levedyktighets-gaten (ADR 0093)", () => {
     expect(result.candidate.status).toBe("blocked_on_ingredients");
     // Ingen dekningsrapport produseres når retten holdes tilbake.
     expect(result.data).toBeUndefined();
-    // Meldingen sier HOLDT TILBAKE og nevner avokado + de manglende dimensjonene.
+    // Meldingen sier HOLDT TILBAKE og peker på avokado som en tom ingrediensside (ADR 0098).
     expect(result.candidate.lastError).toContain("HOLDT TILBAKE");
-    expect(result.candidate.lastError).toContain("avokado mangler ernæring, miljø");
+    expect(result.candidate.lastError).toContain("avokado mangler næringsdata (tom ingrediensside)");
     // Provenance-løpene bevares (ingen modellkjøring lagt til).
     expect(result.candidate.provenanceRunIds).toEqual(["a", "b", "c", "d"]);
     expect(saved.map((c) => c.status)).toEqual(["blocked_on_ingredients"]);

@@ -1,0 +1,13 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-tomat", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-tomat", "mergeConfidence": 0.95, "mergeReason": "Fersk tomat." },
+    { "recipeIngredientId": "ing-lok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-lok", "mergeConfidence": 0.95, "mergeReason": "Hvit/gul løk." },
+    { "recipeIngredientId": "ing-koriander", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-koriander", "mergeConfidence": 0.95, "mergeReason": "Samme råvare (koriander)." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (salt)." },
+    { "recipeIngredientId": "ing-limesaft", "decision": "match_existing", "canonicalIngredientId": "ing-limesaft", "mergeConfidence": 0.9, "mergeReason": "Samme limesaft-utkast som i guacamole." },
+    { "recipeIngredientId": "ing-pepper", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pepper", "mergeConfidence": 0.95, "mergeReason": "Malt svart pepper kanoniseres til pepper." },
+    { "recipeIngredientId": "ing-jalapeno", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-jalape-o", "mergeConfidence": 0.92, "mergeReason": "Finhakket jalapeño/chili." },
+    { "recipeIngredientId": "ing-hvitlok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-hvitlok", "mergeConfidence": 0.95, "mergeReason": "Hvitløksfedd." },
+    { "recipeIngredientId": "ing-chilisaus", "decision": "create_new", "proposedNameNb": "chilisaus", "categories": ["annet"], "mergeConfidence": 0.7, "mergeReason": "Hot sauce/chilisaus; sammensatt krydderprodukt uten enkel råvare i korpuset." }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "recipeId": "recipe-krydret-tomatsuppe",
+  "dimension": "health",
+  "coverage": [
+    {
+      "ingredientId": "ing-mvt-hermetiske-tomater",
+      "ingredientName": "Hermetiske tomater",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-070-kcal",
+        "ev-mvt-06-070-kj",
+        "ev-mvt-06-070-g-protein",
+        "ev-mvt-06-070-g-fat",
+        "ev-mvt-06-070-g-carbohydrate",
+        "ev-mvt-06-070-g-fiber",
+        "ev-mvt-06-070-g-sugar",
+        "ev-mvt-06-070-g-saturated-fat",
+        "ev-mvt-06-070-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-kremflote",
+      "ingredientName": "Kremfløte",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-01-015-kcal",
+        "ev-mvt-01-015-kj",
+        "ev-mvt-01-015-g-protein",
+        "ev-mvt-01-015-g-fat",
+        "ev-mvt-01-015-g-carbohydrate",
+        "ev-mvt-01-015-g-fiber",
+        "ev-mvt-01-015-g-sugar",
+        "ev-mvt-01-015-g-saturated-fat",
+        "ev-mvt-01-015-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-sukker",
+      "ingredientName": "Sukker",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-09-002-kcal",
+        "ev-mvt-09-002-kj",
+        "ev-mvt-09-002-g-protein",
+        "ev-mvt-09-002-g-fat",
+        "ev-mvt-09-002-g-carbohydrate",
+        "ev-mvt-09-002-g-fiber",
+        "ev-mvt-09-002-g-sugar",
+        "ev-mvt-09-002-g-saturated-fat",
+        "ev-mvt-09-002-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "ingredientName": "Pepper",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-12-111-kcal",
+        "ev-mvt-12-111-kj",
+        "ev-mvt-12-111-g-protein",
+        "ev-mvt-12-111-g-fat",
+        "ev-mvt-12-111-g-carbohydrate",
+        "ev-mvt-12-111-g-fiber",
+        "ev-mvt-12-111-g-sugar",
+        "ev-mvt-12-111-g-saturated-fat",
+        "ev-mvt-12-111-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "ingredientName": "Salt",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-12-022-kcal",
+        "ev-mvt-12-022-kj",
+        "ev-mvt-12-022-g-protein",
+        "ev-mvt-12-022-g-fat",
+        "ev-mvt-12-022-g-carbohydrate",
+        "ev-mvt-12-022-g-fiber",
+        "ev-mvt-12-022-g-sugar",
+        "ev-mvt-12-022-g-saturated-fat",
+        "ev-mvt-12-022-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-hvitlokspulver",
+      "ingredientName": "hvitløkspulver",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-kajennepepper",
+      "ingredientName": "kajennepepper",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    }
+  ],
+  "coveredCount": 5,
+  "gapCount": 2
+}

@@ -1,0 +1,106 @@
+{
+  "recipeId": "recipe-amerikanske-pannekaker",
+  "dimension": "health",
+  "coverage": [
+    {
+      "ingredientId": "ing-mvt-hvetemel",
+      "ingredientName": "Hvetemel",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-05-010-kcal",
+        "ev-mvt-05-010-kj",
+        "ev-mvt-05-010-g-protein",
+        "ev-mvt-05-010-g-fat",
+        "ev-mvt-05-010-g-carbohydrate",
+        "ev-mvt-05-010-g-fiber",
+        "ev-mvt-05-010-g-sugar",
+        "ev-mvt-05-010-g-saturated-fat",
+        "ev-mvt-05-010-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-bakepulver",
+      "ingredientName": "bakepulver",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "ingredientName": "Salt",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-12-022-kcal",
+        "ev-mvt-12-022-kj",
+        "ev-mvt-12-022-g-protein",
+        "ev-mvt-12-022-g-fat",
+        "ev-mvt-12-022-g-carbohydrate",
+        "ev-mvt-12-022-g-fiber",
+        "ev-mvt-12-022-g-sugar",
+        "ev-mvt-12-022-g-saturated-fat",
+        "ev-mvt-12-022-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-melk",
+      "ingredientName": "Melk",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-01-291-kcal",
+        "ev-mvt-01-291-kj",
+        "ev-mvt-01-291-g-protein",
+        "ev-mvt-01-291-g-fat",
+        "ev-mvt-01-291-g-carbohydrate",
+        "ev-mvt-01-291-g-fiber",
+        "ev-mvt-01-291-g-sugar",
+        "ev-mvt-01-291-g-saturated-fat",
+        "ev-mvt-01-291-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-egg",
+      "ingredientName": "Egg",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-02-001-kcal",
+        "ev-mvt-02-001-kj",
+        "ev-mvt-02-001-g-protein",
+        "ev-mvt-02-001-g-fat",
+        "ev-mvt-02-001-g-carbohydrate",
+        "ev-mvt-02-001-g-fiber",
+        "ev-mvt-02-001-g-sugar",
+        "ev-mvt-02-001-g-saturated-fat",
+        "ev-mvt-02-001-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-sukker",
+      "ingredientName": "Sukker",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-09-002-kcal",
+        "ev-mvt-09-002-kj",
+        "ev-mvt-09-002-g-protein",
+        "ev-mvt-09-002-g-fat",
+        "ev-mvt-09-002-g-carbohydrate",
+        "ev-mvt-09-002-g-fiber",
+        "ev-mvt-09-002-g-sugar",
+        "ev-mvt-09-002-g-saturated-fat",
+        "ev-mvt-09-002-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    }
+  ],
+  "coveredCount": 5,
+  "gapCount": 1
+}

@@ -5,6 +5,7 @@ import {
   Ingredient,
   IngredientCategory,
 } from "@etisk-mat/domain";
+import { resolveSourcedDensity } from "@etisk-mat/density";
 import {
   NUTRIENT_MAPPING,
   attributeUnitText,
@@ -40,6 +41,30 @@ export const MATVARETABELLEN_LICENSE =
 export const NUTRITION_CONFIDENCE = 0.85;
 /** ScoreDimension som næringstall bæres som (se modul-doc over). */
 export const NUTRITION_SCORE_DIMENSION = "health" as const;
+
+/** Normaliser et ingrediensnavn for FAO-alias-oppslag (små bokstaver + NFC + trim). */
+function normalizeName(value: string): string {
+  return value.toLowerCase().normalize("NFC").trim();
+}
+
+/**
+ * Kuratert norsk→FAO-alias for tetthets-FALLBACK når Matvaretabellen mangler porsjons-/tetthetsdata
+ * (ADR 0083/0084). FAO/INFOODS-radnavn er engelske, så et automatisk navnesøk er ikke trygt – hver
+ * alias legges til manuelt etter en verifisert, ENTYDIG FAO-rad med en tetthet som passer volummål i
+ * matlaging (bulk-tetthet). Krystall-/materialtettheter som ikke gjelder kjøkkenmål (f.eks. natron/
+ * natriumbikarbonat 2,2 g/ml) utelates bevisst – de ville overdrevet massen av et ts/ss-mål.
+ * Delt av korpus-byggingen (`mapRow`, kun verdien) og resolveren for utkast/visning (`resolveMassFacts`).
+ */
+export const NORWEGIAN_TO_FAO: Readonly<Record<string, string>> = {
+  rapsolje: "Oil, rapeseed (at 20 C)",
+  olivenolje: "Oil, vegetable, olive",
+  maisolje: "Oil, vegetable, corn",
+  kokosolje: "Oil, vegetable, coconut",
+  peanøttolje: "Oil, vegetable, peanut",
+  soyaolje: "Oil, vegetable, soya",
+  bakepulver: "Baking powder",
+  hvitløkspulver: "Garlic, powder",
+};
 
 /**
  * Eksplisitt utvalg: hvilken Matvaretabellen-matvare som mappes til hvilken `Ingredient`. Ved
@@ -177,8 +202,9 @@ export const INGREDIENT_SELECTION: readonly IngredientSelection[] = [
     ingredientId: "ing-mvt-hvetemel",
     slug: "hvetemel",
     canonicalName: "Hvetemel",
-    category: "korn",
-    rationale: "Siktet hvetemel (basisvare); valgt framfor sammalt og økologisk.",
+    category: "tørrvarer_bakevarer",
+    rationale:
+      "Siktet hvetemel (basisvare); valgt framfor sammalt og økologisk. Kategori «Tørrvarer og bakevarer» (mel hører hjemme her, ikke i «Korn»).",
   },
   {
     foodId: "01.291",
@@ -235,8 +261,9 @@ export const INGREDIENT_SELECTION: readonly IngredientSelection[] = [
     ingredientId: "ing-mvt-miso",
     slug: "miso",
     canonicalName: "Miso",
-    category: "annet",
-    rationale: "Fermentert soyabønnepasta (miso); bearbeidet soyaprodukt uten egen kategori → «annet».",
+    category: "sauser_smakstilsetninger",
+    rationale:
+      "Fermentert soyabønnepasta (miso); smakstilsetning/pasta → «Sauser, pastaer, smakstilsetninger og væsker».",
   },
 ];
 
@@ -512,6 +539,26 @@ function mapRow(row: SnapshotRow): RowImport {
         notes: `Utledet av porsjonsmål (${fact.sourceMeasure}) fra ${MATVARETABELLEN_TITLE} (matvare ${raw.foodId}).`,
       }),
     );
+  }
+
+  // FAO-tetthet (fallback, ADR 0083/0084): når Matvaretabellen mangler tetthet og varen er i den
+  // kuraterte norsk→FAO-aliasen, settes tetthetsVERDIEN fra FAO/INFOODS, slik at ts/ss/ml-linjer med
+  // krydder/pulver får masse og g↔ml-konvertering. Kun verdien settes her – kilde-renheten i
+  // Matvaretabellen-importen bevares (ingen FAO-bevis smugles inn i bunten). Provenansen re-utledes
+  // deterministisk fra navnet i web-laget (`ingredient-mass-provenance`, ADR 0084). Bare ved entydig rad.
+  if (portionMeasures.densityGramPerMl === undefined) {
+    const faoFoodName = NORWEGIAN_TO_FAO[normalizeName(selection.canonicalName)];
+    if (faoFoodName !== undefined) {
+      try {
+        portionMeasures.densityGramPerMl = resolveSourcedDensity({
+          ingredientId: selection.ingredientId,
+          foodName: faoFoodName,
+          label: selection.canonicalName,
+        }).densityGramPerMl;
+      } catch {
+        // Ingen entydig FAO-rad → ingen tetthet (ingen påstand uten kilde).
+      }
+    }
   }
 
   const ingredient = Ingredient.parse({

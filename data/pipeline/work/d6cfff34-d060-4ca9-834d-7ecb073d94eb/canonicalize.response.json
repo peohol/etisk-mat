@@ -1,0 +1,9 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-egg", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-egg", "mergeConfidence": 0.96, "mergeReason": "Samme råvare (egg, rå)." },
+    { "recipeIngredientId": "ing-melk", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-melk", "mergeConfidence": 0.95, "mergeReason": "Samme råvare (melk)." },
+    { "recipeIngredientId": "ing-smor", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-smor", "mergeConfidence": 0.96, "mergeReason": "Samme råvare (smør)." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (salt)." },
+    { "recipeIngredientId": "ing-pepper", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pepper", "mergeConfidence": 0.95, "mergeReason": "Malt svart pepper kanoniseres til pepper." }
+  ]
+}

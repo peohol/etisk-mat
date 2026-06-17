@@ -7,6 +7,7 @@ import {
   MATVARETABELLEN_PUBLISHER,
   MATVARETABELLEN_SOURCE_RECORD_ID,
   MATVARETABELLEN_TITLE,
+  NORWEGIAN_TO_FAO,
   NUTRITION_CONFIDENCE,
   resolvePortionMassFacts,
 } from "./mapFood";
@@ -46,19 +47,6 @@ const MATCHABLE_FOODS: MatchableFood[] = matvaretabellenTestSnapshot.rows.map((r
   foodId: row.raw.foodId,
   foodName: row.raw.foodName,
 }));
-
-/**
- * Kuratert norsk→FAO-alias for fallback når Matvaretabellen mangler tetthet. FAO-radene er
- * engelske, så et automatisk navnesøk er ikke trygt; aliasene legges til manuelt ved behov.
- */
-const NORWEGIAN_TO_FAO: Readonly<Record<string, string>> = {
-  rapsolje: "Oil, rapeseed (at 20 C)",
-  olivenolje: "Oil, vegetable, olive",
-  maisolje: "Oil, vegetable, corn",
-  kokosolje: "Oil, vegetable, coconut",
-  peanøttolje: "Oil, vegetable, peanut",
-  soyaolje: "Oil, vegetable, soya",
-};
 
 function normalize(name: string): string {
   return name.toLowerCase().normalize("NFC").trim();

@@ -661,7 +661,11 @@ export async function runCanonicalizeStep(
       Ingredient,
       {
         id: decision.recipeIngredientId,
-        canonicalName: decision.proposedNameNb,
+        // Stor forbokstav på utkastnavn for konsistens med Matvaretabellen-importen (som er
+        // kapitalisert). KI-steget leverer ofte små forbokstaver («bakepulver»); normaliseres her.
+        canonicalName: decision.proposedNameNb
+          ? decision.proposedNameNb.slice(0, 1).toUpperCase() + decision.proposedNameNb.slice(1)
+          : decision.proposedNameNb,
         slug: decision.recipeIngredientId.replace(/^ing-/, ""),
         category: decision.categories[0],
         // Forbehold fra kanoniseringen skal REISE MED utkastet (Codex-review, PR #149): senere
@@ -757,8 +761,11 @@ export async function runGatherEvidenceStep(
   // arbeidsliste – en re-inntakbar admin-kø for datautfylling, ikke innholds-review. Ellers
   // fortsetter retten til skåring; manglende dimensjoner vises senere som «Ikke vurdert».
   const readiness = await assessIngredientReadiness(recipe, stores);
-  if (!readiness.viable) {
-    const report = describeHeldBack(readiness.gaps);
+  // HOLD TILBAKE når retten enten er for tynn til en skår (ADR 0093) ELLER har en ingrediens med tom
+  // side – mangler all næringsdata (ADR 0098 / tilbakemelding #2b) – sistnevnte selv om retten ellers
+  // er levedyktig. Begge går til den re-inntakbare admin-køen (blocked_on_ingredients).
+  if (!readiness.viable || readiness.incompleteIngredients.length > 0) {
+    const report = describeHeldBack(readiness);
     const parked = await advanceCandidate(
       candidate,
       "blocked_on_ingredients",

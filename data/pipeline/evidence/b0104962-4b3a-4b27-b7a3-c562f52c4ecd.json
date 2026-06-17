@@ -1,0 +1,60 @@
+{
+  "recipeId": "recipe-coleslaw",
+  "dimension": "health",
+  "coverage": [
+    {
+      "ingredientId": "ing-majones",
+      "ingredientName": "majones",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-eplesidereddik",
+      "ingredientName": "eplesidereddik",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-mvt-hodekal",
+      "ingredientName": "Hodekål",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-037-kcal",
+        "ev-mvt-06-037-kj",
+        "ev-mvt-06-037-g-protein",
+        "ev-mvt-06-037-g-fat",
+        "ev-mvt-06-037-g-carbohydrate",
+        "ev-mvt-06-037-g-fiber",
+        "ev-mvt-06-037-g-sugar",
+        "ev-mvt-06-037-g-saturated-fat",
+        "ev-mvt-06-037-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-lok",
+      "ingredientName": "Løk",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-042-kcal",
+        "ev-mvt-06-042-kj",
+        "ev-mvt-06-042-g-protein",
+        "ev-mvt-06-042-g-fat",
+        "ev-mvt-06-042-g-carbohydrate",
+        "ev-mvt-06-042-g-fiber",
+        "ev-mvt-06-042-g-sugar",
+        "ev-mvt-06-042-g-saturated-fat",
+        "ev-mvt-06-042-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    }
+  ],
+  "coveredCount": 2,
+  "gapCount": 2
+}

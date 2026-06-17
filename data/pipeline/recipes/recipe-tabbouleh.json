@@ -1,0 +1,439 @@
+{
+  "recipe": {
+    "id": "recipe-tabbouleh",
+    "title": "Tabbouleh",
+    "slug": "tabbouleh",
+    "description": "Libanesisk urtesalat med bulgur, mye persille, tomat, sitron og olivenolje.",
+    "servings": 6,
+    "totalTimeMinutes": 30,
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-bulgurgryn",
+        "displayQuantity": 140,
+        "displayUnit": "g",
+        "canonicalQuantity": 140,
+        "canonicalUnit": "g",
+        "note": "1 kopp, tørr",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 120,
+        "displayUnit": "ml",
+        "canonicalQuantity": 120,
+        "canonicalUnit": "ml",
+        "note": "½ kopp",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-sitronsaft",
+        "displayQuantity": 120,
+        "displayUnit": "ml",
+        "canonicalQuantity": 120,
+        "canonicalUnit": "ml",
+        "note": "½ kopp",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "displayQuantity": 1,
+        "displayUnit": "ss",
+        "canonicalQuantity": 15,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "unspecifiedQuantity": true,
+        "note": "etter behov",
+        "optional": false,
+        "form": "malt"
+      },
+      {
+        "ingredientId": "ing-mvt-persille",
+        "displayQuantity": 50,
+        "displayUnit": "g",
+        "canonicalQuantity": 50,
+        "canonicalUnit": "g",
+        "note": "1 bunt",
+        "optional": false,
+        "form": "finhakket"
+      },
+      {
+        "ingredientId": "ing-mvt-paprika",
+        "displayQuantity": 75,
+        "displayUnit": "g",
+        "canonicalQuantity": 75,
+        "canonicalUnit": "g",
+        "note": "ca. ½ grønn paprika",
+        "optional": true,
+        "form": "finhakket"
+      },
+      {
+        "ingredientId": "ing-mvt-paprika",
+        "displayQuantity": 75,
+        "displayUnit": "g",
+        "canonicalQuantity": 75,
+        "canonicalUnit": "g",
+        "note": "ca. ½ rød paprika",
+        "optional": true,
+        "form": "finhakket"
+      },
+      {
+        "ingredientId": "ing-mvt-oliven",
+        "unspecifiedQuantity": true,
+        "note": "modne, i skiver",
+        "optional": true
+      },
+      {
+        "ingredientId": "ing-mvt-muskatnott",
+        "unspecifiedQuantity": true,
+        "note": "en klype, malt",
+        "optional": true
+      },
+      {
+        "ingredientId": "ing-mvt-tomat",
+        "displayQuantity": 3,
+        "displayUnit": "stk",
+        "note": "2–3 modne, uten frø",
+        "optional": false,
+        "form": "finhakket"
+      }
+    ],
+    "equipment": [
+      "Stor bolle",
+      "Vannkoker",
+      "Dørslag",
+      "Kniv",
+      "Skjærefjøl",
+      "Målebeger",
+      "Måleskjeer"
+    ],
+    "preparationSteps": [
+      "Dekk bulguren med kokende vann og la den stå i 5 minutter, og hell deretter av vannet."
+    ],
+    "cookingSteps": [
+      "Rør sitronsaft, olivenolje, salt og pepper inn i bulguren, og sett den kaldt mens grønnsakene hakkes.",
+      "Kjern ut og finhakk paprikaene.",
+      "Fjern de groveste stilkene fra persillen og finhakk den.",
+      "Skåld og skrell tomatene, fjern frøene og hakk dem fint.",
+      "Bland alle grønnsakene sammen med oliven og muskatnøtt inn i bulguren.",
+      "Sett salaten kaldt i minst 4 timer."
+    ],
+    "steps": [
+      "Dekk bulguren med kokende vann og la den stå i 5 minutter, og hell deretter av vannet.",
+      "Rør sitronsaft, olivenolje, salt og pepper inn i bulguren, og sett den kaldt mens grønnsakene hakkes.",
+      "Kjern ut og finhakk paprikaene, og finhakk persillen.",
+      "Skåld og skrell tomatene, fjern frøene og hakk dem fint.",
+      "Bland alle grønnsakene sammen med oliven og muskatnøtt inn i bulguren, og sett salaten kaldt i minst 4 timer."
+    ],
+    "source": {
+      "id": "srcmeta-tabbouleh",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Tabbouleh I",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Tabbouleh_I",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2026-06-17T09:08:57.647Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-tabbouleh",
+        "dimension": "health",
+        "basis": "per_100g",
+        "value": 51.46888958792073,
+        "confidence": 0.5119041417035688,
+        "formulaVersion": "health-recipe@1.1.0",
+        "dataVersion": "health-recipe-profile@1.1.0",
+        "computedAt": "2026-06-17T09:16:06.561Z",
+        "explanation": {
+          "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Næringstetthet",
+              "contribution": 32.90204466813463,
+              "value": 60.32041522491349,
+              "weight": 0.5454545454545454,
+              "evidenceIds": [
+                "ev-mvt-05-233-g-fiber",
+                "ev-mvt-08-019-g-fiber",
+                "ev-mvt-06-729-g-fiber",
+                "ev-mvt-12-022-g-fiber",
+                "ev-mvt-06-050-g-fiber",
+                "ev-mvt-06-754-g-fiber",
+                "ev-mvt-05-233-g-protein",
+                "ev-mvt-08-019-g-protein",
+                "ev-mvt-06-729-g-protein",
+                "ev-mvt-12-022-g-protein",
+                "ev-mvt-06-050-g-protein",
+                "ev-mvt-06-754-g-protein"
+              ],
+              "note": "Delskår 60.3/100 (rettens profil per 100 g: base 40; fiber 2.6948096885813144 g → +13.5 (tak 35); protein 2.7385467128027683 g → +6.8 (tak 25)); re-normalisert andel 55 %"
+            },
+            {
+              "label": "Uheldig belastning",
+              "contribution": 18.566844919786096,
+              "value": 40.84705882352941,
+              "weight": 0.45454545454545453,
+              "evidenceIds": [
+                "ev-mvt-05-233-g-salt",
+                "ev-mvt-08-019-g-salt",
+                "ev-mvt-06-729-g-salt",
+                "ev-mvt-12-022-g-salt",
+                "ev-mvt-06-050-g-salt",
+                "ev-mvt-06-754-g-salt",
+                "ev-mvt-05-233-g-sugar",
+                "ev-mvt-08-019-g-sugar",
+                "ev-mvt-06-729-g-sugar",
+                "ev-mvt-12-022-g-sugar",
+                "ev-mvt-06-050-g-sugar",
+                "ev-mvt-06-754-g-sugar",
+                "ev-mvt-05-233-g-saturated-fat",
+                "ev-mvt-08-019-g-saturated-fat",
+                "ev-mvt-06-729-g-saturated-fat",
+                "ev-mvt-12-022-g-saturated-fat",
+                "ev-mvt-06-050-g-saturated-fat",
+                "ev-mvt-06-754-g-saturated-fat"
+              ],
+              "note": "Delskår 40.8/100 (rettens profil per 100 g: base 100; salt 2.66 g → −50.0 (tak 50); sukker 1.3792387543252596 g → −2.8 (tak 30); mettet fett 2.131487889273356 g → −6.4 (tak 30)); re-normalisert andel 45 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-mvt-05-233-g-fiber",
+            "ev-mvt-08-019-g-fiber",
+            "ev-mvt-06-729-g-fiber",
+            "ev-mvt-12-022-g-fiber",
+            "ev-mvt-06-050-g-fiber",
+            "ev-mvt-06-754-g-fiber",
+            "ev-mvt-05-233-g-protein",
+            "ev-mvt-08-019-g-protein",
+            "ev-mvt-06-729-g-protein",
+            "ev-mvt-12-022-g-protein",
+            "ev-mvt-06-050-g-protein",
+            "ev-mvt-06-754-g-protein",
+            "ev-mvt-05-233-g-salt",
+            "ev-mvt-08-019-g-salt",
+            "ev-mvt-06-729-g-salt",
+            "ev-mvt-12-022-g-salt",
+            "ev-mvt-06-050-g-salt",
+            "ev-mvt-06-754-g-salt",
+            "ev-mvt-05-233-g-sugar",
+            "ev-mvt-08-019-g-sugar",
+            "ev-mvt-06-729-g-sugar",
+            "ev-mvt-12-022-g-sugar",
+            "ev-mvt-06-050-g-sugar",
+            "ev-mvt-06-754-g-sugar",
+            "ev-mvt-05-233-g-saturated-fat",
+            "ev-mvt-08-019-g-saturated-fat",
+            "ev-mvt-06-729-g-saturated-fat",
+            "ev-mvt-12-022-g-saturated-fat",
+            "ev-mvt-06-050-g-saturated-fat",
+            "ev-mvt-06-754-g-saturated-fat"
+          ],
+          "caveats": [
+            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ufullstendig masse: 8 av 11 linjer fikk masse; uløste linjer inngår ikke.",
+            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-tabbouleh",
+        "dimension": "environment",
+        "basis": "per_100g",
+        "value": 62.605529625587195,
+        "confidence": 0.449877958187414,
+        "formulaVersion": "environment-recipe@1.1.0",
+        "dataVersion": "environment-recipe-intensity@1.1.0",
+        "computedAt": "2026-06-17T09:16:06.561Z",
+        "explanation": {
+          "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Klimagassutslipp",
+              "contribution": 18.717678828651696,
+              "value": 67.3836437831461,
+              "weight": 0.2777777777777778,
+              "evidenceIds": [
+                "ev-pn-co2e-ing-mvt-bulgurgryn",
+                "ev-pn-co2e-ing-mvt-olivenolje",
+                "ev-pn-co2e-ing-mvt-sitronsaft",
+                "ev-pn-co2e-ing-mvt-persille",
+                "ev-pn-co2e-ing-mvt-tomat"
+              ],
+              "note": "Delskår 67.4/100 (rettens massevektede intensitet: 2.096885 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            },
+            {
+              "label": "Arealbeslag",
+              "contribution": 9.58157878741063,
+              "value": 57.48947272446378,
+              "weight": 0.16666666666666666,
+              "evidenceIds": [
+                "ev-pn-land-ing-mvt-bulgurgryn",
+                "ev-pn-land-ing-mvt-olivenolje",
+                "ev-pn-land-ing-mvt-sitronsaft",
+                "ev-pn-land-ing-mvt-persille",
+                "ev-pn-land-ing-mvt-tomat"
+              ],
+              "note": "Delskår 57.5/100 (rettens massevektede intensitet: 5.306799 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            },
+            {
+              "label": "Pesticid- og økotoksisk belastning",
+              "contribution": 5.7019656223849,
+              "value": 51.3176906014641,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-agb-ecotox-ing-mvt-olivenolje"
+              ],
+              "note": "Delskår 51.3/100 (rettens massevektede intensitet: 72.4 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Vannbruk",
+              "contribution": 1.7664697004131176,
+              "value": 15.898227303718059,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-watersc-ing-mvt-bulgurgryn",
+                "ev-pn-watersc-ing-mvt-olivenolje",
+                "ev-pn-watersc-ing-mvt-sitronsaft",
+                "ev-pn-watersc-ing-mvt-persille",
+                "ev-pn-watersc-ing-mvt-tomat"
+              ],
+              "note": "Delskår 15.9/100 (rettens massevektede intensitet: 37222.779659 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Biodiversitet og avskoging",
+              "contribution": 17.77777777777778,
+              "value": 80,
+              "weight": 0.2222222222222222,
+              "evidenceIds": [
+                "ev-deduce-bio-ing-mvt-olivenolje"
+              ],
+              "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            },
+            {
+              "label": "Eutrofiering og forsuring",
+              "contribution": 9.060058908949074,
+              "value": 81.54053018054167,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-so2e-ing-mvt-bulgurgryn",
+                "ev-pn-so2e-ing-mvt-olivenolje",
+                "ev-pn-so2e-ing-mvt-sitronsaft",
+                "ev-pn-so2e-ing-mvt-persille",
+                "ev-pn-so2e-ing-mvt-tomat",
+                "ev-pn-po4e-ing-mvt-bulgurgryn",
+                "ev-pn-po4e-ing-mvt-olivenolje",
+                "ev-pn-po4e-ing-mvt-sitronsaft",
+                "ev-pn-po4e-ing-mvt-persille",
+                "ev-pn-po4e-ing-mvt-tomat"
+              ],
+              "note": "Delskår 81.5/100 (rettens massevektede intensitet: snitt av 16.554467 g SO2e/kg → 100 − 15·log2(1 + v/10) og 10.73845 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-pn-co2e-ing-mvt-bulgurgryn",
+            "ev-pn-co2e-ing-mvt-olivenolje",
+            "ev-pn-co2e-ing-mvt-sitronsaft",
+            "ev-pn-co2e-ing-mvt-persille",
+            "ev-pn-co2e-ing-mvt-tomat",
+            "ev-pn-land-ing-mvt-bulgurgryn",
+            "ev-pn-land-ing-mvt-olivenolje",
+            "ev-pn-land-ing-mvt-sitronsaft",
+            "ev-pn-land-ing-mvt-persille",
+            "ev-pn-land-ing-mvt-tomat",
+            "ev-agb-ecotox-ing-mvt-olivenolje",
+            "ev-pn-watersc-ing-mvt-bulgurgryn",
+            "ev-pn-watersc-ing-mvt-olivenolje",
+            "ev-pn-watersc-ing-mvt-sitronsaft",
+            "ev-pn-watersc-ing-mvt-persille",
+            "ev-pn-watersc-ing-mvt-tomat",
+            "ev-deduce-bio-ing-mvt-olivenolje",
+            "ev-pn-so2e-ing-mvt-bulgurgryn",
+            "ev-pn-so2e-ing-mvt-olivenolje",
+            "ev-pn-so2e-ing-mvt-sitronsaft",
+            "ev-pn-so2e-ing-mvt-persille",
+            "ev-pn-so2e-ing-mvt-tomat",
+            "ev-pn-po4e-ing-mvt-bulgurgryn",
+            "ev-pn-po4e-ing-mvt-olivenolje",
+            "ev-pn-po4e-ing-mvt-sitronsaft",
+            "ev-pn-po4e-ing-mvt-persille",
+            "ev-pn-po4e-ing-mvt-tomat"
+          ],
+          "caveats": [
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ufullstendig masse: 8 av 11 linjer fikk masse; uløste linjer inngår ikke.",
+            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-tabbouleh",
+        "dimension": "ethics",
+        "basis": "unspecified",
+        "value": 56.764752196170534,
+        "confidence": 0.47988997703357195,
+        "formulaVersion": "ethics-recipe@1.0.0",
+        "dataVersion": "ethics-recipe-composition@1.0.0",
+        "computedAt": "2026-06-17T09:16:06.561Z",
+        "explanation": {
+          "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+          "factors": [
+            {
+              "label": "Helse (rett)",
+              "contribution": 51.46888958792073,
+              "value": 51.46888958792073,
+              "weight": 0.5,
+              "evidenceIds": [],
+              "note": "51.5/100 (health-recipe@1.1.0)"
+            },
+            {
+              "label": "Miljø (rett)",
+              "contribution": 62.605529625587195,
+              "value": 62.605529625587195,
+              "weight": 0.5,
+              "evidenceIds": [],
+              "note": "62.6/100 (environment-recipe@1.1.0)"
+            }
+          ],
+          "evidenceIds": [],
+          "caveats": [
+            "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50.",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ufullstendig masse: 8 av 11 linjer fikk masse; uløste linjer inngår ikke.",
+            "Dyrevelferd ikke aktuelt: Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt."
+          ]
+        },
+        "isExampleData": false
+      }
+    ],
+    "tags": [],
+    "status": "published",
+    "isExampleData": false,
+    "createdAt": "2026-06-17T09:11:54.528Z",
+    "updatedAt": "2026-06-17T09:18:58.120Z"
+  },
+  "sourceIngredientLines": [
+    "1 cup (240 ml) bulgur wheat (medium grind)",
+    "½ cup (120 ml) olive oil",
+    "½ cup (120 ml) lemon juice",
+    "1 tbsp salt",
+    "Ground black pepper",
+    "1 bunch parsley (Italian or curly)",
+    "½ green bell pepper (optional)",
+    "½ red bell pepper (optional)",
+    "Sliced ripe olives (optional)",
+    "1 dash of ground nutmeg (optional)",
+    "2–3 ripe tomatoes (optionally peeled)"
+  ],
+  "candidateId": "28492c60-65af-4ced-823d-73ea874bfc53"
+}

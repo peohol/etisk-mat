@@ -65,7 +65,10 @@ function scoreFood(food: MatchableFood, normalizedName: string): number {
   const tokens = words(foodName);
   if (tokens.has("rå")) score += 25; // foretrekk råvaren
   if (tokens.has("norsk")) score += 4; // norsk kontekst, lett vekt
-  if (PROCESSED_MARKERS.test(foodName)) score -= 22;
+  // Ikke straff bearbeidings-markøren når SELVE søkeordet er en slik vare (chilisaus, bakepulver):
+  // straffen finnes for å hindre at en RÅVARE-spørring matcher et bearbeidet produkt («gulrot» →
+  // «gulrotsuppe»), ikke for å utelukke produktet når det er nettopp det man søker etter.
+  if (PROCESSED_MARKERS.test(foodName) && !PROCESSED_MARKERS.test(normalizedName)) score -= 22;
   return score;
 }
 
