@@ -325,7 +325,8 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     // Hold-tilbake er et FORVENTET, gyldig utfall (ikke en valideringsstopp) ⇒ ok=true.
     expect(evidence.ok).toBe(true);
     expect(evidence.message).toContain("HOLDT TILBAKE");
-    expect(evidence.message).toContain("Røde linser mangler ernæring, miljø");
+    expect(evidence.message).toContain("ufullstendige ingredienser");
+    expect(evidence.message).toContain("Røde linser mangler næringsdata (tom ingrediensside)");
     expect(evidence.message).toContain("blocked_on_ingredients");
     const parked = await loadCandidate(baseDir, candidateId);
     expect(parked.status).toBe("blocked_on_ingredients");

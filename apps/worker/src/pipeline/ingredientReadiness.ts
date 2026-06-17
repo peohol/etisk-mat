@@ -10,8 +10,11 @@ import type { PipelineStores } from "./steps";
  *     substansiell linje har BÅDE løst masse OG minst ett dimensjonsbevis (ernæring eller miljø).
  *     Usant ⇒ «de aller tynneste» (f.eks. ingen masse i det hele tatt) ⇒ retten holdes tilbake
  *     (`blocked_on_ingredients`, en re-inntakbar admin-kø for datautfylling – IKKE innholds-review).
- *   - **`gaps`** (ARBEIDSLISTE): substansielle linjer som mangler en kjernedimensjon. Blokkerer IKKE
- *     lenger publisering (ADR 0093) – manglende dimensjoner vises som «Ikke vurdert» og mater
+ *   - **`incompleteIngredients`** (avgjør OGSÅ HOLD-TILBAKE, ADR 0098): substansielle linjer der
+ *     ingrediensen mangler ALL næringsdata («tom ingrediensside»). Holder retten tilbake til de
+ *     fylles eller merkes «ikke mulig å fylle ut» (admin-kø), selv om retten ellers er levedyktig.
+ *   - **`gaps`** (ARBEIDSLISTE): substansielle linjer som mangler en kjernedimensjon. Manglende MILJØ
+ *     eller masse blokkerer IKKE publisering (ADR 0093) – vises som «Ikke vurdert» og mater
  *     admin-utfyllingen. Kjernedimensjonene en linje vurderes mot:
  *       - masse (vekt/volum): mengden må kunne løses kanonisk.
  *       - ernæring (health): minst ett godkjent ernæringsbevis (vann er unntatt – ernæringsmessig inert).
@@ -39,6 +42,12 @@ export interface ReadinessAssessment {
   viable: boolean;
   /** Arbeidsliste: linjer med ≥1 manglende kjernedimensjon (driver «Ikke vurdert» + admin-utfylling). */
   gaps: IngredientGap[];
+  /**
+   * Substansielle linjer der ingrediensen mangler ALL næringsdata – en «tom ingrediensside»
+   * (ADR 0098 / tilbakemelding #2b). Holder retten tilbake til de fylles eller merkes «ikke mulig å
+   * fylle ut» (admin-kø), SELV om retten ellers er levedyktig. Delmengde av `gaps` (de med «ernæring»).
+   */
+  incompleteIngredients: IngredientGap[];
 }
 
 /**
@@ -115,16 +124,33 @@ export async function assessIngredientReadiness(
     if (missing.length > 0) gaps.push({ ingredientId: line.ingredientId, name, missing });
   }
 
-  return { viable, gaps };
+  // Tom ingrediensside (ADR 0098 / tilbakemelding #2b): en substansiell, ikke-unntatt ingrediens UTEN
+  // næringsbevis. Slike holder retten tilbake (admin-kø) til de fylles/merkes – i motsetning til tynt
+  // MILJØ eller uløst masse, som fortsatt publiseres som «Ikke vurdert» (ADR 0093/0094).
+  const incompleteIngredients = gaps.filter((gap) => gap.missing.includes("ernæring"));
+
+  return { viable, gaps, incompleteIngredients };
 }
 
 /**
- * Bygger den menneskelesbare HOLD-TILBAKE-meldingen (norsk bokmål) for en oppskrift som er for tynn
- * til å skåres (ADR 0093). Brukes som kandidatens `lastError`, slik at repo-eier ser hvilke
- * ingredienser som mangler hvilke kjernedata før dataene fylles (admin-utfylling) og retten kjøres
- * på nytt. Tom arbeidsliste håndteres pent (f.eks. en oppskrift uten substansielle linjer).
+ * Bygger den menneskelesbare HOLD-TILBAKE-meldingen (norsk bokmål) for en oppskrift som holdes
+ * tilbake (`blocked_on_ingredients`). To grunner, i prioritert rekkefølge:
+ *   1. **Ufullstendige ingredienser** (ADR 0098): én eller flere substansielle ingredienser har en
+ *      tom side (mangler all næringsdata). Disse må fylles – eller merkes «ikke mulig å fylle ut» i
+ *      admin-køen (fase 3) – før retten publiseres.
+ *   2. **For tynn til en skår** (ADR 0093): retten er ikke levedyktig (ingen delskår mulig).
+ * Brukes som kandidatens `lastError`, slik at admin ser nøyaktig hva som mangler.
  */
-export function describeHeldBack(gaps: readonly IngredientGap[]): string {
+export function describeHeldBack(assessment: ReadinessAssessment): string {
+  const { gaps, incompleteIngredients } = assessment;
+  if (incompleteIngredients.length > 0) {
+    const names = incompleteIngredients.map((gap) => gap.name).join(", ");
+    return (
+      `HOLDT TILBAKE (ufullstendige ingredienser): ${names} mangler næringsdata (tom ingrediensside). ` +
+      "Fyll inn næringsdata (admin-utfylling / acquire-gaps) eller merk ingrediensen «ikke mulig å " +
+      "fylle ut», og kjør på nytt."
+    );
+  }
   const perIngredient = gaps
     .map((gap) => `${gap.name} mangler ${gap.missing.join(", ")}`)
     .join("; ");
