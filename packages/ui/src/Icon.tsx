@@ -41,7 +41,9 @@ export type IconName =
   | "heart"
   | "spark"
   | "play"
-  | "sound";
+  | "sound"
+  | "monitor"
+  | "spatula";
 
 const PATHS: Record<IconName, ReactNode> = {
   health: (
@@ -204,6 +206,23 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M4 9.5v5h3.5L13 19V5L7.5 9.5z" />
       <path d="M16 9a4 4 0 010 6" />
       <path d="M18.5 6.5a7 7 0 010 11" />
+    </g>
+  ),
+  monitor: (
+    <g>
+      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <path d="M7 13V9M12 13V7M17 13V10" />
+      <path d="M12 17v2M8 19h8" />
+    </g>
+  ),
+  spatula: (
+    <g>
+      {/* handle */}
+      <path d="M5 19l7-7" />
+      {/* blade */}
+      <path d="M11 13l3-3 4 4-3 3z" />
+      {/* hole detail */}
+      <circle cx="13.5" cy="13.5" r="0.7" fill="currentColor" />
     </g>
   ),
 };

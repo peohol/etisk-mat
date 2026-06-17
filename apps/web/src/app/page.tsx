@@ -1,21 +1,63 @@
 import Link from "next/link";
 import { Icon } from "@etisk-mat/ui";
+import type { IconName } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import { recipeCardMeta } from "@/lib/recipe-data";
+import type { RecipeView } from "@/lib/recipe-data";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import { liveRatingsBySlug } from "@/lib/ratings/card-ratings";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
+
+function ethicsPriceRatio(view: RecipeView): number {
+  const ethics = view.scores.find((s) => s.dimension === "ethics")?.value;
+  if (ethics == null || !view.pricePerServingNok || view.pricePerServingNok <= 0) return -Infinity;
+  return ethics / view.pricePerServingNok;
+}
+
+const FEATURE_CARDS: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: "monitor",
+    title: "Datadrevet skåring",
+    text: "Hver oppskrift skåres på helse, miljø, dyrevelferd og etikk. Vi bruker kun pålitelige kilder.",
+  },
+  {
+    icon: "price",
+    title: "Vi anslår hva maten vil koste",
+    text: "Vi henter regelmessig inn norske matvarepriser for å gi deg oppdaterte prisestimater for hver oppskrift.",
+  },
+  {
+    icon: "ethics",
+    title: "Få mest mulig etikk per krone",
+    text: "Filtrer og sorter oppskrifter etter sunnhet, miljøvennlighet, dyrevelferd, etikk og pris.",
+  },
+  {
+    icon: "search",
+    title: "Hva kan jeg lage?",
+    text: "Vi finner ut hvilke oppskrifter du er nærmest å kunne lage med de matvarene du har. Hvis du mangler noe viktig, lager vi en handleliste for deg.",
+  },
+  {
+    icon: "spatula",
+    title: "Utstyrslister",
+    text: "Våre oppskrifter lister ikke bare opp hvilke ingredienser, men også hvilket utstyr du trenger for å lage maten.",
+  },
+  {
+    icon: "method",
+    title: "Veiledet matlaging",
+    text: "Vi tar deg gjennom matlagingen live, steg for steg, mens du lager maten i ditt tempo. Ryddig, enkelt og stressfritt.",
+  },
+];
 
 // Auth leser cookies, så siden kan ikke prerendres statisk.
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   // Synlige oppskrifter = publiserte + admin-godkjente (ADR 0082) minus skjulte/slettede (ADR 0085).
-  const [featured, ratingsBySlug, user] = await Promise.all([
-    loadVisibleRecipeViews().then((r) => r.slice(0, 3)),
+  const [allVisible, ratingsBySlug, user] = await Promise.all([
+    loadVisibleRecipeViews(),
     liveRatingsBySlug(),
     isSupabaseAuthConfigured() ? getAuthenticatedUser() : Promise.resolve(null),
   ]);
+  const featured = [...allVisible].sort((a, b) => ethicsPriceRatio(b) - ethicsPriceRatio(a)).slice(0, 3);
   return (
     <div className="emd-page">
       <section className="emd-hero emd-hero--single" style={{ display: "block" }}>
@@ -29,44 +71,34 @@ export default async function HomePage() {
           Hva gjør Etisk mat spesiell?
         </h2>
         <div className="emd-cards">
-          {[
-            {
-              title: "Datadrevet skåring",
-              text: "Hver oppskrift skåres på helse, miljø, dyrevelferd og etikk. Vi bruker kun pålitelige kilder.",
-            },
-            {
-              title: "Vi anslår hva maten vil koste",
-              text: "Vi henter regelmessig inn norske matvarepriser for å gi deg oppdaterte prisestimater for hver oppskrift.",
-            },
-            {
-              title: "Få mest mulig etikk per krone",
-              text: "Filtrer og sorter oppskrifter etter sunnhet, miljøvennlighet, dyrevelferd, etikk og pris.",
-            },
-            {
-              title: "Hva kan jeg lage?",
-              text: "Vi finner ut hvilke oppskrifter du er nærmest å kunne lage med de matvarene du har. Hvis du mangler noe viktig, lager vi en handleliste for deg.",
-            },
-            {
-              title: "Utstyrslister",
-              text: "Våre oppskrifter lister ikke bare opp hvilke ingredienser, men også hvilket utstyr du trenger for å lage maten.",
-            },
-            {
-              title: "Veiledet matlaging",
-              text: "Vi tar deg gjennom matlagingen live, steg for steg, mens du lager maten i ditt tempo. Ryddig, enkelt og stressfritt.",
-            },
-          ].map((card) => (
-            <div key={card.title} className="em-card em-card--pad">
-              <h3 className="em-cardtitle" style={{ marginBottom: 8 }}>
-                {card.title}
-              </h3>
-              <p className="em-muted" style={{ fontSize: 14, lineHeight: 1.5 }}>
-                {card.text}
-              </p>
+          {FEATURE_CARDS.map((card) => (
+            <div key={card.title} className="em-card em-card--pad" style={{ display: "flex", gap: 12 }}>
+              <span
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 9,
+                  flexShrink: 0,
+                  background: "var(--em-accent-soft)",
+                  color: "var(--em-accent-ink)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Icon name={card.icon} size={17} />
+              </span>
+              <div>
+                <h3 className="em-cardtitle" style={{ marginBottom: 5 }}>
+                  {card.title}
+                </h3>
+                <p className="em-muted" style={{ fontSize: 14, lineHeight: 1.5 }}>
+                  {card.text}
+                </p>
+              </div>
             </div>
           ))}
         </div>
-
-        <hr style={{ margin: "28px 0", borderColor: "var(--em-line)" }} />
 
         {!user && (
           <p style={{ fontSize: 15 }}>
@@ -81,7 +113,7 @@ export default async function HomePage() {
       <section style={{ marginBottom: 44 }}>
         <div className="emd-listbar" style={{ marginBottom: 18 }}>
           <h2 className="em-display" style={{ fontSize: 22 }}>
-            Noen oppskrifter
+            Mest etikk per krone — Topp 3
           </h2>
           <Link href="/oppskrifter" className="em-linkbtn">
             Se alle <Icon name="chevron" size={13} />
@@ -103,23 +135,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="emd-band">
-        <div style={{ maxWidth: 620 }}>
-          <span className="em-eyebrow">Transparens</span>
-          <p
-            className="em-display"
-            style={{ fontSize: 22, lineHeight: 1.3, marginTop: 8, color: "var(--em-ink)" }}
-          >
-            Ingen oppskrift eller vurdering publiseres uten en dokumentert kilde.
-          </p>
-          <p className="em-muted" style={{ fontSize: 14.5, marginTop: 8, lineHeight: 1.5 }}>
-            Skårene er versjonerte og forklarbare — du kan alltid spørre «hvorfor?» og se grunnlaget.
-          </p>
-        </div>
-        <Link href="/metode" className="em-btn em-btn--ghost">
-          <Icon name="method" size={16} /> Metode og kilder
-        </Link>
-      </section>
     </div>
   );
 }
