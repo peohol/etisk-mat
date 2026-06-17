@@ -217,12 +217,13 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   spatula: (
     <g>
-      {/* handle */}
-      <path d="M5 19l7-7" />
-      {/* blade */}
-      <path d="M11 13l3-3 4 4-3 3z" />
-      {/* hole detail */}
-      <circle cx="13.5" cy="13.5" r="0.7" fill="currentColor" />
+      {/* slotted blade (rounded square tilted ~45°), top-right */}
+      <path d="M16 2.5L21.5 8L16 13.5L10.5 8Z" />
+      <path d="M14.44 9.56L17.56 6.44M16.28 11.4L19.4 8.28M12.6 7.72L15.72 4.6" />
+      {/* neck */}
+      <path d="M13 11L7 17" />
+      {/* rounded handle (capsule), bottom-left */}
+      <path d="M1.75 20.55A1.2 1.2 0 0 1 3.45 22.25L7.85 17.85A1.2 1.2 0 0 1 6.15 16.15Z" />
     </g>
   ),
 };

@@ -101,7 +101,7 @@ export default async function HomePage() {
         </div>
 
         {!user && (
-          <p style={{ fontSize: 15 }}>
+          <p style={{ fontSize: 15, marginTop: 40 }}>
             <Link href="/konto" className="em-link">
               Logg inn eller registrer deg nå
             </Link>{" "}
@@ -113,7 +113,7 @@ export default async function HomePage() {
       <section style={{ marginBottom: 44 }}>
         <div className="emd-listbar" style={{ marginBottom: 18 }}>
           <h2 className="em-display" style={{ fontSize: 22 }}>
-            Mest etikk per krone — Topp 3
+            Mest etikk per krone — Topp 3 oppskrifter
           </h2>
           <Link href="/oppskrifter" className="em-linkbtn">
             Se alle <Icon name="chevron" size={13} />
