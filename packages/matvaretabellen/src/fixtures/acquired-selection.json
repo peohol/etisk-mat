@@ -174,5 +174,29 @@
     "canonicalName": "Bakepulver",
     "category": "tørrvarer_bakevarer",
     "rationale": "Auto-hentet fra Matvaretabellen («Bakepulver», matvarekode 12.018). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.556",
+    "ingredientId": "ing-mvt-oliven",
+    "slug": "oliven",
+    "canonicalName": "Oliven",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Oliven, grønne, pickles», matvarekode 06.556). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.154",
+    "ingredientId": "ing-mvt-hvitlokspulver",
+    "slug": "hvitlokspulver",
+    "canonicalName": "Hvitløkspulver",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Hvitløkspulver», matvarekode 06.154). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.048",
+    "ingredientId": "ing-mvt-paprika",
+    "slug": "paprika",
+    "canonicalName": "Paprika",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Paprika, rød, rå», matvarekode 06.048). Kategori valgt manuelt – mapping bør reviewes."
   }
 ]

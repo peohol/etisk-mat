@@ -3406,6 +3406,237 @@
           "unit": "g"
         }
       ]
+    },
+    {
+      "retrievedAt": "2026-06-17T12:06:03.099Z",
+      "snapshotHash": "sha256:cb5f12eb4a35b3df7d80743050342fd3eafb5aede501b1dcbb7db2afccaacbda",
+      "raw": {
+        "foodId": "06.556",
+        "foodName": "Oliven, grønne, pickles",
+        "foodGroupId": "6.6",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 619,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 151,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "460e",
+            "quantity": 15.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "460e",
+            "quantity": 3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 0.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "460e",
+            "quantity": 2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 0.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 3.9,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "460e",
+            "quantity": 1,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 50,
+          "unit": "g"
+        },
+        {
+          "portionName": "stk (stor)",
+          "portionUnit": "stk",
+          "quantity": 7,
+          "unit": "g"
+        },
+        {
+          "portionName": "stk (liten)",
+          "portionUnit": "stk",
+          "quantity": 3,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-17T12:06:06.573Z",
+      "snapshotHash": "sha256:0bce3570a6462d02c4e766430be87139e10c79f54e7d90ce65fbb26b8f531a14",
+      "raw": {
+        "foodId": "06.154",
+        "foodName": "Hvitløkspulver",
+        "foodGroupId": "16",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 1463.26,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 346,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "460f",
+            "quantity": 0.7,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "460f",
+            "quantity": 9,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 63.7,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "460f",
+            "quantity": 0.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 2.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "460f",
+            "quantity": 16.6,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "teskje",
+          "portionUnit": "stk",
+          "quantity": 4,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-17T12:06:09.708Z",
+      "snapshotHash": "sha256:d1870e7460b58e8d97517048e579fa059b77b2833e2038780b7bf22a0df8e1e6",
+      "raw": {
+        "foodId": "06.048",
+        "foodName": "Paprika, rød, rå",
+        "foodGroupId": "6.2",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 110,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 26,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "450c",
+            "quantity": 0.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "450c",
+            "quantity": 2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 4.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "450c",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 4.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "450c",
+            "quantity": 0.8,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "stk",
+          "portionUnit": "stk",
+          "quantity": 145,
+          "unit": "g"
+        },
+        {
+          "portionName": "skive",
+          "portionUnit": "stk",
+          "quantity": 10,
+          "unit": "g"
+        }
+      ]
     }
   ]
 }

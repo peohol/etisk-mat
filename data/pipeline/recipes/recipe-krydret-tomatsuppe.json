@@ -53,7 +53,7 @@
         "optional": false
       },
       {
-        "ingredientId": "ing-hvitlokspulver",
+        "ingredientId": "ing-mvt-hvitlokspulver",
         "displayQuantity": 0.25,
         "displayUnit": "ts",
         "canonicalQuantity": 1.25,

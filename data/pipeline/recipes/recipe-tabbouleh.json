@@ -60,7 +60,7 @@
         "form": "finhakket"
       },
       {
-        "ingredientId": "ing-gronn-paprika",
+        "ingredientId": "ing-mvt-paprika",
         "displayQuantity": 75,
         "displayUnit": "g",
         "canonicalQuantity": 75,
@@ -70,7 +70,7 @@
         "form": "finhakket"
       },
       {
-        "ingredientId": "ing-rod-paprika",
+        "ingredientId": "ing-mvt-paprika",
         "displayQuantity": 75,
         "displayUnit": "g",
         "canonicalQuantity": 75,
@@ -80,7 +80,7 @@
         "form": "finhakket"
       },
       {
-        "ingredientId": "ing-oliven",
+        "ingredientId": "ing-mvt-oliven",
         "unspecifiedQuantity": true,
         "note": "modne, i skiver",
         "optional": true

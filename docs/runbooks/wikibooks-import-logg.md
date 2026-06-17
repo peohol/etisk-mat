@@ -247,6 +247,14 @@ katalogen:
   fire tomme utkastene. Ingredienssidene er ikke lenger tomme, og coleslaw-dressingen får nå masse.
 - **Gjenstår (kode-rotårsak, neste commit):** ikke straffe «saus/pulver» når søkeordet ER varen, og
   håndtere stavevarianter. Flervariant-tilfellet (majones) → admin velger variant i køen (fase 3).
+- **Andre runde (samme mønster):** hentet også Oliven (`06.556`), Hvitløkspulver (`06.154`) og Paprika
+  (`06.048`, brukt generisk for både rød og grønn – fargen står i linjas `note`). Pekte tabbouleh +
+  krydret tomatsuppe over på dem. 7 utkast totalt fylt fra Matvaretabellen og fjernet.
+- **Ekte hull (ingen Matvaretabellen-treff – krever admin-valg i fase 3, IKKE gjettet proxy):**
+  limesaft (pico de gallo/guacamole), kjernemelk (bananbrød), vaniljeekstrakt (bananbrød),
+  kajennepepper (krydret tomatsuppe), pico de gallo (sammensatt rett, brukt i guacamole). Dette er
+  nettopp «radio-kandidat / Annet / ikke mulig»-tilfellene admin-køen er laget for. Vann er
+  ernæringsmessig inert (N/A per gaten), ikke et datahull.
 
 ### Kategorier (tilbakemelding #3)
 
