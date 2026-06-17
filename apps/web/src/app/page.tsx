@@ -37,26 +37,42 @@ export default async function HomePage() {
           våre.
         </p>
 
-        <h2 className="em-display" style={{ fontSize: 20, marginTop: 36, marginBottom: 8 }}>
-          Hvorfor bruke Etisk mat?
+        <h2 className="em-display" style={{ fontSize: 20, marginTop: 36, marginBottom: 18 }}>
+          Hva gjør Etisk mat spesiell?
         </h2>
-        <p style={{ fontSize: 15, marginBottom: 14, maxWidth: 640 }}>
-          Hos Etisk mat finner du funksjoner de fleste matsider og -apper ikke har.
-        </p>
-        <ul style={{ fontSize: 15, lineHeight: 1.65, paddingLeft: 22, maxWidth: 640 }}>
-          <li>
-            Filtrer og sorter oppskrifter etter sunnhet, miljøvennlighet, dyrevelferd, etikk og
-            pris.
-          </li>
-          <li>
-            Undersøk hvilke oppskrifter du enklest kan lage med de ingrediensene du allerede har.
-          </li>
-          <li>Opprett automatisk handlelister for å kjøpe det du mangler.</li>
-          <li>
-            Få live-veiledning når du skal lage mat — vi tar deg gjennom matlagingen på en ryddig
-            og stressfri måte.
-          </li>
-        </ul>
+        <div className="emd-cards">
+          {[
+            {
+              title: "Få mest mulig etikk per krone",
+              text: "Filtrer og sorter oppskrifter etter sunnhet, miljøvennlighet, dyrevelferd, etikk og pris.",
+            },
+            {
+              title: "Hva kan jeg lage?",
+              text: "Oppgi hvilke ingredienser du har, så finner vi ut hvilke oppskrifter du enklest kan lage.",
+            },
+            {
+              title: "Handleliste",
+              text: "Hvis du ikke har alt du trenger, lager vi automatisk handlelister for å kjøpe det du mangler.",
+            },
+            {
+              title: "Utstyrslister",
+              text: "Våre oppskrifter lister ikke bare opp hvilke ingredienser, men også hvilket utstyr du trenger for å lage maten.",
+            },
+            {
+              title: "Veiledet matlaging",
+              text: "Vi tar deg gjennom matlagingen live, steg for steg, mens du lager maten i ditt tempo. Ryddig, enkelt og stressfritt.",
+            },
+          ].map((card) => (
+            <div key={card.title} className="em-card em-card--pad">
+              <h3 className="em-cardtitle" style={{ marginBottom: 8 }}>
+                {card.title}
+              </h3>
+              <p className="em-muted" style={{ fontSize: 14, lineHeight: 1.5 }}>
+                {card.text}
+              </p>
+            </div>
+          ))}
+        </div>
 
         <hr style={{ margin: "28px 0", borderColor: "var(--em-line)" }} />
 

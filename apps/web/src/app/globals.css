@@ -317,6 +317,24 @@
   padding: 0 14px;
 }
 
+.em-link {
+  color: var(--em-accent-ink);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+.em-link:hover {
+  text-decoration-style: solid;
+}
+
+.em-cardtitle {
+  font-family: var(--em-font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
 .em-linkbtn {
   background: none;
   border: none;
