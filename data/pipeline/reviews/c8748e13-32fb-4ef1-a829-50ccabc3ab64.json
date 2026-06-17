@@ -1,0 +1,27 @@
+{
+  "candidateId": "c8748e13-32fb-4ef1-a829-50ccabc3ab64",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Potetmengden (800 g) er valgt som basis siden kilden bare oppgir et forhold (½ oz smør + 1 ss melk per pund potet). Forholdet er bevart; potet dominerer massen uansett basis, så relative skårer er robuste. Ærlig dokumentert i beskrivelse og forklaring."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferd (58,5/100, 30 %) bygger på smør og melk uten norsk velferdsbevis; bør vises som foreløpig. Smør mangler dessuten P&N-miljømapping."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "publish",
+    "blockers": [],
+    "notes": [
+      "Lav samlet confidence (0.29999999999999993 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

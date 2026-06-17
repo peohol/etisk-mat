@@ -1,0 +1,57 @@
+{
+  "id": "b30965f1-ec68-4b9d-84a4-160232c76a8e",
+  "runType": "source_import",
+  "status": "succeeded",
+  "createdBy": "system",
+  "startedAt": "2026-06-17T08:54:10.673Z",
+  "completedAt": "2026-06-17T08:54:10.677Z",
+  "inputHash": "fnv1a-a07f2372",
+  "outputHash": "fnv1a-a08cf2dc",
+  "steps": [
+    {
+      "id": "58b9c6e4-f26b-4362-8191-3abf6d142d3f",
+      "stepType": "validation",
+      "status": "succeeded",
+      "startedAt": "2026-06-17T08:54:10.673Z",
+      "completedAt": "2026-06-17T08:54:10.677Z",
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "outputs": [],
+  "sourceIds": [
+    "src-matvaretabellen"
+  ],
+  "evidenceIds": [
+    "ev-mvt-06-004-kcal",
+    "ev-mvt-06-004-kj",
+    "ev-mvt-06-004-g-protein",
+    "ev-mvt-06-004-g-fat",
+    "ev-mvt-06-004-g-carbohydrate",
+    "ev-mvt-06-004-g-fiber",
+    "ev-mvt-06-004-g-sugar",
+    "ev-mvt-06-004-g-saturated-fat",
+    "ev-mvt-06-004-g-salt",
+    "ev-mvt-08-005-kcal",
+    "ev-mvt-08-005-kj",
+    "ev-mvt-08-005-g-protein",
+    "ev-mvt-08-005-g-fat",
+    "ev-mvt-08-005-g-carbohydrate",
+    "ev-mvt-08-005-g-fiber",
+    "ev-mvt-08-005-g-sugar",
+    "ev-mvt-08-005-g-saturated-fat",
+    "ev-mvt-08-005-g-salt",
+    "ev-mvt-01-291-kcal",
+    "ev-mvt-01-291-kj",
+    "ev-mvt-01-291-g-protein",
+    "ev-mvt-01-291-g-fat",
+    "ev-mvt-01-291-g-carbohydrate",
+    "ev-mvt-01-291-g-fiber",
+    "ev-mvt-01-291-g-sugar",
+    "ev-mvt-01-291-g-saturated-fat",
+    "ev-mvt-01-291-g-salt"
+  ],
+  "errors": [],
+  "warnings": [],
+  "notes": "Deterministisk ernæringsbevis (health): 3/3 ingredienser dekket."
+}

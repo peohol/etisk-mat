@@ -1,0 +1,23 @@
+{
+  "id": "d6cfff34-d060-4ca9-834d-7ecb073d94eb",
+  "status": "published",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Basic_Scrambled_Eggs",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:basic_scrambled_eggs",
+  "recipeId": "recipe-eggerore",
+  "sourceTitle": "Cookbook:Basic Scrambled Eggs",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1781686173008-1",
+    "run-1781686174271-1",
+    "run-1781686175583-1",
+    "run-1781686210487-1",
+    "c938947f-1b42-46bf-8785-c5bbb86899ec",
+    "81671b39-d4c5-4eb8-ba1a-7fca6ce822fe",
+    "run-1781686361343-1",
+    "run-1781686362629-1",
+    "run-1781686363910-1"
+  ],
+  "discoveredAt": "2026-06-17T08:49:04.738Z",
+  "statusChangedAt": "2026-06-17T08:52:43.912Z"
+}

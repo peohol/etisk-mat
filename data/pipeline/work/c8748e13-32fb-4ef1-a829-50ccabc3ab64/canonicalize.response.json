@@ -1,0 +1,7 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-potet", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-potet", "mergeConfidence": 0.96, "mergeReason": "Samme råvare (potet)." },
+    { "recipeIngredientId": "ing-smor", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-smor", "mergeConfidence": 0.96, "mergeReason": "Samme råvare (smør)." },
+    { "recipeIngredientId": "ing-melk", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-melk", "mergeConfidence": 0.95, "mergeReason": "Samme råvare (melk)." }
+  ]
+}

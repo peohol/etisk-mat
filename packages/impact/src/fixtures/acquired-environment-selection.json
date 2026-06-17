@@ -112,5 +112,11 @@
     "product": "Tomatoes",
     "label": "Tomat (Tomatoes)",
     "rationale": "Fersk tomat mappet til P&N «Tomatoes» (globalt snitt), samme grunnlag som hermetisk tomat."
+  },
+  {
+    "ingredientId": "ing-mvt-egg",
+    "product": "Eggs",
+    "label": "Egg (Eggs)",
+    "rationale": "Egg mappet til P&N «Eggs» (globalt snitt)."
   }
 ]

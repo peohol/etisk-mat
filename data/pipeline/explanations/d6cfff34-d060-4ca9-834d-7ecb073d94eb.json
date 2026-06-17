@@ -1,0 +1,14 @@
+{
+  "candidateId": "d6cfff34-d060-4ca9-834d-7ecb073d94eb",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Eggerøre får en helseskår på 58/100, en miljøskår på rundt 57/100 og en samlet etikkskår på 25/100. Helsetallet er rimelig sikkert – alle ingrediensene er kildebelagt på næring. Den lave etikkskåren skyldes dyrevelferd: egg, melk og smør gir en velferdsdimensjon, men vi mangler norsk velferdsbevis, så den faller til en intensiv-antakelse og bør leses som «foreløpig»/«ikke vurdert», ikke som en reell dårlig-velferd-dom.",
+    "technicalText": "Skårene er beregnet med health-recipe@1.1.0, environment-recipe@1.1.0, welfare-recipe@1.0.0 og ethics-recipe@1.0.0 over rettens masse-løste ingredienser (massedekning 80 %; egg løst via standardvekt). Helse (57,9; konfidens 68 %): Næringstetthet (bidrag 35,5) og Uheldig belastning (bidrag 22,4), full næringsdekning (5/5). Miljø: massevektet intensitet; egg er nå mappet til P&N «Eggs» og melk til «Milk», mens smør mangler P&N – nettlaget reberegner miljøskåren live fra gjeldende mapping. Dyrevelferd (15,8; konfidens 6 %) er massevektet over egg, melk og smør uten norsk velferdsbevis (intensiv-antakelse) – derav svært lav konfidens. Etikk (25,0; konfidens 15 %) er 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35; den lave velferdsdelen drar etikken ned.",
+    "caveats": [
+      "Dyrevelferd (16/100, 6 %) hviler på en intensiv-antakelse uten norsk velferdsbevis; nettlaget viser velferd bare for animalske retter med velferdsbevis, ellers «Ikke vurdert».",
+      "Smør mangler P&N-miljømapping; egg og melk er mappet. Nettlaget reberegner miljøskåren live.",
+      "Melk og smør er oppgitt i ss og bidrar bare delvis til massen; egg bærer mesteparten.",
+      "Skårene er beregnet fra rå råvarer; steking i smør endrer profilen noe."
+    ]
+  }
+}

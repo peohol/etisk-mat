@@ -1,0 +1,32 @@
+{
+  "steps": [
+    { "id": "g-0", "order": 0, "kind": "gather_ingredients", "text": "Finn frem alt: egg, melk, smør, salt og pepper.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 3, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 2, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 2, "displayQuantity": 2, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 0.25, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 4, "displayQuantity": 0.125, "displayUnit": "ts" }
+      ] },
+    { "id": "g-1", "order": 1, "kind": "gather_equipment", "text": "Finn frem utstyr: stekepanne, målebeger, visp eller gaffel, slikkepott og måleskjeer.",
+      "equipment": ["Stekepanne", "Målebeger", "Visp", "Slikkepott", "Måleskjeer"] },
+    { "id": "g-2", "order": 2, "kind": "combine", "text": "Knekk eggene i målebegeret, tilsett melk og salt, og visp til blandingen er luftig.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 3, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 2, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 0.25, "displayUnit": "ts" }
+      ],
+      "equipment": ["Målebeger", "Visp"] },
+    { "id": "g-3", "order": 3, "kind": "cook", "text": "Smelt smøret i stekepannen på middels varme.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 2, "displayQuantity": 2, "displayUnit": "ss" }],
+      "equipment": ["Stekepanne"] },
+    { "id": "g-4", "order": 4, "kind": "cook", "text": "Hell eggeblandingen fra målebegeret i pannen og rør mens eggene stivner, til ønsket konsistens.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 0 }],
+      "equipment": ["Stekepanne", "Slikkepott"], "sensoryCue": "til eggene akkurat har stivnet og glansen forsvinner" },
+    { "id": "g-5", "order": 5, "kind": "serve", "text": "Ta pannen av varmen rett før eggene er helt ferdige, anrett på en tallerken og krydre med pepper.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 4, "displayQuantity": 0.125, "displayUnit": "ts" }],
+      "equipment": ["Slikkepott"] }
+  ],
+  "confidence": 0.7,
+  "status": "needs_review"
+}

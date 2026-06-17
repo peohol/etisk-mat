@@ -1,0 +1,39 @@
+__NOTOC__{{Recipe summary
+| Category = Egg recipes
+| Servings = 1
+| Difficulty = 2
+}}
+
+{{recipe}}
+
+== Ingredients ==
+* 3 [[Cookbook:egg|egg]]s
+* 2–3 [[Cookbook:Tablespoon|tbsp]] [[Cookbook:Milk|milk]] (optional)
+* 2 tbsp [[Cookbook:Butter|butter]]
+* ¼ [[Cookbook:Teaspoon|tsp]] [[Cookbook:Salt|salt]] (or to taste)
+* ⅛ tsp [[Cookbook:pepper|black pepper]] (or to taste)
+
+== Procedure ==
+# Crack eggs into a measuring cup.
+# Add the milk (if desired) and salt.
+# Using a [[Cookbook:Whisk|whisk]] or fork, [[Cookbook:Beating|beat]] the mixture until foamy.
+# Melt butter in a [[Cookbook:Frying Pan|frying pan]] on medium heat
+# Pour eggs into frying pan.
+# Stir mixture to break up the egg as it cooks and allow more liquid to touch the hot pan. Stirring rapidly will create small curds, while slower stirring will create larger curds.
+# Cook until just before you feel that they are done, since the eggs will continue to cook after being removed from the pan. The eggs are done when the sheen disappears; stop cooking just before this happens.
+# Transfer to a plate. Season with black pepper (black pepper will burn and become bitter if seasoned before cooking).
+# Eat as is or with [[Cookbook:Ketchup|ketchup]] ([[Cookbook:Tomato Sauce|tomato sauce]]), [[Cookbook:Salsa|salsa]], and/or butter on [[Cookbook:Toast|toast]].
+
+== Notes, tips, and variations ==
+* For a [[Cookbook:Low-sodium Cooking|low-sodium]] version, omit salt and use unsalted butter.
+* Grated [[Cookbook:Cheddar cheese|cheddar cheese]] can be added into the mixture or on top of the cooked eggs.
+* Sour cream may be used in place of milk for a creamier and richer version.
+* Cook ⅓ cup (25 g / 0.88 oz) of crumbled cooked meats (like [[Cookbook:Bacon|bacon]] or [[Cookbook:Sausage|sausage]]) or chopped vegetables (like [[Cookbook:Mushroom|mushrooms]] or [[Cookbook:Bell Pepper|bell pepper]]) for a couple of minutes before adding the egg mixture. See also [[Cookbook:Southwestern Scramble|Southwestern Scramble]].
+
+[[Category:Breakfast recipes]]
+[[Category:Recipes using egg]]
+[[Category:Pan fried recipes]]
+[[Category:Breakfast recipes]]
+[[Category:Vegetarian recipes]]
+[[Category:Recipes using butter]]
+[[Category:Recipes using cow milk]]

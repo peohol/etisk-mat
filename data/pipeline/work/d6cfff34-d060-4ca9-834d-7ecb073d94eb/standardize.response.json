@@ -1,0 +1,31 @@
+{
+  "id": "recipe-eggerore",
+  "title": "Eggerøre",
+  "slug": "eggerore",
+  "description": "Enkel eggerøre stekt i smør.",
+  "servings": 1,
+  "totalTimeMinutes": 10,
+  "ingredients": [
+    { "ingredientId": "ing-egg", "displayQuantity": 3, "displayUnit": "stk" },
+    { "ingredientId": "ing-melk", "displayQuantity": 2, "displayUnit": "ss", "canonicalQuantity": 30, "canonicalUnit": "ml", "optional": true, "note": "valgfritt" },
+    { "ingredientId": "ing-smor", "displayQuantity": 2, "displayUnit": "ss", "canonicalQuantity": 30, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-salt", "displayQuantity": 0.25, "displayUnit": "ts", "canonicalQuantity": 1.25, "canonicalUnit": "ml", "note": "etter behov" },
+    { "ingredientId": "ing-pepper", "displayQuantity": 0.125, "displayUnit": "ts", "canonicalQuantity": 0.625, "canonicalUnit": "ml", "form": "malt", "note": "etter behov" }
+  ],
+  "preparationSteps": [
+    "Knekk eggene i et målebeger.",
+    "Tilsett melk og salt, og visp blandingen til den er luftig."
+  ],
+  "cookingSteps": [
+    "Smelt smøret i en stekepanne på middels varme.",
+    "Hell i eggeblandingen.",
+    "Rør mens eggene stivner, til ønsket konsistens.",
+    "Ta pannen av varmen rett før eggene er helt ferdige, og krydre med pepper."
+  ],
+  "steps": [
+    "Knekk eggene i et målebeger, tilsett melk og salt, og visp blandingen til den er luftig.",
+    "Smelt smøret i en stekepanne på middels varme.",
+    "Hell i eggeblandingen og rør mens eggene stivner, til ønsket konsistens.",
+    "Ta pannen av varmen rett før eggene er helt ferdige, og krydre med pepper."
+  ]
+}

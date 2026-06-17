@@ -1,0 +1,10 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    { "category": "skjult_usikkerhet", "detail": "Dyrevelferd (15,8/100, 6 %) bygger på en intensiv-antakelse uten norsk velferdsbevis for egg/melk/smør, og drar etikkskåren (25/100) ned. Ærlig fremstilt; bør vises som «Foreløpig»/«Ikke vurdert» til velferdsbevis finnes." },
+    { "category": "skjult_usikkerhet", "detail": "Smør mangler P&N-miljømapping (egg og melk er mappet). Miljøskåren reberegnes uansett live i nettlaget fra gjeldende mapping." }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}
