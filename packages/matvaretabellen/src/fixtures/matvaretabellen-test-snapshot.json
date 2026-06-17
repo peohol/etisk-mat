@@ -52,7 +52,9 @@
       "MI0002": "Oppskriften er beregnet etter EuroFIRs retningslinjer for oppskriftsberegning",
       "400e": "Livsmedelsverket. Livsmedelsdatabas, versjon 2015.03.09. ",
       "420f": "Fødevareinstituttet. Fødevaredatabanken, Frida versjon 3.7. (2019). Nettversjon, http://frida.fooddata.dk",
-      "611a": "Jacobsen, J., Bysted, A., Nielsen, C.W., Saxholt, E., Ygil, K.H., Trolle, E. Næringsstofindhold i mel, gryn, kerner og frø. DTU Fødevareinstituttet, 2019. Nettversjon, https://www.food.dtu.dk/-/media/Institutter/Foedevareinstituttet/Publikationer/Pub-2019/Rapport-Naeringsstofindhold-i-mel-gryn-kerner-og-froe.ashx?la=da&hash=37D0F8E4B1911C126767A3D5BE82797050DCC815"
+      "611a": "Jacobsen, J., Bysted, A., Nielsen, C.W., Saxholt, E., Ygil, K.H., Trolle, E. Næringsstofindhold i mel, gryn, kerner og frø. DTU Fødevareinstituttet, 2019. Nettversjon, https://www.food.dtu.dk/-/media/Institutter/Foedevareinstituttet/Publikationer/Pub-2019/Rapport-Naeringsstofindhold-i-mel-gryn-kerner-og-froe.ashx?la=da&hash=37D0F8E4B1911C126767A3D5BE82797050DCC815",
+      "116a": "Data levert av industrien til Matvaretabellen 2023, uspesifisert grunnlag/kontrollert verdi.",
+      "400j": "Livsmedelsverket. Livsmedelsdatabas, versjon 2022-05-24. Nettversjon, https://soknaringsinnehall.livsmedelsverket.se/"
     },
     "note": "Generert av packages/matvaretabellen/src/scripts/buildSnapshot.ts mot en lokalt nedlastet foods.json (ingen live API-avhengighet i runtime). Se docs/source-policy/reviews/matvaretabellen.md."
   },
@@ -3099,6 +3101,308 @@
           "portionName": "spiseskje",
           "portionUnit": "stk",
           "quantity": 13,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-17T11:47:46.163Z",
+      "snapshotHash": "sha256:e11c059b955fa20107987b4409f3672ba29c727a370617a124ffec33b915ea81",
+      "raw": {
+        "foodId": "08.009",
+        "foodName": "Majones, ekte",
+        "foodGroupId": "8.3",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 2900,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 705,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "116a",
+            "quantity": 77,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "116a",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "MI0208",
+            "quantity": 5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "116a",
+            "quantity": 2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "116a",
+            "quantity": 1,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 95,
+          "unit": "g"
+        },
+        {
+          "portionName": "pr brødskive",
+          "portionUnit": "stk",
+          "quantity": 10,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-17T11:47:49.560Z",
+      "snapshotHash": "sha256:29e9de8aff70b0c88669ea776792536bbc1404e67a4ce93e6b4bd8f4a305fd7a",
+      "raw": {
+        "foodId": "10.178",
+        "foodName": "Eplecidereddik",
+        "foodGroupId": "10.7",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 17,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 4,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "400j",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "400j",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 0.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "20",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "400j",
+            "quantity": 0.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "400j",
+            "quantity": 0.4,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 11,
+          "unit": "g"
+        },
+        {
+          "portionName": "teskje",
+          "portionUnit": "stk",
+          "quantity": 5,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-17T11:47:52.865Z",
+      "snapshotHash": "sha256:70bee814bb37371fc6cca3f64dbf8ee2705c01a10ee55086e50731cff71ba272",
+      "raw": {
+        "foodId": "10.177",
+        "foodName": "Chilisaus, søt",
+        "foodGroupId": "10.11",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 866,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 205,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "400j",
+            "quantity": 2.9,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "400j",
+            "quantity": 1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 43.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "400j",
+            "quantity": 0.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "400j",
+            "quantity": 43.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 2.9,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "400j",
+            "quantity": 0.8,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 17,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-17T11:47:56.001Z",
+      "snapshotHash": "sha256:c9adaba9c196a736fa774cd4b602f02aefde946a85c6f99a31d0724e365d5c5a",
+      "raw": {
+        "foodId": "12.018",
+        "foodName": "Bakepulver",
+        "foodGroupId": "10.7",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 731,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 172,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "450c",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 37.8,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 29.5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "450c",
+            "quantity": 5.2,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "teskje",
+          "portionUnit": "stk",
+          "quantity": 6,
           "unit": "g"
         }
       ]

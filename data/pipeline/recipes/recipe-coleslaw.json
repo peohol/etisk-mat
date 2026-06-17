@@ -8,7 +8,7 @@
     "totalTimeMinutes": 30,
     "ingredients": [
       {
-        "ingredientId": "ing-majones",
+        "ingredientId": "ing-mvt-majones",
         "displayQuantity": 4,
         "displayUnit": "ss",
         "canonicalQuantity": 60,
@@ -17,7 +17,7 @@
         "optional": false
       },
       {
-        "ingredientId": "ing-eplesidereddik",
+        "ingredientId": "ing-mvt-eplecidereddik",
         "displayQuantity": 75,
         "displayUnit": "ml",
         "canonicalQuantity": 75,

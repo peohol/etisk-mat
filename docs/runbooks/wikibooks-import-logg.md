@@ -216,3 +216,46 @@ pass_with_warnings, ærlige forbehold). Ingen oppdiktede data.
   `{{Cookdp}}`, ingen `== Ingredients ==`) før de havner i innboksen.
 - **Velg P&N-proxy bevisst (repo-eier):** kremfløte→Milk og avokado understøttes ikke godt av P&N;
   trenger en beslutning om egne kategorier/justering.
+
+## Oppfølging 2026-06-17: repo-eier-tilbakemeldinger (fase 1 – datafikser)
+
+Repo-eier gikk gjennom de importerte oppskriftene og påpekte flere feil. Fase 1 (denne PR-en)
+retter de mest synlige datafeilene; admin-review-kø for ufullstendige ingredienser bygges som egne,
+fil-baserte web-sider i en senere PR.
+
+### Rotårsak: hvorfor «fant ikke» auto-innhentingen data som finnes i Matvaretabellen?
+
+Repo-eier observerte at flere «tomme» utkast (majones, eplecidereddik, chilisaus, bakepulver) faktisk
+HAR data i Matvaretabellen. Dataene fantes hele tiden – den automatiske navne-matchingen
+(`matchFood.ts`/`bestAutoMatch`) var for streng. Tre distinkte feilmoduser, alle verifisert mot live-
+katalogen:
+
+1. **Stavevariant.** Jeg søkte «eplesidereddik» (s); Matvaretabellen staver «eplecidereddik» (c) → 0 treff.
+2. **«Saus/pulver»-straff.** `PROCESSED_MARKERS` trekker −22 på ord som *saus/pulver/salt* (smart mot
+   «gulrot»→«gulrotsuppe»), men slår feil ut når varen SELV er en saus/pulver: «Chilisaus, søt» (58) og
+   «Bakepulver» (78) havnet under terskelen 80 for trygt auto-treff → sendt til review = tomt utkast.
+3. **Flere likeverdige varianter.** «majones» gir 4 treff med score 80 (ekte / lett 40 % / lett 50 % /
+   ekstra lett 25 %) → ingen margin → tvetydig → ingen auto-henting.
+
+### Fiks (datafiks, autonomt – ADR 0073)
+
+- Hentet de fire med eksakt matvarekode + riktig kategori: majones `08.009` («Majones, ekte»),
+  eplecidereddik `10.178`, chilisaus `10.177` («Chilisaus, søt»), bakepulver `12.018`. Alle fikk 9
+  næringsbevis; majones (0,95 g/ml) og eplecidereddik (1,0 g/ml) fikk også tetthet.
+- Pekte oppskriftslinjene fra de tomme utkastene over på de hentede `ing-mvt-*`-varene
+  (coleslaw: majones + eplecidereddik; pico de gallo: chilisaus; pannekaker: bakepulver) og slettet de
+  fire tomme utkastene. Ingredienssidene er ikke lenger tomme, og coleslaw-dressingen får nå masse.
+- **Gjenstår (kode-rotårsak, neste commit):** ikke straffe «saus/pulver» når søkeordet ER varen, og
+  håndtere stavevarianter. Flervariant-tilfellet (majones) → admin velger variant i køen (fase 3).
+
+### Kategorier (tilbakemelding #3)
+
+- La til to nye kategorier i domeneskjemaet (`IngredientCategory`): **«Tørrvarer og bakevarer»**
+  (`tørrvarer_bakevarer`) og **«Sauser, pastaer, smakstilsetninger og væsker»**
+  (`sauser_smakstilsetninger`). Ingen DB-migrasjon: `category` er fri tekst i Postgres; Zod-enumet er
+  kontrakten.
+- Rettet feilplasserte varer (lå under «Annet»): avokado/jalapeño → grønnsak; koriander/persille →
+  krydder og urter; sitronsaft → frukt; sukker/natron/bakepulver/mel (hvetemel) → tørrvarer og
+  bakevarer; chilisaus/eplecidereddik/majones/miso/vann → sauser/væsker. Rotårsak: `inferCategory`
+  utleder kategori fra Matvaretabellens hovedmatvaregruppe, og gruppe 06 (grønt/frukt/belg blandet),
+  12 (krydder) og 16 (sukkervarer) faller bevisst til «annet» – disse krever manuelt/admin-valg.

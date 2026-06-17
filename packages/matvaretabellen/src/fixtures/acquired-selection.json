@@ -36,24 +36,24 @@
     "ingredientId": "ing-mvt-avokado",
     "slug": "avokado",
     "canonicalName": "Avokado",
-    "category": "annet",
-    "rationale": "Auto-hentet fra Matvaretabellen («Avokado, rå», matvarekode 06.524). Kategori utledet av matvaregruppe – mapping bør reviewes."
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Avokado, rå», matvarekode 06.524). Kategori satt til grønnsak ved review (matvaregruppe 06 gir «annet» automatisk)."
   },
   {
     "foodId": "06.125",
     "ingredientId": "ing-mvt-jalape-o",
     "slug": "jalape-o",
     "canonicalName": "Jalapeño",
-    "category": "annet",
-    "rationale": "Auto-hentet fra Matvaretabellen («Jalapeño, rå», matvarekode 06.125). Kategori utledet av matvaregruppe – mapping bør reviewes."
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Jalapeño, rå», matvarekode 06.125). Kategori satt til grønnsak ved review (matvaregruppe 06 gir «annet» automatisk)."
   },
   {
     "foodId": "06.121",
     "ingredientId": "ing-mvt-koriander",
     "slug": "koriander",
     "canonicalName": "Koriander",
-    "category": "annet",
-    "rationale": "Auto-hentet fra Matvaretabellen («Koriander, rå», matvarekode 06.121). Kategori utledet av matvaregruppe – mapping bør reviewes."
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Koriander, rå», matvarekode 06.121). Kategori satt til krydder_urter ved review (fersk urt; matvaregruppe 06 gir «annet» automatisk)."
   },
   {
     "foodId": "06.525",
@@ -68,8 +68,8 @@
     "ingredientId": "ing-mvt-natron",
     "slug": "natron",
     "canonicalName": "Natron",
-    "category": "annet",
-    "rationale": "Auto-hentet fra Matvaretabellen («Natron», matvarekode 10.133). Kategori utledet av matvaregruppe – mapping bør reviewes."
+    "category": "tørrvarer_bakevarer",
+    "rationale": "Auto-hentet fra Matvaretabellen («Natron», matvarekode 10.133). Kategori satt til tørrvarer_bakevarer ved review (hevemiddel/bakevare)."
   },
   {
     "foodId": "02.001",
@@ -84,8 +84,8 @@
     "ingredientId": "ing-mvt-sukker",
     "slug": "sukker",
     "canonicalName": "Sukker",
-    "category": "annet",
-    "rationale": "Auto-hentet fra Matvaretabellen («Sukker, hvitt», matvarekode 09.002). Kategori valgt manuelt – mapping bør reviewes."
+    "category": "tørrvarer_bakevarer",
+    "rationale": "Auto-hentet fra Matvaretabellen («Sukker, hvitt», matvarekode 09.002). Kategori satt til tørrvarer_bakevarer ved review."
   },
   {
     "foodId": "06.754",
@@ -124,16 +124,16 @@
     "ingredientId": "ing-mvt-sitronsaft",
     "slug": "sitronsaft",
     "canonicalName": "Sitronsaft",
-    "category": "annet",
-    "rationale": "Auto-hentet fra Matvaretabellen («Sitronsaft, flaske», matvarekode 06.729). Kategori utledet av matvaregruppe – mapping bør reviewes."
+    "category": "frukt",
+    "rationale": "Auto-hentet fra Matvaretabellen («Sitronsaft, flaske», matvarekode 06.729). Kategori satt til frukt ved review (sitrusjuice; matvaregruppe 06 gir «annet» automatisk)."
   },
   {
     "foodId": "06.050",
     "ingredientId": "ing-mvt-persille",
     "slug": "persille",
     "canonicalName": "Persille",
-    "category": "annet",
-    "rationale": "Auto-hentet fra Matvaretabellen («Persille, norsk, rå», matvarekode 06.050). Kategori utledet av matvaregruppe – mapping bør reviewes."
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Persille, norsk, rå», matvarekode 06.050). Kategori satt til krydder_urter ved review (fersk urt; matvaregruppe 06 gir «annet» automatisk)."
   },
   {
     "foodId": "05.233",
@@ -142,5 +142,37 @@
     "canonicalName": "Bulgurgryn",
     "category": "korn",
     "rationale": "Auto-hentet fra Matvaretabellen («Bulgurgryn, tørr», matvarekode 05.233). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "08.009",
+    "ingredientId": "ing-mvt-majones",
+    "slug": "majones",
+    "canonicalName": "Majones",
+    "category": "sauser_smakstilsetninger",
+    "rationale": "Auto-hentet fra Matvaretabellen («Majones, ekte», matvarekode 08.009). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "10.178",
+    "ingredientId": "ing-mvt-eplecidereddik",
+    "slug": "eplecidereddik",
+    "canonicalName": "Eplecidereddik",
+    "category": "sauser_smakstilsetninger",
+    "rationale": "Auto-hentet fra Matvaretabellen («Eplecidereddik», matvarekode 10.178). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "10.177",
+    "ingredientId": "ing-mvt-chilisaus",
+    "slug": "chilisaus",
+    "canonicalName": "Chilisaus",
+    "category": "sauser_smakstilsetninger",
+    "rationale": "Auto-hentet fra Matvaretabellen («Chilisaus, søt», matvarekode 10.177). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "12.018",
+    "ingredientId": "ing-mvt-bakepulver",
+    "slug": "bakepulver",
+    "canonicalName": "Bakepulver",
+    "category": "tørrvarer_bakevarer",
+    "rationale": "Auto-hentet fra Matvaretabellen («Bakepulver», matvarekode 12.018). Kategori valgt manuelt – mapping bør reviewes."
   }
 ]

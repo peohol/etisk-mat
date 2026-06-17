@@ -17,7 +17,7 @@
           "optional": false
         },
         {
-          "ingredientId": "ing-bakepulver",
+          "ingredientId": "ing-mvt-bakepulver",
           "displayQuantity": 1.5,
           "displayUnit": "ts",
           "canonicalQuantity": 7.5,
@@ -1146,7 +1146,7 @@
       "totalTimeMinutes": 30,
       "ingredients": [
         {
-          "ingredientId": "ing-majones",
+          "ingredientId": "ing-mvt-majones",
           "displayQuantity": 4,
           "displayUnit": "ss",
           "canonicalQuantity": 60,
@@ -1155,7 +1155,7 @@
           "optional": false
         },
         {
-          "ingredientId": "ing-eplesidereddik",
+          "ingredientId": "ing-mvt-eplecidereddik",
           "displayQuantity": 75,
           "displayUnit": "ml",
           "canonicalQuantity": 75,
@@ -4077,7 +4077,7 @@
           "form": "finhakket"
         },
         {
-          "ingredientId": "ing-chilisaus",
+          "ingredientId": "ing-mvt-chilisaus",
           "unspecifiedQuantity": true,
           "note": "etter behov",
           "optional": true
@@ -5863,39 +5863,6 @@
   ],
   "ingredientDrafts": [
     {
-      "id": "ing-bakepulver",
-      "canonicalName": "bakepulver",
-      "slug": "bakepulver",
-      "category": "annet",
-      "evidenceIds": [],
-      "status": "draft",
-      "isExampleData": false,
-      "createdAt": "2026-06-17T09:14:21.736Z",
-      "updatedAt": "2026-06-17T09:14:21.736Z"
-    },
-    {
-      "id": "ing-chilisaus",
-      "canonicalName": "chilisaus",
-      "slug": "chilisaus",
-      "category": "annet",
-      "evidenceIds": [],
-      "status": "draft",
-      "isExampleData": false,
-      "createdAt": "2026-06-17T08:46:13.363Z",
-      "updatedAt": "2026-06-17T08:46:13.363Z"
-    },
-    {
-      "id": "ing-eplesidereddik",
-      "canonicalName": "eplesidereddik",
-      "slug": "eplesidereddik",
-      "category": "annet",
-      "evidenceIds": [],
-      "status": "draft",
-      "isExampleData": false,
-      "createdAt": "2026-06-17T08:57:18.631Z",
-      "updatedAt": "2026-06-17T08:57:18.631Z"
-    },
-    {
       "id": "ing-gronn-paprika",
       "canonicalName": "grønn paprika",
       "slug": "gronn-paprika",
@@ -5951,17 +5918,6 @@
       "updatedAt": "2026-06-17T08:28:00.047Z"
     },
     {
-      "id": "ing-majones",
-      "canonicalName": "majones",
-      "slug": "majones",
-      "category": "fett_olje",
-      "evidenceIds": [],
-      "status": "draft",
-      "isExampleData": false,
-      "createdAt": "2026-06-17T08:57:18.631Z",
-      "updatedAt": "2026-06-17T08:57:18.631Z"
-    },
-    {
       "id": "ing-oliven",
       "canonicalName": "oliven",
       "slug": "oliven",
@@ -5976,7 +5932,7 @@
       "id": "ing-pico-de-gallo",
       "canonicalName": "pico de gallo",
       "slug": "pico-de-gallo",
-      "category": "annet",
+      "category": "sauser_smakstilsetninger",
       "evidenceIds": [],
       "status": "draft",
       "isExampleData": false,
@@ -6009,7 +5965,7 @@
       "id": "ing-vann",
       "canonicalName": "Vann",
       "slug": "vann",
-      "category": "annet",
+      "category": "sauser_smakstilsetninger",
       "evidenceIds": [],
       "status": "draft",
       "isExampleData": false,

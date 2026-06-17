@@ -80,7 +80,7 @@
         "form": "finhakket"
       },
       {
-        "ingredientId": "ing-chilisaus",
+        "ingredientId": "ing-mvt-chilisaus",
         "unspecifiedQuantity": true,
         "note": "etter behov",
         "optional": true

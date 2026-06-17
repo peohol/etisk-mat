@@ -16,7 +16,7 @@
         "optional": false
       },
       {
-        "ingredientId": "ing-bakepulver",
+        "ingredientId": "ing-mvt-bakepulver",
         "displayQuantity": 1.5,
         "displayUnit": "ts",
         "canonicalQuantity": 7.5,

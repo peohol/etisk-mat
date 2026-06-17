@@ -177,8 +177,9 @@ export const INGREDIENT_SELECTION: readonly IngredientSelection[] = [
     ingredientId: "ing-mvt-hvetemel",
     slug: "hvetemel",
     canonicalName: "Hvetemel",
-    category: "korn",
-    rationale: "Siktet hvetemel (basisvare); valgt framfor sammalt og økologisk.",
+    category: "tørrvarer_bakevarer",
+    rationale:
+      "Siktet hvetemel (basisvare); valgt framfor sammalt og økologisk. Kategori «Tørrvarer og bakevarer» (mel hører hjemme her, ikke i «Korn»).",
   },
   {
     foodId: "01.291",
@@ -235,8 +236,9 @@ export const INGREDIENT_SELECTION: readonly IngredientSelection[] = [
     ingredientId: "ing-mvt-miso",
     slug: "miso",
     canonicalName: "Miso",
-    category: "annet",
-    rationale: "Fermentert soyabønnepasta (miso); bearbeidet soyaprodukt uten egen kategori → «annet».",
+    category: "sauser_smakstilsetninger",
+    rationale:
+      "Fermentert soyabønnepasta (miso); smakstilsetning/pasta → «Sauser, pastaer, smakstilsetninger og væsker».",
   },
 ];
 
