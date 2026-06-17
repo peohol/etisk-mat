@@ -1,95 +1,81 @@
 import Link from "next/link";
-import { BandLegend, Icon } from "@etisk-mat/ui";
-import type { IconName } from "@etisk-mat/ui";
+import { Icon } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import { recipeCardMeta } from "@/lib/recipe-data";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import { liveRatingsBySlug } from "@/lib/ratings/card-ratings";
+import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
 
-// Hent ekte brukervurderinger til kortene, men behold statisk forside med jevnlig ISR-oppdatering.
-// Godkjente oppskrifter vises også (publishedRecipeViews); admin-handlingen revaliderer «/».
-export const revalidate = 300;
-
-const READING: { icon: IconName; t: string; d: string }[] = [
-  {
-    icon: "check",
-    t: "Nivå, ikke fasit",
-    d: "God / Middels / Lav — ikke et tall som ser mer presist ut enn det er.",
-  },
-  {
-    icon: "info",
-    t: "Sikkerhet vises alltid",
-    d: "En måler forteller hvor godt belagt vurderingen er.",
-  },
-  {
-    icon: "missing",
-    t: "Vi skjuler ikke hull",
-    d: "Mangler data, sier vi ifra — i stedet for å gjette.",
-  },
-];
+// Auth leser cookies, så siden kan ikke prerendres statisk.
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   // Synlige oppskrifter = publiserte + admin-godkjente (ADR 0082) minus skjulte/slettede (ADR 0085).
-  const featured = (await loadVisibleRecipeViews()).slice(0, 3);
-  const ratingsBySlug = await liveRatingsBySlug();
+  const [featured, ratingsBySlug, user] = await Promise.all([
+    loadVisibleRecipeViews().then((r) => r.slice(0, 3)),
+    liveRatingsBySlug(),
+    isSupabaseAuthConfigured() ? getAuthenticatedUser() : Promise.resolve(null),
+  ]);
   return (
     <div className="emd-page">
-      <section className="emd-hero">
-        <div>
-          <span className="em-eyebrow">Kildebelagt oppskriftsplattform</span>
-          <h1 className="emd-hero__title" style={{ marginTop: 12 }}>
-            Sunn, god og etisk mat — uten synsing.
-          </h1>
-          <p className="emd-hero__lede">
-            Finn, lag og forstå mat du kan stå inne for. Vi viser helse, miljø, pris og etikk —
-            og er åpne om hva vi vet, hva vi anslår, og hva vi ennå ikke kan svare på.
-          </p>
-          <div className="emd-hero__cta">
-            <Link href="/oppskrifter" className="em-btn em-btn--primary">
-              <Icon name="list" size={16} /> Utforsk oppskrifter
-            </Link>
-            <Link href="/metode" className="em-btn em-btn--ghost">
-              Slik vurderer vi
-            </Link>
-          </div>
-        </div>
-
-        <div
-          className="em-card em-card--pad"
-          style={{ background: "var(--em-surface-2)", display: "flex", flexDirection: "column", gap: 14 }}
-        >
-          <h3 className="em-display" style={{ fontSize: 17 }}>
-            Slik leser du en vurdering
-          </h3>
-          {READING.map((row) => (
-            <div key={row.t} style={{ display: "flex", gap: 11 }}>
-              <span
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 8,
-                  flexShrink: 0,
-                  background: "var(--em-surface-sunken)",
-                  color: "var(--em-ink-2)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Icon name={row.icon} size={16} />
-              </span>
-              <div>
-                <div style={{ fontWeight: 600, fontSize: 14 }}>{row.t}</div>
-                <div className="em-muted" style={{ fontSize: 12.5, lineHeight: 1.45 }}>
-                  {row.d}
-                </div>
-              </div>
+      <section className="emd-hero emd-hero--single" style={{ display: "block" }}>
+        <h1 className="emd-hero__title">Sunn, god og etisk mat</h1>
+        <p className="emd-hero__lede" style={{ maxWidth: 640 }}>
+          Helse, miljø, dyrevelferd — i en hektisk hverdag kan det være vanskelig å velge riktig
+          mat. Vi hjelper deg med å oppdage, planlegge og tilberede mat som er bra for deg og
+          planeten — og som du har råd til.
+        </p>
+        <h2 className="em-display" style={{ fontSize: 20, marginTop: 36, marginBottom: 18 }}>
+          Hva gjør Etisk mat spesiell?
+        </h2>
+        <div className="emd-cards">
+          {[
+            {
+              title: "Datadrevet skåring",
+              text: "Hver oppskrift skåres på helse, miljø, dyrevelferd og etikk. Vi bruker kun pålitelige kilder.",
+            },
+            {
+              title: "Vi anslår hva maten vil koste",
+              text: "Vi henter regelmessig inn norske matvarepriser for å gi deg oppdaterte prisestimater for hver oppskrift.",
+            },
+            {
+              title: "Få mest mulig etikk per krone",
+              text: "Filtrer og sorter oppskrifter etter sunnhet, miljøvennlighet, dyrevelferd, etikk og pris.",
+            },
+            {
+              title: "Hva kan jeg lage?",
+              text: "Vi finner ut hvilke oppskrifter du er nærmest å kunne lage med de matvarene du har. Hvis du mangler noe viktig, lager vi en handleliste for deg.",
+            },
+            {
+              title: "Utstyrslister",
+              text: "Våre oppskrifter lister ikke bare opp hvilke ingredienser, men også hvilket utstyr du trenger for å lage maten.",
+            },
+            {
+              title: "Veiledet matlaging",
+              text: "Vi tar deg gjennom matlagingen live, steg for steg, mens du lager maten i ditt tempo. Ryddig, enkelt og stressfritt.",
+            },
+          ].map((card) => (
+            <div key={card.title} className="em-card em-card--pad">
+              <h3 className="em-cardtitle" style={{ marginBottom: 8 }}>
+                {card.title}
+              </h3>
+              <p className="em-muted" style={{ fontSize: 14, lineHeight: 1.5 }}>
+                {card.text}
+              </p>
             </div>
           ))}
-          <div style={{ borderTop: "1px solid var(--em-line)", paddingTop: 12 }}>
-            <BandLegend compact />
-          </div>
         </div>
+
+        <hr style={{ margin: "28px 0", borderColor: "var(--em-line)" }} />
+
+        {!user && (
+          <p style={{ fontSize: 15 }}>
+            <Link href="/konto" className="em-link">
+              Logg inn eller registrer deg nå
+            </Link>{" "}
+            for å få tilgang til alle funksjonene.
+          </p>
+        )}
       </section>
 
       <section style={{ marginBottom: 44 }}>
