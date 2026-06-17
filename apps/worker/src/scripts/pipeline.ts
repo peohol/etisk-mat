@@ -4,7 +4,11 @@ import { handleStart, handleStatus, handleSubmit, type SubmitStep } from "../pip
 import { handleCrawl } from "../pipeline/crawlCli";
 import { handleOrchestrate } from "../pipeline/orchestrateCli";
 import { handleApplyReviews } from "../pipeline/applyReviewsCli";
-import { handleApplyRecipeReviews } from "../pipeline/applyRecipeReviewsCli";
+import {
+  buildLocalRecipeReviewDecisions,
+  handleApplyRecipeReviews,
+  staticDecisionsPort,
+} from "../pipeline/applyRecipeReviewsCli";
 import { handleReassess } from "../pipeline/reassessCli";
 import { handleAcquireGaps } from "../pipeline/acquireGapsCli";
 import { handleFillIn } from "../pipeline/fillInCli";
@@ -18,7 +22,8 @@ import { handleFillIn } from "../pipeline/fillInCli";
  *   pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score|explain|equip|review>
  *   pnpm pipeline acquire-gaps --candidate <id> [--dry-run]   (auto-innhent nye ingredienser før kanonisering, ADR 0076)
  *   pnpm pipeline apply-reviews [--dry-run]   (realiser admins ingrediens-review-beslutninger fra Supabase)
- *   pnpm pipeline apply-recipe-reviews [--dry-run]   (publiser/forkast oppskrifter admin har vurdert, ADR 0082)
+ *   pnpm pipeline apply-recipe-reviews [--approve <id[,id]>] [--reject <id[,id]>] [--note <tekst>] [--dry-run]
+ *       (publiser/forkast oppskrifter admin har vurdert; --approve/--reject = lokal beslutning uten Supabase, ADR 0082/0097)
  *   pnpm pipeline reassess [--dry-run]        (re-innta publiserte oppskrifter med utdaterte skårer)
  *   pnpm pipeline fill-in [--list | --candidate <id> [--apply]]   (admin fyller masse på tilbakeholdte oppskrifter, ADR 0095)
  *   pnpm pipeline status
@@ -118,8 +123,28 @@ async function main(): Promise<number> {
   }
 
   if (command === "apply-recipe-reviews") {
+    // Lokal beslutningskilde (ADR 0097): admin avgir godkjenn/forkast direkte på CLI-en, uten
+    // Supabase-nøkler. `--approve`/`--reject` tar komma-separerte kandidat-id-er. Uten dem brukes
+    // Supabase-porten som før.
+    const approve = arg("approve");
+    const reject = arg("reject");
+    const splitIds = (value: string | undefined): string[] =>
+      value ? value.split(",").map((s) => s.trim()).filter(Boolean) : [];
+    const useLocal = approve !== undefined || reject !== undefined;
     const result = await handleApplyRecipeReviews(baseDir, {
       dryRun: process.argv.includes("--dry-run"),
+      ...(useLocal
+        ? {
+            decisions: staticDecisionsPort(
+              buildLocalRecipeReviewDecisions({
+                approve: splitIds(approve),
+                reject: splitIds(reject),
+                reviewedBy: arg("reviewed-by"),
+                notes: arg("note"),
+              }),
+            ),
+          }
+        : {}),
     });
     console.log(result.message);
     return result.ok ? 0 : 1;

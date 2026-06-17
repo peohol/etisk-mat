@@ -7,17 +7,18 @@
       "dimension": "health",
       "basis": "per_100g",
       "value": 63.39978500698335,
-      "confidence": 0.22261904761904783,
-      "formulaVersion": "health-recipe@1.0.0",
-      "dataVersion": "health-recipe-profile@1.0.0",
-      "computedAt": "2026-06-13T05:16:58.015Z",
+      "confidence": 0.4047619047619051,
+      "formulaVersion": "health-recipe@1.1.0",
+      "dataVersion": "health-recipe-profile@1.1.0",
+      "computedAt": "2026-06-17T07:20:43.929Z",
       "explanation": {
-        "summary": "Rettens helseskår (health-recipe@1.0.0) fra næringsprofil per 100 g (55 av 100 vektpoeng dekket).",
+        "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
         "factors": [
           {
             "label": "Næringstetthet",
             "contribution": 29.183159926557128,
-            "weight": 0.3,
+            "value": 53.50245986535474,
+            "weight": 0.5454545454545454,
             "evidenceIds": [
               "ev-mvt-06-042-g-fiber",
               "ev-mvt-06-038-g-fiber",
@@ -45,7 +46,8 @@
           {
             "label": "Uheldig belastning",
             "contribution": 34.21662508042622,
-            "weight": 0.25,
+            "value": 75.27657517693768,
+            "weight": 0.45454545454545453,
             "evidenceIds": [
               "ev-mvt-06-042-g-salt",
               "ev-mvt-06-038-g-salt",
@@ -79,27 +81,6 @@
               "ev-mvt-12-022-g-saturated-fat"
             ],
             "note": "Delskår 75.3/100 (rettens profil per 100 g: base 100; salt 0.5783877093043328 g → −11.6 (tak 50); sukker 3.968876229932678 g → −7.9 (tak 30); mettet fett 1.7393060590367688 g → −5.2 (tak 30)); re-normalisert andel 45 %"
-          },
-          {
-            "label": "Matrise og prosessering",
-            "contribution": 0,
-            "weight": 0.15,
-            "evidenceIds": [],
-            "note": "Ikke tilgjengelig: Krever prosesseringsbevis – ikke tilgjengelig ennå."
-          },
-          {
-            "label": "Biotilgjengelighet og interaksjoner",
-            "contribution": 0,
-            "weight": 0.1,
-            "evidenceIds": [],
-            "note": "Ikke tilgjengelig: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå."
-          },
-          {
-            "label": "Utfallsdata for matgruppen",
-            "contribution": 0,
-            "weight": 0.2,
-            "evidenceIds": [],
-            "note": "Ikke tilgjengelig: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå."
           }
         ],
         "evidenceIds": [
@@ -158,10 +139,197 @@
           "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
           "Ufullstendig masse: 10 av 21 linjer fikk masse; uløste linjer inngår ikke.",
-          "Matrise og prosessering: Krever prosesseringsbevis – ikke tilgjengelig ennå.",
-          "Biotilgjengelighet og interaksjoner: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå.",
-          "Utfallsdata for matgruppen: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå.",
-          "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-lasagne-etisk-mat",
+      "dimension": "environment",
+      "basis": "per_100g",
+      "value": 64.00594214756843,
+      "confidence": 0.6977633103992501,
+      "formulaVersion": "environment-recipe@1.1.0",
+      "dataVersion": "environment-recipe-intensity@1.1.0",
+      "computedAt": "2026-06-17T07:20:43.929Z",
+      "explanation": {
+        "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Klimagassutslipp",
+            "contribution": 17.471871079982993,
+            "value": 62.89873588793877,
+            "weight": 0.2777777777777778,
+            "evidenceIds": [
+              "ev-pn-co2e-ing-mvt-lok",
+              "ev-pn-co2e-ing-mvt-hvitlok",
+              "ev-pn-co2e-ing-mvt-gulrot",
+              "ev-pn-co2e-ing-mvt-hermetiske-tomater",
+              "ev-pn-co2e-ing-mvt-tomatpure",
+              "ev-pn-co2e-ing-mvt-hvetemel",
+              "ev-pn-co2e-ing-mvt-melk",
+              "ev-pn-co2e-ing-mvt-parmesan"
+            ],
+            "note": "Delskår 62.9/100 (rettens massevektede intensitet: 2.617676 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+          },
+          {
+            "label": "Arealbeslag",
+            "contribution": 9.150055176278453,
+            "value": 54.900331057670726,
+            "weight": 0.16666666666666666,
+            "evidenceIds": [
+              "ev-pn-land-ing-mvt-lok",
+              "ev-pn-land-ing-mvt-hvitlok",
+              "ev-pn-land-ing-mvt-gulrot",
+              "ev-pn-land-ing-mvt-hermetiske-tomater",
+              "ev-pn-land-ing-mvt-tomatpure",
+              "ev-pn-land-ing-mvt-hvetemel",
+              "ev-pn-land-ing-mvt-melk",
+              "ev-pn-land-ing-mvt-parmesan"
+            ],
+            "note": "Delskår 54.9/100 (rettens massevektede intensitet: 6.055407 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+          },
+          {
+            "label": "Pesticid- og økotoksisk belastning",
+            "contribution": 8.975062268143356,
+            "value": 80.77556041329021,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-agb-ecotox-ing-mvt-lok",
+              "ev-agb-ecotox-ing-mvt-hvitlok",
+              "ev-agb-ecotox-ing-mvt-gulrot",
+              "ev-agb-ecotox-ing-mvt-hermetiske-tomater",
+              "ev-agb-ecotox-ing-mvt-tomatpure",
+              "ev-agb-ecotox-ing-mvt-hvetemel",
+              "ev-agb-ecotox-ing-mvt-melk",
+              "ev-agb-ecotox-ing-mvt-parmesan"
+            ],
+            "note": "Delskår 80.8/100 (rettens massevektede intensitet: 12.998304 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Vannbruk",
+            "contribution": 4.0568212565154145,
+            "value": 36.51139130863873,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-watersc-ing-mvt-lok",
+              "ev-pn-watersc-ing-mvt-hvitlok",
+              "ev-pn-watersc-ing-mvt-gulrot",
+              "ev-pn-watersc-ing-mvt-hermetiske-tomater",
+              "ev-pn-watersc-ing-mvt-tomatpure",
+              "ev-pn-watersc-ing-mvt-hvetemel",
+              "ev-pn-watersc-ing-mvt-melk",
+              "ev-pn-watersc-ing-mvt-parmesan"
+            ],
+            "note": "Delskår 36.5/100 (rettens massevektede intensitet: 14649.428238 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Biodiversitet og avskoging",
+            "contribution": 15.303842453515541,
+            "value": 68.86729104081994,
+            "weight": 0.2222222222222222,
+            "evidenceIds": [
+              "ev-deduce-bio-ing-mvt-lok",
+              "ev-deduce-bio-ing-mvt-hvitlok",
+              "ev-deduce-bio-ing-mvt-gulrot",
+              "ev-deduce-bio-ing-mvt-hermetiske-tomater",
+              "ev-deduce-bio-ing-mvt-tomatpure",
+              "ev-deduce-bio-ing-mvt-hvetemel",
+              "ev-deduce-bio-ing-mvt-melk",
+              "ev-deduce-bio-ing-mvt-parmesan"
+            ],
+            "note": "Delskår 68.9/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 68.9/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+          },
+          {
+            "label": "Eutrofiering og forsuring",
+            "contribution": 9.048289913132677,
+            "value": 81.4346092181941,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-so2e-ing-mvt-lok",
+              "ev-pn-so2e-ing-mvt-hvitlok",
+              "ev-pn-so2e-ing-mvt-gulrot",
+              "ev-pn-so2e-ing-mvt-hermetiske-tomater",
+              "ev-pn-so2e-ing-mvt-tomatpure",
+              "ev-pn-so2e-ing-mvt-hvetemel",
+              "ev-pn-so2e-ing-mvt-melk",
+              "ev-pn-so2e-ing-mvt-parmesan",
+              "ev-pn-po4e-ing-mvt-lok",
+              "ev-pn-po4e-ing-mvt-hvitlok",
+              "ev-pn-po4e-ing-mvt-gulrot",
+              "ev-pn-po4e-ing-mvt-hermetiske-tomater",
+              "ev-pn-po4e-ing-mvt-tomatpure",
+              "ev-pn-po4e-ing-mvt-hvetemel",
+              "ev-pn-po4e-ing-mvt-melk",
+              "ev-pn-po4e-ing-mvt-parmesan"
+            ],
+            "note": "Delskår 81.4/100 (rettens massevektede intensitet: snitt av 18.266416 g SO2e/kg → 100 − 15·log2(1 + v/10) og 9.674084 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-pn-co2e-ing-mvt-lok",
+          "ev-pn-co2e-ing-mvt-hvitlok",
+          "ev-pn-co2e-ing-mvt-gulrot",
+          "ev-pn-co2e-ing-mvt-hermetiske-tomater",
+          "ev-pn-co2e-ing-mvt-tomatpure",
+          "ev-pn-co2e-ing-mvt-hvetemel",
+          "ev-pn-co2e-ing-mvt-melk",
+          "ev-pn-co2e-ing-mvt-parmesan",
+          "ev-pn-land-ing-mvt-lok",
+          "ev-pn-land-ing-mvt-hvitlok",
+          "ev-pn-land-ing-mvt-gulrot",
+          "ev-pn-land-ing-mvt-hermetiske-tomater",
+          "ev-pn-land-ing-mvt-tomatpure",
+          "ev-pn-land-ing-mvt-hvetemel",
+          "ev-pn-land-ing-mvt-melk",
+          "ev-pn-land-ing-mvt-parmesan",
+          "ev-agb-ecotox-ing-mvt-lok",
+          "ev-agb-ecotox-ing-mvt-hvitlok",
+          "ev-agb-ecotox-ing-mvt-gulrot",
+          "ev-agb-ecotox-ing-mvt-hermetiske-tomater",
+          "ev-agb-ecotox-ing-mvt-tomatpure",
+          "ev-agb-ecotox-ing-mvt-hvetemel",
+          "ev-agb-ecotox-ing-mvt-melk",
+          "ev-agb-ecotox-ing-mvt-parmesan",
+          "ev-pn-watersc-ing-mvt-lok",
+          "ev-pn-watersc-ing-mvt-hvitlok",
+          "ev-pn-watersc-ing-mvt-gulrot",
+          "ev-pn-watersc-ing-mvt-hermetiske-tomater",
+          "ev-pn-watersc-ing-mvt-tomatpure",
+          "ev-pn-watersc-ing-mvt-hvetemel",
+          "ev-pn-watersc-ing-mvt-melk",
+          "ev-pn-watersc-ing-mvt-parmesan",
+          "ev-deduce-bio-ing-mvt-lok",
+          "ev-deduce-bio-ing-mvt-hvitlok",
+          "ev-deduce-bio-ing-mvt-gulrot",
+          "ev-deduce-bio-ing-mvt-hermetiske-tomater",
+          "ev-deduce-bio-ing-mvt-tomatpure",
+          "ev-deduce-bio-ing-mvt-hvetemel",
+          "ev-deduce-bio-ing-mvt-melk",
+          "ev-deduce-bio-ing-mvt-parmesan",
+          "ev-pn-so2e-ing-mvt-lok",
+          "ev-pn-so2e-ing-mvt-hvitlok",
+          "ev-pn-so2e-ing-mvt-gulrot",
+          "ev-pn-so2e-ing-mvt-hermetiske-tomater",
+          "ev-pn-so2e-ing-mvt-tomatpure",
+          "ev-pn-so2e-ing-mvt-hvetemel",
+          "ev-pn-so2e-ing-mvt-melk",
+          "ev-pn-so2e-ing-mvt-parmesan",
+          "ev-pn-po4e-ing-mvt-lok",
+          "ev-pn-po4e-ing-mvt-hvitlok",
+          "ev-pn-po4e-ing-mvt-gulrot",
+          "ev-pn-po4e-ing-mvt-hermetiske-tomater",
+          "ev-pn-po4e-ing-mvt-tomatpure",
+          "ev-pn-po4e-ing-mvt-hvetemel",
+          "ev-pn-po4e-ing-mvt-melk",
+          "ev-pn-po4e-ing-mvt-parmesan"
+        ],
+        "caveats": [
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 10 av 21 linjer fikk masse; uløste linjer inngår ikke.",
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
         ]
       },
       "isExampleData": false
@@ -171,39 +339,112 @@
       "subjectId": "recipe-lasagne-etisk-mat",
       "dimension": "welfare",
       "basis": "unspecified",
-      "value": 1,
-      "confidence": 0,
+      "value": 55.87442922374429,
+      "confidence": 0.13633398564905413,
       "formulaVersion": "welfare-recipe@1.0.0",
       "dataVersion": "welfare-recipe-massweighted@1.0.0",
-      "computedAt": "2026-06-13T05:16:58.015Z",
+      "computedAt": "2026-06-17T07:20:43.929Z",
       "explanation": {
         "summary": "Rettens dyrevelferd (welfare-recipe@1.0.0): massevektet over 3 animalske ingredienser.",
         "factors": [
           {
             "label": "Smør",
-            "contribution": 0.0410958904109589,
+            "contribution": 2.404109589041096,
+            "value": 58.5,
             "weight": 0.0411,
-            "evidenceIds": [],
-            "note": "welfare@1.0.0 1.0/100 × masseandel 4 % (confidence 0.00)"
+            "evidenceIds": [
+              "ev-animalia-cattle-ing-mvt-smor-wq_feeding",
+              "ev-animalia-cattle-ing-mvt-smor-wq_environment",
+              "ev-animalia-cattle-ing-mvt-smor-wq_health",
+              "ev-animalia-cattle-ing-mvt-smor-wq_behaviour",
+              "ev-animalia-cattle-ing-mvt-smor-wq_slaughter"
+            ],
+            "note": "welfare@1.0.0 58.5/100 × masseandel 4 % (confidence 0.30)"
           },
           {
             "label": "Melk",
-            "contribution": 0.91324200913242,
+            "contribution": 53.42465753424657,
+            "value": 58.5,
             "weight": 0.9132,
-            "evidenceIds": [],
-            "note": "welfare@1.0.0 1.0/100 × masseandel 91 % (confidence 0.00)"
+            "evidenceIds": [
+              "ev-animalia-cattle-ing-mvt-melk-wq_feeding",
+              "ev-animalia-cattle-ing-mvt-melk-wq_environment",
+              "ev-animalia-cattle-ing-mvt-melk-wq_health",
+              "ev-animalia-cattle-ing-mvt-melk-wq_behaviour",
+              "ev-animalia-cattle-ing-mvt-melk-wq_slaughter"
+            ],
+            "note": "welfare@1.0.0 58.5/100 × masseandel 91 % (confidence 0.30)"
           },
           {
             "label": "Parmesan",
             "contribution": 0.045662100456621,
+            "value": 1,
             "weight": 0.0457,
             "evidenceIds": [],
             "note": "welfare@1.0.0 1.0/100 × masseandel 5 % (confidence 0.00)"
           }
         ],
-        "evidenceIds": [],
+        "evidenceIds": [
+          "ev-animalia-cattle-ing-mvt-smor-wq_feeding",
+          "ev-animalia-cattle-ing-mvt-smor-wq_environment",
+          "ev-animalia-cattle-ing-mvt-smor-wq_health",
+          "ev-animalia-cattle-ing-mvt-smor-wq_behaviour",
+          "ev-animalia-cattle-ing-mvt-smor-wq_slaughter",
+          "ev-animalia-cattle-ing-mvt-melk-wq_feeding",
+          "ev-animalia-cattle-ing-mvt-melk-wq_environment",
+          "ev-animalia-cattle-ing-mvt-melk-wq_health",
+          "ev-animalia-cattle-ing-mvt-melk-wq_behaviour",
+          "ev-animalia-cattle-ing-mvt-melk-wq_slaughter"
+        ],
         "caveats": [
           "Massevektet welfare@1.0.0 over rettens animalske ingredienser (intensiv størrelse).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 10 av 21 linjer fikk masse; uløste linjer inngår ikke."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-lasagne-etisk-mat",
+      "dimension": "ethics",
+      "basis": "unspecified",
+      "value": 60.85945004769872,
+      "confidence": 0.3346333187988057,
+      "formulaVersion": "ethics-recipe@1.0.0",
+      "dataVersion": "ethics-recipe-composition@1.0.0",
+      "computedAt": "2026-06-17T07:20:43.929Z",
+      "explanation": {
+        "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+        "factors": [
+          {
+            "label": "Helse (rett)",
+            "contribution": 63.39978500698335,
+            "value": 63.39978500698335,
+            "weight": 0.3,
+            "evidenceIds": [],
+            "note": "63.4/100 (health-recipe@1.1.0)"
+          },
+          {
+            "label": "Miljø (rett)",
+            "contribution": 64.00594214756843,
+            "value": 64.00594214756843,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "64.0/100 (environment-recipe@1.1.0)"
+          },
+          {
+            "label": "Dyrevelferd (rett)",
+            "contribution": 55.87442922374429,
+            "value": 55.87442922374429,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "55.9/100 (welfare-recipe@1.0.0)"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
           "Ufullstendig masse: 10 av 21 linjer fikk masse; uløste linjer inngår ikke."
         ]

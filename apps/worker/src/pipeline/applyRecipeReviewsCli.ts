@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import {
   Recipe,
+  RecipeReviewDecision,
   RejectedCandidate,
   type RecipeCandidate,
-  type RecipeReviewDecision,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import {
@@ -27,8 +27,9 @@ import {
 /**
  * CLI-laget for å REALISERE admins OPPSKRIFTS-review-beslutninger på fil-køen (ADR 0082).
  *
- * Henter beslutningene fra Supabase («fasit»), leser kandidatene/oppskriftene fra fil-køen («innboks»),
- * planlegger deterministisk (planRecipeReviewApplication), og anvender:
+ * Henter beslutningene fra Supabase («fasit») – ELLER lokalt via CLI-flagg (`--approve`/`--reject`,
+ * ADR 0097) når Supabase-nøkler bevisst holdes ute av kjøremiljøet – leser kandidatene/oppskriftene
+ * fra fil-køen («innboks»), planlegger deterministisk (planRecipeReviewApplication), og anvender:
  *   - approved → needs_review → reviewed → published, oppskriften får status `published` + skårene påført.
  *   - rejected → needs_review → rejected, arkivert som RejectedCandidate (manual).
  *
@@ -57,6 +58,55 @@ export interface ApplyRecipeReviewsOptions {
   decisions?: RecipeReviewDecisionsPort;
   /** Klokke (test). Default: systemtid. */
   now?: () => Date;
+}
+
+/**
+ * Bygger validerte review-beslutninger LOKALT (Supabase-fritt fil-håndtrykk, ADR 0097).
+ *
+ * Repo-eier (admin) avgir godkjenn/forkast direkte på CLI-en når Supabase-nøkler ikke skal ligge i
+ * kjøremiljøet. Beslutningen er den samme `RecipeReviewDecision` som Supabase-porten ville levert –
+ * bare oppgitt lokalt. Samme prinsipp som resten av pipelinen, som kjører uten eksterne nøkler.
+ */
+export interface LocalRecipeReviewDecisionInput {
+  approve?: readonly string[];
+  reject?: readonly string[];
+  reviewedBy?: string;
+  notes?: string;
+  now?: () => Date;
+  createId?: () => string;
+}
+
+export function buildLocalRecipeReviewDecisions(
+  input: LocalRecipeReviewDecisionInput,
+): RecipeReviewDecision[] {
+  const now = input.now ?? (() => new Date());
+  const createId = input.createId ?? (() => randomUUID());
+  const ts = now().toISOString();
+  const make = (candidateId: string, decision: "approved" | "rejected"): RecipeReviewDecision =>
+    validateOrThrow(
+      RecipeReviewDecision,
+      {
+        id: createId(),
+        candidateId,
+        decision,
+        reviewedBy: input.reviewedBy ?? "lokal-admin (CLI)",
+        ...(input.notes ? { notes: input.notes } : {}),
+        createdAt: ts,
+        updatedAt: ts,
+      },
+      "RecipeReviewDecision",
+    );
+  return [
+    ...(input.approve ?? []).map((id) => make(id, "approved")),
+    ...(input.reject ?? []).map((id) => make(id, "rejected")),
+  ];
+}
+
+/** Statisk beslutningskilde (lokal/test) – ingen Supabase. */
+export function staticDecisionsPort(
+  decisions: readonly RecipeReviewDecision[],
+): RecipeReviewDecisionsPort {
+  return { list: async () => [...decisions] };
 }
 
 /** Default-port: SupabaseRecipeReviewDecisionRepository (kobles til lat, kun ved bruk). */

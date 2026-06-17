@@ -2,13 +2,13 @@
   "candidateId": "e3f7502e-7586-44b0-bb6f-fc7d8651c468",
   "explanation": {
     "subjectType": "recipe",
-    "shortText": "Helsevurderingen av denne lasagnen er foreløpig et grovt anslag: omtrent 63 av 100, men med lav sikkerhet. Grunnen er at vi bare har næringstall for noen av ingrediensene, og at flere mengder i oppskriften er upresise («masse basilikum», «salt etter behov», antall lasagneplater). Tallet kan derfor endre seg når datagrunnlaget blir mer komplett. Dyrevelferd kan vi ikke vurdere ennå – vi mangler kilder for det.",
-    "technicalText": "Helseskår health-recipe@1.0.0 = 63,4/100, men confidence er bare 22 %. To av fem delskårer er dekket: næringstetthet (fiber/protein) og uheldig belastning (salt/sukker/mettet fett), til sammen 55 av 100 vektpoeng; matrise/prosessering, biotilgjengelighet og matgruppe-utfall mangler bevisgrunnlag og teller ikke. Skåren er massevektet, men bare 10 av 21 ingredienslinjer fikk masse – uspesifiserte mengder og ingredienser uten tetthet (vann, miso, pepper, muskatnøtt) er utelatt, noe som trekker confidence ned. Næringstallene er hentet fra Matvaretabellen (per 100 g rå råvare). Dyrevelferd (welfare-recipe@1.0.0) har confidence 0 %: vi har ingen velferdsbevis for melk/smør/parmesan, så verdien (1/100) er ikke en reell vurdering. Miljø og etikk er ikke beregnet (mangler miljødata).",
+    "shortText": "Lasagne får en helseskår på 63/100, miljøskår 64/100, dyrevelferd 56/100 og en samlet etikkskår på 61/100. Dette er et grovt anslag: bare omtrent halvparten av rettens masse er sikkert beregnet, og datagrunnlaget for kjøtt/meieri er tynt. Tallene må derfor leses som foreløpige.",
+    "technicalText": "Skårene er beregnet med health-recipe@1.1.0, environment-recipe@1.1.0, welfare-recipe@1.0.0 og ethics-recipe@1.0.0 over rettens masse-løste ingredienser. Massedekning er 48 %, så uløste mengder gir et grovt estimat (reflektert i confidence). Helse 63,4 (konfidens 40 %) fra Matvaretabellen; miljø 64,0 (konfidens 70 %) fra Poore & Nemecek/AGRIBALYSE/DeDuCE; dyrevelferd 55,9 (konfidens 14 %) fra Animalia-baserte rubrikker for storfe/meieri – lav konfidens fordi datagrunnlaget er tynt og delvis sjablong; etikk 60,9 (konfidens 33 %) som geometrisk middel av delskårene. Confidence er nå mer representativ etter ADR 0096 (kildeløse delskårer trekker ikke ned), men holdes nede av lav massedekning og tynt velferdsgrunnlag.",
     "caveats": [
-      "Grovt estimat: bare 10 av 21 ingredienslinjer har masse, og 2 av 5 helse-delskårer er dekket.",
-      "Beregnet fra rå råvarer; ferdig tilberedt rett kan avvike.",
-      "Dyrevelferd, miljø og etikk er ikke vurdert (mangler kildedata).",
-      "Tallene er ikke publisert – oppskriften er et utkast til vurdering."
+      "Grovt estimat: kun ~48 % av rettens masse er sikkert beregnet (uspesifiserte/uløste mengder).",
+      "Dyrevelferdsgrunnlaget for kjøtt/meieri er tynt (lav konfidens, delvis sjablong).",
+      "Skårene er beregnet fra rå råvarer; tilberedning kan endre profilen.",
+      "Miljøtallene bygger på internasjonale LCA-snitt; norsk produksjon kan avvike."
     ]
   }
 }
