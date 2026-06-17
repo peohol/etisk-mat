@@ -265,14 +265,19 @@ forbokstav.
   til helseskåren – bevares via ts → ml → masse. De øvrige små gram-saltlinjene ligger i de eldre,
   forhåndskuraterte rettene (ovnsbakte poteter/rotgrønnsaker, rød linsegryte), ikke i Wikibooks-
   importen; de tas i den brede tetthets-utrullingen.
-- **#5 (tetthet på de fleste ingredienser):** 28 av 47 korpus-ingredienser har tetthet i dag (hentes
-  automatisk fra Matvaretabellens porsjonsdata «1 dl = X g» ved innhenting). De som mangler er enten
-  veid i gram (grønnsaker – trenger ikke tetthet for masse) eller ts/ss-målte krydder/sauser (pepper,
-  hvitløkspulver, bakepulver, natron, chilisaus, miso) der Matvaretabellen ikke har porsjonsdata.
-  Å gi disse tetthet krever å koble FAO/INFOODS-tetthetskilden (ADR 0082/0083, 638 rader) inn i
-  korpus-byggingen – en egen, liten utbygging (ikke bare en datafiks). Først da kan ts/ss-målte
-  krydder bidra til skåren og g↔ml-konvertering vises for «de fleste» ingredienser. Planlagt som
-  neste datafiks-steg.
+- **#5 (tetthet på de fleste ingredienser):** koblet FAO/INFOODS-tetthet (ADR 0082/0083) inn i
+  korpus-byggingen (`mapRow`) som FALLBACK når Matvaretabellen mangler porsjonsdata: **bakepulver**
+  (0,9 g/ml) og **hvitløkspulver** (0,32 g/ml) har nå tetthet, så ts-linjer med dem gir masse og
+  g↔ml-konvertering. **Viktig designvalg (lærdom):** bare tetthets-VERDIEN settes på korpus-
+  ingrediensen; FAO-beviset smugles IKKE inn i Matvaretabellen-bunten (kilde-renheten håndheves av
+  tester – et første forsøk som la FAO-bevis i bunten brøt 51 tester). Provenansen re-utledes
+  deterministisk fra navnet i web-laget (`ingredient-mass-provenance`, ADR 0084), via den delte
+  norsk→FAO-aliasen.
+- **Gjenstår (ekte hull – ingen passende godkjent tetthetskilde, ingen gjetting):** pepper (FAO har
+  ikke malt pepper), muskatnøtt, miso, chilisaus. **Natron utelates bevisst:** FAO-verdien (2,2 g/ml)
+  er krystalltetthet, ikke kjøkken-bulktetthet, og ville ~doblet massen av et ts-mål. Disse er
+  kilde-/admin-beslutninger (fase 3): admin velger en passende FAO-rad eller oppgir en bulktetthet med
+  kilde. Grønnsaker uten tetthet veies i gram og trenger den ikke for masse (kun for g↔ml-visning).
 - **Andre runde (samme mønster):** hentet også Oliven (`06.556`), Hvitløkspulver (`06.154`) og Paprika
   (`06.048`, brukt generisk for både rød og grønn – fargen står i linjas `note`). Pekte tabbouleh +
   krydret tomatsuppe over på dem. 7 utkast totalt fylt fra Matvaretabellen og fjernet.
