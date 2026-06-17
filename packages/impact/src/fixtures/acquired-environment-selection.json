@@ -118,5 +118,23 @@
     "product": "Eggs",
     "label": "Egg (Eggs)",
     "rationale": "Egg mappet til P&N «Eggs» (globalt snitt)."
+  },
+  {
+    "ingredientId": "ing-mvt-hodekal",
+    "product": "Brassicas",
+    "label": "Hodekål (Brassicas)",
+    "rationale": "Hvitkål/hodekål mappet til P&N «Brassicas» (kålvekster, globalt snitt)."
+  },
+  {
+    "ingredientId": "ing-mvt-kremflote",
+    "product": "Milk",
+    "label": "Kremfløte (Milk, proxy)",
+    "rationale": "Kremfløte mangler egen P&N-kategori; «Milk» brukt som meieri-proxy. UNDERVURDERER trolig fløtens konsentrerte fotavtrykk – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-loff",
+    "product": "Wheat & Rye (Bread)",
+    "label": "Loff (Wheat & Rye)",
+    "rationale": "Loff/hvetebrød mappet til P&N «Wheat & Rye (Bread)» (korngrunnlag)."
   }
 ]

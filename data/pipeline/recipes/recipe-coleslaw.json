@@ -1,0 +1,303 @@
+{
+  "recipe": {
+    "id": "recipe-coleslaw",
+    "title": "Coleslaw (kålsalat)",
+    "slug": "coleslaw",
+    "description": "Kålsalat av hvitkål og rødløk i majonesdressing.",
+    "servings": 6,
+    "totalTimeMinutes": 30,
+    "ingredients": [
+      {
+        "ingredientId": "ing-majones",
+        "displayQuantity": 4,
+        "displayUnit": "ss",
+        "canonicalQuantity": 60,
+        "canonicalUnit": "ml",
+        "note": "eller 2 dl olivenolje",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-eplesidereddik",
+        "displayQuantity": 75,
+        "displayUnit": "ml",
+        "canonicalQuantity": 75,
+        "canonicalUnit": "ml",
+        "note": "valgfritt, ca. ¼–½ kopp",
+        "optional": true
+      },
+      {
+        "ingredientId": "ing-mvt-hodekal",
+        "displayQuantity": 900,
+        "displayUnit": "g",
+        "canonicalQuantity": 900,
+        "canonicalUnit": "g",
+        "note": "ca. 1 hode",
+        "optional": false,
+        "form": "strimlet"
+      },
+      {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 150,
+        "displayUnit": "g",
+        "canonicalQuantity": 150,
+        "canonicalUnit": "g",
+        "note": "1 middels rødløk",
+        "optional": false,
+        "form": "tynt skåret"
+      }
+    ],
+    "equipment": [
+      "Kniv",
+      "Skjærefjøl",
+      "Stor bolle",
+      "Liten bolle",
+      "Sleiv"
+    ],
+    "preparationSteps": [
+      "Strimle hvitkålen så grovt eller fint du ønsker.",
+      "Skjær rødløken i tynne skiver."
+    ],
+    "cookingSteps": [
+      "Rør eventuelt eplesidereddiken inn i majonesen.",
+      "Bland kål og løk med majonesen i en stor bolle.",
+      "La salaten stå i minst 20 minutter, gjerne et par timer, så smakene setter seg."
+    ],
+    "steps": [
+      "Strimle hvitkålen så grovt eller fint du ønsker, og skjær rødløken i tynne skiver.",
+      "Rør eventuelt eplesidereddiken inn i majonesen.",
+      "Bland kål og løk med majonesen i en stor bolle.",
+      "La salaten stå i minst 20 minutter, gjerne et par timer, så smakene setter seg."
+    ],
+    "source": {
+      "id": "srcmeta-coleslaw",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Coleslaw I",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Coleslaw_I",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2026-06-17T08:55:27.745Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-coleslaw",
+        "dimension": "health",
+        "basis": "per_100g",
+        "value": 71.02597402597402,
+        "confidence": 0.42499999999999993,
+        "formulaVersion": "health-recipe@1.1.0",
+        "dataVersion": "health-recipe-profile@1.1.0",
+        "computedAt": "2026-06-17T08:57:21.195Z",
+        "explanation": {
+          "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Næringstetthet",
+              "contribution": 29.649350649350648,
+              "value": 54.35714285714286,
+              "weight": 0.5454545454545454,
+              "evidenceIds": [
+                "ev-mvt-06-037-g-fiber",
+                "ev-mvt-06-042-g-fiber",
+                "ev-mvt-06-037-g-protein",
+                "ev-mvt-06-042-g-protein"
+              ],
+              "note": "Delskår 54.4/100 (rettens profil per 100 g: base 40; fiber 2.2857142857142856 g → +11.4 (tak 35); protein 1.1714285714285713 g → +2.9 (tak 25)); re-normalisert andel 55 %"
+            },
+            {
+              "label": "Uheldig belastning",
+              "contribution": 41.37662337662337,
+              "value": 91.02857142857142,
+              "weight": 0.45454545454545453,
+              "evidenceIds": [
+                "ev-mvt-06-037-g-salt",
+                "ev-mvt-06-042-g-salt",
+                "ev-mvt-06-037-g-sugar",
+                "ev-mvt-06-042-g-sugar",
+                "ev-mvt-06-037-g-saturated-fat",
+                "ev-mvt-06-042-g-saturated-fat"
+              ],
+              "note": "Delskår 91.0/100 (rettens profil per 100 g: base 100; salt 0 g → −0.0 (tak 50); sukker 4.485714285714286 g → −9.0 (tak 30); mettet fett 0 g → −0.0 (tak 30)); re-normalisert andel 45 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-mvt-06-037-g-fiber",
+            "ev-mvt-06-042-g-fiber",
+            "ev-mvt-06-037-g-protein",
+            "ev-mvt-06-042-g-protein",
+            "ev-mvt-06-037-g-salt",
+            "ev-mvt-06-042-g-salt",
+            "ev-mvt-06-037-g-sugar",
+            "ev-mvt-06-042-g-sugar",
+            "ev-mvt-06-037-g-saturated-fat",
+            "ev-mvt-06-042-g-saturated-fat"
+          ],
+          "caveats": [
+            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ufullstendig masse: 2 av 4 linjer fikk masse; uløste linjer inngår ikke.",
+            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-coleslaw",
+        "dimension": "environment",
+        "basis": "per_100g",
+        "value": 82.89868225492278,
+        "confidence": 0.5357142857142857,
+        "formulaVersion": "environment-recipe@1.1.0",
+        "dataVersion": "environment-recipe-intensity@1.1.0",
+        "computedAt": "2026-06-17T08:57:21.195Z",
+        "explanation": {
+          "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Klimagassutslipp",
+              "contribution": 24.482318901835995,
+              "value": 88.13634804660958,
+              "weight": 0.2777777777777778,
+              "evidenceIds": [
+                "ev-pn-co2e-ing-mvt-hodekal",
+                "ev-pn-co2e-ing-mvt-lok"
+              ],
+              "note": "Delskår 88.1/100 (rettens massevektede intensitet: 0.508571 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            },
+            {
+              "label": "Arealbeslag",
+              "contribution": 15.037772904411742,
+              "value": 90.22663742647046,
+              "weight": 0.16666666666666666,
+              "evidenceIds": [
+                "ev-pn-land-ing-mvt-hodekal",
+                "ev-pn-land-ing-mvt-lok"
+              ],
+              "note": "Delskår 90.2/100 (rettens massevektede intensitet: 0.527143 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            },
+            {
+              "label": "Pesticid- og økotoksisk belastning",
+              "contribution": 9.975521876592088,
+              "value": 89.7796968893288,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-agb-ecotox-ing-mvt-lok"
+              ],
+              "note": "Delskår 89.8/100 (rettens massevektede intensitet: 5.57 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Vannbruk",
+              "contribution": 5.658641444499695,
+              "value": 50.92777300049726,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-watersc-ing-mvt-hodekal",
+                "ev-pn-watersc-ing-mvt-lok"
+              ],
+              "note": "Delskår 50.9/100 (rettens massevektede intensitet: 7380.371429 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Biodiversitet og avskoging",
+              "contribution": 17.77777777777778,
+              "value": 80,
+              "weight": 0.2222222222222222,
+              "evidenceIds": [
+                "ev-deduce-bio-ing-mvt-lok"
+              ],
+              "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            },
+            {
+              "label": "Eutrofiering og forsuring",
+              "contribution": 9.966649349805474,
+              "value": 89.69984414824927,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-so2e-ing-mvt-hodekal",
+                "ev-pn-so2e-ing-mvt-lok",
+                "ev-pn-po4e-ing-mvt-hodekal",
+                "ev-pn-po4e-ing-mvt-lok"
+              ],
+              "note": "Delskår 89.7/100 (rettens massevektede intensitet: snitt av 7.555714 g SO2e/kg → 100 − 15·log2(1 + v/10) og 4.757143 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-pn-co2e-ing-mvt-hodekal",
+            "ev-pn-co2e-ing-mvt-lok",
+            "ev-pn-land-ing-mvt-hodekal",
+            "ev-pn-land-ing-mvt-lok",
+            "ev-agb-ecotox-ing-mvt-lok",
+            "ev-pn-watersc-ing-mvt-hodekal",
+            "ev-pn-watersc-ing-mvt-lok",
+            "ev-deduce-bio-ing-mvt-lok",
+            "ev-pn-so2e-ing-mvt-hodekal",
+            "ev-pn-so2e-ing-mvt-lok",
+            "ev-pn-po4e-ing-mvt-hodekal",
+            "ev-pn-po4e-ing-mvt-lok"
+          ],
+          "caveats": [
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ufullstendig masse: 2 av 4 linjer fikk masse; uløste linjer inngår ikke.",
+            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-coleslaw",
+        "dimension": "ethics",
+        "basis": "unspecified",
+        "value": 76.73304146601788,
+        "confidence": 0.47715675771026383,
+        "formulaVersion": "ethics-recipe@1.0.0",
+        "dataVersion": "ethics-recipe-composition@1.0.0",
+        "computedAt": "2026-06-17T08:57:21.195Z",
+        "explanation": {
+          "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+          "factors": [
+            {
+              "label": "Helse (rett)",
+              "contribution": 71.02597402597402,
+              "value": 71.02597402597402,
+              "weight": 0.5,
+              "evidenceIds": [],
+              "note": "71.0/100 (health-recipe@1.1.0)"
+            },
+            {
+              "label": "Miljø (rett)",
+              "contribution": 82.89868225492278,
+              "value": 82.89868225492278,
+              "weight": 0.5,
+              "evidenceIds": [],
+              "note": "82.9/100 (environment-recipe@1.1.0)"
+            }
+          ],
+          "evidenceIds": [],
+          "caveats": [
+            "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50.",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ufullstendig masse: 2 av 4 linjer fikk masse; uløste linjer inngår ikke.",
+            "Dyrevelferd ikke aktuelt: Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt."
+          ]
+        },
+        "isExampleData": false
+      }
+    ],
+    "tags": [],
+    "status": "published",
+    "isExampleData": false,
+    "createdAt": "2026-06-17T08:56:08.385Z",
+    "updatedAt": "2026-06-17T08:58:13.528Z"
+  },
+  "sourceIngredientLines": [
+    "4 tablespoons mayonnaise or 2 dL olive oil",
+    "¼–½ cup (about 50–100 ml) cider vinegar (optional)",
+    "1 head white cabbage",
+    "1 medium red onion, thinly sliced"
+  ],
+  "candidateId": "b0104962-4b3a-4b27-b7a3-c562f52c4ecd"
+}

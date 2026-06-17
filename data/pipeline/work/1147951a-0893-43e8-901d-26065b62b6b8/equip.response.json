@@ -1,0 +1,43 @@
+{
+  "steps": [
+    { "id": "g-0", "order": 0, "kind": "gather_ingredients", "text": "Finn frem alt: hermetiske tomater, kremfløte, sukker, hvit pepper, salt, hvitløkspulver og kajennepepper.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 800, "displayUnit": "g" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 930, "displayUnit": "g" },
+        { "recipeIngredientPosition": 2, "displayQuantity": 1, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 0.5, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 4, "displayQuantity": 0.25, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 5, "displayQuantity": 0.25, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 6, "displayQuantity": 0.125, "displayUnit": "ts" }
+      ] },
+    { "id": "g-1", "order": 1, "kind": "gather_equipment", "text": "Finn frem utstyr: blender eller stavmikser, kjele, sleiv, måleskjeer og en liten krydderskål.",
+      "equipment": ["Blender", "Kjele", "Sleiv", "Måleskjeer", "Liten krydderskål"] },
+    { "id": "g-2", "order": 2, "kind": "measure", "text": "Mål opp sukker, hvit pepper, salt, hvitløkspulver og kajennepepper i den lille krydderskålen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 2, "displayQuantity": 1, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 0.5, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 4, "displayQuantity": 0.25, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 5, "displayQuantity": 0.25, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 6, "displayQuantity": 0.125, "displayUnit": "ts" }
+      ],
+      "equipment": ["Måleskjeer", "Liten krydderskål"] },
+    { "id": "g-3", "order": 3, "kind": "combine", "text": "Kjør hermetiske tomater, kremfløte og innholdet i krydderskålen til en jevn puré i blenderen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 800, "displayUnit": "g" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 930, "displayUnit": "g" },
+        { "recipeIngredientPosition": 2 },
+        { "recipeIngredientPosition": 3 },
+        { "recipeIngredientPosition": 4 },
+        { "recipeIngredientPosition": 5 },
+        { "recipeIngredientPosition": 6 }
+      ],
+      "equipment": ["Blender"] },
+    { "id": "g-4", "order": 4, "kind": "cook", "text": "Hell suppen over i kjelen og kok den opp på høy varme.",
+      "equipment": ["Kjele", "Sleiv"] },
+    { "id": "g-5", "order": 5, "kind": "cook", "text": "Skru ned varmen og la suppen småkoke under omrøring til den tykner, 20–30 minutter.",
+      "equipment": ["Kjele", "Sleiv"], "timer": { "durationSeconds": 1500, "label": "Småkok suppe" }, "sensoryCue": "til suppen har tyknet" },
+    { "id": "g-6", "order": 6, "kind": "serve", "text": "Server suppen varm.", "equipment": ["Kjele"] }
+  ],
+  "confidence": 0.65,
+  "status": "needs_review"
+}

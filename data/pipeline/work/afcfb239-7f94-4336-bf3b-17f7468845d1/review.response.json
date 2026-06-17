@@ -1,0 +1,10 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    { "category": "skjult_usikkerhet", "detail": "Massedekning 40 %: salt, pepper og olivenolje er «etter behov» uten mengde. Brød (400 g) og hvitløk bærer massen; confidence (34–51 %) er ærlig fremstilt." },
+    { "category": "enhetskonvertering", "detail": "«1 brød» tolket som ca. 400 g (kildemål i note) siden kilden ikke oppgir vekt. Kuratert porsjonsanslag, ikke fabrikert kilde." }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

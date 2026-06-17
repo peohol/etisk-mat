@@ -1,0 +1,33 @@
+{
+  "steps": [
+    { "id": "g-0", "order": 0, "kind": "gather_ingredients", "text": "Finn frem alt: majones, eplesidereddik, hvitkål og rødløk.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 4, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 75, "displayUnit": "ml" },
+        { "recipeIngredientPosition": 2, "displayQuantity": 900, "displayUnit": "g" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 150, "displayUnit": "g" }
+      ] },
+    { "id": "g-1", "order": 1, "kind": "gather_equipment", "text": "Finn frem utstyr: kniv, skjærefjøl, en stor bolle, en liten bolle til dressingen og en sleiv.",
+      "equipment": ["Kniv", "Skjærefjøl", "Stor bolle", "Liten bolle", "Sleiv"] },
+    { "id": "g-2", "order": 2, "kind": "prep", "text": "Strimle hvitkålen så grovt eller fint du ønsker, og ha den i den store bollen.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 2, "displayQuantity": 900, "displayUnit": "g", "note": "strimlet" }],
+      "equipment": ["Kniv", "Skjærefjøl", "Stor bolle"] },
+    { "id": "g-3", "order": 3, "kind": "prep", "text": "Skjær rødløken i tynne skiver og ha den i den store bollen.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 3, "displayQuantity": 150, "displayUnit": "g", "note": "tynt skåret" }],
+      "equipment": ["Kniv", "Skjærefjøl", "Stor bolle"] },
+    { "id": "g-4", "order": 4, "kind": "combine", "text": "Rør eventuelt eplesidereddiken inn i majonesen i den lille bollen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 4, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 75, "displayUnit": "ml" }
+      ],
+      "equipment": ["Liten bolle", "Sleiv"] },
+    { "id": "g-5", "order": 5, "kind": "combine", "text": "Bland kål og løk med dressingen fra den lille bollen i den store bollen.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 2 }, { "recipeIngredientPosition": 3 }],
+      "equipment": ["Stor bolle", "Sleiv"] },
+    { "id": "g-6", "order": 6, "kind": "rest", "text": "La salaten stå i minst 20 minutter, gjerne et par timer, så smakene setter seg.",
+      "equipment": ["Stor bolle"], "timer": { "durationSeconds": 1200, "label": "Trekke", "optional": true } },
+    { "id": "g-7", "order": 7, "kind": "serve", "text": "Rør om og server kålsalaten.", "equipment": ["Stor bolle"] }
+  ],
+  "confidence": 0.65,
+  "status": "needs_review"
+}

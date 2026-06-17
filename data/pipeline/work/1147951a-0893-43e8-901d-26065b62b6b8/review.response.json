@@ -1,0 +1,11 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    { "category": "skjult_usikkerhet", "detail": "Dyrevelferd (1,0/100, 0 %) og dermed etikk (14,3/100, 0 %) står på null grunnlag fordi kremfløte mangler norsk velferdsbevis. Dette er ÆRLIG merket som «ikke vurdert»; nettlaget utelater welfare uten bevis og reberegner etikk fra helse + miljø, så det villedende pipeline-tallet vises ikke til bruker." },
+    { "category": "kildevalg", "detail": "Kremfløte er miljømappet til P&N «Milk» som proxy (ingen egen fløte-kategori). Det undervurderer trolig fløtens konsentrerte fotavtrykk, så miljøskåren (68/100) kan være for optimistisk for en så fløterik suppe. Bør reviewes av repo-eier (egen P&N-kategori/justering)." },
+    { "category": "enhetskonvertering", "detail": "Tomat (4 kopper → 800 g) og fløte (4 kopper → 930 g) er kuratert porsjonsomregning fra kopper; kildemålet er bevart i note." }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

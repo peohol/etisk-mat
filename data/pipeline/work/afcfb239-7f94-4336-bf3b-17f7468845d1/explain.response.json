@@ -1,0 +1,11 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Bruschetta får en helseskår på 78/100, en miljøskår på 71/100 og en samlet etikkskår på 74/100. Det er en enkel, plantebasert rett av ristet brød med hvitløk og olivenolje. Brød og hvitløk er kildebelagt på næring og miljø, men salt, pepper og olje er oppgitt «etter behov» uten mengde, så bare 40 % av linjene har masse og samlet sikkerhet er moderat.",
+  "technicalText": "Skårene er beregnet med health-recipe@1.1.0, environment-recipe@1.1.0 og ethics-recipe@1.0.0 over rettens masse-løste ingredienser (massedekning 40 %: brød 400 g og hvitløk 25 g bærer massen). Helse (77,8; konfidens 34 %) fra næringsprofil per 100 g; full næringsdekning (5/5) men lav massedekning gir lav confidence. Miljø (70,7; konfidens 51 %) er massevektet intensitet med loff (P&N Wheat & Rye) og hvitløk (P&N Onions & Leeks, proxy) mappet. Etikk (74,2; konfidens 42 %) er det geometriske middelet 100 × (Helse/100)^0,50 × (Miljø/100)^0,50; dyrevelferd er ikke aktuelt (ingen animalsk råvare).",
+  "caveats": [
+    "Massedekning 40 %: salt, pepper og olivenolje er «etter behov» uten mengde og inngår ikke i massen; brød dominerer retten uansett.",
+    "Brødmengden (400 g for «1 brød») er en kuratert porsjonsanslag siden kilden ikke oppgir vekt; relative skårer er robuste fordi brød uansett dominerer.",
+    "Toppinger (tomat, basilikum m.m.) er valgfrie i kilden og er ikke tatt med som faste ingredienser.",
+    "Skårene er beregnet fra rå råvarer; risting endrer profilen lite."
+  ]
+}

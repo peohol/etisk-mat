@@ -94,5 +94,29 @@
     "canonicalName": "Tomat",
     "category": "grønnsak",
     "rationale": "Auto-hentet fra Matvaretabellen («Tomat, uspesifisert, rå», matvarekode 06.754). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.037",
+    "ingredientId": "ing-mvt-hodekal",
+    "slug": "hodekal",
+    "canonicalName": "Hodekål",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Hodekål, norsk, rå», matvarekode 06.037). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "01.015",
+    "ingredientId": "ing-mvt-kremflote",
+    "slug": "kremflote",
+    "canonicalName": "Kremfløte",
+    "category": "meieri",
+    "rationale": "Auto-hentet fra Matvaretabellen («Kremfløte, 37 % fett», matvarekode 01.015). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "05.060",
+    "ingredientId": "ing-mvt-loff",
+    "slug": "loff",
+    "canonicalName": "Loff",
+    "category": "korn",
+    "rationale": "Auto-hentet fra Matvaretabellen («Loff, fint brød (0-25 %), kjøpt», matvarekode 05.060). Kategori valgt manuelt – mapping bør reviewes."
   }
 ]

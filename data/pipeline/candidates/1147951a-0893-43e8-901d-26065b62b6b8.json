@@ -1,0 +1,23 @@
+{
+  "id": "1147951a-0893-43e8-901d-26065b62b6b8",
+  "status": "published",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Spicy_Tomato_Soup",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:spicy_tomato_soup",
+  "recipeId": "recipe-krydret-tomatsuppe",
+  "sourceTitle": "Cookbook:Spicy Tomato Soup",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1781686799242-1",
+    "run-1781686800462-1",
+    "run-1781686801730-1",
+    "run-1781686836302-1",
+    "efaaa053-3b31-459b-ac0b-2cfff3ba52ea",
+    "2fcf2b27-6143-487a-aedf-f344428b17ca",
+    "run-1781686959666-1",
+    "run-1781686960899-1",
+    "run-1781686962159-1"
+  ],
+  "discoveredAt": "2026-06-17T08:59:00.207Z",
+  "statusChangedAt": "2026-06-17T09:02:42.161Z"
+}

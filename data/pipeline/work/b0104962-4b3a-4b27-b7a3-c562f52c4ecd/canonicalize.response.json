@@ -1,0 +1,8 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-majones", "decision": "create_new", "proposedNameNb": "majones", "categories": ["fett_olje"], "mergeConfidence": 0.7, "mergeReason": "Majones er et sammensatt produkt (olje/egg/eddik); ingen enkel råvare i korpuset." },
+    { "recipeIngredientId": "ing-eplesidereddik", "decision": "create_new", "proposedNameNb": "eplesidereddik", "categories": ["annet"], "mergeConfidence": 0.7, "mergeReason": "Eplesidereddik; ingen eddiktreff i korpuset.", "aliasesToAdd": ["cider vinegar"] },
+    { "recipeIngredientId": "ing-hvitkal", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-hodekal", "mergeConfidence": 0.9, "mergeReason": "Hvitkål kanoniseres til hodekål (samme råvare)." },
+    { "recipeIngredientId": "ing-lok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-lok", "mergeConfidence": 0.85, "mergeReason": "Rødløk kanoniseres til løk (samme art, fargevariant).", "aliasesToAdd": ["rødløk"] }
+  ]
+}

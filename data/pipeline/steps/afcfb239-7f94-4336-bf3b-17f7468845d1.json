@@ -1,0 +1,128 @@
+{
+  "candidateId": "afcfb239-7f94-4336-bf3b-17f7468845d1",
+  "result": {
+    "steps": [
+      {
+        "id": "g-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: brød, hvitløk, salt, pepper og olivenolje.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 400,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 25,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [],
+        "dependsOn": []
+      },
+      {
+        "id": "g-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: brødkniv, skjærefjøl, brødrister eller grill og et serveringsfat.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Brødkniv",
+          "Skjærefjøl",
+          "Brødrister",
+          "Serveringsfat"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-2",
+        "order": 2,
+        "kind": "prep",
+        "text": "Del brødet i skiver på skrå og del en hvitløksbåt i to.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 400,
+            "displayUnit": "g",
+            "note": "i skiver"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 25,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Brødkniv",
+          "Skjærefjøl"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-3",
+        "order": 3,
+        "kind": "cook",
+        "text": "Rist brødskivene til de er gylne.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "Brødrister"
+        ],
+        "dependsOn": [],
+        "sensoryCue": "til skivene er gylne"
+      },
+      {
+        "id": "g-4",
+        "order": 4,
+        "kind": "combine",
+        "text": "Gni de varme skivene med snittflaten av hvitløken.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          }
+        ],
+        "equipment": [
+          "Serveringsfat"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-5",
+        "order": 5,
+        "kind": "serve",
+        "text": "Dryss over salt og pepper, ringle godt med olivenolje, og server lune. Topp med ferske råvarer etter ønske.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "Serveringsfat"
+        ],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.65,
+    "status": "needs_review"
+  }
+}

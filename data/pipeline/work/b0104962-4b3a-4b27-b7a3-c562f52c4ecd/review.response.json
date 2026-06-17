@@ -1,0 +1,11 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    { "category": "enhetskonvertering", "detail": "Hvitkål (1 hode → ca. 900 g) og rødløk (1 middels → 150 g) er kuratert porsjonsomregning med kildemål i note. Begge bærer massen og er ernærings- og miljøbelagt." },
+    { "category": "skjult_usikkerhet", "detail": "Massedekning 50 %: majones og eplesidereddik mangler kildedata og masse. Samlet confidence (42–54 %) er ærlig fremstilt." },
+    { "category": "merge_identitet", "detail": "Rødløk matchet til løk (samme art) og hvitkål til hodekål – defensible. Majones/eplesidereddik opprettet som create_new uten data." }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

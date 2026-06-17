@@ -1,0 +1,23 @@
+{
+  "title": "Cookbook:Spicy Tomato Soup",
+  "language": "en",
+  "ingredientLines": [
+    "4 cups diced tomatoes (canned is fine)",
+    "4 cups heavy cream",
+    "1 tsp sugar",
+    "½ tsp ground white pepper",
+    "¼ tsp salt",
+    "¼ tsp granulated garlic",
+    "⅛ tsp cayenne"
+  ],
+  "steps": [
+    "In a blender or food processor, working in batches if necessary, puree tomatoes, cream, sugar, pepper, salt, garlic and cayenne.",
+    "Transfer soup to a saucepan and bring to a boil over high heat.",
+    "Reduce heat and simmer, stirring occasionally, until soup thickens, 20–30 minutes.",
+    "Serve hot."
+  ],
+  "servings": 4,
+  "totalTimeMinutes": 60,
+  "category": "Soup recipes",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Spicy_Tomato_Soup"
+}

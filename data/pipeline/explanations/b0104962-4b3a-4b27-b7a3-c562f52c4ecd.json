@@ -1,0 +1,13 @@
+{
+  "candidateId": "b0104962-4b3a-4b27-b7a3-c562f52c4ecd",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Coleslaw får en helseskår på 71/100, en miljøskår på 83/100 og en samlet etikkskår på 77/100. Hovedråvarene hvitkål og rødløk er kildebelagt på både næring og miljø, så miljøtallet står rimelig støtt. Dressingen (majones og eplesidereddik) er oppgitt i skjeer/ml og uten kildedata, så samlet sikkerhet er moderat.",
+    "technicalText": "Skårene er beregnet med health-recipe@1.1.0, environment-recipe@1.1.0 og ethics-recipe@1.0.0 over rettens masse-løste ingredienser (massedekning 50 %: hvitkål 900 g og rødløk 150 g bærer massen). Helse (71,0; konfidens 42 %) fra næringsprofil per 100 g (kål + løk dekket). Miljø (82,9; konfidens 54 %) er massevektet intensitet med hvitkål (P&N Brassicas) og løk (P&N Onions & Leeks) mappet. Etikk (76,7; konfidens 48 %) er det geometriske middelet 100 × (Helse/100)^0,50 × (Miljø/100)^0,50; dyrevelferd er ikke aktuelt (ingen animalsk råvare med løst masse). Majones og eplesidereddik er nye ingrediensutkast uten kildebelagt data og inngår ikke i skåren.",
+    "caveats": [
+      "Massedekning 50 %: majones (4 ss) og eplesidereddik (75 ml) bidrar ikke til massen og mangler nærings-/miljødata; kål og løk dominerer retten.",
+      "Majonesvarianten er valgt foran olivenolje-alternativet i kilden; majones er et sammensatt produkt uten egen kilde her.",
+      "Skårene er beregnet fra rå råvarer; retten er rå."
+    ]
+  }
+}

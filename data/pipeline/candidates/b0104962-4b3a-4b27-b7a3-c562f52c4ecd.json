@@ -1,0 +1,23 @@
+{
+  "id": "b0104962-4b3a-4b27-b7a3-c562f52c4ecd",
+  "status": "published",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Coleslaw_I",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:coleslaw_i",
+  "recipeId": "recipe-coleslaw",
+  "sourceTitle": "Cookbook:Coleslaw I",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1781686567122-1",
+    "run-1781686568386-1",
+    "run-1781686569776-1",
+    "run-1781686638631-1",
+    "ba5b1722-f263-481d-9e3c-827bc27de31a",
+    "2fabfd69-b77c-4cc5-af25-f086c428473b",
+    "run-1781686691022-1",
+    "run-1781686692266-1",
+    "run-1781686693526-1"
+  ],
+  "discoveredAt": "2026-06-17T08:55:27.745Z",
+  "statusChangedAt": "2026-06-17T08:58:13.528Z"
+}
