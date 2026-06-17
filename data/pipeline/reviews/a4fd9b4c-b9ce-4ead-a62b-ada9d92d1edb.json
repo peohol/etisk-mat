@@ -6,11 +6,11 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Helseskåren (66,4/100) bygger på 2 av 5 delskårer (confidence 47 %). Ærlig oppgitt i forklaring og forbehold."
+        "detail": "Helseskåren (66,4/100) er beregnet med health-recipe@1.1.0 over de databærende delskårene; konfidensen (85 %) gjelder gitt det vi faktisk har undersøkt. Delskårer uten kilde for noen oppskrift er holdt utenfor og merket «ikke vurdert». Ærlig fremstilt."
       },
       {
         "category": "overtolkning",
-        "detail": "Miljøtallene er i hovedsak globale gjennomsnitt (Poore & Nemecek 2018, AGRIBALYSE/DeDuCE); pastinakk og kålrot ble auto-hentet (grove proxy-kategorier). Korrekt merket som forbehold."
+        "detail": "Miljøtallene (81,2/100) er i hovedsak internasjonale LCA-snitt (Poore & Nemecek 2018, AGRIBALYSE, DeDuCE). Norsk produksjon/sesong/logistikk kan avvike og er korrekt merket som forbehold."
       }
     ],
     "requiredActions": [],

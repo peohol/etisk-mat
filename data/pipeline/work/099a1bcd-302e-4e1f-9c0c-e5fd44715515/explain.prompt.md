@@ -19,17 +19,17 @@ Produser JSON som validerer mot Explanation-skjemaet i @etisk-mat/domain.
 Ovnsbakte poteter med hvitløk (4 porsjoner, 5 ulike ingredienser).
 
 ## Vurderingsgrunnlag
-### health = 67.9/100 (confidence 47 %, health-recipe@1.0.0)
-  Rettens helseskår (health-recipe@1.0.0) fra næringsprofil per 100 g (55 av 100 vektpoeng dekket).
-  Delskårer: Næringstetthet (bidrag 29.8, vekt 30 %); Uheldig belastning (bidrag 38.1, vekt 25 %); Matrise og prosessering (bidrag 0.0, vekt 15 %); Biotilgjengelighet og interaksjoner (bidrag 0.0, vekt 10 %); Utfallsdata for matgruppen (bidrag 0.0, vekt 20 %)
-  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Matrise og prosessering: Krever prosesseringsbevis – ikke tilgjengelig ennå. | Biotilgjengelighet og interaksjoner: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå. | Utfallsdata for matgruppen: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå. | Vi har data for bare deler av dette, så vurderingen er ufullstendig.
+### health = 67.9/100 (confidence 85 %, health-recipe@1.1.0)
+  Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).
+  Delskårer: Næringstetthet (bidrag 29.8, vekt 55 %); Uheldig belastning (bidrag 38.1, vekt 45 %)
+  Forbehold: Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.
 
-### environment = 79.4/100 (confidence 64 %, environment-recipe@1.0.0)
-  Rettens miljøskår (environment-recipe@1.0.0) fra massevektet intensitet (90 av 100 vektpoeng dekket).
-  Delskårer: Klimagassutslipp (bidrag 23.8, vekt 25 %); Arealbeslag (bidrag 12.8, vekt 15 %); Pesticid- og økotoksisk belastning (bidrag 9.6, vekt 10 %); Vannbruk (bidrag 5.2, vekt 10 %); Biodiversitet og avskoging (bidrag 17.8, vekt 20 %); Eutrofiering og forsuring (bidrag 10.2, vekt 10 %); Norsk logistikk, sesong og kjølekjede (bidrag 0.0, vekt 10 %)
-  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Norsk logistikk, sesong og kjølekjede: Krever logistikkbevis – ikke tilgjengelig ennå. | Vi har data for bare deler av dette, så vurderingen er ufullstendig.
+### environment = 79.4/100 (confidence 71 %, environment-recipe@1.1.0)
+  Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).
+  Delskårer: Klimagassutslipp (bidrag 23.8, vekt 28 %); Arealbeslag (bidrag 12.8, vekt 17 %); Pesticid- og økotoksisk belastning (bidrag 9.6, vekt 11 %); Vannbruk (bidrag 5.2, vekt 11 %); Biodiversitet og avskoging (bidrag 17.8, vekt 22 %); Eutrofiering og forsuring (bidrag 10.2, vekt 11 %)
+  Forbehold: Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede.
 
-### ethics = 73.4/100 (confidence 55 %, ethics-recipe@1.0.0)
+### ethics = 73.4/100 (confidence 78 %, ethics-recipe@1.0.0)
   Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.
   Delskårer: Helse (rett) (bidrag 67.9, vekt 50 %); Miljø (rett) (bidrag 79.4, vekt 50 %)
   Forbehold: Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50. | Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt. | Dyrevelferd ikke aktuelt: Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt.

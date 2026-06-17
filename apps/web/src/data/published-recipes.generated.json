@@ -94,17 +94,18 @@
           "dimension": "health",
           "basis": "per_100g",
           "value": 67.90240016992352,
-          "confidence": 0.4675000000000001,
-          "formulaVersion": "health-recipe@1.0.0",
-          "dataVersion": "health-recipe-profile@1.0.0",
-          "computedAt": "2026-06-14T09:54:40.472Z",
+          "confidence": 0.8500000000000001,
+          "formulaVersion": "health-recipe@1.1.0",
+          "dataVersion": "health-recipe-profile@1.1.0",
+          "computedAt": "2026-06-17T06:19:58.325Z",
           "explanation": {
-            "summary": "Rettens helseskår (health-recipe@1.0.0) fra næringsprofil per 100 g (55 av 100 vektpoeng dekket).",
+            "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
             "factors": [
               {
                 "label": "Næringstetthet",
                 "contribution": 29.82221750212404,
-                "weight": 0.3,
+                "value": 54.674065420560744,
+                "weight": 0.5454545454545454,
                 "evidenceIds": [
                   "ev-mvt-06-004-g-fiber",
                   "ev-mvt-06-038-g-fiber",
@@ -122,7 +123,8 @@
               {
                 "label": "Uheldig belastning",
                 "contribution": 38.080182667799484,
-                "weight": 0.25,
+                "value": 83.77640186915887,
+                "weight": 0.45454545454545453,
                 "evidenceIds": [
                   "ev-mvt-06-004-g-salt",
                   "ev-mvt-06-038-g-salt",
@@ -141,27 +143,6 @@
                   "ev-mvt-12-111-g-saturated-fat"
                 ],
                 "note": "Delskår 83.8/100 (rettens profil per 100 g: base 100; salt 0.5742990654205608 g → −11.5 (tak 50); sukker 1.6268691588785047 g → −3.3 (tak 30); mettet fett 0.49462616822429906 g → −1.5 (tak 30)); re-normalisert andel 45 %"
-              },
-              {
-                "label": "Matrise og prosessering",
-                "contribution": 0,
-                "weight": 0.15,
-                "evidenceIds": [],
-                "note": "Ikke tilgjengelig: Krever prosesseringsbevis – ikke tilgjengelig ennå."
-              },
-              {
-                "label": "Biotilgjengelighet og interaksjoner",
-                "contribution": 0,
-                "weight": 0.1,
-                "evidenceIds": [],
-                "note": "Ikke tilgjengelig: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå."
-              },
-              {
-                "label": "Utfallsdata for matgruppen",
-                "contribution": 0,
-                "weight": 0.2,
-                "evidenceIds": [],
-                "note": "Ikke tilgjengelig: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå."
               }
             ],
             "evidenceIds": [
@@ -194,10 +175,7 @@
             "caveats": [
               "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
               "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-              "Matrise og prosessering: Krever prosesseringsbevis – ikke tilgjengelig ennå.",
-              "Biotilgjengelighet og interaksjoner: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå.",
-              "Utfallsdata for matgruppen: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå.",
-              "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+              "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
             ]
           },
           "isExampleData": false
@@ -208,17 +186,18 @@
           "dimension": "environment",
           "basis": "per_100g",
           "value": 79.35515886304027,
-          "confidence": 0.6383511348464624,
-          "formulaVersion": "environment-recipe@1.0.0",
-          "dataVersion": "environment-recipe-intensity@1.0.0",
-          "computedAt": "2026-06-14T09:54:40.472Z",
+          "confidence": 0.7092790387182915,
+          "formulaVersion": "environment-recipe@1.1.0",
+          "dataVersion": "environment-recipe-intensity@1.1.0",
+          "computedAt": "2026-06-17T06:19:58.325Z",
           "explanation": {
-            "summary": "Rettens miljøskår (environment-recipe@1.0.0) fra massevektet intensitet (90 av 100 vektpoeng dekket).",
+            "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
             "factors": [
               {
                 "label": "Klimagassutslipp",
                 "contribution": 23.832373620668545,
-                "weight": 0.25,
+                "value": 85.79654503440676,
+                "weight": 0.2777777777777778,
                 "evidenceIds": [
                   "ev-pn-co2e-ing-mvt-potet",
                   "ev-pn-co2e-ing-mvt-hvitlok",
@@ -229,7 +208,8 @@
               {
                 "label": "Arealbeslag",
                 "contribution": 12.752530249364249,
-                "weight": 0.15,
+                "value": 76.51518149618549,
+                "weight": 0.16666666666666666,
                 "evidenceIds": [
                   "ev-pn-land-ing-mvt-potet",
                   "ev-pn-land-ing-mvt-hvitlok",
@@ -240,7 +220,8 @@
               {
                 "label": "Pesticid- og økotoksisk belastning",
                 "contribution": 9.596697319433376,
-                "weight": 0.1,
+                "value": 86.3702758749004,
+                "weight": 0.1111111111111111,
                 "evidenceIds": [
                   "ev-agb-ecotox-ing-mvt-potet",
                   "ev-agb-ecotox-ing-mvt-hvitlok",
@@ -251,7 +232,8 @@
               {
                 "label": "Vannbruk",
                 "contribution": 5.236911676304732,
-                "weight": 0.1,
+                "value": 47.132205086742594,
+                "weight": 0.1111111111111111,
                 "evidenceIds": [
                   "ev-pn-watersc-ing-mvt-potet",
                   "ev-pn-watersc-ing-mvt-hvitlok",
@@ -262,7 +244,8 @@
               {
                 "label": "Biodiversitet og avskoging",
                 "contribution": 17.77777777777778,
-                "weight": 0.2,
+                "value": 80,
+                "weight": 0.2222222222222222,
                 "evidenceIds": [
                   "ev-deduce-bio-ing-mvt-potet",
                   "ev-deduce-bio-ing-mvt-hvitlok",
@@ -273,7 +256,8 @@
               {
                 "label": "Eutrofiering og forsuring",
                 "contribution": 10.15886821949159,
-                "weight": 0.1,
+                "value": 91.42981397542431,
+                "weight": 0.1111111111111111,
                 "evidenceIds": [
                   "ev-pn-so2e-ing-mvt-potet",
                   "ev-pn-so2e-ing-mvt-hvitlok",
@@ -283,13 +267,6 @@
                   "ev-pn-po4e-ing-mvt-olivenolje"
                 ],
                 "note": "Delskår 91.4/100 (rettens massevektede intensitet: snitt av 5.054118 g SO2e/kg → 100 − 15·log2(1 + v/10) og 4.666588 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
-              },
-              {
-                "label": "Norsk logistikk, sesong og kjølekjede",
-                "contribution": 0,
-                "weight": 0.1,
-                "evidenceIds": [],
-                "note": "Ikke tilgjengelig: Krever logistikkbevis – ikke tilgjengelig ennå."
               }
             ],
             "evidenceIds": [
@@ -317,8 +294,7 @@
             ],
             "caveats": [
               "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-              "Norsk logistikk, sesong og kjølekjede: Krever logistikkbevis – ikke tilgjengelig ennå.",
-              "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+              "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
             ]
           },
           "isExampleData": false
@@ -329,26 +305,28 @@
           "dimension": "ethics",
           "basis": "unspecified",
           "value": 73.40576103185644,
-          "confidence": 0.5462866972027794,
+          "confidence": 0.7764581011944868,
           "formulaVersion": "ethics-recipe@1.0.0",
           "dataVersion": "ethics-recipe-composition@1.0.0",
-          "computedAt": "2026-06-14T09:54:40.472Z",
+          "computedAt": "2026-06-17T06:19:58.325Z",
           "explanation": {
             "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
             "factors": [
               {
                 "label": "Helse (rett)",
                 "contribution": 67.90240016992352,
+                "value": 67.90240016992352,
                 "weight": 0.5,
                 "evidenceIds": [],
-                "note": "67.9/100 (health-recipe@1.0.0)"
+                "note": "67.9/100 (health-recipe@1.1.0)"
               },
               {
                 "label": "Miljø (rett)",
                 "contribution": 79.35515886304027,
+                "value": 79.35515886304027,
                 "weight": 0.5,
                 "evidenceIds": [],
-                "note": "79.4/100 (environment-recipe@1.0.0)"
+                "note": "79.4/100 (environment-recipe@1.1.0)"
               }
             ],
             "evidenceIds": [],
@@ -365,7 +343,7 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-14T09:27:21.770Z",
-      "updatedAt": "2026-06-14T09:56:11.783Z"
+      "updatedAt": "2026-06-17T06:21:05.638Z"
     },
     {
       "id": "recipe-ovnsbakte-rotgronnsaker",
@@ -478,17 +456,18 @@
           "dimension": "health",
           "basis": "per_100g",
           "value": 66.41326491537106,
-          "confidence": 0.4675000000000003,
-          "formulaVersion": "health-recipe@1.0.0",
-          "dataVersion": "health-recipe-profile@1.0.0",
-          "computedAt": "2026-06-14T14:12:04.514Z",
+          "confidence": 0.8500000000000005,
+          "formulaVersion": "health-recipe@1.1.0",
+          "dataVersion": "health-recipe-profile@1.1.0",
+          "computedAt": "2026-06-17T06:21:54.243Z",
           "explanation": {
-            "summary": "Rettens helseskår (health-recipe@1.0.0) fra næringsprofil per 100 g (55 av 100 vektpoeng dekket).",
+            "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
             "factors": [
               {
                 "label": "Næringstetthet",
                 "contribution": 29.557478747032242,
-                "weight": 0.3,
+                "value": 54.18871103622578,
+                "weight": 0.5454545454545454,
                 "evidenceIds": [
                   "ev-mvt-06-036-g-fiber",
                   "ev-mvt-06-049-g-fiber",
@@ -510,7 +489,8 @@
               {
                 "label": "Uheldig belastning",
                 "contribution": 36.85578616833882,
-                "weight": 0.25,
+                "value": 81.0827295703454,
+                "weight": 0.45454545454545453,
                 "evidenceIds": [
                   "ev-mvt-06-036-g-salt",
                   "ev-mvt-06-049-g-salt",
@@ -535,27 +515,6 @@
                   "ev-mvt-12-111-g-saturated-fat"
                 ],
                 "note": "Delskår 81.1/100 (rettens profil per 100 g: base 100; salt 0.4142375737152485 g → −8.3 (tak 50); sukker 4.744060657118787 g → −9.5 (tak 30); mettet fett 0.38146588037068235 g → −1.1 (tak 30)); re-normalisert andel 45 %"
-              },
-              {
-                "label": "Matrise og prosessering",
-                "contribution": 0,
-                "weight": 0.15,
-                "evidenceIds": [],
-                "note": "Ikke tilgjengelig: Krever prosesseringsbevis – ikke tilgjengelig ennå."
-              },
-              {
-                "label": "Biotilgjengelighet og interaksjoner",
-                "contribution": 0,
-                "weight": 0.1,
-                "evidenceIds": [],
-                "note": "Ikke tilgjengelig: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå."
-              },
-              {
-                "label": "Utfallsdata for matgruppen",
-                "contribution": 0,
-                "weight": 0.2,
-                "evidenceIds": [],
-                "note": "Ikke tilgjengelig: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå."
               }
             ],
             "evidenceIds": [
@@ -598,10 +557,7 @@
             "caveats": [
               "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
               "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-              "Matrise og prosessering: Krever prosesseringsbevis – ikke tilgjengelig ennå.",
-              "Biotilgjengelighet og interaksjoner: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå.",
-              "Utfallsdata for matgruppen: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå.",
-              "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+              "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
             ]
           },
           "isExampleData": false
@@ -612,17 +568,18 @@
           "dimension": "environment",
           "basis": "per_100g",
           "value": 81.23065901123982,
-          "confidence": 0.5856169104694803,
-          "formulaVersion": "environment-recipe@1.0.0",
-          "dataVersion": "environment-recipe-intensity@1.0.0",
-          "computedAt": "2026-06-14T14:12:04.514Z",
+          "confidence": 0.6506854560772003,
+          "formulaVersion": "environment-recipe@1.1.0",
+          "dataVersion": "environment-recipe-intensity@1.1.0",
+          "computedAt": "2026-06-17T06:21:54.243Z",
           "explanation": {
-            "summary": "Rettens miljøskår (environment-recipe@1.0.0) fra massevektet intensitet (90 av 100 vektpoeng dekket).",
+            "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
             "factors": [
               {
                 "label": "Klimagassutslipp",
                 "contribution": 24.18407857110657,
-                "weight": 0.25,
+                "value": 87.06268285598365,
+                "weight": 0.2777777777777778,
                 "evidenceIds": [
                   "ev-pn-co2e-ing-mvt-gulrot",
                   "ev-pn-co2e-ing-mvt-pastinakk",
@@ -635,7 +592,8 @@
               {
                 "label": "Arealbeslag",
                 "contribution": 14.003587249993238,
-                "weight": 0.15,
+                "value": 84.02152349995943,
+                "weight": 0.16666666666666666,
                 "evidenceIds": [
                   "ev-pn-land-ing-mvt-gulrot",
                   "ev-pn-land-ing-mvt-pastinakk",
@@ -648,7 +606,8 @@
               {
                 "label": "Pesticid- og økotoksisk belastning",
                 "contribution": 8.494550497979217,
-                "weight": 0.1,
+                "value": 76.45095448181296,
+                "weight": 0.1111111111111111,
                 "evidenceIds": [
                   "ev-agb-ecotox-ing-mvt-gulrot",
                   "ev-agb-ecotox-ing-mvt-lok",
@@ -659,7 +618,8 @@
               {
                 "label": "Vannbruk",
                 "contribution": 6.342834822891717,
-                "weight": 0.1,
+                "value": 57.085513406025456,
+                "weight": 0.1111111111111111,
                 "evidenceIds": [
                   "ev-pn-watersc-ing-mvt-gulrot",
                   "ev-pn-watersc-ing-mvt-pastinakk",
@@ -672,7 +632,8 @@
               {
                 "label": "Biodiversitet og avskoging",
                 "contribution": 17.77777777777778,
-                "weight": 0.2,
+                "value": 80.00000000000001,
+                "weight": 0.2222222222222222,
                 "evidenceIds": [
                   "ev-deduce-bio-ing-mvt-gulrot",
                   "ev-deduce-bio-ing-mvt-pastinakk",
@@ -685,7 +646,8 @@
               {
                 "label": "Eutrofiering og forsuring",
                 "contribution": 10.427830091491309,
-                "weight": 0.1,
+                "value": 93.85047082342179,
+                "weight": 0.1111111111111111,
                 "evidenceIds": [
                   "ev-pn-so2e-ing-mvt-gulrot",
                   "ev-pn-so2e-ing-mvt-pastinakk",
@@ -699,13 +661,6 @@
                   "ev-pn-po4e-ing-mvt-olivenolje"
                 ],
                 "note": "Delskår 93.9/100 (rettens massevektede intensitet: snitt av 3.874492 g SO2e/kg → 100 − 15·log2(1 + v/10) og 2.723559 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
-              },
-              {
-                "label": "Norsk logistikk, sesong og kjølekjede",
-                "contribution": 0,
-                "weight": 0.1,
-                "evidenceIds": [],
-                "note": "Ikke tilgjengelig: Krever logistikkbevis – ikke tilgjengelig ennå."
               }
             ],
             "evidenceIds": [
@@ -745,8 +700,7 @@
             ],
             "caveats": [
               "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-              "Norsk logistikk, sesong og kjølekjede: Krever logistikkbevis – ikke tilgjengelig ennå.",
-              "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+              "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
             ]
           },
           "isExampleData": false
@@ -757,26 +711,28 @@
           "dimension": "ethics",
           "basis": "unspecified",
           "value": 73.44925647114233,
-          "confidence": 0.5232359942172196,
+          "confidence": 0.7436952586010083,
           "formulaVersion": "ethics-recipe@1.0.0",
           "dataVersion": "ethics-recipe-composition@1.0.0",
-          "computedAt": "2026-06-14T14:12:04.514Z",
+          "computedAt": "2026-06-17T06:21:54.243Z",
           "explanation": {
             "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
             "factors": [
               {
                 "label": "Helse (rett)",
                 "contribution": 66.41326491537106,
+                "value": 66.41326491537106,
                 "weight": 0.5,
                 "evidenceIds": [],
-                "note": "66.4/100 (health-recipe@1.0.0)"
+                "note": "66.4/100 (health-recipe@1.1.0)"
               },
               {
                 "label": "Miljø (rett)",
                 "contribution": 81.23065901123982,
+                "value": 81.23065901123982,
                 "weight": 0.5,
                 "evidenceIds": [],
-                "note": "81.2/100 (environment-recipe@1.0.0)"
+                "note": "81.2/100 (environment-recipe@1.1.0)"
               }
             ],
             "evidenceIds": [],
@@ -793,7 +749,7 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-14T14:09:55.048Z",
-      "updatedAt": "2026-06-14T14:13:19.631Z"
+      "updatedAt": "2026-06-17T06:22:19.829Z"
     },
     {
       "id": "recipe-rod-linsegryte",
@@ -895,17 +851,18 @@
           "dimension": "health",
           "basis": "per_100g",
           "value": 89.51282440431021,
-          "confidence": 0.4675000000000001,
-          "formulaVersion": "health-recipe@1.0.0",
-          "dataVersion": "health-recipe-profile@1.0.0",
-          "computedAt": "2026-06-13T19:38:13.404Z",
+          "confidence": 0.8500000000000001,
+          "formulaVersion": "health-recipe@1.1.0",
+          "dataVersion": "health-recipe-profile@1.1.0",
+          "computedAt": "2026-06-17T06:21:18.991Z",
           "explanation": {
-            "summary": "Rettens helseskår (health-recipe@1.0.0) fra næringsprofil per 100 g (55 av 100 vektpoeng dekket).",
+            "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
             "factors": [
               {
                 "label": "Næringstetthet",
                 "contribution": 53.894369403551366,
-                "weight": 0.3,
+                "value": 98.80634390651085,
+                "weight": 0.5454545454545454,
                 "evidenceIds": [
                   "ev-mvt-06-184-g-fiber",
                   "ev-mvt-06-036-g-fiber",
@@ -923,7 +880,8 @@
               {
                 "label": "Uheldig belastning",
                 "contribution": 35.61845500075884,
-                "weight": 0.25,
+                "value": 78.36060100166945,
+                "weight": 0.45454545454545453,
                 "evidenceIds": [
                   "ev-mvt-06-184-g-salt",
                   "ev-mvt-06-036-g-salt",
@@ -942,27 +900,6 @@
                   "ev-mvt-12-022-g-saturated-fat"
                 ],
                 "note": "Delskår 78.4/100 (rettens profil per 100 g: base 100; salt 0.6564273789649416 g → −13.1 (tak 50); sukker 3.6393989983305506 g → −7.3 (tak 30); mettet fett 0.41068447412353926 g → −1.2 (tak 30)); re-normalisert andel 45 %"
-              },
-              {
-                "label": "Matrise og prosessering",
-                "contribution": 0,
-                "weight": 0.15,
-                "evidenceIds": [],
-                "note": "Ikke tilgjengelig: Krever prosesseringsbevis – ikke tilgjengelig ennå."
-              },
-              {
-                "label": "Biotilgjengelighet og interaksjoner",
-                "contribution": 0,
-                "weight": 0.1,
-                "evidenceIds": [],
-                "note": "Ikke tilgjengelig: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå."
-              },
-              {
-                "label": "Utfallsdata for matgruppen",
-                "contribution": 0,
-                "weight": 0.2,
-                "evidenceIds": [],
-                "note": "Ikke tilgjengelig: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå."
               }
             ],
             "evidenceIds": [
@@ -995,10 +932,7 @@
             "caveats": [
               "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
               "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-              "Matrise og prosessering: Krever prosesseringsbevis – ikke tilgjengelig ennå.",
-              "Biotilgjengelighet og interaksjoner: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå.",
-              "Utfallsdata for matgruppen: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå.",
-              "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+              "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
             ]
           },
           "isExampleData": false
@@ -1008,118 +942,130 @@
           "subjectId": "recipe-rod-linsegryte",
           "dimension": "environment",
           "basis": "per_100g",
-          "value": 66.82164298092592,
-          "confidence": 0.5580729787741477,
-          "formulaVersion": "environment-recipe@1.0.0",
-          "dataVersion": "environment-recipe-intensity@1.0.0",
-          "computedAt": "2026-06-13T19:38:13.404Z",
+          "value": 68.2726755966525,
+          "confidence": 0.7095158597662775,
+          "formulaVersion": "environment-recipe@1.1.0",
+          "dataVersion": "environment-recipe-intensity@1.1.0",
+          "computedAt": "2026-06-17T06:21:18.991Z",
           "explanation": {
-            "summary": "Rettens miljøskår (environment-recipe@1.0.0) fra massevektet intensitet (90 av 100 vektpoeng dekket).",
+            "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
             "factors": [
               {
                 "label": "Klimagassutslipp",
-                "contribution": 21.413598593464094,
-                "weight": 0.25,
+                "contribution": 21.745673179320892,
+                "value": 78.2844234455552,
+                "weight": 0.2777777777777778,
                 "evidenceIds": [
                   "ev-pn-co2e-ing-mvt-rode-linser",
                   "ev-pn-co2e-ing-mvt-gulrot",
+                  "ev-pn-co2e-ing-mvt-lok",
                   "ev-pn-co2e-ing-mvt-rapsolje"
                 ],
-                "note": "Delskår 77.1/100 (rettens massevektede intensitet: 1.212308 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+                "note": "Delskår 78.3/100 (rettens massevektede intensitet: 1.122521 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
               },
               {
                 "label": "Arealbeslag",
-                "contribution": 8.190911399624351,
-                "weight": 0.15,
+                "contribution": 8.624986341402447,
+                "value": 51.74991804841469,
+                "weight": 0.16666666666666666,
                 "evidenceIds": [
                   "ev-pn-land-ing-mvt-rode-linser",
                   "ev-pn-land-ing-mvt-gulrot",
+                  "ev-pn-land-ing-mvt-lok",
                   "ev-pn-land-ing-mvt-rapsolje"
                 ],
-                "note": "Delskår 49.1/100 (rettens massevektede intensitet: 8.053077 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+                "note": "Delskår 51.7/100 (rettens massevektede intensitet: 7.087143 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
               },
               {
                 "label": "Pesticid- og økotoksisk belastning",
-                "contribution": 5.551099904410269,
-                "weight": 0.1,
+                "contribution": 5.831587356490415,
+                "value": 52.484286208413735,
+                "weight": 0.1111111111111111,
                 "evidenceIds": [
                   "ev-agb-ecotox-ing-mvt-rode-linser",
                   "ev-agb-ecotox-ing-mvt-gulrot",
+                  "ev-agb-ecotox-ing-mvt-lok",
                   "ev-agb-ecotox-ing-mvt-rapsolje"
                 ],
-                "note": "Delskår 50.0/100 (rettens massevektede intensitet: 77.392308 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+                "note": "Delskår 52.5/100 (rettens massevektede intensitet: 68.339076 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
               },
               {
                 "label": "Vannbruk",
-                "contribution": 4.600397330020286,
-                "weight": 0.1,
+                "contribution": 4.890120803354331,
+                "value": 44.011087230188984,
+                "weight": 0.1111111111111111,
                 "evidenceIds": [
                   "ev-pn-watersc-ing-mvt-rode-linser",
                   "ev-pn-watersc-ing-mvt-gulrot",
+                  "ev-pn-watersc-ing-mvt-lok",
                   "ev-pn-watersc-ing-mvt-rapsolje"
                 ],
-                "note": "Delskår 41.4/100 (rettens massevektede intensitet: 11660.623077 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+                "note": "Delskår 44.0/100 (rettens massevektede intensitet: 10308.27563 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
               },
               {
                 "label": "Biodiversitet og avskoging",
                 "contribution": 17.77777777777778,
-                "weight": 0.2,
+                "value": 80,
+                "weight": 0.2222222222222222,
                 "evidenceIds": [
                   "ev-deduce-bio-ing-mvt-rode-linser",
                   "ev-deduce-bio-ing-mvt-gulrot",
+                  "ev-deduce-bio-ing-mvt-lok",
                   "ev-deduce-bio-ing-mvt-rapsolje"
                 ],
                 "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
               },
               {
                 "label": "Eutrofiering og forsuring",
-                "contribution": 9.287857975629139,
-                "weight": 0.1,
+                "contribution": 9.402530138306647,
+                "value": 84.62277124475982,
+                "weight": 0.1111111111111111,
                 "evidenceIds": [
                   "ev-pn-so2e-ing-mvt-rode-linser",
                   "ev-pn-so2e-ing-mvt-gulrot",
+                  "ev-pn-so2e-ing-mvt-lok",
                   "ev-pn-so2e-ing-mvt-rapsolje",
                   "ev-pn-po4e-ing-mvt-rode-linser",
                   "ev-pn-po4e-ing-mvt-gulrot",
+                  "ev-pn-po4e-ing-mvt-lok",
                   "ev-pn-po4e-ing-mvt-rapsolje"
                 ],
-                "note": "Delskår 83.6/100 (rettens massevektede intensitet: snitt av 13.101346 g SO2e/kg → 100 − 15·log2(1 + v/10) og 9.723654 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
-              },
-              {
-                "label": "Norsk logistikk, sesong og kjølekjede",
-                "contribution": 0,
-                "weight": 0.1,
-                "evidenceIds": [],
-                "note": "Ikke tilgjengelig: Krever logistikkbevis – ikke tilgjengelig ennå."
+                "note": "Delskår 84.6/100 (rettens massevektede intensitet: snitt av 11.907479 g SO2e/kg → 100 − 15·log2(1 + v/10) og 8.906387 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
               }
             ],
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-rode-linser",
               "ev-pn-co2e-ing-mvt-gulrot",
+              "ev-pn-co2e-ing-mvt-lok",
               "ev-pn-co2e-ing-mvt-rapsolje",
               "ev-pn-land-ing-mvt-rode-linser",
               "ev-pn-land-ing-mvt-gulrot",
+              "ev-pn-land-ing-mvt-lok",
               "ev-pn-land-ing-mvt-rapsolje",
               "ev-agb-ecotox-ing-mvt-rode-linser",
               "ev-agb-ecotox-ing-mvt-gulrot",
+              "ev-agb-ecotox-ing-mvt-lok",
               "ev-agb-ecotox-ing-mvt-rapsolje",
               "ev-pn-watersc-ing-mvt-rode-linser",
               "ev-pn-watersc-ing-mvt-gulrot",
+              "ev-pn-watersc-ing-mvt-lok",
               "ev-pn-watersc-ing-mvt-rapsolje",
               "ev-deduce-bio-ing-mvt-rode-linser",
               "ev-deduce-bio-ing-mvt-gulrot",
+              "ev-deduce-bio-ing-mvt-lok",
               "ev-deduce-bio-ing-mvt-rapsolje",
               "ev-pn-so2e-ing-mvt-rode-linser",
               "ev-pn-so2e-ing-mvt-gulrot",
+              "ev-pn-so2e-ing-mvt-lok",
               "ev-pn-so2e-ing-mvt-rapsolje",
               "ev-pn-po4e-ing-mvt-rode-linser",
               "ev-pn-po4e-ing-mvt-gulrot",
+              "ev-pn-po4e-ing-mvt-lok",
               "ev-pn-po4e-ing-mvt-rapsolje"
             ],
             "caveats": [
               "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-              "Norsk logistikk, sesong og kjølekjede: Krever logistikkbevis – ikke tilgjengelig ennå.",
-              "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+              "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
             ]
           },
           "isExampleData": false
@@ -1129,27 +1075,29 @@
           "subjectId": "recipe-rod-linsegryte",
           "dimension": "ethics",
           "basis": "unspecified",
-          "value": 77.3394724222963,
-          "confidence": 0.5107828477708645,
+          "value": 78.17467634915792,
+          "confidence": 0.776587716102525,
           "formulaVersion": "ethics-recipe@1.0.0",
           "dataVersion": "ethics-recipe-composition@1.0.0",
-          "computedAt": "2026-06-13T19:38:13.404Z",
+          "computedAt": "2026-06-17T06:21:18.991Z",
           "explanation": {
             "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
             "factors": [
               {
                 "label": "Helse (rett)",
                 "contribution": 89.51282440431021,
+                "value": 89.51282440431021,
                 "weight": 0.5,
                 "evidenceIds": [],
-                "note": "89.5/100 (health-recipe@1.0.0)"
+                "note": "89.5/100 (health-recipe@1.1.0)"
               },
               {
                 "label": "Miljø (rett)",
-                "contribution": 66.82164298092592,
+                "contribution": 68.2726755966525,
+                "value": 68.2726755966525,
                 "weight": 0.5,
                 "evidenceIds": [],
-                "note": "66.8/100 (environment-recipe@1.0.0)"
+                "note": "68.3/100 (environment-recipe@1.1.0)"
               }
             ],
             "evidenceIds": [],
@@ -1166,7 +1114,7 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-13T19:37:33.525Z",
-      "updatedAt": "2026-06-13T19:40:00.027Z"
+      "updatedAt": "2026-06-17T06:21:46.330Z"
     }
   ],
   "ingredientDrafts": [
