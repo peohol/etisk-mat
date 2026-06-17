@@ -663,8 +663,9 @@ export async function runCanonicalizeStep(
         id: decision.recipeIngredientId,
         // Stor forbokstav på utkastnavn for konsistens med Matvaretabellen-importen (som er
         // kapitalisert). KI-steget leverer ofte små forbokstaver («bakepulver»); normaliseres her.
-        canonicalName:
-          decision.proposedNameNb.slice(0, 1).toUpperCase() + decision.proposedNameNb.slice(1),
+        canonicalName: decision.proposedNameNb
+          ? decision.proposedNameNb.slice(0, 1).toUpperCase() + decision.proposedNameNb.slice(1)
+          : decision.proposedNameNb,
         slug: decision.recipeIngredientId.replace(/^ing-/, ""),
         category: decision.categories[0],
         // Forbehold fra kanoniseringen skal REISE MED utkastet (Codex-review, PR #149): senere
