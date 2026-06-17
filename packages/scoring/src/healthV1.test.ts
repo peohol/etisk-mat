@@ -50,20 +50,21 @@ function run(evidence: EvidenceItem[], ingredientOverrides: Record<string, unkno
   return healthScoreV1(input, { computedAt: TS });
 }
 
-describe("healthScoreV1 (health@1.0.0)", () => {
+describe("healthScoreV1 (health@1.1.0)", () => {
   it("produserer en gyldig Score med riktig versjon/dimensjon/grunnlag", () => {
     const score = run([nutrient("g_fiber", 5)]);
     expect(() => Score.parse(score)).not.toThrow();
     expect(score.dimension).toBe("health");
-    expect(score.formulaVersion).toBe("health@1.0.0");
+    expect(score.formulaVersion).toBe("health@1.1.0");
     expect(score.basis).toBe("per_100g");
     expect(score.value).toBeGreaterThanOrEqual(1);
     expect(score.value).toBeLessThanOrEqual(100);
   });
 
-  it("har en faktor per delskår (fem totalt), med vekter", () => {
+  it("har en faktor per databærende delskår (to totalt), med vekter som summerer til 1", () => {
+    // Re-skopet (ADR 0096): kun næringstetthet + uheldig belastning inngår i den aktive formelen.
     const score = run([nutrient("g_fiber", 5)]);
-    expect(score.explanation.factors).toHaveLength(5);
+    expect(score.explanation.factors).toHaveLength(2);
     const totalWeight = score.explanation.factors.reduce((s, f) => s + (f.weight ?? 0), 0);
     expect(totalWeight).toBeCloseTo(1, 5);
   });
@@ -87,15 +88,24 @@ describe("healthScoreV1 (health@1.0.0)", () => {
     expect(score.value).toBeCloseTo(3800 / 55, 4);
   });
 
-  it("dekning og confidence reflekterer andel av nominell vekt", () => {
-    // Begge databærende delskårer (30+25=55 av 100) → coverage 0.55 × snitt-confidence 0.8 = 0.44.
+  it("dekning og confidence måles mot de databærende delskårene (ADR 0096)", () => {
+    // Begge databærende delskårer dekket (30+25=55 av 55) → coverage 1.0 × snitt-confidence 0.8.
+    // Strukturelle hull som gjelder alle oppskrifter (matrise/biotilgjengelighet/utfall) teller
+    // ikke lenger i nevneren, så full dekning gir confidence 0.8 i stedet for kunstig lave 0.44.
     const score = run([
       nutrient("g_fiber", 4),
       nutrient("g_salt", 1),
       nutrient("g_sugar", 0),
       nutrient("g_saturated_fat", 0),
     ]);
-    expect(score.confidence).toBeCloseTo(0.55 * 0.8, 5);
+    expect(score.confidence).toBeCloseTo(0.8, 5);
+  });
+
+  it("delvis dekning (bare én databærende delskår) senker confidence relativt", () => {
+    // Bare næringstetthet (30 av 55) → coverage 30/55 × 0.8. Dette varierer mellom oppskrifter og
+    // er den relative usikkerheten vi VIL beholde.
+    const score = run([nutrient("g_fiber", 4)]);
+    expect(score.confidence).toBeCloseTo((30 / 55) * 0.8, 5);
   });
 
   it("belastning krever ALLE tre negative næringsstoffene (ingen gunstig antakelse uten kilde)", () => {
@@ -114,19 +124,25 @@ describe("healthScoreV1 (health@1.0.0)", () => {
     expect(score.explanation.caveats.some((c) => c.includes("Ingen helsedata"))).toBe(true);
   });
 
-  it("merker de tre avanserte delskårene uten datagrunnlag som ikke tilgjengelig", () => {
-    // Med både positiv og full negativ næring er næringstetthet + belastning tilgjengelige,
-    // slik at nøyaktig de tre øvrige (prosessering/biotilgjengelighet/utfall) gjenstår.
+  it("de tre kildeløse delskårene er tatt ut av formelen, men nevnes som ett samlet forbehold", () => {
+    // Med både positiv og full negativ næring er begge databærende delskårer tilgjengelige.
     const score = run([
       nutrient("g_fiber", 5),
       nutrient("g_salt", 1),
       nutrient("g_sugar", 0),
       nutrient("g_saturated_fat", 0),
     ]);
+    // Ingen «Ikke tilgjengelig»-faktor lenger – de er ikke en del av den aktive formelen.
     const unavailable = score.explanation.factors.filter((f) =>
       (f.note ?? "").includes("Ikke tilgjengelig"),
     );
-    expect(unavailable).toHaveLength(3);
+    expect(unavailable).toHaveLength(0);
+    // Men forbeholdet skal tydelig si hva som ikke er vurdert ennå (gjelder alle oppskrifter likt).
+    const notYet = score.explanation.caveats.find((c) => c.includes("Ikke vurdert ennå"));
+    expect(notYet).toBeDefined();
+    expect(notYet).toContain("matrise og prosessering");
+    expect(notYet).toContain("biotilgjengelighet");
+    expect(notYet).toContain("utfallsdata");
   });
 
   it("ignorerer bevis for feil ingrediens / feil grunnlag", () => {

@@ -53,20 +53,20 @@ describe("faktabasert næringsdemo (Matvaretabellen)", () => {
     expect(sourcedNutritionSource?.title).toBe("Matvaretabellen");
   });
 
-  it("rettens helseskår (health-recipe@1.0.0) beregnes fra de kildebelagte bevisene", () => {
+  it("rettens helseskår (health-recipe@1.1.0) beregnes fra de kildebelagte bevisene", () => {
     expect(sourcedRecipeScores.health).not.toBeNull();
     const health = sourcedRecipeScores.health!;
-    expect(health.formulaVersion).toBe("health-recipe@1.0.0");
+    expect(health.formulaVersion).toBe("health-recipe@1.1.0");
     expect(health.basis).toBe("per_100g");
     expect(health.value).toBeGreaterThan(1);
     expect(health.confidence).toBeGreaterThan(0);
     expect(health.explanation.evidenceIds.length).toBeGreaterThan(0);
   });
 
-  it("rettens miljøskår (environment-recipe@1.0.0) beregnes fra Poore & Nemecek-bevisene", () => {
+  it("rettens miljøskår (environment-recipe@1.1.0) beregnes fra Poore & Nemecek-bevisene", () => {
     expect(sourcedRecipeScores.environment).not.toBeNull();
     const env = sourcedRecipeScores.environment!;
-    expect(env.formulaVersion).toBe("environment-recipe@1.0.0");
+    expect(env.formulaVersion).toBe("environment-recipe@1.1.0");
     expect(env.basis).toBe("per_100g");
     expect(env.value).toBeGreaterThan(1);
     expect(env.confidence).toBeGreaterThan(0);

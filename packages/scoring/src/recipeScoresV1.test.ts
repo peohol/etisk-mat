@@ -95,7 +95,7 @@ function run(
   );
 }
 
-describe("recipeScoresV1 (*-recipe@1.0.0)", () => {
+describe("recipeScoresV1 (helse/miljø @1.1.0, velferd/etikk @1.0.0)", () => {
   it("helse: rettens næringsprofil per 100 g mater de godkjente avbildningene", () => {
     // To linjer à 100 g: fiber 10 og 0 → rettens fiber per 100 g = 5 → næringstetthet 40+25=65.
     const result = run(
@@ -108,7 +108,7 @@ describe("recipeScoresV1 (*-recipe@1.0.0)", () => {
     expect(() => Score.parse(health)).not.toThrow();
     expect(health.subjectType).toBe("recipe");
     expect(health.basis).toBe("per_100g");
-    expect(health.formulaVersion).toBe("health-recipe@1.0.0");
+    expect(health.formulaVersion).toBe("health-recipe@1.1.0");
     expect(health.value).toBeCloseTo(65, 5);
     expect(health.explanation.caveats.some((c) => c.includes("tilberedte"))).toBe(true);
     expect(health.explanation.caveats.some((c) => c.includes("holder ikke oppskriften tilbake"))).toBe(
@@ -141,7 +141,7 @@ describe("recipeScoresV1 (*-recipe@1.0.0)", () => {
     );
     expect(result.environment).not.toBeNull();
     expect(result.environment!.value).toBeCloseTo(60, 4);
-    expect(result.environment!.formulaVersion).toBe("environment-recipe@1.0.0");
+    expect(result.environment!.formulaVersion).toBe("environment-recipe@1.1.0");
     expect(result.environment!.basis).toBe("per_100g");
   });
 
