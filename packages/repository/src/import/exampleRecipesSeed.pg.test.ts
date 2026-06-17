@@ -23,8 +23,9 @@ const DATABASE_URL = process.env.DATABASE_URL;
 
 const EXPECTED_RECIPES = 3;
 const EXPECTED_RECIPE_LINES = 10; // 3 + 3 + 4
-// Matvaretabellen-korpuset avledes fra importen (datainnhentingsagenten, ADR 0073) + eksempel-egg.
-const EXPECTED_EXAMPLE_INGREDIENTS = 1; // egg (eneste eksempel-ingrediens uten Matvaretabellen-motpart)
+// Matvaretabellen-korpuset avledes fra importen (datainnhentingsagenten, ADR 0073). Alle
+// eksempelingrediensene har nå en motpart (egg → ing-mvt-egg), så ingen seedes som egne rader.
+const EXPECTED_EXAMPLE_INGREDIENTS = 0;
 const EXPECTED_RECIPE_SNAPSHOTS = 3; // 3 oppskriftskilder
 const EXPECTED_TOTAL_INGREDIENTS = matvaretabellenImport.ingredients.length + EXPECTED_EXAMPLE_INGREDIENTS;
 const EXPECTED_TOTAL_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length + EXPECTED_RECIPE_SNAPSHOTS;
@@ -81,8 +82,8 @@ describe.skipIf(!DATABASE_URL)(
         expect(recipe.source.title.length).toBeGreaterThan(0);
       }
 
-      // Alle linjer peker på seedede ingrediensrader: Matvaretabellen-motparten der den finnes
-      // (samme UUID-namespace), ellers eksempelingrediensen (egg). FK-ene har allerede håndhevet
+      // Alle linjer peker på seedede ingrediensrader: Matvaretabellen-motparten (samme
+      // UUID-namespace; egg → ing-mvt-egg). FK-ene har allerede håndhevet
       // dette ved skriving; her verifiserer vi round-trip-lesingen.
       const ingredientIds = new Set((await repos.ingredients.list()).map((i) => i.id));
       for (const recipe of recipes) {

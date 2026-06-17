@@ -18,8 +18,9 @@ import type { ExampleRecipesSeedRepositories } from "./exampleRecipesSeed";
 import { matvaretabellenImport, matvaretabellenTestSnapshot } from "@etisk-mat/matvaretabellen";
 
 const EXPECTED_RECIPES = 3;
-// Matvaretabellen-korpuset (avledet, så innhentingsagenten ikke bryter testen) + eksempel-egg.
-const EXPECTED_EXAMPLE_INGREDIENTS = 1; // egg (eneste eksempel-ingrediens uten Matvaretabellen-motpart)
+// Matvaretabellen-korpuset (avledet, så innhentingsagenten ikke bryter testen). Alle
+// eksempelingrediensene har nå en motpart (egg → ing-mvt-egg), så ingen seedes som egne rader.
+const EXPECTED_EXAMPLE_INGREDIENTS = 0;
 const EXPECTED_RECIPE_SNAPSHOTS = 3; // 3 oppskriftskilder
 const EXPECTED_TOTAL_INGREDIENTS = matvaretabellenImport.ingredients.length + EXPECTED_EXAMPLE_INGREDIENTS;
 const EXPECTED_TOTAL_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length + EXPECTED_RECIPE_SNAPSHOTS;
@@ -59,7 +60,9 @@ describe("runExampleRecipesDevSeed", () => {
     expect(result.mode).toBe("dry-run");
     expect(result.wrote).toBe(false);
     expect(result.plan.recipes).toBe(EXPECTED_RECIPES);
-    expect(result.plan.ingredients).toBe(1);
+    // Alle eksempelingrediensene har nå en Matvaretabellen-motpart (egg → ing-mvt-egg), så ingen
+    // seedes som egne rader.
+    expect(result.plan.ingredients).toBe(0);
     expect(result.plan.sourceSnapshots).toBe(3);
     expect(result.plan.recipeIngredientLines).toBe(10);
   });

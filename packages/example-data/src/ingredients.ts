@@ -80,13 +80,16 @@ export const exampleIngredients: Ingredient[] = rawIngredients.map((raw) =>
  * (`@etisk-mat/matvaretabellen`). Sluggene er bevisst like (f.eks. `gulrot`), slik at
  * ingredienslenker fra eksempeloppskriftene lander på de live ingredienssidene – og databasen
  * håndhever unik slug. Ved seeding brukes derfor den importerte ingrediensen som lagringsidentitet
- * for disse linjene; kun eksempelingredienser UTEN motpart (egg) seedes som egne rader.
+ * for disse linjene. Etter at egg ble hentet inn i Matvaretabellen-korpuset (`ing-mvt-egg`,
+ * Wikibooks-import 2026-06-17) har alle eksempelingrediensene en motpart, så ingen seedes lenger
+ * som egne rader.
  */
 export const exampleIngredientIdToMatvaretabellenId: Readonly<Record<string, string>> = {
   "ing-havregryn": "ing-mvt-havregryn",
   "ing-gulrot": "ing-mvt-gulrot",
   "ing-rode-linser": "ing-mvt-rode-linser",
   "ing-rapsolje": "ing-mvt-rapsolje",
+  "ing-egg": "ing-mvt-egg",
 };
 
 const rawAliases = [

@@ -7,7 +7,6 @@ import {
   Recipe,
   SourceMetadata,
   SourceRecord,
-  isFixtureId,
   isUuid,
 } from "@etisk-mat/domain";
 import { InMemoryRepository } from "../inMemory";
@@ -20,8 +19,9 @@ import {
 import { matvaretabellenImport, matvaretabellenTestSnapshot } from "@etisk-mat/matvaretabellen";
 
 const EXPECTED_RECIPES = 3;
-// Kun eksempelingredienser UTEN Matvaretabellen-motpart seedes som egne rader (egg).
-const EXPECTED_EXAMPLE_INGREDIENTS = 1;
+// Alle eksempelingrediensene har nå en Matvaretabellen-motpart (egg → ing-mvt-egg etter
+// Wikibooks-importen), så ingen seedes som egne rader.
+const EXPECTED_EXAMPLE_INGREDIENTS = 0;
 const EXPECTED_RECIPE_SNAPSHOTS = 3;
 // Matvaretabellen-importen (kjøres først som FK-grunnlag) – kuratert + auto-hentet korpus
 // (ADR 0058/0073), avledet fra importen så innhentingsagenten ikke bryter testen.
@@ -50,13 +50,12 @@ describe("prepareExampleRecipesSeed", () => {
       "recipe-rod-linsegryte",
       "recipe-mvt-linsegryte",
     ]);
-    // Kun egg seedes som egen rad – resten av linjene peker på Matvaretabellen-motparten
-    // (delt slug; `ingredients.slug` er unik i databasen).
-    expect(prepared.ingredients.map((ingredient) => ingredient.id)).toEqual(["ing-egg"]);
-    expect(isFixtureId(prepared.ingredients[0]!.id)).toBe(true);
+    // Alle linjene peker nå på Matvaretabellen-motparten (delt slug; `ingredients.slug` er unik i
+    // databasen), så ingen eksempelingrediens seedes som egen rad.
+    expect(prepared.ingredients).toHaveLength(0);
     const eggerore = prepared.recipes[0]!;
     expect(eggerore.ingredients.map((line) => line.ingredientId)).toEqual([
-      "ing-egg",
+      "ing-mvt-egg",
       "ing-mvt-gulrot",
       "ing-mvt-rapsolje",
     ]);
@@ -69,7 +68,7 @@ describe("prepareExampleRecipesSeed", () => {
     const snapshotIds = new Set(prepared.sourceSnapshots.map((snapshot) => snapshot.id));
     const ingredientIds = new Set(prepared.ingredients.map((ingredient) => ingredient.id));
     const matvaretabellenIds = new Set(
-      ["ing-mvt-havregryn", "ing-mvt-gulrot", "ing-mvt-rode-linser", "ing-mvt-tofu", "ing-mvt-rapsolje"].map(mapId),
+      ["ing-mvt-havregryn", "ing-mvt-gulrot", "ing-mvt-rode-linser", "ing-mvt-tofu", "ing-mvt-rapsolje", "ing-mvt-egg"].map(mapId),
     );
 
     for (const snapshot of prepared.sourceSnapshots) expect(isUuid(snapshot.id)).toBe(true);
