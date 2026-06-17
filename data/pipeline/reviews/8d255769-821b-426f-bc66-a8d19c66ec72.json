@@ -1,0 +1,30 @@
+{
+  "candidateId": "8d255769-821b-426f-bc66-a8d19c66ec72",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "merge_identitet",
+        "detail": "Serranochili er kanonisert til jalapeño (proxy for fersk grønn chili). Defensibelt ernæringsmessig, men ikke samme art – bør bekreftes."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Koriander oppgitt som «1 bunt» (uspesifisert) og inngår ikke i massen; tomat og løk bærer skåren. Confidence (57–65 %) ærlig fremstilt."
+      },
+      {
+        "category": "annet",
+        "detail": "Skiller seg fra pico de gallo ved blendet tekstur, hermetisk tomat og serrano uten lime. Vurdert som unik rett."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "publish",
+    "blockers": [],
+    "notes": [
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

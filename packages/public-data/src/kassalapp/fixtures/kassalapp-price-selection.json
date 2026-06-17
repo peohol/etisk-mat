@@ -342,6 +342,21 @@
     "retrievedAt": "2026-06-15T03:39:59.567Z"
   },
   {
+    "ingredientId": "ing-mvt-persille",
+    "ean": "7031540000475",
+    "productName": "Kruspersille 6,5cm Potte Gartner",
+    "store": "SPAR",
+    "nokPerKg": 133.92,
+    "currency": "NOK",
+    "sourcePrice": 22.9,
+    "packageWeight": 171,
+    "packageUnit": "g",
+    "weightSource": "field",
+    "basis": "weight",
+    "url": "https://spar.no/nettbutikk/varer/frukt-og-gront/krydderurter/persille/kruspersille-7031540000475",
+    "retrievedAt": "2026-06-17T09:12:16.481Z"
+  },
+  {
     "ingredientId": "ing-mvt-plantebasert-middagsdeig",
     "ean": "7072175110344",
     "productName": "Flowfood Mince 400g",
@@ -430,6 +445,21 @@
     "basis": "weight",
     "url": "https://kiwi.no/aktuelt/dagligvarer/#5701027004198",
     "retrievedAt": "2026-06-15T03:40:16.062Z"
+  },
+  {
+    "ingredientId": "ing-mvt-sitronsaft",
+    "ean": "5410233710020",
+    "productName": "Sitronsaft 250ml",
+    "store": "Engrosnett",
+    "nokPerKg": 104.32,
+    "currency": "NOK",
+    "sourcePrice": 26.08,
+    "packageWeight": 250,
+    "packageUnit": "ml",
+    "weightSource": "name",
+    "basis": "volume",
+    "url": "https://engrosnett.no/drikkevarer/kaffetilbehor/sitronsaft-250ml",
+    "retrievedAt": "2026-06-17T09:12:14.985Z"
   },
   {
     "ingredientId": "ing-mvt-smor",

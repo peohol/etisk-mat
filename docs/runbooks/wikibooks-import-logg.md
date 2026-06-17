@@ -78,3 +78,141 @@ rotårsak, og hvilken fiks som ble gjort (eller hva som krever en beslutning fra
     grunnlag som hermetisk tomat. Gjelder nå alle tomatretter (salsa/suppe/bruschetta).
   - limesaft gjenbrukt fra guacamole-utkastet (match_existing på draft-id, ingen dublett).
 - **Status:** God plantebasert rett; miljø-confidence 55 % takket være tomat- og løk-mapping.
+
+### 4. Eggerøre — PUBLISERT ✅
+- **Kandidat:** d6cfff34-d060-4ca9-834d-7ecb073d94eb. Kilde: Cookbook:Basic Scrambled Eggs.
+- **Skår (pipeline):** helse 58/100 (68 %), miljø 57/100 (10 %), dyrevelferd 16/100 (6 %), etikk 25/100 (15 %).
+  Massedekning 80 % (egg løst via standardvekt). Full næringsdekning (5/5).
+- **Fiks:** egg/salt/pepper var i korpuset (matchet). Egg fikk P&N «Eggs»-miljømapping (gjelder også
+  pannekake/bananbrød). **Rotårsak til lav etikk:** egg mangler norsk verpehøns-velferdsbevis →
+  velferd faller til ~0. Nettlaget reberegner og viser miljø høyere (egg→Eggs) enn pipeline-snapshotet.
+
+### 5. Potetmos — PUBLISERT ✅
+- **Kandidat:** c8748e13-32fb-4ef1-a829-50ccabc3ab64. Kilde: Cookbook:Mashed Potatoes.
+- **Skår:** helse 71/100 (85 %), miljø 83/100 (67 %), dyrevelferd 59/100 (30 %), etikk 70/100 (54 %).
+  Massedekning **100 %**. Beste totalskår av batchen.
+- **Fiks (rotårsak):** kilden oppgir bare et FORHOLD (½ oz smør + 1 ss melk per pund potet), ingen
+  absolutt mengde. Skalert til 800 g potet og dokumentert i beskrivelse/forklaring. potet+melk
+  mappet fra før.
+
+### 6. Coleslaw (kålsalat) — PUBLISERT ✅
+- **Kandidat:** b0104962-4b3a-4b27-b7a3-c562f52c4ecd. Kilde: Cookbook:Coleslaw I.
+- **Skår:** helse 71/100 (42 %), miljø 83/100 (54 %), etikk 77/100 (48 %). Massedekning 50 %.
+- **Fiks (rotårsak):** «1 head white cabbage» traff ikke katalogen fordi hvitkål heter **«Hodekål»**
+  i Matvaretabellen. Målrettet hentet Hodekål (06.037) og P&N-mappet → «Brassicas». Kål (900 g) +
+  rødløk (150 g, matchet til løk) bærer massen. Majones/eplesidereddik → create_new (dressing uten data).
+
+### 7. Krydret tomatsuppe — PUBLISERT ✅
+- **Kandidat:** 1147951a-0893-43e8-901d-26065b62b6b8. Kilde: Cookbook:Spicy Tomato Soup.
+- **Skår (nettlag, reberegnet):** helse 52/100 (49 %), miljø 68/100 (61 %), dyrevelferd 59/100,
+  etikk 59/100. Massedekning 57 %.
+- **Problemer + fiks (rotårsak):**
+  - Halvt kremfløte. Hentet «Kremfløte 37 %» (01.015). Ingen egen P&N-fløtekategori → mappet til
+    «Milk» som **proxy** (undervurderer trolig fløtens fotavtrykk – flagget for repo-eier).
+  - **Velferds-artefakt:** kremfløte fikk i første runde velferd 1/100 (ingen velferdsdata) → etikk 14
+    i pipeline-snapshotet. **Fiks:** kjørte `acquire-welfare --ingredient ing-mvt-kremflote
+    --species dairy_cattle` (samme melkeku-rubrikk som melk/smør, ADR 0075 – konsistent kuratering,
+    ikke ny metodikk). Nettlaget reberegner da velferd 59/etikk 59. Pipeline-snapshotet i `scores/`
+    beholder 14 (det vises aldri – nettet reberegner alltid, se under).
+
+### 8. Bruschetta — PUBLISERT ✅
+- **Kandidat:** afcfb239-7f94-4336-bf3b-17f7468845d1. Kilde: Cookbook:Bruschetta.
+- **Skår:** helse 78/100 (34 %), miljø 71/100 (51 %), etikk 74/100 (42 %). Massedekning 40 %.
+- **Fiks (rotårsak):** nesten alt «etter behov». Hentet «Loff» (05.060) → P&N «Wheat & Rye», satte
+  brød 400 g («1 brød») og hvitløk 25 g («½ hvitløk») som kuratert anslag. Salt/pepper/olje uspesifisert.
+  Toppinger er «whatever you choose» i kilden → utelatt som faste ingredienser.
+
+### 9. Amerikanske pannekaker — PUBLISERT ✅
+- **Kandidat:** cb945d13-9619-4ad2-9a4d-dcd391589be7. Kilde: Cookbook:Pancakes (North American).
+  (Frøet rettet fra disambiguerings-sida «Cookbook:Pancake» – se seksjon «Frø-rettelser».)
+- **Skår:** helse 73/100 (57 %), miljø 60/100 (68 %), dyrevelferd 48/100 (16 %), etikk 59/100 (39 %).
+  Massedekning 67 %. Mel/melk/egg/sukker mappet. bakepulver → create_new.
+
+### 10. Salsa — PUBLISERT ✅
+- **Kandidat:** 8d255769-821b-426f-bc66-a8d19c66ec72. Kilde: Cookbook:Salsa (recipe).
+  (Frøet rettet fra ingrediens-sida «Cookbook:Salsa».)
+- **Skår:** helse 58/100 (57 %), miljø 77/100 (65 %), etikk 67/100 (61 %). Massedekning 67 %.
+- **Vurdering:** dedup mot pico de gallo – vurdert UNIK (blendet, hermetisk tomat, serrano, ingen
+  lime, vs. frisk hakket pico med lime). Serranochili kanonisert til jalapeño (proxy). Koriander «1 bunt».
+
+### 11. Tabbouleh — PUBLISERT ✅
+- **Kandidat:** 28492c60-65af-4ced-823d-73ea874bfc53. Kilde: Cookbook:Tabbouleh I.
+  (Frøet rettet fra disambiguerings-sida «Cookbook:Tabbouleh».)
+- **Skår:** helse 51/100 (51 %), miljø 63/100 (45 %), etikk 57/100 (48 %). Massedekning 73 %.
+- **Fiks:** hentet Bulgur (05.233 «Bulgurgryn, tørr») → P&N «Wheat & Rye»; sitronsaft → «Citrus Fruit»,
+  persille → «Other Vegetables» (proxy). Paprika/oliven (valgfrie) → create_new.
+
+### 12. Hummus — IKKE PUBLISERT (blokkert i frøet) ⛔
+- **Kilde:** Cookbook:Hummus. **Steg:** allerede før ekstraksjon.
+- **Rotårsak:** «Cookbook:Hummus» er en INGREDIENS-/oversiktsside (`{{ingredient}}`) UTEN
+  ingrediensliste eller fremgangsmåte, og lenker ikke til en egen oppskriftsside (kun til
+  ingrediensen «Chickpea»). Ekstraksjons-steget ville stoppet den («ingen komplett oppskrift funnet»).
+- **Hva som trengs (repo-eier-beslutning):** en konkret hummus-OPPSKRIFTSTITTEL på Wikibooks Cookbook
+  (de andre frøene hadde en lenket undersides-oppskrift å peke til; det fant jeg ikke for hummus).
+  Frø-entryen er beholdt og annotert; ikke gjettet på en tittel (ingen oppdiktede data).
+
+## Frø-rettelser (kode-fiks, `packages/recipe-crawler/src/seed.ts`)
+
+4 av 12 frø-titler pekte på disambiguerings-/oversiktssider, ikke oppskrifter (rotårsak: feil
+verifikasjon da frølista ble laget). Rettet til de FAKTISKE oppskriftssidene som sidene selv lenker til
+(ingen gjetting, kun crawl-kommandoen + frølista):
+- `Cookbook:Tabbouleh` → `Cookbook:Tabbouleh I`
+- `Cookbook:Salsa` → `Cookbook:Salsa (recipe)`
+- `Cookbook:Pancake` → `Cookbook:Pancakes (North American)`
+- `Cookbook:Hummus` → uendret (fant ingen lenket oppskriftsside – se #12).
+
+## Korpus-utvidelser gjort underveis (sanksjonert, fra godkjente kilder)
+
+- **Matvaretabellen-henting (ADR 0073)** med food-id der auto-matcheren var usikker: egg (02.001),
+  sukker (09.002), fersk tomat (06.754), hodekål (06.037), kremfløte (01.015), loff (05.060),
+  bulgur (05.233). Auto-hentet i tillegg: avokado, jalapeño, koriander, banan, natron, sitronsaft, persille.
+- **P&N-miljømapping (ADR 0074):** fersk tomat→Tomatoes, egg→Eggs, hodekål→Brassicas, loff→Wheat&Rye,
+  bulgur→Wheat&Rye, sitronsaft→Citrus Fruit, persille→Other Vegetables (proxy), kremfløte→Milk (proxy).
+- **Dyrevelferd (ADR 0075):** kremfløte→melkeku-rubrikk (samme som melk/smør).
+
+## Viktig om skåre-visning (pipeline-snapshot vs. nettlag)
+
+Pipelinen lagrer et skåre-SNAPSHOT (`data/pipeline/scores/`) på publiseringstidspunktet. Nettlaget
+(`pipelineRecipeView`, brukt BÅDE i liste og detalj) REBEREGNER skårene live fra ingrediensene +
+gjeldende bevis/mapping (Matvaretabellen/P&N/velferd). Når jeg la til mapping/velferd ETTER at en rett
+ble skåret (egg→Eggs, kremfløte-velferd), avviker snapshotet fra det nettet faktisk viser – men
+snapshotet vises aldri. Verifisert ved kjøring: krydret tomatsuppe viser velferd 59/etikk 59 (ikke
+snapshotets 1/14); eggerøre viser miljø-confidence 0,46 (ikke 0,10).
+
+## ÆRLIG TOTALVURDERING
+
+**Resultat: 11 av 12 publisert.** Den siste (hummus) er en feil i frølista (ingrediensside, ikke
+oppskrift), ikke en svikt i løypa.
+
+**Fungerer importen?** Ja, løypa fungerer ende-til-ende og er robust: extract → standardize → dedup →
+acquire-gaps → canonicalize → evidence → score → explain → equip → review → published. Alle de 11
+ekte oppskriftene kom HELT FRAM til published uten å presse noe forbi gaten (skeptiker
+pass_with_warnings, ærlige forbehold). Ingen oppdiktede data.
+
+**Vanligste feilkilder (rotårsaker), i synkende rekkefølge:**
+1. **Manglende P&N-miljømapping** er den største kvalitetsbegrensningen. `acquire-gaps` henter
+   ernæring + pris automatisk, men IKKE miljø – nye plantebaserte råvarer (avokado, lime, chili)
+   gir derfor svært lav miljø-confidence (guacamole: 2 %) til de mappes manuelt. Jeg mappet de
+   åpenbare (tomat, kål, bulgur, sitron, loff, egg), men avokado/lime/chili/koriander gjenstår.
+2. **Tvetydig navne-matching i acquire-gaps.** Vanlige varer (egg, sukker, salt, tomat, potet) gir
+   «usikkert treff» fordi katalognavnet er kvalifisert («Egg, rå», «Sukker, hvitt», «Hodekål»). Måtte
+   hente med food-id. Auto-matcheren tør ikke gjette – riktig, men gir mye manuelt arbeid.
+3. **Enheter i kilden (cups/«1 head»/«to taste»/ratio).** Wikibooks bruker kopper, «1 bunt», «etter
+   behov» og forhold. Måtte gjøre kuraterte porsjonsanslag (dokumentert i `note`) for å få masse.
+   ts/ss-mengder gir sjelden massebidrag (ingen tetthet) → lav massedekning (40–67 %).
+4. **Dyrevelferd uten norsk bevis.** Meieri/egg får en lav «intensiv»-default til velferdsbevis legges
+   inn; egg (verpehøns-rubrikk) mangler fortsatt. Drar etikken kraftig ned for eggeretter (eggerøre 25).
+5. **Frøliste-kvalitet.** 4 av 12 titler var ikke oppskrifter.
+
+**Hva bør forbedres for at FLERE skal publiseres automatisk (uten meg):**
+- **Auto-hent miljø (P&N) i `acquire-gaps`**, ikke bare ernæring – med en navn/kategori→P&N-tabell for
+  vanlige råvarer (tomat, kål, sitrus, paprika, urter). Dette ville hevet miljø-confidence mest.
+- **Food-id-hint / aksepter trygt «beste treff»** i acquire-gaps for åpenbare varer, eller en
+  alias-tabell (egg→«Egg, rå», sukker→«Sukker, hvitt», hvitkål→«Hodekål») så vanlige varer matcher uten food-id.
+- **Kopp/stk→gram-tabell** for vanlige råvarer (cups chopped tomato/onion, «1 head cabbage») så
+  standardiseringen slipper manuelle anslag.
+- **Verpehøns- og fløte-velferdsrubrikk** så egg/fløteretter ikke får misvisende lav etikk.
+- **Frø-validering:** et lite sjekk-steg som avviser disambiguerings-/ingrediens-sider (`{{ingredient}}`,
+  `{{Cookdp}}`, ingen `== Ingredients ==`) før de havner i innboksen.
+- **Velg P&N-proxy bevisst (repo-eier):** kremfløte→Milk og avokado understøttes ikke godt av P&N;
+  trenger en beslutning om egne kategorier/justering.

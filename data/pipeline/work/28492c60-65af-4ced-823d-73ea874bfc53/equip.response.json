@@ -1,0 +1,55 @@
+{
+  "steps": [
+    { "id": "g-0", "order": 0, "kind": "gather_ingredients", "text": "Finn frem alt: bulgur, olivenolje, sitronsaft, salt, pepper, persille, paprika, oliven, muskatnøtt og tomater.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 140, "displayUnit": "g" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 120, "displayUnit": "ml" },
+        { "recipeIngredientPosition": 2, "displayQuantity": 120, "displayUnit": "ml" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 1, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 4 },
+        { "recipeIngredientPosition": 5, "displayQuantity": 50, "displayUnit": "g" },
+        { "recipeIngredientPosition": 6, "displayQuantity": 75, "displayUnit": "g" },
+        { "recipeIngredientPosition": 7, "displayQuantity": 75, "displayUnit": "g" },
+        { "recipeIngredientPosition": 8 },
+        { "recipeIngredientPosition": 9 },
+        { "recipeIngredientPosition": 10, "displayQuantity": 3, "displayUnit": "stk" }
+      ] },
+    { "id": "g-1", "order": 1, "kind": "gather_equipment", "text": "Finn frem utstyr: stor bolle, vannkoker eller kjele, dørslag, kniv, skjærefjøl, målebeger og måleskjeer.",
+      "equipment": ["Stor bolle", "Vannkoker", "Dørslag", "Kniv", "Skjærefjøl", "Målebeger", "Måleskjeer"] },
+    { "id": "g-2", "order": 2, "kind": "prep", "text": "Dekk bulguren med kokende vann i den store bollen og la den stå i 5 minutter, hell deretter av vannet i dørslaget.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 0, "displayQuantity": 140, "displayUnit": "g" }],
+      "equipment": ["Stor bolle", "Vannkoker", "Dørslag"], "timer": { "durationSeconds": 300, "label": "Bløtlegg bulgur" } },
+    { "id": "g-3", "order": 3, "kind": "combine", "text": "Rør sitronsaft, olivenolje, salt og pepper inn i bulguren, og sett bollen kaldt mens grønnsakene hakkes.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 2, "displayQuantity": 120, "displayUnit": "ml" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 120, "displayUnit": "ml" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 1, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 4 }
+      ],
+      "equipment": ["Stor bolle", "Målebeger", "Måleskjeer"] },
+    { "id": "g-4", "order": 4, "kind": "prep", "text": "Kjern ut og finhakk paprikaene, og finhakk persillen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 6, "displayQuantity": 75, "displayUnit": "g", "note": "finhakket" },
+        { "recipeIngredientPosition": 7, "displayQuantity": 75, "displayUnit": "g", "note": "finhakket" },
+        { "recipeIngredientPosition": 5, "displayQuantity": 50, "displayUnit": "g", "note": "finhakket" }
+      ],
+      "equipment": ["Kniv", "Skjærefjøl"] },
+    { "id": "g-5", "order": 5, "kind": "prep", "text": "Skåld og skrell tomatene, fjern frøene og hakk dem fint.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 10, "displayQuantity": 3, "displayUnit": "stk", "note": "uten frø, finhakket" }],
+      "equipment": ["Kniv", "Skjærefjøl"] },
+    { "id": "g-6", "order": 6, "kind": "combine", "text": "Bland alle grønnsakene sammen med oliven og muskatnøtt inn i bulguren.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 5 },
+        { "recipeIngredientPosition": 6 },
+        { "recipeIngredientPosition": 7 },
+        { "recipeIngredientPosition": 10 },
+        { "recipeIngredientPosition": 8 },
+        { "recipeIngredientPosition": 9 }
+      ],
+      "equipment": ["Stor bolle"] },
+    { "id": "g-7", "order": 7, "kind": "rest", "text": "Sett salaten kaldt i minst 4 timer før servering.",
+      "equipment": ["Stor bolle"], "timer": { "durationSeconds": 14400, "label": "Kjøl tabbouleh" } }
+  ],
+  "confidence": 0.6,
+  "status": "needs_review"
+}

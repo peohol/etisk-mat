@@ -118,5 +118,29 @@
     "canonicalName": "Loff",
     "category": "korn",
     "rationale": "Auto-hentet fra Matvaretabellen («Loff, fint brød (0-25 %), kjøpt», matvarekode 05.060). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.729",
+    "ingredientId": "ing-mvt-sitronsaft",
+    "slug": "sitronsaft",
+    "canonicalName": "Sitronsaft",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Sitronsaft, flaske», matvarekode 06.729). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.050",
+    "ingredientId": "ing-mvt-persille",
+    "slug": "persille",
+    "canonicalName": "Persille",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Persille, norsk, rå», matvarekode 06.050). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "05.233",
+    "ingredientId": "ing-mvt-bulgurgryn",
+    "slug": "bulgurgryn",
+    "canonicalName": "Bulgurgryn",
+    "category": "korn",
+    "rationale": "Auto-hentet fra Matvaretabellen («Bulgurgryn, tørr», matvarekode 05.233). Kategori valgt manuelt – mapping bør reviewes."
   }
 ]

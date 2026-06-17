@@ -1,0 +1,23 @@
+{
+  "id": "cb945d13-9619-4ad2-9a4d-dcd391589be7",
+  "status": "published",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Pancakes_(North_American)",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:pancakes_(north_american)",
+  "recipeId": "recipe-amerikanske-pannekaker",
+  "sourceTitle": "Cookbook:Pancakes (North American)",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1781687386933-1",
+    "run-1781687509423-1",
+    "run-1781687510697-1",
+    "run-1781687661735-1",
+    "331f45bf-97ab-46a0-8bad-6d020574c8ea",
+    "19f13a1d-93ce-4208-940b-a5b2f1103b10",
+    "run-1781687927701-1",
+    "run-1781687929114-1",
+    "run-1781687930469-1"
+  ],
+  "discoveredAt": "2026-06-17T09:08:54.986Z",
+  "statusChangedAt": "2026-06-17T09:18:50.471Z"
+}

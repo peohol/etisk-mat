@@ -1,0 +1,116 @@
+{
+  "recipeId": "recipe-salsa",
+  "dimension": "health",
+  "coverage": [
+    {
+      "ingredientId": "ing-mvt-hermetiske-tomater",
+      "ingredientName": "Hermetiske tomater",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-070-kcal",
+        "ev-mvt-06-070-kj",
+        "ev-mvt-06-070-g-protein",
+        "ev-mvt-06-070-g-fat",
+        "ev-mvt-06-070-g-carbohydrate",
+        "ev-mvt-06-070-g-fiber",
+        "ev-mvt-06-070-g-sugar",
+        "ev-mvt-06-070-g-saturated-fat",
+        "ev-mvt-06-070-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-koriander",
+      "ingredientName": "Koriander",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-121-kcal",
+        "ev-mvt-06-121-kj",
+        "ev-mvt-06-121-g-protein",
+        "ev-mvt-06-121-g-fat",
+        "ev-mvt-06-121-g-carbohydrate",
+        "ev-mvt-06-121-g-fiber",
+        "ev-mvt-06-121-g-sugar",
+        "ev-mvt-06-121-g-saturated-fat",
+        "ev-mvt-06-121-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-jalape-o",
+      "ingredientName": "Jalapeño",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-125-kcal",
+        "ev-mvt-06-125-kj",
+        "ev-mvt-06-125-g-protein",
+        "ev-mvt-06-125-g-fat",
+        "ev-mvt-06-125-g-carbohydrate",
+        "ev-mvt-06-125-g-fiber",
+        "ev-mvt-06-125-g-sugar",
+        "ev-mvt-06-125-g-saturated-fat",
+        "ev-mvt-06-125-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-lok",
+      "ingredientName": "Løk",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-042-kcal",
+        "ev-mvt-06-042-kj",
+        "ev-mvt-06-042-g-protein",
+        "ev-mvt-06-042-g-fat",
+        "ev-mvt-06-042-g-carbohydrate",
+        "ev-mvt-06-042-g-fiber",
+        "ev-mvt-06-042-g-sugar",
+        "ev-mvt-06-042-g-saturated-fat",
+        "ev-mvt-06-042-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "ingredientName": "Salt",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-12-022-kcal",
+        "ev-mvt-12-022-kj",
+        "ev-mvt-12-022-g-protein",
+        "ev-mvt-12-022-g-fat",
+        "ev-mvt-12-022-g-carbohydrate",
+        "ev-mvt-12-022-g-fiber",
+        "ev-mvt-12-022-g-sugar",
+        "ev-mvt-12-022-g-saturated-fat",
+        "ev-mvt-12-022-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "ingredientName": "Pepper",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-12-111-kcal",
+        "ev-mvt-12-111-kj",
+        "ev-mvt-12-111-g-protein",
+        "ev-mvt-12-111-g-fat",
+        "ev-mvt-12-111-g-carbohydrate",
+        "ev-mvt-12-111-g-fiber",
+        "ev-mvt-12-111-g-sugar",
+        "ev-mvt-12-111-g-saturated-fat",
+        "ev-mvt-12-111-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    }
+  ],
+  "coveredCount": 6,
+  "gapCount": 0
+}

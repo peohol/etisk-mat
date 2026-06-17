@@ -136,5 +136,23 @@
     "product": "Wheat & Rye (Bread)",
     "label": "Loff (Wheat & Rye)",
     "rationale": "Loff/hvetebrød mappet til P&N «Wheat & Rye (Bread)» (korngrunnlag)."
+  },
+  {
+    "ingredientId": "ing-mvt-sitronsaft",
+    "product": "Citrus Fruit",
+    "label": "Sitronsaft (Citrus Fruit)",
+    "rationale": "Sitronsaft mappet til P&N «Citrus Fruit» (sitrusgrunnlag)."
+  },
+  {
+    "ingredientId": "ing-mvt-persille",
+    "product": "Other Vegetables",
+    "label": "Persille (Other Vegetables)",
+    "rationale": "Persille mappet til P&N «Other Vegetables» (generell grønnsakskategori for urter uten egen P&N-kategori; proxy)."
+  },
+  {
+    "ingredientId": "ing-mvt-bulgurgryn",
+    "product": "Wheat & Rye (Bread)",
+    "label": "Bulgurgryn (Wheat & Rye)",
+    "rationale": "Bulgur (hvetegryn) mappet til P&N «Wheat & Rye (Bread)» (hvetegrunnlag)."
   }
 ]

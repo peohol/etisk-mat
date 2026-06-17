@@ -1,0 +1,10 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-hvetemel", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-hvetemel", "mergeConfidence": 0.95, "mergeReason": "Hvetemel." },
+    { "recipeIngredientId": "ing-bakepulver", "decision": "create_new", "proposedNameNb": "bakepulver", "categories": ["annet"], "mergeConfidence": 0.7, "mergeReason": "Bakepulver (hevemiddel); ingen treff i korpuset." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Salt." },
+    { "recipeIngredientId": "ing-melk", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-melk", "mergeConfidence": 0.95, "mergeReason": "Melk." },
+    { "recipeIngredientId": "ing-egg", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-egg", "mergeConfidence": 0.96, "mergeReason": "Egg." },
+    { "recipeIngredientId": "ing-sukker", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-sukker", "mergeConfidence": 0.95, "mergeReason": "Hvitt sukker." }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "candidateId": "cb945d13-9619-4ad2-9a4d-dcd391589be7",
+  "scores": [
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-amerikanske-pannekaker",
+      "dimension": "health",
+      "basis": "per_100g",
+      "value": 73.0403234166062,
+      "confidence": 0.5666666666666665,
+      "formulaVersion": "health-recipe@1.1.0",
+      "dataVersion": "health-recipe-profile@1.1.0",
+      "computedAt": "2026-06-17T09:14:24.300Z",
+      "explanation": {
+        "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Næringstetthet",
+            "contribution": 35.00984762102208,
+            "value": 64.18472063854048,
+            "weight": 0.5454545454545454,
+            "evidenceIds": [
+              "ev-mvt-05-010-g-fiber",
+              "ev-mvt-01-291-g-fiber",
+              "ev-mvt-02-001-g-fiber",
+              "ev-mvt-09-002-g-fiber",
+              "ev-mvt-05-010-g-protein",
+              "ev-mvt-01-291-g-protein",
+              "ev-mvt-02-001-g-protein",
+              "ev-mvt-09-002-g-protein"
+            ],
+            "note": "Delskår 64.2/100 (rettens profil per 100 g: base 40; fiber 1.3683010262257698 g → +6.8 (tak 35); protein 6.9372862029646525 g → +17.3 (tak 25)); re-normalisert andel 55 %"
+          },
+          {
+            "label": "Uheldig belastning",
+            "contribution": 38.03047579558412,
+            "value": 83.66704675028507,
+            "weight": 0.45454545454545453,
+            "evidenceIds": [
+              "ev-mvt-05-010-g-salt",
+              "ev-mvt-01-291-g-salt",
+              "ev-mvt-02-001-g-salt",
+              "ev-mvt-09-002-g-salt",
+              "ev-mvt-05-010-g-sugar",
+              "ev-mvt-01-291-g-sugar",
+              "ev-mvt-02-001-g-sugar",
+              "ev-mvt-09-002-g-sugar",
+              "ev-mvt-05-010-g-saturated-fat",
+              "ev-mvt-01-291-g-saturated-fat",
+              "ev-mvt-02-001-g-saturated-fat",
+              "ev-mvt-09-002-g-saturated-fat"
+            ],
+            "note": "Delskår 83.7/100 (rettens profil per 100 g: base 100; salt 0.1071835803876853 g → −2.1 (tak 50); sukker 5.763968072976054 g → −11.5 (tak 30); mettet fett 0.887115165336374 g → −2.7 (tak 30)); re-normalisert andel 45 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-mvt-05-010-g-fiber",
+          "ev-mvt-01-291-g-fiber",
+          "ev-mvt-02-001-g-fiber",
+          "ev-mvt-09-002-g-fiber",
+          "ev-mvt-05-010-g-protein",
+          "ev-mvt-01-291-g-protein",
+          "ev-mvt-02-001-g-protein",
+          "ev-mvt-09-002-g-protein",
+          "ev-mvt-05-010-g-salt",
+          "ev-mvt-01-291-g-salt",
+          "ev-mvt-02-001-g-salt",
+          "ev-mvt-09-002-g-salt",
+          "ev-mvt-05-010-g-sugar",
+          "ev-mvt-01-291-g-sugar",
+          "ev-mvt-02-001-g-sugar",
+          "ev-mvt-09-002-g-sugar",
+          "ev-mvt-05-010-g-saturated-fat",
+          "ev-mvt-01-291-g-saturated-fat",
+          "ev-mvt-02-001-g-saturated-fat",
+          "ev-mvt-09-002-g-saturated-fat"
+        ],
+        "caveats": [
+          "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 4 av 6 linjer fikk masse; uløste linjer inngår ikke.",
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-amerikanske-pannekaker",
+      "dimension": "environment",
+      "basis": "per_100g",
+      "value": 60.05424847780868,
+      "confidence": 0.6833503370741566,
+      "formulaVersion": "environment-recipe@1.1.0",
+      "dataVersion": "environment-recipe-intensity@1.1.0",
+      "computedAt": "2026-06-17T09:14:24.300Z",
+      "explanation": {
+        "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Klimagassutslipp",
+            "contribution": 16.868379879995153,
+            "value": 60.72616756798255,
+            "weight": 0.2777777777777778,
+            "evidenceIds": [
+              "ev-pn-co2e-ing-mvt-hvetemel",
+              "ev-pn-co2e-ing-mvt-melk",
+              "ev-pn-co2e-ing-mvt-egg"
+            ],
+            "note": "Delskår 60.7/100 (rettens massevektede intensitet: 2.900588 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+          },
+          {
+            "label": "Arealbeslag",
+            "contribution": 8.58898516669484,
+            "value": 51.53391100016904,
+            "weight": 0.16666666666666666,
+            "evidenceIds": [
+              "ev-pn-land-ing-mvt-hvetemel",
+              "ev-pn-land-ing-mvt-melk",
+              "ev-pn-land-ing-mvt-egg"
+            ],
+            "note": "Delskår 51.5/100 (rettens massevektede intensitet: 7.163176 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+          },
+          {
+            "label": "Pesticid- og økotoksisk belastning",
+            "contribution": 8.857642121211175,
+            "value": 79.71877909090058,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-agb-ecotox-ing-mvt-hvetemel",
+              "ev-agb-ecotox-ing-mvt-melk"
+            ],
+            "note": "Delskår 79.7/100 (rettens massevektede intensitet: 14.075676 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Vannbruk",
+            "contribution": 2.918440402158118,
+            "value": 26.26596361942306,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-watersc-ing-mvt-hvetemel",
+              "ev-pn-watersc-ing-mvt-melk",
+              "ev-pn-watersc-ing-mvt-egg"
+            ],
+            "note": "Delskår 26.3/100 (rettens massevektede intensitet: 23392.695294 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Biodiversitet og avskoging",
+            "contribution": 14.024024024024024,
+            "value": 63.10810810810811,
+            "weight": 0.2222222222222222,
+            "evidenceIds": [
+              "ev-deduce-bio-ing-mvt-hvetemel",
+              "ev-deduce-bio-ing-mvt-melk"
+            ],
+            "note": "Delskår 63.1/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 63.1/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+          },
+          {
+            "label": "Eutrofiering og forsuring",
+            "contribution": 8.796776883725364,
+            "value": 79.17099195352829,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-so2e-ing-mvt-hvetemel",
+              "ev-pn-so2e-ing-mvt-melk",
+              "ev-pn-so2e-ing-mvt-egg",
+              "ev-pn-po4e-ing-mvt-hvetemel",
+              "ev-pn-po4e-ing-mvt-melk",
+              "ev-pn-po4e-ing-mvt-egg"
+            ],
+            "note": "Delskår 79.2/100 (rettens massevektede intensitet: snitt av 22.485529 g SO2e/kg → 100 − 15·log2(1 + v/10) og 11.102353 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-pn-co2e-ing-mvt-hvetemel",
+          "ev-pn-co2e-ing-mvt-melk",
+          "ev-pn-co2e-ing-mvt-egg",
+          "ev-pn-land-ing-mvt-hvetemel",
+          "ev-pn-land-ing-mvt-melk",
+          "ev-pn-land-ing-mvt-egg",
+          "ev-agb-ecotox-ing-mvt-hvetemel",
+          "ev-agb-ecotox-ing-mvt-melk",
+          "ev-pn-watersc-ing-mvt-hvetemel",
+          "ev-pn-watersc-ing-mvt-melk",
+          "ev-pn-watersc-ing-mvt-egg",
+          "ev-deduce-bio-ing-mvt-hvetemel",
+          "ev-deduce-bio-ing-mvt-melk",
+          "ev-pn-so2e-ing-mvt-hvetemel",
+          "ev-pn-so2e-ing-mvt-melk",
+          "ev-pn-so2e-ing-mvt-egg",
+          "ev-pn-po4e-ing-mvt-hvetemel",
+          "ev-pn-po4e-ing-mvt-melk",
+          "ev-pn-po4e-ing-mvt-egg"
+        ],
+        "caveats": [
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 4 av 6 linjer fikk masse; uløste linjer inngår ikke.",
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-amerikanske-pannekaker",
+      "dimension": "welfare",
+      "basis": "unspecified",
+      "value": 48.131147540983605,
+      "confidence": 0.16393442622950818,
+      "formulaVersion": "welfare-recipe@1.0.0",
+      "dataVersion": "welfare-recipe-massweighted@1.0.0",
+      "computedAt": "2026-06-17T09:14:24.300Z",
+      "explanation": {
+        "summary": "Rettens dyrevelferd (welfare-recipe@1.0.0): massevektet over 2 animalske ingredienser.",
+        "factors": [
+          {
+            "label": "Melk",
+            "contribution": 47.950819672131146,
+            "value": 58.5,
+            "weight": 0.8197,
+            "evidenceIds": [
+              "ev-animalia-cattle-ing-mvt-melk-wq_feeding",
+              "ev-animalia-cattle-ing-mvt-melk-wq_environment",
+              "ev-animalia-cattle-ing-mvt-melk-wq_health",
+              "ev-animalia-cattle-ing-mvt-melk-wq_behaviour",
+              "ev-animalia-cattle-ing-mvt-melk-wq_slaughter"
+            ],
+            "note": "welfare@1.0.0 58.5/100 × masseandel 82 % (confidence 0.30)"
+          },
+          {
+            "label": "Egg",
+            "contribution": 0.18032786885245902,
+            "value": 1,
+            "weight": 0.1803,
+            "evidenceIds": [],
+            "note": "welfare@1.0.0 1.0/100 × masseandel 18 % (confidence 0.00)"
+          }
+        ],
+        "evidenceIds": [
+          "ev-animalia-cattle-ing-mvt-melk-wq_feeding",
+          "ev-animalia-cattle-ing-mvt-melk-wq_environment",
+          "ev-animalia-cattle-ing-mvt-melk-wq_health",
+          "ev-animalia-cattle-ing-mvt-melk-wq_behaviour",
+          "ev-animalia-cattle-ing-mvt-melk-wq_slaughter"
+        ],
+        "caveats": [
+          "Massevektet welfare@1.0.0 over rettens animalske ingredienser (intensiv størrelse).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 4 av 6 linjer fikk masse; uløste linjer inngår ikke."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-amerikanske-pannekaker",
+      "dimension": "ethics",
+      "basis": "unspecified",
+      "value": 58.939750045517556,
+      "confidence": 0.3919747143422938,
+      "formulaVersion": "ethics-recipe@1.0.0",
+      "dataVersion": "ethics-recipe-composition@1.0.0",
+      "computedAt": "2026-06-17T09:14:24.300Z",
+      "explanation": {
+        "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+        "factors": [
+          {
+            "label": "Helse (rett)",
+            "contribution": 73.0403234166062,
+            "value": 73.0403234166062,
+            "weight": 0.3,
+            "evidenceIds": [],
+            "note": "73.0/100 (health-recipe@1.1.0)"
+          },
+          {
+            "label": "Miljø (rett)",
+            "contribution": 60.05424847780868,
+            "value": 60.05424847780868,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "60.1/100 (environment-recipe@1.1.0)"
+          },
+          {
+            "label": "Dyrevelferd (rett)",
+            "contribution": 48.131147540983605,
+            "value": 48.131147540983605,
+            "weight": 0.35,
+            "evidenceIds": [],
+            "note": "48.1/100 (welfare-recipe@1.0.0)"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 4 av 6 linjer fikk masse; uløste linjer inngår ikke."
+        ]
+      },
+      "isExampleData": false
+    }
+  ]
+}

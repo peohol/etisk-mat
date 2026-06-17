@@ -1,0 +1,176 @@
+{
+  "recipeId": "recipe-tabbouleh",
+  "dimension": "health",
+  "coverage": [
+    {
+      "ingredientId": "ing-mvt-bulgurgryn",
+      "ingredientName": "Bulgurgryn",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-05-233-kcal",
+        "ev-mvt-05-233-kj",
+        "ev-mvt-05-233-g-protein",
+        "ev-mvt-05-233-g-fat",
+        "ev-mvt-05-233-g-carbohydrate",
+        "ev-mvt-05-233-g-fiber",
+        "ev-mvt-05-233-g-sugar",
+        "ev-mvt-05-233-g-saturated-fat",
+        "ev-mvt-05-233-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "ingredientName": "Olivenolje",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-08-019-kcal",
+        "ev-mvt-08-019-kj",
+        "ev-mvt-08-019-g-protein",
+        "ev-mvt-08-019-g-fat",
+        "ev-mvt-08-019-g-carbohydrate",
+        "ev-mvt-08-019-g-fiber",
+        "ev-mvt-08-019-g-sugar",
+        "ev-mvt-08-019-g-saturated-fat",
+        "ev-mvt-08-019-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-sitronsaft",
+      "ingredientName": "Sitronsaft",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-729-kcal",
+        "ev-mvt-06-729-kj",
+        "ev-mvt-06-729-g-protein",
+        "ev-mvt-06-729-g-fat",
+        "ev-mvt-06-729-g-carbohydrate",
+        "ev-mvt-06-729-g-fiber",
+        "ev-mvt-06-729-g-sugar",
+        "ev-mvt-06-729-g-saturated-fat",
+        "ev-mvt-06-729-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "ingredientName": "Salt",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-12-022-kcal",
+        "ev-mvt-12-022-kj",
+        "ev-mvt-12-022-g-protein",
+        "ev-mvt-12-022-g-fat",
+        "ev-mvt-12-022-g-carbohydrate",
+        "ev-mvt-12-022-g-fiber",
+        "ev-mvt-12-022-g-sugar",
+        "ev-mvt-12-022-g-saturated-fat",
+        "ev-mvt-12-022-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "ingredientName": "Pepper",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-12-111-kcal",
+        "ev-mvt-12-111-kj",
+        "ev-mvt-12-111-g-protein",
+        "ev-mvt-12-111-g-fat",
+        "ev-mvt-12-111-g-carbohydrate",
+        "ev-mvt-12-111-g-fiber",
+        "ev-mvt-12-111-g-sugar",
+        "ev-mvt-12-111-g-saturated-fat",
+        "ev-mvt-12-111-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-persille",
+      "ingredientName": "Persille",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-050-kcal",
+        "ev-mvt-06-050-kj",
+        "ev-mvt-06-050-g-protein",
+        "ev-mvt-06-050-g-fat",
+        "ev-mvt-06-050-g-carbohydrate",
+        "ev-mvt-06-050-g-fiber",
+        "ev-mvt-06-050-g-sugar",
+        "ev-mvt-06-050-g-saturated-fat",
+        "ev-mvt-06-050-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-gronn-paprika",
+      "ingredientName": "grønn paprika",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-rod-paprika",
+      "ingredientName": "rød paprika",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-oliven",
+      "ingredientName": "oliven",
+      "dimension": "health",
+      "covered": false,
+      "evidenceIds": [],
+      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+    },
+    {
+      "ingredientId": "ing-mvt-muskatnott",
+      "ingredientName": "Muskatnøtt",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-161-kcal",
+        "ev-mvt-06-161-kj",
+        "ev-mvt-06-161-g-protein",
+        "ev-mvt-06-161-g-fat",
+        "ev-mvt-06-161-g-carbohydrate",
+        "ev-mvt-06-161-g-fiber",
+        "ev-mvt-06-161-g-sugar",
+        "ev-mvt-06-161-g-saturated-fat",
+        "ev-mvt-06-161-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    },
+    {
+      "ingredientId": "ing-mvt-tomat",
+      "ingredientName": "Tomat",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-754-kcal",
+        "ev-mvt-06-754-kj",
+        "ev-mvt-06-754-g-protein",
+        "ev-mvt-06-754-g-fat",
+        "ev-mvt-06-754-g-carbohydrate",
+        "ev-mvt-06-754-g-fiber",
+        "ev-mvt-06-754-g-sugar",
+        "ev-mvt-06-754-g-saturated-fat",
+        "ev-mvt-06-754-g-salt"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    }
+  ],
+  "coveredCount": 8,
+  "gapCount": 3
+}

@@ -1,0 +1,10 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-hermetiske-tomater", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-hermetiske-tomater", "mergeConfidence": 0.95, "mergeReason": "Hermetisk, diced tomat." },
+    { "recipeIngredientId": "ing-koriander", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-koriander", "mergeConfidence": 0.95, "mergeReason": "Koriander (cilantro)." },
+    { "recipeIngredientId": "ing-serranochili", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-jalape-o", "mergeConfidence": 0.72, "mergeReason": "Serranochili kanonisert til jalapeño som nær fersk grønn chili-slektning (proxy; ernæringsmessig svært lik)." },
+    { "recipeIngredientId": "ing-lok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-lok", "mergeConfidence": 0.92, "mergeReason": "Løk." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Salt." },
+    { "recipeIngredientId": "ing-pepper", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pepper", "mergeConfidence": 0.9, "mergeReason": "Pepper." }
+  ]
+}

@@ -15,6 +15,7 @@
       "50": "Vurdert som naturlig forekommende nullverdi, ikke analysert.",
       "122": "Produktinformasjon, verdi hentet fra næringsdeklarasjon/produsentenes nettside, 2015.",
       "135": "Beregnet verdi fra intern oppskrift (til Matvaretabellen 2015).",
+      "202": "Statens råd for ernæring og fysisk aktivitet og Statens næringsmiddeltilsyn. Analyseprosjekt 1994. Grønnsaker og bær. Internt notat.",
       "204": "Statens råd for ernæring og fysisk aktivitet og Statens næringsmiddeltilsyn. Analyseprosjekt 1996. Div. matvarer. Internt notat.",
       "210": "Statens næringsmiddeltilsyn og Sosial- og helsedirektoratet. Analyseprosjekt 2003-2004. Bakervarer, kjeks, frokostblandinger og matolje. Internt notat.",
       "231": "Mattilsynet. Analyseprosjekt 2019-2021. Kornprodukter. Publisert rapport (2021): \"Analyse av næringsstoffer, tungmetaller og mykotoksiner i korn\". https://mattilsynet-xp7prod.enonic.cloud/_/attachment/inline/ab1e2905-1762-4e8d-9440-6d0565b5ce65:5df4fd2205ee60cfd5c0f5817a9c46dc94733bfc/Rapport_%20Analyser%20av%20n%C3%A6ringsstoffer,%20tungmetaller%20og%20mykotoksiner%20i%20kornprodukter%202021.pdf",
@@ -48,7 +49,10 @@
       "MI0512": "Beregnet ut fra summering av individuelle mono- og disakkarider.",
       "420h": "Fødevareinstituttet. Fødevaredatabanken, Frida versjon 4.1. (2022). Nettversjon, http://frida.fooddata.dk",
       "224b": "Beregnet gjennomsnitt fra referanse 224a: Mattilsynet. Analyseprosjekt 2016-2017. Egg og kylling. Publisert rapport (2017): \"Analyse av egg og kylling. Næringsstoff- og miljøgiftanalyser\". https://www.mattilsynet.no/mat-og-drikke/uonskede-stoffer-i-mat/miljogifter/analyser-av-naeringsstoffer-i-matvarer/naeringsstoffer-og-miljogifter-i-egg-og-kylling",
-      "MI0002": "Oppskriften er beregnet etter EuroFIRs retningslinjer for oppskriftsberegning"
+      "MI0002": "Oppskriften er beregnet etter EuroFIRs retningslinjer for oppskriftsberegning",
+      "400e": "Livsmedelsverket. Livsmedelsdatabas, versjon 2015.03.09. ",
+      "420f": "Fødevareinstituttet. Fødevaredatabanken, Frida versjon 3.7. (2019). Nettversjon, http://frida.fooddata.dk",
+      "611a": "Jacobsen, J., Bysted, A., Nielsen, C.W., Saxholt, E., Ygil, K.H., Trolle, E. Næringsstofindhold i mel, gryn, kerner og frø. DTU Fødevareinstituttet, 2019. Nettversjon, https://www.food.dtu.dk/-/media/Institutter/Foedevareinstituttet/Publikationer/Pub-2019/Rapport-Naeringsstofindhold-i-mel-gryn-kerner-og-froe.ashx?la=da&hash=37D0F8E4B1911C126767A3D5BE82797050DCC815"
     },
     "note": "Generert av packages/matvaretabellen/src/scripts/buildSnapshot.ts mot en lokalt nedlastet foods.json (ingen live API-avhengighet i runtime). Se docs/source-policy/reviews/matvaretabellen.md."
   },
@@ -2858,6 +2862,243 @@
           "portionName": "skive",
           "portionUnit": "stk",
           "quantity": 40,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-17T09:12:14.973Z",
+      "snapshotHash": "sha256:1007260ce82e9b267af71cc0856518df67d38c7517cba57e8f524c29c9107aac",
+      "raw": {
+        "foodId": "06.729",
+        "foodName": "Sitronsaft, flaske",
+        "foodGroupId": "9.2",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 33,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 8,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "60a",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "450c",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 1.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "60a",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 1.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "450c",
+            "quantity": 0.3,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "stk",
+          "portionUnit": "stk",
+          "quantity": 33,
+          "unit": "g"
+        },
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 11,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-17T09:12:16.304Z",
+      "snapshotHash": "sha256:73e17ccc6480e4848edf7c0a8b7ff080c6155b155b3cbe60b10b4b7b4e8cd9f6",
+      "raw": {
+        "foodId": "06.050",
+        "foodName": "Persille, norsk, rå",
+        "foodGroupId": "16",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 135,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 32,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "202",
+            "quantity": 0.4,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "202",
+            "quantity": 5,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 1.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "400e",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 1.6,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0.1,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "202",
+            "quantity": 3.1,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 12,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-17T09:13:00.934Z",
+      "snapshotHash": "sha256:ca3519197cdb920e3edceb983df81dc80b4733e5c231495aa34ec89d66436b9f",
+      "raw": {
+        "foodId": "05.233",
+        "foodName": "Bulgurgryn, tørr",
+        "foodGroupId": "5.2",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 1215.4,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 288,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Fett",
+            "sourceId": "611a",
+            "quantity": 1.9,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "611a",
+            "quantity": 10,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 50.9,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "MI0208",
+            "quantity": 0.2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 0.9,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "420f",
+            "quantity": 11.8,
+            "unit": "g"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "porsjon",
+          "portionUnit": "stk",
+          "quantity": 75,
+          "unit": "g"
+        },
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 80,
+          "unit": "g"
+        },
+        {
+          "portionName": "spiseskje",
+          "portionUnit": "stk",
+          "quantity": 13,
           "unit": "g"
         }
       ]

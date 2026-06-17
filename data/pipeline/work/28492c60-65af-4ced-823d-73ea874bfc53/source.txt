@@ -1,0 +1,44 @@
+__NOTOC__
+{{Recipe summary
+| Category = Salad recipes
+| Servings = 8
+| Difficulty = 2
+}}
+
+{{recipe}}
+
+This '''tabbouleh''' is great as a salad, or as a meal in itself. Eat it with lots of falafel!
+
+== Ingredients ==
+*1 [[Cookbook:Cup|cup]] (240 [[Cookbook:Milliliter|ml]]) [[Cookbook:Bulgur|bulgur]] [[Cookbook:Wheat|wheat]] (medium grind)
+*½ cup (120 ml) [[Cookbook:Olive oil|olive oil]]
+*½ cup (120 ml) [[Cookbook:Lemon Juice|lemon juice]]
+*1 [[Cookbook:Tablespoon|tbsp]] [[Cookbook:Salt|salt]]
+*Ground [[Cookbook:Pepper|black pepper]]
+*1 bunch [[Cookbook:Parsley|parsley]] (Italian or curly)
+*½ green [[Cookbook:Bell Pepper|bell pepper]] (optional)
+*½ red bell pepper (optional)
+*Sliced ripe [[Cookbook:Olive|olives]] (optional)
+*1 dash of ground [[Cookbook:Nutmeg|nutmeg]] (optional)
+*2–3 ripe [[Cookbook:Tomato|tomatoes]] (optionally peeled)
+
+== Procedure ==
+# Cover the wheat in [[Cookbook:Boiling|boiling]] water and let stand for 5 minutes; drain.
+# Stir in lemon juice, oil, salt, and pepper to wheat. Refrigerate while the rest of the vegetables are being chopped.
+# Core and finely [[Cookbook:Chopping|chop]] the bell peppers.
+# Remove the larger stems from the parsley and finely chop.
+# Drop the tomatoes in boiling water for 20 seconds, then run under cold water, and the skins peel off easily.
+# Quarter the tomatoes and discard seeds. Chop finely.
+# Mix all vegetables along with olives and nutmeg into the wheat.
+# Refrigerate at least 4 hours.
+
+[[Category:Recipes using bulgur]]
+[[Category:Recipes using lemon juice]]
+[[Category:Recipes using parsley]]
+[[Category:Recipes using mint]]
+[[Category:Duplicate recipes]]
+[[Category:Middle Eastern recipes]]
+[[Category:Recipes_with_metric_units]]
+[[Category:Recipes for tabbouleh]]
+[[Category:Recipes using red bell pepper]]
+[[Category:Recipes using green bell pepper]]

@@ -1,0 +1,166 @@
+{
+  "candidateId": "8d255769-821b-426f-bc66-a8d19c66ec72",
+  "result": {
+    "steps": [
+      {
+        "id": "g-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: hermetiske tomater, koriander, serranochili, løk, salt og eventuelt pepper.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 400,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 3,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 75,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [],
+        "dependsOn": []
+      },
+      {
+        "id": "g-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: blender eller foodprosessor, kniv, skjærefjøl og måleskje.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Blender",
+          "Kniv",
+          "Skjærefjøl",
+          "Måleskjeer"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-2",
+        "order": 2,
+        "kind": "prep",
+        "text": "Finhakk løken og ha den i blenderen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 75,
+            "displayUnit": "g",
+            "note": "finhakket"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Blender"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-3",
+        "order": 3,
+        "kind": "prep",
+        "text": "Skyll og hakk korianderen, fjern bare nederste del av stilken, og ha den i blenderen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1,
+            "note": "hakket"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Blender"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-4",
+        "order": 4,
+        "kind": "prep",
+        "text": "Skyll og hakk chilien og ha den i blenderen. Vask hendene godt etterpå.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 3,
+            "displayUnit": "stk",
+            "note": "hakket"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Blender"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-5",
+        "order": 5,
+        "kind": "combine",
+        "text": "Tilsett de hermetiske tomatene og saltet i blenderen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 400,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          }
+        ],
+        "equipment": [
+          "Blender",
+          "Måleskjeer"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-6",
+        "order": 6,
+        "kind": "combine",
+        "text": "Kjør forsiktig så ingrediensene blandes, men ikke helt glatt, og smak eventuelt til med pepper.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "Blender"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-7",
+        "order": 7,
+        "kind": "serve",
+        "text": "Server salsaen kald.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Blender"
+        ],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.65,
+    "status": "needs_review"
+  }
+}
