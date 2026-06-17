@@ -111,7 +111,7 @@ function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }
   );
 }
 
-/** Forklarbar helseskår (health@1.0.0) beregnet fra bevisene over. Viser delskårer og forbehold. */
+/** Forklarbar helseskår (health@1.1.0) beregnet fra bevisene over. Viser delskårer og forbehold. */
 function HealthScoreSection({ score }: { score: Score }) {
   const described = score.explanation.factors.filter((factor) => factor.value != null);
   const hasMissing = described.length < score.explanation.factors.length;

@@ -15,12 +15,16 @@ Plattformen planlegger skårer for:
 - `ethics` (etikk)
 - `price` (pris)
 
-Skåringsmodulen implementerer en første heuristisk `health`-formel på ingrediensnivå
-(`health@0.2.0`) og en massevektet oppskriftsaggregering av den (`health-recipe@0.2.1`) – se
-`health-0.2.0.md` og `health-recipe-0.2.1.md`. For `welfare` og `ethics` finnes bare
-placeholder. I tillegg finnes **faktabaserte** (ikke-normaliserte) per-porsjon-aggregeringer for
-næring, `environment` (`kg_co2e`/`l_water`/`m2_land`) og `price` (NOK) – konkrete mengder/kostnad, ikke
-skårer. (`availability`/tilgjengelighet er fjernet – se ADR 0089.)
+Skåringsmodulen implementerer godkjente formler for `health`, `environment`, `welfare` og `ethics`.
+Helse og miljø ble i 1.1.0 **re-skopet** (ADR 0096) til de delskårene vi faktisk har kilder til:
+`health@1.1.0` (næringstetthet + uheldig belastning) og `environment@1.1.0` (klima, areal,
+biodiversitet, vann, eutrofiering/forsuring, pesticider). De kildeløse delskårene er tatt ut av den
+aktive formelen og vises som ett samlet forbehold, slik at manglende data som gjelder ALLE oppskrifter
+likt ikke blåser opp usikkerheten – appens poeng er relativ sammenligning. Verdiene er uendret fra
+1.0.0; bare confidence-nevneren og forklaringen endret seg. Se `health-1.1.0.md`/`environment-1.1.0.md`
+(1.0.0-docene beholdes som historikk). I tillegg finnes **faktabaserte** (ikke-normaliserte)
+per-porsjon-aggregeringer for næring, `environment` (`kg_co2e`/`l_water`/`m2_land`) og `price` (NOK) –
+konkrete mengder/kostnad, ikke skårer. (`availability`/tilgjengelighet er fjernet – se ADR 0089.)
 
 ## Prinsipper (ikke-forhandlelige)
 
@@ -46,7 +50,9 @@ Verdier er normalisert til `[0, 100]` der høyere er bedre langs dimensjonen.
 
 Hver vurdering bærer et confidence-tall i `[0, 1]`. Det settes ut fra kildekvalitet
 (`SourceMetadata.reliabilityTier`), dekning (hvor mye av grunnlaget som faktisk er belagt)
-og samsvar mellom kilder:
+og samsvar mellom kilder. **Dekning måles mot de databærende delskårene** (ADR 0096), ikke mot en
+aspirasjonell full modell: confidence uttrykker hvor sikre vi er *gitt det vi faktisk undersøker*, og
+delskårer uten kilde for noen oppskrift trekker derfor ikke ned sikkerheten (de vises som forbehold).
 
 | Intervall | Tolkning |
 | --- | --- |

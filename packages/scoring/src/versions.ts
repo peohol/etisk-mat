@@ -8,19 +8,24 @@
  */
 export const FORMULA_VERSIONS = {
   /**
-   * Godkjent målmetodikk for ingrediens-helseskår: fem vektede delskårer (30/25/15/10/20).
-   * Se docs/scoring/health-1.0.0.md og ADR 0032. To delskårer (næringstetthet, uheldig belastning)
-   * har datagrunnlag i dag; de tre øvrige lyser opp når egne bevistyper innføres.
+   * Helseskår, ingrediensnivå. RE-SKOPET i 1.1.0 (ADR 0096): formelen består nå KUN av delskårene
+   * med datagrunnlag i dag – næringstetthet (30) og uheldig belastning (25). De tre delskårene uten
+   * egnet kilde (matrise/prosessering, biotilgjengelighet, utfallsdata) er tatt UT av den aktive
+   * formelen; de manglet for ALLE oppskrifter likt og blåste opp usikkerheten kunstig. Delskår-
+   * verdiene/vektene er uendret fra 1.0.0 (samme re-normalisering), så skår*verdiene* og dermed
+   * sammenligninger er bevart. Det er bare confidence-nevneren som nå er de databærende delskårene
+   * (55), ikke 100. Se docs/scoring/health-1.1.0.md (1.0.0/0032 beholdt som historikk).
    */
-  healthV1: "health@1.0.0",
+  healthV1: "health@1.1.0",
   /**
    * Godkjente oppskriftsskårer (forslag 05, ADR 0037): dimensjonsspesifikk aggregering fra
    * underliggende data, publisert per 100 g (vedtatt grunnlag). Helse fra rettens næringsprofil;
    * miljø fra massevektet intensitet; dyrevelferd massevektet over animalske ingredienser;
-   * etikk via vedtatt geometri/caps over rettens delskårer.
+   * etikk via vedtatt geometri/caps over rettens delskårer. Helse-/miljø-aggregeringen følger den
+   * re-skopede 1.1.0-strukturen (ADR 0096): bare databærende delskårer inngår i confidence-nevneren.
    */
-  healthRecipeV1: "health-recipe@1.0.0",
-  environmentRecipeV1: "environment-recipe@1.0.0",
+  healthRecipeV1: "health-recipe@1.1.0",
+  environmentRecipeV1: "environment-recipe@1.1.0",
   welfareRecipeV1: "welfare-recipe@1.0.0",
   ethicsRecipeV1: "ethics-recipe@1.0.0",
   /**
@@ -50,12 +55,15 @@ export const FORMULA_VERSIONS = {
    */
   deforestationRisk: "deforestation-risk@0.1.0",
   /**
-   * Godkjent målmetodikk for ingrediens-miljøskår: sju vektede delskårer (25/15/20/10/10/10/10)
-   * med scenariohåndtering (konservativt estimat + samsvar i confidence). Se
-   * docs/scoring/environment-1.0.0.md og ADR 0033. Tre delskårer (klima, areal, vann) har
-   * datagrunnlag i dag; de fire øvrige lyser opp når egne bevistyper innføres.
+   * Miljøskår, ingrediensnivå. RE-SKOPET i 1.1.0 (ADR 0096): formelen består nå av de SEKS delskårene
+   * med datagrunnlag i dag – klima (25), areal (15), biodiversitet/avskoging (20), vann (10),
+   * eutrofiering/forsuring (10) og pesticider/økotoksisitet (10). Den siste delskåren (norsk
+   * logistikk/sesong/kjølekjede) hadde ingen egnet kilde for noen oppskrift og er tatt UT av den
+   * aktive formelen. Delskår-verdiene/vektene og scenariohåndteringen er uendret fra 1.0.0, så
+   * skår*verdiene* er bevart; confidence-nevneren er nå de databærende delskårene (90), ikke 100.
+   * Se docs/scoring/environment-1.1.0.md (1.0.0/0033 beholdt som historikk).
    */
-  environmentV1: "environment@1.0.0",
+  environmentV1: "environment@1.1.0",
   /**
    * Godkjent målmetodikk for dyrevelferd: Welfare Quality-strukturen (15/20/30/20/15), planter =
    * not_applicable, streng lav-antakelse for fisk ved manglende data. Se docs/scoring/welfare-1.0.0.md

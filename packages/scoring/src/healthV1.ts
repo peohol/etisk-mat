@@ -3,37 +3,62 @@ import { FORMULA_VERSIONS } from "./versions";
 import type { IngredientScoringInput } from "./types";
 
 /**
- * Helseskår for én ingrediens, versjon `health@1.0.0`.
+ * Helseskår for én ingrediens, versjon `health@1.1.0`.
  *
- * Implementerer den GODKJENTE målmetodikken (se docs/scoring/health-1.0.0.md og ADR 0032): fem
- * vektede delskårer som settes sammen til én verdi i [1, 100]. Strukturen og vektene er vedtatt av
- * repo-eier; den interne avbildningen fra næringsstoffer til delskår-verdi er foreløpig og dokumentert.
+ * RE-SKOPET (ADR 0096): formelen består nå KUN av de delskårene vi faktisk har egnet kilde til.
+ * Den godkjente målmetodikken (docs/scoring/health-1.0.0.md, ADR 0032) hadde fem delskårer, men de
+ * tre siste (matrise/prosessering, biotilgjengelighet, utfallsdata) manglet kilde for ALLE
+ * oppskrifter likt. Å la dem telle i nevneren ga et kunstig høyt usikkerhetsinntrykk som ikke skilte
+ * oppskrifter fra hverandre. De er derfor tatt ut av den aktive formelen og dokumentert som et kjent,
+ * uniformt forbehold i stedet.
  *
- *   Delskår                         Vekt   Status i denne versjonen
- *   ------------------------------  -----  -------------------------------------------------------
- *   Næringstetthet                   30    Beregnes fra fiber/protein per 100 g
- *   Uheldig belastning               25    Beregnes fra salt/sukker/mettet fett per 100 g
- *   Matrise og prosessering          15    Krever prosesseringsbevis – ikke tilgjengelig ennå
- *   Biotilgjengelighet/interaksjoner 10    Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå
- *   Utfallsdata for matgruppen       20    Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå
+ *   Delskår              Vekt   Datagrunnlag i dag
+ *   -------------------  -----  -------------------------------------------
+ *   Næringstetthet        30    Fiber/protein per 100 g
+ *   Uheldig belastning    25    Salt/sukker/mettet fett per 100 g
  *
- * Delskårer uten datagrunnlag merkes «ikke tilgjengelig»; de tre siste lyser opp når egne bevistyper
- * innføres. Den samlede verdien RE-NORMALISERES over delskårene som faktisk er tilgjengelige, og
- * confidence reflekterer hvor stor andel av den nominelle vekten som er dekket. Ingen helsepåstand uten
- * kildebelagt `EvidenceItem`.
+ * Delskår-verdiene og vektene (30/25) er UENDRET fra 1.0.0, så selve skårverdien – og dermed
+ * sammenligning mellom oppskrifter – er bevart. Den eneste reelle endringen er at confidence nå måler
+ * dekning mot summen av de databærende delskårene (55), ikke 100: «hvor sikre er vi GITT det vi
+ * faktisk undersøker». Manglende data som gjelder alle oppskrifter trekker dermed ikke lenger ned
+ * sikkerheten. Verdien re-normaliseres fortsatt over de tilgjengelige delskårene, og ingen helse-
+ * påstand uten kildebelagt `EvidenceItem`.
  */
 
 const SCORE_FLOOR = 1;
 const SCORE_CEIL = 100;
 
-/** Nominelle vekter for de fem delskårene (summerer til 100). Vedtatt av repo-eier. */
+/** Nominelle vekter for de databærende delskårene. Vedtatt av repo-eier (uendret fra 1.0.0). */
 export const HEALTH_SUBSCORE_WEIGHTS = {
   nutrientDensity: 30,
   burden: 25,
-  matrixProcessing: 15,
-  bioavailability: 10,
-  outcome: 20,
 } as const;
+
+/**
+ * Sum av de databærende delskårenes vekt – nevneren for dekning/confidence (ADR 0096). Erstatter
+ * den tidligere harde 100-nevneren som inkluderte delskårer uten kilde for noen oppskrift.
+ */
+export const HEALTH_INSCOPE_WEIGHT_TOTAL = Object.values(HEALTH_SUBSCORE_WEIGHTS).reduce(
+  (sum, w) => sum + w,
+  0,
+);
+
+/**
+ * Delskårer i den GODKJENTE målmetodikken (ADR 0032) som ennå mangler egnet kilde for ALLE
+ * oppskrifter. Holdes utenfor den aktive formelen (ADR 0096), men vises som ett samlet forbehold så
+ * det er tydelig hva skåren ikke dekker ennå. Lyser opp igjen (med ny versjon) når kilder finnes.
+ */
+export const HEALTH_NOT_YET_SCORED = [
+  "matrise og prosessering",
+  "biotilgjengelighet og interaksjoner",
+  "utfallsdata for matgruppen",
+] as const;
+
+/** Forbeholdstekst om delskårene som ennå ikke vurderes (gjelder alle oppskrifter likt). */
+export const NOT_YET_SCORED_CAVEAT = (items: readonly string[]): string =>
+  `Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): ${items.join(
+    ", ",
+  )}.`;
 
 /** Beskriver inndata-kontrakten formelen brukte (for reproduserbarhet via `dataVersion`). */
 const HEALTH_V1_DATA_VERSION = "health-subscores@1.0.0";
@@ -191,25 +216,10 @@ export function healthScoreV1(
   const { ingredient } = input;
   const nutrients = selectNutrients(input);
 
-  // Beregn de delskårene vi kan; de tre øvrige krever egne bevistyper som ikke finnes ennå.
+  // Den aktive formelen består kun av de databærende delskårene (ADR 0096).
   const subscores: { key: keyof typeof HEALTH_SUBSCORE_WEIGHTS; label: string; result: SubscoreResult }[] = [
     { key: "nutrientDensity", label: "Næringstetthet", result: nutrientDensitySubscore(nutrients) },
     { key: "burden", label: "Uheldig belastning", result: burdenSubscore(nutrients) },
-    {
-      key: "matrixProcessing",
-      label: "Matrise og prosessering",
-      result: { available: false, reason: "Krever prosesseringsbevis – ikke tilgjengelig ennå." },
-    },
-    {
-      key: "bioavailability",
-      label: "Biotilgjengelighet og interaksjoner",
-      result: { available: false, reason: "Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå." },
-    },
-    {
-      key: "outcome",
-      label: "Utfallsdata for matgruppen",
-      result: { available: false, reason: "Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå." },
-    },
   ];
 
   const factors: ScoreFactor[] = [];
@@ -232,7 +242,7 @@ export function healthScoreV1(
       factors.push({
         label,
         contribution: 0,
-        weight: weight / 100,
+        weight: weight / HEALTH_INSCOPE_WEIGHT_TOTAL,
         evidenceIds: [],
         note: `Ikke tilgjengelig: ${result.reason}`,
       });
@@ -247,7 +257,7 @@ export function healthScoreV1(
       label,
       contribution,
       value: result.value,
-      weight: weight / 100,
+      weight: weight / HEALTH_INSCOPE_WEIGHT_TOTAL,
       evidenceIds: result.evidenceIds,
       note: `Delskår ${result.value.toFixed(1)}/100 (${result.note}); re-normalisert andel ${(share * 100).toFixed(0)} %`,
     });
@@ -255,8 +265,10 @@ export function healthScoreV1(
 
   const value = availableWeight > 0 ? clamp(weightedSum, SCORE_FLOOR, SCORE_CEIL) : SCORE_FLOOR;
 
-  // Confidence: dekning (andel av nominell vekt som er dekket) × snitt av brukte bevis-confidence.
-  const coverage = availableWeight / 100;
+  // Confidence: dekning (andel av de DATABÆRENDE delskårenes vekt som er dekket for nettopp denne
+  // ingrediensen) × snitt av brukte bevis-confidence. Nevneren er summen av delskårene med kilde
+  // (ADR 0096), ikke 100, så strukturelle hull som gjelder alle ikke blåser opp usikkerheten.
+  const coverage = availableWeight / HEALTH_INSCOPE_WEIGHT_TOTAL;
   const avgEvidenceConfidence =
     allConfidences.length === 0
       ? 0
@@ -268,12 +280,13 @@ export function healthScoreV1(
   } else if (coverage < 1) {
     caveats.push("Vi har data for bare deler av dette, så vurderingen er ufullstendig.");
   }
+  caveats.push(NOT_YET_SCORED_CAVEAT(HEALTH_NOT_YET_SCORED));
   if (ingredient.isExampleData) {
     caveats.push("Eksempeldata – ikke en reell vurdering.");
   }
 
   const explanation: ScoreExplanation = {
-    summary: `Helseskår (health@1.0.0) fra ${availableWeight} av 100 vektpoeng med datagrunnlag.`,
+    summary: `Helseskår (health@1.1.0) fra ${availableWeight} av ${HEALTH_INSCOPE_WEIGHT_TOTAL} vektpoeng med datagrunnlag.`,
     factors,
     evidenceIds: usedEvidenceIds,
     caveats,

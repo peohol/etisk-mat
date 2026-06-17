@@ -80,7 +80,7 @@ export interface LiveIngredientDetail {
   /** Per-100g `health`-bevis for ingrediensen, i visningsrekkefølge. */
   evidence: NutritionEvidenceDetail[];
   /**
-   * Helseskår (`health@1.0.0`) beregnet server-side fra bevisene over. `null` når ingrediensen
+   * Helseskår (`health@1.1.0`) beregnet server-side fra bevisene over. `null` når ingrediensen
    * ikke har helsebevis (da vises «ikke vurdert» i stedet for en intetsigende gulv-skår).
    */
   healthScore: Score | null;

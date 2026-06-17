@@ -1,8 +1,17 @@
 import { Score, type EvidenceItem, type Ingredient, type Recipe, type ScoreFactor } from "@etisk-mat/domain";
 import { FORMULA_VERSIONS } from "./versions";
 import { resolveRecipeMassLines } from "./mass";
-import { HEALTH_SUBSCORE_WEIGHTS, mapBurdenPer100g, mapNutrientDensityPer100g } from "./healthV1";
 import {
+  HEALTH_INSCOPE_WEIGHT_TOTAL,
+  HEALTH_NOT_YET_SCORED,
+  HEALTH_SUBSCORE_WEIGHTS,
+  NOT_YET_SCORED_CAVEAT,
+  mapBurdenPer100g,
+  mapNutrientDensityPer100g,
+} from "./healthV1";
+import {
+  ENVIRONMENT_INSCOPE_WEIGHT_TOTAL,
+  ENVIRONMENT_NOT_YET_SCORED,
   ENVIRONMENT_SUBSCORE_WEIGHTS,
   mapAcidificationPerKg,
   mapClimatePerKg,
@@ -233,12 +242,10 @@ function recipeHealth(
   const satfat = profile.get("g_saturated_fat");
   const burden = salt && sugar && satfat ? mapBurdenPer100g(salt.per100g, sugar.per100g, satfat.per100g) : null;
 
+  // Den aktive formelen består kun av de databærende delskårene (ADR 0096).
   const subscores: { key: keyof typeof HEALTH_SUBSCORE_WEIGHTS; label: string; mapped: { value: number; note: string } | null; units: readonly string[]; reason: string }[] = [
     { key: "nutrientDensity", label: "Næringstetthet", mapped: density, units: ["g_fiber", "g_protein"], reason: "Mangler fiber/protein for retten." },
     { key: "burden", label: "Uheldig belastning", mapped: burden, units: ["g_salt", "g_sugar", "g_saturated_fat"], reason: "Krever alle negative næringsstoffene for retten." },
-    { key: "matrixProcessing", label: "Matrise og prosessering", mapped: null, units: [], reason: "Krever prosesseringsbevis – ikke tilgjengelig ennå." },
-    { key: "bioavailability", label: "Biotilgjengelighet og interaksjoner", mapped: null, units: [], reason: "Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå." },
-    { key: "outcome", label: "Utfallsdata for matgruppen", mapped: null, units: [], reason: "Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå." },
   ];
 
   let availableWeight = 0;
@@ -250,7 +257,7 @@ function recipeHealth(
     const weight = HEALTH_SUBSCORE_WEIGHTS[sub.key];
     if (!sub.mapped) {
       caveats.push(`${sub.label}: ${sub.reason}`);
-      factors.push({ label: sub.label, contribution: 0, weight: weight / 100, evidenceIds: [], note: `Ikke tilgjengelig: ${sub.reason}` });
+      factors.push({ label: sub.label, contribution: 0, weight: weight / HEALTH_INSCOPE_WEIGHT_TOTAL, evidenceIds: [], note: `Ikke tilgjengelig: ${sub.reason}` });
       continue;
     }
     const share = weight / availableWeight;
@@ -268,16 +275,18 @@ function recipeHealth(
       label: sub.label,
       contribution,
       value: sub.mapped.value,
-      weight: weight / 100,
+      weight: weight / HEALTH_INSCOPE_WEIGHT_TOTAL,
       evidenceIds,
       note: `Delskår ${sub.mapped.value.toFixed(1)}/100 (rettens profil per 100 g: ${sub.mapped.note}); re-normalisert andel ${(share * 100).toFixed(0)} %`,
     });
   }
 
   const value = clamp(weightedSum, SCORE_FLOOR, SCORE_CEIL);
-  const coverage = availableWeight / 100;
+  // Dekning måles mot de databærende delskårene (ADR 0096), ikke 100.
+  const coverage = availableWeight / HEALTH_INSCOPE_WEIGHT_TOTAL;
   const confidence = clamp(coverage * avg(allConfidences) * avg(unitMassCoverages) * (massCoverage > 0 ? massCoverage : 0), 0, 1);
   if (coverage < 1) caveats.push("Vi har data for bare deler av dette, så vurderingen er ufullstendig.");
+  caveats.push(NOT_YET_SCORED_CAVEAT(HEALTH_NOT_YET_SCORED));
   const isExampleData = recipe.isExampleData || lines.some((line) => line.ingredient.isExampleData);
   if (isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");
 
@@ -289,10 +298,10 @@ function recipeHealth(
     value,
     confidence,
     formulaVersion: FORMULA_VERSIONS.healthRecipeV1,
-    dataVersion: "health-recipe-profile@1.0.0",
+    dataVersion: "health-recipe-profile@1.1.0",
     computedAt,
     explanation: {
-      summary: `Rettens helseskår (health-recipe@1.0.0) fra næringsprofil per 100 g (${availableWeight} av 100 vektpoeng dekket).`,
+      summary: `Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (${availableWeight} av ${HEALTH_INSCOPE_WEIGHT_TOTAL} vektpoeng dekket).`,
       factors,
       evidenceIds: usedEvidenceIds,
       caveats,
@@ -312,9 +321,6 @@ function recipeEnvironment(
     { key: "climate" as const, label: "Klimagassutslipp", unit: "kg_co2e", map: mapClimatePerKg, reason: "Mangler klimagasstall for retten." },
     { key: "landUse" as const, label: "Arealbeslag", unit: "m2_land", map: mapLandUsePerKg, reason: "Mangler arealtall for retten." },
     { key: "pesticides" as const, label: "Pesticid- og økotoksisk belastning", unit: "ctue_ecotox", map: mapEcotoxicityPerKg, reason: "Krever økotoksisitetsbevis (CTUe) for retten." },
-  ];
-  const STUBS = [
-    { key: "logistics" as const, label: "Norsk logistikk, sesong og kjølekjede", reason: "Krever logistikkbevis – ikke tilgjengelig ennå." },
   ];
 
   /** Rettens massevektede biodiversitets-risikoverdi [0,100] (konservativt per linje; null hvis ingen). */
@@ -499,7 +505,6 @@ function recipeEnvironment(
       unitMassCoverages.push(totalMass > 0 ? avg(parts.map((p) => p.coveredMass)) / totalMass : 0);
     }
   }
-  for (const stub of STUBS) unavailable.push(stub);
 
   if (available.length === 0) return null;
 
@@ -517,7 +522,7 @@ function recipeEnvironment(
       label: sub.label,
       contribution,
       value: sub.value,
-      weight: weight / 100,
+      weight: weight / ENVIRONMENT_INSCOPE_WEIGHT_TOTAL,
       evidenceIds: sub.evidenceIds,
       note: `Delskår ${sub.value.toFixed(1)}/100 (rettens massevektede intensitet: ${sub.note}); re-normalisert andel ${(share * 100).toFixed(0)} %`,
     });
@@ -525,16 +530,18 @@ function recipeEnvironment(
   for (const sub of unavailable) {
     const weight = ENVIRONMENT_SUBSCORE_WEIGHTS[sub.key];
     caveats.push(`${sub.label}: ${sub.reason}`);
-    factors.push({ label: sub.label, contribution: 0, weight: weight / 100, evidenceIds: [], note: `Ikke tilgjengelig: ${sub.reason}` });
+    factors.push({ label: sub.label, contribution: 0, weight: weight / ENVIRONMENT_INSCOPE_WEIGHT_TOTAL, evidenceIds: [], note: `Ikke tilgjengelig: ${sub.reason}` });
   }
   if (usedRawWaterProxy) {
     caveats.push("Vannbruk teller foreløpig bare totalt forbruk; vi mangler tall som tar hensyn til hvor vannknapt området er.");
   }
 
   const value = clamp(weightedSum, SCORE_FLOOR, SCORE_CEIL);
-  const coverage = availableWeight / 100;
+  // Dekning måles mot de databærende delskårene (ADR 0096), ikke 100.
+  const coverage = availableWeight / ENVIRONMENT_INSCOPE_WEIGHT_TOTAL;
   const confidence = clamp(coverage * avg(allConfidences) * avg(agreements) * avg(unitMassCoverages), 0, 1);
   if (coverage < 1) caveats.push("Vi har data for bare deler av dette, så vurderingen er ufullstendig.");
+  caveats.push(NOT_YET_SCORED_CAVEAT(ENVIRONMENT_NOT_YET_SCORED));
   const isExampleData = recipe.isExampleData || lines.some((line) => line.ingredient.isExampleData);
   if (isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");
 
@@ -546,10 +553,10 @@ function recipeEnvironment(
     value,
     confidence,
     formulaVersion: FORMULA_VERSIONS.environmentRecipeV1,
-    dataVersion: "environment-recipe-intensity@1.0.0",
+    dataVersion: "environment-recipe-intensity@1.1.0",
     computedAt,
     explanation: {
-      summary: `Rettens miljøskår (environment-recipe@1.0.0) fra massevektet intensitet (${availableWeight} av 100 vektpoeng dekket).`,
+      summary: `Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (${availableWeight} av ${ENVIRONMENT_INSCOPE_WEIGHT_TOTAL} vektpoeng dekket).`,
       factors,
       evidenceIds: usedEvidenceIds,
       caveats,

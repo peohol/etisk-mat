@@ -138,7 +138,7 @@ describe("kildebelagt miljø-/velferdsimport (P&N + Fiskehelserapporten)", () =>
     expect(view, "mangler den publiserte oppskriften").toBeDefined();
     const env = view!.scores.find((s) => s.dimension === "environment");
     expect(env, "mangler miljøskår").toBeDefined();
-    expect(env!.formulaVersion).toBe("environment-recipe@1.0.0");
+    expect(env!.formulaVersion).toBe("environment-recipe@1.1.0");
     expect(view!.environmentSources.some((s) => (s.title ?? "").includes("Poore & Nemecek"))).toBe(true);
     // AGRIBALYSE-økotoksisitet er med i miljøskåren → må krediteres (Etalab-attribusjon).
     expect(view!.environmentSources.some((s) => (s.title ?? "").includes("AGRIBALYSE"))).toBe(true);

@@ -1,35 +1,40 @@
 import { Score, type ScoreExplanation, type ScoreFactor } from "@etisk-mat/domain";
 import { FORMULA_VERSIONS } from "./versions";
+import { NOT_YET_SCORED_CAVEAT } from "./healthV1";
 import type { IngredientScoringInput } from "./types";
 
 /**
- * Miljøskår for én ingrediens, versjon `environment@1.0.0`.
+ * Miljøskår for én ingrediens, versjon `environment@1.1.0`.
  *
- * Implementerer den GODKJENTE målmetodikken (se docs/scoring/environment-1.0.0.md og ADR 0033):
- * sju vektede delskårer som settes sammen til én verdi i [1, 100]. Strukturen og vektene er vedtatt
- * av repo-eier; den interne avbildningen fra LCA-tall til delskår-verdi er foreløpig og dokumentert.
+ * RE-SKOPET (ADR 0096): formelen består nå av de SEKS delskårene vi faktisk har egnet kilde til.
+ * Den godkjente målmetodikken (docs/scoring/environment-1.0.0.md, ADR 0033) hadde sju delskårer, men
+ * den siste (norsk logistikk/sesong/kjølekjede) manglet kilde for ALLE oppskrifter likt. Å la den
+ * telle i nevneren ga et kunstig usikkerhetsinntrykk som ikke skilte oppskrifter fra hverandre. Den
+ * er derfor tatt ut av den aktive formelen og dokumentert som et kjent, uniformt forbehold i stedet.
  *
- *   Delskår                                  Vekt   Status i denne versjonen
- *   ---------------------------------------  -----  ---------------------------------------------
- *   Klimagassutslipp (inkl. arealbruksendr.)  25    Beregnes fra kg_co2e per kg
- *   Landbruk / arealbeslag                    15    Beregnes fra m2_land per kg
- *   Biodiversitet / habitat / avskoging       20    Krever biodiversitetsbevis – ikke tilgj. ennå
- *   Vannbruk (knapphetsvektet)                10    Foreløpig proxy: rått vannvolum (l_water)
- *   Eutrofiering og forsuring                 10    Krever eutrofierings-/forsuringsbevis – ikke ennå
- *   Pesticid-/økotoksisk belastning           10    Krever pesticidbevis – ikke tilgjengelig ennå
- *   Norsk logistikk / sesong / kjølekjede     10    Krever logistikkbevis – ikke tilgjengelig ennå
+ *   Delskår                                  Vekt   Datagrunnlag i dag
+ *   ---------------------------------------  -----  ----------------------------------------
+ *   Klimagassutslipp (inkl. arealbruksendr.)  25    kg_co2e per kg
+ *   Landbruk / arealbeslag                    15    m2_land per kg
+ *   Biodiversitet / habitat / avskoging       20    biodiversity_risk (DeDuCE-risikoflagg)
+ *   Vannbruk (knapphetsvektet)                10    l_water_scarcity, ev. proxy l_water
+ *   Eutrofiering og forsuring                 10    g_so2e / g_po4e per kg
+ *   Pesticid-/økotoksisk belastning           10    ctue_ecotox per kg (AGRIBALYSE)
  *
  * SCENARIOER: Flere bevis for samme indikator tolkes som scenarioer (f.eks. norsk drivhus vs.
  * importert friland). Publisert verdi bruker det KONSERVATIVE (verste) scenarioet; spennet vises i
  * forklaringen, og sprik mellom scenarioer senker confidence (samsvar-leddet i rubrikken).
- * Den samlede verdien re-normaliseres over delskårene som faktisk har datagrunnlag, og confidence =
- * dekning × bevis-confidence × samsvar. Ingen miljøpåstand uten kildebelagt `EvidenceItem`.
+ * Delskår-verdiene/vektene og scenariohåndteringen er UENDRET fra 1.0.0, så skårverdien (og dermed
+ * sammenligning mellom oppskrifter) er bevart. Den samlede verdien re-normaliseres over delskårene
+ * som faktisk har datagrunnlag, og confidence = dekning × bevis-confidence × samsvar, der dekning nå
+ * måles mot de databærende delskårene (90), ikke 100. Ingen miljøpåstand uten kildebelagt
+ * `EvidenceItem`.
  */
 
 const SCORE_FLOOR = 1;
 const SCORE_CEIL = 100;
 
-/** Nominelle vekter for de sju delskårene (summerer til 100). Vedtatt av repo-eier. */
+/** Nominelle vekter for de databærende delskårene. Vedtatt av repo-eier (uendret fra 1.0.0). */
 export const ENVIRONMENT_SUBSCORE_WEIGHTS = {
   climate: 25,
   landUse: 15,
@@ -37,8 +42,24 @@ export const ENVIRONMENT_SUBSCORE_WEIGHTS = {
   water: 10,
   eutrophication: 10,
   pesticides: 10,
-  logistics: 10,
 } as const;
+
+/**
+ * Sum av de databærende delskårenes vekt – nevneren for dekning/confidence (ADR 0096). Erstatter
+ * den tidligere harde 100-nevneren som inkluderte logistikk-delskåren uten kilde for noen oppskrift.
+ */
+export const ENVIRONMENT_INSCOPE_WEIGHT_TOTAL = Object.values(ENVIRONMENT_SUBSCORE_WEIGHTS).reduce(
+  (sum, w) => sum + w,
+  0,
+);
+
+/**
+ * Delskårer i den GODKJENTE målmetodikken (ADR 0033) som ennå mangler egnet kilde for ALLE
+ * oppskrifter. Holdes utenfor den aktive formelen (ADR 0096), men vises som ett samlet forbehold.
+ */
+export const ENVIRONMENT_NOT_YET_SCORED = [
+  "norsk logistikk, sesong og kjølekjede",
+] as const;
 
 /** Beskriver inndata-kontrakten formelen brukte (for reproduserbarhet via `dataVersion`). */
 const ENVIRONMENT_V1_DATA_VERSION = "environment-subscores@1.0.0";
@@ -351,11 +372,6 @@ export function environmentScoreV1(
         (v) => mapEcotoxicityPerKg(v).note,
       ),
     },
-    {
-      key: "logistics",
-      label: "Norsk logistikk, sesong og kjølekjede",
-      result: { available: false, reason: "Krever logistikkbevis – ikke tilgjengelig ennå." },
-    },
   ];
 
   const factors: ScoreFactor[] = [];
@@ -379,7 +395,7 @@ export function environmentScoreV1(
       factors.push({
         label,
         contribution: 0,
-        weight: weight / 100,
+        weight: weight / ENVIRONMENT_INSCOPE_WEIGHT_TOTAL,
         evidenceIds: [],
         note: `Ikke tilgjengelig: ${result.reason}`,
       });
@@ -395,7 +411,7 @@ export function environmentScoreV1(
     factors.push({
       label,
       contribution,
-      weight: weight / 100,
+      weight: weight / ENVIRONMENT_INSCOPE_WEIGHT_TOTAL,
       evidenceIds: result.evidenceIds,
       note: `Delskår ${result.value.toFixed(1)}/100 (${result.note}); re-normalisert andel ${(share * 100).toFixed(0)} %`,
     });
@@ -404,7 +420,9 @@ export function environmentScoreV1(
   const value = availableWeight > 0 ? clamp(weightedSum, SCORE_FLOOR, SCORE_CEIL) : SCORE_FLOOR;
 
   // Confidence etter rubrikken: dekning × kildekvalitet (bevis-confidence) × samsvar (scenarioenighet).
-  const coverage = availableWeight / 100;
+  // Dekning måles mot de databærende delskårene (ADR 0096), ikke 100, så strukturelle hull som
+  // gjelder alle oppskrifter ikke blåser opp usikkerheten.
+  const coverage = availableWeight / ENVIRONMENT_INSCOPE_WEIGHT_TOTAL;
   const avgEvidenceConfidence =
     allConfidences.length === 0
       ? 0
@@ -418,6 +436,7 @@ export function environmentScoreV1(
   } else if (coverage < 1) {
     caveats.push("Vi har data for bare deler av dette, så vurderingen er ufullstendig.");
   }
+  caveats.push(NOT_YET_SCORED_CAVEAT(ENVIRONMENT_NOT_YET_SCORED));
   if (hasScenarioSpread) {
     caveats.push(
       "Vi er usikre på ingrediensens opprinnelse, så vi har brukt det mest konservativt (forsiktige) anslaget. Det senker sikkerheten.",
@@ -431,7 +450,7 @@ export function environmentScoreV1(
   }
 
   const explanation: ScoreExplanation = {
-    summary: `Miljøskår (environment@1.0.0) fra ${availableWeight} av 100 vektpoeng med datagrunnlag.`,
+    summary: `Miljøskår (environment@1.1.0) fra ${availableWeight} av ${ENVIRONMENT_INSCOPE_WEIGHT_TOTAL} vektpoeng med datagrunnlag.`,
     factors,
     evidenceIds: usedEvidenceIds,
     caveats,
