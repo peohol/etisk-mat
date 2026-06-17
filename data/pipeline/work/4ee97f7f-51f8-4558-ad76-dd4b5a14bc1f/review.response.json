@@ -1,0 +1,11 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    { "category": "skjult_usikkerhet", "detail": "Miljøskåren (47,7/100) har bare 2 % konfidens og etikkskåren (55,5/100) 8 %, fordi hovedråvarene avokado, jalapeño og koriander mangler Poore & Nemecek-mapping. Usikkerheten er ærlig fremstilt i både kort og teknisk forklaring og bør vises som «Foreløpig»." },
+    { "category": "enhetskonvertering", "detail": "Olje, salt, hvitløk og pepper er oppgitt i ts/ss og konverteres til ml uten tetthet, så de gir ikke massebidrag (massedekning 50 %). Konverteringene er korrekte (1 ts = 5 ml, 1 ss = 15 ml); konsekvensen er lavere dekning, ikke feil tall." },
+    { "category": "merge_identitet", "detail": "pico de gallo og limesaft er opprettet som nye ingrediensutkast uten kildebelagt nærings-/miljødata. Det er riktig håndtert (ikke tvunget match), men de bidrar ikke til skåren." }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

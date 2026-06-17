@@ -30,5 +30,69 @@
     "canonicalName": "Kålrot",
     "category": "grønnsak",
     "rationale": "Auto-hentet fra Matvaretabellen («Kålrot, kålrabi, norsk, rå», matvarekode 06.041). Kategori satt til grønnsak ved review (rotgrønnsak; auto-utledningen ga «annet» for matvaregruppe 06)."
+  },
+  {
+    "foodId": "06.524",
+    "ingredientId": "ing-mvt-avokado",
+    "slug": "avokado",
+    "canonicalName": "Avokado",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Avokado, rå», matvarekode 06.524). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.125",
+    "ingredientId": "ing-mvt-jalape-o",
+    "slug": "jalape-o",
+    "canonicalName": "Jalapeño",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Jalapeño, rå», matvarekode 06.125). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.121",
+    "ingredientId": "ing-mvt-koriander",
+    "slug": "koriander",
+    "canonicalName": "Koriander",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Koriander, rå», matvarekode 06.121). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.525",
+    "ingredientId": "ing-mvt-banan",
+    "slug": "banan",
+    "canonicalName": "Banan",
+    "category": "frukt",
+    "rationale": "Auto-hentet fra Matvaretabellen («Banan, rå», matvarekode 06.525). Kategori avledet av P&N-produktkategori – mapping bør reviewes."
+  },
+  {
+    "foodId": "10.133",
+    "ingredientId": "ing-mvt-natron",
+    "slug": "natron",
+    "canonicalName": "Natron",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Natron», matvarekode 10.133). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "02.001",
+    "ingredientId": "ing-mvt-egg",
+    "slug": "egg",
+    "canonicalName": "Egg",
+    "category": "egg",
+    "rationale": "Auto-hentet fra Matvaretabellen («Egg, rå», matvarekode 02.001). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "09.002",
+    "ingredientId": "ing-mvt-sukker",
+    "slug": "sukker",
+    "canonicalName": "Sukker",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Sukker, hvitt», matvarekode 09.002). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.754",
+    "ingredientId": "ing-mvt-tomat",
+    "slug": "tomat",
+    "canonicalName": "Tomat",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Tomat, uspesifisert, rå», matvarekode 06.754). Kategori valgt manuelt – mapping bør reviewes."
   }
 ]

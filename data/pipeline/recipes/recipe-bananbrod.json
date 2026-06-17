@@ -1,0 +1,460 @@
+{
+  "recipe": {
+    "id": "recipe-bananbrod",
+    "title": "Bananbrød",
+    "slug": "bananbrod",
+    "description": "Saftig bananbrød bakt med modne bananer.",
+    "servings": 10,
+    "totalTimeMinutes": 60,
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-sukker",
+        "displayQuantity": 200,
+        "displayUnit": "g",
+        "canonicalQuantity": 200,
+        "canonicalUnit": "g",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-smor",
+        "displayQuantity": 113,
+        "displayUnit": "g",
+        "canonicalQuantity": 113,
+        "canonicalUnit": "g",
+        "optional": false,
+        "condition": "romtemperert"
+      },
+      {
+        "ingredientId": "ing-mvt-banan",
+        "displayQuantity": 3,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "moset",
+        "condition": "moden"
+      },
+      {
+        "ingredientId": "ing-mvt-egg",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-hvetemel",
+        "displayQuantity": 250,
+        "displayUnit": "g",
+        "canonicalQuantity": 250,
+        "canonicalUnit": "g",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-natron",
+        "displayQuantity": 2.3,
+        "displayUnit": "g",
+        "canonicalQuantity": 2.3,
+        "canonicalUnit": "g",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-kjernemelk",
+        "displayQuantity": 81,
+        "displayUnit": "g",
+        "canonicalQuantity": 81,
+        "canonicalUnit": "g",
+        "note": "surmelk eller kjernemelk",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "displayQuantity": 1.5,
+        "displayUnit": "g",
+        "canonicalQuantity": 1.5,
+        "canonicalUnit": "g",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-vaniljeekstrakt",
+        "displayQuantity": 4.2,
+        "displayUnit": "g",
+        "canonicalQuantity": 4.2,
+        "canonicalUnit": "g",
+        "optional": false
+      }
+    ],
+    "equipment": [
+      "Stekeovn",
+      "Brødform",
+      "Kjøkkenvekt",
+      "Stor bolle",
+      "Visp",
+      "Gaffel",
+      "Slikkepott"
+    ],
+    "preparationSteps": [
+      "Sett stekeovnen på 175 °C.",
+      "Smør en brødform på cirka 20 × 10 cm.",
+      "Mos de modne bananene."
+    ],
+    "cookingSteps": [
+      "Ha alle ingrediensene i en stor bolle og rør til en jevn røre.",
+      "Hell røren i formen.",
+      "Stek midt i ovnen i cirka 60 minutter, til en tannpirker stukket i midten kommer ut ren."
+    ],
+    "steps": [
+      "Sett stekeovnen på 175 °C og smør en brødform på cirka 20 × 10 cm.",
+      "Mos de modne bananene.",
+      "Ha alle ingrediensene i en stor bolle og rør til en jevn røre.",
+      "Hell røren i formen.",
+      "Stek midt i ovnen i cirka 60 minutter, til en tannpirker stukket i midten kommer ut ren."
+    ],
+    "source": {
+      "id": "srcmeta-bananbrod",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Banana Bread I",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Banana_Bread_I",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2026-06-17T08:35:20.719Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-bananbrod",
+        "dimension": "health",
+        "basis": "per_100g",
+        "value": 52.92376893939394,
+        "confidence": 0.785454545454546,
+        "formulaVersion": "health-recipe@1.1.0",
+        "dataVersion": "health-recipe-profile@1.1.0",
+        "computedAt": "2026-06-17T08:40:01.797Z",
+        "explanation": {
+          "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Næringstetthet",
+              "contribution": 33.5290404040404,
+              "value": 61.46990740740741,
+              "weight": 0.5454545454545454,
+              "evidenceIds": [
+                "ev-mvt-09-002-g-fiber",
+                "ev-mvt-08-005-g-fiber",
+                "ev-mvt-06-525-g-fiber",
+                "ev-mvt-02-001-g-fiber",
+                "ev-mvt-05-010-g-fiber",
+                "ev-mvt-10-133-g-fiber",
+                "ev-mvt-12-022-g-fiber",
+                "ev-mvt-09-002-g-protein",
+                "ev-mvt-08-005-g-protein",
+                "ev-mvt-06-525-g-protein",
+                "ev-mvt-02-001-g-protein",
+                "ev-mvt-05-010-g-protein",
+                "ev-mvt-10-133-g-protein",
+                "ev-mvt-12-022-g-protein"
+              ],
+              "note": "Delskår 61.5/100 (rettens profil per 100 g: base 40; fiber 1.9000771604938274 g → +9.5 (tak 35); protein 4.7878086419753085 g → +12.0 (tak 25)); re-normalisert andel 55 %"
+            },
+            {
+              "label": "Uheldig belastning",
+              "contribution": 19.394728535353533,
+              "value": 42.66840277777777,
+              "weight": 0.45454545454545453,
+              "evidenceIds": [
+                "ev-mvt-09-002-g-salt",
+                "ev-mvt-08-005-g-salt",
+                "ev-mvt-06-525-g-salt",
+                "ev-mvt-02-001-g-salt",
+                "ev-mvt-05-010-g-salt",
+                "ev-mvt-10-133-g-salt",
+                "ev-mvt-12-022-g-salt",
+                "ev-mvt-09-002-g-sugar",
+                "ev-mvt-08-005-g-sugar",
+                "ev-mvt-06-525-g-sugar",
+                "ev-mvt-02-001-g-sugar",
+                "ev-mvt-05-010-g-sugar",
+                "ev-mvt-10-133-g-sugar",
+                "ev-mvt-12-022-g-sugar",
+                "ev-mvt-09-002-g-saturated-fat",
+                "ev-mvt-08-005-g-saturated-fat",
+                "ev-mvt-06-525-g-saturated-fat",
+                "ev-mvt-02-001-g-saturated-fat",
+                "ev-mvt-05-010-g-saturated-fat",
+                "ev-mvt-10-133-g-saturated-fat",
+                "ev-mvt-12-022-g-saturated-fat"
+              ],
+              "note": "Delskår 42.7/100 (rettens profil per 100 g: base 100; salt 0.4562789351851852 g → −9.1 (tak 50); sukker 24.796006944444443 g → −30.0 (tak 30); mettet fett 6.068672839506172 g → −18.2 (tak 30)); re-normalisert andel 45 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-mvt-09-002-g-fiber",
+            "ev-mvt-08-005-g-fiber",
+            "ev-mvt-06-525-g-fiber",
+            "ev-mvt-02-001-g-fiber",
+            "ev-mvt-05-010-g-fiber",
+            "ev-mvt-10-133-g-fiber",
+            "ev-mvt-12-022-g-fiber",
+            "ev-mvt-09-002-g-protein",
+            "ev-mvt-08-005-g-protein",
+            "ev-mvt-06-525-g-protein",
+            "ev-mvt-02-001-g-protein",
+            "ev-mvt-05-010-g-protein",
+            "ev-mvt-10-133-g-protein",
+            "ev-mvt-12-022-g-protein",
+            "ev-mvt-09-002-g-salt",
+            "ev-mvt-08-005-g-salt",
+            "ev-mvt-06-525-g-salt",
+            "ev-mvt-02-001-g-salt",
+            "ev-mvt-05-010-g-salt",
+            "ev-mvt-10-133-g-salt",
+            "ev-mvt-12-022-g-salt",
+            "ev-mvt-09-002-g-sugar",
+            "ev-mvt-08-005-g-sugar",
+            "ev-mvt-06-525-g-sugar",
+            "ev-mvt-02-001-g-sugar",
+            "ev-mvt-05-010-g-sugar",
+            "ev-mvt-10-133-g-sugar",
+            "ev-mvt-12-022-g-sugar",
+            "ev-mvt-09-002-g-saturated-fat",
+            "ev-mvt-08-005-g-saturated-fat",
+            "ev-mvt-06-525-g-saturated-fat",
+            "ev-mvt-02-001-g-saturated-fat",
+            "ev-mvt-05-010-g-saturated-fat",
+            "ev-mvt-10-133-g-saturated-fat",
+            "ev-mvt-12-022-g-saturated-fat"
+          ],
+          "caveats": [
+            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-bananbrod",
+        "dimension": "environment",
+        "basis": "per_100g",
+        "value": 72.23488474032287,
+        "confidence": 0.32443096119566717,
+        "formulaVersion": "environment-recipe@1.1.0",
+        "dataVersion": "environment-recipe-intensity@1.1.0",
+        "computedAt": "2026-06-17T08:40:01.797Z",
+        "explanation": {
+          "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Klimagassutslipp",
+              "contribution": 21.63890670346002,
+              "value": 77.90006413245607,
+              "weight": 0.2777777777777778,
+              "evidenceIds": [
+                "ev-pn-co2e-ing-mvt-banan",
+                "ev-pn-co2e-ing-mvt-hvetemel"
+              ],
+              "note": "Delskår 77.9/100 (rettens massevektede intensitet: 1.150984 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            },
+            {
+              "label": "Arealbeslag",
+              "contribution": 11.615749194481655,
+              "value": 69.69449516688994,
+              "weight": 0.16666666666666666,
+              "evidenceIds": [
+                "ev-pn-land-ing-mvt-banan",
+                "ev-pn-land-ing-mvt-hvetemel"
+              ],
+              "note": "Delskår 69.7/100 (rettens massevektede intensitet: 2.716885 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            },
+            {
+              "label": "Pesticid- og økotoksisk belastning",
+              "contribution": 8.930651502562347,
+              "value": 80.37586352306113,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-agb-ecotox-ing-mvt-hvetemel"
+              ],
+              "note": "Delskår 80.4/100 (rettens massevektede intensitet: 13.4 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Vannbruk",
+              "contribution": 4.1530331633577084,
+              "value": 37.37729847021938,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-watersc-ing-mvt-banan",
+                "ev-pn-watersc-ing-mvt-hvetemel"
+              ],
+              "note": "Delskår 37.4/100 (rettens massevektede intensitet: 14073.252459 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Biodiversitet og avskoging",
+              "contribution": 16.048362411998774,
+              "value": 72.21763085399449,
+              "weight": 0.2222222222222222,
+              "evidenceIds": [
+                "ev-deduce-bio-ing-mvt-smor",
+                "ev-deduce-bio-ing-mvt-hvetemel"
+              ],
+              "note": "Delskår 72.2/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 72.2/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            },
+            {
+              "label": "Eutrofiering og forsuring",
+              "contribution": 9.848181764462357,
+              "value": 88.63363588016122,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-so2e-ing-mvt-banan",
+                "ev-pn-so2e-ing-mvt-hvetemel",
+                "ev-pn-po4e-ing-mvt-banan",
+                "ev-pn-po4e-ing-mvt-hvetemel"
+              ],
+              "note": "Delskår 88.6/100 (rettens massevektede intensitet: snitt av 9.218852 g SO2e/kg → 100 − 15·log2(1 + v/10) og 4.876066 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-pn-co2e-ing-mvt-banan",
+            "ev-pn-co2e-ing-mvt-hvetemel",
+            "ev-pn-land-ing-mvt-banan",
+            "ev-pn-land-ing-mvt-hvetemel",
+            "ev-agb-ecotox-ing-mvt-hvetemel",
+            "ev-pn-watersc-ing-mvt-banan",
+            "ev-pn-watersc-ing-mvt-hvetemel",
+            "ev-deduce-bio-ing-mvt-smor",
+            "ev-deduce-bio-ing-mvt-hvetemel",
+            "ev-pn-so2e-ing-mvt-banan",
+            "ev-pn-so2e-ing-mvt-hvetemel",
+            "ev-pn-po4e-ing-mvt-banan",
+            "ev-pn-po4e-ing-mvt-hvetemel"
+          ],
+          "caveats": [
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-bananbrod",
+        "dimension": "welfare",
+        "basis": "unspecified",
+        "value": 22.373355263157894,
+        "confidence": 0.11151315789473684,
+        "formulaVersion": "welfare-recipe@1.0.0",
+        "dataVersion": "welfare-recipe-massweighted@1.0.0",
+        "computedAt": "2026-06-17T08:40:01.797Z",
+        "explanation": {
+          "summary": "Rettens dyrevelferd (welfare-recipe@1.0.0): massevektet over 3 animalske ingredienser.",
+          "factors": [
+            {
+              "label": "Smør",
+              "contribution": 21.745065789473685,
+              "value": 58.5,
+              "weight": 0.3717,
+              "evidenceIds": [
+                "ev-animalia-cattle-ing-mvt-smor-wq_feeding",
+                "ev-animalia-cattle-ing-mvt-smor-wq_environment",
+                "ev-animalia-cattle-ing-mvt-smor-wq_health",
+                "ev-animalia-cattle-ing-mvt-smor-wq_behaviour",
+                "ev-animalia-cattle-ing-mvt-smor-wq_slaughter"
+              ],
+              "note": "welfare@1.0.0 58.5/100 × masseandel 37 % (confidence 0.30)"
+            },
+            {
+              "label": "Egg",
+              "contribution": 0.3618421052631579,
+              "value": 1,
+              "weight": 0.3618,
+              "evidenceIds": [],
+              "note": "welfare@1.0.0 1.0/100 × masseandel 36 % (confidence 0.00)"
+            },
+            {
+              "label": "kjernemelk",
+              "contribution": 0.26644736842105265,
+              "value": 1,
+              "weight": 0.2664,
+              "evidenceIds": [],
+              "note": "welfare@1.0.0 1.0/100 × masseandel 27 % (confidence 0.00)"
+            }
+          ],
+          "evidenceIds": [
+            "ev-animalia-cattle-ing-mvt-smor-wq_feeding",
+            "ev-animalia-cattle-ing-mvt-smor-wq_environment",
+            "ev-animalia-cattle-ing-mvt-smor-wq_health",
+            "ev-animalia-cattle-ing-mvt-smor-wq_behaviour",
+            "ev-animalia-cattle-ing-mvt-smor-wq_slaughter"
+          ],
+          "caveats": [
+            "Massevektet welfare@1.0.0 over rettens animalske ingredienser (intensiv størrelse).",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-bananbrod",
+        "dimension": "ethics",
+        "basis": "unspecified",
+        "value": 43.65787222151092,
+        "confidence": 0.29106719453559554,
+        "formulaVersion": "ethics-recipe@1.0.0",
+        "dataVersion": "ethics-recipe-composition@1.0.0",
+        "computedAt": "2026-06-17T08:40:01.797Z",
+        "explanation": {
+          "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+          "factors": [
+            {
+              "label": "Helse (rett)",
+              "contribution": 52.92376893939394,
+              "value": 52.92376893939394,
+              "weight": 0.3,
+              "evidenceIds": [],
+              "note": "52.9/100 (health-recipe@1.1.0)"
+            },
+            {
+              "label": "Miljø (rett)",
+              "contribution": 72.23488474032287,
+              "value": 72.23488474032287,
+              "weight": 0.35,
+              "evidenceIds": [],
+              "note": "72.2/100 (environment-recipe@1.1.0)"
+            },
+            {
+              "label": "Dyrevelferd (rett)",
+              "contribution": 22.373355263157894,
+              "value": 22.373355263157894,
+              "weight": 0.35,
+              "evidenceIds": [],
+              "note": "22.4/100 (welfare-recipe@1.0.0)"
+            }
+          ],
+          "evidenceIds": [],
+          "caveats": [
+            "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
+          ]
+        },
+        "isExampleData": false
+      }
+    ],
+    "tags": [],
+    "status": "published",
+    "isExampleData": false,
+    "createdAt": "2026-06-17T08:36:26.976Z",
+    "updatedAt": "2026-06-17T08:41:55.085Z"
+  },
+  "sourceIngredientLines": [
+    "White sugar, 1 cup (200 g)",
+    "Butter, softened, ½ cup (113 g)",
+    "Bananas (the riper the better), mashed, 3 ea. (243–456 g)",
+    "Eggs, 2 ea. (100 g)",
+    "All-purpose flour, 2 cups (250 g)",
+    "Baking soda, ½ tsp (2.3 g)",
+    "Sour milk or buttermilk, ⅓ cup (81 g)",
+    "Salt, ¼ tsp (1.5 g)",
+    "Vanilla extract, 1 tsp (4.2 g)"
+  ],
+  "candidateId": "92c07894-ca67-472c-8ef9-309810b97d71"
+}

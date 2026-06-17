@@ -1,0 +1,355 @@
+{
+  "id": "recipe-guacamole",
+  "title": "Guacamole",
+  "slug": "guacamole",
+  "description": "Meksikansk avokadodipp med lime, hvitløk og chili.",
+  "servings": 6,
+  "totalTimeMinutes": 10,
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-avokado",
+      "displayQuantity": 4,
+      "displayUnit": "stk",
+      "optional": false,
+      "form": "moset"
+    },
+    {
+      "ingredientId": "ing-pico-de-gallo",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-limesaft",
+      "unspecifiedQuantity": true,
+      "note": "saft av ½ lime",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-jalape-o",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "optional": false,
+      "form": "hakket"
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-olivenolje",
+      "displayQuantity": 4,
+      "displayUnit": "ts",
+      "canonicalQuantity": 20,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-hvitlok",
+      "displayQuantity": 1.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 7.5,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "finhakket"
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml",
+      "optional": false,
+      "form": "malt"
+    },
+    {
+      "ingredientId": "ing-mvt-jalape-o",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "optional": false,
+      "form": "finhakket"
+    },
+    {
+      "ingredientId": "ing-mvt-koriander",
+      "unspecifiedQuantity": true,
+      "note": "til pynt",
+      "optional": false,
+      "isGarnish": true
+    }
+  ],
+  "equipment": [
+    "Kniv",
+    "Skjærefjøl",
+    "Stor bolle",
+    "Potetstapper",
+    "Måleskjeer",
+    "Liten bolle",
+    "Liten krydderskål"
+  ],
+  "preparationSteps": [
+    "Del avokadoene i to, fjern steinene og skrap kjøttet ut i en bolle.",
+    "Finhakk hvitløk og chili."
+  ],
+  "cookingSteps": [
+    "Press limesaft over avokadoen og rør slik at den dekkes jevnt.",
+    "Rør inn pico de gallo, hvitløk, olivenolje, chili, salt og pepper, og mos blandingen til ønsket konsistens.",
+    "La noen større avokadobiter være igjen for tekstur."
+  ],
+  "steps": [
+    "Del avokadoene i to, fjern steinene og skrap kjøttet ut i en bolle.",
+    "Press limesaft over avokadoen og rør slik at den dekkes jevnt.",
+    "Finhakk hvitløk og chili, og rør dem inn sammen med pico de gallo, olivenolje, salt og pepper.",
+    "Mos blandingen til ønsket konsistens, men la noen større avokadobiter være igjen for tekstur.",
+    "Pynt med frisk koriander før servering."
+  ],
+  "source": {
+    "id": "srcmeta-guacamole",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Guacamole I",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Guacamole_I",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2026-06-17T08:20:13.138Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-guacamole",
+      "dimension": "health",
+      "basis": "per_100g",
+      "value": 64.70390796418192,
+      "confidence": 0.42500000000000004,
+      "formulaVersion": "health-recipe@1.1.0",
+      "dataVersion": "health-recipe-profile@1.1.0",
+      "computedAt": "2026-06-17T08:28:12.060Z",
+      "explanation": {
+        "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Næringstetthet",
+            "contribution": 32.05372709482298,
+            "value": 58.765166340508806,
+            "weight": 0.5454545454545454,
+            "evidenceIds": [
+              "ev-mvt-06-524-g-fiber",
+              "ev-mvt-06-125-g-fiber",
+              "ev-mvt-12-022-g-fiber",
+              "ev-mvt-08-019-g-fiber",
+              "ev-mvt-06-125-g-fiber",
+              "ev-mvt-06-524-g-protein",
+              "ev-mvt-06-125-g-protein",
+              "ev-mvt-12-022-g-protein",
+              "ev-mvt-08-019-g-protein",
+              "ev-mvt-06-125-g-protein"
+            ],
+            "note": "Delskår 58.8/100 (rettens profil per 100 g: base 40; fiber 2.904109589041096 g → +14.5 (tak 35); protein 1.6978473581213307 g → +4.2 (tak 25)); re-normalisert andel 55 %"
+          },
+          {
+            "label": "Uheldig belastning",
+            "contribution": 32.65018086935895,
+            "value": 71.83039791258969,
+            "weight": 0.45454545454545453,
+            "evidenceIds": [
+              "ev-mvt-06-524-g-salt",
+              "ev-mvt-06-125-g-salt",
+              "ev-mvt-12-022-g-salt",
+              "ev-mvt-08-019-g-salt",
+              "ev-mvt-06-125-g-salt",
+              "ev-mvt-06-524-g-sugar",
+              "ev-mvt-06-125-g-sugar",
+              "ev-mvt-12-022-g-sugar",
+              "ev-mvt-08-019-g-sugar",
+              "ev-mvt-06-125-g-sugar",
+              "ev-mvt-06-524-g-saturated-fat",
+              "ev-mvt-06-125-g-saturated-fat",
+              "ev-mvt-12-022-g-saturated-fat",
+              "ev-mvt-08-019-g-saturated-fat",
+              "ev-mvt-06-125-g-saturated-fat"
+            ],
+            "note": "Delskår 71.8/100 (rettens profil per 100 g: base 100; salt 0.8335942596216568 g → −16.7 (tak 50); sukker 0.5899543378995434 g → −1.2 (tak 30); mettet fett 3.439269406392694 g → −10.3 (tak 30)); re-normalisert andel 45 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-mvt-06-524-g-fiber",
+          "ev-mvt-06-125-g-fiber",
+          "ev-mvt-12-022-g-fiber",
+          "ev-mvt-08-019-g-fiber",
+          "ev-mvt-06-125-g-fiber",
+          "ev-mvt-06-524-g-protein",
+          "ev-mvt-06-125-g-protein",
+          "ev-mvt-12-022-g-protein",
+          "ev-mvt-08-019-g-protein",
+          "ev-mvt-06-125-g-protein",
+          "ev-mvt-06-524-g-salt",
+          "ev-mvt-06-125-g-salt",
+          "ev-mvt-12-022-g-salt",
+          "ev-mvt-08-019-g-salt",
+          "ev-mvt-06-125-g-salt",
+          "ev-mvt-06-524-g-sugar",
+          "ev-mvt-06-125-g-sugar",
+          "ev-mvt-12-022-g-sugar",
+          "ev-mvt-08-019-g-sugar",
+          "ev-mvt-06-125-g-sugar",
+          "ev-mvt-06-524-g-saturated-fat",
+          "ev-mvt-06-125-g-saturated-fat",
+          "ev-mvt-12-022-g-saturated-fat",
+          "ev-mvt-08-019-g-saturated-fat",
+          "ev-mvt-06-125-g-saturated-fat"
+        ],
+        "caveats": [
+          "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 5 av 10 linjer fikk masse; uløste linjer inngår ikke.",
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-guacamole",
+      "dimension": "environment",
+      "basis": "per_100g",
+      "value": 47.66601512891674,
+      "confidence": 0.01677383282079955,
+      "formulaVersion": "environment-recipe@1.1.0",
+      "dataVersion": "environment-recipe-intensity@1.1.0",
+      "computedAt": "2026-06-17T08:28:12.060Z",
+      "explanation": {
+        "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Klimagassutslipp",
+            "contribution": 12.874592792513456,
+            "value": 46.34853405304844,
+            "weight": 0.2777777777777778,
+            "evidenceIds": [
+              "ev-pn-co2e-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 46.3/100 (rettens massevektede intensitet: 5.42 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+          },
+          {
+            "label": "Arealbeslag",
+            "contribution": 3.9430469093585025,
+            "value": 23.658281456151016,
+            "weight": 0.16666666666666666,
+            "evidenceIds": [
+              "ev-pn-land-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 23.7/100 (rettens massevektede intensitet: 26.31 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+          },
+          {
+            "label": "Pesticid- og økotoksisk belastning",
+            "contribution": 5.7019656223849,
+            "value": 51.3176906014641,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-agb-ecotox-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 51.3/100 (rettens massevektede intensitet: 72.4 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Vannbruk",
+            "contribution": 0,
+            "value": 0,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-watersc-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 0.0/100 (rettens massevektede intensitet: 177480.2 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+          },
+          {
+            "label": "Biodiversitet og avskoging",
+            "contribution": 17.77777777777778,
+            "value": 80,
+            "weight": 0.2222222222222222,
+            "evidenceIds": [
+              "ev-deduce-bio-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+          },
+          {
+            "label": "Eutrofiering og forsuring",
+            "contribution": 7.3686320268821035,
+            "value": 66.31768824193894,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-so2e-ing-mvt-olivenolje",
+              "ev-pn-po4e-ing-mvt-olivenolje"
+            ],
+            "note": "Delskår 66.3/100 (rettens massevektede intensitet: snitt av 37.58 g SO2e/kg → 100 − 15·log2(1 + v/10) og 37.26 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-pn-co2e-ing-mvt-olivenolje",
+          "ev-pn-land-ing-mvt-olivenolje",
+          "ev-agb-ecotox-ing-mvt-olivenolje",
+          "ev-pn-watersc-ing-mvt-olivenolje",
+          "ev-deduce-bio-ing-mvt-olivenolje",
+          "ev-pn-so2e-ing-mvt-olivenolje",
+          "ev-pn-po4e-ing-mvt-olivenolje"
+        ],
+        "caveats": [
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 5 av 10 linjer fikk masse; uløste linjer inngår ikke.",
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-guacamole",
+      "dimension": "ethics",
+      "basis": "unspecified",
+      "value": 55.53537121439572,
+      "confidence": 0.08443268886420595,
+      "formulaVersion": "ethics-recipe@1.0.0",
+      "dataVersion": "ethics-recipe-composition@1.0.0",
+      "computedAt": "2026-06-17T08:28:12.060Z",
+      "explanation": {
+        "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+        "factors": [
+          {
+            "label": "Helse (rett)",
+            "contribution": 64.70390796418192,
+            "value": 64.70390796418192,
+            "weight": 0.5,
+            "evidenceIds": [],
+            "note": "64.7/100 (health-recipe@1.1.0)"
+          },
+          {
+            "label": "Miljø (rett)",
+            "contribution": 47.66601512891674,
+            "value": 47.66601512891674,
+            "weight": 0.5,
+            "evidenceIds": [],
+            "note": "47.7/100 (environment-recipe@1.1.0)"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 5 av 10 linjer fikk masse; uløste linjer inngår ikke.",
+          "Dyrevelferd ikke aktuelt: Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt."
+        ]
+      },
+      "isExampleData": false
+    }
+  ],
+  "tags": [],
+  "status": "published",
+  "isExampleData": false,
+  "createdAt": "2026-06-17T08:24:32.566Z",
+  "updatedAt": "2026-06-17T08:31:05.192Z"
+}

@@ -1,0 +1,397 @@
+{
+  "recipe": {
+    "id": "recipe-pico-de-gallo",
+    "title": "Pico de gallo",
+    "slug": "pico-de-gallo",
+    "description": "Frisk meksikansk salsa av tomat, løk, chili og lime.",
+    "servings": 6,
+    "totalTimeMinutes": 40,
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-tomat",
+        "displayQuantity": 360,
+        "displayUnit": "g",
+        "canonicalQuantity": 360,
+        "canonicalUnit": "g",
+        "note": "ca. 2 kopper, uten frø",
+        "optional": false,
+        "form": "hakket"
+      },
+      {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 80,
+        "displayUnit": "g",
+        "canonicalQuantity": 80,
+        "canonicalUnit": "g",
+        "note": "ca. ½ kopp hvit eller gul løk",
+        "optional": false,
+        "form": "hakket"
+      },
+      {
+        "ingredientId": "ing-mvt-koriander",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "hakket"
+      },
+      {
+        "ingredientId": "ing-mvt-salt",
+        "displayQuantity": 0.5,
+        "displayUnit": "ts",
+        "canonicalQuantity": 2.5,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-limesaft",
+        "displayQuantity": 2,
+        "displayUnit": "ts",
+        "canonicalQuantity": 10,
+        "canonicalUnit": "ml",
+        "note": "nypresset",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-pepper",
+        "displayQuantity": 1,
+        "displayUnit": "ts",
+        "canonicalQuantity": 5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "malt"
+      },
+      {
+        "ingredientId": "ing-mvt-jalape-o",
+        "displayQuantity": 1.5,
+        "displayUnit": "ss",
+        "canonicalQuantity": 22.5,
+        "canonicalUnit": "ml",
+        "optional": false,
+        "form": "finhakket"
+      },
+      {
+        "ingredientId": "ing-mvt-hvitlok",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "note": "lite fedd",
+        "optional": false,
+        "form": "finhakket"
+      },
+      {
+        "ingredientId": "ing-chilisaus",
+        "unspecifiedQuantity": true,
+        "note": "etter behov",
+        "optional": true
+      }
+    ],
+    "equipment": [
+      "Kniv",
+      "Skjærefjøl",
+      "Stor bolle",
+      "Liten bolle",
+      "Liten krydderskål",
+      "Måleskjeer",
+      "Dørslag"
+    ],
+    "preparationSteps": [
+      "Skyll grønnsakene og korianderen.",
+      "Hakk tomat, løk og koriander.",
+      "Finhakk jalapeño og hvitløk."
+    ],
+    "cookingSteps": [
+      "Bland tomat, løk og koriander i en bolle.",
+      "Tilsett salt, pepper, jalapeño, limesaft og hvitløk, og rør godt.",
+      "Smak til med chilisaus.",
+      "La salsaen stå i cirka 30 minutter så smakene setter seg."
+    ],
+    "steps": [
+      "Skyll grønnsakene og korianderen.",
+      "Hakk tomat, løk og koriander, og finhakk jalapeño og hvitløk.",
+      "Bland tomat, løk og koriander i en bolle.",
+      "Tilsett salt, pepper, jalapeño, limesaft og hvitløk, og rør godt.",
+      "Smak til med chilisaus, og la salsaen stå i cirka 30 minutter så smakene setter seg."
+    ],
+    "source": {
+      "id": "srcmeta-pico-de-gallo",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Pico de Gallo",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Pico_de_Gallo",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2026-06-17T08:43:26.000Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-pico-de-gallo",
+        "dimension": "health",
+        "basis": "per_100g",
+        "value": 65.06960879855214,
+        "confidence": 0.47222222222222227,
+        "formulaVersion": "health-recipe@1.1.0",
+        "dataVersion": "health-recipe-profile@1.1.0",
+        "computedAt": "2026-06-17T08:46:15.816Z",
+        "explanation": {
+          "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Næringstetthet",
+              "contribution": 27.75344563552833,
+              "value": 50.881316998468606,
+              "weight": 0.5454545454545454,
+              "evidenceIds": [
+                "ev-mvt-06-754-g-fiber",
+                "ev-mvt-06-042-g-fiber",
+                "ev-mvt-06-121-g-fiber",
+                "ev-mvt-12-022-g-fiber",
+                "ev-mvt-06-038-g-fiber",
+                "ev-mvt-06-754-g-protein",
+                "ev-mvt-06-042-g-protein",
+                "ev-mvt-06-121-g-protein",
+                "ev-mvt-12-022-g-protein",
+                "ev-mvt-06-038-g-protein"
+              ],
+              "note": "Delskår 50.9/100 (rettens profil per 100 g: base 40; fiber 1.5814190913731498 g → +7.9 (tak 35); protein 1.1896886166411436 g → +3.0 (tak 25)); re-normalisert andel 55 %"
+            },
+            {
+              "label": "Uheldig belastning",
+              "contribution": 37.31616316302381,
+              "value": 82.09555895865238,
+              "weight": 0.45454545454545453,
+              "evidenceIds": [
+                "ev-mvt-06-754-g-salt",
+                "ev-mvt-06-042-g-salt",
+                "ev-mvt-06-121-g-salt",
+                "ev-mvt-12-022-g-salt",
+                "ev-mvt-06-038-g-salt",
+                "ev-mvt-06-754-g-sugar",
+                "ev-mvt-06-042-g-sugar",
+                "ev-mvt-06-121-g-sugar",
+                "ev-mvt-12-022-g-sugar",
+                "ev-mvt-06-038-g-sugar",
+                "ev-mvt-06-754-g-saturated-fat",
+                "ev-mvt-06-042-g-saturated-fat",
+                "ev-mvt-06-121-g-saturated-fat",
+                "ev-mvt-12-022-g-saturated-fat",
+                "ev-mvt-06-038-g-saturated-fat"
+              ],
+              "note": "Delskår 82.1/100 (rettens profil per 100 g: base 100; salt 0.6526288922919856 g → −13.1 (tak 50); sukker 2.4121490556406338 g → −4.8 (tak 30); mettet fett 0.009188361408882083 g → −0.0 (tak 30)); re-normalisert andel 45 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-mvt-06-754-g-fiber",
+            "ev-mvt-06-042-g-fiber",
+            "ev-mvt-06-121-g-fiber",
+            "ev-mvt-12-022-g-fiber",
+            "ev-mvt-06-038-g-fiber",
+            "ev-mvt-06-754-g-protein",
+            "ev-mvt-06-042-g-protein",
+            "ev-mvt-06-121-g-protein",
+            "ev-mvt-12-022-g-protein",
+            "ev-mvt-06-038-g-protein",
+            "ev-mvt-06-754-g-salt",
+            "ev-mvt-06-042-g-salt",
+            "ev-mvt-06-121-g-salt",
+            "ev-mvt-12-022-g-salt",
+            "ev-mvt-06-038-g-salt",
+            "ev-mvt-06-754-g-sugar",
+            "ev-mvt-06-042-g-sugar",
+            "ev-mvt-06-121-g-sugar",
+            "ev-mvt-12-022-g-sugar",
+            "ev-mvt-06-038-g-sugar",
+            "ev-mvt-06-754-g-saturated-fat",
+            "ev-mvt-06-042-g-saturated-fat",
+            "ev-mvt-06-121-g-saturated-fat",
+            "ev-mvt-12-022-g-saturated-fat",
+            "ev-mvt-06-038-g-saturated-fat"
+          ],
+          "caveats": [
+            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ufullstendig masse: 5 av 9 linjer fikk masse; uløste linjer inngår ikke.",
+            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-pico-de-gallo",
+        "dimension": "environment",
+        "basis": "per_100g",
+        "value": 78.65832870548203,
+        "confidence": 0.549152360226754,
+        "formulaVersion": "environment-recipe@1.1.0",
+        "dataVersion": "environment-recipe-intensity@1.1.0",
+        "computedAt": "2026-06-17T08:46:15.816Z",
+        "explanation": {
+          "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Klimagassutslipp",
+              "contribution": 19.875867276974457,
+              "value": 71.55312219710804,
+              "weight": 0.2777777777777778,
+              "evidenceIds": [
+                "ev-pn-co2e-ing-mvt-tomat",
+                "ev-pn-co2e-ing-mvt-lok",
+                "ev-pn-co2e-ing-mvt-hvitlok"
+              ],
+              "note": "Delskår 71.6/100 (rettens massevektede intensitet: 1.680206 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            },
+            {
+              "label": "Arealbeslag",
+              "contribution": 14.6380936218995,
+              "value": 87.828561731397,
+              "weight": 0.16666666666666666,
+              "evidenceIds": [
+                "ev-pn-land-ing-mvt-tomat",
+                "ev-pn-land-ing-mvt-lok",
+                "ev-pn-land-ing-mvt-hvitlok"
+              ],
+              "note": "Delskår 87.8/100 (rettens massevektede intensitet: 0.69433 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            },
+            {
+              "label": "Pesticid- og økotoksisk belastning",
+              "contribution": 10.006545549001578,
+              "value": 90.0589099410142,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-agb-ecotox-ing-mvt-lok",
+                "ev-agb-ecotox-ing-mvt-hvitlok"
+              ],
+              "note": "Delskår 90.1/100 (rettens massevektede intensitet: 5.3828 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Vannbruk",
+              "contribution": 6.8822880557389805,
+              "value": 61.940592501650826,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-watersc-ing-mvt-tomat",
+                "ev-pn-watersc-ing-mvt-lok",
+                "ev-pn-watersc-ing-mvt-hvitlok"
+              ],
+              "note": "Delskår 61.9/100 (rettens massevektede intensitet: 4200.725773 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Biodiversitet og avskoging",
+              "contribution": 17.77777777777778,
+              "value": 80,
+              "weight": 0.2222222222222222,
+              "evidenceIds": [
+                "ev-deduce-bio-ing-mvt-lok",
+                "ev-deduce-bio-ing-mvt-hvitlok"
+              ],
+              "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            },
+            {
+              "label": "Eutrofiering og forsuring",
+              "contribution": 9.477756424089728,
+              "value": 85.29980781680756,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-so2e-ing-mvt-tomat",
+                "ev-pn-so2e-ing-mvt-lok",
+                "ev-pn-so2e-ing-mvt-hvitlok",
+                "ev-pn-po4e-ing-mvt-tomat",
+                "ev-pn-po4e-ing-mvt-lok",
+                "ev-pn-po4e-ing-mvt-hvitlok"
+              ],
+              "note": "Delskår 85.3/100 (rettens massevektede intensitet: snitt av 13.71 g SO2e/kg → 100 − 15·log2(1 + v/10) og 6.409485 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-pn-co2e-ing-mvt-tomat",
+            "ev-pn-co2e-ing-mvt-lok",
+            "ev-pn-co2e-ing-mvt-hvitlok",
+            "ev-pn-land-ing-mvt-tomat",
+            "ev-pn-land-ing-mvt-lok",
+            "ev-pn-land-ing-mvt-hvitlok",
+            "ev-agb-ecotox-ing-mvt-lok",
+            "ev-agb-ecotox-ing-mvt-hvitlok",
+            "ev-pn-watersc-ing-mvt-tomat",
+            "ev-pn-watersc-ing-mvt-lok",
+            "ev-pn-watersc-ing-mvt-hvitlok",
+            "ev-deduce-bio-ing-mvt-lok",
+            "ev-deduce-bio-ing-mvt-hvitlok",
+            "ev-pn-so2e-ing-mvt-tomat",
+            "ev-pn-so2e-ing-mvt-lok",
+            "ev-pn-so2e-ing-mvt-hvitlok",
+            "ev-pn-po4e-ing-mvt-tomat",
+            "ev-pn-po4e-ing-mvt-lok",
+            "ev-pn-po4e-ing-mvt-hvitlok"
+          ],
+          "caveats": [
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ufullstendig masse: 5 av 9 linjer fikk masse; uløste linjer inngår ikke.",
+            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-pico-de-gallo",
+        "dimension": "ethics",
+        "basis": "unspecified",
+        "value": 71.54206229634173,
+        "confidence": 0.5092366325048269,
+        "formulaVersion": "ethics-recipe@1.0.0",
+        "dataVersion": "ethics-recipe-composition@1.0.0",
+        "computedAt": "2026-06-17T08:46:15.816Z",
+        "explanation": {
+          "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
+          "factors": [
+            {
+              "label": "Helse (rett)",
+              "contribution": 65.06960879855214,
+              "value": 65.06960879855214,
+              "weight": 0.5,
+              "evidenceIds": [],
+              "note": "65.1/100 (health-recipe@1.1.0)"
+            },
+            {
+              "label": "Miljø (rett)",
+              "contribution": 78.65832870548203,
+              "value": 78.65832870548203,
+              "weight": 0.5,
+              "evidenceIds": [],
+              "note": "78.7/100 (environment-recipe@1.1.0)"
+            }
+          ],
+          "evidenceIds": [],
+          "caveats": [
+            "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50.",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ufullstendig masse: 5 av 9 linjer fikk masse; uløste linjer inngår ikke.",
+            "Dyrevelferd ikke aktuelt: Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt."
+          ]
+        },
+        "isExampleData": false
+      }
+    ],
+    "tags": [],
+    "status": "published",
+    "isExampleData": false,
+    "createdAt": "2026-06-17T08:44:10.628Z",
+    "updatedAt": "2026-06-17T08:47:20.693Z"
+  },
+  "sourceIngredientLines": [
+    "2 cups chopped fresh, seeded tomato",
+    "½ cup chopped white or yellow onion",
+    "2 tablespoons chopped cilantro",
+    "½ teaspoon salt",
+    "2 teaspoons freshly squeezed lime juice",
+    "1 teaspoon ground black pepper",
+    "1 ½ tablespoons stemmed, seeded, and minced jalapeño or other chiles",
+    "1 small clove of garlic, minced",
+    "Hot sauce, to taste"
+  ],
+  "candidateId": "c7b02d45-0ee1-4472-b280-efaad47a68e1"
+}

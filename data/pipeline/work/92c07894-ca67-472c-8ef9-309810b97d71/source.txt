@@ -1,0 +1,114 @@
+__NOTOC__
+{{recipesummary
+| Category = Bread recipes
+| Servings = 
+| Time = 1 hour
+| Rating = 2
+| Energy = 
+| Image = 
+}}{{recipe}} | [[Cookbook:Bread|Bread]]
+
+This is a basic, reliable '''banana bread''' recipe. The perfect thing to do with over-ripe bananas! An alternative version of this recipe can be found [[Cookbook:Banana bread II|here]].
+
+== Ingredients ==
+{| class="wikitable" style="background: none"
+!Ingredient
+!Count
+!Volume
+<ref group="note">Weight conversions from USDA National Nutrient Database. Original recipe text and ingredient order preserved. Banana size range is extra small to extra large. Large egg size presumed.</ref>
+!Weight
+![[Cookbook:Baker's Percentage|Baker's %]] (optional)
+|-
+|[[Cookbook:Sugar|White sugar]]
+|
+|1 [[Cookbook:Cup|cup]]
+|200 [[Cookbook:Gram|g]]
+|80%
+|-
+|[[Cookbook:Butter|Butter]], softened
+|
+|½ cup
+|113 g
+|45.4%
+|-
+|[[Cookbook:Banana|Bananas]] (the riper the better), mashed
+|3 [[Cookbook:Each|ea]].
+|
+|243–456 g
+|97.2-182.4%
+|-
+|[[Cookbook:Egg|Eggs]]
+|2 ea.
+|
+|100 g
+|40%
+|-
+|All-purpose [[Cookbook:Flour|flour]]
+|
+|2 cups
+|250 g
+|100%
+|-
+|[[Cookbook:Baking Soda|Baking soda]]
+|
+|½ [[Cookbook:Teaspoon|tsp]]
+|2.3 g
+|0.92%
+|-
+|Sour milk or [[Cookbook:Buttermilk|buttermilk]]
+|
+|⅓ cup 
+|81 g
+|32.67%
+|-
+|[[Cookbook:Salt|Salt]]
+|
+|¼ tsp
+|1.5 g
+|0.6%
+|-
+|[[Cookbook:Vanilla|Vanilla extract]]
+|
+|1 tsp
+|4.2 g
+|1.68%
+|-
+|'''Total'''
+|
+|
+|'''996–1209 g'''
+|'''398.47-483.67%''' 
+|}
+
+== Procedure ==
+# Preheat [[Cookbook:Oven|oven]] to [[Cookbook:Oven Temperatures|350°F (175°C)]]. 
+# Lightly grease an 8 x 4-[[Cookbook:Inch|inch]] (20 x 10 [[Cookbook:Centimetre (cm)|cm]]) [[cookbook:loaf pan|loaf pan]].
+# Combine all ingredients into a large [[cookbook:mixing bowl|mixing bowl]]. Beat well.
+# Pour batter into pan.
+# [[cookbook:Bake|Bake]] on middle shelf of oven for 60 minutes, or until a [[Cookbook:Toothpick|toothpick]] inserted into the center of the loaf comes out clean.  
+
+== Notes, tips, and variations ==
+
+* ½ tsp [[Cookbook:Baking Powder|baking powder]] and ⅓ cup milk can be substituted for the sour milk/buttermilk and baking soda.
+* ½ cup nuts may also be added to the mixture
+
+==Conversion notes==
+{{reflist|group=note}}
+
+
+
+[[Category:Recipes for banana bread|Banana bread]]
+[[Category:Breakfast recipes|Banana bread]]
+[[Category:Recipes for dessert]]
+[[Category:Recipes using banana]]
+[[Category:Baking recipes]]
+[[Category:Vegetarian recipes]]
+[[Category:Recipes with metric units]]
+[[Category:Recipes using butter]]
+[[Category:Recipes using baking soda]]
+[[Category:Recipes using buttermilk]]
+[[Category:Recipes using egg]]
+[[Category:Recipes using all-purpose flour]]
+
+[[hy:Եփութուխ:Ադամաթուզե հաց]]
+[[Category:Recipes using white sugar]]

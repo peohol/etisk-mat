@@ -1,0 +1,36 @@
+{
+  "id": "recipe-bananbrod",
+  "title": "Bananbrød",
+  "slug": "bananbrod",
+  "description": "Saftig bananbrød bakt med modne bananer.",
+  "servings": 10,
+  "totalTimeMinutes": 60,
+  "ingredients": [
+    { "ingredientId": "ing-sukker", "displayQuantity": 200, "displayUnit": "g", "canonicalQuantity": 200, "canonicalUnit": "g" },
+    { "ingredientId": "ing-smor", "displayQuantity": 113, "displayUnit": "g", "canonicalQuantity": 113, "canonicalUnit": "g", "condition": "romtemperert" },
+    { "ingredientId": "ing-banan", "displayQuantity": 3, "displayUnit": "stk", "form": "moset", "condition": "moden" },
+    { "ingredientId": "ing-egg", "displayQuantity": 2, "displayUnit": "stk" },
+    { "ingredientId": "ing-hvetemel", "displayQuantity": 250, "displayUnit": "g", "canonicalQuantity": 250, "canonicalUnit": "g" },
+    { "ingredientId": "ing-natron", "displayQuantity": 2.3, "displayUnit": "g", "canonicalQuantity": 2.3, "canonicalUnit": "g" },
+    { "ingredientId": "ing-kjernemelk", "displayQuantity": 81, "displayUnit": "g", "canonicalQuantity": 81, "canonicalUnit": "g", "note": "surmelk eller kjernemelk" },
+    { "ingredientId": "ing-salt", "displayQuantity": 1.5, "displayUnit": "g", "canonicalQuantity": 1.5, "canonicalUnit": "g" },
+    { "ingredientId": "ing-vaniljeekstrakt", "displayQuantity": 4.2, "displayUnit": "g", "canonicalQuantity": 4.2, "canonicalUnit": "g" }
+  ],
+  "preparationSteps": [
+    "Sett stekeovnen på 175 °C.",
+    "Smør en brødform på cirka 20 × 10 cm.",
+    "Mos de modne bananene."
+  ],
+  "cookingSteps": [
+    "Ha alle ingrediensene i en stor bolle og rør til en jevn røre.",
+    "Hell røren i formen.",
+    "Stek midt i ovnen i cirka 60 minutter, til en tannpirker stukket i midten kommer ut ren."
+  ],
+  "steps": [
+    "Sett stekeovnen på 175 °C og smør en brødform på cirka 20 × 10 cm.",
+    "Mos de modne bananene.",
+    "Ha alle ingrediensene i en stor bolle og rør til en jevn røre.",
+    "Hell røren i formen.",
+    "Stek midt i ovnen i cirka 60 minutter, til en tannpirker stukket i midten kommer ut ren."
+  ]
+}

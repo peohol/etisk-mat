@@ -1,0 +1,205 @@
+{
+  "candidateId": "92c07894-ca67-472c-8ef9-309810b97d71",
+  "result": {
+    "steps": [
+      {
+        "id": "g-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: sukker, smør, bananer, egg, hvetemel, natron, kjernemelk, salt og vaniljeekstrakt.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 200,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 113,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 3,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 250,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 2.3,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 81,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 1.5,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 4.2,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [],
+        "dependsOn": []
+      },
+      {
+        "id": "g-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: stekeovn, brødform (ca. 20 × 10 cm), kjøkkenvekt, en stor bolle, en visp eller håndmikser, en gaffel til å mose banan og en slikkepott.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekeovn",
+          "Brødform",
+          "Kjøkkenvekt",
+          "Stor bolle",
+          "Visp",
+          "Gaffel",
+          "Slikkepott"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-2",
+        "order": 2,
+        "kind": "preheat",
+        "text": "Sett stekeovnen på 175 °C.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekeovn"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-3",
+        "order": 3,
+        "kind": "prep",
+        "text": "Smør brødformen.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Brødform"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-4",
+        "order": 4,
+        "kind": "prep",
+        "text": "Mos bananene med en gaffel i den store bollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 3,
+            "displayUnit": "stk",
+            "note": "moset"
+          }
+        ],
+        "equipment": [
+          "Gaffel",
+          "Stor bolle"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-5",
+        "order": 5,
+        "kind": "combine",
+        "text": "Tilsett resten av ingrediensene i bollen med de mosede bananene og rør til en jevn røre.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 200,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 113,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 250,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 2.3,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 81,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 1.5,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 8,
+            "displayQuantity": 4.2,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Stor bolle",
+          "Visp"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "g-6",
+        "order": 6,
+        "kind": "bake",
+        "text": "Hell røren i brødformen og stek midt i ovnen i cirka 60 minutter, til en tannpirker stukket i midten kommer ut ren.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Brødform",
+          "Stekeovn",
+          "Slikkepott"
+        ],
+        "timer": {
+          "durationSeconds": 3600,
+          "label": "Stek bananbrød",
+          "optional": true
+        },
+        "dependsOn": [],
+        "sensoryCue": "til en tannpirker kommer ut ren"
+      },
+      {
+        "id": "g-7",
+        "order": 7,
+        "kind": "serve",
+        "text": "La bananbrødet kjøle seg litt før du skjærer det opp.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Brødform"
+        ],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.7,
+    "status": "needs_review"
+  }
+}

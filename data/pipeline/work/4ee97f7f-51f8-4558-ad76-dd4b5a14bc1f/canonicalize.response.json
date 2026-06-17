@@ -1,0 +1,14 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-avokado", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-avokado", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (avokado)." },
+    { "recipeIngredientId": "ing-pico-de-gallo", "decision": "create_new", "proposedNameNb": "pico de gallo", "categories": ["annet"], "mergeConfidence": 0.7, "mergeReason": "Sammensatt frisk salsa (tomat/løk/chili/lime); ingen enkel råvare i korpuset." },
+    { "recipeIngredientId": "ing-limesaft", "decision": "create_new", "proposedNameNb": "limesaft", "categories": ["frukt"], "mergeConfidence": 0.7, "mergeReason": "Saft av lime; ingen limetreff i korpuset." },
+    { "recipeIngredientId": "ing-jalapeno", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-jalape-o", "mergeConfidence": 0.95, "mergeReason": "Samme råvare (jalapeño)." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (salt)." },
+    { "recipeIngredientId": "ing-olivenolje", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-olivenolje", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (olivenolje)." },
+    { "recipeIngredientId": "ing-hvitlok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-hvitlok", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (hvitløk)." },
+    { "recipeIngredientId": "ing-svart-pepper", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pepper", "mergeConfidence": 0.9, "mergeReason": "Malt svart pepper kanoniseres til pepper.", "aliasesToAdd": ["svart pepper"] },
+    { "recipeIngredientId": "ing-jalapeno-2", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-jalape-o", "mergeConfidence": 0.9, "mergeReason": "Andre chililinje er også jalapeño." },
+    { "recipeIngredientId": "ing-koriander", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-koriander", "mergeConfidence": 0.95, "mergeReason": "Samme råvare (koriander)." }
+  ]
+}

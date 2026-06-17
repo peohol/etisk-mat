@@ -1,0 +1,57 @@
+{
+  "steps": [
+    { "id": "g-0", "order": 0, "kind": "gather_ingredients", "text": "Finn frem alt: tomat, løk, koriander, salt, lime, pepper, jalapeño, hvitløk og chilisaus.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 360, "displayUnit": "g" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 80, "displayUnit": "g" },
+        { "recipeIngredientPosition": 2, "displayQuantity": 2, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 0.5, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 4, "displayQuantity": 2, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 5, "displayQuantity": 1, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 6, "displayQuantity": 1.5, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 7, "displayQuantity": 1, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 8 }
+      ] },
+    { "id": "g-1", "order": 1, "kind": "gather_equipment", "text": "Finn frem utstyr: kniv, skjærefjøl, en stor bolle, en liten bolle til chili og hvitløk, en liten krydderskål og måleskjeer.",
+      "equipment": ["Kniv", "Skjærefjøl", "Stor bolle", "Liten bolle", "Liten krydderskål", "Måleskjeer"] },
+    { "id": "g-2", "order": 2, "kind": "prep", "text": "Skyll grønnsakene og korianderen.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 0 }, { "recipeIngredientPosition": 1 }, { "recipeIngredientPosition": 2 }],
+      "equipment": ["Dørslag"] },
+    { "id": "g-3", "order": 3, "kind": "prep", "text": "Hakk tomat, løk og koriander, og ha dem i den store bollen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 360, "displayUnit": "g", "note": "hakket" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 80, "displayUnit": "g", "note": "hakket" },
+        { "recipeIngredientPosition": 2, "displayQuantity": 2, "displayUnit": "ss", "note": "hakket" }
+      ],
+      "equipment": ["Kniv", "Skjærefjøl", "Stor bolle"] },
+    { "id": "g-4", "order": 4, "kind": "prep", "text": "Finhakk jalapeño og hvitløk, og ha dem i den lille bollen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 6, "displayQuantity": 1.5, "displayUnit": "ss", "note": "finhakket" },
+        { "recipeIngredientPosition": 7, "displayQuantity": 1, "displayUnit": "stk", "note": "finhakket" }
+      ],
+      "equipment": ["Kniv", "Skjærefjøl", "Liten bolle"] },
+    { "id": "g-5", "order": 5, "kind": "measure", "text": "Mål opp salt og pepper i den lille krydderskålen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 3, "displayQuantity": 0.5, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 5, "displayQuantity": 1, "displayUnit": "ts" }
+      ],
+      "equipment": ["Måleskjeer", "Liten krydderskål"] },
+    { "id": "g-6", "order": 6, "kind": "combine", "text": "Tilsett innholdet i chili- og hvitløksbollen, krydderskålen og limesaften i den store bollen, og rør godt.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 6 },
+        { "recipeIngredientPosition": 7 },
+        { "recipeIngredientPosition": 3 },
+        { "recipeIngredientPosition": 5 },
+        { "recipeIngredientPosition": 4, "displayQuantity": 2, "displayUnit": "ts" }
+      ],
+      "equipment": ["Stor bolle", "Måleskjeer"] },
+    { "id": "g-7", "order": 7, "kind": "combine", "text": "Smak til med chilisaus etter ønske.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 8 }],
+      "equipment": ["Stor bolle"] },
+    { "id": "g-8", "order": 8, "kind": "rest", "text": "La salsaen stå i cirka 30 minutter så smakene setter seg.",
+      "equipment": ["Stor bolle"], "timer": { "durationSeconds": 1800, "label": "Trekke" } },
+    { "id": "g-9", "order": 9, "kind": "serve", "text": "Rør om og server salsaen.", "equipment": ["Stor bolle"] }
+  ],
+  "confidence": 0.65,
+  "status": "needs_review"
+}

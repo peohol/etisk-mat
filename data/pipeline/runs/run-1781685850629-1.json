@@ -1,0 +1,51 @@
+{
+  "id": "run-1781685850629-1",
+  "runType": "recipe_standardization",
+  "status": "succeeded",
+  "createdBy": "agent",
+  "startedAt": "2026-06-17T08:44:10.628Z",
+  "completedAt": "2026-06-17T08:44:10.629Z",
+  "promptVersion": {
+    "promptKey": "recipe-standardization",
+    "version": "0.6.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-5f334bad",
+  "outputHash": "fnv1a-496da37e",
+  "steps": [
+    {
+      "id": "run-1781685850629-2",
+      "stepType": "extraction",
+      "status": "succeeded",
+      "startedAt": "2026-06-17T08:44:10.628Z",
+      "completedAt": "2026-06-17T08:44:10.629Z",
+      "output": {
+        "schemaName": "Recipe",
+        "schemaVersion": "0.6.0",
+        "validated": true,
+        "validationErrors": [],
+        "outputHash": "fnv1a-496da37e",
+        "storedEntityIds": []
+      },
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "Recipe",
+      "schemaVersion": "0.6.0",
+      "validated": true,
+      "validationErrors": [],
+      "outputHash": "fnv1a-496da37e",
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [],
+  "warnings": []
+}

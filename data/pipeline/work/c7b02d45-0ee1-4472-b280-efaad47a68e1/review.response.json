@@ -1,0 +1,11 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    { "category": "enhetskonvertering", "detail": "Tomat (2 kopper) og løk (½ kopp) er omregnet fra kopper til ca. 360 g og 80 g med kildelinjas mål i note. Det er kuratert porsjonsomregning, ikke fabrikert kilde; tomat og løk dominerer massen og er begge ernærings- og miljøbelagt." },
+    { "category": "skjult_usikkerhet", "detail": "Massedekning 56 %: koriander, lime, salt, pepper og jalapeño i ts/ss gir ikke massebidrag. Samlet confidence (47–55 %) er ærlig fremstilt." },
+    { "category": "merge_identitet", "detail": "chilisaus opprettet som nytt, valgfritt utkast uten kildebelagt data – riktig håndtert." }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

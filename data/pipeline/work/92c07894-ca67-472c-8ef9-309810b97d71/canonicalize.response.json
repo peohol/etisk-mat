@@ -1,0 +1,13 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-sukker", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-sukker", "mergeConfidence": 0.95, "mergeReason": "Hvitt sukker." },
+    { "recipeIngredientId": "ing-smor", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-smor", "mergeConfidence": 0.96, "mergeReason": "Samme råvare (smør)." },
+    { "recipeIngredientId": "ing-banan", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-banan", "mergeConfidence": 0.96, "mergeReason": "Samme råvare (banan)." },
+    { "recipeIngredientId": "ing-egg", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-egg", "mergeConfidence": 0.95, "mergeReason": "Samme råvare (egg, rå)." },
+    { "recipeIngredientId": "ing-hvetemel", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-hvetemel", "mergeConfidence": 0.95, "mergeReason": "Hvetemel (all-purpose flour)." },
+    { "recipeIngredientId": "ing-natron", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-natron", "mergeConfidence": 0.95, "mergeReason": "Natron (baking soda)." },
+    { "recipeIngredientId": "ing-kjernemelk", "decision": "create_new", "proposedNameNb": "kjernemelk", "categories": ["meieri"], "mergeConfidence": 0.7, "mergeReason": "Surmelk/kjernemelk; ingen treff i korpuset. Eget meieriutkast.", "aliasesToAdd": ["surmelk", "buttermilk"] },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (salt)." },
+    { "recipeIngredientId": "ing-vaniljeekstrakt", "decision": "create_new", "proposedNameNb": "vaniljeekstrakt", "categories": ["krydder_urter"], "mergeConfidence": 0.7, "mergeReason": "Vaniljeekstrakt; ingen ren ekstrakt i korpuset." }
+  ]
+}

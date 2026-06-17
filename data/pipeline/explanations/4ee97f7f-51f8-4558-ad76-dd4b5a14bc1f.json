@@ -1,0 +1,14 @@
+{
+  "candidateId": "4ee97f7f-51f8-4558-ad76-dd4b5a14bc1f",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Guacamole er en plantebasert avokadodipp og får en helseskår på 65/100, en miljøskår på 48/100 og en samlet etikkskår på 56/100. Tallene er foreløpige: vi klarte bare å regne ut masse for omtrent halvparten av ingredienslinjene (resten er oppgitt i skjeer eller uten mengde), og vi mangler miljødata for hovedråvarene avokado og chili. Helsetallet er moderat sikkert, mens miljø- og etikktallet hviler på svært tynt grunnlag og bør leses som et tidlig anslag.",
+    "technicalText": "Skårene er beregnet med health-recipe@1.1.0, environment-recipe@1.1.0 og ethics-recipe@1.0.0 over rettens masse-løste ingredienser (massedekning 50 %: 5 av 10 linjer fikk masse). Helse (64,7; konfidens 43 %) bygger på næringsprofil per 100 g fra Matvaretabellen, med delskårene Næringstetthet (vekt 55 %) og Uheldig belastning (vekt 45 %). Miljø (47,7; konfidens 2 %) er massevektet intensitet, men avokado, jalapeño og koriander mangler Poore & Nemecek-mapping, så miljøtallet hviler på nesten ingen kildebelagt masse – derav den svært lave konfidensen. Etikk (55,5; konfidens 8 %) er det geometriske middelet 100 × (Helse/100)^0,50 × (Miljø/100)^0,50; dyrevelferd er ikke aktuelt siden retten ikke har animalske ingredienser med løst masse. Uløste linjer (olje, salt, hvitløk og pepper oppgitt i ts/ss uten tetthet, samt pico de gallo og limesaft uten kildebelagt næring/miljø) inngår ikke i beregningen.",
+    "caveats": [
+      "Massedekning er bare 50 %; mengder oppgitt i teskje/spiseskje uten tetthet og uspesifiserte mengder inngår ikke, så tallene er grovt estimert.",
+      "Avokado, jalapeño og koriander mangler miljømapping (Poore & Nemecek), så miljø- og dermed etikkskåren har svært lav konfidens og vises som foreløpig.",
+      "pico de gallo og limesaft er nye ingrediensutkast uten kildebelagt nærings- eller miljødata.",
+      "Skårene er beregnet fra rå råvarer; tilberedning kan endre nærings- og miljøprofilen noe."
+    ]
+  }
+}

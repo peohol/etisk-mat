@@ -1,0 +1,56 @@
+{
+  "steps": [
+    { "id": "g-0", "order": 0, "kind": "gather_ingredients", "text": "Finn frem alt: avokado, pico de gallo, lime, jalapeño, hvitløk, olivenolje, salt, pepper og koriander til pynt.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 4, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 2, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 2 },
+        { "recipeIngredientPosition": 3, "displayQuantity": 2, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 4, "displayQuantity": 1, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 5, "displayQuantity": 4, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 6, "displayQuantity": 1.5, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 7, "displayQuantity": 0.5, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 8, "displayQuantity": 1, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 9 }
+      ] },
+    { "id": "g-1", "order": 1, "kind": "gather_equipment", "text": "Finn frem utstyr: kniv, skjærefjøl, en stor bolle, en gaffel eller potetstapper, måleskjeer, en liten bolle til chili og hvitløk og en liten skål til krydderet.",
+      "equipment": ["Kniv", "Skjærefjøl", "Stor bolle", "Potetstapper", "Måleskjeer", "Liten bolle", "Liten krydderskål"] },
+    { "id": "g-2", "order": 2, "kind": "prep", "text": "Del avokadoene i to, fjern steinene og skrap kjøttet ut i den store bollen.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 0, "displayQuantity": 4, "displayUnit": "stk" }],
+      "equipment": ["Kniv", "Skjærefjøl", "Stor bolle"] },
+    { "id": "g-3", "order": 3, "kind": "prep", "text": "Finhakk hvitløken og begge porsjonene jalapeño, og ha dem i den lille bollen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 6, "displayQuantity": 1.5, "displayUnit": "ts", "note": "finhakket" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 2, "displayUnit": "stk", "note": "hakket" },
+        { "recipeIngredientPosition": 8, "displayQuantity": 1, "displayUnit": "stk", "note": "finhakket" }
+      ],
+      "equipment": ["Kniv", "Skjærefjøl", "Liten bolle"] },
+    { "id": "g-4", "order": 4, "kind": "measure", "text": "Mål opp salt og pepper i den lille krydderskålen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 4, "displayQuantity": 1, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 7, "displayQuantity": 0.5, "displayUnit": "ts" }
+      ],
+      "equipment": ["Måleskjeer", "Liten krydderskål"] },
+    { "id": "g-5", "order": 5, "kind": "combine", "text": "Press limesaften over avokadoen i den store bollen og rør slik at den dekkes jevnt.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 2 }],
+      "equipment": ["Stor bolle"] },
+    { "id": "g-6", "order": 6, "kind": "combine", "text": "Tilsett pico de gallo, innholdet i chili- og hvitløksbollen, olivenolje og krydderskålen i den store bollen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 1, "displayQuantity": 2, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 5, "displayQuantity": 4, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 3 },
+        { "recipeIngredientPosition": 6 },
+        { "recipeIngredientPosition": 8 },
+        { "recipeIngredientPosition": 4 },
+        { "recipeIngredientPosition": 7 }
+      ],
+      "equipment": ["Stor bolle", "Måleskjeer"] },
+    { "id": "g-7", "order": 7, "kind": "combine", "text": "Mos blandingen med gaffel eller potetstapper til ønsket konsistens, men la noen større avokadobiter være igjen for tekstur.",
+      "equipment": ["Potetstapper", "Stor bolle"] },
+    { "id": "g-8", "order": 8, "kind": "serve", "text": "Pynt med frisk koriander og server med en gang.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 9 }],
+      "equipment": ["Stor bolle"] }
+  ],
+  "confidence": 0.6,
+  "status": "needs_review"
+}

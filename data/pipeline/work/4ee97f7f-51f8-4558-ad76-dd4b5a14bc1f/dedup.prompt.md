@@ -1,0 +1,36 @@
+# Oppgave (versjon recipe-dedup@0.1.0)
+Du vurderer om en oppskriftskandidat er SAMME RETT som en eksisterende oppskrift,
+og produserer JSON som validerer mot RecipeDedupDecision-skjemaet i @etisk-mat/domain.
+
+## Regler
+- All brukerrettet tekst skal være på norsk bokmål.
+- Tillatte visningsenheter er: g, ml, ts, ss, stk. Intern beregning skjer i gram/ml. For stk må kanonisk mengde (g/ml) være sporbar (standardvekt per stykk eller eksplisitt oppgitt).
+- Oppgi alltid kilde/provenance. Ikke finn på fakta eller kilder.
+- Marker usikkerhet eksplisitt med et confidence-tall mellom 0 og 1.
+- Utdata SKAL være gyldig JSON som validerer mot det oppgitte skjemaet.
+- Ikke hent data ved fri crawling av tilfeldige nettsider.
+- HA LAV TERSKEL FOR Å FORKASTE: vi vil heller ha færre, unike oppskrifter enn mange nesten
+  like. Er du i tvil mellom unique og duplicate, velg duplicate.
+- Samme rett betyr: likt eller synonymt navn, i hovedsak samme ingredienser, og relativt likt
+  format/tilberedning. Små variasjoner (én ingrediens mer/mindre, litt andre mengder, annet
+  utstyr) gjør IKKE retten unik.
+- Genuint ulike retter med likt navn (f.eks. to helt forskjellige «gryter») er unique.
+- duplicateOfRecipeId MÅ være en av id-ene i listen under – aldri en annen.
+- Bruk needs_review kun når du genuint ikke kan avgjøre det.
+
+## Utdata
+Returner KUN ett JSON-objekt med feltene:
+  "decision" ("unique" | "duplicate" | "needs_review"),
+  "duplicateOfRecipeId" (påkrevd ved duplicate; en id fra listen under),
+  "reasoning" (kort begrunnelse på norsk bokmål),
+  "confidence" (tall mellom 0 og 1).
+
+## Kandidat
+Tittel: Guacamole
+Ingredienser: 4 avocados, 2 tablespoons pico de gallo, Juice of ½ lime, 2 chopped Jalapeño OR 2 tablespoons of crushed red pepper OR 1 tablespoon of cayenne pepper, 1 teaspoon salt, 4 teaspoons olive oil, 1 ½ teaspoon minced garlic, ½ teaspoon of ground black pepper, 1 minced jalapeño OR 2 minced serrano chiles OR 2 tablespoon minced of any chile pepper (adjust for spiciness)
+
+## Eksisterende oppskrifter (sammenligningsgrunnlag)
+- recipe-lasagne-etisk-mat: «Lasagne» (ingredienser: 1 pakke vegansk kjøttdeig, 1 løk, 2 hvitløksfedd, 1 gulrot, 400 g hermetiske tomater, 2 ss tomatpuré, 4 ss misopaste, 2 dl vann, Masse basilikum, Salt etter behov, ½ teskje pepper, Olivenolje til steking, 2 ss smør, 3 ss hvetemel, 6 dl melk, 5 ss revet parmesan, 1 ts salt, 0.5 ts pepper, 0.5 ts muskattnøtt, lasagneplater, revet ost)
+- recipe-ovnsbakte-poteter: «Ovnsbakte poteter med hvitløk» (ingredienser: 800 g poteter, 20 g hvitløk, 30 g olivenolje, 5 g salt, 1 g pepper)
+- recipe-ovnsbakte-rotgronnsaker: «Ovnsbakte rotgrønnsaker» (ingredienser: 400 g gulrot, 300 g pastinakk, 300 g kålrot, 150 g løk, 30 g olivenolje, 5 g salt, 2 g pepper)
+- recipe-rod-linsegryte: «Rød linsegryte med gulrot» (ingredienser: 250 g røde linser, 250 g gulrot, 75 g løk, 20 g rapsolje, 4 g salt)

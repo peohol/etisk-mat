@@ -1,0 +1,36 @@
+{
+  "id": "recipe-guacamole",
+  "title": "Guacamole",
+  "slug": "guacamole",
+  "description": "Meksikansk avokadodipp med lime, hvitløk og chili.",
+  "servings": 6,
+  "totalTimeMinutes": 10,
+  "ingredients": [
+    { "ingredientId": "ing-avokado", "displayQuantity": 4, "displayUnit": "stk", "form": "moset" },
+    { "ingredientId": "ing-pico-de-gallo", "displayQuantity": 2, "displayUnit": "ss", "canonicalQuantity": 30, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-limesaft", "unspecifiedQuantity": true, "note": "saft av ½ lime" },
+    { "ingredientId": "ing-jalapeno", "displayQuantity": 2, "displayUnit": "stk", "form": "hakket" },
+    { "ingredientId": "ing-salt", "displayQuantity": 1, "displayUnit": "ts", "canonicalQuantity": 5, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-olivenolje", "displayQuantity": 4, "displayUnit": "ts", "canonicalQuantity": 20, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-hvitlok", "displayQuantity": 1.5, "displayUnit": "ts", "canonicalQuantity": 7.5, "canonicalUnit": "ml", "form": "finhakket" },
+    { "ingredientId": "ing-svart-pepper", "displayQuantity": 0.5, "displayUnit": "ts", "canonicalQuantity": 2.5, "canonicalUnit": "ml", "form": "malt" },
+    { "ingredientId": "ing-jalapeno-2", "displayQuantity": 1, "displayUnit": "stk", "form": "finhakket" },
+    { "ingredientId": "ing-koriander", "unspecifiedQuantity": true, "isGarnish": true, "note": "til pynt" }
+  ],
+  "preparationSteps": [
+    "Del avokadoene i to, fjern steinene og skrap kjøttet ut i en bolle.",
+    "Finhakk hvitløk og chili."
+  ],
+  "cookingSteps": [
+    "Press limesaft over avokadoen og rør slik at den dekkes jevnt.",
+    "Rør inn pico de gallo, hvitløk, olivenolje, chili, salt og pepper, og mos blandingen til ønsket konsistens.",
+    "La noen større avokadobiter være igjen for tekstur."
+  ],
+  "steps": [
+    "Del avokadoene i to, fjern steinene og skrap kjøttet ut i en bolle.",
+    "Press limesaft over avokadoen og rør slik at den dekkes jevnt.",
+    "Finhakk hvitløk og chili, og rør dem inn sammen med pico de gallo, olivenolje, salt og pepper.",
+    "Mos blandingen til ønsket konsistens, men la noen større avokadobiter være igjen for tekstur.",
+    "Pynt med frisk koriander før servering."
+  ]
+}

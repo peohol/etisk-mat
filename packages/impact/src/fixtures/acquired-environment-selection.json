@@ -100,5 +100,17 @@
     "product": "Root Vegetables",
     "label": "kålrot (Root Vegetables)",
     "rationale": "Auto-mappet til P&N-kategori «Root Vegetables» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-banan",
+    "product": "Bananas",
+    "label": "banan (Bananas)",
+    "rationale": "Auto-mappet til P&N-kategori «Bananas» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-tomat",
+    "product": "Tomatoes",
+    "label": "Tomat (Tomatoes)",
+    "rationale": "Fersk tomat mappet til P&N «Tomatoes» (globalt snitt), samme grunnlag som hermetisk tomat."
   }
 ]
