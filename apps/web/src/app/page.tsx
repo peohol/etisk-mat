@@ -1,95 +1,73 @@
 import Link from "next/link";
-import { BandLegend, Icon } from "@etisk-mat/ui";
-import type { IconName } from "@etisk-mat/ui";
+import { Icon } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import { recipeCardMeta } from "@/lib/recipe-data";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import { liveRatingsBySlug } from "@/lib/ratings/card-ratings";
+import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
 
-// Hent ekte brukervurderinger til kortene, men behold statisk forside med jevnlig ISR-oppdatering.
-// Godkjente oppskrifter vises også (publishedRecipeViews); admin-handlingen revaliderer «/».
-export const revalidate = 300;
-
-const READING: { icon: IconName; t: string; d: string }[] = [
-  {
-    icon: "check",
-    t: "Nivå, ikke fasit",
-    d: "God / Middels / Lav — ikke et tall som ser mer presist ut enn det er.",
-  },
-  {
-    icon: "info",
-    t: "Sikkerhet vises alltid",
-    d: "En måler forteller hvor godt belagt vurderingen er.",
-  },
-  {
-    icon: "missing",
-    t: "Vi skjuler ikke hull",
-    d: "Mangler data, sier vi ifra — i stedet for å gjette.",
-  },
-];
+// Auth leser cookies, så siden kan ikke prerendres statisk.
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   // Synlige oppskrifter = publiserte + admin-godkjente (ADR 0082) minus skjulte/slettede (ADR 0085).
-  const featured = (await loadVisibleRecipeViews()).slice(0, 3);
-  const ratingsBySlug = await liveRatingsBySlug();
+  const [featured, ratingsBySlug, user] = await Promise.all([
+    loadVisibleRecipeViews().then((r) => r.slice(0, 3)),
+    liveRatingsBySlug(),
+    isSupabaseAuthConfigured() ? getAuthenticatedUser() : Promise.resolve(null),
+  ]);
   return (
     <div className="emd-page">
-      <section className="emd-hero">
-        <div>
-          <span className="em-eyebrow">Kildebelagt oppskriftsplattform</span>
-          <h1 className="emd-hero__title" style={{ marginTop: 12 }}>
-            Sunn, god og etisk mat — uten synsing.
-          </h1>
-          <p className="emd-hero__lede">
-            Finn, lag og forstå mat du kan stå inne for. Vi viser helse, miljø, pris og etikk —
-            og er åpne om hva vi vet, hva vi anslår, og hva vi ennå ikke kan svare på.
-          </p>
-          <div className="emd-hero__cta">
-            <Link href="/oppskrifter" className="em-btn em-btn--primary">
-              <Icon name="list" size={16} /> Utforsk oppskrifter
-            </Link>
-            <Link href="/metode" className="em-btn em-btn--ghost">
-              Slik vurderer vi
-            </Link>
-          </div>
-        </div>
+      <section className="emd-hero emd-hero--single" style={{ display: "block" }}>
+        <h1 className="emd-hero__title">Sunn, god og etisk mat</h1>
+        <p className="emd-hero__lede" style={{ maxWidth: 640 }}>
+          Helse, miljø, dyrevelferd — i en hektisk hverdag kan det være vanskelig å velge riktig
+          mat. Vi hjelper deg med å oppdage, planlegge og tilberede mat som er bra for deg og
+          planeten — og som du har råd til.
+        </p>
+        <p style={{ fontSize: 15, marginTop: 12, maxWidth: 640 }}>
+          Vi bruker kun pålitelige{" "}
+          <Link href="/kilder" className="em-link">
+            kilder
+          </Link>{" "}
+          og er helt åpne om{" "}
+          <Link href="/metode" className="em-link">
+            metodene
+          </Link>{" "}
+          våre.
+        </p>
 
-        <div
-          className="em-card em-card--pad"
-          style={{ background: "var(--em-surface-2)", display: "flex", flexDirection: "column", gap: 14 }}
-        >
-          <h3 className="em-display" style={{ fontSize: 17 }}>
-            Slik leser du en vurdering
-          </h3>
-          {READING.map((row) => (
-            <div key={row.t} style={{ display: "flex", gap: 11 }}>
-              <span
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 8,
-                  flexShrink: 0,
-                  background: "var(--em-surface-sunken)",
-                  color: "var(--em-ink-2)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Icon name={row.icon} size={16} />
-              </span>
-              <div>
-                <div style={{ fontWeight: 600, fontSize: 14 }}>{row.t}</div>
-                <div className="em-muted" style={{ fontSize: 12.5, lineHeight: 1.45 }}>
-                  {row.d}
-                </div>
-              </div>
-            </div>
-          ))}
-          <div style={{ borderTop: "1px solid var(--em-line)", paddingTop: 12 }}>
-            <BandLegend compact />
-          </div>
-        </div>
+        <h2 className="em-display" style={{ fontSize: 20, marginTop: 36, marginBottom: 8 }}>
+          Hvorfor bruke Etisk mat?
+        </h2>
+        <p style={{ fontSize: 15, marginBottom: 14, maxWidth: 640 }}>
+          Hos Etisk mat finner du funksjoner de fleste matsider og -apper ikke har.
+        </p>
+        <ul style={{ fontSize: 15, lineHeight: 1.65, paddingLeft: 22, maxWidth: 640 }}>
+          <li>
+            Filtrer og sorter oppskrifter etter sunnhet, miljøvennlighet, dyrevelferd, etikk og
+            pris.
+          </li>
+          <li>
+            Undersøk hvilke oppskrifter du enklest kan lage med de ingrediensene du allerede har.
+          </li>
+          <li>Opprett automatisk handlelister for å kjøpe det du mangler.</li>
+          <li>
+            Få live-veiledning når du skal lage mat — vi tar deg gjennom matlagingen på en ryddig
+            og stressfri måte.
+          </li>
+        </ul>
+
+        <hr style={{ margin: "28px 0", borderColor: "var(--em-line)" }} />
+
+        {!user && (
+          <p style={{ fontSize: 15 }}>
+            <Link href="/konto" className="em-link">
+              Logg inn eller registrer deg nå
+            </Link>{" "}
+            for å få tilgang til alle funksjonene.
+          </p>
+        )}
       </section>
 
       <section style={{ marginBottom: 44 }}>
