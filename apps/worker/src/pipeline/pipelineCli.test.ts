@@ -325,7 +325,7 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     // Hold-tilbake er et FORVENTET, gyldig utfall (ikke en valideringsstopp) ⇒ ok=true.
     expect(evidence.ok).toBe(true);
     expect(evidence.message).toContain("HOLDT TILBAKE");
-    expect(evidence.message).toContain("røde linser mangler ernæring, miljø");
+    expect(evidence.message).toContain("Røde linser mangler ernæring, miljø");
     expect(evidence.message).toContain("blocked_on_ingredients");
     const parked = await loadCandidate(baseDir, candidateId);
     expect(parked.status).toBe("blocked_on_ingredients");
@@ -628,7 +628,8 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
       await readFile(path.join(baseDir, "ingredients", "ing-rode-linser.json"), "utf8"),
     ) as { id: string; canonicalName: string; slug: string; status: string; isExampleData: boolean };
     expect(draft.id).toBe("ing-rode-linser");
-    expect(draft.canonicalName).toBe("røde linser");
+    // canonicalName får stor forbokstav ved opprettelse (proposedNameNb «røde linser» → «Røde linser»).
+    expect(draft.canonicalName).toBe("Røde linser");
     expect(draft.slug).toBe("rode-linser");
     expect(draft.status).toBe("draft");
     expect(draft.isExampleData).toBe(false);

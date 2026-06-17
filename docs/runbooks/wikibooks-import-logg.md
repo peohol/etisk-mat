@@ -245,8 +245,18 @@ katalogen:
 - Pekte oppskriftslinjene fra de tomme utkastene over på de hentede `ing-mvt-*`-varene
   (coleslaw: majones + eplecidereddik; pico de gallo: chilisaus; pannekaker: bakepulver) og slettet de
   fire tomme utkastene. Ingredienssidene er ikke lenger tomme, og coleslaw-dressingen får nå masse.
-- **Gjenstår (kode-rotårsak, neste commit):** ikke straffe «saus/pulver» når søkeordet ER varen, og
-  håndtere stavevarianter. Flervariant-tilfellet (majones) → admin velger variant i køen (fase 3).
+- **Kode-rotårsak (gjort):** matcheren (`matchFood.ts`) straffer ikke lenger «saus/pulver» når
+  søkeordet SELV er en slik vare, så chilisaus/bakepulver auto-matcher nå (med regresjonstest som
+  sikrer at «gulrot» fortsatt ikke slår om til «gulrotsaus»). Stavevariant (eplecidereddik) og
+  flervariant (majones) krever fortsatt admin-valg i køen (fase 3).
+
+### Forbokstav (tilbakemelding #2a)
+
+Ingen normalisering fantes: Matvaretabellen-import er kapitalisert («Havregryn»), mens KI-utkast
+hadde liten forbokstav («bakepulver»). Fikset rotårsaken i kanoniseringssteget (`steps.ts` – utkast
+får stor forbokstav ved opprettelse) og kapitaliserte de gjenværende utkastene (Limesaft,
+Kjernemelk, Vaniljeekstrakt, Kajennepepper, Pico de gallo). Hele korpuset har nå konsistent
+forbokstav.
 - **Andre runde (samme mønster):** hentet også Oliven (`06.556`), Hvitløkspulver (`06.154`) og Paprika
   (`06.048`, brukt generisk for både rød og grønn – fargen står i linjas `note`). Pekte tabbouleh +
   krydret tomatsuppe over på dem. 7 utkast totalt fylt fra Matvaretabellen og fjernet.
