@@ -65,10 +65,11 @@
       },
       {
         "ingredientId": "ing-mvt-salt",
-        "displayQuantity": 1.5,
-        "displayUnit": "g",
-        "canonicalQuantity": 1.5,
-        "canonicalUnit": "g",
+        "displayQuantity": 0.25,
+        "displayUnit": "ts",
+        "canonicalQuantity": 1.25,
+        "canonicalUnit": "ml",
+        "note": "¼ ts",
         "optional": false
       },
       {

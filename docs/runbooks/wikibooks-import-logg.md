@@ -257,6 +257,22 @@ hadde liten forbokstav («bakepulver»). Fikset rotårsaken i kanoniseringsstege
 får stor forbokstav ved opprettelse) og kapitaliserte de gjenværende utkastene (Limesaft,
 Kjernemelk, Vaniljeekstrakt, Kajennepepper, Pico de gallo). Hele korpuset har nå konsistent
 forbokstav.
+
+### Enheter og tetthet (tilbakemelding #4 og #5)
+
+- **#4 (ts/ss i stedet for små gram):** bananbrødets «1,5 g salt» (opprinnelig ¼ ts) er endret til
+  «¼ ts» i visningen. Salt har tetthet (1,3 g/ml) i korpuset, så massen – og dermed natriumbidraget
+  til helseskåren – bevares via ts → ml → masse. De øvrige små gram-saltlinjene ligger i de eldre,
+  forhåndskuraterte rettene (ovnsbakte poteter/rotgrønnsaker, rød linsegryte), ikke i Wikibooks-
+  importen; de tas i den brede tetthets-utrullingen.
+- **#5 (tetthet på de fleste ingredienser):** 28 av 47 korpus-ingredienser har tetthet i dag (hentes
+  automatisk fra Matvaretabellens porsjonsdata «1 dl = X g» ved innhenting). De som mangler er enten
+  veid i gram (grønnsaker – trenger ikke tetthet for masse) eller ts/ss-målte krydder/sauser (pepper,
+  hvitløkspulver, bakepulver, natron, chilisaus, miso) der Matvaretabellen ikke har porsjonsdata.
+  Å gi disse tetthet krever å koble FAO/INFOODS-tetthetskilden (ADR 0082/0083, 638 rader) inn i
+  korpus-byggingen – en egen, liten utbygging (ikke bare en datafiks). Først da kan ts/ss-målte
+  krydder bidra til skåren og g↔ml-konvertering vises for «de fleste» ingredienser. Planlagt som
+  neste datafiks-steg.
 - **Andre runde (samme mønster):** hentet også Oliven (`06.556`), Hvitløkspulver (`06.154`) og Paprika
   (`06.048`, brukt generisk for både rød og grønn – fargen står i linjas `note`). Pekte tabbouleh +
   krydret tomatsuppe over på dem. 7 utkast totalt fylt fra Matvaretabellen og fjernet.
