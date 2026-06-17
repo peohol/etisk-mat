@@ -6,33 +6,25 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Helseskåren (63,4/100) bygger på bare 2 av 5 delskårer og 10 av 21 ingredienslinjer med masse. Confidence 22 % er lav, men ærlig oppgitt og dekket av forbeholdene."
+        "detail": "Massedekning er bare ~48 %; flere ingredienslinjer har uløst mengde. Skårene er derfor et grovt estimat, ærlig reflektert i lav confidence og i forklaringens forbehold."
       },
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferdsskåren (1/100) har confidence 0 % – det finnes ingen velferdsbevis for melk, smør eller parmesan. Forklaringen sier dette eksplisitt, men selve tallverdien kan likevel misforstås som en reell vurdering og bør ikke vises før det finnes grunnlag."
+        "detail": "Dyrevelferdsskåren (55,9; konfidens 14 %) bygger på et tynt, delvis sjablongbasert grunnlag for storfe/meieri (Animalia-rubrikker). Korrekt merket som foreløpig."
       },
       {
         "category": "overtolkning",
-        "detail": "Skåren er beregnet fra rå råvarer per 100 g; den ferdig tilberedte lasagnen kan avvike (vanntap, fettopptak, prosessering). Dette er korrekt oppgitt i forbeholdene."
-      },
-      {
-        "category": "enhetskonvertering",
-        "detail": "Flere mengder er uspesifiserte («masse basilikum», «salt etter behov», antall lasagneplater) og inngår ikke i massevektingen. Håndteringen er riktig, men senker dekningen og dermed confidence."
+        "detail": "Miljøtallene er internasjonale LCA-snitt (Poore & Nemecek/AGRIBALYSE/DeDuCE); norsk produksjon kan avvike. Merket som forbehold."
       }
     ],
-    "requiredActions": [
-      "Skaff miljø-, dyrevelferds- og etikkbevis for de animalske og øvrige ingrediensene før publisering.",
-      "Øk massedekningen (tetthet/standardvekt for vann, miso, pepper, muskatnøtt) for å heve confidence over publiseringsterskelen."
-    ],
+    "requiredActions": [],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Confidence 0 er under terskelen 0.6."
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
+      "Lav samlet confidence (0.13633398564905413 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

@@ -3,7 +3,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { RecipeReviewDecision } from "@etisk-mat/domain";
-import { handleApplyRecipeReviews, type RecipeReviewDecisionsPort } from "./applyRecipeReviewsCli";
+import {
+  buildLocalRecipeReviewDecisions,
+  handleApplyRecipeReviews,
+  staticDecisionsPort,
+  type RecipeReviewDecisionsPort,
+} from "./applyRecipeReviewsCli";
 
 const TS = "2026-06-15T00:00:00.000Z";
 
@@ -166,5 +171,45 @@ describe("handleApplyRecipeReviews", () => {
     });
     expect(result.ok).toBe(false);
     expect(result.message).toContain("Kunne ikke hente review-beslutninger");
+  });
+
+  it("lokal beslutning (ADR 0097): --approve publiserer uten Supabase", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
+    await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
+
+    // Bygg beslutningen lokalt (slik CLI-en gjør ved --approve) og mat den inn via den statiske porten.
+    const decisions = buildLocalRecipeReviewDecisions({
+      approve: [CANDIDATE_ID],
+      now: () => new Date(TS),
+      createId: () => "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    });
+    expect(decisions).toHaveLength(1);
+    expect(decisions[0]).toMatchObject({ candidateId: CANDIDATE_ID, decision: "approved" });
+
+    const result = await handleApplyRecipeReviews(baseDir, {
+      decisions: staticDecisionsPort(decisions),
+      now: () => new Date(TS),
+    });
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("Publisert: 1");
+    expect(await readCandidateStatus()).toBe("published");
+  });
+
+  it("buildLocalRecipeReviewDecisions bygger gyldige approve- og reject-beslutninger", () => {
+    let n = 0;
+    const decisions = buildLocalRecipeReviewDecisions({
+      approve: ["11111111-1111-4111-8111-111111111111"],
+      reject: ["22222222-2222-4222-8222-222222222222"],
+      notes: "manuell vurdering",
+      now: () => new Date(TS),
+      createId: () => `id-${(n += 1)}`,
+    });
+    expect(decisions.map((d) => d.decision)).toEqual(["approved", "rejected"]);
+    // Alle validerer mot domeneskjemaet og bærer notatet.
+    for (const d of decisions) {
+      expect(() => RecipeReviewDecision.parse(d)).not.toThrow();
+      expect(d.notes).toBe("manuell vurdering");
+    }
   });
 });

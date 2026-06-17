@@ -84,9 +84,18 @@ admin-flaten (`/admin/pipeline`). Beslutningen lagres i Supabase. For å REALISE
 fil-køen:
 
 ```bash
-pnpm pipeline apply-recipe-reviews --dry-run   # vis hva som ville skje
+pnpm pipeline apply-recipe-reviews --dry-run   # vis hva som ville skje (leser beslutninger fra Supabase)
 pnpm pipeline apply-recipe-reviews             # godkjent → published (+ skårer), avvist → rejected
 pnpm --filter @etisk-mat/web sync:recipes      # bak den publiserte oppskriften inn i web-bunten
+```
+
+**Uten Supabase-nøkler (lokal beslutning, ADR 0097):** admin kan avgi godkjenn/forkast direkte på
+CLI-en i stedet for via Supabase – nyttig i kjøremiljøer der nøklene bevisst holdes ute:
+
+```bash
+pnpm pipeline apply-recipe-reviews --approve <kandidat-id> [--note "..."]   # publiser (admin-override)
+pnpm pipeline apply-recipe-reviews --reject <kandidat-id> --note "grunn"     # forkast
+# Vil du ha ferske skårer på en tilbakeholdt oppskrift: --approve, så «pnpm pipeline reassess».
 ```
 
 Commit de endrede filene (`data/pipeline/` + `published-recipes.generated.json`) – da blir oppskriften
