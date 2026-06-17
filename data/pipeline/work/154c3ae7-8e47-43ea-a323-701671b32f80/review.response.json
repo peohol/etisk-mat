@@ -2,8 +2,8 @@
   "status": "pass_with_warnings",
   "criticalFindings": [],
   "noncriticalFindings": [
-    { "category": "skjult_usikkerhet", "detail": "Helseskåren (89,5/100) bygger på bare 2 av 5 delskårer (confidence 47 %). Dette er ærlig oppgitt i forklaringen og forbeholdene, men confidence-en bør ikke leses som høyere enn dekningen tilsier." },
-    { "category": "overtolkning", "detail": "Miljøtallene er globale gjennomsnitt (Poore & Nemecek 2018); norsk produksjon/sesong kan avvike. Korrekt merket som forbehold." }
+    { "category": "skjult_usikkerhet", "detail": "Helseskåren (89,5/100) er beregnet med health-recipe@1.1.0 over de databærende delskårene; konfidensen (85 %) gjelder gitt det vi faktisk har undersøkt. Delskårer uten kilde for noen oppskrift er holdt utenfor og merket «ikke vurdert». Ærlig fremstilt." },
+    { "category": "overtolkning", "detail": "Miljøtallene (68,3/100) er i hovedsak internasjonale LCA-snitt (Poore & Nemecek 2018, AGRIBALYSE, DeDuCE). Norsk produksjon/sesong/logistikk kan avvike og er korrekt merket som forbehold." }
   ],
   "requiredActions": [],
   "publishBlockers": []

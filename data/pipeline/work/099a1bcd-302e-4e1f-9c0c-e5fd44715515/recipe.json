@@ -92,17 +92,18 @@
       "dimension": "health",
       "basis": "per_100g",
       "value": 67.90240016992352,
-      "confidence": 0.4675000000000001,
-      "formulaVersion": "health-recipe@1.0.0",
-      "dataVersion": "health-recipe-profile@1.0.0",
-      "computedAt": "2026-06-14T09:54:40.472Z",
+      "confidence": 0.8500000000000001,
+      "formulaVersion": "health-recipe@1.1.0",
+      "dataVersion": "health-recipe-profile@1.1.0",
+      "computedAt": "2026-06-17T06:19:58.325Z",
       "explanation": {
-        "summary": "Rettens helseskår (health-recipe@1.0.0) fra næringsprofil per 100 g (55 av 100 vektpoeng dekket).",
+        "summary": "Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (55 av 55 vektpoeng dekket).",
         "factors": [
           {
             "label": "Næringstetthet",
             "contribution": 29.82221750212404,
-            "weight": 0.3,
+            "value": 54.674065420560744,
+            "weight": 0.5454545454545454,
             "evidenceIds": [
               "ev-mvt-06-004-g-fiber",
               "ev-mvt-06-038-g-fiber",
@@ -120,7 +121,8 @@
           {
             "label": "Uheldig belastning",
             "contribution": 38.080182667799484,
-            "weight": 0.25,
+            "value": 83.77640186915887,
+            "weight": 0.45454545454545453,
             "evidenceIds": [
               "ev-mvt-06-004-g-salt",
               "ev-mvt-06-038-g-salt",
@@ -139,27 +141,6 @@
               "ev-mvt-12-111-g-saturated-fat"
             ],
             "note": "Delskår 83.8/100 (rettens profil per 100 g: base 100; salt 0.5742990654205608 g → −11.5 (tak 50); sukker 1.6268691588785047 g → −3.3 (tak 30); mettet fett 0.49462616822429906 g → −1.5 (tak 30)); re-normalisert andel 45 %"
-          },
-          {
-            "label": "Matrise og prosessering",
-            "contribution": 0,
-            "weight": 0.15,
-            "evidenceIds": [],
-            "note": "Ikke tilgjengelig: Krever prosesseringsbevis – ikke tilgjengelig ennå."
-          },
-          {
-            "label": "Biotilgjengelighet og interaksjoner",
-            "contribution": 0,
-            "weight": 0.1,
-            "evidenceIds": [],
-            "note": "Ikke tilgjengelig: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå."
-          },
-          {
-            "label": "Utfallsdata for matgruppen",
-            "contribution": 0,
-            "weight": 0.2,
-            "evidenceIds": [],
-            "note": "Ikke tilgjengelig: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå."
           }
         ],
         "evidenceIds": [
@@ -192,10 +173,7 @@
         "caveats": [
           "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan dannes ved steking/grilling.",
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Matrise og prosessering: Krever prosesseringsbevis – ikke tilgjengelig ennå.",
-          "Biotilgjengelighet og interaksjoner: Krever biotilgjengelighetsbevis – ikke tilgjengelig ennå.",
-          "Utfallsdata for matgruppen: Krever matgruppe-utfallsbevis – ikke tilgjengelig ennå.",
-          "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen."
         ]
       },
       "isExampleData": false
@@ -206,17 +184,18 @@
       "dimension": "environment",
       "basis": "per_100g",
       "value": 79.35515886304027,
-      "confidence": 0.6383511348464624,
-      "formulaVersion": "environment-recipe@1.0.0",
-      "dataVersion": "environment-recipe-intensity@1.0.0",
-      "computedAt": "2026-06-14T09:54:40.472Z",
+      "confidence": 0.7092790387182915,
+      "formulaVersion": "environment-recipe@1.1.0",
+      "dataVersion": "environment-recipe-intensity@1.1.0",
+      "computedAt": "2026-06-17T06:19:58.325Z",
       "explanation": {
-        "summary": "Rettens miljøskår (environment-recipe@1.0.0) fra massevektet intensitet (90 av 100 vektpoeng dekket).",
+        "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
             "contribution": 23.832373620668545,
-            "weight": 0.25,
+            "value": 85.79654503440676,
+            "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-potet",
               "ev-pn-co2e-ing-mvt-hvitlok",
@@ -227,7 +206,8 @@
           {
             "label": "Arealbeslag",
             "contribution": 12.752530249364249,
-            "weight": 0.15,
+            "value": 76.51518149618549,
+            "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-mvt-potet",
               "ev-pn-land-ing-mvt-hvitlok",
@@ -238,7 +218,8 @@
           {
             "label": "Pesticid- og økotoksisk belastning",
             "contribution": 9.596697319433376,
-            "weight": 0.1,
+            "value": 86.3702758749004,
+            "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-agb-ecotox-ing-mvt-potet",
               "ev-agb-ecotox-ing-mvt-hvitlok",
@@ -249,7 +230,8 @@
           {
             "label": "Vannbruk",
             "contribution": 5.236911676304732,
-            "weight": 0.1,
+            "value": 47.132205086742594,
+            "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-potet",
               "ev-pn-watersc-ing-mvt-hvitlok",
@@ -260,7 +242,8 @@
           {
             "label": "Biodiversitet og avskoging",
             "contribution": 17.77777777777778,
-            "weight": 0.2,
+            "value": 80,
+            "weight": 0.2222222222222222,
             "evidenceIds": [
               "ev-deduce-bio-ing-mvt-potet",
               "ev-deduce-bio-ing-mvt-hvitlok",
@@ -271,7 +254,8 @@
           {
             "label": "Eutrofiering og forsuring",
             "contribution": 10.15886821949159,
-            "weight": 0.1,
+            "value": 91.42981397542431,
+            "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-mvt-potet",
               "ev-pn-so2e-ing-mvt-hvitlok",
@@ -281,13 +265,6 @@
               "ev-pn-po4e-ing-mvt-olivenolje"
             ],
             "note": "Delskår 91.4/100 (rettens massevektede intensitet: snitt av 5.054118 g SO2e/kg → 100 − 15·log2(1 + v/10) og 4.666588 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
-          },
-          {
-            "label": "Norsk logistikk, sesong og kjølekjede",
-            "contribution": 0,
-            "weight": 0.1,
-            "evidenceIds": [],
-            "note": "Ikke tilgjengelig: Krever logistikkbevis – ikke tilgjengelig ennå."
           }
         ],
         "evidenceIds": [
@@ -315,8 +292,7 @@
         ],
         "caveats": [
           "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
-          "Norsk logistikk, sesong og kjølekjede: Krever logistikkbevis – ikke tilgjengelig ennå.",
-          "Vi har data for bare deler av dette, så vurderingen er ufullstendig."
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
         ]
       },
       "isExampleData": false
@@ -327,26 +303,28 @@
       "dimension": "ethics",
       "basis": "unspecified",
       "value": 73.40576103185644,
-      "confidence": 0.5462866972027794,
+      "confidence": 0.7764581011944868,
       "formulaVersion": "ethics-recipe@1.0.0",
       "dataVersion": "ethics-recipe-composition@1.0.0",
-      "computedAt": "2026-06-14T09:54:40.472Z",
+      "computedAt": "2026-06-17T06:19:58.325Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer.",
         "factors": [
           {
             "label": "Helse (rett)",
             "contribution": 67.90240016992352,
+            "value": 67.90240016992352,
             "weight": 0.5,
             "evidenceIds": [],
-            "note": "67.9/100 (health-recipe@1.0.0)"
+            "note": "67.9/100 (health-recipe@1.1.0)"
           },
           {
             "label": "Miljø (rett)",
             "contribution": 79.35515886304027,
+            "value": 79.35515886304027,
             "weight": 0.5,
             "evidenceIds": [],
-            "note": "79.4/100 (environment-recipe@1.0.0)"
+            "note": "79.4/100 (environment-recipe@1.1.0)"
           }
         ],
         "evidenceIds": [],
@@ -363,5 +341,5 @@
   "status": "published",
   "isExampleData": false,
   "createdAt": "2026-06-14T09:27:21.770Z",
-  "updatedAt": "2026-06-14T09:56:11.783Z"
+  "updatedAt": "2026-06-17T06:21:05.638Z"
 }

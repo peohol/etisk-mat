@@ -1,0 +1,51 @@
+{
+  "id": "run-1781677306328-1",
+  "runType": "evidence_review",
+  "status": "succeeded",
+  "createdBy": "agent",
+  "startedAt": "2026-06-17T06:21:46.327Z",
+  "completedAt": "2026-06-17T06:21:46.328Z",
+  "promptVersion": {
+    "promptKey": "skeptic-review",
+    "version": "0.1.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-fa64c1c0",
+  "outputHash": "fnv1a-5093f8aa",
+  "steps": [
+    {
+      "id": "run-1781677306328-2",
+      "stepType": "critique",
+      "status": "succeeded",
+      "startedAt": "2026-06-17T06:21:46.327Z",
+      "completedAt": "2026-06-17T06:21:46.328Z",
+      "output": {
+        "schemaName": "SkepticReview",
+        "schemaVersion": "0.1.0",
+        "validated": true,
+        "validationErrors": [],
+        "outputHash": "fnv1a-5093f8aa",
+        "storedEntityIds": []
+      },
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "SkepticReview",
+      "schemaVersion": "0.1.0",
+      "validated": true,
+      "validationErrors": [],
+      "outputHash": "fnv1a-5093f8aa",
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [],
+  "warnings": []
+}

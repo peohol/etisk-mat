@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.3.0)
+# Oppgave (versjon guided-step-generation@0.4.0)
 Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
 JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
 element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.
@@ -20,13 +20,15 @@ Bygg stegene i denne rekkefølgen, slik at brukeren klargjør alt før varmebeha
    målebeger, kjøkkenvekt, ovn …), INKLUDERT antall mellomlagringsbeholdere (f.eks. «3 småskåler til
    krydder, 1 bolle til hakket løk»). List utstyret i `equipment`.
 3. FORBEREDELSER: `prep`/`measure`-steg for hvordan hver ingrediens klargjøres FØR tilberedning
-   (hakke, rive, måle opp, blande krydder i merkede skåler).
+   (hakke, rive, måle opp). Skriv ALLTID inn i selve trinnteksten hvor det klargjorte legges – i
+   en navngitt mellomlagringsbeholder («Hakk løken og ha den i en bolle.») – ikke bare på
+   utstyrslisten (R11).
 4. TILBEREDING: `cook`/`bake`/`combine`/`wait`/`rest`/`serve`-steg for selve matlagingen med de
    klargjorte ingrediensene. Legg `preheat` tidlig nok til at ovnen er varm i tide. Skriv
    trinnene slik at det fremgår HVILKET utstyr/beholder som brukes når («hell innholdet i
-   krydderskålen i kjelen»).
+   krydderskålen i kjelen», R11).
 
-## Beholder-regler (R1–R9, ADR 0052 – følg disse NØYAKTIG i forberedelses- og utstyrssteget)
+## Beholder-regler (R1–R11, ADR 0052 – følg disse NØYAKTIG i forberedelses- og utstyrssteget)
 - R1: Alle ingredienser som ikke brukes umiddelbart, får en mellomlagringsbeholder (bolle,
   boks med lokk, målebeger, glass e.l.).
 - R2: Kuttede grønnsaker → beholder. Oppmålt krydder → små beholdere. Oppmålte væsker →
@@ -47,6 +49,15 @@ Bygg stegene i denne rekkefølgen, slik at brukeren klargjør alt før varmebeha
   av væske → målebeger; oppmåling av ts/ss → måleskjeer; riving → rivjern; visping → visp;
   røring → sleiv eller slikkepott; mosing → stamper. Bruk samme prinsipp for lignende
   handlinger som ikke er listet her.
+- R11: SKRIV BEHOLDERBRUKEN INN I SELVE TRINNTEKSTEN (`text`), ikke bare på utstyrslisten – det
+  er hovedpoenget med forberedelsesstegene. Hvert forberedelsessteg avsluttes med hvor det
+  klargjorte havner, med navngitt beholder: «Hakk løken og ha den i en bolle.», «Hakk hvitløk
+  og ingefær og ha dem i en felles bolle.», «Mål opp krydderne i en egen liten skål.».
+  Tilberedingstrinnene henter eksplisitt fra de navngitte beholderne («tilsett innholdet i
+  hvitløksbollen»). MOTSATT: selvforklarende standardredskap skrives IKKE inn i trinnteksten –
+  at man kutter med kniv på skjærefjøl eller steker i panne med stekespade er åpenbart og hører
+  kun hjemme på utstyrslisten (R10). Det er nettopp mise en place i beholdere folk flest hopper
+  over, og som appen skal lære dem; derfor er den ALLTID eksplisitt i trinnteksten.
 Utled antall beholdere ved å gruppere ingrediensene etter hvilket trinn de tilsettes i, og
 navngi beholderne konsekvent i både forberedelses- og tilberedingsstegene.
 
@@ -82,7 +93,7 @@ Ingredienser (posisjon i klammer):
   [1] 250 g Gulrot, kategori: grønnsak
   [2] 75 g Løk, kategori: grønnsak
   [3] 20 g Rapsolje, kategori: fett_olje
-  [4] 4 g Salt, kategori: annet
+  [4] 4 g Salt, kategori: krydder_urter
 
 Fremgangsmåte (fritekst):
   1. Finhakk løken.
