@@ -30,7 +30,10 @@ import {
 import { scoreState } from "@etisk-mat/ui";
 import type { SourceLike } from "@etisk-mat/ui";
 import type { RecipeCardChip } from "@/components/RecipeCard";
-import { pipelineEnvironmentEvidenceByIngredientId } from "@/data/sourced-impact";
+import {
+  pipelineEnvironmentEvidenceByIngredientId,
+  pipelineWelfareEvidenceByIngredientId,
+} from "@/data/sourced-impact";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { aggregateRecipePriceRange } from "@/lib/price-range";
@@ -468,6 +471,10 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     evidenceByIngredientId.set(id, [
       ...(mvtHealthEvidenceByIngredientId.get(id) ?? []),
       ...(pipelineEnvironmentEvidenceByIngredientId.get(id) ?? []),
+      // Dyrevelferdsbevis (wq_*, ADR 0069/0075) – samme kilde som pipelinens skåring bruker. Uten
+      // dette fikk animalske oppskrifter (f.eks. lasagne med meieri) aldri velferds-/etikkskår i
+      // web-visningen, selv om pipelinen beregnet dem.
+      ...(pipelineWelfareEvidenceByIngredientId.get(id) ?? []),
       ...(kassalappPriceEvidenceByIngredientId.get(id) ?? []),
     ]);
   }
