@@ -127,6 +127,15 @@ export interface MassFactsStorePort {
   listFor(ingredientId: string): Promise<MassFactsBundle>;
 }
 
+/**
+ * Port for admin-fullføringer av ufullstendige ingredienser (ADR 0099). Valgfri: utelates i smale
+ * tester (da oppfører gaten seg som før). Lar hold-gaten honorere «ikke mulig»-merkinger.
+ */
+export interface CompletionStorePort {
+  /** Ingrediens-id-er der ERNÆRING er merket «ikke mulig» (ADR 0099 §5) – holdes da ikke tilbake. */
+  nutritionImpossibleIds(): Promise<Set<string>>;
+}
+
 /** Portene + injiserbar klokke/id-generator (modellklienten holdes utenfor – den er per steg). */
 export interface PipelineStores {
   candidates: CandidateStorePort;
@@ -136,6 +145,8 @@ export interface PipelineStores {
   evidence: EvidenceStorePort;
   /** Persistering av masse-faktatall-belegg (valgfri; settes av fil-storen, utelates i smale tester). */
   massFacts?: MassFactsStorePort;
+  /** Admin-fullføringer (ADR 0099, valgfri; settes av fil-storen). */
+  completion?: CompletionStorePort;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
    *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
   sourceRecords?: SourceRecord[];

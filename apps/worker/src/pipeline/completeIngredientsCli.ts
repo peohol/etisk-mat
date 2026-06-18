@@ -1,19 +1,42 @@
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import {
+  AttributeProvenance,
   CanonicalUnit,
   CompletionFieldKey,
+  EvidenceItem,
+  IngredientCompletionDecision,
+  Recipe,
+  type CompletionFieldDecision,
+  type CompletionUnitDefinition,
   type IngredientCompletionTask,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
-import { fetchFoodsCatalogue, type MatchableFood } from "@etisk-mat/matvaretabellen";
-import { createFilePipelineStores, ensurePipelineDirs } from "./fileStores";
+import {
+  buildFoodCompletionEvidence,
+  fetchFoodsCatalogue,
+  type ApiFood,
+  type MatchableFood,
+} from "@etisk-mat/matvaretabellen";
+import { findSourceRecord } from "@etisk-mat/sources";
+import {
+  clearDownstreamResponses,
+  createFilePipelineStores,
+  ensurePipelineDirs,
+  listCandidates,
+} from "./fileStores";
 import {
   deriveCompletionQueue,
   missingFieldSummary,
 } from "./ingredientCompletionQueue";
-import type { PipelineStores } from "./steps";
+import { assessIngredientReadiness } from "./ingredientReadiness";
+import {
+  saveAppliedCompletion,
+  type AppliedCompletion,
+} from "./ingredientCompletionStore";
+import { advanceCandidate, type PipelineStores } from "./steps";
 
 /**
  * Admin-review-kø for UFULLSTENDIGE INGREDIENSER (ADR 0099, fase 3): `pnpm pipeline
@@ -37,8 +60,10 @@ export interface CompleteIngredientsResult {
 export interface CompleteIngredientsOptions {
   /** List køen (default når ingen ingredient er gitt). */
   list?: boolean;
-  /** Ingrediens-id for mal-skriving. */
+  /** Ingrediens-id for mal-skriving / apply. */
   ingredientId?: string;
+  /** Realiser den utfylte mala (KI-standardisering + frigi tilbakeholdte oppskrifter). */
+  apply?: boolean;
   now?: () => Date;
   createId?: () => string;
   /** Injiserbare stores (test); default: fil-baserte. */
@@ -46,6 +71,17 @@ export interface CompleteIngredientsOptions {
   /** Injiserbar Matvaretabellen-katalog (test); default: live `fetchFoodsCatalogue`. */
   foods?: readonly MatchableFood[];
 }
+
+/**
+ * KI-standardiseringssvaret (fil-håndtrykk, ADR 0099 §4): modellen leser admins fritekst og svarer med
+ * KUN validerte domeneobjekter. Hvert bevis MÅ peke på en GODKJENT kilde (kilde-renhet) – ellers
+ * avvises det (ingen oppdiktede data).
+ */
+export const CompletionResponse = z.object({
+  evidence: z.array(EvidenceItem).default([]),
+  attributeProvenance: z.array(AttributeProvenance).default([]),
+});
+export type CompletionResponse = z.infer<typeof CompletionResponse>;
 
 /**
  * Én redigerbar rad i beslutnings-mala (ett manglende felt). `decision`/`freeText`/`rationale` er
@@ -177,6 +213,11 @@ export async function handleCompleteIngredients(
   }
 
   const ingredientId = options.ingredientId;
+
+  if (options.apply) {
+    return applyCompletion(baseDir, ingredientId, stores, options);
+  }
+
   const foods = options.foods ?? (await fetchFoodsCatalogue());
   const tasks = await deriveCompletionQueue(baseDir, { stores, foods });
   const task = tasks.find((entry) => entry.ingredientId === ingredientId);
@@ -200,6 +241,248 @@ export async function handleCompleteIngredients(
       `  Mangler ${missingFieldSummary(task)}.${candidateNote}\n` +
       `  Fyll ut mala og kjør: pnpm pipeline complete-ingredients --ingredient ${ingredientId} --apply (neste byggesteg).`,
   };
+}
+
+function promptPath(baseDir: string, ingredientId: string): string {
+  return path.join(baseDir, COMPLETIONS_SUBDIR, `${ingredientId}.prompt.md`);
+}
+function responsePath(baseDir: string, ingredientId: string): string {
+  return path.join(baseDir, COMPLETIONS_SUBDIR, `${ingredientId}.response.json`);
+}
+function decisionPath(baseDir: string, ingredientId: string): string {
+  return path.join(baseDir, COMPLETIONS_SUBDIR, `${ingredientId}.decision.json`);
+}
+
+/** Bygger den lagrede {@link IngredientCompletionDecision} fra den utfylte mala. */
+export function templateToDecision(
+  template: CompletionTemplate,
+  createId: () => string,
+  now: () => Date,
+): IngredientCompletionDecision {
+  const fieldDecisions: CompletionFieldDecision[] = template.fieldEntries
+    .filter((entry) => entry.decision !== null)
+    .map((entry) => ({
+      key: entry.key,
+      kind: entry.decision as "fritekst" | "ikke_mulig",
+      ...(entry.freeText !== null ? { freeText: entry.freeText } : {}),
+      ...(entry.rationale !== null ? { rationale: entry.rationale } : {}),
+    }));
+  const unitDefinitions: CompletionUnitDefinition[] = template.unitEntries
+    .filter((entry) => entry.canonicalUnit !== null && entry.amount !== null && entry.rationale !== null)
+    .map((entry) => ({
+      unit: entry.unit,
+      canonicalUnit: entry.canonicalUnit!,
+      amount: entry.amount!,
+      rationale: entry.rationale!,
+    }));
+  const ts = now().toISOString();
+  return validateOrThrow(
+    IngredientCompletionDecision,
+    {
+      id: createId(),
+      ingredientId: template.ingredientId,
+      ...(template.nutritionChoiceFoodId !== null
+        ? {
+            nutritionChoice: {
+              foodId: template.nutritionChoiceFoodId,
+              ...(template.nutritionChoiceRationale !== null
+                ? { rationale: template.nutritionChoiceRationale }
+                : {}),
+            },
+          }
+        : {}),
+      fieldDecisions,
+      unitDefinitions,
+      createdAt: ts,
+      updatedAt: ts,
+    },
+    "IngredientCompletionDecision",
+  );
+}
+
+/** Skriver KI-standardiseringsprompten for fritekst-feltene (fil-håndtrykk, ADR 0099 §4). */
+function buildFreeTextPrompt(
+  template: CompletionTemplate,
+  freeText: readonly CompletionFieldEntry[],
+): string {
+  const lines = freeText.map(
+    (entry) =>
+      `- felt «${entry.key}» (${entry.dimension}, ${entry.label}): admins fritekst: «${entry.freeText}»`,
+  );
+  return [
+    `# KI-standardisering for ufullstendig ingrediens: ${template.ingredientId} («${template.name}»)`,
+    "",
+    "Du er modellen i fil-håndtrykket (ADR 0053/0099). Les admins fritekst per felt og standardisér",
+    "til VALIDERTE domeneobjekter. Svar med KUN JSON i <id>.response.json på formen:",
+    "",
+    '  { "evidence": EvidenceItem[], "attributeProvenance": AttributeProvenance[] }',
+    "",
+    "Krav (ufravikelige):",
+    `- Hvert EvidenceItem: subjectType="ingredient", subjectId="${template.ingredientId}".`,
+    "- dimension=\"health\" for ernæring, \"environment\" for miljø. value + valueUnit + valueBasis for tallbevis.",
+    "- source MÅ peke på en GODKJENT kilde i kilderegisteret (source.sourceRecordId). INGEN oppdiktede",
+    "  data: finner du ikke en reell, etterprøvbar kilde i admins tekst, UTELAT feltet (admin merker det",
+    "  «ikke mulig» i stedet). confidence settes etter rubrikken i docs/scoring/principles.md.",
+    "",
+    "Felt som skal standardiseres:",
+    ...lines,
+    "",
+    `Deretter: pnpm pipeline complete-ingredients --ingredient ${template.ingredientId} --apply`,
+  ].join("\n");
+}
+
+/** Validerer KI-svaret + håndhever kilde-renhet (godkjent kilde + riktig subjekt). */
+function ingestFreeTextResponse(
+  response: CompletionResponse,
+  ingredientId: string,
+): { nutrition: EvidenceItem[]; environment: EvidenceItem[]; attributeProvenance: AttributeProvenance[]; rejected: string[] } {
+  const nutrition: EvidenceItem[] = [];
+  const environment: EvidenceItem[] = [];
+  const rejected: string[] = [];
+  for (const item of response.evidence) {
+    if (item.subjectId !== ingredientId) {
+      rejected.push(`Bevis ${item.id}: subjectId «${item.subjectId ?? "(mangler)"}» ≠ «${ingredientId}».`);
+      continue;
+    }
+    const sourceRecordId = item.source.sourceRecordId;
+    const record = sourceRecordId !== undefined ? findSourceRecord(sourceRecordId) : undefined;
+    if (record === undefined || record.approvalStatus !== "approved" || record.allowedUse !== "full") {
+      rejected.push(
+        `Bevis ${item.id}: kilden «${sourceRecordId ?? "(mangler)"}» er ikke godkjent (full) – avvist (kilde-renhet).`,
+      );
+      continue;
+    }
+    if (item.dimension === "environment") environment.push(item);
+    else nutrition.push(item);
+  }
+  return { nutrition, environment, attributeProvenance: response.attributeProvenance, rejected };
+}
+
+/** Frigir tilbakeholdte oppskrifter når ingen ufullstendige ingredienser gjenstår (blocked → canonicalized). */
+async function releaseBlockedRecipes(baseDir: string, stores: PipelineStores): Promise<string[]> {
+  const released: string[] = [];
+  for (const candidate of await listCandidates(baseDir)) {
+    if (candidate.status !== "blocked_on_ingredients") continue;
+    const recipePath = path.join(baseDir, "work", candidate.id, "recipe.json");
+    if (!existsSync(recipePath)) continue;
+    const recipe = validateOrThrow(Recipe, JSON.parse(await readFile(recipePath, "utf8")), "Recipe");
+    const readiness = await assessIngredientReadiness(recipe, stores);
+    if (readiness.viable && readiness.incompleteIngredients.length === 0) {
+      await advanceCandidate(candidate, "canonicalized", {}, stores);
+      await clearDownstreamResponses(baseDir, candidate.id);
+      released.push(candidate.id);
+    }
+  }
+  return released;
+}
+
+/** Realiserer admins beslutning: KI-standardisering + kildebelagt innskriving + frigiving (ADR 0099 §3c). */
+async function applyCompletion(
+  baseDir: string,
+  ingredientId: string,
+  stores: PipelineStores,
+  options: CompleteIngredientsOptions,
+): Promise<CompleteIngredientsResult> {
+  const template = await loadCompletionTemplate(baseDir, ingredientId).catch(() => undefined);
+  if (template === undefined) {
+    return {
+      ok: false,
+      message: `Fant ingen beslutnings-mal for «${ingredientId}». Kjør «complete-ingredients --ingredient ${ingredientId}» først og fyll den ut.`,
+    };
+  }
+  const now = options.now ?? (() => new Date());
+  const createId = options.createId ?? (() => `compl-${ingredientId}-${now().getTime()}`);
+
+  // Persistér den durable beslutningen.
+  const decision = templateToDecision(template, createId, now);
+  await writeFile(decisionPath(baseDir, ingredientId), `${JSON.stringify(decision, null, 2)}\n`, "utf8");
+
+  const nutrition: EvidenceItem[] = [];
+  const environment: EvidenceItem[] = [];
+  const attributeProvenance: AttributeProvenance[] = [];
+  let densityGramPerMl: number | undefined;
+  let gramPerPiece: number | undefined;
+  const notes: string[] = [];
+
+  // 1) Ernæring via Matvaretabellen-valg (kilde-rent, knyttet til DENNE ingrediens-id-en).
+  if (template.nutritionChoiceFoodId !== null) {
+    const foods = (options.foods as ApiFood[] | undefined) ?? (await fetchFoodsCatalogue());
+    const food = foods.find((entry) => entry.foodId === template.nutritionChoiceFoodId);
+    if (food === undefined) {
+      return {
+        ok: false,
+        message: `Fant ikke matvarekode «${template.nutritionChoiceFoodId}» i Matvaretabellen-katalogen.`,
+      };
+    }
+    const built = buildFoodCompletionEvidence(food, ingredientId, now().toISOString());
+    nutrition.push(...built.evidence);
+    attributeProvenance.push(...built.attributeProvenance);
+    densityGramPerMl = built.densityGramPerMl;
+    gramPerPiece = built.gramPerPiece;
+    notes.push(`Ernæring fra Matvaretabellen-matvare ${food.foodId} («${food.foodName}»).`);
+  }
+
+  // 2) Fritekst → KI-standardisering (fil-håndtrykk).
+  const freeText = template.fieldEntries.filter(
+    (entry) => entry.decision === "fritekst" && entry.freeText !== null,
+  );
+  if (freeText.length > 0) {
+    const respPath = responsePath(baseDir, ingredientId);
+    if (!existsSync(respPath)) {
+      await writeFile(promptPath(baseDir, ingredientId), `${buildFreeTextPrompt(template, freeText)}\n`, "utf8");
+      return {
+        ok: true,
+        message:
+          `KI-standardisering kreves for ${freeText.length} fritekst-felt.\n` +
+          `  Les ${promptPath(baseDir, ingredientId)}, svar med KUN JSON i ${respPath},\n` +
+          `  og kjør «complete-ingredients --ingredient ${ingredientId} --apply» på nytt.`,
+      };
+    }
+    const response = validateOrThrow(
+      CompletionResponse,
+      JSON.parse(await readFile(respPath, "utf8")),
+      "CompletionResponse",
+    );
+    const ingested = ingestFreeTextResponse(response, ingredientId);
+    nutrition.push(...ingested.nutrition);
+    environment.push(...ingested.environment);
+    attributeProvenance.push(...ingested.attributeProvenance);
+    if (ingested.rejected.length > 0) notes.push(...ingested.rejected);
+  }
+
+  // 3) «Ikke mulig» for ernæring: avklar gaten ærlig (ingen data) når admin har merket det slik.
+  const nutritionImpossible =
+    nutrition.length === 0 &&
+    template.fieldEntries.some((entry) => entry.dimension === "ernæring" && entry.decision === "ikke_mulig");
+
+  const applied: AppliedCompletion = {
+    ingredientId,
+    nutrition,
+    environment,
+    attributeProvenance,
+    ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
+    ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
+    nutritionImpossible,
+    unitDefinitions: decision.unitDefinitions,
+  };
+  await saveAppliedCompletion(baseDir, applied);
+
+  // 4) Frigi tilbakeholdte oppskrifter som nå er avklart.
+  const released = await releaseBlockedRecipes(baseDir, stores);
+
+  const summary = [
+    `Realiserte beslutning for «${ingredientId}»:`,
+    `  Ernæring: ${nutrition.length} bevis${nutritionImpossible ? " (merket «ikke mulig» – ærlig opplyst)" : ""}.`,
+    `  Miljø: ${environment.length} bevis.`,
+    densityGramPerMl !== undefined ? `  Tetthet: ${densityGramPerMl} g/ml.` : null,
+    notes.length > 0 ? `  Merknader:\n    - ${notes.join("\n    - ")}` : null,
+    released.length > 0
+      ? `  Frigitt (→ canonicalized): ${released.join(", ")}. Kjør «submit --step evidence» på dem.`
+      : "  Ingen tilbakeholdte oppskrifter ble frigitt (gjenstående hull eller ingen blokkert kandidat).",
+  ]
+    .filter((line): line is string => line !== null)
+    .join("\n");
+  return { ok: true, message: summary };
 }
 
 /** Leser en (ev. utfylt) beslutnings-mal fra fil-køen. Eksportert for apply-steget (slice 3c). */

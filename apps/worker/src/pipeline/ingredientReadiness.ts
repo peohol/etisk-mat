@@ -94,10 +94,14 @@ function isEnvironmentNotApplicable(ingredient: Ingredient | undefined): boolean
  */
 export async function assessIngredientReadiness(
   recipe: Pick<Recipe, "ingredients">,
-  stores: Pick<PipelineStores, "ingredients" | "evidence">,
+  stores: Pick<PipelineStores, "ingredients" | "evidence" | "completion">,
 ): Promise<ReadinessAssessment> {
   const gaps: IngredientGap[] = [];
   let viable = false;
+
+  // Ingredienser admin har merket ernæring «ikke mulig å fylle ut» (ADR 0099 §5): de regnes som
+  // avklart for hold-gaten (ADR 0098) selv uten næringsdata, og opplyses ærlig ved publisering.
+  const nutritionImpossible = (await stores.completion?.nutritionImpossibleIds()) ?? new Set<string>();
 
   for (const line of recipe.ingredients) {
     // Unntatte linjer (spor/garnityr) teller verken i viable eller gaps.
@@ -126,8 +130,11 @@ export async function assessIngredientReadiness(
 
   // Tom ingrediensside (ADR 0098 / tilbakemelding #2b): en substansiell, ikke-unntatt ingrediens UTEN
   // næringsbevis. Slike holder retten tilbake (admin-kø) til de fylles/merkes – i motsetning til tynt
-  // MILJØ eller uløst masse, som fortsatt publiseres som «Ikke vurdert» (ADR 0093/0094).
-  const incompleteIngredients = gaps.filter((gap) => gap.missing.includes("ernæring"));
+  // MILJØ eller uløst masse, som fortsatt publiseres som «Ikke vurdert» (ADR 0093/0094). Ingredienser
+  // admin har merket ernæring «ikke mulig» (ADR 0099) holder IKKE tilbake (avklart, ærlig opplyst).
+  const incompleteIngredients = gaps.filter(
+    (gap) => gap.missing.includes("ernæring") && !nutritionImpossible.has(gap.ingredientId),
+  );
 
   return { viable, gaps, incompleteIngredients };
 }

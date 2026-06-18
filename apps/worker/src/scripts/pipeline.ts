@@ -27,7 +27,7 @@ import { handleCompleteIngredients } from "../pipeline/completeIngredientsCli";
  *       (publiser/forkast oppskrifter admin har vurdert; --approve/--reject = lokal beslutning uten Supabase, ADR 0082/0097)
  *   pnpm pipeline reassess [--dry-run]        (re-innta publiserte oppskrifter med utdaterte skårer)
  *   pnpm pipeline fill-in [--list | --candidate <id> [--apply]]   (admin fyller masse på tilbakeholdte oppskrifter, ADR 0095)
- *   pnpm pipeline complete-ingredients [--list | --ingredient <id>]   (admin-kø for ufullstendige ingredienser, ADR 0099)
+ *   pnpm pipeline complete-ingredients [--list | --ingredient <id> [--apply]]   (admin-kø for ufullstendige ingredienser, ADR 0099)
  *   pnpm pipeline status
  *
  * Datakatalogen er data/pipeline/ i repo-roten (overstyr med PIPELINE_DATA_DIR).
@@ -173,6 +173,7 @@ async function main(): Promise<number> {
     const ingredient = arg("ingredient");
     const result = await handleCompleteIngredients(baseDir, {
       list: process.argv.includes("--list"),
+      apply: process.argv.includes("--apply"),
       ...(ingredient ? { ingredientId: ingredient } : {}),
     });
     console.log(result.message);

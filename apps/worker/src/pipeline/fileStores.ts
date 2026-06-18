@@ -25,6 +25,11 @@ import {
   pipelineWelfareEvidenceByIngredientId,
 } from "@etisk-mat/impact";
 import type { PipelineStores } from "./steps";
+import {
+  loadAppliedCompletion,
+  nutritionImpossibleIds,
+  withAppliedMassFacts,
+} from "./ingredientCompletionStore";
 
 /**
  * Fil-baserte porter for pipeline-CLI-en (ADR 0053): kandidatkøen bor som JSON-filer under
@@ -370,7 +375,9 @@ export function createFilePipelineStores(
         if (fromImport) return fromImport;
         const draftPath = path.join(baseDir, "ingredients", `${ingredientId}.json`);
         if (!existsSync(draftPath)) return undefined;
-        return validateOrThrow(Ingredient, await readJson(draftPath), "Ingredient");
+        const draft = validateOrThrow(Ingredient, await readJson(draftPath), "Ingredient");
+        // Admin-realiserte masse-faktatall (ADR 0099) slås inn på utkastet for masse-/skåringsbruk.
+        return withAppliedMassFacts(draft, await loadAppliedCompletion(baseDir, ingredientId));
       },
     },
     evidence: {
@@ -381,25 +388,33 @@ export function createFilePipelineStores(
         const source =
           options.nutritionEvidence ??
           (matvaretabellenImport.evidence as EvidenceItem[]);
-        return source.filter(
+        const fromCorpus = source.filter(
           (item) =>
             item.subjectType === "ingredient" &&
             item.subjectId === ingredientId &&
             item.dimension === "health",
         );
+        // Admin-realiserte fullføringer (ADR 0099) – KILDE-RENT, atskilt fra korpus-importen.
+        const applied = await loadAppliedCompletion(baseDir, ingredientId);
+        return applied ? [...fromCorpus, ...applied.nutrition] : fromCorpus;
       },
       // Miljøbevis (environment) fra de godkjente, strukturerte kildene i @etisk-mat/impact
       // (Poore & Nemecek + AGRIBALYSE + DeDuCE), nøklet på Matvaretabellen-ids (ADR 0069).
       environmentFor: async (ingredientId): Promise<EvidenceItem[]> => {
+        const applied = await loadAppliedCompletion(baseDir, ingredientId);
+        const appliedEnv = applied?.environment ?? [];
         if (options.environmentEvidence) {
-          return options.environmentEvidence.filter(
-            (item) =>
-              item.subjectType === "ingredient" &&
-              item.subjectId === ingredientId &&
-              item.dimension === "environment",
-          );
+          return [
+            ...options.environmentEvidence.filter(
+              (item) =>
+                item.subjectType === "ingredient" &&
+                item.subjectId === ingredientId &&
+                item.dimension === "environment",
+            ),
+            ...appliedEnv,
+          ];
         }
-        return [...(pipelineEnvironmentEvidenceByIngredientId.get(ingredientId) ?? [])];
+        return [...(pipelineEnvironmentEvidenceByIngredientId.get(ingredientId) ?? []), ...appliedEnv];
       },
       // Dyrevelferdsbevis (welfare) fra de godkjente velferdsrubrikkene i @etisk-mat/impact
       // (melkeku/Animalia), nøklet på Matvaretabellen-ids (ADR 0075).
@@ -470,6 +485,9 @@ export function createFilePipelineStores(
           ),
         };
       },
+    },
+    completion: {
+      nutritionImpossibleIds: () => nutritionImpossibleIds(baseDir),
     },
     ...(options.sourceRecords ? { sourceRecords: options.sourceRecords } : {}),
     ...(options.now ? { now: options.now } : {}),

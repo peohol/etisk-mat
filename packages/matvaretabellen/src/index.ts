@@ -16,6 +16,7 @@ export * from "./provenance";
 export * from "./matchFood";
 export * from "./resolveMassFacts";
 export * from "./acquireFood";
+export * from "./buildFoodImport";
 export * from "./acquireRunner";
 export { parseIngredientName } from "./ingredientNameParser";
 export { fetchFoodsCatalogue, fetchSourceCodes, ApiFood, type FetchCatalogueOptions } from "./api";
