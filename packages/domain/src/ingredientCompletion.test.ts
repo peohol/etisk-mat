@@ -6,8 +6,11 @@ import {
   IngredientCompletionTask,
   allCompletionFieldsResolved,
   completionFieldKeysForDimension,
+  findUnitDefinition,
   resolveCompletionFieldStatuses,
+  resolveUnitDefinitionMass,
   type CompletionFieldKey,
+  type CompletionUnitDefinition,
   type IngredientCompletionField,
 } from "./ingredientCompletion";
 
@@ -170,5 +173,22 @@ describe("resolveCompletionFieldStatuses", () => {
   it("bevarer felt som allerede er fylt i mangellista", () => {
     const fields = [field("kcal", "fylt")];
     expect(resolveCompletionFieldStatuses(fields, undefined)[0]?.status).toBe("fylt");
+  });
+});
+
+describe("enhetsdefinisjoner (ADR 0099 §6)", () => {
+  const definitions: CompletionUnitDefinition[] = [
+    { unit: "klype", canonicalUnit: "g", amount: 0.4, rationale: "standard klype salt" },
+    { unit: "neve", canonicalUnit: "ml", amount: 30, rationale: "ca. en håndfull" },
+  ];
+
+  it("løser en udefinert enhet til kanonisk masse", () => {
+    expect(resolveUnitDefinitionMass(2, definitions[0]!)).toEqual({ quantity: 0.8, unit: "g" });
+    expect(resolveUnitDefinitionMass(1.5, definitions[1]!)).toEqual({ quantity: 45, unit: "ml" });
+  });
+
+  it("finner definisjonen uavhengig av store/små bokstaver", () => {
+    expect(findUnitDefinition("Klype", definitions)?.amount).toBe(0.4);
+    expect(findUnitDefinition("ukjent", definitions)).toBeUndefined();
   });
 });

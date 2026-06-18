@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Id, IsoDateTime } from "./common";
-import { CanonicalUnit } from "./units";
+import { CanonicalUnit, type CanonicalQuantity } from "./units";
 
 /**
  * Admin-review-kø for UFULLSTENDIGE INGREDIENSER (ADR 0099, fase 3). To skjemaer:
@@ -247,4 +247,27 @@ export function allCompletionFieldsResolved(
   decision: IngredientCompletionDecision | undefined,
 ): boolean {
   return resolveCompletionFieldStatuses(fields, decision).every((field) => field.status !== "mangler");
+}
+
+/**
+ * Løser en mengde i en UDEFINERT enhet (ADR 0099 §6) til kanonisk masse via admins enhetsdefinisjon:
+ * `quantity × amount` i den valgte kanoniske enheten (g ELLER ml – ikke begge). F.eks. «2 klyper»
+ * med definisjonen «klype = 0,4 g» → 0,8 g. Ren funksjon. (Merk: validerte oppskriftslinjer bruker
+ * i dag et lukket enhets-vokabular [g/ml/ts/ss/stk], så denne brukes når en udefinert enhet først
+ * får et bærelag – mekanismen er på plass.)
+ */
+export function resolveUnitDefinitionMass(
+  quantity: number,
+  definition: Pick<CompletionUnitDefinition, "canonicalUnit" | "amount">,
+): CanonicalQuantity {
+  return { quantity: quantity * definition.amount, unit: definition.canonicalUnit };
+}
+
+/** Finner enhetsdefinisjonen for et udefinert enhetsnavn (uavhengig av store/små bokstaver). */
+export function findUnitDefinition(
+  unit: string,
+  definitions: readonly CompletionUnitDefinition[],
+): CompletionUnitDefinition | undefined {
+  const needle = unit.toLowerCase().trim();
+  return definitions.find((definition) => definition.unit.toLowerCase().trim() === needle);
 }
