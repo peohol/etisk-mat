@@ -55,6 +55,7 @@ export const PIPELINE_SUBDIRS = [
   "explanations",
   "steps",
   "reviews",
+  "ingredient-completions",
 ] as const;
 
 /** Maks antall sammenligningskandidater dedup-agenten får (lite korpus lenge; revurderes senere). */

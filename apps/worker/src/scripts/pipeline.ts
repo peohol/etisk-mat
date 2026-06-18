@@ -12,6 +12,7 @@ import {
 import { handleReassess } from "../pipeline/reassessCli";
 import { handleAcquireGaps } from "../pipeline/acquireGapsCli";
 import { handleFillIn } from "../pipeline/fillInCli";
+import { handleCompleteIngredients } from "../pipeline/completeIngredientsCli";
 
 /**
  * Pipeline-CLI (ADR 0053): Routine-kjørbar oppskriftsimport uten API-nøkkel.
@@ -26,6 +27,7 @@ import { handleFillIn } from "../pipeline/fillInCli";
  *       (publiser/forkast oppskrifter admin har vurdert; --approve/--reject = lokal beslutning uten Supabase, ADR 0082/0097)
  *   pnpm pipeline reassess [--dry-run]        (re-innta publiserte oppskrifter med utdaterte skårer)
  *   pnpm pipeline fill-in [--list | --candidate <id> [--apply]]   (admin fyller masse på tilbakeholdte oppskrifter, ADR 0095)
+ *   pnpm pipeline complete-ingredients [--list | --ingredient <id>]   (admin-kø for ufullstendige ingredienser, ADR 0099)
  *   pnpm pipeline status
  *
  * Datakatalogen er data/pipeline/ i repo-roten (overstyr med PIPELINE_DATA_DIR).
@@ -167,13 +169,23 @@ async function main(): Promise<number> {
     return result.ok ? 0 : 1;
   }
 
+  if (command === "complete-ingredients") {
+    const ingredient = arg("ingredient");
+    const result = await handleCompleteIngredients(baseDir, {
+      list: process.argv.includes("--list"),
+      ...(ingredient ? { ingredientId: ingredient } : {}),
+    });
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
   if (command === "status") {
     const result = await handleStatus(baseDir);
     console.log(result.message);
     return 0;
   }
 
-  console.error("Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|apply-recipe-reviews|reassess|fill-in|status (se docs/runbooks/routine-oppskriftsimport.md).");
+  console.error("Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|apply-recipe-reviews|reassess|fill-in|complete-ingredients|status (se docs/runbooks/routine-oppskriftsimport.md).");
   return 1;
 }
 
