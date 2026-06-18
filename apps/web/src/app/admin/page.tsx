@@ -153,6 +153,11 @@ export default async function AdminLandingPage() {
             description="Godkjenn nye ingredienser, slå dem sammen med eksisterende, eller avvis – lagres i Supabase."
           />
           <ToolLink
+            href="/admin/ingredienser/ufullstendige"
+            title="Ufullstendige ingredienser"
+            description="Tomme ingredienssider som holder oppskrifter tilbake: fyll inn data, velg en Matvaretabellen-kandidat, eller merk «ikke mulig» (ADR 0099)."
+          />
+          <ToolLink
             href="/admin/ingredient-registry"
             title="Ingrediensregister"
             description="Alle ingrediensene i databasen. Slett ingredienser som ikke er i bruk i noen oppskrift."
