@@ -394,6 +394,99 @@ describe("handleCompleteIngredients --apply (ADR 0099 §3c)", () => {
     expect((await loadCandidate(baseDir, "cand-test")).status).toBe("blocked_on_ingredients");
   });
 
+  it("avviser et bevis i en ikke-støttet dimensjon (pris) – slipper ikke inn i nærings-bunten", async () => {
+    await seedBlocked([{ ingredientId: "ing-mvt-gulrot", g: 100 }, { ingredientId: "ing-testvare", g: 50 }]);
+    await writeTemplate("ing-testvare", (t) => {
+      for (const entry of t.fieldEntries) {
+        if (entry.key === "nok_per_kg") {
+          entry.decision = "fritekst";
+          entry.freeText = "40 kr/kg";
+        }
+      }
+    });
+    await handleCompleteIngredients(baseDir, { ingredientId: "ing-testvare", apply: true, now: () => new Date(TS) });
+    await writeFile(
+      path.join(baseDir, "ingredient-completions", "ing-testvare.response.json"),
+      JSON.stringify({
+        evidence: [
+          {
+            id: "ev-compl-pris",
+            subjectType: "ingredient",
+            subjectId: "ing-testvare",
+            claim: "Pris 40 kr/kg",
+            dimension: "price",
+            value: 40,
+            valueUnit: "nok",
+            valueBasis: "per_kg",
+            source: { id: "srcm-p", sourceRecordId: "src-kassalapp", sourceType: "database", title: "Kassalapp", retrievedAt: TS },
+            confidence: 0.7,
+            retrievedAt: TS,
+          },
+        ],
+      }),
+      "utf8",
+    );
+    const result = await handleCompleteIngredients(baseDir, { ingredientId: "ing-testvare", apply: true, now: () => new Date(TS) });
+    expect(result.message).toContain("støttes ikke");
+    const applied = await loadAppliedCompletion(baseDir, "ing-testvare");
+    expect(applied?.nutrition).toHaveLength(0);
+    expect((await loadCandidate(baseDir, "cand-test")).status).toBe("blocked_on_ingredients");
+  });
+
+  it("avviser et health-bevis fra en kilde som ikke er godkjent for nutrition (kun recipe)", async () => {
+    await seedBlocked([{ ingredientId: "ing-mvt-gulrot", g: 100 }, { ingredientId: "ing-testvare", g: 50 }]);
+    await writeTemplate("ing-testvare", (t) => {
+      for (const entry of t.fieldEntries) {
+        if (entry.key === "kcal") {
+          entry.decision = "fritekst";
+          entry.freeText = "noe";
+        }
+      }
+    });
+    await handleCompleteIngredients(baseDir, { ingredientId: "ing-testvare", apply: true, now: () => new Date(TS) });
+    await writeFile(
+      path.join(baseDir, "ingredient-completions", "ing-testvare.response.json"),
+      JSON.stringify({
+        evidence: [
+          {
+            id: "ev-compl-wb",
+            subjectType: "ingredient",
+            subjectId: "ing-testvare",
+            claim: "Energi 48 kcal per 100 g",
+            dimension: "health",
+            value: 48,
+            valueUnit: "kcal",
+            valueBasis: "per_100g",
+            // src-wikibooks-cookbook er full, men kun godkjent for «recipe» – ikke nutrition.
+            source: { id: "srcm-wb", sourceRecordId: "src-wikibooks-cookbook", sourceType: "other", title: "Wikibooks Cookbook", retrievedAt: TS },
+            confidence: 0.7,
+            retrievedAt: TS,
+          },
+        ],
+      }),
+      "utf8",
+    );
+    const result = await handleCompleteIngredients(baseDir, { ingredientId: "ing-testvare", apply: true, now: () => new Date(TS) });
+    expect(result.message).toContain("ikke godkjent (full) for nutrition");
+    const applied = await loadAppliedCompletion(baseDir, "ing-testvare");
+    expect(applied?.nutrition).toHaveLength(0);
+    expect((await loadCandidate(baseDir, "cand-test")).status).toBe("blocked_on_ingredients");
+  });
+
+  it("merker IKKE hele ernæringen «umulig» når bare ett næringsfelt er merket (ikke frigitt)", async () => {
+    await seedBlocked([{ ingredientId: "ing-mvt-gulrot", g: 100 }, { ingredientId: "ing-testvare", g: 50 }]);
+    await writeTemplate("ing-testvare", (t) => {
+      // Bare ETT næringsfelt merkes umulig; resten står uavklart.
+      const first = t.fieldEntries.find((entry) => entry.key === "kcal");
+      if (first) first.decision = "ikke_mulig";
+    });
+    const result = await handleCompleteIngredients(baseDir, { ingredientId: "ing-testvare", apply: true, now: () => new Date(TS) });
+    const applied = await loadAppliedCompletion(baseDir, "ing-testvare");
+    expect(applied?.nutritionImpossible).toBe(false);
+    expect(result.message).not.toContain("Frigitt");
+    expect((await loadCandidate(baseDir, "cand-test")).status).toBe("blocked_on_ingredients");
+  });
+
   it("«ikke mulig» for ernæring frigir oppskriften (ærlig opplyst) når andre ingredienser bærer skåren", async () => {
     await seedBlocked([{ ingredientId: "ing-mvt-gulrot", g: 100 }, { ingredientId: "ing-testvare", g: 50 }]);
     await writeTemplate("ing-testvare", (t) => {

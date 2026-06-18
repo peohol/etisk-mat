@@ -12,6 +12,7 @@ import {
   type CompletionFieldDecision,
   type CompletionUnitDefinition,
   type IngredientCompletionTask,
+  type SourceDimension,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import {
@@ -331,7 +332,12 @@ function buildFreeTextPrompt(
   ].join("\n");
 }
 
-/** Validerer KI-svaret + håndhever kilde-renhet (godkjent kilde + riktig subjekt). */
+/**
+ * Validerer KI-svaret + håndhever kilde-renhet: riktig subjekt, STØTTET dimensjon (kun health/
+ * environment), og at kilden er godkjent (full) FOR NETTOPP den dimensjonen beviset gjelder
+ * (`allowedForDimensions`). Bevis i andre dimensjoner (pris/velferd/…) eller mot en kilde som ikke er
+ * godkjent for dimensjonen avvises – ingenting smugles inn i nærings-/miljøbunten (Codex P1/P2).
+ */
 function ingestFreeTextResponse(
   response: CompletionResponse,
   ingredientId: string,
@@ -344,15 +350,36 @@ function ingestFreeTextResponse(
       rejected.push(`Bevis ${item.id}: subjectId «${item.subjectId ?? "(mangler)"}» ≠ «${ingredientId}».`);
       continue;
     }
-    const sourceRecordId = item.source.sourceRecordId;
-    const record = sourceRecordId !== undefined ? findSourceRecord(sourceRecordId) : undefined;
-    if (record === undefined || record.approvalStatus !== "approved" || record.allowedUse !== "full") {
+    // Kun ernærings- (health) og miljø-bevis (environment) støttes her; alt annet avvises eksplisitt
+    // (ellers kunne f.eks. pris/velferd-bevis tilfredsstille nærings-gaten, Codex P1).
+    const routing: { target: "nutrition" | "environment"; requiredDimension: SourceDimension } | undefined =
+      item.dimension === "health"
+        ? { target: "nutrition", requiredDimension: "nutrition" }
+        : item.dimension === "environment"
+          ? { target: "environment", requiredDimension: "environment" }
+          : undefined;
+    if (routing === undefined) {
       rejected.push(
-        `Bevis ${item.id}: kilden «${sourceRecordId ?? "(mangler)"}» er ikke godkjent (full) – avvist (kilde-renhet).`,
+        `Bevis ${item.id}: dimensjon «${item.dimension ?? "(mangler)"}» støttes ikke her (kun health/environment) – avvist.`,
       );
       continue;
     }
-    if (item.dimension === "environment") environment.push(item);
+    const sourceRecordId = item.source.sourceRecordId;
+    const record = sourceRecordId !== undefined ? findSourceRecord(sourceRecordId) : undefined;
+    // Kilden må være godkjent (full) OG godkjent for NETTOPP denne dimensjonen (Codex P2): en kilde som
+    // bare er godkjent for «recipe» (f.eks. src-wikibooks-cookbook) skal ikke kunne belegge ernæring/miljø.
+    if (
+      record === undefined ||
+      record.approvalStatus !== "approved" ||
+      record.allowedUse !== "full" ||
+      !record.allowedForDimensions.includes(routing.requiredDimension)
+    ) {
+      rejected.push(
+        `Bevis ${item.id}: kilden «${sourceRecordId ?? "(mangler)"}» er ikke godkjent (full) for ${routing.requiredDimension} – avvist (kilde-renhet).`,
+      );
+      continue;
+    }
+    if (routing.target === "environment") environment.push(item);
     else nutrition.push(item);
   }
   return { nutrition, environment, attributeProvenance: response.attributeProvenance, rejected };
@@ -450,10 +477,14 @@ async function applyCompletion(
     if (ingested.rejected.length > 0) notes.push(...ingested.rejected);
   }
 
-  // 3) «Ikke mulig» for ernæring: avklar gaten ærlig (ingen data) når admin har merket det slik.
+  // 3) «Ikke mulig» for ernæring: avklar gaten ærlig (ingen data) KUN når HELE ernæringsdimensjonen er
+  // umulig – dvs. ingen næringsbevis ble produsert OG hvert gjenstående næringsfelt er merket «ikke
+  // mulig». Ett enkelt felt merket umulig (mens andre står uavklart) skal IKKE frigi retten (Codex P1).
+  const nutritionEntries = template.fieldEntries.filter((entry) => entry.dimension === "ernæring");
   const nutritionImpossible =
     nutrition.length === 0 &&
-    template.fieldEntries.some((entry) => entry.dimension === "ernæring" && entry.decision === "ikke_mulig");
+    nutritionEntries.length > 0 &&
+    nutritionEntries.every((entry) => entry.decision === "ikke_mulig");
 
   const applied: AppliedCompletion = {
     ingredientId,
