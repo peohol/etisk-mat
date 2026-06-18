@@ -10,6 +10,7 @@ export * from "./score";
 export * from "./ingredient";
 export * from "./ingredientCanonicalization";
 export * from "./ingredientReviewDecision";
+export * from "./ingredientCompletion";
 export * from "./recipeAdminState";
 export * from "./recipeReviewDecision";
 export * from "./skepticReview";
