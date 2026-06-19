@@ -8,14 +8,15 @@ import { createOrganicMotion, type LogoParams } from "./organic-noise";
 /* Lasteindikator: en animert, hvit versjon av logoen i en sirkel, midtstilt på siden og foran
  * alt annet innhold. Den dukker opp idet en sidenavigasjon starter (klikk på en intern lenke i
  * menyen eller ellers, samt programmatisk navigasjon via `startNavigationLoading`), og forsvinner
- * når den nye siden faktisk har lastet (URL-en er oppdatert). Logoens tre parametre (linjetykkelse,
- * rektangellengde, svingdiameter) beveger seg organisk og uavhengig via myk gaussisk støy (se
- * `organic-noise.ts`); symbolet holdes sentrert og innenfor sirkelen via getBBox-logikken under. */
+ * når den nye siden faktisk har lastet (URL-en er oppdatert). Logoens form (linjetykkelse,
+ * rektangellengde, svingdiameter) og overordnede størrelse beveger seg organisk og uavhengig via
+ * myk gaussisk støy (se `organic-noise.ts`); symbolet holdes sentrert og innenfor sirkelen via
+ * getBBox-logikken under. */
 
 const NAV_START_EVENT = "etiskmat:navigation-start";
 const SHOW_DELAY_MS = 120; // liten forsinkelse så umiddelbar (cachet) navigasjon ikke gir blink
 const SAFETY_MS = 6000; // nødbrems: la aldri indikatoren henge igjen ved en mislykket navigasjon
-const SYMBOL_RATIO = 0.5; // symbolets kvadratiske ramme som andel av sirkelens diameter
+const SYMBOL_RATIO = 0.42; // symbolets basestørrelse (ved skala 1.0) som andel av sirkelens diameter
 
 /**
  * Be lasteindikatoren om å vises. Brukes av navigasjon som ikke skjer via en `<a>` – f.eks.
@@ -142,11 +143,9 @@ function OrganicMark() {
     const rectHalf = rects.length / 2;
     const circleHalf = circles.length / 2;
 
-    // Symbolet får en fast kvadratisk ramme i sirkelen (settes én gang, endres ikke per frame),
-    // så det aldri vokser ut av sirkelen mens proporsjonene endrer seg.
-    const symbolSize = Math.max(1, Math.round(disc.clientWidth * SYMBOL_RATIO));
-    svg.setAttribute("width", String(symbolSize));
-    svg.setAttribute("height", String(symbolSize));
+    // Basestørrelse (ved skala 1.0). Den faktiske størrelsen skaleres per frame av widthScale, så
+    // logoen «puster» inn/ut. Basen er valgt så maks-skalaen fortsatt får god plass i sirkelen.
+    const baseSize = Math.max(1, disc.clientWidth * SYMBOL_RATIO);
 
     const apply = (p: LogoParams) => {
       // Svingdiameteren må være > 2× linjetykkelsen, ellers blir den indre svingen negativ –
@@ -192,6 +191,11 @@ function OrganicMark() {
         const cy = box.y + box.height / 2;
         svg.setAttribute("viewBox", `${cx - side / 2} ${cy - side / 2} ${side} ${side}`);
       }
+
+      // Overordnet størrelse: skaler hele symbolet (midtstilt i sirkelen) så logoen puster inn/ut.
+      const size = (baseSize * p.widthScale).toFixed(2);
+      svg.setAttribute("width", size);
+      svg.setAttribute("height", size);
     };
 
     // Animasjonen er indikatorens kjernefunksjon (den viser at noe lastes), så den kjører også når
@@ -216,8 +220,8 @@ function OrganicMark() {
         <svg
           ref={svgRef}
           className="em-loader__mark"
-          width={72}
-          height={72}
+          width={57}
+          height={57}
           viewBox="-77.3 -289.4 790.9 790.9"
           fill="currentColor"
           aria-hidden="true"

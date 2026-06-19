@@ -1,7 +1,8 @@
-/* Organisk, flytende bevegelse for logoens tre parametre via myk gaussisk støy.
+/* Organisk, flytende bevegelse for logoens parametre via myk gaussisk støy.
  *
- * Hver parameter (linjetykkelse, rektangellengde, svingdiameter) styres av sin egen, uavhengige
- * dempede oscillator (et 2. ordens lineært system) drevet av gaussisk hvit støy:
+ * Hver parameter – de tre formparametrene (linjetykkelse, rektangellengde, svingdiameter) og
+ * den overordnede størrelsen (logo-appens «bredde») – styres av sin egen, uavhengige dempede
+ * oscillator (et 2. ordens lineært system) drevet av gaussisk hvit støy:
  *
  *     ẍ = −k·x − c·ẋ + støy
  *
@@ -16,7 +17,13 @@
 
 import { BRAND_MARK_DEFAULTS } from "@etisk-mat/ui";
 
-export type LogoParams = { thickness: number; lineLength: number; turnDiameter: number };
+export type LogoParams = {
+  thickness: number;
+  lineLength: number;
+  turnDiameter: number;
+  /** Overordnet størrelse (logo-appens «bredde») som en multiplikativ skala rundt 1.0. */
+  widthScale: number;
+};
 
 type ChannelConfig = {
   /** Standardverdien – sentrum i fordelingen og dermed mest sannsynlig. */
@@ -32,11 +39,13 @@ type ChannelConfig = {
   max: number;
 };
 
-// Ulike perioder gjør at de tre kanalene beveger seg uavhengig av hverandre.
+// Ulike perioder gjør at kanalene beveger seg uavhengig av hverandre.
 export const CHANNELS: Record<keyof LogoParams, ChannelConfig> = {
-  thickness: { center: BRAND_MARK_DEFAULTS.thickness, std: 10, period: 2.6, damping: 0.7, min: 16, max: 92 },
-  lineLength: { center: BRAND_MARK_DEFAULTS.lineLength, std: 28, period: 3.2, damping: 0.7, min: 60, max: 250 },
-  turnDiameter: { center: BRAND_MARK_DEFAULTS.turnDiameter, std: 24, period: 3.8, damping: 0.7, min: 120, max: 285 },
+  thickness: { center: BRAND_MARK_DEFAULTS.thickness, std: 13, period: 1.9, damping: 0.7, min: 12, max: 96 },
+  lineLength: { center: BRAND_MARK_DEFAULTS.lineLength, std: 36, period: 2.3, damping: 0.7, min: 46, max: 266 },
+  turnDiameter: { center: BRAND_MARK_DEFAULTS.turnDiameter, std: 32, period: 2.7, damping: 0.7, min: 110, max: 300 },
+  // Overordnet størrelse: multiplikativ skala rundt 1.0 (logoen «puster» i størrelse).
+  widthScale: { center: 1, std: 0.14, period: 2.1, damping: 0.7, min: 0.72, max: 1.3 },
 };
 
 // Demp store tidssprang (f.eks. når en bakgrunnsfane våkner) så integratoren forblir stabil.
@@ -94,6 +103,7 @@ export function createOrganicMotion(random: () => number = Math.random): (dt: nu
   const thickness = new OscillatorChannel(CHANNELS.thickness, gaussian);
   const lineLength = new OscillatorChannel(CHANNELS.lineLength, gaussian);
   const turnDiameter = new OscillatorChannel(CHANNELS.turnDiameter, gaussian);
+  const widthScale = new OscillatorChannel(CHANNELS.widthScale, gaussian);
 
   return (dt: number) => {
     const step = Math.min(MAX_DT, Math.max(0, dt));
@@ -101,6 +111,7 @@ export function createOrganicMotion(random: () => number = Math.random): (dt: nu
       thickness: thickness.step(step),
       lineLength: lineLength.step(step),
       turnDiameter: turnDiameter.step(step),
+      widthScale: widthScale.step(step),
     };
   };
 }

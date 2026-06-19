@@ -19,14 +19,15 @@ function run(seed: number, steps: number, dt = 1 / 60): LogoParams[] {
   return samples;
 }
 
-const KEYS = ["thickness", "lineLength", "turnDiameter"] as const;
+const KEYS = ["thickness", "lineLength", "turnDiameter", "widthScale"] as const;
 
 describe("createOrganicMotion", () => {
   it("starter nær standardverdiene", () => {
     const first = run(1, 1)[0];
     if (!first) throw new Error("ingen prøve");
+    // Første steg er bare et lite utslag fra sentrum (mye mindre enn standardavviket).
     for (const key of KEYS) {
-      expect(Math.abs(first[key] - CHANNELS[key].center)).toBeLessThan(2);
+      expect(Math.abs(first[key] - CHANNELS[key].center)).toBeLessThan(CHANNELS[key].std);
     }
   });
 
