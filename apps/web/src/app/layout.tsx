@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
+import { NavigationLoader } from "@/components/NavigationLoader";
 
 export const metadata: Metadata = {
   title: "Etisk mat",
@@ -13,6 +14,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="nb">
       <body className="em-app">
+        {/* Suspense kreves rundt useSearchParams; indikatoren rendres uansett kun på klienten. */}
+        <Suspense fallback={null}>
+          <NavigationLoader />
+        </Suspense>
         <AppShell>{children}</AppShell>
       </body>
     </html>

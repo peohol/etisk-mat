@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BrandMark, Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
+import { startNavigationLoading } from "./NavigationLoader";
 
 /* Toppnav (desktop) og bunnfaner (mobil). Noen punkter er grupper: knappen fører ingensteds selv,
    men avdekker undersider i en nedtrekksmeny (desktop, ved hover/fokus) eller en oppsprett-meny
@@ -91,8 +92,14 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
   const [q, setQ] = useState("");
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    // Samlet søkeside med både oppskrifter og ingredienser.
-    if (q.trim()) router.push(`/sok?q=${encodeURIComponent(q.trim())}`);
+    const query = q.trim();
+    if (!query) return;
+    // Samlet søkeside med både oppskrifter og ingredienser. Hopp over hvis vi allerede står på
+    // nøyaktig samme søk – da skjer ingen ny lasting, og indikatoren ville blitt hengende.
+    const target = `/sok?q=${encodeURIComponent(query)}`;
+    if (target === window.location.pathname + window.location.search) return;
+    startNavigationLoading(); // søket navigerer programmatisk, ikke via en <a>
+    router.push(target);
   };
   return (
     <form onSubmit={submit} className="em-search" style={heightDesktop ? { height: 40 } : undefined}>
