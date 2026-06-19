@@ -1,17 +1,17 @@
 /* Hjerteslag-kurve for lasteindikatorens linjetykkelse.
  *
  * Ren, testbar logikk uten DOM. Mønsteret etterligner et hjerteslag: to pulser ("dunk-dunk")
- * som kommer rett etter hverandre og til sammen varer 500 ms, etterfulgt av en 500 ms pause –
- * altså én syklus på ett sekund. Tykkelsen går fra 50 px (logo-appens standardinnstilling) og
+ * som kommer rett etter hverandre og til sammen varer 300 ms, etterfulgt av en 300 ms pause –
+ * altså én syklus på 600 ms. Tykkelsen går fra 50 px (logo-appens standardinnstilling) og
  * topper på 90 px på hver puls. Selve opp-/nedgangen formes av kubiske bézier-kurver.
  */
 
 export const BASE_THICKNESS = 50;
 export const PEAK_THICKNESS = 90;
-export const CYCLE_MS = 1000;
+export const CYCLE_MS = 600;
+export const PULSES_MS = 300; // de to pulsene ("dunk-dunk") til sammen
 
-const PULSES_MS = 500; // de to pulsene til sammen
-const PULSE_MS = PULSES_MS / 2; // 250 ms per puls
+const PULSE_MS = PULSES_MS / 2; // 150 ms per puls
 const RISE_FRACTION = 0.36; // andelen av en puls brukt på den raske oppgangen ("dunk")
 
 /** Kubisk bézier-lettelse (samme matematikk som CSS' `cubic-bezier`), løst med Newton-Raphson. */

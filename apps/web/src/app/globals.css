@@ -1969,9 +1969,11 @@ a.em-card:hover {
   display: grid;
   place-items: center; /* symbolet midtstilles i sirkelen */
   color: #fff; /* logosymbolet (currentColor) blir hvitt */
-  background: color-mix(in srgb, var(--em-accent) 65%, transparent); /* leirefargen som delvis gjennomsiktig, frostet glass */
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  background: rgba(176, 103, 62, 0.65); /* leirefargen (--em-accent) ved 65 % – delvis gjennomsiktig */
+  /* Moderat blur: en for stor radius smører kortene bak til ett jevnt lag, så de hvite kortene
+     ikke lenger skinner gjennom. 8px gir frostet glass der innholdet bak fortsatt er delvis synlig. */
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   box-shadow: 0 12px 30px rgba(40, 32, 22, 0.13); /* samme som nedtrekksmenyene */
   /* Inngangsanimasjonen ligger på selve sirkelen (ikke containeren) og bruker KUN opacity – ingen
      forelder med opacity < 1 og ingen gjenstående transform som ville slått av backdrop-filteret. */
