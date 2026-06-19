@@ -1969,12 +1969,12 @@ a.em-card:hover {
   display: grid;
   place-items: center; /* symbolet midtstilles i sirkelen */
   color: #fff; /* logosymbolet (currentColor) blir hvitt */
-  background: color-mix(in srgb, var(--em-accent) 50%, transparent); /* logofargen, 50 % gjennomsiktig */
+  background: color-mix(in srgb, var(--em-accent) 65%, transparent); /* leirefargen som delvis gjennomsiktig, frostet glass */
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   box-shadow: 0 12px 30px rgba(40, 32, 22, 0.13); /* samme som nedtrekksmenyene */
-  /* Inngangsanimasjonen ligger på selve sirkelen (ikke containeren), så ingen forelder med
-     opacity < 1 forstyrrer backdrop-filteret. */
+  /* Inngangsanimasjonen ligger på selve sirkelen (ikke containeren) og bruker KUN opacity – ingen
+     forelder med opacity < 1 og ingen gjenstående transform som ville slått av backdrop-filteret. */
   animation: em-loader-in 180ms ease both;
 }
 .em-loader__mark {
@@ -1983,11 +1983,9 @@ a.em-card:hover {
 @keyframes em-loader-in {
   from {
     opacity: 0;
-    transform: scale(0.9);
   }
   to {
     opacity: 1;
-    transform: scale(1);
   }
 }
 @media (prefers-reduced-motion: reduce) {

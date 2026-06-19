@@ -171,23 +171,23 @@ function HeartbeatMark() {
 
       // Hold bredden konstant; høyden følger av symbolets proporsjon ved denne tykkelsen.
       // (Symbolet er punktsymmetrisk, så den tette rammen vokser symmetrisk og forblir midtstilt.)
-      const box = measure.getBBox();
-      if (box.width > 0 && box.height > 0) {
+      // getBBox pakkes inn defensivt: en sjelden feil her skal aldri stoppe pulsen.
+      let box: DOMRect | null = null;
+      try {
+        box = measure.getBBox();
+      } catch {
+        box = null;
+      }
+      if (box && box.width > 0 && box.height > 0) {
         svg.setAttribute("viewBox", `${box.x} ${box.y} ${box.width} ${box.height}`);
         svg.setAttribute("width", String(symbolWidth));
         svg.setAttribute("height", ((symbolWidth * box.height) / box.width).toFixed(2));
       }
     };
 
-    // Respekter «redusert bevegelse»: vis et rolig, statisk symbol uten puls.
-    const reduceMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) {
-      apply(BASE_THICKNESS);
-      return;
-    }
-
+    // Pulsen er indikatorens kjernefunksjon (den viser at noe lastes), så den kjører også når
+    // brukeren har «redusert bevegelse» på. Den gjentatte inngangs-fade-en er derimot slått av i
+    // CSS under prefers-reduced-motion.
     let frame = 0;
     let start: number | null = null;
     const tick = (now: number) => {
