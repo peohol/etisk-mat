@@ -111,36 +111,31 @@
 <main>
   <aside>
     <h1>Parametrisk U-logo</h1>
-    <p>Logoen bygges av tre parallelle rektangler per modul, halvsirkelformede endekapper og to halvsirkelformede U-svinger. Alle deler overlapper minimalt, slik at det ikke oppstår visuelle skjøter.</p>
+    <p>Logoen bygges av tre parallelle rektangler per modul, halvsirkelformede endekapper og to halvsirkelformede U-svinger. Alle deler overlapper minimalt, slik at det ikke oppstår visuelle skjøter. SVG-en eksporteres med transparent bakgrunn.</p>
 
     <div class="control">
       <div class="row"><label for="logoWidth">Logoens bredde</label><output id="logoWidthOut"></output></div>
-      <input id="logoWidth" type="range" min="300" max="1800" step="10" value="1000">
+      <input id="logoWidth" type="range" min="50" max="2000" step="10" value="1000">
     </div>
 
     <div class="control">
       <div class="row"><label for="thickness">Linjetykkelse</label><output id="thicknessOut"></output></div>
-      <input id="thickness" type="range" min="12" max="180" step="1" value="68">
+      <input id="thickness" type="range" min="10" max="200" step="10" value="50">
     </div>
 
     <div class="control">
       <div class="row"><label for="lineLength">Rektangellengde</label><output id="lineLengthOut"></output></div>
-      <input id="lineLength" type="range" min="80" max="700" step="1" value="260">
+      <input id="lineLength" type="range" min="50" max="1000" step="10" value="150">
     </div>
 
     <div class="control">
       <div class="row"><label for="turnDiameter">Svingdiameter</label><output id="turnDiameterOut"></output></div>
-      <input id="turnDiameter" type="range" min="50" max="600" step="1" value="210">
+      <input id="turnDiameter" type="range" min="50" max="1000" step="10" value="200">
     </div>
 
     <div class="control">
       <div class="row"><label for="fillColor">Logofarge</label><output id="fillColorOut"></output></div>
       <input id="fillColor" type="color" value="#000000">
-    </div>
-
-    <div class="control">
-      <div class="row"><label for="bgColor">Bakgrunnsfarge</label><output id="bgColorOut"></output></div>
-      <input id="bgColor" type="color" value="#ffffff">
     </div>
 
     <div class="buttons">
@@ -153,7 +148,6 @@
 
   <section class="preview-wrap">
     <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Parametrisk U-logo">
-      <rect id="backgroundRect" fill="#ffffff"></rect>
       <g id="drawing"></g>
     </svg>
   </section>
@@ -163,7 +157,6 @@
 (() => {
   const NS = "http://www.w3.org/2000/svg";
   const stage = document.getElementById("stage");
-  const backgroundRect = document.getElementById("backgroundRect");
   const drawing = document.getElementById("drawing");
   const status = document.getElementById("status");
 
@@ -172,8 +165,7 @@
     thickness: document.getElementById("thickness"),
     lineLength: document.getElementById("lineLength"),
     turnDiameter: document.getElementById("turnDiameter"),
-    fillColor: document.getElementById("fillColor"),
-    bgColor: document.getElementById("bgColor")
+    fillColor: document.getElementById("fillColor")
   };
 
   const outputs = {
@@ -181,8 +173,7 @@
     thickness: document.getElementById("thicknessOut"),
     lineLength: document.getElementById("lineLengthOut"),
     turnDiameter: document.getElementById("turnDiameterOut"),
-    fillColor: document.getElementById("fillColorOut"),
-    bgColor: document.getElementById("bgColorOut")
+    fillColor: document.getElementById("fillColorOut")
   };
 
   function el(name, attrs = {}) {
@@ -217,7 +208,6 @@
     const g = el("g", matrix ? { transform: matrix } : {});
     parent.appendChild(g);
 
-    // To U-svinger. Hver er en stor positiv halvsirkel minus en mindre negativ halvsirkel.
     g.appendChild(el("path", {
       d: halfAnnulusPath(0, spacing / 2, outerR, innerR, "left"),
       fill,
@@ -229,7 +219,6 @@
       "fill-rule": "evenodd"
     }));
 
-    // Tre rektangler. De to første får endekapper; det tredje overlapper kopien litt.
     for (const y of [0, spacing]) {
       g.appendChild(el("rect", {
         x: -overlap,
@@ -247,7 +236,6 @@
       fill
     }));
 
-    // Halvsirkelformede ender representeres som sirkler som overlapper rektangelet.
     for (const y of [0, spacing]) {
       g.appendChild(el("circle", {
         cx: L,
@@ -268,7 +256,6 @@
     const t = requestedT;
     const L = num("lineLength");
     const fill = controls.fillColor.value;
-    const bg = controls.bgColor.value;
     const logoWidth = num("logoWidth");
     const spacing = D - t;
 
@@ -277,7 +264,6 @@
     outputs.lineLength.value = `${L}px`;
     outputs.turnDiameter.value = requestedD < minD ? `${Math.round(D)}px (klamret)` : `${requestedD}px`;
     outputs.fillColor.value = fill;
-    outputs.bgColor.value = bg;
 
     status.textContent = requestedD < minD
       ? `Svingdiameteren er klamret til ${Math.round(D)} px fordi den må være større enn to ganger linjetykkelsen.`
@@ -288,16 +274,12 @@
 
     const params = { t, L, D, fill };
     drawUnit(root, params);
-
-    // Identisk modul rotert 180° og plassert slik at tredje rektangel fortsetter uten endekappe.
-    // For en 90°-basert variant kan matrisen endres, men denne standarden matcher den langstrakte skissen.
     drawUnit(root, params, `matrix(-1 0 0 -1 ${2 * L} ${4 * spacing})`);
 
-    fitToDrawing(logoWidth, bg);
+    fitToDrawing(logoWidth);
   }
 
-  function fitToDrawing(logoWidth, bg) {
-    // getBBox krever at elementene finnes i DOM.
+  function fitToDrawing(logoWidth) {
     const bb = drawing.getBBox();
     const pad = Math.max(bb.width, bb.height) * 0.06;
     const x = bb.x - pad;
@@ -307,11 +289,6 @@
     stage.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
     stage.setAttribute("width", logoWidth);
     stage.setAttribute("height", Math.round(logoWidth * h / w));
-    backgroundRect.setAttribute("x", x);
-    backgroundRect.setAttribute("y", y);
-    backgroundRect.setAttribute("width", w);
-    backgroundRect.setAttribute("height", h);
-    backgroundRect.setAttribute("fill", bg);
   }
 
   function svgString() {
