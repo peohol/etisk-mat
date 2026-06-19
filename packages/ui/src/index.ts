@@ -7,6 +7,9 @@ export { ScoreBar } from "./ScoreBar";
 // Designsystem (tro port av Claude Design).
 export { Icon, BrandMark } from "./Icon";
 export type { IconName } from "./Icon";
+// Parametrisk logo-geometri (delt av BrandMark og lasteindikatoren).
+export { buildUModule, uModuleMirror, BRAND_MARK_DEFAULTS } from "./brand-geometry";
+export type { BrandMarkParams, UModuleGeometry, Rect, Circle } from "./brand-geometry";
 export {
   CARD_DIMENSIONS,
   DETAIL_DIMENSIONS,

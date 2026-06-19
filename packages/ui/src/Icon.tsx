@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { BRAND_MARK_DEFAULTS, buildUModule, uModuleMirror } from "./brand-geometry";
 
 /* Etisk Mat — linje-ikoner (currentColor). Tro port av design/app/icons.jsx. */
 
@@ -260,15 +261,20 @@ export function Icon({
 
 /* ── Brandmerke (parametrisk EM-monogram). Arver farge fra konteksten. ───────── */
 function UModule() {
+  // Bygges fra den delte parametriske geometrien (standardtykkelse) – samme kilde som
+  // den animerte lasteindikatoren, slik at formen defineres ett sted.
+  const { paths, rects, circles } = buildUModule({ thickness: BRAND_MARK_DEFAULTS.thickness });
   return (
     <g>
-      <path d="M 0 -25 A 100 100 0 0 0 0 175 L 0 125 A 50 50 0 0 1 0 25 Z" fillRule="evenodd" />
-      <path d="M 0 125 A 100 100 0 0 0 0 325 L 0 275 A 50 50 0 0 1 0 175 Z" fillRule="evenodd" />
-      <rect x="-0.75" y="-25" width="150.75" height="50" />
-      <rect x="-0.75" y="125" width="150.75" height="50" />
-      <rect x="-0.75" y="275" width="151.5" height="50" />
-      <circle cx="150" cy="0" r="25" />
-      <circle cx="150" cy="150" r="25" />
+      {paths.map((d, i) => (
+        <path key={`p${i}`} d={d} fillRule="evenodd" />
+      ))}
+      {rects.map((r, i) => (
+        <rect key={`r${i}`} x={r.x} y={r.y} width={r.width} height={r.height} />
+      ))}
+      {circles.map((c, i) => (
+        <circle key={`c${i}`} cx={c.cx} cy={c.cy} r={c.r} />
+      ))}
     </g>
   );
 }
@@ -299,7 +305,7 @@ export function BrandMark({
     >
       <g transform="rotate(-45)">
         <UModule />
-        <g transform="matrix(-1 0 0 -1 300 600)">
+        <g transform={uModuleMirror({ thickness: BRAND_MARK_DEFAULTS.thickness })}>
           <UModule />
         </g>
       </g>
