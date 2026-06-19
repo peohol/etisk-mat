@@ -2,19 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { buildUModule, uModuleMirror } from "@etisk-mat/ui";
-import { BASE_THICKNESS, thicknessAt } from "./heartbeat";
+import { BRAND_MARK_DEFAULTS, buildUModule, uModuleMirror } from "@etisk-mat/ui";
+import { createOrganicMotion, type LogoParams } from "./organic-noise";
 
 /* Lasteindikator: en animert, hvit versjon av logoen i en sirkel, midtstilt på siden og foran
  * alt annet innhold. Den dukker opp idet en sidenavigasjon starter (klikk på en intern lenke i
  * menyen eller ellers, samt programmatisk navigasjon via `startNavigationLoading`), og forsvinner
- * når den nye siden faktisk har lastet (URL-en er oppdatert). Linjetykkelsen pulserer som et
- * hjerteslag, mens logoens bredde holdes konstant (se `heartbeat.ts` og `getBBox`-logikken under). */
+ * når den nye siden faktisk har lastet (URL-en er oppdatert). Logoens tre parametre (linjetykkelse,
+ * rektangellengde, svingdiameter) beveger seg organisk og uavhengig via myk gaussisk støy (se
+ * `organic-noise.ts`); symbolet holdes sentrert og innenfor sirkelen via getBBox-logikken under. */
 
 const NAV_START_EVENT = "etiskmat:navigation-start";
 const SHOW_DELAY_MS = 120; // liten forsinkelse så umiddelbar (cachet) navigasjon ikke gir blink
 const SAFETY_MS = 6000; // nødbrems: la aldri indikatoren henge igjen ved en mislykket navigasjon
-const SYMBOL_RATIO = 0.55; // symbolets (konstante) bredde som andel av sirkelens diameter
+const SYMBOL_RATIO = 0.5; // symbolets kvadratiske ramme som andel av sirkelens diameter
 
 /**
  * Be lasteindikatoren om å vises. Brukes av navigasjon som ikke skjer via en `<a>` – f.eks.
@@ -98,12 +99,12 @@ export function NavigationLoader() {
   }, [active]);
 
   if (!active) return null;
-  return <HeartbeatMark />;
+  return <OrganicMark />;
 }
 
-/** Initialgeometrien (standardtykkelse) for én U-modul, tegnet med React. */
+/** Initialgeometrien (standardverdiene) for én U-modul, tegnet med React. */
 function UModuleElements() {
-  const { paths, rects, circles } = buildUModule({ thickness: BASE_THICKNESS });
+  const { paths, rects, circles } = buildUModule({ thickness: BRAND_MARK_DEFAULTS.thickness });
   return (
     <>
       {paths.map((d, i) => (
@@ -119,7 +120,7 @@ function UModuleElements() {
   );
 }
 
-function HeartbeatMark() {
+function OrganicMark() {
   const discRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const measureRef = useRef<SVGGElement>(null);
@@ -141,11 +142,18 @@ function HeartbeatMark() {
     const rectHalf = rects.length / 2;
     const circleHalf = circles.length / 2;
 
-    // Bredden låses: regnes ut én gang fra sirkelens diameter og endres ikke med tykkelsen.
-    const symbolWidth = Math.max(1, Math.round(disc.clientWidth * SYMBOL_RATIO));
+    // Symbolet får en fast kvadratisk ramme i sirkelen (settes én gang, endres ikke per frame),
+    // så det aldri vokser ut av sirkelen mens proporsjonene endrer seg.
+    const symbolSize = Math.max(1, Math.round(disc.clientWidth * SYMBOL_RATIO));
+    svg.setAttribute("width", String(symbolSize));
+    svg.setAttribute("height", String(symbolSize));
 
-    const apply = (thickness: number) => {
-      const geom = buildUModule({ thickness });
+    const apply = (p: LogoParams) => {
+      // Svingdiameteren må være > 2× linjetykkelsen, ellers blir den indre svingen negativ –
+      // samme klamring som logo-appen gjør.
+      const turnDiameter = Math.max(p.turnDiameter, p.thickness * 2.05);
+      const params = { thickness: p.thickness, lineLength: p.lineLength, turnDiameter };
+      const geom = buildUModule(params);
       geom.paths.forEach((d, i) => {
         paths[i]?.setAttribute("d", d);
         paths[i + pathHalf]?.setAttribute("d", d);
@@ -167,11 +175,11 @@ function HeartbeatMark() {
           node.setAttribute("r", String(c.r));
         }
       });
-      mirror.setAttribute("transform", uModuleMirror({ thickness }));
+      mirror.setAttribute("transform", uModuleMirror(params));
 
-      // Hold bredden konstant; høyden følger av symbolets proporsjon ved denne tykkelsen.
-      // (Symbolet er punktsymmetrisk, så den tette rammen vokser symmetrisk og forblir midtstilt.)
-      // getBBox pakkes inn defensivt: en sjelden feil her skal aldri stoppe pulsen.
+      // Sentrer symbolet i en kvadratisk viewBox rundt dets midtpunkt, så det forblir midtstilt og
+      // fullt synlig mens formen endrer seg. Bare viewBox endres per frame (ingen ny layout).
+      // getBBox pakkes inn defensivt: en sjelden feil her skal aldri stoppe animasjonen.
       let box: DOMRect | null = null;
       try {
         box = measure.getBBox();
@@ -179,20 +187,23 @@ function HeartbeatMark() {
         box = null;
       }
       if (box && box.width > 0 && box.height > 0) {
-        svg.setAttribute("viewBox", `${box.x} ${box.y} ${box.width} ${box.height}`);
-        svg.setAttribute("width", String(symbolWidth));
-        svg.setAttribute("height", ((symbolWidth * box.height) / box.width).toFixed(2));
+        const side = Math.max(box.width, box.height) * 1.08; // litt luft rundt symbolet
+        const cx = box.x + box.width / 2;
+        const cy = box.y + box.height / 2;
+        svg.setAttribute("viewBox", `${cx - side / 2} ${cy - side / 2} ${side} ${side}`);
       }
     };
 
-    // Pulsen er indikatorens kjernefunksjon (den viser at noe lastes), så den kjører også når
+    // Animasjonen er indikatorens kjernefunksjon (den viser at noe lastes), så den kjører også når
     // brukeren har «redusert bevegelse» på. Den gjentatte inngangs-fade-en er derimot slått av i
     // CSS under prefers-reduced-motion.
+    const motion = createOrganicMotion(); // ny tilfeldig strøm hver gang
     let frame = 0;
-    let start: number | null = null;
+    let last: number | null = null;
     const tick = (now: number) => {
-      if (start === null) start = now; // latch baselinen på første frame (tåler now === 0)
-      apply(thicknessAt(now - start));
+      const dt = last === null ? 1 / 60 : (now - last) / 1000;
+      last = now;
+      apply(motion(dt));
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -205,16 +216,16 @@ function HeartbeatMark() {
         <svg
           ref={svgRef}
           className="em-loader__mark"
-          width={75}
-          height={48.8}
-          viewBox="-47.97 -132.07 732.33 476.27"
+          width={72}
+          height={72}
+          viewBox="-77.3 -289.4 790.9 790.9"
           fill="currentColor"
           aria-hidden="true"
         >
           <g ref={measureRef}>
             <g transform="rotate(-45)">
               <UModuleElements />
-              <g ref={mirrorRef} transform={uModuleMirror({ thickness: BASE_THICKNESS })}>
+              <g ref={mirrorRef} transform={uModuleMirror({ thickness: BRAND_MARK_DEFAULTS.thickness })}>
                 <UModuleElements />
               </g>
             </g>
