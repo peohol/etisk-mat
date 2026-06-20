@@ -417,12 +417,18 @@ export function RecipeDetail({
                     // Samme hjelper som avrundingsforholdet bruker, så vist mengde og kortene er i synk.
                     const qty = displayedLineQuantity(line, scale, unit) ?? baseQty * scale;
                     const canCycle = isVol(baseUnit);
-                    // «~X g»-hintet bygger på standardvekt per HEL vare; det gjelder ikke en telt
-                    // delenhet (fedd o.l.), så det utelates da for å unngå et villedende tall (ADR 0099).
-                    const aside =
-                      baseUnit === "stk" && !line.countedUnit && line.gramPerPiece
-                        ? `~${fmtQty(baseQty * scale * line.gramPerPiece)} g`
-                        : null;
+                    // «~X g»-hint for telte enheter (stk). Bruk linjens EGEN kanoniske masse når den
+                    // finnes – samme gram skåringen bruker, f.eks. en telt delenhet «2 fedd» ≈ 6 g –
+                    // ellers standardvekt per hel vare (gramPerPiece). Begge skaleres med porsjonene.
+                    const asideGrams =
+                      baseUnit !== "stk"
+                        ? null
+                        : line.canonicalGrams != null
+                          ? line.canonicalGrams * scale
+                          : line.gramPerPiece != null
+                            ? baseQty * scale * line.gramPerPiece
+                            : null;
+                    const aside = asideGrams != null ? `~${fmtQty(asideGrams)} g` : null;
                     return (
                       <div className="em-ingline" key={index}>
                         <span className="em-ingline__q em-mono">{fmtQty(qty)}</span>
