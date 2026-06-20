@@ -20,8 +20,11 @@ import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
  * andre linjer. En `stk`-linje UTEN kanonisk masse (telt råvare uten kjent standardvekt, ADR 0029)
  * gir `reason: "missing_canonical_mass"` – ingen massebidrag, men ingen feil. Linjer med
  * uspesifisert mengde (`unspecifiedQuantity`, ADR 0054) degraderer på samme måte.
- * TODO(mass-from-pieces): hvis vi senere vil utlede masse direkte fra antall stykk uten å gå via
- * `canonicalQuantity`, kan en `gramPerPiece`-basert variant legges til (kun når verdien er belagt).
+ *
+ * Telt DELENHET (`countedUnit`, ADR 0099): når en `stk`-linje teller deler av den hele varen
+ * (f.eks. «2 fedd» hvitløk), er ingrediensens `gramPerPiece` (den HELE løken) feil grunnlag. Da
+ * brukes IKKE standardvekten: linjen må bære en eksplisitt `canonicalQuantity` i gram, ellers
+ * degraderer den til `missing_canonical_mass` (ingen massebidrag) – aldri en overestimert hel-vare.
  */
 
 /** Hvorfor masse ikke kunne fastsettes for en linje. */
@@ -73,9 +76,12 @@ export function resolveIngredientMassGrams(
   // Telt råvare (`stk`) uten kanonisk masse, men med kjent standardvekt per stykk (ADR 0060):
   // masse = antall × gramPerPiece. Dette er den deterministiske `stk→g`-grenen som
   // `assessMassProvenanceCoverage` forventer (gramPerPiece er kildebelagt fra porsjonsdata).
+  // Gjelder KUN hele stykker: en linje som teller delenheter (`countedUnit`, f.eks. «fedd») hopper
+  // over denne grenen, siden gramPerPiece er den hele varen og ville gitt kraftig overestimat (ADR 0099).
   if (
     canonicalQuantity === undefined &&
     displayUnit === "stk" &&
+    recipeIngredient.countedUnit === undefined &&
     displayQuantity !== undefined &&
     ingredient.gramPerPiece !== undefined
   ) {
@@ -87,16 +93,18 @@ export function resolveIngredientMassGrams(
     };
   }
 
-  // Telt råvare uten kjent standardvekt (ADR 0029) eller uspesifisert mengde (ADR 0054):
-  // ingen massebidrag, men ingen feil.
+  // Telt råvare uten kjent standardvekt (ADR 0029), telt delenhet uten eksplisitt masse (ADR 0099)
+  // eller uspesifisert mengde (ADR 0054): ingen massebidrag, men ingen feil.
   if (canonicalQuantity === undefined || canonicalUnit === undefined) {
+    const reason =
+      recipeIngredient.countedUnit !== undefined
+        ? `Linjen teller delenheter (${recipeIngredient.countedUnit}) uten eksplisitt masse i gram; standardvekt per stykk gjelder den hele varen og brukes ikke (ADR 0099). Gir ikke massebidrag.`
+        : "Linjen mangler kanonisk masse (uspesifisert mengde eller telt enhet uten kjent standardvekt); gir ikke massebidrag.";
     return {
       ingredientId,
       ok: false,
       reason: "missing_canonical_mass",
-      assumptions: [
-        "Linjen mangler kanonisk masse (uspesifisert mengde eller telt enhet uten kjent standardvekt); gir ikke massebidrag.",
-      ],
+      assumptions: [reason],
     };
   }
 

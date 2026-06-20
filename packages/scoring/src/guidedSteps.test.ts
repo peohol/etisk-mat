@@ -55,6 +55,38 @@ describe("buildGuidedSteps", () => {
     expect(first.text).toContain("Vann");
   });
 
+  it("telt delenhet (countedUnit) leses som «2 fedd», ikke «2 stk», i mise en place (ADR 0099)", () => {
+    const cloveRecipe = Recipe.parse({
+      id: "recipe-clove",
+      title: "Hvitløkstest",
+      slug: "hvitlokstest",
+      servings: 2,
+      ingredients: [
+        {
+          ingredientId: "ing-hvitlok",
+          displayQuantity: 2,
+          displayUnit: "stk",
+          countedUnit: "fedd",
+          canonicalQuantity: 6,
+          canonicalUnit: "g",
+        },
+      ],
+      steps: ["Finhakk hvitløken."],
+      source: { id: "src-test", sourceType: "manual_entry", title: "Test", retrievedAt: TS },
+      isExampleData: true,
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const built = buildGuidedSteps({
+      recipe: cloveRecipe,
+      ingredientsById: new Map([["ing-hvitlok", ingredient("ing-hvitlok", "Hvitløk")]]),
+    });
+    const gather = built[0];
+    if (gather === undefined) throw new Error("forventet gather-steg");
+    expect(gather.text).toContain("2 fedd Hvitløk");
+    expect(gather.text).not.toContain("2 stk");
+  });
+
   it("gir fortløpende order og ett steg per fremgangsmåte-linje + mise en place", () => {
     expect(steps).toHaveLength(recipe.steps.length + 1);
     expect(steps.map((step) => step.order)).toEqual([0, 1, 2, 3, 4]);

@@ -10,13 +10,14 @@ import {
 
 const TS = "2026-06-01T00:00:00.000Z";
 
-function makeIngredient(id: string, densityGramPerMl?: number): Ingredient {
+function makeIngredient(id: string, densityGramPerMl?: number, gramPerPiece?: number): Ingredient {
   return {
     id,
     canonicalName: id,
     slug: id,
     category: "annet",
     ...(densityGramPerMl !== undefined ? { densityGramPerMl } : {}),
+    ...(gramPerPiece !== undefined ? { gramPerPiece } : {}),
     evidenceIds: [],
     status: "draft",
     isExampleData: true,
@@ -107,6 +108,49 @@ describe("resolveIngredientMassGrams", () => {
     expect(result.reason).toBe("missing_canonical_mass");
     expect(result.grams).toBeUndefined();
     expect(result.assumptions.length).toBeGreaterThan(0);
+  });
+
+  it("hel-vare stk med standardvekt → antall × gramPerPiece (ADR 0060)", () => {
+    const wholeLine: RecipeIngredient = {
+      ingredientId: "ing-lok",
+      displayQuantity: 2,
+      displayUnit: "stk",
+      optional: false,
+    };
+    const result = resolveIngredientMassGrams(wholeLine, makeIngredient("ing-lok", undefined, 160));
+    expect(result.ok).toBe(true);
+    expect(result.grams).toBe(320);
+  });
+
+  it("telt delenhet (countedUnit) uten eksplisitt masse → missing_canonical_mass, IKKE gramPerPiece (ADR 0099)", () => {
+    // «2 fedd» hvitløk: gramPerPiece er den hele løken (45 g) og må ikke brukes for fedd.
+    const cloveLine: RecipeIngredient = {
+      ingredientId: "ing-hvitlok",
+      displayQuantity: 2,
+      displayUnit: "stk",
+      countedUnit: "fedd",
+      optional: false,
+    };
+    const result = resolveIngredientMassGrams(cloveLine, makeIngredient("ing-hvitlok", undefined, 45));
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe("missing_canonical_mass");
+    expect(result.grams).toBeUndefined();
+    expect(result.assumptions[0]).toContain("fedd");
+  });
+
+  it("telt delenhet (countedUnit) MED eksplisitt masse → bruker canonicalQuantity, ikke gramPerPiece (ADR 0099)", () => {
+    const cloveLine: RecipeIngredient = {
+      ingredientId: "ing-hvitlok",
+      displayQuantity: 2,
+      displayUnit: "stk",
+      countedUnit: "fedd",
+      canonicalQuantity: 6,
+      canonicalUnit: "g",
+      optional: false,
+    };
+    const result = resolveIngredientMassGrams(cloveLine, makeIngredient("ing-hvitlok", undefined, 45));
+    expect(result.ok).toBe(true);
+    expect(result.grams).toBe(6); // 6 g, ikke 2 × 45 = 90 g
   });
 });
 

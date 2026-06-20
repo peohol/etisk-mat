@@ -36,6 +36,16 @@ export const RecipeIngredient = z
     canonicalQuantity: z.number().positive().optional(),
     /** Kanonisk enhet (g/ml). Oppgis sammen med `canonicalQuantity`. */
     canonicalUnit: CanonicalUnit.optional(),
+    /**
+     * Telt delenhet for en `stk`-linje: settes når antallet teller navngitte DELER av den hele
+     * varen (f.eks. «fedd» av en hvitløk, «skive» av et brød, «båt» av en løk) i stedet for hele
+     * stykker. Da er ingrediensens `gramPerPiece` (den HELE varen) feil omregningsgrunnlag, og
+     * masselaget bruker den ikke: linjen må i stedet bære en eksplisitt `canonicalQuantity` i gram,
+     * ellers gir den ikke massebidrag (`missing_canonical_mass`). Skiller seg fra `form` (hvordan en
+     * hel vare er DELT OPP, f.eks. «i båter»), som ikke endrer antallssemantikken. Kun gyldig for
+     * `stk`. Norsk bokmål. Se ADR 0099.
+     */
+    countedUnit: z.string().min(1).optional(),
     /** Tilberedningsnotat eller doseringshint, f.eks. "finhakket", "etter behov". Norsk bokmål. */
     note: z.string().min(1).optional(),
     /**
@@ -54,6 +64,16 @@ export const RecipeIngredient = z
     isGarnish: z.boolean().optional(),
   })
   .superRefine((ingredient, ctx) => {
+    // `countedUnit` (telt delenhet som «fedd»/«skive»/«båt») gir bare mening for `stk` – det teller
+    // deler av den hele varen. På andre visningsenheter, eller uten enhet, er det en feil (ADR 0099).
+    if (ingredient.countedUnit !== undefined && ingredient.displayUnit !== "stk") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["countedUnit"],
+        message: 'countedUnit kan bare brukes når visningsenheten er "stk".',
+      });
+    }
+
     if (ingredient.unspecifiedQuantity) {
       // Uspesifisert mengde: ingen mengdefelter tillatt (ADR 0054).
       const quantityFields = [
