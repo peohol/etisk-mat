@@ -260,6 +260,7 @@ function OrganicMark() {
 
   return (
     <div className="em-loader" role="status" aria-live="polite" aria-label="Laster siden …">
+      <div className="em-loader__shadow" aria-hidden="true" />
       <div className="em-loader__disc" ref={discRef}>
         <svg
           ref={svgRef}
