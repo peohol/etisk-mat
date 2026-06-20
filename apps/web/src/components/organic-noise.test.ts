@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { CHANNELS, createOrganicMotion, type LogoParams } from "./organic-noise";
+import {
+  CHANNELS,
+  type CircleAnchorNoise,
+  createCircleMotion,
+  createOrganicMotion,
+  type LogoParams,
+} from "./organic-noise";
 
 // Deterministisk PRNG så testene ikke flakser (produksjon bruker Math.random → ny hver gang).
 function mulberry32(seed: number): () => number {
@@ -74,5 +80,50 @@ describe("createOrganicMotion", () => {
       return other ? Math.abs(s.thickness - other.thickness) > 1e-6 : false;
     });
     expect(differ).toBe(true);
+  });
+});
+
+function runCircle(seed: number, steps: number, dt = 1 / 60): CircleAnchorNoise[][] {
+  const motion = createCircleMotion(mulberry32(seed));
+  const frames: CircleAnchorNoise[][] = [];
+  for (let i = 0; i < steps; i++) frames.push(motion(dt));
+  return frames;
+}
+
+describe("createCircleMotion", () => {
+  it("gir fire ankre som beveger seg innenfor grensene", () => {
+    for (const anchors of runCircle(7, 5000)) {
+      expect(anchors).toHaveLength(4);
+      for (const a of anchors) {
+        expect(Math.abs(a.dx)).toBeLessThanOrEqual(0.25 + 1e-9);
+        expect(Math.abs(a.dy)).toBeLessThanOrEqual(0.25 + 1e-9);
+        expect(a.lenScale).toBeGreaterThanOrEqual(0.55);
+        expect(a.lenScale).toBeLessThanOrEqual(1.45);
+        expect(Math.abs(a.rot)).toBeLessThanOrEqual(0.5 + 1e-9);
+      }
+    }
+  });
+
+  it("ankrene beveger seg uavhengig (ikke i takt)", () => {
+    const frames = runCircle(9, 300);
+    const differ = frames.some((anchors) => {
+      const a0 = anchors[0];
+      const a1 = anchors[1];
+      return a0 && a1 ? Math.abs(a0.dx - a1.dx) > 1e-6 : false;
+    });
+    expect(differ).toBe(true);
+  });
+
+  it("gir myk bevegelse: små endringer per steg", () => {
+    const frames = runCircle(10, 3000);
+    let maxJump = 0;
+    for (let i = 1; i < frames.length; i++) {
+      const cur = frames[i]?.[0];
+      const prev = frames[i - 1]?.[0];
+      if (!cur || !prev) continue;
+      maxJump = Math.max(maxJump, Math.abs(cur.dx - prev.dx));
+    }
+    // dx er en brøkdel av radius; per-steg-endringen skal være liten (mye mindre enn std 0.09).
+    expect(maxJump).toBeLessThan(0.03);
   });
 });

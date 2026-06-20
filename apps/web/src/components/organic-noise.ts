@@ -115,3 +115,52 @@ export function createOrganicMotion(random: () => number = Math.random): (dt: nu
     };
   };
 }
+
+// ── Sirkelens bevegelse ──────────────────────────────────────────────────────
+// Sirkelen tegnes som en kubisk bézier-approksimasjon med fire ankerpunkter. Vi legger myk
+// gaussisk støy (samme oscillator-mekanisme og relative variasjon som symbolet) på hvert ankers
+// posisjon og på kontrollhåndtakenes lengde og rotasjon, så sirkelen også puster og flyter.
+
+export type CircleAnchorNoise = {
+  /** Forskyvning av ankeret, som brøkdel av radius. */
+  dx: number;
+  dy: number;
+  /** Skala på kontrollhåndtakenes lengde (rundt 1.0). */
+  lenScale: number;
+  /** Rotasjon av kontrollhåndtakene, i radianer. */
+  rot: number;
+};
+
+type PartialConfig = Omit<ChannelConfig, "period">;
+
+const CIRCLE_OFFSET: PartialConfig = { center: 0, std: 0.09, damping: 0.7, min: -0.25, max: 0.25 };
+const CIRCLE_LEN: PartialConfig = { center: 1, std: 0.14, damping: 0.7, min: 0.55, max: 1.45 };
+const CIRCLE_ROT: PartialConfig = { center: 0, std: 0.14, damping: 0.7, min: -0.5, max: 0.5 };
+const CIRCLE_PERIODS = { offset: 2.4, len: 2.2, rot: 2.6 };
+
+/**
+ * Lager en stegfunksjon for sirkelens fire ankre. Hvert anker har myk gaussisk støy på posisjon
+ * (dx, dy) og på kontrollhåndtakenes lengde (lenScale) og rotasjon (rot). Litt ulik periode per
+ * anker gjør at de ikke svinger i takt. Ny `Math.random`-strøm hver gang som standard.
+ */
+export function createCircleMotion(random: () => number = Math.random): (dt: number) => CircleAnchorNoise[] {
+  const gaussian = makeGaussian(random);
+  const anchors = Array.from({ length: 4 }, (_, i) => {
+    const spread = 1 + 0.13 * i;
+    return {
+      dx: new OscillatorChannel({ ...CIRCLE_OFFSET, period: CIRCLE_PERIODS.offset * spread }, gaussian),
+      dy: new OscillatorChannel({ ...CIRCLE_OFFSET, period: CIRCLE_PERIODS.offset * spread * 1.08 }, gaussian),
+      lenScale: new OscillatorChannel({ ...CIRCLE_LEN, period: CIRCLE_PERIODS.len * spread }, gaussian),
+      rot: new OscillatorChannel({ ...CIRCLE_ROT, period: CIRCLE_PERIODS.rot * spread }, gaussian),
+    };
+  });
+  return (dt: number) => {
+    const step = Math.min(MAX_DT, Math.max(0, dt));
+    return anchors.map((a) => ({
+      dx: a.dx.step(step),
+      dy: a.dy.step(step),
+      lenScale: a.lenScale.step(step),
+      rot: a.rot.step(step),
+    }));
+  };
+}

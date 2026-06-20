@@ -1962,19 +1962,19 @@ a.em-card:hover {
   pointer-events: none; /* ren visuell overlay – fanger aldri klikk */
 }
 .em-loader__disc {
-  --em-loader-size: 136px;
+  --em-loader-size: 180px; /* boks: større enn sirkelen så de pustende ankrene har plass utover */
   width: var(--em-loader-size);
-  height: var(--em-loader-size); /* konstant diameter – endres ikke med symbolets høyde */
-  border-radius: 50%;
+  height: var(--em-loader-size);
   display: grid;
   place-items: center; /* symbolet midtstilles i sirkelen */
   color: #fff; /* logosymbolet (currentColor) blir hvitt */
   background: rgba(176, 103, 62, 0.65); /* leirefargen (--em-accent) ved 65 % – delvis gjennomsiktig */
-  /* Lett blur: en for stor radius smører kortene bak til ett jevnt lag, så de hvite kortene
-     ikke lenger skinner gjennom. 2px softer innholdet bak akkurat litt, men holder det godt synlig. */
+  /* Lett blur så innholdet bak er godt synlig men akkurat softet. */
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
-  box-shadow: 0 12px 30px rgba(40, 32, 22, 0.13); /* samme som nedtrekksmenyene */
+  /* Sirkelen tegnes som en pustende bézier-membran via clip-path, animert per frame i JS.
+     Startverdien (en perfekt sirkel) gjelder bare første frame før scriptet tar over. */
+  clip-path: circle(36%);
   /* Inngangsanimasjonen ligger på selve sirkelen (ikke containeren) og bruker KUN opacity – ingen
      forelder med opacity < 1 og ingen gjenstående transform som ville slått av backdrop-filteret. */
   animation: em-loader-in 180ms ease both;
