@@ -1962,6 +1962,20 @@ a.em-card:hover {
   pointer-events: none; /* ren visuell overlay – fanger aldri klikk */
   --em-loader-size: 180px; /* boks: større enn sirkelen så de pustende ankrene har plass utover */
 }
+.em-loader > * {
+  grid-area: 1 / 1; /* stable frost-laget og leire-sirkelen i samme midtstilte celle */
+}
+.em-loader__frost {
+  width: var(--em-loader-size);
+  height: var(--em-loader-size);
+  /* Frostingen ligger i sitt eget lag UTEN filter-forelder, så backdrop-filter beholder sidens
+     innhold som bakgrunn. (Skyggens halo-filter ligger på et søsken-lag og påvirker ikke dette.)
+     Lett blur så innholdet bak er godt synlig, men akkurat softet. */
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  clip-path: circle(36%); /* startverdi; scriptet setter den pustende formen per frame */
+  animation: em-loader-in 180ms ease both;
+}
 .em-loader__halo {
   /* Skyggen lages med drop-shadow på denne forelderen (uten clip-path), så den følger sirkelens
      klippede, pustende form i stedet for å bli klippet bort. Litt høyere alfa siden kilden
@@ -1974,14 +1988,8 @@ a.em-card:hover {
   display: grid;
   place-items: center; /* symbolet midtstilles i sirkelen */
   color: #fff; /* logosymbolet (currentColor) blir hvitt */
-  background: rgba(176, 103, 62, 0.65); /* leirefargen (--em-accent) ved 65 % – delvis gjennomsiktig */
-  /* Lett blur så innholdet bak er godt synlig men akkurat softet. (Halo-forelderens filter kan i
-     enkelte nettlesere dempe denne backdrop-blur-en mot 0; 2px-effekten er uansett marginal.) */
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  /* Sirkelen tegnes som en pustende bézier-membran via clip-path, animert per frame i JS.
-     Startverdien (en perfekt sirkel) gjelder bare første frame før scriptet tar over. */
-  clip-path: circle(36%);
+  background: rgba(176, 103, 62, 0.65); /* leirefargen ved 65 % – tinter den frostede bakgrunnen under */
+  clip-path: circle(36%); /* startverdi; scriptet setter den pustende formen per frame */
   /* Inngangs-fade (kun opacity) på sirkelen; skyggen arver den siden den utledes fra sirkelen. */
   animation: em-loader-in 180ms ease both;
 }
@@ -1997,6 +2005,7 @@ a.em-card:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .em-loader__frost,
   .em-loader__disc {
     animation: none;
   }

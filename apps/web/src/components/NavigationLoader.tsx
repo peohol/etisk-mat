@@ -159,17 +159,19 @@ function buildCirclePath(cx: number, cy: number, r: number, noise: CircleAnchorN
 }
 
 function OrganicMark() {
+  const frostRef = useRef<HTMLDivElement>(null);
   const discRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const measureRef = useRef<SVGGElement>(null);
   const mirrorRef = useRef<SVGGElement>(null);
 
   useEffect(() => {
+    const frost = frostRef.current;
     const disc = discRef.current;
     const svg = svgRef.current;
     const measure = measureRef.current;
     const mirror = mirrorRef.current;
-    if (!disc || !svg || !measure || !mirror) return;
+    if (!frost || !disc || !svg || !measure || !mirror) return;
 
     // De to U-modulene har identisk lokal geometri; bare den andre er punktspeilet. Elementene
     // ligger i dokumentrekkefølge (modul 1, så modul 2), så vi oppdaterer dem parvis.
@@ -251,7 +253,10 @@ function OrganicMark() {
       const dt = last === null ? 1 / 60 : (now - last) / 1000;
       last = now;
       apply(motion(dt));
-      disc.style.clipPath = `path('${buildCirclePath(cx, cy, radius, circleMotion(dt))}')`;
+      // Samme pustende sirkel på begge lagene: frost-laget bak og leire-sirkelen foran.
+      const clip = `path('${buildCirclePath(cx, cy, radius, circleMotion(dt))}')`;
+      frost.style.clipPath = clip;
+      disc.style.clipPath = clip;
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -260,8 +265,10 @@ function OrganicMark() {
 
   return (
     <div className="em-loader" role="status" aria-live="polite" aria-label="Laster siden …">
-      {/* Skyggen ligger på forelderen (uten clip-path), så drop-shadow følger sirkelens klippede,
-          pustende form i stedet for å bli klippet bort. */}
+      {/* Frostingen ligger i sitt eget lag uten filter-forelder (så backdrop-filter virker),
+          mens skyggen ligger på halo-forelderen (så drop-shadow følger den klippede formen i
+          stedet for å bli klippet bort). De to lagene deler den samme pustende clip-path-en. */}
+      <div className="em-loader__frost" ref={frostRef} aria-hidden="true" />
       <div className="em-loader__halo">
         <div className="em-loader__disc" ref={discRef}>
           <svg
