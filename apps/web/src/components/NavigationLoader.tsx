@@ -260,26 +260,29 @@ function OrganicMark() {
 
   return (
     <div className="em-loader" role="status" aria-live="polite" aria-label="Laster siden …">
-      <div className="em-loader__shadow" aria-hidden="true" />
-      <div className="em-loader__disc" ref={discRef}>
-        <svg
-          ref={svgRef}
-          className="em-loader__mark"
-          width={57}
-          height={57}
-          viewBox="-77.3 -289.4 790.9 790.9"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          <g ref={measureRef}>
-            <g transform="rotate(-45)">
-              <UModuleElements />
-              <g ref={mirrorRef} transform={uModuleMirror({ thickness: BRAND_MARK_DEFAULTS.thickness })}>
+      {/* Skyggen ligger på forelderen (uten clip-path), så drop-shadow følger sirkelens klippede,
+          pustende form i stedet for å bli klippet bort. */}
+      <div className="em-loader__halo">
+        <div className="em-loader__disc" ref={discRef}>
+          <svg
+            ref={svgRef}
+            className="em-loader__mark"
+            width={57}
+            height={57}
+            viewBox="-77.3 -289.4 790.9 790.9"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <g ref={measureRef}>
+              <g transform="rotate(-45)">
                 <UModuleElements />
+                <g ref={mirrorRef} transform={uModuleMirror({ thickness: BRAND_MARK_DEFAULTS.thickness })}>
+                  <UModuleElements />
+                </g>
               </g>
             </g>
-          </g>
-        </svg>
+          </svg>
+        </div>
       </div>
     </div>
   );

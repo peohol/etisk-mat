@@ -1962,18 +1962,11 @@ a.em-card:hover {
   pointer-events: none; /* ren visuell overlay – fanger aldri klikk */
   --em-loader-size: 180px; /* boks: større enn sirkelen så de pustende ankrene har plass utover */
 }
-.em-loader > * {
-  grid-area: 1 / 1; /* stable barna i samme midtstilte celle: skygge bak, sirkel foran */
-}
-.em-loader__shadow {
-  width: calc(var(--em-loader-size) * 0.72); /* ≈ sirkelens diameter */
-  height: calc(var(--em-loader-size) * 0.72);
-  border-radius: 50%;
-  /* Eget skyggelag bak sirkelen: clip-path klipper bort en drop-shadow på samme element, og en
-     forelder med filter ville slått av backdrop-filteret – derfor en gjennomsiktig sirkel som
-     kun kaster en box-shadow. */
-  box-shadow: 0 14px 34px rgba(40, 32, 22, 0.3);
-  animation: em-loader-in 180ms ease both;
+.em-loader__halo {
+  /* Skyggen lages med drop-shadow på denne forelderen (uten clip-path), så den følger sirkelens
+     klippede, pustende form i stedet for å bli klippet bort. Litt høyere alfa siden kilden
+     (leiren) er 65 % gjennomsiktig. */
+  filter: drop-shadow(0 12px 26px rgba(40, 32, 22, 0.32));
 }
 .em-loader__disc {
   width: var(--em-loader-size);
@@ -1982,14 +1975,14 @@ a.em-card:hover {
   place-items: center; /* symbolet midtstilles i sirkelen */
   color: #fff; /* logosymbolet (currentColor) blir hvitt */
   background: rgba(176, 103, 62, 0.65); /* leirefargen (--em-accent) ved 65 % – delvis gjennomsiktig */
-  /* Lett blur så innholdet bak er godt synlig men akkurat softet. */
+  /* Lett blur så innholdet bak er godt synlig men akkurat softet. (Halo-forelderens filter kan i
+     enkelte nettlesere dempe denne backdrop-blur-en mot 0; 2px-effekten er uansett marginal.) */
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   /* Sirkelen tegnes som en pustende bézier-membran via clip-path, animert per frame i JS.
      Startverdien (en perfekt sirkel) gjelder bare første frame før scriptet tar over. */
   clip-path: circle(36%);
-  /* Inngangsanimasjonen ligger på selve sirkelen (ikke containeren) og bruker KUN opacity – ingen
-     forelder med opacity < 1 og ingen gjenstående transform som ville slått av backdrop-filteret. */
+  /* Inngangs-fade (kun opacity) på sirkelen; skyggen arver den siden den utledes fra sirkelen. */
   animation: em-loader-in 180ms ease both;
 }
 .em-loader__mark {
@@ -2004,8 +1997,7 @@ a.em-card:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .em-loader__disc,
-  .em-loader__shadow {
+  .em-loader__disc {
     animation: none;
   }
 }
