@@ -1960,23 +1960,37 @@ a.em-card:hover {
   display: grid;
   place-items: center; /* vertikalt og horisontalt midtstilt på siden */
   pointer-events: none; /* ren visuell overlay – fanger aldri klikk */
+  --em-loader-size: 180px; /* boks: større enn sirkelen så de pustende ankrene har plass utover */
+}
+.em-loader > * {
+  grid-area: 1 / 1; /* stable frost-laget og leire-sirkelen i samme midtstilte celle */
+}
+.em-loader__frost {
+  width: var(--em-loader-size);
+  height: var(--em-loader-size);
+  /* Frostingen ligger i sitt eget lag UTEN filter-forelder, så backdrop-filter beholder sidens
+     innhold som bakgrunn. (Skyggens halo-filter ligger på et søsken-lag og påvirker ikke dette.)
+     Lett blur så innholdet bak er godt synlig, men akkurat softet. */
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  clip-path: circle(36%); /* startverdi; scriptet setter den pustende formen per frame */
+  animation: em-loader-in 180ms ease both;
+}
+.em-loader__halo {
+  /* Skyggen lages med drop-shadow på denne forelderen (uten clip-path), så den følger sirkelens
+     klippede, pustende form i stedet for å bli klippet bort. Litt høyere alfa siden kilden
+     (leiren) er 65 % gjennomsiktig. */
+  filter: drop-shadow(0 12px 26px rgba(40, 32, 22, 0.32));
 }
 .em-loader__disc {
-  --em-loader-size: 136px;
   width: var(--em-loader-size);
-  height: var(--em-loader-size); /* konstant diameter – endres ikke med symbolets høyde */
-  border-radius: 50%;
+  height: var(--em-loader-size);
   display: grid;
   place-items: center; /* symbolet midtstilles i sirkelen */
   color: #fff; /* logosymbolet (currentColor) blir hvitt */
-  background: rgba(176, 103, 62, 0.65); /* leirefargen (--em-accent) ved 65 % – delvis gjennomsiktig */
-  /* Lett blur: en for stor radius smører kortene bak til ett jevnt lag, så de hvite kortene
-     ikke lenger skinner gjennom. 2px softer innholdet bak akkurat litt, men holder det godt synlig. */
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  box-shadow: 0 12px 30px rgba(40, 32, 22, 0.13); /* samme som nedtrekksmenyene */
-  /* Inngangsanimasjonen ligger på selve sirkelen (ikke containeren) og bruker KUN opacity – ingen
-     forelder med opacity < 1 og ingen gjenstående transform som ville slått av backdrop-filteret. */
+  background: rgba(176, 103, 62, 0.65); /* leirefargen ved 65 % – tinter den frostede bakgrunnen under */
+  clip-path: circle(36%); /* startverdi; scriptet setter den pustende formen per frame */
+  /* Inngangs-fade (kun opacity) på sirkelen; skyggen arver den siden den utledes fra sirkelen. */
   animation: em-loader-in 180ms ease both;
 }
 .em-loader__mark {
@@ -1991,6 +2005,7 @@ a.em-card:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .em-loader__frost,
   .em-loader__disc {
     animation: none;
   }

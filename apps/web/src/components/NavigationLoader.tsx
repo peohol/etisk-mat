@@ -3,7 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { BRAND_MARK_DEFAULTS, buildUModule, uModuleMirror } from "@etisk-mat/ui";
-import { createOrganicMotion, type LogoParams } from "./organic-noise";
+import {
+  type CircleAnchorNoise,
+  createCircleMotion,
+  createOrganicMotion,
+  type LogoParams,
+} from "./organic-noise";
 
 /* Lasteindikator: en animert, hvit versjon av logoen i en sirkel, midtstilt på siden og foran
  * alt annet innhold. Den dukker opp idet en sidenavigasjon starter (klikk på en intern lenke i
@@ -121,18 +126,52 @@ function UModuleElements() {
   );
 }
 
+// Kubisk bézier-approksimasjon av en sirkel: kontrollhåndtakets lengde = k · radius.
+const BEZIER_CIRCLE_K = (4 / 3) * (Math.SQRT2 - 1); // ≈ 0,5523
+
+/**
+ * Bygger en lukket sirkel (i px) av fire kubiske bézier-segmenter, med støy på hvert ankers
+ * posisjon og på kontrollhåndtakenes lengde og rotasjon – så sirkelen puster og flyter.
+ */
+function buildCirclePath(cx: number, cy: number, r: number, noise: CircleAnchorNoise[]): string {
+  const round = (v: number) => v.toFixed(2);
+  const anchors = noise.map((n, i) => {
+    const theta = (i * Math.PI) / 2; // fire ankre: høyre, bunn, venstre, topp
+    const ax = cx + r * Math.cos(theta) + n.dx * r;
+    const ay = cy + r * Math.sin(theta) + n.dy * r;
+    const tangent = theta + Math.PI / 2 + n.rot; // tangentretning + rotasjonsstøy
+    const h = BEZIER_CIRCLE_K * r * n.lenScale;
+    const hx = Math.cos(tangent) * h;
+    const hy = Math.sin(tangent) * h;
+    return { ax, ay, outX: ax + hx, outY: ay + hy, inX: ax - hx, inY: ay - hy };
+  });
+
+  const first = anchors[0];
+  if (!first) return "";
+  let d = `M ${round(first.ax)} ${round(first.ay)}`;
+  for (let i = 0; i < anchors.length; i++) {
+    const cur = anchors[i];
+    const next = anchors[(i + 1) % anchors.length];
+    if (!cur || !next) continue;
+    d += ` C ${round(cur.outX)} ${round(cur.outY)} ${round(next.inX)} ${round(next.inY)} ${round(next.ax)} ${round(next.ay)}`;
+  }
+  return `${d} Z`;
+}
+
 function OrganicMark() {
+  const frostRef = useRef<HTMLDivElement>(null);
   const discRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const measureRef = useRef<SVGGElement>(null);
   const mirrorRef = useRef<SVGGElement>(null);
 
   useEffect(() => {
+    const frost = frostRef.current;
     const disc = discRef.current;
     const svg = svgRef.current;
     const measure = measureRef.current;
     const mirror = mirrorRef.current;
-    if (!disc || !svg || !measure || !mirror) return;
+    if (!frost || !disc || !svg || !measure || !mirror) return;
 
     // De to U-modulene har identisk lokal geometri; bare den andre er punktspeilet. Elementene
     // ligger i dokumentrekkefølge (modul 1, så modul 2), så vi oppdaterer dem parvis.
@@ -143,9 +182,14 @@ function OrganicMark() {
     const rectHalf = rects.length / 2;
     const circleHalf = circles.length / 2;
 
-    // Basestørrelse (ved skala 1.0). Den faktiske størrelsen skaleres per frame av widthScale, så
-    // logoen «puster» inn/ut. Basen er valgt så maks-skalaen fortsatt får god plass i sirkelen.
-    const baseSize = Math.max(1, disc.clientWidth * SYMBOL_RATIO);
+    // Sirkelens geometri i sirkel-boksens px-koordinater (clip-path). Boksen er større enn
+    // sirkelen så ankrene har plass til å svinge utover. Symbolets basestørrelse regnes fra
+    // sirkeldiameteren (ikke boksen), så logoen får samme proporsjon uansett boksstørrelse.
+    const box = disc.clientWidth;
+    const cx = box / 2;
+    const cy = box / 2;
+    const radius = box * 0.36;
+    const baseSize = Math.max(1, radius * 2 * SYMBOL_RATIO);
 
     const apply = (p: LogoParams) => {
       // Svingdiameteren må være > 2× linjetykkelsen, ellers blir den indre svingen negativ –
@@ -200,14 +244,19 @@ function OrganicMark() {
 
     // Animasjonen er indikatorens kjernefunksjon (den viser at noe lastes), så den kjører også når
     // brukeren har «redusert bevegelse» på. Den gjentatte inngangs-fade-en er derimot slått av i
-    // CSS under prefers-reduced-motion.
-    const motion = createOrganicMotion(); // ny tilfeldig strøm hver gang
+    // CSS under prefers-reduced-motion. Symbol og sirkel har hver sin tilfeldige strøm (ny hver gang).
+    const motion = createOrganicMotion();
+    const circleMotion = createCircleMotion();
     let frame = 0;
     let last: number | null = null;
     const tick = (now: number) => {
       const dt = last === null ? 1 / 60 : (now - last) / 1000;
       last = now;
       apply(motion(dt));
+      // Samme pustende sirkel på begge lagene: frost-laget bak og leire-sirkelen foran.
+      const clip = `path('${buildCirclePath(cx, cy, radius, circleMotion(dt))}')`;
+      frost.style.clipPath = clip;
+      disc.style.clipPath = clip;
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -216,25 +265,31 @@ function OrganicMark() {
 
   return (
     <div className="em-loader" role="status" aria-live="polite" aria-label="Laster siden …">
-      <div className="em-loader__disc" ref={discRef}>
-        <svg
-          ref={svgRef}
-          className="em-loader__mark"
-          width={57}
-          height={57}
-          viewBox="-77.3 -289.4 790.9 790.9"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          <g ref={measureRef}>
-            <g transform="rotate(-45)">
-              <UModuleElements />
-              <g ref={mirrorRef} transform={uModuleMirror({ thickness: BRAND_MARK_DEFAULTS.thickness })}>
+      {/* Frostingen ligger i sitt eget lag uten filter-forelder (så backdrop-filter virker),
+          mens skyggen ligger på halo-forelderen (så drop-shadow følger den klippede formen i
+          stedet for å bli klippet bort). De to lagene deler den samme pustende clip-path-en. */}
+      <div className="em-loader__frost" ref={frostRef} aria-hidden="true" />
+      <div className="em-loader__halo">
+        <div className="em-loader__disc" ref={discRef}>
+          <svg
+            ref={svgRef}
+            className="em-loader__mark"
+            width={57}
+            height={57}
+            viewBox="-77.3 -289.4 790.9 790.9"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <g ref={measureRef}>
+              <g transform="rotate(-45)">
                 <UModuleElements />
+                <g ref={mirrorRef} transform={uModuleMirror({ thickness: BRAND_MARK_DEFAULTS.thickness })}>
+                  <UModuleElements />
+                </g>
               </g>
             </g>
-          </g>
-        </svg>
+          </svg>
+        </div>
       </div>
     </div>
   );
