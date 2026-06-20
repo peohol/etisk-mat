@@ -143,6 +143,23 @@ describe("RecipeIngredient – mengdekonsistens", () => {
       RecipeIngredient.parse({ ingredientId: "ing-1", displayQuantity: 100, displayUnit: "g" }),
     ).toThrow();
   });
+
+  it("godtar countedUnit på en stk-linje (telt delenhet som «fedd», ADR 0099)", () => {
+    const parsed = RecipeIngredient.parse({
+      ingredientId: "ing-hvitlok",
+      displayQuantity: 2,
+      displayUnit: "stk",
+      countedUnit: "fedd",
+      canonicalQuantity: 6,
+      canonicalUnit: "g",
+    });
+    expect(parsed.countedUnit).toBe("fedd");
+    expect(parsed.canonicalQuantity).toBe(6);
+  });
+
+  it("avviser countedUnit på en ikke-stk-linje (ADR 0099)", () => {
+    expect(() => RecipeIngredient.parse({ ...base, countedUnit: "fedd" })).toThrow();
+  });
 });
 
 describe("RecipeIngredient – uspesifisert mengde og seksjoner (ADR 0054)", () => {

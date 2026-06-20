@@ -253,6 +253,8 @@ export interface RecipeIngredientView {
   unspecifiedQuantity?: true;
   /** Seksjon i ingredienslisten, f.eks. «Tomatsaus» (ADR 0054). */
   section?: string;
+  /** Telt delenhet for en stk-linje, f.eks. «fedd»/«skive»/«båt» (ADR 0099). Vises i stedet for «stk». */
+  countedUnit?: string;
   note?: string;
   optional: boolean;
   name: string;
@@ -573,6 +575,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       displayUnit: line.displayUnit,
       unspecifiedQuantity: line.unspecifiedQuantity,
       section: line.section,
+      countedUnit: line.countedUnit,
       note: line.note,
       optional: line.optional,
       name: ingredient?.canonicalName ?? line.ingredientId,

@@ -36,10 +36,11 @@ function buildGatherGroups(recipe: Recipe): GatherGroup[] {
     const ingredient = ingredientsById.get(line.ingredientId);
     const category: IngredientCategory = ingredient?.category ?? "annet";
     const name = ingredient?.canonicalName ?? line.ingredientId;
-    // Uspesifisert mengde (ADR 0054): linjen vises uten mengde.
+    // Uspesifisert mengde (ADR 0054): linjen vises uten mengde. Telt delenhet (ADR 0099): vis
+    // «fedd»/«skive» i stedet for «stk».
     const quantity =
       line.displayQuantity !== undefined && line.displayUnit !== undefined
-        ? `${line.displayQuantity} ${line.displayUnit}`
+        ? `${line.displayQuantity} ${line.countedUnit ?? line.displayUnit}`
         : undefined;
     const items = byCategory.get(category) ?? [];
     items.push({ position, name, quantity, note: line.note });

@@ -213,11 +213,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       `stk`-linjer (ADR 0060-oppfølging). CLI: `submit --step score` (deterministisk). Lasagnen
       skåret: helse 63/100, lav confidence (massedekning 48 %). Gjenstår i vurderingshalvdelen:
       forklaring → utstyr → skeptiker → publiseringsgate; samt Supabase admin-skrivepath.
-- [ ] **Enhets-semantikk for `stk` som ikke er «hel vare» (f.eks. hvitløk «fedd»):** oppskriftslinjer
-      som teller `fedd`/`skive`/«båt» kanoniseres i dag til `stk` med `note`, men masselaget bruker
-      ingrediensens `gramPerPiece` (hel vare) → overestimat (2 fedd ≈ 6 g, men 2 × 45 g hel løk).
-      Løs på enhetsnivå (egen fedd-enhet eller gram-mengde på linjen). Liten effekt på skår, men rett
-      det. (Notert under ADR 0060.)
+- [x] **Enhets-semantikk for `stk` som ikke er «hel vare» (f.eks. hvitløk «fedd») (ADR 0099):** nytt
+      valgfritt felt `countedUnit` («fedd»/«skive»/«båt») på `RecipeIngredient` markerer at en
+      `stk`-linje teller DELER av den hele varen. Masselaget bruker da ikke `gramPerPiece` (hel vare):
+      linjen må bære eksplisitt `canonicalQuantity` i gram, ellers degraderer den til
+      `missing_canonical_mass` (aldri overestimat). De to fedd-linjene i korpuset (lasagne, pico) fikk
+      `countedUnit` + eksplisitt gram; visningen + matlagingsmodus viser «2 fedd» og utelater det
+      villedende «~X g»-hintet; `recipe-standardization@0.7.0` instruerer nye importer. Domene- og
+      masse-tester lagt til.
 - [x] **Masse­oppløsning fra porsjonsdata (ADR 0060):** standard porsjonstabell = Matvaretabellens
       egne `portions`. Lagret i snapshoten (utenfor nærings-hashen, så bevis-provenance er bevart),
       og `mapFood` setter `densityGramPerMl` (fra dl-porsjon) + `gramPerPiece` (kun fra ekte

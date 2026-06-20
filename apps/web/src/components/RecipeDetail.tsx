@@ -412,11 +412,15 @@ export function RecipeDetail({
                     const baseUnit = line.displayUnit;
                     const selUnit = units[index] ?? baseUnit;
                     const unit = isVol(baseUnit) && isVol(selUnit) ? selUnit : baseUnit;
+                    // Telt delenhet (ADR 0099): vis «fedd»/«skive»/«båt» i stedet for «stk».
+                    const unitLabel = baseUnit === "stk" && line.countedUnit ? line.countedUnit : unit;
                     // Samme hjelper som avrundingsforholdet bruker, så vist mengde og kortene er i synk.
                     const qty = displayedLineQuantity(line, scale, unit) ?? baseQty * scale;
                     const canCycle = isVol(baseUnit);
+                    // «~X g»-hintet bygger på standardvekt per HEL vare; det gjelder ikke en telt
+                    // delenhet (fedd o.l.), så det utelates da for å unngå et villedende tall (ADR 0099).
                     const aside =
-                      baseUnit === "stk" && line.gramPerPiece
+                      baseUnit === "stk" && !line.countedUnit && line.gramPerPiece
                         ? `~${fmtQty(baseQty * scale * line.gramPerPiece)} g`
                         : null;
                     return (
@@ -434,7 +438,7 @@ export function RecipeDetail({
                           }}
                           title={canCycle ? "Bytt enhet (ml/ts/ss)" : ""}
                         >
-                          {unit}
+                          {unitLabel}
                           {canCycle ? <Icon name="swap" size={10} style={{ marginLeft: 3, verticalAlign: "-1px" }} /> : null}
                         </button>
                         <span className="em-ingline__n">

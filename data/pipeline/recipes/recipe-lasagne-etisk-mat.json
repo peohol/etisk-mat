@@ -24,7 +24,7 @@
         "ingredientId": "ing-mvt-hvitlok",
         "displayQuantity": 2,
         "displayUnit": "stk",
-        "note": "fedd",
+        "countedUnit": "fedd",
         "canonicalQuantity": 6,
         "canonicalUnit": "g",
         "section": "Tomatsaus",
