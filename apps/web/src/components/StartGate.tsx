@@ -23,6 +23,8 @@ const REQUIRED_TAPS = 3;
 
 export function StartGate() {
   const [open, setOpen] = useState(true);
+  const gateRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const balloonRef = useRef<HTMLDivElement>(null);
   const tapsRef = useRef<number[]>([]);
 
@@ -34,6 +36,29 @@ export function StartGate() {
       // sessionStorage utilgjengelig (privatmodus o.l.) – vis porten som normalt.
     }
   }, []);
+
+  // Mens porten er åpen: gjør resten av siden inert (ikke fokuserbar/lesbar) og flytt fokus inn i
+  // kortet, så tastatur-/skjermleserbrukere ikke kan tabbe gjennom det skjulte innholdet bak.
+  useEffect(() => {
+    if (!open) return;
+    const gate = gateRef.current;
+    const parent = gate?.parentElement;
+    if (!gate || !parent) return;
+    const hidden = Array.from(parent.children).filter(
+      (el): el is HTMLElement => el !== gate && el instanceof HTMLElement,
+    );
+    for (const el of hidden) {
+      el.setAttribute("inert", "");
+      el.setAttribute("aria-hidden", "true");
+    }
+    cardRef.current?.focus();
+    return () => {
+      for (const el of hidden) {
+        el.removeAttribute("inert");
+        el.removeAttribute("aria-hidden");
+      }
+    };
+  }, [open]);
 
   // Ballongens fysikk: rolig brownsk drift + kant-sprett + størrelse, satt via transform per frame.
   useEffect(() => {
@@ -47,9 +72,10 @@ export function StartGate() {
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) {
-      const tx = (window.innerWidth / 2 - BALLOON_SIZE / 2).toFixed(1);
-      const ty = (window.innerHeight / 2 - BALLOON_SIZE / 2).toFixed(1);
-      el.style.transform = `translate(${tx}px, ${ty}px)`;
+      // Sentrer via prosent, så ballongen holder seg midtstilt også ved endret vindusstørrelse.
+      el.style.left = "50%";
+      el.style.top = "50%";
+      el.style.transform = "translate(-50%, -50%)";
       el.style.opacity = "1";
       return;
     }
@@ -89,6 +115,7 @@ export function StartGate() {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.repeat) return; // tasterepetisjon (hold inne) skal ikke telle som flere trykk
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       registerTap();
@@ -97,12 +124,19 @@ export function StartGate() {
 
   if (!open) return null;
   return (
-    <div className="em-gate">
+    <div className="em-gate" ref={gateRef}>
       <div className="em-gate__balloon" ref={balloonRef} aria-hidden="true">
         <BreathingLogo circle tone="white" size={BALLOON_SIZE} />
       </div>
-      <div className="em-gate__card" role="button" tabIndex={0} onClick={registerTap} onKeyDown={onKeyDown}>
-        <BreathingLogo circle={false} tone="clay" size={76} className="em-gate__symbol" />
+      <div
+        className="em-gate__card"
+        ref={cardRef}
+        role="button"
+        tabIndex={0}
+        onClick={registerTap}
+        onKeyDown={onKeyDown}
+      >
+        <BreathingLogo circle={false} tone="clay" size={76} />
         <p className="em-gate__text">
           Her kommer Etisk mat — en levende matlagingsapp som hjelper deg med å spise sunt, godt og
           etisk.

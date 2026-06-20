@@ -13,9 +13,9 @@ const WIND = 70; // styrke på vindkastene (px/s per √s) → rolig drift
 const DAMPING = 0.5; // hastighetsdemping (vektløs, men ikke evig akselererende)
 const MAX_DT = 0.05;
 
-/** Sprett én akse mot kantene; sentrér i stedet hvis ballongen er større enn vinduet på den aksen. */
+/** Sprett én akse mot kantene; trekk mykt mot midten hvis ballongen er større enn vinduet (smal skjerm). */
 function bounce(pos: number, vel: number, extent: number, radius: number): { pos: number; vel: number } {
-  if (2 * radius >= extent) return { pos: extent / 2, vel: vel * 0.9 };
+  if (2 * radius >= extent) return { pos: pos + (extent / 2 - pos) * 0.08, vel: vel * 0.9 };
   if (pos < radius) return { pos: radius, vel: Math.abs(vel) };
   if (pos > extent - radius) return { pos: extent - radius, vel: -Math.abs(vel) };
   return { pos, vel };
