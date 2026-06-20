@@ -1975,6 +1975,10 @@ a.em-card:hover {
   /* Sirkelen tegnes som en pustende bézier-membran via clip-path, animert per frame i JS.
      Startverdien (en perfekt sirkel) gjelder bare første frame før scriptet tar over. */
   clip-path: circle(36%);
+  /* drop-shadow (ikke box-shadow) følger den klippede, pustende formen. Litt høyere alfa enn
+     dropdown-skyggen siden kilden er 65 % gjennomsiktig. Trygt sammen med backdrop-filter:
+     det er kun en FORELDER med filter som ville slått backdrop-filteret av. */
+  filter: drop-shadow(0 12px 30px rgba(40, 32, 22, 0.2));
   /* Inngangsanimasjonen ligger på selve sirkelen (ikke containeren) og bruker KUN opacity – ingen
      forelder med opacity < 1 og ingen gjenstående transform som ville slått av backdrop-filteret. */
   animation: em-loader-in 180ms ease both;
