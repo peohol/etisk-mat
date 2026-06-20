@@ -4,7 +4,7 @@ import { type ChannelConfig, createScalarMotion, makeGaussian } from "./organic-
  * spretter tilbake mot vinduets ytterkanter, og puster sakte i størrelse fra veldig liten til
  * veldig stor – som en ballong i vektløs tilstand med tilfeldige vindpust fra tilfeldige retninger. */
 
-export type BalloonState = { x: number; y: number; scale: number };
+export type BalloonState = { x: number; y: number; scale: number; rotation: number };
 
 // Størrelsen: en sakte, vid oscillator sentrert på 1.0 (veldig liten ↔ veldig stor).
 const SCALE_CONFIG: ChannelConfig = { center: 1, std: 0.7, period: 6.5, damping: 0.8, min: 0.22, max: 2.9 };
@@ -12,6 +12,13 @@ const SCALE_CONFIG: ChannelConfig = { center: 1, std: 0.7, period: 6.5, damping:
 const WIND = 70; // styrke på vindkastene (px/s per √s) → rolig drift
 const DAMPING = 0.5; // hastighetsdemping (vektløs, men ikke evig akselererende)
 const MAX_DT = 0.05;
+
+// Fri rotasjon: vindkastene gir også et lite dreiemoment, så ballongen spinner rolig og fritt
+// (ingen øvre grense – vinkelen akkumuleres uten tak). Lett demping gjør at den beholder spinnet
+// som om den hadde dreieimpuls, men ikke akselererer i det uendelige. Logoen har 180°-symmetri,
+// så selv en halv omdreining ser identisk ut – derfor holder en rolig fart.
+const ROT_WIND = 14; // styrke på dreiemomentet (°/s per √s) → typisk ~20 °/s
+const ROT_DAMPING = 0.25; // dempning av vinkelhastigheten (lavere enn driften → spinner friere)
 
 /** Sprett én akse mot kantene; trekk mykt mot midten hvis ballongen er større enn vinduet (smal skjerm). */
 function bounce(pos: number, vel: number, extent: number, radius: number): { pos: number; vel: number } {
@@ -28,6 +35,8 @@ export function createBalloonMotion(random: () => number = Math.random) {
   let y = Number.NaN;
   let vx = 0;
   let vy = 0;
+  let angle = 0; // akkumulert rotasjon i grader (uten øvre grense)
+  let va = 0; // vinkelhastighet (°/s)
 
   return (dt: number, width: number, height: number, baseRadius: number): BalloonState => {
     const step = Math.min(MAX_DT, Math.max(0, dt));
@@ -49,6 +58,11 @@ export function createBalloonMotion(random: () => number = Math.random) {
     vx *= decay;
     vy *= decay;
 
+    // Tilfeldig dreiemoment + lett demping → rolig, fritt spinn. Vinkelen akkumuleres uten tak.
+    va += gaussian() * ROT_WIND * Math.sqrt(step);
+    va *= Math.exp(-ROT_DAMPING * step);
+    angle += va * step;
+
     // Integrer posisjonen og sprett mot kantene.
     x += vx * step;
     y += vy * step;
@@ -59,6 +73,6 @@ export function createBalloonMotion(random: () => number = Math.random) {
     y = by.pos;
     vy = by.vel;
 
-    return { x, y, scale };
+    return { x, y, scale, rotation: angle };
   };
 }

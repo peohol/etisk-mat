@@ -90,7 +90,8 @@ export function StartGate() {
       const s = motion(dt, window.innerWidth, window.innerHeight, baseRadius);
       const tx = (s.x - BALLOON_SIZE / 2).toFixed(1);
       const ty = (s.y - BALLOON_SIZE / 2).toFixed(1);
-      el.style.transform = `translate(${tx}px, ${ty}px) scale(${s.scale.toFixed(3)})`;
+      // rotate() om figurens senter (standard transform-origin) – fritt, ubegrenset spinn.
+      el.style.transform = `translate(${tx}px, ${ty}px) scale(${s.scale.toFixed(3)}) rotate(${s.rotation.toFixed(2)}deg)`;
       el.style.opacity = "1"; // avsløres først når den er posisjonert (unngår blink øverst til venstre)
       frame = requestAnimationFrame(tick);
     };
