@@ -49,12 +49,14 @@ uoppløst og ble feilberegnet til 45 g).
 
 ### 4. Visning og fremtidige importer
 
-Oppskriftsvisningen og matlagingsmodusen viser delenheten («2 fedd») i stedet for «2 stk», og
-utelater det villedende «~X g»-hintet (som bygger på hel-vare-vekten) for delenheter. Dette gjelder
-både den synlige «finn frem»-lista og selve mise en place-steget, slik at HÅNDFRI opplesing (TTS,
-som leser stegets tekst) også sier «2 fedd», ikke «2 stk». Standardiserings-prompten er bumpet til
-`recipe-standardization@0.7.0` med instruks om å sette `countedUnit` + eksplisitt gram for delenheter,
-så nye importer ikke gjenskaper overestimatet.
+Oppskriftsvisningen og matlagingsmodusen viser delenheten («2 fedd») i stedet for «2 stk». Dette
+gjelder både den synlige «finn frem»-lista og selve mise en place-steget, slik at HÅNDFRI opplesing
+(TTS, som leser stegets tekst) også sier «2 fedd», ikke «2 stk». «~X g»-hintet på oppskriftssiden
+bruker linjens EGEN kanoniske masse når den er oppgitt (`canonicalGrams`, samme gram skåringen bruker
+– «2 fedd» ≈ 6 g), og faller bare tilbake til standardvekt per hel vare (`gramPerPiece`) for hele
+stykker uten eksplisitt masse. Slik viser hintet aldri lenger hel-vare-vekten for en delenhet.
+Standardiserings-prompten er bumpet til `recipe-standardization@0.7.0` med instruks om å sette
+`countedUnit` + eksplisitt gram for delenheter, så nye importer ikke gjenskaper overestimatet.
 
 ### 5. Provenance-gaten følger samme semantikk
 

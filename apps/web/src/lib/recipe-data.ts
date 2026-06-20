@@ -260,6 +260,12 @@ export interface RecipeIngredientView {
   name: string;
   slug?: string;
   gramPerPiece?: number;
+  /**
+   * Linjens egen kanoniske masse i gram, når den er oppgitt direkte (canonicalUnit «g»). Brukes til
+   * «~X g»-hintet for telte enheter, så det matcher massen skåringen bruker – særlig telte delenheter
+   * («2 fedd» ≈ 6 g), der standardvekt per hel vare (`gramPerPiece`) ville vært feil (ADR 0099).
+   */
+  canonicalGrams?: number;
   category: IngredientCategory;
 }
 
@@ -581,6 +587,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       name: ingredient?.canonicalName ?? line.ingredientId,
       slug: ingredient?.slug,
       gramPerPiece: ingredient?.gramPerPiece,
+      canonicalGrams: line.canonicalUnit === "g" ? line.canonicalQuantity : undefined,
       category: ingredient?.category ?? "annet",
     };
   });

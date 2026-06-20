@@ -29,6 +29,7 @@ import { fmtQty } from "@/lib/format-quantity";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
 import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
+import { recipeLineMassHintGrams } from "@/lib/recipe-line-mass";
 import { lowerFirst } from "@/lib/text";
 
 /* Oppskriftsdetalj med porsjonsskalering, enhetsbytte og «Hvorfor?»-forklaring.
@@ -417,12 +418,11 @@ export function RecipeDetail({
                     // Samme hjelper som avrundingsforholdet bruker, så vist mengde og kortene er i synk.
                     const qty = displayedLineQuantity(line, scale, unit) ?? baseQty * scale;
                     const canCycle = isVol(baseUnit);
-                    // «~X g»-hintet bygger på standardvekt per HEL vare; det gjelder ikke en telt
-                    // delenhet (fedd o.l.), så det utelates da for å unngå et villedende tall (ADR 0099).
-                    const aside =
-                      baseUnit === "stk" && !line.countedUnit && line.gramPerPiece
-                        ? `~${fmtQty(baseQty * scale * line.gramPerPiece)} g`
-                        : null;
+                    // «~X g»-hint for telte enheter: linjens egen kanoniske masse når den finnes
+                    // (samme gram skåringen bruker), ellers hel-vare-vekt KUN for hele stykker – aldri
+                    // for en telt delenhet uten eksplisitt masse (ADR 0099). Se recipeLineMassHintGrams.
+                    const asideGrams = recipeLineMassHintGrams(line, scale);
+                    const aside = asideGrams != null ? `~${fmtQty(asideGrams)} g` : null;
                     return (
                       <div className="em-ingline" key={index}>
                         <span className="em-ingline__q em-mono">{fmtQty(qty)}</span>
