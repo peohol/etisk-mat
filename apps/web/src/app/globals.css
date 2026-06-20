@@ -1952,51 +1952,52 @@ a.em-card:hover {
   }
 }
 
-/* ── Lasteindikator: animert logo i en sirkel (vises ved sidenavigasjon) ──────── */
-.em-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 1000; /* foran alt annet innhold */
+/* ── Pustende logo-figur (delt av lasteindikator, kort-symbol og ballong) ─────── */
+.em-bmark {
   display: grid;
-  place-items: center; /* vertikalt og horisontalt midtstilt på siden */
-  pointer-events: none; /* ren visuell overlay – fanger aldri klikk */
-  --em-loader-size: 180px; /* boks: større enn sirkelen så de pustende ankrene har plass utover */
+  place-items: center;
+  width: var(--em-bmark-size);
+  height: var(--em-bmark-size);
+  color: #fff; /* symbolet (currentColor) er hvitt; --clay overstyrer */
 }
-.em-loader > * {
+.em-bmark--clay {
+  color: var(--em-accent); /* frittstående, leirefarget symbol (uten beholder) */
+}
+.em-bmark > * {
   grid-area: 1 / 1; /* stable frost-laget og leire-sirkelen i samme midtstilte celle */
 }
-.em-loader__frost {
-  width: var(--em-loader-size);
-  height: var(--em-loader-size);
-  /* Frostingen ligger i sitt eget lag UTEN filter-forelder, så backdrop-filter beholder sidens
-     innhold som bakgrunn. (Skyggens halo-filter ligger på et søsken-lag og påvirker ikke dette.)
-     Lett blur så innholdet bak er godt synlig, men akkurat softet. */
+.em-bmark__frost {
+  width: var(--em-bmark-size);
+  height: var(--em-bmark-size);
+  /* Frostingen ligger i sitt eget lag UTEN filter-forelder, så backdrop-filter beholder bakgrunnen.
+     (Skyggens halo-filter ligger på et søsken-lag og påvirker ikke dette.) */
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   clip-path: circle(36%); /* startverdi; scriptet setter den pustende formen per frame */
-  animation: em-loader-in 180ms ease both;
 }
-.em-loader__halo {
+.em-bmark__halo {
   /* Skyggen lages med drop-shadow på denne forelderen (uten clip-path), så den følger sirkelens
      klippede, pustende form i stedet for å bli klippet bort. Litt høyere alfa siden kilden
      (leiren) er 65 % gjennomsiktig. */
   filter: drop-shadow(0 12px 26px rgba(40, 32, 22, 0.32));
 }
-.em-loader__disc {
-  width: var(--em-loader-size);
-  height: var(--em-loader-size);
+.em-bmark__disc {
+  width: var(--em-bmark-size);
+  height: var(--em-bmark-size);
   display: grid;
   place-items: center; /* symbolet midtstilles i sirkelen */
-  color: #fff; /* logosymbolet (currentColor) blir hvitt */
-  background: rgba(176, 103, 62, 0.65); /* leirefargen ved 65 % – tinter den frostede bakgrunnen under */
+  background: rgba(176, 103, 62, 0.65); /* leiren ved 65 % – tinter den frostede bakgrunnen under */
   clip-path: circle(36%); /* startverdi; scriptet setter den pustende formen per frame */
-  /* Inngangs-fade (kun opacity) på sirkelen; skyggen arver den siden den utledes fra sirkelen. */
-  animation: em-loader-in 180ms ease both;
 }
-.em-loader__mark {
+.em-bmark__symbol {
   display: block;
 }
-@keyframes em-loader-in {
+.em-bmark--fade .em-bmark__frost,
+.em-bmark--fade .em-bmark__disc,
+.em-bmark--bare.em-bmark--fade .em-bmark__symbol {
+  animation: em-bmark-fade 180ms ease both;
+}
+@keyframes em-bmark-fade {
   from {
     opacity: 0;
   }
@@ -2005,8 +2006,69 @@ a.em-card:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .em-loader__frost,
-  .em-loader__disc {
+  .em-bmark--fade .em-bmark__frost,
+  .em-bmark--fade .em-bmark__disc,
+  .em-bmark--bare.em-bmark--fade .em-bmark__symbol {
     animation: none;
   }
+}
+
+/* ── Lasteindikator: figuren midtstilt foran alt innhold (vises ved sidenavigasjon) ── */
+.em-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000; /* foran alt annet innhold */
+  display: grid;
+  place-items: center; /* vertikalt og horisontalt midtstilt på siden */
+  pointer-events: none; /* ren visuell overlay – fanger aldri klikk */
+}
+
+/* ── Startside-gate («ballongsiden») ─────────────────────────────────────────── */
+.em-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 2000; /* over alt, inkl. lasteindikatoren */
+  overflow: hidden; /* ballongen kan flyte/skalere utover kantene uten rullefelt */
+  background: var(--em-bg); /* dekker siden – et lite hinder for å se den */
+  display: grid;
+  place-items: center; /* kortet midtstilt */
+}
+.em-gate__balloon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0; /* avsløres av scriptet når den er posisjonert (unngår blink øverst til venstre) */
+  will-change: transform;
+}
+.em-gate__card {
+  position: relative;
+  z-index: 1; /* foran ballongen */
+  width: min(92vw, 420px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 34px 30px 30px;
+  text-align: center;
+  border: 1px solid var(--em-line);
+  border-radius: var(--em-r-xl);
+  background: rgba(255, 255, 255, 0.5); /* hvitt kort, 50 % gjennomsiktig */
+  -webkit-backdrop-filter: blur(2px); /* samme innstilling som den pustende lasteindikatoren */
+  backdrop-filter: blur(2px);
+  box-shadow: 0 22px 60px rgba(40, 32, 22, 0.16);
+  cursor: default; /* ingen synlig antydning om at kortet er klikkbart */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.em-gate__card:focus-visible {
+  outline: 2px solid var(--em-accent);
+  outline-offset: 3px;
+}
+.em-gate__text {
+  margin: 0;
+  max-width: 32ch;
+  font-family: var(--em-font-display);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--em-ink);
 }
