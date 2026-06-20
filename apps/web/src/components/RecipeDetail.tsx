@@ -29,6 +29,7 @@ import { fmtQty } from "@/lib/format-quantity";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
 import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
+import { recipeLineMassHintGrams } from "@/lib/recipe-line-mass";
 import { lowerFirst } from "@/lib/text";
 
 /* Oppskriftsdetalj med porsjonsskalering, enhetsbytte og «Hvorfor?»-forklaring.
@@ -417,17 +418,10 @@ export function RecipeDetail({
                     // Samme hjelper som avrundingsforholdet bruker, så vist mengde og kortene er i synk.
                     const qty = displayedLineQuantity(line, scale, unit) ?? baseQty * scale;
                     const canCycle = isVol(baseUnit);
-                    // «~X g»-hint for telte enheter (stk). Bruk linjens EGEN kanoniske masse når den
-                    // finnes – samme gram skåringen bruker, f.eks. en telt delenhet «2 fedd» ≈ 6 g –
-                    // ellers standardvekt per hel vare (gramPerPiece). Begge skaleres med porsjonene.
-                    const asideGrams =
-                      baseUnit !== "stk"
-                        ? null
-                        : line.canonicalGrams != null
-                          ? line.canonicalGrams * scale
-                          : line.gramPerPiece != null
-                            ? baseQty * scale * line.gramPerPiece
-                            : null;
+                    // «~X g»-hint for telte enheter: linjens egen kanoniske masse når den finnes
+                    // (samme gram skåringen bruker), ellers hel-vare-vekt KUN for hele stykker – aldri
+                    // for en telt delenhet uten eksplisitt masse (ADR 0099). Se recipeLineMassHintGrams.
+                    const asideGrams = recipeLineMassHintGrams(line, scale);
                     const aside = asideGrams != null ? `~${fmtQty(asideGrams)} g` : null;
                     return (
                       <div className="em-ingline" key={index}>
