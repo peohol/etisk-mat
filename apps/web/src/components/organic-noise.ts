@@ -25,7 +25,7 @@ export type LogoParams = {
   widthScale: number;
 };
 
-type ChannelConfig = {
+export type ChannelConfig = {
   /** Standardverdien – sentrum i fordelingen og dermed mest sannsynlig. */
   center: number;
   /** Standardavvik for utslaget (moderat varians). */
@@ -52,7 +52,7 @@ export const CHANNELS: Record<keyof LogoParams, ChannelConfig> = {
 const MAX_DT = 0.05;
 
 /** Box-Muller: standard normalfordelt støy fra en uniform kilde. */
-function makeGaussian(random: () => number): () => number {
+export function makeGaussian(random: () => number): () => number {
   return () => {
     let u = 0;
     let v = 0;
@@ -116,6 +116,18 @@ export function createOrganicMotion(random: () => number = Math.random): (dt: nu
   };
 }
 
+/**
+ * Én enkelt dempet, gaussisk-drevet skalar (samme oscillator-mekanisme som logoparameterne).
+ * Brukes f.eks. til ballongens størrelse, som puster sakte fra veldig liten til veldig stor.
+ */
+export function createScalarMotion(
+  config: ChannelConfig,
+  random: () => number = Math.random,
+): (dt: number) => number {
+  const channel = new OscillatorChannel(config, makeGaussian(random));
+  return (dt: number) => channel.step(Math.min(MAX_DT, Math.max(0, dt)));
+}
+
 // ── Sirkelens bevegelse ──────────────────────────────────────────────────────
 // Sirkelen tegnes som en kubisk bézier-approksimasjon med fire ankerpunkter. Vi legger myk
 // gaussisk støy (samme oscillator-mekanisme og relative variasjon som symbolet) på hvert ankers
@@ -163,4 +175,36 @@ export function createCircleMotion(random: () => number = Math.random): (dt: num
       rot: a.rot.step(step),
     }));
   };
+}
+
+// Kubisk bézier-approksimasjon av en sirkel: kontrollhåndtakets lengde = k · radius.
+const BEZIER_CIRCLE_K = (4 / 3) * (Math.SQRT2 - 1); // ≈ 0,5523
+
+/**
+ * Bygger en lukket sirkel (i px) av fire kubiske bézier-segmenter, med støy på hvert ankers
+ * posisjon og på kontrollhåndtakenes lengde og rotasjon – så sirkelen puster og flyter.
+ */
+export function buildCirclePath(cx: number, cy: number, r: number, noise: CircleAnchorNoise[]): string {
+  const round = (v: number) => v.toFixed(2);
+  const anchors = noise.map((n, i) => {
+    const theta = (i * Math.PI) / 2; // fire ankre: høyre, bunn, venstre, topp
+    const ax = cx + r * Math.cos(theta) + n.dx * r;
+    const ay = cy + r * Math.sin(theta) + n.dy * r;
+    const tangent = theta + Math.PI / 2 + n.rot; // tangentretning + rotasjonsstøy
+    const h = BEZIER_CIRCLE_K * r * n.lenScale;
+    const hx = Math.cos(tangent) * h;
+    const hy = Math.sin(tangent) * h;
+    return { ax, ay, outX: ax + hx, outY: ay + hy, inX: ax - hx, inY: ay - hy };
+  });
+
+  const first = anchors[0];
+  if (!first) return "";
+  let d = `M ${round(first.ax)} ${round(first.ay)}`;
+  for (let i = 0; i < anchors.length; i++) {
+    const cur = anchors[i];
+    const next = anchors[(i + 1) % anchors.length];
+    if (!cur || !next) continue;
+    d += ` C ${round(cur.outX)} ${round(cur.outY)} ${round(next.inX)} ${round(next.inY)} ${round(next.ax)} ${round(next.ay)}`;
+  }
+  return `${d} Z`;
 }

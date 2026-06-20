@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { NavigationLoader } from "@/components/NavigationLoader";
+import { StartGate } from "@/components/StartGate";
 
 export const metadata: Metadata = {
   title: "Etisk mat",
@@ -19,6 +20,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <NavigationLoader />
         </Suspense>
         <AppShell>{children}</AppShell>
+        {/* Startside-gate: ligger sist/øverst og dekker siden til man har passert (trippelklikk). */}
+        <StartGate />
       </body>
     </html>
   );

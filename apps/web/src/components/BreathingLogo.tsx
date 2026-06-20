@@ -1,0 +1,215 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import type { CSSProperties } from "react";
+import { BRAND_MARK_DEFAULTS, buildUModule, uModuleMirror } from "@etisk-mat/ui";
+import { buildCirclePath, createCircleMotion, createOrganicMotion, type LogoParams } from "./organic-noise";
+
+/* Gjenbrukbar, pustende logo-figur drevet av den organiske gaussiske støyen (se `organic-noise.ts`).
+ *
+ * To varianter:
+ *  - `circle` (lasteindikator/ballong): symbolet i en pustende, frostet leiresirkel med skygge.
+ *  - uten `circle` (kortets symbol): bare det morfende symbolet, frittstående.
+ *
+ * Formen morfer (linjetykkelse, lengde, sving) og puster i størrelse (widthScale), mens symbolet
+ * holdes sentrert og fullt synlig via en kvadratisk viewBox rundt dets midtpunkt (getBBox per frame). */
+
+const CIRCLE_RADIUS_RATIO = 0.36; // sirkelens radius som andel av boksen
+const SYMBOL_IN_CIRCLE = 0.42; // symbolets basebredde som andel av sirkeldiameteren
+const SYMBOL_BARE = 0.78; // symbolets basebredde (uten sirkel) som andel av boksen
+
+function symbolBaseSize(size: number, circle: boolean): number {
+  return Math.max(1, circle ? size * CIRCLE_RADIUS_RATIO * 2 * SYMBOL_IN_CIRCLE : size * SYMBOL_BARE);
+}
+
+/** Initialgeometrien (standardverdiene) for én U-modul, tegnet med React. */
+function UModuleElements() {
+  const { paths, rects, circles } = buildUModule({ thickness: BRAND_MARK_DEFAULTS.thickness });
+  return (
+    <>
+      {paths.map((d, i) => (
+        <path key={`p${i}`} d={d} fillRule="evenodd" />
+      ))}
+      {rects.map((r, i) => (
+        <rect key={`r${i}`} x={r.x} y={r.y} width={r.width} height={r.height} />
+      ))}
+      {circles.map((c, i) => (
+        <circle key={`c${i}`} cx={c.cx} cy={c.cy} r={c.r} />
+      ))}
+    </>
+  );
+}
+
+export type BreathingLogoProps = {
+  /** Figurens boksstørrelse i px. */
+  size: number;
+  /** Tegn den pustende, frostede leiresirkelen + skygge rundt symbolet. */
+  circle?: boolean;
+  /** Symbolets farge: hvitt (på leiresirkel) eller leirefarget (frittstående). */
+  tone?: "white" | "clay";
+  /** Mild inngangs-fade (kun opacity). */
+  fadeIn?: boolean;
+  className?: string;
+  style?: CSSProperties;
+};
+
+export function BreathingLogo({
+  size,
+  circle = false,
+  tone = "white",
+  fadeIn = false,
+  className,
+  style,
+}: BreathingLogoProps) {
+  const frostRef = useRef<HTMLDivElement>(null);
+  const discRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const measureRef = useRef<SVGGElement>(null);
+  const mirrorRef = useRef<SVGGElement>(null);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    const measure = measureRef.current;
+    const mirror = mirrorRef.current;
+    if (!svg || !measure || !mirror) return;
+    const frost = frostRef.current;
+    const disc = discRef.current;
+
+    // De to U-modulene har identisk lokal geometri; bare den andre er punktspeilet. Elementene
+    // ligger i dokumentrekkefølge (modul 1, så modul 2), så vi oppdaterer dem parvis.
+    const paths = measure.querySelectorAll("path");
+    const rects = measure.querySelectorAll("rect");
+    const circles = measure.querySelectorAll("circle");
+    const pathHalf = paths.length / 2;
+    const rectHalf = rects.length / 2;
+    const circleHalf = circles.length / 2;
+
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = size * CIRCLE_RADIUS_RATIO;
+    const baseSize = symbolBaseSize(size, circle);
+
+    const apply = (p: LogoParams) => {
+      // Svingdiameteren må være > 2× linjetykkelsen, ellers blir den indre svingen negativ.
+      const turnDiameter = Math.max(p.turnDiameter, p.thickness * 2.05);
+      const params = { thickness: p.thickness, lineLength: p.lineLength, turnDiameter };
+      const geom = buildUModule(params);
+      geom.paths.forEach((d, i) => {
+        paths[i]?.setAttribute("d", d);
+        paths[i + pathHalf]?.setAttribute("d", d);
+      });
+      geom.rects.forEach((r, i) => {
+        for (const node of [rects[i], rects[i + rectHalf]]) {
+          if (!node) continue;
+          node.setAttribute("x", String(r.x));
+          node.setAttribute("y", String(r.y));
+          node.setAttribute("width", String(r.width));
+          node.setAttribute("height", String(r.height));
+        }
+      });
+      geom.circles.forEach((c, i) => {
+        for (const node of [circles[i], circles[i + circleHalf]]) {
+          if (!node) continue;
+          node.setAttribute("cx", String(c.cx));
+          node.setAttribute("cy", String(c.cy));
+          node.setAttribute("r", String(c.r));
+        }
+      });
+      mirror.setAttribute("transform", uModuleMirror(params));
+
+      // Sentrer symbolet i en kvadratisk viewBox rundt dets midtpunkt. Bare viewBox endres per
+      // frame (ingen ny layout). getBBox pakkes inn defensivt så en sjelden feil ikke stopper løkka.
+      let bb: DOMRect | null = null;
+      try {
+        bb = measure.getBBox();
+      } catch {
+        bb = null;
+      }
+      if (bb && bb.width > 0 && bb.height > 0) {
+        const side = Math.max(bb.width, bb.height) * 1.08; // litt luft rundt symbolet
+        const bx = bb.x + bb.width / 2;
+        const by = bb.y + bb.height / 2;
+        svg.setAttribute("viewBox", `${bx - side / 2} ${by - side / 2} ${side} ${side}`);
+      }
+
+      // Overordnet størrelse: symbolet puster inn/ut.
+      const px = (baseSize * p.widthScale).toFixed(2);
+      svg.setAttribute("width", px);
+      svg.setAttribute("height", px);
+    };
+
+    const motion = createOrganicMotion(); // ny tilfeldig strøm hver gang
+    const circleMotion = circle ? createCircleMotion() : null;
+    let frame = 0;
+    let last: number | null = null;
+    const tick = (now: number) => {
+      const dt = last === null ? 1 / 60 : (now - last) / 1000;
+      last = now;
+      apply(motion(dt));
+      if (circleMotion && frost && disc) {
+        // Samme pustende sirkel på begge lagene: frost-laget bak og leire-sirkelen foran.
+        const clip = `path('${buildCirclePath(cx, cy, radius, circleMotion(dt))}')`;
+        frost.style.clipPath = clip;
+        disc.style.clipPath = clip;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [size, circle]);
+
+  const wrapperStyle = { ...style, "--em-bmark-size": `${size}px` } as CSSProperties;
+  const classes = [
+    "em-bmark",
+    circle ? "" : "em-bmark--bare",
+    tone === "clay" ? "em-bmark--clay" : "",
+    fadeIn ? "em-bmark--fade" : "",
+    className ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const initial = Math.round(symbolBaseSize(size, circle));
+  const symbol = (
+    <svg
+      ref={svgRef}
+      className="em-bmark__symbol"
+      width={initial}
+      height={initial}
+      viewBox="-77.3 -289.4 790.9 790.9"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <g ref={measureRef}>
+        <g transform="rotate(-45)">
+          <UModuleElements />
+          <g ref={mirrorRef} transform={uModuleMirror({ thickness: BRAND_MARK_DEFAULTS.thickness })}>
+            <UModuleElements />
+          </g>
+        </g>
+      </g>
+    </svg>
+  );
+
+  if (!circle) {
+    return (
+      <div className={classes} style={wrapperStyle} aria-hidden="true">
+        {symbol}
+      </div>
+    );
+  }
+
+  return (
+    <div className={classes} style={wrapperStyle} aria-hidden="true">
+      {/* Frostingen ligger i sitt eget lag uten filter-forelder (så backdrop-filter virker), mens
+          skyggen ligger på halo-forelderen (så drop-shadow følger den klippede formen). Begge lag
+          deler den samme pustende clip-path-en. */}
+      <div className="em-bmark__frost" ref={frostRef} />
+      <div className="em-bmark__halo">
+        <div className="em-bmark__disc" ref={discRef}>
+          {symbol}
+        </div>
+      </div>
+    </div>
+  );
+}
