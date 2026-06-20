@@ -34,6 +34,7 @@ function line(opts: {
   canonicalUnit: "g" | "ml";
   canonicalQuantity: number;
   displayQuantity?: number;
+  countedUnit?: string;
 }): Record<string, unknown> {
   return {
     ingredientId: opts.id,
@@ -41,6 +42,7 @@ function line(opts: {
     displayUnit: opts.displayUnit,
     canonicalQuantity: opts.canonicalQuantity,
     canonicalUnit: opts.canonicalUnit,
+    ...(opts.countedUnit !== undefined ? { countedUnit: opts.countedUnit } : {}),
     optional: false,
   };
 }
@@ -152,6 +154,25 @@ describe("assessMassProvenanceCoverage", () => {
     const withProv = run(lines, [ing("a")], [ap("recipe", "recipe-1", attr)]);
     expect(withProv.publishable).toBe(true);
     expect(withProv.perLine[0]?.covered).toBe(true);
+  });
+
+  it("telt delenhet (countedUnit) dekkes IKKE av gramPerPiece, bare av eksplisitt canonicalQuantity (ADR 0099)", () => {
+    const lines = [
+      line({ id: "hvitlok", displayUnit: "stk", canonicalUnit: "g", canonicalQuantity: 6, displayQuantity: 2, countedUnit: "fedd" }),
+    ];
+    // gramPerPiece (hele løken, 45 g) er belagt – men gjelder ikke en delenhet, så masselaget bruker
+    // den ikke og gaten godtar den ikke (ellers ville hel-vare-provenance dekket en uvurdert masse).
+    const viaPiece = run(lines, [ing("hvitlok", { gramPerPiece: 45 })], [ap("ingredient", "hvitlok", "gramPerPiece")]);
+    expect(viaPiece.publishable).toBe(false);
+    expect(viaPiece.perLine[0]?.requiredFacts[0]?.covered).toBe(false);
+
+    // Eksplisitt canonicalQuantity-provenance på selve linjen dekker (den massen masselaget faktisk bruker).
+    const viaQty = run(
+      lines,
+      [ing("hvitlok", { gramPerPiece: 45 })],
+      [ap("recipe", "recipe-1", recipeLineCanonicalQuantityAttribute(0))],
+    );
+    expect(viaQty.publishable).toBe(true);
   });
 
   it("stk→ml krever både densityGramPerMl og eksplisitt stk-volum-mengde (vei 3)", () => {

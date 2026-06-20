@@ -38,10 +38,13 @@ export function buildGuidedSteps(input: BuildGuidedStepsInput): RecipeStep[] {
     const name = ingredientsById.get(line.ingredientId)?.canonicalName ?? line.ingredientId;
     const noteText = line.note ? ` (${line.note})` : "";
     const hasQuantity = line.displayQuantity !== undefined && line.displayUnit !== undefined;
+    // Telt delenhet (ADR 0099): vis/les «2 fedd» i stedet for «2 stk» – også i opplesingen, som
+    // leser dette steget sin tekst.
+    const unitLabel = line.countedUnit ?? line.displayUnit;
     return {
       position,
       label: hasQuantity
-        ? `${line.displayQuantity} ${line.displayUnit} ${name}${noteText}`
+        ? `${line.displayQuantity} ${unitLabel} ${name}${noteText}`
         : `${name}${noteText}`,
       ref: {
         recipeIngredientPosition: position,

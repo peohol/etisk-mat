@@ -14,7 +14,10 @@ import type { AttributeProvenance, Ingredient, Recipe } from "@etisk-mat/domain"
  *
  * - kanonisk `g` fra en `g`-visningsmengde → direkte måling, INGEN faktatall.
  * - kanonisk `ml` → `densityGramPerMl` kreves (volum→masse).
- * - `stk`→`g` → enten `gramPerPiece` ELLER en eksplisitt grammasse på linjen (`canonicalQuantity`).
+ * - `stk`→`g` (hele varer) → enten `gramPerPiece` ELLER en eksplisitt grammasse på linjen (`canonicalQuantity`).
+ * - `stk`→`g` for en telt DELENHET (`countedUnit`, f.eks. «fedd», ADR 0099) → KUN den eksplisitte
+ *   grammassen på linjen. `gramPerPiece` gjelder den hele varen og brukes IKKE av masselaget her, så
+ *   gaten godtar den heller ikke (ellers ville hel-vare-provenance dekket en uvurdert delenhet-masse).
  * - `stk`→`ml` → `densityGramPerMl` PLUSS den eksplisitte stk→volum-mengden (`canonicalQuantity`),
  *   siden `stk`-mengden ikke er deterministisk.
  *
@@ -208,21 +211,32 @@ export function assessMassProvenanceCoverage(
         });
       }
     } else if (line.canonicalUnit === "g" && line.displayUnit === "stk") {
-      // stk→g: enten standardvekt per stk (gramPerPiece) eller en eksplisitt grammasse på linjen.
-      requiredFacts.push({
-        description: `stk->g-grammasse for linje ${index}: gramPerPiece eller eksplisitt canonicalQuantity.`,
-        acceptable: [
-          {
-            subjectType: "ingredient",
-            subjectId: ingredient.id,
-            attribute: "gramPerPiece",
-            valuePresent: ingredient.gramPerPiece !== undefined,
-            expectedValue: ingredient.gramPerPiece,
-          },
-          lineQuantitySource,
-        ],
-        covered: false,
-      });
+      if (line.countedUnit !== undefined) {
+        // Telt delenhet (ADR 0099): massen hviler på den eksplisitte grammassen på linjen, IKKE på
+        // ingrediensens standardvekt per HELE stykk. Gaten må derfor kreve provenance for linjens
+        // canonicalQuantity og kan ikke godta `gramPerPiece` (som gjelder den hele varen).
+        requiredFacts.push({
+          description: `stk->g-grammasse for telt delenhet (${line.countedUnit}) på linje ${index}: krever eksplisitt canonicalQuantity (gramPerPiece gjelder den hele varen og brukes ikke).`,
+          acceptable: [lineQuantitySource],
+          covered: false,
+        });
+      } else {
+        // Hele stykker: enten standardvekt per stk (gramPerPiece) eller en eksplisitt grammasse på linjen.
+        requiredFacts.push({
+          description: `stk->g-grammasse for linje ${index}: gramPerPiece eller eksplisitt canonicalQuantity.`,
+          acceptable: [
+            {
+              subjectType: "ingredient",
+              subjectId: ingredient.id,
+              attribute: "gramPerPiece",
+              valuePresent: ingredient.gramPerPiece !== undefined,
+              expectedValue: ingredient.gramPerPiece,
+            },
+            lineQuantitySource,
+          ],
+          covered: false,
+        });
+      }
     }
     // kanonisk `g` fra en `g`-visningsmengde: direkte måling, ingen faktatall.
 

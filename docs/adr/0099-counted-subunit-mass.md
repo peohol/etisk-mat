@@ -50,9 +50,24 @@ uoppløst og ble feilberegnet til 45 g).
 ### 4. Visning og fremtidige importer
 
 Oppskriftsvisningen og matlagingsmodusen viser delenheten («2 fedd») i stedet for «2 stk», og
-utelater det villedende «~X g»-hintet (som bygger på hel-vare-vekten) for delenheter.
-Standardiserings-prompten er bumpet til `recipe-standardization@0.7.0` med instruks om å sette
-`countedUnit` + eksplisitt gram for delenheter, så nye importer ikke gjenskaper overestimatet.
+utelater det villedende «~X g»-hintet (som bygger på hel-vare-vekten) for delenheter. Dette gjelder
+både den synlige «finn frem»-lista og selve mise en place-steget, slik at HÅNDFRI opplesing (TTS,
+som leser stegets tekst) også sier «2 fedd», ikke «2 stk». Standardiserings-prompten er bumpet til
+`recipe-standardization@0.7.0` med instruks om å sette `countedUnit` + eksplisitt gram for delenheter,
+så nye importer ikke gjenskaper overestimatet.
+
+### 5. Provenance-gaten følger samme semantikk
+
+`assessMassProvenanceCoverage` (ADR 0022) avgjør om en oppskrifts masse-faktatall er kildebelagt nok
+til publisering. For en vanlig `stk`→`g`-linje godtas enten `gramPerPiece` ELLER en eksplisitt
+`canonicalQuantity` på linjen. For en telt delenhet bruker masselaget IKKE `gramPerPiece`, så gaten
+godtar den heller ikke: en `countedUnit`-linje krever provenance for sin eksplisitte
+`canonicalQuantity`. Ellers kunne hel-vare-standardvekten (kildebelagt fra Matvaretabellen) «dekke»
+en delenhet-masse skåringen aldri brukte – en falsk positiv. Konsekvens: en delenhet-linje er først
+masse-publiserbar når den eksplisitte gram-mengden er belagt; et eget kildebelagt standardvekt-per-
+delenhet (f.eks. gram per fedd) finnes ikke ennå, så dagens to korpuslinjer hviler på et uvurdert
+estimat (allerede merket «grovt estimert»). Å re-vurdere den lagrede `published`-statusen deres hører
+til oppdateringsagenten (TODO), ikke denne endringen.
 
 ## Konsekvenser
 
