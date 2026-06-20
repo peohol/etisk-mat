@@ -17,7 +17,7 @@ const MAX_DT = 0.05;
 // (ingen øvre grense – vinkelen akkumuleres uten tak). Lett demping gjør at den beholder spinnet
 // som om den hadde dreieimpuls, men ikke akselererer i det uendelige. Logoen har 180°-symmetri,
 // så selv en halv omdreining ser identisk ut – derfor holder en rolig fart.
-const ROT_WIND = 14; // styrke på dreiemomentet (°/s per √s) → typisk ~20 °/s
+const ROT_WIND = 50; // styrke på dreiemomentet (°/s per √s) → typisk ~70 °/s, med kraftige topper
 const ROT_DAMPING = 0.25; // dempning av vinkelhastigheten (lavere enn driften → spinner friere)
 
 /** Sprett én akse mot kantene; trekk mykt mot midten hvis ballongen er større enn vinduet (smal skjerm). */
