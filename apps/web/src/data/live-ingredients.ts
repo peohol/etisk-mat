@@ -14,7 +14,7 @@ import {
   SupabaseIngredientRepository,
   SupabaseSourceSnapshotRepository,
 } from "@etisk-mat/repository";
-import { healthScoreV1 } from "@etisk-mat/scoring";
+import { ingredientHealthScore } from "@etisk-mat/scoring";
 
 /** Næringstall per 100 g for én ingrediens, nøklet på `EvidenceValueUnit` (f.eks. `g_protein`). */
 export type NutritionPer100g = Partial<Record<string, number>>;
@@ -80,8 +80,9 @@ export interface LiveIngredientDetail {
   /** Per-100g `health`-bevis for ingrediensen, i visningsrekkefølge. */
   evidence: NutritionEvidenceDetail[];
   /**
-   * Helseskår (`health@1.1.0`) beregnet server-side fra bevisene over. `null` når ingrediensen
-   * ikke har helsebevis (da vises «ikke vurdert» i stedet for en intetsigende gulv-skår).
+   * Helseskår beregnet server-side fra bevisene over (`health@1.2.0` ved utvidet næringsdata, ellers
+   * `health@1.1.0` – ADR 0100). `null` når ingrediensen ikke har helsebevis (da vises «ikke vurdert»
+   * i stedet for en intetsigende gulv-skår).
    */
   healthScore: Score | null;
 }
@@ -165,9 +166,9 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
         return source ? [fromEvidenceItemRow(row, source)] : [];
       });
       if (items.length > 0) {
-        const computed = healthScoreV1({ ingredient, evidence: items });
-        // Vis kun når formelen faktisk BRUKTE bevis. Bevis i enheter formelen ikke forstår
-        // (f.eks. kun kcal/fett/karbohydrat) gir ellers en misvisende gulv-skår.
+        // health@1.2.0 (nutrient profiling) ved utvidet næringsdata, ellers health@1.1.0 (ADR 0100).
+        const computed = ingredientHealthScore({ ingredient, evidence: items });
+        // Vis kun når formelen faktisk BRUKTE bevis (ellers en misvisende gulv-skår).
         healthScore = computed.explanation.evidenceIds.length > 0 ? computed : null;
       }
     }

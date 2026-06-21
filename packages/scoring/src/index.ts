@@ -39,6 +39,10 @@ export {
 export type { HealthScoreV2Options, HealthV2Profile, HealthV2Subscore, HealthV2Computation } from "./healthV2";
 export { recipeHealthScoreV2 } from "./recipeHealthV2";
 export type { RecipeHealthV2Input, RecipeHealthV2Options } from "./recipeHealthV2";
+
+// Datadrevet valg av ingrediens-helseformel: health@1.2.0 ved utvidet data, ellers health@1.1.0.
+export { ingredientHealthScore, hasExtendedHealthData } from "./ingredientHealth";
+export type { IngredientHealthScoreOptions } from "./ingredientHealth";
 export { environmentScoreV1 } from "./environmentV1";
 export type { EnvironmentScoreV1Options } from "./environmentV1";
 export { welfareScoreV1, isWelfareApplicableCategory, WELFARE_CRITICAL_THRESHOLD } from "./welfareV1";

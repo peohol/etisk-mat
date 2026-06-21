@@ -95,9 +95,10 @@ function run(
   );
 }
 
-describe("recipeScoresV1 (helse/miljø @1.1.0, velferd/etikk @1.0.0)", () => {
-  it("helse: rettens næringsprofil per 100 g mater de godkjente avbildningene", () => {
-    // To linjer à 100 g: fiber 10 og 0 → rettens fiber per 100 g = 5 → næringstetthet 40+25=65.
+describe("recipeScoresV1 (helse @1.2.0, miljø @1.1.0, velferd/etikk @1.0.0)", () => {
+  it("helse: rettens næringsprofil per 100 g mater de godkjente avbildningene (health-recipe@1.2.0)", () => {
+    // To linjer à 100 g: fiber 10 og 0 → rettens fiber per 100 g = 5. Med kun fiberdata har bare
+    // delskår A (gunstig næringstetthet) grunnlag → mapFiberPer100g(5) = 50 (renormalisert til seg selv).
     const result = run(
       [gLine("a", 100), gLine("b", 100)],
       [ing("a"), ing("b")],
@@ -108,8 +109,8 @@ describe("recipeScoresV1 (helse/miljø @1.1.0, velferd/etikk @1.0.0)", () => {
     expect(() => Score.parse(health)).not.toThrow();
     expect(health.subjectType).toBe("recipe");
     expect(health.basis).toBe("per_100g");
-    expect(health.formulaVersion).toBe("health-recipe@1.1.0");
-    expect(health.value).toBeCloseTo(65, 5);
+    expect(health.formulaVersion).toBe("health-recipe@1.2.0");
+    expect(health.value).toBeCloseTo(50, 5);
     expect(health.explanation.caveats.some((c) => c.includes("tilberedte"))).toBe(true);
     expect(health.explanation.caveats.some((c) => c.includes("holder ikke oppskriften tilbake"))).toBe(
       true,
@@ -123,8 +124,8 @@ describe("recipeScoresV1 (helse/miljø @1.1.0, velferd/etikk @1.0.0)", () => {
       [ing("a"), ing("b")],
       [ev("a", "health", "g_fiber", 10)],
     );
-    // 40 + min(10×5, 35) = 75.
-    expect(result.health!.value).toBeCloseTo(75, 5);
+    // mapFiberPer100g(10) = 100 (delskår A alene). Profilen er nær a (ikke fortynnet av b).
+    expect(result.health!.value).toBeCloseTo(100, 5);
   });
 
   it("miljø: massevektet intensitet per kg med konservativt scenario per ingrediens", () => {
@@ -232,7 +233,7 @@ describe("recipeScoresV1 (helse/miljø @1.1.0, velferd/etikk @1.0.0)", () => {
     expect(result.health!.explanation.caveats.some((c) => c.includes("Ufullstendig masse"))).toBe(
       true,
     );
-    // Verdien er fortsatt den dekkede profilens (75), ikke fortynnet.
-    expect(result.health!.value).toBeCloseTo(75, 5);
+    // Verdien er fortsatt den dekkede profilens (mapFiberPer100g(10) = 100), ikke fortynnet.
+    expect(result.health!.value).toBeCloseTo(100, 5);
   });
 });

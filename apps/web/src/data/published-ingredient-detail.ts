@@ -5,7 +5,7 @@
 
 import type { EvidenceItem, Ingredient, Score } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { healthScoreV1 } from "@etisk-mat/scoring";
+import { ingredientHealthScore } from "@etisk-mat/scoring";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
 
 /** `health`-bevis (per 100 g) per ingrediens-id fra korpuset, for næringstabell + helseskår. */
@@ -38,7 +38,11 @@ function orderIndex(unit: string): number {
 export interface PublishedIngredientNutrition {
   /** Per-100g næringsverdier med kilde-påstand og confidence, i visningsrekkefølge. */
   evidence: NutritionEvidenceDetail[];
-  /** Helseskår (`health@1.1.0`) fra de samme bevisene, eller `null` når formelen ikke brukte bevis. */
+  /**
+   * Helseskår fra de samme bevisene, eller `null` når formelen ikke brukte bevis. Bruker
+   * `health@1.2.0` (nutrient profiling) når ingrediensen har utvidet næringsdata, ellers `health@1.1.0`
+   * som fallback (ADR 0100). `formulaVersion` på skåren sier hvilken som ble brukt.
+   */
   healthScore: Score | null;
 }
 
@@ -61,7 +65,7 @@ export function publishedIngredientNutrition(ingredient: Ingredient): PublishedI
 
   let healthScore: Score | null = null;
   if (all.length > 0) {
-    const computed = healthScoreV1({ ingredient, evidence: all });
+    const computed = ingredientHealthScore({ ingredient, evidence: all });
     // Vis kun når formelen faktisk BRUKTE bevis (ellers en misvisende gulv-skår).
     healthScore = computed.explanation.evidenceIds.length > 0 ? computed : null;
   }

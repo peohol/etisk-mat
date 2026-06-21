@@ -1,14 +1,9 @@
 import { Score, type EvidenceItem, type Ingredient, type Recipe, type ScoreFactor } from "@etisk-mat/domain";
 import { FORMULA_VERSIONS } from "./versions";
 import { resolveRecipeMassLines } from "./mass";
-import {
-  HEALTH_INSCOPE_WEIGHT_TOTAL,
-  HEALTH_NOT_YET_SCORED,
-  HEALTH_SUBSCORE_WEIGHTS,
-  NOT_YET_SCORED_CAVEAT,
-  mapBurdenPer100g,
-  mapNutrientDensityPer100g,
-} from "./healthV1";
+import { recipeHealthScoreV2 } from "./recipeHealthV2";
+// Brukes fortsatt av miljø-delskåren (felles forbeholdstekst for ikke-vurderte delskårer).
+import { NOT_YET_SCORED_CAVEAT } from "./healthV1";
 import {
   ENVIRONMENT_INSCOPE_WEIGHT_TOTAL,
   ENVIRONMENT_NOT_YET_SCORED,
@@ -28,8 +23,8 @@ import { welfareScoreV1 } from "./welfareV1";
  * Oppskriftsskårer versjon 1.0.0 (`*-recipe@1.0.0`) – GODKJENT metodikk (forslag 05, ADR 0037).
  *
  * Dimensjonsspesifikk aggregering fra UNDERLIGGENDE data (aldri naivt snitt av ingrediensskårer):
- *  - Helse: summer næringsstoffene over alle masse-løste linjer → rettens næringsprofil per 100 g →
- *    samme delskår-avbildninger som `health@1.0.0`.
+ *  - Helse: rettens næringsprofil per 100 g beregnes nå med den utvidede nutrient-profiling-modellen
+ *    `health-recipe@1.2.0` (ADR 0100, `recipeHealthScoreV2`). Den re-baser også etikk-skåren under.
  *  - Miljø: massevektet intensitet per kg (Σ intensitet × masse / Σ masse) per indikator →
  *    samme avbildninger som `environment@1.0.0`. Konservativt scenario per ingrediens.
  *  - Dyrevelferd: massevektet `welfare@1.0.0` over de ANIMALSKE ingrediensene (intensiv størrelse);
@@ -44,12 +39,6 @@ import { welfareScoreV1 } from "./welfareV1";
 
 const SCORE_FLOOR = 1;
 const SCORE_CEIL = 100;
-
-/** Vedtatt valg 2 (forslag 05): rå råvarer + standard tilberedningsforbehold. */
-const COOKING_CAVEAT =
-  "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de " +
-  "uprosesserte råvarene – blant annet pga. vanntap/fettopptak, proteinendringer og stoffer som kan " +
-  "dannes ved steking/grilling.";
 
 /** Vedtatt valg 4 (forslag 05): manglende data holder aldri retten tilbake. */
 const MISSING_DATA_CAVEAT =
@@ -107,17 +96,6 @@ interface ResolvedLine {
   massGrams: number;
 }
 
-/** Per-100g-tall for én enhet på én ingrediens: første treff vinner (som `health@1.0.0`). */
-function nutrientPer100g(line: ResolvedLine, unit: string): { value: number; evidenceId: string; confidence: number } | undefined {
-  for (const ev of line.evidence) {
-    if (ev.subjectType !== "ingredient" || ev.subjectId !== line.ingredient.id) continue;
-    if (ev.dimension !== "health" || ev.valueBasis !== "per_100g") continue;
-    if (ev.valueUnit !== unit || ev.value === undefined) continue;
-    return { value: Math.max(0, ev.value), evidenceId: ev.id, confidence: ev.confidence };
-  }
-  return undefined;
-}
-
 /** Konservativ (verste) miljøintensitet per kg for én enhet på én ingrediens. */
 function environmentPerKg(line: ResolvedLine, unit: string): { value: number; evidenceIds: string[]; confidences: number[]; agreement: number } | undefined {
   const perKg: { value: number; evidenceId: string; confidence: number }[] = [];
@@ -170,7 +148,10 @@ export function recipeScoresV1(
     );
   }
 
-  const health = totalMass > 0 ? recipeHealth(recipe, lines, totalMass, massCoverage, massCaveats, computedAt) : null;
+  // Helse: rettens helseskår beregnes nå med den utvidede nutrient-profiling-modellen
+  // `health-recipe@1.2.0` (ADR 0100), fra de samme massevektede underliggende næringsdataene. Den
+  // re-baser også etikk-skåren under (etikk komponerer rettens helse/miljø/velferd).
+  const health = recipeHealthScoreV2({ recipe, ingredientsById, evidenceByIngredientId }, { computedAt });
   const environment = totalMass > 0 ? recipeEnvironment(recipe, lines, totalMass, massCaveats, computedAt) : null;
   const welfare = recipeWelfare(recipe, lines, massCoverage, massCaveats, computedAt);
 
@@ -192,122 +173,6 @@ export function recipeScoresV1(
   }
 
   return { health, environment, welfare, ethics, ethicsUnavailableReason, ethicsVetoes: vetoes, massCoverage };
-}
-
-function recipeHealth(
-  recipe: Recipe,
-  lines: ResolvedLine[],
-  totalMass: number,
-  massCoverage: number,
-  massCaveats: string[],
-  computedAt: string,
-): Score | null {
-  // Rettens per-100g-profil: Σ (mass/100 × per100g) / totalMass × 100. Per enhet teller bare
-  // linjer med bevis; dekning per enhet = bevislagt masse / total masse (ingen antatt null).
-  const UNITS = ["g_fiber", "g_protein", "g_salt", "g_sugar", "g_saturated_fat"] as const;
-  const profile = new Map<string, { per100g: number; coveredMass: number; evidenceIds: string[]; confidences: number[] }>();
-  for (const unit of UNITS) {
-    let totalGrams = 0;
-    let coveredMass = 0;
-    const evidenceIds: string[] = [];
-    const confidences: number[] = [];
-    for (const line of lines) {
-      const hit = nutrientPer100g(line, unit);
-      if (!hit) continue;
-      totalGrams += (line.massGrams / 100) * hit.value;
-      coveredMass += line.massGrams;
-      evidenceIds.push(hit.evidenceId);
-      confidences.push(hit.confidence);
-    }
-    if (coveredMass > 0) {
-      // Profilen normaliseres mot DEKKET masse (ikke total), så udekkede linjer ikke fortynner
-      // verdien som om de var nullbidrag uten kilde.
-      profile.set(unit, { per100g: (totalGrams / coveredMass) * 100, coveredMass, evidenceIds, confidences });
-    }
-  }
-  if (profile.size === 0) return null;
-
-  const factors: ScoreFactor[] = [];
-  const usedEvidenceIds: string[] = [];
-  const allConfidences: number[] = [];
-  const caveats = [
-    COOKING_CAVEAT,
-    MISSING_DATA_CAVEAT,
-    ...massCaveats,
-  ];
-
-  const density = mapNutrientDensityPer100g(profile.get("g_fiber")?.per100g, profile.get("g_protein")?.per100g);
-  const salt = profile.get("g_salt");
-  const sugar = profile.get("g_sugar");
-  const satfat = profile.get("g_saturated_fat");
-  const burden = salt && sugar && satfat ? mapBurdenPer100g(salt.per100g, sugar.per100g, satfat.per100g) : null;
-
-  // Den aktive formelen består kun av de databærende delskårene (ADR 0096).
-  const subscores: { key: keyof typeof HEALTH_SUBSCORE_WEIGHTS; label: string; mapped: { value: number; note: string } | null; units: readonly string[]; reason: string }[] = [
-    { key: "nutrientDensity", label: "Næringstetthet", mapped: density, units: ["g_fiber", "g_protein"], reason: "Mangler fiber/protein for retten." },
-    { key: "burden", label: "Uheldig belastning", mapped: burden, units: ["g_salt", "g_sugar", "g_saturated_fat"], reason: "Krever alle negative næringsstoffene for retten." },
-  ];
-
-  let availableWeight = 0;
-  for (const sub of subscores) if (sub.mapped) availableWeight += HEALTH_SUBSCORE_WEIGHTS[sub.key];
-  let weightedSum = 0;
-  // Massedekning per delskår: snitt av enhetenes (dekket masse / total masse).
-  const unitMassCoverages: number[] = [];
-  for (const sub of subscores) {
-    const weight = HEALTH_SUBSCORE_WEIGHTS[sub.key];
-    if (!sub.mapped) {
-      caveats.push(`${sub.label}: ${sub.reason}`);
-      factors.push({ label: sub.label, contribution: 0, weight: weight / HEALTH_INSCOPE_WEIGHT_TOTAL, evidenceIds: [], note: `Ikke tilgjengelig: ${sub.reason}` });
-      continue;
-    }
-    const share = weight / availableWeight;
-    const contribution = share * sub.mapped.value;
-    weightedSum += contribution;
-    const evidenceIds = sub.units.flatMap((u) => profile.get(u)?.evidenceIds ?? []);
-    const confidences = sub.units.flatMap((u) => profile.get(u)?.confidences ?? []);
-    usedEvidenceIds.push(...evidenceIds);
-    allConfidences.push(...confidences);
-    for (const u of sub.units) {
-      const entry = profile.get(u);
-      if (entry) unitMassCoverages.push(totalMass > 0 ? entry.coveredMass / totalMass : 0);
-    }
-    factors.push({
-      label: sub.label,
-      contribution,
-      value: sub.mapped.value,
-      weight: weight / HEALTH_INSCOPE_WEIGHT_TOTAL,
-      evidenceIds,
-      note: `Delskår ${sub.mapped.value.toFixed(1)}/100 (rettens profil per 100 g: ${sub.mapped.note}); re-normalisert andel ${(share * 100).toFixed(0)} %`,
-    });
-  }
-
-  const value = clamp(weightedSum, SCORE_FLOOR, SCORE_CEIL);
-  // Dekning måles mot de databærende delskårene (ADR 0096), ikke 100.
-  const coverage = availableWeight / HEALTH_INSCOPE_WEIGHT_TOTAL;
-  const confidence = clamp(coverage * avg(allConfidences) * avg(unitMassCoverages) * (massCoverage > 0 ? massCoverage : 0), 0, 1);
-  if (coverage < 1) caveats.push("Vi har data for bare deler av dette, så vurderingen er ufullstendig.");
-  caveats.push(NOT_YET_SCORED_CAVEAT(HEALTH_NOT_YET_SCORED));
-  const isExampleData = recipe.isExampleData || lines.some((line) => line.ingredient.isExampleData);
-  if (isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");
-
-  return Score.parse({
-    subjectType: "recipe",
-    subjectId: recipe.id,
-    dimension: "health",
-    basis: "per_100g",
-    value,
-    confidence,
-    formulaVersion: FORMULA_VERSIONS.healthRecipeV1,
-    dataVersion: "health-recipe-profile@1.1.0",
-    computedAt,
-    explanation: {
-      summary: `Rettens helseskår (health-recipe@1.1.0) fra næringsprofil per 100 g (${availableWeight} av ${HEALTH_INSCOPE_WEIGHT_TOTAL} vektpoeng dekket).`,
-      factors,
-      evidenceIds: usedEvidenceIds,
-      caveats,
-    },
-    isExampleData,
-  });
 }
 
 function recipeEnvironment(
