@@ -49,6 +49,12 @@ export type BreathingLogoProps = {
   tone?: "white" | "clay";
   /** Mild inngangs-fade (kun opacity). */
   fadeIn?: boolean;
+  /**
+   * Solid (ugjennomsiktig) sirkel UTEN frost/backdrop-blur, og uten det ekstra frost-laget («tvillingen»
+   * som kun finnes for å gi backdrop-blur). Kun relevant med `circle`. Lasteindikatoren bruker den
+   * frostede varianten (default); ballongen på ballongsiden er solid.
+   */
+  solid?: boolean;
   className?: string;
   style?: CSSProperties;
 };
@@ -58,6 +64,7 @@ export function BreathingLogo({
   circle = false,
   tone = "white",
   fadeIn = false,
+  solid = false,
   className,
   style,
 }: BreathingLogoProps) {
@@ -146,10 +153,11 @@ export function BreathingLogo({
       const dt = last === null ? 1 / 60 : (now - last) / 1000;
       last = now;
       apply(motion(dt));
-      if (circleMotion && frost && disc) {
-        // Samme pustende sirkel på begge lagene: frost-laget bak og leire-sirkelen foran.
+      if (circleMotion && disc) {
+        // Samme pustende sirkel på lagene: leire-sirkelen foran (alltid), og frost-laget bak når
+        // det finnes (den solide ballongen har ikke noe frost-lag).
         const clip = `path('${buildCirclePath(cx, cy, radius, circleMotion(dt))}')`;
-        frost.style.clipPath = clip;
+        if (frost) frost.style.clipPath = clip;
         disc.style.clipPath = clip;
       }
       frame = requestAnimationFrame(tick);
@@ -163,6 +171,7 @@ export function BreathingLogo({
     "em-bmark",
     circle ? "" : "em-bmark--bare",
     tone === "clay" ? "em-bmark--clay" : "",
+    solid ? "em-bmark--solid" : "",
     fadeIn ? "em-bmark--fade" : "",
     className ?? "",
   ]
@@ -203,8 +212,9 @@ export function BreathingLogo({
     <div className={classes} style={wrapperStyle} aria-hidden="true">
       {/* Frostingen ligger i sitt eget lag uten filter-forelder (så backdrop-filter virker), mens
           skyggen ligger på halo-forelderen (så drop-shadow følger den klippede formen). Begge lag
-          deler den samme pustende clip-path-en. */}
-      <div className="em-bmark__frost" ref={frostRef} />
+          deler den samme pustende clip-path-en. Den solide varianten dropper frost-laget helt
+          (ingen backdrop-blur, ingen «tvilling») – disken er da ugjennomsiktig. */}
+      {!solid && <div className="em-bmark__frost" ref={frostRef} />}
       <div className="em-bmark__halo">
         <div className="em-bmark__disc" ref={discRef}>
           {symbol}

@@ -127,7 +127,7 @@ export function StartGate() {
   return (
     <div className="em-gate" ref={gateRef}>
       <div className="em-gate__balloon" ref={balloonRef} aria-hidden="true">
-        <BreathingLogo circle tone="white" size={BALLOON_SIZE} />
+        <BreathingLogo circle solid tone="white" size={BALLOON_SIZE} />
       </div>
       <div
         className="em-gate__card"
