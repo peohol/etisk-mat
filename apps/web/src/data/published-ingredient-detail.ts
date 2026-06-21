@@ -17,7 +17,7 @@ for (const item of matvaretabellenImport.evidence as EvidenceItem[]) {
   healthEvidenceByIngredientId.set(item.subjectId, list);
 }
 
-/** Visningsrekkefølge for næringsstoffene (energi først, så makroer) – speiler live-detaljsiden. */
+/** Visningsrekkefølge: energi → makroer → mikronæring. Speiler live-detaljsiden (ADR 0100). */
 const EVIDENCE_UNIT_ORDER = [
   "kcal",
   "kJ",
@@ -25,10 +25,35 @@ const EVIDENCE_UNIT_ORDER = [
   "g_fat",
   "g_saturated_fat",
   "g_carbohydrate",
-  "g_sugar",
+  "g_total_sugar",
+  "g_added_sugar",
   "g_fiber",
   "g_salt",
+  "mg_iron",
+  "mg_zinc",
+  "mg_calcium",
+  "mg_magnesium",
+  "mg_potassium",
+  "µg_folate",
+  "µg_b12",
+  "µg_vitamin_d",
+  "mg_vitamin_c",
+  "mg_vitamin_e",
+  "µg_vitamin_a_rae",
+  "µg_iodine",
+  "µg_selenium",
+  // Legacy: vises bare når g_total_sugar mangler (ellers filtrert bort i visningen).
+  "g_sugar",
 ];
+
+/**
+ * Fjerner det redundante legacy-sukkeret fra visningen: `g_total_sugar` og `g_sugar` bærer samme
+ * verdi (ADR 0100), så når totalt sukker finnes, dropper vi legacy-raden for å unngå duplikat.
+ */
+function dropRedundantLegacySugar<T extends { valueUnit: string }>(rows: T[]): T[] {
+  const hasTotal = rows.some((r) => r.valueUnit === "g_total_sugar");
+  return hasTotal ? rows.filter((r) => r.valueUnit !== "g_sugar") : rows;
+}
 
 function orderIndex(unit: string): number {
   const index = EVIDENCE_UNIT_ORDER.indexOf(unit);
@@ -52,16 +77,17 @@ export interface PublishedIngredientNutrition {
  */
 export function publishedIngredientNutrition(ingredient: Ingredient): PublishedIngredientNutrition {
   const all = healthEvidenceByIngredientId.get(ingredient.id) ?? [];
-  const evidence: NutritionEvidenceDetail[] = all
-    .filter((item) => item.value !== undefined && item.valueUnit !== undefined && item.valueBasis === "per_100g")
-    .map((item) => ({
-      valueUnit: item.valueUnit as string,
-      value: item.value as number,
-      claim: item.claim,
-      confidence: item.confidence,
-      notes: item.notes ?? null,
-    }))
-    .sort((a, b) => orderIndex(a.valueUnit) - orderIndex(b.valueUnit));
+  const evidence: NutritionEvidenceDetail[] = dropRedundantLegacySugar(
+    all
+      .filter((item) => item.value !== undefined && item.valueUnit !== undefined && item.valueBasis === "per_100g")
+      .map((item) => ({
+        valueUnit: item.valueUnit as string,
+        value: item.value as number,
+        claim: item.claim,
+        confidence: item.confidence,
+        notes: item.notes ?? null,
+      })),
+  ).sort((a, b) => orderIndex(a.valueUnit) - orderIndex(b.valueUnit));
 
   let healthScore: Score | null = null;
   if (all.length > 0) {

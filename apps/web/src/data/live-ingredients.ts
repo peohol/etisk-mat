@@ -93,7 +93,7 @@ export type LiveIngredientDetailResult =
   | { status: "not_found" }
   | { status: "ok"; detail: LiveIngredientDetail };
 
-/** Visningsrekkefølge for næringsstoffene på detaljsiden (energi først, så makroer). */
+/** Visningsrekkefølge på detaljsiden: energi → makroer → mikronæring (ADR 0100). */
 const EVIDENCE_UNIT_ORDER = [
   "kcal",
   "kJ",
@@ -101,10 +101,32 @@ const EVIDENCE_UNIT_ORDER = [
   "g_fat",
   "g_saturated_fat",
   "g_carbohydrate",
-  "g_sugar",
+  "g_total_sugar",
+  "g_added_sugar",
   "g_fiber",
   "g_salt",
+  "mg_iron",
+  "mg_zinc",
+  "mg_calcium",
+  "mg_magnesium",
+  "mg_potassium",
+  "µg_folate",
+  "µg_b12",
+  "µg_vitamin_d",
+  "mg_vitamin_c",
+  "mg_vitamin_e",
+  "µg_vitamin_a_rae",
+  "µg_iodine",
+  "µg_selenium",
+  // Legacy: vises bare når g_total_sugar mangler.
+  "g_sugar",
 ];
+
+/** Dropp redundant legacy `g_sugar` når `g_total_sugar` finnes (samme verdi, ADR 0100). */
+function dropRedundantLegacySugar<T extends { valueUnit: string }>(rows: T[]): T[] {
+  const hasTotal = rows.some((r) => r.valueUnit === "g_total_sugar");
+  return hasTotal ? rows.filter((r) => r.valueUnit !== "g_sugar") : rows;
+}
 
 /**
  * Leser én ingrediens (på slug) med alle dens per-100g `health`-bevis, inkludert kilde-påstand og
@@ -129,24 +151,25 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
     }
 
     const rows = await createSupabaseEvidenceItemStore(client).selectAll();
-    const evidence: NutritionEvidenceDetail[] = rows
-      .filter(
-        (row) =>
-          row.subject_type === "ingredient" &&
-          row.subject_id === ingredient.id &&
-          row.dimension === "health" &&
-          row.value_basis === "per_100g" &&
-          row.value_unit !== null &&
-          row.value !== null,
-      )
-      .map((row) => ({
-        valueUnit: row.value_unit as string,
-        value: row.value as number,
-        claim: row.claim,
-        confidence: row.confidence,
-        notes: row.notes,
-      }))
-      .sort((a, b) => orderIndex(a.valueUnit) - orderIndex(b.valueUnit));
+    const evidence: NutritionEvidenceDetail[] = dropRedundantLegacySugar(
+      rows
+        .filter(
+          (row) =>
+            row.subject_type === "ingredient" &&
+            row.subject_id === ingredient.id &&
+            row.dimension === "health" &&
+            row.value_basis === "per_100g" &&
+            row.value_unit !== null &&
+            row.value !== null,
+        )
+        .map((row) => ({
+          valueUnit: row.value_unit as string,
+          value: row.value as number,
+          claim: row.claim,
+          confidence: row.confidence,
+          notes: row.notes,
+        })),
+    ).sort((a, b) => orderIndex(a.valueUnit) - orderIndex(b.valueUnit));
 
     // Helseskår fra de samme bevisene: map rader -> validerte EvidenceItem (krever kilde-snapshot)
     // og kjør den godkjente formelen. Kun når det finnes helsebevis; ellers null («ikke vurdert»).

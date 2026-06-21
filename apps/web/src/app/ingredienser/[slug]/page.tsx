@@ -36,13 +36,32 @@ const UNIT_LABELS_NB: Record<string, string> = {
   g_fat: "Fett",
   g_saturated_fat: "Mettet fett",
   g_carbohydrate: "Karbohydrat",
+  g_total_sugar: "Sukkerarter (totalt)",
   g_sugar: "Sukkerarter",
+  g_added_sugar: "Tilsatt sukker",
   g_fiber: "Kostfiber",
   g_salt: "Salt",
+  // Mikronæringsstoffer (ADR 0100).
+  mg_iron: "Jern",
+  mg_zinc: "Sink",
+  mg_calcium: "Kalsium",
+  mg_magnesium: "Magnesium",
+  mg_potassium: "Kalium",
+  µg_folate: "Folat",
+  µg_b12: "Vitamin B12",
+  µg_vitamin_d: "Vitamin D",
+  mg_vitamin_c: "Vitamin C",
+  mg_vitamin_e: "Vitamin E",
+  µg_vitamin_a_rae: "Vitamin A (RAE)",
+  µg_iodine: "Jod",
+  µg_selenium: "Selen",
 };
 
 function formatValue(unit: string, value: number): string {
   if (unit === "kcal" || unit === "kJ") return `${Math.round(value)} ${unit}`;
+  // Mikronæring oppgis i mg/µg (ofte små verdier); makroer i gram.
+  if (unit.startsWith("mg_")) return `${Number(value.toFixed(2)).toLocaleString("nb-NO")} mg`;
+  if (unit.startsWith("µg_")) return `${Number(value.toFixed(1)).toLocaleString("nb-NO")} µg`;
   return `${Number(value.toFixed(1)).toLocaleString("nb-NO")} g`;
 }
 
