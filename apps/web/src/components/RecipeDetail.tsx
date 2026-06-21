@@ -60,6 +60,9 @@ function displayedLineQuantity(
 /** Formaterer en (skalert) næringsmengde til visningstekst med norsk desimaltegn. */
 function fmtNutritionValue(unit: NutritionAmountRow["unit"], amount: number): string {
   if (unit === "kcal") return `${Math.round(amount)} kcal`;
+  // Mikronæring oppgis i mg/µg (ofte små verdier); makroer i gram.
+  if (unit === "mg") return `${Number(amount.toFixed(2)).toLocaleString("nb-NO")} mg`;
+  if (unit === "µg") return `${Number(amount.toFixed(1)).toLocaleString("nb-NO")} µg`;
   return `${Number(amount.toFixed(1)).toLocaleString("nb-NO")} g`;
 }
 
@@ -159,12 +162,16 @@ export function RecipeDetail({
   // Når brukeren har oppgitt et kcal-mål, kan avrundingen av mengdene gi et lite avvik mellom ønsket
   // og faktisk kcal per porsjon. Da markerer vi energiraden med en asterisk og forklarer i en fotnote.
   const showKcalRoundingNote = targetKcal != null && baseKcal != null;
+  // Mikronæring som bare er dekket av noen av ingrediensene er en delsum; vi merker raden med † og
+  // forklarer i en fotnote (dekningsmerket gjelder bare makroene, så undertallet vises ikke der).
+  const hasPartialNutritionRow = recipe.nutritionRows?.some((row) => row.partial) ?? false;
   const scaledNutritionRows: NutritionRow[] | null = recipe.nutritionRows
     ? recipe.nutritionRows.map((row) => {
         const formatted = fmtNutritionValue(row.unit, perServingFromContributions((c) => c.nutrients[row.sourceUnit]));
+        const withKcalNote = showKcalRoundingNote && row.sourceUnit === "kcal" ? `${formatted} *` : formatted;
         return {
           label: row.label,
-          value: showKcalRoundingNote && row.sourceUnit === "kcal" ? `${formatted} *` : formatted,
+          value: row.partial ? `${withKcalNote} †` : withKcalNote,
           indent: row.indent,
         };
       })
@@ -553,6 +560,12 @@ export function RecipeDetail({
               <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
                 * Ingrediensmengdene rundes av til pene tall, og det kan derfor oppstå små avvik mellom
                 hvor mange kcal du ba om og hvor mange kcal du faktisk får av en porsjon.
+              </p>
+            ) : null}
+            {scaledNutritionRows && hasPartialNutritionRow ? (
+              <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+                † Delsum: bare noen av ingrediensene har data for dette næringsstoffet, så det reelle
+                tallet er trolig høyere.
               </p>
             ) : null}
           </Section>

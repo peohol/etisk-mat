@@ -106,6 +106,8 @@ export type {
   NutrientUnit,
   EnergyPerServing,
   EnergyUnit,
+  MicronutrientPerServing,
+  MicronutrientUnit,
 } from "./recipeNutrients";
 
 // Faktabaserte per-porsjon-miljømengder (ingen Score, ingen normalisering). Speiler recipeNutrients.

@@ -2,6 +2,7 @@ import type { EvidenceItem, Ingredient, IngredientCategory, Recipe, Score, Sourc
 import {
   ENERGY_UNITS,
   ENVIRONMENT_UNITS,
+  MICRONUTRIENT_UNITS,
   NUTRIENT_UNITS,
   estimateRecipeEnvironmentPerServing,
   estimateRecipeNutrientsPerServing,
@@ -15,6 +16,7 @@ import {
 import type {
   EnergyUnit,
   EnvironmentUnit,
+  MicronutrientUnit,
   NutrientUnit,
   RecipeEnvironmentPerServing,
   RecipeNutrientsPerServing,
@@ -85,11 +87,17 @@ export interface NutritionAmountRow {
   label: string;
   /** Per-porsjon-mengde ved oppskriftens egen energi (uskalert). */
   amountPerServing: number;
-  /** Enhet/formatering: energi (kcal) eller masse (gram). */
-  unit: "kcal" | "g";
+  /** Enhet/formatering: energi (kcal), masse (gram) eller mikronæring (mg/µg). */
+  unit: "kcal" | "g" | "mg" | "µg";
   /** Kildenøkkelen radens verdi summeres fra (for å koble til per-linje-bidrag ved avrunding). */
-  sourceUnit: NutrientUnit | EnergyUnit;
+  sourceUnit: NutrientUnit | EnergyUnit | MicronutrientUnit;
   indent?: boolean;
+  /**
+   * True når radens tall er en DELSUM (ikke alle masse-løste linjer hadde bevis for stoffet). Brukes
+   * for mikronæring, som bevisst ikke påvirker `nutritionComplete`/dekningsmerket – så undertall må
+   * merkes på selve raden i stedet.
+   */
+  partial?: boolean;
 }
 
 /** Én faktabasert miljørad med RÅ per-porsjon-mengde (skaleres/formateres på klienten). */
@@ -109,6 +117,26 @@ const NUTRIENT_ROW_ORDER: { unit: NutrientUnit; label: string; indent?: boolean 
   { unit: "g_sugar", label: "Sukkerarter", indent: true },
   { unit: "g_fiber", label: "Kostfiber" },
   { unit: "g_salt", label: "Salt" },
+];
+
+/**
+ * Rekkefølge + norske etiketter for mikronæringsradene (mg/µg, ADR 0100). Speiler etikettene på
+ * ingrediensdetaljsiden. Vises etter makroene, og bare for stoff oppskriften faktisk har bevis for.
+ */
+const MICRONUTRIENT_ROW_ORDER: { unit: MicronutrientUnit; label: string }[] = [
+  { unit: "mg_iron", label: "Jern" },
+  { unit: "mg_zinc", label: "Sink" },
+  { unit: "mg_calcium", label: "Kalsium" },
+  { unit: "mg_magnesium", label: "Magnesium" },
+  { unit: "mg_potassium", label: "Kalium" },
+  { unit: "µg_folate", label: "Folat" },
+  { unit: "µg_b12", label: "Vitamin B12" },
+  { unit: "µg_vitamin_d", label: "Vitamin D" },
+  { unit: "mg_vitamin_c", label: "Vitamin C" },
+  { unit: "mg_vitamin_e", label: "Vitamin E" },
+  { unit: "µg_vitamin_a_rae", label: "Vitamin A (RAE)" },
+  { unit: "µg_iodine", label: "Jod" },
+  { unit: "µg_selenium", label: "Selen" },
 ];
 
 /** Bygde rader + om de VISTE radene er fullstendige (alle masse-løste linjer dekket, all masse løst). */
@@ -148,6 +176,19 @@ function buildNutritionRows(nutrients: RecipeNutrientsPerServing): BuiltRows<Nut
     });
     if (!entry.complete) displayedComplete = false;
   }
+  // Mikronæring (mg/µg) etter makroene. Supplerende: tas med når bevis finnes, men fravær/delsum
+  // påvirker ikke `displayedComplete` (mikronæring er sparsomt dekket per ingrediens, ADR 0100).
+  for (const def of MICRONUTRIENT_ROW_ORDER) {
+    const entry = nutrients.micronutrientsPerServing[def.unit];
+    if (!entry) continue;
+    rows.push({
+      label: def.label,
+      amountPerServing: entry.amountPerServing,
+      unit: entry.physicalUnit,
+      sourceUnit: def.unit,
+      partial: !entry.complete,
+    });
+  }
   if (rows.length === 0) return null;
   return { rows, complete: nutrients.unresolvedMassLines.length === 0 && displayedComplete };
 }
@@ -186,8 +227,8 @@ export interface IngredientContribution {
   name: string;
   /** Linjens kanoniske masse (gram) ved oppskriftens base (for visning i prisoppdelingen). */
   grams?: number;
-  /** Base-bidrag per nærings-/energienhet (gram, hele oppskriften). */
-  nutrients: Partial<Record<NutrientUnit | EnergyUnit, number>>;
+  /** Base-bidrag per nærings-/energi-/mikronæringsenhet (gram el. mg/µg, hele oppskriften). */
+  nutrients: Partial<Record<NutrientUnit | EnergyUnit | MicronutrientUnit, number>>;
   /** Base-bidrag per miljøindikator (indikatorens enhet, hele oppskriften). */
   environment: Partial<Record<EnvironmentUnit, number>>;
   /** Base-bidrag til kr (hele oppskriften) – hovedtall og typisk lav/høy. */
@@ -219,7 +260,7 @@ function buildIngredientContributions(
     if (!mass.ok || mass.grams === undefined) return contribution;
     const grams = mass.grams;
     contribution.grams = grams;
-    for (const unit of [...ENERGY_UNITS, ...NUTRIENT_UNITS]) {
+    for (const unit of [...ENERGY_UNITS, ...NUTRIENT_UNITS, ...MICRONUTRIENT_UNITS]) {
       const value = findNutrientValue(evidence, line.ingredientId, unit);
       if (value !== undefined) contribution.nutrients[unit] = (grams / 100) * value;
     }
