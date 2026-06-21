@@ -91,7 +91,7 @@ function fullMacros(id: string): EvidenceItem[] {
   ];
 }
 
-describe("recipeHealthScoreV2 (health-recipe@1.2.0)", () => {
+describe("recipeHealthScoreV2 (health-recipe@1.2.1)", () => {
   it("gir en gyldig Score med riktig versjon/dimensjon/grunnlag", () => {
     const score = run([gLine("a", 100)], [ing("a")], fullMacros("a"));
     expect(score).not.toBeNull();
@@ -99,7 +99,7 @@ describe("recipeHealthScoreV2 (health-recipe@1.2.0)", () => {
     expect(score!.subjectType).toBe("recipe");
     expect(score!.dimension).toBe("health");
     expect(score!.basis).toBe("per_100g");
-    expect(score!.formulaVersion).toBe("health-recipe@1.2.0");
+    expect(score!.formulaVersion).toBe("health-recipe@1.2.1");
   });
 
   it("beregnes fra MASSEVEKTET næringsprofil, ikke naivt snitt av ingrediensskårer", () => {

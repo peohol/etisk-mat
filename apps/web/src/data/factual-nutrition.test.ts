@@ -79,10 +79,10 @@ describe("faktabasert næringsdemo (Matvaretabellen)", () => {
     expect(matvaretabellenImport.evidence[0]?.source?.title).toBe("Matvaretabellen");
   });
 
-  it("rettens helseskår (health-recipe@1.2.0) beregnes fra de kildebelagte bevisene", () => {
+  it("rettens helseskår (health-recipe@1.2.1) beregnes fra de kildebelagte bevisene", () => {
     expect(recipeScores.health).not.toBeNull();
     const health = recipeScores.health!;
-    expect(health.formulaVersion).toBe("health-recipe@1.2.0");
+    expect(health.formulaVersion).toBe("health-recipe@1.2.1");
     expect(health.basis).toBe("per_100g");
     expect(health.value).toBeGreaterThan(1);
     expect(health.confidence).toBeGreaterThan(0);

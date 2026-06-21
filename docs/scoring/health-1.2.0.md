@@ -1,6 +1,11 @@
 # Health-formel `health@1.2.0` (ingrediens- og oppskriftsnivå)
 
-> **Status:** IMPLEMENTERT og **AKTIV** i appen (`@etisk-mat/scoring` `healthScoreV2`/
+> **⚠️ ERSTATTET (historikk):** den AKTIVE helseskåren er nå `health@1.2.1`, som beholder HELE
+> strukturen under, men kalibrerer terskelkonstantene mot kildebelagte referanser. Se
+> [health-1.2.1.md](health-1.2.1.md) og ADR 0101. Dette dokumentet beskriver strukturen (uendret) og
+> de OPPRINNELIGE, foreløpige tersklene; det beholdes som historikk.
+>
+> **Status (struktur):** IMPLEMENTERT og AKTIV i appen (`@etisk-mat/scoring` `healthScoreV2`/
 > `recipeHealthScoreV2`; vist for ingredienser og oppskrifter, og etikk re-baseres på den). Utvider
 > den re-skopede `health@1.1.0` (ADR 0096) til en bredere, men fortsatt **rent komposisjonsbasert**
 > nutrient-profiling-modell. Se ADR 0100. `health@1.0.0`/`1.1.0` beholdes UENDRET som egne versjoner;
@@ -159,5 +164,9 @@ profilen.)
 
 ## Gjenstår (TODO – kalibrering)
 
-- Kalibrere alle terskler mot Matvaretabellen-distribusjonen og NNR/Helsedirektoratet-referanser.
-- Vurdere om de 10 reserverte vektpoengene (D) skal tas i bruk til en fremtidig komposisjonskomponent.
+- [x] Kalibrere tersklene mot kildebelagte referanser (gjort i **`health@1.2.1`**, ADR 0101 – EU-
+      ernæringspåstander/FSA/WCRF/Helsedir, sanity-sjekket mot Matvaretabellen-distribusjonen).
+      Se [health-1.2.1.md](health-1.2.1.md).
+- [ ] Finkalibrering: kategorispesifikke grenser (FSA/Nøkkelhullet) og kalibrering av
+      mikronæringsreferansene mot faktiske RI-tabeller når korpuset vokser.
+- [ ] Vurdere om de 10 reserverte vektpoengene (D) skal tas i bruk til en fremtidig komposisjonskomponent.

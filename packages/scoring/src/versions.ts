@@ -24,12 +24,15 @@ export const FORMULA_VERSIONS = {
    * en strukturert mikronæringsmodell. Tre databærende delskårer (A gunstig næringstetthet 35, B
    * uheldig belastning 35, C makroprofil 20) + 10 reserverte/ikke-implementerte vektpoeng; nevneren
    * for dekning/confidence er de 90 databærende (samme mønster som 1.1.0). BEVISST utenfor: matrise/
-   * prosessering, biotilgjengelighet, epidemiologiske matgruppeutfall. Terskler er FORELØPIGE og
-   * kalibrerbare – ikke en validert medisinsk helsevurdering. Se docs/scoring/health-1.2.0.md.
-   * 1.0.0/1.1.0 beholdes uendret som egne versjoner (1.1.0 brukes som fallback for ingredienser med
-   * kun grunnleggende makrodata).
+   * prosessering, biotilgjengelighet, epidemiologiske matgruppeutfall. KALIBRERT i 1.2.1 (ADR 0101):
+   * de foreløpige tersklene er nå forankret i kildebelagte referanser (EU-ernæringspåstander,
+   * FSA-trafikklys, WCRF, Helsedir/NNR 2023), sanity-sjekket mot Matvaretabellen-korpuset. Strukturen
+   * (delskårer/vekter/confidence-nevner) er uendret fra 1.2.0; bare terskelkonstantene er endret.
+   * Fortsatt heuristisk – ikke en validert medisinsk helsevurdering. Se docs/scoring/health-1.2.1.md
+   * (1.2.0 beholdt som historikk). 1.0.0/1.1.0 beholdes uendret (1.1.0 brukes som fallback for
+   * ingredienser med kun grunnleggende makrodata).
    */
-  healthV2: "health@1.2.0",
+  healthV2: "health@1.2.1",
   /**
    * Godkjente oppskriftsskårer (forslag 05, ADR 0037): dimensjonsspesifikk aggregering fra
    * underliggende data, publisert per 100 g (vedtatt grunnlag). Helse fra rettens næringsprofil;
@@ -41,11 +44,12 @@ export const FORMULA_VERSIONS = {
   /**
    * Oppskriftens helseskår, UTVIDET nutrient-profiling-modell (ADR 0100). Beregnes fra rettens
    * massevektede næringsprofil (aldri naivt snitt av ingrediensskårer) gjennom de SAMME
-   * delskår-avbildningene som `health@1.2.0`, med per-porsjon-salt der porsjonsgrunnlag finnes.
-   * Manglende masse/næringsdata senker confidence og forklares; retten holdes aldri tilbake. Se
-   * docs/scoring/health-1.2.0.md. `health-recipe@1.1.0` beholdes uendret som egen versjon.
+   * delskår-avbildningene som `health@1.2.1`, med per-porsjon-salt der porsjonsgrunnlag finnes.
+   * Manglende masse/næringsdata senker confidence og forklares; retten holdes aldri tilbake. Arver
+   * 1.2.1-kalibreringen av tersklene (ADR 0101). Se docs/scoring/health-1.2.1.md. `health-recipe@1.1.0`
+   * beholdes uendret som egen versjon.
    */
-  healthRecipeV2: "health-recipe@1.2.0",
+  healthRecipeV2: "health-recipe@1.2.1",
   environmentRecipeV1: "environment-recipe@1.1.0",
   welfareRecipeV1: "welfare-recipe@1.0.0",
   ethicsRecipeV1: "ethics-recipe@1.0.0",
