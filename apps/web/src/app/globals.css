@@ -1989,6 +1989,10 @@ a.em-card:hover {
   background: rgba(176, 103, 62, 0.65); /* leiren ved 65 % – tinter den frostede bakgrunnen under */
   clip-path: circle(36%); /* startverdi; scriptet setter den pustende formen per frame */
 }
+/* Solid ballong (ballongsiden): ugjennomsiktig leire, ingen frost/backdrop-blur under. */
+.em-bmark--solid .em-bmark__disc {
+  background: rgb(176, 103, 62);
+}
 .em-bmark__symbol {
   display: block;
 }
