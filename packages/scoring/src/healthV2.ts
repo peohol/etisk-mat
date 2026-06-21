@@ -362,7 +362,11 @@ export function computeHealthV2(
       if (value !== undefined) per100kcal[unit as EvidenceValueUnit] = (value / profile.kcal) * 100;
     }
     const m = mapMicronutrientAdequacy(per100kcal);
-    if (m) aSignals.push({ value: m.value, note: m.note, units: Object.keys(profile.micros) as EvidenceValueUnit[] });
+    if (m) {
+      // kcal inngår i per-100-kcal-beregningen, så den hører med i evidens/confidence (Codex P2).
+      const microUnits = Object.keys(profile.micros) as EvidenceValueUnit[];
+      aSignals.push({ value: m.value, note: m.note, units: [...microUnits, ...(has("kcal") ? ["kcal" as const] : [])] });
+    }
   }
   const aSubscore: HealthV2Subscore = aSignals.length > 0
     ? {

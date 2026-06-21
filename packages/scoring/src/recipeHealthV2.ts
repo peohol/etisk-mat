@@ -145,12 +145,19 @@ export function recipeHealthScoreV2(
   }
   const totalSugar = v("g_total_sugar") ?? v("g_sugar");
 
-  // Per porsjon: salt per porsjon der porsjonsgrunnlag finnes.
+  // Per porsjon: salt per porsjon der porsjonsgrunnlag finnes. VIKTIG (Codex P2): `saltPer100g` er
+  // allerede normalisert mot saltets DEKKEDE masse, ikke hele retten. Vi multipliserer derfor med
+  // saltets dekkede masse (ikke total masse) og deler på servings, så vi får den FAKTISK kildebelagte
+  // saltmengden per porsjon – uten å ekstrapolere salt til linjer som mangler saltdata.
   const servings = recipe.servings;
   const servingMassGrams = servings > 0 ? totalMass / servings : 0;
-  const saltPer100g = v("g_salt");
+  const saltEntry = dish.get("g_salt");
+  const saltPer100g = saltEntry?.per100g;
   const hasServingBasis = servings > 0 && servingMassGrams > 0;
-  const saltPerServingG = hasServingBasis && saltPer100g !== undefined ? (saltPer100g / 100) * servingMassGrams : undefined;
+  const saltPerServingG =
+    hasServingBasis && saltPer100g !== undefined && saltEntry !== undefined
+      ? (saltPer100g / 100) * (saltEntry.coveredMass / servings)
+      : undefined;
 
   const profile: HealthV2Profile = {
     kcal: v("kcal"),

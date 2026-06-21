@@ -75,10 +75,16 @@ export const OPTIONAL_MICRONUTRIENT_MAPPING: readonly NutrientMappingEntry[] = [
   { source: { kind: "constituent", nutrientId: "Selen" }, matvaretabellenUnit: "µg", valueUnit: "µg_selenium", label: "Selen" },
 ];
 
-/** Konstituent-nutrientId-ene snapshotet henter ut (utledet av mappingtabellen). */
-export const MAPPED_CONSTITUENT_IDS: readonly string[] = NUTRIENT_MAPPING.flatMap((e) =>
-  e.source.kind === "constituent" ? [e.source.nutrientId] : [],
-);
+/**
+ * Konstituent-nutrientId-ene snapshotet henter ut (utledet av mappingtabellen). De-dupliseres (Codex
+ * P2): `Mono+Di` mappes til to enheter (`g_total_sugar` + `g_sugar`), men den RÅ konstituenten skal
+ * bare hentes/hashes/telles ÉN gang i snapshotet (`buildSnapshot`/`acquireFood` itererer denne lista).
+ */
+export const MAPPED_CONSTITUENT_IDS: readonly string[] = [
+  ...new Set(
+    NUTRIENT_MAPPING.flatMap((e) => (e.source.kind === "constituent" ? [e.source.nutrientId] : [])),
+  ),
+];
 
 /** Alle `EvidenceValueUnit`-ene testimporten produserer. */
 export const MAPPED_VALUE_UNITS: readonly EvidenceValueUnit[] = NUTRIENT_MAPPING.map((e) => e.valueUnit);
