@@ -92,6 +92,12 @@ export interface NutritionAmountRow {
   /** Kildenøkkelen radens verdi summeres fra (for å koble til per-linje-bidrag ved avrunding). */
   sourceUnit: NutrientUnit | EnergyUnit | MicronutrientUnit;
   indent?: boolean;
+  /**
+   * True når radens tall er en DELSUM (ikke alle masse-løste linjer hadde bevis for stoffet). Brukes
+   * for mikronæring, som bevisst ikke påvirker `nutritionComplete`/dekningsmerket – så undertall må
+   * merkes på selve raden i stedet.
+   */
+  partial?: boolean;
 }
 
 /** Én faktabasert miljørad med RÅ per-porsjon-mengde (skaleres/formateres på klienten). */
@@ -180,6 +186,7 @@ function buildNutritionRows(nutrients: RecipeNutrientsPerServing): BuiltRows<Nut
       amountPerServing: entry.amountPerServing,
       unit: entry.physicalUnit,
       sourceUnit: def.unit,
+      partial: !entry.complete,
     });
   }
   if (rows.length === 0) return null;
