@@ -8,6 +8,7 @@ import {
 import { resolveSourcedDensity } from "@etisk-mat/density";
 import {
   NUTRIENT_MAPPING,
+  OPTIONAL_NUTRIENT_MAPPING,
   attributeUnitText,
   physicalUnitLabel,
   type NutrientMappingEntry,
@@ -491,6 +492,56 @@ function mapRow(row: SnapshotRow): RowImport {
         subjectId: selection.ingredientId,
         attribute: `nutrition.per100g.${entry.valueUnit}`,
         value: quantity,
+        valueUnit: attributeUnitText(entry.valueUnit),
+        evidenceIds: [evidenceId],
+        confidence: NUTRITION_CONFIDENCE,
+        createdAt: row.retrievedAt,
+        notes: `Importert næringsverdi fra ${MATVARETABELLEN_TITLE} (matvare ${raw.foodId}).`,
+      }),
+    );
+  }
+
+  // VALGFRIE næringsstoffer (tilsatt sukker + mikronæring, ADR 0100): emit KUN når snapshotet faktisk
+  // bærer konstituenten. Manglende valgfri konstituent hoppes over (aldri antatt 0) – `health@1.2.0`
+  // håndterer fraværet med caveat/lavere confidence. Disse inngår i ingrediensens `evidenceIds`.
+  for (const entry of OPTIONAL_NUTRIENT_MAPPING) {
+    if (entry.source.kind !== "constituent") continue;
+    const nutrientId = entry.source.nutrientId;
+    const constituent = raw.constituents.find((c) => c.nutrientId === nutrientId);
+    if (constituent === undefined) continue; // valgfri: ikke i snapshotet for denne matvaren
+    if (constituent.unit !== entry.matvaretabellenUnit) {
+      throw new Error(
+        `Uventet enhet for ${entry.valueUnit} i matvare ${raw.foodId}: fikk "${constituent.unit}", ` +
+          `forventet "${entry.matvaretabellenUnit}".`,
+      );
+    }
+    const evidenceId = `ev-mvt-${foodKey(raw.foodId)}-${unitKey(entry.valueUnit)}`;
+    evidence.push(
+      EvidenceItem.parse({
+        id: evidenceId,
+        subjectType: "ingredient",
+        subjectId: selection.ingredientId,
+        claim:
+          `${entry.label}: ${constituent.quantity} ${physicalUnitLabel(entry.valueUnit)} per 100 g ` +
+          `(${MATVARETABELLEN_TITLE}, matvare ${raw.foodId})`,
+        dimension: NUTRITION_SCORE_DIMENSION,
+        value: constituent.quantity,
+        valueUnit: entry.valueUnit,
+        valueBasis: "per_100g",
+        source,
+        confidence: NUTRITION_CONFIDENCE,
+        retrievedAt: row.retrievedAt,
+        notes: `Matvaretabellen-kildekode for verdien: ${constituent.sourceId}.`,
+      }),
+    );
+    evidenceIds.push(evidenceId);
+    attributeProvenance.push(
+      AttributeProvenance.parse({
+        id: `attr-mvt-${foodKey(raw.foodId)}-${unitKey(entry.valueUnit)}`,
+        subjectType: "ingredient",
+        subjectId: selection.ingredientId,
+        attribute: `nutrition.per100g.${entry.valueUnit}`,
+        value: constituent.quantity,
         valueUnit: attributeUnitText(entry.valueUnit),
         evidenceIds: [evidenceId],
         confidence: NUTRITION_CONFIDENCE,

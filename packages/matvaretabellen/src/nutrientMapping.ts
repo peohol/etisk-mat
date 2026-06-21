@@ -52,16 +52,18 @@ export const NUTRIENT_MAPPING: readonly NutrientMappingEntry[] = [
 ];
 
 /**
- * PLANLAGT (ikke aktiv) mapping for mikronæringsstoffer fra Matvaretabellen til våre kontrollerte
- * mikronæringsenheter (ADR 0100). Matvaretabellens `foods`-data har egne `constituents` for disse,
- * men det kontrollerte test-snapshotet bærer dem IKKE ennå – derfor er denne tabellen kun
- * dokumentasjon/forberedelse og er BEVISST ikke en del av `NUTRIENT_MAPPING` (den ville fått
- * importen til å kaste på manglende konstituent). nutrientId-ene er Matvaretabellens vanlige koder og
- * må verifiseres mot rådata før de kobles inn i en faktisk import.
+ * AKTIV, men VALGFRI mapping for tilsatt sukker + mikronæringsstoffer (ADR 0100). I motsetning til
+ * `NUTRIENT_MAPPING` (makroer, alltid påkrevd) emiteres disse KUN når matvaren faktisk har
+ * konstituenten med en tallverdi – de varierer mellom matvarer (f.eks. mangler enkelte B12/D/C/jod).
+ * Manglende verdi antas ALDRI å være 0; den utelates, og `health@1.2.0` håndterer fraværet med lavere
+ * confidence. nutrientId-ene og enhetene er verifisert mot Matvaretabellens `foods`-API:
+ *   - Tilsatt sukker: `Sukker` (g) – IKKE `Mono+Di` (totalt sukker).
+ *   - Vitamin A oppgis som RAE (µg RAE), vitamin E som mg α-tokoferol-ekvivalenter (mg-ATE).
  */
-export const OPTIONAL_MICRONUTRIENT_MAPPING: readonly NutrientMappingEntry[] = [
-  { source: { kind: "constituent", nutrientId: "Jern" }, matvaretabellenUnit: "mg", valueUnit: "mg_iron", label: "Jern" },
-  { source: { kind: "constituent", nutrientId: "Sink" }, matvaretabellenUnit: "mg", valueUnit: "mg_zinc", label: "Sink" },
+export const OPTIONAL_NUTRIENT_MAPPING: readonly NutrientMappingEntry[] = [
+  { source: { kind: "constituent", nutrientId: "Sukker" }, matvaretabellenUnit: "g", valueUnit: "g_added_sugar", label: "Tilsatt sukker" },
+  { source: { kind: "constituent", nutrientId: "Fe" }, matvaretabellenUnit: "mg", valueUnit: "mg_iron", label: "Jern" },
+  { source: { kind: "constituent", nutrientId: "Zn" }, matvaretabellenUnit: "mg", valueUnit: "mg_zinc", label: "Sink" },
   { source: { kind: "constituent", nutrientId: "Ca" }, matvaretabellenUnit: "mg", valueUnit: "mg_calcium", label: "Kalsium" },
   { source: { kind: "constituent", nutrientId: "Mg" }, matvaretabellenUnit: "mg", valueUnit: "mg_magnesium", label: "Magnesium" },
   { source: { kind: "constituent", nutrientId: "K" }, matvaretabellenUnit: "mg", valueUnit: "mg_potassium", label: "Kalium" },
@@ -69,16 +71,19 @@ export const OPTIONAL_MICRONUTRIENT_MAPPING: readonly NutrientMappingEntry[] = [
   { source: { kind: "constituent", nutrientId: "Vit B12" }, matvaretabellenUnit: "µg", valueUnit: "µg_b12", label: "Vitamin B12" },
   { source: { kind: "constituent", nutrientId: "Vit D" }, matvaretabellenUnit: "µg", valueUnit: "µg_vitamin_d", label: "Vitamin D" },
   { source: { kind: "constituent", nutrientId: "Vit C" }, matvaretabellenUnit: "mg", valueUnit: "mg_vitamin_c", label: "Vitamin C" },
-  { source: { kind: "constituent", nutrientId: "Vit E" }, matvaretabellenUnit: "mg", valueUnit: "mg_vitamin_e", label: "Vitamin E" },
-  { source: { kind: "constituent", nutrientId: "Retinol-Akt" }, matvaretabellenUnit: "µg", valueUnit: "µg_vitamin_a_rae", label: "Vitamin A (RAE)" },
-  { source: { kind: "constituent", nutrientId: "Jod" }, matvaretabellenUnit: "µg", valueUnit: "µg_iodine", label: "Jod" },
-  { source: { kind: "constituent", nutrientId: "Selen" }, matvaretabellenUnit: "µg", valueUnit: "µg_selenium", label: "Selen" },
+  { source: { kind: "constituent", nutrientId: "Vit E" }, matvaretabellenUnit: "mg-ATE", valueUnit: "mg_vitamin_e", label: "Vitamin E" },
+  { source: { kind: "constituent", nutrientId: "Vit A" }, matvaretabellenUnit: "RAE", valueUnit: "µg_vitamin_a_rae", label: "Vitamin A (RAE)" },
+  { source: { kind: "constituent", nutrientId: "I" }, matvaretabellenUnit: "µg", valueUnit: "µg_iodine", label: "Jod" },
+  { source: { kind: "constituent", nutrientId: "Se" }, matvaretabellenUnit: "µg", valueUnit: "µg_selenium", label: "Selen" },
 ];
 
+/** Bakoverkompatibelt alias (tidligere navn). Mikronæring + tilsatt sukker. */
+export const OPTIONAL_MICRONUTRIENT_MAPPING = OPTIONAL_NUTRIENT_MAPPING;
+
 /**
- * Konstituent-nutrientId-ene snapshotet henter ut (utledet av mappingtabellen). De-dupliseres (Codex
- * P2): `Mono+Di` mappes til to enheter (`g_total_sugar` + `g_sugar`), men den RÅ konstituenten skal
- * bare hentes/hashes/telles ÉN gang i snapshotet (`buildSnapshot`/`acquireFood` itererer denne lista).
+ * Påkrevde konstituent-nutrientId-er (makroer) snapshotet ALLTID henter ut. De-dupliseres (Codex P2):
+ * `Mono+Di` mappes til to enheter (`g_total_sugar` + `g_sugar`), men den RÅ konstituenten skal bare
+ * hentes/hashes/telles ÉN gang (`buildSnapshot`/`acquireFood` itererer denne lista).
  */
 export const MAPPED_CONSTITUENT_IDS: readonly string[] = [
   ...new Set(
@@ -86,13 +91,31 @@ export const MAPPED_CONSTITUENT_IDS: readonly string[] = [
   ),
 ];
 
-/** Alle `EvidenceValueUnit`-ene testimporten produserer. */
+/** Alias for tydelighet: de PÅKREVDE konstituentene. */
+export const REQUIRED_CONSTITUENT_IDS = MAPPED_CONSTITUENT_IDS;
+
+/** VALGFRIE konstituent-nutrientId-er (tilsatt sukker + mikronæring), de-dupliserte. */
+export const OPTIONAL_CONSTITUENT_IDS: readonly string[] = [
+  ...new Set(
+    OPTIONAL_NUTRIENT_MAPPING.flatMap((e) => (e.source.kind === "constituent" ? [e.source.nutrientId] : [])),
+  ),
+];
+
+/** Påkrevde `EvidenceValueUnit`-er (makroer) – produseres for HVER ingrediens. */
 export const MAPPED_VALUE_UNITS: readonly EvidenceValueUnit[] = NUTRIENT_MAPPING.map((e) => e.valueUnit);
 
-/** Fysisk enhet for `value` (brukes i claim-tekst): kcal/kJ for energi, ellers gram. */
+/** Valgfrie `EvidenceValueUnit`-er (tilsatt sukker + mikronæring) – produseres når kilden har dem. */
+export const OPTIONAL_VALUE_UNITS: readonly EvidenceValueUnit[] = OPTIONAL_NUTRIENT_MAPPING.map((e) => e.valueUnit);
+
+/** Alle `EvidenceValueUnit`-er testimporten kan produsere (påkrevde + valgfrie). */
+export const ALL_VALUE_UNITS: readonly EvidenceValueUnit[] = [...MAPPED_VALUE_UNITS, ...OPTIONAL_VALUE_UNITS];
+
+/** Fysisk enhet for `value` (brukes i claim-tekst): kcal/kJ, mg/µg for mikronæring, ellers gram. */
 export function physicalUnitLabel(unit: EvidenceValueUnit): string {
   if (unit === "kcal") return "kcal";
   if (unit === "kJ") return "kJ";
+  if (unit.startsWith("mg_")) return "mg";
+  if (unit.startsWith("µg_")) return "µg";
   return "g";
 }
 

@@ -8,7 +8,7 @@ import {
   rowSourceIds,
   slugify,
 } from "./acquireFood";
-import { MAPPED_CONSTITUENT_IDS } from "./nutrientMapping";
+import { REQUIRED_CONSTITUENT_IDS } from "./nutrientMapping";
 import { computeSnapshotHash } from "./snapshotHash";
 import { SnapshotRow } from "./rawSchema";
 import type { ApiFood } from "./api";
@@ -19,7 +19,8 @@ const RETRIEVED_AT = "2026-06-14T10:00:00.000Z";
 /** Minimal, men komplett API-matvare: alle mappede konstituenter + energi/kalorier (+ valgfrie ekstra). */
 function buildApiFood(overrides: Partial<ApiFood> = {}): ApiFood {
   const constituents = [
-    // Bevisst usortert + én umappet ("Sukker") for å vise at vi sorterer og filtrerer.
+    // Bevisst usortert. Påkrevde makroer + valgfrie (Sukker→tilsatt sukker, Fe→jern) + én umappet
+    // ("Vann") for å vise at vi sorterer, tar med valgfrie som finnes, og filtrerer bort umappede.
     { nutrientId: "Protein", sourceId: "S1", quantity: 1.1, unit: "g" },
     { nutrientId: "NaCl", sourceId: "S1", quantity: 0.05, unit: "g" },
     { nutrientId: "Fett", sourceId: "S1", quantity: 0.2, unit: "g" },
@@ -27,7 +28,9 @@ function buildApiFood(overrides: Partial<ApiFood> = {}): ApiFood {
     { nutrientId: "Karbo", sourceId: "S1", quantity: 9.6, unit: "g" },
     { nutrientId: "Mono+Di", sourceId: "S1", quantity: 4.7, unit: "g" },
     { nutrientId: "Fiber", sourceId: "S1", quantity: 2.8, unit: "g" },
-    { nutrientId: "Sukker", sourceId: "S1", quantity: 0.0, unit: "g" }, // umappet – skal droppes
+    { nutrientId: "Sukker", sourceId: "S1", quantity: 0.0, unit: "g" }, // valgfri: tilsatt sukker
+    { nutrientId: "Fe", sourceId: "S1", quantity: 0.4, unit: "mg" }, // valgfri: jern
+    { nutrientId: "Vann", sourceId: "S1", quantity: 85, unit: "g" }, // umappet – skal droppes
   ];
   return {
     foodId: "06.999",
@@ -47,10 +50,12 @@ describe("buildAcquiredRow", () => {
     // Gyldig mot domeneskjemaet (kaster ellers).
     expect(() => SnapshotRow.parse(row)).not.toThrow();
 
-    // Bare de 7 mappede konstituentene beholdes – «Sukker» (umappet) er filtrert bort.
-    expect(row.raw.constituents).toHaveLength(MAPPED_CONSTITUENT_IDS.length);
+    // Påkrevde makroer + de valgfrie som finnes (Sukker, Fe). Umappet «Vann» er filtrert bort.
+    expect(row.raw.constituents).toHaveLength(REQUIRED_CONSTITUENT_IDS.length + 2);
     const ids = row.raw.constituents.map((c) => c.nutrientId);
-    expect(ids).not.toContain("Sukker");
+    expect(ids).toContain("Sukker"); // valgfri: tilsatt sukker tas nå med
+    expect(ids).toContain("Fe"); // valgfri: jern tas med
+    expect(ids).not.toContain("Vann"); // umappet droppes
     expect([...ids].sort((a, b) => a.localeCompare(b))).toEqual(ids); // sortert
 
     // Hashen er reproduserbar fra raw (kjernen i provenansen).
