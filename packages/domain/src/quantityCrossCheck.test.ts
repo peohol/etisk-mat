@@ -28,6 +28,8 @@ describe("parseSourceMassOrVolume", () => {
   it("parser desimaler (komma og punktum) og brøker", () => {
     expect(parseSourceMassOrVolume("1,5 dl rømme")).toMatchObject({ quantity: 150, unit: "ml" });
     expect(parseSourceMassOrVolume("1.5 dl rømme")).toMatchObject({ quantity: 150, unit: "ml" });
+    // To desimaler er entydig desimal (ikke tusenskille): «1,50 dl» = 1,5 dl.
+    expect(parseSourceMassOrVolume("1,50 dl rømme")).toMatchObject({ quantity: 150, unit: "ml" });
     expect(parseSourceMassOrVolume("½ dl sirup")).toMatchObject({ quantity: 50, unit: "ml" });
     expect(parseSourceMassOrVolume("1/2 dl sirup")).toMatchObject({ quantity: 50, unit: "ml" });
     expect(parseSourceMassOrVolume("1 ½ dl vann")).toMatchObject({ quantity: 150, unit: "ml" });
@@ -42,6 +44,10 @@ describe("parseSourceMassOrVolume", () => {
     expect(parseSourceMassOrVolume("2-3 dl vann")).toBeNull();
     expect(parseSourceMassOrVolume("2–3 dl vann")).toBeNull();
     expect(parseSourceMassOrVolume("2 til 3 dl vann")).toBeNull();
+    // Tvetydig gruppert tusenskille (engelsk «1,000» = 1000, men «1,5» = desimal): hoppes over.
+    expect(parseSourceMassOrVolume("1,000 g flour")).toBeNull();
+    expect(parseSourceMassOrVolume("1.000 ml stock")).toBeNull();
+    expect(parseSourceMassOrVolume("10,000 g")).toBeNull();
     expect(parseSourceMassOrVolume("salt etter behov")).toBeNull();
     expect(parseSourceMassOrVolume("Saft av 1 sitron")).toBeNull();
     expect(parseSourceMassOrVolume("0 g noe")).toBeNull();
@@ -85,5 +91,11 @@ describe("crossCheckIngredientQuantities", () => {
   it("hopper over kilder uten deterministisk avlesbare mengder", () => {
     const lines = ["1 cup lentils", "2 carrots", "salt etter behov"];
     expect(crossCheckIngredientQuantities(lines, [])).toEqual([]);
+  });
+
+  it("flagger ikke gruppert tusenskille som avvik (1,000 g → 1000 g er gyldig)", () => {
+    const lines = ["1,000 g flour"];
+    const ingredients = [ingredient({ canonicalQuantity: 1000, canonicalUnit: "g" })];
+    expect(crossCheckIngredientQuantities(lines, ingredients)).toEqual([]);
   });
 });

@@ -62,6 +62,9 @@ Kryssjekken **hopper over** og gjetter aldri på:
 - tellinger og delenheter («2 gulrøtter», «2 fedd hvitløk» → `stk`/`countedUnit`, ADR 0099),
 - densitetsavhengige/upresise enheter («1 cup», «4 oz»),
 - intervaller («2–3 dl», «2 til 3 dl»),
+- tvetydig gruppert tusenskille («1,000 g» / «1.000 ml» – engelsk tusen eller desimal? Et
+  separatorledd på nøyaktig tre siffer er nettopp dette tilfellet, og hoppes over så en korrekt
+  standardisering til 1000 ikke feilaktig stoppes),
 - linjer uten ledende tall («salt etter behov», «Saft av 1 sitron») og uspesifiserte mengder
   (ADR 0054).
 

@@ -13,8 +13,9 @@ import type { RecipeIngredient } from "./recipe";
  * eksplisitt oppgitte masse-/volummengde i kilden gjenfinnes som kanonisk mengde i oppskriftsutkastet.
  * Den er bevisst KONSERVATIV: den flagger bare når kilden utvetydig oppgir en mengde i en kjent
  * masse-/volumenhet, og den mengden ikke finnes igjen. Tellinger («2 gulrøtter», «2 fedd»),
- * upresise/densitetsavhengige enheter («1 cup», «1 oz»), intervaller («2–3 dl») og linjer uten
- * ledende tall hoppes over (returnerer `null`), så normal restrukturering ikke gir falske treff.
+ * upresise/densitetsavhengige enheter («1 cup», «1 oz»), intervaller («2–3 dl»), tvetydig gruppert
+ * tusenskille («1,000 g» – engelsk tusen eller desimal?) og linjer uten ledende tall hoppes over
+ * (returnerer `null`), så normal restrukturering ikke gir falske treff.
  */
 
 /** En kanonisk masse-/volummengde re-parset deterministisk fra en kildelinje. */
@@ -103,6 +104,11 @@ function readLeadingNumber(text: string): { value: number; rest: string } | null
   const numMatch = /^(\d+)(?:[.,](\d+))?/.exec(trimmed);
   if (numMatch === null || numMatch[1] === undefined) return null;
   const hasDecimal = numMatch[2] !== undefined;
+  // Tvetydig gruppert tusenskille: «1,000» / «1.000» kan være engelsk tusenskille (1000) ELLER et
+  // desimaltall (1). Et separatorledd på NØYAKTIG tre siffer er nettopp dette tvetydige tilfellet –
+  // vi gjetter ikke, men hopper over linja (konservativ gate, ADR 0101), så en korrekt
+  // standardisering til 1000 ikke feilaktig stoppes.
+  if (numMatch[2] !== undefined && numMatch[2].length === 3) return null;
   const value = hasDecimal ? Number(`${numMatch[1]}.${numMatch[2]}`) : Number(numMatch[1]);
   const after = trimmed.slice(numMatch[0].length);
 
