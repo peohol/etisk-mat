@@ -16,7 +16,7 @@ import type { Score } from "@etisk-mat/domain";
 
 /** Gjeldende ratifiserte oppskrifts-formelversjon per dimensjon. */
 export const CURRENT_RECIPE_FORMULA_VERSIONS: Readonly<Record<string, string>> = {
-  health: FORMULA_VERSIONS.healthRecipeV1,
+  health: FORMULA_VERSIONS.healthRecipeV2,
   environment: FORMULA_VERSIONS.environmentRecipeV1,
   welfare: FORMULA_VERSIONS.welfareRecipeV1,
   ethics: FORMULA_VERSIONS.ethicsRecipeV1,

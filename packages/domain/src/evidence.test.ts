@@ -54,6 +54,47 @@ describe("EvidenceItem", () => {
     }
   });
 
+  it("godtar de strukturerte sukker-enhetene g_total_sugar og g_added_sugar (per 100 g)", () => {
+    for (const valueUnit of ["g_total_sugar", "g_added_sugar"]) {
+      const evidence = EvidenceItem.parse({
+        ...base,
+        dimension: "health",
+        value: 4.5,
+        valueUnit,
+        valueBasis: "per_100g",
+      });
+      expect(evidence.valueUnit).toBe(valueUnit);
+    }
+  });
+
+  it("godtar mikronæringsenhetene (mg/µg) for en strukturert mikronæringsmodell (ADR 0100)", () => {
+    const microUnits = [
+      "mg_iron",
+      "mg_zinc",
+      "mg_calcium",
+      "mg_magnesium",
+      "mg_potassium",
+      "µg_folate",
+      "µg_b12",
+      "µg_vitamin_d",
+      "mg_vitamin_c",
+      "mg_vitamin_e",
+      "µg_vitamin_a_rae",
+      "µg_iodine",
+      "µg_selenium",
+    ];
+    for (const valueUnit of microUnits) {
+      const evidence = EvidenceItem.parse({
+        ...base,
+        dimension: "health",
+        value: 1.2,
+        valueUnit,
+        valueBasis: "per_100g",
+      });
+      expect(evidence.valueUnit).toBe(valueUnit);
+    }
+  });
+
   it("tillater rent beskrivende bevis uten value", () => {
     const evidence = EvidenceItem.parse({ ...base, claim: "Produseres i Norge." });
     expect(evidence.value).toBeUndefined();

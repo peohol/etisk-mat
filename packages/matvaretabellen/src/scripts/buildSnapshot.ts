@@ -18,13 +18,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { computeSnapshotHash } from "../snapshotHash";
-import { MAPPED_CONSTITUENT_IDS } from "../nutrientMapping";
+import { buildSnapshotConstituents } from "../acquireFood";
 import {
   INGREDIENT_SELECTION,
   MATVARETABELLEN_FOODS_ENDPOINT,
   MATVARETABELLEN_LICENSE,
 } from "../mapFood";
-import { RawFood, Snapshot, type RawConstituent, type SnapshotRow } from "../rawSchema";
+import { RawFood, Snapshot, type SnapshotRow } from "../rawSchema";
 
 // --- Minimale typer for inndata-filene (bare feltene vi bruker) ---
 interface InputMeasured {
@@ -63,13 +63,7 @@ function readJson<T>(path: string): T {
 }
 
 function buildRawFood(food: InputFood): RawFood {
-  const constituents: RawConstituent[] = MAPPED_CONSTITUENT_IDS.map((nutrientId) => {
-    const match = food.constituents.find((c) => c.nutrientId === nutrientId);
-    if (match === undefined || match.quantity === undefined || match.unit === undefined || match.sourceId === undefined) {
-      throw new Error(`Matvare ${food.foodId} mangler en brukbar konstituent "${nutrientId}".`);
-    }
-    return { nutrientId, sourceId: match.sourceId, quantity: match.quantity, unit: match.unit };
-  }).sort((a, b) => a.nutrientId.localeCompare(b.nutrientId));
+  const constituents = buildSnapshotConstituents(food.constituents, food.foodId);
 
   // Validerer samtidig at strukturen er som forventet.
   return RawFood.parse({

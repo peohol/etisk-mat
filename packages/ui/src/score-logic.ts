@@ -46,8 +46,8 @@ export interface DimensionExplainer {
 }
 export const DIMENSION_EXPLAINERS: Record<ScoreDimension, DimensionExplainer> = {
   health: {
-    what: "hvor sunn maten er ut fra næringsinnholdet.",
-    how: "Vi ser på næringsstoffer som teller positivt (som fiber og protein) og noen som bør holdes nede (som salt, sukker og mettet fett), og veier dem sammen. Jo mer vi vet om maten, jo sikrere blir vurderingen.",
+    what: "hvor sunn maten er ut fra næringssammensetningen.",
+    how: "Vi ser på næringsstoffer som teller positivt (fiber, protein og vitaminer/mineraler per energi) og noen som bør holdes nede (salt, mettet fett, tilsatt sukker og høy energitetthet), og ser også på balansen i maten (som hvor mye av karbohydratene som er fiber kontra sukker). Dette er en heuristisk vurdering av næringsinnholdet – ikke en medisinsk fasit – og jo mer vi vet om maten, jo sikrere blir den.",
   },
   environment: {
     what: "hvor stor belastning maten er for miljøet.",
@@ -103,11 +103,17 @@ export function describeScoreFactor(
   const subjectWord = subjectKind === "ingredient" ? "Ingrediensen" : "Retten";
   const b = scoreBucket(factor.value ?? 0);
   if (dimension === "health") {
-    if (factor.label === "Uheldig belastning") {
-      return `${subjectWord} har ${AMOUNT_BAD[b]} innhold av stoffer vi bør få i oss mindre av (som mye salt, sukker og mettet fett).`;
+    // Uheldig belastning: health@1.1.0 «Uheldig belastning», health@1.2.0 «Uheldig næringsbelastning».
+    if (factor.label === "Uheldig belastning" || factor.label === "Uheldig næringsbelastning") {
+      return `${subjectWord} har ${AMOUNT_BAD[b]} innhold av stoffer vi bør få i oss mindre av (som salt, mettet fett, tilsatt sukker og mye energi på lite mat).`;
     }
-    if (factor.label === "Næringstetthet") {
-      return `${subjectWord} har ${AMOUNT_GOOD[b]} innhold av næringsstoffer som er bra for oss (som fiber og protein).`;
+    // Gunstig næringstetthet: health@1.1.0 «Næringstetthet», health@1.2.0 «Gunstig næringstetthet».
+    if (factor.label === "Næringstetthet" || factor.label === "Gunstig næringstetthet") {
+      return `${subjectWord} har ${AMOUNT_GOOD[b]} innhold av næringsstoffer som er bra for oss (som fiber, protein og vitaminer/mineraler i forhold til energien).`;
+    }
+    // Makroprofil/forholdstall (health@1.2.0): balansen mellom fiber, sukker og fett.
+    if (factor.label === "Makroprofil/forholdstall") {
+      return `Balansen i maten (som hvor mye av karbohydratene som er fiber kontra sukker, og hvor mye av fettet som er mettet) er ${LEVEL[b]}.`;
     }
     return `${factor.label}: ${LEVEL[b]}.`;
   }

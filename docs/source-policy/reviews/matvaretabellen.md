@@ -99,10 +99,18 @@ ut de fem matvarene, beholder nok råstruktur til at mappingen er etterprøvbar 
 
 ### Mapping og enheter
 
-- Eksplisitt enhetsmapping (`nutrientMapping.ts`) til de ni tillatte `EvidenceValueUnit`-ene:
-  `kcal`←`calories`, `kJ`←`energy`, `g_protein`←`Protein`, `g_fat`←`Fett`, `g_carbohydrate`←`Karbo`,
-  `g_fiber`←`Fiber`, `g_sugar`←`Mono+Di` (Sukkerarter, totalt sukker), `g_saturated_fat`←`Mettet`,
-  `g_salt`←`NaCl`.
+- Eksplisitt enhetsmapping (`nutrientMapping.ts`): `kcal`←`calories`, `kJ`←`energy`,
+  `g_protein`←`Protein`, `g_fat`←`Fett`, `g_carbohydrate`←`Karbo`, `g_fiber`←`Fiber`,
+  `g_saturated_fat`←`Mettet`, `g_salt`←`NaCl`, og totalt sukker `Mono+Di`. **Sukker-skille
+  (ADR 0100):** `Mono+Di` (totalt sukker) mappes nå til BÅDE `g_total_sugar` (kanonisk, brukt av
+  `health@1.2.0`) og `g_sugar` (legacy-alias, bakoverkompatibelt) – ti enheter per ingrediens.
+  **Tilsatt sukker** (`Sukker` → `g_added_sugar`) og **mikronæringsstoffer** (`mg_*`/`µg_*`) importeres
+  nå som VALGFRIE konstituenter (`OPTIONAL_NUTRIENT_MAPPING`, ADR 0100): de emiteres per ingrediens der
+  kilden har dem (varierer; aldri antatt 0). Snapshotet ble beriket via `enrichSnapshot.ts` mot lokalt
+  nedlastet `foods.json`/`sources.json` (samme kontrollerte mønster: ingen runtime-API, kun
+  strukturerte fakta). Verifiserte ekte nutrientId-er/enheter: Vit A som RAE (µg RAE), Vit E som
+  mg-ATE; `Sukker` = tilsatt sukker (distinkt fra `Mono+Di` = totalt). Tilsatt sukker antas aldri =
+  totalt; mangler det, brukes totalt sukker som proxy med caveat/lavere confidence.
 - Hver verdi blir et `EvidenceItem` (per 100 g, `valueBasis: per_100g`, kilde `src-matvaretabellen`,
   `retrievalMethod: api`, `reliabilityTier: high`, `snapshotHash` + `retrievedAt`, confidence 0.85)
   og en `AttributeProvenance` (`attribute: nutrition.per100g.<enhet>`) som knytter faktatallet til

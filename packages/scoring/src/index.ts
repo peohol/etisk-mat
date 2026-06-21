@@ -11,6 +11,38 @@ export type {
 
 export { healthScoreV1 } from "./healthV1";
 export type { HealthScoreV1Options } from "./healthV1";
+
+// Utvidet nutrient-profiling-helseskår (health@1.2.0, ADR 0100). 1.1.0 beholdes som fallback.
+export {
+  healthScoreV2,
+  computeHealthV2,
+  profileFromUnitMap,
+  mapEnergyDensityPer100g,
+  mapFiberPer100g,
+  mapFiberDensityPer100kcal,
+  mapProteinDensityPer100kcal,
+  mapMicronutrientAdequacy,
+  mapAddedSugarBurden,
+  mapSaltBurdenPer100g,
+  mapSaltBurdenPerServing,
+  mapSatFatBurdenPer100g,
+  mapCarbohydrateQuality,
+  mapFatQuality,
+  HEALTH_V2_SUBSCORE_WEIGHTS,
+  HEALTH_V2_RESERVED_WEIGHT,
+  HEALTH_V2_INSCOPE_WEIGHT_TOTAL,
+  HEALTH_V2_NOT_SCORED,
+  MICRONUTRIENT_UNITS,
+  MICRONUTRIENT_REFERENCE_PER_100KCAL,
+  ADDED_SUGAR_PROXY_CONFIDENCE_FACTOR,
+} from "./healthV2";
+export type { HealthScoreV2Options, HealthV2Profile, HealthV2Subscore, HealthV2Computation } from "./healthV2";
+export { recipeHealthScoreV2 } from "./recipeHealthV2";
+export type { RecipeHealthV2Input, RecipeHealthV2Options } from "./recipeHealthV2";
+
+// Datadrevet valg av ingrediens-helseformel: health@1.2.0 ved utvidet data, ellers health@1.1.0.
+export { ingredientHealthScore, hasExtendedHealthData } from "./ingredientHealth";
+export type { IngredientHealthScoreOptions } from "./ingredientHealth";
 export { environmentScoreV1 } from "./environmentV1";
 export type { EnvironmentScoreV1Options } from "./environmentV1";
 export { welfareScoreV1, isWelfareApplicableCategory, WELFARE_CRITICAL_THRESHOLD } from "./welfareV1";

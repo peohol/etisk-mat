@@ -50,7 +50,10 @@ describe.skipIf(!DATABASE_URL)(
       await truncateAll(pool);
     });
 
-    it("skriver oppskriftene med FK-grunnlag og leser dem tilbake", async () => {
+    // Seeden skriver hele Matvaretabellen-korpuset (nå med mikronæring + tilsatt sukker, ADR 0100),
+    // så raddtallet per ingrediens har vokst kraftig – gi de ekte Postgres-round-trippene romslig
+    // margin (samme grunn som idempotens-testen under og matvaretabellen.pg.test sin 30 s).
+    it("skriver oppskriftene med FK-grunnlag og leser dem tilbake", { timeout: 30_000 }, async () => {
       const repos = createPgRepositories(pool);
       const result = await seedExampleRecipes(repos, { mapId });
 
@@ -93,7 +96,7 @@ describe.skipIf(!DATABASE_URL)(
       }
     });
 
-    it("lagrer uspesifisert mengde og seksjoner gjennom RPC-en (ADR 0054)", async () => {
+    it("lagrer uspesifisert mengde og seksjoner gjennom RPC-en (ADR 0054)", { timeout: 30_000 }, async () => {
       const repos = createPgRepositories(pool);
       await seedExampleRecipes(repos, { mapId });
 

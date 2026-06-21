@@ -40,6 +40,13 @@ describe("describeScoreFactor", () => {
     expect(describe1("health", "Uheldig belastning", 90)).toContain("et lavt innhold av stoffer");
   });
 
+  it("dekker health@1.2.0-delskårnavnene (Gunstig næringstetthet / Uheldig næringsbelastning / Makroprofil)", () => {
+    expect(describe1("health", "Gunstig næringstetthet", 90)).toContain("et høyt innhold av næringsstoffer");
+    expect(describe1("health", "Uheldig næringsbelastning", 10)).toContain("et høyt innhold av stoffer");
+    expect(describe1("health", "Makroprofil/forholdstall", 90)).toContain("Balansen i maten");
+    expect(describe1("health", "Makroprofil/forholdstall", 90)).toContain("god");
+  });
+
   it("miljø: høy verdi = liten belastning, og bruker forenklet navn", () => {
     expect(describe1("environment", "Pesticid- og økotoksisk belastning", 90)).toBe(
       "Sprøytemidler og giftstoffer: liten belastning.",

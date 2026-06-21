@@ -15,6 +15,7 @@ import {
   MATVARETABELLEN_LICENSE,
   MATVARETABELLEN_SOURCE_RECORD_ID,
   MAPPED_VALUE_UNITS,
+  ALL_VALUE_UNITS,
   NUTRITION_SCORE_DIMENSION,
   Snapshot,
   computeSnapshotHash,
@@ -30,7 +31,10 @@ const TS = "2026-06-08T00:00:00.000Z";
  */
 const COMBINED_SELECTION = [...INGREDIENT_SELECTION, ...ACQUIRED_SELECTION];
 
-/** De ni tillatte domeneenhetene testimporten skal dekke per ingrediens. */
+/**
+ * Domeneenhetene testimporten skal dekke per ingrediens. `Mono+Di` (totalt sukker) mappes nå til
+ * BÅDE `g_total_sugar` (kanonisk, ADR 0100) og `g_sugar` (legacy-alias), så settet er ti enheter.
+ */
 const ALLOWED_UNITS = [
   "kcal",
   "kJ",
@@ -38,6 +42,7 @@ const ALLOWED_UNITS = [
   "g_fat",
   "g_carbohydrate",
   "g_fiber",
+  "g_total_sugar",
   "g_sugar",
   "g_saturated_fat",
   "g_salt",
@@ -96,7 +101,8 @@ describe("Mapping til Ingredient", () => {
       expect(ingredient.isExampleData).toBe(false);
       expect(ingredient.status).toBe("needs_review");
       expect(ingredient.status).not.toBe("published");
-      expect(ingredient.evidenceIds.length).toBe(MAPPED_VALUE_UNITS.length);
+      // Minst alle påkrevde makroenheter; pluss de valgfrie (tilsatt sukker/mikronæring) som finnes.
+      expect(ingredient.evidenceIds.length).toBeGreaterThanOrEqual(MAPPED_VALUE_UNITS.length);
     }
   });
 
@@ -203,7 +209,7 @@ describe("Mapping til EvidenceItem", () => {
       expect(ev.dimension).toBe("health");
       expect(ev.valueBasis).toBe("per_100g");
       expect(ev.subjectType).toBe("ingredient");
-      expect(MAPPED_VALUE_UNITS).toContain(ev.valueUnit);
+      expect(ALL_VALUE_UNITS).toContain(ev.valueUnit);
       expect(typeof ev.value).toBe("number");
       expect(ev.value).toBeGreaterThanOrEqual(0);
       // Kildemetadata i tråd med SourceRecord for Matvaretabellen.
@@ -234,15 +240,40 @@ describe("Mapping til EvidenceItem", () => {
     }
   });
 
-  it("dekker nøyaktig de ni tillatte domeneenhetene per ingrediens (næringsbevis)", () => {
+  it("har alle påkrevde makroenheter + et delsett av de valgfrie per ingrediens (ADR 0100)", () => {
     expect([...MAPPED_VALUE_UNITS].sort()).toEqual(ALLOWED_UNITS);
+    const allowed = new Set(ALL_VALUE_UNITS);
     for (const row of matvaretabellenImport.rows) {
-      const units = row.evidence
-        .filter((e) => !isMassEvidence(e.id))
-        .map((e) => e.valueUnit)
-        .sort();
-      expect(units).toEqual(ALLOWED_UNITS);
+      const units = row.evidence.filter((e) => !isMassEvidence(e.id)).map((e) => e.valueUnit);
+      // Alle påkrevde makroenheter finnes for hver ingrediens.
+      for (const required of MAPPED_VALUE_UNITS) expect(units).toContain(required);
+      // Ingen enhet utenfor det tillatte settet (påkrevde + valgfrie), og ingen duplikater.
+      for (const unit of units) expect(allowed.has(unit!)).toBe(true);
+      expect(new Set(units).size).toBe(units.length);
     }
+  });
+
+  it("mapper Mono+Di til totalt sukker (g_total_sugar) – samme verdi som legacy g_sugar (ADR 0100)", () => {
+    for (const row of matvaretabellenImport.rows) {
+      const totalSugar = row.evidence.find((e) => e.valueUnit === "g_total_sugar");
+      const legacySugar = row.evidence.find((e) => e.valueUnit === "g_sugar");
+      expect(totalSugar, `mangler g_total_sugar for ${row.selection.ingredientId}`).toBeDefined();
+      expect(legacySugar, `mangler g_sugar for ${row.selection.ingredientId}`).toBeDefined();
+      // Begge stammer fra samme konstituent (Mono+Di) og skal bære identisk verdi.
+      expect(totalSugar?.value).toBe(legacySugar?.value);
+    }
+  });
+
+  it("importerer tilsatt sukker (g_added_sugar) og mikronæring der kilden har dem (ADR 0100)", () => {
+    // Tilsatt sukker (`Sukker`) er nå en egen, kildebelagt verdi – distinkt fra totalt sukker
+    // (`Mono+Di`). Aldri anta tilsatt = totalt; men når kilden HAR feltet, importerer vi det.
+    const added = matvaretabellenImport.evidence.filter((e) => e.valueUnit === "g_added_sugar");
+    expect(added.length).toBeGreaterThan(0);
+    // Mikronæring importeres der den finnes (varierer per matvare).
+    const iron = matvaretabellenImport.evidence.filter((e) => e.valueUnit === "mg_iron");
+    expect(iron.length).toBeGreaterThan(0);
+    // Tilsatt og totalt sukker er distinkte enheter (ikke samme bevis).
+    for (const ev of added) expect(ev.valueUnit).not.toBe("g_total_sugar");
   });
 
   it("bruker kun Matvaretabellen som kilde (ingen andre kilder smugles inn)", () => {

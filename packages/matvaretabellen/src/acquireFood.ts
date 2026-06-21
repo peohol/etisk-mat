@@ -1,6 +1,6 @@
 import type { IngredientCategory } from "@etisk-mat/domain";
 import { computeSnapshotHash } from "./snapshotHash";
-import { MAPPED_CONSTITUENT_IDS } from "./nutrientMapping";
+import { OPTIONAL_CONSTITUENT_IDS, REQUIRED_CONSTITUENT_IDS } from "./nutrientMapping";
 import { RawFood, SnapshotRow, type RawConstituent, type RawPortion } from "./rawSchema";
 import type { IngredientSelection } from "./mapFood";
 import type { ApiFood } from "./api";
@@ -11,22 +11,45 @@ import type { ApiFood } from "./api";
  * valider mot RawFood, og beregn den reproduserbare snapshotHash-en. Porsjonsdata tas med (masse).
  */
 
-/** Bygger en validert SnapshotRow fra en API-matvare. Kaster hvis en mappet konstituent mangler. */
-export function buildAcquiredRow(food: ApiFood, retrievedAt: string): SnapshotRow {
-  const constituents: RawConstituent[] = MAPPED_CONSTITUENT_IDS.map((nutrientId) => {
-    const match = food.constituents.find((c) => c.nutrientId === nutrientId);
-    if (
-      match === undefined ||
-      match.quantity === undefined ||
-      match.unit === undefined ||
-      match.sourceId === undefined
-    ) {
-      throw new Error(
-        `Matvare ${food.foodId} («${food.foodName}») mangler en brukbar konstituent "${nutrientId}".`,
-      );
+/** En API-/fil-konstituent slik vi leser den (felter er valgfrie i kilden). */
+export interface InputConstituentLike {
+  readonly nutrientId: string;
+  readonly sourceId?: string;
+  readonly quantity?: number;
+  readonly unit?: string;
+}
+
+/**
+ * Velger konstituentene snapshotet skal lagre: ALLE påkrevde makroer (kaster hvis en mangler) pluss
+ * de VALGFRIE (tilsatt sukker + mikronæring) som faktisk finnes med en tallverdi. Valgfrie som mangler
+ * hoppes over (aldri antatt 0, ADR 0100). Sortert på nutrientId for reproduserbar hash. Delt av
+ * `buildSnapshot` og `buildAcquiredRow` så de aldri kommer i utakt.
+ */
+export function buildSnapshotConstituents(
+  constituents: readonly InputConstituentLike[],
+  foodLabel: string,
+): RawConstituent[] {
+  const out: RawConstituent[] = [];
+  for (const nutrientId of REQUIRED_CONSTITUENT_IDS) {
+    const match = constituents.find((c) => c.nutrientId === nutrientId);
+    if (match === undefined || match.quantity === undefined || match.unit === undefined || match.sourceId === undefined) {
+      throw new Error(`Matvare ${foodLabel} mangler en brukbar konstituent "${nutrientId}".`);
     }
-    return { nutrientId, sourceId: match.sourceId, quantity: match.quantity, unit: match.unit };
-  }).sort((a, b) => a.nutrientId.localeCompare(b.nutrientId));
+    out.push({ nutrientId, sourceId: match.sourceId, quantity: match.quantity, unit: match.unit });
+  }
+  for (const nutrientId of OPTIONAL_CONSTITUENT_IDS) {
+    const match = constituents.find((c) => c.nutrientId === nutrientId);
+    if (match === undefined || match.quantity === undefined || match.unit === undefined || match.sourceId === undefined) {
+      continue; // valgfri konstituent uten verdi – hopp over (aldri antatt 0)
+    }
+    out.push({ nutrientId, sourceId: match.sourceId, quantity: match.quantity, unit: match.unit });
+  }
+  return out.sort((a, b) => a.nutrientId.localeCompare(b.nutrientId));
+}
+
+/** Bygger en validert SnapshotRow fra en API-matvare. Kaster hvis en PÅKREVD konstituent mangler. */
+export function buildAcquiredRow(food: ApiFood, retrievedAt: string): SnapshotRow {
+  const constituents = buildSnapshotConstituents(food.constituents, `${food.foodId} («${food.foodName}»)`);
 
   const raw = RawFood.parse({
     foodId: food.foodId,

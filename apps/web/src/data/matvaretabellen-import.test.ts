@@ -9,7 +9,10 @@ import {
   provenanceRunView,
 } from "./matvaretabellen-import";
 
-/** De ni domeneenhetene testimporten skal dekke per ingrediens. */
+/**
+ * Domeneenhetene testimporten skal dekke per ingrediens. Totalt sukker (`Mono+Di`) mappes nå til
+ * både `g_total_sugar` (kanonisk, ADR 0100) og `g_sugar` (legacy-alias), så settet er ti enheter.
+ */
 const EXPECTED_UNITS = [
   "kcal",
   "kJ",
@@ -17,6 +20,7 @@ const EXPECTED_UNITS = [
   "g_fat",
   "g_carbohydrate",
   "g_fiber",
+  "g_total_sugar",
   "g_sugar",
   "g_saturated_fat",
   "g_salt",
@@ -38,7 +42,7 @@ describe("Matvaretabellen-testimport (admin-review-data)", () => {
     }
   });
 
-  it("hver ingrediens har EvidenceItem for de ni næringsenhetene", () => {
+  it("hver ingrediens har EvidenceItem for næringsenhetene (inkl. totalt + legacy sukker)", () => {
     for (const ingredient of ingredientReviews) {
       expect(ingredient.nutrients).toHaveLength(EXPECTED_UNITS.length);
       const units = ingredient.nutrients.map((n) => n.valueUnit).sort();

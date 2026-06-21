@@ -14,7 +14,7 @@ import {
   SupabaseIngredientRepository,
   SupabaseSourceSnapshotRepository,
 } from "@etisk-mat/repository";
-import { healthScoreV1 } from "@etisk-mat/scoring";
+import { ingredientHealthScore } from "@etisk-mat/scoring";
 
 /** Næringstall per 100 g for én ingrediens, nøklet på `EvidenceValueUnit` (f.eks. `g_protein`). */
 export type NutritionPer100g = Partial<Record<string, number>>;
@@ -80,8 +80,9 @@ export interface LiveIngredientDetail {
   /** Per-100g `health`-bevis for ingrediensen, i visningsrekkefølge. */
   evidence: NutritionEvidenceDetail[];
   /**
-   * Helseskår (`health@1.1.0`) beregnet server-side fra bevisene over. `null` når ingrediensen
-   * ikke har helsebevis (da vises «ikke vurdert» i stedet for en intetsigende gulv-skår).
+   * Helseskår beregnet server-side fra bevisene over (`health@1.2.0` ved utvidet næringsdata, ellers
+   * `health@1.1.0` – ADR 0100). `null` når ingrediensen ikke har helsebevis (da vises «ikke vurdert»
+   * i stedet for en intetsigende gulv-skår).
    */
   healthScore: Score | null;
 }
@@ -92,7 +93,7 @@ export type LiveIngredientDetailResult =
   | { status: "not_found" }
   | { status: "ok"; detail: LiveIngredientDetail };
 
-/** Visningsrekkefølge for næringsstoffene på detaljsiden (energi først, så makroer). */
+/** Visningsrekkefølge på detaljsiden: energi → makroer → mikronæring (ADR 0100). */
 const EVIDENCE_UNIT_ORDER = [
   "kcal",
   "kJ",
@@ -100,10 +101,32 @@ const EVIDENCE_UNIT_ORDER = [
   "g_fat",
   "g_saturated_fat",
   "g_carbohydrate",
-  "g_sugar",
+  "g_total_sugar",
+  "g_added_sugar",
   "g_fiber",
   "g_salt",
+  "mg_iron",
+  "mg_zinc",
+  "mg_calcium",
+  "mg_magnesium",
+  "mg_potassium",
+  "µg_folate",
+  "µg_b12",
+  "µg_vitamin_d",
+  "mg_vitamin_c",
+  "mg_vitamin_e",
+  "µg_vitamin_a_rae",
+  "µg_iodine",
+  "µg_selenium",
+  // Legacy: vises bare når g_total_sugar mangler.
+  "g_sugar",
 ];
+
+/** Dropp redundant legacy `g_sugar` når `g_total_sugar` finnes (samme verdi, ADR 0100). */
+function dropRedundantLegacySugar<T extends { valueUnit: string }>(rows: T[]): T[] {
+  const hasTotal = rows.some((r) => r.valueUnit === "g_total_sugar");
+  return hasTotal ? rows.filter((r) => r.valueUnit !== "g_sugar") : rows;
+}
 
 /**
  * Leser én ingrediens (på slug) med alle dens per-100g `health`-bevis, inkludert kilde-påstand og
@@ -128,24 +151,25 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
     }
 
     const rows = await createSupabaseEvidenceItemStore(client).selectAll();
-    const evidence: NutritionEvidenceDetail[] = rows
-      .filter(
-        (row) =>
-          row.subject_type === "ingredient" &&
-          row.subject_id === ingredient.id &&
-          row.dimension === "health" &&
-          row.value_basis === "per_100g" &&
-          row.value_unit !== null &&
-          row.value !== null,
-      )
-      .map((row) => ({
-        valueUnit: row.value_unit as string,
-        value: row.value as number,
-        claim: row.claim,
-        confidence: row.confidence,
-        notes: row.notes,
-      }))
-      .sort((a, b) => orderIndex(a.valueUnit) - orderIndex(b.valueUnit));
+    const evidence: NutritionEvidenceDetail[] = dropRedundantLegacySugar(
+      rows
+        .filter(
+          (row) =>
+            row.subject_type === "ingredient" &&
+            row.subject_id === ingredient.id &&
+            row.dimension === "health" &&
+            row.value_basis === "per_100g" &&
+            row.value_unit !== null &&
+            row.value !== null,
+        )
+        .map((row) => ({
+          valueUnit: row.value_unit as string,
+          value: row.value as number,
+          claim: row.claim,
+          confidence: row.confidence,
+          notes: row.notes,
+        })),
+    ).sort((a, b) => orderIndex(a.valueUnit) - orderIndex(b.valueUnit));
 
     // Helseskår fra de samme bevisene: map rader -> validerte EvidenceItem (krever kilde-snapshot)
     // og kjør den godkjente formelen. Kun når det finnes helsebevis; ellers null («ikke vurdert»).
@@ -165,9 +189,9 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
         return source ? [fromEvidenceItemRow(row, source)] : [];
       });
       if (items.length > 0) {
-        const computed = healthScoreV1({ ingredient, evidence: items });
-        // Vis kun når formelen faktisk BRUKTE bevis. Bevis i enheter formelen ikke forstår
-        // (f.eks. kun kcal/fett/karbohydrat) gir ellers en misvisende gulv-skår.
+        // health@1.2.0 (nutrient profiling) ved utvidet næringsdata, ellers health@1.1.0 (ADR 0100).
+        const computed = ingredientHealthScore({ ingredient, evidence: items });
+        // Vis kun når formelen faktisk BRUKTE bevis (ellers en misvisende gulv-skår).
         healthScore = computed.explanation.evidenceIds.length > 0 ? computed : null;
       }
     }
