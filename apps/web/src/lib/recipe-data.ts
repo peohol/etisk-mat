@@ -654,13 +654,14 @@ const reviewableViewByCandidateId: Map<string, RecipeView> = new Map(
 );
 
 /**
- * Forhåndsberegnet indeks: ingrediens-id → sett av oppskrift-id-er som bruker den (både innbakte
- * og alle reviewable). Bygges én gang ved modul-last, slik at «brukt i oppskrifter» blir et O(1)-
- * oppslag + ett membership-filter i stedet for å skanne hver oppskriftslinje per ingrediensside.
+ * Forhåndsberegnet indeks KUN over de INNBAKTE oppskriftene: ingrediens-id → sett av oppskrift-id-er.
+ * Bygges én gang ved modul-last. Bevisst uten reviewable-kandidatene: en forkastet kandidat som deler
+ * id med en innbakt oppskrift (mergeApprovedReviewableViews beholder den innbakte) ville ellers kunne
+ * tilskrive den innbakte oppskriften ingredienser den ikke har (Codex P2).
  */
-const recipeIdsByIngredientId: Map<string, Set<string>> = (() => {
+const embeddedRecipeIdsByIngredientId: Map<string, Set<string>> = (() => {
   const index = new Map<string, Set<string>>();
-  const indexView = (view: RecipeView): void => {
+  for (const view of recipeViews) {
     for (const line of view.ingredients) {
       let ids = index.get(line.ingredientId);
       if (ids === undefined) {
@@ -669,24 +670,46 @@ const recipeIdsByIngredientId: Map<string, Set<string>> = (() => {
       }
       ids.add(view.id);
     }
-  };
-  for (const view of recipeViews) indexView(view);
-  for (const view of reviewableViewByCandidateId.values()) indexView(view);
+  }
   return index;
 })();
 
+/** Id-ene til de innbakte oppskriftene – skiller dem fra godkjente reviewable i en visningsliste. */
+const embeddedRecipeIds: ReadonlySet<string> = new Set(recipeViews.map((view) => view.id));
+
+const NO_RECIPE_IDS: ReadonlySet<string> = new Set();
+
 /**
- * Oppskriftene – blant de gitte synlige visningene – som bruker ingrediensen. Bruker den
- * forhåndsberegnede indeksen, så en ikke-godkjent reviewable-oppskrift (utelatt fra `views`)
- * aldri dukker opp selv om id-en finnes i indeksen.
+ * Ren kjerne: oppskriftene blant `views` som bruker `ingredientId`. Innbakte oppskrifter slås opp
+ * i `embeddedIndex` (O(1)); øvrige (godkjente reviewable – få, og ikke i indeksen) sjekkes mot sine
+ * egne ingredienslinjer. Slik kan en forkastet kandidat med kolliderende id aldri feilaktig markere
+ * en innbakt oppskrift.
  */
+export function selectRecipesUsingIngredient(
+  ingredientId: string,
+  views: readonly RecipeView[],
+  embeddedIds: ReadonlySet<string>,
+  embeddedIndex: ReadonlyMap<string, ReadonlySet<string>>,
+): RecipeView[] {
+  const hits = embeddedIndex.get(ingredientId) ?? NO_RECIPE_IDS;
+  return views.filter((view) =>
+    embeddedIds.has(view.id)
+      ? hits.has(view.id)
+      : view.ingredients.some((line) => line.ingredientId === ingredientId),
+  );
+}
+
+/** Oppskriftene – blant de gitte synlige visningene – som bruker ingrediensen. */
 export function recipesUsingIngredient(
   ingredientId: string,
   views: readonly RecipeView[],
 ): RecipeView[] {
-  const ids = recipeIdsByIngredientId.get(ingredientId);
-  if (ids === undefined) return [];
-  return views.filter((view) => ids.has(view.id));
+  return selectRecipesUsingIngredient(
+    ingredientId,
+    views,
+    embeddedRecipeIds,
+    embeddedRecipeIdsByIngredientId,
+  );
 }
 
 /**
