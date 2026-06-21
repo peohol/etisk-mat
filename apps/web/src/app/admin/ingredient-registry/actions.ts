@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { SupabaseIngredientRepository } from "@etisk-mat/repository";
 import { isIngredientUsed } from "@/data/ingredient-registry";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 const PAGE = "/admin/ingredient-registry";
@@ -24,6 +25,7 @@ function finish(status: string): never {
  * uansett en sletting av en referert rad – fanges som «error». Skriving går via service_role.
  */
 export async function deleteIngredientFromRegistry(formData: FormData): Promise<void> {
+  await assertAdminAction();
   const ingredientId = String(formData.get("ingredientId") ?? "").trim();
   if (!ingredientId) finish("error");
 

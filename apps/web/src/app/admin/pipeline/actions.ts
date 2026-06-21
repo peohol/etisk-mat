@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { RecipeReviewDecisionType } from "@etisk-mat/domain";
 import { buildRecipeReviewDecision, isCandidateAwaitingReview } from "@/data/recipe-review";
+import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 
 /** Felles avslutning: revalidér køen + detaljsiden og hopp tilbake til kandidaten med status-flagg. */
@@ -24,6 +25,7 @@ function finish(candidateId: string, status: string): never {
  * beslutning per kandidat – en ny erstatter den forrige (upsert).
  */
 export async function decideRecipe(formData: FormData): Promise<void> {
+  await assertAdminAction();
   const candidateId = String(formData.get("candidateId") ?? "").trim();
   const decisionRaw = String(formData.get("decision") ?? "");
   const notes = String(formData.get("notes") ?? "");
@@ -53,6 +55,7 @@ export async function decideRecipe(formData: FormData): Promise<void> {
 
 /** Angre en beslutning: legg kandidaten tilbake i køen (sletter Supabase-raden for kandidaten). */
 export async function undoRecipeDecision(formData: FormData): Promise<void> {
+  await assertAdminAction();
   const candidateId = String(formData.get("candidateId") ?? "").trim();
   const repo = getRecipeReviewRepository();
   if (!candidateId || !repo) finish(candidateId, "error");
