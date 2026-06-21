@@ -73,6 +73,11 @@ mette på 100/0 for vanlige varer.
 - Web re-beregner skårene live (`recipeScoresV1`/`ingredientHealthScore`), så visningen tar 1.2.1 i
   bruk uten datamigrasjon. Eventuelle lagrede pipeline-skårer re-skåres via oppdateringsagenten (ADR
   0068) når de blir utdaterte.
+- **Rettens etikkskår bumpes til `ethics-recipe@1.0.1`** (komposisjonsgeometrien er uendret). Etikk
+  komponerer `health.value` direkte, så kalibreringen endrer etikkverdien. Uten versjonsbumpet kunne
+  ikke staleness-/re-åpningslogikken (`isScoreStale`) skille en `ethics_below_threshold`-forkastning
+  laget med gammel helse-kalibrering fra en ny – arkiverte forkastninger hopper over re-skåring og
+  lagrer kun `ethics.formulaVersion`. Bumpet enkoder helse-inndata-avhengigheten (Codex P2).
 - Tersklene er fortsatt **heuristiske** og kan finkalibreres når korpuset vokser; ikke en validert
   medisinsk helsevurdering.
 

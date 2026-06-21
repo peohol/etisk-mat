@@ -52,7 +52,15 @@ export const FORMULA_VERSIONS = {
   healthRecipeV2: "health-recipe@1.2.1",
   environmentRecipeV1: "environment-recipe@1.1.0",
   welfareRecipeV1: "welfare-recipe@1.0.0",
-  ethicsRecipeV1: "ethics-recipe@1.0.0",
+  /**
+   * Rettens etikkskår: geometrisk middel av helse/miljø/(dyrevelferd). Komposisjons-GEOMETRIEN er
+   * uendret, men skåren KOMPONERER `health.value` direkte – så når helse-inndata re-kalibreres
+   * (health-recipe@1.2.1, ADR 0101) endres etikkverdien også. Patch-bumpet til 1.0.1 ENKODER denne
+   * inndata-avhengigheten: uten det kunne ikke oppdateringsagenten/forkastningsgaten skille en
+   * `ethics_below_threshold`-forkastning laget med gammel helse-kalibrering fra en ny (arkiverte
+   * forkastninger hopper over re-skåring og lagrer kun `ethics.formulaVersion`). Se ADR 0101.
+   */
+  ethicsRecipeV1: "ethics-recipe@1.0.1",
   /**
    * Godkjent velferdsrubrikk: avbilder rådata (sjøfasedødelighet m.m.) → `wq_*`-delskårer for
    * oppdrettsfisk. Konservativ (streng fiskemodell). Se docs/scoring/welfare-rubric-0.1.0.md og

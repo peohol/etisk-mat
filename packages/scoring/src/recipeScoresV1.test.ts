@@ -175,7 +175,7 @@ describe("recipeScoresV1 (helse @1.2.1, miljø @1.1.0, velferd/etikk @1.0.0)", (
       ],
     );
     expect(result.ethics).not.toBeNull();
-    expect(result.ethics!.formulaVersion).toBe("ethics-recipe@1.0.0");
+    expect(result.ethics!.formulaVersion).toBe("ethics-recipe@1.0.1");
     // Velferd < 20 → cap 25 skal gjelde også på rettsnivå.
     expect(result.ethics!.value).toBeLessThanOrEqual(25);
     expect(result.ethicsVetoes).toHaveLength(1);
