@@ -30,8 +30,32 @@ export const EvidenceValueUnit = z.enum([
   "g_carbohydrate",
   "g_fiber",
   "g_salt",
+  // `g_sugar` er LEGACY: tolkes som totalt sukker (mono-/disakkarider). Beholdt bakoverkompatibelt
+  // for eksisterende import/visning. Nye formler skal foretrekke `g_total_sugar` og skille tilsatt
+  // sukker (`g_added_sugar`) fra totalt. Se ADR 0100.
   "g_sugar",
+  // Strukturert sukker-skille (ADR 0100): `g_total_sugar` = mono-/disakkarider totalt; `g_added_sugar`
+  // = tilsatt sukker (kun når kilden har et eget felt for det). Mangler tilsatt sukker, skal scoring
+  // bruke totalt sukker som svakere proxy med caveat/lavere confidence – ikke anta 0.
+  "g_total_sugar",
+  "g_added_sugar",
   "g_saturated_fat",
+  // Mikronæringsstoffer (ADR 0100): strukturerte enheter for en egen mikronæringsmodell i helseskåren.
+  // Foreløpig støttet i domene + scoring; Matvaretabellen-test-snapshotet bærer dem ennå IKKE (kun
+  // makroer), så importmappingen er dokumentert som gjenstående. Manuell/utvidet data kan bruke dem nå.
+  "mg_iron",
+  "mg_zinc",
+  "mg_calcium",
+  "mg_magnesium",
+  "mg_potassium",
+  "µg_folate",
+  "µg_b12",
+  "µg_vitamin_d",
+  "mg_vitamin_c",
+  "mg_vitamin_e",
+  "µg_vitamin_a_rae",
+  "µg_iodine",
+  "µg_selenium",
   "kg_co2e",
   "l_water",
   "m2_land",

@@ -30,7 +30,10 @@ const TS = "2026-06-08T00:00:00.000Z";
  */
 const COMBINED_SELECTION = [...INGREDIENT_SELECTION, ...ACQUIRED_SELECTION];
 
-/** De ni tillatte domeneenhetene testimporten skal dekke per ingrediens. */
+/**
+ * Domeneenhetene testimporten skal dekke per ingrediens. `Mono+Di` (totalt sukker) mappes nå til
+ * BÅDE `g_total_sugar` (kanonisk, ADR 0100) og `g_sugar` (legacy-alias), så settet er ti enheter.
+ */
 const ALLOWED_UNITS = [
   "kcal",
   "kJ",
@@ -38,6 +41,7 @@ const ALLOWED_UNITS = [
   "g_fat",
   "g_carbohydrate",
   "g_fiber",
+  "g_total_sugar",
   "g_sugar",
   "g_saturated_fat",
   "g_salt",
@@ -234,7 +238,7 @@ describe("Mapping til EvidenceItem", () => {
     }
   });
 
-  it("dekker nøyaktig de ni tillatte domeneenhetene per ingrediens (næringsbevis)", () => {
+  it("dekker nøyaktig de tillatte domeneenhetene per ingrediens (næringsbevis)", () => {
     expect([...MAPPED_VALUE_UNITS].sort()).toEqual(ALLOWED_UNITS);
     for (const row of matvaretabellenImport.rows) {
       const units = row.evidence
@@ -243,6 +247,24 @@ describe("Mapping til EvidenceItem", () => {
         .sort();
       expect(units).toEqual(ALLOWED_UNITS);
     }
+  });
+
+  it("mapper Mono+Di til totalt sukker (g_total_sugar) – samme verdi som legacy g_sugar (ADR 0100)", () => {
+    for (const row of matvaretabellenImport.rows) {
+      const totalSugar = row.evidence.find((e) => e.valueUnit === "g_total_sugar");
+      const legacySugar = row.evidence.find((e) => e.valueUnit === "g_sugar");
+      expect(totalSugar, `mangler g_total_sugar for ${row.selection.ingredientId}`).toBeDefined();
+      expect(legacySugar, `mangler g_sugar for ${row.selection.ingredientId}`).toBeDefined();
+      // Begge stammer fra samme konstituent (Mono+Di) og skal bære identisk verdi.
+      expect(totalSugar?.value).toBe(legacySugar?.value);
+    }
+  });
+
+  it("importerer IKKE tilsatt sukker (g_added_sugar): snapshotet bærer ikke konstituenten", () => {
+    // Aldri anta tilsatt sukker = totalt sukker. Mangler det i kilden, lar vi det mangle (scoring
+    // bruker totalt sukker som proxy med caveat/lavere confidence).
+    const added = matvaretabellenImport.evidence.filter((e) => e.valueUnit === "g_added_sugar");
+    expect(added).toHaveLength(0);
   });
 
   it("bruker kun Matvaretabellen som kilde (ingen andre kilder smugles inn)", () => {

@@ -18,6 +18,19 @@ export const FORMULA_VERSIONS = {
    */
   healthV1: "health@1.1.0",
   /**
+   * Helseskår, ingrediensnivå, UTVIDET nutrient-profiling-modell (ADR 0100). Bygger videre på den
+   * re-skopede 1.1.0 og legger til energitetthet, bedre karbohydrat-/fettkvalitet, tilsatt sukker
+   * skilt fra totalt sukker (proxy med lavere confidence når tilsatt mangler), protein per energi og
+   * en strukturert mikronæringsmodell. Tre databærende delskårer (A gunstig næringstetthet 35, B
+   * uheldig belastning 35, C makroprofil 20) + 10 reserverte/ikke-implementerte vektpoeng; nevneren
+   * for dekning/confidence er de 90 databærende (samme mønster som 1.1.0). BEVISST utenfor: matrise/
+   * prosessering, biotilgjengelighet, epidemiologiske matgruppeutfall. Terskler er FORELØPIGE og
+   * kalibrerbare – ikke en validert medisinsk helsevurdering. Se docs/scoring/health-1.2.0.md.
+   * 1.0.0/1.1.0 beholdes uendret som egne versjoner (1.1.0 brukes som fallback for ingredienser med
+   * kun grunnleggende makrodata).
+   */
+  healthV2: "health@1.2.0",
+  /**
    * Godkjente oppskriftsskårer (forslag 05, ADR 0037): dimensjonsspesifikk aggregering fra
    * underliggende data, publisert per 100 g (vedtatt grunnlag). Helse fra rettens næringsprofil;
    * miljø fra massevektet intensitet; dyrevelferd massevektet over animalske ingredienser;
@@ -25,6 +38,14 @@ export const FORMULA_VERSIONS = {
    * re-skopede 1.1.0-strukturen (ADR 0096): bare databærende delskårer inngår i confidence-nevneren.
    */
   healthRecipeV1: "health-recipe@1.1.0",
+  /**
+   * Oppskriftens helseskår, UTVIDET nutrient-profiling-modell (ADR 0100). Beregnes fra rettens
+   * massevektede næringsprofil (aldri naivt snitt av ingrediensskårer) gjennom de SAMME
+   * delskår-avbildningene som `health@1.2.0`, med per-porsjon-salt der porsjonsgrunnlag finnes.
+   * Manglende masse/næringsdata senker confidence og forklares; retten holdes aldri tilbake. Se
+   * docs/scoring/health-1.2.0.md. `health-recipe@1.1.0` beholdes uendret som egen versjon.
+   */
+  healthRecipeV2: "health-recipe@1.2.0",
   environmentRecipeV1: "environment-recipe@1.1.0",
   welfareRecipeV1: "welfare-recipe@1.0.0",
   ethicsRecipeV1: "ethics-recipe@1.0.0",

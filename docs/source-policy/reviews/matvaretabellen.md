@@ -99,10 +99,16 @@ ut de fem matvarene, beholder nok råstruktur til at mappingen er etterprøvbar 
 
 ### Mapping og enheter
 
-- Eksplisitt enhetsmapping (`nutrientMapping.ts`) til de ni tillatte `EvidenceValueUnit`-ene:
-  `kcal`←`calories`, `kJ`←`energy`, `g_protein`←`Protein`, `g_fat`←`Fett`, `g_carbohydrate`←`Karbo`,
-  `g_fiber`←`Fiber`, `g_sugar`←`Mono+Di` (Sukkerarter, totalt sukker), `g_saturated_fat`←`Mettet`,
-  `g_salt`←`NaCl`.
+- Eksplisitt enhetsmapping (`nutrientMapping.ts`): `kcal`←`calories`, `kJ`←`energy`,
+  `g_protein`←`Protein`, `g_fat`←`Fett`, `g_carbohydrate`←`Karbo`, `g_fiber`←`Fiber`,
+  `g_saturated_fat`←`Mettet`, `g_salt`←`NaCl`, og totalt sukker `Mono+Di`. **Sukker-skille
+  (ADR 0100):** `Mono+Di` (totalt sukker) mappes nå til BÅDE `g_total_sugar` (kanonisk, brukt av
+  `health@1.2.0`) og `g_sugar` (legacy-alias, bakoverkompatibelt) – ti enheter per ingrediens.
+  **Tilsatt sukker** (`g_added_sugar`) importeres IKKE: snapshotet bærer ikke konstituenten, så det
+  får lov å mangle (scoring bruker totalt sukker som proxy med caveat/lavere confidence; aldri anta
+  tilsatt = totalt). **Mikronæringsstoffer** (`mg_*`/`µg_*`, ADR 0100) er forberedt som en dokumentert,
+  ikke-aktiv mappingtabell (`OPTIONAL_MICRONUTRIENT_MAPPING`) – test-snapshotet bærer dem ikke ennå, så
+  importmappingen for mikronæring gjenstår.
 - Hver verdi blir et `EvidenceItem` (per 100 g, `valueBasis: per_100g`, kilde `src-matvaretabellen`,
   `retrievalMethod: api`, `reliabilityTier: high`, `snapshotHash` + `retrievedAt`, confidence 0.85)
   og en `AttributeProvenance` (`attribute: nutrition.per100g.<enhet>`) som knytter faktatallet til

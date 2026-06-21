@@ -31,6 +31,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0027 – Lagring av veiledede steg og kobling til oppskrift (fase 3, design)](0027-recipe-step-persistence.md)
 - [0091 – Bøynings-tolerant miljø-nøkkelordmatching + herdet «miljø N/A»-gate](0091-miljo-keyword-inflection-og-gate-harding.md)
 - [0099 – Telte delenheter (`countedUnit`) for `stk`-linjer som ikke teller hele varer](0099-counted-subunit-mass.md)
+- [0100 – Utvidet helseskår `health@1.2.0` (nutrient profiling) + nye næringsenheter](0100-health-1-2-0-nutrient-profiling.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).

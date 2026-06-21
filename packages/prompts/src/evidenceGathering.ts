@@ -33,8 +33,12 @@ export interface EvidenceGatheringContext {
 const DIMENSION_GUIDANCE: Record<EvidenceGatheringDimension, string[]> = {
   health: [
     "Du er FAGAGENT FOR ERNÆRING. Hent næringsverdier per 100 g spiselig vare.",
-    "Tillatte enheter: kcal, kJ, g_protein, g_fat, g_carbohydrate, g_fiber, g_salt, g_sugar,",
-    'g_saturated_fat – alle med valueBasis "per_100g". Sett dimension til "health".',
+    "Tillatte enheter: kcal, kJ, g_protein, g_fat, g_carbohydrate, g_fiber, g_salt, g_total_sugar",
+    "(totalt sukker; g_sugar er legacy-alias), g_added_sugar (KUN hvis kilden har eget felt for",
+    "tilsatt sukker – aldri lik totalt), g_saturated_fat, og mikronæring (mg_iron, mg_zinc,",
+    "mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c,",
+    "mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) når tilgjengelig – alle med",
+    'valueBasis "per_100g". Sett dimension til "health".',
   ],
   environment: [
     "Du er FAGAGENT FOR MILJØ. Hent LCA-indikatorer per kg vare.",

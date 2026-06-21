@@ -108,6 +108,9 @@ polymorf. Det innebygde `source` normaliseres til `source_snapshot_id` og rekons
 Nullable `provenance_run_id` (valgfri FK → `provenance_runs`) lagt til i Fase 8B-2C-ii-d (ADR 0019).
 `value_unit`-CHECK utvidet med `g_sugar`/`g_saturated_fat` (migrasjon `…210000`, speiler
 `EvidenceValueUnit`); CHECK-en dropfes og legges til på nytt (samme navn `evidence_items_value_unit_check`).
+Senere utvidet for `health@1.2.0` (migrasjon `…20260621120000`, ADR 0100) med strukturert sukker-skille
+(`g_total_sugar`/`g_added_sugar`) og en mikronæringsmodell (`mg_*`/`µg_*`), og samtidig synket med `g_per_ml`.
+Migrasjonene er kilden til sannhet for den fulle enumlisten; SQL-blokken under er illustrativ og ikke uttømmende.
 
 ```sql
 create table evidence_items (

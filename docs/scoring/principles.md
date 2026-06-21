@@ -18,7 +18,16 @@ Plattformen planlegger skårer for:
 Skåringsmodulen implementerer godkjente formler for `health`, `environment`, `welfare` og `ethics`.
 Helse og miljø ble i 1.1.0 **re-skopet** (ADR 0096) til de delskårene vi faktisk har kilder til:
 `health@1.1.0` (næringstetthet + uheldig belastning) og `environment@1.1.0` (klima, areal,
-biodiversitet, vann, eutrofiering/forsuring, pesticider). De kildeløse delskårene er tatt ut av den
+biodiversitet, vann, eutrofiering/forsuring, pesticider). Helse har i tillegg fått en **utvidet, men
+fortsatt rent komposisjonsbasert** nutrient-profiling-modell `health@1.2.0` /
+`health-recipe@1.2.0` (ADR 0100): energitetthet, bedre karbohydrat-/fettkvalitet, tilsatt sukker
+skilt fra totalt sukker (totalt brukt som svakere proxy med lavere confidence når tilsatt mangler),
+protein per energi og en strukturert mikronæringsmodell. Modellen er **heuristisk nutrient profiling,
+ikke en validert medisinsk helsevurdering** – tersklene er foreløpige og kalibrerbare, og den vurderer
+bevisst **ikke** prosessering/matrise, biotilgjengelighet eller epidemiologiske matgruppeutfall. De tre
+databærende delskårene (A 35 / B 35 / C 20) renormaliseres over 90 vektpoeng, med 10 reservert. 1.0.0/
+1.1.0 beholdes som egne versjoner; **1.1.0 er den dokumenterte fallbacken** for ingredienser som bare
+har grunnleggende makrodata. Se `health-1.2.0.md`. De kildeløse delskårene er tatt ut av den
 aktive formelen og vises som ett samlet forbehold, slik at manglende data som gjelder ALLE oppskrifter
 likt ikke blåser opp usikkerheten – appens poeng er relativ sammenligning. Verdiene er uendret fra
 1.0.0; bare confidence-nevneren og forklaringen endret seg. Se `health-1.1.0.md`/`environment-1.1.0.md`
