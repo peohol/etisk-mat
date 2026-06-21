@@ -63,24 +63,24 @@ describe("ingredientHealthScore (datadrevet valg av health-formel, ADR 0100)", (
     expect(score.formulaVersion).toBe("health@1.1.0");
   });
 
-  it("bruker health@1.2.0 når energidata (kcal) finnes", () => {
+  it("bruker health@1.2.1 når energidata (kcal) finnes", () => {
     const { score, extended } = run([...BASIC, nutrient("kcal", 150)]);
     expect(extended).toBe(true);
-    expect(score.formulaVersion).toBe("health@1.2.0");
+    expect(score.formulaVersion).toBe("health@1.2.1");
   });
 
-  it("bruker health@1.2.0 når mikronæring finnes", () => {
+  it("bruker health@1.2.1 når mikronæring finnes", () => {
     const { score, extended } = run([...BASIC, nutrient("mg_iron", 4)]);
     expect(extended).toBe(true);
-    expect(score.formulaVersion).toBe("health@1.2.0");
+    expect(score.formulaVersion).toBe("health@1.2.1");
   });
 
-  it("bruker health@1.2.0 når tilsatt sukker finnes", () => {
+  it("bruker health@1.2.1 når tilsatt sukker finnes", () => {
     const { score } = run([...BASIC, nutrient("g_added_sugar", 2)]);
-    expect(score.formulaVersion).toBe("health@1.2.0");
+    expect(score.formulaVersion).toBe("health@1.2.1");
   });
 
-  it("g_total_sugar alene (uten øvrig utvidet data) trigger IKKE 1.2.0 (regnes som basis-sukker)", () => {
+  it("g_total_sugar alene (uten øvrig utvidet data) trigger IKKE 1.2.1 (regnes som basis-sukker)", () => {
     const { extended } = run([
       nutrient("g_fiber", 5),
       nutrient("g_protein", 5),

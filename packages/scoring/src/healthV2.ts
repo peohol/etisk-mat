@@ -3,10 +3,12 @@ import { FORMULA_VERSIONS } from "./versions";
 import type { IngredientScoringInput } from "./types";
 
 /**
- * Helseskår for én ingrediens, versjon `health@1.2.0` (NUTRIENT PROFILING – ikke en validert
+ * Helseskår for én ingrediens, versjon `health@1.2.1` (NUTRIENT PROFILING – ikke en validert
  * ernæringsmedisinsk fasit). Utvider den re-skopede `health@1.1.0` (ADR 0096) med flere
  * komposisjonsbaserte komponenter, men holder seg BEVISST innenfor det rene komposisjons-/
- * nutrient-profiling-domenet. Se docs/scoring/health-1.2.0.md og ADR 0100.
+ * nutrient-profiling-domenet. 1.2.1 KALIBRERER 1.2.0s foreløpige terskler mot kildebelagte
+ * referanser (EU-ernæringspåstander, FSA-trafikklys, WCRF, Helsedir/NNR 2023); strukturen er ellers
+ * uendret fra 1.2.0. Se docs/scoring/health-1.2.1.md (1.2.0 beholdt som historikk) og ADR 0100/0101.
  *
  * Modellen vurderer KUN næringssammensetning. Den vurderer IKKE (og trekker derfor ikke ned
  * confidence for):
@@ -27,16 +29,17 @@ import type { IngredientScoringInput } from "./types";
  * confidence-nevneren (de blåser dermed ikke opp usikkerheten). Verdien renormaliseres over de
  * tilgjengelige av A/B/C.
  *
- * ALLE terskler under er FORELØPIGE og kalibrerbare (ikke validerte). De er begrunnet i NNR 2023 /
- * Helsedirektoratet på et grovt nivå, men skal senere kalibreres mot Matvaretabellen-distribusjonen
- * og NNR/Helsedirektoratet-referanser (TODO – se ADR 0100).
+ * Tersklene er nå KALIBRERT (1.2.1, ADR 0101) mot kildebelagte referanser – EU-ernæringspåstander
+ * (Forordning (EF) 1924/2006), FSA-trafikklys, WCRFs energitetthetsbånd og Helsedirektoratet/NNR 2023
+ * – sanity-sjekket mot Matvaretabellen-korpuset. De er fortsatt heuristiske (ikke en validert
+ * medisinsk fasit) og kan finkalibreres videre når korpuset vokser. Se konstantblokken under.
  */
 
 const SCORE_FLOOR = 1;
 const SCORE_CEIL = 100;
 
 /** Beskriver inndata-kontrakten (for reproduserbarhet via `dataVersion`). */
-const HEALTH_V2_DATA_VERSION = "health-nutrient-profile@1.2.0";
+const HEALTH_V2_DATA_VERSION = "health-nutrient-profile@1.2.1";
 
 /** Nominelle vekter for de databærende delskårene (A/B/C). D (10) er reservert, ikke aktiv. */
 export const HEALTH_V2_SUBSCORE_WEIGHTS = {
@@ -100,38 +103,49 @@ export const MICRONUTRIENT_UNITS = Object.keys(
   MICRONUTRIENT_REFERENCE_PER_100KCAL,
 ) as EvidenceValueUnit[];
 
-// --- Foreløpige terskler (kalibrerbare konstanter) --------------------------------------------
-/** Fiber per 100 g som regnes som svært gunstig (full delpoeng). NNR: «høyt fiberinnhold» ~ ≥6 g/100g. */
-const FIBER_PER_100G_HIGH = 10;
-/** Fiber per 100 kcal som regnes som svært gunstig (typisk grønnsaker/belgvekster). */
+// --- Kalibrerte terskler (health@1.2.1) -------------------------------------------------------
+// Tersklene er nå forankret i ETABLERTE, kildebelagte referanser i stedet for runde anslag (ADR
+// 0101). Primæranker: EU-ernæringspåstander (Forordning (EF) 1924/2006, brukt på norske produkter),
+// FSA front-of-pack-trafikklys (rød/gul/grønn per 100 g – mye brukt som nordisk referanse), WCRFs
+// energitetthetsbånd, og Helsedirektoratet/NNR 2023-inntak. Tersklene er sanity-sjekket mot
+// Matvaretabellen-korpusets faktiske distribusjon (n=47). Fortsatt heuristisk nutrient profiling –
+// ikke en validert medisinsk helsevurdering.
+
+/** Fiber per 100 g for full delpoeng. EU «høyt fiberinnhold» = ≥ 6 g/100 g (korpus: p90 ≈ 9,4). */
+const FIBER_PER_100G_HIGH = 6;
+/** Fiber per 100 kcal for full delpoeng. EU «høyt fiberinnhold» (alt.) = ≥ 3 g/100 kcal. */
 const FIBER_PER_100KCAL_HIGH = 3;
-/** Protein per 100 kcal som regnes som svært gunstig (mager proteinkilde). */
-const PROTEIN_PER_100KCAL_HIGH = 10;
+/** Protein per 100 kcal for full delpoeng. EU «høyt proteininnhold» = 20 E% = 5 g protein/100 kcal. */
+const PROTEIN_PER_100KCAL_HIGH = 5;
 
-/** Energitetthet: «fri» terskel (kcal/100g) før energi gir trekk, og skala for trekket. */
-const ENERGY_DENSITY_FREE_KCAL = 100;
-const ENERGY_DENSITY_PENALTY_PER_KCAL = 0.08; // 500 kcal/100g → −32; 900 → −64 (clamp 100)
+/**
+ * Energitetthet: «fri» terskel (kcal/100 g) før energi gir trekk, og skala for trekket. WCRF regner
+ * < 125 kcal/100 g som LAV energitetthet (fri); skalaen gir ~41 trekk ved 400 kcal/100 g (korpus p75
+ * ≈ 345) og når taket ved ~792 kcal/100 g (rene oljer/fett).
+ */
+const ENERGY_DENSITY_FREE_KCAL = 125;
+const ENERGY_DENSITY_PENALTY_PER_KCAL = 0.15;
 
-/** Salt per 100 g: trekk per gram og tak. */
-const SALT_PENALTY_PER_G = 20;
+/** Salt per 100 g: trekk per gram og tak. FSA-trafikklys rødt ≥ 1,5 g/100 g → ~45 trekk. */
+const SALT_PENALTY_PER_G = 30;
 const SALT_PENALTY_CAP = 80;
-/** Salt per porsjon (oppskrift): trekk per gram og tak (måltidsnært saltmål). */
+/** Salt per porsjon (oppskrift): måltidsnært mål. Helsedir ≤ 5 g/dag → ~1,7 g/måltid → ~51 trekk. */
 const SALT_SERVING_PENALTY_PER_G = 30;
 const SALT_SERVING_PENALTY_CAP = 80;
-/** Mettet fett per 100 g: trekk per gram og tak. */
-const SATFAT_PENALTY_PER_G = 3;
-const SATFAT_PENALTY_CAP = 60;
-/** Tilsatt sukker per 100 g: HARDERE trekk per gram (primær). */
+/** Mettet fett per 100 g: trekk per gram og tak. FSA-trafikklys rødt ≥ 5 g/100 g → 50 trekk (midt). */
+const SATFAT_PENALTY_PER_G = 10;
+const SATFAT_PENALTY_CAP = 70;
+/** Tilsatt sukker per 100 g: HARDERE trekk (primær). FSA sukker rødt ≥ 22,5 g/100 g → mot taket. */
 const ADDED_SUGAR_PENALTY_PER_G = 4;
 const ADDED_SUGAR_PENALTY_CAP = 80;
-/** Totalt sukker per 100 g: MILDERE trekk (svakere proxy når tilsatt sukker mangler). */
+/** Totalt sukker per 100 g: MILDERE trekk (svakere proxy når tilsatt sukker mangler – bevisst lav). */
 const TOTAL_SUGAR_PROXY_PENALTY_PER_G = 2;
 const TOTAL_SUGAR_PROXY_PENALTY_CAP = 50;
 
 /** Intern vekting av belastningskomponentene (sukker noe tyngst; energi moderat). */
 const BURDEN_COMPONENT_WEIGHTS = { salt: 1, satfat: 1, sugar: 1.2, energy: 0.6 } as const;
 
-/** Makroforhold: fiber/karbo som regnes som svært gunstig (andel). */
+/** Makroforhold: fiber/karbo for full delpoeng (belgvekst-nivå ≈ 0,2; korpus belgvekster ≥ 0,2). */
 const FIBER_CARB_RATIO_HIGH = 0.2;
 
 function clamp(value: number, lo: number, hi: number): number {
@@ -331,7 +345,7 @@ function totalSugarUnit(profile: HealthV2Profile, map: ReadonlyMap<EvidenceValue
 }
 
 /**
- * Beregner `health@1.2.0`-delskårene fra en næringsprofil. Ren funksjon (ingen evidens/confidence) –
+ * Beregner `health@1.2.1`-delskårene fra en næringsprofil. Ren funksjon (ingen evidens/confidence) –
  * delt mellom ingrediens- og oppskriftsnivå slik at avbildningene er identiske. `presentUnits` sier
  * hvilke evidens-enheter som faktisk lå til grunn (for evidens-sporing i wrapperen).
  */
@@ -538,7 +552,7 @@ export interface HealthScoreV2Options {
 }
 
 /**
- * Beregner `health@1.2.0` for én ingrediens. Kaster ikke på manglende data – manglende komponenter
+ * Beregner `health@1.2.1` for én ingrediens. Kaster ikke på manglende data – manglende komponenter
  * senker dekning/confidence og merkes i forklaringen; manglende negative næringsstoff antas ALDRI 0.
  */
 export function healthScoreV2(input: IngredientScoringInput, options: HealthScoreV2Options = {}): Score {
@@ -592,7 +606,7 @@ export function healthScoreV2(input: IngredientScoringInput, options: HealthScor
   if (ingredient.isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");
 
   const explanation: ScoreExplanation = {
-    summary: `Helseskår (health@1.2.0, nutrient profiling) fra ${computation.availableWeight} av ${HEALTH_V2_INSCOPE_WEIGHT_TOTAL} databærende vektpoeng (10 reservert).`,
+    summary: `Helseskår (health@1.2.1, nutrient profiling) fra ${computation.availableWeight} av ${HEALTH_V2_INSCOPE_WEIGHT_TOTAL} databærende vektpoeng (10 reservert).`,
     factors,
     evidenceIds: usedEvidenceIds,
     caveats,

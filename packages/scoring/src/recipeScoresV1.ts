@@ -558,10 +558,10 @@ function recipeEthics(
     value: composed.value,
     confidence: composed.confidence,
     formulaVersion: FORMULA_VERSIONS.ethicsRecipeV1,
-    dataVersion: "ethics-recipe-composition@1.0.0",
+    dataVersion: "ethics-recipe-composition@1.0.1",
     computedAt,
     explanation: {
-      summary: `Rettens etikkskår (ethics-recipe@1.0.0): geometrisk middel av rettens delskårer${composed.caps.length > 0 ? ", med cap" : ""}.`,
+      summary: `Rettens etikkskår (ethics-recipe@1.0.1): geometrisk middel av rettens delskårer${composed.caps.length > 0 ? ", med cap" : ""}.`,
       factors,
       evidenceIds: [],
       caveats,

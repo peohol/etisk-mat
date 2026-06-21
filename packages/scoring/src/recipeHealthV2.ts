@@ -12,11 +12,11 @@ import {
 } from "./healthV2";
 
 /**
- * Oppskriftens helseskår `health-recipe@1.2.0` (nutrient profiling). Bygger – som forslag 05 / ADR
+ * Oppskriftens helseskår `health-recipe@1.2.1` (nutrient profiling). Bygger – som forslag 05 / ADR
  * 0037 og `health-recipe@1.1.0` – rettens helseprofil fra UNDERLIGGENDE, massevektede næringsdata
  * (aldri et naivt snitt av ingrediensskårer), og mater den gjennom NØYAKTIG de samme
  * delskår-avbildningene som ingrediensnivået (`computeHealthV2`). I tillegg beregnes per-porsjon-salt
- * der porsjonsgrunnlag finnes. Se docs/scoring/health-1.2.0.md og ADR 0100.
+ * der porsjonsgrunnlag finnes. Se docs/scoring/health-1.2.1.md og ADR 0100.
  *
  * Manglende masse/næringsdata holder ALDRI retten tilbake: den vises uansett, men skår/confidence
  * reflekterer hvor mye som faktisk er kildebelagt. Manglende næringsstoff antas ALDRI å være 0.
@@ -94,7 +94,7 @@ interface DishUnitEntry {
 }
 
 /**
- * Beregner `health-recipe@1.2.0`. Returnerer null bare hvis ingen masse kunne løses (ingen profil i
+ * Beregner `health-recipe@1.2.1`. Returnerer null bare hvis ingen masse kunne løses (ingen profil i
  * det hele tatt); ellers en Score med caveats og confidence som reflekterer dekningen.
  */
 export function recipeHealthScoreV2(
@@ -251,10 +251,10 @@ export function recipeHealthScoreV2(
     value: clamp(computation.value, SCORE_FLOOR, SCORE_CEIL),
     confidence,
     formulaVersion: FORMULA_VERSIONS.healthRecipeV2,
-    dataVersion: "health-recipe-nutrient-profile@1.2.0",
+    dataVersion: "health-recipe-nutrient-profile@1.2.1",
     computedAt,
     explanation: {
-      summary: `Rettens helseskår (health-recipe@1.2.0, nutrient profiling) fra massevektet næringsprofil per 100 g (${computation.availableWeight} av ${HEALTH_V2_INSCOPE_WEIGHT_TOTAL} databærende vektpoeng dekket).`,
+      summary: `Rettens helseskår (health-recipe@1.2.1, nutrient profiling) fra massevektet næringsprofil per 100 g (${computation.availableWeight} av ${HEALTH_V2_INSCOPE_WEIGHT_TOTAL} databærende vektpoeng dekket).`,
       factors,
       evidenceIds: usedEvidenceIds,
       caveats,

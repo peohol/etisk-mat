@@ -6,8 +6,12 @@ import {
   mapEnergyDensityPer100g,
   mapFatQuality,
   mapCarbohydrateQuality,
+  mapFiberDensityPer100kcal,
+  mapFiberPer100g,
   mapMicronutrientAdequacy,
   mapProteinDensityPer100kcal,
+  mapSaltBurdenPer100g,
+  mapSatFatBurdenPer100g,
 } from "./index";
 import type { IngredientScoringInput } from "./index";
 
@@ -72,12 +76,12 @@ function healthyFull(): EvidenceItem[] {
   ];
 }
 
-describe("healthScoreV2 (health@1.2.0)", () => {
+describe("healthScoreV2 (health@1.2.1)", () => {
   it("produserer en gyldig Score med riktig versjon/dimensjon/grunnlag", () => {
     const score = run(healthyFull());
     expect(() => Score.parse(score)).not.toThrow();
     expect(score.dimension).toBe("health");
-    expect(score.formulaVersion).toBe("health@1.2.0");
+    expect(score.formulaVersion).toBe("health@1.2.1");
     expect(score.basis).toBe("per_100g");
     expect(score.value).toBeGreaterThanOrEqual(1);
     expect(score.value).toBeLessThanOrEqual(100);
@@ -187,7 +191,7 @@ describe("healthScoreV2 (health@1.2.0)", () => {
   });
 });
 
-describe("health@1.2.0 rene avbildningsfunksjoner", () => {
+describe("health@1.2.1 rene avbildningsfunksjoner", () => {
   it("mapEnergyDensityPer100g: lav tetthet ~100, høy tetthet lavere", () => {
     expect(mapEnergyDensityPer100g(90).value).toBe(100);
     expect(mapEnergyDensityPer100g(900).value).toBeLessThan(mapEnergyDensityPer100g(300).value);
@@ -203,6 +207,36 @@ describe("health@1.2.0 rene avbildningsfunksjoner", () => {
     const m = mapMicronutrientAdequacy({ mg_iron: 0.45, mg_vitamin_c: 4 })!;
     expect(m.value).toBeCloseTo(100, 0); // begge på referansetetthet → full dekning
     expect(m.count).toBe(2);
+  });
+});
+
+// Regresjonsvakt for KALIBRERINGEN (health@1.2.1, ADR 0101): tersklene skal treffe de kildebelagte
+// referanseverdiene nøyaktig. Endres en konstant uten kilde, ryker en av disse.
+describe("health@1.2.1 kalibreringsanker (kildebelagte referanser)", () => {
+  it("fiber: EU «høyt fiberinnhold» = 6 g/100 g eller 3 g/100 kcal → full delpoeng", () => {
+    expect(mapFiberPer100g(6).value).toBeCloseTo(100, 5);
+    expect(mapFiberPer100g(3).value).toBeCloseTo(50, 5);
+    expect(mapFiberDensityPer100kcal(3, 100)!.value).toBeCloseTo(100, 5);
+  });
+
+  it("protein: EU «høyt proteininnhold» = 20 E% = 5 g/100 kcal → full delpoeng", () => {
+    expect(mapProteinDensityPer100kcal(5, 100)!.value).toBeCloseTo(100, 5);
+    expect(mapProteinDensityPer100kcal(2.5, 100)!.value).toBeCloseTo(50, 5); // 10 E% = «kilde til protein»
+  });
+
+  it("energitetthet: WCRF lav (< 125 kcal/100 g) er fri; 400 kcal/100 g → ~41 trekk", () => {
+    expect(mapEnergyDensityPer100g(125).value).toBeCloseTo(100, 5);
+    expect(mapEnergyDensityPer100g(400).value).toBeCloseTo(58.75, 2); // 100 − (400−125)·0,15
+  });
+
+  it("salt: FSA-trafikklys rødt (1,5 g/100 g) → ~45 trekk (verdi 55)", () => {
+    expect(mapSaltBurdenPer100g(1.5).value).toBeCloseTo(55, 5); // 100 − 1,5·30
+    expect(mapSaltBurdenPer100g(0.3).value).toBeCloseTo(91, 5); // EU «lavt saltinnhold» → mildt trekk
+  });
+
+  it("mettet fett: FSA-trafikklys rødt (5 g/100 g) → 50 trekk (verdi 50, midtpunkt)", () => {
+    expect(mapSatFatBurdenPer100g(5).value).toBeCloseTo(50, 5); // 100 − 5·10
+    expect(mapSatFatBurdenPer100g(1.5).value).toBeCloseTo(85, 5); // EU «lavt innhold av mettet fett»
   });
 });
 

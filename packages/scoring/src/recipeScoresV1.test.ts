@@ -95,10 +95,11 @@ function run(
   );
 }
 
-describe("recipeScoresV1 (helse @1.2.0, miljø @1.1.0, velferd/etikk @1.0.0)", () => {
-  it("helse: rettens næringsprofil per 100 g mater de godkjente avbildningene (health-recipe@1.2.0)", () => {
+describe("recipeScoresV1 (helse @1.2.1, miljø @1.1.0, velferd/etikk @1.0.0)", () => {
+  it("helse: rettens næringsprofil per 100 g mater de godkjente avbildningene (health-recipe@1.2.1)", () => {
     // To linjer à 100 g: fiber 10 og 0 → rettens fiber per 100 g = 5. Med kun fiberdata har bare
-    // delskår A (gunstig næringstetthet) grunnlag → mapFiberPer100g(5) = 50 (renormalisert til seg selv).
+    // delskår A (gunstig næringstetthet) grunnlag → mapFiberPer100g(5) (renormalisert til seg selv).
+    // health@1.2.1 (ADR 0101): «høyt fiberinnhold» = 6 g/100 g (EU) → (5/6)·100 = 83,3 (var 50 i 1.2.0).
     const result = run(
       [gLine("a", 100), gLine("b", 100)],
       [ing("a"), ing("b")],
@@ -109,8 +110,8 @@ describe("recipeScoresV1 (helse @1.2.0, miljø @1.1.0, velferd/etikk @1.0.0)", (
     expect(() => Score.parse(health)).not.toThrow();
     expect(health.subjectType).toBe("recipe");
     expect(health.basis).toBe("per_100g");
-    expect(health.formulaVersion).toBe("health-recipe@1.2.0");
-    expect(health.value).toBeCloseTo(50, 5);
+    expect(health.formulaVersion).toBe("health-recipe@1.2.1");
+    expect(health.value).toBeCloseTo(83.333, 2);
     expect(health.explanation.caveats.some((c) => c.includes("tilberedte"))).toBe(true);
     expect(health.explanation.caveats.some((c) => c.includes("holder ikke oppskriften tilbake"))).toBe(
       true,
@@ -174,7 +175,7 @@ describe("recipeScoresV1 (helse @1.2.0, miljø @1.1.0, velferd/etikk @1.0.0)", (
       ],
     );
     expect(result.ethics).not.toBeNull();
-    expect(result.ethics!.formulaVersion).toBe("ethics-recipe@1.0.0");
+    expect(result.ethics!.formulaVersion).toBe("ethics-recipe@1.0.1");
     // Velferd < 20 → cap 25 skal gjelde også på rettsnivå.
     expect(result.ethics!.value).toBeLessThanOrEqual(25);
     expect(result.ethicsVetoes).toHaveLength(1);
