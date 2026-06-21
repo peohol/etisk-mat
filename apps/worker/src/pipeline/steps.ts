@@ -7,6 +7,7 @@ import {
   RejectedCandidate,
   Slug,
   canTransitionCandidate,
+  crossCheckIngredientQuantities,
   evaluatePublication,
   normalizeSourceUrlKey,
   normalizeTitleKey,
@@ -432,6 +433,24 @@ export async function runStandardizeStep(
     const halted = await haltCandidate(
       candidate,
       standardization.run.errors.join("; ") || "Standardisering validerte ikke.",
+      stores,
+    );
+    return { candidate: halted, run: standardization.run, outcome: "halted" };
+  }
+  // Deterministisk mengde-kryssjekk (ADR 0101): re-parse kildens masse-/volummengder med ren kode
+  // og stopp til review hvis et eksplisitt oppgitt tall ikke gjenfinnes i utkastet (mulig feilavlest
+  // tall fra LLM-en). Konservativ – hopper over tellinger, ukjente enheter og intervaller.
+  const mismatches = crossCheckIngredientQuantities(
+    extract.ingredientLines,
+    standardization.data.ingredients,
+  );
+  if (mismatches.length > 0) {
+    const detail = mismatches
+      .map((m) => `«${m.line}» (${m.sourceQuantity} ${m.unit})`)
+      .join(", ");
+    const halted = await haltCandidate(
+      candidate,
+      `Mengde-kryssjekk: kilden oppgir ${detail}, men ingen ingrediens i utkastet har tilsvarende kanonisk mengde – mulig feiltolket tall (ADR 0101).`,
       stores,
     );
     return { candidate: halted, run: standardization.run, outcome: "halted" };

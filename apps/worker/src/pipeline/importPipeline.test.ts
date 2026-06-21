@@ -178,6 +178,36 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
     expect(last?.lastError).toContain("kilderegisteret");
   });
 
+  it("mengde-kryssjekk stopper når et kildetall ikke gjenfinnes i utkastet (ADR 0101)", async () => {
+    // Kilden oppgir «2 dl fløte» (= 200 ml), men standardiserings-svaret bærer bare 20 ml –
+    // en mulig feilavlest mengde. Den deterministiske re-parsingen skal fange avviket.
+    const client = stubClient({
+      "recipe-extraction": () =>
+        JSON.stringify({ ...VALID_EXTRACT, ingredientLines: ["2 dl fløte"] }),
+      "recipe-standardization": () =>
+        JSON.stringify({
+          ...VALID_RECIPE,
+          ingredients: [
+            {
+              ingredientId: "ing-flote",
+              displayQuantity: 20,
+              displayUnit: "ml",
+              canonicalQuantity: 20,
+              canonicalUnit: "ml",
+            },
+          ],
+        }),
+    });
+    const { deps, savedCandidates } = memoryDeps({ client });
+    const result = await runImportPipeline(INPUT, deps);
+
+    expect(result.outcome).toBe("halted");
+    expect(result.haltedAt).toBe("standardize");
+    const last = savedCandidates.at(-1);
+    expect(last?.status).toBe("extracted");
+    expect(last?.lastError).toContain("Mengde-kryssjekk");
+  });
+
   it("kjent fingeravtrykk i korpus → forkastes i forfilteret uten modellkall", async () => {
     const { deps, savedCandidates, savedRejected } = memoryDeps({ corpusHasFingerprint: true });
     const result = await runImportPipeline(INPUT, deps);

@@ -23,6 +23,7 @@ Vi bygger grunnmur før produkt. Hold endringer små, ryddige og utvidbare.
 6. **Språk:** Brukerrettet tekst skal være på norsk bokmål.
 7. **Enheter:** Tillatte visningsenheter er `g`, `ml`, `ts`, `ss`, `stk`. Intern beregning skjer på kanoniske enheter (primært gram/ml). `stk` krever sporbar omregning (standardvekt `gramPerPiece` eller eksplisitt `canonicalQuantity`); se `docs/adr/0006`.
 8. **Aggregering:** Oppskriftsnivåskårer beregnes fra underliggende data, ikke som naivt gjennomsnitt av ferdige ingrediensskårer.
+9. **Deterministiske tall:** Numeriske fakta (næring, miljø, dyrevelferd, pris, masse/tetthet) hentes alltid fra deterministisk kode mot versjonerte snapshots/kilder – aldri produsert av en LLM. LLM brukes kun til å tolke tekst (ekstraksjon, standardisering, parsing, kanonisering, forklaring). Der en agent uunngåelig leser av et tall fra rå kildetekst (mengde-parsing, ADR 0052 steg 5–6), kryssjekkes tallet deterministisk (ADR 0101). Se ADR 0057/0073/0074/0075/0084 for de deterministiske bevislagene.
 
 ## Sikkerhet og avgrensninger (v1)
 
