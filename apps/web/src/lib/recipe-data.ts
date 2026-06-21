@@ -654,6 +654,42 @@ const reviewableViewByCandidateId: Map<string, RecipeView> = new Map(
 );
 
 /**
+ * Forhåndsberegnet indeks: ingrediens-id → sett av oppskrift-id-er som bruker den (både innbakte
+ * og alle reviewable). Bygges én gang ved modul-last, slik at «brukt i oppskrifter» blir et O(1)-
+ * oppslag + ett membership-filter i stedet for å skanne hver oppskriftslinje per ingrediensside.
+ */
+const recipeIdsByIngredientId: Map<string, Set<string>> = (() => {
+  const index = new Map<string, Set<string>>();
+  const indexView = (view: RecipeView): void => {
+    for (const line of view.ingredients) {
+      let ids = index.get(line.ingredientId);
+      if (ids === undefined) {
+        ids = new Set();
+        index.set(line.ingredientId, ids);
+      }
+      ids.add(view.id);
+    }
+  };
+  for (const view of recipeViews) indexView(view);
+  for (const view of reviewableViewByCandidateId.values()) indexView(view);
+  return index;
+})();
+
+/**
+ * Oppskriftene – blant de gitte synlige visningene – som bruker ingrediensen. Bruker den
+ * forhåndsberegnede indeksen, så en ikke-godkjent reviewable-oppskrift (utelatt fra `views`)
+ * aldri dukker opp selv om id-en finnes i indeksen.
+ */
+export function recipesUsingIngredient(
+  ingredientId: string,
+  views: readonly RecipeView[],
+): RecipeView[] {
+  const ids = recipeIdsByIngredientId.get(ingredientId);
+  if (ids === undefined) return [];
+  return views.filter((view) => ids.has(view.id));
+}
+
+/**
  * Slår sammen de innbakte publiserte oppskriftene med de needs_review-oppskriftene admin har
  * godkjent (`approvedCandidateIds`). Ren funksjon – deduplisert på oppskrift-id (innbakt vinner).
  */

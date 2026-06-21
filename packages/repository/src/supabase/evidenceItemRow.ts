@@ -21,13 +21,35 @@ export interface EvidenceItemRow {
   provenance_run_id: string | null;
 }
 
+/** Filtre for et avgrenset uttrekk av `evidence_items` (alle felt valgfrie = ingen filtrering). */
+export interface EvidenceItemQuery {
+  subjectType?: string;
+  subjectId?: string;
+  dimension?: string;
+  valueBasis?: string;
+}
+
 /** Lagringsuavhengig port for rad-I/O mot `evidence_items`. */
 export interface EvidenceItemRowStore {
   insert(row: EvidenceItemRow): Promise<void>;
   upsert(row: EvidenceItemRow): Promise<void>;
   selectById(id: string): Promise<EvidenceItemRow | null>;
   selectAll(): Promise<EvidenceItemRow[]>;
+  /**
+   * Avgrenset uttrekk: filtrene pushes til databasen (ikke full-tabell-skann + JS-filtrering).
+   * Brukes av leseflater som kun trenger ett subjekt/én dimensjon.
+   */
+  selectWhere(query: EvidenceItemQuery): Promise<EvidenceItemRow[]>;
   deleteById(id: string): Promise<boolean>;
+}
+
+/** Beholder kun rader som matcher alle satte filterfelt (felles for ekte og falske stores). */
+export function matchesEvidenceQuery(row: EvidenceItemRow, query: EvidenceItemQuery): boolean {
+  if (query.subjectType !== undefined && row.subject_type !== query.subjectType) return false;
+  if (query.subjectId !== undefined && row.subject_id !== query.subjectId) return false;
+  if (query.dimension !== undefined && row.dimension !== query.dimension) return false;
+  if (query.valueBasis !== undefined && row.value_basis !== query.valueBasis) return false;
+  return true;
 }
 
 /** Mapper en validert EvidenceItem til en databaserad. Det innebygde source lagres ikke her. */
