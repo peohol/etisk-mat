@@ -2059,8 +2059,11 @@ a.em-card:hover {
   cursor: default; /* ingen synlig antydning om at kortet er klikkbart */
   -webkit-user-select: none;
   user-select: none;
-}
-.em-gate__card:focus-visible {
+  /* Leiret ring rundt kortet: PERMANENT og dekorativ – vises ved innlasting og blir VÆRENDE.
+     Lå tidligere bare på :focus-visible og forsvant når kortet mistet fokus (klikk utenfor).
+     `outline` påvirker ikke layout og følger border-radius. Kortet er eneste fokuserbare element
+     mens porten er åpen (og auto-fokuseres), så den permanente ringen fungerer også som
+     fokusindikator. */
   outline: 2px solid var(--em-accent);
   outline-offset: 3px;
 }
