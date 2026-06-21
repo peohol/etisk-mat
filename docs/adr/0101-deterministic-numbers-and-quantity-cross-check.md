@@ -1,0 +1,85 @@
+# ADR 0101: Deterministiske tall + mengde-kryssjekk i importen
+
+- Status: Akseptert
+- Dato: 2026-06-21
+- Relaterte: ADR 0052 (agentpipeline for oppskrifter), ADR 0055 (deterministisk provenance),
+  ADR 0057 (deterministisk bevisinnsamling), ADR 0073/0074/0075/0084 (deterministiske bevislag),
+  ADR 0006/0029 (enheter og omregning), ADR 0054 (uspesifiserte mengder)
+
+## Kontekst
+
+Importen drives av KI-agenter (ADR 0052/0053). LLM-er er ikke-deterministiske: samme input kan gi
+litt ulik output, og i verste fall kan en modell finne på et tall (hallusinasjon). For en
+kildebelagt plattform er det uakseptabelt for **numeriske fakta** – de skal være reproduserbare og
+etterprøvbare.
+
+Arkitekturen er allerede bygget rundt dette skillet, men prinsippet har vært implisitt og spredt
+over flere ADR-er:
+
+- **Tall = deterministisk kode.** Næring (Matvaretabellen-snapshot, ADR 0057/0073), miljø
+  (Poore & Nemecek / AGRIBALYSE / DeDuCE-snapshots, ADR 0074), dyrevelferd (rubrikk, ADR 0075),
+  masse/tetthet (ADR 0084/0083) og skåring (versjonerte formler) hentes/beregnes av ren kode mot
+  versjonerte snapshots – aldri av modellen. Provenance settes også deterministisk (ADR 0055).
+- **Tekst = LLM.** Ekstraksjon, standardisering, ingrediensparsing, semantisk dedup, kanonisering,
+  forklaring og utstyrsagent tolker tekst, og all output valideres mot Zod-skjemaer før lagring.
+
+### Den gjenstående gråsonen
+
+Det finnes ett sted der en agent uunngåelig tar i et tall: når standardiseringssteget (ADR 0052
+steg 5–6) leser en rå ingredienslinje som «2 dl fløte» og fyller `displayQuantity`/`displayUnit`
+(og kanonisk mengde). Domeneskjemaet (`RecipeIngredient`, ADR 0006/0029) håndhever allerede at
+`canonicalQuantity` stemmer med `displayQuantity × omregning`, men det fanger ikke at *avlesningen
+av selve display-tallet* kan være feil (f.eks. «2» lest som «20», eller en mengde modellen fant på).
+
+## Beslutning
+
+### 1. Eksplisitt prinsipp
+
+«Deterministiske tall» løftes til et ikke-forhandlelig prinsipp i `CLAUDE.md` (punkt 9): numeriske
+fakta hentes alltid fra deterministisk kode mot versjonerte snapshots/kilder, aldri produsert av en
+LLM. LLM brukes kun til tekst-tolkning.
+
+### 2. Deterministisk mengde-kryssjekk (steg 5–6)
+
+`packages/domain/src/quantityCrossCheck.ts` re-parser kildens ingredienslinjer med ren, testbar kode
+og kryssjekker dem mot standardiseringsutkastet:
+
+- `parseSourceMassOrVolume(line)` leser et **ledende tall** (heltall, desimal med komma/punktum,
+  unicode-brøk «½», ascii-brøk «1/2», blandet tall «1 ½») fulgt av en **kjent masse-/volumenhet**
+  (`g/gram/gr/hg/kg/mg`, `ml/cl/dl/l/liter`, `ts/tsp`, `ss/spsk/msk/tbsp`, + engelsk flertall) og
+  returnerer en kanonisk mengde (g eller ml).
+- `crossCheckIngredientQuantities(lines, ingredients)` gjør en **multiset-sjekk**: hver eksplisitt
+  kildemengde må gjenfinnes som en kanonisk mengde i utkastet (tett toleranse; like mengder
+  forbrukes én-til-én).
+
+`runStandardizeStep` stopper kandidaten til review (`needs_review`/halt) når en kildemengde ikke
+har samsvar – med en klar feilmelding som peker på linjen.
+
+### 3. Bevisst konservativ (lav falsk-positiv-rate)
+
+Kryssjekken **hopper over** og gjetter aldri på:
+
+- tellinger og delenheter («2 gulrøtter», «2 fedd hvitløk» → `stk`/`countedUnit`, ADR 0099),
+- densitetsavhengige/upresise enheter («1 cup», «4 oz»),
+- intervaller («2–3 dl», «2 til 3 dl»),
+- tvetydig gruppert tusenskille («1,000 g» / «1.000 ml» – engelsk tusen eller desimal? Et
+  separatorledd på nøyaktig tre siffer er nettopp dette tilfellet, og hoppes over så en korrekt
+  standardisering til 1000 ikke feilaktig stoppes),
+- linjer uten ledende tall («salt etter behov», «Saft av 1 sitron») og uspesifiserte mengder
+  (ADR 0054).
+
+Slik gir normal restrukturering (oversettelse, enhetsnormalisering, seksjonsinndeling, sammenslåing
+av tellinger) ingen falske treff – bare et utvetydig avlest masse-/volumtall uten samsvar flagges.
+
+## Konsekvenser
+
+- **Positivt:** Hallusinasjon/feilavlesning av masse-/volummengder fanges deterministisk før import,
+  uten å stole på modellen. Prinsippet er nå eksplisitt og lett å håndheve i review.
+- **Begrensning:** Tellinger og `cup`/`oz`-baserte kilder dekkes ikke (krever standardvekt/tetthet
+  som ikke finnes på dette laget). Display-tallet leses fortsatt av modellen; kryssjekken er et
+  deterministisk *forsvar*, ikke en erstatning. Tetthetsbasert volum→masse er fortsatt bevisst utenfor
+  steget (ADR 0006).
+- **Ikke et nytt språk:** Determinisme kommer av at koden følger faste regler, ikke av språkvalg.
+  Re-parseren er TypeScript i `packages/domain` (samme som resten av domenelogikken). De eksisterende
+  engangs-Python-scriptene (`packages/impact|density/scripts/`) brukes kun til å pakke ut rå
+  kildefiler til committede snapshots, ikke i runtime.

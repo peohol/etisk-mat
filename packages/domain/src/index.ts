@@ -17,6 +17,7 @@ export * from "./publicationGate";
 export * from "./explanation";
 export * from "./monitorReview";
 export * from "./recipe";
+export * from "./quantityCrossCheck";
 export * from "./extractedRecipe";
 export * from "./recipeCandidate";
 export * from "./candidateFingerprint";
