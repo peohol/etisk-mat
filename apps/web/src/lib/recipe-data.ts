@@ -1,4 +1,4 @@
-import type { EvidenceItem, Ingredient, IngredientCategory, Recipe, Score, SourceType } from "@etisk-mat/domain";
+import type { DisplayUnit, EvidenceItem, Ingredient, IngredientCategory, Recipe, Score, SourceType } from "@etisk-mat/domain";
 import {
   ENERGY_UNITS,
   ENVIRONMENT_UNITS,
@@ -248,7 +248,7 @@ export interface RecipeIngredientView {
   ingredientId: string;
   /** Utelatt (sammen med enheten) for linjer med uspesifisert mengde (ADR 0054). */
   displayQuantity?: number;
-  displayUnit?: "g" | "ml" | "ts" | "ss" | "stk";
+  displayUnit?: DisplayUnit;
   /** Uspesifisert mengde: linjen vises uten mengde og porsjonsskaleres ikke (ADR 0054). */
   unspecifiedQuantity?: true;
   /** Seksjon i ingredienslisten, f.eks. «Tomatsaus» (ADR 0054). */
