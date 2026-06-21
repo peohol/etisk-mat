@@ -31,6 +31,11 @@ function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, "utf8")) as T;
 }
 
+/** Skriver JSON pent (2 mellomrom + avsluttende linjeskift) – samme format overalt i innhentingen. */
+function writeJsonFile(path: string, value: unknown): void {
+  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+}
+
 export interface EnvironmentAcquireResult {
   status: "acquired" | "already_present" | "no_suggestion";
   product?: string;
@@ -80,7 +85,7 @@ export function runEnvironmentAcquire(opts: {
   if (!opts.dryRun) {
     acquired.push(selection);
     PooreNemecekSelectionSchema.array().parse(acquired);
-    writeFileSync(path, `${JSON.stringify(acquired, null, 2)}\n`, "utf8");
+    writeJsonFile(path, acquired);
   }
   return { status: "acquired", product, message: `Miljø (P&N): ${opts.ingredientId} → «${product}».` };
 }
@@ -116,7 +121,7 @@ export function runBiodiversityAcquire(opts: {
   if (!opts.dryRun) {
     acquired.push(selection);
     BiodiversitySelectionSchema.array().parse(acquired);
-    writeFileSync(path, `${JSON.stringify(acquired, null, 2)}\n`, "utf8");
+    writeJsonFile(path, acquired);
   }
   return {
     status: "acquired",
@@ -148,7 +153,7 @@ export function runWelfareAcquire(opts: {
   if (!opts.dryRun) {
     acquired.push({ ingredientId: opts.ingredientId });
     WelfareSelectionSchema.array().parse(acquired);
-    writeFileSync(path, `${JSON.stringify(acquired, null, 2)}\n`, "utf8");
+    writeJsonFile(path, acquired);
   }
   return {
     status: "acquired",

@@ -14,9 +14,10 @@
  *
  * Resultatet skrives til ../fixtures/matvaretabellen-test-snapshot.json og valideres mot Snapshot.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readJson } from "./json";
 import { computeSnapshotHash } from "../snapshotHash";
 import { buildSnapshotConstituents } from "../acquireFood";
 import {
@@ -56,10 +57,6 @@ interface InputSource {
 }
 interface InputSourcesFile {
   sources: InputSource[];
-}
-
-function readJson<T>(path: string): T {
-  return JSON.parse(readFileSync(path, "utf8")) as T;
 }
 
 function buildRawFood(food: InputFood): RawFood {
