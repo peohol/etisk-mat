@@ -1,11 +1,17 @@
 # Health-formel `health@1.2.0` (ingrediens- og oppskriftsnivå)
 
-> **Status:** IMPLEMENTERT i `@etisk-mat/scoring` (`healthScoreV2`, `recipeHealthScoreV2`). Utvider
+> **Status:** IMPLEMENTERT og **AKTIV** i appen (`@etisk-mat/scoring` `healthScoreV2`/
+> `recipeHealthScoreV2`; vist for ingredienser og oppskrifter, og etikk re-baseres på den). Utvider
 > den re-skopede `health@1.1.0` (ADR 0096) til en bredere, men fortsatt **rent komposisjonsbasert**
-> nutrient-profiling-modell. Se ADR 0100. `health@1.0.0`/`1.1.0` beholdes UENDRET som egne versjoner.
+> nutrient-profiling-modell. Se ADR 0100. `health@1.0.0`/`1.1.0` beholdes UENDRET som egne versjoner;
+> `health@1.1.0` er **fallback** for ingredienser med kun grunnleggende makroer (se nederst).
 >
 > **Dette er en heuristisk nutrient profiling-modell, IKKE en validert medisinsk helsevurdering.**
 > Alle terskler er foreløpige og kalibrerbare. Ingen helsepåstand uten kildebelagt `EvidenceItem`.
+>
+> **Datagrunnlag (ADR 0100):** Matvaretabellen-korpuset er beriket med tilsatt sukker (`Sukker`) og 13
+> mikronæringsstoffer (Fe, Zn, Ca, Mg, K, folat, B12, D, C, E, A (RAE), jod, selen) der kilden har dem,
+> så modellen kjører på reelle verdier – ikke proxy – for disse ingrediensene.
 
 ## Hva modellen vurderer (og ikke vurderer)
 
@@ -82,10 +88,11 @@ Mangler all helsedata, settes `value = 1` med `confidence = 0`.
 
 `g_total_sugar` er mono-/disakkarider totalt (inkl. naturlig sukker i frukt/melk). `g_added_sugar` er
 **tilsatt** sukker, som er det ernæringsfaglig relevante for belastning. Vi bruker tilsatt sukker når
-kilden har et eget felt for det, og straffer det **hardere**. Når tilsatt sukker mangler (som i
-Matvaretabellen-test-snapshotet), bruker vi totalt sukker som **svakere proxy** – med mildere straff,
-en tydelig caveat og en confidence-straff (`ADDED_SUGAR_PROXY_CONFIDENCE_FACTOR = 0,85`). Vi antar
-**aldri** tilsatt = totalt.
+kilden har et eget felt for det, og straffer det **hardere**. Matvaretabellen oppgir tilsatt sukker
+(`Sukker`), så for korpus-ingrediensene bruker vi den reelle verdien. Når tilsatt sukker mangler
+(f.eks. manuelt utfylt data uten feltet), bruker vi totalt sukker som **svakere proxy** – med mildere
+straff, en tydelig caveat og en confidence-straff (`ADDED_SUGAR_PROXY_CONFIDENCE_FACTOR = 0,85`). Vi
+antar **aldri** tilsatt = totalt.
 
 ## Mikronæringsstoffer
 
@@ -94,9 +101,10 @@ Strukturerte enheter (`mg_iron`, `mg_zinc`, `mg_calcium`, `mg_magnesium`, `mg_po
 `µg_selenium`). Hvert stoff sammenlignes mot en **foreløpig** referansetetthet per 100 kcal, grovt
 utledet av NNR/Helsedirektoratets anbefalte daglige inntak fordelt på et 2000 kcal referansekosthold
 (`ref_per_100kcal = RI / 20`). Mikronæring inngår bare i A når data finnes; fravær senker ikke skåren
-(antas ikke 0). **Importmapping mangler foreløpig:** test-snapshotet bærer bare makroene, så
-mikronæring er i praksis kun tilgjengelig for manuell/utvidet data inntil mappingen kobles inn (se
-`OPTIONAL_MICRONUTRIENT_MAPPING` i `@etisk-mat/matvaretabellen`).
+(antas ikke 0). **Importert (ADR 0100):** Matvaretabellen-korpuset bærer nå disse stoffene som VALGFRIE
+konstituenter (`OPTIONAL_NUTRIENT_MAPPING` i `@etisk-mat/matvaretabellen`) – de emiteres per ingrediens
+der kilden har dem (varierer, f.eks. mangler enkelte B12/D/C/jod). Vit A leses som RAE (µg RAE), Vit E
+som mg α-tokoferol-ekvivalenter.
 
 ## Oppskriftsnivå `health-recipe@1.2.0`
 
@@ -130,10 +138,17 @@ fulle målmetodikken i [`health-1.0.0.md`](health-1.0.0.md)) nettopp for å kunn
 1.2.0 og 1.1.0 lever side om side bak hver sin `formulaVersion`; valg av modell per ingrediens/oppskrift
 gjøres av konsumenten ut fra hvilke data som finnes.
 
+## Aktiv i appen (ADR 0100)
+
+- **Ingrediens:** `ingredientHealthScore` velger `health@1.2.0` når ingrediensen har utvidet
+  næringsdata (energi/fett/karbohydrat/tilsatt sukker/mikronæring), ellers `health@1.1.0`. Vist på
+  ingrediens-detaljsiden; næringstabellen viser nå også mikronæring og tilsatt sukker.
+- **Oppskrift:** `recipeScoresV1` beregner rettens helse med `health-recipe@1.2.0` og **re-baser
+  etikk-skåren** på den.
+
 ## Gjenstår (TODO – kalibrering)
 
 - Kalibrere alle terskler mot Matvaretabellen-distribusjonen og NNR/Helsedirektoratet-referanser.
-- Koble mikronæringsstoffer inn i den kontrollerte Matvaretabellen-importen (mapping finnes som
-  `OPTIONAL_MICRONUTRIENT_MAPPING`, men test-snapshotet bærer dem ikke ennå).
-- Hente inn et eget felt for tilsatt sukker der kilden har det, så proxy-bruken kan reduseres.
+- Per-porsjon-mikronæring i oppskriftens faktabaserte næringspanel (i dag dekkes makroene der; helse-
+  skåren bruker allerede mikronæring via den massevektede profilen).
 - Vurdere om de 10 reserverte vektpoengene (D) skal tas i bruk til en fremtidig komposisjonskomponent.

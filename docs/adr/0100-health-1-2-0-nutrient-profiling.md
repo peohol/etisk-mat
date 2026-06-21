@@ -34,12 +34,18 @@ DB-CHECK-en speiles i migrasjon `…20260621120000` (synker samtidig inn `g_per_
 
 ### 2. Matvaretabellen-mapping
 
-`Mono+Di` (totalt sukker) mappes nå til BÅDE `g_total_sugar` (kanonisk) og `g_sugar` (legacy), med
-identisk verdi. **Tilsatt sukker** importeres IKKE: test-snapshotet bærer ikke konstituenten, så
-`g_added_sugar` får lov å mangle (scoring bruker totalt sukker som proxy med caveat/lavere
-confidence). Mikronæringsstoffer er forberedt som en dokumentert, ikke-aktiv mappingtabell
-(`OPTIONAL_MICRONUTRIENT_MAPPING`) – snapshotet bærer dem ikke ennå. Ingen fullimport, ingen
-live-API-kall.
+`Mono+Di` (totalt sukker) mappes til BÅDE `g_total_sugar` (kanonisk) og `g_sugar` (legacy), med
+identisk verdi. **Tilsatt sukker** (`Sukker` → `g_added_sugar`) og **mikronæringsstoffer**
+(`mg_*`/`µg_*`) importeres nå som VALGFRIE konstituenter (`OPTIONAL_NUTRIENT_MAPPING`): de emiteres per
+ingrediens der kilden faktisk har dem (varierer; aldri antatt 0). Korpuset (47 rader) ble beriket via
+`enrichSnapshot.ts` mot lokalt nedlastet `foods.json`/`sources.json` – makroverdiene er uendret/
+verifisert, porsjonsdata bevart, hashene reberegnet. Verifiserte ekte nutrientId-er/enheter (Vit A som
+RAE, Vit E som mg-ATE). Ingen fullimport, ingen live-API-kall i runtime.
+
+**Aktiv i appen:** `ingredientHealthScore` velger `health@1.2.0` ved utvidet næringsdata, ellers
+`health@1.1.0`. `recipeScoresV1` beregner rettens helse med `health-recipe@1.2.0` og re-baser etikk på
+den. Ingrediens-detaljsidens næringstabell viser nå mikronæring + tilsatt sukker (mg/µg), og helse-
+forklaringen («Hvorfor?») beskriver de tre delskårene i klartekst.
 
 ### 3. `health@1.2.0` og `health-recipe@1.2.0`
 
@@ -76,9 +82,10 @@ varer som ikke finnes i Matvaretabellen). Valg av modell gjøres av konsumenten.
 ## Konsekvenser
 
 - Bredere, mer informativ helseskår som fortsatt er forklarbar og kildebelagt.
-- `g_total_sugar` lagres nå i tillegg til `g_sugar` (ti næringsenheter per Matvaretabellen-ingrediens
-  i stedet for ni); berørte enhets-lister i tester er oppdatert.
-- Mikronæring og tilsatt sukker er domene-/scoring-klare, men importmappingen gjenstår (dokumentert).
+- `g_total_sugar` lagres i tillegg til `g_sugar`; tilsatt sukker + mikronæring importeres der kilden
+  har dem (~25 næringsbevis per korpus-ingrediens i stedet for 10). Berørte enhets-/teller-tester er
+  oppdatert til påkrevd+valgfri-modellen; de Postgres-baserte seed-testene fikk romsligere timeout
+  (større datasett).
 - Ny migrasjon må kjøres manuelt før data med de nye enhetene skrives til DB.
 
 ## Alternativer vurdert
