@@ -1,5 +1,6 @@
-import type { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
+import type { EvidenceItem, EvidenceValueUnit, Ingredient, Recipe } from "@etisk-mat/domain";
 import { resolveRecipeMassLines, type MassResolutionReason } from "./mass";
+import { MICRONUTRIENT_UNITS } from "./healthV2";
 
 /**
  * Faktabaserte per-porsjon-næringsmengder for en oppskrift.
@@ -43,6 +44,19 @@ const CORE_UNIT_SET: ReadonlySet<NutrientUnit> = new Set(CORE_NUTRIENT_UNITS);
 export const ENERGY_UNITS = ["kcal", "kJ"] as const;
 export type EnergyUnit = (typeof ENERGY_UNITS)[number];
 
+/**
+ * Mikronæringsstoff (per 100 g) – `mg_*`/`µg_*`-enhetene fra `health@1.2.0` (ADR 0100). De RAPPORTERES
+ * når bevis finnes, men kreves IKKE for `complete` og gir ingen «mangler bevis»-caveat når de er
+ * fraværende (mikronæring er typisk sparsomt dekket per ingrediens). Enhetslista deler kilde med
+ * `MICRONUTRIENT_UNITS` i `healthV2`, så de aldri divergerer.
+ */
+export type MicronutrientUnit = EvidenceValueUnit;
+
+/** Fysisk visningsenhet (mg/µg) utledet av enhetsprefikset. */
+function micronutrientPhysicalUnit(unit: EvidenceValueUnit): "mg" | "µg" {
+  return unit.startsWith("µg_") ? "µg" : "mg";
+}
+
 export interface RecipeNutrientsInput {
   recipe: Recipe;
   ingredientsById: ReadonlyMap<string, Ingredient>;
@@ -65,6 +79,17 @@ export interface EnergyPerServing {
   complete: boolean;
 }
 
+export interface MicronutrientPerServing {
+  /** Mengde per porsjon i stoffets fysiske enhet (mg/µg). Delsum hvis ikke alle linjer hadde bevis. */
+  amountPerServing: number;
+  /** Fysisk enhet for visning: «mg» eller «µg». */
+  physicalUnit: "mg" | "µg";
+  /** Antall masse-løste linjer som bidro med bevis for dette mikronæringsstoffet. */
+  contributingLines: number;
+  /** True hvis alle masse-løste linjer hadde bevis for dette mikronæringsstoffet. */
+  complete: boolean;
+}
+
 export interface RecipeNutrientsPerServing {
   servings: number;
   totalResolvedMassGrams: number;
@@ -78,6 +103,11 @@ export interface RecipeNutrientsPerServing {
   nutrientsPerServing: Partial<Record<NutrientUnit, NutrientPerServing>>;
   /** Per-porsjon-energi (kcal/kJ) som minst én linje hadde bevis for. Påvirker ikke `complete`. */
   energyPerServing: Partial<Record<EnergyUnit, EnergyPerServing>>;
+  /**
+   * Per-porsjon-mikronæring (mg/µg) som minst én linje hadde bevis for. Påvirker ikke `complete`
+   * (mikronæring er supplerende/sparsomt dekket; manglende stoff antas ALDRI å være 0).
+   */
+  micronutrientsPerServing: Partial<Record<MicronutrientUnit, MicronutrientPerServing>>;
   /** True bare hvis ALL masse er løst OG alle KJERNE-næringsstoff er fullt dekket. */
   complete: boolean;
   caveats: string[];
@@ -87,7 +117,7 @@ export interface RecipeNutrientsPerServing {
 export function findNutrientValue(
   evidence: EvidenceItem[],
   ingredientId: string,
-  unit: NutrientUnit | EnergyUnit,
+  unit: NutrientUnit | EnergyUnit | MicronutrientUnit,
 ): number | undefined {
   for (const ev of evidence) {
     if (ev.subjectType !== "ingredient") continue;
@@ -162,6 +192,30 @@ export function estimateRecipeNutrientsPerServing(
     };
   }
 
+  // Mikronæring (mg/µg) summeres separat (eget felt) og påvirker IKKE `complete` – den er supplerende
+  // og sparsomt dekket per ingrediens. Manglende stoff antas aldri å være 0; det utelates bare.
+  const micronutrientsPerServing: Partial<Record<MicronutrientUnit, MicronutrientPerServing>> = {};
+  let anyMicronutrientPartial = false;
+  for (const unit of MICRONUTRIENT_UNITS) {
+    let total = 0;
+    let contributingLines = 0;
+    for (const l of resolvedMassLines) {
+      const value = findNutrientValue(evidenceByIngredientId.get(l.ingredientId) ?? [], l.ingredientId, unit);
+      if (value === undefined) continue;
+      total += (l.grams / 100) * value;
+      contributingLines += 1;
+    }
+    if (contributingLines === 0) continue;
+    const complete = contributingLines === resolvedLines;
+    if (!complete) anyMicronutrientPartial = true;
+    micronutrientsPerServing[unit] = {
+      amountPerServing: servings > 0 ? total / servings : 0,
+      physicalUnit: micronutrientPhysicalUnit(unit),
+      contributingLines,
+      complete,
+    };
+  }
+
   const caveats: string[] = [
     "Faktabaserte per-porsjon-næringsmengder (ikke en normalisert helseskår). Foreløpig, ikke validert.",
   ];
@@ -198,6 +252,11 @@ export function estimateRecipeNutrientsPerServing(
   if (resolvedLines === 0) {
     caveats.push("Ingen linjer fikk masse; ingen porsjonsmengder kunne beregnes.");
   }
+  if (anyMicronutrientPartial) {
+    caveats.push(
+      "Mikronæring: enkelte verdier er delsummer (ikke alle ingredienser har mikronæringsdata).",
+    );
+  }
 
   return {
     servings,
@@ -209,6 +268,7 @@ export function estimateRecipeNutrientsPerServing(
     unresolvedMassLines,
     nutrientsPerServing,
     energyPerServing,
+    micronutrientsPerServing,
     complete: unresolvedMassLines.length === 0 && allNutrientsComplete,
     caveats,
   };

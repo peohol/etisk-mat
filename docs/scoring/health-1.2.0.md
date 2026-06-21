@@ -146,9 +146,18 @@ gjøres av konsumenten ut fra hvilke data som finnes.
 - **Oppskrift:** `recipeScoresV1` beregner rettens helse med `health-recipe@1.2.0` og **re-baser
   etikk-skåren** på den.
 
+## Per-porsjon-mikronæring i næringspanelet
+
+Oppskriftens faktabaserte næringspanel («Næring per porsjon») viser nå også mikronæring (mg/µg) etter
+makroene, summert på samme måte som makroene: `Σ (linjemasse/100 × per-100-g-verdi) / servings`, med
+fysisk enhet (mg/µg) etter enhetsprefikset. Mikronæring er **supplerende**: den påvirker ikke
+`nutritionComplete`/dekningsmerket (makroene styrer det), og manglende stoff antas aldri å være 0 –
+det utelates bare. Delvis dekkede mikronæringsverdier merkes med et samlet «delsum»-forbehold.
+Beregningen ligger i `estimateRecipeNutrientsPerServing` (`micronutrientsPerServing`); dette er
+faktatall (ADR 0021), ikke en skår. (Helse-skåren bruker allerede mikronæring via den massevektede
+profilen.)
+
 ## Gjenstår (TODO – kalibrering)
 
 - Kalibrere alle terskler mot Matvaretabellen-distribusjonen og NNR/Helsedirektoratet-referanser.
-- Per-porsjon-mikronæring i oppskriftens faktabaserte næringspanel (i dag dekkes makroene der; helse-
-  skåren bruker allerede mikronæring via den massevektede profilen).
 - Vurdere om de 10 reserverte vektpoengene (D) skal tas i bruk til en fremtidig komposisjonskomponent.

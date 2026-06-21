@@ -257,6 +257,43 @@ describe("estimateRecipeNutrientsPerServing", () => {
     );
   });
 
+  it("summerer mikronæring (mg/µg) i eget felt, uten å påvirke complete", () => {
+    // 200 g × 2 mg/100 g = 4 mg jern; / 2 = 2 mg per porsjon. Folat: 200 × 50/100 = 100 µg; / 2 = 50.
+    const r = run(
+      [line("a", "g", 200)],
+      [ing("a")],
+      [nut("a", "mg_iron", 2), nut("a", "µg_folate", 50)],
+      2,
+    );
+    expect(r.micronutrientsPerServing.mg_iron?.amountPerServing).toBeCloseTo(2, 6);
+    expect(r.micronutrientsPerServing.mg_iron?.physicalUnit).toBe("mg");
+    expect(r.micronutrientsPerServing.mg_iron?.complete).toBe(true);
+    expect(r.micronutrientsPerServing.µg_folate?.amountPerServing).toBeCloseTo(50, 6);
+    expect(r.micronutrientsPerServing.µg_folate?.physicalUnit).toBe("µg");
+    // Mikronæring er supplerende: tilstedeværelse (uten kjernemakroer) gjør ikke resultatet complete.
+    expect(r.complete).toBe(false);
+  });
+
+  it("manglende mikronæring gir tomt felt uten caveat (supplerende)", () => {
+    const r = run([line("a", "g", 100)], [ing("a")], [nut("a", "g_salt", 1)], 1);
+    expect(r.micronutrientsPerServing.mg_iron).toBeUndefined();
+    expect(r.caveats.some((c) => c.toLowerCase().includes("mikronæring"))).toBe(false);
+  });
+
+  it("delvis dekket mikronæring gir delsum + caveat", () => {
+    // a har jern, b har ikke. Begge har masse → jern er delsum (1 av 2 linjer).
+    const r = run(
+      [line("a", "g", 100), line("b", "g", 100)],
+      [ing("a"), ing("b")],
+      [nut("a", "mg_iron", 4)],
+      2,
+    );
+    expect(r.micronutrientsPerServing.mg_iron?.contributingLines).toBe(1);
+    expect(r.micronutrientsPerServing.mg_iron?.complete).toBe(false);
+    expect(r.micronutrientsPerServing.mg_iron?.amountPerServing).toBeCloseTo(2, 6); // 100/100*4 /2
+    expect(r.caveats.some((c) => c.toLowerCase().includes("mikronæring") && c.toLowerCase().includes("delsum"))).toBe(true);
+  });
+
   it("kaster ikke når ingen linje får masse", () => {
     const r = run([line("ukjent", "g", 100)], [], []);
     expect(r.resolvedLines).toBe(0);

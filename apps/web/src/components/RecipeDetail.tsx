@@ -60,6 +60,9 @@ function displayedLineQuantity(
 /** Formaterer en (skalert) næringsmengde til visningstekst med norsk desimaltegn. */
 function fmtNutritionValue(unit: NutritionAmountRow["unit"], amount: number): string {
   if (unit === "kcal") return `${Math.round(amount)} kcal`;
+  // Mikronæring oppgis i mg/µg (ofte små verdier); makroer i gram.
+  if (unit === "mg") return `${Number(amount.toFixed(2)).toLocaleString("nb-NO")} mg`;
+  if (unit === "µg") return `${Number(amount.toFixed(1)).toLocaleString("nb-NO")} µg`;
   return `${Number(amount.toFixed(1)).toLocaleString("nb-NO")} g`;
 }
 
