@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { BreathingLogo } from "./BreathingLogo";
-import { BALLOON_MAX_SCALE, createBalloonMotion } from "./balloon-motion";
+import { BALLOON_MAX_SCALE, createBalloonMotion, type MousePos } from "./balloon-motion";
 
 /* «Startside-gate» / ballongside: et lite hinder for å se siden mens Etisk mat er under utvikling.
  *
@@ -11,6 +11,8 @@ import { BALLOON_MAX_SCALE, createBalloonMotion } from "./balloon-motion";
  * lasteindikatoren) med det pustende, leirefargede logosymbolet og en kort tekst. Bak kortet
  * svever en «ballong» – samme figur som lasteindikatoren – rundt i rolige, brownske bevegelser,
  * spretter mot vinduskantene og puster fra veldig liten til veldig stor. Den viser at appen lever.
+ * Kommer musepekeren for nær, fyker ballongen unna (bort fra pekeren, eller forbi den mot midten om
+ * den ellers ville blitt presset inn i et hjørne) – så man aldri helt klarer å «gripe» den.
  *
  * For å komme videre til siden må man trykke tre ganger på kortet innen ett sekund – et bevisst
  * skjult triks, så de fleste blir værende på ballongsiden. Når man har passert, huskes det for
@@ -30,6 +32,8 @@ export function StartGate() {
   const cardRef = useRef<HTMLDivElement>(null);
   const balloonRef = useRef<HTMLDivElement>(null);
   const tapsRef = useRef<number[]>([]);
+  // Musepekerens posisjon (viewport-px) så ballongen kan rømme fra den. `null` = ingen peker.
+  const mouseRef = useRef<MousePos | null>(null);
 
   // Hopp over porten hvis man allerede har passert i denne fane-økten.
   useEffect(() => {
@@ -63,7 +67,29 @@ export function StartGate() {
     };
   }, [open]);
 
-  // Ballongens fysikk: rolig brownsk drift + kant-sprett + størrelse, satt via transform per frame.
+  // Følg musepekeren (viewport-koordinater) så ballongen kan rømme fra den. Gjelder mus/penn, ikke
+  // berøring (ingen peker å rømme fra). Nullstilles når pekeren forlater vinduet/fanen.
+  useEffect(() => {
+    if (!open) return;
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      mouseRef.current = { x: event.clientX, y: event.clientY };
+    };
+    const clear = () => {
+      mouseRef.current = null;
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("blur", clear);
+    document.documentElement.addEventListener("mouseleave", clear);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("blur", clear);
+      document.documentElement.removeEventListener("mouseleave", clear);
+    };
+  }, [open]);
+
+  // Ballongens fysikk: rolig brownsk drift + kant-sprett + størrelse + flukt fra pekeren, satt via
+  // transform per frame.
   useEffect(() => {
     if (!open) return;
     const el = balloonRef.current;
@@ -79,7 +105,7 @@ export function StartGate() {
     const tick = (now: number) => {
       const dt = last === null ? 1 / 60 : (now - last) / 1000;
       last = now;
-      const s = motion(dt, window.innerWidth, window.innerHeight, baseRadius);
+      const s = motion(dt, window.innerWidth, window.innerHeight, baseRadius, mouseRef.current);
       // Figuren rendres i full størrelse og skaleres bare NED (skarpt). Visuell størrelse =
       // BALLOON_RENDER_SIZE × cssScale = BALLOON_SIZE × s.scale, så bevegelsen er uendret.
       const cssScale = Math.min(1, s.scale / BALLOON_MAX_SCALE);
