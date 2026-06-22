@@ -1010,8 +1010,8 @@ a.em-srctag:hover {
 .emd-navmenu a {
   display: block;
   padding: 9px 12px;
-  /* Item-hjørnet skal være tydelig spissere enn menyens 14px-hjørne (indre «vegg»). */
-  border-radius: 4px;
+  /* Jevn «vegg» rundt hjørnet: item-radius = meny-radius (14px) − padding (6px) = 8px. */
+  border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
   color: var(--em-ink-2);
@@ -1066,8 +1066,8 @@ a.em-srctag:hover {
 .em-tabmenu a {
   display: block;
   padding: 13px 14px;
-  /* Item-hjørnet skal være tydelig spissere enn menyens 18px-hjørne (indre «vegg»). */
-  border-radius: 6px;
+  /* Jevn «vegg» rundt hjørnet: item-radius = meny-radius (18px) − padding (8px) = 10px. */
+  border-radius: 10px;
   font-size: 15px;
   font-weight: 600;
   color: var(--em-ink);
@@ -1090,6 +1090,7 @@ a.em-srctag:hover {
   font-weight: 500;
   line-height: 1.08;
   letter-spacing: -0.01em;
+  color: var(--em-accent); /* side-titler i samme farge som logoen */
 }
 .em-hero__lede {
   font-size: 15px;
@@ -1152,6 +1153,8 @@ a.em-srctag:hover {
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
+  /* Samme farge som logoen (accent) – brukes også på alle side-titler (.emd-h1 / hero). */
+  color: var(--em-accent);
 }
 .emd-nav {
   display: flex;
@@ -1249,6 +1252,7 @@ a.em-srctag:hover {
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.1;
+  color: var(--em-accent); /* side-titler i samme farge som logoen */
 }
 .emd-back {
   display: inline-flex;
@@ -1284,6 +1288,7 @@ a.em-srctag:hover {
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.012em;
+  color: var(--em-accent); /* side-titler i samme farge som logoen */
 }
 .emd-hero__lede {
   font-size: 17px;
@@ -1443,7 +1448,8 @@ a.em-card:hover {
     flex: 1;
     min-width: 0;
     text-decoration: none;
-    color: var(--em-ink);
+    /* Samme farge som logoen ved siden av (accent), jf. side-titlene. */
+    color: var(--em-accent);
   }
   .em-tabbar {
     display: flex;
