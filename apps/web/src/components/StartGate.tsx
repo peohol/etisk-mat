@@ -59,11 +59,15 @@ export function StartGate() {
       el.setAttribute("aria-hidden", "true");
     }
     cardRef.current?.focus();
+    // Lås scroll på siden bak, så ingenting (f.eks. menyen) kan dras inn i syne på mobil når
+    // adressefeltet trekkes inn ved scroll.
+    document.documentElement.classList.add("em-gate-locked");
     return () => {
       for (const el of hidden) {
         el.removeAttribute("inert");
         el.removeAttribute("aria-hidden");
       }
+      document.documentElement.classList.remove("em-gate-locked");
     };
   }, [open]);
 
