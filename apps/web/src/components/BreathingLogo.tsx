@@ -74,6 +74,7 @@ export function BreathingLogo({
   className,
   style,
 }: BreathingLogoProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const frostRef = useRef<HTMLDivElement>(null);
   const discRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -151,10 +152,11 @@ export function BreathingLogo({
       svg.setAttribute("height", px);
     };
 
-    // Dempet bevegelse (calm): trekk parameterne mot standardformen så pustingen blir subtil.
+    // Dempet bevegelse (calm): trekk parameterne mot standardformen så pustingen blir roligere –
+    // men fortsatt tydelig levende (ikke så dempet at den ser statisk ut).
     const calmParams = (p: LogoParams): LogoParams => {
       if (!calm) return p;
-      const keep = 0.4; // andel av utslaget fra standardformen som beholdes
+      const keep = 0.7; // andel av utslaget fra standardformen som beholdes
       const toward = (center: number, value: number) => center + (value - center) * keep;
       return {
         thickness: toward(BRAND_MARK_DEFAULTS.thickness, p.thickness),
@@ -164,6 +166,14 @@ export function BreathingLogo({
       };
     };
 
+    // Statisk standardform: brukes ved redusert bevegelse (og som utgangspunkt før løkka starter).
+    const staticParams: LogoParams = {
+      thickness: BRAND_MARK_DEFAULTS.thickness,
+      lineLength: BRAND_MARK_DEFAULTS.lineLength,
+      turnDiameter: BRAND_MARK_DEFAULTS.turnDiameter,
+      widthScale: 1,
+    };
+
     // Redusert bevegelse: render én statisk standardform og dropp animasjonsløkka helt.
     const prefersReduced =
       respectReducedMotion &&
@@ -171,12 +181,7 @@ export function BreathingLogo({
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) {
-      apply({
-        thickness: BRAND_MARK_DEFAULTS.thickness,
-        lineLength: BRAND_MARK_DEFAULTS.lineLength,
-        turnDiameter: BRAND_MARK_DEFAULTS.turnDiameter,
-        widthScale: 1,
-      });
+      apply(staticParams);
       return;
     }
 
@@ -197,8 +202,33 @@ export function BreathingLogo({
       }
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+
+    // Animér KUN mens figuren faktisk er synlig. Menyen rendrer begge nav-variantene samtidig og
+    // skjuler den ene per breakpoint med `display:none`; uten denne gatingen ville den skjulte
+    // logoen kjørt en usynlig rAF-løkke med geometri-/getBBox-arbeid hver frame. `offsetParent`
+    // er null når elementet selv eller en forelder har `display:none`. `resize` fanger opp at en
+    // variant blir synlig/skjult når viewporten krysser breakpointet.
+    const isHidden = () => wrapperRef.current?.offsetParent == null;
+    const start = () => {
+      if (!frame) {
+        last = null;
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    const stop = () => {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+    const sync = () => (isHidden() ? stop() : start());
+
+    sync();
+    window.addEventListener("resize", sync);
+    return () => {
+      window.removeEventListener("resize", sync);
+      stop();
+    };
   }, [size, circle, calm, respectReducedMotion]);
 
   const wrapperStyle = { ...style, "--em-bmark-size": `${size}px` } as CSSProperties;
@@ -237,14 +267,14 @@ export function BreathingLogo({
 
   if (!circle) {
     return (
-      <div className={classes} style={wrapperStyle} aria-hidden="true">
+      <div ref={wrapperRef} className={classes} style={wrapperStyle} aria-hidden="true">
         {symbol}
       </div>
     );
   }
 
   return (
-    <div className={classes} style={wrapperStyle} aria-hidden="true">
+    <div ref={wrapperRef} className={classes} style={wrapperStyle} aria-hidden="true">
       {/* Frostingen ligger i sitt eget lag uten filter-forelder (så backdrop-filter virker), mens
           skyggen ligger på halo-forelderen (så drop-shadow følger den klippede formen). Begge lag
           deler den samme pustende clip-path-en. Den solide varianten dropper frost-laget helt
