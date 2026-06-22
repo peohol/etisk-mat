@@ -32,23 +32,40 @@ const ROT_DAMPING = 0.25; // dempning av vinkelhastigheten (lavere enn driften �
 
 // ── Flukt fra musepekeren ──────────────────────────────────────────────────────
 // Kommer pekeren nærmere ballongens senter enn (synlig radius + FLEE_MARGIN), fyker ballongen vekk
-// langs vektoren fra peker → senter, raskere jo nærmere pekeren er – så den aldri lar seg «gripe».
-const FLEE_MARGIN = 90; // «personlig sone» utenfor den synlige radiusen (px)
-const FLEE_SPEED = 950; // fluktfart (px/s)
-const CORNER_MARGIN = 40; // anti-hjørne: når flukten ville presset ballongen inn i en vegg den alt er nær
-const DRIFT_MAX = 160; // maks rolig driftsfart (px/s); kapper fluktens restfart så den ikke glir langt
-
-/** Resultat av flukt-beregningen: `fleeing: false` betyr at pekeren er utenfor sonen (uendret fart). */
-export type FleeResult = { fleeing: boolean; vx: number; vy: number };
+// langs vektoren fra peker → senter. Flukten er en KRAFT (akselerasjon), ikke en hard fartssetting,
+// så farten bygger seg opp og brytes ned mykt (treghet) – den fyker langt og bruker tid på å roe seg.
+const FLEE_MARGIN = 120; // «personlig sone» utenfor den synlige radiusen (px)
+const FLEE_ACCEL = 5200; // fluktakselerasjon (px/s²) ved full nærhet
+const FLEE_RAMP_FLOOR = 0.3; // minste andel av kraften ved sonekanten (mykere start, ikke 0)
+const MAX_SPEED = 1050; // øvre fartsgrense (px/s) – hindrer runaway ved vedvarende jaging
+const CORNER_MARGIN = 48; // anti-hjørne: når flukten ville presset ballongen inn i en vegg den alt er nær
+const ESCAPE_COMMIT = 0.45; // s: er den presset mot en vegg, forplikt flukten «gjennom» pekeren mot midten
 
 /**
- * Beregner ballongens fart når den rømmer fra pekeren (ren funksjon – enkel å teste).
+ * Resultat av flukt-RETNINGSberegningen (ren). `fleeing: false` betyr at pekeren er utenfor sonen.
+ * Selve kraften/tregheten påføres i bevegelsessløyfa; her bestemmes bare retning og nærhet.
+ */
+export type FleeResult = {
+  fleeing: boolean;
+  /** Enhetsretning for flukten (bort fra peker, eller mot midten ved hjørne). */
+  dirX: number;
+  dirY: number;
+  /** Nærhet 0..1 (1 = pekeren oppå senteret) – skalerer kraften. */
+  closeness: number;
+  /** True når retningen ble omdirigert mot midten for å unngå å bli presset mot en vegg. */
+  cornered: boolean;
+};
+
+const NO_FLEE: FleeResult = { fleeing: false, dirX: 0, dirY: 0, closeness: 0, cornered: false };
+
+/**
+ * Beregner flukt-RETNINGEN bort fra pekeren (ren funksjon – enkel å teste).
  *
  *  - Utenfor sonen (eller ingen peker): `fleeing: false`.
- *  - Ellers: fart `FLEE_SPEED` langs vektoren peker → ballongsenter (bort fra pekeren), raskere jo
- *    nærmere pekeren er.
- *  - Anti-hjørne: ville den retningen presset ballongen videre inn i en vegg den alt er nær, fyker den
- *    i stedet mot skjermsenteret (forbi pekeren), så den ikke kan trenges inn i et hjørne.
+ *  - Ellers: enhetsretning bort fra pekeren (peker → ballongsenter), med `closeness` for kraften.
+ *  - Anti-hjørne: ville den retningen presset ballongen videre inn i en vegg den alt er nær, pekes
+ *    retningen i stedet mot skjermsenteret (forbi pekeren), og `cornered` settes – så den ikke kan
+ *    trenges inn i et hjørne.
  */
 export function computeFlee(
   x: number,
@@ -58,46 +75,47 @@ export function computeFlee(
   height: number,
   mouse: MousePos | null,
 ): FleeResult {
-  if (!mouse) return { fleeing: false, vx: 0, vy: 0 };
+  if (!mouse) return NO_FLEE;
   const dx = x - mouse.x;
   const dy = y - mouse.y;
   const dist = Math.hypot(dx, dy);
   const fleeRadius = radius + FLEE_MARGIN;
-  if (dist >= fleeRadius) return { fleeing: false, vx: 0, vy: 0 };
+  if (dist >= fleeRadius) return NO_FLEE;
 
-  // Retning: bort fra pekeren. Ligger pekeren oppå senteret, fyk mot skjermsenteret (eller en fast
+  // Retning: bort fra pekeren. Ligger pekeren oppå senteret, pek mot skjermsenteret (eller en fast
   // retning hvis ballongen alt ER i senter).
-  let fx: number;
-  let fy: number;
+  let dirX: number;
+  let dirY: number;
   if (dist > 1e-3) {
-    fx = dx / dist;
-    fy = dy / dist;
+    dirX = dx / dist;
+    dirY = dy / dist;
   } else {
     const cx = width / 2 - x;
     const cy = height / 2 - y;
     const cd = Math.hypot(cx, cy);
-    fx = cd > 1e-3 ? cx / cd : 1;
-    fy = cd > 1e-3 ? cy / cd : 0;
+    dirX = cd > 1e-3 ? cx / cd : 1;
+    dirY = cd > 1e-3 ? cy / cd : 0;
   }
 
-  // Anti-hjørne: ville flukten presset ballongen videre inn i en vegg den alt er nær, fyk mot midten.
+  // Anti-hjørne: ville flukten presset ballongen videre inn i en vegg den alt er nær, pek mot midten.
   const wall = radius + CORNER_MARGIN;
   const intoWall =
-    (x < wall && fx < 0) ||
-    (x > width - wall && fx > 0) ||
-    (y < wall && fy < 0) ||
-    (y > height - wall && fy > 0);
+    (x < wall && dirX < 0) ||
+    (x > width - wall && dirX > 0) ||
+    (y < wall && dirY < 0) ||
+    (y > height - wall && dirY > 0);
+  let cornered = false;
   if (intoWall) {
+    cornered = true;
     const cx = width / 2 - x;
     const cy = height / 2 - y;
     const cd = Math.hypot(cx, cy) || 1;
-    fx = cx / cd;
-    fy = cy / cd;
+    dirX = cx / cd;
+    dirY = cy / cd;
   }
 
   const closeness = (fleeRadius - dist) / fleeRadius; // 0..1
-  const speed = FLEE_SPEED * (0.7 + 0.5 * closeness);
-  return { fleeing: true, vx: fx * speed, vy: fy * speed };
+  return { fleeing: true, dirX, dirY, closeness, cornered };
 }
 
 /** Sprett én akse mot kantene; trekk mykt mot midten hvis ballongen er større enn vinduet (smal skjerm). */
@@ -117,6 +135,7 @@ export function createBalloonMotion(random: () => number = Math.random) {
   let vy = 0;
   let angle = 0; // akkumulert rotasjon i grader (uten øvre grense)
   let va = 0; // vinkelhastighet (°/s)
+  let escapeTimer = 0; // s igjen av en forpliktet «mot midten»-flukt (anti-vibrering i hjørner)
 
   return (
     dt: number,
@@ -137,25 +156,43 @@ export function createBalloonMotion(random: () => number = Math.random) {
       vy = (random() - 0.5) * 80;
     }
 
-    // Flukt fra pekeren overstyrer driften mens den er innenfor sonen.
+    // Flukt fra pekeren som en KRAFT (akselerasjon) – farten bygger seg opp mykt (treghet), i stedet
+    // for å settes brått. Retningen kommer fra computeFlee; kraften skaleres med nærheten (mykere ved
+    // sonekanten via gulvet FLEE_RAMP_FLOOR).
     const flee = computeFlee(x, y, radius, width, height, mouse);
+    escapeTimer = Math.max(0, escapeTimer - step);
+    if (flee.fleeing && flee.cornered) escapeTimer = ESCAPE_COMMIT;
     if (flee.fleeing) {
-      vx = flee.vx;
-      vy = flee.vy;
-    } else {
-      // Tilfeldige vindkast + lett demping på hastigheten.
-      vx += gaussian() * WIND * Math.sqrt(step);
-      vy += gaussian() * WIND * Math.sqrt(step);
-      const decay = Math.exp(-DAMPING * step);
-      vx *= decay;
-      vy *= decay;
-      // Kapp restfarten etter en flukt raskt ned til rolig drift, så ballongen ikke glir langt.
-      const drift = Math.hypot(vx, vy);
-      if (drift > DRIFT_MAX) {
-        const k = DRIFT_MAX / drift;
-        vx *= k;
-        vy *= k;
+      let dirX = flee.dirX;
+      let dirY = flee.dirY;
+      let ramp = FLEE_RAMP_FLOOR + (1 - FLEE_RAMP_FLOOR) * flee.closeness;
+      // Anti-vibrering: er den nylig presset mot en vegg, forplikt flukten «gjennom» pekeren mot
+      // midten en liten stund, i stedet for å sprette fram og tilbake mot veggen.
+      if (escapeTimer > 0) {
+        const cx = width / 2 - x;
+        const cy = height / 2 - y;
+        const cd = Math.hypot(cx, cy) || 1;
+        dirX = cx / cd;
+        dirY = cy / cd;
+        ramp = Math.max(ramp, 0.7);
       }
+      vx += dirX * FLEE_ACCEL * ramp * step;
+      vy += dirY * FLEE_ACCEL * ramp * step;
+    }
+
+    // Tilfeldige vindkast + lett demping (treghet). Den lette dempingen gir den myke retardasjonen
+    // etter en flukt: ballongen glir et stykke og bruker tid på å komme tilbake til rolig drift.
+    vx += gaussian() * WIND * Math.sqrt(step);
+    vy += gaussian() * WIND * Math.sqrt(step);
+    const decay = Math.exp(-DAMPING * step);
+    vx *= decay;
+    vy *= decay;
+    // Øvre fartsgrense, så vedvarende jaging ikke gir runaway-fart.
+    const speed = Math.hypot(vx, vy);
+    if (speed > MAX_SPEED) {
+      const k = MAX_SPEED / speed;
+      vx *= k;
+      vy *= k;
     }
 
     // Tilfeldig dreiemoment + lett demping → rolig, fritt spinn. Vinkelen akkumuleres uten tak.
