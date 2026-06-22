@@ -2,14 +2,15 @@
 
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { ALLERGEN_LABELS_NB } from "@etisk-mat/domain";
 import type { Allergen, RecipeSortKey, RecipeSortDirection, Score, ScoreDimension } from "@etisk-mat/domain";
-import { EmptyState, Icon, scaleColor, scoreState } from "@etisk-mat/ui";
+import { EmptyState, Icon, Sheet, scaleColor, scoreState } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeCardChip } from "@/components/RecipeCard";
+import { AllergenExclusionFields } from "@/components/AllergenExclusionFields";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences } from "@/lib/preferences/types";
+import type { IngredientSearchItem } from "@/lib/search-data";
 import { partitionByExclusions } from "@/lib/exclusions";
 import { priceEstimateLabel } from "@/lib/format-price";
 import { energyScaleFactor } from "@/lib/energy-scaling";
@@ -222,6 +223,7 @@ function FilterRail({
   setTargetKcal,
   excludedAllergens,
   excludedIngredientCount,
+  onManageExclusions,
 }: {
   filters: Filters;
   setFilters: (f: Filters) => void;
@@ -235,6 +237,7 @@ function FilterRail({
   setTargetKcal: (value: number | null) => void;
   excludedAllergens: Allergen[];
   excludedIngredientCount: number;
+  onManageExclusions: () => void;
 }) {
   const update = (patch: Partial<Filters>) => setFilters({ ...filters, ...patch });
   const toggleMeal = (meal: string) =>
@@ -337,11 +340,11 @@ function FilterRail({
         <div className="emd-rail__group">
           <div className="em-eyebrow">Allergener jeg unngår</div>
           {excludedAllergens.length === 0 && excludedIngredientCount === 0 ? (
-            <p className="em-faint" style={{ fontSize: 12, margin: "2px 0 6px" }}>
+            <p className="em-faint" style={{ fontSize: 12, margin: "2px 0 8px" }}>
               Du filtrerer ikke bort noen allergener ennå.
             </p>
           ) : (
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "2px 0 6px" }}>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "2px 0 8px" }}>
               {excludedAllergens.map((allergen) => (
                 <span key={allergen} className="em-chip em-chip--neutral">
                   {ALLERGEN_LABELS_NB[allergen]}
@@ -354,9 +357,14 @@ function FilterRail({
               ) : null}
             </div>
           )}
-          <Link href="/konto" className="em-linkbtn" style={{ fontSize: 13 }}>
-            Endre i profilen
-          </Link>
+          <button
+            type="button"
+            className="em-btn em-btn--ghost em-btn--sm"
+            onClick={onManageExclusions}
+            style={{ alignSelf: "flex-start" }}
+          >
+            <Icon name="plus" size={14} /> Legg til allergen
+          </button>
         </div>
       </div>
     </aside>
@@ -368,11 +376,14 @@ export function RecipesList({
   initialQuery,
   isLoggedIn,
   serverInitial,
+  ingredients,
 }: {
   items: RecipeListItem[];
   initialQuery: string;
   isLoggedIn: boolean;
   serverInitial: PersistedPreferences | null;
+  /** Søkbare ingredienser for «legg til ingrediens å unngå»-modalen. */
+  ingredients: IngredientSearchItem[];
 }) {
   const [q, setQ] = useState(initialQuery);
   const { prefs, update: updatePrefs, remember, setRemember } = usePreferences({ isLoggedIn, serverInitial });
@@ -424,6 +435,26 @@ export function RecipesList({
   const [showExcluded, setShowExcluded] = useState(false);
   const results = showExcluded ? allResults : visible;
 
+  // Allergen-/ingrediensutelatelser kan redigeres direkte fra filteret (også for ikke-innloggede,
+  // som da huskes i localStorage når «Husk mine preferanser» er på).
+  const [allergenModalOpen, setAllergenModalOpen] = useState(false);
+  const setIngredientPrefs = (patch: Partial<PersistedPreferences["ingredients"]>) =>
+    updatePrefs({ ingredients: { ...prefs.ingredients, ...patch } });
+  const toggleAllergen = (allergen: Allergen) =>
+    setIngredientPrefs({
+      excludedAllergens: exclusion.excludedAllergens.includes(allergen)
+        ? exclusion.excludedAllergens.filter((current) => current !== allergen)
+        : [...exclusion.excludedAllergens, allergen],
+    });
+  const addExcludedIngredient = (id: string) => {
+    if (exclusion.excludedIngredientIds.includes(id)) return;
+    setIngredientPrefs({ excludedIngredientIds: [...exclusion.excludedIngredientIds, id] });
+  };
+  const removeExcludedIngredient = (id: string) =>
+    setIngredientPrefs({
+      excludedIngredientIds: exclusion.excludedIngredientIds.filter((current) => current !== id),
+    });
+
   return (
     <div className="emd-page">
       <div className="emd-pagehead">
@@ -472,6 +503,7 @@ export function RecipesList({
           setTargetKcal={setTargetKcal}
           excludedAllergens={exclusion.excludedAllergens}
           excludedIngredientCount={exclusion.excludedIngredientIds.length}
+          onManageExclusions={() => setAllergenModalOpen(true)}
         />
         <div className="emd-listmain">
           {hidden.length > 0 ? (
@@ -534,6 +566,32 @@ export function RecipesList({
           )}
         </div>
       </div>
+
+      {allergenModalOpen ? (
+        <Sheet
+          title="Allergener og ingredienser jeg vil unngå"
+          subtitle="Retter som inneholder disse skjules som standard i lista og søket."
+          centered
+          onClose={() => setAllergenModalOpen(false)}
+        >
+          <AllergenExclusionFields
+            ingredients={ingredients}
+            excludedAllergens={exclusion.excludedAllergens}
+            excludedIngredientIds={exclusion.excludedIngredientIds}
+            onToggleAllergen={toggleAllergen}
+            onAddIngredient={addExcludedIngredient}
+            onRemoveIngredient={removeExcludedIngredient}
+          />
+          <label className="em-checkrow" style={{ fontSize: 13 }}>
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(event) => setRemember(event.target.checked)}
+            />
+            Husk mine preferanser
+          </label>
+        </Sheet>
+      ) : null}
     </div>
   );
 }
