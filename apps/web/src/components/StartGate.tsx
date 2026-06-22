@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { BreathingLogo } from "./BreathingLogo";
-import { createBalloonMotion } from "./balloon-motion";
+import { BALLOON_MAX_SCALE, createBalloonMotion } from "./balloon-motion";
 
 /* «Startside-gate» / ballongside: et lite hinder for å se siden mens Etisk mat er under utvikling.
  *
@@ -17,7 +17,10 @@ import { createBalloonMotion } from "./balloon-motion";
  * resten av fane-økten (sessionStorage). */
 
 const PASSED_KEY = "etiskmat:gate-passed";
-const BALLOON_SIZE = 150; // ballongfigurens basestørrelse i px (skaleres av fysikken)
+const BALLOON_SIZE = 150; // ballongfigurens visuelle basestørrelse i px (ved skala 1.0)
+// Selve figuren rendres i sin STØRSTE størrelse og skaleres bare ned via CSS-transform, så den
+// forblir skarp når den er stor (oppskalering av et rasterisert lag gir uskarphet/pikselering).
+const BALLOON_RENDER_SIZE = Math.round(BALLOON_SIZE * BALLOON_MAX_SCALE);
 const TRIPLE_WINDOW_MS = 1000;
 const REQUIRED_TAPS = 3;
 
@@ -77,10 +80,13 @@ export function StartGate() {
       const dt = last === null ? 1 / 60 : (now - last) / 1000;
       last = now;
       const s = motion(dt, window.innerWidth, window.innerHeight, baseRadius);
-      const tx = (s.x - BALLOON_SIZE / 2).toFixed(1);
-      const ty = (s.y - BALLOON_SIZE / 2).toFixed(1);
+      // Figuren rendres i full størrelse og skaleres bare NED (skarpt). Visuell størrelse =
+      // BALLOON_RENDER_SIZE × cssScale = BALLOON_SIZE × s.scale, så bevegelsen er uendret.
+      const cssScale = Math.min(1, s.scale / BALLOON_MAX_SCALE);
+      const tx = (s.x - BALLOON_RENDER_SIZE / 2).toFixed(1);
+      const ty = (s.y - BALLOON_RENDER_SIZE / 2).toFixed(1);
       // rotate() om figurens senter (standard transform-origin) – fritt, ubegrenset spinn.
-      el.style.transform = `translate(${tx}px, ${ty}px) scale(${s.scale.toFixed(3)}) rotate(${s.rotation.toFixed(2)}deg)`;
+      el.style.transform = `translate(${tx}px, ${ty}px) scale(${cssScale.toFixed(3)}) rotate(${s.rotation.toFixed(2)}deg)`;
       el.style.opacity = "1"; // avsløres først når den er posisjonert (unngår blink øverst til venstre)
       frame = requestAnimationFrame(tick);
     };
@@ -116,7 +122,7 @@ export function StartGate() {
   return (
     <div className="em-gate" ref={gateRef}>
       <div className="em-gate__balloon" ref={balloonRef} aria-hidden="true">
-        <BreathingLogo circle solid tone="white" size={BALLOON_SIZE} />
+        <BreathingLogo circle solid tone="white" size={BALLOON_RENDER_SIZE} />
       </div>
       <div
         className="em-gate__card"

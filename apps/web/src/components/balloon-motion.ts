@@ -9,6 +9,13 @@ export type BalloonState = { x: number; y: number; scale: number; rotation: numb
 // Størrelsen: en sakte, vid oscillator sentrert på 1.0 (veldig liten ↔ veldig stor).
 const SCALE_CONFIG: ChannelConfig = { center: 1, std: 0.7, period: 6.5, damping: 0.8, min: 0.22, max: 2.9 };
 
+/**
+ * Ballongens STØRSTE skala (fra `SCALE_CONFIG`). Brukes til å rendre figuren i full oppløsning og
+ * bare skalere NED via CSS-transform, slik at den ikke blir uskarp/pikselert når den er stor (en
+ * oppskalert, rasterisert kompositt-lag-tekstur blir uskarp; nedskalering er skarp).
+ */
+export const BALLOON_MAX_SCALE = SCALE_CONFIG.max;
+
 const WIND = 70; // styrke på vindkastene (px/s per √s) → rolig drift
 const DAMPING = 0.5; // hastighetsdemping (vektløs, men ikke evig akselererende)
 const MAX_DT = 0.05;
