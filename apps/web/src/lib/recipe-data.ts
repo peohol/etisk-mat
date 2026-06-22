@@ -1,4 +1,4 @@
-import type { DisplayUnit, EvidenceItem, Ingredient, IngredientCategory, Recipe, Score, SourceType } from "@etisk-mat/domain";
+import type { Allergen, DisplayUnit, EvidenceItem, Ingredient, IngredientCategory, Recipe, Score, SourceType } from "@etisk-mat/domain";
 import {
   ENERGY_UNITS,
   ENVIRONMENT_UNITS,
@@ -308,6 +308,8 @@ export interface RecipeIngredientView {
    */
   canonicalGrams?: number;
   category: IngredientCategory;
+  /** Eksplisitt allergen-fasit fra ingrediensen (når satt). Ellers utledes allergener fra navn/kategori. */
+  allergens?: Allergen[];
 }
 
 /** Én linje i prisoppdelingen: ingrediensens bidrag til kr/porsjon (hovedtall + typisk spenn). */
@@ -630,6 +632,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       gramPerPiece: ingredient?.gramPerPiece,
       canonicalGrams: line.canonicalUnit === "g" ? line.canonicalQuantity : undefined,
       category: ingredient?.category ?? "annet",
+      allergens: ingredient?.allergens,
     };
   });
   // Diett-merker fra kategoriene – kun når ALLE ingrediensene er kjent (ellers usikkert).

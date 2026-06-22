@@ -92,6 +92,7 @@ export function PantryMatcher({
           ? {
               excludedIngredientIds: current.excludedIngredientIds,
               excludedCategories: [...otherExcluded, ...MEAT_FISH],
+              excludedAllergens: current.excludedAllergens,
               substitutions: [
                 ...otherSubs,
                 ...MEAT_FISH.map((category) => ({
@@ -103,6 +104,7 @@ export function PantryMatcher({
           : {
               excludedIngredientIds: current.excludedIngredientIds,
               excludedCategories: otherExcluded,
+              excludedAllergens: current.excludedAllergens,
               substitutions: otherSubs,
             },
     });

@@ -6,6 +6,9 @@ import { EmptyState, Icon } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeListItem } from "@/components/RecipesList";
 import type { IngredientSearchItem } from "@/lib/search-data";
+import { usePreferences } from "@/lib/preferences/usePreferences";
+import type { PersistedPreferences } from "@/lib/preferences/types";
+import { partitionByExclusions } from "@/lib/exclusions";
 import { priceEstimateLabel } from "@/lib/format-price";
 
 /* Samlet søk: viser treff blant både oppskrifter og enkeltingredienser. */
@@ -22,24 +25,43 @@ export function SearchResults({
   recipes,
   ingredients,
   initialQuery,
+  isLoggedIn,
+  serverInitial,
 }: {
   recipes: RecipeListItem[];
   ingredients: IngredientSearchItem[];
   initialQuery: string;
+  isLoggedIn: boolean;
+  serverInitial: PersistedPreferences | null;
 }) {
   const [q, setQ] = useState(initialQuery);
+  const [showExcluded, setShowExcluded] = useState(false);
+  const { prefs } = usePreferences({ isLoggedIn, serverInitial });
   const query = q.trim().toLowerCase();
 
-  const recipeHits = useMemo(
+  const allRecipeHits = useMemo(
     () => (query ? recipes.filter((item) => item.searchText.includes(query)) : recipes),
     [recipes, query],
   );
+  // Skjul retter med allergener/ingredienser brukeren unngår (satt i profilen) – som i oppskriftslista.
+  const exclusion = useMemo(
+    () => ({
+      excludedAllergens: prefs.ingredients.excludedAllergens ?? [],
+      excludedIngredientIds: prefs.ingredients.excludedIngredientIds ?? [],
+    }),
+    [prefs.ingredients.excludedAllergens, prefs.ingredients.excludedIngredientIds],
+  );
+  const { visible: visibleRecipes, hidden } = useMemo(
+    () => partitionByExclusions(allRecipeHits, exclusion),
+    [allRecipeHits, exclusion],
+  );
+  const recipeHits = showExcluded ? allRecipeHits : visibleRecipes;
   const ingredientHits = useMemo(
     () => (query ? ingredients.filter((item) => item.searchText.includes(query)) : ingredients),
     [ingredients, query],
   );
 
-  const nothing = recipeHits.length === 0 && ingredientHits.length === 0;
+  const nothing = allRecipeHits.length === 0 && ingredientHits.length === 0;
 
   return (
     <div className="emd-page">
@@ -84,11 +106,35 @@ export function SearchResults({
         />
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
-          {recipeHits.length > 0 ? (
+          {recipeHits.length > 0 || hidden.length > 0 ? (
             <section>
-              <div className="em-eyebrow" style={{ marginBottom: 12 }}>
-                Oppskrifter · {recipeHits.length}
-              </div>
+              {recipeHits.length > 0 ? (
+                <div className="em-eyebrow" style={{ marginBottom: 12 }}>
+                  Oppskrifter · {recipeHits.length}
+                </div>
+              ) : null}
+              {hidden.length > 0 ? (
+                <div
+                  className="em-card em-card--pad"
+                  style={{
+                    marginBottom: 12,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                    fontSize: 13,
+                  }}
+                >
+                  <span className="em-muted">
+                    {showExcluded
+                      ? `Viser ${hidden.length} ${hidden.length === 1 ? "rett" : "retter"} du vanligvis filtrerer bort.`
+                      : `${hidden.length} ${hidden.length === 1 ? "rett er" : "retter er"} skjult pga. allergener eller ingredienser du unngår.`}
+                  </span>
+                  <button type="button" className="em-linkbtn" onClick={() => setShowExcluded((v) => !v)}>
+                    {showExcluded ? "Skjul dem" : "Vis dem likevel"}
+                  </button>
+                </div>
+              ) : null}
               <div className="emd-cards">
                 {recipeHits.map((recipe) => (
                   <RecipeCard

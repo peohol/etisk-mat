@@ -33,7 +33,8 @@ export function readLocalPreferences(): PersistedPreferences | null {
     const parsed = JSON.parse(raw) as Partial<PersistedPreferences>;
     return {
       pantryIngredientIds: parsed.pantryIngredientIds ?? [],
-      ingredients: parsed.ingredients ?? DEFAULT_PREFERENCES.ingredients,
+      // Slå sammen med standardene, så eldre lagrede data får nye felt (f.eks. excludedAllergens).
+      ingredients: { ...DEFAULT_PREFERENCES.ingredients, ...parsed.ingredients },
       recipeFilters: { ...DEFAULT_PREFERENCES.recipeFilters, ...parsed.recipeFilters },
     };
   } catch {

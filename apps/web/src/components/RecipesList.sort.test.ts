@@ -17,6 +17,8 @@ function item(partial: Partial<RecipeListItem>): RecipeListItem {
     dietChips: [],
     healthValue: null,
     searchText: "",
+    ingredientIds: [],
+    allergens: [],
     ...partial,
   };
 }

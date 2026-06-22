@@ -7,6 +7,7 @@ export * from "./source";
 export * from "./sourceSearch";
 export * from "./evidence";
 export * from "./score";
+export * from "./allergen";
 export * from "./ingredient";
 export * from "./ingredientCanonicalization";
 export * from "./ingredientReviewDecision";

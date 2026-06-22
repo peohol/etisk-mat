@@ -24,6 +24,11 @@ export const DEFAULT_RECIPE_FILTERS: RecipeFilterPreferences = {
 
 export const DEFAULT_PREFERENCES: PersistedPreferences = {
   pantryIngredientIds: [],
-  ingredients: { excludedIngredientIds: [], excludedCategories: [], substitutions: [] },
+  ingredients: {
+    excludedIngredientIds: [],
+    excludedCategories: [],
+    excludedAllergens: [],
+    substitutions: [],
+  },
   recipeFilters: DEFAULT_RECIPE_FILTERS,
 };

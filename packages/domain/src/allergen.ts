@@ -1,0 +1,281 @@
+import { z } from "zod";
+import type { IngredientCategory } from "./ingredient";
+
+/**
+ * De 14 allergenene som etter matinformasjonsforordningen (EU nr. 1169/2011, vedlegg II) alltid skal
+ * merkes. Referanse: Mattilsynet, «De 14 allergenene»
+ * (https://www.mattilsynet.no/mat-og-drikke/merking-av-mat/slik-skal-allergenene-merkes/de-14-allergenene).
+ *
+ * Vi bruker dem til å (a) markere hvilke allergener en ingrediens inneholder, og (b) la brukeren
+ * filtrere bort retter med valgte allergener. Markeringen utledes DETERMINISTISK fra ingrediensens
+ * navn/kategori (se `detectAllergens`) – aldri av en LLM (CLAUDE.md §9) – slik at både EKSISTERENDE og
+ * FREMTIDIGE ingredienser klassifiseres likt i det øyeblikket de finnes i appen.
+ */
+export const Allergen = z.enum([
+  "gluten",
+  "skalldyr",
+  "egg",
+  "fisk",
+  "peanøtter",
+  "soya",
+  "melk",
+  "nøtter",
+  "selleri",
+  "sennep",
+  "sesam",
+  "sulfitt",
+  "lupin",
+  "bløtdyr",
+]);
+export type Allergen = z.infer<typeof Allergen>;
+
+/** Visningsrekkefølge = enum-rekkefølgen (Mattilsynets liste). */
+export const ALLERGEN_ORDER: readonly Allergen[] = Allergen.options;
+
+/** Norsk bokmål-etiketter for allergenene (slik Mattilsynet omtaler dem). */
+export const ALLERGEN_LABELS_NB: Record<Allergen, string> = {
+  gluten: "Glutenholdig korn",
+  skalldyr: "Skalldyr",
+  egg: "Egg",
+  fisk: "Fisk",
+  peanøtter: "Peanøtter",
+  soya: "Soya",
+  melk: "Melk (inkl. laktose)",
+  nøtter: "Nøtter",
+  selleri: "Selleri",
+  sennep: "Sennep",
+  sesam: "Sesamfrø",
+  sulfitt: "Svoveldioksid og sulfitt",
+  lupin: "Lupin",
+  bløtdyr: "Bløtdyr",
+};
+
+/** Kort, brukervennlig forklaring per allergen (typiske matvarer det finnes i). Norsk bokmål. */
+export const ALLERGEN_DESCRIPTIONS_NB: Record<Allergen, string> = {
+  gluten: "Hvete, rug, bygg, havre, spelt og produkter av disse (brød, pasta, mel).",
+  skalldyr: "Reker, krabbe, hummer, kreps og scampi.",
+  egg: "Egg og produkter med egg, for eksempel majones.",
+  fisk: "All fisk, samt fiskesaus, fiskekraft og kaviar.",
+  peanøtter: "Peanøtter (jordnøtter) og peanøttsmør.",
+  soya: "Soyabønner, tofu, edamame, miso, tempeh og soyasaus.",
+  melk: "Melk og melkeprodukter: ost, smør, fløte, yoghurt, rømme (inkl. laktose).",
+  nøtter: "Mandler, hasselnøtter, valnøtter, cashew, pekan, paranøtter, pistasj og makadamia.",
+  selleri: "Selleri, sellerirot og selleristang.",
+  sennep: "Sennep og sennepsfrø.",
+  sesam: "Sesamfrø og tahini.",
+  sulfitt: "Svoveldioksid og sulfitt (ofte i tørket frukt, vin og enkelte ferdigvarer).",
+  lupin: "Lupin og lupinmel.",
+  bløtdyr: "Blåskjell, østers, kamskjell, snegler, blekksprut og akkar.",
+};
+
+/**
+ * Deterministisk regelsett per allergen, basert på de viktigste ingrediensene Mattilsynet lister.
+ *
+ * - `keywords`: matches som delstreng i hvert navne-/synonym-token (etter lowercasing). Velg ord som
+ *   peker entydig på allergenet, og la sammensetninger («hvetemel», «kjernemelk») fanges av delstrengen.
+ * - `excludePrefixes`: token som BEGYNNER med ett av disse hoppes over for allergenet – for å unngå
+ *   kjente falske treff (f.eks. «kokosmelk»/«havredrikk» er ikke melk; «mandelpotet» er ikke nøtt).
+ * - `categories`: ingredienskategorier som i seg selv impliserer allergenet (robust for f.eks. meieri).
+ */
+interface AllergenRule {
+  keywords: readonly string[];
+  excludePrefixes?: readonly string[];
+  categories?: readonly IngredientCategory[];
+}
+
+export const ALLERGEN_REGISTRY: Record<Allergen, AllergenRule> = {
+  gluten: {
+    keywords: [
+      "hvete",
+      "rug",
+      "bygg",
+      "havre",
+      "spelt",
+      "dinkel",
+      "durum",
+      "semulegryn",
+      "couscous",
+      "bulgur",
+      "malt",
+      "seitan",
+      "gluten",
+      // Vanlige hvetebaserte produkter som ikke har et korn-ord i navnet:
+      "loff",
+      "brød",
+      "lasagne",
+    ],
+    // Kornkategorien impliserer gluten, MED unntak for naturlig glutenfrie korn under (ris, mais,
+    // bokhvete, quinoa, hirse, polenta) – som «bokhvete» (har «hvete» i navnet, men er glutenfri).
+    categories: ["korn"],
+    excludePrefixes: [
+      "bygging",
+      "rugde",
+      "glutenfri",
+      "glutenfritt",
+      "ris",
+      "mais",
+      "maizena",
+      "quinoa",
+      "bokhvete",
+      "hirse",
+      "polenta",
+      "popcorn",
+      "sago",
+      "tapioka",
+    ],
+  },
+  skalldyr: {
+    keywords: ["reke", "krabbe", "hummer", "kreps", "languster", "scampi", "krill"],
+  },
+  egg: {
+    keywords: ["egg", "majones"],
+    categories: ["egg"],
+  },
+  fisk: {
+    keywords: [
+      "fisk",
+      "laks",
+      "torsk",
+      "makrell",
+      "sild",
+      "tunfisk",
+      "ansjos",
+      "sei",
+      "hyse",
+      "kolje",
+      "ørret",
+      "sardin",
+      "kaviar",
+    ],
+    excludePrefixes: ["seitan"],
+  },
+  peanøtter: {
+    keywords: ["peanøtt", "jordnøtt"],
+  },
+  soya: {
+    keywords: ["soya", "soja", "tofu", "edamame", "miso", "tempeh"],
+  },
+  melk: {
+    keywords: [
+      "melk",
+      "fløte",
+      "smør",
+      "ost",
+      "yoghurt",
+      "rømme",
+      "myse",
+      "kasein",
+      "laktose",
+      "kefir",
+      "kvarg",
+      "skyr",
+    ],
+    categories: ["meieri"],
+    excludePrefixes: [
+      "kokosmelk",
+      "soyamelk",
+      "havremelk",
+      "mandelmelk",
+      "rismelk",
+      "cashewmelk",
+      "havredrikk",
+      "plantemelk",
+      "kokosfløte",
+      "plantefløte",
+      "most",
+      "eplemost",
+      "druemost",
+      "solbærmost",
+      "smørbukk",
+    ],
+  },
+  nøtter: {
+    keywords: [
+      "mandel",
+      // Norsk flertall «mandler»/«mandlene» mister «e»-en, så «mandel» som delstreng bommer.
+      "mandl",
+      "hasselnøtt",
+      "valnøtt",
+      "cashew",
+      "pekan",
+      "paranøtt",
+      "pistasj",
+      "makadamia",
+    ],
+    excludePrefixes: ["mandelpotet"],
+  },
+  selleri: {
+    keywords: ["selleri"],
+  },
+  sennep: {
+    keywords: ["sennep", "dijon"],
+  },
+  sesam: {
+    keywords: ["sesam", "tahini"],
+  },
+  sulfitt: {
+    keywords: ["sulfitt", "svoveldioksid"],
+  },
+  lupin: {
+    keywords: ["lupin"],
+  },
+  bløtdyr: {
+    keywords: ["blåskjell", "østers", "kamskjell", "snegle", "blekksprut", "akkar", "musling"],
+  },
+};
+
+/** Inndata til allergen-deteksjon. Et minimalt utsnitt av en ingrediens. */
+export interface AllergenDetectionInput {
+  canonicalName: string;
+  category?: IngredientCategory;
+  /** Synonymer/alternative navn (gir bedre treff). */
+  aliases?: readonly string[];
+  /**
+   * Eksplisitt, kvalitetssikret fasit. Når satt (også tom liste = «ingen allergener») OVERSTYRER den
+   * den automatiske deteksjonen. Brukes når en ingrediens er manuelt vurdert.
+   */
+  allergens?: readonly Allergen[];
+}
+
+/** Deler en streng i navne-token (norske bokstaver + tall). */
+function tokenize(text: string): string[] {
+  return text
+    .toLowerCase()
+    .split(/[^0-9a-zæøåäöü]+/i)
+    .filter(Boolean);
+}
+
+/**
+ * Avgjør DETERMINISTISK hvilke av de 14 allergenene en ingrediens inneholder, ut fra navn/synonymer
+ * og kategori. Dette er koblingen mellom Mattilsynets allergenliste og appens ingredienser – og
+ * mekanismen som gjør at en NY ingrediens klassifiseres umiddelbart. Eksplisitt `allergens` vinner.
+ */
+export function detectAllergens(input: AllergenDetectionInput): Allergen[] {
+  if (input.allergens !== undefined) {
+    return ALLERGEN_ORDER.filter((allergen) => input.allergens!.includes(allergen));
+  }
+  const tokens = tokenize([input.canonicalName, ...(input.aliases ?? [])].join(" "));
+  const found = new Set<Allergen>();
+  for (const allergen of ALLERGEN_ORDER) {
+    const rule = ALLERGEN_REGISTRY[allergen];
+    const isExcludedToken = (token: string): boolean =>
+      rule.excludePrefixes?.some((prefix) => token.startsWith(prefix)) ?? false;
+    // En negativ-token (f.eks. «kokosmelk», «bokhvete», «rismel») hopper over nøkkelord-treff OG
+    // overstyrer kategorisignalet – så «kokosmelk» aldri blir melk og «rismel»/«bokhvete» aldri gluten.
+    const anyExcludedToken = tokens.some(isExcludedToken);
+    const categoryHit =
+      !!input.category && (rule.categories?.includes(input.category) ?? false) && !anyExcludedToken;
+    const keywordHit = tokens.some(
+      (token) => !isExcludedToken(token) && rule.keywords.some((keyword) => token.includes(keyword)),
+    );
+    if (categoryHit || keywordHit) found.add(allergen);
+  }
+  return ALLERGEN_ORDER.filter((allergen) => found.has(allergen));
+}
+
+/** Slår sammen flere allergenlister til én, i kanonisk rekkefølge og uten duplikater. */
+export function mergeAllergens(lists: readonly (readonly Allergen[])[]): Allergen[] {
+  const set = new Set<Allergen>();
+  for (const list of lists) for (const allergen of list) set.add(allergen);
+  return ALLERGEN_ORDER.filter((allergen) => set.has(allergen));
+}

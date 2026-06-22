@@ -2,12 +2,15 @@
 
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import type { RecipeSortKey, RecipeSortDirection, Score, ScoreDimension } from "@etisk-mat/domain";
+import Link from "next/link";
+import { ALLERGEN_LABELS_NB } from "@etisk-mat/domain";
+import type { Allergen, RecipeSortKey, RecipeSortDirection, Score, ScoreDimension } from "@etisk-mat/domain";
 import { EmptyState, Icon, scaleColor, scoreState } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences } from "@/lib/preferences/types";
+import { partitionByExclusions } from "@/lib/exclusions";
 import { priceEstimateLabel } from "@/lib/format-price";
 import { energyScaleFactor } from "@/lib/energy-scaling";
 
@@ -29,6 +32,10 @@ export interface RecipeListItem {
   rating?: { average: number; count: number };
   healthValue: number | null;
   searchText: string;
+  /** Distinkte ingrediens-id-er i retten (for «unngå bestemte ingredienser»-filteret). */
+  ingredientIds: string[];
+  /** Allergener retten inneholder (union av ingrediensenes allergener). */
+  allergens: Allergen[];
 }
 
 function metaFor(item: RecipeListItem, scale = 1): { icon: "clock" | "price"; label: string }[] {
@@ -213,6 +220,8 @@ function FilterRail({
   setSortDir,
   targetKcal,
   setTargetKcal,
+  excludedAllergens,
+  excludedIngredientCount,
 }: {
   filters: Filters;
   setFilters: (f: Filters) => void;
@@ -224,6 +233,8 @@ function FilterRail({
   setSortDir: (dir: SortDir) => void;
   targetKcal: number | null;
   setTargetKcal: (value: number | null) => void;
+  excludedAllergens: Allergen[];
+  excludedIngredientCount: number;
 }) {
   const update = (patch: Partial<Filters>) => setFilters({ ...filters, ...patch });
   const toggleMeal = (meal: string) =>
@@ -323,12 +334,29 @@ function FilterRail({
           onChange={(value) => update({ minEthics: value })}
         />
 
-        <div className="emd-rail__group" style={{ opacity: 0.55 }}>
-          <div className="em-eyebrow">Kosthold og allergener</div>
-          <div className="em-search" style={{ pointerEvents: "none", height: 38 }}>
-            <Icon name="leaf" size={15} />
-            <span style={{ flex: 1, fontSize: 13 }}>Krever ingrediensdata · kommer</span>
-          </div>
+        <div className="emd-rail__group">
+          <div className="em-eyebrow">Allergener jeg unngår</div>
+          {excludedAllergens.length === 0 && excludedIngredientCount === 0 ? (
+            <p className="em-faint" style={{ fontSize: 12, margin: "2px 0 6px" }}>
+              Du filtrerer ikke bort noen allergener ennå.
+            </p>
+          ) : (
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "2px 0 6px" }}>
+              {excludedAllergens.map((allergen) => (
+                <span key={allergen} className="em-chip em-chip--neutral">
+                  {ALLERGEN_LABELS_NB[allergen]}
+                </span>
+              ))}
+              {excludedIngredientCount > 0 ? (
+                <span className="em-chip em-chip--neutral">
+                  {excludedIngredientCount} ingrediens{excludedIngredientCount === 1 ? "" : "er"}
+                </span>
+              ) : null}
+            </div>
+          )}
+          <Link href="/konto" className="em-linkbtn" style={{ fontSize: 13 }}>
+            Endre i profilen
+          </Link>
         </div>
       </div>
     </aside>
@@ -376,10 +404,25 @@ export function RecipesList({
   const targetKcal = prefs.recipeFilters.targetKcal;
   const setTargetKcal = (value: number | null) =>
     updatePrefs({ recipeFilters: { ...prefs.recipeFilters, targetKcal: value } });
-  const results = useMemo(
+  const allResults = useMemo(
     () => applySort(applyFilters(items, q, filters), sortKey, sortDir, targetKcal),
     [items, q, filters, sortKey, sortDir, targetKcal],
   );
+  // Allergen-/ingrediensutelatelser (satt i profilen) skjuler matchende retter SOM STANDARD; brukeren
+  // kan avsløre dem igjen. Eldre lagrede preferanser kan mangle feltene, derfor `?? []`.
+  const exclusion = useMemo(
+    () => ({
+      excludedAllergens: prefs.ingredients.excludedAllergens ?? [],
+      excludedIngredientIds: prefs.ingredients.excludedIngredientIds ?? [],
+    }),
+    [prefs.ingredients.excludedAllergens, prefs.ingredients.excludedIngredientIds],
+  );
+  const { visible, hidden } = useMemo(
+    () => partitionByExclusions(allResults, exclusion),
+    [allResults, exclusion],
+  );
+  const [showExcluded, setShowExcluded] = useState(false);
+  const results = showExcluded ? allResults : visible;
 
   return (
     <div className="emd-page">
@@ -427,26 +470,52 @@ export function RecipesList({
           setSortDir={setSortDir}
           targetKcal={targetKcal}
           setTargetKcal={setTargetKcal}
+          excludedAllergens={exclusion.excludedAllergens}
+          excludedIngredientCount={exclusion.excludedIngredientIds.length}
         />
         <div className="emd-listmain">
+          {hidden.length > 0 ? (
+            <div
+              className="em-card em-card--pad"
+              style={{
+                marginBottom: 12,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+                fontSize: 13,
+              }}
+            >
+              <span className="em-muted">
+                {showExcluded
+                  ? `Viser ${hidden.length} ${hidden.length === 1 ? "rett" : "retter"} du vanligvis filtrerer bort.`
+                  : `${hidden.length} ${hidden.length === 1 ? "rett er" : "retter er"} skjult fordi de inneholder allergener eller ingredienser du unngår.`}
+              </span>
+              <button type="button" className="em-linkbtn" onClick={() => setShowExcluded((v) => !v)}>
+                {showExcluded ? "Skjul dem" : "Vis dem likevel"}
+              </button>
+            </div>
+          ) : null}
           {results.length === 0 ? (
-            <EmptyState
-              icon="search"
-              title="Ingen treff"
-              text="Ingen oppskrifter passer søket og filtrene. Prøv å fjerne et filter eller søk bredere."
-              action={
-                <button
-                  type="button"
-                  className="em-btn em-btn--ghost em-btn--sm"
-                  onClick={() => {
-                    setQ("");
-                    setFilters(DEFAULT_FILTERS);
-                  }}
-                >
-                  Nullstill alt
-                </button>
-              }
-            />
+            hidden.length > 0 ? null : (
+              <EmptyState
+                icon="search"
+                title="Ingen treff"
+                text="Ingen oppskrifter passer søket og filtrene. Prøv å fjerne et filter eller søk bredere."
+                action={
+                  <button
+                    type="button"
+                    className="em-btn em-btn--ghost em-btn--sm"
+                    onClick={() => {
+                      setQ("");
+                      setFilters(DEFAULT_FILTERS);
+                    }}
+                  >
+                    Nullstill alt
+                  </button>
+                }
+              />
+            )
           ) : (
             <div className="emd-cards">
               {results.map((recipe) => (
