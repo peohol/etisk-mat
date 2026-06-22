@@ -468,7 +468,7 @@
 }
 .em-flap {
   appearance: none;
-  border: 1px solid var(--em-line);
+  border: none;
   border-radius: 12px 12px 0 0;
   background: var(--em-surface-sunken);
   padding: 10px 18px 9px;
@@ -480,10 +480,10 @@
   cursor: pointer;
   position: relative;
 }
-/* Aktiv flapp «åpner seg» inn i kortet: gjennomsiktig bunnkant lar kort-bakgrunnen flyte sammen. */
+/* Aktiv flapp «åpner seg» inn i kortet: samme overflate-farge som kortet (kantløst, jf. .em-card),
+   så fanen og kortet smelter sammen til én flate. z-index løfter den foran kortets toppskygge. */
 .em-flap[aria-selected="true"] {
   background: var(--em-surface);
-  border-bottom-color: transparent;
   color: var(--em-accent-ink);
   z-index: 1;
 }
@@ -1000,8 +1000,8 @@ a.em-srctag:hover {
 .emd-navmenu a {
   display: block;
   padding: 9px 12px;
-  /* Item-hjørnet skal føye seg inne i menyens 14px-hjørne – tydelig strammere (indre «vegg»). */
-  border-radius: 6px;
+  /* Item-hjørnet skal være tydelig spissere enn menyens 14px-hjørne (indre «vegg»). */
+  border-radius: 4px;
   font-size: 14px;
   font-weight: 600;
   color: var(--em-ink-2);
@@ -1056,8 +1056,8 @@ a.em-srctag:hover {
 .em-tabmenu a {
   display: block;
   padding: 13px 14px;
-  /* Item-hjørnet føyer seg inne i menyens 18px-hjørne – tydelig strammere (indre «vegg»). */
-  border-radius: 8px;
+  /* Item-hjørnet skal være tydelig spissere enn menyens 18px-hjørne (indre «vegg»). */
+  border-radius: 6px;
   font-size: 15px;
   font-weight: 600;
   color: var(--em-ink);
