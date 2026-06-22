@@ -2106,11 +2106,23 @@ a.em-card:hover {
 .em-gate {
   position: fixed;
   inset: 0;
+  /* Dekk også stripen som dukker opp når mobilens adressefelt trekkes inn ved scroll (stor/dynamisk
+     viewport), så ikke noe av siden bak blir synlig et øyeblikk. */
+  min-height: 100vh;
+  min-height: 100dvh;
   z-index: 2000; /* over alt, inkl. lasteindikatoren */
   overflow: hidden; /* ballongen kan flyte/skalere utover kantene uten rullefelt */
+  overscroll-behavior: none; /* ingen rubber-band/scroll-chaining ut av porten */
   background: var(--em-bg); /* dekker siden – et lite hinder for å se den */
   display: grid;
   place-items: center; /* kortet midtstilt */
+}
+/* Mens ballongsiden er åpen: lås scroll på siden bak. Ellers kan mobil-Chrome dra menyen/innholdet
+   bak inn i syne idet adressefeltet trekkes inn (en liten scroll er alltid mulig der). */
+html.em-gate-locked,
+html.em-gate-locked body {
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 .em-gate__balloon {
   position: absolute;
