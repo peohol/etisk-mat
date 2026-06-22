@@ -487,6 +487,16 @@
   color: var(--em-accent-ink);
   z-index: 1;
 }
+/* Faner + kort som ÉN løftet flate. `drop-shadow` følger den faktiske silhuetten (faner + kort),
+   i motsetning til `box-shadow` som ville lagt en rektangulær skygge bak den tomme plassen over
+   kortet. Kortet dropper sin egen skygge her, så modulen får én felles, sammenhengende skygge –
+   da ser ikke den inaktive fanen løsrevet/skyggeløs ut. */
+.em-authmodule {
+  filter: drop-shadow(0 4px 14px rgba(var(--em-shadow), 0.1));
+}
+.em-authmodule .em-card {
+  box-shadow: none;
+}
 
 .em-filterrow {
   display: flex;
@@ -1148,7 +1158,10 @@ a.em-srctag:hover {
   gap: 4px;
   flex-shrink: 0;
 }
-.emd-nav a {
+/* Kun toppnivå-lenkene (direkte barn) er piller. Uten «>» ville denne regelen også truffet
+   dropdown-itemene (.emd-navmenu a er etterkommere av .emd-nav) og – med lik spesifisitet, men
+   senere i fila – overstyrt deres radius/display til pille. Derfor `> a`. */
+.emd-nav > a {
   background: none;
   border: none;
   font: inherit;
@@ -1163,7 +1176,7 @@ a.em-srctag:hover {
   gap: 6px;
   white-space: nowrap;
 }
-.emd-nav a svg {
+.emd-nav > a svg {
   flex-shrink: 0;
 }
 /* Smal desktop: fanene vises som rene ikoner så søket beholder plass. */
@@ -1171,15 +1184,15 @@ a.em-srctag:hover {
   .emd-nav__label {
     display: none;
   }
-  .emd-nav a {
+  .emd-nav > a {
     padding: 9px 11px;
   }
 }
-.emd-nav a:hover {
+.emd-nav > a:hover {
   background: var(--em-surface-sunken);
   color: var(--em-ink);
 }
-.emd-nav a[aria-current="true"] {
+.emd-nav > a[aria-current="true"] {
   background: var(--em-accent-soft);
   color: var(--em-accent-ink);
 }
