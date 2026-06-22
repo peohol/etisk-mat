@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Allergen, RecipeSortKey, RecipeSortDirection, Score, ScoreDimension } from "@etisk-mat/domain";
 import { EmptyState, Icon, scaleColor, scoreState } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
@@ -202,8 +202,15 @@ function MinScoreSlider({
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
         aria-label={label}
-        // Håndtaket følger skår-gradienten: rød ved 0, gul ved 50, grønn ved 100.
-        style={{ width: "100%", accentColor: scaleColor(value).solid }}
+        className="em-slider"
+        // Fylt del følger skår-gradienten (rød ved 0, gul ved 50, grønn ved 100); ufylt del er
+        // en nøytral bane. Prosenten = value siden min=0/max=100.
+        style={
+          {
+            "--em-slider-color": scaleColor(value).solid,
+            "--em-slider-pct": `${value}%`,
+          } as CSSProperties
+        }
       />
     </div>
   );
