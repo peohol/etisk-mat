@@ -66,20 +66,9 @@ export function StartGate() {
     const el = balloonRef.current;
     if (!el) return;
 
-    // Respekter «redusert bevegelse»: la ballongen ligge rolig sentrert (den puster fortsatt mildt
-    // via BreathingLogo), uten den store flyte-/skaleringsbevegelsen.
-    const reduceMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) {
-      // Sentrer via prosent, så ballongen holder seg midtstilt også ved endret vindusstørrelse.
-      el.style.left = "50%";
-      el.style.top = "50%";
-      el.style.transform = "translate(-50%, -50%)";
-      el.style.opacity = "1";
-      return;
-    }
-
+    // Ballongen skal ALLTID sveve fullt: ballongsiden er en midlertidig utviklings-gate, ikke en del
+    // av det vanlige brukergrensesnittet, så vi respekterer bevisst IKKE «prefers-reduced-motion» her
+    // (pustingen via BreathingLogo kjører uansett alltid).
     const motion = createBalloonMotion();
     const baseRadius = BALLOON_SIZE * 0.36; // ≈ den synlige sirkelens radius
     let frame = 0;
