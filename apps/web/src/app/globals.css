@@ -411,6 +411,129 @@
   box-shadow: 0 0 0 3px var(--em-accent-soft);
   color: var(--em-ink-2);
 }
+
+/* ── Søk: forhåndsvisning av treff under feltet (desktop topbar) ──────────────────
+   Boksen er posisjoneringskontekst for nedtrekket; selve menyen flyter under pillen. */
+.em-searchbox {
+  position: relative;
+}
+.em-searchmenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background: var(--em-surface);
+  border: 1px solid var(--em-line);
+  border-radius: 16px;
+  box-shadow:
+    0 14px 36px rgba(var(--em-shadow), 0.16),
+    0 2px 6px rgba(var(--em-shadow), 0.08);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  max-height: min(70vh, 460px);
+  overflow-y: auto;
+  /* Farge på søk-ikonet i feltet skal ikke arves inn i menyteksten. */
+  color: var(--em-ink);
+}
+.em-searchmenu__group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 0;
+}
+.em-searchmenu__group + .em-searchmenu__group {
+  border-top: 1px solid var(--em-line);
+}
+.em-searchmenu__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--em-ink-3);
+}
+.em-searchmenu__item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--em-ink);
+}
+/* :focus (ikke bare :focus-visible) – rovende pil-fokus settes programmatisk og skal alltid markeres. */
+.em-searchmenu__item:hover,
+.em-searchmenu__item:focus {
+  background: var(--em-surface-sunken);
+  outline: none;
+}
+.em-searchmenu__itemicon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--em-surface-2);
+  color: var(--em-ink-3);
+}
+.em-searchmenu__itemtext {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.em-searchmenu__itemtitle {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.em-searchmenu__itemsub {
+  font-size: 12px;
+  color: var(--em-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.em-searchmenu__empty {
+  padding: 10px 12px 12px;
+  font-size: 13.5px;
+  color: var(--em-ink-3);
+}
+/* «Vis alle resultater» – fotrad som tar deg til den fulle /sok-siden. */
+.em-searchmenu__all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 11px 12px;
+  border: none;
+  border-top: 1px solid var(--em-line);
+  background: none;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--em-accent-ink);
+  cursor: pointer;
+  text-align: left;
+}
+.em-searchmenu__all span {
+  flex: 1;
+}
+.em-searchmenu__all:hover,
+.em-searchmenu__all:focus {
+  background: var(--em-accent-soft);
+  border-radius: 10px;
+  outline: none;
+}
 /* Tekst-input i skjemaer (samme uttrykk som .em-search, men for vanlige felt). */
 .em-input {
   display: block;
