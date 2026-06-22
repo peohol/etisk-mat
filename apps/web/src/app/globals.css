@@ -1995,6 +1995,19 @@ a.em-card:hover {
 }
 .em-bmark__symbol {
   display: block;
+  /* Tett hårtynne skjøter mellom de tilstøtende, samme­fargede delene av monogrammet (rektangler +
+     U-svinger + endekapper): en matchende strek vokser hver del ørlite, så anti-alias-glipene ved
+     U-svingene ikke blafrer gjennom. `non-scaling-stroke` (under) gjør streken oppløsnings-uavhengig
+     – konstant ~1,25 px uansett figurstørrelse/zoom – så den ikke «puster» med den reframede viewBox-en. */
+  stroke: currentColor;
+  stroke-width: 1.25px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.em-bmark__symbol path,
+.em-bmark__symbol rect,
+.em-bmark__symbol circle {
+  vector-effect: non-scaling-stroke;
 }
 .em-bmark--fade .em-bmark__frost,
 .em-bmark--fade .em-bmark__disc,
