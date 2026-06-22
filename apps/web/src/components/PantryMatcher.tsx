@@ -6,6 +6,7 @@ import {
   matchRecipesByPantry,
   IngredientCategory,
   INGREDIENT_CATEGORY_LABELS_NB,
+  type Allergen,
   type MatchIngredientLike,
   type MatchRecipeLike,
 } from "@etisk-mat/domain";
@@ -23,6 +24,8 @@ export interface PantryIngredient {
 export interface PantryRecipe extends MatchRecipeLike {
   title: string;
   slug: string;
+  /** Allergenene retten inneholder, for å skjule den når brukeren filtrerer bort et allergen. */
+  allergens: Allergen[];
 }
 
 export interface PantryMatcherProps {
@@ -73,6 +76,22 @@ export function PantryMatcher({
     [recipes, prefs.pantryIngredientIds, ingredientsById, prefs.ingredients],
   );
   const recipeById = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
+  // Skjul forslag som inneholder et allergen brukeren filtrerer bort (satt i profilen/filteret).
+  // Ingrediensutelatelser håndteres allerede av selve matchingen (dekning/erstatning), så vi rører
+  // dem ikke her – det ville brutt «erstatt kjøtt/fisk»-funksjonen.
+  const excludedAllergens = useMemo(
+    () => new Set(prefs.ingredients.excludedAllergens ?? []),
+    [prefs.ingredients.excludedAllergens],
+  );
+  const visibleResults = useMemo(
+    () =>
+      results.filter((match) => {
+        const recipe = recipeById.get(match.recipeId);
+        return !recipe || !recipe.allergens.some((allergen) => excludedAllergens.has(allergen));
+      }),
+    [results, recipeById, excludedAllergens],
+  );
+  const hiddenByAllergen = results.length - visibleResults.length;
 
   function togglePantry(id: string) {
     const next = new Set(prefs.pantryIngredientIds);
@@ -252,8 +271,15 @@ export function PantryMatcher({
             text="Så rangerer vi oppskriftene etter hvor godt de passer med det du har hjemme."
           />
         ) : (
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
-            {results.map((match) => {
+          <>
+            {hiddenByAllergen > 0 ? (
+              <p className="em-muted" style={{ fontSize: 13, margin: "0 0 10px" }}>
+                {hiddenByAllergen} {hiddenByAllergen === 1 ? "rett er" : "retter er"} skjult fordi de
+                inneholder allergener du unngår.
+              </p>
+            ) : null}
+            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
+            {visibleResults.map((match) => {
               const recipe = recipeById.get(match.recipeId);
               if (!recipe) return null;
               const pct = Math.round(match.coverage * 100);
@@ -314,7 +340,8 @@ export function PantryMatcher({
                 </li>
               );
             })}
-          </ul>
+            </ul>
+          </>
         )}
       </section>
     </div>

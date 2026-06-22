@@ -12,6 +12,7 @@ import {
   type SearchPreviewData,
 } from "@/lib/search-preview";
 import { BreathingLogo } from "./BreathingLogo";
+import { SuggestionGroup, SuggestionRow } from "./SearchSuggestion";
 import { startNavigationLoading } from "./NavigationLoader";
 
 /* Toppnav (desktop) og bunnfaner (mobil). Noen punkter er grupper: knappen fører ingensteds selv,
@@ -94,52 +95,7 @@ function activeLabel(path: string): string {
 }
 
 /** Én gruppe i forhåndsvisningen (Favoritter / Oppskrifter / Ingredienser). */
-function SuggestionGroup({
-  label,
-  icon,
-  children,
-}: {
-  label: string;
-  icon: IconName;
-  children: ReactNode;
-}) {
-  return (
-    <div className="em-searchmenu__group" role="group" aria-label={label}>
-      <div className="em-searchmenu__label" aria-hidden="true">
-        <Icon name={icon} size={12} />
-        <span>{label}</span>
-      </div>
-      {children}
-    </div>
-  );
-}
-
-/** Én forslagsrad (lenke til oppskrift/ingrediens). `data-suggestion` gjør den til et pil-mål. */
-function SuggestionRow({
-  href,
-  icon,
-  title,
-  sub,
-  onNavigate,
-}: {
-  href: string;
-  icon: IconName;
-  title: string;
-  sub?: string;
-  onNavigate: () => void;
-}) {
-  return (
-    <Link href={href} className="em-searchmenu__item" role="option" data-suggestion onClick={onNavigate}>
-      <span className="em-searchmenu__itemicon">
-        <Icon name={icon} size={16} />
-      </span>
-      <span className="em-searchmenu__itemtext">
-        <span className="em-searchmenu__itemtitle">{title}</span>
-        {sub ? <span className="em-searchmenu__itemsub">{sub}</span> : null}
-      </span>
-    </Link>
-  );
-}
+// SuggestionGroup/SuggestionRow er flyttet til ./SearchSuggestion (delt med ingrediens-pickeren).
 
 /**
  * Søkefeltet med live forhåndsvisning av treff. Mens man skriver vises favoritter (øverst),
@@ -307,7 +263,7 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
                     href={favorite.href}
                     icon={favorite.kind === "recipe" ? "book" : "ingredient"}
                     title={favorite.title}
-                    onNavigate={() => setOpen(false)}
+                    onSelect={() => setOpen(false)}
                   />
                 ))}
               </SuggestionGroup>
@@ -322,7 +278,7 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
                     icon="book"
                     title={recipe.title}
                     sub={recipe.description}
-                    onNavigate={() => setOpen(false)}
+                    onSelect={() => setOpen(false)}
                   />
                 ))}
               </SuggestionGroup>
@@ -337,7 +293,7 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
                     icon="ingredient"
                     title={ingredient.name}
                     sub={ingredient.sub}
-                    onNavigate={() => setOpen(false)}
+                    onSelect={() => setOpen(false)}
                   />
                 ))}
               </SuggestionGroup>
