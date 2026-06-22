@@ -1,4 +1,4 @@
-import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
+import { INGREDIENT_CATEGORY_LABELS_NB, detectAllergens, mergeAllergens } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
 import { scoreState } from "@etisk-mat/ui";
 import type { RecipeListItem } from "@/components/RecipesList";
@@ -11,6 +11,19 @@ import { aliasesFor, ingredients } from "@/data/ingredients";
 /** Gjør en oppskrifts-visningsmodell om til et flatt listeelement med ferdigbygd søketekst. */
 export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
   const health = scoreState(recipe.scores.find((s) => s.dimension === "health"));
+  // Allergener på rettnivå = union av ingrediensenes allergener. Utledes deterministisk fra
+  // navn/kategori (+ synonymer), eller fra ingrediensens eksplisitte fasit når den finnes.
+  const ingredientIds = [...new Set(recipe.ingredients.map((line) => line.ingredientId))];
+  const allergens = mergeAllergens(
+    recipe.ingredients.map((line) =>
+      detectAllergens({
+        canonicalName: line.name,
+        category: line.category,
+        aliases: aliasesFor(line.ingredientId).map((alias) => alias.alias),
+        allergens: line.allergens,
+      }),
+    ),
+  );
   return {
     slug: recipe.slug,
     title: recipe.title,
@@ -34,12 +47,16 @@ export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
     ]
       .join(" ")
       .toLowerCase(),
+    ingredientIds,
+    allergens,
   };
 }
 
 
 /** Én søkbar ingrediens (navn + synonymer + kategori). */
 export interface IngredientSearchItem {
+  /** Stabil ingrediens-id (for å lagre i «unngå»-lista). */
+  id: string;
   slug: string;
   name: string;
   /** Undertekst på kortet: synonymer hvis de finnes, ellers kategorinavnet. */
@@ -52,6 +69,7 @@ export function toIngredientSearchItem(ingredient: Ingredient): IngredientSearch
   const aliases = aliasesFor(ingredient.id).map((alias) => alias.alias);
   const categoryLabel = INGREDIENT_CATEGORY_LABELS_NB[ingredient.category];
   return {
+    id: ingredient.id,
     slug: ingredient.slug,
     name: ingredient.canonicalName,
     sub: aliases.length > 0 ? aliases.join(", ") : categoryLabel,

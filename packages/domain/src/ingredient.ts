@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Allergen } from "./allergen";
 import { Id, IsoDateTime, LifecycleStatus, Slug } from "./common";
 import { SourceMetadata } from "./source";
 
@@ -78,6 +79,12 @@ export const Ingredient = z.object({
       glutenfri: z.boolean(),
     })
     .optional(),
+  /**
+   * Allergener (av de 14 merkepliktige, jf. Mattilsynet) ingrediensen inneholder. Valgfritt: når
+   * feltet mangler, utledes allergenene DETERMINISTISK fra navn/kategori (`detectAllergens`). Settes
+   * eksplisitt når en ingrediens er manuelt allergen-vurdert – da overstyrer den deteksjonen.
+   */
+  allergens: z.array(Allergen).optional(),
   /** EvidenceItem-id-er som underbygger data om ingrediensen. */
   evidenceIds: z.array(Id).default([]),
   /** Hvilken pipeline-kjøring som produserte/oppdaterte ingrediensen (valgfri kobling). */

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { RecipesList } from "@/components/RecipesList";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
+import { ingredientSearchItems } from "@/lib/search-data";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 
@@ -38,6 +39,7 @@ export default async function RecipesPage({
       initialQuery={q ?? ""}
       isLoggedIn={isLoggedIn}
       serverInitial={serverInitial}
+      ingredients={ingredientSearchItems}
     />
   );
 }

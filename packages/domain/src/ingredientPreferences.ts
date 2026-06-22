@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Allergen } from "./allergen";
 import { Id } from "./common";
 import { IngredientCategory } from "./ingredient";
 
@@ -37,6 +38,11 @@ export const IngredientPreferences = z.object({
   excludedIngredientIds: z.array(Id).default([]),
   /** Hele kategorier brukeren vil utelate (f.eks. all `kjøtt`). */
   excludedCategories: z.array(IngredientCategory).default([]),
+  /**
+   * Allergener (av de 14 merkepliktige) brukeren vil filtrere bort som standard. Retter med en
+   * ingrediens som inneholder et valgt allergen skjules. Se `detectAllergens`/`Allergen`.
+   */
+  excludedAllergens: z.array(Allergen).default([]),
   /** Erstatningsregler som brukes når mulig. */
   substitutions: z.array(SubstitutionRule).default([]),
 });
@@ -46,5 +52,6 @@ export type IngredientPreferences = z.infer<typeof IngredientPreferences>;
 export const EMPTY_INGREDIENT_PREFERENCES: IngredientPreferences = {
   excludedIngredientIds: [],
   excludedCategories: [],
+  excludedAllergens: [],
   substitutions: [],
 };

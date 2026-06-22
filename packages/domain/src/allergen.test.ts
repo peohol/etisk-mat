@@ -1,0 +1,136 @@
+import { describe, expect, it } from "vitest";
+import {
+  ALLERGEN_DESCRIPTIONS_NB,
+  ALLERGEN_LABELS_NB,
+  ALLERGEN_ORDER,
+  detectAllergens,
+  mergeAllergens,
+} from "./allergen";
+import type { Allergen } from "./allergen";
+
+describe("Allergen-registeret", () => {
+  it("har de 14 merkepliktige allergenene", () => {
+    expect(ALLERGEN_ORDER).toHaveLength(14);
+  });
+
+  it("har etikett og beskrivelse for hvert allergen", () => {
+    for (const allergen of ALLERGEN_ORDER) {
+      expect(ALLERGEN_LABELS_NB[allergen]).toBeTruthy();
+      expect(ALLERGEN_DESCRIPTIONS_NB[allergen]).toBeTruthy();
+    }
+  });
+});
+
+describe("detectAllergens – treff via navn", () => {
+  const cases: [string, Allergen][] = [
+    ["Hvetemel", "gluten"],
+    ["Havregryn", "gluten"],
+    ["Sammalt rug", "gluten"],
+    ["Reker", "skalldyr"],
+    ["Torsk", "fisk"],
+    ["Røkelaks", "fisk"],
+    ["Peanøttsmør", "peanøtter"],
+    ["Tofu", "soya"],
+    ["Soyasaus", "soya"],
+    ["Mandler", "nøtter"],
+    ["Hasselnøtter", "nøtter"],
+    ["Sellerirot", "selleri"],
+    ["Dijonsennep", "sennep"],
+    ["Sesamfrø", "sesam"],
+    ["Tahini", "sesam"],
+    ["Blåskjell", "bløtdyr"],
+    ["Kjernemelk", "melk"],
+  ];
+  it.each(cases)("%s → %s", (name, allergen) => {
+    expect(detectAllergens({ canonicalName: name })).toContain(allergen);
+  });
+});
+
+describe("detectAllergens – treff via kategori", () => {
+  it("meieri impliserer melk (også uten tydelig navn)", () => {
+    expect(detectAllergens({ canonicalName: "Parmesan", category: "meieri" })).toContain("melk");
+    expect(detectAllergens({ canonicalName: "Gulost", category: "meieri" })).toContain("melk");
+  });
+
+  it("egg-kategori impliserer egg", () => {
+    expect(detectAllergens({ canonicalName: "Egg", category: "egg" })).toContain("egg");
+  });
+
+  it("kornkategorien impliserer gluten for hvetebaserte varer uten korn-ord i navnet", () => {
+    expect(detectAllergens({ canonicalName: "Loff", category: "korn" })).toContain("gluten");
+    expect(detectAllergens({ canonicalName: "Lasagneplater", category: "korn" })).toContain("gluten");
+  });
+});
+
+describe("detectAllergens – unngår kjente falske treff", () => {
+  it("kokosmelk er ikke melk", () => {
+    expect(detectAllergens({ canonicalName: "Kokosmelk" })).not.toContain("melk");
+  });
+
+  it("eplemost er ikke melk (ost-delstreng)", () => {
+    expect(detectAllergens({ canonicalName: "Eplemost" })).not.toContain("melk");
+  });
+
+  it("havredrikk er ikke melk (men havre gir gluten)", () => {
+    const result = detectAllergens({ canonicalName: "Havredrikk" });
+    expect(result).not.toContain("melk");
+    expect(result).toContain("gluten");
+  });
+
+  it("mandelpotet er ikke nøtter", () => {
+    expect(detectAllergens({ canonicalName: "Mandelpotet", category: "grønnsak" })).not.toContain(
+      "nøtter",
+    );
+  });
+
+  it("seitan er ikke fisk (sei-delstreng)", () => {
+    expect(detectAllergens({ canonicalName: "Seitan" })).not.toContain("fisk");
+  });
+
+  it("rene grønnsaker gir ingen allergener", () => {
+    expect(detectAllergens({ canonicalName: "Gulrot", category: "grønnsak" })).toEqual([]);
+    expect(detectAllergens({ canonicalName: "Tomat", category: "grønnsak" })).toEqual([]);
+  });
+
+  it("naturlig glutenfrie korn flagges ikke som gluten (tross kornkategori)", () => {
+    expect(detectAllergens({ canonicalName: "Ris", category: "korn" })).not.toContain("gluten");
+    expect(detectAllergens({ canonicalName: "Rismel", category: "korn" })).not.toContain("gluten");
+    // «Bokhvete» har «hvete» i navnet, men er glutenfri.
+    expect(detectAllergens({ canonicalName: "Bokhvete", category: "korn" })).not.toContain("gluten");
+    expect(detectAllergens({ canonicalName: "Maismel", category: "korn" })).not.toContain("gluten");
+  });
+});
+
+describe("detectAllergens – synonymer og eksplisitt fasit", () => {
+  it("bruker synonymer i tillegg til kanonisk navn", () => {
+    expect(
+      detectAllergens({ canonicalName: "Pasta", aliases: ["spaghetti av durumhvete"] }),
+    ).toContain("gluten");
+  });
+
+  it("eksplisitt allergens-felt overstyrer deteksjonen", () => {
+    // «Havregryn» ville normalt gi gluten, men her er den manuelt vurdert som glutenfri havre.
+    expect(detectAllergens({ canonicalName: "Havregryn", allergens: [] })).toEqual([]);
+    expect(detectAllergens({ canonicalName: "Vann", allergens: ["melk"] })).toEqual(["melk"]);
+  });
+
+  it("returnerer allergener i kanonisk rekkefølge", () => {
+    const result = detectAllergens({ canonicalName: "Lasagne med hvete, egg og melk", category: "meieri" });
+    // gluten (#1) < egg (#3) < melk (#7) i ALLERGEN_ORDER.
+    expect(result).toEqual(["gluten", "egg", "melk"]);
+  });
+});
+
+describe("mergeAllergens", () => {
+  it("slår sammen, fjerner duplikater og sorterer kanonisk", () => {
+    expect(mergeAllergens([["melk"], ["gluten", "melk"], ["egg"]])).toEqual([
+      "gluten",
+      "egg",
+      "melk",
+    ]);
+  });
+
+  it("tom inndata gir tom liste", () => {
+    expect(mergeAllergens([])).toEqual([]);
+  });
+});
