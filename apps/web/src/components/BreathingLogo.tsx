@@ -186,7 +186,11 @@ export function BreathingLogo({
     }
 
     const motion = createOrganicMotion(); // ny tilfeldig strøm hver gang
-    const circleMotion = circle ? createCircleMotion() : null;
+    // Pustende sirkel-klipp KUN for den frostede varianten. Den solide ballongen bruker en STATISK
+    // sirkel (CSS `clip-path: circle`): da slipper vi å sette clip-path hver frame, OG drop-shadow-en
+    // på halo-laget slipper å reberegne formen per frame – vesentlig billigere for den store
+    // ballongen (symbolet inni puster fortsatt). Ytelse, jf. den store renderstørrelsen.
+    const circleMotion = circle && !solid ? createCircleMotion() : null;
     let frame = 0;
     let last: number | null = null;
     const tick = (now: number) => {

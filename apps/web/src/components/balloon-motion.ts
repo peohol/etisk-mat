@@ -9,8 +9,10 @@ export type BalloonState = { x: number; y: number; scale: number; rotation: numb
 /** Musepekerens posisjon i samme (viewport-)koordinater som ballongens x/y. `null` = ingen peker. */
 export type MousePos = { x: number; y: number };
 
-// Størrelsen: en sakte, vid oscillator sentrert på 1.0 (veldig liten ↔ veldig stor).
-const SCALE_CONFIG: ChannelConfig = { center: 1, std: 0.7, period: 6.5, damping: 0.8, min: 0.22, max: 2.9 };
+// Størrelsen: en sakte, vid oscillator sentrert på 1.0 (veldig liten ↔ veldig stor). Maks er også
+// med på å bestemme renderstørrelsen (figuren rendres i full størrelse) – holdes derfor moderat så
+// det store, animerte laget ikke blir unødig tungt å rasterisere hver frame (ytelse).
+const SCALE_CONFIG: ChannelConfig = { center: 1, std: 0.7, period: 6.5, damping: 0.8, min: 0.22, max: 2.2 };
 
 /**
  * Ballongens STØRSTE skala (fra `SCALE_CONFIG`). Brukes til å rendre figuren i full oppløsning og
