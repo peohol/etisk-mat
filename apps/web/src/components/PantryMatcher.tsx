@@ -13,7 +13,9 @@ import {
 import { EmptyInline, Icon } from "@etisk-mat/ui";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences } from "@/lib/preferences/types";
+import type { IngredientSearchItem } from "@/lib/search-data";
 import { AddToShoppingListButton } from "@/components/AddToShoppingListButton";
+import { AllergenFilterControl } from "@/components/AllergenFilterControl";
 
 export interface PantryIngredient {
   id: string;
@@ -35,6 +37,8 @@ export interface PantryMatcherProps {
   serverInitial: PersistedPreferences | null;
   /** Recipe-id-er som allerede ligger i brukerens handleliste (for «I handlelista»-tilstand). */
   plannedRecipeIds: string[];
+  /** Søkbare ingredienser for allergen-kontrollens «legg til ingrediens å unngå». */
+  searchIngredients: IngredientSearchItem[];
 }
 
 const MEAT_FISH: IngredientCategory[] = ["kjøtt", "fisk_skalldyr"];
@@ -45,10 +49,11 @@ export function PantryMatcher({
   isLoggedIn,
   serverInitial,
   plannedRecipeIds,
+  searchIngredients,
 }: PantryMatcherProps) {
   const plannedRecipes = useMemo(() => new Set(plannedRecipeIds), [plannedRecipeIds]);
   // Auto-lagrende preferanser: utvalget og erstatt-bryteren huskes uten egen lagre-knapp.
-  const { prefs, update, remember } = usePreferences({ isLoggedIn, serverInitial });
+  const { prefs, update, remember, setRemember } = usePreferences({ isLoggedIn, serverInitial });
   const [query, setQuery] = useState("");
   const selected = useMemo(() => new Set(prefs.pantryIngredientIds), [prefs.pantryIngredientIds]);
   const isMeatFishRule = (cat: IngredientCategory | undefined): boolean =>
@@ -92,6 +97,26 @@ export function PantryMatcher({
     [results, recipeById, excludedAllergens],
   );
   const hiddenByAllergen = results.length - visibleResults.length;
+
+  // Allergen-kontrollen (delt med oppskriftsfilteret) redigerer de samme preferansene.
+  const excludedAllergenList = prefs.ingredients.excludedAllergens ?? [];
+  const excludedIngredientIds = prefs.ingredients.excludedIngredientIds ?? [];
+  const setIngredientPrefs = (patch: Partial<PersistedPreferences["ingredients"]>) =>
+    update({ ingredients: { ...prefs.ingredients, ...patch } });
+  const toggleAllergen = (allergen: Allergen) =>
+    setIngredientPrefs({
+      excludedAllergens: excludedAllergenList.includes(allergen)
+        ? excludedAllergenList.filter((current) => current !== allergen)
+        : [...excludedAllergenList, allergen],
+    });
+  const addExcludedIngredient = (id: string) => {
+    if (excludedIngredientIds.includes(id)) return;
+    setIngredientPrefs({ excludedIngredientIds: [...excludedIngredientIds, id] });
+  };
+  const removeExcludedIngredient = (id: string) =>
+    setIngredientPrefs({
+      excludedIngredientIds: excludedIngredientIds.filter((current) => current !== id),
+    });
 
   function togglePantry(id: string) {
     const next = new Set(prefs.pantryIngredientIds);
@@ -257,6 +282,19 @@ export function PantryMatcher({
               Nullstill ({selected.size} valgt)
             </button>
           ) : null}
+        </section>
+
+        <section className="em-card em-card--pad">
+          <AllergenFilterControl
+            ingredients={searchIngredients}
+            excludedAllergens={excludedAllergenList}
+            excludedIngredientIds={excludedIngredientIds}
+            onToggleAllergen={toggleAllergen}
+            onAddIngredient={addExcludedIngredient}
+            onRemoveIngredient={removeExcludedIngredient}
+            remember={remember}
+            setRemember={setRemember}
+          />
         </section>
       </aside>
 

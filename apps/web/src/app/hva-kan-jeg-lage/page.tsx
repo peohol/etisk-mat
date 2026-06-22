@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PantryMatcher, type PantryIngredient, type PantryRecipe } from "@/components/PantryMatcher";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
-import { recipeAllergens } from "@/lib/search-data";
+import { ingredientSearchItems, recipeAllergens } from "@/lib/search-data";
 import { publishedIngredients } from "@/data/published-ingredients";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { loadPlannedRecipeIds } from "@/lib/shopping-list/shopping-list";
@@ -77,6 +77,7 @@ export default async function HvaKanJegLagePage() {
         isLoggedIn={isLoggedIn}
         serverInitial={serverInitial}
         plannedRecipeIds={plannedRecipeIds}
+        searchIngredients={ingredientSearchItems}
       />
     </div>
   );

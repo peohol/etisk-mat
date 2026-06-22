@@ -2,12 +2,11 @@
 
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { ALLERGEN_LABELS_NB } from "@etisk-mat/domain";
 import type { Allergen, RecipeSortKey, RecipeSortDirection, Score, ScoreDimension } from "@etisk-mat/domain";
-import { EmptyState, Icon, Sheet, scaleColor, scoreState } from "@etisk-mat/ui";
+import { EmptyState, Icon, scaleColor, scoreState } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeCardChip } from "@/components/RecipeCard";
-import { AllergenExclusionFields } from "@/components/AllergenExclusionFields";
+import { AllergenFilterControl } from "@/components/AllergenFilterControl";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 import type { IngredientSearchItem } from "@/lib/search-data";
@@ -221,9 +220,7 @@ function FilterRail({
   setSortDir,
   targetKcal,
   setTargetKcal,
-  excludedAllergens,
-  excludedIngredientCount,
-  onManageExclusions,
+  allergenControl,
 }: {
   filters: Filters;
   setFilters: (f: Filters) => void;
@@ -235,9 +232,8 @@ function FilterRail({
   setSortDir: (dir: SortDir) => void;
   targetKcal: number | null;
   setTargetKcal: (value: number | null) => void;
-  excludedAllergens: Allergen[];
-  excludedIngredientCount: number;
-  onManageExclusions: () => void;
+  /** Gjenbrukbar allergen-kontroll (delt med «Hva kan jeg lage?»). */
+  allergenControl: ReactNode;
 }) {
   const update = (patch: Partial<Filters>) => setFilters({ ...filters, ...patch });
   const toggleMeal = (meal: string) =>
@@ -337,35 +333,7 @@ function FilterRail({
           onChange={(value) => update({ minEthics: value })}
         />
 
-        <div className="emd-rail__group">
-          <div className="em-eyebrow">Allergener jeg unngår</div>
-          {excludedAllergens.length === 0 && excludedIngredientCount === 0 ? (
-            <p className="em-faint" style={{ fontSize: 12, margin: "2px 0 8px" }}>
-              Du filtrerer ikke bort noen allergener ennå.
-            </p>
-          ) : (
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "2px 0 8px" }}>
-              {excludedAllergens.map((allergen) => (
-                <span key={allergen} className="em-chip em-chip--neutral">
-                  {ALLERGEN_LABELS_NB[allergen]}
-                </span>
-              ))}
-              {excludedIngredientCount > 0 ? (
-                <span className="em-chip em-chip--neutral">
-                  {excludedIngredientCount} ingrediens{excludedIngredientCount === 1 ? "" : "er"}
-                </span>
-              ) : null}
-            </div>
-          )}
-          <button
-            type="button"
-            className="em-btn em-btn--ghost em-btn--sm"
-            onClick={onManageExclusions}
-            style={{ alignSelf: "flex-start" }}
-          >
-            <Icon name="plus" size={14} /> Legg til allergen
-          </button>
-        </div>
+        {allergenControl}
       </div>
     </aside>
   );
@@ -436,8 +404,7 @@ export function RecipesList({
   const results = showExcluded ? allResults : visible;
 
   // Allergen-/ingrediensutelatelser kan redigeres direkte fra filteret (også for ikke-innloggede,
-  // som da huskes i localStorage når «Husk mine preferanser» er på).
-  const [allergenModalOpen, setAllergenModalOpen] = useState(false);
+  // som da huskes i localStorage når «Husk mine preferanser» er på). Samme kontroll i «Hva kan jeg lage?».
   const setIngredientPrefs = (patch: Partial<PersistedPreferences["ingredients"]>) =>
     updatePrefs({ ingredients: { ...prefs.ingredients, ...patch } });
   const toggleAllergen = (allergen: Allergen) =>
@@ -501,9 +468,18 @@ export function RecipesList({
           setSortDir={setSortDir}
           targetKcal={targetKcal}
           setTargetKcal={setTargetKcal}
-          excludedAllergens={exclusion.excludedAllergens}
-          excludedIngredientCount={exclusion.excludedIngredientIds.length}
-          onManageExclusions={() => setAllergenModalOpen(true)}
+          allergenControl={
+            <AllergenFilterControl
+              ingredients={ingredients}
+              excludedAllergens={exclusion.excludedAllergens}
+              excludedIngredientIds={exclusion.excludedIngredientIds}
+              onToggleAllergen={toggleAllergen}
+              onAddIngredient={addExcludedIngredient}
+              onRemoveIngredient={removeExcludedIngredient}
+              remember={remember}
+              setRemember={setRemember}
+            />
+          }
         />
         <div className="emd-listmain">
           {hidden.length > 0 ? (
@@ -566,32 +542,6 @@ export function RecipesList({
           )}
         </div>
       </div>
-
-      {allergenModalOpen ? (
-        <Sheet
-          title="Allergener og ingredienser jeg vil unngå"
-          subtitle="Retter som inneholder disse skjules som standard i lista og søket."
-          centered
-          onClose={() => setAllergenModalOpen(false)}
-        >
-          <AllergenExclusionFields
-            ingredients={ingredients}
-            excludedAllergens={exclusion.excludedAllergens}
-            excludedIngredientIds={exclusion.excludedIngredientIds}
-            onToggleAllergen={toggleAllergen}
-            onAddIngredient={addExcludedIngredient}
-            onRemoveIngredient={removeExcludedIngredient}
-          />
-          <label className="em-checkrow" style={{ fontSize: 13 }}>
-            <input
-              type="checkbox"
-              checked={remember}
-              onChange={(event) => setRemember(event.target.checked)}
-            />
-            Husk mine preferanser
-          </label>
-        </Sheet>
-      ) : null}
     </div>
   );
 }
