@@ -55,6 +55,10 @@ export type BreathingLogoProps = {
    * frostede varianten (default); ballongen på ballongsiden er solid.
    */
   solid?: boolean;
+  /** Dempet bevegelse: morfingen/pustingen trekkes mot standardformen (subtil – f.eks. i menyen). */
+  calm?: boolean;
+  /** Render statisk (ingen animasjonsløkke) når brukeren foretrekker redusert bevegelse. */
+  respectReducedMotion?: boolean;
   className?: string;
   style?: CSSProperties;
 };
@@ -65,9 +69,12 @@ export function BreathingLogo({
   tone = "white",
   fadeIn = false,
   solid = false,
+  calm = false,
+  respectReducedMotion = false,
   className,
   style,
 }: BreathingLogoProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const frostRef = useRef<HTMLDivElement>(null);
   const discRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -145,6 +152,39 @@ export function BreathingLogo({
       svg.setAttribute("height", px);
     };
 
+    // Dempet bevegelse (calm): trekk parameterne mot standardformen så pustingen blir roligere –
+    // men fortsatt tydelig levende (ikke så dempet at den ser statisk ut).
+    const calmParams = (p: LogoParams): LogoParams => {
+      if (!calm) return p;
+      const keep = 0.7; // andel av utslaget fra standardformen som beholdes
+      const toward = (center: number, value: number) => center + (value - center) * keep;
+      return {
+        thickness: toward(BRAND_MARK_DEFAULTS.thickness, p.thickness),
+        lineLength: toward(BRAND_MARK_DEFAULTS.lineLength, p.lineLength),
+        turnDiameter: toward(BRAND_MARK_DEFAULTS.turnDiameter, p.turnDiameter),
+        widthScale: toward(1, p.widthScale),
+      };
+    };
+
+    // Statisk standardform: brukes ved redusert bevegelse (og som utgangspunkt før løkka starter).
+    const staticParams: LogoParams = {
+      thickness: BRAND_MARK_DEFAULTS.thickness,
+      lineLength: BRAND_MARK_DEFAULTS.lineLength,
+      turnDiameter: BRAND_MARK_DEFAULTS.turnDiameter,
+      widthScale: 1,
+    };
+
+    // Redusert bevegelse: render én statisk standardform og dropp animasjonsløkka helt.
+    const prefersReduced =
+      respectReducedMotion &&
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      apply(staticParams);
+      return;
+    }
+
     const motion = createOrganicMotion(); // ny tilfeldig strøm hver gang
     const circleMotion = circle ? createCircleMotion() : null;
     let frame = 0;
@@ -152,7 +192,7 @@ export function BreathingLogo({
     const tick = (now: number) => {
       const dt = last === null ? 1 / 60 : (now - last) / 1000;
       last = now;
-      apply(motion(dt));
+      apply(calmParams(motion(dt)));
       if (circleMotion && disc) {
         // Samme pustende sirkel på lagene: leire-sirkelen foran (alltid), og frost-laget bak når
         // det finnes (den solide ballongen har ikke noe frost-lag).
@@ -162,9 +202,34 @@ export function BreathingLogo({
       }
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [size, circle]);
+
+    // Animér KUN mens figuren faktisk er synlig. Menyen rendrer begge nav-variantene samtidig og
+    // skjuler den ene per breakpoint med `display:none`; uten denne gatingen ville den skjulte
+    // logoen kjørt en usynlig rAF-løkke med geometri-/getBBox-arbeid hver frame. `offsetParent`
+    // er null når elementet selv eller en forelder har `display:none`. `resize` fanger opp at en
+    // variant blir synlig/skjult når viewporten krysser breakpointet.
+    const isHidden = () => wrapperRef.current?.offsetParent == null;
+    const start = () => {
+      if (!frame) {
+        last = null;
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    const stop = () => {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+    const sync = () => (isHidden() ? stop() : start());
+
+    sync();
+    window.addEventListener("resize", sync);
+    return () => {
+      window.removeEventListener("resize", sync);
+      stop();
+    };
+  }, [size, circle, calm, respectReducedMotion]);
 
   const wrapperStyle = { ...style, "--em-bmark-size": `${size}px` } as CSSProperties;
   const classes = [
@@ -202,14 +267,14 @@ export function BreathingLogo({
 
   if (!circle) {
     return (
-      <div className={classes} style={wrapperStyle} aria-hidden="true">
+      <div ref={wrapperRef} className={classes} style={wrapperStyle} aria-hidden="true">
         {symbol}
       </div>
     );
   }
 
   return (
-    <div className={classes} style={wrapperStyle} aria-hidden="true">
+    <div ref={wrapperRef} className={classes} style={wrapperStyle} aria-hidden="true">
       {/* Frostingen ligger i sitt eget lag uten filter-forelder (så backdrop-filter virker), mens
           skyggen ligger på halo-forelderen (så drop-shadow følger den klippede formen). Begge lag
           deler den samme pustende clip-path-en. Den solide varianten dropper frost-laget helt

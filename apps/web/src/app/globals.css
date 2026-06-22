@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -6,33 +6,39 @@
 
 /* ════════════════════════════════════════════════════════════════════════════
    Etisk mat – designsystem (tokens + komponentstiler).
-   Tro port av Claude Design (design/app/styles.css + desktop.css). Tokens ligger
-   på .em-app (på <body>); standardpalett er «Varme nøytraler + leire», serif-display.
+   Palett «Norsk kyst»: havregrunn + fjord-grønt + dyp sjø-blå, inspirert av tang,
+   lav/skog og bær. Quicksand til all tekst, IBM Plex Mono til tekniske/kildeelementer.
+   Tokens ligger på .em-app (på <body>).
    ════════════════════════════════════════════════════════════════════════════ */
 .em-app {
-  --em-bg: #f1ece2;
-  --em-surface: #ffffff;
-  --em-surface-2: #faf6ee;
-  --em-surface-sunken: #f3eee4;
-  --em-ink: #292420;
-  --em-ink-2: #6b6254;
-  --em-ink-3: #9a9080;
-  --em-line: #e8e1d3;
-  --em-line-strong: #dad0bd;
-  --em-accent: #b0673e;
-  --em-accent-ink: #8c4e2c;
-  --em-accent-soft: #f1e2d5;
-  --em-data: #426079;
-  --em-data-ink: #324c61;
-  --em-data-soft: #e4ebf0;
-  --em-warn-ink: #8a5e1a;
-  --em-warn-soft: #f6ead2;
-  --em-good: #4f6f5e;
-  --em-good-soft: #e3ece5;
+  --em-bg: #f4f1e8;
+  --em-surface: #fffdf7;
+  --em-surface-2: #f7f4ea;
+  --em-surface-sunken: #e8e3d6;
+  --em-ink: #16231e;
+  --em-ink-2: #4f5d54;
+  --em-ink-3: #607066;
+  --em-line: #d8d2c3;
+  --em-line-strong: #c7beaa;
+  --em-accent: #2f6656;
+  --em-accent-ink: #20493d;
+  --em-accent-soft: #dcebe3;
+  --em-data: #315f7a;
+  --em-data-ink: #254b62;
+  --em-data-soft: #dfebf1;
+  --em-warn-ink: #6f5317;
+  --em-warn-soft: #f2e6c9;
+  --em-good: #3e6b4d;
+  --em-good-soft: #ddebe0;
+  --em-danger: #8b343a;
+  --em-danger-soft: #f0dfe1;
 
-  --em-font-display: "Source Serif 4", Georgia, serif;
-  --em-font-ui: "Hanken Grotesk", system-ui, sans-serif;
+  --em-font-display: "Quicksand", system-ui, sans-serif;
+  --em-font-ui: "Quicksand", system-ui, sans-serif;
   --em-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Myk, grønnsvart skygge-tone (organisk) til frittflytende flater. */
+  --em-shadow: 22, 35, 30;
 
   --em-r-sm: 8px;
   --em-r-md: 12px;
@@ -41,7 +47,14 @@
 
   font-family: var(--em-font-ui);
   color: var(--em-ink);
-  background: var(--em-bg);
+  /* Kystlys: svakt grønnblått felt øverst over havregrunnen (svært subtilt). */
+  background-color: var(--em-bg);
+  background-image:
+    radial-gradient(135% 72% at 50% -8%, color-mix(in srgb, var(--em-data) 10%, transparent), transparent 58%),
+    radial-gradient(120% 56% at 50% -4%, color-mix(in srgb, var(--em-accent) 8%, transparent), transparent 52%);
+  background-repeat: no-repeat;
+  /* Kystlyset ligger fast i viewporten – glir ikke oppover og forsvinner når man scroller. */
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -71,6 +84,19 @@
   color: var(--em-ink-3);
 }
 
+/* ── Fokus (tastatur) ──────────────────────────────────────────────────────────
+   Tydelig, konsekvent fokusring for alle interaktive elementer (lenker, knapper,
+   chips, filterchips, faner, dropdown-items, tabindex). `outline` følger hvert
+   elements border-radius og påvirker ikke layout. Vises kun ved tastatur (:focus-visible). */
+.em-app a:focus-visible,
+.em-app button:focus-visible,
+.em-app [tabindex]:focus-visible,
+.em-app summary:focus-visible,
+.em-app [role="menuitem"]:focus-visible {
+  outline: 2px solid var(--em-accent);
+  outline-offset: 2px;
+}
+
 /* ── App-skall (mobil-flate) ───────────────────────────────────────────────── */
 .em-content {
   padding: 16px;
@@ -82,9 +108,11 @@
 /* ── Kort ──────────────────────────────────────────────────────────────────── */
 .em-card {
   background: var(--em-surface);
-  border: 1px solid var(--em-line);
+  border: none;
   border-radius: var(--em-r-lg);
   overflow: hidden;
+  /* Frittflytende flate: dybde via myk skygge + subtil flatekontrast, ikke kantlinje. */
+  box-shadow: 0 2px 10px rgba(var(--em-shadow), 0.07);
 }
 .em-card--pad {
   padding: 16px;
@@ -377,6 +405,12 @@
   font-size: 14.5px;
   color: var(--em-ink);
 }
+/* Søkefeltet er en pille rundt et kantløst input – ring hele pillen ved fokus. */
+.em-search:focus-within {
+  border-color: var(--em-accent);
+  box-shadow: 0 0 0 3px var(--em-accent-soft);
+  color: var(--em-ink-2);
+}
 /* Tekst-input i skjemaer (samme uttrykk som .em-search, men for vanlige felt). */
 .em-input {
   display: block;
@@ -434,7 +468,7 @@
 }
 .em-flap {
   appearance: none;
-  border: 1px solid var(--em-line);
+  border: none;
   border-radius: 12px 12px 0 0;
   background: var(--em-surface-sunken);
   padding: 10px 18px 9px;
@@ -446,12 +480,22 @@
   cursor: pointer;
   position: relative;
 }
-/* Aktiv flapp «åpner seg» inn i kortet: gjennomsiktig bunnkant lar kort-bakgrunnen flyte sammen. */
+/* Aktiv flapp «åpner seg» inn i kortet: samme overflate-farge som kortet (kantløst, jf. .em-card),
+   så fanen og kortet smelter sammen til én flate. z-index løfter den foran kortets toppskygge. */
 .em-flap[aria-selected="true"] {
   background: var(--em-surface);
-  border-bottom-color: transparent;
   color: var(--em-accent-ink);
   z-index: 1;
+}
+/* Faner + kort som ÉN løftet flate. `drop-shadow` følger den faktiske silhuetten (faner + kort),
+   i motsetning til `box-shadow` som ville lagt en rektangulær skygge bak den tomme plassen over
+   kortet. Kortet dropper sin egen skygge her, så modulen får én felles, sammenhengende skygge –
+   da ser ikke den inaktive fanen løsrevet/skyggeløs ut. */
+.em-authmodule {
+  filter: drop-shadow(0 4px 14px rgba(var(--em-shadow), 0.1));
+}
+.em-authmodule .em-card {
+  box-shadow: none;
 }
 
 .em-filterrow {
@@ -499,7 +543,7 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(30, 26, 22, 0.34);
+  background: rgba(20, 30, 26, 0.34);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -510,7 +554,7 @@
   max-height: 88%;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 -10px 40px rgba(var(--em-shadow), 0.18);
 }
 .em-sheet__grab {
   width: 38px;
@@ -562,7 +606,7 @@
   max-width: 600px;
   width: 100%;
   max-height: 86%;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 30px 80px rgba(var(--em-shadow), 0.28);
 }
 .em-overlay--centered .em-sheet__grab {
   display: none;
@@ -592,7 +636,7 @@
 .em-seg button[aria-pressed="true"] {
   background: var(--em-surface);
   color: var(--em-ink);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px rgba(var(--em-shadow), 0.1);
 }
 
 /* faktor-liste i forklaring */
@@ -620,8 +664,8 @@
   color: var(--em-good);
 }
 .em-factor--neg .em-factor__sign {
-  background: #f1e3dc;
-  color: #9a5638;
+  background: var(--em-danger-soft);
+  color: var(--em-danger);
 }
 .em-factor--miss .em-factor__sign {
   background: var(--em-surface-sunken);
@@ -795,7 +839,7 @@
   background: linear-gradient(
     90deg,
     var(--em-surface-sunken) 25%,
-    #efe9dd 37%,
+    var(--em-surface-2) 37%,
     var(--em-surface-sunken) 63%
   );
   background-size: 400% 100%;
@@ -868,12 +912,12 @@
   color: var(--em-warn-ink);
 }
 .em-srcstatus--restricted {
-  background: #f1e6da;
-  color: #8a5e2a;
+  background: var(--em-warn-soft);
+  color: var(--em-warn-ink);
 }
 .em-srcstatus--rejected {
-  background: #f0e0dc;
-  color: #93503c;
+  background: var(--em-danger-soft);
+  color: var(--em-danger);
 }
 
 /* klikkbar kildemerkelapp (skjold + navn) → lenker til kildekortet på /kilder */
@@ -939,9 +983,12 @@ a.em-srctag:hover {
   left: 50%;
   min-width: 210px;
   background: var(--em-surface);
-  border: 1px solid var(--em-line);
-  border-radius: var(--em-r-md);
-  box-shadow: 0 12px 30px rgba(40, 32, 22, 0.13);
+  border: none;
+  /* Container-radius større enn item-radius (se a-regelen under). */
+  border-radius: 14px;
+  box-shadow:
+    0 14px 36px rgba(var(--em-shadow), 0.16),
+    0 2px 6px rgba(var(--em-shadow), 0.08);
   padding: 6px;
   display: flex;
   flex-direction: column;
@@ -963,6 +1010,7 @@ a.em-srctag:hover {
 .emd-navmenu a {
   display: block;
   padding: 9px 12px;
+  /* Jevn «vegg» rundt hjørnet: item-radius = meny-radius (14px) − padding (6px) = 8px. */
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
@@ -1004,9 +1052,11 @@ a.em-srctag:hover {
   left: 8px;
   right: 8px;
   background: var(--em-surface);
-  border: 1px solid var(--em-line);
-  border-radius: var(--em-r-lg);
-  box-shadow: 0 -10px 34px rgba(40, 32, 22, 0.18);
+  border: none;
+  border-radius: 18px;
+  box-shadow:
+    0 -10px 34px rgba(var(--em-shadow), 0.2),
+    0 -2px 8px rgba(var(--em-shadow), 0.1);
   padding: 8px;
   display: flex;
   flex-direction: column;
@@ -1016,7 +1066,8 @@ a.em-srctag:hover {
 .em-tabmenu a {
   display: block;
   padding: 13px 14px;
-  border-radius: 12px;
+  /* Jevn «vegg» rundt hjørnet: item-radius = meny-radius (18px) − padding (8px) = 10px. */
+  border-radius: 10px;
   font-size: 15px;
   font-weight: 600;
   color: var(--em-ink);
@@ -1036,8 +1087,10 @@ a.em-srctag:hover {
 .em-hero__title {
   font-family: var(--em-font-display);
   font-size: 30px;
+  font-weight: 500;
   line-height: 1.08;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+  color: var(--em-accent); /* side-titler i samme farge som logoen */
 }
 .em-hero__lede {
   font-size: 15px;
@@ -1088,11 +1141,8 @@ a.em-srctag:hover {
   color: var(--em-ink);
 }
 .emd-brand__mark {
-  /* Rektangulær primærvariant: kremfarget monogram på leire (jf. design/logo.html). */
-  padding: 8px 11px;
-  border-radius: 10px;
-  background: var(--em-accent);
-  color: #f6f1e7;
+  /* Frittstående, pustende monogram (uten beholder). Symbolet bærer selv accent-fargen. */
+  color: var(--em-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1103,13 +1153,18 @@ a.em-srctag:hover {
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
+  /* Samme farge som logoen (accent) – brukes også på alle side-titler (.emd-h1 / hero). */
+  color: var(--em-accent);
 }
 .emd-nav {
   display: flex;
   gap: 4px;
   flex-shrink: 0;
 }
-.emd-nav a {
+/* Kun toppnivå-lenkene (direkte barn) er piller. Uten «>» ville denne regelen også truffet
+   dropdown-itemene (.emd-navmenu a er etterkommere av .emd-nav) og – med lik spesifisitet, men
+   senere i fila – overstyrt deres radius/display til pille. Derfor `> a`. */
+.emd-nav > a {
   background: none;
   border: none;
   font: inherit;
@@ -1124,7 +1179,7 @@ a.em-srctag:hover {
   gap: 6px;
   white-space: nowrap;
 }
-.emd-nav a svg {
+.emd-nav > a svg {
   flex-shrink: 0;
 }
 /* Smal desktop: fanene vises som rene ikoner så søket beholder plass. */
@@ -1132,15 +1187,15 @@ a.em-srctag:hover {
   .emd-nav__label {
     display: none;
   }
-  .emd-nav a {
+  .emd-nav > a {
     padding: 9px 11px;
   }
 }
-.emd-nav a:hover {
+.emd-nav > a:hover {
   background: var(--em-surface-sunken);
   color: var(--em-ink);
 }
-.emd-nav a[aria-current="true"] {
+.emd-nav > a[aria-current="true"] {
   background: var(--em-accent-soft);
   color: var(--em-accent-ink);
 }
@@ -1194,8 +1249,10 @@ a.em-srctag:hover {
 .emd-h1 {
   font-family: var(--em-font-display);
   font-size: 30px;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   line-height: 1.1;
+  color: var(--em-accent); /* side-titler i samme farge som logoen */
 }
 .emd-back {
   display: inline-flex;
@@ -1228,8 +1285,10 @@ a.em-srctag:hover {
 .emd-hero__title {
   font-family: var(--em-font-display);
   font-size: 50px;
-  line-height: 1.04;
-  letter-spacing: -0.025em;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.012em;
+  color: var(--em-accent); /* side-titler i samme farge som logoen */
 }
 .emd-hero__lede {
   font-size: 17px;
@@ -1245,7 +1304,12 @@ a.em-srctag:hover {
   flex-wrap: wrap;
 }
 .emd-band {
-  background: var(--em-accent-soft);
+  /* Fremhevet flate: myk fjord-toning (grønt → sjøblått) i stedet for ren accent-soft. */
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--em-accent-soft) 88%, var(--em-surface)) 0%,
+    var(--em-data-soft) 100%
+  );
   border-radius: var(--em-r-xl);
   padding: 34px 38px;
   display: flex;
@@ -1339,15 +1403,14 @@ a.em-srctag:hover {
 /* ── Hover ─────────────────────────────────────────────────────────────────── */
 .em-card {
   transition:
-    transform 0.14s ease,
-    box-shadow 0.14s ease,
-    border-color 0.14s ease;
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
 }
 button.em-card:hover,
 a.em-card:hover {
+  /* Lett fysisk løft: kortet hever seg og skyggen blir bredere/mykere (ingen kantlinje). */
   transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(40, 32, 22, 0.1);
-  border-color: var(--em-line-strong);
+  box-shadow: 0 12px 32px rgba(var(--em-shadow), 0.14);
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -1370,11 +1433,8 @@ a.em-card:hover {
     border-bottom: 1px solid var(--em-line);
   }
   .em-mtopbar__mark {
-    /* Rektangulær primærvariant: kremfarget monogram på leire (jf. design/logo.html). */
-    padding: 7px 10px;
-    border-radius: 9px;
-    background: var(--em-accent);
-    color: #f6f1e7;
+    /* Frittstående, pustende monogram (uten beholder). Symbolet bærer selv accent-fargen. */
+    color: var(--em-accent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1388,7 +1448,8 @@ a.em-card:hover {
     flex: 1;
     min-width: 0;
     text-decoration: none;
-    color: var(--em-ink);
+    /* Samme farge som logoen ved siden av (accent), jf. side-titlene. */
+    color: var(--em-accent);
   }
   .em-tabbar {
     display: flex;
@@ -1547,8 +1608,9 @@ a.em-card:hover {
 }
 .emd-cook__title {
   font-family: var(--em-font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   font-size: 30px;
+  font-weight: 500;
   line-height: 1.1;
   margin-top: 2px;
 }
@@ -1609,7 +1671,7 @@ a.em-card:hover {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  box-shadow: 0 12px 36px rgba(40, 32, 22, 0.06);
+  box-shadow: 0 12px 36px rgba(var(--em-shadow), 0.07);
 }
 .emd-cook__steptop {
   display: flex;
@@ -1961,7 +2023,7 @@ a.em-card:hover {
   color: #fff; /* symbolet (currentColor) er hvitt; --clay overstyrer */
 }
 .em-bmark--clay {
-  color: var(--em-accent); /* frittstående, leirefarget symbol (uten beholder) */
+  color: var(--em-accent); /* frittstående, accent-farget symbol (uten beholder) */
 }
 .em-bmark > * {
   grid-area: 1 / 1; /* stable frost-laget og leire-sirkelen i samme midtstilte celle */
@@ -1978,20 +2040,20 @@ a.em-card:hover {
 .em-bmark__halo {
   /* Skyggen lages med drop-shadow på denne forelderen (uten clip-path), så den følger sirkelens
      klippede, pustende form i stedet for å bli klippet bort. Litt høyere alfa siden kilden
-     (leiren) er 65 % gjennomsiktig. */
-  filter: drop-shadow(0 12px 26px rgba(40, 32, 22, 0.32));
+     (accent-disken) er 65 % gjennomsiktig. */
+  filter: drop-shadow(0 12px 26px rgba(var(--em-shadow), 0.32));
 }
 .em-bmark__disc {
   width: var(--em-bmark-size);
   height: var(--em-bmark-size);
   display: grid;
   place-items: center; /* symbolet midtstilles i sirkelen */
-  background: rgba(176, 103, 62, 0.65); /* leiren ved 65 % – tinter den frostede bakgrunnen under */
+  background: rgba(47, 102, 86, 0.65); /* accent ved 65 % – tinter den frostede bakgrunnen under */
   clip-path: circle(36%); /* startverdi; scriptet setter den pustende formen per frame */
 }
-/* Solid ballong (ballongsiden): ugjennomsiktig leire, ingen frost/backdrop-blur under. */
+/* Solid ballong (ballongsiden): ugjennomsiktig accent, ingen frost/backdrop-blur under. */
 .em-bmark--solid .em-bmark__disc {
-  background: rgb(176, 103, 62);
+  background: rgb(47, 102, 86);
 }
 .em-bmark__symbol {
   display: block;
@@ -2072,7 +2134,7 @@ a.em-card:hover {
   background: rgba(255, 255, 255, 0.5); /* hvitt kort, 50 % gjennomsiktig */
   -webkit-backdrop-filter: blur(2px); /* samme innstilling som den pustende lasteindikatoren */
   backdrop-filter: blur(2px);
-  box-shadow: 0 22px 60px rgba(40, 32, 22, 0.16);
+  box-shadow: 0 22px 60px rgba(var(--em-shadow), 0.16);
   cursor: default; /* ingen synlig antydning om at kortet er klikkbart */
   -webkit-user-select: none;
   user-select: none;
