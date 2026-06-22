@@ -264,6 +264,8 @@ function FilterRail({
           Husk mine preferanser
         </label>
 
+        <hr className="em-divider" />
+
         <div className="emd-rail__group">
           <label className="em-eyebrow" htmlFor="filter-kcal">
             kcal per porsjon
@@ -284,6 +286,8 @@ function FilterRail({
             style={{ width: "100%", height: 34, borderRadius: 8, border: "1px solid var(--em-line)", padding: "0 8px", fontSize: 13 }}
           />
         </div>
+
+        <hr className="em-divider" />
 
         <div className="emd-rail__group">
           <div className="em-eyebrow">Sorter</div>
@@ -313,6 +317,8 @@ function FilterRail({
           </div>
         </div>
 
+        <hr className="em-divider" />
+
         <div className="emd-rail__group">
           <div className="em-eyebrow">Måltid</div>
           <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
@@ -323,6 +329,8 @@ function FilterRail({
             ))}
           </div>
         </div>
+
+        <hr className="em-divider" />
 
         <MinScoreSlider
           label="Minimum helseskår"
@@ -339,6 +347,8 @@ function FilterRail({
           value={filters.minEthics}
           onChange={(value) => update({ minEthics: value })}
         />
+
+        <hr className="em-divider" />
 
         {allergenControl}
       </div>

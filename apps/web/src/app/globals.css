@@ -1539,11 +1539,24 @@ a.em-srctag:hover {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  /* Egen, uavhengig scroll når «Filtrer og sorter» er høyere enn viewporten, så man ser bunnen
+     av kortet uten å måtte scrolle hele oppskriftslisten. */
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .emd-rail__group {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+/* Tynn skillelinje mellom seksjoner (f.eks. i «Filtrer og sorter»). */
+.em-divider {
+  width: 100%;
+  height: 0;
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--em-line);
 }
 .emd-listmain {
   display: flex;
@@ -1710,6 +1723,8 @@ a.em-card:hover {
   }
   .emd-rail {
     position: static;
+    max-height: none;
+    overflow: visible;
   }
   .emd-detail {
     grid-template-columns: 1fr;
