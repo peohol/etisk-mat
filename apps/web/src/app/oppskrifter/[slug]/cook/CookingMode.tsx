@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { RecipeStep, StepKind } from "@etisk-mat/domain";
-import { BrandMark } from "@etisk-mat/ui";
+import { BreathingLogo } from "@/components/BreathingLogo";
 import { lowerFirst } from "@/lib/text";
 
 /** Norske etiketter for steg-typene. */
@@ -454,7 +454,8 @@ export function CookingMode({
         <div className="emd-cook">
           <div className="emd-cook__blessing">
             <span className="emd-cook__blessingmark">
-              <BrandMark size={36} />
+              {/* Logoen puster (rolig) – som ellers i appen. */}
+              <BreathingLogo size={36} tone="clay" calm respectReducedMotion />
             </span>
             <p className="emd-cook__blessingtext em-display">{BLESSING}</p>
             <p className="em-faint" style={{ fontSize: 13 }}>

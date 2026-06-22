@@ -187,18 +187,31 @@ export function BreathingLogo({
 
     const motion = createOrganicMotion(); // ny tilfeldig strøm hver gang
     const circleMotion = circle ? createCircleMotion() : null;
+    // Tak på ~30 fps for det (tunge) per-frame-arbeidet (geometri-oppdatering, clip-path, og dermed
+    // re-rasteriseringen av laget + drop-shadow). Det halverer GPU-/CPU-lasten mot 60 fps, så
+    // pustingen kan beholdes uten at den store ballongen overbelaster – en jevn, FORUTSIGBAR takt i
+    // stedet for hakking fra overbelastning. Bevegelsen går like fort fordi vi avanserer med den
+    // FAKTISK forløpte tiden (`elapsed`) ved hver oppdatering. (Ballongens flyt/flukt/størrelse ligger
+    // i StartGates egen, billige løkke som forblir 60 fps – bare transform, ingen re-rasterisering.)
+    const FRAME_INTERVAL = 1 / 30;
     let frame = 0;
     let last: number | null = null;
+    let acc = 0; // oppsamlet tid siden forrige oppdaterte frame
     const tick = (now: number) => {
       const dt = last === null ? 1 / 60 : (now - last) / 1000;
       last = now;
-      apply(calmParams(motion(dt)));
-      if (circleMotion && disc) {
-        // Samme pustende sirkel på lagene: leire-sirkelen foran (alltid), og frost-laget bak når
-        // det finnes (den solide ballongen har ikke noe frost-lag).
-        const clip = `path('${buildCirclePath(cx, cy, radius, circleMotion(dt))}')`;
-        if (frost) frost.style.clipPath = clip;
-        disc.style.clipPath = clip;
+      acc += dt;
+      if (acc >= FRAME_INTERVAL) {
+        const elapsed = acc;
+        acc = 0;
+        apply(calmParams(motion(elapsed)));
+        if (circleMotion && disc) {
+          // Samme pustende sirkel på lagene: leire-sirkelen foran (alltid), og frost-laget bak når
+          // det finnes (den solide ballongen har ikke noe frost-lag).
+          const clip = `path('${buildCirclePath(cx, cy, radius, circleMotion(elapsed))}')`;
+          if (frost) frost.style.clipPath = clip;
+          disc.style.clipPath = clip;
+        }
       }
       frame = requestAnimationFrame(tick);
     };
