@@ -145,7 +145,8 @@ function SuggestionRow({
  * Søkefeltet med live forhåndsvisning av treff. Mens man skriver vises favoritter (øverst),
  * oppskrifter og ingredienser (opptil 3 av hver) i en nedtrekksmeny man kan navigere direkte fra.
  * ENTER i feltet tar deg til den fulle resultatsiden (/sok), som før – det samme gjør «Vis alle
- * resultater» nederst. Indeksen lastes én gang når feltet tas i bruk og filtreres lokalt.
+ * resultater» nederst. Indeksen hentes på nytt hver gang feltet tas i bruk (så favorittene følger
+ * innlogget bruker) og filtreres lokalt mens man skriver.
  */
 function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
   const router = useRouter();
@@ -180,11 +181,19 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
     [router],
   );
 
-  // Last forhåndsvisningsindeksen én gang, første gang feltet tas i bruk (favoritter + ingredienser
-  // krever et server-kall). Feiler stille – ENTER tar deg fortsatt til /sok.
-  const ensureData = useCallback(() => {
-    if (data || loading) return;
+  // Hent forhåndsvisningsindeksen på nytt hver gang feltet tas i bruk. Favorittene er
+  // brukerspesifikke, og AppShell lever i rot-layouten på tvers av klientnavigasjon – cachet vi
+  // svaret for fanas levetid, ville et kontoskifte i samme fane (inn-/utlogging redirecter
+  // klient-side) fortsatt vist forrige brukers favoritter, eller et tomt anonymt sett etter
+  // innlogging. Et nytt kall leser cookiene på nytt. De offentlige oppskriftene/ingrediensene
+  // beholdes mens kallet pågår (ingen flimring), mens favorittene tømmes straks så feil konto sine
+  // aldri vises. Feiler stille – ENTER tar deg fortsatt til /sok.
+  const inflightRef = useRef(false);
+  const loadIndex = useCallback(() => {
+    if (inflightRef.current) return;
+    inflightRef.current = true;
     setLoading(true);
+    setData((prev) => (prev ? { ...prev, favorites: [] } : prev));
     fetch("/api/sok/forhandsvisning")
       .then((res) => (res.ok ? (res.json() as Promise<SearchPreviewData>) : null))
       .then((json) => {
@@ -193,8 +202,11 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
       .catch(() => {
         /* forhåndsvisning er valgfri */
       })
-      .finally(() => setLoading(false));
-  }, [data, loading]);
+      .finally(() => {
+        inflightRef.current = false;
+        setLoading(false);
+      });
+  }, []);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -254,11 +266,10 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
           onChange={(event) => {
             setQ(event.target.value);
             setOpen(true);
-            ensureData();
           }}
           onFocus={() => {
             setOpen(true);
-            ensureData();
+            loadIndex();
           }}
           onKeyDown={onInputKeyDown}
           placeholder="Søk oppskrift eller ingrediens …"
