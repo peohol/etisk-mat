@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { IngredientReviewDecisionType } from "@etisk-mat/domain";
 import { buildIngredientReviewDecision, matchIdForDecision } from "@/data/ingredient-review";
+import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getIngredientReviewRepository } from "@/lib/supabase/ingredient-review";
 
 const QUEUE_PATH = "/admin/ingredients";
@@ -22,6 +23,7 @@ function finish(status: string): never {
  * ingrediens – en ny erstatter den forrige (upsert).
  */
 export async function decideIngredient(formData: FormData): Promise<void> {
+  await assertAdminAction();
   const ingredientId = String(formData.get("ingredientId") ?? "").trim();
   const decisionRaw = String(formData.get("decision") ?? "");
   const notes = String(formData.get("notes") ?? "");
@@ -56,6 +58,7 @@ export async function decideIngredient(formData: FormData): Promise<void> {
 
 /** Angre en beslutning: legg utkastet tilbake i køen (sletter Supabase-raden for ingrediensen). */
 export async function undoDecision(formData: FormData): Promise<void> {
+  await assertAdminAction();
   const ingredientId = String(formData.get("ingredientId") ?? "").trim();
   const repo = getIngredientReviewRepository();
   if (!ingredientId || !repo) finish("error");

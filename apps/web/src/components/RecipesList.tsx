@@ -348,12 +348,22 @@ export function RecipesList({
 }) {
   const [q, setQ] = useState(initialQuery);
   const { prefs, update: updatePrefs, remember, setRemember } = usePreferences({ isLoggedIn, serverInitial });
-  const filters: Filters = {
-    meals: prefs.recipeFilters.meals,
-    minHealth: prefs.recipeFilters.minHealth,
-    minEnvironment: prefs.recipeFilters.minEnvironment,
-    minEthics: prefs.recipeFilters.minEthics,
-  };
+  // Memoisert på de primitive feltene, ellers lages et nytt objekt hver render og
+  // `results`-memoet under treffer aldri cachen (re-sortering på hvert tastetrykk).
+  const filters: Filters = useMemo(
+    () => ({
+      meals: prefs.recipeFilters.meals,
+      minHealth: prefs.recipeFilters.minHealth,
+      minEnvironment: prefs.recipeFilters.minEnvironment,
+      minEthics: prefs.recipeFilters.minEthics,
+    }),
+    [
+      prefs.recipeFilters.meals,
+      prefs.recipeFilters.minHealth,
+      prefs.recipeFilters.minEnvironment,
+      prefs.recipeFilters.minEthics,
+    ],
+  );
   const setFilters = (f: Filters) =>
     updatePrefs({ recipeFilters: { ...prefs.recipeFilters, ...f } });
   // Sortering og kcal-mål huskes som de øvrige filtrene (innlogget bruker / localStorage).

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { RecipeVisibilityState } from "@etisk-mat/domain";
+import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getRecipeAdminStateRepository } from "@/lib/supabase/recipe-admin-state";
 
 const PAGE = "/admin/recipes";
@@ -42,16 +43,19 @@ async function setRecipeState(slug: string, state: RecipeVisibilityState): Promi
 
 /** Skjul en oppskrift (reversibelt – kan gjenopprettes). */
 export async function hideRecipe(formData: FormData): Promise<void> {
+  await assertAdminAction();
   await setRecipeState(String(formData.get("recipeSlug") ?? "").trim(), "hidden");
 }
 
 /** Slett en oppskrift permanent (kan IKKE gjenopprettes fra flaten). */
 export async function deleteRecipe(formData: FormData): Promise<void> {
+  await assertAdminAction();
   await setRecipeState(String(formData.get("recipeSlug") ?? "").trim(), "deleted");
 }
 
 /** Gjenopprett en skjult oppskrift (fjern overlegget). Permanent slettede kan ikke gjenopprettes. */
 export async function restoreRecipe(formData: FormData): Promise<void> {
+  await assertAdminAction();
   const slug = String(formData.get("recipeSlug") ?? "").trim();
   if (!slug) finish("error");
   const repo = getRecipeAdminStateRepository();

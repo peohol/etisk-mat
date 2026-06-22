@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Link from "next/link";
 import type { Score } from "@etisk-mat/domain";
 import { Chip, CompactScores, EmptyInline, Icon, RatingStars, scoreState } from "@etisk-mat/ui";
@@ -15,7 +16,7 @@ export interface RecipeCardChip {
   label: string;
 }
 
-export function RecipeCard({
+function RecipeCardInner({
   href,
   title,
   description,
@@ -115,3 +116,7 @@ export function RecipeCard({
     </Link>
   );
 }
+
+/* Memoisert: kortene rendres i en .map fra RecipesList/SearchResults, så uten memo
+   re-rendres alle kort på hvert tastetrykk i søkefeltet. Props er primitiver/stabile arrays. */
+export const RecipeCard = memo(RecipeCardInner);

@@ -1,9 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { isAdminEmail } from "@/lib/supabase/admin-allowlist";
 
 /**
- * Fornyer Supabase-økten (utløpte tokens) på hver forespørsel, slik @supabase/ssr anbefaler.
- * No-op når Supabase ikke er konfigurert i miljøet (appen virker da som før, uten innlogging).
+ * Fornyer Supabase-økten (utløpte tokens) på hver forespørsel, slik @supabase/ssr anbefaler, og
+ * gjerder inn /admin (lag 0): kun innloggede admins (e-post i `ADMIN_EMAILS`) slipper gjennom.
+ *
+ * No-op når Supabase ikke er konfigurert i miljøet (appen virker da som før, uten innlogging – og
+ * /admin er åpen for lokal utvikling siden ingenting sensitivt er tilkoblet). Admin Server Actions
+ * har i tillegg sin egen vakt (assertAdminAction), så middleware er ikke eneste forsvarslinje.
  */
 export async function middleware(request: NextRequest) {
   const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -26,7 +31,17 @@ export async function middleware(request: NextRequest) {
     },
   });
   // getUser() validerer tokenet mot Supabase og utløser fornyelse ved behov.
-  await client.auth.getUser();
+  const { data } = await client.auth.getUser();
+
+  // Admin-gjerde: i et konfigurert Supabase-miljø kreves innlogget admin for /admin.
+  if (request.nextUrl.pathname.startsWith("/admin")) {
+    if (!isAdminEmail(data.user?.email)) {
+      const loginUrl = new URL("/konto", request.url);
+      loginUrl.searchParams.set("neste", request.nextUrl.pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
   return response;
 }
 

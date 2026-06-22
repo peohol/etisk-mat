@@ -16,7 +16,7 @@ import { getLiveIngredientDetail } from "@/data/live-ingredients";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { getFavoriteButtonState } from "@/lib/favorites/favorites";
-import { publishedRecipeViews } from "@/lib/recipe-data";
+import { publishedRecipeViews, recipesUsingIngredient } from "@/lib/recipe-data";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 
 export const metadata: Metadata = {
@@ -103,9 +103,7 @@ function conversionsFor(ingredient: Ingredient): [string, string][] {
 }
 
 async function usedInRecipes(ingredientId: string) {
-  return (await publishedRecipeViews()).filter((recipe) =>
-    recipe.ingredients.some((line) => line.ingredientId === ingredientId),
-  );
+  return recipesUsingIngredient(ingredientId, await publishedRecipeViews());
 }
 
 function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }) {

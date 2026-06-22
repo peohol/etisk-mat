@@ -150,17 +150,16 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
       return { status: "not_found" };
     }
 
-    const rows = await createSupabaseEvidenceItemStore(client).selectAll();
+    // Avgrenset uttrekk: kun helse-bevis for DENNE ingrediensen (ikke hele bevistabellen).
+    const healthRows = await createSupabaseEvidenceItemStore(client).selectWhere({
+      subjectType: "ingredient",
+      subjectId: ingredient.id,
+      dimension: "health",
+    });
     const evidence: NutritionEvidenceDetail[] = dropRedundantLegacySugar(
-      rows
+      healthRows
         .filter(
-          (row) =>
-            row.subject_type === "ingredient" &&
-            row.subject_id === ingredient.id &&
-            row.dimension === "health" &&
-            row.value_basis === "per_100g" &&
-            row.value_unit !== null &&
-            row.value !== null,
+          (row) => row.value_basis === "per_100g" && row.value_unit !== null && row.value !== null,
         )
         .map((row) => ({
           valueUnit: row.value_unit as string,
@@ -174,12 +173,6 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
     // Helseskår fra de samme bevisene: map rader -> validerte EvidenceItem (krever kilde-snapshot)
     // og kjør den godkjente formelen. Kun når det finnes helsebevis; ellers null («ikke vurdert»).
     let healthScore: Score | null = null;
-    const healthRows = rows.filter(
-      (row) =>
-        row.subject_type === "ingredient" &&
-        row.subject_id === ingredient.id &&
-        row.dimension === "health",
-    );
     if (healthRows.length > 0) {
       const snapshots = await SupabaseSourceSnapshotRepository.fromSupabaseClient(client).list();
       const snapshotById = new Map(snapshots.map((snapshot) => [snapshot.id, snapshot]));
@@ -216,13 +209,16 @@ function orderIndex(unit: string): number {
 async function readNutritionPer100g(
   client: ReturnType<typeof createSupabaseServerClient>,
 ): Promise<Map<string, NutritionPer100g>> {
-  const rows = await createSupabaseEvidenceItemStore(client).selectAll();
+  // Avgrenset uttrekk i databasen (per_100g helse-bevis for ingredienser) i stedet for
+  // full-tabell-skann + JS-filtrering. Bevistabellen er polymorf, så vi holder oss til
+  // ingrediens-bevis – ellers kunne et oppskrifts-bevis med samme UUID havne på et ingredienskort.
+  const rows = await createSupabaseEvidenceItemStore(client).selectWhere({
+    subjectType: "ingredient",
+    dimension: "health",
+    valueBasis: "per_100g",
+  });
   const bySubject = new Map<string, NutritionPer100g>();
   for (const row of rows) {
-    // Bevistabellen er polymorf: ta KUN ingrediens-bevis (samme kontrakt som health-skåringen),
-    // ellers kunne et oppskrifts-bevis med samme UUID havne på et ingredienskort.
-    if (row.subject_type !== "ingredient") continue;
-    if (row.dimension !== "health" || row.value_basis !== "per_100g") continue;
     if (row.subject_id === null || row.value_unit === null || row.value === null) continue;
     const nutrition = bySubject.get(row.subject_id) ?? {};
     nutrition[row.value_unit] = row.value;

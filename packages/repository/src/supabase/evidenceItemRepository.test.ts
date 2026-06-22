@@ -3,7 +3,9 @@ import { EvidenceItem, SourceMetadata } from "@etisk-mat/domain";
 import { SupabaseEvidenceItemRepository } from "./evidenceItemRepository";
 import {
   fromEvidenceItemRow,
+  matchesEvidenceQuery,
   toEvidenceItemRow,
+  type EvidenceItemQuery,
   type EvidenceItemRow,
   type EvidenceItemRowStore,
 } from "./evidenceItemRow";
@@ -38,6 +40,9 @@ class FakeEvidenceStore implements EvidenceItemRowStore {
   }
   async selectAll(): Promise<EvidenceItemRow[]> {
     return [...this.rows.values()];
+  }
+  async selectWhere(query: EvidenceItemQuery): Promise<EvidenceItemRow[]> {
+    return [...this.rows.values()].filter((row) => matchesEvidenceQuery(row, query));
   }
   async deleteById(id: string): Promise<boolean> {
     return this.rows.delete(id);

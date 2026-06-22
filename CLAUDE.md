@@ -40,29 +40,11 @@ Vi bygger grunnmur før produkt. Hold endringer små, ryddige og utvidbare.
 
 ## Repo-struktur
 
-```
-apps/
-  web/         Next.js (App Router) – brukerflate
-  worker/      Agent-workflows + AnthropicModelClient-adapteren (ADR 0050); Inngest ikke koblet til
-packages/
-  domain/      Zod-domenemodeller (kilde til sannhet for datakontrakter)
-  example-data/ Eksempeloppskrifter/-ingredienser (delt av web-appen og dev-seeden; fjernes når ekte data tar over)
-  matvaretabellen/ Kontrollert Matvaretabellen-testimport (snapshot-fixture + mapping)
-  sources/     Kilderegisteret (SourceRecord-data + vurderinger) – delt av web og worker (ADR 0055)
-  scoring/     Versjonerte skåringsfunksjoner (placeholder i v1)
-  validation/  Validering av data mot domeneskjemaer før lagring
-  repository/  Lagringsuavhengig repository-lag (validerer før lagring)
-  prompts/     Versjonerte agent-prompter (bygger kun tekst, ingen API-kall)
-  agents/      Frakoblet agent-kjøringslag: ModelClient-port + runAgent (selve adapteren bor i apps/worker)
-  ui/          Delte presentasjonskomponenter
-data/
-  pipeline/    Fil-basert kandidatkø for oppskriftsimporten (ADR 0053; kjøres av Routine + pnpm pipeline)
-docs/
-  architecture/  Arkitektur
-  scoring/       Skåringsprinsipper
-  source-policy/ Kildepolicy
-  adr/           Architecture Decision Records
-```
+Full oversikt over pakker/mapper står i [`README.md`](README.md#struktur) (kanonisk – hold den
+oppdatert der). Kort: `apps/web` (brukerflate) + `apps/worker` (agenter), `packages/*` (domain,
+scoring, validation, repository, prompts, agents, ui, sources, example-data, matvaretabellen,
+density, impact, public-data, recipe-crawler), `data/pipeline` (fil-basert importkø) og `docs/`
+(architecture, scoring, source-policy, adr).
 
 ## Arbeidsflyt og kommandoer
 

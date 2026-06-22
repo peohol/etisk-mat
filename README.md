@@ -25,13 +25,22 @@ Monorepo med pnpm workspace:
 | Sti | Innhold |
 | --- | --- |
 | `apps/web` | Next.js (App Router) – brukerflate |
-| `apps/worker` | Plassholder for planlagte Inngest-workflows (ingen tilkobling ennå) |
+| `apps/worker` | Agent-workflows + AnthropicModelClient-adapteren (ADR 0050); Inngest ikke koblet til |
 | `packages/domain` | Zod-domenemodeller (kilde til sannhet for datakontrakter) |
+| `packages/example-data` | Eksempeloppskrifter/-ingredienser (delt av web-appen og dev-seeden) |
+| `packages/matvaretabellen` | Kontrollert Matvaretabellen-testimport (snapshot-fixture + mapping) |
+| `packages/density` | Tetthetsdata (FAO) for volum→masse-omregning |
+| `packages/impact` | Miljøpåvirkningsdata (Agribalyse o.l.) for miljøskår |
+| `packages/public-data` | Offentlige datakilder (Kassalapp, SSB, Helsedir) |
+| `packages/recipe-crawler` | Oppskrifts-crawler (kun godkjente kilder, ADR 0051) |
+| `packages/sources` | Kilderegisteret (SourceRecord-data + vurderinger), ADR 0055 |
 | `packages/scoring` | Versjonerte skåringsfunksjoner (placeholder i v1) |
-| `packages/validation` | Validering av data mot domeneskjemaer |
+| `packages/validation` | Validering av data mot domeneskjemaer før lagring |
 | `packages/repository` | Lagringsuavhengig repository-lag (validerer før lagring) |
-| `packages/prompts` | Versjonerte agent-prompter (bygger kun tekst) |
+| `packages/prompts` | Versjonerte agent-prompter (bygger kun tekst, ingen API-kall) |
+| `packages/agents` | Frakoblet agent-kjøringslag: ModelClient-port + runAgent |
 | `packages/ui` | Delte presentasjonskomponenter |
+| `data/pipeline` | Fil-basert kandidatkø for oppskriftsimporten (ADR 0053) |
 | `docs/` | Visjon, arkitektur, kildepolicy, skåringsprinsipper og ADR-er |
 
 ## Kom i gang

@@ -6,6 +6,10 @@ const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Strammer barrel-oppslaget for vår håndskrevne UI-barrel (raskere dev/build, mindre import-graf).
+  experimental: {
+    optimizePackageImports: ["@etisk-mat/ui"],
+  },
   // Monorepo: forankre fil-tracing i repo-roten, og bunt med den fil-baserte pipeline-køen
   // (data/pipeline/) inn i serverless-funksjonene, slik at de dynamiske ADMIN-sidene kan lese køen
   // (kandidater/innboks) i runtime også på Vercel. Glob-ene løses fra prosjekt-roten (apps/web), så

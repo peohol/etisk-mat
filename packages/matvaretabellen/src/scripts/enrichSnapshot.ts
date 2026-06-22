@@ -18,9 +18,10 @@
  * berikingstidspunktet (alt re-hentet), recompute snapshotHash, og oppdater `_meta.sourceCodes`.
  * Makroverdiene er uendret fra den opprinnelige importen (verifisert mot kilden).
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readJson } from "./json";
 import { computeSnapshotHash } from "../snapshotHash";
 import { buildSnapshotConstituents } from "../acquireFood";
 import { RawFood, Snapshot, SnapshotRow } from "../rawSchema";
@@ -37,10 +38,6 @@ interface InputFood {
 }
 interface InputFoodsFile { foods: InputFood[] }
 interface InputSourcesFile { sources: { sourceId: string; description: string }[] }
-
-function readJson<T>(path: string): T {
-  return JSON.parse(readFileSync(path, "utf8")) as T;
-}
 
 function main(): void {
   const foodsPath = process.argv[2] ?? "/tmp/foods.json";

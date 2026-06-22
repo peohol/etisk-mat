@@ -6,9 +6,13 @@
  * TYPE-importere derfra. Denne logikken brukes av `RecipeDetail` (client), så den må stå for seg selv.
  */
 
+// Kun type-import (erased ved kompilering) – `@etisk-mat/domain` er ren Zod uten Node-avhengigheter,
+// så dette holder modulen klientrygg.
+import type { DisplayUnit } from "@etisk-mat/domain";
+
 /** Minimal linjeform massehintet trenger (strukturell delmengde av `RecipeIngredientView`). */
 export interface MassHintLine {
-  displayUnit?: "g" | "ml" | "ts" | "ss" | "stk";
+  displayUnit?: DisplayUnit;
   displayQuantity?: number;
   /** Telt delenhet, f.eks. «fedd» (ADR 0099). */
   countedUnit?: string;
