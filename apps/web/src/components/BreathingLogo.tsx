@@ -55,6 +55,10 @@ export type BreathingLogoProps = {
    * frostede varianten (default); ballongen på ballongsiden er solid.
    */
   solid?: boolean;
+  /** Dempet bevegelse: morfingen/pustingen trekkes mot standardformen (subtil – f.eks. i menyen). */
+  calm?: boolean;
+  /** Render statisk (ingen animasjonsløkke) når brukeren foretrekker redusert bevegelse. */
+  respectReducedMotion?: boolean;
   className?: string;
   style?: CSSProperties;
 };
@@ -65,6 +69,8 @@ export function BreathingLogo({
   tone = "white",
   fadeIn = false,
   solid = false,
+  calm = false,
+  respectReducedMotion = false,
   className,
   style,
 }: BreathingLogoProps) {
@@ -145,6 +151,35 @@ export function BreathingLogo({
       svg.setAttribute("height", px);
     };
 
+    // Dempet bevegelse (calm): trekk parameterne mot standardformen så pustingen blir subtil.
+    const calmParams = (p: LogoParams): LogoParams => {
+      if (!calm) return p;
+      const keep = 0.4; // andel av utslaget fra standardformen som beholdes
+      const toward = (center: number, value: number) => center + (value - center) * keep;
+      return {
+        thickness: toward(BRAND_MARK_DEFAULTS.thickness, p.thickness),
+        lineLength: toward(BRAND_MARK_DEFAULTS.lineLength, p.lineLength),
+        turnDiameter: toward(BRAND_MARK_DEFAULTS.turnDiameter, p.turnDiameter),
+        widthScale: toward(1, p.widthScale),
+      };
+    };
+
+    // Redusert bevegelse: render én statisk standardform og dropp animasjonsløkka helt.
+    const prefersReduced =
+      respectReducedMotion &&
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      apply({
+        thickness: BRAND_MARK_DEFAULTS.thickness,
+        lineLength: BRAND_MARK_DEFAULTS.lineLength,
+        turnDiameter: BRAND_MARK_DEFAULTS.turnDiameter,
+        widthScale: 1,
+      });
+      return;
+    }
+
     const motion = createOrganicMotion(); // ny tilfeldig strøm hver gang
     const circleMotion = circle ? createCircleMotion() : null;
     let frame = 0;
@@ -152,7 +187,7 @@ export function BreathingLogo({
     const tick = (now: number) => {
       const dt = last === null ? 1 / 60 : (now - last) / 1000;
       last = now;
-      apply(motion(dt));
+      apply(calmParams(motion(dt)));
       if (circleMotion && disc) {
         // Samme pustende sirkel på lagene: leire-sirkelen foran (alltid), og frost-laget bak når
         // det finnes (den solide ballongen har ikke noe frost-lag).
@@ -164,7 +199,7 @@ export function BreathingLogo({
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [size, circle]);
+  }, [size, circle, calm, respectReducedMotion]);
 
   const wrapperStyle = { ...style, "--em-bmark-size": `${size}px` } as CSSProperties;
   const classes = [

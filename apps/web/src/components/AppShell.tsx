@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BrandMark, Icon } from "@etisk-mat/ui";
+import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
+import { BreathingLogo } from "./BreathingLogo";
 import { startNavigationLoading } from "./NavigationLoader";
 
 /* Toppnav (desktop) og bunnfaner (mobil). Noen punkter er grupper: knappen fører ingensteds selv,
@@ -220,7 +221,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="emd-topbar__inner">
           <Link href="/" className="emd-brand">
             <span className="emd-brand__mark">
-              <BrandMark size={28.5} />
+              <BreathingLogo size={34} tone="clay" calm respectReducedMotion />
             </span>
             <span className="emd-brand__name">Etisk mat</span>
           </Link>
@@ -257,7 +258,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobil: topbar */}
       <div className="em-mtopbar">
         <Link href="/" className="em-mtopbar__mark" aria-label="Etisk mat – forside">
-          <BrandMark size={26} />
+          <BreathingLogo size={30} tone="clay" calm respectReducedMotion />
         </Link>
         <Link href="/" className="em-mtopbar__title">
           {activeLabel(pathname)}
