@@ -35,11 +35,15 @@ const ROT_DAMPING = 0.25; // dempning av vinkelhastigheten (lavere enn driften �
 // langs vektoren fra peker → senter. Flukten er en KRAFT (akselerasjon), ikke en hard fartssetting,
 // så farten bygger seg opp og brytes ned mykt (treghet) – den fyker langt og bruker tid på å roe seg.
 const FLEE_MARGIN = 120; // «personlig sone» utenfor den synlige radiusen (px)
-const FLEE_ACCEL = 5200; // fluktakselerasjon (px/s²) ved full nærhet
-const FLEE_RAMP_FLOOR = 0.3; // minste andel av kraften ved sonekanten (mykere start, ikke 0)
-const MAX_SPEED = 1050; // øvre fartsgrense (px/s) – hindrer runaway ved vedvarende jaging
+const FLEE_ACCEL = 6000; // fluktakselerasjon (px/s²) ved full nærhet – litt kvikkere start
+const FLEE_RAMP_FLOOR = 0.4; // minste andel av kraften ved sonekanten (mykere start, ikke 0)
+const MAX_SPEED = 720; // øvre fartsgrense (px/s) – holder toppfarten nede
 const CORNER_MARGIN = 48; // anti-hjørne: når flukten ville presset ballongen inn i en vegg den alt er nær
 const ESCAPE_COMMIT = 0.45; // s: er den presset mot en vegg, forplikt flukten «gjennom» pekeren mot midten
+// Retardasjon: den lette DAMPING-en gjelder hele driften, men fluktens RESTFART (farten over
+// DRIFT_SPEED) dempes EKSTRA, så den roer seg raskt ned igjen uten å endre den rolige driften.
+const DRIFT_SPEED = 130; // px/s: fart opp til hit regnes som rolig drift (kun lett demping)
+const FLEE_EXTRA_DAMPING = 1.6; // ekstra demping (1/s) på farten OVER DRIFT_SPEED → kvikkere retardasjon
 
 /**
  * Resultat av flukt-RETNINGSberegningen (ren). `fleeing: false` betyr at pekeren er utenfor sonen.
@@ -180,15 +184,24 @@ export function createBalloonMotion(random: () => number = Math.random) {
       vy += dirY * FLEE_ACCEL * ramp * step;
     }
 
-    // Tilfeldige vindkast + lett demping (treghet). Den lette dempingen gir den myke retardasjonen
-    // etter en flukt: ballongen glir et stykke og bruker tid på å komme tilbake til rolig drift.
+    // Tilfeldige vindkast + lett demping. Denne lette dempingen gjelder HELE driften (uendret rolig
+    // drift); selve fluktens restfart dempes ekstra rett under.
     vx += gaussian() * WIND * Math.sqrt(step);
     vy += gaussian() * WIND * Math.sqrt(step);
     const decay = Math.exp(-DAMPING * step);
     vx *= decay;
     vy *= decay;
+    // Ekstra demping på fluktens RESTFART (farten over DRIFT_SPEED), så den roer seg raskt ned igjen –
+    // uten å røre den rolige driften under terskelen.
+    let speed = Math.hypot(vx, vy);
+    if (speed > DRIFT_SPEED) {
+      const reducedExcess = (speed - DRIFT_SPEED) * Math.exp(-FLEE_EXTRA_DAMPING * step);
+      const k = (DRIFT_SPEED + reducedExcess) / speed;
+      vx *= k;
+      vy *= k;
+      speed = DRIFT_SPEED + reducedExcess;
+    }
     // Øvre fartsgrense, så vedvarende jaging ikke gir runaway-fart.
-    const speed = Math.hypot(vx, vy);
     if (speed > MAX_SPEED) {
       const k = MAX_SPEED / speed;
       vx *= k;
