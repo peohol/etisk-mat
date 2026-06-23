@@ -251,7 +251,9 @@ function FilterRail({
     });
   return (
     <aside className="emd-rail">
-      <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      {/* Kortrammen er fast (klippes aldri); .emd-rail__scroll er child-div-en som scroller internt. */}
+      <div className="em-card emd-rail__card">
+        <div className="emd-rail__scroll">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <strong style={{ fontSize: 14 }}>Filtrer og sorter</strong>
           <button type="button" className="em-linkbtn" onClick={() => setFilters(DEFAULT_FILTERS)}>
@@ -351,6 +353,7 @@ function FilterRail({
         <hr className="em-divider" />
 
         {allergenControl}
+        </div>
       </div>
     </aside>
   );
