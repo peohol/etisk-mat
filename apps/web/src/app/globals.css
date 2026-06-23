@@ -1133,7 +1133,9 @@ a.em-srctag:hover {
   transform: translateX(-50%) translateY(0);
 }
 .emd-navmenu a {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 9px;
   padding: 9px 12px;
   /* Jevn «vegg» rundt hjørnet: item-radius = meny-radius (14px) − padding (6px) = 8px. */
   border-radius: 8px;
@@ -1143,6 +1145,11 @@ a.em-srctag:hover {
   text-decoration: none;
   white-space: nowrap;
 }
+/* Ikonet dempes til det stille treffet/hover (følger tekstfargen). */
+.emd-navmenu a svg {
+  flex-shrink: 0;
+  color: var(--em-ink-3);
+}
 .emd-navmenu a:hover {
   background: var(--em-surface-sunken);
   color: var(--em-ink);
@@ -1150,6 +1157,10 @@ a.em-srctag:hover {
 .emd-navmenu a[data-active="true"] {
   background: var(--em-accent-soft);
   color: var(--em-accent-ink);
+}
+.emd-navmenu a:hover svg,
+.emd-navmenu a[data-active="true"] svg {
+  color: inherit;
 }
 
 /* ── Oppsprett-meny i mobil bunnfane (dropup, ved trykk) ──────────────────────── */
@@ -1189,7 +1200,9 @@ a.em-srctag:hover {
   z-index: 41;
 }
 .em-tabmenu a {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 11px;
   padding: 13px 14px;
   /* Jevn «vegg» rundt hjørnet: item-radius = meny-radius (18px) − padding (8px) = 10px. */
   border-radius: 10px;
@@ -1198,9 +1211,16 @@ a.em-srctag:hover {
   color: var(--em-ink);
   text-decoration: none;
 }
+.em-tabmenu a svg {
+  flex-shrink: 0;
+  color: var(--em-ink-3);
+}
 .em-tabmenu a[data-active="true"] {
   background: var(--em-accent-soft);
   color: var(--em-accent-ink);
+}
+.em-tabmenu a[data-active="true"] svg {
+  color: inherit;
 }
 
 /* hero (mobil) */

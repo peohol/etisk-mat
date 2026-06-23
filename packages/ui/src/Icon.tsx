@@ -44,7 +44,8 @@ export type IconName =
   | "play"
   | "sound"
   | "monitor"
-  | "spatula";
+  | "spatula"
+  | "cart";
 
 const PATHS: Record<IconName, ReactNode> = {
   health: (
@@ -223,6 +224,14 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M12 10V8" />
       <path d="M10.3 7.7H13.7" />
       <path d="M4.5 12.2H2.7M19.5 12.2H21.3" />
+    </g>
+  ),
+  // Handlekurv – kurvtralle med hjul (linje-ikon for handlelista).
+  cart: (
+    <g>
+      <path d="M3 4h2l2.4 11.5a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.2L20.7 8H6" />
+      <circle cx="9.5" cy="19.5" r="1.2" />
+      <circle cx="17.5" cy="19.5" r="1.2" />
     </g>
   ),
 };
