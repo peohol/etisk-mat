@@ -1614,14 +1614,22 @@ a.em-srctag:hover {
 .emd-rail__scroll {
   flex: 1;
   min-height: 0; /* la flex-barnet krympe under innholdshøyden, ellers uteblir scrollen */
+  /* Kun vertikal scroll. overflow-x må settes EKSPLISITT til hidden: når bare overflow-y er «auto»,
+     regner nettleseren overflow-x som «auto» også, og en uønsket horisontal scrollbar kan dukke opp. */
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
+}
+/* Innholdet ligger i en INDRE wrapper – ikke på selve scroll-flaten der scrollbaren bor. Luften
+   mellom innholdet og scrollbaren legges som padding-right HER. Det virker (der padding/margin på
+   .emd-rail__scroll ikke gjorde det), fordi en klassisk scrollbar legger seg langs scroll-flatens
+   inn­hold­skant: padding på scroll-flaten selv havner UTENFOR scrollbaren, mens padding på en indre
+   wrapper trekker innholdet inn fra scrollbaren. */
+.emd-rail__scrollinner {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  /* Fast plass til scrollbaren så de fullbreddede kontrollene ikke havner under den, og innholdet
-     ikke hopper. Selve innrammingen (luft rundt scrollbaren) kommer fra paddingen på .emd-rail__card. */
-  scrollbar-gutter: stable;
+  padding-right: 14px;
 }
 .emd-rail__group {
   display: flex;
@@ -1807,7 +1815,9 @@ a.em-card:hover {
   }
   .emd-rail__scroll {
     overflow: visible;
-    scrollbar-gutter: auto;
+  }
+  .emd-rail__scrollinner {
+    padding-right: 0; /* ingen intern scrollbar på mobil – ingen grunn til luft for den */
   }
   .emd-detail {
     grid-template-columns: 1fr;
