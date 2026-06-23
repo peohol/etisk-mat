@@ -140,7 +140,7 @@ export default function KilderPage() {
                           {record.publisher}
                         </p>
                       ) : null}
-                      <p style={{ fontSize: 14, lineHeight: 1.55, margin: "8px 0 0", color: "var(--em-ink-2)" }}>
+                      <p className="em-srccard__desc">
                         {SOURCE_DESCRIPTIONS_NB[record.id] ?? record.notes ?? ""}
                       </p>
                       {record.url ? (
