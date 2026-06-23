@@ -299,7 +299,7 @@ function FilterRail({
               value={sortKey}
               onChange={(event) => setSortKey(event.target.value as SortKey)}
               aria-label="Sorter oppskrifter etter"
-              style={{ flex: 1, height: 34, borderRadius: 8, border: "1px solid var(--em-line)", padding: "0 8px", fontSize: 13 }}
+              style={{ flex: 1, minWidth: 0, height: 34, borderRadius: 8, border: "1px solid var(--em-line)", padding: "0 8px", fontSize: 13 }}
             >
               {SORT_OPTIONS.map(([value, label]) => (
                 <option key={value} value={value}>
