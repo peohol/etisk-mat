@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Allergen, RecipeSortKey, RecipeSortDirection, Score, ScoreDimension } from "@etisk-mat/domain";
 import { EmptyState, Icon, scaleColor, scoreState } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
@@ -202,8 +202,15 @@ function MinScoreSlider({
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
         aria-label={label}
-        // Håndtaket følger skår-gradienten: rød ved 0, gul ved 50, grønn ved 100.
-        style={{ width: "100%", accentColor: scaleColor(value).solid }}
+        className="em-slider"
+        // Fylt del følger skår-gradienten (rød ved 0, gul ved 50, grønn ved 100); ufylt del er
+        // en nøytral bane. Prosenten = value siden min=0/max=100.
+        style={
+          {
+            "--em-slider-color": scaleColor(value).solid,
+            "--em-slider-pct": `${value}%`,
+          } as CSSProperties
+        }
       />
     </div>
   );
@@ -244,7 +251,9 @@ function FilterRail({
     });
   return (
     <aside className="emd-rail">
-      <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      {/* Kortrammen er fast (klippes aldri); .emd-rail__scroll er child-div-en som scroller internt. */}
+      <div className="em-card emd-rail__card">
+        <div className="emd-rail__scroll">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <strong style={{ fontSize: 14 }}>Filtrer og sorter</strong>
           <button type="button" className="em-linkbtn" onClick={() => setFilters(DEFAULT_FILTERS)}>
@@ -256,6 +265,8 @@ function FilterRail({
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
           Husk mine preferanser
         </label>
+
+        <hr className="em-divider" />
 
         <div className="emd-rail__group">
           <label className="em-eyebrow" htmlFor="filter-kcal">
@@ -277,6 +288,8 @@ function FilterRail({
             style={{ width: "100%", height: 34, borderRadius: 8, border: "1px solid var(--em-line)", padding: "0 8px", fontSize: 13 }}
           />
         </div>
+
+        <hr className="em-divider" />
 
         <div className="emd-rail__group">
           <div className="em-eyebrow">Sorter</div>
@@ -306,6 +319,8 @@ function FilterRail({
           </div>
         </div>
 
+        <hr className="em-divider" />
+
         <div className="emd-rail__group">
           <div className="em-eyebrow">Måltid</div>
           <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
@@ -316,6 +331,8 @@ function FilterRail({
             ))}
           </div>
         </div>
+
+        <hr className="em-divider" />
 
         <MinScoreSlider
           label="Minimum helseskår"
@@ -333,7 +350,10 @@ function FilterRail({
           onChange={(value) => update({ minEthics: value })}
         />
 
+        <hr className="em-divider" />
+
         {allergenControl}
+        </div>
       </div>
     </aside>
   );
