@@ -1545,6 +1545,12 @@ a.em-srctag:hover {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* Kortet skal IKKE krympes for å passe max-height. `.em-card` har `overflow: hidden`, som ellers
+   gir flex-elementet auto-min-størrelse 0 → kortet krympes og klippes uten scroll. Med flex-shrink: 0
+   beholder kortet full høyde og flyter over, så selve raden (overflow-y: auto) scroller uavhengig. */
+.emd-rail > * {
+  flex-shrink: 0;
+}
 .emd-rail__group {
   display: flex;
   flex-direction: column;
