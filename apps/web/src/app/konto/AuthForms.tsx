@@ -54,7 +54,7 @@ export function AuthForms() {
               <input type="email" name="email" required autoComplete="email" className="em-input" />
             </label>
             {state.error ? (
-              <p style={{ fontSize: 13, color: "#9a3b2e", margin: 0 }}>{state.error}</p>
+              <p className="em-formerror" style={{ margin: 0 }}>{state.error}</p>
             ) : null}
             {state.message ? (
               <p style={{ fontSize: 13, color: "var(--em-good)", margin: 0 }}>{state.message}</p>
@@ -95,7 +95,7 @@ export function AuthForms() {
               <PasswordMatchFields label="Passord" confirmLabel="Gjenta passord" />
             )}
             {state.error ? (
-              <p style={{ fontSize: 13, color: "#9a3b2e", margin: 0 }}>{state.error}</p>
+              <p className="em-formerror" style={{ margin: 0 }}>{state.error}</p>
             ) : null}
             {state.message ? (
               <p style={{ fontSize: 13, color: "var(--em-good)", margin: 0 }}>{state.message}</p>

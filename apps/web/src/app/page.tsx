@@ -114,7 +114,7 @@ export default async function HomePage() {
         </div>
 
         {!user && (
-          <p style={{ fontSize: 15, marginTop: 40 }}>
+          <p style={{ fontSize: 15, fontWeight: 500, marginTop: 40 }}>
             <Link href="/konto" className="em-link">
               Logg inn eller registrer deg nå
             </Link>{" "}

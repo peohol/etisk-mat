@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -80,11 +80,15 @@
 .em-mono {
   font-family: var(--em-font-mono);
 }
+/* Dempet/svak brødtekst: vekt 500 (ikke 400) – Quicksand er luftig, så småtekst trenger litt
+   ekstra tyngde for å være lett å lese. De største overskriftene styres separat (vekt 300). */
 .em-muted {
   color: var(--em-ink-2);
+  font-weight: 500;
 }
 .em-faint {
   color: var(--em-ink-3);
+  font-weight: 500;
 }
 
 /* ── Fokus (tastatur) ──────────────────────────────────────────────────────────
@@ -266,6 +270,7 @@
   align-items: center;
   gap: 6px;
   font-size: 11px;
+  font-weight: 500;
   color: var(--em-ink-2);
 }
 .em-conf__bars {
@@ -301,6 +306,7 @@
   background: var(--em-data-soft);
   color: var(--em-data-ink);
   font-size: 12.5px;
+  font-weight: 500;
   line-height: 1.45;
 }
 .em-caveat--warn {
@@ -589,6 +595,14 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--em-ink-2);
+}
+
+/* Feilmelding i skjemaer/handlinger (erstatter hardkodet rød hex spredt i DOM-et). Layout
+   (margin) settes ev. av kalleren; her kun typografi + farge fra paletten. */
+.em-formerror {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--em-danger);
 }
 
 /* Avkrysningsrad (ingredienslister i skjemaer). */
@@ -1100,6 +1114,7 @@
 }
 .em-srcrow__meta {
   font-size: 11.5px;
+  font-weight: 500;
   color: var(--em-ink-3);
   margin-top: 1px;
 }
@@ -1321,10 +1336,12 @@ a.em-srctag:hover {
   flex-direction: column;
   gap: 14px;
 }
-.em-hero__title {
+/* `.em-app`-prefiks løfter spesifisiteten over reset-regelen «.em-app h1..h4 { font-weight: 600 }»
+   (klasse+element). Største titler bæres lett (vekt 300) – store nok bokstaver til å være lesbare. */
+.em-app .em-hero__title {
   font-family: var(--em-font-display);
   font-size: 30px;
-  font-weight: 400;
+  font-weight: 300;
   line-height: 1.08;
   letter-spacing: -0.01em;
   color: var(--em-title); /* side-titler: terrakotta-aksent (#c26b4d) */
@@ -1472,10 +1489,10 @@ a.em-srctag:hover {
   margin-bottom: 24px;
   flex-wrap: wrap;
 }
-.emd-h1 {
+.em-app .emd-h1 {
   font-family: var(--em-font-display);
   font-size: 30px;
-  font-weight: 400;
+  font-weight: 300; /* `.em-app`-prefiks slår reset-regelen for h1 (se .em-hero__title) */
   letter-spacing: -0.01em;
   line-height: 1.1;
   color: var(--em-title); /* side-titler: terrakotta-aksent (#c26b4d) */
@@ -1515,10 +1532,10 @@ a.em-srctag:hover {
   align-items: center;
   padding: 28px 0 44px;
 }
-.emd-hero__title {
+.em-app .emd-hero__title {
   font-family: var(--em-font-display);
   font-size: 50px;
-  font-weight: 400;
+  font-weight: 300; /* `.em-app`-prefiks slår reset-regelen for h1 (se .em-hero__title) */
   line-height: 1.05;
   letter-spacing: -0.012em;
   color: var(--em-title); /* side-titler: terrakotta-aksent (#c26b4d) */
@@ -1749,7 +1766,7 @@ a.em-card:hover {
   .emd-pagehead {
     margin-bottom: 18px;
   }
-  .emd-h1 {
+  .em-app .emd-h1 {
     font-size: 25px;
   }
   .emd-hero {
@@ -1757,7 +1774,7 @@ a.em-card:hover {
     gap: 22px;
     padding: 8px 0 26px;
   }
-  .emd-hero__title {
+  .em-app .emd-hero__title {
     font-size: 34px;
   }
   .emd-hero__lede {

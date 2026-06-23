@@ -28,7 +28,7 @@ export function DeleteAccount() {
         preferanser og handlelista). Handlingen kan ikke angres.
       </p>
       {error ? (
-        <p style={{ fontSize: 13, color: "#9a3b2e", marginTop: 8 }}>{error}</p>
+        <p className="em-formerror" style={{ marginTop: 8 }}>{error}</p>
       ) : null}
       {!confirming ? (
         <button

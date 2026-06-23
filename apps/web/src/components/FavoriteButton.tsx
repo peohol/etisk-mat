@@ -52,7 +52,7 @@ export function FavoriteButton({
         {active ? "Favoritt" : "Lagre som favoritt"}
       </button>
       {error ? (
-        <span style={{ fontSize: 12, color: "#9a3b2e" }} role="alert">
+        <span className="em-formerror" role="alert">
           {error}
         </span>
       ) : null}

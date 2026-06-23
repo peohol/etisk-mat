@@ -440,7 +440,7 @@ export function EmptyInline({
       </span>
       <div>
         <div style={{ fontWeight: 600, fontSize: 13.5, color: "var(--em-ink)" }}>{title}</div>
-        {text ? <div style={{ fontSize: 12.5, marginTop: 2 }}>{text}</div> : null}
+        {text ? <div style={{ fontSize: 12.5, fontWeight: 500, marginTop: 2 }}>{text}</div> : null}
       </div>
     </div>
   );
