@@ -46,7 +46,7 @@ export default async function KontoPage({
             Min konto
           </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 560 }}>
-            Logg inn for å lagre favoritter, handleliste og preferanser – så følger de deg på alle
+            Favoritter, handleliste og preferanser lagres på kontoen din og følger deg på alle
             enheter.
           </p>
         </div>
@@ -77,9 +77,14 @@ export default async function KontoPage({
               <p style={{ fontSize: 14.5 }}>
                 Du er logget inn som <strong>{user.email}</strong>.
               </p>
-              <p className="em-muted" style={{ fontSize: 13 }}>
-                Handlelista og favorittene dine har egne sider:
-              </p>
+              <form action={signOut}>
+                <button type="submit" className="em-btn em-btn--ghost em-btn--sm">
+                  Logg ut
+                </button>
+              </form>
+            </div>
+
+            <div className="em-card em-card--pad">
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 <Link href="/handleliste" className="em-btn em-btn--ghost em-btn--sm">
                   <Icon name="list" size={15} /> Handleliste
@@ -88,11 +93,6 @@ export default async function KontoPage({
                   <Icon name="heart" size={15} /> Favoritter
                 </Link>
               </div>
-              <form action={signOut}>
-                <button type="submit" className="em-btn em-btn--ghost em-btn--sm">
-                  Logg ut
-                </button>
-              </form>
             </div>
 
             <AllergenPreferences
