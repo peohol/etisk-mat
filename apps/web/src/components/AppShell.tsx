@@ -19,7 +19,7 @@ import { startNavigationLoading } from "./NavigationLoader";
    men avdekker undersider i en nedtrekksmeny (desktop, ved hover/fokus) eller en oppsprett-meny
    (mobil, ved trykk). */
 
-type NavLeaf = { href: string; label: string };
+type NavLeaf = { href: string; label: string; icon: IconName };
 type NavLink = {
   kind: "link";
   href: string;
@@ -46,8 +46,8 @@ const NAV: NavItem[] = [
     icon: "search",
     match: (p) => p.startsWith("/oppskrifter") || p.startsWith("/ingredienser"),
     items: [
-      { href: "/oppskrifter", label: "Oppskrifter" },
-      { href: "/ingredienser", label: "Ingredienser" },
+      { href: "/oppskrifter", label: "Oppskrifter", icon: "book" },
+      { href: "/ingredienser", label: "Ingredienser", icon: "ingredient" },
     ],
   },
   {
@@ -57,9 +57,9 @@ const NAV: NavItem[] = [
     match: (p) =>
       p.startsWith("/hva-kan-jeg-lage") || p.startsWith("/handleliste") || p.startsWith("/favoritter"),
     items: [
-      { href: "/hva-kan-jeg-lage", label: "Hva kan jeg lage?" },
-      { href: "/handleliste", label: "Handleliste" },
-      { href: "/favoritter", label: "Favoritter" },
+      { href: "/hva-kan-jeg-lage", label: "Hva kan jeg lage?", icon: "search" },
+      { href: "/handleliste", label: "Handleliste", icon: "cart" },
+      { href: "/favoritter", label: "Favoritter", icon: "heart" },
     ],
   },
   {
@@ -69,8 +69,8 @@ const NAV: NavItem[] = [
     icon: "monitor",
     match: (p) => p.startsWith("/metode") || p.startsWith("/kilder"),
     items: [
-      { href: "/metode", label: "Metode" },
-      { href: "/kilder", label: "Kilder" },
+      { href: "/metode", label: "Metode", icon: "monitor" },
+      { href: "/kilder", label: "Kilder", icon: "sourced" },
     ],
   },
   { kind: "link", href: "/konto", label: "Konto", icon: "user", match: (p) => p.startsWith("/konto") },
@@ -371,7 +371,8 @@ function DesktopNavGroup({
             data-active={leafActive(pathname, leaf.href)}
             onClick={onClose}
           >
-            {leaf.label}
+            <Icon name={leaf.icon} size={16} />
+            <span>{leaf.label}</span>
           </Link>
         ))}
       </div>
@@ -474,7 +475,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 data-active={leafActive(pathname, leaf.href)}
                 onClick={() => setOpenGroup(null)}
               >
-                {leaf.label}
+                <Icon name={leaf.icon} size={18} />
+                <span>{leaf.label}</span>
               </Link>
             ))}
           </div>
