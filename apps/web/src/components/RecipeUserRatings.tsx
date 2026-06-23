@@ -139,7 +139,9 @@ export function RecipeUserRatings({
           </p>
         )}
         {error ? (
-          <p style={{ fontSize: 12.5, color: "#9a3b2e", marginTop: 8, marginBottom: 0 }}>{error}</p>
+          <p className="em-formerror" style={{ marginTop: 8, marginBottom: 0 }}>
+            {error}
+          </p>
         ) : null}
       </div>
 

@@ -57,7 +57,7 @@ export function AddToShoppingListButton({
         {planned ? "I handlelista" : "Legg til i handleliste"}
       </button>
       {error ? (
-        <span style={{ fontSize: 11.5, color: "#9a3b2e", maxWidth: 200, textAlign: "right" }} role="alert">
+        <span className="em-formerror" style={{ maxWidth: 200, textAlign: "right" }} role="alert">
           {error}
         </span>
       ) : null}

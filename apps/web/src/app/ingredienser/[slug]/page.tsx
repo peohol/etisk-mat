@@ -142,7 +142,7 @@ function HealthScoreSection({ score }: { score: Score }) {
               <span className="em-factor__sign">
                 <Icon name="check" size={11} />
               </span>
-              <div style={{ fontSize: 13.5, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 13.5, fontWeight: 500, lineHeight: 1.5 }}>
                 {describeScoreFactor("health", factor, "ingredient")}
               </div>
             </div>

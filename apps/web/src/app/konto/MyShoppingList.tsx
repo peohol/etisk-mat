@@ -87,7 +87,7 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
   return (
     <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {error ? (
-        <p style={{ fontSize: 13, color: "#9a3b2e" }} role="alert">
+        <p className="em-formerror" role="alert">
           {error}
         </p>
       ) : null}

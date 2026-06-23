@@ -28,7 +28,7 @@ export function ChangePasswordForm() {
         </label>
         <PasswordMatchFields label="Nytt passord" confirmLabel="Gjenta nytt passord" />
         {state.error ? (
-          <p style={{ fontSize: 13, color: "#9a3b2e", margin: 0 }}>{state.error}</p>
+          <p className="em-formerror" style={{ margin: 0 }}>{state.error}</p>
         ) : null}
         {state.message ? (
           <p style={{ fontSize: 13, color: "var(--em-good)", margin: 0 }}>{state.message}</p>

@@ -15,7 +15,7 @@ export function ResetPasswordForm() {
     <form action={action} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <PasswordMatchFields label="Nytt passord" confirmLabel="Gjenta nytt passord" />
       {state.error ? (
-        <p style={{ fontSize: 13, color: "#9a3b2e", margin: 0 }}>{state.error}</p>
+        <p className="em-formerror" style={{ margin: 0 }}>{state.error}</p>
       ) : null}
       <button type="submit" disabled={pending} className="em-btn em-btn--primary em-btn--block">
         {pending ? "Vent litt …" : "Sett nytt passord"}
