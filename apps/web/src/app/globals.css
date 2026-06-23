@@ -1311,7 +1311,11 @@ a.em-srctag:hover {
     0 -2px 8px rgba(var(--em-shadow), 0.1);
   padding: 8px;
   display: flex;
-  flex-direction: column;
+  /* Oppsprett-meny: ligger OVER bunnfanen, så den viktigste undersiden (først i lista) skal være
+     NEDERST – nærmest knappen man nettopp trykket på (som på desktop, der dropdownen ligger under
+     knappen og det viktigste valget er øverst). column-reverse beholder DOM-rekkefølgen (viktigst
+     først) for skjermlesere, men snur den visuelt. */
+  flex-direction: column-reverse;
   gap: 2px;
   z-index: 41;
 }
