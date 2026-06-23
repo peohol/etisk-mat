@@ -81,19 +81,6 @@ function leafActive(path: string, href: string): boolean {
   return path === href || path.startsWith(`${href}/`);
 }
 
-/** Tittel for mobil-toppbaren: mest spesifikke treff (underside foran gruppe). */
-function activeLabel(path: string): string {
-  for (const item of NAV) {
-    if (item.kind === "group") {
-      const leaf = item.items.find((l) => leafActive(path, l.href));
-      if (leaf) return leaf.label;
-    } else if (item.match(path)) {
-      return item.label;
-    }
-  }
-  return "Etisk mat";
-}
-
 /** Én gruppe i forhåndsvisningen (Favoritter / Oppskrifter / Ingredienser). */
 // SuggestionGroup/SuggestionRow er flyttet til ./SearchSuggestion (delt med ingrediens-pickeren).
 
@@ -448,7 +435,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <BreathingLogo size={30} tone="clay" calm respectReducedMotion />
         </Link>
         <Link href="/" className="em-mtopbar__title">
-          {activeLabel(pathname)}
+          Etisk mat
         </Link>
       </div>
 
