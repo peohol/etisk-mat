@@ -21,7 +21,7 @@ export default function AboutPage() {
       <div className="emd-article" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
         <header>
           <span className="em-eyebrow">Om</span>
-          <h1 className="emd-h1" style={{ fontSize: 38, marginTop: 6 }}>
+          <h1 className="emd-h1" style={{ marginTop: 6 }}>
             Om prosjektet
           </h1>
           <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>

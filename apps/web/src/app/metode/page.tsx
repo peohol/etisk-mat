@@ -78,8 +78,8 @@ export default function MetodePage() {
     <div className="emd-page">
       <div className="emd-article" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         <header>
-          <h1 className="emd-h1" style={{ fontSize: 38, marginTop: 6 }}>
-            <Icon name="monitor" size={30} />
+          <h1 className="emd-h1">
+            <Icon name="monitor" size={26} />
             Slik blir en oppskrift til
           </h1>
           <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>

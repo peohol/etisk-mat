@@ -62,6 +62,14 @@ export function createSupabaseUserRatingStore(client: SupabaseClient): UserRatin
       return (data as UserRatingRow[] | null) ?? [];
     },
 
+    async selectByUser(userId: string): Promise<UserRatingRow[]> {
+      const { data, error } = await client.from(TABLE).select("*").eq("user_id", userId);
+      if (error) {
+        throw new RepositoryError(`Supabase select feilet: ${error.message}`);
+      }
+      return (data as UserRatingRow[] | null) ?? [];
+    },
+
     async selectAll(): Promise<UserRatingRow[]> {
       const { data, error } = await client.from(TABLE).select("*");
       if (error) {

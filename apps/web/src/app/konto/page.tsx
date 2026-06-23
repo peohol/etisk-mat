@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CaveatBox, Icon } from "@etisk-mat/ui";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
-import { ingredientSearchItems } from "@/lib/search-data";
-import type { PersistedPreferences } from "@/lib/preferences/types";
-import { AllergenPreferences } from "./AllergenPreferences";
 import { AuthForms } from "./AuthForms";
 import { ChangePasswordForm } from "./ChangePasswordForm";
 import { DeleteAccount } from "./DeleteAccount";
-import { loadPreferences } from "./preferences-actions";
 import { signOut } from "./actions";
 
 export const metadata: Metadata = {
@@ -27,16 +22,6 @@ export default async function KontoPage({
   const user = configured ? await getAuthenticatedUser() : null;
   const { feil, slettet, passordEndret } = await searchParams;
 
-  // Allergen-/ingrediensvalg lagres i brukerpreferansene (Supabase for innloggede).
-  const userPrefs = user ? await loadPreferences() : null;
-  const serverInitial: PersistedPreferences | null = userPrefs
-    ? {
-        pantryIngredientIds: userPrefs.pantryIngredientIds,
-        ingredients: userPrefs.ingredients,
-        recipeFilters: userPrefs.recipeFilters,
-      }
-    : null;
-
   return (
     <div className="emd-page">
       <div className="emd-pagehead">
@@ -46,7 +31,7 @@ export default async function KontoPage({
             Min konto
           </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 560 }}>
-            Logg inn for å lagre favoritter, handleliste og preferanser – så følger de deg på alle
+            Favoritter, handleliste og preferanser lagres på kontoen din og følger deg på alle
             enheter.
           </p>
         </div>
@@ -77,29 +62,12 @@ export default async function KontoPage({
               <p style={{ fontSize: 14.5 }}>
                 Du er logget inn som <strong>{user.email}</strong>.
               </p>
-              <p className="em-muted" style={{ fontSize: 13 }}>
-                Handlelista og favorittene dine har egne sider:
-              </p>
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                <Link href="/handleliste" className="em-btn em-btn--ghost em-btn--sm">
-                  <Icon name="list" size={15} /> Handleliste
-                </Link>
-                <Link href="/favoritter" className="em-btn em-btn--ghost em-btn--sm">
-                  <Icon name="heart" size={15} /> Favoritter
-                </Link>
-              </div>
               <form action={signOut}>
                 <button type="submit" className="em-btn em-btn--ghost em-btn--sm">
                   Logg ut
                 </button>
               </form>
             </div>
-
-            <AllergenPreferences
-              isLoggedIn
-              serverInitial={serverInitial}
-              ingredients={ingredientSearchItems}
-            />
 
             <ChangePasswordForm />
 

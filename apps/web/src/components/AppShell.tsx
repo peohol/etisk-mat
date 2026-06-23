@@ -44,22 +44,14 @@ const NAV: NavItem[] = [
     kind: "group",
     label: "Utforsk",
     icon: "search",
-    match: (p) => p.startsWith("/oppskrifter") || p.startsWith("/ingredienser"),
+    match: (p) =>
+      p.startsWith("/oppskrifter") ||
+      p.startsWith("/ingredienser") ||
+      p.startsWith("/hva-kan-jeg-lage"),
     items: [
       { href: "/oppskrifter", label: "Oppskrifter", icon: "book" },
       { href: "/ingredienser", label: "Ingredienser", icon: "ingredient" },
-    ],
-  },
-  {
-    kind: "group",
-    label: "Planlegg",
-    icon: "list",
-    match: (p) =>
-      p.startsWith("/hva-kan-jeg-lage") || p.startsWith("/handleliste") || p.startsWith("/favoritter"),
-    items: [
       { href: "/hva-kan-jeg-lage", label: "Hva kan jeg lage?", icon: "search" },
-      { href: "/handleliste", label: "Handleliste", icon: "cart" },
-      { href: "/favoritter", label: "Favoritter", icon: "heart" },
     ],
   },
   {
@@ -73,25 +65,29 @@ const NAV: NavItem[] = [
       { href: "/kilder", label: "Kilder", icon: "sourced" },
     ],
   },
-  { kind: "link", href: "/konto", label: "Konto", icon: "user", match: (p) => p.startsWith("/konto") },
+  {
+    kind: "group",
+    label: "Mine sider",
+    icon: "user",
+    match: (p) =>
+      p.startsWith("/konto") ||
+      p.startsWith("/favoritter") ||
+      p.startsWith("/brukervurderinger") ||
+      p.startsWith("/allergener") ||
+      p.startsWith("/handleliste"),
+    items: [
+      { href: "/konto", label: "Konto", icon: "user" },
+      { href: "/favoritter", label: "Favoritter", icon: "heart" },
+      { href: "/brukervurderinger", label: "Brukervurderinger", icon: "star" },
+      { href: "/allergener", label: "Allergener", icon: "ban" },
+      { href: "/handleliste", label: "Handleliste", icon: "cart" },
+    ],
+  },
 ];
 
 /** Er denne stien akkurat denne undersiden (eller en underside av den)? */
 function leafActive(path: string, href: string): boolean {
   return path === href || path.startsWith(`${href}/`);
-}
-
-/** Tittel for mobil-toppbaren: mest spesifikke treff (underside foran gruppe). */
-function activeLabel(path: string): string {
-  for (const item of NAV) {
-    if (item.kind === "group") {
-      const leaf = item.items.find((l) => leafActive(path, l.href));
-      if (leaf) return leaf.label;
-    } else if (item.match(path)) {
-      return item.label;
-    }
-  }
-  return "Etisk mat";
 }
 
 /** Én gruppe i forhåndsvisningen (Favoritter / Oppskrifter / Ingredienser). */
@@ -448,7 +444,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <BreathingLogo size={30} tone="clay" calm respectReducedMotion />
         </Link>
         <Link href="/" className="em-mtopbar__title">
-          {activeLabel(pathname)}
+          Etisk mat
         </Link>
       </div>
 
