@@ -1169,6 +1169,15 @@ a.em-srctag:hover {
 .em-srccard {
   scroll-margin-top: 84px;
 }
+/* Klartekst-beskrivelsen av hver kilde (egen klasse i stedet for hardkodet inline-stil). Vekt 500
+   så den brødteksten er lett å lese. */
+.em-srccard__desc {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--em-ink-2);
+  margin: 8px 0 0;
+}
 
 /* ── Nedtrekksmenyer i toppnav (desktop, hover/fokus) ────────────────────────── */
 .emd-navgroup {
@@ -1492,7 +1501,7 @@ a.em-srctag:hover {
 .em-app .emd-h1 {
   font-family: var(--em-font-display);
   font-size: 30px;
-  font-weight: 300; /* `.em-app`-prefiks slår reset-regelen for h1 (se .em-hero__title) */
+  font-weight: 400; /* sidetitler litt tyngre enn hero-tittelen (300); `.em-app` slår reset-regelen */
   letter-spacing: -0.01em;
   line-height: 1.1;
   color: var(--em-title); /* side-titler: terrakotta-aksent (#c26b4d) */
@@ -1596,6 +1605,11 @@ a.em-srctag:hover {
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - 110px);
+  /* Paddingen ligger på KORTET (ikke scroll-flaten), slik at scrollbaren – som lever på child-div-en
+     under – skyves inn fra de avrundede hjørnene: topp/bunn = border-radius (18px), så den starter
+     der øvre hjørne slutter og ender der nedre hjørne begynner, og 16px inn fra høyre kant. Samme
+     luftige, innrammede uttrykk som scroll-flaten i «Hva har du tilgjengelig?». */
+  padding: 18px 16px;
 }
 .emd-rail__scroll {
   flex: 1;
@@ -1605,8 +1619,8 @@ a.em-srctag:hover {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 16px;
-  /* Fast plass til scrollbaren så innholdet ikke hopper når den dukker opp, og litt luft til den. */
+  /* Fast plass til scrollbaren så de fullbreddede kontrollene ikke havner under den, og innholdet
+     ikke hopper. Selve innrammingen (luft rundt scrollbaren) kommer fra paddingen på .emd-rail__card. */
   scrollbar-gutter: stable;
 }
 .emd-rail__group {

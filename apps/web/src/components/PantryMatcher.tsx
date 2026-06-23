@@ -282,9 +282,10 @@ export function PantryMatcher({
               Nullstill ({selected.size} valgt)
             </button>
           ) : null}
-        </section>
 
-        <section className="em-card em-card--pad">
+          {/* Allergen-kontrollen er nederst i SAMME kort, skilt fra ingrediensvalget med en linje. */}
+          <hr className="em-divider" />
+
           <AllergenFilterControl
             ingredients={searchIngredients}
             excludedAllergens={excludedAllergenList}
