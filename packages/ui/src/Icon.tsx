@@ -45,7 +45,9 @@ export type IconName =
   | "sound"
   | "monitor"
   | "spatula"
-  | "cart";
+  | "cart"
+  | "star"
+  | "ban";
 
 const PATHS: Record<IconName, ReactNode> = {
   health: (
@@ -232,6 +234,17 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M3 4h2l2.4 11.5a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.2L20.7 8H6" />
       <circle cx="9.5" cy="19.5" r="1.2" />
       <circle cx="17.5" cy="19.5" r="1.2" />
+    </g>
+  ),
+  // Femtakket stjerne (linje) – brukervurderinger.
+  star: (
+    <path d="M12 2l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.77l-5.9 3.1 1.13-6.57L2.45 8.94l6.6-.96z" />
+  ),
+  // Forbudt-symbol: sirkel med diagonal strek – allergener/ingredienser å unngå.
+  ban: (
+    <g>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M6 6l12 12" />
     </g>
   ),
 };
