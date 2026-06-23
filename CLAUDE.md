@@ -78,11 +78,9 @@ Standard løkke for hver oppgave:
 3. **Kritisk selvgjennomgang:** vurder alltid egne kode- og systemendringer kritisk, og let aktivt
    etter **bugs og sikkerhetshull** før du går videre (bruk gjerne `/code-review` og
    `/security-review`).
-4. **Commit + push** til arbeidsgrenen, **opprett PR** og **abonner** på PR-aktiviteten.
-5. **Vent på reviews:** sett en timer på ca. **5 minutter** for å la andre agenter (f.eks. Codex)
-   rekke å reviewe, og adressér tilbakemeldingene.
-6. Når **alt er grønt** (CI) og reviews er adressert: **squash-merge** og gå videre til neste
-   naturlige steg. Ingen merge før CI/review-status er verifisert.
+4. **Commit + push** til arbeidsgrenen. Når alle commits er pushet: **opprett PR automatisk** (uten å spørre først) og **abonner på PR-aktiviteten** umiddelbart.
+5. **Sett en timer på 5 minutter** for å la andre agenter (f.eks. Codex) rekke å reviewe. Adressér CI-feil og review-kommentarer underveis.
+6. Når **alt er grønt** (CI pass) og reviews er adressert: **vent på eksplisitt godkjenning fra repo-eier før merge.** Ingen autonom merge.
 
 Spør kun (via `AskUserQuestion`) ved ekte veivalg, tvetydige reviews eller arkitektonisk vesentlige
 endringer – ikke for ting med et fornuftig standardvalg.
