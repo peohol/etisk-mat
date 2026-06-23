@@ -254,6 +254,7 @@ function FilterRail({
       {/* Kortrammen er fast (klippes aldri); .emd-rail__scroll er child-div-en som scroller internt. */}
       <div className="em-card emd-rail__card">
         <div className="emd-rail__scroll">
+          <div className="emd-rail__scrollinner">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <strong style={{ fontSize: 14 }}>Filtrer og sorter</strong>
           <button type="button" className="em-linkbtn" onClick={() => setFilters(DEFAULT_FILTERS)}>
@@ -298,7 +299,7 @@ function FilterRail({
               value={sortKey}
               onChange={(event) => setSortKey(event.target.value as SortKey)}
               aria-label="Sorter oppskrifter etter"
-              style={{ flex: 1, height: 34, borderRadius: 8, border: "1px solid var(--em-line)", padding: "0 8px", fontSize: 13 }}
+              style={{ flex: 1, minWidth: 0, height: 34, borderRadius: 8, border: "1px solid var(--em-line)", padding: "0 8px", fontSize: 13 }}
             >
               {SORT_OPTIONS.map(([value, label]) => (
                 <option key={value} value={value}>
@@ -353,6 +354,7 @@ function FilterRail({
         <hr className="em-divider" />
 
         {allergenControl}
+          </div>
         </div>
       </div>
     </aside>
