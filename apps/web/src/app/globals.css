@@ -600,6 +600,7 @@
   padding: 6px 9px;
   border-radius: 9px;
   cursor: pointer;
+  font-weight: 500;
 }
 .em-checkrow:hover {
   background: var(--em-surface-sunken);
@@ -926,6 +927,7 @@
   padding: 9px 0;
   border-bottom: 1px solid var(--em-line);
   font-size: 13.5px;
+  font-weight: 500;
 }
 .em-nutri__row:last-child {
   border-bottom: none;
@@ -942,6 +944,7 @@
   padding: 9px 0;
   border-bottom: 1px solid var(--em-line);
   font-size: 14px;
+  font-weight: 500;
 }
 .em-ingline:last-child {
   border-bottom: none;
@@ -1005,6 +1008,7 @@
   font-size: 14px;
   line-height: 1.5;
   padding-top: 2px;
+  font-weight: 500;
 }
 
 /* seksjonsoverskrift */
@@ -1019,6 +1023,7 @@
   font-family: var(--em-font-display);
   font-size: 17px;
   letter-spacing: -0.01em;
+  font-weight: 500;
 }
 .em-eyebrow {
   font-size: 11px;
@@ -1204,7 +1209,7 @@ a.em-srctag:hover {
   padding: 6px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
   opacity: 0;
   visibility: hidden;
   transform: translateX(-50%) translateY(-4px);
@@ -1319,7 +1324,7 @@ a.em-srctag:hover {
 .em-hero__title {
   font-family: var(--em-font-display);
   font-size: 30px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.01em;
   color: var(--em-title); /* side-titler: terrakotta-aksent (#c26b4d) */
@@ -1328,6 +1333,7 @@ a.em-srctag:hover {
   font-size: 15px;
   line-height: 1.5;
   color: var(--em-ink-2);
+  font-weight: 500;
 }
 
 .em-legenddot {
@@ -1469,7 +1475,7 @@ a.em-srctag:hover {
 .emd-h1 {
   font-family: var(--em-font-display);
   font-size: 30px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.1;
   color: var(--em-title); /* side-titler: terrakotta-aksent (#c26b4d) */
@@ -1512,7 +1518,7 @@ a.em-srctag:hover {
 .emd-hero__title {
   font-family: var(--em-font-display);
   font-size: 50px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.012em;
   color: var(--em-title); /* side-titler: terrakotta-aksent (#c26b4d) */
@@ -1523,6 +1529,7 @@ a.em-srctag:hover {
   color: var(--em-ink-2);
   margin-top: 26px;
   max-width: 30em;
+  font-weight: 500;
 }
 .emd-hero__cta {
   display: flex;
