@@ -426,7 +426,10 @@ export function RecipesList({
     <div className="emd-page">
       <div className="emd-pagehead">
         <div>
-          <h1 className="emd-h1">Oppskrifter</h1>
+          <h1 className="emd-h1">
+            <Icon name="book" size={26} />
+            Oppskrifter
+          </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6 }}>
             {results.length} {results.length === 1 ? "oppskrift" : "oppskrifter"} · alt er eksempeldata
           </p>

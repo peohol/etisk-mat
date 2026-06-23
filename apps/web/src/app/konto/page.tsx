@@ -41,7 +41,10 @@ export default async function KontoPage({
     <div className="emd-page">
       <div className="emd-pagehead">
         <div>
-          <h1 className="emd-h1">Min konto</h1>
+          <h1 className="emd-h1">
+            <Icon name="user" size={26} />
+            Min konto
+          </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 560 }}>
             Logg inn for å lagre favoritter, handleliste og preferanser – så følger de deg på alle
             enheter.

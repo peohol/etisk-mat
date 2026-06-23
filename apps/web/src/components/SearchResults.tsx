@@ -67,7 +67,10 @@ export function SearchResults({
     <div className="emd-page">
       <div className="emd-pagehead">
         <div>
-          <h1 className="emd-h1">Søk</h1>
+          <h1 className="emd-h1">
+            <Icon name="search" size={26} />
+            Søk
+          </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6 }}>
             Søker i både oppskrifter og ingredienser.
           </p>

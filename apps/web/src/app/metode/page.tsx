@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { CaveatBox, Icon } from "@etisk-mat/ui";
+import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 
 export const metadata: Metadata = {
@@ -78,8 +78,8 @@ export default function MetodePage() {
     <div className="emd-page">
       <div className="emd-article" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         <header>
-          <span className="em-eyebrow">Åpenhet</span>
           <h1 className="emd-h1" style={{ fontSize: 38, marginTop: 6 }}>
+            <Icon name="monitor" size={30} />
             Slik blir en oppskrift til
           </h1>
           <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>
@@ -87,11 +87,6 @@ export default function MetodePage() {
             – og tallene rundt den – blir til hos oss, og hva vurderingene egentlig betyr.
           </p>
         </header>
-
-        <CaveatBox warn title="Tidlig versjon. ">
-          Tallene og vurderingene du ser nå er eksempler som viser hvordan det skal se ut – ikke ekte
-          vurderinger ennå. Vi jobber med å fylle på med ekte tall, kilde for kilde.
-        </CaveatBox>
 
         <Card title="Veien fra oppskrift til ferdig side">
           <p className="em-muted" style={{ fontSize: 14.5, lineHeight: 1.55 }}>
