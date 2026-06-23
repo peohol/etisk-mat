@@ -6,13 +6,16 @@ import {
   matchRecipesByPantry,
   IngredientCategory,
   INGREDIENT_CATEGORY_LABELS_NB,
+  type Allergen,
   type MatchIngredientLike,
   type MatchRecipeLike,
 } from "@etisk-mat/domain";
 import { EmptyInline, Icon } from "@etisk-mat/ui";
 import { usePreferences } from "@/lib/preferences/usePreferences";
 import type { PersistedPreferences } from "@/lib/preferences/types";
+import type { IngredientSearchItem } from "@/lib/search-data";
 import { AddToShoppingListButton } from "@/components/AddToShoppingListButton";
+import { AllergenFilterControl } from "@/components/AllergenFilterControl";
 
 export interface PantryIngredient {
   id: string;
@@ -23,6 +26,8 @@ export interface PantryIngredient {
 export interface PantryRecipe extends MatchRecipeLike {
   title: string;
   slug: string;
+  /** Allergenene retten inneholder, for å skjule den når brukeren filtrerer bort et allergen. */
+  allergens: Allergen[];
 }
 
 export interface PantryMatcherProps {
@@ -32,6 +37,8 @@ export interface PantryMatcherProps {
   serverInitial: PersistedPreferences | null;
   /** Recipe-id-er som allerede ligger i brukerens handleliste (for «I handlelista»-tilstand). */
   plannedRecipeIds: string[];
+  /** Søkbare ingredienser for allergen-kontrollens «legg til ingrediens å unngå». */
+  searchIngredients: IngredientSearchItem[];
 }
 
 const MEAT_FISH: IngredientCategory[] = ["kjøtt", "fisk_skalldyr"];
@@ -42,10 +49,11 @@ export function PantryMatcher({
   isLoggedIn,
   serverInitial,
   plannedRecipeIds,
+  searchIngredients,
 }: PantryMatcherProps) {
   const plannedRecipes = useMemo(() => new Set(plannedRecipeIds), [plannedRecipeIds]);
   // Auto-lagrende preferanser: utvalget og erstatt-bryteren huskes uten egen lagre-knapp.
-  const { prefs, update, remember } = usePreferences({ isLoggedIn, serverInitial });
+  const { prefs, update, remember, setRemember } = usePreferences({ isLoggedIn, serverInitial });
   const [query, setQuery] = useState("");
   const selected = useMemo(() => new Set(prefs.pantryIngredientIds), [prefs.pantryIngredientIds]);
   const isMeatFishRule = (cat: IngredientCategory | undefined): boolean =>
@@ -73,6 +81,42 @@ export function PantryMatcher({
     [recipes, prefs.pantryIngredientIds, ingredientsById, prefs.ingredients],
   );
   const recipeById = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
+  // Skjul forslag som inneholder et allergen brukeren filtrerer bort (satt i profilen/filteret).
+  // Ingrediensutelatelser håndteres allerede av selve matchingen (dekning/erstatning), så vi rører
+  // dem ikke her – det ville brutt «erstatt kjøtt/fisk»-funksjonen.
+  const excludedAllergens = useMemo(
+    () => new Set(prefs.ingredients.excludedAllergens ?? []),
+    [prefs.ingredients.excludedAllergens],
+  );
+  const visibleResults = useMemo(
+    () =>
+      results.filter((match) => {
+        const recipe = recipeById.get(match.recipeId);
+        return !recipe || !recipe.allergens.some((allergen) => excludedAllergens.has(allergen));
+      }),
+    [results, recipeById, excludedAllergens],
+  );
+  const hiddenByAllergen = results.length - visibleResults.length;
+
+  // Allergen-kontrollen (delt med oppskriftsfilteret) redigerer de samme preferansene.
+  const excludedAllergenList = prefs.ingredients.excludedAllergens ?? [];
+  const excludedIngredientIds = prefs.ingredients.excludedIngredientIds ?? [];
+  const setIngredientPrefs = (patch: Partial<PersistedPreferences["ingredients"]>) =>
+    update({ ingredients: { ...prefs.ingredients, ...patch } });
+  const toggleAllergen = (allergen: Allergen) =>
+    setIngredientPrefs({
+      excludedAllergens: excludedAllergenList.includes(allergen)
+        ? excludedAllergenList.filter((current) => current !== allergen)
+        : [...excludedAllergenList, allergen],
+    });
+  const addExcludedIngredient = (id: string) => {
+    if (excludedIngredientIds.includes(id)) return;
+    setIngredientPrefs({ excludedIngredientIds: [...excludedIngredientIds, id] });
+  };
+  const removeExcludedIngredient = (id: string) =>
+    setIngredientPrefs({
+      excludedIngredientIds: excludedIngredientIds.filter((current) => current !== id),
+    });
 
   function togglePantry(id: string) {
     const next = new Set(prefs.pantryIngredientIds);
@@ -239,6 +283,19 @@ export function PantryMatcher({
             </button>
           ) : null}
         </section>
+
+        <section className="em-card em-card--pad">
+          <AllergenFilterControl
+            ingredients={searchIngredients}
+            excludedAllergens={excludedAllergenList}
+            excludedIngredientIds={excludedIngredientIds}
+            onToggleAllergen={toggleAllergen}
+            onAddIngredient={addExcludedIngredient}
+            onRemoveIngredient={removeExcludedIngredient}
+            remember={remember}
+            setRemember={setRemember}
+          />
+        </section>
       </aside>
 
       <section aria-labelledby="forslag-tittel" className="emd-listmain">
@@ -252,8 +309,15 @@ export function PantryMatcher({
             text="Så rangerer vi oppskriftene etter hvor godt de passer med det du har hjemme."
           />
         ) : (
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
-            {results.map((match) => {
+          <>
+            {hiddenByAllergen > 0 ? (
+              <p className="em-muted" style={{ fontSize: 13, margin: "0 0 10px" }}>
+                {hiddenByAllergen} {hiddenByAllergen === 1 ? "rett er" : "retter er"} skjult fordi de
+                inneholder allergener du unngår.
+              </p>
+            ) : null}
+            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
+            {visibleResults.map((match) => {
               const recipe = recipeById.get(match.recipeId);
               if (!recipe) return null;
               const pct = Math.round(match.coverage * 100);
@@ -314,7 +378,8 @@ export function PantryMatcher({
                 </li>
               );
             })}
-          </ul>
+            </ul>
+          </>
         )}
       </section>
     </div>

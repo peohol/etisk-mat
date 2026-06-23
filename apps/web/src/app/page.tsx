@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
-import { RecipeCard } from "@/components/RecipeCard";
-import { recipeCardMeta } from "@/lib/recipe-data";
-import type { RecipeView } from "@/lib/recipe-data";
+import { FeaturedRecipes } from "@/components/FeaturedRecipes";
+import type { RecipeListItem } from "@/components/RecipesList";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
-import { liveRatingsBySlug } from "@/lib/ratings/card-ratings";
+import { toRecipeListItem } from "@/lib/search-data";
+import { withLiveRatings } from "@/lib/ratings/card-ratings";
+import { loadPreferences } from "@/app/konto/preferences-actions";
+import type { PersistedPreferences } from "@/lib/preferences/types";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
 
-function ethicsPriceRatio(view: RecipeView): number {
-  const ethics = view.scores.find((s) => s.dimension === "ethics")?.value;
-  if (ethics == null || !view.pricePerServingNok || view.pricePerServingNok <= 0) return -Infinity;
-  return ethics / view.pricePerServingNok;
+function ethicsPriceRatio(item: RecipeListItem): number {
+  const ethics = item.scores.find((s) => s.dimension === "ethics")?.value;
+  if (ethics == null || !item.pricePerServingNok || item.pricePerServingNok <= 0) return -Infinity;
+  return ethics / item.pricePerServingNok;
 }
 
 const FEATURE_CARDS: { icon: IconName; title: string; text: string }[] = [
@@ -52,12 +54,23 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   // Synlige oppskrifter = publiserte + admin-godkjente (ADR 0082) minus skjulte/slettede (ADR 0085).
-  const [allVisible, ratingsBySlug, user] = await Promise.all([
+  const [allVisible, user, userPrefs] = await Promise.all([
     loadVisibleRecipeViews(),
-    liveRatingsBySlug(),
     isSupabaseAuthConfigured() ? getAuthenticatedUser() : Promise.resolve(null),
+    loadPreferences(),
   ]);
-  const featured = [...allVisible].sort((a, b) => ethicsPriceRatio(b) - ethicsPriceRatio(a)).slice(0, 3);
+  // Alle synlige som listeelementer (med ekte vurderinger + allergener), sortert etter etikk per krone.
+  // FeaturedRecipes (klient) filtrerer bort brukerens allergener/ingredienser og viser de tre øverste.
+  const ranked = (await withLiveRatings(allVisible.map(toRecipeListItem))).sort(
+    (a, b) => ethicsPriceRatio(b) - ethicsPriceRatio(a),
+  );
+  const serverInitial: PersistedPreferences | null = userPrefs
+    ? {
+        pantryIngredientIds: userPrefs.pantryIngredientIds,
+        ingredients: userPrefs.ingredients,
+        recipeFilters: userPrefs.recipeFilters,
+      }
+    : null;
   return (
     <div className="emd-page">
       <section className="emd-hero emd-hero--single" style={{ display: "block" }}>
@@ -119,20 +132,7 @@ export default async function HomePage() {
             Se alle <Icon name="chevron" size={13} />
           </Link>
         </div>
-        <div className="emd-cards">
-          {featured.map((recipe) => (
-            <RecipeCard
-              key={recipe.id}
-              href={`/oppskrifter/${recipe.slug}`}
-              title={recipe.title}
-              description={recipe.description}
-              meta={recipeCardMeta(recipe)}
-              chips={recipe.dietChips}
-              rating={ratingsBySlug.get(recipe.slug)}
-              scores={recipe.scores}
-            />
-          ))}
-        </div>
+        <FeaturedRecipes items={ranked} isLoggedIn={userPrefs !== null} serverInitial={serverInitial} />
       </section>
 
     </div>
