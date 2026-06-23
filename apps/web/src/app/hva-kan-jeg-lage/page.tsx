@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Icon } from "@etisk-mat/ui";
 import { PantryMatcher, type PantryIngredient, type PantryRecipe } from "@/components/PantryMatcher";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import { ingredientSearchItems, recipeAllergens } from "@/lib/search-data";
@@ -58,7 +59,10 @@ export default async function HvaKanJegLagePage() {
     <div className="emd-page">
       <div className="emd-pagehead">
         <div>
-          <h1 className="emd-h1">Hva kan jeg lage?</h1>
+          <h1 className="emd-h1">
+            <Icon name="search" size={26} />
+            Hva kan jeg lage?
+          </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 620 }}>
             Huk av ingrediensene du har hjemme, så rangerer vi oppskriftene etter hvor godt de
             passer. Du kan også la oss erstatte kjøtt og fisk med vegetariske alternativer du har

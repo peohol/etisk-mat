@@ -403,11 +403,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="em-shell">
-      <div className="emd-databanner">
-        <Icon name="info" size={13} /> Tidlig versjon — alle skårer er&nbsp;<b>eksempeldata</b>, ikke
-        reelle vurderinger.
-      </div>
-
       {/* Desktop: topp-nav */}
       <header className="emd-topbar">
         <div className="emd-topbar__inner">

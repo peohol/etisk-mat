@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Icon } from "@etisk-mat/ui";
 import { loadMyShoppingList } from "@/lib/shopping-list/shopping-list";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
 import { MyShoppingList } from "@/app/konto/MyShoppingList";
@@ -19,7 +20,10 @@ export default async function HandlelistePage() {
     <div className="emd-page">
       <div className="emd-pagehead">
         <div>
-          <h1 className="emd-h1">Handleliste</h1>
+          <h1 className="emd-h1">
+            <Icon name="cart" size={26} />
+            Handleliste
+          </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 560 }}>
             Legg til retter fra «Hva kan jeg lage?». Ingrediensene du mangler samles her – summert,
             sortert etter kategori og med et grovt prisanslag.

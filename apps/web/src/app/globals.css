@@ -1350,18 +1350,6 @@ a.em-srctag:hover {
   min-width: 120px;
   margin-left: auto;
 }
-.emd-databanner {
-  background: var(--em-warn-soft);
-  color: var(--em-warn-ink);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-align: center;
-  padding: 7px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
 
 /* Mobil topbar + bunnfaner (skjult på desktop) */
 .em-mtopbar {
@@ -1398,6 +1386,13 @@ a.em-srctag:hover {
   letter-spacing: -0.01em;
   line-height: 1.1;
   color: var(--em-accent); /* side-titler i samme farge som logoen */
+  /* Plass til et valgfritt ikon ved siden av tittelen (arver accent-fargen via currentColor). */
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.emd-h1 svg {
+  flex-shrink: 0;
 }
 .emd-back {
   display: inline-flex;

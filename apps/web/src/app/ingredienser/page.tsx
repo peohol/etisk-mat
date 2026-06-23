@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory } from "@etisk-mat/domain";
-import { CaveatBox } from "@etisk-mat/ui";
+import { CaveatBox, Icon } from "@etisk-mat/ui";
 import { aliasesFor, ingredients } from "@/data/ingredients";
 import { INGREDIENT_CATEGORY_ORDER } from "@/data/published-ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
@@ -74,7 +74,10 @@ export default async function IngredientsPage() {
     <div className="emd-page">
       <div className="emd-pagehead">
         <div>
-          <h1 className="emd-h1">Ingredienser</h1>
+          <h1 className="emd-h1">
+            <Icon name="ingredient" size={26} />
+            Ingredienser
+          </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6 }}>
             Ingrediensene som brukes i oppskriftene våre, med næringsinnhold for hver enkelt.
           </p>

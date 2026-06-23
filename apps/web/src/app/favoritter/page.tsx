@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Icon } from "@etisk-mat/ui";
 import { listMyFavorites } from "@/lib/favorites/favorites";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
 import { MyFavorites } from "@/app/konto/MyFavorites";
@@ -19,7 +20,10 @@ export default async function FavoritterPage() {
     <div className="emd-page">
       <div className="emd-pagehead">
         <div>
-          <h1 className="emd-h1">Favoritter</h1>
+          <h1 className="emd-h1">
+            <Icon name="heart" size={26} />
+            Favoritter
+          </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 560 }}>
             Oppskrifter og ingredienser du har trykket hjerte på, samlet på ett sted.
           </p>
