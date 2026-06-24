@@ -5,7 +5,6 @@ import type { FormEvent, KeyboardEvent, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Icon } from "@etisk-mat/ui";
-import type { IconName } from "@etisk-mat/ui";
 import {
   EMPTY_SEARCH_PREVIEW,
   filterSearchPreview,
@@ -14,81 +13,10 @@ import {
 import { BreathingLogo } from "./BreathingLogo";
 import { SuggestionGroup, SuggestionRow } from "./SearchSuggestion";
 import { startNavigationLoading } from "./NavigationLoader";
+import { buildNav, leafActive, type NavGroup } from "./app-nav";
 
-/* Toppnav (desktop) og bunnfaner (mobil). Noen punkter er grupper: knappen fører ingensteds selv,
-   men avdekker undersider i en nedtrekksmeny (desktop, ved hover/fokus) eller en oppsprett-meny
-   (mobil, ved trykk). */
-
-type NavLeaf = { href: string; label: string; icon: IconName };
-type NavLink = {
-  kind: "link";
-  href: string;
-  label: string;
-  icon: IconName;
-  match: (path: string) => boolean;
-};
-type NavGroup = {
-  kind: "group";
-  label: string;
-  /** Kortere etikett for den smale mobil-fanen (faller tilbake til `label`). */
-  mobileLabel?: string;
-  icon: IconName;
-  match: (path: string) => boolean;
-  items: NavLeaf[];
-};
-type NavItem = NavLink | NavGroup;
-
-const NAV: NavItem[] = [
-  { kind: "link", href: "/", label: "Forside", icon: "home", match: (p) => p === "/" },
-  {
-    kind: "group",
-    label: "Utforsk",
-    icon: "search",
-    match: (p) =>
-      p.startsWith("/oppskrifter") ||
-      p.startsWith("/ingredienser") ||
-      p.startsWith("/hva-kan-jeg-lage"),
-    items: [
-      { href: "/oppskrifter", label: "Oppskrifter", icon: "book" },
-      { href: "/ingredienser", label: "Ingredienser", icon: "ingredient" },
-      { href: "/hva-kan-jeg-lage", label: "Hva kan jeg lage?", icon: "search" },
-    ],
-  },
-  {
-    kind: "group",
-    label: "Metode og kilder",
-    mobileLabel: "Metode",
-    icon: "monitor",
-    match: (p) => p.startsWith("/metode") || p.startsWith("/kilder"),
-    items: [
-      { href: "/metode", label: "Metode", icon: "monitor" },
-      { href: "/kilder", label: "Kilder", icon: "sourced" },
-    ],
-  },
-  {
-    kind: "group",
-    label: "Mine sider",
-    icon: "user",
-    match: (p) =>
-      p.startsWith("/konto") ||
-      p.startsWith("/favoritter") ||
-      p.startsWith("/brukervurderinger") ||
-      p.startsWith("/allergener") ||
-      p.startsWith("/handleliste"),
-    items: [
-      { href: "/konto", label: "Konto", icon: "user" },
-      { href: "/favoritter", label: "Favoritter", icon: "heart" },
-      { href: "/brukervurderinger", label: "Brukervurderinger", icon: "star" },
-      { href: "/allergener", label: "Allergener", icon: "ban" },
-      { href: "/handleliste", label: "Handleliste", icon: "cart" },
-    ],
-  },
-];
-
-/** Er denne stien akkurat denne undersiden (eller en underside av den)? */
-function leafActive(path: string, href: string): boolean {
-  return path === href || path.startsWith(`${href}/`);
-}
+/* Selve navigasjonsdataene (toppnav/bunnfaner) bor i ./app-nav, så de kan enhetstestes uten React
+   og utvides ett sted. AppShell står for oppførselen rundt dem (nedtrekk, oppsprett, søk). */
 
 /** Én gruppe i forhåndsvisningen (Favoritter / Oppskrifter / Ingredienser). */
 // SuggestionGroup/SuggestionRow er flyttet til ./SearchSuggestion (delt med ingrediens-pickeren).
@@ -376,12 +304,16 @@ function DesktopNavGroup({
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, isAdmin = false }: { children: ReactNode; isAdmin?: boolean }) {
   const pathname = usePathname() ?? "/";
   // ÉN åpen gruppe (etikett) for hele navet. Både desktop-nedtrekket og mobil-oppsprett styres av
   // denne ene tilstanden, så alle dropdown-knapper oppfører seg likt: de avdekkes ved hover/trykk og
   // lukkes deterministisk når man velger en underside (ingen CSS-hover som «henger» etterpå).
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+
+  // Admin-status avgjøres server-side (rot-layouten sender den ned). For admins henges «Admin»
+  // (tannhjul) under «Mine sider»; for alle andre finnes punktet ikke i markup-en.
+  const nav = useMemo(() => buildNav(isAdmin), [isAdmin]);
 
   // Lukk åpen gruppe ved navigasjon (gjelder begge layout).
   useEffect(() => {
@@ -393,7 +325,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return <>{children}</>;
   }
 
-  const openItems = NAV.find(
+  const openItems = nav.find(
     (item): item is NavGroup => item.kind === "group" && item.label === openGroup,
   );
 
@@ -409,7 +341,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="emd-brand__name">Etisk mat</span>
           </Link>
           <nav className="emd-nav">
-            {NAV.map((item) =>
+            {nav.map((item) =>
               item.kind === "link" ? (
                 <Link
                   key={item.href}
@@ -472,7 +404,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </div>
         ) : null}
-        {NAV.map((item) =>
+        {nav.map((item) =>
           item.kind === "link" ? (
             <Link
               key={item.href}
