@@ -949,6 +949,18 @@
 .em-nutri__row b {
   font-weight: 600;
 }
+/* Verdi + «% av anbefalt daglig inntak» gruppert til høyre i en næringsrad. Prosenten står svakt
+   etter den absolutte verdien, høyrejustert i en fast bredde så kolonnen står loddrett i flukt. */
+.em-nutri__v {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.em-nutri__pct {
+  font-size: 11.5px;
+  min-width: 46px;
+  text-align: right;
+}
 
 /* ingrediensliste */
 .em-ingline {

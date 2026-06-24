@@ -3,7 +3,12 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
-import type { Ingredient, Score } from "@etisk-mat/domain";
+import type { EvidenceValueUnit, Ingredient, Score } from "@etisk-mat/domain";
+import {
+  DEFAULT_REFERENCE_CATEGORY,
+  formatReferencePercent,
+  percentOfReferenceIntake,
+} from "@etisk-mat/scoring";
 import { CaveatBox, Chip, describeScoreFactor, EmptyInline, Icon, ScoreRow, SourceTag } from "@etisk-mat/ui";
 import type { SourceLike } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
@@ -116,14 +121,36 @@ function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }
       />
     );
   }
+  // «% av anbefalt daglig inntak» ved siden av den absolutte per-100-g-verdien. I v1 brukes kategorien
+  // «Generell (18–70 år)»; systemet er klart for flere kategorier (ADR 0102).
+  const referenceCategory = DEFAULT_REFERENCE_CATEGORY;
+  const percentFor = (item: NutritionEvidenceDetail) =>
+    percentOfReferenceIntake(item.valueUnit as EvidenceValueUnit, item.value, referenceCategory);
+  const showsPercent = evidence.some((item) => percentFor(item) !== null);
   return (
-    <div className="em-nutri">
-      {evidence.map((item) => (
-        <div className="em-nutri__row" key={item.valueUnit}>
-          <span>{UNIT_LABELS_NB[item.valueUnit] ?? item.valueUnit}</span>
-          <b className="em-mono">{formatValue(item.valueUnit, item.value)}</b>
-        </div>
-      ))}
+    <div>
+      <div className="em-nutri">
+        {evidence.map((item) => {
+          const pct = percentFor(item);
+          return (
+            <div className="em-nutri__row" key={item.valueUnit}>
+              <span>{UNIT_LABELS_NB[item.valueUnit] ?? item.valueUnit}</span>
+              <span className="em-nutri__v">
+                <b className="em-mono">{formatValue(item.valueUnit, item.value)}</b>
+                {pct ? (
+                  <span className="em-faint em-nutri__pct em-mono">{formatReferencePercent(pct.percent)}</span>
+                ) : null}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {showsPercent ? (
+        <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+          % av anbefalt daglig inntak for {referenceCategory.label}. Kilde: Helsedirektoratet/NNR 2023
+          (sukker: EU-referanseinntak).
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -250,6 +250,11 @@ export interface NutritionRow {
   label: string;
   value: string;
   indent?: boolean;
+  /**
+   * Forhåndsformatert «% av anbefalt daglig inntak» (f.eks. «25 %»), vist svakt til høyre for
+   * verdien. Utelatt når næringsstoffet ikke har en referanseverdi i valgt kategori.
+   */
+  percent?: string;
 }
 
 export function NutritionPanel({
@@ -257,11 +262,17 @@ export function NutritionPanel({
   perLabel = "per porsjon",
   source,
   coverage,
+  referenceLabel,
 }: {
   rows: NutritionRow[] | null;
   perLabel?: string;
   source?: SourceLike | null;
   coverage?: "god" | "delvis" | "mangler" | null;
+  /**
+   * Forklaring av «%»-kolonnen (hvilken referansekategori den gjelder), f.eks.
+   * «% av anbefalt daglig inntak (Generell 18–70 år)». Vises kun når minst én rad har `percent`.
+   */
+  referenceLabel?: string;
 }) {
   if (!rows || rows.length === 0) {
     return (
@@ -272,6 +283,7 @@ export function NutritionPanel({
       />
     );
   }
+  const showsPercent = rows.some((row) => row.percent != null);
   return (
     <div>
       <div className="em-nutri">
@@ -283,10 +295,20 @@ export function NutritionPanel({
             >
               {row.label}
             </span>
-            <b className="em-mono">{row.value}</b>
+            <span className="em-nutri__v">
+              <b className="em-mono">{row.value}</b>
+              {row.percent != null ? (
+                <span className="em-faint em-nutri__pct em-mono">{row.percent}</span>
+              ) : null}
+            </span>
           </div>
         ))}
       </div>
+      {showsPercent && referenceLabel ? (
+        <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+          {referenceLabel}
+        </p>
+      ) : null}
       <div
         style={{
           display: "flex",
