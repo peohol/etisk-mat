@@ -47,7 +47,8 @@ export type IconName =
   | "spatula"
   | "cart"
   | "star"
-  | "ban";
+  | "ban"
+  | "gear";
 
 const PATHS: Record<IconName, ReactNode> = {
   health: (
@@ -245,6 +246,13 @@ const PATHS: Record<IconName, ReactNode> = {
     <g>
       <circle cx="12" cy="12" r="8.5" />
       <path d="M6 6l12 12" />
+    </g>
+  ),
+  // Tannhjul – admin/innstillinger. Åtte tenner (flate topper) rundt et nav med senterhull.
+  gear: (
+    <g>
+      <path d="M9.93 5.63L10.39 2.84L13.61 2.84L14.07 5.63L15.04 6.03L17.33 4.38L19.62 6.67L17.97 8.96L18.37 9.93L21.16 10.39L21.16 13.61L18.37 14.07L17.97 15.04L19.62 17.33L17.33 19.62L15.04 17.97L14.07 18.37L13.61 21.16L10.39 21.16L9.93 18.37L8.96 17.97L6.67 19.62L4.38 17.33L6.03 15.04L5.63 14.07L2.84 13.61L2.84 10.39L5.63 9.93L6.03 8.96L4.38 6.67L6.67 4.38L8.96 6.03Z" />
+      <circle cx="12" cy="12" r="3" />
     </g>
   ),
 };
