@@ -115,10 +115,13 @@ const GENERAL_18_70: ReferenceIntakeCategory = {
     g_fat: { amount: 81, kind: "interval", note: "32,5 E% (anbefalt 25–40 E%)" },
     g_saturated_fat: { amount: 25, kind: "max", note: "øvre grense, <10 E%" },
     g_carbohydrate: { amount: 295, kind: "interval", note: "52,5 E% (anbefalt 45–60 E%)" },
-    // TOTALT sukker (`g_total_sugar`/`g_sugar`) gis BEVISST ingen referanse: NNR/Helsedir har ingen
-    // anbefaling for totalt sukker, og å måle naturlig sukker (frukt/melk) mot grensen for TILSATT
-    // sukker ville villede. Kun TILSATT sukker har en daglig grense (<10 E%), så bare den får prosent.
-    g_added_sugar: { amount: 56, kind: "max", note: "øvre grense, <10 E%" },
+    // Sukker: TOTALT sukker måles mot EU-referanseinntaket for sukker (90 g/dag, Forordning (EF)
+    // 1169/2011) – den daglige referansen for sukker som brukes på matvareetiketter, uavhengig av om
+    // sukkeret er naturlig eller tilsatt (det er totalen som er avgjørende). TILSATT sukker beholder
+    // den strammere NNR-grensen (<10 E%) for matvarene som har et eget tall for det.
+    g_total_sugar: { amount: 90, kind: "max", note: "EU-referanseinntak for sukker (totalt), 90 g/dag" },
+    g_sugar: { amount: 90, kind: "max", note: "EU-referanseinntak for sukker (totalt), 90 g/dag" },
+    g_added_sugar: { amount: 56, kind: "max", note: "tilsatt sukker, NNR <10 E%" },
     g_fiber: { amount: 30, kind: "RI", note: "norsk kostråd, ~3 g/MJ (kjønnssnitt ~25–35 g/dag)" },
     g_salt: { amount: 5, kind: "max", note: "Helsedirektoratets kostråd, maks 5 g/dag" },
     // Mikronæringsstoffer – RI/AI for voksne (NNR 2023). Kjønnsavhengige verdier som ett kjønnssnitt.

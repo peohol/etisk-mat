@@ -177,7 +177,7 @@ export function RecipeDetail({
   // er klart for at brukeren etter hvert kan velge andre kategorier (ADR 0102). Samme referanse i
   // begge visningsmodusene.
   const referenceCategory = DEFAULT_REFERENCE_CATEGORY;
-  const referenceLabel = `% av anbefalt daglig inntak for ${referenceCategory.label}. Kilde: Helsedirektoratet / NNR 2023.`;
+  const referenceLabel = `% av anbefalt daglig inntak for ${referenceCategory.label}. Kilde: Helsedirektoratet/NNR 2023 (sukker: EU-referanseinntak).`;
 
   // Bygger en visningsrad (absolutt verdi + «% av anbefalt inntak») fra én rå næringsmengde.
   // `applyKcalNote` gjelder bare per porsjon: kcal-målet skalerer porsjonsmengdene, ikke per-100-g.

@@ -34,7 +34,8 @@ seg, brukes ett kjønnssnitt.
 | Fett | g | 81 | intervall | 32,5 E% (25–40 E%) |
 | Mettet fett | g | 25 | grense | <10 E% |
 | Karbohydrat | g | 295 | intervall | 52,5 E% (45–60 E%) |
-| Tilsatt sukker | g | 56 | grense | <10 E% |
+| Sukker (totalt) | g | 90 | grense | EU-referanseinntak, Forordning (EF) 1169/2011 |
+| Tilsatt sukker | g | 56 | grense | NNR <10 E% |
 | Kostfiber | g | 30 | RI | ~3 g/MJ |
 | Salt | g | 5 | grense | Helsedir kostråd, maks 5 g/dag |
 | Jern | mg | 12 | RI | kjønnssnitt (9 / 15) |
@@ -51,9 +52,11 @@ seg, brukes ett kjønnssnitt.
 | Jod | µg | 150 | AI | |
 | Selen | µg | 80 | AI | kjønnssnitt (75 / 90) |
 
-**Totalt sukker** (`g_total_sugar`/`g_sugar`) har bevisst INGEN referanse: NNR/Helsedir har ingen
-anbefaling for totalt sukker, og å måle naturlig sukker (frukt/melk) mot grensen for *tilsatt* sukker
-ville villede. Kun tilsatt sukker får prosent.
+**Totalt sukker** (`g_total_sugar`/`g_sugar`) måles mot **EU-referanseinntaket for sukker** (90 g/dag,
+Forordning (EF) 1169/2011) – den daglige referansen for sukker på matvareetiketter, uavhengig av om
+sukkeret er naturlig eller tilsatt. NNR/Helsedir setter ingen grense for *totalt* sukker, men EU-
+referanseinntaket er den etablerte, kildebelagte dagsreferansen for sukker. **Tilsatt** sukker
+(`g_added_sugar`) bruker den strammere NNR-grensen (<10 E%).
 
 ## Visning
 

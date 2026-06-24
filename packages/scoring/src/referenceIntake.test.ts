@@ -90,6 +90,15 @@ describe("referansekategorier", () => {
     }
   });
 
+  it("totalt sukker måles mot EU-referanseinntaket for sukker (90 g)", () => {
+    const total = percentOfReferenceIntake("g_total_sugar", 9, DEFAULT_REFERENCE_CATEGORY);
+    expect(total).not.toBeNull();
+    expect(total!.reference.amount).toBe(90);
+    expect(total!.percent).toBeCloseTo(10);
+    // Legacy-aliaset `g_sugar` (raden «Sukkerarter» i oppskriftene) har samme referanse.
+    expect(percentOfReferenceIntake("g_sugar", 9, DEFAULT_REFERENCE_CATEGORY)!.reference.amount).toBe(90);
+  });
+
   it("standardkategorien dekker både makro- og mikronæringsstoffene som vises", () => {
     const v = DEFAULT_REFERENCE_CATEGORY.values;
     // Et representativt utvalg av enhetene nærings­radene er bygget med.

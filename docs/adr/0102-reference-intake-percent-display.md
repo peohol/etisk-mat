@@ -52,9 +52,11 @@ formaterer som «25 %» (heltall; «<1 %» for en liten, men positiv andel; aldr
   energiprosent-intervall (fett/karbo/protein) eller øvre grense (mettet fett, tilsatt sukker, salt) er
   regnet om til gram ved kategoriens referanse-energinivå (2250 kcal for voksne). For grense-stoffene
   leses prosenten som «andel av øvre grense», markert via `kind`/`note`.
-- **TOTALT sukker** (`g_total_sugar`/`g_sugar`) får BEVISST INGEN referanse: NNR/Helsedir har ingen
-  anbefaling for totalt sukker, og å måle naturlig sukker (frukt/melk) mot grensen for TILSATT sukker
-  ville villede. Bare tilsatt sukker (`g_added_sugar`) har en daglig grense.
+- **TOTALT sukker** (`g_total_sugar`/`g_sugar`) måles mot **EU-referanseinntaket for sukker** (90 g/dag,
+  Forordning (EF) 1169/2011) – den daglige referansen for sukker som brukes på matvareetiketter,
+  uavhengig av om sukkeret er naturlig eller tilsatt (det er totalen som teller). **TILSATT** sukker
+  (`g_added_sugar`) beholder den strammere NNR-grensen (<10 E%) for matvarer som har et eget tall for
+  det. (Tidligere fikk totalt sukker ingen prosent; endret etter repo-eier-tilbakemelding.)
 
 ### 3. Visning
 

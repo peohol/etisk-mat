@@ -147,7 +147,8 @@ function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }
       </div>
       {showsPercent ? (
         <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
-          % av anbefalt daglig inntak for {referenceCategory.label}. Kilde: Helsedirektoratet / NNR 2023.
+          % av anbefalt daglig inntak for {referenceCategory.label}. Kilde: Helsedirektoratet/NNR 2023
+          (sukker: EU-referanseinntak).
         </p>
       ) : null}
     </div>
