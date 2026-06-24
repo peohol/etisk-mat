@@ -304,16 +304,36 @@ function DesktopNavGroup({
   );
 }
 
-export function AppShell({ children, isAdmin = false }: { children: ReactNode; isAdmin?: boolean }) {
+export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
   // ÉN åpen gruppe (etikett) for hele navet. Både desktop-nedtrekket og mobil-oppsprett styres av
   // denne ene tilstanden, så alle dropdown-knapper oppfører seg likt: de avdekkes ved hover/trykk og
   // lukkes deterministisk når man velger en underside (ingen CSS-hover som «henger» etterpå).
   const [openGroup, setOpenGroup] = useState<string | null>(null);
 
-  // Admin-status avgjøres server-side (rot-layouten sender den ned). For admins henges «Admin»
-  // (tannhjul) under «Mine sider»; for alle andre finnes punktet ikke i markup-en.
+  // For admins henges «Admin» (tannhjul) under «Mine sider»; for alle andre finnes punktet ikke.
+  const [isAdmin, setIsAdmin] = useState(false);
   const nav = useMemo(() => buildNav(isAdmin), [isAdmin]);
+
+  // Admin-status hentes KLIENT-side (ikke i rot-layouten), så de offentlige sidene forblir statiske –
+  // auth-sjekken holdes utenfor sidegjengivelsen (Codex P2, PR #267). AppShell lever i rot-layouten på
+  // tvers av klientnavigasjon, så vi henter på nytt ved hver navigasjon: auth kan ha endret seg via
+  // inn-/utlogging på /konto (som redirecter klient-side), og en innlogget admin har som regel en
+  // vedvarende økt, så lenka er på plass allerede ved første lasting. Vi oppdaterer KUN ved svar (aldri
+  // nullstiller underveis), så lenka ikke blafrer. Forrige kall avbrytes ved ny navigasjon. Feiler
+  // stille – /admin er uansett gjerdet inn server-side.
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/meg/admin", { signal: controller.signal })
+      .then((res) => (res.ok ? (res.json() as Promise<{ isAdmin: boolean }>) : null))
+      .then((json) => {
+        if (json) setIsAdmin(json.isAdmin);
+      })
+      .catch(() => {
+        /* avbrutt eller feilet – admin-lenke er valgfri */
+      });
+    return () => controller.abort();
+  }, [pathname]);
 
   // Lukk åpen gruppe ved navigasjon (gjelder begge layout).
   useEffect(() => {
