@@ -18,12 +18,11 @@ describe("buildNav", () => {
     expect(hrefs).not.toContain("/admin");
   });
 
-  it("henger «Admin» (tannhjul) nederst under «Mine sider» for admins", () => {
+  it("henger «Admin» (tannhjul) først under «Mine sider» (nærmest menyknappen) for admins", () => {
     const group = myPages(buildNav(true));
-    const last = group.items[group.items.length - 1];
-    expect(last).toEqual({ href: "/admin", label: "Admin", icon: "gear" });
-    // De øvrige punktene står urørt før Admin.
-    expect(group.items.slice(0, -1).map((l) => l.href)).toEqual([
+    expect(group.items[0]).toEqual({ href: "/admin", label: "Admin", icon: "gear" });
+    // De øvrige punktene står urørt etter Admin, i samme rekkefølge.
+    expect(group.items.slice(1).map((l) => l.href)).toEqual([
       "/konto",
       "/favoritter",
       "/brukervurderinger",

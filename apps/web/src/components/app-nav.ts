@@ -77,13 +77,18 @@ export const BASE_NAV: NavItem[] = [
   },
 ];
 
-/** «Admin»-undersiden som legges nederst under «Mine sider» kun for innloggede admins. */
+/** «Admin»-undersiden som legges nærmest menyknappen under «Mine sider» – kun for innloggede admins. */
 export const ADMIN_LEAF: NavLeaf = { href: "/admin", label: "Admin", icon: "gear" };
 
 /**
  * Bygger navet ut fra om den innloggede brukeren er admin. For admins legges «Admin» (tannhjul)
- * nederst under «Mine sider», og gruppa framstår som aktiv også på /admin-sider. For alle andre
- * returneres grunnnavet uendret (Admin-punktet finnes ikke i markup-en de får).
+ * nærmest menyknappen under «Mine sider», og gruppa framstår som aktiv også på /admin-sider. For alle
+ * andre returneres grunnnavet uendret (Admin-punktet finnes ikke i markup-en de får).
+ *
+ * Plassering: «Admin» legges FØRST i DOM-rekkefølgen. Menyene følger konvensjonen «viktigst først» –
+ * på desktop ligger nedtrekket under knappen, så først = øverst (nærmest knappen); på mobil ligger
+ * oppsprett-menyen over fanen med `column-reverse`, så først = nederst (nærmest knappen). Slik havner
+ * «Admin» nærmest menyknappen i begge layout.
  *
  * Selve /admin-flaten er uansett gjerdet inn server-side (middleware + layout-vakt + action-vakt),
  * så dette punktet er ren navigasjonsbekvemmelighet – ikke en sikkerhetsmekanisme.
@@ -96,7 +101,7 @@ export function buildNav(isAdmin: boolean): NavItem[] {
     return {
       ...item,
       match: (p: string) => baseMatch(p) || p.startsWith("/admin"),
-      items: [...item.items, ADMIN_LEAF],
+      items: [ADMIN_LEAF, ...item.items],
     };
   });
 }

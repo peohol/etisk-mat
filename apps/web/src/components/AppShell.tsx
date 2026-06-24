@@ -10,6 +10,7 @@ import {
   filterSearchPreview,
   type SearchPreviewData,
 } from "@/lib/search-preview";
+import { AUTH_CHANGED_EVENT } from "@/lib/auth-events";
 import { BreathingLogo } from "./BreathingLogo";
 import { SuggestionGroup, SuggestionRow } from "./SearchSuggestion";
 import { startNavigationLoading } from "./NavigationLoader";
@@ -316,15 +317,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const nav = useMemo(() => buildNav(isAdmin), [isAdmin]);
 
   // Admin-status hentes KLIENT-side (ikke i rot-layouten), så de offentlige sidene forblir statiske –
-  // auth-sjekken holdes utenfor sidegjengivelsen (Codex P2, PR #267). AppShell lever i rot-layouten på
-  // tvers av klientnavigasjon, så vi henter på nytt ved hver navigasjon: auth kan ha endret seg via
-  // inn-/utlogging på /konto (som redirecter klient-side), og en innlogget admin har som regel en
-  // vedvarende økt, så lenka er på plass allerede ved første lasting. Vi oppdaterer KUN ved svar (aldri
-  // nullstiller underveis), så lenka ikke blafrer. Forrige kall avbrytes ved ny navigasjon. Feiler
-  // stille – /admin er uansett gjerdet inn server-side.
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/meg/admin", { signal: controller.signal })
+  // auth-sjekken holdes utenfor sidegjengivelsen (Codex P2, PR #267). Oppdaterer KUN ved svar (aldri
+  // nullstiller underveis), så lenka ikke blafrer. Feiler stille – /admin er uansett gjerdet inn
+  // server-side.
+  const refreshAdmin = useCallback((signal?: AbortSignal) => {
+    fetch("/api/meg/admin", signal ? { signal } : undefined)
       .then((res) => (res.ok ? (res.json() as Promise<{ isAdmin: boolean }>) : null))
       .then((json) => {
         if (json) setIsAdmin(json.isAdmin);
@@ -332,8 +329,24 @@ export function AppShell({ children }: { children: ReactNode }) {
       .catch(() => {
         /* avbrutt eller feilet – admin-lenke er valgfri */
       });
+  }, []);
+
+  // Hent ved oppstart og ved hver navigasjon (avbryt forrige kall). En innlogget admin har som regel
+  // en vedvarende økt, så lenka er på plass allerede ved første lasting.
+  useEffect(() => {
+    const controller = new AbortController();
+    refreshAdmin(controller.signal);
     return () => controller.abort();
-  }, [pathname]);
+  }, [pathname, refreshAdmin]);
+
+  // Oppdater UMIDDELBART ved inn-/utlogging: /konto sender AUTH_CHANGED_EVENT når økten endres (login
+  // redirecter til /konto uten at stien endres, så pathname-effekten over fanger det ikke), og da
+  // henter vi admin-status på nytt så «Admin» dukker opp/forsvinner uten full nylasting.
+  useEffect(() => {
+    const handler = () => refreshAdmin();
+    window.addEventListener(AUTH_CHANGED_EVENT, handler);
+    return () => window.removeEventListener(AUTH_CHANGED_EVENT, handler);
+  }, [refreshAdmin]);
 
   // Lukk åpen gruppe ved navigasjon (gjelder begge layout).
   useEffect(() => {

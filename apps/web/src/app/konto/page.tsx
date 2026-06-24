@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CaveatBox, Icon } from "@etisk-mat/ui";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
+import { AuthChangeBeacon } from "./AuthChangeBeacon";
 import { AuthForms } from "./AuthForms";
 import { ChangePasswordForm } from "./ChangePasswordForm";
 import { DeleteAccount } from "./DeleteAccount";
@@ -24,6 +25,9 @@ export default async function KontoPage({
 
   return (
     <div className="emd-page">
+      {/* Varsler AppShell ved inn-/utlogging, så «Admin»-menyvalget oppdateres uten full nylasting.
+          Ligger utenfor det betingede innholdet under, så instansen består når økten endres. */}
+      <AuthChangeBeacon signedIn={Boolean(user)} />
       <div className="emd-pagehead">
         <div>
           <h1 className="emd-h1">
