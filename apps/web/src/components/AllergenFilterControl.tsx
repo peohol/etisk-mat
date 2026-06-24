@@ -7,9 +7,11 @@ import { Icon, Sheet } from "@etisk-mat/ui";
 import { AllergenExclusionFields } from "@/components/AllergenExclusionFields";
 import type { IngredientSearchItem } from "@/lib/search-data";
 
-/* Gjenbrukbar «Allergener jeg unngår»-kontroll: viser aktive valg + en «Legg til allergen»-knapp som
-   åpner en modal (avkrysning av de 14 allergenene + ingrediens-søk). DELT mellom oppskriftsfilteret
+/* Gjenbrukbar «Allergener»-kontroll: viser aktive valg + en «Legg til allergen»-knapp som åpner en
+   modal (avkrysning av de 14 allergenene + ingrediens-søk). DELT mellom oppskriftsfilteret
    («Filtrer og sorter») og «Hva kan jeg lage?», så endringer her slår ut begge steder automatisk.
+   Oppskriftsfilteret sender i tillegg inn «Vis allergeninfo»-bryteren (showAllergenInfo) som styrer
+   om allergen-piller vises på oppskriftskortene; «Hva kan jeg lage?» utelater den.
 
    Komponenten eier KUN modalens åpen/lukket-tilstand. Selve preferansene (excludedAllergens/
    excludedIngredientIds + «husk») eies av forelderens `usePreferences`-instans og sendes inn som
@@ -24,6 +26,8 @@ export function AllergenFilterControl({
   onRemoveIngredient,
   remember,
   setRemember,
+  showAllergenInfo,
+  setShowAllergenInfo,
 }: {
   ingredients: IngredientSearchItem[];
   excludedAllergens: Allergen[];
@@ -33,12 +37,31 @@ export function AllergenFilterControl({
   onRemoveIngredient: (id: string) => void;
   remember: boolean;
   setRemember: (value: boolean) => void;
+  /**
+   * «Vis allergeninfo»-bryteren (kun oppskriftsfilteret): når satt vises avkrysningen som styrer om
+   * allergen-piller vises på oppskriftskortene. Utelatt i «Hva kan jeg lage?» (egne korttyper der).
+   */
+  showAllergenInfo?: boolean;
+  setShowAllergenInfo?: (value: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
 
   return (
     <div className="emd-rail__group">
-      <div className="em-eyebrow">Allergener jeg unngår</div>
+      <div className="em-eyebrow" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <Icon name="ban" size={14} />
+        Allergener
+      </div>
+      {setShowAllergenInfo ? (
+        <label className="em-checkrow" style={{ fontSize: 13 }}>
+          <input
+            type="checkbox"
+            checked={showAllergenInfo ?? false}
+            onChange={(event) => setShowAllergenInfo(event.target.checked)}
+          />
+          Vis allergeninfo
+        </label>
+      ) : null}
       {excludedAllergens.length === 0 && excludedIngredientIds.length === 0 ? (
         <p className="em-faint" style={{ fontSize: 12, margin: "2px 0 8px" }}>
           Du filtrerer ikke bort noen allergener ennå.
