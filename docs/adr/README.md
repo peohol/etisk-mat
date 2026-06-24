@@ -33,6 +33,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0099 – Telte delenheter (`countedUnit`) for `stk`-linjer som ikke teller hele varer](0099-counted-subunit-mass.md)
 - [0100 – Utvidet helseskår `health@1.2.0` (nutrient profiling) + nye næringsenheter](0100-health-1-2-0-nutrient-profiling.md)
 - [0101 – Kalibrering av helseskåren `health@1.2.1` mot kildebelagte referanser](0101-health-1-2-1-kalibrering.md)
+- [0102 – «% av anbefalt daglig inntak» i næringsvisningen + per-100-g-veksling](0102-reference-intake-percent-display.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).
