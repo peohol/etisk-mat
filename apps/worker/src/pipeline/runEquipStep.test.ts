@@ -141,6 +141,9 @@ describe("runEquipStep", () => {
       "Målebeger",
     ]);
     expect(result.data?.result.steps).toHaveLength(4);
+    // De strukturerte stegene lagres nå AUTORITATIVT på oppskriften (ADR 0104), ikke bare forkastet.
+    expect(result.data?.recipe.structuredSteps).toHaveLength(4);
+    expect(result.data?.recipe.structuredSteps?.[3]?.equipment).toEqual(["Stekepanne"]);
     expect(result.run?.runType).toBe("guided_step_generation");
   });
 

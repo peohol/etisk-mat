@@ -1149,7 +1149,15 @@ export async function runEquipStep(
   const timestamp = nowOf(stores)().toISOString();
   const updatedRecipe = validateOrThrow(
     Recipe,
-    { ...recipe, equipment: deriveRecipeEquipment(generation.data.steps), updatedAt: timestamp },
+    {
+      ...recipe,
+      equipment: deriveRecipeEquipment(generation.data.steps),
+      // Lagre de strukturerte stegene som AUTORITATIV steg-representasjon (ADR 0104): visning +
+      // matlagingsmodus viser dem gruppert i faser med utstyr per steg. Tidligere ble de forkastet
+      // etter at utstyrslista var utledet.
+      structuredSteps: generation.data.steps,
+      updatedAt: timestamp,
+    },
     "Recipe",
   );
   const advanced = await advanceCandidate(

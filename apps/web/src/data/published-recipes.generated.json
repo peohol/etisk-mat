@@ -396,7 +396,174 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-17T09:11:49.422Z",
-      "updatedAt": "2026-06-17T09:18:50.470Z"
+      "updatedAt": "2026-06-17T09:18:50.470Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: hvetemel, bakepulver, salt, melk, egg og eventuelt sukker.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 120,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 1.5,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 2
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 250,
+              "displayUnit": "ml"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 1,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 1,
+              "displayUnit": "ss"
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: stor bolle, en medium bolle til eggehviten, visp, målebeger, måleskjeer, stekepanne og stekespade.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stor bolle",
+            "Medium bolle",
+            "Visp",
+            "Målebeger",
+            "Måleskjeer",
+            "Stekepanne",
+            "Stekespade"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "combine",
+          "text": "Bland hvetemel, bakepulver, salt og eventuelt sukker i den store bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 120,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 1.5,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 2
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 1,
+              "displayUnit": "ss"
+            }
+          ],
+          "equipment": [
+            "Stor bolle",
+            "Måleskjeer"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "combine",
+          "text": "Tilsett melken og rør til en glatt røre.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 250,
+              "displayUnit": "ml"
+            }
+          ],
+          "equipment": [
+            "Stor bolle",
+            "Målebeger",
+            "Visp"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "prep",
+          "text": "Del egget. Ha plommen i røren og hviten i den medium bollen, og rør røren godt.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 1,
+              "displayUnit": "stk",
+              "note": "delt"
+            }
+          ],
+          "equipment": [
+            "Stor bolle",
+            "Medium bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "combine",
+          "text": "Visp eggehviten stiv i den medium bollen og vend den forsiktig inn i røren.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 4
+            }
+          ],
+          "equipment": [
+            "Medium bolle",
+            "Visp",
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-6",
+          "order": 6,
+          "kind": "cook",
+          "text": "Hell små slanter av røren i stekepannen, én om gangen, og stek til kantene er tørre og det danner seg bobler. Snu og stek til pannekakene er gylne.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stekepanne",
+            "Stekespade"
+          ],
+          "dependsOn": [],
+          "sensoryCue": "til kantene er tørre og overflaten bobler"
+        },
+        {
+          "id": "g-7",
+          "order": 7,
+          "kind": "serve",
+          "text": "Server pannekakene varme.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stekespade"
+          ],
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-bananbrod",
@@ -843,7 +1010,205 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-17T08:36:26.976Z",
-      "updatedAt": "2026-06-17T08:41:55.085Z"
+      "updatedAt": "2026-06-17T08:41:55.085Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: sukker, smør, bananer, egg, hvetemel, natron, kjernemelk, salt og vaniljeekstrakt.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 200,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 113,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 3,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 2,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 250,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 2.3,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 81,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 7,
+              "displayQuantity": 1.5,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 8,
+              "displayQuantity": 4.2,
+              "displayUnit": "g"
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: stekeovn, brødform (ca. 20 × 10 cm), kjøkkenvekt, en stor bolle, en visp eller håndmikser, en gaffel til å mose banan og en slikkepott.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stekeovn",
+            "Brødform",
+            "Kjøkkenvekt",
+            "Stor bolle",
+            "Visp",
+            "Gaffel",
+            "Slikkepott"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "preheat",
+          "text": "Sett stekeovnen på 175 °C.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stekeovn"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "prep",
+          "text": "Smør brødformen.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Brødform"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "prep",
+          "text": "Mos bananene med en gaffel i den store bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 3,
+              "displayUnit": "stk",
+              "note": "moset"
+            }
+          ],
+          "equipment": [
+            "Gaffel",
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "combine",
+          "text": "Tilsett resten av ingrediensene i bollen med de mosede bananene og rør til en jevn røre.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 200,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 113,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 2,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 250,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 2.3,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 81,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 7,
+              "displayQuantity": 1.5,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 8,
+              "displayQuantity": 4.2,
+              "displayUnit": "g"
+            }
+          ],
+          "equipment": [
+            "Stor bolle",
+            "Visp"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-6",
+          "order": 6,
+          "kind": "bake",
+          "text": "Hell røren i brødformen og stek midt i ovnen i cirka 60 minutter, til en tannpirker stukket i midten kommer ut ren.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Brødform",
+            "Stekeovn",
+            "Slikkepott"
+          ],
+          "timer": {
+            "durationSeconds": 3600,
+            "label": "Stek bananbrød",
+            "optional": true
+          },
+          "dependsOn": [],
+          "sensoryCue": "til en tannpirker kommer ut ren"
+        },
+        {
+          "id": "g-7",
+          "order": 7,
+          "kind": "serve",
+          "text": "La bananbrødet kjøle seg litt før du skjærer det opp.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Brødform"
+          ],
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-bruschetta",
@@ -1136,7 +1501,128 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-17T09:04:24.285Z",
-      "updatedAt": "2026-06-17T09:05:40.924Z"
+      "updatedAt": "2026-06-17T09:05:40.924Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: brød, hvitløk, salt, pepper og olivenolje.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 400,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 25,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 2
+            },
+            {
+              "recipeIngredientPosition": 3
+            },
+            {
+              "recipeIngredientPosition": 4
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: brødkniv, skjærefjøl, brødrister eller grill og et serveringsfat.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Brødkniv",
+            "Skjærefjøl",
+            "Brødrister",
+            "Serveringsfat"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "prep",
+          "text": "Del brødet i skiver på skrå og del en hvitløksbåt i to.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 400,
+              "displayUnit": "g",
+              "note": "i skiver"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 25,
+              "displayUnit": "g"
+            }
+          ],
+          "equipment": [
+            "Brødkniv",
+            "Skjærefjøl"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "cook",
+          "text": "Rist brødskivene til de er gylne.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0
+            }
+          ],
+          "equipment": [
+            "Brødrister"
+          ],
+          "dependsOn": [],
+          "sensoryCue": "til skivene er gylne"
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "combine",
+          "text": "Gni de varme skivene med snittflaten av hvitløken.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 1
+            }
+          ],
+          "equipment": [
+            "Serveringsfat"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "serve",
+          "text": "Dryss over salt og pepper, ringle godt med olivenolje, og server lune. Topp med ferske råvarer etter ønske.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 2
+            },
+            {
+              "recipeIngredientPosition": 3
+            },
+            {
+              "recipeIngredientPosition": 4
+            }
+          ],
+          "equipment": [
+            "Serveringsfat"
+          ],
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-coleslaw",
@@ -1430,7 +1916,163 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-17T08:56:08.385Z",
-      "updatedAt": "2026-06-17T08:58:13.528Z"
+      "updatedAt": "2026-06-17T08:58:13.528Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: majones, eplesidereddik, hvitkål og rødløk.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 4,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 75,
+              "displayUnit": "ml"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 900,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 150,
+              "displayUnit": "g"
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: kniv, skjærefjøl, en stor bolle, en liten bolle til dressingen og en sleiv.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Stor bolle",
+            "Liten bolle",
+            "Sleiv"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "prep",
+          "text": "Strimle hvitkålen så grovt eller fint du ønsker, og ha den i den store bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 900,
+              "displayUnit": "g",
+              "note": "strimlet"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "prep",
+          "text": "Skjær rødløken i tynne skiver og ha den i den store bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 150,
+              "displayUnit": "g",
+              "note": "tynt skåret"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "combine",
+          "text": "Rør eventuelt eplesidereddiken inn i majonesen i den lille bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 4,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 75,
+              "displayUnit": "ml"
+            }
+          ],
+          "equipment": [
+            "Liten bolle",
+            "Sleiv"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "combine",
+          "text": "Bland kål og løk med dressingen fra den lille bollen i den store bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 2
+            },
+            {
+              "recipeIngredientPosition": 3
+            }
+          ],
+          "equipment": [
+            "Stor bolle",
+            "Sleiv"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-6",
+          "order": 6,
+          "kind": "rest",
+          "text": "La salaten stå i minst 20 minutter, gjerne et par timer, så smakene setter seg.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stor bolle"
+          ],
+          "timer": {
+            "durationSeconds": 1200,
+            "label": "Trekke",
+            "optional": true
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "g-7",
+          "order": 7,
+          "kind": "serve",
+          "text": "Rør om og server kålsalaten.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-eggerore",
@@ -1819,7 +2461,138 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-17T08:49:34.271Z",
-      "updatedAt": "2026-06-17T08:52:43.912Z"
+      "updatedAt": "2026-06-17T08:52:43.912Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: egg, melk, smør, salt og pepper.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 3,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 2,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 2,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 0.25,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 0.125,
+              "displayUnit": "ts"
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: stekepanne, målebeger, visp eller gaffel, slikkepott og måleskjeer.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stekepanne",
+            "Målebeger",
+            "Visp",
+            "Slikkepott",
+            "Måleskjeer"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "combine",
+          "text": "Knekk eggene i målebegeret, tilsett melk og salt, og visp til blandingen er luftig.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 3,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 2,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 0.25,
+              "displayUnit": "ts"
+            }
+          ],
+          "equipment": [
+            "Målebeger",
+            "Visp"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "cook",
+          "text": "Smelt smøret i stekepannen på middels varme.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 2,
+              "displayUnit": "ss"
+            }
+          ],
+          "equipment": [
+            "Stekepanne"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "cook",
+          "text": "Hell eggeblandingen fra målebegeret i pannen og rør mens eggene stivner, til ønsket konsistens.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0
+            }
+          ],
+          "equipment": [
+            "Stekepanne",
+            "Slikkepott"
+          ],
+          "dependsOn": [],
+          "sensoryCue": "til eggene akkurat har stivnet og glansen forsvinner"
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "serve",
+          "text": "Ta pannen av varmen rett før eggene er helt ferdige, anrett på en tallerken og krydre med pepper.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 0.125,
+              "displayUnit": "ts"
+            }
+          ],
+          "equipment": [
+            "Slikkepott"
+          ],
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-guacamole",
@@ -2174,7 +2947,236 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-17T08:24:32.566Z",
-      "updatedAt": "2026-06-17T08:31:05.192Z"
+      "updatedAt": "2026-06-17T08:31:05.192Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: avokado, pico de gallo, lime, jalapeño, hvitløk, olivenolje, salt, pepper og koriander til pynt.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 4,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 2,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 2
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 2,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 1,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 4,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 1.5,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 7,
+              "displayQuantity": 0.5,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 8,
+              "displayQuantity": 1,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 9
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: kniv, skjærefjøl, en stor bolle, en gaffel eller potetstapper, måleskjeer, en liten bolle til chili og hvitløk og en liten skål til krydderet.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Stor bolle",
+            "Potetstapper",
+            "Måleskjeer",
+            "Liten bolle",
+            "Liten krydderskål"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "prep",
+          "text": "Del avokadoene i to, fjern steinene og skrap kjøttet ut i den store bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 4,
+              "displayUnit": "stk"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "prep",
+          "text": "Finhakk hvitløken og begge porsjonene jalapeño, og ha dem i den lille bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 1.5,
+              "displayUnit": "ts",
+              "note": "finhakket"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 2,
+              "displayUnit": "stk",
+              "note": "hakket"
+            },
+            {
+              "recipeIngredientPosition": 8,
+              "displayQuantity": 1,
+              "displayUnit": "stk",
+              "note": "finhakket"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Liten bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "measure",
+          "text": "Mål opp salt og pepper i den lille krydderskålen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 1,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 7,
+              "displayQuantity": 0.5,
+              "displayUnit": "ts"
+            }
+          ],
+          "equipment": [
+            "Måleskjeer",
+            "Liten krydderskål"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "combine",
+          "text": "Press limesaften over avokadoen i den store bollen og rør slik at den dekkes jevnt.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 2
+            }
+          ],
+          "equipment": [
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-6",
+          "order": 6,
+          "kind": "combine",
+          "text": "Tilsett pico de gallo, innholdet i chili- og hvitløksbollen, olivenolje og krydderskålen i den store bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 2,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 4,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 3
+            },
+            {
+              "recipeIngredientPosition": 6
+            },
+            {
+              "recipeIngredientPosition": 8
+            },
+            {
+              "recipeIngredientPosition": 4
+            },
+            {
+              "recipeIngredientPosition": 7
+            }
+          ],
+          "equipment": [
+            "Stor bolle",
+            "Måleskjeer"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-7",
+          "order": 7,
+          "kind": "combine",
+          "text": "Mos blandingen med gaffel eller potetstapper til ønsket konsistens, men la noen større avokadobiter være igjen for tekstur.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Potetstapper",
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-8",
+          "order": 8,
+          "kind": "serve",
+          "text": "Pynt med frisk koriander og server med en gang.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 9
+            }
+          ],
+          "equipment": [
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-krydret-tomatsuppe",
@@ -2550,7 +3552,185 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-17T09:00:00.462Z",
-      "updatedAt": "2026-06-17T09:02:42.160Z"
+      "updatedAt": "2026-06-17T09:02:42.160Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: hermetiske tomater, kremfløte, sukker, hvit pepper, salt, hvitløkspulver og kajennepepper.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 800,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 930,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 1,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 0.5,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 0.25,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 0.25,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 0.125,
+              "displayUnit": "ts"
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: blender eller stavmikser, kjele, sleiv, måleskjeer og en liten krydderskål.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Blender",
+            "Kjele",
+            "Sleiv",
+            "Måleskjeer",
+            "Liten krydderskål"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "measure",
+          "text": "Mål opp sukker, hvit pepper, salt, hvitløkspulver og kajennepepper i den lille krydderskålen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 1,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 0.5,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 0.25,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 0.25,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 0.125,
+              "displayUnit": "ts"
+            }
+          ],
+          "equipment": [
+            "Måleskjeer",
+            "Liten krydderskål"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "combine",
+          "text": "Kjør hermetiske tomater, kremfløte og innholdet i krydderskålen til en jevn puré i blenderen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 800,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 930,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 2
+            },
+            {
+              "recipeIngredientPosition": 3
+            },
+            {
+              "recipeIngredientPosition": 4
+            },
+            {
+              "recipeIngredientPosition": 5
+            },
+            {
+              "recipeIngredientPosition": 6
+            }
+          ],
+          "equipment": [
+            "Blender"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "cook",
+          "text": "Hell suppen over i kjelen og kok den opp på høy varme.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Kjele",
+            "Sleiv"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "cook",
+          "text": "Skru ned varmen og la suppen småkoke under omrøring til den tykner, 20–30 minutter.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Kjele",
+            "Sleiv"
+          ],
+          "timer": {
+            "durationSeconds": 1500,
+            "label": "Småkok suppe",
+            "optional": true
+          },
+          "dependsOn": [],
+          "sensoryCue": "til suppen har tyknet"
+        },
+        {
+          "id": "g-6",
+          "order": 6,
+          "kind": "serve",
+          "text": "Server suppen varm.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Kjele"
+          ],
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-lasagne-etisk-mat",
@@ -3246,7 +4426,534 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-12T19:34:26.178Z",
-      "updatedAt": "2026-06-17T07:21:42.828Z"
+      "updatedAt": "2026-06-17T07:21:42.828Z",
+      "structuredSteps": [
+        {
+          "id": "recipe-lasagne-etisk-mat-step-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt. Tomatsaus: plantebasert middagsdeig, løk, hvitløk, gulrot, hermetiske tomater, tomatpuré, miso, vann, basilikum, salt, pepper og olivenolje. Hvit saus: smør, hvetemel, melk, parmesan, salt, pepper og muskatnøtt. Til montering: lasagneplater og gulost.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0
+            },
+            {
+              "recipeIngredientPosition": 1
+            },
+            {
+              "recipeIngredientPosition": 2
+            },
+            {
+              "recipeIngredientPosition": 3
+            },
+            {
+              "recipeIngredientPosition": 4
+            },
+            {
+              "recipeIngredientPosition": 5
+            },
+            {
+              "recipeIngredientPosition": 6
+            },
+            {
+              "recipeIngredientPosition": 7
+            },
+            {
+              "recipeIngredientPosition": 8
+            },
+            {
+              "recipeIngredientPosition": 9
+            },
+            {
+              "recipeIngredientPosition": 10
+            },
+            {
+              "recipeIngredientPosition": 11
+            },
+            {
+              "recipeIngredientPosition": 12
+            },
+            {
+              "recipeIngredientPosition": 13
+            },
+            {
+              "recipeIngredientPosition": 14
+            },
+            {
+              "recipeIngredientPosition": 15
+            },
+            {
+              "recipeIngredientPosition": 16
+            },
+            {
+              "recipeIngredientPosition": 17
+            },
+            {
+              "recipeIngredientPosition": 18
+            },
+            {
+              "recipeIngredientPosition": 19
+            },
+            {
+              "recipeIngredientPosition": 20
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyret: stor stekepanne til tomatsausen, kjele til hvit saus og en ildfast form til lasagnen. Sett også frem kniv og skjærefjøl, rivjern, måleskjeer, målebeger, sleiv, visp og slikkepott. Til mellomlagring trenger du én bolle til den brunede middagsdeigen, én liten bolle til løk og gulrot, og fire små skåler – én til hvitløk, én til revet parmesan, én til revet muskatnøtt og én til revet gulost.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stor stekepanne",
+            "Kjele",
+            "Ildfast form",
+            "Kniv",
+            "Skjærefjøl",
+            "Rivjern",
+            "Måleskjeer",
+            "Målebeger",
+            "Sleiv",
+            "Visp",
+            "Slikkepott",
+            "Bolle til brunet middagsdeig",
+            "Liten bolle til løk og gulrot",
+            "Liten skål til hvitløk",
+            "Liten skål til revet parmesan",
+            "Liten skål til revet muskatnøtt",
+            "Liten skål til revet gulost"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-2",
+          "order": 2,
+          "kind": "preheat",
+          "text": "Forvarm ovnen til 225 °C på over- og undervarme, slik at den er klar når lasagnen skal stekes.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Ildfast form"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-3",
+          "order": 3,
+          "kind": "prep",
+          "text": "Finhakk løken på skjærefjølen og ha den i den lille bollen til løk og gulrot.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 1,
+              "displayUnit": "stk",
+              "note": "finhakket"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Liten bolle til løk og gulrot"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-4",
+          "order": 4,
+          "kind": "prep",
+          "text": "Riv gulroten og ha den i samme bolle som løken (de surres sammen).",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 1,
+              "displayUnit": "stk",
+              "note": "revet"
+            }
+          ],
+          "equipment": [
+            "Rivjern",
+            "Liten bolle til løk og gulrot"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-5",
+          "order": 5,
+          "kind": "prep",
+          "text": "Finhakk hvitløken og ha den i en egen liten skål – den tilsettes senere enn løken, så den må ligge for seg selv.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 2,
+              "displayUnit": "stk",
+              "note": "finhakket (fedd)"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Liten skål til hvitløk"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-6",
+          "order": 6,
+          "kind": "prep",
+          "text": "Riv parmesan, muskatnøtt og gulost – hver i sin egen lille skål, siden de tilsettes på ulike trinn.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 15,
+              "displayQuantity": 5,
+              "displayUnit": "ss",
+              "note": "revet"
+            },
+            {
+              "recipeIngredientPosition": 18,
+              "displayQuantity": 0.5,
+              "displayUnit": "ts",
+              "note": "revet"
+            },
+            {
+              "recipeIngredientPosition": 20,
+              "note": "revet"
+            }
+          ],
+          "equipment": [
+            "Rivjern",
+            "Liten skål til revet parmesan",
+            "Liten skål til revet muskatnøtt",
+            "Liten skål til revet gulost"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-7",
+          "order": 7,
+          "kind": "cook",
+          "text": "Brun den plantebaserte middagsdeigen i litt olivenolje i den store stekepannen, og ha den deretter over i bollen til brunet middagsdeig.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0
+            },
+            {
+              "recipeIngredientPosition": 11
+            }
+          ],
+          "equipment": [
+            "Stor stekepanne",
+            "Sleiv",
+            "Bolle til brunet middagsdeig"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-8",
+          "order": 8,
+          "kind": "cook",
+          "text": "Surr løken og gulroten fra den lille bollen i litt olivenolje i den samme pannen til de er gylne, omtrent 5 minutter.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 1
+            },
+            {
+              "recipeIngredientPosition": 3
+            },
+            {
+              "recipeIngredientPosition": 11
+            }
+          ],
+          "equipment": [
+            "Stor stekepanne",
+            "Sleiv",
+            "Liten bolle til løk og gulrot"
+          ],
+          "timer": {
+            "durationSeconds": 300,
+            "label": "Surr løk og gulrot",
+            "optional": true
+          },
+          "dependsOn": [],
+          "sensoryCue": "til løken er gyllen og blank"
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-9",
+          "order": 9,
+          "kind": "cook",
+          "text": "Tilsett den finhakkede hvitløken fra den lille skålen og surr ett minutt til.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 2
+            }
+          ],
+          "equipment": [
+            "Stor stekepanne",
+            "Sleiv",
+            "Liten skål til hvitløk"
+          ],
+          "timer": {
+            "durationSeconds": 60,
+            "label": "Surr hvitløk",
+            "optional": true
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-10",
+          "order": 10,
+          "kind": "combine",
+          "text": "Rør inn tomatpuréen og surr ett minutt så den får godt med smak.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 2,
+              "displayUnit": "ss"
+            }
+          ],
+          "equipment": [
+            "Stor stekepanne",
+            "Sleiv",
+            "Måleskjeer"
+          ],
+          "timer": {
+            "durationSeconds": 60,
+            "label": "Surr tomatpuré",
+            "optional": true
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-11",
+          "order": 11,
+          "kind": "combine",
+          "text": "Ha den brunede middagsdeigen tilbake i pannen sammen med hermetiske tomater, miso, vann og basilikum. Mål opp vannet i målebegeret og misoen med måleskje. Smak til med salt og pepper.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 400,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 4,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 7,
+              "displayQuantity": 200,
+              "displayUnit": "ml"
+            },
+            {
+              "recipeIngredientPosition": 8
+            },
+            {
+              "recipeIngredientPosition": 9
+            },
+            {
+              "recipeIngredientPosition": 10,
+              "displayQuantity": 0.5,
+              "displayUnit": "ts"
+            }
+          ],
+          "equipment": [
+            "Stor stekepanne",
+            "Sleiv",
+            "Målebeger",
+            "Måleskjeer",
+            "Bolle til brunet middagsdeig"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-12",
+          "order": 12,
+          "kind": "cook",
+          "text": "La tomatsausen småkoke i omtrent 10 minutter til den tykner. Rør innimellom.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stor stekepanne",
+            "Sleiv"
+          ],
+          "timer": {
+            "durationSeconds": 600,
+            "label": "Småkok tomatsaus",
+            "optional": true
+          },
+          "dependsOn": [],
+          "sensoryCue": "til sausen har tyknet"
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-13",
+          "order": 13,
+          "kind": "cook",
+          "text": "Smelt smøret i kjelen og rør inn hvetemelet med vispen til en jevn røre uten at den blir brun.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 12,
+              "displayQuantity": 2,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 13,
+              "displayQuantity": 3,
+              "displayUnit": "ss"
+            }
+          ],
+          "equipment": [
+            "Kjele",
+            "Visp",
+            "Måleskjeer"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-14",
+          "order": 14,
+          "kind": "cook",
+          "text": "Spe med melken litt om gangen under stadig omrøring med vispen, til sausen er helt jevn. Mål opp melken i målebegeret.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 14,
+              "displayQuantity": 600,
+              "displayUnit": "ml"
+            }
+          ],
+          "equipment": [
+            "Kjele",
+            "Visp",
+            "Målebeger"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-15",
+          "order": 15,
+          "kind": "cook",
+          "text": "Kok opp den hvite sausen til den tykner og begynner å boble.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Kjele",
+            "Visp"
+          ],
+          "dependsOn": [],
+          "sensoryCue": "til sausen tykner og bobler"
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-16",
+          "order": 16,
+          "kind": "combine",
+          "text": "Rør inn revet parmesan fra skålen, salt, pepper og revet muskatnøtt i den hvite sausen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 15
+            },
+            {
+              "recipeIngredientPosition": 16,
+              "displayQuantity": 1,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 17,
+              "displayQuantity": 0.5,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 18
+            }
+          ],
+          "equipment": [
+            "Kjele",
+            "Visp",
+            "Liten skål til revet parmesan",
+            "Liten skål til revet muskatnøtt"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-17",
+          "order": 17,
+          "kind": "combine",
+          "text": "Smør et tynt lag hvit saus i bunnen av den ildfaste formen med slikkepotten.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Ildfast form",
+            "Slikkepott",
+            "Kjele"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-18",
+          "order": 18,
+          "kind": "combine",
+          "text": "Legg på lasagneplater, så et lag tomatsaus og et lag hvit saus. Gjenta lagene til formen er full.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 19
+            }
+          ],
+          "equipment": [
+            "Ildfast form",
+            "Stor stekepanne",
+            "Kjele",
+            "Slikkepott"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-19",
+          "order": 19,
+          "kind": "combine",
+          "text": "Avslutt med et lag hvit saus og dryss den revede gulosten fra skålen jevnt over.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 20
+            }
+          ],
+          "equipment": [
+            "Ildfast form",
+            "Slikkepott",
+            "Liten skål til revet gulost"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-20",
+          "order": 20,
+          "kind": "bake",
+          "text": "Stek lasagnen midt i den forvarmede ovnen på over- og undervarme i 25 minutter.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Ildfast form"
+          ],
+          "timer": {
+            "durationSeconds": 1500,
+            "label": "Stek lasagne",
+            "optional": true
+          },
+          "dependsOn": [],
+          "sensoryCue": "til osten er gylden og boblende"
+        },
+        {
+          "id": "recipe-lasagne-etisk-mat-step-21",
+          "order": 21,
+          "kind": "rest",
+          "text": "La lasagnen hvile i 20 minutter før servering, så lagene setter seg.",
+          "ingredientRefs": [],
+          "equipment": [],
+          "timer": {
+            "durationSeconds": 1200,
+            "label": "Hvile før servering",
+            "optional": true
+          },
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-ovnsbakte-poteter",
@@ -3591,7 +5298,186 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-14T09:27:21.770Z",
-      "updatedAt": "2026-06-17T06:21:05.638Z"
+      "updatedAt": "2026-06-17T06:21:05.638Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: poteter, hvitløk, olivenolje, salt og pepper.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 800,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 20,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 30,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 5,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 1,
+              "displayUnit": "g"
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: stekeovn, stekebrett med bakepapir, kniv, skjærefjøl, en stor bolle og en spiseskje.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stekeovn",
+            "Stekebrett",
+            "Bakepapir",
+            "Kniv",
+            "Skjærefjøl",
+            "Stor bolle",
+            "Spiseskje"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "prep",
+          "text": "Sett stekeovnen på 200 °C.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stekeovn"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "prep",
+          "text": "Finhakk hvitløken og ha den i den store bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 20,
+              "displayUnit": "g",
+              "note": "finhakket"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "combine",
+          "text": "Tilsett olivenolje, salt og pepper i bollen og rør sammen til en marinade.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 30,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 5,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 1,
+              "displayUnit": "g"
+            }
+          ],
+          "equipment": [
+            "Stor bolle",
+            "Spiseskje"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "prep",
+          "text": "Skrubb potetene og del dem i båter.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 800,
+              "displayUnit": "g",
+              "note": "i båter"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-6",
+          "order": 6,
+          "kind": "combine",
+          "text": "Vend potetbåtene i marinaden i bollen, og legg dem deretter utover stekebrettet med bakepapir.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0
+            }
+          ],
+          "equipment": [
+            "Stor bolle",
+            "Spiseskje",
+            "Stekebrett",
+            "Bakepapir"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-7",
+          "order": 7,
+          "kind": "cook",
+          "text": "Stek midt i ovnen i cirka 35 minutter til potetene er gylne og møre.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stekeovn",
+            "Stekebrett"
+          ],
+          "timer": {
+            "durationSeconds": 2100,
+            "label": "Stek poteter",
+            "optional": true
+          },
+          "dependsOn": [],
+          "sensoryCue": "til potetene er gylne og møre"
+        },
+        {
+          "id": "g-8",
+          "order": 8,
+          "kind": "serve",
+          "text": "Server potetene varme.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stekebrett"
+          ],
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-ovnsbakte-rotgronnsaker",
@@ -3997,7 +5883,208 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-14T14:09:55.048Z",
-      "updatedAt": "2026-06-17T06:22:19.829Z"
+      "updatedAt": "2026-06-17T06:22:19.829Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: gulrot, pastinakk, kålrot, løk, olivenolje, salt og pepper.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 400,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 300,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 300,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 150,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 30,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 5,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 2,
+              "displayUnit": "g"
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: stekeovn, stekebrett med bakepapir, skrellekniv, kniv, skjærefjøl, en stor bolle og en spiseskje.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stekeovn",
+            "Stekebrett",
+            "Bakepapir",
+            "Skrellekniv",
+            "Kniv",
+            "Skjærefjøl",
+            "Stor bolle",
+            "Spiseskje"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "prep",
+          "text": "Sett stekeovnen på 200 °C.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stekeovn"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "prep",
+          "text": "Skrell gulrot, pastinakk og kålrot, og skjær dem i grove biter.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "note": "i grove biter"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "note": "i grove biter"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "note": "i grove biter"
+            }
+          ],
+          "equipment": [
+            "Skrellekniv",
+            "Kniv",
+            "Skjærefjøl"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "prep",
+          "text": "Skrell løken og del den i båter.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 3,
+              "note": "i båter"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "combine",
+          "text": "Ha grønnsakene i den store bollen og vend dem med olivenolje, salt og pepper.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 30,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 5,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 2,
+              "displayUnit": "g"
+            }
+          ],
+          "equipment": [
+            "Stor bolle",
+            "Spiseskje"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-6",
+          "order": 6,
+          "kind": "combine",
+          "text": "Fordel grønnsakene utover stekebrettet med bakepapir i ett lag.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0
+            },
+            {
+              "recipeIngredientPosition": 1
+            },
+            {
+              "recipeIngredientPosition": 2
+            },
+            {
+              "recipeIngredientPosition": 3
+            }
+          ],
+          "equipment": [
+            "Stekebrett",
+            "Bakepapir"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-7",
+          "order": 7,
+          "kind": "cook",
+          "text": "Stek midt i ovnen i cirka 40 minutter til grønnsakene er møre og gylne.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stekeovn",
+            "Stekebrett"
+          ],
+          "timer": {
+            "durationSeconds": 2400,
+            "label": "Stek rotgrønnsaker",
+            "optional": true
+          },
+          "dependsOn": [],
+          "sensoryCue": "til grønnsakene er møre og gylne"
+        },
+        {
+          "id": "g-8",
+          "order": 8,
+          "kind": "serve",
+          "text": "Server rotgrønnsakene varme.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stekebrett"
+          ],
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-pico-de-gallo",
@@ -4383,7 +6470,252 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-17T08:44:10.628Z",
-      "updatedAt": "2026-06-17T08:47:20.693Z"
+      "updatedAt": "2026-06-17T08:47:20.693Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: tomat, løk, koriander, salt, lime, pepper, jalapeño, hvitløk og chilisaus.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 360,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 80,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 2,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 0.5,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 2,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 1,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 1.5,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 7,
+              "displayQuantity": 1,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 8
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: kniv, skjærefjøl, en stor bolle, en liten bolle til chili og hvitløk, en liten krydderskål og måleskjeer.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Stor bolle",
+            "Liten bolle",
+            "Liten krydderskål",
+            "Måleskjeer"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "prep",
+          "text": "Skyll grønnsakene og korianderen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0
+            },
+            {
+              "recipeIngredientPosition": 1
+            },
+            {
+              "recipeIngredientPosition": 2
+            }
+          ],
+          "equipment": [
+            "Dørslag"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "prep",
+          "text": "Hakk tomat, løk og koriander, og ha dem i den store bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 360,
+              "displayUnit": "g",
+              "note": "hakket"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 80,
+              "displayUnit": "g",
+              "note": "hakket"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 2,
+              "displayUnit": "ss",
+              "note": "hakket"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "prep",
+          "text": "Finhakk jalapeño og hvitløk, og ha dem i den lille bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 1.5,
+              "displayUnit": "ss",
+              "note": "finhakket"
+            },
+            {
+              "recipeIngredientPosition": 7,
+              "displayQuantity": 1,
+              "displayUnit": "stk",
+              "note": "finhakket"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Liten bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "measure",
+          "text": "Mål opp salt og pepper i den lille krydderskålen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 0.5,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 1,
+              "displayUnit": "ts"
+            }
+          ],
+          "equipment": [
+            "Måleskjeer",
+            "Liten krydderskål"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-6",
+          "order": 6,
+          "kind": "combine",
+          "text": "Tilsett innholdet i chili- og hvitløksbollen, krydderskålen og limesaften i den store bollen, og rør godt.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 6
+            },
+            {
+              "recipeIngredientPosition": 7
+            },
+            {
+              "recipeIngredientPosition": 3
+            },
+            {
+              "recipeIngredientPosition": 5
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 2,
+              "displayUnit": "ts"
+            }
+          ],
+          "equipment": [
+            "Stor bolle",
+            "Måleskjeer"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-7",
+          "order": 7,
+          "kind": "combine",
+          "text": "Smak til med chilisaus etter ønske.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 8
+            }
+          ],
+          "equipment": [
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-8",
+          "order": 8,
+          "kind": "rest",
+          "text": "La salsaen stå i cirka 30 minutter så smakene setter seg.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stor bolle"
+          ],
+          "timer": {
+            "durationSeconds": 1800,
+            "label": "Trekke",
+            "optional": true
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "g-9",
+          "order": 9,
+          "kind": "serve",
+          "text": "Rør om og server salsaen.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-potetmos",
@@ -4747,7 +7079,137 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-17T08:53:40.722Z",
-      "updatedAt": "2026-06-17T08:55:05.216Z"
+      "updatedAt": "2026-06-17T08:55:05.216Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: poteter, smør og melk.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 800,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 25,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 26,
+              "displayUnit": "ml"
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: kjele, dørslag, en ren kjele eller bolle til mosen, kniv, skjærefjøl og slikkepott.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Kjele",
+            "Dørslag",
+            "Bolle",
+            "Kniv",
+            "Skjærefjøl",
+            "Slikkepott"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "prep",
+          "text": "Skrell og del potetene i grove biter.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 800,
+              "displayUnit": "g",
+              "note": "i grove biter"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "cook",
+          "text": "Kok potetene møre i kjelen, og hell deretter av kokevannet i dørslaget.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0
+            }
+          ],
+          "equipment": [
+            "Kjele",
+            "Dørslag"
+          ],
+          "timer": {
+            "durationSeconds": 1200,
+            "label": "Kok poteter",
+            "optional": true
+          },
+          "dependsOn": [],
+          "sensoryCue": "til potetene er møre"
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "prep",
+          "text": "Press de varme potetene gjennom dørslaget ned i en ren kjele eller bolle.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Dørslag",
+            "Bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "combine",
+          "text": "Rør inn smør og melk til en jevn mos; ikke gjør den for bløt.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 25,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 26,
+              "displayUnit": "ml"
+            }
+          ],
+          "equipment": [
+            "Bolle",
+            "Slikkepott"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-6",
+          "order": 6,
+          "kind": "serve",
+          "text": "Server potetmosen varm.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Bolle"
+          ],
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-rod-linsegryte",
@@ -5112,7 +7574,219 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-13T19:37:33.525Z",
-      "updatedAt": "2026-06-17T06:21:46.330Z"
+      "updatedAt": "2026-06-17T06:21:46.330Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: røde linser, gulrot, løk, rapsolje og salt.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 250,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 250,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 75,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 20,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 4,
+              "displayUnit": "g"
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: gryte, kniv og skjærefjøl, rivjern, dørslag, sleiv og målebeger. Sett også frem to små skåler – én til hakket løk og én til revet gulrot (de tilsettes på ulike trinn).",
+          "ingredientRefs": [],
+          "equipment": [
+            "Gryte",
+            "Kniv",
+            "Skjærefjøl",
+            "Rivjern",
+            "Dørslag",
+            "Sleiv",
+            "Målebeger",
+            "Liten skål til løk",
+            "Liten skål til revet gulrot"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "prep",
+          "text": "Finhakk løken på skjærefjølen og ha den i den lille skålen til løk.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 75,
+              "displayUnit": "g",
+              "note": "finhakket"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Liten skål til løk"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "prep",
+          "text": "Skrell og riv gulroten, og ha den i den lille skålen til revet gulrot.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 250,
+              "displayUnit": "g",
+              "note": "revet"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Rivjern",
+            "Liten skål til revet gulrot"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "prep",
+          "text": "Skyll de røde linsene godt i dørslaget.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 250,
+              "displayUnit": "g"
+            }
+          ],
+          "equipment": [
+            "Dørslag"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "cook",
+          "text": "Varm rapsoljen i gryta og surr løken fra den lille skålen til den er blank.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 20,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 2
+            }
+          ],
+          "equipment": [
+            "Gryte",
+            "Sleiv",
+            "Liten skål til løk"
+          ],
+          "dependsOn": [],
+          "sensoryCue": "til løken er blank"
+        },
+        {
+          "id": "g-6",
+          "order": 6,
+          "kind": "cook",
+          "text": "Tilsett den revne gulroten og surr et par minutter.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 1
+            }
+          ],
+          "equipment": [
+            "Gryte",
+            "Sleiv",
+            "Liten skål til revet gulrot"
+          ],
+          "timer": {
+            "durationSeconds": 120,
+            "label": "Surr gulrot",
+            "optional": true
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "g-7",
+          "order": 7,
+          "kind": "combine",
+          "text": "Ha de skylte linsene i gryta og mål opp 5 dl vann i målebegeret og hell det i.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0
+            }
+          ],
+          "equipment": [
+            "Gryte",
+            "Dørslag",
+            "Målebeger",
+            "Sleiv"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-8",
+          "order": 8,
+          "kind": "cook",
+          "text": "Kok opp og la gryta småkoke i cirka 20 minutter til linsene er møre.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Gryte",
+            "Sleiv"
+          ],
+          "timer": {
+            "durationSeconds": 1200,
+            "label": "Småkok linsegryta",
+            "optional": true
+          },
+          "dependsOn": [],
+          "sensoryCue": "til linsene er møre"
+        },
+        {
+          "id": "g-9",
+          "order": 9,
+          "kind": "serve",
+          "text": "Smak til med salt og server.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 4,
+              "displayUnit": "g"
+            }
+          ],
+          "equipment": [
+            "Gryte",
+            "Sleiv"
+          ],
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-salsa",
@@ -5441,7 +8115,166 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-17T09:11:51.961Z",
-      "updatedAt": "2026-06-17T09:18:54.238Z"
+      "updatedAt": "2026-06-17T09:18:54.238Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: hermetiske tomater, koriander, serranochili, løk, salt og eventuelt pepper.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 400,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 3,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 75,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 1,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 5
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: blender eller foodprosessor, kniv, skjærefjøl og måleskje.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Blender",
+            "Kniv",
+            "Skjærefjøl",
+            "Måleskjeer"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "prep",
+          "text": "Finhakk løken og ha den i blenderen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 75,
+              "displayUnit": "g",
+              "note": "finhakket"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Blender"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "prep",
+          "text": "Skyll og hakk korianderen, fjern bare nederste del av stilken, og ha den i blenderen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 1,
+              "note": "hakket"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Blender"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "prep",
+          "text": "Skyll og hakk chilien og ha den i blenderen. Vask hendene godt etterpå.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 3,
+              "displayUnit": "stk",
+              "note": "hakket"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl",
+            "Blender"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "combine",
+          "text": "Tilsett de hermetiske tomatene og saltet i blenderen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 400,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 1,
+              "displayUnit": "ts"
+            }
+          ],
+          "equipment": [
+            "Blender",
+            "Måleskjeer"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-6",
+          "order": 6,
+          "kind": "combine",
+          "text": "Kjør forsiktig så ingrediensene blandes, men ikke helt glatt, og smak eventuelt til med pepper.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 5
+            }
+          ],
+          "equipment": [
+            "Blender"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-7",
+          "order": 7,
+          "kind": "serve",
+          "text": "Server salsaen kald.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Blender"
+          ],
+          "dependsOn": []
+        }
+      ]
     },
     {
       "id": "recipe-tabbouleh",
@@ -5864,7 +8697,237 @@
       "status": "published",
       "isExampleData": false,
       "createdAt": "2026-06-17T09:11:54.528Z",
-      "updatedAt": "2026-06-17T09:18:58.120Z"
+      "updatedAt": "2026-06-17T09:18:58.120Z",
+      "structuredSteps": [
+        {
+          "id": "g-0",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alt: bulgur, olivenolje, sitronsaft, salt, pepper, persille, paprika, oliven, muskatnøtt og tomater.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 140,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 120,
+              "displayUnit": "ml"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 120,
+              "displayUnit": "ml"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 1,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 4
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 50,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 75,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 7,
+              "displayQuantity": 75,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 8
+            },
+            {
+              "recipeIngredientPosition": 9
+            },
+            {
+              "recipeIngredientPosition": 10,
+              "displayQuantity": 3,
+              "displayUnit": "stk"
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "g-1",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: stor bolle, vannkoker eller kjele, dørslag, kniv, skjærefjøl, målebeger og måleskjeer.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stor bolle",
+            "Vannkoker",
+            "Dørslag",
+            "Kniv",
+            "Skjærefjøl",
+            "Målebeger",
+            "Måleskjeer"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-2",
+          "order": 2,
+          "kind": "prep",
+          "text": "Dekk bulguren med kokende vann i den store bollen og la den stå i 5 minutter, hell deretter av vannet i dørslaget.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 140,
+              "displayUnit": "g"
+            }
+          ],
+          "equipment": [
+            "Stor bolle",
+            "Vannkoker",
+            "Dørslag"
+          ],
+          "timer": {
+            "durationSeconds": 300,
+            "label": "Bløtlegg bulgur",
+            "optional": true
+          },
+          "dependsOn": []
+        },
+        {
+          "id": "g-3",
+          "order": 3,
+          "kind": "combine",
+          "text": "Rør sitronsaft, olivenolje, salt og pepper inn i bulguren, og sett bollen kaldt mens grønnsakene hakkes.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 120,
+              "displayUnit": "ml"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 120,
+              "displayUnit": "ml"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 1,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 4
+            }
+          ],
+          "equipment": [
+            "Stor bolle",
+            "Målebeger",
+            "Måleskjeer"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-4",
+          "order": 4,
+          "kind": "prep",
+          "text": "Kjern ut og finhakk paprikaene, og finhakk persillen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 75,
+              "displayUnit": "g",
+              "note": "finhakket"
+            },
+            {
+              "recipeIngredientPosition": 7,
+              "displayQuantity": 75,
+              "displayUnit": "g",
+              "note": "finhakket"
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 50,
+              "displayUnit": "g",
+              "note": "finhakket"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-5",
+          "order": 5,
+          "kind": "prep",
+          "text": "Skåld og skrell tomatene, fjern frøene og hakk dem fint.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 10,
+              "displayQuantity": 3,
+              "displayUnit": "stk",
+              "note": "uten frø, finhakket"
+            }
+          ],
+          "equipment": [
+            "Kniv",
+            "Skjærefjøl"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-6",
+          "order": 6,
+          "kind": "combine",
+          "text": "Bland alle grønnsakene sammen med oliven og muskatnøtt inn i bulguren.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 5
+            },
+            {
+              "recipeIngredientPosition": 6
+            },
+            {
+              "recipeIngredientPosition": 7
+            },
+            {
+              "recipeIngredientPosition": 10
+            },
+            {
+              "recipeIngredientPosition": 8
+            },
+            {
+              "recipeIngredientPosition": 9
+            }
+          ],
+          "equipment": [
+            "Stor bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "g-7",
+          "order": 7,
+          "kind": "rest",
+          "text": "Sett salaten kaldt i minst 4 timer før servering.",
+          "ingredientRefs": [],
+          "equipment": [
+            "Stor bolle"
+          ],
+          "timer": {
+            "durationSeconds": 14400,
+            "label": "Kjøl tabbouleh",
+            "optional": true
+          },
+          "dependsOn": []
+        }
+      ]
     }
   ],
   "ingredientDrafts": [
