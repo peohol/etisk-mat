@@ -44,7 +44,8 @@ describe("oppskrift: næringsinnhold per 100 g + % av anbefalt inntak", () => {
     // En porsjon dekker en del av, men ikke et helt døgns energi (sanity-bånd).
     expect(pct!.percent).toBeGreaterThan(0);
     expect(pct!.percent).toBeLessThan(100);
-    expect(formatReferencePercent(pct!.percent)).toMatch(/^\d+ %$/);
+    // To gjeldende siffer + norsk desimalkomma (ADR 0102-oppfølging): heltall eller «X,Y %».
+    expect(formatReferencePercent(pct!.percent)).toMatch(/^\d+(,\d+)? %$/);
   });
 
   it("mangler referanseverdi → ingen prosent (men absoluttverdien vises fortsatt)", () => {

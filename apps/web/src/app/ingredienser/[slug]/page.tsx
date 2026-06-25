@@ -14,6 +14,7 @@ import type { SourceLike } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
 import { ingredientPriceView } from "@/data/ingredient-price";
 import { formatNok, priceEstimateLabel } from "@/lib/format-price";
+import { roundToSignificantDigits } from "@/lib/format-quantity";
 import { publishedIngredientBySlug } from "@/data/published-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { massFactProvenanceFor } from "@/data/ingredient-mass-provenance";
@@ -33,6 +34,12 @@ export const dynamic = "force-dynamic";
 // Kildemerker (skjold + navn) som lenker til kildekortet på /kilder.
 const MATVARETABELLEN_TAG: SourceLike = { id: "src-matvaretabellen", title: "Matvaretabellen", approvalStatus: "approved" };
 const KASSALAPP_TAG: SourceLike = { id: "src-kassalapp", title: "Kassalapp", approvalStatus: "approved" };
+// Kilde for «% av anbefalt daglig inntak» (referanseverdiene). Lenker til kildekortet på /kilder.
+const HELSEDIR_REFERANSEVERDIER_TAG: SourceLike = {
+  id: "src-helsedir-referanseverdier",
+  title: "Helsedirektoratet",
+  approvalStatus: "approved",
+};
 
 const UNIT_LABELS_NB: Record<string, string> = {
   kcal: "Energi (kcal)",
@@ -63,11 +70,13 @@ const UNIT_LABELS_NB: Record<string, string> = {
 };
 
 function formatValue(unit: string, value: number): string {
-  if (unit === "kcal" || unit === "kJ") return `${Math.round(value)} ${unit}`;
-  // Mikronæring oppgis i mg/µg (ofte små verdier); makroer i gram.
-  if (unit.startsWith("mg_")) return `${Number(value.toFixed(2)).toLocaleString("nb-NO")} mg`;
-  if (unit.startsWith("µg_")) return `${Number(value.toFixed(1)).toLocaleString("nb-NO")} µg`;
-  return `${Number(value.toFixed(1)).toLocaleString("nb-NO")} g`;
+  // 2 gjeldende siffer + norsk desimalkomma (samme avrunding som ingredienslisten). F.eks. 4,2 / 35 / 1100.
+  const number = String(roundToSignificantDigits(value)).replace(".", ",");
+  if (unit === "kcal" || unit === "kJ") return `${number} ${unit}`;
+  // Mikronæring oppgis i mg/µg; makroer i gram. Avrundingen er den samme for alle.
+  if (unit.startsWith("mg_")) return `${number} mg`;
+  if (unit.startsWith("µg_")) return `${number} µg`;
+  return `${number} g`;
 }
 
 function fmtQty(value: number): string {
@@ -123,35 +132,32 @@ function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }
   }
   // «% av anbefalt daglig inntak» ved siden av den absolutte per-100-g-verdien. I v1 brukes kategorien
   // «Generell (18–70 år)»; systemet er klart for flere kategorier (ADR 0102).
-  const referenceCategory = DEFAULT_REFERENCE_CATEGORY;
   const percentFor = (item: NutritionEvidenceDetail) =>
-    percentOfReferenceIntake(item.valueUnit as EvidenceValueUnit, item.value, referenceCategory);
-  const showsPercent = evidence.some((item) => percentFor(item) !== null);
+    percentOfReferenceIntake(item.valueUnit as EvidenceValueUnit, item.value, DEFAULT_REFERENCE_CATEGORY);
   return (
-    <div>
-      <div className="em-nutri">
-        {evidence.map((item) => {
-          const pct = percentFor(item);
-          return (
-            <div className="em-nutri__row" key={item.valueUnit}>
-              <span>{UNIT_LABELS_NB[item.valueUnit] ?? item.valueUnit}</span>
-              <span className="em-nutri__v">
-                <b className="em-mono">{formatValue(item.valueUnit, item.value)}</b>
-                {pct ? (
-                  <span className="em-faint em-nutri__pct em-mono">{formatReferencePercent(pct.percent)}</span>
-                ) : null}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-      {showsPercent ? (
-        <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
-          % av anbefalt daglig inntak for {referenceCategory.label}. Kilde: Helsedirektoratet/NNR 2023
-          (sukker: EU-referanseinntak).
-        </p>
-      ) : null}
+    <div className="em-nutri">
+      {evidence.map((item) => {
+        const pct = percentFor(item);
+        return (
+          <div className="em-nutri__row" key={item.valueUnit}>
+            <span>{UNIT_LABELS_NB[item.valueUnit] ?? item.valueUnit}</span>
+            <span className="em-nutri__v">
+              <b className="em-mono">{formatValue(item.valueUnit, item.value)}</b>
+              {pct ? (
+                <span className="em-faint em-nutri__pct em-mono">{formatReferencePercent(pct.percent)}</span>
+              ) : null}
+            </span>
+          </div>
+        );
+      })}
     </div>
+  );
+}
+
+/** Vises «% av anbefalt daglig inntak» for minst ett av næringsbevisene? (Styrer undertittel + kilde.) */
+function hasReferencePercent(evidence: NutritionEvidenceDetail[]): boolean {
+  return evidence.some(
+    (item) => percentOfReferenceIntake(item.valueUnit as EvidenceValueUnit, item.value, DEFAULT_REFERENCE_CATEGORY) !== null,
   );
 }
 
@@ -231,6 +237,8 @@ export default async function IngredientDetailPage({
   // Næring + helseskår: fra Matvaretabellen-korpuset for katalog-ingredienser, ellers fra databasen.
   const corpus = published ? publishedIngredientNutrition(published) : null;
   const evidence = corpus ? corpus.evidence : live.status === "ok" ? live.detail.evidence : [];
+  // Vises «% av anbefalt daglig inntak» i det hele tatt? (Styrer undertittel + Helsedir-kilden.)
+  const showsNutritionPercent = hasReferencePercent(evidence);
   const healthScore = corpus ? corpus.healthScore : live.status === "ok" ? live.detail.healthScore : null;
   const conversions = conversionsFor(ingredient);
   // Kildestatus for masse-faktatall (tetthet/standardvekt) til «Volum og vekt»-kortet.
@@ -297,10 +305,16 @@ export default async function IngredientDetailPage({
       <div className="emd-detail">
         <div className="emd-detail__main">
           <Section title="Næringsinnhold per 100 g">
+            {showsNutritionPercent ? (
+              <p className="em-faint" style={{ fontSize: 12.5, margin: "2px 0 12px", lineHeight: 1.4 }}>
+                (absolutt mengde og % av anbefalt daglig inntak)
+              </p>
+            ) : null}
             <NutritionEvidence evidence={evidence} />
             {evidence.length > 0 ? (
-              <div style={{ marginTop: 10 }}>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
                 <SourceTag source={MATVARETABELLEN_TAG} />
+                {showsNutritionPercent ? <SourceTag source={HELSEDIR_REFERANSEVERDIER_TAG} /> : null}
               </div>
             ) : null}
           </Section>

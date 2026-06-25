@@ -223,6 +223,21 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(assessment?.whyNotApproved).toBeUndefined();
   });
 
+  it("Helsedirektoratets referanseverdier er approved + full for nutrition (% av anbefalt daglig inntak, ADR 0102)", () => {
+    const ref = rec("src-helsedir-referanseverdier");
+    expect(ref.approvalStatus).toBe("approved");
+    expect(ref.allowedUse).toBe("full");
+    expect(ref.allowedForDimensions).toEqual(["nutrition"]);
+    expect(ref.license).toBeDefined();
+    expect(isApprovedForFullUse(ref)).toBe(true);
+    // approved → står på den eksplisitte, menneskelig besluttede listen.
+    expect([...APPROVED_REAL_SOURCE_IDS]).toContain("src-helsedir-referanseverdier");
+    // Publiserbar for nutrition (referanseverdier vises i næringspanelet), men ikke for feil dimensjon.
+    expect(publishable("src-helsedir-referanseverdier", "nutrition")).toBe(true);
+    expect(publishable("src-helsedir-referanseverdier", "scoring_methodology")).toBe(false);
+    expect(sourceAssessments.find((a) => a.sourceRecordId === "src-helsedir-referanseverdier")?.whyNotApproved).toBeUndefined();
+  });
+
   it("SSB er approved + full for price (og ikke for andre dimensjoner)", () => {
     const ssb = rec("src-ssb");
     expect(ssb.approvalStatus).toBe("approved");
