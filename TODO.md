@@ -333,6 +333,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       første live henting; (c) ingrediens→produkt-mapping i skala + committet prisliste; (d) vis «≈ X
       kr per porsjon» på oppskriftssidene med Kassalapp-attribusjon; (e) ev. SSB-indeks for å holde
       cachede priser ferske. Kommersiell lansering krever betalt Kassalapp-tilgang + ny allowedUse-vurdering.
+  - [x] **Kassalapp LIVE + kuratert mapping (ADR 0078-oppfølging):** repo-eier la `kassal.app` i
+        egress-allowlist + satte `KASSALAPP_API_TOKEN`; innhentingen er kjørt LIVE. Kuratert ingrediens→
+        produkt-mapping (`ingredientMap.ts`) for 29 ingredienser + committet snapshot
+        (`fixtures/kassalapp-price-selection.json`); oppskriftssidene viser «≈ X kr per porsjon», ingrediens-
+        sidene kr/kg + «typisk X–Y» med Kassalapp-attribusjon. Punktene (a)–(d) er dermed dekket. **Lærdom:**
+        tekstsøk rangerer pakkede varer øverst, så LØSE råvarer (frukt/grønt) MÅ EAN-/PLU-pinnes – et naivt
+        «banan»-søk ga en smoothie (~4× for høyt); pinnet PLU-banan gir ~30 kr/kg. GJENSTÅR: (e) SSB-indeks
+        for ferskhet + kvartalsvis re-kjøring av batch-runneren.
 - [x] **Fagagent-/bevisinnsamlingssteget (ADR 0052 steg 9 / ADR 0057):** `canonicalized →
       evidence_gathered`. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
       beleggingen er DETERMINISTISK (ingen KI – sterkere garanti, ADR 0052 steg 10):
