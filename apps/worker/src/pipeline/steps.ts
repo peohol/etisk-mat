@@ -8,6 +8,7 @@ import {
   Slug,
   canTransitionCandidate,
   crossCheckIngredientQuantities,
+  detectEquipmentReviewIssues,
   detectRecipeShapeReviewIssues,
   evaluatePublication,
   normalizeSourceUrlKey,
@@ -1253,11 +1254,11 @@ export async function runReviewStep(
   // Deterministiske review-issues (ADR 0102/0103): formbaserte problemer på ingredienslinjene
   // (valgfri ingrediens, uspesifisert mengde, mengde i fritekstnotat) som skal stoppe publisering og
   // rutes til admin-review. Persisteres som pipeline-OUTPUT (fil-artefakt) og mates inn i gaten.
-  const reviewIssues = detectRecipeShapeReviewIssues(
-    candidate.id,
-    recipe.ingredients,
-    nowOf(stores)().toISOString(),
-  );
+  const detectedAt = nowOf(stores)().toISOString();
+  const reviewIssues = [
+    ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
+    ...detectEquipmentReviewIssues(candidate.id, recipe.equipment, recipe.steps, detectedAt),
+  ];
   if (stores.reviewIssues) {
     await stores.reviewIssues.save(candidate.id, reviewIssues);
   }

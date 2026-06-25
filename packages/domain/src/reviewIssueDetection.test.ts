@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { RecipeIngredient } from "./recipe";
 import { ReviewIssue } from "./reviewIssue";
 import {
+  detectEquipmentReviewIssues,
   detectRecipeShapeReviewIssues,
   noteContainsQuantity,
   reviewIssueGateLabel,
@@ -93,6 +94,28 @@ describe("detectRecipeShapeReviewIssues", () => {
         TS,
       ),
     ).toEqual([]);
+  });
+});
+
+describe("detectEquipmentReviewIssues", () => {
+  it("flagger utstyr som ikke nevnes i stegene, men ikke det som brukes", () => {
+    const issues = detectEquipmentReviewIssues(
+      "cand-1",
+      ["Kjele", "Stor bolle", "Stekepanne"],
+      ["Kok pastaen i kjelen.", "Visp sausen i bollen."],
+      TS,
+    );
+    // Kjele → «kjelen», Stor bolle → «bollen» (hovednavn); Stekepanne nevnes ikke.
+    expect(issues.map((i) => i.equipmentName)).toEqual(["Stekepanne"]);
+    const [issue] = issues;
+    expect(issue?.kind).toBe("unused_equipment");
+    expect(issue?.severity).toBe("warning");
+    expect(issue?.subjectType).toBe("equipment");
+    expect(issue?.id).toBe("issue-cand-1-unused_equipment-stekepanne");
+  });
+
+  it("tom utstyrsliste gir ingen issues", () => {
+    expect(detectEquipmentReviewIssues("cand-1", [], ["Kok alt."], TS)).toEqual([]);
   });
 });
 

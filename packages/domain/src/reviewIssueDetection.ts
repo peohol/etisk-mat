@@ -134,3 +134,47 @@ export function detectRecipeShapeReviewIssues(
   });
   return issues;
 }
+
+/** Heuristikk: nevnes utstyret i fremgangsmåten? Matcher hele navnet eller hovednavnet (siste ord). */
+function equipmentMentioned(equipmentName: string, foldedStepsText: string): boolean {
+  const folded = foldDiacritics(equipmentName.toLowerCase()).trim();
+  if (folded.length === 0) return true; // tomt navn – ikke flagg
+  if (foldedStepsText.includes(folded)) return true;
+  const words = folded.split(/[^a-z0-9]+/).filter((word) => word.length >= 3);
+  const headNoun = words[words.length - 1];
+  // Substring (ikke ordgrense): «bolle» skal matche «bollen», «kjele» skal matche «kjelen».
+  return headNoun !== undefined && foldedStepsText.includes(headNoun);
+}
+
+/**
+ * Utstyr/beholdere som er oppført men IKKE nevnes i fremgangsmåten (ADR 0102, problem 2). `warning` –
+ * holder ikke publisering alene, men løftes for admin (fjern fra lista eller beskriv bruken i et steg).
+ * Ren funksjon; heuristikken er bevisst lempelig (matcher hovednavnet) for å unngå falske «ubrukt».
+ */
+export function detectEquipmentReviewIssues(
+  candidateId: string,
+  equipment: readonly string[],
+  steps: readonly string[],
+  detectedAt: string,
+): ReviewIssue[] {
+  const foldedStepsText = foldDiacritics(steps.join(" \n ").toLowerCase());
+  const issues: ReviewIssue[] = [];
+  for (const equipmentName of equipment) {
+    if (equipmentMentioned(equipmentName, foldedStepsText)) continue;
+    issues.push(
+      ReviewIssue.parse({
+        id: deriveReviewIssueId({ kind: "unused_equipment", candidateId, equipmentName }),
+        kind: "unused_equipment",
+        severity: "warning",
+        subjectType: "equipment",
+        candidateId,
+        equipmentName,
+        explanation:
+          `Utstyret «${equipmentName}» er oppført, men nevnes ikke i fremgangsmåten. ` +
+          "Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+        detectedAt,
+      }),
+    );
+  }
+  return issues;
+}
