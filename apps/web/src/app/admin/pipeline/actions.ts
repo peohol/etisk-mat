@@ -3,10 +3,12 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { RecipeReviewDecisionType } from "@etisk-mat/domain";
+import { RecipeReviewDecisionType, ReviewResolutionAction } from "@etisk-mat/domain";
 import { buildRecipeReviewDecision, isCandidateAwaitingReview } from "@/data/recipe-review";
+import { buildReviewResolution } from "@/data/review-issue";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
+import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 
 /** Felles avslutning: revalidér køen + detaljsiden og hopp tilbake til kandidaten med status-flagg. */
 function finish(candidateId: string, status: string): never {
@@ -49,6 +51,72 @@ export async function decideRecipe(formData: FormData): Promise<void> {
     await repo.upsert(built);
   } catch {
     outcome = "error";
+  }
+  finish(candidateId, outcome);
+}
+
+/**
+ * Avgi (eller erstatt) admins resolusjon for ÉN review-issue (ADR 0102/0103). `issueId` + `action`
+ * kommer fra skjemaet; for `set_quantity` bygges `structuredPayload` fra mengdefeltene. Skrives til
+ * Supabase via service_role; apply-CLI-et («apply-review-issues») effektuerer den på fil-køen senere.
+ * Én resolusjon per issue – en ny erstatter den forrige (upsert på issue_id).
+ */
+export async function resolveIssue(formData: FormData): Promise<void> {
+  await assertAdminAction();
+  const candidateId = String(formData.get("candidateId") ?? "").trim();
+  const issueId = String(formData.get("issueId") ?? "").trim();
+  const action = ReviewResolutionAction.safeParse(String(formData.get("action") ?? ""));
+  if (!candidateId || !issueId || !action.success) finish(candidateId, "issue_error");
+
+  const freeText = String(formData.get("freeText") ?? "");
+  const notes = String(formData.get("notes") ?? "");
+
+  let structuredPayload: Record<string, unknown> | undefined;
+  if (action.data === "set_quantity") {
+    const displayQuantity = Number(formData.get("displayQuantity"));
+    const displayUnit = String(formData.get("displayUnit") ?? "").trim();
+    if (!Number.isFinite(displayQuantity) || displayQuantity <= 0 || !displayUnit) {
+      finish(candidateId, "issue_error");
+    }
+    const note = String(formData.get("note") ?? "").trim();
+    structuredPayload = { displayQuantity, displayUnit, ...(note ? { note } : {}) };
+  }
+
+  const repo = getReviewResolutionRepository();
+  if (!repo) finish(candidateId, "nostore");
+
+  let outcome = "issue_ok";
+  try {
+    const built = buildReviewResolution(
+      {
+        issueId,
+        action: action.data,
+        freeText,
+        ...(structuredPayload ? { structuredPayload } : {}),
+        notes,
+      },
+      { id: randomUUID(), now: new Date().toISOString() },
+    );
+    await repo.upsert(built);
+  } catch {
+    outcome = "issue_error";
+  }
+  finish(candidateId, outcome);
+}
+
+/** Angre en issue-resolusjon: sletter Supabase-raden for issuet (issuet er igjen åpent/uavklart). */
+export async function undoIssueResolution(formData: FormData): Promise<void> {
+  await assertAdminAction();
+  const candidateId = String(formData.get("candidateId") ?? "").trim();
+  const issueId = String(formData.get("issueId") ?? "").trim();
+  const repo = getReviewResolutionRepository();
+  if (!candidateId || !issueId || !repo) finish(candidateId, "issue_error");
+
+  let outcome = "issue_undone";
+  try {
+    await repo.deleteByIssue(issueId);
+  } catch {
+    outcome = "issue_error";
   }
   finish(candidateId, outcome);
 }
