@@ -35,6 +35,25 @@ describe("Recipe-skjema", () => {
     expect(parsed.tags).toEqual([]);
   });
 
+  it("godtar valgfrie strukturerte steg (ADR 0026/0104) og fyller stegenes defaults", () => {
+    const parsed = Recipe.parse({
+      ...validRecipe,
+      structuredSteps: [
+        { id: "step-1", order: 0, kind: "prep", text: "Hakk løken." },
+        { id: "step-2", order: 1, kind: "cook", text: "Stek løken.", equipment: ["Stekepanne"] },
+      ],
+    });
+    expect(parsed.structuredSteps).toHaveLength(2);
+    expect(parsed.structuredSteps?.[0]?.kind).toBe("prep");
+    // RecipeStep-defaults skal fylles inn.
+    expect(parsed.structuredSteps?.[0]?.ingredientRefs).toEqual([]);
+    expect(parsed.structuredSteps?.[1]?.equipment).toEqual(["Stekepanne"]);
+  });
+
+  it("er gyldig uten strukturerte steg (bakoverkompatibelt)", () => {
+    expect(Recipe.parse(validRecipe).structuredSteps).toBeUndefined();
+  });
+
   it("avviser oppskrift uten kilde (provenance er påkrevd)", () => {
     const withoutSource: Record<string, unknown> = { ...validRecipe };
     delete withoutSource.source;
