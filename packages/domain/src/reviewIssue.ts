@@ -34,6 +34,7 @@ export const ReviewIssueKind = z.enum([
   "missing_welfare", // dyrevelferdsdata mangler der velferd er relevant
   "missing_price", // prisdata mangler for ingrediensen
   "unused_equipment", // utstyr/beholder i utstyrslista brukes ikke i stegene
+  "unused_ingredient", // ingrediens er oppført, men brukes ikke i noe tilberedningssteg
   "prep_cook_inconsistency", // steg er feilplassert mellom Forberedelser og Tilbereding
   "missing_kcal_scaling", // energidata finnes, men kcal-skalering er utilgjengelig
 ]);

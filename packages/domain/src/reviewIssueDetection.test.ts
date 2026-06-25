@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { RecipeIngredient } from "./recipe";
+import type { RecipeStep } from "./recipeStep";
 import { ReviewIssue } from "./reviewIssue";
 import {
   detectEquipmentReviewIssues,
   detectRecipeShapeReviewIssues,
+  detectUnusedIngredientReviewIssues,
   noteContainsQuantity,
   reviewIssueGateLabel,
 } from "./reviewIssueDetection";
@@ -12,6 +14,32 @@ const TS = "2026-06-25T00:00:00.000Z";
 
 function line(partial: Partial<RecipeIngredient> & { ingredientId: string }): RecipeIngredient {
   return { optional: false, ...partial } as RecipeIngredient;
+}
+
+/** Kortform: et handlingssteg (`cook`) som refererer de gitte ingredienslinje-posisjonene. */
+function cookStep(id: string, order: number, positions: number[]): RecipeStep {
+  return {
+    id,
+    order,
+    kind: "cook",
+    text: "Stek.",
+    ingredientRefs: positions.map((recipeIngredientPosition) => ({ recipeIngredientPosition })),
+    equipment: [],
+    dependsOn: [],
+  };
+}
+
+/** «Finn fram»-steget som lister ALLE ingrediensene (skal ikke telle som faktisk bruk). */
+function gatherStep(positions: number[]): RecipeStep {
+  return {
+    id: "g-0",
+    order: 0,
+    kind: "gather_ingredients",
+    text: "Finn fram.",
+    ingredientRefs: positions.map((recipeIngredientPosition) => ({ recipeIngredientPosition })),
+    equipment: [],
+    dependsOn: [],
+  };
 }
 
 describe("noteContainsQuantity", () => {
@@ -116,6 +144,49 @@ describe("detectEquipmentReviewIssues", () => {
 
   it("tom utstyrsliste gir ingen issues", () => {
     expect(detectEquipmentReviewIssues("cand-1", [], ["Kok alt."], TS)).toEqual([]);
+  });
+});
+
+describe("detectUnusedIngredientReviewIssues", () => {
+  const lines = [
+    line({ ingredientId: "ing-lok" }),
+    line({ ingredientId: "ing-gulrot" }),
+    line({ ingredientId: "ing-salt" }),
+  ];
+
+  it("flagger ingen issues når alle linjene brukes i et handlingssteg", () => {
+    const steps = [gatherStep([0, 1, 2]), cookStep("s-1", 1, [0, 1, 2])];
+    expect(detectUnusedIngredientReviewIssues("cand-1", lines, steps, TS)).toEqual([]);
+  });
+
+  it("flagger en linje som bare ligger i «finn fram», men aldri i et handlingssteg", () => {
+    // Gulrot (posisjon 1) refereres kun av gather-steget – aldri brukt i tilberedningen.
+    const steps = [gatherStep([0, 1, 2]), cookStep("s-1", 1, [0, 2])];
+    const issues = detectUnusedIngredientReviewIssues("cand-1", lines, steps, TS);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.kind).toBe("unused_ingredient");
+    expect(issues[0]?.severity).toBe("warning");
+    expect(issues[0]?.linePosition).toBe(1);
+    expect(issues[0]?.ingredientId).toBe("ing-gulrot");
+  });
+
+  it("hopper over pynt (isGarnish)", () => {
+    const withGarnish = [...lines, line({ ingredientId: "ing-persille", isGarnish: true })];
+    const steps = [gatherStep([0, 1, 2, 3]), cookStep("s-1", 1, [0, 1, 2])];
+    // Persille (posisjon 3) er pynt og flagges ikke selv om den ikke brukes i et steg.
+    expect(detectUnusedIngredientReviewIssues("cand-1", withGarnish, steps, TS)).toEqual([]);
+  });
+
+  it("gir ingen issues uten strukturerte steg (mangler grunnlag for å bedømme bruk)", () => {
+    expect(detectUnusedIngredientReviewIssues("cand-1", lines, undefined, TS)).toEqual([]);
+    expect(detectUnusedIngredientReviewIssues("cand-1", lines, [], TS)).toEqual([]);
+  });
+
+  it("gir deterministiske, stabile id-er", () => {
+    const steps = [cookStep("s-1", 0, [0, 2])];
+    const a = detectUnusedIngredientReviewIssues("cand-1", lines, steps, TS);
+    const b = detectUnusedIngredientReviewIssues("cand-1", lines, steps, "2026-07-01T00:00:00.000Z");
+    expect(a[0]?.id).toBe(b[0]?.id);
   });
 });
 

@@ -10,6 +10,7 @@ import {
   crossCheckIngredientQuantities,
   detectEquipmentReviewIssues,
   detectRecipeShapeReviewIssues,
+  detectUnusedIngredientReviewIssues,
   evaluatePublication,
   normalizeSourceUrlKey,
   normalizeTitleKey,
@@ -1266,6 +1267,12 @@ export async function runReviewStep(
   const reviewIssues = [
     ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
     ...detectEquipmentReviewIssues(candidate.id, recipe.equipment, recipe.steps, detectedAt),
+    ...detectUnusedIngredientReviewIssues(
+      candidate.id,
+      recipe.ingredients,
+      recipe.structuredSteps,
+      detectedAt,
+    ),
   ];
   if (stores.reviewIssues) {
     await stores.reviewIssues.save(candidate.id, reviewIssues);

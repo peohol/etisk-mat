@@ -1,5 +1,6 @@
 import { foldDiacritics } from "./common";
 import type { RecipeIngredient } from "./recipe";
+import type { RecipeStep } from "./recipeStep";
 import { ReviewIssue, deriveReviewIssueId, type ReviewIssueKind } from "./reviewIssue";
 
 /**
@@ -39,6 +40,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   missing_welfare: "Mangler dyrevelferdsdata",
   missing_price: "Mangler prisdata",
   unused_equipment: "Ubrukt utstyr/beholder",
+  unused_ingredient: "Ubrukt ingrediens",
   prep_cook_inconsistency: "Feil i forberedelser/tilbereding",
   missing_kcal_scaling: "Manglende kcal-skalering",
 };
@@ -176,5 +178,51 @@ export function detectEquipmentReviewIssues(
       }),
     );
   }
+  return issues;
+}
+
+/**
+ * Ingredienser som er oppført, men IKKE brukes i noe TILBEREDNINGSSTEG (ADR 0102/0104, søsteren til
+ * `unused_equipment` – samme «oppført, men ikke brukt»-klasse). Bruker de autoritative `structuredSteps`
+ * (ADR 0104): «finn fram»-stegene (`gather_ingredients`/`gather_equipment`) lister ALT og teller derfor
+ * ikke som bruk – kun handlingssteg gjør det. `warning` (holder ikke publisering alene): de
+ * agent-genererte `ingredientRefs` kan i sjeldne tilfeller mangle selv om ingrediensen nevnes i teksten,
+ * så funnet løftes for admin (bruk ingrediensen i et steg, eller fjern linja) framfor å blokkere.
+ * Pynt (`isGarnish`) hoppes over – det kan ligge utenfor selve tilberedningen. Ren funksjon; tom/ukjent
+ * `structuredSteps` ⇒ ingen issues (vi har da ikke grunnlag for å bedømme bruk).
+ */
+export function detectUnusedIngredientReviewIssues(
+  candidateId: string,
+  ingredients: readonly RecipeIngredient[],
+  structuredSteps: readonly RecipeStep[] | undefined,
+  detectedAt: string,
+): ReviewIssue[] {
+  if (structuredSteps === undefined || structuredSteps.length === 0) return [];
+  const usedPositions = new Set<number>();
+  for (const step of structuredSteps) {
+    // «Finn fram»-stegene lister alle ingrediensene; de teller ikke som faktisk bruk.
+    if (step.kind === "gather_ingredients" || step.kind === "gather_equipment") continue;
+    for (const ref of step.ingredientRefs) usedPositions.add(ref.recipeIngredientPosition);
+  }
+  const issues: ReviewIssue[] = [];
+  ingredients.forEach((line, linePosition) => {
+    if (line.isGarnish) return;
+    if (usedPositions.has(linePosition)) return;
+    issues.push(
+      ReviewIssue.parse({
+        id: deriveReviewIssueId({ kind: "unused_ingredient", candidateId, linePosition }),
+        kind: "unused_ingredient",
+        severity: "warning",
+        subjectType: "recipe_line",
+        candidateId,
+        ingredientId: line.ingredientId,
+        linePosition,
+        explanation:
+          `Ingrediensen på linje ${linePosition + 1} er oppført, men brukes ikke i noe ` +
+          "tilberedningssteg. Bruk den i et steg, eller fjern linja.",
+        detectedAt,
+      }),
+    );
+  });
   return issues;
 }
