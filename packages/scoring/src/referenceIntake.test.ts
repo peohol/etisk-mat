@@ -47,7 +47,13 @@ describe("percentOfReferenceIntake", () => {
 });
 
 describe("formatReferencePercent", () => {
-  it("formaterer som heltallsprosent med mellomrom", () => {
+  it("runder til to gjeldende siffer med norsk desimalkomma (repo-eiers eksempler)", () => {
+    expect(formatReferencePercent(4.2)).toBe("4,2 %");
+    expect(formatReferencePercent(35.1)).toBe("35 %");
+    expect(formatReferencePercent(1079.45)).toBe("1100 %");
+  });
+
+  it("lar tosifrede/avrundede andeler stå som heltall", () => {
     expect(formatReferencePercent(25)).toBe("25 %");
     expect(formatReferencePercent(149.6)).toBe("150 %");
   });

@@ -79,14 +79,29 @@ export function percentOfReferenceIntake(
 }
 
 /**
- * Formaterer en prosentandel som «25 %» (heltall, mellomrom før %). En liten, men positiv andel
+ * Runder `value` til `digits` gjeldende siffer (significant figures). Speiler bevisst
+ * `roundToSignificantDigits` i apps/web/src/lib/format-quantity.ts (samme algoritme): denne lavere
+ * pakken kan ikke importere app-laget, og prosentkolonnen skal rundes med NØYAKTIG samme regel som de
+ * absolutte næringstallene (repo-eier-ønske: «to gjeldende siffer»). Eksponent-trikset i streng gir
+ * forutsigbar «halvveis»-avrunding (9,95 → 10) uten flyttalls-støy; 0/ikke-endelige tall returneres urørt.
+ */
+function roundToSignificantDigits(value: number, digits = 2): number {
+  if (!Number.isFinite(value) || value === 0) return value;
+  const magnitude = Math.floor(Math.log10(Math.abs(value)));
+  const power = digits - 1 - magnitude;
+  return Number(`${Math.round(Number(`${value}e${power}`))}e${-power}`);
+}
+
+/**
+ * Formaterer en prosentandel til «to gjeldende siffer» med norsk desimalkomma («4,2 %», «35 %»,
+ * «1100 %») – samme avrundingsregel som de absolutte næringstallene. En liten, men positiv andel
  * vises som «<1 %» (aldri «0 %», som ville sett ut som ingenting). Tom streng for ugyldige/negative
  * tall. Brukes likt av oppskrifts- og ingrediensvisningen.
  */
 export function formatReferencePercent(percent: number): string {
   if (!Number.isFinite(percent) || percent < 0) return "";
   if (percent > 0 && percent < 1) return "<1 %";
-  return `${Math.round(percent)} %`;
+  return `${String(roundToSignificantDigits(percent, 2)).replace(".", ",")} %`;
 }
 
 // --- Kategoridata -----------------------------------------------------------------------------

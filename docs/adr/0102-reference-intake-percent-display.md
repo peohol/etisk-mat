@@ -83,3 +83,23 @@ formaterer som «25 %» (heltall; «<1 %» for en liten, men positiv andel; aldr
 - **Gjenstår:** kategorivelger i UI (datalaget er klart), de øvrige Matvaretabellen-kategoriene
   (barn/gravide/ammende/aldersgrupper), og en eventuell verifisering/utvidelse av referansetallene mot
   Mattilsynet/Helsedirektoratet. Verdiene bør oppdateres dersom NNR/Helsedir endrer dem.
+
+## Addendum 2026-06-25 (repo-eier-tilbakemelding: avrunding, tekst, kildemerking)
+
+- **Avrunding til «to gjeldende siffer».** Både de absolutte næringstallene og prosentene rundes nå med
+  samme regel som ingredienslisten (`roundToSignificantDigits`/`fmtQty`): f.eks. `4,2` / `35` / `1100`.
+  Tidligere viste makroer/mikronæring 1–2 desimaler og prosentene var heltall (`Math.round`).
+  `formatReferencePercent` runder nå til to gjeldende siffer med norsk desimalkomma (små andeler får
+  desimal, f.eks. «4,2 %»; «<1 %» og «0 %»-spesialtilfellene beholdes). Helse-/skåringsformlene er
+  uendret – dette er ren visningsformatering.
+- **Tekst under tabellen fjernet.** Den lange bunnteksten «% av anbefalt daglig inntak for Generell
+  (18–70 år). Kilde: Helsedirektoratet/NNR 2023 (sukker: EU-referanseinntak).» og oppskriftens
+  «per porsjon/per 100 g av retten»-etikett er fjernet (faneknappene «Per porsjon»/«Per 100 g» sier
+  allerede hvilken basis som vises). I stedet står en kort undertittel under overskriften:
+  **«(absolutt mengde og % av anbefalt daglig inntak)»** (litt mindre skrift), på både oppskrifts- og
+  ingrediensvisningen.
+- **Kildemerking.** «% av anbefalt daglig inntak» bygger på Helsedirektoratets «Referanseverdier for
+  energi og næringsstoffer» (NNR 2023). Den er nå en egen kilde i registeret
+  (`src-helsedir-referanseverdier`, `nutrition`-dimensjon) som vises i «Næringsinnhold»-gruppen på
+  /kilder sammen med Matvaretabellen, og som et eget kildemerke nederst i næringstabellen (ved siden av
+  Matvaretabellen) når prosentene vises. NLOD krever denne attribusjonen.

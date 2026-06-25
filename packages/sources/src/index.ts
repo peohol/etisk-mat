@@ -106,6 +106,25 @@ const rawSourceRecords = [
     updatedAt: "2026-06-14T00:00:00.000Z",
   },
   {
+    id: "src-helsedir-referanseverdier",
+    title: "Referanseverdier for energi og næringsstoffer",
+    sourceType: "official_guideline",
+    publisher: "Helsedirektoratet (2023)",
+    url: "https://www.helsedirektoratet.no/faglige-rad/kostradene-og-naeringsstoffer",
+    license:
+      "NLOD (Norsk lisens for offentlige data) – fri bruk, også kommersielt, med kildeangivelse. Krav: oppgi Helsedirektoratet som kilde, ikke fremstå som/på vegne av Helsedirektoratet, ikke endre det faglige innholdet. Numeriske referanseverdier er faktaopplysninger og gjengis med kildehenvisning. Godkjent av repo-eier 2026-06-25.",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["nutrition"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "periodic",
+    notes:
+      "Helsedirektoratets «Referanseverdier for energi og næringsstoffer» (bygger på Nordic Nutrition Recommendations 2023). Brukes som referanse for «% av anbefalt daglig inntak» ved siden av de absolutte næringstallene (ADR 0102) – IKKE som rå ingrediens-næringsdata (det er Matvaretabellens rolle). Verdiene er manuelt transkribert (referanseintervallene ligger ikke i Matvaretabellens API) med moderat sikkerhet; se packages/scoring/src/referenceIntake.ts og docs/scoring/reference-intake-1.0.0.md. NLOD krever kildeangivelse der prosentene vises.",
+    createdAt: "2026-06-25T00:00:00.000Z",
+    updatedAt: "2026-06-25T00:00:00.000Z",
+  },
+  {
     id: "src-nnr-2023",
     title: "Nordic Nutrition Recommendations 2023 – bakgrunnsartikler",
     sourceType: "scientific_publication",
@@ -489,6 +508,7 @@ export const APPROVED_REAL_SOURCE_IDS = [
   "src-deduce-deforestation",
   "src-fineli",
   "src-helsedir-kostrad",
+  "src-helsedir-referanseverdier",
   "src-klima-kostrad",
   "src-ssb",
   "src-kassalapp",
@@ -613,6 +633,25 @@ export const sourceAssessments: SourceAssessment[] = [
     lastReviewedAt: "2026-06-14T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
     reviewDoc: "docs/source-policy/reviews/helsedirektoratet.md",
+  },
+  {
+    sourceRecordId: "src-helsedir-referanseverdier",
+    geographicRelevance: "Norge/Norden",
+    relevantDimensions: ["nutrition", "health_guidance"],
+    licenseNotes:
+      "NLOD – fri bruk (også kommersiell) med kildeangivelse (oppgi Helsedirektoratet). Referanseverdiene er faktaopplysninger og gjengis med kildehenvisning. Godkjent av repo-eier 2026-06-25.",
+    qualityNotes:
+      "Offisielle norske referanseverdier for energi og næringsstoffer (NNR 2023-grunnlag); autoritativt grunnlag for «% av anbefalt daglig inntak».",
+    caveats: [
+      "Referanse for daglig inntak, ikke rå ingrediens-næringsdata (det er Matvaretabellens rolle).",
+      "Verdiene er manuelt transkribert (referanseintervallene er ikke i Matvaretabellens API) – moderat sikkerhet, bør verifiseres mot kilden.",
+      "NNR/Helsedir oppgir ikke ett tall per kategori for energi/kjønnsdelte mikronæringsstoffer; «Generell (18–70 år)» bruker dokumentert referansenivå (2250 kcal) og kjønnssnitt.",
+      "NLOD-attribusjon (Helsedirektoratet) kreves der prosentene vises.",
+    ],
+    confidence: 0.7,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-25T00:00:00.000Z",
+    nextReviewDueAt: "2027-06-01",
   },
   {
     sourceRecordId: "src-nnr-2023",

@@ -259,20 +259,19 @@ export interface NutritionRow {
 
 export function NutritionPanel({
   rows,
-  perLabel = "per porsjon",
   source,
+  referenceSource,
   coverage,
-  referenceLabel,
 }: {
   rows: NutritionRow[] | null;
-  perLabel?: string;
+  /** Kilde for de absolutte næringstallene (f.eks. Matvaretabellen). */
   source?: SourceLike | null;
-  coverage?: "god" | "delvis" | "mangler" | null;
   /**
-   * Forklaring av «%»-kolonnen (hvilken referansekategori den gjelder), f.eks.
-   * «% av anbefalt daglig inntak (Generell 18–70 år)». Vises kun når minst én rad har `percent`.
+   * Kilde for «%»-kolonnen (referanseverdiene for anbefalt daglig inntak, f.eks. Helsedirektoratet).
+   * Vises ved siden av `source` nederst, men kun når minst én rad faktisk har en prosent.
    */
-  referenceLabel?: string;
+  referenceSource?: SourceLike | null;
+  coverage?: "god" | "delvis" | "mangler" | null;
 }) {
   if (!rows || rows.length === 0) {
     return (
@@ -284,6 +283,7 @@ export function NutritionPanel({
     );
   }
   const showsPercent = rows.some((row) => row.percent != null);
+  const showReferenceSource = showsPercent && referenceSource != null;
   return (
     <div>
       <div className="em-nutri">
@@ -304,25 +304,21 @@ export function NutritionPanel({
           </div>
         ))}
       </div>
-      {showsPercent && referenceLabel ? (
-        <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
-          {referenceLabel}
-        </p>
+      {source || showReferenceSource ? (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            flexWrap: "wrap",
+            marginTop: 10,
+            gap: 6,
+          }}
+        >
+          {source ? <SourceTag source={source} /> : null}
+          {showReferenceSource ? <SourceTag source={referenceSource} /> : null}
+        </div>
       ) : null}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginTop: 10,
-          gap: 8,
-        }}
-      >
-        <span className="em-faint" style={{ fontSize: 11 }}>
-          {perLabel}
-        </span>
-        {source ? <SourceTag source={source} /> : null}
-      </div>
       {coverage === "delvis" ? (
         <div style={{ marginTop: 10 }}>
           <CaveatBox icon="info" title="Delvis dekket. ">

@@ -60,7 +60,14 @@ referanseinntaket er den etablerte, kildebelagte dagsreferansen for sukker. **Ti
 
 ## Visning
 
-- Hver næringsrad viser prosenten svakt til høyre for den absolutte verdien, med en bunntekst som
-  oppgir kategori og kilde. Mangler en referanse for et stoff, vises ingen prosent (aldri en antatt 0).
+- Hver næringsrad viser prosenten svakt til høyre for den absolutte verdien. Mangler en referanse for
+  et stoff, vises ingen prosent (aldri en antatt 0).
+- **Avrunding:** både de absolutte tallene og prosentene rundes til **to gjeldende siffer** med norsk
+  desimalkomma (samme regel som ingredienslisten), f.eks. `4,2` / `35` / `1100`. `formatReferencePercent`
+  beholder spesialtilfellene «<1 %» (liten, men positiv andel) og «0 %» (nøyaktig null).
 - For grense-stoffene (mettet fett, tilsatt sukker, salt) leses prosenten som «andel av øvre grense».
-- Oppskrifter kan veksle mellom «Per porsjon» og «Per 100 g»; samme referanse brukes i begge.
+- Oppskrifter kan veksle mellom «Per porsjon» og «Per 100 g»; samme referanse brukes i begge. Under
+  overskriften står en kort undertittel «(absolutt mengde og % av anbefalt daglig inntak)», og nederst i
+  tabellen krediteres kilden – **Helsedirektoratet** (referanseverdiene, `src-helsedir-referanseverdier`)
+  ved siden av **Matvaretabellen** (de absolutte tallene). Begge står også i «Næringsinnhold»-gruppen på
+  /kilder. Se ADR 0102 (addendum 2026-06-25).
