@@ -11,10 +11,12 @@
  * innhentingsskriptet (én kilde til sannhet, jf. ADR-en). Prisene bor heller ikke her – de hentes
  * live og committes som snapshot i `fixtures/kassalapp-price-selection.json`.
  *
- * Bevisst utelatt: `ing-vann` (vann er gratis), `ing-mvt-miso` (miso-PASTE finnes i katalogen, men
- * uten prisdata i Kassalapp per innhenting) og `ing-mvt-banan` (Kassalapp fører ingen fersk banan per
- * kg – kun smoothies/barnemat; å prise banan fra en smoothie ga ~4× for høyt, så vi utelater heller og
- * lar dekningen bli ærlig lavere). Vi fabrikkerer ingen pris.
+ * Bevisst utelatt: `ing-vann` (vann er gratis) og `ing-mvt-miso` (miso-PASTE finnes i katalogen, men
+ * uten prisdata i Kassalapp per innhenting). Vi fabrikkerer ingen pris.
+ *
+ * NB om løse råvarer (frukt/grønt): tekstsøk rangerer pakkede/merkede varer øverst, så LØSE varer (med
+ * PLU-/intern-EAN) kan være helt utenfor de første søketreffene. Pin derfor EAN-en eksplisitt – se
+ * `ing-mvt-banan` (PLU-bananer), der et naivt «banan»-søk bare gir smoothies/barnemat.
  */
 
 export interface KassalappIngredientMapping {
@@ -190,6 +192,14 @@ export const KASSALAPP_INGREDIENT_MAP: readonly KassalappIngredientMapping[] = [
     search: "tomatpuré",
     match: "tomatpure 140g",
     note: "Coop Tomatpure 140 g – standard tomatpuré.",
+  },
+  {
+    ingredientId: "ing-mvt-banan",
+    ean: "2000401100000",
+    search: "banan kg",
+    match: "bananer",
+    exclude: ["smoothie", "barnemat", "müsli", "grøt", "rosin", "sjalott", "tørket", "chips"],
+    note: "Løse bananer per kg (PLU-vare, ~30 kr/kg). EAN pinnes fordi tekstsøk «banan» rangerer smoothies/barnemat øverst og IKKE viser de løse bananene blant de første 50 treffene.",
   },
   {
     ingredientId: "ing-mvt-avokado",
