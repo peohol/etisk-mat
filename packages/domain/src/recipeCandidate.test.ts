@@ -75,6 +75,8 @@ describe("statusmaskinen (ADR 0052)", () => {
     expect(canTransitionCandidate("parsed", "rejected")).toBe(true); // semantisk dedup
     expect(canTransitionCandidate("scored", "rejected")).toBe(true); // etikk-gate
     expect(canTransitionCandidate("reviewed", "needs_review")).toBe(true);
+    expect(canTransitionCandidate("needs_review", "reviewed")).toBe(true); // manuell retur
+    expect(canTransitionCandidate("needs_review", "evidence_gathered")).toBe(true); // requeue-re-inntak
     expect(canTransitionCandidate("published", "evidence_gathered")).toBe(true); // oppdateringsagenten
     expect(canTransitionCandidate("discovered", "extracted")).toBe(false);
     expect(canTransitionCandidate("extracted", "scored")).toBe(false);

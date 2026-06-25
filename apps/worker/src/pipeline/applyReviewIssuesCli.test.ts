@@ -77,6 +77,11 @@ async function readIssueStatuses(): Promise<Record<string, string>> {
   return Object.fromEntries(raw.issues.map((i: { id: string; status: string }) => [i.id, i.status]));
 }
 
+async function readCandidateStatus(): Promise<string> {
+  const raw = JSON.parse(await readFile(path.join(baseDir, "candidates", `${CANDIDATE_ID}.json`), "utf8"));
+  return raw.status;
+}
+
 function resolution(
   issueId: string,
   action: ReviewResolutionAction,
@@ -149,5 +154,33 @@ describe("handleApplyReviewIssues", () => {
     });
     expect(result.ok).toBe(true);
     expect(result.message).toContain("Ingen review-resolusjoner");
+  });
+
+  it("requeue RE-INNTAR den korrigerte needs_review-kandidaten (needs_review → evidence_gathered)", async () => {
+    await seed();
+    const [illDefined] = ISSUES;
+    const result = await handleApplyReviewIssues(baseDir, {
+      now: () => new Date(NOW),
+      createId: () => "99999999-9999-4999-8999-999999999999",
+      resolutions: staticResolutionsPort([resolution(illDefined!.id, "requeue")]),
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("Re-inntatt for ny kjøring (requeue)");
+    // Codex P2: requeue ble før bare bedt om å «kjøre reassess» (som kun tar publiserte) – nå
+    // re-inntas den korrigerte kandidaten faktisk slik at skåring → … → review kjøres på nytt.
+    expect(await readCandidateStatus()).toBe("evidence_gathered");
+  });
+
+  it("requeue i dry-run re-inntar IKKE, bare rapporterer", async () => {
+    await seed();
+    const [illDefined] = ISSUES;
+    const result = await handleApplyReviewIssues(baseDir, {
+      dryRun: true,
+      now: () => new Date(NOW),
+      resolutions: staticResolutionsPort([resolution(illDefined!.id, "requeue")]),
+    });
+    expect(result.message).toContain("Ville re-inntatt (requeue)");
+    expect(await readCandidateStatus()).toBe("needs_review");
   });
 });

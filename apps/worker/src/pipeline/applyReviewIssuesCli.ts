@@ -4,10 +4,14 @@ import {
   createSupabaseServerClient,
 } from "@etisk-mat/repository";
 import { planReviewResolutions } from "./planReviewResolutions";
+import { advanceCandidate } from "./steps";
 import {
+  clearDownstreamResponses,
+  createFilePipelineStores,
   ensurePipelineDirs,
   listCandidates,
   listImportedRecipes,
+  loadCandidate,
   loadReviewIssues,
   saveReviewIssues,
   updateImportedRecipe,
@@ -44,6 +48,8 @@ export interface ApplyReviewIssuesOptions {
   resolutions?: ReviewResolutionsPort;
   /** Klokke (test). Default: systemtid. */
   now?: () => Date;
+  /** Id-generator (test) – brukes ved requeue-re-inntak (provenance). Default: systemets. */
+  createId?: () => string;
 }
 
 /** Statisk resolusjonskilde (lokal/test) – ingen Supabase. */
@@ -169,9 +175,38 @@ export async function handleApplyReviewIssues(
     lines.push(`  Ukjente issues (ingen åpen kandidat): ${unique.length} (${unique.join(", ")}).`);
   }
   if (requeueCandidates.length > 0) {
-    lines.push(
-      `  Ba om ny pipelinekjøring (requeue): ${requeueCandidates.join(", ")} – kjør «pnpm pipeline reassess».`,
-    );
+    if (dryRun) {
+      lines.push(
+        `  Ville re-inntatt (requeue): ${requeueCandidates.join(", ")} (needs_review → evidence_gathered).`,
+      );
+    } else {
+      // Requeue = admin korrigerte issuene og ber om ny kjøring. RE-INNTA den korrigerte kandidaten
+      // needs_review → evidence_gathered (speiler oppdateringsagenten, ADR 0068), og slett utdaterte
+      // KI-svar (forklaring/utstyr/skeptiker) så re-kjøringen krever friske svar mot det korrigerte
+      // grunnlaget. Deretter kjøres skåring → forklaring → utstyr → review på nytt.
+      const stores = createFilePipelineStores(baseDir, { now: options.now, createId: options.createId });
+      const reintaken: string[] = [];
+      const notReintaken: string[] = [];
+      for (const candidateId of requeueCandidates) {
+        const candidate = await loadCandidate(baseDir, candidateId);
+        if (candidate.status !== "needs_review") {
+          notReintaken.push(`${candidateId} (status ${candidate.status})`);
+          continue;
+        }
+        await advanceCandidate(candidate, "evidence_gathered", {}, stores);
+        await clearDownstreamResponses(baseDir, candidateId);
+        reintaken.push(candidateId);
+      }
+      if (reintaken.length > 0) {
+        lines.push(
+          `  Re-inntatt for ny kjøring (requeue): ${reintaken.join(", ")} (needs_review → evidence_gathered). ` +
+            "Neste: kjør skåring → forklaring → utstyr → review på nytt.",
+        );
+      }
+      if (notReintaken.length > 0) {
+        lines.push(`  Kunne ikke re-innta (ikke needs_review): ${notReintaken.join(", ")}.`);
+      }
+    }
   }
   lines.push(`  Sum: ${appliedCount} anvendt, ${skippedCount} hoppet over.`);
   if (!dryRun && appliedCount > 0) {
