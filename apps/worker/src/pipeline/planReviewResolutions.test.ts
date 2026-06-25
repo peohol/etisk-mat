@@ -114,6 +114,52 @@ describe("planReviewResolutions", () => {
     expect(plan.resolvedIssueIds).toEqual([optionalIssue.id]);
   });
 
+  it("dropper stale structuredSteps når en linje fjernes (posisjonene forskyves, ADR 0104)", () => {
+    const base = makeRecipe([
+      line({ ingredientId: "ing-mel", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" }),
+      line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true }),
+    ]);
+    const recipe = Recipe.parse({
+      ...base,
+      structuredSteps: [
+        {
+          id: "s-0",
+          order: 0,
+          kind: "cook",
+          text: "Bruk mel og løk.",
+          ingredientRefs: [{ recipeIngredientPosition: 0 }, { recipeIngredientPosition: 1 }],
+        },
+      ],
+    });
+    expect(recipe.structuredSteps).toHaveLength(1);
+    const issues = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
+    const optionalIssue = issues.find((i) => i.kind === "optional_ingredient")!;
+    const plan = planReviewResolutions(recipe, issues, [resolution(optionalIssue.id, "remove")], NOW);
+
+    expect(plan.recipe.ingredients).toHaveLength(1);
+    // Stegene refererte posisjon 0 og 1; etter fjerning er refsene stale → droppet (fallback utledes).
+    expect(plan.recipe.structuredSteps).toBeUndefined();
+  });
+
+  it("beholder structuredSteps ved en endring som IKKE forskyver posisjoner (set_quantity)", () => {
+    const base = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
+    const recipe = Recipe.parse({
+      ...base,
+      structuredSteps: [
+        { id: "s-0", order: 0, kind: "cook", text: "Salt.", ingredientRefs: [{ recipeIngredientPosition: 0 }] },
+      ],
+    });
+    const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
+    const plan = planReviewResolutions(
+      recipe,
+      [issue!],
+      [resolution(issue!.id, "set_quantity", { structuredPayload: { displayQuantity: 4, displayUnit: "g" } })],
+      NOW,
+    );
+
+    expect(plan.recipe.structuredSteps).toHaveLength(1);
+  });
+
   it("remove som ville tømt oppskriften angres og rapporteres", () => {
     const recipe = makeRecipe([line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true })]);
     const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);

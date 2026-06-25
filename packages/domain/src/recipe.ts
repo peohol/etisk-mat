@@ -176,7 +176,7 @@ export const Recipe = z.object({
    * (`buildGuidedSteps`) for eldre oppskrifter. Valgfri – oppskrifter med kun string[]-steg er
    * fortsatt gyldige (bakoverkompatibelt).
    */
-  structuredSteps: z.array(RecipeStep).optional(),
+  structuredSteps: z.array(RecipeStep).min(1).optional(),
   /** Ikke-forhandlelig: provenance er PÅKREVD. Ingen oppskrift uten kilde. */
   source: SourceMetadata,
   /**

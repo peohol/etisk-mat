@@ -20,5 +20,10 @@ const ingredientsById: ReadonlyMap<string, Ingredient> = new Map<string, Ingredi
 ]);
 
 export function resolveGuidedSteps(recipe: Recipe): RecipeStep[] {
-  return recipe.structuredSteps ?? buildGuidedSteps({ recipe, ingredientsById });
+  // Defensivt: et tomt (men definert) `structuredSteps` skal også falle tilbake til utledede steg,
+  // ikke gi en tom liste (som ville la matlagingsmodusen rendre `steps[0]` = undefined). Skjemaet
+  // krever riktignok `.min(1)`, men typen tillater `[]`, så vi sjekker lengde framfor bare `?? `.
+  return recipe.structuredSteps?.length
+    ? recipe.structuredSteps
+    : buildGuidedSteps({ recipe, ingredientsById });
 }

@@ -54,6 +54,10 @@ describe("Recipe-skjema", () => {
     expect(Recipe.parse(validRecipe).structuredSteps).toBeUndefined();
   });
 
+  it("avviser et tomt strukturert steg-array (meningsløst – skal være undefined eller ikke-tomt)", () => {
+    expect(() => Recipe.parse({ ...validRecipe, structuredSteps: [] })).toThrow();
+  });
+
   it("avviser oppskrift uten kilde (provenance er påkrevd)", () => {
     const withoutSource: Record<string, unknown> = { ...validRecipe };
     delete withoutSource.source;

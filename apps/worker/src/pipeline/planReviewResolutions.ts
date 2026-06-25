@@ -199,6 +199,11 @@ export function planReviewResolutions(
   }
 
   let finalIngredients = nextIngredients;
+  // Fjerning forskyver ingredienslinjenes POSISJONER, som `structuredSteps[].ingredientRefs` peker på
+  // (ADR 0104). Da blir de strukturerte stegene stale; vi dropper dem heller enn å re-mappe (visning/
+  // matlaging faller tilbake til deterministisk utledede steg, og pipelinen re-genererer dem
+  // autoritativt ved neste kjøring).
+  let stepsInvalidated = false;
   if (removeIndices.size > 0) {
     const remaining = nextIngredients.filter((_, index) => !removeIndices.has(index));
     if (remaining.length < 1) {
@@ -217,11 +222,17 @@ export function planReviewResolutions(
     } else {
       finalIngredients = remaining;
       recipeChanged = true;
+      stepsInvalidated = true;
     }
   }
 
   const updatedRecipe = recipeChanged
-    ? Recipe.parse({ ...recipe, ingredients: finalIngredients, updatedAt: now })
+    ? Recipe.parse({
+        ...recipe,
+        ingredients: finalIngredients,
+        ...(stepsInvalidated ? { structuredSteps: undefined } : {}),
+        updatedAt: now,
+      })
     : recipe;
 
   return {
