@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory, Recipe } from "@etisk-mat/domain";
-import { buildGuidedSteps } from "@etisk-mat/scoring";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
 import { publishedRecipes } from "@/lib/recipe-data";
+import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { CookingMode } from "./CookingMode";
 import type { GatherGroup } from "./CookingMode";
@@ -68,7 +68,8 @@ export default async function CookPage({ params }: { params: Promise<{ slug: str
     notFound();
   }
 
-  const steps = buildGuidedSteps({ recipe, ingredientsById });
+  // Autoritative lagrede steg (ADR 0104) når de finnes – samme steg visningen bruker – ellers utledet.
+  const steps = resolveGuidedSteps(recipe);
   const gatherGroups = buildGatherGroups(recipe);
 
   return (
