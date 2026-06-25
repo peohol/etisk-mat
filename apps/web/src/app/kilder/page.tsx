@@ -20,6 +20,8 @@ const SOURCE_DESCRIPTIONS_NB: Record<string, string> = {
     "En åpen, gratis kokebok på nett som hvem som helst kan bidra til – fra de samme folkene som lager Wikipedia. Vi henter oppskrifter herfra og oversetter og rydder dem til norsk.",
   "src-matvaretabellen":
     "Den offisielle norske tabellen over hva som er i maten vår – kalorier, protein, fett, salt og så videre. Laget av norske myndigheter. Dette er hovedkilden vår for næringsinnhold.",
+  "src-helsedir-referanseverdier":
+    "Helsedirektoratets offisielle referanseverdier for hvor mye energi og næringsstoffer en voksen trenger per dag. Vi bruker dem til å vise hvor stor andel av anbefalt daglig inntak en porsjon eller 100 g dekker, ved siden av de faktiske tallene.",
   "src-fineli":
     "Finlands offisielle tabell over næringsinnhold i mat. Vi bruker den som reserve når Matvaretabellen ikke har tall for en råvare.",
   "src-helsedir-kostrad":

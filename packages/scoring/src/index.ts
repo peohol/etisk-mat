@@ -110,6 +110,22 @@ export type {
   MicronutrientUnit,
 } from "./recipeNutrients";
 
+// Referanseverdier for «% av anbefalt daglig inntak» (multi-kategori). Se ADR 0102.
+export {
+  percentOfReferenceIntake,
+  formatReferencePercent,
+  referenceCategoryById,
+  REFERENCE_INTAKE_CATEGORIES,
+  DEFAULT_REFERENCE_CATEGORY_ID,
+  DEFAULT_REFERENCE_CATEGORY,
+} from "./referenceIntake";
+export type {
+  ReferenceIntakeCategory,
+  NutrientReferenceValue,
+  ReferenceKind,
+  ReferencePercentResult,
+} from "./referenceIntake";
+
 // Faktabaserte per-porsjon-miljømengder (ingen Score, ingen normalisering). Speiler recipeNutrients.
 export {
   estimateRecipeEnvironmentPerServing,

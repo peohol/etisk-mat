@@ -14,7 +14,7 @@ import {
 
 /* Etisk Mat — designprimitiver (tro port av design/app/components.jsx til TSX). */
 
-type ChipKind = "neutral" | "data" | "accent" | "good" | "warn" | "missing";
+type ChipKind = "neutral" | "data" | "accent" | "good" | "warn" | "danger" | "missing";
 
 export function Chip({
   kind = "neutral",
@@ -250,17 +250,27 @@ export interface NutritionRow {
   label: string;
   value: string;
   indent?: boolean;
+  /**
+   * Forhåndsformatert «% av anbefalt daglig inntak» (f.eks. «25 %»), vist svakt til høyre for
+   * verdien. Utelatt når næringsstoffet ikke har en referanseverdi i valgt kategori.
+   */
+  percent?: string;
 }
 
 export function NutritionPanel({
   rows,
-  perLabel = "per porsjon",
   source,
+  referenceSource,
   coverage,
 }: {
   rows: NutritionRow[] | null;
-  perLabel?: string;
+  /** Kilde for de absolutte næringstallene (f.eks. Matvaretabellen). */
   source?: SourceLike | null;
+  /**
+   * Kilde for «%»-kolonnen (referanseverdiene for anbefalt daglig inntak, f.eks. Helsedirektoratet).
+   * Vises ved siden av `source` nederst, men kun når minst én rad faktisk har en prosent.
+   */
+  referenceSource?: SourceLike | null;
   coverage?: "god" | "delvis" | "mangler" | null;
 }) {
   if (!rows || rows.length === 0) {
@@ -272,6 +282,8 @@ export function NutritionPanel({
       />
     );
   }
+  const showsPercent = rows.some((row) => row.percent != null);
+  const showReferenceSource = showsPercent && referenceSource != null;
   return (
     <div>
       <div className="em-nutri">
@@ -283,24 +295,30 @@ export function NutritionPanel({
             >
               {row.label}
             </span>
-            <b className="em-mono">{row.value}</b>
+            <span className="em-nutri__v">
+              <b className="em-mono">{row.value}</b>
+              {row.percent != null ? (
+                <span className="em-faint em-nutri__pct em-mono">{row.percent}</span>
+              ) : null}
+            </span>
           </div>
         ))}
       </div>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginTop: 10,
-          gap: 8,
-        }}
-      >
-        <span className="em-faint" style={{ fontSize: 11 }}>
-          {perLabel}
-        </span>
-        {source ? <SourceTag source={source} /> : null}
-      </div>
+      {source || showReferenceSource ? (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            flexWrap: "wrap",
+            marginTop: 10,
+            gap: 6,
+          }}
+        >
+          {source ? <SourceTag source={source} /> : null}
+          {showReferenceSource ? <SourceTag source={referenceSource} /> : null}
+        </div>
+      ) : null}
       {coverage === "delvis" ? (
         <div style={{ marginTop: 10 }}>
           <CaveatBox icon="info" title="Delvis dekket. ">

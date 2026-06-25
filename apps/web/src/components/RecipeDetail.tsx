@@ -5,6 +5,11 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import type { RecipeStep, ScoreDimension, StepKind } from "@etisk-mat/domain";
 import {
+  DEFAULT_REFERENCE_CATEGORY,
+  formatReferencePercent,
+  percentOfReferenceIntake,
+} from "@etisk-mat/scoring";
+import {
   BandLegend,
   CaveatBox,
   Chip,
@@ -19,7 +24,7 @@ import {
   scoreState,
   SourceTag,
 } from "@etisk-mat/ui";
-import type { ExplanationSubject, NutritionRow } from "@etisk-mat/ui";
+import type { ExplanationSubject, NutritionRow, SourceLike } from "@etisk-mat/ui";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
@@ -39,6 +44,14 @@ const VOL_FACTOR: Record<string, number> = { ml: 1, ts: 5, ss: 15 };
 const isVol = (unit: string) => unit === "ml" || unit === "ts" || unit === "ss";
 const cycleVol = (unit: string) => (unit === "ml" ? "ts" : unit === "ts" ? "ss" : "ml");
 
+/** Kildemerke for Helsedirektoratets referanseverdier – grunnlaget for «% av anbefalt daglig inntak».
+ *  Lenker til kildekortet på /kilder via id-en. */
+const HELSEDIR_REFERANSEVERDIER_TAG: SourceLike = {
+  id: "src-helsedir-referanseverdier",
+  title: "Helsedirektoratet",
+  approvalStatus: "approved",
+};
+
 /**
  * Vist mengde for en ingredienslinje i VALGT enhet (samme tall ingredienslista viser, før avrunding).
  * Brukes både til å vise mengden og til å beregne avrundingsforholdet – så de alltid er i synk.
@@ -57,13 +70,15 @@ function displayedLineQuantity(
   return line.displayQuantity * scale;
 }
 
-/** Formaterer en (skalert) næringsmengde til visningstekst med norsk desimaltegn. */
+/** Formaterer en (skalert) næringsmengde til visningstekst: 2 gjeldende siffer + norsk desimalkomma
+ *  (samme avrunding som ingredienslisten bruker, `fmtQty`). F.eks. 4,2 / 35 / 1100. */
 function fmtNutritionValue(unit: NutritionAmountRow["unit"], amount: number): string {
-  if (unit === "kcal") return `${Math.round(amount)} kcal`;
-  // Mikronæring oppgis i mg/µg (ofte små verdier); makroer i gram.
-  if (unit === "mg") return `${Number(amount.toFixed(2)).toLocaleString("nb-NO")} mg`;
-  if (unit === "µg") return `${Number(amount.toFixed(1)).toLocaleString("nb-NO")} µg`;
-  return `${Number(amount.toFixed(1)).toLocaleString("nb-NO")} g`;
+  const number = fmtQty(amount);
+  if (unit === "kcal") return `${number} kcal`;
+  // Mikronæring oppgis i mg/µg; makroer i gram. Avrundingen er den samme for alle.
+  if (unit === "mg") return `${number} mg`;
+  if (unit === "µg") return `${number} µg`;
+  return `${number} g`;
 }
 
 /** Formaterer en (skalert) miljømengde til visningstekst med norsk desimaltegn. */
@@ -214,6 +229,8 @@ export function RecipeDetail({
   const structuredSteps = (guidedSteps ?? []).filter(
     (step) => step.kind !== "gather_ingredients" && step.kind !== "gather_equipment",
   );
+  // Næringsvisning: per porsjon (standard) eller per 100 g av retten. Faneknapp-veksling (ADR 0102).
+  const [nutritionMode, setNutritionMode] = useState<"perServing" | "per100g">("perServing");
   // Ønsket energi (kcal) per porsjon. `null` = ikke oppgitt (standard) → oppskriftens egen energi.
   const [targetKcal, setTargetKcal] = useState<number | null>(null);
   // Oppskriftens naturlige kcal/porsjon (kun satt når energien er fullt kildebelagt). Når den
@@ -246,17 +263,41 @@ export function RecipeDetail({
   // Mikronæring som bare er dekket av noen av ingrediensene er en delsum; vi merker raden med † og
   // forklarer i en fotnote (dekningsmerket gjelder bare makroene, så undertallet vises ikke der).
   const hasPartialNutritionRow = recipe.nutritionRows?.some((row) => row.partial) ?? false;
-  const scaledNutritionRows: NutritionRow[] | null = recipe.nutritionRows
-    ? recipe.nutritionRows.map((row) => {
-        const formatted = fmtNutritionValue(row.unit, perServingFromContributions((c) => c.nutrients[row.sourceUnit]));
-        const withKcalNote = showKcalRoundingNote && row.sourceUnit === "kcal" ? `${formatted} *` : formatted;
-        return {
-          label: row.label,
-          value: row.partial ? `${withKcalNote} †` : withKcalNote,
-          indent: row.indent,
-        };
-      })
+
+  // Referansekategori for «% av anbefalt daglig inntak». I v1 brukes «Generell (18–70 år)»; systemet
+  // er klart for at brukeren etter hvert kan velge andre kategorier (ADR 0102). Samme referanse i
+  // begge visningsmodusene.
+  const referenceCategory = DEFAULT_REFERENCE_CATEGORY;
+
+  // Bygger en visningsrad (absolutt verdi + «% av anbefalt inntak») fra én rå næringsmengde.
+  // `applyKcalNote` gjelder bare per porsjon: kcal-målet skalerer porsjonsmengdene, ikke per-100-g.
+  const toNutritionRow = (row: NutritionAmountRow, amount: number, applyKcalNote: boolean): NutritionRow => {
+    const formatted = fmtNutritionValue(row.unit, amount);
+    const withKcalNote =
+      applyKcalNote && showKcalRoundingNote && row.sourceUnit === "kcal" ? `${formatted} *` : formatted;
+    const value = row.partial ? `${withKcalNote} †` : withKcalNote;
+    const pct = percentOfReferenceIntake(row.sourceUnit, amount, referenceCategory);
+    return {
+      label: row.label,
+      value,
+      percent: pct ? formatReferencePercent(pct.percent) : undefined,
+      indent: row.indent,
+    };
+  };
+
+  // Per porsjon: fra de AVRUNDEDE, kcal-/porsjons-skalerte per-linje-bidragene (som før).
+  const perServingNutritionRows: NutritionRow[] | null = recipe.nutritionRows
+    ? recipe.nutritionRows.map((row) =>
+        toNutritionRow(row, perServingFromContributions((c) => c.nutrients[row.sourceUnit]), true),
+      )
     : null;
+  // Per 100 g av retten: rettens iboende sammensetning (uavhengig av porsjonsvalg/kcal-mål).
+  const per100gNutritionRows: NutritionRow[] | null = recipe.nutritionRows
+    ? recipe.nutritionRows.map((row) => toNutritionRow(row, row.amountPer100g, false))
+    : null;
+  const activeNutritionRows = nutritionMode === "perServing" ? perServingNutritionRows : per100gNutritionRows;
+  // Vises «% av anbefalt daglig inntak» i det hele tatt? (Styrer undertittelen + Helsedir-kilden.)
+  const showsNutritionPercent = (perServingNutritionRows ?? []).some((row) => row.percent != null);
   const scaledEnvironmentRows: NutritionRow[] | null = recipe.environmentRows
     ? recipe.environmentRows.map((row) => ({
         label: row.label,
@@ -632,26 +673,72 @@ export function RecipeDetail({
         </div>
 
         <aside className="emd-detail__rail">
-          <Section title="Næring per porsjon">
-            <NutritionPanel
-              rows={scaledNutritionRows}
-              perLabel=""
-              source={recipe.nutritionSource}
-              coverage={scaledNutritionRows ? (recipe.nutritionComplete ? "god" : "delvis") : "mangler"}
-            />
-            {scaledNutritionRows && showKcalRoundingNote ? (
-              <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
-                * Ingrediensmengdene rundes av til pene tall, og det kan derfor oppstå små avvik mellom
-                hvor mange kcal du ba om og hvor mange kcal du faktisk får av en porsjon.
-              </p>
-            ) : null}
-            {scaledNutritionRows && hasPartialNutritionRow ? (
-              <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
-                † Delsum: bare noen av ingrediensene har data for dette næringsstoffet, så det reelle
-                tallet er trolig høyere.
-              </p>
-            ) : null}
-          </Section>
+          {/* Næringsinnhold med faneknapp-veksling (samme «em-flaps»-system som Logg inn/Ny konto)
+              mellom «Per porsjon» og «Per 100 g». Begge viser absolutt verdi + % av anbefalt inntak. */}
+          <div>
+            <div style={{ marginBottom: 12 }}>
+              <h2 className="em-display" style={{ fontSize: 19 }}>
+                Næringsinnhold
+              </h2>
+              {recipe.nutritionRows && showsNutritionPercent ? (
+                <p className="em-faint" style={{ fontSize: 12.5, marginTop: 2, lineHeight: 1.4 }}>
+                  (absolutt mengde og % av anbefalt daglig inntak)
+                </p>
+              ) : null}
+            </div>
+            {recipe.nutritionRows ? (
+              <div className="em-authmodule">
+                <div
+                  className="em-flaps"
+                  role="tablist"
+                  aria-label="Vis næringsinnhold per porsjon eller per 100 g"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={nutritionMode === "perServing"}
+                    className="em-flap"
+                    onClick={() => setNutritionMode("perServing")}
+                  >
+                    Per porsjon
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={nutritionMode === "per100g"}
+                    className="em-flap"
+                    onClick={() => setNutritionMode("per100g")}
+                  >
+                    Per 100 g
+                  </button>
+                </div>
+                <div className="em-card em-card--pad">
+                  <NutritionPanel
+                    rows={activeNutritionRows}
+                    source={recipe.nutritionSource}
+                    referenceSource={HELSEDIR_REFERANSEVERDIER_TAG}
+                    coverage={activeNutritionRows ? (recipe.nutritionComplete ? "god" : "delvis") : "mangler"}
+                  />
+                  {nutritionMode === "perServing" && showKcalRoundingNote ? (
+                    <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+                      * Ingrediensmengdene rundes av til pene tall, og det kan derfor oppstå små avvik
+                      mellom hvor mange kcal du ba om og hvor mange kcal du faktisk får av en porsjon.
+                    </p>
+                  ) : null}
+                  {hasPartialNutritionRow ? (
+                    <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+                      † Delsum: bare noen av ingrediensene har data for dette næringsstoffet, så det
+                      reelle tallet er trolig høyere.
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              <div className="em-card em-card--pad">
+                <NutritionPanel rows={null} source={recipe.nutritionSource} coverage="mangler" />
+              </div>
+            )}
+          </div>
 
           <Section title="Miljø per porsjon">
             {scaledEnvironmentRows ? (

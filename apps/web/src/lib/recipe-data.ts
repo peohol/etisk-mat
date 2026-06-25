@@ -87,6 +87,11 @@ export interface NutritionAmountRow {
   label: string;
   /** Per-porsjon-mengde ved oppskriftens egen energi (uskalert). */
   amountPerServing: number;
+  /**
+   * Mengde per 100 g av retten (rettens iboende sammensetning, uavhengig av porsjonsvalg/kcal-mål).
+   * = total mengde i retten / total løst masse × 100. Brukes av «Per 100 g»-visningen (ADR 0102).
+   */
+  amountPer100g: number;
   /** Enhet/formatering: energi (kcal), masse (gram) eller mikronæring (mg/µg). */
   unit: "kcal" | "g" | "mg" | "µg";
   /** Kildenøkkelen radens verdi summeres fra (for å koble til per-linje-bidrag ved avrunding). */
@@ -159,9 +164,22 @@ interface BuiltRows<Row> {
 function buildNutritionRows(nutrients: RecipeNutrientsPerServing): BuiltRows<NutritionAmountRow> | null {
   const rows: NutritionAmountRow[] = [];
   let displayedComplete = true;
+  // Faktor fra per-porsjon-mengde til per-100-g-av-retten: (per porsjon × porsjoner) = total mengde
+  // i retten; del på total løst masse og × 100. Rettens iboende sammensetning (uavhengig av antall
+  // porsjoner / kcal-mål). 0 når ingen masse er løst (da finnes uansett ingen rader å vise).
+  const per100gFactor =
+    nutrients.totalResolvedMassGrams > 0
+      ? (nutrients.servings * 100) / nutrients.totalResolvedMassGrams
+      : 0;
   const kcal = nutrients.energyPerServing.kcal;
   if (kcal) {
-    rows.push({ label: "Energi", amountPerServing: kcal.amountPerServing, unit: "kcal", sourceUnit: "kcal" });
+    rows.push({
+      label: "Energi",
+      amountPerServing: kcal.amountPerServing,
+      amountPer100g: kcal.amountPerServing * per100gFactor,
+      unit: "kcal",
+      sourceUnit: "kcal",
+    });
     if (!kcal.complete) displayedComplete = false;
   }
   for (const def of NUTRIENT_ROW_ORDER) {
@@ -170,6 +188,7 @@ function buildNutritionRows(nutrients: RecipeNutrientsPerServing): BuiltRows<Nut
     rows.push({
       label: def.label,
       amountPerServing: entry.gramsPerServing,
+      amountPer100g: entry.gramsPerServing * per100gFactor,
       unit: "g",
       sourceUnit: def.unit,
       indent: def.indent,
@@ -184,6 +203,7 @@ function buildNutritionRows(nutrients: RecipeNutrientsPerServing): BuiltRows<Nut
     rows.push({
       label: def.label,
       amountPerServing: entry.amountPerServing,
+      amountPer100g: entry.amountPerServing * per100gFactor,
       unit: entry.physicalUnit,
       sourceUnit: def.unit,
       partial: !entry.complete,
