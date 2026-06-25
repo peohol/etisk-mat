@@ -15,15 +15,17 @@ describe("publishedIngredientNutrition – miljø/velferd (Fase D, problem 6)", 
     expect(result.environmentScore).not.toBeNull();
     expect(result.environmentScore?.dimension).toBe("environment");
     expect(result.environmentSources.length).toBeGreaterThan(0);
-    // Plante → velferd er ikke relevant.
+    // Plante → velferd er ikke relevant (skal ikke vises i det hele tatt).
     expect(result.welfareScore).toBeNull();
     expect(result.welfareSources).toEqual([]);
+    expect(result.welfareApplicable).toBe(false);
   });
 
   it("gir både miljø- og velferdsskår (med Animalia-kilde) for melk", () => {
     const result = publishedIngredientNutrition(ingredient("ing-mvt-melk"));
     expect(result.environmentScore?.dimension).toBe("environment");
     expect(result.welfareScore?.dimension).toBe("welfare");
+    expect(result.welfareApplicable).toBe(true);
     expect(result.welfareSources.some((source) => source.id === "src-animalia-kjottets-tilstand")).toBe(
       true,
     );

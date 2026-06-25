@@ -183,17 +183,20 @@ function DimensionScoreSection({
   score,
   sources,
   footerText,
+  missingText,
 }: {
   title: string;
   dimension: "environment" | "welfare";
-  score: Score;
+  score: Score | null;
   sources: SourceLike[];
   footerText: string;
+  /** Vises når skår mangler (ærlig «Ikke vurdert»-tilstand, ADR 0093/0094). */
+  missingText: string;
 }) {
-  const described = score.explanation.factors.filter((factor) => factor.value != null);
+  const described = score ? score.explanation.factors.filter((factor) => factor.value != null) : [];
   return (
     <Section title={title}>
-      <ScoreRow dimension={dimension} score={score} />
+      <ScoreRow dimension={dimension} score={score ?? undefined} />
       {described.length > 0 ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {described.map((factor) => (
@@ -218,9 +221,9 @@ function DimensionScoreSection({
         }}
       >
         <span className="em-faint" style={{ fontSize: 12 }}>
-          {footerText}
+          {score ? footerText : missingText}
         </span>
-        {sources.length > 0 ? (
+        {score && sources.length > 0 ? (
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {sources.map((source) => (
               <SourceTag key={source.id} source={source} />
@@ -269,6 +272,8 @@ export default async function IngredientDetailPage({
   const environmentSources = corpus ? corpus.environmentSources : [];
   const welfareScore = corpus ? corpus.welfareScore : null;
   const welfareSources = corpus ? corpus.welfareSources : [];
+  // Velferd vises bare når den er RELEVANT (animalsk); plante-ingredienser får ingen velferds-boks.
+  const welfareApplicable = corpus ? corpus.welfareApplicable : false;
   const conversions = conversionsFor(ingredient);
   // Kildestatus for masse-faktatall (tetthet/standardvekt) til «Volum og vekt»-kortet.
   const massFactProvenance = massFactProvenanceFor(ingredient);
@@ -344,23 +349,27 @@ export default async function IngredientDetailPage({
 
           {healthScore ? <HealthScoreSection score={healthScore} /> : null}
 
-          {environmentScore ? (
+          {/* Miljø er alltid relevant: vis skår der vi har bevis, ellers ærlig «Ikke vurdert». */}
+          {corpus ? (
             <DimensionScoreSection
               title="Miljøskår (beregnet)"
               dimension="environment"
               score={environmentScore}
               sources={environmentSources}
               footerText="Klimagass, arealbruk og biodiversitet fra livsløpsdata"
+              missingText="Vi mangler gode nok miljødata for denne ingrediensen ennå. Vi jobber med saken."
             />
           ) : null}
 
-          {welfareScore ? (
+          {/* Velferd kun for animalske ingredienser (relevant); plante → ingen boks. */}
+          {welfareApplicable ? (
             <DimensionScoreSection
               title="Dyrevelferdsskår (beregnet)"
               dimension="welfare"
               score={welfareScore}
               sources={welfareSources}
               footerText="Vurdert etter Welfare Quality-prinsippene"
+              missingText="Vi mangler gode nok dyrevelferdsdata for denne ingrediensen ennå. Vi jobber med saken."
             />
           ) : null}
 

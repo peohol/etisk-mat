@@ -108,6 +108,11 @@ export interface PublishedIngredientNutrition {
   welfareScore: Score | null;
   /** Kildemerker velferdsskåren faktisk brukte (tom når ingen skår). */
   welfareSources: SourceLike[];
+  /**
+   * Er dyrevelferd RELEVANT for ingrediensen (animalsk)? Skiller «ikke vurdert ennå» (animalsk uten
+   * bevis → vis «Ikke vurdert») fra «ikke relevant» (plante → ikke vis velferd i det hele tatt).
+   */
+  welfareApplicable: boolean;
 }
 
 /**
@@ -159,5 +164,13 @@ export function publishedIngredientNutrition(ingredient: Ingredient): PublishedI
     welfareSources = distinctSourceTags(welfareEvidence, welfareResult.score.explanation.evidenceIds);
   }
 
-  return { evidence, healthScore, environmentScore, environmentSources, welfareScore, welfareSources };
+  return {
+    evidence,
+    healthScore,
+    environmentScore,
+    environmentSources,
+    welfareScore,
+    welfareSources,
+    welfareApplicable: welfareResult.applicable,
+  };
 }
