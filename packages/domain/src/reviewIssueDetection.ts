@@ -24,6 +24,33 @@ export function noteContainsQuantity(note: string): boolean {
   return QUANTITY_IN_NOTE_TOKENS.test(foldDiacritics(note.toLowerCase()));
 }
 
+/** Korte, brukerrettede etiketter per issue-type (til publiseringsgatens blocker-liste / admin-UI). */
+const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
+  uncertain_ingredient_match: "Usikker ingrediens-match",
+  missing_nutrition: "Mangler næringsdata",
+  manual_nutrition: "Manuelt innlagt næring",
+  missing_micronutrients: "Mangler mikronæring",
+  borrowed_nutrition: "Lånt næringsdata",
+  composite_ingredient: "Sammensatt rett som ingrediens",
+  ill_defined_quantity: "Uklar/uspesifisert mengde",
+  optional_ingredient: "Valgfri ingrediens",
+  quantity_in_note: "Mengde i fritekstnotat",
+  missing_environment: "Mangler miljødata",
+  missing_welfare: "Mangler dyrevelferdsdata",
+  missing_price: "Mangler prisdata",
+  unused_equipment: "Ubrukt utstyr/beholder",
+  prep_cook_inconsistency: "Feil i forberedelser/tilbereding",
+  missing_kcal_scaling: "Manglende kcal-skalering",
+};
+
+/** Kort, ferdig formulert grunn for publiseringsgatens blocker-liste (med linjenr. der relevant). */
+export function reviewIssueGateLabel(issue: ReviewIssue): string {
+  const base = REVIEW_ISSUE_KIND_LABELS[issue.kind];
+  if (issue.linePosition !== undefined) return `${base} (linje ${issue.linePosition + 1})`;
+  if (issue.equipmentName !== undefined) return `${base}: ${issue.equipmentName}`;
+  return base;
+}
+
 function buildLineIssue(params: {
   candidateId: string;
   ingredientId: string;

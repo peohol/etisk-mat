@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Explanation, Recipe, RecipeCandidate, Score } from "@etisk-mat/domain";
+import { Explanation, Recipe, RecipeCandidate, Score, type ReviewIssue } from "@etisk-mat/domain";
 import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
 import { recipeOverallConfidence, runReviewStep } from "./steps";
 import type { PipelineStores } from "./steps";
@@ -172,6 +172,36 @@ describe("runReviewStep", () => {
     expect(result.candidate.status).toBe("needs_review");
     // Ikke rejected: en skeptiker-fail betyr «trenger bedre grunnlag», ikke at retten er ugyldig.
     expect(saved.candidates.some((c) => c.status === "rejected")).toBe(false);
+  });
+
+  it("valgfri ingrediens ⇒ needs_review + review-issue persistert (ADR 0102/0103)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const issuesByCandidate = new Map<string, ReviewIssue[]>();
+    const withIssues: PipelineStores = {
+      ...stores(saved),
+      reviewIssues: {
+        save: (candidateId, issues) => {
+          issuesByCandidate.set(candidateId, issues);
+          return Promise.resolve();
+        },
+        listFor: (candidateId) => Promise.resolve(issuesByCandidate.get(candidateId) ?? []),
+      },
+    };
+    const client: ModelClient = createStubModelClient(() => PASS);
+    // Ellers publiserbar (pass + høy confidence) – det ENESTE som holder den igjen er den valgfrie linjen.
+    const recipeWithOptional = Recipe.parse({
+      ...recipe(),
+      ingredients: [
+        { ingredientId: "ing-x", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+        { ingredientId: "ing-y", displayQuantity: 1, displayUnit: "stk", optional: true },
+      ],
+    });
+    const result = await runReviewStep(candidate(), recipeWithOptional, [score(0.9)], explanation, client, withIssues);
+
+    expect(result.candidate.status).toBe("needs_review");
+    expect(result.data?.decision.status).toBe("hold");
+    expect(result.data?.decision.blockers.join(" ")).toContain("Valgfri ingrediens");
+    expect(issuesByCandidate.get("cand-1")?.map((i) => i.kind)).toContain("optional_ingredient");
   });
 
   it("ugyldig skeptiker-svar ⇒ halted uten å avansere", async () => {

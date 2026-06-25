@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { RecipeIngredient } from "./recipe";
-import { detectRecipeShapeReviewIssues, noteContainsQuantity } from "./reviewIssueDetection";
+import { ReviewIssue } from "./reviewIssue";
+import {
+  detectRecipeShapeReviewIssues,
+  noteContainsQuantity,
+  reviewIssueGateLabel,
+} from "./reviewIssueDetection";
 
 const TS = "2026-06-25T00:00:00.000Z";
 
@@ -88,5 +93,35 @@ describe("detectRecipeShapeReviewIssues", () => {
         TS,
       ),
     ).toEqual([]);
+  });
+});
+
+describe("reviewIssueGateLabel", () => {
+  it("gir kort etikett med linjenummer (1-basert)", () => {
+    const issue = ReviewIssue.parse({
+      id: "i1",
+      kind: "optional_ingredient",
+      severity: "blocker",
+      subjectType: "recipe_line",
+      candidateId: "c",
+      linePosition: 1,
+      explanation: "x",
+      detectedAt: TS,
+    });
+    expect(reviewIssueGateLabel(issue)).toBe("Valgfri ingrediens (linje 2)");
+  });
+
+  it("inkluderer utstyrsnavn for equipment-issues", () => {
+    const issue = ReviewIssue.parse({
+      id: "i2",
+      kind: "unused_equipment",
+      severity: "warning",
+      subjectType: "equipment",
+      candidateId: "c",
+      equipmentName: "Liten bolle",
+      explanation: "x",
+      detectedAt: TS,
+    });
+    expect(reviewIssueGateLabel(issue)).toBe("Ubrukt utstyr/beholder: Liten bolle");
   });
 });

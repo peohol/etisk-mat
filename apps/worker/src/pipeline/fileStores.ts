@@ -10,6 +10,7 @@ import {
   RecipeEvidenceGatheringResult,
   RecipeStepGenerationResult,
   RejectedCandidate,
+  ReviewIssue,
   Score,
   SkepticReview,
   AttributeProvenance,
@@ -55,6 +56,7 @@ export const PIPELINE_SUBDIRS = [
   "explanations",
   "steps",
   "reviews",
+  "issues",
 ] as const;
 
 /** Maks antall sammenligningskandidater dedup-agenten får (lite korpus lenge; revurderes senere). */
@@ -166,6 +168,25 @@ export async function loadScores(baseDir: string, candidateId: string): Promise<
   const raw = (await readJson(file)) as { scores?: unknown };
   const list = Array.isArray(raw.scores) ? raw.scores : [];
   return list.map((score) => validateOrThrow(Score, score, "Score"));
+}
+
+/** Lagrer review-issues (ADR 0102) for en kandidat, nøklet på kandidat-id. */
+export async function saveReviewIssues(
+  baseDir: string,
+  candidateId: string,
+  issues: ReviewIssue[],
+): Promise<void> {
+  for (const issue of issues) validateOrThrow(ReviewIssue, issue, "ReviewIssue");
+  await writeJson(path.join(baseDir, "issues", `${candidateId}.json`), { candidateId, issues });
+}
+
+/** Leser review-issues for en kandidat (tom liste hvis ingen artefakt). */
+export async function loadReviewIssues(baseDir: string, candidateId: string): Promise<ReviewIssue[]> {
+  const file = path.join(baseDir, "issues", `${candidateId}.json`);
+  if (!existsSync(file)) return [];
+  const raw = (await readJson(file)) as { issues?: unknown };
+  const list = Array.isArray(raw.issues) ? raw.issues : [];
+  return list.map((issue) => validateOrThrow(ReviewIssue, issue, "ReviewIssue"));
 }
 
 /** Lagrer forklaringssteget (ADR 0063): rettens forklaring, nøklet på kandidat-id. */
@@ -469,6 +490,12 @@ export function createFilePipelineStores(
           ),
         };
       },
+    },
+    reviewIssues: {
+      save: async (candidateId, issues) => {
+        await saveReviewIssues(baseDir, candidateId, issues);
+      },
+      listFor: async (candidateId) => loadReviewIssues(baseDir, candidateId),
     },
     ...(options.sourceRecords ? { sourceRecords: options.sourceRecords } : {}),
     ...(options.now ? { now: options.now } : {}),

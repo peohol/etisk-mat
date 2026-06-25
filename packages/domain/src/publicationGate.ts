@@ -84,6 +84,12 @@ export interface PublicationGateInput {
   hasShortExplanation: boolean;
   /** Finnes en teknisk forklaring? */
   hasTechnicalExplanation: boolean;
+  /**
+   * Deterministiske publiseringsblokkere fra review-issue-deteksjonen (ADR 0102/0103): valgfri
+   * ingrediens, uspesifisert/uklar mengde, mengde i fritekstnotat, ubrukt beholder, manglende
+   * miljø-/velferds-/prisdata m.m. Hver streng er en konkret, ferdig formulert grunn.
+   */
+  deterministicBlockers?: string[];
 }
 
 /**
@@ -135,6 +141,9 @@ export function evaluatePublication(input: PublicationGateInput): PublicationDec
   }
   if (!input.hasShortExplanation) blockers.push("Mangler kort forklaring (klart språk).");
   if (!input.hasTechnicalExplanation) blockers.push("Mangler teknisk forklaring.");
+  for (const blocker of input.deterministicBlockers ?? []) {
+    blockers.push(blocker);
+  }
 
   if (input.skepticStatus === undefined) {
     notes.push("Ingen skeptiker-gjennomgang registrert.");

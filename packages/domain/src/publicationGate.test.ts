@@ -128,4 +128,19 @@ describe("evaluatePublication", () => {
     expect(d.status).toBe("hold");
     expect(d.blockers.some((b) => b.includes("Ingen skår"))).toBe(true);
   });
+
+  it("deterministiske blockers (review-issues) holder tilbake selv når alt annet er OK (ADR 0102/0103)", () => {
+    const d = evaluatePublication({
+      ...okInput,
+      enforceConfidenceFloor: false,
+      deterministicBlockers: ["Valgfri ingrediens (linje 2)", "Mengde i fritekstnotat (linje 3)"],
+    });
+    expect(d.status).toBe("hold");
+    expect(d.blockers).toEqual(
+      expect.arrayContaining([
+        "Valgfri ingrediens (linje 2)",
+        "Mengde i fritekstnotat (linje 3)",
+      ]),
+    );
+  });
 });
