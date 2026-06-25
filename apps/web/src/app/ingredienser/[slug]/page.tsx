@@ -173,6 +173,65 @@ function HealthScoreSection({ score }: { score: Score }) {
   );
 }
 
+/**
+ * Forklarbar dimensjonsskår (miljø/dyrevelferd) fra kildebelagte bevis – speiler helse-seksjonen.
+ * Viser delskårer og kildemerkene skåren faktisk brukte (provenance, CLAUDE.md).
+ */
+function DimensionScoreSection({
+  title,
+  dimension,
+  score,
+  sources,
+  footerText,
+}: {
+  title: string;
+  dimension: "environment" | "welfare";
+  score: Score;
+  sources: SourceLike[];
+  footerText: string;
+}) {
+  const described = score.explanation.factors.filter((factor) => factor.value != null);
+  return (
+    <Section title={title}>
+      <ScoreRow dimension={dimension} score={score} />
+      {described.length > 0 ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {described.map((factor) => (
+            <div key={factor.label} className="em-factor em-factor--pos">
+              <span className="em-factor__sign">
+                <Icon name="check" size={11} />
+              </span>
+              <div style={{ fontSize: 13.5, fontWeight: 500, lineHeight: 1.5 }}>
+                {describeScoreFactor(dimension, factor, "ingredient")}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          flexWrap: "wrap",
+        }}
+      >
+        <span className="em-faint" style={{ fontSize: 12 }}>
+          {footerText}
+        </span>
+        {sources.length > 0 ? (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {sources.map((source) => (
+              <SourceTag key={source.id} source={source} />
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </Section>
+  );
+}
+
 export default async function IngredientDetailPage({
   params,
 }: {
@@ -205,6 +264,11 @@ export default async function IngredientDetailPage({
   const corpus = published ? publishedIngredientNutrition(published) : null;
   const evidence = corpus ? corpus.evidence : live.status === "ok" ? live.detail.evidence : [];
   const healthScore = corpus ? corpus.healthScore : live.status === "ok" ? live.detail.healthScore : null;
+  // Miljø/velferd finnes kun for katalog-ingredienser (kildebelagte datasett, ADR 0102/Fase D).
+  const environmentScore = corpus ? corpus.environmentScore : null;
+  const environmentSources = corpus ? corpus.environmentSources : [];
+  const welfareScore = corpus ? corpus.welfareScore : null;
+  const welfareSources = corpus ? corpus.welfareSources : [];
   const conversions = conversionsFor(ingredient);
   // Kildestatus for masse-faktatall (tetthet/standardvekt) til «Volum og vekt»-kortet.
   const massFactProvenance = massFactProvenanceFor(ingredient);
@@ -279,6 +343,26 @@ export default async function IngredientDetailPage({
           </Section>
 
           {healthScore ? <HealthScoreSection score={healthScore} /> : null}
+
+          {environmentScore ? (
+            <DimensionScoreSection
+              title="Miljøskår (beregnet)"
+              dimension="environment"
+              score={environmentScore}
+              sources={environmentSources}
+              footerText="Klimagass, arealbruk og biodiversitet fra livsløpsdata"
+            />
+          ) : null}
+
+          {welfareScore ? (
+            <DimensionScoreSection
+              title="Dyrevelferdsskår (beregnet)"
+              dimension="welfare"
+              score={welfareScore}
+              sources={welfareSources}
+              footerText="Vurdert etter Welfare Quality-prinsippene"
+            />
+          ) : null}
 
           {usedIn.length > 0 ? (
             <Section title="Brukes i">
