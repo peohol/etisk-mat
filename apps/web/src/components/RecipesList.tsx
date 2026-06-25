@@ -423,6 +423,9 @@ export function RecipesList({
     [allResults, exclusion],
   );
   const [showExcluded, setShowExcluded] = useState(false);
+  // «Vis allergeninfo» (oppskriftsfilteret): når på vises allergen-piller på kortene. Lokal visnings-
+  // tilstand (som showExcluded) – av som standard, ikke lagret i preferansene.
+  const [showAllergenInfo, setShowAllergenInfo] = useState(false);
   const results = showExcluded ? allResults : visible;
 
   // Allergen-/ingrediensutelatelser kan redigeres direkte fra filteret (også for ikke-innloggede,
@@ -503,6 +506,8 @@ export function RecipesList({
               onRemoveIngredient={removeExcludedIngredient}
               remember={remember}
               setRemember={setRemember}
+              showAllergenInfo={showAllergenInfo}
+              setShowAllergenInfo={setShowAllergenInfo}
             />
           }
         />
@@ -561,6 +566,8 @@ export function RecipesList({
                   chips={recipe.dietChips}
                   rating={recipe.rating}
                   scores={recipe.scores}
+                  allergens={recipe.allergens}
+                  showAllergens={showAllergenInfo}
                 />
               ))}
             </div>

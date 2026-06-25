@@ -1,6 +1,7 @@
 import { memo } from "react";
 import Link from "next/link";
-import type { Score } from "@etisk-mat/domain";
+import { ALLERGEN_LABELS_NB } from "@etisk-mat/domain";
+import type { Allergen, Score } from "@etisk-mat/domain";
 import { Chip, CompactScores, EmptyInline, Icon, RatingStars, scoreState } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 
@@ -24,6 +25,8 @@ function RecipeCardInner({
   chips = [],
   rating,
   scores,
+  allergens = [],
+  showAllergens = false,
 }: {
   href: string;
   title: string;
@@ -32,6 +35,10 @@ function RecipeCardInner({
   chips?: RecipeCardChip[];
   rating?: { average: number; count: number };
   scores: readonly Score[];
+  /** Allergenene retten inneholder – vises som røde piller nederst når `showAllergens` er på. */
+  allergens?: readonly Allergen[];
+  /** «Vis allergeninfo» fra oppskriftsfilteret: når true vises allergen-pillene på kortet. */
+  showAllergens?: boolean;
 }) {
   const allUnscored = CARD_SCORE_DIMS.every(
     (dimension) => scoreState(scores.find((s) => s.dimension === dimension)).kind === "unscored",
@@ -112,6 +119,16 @@ function RecipeCardInner({
             ) : null}
           </div>
         )}
+
+        {showAllergens && allergens.length > 0 ? (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "flex-end" }}>
+            {allergens.map((allergen) => (
+              <Chip key={allergen} kind="danger" icon="ban">
+                {ALLERGEN_LABELS_NB[allergen]}
+              </Chip>
+            ))}
+          </div>
+        ) : null}
       </div>
     </Link>
   );

@@ -14,7 +14,7 @@ import {
 
 /* Etisk Mat — designprimitiver (tro port av design/app/components.jsx til TSX). */
 
-type ChipKind = "neutral" | "data" | "accent" | "good" | "warn" | "missing";
+type ChipKind = "neutral" | "data" | "accent" | "good" | "warn" | "danger" | "missing";
 
 export function Chip({
   kind = "neutral",
