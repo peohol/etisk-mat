@@ -16,6 +16,24 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 
 ## Fra kritisk gjennomgang
 
+- [x] **`RecipeStep[]` som autoritativ steg-representasjon (ADR 0104):** koblet de allerede
+      agent-genererte strukturerte stegene (ADR 0026/0064) til selve oppskriften, så de blir den
+      autoritative steg-visningen i stedet for å forkastes etter utstyrsutledning. (1) Domene: valgfritt
+      `Recipe.structuredSteps` (additivt/bakoverkompatibelt). (2) Pipeline: `runEquipStep` lagrer stegene
+      på oppskriften; `sync-published-recipes` joiner inn de allerede-lagrede stegene fra
+      `data/pipeline/steps/` via `candidateId` for eldre oppskrifter (alle 15 publiserte fikk dem). (3)
+      Visning: `RecipeDetail` grupperer steg i Forberedelser/Tilbereding/Servering etter `kind` (problem
+      3) og viser «Utstyr: …» per steg (problem 2); felles `resolveGuidedSteps(recipe) = structuredSteps
+      ?? buildGuidedSteps`. (4) Matlagingsmodus bruker samme autoritative steg. Løser de observerte
+      problemene «beholdere ikke forklart» og «forberedelse/tilbereding ustrukturert» ved roten. Live
+      verifisert (pannekaker viser utstyr per steg). GJENSTÅR: agent-generering av steg krever
+      modell-tilkobling; per-steg-timere/sensoriske signaler i visningen.
+- [x] **Review-deteksjon: ubrukt ingrediens (`unused_ingredient`, ADR 0102/0104):** søsteren til
+      `unused_equipment`. En ingredienslinje som aldri refereres av et HANDLINGSsteg i `structuredSteps`
+      («finn fram»-stegene lister alt og teller ikke) flagges som `warning` for admin. Pynt hoppes over;
+      tom/ukjent `structuredSteps` gir ingen funn. Mange data-avhengige issue-kinds er fortsatt definert
+      men ikke produsert (`missing_nutrition`/`-environment`/`-welfare`/`-price`, `composite_ingredient`,
+      `prep_cook_inconsistency`, m.fl.) – neste naturlige deteksjons-utvidelser.
 - [x] **«Min handleliste» – planlagte retter + utledet handleliste (ADR 0086):** innlogget bruker kan
       trykke «Legg til i handleliste» på oppskriftskortene i «Hva kan jeg lage?» (under «x % dekket»).
       Retten havner under «Planlagte retter» på konto-siden, og ingrediensene brukeren manglet samles
