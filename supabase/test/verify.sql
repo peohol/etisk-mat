@@ -21,7 +21,7 @@ declare
     'scores',
     'attribute_provenance', 'attribute_provenance_evidence', 'attribute_provenance_sources',
     'user_ratings', 'user_preferences', 'favorites', 'shopping_lists',
-    'ingredient_review_decisions', 'recipe_review_decisions'
+    'ingredient_review_decisions', 'recipe_review_decisions', 'review_resolutions'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -225,6 +225,18 @@ begin
       )
   ) then
     raise exception 'Mangler UNIQUE(candidate_id) på recipe_review_decisions (ADR 0082)';
+  end if;
+
+  -- (13) ADR 0102: review_resolutions skal håndheve ÉN resolusjon per issue.
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'review_resolutions'::regclass and contype = 'u'
+      and conkey @> (
+        select array_agg(attnum) from pg_attribute
+        where attrelid = 'review_resolutions'::regclass and attname in ('issue_id')
+      )
+  ) then
+    raise exception 'Mangler UNIQUE(issue_id) på review_resolutions (ADR 0102)';
   end if;
 
   raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',
