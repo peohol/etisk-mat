@@ -86,6 +86,16 @@ function StepList({ steps }: { steps: string[] }) {
   );
 }
 
+/** Formaterer et stegs timer-varighet til kort, omtrentlig norsk tekst («35 min», «1 t 30 min»). */
+function formatStepDuration(seconds: number): string {
+  if (seconds < 60) return `${seconds} sek`;
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return remainder === 0 ? `${hours} t` : `${hours} t ${remainder} min`;
+}
+
 /** Fasene strukturerte steg grupperes i (mise en place-stegene utelates – egne seksjoner dekker dem). */
 const STEP_PHASES: { title: string; kinds: StepKind[] }[] = [
   { title: "Forberedelser", kinds: ["preheat", "prep", "measure"] },
@@ -116,6 +126,24 @@ function StructuredStepList({ steps }: { steps: RecipeStep[] }) {
                     {step.equipment.length > 0 ? (
                       <span className="em-faint" style={{ display: "block", marginTop: 4, fontSize: 12 }}>
                         Utstyr: {step.equipment.join(", ")}
+                      </span>
+                    ) : null}
+                    {step.timer ? (
+                      <span className="em-faint" style={{ display: "block", marginTop: 4, fontSize: 12 }}>
+                        Tid: ca. {formatStepDuration(step.timer.durationSeconds)}
+                      </span>
+                    ) : null}
+                    {step.sensoryCue ? (
+                      <span
+                        style={{
+                          display: "block",
+                          marginTop: 4,
+                          fontSize: 12.5,
+                          fontStyle: "italic",
+                          color: "var(--em-ink-2)",
+                        }}
+                      >
+                        Tegn på at det er klart: {step.sensoryCue}
                       </span>
                     ) : null}
                   </span>
