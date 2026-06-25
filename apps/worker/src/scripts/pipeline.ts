@@ -1,5 +1,8 @@
 import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { ReviewResolution } from "@etisk-mat/domain";
+import { validateOrThrow } from "@etisk-mat/validation";
 import { handleStart, handleStatus, handleSubmit, type SubmitStep } from "../pipeline/pipelineCli";
 import { handleCrawl } from "../pipeline/crawlCli";
 import { handleOrchestrate } from "../pipeline/orchestrateCli";
@@ -9,6 +12,7 @@ import {
   handleApplyRecipeReviews,
   staticDecisionsPort,
 } from "../pipeline/applyRecipeReviewsCli";
+import { handleApplyReviewIssues, staticResolutionsPort } from "../pipeline/applyReviewIssuesCli";
 import { handleReassess } from "../pipeline/reassessCli";
 import { handleAcquireGaps } from "../pipeline/acquireGapsCli";
 import { handleFillIn } from "../pipeline/fillInCli";
@@ -24,6 +28,8 @@ import { handleFillIn } from "../pipeline/fillInCli";
  *   pnpm pipeline apply-reviews [--dry-run]   (realiser admins ingrediens-review-beslutninger fra Supabase)
  *   pnpm pipeline apply-recipe-reviews [--approve <id[,id]>] [--reject <id[,id]>] [--note <tekst>] [--dry-run]
  *       (publiser/forkast oppskrifter admin har vurdert; --approve/--reject = lokal beslutning uten Supabase, ADR 0082/0097)
+ *   pnpm pipeline apply-review-issues [--resolutions-file <sti>] [--dry-run]
+ *       (effektuer admins review-resolusjoner: rett mengde/fjern linje osv.; Supabase eller lokal JSON-fil, ADR 0102/0103)
  *   pnpm pipeline reassess [--dry-run]        (re-innta publiserte oppskrifter med utdaterte skårer)
  *   pnpm pipeline fill-in [--list | --candidate <id> [--apply]]   (admin fyller masse på tilbakeholdte oppskrifter, ADR 0095)
  *   pnpm pipeline status
@@ -150,6 +156,31 @@ async function main(): Promise<number> {
     return result.ok ? 0 : 1;
   }
 
+  if (command === "apply-review-issues") {
+    // Effektuerer admins review-RESOLUSJONER (ADR 0102/0103). Default: Supabase. Lokalt håndtrykk
+    // (ADR 0097): --resolutions-file <sti> til en JSON-array av ReviewResolution.
+    const file = arg("resolutions-file");
+    let resolutionsPort;
+    if (file !== undefined) {
+      try {
+        const raw = JSON.parse(await readFile(path.resolve(file), "utf8")) as unknown;
+        const list = Array.isArray(raw) ? raw : [];
+        resolutionsPort = staticResolutionsPort(
+          list.map((item) => validateOrThrow(ReviewResolution, item, "ReviewResolution")),
+        );
+      } catch (error) {
+        console.error(`Kunne ikke lese --resolutions-file: ${error instanceof Error ? error.message : String(error)}`);
+        return 1;
+      }
+    }
+    const result = await handleApplyReviewIssues(baseDir, {
+      dryRun: process.argv.includes("--dry-run"),
+      ...(resolutionsPort ? { resolutions: resolutionsPort } : {}),
+    });
+    console.log(result.message);
+    return result.ok ? 0 : 1;
+  }
+
   if (command === "reassess") {
     const result = await handleReassess(baseDir, { dryRun: process.argv.includes("--dry-run") });
     console.log(result.message);
@@ -173,7 +204,7 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  console.error("Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|apply-recipe-reviews|reassess|fill-in|status (se docs/runbooks/routine-oppskriftsimport.md).");
+  console.error("Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|apply-recipe-reviews|apply-review-issues|reassess|fill-in|status (se docs/runbooks/routine-oppskriftsimport.md).");
   return 1;
 }
 
