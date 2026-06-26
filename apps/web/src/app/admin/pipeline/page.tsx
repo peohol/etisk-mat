@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { loadPipelineAdminData, statusNextAction } from "@/data/pipeline-admin";
+import { loadAllReviewIssues, openIssueCountByCandidate } from "@/data/review-issue";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
+import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 
 export const metadata: Metadata = {
   title: "Oppskriftspipeline (admin) – Etisk mat",
@@ -42,6 +44,12 @@ export default async function AdminPipelinePage() {
   const { available, inbox, candidates, ingredientDrafts } = loadPipelineAdminData();
   const recipeDecisions = await loadRecipeReviewDecisions();
   const decisionByCandidate = new Map(recipeDecisions.map((d) => [d.candidateId, d]));
+  // Åpne review-problemer per kandidat (ADR 0102) – vises som lenke til detaljsiden der de løses, også
+  // for `published` kandidater som beholdt warning-issues (de er ellers en blindvei).
+  const openIssuesByCandidate = openIssueCountByCandidate(
+    loadAllReviewIssues(),
+    await loadReviewResolutions(),
+  );
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
@@ -124,6 +132,16 @@ export default async function AdminPipelinePage() {
                             Vurder oppskrift →
                           </Link>
                         )}
+                      </p>
+                    ) : null}
+                    {candidate.status !== "rejected" && (openIssuesByCandidate.get(candidate.id) ?? 0) > 0 ? (
+                      <p className="mt-1 text-sm">
+                        <Link
+                          href={`/admin/pipeline/${candidate.id}`}
+                          className="font-medium text-amber-800 hover:underline"
+                        >
+                          {openIssuesByCandidate.get(candidate.id)} åpne problemer – se og løs →
+                        </Link>
                       </p>
                     ) : null}
                     {candidate.coverage ? (

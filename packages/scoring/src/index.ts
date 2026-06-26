@@ -45,7 +45,12 @@ export { ingredientHealthScore, hasExtendedHealthData } from "./ingredientHealth
 export type { IngredientHealthScoreOptions } from "./ingredientHealth";
 export { environmentScoreV1 } from "./environmentV1";
 export type { EnvironmentScoreV1Options } from "./environmentV1";
-export { welfareScoreV1, isWelfareApplicableCategory, WELFARE_CRITICAL_THRESHOLD } from "./welfareV1";
+export {
+  welfareScoreV1,
+  isWelfareApplicableCategory,
+  isScorableWelfareEvidence,
+  WELFARE_CRITICAL_THRESHOLD,
+} from "./welfareV1";
 export type { WelfareScoreV1Options, WelfareScoreV1Result } from "./welfareV1";
 export { ethicsScoreV1 } from "./ethicsV1";
 export {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EvidenceItem, Ingredient, Score } from "@etisk-mat/domain";
-import { welfareScoreV1 } from "./index";
+import { isScorableWelfareEvidence, welfareScoreV1 } from "./index";
 import type { IngredientScoringInput } from "./index";
 
 const ING_ID = "ing-1";
@@ -148,5 +148,19 @@ describe("welfareScoreV1 (welfare@1.0.0)", () => {
     if (!result.applicable) throw new Error("forventet applicable");
     expect(result.score.value).toBe(1);
     expect(result.score.confidence).toBe(0);
+  });
+});
+
+describe("isScorableWelfareEvidence", () => {
+  it("godtar et skårbart wq_*-bevis for ingrediensen", () => {
+    expect(isScorableWelfareEvidence(wq("wq_health", 80), ING_ID)).toBe(true);
+  });
+
+  it("avviser bevis med feil dimensjon, basis, enhet, subjekt eller uten verdi", () => {
+    expect(isScorableWelfareEvidence(wq("wq_health", 80, { dimension: "health" }), ING_ID)).toBe(false);
+    expect(isScorableWelfareEvidence(wq("wq_health", 80, { valueBasis: "per_100g" }), ING_ID)).toBe(false);
+    expect(isScorableWelfareEvidence(wq("wq_health", 80, { subjectId: "annen" }), ING_ID)).toBe(false);
+    // Ikke-skårbar enhet (beskrivende/feil enhet) – telles ikke som velferdsdekning.
+    expect(isScorableWelfareEvidence(wq("kg_co2e", 80, { valueUnit: "kg_co2e" }), ING_ID)).toBe(false);
   });
 });

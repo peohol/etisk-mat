@@ -9,10 +9,12 @@ import {
   canTransitionCandidate,
   crossCheckIngredientQuantities,
   detectEquipmentReviewIssues,
+  detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
   detectRecipeShapeReviewIssues,
   detectUnusedIngredientReviewIssues,
   evaluatePublication,
+  type WelfareCoverageLine,
   normalizeSourceUrlKey,
   normalizeTitleKey,
   reviewIssueGateLabel,
@@ -39,7 +41,12 @@ import type {
   RecipeDedupExistingRecipe,
 } from "@etisk-mat/prompts";
 import { contentHash, type ModelClient } from "@etisk-mat/agents";
-import { recipeScoresV1, type RecipeScoresV1Result } from "@etisk-mat/scoring";
+import {
+  isScorableWelfareEvidence,
+  isWelfareApplicableCategory,
+  recipeScoresV1,
+  type RecipeScoresV1Result,
+} from "@etisk-mat/scoring";
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
 import { resolveIngredientMassFacts } from "@etisk-mat/matvaretabellen";
 import { assessIngredientReadiness, describeHeldBack } from "./ingredientReadiness";
@@ -1265,6 +1272,26 @@ export async function runReviewStep(
   // (valgfri ingrediens, uspesifisert mengde, mengde i fritekstnotat) som skal stoppe publisering og
   // rutes til admin-review. Persisteres som pipeline-OUTPUT (fil-artefakt) og mates inn i gaten.
   const detectedAt = nowOf(stores)().toISOString();
+
+  // Datadrevet velferdshull (ADR 0075/0102): for hver ingredienslinje slår vi opp kategorien (animalsk?)
+  // og om det finnes velferdsbevis. KUN animalske linjer er relevante – plante-/vannlinjer hoppes over,
+  // så vi unngår falske positiver. Oppslagene skjer her (i pipeline-laget med stores); selve regelen er
+  // den rene `detectMissingWelfareReviewIssues`.
+  const welfareLines: WelfareCoverageLine[] = [];
+  for (const [linePosition, line] of recipe.ingredients.entries()) {
+    const ingredient = await stores.ingredients.getById(line.ingredientId);
+    const welfareRelevant = ingredient ? isWelfareApplicableCategory(ingredient.category) : false;
+    // «Dekket» = har SKÅRBART velferdsbevis (samme krav som welfareScoreV1), ikke bare et hvilket som
+    // helst velferds-bevis – ellers kunne et beskrivende/ikke-skårbart bevis skjult et hull som den
+    // publiserte skåren fortsatt mangler brukbar velferd for (Codex P2).
+    const hasWelfareEvidence = welfareRelevant
+      ? (await stores.evidence.welfareFor(line.ingredientId)).some((evidence) =>
+          isScorableWelfareEvidence(evidence, line.ingredientId),
+        )
+      : false;
+    welfareLines.push({ ingredientId: line.ingredientId, linePosition, welfareRelevant, hasWelfareEvidence });
+  }
+
   const reviewIssues = [
     ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
     ...detectEquipmentReviewIssues(candidate.id, recipe.equipment, recipe.steps, detectedAt),
@@ -1275,6 +1302,7 @@ export async function runReviewStep(
       detectedAt,
     ),
     ...detectPrepCookInconsistencyReviewIssues(candidate.id, recipe.structuredSteps, detectedAt),
+    ...detectMissingWelfareReviewIssues(candidate.id, welfareLines, detectedAt),
   ];
   if (stores.reviewIssues) {
     await stores.reviewIssues.save(candidate.id, reviewIssues);
