@@ -1,9 +1,9 @@
 # Forslag 08: Kostråd-drevet matgruppe-komponent i helseskåren
 
-> **Status:** FORSLAG – til repo-eiers beslutning. Ingen kode endrer skår før dette er godkjent.
-> Bygger på at Helsedir-datakranen nå er åpnet (ADR 0077: committet metodikk-snapshot,
-> `src-helsedir-kostrad`) og at helse-kalibreringen er gjort sporbar (ADR 0106). Foreslår en NY,
-> versjonert delkomponent (`health@1.3.0`), ikke en endring av dagens terskler.
+> **Status:** **GODKJENT av repo-eier 2026-06-26.** Vedtatt vekt: **10 %** (det reserverte D-slottet);
+> matgruppe-rekkefølgen/retningene under er bekreftet. Implementeres som en NY, versjonert delkomponent
+> (`health@1.3.0`) – ikke en endring av dagens terskler. Bygger på at Helsedir er godkjent kilde
+> (ADR 0077, `src-helsedir-kostrad`) og at helse-kalibreringen er gjort sporbar (ADR 0106). Se ADR 0107.
 
 ## Kort sagt
 
@@ -136,21 +136,25 @@ ikke straffe det samme to ganger:
 6. **Visning:** matgruppe-bidraget forklart per ingrediens/oppskrift; kostråd-kilden kreditert på
    `/kilder` (allerede gruppert under «Faglig grunnlag for helsevurderingen»).
 
-## Åpne spørsmål til repo-eier (du bestemmer)
+## Repo-eiers beslutning (2026-06-26)
+
+> **Vedtatt:** Ja til komponenten. **Vekt = 10 %** (det reserverte D-slottet). Matgruppe-rekkefølgen
+> og retningene i tabellen over er bekreftet, inkludert at **bearbeidet kjøtt** trekker sterkest ned
+> («spis minst mulig», WHO/IARC gruppe 1) og at **belgvekster** løftes sterkest opp. Magert hvitt
+> kjøtt/egg/magert meieri er **nøytrale** i v1. Salt/sukker holdes i sammensetnings­modellen (ingen
+> dobbelttelling). Eksakte tall innenfor hvert bånd avledes/kalibreres og sanity-sjekkes mot korpuset
+> før publisering; ingen vekt fabrikkeres.
+
+## Opprinnelige åpne spørsmål (nå besvart, beholdt som historikk)
 
 1. **Vil du ha en matgruppe-komponent i det hele tatt**, eller skal helse forbli ren nutrient
-   profiling? (Anbefaling: ja – det er den manglende kostråds-dimensjonen, nå med kilde.)
-2. **Vekt:** skal den fylle det reserverte D-slottet (10 av 90→100), eller et annet nivå? Hvor mye
-   skal matvarevalg telle mot næringssammensetning?
-3. **Hvilke matgrupper** skal med i v1, og med hvilken retning? (Forslag: tabellen over.)
-4. **Bearbeidet kjøtt:** like hardt nedtrekk som de epidemiologiske signalene tilsier (WHO/IARC:
-   bearbeidet kjøtt gruppe 1-karsinogen), eller mildere/konservativt i v1?
-5. **Fullkorn-/bearbeidet-flagg:** utlede deterministisk fra Matvaretabellen der mulig, eller kuratere
-   manuelt med provenans? (Anbefaling: deterministisk der data finnes, ellers kuratert.)
-6. **Magrere meieri / hvitt kjøtt / egg:** nøytrale i v1, eller egne (svakere) signaler?
-
-Si ja/nei/juster på disse, så bygger jeg datalaget og de rene avbildningene (uten å publisere skår)
-som neste steg, med tallene avledet fra ankrene – aldri fabrikkert.
+   profiling? → **Ja.**
+2. **Vekt:** D-slottet (10 av 90→100) eller annet nivå? → **10 % (D-slottet).**
+3. **Hvilke matgrupper / retning** i v1? → **Tabellen over, bekreftet.**
+4. **Bearbeidet kjøtt:** hardt nedtrekk (WHO/IARC gruppe 1) eller mildere? → **Hardest ned.**
+5. **Fullkorn-/bearbeidet-flagg:** deterministisk eller kuratert? → **Deterministisk der data finnes,
+   ellers kuratert (med provenans, `isExampleData` til kvalitetssikret).**
+6. **Magrere meieri / hvitt kjøtt / egg:** nøytrale eller egne signaler? → **Nøytrale i v1.**
 
 ---
 

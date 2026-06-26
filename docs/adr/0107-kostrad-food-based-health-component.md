@@ -1,6 +1,9 @@
-# ADR 0107: Kostråd-drevet matgruppe-komponent i helseskåren (FORSLAG)
+# ADR 0107: Kostråd-drevet matgruppe-komponent i helseskåren
 
-- Status: **Foreslått** (avventer repo-eier-beslutning – ingen kode endrer skår ennå)
+- Status: **Akseptert** (repo-eier 2026-06-26). Vedtatt vekt: **10 %** (det reserverte D-slottet);
+  matgruppe-rekkefølgen/retningene bekreftet. Implementeres som `health@1.3.0` – bygges inkrementelt:
+  først kildebelagt anker-datasett + matgruppe-klassifisering + ren beregning (ingen skårendring),
+  deretter formel-byttet med re-skåring.
 - Dato: 2026-06-26
 - Relaterte: ADR 0077 (Helsedir-innhenting, `src-helsedir-kostrad`), ADR 0106 (kalibrerings-provenans),
   ADR 0100/0101 (health@1.2.x), ADR 0096 (re-skoping – fjernet matgruppe-utfallsdelskåren),
@@ -22,10 +25,12 @@ dokumentnivå – ikke selve kostråd-tallene; de kvantitative ankrene er ekster
 som eget, versjonert anker-datasett før kalibrering (se forslag 08, faseplan steg 1). Dermed kan
 matgruppe-signalet gjeninnføres – nå med en godkjent kilde.
 
-## Beslutning som foreslås
+## Beslutning
 
 Innføre en NY, versjonert delkomponent **`health@1.3.0`** (+ `health-recipe@1.3.0`) som legger et
-**matgruppe-justeringssignal** oppå nutrient-profilen, forankret i kostrådene:
+**matgruppe-justeringssignal** oppå nutrient-profilen, forankret i kostrådene. **Vedtatt vekt: 10 %**
+(det reserverte D-slottet); matgruppe-rekkefølgen/retningene i forslag 08 er bekreftet (bearbeidet
+kjøtt sterkest ned; belgvekster sterkest opp; magert hvitt kjøtt/egg/magert meieri nøytrale):
 
 - **Retning** per matgruppe (oppmuntres/begrenses) leses direkte av kostrådene (kildebelagt).
 - **Størrelse** (vekter/terskler) avledes fra kostrådenes kvantitative mål (≥ 500 g grønt/dag;
@@ -39,16 +44,17 @@ Innføre en NY, versjonert delkomponent **`health@1.3.0`** (+ `health-recipe@1.3
 
 Detaljert design, kvantitative ankre med kilder, risikoer og åpne spørsmål: se forslag 08.
 
-## Hvorfor en ADR i «Foreslått»-status
+## Beslutningseier
 
 Vektene og tersklene i en helse-skåringsformel er **repo-eiers (legens) faglige beslutning** – det er
-nettopp den «modellbeslutningen» ADR 0077 holdt åpen. Denne ADR-en dokumenterer veivalget og rammene
-(kildeforankring, ingen fabrikkering, versjonering, ortogonalitet), men **ingen kode endrer publiserte
-skår** før repo-eier har svart på de åpne spørsmålene i forslag 08. Ved godkjenning oppdateres status
-til «Akseptert», formelen versjoneres i `versions.ts`, og en endelig `docs/scoring/health-1.3.0.md`
-opprettes.
+nettopp den «modellbeslutningen» ADR 0077 holdt åpen. Repo-eier har nå vedtatt komponenten og vekten
+(10 %, 2026-06-26). Denne ADR-en dokumenterer veivalget og rammene
+(kildeforankring, ingen fabrikkering, versjonering, ortogonalitet). Implementeringen er **inkrementell**:
+først kildebelagt anker-datasett + matgruppe-klassifisering + ren beregning (ingen skårendring), så
+selve formel-byttet (`versions.ts` → `health@1.3.0`) med en endelig `docs/scoring/health-1.3.0.md` og
+re-skåring (ADR 0068). **Publiserte skår endres først ved formel-byttet**, ikke i foundation-steget.
 
-## Konsekvenser (hvis godkjent)
+## Konsekvenser
 
 - Helseskåren får endelig en kildebelagt matvarebasert dimensjon i tillegg til næringssammensetning –
   tettere på hvordan kostrådene faktisk er formulert.
