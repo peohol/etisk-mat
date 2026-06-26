@@ -31,8 +31,14 @@ export const FORMULA_VERSIONS = {
    * Fortsatt heuristisk – ikke en validert medisinsk helsevurdering. Se docs/scoring/health-1.2.1.md
    * (1.2.0 beholdt som historikk). 1.0.0/1.1.0 beholdes uendret (1.1.0 brukes som fallback for
    * ingredienser med kun grunnleggende makrodata).
+   *
+   * 1.3.0 (ADR 0108) tar i bruk det reserverte D-slottet med en KOSTRÅD-DREVET matgruppe-komponent
+   * (vedtatt vekt 10 %): ingrediensen klassifiseres til en kostråd-matgruppe (grønt/belgvekst/fullkorn/
+   * fisk/nøtter oppmuntret; rødt/bearbeidet kjøtt begrenset; resten nøytralt) og gir et samsvarssignal
+   * `[1,100]`. A/B/C-tersklene er uendret (sammensetnings­skåren bevart); D legges til, så nevneren er nå
+   * 100. Ortogonal til sammensetnings­modellen (salt/sukker telles ikke dobbelt). Se docs/scoring/health-1.3.0.md.
    */
-  healthV2: "health@1.2.1",
+  healthV2: "health@1.3.0",
   /**
    * Godkjente oppskriftsskårer (forslag 05, ADR 0037): dimensjonsspesifikk aggregering fra
    * underliggende data, publisert per 100 g (vedtatt grunnlag). Helse fra rettens næringsprofil;
@@ -46,10 +52,13 @@ export const FORMULA_VERSIONS = {
    * massevektede næringsprofil (aldri naivt snitt av ingrediensskårer) gjennom de SAMME
    * delskår-avbildningene som `health@1.2.1`, med per-porsjon-salt der porsjonsgrunnlag finnes.
    * Manglende masse/næringsdata senker confidence og forklares; retten holdes aldri tilbake. Arver
-   * 1.2.1-kalibreringen av tersklene (ADR 0101). Se docs/scoring/health-1.2.1.md. `health-recipe@1.1.0`
-   * beholdes uendret som egen versjon.
+   * 1.2.1-kalibreringen av tersklene (ADR 0101). `health-recipe@1.1.0` beholdes uendret som egen versjon.
+   *
+   * 1.3.0 (ADR 0108) legger til den kostråd-drevne matgruppe-komponenten (D, 10 %), MASSEVEKTET over
+   * rettens ingredienser (prinsipp 8 – aldri naivt snitt), gjennom de samme D-avbildningene som
+   * ingrediensnivået. Se docs/scoring/health-1.3.0.md.
    */
-  healthRecipeV2: "health-recipe@1.2.1",
+  healthRecipeV2: "health-recipe@1.3.0",
   environmentRecipeV1: "environment-recipe@1.1.0",
   welfareRecipeV1: "welfare-recipe@1.0.0",
   /**
@@ -59,8 +68,10 @@ export const FORMULA_VERSIONS = {
    * inndata-avhengigheten: uten det kunne ikke oppdateringsagenten/forkastningsgaten skille en
    * `ethics_below_threshold`-forkastning laget med gammel helse-kalibrering fra en ny (arkiverte
    * forkastninger hopper over re-skåring og lagrer kun `ethics.formulaVersion`). Se ADR 0101.
+   * Patch-bumpet på nytt til 1.0.2 (ADR 0108): helse-inndata endret seg da `health-recipe@1.3.0` la
+   * til matgruppe-delskåren, så etikkverdien endres også – samme inndata-avhengighet enkodes.
    */
-  ethicsRecipeV1: "ethics-recipe@1.0.1",
+  ethicsRecipeV1: "ethics-recipe@1.0.2",
   /**
    * Godkjent velferdsrubrikk: avbilder rådata (sjøfasedødelighet m.m.) → `wq_*`-delskårer for
    * oppdrettsfisk. Konservativ (streng fiskemodell). Se docs/scoring/welfare-rubric-0.1.0.md og

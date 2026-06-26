@@ -147,6 +147,40 @@ export type {
   MicronutrientCalibrationProvenance,
 } from "./healthCalibrationProvenance";
 
+// Kostråd-drevet matgruppe-komponent (vedtatt, ADR 0108) – foundation: anker-datasett + klassifisering
+// + ren beregning. ENNÅ IKKE koblet inn i helse-formelen (formel-byttet til health@1.3.0 er et eget steg).
+export {
+  KOSTRAD_ANCHORS,
+  KOSTRAD_ANCHORS_VERSION,
+  KOSTRAD_SOURCE_RECORD_ID,
+  KOSTRAD_PUBLISHER,
+  KOSTRAD_LICENSE,
+  KOSTRAD_RETRIEVED_AT,
+  KOSTRAD_SOURCE_URLS,
+  kostradAnchor,
+} from "./kostradAnchors";
+export type { KostradAnchor, KostradDirection } from "./kostradAnchors";
+export {
+  mapFoodGroupAlignment,
+  aggregateFoodGroupAlignment,
+  FOOD_GROUP_ALIGNMENT_VERSION,
+  FOOD_GROUP_ALIGNMENT_WEIGHT,
+  FOOD_GROUP_ALIGNMENT_VALUE,
+  FOOD_GROUP_LABELS_NB,
+} from "./foodGroupAlignment";
+export type {
+  KostradFoodGroup,
+  FoodGroupRefinement,
+  FoodGroupAlignment,
+  FoodGroupMassPart,
+  AggregatedFoodGroupAlignment,
+} from "./foodGroupAlignment";
+export {
+  KOSTRAD_FOOD_GROUP_REFINEMENTS,
+  KOSTRAD_FOOD_GROUP_REFINEMENTS_VERSION,
+  foodGroupRefinementFor,
+} from "./foodGroupRefinements";
+
 // Faktabaserte per-porsjon-miljømengder (ingen Score, ingen normalisering). Speiler recipeNutrients.
 export {
   estimateRecipeEnvironmentPerServing,

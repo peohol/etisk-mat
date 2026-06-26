@@ -95,7 +95,7 @@ function run(
   );
 }
 
-describe("recipeScoresV1 (helse @1.2.1, miljø @1.1.0, velferd/etikk @1.0.0)", () => {
+describe("recipeScoresV1 (helse @1.3.0, miljø @1.1.0, velferd/etikk @1.0.0)", () => {
   it("helse: rettens næringsprofil per 100 g mater de godkjente avbildningene (health-recipe@1.2.1)", () => {
     // To linjer à 100 g: fiber 10 og 0 → rettens fiber per 100 g = 5. Med kun fiberdata har bare
     // delskår A (gunstig næringstetthet) grunnlag → mapFiberPer100g(5) (renormalisert til seg selv).
@@ -110,8 +110,9 @@ describe("recipeScoresV1 (helse @1.2.1, miljø @1.1.0, velferd/etikk @1.0.0)", (
     expect(() => Score.parse(health)).not.toThrow();
     expect(health.subjectType).toBe("recipe");
     expect(health.basis).toBe("per_100g");
-    expect(health.formulaVersion).toBe("health-recipe@1.2.1");
-    expect(health.value).toBeCloseTo(83.333, 2);
+    expect(health.formulaVersion).toBe("health-recipe@1.3.0");
+    // health@1.3.0: A/B/C som før (renorm 83,333) + matgruppe-delskår D=88 (grønnsak) vektet inn (10/100).
+    expect(health.value).toBeCloseTo(84.37, 2);
     expect(health.explanation.caveats.some((c) => c.includes("tilberedte"))).toBe(true);
     expect(health.explanation.caveats.some((c) => c.includes("holder ikke oppskriften tilbake"))).toBe(
       true,
@@ -125,8 +126,8 @@ describe("recipeScoresV1 (helse @1.2.1, miljø @1.1.0, velferd/etikk @1.0.0)", (
       [ing("a"), ing("b")],
       [ev("a", "health", "g_fiber", 10)],
     );
-    // mapFiberPer100g(10) = 100 (delskår A alene). Profilen er nær a (ikke fortynnet av b).
-    expect(result.health!.value).toBeCloseTo(100, 5);
+    // mapFiberPer100g(10) = 100 (delskår A). + matgruppe-delskår D=88 (grønnsak): (100·35 + 88·10)/45 = 97,333.
+    expect(result.health!.value).toBeCloseTo(97.333, 2);
   });
 
   it("miljø: massevektet intensitet per kg med konservativt scenario per ingrediens", () => {
@@ -175,7 +176,7 @@ describe("recipeScoresV1 (helse @1.2.1, miljø @1.1.0, velferd/etikk @1.0.0)", (
       ],
     );
     expect(result.ethics).not.toBeNull();
-    expect(result.ethics!.formulaVersion).toBe("ethics-recipe@1.0.1");
+    expect(result.ethics!.formulaVersion).toBe("ethics-recipe@1.0.2");
     // Velferd < 20 → cap 25 skal gjelde også på rettsnivå.
     expect(result.ethics!.value).toBeLessThanOrEqual(25);
     expect(result.ethicsVetoes).toHaveLength(1);
@@ -234,7 +235,7 @@ describe("recipeScoresV1 (helse @1.2.1, miljø @1.1.0, velferd/etikk @1.0.0)", (
     expect(result.health!.explanation.caveats.some((c) => c.includes("Ufullstendig masse"))).toBe(
       true,
     );
-    // Verdien er fortsatt den dekkede profilens (mapFiberPer100g(10) = 100), ikke fortynnet.
-    expect(result.health!.value).toBeCloseTo(100, 5);
+    // Verdien er den dekkede profilens (mapFiberPer100g(10) = 100) + matgruppe-delskår D=88: 97,333.
+    expect(result.health!.value).toBeCloseTo(97.333, 2);
   });
 });

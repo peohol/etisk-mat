@@ -82,7 +82,7 @@ describe("faktabasert næringsdemo (Matvaretabellen)", () => {
   it("rettens helseskår (health-recipe@1.2.1) beregnes fra de kildebelagte bevisene", () => {
     expect(recipeScores.health).not.toBeNull();
     const health = recipeScores.health!;
-    expect(health.formulaVersion).toBe("health-recipe@1.2.1");
+    expect(health.formulaVersion).toBe("health-recipe@1.3.0");
     expect(health.basis).toBe("per_100g");
     expect(health.value).toBeGreaterThan(1);
     expect(health.confidence).toBeGreaterThan(0);

@@ -10,6 +10,8 @@ import {
   computeHealthV2,
   type HealthV2Profile,
 } from "./healthV2";
+import { aggregateFoodGroupAlignment, mapFoodGroupAlignment } from "./foodGroupAlignment";
+import { foodGroupRefinementFor } from "./foodGroupRefinements";
 
 /**
  * Oppskriftens helseskår `health-recipe@1.2.1` (nutrient profiling). Bygger – som forslag 05 / ADR
@@ -173,7 +175,24 @@ export function recipeHealthScoreV2(
     saltPerServingG,
   };
 
-  const computation = computeHealthV2(profile, presentUnits);
+  // Matgruppe-delskåren D (kostråd-samsvar): massevektet over linjene (prinsipp 8), ADR 0108.
+  const foodGroupAgg = aggregateFoodGroupAlignment(
+    lines.map((line) => {
+      const a = mapFoodGroupAlignment(line.ingredient.category, foodGroupRefinementFor(line.ingredient.id));
+      return { value: a.value, massGrams: line.massGrams, confidence: a.confidence };
+    }),
+    totalMass,
+  );
+  const foodGroup =
+    foodGroupAgg.value !== null
+      ? {
+          value: foodGroupAgg.value,
+          note: `massevektet kostråd-matgruppe-samsvar ${foodGroupAgg.value.toFixed(1)}/100 (massedekning ${(foodGroupAgg.coverage * 100).toFixed(0)} %)`,
+          confidence: foodGroupAgg.confidence,
+        }
+      : null;
+
+  const computation = computeHealthV2(profile, presentUnits, foodGroup);
 
   const factors: ScoreFactor[] = [];
   const usedEvidenceIds: string[] = [];
@@ -192,6 +211,11 @@ export function recipeHealthScoreV2(
     }
     const evidenceIds = sub.unitsUsed.flatMap((u) => dish.get(u)?.evidenceIds ?? []);
     const confidences = sub.unitsUsed.flatMap((u) => dish.get(u)?.confidences ?? []);
+    // Matgruppe-delskåren D har ingen evidens-enheter; ta med klassifiseringssikkerhet + massedekning.
+    if (sub.confidence !== undefined) {
+      confidences.push(sub.confidence);
+      unitMassCoverages.push(foodGroupAgg.coverage);
+    }
     usedEvidenceIds.push(...evidenceIds);
     usedConfidences.push(...confidences);
     for (const u of sub.unitsUsed) {
@@ -251,10 +275,10 @@ export function recipeHealthScoreV2(
     value: clamp(computation.value, SCORE_FLOOR, SCORE_CEIL),
     confidence,
     formulaVersion: FORMULA_VERSIONS.healthRecipeV2,
-    dataVersion: "health-recipe-nutrient-profile@1.2.1",
+    dataVersion: "health-recipe-nutrient-profile@1.3.0",
     computedAt,
     explanation: {
-      summary: `Rettens helseskår (health-recipe@1.2.1, nutrient profiling) fra massevektet næringsprofil per 100 g (${computation.availableWeight} av ${HEALTH_V2_INSCOPE_WEIGHT_TOTAL} databærende vektpoeng dekket).`,
+      summary: `Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (${computation.availableWeight} av ${HEALTH_V2_INSCOPE_WEIGHT_TOTAL} databærende vektpoeng dekket).`,
       factors,
       evidenceIds: usedEvidenceIds,
       caveats,
