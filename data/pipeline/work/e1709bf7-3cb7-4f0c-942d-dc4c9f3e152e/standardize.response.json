@@ -1,0 +1,50 @@
+{
+  "id": "recipe-osteomelett",
+  "title": "Osteomelett",
+  "slug": "osteomelett",
+  "description": "Omelett av egg fylt med revet ost, stekt i smør.",
+  "servings": 1,
+  "ingredients": [
+    {
+      "ingredientId": "ing-egg",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "vispet",
+      "note": "romtemperert"
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "finkornet"
+    },
+    {
+      "ingredientId": "ing-ost",
+      "displayQuantity": 225,
+      "displayUnit": "g",
+      "canonicalQuantity": 225,
+      "canonicalUnit": "g",
+      "form": "revet",
+      "note": "romtemperert blanding av faste oster"
+    },
+    {
+      "ingredientId": "ing-smor",
+      "unspecifiedQuantity": true,
+      "note": "til steking"
+    }
+  ],
+  "preparationSteps": [
+    "Visp sammen eggene i en bolle.",
+    "Riv osten og ha den i en skål."
+  ],
+  "cookingSteps": [
+    "Smelt smøret i en liten slippbelagt stekepanne på middels høy varme til det bobler når du svinger det rundt.",
+    "Hell eggene i pannen, dryss over salt, og stek til undersiden er fint brunet.",
+    "Strø osten over den halvstekte siden, brett omeletten i to, og stek til osten er smeltet og gjennomvarm. Server."
+  ],
+  "steps": [
+    "Visp sammen eggene i en bolle, og riv osten i en skål.",
+    "Smelt smøret i en liten slippbelagt stekepanne på middels høy varme til det bobler når du svinger det rundt.",
+    "Hell eggene i pannen, dryss over salt, og stek til undersiden er fint brunet.",
+    "Strø osten over den halvstekte siden, brett omeletten i to, og stek til osten er smeltet og gjennomvarm. Server."
+  ]
+}
