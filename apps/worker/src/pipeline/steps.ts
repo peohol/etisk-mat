@@ -50,6 +50,7 @@ import type {
 import { contentHash, type ModelClient } from "@etisk-mat/agents";
 import {
   estimateRecipeNutrientsPerServing,
+  findNutrientValue,
   findPricePerGram,
   isScorableWelfareEvidence,
   isWelfareApplicableCategory,
@@ -1368,10 +1369,22 @@ export async function runReviewStep(
   const gatedPriceLines = priceLines.map((l) => ({ ...l, relevant: l.relevant && priceSourceActive }));
 
   // kcal-skalering (oppskriftsnivå): energidekning fra det deterministiske faktabaserte næringssteget.
+  // `hasAnyKcalEvidence` utledes fra RÅ næringsbevis (alle linjer), IKKE fra `energyPerServing.kcal` –
+  // sistnevnte teller bare masse-løste linjer, så kcal-bevis som KUN ligger på en masse-uløst linje
+  // (f.eks. ml/stk uten tetthet/standardvekt) ville ellers ikke telle, og advarselen ville utebli
+  // nettopp i tilfellet den skal fange: energidata finnes, men skalering er umulig pga. manglende masse
+  // (Codex P2, #297).
   const nutrients = estimateRecipeNutrientsPerServing({ recipe, ingredientsById, evidenceByIngredientId });
   const kcalEntry = nutrients.energyPerServing.kcal;
+  const hasAnyKcalEvidence =
+    !recipeIsExample &&
+    recipe.ingredients.some(
+      (line) =>
+        findNutrientValue(evidenceByIngredientId.get(line.ingredientId) ?? [], line.ingredientId, "kcal") !==
+        undefined,
+    );
   const kcalFacts: KcalScalingFacts = {
-    hasAnyKcalEvidence: !recipeIsExample && kcalEntry !== undefined,
+    hasAnyKcalEvidence,
     kcalComplete: kcalEntry?.complete ?? false,
     massFullyResolved: nutrients.unresolvedMassLines.length === 0,
     contributingLines: kcalEntry?.contributingLines ?? 0,

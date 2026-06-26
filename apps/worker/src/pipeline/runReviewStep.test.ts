@@ -231,6 +231,18 @@ describe("runReviewStep", () => {
     return { subjectType: "ingredient", subjectId: ingredientId, dimension: "environment" } as EvidenceItem;
   }
 
+  /** kcal-bevis (health, per_100g) – feltene `findNutrientValue` leser av. */
+  function kcalEvidence(ingredientId: string): EvidenceItem {
+    return {
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      dimension: "health",
+      valueBasis: "per_100g",
+      valueUnit: "kcal",
+      value: 200,
+    } as EvidenceItem;
+  }
+
   function storesWithIngredients(
     saved: { candidates: RecipeCandidate[] },
     issuesByCandidate: Map<string, ReviewIssue[]>,
@@ -335,6 +347,39 @@ describe("runReviewStep", () => {
     expect(composite).toHaveLength(1);
     expect(composite[0]?.ingredientId).toBe("ing-pesto");
     expect(composite[0]?.context?.matchedRecipeTitle).toBe("Pesto");
+  });
+
+  it("flagger missing_kcal_scaling når kcal-bevis KUN finnes på en masse-uløst linje (Codex P2)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const issues = new Map<string, ReviewIssue[]>();
+    // Ingrediens uten tetthet ⇒ en ml-linje får ikke løst masse, men har kcal-bevis. Da gir
+    // estimateRecipeNutrientsPerServing ingen energyPerServing.kcal, og flagget MÅ utledes fra rå bevis.
+    const ingredients = new Map([["ing-olje", ingredient("ing-olje", "Olivenolje")]]);
+    const s = storesWithIngredients(saved, issues, {
+      ingredients: {
+        listCanonical: () => Promise.resolve([]),
+        saveDraft: () => Promise.resolve(),
+        getById: (id) => Promise.resolve(ingredients.get(id)),
+      },
+      evidence: {
+        nutritionFor: (id) => Promise.resolve(id === "ing-olje" ? [kcalEvidence("ing-olje")] : []),
+        environmentFor: () => Promise.resolve([]),
+        welfareFor: () => Promise.resolve([]),
+      },
+    });
+    const recipeMlNoDensity = Recipe.parse({
+      ...recipe(),
+      ingredients: [
+        { ingredientId: "ing-olje", displayQuantity: 30, displayUnit: "ml", canonicalQuantity: 30, canonicalUnit: "ml" },
+      ],
+    });
+    const client: ModelClient = createStubModelClient(() => PASS);
+    await runReviewStep(candidate(), recipeMlNoDensity, [score(0.9)], explanation, client, s);
+
+    const kcal = (issues.get("cand-1") ?? []).filter((i) => i.kind === "missing_kcal_scaling");
+    expect(kcal).toHaveLength(1);
+    expect(kcal[0]?.subjectType).toBe("recipe_candidate");
+    expect(kcal[0]?.severity).toBe("warning");
   });
 
   it("ugyldig skeptiker-svar ⇒ halted uten å avansere", async () => {
