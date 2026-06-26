@@ -1,5 +1,10 @@
 import path from "node:path";
-import { ReviewIssue, ReviewResolution, type ReviewResolutionAction } from "@etisk-mat/domain";
+import {
+  ReviewIssue,
+  ReviewResolution,
+  pendingReviewIssues,
+  type ReviewResolutionAction,
+} from "@etisk-mat/domain";
 import { findPipelineDir, readJsonFile, readJsonFiles } from "./pipeline-admin";
 
 /**
@@ -39,6 +44,22 @@ export function loadAllReviewIssues(): ReviewIssue[] {
   const dir = findPipelineDir();
   if (dir === undefined) return [];
   return readJsonFiles(path.join(dir, "issues")).flatMap((file) => parseIssueArtifact(file.value));
+}
+
+/**
+ * Antall ÅPNE review-problemer (uten en resolusjon) gruppert per kandidat-id. Issues uten `candidateId`
+ * utelates. Brukes til å vise et problem-antall + lenke per kandidat i pipeline-lista. Ren funksjon.
+ */
+export function openIssueCountByCandidate(
+  issues: readonly ReviewIssue[],
+  resolutions: readonly ReviewResolution[],
+): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const issue of pendingReviewIssues(issues, resolutions)) {
+    if (issue.candidateId === undefined) continue;
+    counts.set(issue.candidateId, (counts.get(issue.candidateId) ?? 0) + 1);
+  }
+  return counts;
 }
 
 /** Admin-input til en review-beslutning (oversettes til en validert `ReviewResolution`). */

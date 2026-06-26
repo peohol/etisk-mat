@@ -1156,5 +1156,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       + ren/testet `countCandidateStatuses`. Åpne review-problemer (ADR 0102) telles på tvers av
       oppskriftene (`loadAllReviewIssues` × `pendingReviewIssues` mot Supabase-resolusjonene), så
       detektorene (uklar mengde, ubrukt utstyr/ingrediens, feilplassert steg …) er synlige fra forsiden.
-      GJENSTÅR: egen handlingsflate for `needs_review`-oppskrifter (overstyr/forkast/rediger) +
-      redigering av ferdige oppskrifter.
+      Pipeline-lista viser nå et «N åpne problemer – se og løs →»-anker per IKKE-forkastede kandidat med
+      åpne problemer (også `published` som beholdt warning-issues), og forsidetallet teller alle slike
+      kandidater – så tallet har alltid en vei videre til detaljsiden der de løses (lukker blindveien
+      Codex fant i #275). GJENSTÅR: egen handlingsflate for `needs_review`-oppskrifter
+      (overstyr/forkast/rediger) + redigering av ferdige oppskrifter.

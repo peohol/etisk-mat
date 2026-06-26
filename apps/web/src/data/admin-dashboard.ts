@@ -80,11 +80,17 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
   // (de blokkerer ikke publisering), men /admin/pipeline lenker bare needs_review-kandidatene til
   // detaljsiden der issuene løses – å telle de andre ville gitt et tall uten en vei til å fjerne dem
   // (Codex P2). Degraderer til 0 uten Supabase/katalog.
+  // Åpne review-problemer (ADR 0102/0103), på alle IKKE-forkastede kandidater: pipeline-lista lenker nå
+  // hver slik kandidat med åpne problemer til detaljsiden der de løses (også `published` med gjenværende
+  // warning-issues), så tallet har alltid en vei videre. Forkastede er arkivert og utelates.
+  const nonRejectedCandidateIds = pipeline.candidates
+    .filter((candidate) => candidate.status !== "rejected")
+    .map((candidate) => candidate.id);
   const reviewResolutions = await loadReviewResolutions();
   const openReviewIssues = countOpenReviewIssuesForCandidates(
     loadAllReviewIssues(),
     reviewResolutions,
-    needsReviewCandidateIds,
+    nonRejectedCandidateIds,
   );
 
   return {
