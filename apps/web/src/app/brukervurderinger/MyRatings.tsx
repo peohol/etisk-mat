@@ -25,13 +25,26 @@ export function MyRatings({ ratings }: { ratings: MyRatingItem[] }) {
   return (
     <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column" }}>
       {ratings.map((rating, index) => (
-        <RatingRow key={rating.slug} rating={rating} first={index === 0} />
+        <RatingRow
+          key={rating.slug}
+          rating={rating}
+          first={index === 0}
+          last={index === ratings.length - 1}
+        />
       ))}
     </div>
   );
 }
 
-function RatingRow({ rating, first }: { rating: MyRatingItem; first: boolean }) {
+function RatingRow({
+  rating,
+  first,
+  last,
+}: {
+  rating: MyRatingItem;
+  first: boolean;
+  last: boolean;
+}) {
   const router = useRouter();
   const [hover, setHover] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +80,10 @@ function RatingRow({ rating, first }: { rating: MyRatingItem; first: boolean }) 
         alignItems: "center",
         gap: 12,
         flexWrap: "wrap",
-        padding: "11px 0",
+        // Kortet (.em-card--pad) gir allerede 16px luft rundt lista, så første rad dropper
+        // topp-padding og siste rad dropper bunn-padding. Mellom radene gir 11px + 11px jevn luft.
+        paddingTop: first ? 0 : 11,
+        paddingBottom: last ? 0 : 11,
         borderTop: first ? undefined : "1px solid var(--em-line)",
       }}
     >
