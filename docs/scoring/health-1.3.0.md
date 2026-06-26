@@ -3,7 +3,7 @@
 > **Status:** UNDER ARBEID. **Foundation lagt** (dette steget): kildebelagt kostråd-anker-datasett +
 > matgruppe-klassifisering + ren samsvars-beregning, med tester. **Ennå IKKE aktiv** – selve
 > formel-byttet (helse-skåren begynner å bruke komponenten) og re-skåringen er et eget, neste steg.
-> Ingen publisert skår er endret av foundation-steget. Vedtatt av repo-eier 2026-06-26 (ADR 0107);
+> Ingen publisert skår er endret av foundation-steget. Vedtatt av repo-eier 2026-06-26 (ADR 0108);
 > bygger på forslag 08.
 
 ## Hva 1.3.0 legger til
@@ -22,7 +22,7 @@ næringstallene. Sammensetnings­delene A/B/C er uendret.
 
 ## Matgruppe-samsvar (foreløpig ordinal skala `[1, 100]`)
 
-Høyere = bedre kostråd-samsvar; nøytral = 50. Rekkefølgen er bekreftet av repo-eier (ADR 0107).
+Høyere = bedre kostråd-samsvar; nøytral = 50. Rekkefølgen er bekreftet av repo-eier (ADR 0108).
 
 | Matgruppe | Verdi | Retning | Kostråd-anker (2024) |
 |---|---:|---|---|
@@ -35,10 +35,11 @@ Høyere = bedre kostråd-samsvar; nøytral = 50. Rekkefølgen er bekreftet av re
 | Rødt kjøtt | 35 | begrenses | Inntil 350 g/uke |
 | Bearbeidet kjøtt | 12 | begrenses (sterkest) | «Spis minst mulig» (WHO/IARC gr. 1) |
 
-Klassifiseringen gjenbruker domenets `IngredientCategory` og to forfininger kostrådene krever:
-**fullkorn-flagg** (kun fullkorn er oppmuntret; raffinert korn er nøytralt) og **kjøtttype**
-(rødt/bearbeidet/hvitt). Mangler en forfining, faller signalet til nøytralt med lav sikkerhet – det
-gjettes aldri til verste/beste utfall.
+Klassifiseringen gjenbruker domenets `IngredientCategory` og tre forfininger kostrådene krever:
+**fullkorn-flagg** (kun fullkorn er oppmuntret; raffinert korn er nøytralt), **kjøtttype**
+(rødt/bearbeidet/hvitt) og **potet-flagg** (potet er IKKE med i «500 g frukt/grønt»-anbefalingen
+til Helsedirektoratet og behandles som nøytral stivelsesvare, ikke som oppmuntret grønnsak). Mangler
+en forfining, faller signalet til nøytralt med lav sikkerhet – det gjettes aldri til verste/beste utfall.
 
 ## Anker-datasett (`kostrad-anchors@1.0.0`)
 

@@ -1,6 +1,6 @@
 /**
  * Kostråd-anker-datasett (`kostrad-anchors@1.0.0`) – Helsedirektoratets nasjonale kostråd som
- * versjonert, kildebelagt referansedata for matgruppe-komponenten i helseskåren (ADR 0107).
+ * versjonert, kildebelagt referansedata for matgruppe-komponenten i helseskåren (ADR 0108).
  *
  * Dette er DETERMINISTISK referansedata transkribert fra kilden (ikke produsert av en LLM, jf.
  * CLAUDE.md-prinsipp 9), på samme måte som `referenceIntake.ts` (ADR 0102). Tallene er de kvantitative
@@ -55,6 +55,7 @@ export const KOSTRAD_ANCHORS: readonly KostradAnchor[] = [
     label: "Grønnsaker, frukt og bær",
     target: "Minst 500 g per dag (gjerne 800 g)",
     direction: "encouraged",
+    note: "Poteter regnes IKKE med i 500 g-anbefalingen (Helsedirektoratet) – behandles som nøytral stivelsesvare.",
   },
   {
     key: "legumes",

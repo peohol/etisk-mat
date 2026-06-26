@@ -75,6 +75,14 @@ describe("mapFoodGroupAlignment (food-group-alignment@1.0.0)", () => {
     expect(mapFoodGroupAlignment("nøtter_frø").group).toBe("nuts_seeds");
   });
 
+  it("ekskluderer potet fra grønnsak-ankeret (Helsedir: utenfor 500 g-anbefalingen) → nøytral", () => {
+    const potet = mapFoodGroupAlignment("grønnsak", { isPotato: true });
+    expect(potet).toMatchObject({ group: "neutral", direction: "neutral", value: 50, confidence: 1 });
+    expect(potet.note).toMatch(/potet/i);
+    // Andre grønnsaker er fortsatt oppmuntret.
+    expect(mapFoodGroupAlignment("grønnsak", { isPotato: false }).group).toBe("vegetables_fruit_berries");
+  });
+
   it("regner korn som fullkorn KUN når flagget er satt; ellers nøytral uten å gjette", () => {
     expect(mapFoodGroupAlignment("korn", { wholegrain: true })).toMatchObject({ group: "wholegrain", direction: "encouraged" });
     const refined = mapFoodGroupAlignment("korn");

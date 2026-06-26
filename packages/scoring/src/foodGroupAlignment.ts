@@ -3,12 +3,12 @@ import { kostradAnchor, type KostradDirection } from "./kostradAnchors";
 
 /**
  * Matgruppe-samsvar med kostrådene – den rene avbildningen for den vedtatte matgruppe-komponenten i
- * helseskåren (`health@1.3.0`, ADR 0107; vedtatt vekt 10 %). FORELØPIG og frittstående: dette laget
+ * helseskåren (`health@1.3.0`, ADR 0108; vedtatt vekt 10 %). FORELØPIG og frittstående: dette laget
  * KLASSIFISERER en ingrediens til en kostråd-matgruppe og gir et samsvars-signal i `[1, 100]` (høyere
  * = bedre kostråd-samsvar). Det er ENNÅ IKKE koblet inn i selve helse-formelen – formel-byttet (med
  * re-skåring) er et eget, senere steg. Ingen publisert skår endres av denne fila.
  *
- * Designprinsipper (ADR 0107):
+ * Designprinsipper (ADR 0108):
  *  - RETNINGEN per matgruppe er kildebelagt (kostrådene; se `kostradAnchors.ts`).
  *  - STØRRELSEN er en ORDINAL, guideline-forankret skala (ikke falsk presisjon avledet av et tall):
  *    rekkefølgen er bekreftet av repo-eier, og de eksakte båndverdiene er kalibrerbare og
@@ -20,7 +20,7 @@ import { kostradAnchor, type KostradDirection } from "./kostradAnchors";
 
 export const FOOD_GROUP_ALIGNMENT_VERSION = "food-group-alignment@1.0.0";
 
-/** Vedtatt vekt for matgruppe-komponenten i helseskåren (D-slottet, ADR 0107). */
+/** Vedtatt vekt for matgruppe-komponenten i helseskåren (D-slottet, ADR 0108). */
 export const FOOD_GROUP_ALIGNMENT_WEIGHT = 10;
 
 /** Kostråd-matgruppene matgruppe-komponenten kjenner. */
@@ -35,7 +35,7 @@ export type KostradFoodGroup =
   | "processed_meat";
 
 /**
- * Ordinal samsvars-skala per matgruppe, `[1, 100]`. Rekkefølgen er repo-eier-bekreftet (ADR 0107):
+ * Ordinal samsvars-skala per matgruppe, `[1, 100]`. Rekkefølgen er repo-eier-bekreftet (ADR 0108):
  * belgvekster sterkest opp, bearbeidet kjøtt sterkest ned, nøytral = 50. Båndverdiene er FORELØPIGE
  * og kalibrerbare (sanity-sjekkes mot korpuset før formel-byttet). Endres her, ett sted.
  */
@@ -71,6 +71,11 @@ export interface FoodGroupRefinement {
   readonly wholegrain?: boolean;
   /** Kjøtttype: kostrådene skiller rødt (begrenses), bearbeidet (minst mulig) og hvitt (nøytralt). */
   readonly meatType?: "red" | "white" | "processed";
+  /**
+   * Sant hvis grønnsaken er POTET. Helsedirektoratet ekskluderer eksplisitt poteter fra «500 g frukt/
+   * grønt»-anbefalingen, så potet regnes som nøytral stivelses­vare, ikke som oppmuntret grønnsak.
+   */
+  readonly isPotato?: boolean;
 }
 
 export interface FoodGroupAlignment {
@@ -116,6 +121,10 @@ export function mapFoodGroupAlignment(
 ): FoodGroupAlignment {
   switch (category) {
     case "grønnsak":
+      // Potet er IKKE med i «500 g frukt/grønt»-anbefalingen (Helsedir) – nøytral stivelsesvare.
+      return refinement.isPotato === true
+        ? alignment("neutral", 1, "potet – utenfor «500 g frukt/grønt»-anbefalingen (Helsedir), nøytral")
+        : alignment("vegetables_fruit_berries", 1);
     case "frukt":
       return alignment("vegetables_fruit_berries", 1);
     case "belgfrukt":
@@ -143,7 +152,7 @@ export function mapFoodGroupAlignment(
         default:
           return alignment("neutral", 0.3, "kjøtttype ukjent – nøytral (ingen antagelse om rødt/bearbeidet)");
       }
-    // Bevisst nøytrale i v1 (ADR 0107): meieri, egg, fett/olje, krydder/urter, sauser, annet.
+    // Bevisst nøytrale i v1 (ADR 0108): meieri, egg, fett/olje, krydder/urter, sauser, annet.
     case "meieri":
     case "egg":
     case "fett_olje":
