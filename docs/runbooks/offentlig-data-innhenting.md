@@ -47,19 +47,36 @@ Innholdstjeneste-API-et er bak Azure API Management og krever en abonnementsnøk
 
    Nøkkelen er en hemmelighet og skal **ALDRI** committes.
 
-Beredskaps-/røyktest-skript (forklarer hva som mangler uten nøkkel, fabrikkerer aldri data):
+Innhentingsskript (forklarer hva som mangler uten nøkkel, fabrikkerer aldri data):
 
 ```bash
 # Uten nøkkel: skriver ut nøyaktig hva du må gjøre, henter ingenting.
 pnpm --filter @etisk-mat/public-data acquire-helsedir
 
-# Med nøkkel: ÉN røyktest-henting (skriver ut topp-nøklene i svaret).
-pnpm --filter @etisk-mat/public-data acquire-helsedir -- --path "<ressurs-id eller -sti>"
+# Med nøkkel, DEFAULT: henter det kuraterte utvalget normative dokumenter og skriver
+# metodikk-snapshotet (forhåndsvis med --dry-run).
+pnpm --filter @etisk-mat/public-data acquire-helsedir -- --dry-run
+pnpm --filter @etisk-mat/public-data acquire-helsedir
+
+# Med nøkkel, ad-hoc røyktest: ÉN henting av en vilkårlig ressurs (skriver ut topp-nøklene).
+pnpm --filter @etisk-mat/public-data acquire-helsedir -- --path "retningslinjer"
 ```
 
-Når nøkkelen er på plass: neste steg er å mappe «Kostråd og næringsstoffer» + «Referanseverdier for
-energi og næringsstoffer» til et metodisk grunnlag for helseskåren (eget steg, ADR 0077). NLOD-krav:
-oppgi Helsedirektoratet som kilde, ikke fremstå som/på vegne av dem, ikke endre det faglige innholdet.
+- Snapshot: `packages/public-data/src/helsedir/fixtures/helsedir-methodology-snapshot.json` –
+  **committ den**. Utvalget av dokumenter er kuratert i `src/helsedir/curated.ts` (utvid ved å føye
+  til en linje). En test gjenberegner `snapshotHash`, så snapshotet er alltid verifisert.
+- Kjør på nytt for å oppdatere (kildens `sistOppdatert` o.l. og dermed hashen endres); `retrievedAt`
+  oppdateres. Mangler en kuratert id i API-et, feiler skriptet høylytt i stedet for å droppe den.
+- **Hva snapshotet er / ikke er:** En sporbar **manifest** av de normative kostråd-/ernærings­-
+  dokumentene (id, tittel, url, status, datoer, tema) som utgjør det metodiske grunnlaget for
+  helseskåren – metadata gjengitt uendret (NLOD). Det er IKKE per-ingrediens-tall (Matvaretabellens
+  rolle) og IKKE en ferdig skåringsformel. De eksakte nettsidene «Kostråd og næringsstoffer» (faglige
+  råd) og «Referanseverdier for energi og næringsstoffer» finnes ikke som diskrete API-ressurser;
+  referanseverdiene (NNR 2023) ligger transkribert i `packages/scoring/src/referenceIntake.ts`
+  (ADR 0102).
+- **Neste steg:** mappe dette normative grunnlaget til vekting i en versjonert helse-skåringsformel –
+  en egen modellbeslutning (ADR 0077), bevisst ikke gjort i innhentingen. NLOD-krav: oppgi
+  Helsedirektoratet som kilde, ikke fremstå som/på vegne av dem, ikke endre det faglige innholdet.
 
 ## Kassalapp – kr per porsjon (krever egress + nøkkel)
 

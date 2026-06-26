@@ -1,0 +1,140 @@
+{
+  "_meta": {
+    "description": "Kontrollert Helsedirektoratet-metodikk-snapshot (Innholdstjeneste-API, api.helsedirektoratet.no/innhold). Kuratert manifest av normative kostråd-/ernæringsdokumenter – IKKE en fullimport, og ikke per-ingrediens-tall. Utgjør det sporbare metodiske grunnlaget for helseskåren (scoring_methodology). Godkjent KUN for scoring_methodology (src-helsedir-kostrad, NLOD).",
+    "sourceRecordId": "src-helsedir-kostrad",
+    "publisher": "Helsedirektoratet",
+    "endpoint": "https://api.helsedirektoratet.no/innhold",
+    "license": "NLOD (Norsk lisens for offentlige data) – fri bruk, også kommersielt, med kildeangivelse. Krav: oppgi Helsedirektoratet som kilde, ikke fremstå som/på vegne av dem, ikke endre det faglige innholdet, hold deg innenfor loven.",
+    "attribution": "Helsedirektoratet",
+    "retrievedAt": "2026-06-26T09:17:25.219Z",
+    "snapshotHashAlgorithm": "sha256 over kanonisk JSON (rekursivt alfabetisk sorterte objektnøkler) av `documents`-arrayen, prefikset 'sha256:'. Reproduserbar via computeSnapshotHash i snapshotHash.ts.",
+    "snapshotHash": "sha256:364ed8df5c4b58115a5b82e0fa941876ca83da8bd3422a45f8f47a1a265d8c77",
+    "isFullImport": false,
+    "note": "Dokumentmetadataene gjengis uendret fra Helsedirektoratet med attribusjon (NLOD: ikke endre det faglige innholdet). Utvalget er kuratert (se curated.ts), ikke en fullimport. Mapping fra normativt innhold til vekting i en helse-skåringsformel er bevisst IKKE gjort her – det krever en egen, versjonert modellbeslutning (ADR 0077). De eksakte sidene «Kostråd og næringsstoffer» og «Referanseverdier for energi og næringsstoffer» finnes ikke som diskrete API-ressurser; referanseverdiene (NNR 2023) ligger transkribert i scoring/referenceIntake.ts (ADR 0102)."
+  },
+  "documents": [
+    {
+      "id": "0006-0001-991be5b2-bf15-490a-a4d7-ca20ff111033",
+      "contentType": "retningslinjer",
+      "title": "Nasjonal faglig retningslinje for forebygging og behandling av underernæring ",
+      "documentType": "Infobit",
+      "owner": "Helsedirektoratet",
+      "status": "Gjeldende",
+      "language": "no",
+      "url": "https://www.helsedirektoratet.no/retningslinjer/forebygging-og-behandling-av-underernaering",
+      "firstPublished": "2022-03-14T00:00",
+      "lastProfessionallyUpdated": "2024-10-09T16:01",
+      "lastUpdated": "2024-10-28T08:24",
+      "themes": [
+        "Underernæring",
+        "Kosthold ved sykdommer og tilstander"
+      ]
+    },
+    {
+      "id": "0006-0001-ca6b72d1-b7dc-4495-b0ab-c08c43266cf6",
+      "contentType": "retningslinjer",
+      "title": "Nasjonal faglig retningslinje for spedbarnsernæring",
+      "documentType": "Infobit",
+      "owner": "Helsedirektoratet",
+      "status": "Gjeldende",
+      "language": "no",
+      "url": "https://www.helsedirektoratet.no/retningslinjer/spedbarnsernaering",
+      "firstPublished": "2016-10-11T00:00",
+      "lastProfessionallyUpdated": "2021-07-08T08:40",
+      "lastUpdated": "2025-10-23T06:19",
+      "themes": [
+        "Amming",
+        "Helsestasjon 0–5 år",
+        "Barseltida"
+      ]
+    },
+    {
+      "id": "0006-0022-cc2bfb91-9036-48b5-a5d2-bf7e25387c10",
+      "contentType": "veiledere",
+      "title": "Kosthåndboken – Veileder i ernæringsarbeid i helse- og omsorgstjenesten",
+      "documentType": "Infobit",
+      "owner": "Helsedirektoratet",
+      "status": "Gjeldende",
+      "language": "no",
+      "url": "https://www.helsedirektoratet.no/veiledere/kosthandboken",
+      "firstPublished": "2016-12-12T00:00",
+      "lastProfessionallyUpdated": "2016-12-12T00:00",
+      "lastUpdated": "2023-02-21T12:17",
+      "themes": [
+        "Kostråd, anbefalt kosthold",
+        "Kosthold ved sykdommer og tilstander",
+        "Kosthold i institusjoner"
+      ]
+    },
+    {
+      "id": "0006-0032-3e14d5c5-942c-4155-a90f-1d4e4c381c5d",
+      "contentType": "rapporter",
+      "title": "Kostråd for å fremme folkehelsen og forebygge kroniske sykdommer – Metodologi og vitenskapelig kunnskapsgrunnlag",
+      "documentType": "Infobit",
+      "owner": "Helsedirektoratet",
+      "status": "Gjeldende",
+      "language": "no",
+      "url": "https://www.helsedirektoratet.no/rapporter/kostrad-for-a-fremme-folkehelsen-og-forebygge-kroniske-sykdommer-metodologi-og-vitenskapelig-kunnskapsgrunnlag",
+      "firstPublished": "2010-12-31T00:00",
+      "lastProfessionallyUpdated": "2010-12-31T00:00",
+      "lastUpdated": "2026-04-09T08:48",
+      "themes": [
+        "Kostråd, anbefalt kosthold",
+        "Kosthold ved sykdommer og tilstander",
+        "Kosthold i institusjoner",
+        "Kosthold og ernæring"
+      ]
+    },
+    {
+      "id": "0006-0032-778a8db0-8f3a-40ae-af2f-61bb96f83ba0",
+      "contentType": "rapporter",
+      "title": "Kostråd om fett – En oppdatering og vurdering av kunnskapsgrunnlaget",
+      "documentType": "Infobit",
+      "owner": "Helsedirektoratet",
+      "status": "Gjeldende",
+      "language": "no",
+      "url": "https://www.helsedirektoratet.no/rapporter/kostrad-om-fett-en-oppdatering-og-vurdering-av-kunnskapsgrunnlaget",
+      "firstPublished": "2017-05-04T00:00",
+      "lastProfessionallyUpdated": "2017-05-04T00:00",
+      "lastUpdated": "2026-04-09T08:48",
+      "themes": [
+        "Kostråd, anbefalt kosthold",
+        "Kosthold og ernæring"
+      ]
+    },
+    {
+      "id": "0006-0032-84b59b24-e4ee-4d02-a461-752e30ed0e7b",
+      "contentType": "rapporter",
+      "title": "Norkost 3 – En landsomfattende kostholdsundersøkelse blant menn og kvinner i Norge i alderen 18–70 år 2010–11",
+      "documentType": "Infobit",
+      "owner": "Helsedirektoratet",
+      "status": "Gjeldende",
+      "language": "no",
+      "url": "https://www.helsedirektoratet.no/rapporter/norkost-3-en-landsomfattende-kostholdsundersokelse-blant-menn-og-kvinner-i-norge-i-alderen-18-70-ar-2010-11",
+      "firstPublished": "2012-06-01T00:00",
+      "lastProfessionallyUpdated": "2012-06-01T00:00",
+      "lastUpdated": "2019-05-02T07:11",
+      "themes": [
+        "Kosthold og ernæring",
+        "Kostråd, anbefalt kosthold"
+      ]
+    },
+    {
+      "id": "0006-0032-c1e96983-3745-4545-89a3-001aff457863",
+      "contentType": "rapporter",
+      "title": "Bærekraftig kosthold – Vurdering av de norske kostrådene i et bærekraftperspektiv",
+      "documentType": "Infobit",
+      "owner": "Helsedirektoratet",
+      "status": "Gjeldende",
+      "language": "no",
+      "url": "https://www.helsedirektoratet.no/rapporter/baerekraftig-kosthold-vurdering-av-de-norske-kostradene-i-et-baerekraftperspektiv",
+      "firstPublished": "2017-11-28T00:00",
+      "lastProfessionallyUpdated": "2017-11-28T00:00",
+      "lastUpdated": "2026-04-09T08:39",
+      "themes": [
+        "Kostråd, anbefalt kosthold",
+        "Kosthold og ernæring"
+      ]
+    }
+  ]
+}
