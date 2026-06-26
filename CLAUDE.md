@@ -62,6 +62,10 @@ CI (GitHub Actions) kjører lint, typecheck og test på pull requests.
   eller lukket – fiks CI-feil og svar på review-kommentarer underveis (spør først kun ved
   tvetydige eller arkitektonisk vesentlige endringer), uten å spørre om lov til å følge med. Ingen
   autonom merge uten at CI/review-status er verifisert.
+- **`TODO.md` MÅ alltid oppdateres når en PR merges.** Kryss av/fjern fullførte oppgaver og før inn
+  nye som dukket opp, slik at `TODO.md` til enhver tid gir et sant bilde av hva som er gjort og hva
+  som er neste oppgave. Hold den synkronisert med visjonen i
+  `docs/architecture/pipeline-admin-vision.md` til alle punktene der er håndtert.
 
 ### Stående arbeidsmåte (repo-eier-preferanser)
 
