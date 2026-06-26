@@ -30,8 +30,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
       Supabase (ikke runtime-filskriving), med provenance. **Merget (#296, ADR 0110):** `RecipeSubmission`
       (domene) + `SupabaseRecipeSubmissionRepository` + migrasjon `recipe_submissions` + `/admin/recipes/new`.
       Kilde-URL låst til http(s). **Manuell oppkobling gjenstår:** kjør migrasjonen mot Supabase (se under).
-- [ ] **Fase 2 – Fullfør review-deteksjoner:** `composite_ingredient`, `ill_defined_quantity`
-      (komplett), `missing_environment`, `missing_price`, `missing_kcal_scaling`.
+- [x] **Fase 2 – Fullfør review-deteksjoner (ADR 0111):** nye deterministiske detektorer for
+      `missing_environment`, `missing_price`, `composite_ingredient` (eksakt tittelmatch mot kjente
+      oppskrifter) og `missing_kcal_scaling` (oppskriftsnivå), alle `warning` + «source-active»-gate mot
+      støy. `ill_defined_quantity` er allerede komplett (skjemaet håndhever resten; `stk`-uten-masse er
+      bevisst tillatt, ADR 0029). Ny valgfri `priceFor`-port. **Apply-handlingene** (enter_data/
+      incorporate_subrecipe) for å LØSE disse hullene kommer i fase 3.
 - [ ] **Fase 3 – Fullfør apply-laget:** `enter_data`/`borrow_data`/`incorporate_subrecipe`/`edit_steps`
       + deterministisk krysssjekk av tall fra fritekst; underoppskrift → ny kandidat gjennom pipelinen.
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**

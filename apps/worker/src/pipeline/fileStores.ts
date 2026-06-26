@@ -331,6 +331,12 @@ export interface FilePipelineStoreOptions {
   environmentEvidence?: EvidenceItem[];
   /** Dyrevelferdsbevis-overstyring for tester. Default: @etisk-mat/impact (melkeku-rubrikk). */
   welfareEvidence?: EvidenceItem[];
+  /**
+   * Prisbevis-overstyring for tester (dimensjon price, NOK). Ingen default-priskilde i fil-pipelinen
+   * ennå (SSB/Kassalapp er ikke koblet på her) – uten denne returnerer `priceFor` tom, og
+   * `missing_price`-deteksjonen holder seg i ro («source-active»-gaten, ADR 0111).
+   */
+  priceEvidence?: EvidenceItem[];
   now?: () => Date;
   createId?: () => string;
 }
@@ -433,6 +439,18 @@ export function createFilePipelineStores(
           );
         }
         return [...(pipelineWelfareEvidenceByIngredientId.get(ingredientId) ?? [])];
+      },
+      // Prisbevis (price, NOK). Ingen default-priskilde i fil-pipelinen ennå – returnerer kun injisert
+      // pris (tester), ellers tom. `missing_price`-deteksjonen aktiveres når en priskilde gir data
+      // (ADR 0111, «source-active»-gaten).
+      priceFor: async (ingredientId): Promise<EvidenceItem[]> => {
+        if (!options.priceEvidence) return [];
+        return options.priceEvidence.filter(
+          (item) =>
+            item.subjectType === "ingredient" &&
+            item.subjectId === ingredientId &&
+            item.dimension === "price",
+        );
       },
     },
     corpus: {

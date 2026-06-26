@@ -4,13 +4,19 @@ import type { RecipeStep } from "./recipeStep";
 import { ReviewIssue } from "./reviewIssue";
 import type { StepKind } from "./recipeStep";
 import {
+  detectCompositeIngredientReviewIssues,
   detectEquipmentReviewIssues,
+  detectMissingEnvironmentReviewIssues,
+  detectMissingKcalScalingReviewIssues,
+  detectMissingPriceReviewIssues,
   detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
   detectRecipeShapeReviewIssues,
   detectUnusedIngredientReviewIssues,
   noteContainsQuantity,
   reviewIssueGateLabel,
+  type DataCoverageLine,
+  type KcalScalingFacts,
 } from "./reviewIssueDetection";
 
 const TS = "2026-06-25T00:00:00.000Z";
@@ -306,6 +312,131 @@ describe("detectMissingWelfareReviewIssues", () => {
     const a = detectMissingWelfareReviewIssues("cand-1", lines, TS);
     const b = detectMissingWelfareReviewIssues("cand-1", lines, "2026-07-01T00:00:00.000Z");
     expect(a[0]?.id).toBe(b[0]?.id);
+  });
+});
+
+function coverage(partial: Partial<DataCoverageLine> & { ingredientId: string; linePosition: number }): DataCoverageLine {
+  return { relevant: true, hasEvidence: false, ...partial };
+}
+
+describe("detectMissingEnvironmentReviewIssues", () => {
+  it("flagger relevante linjer uten miljøbevis (warning, recipe_line), men hopper over dekte/ikke-relevante", () => {
+    const issues = detectMissingEnvironmentReviewIssues(
+      "cand-1",
+      [
+        coverage({ ingredientId: "ing-storfe", linePosition: 0, hasEvidence: false }),
+        coverage({ ingredientId: "ing-gulrot", linePosition: 1, hasEvidence: true }),
+        coverage({ ingredientId: "ing-eksempel", linePosition: 2, relevant: false }),
+      ],
+      TS,
+    );
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.kind).toBe("missing_environment");
+    expect(issues[0]?.severity).toBe("warning");
+    expect(issues[0]?.subjectType).toBe("recipe_line");
+    expect(issues[0]?.ingredientId).toBe("ing-storfe");
+    expect(issues[0]?.id).toBe("issue-cand-1-missing_environment-line0");
+  });
+
+  it("er deterministisk (id uavhengig av detectedAt)", () => {
+    const lines = [coverage({ ingredientId: "ing-storfe", linePosition: 0 })];
+    expect(detectMissingEnvironmentReviewIssues("cand-1", lines, TS)[0]?.id).toBe(
+      detectMissingEnvironmentReviewIssues("cand-1", lines, "2026-07-01T00:00:00.000Z")[0]?.id,
+    );
+  });
+});
+
+describe("detectMissingPriceReviewIssues", () => {
+  it("flagger relevante linjer uten prisbevis (warning), men hopper over dekte/ikke-relevante", () => {
+    const issues = detectMissingPriceReviewIssues(
+      "cand-1",
+      [
+        coverage({ ingredientId: "ing-laks", linePosition: 0, hasEvidence: false }),
+        coverage({ ingredientId: "ing-ris", linePosition: 1, hasEvidence: true }),
+        coverage({ ingredientId: "ing-x", linePosition: 2, relevant: false }),
+      ],
+      TS,
+    );
+    expect(issues.map((i) => i.ingredientId)).toEqual(["ing-laks"]);
+    expect(issues[0]?.kind).toBe("missing_price");
+    expect(issues[0]?.severity).toBe("warning");
+    expect(issues[0]?.id).toBe("issue-cand-1-missing_price-line0");
+  });
+});
+
+describe("detectCompositeIngredientReviewIssues", () => {
+  it("flagger kun linjer som matcher en kjent oppskriftstittel (warning), med tittel i kontekst", () => {
+    const issues = detectCompositeIngredientReviewIssues(
+      "cand-1",
+      [
+        { ingredientId: "ing-pesto", linePosition: 0, ingredientName: "Pesto", matchedRecipeTitle: "Pesto" },
+        { ingredientId: "ing-salt", linePosition: 1, ingredientName: "Salt", matchedRecipeTitle: undefined },
+      ],
+      TS,
+    );
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.kind).toBe("composite_ingredient");
+    expect(issues[0]?.severity).toBe("warning");
+    expect(issues[0]?.subjectType).toBe("recipe_line");
+    expect(issues[0]?.ingredientId).toBe("ing-pesto");
+    expect(issues[0]?.context?.matchedRecipeTitle).toBe("Pesto");
+    expect(issues[0]?.id).toBe("issue-cand-1-composite_ingredient-line0");
+  });
+
+  it("gir ingen issues når ingen linje matcher en kjent oppskrift", () => {
+    expect(
+      detectCompositeIngredientReviewIssues(
+        "cand-1",
+        [{ ingredientId: "ing-salt", linePosition: 0, ingredientName: "Salt" }],
+        TS,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("detectMissingKcalScalingReviewIssues", () => {
+  const base: KcalScalingFacts = {
+    hasAnyKcalEvidence: true,
+    kcalComplete: true,
+    massFullyResolved: true,
+    contributingLines: 3,
+    resolvedLines: 3,
+    unresolvedMassLines: 0,
+  };
+
+  it("gir ingen issue når energidata mangler helt", () => {
+    expect(
+      detectMissingKcalScalingReviewIssues("cand-1", { ...base, hasAnyKcalEvidence: false }, TS),
+    ).toEqual([]);
+  });
+
+  it("gir ingen issue når energi er fullt skalerbart (komplett kcal + all masse løst)", () => {
+    expect(detectMissingKcalScalingReviewIssues("cand-1", base, TS)).toEqual([]);
+  });
+
+  it("flagger (recipe_candidate, warning) når kcal-dekningen er delvis", () => {
+    const issues = detectMissingKcalScalingReviewIssues(
+      "cand-1",
+      { ...base, kcalComplete: false, contributingLines: 2, resolvedLines: 3 },
+      TS,
+    );
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.kind).toBe("missing_kcal_scaling");
+    expect(issues[0]?.severity).toBe("warning");
+    expect(issues[0]?.subjectType).toBe("recipe_candidate");
+    expect(issues[0]?.linePosition).toBeUndefined();
+    expect(issues[0]?.id).toBe("issue-cand-1-missing_kcal_scaling");
+    expect(issues[0]?.explanation).toContain("2 av 3");
+  });
+
+  it("flagger når masse ikke er fullt løst, selv om kcal-bevis finnes på de løste linjene", () => {
+    const issues = detectMissingKcalScalingReviewIssues(
+      "cand-1",
+      { ...base, massFullyResolved: false, unresolvedMassLines: 1 },
+      TS,
+    );
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.explanation).toContain("1 linjer mangler masse");
   });
 });
 
