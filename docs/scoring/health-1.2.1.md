@@ -41,6 +41,16 @@ Uendret fra 1.2.0: fiber per 100 kcal (3), totalt sukker-proxy (mildere, bevisst
 Skårene endres altså for ingredienser og oppskrifter – det er hensikten. Web re-beregner live, så
 ingen datamigrasjon trengs; lagrede pipeline-skårer re-skåres via oppdateringsagenten (ADR 0068).
 
+## Strukturert kalibrerings-provenans (ADR 0106)
+
+«Referanseankre»-tabellen over er nå også et **strukturert, versjonert datasett**
+(`packages/scoring/src/healthCalibrationProvenance.ts`, `health-calibration-provenance@1.0.0`): hvert
+anker binder en terskel til kilden sin og peker på den LEVENDE konstanten i `healthV2.ts`. En test
+feiler hvis dokumentert verdi ≠ kodens verdi, og en test i `@etisk-mat/sources` slår opp hver
+kilde-id i kilderegisteret. Salt-per-porsjon er bundet til `src-helsedir-kostrad` (samme kilde som
+Helsedir-metodikk-snapshotet, ADR 0077) og mikronæringsreferansene til `src-helsedir-referanseverdier`
++ `src-nnr-2023`. `/kilder` viser dette i klartekst. Tabellen og koden kan dermed ikke lenger sprike.
+
 ## Fortsatt foreløpig
 
 Tersklene er heuristiske – ikke en validert medisinsk helsevurdering. De kan finkalibreres videre når

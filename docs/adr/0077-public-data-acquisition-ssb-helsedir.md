@@ -86,3 +86,34 @@ egen, versjonert beslutning (jf. det versjonerte formel-prinsippet). Ingen endri
   (kalibrering, ikke butikkpris per vare); Helsedir-mapping når nøkkel finnes; koble pris inn i
   oppskriftsaggregeringen; ev. AGRIBALYSE-/EPD-tillegg.
 - Fortsatt ingen fri crawling (ADR 0051): to godkjente kilder, strukturerte fakta, attribusjon.
+
+## Addendum 2026-06-26 (Helsedir: nøkkel på plass → første live metodikk-snapshot)
+
+Repo-eier la inn `HELSEDIR_SUBSCRIPTION_KEY` i web-miljøet. Bekreftet ende-til-ende at nøkkelen
+godtas (uten nøkkel svarer API-et `401`; med nøkkel `200`). Datakranen for Helsedirektoratet er nå
+åpnet, etter samme mønster som SSB:
+
+- **`src/helsedir/curated.ts`** definerer et lite, kuratert utvalg normative kostråd-/ernærings­-
+  dokumenter (id + innholdstype + begrunnelse): metodologi-/kunnskapsgrunnlag for kostrådene,
+  «Kostråd om fett», «Bærekraftig kosthold», «Norkost 3», «Kosthåndboken» og to ernærings­-
+  retningslinjer. Utvides ved å føye til en linje – ingen annen kodeendring.
+- **`src/helsedir/buildSnapshot.ts`** er en ren funksjon (INGEN nettverk) som normaliserer hentede
+  listeoppføringer til validerte `HelsedirDocument`-rader (metadata gjengitt UENDRET, NLOD) og bygger
+  en `HelsedirMethodologySnapshot` med `_meta` (kilde, lisens, attribusjon, `retrievedAt`, reproduserbar
+  `snapshotHash`, `isFullImport: false`). Dokumentene sorteres på id, så hashen er stabil.
+- **CLI:** `acquire-helsedir` henter nå default det kuraterte utvalget fra Innholdstjenesten og skriver
+  `fixtures/helsedir-methodology-snapshot.json` (committet). `--path` beholdes som ad-hoc røyktest.
+  Mangler en kuratert id i API-et, feiler skriptet høylytt (dropper aldri stille).
+
+### Avgrensninger (bevisst)
+
+- Snapshotet er en **provenans-/metodikkmanifest** – id, tittel, url, status, datoer og tema for de
+  normative dokumentene. Det er IKKE per-ingrediens-tall, IKKE en skåringsformel, og fabrikkerer ingen
+  vekter. Mappingen «normativt innhold → vekting i helse-skår» forblir et eget, versjonert
+  modellsteg (jf. den opprinnelige beslutningen over).
+- De eksakte nettsidene «Kostråd og næringsstoffer» (faglige råd) og «Referanseverdier for energi og
+  næringsstoffer» finnes IKKE som diskrete ressurser i Innholdstjeneste-API-et; API-et eksponerer de
+  underliggende retningslinjene/veilederne/rapportene. Referanseverdiene (NNR 2023) ligger transkribert
+  i `packages/scoring/src/referenceIntake.ts` (ADR 0102) og hentes ikke herfra.
+- Ny test-dekning: normalisering (verbatim + null-håndtering + feiler på manglende felt), hash-
+  reproduserbarhet/rekkefølge-uavhengighet, og fixture-validering mot det kuraterte utvalget.

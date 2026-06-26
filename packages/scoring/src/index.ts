@@ -131,6 +131,22 @@ export type {
   ReferencePercentResult,
 } from "./referenceIntake";
 
+// Kalibrerings-PROVENANS for helseskåren `health@1.2.1` (terskel → kilde). Se ADR 0077/0101.
+export {
+  HEALTH_CALIBRATION_PROVENANCE_VERSION,
+  HEALTH_CALIBRATION_FORMULA_VERSION,
+  HEALTH_CALIBRATION_LIVE,
+  HEALTH_CALIBRATION_ANCHORS,
+  HEALTH_MICRONUTRIENT_CALIBRATION,
+  calibrationSourceRecordIds,
+  helsedirAnchoredCalibration,
+} from "./healthCalibrationProvenance";
+export type {
+  CalibrationAnchor,
+  CalibrationLiveKey,
+  MicronutrientCalibrationProvenance,
+} from "./healthCalibrationProvenance";
+
 // Faktabaserte per-porsjon-miljømengder (ingen Score, ingen normalisering). Speiler recipeNutrients.
 export {
   estimateRecipeEnvironmentPerServing,

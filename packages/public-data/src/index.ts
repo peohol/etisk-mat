@@ -27,6 +27,15 @@ export {
   HELSEDIR_KEY_ENV,
   type FetchInnholdOptions,
 } from "./helsedir/api";
+export * from "./helsedir/rawSchema";
+export { HELSEDIR_CURATED_DOCUMENTS, type CuratedHelsedirDocument } from "./helsedir/curated";
+export {
+  buildHelsedirMethodologySnapshot,
+  toHelsedirDocument,
+  type BuildHelsedirSnapshotOptions,
+  type RawHelsedirEntry,
+} from "./helsedir/buildSnapshot";
+export { helsedirMethodologySnapshot } from "./helsedir/snapshot";
 
 // Kassalapp – pris (nøkkel-gated; faktisk butikkpris → NOK/kg-prisbevis)
 export * from "./kassalapp/price";
