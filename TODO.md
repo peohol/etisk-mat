@@ -2,17 +2,21 @@
 
 Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnmur.
 
-## Bevisst ikke implementert i v1
+## Status (oppdatert – flere v1-utelatelser er nå bygd)
 
-- Database/persistens (Supabase/Postgres er planlagt, ikke koblet til).
-- Autentisering og brukerkontoer.
-- Inngest-kjøring (`apps/worker` er kun plassholder).
-- Reelle skåringsformler (kun versjonerte placeholdere).
-- Faktisk datainnhenting/standardisering i drift (ingen scraping; ingen live API-avhengighet i
-  runtime). Unntak: én kontrollert, manuell henting fra Matvaretabellen (approved kilde, kun
-  `nutrition`) for å lage en liten lokal snapshot-fixture – se egen oppføring under.
+**Bygd siden første grunnmur:**
+- ✅ Database/persistens: Supabase/Postgres koblet til, 36 migrasjoner (ADR 0011–0018 m.fl.).
+- ✅ Autentisering og brukerkontoer: Supabase Auth (konto, favoritter, handleliste, admin). ADR 0047/0105.
+- ✅ Versjonerte, kildeforankrede skåringsformler (helse `health@1.3.0` inkl. kostråd-matgruppe, miljø,
+  dyrevelferd, etikk). Publiserte eksempel-/placeholderskår merkes `isExampleData` der det gjelder.
+- ✅ Kontrollert datainnhenting fra godkjente kilder (Matvaretabellen, SSB, Helsedirektoratet,
+  Kassalapp) – ikke fri crawling.
+- ✅ Detaljsider for oppskrifter/ingredienser.
+
+**Fortsatt bevisst ikke i drift:**
+- Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
+- Agent-kjøring i drift via direkte modell-tilkobling (kjøres i dag via Claude Code Routines, ADR 0053).
 - Søk, bilder, deploy-konfigurasjon (Vercel).
-- Detaljsider for oppskrifter/ingredienser.
 
 ## Fra kritisk gjennomgang
 
