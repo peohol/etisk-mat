@@ -144,6 +144,12 @@ export async function crawlWikibooksCookbook(options: CrawlOptions): Promise<Cra
 
   const items: CrawledInboxItem[] = [];
   const skipped = [...plan.skipped];
+  // Den kanoniske (post-redirect) URL-en er først kjent ETTER henting. `planCrawl` sjekker frøtittelens
+  // URL, så et frø som redirecter til en allerede-sett side (f.eks. «Scrambled Eggs» → «Basic Scrambled
+  // Eggs» som ligger i korpuset) slipper gjennom planleggingen. Vi re-sjekker derfor mot den kanoniske
+  // URL-en her, og dedupliserer også to frø som redirecter til SAMME side i samme kjøring.
+  const seen = options.seenUrlKeys ?? new Set<string>();
+  const crawledCanonicalKeys = new Set<string>();
   let fetched = 0;
   for (const entry of plan.toFetch) {
     // Etter at vi byttet til leser-stien `/wiki/<tittel>?action=raw` (ADR 0087) er stien vi FAKTISK
@@ -162,6 +168,17 @@ export async function crawlWikibooksCookbook(options: CrawlOptions): Promise<Cra
       skipped.push({ title: entry.seed.title, reason: "siden finnes ikke (sjekk frøtittelen)" });
       continue;
     }
+    // Re-sjekk mot den kanoniske URL-en (etter redirect-oppløsning), så vi ikke lager et duplikat-
+    // innboks-element for en side som allerede er i kø/korpus/arkiv under sin kanoniske tittel.
+    const canonicalKey = normalizeSourceUrlKey(page.url);
+    if (seen.has(canonicalKey) || crawledCanonicalKeys.has(canonicalKey)) {
+      skipped.push({
+        title: entry.seed.title,
+        reason: `allerede sett (kanonisk «${page.title}» etter redirect)`,
+      });
+      continue;
+    }
+    crawledCanonicalKeys.add(canonicalKey);
     items.push(buildInboxItem(options.sourceRecordId, page));
   }
 
