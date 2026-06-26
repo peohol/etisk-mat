@@ -64,14 +64,27 @@ describe("loadReviewIssuesForCandidate", () => {
 
 describe("availableResolutionActions", () => {
   it("tilbyr requeue når kandidaten kan re-inntas (needs_review)", () => {
-    expect(availableResolutionActions("unused_equipment", true)).toEqual(["remove", "dismiss", "requeue"]);
-    expect(availableResolutionActions("prep_cook_inconsistency", true)).toEqual(["dismiss", "requeue"]);
+    expect(availableResolutionActions("unused_equipment", true)).toEqual([
+      "edit_steps",
+      "remove",
+      "dismiss",
+      "requeue",
+    ]);
+    expect(availableResolutionActions("prep_cook_inconsistency", true)).toEqual([
+      "edit_steps",
+      "dismiss",
+      "requeue",
+    ]);
   });
 
   it("utelater requeue når kandidaten ikke kan re-inntas (f.eks. published)", () => {
-    expect(availableResolutionActions("unused_equipment", false)).toEqual(["remove", "dismiss"]);
-    // prep_cook_inconsistency hadde bare dismiss/requeue → står igjen med dismiss (aldri tom).
-    expect(availableResolutionActions("prep_cook_inconsistency", false)).toEqual(["dismiss"]);
+    // edit_steps/remove er recipe-redigerende og beholdes uansett status; bare requeue filtreres bort.
+    expect(availableResolutionActions("unused_equipment", false)).toEqual([
+      "edit_steps",
+      "remove",
+      "dismiss",
+    ]);
+    expect(availableResolutionActions("prep_cook_inconsistency", false)).toEqual(["edit_steps", "dismiss"]);
   });
 
   it("rører ikke recipe-redigerende handlinger (remove/set_quantity virker uansett status)", () => {

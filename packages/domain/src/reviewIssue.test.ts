@@ -194,20 +194,32 @@ describe("resolutionActionsForIssueKind", () => {
     }
   });
 
-  it("tilbyr fjern for ubrukt ingrediens/utstyr (primær), men ikke sett-mengde", () => {
-    for (const kind of ["unused_ingredient", "unused_equipment"] as const) {
-      expect(resolutionActionsForIssueKind(kind)).toEqual(["remove", "dismiss", "requeue"]);
-    }
+  it("tilbyr fjern (primær) for ubrukt ingrediens, men ikke sett-mengde", () => {
+    expect(resolutionActionsForIssueKind("unused_ingredient")).toEqual(["remove", "dismiss", "requeue"]);
+  });
+
+  it("tilbyr rett-steg for feilplassert steg (primær) og ubrukt utstyr (med fjern som alternativ)", () => {
+    expect(resolutionActionsForIssueKind("prep_cook_inconsistency")).toEqual([
+      "edit_steps",
+      "dismiss",
+      "requeue",
+    ]);
+    expect(resolutionActionsForIssueKind("unused_equipment")).toEqual([
+      "edit_steps",
+      "remove",
+      "dismiss",
+      "requeue",
+    ]);
   });
 
   it("faller tilbake til avvis/kjør-på-nytt for issues uten egen effektuering", () => {
-    for (const kind of ["prep_cook_inconsistency", "uncertain_ingredient_match", "missing_nutrition"] as const) {
+    for (const kind of ["uncertain_ingredient_match", "missing_nutrition", "missing_environment"] as const) {
       expect(resolutionActionsForIssueKind(kind)).toEqual(["dismiss", "requeue"]);
     }
   });
 
   it("tilbyr aldri en handling apply-laget ikke effektuerer", () => {
-    const effectuated = new Set(["set_quantity", "remove", "dismiss", "requeue"]);
+    const effectuated = new Set(["set_quantity", "remove", "edit_steps", "dismiss", "requeue"]);
     for (const kind of ["optional_ingredient", "unused_equipment", "prep_cook_inconsistency", "composite_ingredient"] as const) {
       for (const action of resolutionActionsForIssueKind(kind)) {
         expect(effectuated.has(action), `${kind} → ${action}`).toBe(true);

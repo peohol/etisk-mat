@@ -240,7 +240,7 @@ export const ReviewResolution = z
       "borrow_data",
       "incorporate_subrecipe",
     ];
-    const needsStructured: ReviewResolutionAction[] = ["choose_match", "set_quantity"];
+    const needsStructured: ReviewResolutionAction[] = ["choose_match", "set_quantity", "edit_steps"];
     if (needsFreeText.includes(resolution.action) && resolution.freeText === undefined) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -263,9 +263,11 @@ export type ReviewResolution = z.infer<typeof ReviewResolution>;
  * de handlingene apply-laget (`planReviewResolutions`) faktisk EFFEKTUERER, slik at admin aldri tilbys
  * et valg som stille hoppes over. Holdes i synk med apply-laget:
  *  - mengde-linjeissues (optional/uspesifisert/mengde-i-notat): sett mengde, fjern linja, avvis, kjør på nytt;
- *  - ubrukt ingrediens/utstyr: fjern (linja hhv. utstyret), avvis, kjør på nytt;
- *  - alt annet (feilplassert steg, manglende data, usikker match m.fl.): kun avvis / kjør på nytt
- *    inntil deres egne effektuerings-handlinger kobles på.
+ *  - feilplassert steg: rett steg (primær), avvis, kjør på nytt;
+ *  - ubrukt utstyr: rett steg (beskriv bruken) ELLER fjern utstyret, avvis, kjør på nytt;
+ *  - ubrukt ingrediens: fjern linja, avvis, kjør på nytt;
+ *  - alt annet (manglende data, usikker match m.fl.): kun avvis / kjør på nytt inntil deres egne
+ *    effektuerings-handlinger kobles på.
  * Første element er den naturlige PRIMÆRhandlingen (brukes som standardvalg i skjemaet). Ren funksjon.
  */
 export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewResolutionAction[] {
@@ -274,8 +276,11 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
     case "ill_defined_quantity":
     case "quantity_in_note":
       return ["set_quantity", "remove", "dismiss", "requeue"];
-    case "unused_ingredient":
+    case "prep_cook_inconsistency":
+      return ["edit_steps", "dismiss", "requeue"];
     case "unused_equipment":
+      return ["edit_steps", "remove", "dismiss", "requeue"];
+    case "unused_ingredient":
       return ["remove", "dismiss", "requeue"];
     default:
       return ["dismiss", "requeue"];

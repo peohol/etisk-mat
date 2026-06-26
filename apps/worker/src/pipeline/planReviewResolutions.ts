@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   CanonicalUnit,
   DisplayUnit,
@@ -109,6 +110,42 @@ function buildQuantityLine(
   return { line: parsed.data };
 }
 
+/** Liste av ikke-tomme, trimmede tekster fra payloaden (ikke-array eller ugyldig element ⇒ undefined). */
+const NON_EMPTY_STRINGS = z.array(z.string().min(1));
+
+function trimmedStringList(
+  payload: Record<string, unknown> | undefined,
+  key: string,
+): string[] | { invalid: true } | undefined {
+  const raw = payload?.[key];
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return { invalid: true };
+  const trimmed = raw.map((item) => (typeof item === "string" ? item.trim() : item));
+  const parsed = NON_EMPTY_STRINGS.safeParse(trimmed.filter((item) => item !== ""));
+  return parsed.success ? parsed.data : { invalid: true };
+}
+
+/**
+ * Bygger de korrigerte steg-/utstyrsfeltene for `edit_steps` (eller en grunn til at den ikke går). Admin
+ * oppgir en ny flat `steps`-liste (påkrevd, ≥ 1) og kan valgfritt oppgi en ny `equipment`-liste. De
+ * fire-seksjons-feltene (`preparationSteps`/`cookingSteps`) og de strukturerte stegene NULLSTILLES: den
+ * flate lista er nå autoritativ, og pipelinen re-genererer den rike strukturen ved neste kjøring
+ * (`requeue`). Ren funksjon – ingen klokke/I/O.
+ */
+function buildEditedSteps(
+  payload: Record<string, unknown> | undefined,
+): { steps: string[]; equipment?: string[] } | { reason: string } {
+  const steps = trimmedStringList(payload, "steps");
+  if (steps === undefined || "invalid" in steps || steps.length === 0) {
+    return { reason: "edit_steps krever en ikke-tom steps-liste (string[]) i structuredPayload." };
+  }
+  const equipment = trimmedStringList(payload, "equipment");
+  if (equipment !== undefined && "invalid" in equipment) {
+    return { reason: "edit_steps: equipment må være en liste av ikke-tomme tekster." };
+  }
+  return { steps, ...(equipment !== undefined ? { equipment } : {}) };
+}
+
 /** Effektuerer review-beslutninger på en oppskrift. Ren funksjon; `now` brukes som ny `updatedAt`. */
 export function planReviewResolutions(
   recipe: Recipe,
@@ -120,6 +157,8 @@ export function planReviewResolutions(
   const nextIngredients = [...recipe.ingredients];
   let nextEquipment = [...recipe.equipment];
   let equipmentChanged = false;
+  let nextSteps = recipe.steps;
+  let stepsEdited = false;
   const removeIndices = new Set<number>();
   const removedIssueIds = new Set<string>();
   const outcomes: ReviewResolutionOutcome[] = [];
@@ -208,6 +247,26 @@ export function planReviewResolutions(
         outcomes.push({ issueId, action, applied: true });
         break;
       }
+      case "edit_steps": {
+        // Steg-/utstyrsretting (feilplassert steg, ubrukt utstyr): admin oppgir en korrigert flat
+        // steg-liste (og valgfritt en ny utstyrsliste). De strukturerte stegene + fire-seksjons-
+        // feltene nullstilles og re-genereres autoritativt ved neste pipeline-kjøring.
+        const built = buildEditedSteps(resolution.structuredPayload);
+        if ("reason" in built) {
+          skip(issueId, action, built.reason);
+          break;
+        }
+        nextSteps = built.steps;
+        stepsEdited = true;
+        recipeChanged = true;
+        if (built.equipment !== undefined) {
+          nextEquipment = built.equipment;
+          equipmentChanged = true;
+        }
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
       default: {
         skip(
           issueId,
@@ -247,15 +306,18 @@ export function planReviewResolutions(
     }
   }
 
-  // Både linjefjerning (forskjøvne posisjoner) og utstyrsfjerning (stale steg-utstyr) gjør de
-  // strukturerte stegene utdaterte – drop dem heller enn å re-mappe.
-  const dropStructuredSteps = stepsInvalidated || equipmentChanged;
+  // Linjefjerning (forskjøvne posisjoner), utstyrsfjerning (stale steg-utstyr) OG steg-retting
+  // (`edit_steps`) gjør de strukturerte stegene utdaterte – drop dem heller enn å re-mappe.
+  const dropStructuredSteps = stepsInvalidated || equipmentChanged || stepsEdited;
   const updatedRecipe =
     recipeChanged || equipmentChanged
       ? Recipe.parse({
           ...recipe,
           ingredients: finalIngredients,
           ...(equipmentChanged ? { equipment: nextEquipment } : {}),
+          // edit_steps: den flate lista blir autoritativ; fire-seksjons-feltene nullstilles og
+          // re-genereres ved neste kjøring (ellers kunne en stale fase-split vises over nye steg).
+          ...(stepsEdited ? { steps: nextSteps, preparationSteps: [], cookingSteps: [] } : {}),
           ...(dropStructuredSteps ? { structuredSteps: undefined } : {}),
           updatedAt: now,
         })
