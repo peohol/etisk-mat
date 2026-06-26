@@ -26,9 +26,9 @@ det epidemiologiske/retningslinjebårne matgruppe-signalet. Den ble **tatt ut i 
 manglet en egnet, kildebelagt datakilde – den blåste bare opp usikkerheten likt for alle. `health@1.2.x`
 reserverer fortsatt 10 vektpoeng («D», ADR 0100) til «fremtidig kalibrering».
 
-Det som manglet i 0096 – en konkret, norsk, normativ kilde for matgruppe-signalet – **finnes nå**:
-Helsedirektoratets kostråd, hentet og committet (ADR 0077). Dette forslaget fyller altså det
-reserverte slottet med et signal vi endelig har dekning for.
+Det som manglet i 0096 – en konkret, norsk, normativ kilde for matgruppe-signalet – **er nå godkjent
+og åpnet** (ADR 0077: Helsedirektoratet som kilde for `scoring_methodology`, `src-helsedir-kostrad`).
+Dette forslaget fyller altså det reserverte slottet med et signal vi endelig har en godkjent kilde for.
 
 ## Kildeforankring (de kvantitative ankrene)
 
@@ -40,16 +40,26 @@ sammensetnings­tersklene (ADR 0101):
 | --- | --- | --- |
 | Grønnsaker, frukt og bær | **≥ 500 g/dag** (gjerne 800 g) | ↑ oppmuntres |
 | Belgvekster (bønner, linser, erter) | Mer; sentral proteinkilde i 2024-rådene | ↑ oppmuntres |
-| Fullkorn | **70–90 g fullkorn/dag** | ↑ oppmuntres |
+| Fullkorn | **minst 90 g fullkorn/dag** (økt fra 70–90 g i 2024-oppdateringen) | ↑ oppmuntres |
 | Fisk og sjømat | **300–450 g/uke**, hvorav **≥ 200 g fet fisk** | ↑ oppmuntres |
 | Nøtter og frø | Moderat, daglig; gunstig fettkvalitet | ↑ oppmuntres |
-| Rødt + bearbeidet kjøtt | **≤ 500 g/uke** (rødt); bearbeidet så lite som mulig | ↓ begrenses |
+| Rødt + bearbeidet kjøtt | **inntil 350 g/uke** (rødt, tilberedt vekt; senket fra 500 g i 2024); bearbeidet så lite som mulig | ↓ begrenses |
 | Tilsatt sukker / sukkerholdig drikke | **< 10 E%** (NNR); vann som drikke | ↓ begrenses |
 | Salt | **≤ 5 g/dag** (allerede brukt i `health@1.2.1`) | ↓ begrenses |
 
-Kilder: Helsedirektoratets kostråd-side og 2024-nyheten (under), samt det committede metodikk-
-snapshotet (`src-helsedir-kostrad`, ADR 0077). Salt-/sukker-retningen håndteres allerede delvis i
-sammensetnings­modellen; se «Unngå dobbelttelling».
+**Viktig om provenans (presisering):** Disse kvantitative tallene er **eksternt sitert** fra
+Helsedirektoratets kostråd-sider (lenker nederst) – de ligger **ikke** i det committede snapshotet.
+Det committede snapshotet (`src-helsedir-kostrad`, ADR 0077) er en **metodikk-/provenansmanifest** på
+DOKUMENTNIVÅ (id, tittel, url, status, datoer for de normative dokumentene), uttrykkelig ikke en
+fullimport og ikke selve kostråd-teksten/-tallene – de eksakte sidene «Kostråd og næringsstoffer» er
+ikke diskrete API-ressurser. **Før kalibrering** bør derfor steg 1 i faseplanen committe et eget,
+versjonert kostråd-anker-datasett (tallene over, med kildehenvisning og `retrievedAt`) – på samme måte
+som referanseverdiene allerede er transkribert i `referenceIntake.ts` (ADR 0102) – slik at ankrene har
+sin egen sporbare provenans og ikke bare en ekstern lenke. Snapshotet gir den godkjente kilde-/
+dokumentforankringen; anker-datasettet gir de etterprøvbare tallene.
+
+Kilder: Helsedirektoratets kostråd-side og 2024-nyheten (lenker nederst). Salt-/sukker-retningen
+håndteres allerede delvis i sammensetnings­modellen; se «Unngå dobbelttelling».
 
 ## Foreslått design
 
@@ -113,14 +123,17 @@ ikke straffe det samme to ganger:
 
 ## Foreslått faseplan
 
-1. **Data:** kuratert `kostrad_food_group`-mapping (gjenbruk `IngredientCategory` + fullkorn/bearbeidet-
-   flagg) med kilde, `isExampleData` til kvalitetssikret.
-2. **Rene avbildninger:** `mapFoodGroupAlignment(...)` i `@etisk-mat/scoring` (ren funksjon, ingen
+1. **Anker-datasett:** committe et eget, versjonert kostråd-anker-datasett (tallene i tabellen over)
+   med kildehenvisning og `retrievedAt` – egen sporbar provenans for tallene (jf. `referenceIntake.ts`,
+   ADR 0102), ikke bare en ekstern lenke.
+2. **Klassifiseringsdata:** kuratert `kostrad_food_group`-mapping (gjenbruk `IngredientCategory` +
+   fullkorn/bearbeidet-flagg) med kilde, `isExampleData` til kvalitetssikret.
+3. **Rene avbildninger:** `mapFoodGroupAlignment(...)` i `@etisk-mat/scoring` (ren funksjon, ingen
    skår-publisering), med tester – speiler hvordan 1.2.x-avbildningene er bygd.
-3. **Kalibrering:** avled størrelsene fra ankrene i tabellen over; sanity-sjekk mot korpuset; før
-   tallene inn i kalibrerings-provenansen (ADR 0106).
-4. **Versjon:** `health@1.3.0` + `health-recipe@1.3.0`, doc i `docs/scoring/`, ADR.
-5. **Visning:** matgruppe-bidraget forklart per ingrediens/oppskrift; kostråd-kilden kreditert på
+4. **Kalibrering:** avled størrelsene fra anker-datasettet; sanity-sjekk mot korpuset; før tallene
+   inn i kalibrerings-provenansen (ADR 0106).
+5. **Versjon:** `health@1.3.0` + `health-recipe@1.3.0`, doc i `docs/scoring/`, ADR.
+6. **Visning:** matgruppe-bidraget forklart per ingrediens/oppskrift; kostråd-kilden kreditert på
    `/kilder` (allerede gruppert under «Faglig grunnlag for helsevurderingen»).
 
 ## Åpne spørsmål til repo-eier (du bestemmer)
@@ -143,4 +156,6 @@ som neste steg, med tallene avledet fra ankrene – aldri fabrikkert.
 
 Kilder (kostråds-tall): [Kostrådene – Helsedirektoratet](https://www.helsedirektoratet.no/faglige-rad/kostradene-og-naeringsstoffer/kostrad-for-befolkningen),
 [Dette bør du spise – nye nasjonale kostråd 2024](https://www.helsedirektoratet.no/nyheter/dette-bor-du-spise--nye-nasjonale-kostrad-fra-helsedirektoratet).
-Committet metodikk-grunnlag: `@etisk-mat/public-data` Helsedir-snapshot (`src-helsedir-kostrad`, ADR 0077).
+Godkjent kilde-/dokumentforankring (på dokumentnivå): `@etisk-mat/public-data` Helsedir-metodikk-
+snapshot (`src-helsedir-kostrad`, ADR 0077). De kvantitative ankrene over er eksternt sitert herfra og
+bør committes som eget anker-datasett før kalibrering (faseplan steg 1).

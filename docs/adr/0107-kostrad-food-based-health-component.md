@@ -16,9 +16,11 @@ hvilken **matgruppe** en ingrediens tilhører. Helsedirektoratets kostråd er de
 sukker). Den opprinnelige matgruppe-delskåren («Utfallsdata for matgruppen», vekt 20) ble fjernet i
 ADR 0096 fordi det manglet en egnet, kildebelagt datakilde.
 
-Etter ADR 0077 er den kilden nå på plass: Helsedirektoratets kostråd er hentet og committet
-(`src-helsedir-kostrad`), og ADR 0106 gjorde helse-kalibreringen sporbar. Dermed kan matgruppe-
-signalet gjeninnføres – nå kildebelagt.
+Etter ADR 0077 er den kilden nå **godkjent og åpnet** (`src-helsedir-kostrad`), og ADR 0106 gjorde
+helse-kalibreringen sporbar. Det committede snapshotet er en metodikk-/provenansmanifest på
+dokumentnivå – ikke selve kostråd-tallene; de kvantitative ankrene er eksternt sitert og bør committes
+som eget, versjonert anker-datasett før kalibrering (se forslag 08, faseplan steg 1). Dermed kan
+matgruppe-signalet gjeninnføres – nå med en godkjent kilde.
 
 ## Beslutning som foreslås
 
@@ -27,8 +29,9 @@ Innføre en NY, versjonert delkomponent **`health@1.3.0`** (+ `health-recipe@1.3
 
 - **Retning** per matgruppe (oppmuntres/begrenses) leses direkte av kostrådene (kildebelagt).
 - **Størrelse** (vekter/terskler) avledes fra kostrådenes kvantitative mål (≥ 500 g grønt/dag;
-  ≤ 500 g rødt kjøtt/uke; 300–450 g fisk/uke; 70–90 g fullkorn/dag; < 10 E% tilsatt sukker; ≤ 5 g
-  salt/dag), oversatt til måltids-/100 g-nivå og sanity-sjekket mot Matvaretabellen-korpuset – på
+  inntil 350 g rødt kjøtt/uke; 300–450 g fisk/uke; minst 90 g fullkorn/dag; < 10 E% tilsatt sukker;
+  ≤ 5 g salt/dag – 2024-oppdaterte tall), oversatt til måltids-/100 g-nivå og sanity-sjekket mot
+  Matvaretabellen-korpuset – på
   samme måte som `health@1.2.1` forankret sammensetnings­tersklene (ADR 0101). **Ingen vekt fabrikkeres.**
 - Komponenten legges i det reserverte D-slottet (ADR 0100), aggregeres massevektet på oppskriftsnivå
   (prinsipp 8), holdes ortogonal til sammensetnings­modellen for å unngå dobbelttelling, og kobles inn
