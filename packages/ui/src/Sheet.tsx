@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
 
@@ -24,6 +25,78 @@ export function Sheet({
   centered?: boolean;
   children: ReactNode;
 }) {
+  const sheetRef = useRef<HTMLDivElement>(null);
+  // Hold en fersk referanse til onClose uten å re-kjøre fokus-effekten (som ellers ville flyttet
+  // fokus tilbake til start hver gang forelderen re-rendrer med en ny onClose-identitet).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  // Lås scroll på bakgrunnen mens sheeten er åpen, så innholdet bak ikke kan rulles (særlig på
+  // mobil der bunn-sheeten dekker mindre av skjermen). Vi setter `overflow: hidden` på <html> og
+  // <body> og legger tilbake forrige verdi ved lukking, slik at vi ikke overskriver annen styling.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const { documentElement, body } = document;
+    const prevHtml = documentElement.style.overflow;
+    const prevBody = body.style.overflow;
+    documentElement.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    return () => {
+      documentElement.style.overflow = prevHtml;
+      body.style.overflow = prevBody;
+    };
+  }, []);
+
+  // Fokushåndtering for modalen. Siden overlayet portaleres til <body> (se nederst) ligger det ikke
+  // lenger ved siden av trigger-knappen i DOM-en, så uten dette ville Tab fortsatt vandret gjennom
+  // siden bak. Vi: (1) flytter fokus inn i dialogen ved åpning, (2) feller Tab/Shift+Tab innenfor
+  // dialogen, (3) lukker på Escape, og (4) gir fokus tilbake til elementet som åpnet modalen.
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet || typeof document === "undefined") return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+
+    const focusable = () =>
+      Array.from(
+        sheet.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+
+    (focusable()[0] ?? sheet).focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) {
+        event.preventDefault();
+        sheet.focus();
+        return;
+      }
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === sheet)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown, true);
+      previouslyFocused?.focus?.();
+    };
+  }, []);
+
   const headStyle: CSSProperties | undefined = centered ? { paddingTop: 16 } : undefined;
   const overlay = (
     <div
@@ -32,10 +105,12 @@ export function Sheet({
       role="presentation"
     >
       <div
+        ref={sheetRef}
         className="em-sheet"
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
+        tabIndex={-1}
       >
         {!centered ? <div className="em-sheet__grab" /> : null}
         <div className="em-sheet__head" style={headStyle}>
