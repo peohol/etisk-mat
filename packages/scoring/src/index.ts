@@ -162,12 +162,24 @@ export {
 export type { KostradAnchor, KostradDirection } from "./kostradAnchors";
 export {
   mapFoodGroupAlignment,
+  aggregateFoodGroupAlignment,
   FOOD_GROUP_ALIGNMENT_VERSION,
   FOOD_GROUP_ALIGNMENT_WEIGHT,
   FOOD_GROUP_ALIGNMENT_VALUE,
   FOOD_GROUP_LABELS_NB,
 } from "./foodGroupAlignment";
-export type { KostradFoodGroup, FoodGroupRefinement, FoodGroupAlignment } from "./foodGroupAlignment";
+export type {
+  KostradFoodGroup,
+  FoodGroupRefinement,
+  FoodGroupAlignment,
+  FoodGroupMassPart,
+  AggregatedFoodGroupAlignment,
+} from "./foodGroupAlignment";
+export {
+  KOSTRAD_FOOD_GROUP_REFINEMENTS,
+  KOSTRAD_FOOD_GROUP_REFINEMENTS_VERSION,
+  foodGroupRefinementFor,
+} from "./foodGroupRefinements";
 
 // Faktabaserte per-porsjon-miljømengder (ingen Score, ingen normalisering). Speiler recipeNutrients.
 export {

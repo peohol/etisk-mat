@@ -111,6 +111,53 @@ function alignment(group: KostradFoodGroup, confidence: number, extra?: string):
   return { group, value, direction: dir, confidence, note, anchorKey };
 }
 
+/** Én ingrediens' bidrag til rettens massevektede matgruppe-signal. */
+export interface FoodGroupMassPart {
+  /** Matgruppe-samsvar for ingrediensen `[1, 100]`. */
+  readonly value: number;
+  /** Ingrediensens masse i retten (gram) – vekten i den massevektede aggregeringen. */
+  readonly massGrams: number;
+  /** Klassifiseringssikkerhet `[0, 1]`. */
+  readonly confidence: number;
+}
+
+export interface AggregatedFoodGroupAlignment {
+  /** Massevektet matgruppe-signal `[1, 100]` (null hvis ingen masse). */
+  readonly value: number | null;
+  /** Massevektet klassifiseringssikkerhet `[0, 1]`. */
+  readonly confidence: number;
+  /** Andel av massen som faktisk ble klassifisert (mot total oppgitt masse). */
+  readonly coverage: number;
+}
+
+/**
+ * Massevektet aggregering av matgruppe-signalet over rettens ingredienser (ADR 0108, prinsipp 8 –
+ * aldri et naivt snitt av ferdige ingrediensskårer). Vekter hver ingrediens' samsvarsverdi med massen
+ * sin. Ren funksjon. `totalMassGrams` (når oppgitt) brukes til å rapportere dekning; ellers er
+ * dekning 1.
+ */
+export function aggregateFoodGroupAlignment(
+  parts: readonly FoodGroupMassPart[],
+  totalMassGrams?: number,
+): AggregatedFoodGroupAlignment {
+  let massSum = 0;
+  let weightedValue = 0;
+  let weightedConfidence = 0;
+  for (const part of parts) {
+    if (part.massGrams <= 0) continue;
+    massSum += part.massGrams;
+    weightedValue += part.massGrams * part.value;
+    weightedConfidence += part.massGrams * part.confidence;
+  }
+  if (massSum <= 0) return { value: null, confidence: 0, coverage: 0 };
+  const denom = totalMassGrams !== undefined && totalMassGrams > 0 ? totalMassGrams : massSum;
+  return {
+    value: weightedValue / massSum,
+    confidence: weightedConfidence / massSum,
+    coverage: Math.min(1, massSum / denom),
+  };
+}
+
 /**
  * Klassifiserer en ingrediens-kategori (+ valgfrie forfininger) til en kostråd-matgruppe og gir
  * samsvars-signalet. Ren funksjon. Salt/sukker er bevisst utenfor (sammensetnings­modellens domene).

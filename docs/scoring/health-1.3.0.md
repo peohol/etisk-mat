@@ -48,15 +48,23 @@ NNR 2023) med kildelenke og `retrievedAt` – deterministisk referansedata (prin
 som referanseverdiene i `referenceIntake.ts` (ADR 0102). De gir tallforankringen; selve skala-
 omregningen er denne formelens egen, versjonerte beslutning.
 
-## Gjenstår (neste steg – egen PR)
+## Forfiningsdata + aggregering (lagt – fortsatt ingen skårendring)
 
-1. **Forfiningsdata** med provenans: fullkorn-flagg (deterministisk fra Matvaretabellen der mulig) og
-   kjøtttype, `isExampleData` til kvalitetssikret.
-2. **Kalibrering:** sanity-sjekk båndverdiene mot korpuset; før dem inn i kalibrerings-provenansen
-   (ADR 0106).
-3. **Formel-bytte:** `health@1.3.0` + `health-recipe@1.3.0` i `versions.ts`; massevektet aggregering
-   på oppskriftsnivå; confidence/caveats; re-skåring (ADR 0068). **Her endres publiserte skår.**
-4. **Visning:** matgruppe-bidraget forklart per ingrediens/oppskrift; kostråd-kilden på `/kilder`.
+- **`foodGroupRefinements.ts`** (`kostrad-food-group-refinements@1.0.0`): kuraterte per-ingrediens-
+  forfininger med provenans (potet, fullkorn vs. raffinert korn, kjøtttype). Kun ingredienser som
+  TRENGER en forfining står der; resten klassifiseres trygt fra kategorien. `isExampleData` til
+  kvalitetssikret; utvides ved å føye til en linje.
+- **`aggregateFoodGroupAlignment`**: ren, massevektet aggregering av matgruppe-signalet over rettens
+  ingredienser (prinsipp 8 – aldri naivt snitt), med dekning/confidence.
+
+## Gjenstår (neste steg – formel-byttet)
+
+1. **Kalibrering:** sanity-sjekk båndverdiene mot korpuset; før dem inn i kalibrerings-provenansen
+   (ADR 0109).
+2. **Formel-bytte:** `health@1.3.0` + `health-recipe@1.3.0` i `versions.ts`; delskår D koblet inn i
+   `computeHealthV2`/`recipeHealthScoreV2` (ingrediens-kategori + forfining → samsvar, massevektet på
+   oppskriftsnivå); confidence/caveats; re-skåring (ADR 0068). **Her endres publiserte skår.**
+3. **Visning:** matgruppe-bidraget forklart per ingrediens/oppskrift; kostråd-kilden på `/kilder`.
 
 ## Forbehold
 

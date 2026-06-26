@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   mapFoodGroupAlignment,
+  aggregateFoodGroupAlignment,
   FOOD_GROUP_ALIGNMENT_VALUE,
   FOOD_GROUP_ALIGNMENT_WEIGHT,
   FOOD_GROUP_ALIGNMENT_VERSION,
   type KostradFoodGroup,
 } from "./foodGroupAlignment";
+import { foodGroupRefinementFor, KOSTRAD_FOOD_GROUP_REFINEMENTS } from "./foodGroupRefinements";
 import {
   KOSTRAD_ANCHORS,
   KOSTRAD_ANCHORS_VERSION,
@@ -111,5 +113,53 @@ describe("mapFoodGroupAlignment (food-group-alignment@1.0.0)", () => {
     expect(mapFoodGroupAlignment("belgfrukt").anchorKey).toBe("legumes");
     expect(kostradAnchor(mapFoodGroupAlignment("belgfrukt").anchorKey!)).toBeDefined();
     expect(mapFoodGroupAlignment("egg").anchorKey).toBeUndefined();
+  });
+});
+
+describe("aggregateFoodGroupAlignment (massevektet, prinsipp 8)", () => {
+  it("vekter signalet med massen, ikke naivt snitt", () => {
+    // 300 g belgvekster (95) + 100 g nøytral (50) → vektet 83,75, ikke snittet 72,5.
+    const agg = aggregateFoodGroupAlignment([
+      { value: 95, massGrams: 300, confidence: 1 },
+      { value: 50, massGrams: 100, confidence: 1 },
+    ]);
+    expect(agg.value).toBeCloseTo((95 * 300 + 50 * 100) / 400, 5);
+    expect(agg.value).not.toBeCloseTo((95 + 50) / 2, 1);
+    expect(agg.confidence).toBe(1);
+    expect(agg.coverage).toBe(1);
+  });
+
+  it("rapporterer dekning mot total masse og ignorerer ikke-positiv masse", () => {
+    const agg = aggregateFoodGroupAlignment(
+      [
+        { value: 88, massGrams: 200, confidence: 1 },
+        { value: 12, massGrams: 0, confidence: 1 },
+      ],
+      400,
+    );
+    expect(agg.value).toBe(88);
+    expect(agg.coverage).toBe(0.5);
+  });
+
+  it("returnerer null verdi når ingen masse", () => {
+    expect(aggregateFoodGroupAlignment([])).toEqual({ value: null, confidence: 0, coverage: 0 });
+  });
+});
+
+describe("kostråd-forfininger (kostrad-food-group-refinements@1.0.0)", () => {
+  it("merker potet, og skiller fullkorn fra raffinert korn", () => {
+    expect(foodGroupRefinementFor("ing-mvt-potet").isPotato).toBe(true);
+    expect(foodGroupRefinementFor("ing-mvt-bulgurgryn").wholegrain).toBe(true);
+    expect(foodGroupRefinementFor("ing-mvt-loff").wholegrain).toBe(false);
+  });
+
+  it("gir tom forfining for ukjent ingrediens (klassifiseres fra kategori alene)", () => {
+    expect(foodGroupRefinementFor("ing-ukjent")).toEqual({});
+  });
+
+  it("forfiningene gir forventet klassifisering når brukt sammen med kategori", () => {
+    expect(mapFoodGroupAlignment("grønnsak", KOSTRAD_FOOD_GROUP_REFINEMENTS["ing-mvt-potet"]).group).toBe("neutral");
+    expect(mapFoodGroupAlignment("korn", KOSTRAD_FOOD_GROUP_REFINEMENTS["ing-mvt-bulgurgryn"]).group).toBe("wholegrain");
+    expect(mapFoodGroupAlignment("korn", KOSTRAD_FOOD_GROUP_REFINEMENTS["ing-mvt-loff"]).group).toBe("neutral");
   });
 });
