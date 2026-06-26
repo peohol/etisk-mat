@@ -147,7 +147,7 @@ export type {
   MicronutrientCalibrationProvenance,
 } from "./healthCalibrationProvenance";
 
-// Kostråd-drevet matgruppe-komponent (vedtatt, ADR 0107) – foundation: anker-datasett + klassifisering
+// Kostråd-drevet matgruppe-komponent (vedtatt, ADR 0108) – foundation: anker-datasett + klassifisering
 // + ren beregning. ENNÅ IKKE koblet inn i helse-formelen (formel-byttet til health@1.3.0 er et eget steg).
 export {
   KOSTRAD_ANCHORS,
