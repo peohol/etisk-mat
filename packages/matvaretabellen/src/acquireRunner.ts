@@ -143,6 +143,12 @@ export async function runNutritionAcquire(
     snapshot._meta.sourceCodes = mergeSourceCodes(snapshot._meta.sourceCodes, row, descriptions);
   }
   snapshot.rows.push(row);
+  // Hold snapshot-nivåets `retrievedAt` i takt med den nyeste raden. Ellers ville import-provenansen
+  // (provenance.ts bruker `_meta.retrievedAt` som run-ens startedAt/completedAt) påstå at importen ble
+  // FULLFØRT før denne kilde-raden ble hentet – misvisende revisjonsmetadata (Codex P2).
+  if (retrievedAt > snapshot._meta.retrievedAt) {
+    snapshot._meta.retrievedAt = retrievedAt;
+  }
   Snapshot.parse(snapshot); // revalider (inkl. maks-tak)
   writeFileSync(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");
 
