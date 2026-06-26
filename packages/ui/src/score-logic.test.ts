@@ -47,6 +47,14 @@ describe("describeScoreFactor", () => {
     expect(describe1("health", "Makroprofil/forholdstall", 90)).toContain("god");
   });
 
+  it("dekker matgruppe-delskåren (health@1.3.0 «Kostråd-samsvar (matgruppe)»): anbefales vs. begrenses", () => {
+    // Høy verdi (belgvekst/fisk/grønt) → anbefales; lav verdi (bearbeidet kjøtt) → begrenses; 50 → nøytral.
+    expect(describe1("health", "Kostråd-samsvar (matgruppe)", 95)).toContain("anbefaler mer av");
+    expect(describe1("health", "Kostråd-samsvar (matgruppe)", 12)).toContain("anbefaler å begrense");
+    expect(describe1("health", "Kostråd-samsvar (matgruppe)", 50)).toContain("verken særlig fremhevet");
+    expect(describe1("health", "Kostråd-samsvar (matgruppe)", 95)).toContain("Helsedirektoratets kostråd");
+  });
+
   it("miljø: høy verdi = liten belastning, og bruker forenklet navn", () => {
     expect(describe1("environment", "Pesticid- og økotoksisk belastning", 90)).toBe(
       "Sprøytemidler og giftstoffer: liten belastning.",

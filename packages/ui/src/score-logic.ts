@@ -80,6 +80,15 @@ const AMOUNT_BAD = ["et høyt", "et ganske høyt", "et middels høyt", "et gansk
 const BURDEN = ["stor", "ganske stor", "middels", "ganske liten", "liten"];
 const WELFARE_LEVEL = ["dårlig", "ganske dårlig", "middels", "ganske bra", "bra"];
 const LEVEL = ["lav", "ganske lav", "middels", "ganske god", "god"];
+// Matgruppe-samsvar med kostrådene etter delskårens verdi (health@1.3.0): lav = matvaregruppe som
+// begrenses; midt = nøytral; høy = matvaregruppe som anbefales.
+const KOSTRAD_GROUP = [
+  "en matvaregruppe kostrådene tydelig anbefaler å begrense (som bearbeidet eller rødt kjøtt)",
+  "en matvaregruppe kostrådene anbefaler å begrense",
+  "verken særlig fremhevet eller frarådet i kostrådene",
+  "en matvaregruppe kostrådene anbefaler mer av",
+  "en matvaregruppe kostrådene tydelig anbefaler mer av (som grønnsaker, belgvekster, fullkorn eller fisk)",
+];
 
 /** Enklere, forståelige navn på miljø-delskårene (de interne er lange/tekniske). */
 const ENV_FRIENDLY: Record<string, string> = {
@@ -114,6 +123,11 @@ export function describeScoreFactor(
     // Makroprofil/forholdstall (health@1.2.0): balansen mellom fiber, sukker og fett.
     if (factor.label === "Makroprofil/forholdstall") {
       return `Balansen i maten (som hvor mye av karbohydratene som er fiber kontra sukker, og hvor mye av fettet som er mettet) er ${LEVEL[b]}.`;
+    }
+    // Kostråd-samsvar (matgruppe) (health@1.3.0): hvilken matvaregruppe maten tilhører, etter
+    // Helsedirektoratets kostråd (mer grønt/belgvekster/fullkorn/fisk; mindre rødt/bearbeidet kjøtt).
+    if (factor.label === "Kostråd-samsvar (matgruppe)") {
+      return `Etter Helsedirektoratets kostråd er dette ${KOSTRAD_GROUP[b]}.`;
     }
     return `${factor.label}: ${LEVEL[b]}.`;
   }
