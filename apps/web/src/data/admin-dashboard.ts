@@ -1,8 +1,16 @@
-import { pendingReviewCandidateIds, pendingReviewIngredientIds } from "@etisk-mat/domain";
+import {
+  pendingReviewCandidateIds,
+  pendingReviewIngredientIds,
+  pendingReviewIssues,
+  type ReviewIssue,
+  type ReviewResolution,
+} from "@etisk-mat/domain";
 import { loadPipelineAdminData } from "./pipeline-admin";
 import { loadPublishedPipelineData } from "./published-recipes";
+import { loadAllReviewIssues } from "./review-issue";
 import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
+import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 
 /**
  * Samler tallene admin-forsiden trenger for å vise HVA SOM VENTER (handlingsorientert), i klartekst.
@@ -35,6 +43,8 @@ export interface AdminDashboard {
   needsReviewRecipes: number;
   /** Ubehandlede innboks-elementer (ikke startet i pipelinen ennå). */
   inboxItems: number;
+  /** Åpne review-problemer (ADR 0102) på tvers av oppskriftene, uten en beslutning ennå. */
+  openReviewIssues: number;
   /** Publiserte oppskrifter (vises i appen). */
   publishedRecipes: number;
   /** Kandidater under arbeid i pipelinen. */
@@ -65,15 +75,45 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
     recipeDecisions,
   ).length;
 
+  // Åpne review-problemer = fil-issues uten en resolusjon i Supabase (ADR 0102/0103). KUN på kandidater
+  // som faktisk er til vurdering (`needs_review`): en `published` kandidat kan ha igjen warning-issues
+  // (de blokkerer ikke publisering), men /admin/pipeline lenker bare needs_review-kandidatene til
+  // detaljsiden der issuene løses – å telle de andre ville gitt et tall uten en vei til å fjerne dem
+  // (Codex P2). Degraderer til 0 uten Supabase/katalog.
+  const reviewResolutions = await loadReviewResolutions();
+  const openReviewIssues = countOpenReviewIssuesForCandidates(
+    loadAllReviewIssues(),
+    reviewResolutions,
+    needsReviewCandidateIds,
+  );
+
   return {
     available: pipeline.available,
     pendingIngredientReviews,
     needsReviewRecipes: pendingNeedsReviewRecipes,
     inboxItems: pipeline.inbox.length,
+    openReviewIssues,
     publishedRecipes: published.recipes.length,
     inProgressCandidates: counts.inProgress,
     rejectedCandidates: counts.rejected,
   };
+}
+
+/**
+ * Teller åpne review-problemer, men KUN på kandidatene i `candidateIds` (de admin faktisk kan åpne og
+ * løse – jf. needs_review). Issues uten `candidateId`, eller på andre kandidater, telles ikke: de ville
+ * gitt et tall uten en vei til å fjerne dem. «Åpne» = uten en resolusjon (`pendingReviewIssues`). Ren funksjon.
+ */
+export function countOpenReviewIssuesForCandidates(
+  issues: readonly ReviewIssue[],
+  resolutions: readonly ReviewResolution[],
+  candidateIds: readonly string[],
+): number {
+  const allow = new Set(candidateIds);
+  const scoped = issues.filter(
+    (issue) => issue.candidateId !== undefined && allow.has(issue.candidateId),
+  );
+  return pendingReviewIssues(scoped, resolutions).length;
 }
 
 /** Teller kandidat-statuser i grupper (til vurdering / under arbeid / forkastet) – ren funksjon. */

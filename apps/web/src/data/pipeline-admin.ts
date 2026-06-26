@@ -40,7 +40,7 @@ export function readJsonFile(file: string): unknown {
   }
 }
 
-function readJsonFiles(dir: string): { name: string; value: unknown }[] {
+export function readJsonFiles(dir: string): { name: string; value: unknown }[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((name) => name.endsWith(".json"))

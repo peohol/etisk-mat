@@ -1151,7 +1151,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [ ] Vurder byggesteg for pakker hvis rene Node-konsumenter trenger kompilat.
 
 - [x] **Handlingsorientert admin-forside (ADR 0072):** `/admin` er nå et dashbord med «Trenger
-      oppmerksomhet» (ingrediens-review, needs_review-oppskrifter, innboks – med antall + CTA),
-      «Oversikt» (telletall) og «Verktøy» (forklart i klartekst). `loadAdminDashboard` +
-      ren/testet `countCandidateStatuses`. GJENSTÅR: egen handlingsflate for `needs_review`-oppskrifter
-      (overstyr/forkast/rediger) + redigering av ferdige oppskrifter.
+      oppmerksomhet» (ingrediens-review, needs_review-oppskrifter, innboks, **åpne review-problemer** –
+      med antall + CTA), «Oversikt» (telletall) og «Verktøy» (forklart i klartekst). `loadAdminDashboard`
+      + ren/testet `countCandidateStatuses`. Åpne review-problemer (ADR 0102) telles på tvers av
+      oppskriftene (`loadAllReviewIssues` × `pendingReviewIssues` mot Supabase-resolusjonene), så
+      detektorene (uklar mengde, ubrukt utstyr/ingrediens, feilplassert steg …) er synlige fra forsiden.
+      GJENSTÅR: egen handlingsflate for `needs_review`-oppskrifter (overstyr/forkast/rediger) +
+      redigering av ferdige oppskrifter.
