@@ -179,9 +179,12 @@ export function planReviewResolutions(
         break;
       }
       case "remove": {
-        // Utstyr (unused_equipment): «fjern» = ta navnet ut av utstyrslista. Trygt for de
-        // strukturerte stegene (de peker på ingrediens-POSISJONER, ikke utstyr), så ingen
-        // step-invalidering kreves.
+        // Utstyr (unused_equipment): «fjern» = ta navnet ut av utstyrslista. Stegene MÅ da
+        // også invalideres: `structuredSteps` bærer eget `equipment` per steg + et
+        // gather_equipment-steg, som RecipeDetail/CookingMode viser – ellers kunne det fjernede
+        // utstyret fortsatt dukke opp i steg-metadataen (Codex P2). De re-genereres autoritativt
+        // ved neste pipeline-kjøring; visning/matlaging faller i mellomtiden tilbake til de
+        // deterministisk utledede stegene (bygd fra den oppdaterte `recipe.equipment`).
         if (issue.subjectType === "equipment") {
           const name = issue.equipmentName;
           if (name === undefined || !nextEquipment.includes(name)) {
@@ -244,13 +247,16 @@ export function planReviewResolutions(
     }
   }
 
+  // Både linjefjerning (forskjøvne posisjoner) og utstyrsfjerning (stale steg-utstyr) gjør de
+  // strukturerte stegene utdaterte – drop dem heller enn å re-mappe.
+  const dropStructuredSteps = stepsInvalidated || equipmentChanged;
   const updatedRecipe =
     recipeChanged || equipmentChanged
       ? Recipe.parse({
           ...recipe,
           ingredients: finalIngredients,
           ...(equipmentChanged ? { equipment: nextEquipment } : {}),
-          ...(stepsInvalidated ? { structuredSteps: undefined } : {}),
+          ...(dropStructuredSteps ? { structuredSteps: undefined } : {}),
           updatedAt: now,
         })
       : recipe;

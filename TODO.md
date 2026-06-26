@@ -45,9 +45,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       (NB: må unngå falske positiver på næringsfrie varer som vann/salt).
 - [x] **Apply-loop lukket for `unused_equipment` (ADR 0102/0103):** `planReviewResolutions` effektuerer
       nå `remove` også på `equipment`-issues (fjerner utstyret fra `recipe.equipment`), ikke bare på
-      ingredienslinjer. Trygt for `structuredSteps` (de peker på ingrediens-posisjoner, ikke utstyr), så
-      stegene beholdes. Stale/ukjent utstyrsnavn hoppes over med grunn. 3 nye tester. Gjenstår av
-      ikke-effektuerte resolusjonshandlinger: `choose_match`/`enter_data`/`borrow_data`/
+      ingredienslinjer. `structuredSteps` invalideres da (de bærer eget steg-utstyr + et
+      gather_equipment-steg som ellers kunne vist det fjernede utstyret – Codex P2); de re-genereres
+      autoritativt ved neste kjøring, visning faller tilbake til deterministisk utledede steg. Stale/ukjent
+      utstyrsnavn hoppes over med grunn. Tester for fjerning, step-invalidering og stale navn.
+- [x] **Kind-bevisst resolusjons-skjema:** admin-skjemaet (`/admin/pipeline/[candidateId]`) tilbyr nå kun
+      de handlingene apply-laget faktisk effektuerer for hver issue-type (`resolutionActionsForIssueKind`
+      i domenet), med primærhandlingen som standardvalg, og viser «sett mengde»-feltene kun når set_quantity
+      er relevant – før defaultet skjemaet alltid til «sett mengde» med mengdefelt, også for utstyr/steg.
+      Gjenstår av ikke-effektuerte resolusjonshandlinger: `choose_match`/`enter_data`/`borrow_data`/
       `incorporate_subrecipe`/`edit_steps` (kobles på med sine issue-typer).
 - [x] **«Min handleliste» – planlagte retter + utledet handleliste (ADR 0086):** innlogget bruker kan
       trykke «Legg til i handleliste» på oppskriftskortene i «Hva kan jeg lage?» (under «x % dekket»).

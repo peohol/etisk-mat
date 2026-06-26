@@ -191,20 +191,22 @@ describe("planReviewResolutions", () => {
     expect(plan.outcomes[0]?.applied).toBe(true);
   });
 
-  it("equipment-remove beholder structuredSteps (de peker på ingrediens-posisjoner, ikke utstyr)", () => {
+  it("equipment-remove invaliderer structuredSteps (steg-utstyr kan ellers vise det fjernede)", () => {
     const base = makeRecipe([line({ ingredientId: "ing-salt", displayQuantity: 4, displayUnit: "g", canonicalQuantity: 4, canonicalUnit: "g" })]);
     const recipe = Recipe.parse({
       ...base,
       equipment: ["Kjele"],
       structuredSteps: [
-        { id: "s-0", order: 0, kind: "cook", text: "Salt.", ingredientRefs: [{ recipeIngredientPosition: 0 }] },
+        // gather_equipment-steget + per-steg `equipment` ville ellers fortsatt vist «Kjele».
+        { id: "s-eq", order: 0, kind: "gather_equipment", text: "Finn utstyr: Kjele.", equipment: ["Kjele"] },
+        { id: "s-0", order: 1, kind: "cook", text: "Salt.", ingredientRefs: [{ recipeIngredientPosition: 0 }], equipment: ["Kjele"] },
       ],
     });
     const issues = detectEquipmentReviewIssues("cand-1", recipe.equipment, recipe.steps, TS);
     const plan = planReviewResolutions(recipe, issues, [resolution(issues[0]!.id, "remove")], NOW);
 
     expect(plan.recipe.equipment).toEqual([]);
-    expect(plan.recipe.structuredSteps).toHaveLength(1);
+    expect(plan.recipe.structuredSteps).toBeUndefined();
   });
 
   it("remove på et equipment-issue der utstyret ikke finnes hoppes over", () => {

@@ -5,6 +5,7 @@ import {
   deriveReviewIssueId,
   openReviewIssues,
   pendingReviewIssues,
+  resolutionActionsForIssueKind,
   reviewIssuesForCandidate,
 } from "./reviewIssue";
 
@@ -183,5 +184,34 @@ describe("review-kø-hjelpere", () => {
       }),
     ];
     expect(pendingReviewIssues(issues, resolutions).map((i) => i.id)).toEqual(["issue-b"]);
+  });
+});
+
+describe("resolutionActionsForIssueKind", () => {
+  it("tilbyr sett-mengde for mengde-linjeissues, med set_quantity som primærhandling", () => {
+    for (const kind of ["optional_ingredient", "ill_defined_quantity", "quantity_in_note"] as const) {
+      expect(resolutionActionsForIssueKind(kind)).toEqual(["set_quantity", "remove", "dismiss", "requeue"]);
+    }
+  });
+
+  it("tilbyr fjern for ubrukt ingrediens/utstyr (primær), men ikke sett-mengde", () => {
+    for (const kind of ["unused_ingredient", "unused_equipment"] as const) {
+      expect(resolutionActionsForIssueKind(kind)).toEqual(["remove", "dismiss", "requeue"]);
+    }
+  });
+
+  it("faller tilbake til avvis/kjør-på-nytt for issues uten egen effektuering", () => {
+    for (const kind of ["prep_cook_inconsistency", "uncertain_ingredient_match", "missing_nutrition"] as const) {
+      expect(resolutionActionsForIssueKind(kind)).toEqual(["dismiss", "requeue"]);
+    }
+  });
+
+  it("tilbyr aldri en handling apply-laget ikke effektuerer", () => {
+    const effectuated = new Set(["set_quantity", "remove", "dismiss", "requeue"]);
+    for (const kind of ["optional_ingredient", "unused_equipment", "prep_cook_inconsistency", "composite_ingredient"] as const) {
+      for (const action of resolutionActionsForIssueKind(kind)) {
+        expect(effectuated.has(action), `${kind} → ${action}`).toBe(true);
+      }
+    }
   });
 });
