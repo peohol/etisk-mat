@@ -281,3 +281,54 @@ export function detectPrepCookInconsistencyReviewIssues(
   }
   return issues;
 }
+
+/** Én ingredienslinje med fakta deteksjonen av manglende dyrevelferdsdata trenger (gathered av kalleren). */
+export interface WelfareCoverageLine {
+  ingredientId: string;
+  linePosition: number;
+  /** Er ingrediensen animalsk (dyrevelferd RELEVANT)? Bestemmes av kalleren via kategorien. */
+  welfareRelevant: boolean;
+  /** Finnes det dyrevelferdsbevis for ingrediensen? */
+  hasWelfareEvidence: boolean;
+}
+
+/**
+ * Animalske ingredienslinjer som MANGLER dyrevelferdsdata (ADR 0075/0102). Datadrevet, men presisert til
+ * å unngå falske positiver: KUN linjer kalleren har markert `welfareRelevant` (animalsk kategori, via
+ * `isWelfareApplicableCategory`) flagges – plante-/vann-/krydderlinjer hoppes derfor implisitt over. En
+ * relevant linje uten velferdsbevis er en ekte datahull-kandidat (skaff velferdsdata, eller bekreft at det
+ * ikke finnes en rubrikk for dyretypen ennå).
+ *
+ * `warning` (holder ikke publisering – manglende velferd senker bare confidence, ADR 0093/0094). Selve
+ * kategori-/bevis-oppslagene gjøres i pipeline-laget (stores); denne funksjonen er ren og tar fakta inn.
+ */
+export function detectMissingWelfareReviewIssues(
+  candidateId: string,
+  lines: readonly WelfareCoverageLine[],
+  detectedAt: string,
+): ReviewIssue[] {
+  const issues: ReviewIssue[] = [];
+  for (const line of lines) {
+    if (!line.welfareRelevant || line.hasWelfareEvidence) continue;
+    issues.push(
+      ReviewIssue.parse({
+        id: deriveReviewIssueId({
+          kind: "missing_welfare",
+          candidateId,
+          linePosition: line.linePosition,
+        }),
+        kind: "missing_welfare",
+        severity: "warning",
+        subjectType: "recipe_line",
+        candidateId,
+        ingredientId: line.ingredientId,
+        linePosition: line.linePosition,
+        explanation:
+          `Ingrediensen på linje ${line.linePosition + 1} er animalsk, men mangler dyrevelferdsdata. ` +
+          "Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
+        detectedAt,
+      }),
+    );
+  }
+  return issues;
+}
