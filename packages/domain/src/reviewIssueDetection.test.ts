@@ -5,6 +5,7 @@ import { ReviewIssue } from "./reviewIssue";
 import type { StepKind } from "./recipeStep";
 import {
   detectEquipmentReviewIssues,
+  detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
   detectRecipeShapeReviewIssues,
   detectUnusedIngredientReviewIssues,
@@ -264,6 +265,46 @@ describe("detectPrepCookInconsistencyReviewIssues", () => {
     const steps = [step(0, "cook"), step(1, "prep")];
     const a = detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS);
     const b = detectPrepCookInconsistencyReviewIssues("cand-1", steps, "2026-07-01T00:00:00.000Z");
+    expect(a[0]?.id).toBe(b[0]?.id);
+  });
+});
+
+describe("detectMissingWelfareReviewIssues", () => {
+  it("flagger animalske linjer uten velferdsbevis, men ikke plante- eller dekte linjer", () => {
+    const issues = detectMissingWelfareReviewIssues(
+      "cand-1",
+      [
+        { ingredientId: "ing-kylling", linePosition: 0, welfareRelevant: true, hasWelfareEvidence: false },
+        { ingredientId: "ing-melk", linePosition: 1, welfareRelevant: true, hasWelfareEvidence: true },
+        { ingredientId: "ing-gulrot", linePosition: 2, welfareRelevant: false, hasWelfareEvidence: false },
+      ],
+      TS,
+    );
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.kind).toBe("missing_welfare");
+    expect(issues[0]?.severity).toBe("warning");
+    expect(issues[0]?.subjectType).toBe("recipe_line");
+    expect(issues[0]?.ingredientId).toBe("ing-kylling");
+    expect(issues[0]?.linePosition).toBe(0);
+    expect(issues[0]?.id).toBe("issue-cand-1-missing_welfare-line0");
+  });
+
+  it("gir ingen issues når alle animalske linjer har velferdsbevis", () => {
+    expect(
+      detectMissingWelfareReviewIssues(
+        "cand-1",
+        [{ ingredientId: "ing-melk", linePosition: 0, welfareRelevant: true, hasWelfareEvidence: true }],
+        TS,
+      ),
+    ).toEqual([]);
+  });
+
+  it("er deterministisk (id uavhengig av detectedAt)", () => {
+    const lines = [
+      { ingredientId: "ing-kylling", linePosition: 0, welfareRelevant: true, hasWelfareEvidence: false },
+    ];
+    const a = detectMissingWelfareReviewIssues("cand-1", lines, TS);
+    const b = detectMissingWelfareReviewIssues("cand-1", lines, "2026-07-01T00:00:00.000Z");
     expect(a[0]?.id).toBe(b[0]?.id);
   });
 });

@@ -39,10 +39,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       bruker NØYAKTIG samme fase-inndeling (løftet til domenet: `STEP_PHASES`/`stepKindPhaseRank`/
       `stepKindPhaseTitle`, delt mellom `RecipeDetail` og detektoren). Sammenligner hvert stegs fase-rang
       mot høyeste passerte fase i `order`-sekvensen. «Finn fram»-steg har ingen fase og hoppes over.
-      Koblet inn i review-steget (`apps/worker/pipeline/steps.ts`). 8 nye tester. Gjenstår av definerte,
-      ennå ikke produserte issue-kinds: de data-avhengige (`missing_nutrition`/`-environment`/`-welfare`/
-      `-price`, `composite_ingredient`, m.fl.) – krever evidens-/ingrediens-oppslag i pipeline-laget
-      (NB: må unngå falske positiver på næringsfrie varer som vann/salt).
+      Koblet inn i review-steget (`apps/worker/pipeline/steps.ts`). 8 nye tester.
+- [x] **Review-deteksjon: manglende dyrevelferdsdata (`missing_welfare`, ADR 0075/0102):** første
+      DATA-avhengige detektor. For hver ingredienslinje slår review-steget opp kategorien (animalsk via
+      `isWelfareApplicableCategory`) og om det finnes velferdsbevis; en animalsk linje uten bevis flagges
+      som `warning`. Kategori-gatingen unngår de falske positivene som blokkerte `missing_nutrition`
+      (plante-/vann-/krydderlinjer er aldri velferdsrelevante). Regelen er ren
+      (`detectMissingWelfareReviewIssues`); stores-oppslagene gjøres i pipeline-laget. Gjenstår av
+      definerte, ennå ikke produserte issue-kinds: `missing_nutrition`/`-environment`/`-price`
+      (data-avhengige – krever en ren måte å skille ekte hull fra næringsfrie/uaktuelle varer),
+      `composite_ingredient`, m.fl. Og effektuering av `enter_data`/`borrow_data` så hullene kan TETTES
+      fra UI (ikke bare avvises).
 - [x] **Apply-loop lukket for `unused_equipment` (ADR 0102/0103):** `planReviewResolutions` effektuerer
       nå `remove` også på `equipment`-issues (fjerner utstyret fra `recipe.equipment`), ikke bare på
       ingredienslinjer. `structuredSteps` invalideres da (de bærer eget steg-utstyr + et
