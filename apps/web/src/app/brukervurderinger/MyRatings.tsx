@@ -14,7 +14,7 @@ import type { MyRatingItem } from "@/lib/ratings/my-ratings";
 export function MyRatings({ ratings }: { ratings: MyRatingItem[] }) {
   if (ratings.length === 0) {
     return (
-      <div className="em-card em-card--pad" style={{ maxWidth: 600 }}>
+      <div className="em-card em-card--pad">
         <p className="em-muted" style={{ fontSize: 13.5, margin: 0 }}>
           Du har ikke vurdert noen retter ennå. Åpne en oppskrift og gi den 1–5 stjerner.
         </p>
@@ -22,10 +22,8 @@ export function MyRatings({ ratings }: { ratings: MyRatingItem[] }) {
     );
   }
 
-  // Hver rad er navn + stjerner + «Fjern» – holder kortet på en behagelig lesebredde i stedet for
-  // å spre innholdet over hele siden.
   return (
-    <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column", maxWidth: 600 }}>
+    <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column" }}>
       {ratings.map((rating, index) => (
         <RatingRow
           key={rating.slug}

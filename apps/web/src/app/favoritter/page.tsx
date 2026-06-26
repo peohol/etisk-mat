@@ -17,7 +17,10 @@ export default async function FavoritterPage() {
   const favorites = user ? await listMyFavorites() : null;
 
   return (
-    <div className="emd-page">
+    // Smal, midtstilt side: listene er smale av natur, så vi snevrer inn hele sida (tittel + kort)
+    // slik at innholdet står symmetrisk midt på siden i stedet for å henge mot venstre.
+    // 656 = ~600px innhold + sidens vannrette padding (border-box).
+    <div className="emd-page" style={{ maxWidth: 656 }}>
       <div className="emd-pagehead">
         <div>
           <h1 className="emd-h1">

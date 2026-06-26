@@ -21,7 +21,7 @@ export function AuthForms({ next }: { next?: string }) {
   const pending = mode === "signin" ? signInPending : mode === "signup" ? signUpPending : resetPending;
 
   return (
-    <div className="em-authmodule" style={{ maxWidth: 420 }}>
+    <div className="em-authmodule" style={{ maxWidth: 420, marginInline: "auto", width: "100%" }}>
       <div className="em-flaps" role="tablist" aria-label="Innlogging eller registrering">
         <button
           type="button"

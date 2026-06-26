@@ -24,7 +24,10 @@ export default async function KontoPage({
   const { feil, slettet, passordEndret, neste } = await searchParams;
 
   return (
-    <div className="emd-page">
+    // Smal, midtstilt side: skjema/kontokort trenger ikke full sidebredde. Vi snevrer inn HELE
+    // sida (tittel + kort sammen) så innholdet står symmetrisk midt på siden, ikke mot venstre.
+    // 576 = ~520px innhold + sidens vannrette padding (border-box).
+    <div className="emd-page" style={{ maxWidth: 576 }}>
       {/* Varsler AppShell ved inn-/utlogging, så «Admin»-menyvalget oppdateres uten full nylasting.
           Ligger utenfor det betingede innholdet under, så instansen består når økten endres. */}
       <AuthChangeBeacon signedIn={Boolean(user)} />
@@ -41,9 +44,7 @@ export default async function KontoPage({
         </div>
       </div>
 
-      {/* Skjema- og kontokort trenger ikke full sidebredde – hold kolonnen smal nok til at
-          innholdet ikke spres unødig utover. */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 520 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
         {feil === "bekreftelse" ? (
           <CaveatBox warn icon="alert">
             Bekreftelseslenken virket ikke (utløpt eller allerede brukt). Logg inn under, eller be om
