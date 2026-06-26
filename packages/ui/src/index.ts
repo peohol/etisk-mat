@@ -44,9 +44,9 @@ export {
   EmptyInline,
   EmptyState,
   BandLegend,
-  Sheet,
 } from "./design";
 export type { NutritionRow, SourceLike } from "./design";
+export { Sheet } from "./Sheet";
 export { ExplanationPanel } from "./ExplanationPanel";
 export type { ExplanationSubject } from "./ExplanationPanel";
 export { RatingStars, RatingHistogram, RatingStarIcon } from "./Rating";

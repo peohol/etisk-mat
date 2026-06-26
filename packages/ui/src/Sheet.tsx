@@ -1,0 +1,70 @@
+"use client";
+
+import type { CSSProperties, ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { Icon } from "./Icon";
+
+/* Bunn-sheet (mobil) / sentrert modal (desktop). Presentasjon; lukking styres av forelder.
+
+   Egen klient-modul (ikke i den server-trygge `design`-barrelen): `createPortal` er en klient-only
+   API som ikke finnes i `react-dom`s RSC-server-entry, så importen må holdes utenfor moduler som
+   Server Components trekker inn (f.eks. `CaveatBox`). */
+export function Sheet({
+  title,
+  subtitle,
+  onClose,
+  headRight,
+  centered,
+  children,
+}: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  onClose: () => void;
+  headRight?: ReactNode;
+  centered?: boolean;
+  children: ReactNode;
+}) {
+  const headStyle: CSSProperties | undefined = centered ? { paddingTop: 16 } : undefined;
+  const overlay = (
+    <div
+      className={`em-overlay${centered ? " em-overlay--centered" : ""}`}
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        className="em-sheet"
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
+        {!centered ? <div className="em-sheet__grab" /> : null}
+        <div className="em-sheet__head" style={headStyle}>
+          <div style={{ minWidth: 0 }}>
+            <h3 className="em-display" style={{ fontSize: 19, lineHeight: 1.15 }}>
+              {title}
+            </h3>
+            {subtitle ? (
+              <p className="em-muted" style={{ fontSize: 12.5, marginTop: 3 }}>
+                {subtitle}
+              </p>
+            ) : null}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            {headRight}
+            <button type="button" className="em-sheet__close" onClick={onClose} aria-label="Lukk">
+              <Icon name="close" size={16} />
+            </button>
+          </div>
+        </div>
+        <div className="em-sheet__body">{children}</div>
+      </div>
+    </div>
+  );
+  // Portaler overlayet til <body> så modalen alltid ligger øverst i stacking-rekkefølgen,
+  // uavhengig av hvor den monteres. Uten dette fanges overlayet i forelderens stacking-kontekst
+  // (f.eks. den sticky filter-railen), og positionerte/transformerte kort-elementer – stjernene
+  // (position: relative) eller et kort som løftes med transform på hover – kan male seg foran
+  // modalen. <body> finnes kun i nettleseren; SSR har ingen, men forelderen rendrer uansett Sheet
+  // kun klient-side (når den er åpnet), så vi faller trygt tilbake til inline-rendring der.
+  return typeof document !== "undefined" ? createPortal(overlay, document.body) : overlay;
+}
