@@ -259,6 +259,30 @@ export const ReviewResolution = z
 export type ReviewResolution = z.infer<typeof ReviewResolution>;
 
 /**
+ * Hvilke resolusjons-handlinger admin faktisk kan VELGE for et issue av en gitt type – avgrenset til
+ * de handlingene apply-laget (`planReviewResolutions`) faktisk EFFEKTUERER, slik at admin aldri tilbys
+ * et valg som stille hoppes over. Holdes i synk med apply-laget:
+ *  - mengde-linjeissues (optional/uspesifisert/mengde-i-notat): sett mengde, fjern linja, avvis, kjør på nytt;
+ *  - ubrukt ingrediens/utstyr: fjern (linja hhv. utstyret), avvis, kjør på nytt;
+ *  - alt annet (feilplassert steg, manglende data, usikker match m.fl.): kun avvis / kjør på nytt
+ *    inntil deres egne effektuerings-handlinger kobles på.
+ * Første element er den naturlige PRIMÆRhandlingen (brukes som standardvalg i skjemaet). Ren funksjon.
+ */
+export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewResolutionAction[] {
+  switch (kind) {
+    case "optional_ingredient":
+    case "ill_defined_quantity":
+    case "quantity_in_note":
+      return ["set_quantity", "remove", "dismiss", "requeue"];
+    case "unused_ingredient":
+    case "unused_equipment":
+      return ["remove", "dismiss", "requeue"];
+    default:
+      return ["dismiss", "requeue"];
+  }
+}
+
+/**
  * Åpne issues uten en beslutning ennå – den faktiske admin-køen, som join mellom fil-issues og
  * Supabase-resolusjoner («filer som innboks, Supabase som fasit»). Ren funksjon.
  */

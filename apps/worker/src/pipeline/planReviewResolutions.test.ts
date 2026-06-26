@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   Recipe,
+  ReviewIssue,
   ReviewResolution,
+  detectEquipmentReviewIssues,
   detectRecipeShapeReviewIssues,
   type RecipeIngredient,
   type ReviewResolutionAction,
@@ -169,6 +171,62 @@ describe("planReviewResolutions", () => {
     expect(plan.resolvedIssueIds).toEqual([]);
     expect(plan.outcomes[0]?.applied).toBe(false);
     expect(plan.outcomes[0]?.reason).toContain("Kan ikke fjerne alle");
+  });
+
+  it("remove på et unused_equipment-issue fjerner utstyret fra lista (men ikke ingrediensene)", () => {
+    const base = makeRecipe([
+      line({ ingredientId: "ing-mel", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" }),
+    ]);
+    // Utstyr som ikke nevnes i stegene ⇒ unused_equipment. «Kjele» nevnes ikke i «Kok alt.».
+    const recipe = Recipe.parse({ ...base, equipment: ["Kjele", "Stekepanne"] });
+    const issues = detectEquipmentReviewIssues("cand-1", recipe.equipment, recipe.steps, TS);
+    const kjeleIssue = issues.find((i) => i.equipmentName === "Kjele")!;
+    expect(kjeleIssue.kind).toBe("unused_equipment");
+    const plan = planReviewResolutions(recipe, issues, [resolution(kjeleIssue.id, "remove")], NOW);
+
+    expect(plan.recipe.equipment).toEqual(["Stekepanne"]);
+    expect(plan.recipe.ingredients).toHaveLength(1);
+    expect(plan.recipe.updatedAt).toBe(NOW);
+    expect(plan.resolvedIssueIds).toEqual([kjeleIssue.id]);
+    expect(plan.outcomes[0]?.applied).toBe(true);
+  });
+
+  it("equipment-remove invaliderer structuredSteps (steg-utstyr kan ellers vise det fjernede)", () => {
+    const base = makeRecipe([line({ ingredientId: "ing-salt", displayQuantity: 4, displayUnit: "g", canonicalQuantity: 4, canonicalUnit: "g" })]);
+    const recipe = Recipe.parse({
+      ...base,
+      equipment: ["Kjele"],
+      structuredSteps: [
+        // gather_equipment-steget + per-steg `equipment` ville ellers fortsatt vist «Kjele».
+        { id: "s-eq", order: 0, kind: "gather_equipment", text: "Finn utstyr: Kjele.", equipment: ["Kjele"] },
+        { id: "s-0", order: 1, kind: "cook", text: "Salt.", ingredientRefs: [{ recipeIngredientPosition: 0 }], equipment: ["Kjele"] },
+      ],
+    });
+    const issues = detectEquipmentReviewIssues("cand-1", recipe.equipment, recipe.steps, TS);
+    const plan = planReviewResolutions(recipe, issues, [resolution(issues[0]!.id, "remove")], NOW);
+
+    expect(plan.recipe.equipment).toEqual([]);
+    expect(plan.recipe.structuredSteps).toBeUndefined();
+  });
+
+  it("remove på et equipment-issue der utstyret ikke finnes hoppes over", () => {
+    const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
+    const staleIssue = ReviewIssue.parse({
+      id: "issue-stale-equip",
+      kind: "unused_equipment",
+      severity: "warning",
+      subjectType: "equipment",
+      candidateId: "cand-1",
+      equipmentName: "Vaffeljern", // ikke i recipe.equipment (= ["Kjele"])
+      explanation: "x",
+      detectedAt: TS,
+    });
+    const plan = planReviewResolutions(recipe, [staleIssue], [resolution(staleIssue.id, "remove")], NOW);
+
+    expect(plan.recipe).toBe(recipe); // uendret referanse
+    expect(plan.resolvedIssueIds).toEqual([]);
+    expect(plan.outcomes[0]?.applied).toBe(false);
+    expect(plan.outcomes[0]?.reason).toContain("equipment-issue");
   });
 
   it("dismiss markerer issuet dismissed uten å endre oppskriften", () => {
