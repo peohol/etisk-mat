@@ -44,11 +44,30 @@ export function isSupabaseAuthConfigured(): boolean {
   );
 }
 
-/** Innlogget bruker (id + e-post), eller null. */
+// Antall NYE forsøk på getUser() ved en forbigående nettverksfeil (i tillegg til det første).
+const GET_USER_RETRIES = 2;
+
+/**
+ * Innlogget bruker (id + e-post), eller null.
+ *
+ * `getUser()` validerer øktstokenet mot Supabase Auth over nettverk. En FORBIGÅENDE nettverksfeil
+ * (tjenesten kortvarig utilgjengelig, 5xx, tidsavbrudd) gir en `AuthRetryableFetchError` – og siden
+ * `auth-js` ikke prøver dette kallet på nytt internt, ville ett blaff vist en faktisk innlogget
+ * bruker innloggingsskjemaet (i en Server Component kan vi ikke skrive cookies, så feilen ble før
+ * bare slukt → null). Vi forsøker derfor på nytt et par ganger ved nettopp slike feil.
+ *
+ * Endelige utfall – «ingen økt» (utlogget) og ugyldig/utløpt token uten gyldig refresh – er IKKE
+ * retrybare og gir null med en gang, så utloggede brukere får ingen ekstra ventetid.
+ */
 export async function getAuthenticatedUser(): Promise<{ id: string; email: string } | null> {
   const client = await createSupabaseAuthClient();
   if (!client) return null;
-  const { data, error } = await client.auth.getUser();
-  if (error || !data.user?.email) return null;
-  return { id: data.user.id, email: data.user.email };
+
+  for (let attempt = 0; ; attempt++) {
+    const { data, error } = await client.auth.getUser();
+    if (!error) return data.user?.email ? { id: data.user.id, email: data.user.email } : null;
+    // Bare forbigående nettverksfeil er verdt et nytt forsøk; alt annet er en endelig auth-tilstand.
+    if (error.name !== "AuthRetryableFetchError" || attempt >= GET_USER_RETRIES) return null;
+    await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
+  }
 }

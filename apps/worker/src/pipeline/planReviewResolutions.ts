@@ -22,8 +22,9 @@ import {
  * Idempotent og trygt: hver beslutning valideres mot domeneskjemaet før den anvendes; en ugyldig
  * beslutning hoppes over med en grunn (korrumperer aldri oppskriften), og en beslutning på et issue som
  * ikke er åpent ignoreres. Foreløpig effektueres de handlingene som lukker loopen for de formbaserte
- * issuene (`set_quantity`, `remove`, `dismiss`, `requeue`); øvrige handlinger rapporteres som «ikke
- * effektuert ennå» til de respektive issue-typene kobles på.
+ * issuene: `set_quantity` (recipe_line), `remove` (recipe_line → fjern ingredienslinjen, ELLER equipment
+ * → fjern utstyret fra `recipe.equipment`, f.eks. unused_equipment), `dismiss` og `requeue`. Øvrige
+ * handlinger rapporteres som «ikke effektuert ennå» til de respektive issue-typene kobles på.
  */
 
 export interface ReviewResolutionOutcome {
@@ -117,6 +118,8 @@ export function planReviewResolutions(
 ): ReviewResolutionPlan {
   const issueById = new Map(issues.map((issue) => [issue.id, issue]));
   const nextIngredients = [...recipe.ingredients];
+  let nextEquipment = [...recipe.equipment];
+  let equipmentChanged = false;
   const removeIndices = new Set<number>();
   const removedIssueIds = new Set<string>();
   const outcomes: ReviewResolutionOutcome[] = [];
@@ -176,9 +179,27 @@ export function planReviewResolutions(
         break;
       }
       case "remove": {
+        // Utstyr (unused_equipment): «fjern» = ta navnet ut av utstyrslista. Stegene MÅ da
+        // også invalideres: `structuredSteps` bærer eget `equipment` per steg + et
+        // gather_equipment-steg, som RecipeDetail/CookingMode viser – ellers kunne det fjernede
+        // utstyret fortsatt dukke opp i steg-metadataen (Codex P2). De re-genereres autoritativt
+        // ved neste pipeline-kjøring; visning/matlaging faller i mellomtiden tilbake til de
+        // deterministisk utledede stegene (bygd fra den oppdaterte `recipe.equipment`).
+        if (issue.subjectType === "equipment") {
+          const name = issue.equipmentName;
+          if (name === undefined || !nextEquipment.includes(name)) {
+            skip(issueId, action, "remove krever et åpent equipment-issue med et utstyr som finnes i lista.");
+            break;
+          }
+          nextEquipment = nextEquipment.filter((item) => item !== name);
+          equipmentChanged = true;
+          resolvedIssueIds.push(issueId);
+          outcomes.push({ issueId, action, applied: true });
+          break;
+        }
         const linePosition = requireLine(issue);
         if (linePosition === undefined || linePosition >= nextIngredients.length) {
-          skip(issueId, action, "remove krever et åpent recipe_line-issue med gyldig linje.");
+          skip(issueId, action, "remove krever et åpent recipe_line- eller equipment-issue med gyldig mål.");
           break;
         }
         removeIndices.add(linePosition);
@@ -226,14 +247,19 @@ export function planReviewResolutions(
     }
   }
 
-  const updatedRecipe = recipeChanged
-    ? Recipe.parse({
-        ...recipe,
-        ingredients: finalIngredients,
-        ...(stepsInvalidated ? { structuredSteps: undefined } : {}),
-        updatedAt: now,
-      })
-    : recipe;
+  // Både linjefjerning (forskjøvne posisjoner) og utstyrsfjerning (stale steg-utstyr) gjør de
+  // strukturerte stegene utdaterte – drop dem heller enn å re-mappe.
+  const dropStructuredSteps = stepsInvalidated || equipmentChanged;
+  const updatedRecipe =
+    recipeChanged || equipmentChanged
+      ? Recipe.parse({
+          ...recipe,
+          ingredients: finalIngredients,
+          ...(equipmentChanged ? { equipment: nextEquipment } : {}),
+          ...(dropStructuredSteps ? { structuredSteps: undefined } : {}),
+          updatedAt: now,
+        })
+      : recipe;
 
   return {
     recipe: updatedRecipe,

@@ -81,7 +81,11 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export default async function AdminLandingPage() {
   const d = await loadAdminDashboard();
-  const nothingWaiting = d.pendingIngredientReviews === 0 && d.needsReviewRecipes === 0 && d.inboxItems === 0;
+  const nothingWaiting =
+    d.pendingIngredientReviews === 0 &&
+    d.needsReviewRecipes === 0 &&
+    d.inboxItems === 0 &&
+    d.openReviewIssues === 0;
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
@@ -120,6 +124,16 @@ export default async function AdminLandingPage() {
                 description="Holdt tilbake av publiseringsgaten – som regel for tynt datagrunnlag (lav sikkerhet eller manglende kilder). Godkjenn for publisering eller forkast."
                 href="/admin/pipeline"
                 cta="Vurder dem"
+              />
+            ) : null}
+            {d.openReviewIssues > 0 ? (
+              <AttentionCard
+                tone="action"
+                count={d.openReviewIssues}
+                title="Problemer til avgjørelse"
+                description="Konkrete problemer pipelinen fant i oppskriftene (uklar mengde, mengde i notat, ubrukt utstyr, feilplassert steg …) som venter på en beslutning."
+                href="/admin/pipeline"
+                cta="Se oppskriftene"
               />
             ) : null}
             {d.inboxItems > 0 ? (

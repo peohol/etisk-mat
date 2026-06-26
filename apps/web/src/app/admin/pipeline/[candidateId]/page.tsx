@@ -2,7 +2,14 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { pendingReviewIssues, reviewIssueGateLabel, type ReviewIssue, type ReviewResolution } from "@etisk-mat/domain";
+import {
+  pendingReviewIssues,
+  resolutionActionsForIssueKind,
+  reviewIssueGateLabel,
+  type ReviewIssue,
+  type ReviewResolution,
+  type ReviewResolutionAction,
+} from "@etisk-mat/domain";
 import { loadRecipeReviewDetail } from "@/data/recipe-review";
 import { loadReviewIssuesForCandidate } from "@/data/review-issue";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
@@ -91,8 +98,25 @@ const RESOLUTION_ACTION_LABEL: Record<string, string> = {
   edit_steps: "Steg rettet",
 };
 
+/** Brukerrettede etiketter for resolusjons-handlingene admin kan velge (norsk bokmål). */
+const RESOLUTION_ACTION_OPTION_LABEL: Record<ReviewResolutionAction, string> = {
+  set_quantity: "Sett mengde",
+  remove: "Fjern (linjen/utstyret)",
+  dismiss: "Avvis (ingen endring)",
+  requeue: "Kjør gjennom pipelinen på nytt",
+  choose_match: "Velg match",
+  enter_data: "Legg inn data",
+  borrow_data: "Lån data",
+  incorporate_subrecipe: "Flett inn underoppskrift",
+  edit_steps: "Rett steg",
+};
+
 /** Skjema for å avgi en beslutning om ett åpent review-problem. */
 function ReviewIssueForm({ candidateId, issue }: { candidateId: string; issue: ReviewIssue }) {
+  // Tilby KUN handlingene apply-laget faktisk effektuerer for denne issue-typen, så admin ikke
+  // velger noe som stille hoppes over. Første element er primærhandlingen (standardvalg).
+  const actions = resolutionActionsForIssueKind(issue.kind);
+  const allowsSetQuantity = actions.includes("set_quantity");
   return (
     <form action={resolveIssue} className="rounded-lg border border-gray-200 p-4">
       <input type="hidden" name="candidateId" value={candidateId} />
@@ -113,48 +137,51 @@ function ReviewIssueForm({ candidateId, issue }: { candidateId: string; issue: R
       <label className="mt-3 block text-sm font-medium text-gray-900">Handling</label>
       <select
         name="action"
-        defaultValue="set_quantity"
+        defaultValue={actions[0]}
         className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
       >
-        <option value="set_quantity">Sett mengde</option>
-        <option value="remove">Fjern linjen</option>
-        <option value="dismiss">Avvis (ingen endring)</option>
-        <option value="requeue">Kjør gjennom pipelinen på nytt</option>
+        {actions.map((action) => (
+          <option key={action} value={action}>
+            {RESOLUTION_ACTION_OPTION_LABEL[action]}
+          </option>
+        ))}
       </select>
 
-      <fieldset className="mt-3 rounded border border-gray-200 p-3">
-        <legend className="px-1 text-xs text-gray-500">Kun for «Sett mengde»</legend>
-        <div className="flex flex-wrap gap-2">
-          <input
-            type="number"
-            name="displayQuantity"
-            step="any"
-            min="0"
-            placeholder="Mengde"
-            className="w-28 rounded border border-gray-300 px-2 py-1 text-sm"
-          />
-          <select
-            name="displayUnit"
-            defaultValue="g"
-            className="rounded border border-gray-300 px-2 py-1 text-sm"
-          >
-            {DISPLAY_UNITS.map((unit) => (
-              <option key={unit} value={unit}>
-                {unit}
-              </option>
-            ))}
-          </select>
-          <input
-            type="text"
-            name="note"
-            placeholder="Notat (valgfritt, f.eks. «finhakket»)"
-            className="min-w-[12rem] flex-1 rounded border border-gray-300 px-2 py-1 text-sm"
-          />
-        </div>
-        <p className="mt-1 text-xs text-gray-500">
-          For stk: oppgi mengde i stk – kanonisk vekt hentes fra ingrediensen.
-        </p>
-      </fieldset>
+      {allowsSetQuantity ? (
+        <fieldset className="mt-3 rounded border border-gray-200 p-3">
+          <legend className="px-1 text-xs text-gray-500">Kun for «Sett mengde»</legend>
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="number"
+              name="displayQuantity"
+              step="any"
+              min="0"
+              placeholder="Mengde"
+              className="w-28 rounded border border-gray-300 px-2 py-1 text-sm"
+            />
+            <select
+              name="displayUnit"
+              defaultValue="g"
+              className="rounded border border-gray-300 px-2 py-1 text-sm"
+            >
+              {DISPLAY_UNITS.map((unit) => (
+                <option key={unit} value={unit}>
+                  {unit}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              name="note"
+              placeholder="Notat (valgfritt, f.eks. «finhakket»)"
+              className="min-w-[12rem] flex-1 rounded border border-gray-300 px-2 py-1 text-sm"
+            />
+          </div>
+          <p className="mt-1 text-xs text-gray-500">
+            For stk: oppgi mengde i stk – kanonisk vekt hentes fra ingrediensen.
+          </p>
+        </fieldset>
+      ) : null}
 
       <label htmlFor={`notes-${issue.id}`} className="mt-3 block text-sm font-medium text-gray-900">
         Notat til beslutningen (valgfritt)

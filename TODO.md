@@ -31,9 +31,30 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [x] **Review-deteksjon: ubrukt ingrediens (`unused_ingredient`, ADR 0102/0104):** søsteren til
       `unused_equipment`. En ingredienslinje som aldri refereres av et HANDLINGSsteg i `structuredSteps`
       («finn fram»-stegene lister alt og teller ikke) flagges som `warning` for admin. Pynt hoppes over;
-      tom/ukjent `structuredSteps` gir ingen funn. Mange data-avhengige issue-kinds er fortsatt definert
-      men ikke produsert (`missing_nutrition`/`-environment`/`-welfare`/`-price`, `composite_ingredient`,
-      `prep_cook_inconsistency`, m.fl.) – neste naturlige deteksjons-utvidelser.
+      tom/ukjent `structuredSteps` gir ingen funn.
+- [x] **Review-deteksjon: feilplassert steg (`prep_cook_inconsistency`, ADR 0102/0104):** et
+      forberedelsessteg (kutting/oppmåling/forvarming) som står ETTER at tilberedingen allerede har
+      begynt – eller et tilbereding-steg etter servering – flagges som `warning`. Den faseinndelte
+      visningen (`STEP_PHASES`) ville ellers rykke et slikt steg ut av sin egen sekvens; deteksjonen
+      bruker NØYAKTIG samme fase-inndeling (løftet til domenet: `STEP_PHASES`/`stepKindPhaseRank`/
+      `stepKindPhaseTitle`, delt mellom `RecipeDetail` og detektoren). Sammenligner hvert stegs fase-rang
+      mot høyeste passerte fase i `order`-sekvensen. «Finn fram»-steg har ingen fase og hoppes over.
+      Koblet inn i review-steget (`apps/worker/pipeline/steps.ts`). 8 nye tester. Gjenstår av definerte,
+      ennå ikke produserte issue-kinds: de data-avhengige (`missing_nutrition`/`-environment`/`-welfare`/
+      `-price`, `composite_ingredient`, m.fl.) – krever evidens-/ingrediens-oppslag i pipeline-laget
+      (NB: må unngå falske positiver på næringsfrie varer som vann/salt).
+- [x] **Apply-loop lukket for `unused_equipment` (ADR 0102/0103):** `planReviewResolutions` effektuerer
+      nå `remove` også på `equipment`-issues (fjerner utstyret fra `recipe.equipment`), ikke bare på
+      ingredienslinjer. `structuredSteps` invalideres da (de bærer eget steg-utstyr + et
+      gather_equipment-steg som ellers kunne vist det fjernede utstyret – Codex P2); de re-genereres
+      autoritativt ved neste kjøring, visning faller tilbake til deterministisk utledede steg. Stale/ukjent
+      utstyrsnavn hoppes over med grunn. Tester for fjerning, step-invalidering og stale navn.
+- [x] **Kind-bevisst resolusjons-skjema:** admin-skjemaet (`/admin/pipeline/[candidateId]`) tilbyr nå kun
+      de handlingene apply-laget faktisk effektuerer for hver issue-type (`resolutionActionsForIssueKind`
+      i domenet), med primærhandlingen som standardvalg, og viser «sett mengde»-feltene kun når set_quantity
+      er relevant – før defaultet skjemaet alltid til «sett mengde» med mengdefelt, også for utstyr/steg.
+      Gjenstår av ikke-effektuerte resolusjonshandlinger: `choose_match`/`enter_data`/`borrow_data`/
+      `incorporate_subrecipe`/`edit_steps` (kobles på med sine issue-typer).
 - [x] **«Min handleliste» – planlagte retter + utledet handleliste (ADR 0086):** innlogget bruker kan
       trykke «Legg til i handleliste» på oppskriftskortene i «Hva kan jeg lage?» (under «x % dekket»).
       Retten havner under «Planlagte retter» på konto-siden, og ingrediensene brukeren manglet samles
@@ -1130,7 +1151,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - [ ] Vurder byggesteg for pakker hvis rene Node-konsumenter trenger kompilat.
 
 - [x] **Handlingsorientert admin-forside (ADR 0072):** `/admin` er nå et dashbord med «Trenger
-      oppmerksomhet» (ingrediens-review, needs_review-oppskrifter, innboks – med antall + CTA),
-      «Oversikt» (telletall) og «Verktøy» (forklart i klartekst). `loadAdminDashboard` +
-      ren/testet `countCandidateStatuses`. GJENSTÅR: egen handlingsflate for `needs_review`-oppskrifter
-      (overstyr/forkast/rediger) + redigering av ferdige oppskrifter.
+      oppmerksomhet» (ingrediens-review, needs_review-oppskrifter, innboks, **åpne review-problemer** –
+      med antall + CTA), «Oversikt» (telletall) og «Verktøy» (forklart i klartekst). `loadAdminDashboard`
+      + ren/testet `countCandidateStatuses`. Åpne review-problemer (ADR 0102) telles på tvers av
+      oppskriftene (`loadAllReviewIssues` × `pendingReviewIssues` mot Supabase-resolusjonene), så
+      detektorene (uklar mengde, ubrukt utstyr/ingrediens, feilplassert steg …) er synlige fra forsiden.
+      GJENSTÅR: egen handlingsflate for `needs_review`-oppskrifter (overstyr/forkast/rediger) +
+      redigering av ferdige oppskrifter.

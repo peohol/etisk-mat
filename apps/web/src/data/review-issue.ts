@@ -1,6 +1,6 @@
 import path from "node:path";
 import { ReviewIssue, ReviewResolution, type ReviewResolutionAction } from "@etisk-mat/domain";
-import { findPipelineDir, readJsonFile } from "./pipeline-admin";
+import { findPipelineDir, readJsonFile, readJsonFiles } from "./pipeline-admin";
 
 /**
  * Web-data-laget for review-issues (ADR 0102/0103, Fase 3).
@@ -15,7 +15,11 @@ import { findPipelineDir, readJsonFile } from "./pipeline-admin";
 export function loadReviewIssuesForCandidate(candidateId: string): ReviewIssue[] {
   const dir = findPipelineDir();
   if (dir === undefined) return [];
-  const raw = readJsonFile(path.join(dir, "issues", `${candidateId}.json`));
+  return parseIssueArtifact(readJsonFile(path.join(dir, "issues", `${candidateId}.json`)));
+}
+
+/** Parser `{ issues: ReviewIssue[] }`-innholdet i ett issue-artefakt til validerte issues. */
+function parseIssueArtifact(raw: unknown): ReviewIssue[] {
   if (raw === undefined || typeof raw !== "object") return [];
   const issues = (raw as { issues?: unknown }).issues;
   if (!Array.isArray(issues)) return [];
@@ -25,6 +29,16 @@ export function loadReviewIssuesForCandidate(candidateId: string): ReviewIssue[]
     if (result.success) parsed.push(result.data);
   }
   return parsed;
+}
+
+/**
+ * Leser ALLE review-issues på tvers av kandidatene (hele `data/pipeline/issues/`-katalogen), flatet ut.
+ * Tom liste hvis katalogen mangler. Brukes til aggregat-tellinger (admin-forsiden).
+ */
+export function loadAllReviewIssues(): ReviewIssue[] {
+  const dir = findPipelineDir();
+  if (dir === undefined) return [];
+  return readJsonFiles(path.join(dir, "issues")).flatMap((file) => parseIssueArtifact(file.value));
 }
 
 /** Admin-input til en review-beslutning (oversettes til en validert `ReviewResolution`). */

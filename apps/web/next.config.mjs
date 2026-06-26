@@ -6,10 +6,12 @@ const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Strammer barrel-oppslaget for vår håndskrevne UI-barrel (raskere dev/build, mindre import-graf).
-  experimental: {
-    optimizePackageImports: ["@etisk-mat/ui"],
-  },
+  // MERK: `optimizePackageImports: ["@etisk-mat/ui"]` er bevisst FJERNET. Optimalisereren cacher en
+  // navn→modul-tabell for barrelen i `.next/cache`. Når en eksport flyttes mellom moduler (f.eks.
+  // `Sheet` fra `./design` til `./Sheet`), oppdaterer ikke den persisterte cachen seg på Vercel
+  // (som beholder `.next/cache` mellom bygg), så importen rives om til en modul der eksporten ikke
+  // lenger finnes → `undefined` → React-feil #130 i runtime. Korrekt barrel-oppslag (vanlig ESM
+  // re-eksport) er rimelig nok for vår lille håndskrevne barrel; vi tar ikke den risikoen igjen.
   // Monorepo: forankre fil-tracing i repo-roten, og bunt med den fil-baserte pipeline-køen
   // (data/pipeline/) inn i serverless-funksjonene, slik at de dynamiske ADMIN-sidene kan lese køen
   // (kandidater/innboks) i runtime også på Vercel. Glob-ene løses fra prosjekt-roten (apps/web), så
