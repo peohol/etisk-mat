@@ -135,10 +135,13 @@ export async function crawlWikibooksCookbook(options: CrawlOptions): Promise<Cra
     crawlDelaySeconds(robots, CRAWLER_USER_AGENT) ?? 0,
   );
 
+  // Ikke send `limit` inn i planleggingen: `limit` håndheves på antall faktiske INNBOKS-ELEMENTER i
+  // henteløkka under (etter kanonisk redirect-dedup), slik at et frø som redirecter til en allerede-sett
+  // side ikke spiser en limit-plass og dermed sulter et senere, gyldig frø (Codex P2). Direkte sette
+  // URL-er filtreres uansett bort i `planCrawl` før dette.
   const plan = planCrawl({
     seeds: options.seeds,
     seenUrlKeys: options.seenUrlKeys,
-    limit: options.limit,
     origin: options.origin,
   });
 
@@ -152,6 +155,12 @@ export async function crawlWikibooksCookbook(options: CrawlOptions): Promise<Cra
   const crawledCanonicalKeys = new Set<string>();
   let fetched = 0;
   for (const entry of plan.toFetch) {
+    // Limit håndheves på antall faktiske innboks-elementer (etter kanonisk dedup), ikke på antall
+    // planlagte/hentede sider – så redirect-duplikater ikke spiser limit-plasser.
+    if (options.limit !== undefined && items.length >= options.limit) {
+      skipped.push({ title: entry.seed.title, reason: "over grensen (--limit)" });
+      continue;
+    }
     // Etter at vi byttet til leser-stien `/wiki/<tittel>?action=raw` (ADR 0087) er stien vi FAKTISK
     // henter fra den samme `/wiki/…`-innholdsstien som vi sjekker her – så denne ene robots-sjekken
     // er korrekt og tilstrekkelig (sjekket sti == hentet sti). Det løser den gamle bekymringen om at

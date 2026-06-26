@@ -196,6 +196,31 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
     expect(result.items[0]?.sourceTitle).toBe("Cookbook:Guacamole I");
   });
 
+  it("limit teller faktiske innboks-elementer, ikke redirect-duplikater (Codex P2)", async () => {
+    // limit: 1 + et første frø som redirecter til en allerede-sett side skal IKKE sulte det andre,
+    // gyldige frøet – vi skal fortsatt få 1 element (fra frø B).
+    const seenCanonicalKey = normalizeSourceUrlKey(cookbookPageUrl("Cookbook:Basic Scrambled Eggs"));
+    const result = await crawlWikibooksCookbook({
+      sourceRecordId: "src-wikibooks-cookbook",
+      seeds: [
+        { title: "Cookbook:Scrambled Eggs", note: "redirect-dup" },
+        { title: "Cookbook:Guacamole I", note: "gyldig" },
+      ],
+      seenUrlKeys: new Set([seenCanonicalKey]),
+      limit: 1,
+      fetchImpl: fakeFetch({
+        pages: {
+          "Cookbook:Scrambled Eggs": { redirectTo: "Cookbook:Basic Scrambled Eggs" },
+          "Cookbook:Basic Scrambled Eggs": { wikitext: "== Ingredients ==\n* 3 eggs" },
+          "Cookbook:Guacamole I": { wikitext: "== Ingredients ==\n* 2 avocados" },
+        },
+      }),
+      sleepImpl: async () => {},
+    });
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]?.sourceTitle).toBe("Cookbook:Guacamole I");
+  });
+
   it("hopper over sider som ikke finnes (404 ⇒ ingen oppdiktet oppskrift)", async () => {
     const result = await crawlWikibooksCookbook({
       sourceRecordId: "src-wikibooks-cookbook",
