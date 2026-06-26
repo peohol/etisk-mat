@@ -80,6 +80,15 @@ export async function resolveIssue(formData: FormData): Promise<void> {
     }
     const note = String(formData.get("note") ?? "").trim();
     structuredPayload = { displayQuantity, displayUnit, ...(note ? { note } : {}) };
+  } else if (action.data === "edit_steps") {
+    // Steg-retting: admin skriver den korrigerte fremgangsmåten med ETT steg per linje. Tomme linjer
+    // hoppes over; en tom liste avvises (apply-laget krever ≥ 1 steg).
+    const steps = String(formData.get("steps") ?? "")
+      .split("\n")
+      .map((step) => step.trim())
+      .filter((step) => step.length > 0);
+    if (steps.length === 0) finish(candidateId, "issue_error");
+    structuredPayload = { steps };
   }
 
   const repo = getReviewResolutionRepository();

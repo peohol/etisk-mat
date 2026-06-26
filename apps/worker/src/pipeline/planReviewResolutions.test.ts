@@ -247,6 +247,99 @@ describe("planReviewResolutions", () => {
     expect(plan.resolvedIssueIds).toEqual([issue!.id]);
   });
 
+  it("edit_steps erstatter den flate fremgangsmåten, nullstiller fase-feltene og dropper structuredSteps", () => {
+    const base = makeRecipe([
+      line({ ingredientId: "ing-salt", displayQuantity: 4, displayUnit: "g", canonicalQuantity: 4, canonicalUnit: "g" }),
+    ]);
+    const recipe = Recipe.parse({
+      ...base,
+      preparationSteps: ["Hakk."],
+      cookingSteps: ["Stek."],
+      structuredSteps: [
+        { id: "s-0", order: 0, kind: "cook", text: "Stek.", ingredientRefs: [{ recipeIngredientPosition: 0 }] },
+      ],
+    });
+    const stepIssue = ReviewIssue.parse({
+      id: "issue-cand-1-prep_cook_inconsistency-step0",
+      kind: "prep_cook_inconsistency",
+      severity: "warning",
+      subjectType: "recipe_step",
+      candidateId: "cand-1",
+      stepOrder: 0,
+      explanation: "x",
+      detectedAt: TS,
+    });
+    const plan = planReviewResolutions(
+      recipe,
+      [stepIssue],
+      [resolution(stepIssue.id, "edit_steps", { structuredPayload: { steps: ["Forbered alt.", "Kok i 10 min."] } })],
+      NOW,
+    );
+
+    expect(plan.recipe.steps).toEqual(["Forbered alt.", "Kok i 10 min."]);
+    expect(plan.recipe.preparationSteps).toEqual([]);
+    expect(plan.recipe.cookingSteps).toEqual([]);
+    expect(plan.recipe.structuredSteps).toBeUndefined();
+    expect(plan.recipe.updatedAt).toBe(NOW);
+    expect(plan.resolvedIssueIds).toEqual([stepIssue.id]);
+    expect(plan.outcomes[0]?.applied).toBe(true);
+  });
+
+  it("edit_steps kan også erstatte utstyrslista (f.eks. for ubrukt utstyr)", () => {
+    const recipe = makeRecipe([
+      line({ ingredientId: "ing-salt", displayQuantity: 4, displayUnit: "g", canonicalQuantity: 4, canonicalUnit: "g" }),
+    ]);
+    const issue = ReviewIssue.parse({
+      id: "issue-cand-1-unused_equipment-kjele",
+      kind: "unused_equipment",
+      severity: "warning",
+      subjectType: "equipment",
+      candidateId: "cand-1",
+      equipmentName: "Kjele",
+      explanation: "x",
+      detectedAt: TS,
+    });
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [
+        resolution(issue.id, "edit_steps", {
+          structuredPayload: { steps: ["Kok alt i kjelen."], equipment: ["Kjele"] },
+        }),
+      ],
+      NOW,
+    );
+
+    expect(plan.recipe.steps).toEqual(["Kok alt i kjelen."]);
+    expect(plan.recipe.equipment).toEqual(["Kjele"]);
+    expect(plan.outcomes[0]?.applied).toBe(true);
+  });
+
+  it("edit_steps uten gyldig steps-liste hoppes over og lar oppskriften være uendret", () => {
+    const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
+    const issue = ReviewIssue.parse({
+      id: "issue-cand-1-prep_cook_inconsistency-step0",
+      kind: "prep_cook_inconsistency",
+      severity: "warning",
+      subjectType: "recipe_step",
+      candidateId: "cand-1",
+      stepOrder: 0,
+      explanation: "x",
+      detectedAt: TS,
+    });
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [resolution(issue.id, "edit_steps", { structuredPayload: { steps: ["   "] } })],
+      NOW,
+    );
+
+    expect(plan.recipe).toBe(recipe); // uendret referanse
+    expect(plan.resolvedIssueIds).toEqual([]);
+    expect(plan.outcomes[0]?.applied).toBe(false);
+    expect(plan.outcomes[0]?.reason).toContain("ikke-tom steps-liste");
+  });
+
   it("hopper over beslutning på ukjent issue og på ikke-effektuert handling", () => {
     const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
     const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);

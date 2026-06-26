@@ -125,6 +125,7 @@ function ReviewIssueForm({
   // (apply-CLI-et nekter re-inntak ellers). Første element er primærhandlingen (standardvalg).
   const actions = availableResolutionActions(issue.kind, canRequeue);
   const allowsSetQuantity = actions.includes("set_quantity");
+  const allowsEditSteps = actions.includes("edit_steps");
   return (
     <form action={resolveIssue} className="rounded-lg border border-gray-200 p-4">
       <input type="hidden" name="candidateId" value={candidateId} />
@@ -187,6 +188,22 @@ function ReviewIssueForm({
           </div>
           <p className="mt-1 text-xs text-gray-500">
             For stk: oppgi mengde i stk – kanonisk vekt hentes fra ingrediensen.
+          </p>
+        </fieldset>
+      ) : null}
+
+      {allowsEditSteps ? (
+        <fieldset className="mt-3 rounded border border-gray-200 p-3">
+          <legend className="px-1 text-xs text-gray-500">Kun for «Rett steg»</legend>
+          <textarea
+            name="steps"
+            rows={6}
+            placeholder={"Ett steg per linje, i riktig rekkefølge:\n1. …\n2. …"}
+            className="w-full rounded border border-gray-300 px-2 py-1 font-mono text-sm"
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            Hele fremgangsmåten skrives på nytt (ett steg per linje). Forberedelser/tilbereding og de
+            strukturerte stegene re-genereres ved neste pipeline-kjøring.
           </p>
         </fieldset>
       ) : null}
