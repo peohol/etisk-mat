@@ -34,6 +34,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0100 – Utvidet helseskår `health@1.2.0` (nutrient profiling) + nye næringsenheter](0100-health-1-2-0-nutrient-profiling.md)
 - [0101 – Kalibrering av helseskåren `health@1.2.1` mot kildebelagte referanser](0101-health-1-2-1-kalibrering.md)
 - [0102 – «% av anbefalt daglig inntak» i næringsvisningen + per-100-g-veksling](0102-reference-intake-percent-display.md)
+- [0105 – Robusthet for auth: retry på forbigående getUser-nettverksfeil](0105-auth-getuser-retry-robusthet.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).
