@@ -76,12 +76,12 @@ function healthyFull(): EvidenceItem[] {
   ];
 }
 
-describe("healthScoreV2 (health@1.2.1)", () => {
+describe("healthScoreV2 (health@1.3.0)", () => {
   it("produserer en gyldig Score med riktig versjon/dimensjon/grunnlag", () => {
     const score = run(healthyFull());
     expect(() => Score.parse(score)).not.toThrow();
     expect(score.dimension).toBe("health");
-    expect(score.formulaVersion).toBe("health@1.2.1");
+    expect(score.formulaVersion).toBe("health@1.3.0");
     expect(score.basis).toBe("per_100g");
     expect(score.value).toBeGreaterThanOrEqual(1);
     expect(score.value).toBeLessThanOrEqual(100);

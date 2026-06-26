@@ -1,6 +1,8 @@
 import { Score, type EvidenceValueUnit, type ScoreExplanation, type ScoreFactor } from "@etisk-mat/domain";
 import { FORMULA_VERSIONS } from "./versions";
 import type { IngredientScoringInput } from "./types";
+import { mapFoodGroupAlignment } from "./foodGroupAlignment";
+import { foodGroupRefinementFor } from "./foodGroupRefinements";
 
 /**
  * Helseskår for én ingrediens, versjon `health@1.2.1` (NUTRIENT PROFILING – ikke en validert
@@ -39,21 +41,26 @@ const SCORE_FLOOR = 1;
 const SCORE_CEIL = 100;
 
 /** Beskriver inndata-kontrakten (for reproduserbarhet via `dataVersion`). */
-const HEALTH_V2_DATA_VERSION = "health-nutrient-profile@1.2.1";
+const HEALTH_V2_DATA_VERSION = "health-nutrient-profile@1.3.0";
 
-/** Nominelle vekter for de databærende delskårene (A/B/C). D (10) er reservert, ikke aktiv. */
+/**
+ * Nominelle vekter for delskårene. I `health@1.3.0` (ADR 0108) er det tidligere reserverte D-slottet
+ * tatt i bruk av matgruppe-komponenten (kostråd-samsvar, vedtatt vekt 10 %). A/B/C er uendret fra
+ * 1.2.1, så sammensetnings­delen av skåren er bevart; D legges til.
+ */
 export const HEALTH_V2_SUBSCORE_WEIGHTS = {
   beneficialDensity: 35,
   burden: 35,
   macroProfile: 20,
+  foodGroup: 10,
 } as const;
 
-/** Reservert, ikke-implementert vekt (D). Dokumentert, men ikke en aktiv delskår (ADR 0100). */
-export const HEALTH_V2_RESERVED_WEIGHT = 10;
+/** Det reserverte D-slottet er nå i bruk (matgruppe-komponenten); ingen reservert vekt igjen. */
+export const HEALTH_V2_RESERVED_WEIGHT = 0;
 
 /**
- * Nevner for dekning/confidence: summen av de DATABÆRENDE delskårenes vekt (90), ikke 100. Speiler
- * `HEALTH_INSCOPE_WEIGHT_TOTAL`-mønsteret fra `health@1.1.0` (ADR 0096): reservert vekt teller ikke.
+ * Nevner for dekning/confidence: summen av delskårenes vekt (100 i 1.3.0; var 90 i 1.2.x da D var
+ * reservert). Speiler `HEALTH_INSCOPE_WEIGHT_TOTAL`-mønsteret fra `health@1.1.0` (ADR 0096).
  */
 export const HEALTH_V2_INSCOPE_WEIGHT_TOTAL = Object.values(HEALTH_V2_SUBSCORE_WEIGHTS).reduce(
   (sum, w) => sum + w,
@@ -317,7 +324,7 @@ export interface HealthV2Profile {
   saltPerServingG?: number;
 }
 
-/** En delskår i den aktive formelen (A/B/C). */
+/** En delskår i den aktive formelen (A/B/C/D). */
 export interface HealthV2Subscore {
   key: keyof typeof HEALTH_V2_SUBSCORE_WEIGHTS;
   label: string;
@@ -328,6 +335,11 @@ export interface HealthV2Subscore {
   /** Hvilke evidens-enheter delskåren brukte (for å hente evidenceIds/confidence i wrapperen). */
   unitsUsed: EvidenceValueUnit[];
   reason?: string;
+  /**
+   * Direkte confidence-bidrag [0,1] for delskårer som IKKE bygger på `EvidenceItem`-enheter
+   * (matgruppe-komponenten D – klassifiseringssikkerhet). Wrapperen tar det med i confidence-snittet.
+   */
+  confidence?: number;
 }
 
 export interface HealthV2Computation {
@@ -349,13 +361,27 @@ function totalSugarUnit(profile: HealthV2Profile, map: ReadonlyMap<EvidenceValue
 }
 
 /**
- * Beregner `health@1.2.1`-delskårene fra en næringsprofil. Ren funksjon (ingen evidens/confidence) –
+ * Matgruppe-delskåren D (kostråd-samsvar) gis ferdig beregnet inn til {@link computeHealthV2}: på
+ * ingrediensnivå fra ingrediensens kategori+forfining, på oppskriftsnivå massevektet over linjene.
+ * `value` er `[1,100]`-samsvaret; `confidence` er klassifiseringssikkerheten. `null` = ikke klassifiserbar.
+ */
+export interface FoodGroupSubscoreInput {
+  value: number;
+  note: string;
+  confidence: number;
+}
+
+/**
+ * Beregner `health@1.3.0`-delskårene fra en næringsprofil. Ren funksjon (ingen evidens/confidence) –
  * delt mellom ingrediens- og oppskriftsnivå slik at avbildningene er identiske. `presentUnits` sier
- * hvilke evidens-enheter som faktisk lå til grunn (for evidens-sporing i wrapperen).
+ * hvilke evidens-enheter som faktisk lå til grunn (for evidens-sporing i wrapperen). `foodGroup` er
+ * den ferdig beregnede matgruppe-delskåren D (kostråd-samsvar, ADR 0108); utelatt/`null` = ikke
+ * klassifiserbar (D faller ut, renormaliseres bort som de andre delskårene).
  */
 export function computeHealthV2(
   profile: HealthV2Profile,
   presentUnits: ReadonlySet<EvidenceValueUnit> = new Set(),
+  foodGroup?: FoodGroupSubscoreInput | null,
 ): HealthV2Computation {
   const has = (u: EvidenceValueUnit): boolean => presentUnits.has(u);
   const mapLike = { has: (u: EvidenceValueUnit) => has(u) } as ReadonlyMap<EvidenceValueUnit, unknown>;
@@ -461,7 +487,35 @@ export function computeHealthV2(
       }
     : { key: "macroProfile", label: "Makroprofil/forholdstall", weight: HEALTH_V2_SUBSCORE_WEIGHTS.macroProfile, value: null, note: "", unitsUsed: [], reason: "Mangler karbohydrat-/fettforhold (krever karbohydrat eller fett > 0)." };
 
-  const subscores = [aSubscore, bSubscore, cSubscore];
+  // --- D: Kostråd-samsvar (matgruppe) --- (ADR 0108; bygger på kategori/forfining, ikke næringstall).
+  // Matgruppe-signalet KOMPLEMENTERER næringsprofilen – det erstatter den ikke. Uten minst én
+  // databærende næringsdelskår (A/B/C) gir det ingen skår alene (bevarer «ingen næringsdata»-plassholderen).
+  const nutrientAvailable = aSubscore.value !== null || bSubscore.value !== null || cSubscore.value !== null;
+  const dSubscore: HealthV2Subscore =
+    foodGroup !== undefined && foodGroup !== null && nutrientAvailable
+      ? {
+          key: "foodGroup",
+          label: "Kostråd-samsvar (matgruppe)",
+          weight: HEALTH_V2_SUBSCORE_WEIGHTS.foodGroup,
+          value: clamp(foodGroup.value, SCORE_FLOOR, SCORE_CEIL),
+          note: foodGroup.note,
+          unitsUsed: [],
+          confidence: foodGroup.confidence,
+        }
+      : {
+          key: "foodGroup",
+          label: "Kostråd-samsvar (matgruppe)",
+          weight: HEALTH_V2_SUBSCORE_WEIGHTS.foodGroup,
+          value: null,
+          note: "",
+          unitsUsed: [],
+          reason:
+            foodGroup === undefined || foodGroup === null
+              ? "Mangler matgruppe-klassifisering."
+              : "Ingen næringsdata å forankre matgruppe-signalet i (matgruppe alene gir ikke helseskår).",
+        };
+
+  const subscores = [aSubscore, bSubscore, cSubscore, dSubscore];
   let availableWeight = 0;
   let weightedSum = 0;
   for (const s of subscores) if (s.value !== null) availableWeight += s.weight;
@@ -556,7 +610,7 @@ export interface HealthScoreV2Options {
 }
 
 /**
- * Beregner `health@1.2.1` for én ingrediens. Kaster ikke på manglende data – manglende komponenter
+ * Beregner `health@1.3.0` for én ingrediens. Kaster ikke på manglende data – manglende komponenter
  * senker dekning/confidence og merkes i forklaringen; manglende negative næringsstoff antas ALDRI 0.
  */
 export function healthScoreV2(input: IngredientScoringInput, options: HealthScoreV2Options = {}): Score {
@@ -564,7 +618,13 @@ export function healthScoreV2(input: IngredientScoringInput, options: HealthScor
   const byUnit = selectV2Nutrients(input);
   const presentUnits = new Set(byUnit.keys());
   const profile = profileFromUnitMap(byUnit);
-  const computation = computeHealthV2(profile, presentUnits);
+  // Matgruppe-delskåren D (kostråd-samsvar): fra ingrediensens kategori + kuratert forfining (ADR 0108).
+  const fga = mapFoodGroupAlignment(ingredient.category, foodGroupRefinementFor(ingredient.id));
+  const computation = computeHealthV2(profile, presentUnits, {
+    value: fga.value,
+    note: fga.note,
+    confidence: fga.confidence,
+  });
 
   const factors: ScoreFactor[] = [];
   const usedEvidenceIds: string[] = [];
@@ -579,6 +639,8 @@ export function healthScoreV2(input: IngredientScoringInput, options: HealthScor
     }
     const evidenceIds = sub.unitsUsed.map((u) => byUnit.get(u)?.evidenceId).filter((id): id is string => id !== undefined);
     const confidences = sub.unitsUsed.map((u) => byUnit.get(u)?.confidence).filter((c): c is number => c !== undefined);
+    // Matgruppe-delskåren D har ingen evidens-enheter; ta med klassifiseringssikkerheten direkte.
+    if (sub.confidence !== undefined) confidences.push(sub.confidence);
     usedEvidenceIds.push(...evidenceIds);
     usedConfidences.push(...confidences);
     const share = computation.availableWeight > 0 ? sub.weight / computation.availableWeight : 0;
@@ -610,7 +672,7 @@ export function healthScoreV2(input: IngredientScoringInput, options: HealthScor
   if (ingredient.isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");
 
   const explanation: ScoreExplanation = {
-    summary: `Helseskår (health@1.2.1, nutrient profiling) fra ${computation.availableWeight} av ${HEALTH_V2_INSCOPE_WEIGHT_TOTAL} databærende vektpoeng (10 reservert).`,
+    summary: `Helseskår (health@1.3.0, nutrient profiling + kostråd-matgruppe) fra ${computation.availableWeight} av ${HEALTH_V2_INSCOPE_WEIGHT_TOTAL} databærende vektpoeng.`,
     factors,
     evidenceIds: usedEvidenceIds,
     caveats,
