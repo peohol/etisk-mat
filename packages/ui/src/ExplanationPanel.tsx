@@ -11,7 +11,8 @@ import {
   scoreColor,
   scoreState,
 } from "./score-logic";
-import { CaveatBox, EmptyInline, Sheet } from "./design";
+import { CaveatBox, EmptyInline } from "./design";
+import { Sheet } from "./Sheet";
 
 /* «Hvorfor denne vurderingen?» — én enkel forklaring (ingen Enkel/Teknisk-fane). Vi beskriver i
    klartekst hvordan retten gjorde det på hver delskår (f.eks. «høyt innhold av sunne næringsstoffer»),
