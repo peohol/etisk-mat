@@ -38,19 +38,25 @@ describe("Melkeku-velferd (welfare-rubric-cattle@0.1.0, ADR 0075)", () => {
     }
   });
 
-  it("kobler egg-velferd til pipeline-id-en (ing-mvt-egg) med riktig subjectId", () => {
-    // Regresjon: egg-velferd fantes bare under «ing-egg» (eksempel-korpuset); pipelinen bruker
-    // «ing-mvt-egg», så hver pipeline-importert eggerett fikk 0 i egg-velferd til dette ble fikset.
+  it("dekker egg (verpehøns) for BÅDE eksempel- og korpus-id med riktig subjectId", () => {
+    // Tidligere var egg-velferd kun nøklet `ing-egg` (eksempel), så `ing-mvt-egg` (pipeline-
+    // oppskriftene) fikk ingen velferd. Begge skal nå ha fem gyldige wq_*-bevis.
+    const exampleEgg = animaliaHenWelfareEvidence;
     const pipelineEgg = pipelineWelfareEvidenceByIngredientId.get("ing-mvt-egg") ?? [];
-    expect(pipelineEgg).toHaveLength(5);
-    for (const ev of pipelineEgg) {
-      expect(ev.subjectId).toBe("ing-mvt-egg");
-      expect(ev.dimension).toBe("welfare");
-      expect(ev.valueBasis).toBe("absolute");
+    for (const [id, evidence] of [
+      ["ing-egg", exampleEgg],
+      ["ing-mvt-egg", pipelineEgg],
+    ] as const) {
+      expect(evidence).toHaveLength(5);
+      for (const ev of evidence) {
+        expect(() => EvidenceItem.parse(ev)).not.toThrow();
+        expect(ev.dimension).toBe("welfare");
+        expect(ev.valueBasis).toBe("absolute");
+        expect(ev.subjectId).toBe(id);
+        expect(ev.source.sourceVersion ?? "").toContain("verpehøns");
+      }
+      expect(evidence.map((e) => e.valueUnit).sort()).toEqual(WQ_UNITS);
     }
-    expect(pipelineEgg.map((e) => e.valueUnit).sort()).toEqual(WQ_UNITS);
-    // Eksempel-korpuset beholder «ing-egg»-bindingen uendret.
-    expect(animaliaHenWelfareEvidence.every((e) => e.subjectId === "ing-egg")).toBe(true);
   });
 
   it("mapper IKKE parmesan (italiensk – norske velferdsfakta gjelder ikke) (Codex P2)", () => {

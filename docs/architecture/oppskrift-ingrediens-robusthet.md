@@ -87,12 +87,14 @@ defekter:
   `environmentScoreV1`/`welfareScoreV1` (`packages/scoring/src/index.ts:46,48`) og rendererne
   (`packages/ui/src/score-logic.ts:120-125`) finnes alt og er symmetriske med helse. **Lav
   innsats** å koble på en seksjon + en liten loader.
-- **(b) Id-navnerom-fragmentering.** Egg-velferd finnes (`packages/impact/src/index.ts:395-410`)
-  men er nøklet `ing-egg` (eksempel-id) og havner kun i `exampleSourcedEvidenceByIngredientId`
-  (`:495`), ikke i `pipelineWelfareEvidenceByIngredientId` (`:519-525`, som er **meieri-only**:
-  melk/smør/gulost/kremfløte). Oppskriftene bruker `ing-mvt-egg`. Resultat: **`pw.has('ing-egg')
-  === false` OG `pw.has('ing-mvt-egg') === false`** – egg får velferd verken i oppskrift eller på
-  ingrediensside. Samme gjelder laks (`ing-oppdrettslaks`).
+- **(b) Id-navnerom-fragmentering.** Egg-velferd finnes men var tidligere nøklet kun på `ing-egg`
+  (eksempel-id) og havnet bare i `exampleSourcedEvidenceByIngredientId`, ikke i
+  `pipelineWelfareEvidenceByIngredientId` (som var **meieri-only**: melk/smør/gulost). Oppskriftene
+  bruker `ing-mvt-egg`. Resultat: egg fikk velferd verken i oppskrift eller på ingrediensside – kun
+  en gulv-skår (1/100, confidence 0). **DELVIS LØST:** `buildHenWelfareEvidence(ingredientId)` binder
+  nå egg-velferd til riktig `subjectId`, og korpus-id-en `ing-mvt-egg` mates inn i
+  `pipelineWelfareEvidenceByIngredientId`. Egg får nå reell verpehøne-velferd (62/100). Samme
+  id-navnerom-mønster gjenstår for laks (`ing-oppdrettslaks` vs. korpus-id).
 
 **Premiss-korreksjon (viktig):** I «amerikanske pannekaker» drives velferdsskåren (48,1)
 **utelukkende av melka** i røren (`ev-animalia-cattle-ing-mvt-melk-wq_*`). Egget bidrar bare med
