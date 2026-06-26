@@ -391,23 +391,36 @@ const HEN_WELFARE_NOTE =
   `Avbildet med ${henWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» ` +
   "(bur-forbud, DVP verpehøns, fjørfehelse). Kvalitativt forankret/konservativ; tidlig rubrikk.";
 
-/** Dyrevelferdsbevis (wq_*, [0,100]) for egg/verpehøns – fra welfare-rubric-hen@0.1.0. */
-export const animaliaHenWelfareEvidence: EvidenceItem[] = henWelfareRubric.subscores.map((row) =>
-  EvidenceItem.parse({
-    id: `ev-animalia-egg-${row.unit}`,
-    subjectType: "ingredient",
-    subjectId: "ing-egg",
-    claim: `Egg (verpehøns) ${row.unit} = ${row.value}/100: ${row.rationale} (Animalia 2025)`,
-    dimension: "welfare",
-    value: row.value,
-    valueUnit: row.unit,
-    valueBasis: "absolute",
-    source: animaliaSource(`srcm-animalia-egg-${row.unit}`, "Kjøttets tilstand 2025, kap. 1.4/2.4/3 (verpehøns)"),
-    confidence: 0.35,
-    retrievedAt: TS,
-    notes: HEN_WELFARE_NOTE,
-  }),
-);
+/**
+ * Dyrevelferdsbevis (wq_*, [0,100]) for egg/verpehøns – fra welfare-rubric-hen@0.1.0 – bundet til en gitt
+ * ingrediens-id. Parameterisert (id/subjectId/source) slik at BÅDE eksempel-korpuset («ing-egg») og
+ * pipeline-korpuset («ing-mvt-egg») kan få egg-velferd med riktig `subjectId` (skåringen krever at
+ * bevisets subjectId er ingrediens-id-en). Speiler `buildCattleWelfareEvidence`.
+ */
+function buildHenWelfareEvidence(ingredientId: string): EvidenceItem[] {
+  return henWelfareRubric.subscores.map((row) =>
+    EvidenceItem.parse({
+      id: `ev-animalia-egg-${ingredientId}-${row.unit}`,
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      claim: `Egg (verpehøns) ${row.unit} = ${row.value}/100: ${row.rationale} (Animalia 2025)`,
+      dimension: "welfare",
+      value: row.value,
+      valueUnit: row.unit,
+      valueBasis: "absolute",
+      source: animaliaSource(
+        `srcm-animalia-egg-${ingredientId}-${row.unit}`,
+        "Kjøttets tilstand 2025, kap. 1.4/2.4/3 (verpehøns)",
+      ),
+      confidence: 0.35,
+      retrievedAt: TS,
+      notes: HEN_WELFARE_NOTE,
+    }),
+  );
+}
+
+/** Egg-velferdsbevis for eksempel-korpuset (id «ing-egg»). */
+export const animaliaHenWelfareEvidence: EvidenceItem[] = buildHenWelfareEvidence("ing-egg");
 
 // --- Melkeku-velferd (meieri) via welfare-rubric-cattle@0.1.0 (ADR 0075) ---
 // Animalia «Kjøttets tilstand» dekker storfe; rubrikken avbilder norske velferdsfakta (løsdrift-/
@@ -521,6 +534,10 @@ export const pipelineWelfareEvidenceByIngredientId: ReadonlyMap<string, Evidence
   for (const [id, evidence] of cattleWelfareEvidenceByIngredientId) {
     if (id.startsWith("ing-mvt-")) map.set(id, [...evidence]);
   }
+  // Egg (verpehøns): velferdsbevisene fantes bare i eksempel-korpuset under «ing-egg»; pipelinen bruker
+  // «ing-mvt-egg». Uten dette fikk hver pipeline-importert eggerett 0 i egg-velferd (oppdaget av
+  // missing_welfare-detektoren på den første egg-importen). Bind bevisene til pipeline-id-en.
+  map.set("ing-mvt-egg", buildHenWelfareEvidence("ing-mvt-egg"));
   return map;
 })();
 
