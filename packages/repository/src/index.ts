@@ -197,6 +197,18 @@ export type {
   ReviewResolutionRowStore,
 } from "./supabase/reviewResolutionRow";
 
+// Supabase-backet repository for admin-innsendte oppskriftskandidater (ADR 0110). Server-side.
+export { SupabaseRecipeSubmissionRepository } from "./supabase/recipeSubmissionRepository";
+export { createSupabaseRecipeSubmissionStore } from "./supabase/recipeSubmissionStore";
+export {
+  toRecipeSubmissionRow,
+  fromRecipeSubmissionRow,
+} from "./supabase/recipeSubmissionRow";
+export type {
+  RecipeSubmissionRow,
+  RecipeSubmissionRowStore,
+} from "./supabase/recipeSubmissionRow";
+
 // Innlogget brukerlag: favoritter + preferanser (ADR 0046). Server-side; ingen klientbruk.
 export { SupabaseFavoriteRepository } from "./supabase/favoriteRepository";
 export { createSupabaseFavoriteStore } from "./supabase/favoriteStore";
