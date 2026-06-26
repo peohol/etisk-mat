@@ -73,12 +73,20 @@ for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
 }
 const ingredientDrafts = readJsonDir(path.join(pipelineDir, "ingredients"));
 
+// Admin-innlagte bevis (enter_data, ADR 0113): én fil per ingrediens med `{ evidence: EvidenceItem[] }`.
+// Bakes inn (flatet) slik at web-visningen union-er dem inn i bevis-oppslaget og re-skårer med det
+// fylte hullet – ellers ville den manuelt innlagte miljø-/pris-/nærings-/velferdsdataen være usynlig i
+// appen og skårene beregnet som om hullet fortsatt var der (Codex P1, #299).
+const adminEvidence = readJsonDir(path.join(pipelineDir, "admin-evidence")).flatMap((raw) =>
+  raw && typeof raw === "object" && Array.isArray(raw.evidence) ? raw.evidence : [],
+);
+
 const outFile = path.join(webRoot, "src", "data", "published-recipes.generated.json");
 writeFileSync(
   outFile,
-  `${JSON.stringify({ recipes, ingredientDrafts, reviewable }, null, 2)}\n`,
+  `${JSON.stringify({ recipes, ingredientDrafts, reviewable, adminEvidence }, null, 2)}\n`,
   "utf8",
 );
 console.log(
-  `Skrev ${recipes.length} publiserte oppskrifter + ${ingredientDrafts.length} ingrediens-utkast + ${reviewable.length} til vurdering til ${path.relative(repoRoot, outFile)}`,
+  `Skrev ${recipes.length} publiserte oppskrifter + ${ingredientDrafts.length} ingrediens-utkast + ${reviewable.length} til vurdering + ${adminEvidence.length} admin-bevis til ${path.relative(repoRoot, outFile)}`,
 );

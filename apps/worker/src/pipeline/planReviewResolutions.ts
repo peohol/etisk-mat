@@ -349,6 +349,10 @@ export function planReviewResolutions(
           break;
         }
         evidenceToWrite.push(built.evidence);
+        // Nytt bevis gjør de eksisterende skårene utdaterte: be om re-kjøring så kandidaten re-skåres
+        // mot det fylte hullet før den kan publiseres (ellers ville `apply-recipe-reviews` publisert
+        // skårer beregnet FØR beviset fantes). Code-review-funn (Codex P2), ADR 0113.
+        requeue = true;
         resolvedIssueIds.push(issueId);
         outcomes.push({
           issueId,

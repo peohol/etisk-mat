@@ -386,6 +386,8 @@ describe("planReviewResolutions", () => {
     expect(plan.outcomes[0]?.applied).toBe(true);
     expect(plan.outcomes[0]?.warning).toBeUndefined();
     expect(plan.recipe).toBe(recipe); // bevis endrer ikke oppskriften
+    // Nytt bevis ⇒ re-skåring kreves før publisering (ellers publiseres skårer beregnet før beviset).
+    expect(plan.requeue).toBe(true);
   });
 
   it("enter_data advarer (men anvender) når tallet ikke gjenfinnes i kildeutdraget (ADR 0101)", () => {

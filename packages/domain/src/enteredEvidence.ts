@@ -120,7 +120,10 @@ export function crossCheckEnteredNumber(
   freeText: string,
   value: number,
 ): { matched: boolean; found: number[] } {
-  const tokens = freeText.match(/\d+(?:[.,]\d+)?|[.,]\d+/g) ?? [];
+  // Tall som er DEL AV en etikett (foran-stilt bokstav: «CO2e», «B12», «PM2.5», «E471») er ikke
+  // kildetall – en foran-stilt bokstav-grense (`(?<![\p{L}])`) utelukker dem, så et innlagt `2` ikke
+  // «matcher» 2-tallet i «CO2». Tall med PÅHENGT enhet («2,5kg») beholdes (kun foran-grensen sjekkes).
+  const tokens = freeText.match(/(?<![\p{L}])(?:\d+(?:[.,]\d+)?|[.,]\d+)/gu) ?? [];
   const found = tokens.flatMap(candidateValues);
   return { matched: found.some((candidate) => numbersClose(candidate, value)), found };
 }

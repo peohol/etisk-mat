@@ -41,7 +41,12 @@ Effektuer `enter_data` deterministisk i apply-laget, med kildebelagt bevis + ADR
    oppslagene (`nutritionFor`/`environmentFor`/`welfareFor`/`priceFor`) UNION-er nå inn admin-bevis for
    samme ingrediens+dimensjon (filtrert på subjectType/subjectId), så et fylt hull faktisk teller i
    skåringen ved neste kjøring. Apply-CLI-et persisterer `plan.evidenceToWrite` og rapporterer
-   kryssjekk-advarsler.
+   kryssjekk-advarsler. Et nytt bevis setter `requeue` ⇒ kandidaten re-skåres mot det fylte hullet før
+   den kan publiseres (ellers ville `apply-recipe-reviews` publisert skårer beregnet FØR beviset).
+4. **Web-visning**: `sync:recipes` baker admin-bevisene inn i det publiserte bundlet, og
+   `pipelineRecipeView` union-er dem inn i bevis-oppslaget – så et fylt hull faktisk teller i
+   web-skåringen/faktaradene (ikke bare i worker-pipelinen). Uten dette ville appen vist hullet som
+   uendret (Codex P1).
 
 ### Varsle, ikke hard-stoppe (kryssjekken)
 

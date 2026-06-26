@@ -84,6 +84,15 @@ describe("crossCheckEnteredNumber", () => {
     expect(crossCheckEnteredNumber("0,014 mg jern", 0.005).matched).toBe(false);
     expect(crossCheckEnteredNumber("0,005 mg jern", 0.005).matched).toBe(true);
   });
+
+  it("ignorerer tall som er del av en etikett (CO2, B12, PM2.5) – ikke kildetall", () => {
+    // «CO2e» skal ikke la et innlagt 2-tall matche; det reelle tallet (2,5) skal fortsatt matche.
+    expect(crossCheckEnteredNumber("kg CO2e per kg", 2).matched).toBe(false);
+    expect(crossCheckEnteredNumber("B12-innhold per 100 g", 12).matched).toBe(false);
+    expect(crossCheckEnteredNumber("2,5 kg CO2e per kg", 2.5).matched).toBe(true);
+    // Påhengt enhet uten mellomrom beholdes («2,5kg» → 2,5).
+    expect(crossCheckEnteredNumber("2,5kg per kg", 2.5).matched).toBe(true);
+  });
 });
 
 describe("buildEnteredEvidence", () => {
