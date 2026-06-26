@@ -91,8 +91,8 @@ defekter:
   (eksempel-id) og havnet bare i `exampleSourcedEvidenceByIngredientId`, ikke i
   `pipelineWelfareEvidenceByIngredientId` (som var **meieri-only**: melk/smør/gulost). Oppskriftene
   bruker `ing-mvt-egg`. Resultat: egg fikk velferd verken i oppskrift eller på ingrediensside – kun
-  en gulv-skår (1/100, confidence 0). **DELVIS LØST:** egg-velferd nøkles nå på BÅDE `ing-egg` og
-  `ing-mvt-egg` (`henWelfareEvidenceByIngredientId`), og korpus-id-en mates inn i
+  en gulv-skår (1/100, confidence 0). **DELVIS LØST:** `buildHenWelfareEvidence(ingredientId)` binder
+  nå egg-velferd til riktig `subjectId`, og korpus-id-en `ing-mvt-egg` mates inn i
   `pipelineWelfareEvidenceByIngredientId`. Egg får nå reell verpehøne-velferd (62/100). Samme
   id-navnerom-mønster gjenstår for laks (`ing-oppdrettslaks` vs. korpus-id).
 

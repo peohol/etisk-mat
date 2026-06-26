@@ -48,6 +48,7 @@ export const WIKIBOOKS_COOKBOOK_SEED: readonly CookbookSeed[] = [
   // American)» er den konkrete oppskriften.
   { title: "Cookbook:Pancakes (North American)", note: "Klassisk basisoppskrift med egg/melk/mel." },
   { title: "Cookbook:Banana Bread I", note: "Bakst med egg/meieri – tester velferd + bakemengder." },
+  { title: "Cookbook:Cheese Omelette", note: "Egg + ost – animalsk, tester velferd og enkel fremgangsmåte." },
 ] as const;
 
 /** Bygger den kanoniske leservennlige side-URL-en fra en MediaWiki-tittel (mellomrom → understrek). */
