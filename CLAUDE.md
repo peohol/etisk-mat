@@ -62,6 +62,10 @@ CI (GitHub Actions) kjører lint, typecheck og test på pull requests.
   eller lukket – fiks CI-feil og svar på review-kommentarer underveis (spør først kun ved
   tvetydige eller arkitektonisk vesentlige endringer), uten å spørre om lov til å følge med. Ingen
   autonom merge uten at CI/review-status er verifisert.
+- **`TODO.md` MÅ alltid oppdateres når en PR merges.** Kryss av/fjern fullførte oppgaver og før inn
+  nye som dukket opp, slik at `TODO.md` til enhver tid gir et sant bilde av hva som er gjort og hva
+  som er neste oppgave. Hold den synkronisert med visjonen i
+  `docs/architecture/pipeline-admin-vision.md` til alle punktene der er håndtert.
 
 ### Stående arbeidsmåte (repo-eier-preferanser)
 
@@ -111,7 +115,20 @@ endringer – ikke for ting med et fornuftig standardvalg.
 4. Sett `confidence` og knytt `EvidenceItem` til kilder.
 5. Marker uferdige/eksempeldata tydelig (`isExampleData`).
 
-## Bevisst ikke implementert i v1
+## Status: hva som er bygd, og hva som gjenstår
 
-Se `TODO.md` for full liste. Kort: ingen database, ingen auth, ingen Inngest-kjøring,
-ingen reelle skåringsformler, ingen datainnhenting.
+**Nå på plass (oppdatert):**
+- **Database/persistens:** Supabase/Postgres er koblet til og i aktiv bruk (36 migrasjoner; kilder,
+  bevis, ingredienser, oppskrifter, skårer, provenans, brukervurderinger, handlelister, admin-review).
+  Se ADR 0011–0018 m.fl.
+- **Auth + brukerkontoer:** Supabase Auth (innlogging, konto, favoritter, handleliste, admin-allowlist).
+  Se ADR 0047/0105.
+- **Versjonerte, kildeforankrede skåringsformler:** helse (`health@1.3.0`, inkl. kostråd-matgruppe),
+  miljø, dyrevelferd, etikk – kalibrert mot kildebelagte referanser (men publiserte eksempel-/
+  placeholderskår merkes fortsatt `isExampleData` der det gjelder).
+- **Kontrollert datainnhenting** fra godkjente kilder: Matvaretabellen (nutrition/density), SSB (pris),
+  Helsedirektoratet (scoring_methodology), Kassalapp (pris). Ingen fri crawling.
+
+**Gjenstår bevisst (krever manuell oppkobling/beslutning):** Inngest-*kjøring* i drift (workflow-
+definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå), agent-kjøring i drift via
+modell-tilkobling, søk, bilder og deploy-konfigurasjon. Se `TODO.md` for full liste.
