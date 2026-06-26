@@ -20,6 +20,12 @@ describe("safeNextPath", () => {
     expect(safeNextPath("favoritter")).toBe("/konto");
   });
 
+  it("avviser backslash-baserte omgåelser (nettleseren normaliserer \\ til /)", () => {
+    expect(safeNextPath("/\\evil.com")).toBe("/konto");
+    expect(safeNextPath("\\\\evil.com")).toBe("/konto");
+    expect(safeNextPath("/foo\\bar")).toBe("/konto");
+  });
+
   it("respekterer en egendefinert fallback", () => {
     expect(safeNextPath(undefined, "/")).toBe("/");
   });
