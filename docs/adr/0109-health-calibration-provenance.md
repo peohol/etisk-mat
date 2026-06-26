@@ -1,4 +1,4 @@
-# ADR 0106: Kalibrerings-provenans for helseskåren (terskel → kilde)
+# ADR 0109: Kalibrerings-provenans for helseskåren (terskel → kilde)
 
 - Status: Akseptert
 - Dato: 2026-06-26

@@ -1,0 +1,8 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-egg", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-egg", "mergeConfidence": 0.98, "mergeReason": "Egg treffer korpusets «Egg»." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.98, "mergeReason": "Salt treffer korpusets «Salt»." },
+    { "recipeIngredientId": "ing-ost", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-gulost", "mergeConfidence": 0.8, "mergeReason": "Revet fast ost (blanding) bruker korpusets generiske «Gulost»." },
+    { "recipeIngredientId": "ing-smor", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-smor", "mergeConfidence": 0.97, "mergeReason": "Smør treffer korpusets «Smør»." }
+  ]
+}

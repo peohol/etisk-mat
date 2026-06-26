@@ -1,0 +1,27 @@
+{
+  "candidateId": "e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e",
+  "issues": [
+    {
+      "id": "issue-e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e-unused_equipment-rivjern",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e",
+      "equipmentName": "rivjern",
+      "explanation": "Utstyret «rivjern» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-26T12:04:03.049Z"
+    },
+    {
+      "id": "issue-e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e-unused_equipment-stekespade",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e",
+      "equipmentName": "stekespade",
+      "explanation": "Utstyret «stekespade» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-26T12:04:03.049Z"
+    }
+  ]
+}
