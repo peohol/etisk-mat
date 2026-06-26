@@ -41,7 +41,12 @@ import type {
   RecipeDedupExistingRecipe,
 } from "@etisk-mat/prompts";
 import { contentHash, type ModelClient } from "@etisk-mat/agents";
-import { isWelfareApplicableCategory, recipeScoresV1, type RecipeScoresV1Result } from "@etisk-mat/scoring";
+import {
+  isScorableWelfareEvidence,
+  isWelfareApplicableCategory,
+  recipeScoresV1,
+  type RecipeScoresV1Result,
+} from "@etisk-mat/scoring";
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
 import { resolveIngredientMassFacts } from "@etisk-mat/matvaretabellen";
 import { assessIngredientReadiness, describeHeldBack } from "./ingredientReadiness";
@@ -1276,8 +1281,13 @@ export async function runReviewStep(
   for (const [linePosition, line] of recipe.ingredients.entries()) {
     const ingredient = await stores.ingredients.getById(line.ingredientId);
     const welfareRelevant = ingredient ? isWelfareApplicableCategory(ingredient.category) : false;
+    // «Dekket» = har SKÅRBART velferdsbevis (samme krav som welfareScoreV1), ikke bare et hvilket som
+    // helst velferds-bevis – ellers kunne et beskrivende/ikke-skårbart bevis skjult et hull som den
+    // publiserte skåren fortsatt mangler brukbar velferd for (Codex P2).
     const hasWelfareEvidence = welfareRelevant
-      ? (await stores.evidence.welfareFor(line.ingredientId)).length > 0
+      ? (await stores.evidence.welfareFor(line.ingredientId)).some((evidence) =>
+          isScorableWelfareEvidence(evidence, line.ingredientId),
+        )
       : false;
     welfareLines.push({ ingredientId: line.ingredientId, linePosition, welfareRelevant, hasWelfareEvidence });
   }

@@ -1,5 +1,6 @@
 import {
   Score,
+  type EvidenceItem,
   type Ingredient,
   type IngredientCategory,
   type ScoreExplanation,
@@ -111,15 +112,9 @@ function clamp(value: number, lo: number, hi: number): number {
  * `wq_*`-enhet med verdi i [0, 100]. Alle treff per enhet beholdes som scenarioer.
  */
 function selectObservations(input: IngredientScoringInput): Map<WelfareUnit, SubscoreObservations> {
-  const supported = new Set<string>(SUBSCORE_DEFS.map((d) => d.unit));
   const byUnit = new Map<WelfareUnit, ObservationHit[]>();
   for (const evidence of input.evidence) {
-    if (evidence.subjectType !== "ingredient") continue;
-    if (evidence.subjectId !== input.ingredient.id) continue;
-    if (evidence.dimension !== "welfare") continue;
-    if (evidence.valueBasis !== "absolute") continue;
-    if (evidence.value === undefined || evidence.valueUnit === undefined) continue;
-    if (!supported.has(evidence.valueUnit)) continue;
+    if (!isScorableWelfareEvidence(evidence, input.ingredient.id)) continue;
     const unit = evidence.valueUnit as WelfareUnit;
     const list = byUnit.get(unit) ?? [];
     list.push({
@@ -310,4 +305,29 @@ export function welfareScoreV1(
 /** Eksportert for ethicsV1 og tester: er kategorien direkte animalsk? */
 export function isWelfareApplicableCategory(category: Ingredient["category"]): boolean {
   return ANIMAL_CATEGORIES.has(category);
+}
+
+/** wq_*-enhetene `welfare@1.0.0` faktisk skårer på. */
+const WELFARE_SUBSCORE_UNITS: ReadonlySet<string> = new Set(SUBSCORE_DEFS.map((def) => def.unit));
+
+/**
+ * Er bevis-elementet en SKÅRBAR velferdsobservasjon for ingrediensen? Samme krav som `welfareScoreV1`
+ * faktisk bruker: subjekt = ingrediensen, dimensjon `welfare`, basis `absolute`, numerisk verdi og en
+ * `wq_*`-enhet. Eksportert så pipelinen kan avgjøre «mangler velferdsdata» konsistent med skåringen –
+ * et beskrivende/ikke-skårbart bevis teller IKKE som dekning (ellers kunne et velferdshull bli skjult
+ * mens den publiserte skåren fortsatt mangler brukbar velferd).
+ */
+export function isScorableWelfareEvidence(
+  evidence: EvidenceItem,
+  ingredientId: string,
+): evidence is EvidenceItem & { value: number; valueUnit: NonNullable<EvidenceItem["valueUnit"]> } {
+  return (
+    evidence.subjectType === "ingredient" &&
+    evidence.subjectId === ingredientId &&
+    evidence.dimension === "welfare" &&
+    evidence.valueBasis === "absolute" &&
+    evidence.value !== undefined &&
+    evidence.valueUnit !== undefined &&
+    WELFARE_SUBSCORE_UNITS.has(evidence.valueUnit)
+  );
 }
