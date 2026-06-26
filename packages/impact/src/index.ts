@@ -391,23 +391,45 @@ const HEN_WELFARE_NOTE =
   `Avbildet med ${henWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» ` +
   "(bur-forbud, DVP verpehøns, fjørfehelse). Kvalitativt forankret/konservativ; tidlig rubrikk.";
 
-/** Dyrevelferdsbevis (wq_*, [0,100]) for egg/verpehøns – fra welfare-rubric-hen@0.1.0. */
-export const animaliaHenWelfareEvidence: EvidenceItem[] = henWelfareRubric.subscores.map((row) =>
-  EvidenceItem.parse({
-    id: `ev-animalia-egg-${row.unit}`,
-    subjectType: "ingredient",
-    subjectId: "ing-egg",
-    claim: `Egg (verpehøns) ${row.unit} = ${row.value}/100: ${row.rationale} (Animalia 2025)`,
-    dimension: "welfare",
-    value: row.value,
-    valueUnit: row.unit,
-    valueBasis: "absolute",
-    source: animaliaSource(`srcm-animalia-egg-${row.unit}`, "Kjøttets tilstand 2025, kap. 1.4/2.4/3 (verpehøns)"),
-    confidence: 0.35,
-    retrievedAt: TS,
-    notes: HEN_WELFARE_NOTE,
-  }),
+/**
+ * Egg-ingredienser som verpehøne-rubrikken (norsk eggproduksjon) gjelder for. BÅDE eksempel-id-en
+ * (`ing-egg`, eksempel-oppskriftene) OG korpus-id-en (`ing-mvt-egg`, de publiserte pipeline-
+ * oppskriftene som eggerøre/pannekaker/bananbrød). Tidligere var velferdsbevisene kun nøklet på
+ * `ing-egg`, så egg i pipeline-oppskriftene og på ingredienssiden fikk ingen velferd – bare en
+ * gulv-skår (1/100, confidence 0). Se docs/architecture/oppskrift-ingrediens-robusthet.md §4
+ * (problem 6b) og ADR 0041.
+ */
+const HEN_WELFARE_SELECTION: readonly string[] = ["ing-egg", "ing-mvt-egg"];
+
+function buildHenWelfareEvidence(ingredientId: string): EvidenceItem[] {
+  return henWelfareRubric.subscores.map((row) =>
+    EvidenceItem.parse({
+      id: `ev-animalia-egg-${ingredientId}-${row.unit}`,
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      claim: `Egg (verpehøns) ${row.unit} = ${row.value}/100: ${row.rationale} (Animalia 2025)`,
+      dimension: "welfare",
+      value: row.value,
+      valueUnit: row.unit,
+      valueBasis: "absolute",
+      source: animaliaSource(
+        `srcm-animalia-egg-${ingredientId}-${row.unit}`,
+        "Kjøttets tilstand 2025, kap. 1.4/2.4/3 (verpehøns)",
+      ),
+      confidence: 0.35,
+      retrievedAt: TS,
+      notes: HEN_WELFARE_NOTE,
+    }),
+  );
+}
+
+/** Verpehøne-velferdsbevis (wq_*, [0,100]) per egg-ingrediens-id (eksempel + korpus). */
+export const henWelfareEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = new Map(
+  HEN_WELFARE_SELECTION.map((id) => [id, buildHenWelfareEvidence(id)] as const),
 );
+
+/** Dyrevelferdsbevis (wq_*, [0,100]) for egg/verpehøns (eksempel-id `ing-egg`) – bakoverkompat. */
+export const animaliaHenWelfareEvidence: EvidenceItem[] = henWelfareEvidenceByIngredientId.get("ing-egg")!;
 
 // --- Melkeku-velferd (meieri) via welfare-rubric-cattle@0.1.0 (ADR 0075) ---
 // Animalia «Kjøttets tilstand» dekker storfe; rubrikken avbilder norske velferdsfakta (løsdrift-/
@@ -520,6 +542,11 @@ export const pipelineWelfareEvidenceByIngredientId: ReadonlyMap<string, Evidence
   const map = new Map<string, EvidenceItem[]>();
   for (const [id, evidence] of cattleWelfareEvidenceByIngredientId) {
     if (id.startsWith("ing-mvt-")) map.set(id, [...evidence]);
+  }
+  // Verpehøne-velferd (egg) for korpus-id-ene (`ing-mvt-egg`); ellers fikk egg i pipeline-
+  // oppskriftene bare en gulv-velferd (ADR 0041; oppskrift-ingrediens-robusthet §4 problem 6b).
+  for (const [id, evidence] of henWelfareEvidenceByIngredientId) {
+    if (id.startsWith("ing-mvt-")) map.set(id, [...(map.get(id) ?? []), ...evidence]);
   }
   return map;
 })();
