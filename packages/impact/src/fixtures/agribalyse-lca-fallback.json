@@ -1,0 +1,86 @@
+{
+  "_meta": {
+    "description": "AGRIBALYSE v3.2 «Synthese» (EF 3.1) – sekundærkilde-fallback for korpus-ingredienser uten Poore & Nemecek-kategori. Klimagass (kg CO2e/kg), ferskvanns-økotoksisitet (CTUe/kg) og knapphetsvektet vann (m3 depriv./kg, AWARE). Enheter direkte forenlige med environment@1.1.0; arealbruk/forsuring/eutrofiering utelatt (EF-enheter matcher ikke).",
+    "sourceRecordId": "src-agribalyse",
+    "sourceFile": "sources/agribalyse/AGRIBALYSE3.2_Tableur produits alimentaires_PublieAOUT25.xlsx",
+    "sheet": "Synthese",
+    "license": "Etalab Open License (attribusjon «Source ADEME, données AGRIBALYSE v3.2»).",
+    "extractedBy": "packages/impact/scripts/extract-agribalyse-fallback.py",
+    "contentHash": "sha256:949c572dd456b7e4671130846c088f90709676ae51025a5c8c7c521a18d697ab",
+    "note": "Fransk/EU produksjonskontekst + proxy-produkt – sekundærkilde, lavere confidence enn P&N."
+  },
+  "products": [
+    {
+      "product": "Ail séché, poudre",
+      "kgCo2ePerKg": 1.77,
+      "ctuePerKg": 19.8,
+      "m3WaterScarcityPerKg": 0.83
+    },
+    {
+      "product": "Avocat, pulpe, cru",
+      "kgCo2ePerKg": 1.55,
+      "ctuePerKg": 19.3,
+      "m3WaterScarcityPerKg": 23.7
+    },
+    {
+      "product": "Bicarbonate de soude",
+      "kgCo2ePerKg": 1.61,
+      "ctuePerKg": 88.2,
+      "m3WaterScarcityPerKg": 2.04
+    },
+    {
+      "product": "Coriandre, fraiche",
+      "kgCo2ePerKg": 1.03,
+      "ctuePerKg": 24.5,
+      "m3WaterScarcityPerKg": 1.31
+    },
+    {
+      "product": "Harissa (sauce condimentaire)",
+      "kgCo2ePerKg": 1.36,
+      "ctuePerKg": 26.0,
+      "m3WaterScarcityPerKg": 6.47
+    },
+    {
+      "product": "Levure chimique ou Poudre à lever",
+      "kgCo2ePerKg": 2.11,
+      "ctuePerKg": 53.8,
+      "m3WaterScarcityPerKg": 3.82
+    },
+    {
+      "product": "Mayonnaise (70% MG min.)",
+      "kgCo2ePerKg": 2.69,
+      "ctuePerKg": 56.3,
+      "m3WaterScarcityPerKg": 4.25
+    },
+    {
+      "product": "Olives vertes, fourrées ou farcies (anchois, poivrons, etc.)",
+      "kgCo2ePerKg": 1.17,
+      "ctuePerKg": 15.6,
+      "m3WaterScarcityPerKg": 2.01
+    },
+    {
+      "product": "Piment, cru",
+      "kgCo2ePerKg": 0.715,
+      "ctuePerKg": 6.57,
+      "m3WaterScarcityPerKg": 0.294
+    },
+    {
+      "product": "Poivron, vert, jaune ou rouge, cru",
+      "kgCo2ePerKg": 0.715,
+      "ctuePerKg": 6.57,
+      "m3WaterScarcityPerKg": 0.294
+    },
+    {
+      "product": "Sucre blanc",
+      "kgCo2ePerKg": 0.746,
+      "ctuePerKg": 10.9,
+      "m3WaterScarcityPerKg": 1.8
+    },
+    {
+      "product": "Vinaigre de cidre",
+      "kgCo2ePerKg": 0.841,
+      "ctuePerKg": 17.6,
+      "m3WaterScarcityPerKg": 0.69
+    }
+  ]
+}

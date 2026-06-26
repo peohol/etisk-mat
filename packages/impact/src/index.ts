@@ -18,6 +18,12 @@ import {
 import acquiredEnvironmentJson from "./fixtures/acquired-environment-selection.json";
 import { BiodiversitySelectionSchema } from "./biodiversityRubric";
 import acquiredBiodiversityJson from "./fixtures/acquired-biodiversity-selection.json";
+import {
+  buildAgribalyseFallbackEvidence,
+  AgribalyseFallbackSelectionSchema,
+  type AgribalyseFallbackSelection,
+} from "./agribalyseFallback";
+import acquiredAgribalyseFallbackJson from "./fixtures/acquired-agribalyse-fallback.json";
 
 // Lite, KILDEBELAGT utvalg av miljø- (Poore & Nemecek 2018) og dyrevelferdstall
 // (Veterinærinstituttets Fiskehelserapport 2025). Kildene er menneskelig godkjent (se
@@ -509,9 +515,71 @@ export const exampleSourcedEvidenceByIngredientId: ReadonlyMap<string, EvidenceI
   return map;
 })();
 
+// --- AGRIBALYSE sekundærkilde-fallback for miljø (ADR 0107) ---
+// Korpus-ingredienser som Poore & Nemecek (hovedkilden) IKKE har en forsvarlig produktkategori for,
+// får et kildebelagt fallback fra AGRIBALYSE (klima + knapphetsvektet vann + økotoksisitet). Uten
+// dette sto bl.a. avokado, oliven og paprika HELT uten miljøskår. `rationale` begrunner proxy-valg
+// der produktet ikke er et 1:1-treff (chilisaus → harissa, oliven → fylte grønne oliven osv.).
+const AGRIBALYSE_FALLBACK_SELECTION: readonly AgribalyseFallbackSelection[] = [
+  { ingredientId: "ing-mvt-avokado", product: "Avocat, pulpe, cru", label: "Avokado" },
+  { ingredientId: "ing-mvt-paprika", product: "Poivron, vert, jaune ou rouge, cru", label: "Paprika" },
+  { ingredientId: "ing-mvt-jalape-o", product: "Piment, cru", label: "Jalapeño", rationale: "Proxy: generisk frisk chili/paprika (AGRIBALYSE «Piment, cru»)." },
+  { ingredientId: "ing-mvt-koriander", product: "Coriandre, fraiche", label: "Koriander", rationale: "Frisk koriander (urt), ikke frø." },
+  { ingredientId: "ing-mvt-oliven", product: "Olives vertes, fourrées ou farcies (anchois, poivrons, etc.)", label: "Oliven", rationale: "Proxy: eneste rene oliven-matvare i AGRIBALYSE (fylte grønne oliven)." },
+  { ingredientId: "ing-mvt-sukker", product: "Sucre blanc", label: "Sukker" },
+  { ingredientId: "ing-mvt-eplecidereddik", product: "Vinaigre de cidre", label: "Eplesidereddik" },
+  { ingredientId: "ing-mvt-hvitlokspulver", product: "Ail séché, poudre", label: "Hvitløkspulver" },
+  { ingredientId: "ing-mvt-bakepulver", product: "Levure chimique ou Poudre à lever", label: "Bakepulver" },
+  { ingredientId: "ing-mvt-natron", product: "Bicarbonate de soude", label: "Natron" },
+  { ingredientId: "ing-mvt-majones", product: "Mayonnaise (70% MG min.)", label: "Majones" },
+  { ingredientId: "ing-mvt-chilisaus", product: "Harissa (sauce condimentaire)", label: "Chilisaus", rationale: "Proxy: harissa er nærmeste chilibaserte saus-kondiment i AGRIBALYSE." },
+];
+
+/** Auto-hentede fallback-mappinger lagt til av miljø-fallback-agenten (ADR 0107). Validert ved innlasting. */
+export const ACQUIRED_AGRIBALYSE_FALLBACK_SELECTION: readonly AgribalyseFallbackSelection[] = z
+  .array(AgribalyseFallbackSelectionSchema)
+  .parse(acquiredAgribalyseFallbackJson);
+
+/** Alle AGRIBALYSE-fallback-mappinger (kuratert + auto-hentet). */
+const ALL_AGRIBALYSE_FALLBACK_SELECTION: readonly AgribalyseFallbackSelection[] = [
+  ...AGRIBALYSE_FALLBACK_SELECTION,
+  ...ACQUIRED_AGRIBALYSE_FALLBACK_SELECTION,
+];
+
+// Data-integritetsinvarianter (ADR 0107):
+//  1. Ingen ingrediens kan ha to fallback-mappinger.
+//  2. Fallback er KUN fallback: en ingrediens med P&N-miljømapping skal ALDRI også ha AGRIBALYSE-
+//     fallback (ellers ville klima/vann telt to ganger fra ulike metodikker som scenario-sprik).
+(() => {
+  const seen = new Set<string>();
+  const pnIds = new Set(ALL_POORE_NEMECEK_SELECTION.map((s) => s.ingredientId));
+  for (const s of ALL_AGRIBALYSE_FALLBACK_SELECTION) {
+    if (seen.has(s.ingredientId)) {
+      throw new Error(`Duplikat AGRIBALYSE-fallback-mapping for ${s.ingredientId} (ADR 0107).`);
+    }
+    if (pnIds.has(s.ingredientId)) {
+      throw new Error(
+        `${s.ingredientId} har allerede P&N-miljømapping; AGRIBALYSE-fallback skal kun brukes der ` +
+          "hovedkilden mangler (ADR 0107).",
+      );
+    }
+    seen.add(s.ingredientId);
+  }
+})();
+
+/** AGRIBALYSE-fallback-miljøbevis (klima/vann/økotoks) per ingrediens-id (kuratert + auto-hentet). */
+export const agribalyseFallbackEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = new Map(
+  ALL_AGRIBALYSE_FALLBACK_SELECTION.map((s) => [s.ingredientId, buildAgribalyseFallbackEvidence(s)] as const),
+);
+
+/** Alle AGRIBALYSE-fallback-bevis (flat), for aggregering/visning. */
+export const agribalyseFallbackEnvironmentEvidence: EvidenceItem[] =
+  ALL_AGRIBALYSE_FALLBACK_SELECTION.flatMap(buildAgribalyseFallbackEvidence);
+
 /**
- * Alt kildebelagt MILJØbevis per Matvaretabellen-ingrediens-id (P&N + AGRIBALYSE + DeDuCE), for
- * pipelinens skåringssteg (ADR 0069). Kun `ing-mvt-*`-ids (korpuset pipelinen bruker).
+ * Alt kildebelagt MILJØbevis per Matvaretabellen-ingrediens-id (P&N + AGRIBALYSE-økotoks + DeDuCE +
+ * AGRIBALYSE-fallback), for pipelinens skåringssteg (ADR 0069/0107). Kun `ing-mvt-*`-ids (korpuset
+ * pipelinen bruker). Fallback gir miljøskår til varer P&N ikke dekker (avokado, oliven, paprika …).
  */
 export const pipelineEnvironmentEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = (() => {
   const map = new Map<string, EvidenceItem[]>();
@@ -522,6 +590,7 @@ export const pipelineEnvironmentEvidenceByIngredientId: ReadonlyMap<string, Evid
   for (const [id, evidence] of pooreNemecekEnvironmentEvidenceByIngredientId) add(id, evidence);
   for (const [id, evidence] of agribalyseEcotoxEvidenceByIngredientId) add(id, evidence);
   for (const [id, evidence] of deduceBiodiversityEvidenceByIngredientId) add(id, evidence);
+  for (const [id, evidence] of agribalyseFallbackEvidenceByIngredientId) add(id, evidence);
   return map;
 })();
 
@@ -542,6 +611,13 @@ export const pipelineWelfareEvidenceByIngredientId: ReadonlyMap<string, Evidence
 })();
 
 export * from "./pooreNemecek";
+export {
+  buildAgribalyseFallbackEvidence,
+  AgribalyseFallbackSelectionSchema,
+  AGRIBALYSE_FALLBACK_PRODUCT_NAMES,
+  type AgribalyseFallbackSelection,
+  type AgribalyseLcaProduct,
+} from "./agribalyseFallback";
 export {
   suggestBiodiversityRisk,
   BiodiversitySelectionSchema,
