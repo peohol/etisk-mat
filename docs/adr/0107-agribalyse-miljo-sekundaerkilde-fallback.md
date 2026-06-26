@@ -43,9 +43,11 @@ varer P&N ikke dekker (f.eks. «Avocat, pulpe, cru»).
 
 ## Fremtidig dekning
 
-- En **fremtidsvakt** (`apps/web/src/data/environment-coverage.test.ts`) sjekker at HVER
-  korpus-ingrediens som ikke er et dokumentert miljø-hull (salt/krydder/urter/smør/vann) får en
-  miljøskår med faktisk bevis. En ny ingrediens uten data feiler testen og peker på arbeidsflyten.
+- En **fremtidsvakt** (`apps/web/src/data/environment-coverage.test.ts`) sjekker at hver
+  korpus-ingrediens som FAKTISK BRUKES i en publisert oppskrift, og som ikke er et dokumentert
+  miljø-hull (salt/krydder/urter/smør/vann), får en miljøskår med faktisk bevis. Avgrenset til den
+  brukervendte flaten (publiserte oppskrifter, som alt har passert fullstendighets-gaten) for å fange
+  den reelle defekten uten å blokkere den inkrementelle innhentingen (næring før miljø).
 - **Arbeidsflyt for nye hull:** legg ingrediensen til `AGRIBALYSE_FALLBACK_SELECTION` (eller den
   auto-hentede `acquired-agribalyse-fallback.json`) med et AGRIBALYSE-produktnavn, kjør
   `python3 packages/impact/scripts/extract-agribalyse-fallback.py` for å regenerere det verifiserte
