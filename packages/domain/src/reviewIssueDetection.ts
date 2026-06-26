@@ -1,7 +1,12 @@
 import { foldDiacritics } from "./common";
 import type { RecipeIngredient } from "./recipe";
 import { stepKindPhaseRank, stepKindPhaseTitle, type RecipeStep } from "./recipeStep";
-import { ReviewIssue, deriveReviewIssueId, type ReviewIssueKind } from "./reviewIssue";
+import {
+  ReviewIssue,
+  deriveReviewIssueId,
+  type ReviewIssueKind,
+  type ReviewIssueSeverity,
+} from "./reviewIssue";
 
 /**
  * Deterministisk deteksjon av FORMBASERTE review-problemer på en oppskrifts ingredienslinjer (ADR 0102,
@@ -60,6 +65,8 @@ function buildLineIssue(params: {
   kind: ReviewIssueKind;
   explanation: string;
   detectedAt: string;
+  /** Standard `blocker` (formfeil stopper publisering); datadekningshull settes til `warning`. */
+  severity?: ReviewIssueSeverity;
   context?: Record<string, unknown>;
 }): ReviewIssue {
   return ReviewIssue.parse({
@@ -69,7 +76,7 @@ function buildLineIssue(params: {
       linePosition: params.linePosition,
     }),
     kind: params.kind,
-    severity: "blocker",
+    severity: params.severity ?? "blocker",
     subjectType: "recipe_line",
     candidateId: params.candidateId,
     ingredientId: params.ingredientId,
@@ -331,4 +338,203 @@ export function detectMissingWelfareReviewIssues(
     );
   }
   return issues;
+}
+
+// ── Datadrevne dekningshull: miljø og pris (ADR 0111, Fase 2) ──
+
+/**
+ * Én ingredienslinje med fakta deteksjonen av et datadekningshull (miljø/pris) trenger – gathered av
+ * kalleren i pipeline-laget der stores finnes. `relevant` lar kalleren gate bort linjer der dimensjonen
+ * ikke skal vurderes: eksempeldata, ukjent ingrediens, eller en datakilde som ikke er aktiv for retten
+ * («source-active»-gaten, som hindrer at køen oversvømmes når en kilde mangler helt). En relevant linje
+ * uten brukbart bevis er et ekte datahull.
+ */
+export interface DataCoverageLine {
+  ingredientId: string;
+  linePosition: number;
+  /** Skal dimensjonen vurderes for denne linjen? Kalleren bestemmer (se skjemakommentaren). */
+  relevant: boolean;
+  /** Finnes det brukbart bevis for dimensjonen? */
+  hasEvidence: boolean;
+}
+
+/** Felles per-linje-deteksjon for et datadekningshull (`warning`). Ren funksjon. */
+function detectMissingDataReviewIssues(
+  candidateId: string,
+  lines: readonly DataCoverageLine[],
+  detectedAt: string,
+  kind: "missing_environment" | "missing_price",
+  explanationFor: (linePosition: number) => string,
+): ReviewIssue[] {
+  const issues: ReviewIssue[] = [];
+  for (const line of lines) {
+    if (!line.relevant || line.hasEvidence) continue;
+    issues.push(
+      buildLineIssue({
+        candidateId,
+        ingredientId: line.ingredientId,
+        linePosition: line.linePosition,
+        kind,
+        severity: "warning",
+        explanation: explanationFor(line.linePosition),
+        detectedAt,
+      }),
+    );
+  }
+  return issues;
+}
+
+/**
+ * Ingredienslinjer som MANGLER miljødata (ADR 0069/0111). `warning` (manglende miljø blokkerer ikke
+ * publisering – det senker confidence/vises som «Ikke vurdert», ADR 0093/0094). Kalleren gater på
+ * reell ingrediens + at miljøkilden faktisk er aktiv for retten. Ren funksjon; tar fakta inn.
+ */
+export function detectMissingEnvironmentReviewIssues(
+  candidateId: string,
+  lines: readonly DataCoverageLine[],
+  detectedAt: string,
+): ReviewIssue[] {
+  return detectMissingDataReviewIssues(
+    candidateId,
+    lines,
+    detectedAt,
+    "missing_environment",
+    (linePosition) =>
+      `Ingrediensen på linje ${linePosition + 1} mangler miljødata (klima/areal/vann). ` +
+      "Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+  );
+}
+
+/**
+ * Ingredienslinjer som MANGLER prisdata (ADR 0111). `warning` (pris er ikke en publiseringsblokker).
+ * Kalleren gater på reell ingrediens + at en priskilde faktisk er aktiv for retten. Ren funksjon.
+ */
+export function detectMissingPriceReviewIssues(
+  candidateId: string,
+  lines: readonly DataCoverageLine[],
+  detectedAt: string,
+): ReviewIssue[] {
+  return detectMissingDataReviewIssues(
+    candidateId,
+    lines,
+    detectedAt,
+    "missing_price",
+    (linePosition) =>
+      `Ingrediensen på linje ${linePosition + 1} mangler prisdata. ` +
+      "Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+  );
+}
+
+// ── Sammensatt rett som ingrediens (ADR 0111, Fase 2) ──
+
+/**
+ * Én ingredienslinje + om dens kanoniske navn matcher tittelen på en KJENT oppskrift (slått opp av
+ * kalleren mot korpuset). `matchedRecipeTitle` settes kun ved EKSAKT tittelnøkkel-match
+ * (`normalizeTitleKey`) – da er «ingrediensen» i virkeligheten en egen oppskrift.
+ */
+export interface CompositeIngredientLine {
+  ingredientId: string;
+  linePosition: number;
+  /** Ingrediensens kanoniske navn (til forklaringen). */
+  ingredientName: string;
+  /** Tittelen på den kjente oppskriften linjens navn matcher (eksakt tittelnøkkel), hvis noen. */
+  matchedRecipeTitle?: string;
+}
+
+/**
+ * «Ingredienser» som egentlig er en sammensatt rett/underoppskrift (ADR 0102/0111). DETERMINISTISK:
+ * kalleren har slått opp om ingrediensens kanoniske navn matcher tittelen (eksakt `normalizeTitleKey`)
+ * på en kjent oppskrift i korpuset. Treffer det, bør «ingrediensen» heller flettes inn som
+ * underoppskrift – slik at skår beregnes fra de underliggende ingrediensene (CLAUDE.md-prinsipp 8:
+ * aggreger fra underliggende data, ikke en sammensatt svart boks). `warning`: matchen er presis
+ * (eksakt tittel), men kan i sjeldne tilfeller treffe en ekte enkeltingrediens som deler navn med en
+ * rett – funnet løftes derfor for admin framfor å blokkere. Ren funksjon; tar fakta inn.
+ */
+export function detectCompositeIngredientReviewIssues(
+  candidateId: string,
+  lines: readonly CompositeIngredientLine[],
+  detectedAt: string,
+): ReviewIssue[] {
+  const issues: ReviewIssue[] = [];
+  for (const line of lines) {
+    if (line.matchedRecipeTitle === undefined) continue;
+    issues.push(
+      buildLineIssue({
+        candidateId,
+        ingredientId: line.ingredientId,
+        linePosition: line.linePosition,
+        kind: "composite_ingredient",
+        severity: "warning",
+        explanation:
+          `Ingrediensen «${line.ingredientName}» finnes som en egen oppskrift («${line.matchedRecipeTitle}»). ` +
+          "Vurder å flette den inn som underoppskrift i stedet for å behandle den som én ingrediens, " +
+          "slik at skår beregnes fra de underliggende ingrediensene.",
+        detectedAt,
+        context: { ingredientName: line.ingredientName, matchedRecipeTitle: line.matchedRecipeTitle },
+      }),
+    );
+  }
+  return issues;
+}
+
+// ── Manglende kcal-skalering på oppskriftsnivå (ADR 0111, Fase 2) ──
+
+/**
+ * Fakta deteksjonen av manglende kcal-skalering trenger – beregnet av kalleren fra rettens masse- og
+ * energidekning (det faktabaserte næringssteget, `estimateRecipeNutrientsPerServing`).
+ */
+export interface KcalScalingFacts {
+  /** Finnes det kcal-bevis på minst én masse-løst linje (energidata FINNES)? */
+  hasAnyKcalEvidence: boolean;
+  /** Har alle masse-løste linjer kcal-bevis? */
+  kcalComplete: boolean;
+  /** Er all masse løst (ingen uløste masselinjer)? */
+  massFullyResolved: boolean;
+  /** Antall masse-løste linjer med kcal-bevis (til forklaringen). */
+  contributingLines: number;
+  /** Antall masse-løste linjer totalt (til forklaringen). */
+  resolvedLines: number;
+  /** Antall linjer uten løst masse (til forklaringen). */
+  unresolvedMassLines: number;
+}
+
+/**
+ * Manglende kcal-skalering på OPPSKRIFTSNIVÅ (ADR 0102/0111): energidata FINNES (minst én linje har
+ * kcal-bevis), men retten kan likevel ikke skaleres pålitelig på energi fordi noen linjer mangler masse
+ * eller kcal-bevis. `warning` (blokkerer ikke publisering – energien vises bare som tydelig merket
+ * delsum/utelatt). Fyrer KUN når energidata finnes men dekningen er ufullstendig (matcher issue-typens
+ * semantikk «energidata finnes, men kcal-skalering er utilgjengelig»). Ren funksjon; tar fakta inn.
+ */
+export function detectMissingKcalScalingReviewIssues(
+  candidateId: string,
+  facts: KcalScalingFacts,
+  detectedAt: string,
+): ReviewIssue[] {
+  if (!facts.hasAnyKcalEvidence) return [];
+  if (facts.kcalComplete && facts.massFullyResolved) return [];
+  const reasons: string[] = [];
+  if (!facts.massFullyResolved) reasons.push(`${facts.unresolvedMassLines} linjer mangler masse`);
+  if (!facts.kcalComplete) {
+    reasons.push(
+      `bare ${facts.contributingLines} av ${facts.resolvedLines} masse-løste linjer har kcal-bevis`,
+    );
+  }
+  return [
+    ReviewIssue.parse({
+      id: deriveReviewIssueId({ kind: "missing_kcal_scaling", candidateId }),
+      kind: "missing_kcal_scaling",
+      severity: "warning",
+      subjectType: "recipe_candidate",
+      candidateId,
+      explanation:
+        `Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: ${reasons.join("; ")}. ` +
+        "Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      context: {
+        contributingLines: facts.contributingLines,
+        resolvedLines: facts.resolvedLines,
+        unresolvedMassLines: facts.unresolvedMassLines,
+      },
+      detectedAt,
+    }),
+  ];
 }

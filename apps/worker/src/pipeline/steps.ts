@@ -8,12 +8,19 @@ import {
   Slug,
   canTransitionCandidate,
   crossCheckIngredientQuantities,
+  detectCompositeIngredientReviewIssues,
   detectEquipmentReviewIssues,
+  detectMissingEnvironmentReviewIssues,
+  detectMissingKcalScalingReviewIssues,
+  detectMissingPriceReviewIssues,
   detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
   detectRecipeShapeReviewIssues,
   detectUnusedIngredientReviewIssues,
   evaluatePublication,
+  type CompositeIngredientLine,
+  type DataCoverageLine,
+  type KcalScalingFacts,
   type WelfareCoverageLine,
   normalizeSourceUrlKey,
   normalizeTitleKey,
@@ -42,6 +49,9 @@ import type {
 } from "@etisk-mat/prompts";
 import { contentHash, type ModelClient } from "@etisk-mat/agents";
 import {
+  estimateRecipeNutrientsPerServing,
+  findNutrientValue,
+  findPricePerGram,
   isScorableWelfareEvidence,
   isWelfareApplicableCategory,
   recipeScoresV1,
@@ -121,6 +131,13 @@ export interface EvidenceStorePort {
    * ADR 0075). Tom liste = ingen dekning (f.eks. planteingredienser).
    */
   welfareFor(ingredientId: string): Promise<EvidenceItem[]>;
+  /**
+   * Deterministisk prisbevis (dimensjon price, valueUnit `nok`, basis per_100g/per_kg) for en
+   * ingrediens, fra godkjente, strukturerte kilder (SSB/Kassalapp, ADR 0071). VALGFRI: en priskilde er
+   * ikke alltid koblet på i fil-pipelinen ennå – mangler metoden, hopper `missing_price`-deteksjonen
+   * over (ADR 0111). Tom liste = ingen dekning.
+   */
+  priceFor?(ingredientId: string): Promise<EvidenceItem[]>;
 }
 
 /** Masse-faktatall-belegg (bevis + attributt-provenance) for en ingrediens. */
@@ -1273,24 +1290,107 @@ export async function runReviewStep(
   // rutes til admin-review. Persisteres som pipeline-OUTPUT (fil-artefakt) og mates inn i gaten.
   const detectedAt = nowOf(stores)().toISOString();
 
-  // Datadrevet velferdshull (ADR 0075/0102): for hver ingredienslinje slår vi opp kategorien (animalsk?)
-  // og om det finnes velferdsbevis. KUN animalske linjer er relevante – plante-/vannlinjer hoppes over,
-  // så vi unngår falske positiver. Oppslagene skjer her (i pipeline-laget med stores); selve regelen er
-  // den rene `detectMissingWelfareReviewIssues`.
+  // Datadrevne dekningshull + sammensatt-deteksjon (ADR 0075/0102/0111): for hver ingredienslinje slår
+  // vi opp ingrediensen og dens bevis (miljø/pris/velferd) og om navnet matcher en KJENT oppskrift.
+  // Oppslagene skjer HER (pipeline-laget med stores); de rene detektorene tar bare fakta inn. KUN
+  // relevante linjer flagges (animalsk for velferd; reell ingrediens + aktiv kilde for miljø/pris).
   const welfareLines: WelfareCoverageLine[] = [];
+  const environmentLines: DataCoverageLine[] = [];
+  const priceLines: DataCoverageLine[] = [];
+  const compositeLines: CompositeIngredientLine[] = [];
+  const ingredientsById = new Map<string, Ingredient>();
+  const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
+
+  // Kjente oppskriftstitler (eksakt tittelnøkkel → original tittel) for sammensatt-deteksjon. Fil-
+  // korpus-porten returnerer hele (begrensede) lista; vi nøkler den på `normalizeTitleKey`.
+  const knownRecipeTitleKeys = new Map<string, string>();
+  for (const known of await stores.corpus.findComparableRecipes("", [])) {
+    knownRecipeTitleKeys.set(normalizeTitleKey(known.title), known.title);
+  }
+  const priceLookupAvailable = typeof stores.evidence.priceFor === "function";
+
   for (const [linePosition, line] of recipe.ingredients.entries()) {
     const ingredient = await stores.ingredients.getById(line.ingredientId);
+    if (ingredient) ingredientsById.set(line.ingredientId, ingredient);
+
+    // Bevis samles én gang per linje og deles av detektorene + kcal-faktaene.
+    const [nutrition, environment, welfare, price] = [
+      await stores.evidence.nutritionFor(line.ingredientId),
+      await stores.evidence.environmentFor(line.ingredientId),
+      await stores.evidence.welfareFor(line.ingredientId),
+      priceLookupAvailable ? await stores.evidence.priceFor!(line.ingredientId) : [],
+    ];
+    evidenceByIngredientId.set(line.ingredientId, [...nutrition, ...environment, ...welfare]);
+
+    // Velferd: KUN animalske linjer, og «dekket» = har SKÅRBART velferdsbevis (samme krav som
+    // welfareScoreV1) – ellers kunne et ikke-skårbart bevis skjult et hull skåren fortsatt mangler.
     const welfareRelevant = ingredient ? isWelfareApplicableCategory(ingredient.category) : false;
-    // «Dekket» = har SKÅRBART velferdsbevis (samme krav som welfareScoreV1), ikke bare et hvilket som
-    // helst velferds-bevis – ellers kunne et beskrivende/ikke-skårbart bevis skjult et hull som den
-    // publiserte skåren fortsatt mangler brukbar velferd for (Codex P2).
     const hasWelfareEvidence = welfareRelevant
-      ? (await stores.evidence.welfareFor(line.ingredientId)).some((evidence) =>
-          isScorableWelfareEvidence(evidence, line.ingredientId),
-        )
+      ? welfare.some((evidence) => isScorableWelfareEvidence(evidence, line.ingredientId))
       : false;
     welfareLines.push({ ingredientId: line.ingredientId, linePosition, welfareRelevant, hasWelfareEvidence });
+
+    // Miljø/pris: relevant = reell (ikke-eksempel) ingrediens. «source-active»-gaten legges på etterpå.
+    const realIngredient = ingredient !== undefined && !ingredient.isExampleData;
+    environmentLines.push({
+      ingredientId: line.ingredientId,
+      linePosition,
+      relevant: realIngredient,
+      hasEvidence: environment.length > 0,
+    });
+    priceLines.push({
+      ingredientId: line.ingredientId,
+      linePosition,
+      relevant: realIngredient && priceLookupAvailable,
+      hasEvidence: findPricePerGram(price, line.ingredientId) !== undefined,
+    });
+
+    // Sammensatt: matcher ingrediensens kanoniske navn tittelen (eksakt) på en kjent oppskrift?
+    compositeLines.push({
+      ingredientId: line.ingredientId,
+      linePosition,
+      ingredientName: ingredient?.canonicalName ?? line.ingredientId,
+      matchedRecipeTitle: ingredient
+        ? knownRecipeTitleKeys.get(normalizeTitleKey(ingredient.canonicalName))
+        : undefined,
+    });
   }
+
+  // «source-active»-gate: flagg manglende miljø/pris BARE når kilden faktisk gir data for retten (minst
+  // én linje har bevis). Da unngår vi å oversvømme køen når en datakilde ikke er koblet på i det hele
+  // tatt – men flagger de reelle hullene når dekningen er delvis. Eksempeldata-retter hoppes helt over.
+  const recipeIsExample = recipe.isExampleData;
+  const environmentSourceActive = !recipeIsExample && environmentLines.some((l) => l.hasEvidence);
+  const priceSourceActive = !recipeIsExample && priceLines.some((l) => l.hasEvidence);
+  const gatedEnvironmentLines = environmentLines.map((l) => ({
+    ...l,
+    relevant: l.relevant && environmentSourceActive,
+  }));
+  const gatedPriceLines = priceLines.map((l) => ({ ...l, relevant: l.relevant && priceSourceActive }));
+
+  // kcal-skalering (oppskriftsnivå): energidekning fra det deterministiske faktabaserte næringssteget.
+  // `hasAnyKcalEvidence` utledes fra RÅ næringsbevis (alle linjer), IKKE fra `energyPerServing.kcal` –
+  // sistnevnte teller bare masse-løste linjer, så kcal-bevis som KUN ligger på en masse-uløst linje
+  // (f.eks. ml/stk uten tetthet/standardvekt) ville ellers ikke telle, og advarselen ville utebli
+  // nettopp i tilfellet den skal fange: energidata finnes, men skalering er umulig pga. manglende masse
+  // (Codex P2, #297).
+  const nutrients = estimateRecipeNutrientsPerServing({ recipe, ingredientsById, evidenceByIngredientId });
+  const kcalEntry = nutrients.energyPerServing.kcal;
+  const hasAnyKcalEvidence =
+    !recipeIsExample &&
+    recipe.ingredients.some(
+      (line) =>
+        findNutrientValue(evidenceByIngredientId.get(line.ingredientId) ?? [], line.ingredientId, "kcal") !==
+        undefined,
+    );
+  const kcalFacts: KcalScalingFacts = {
+    hasAnyKcalEvidence,
+    kcalComplete: kcalEntry?.complete ?? false,
+    massFullyResolved: nutrients.unresolvedMassLines.length === 0,
+    contributingLines: kcalEntry?.contributingLines ?? 0,
+    resolvedLines: nutrients.resolvedLines,
+    unresolvedMassLines: nutrients.unresolvedMassLines.length,
+  };
 
   const reviewIssues = [
     ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
@@ -1303,6 +1403,10 @@ export async function runReviewStep(
     ),
     ...detectPrepCookInconsistencyReviewIssues(candidate.id, recipe.structuredSteps, detectedAt),
     ...detectMissingWelfareReviewIssues(candidate.id, welfareLines, detectedAt),
+    ...detectMissingEnvironmentReviewIssues(candidate.id, gatedEnvironmentLines, detectedAt),
+    ...detectMissingPriceReviewIssues(candidate.id, gatedPriceLines, detectedAt),
+    ...detectCompositeIngredientReviewIssues(candidate.id, compositeLines, detectedAt),
+    ...detectMissingKcalScalingReviewIssues(candidate.id, kcalFacts, detectedAt),
   ];
   if (stores.reviewIssues) {
     await stores.reviewIssues.save(candidate.id, reviewIssues);

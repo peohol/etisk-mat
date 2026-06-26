@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { Explanation, Recipe, RecipeCandidate, Score, type ReviewIssue } from "@etisk-mat/domain";
+import {
+  Explanation,
+  Ingredient,
+  Recipe,
+  RecipeCandidate,
+  Score,
+  type EvidenceItem,
+  type ReviewIssue,
+} from "@etisk-mat/domain";
 import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
 import { recipeOverallConfidence, runReviewStep } from "./steps";
 import type { PipelineStores } from "./steps";
@@ -202,6 +210,176 @@ describe("runReviewStep", () => {
     expect(result.data?.decision.status).toBe("hold");
     expect(result.data?.decision.blockers.join(" ")).toContain("Valgfri ingrediens");
     expect(issuesByCandidate.get("cand-1")?.map((i) => i.kind)).toContain("optional_ingredient");
+  });
+
+  // ── Fase 2-deteksjoner (ADR 0111): miljø/pris-dekningshull + sammensatt rett ──
+
+  function ingredient(id: string, canonicalName: string): Ingredient {
+    return Ingredient.parse({
+      id,
+      canonicalName,
+      slug: id,
+      category: "grønnsak",
+      isExampleData: false,
+      createdAt: TS,
+      updatedAt: TS,
+    });
+  }
+
+  /** Minimalt miljøbevis – deteksjonen sjekker bare at det FINNES (lengde), ikke innholdet. */
+  function envEvidence(ingredientId: string): EvidenceItem {
+    return { subjectType: "ingredient", subjectId: ingredientId, dimension: "environment" } as EvidenceItem;
+  }
+
+  /** kcal-bevis (health, per_100g) – feltene `findNutrientValue` leser av. */
+  function kcalEvidence(ingredientId: string): EvidenceItem {
+    return {
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      dimension: "health",
+      valueBasis: "per_100g",
+      valueUnit: "kcal",
+      value: 200,
+    } as EvidenceItem;
+  }
+
+  function storesWithIngredients(
+    saved: { candidates: RecipeCandidate[] },
+    issuesByCandidate: Map<string, ReviewIssue[]>,
+    overrides: Partial<PipelineStores>,
+  ): PipelineStores {
+    const base = stores(saved);
+    return {
+      ...base,
+      ...overrides,
+      reviewIssues: {
+        save: (candidateId, issues) => (issuesByCandidate.set(candidateId, issues), Promise.resolve()),
+        listFor: (candidateId) => Promise.resolve(issuesByCandidate.get(candidateId) ?? []),
+      },
+    };
+  }
+
+  it("flagger missing_environment for en reell linje uten miljøbevis – kun når en miljøkilde er aktiv (source-active)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const issues = new Map<string, ReviewIssue[]>();
+    const ingredients = new Map([
+      ["ing-a", ingredient("ing-a", "Gulrot")],
+      ["ing-b", ingredient("ing-b", "Løk")],
+    ]);
+    const s = storesWithIngredients(saved, issues, {
+      ingredients: {
+        listCanonical: () => Promise.resolve([]),
+        saveDraft: () => Promise.resolve(),
+        getById: (id) => Promise.resolve(ingredients.get(id)),
+      },
+      // ing-a har miljøbevis, ing-b mangler ⇒ kilden er aktiv, og ing-b er et ekte hull.
+      evidence: {
+        nutritionFor: () => Promise.resolve([]),
+        environmentFor: (id) => Promise.resolve(id === "ing-a" ? [envEvidence("ing-a")] : []),
+        welfareFor: () => Promise.resolve([]),
+      },
+    });
+    const recipeTwoLines = Recipe.parse({
+      ...recipe(),
+      ingredients: [
+        { ingredientId: "ing-a", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+        { ingredientId: "ing-b", displayQuantity: 50, displayUnit: "g", canonicalQuantity: 50, canonicalUnit: "g" },
+      ],
+    });
+    const client: ModelClient = createStubModelClient(() => PASS);
+    await runReviewStep(candidate(), recipeTwoLines, [score(0.9)], explanation, client, s);
+
+    const env = (issues.get("cand-1") ?? []).filter((i) => i.kind === "missing_environment");
+    expect(env).toHaveLength(1);
+    expect(env[0]?.ingredientId).toBe("ing-b");
+    expect(env[0]?.severity).toBe("warning");
+  });
+
+  it("flagger IKKE missing_environment når ingen linje har miljøbevis (kilde ikke aktiv ⇒ ingen flom)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const issues = new Map<string, ReviewIssue[]>();
+    const ingredients = new Map([["ing-a", ingredient("ing-a", "Gulrot")]]);
+    const s = storesWithIngredients(saved, issues, {
+      ingredients: {
+        listCanonical: () => Promise.resolve([]),
+        saveDraft: () => Promise.resolve(),
+        getById: (id) => Promise.resolve(ingredients.get(id)),
+      },
+    });
+    const client: ModelClient = createStubModelClient(() => PASS);
+    const recipeOneLine = Recipe.parse({
+      ...recipe(),
+      ingredients: [
+        { ingredientId: "ing-a", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+      ],
+    });
+    await runReviewStep(candidate(), recipeOneLine, [score(0.9)], explanation, client, s);
+
+    expect((issues.get("cand-1") ?? []).some((i) => i.kind === "missing_environment")).toBe(false);
+  });
+
+  it("flagger composite_ingredient når en ingrediens deler tittel med en kjent oppskrift", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const issues = new Map<string, ReviewIssue[]>();
+    const ingredients = new Map([["ing-pesto", ingredient("ing-pesto", "Pesto")]]);
+    const s = storesWithIngredients(saved, issues, {
+      ingredients: {
+        listCanonical: () => Promise.resolve([]),
+        saveDraft: () => Promise.resolve(),
+        getById: (id) => Promise.resolve(ingredients.get(id)),
+      },
+      corpus: {
+        hasFingerprint: () => Promise.resolve(false),
+        findComparableRecipes: () =>
+          Promise.resolve([{ recipeId: "recipe-pesto", title: "Pesto", ingredientNames: [] }]),
+      },
+    });
+    const client: ModelClient = createStubModelClient(() => PASS);
+    const recipeWithComposite = Recipe.parse({
+      ...recipe(),
+      ingredients: [
+        { ingredientId: "ing-pesto", displayQuantity: 50, displayUnit: "g", canonicalQuantity: 50, canonicalUnit: "g" },
+      ],
+    });
+    await runReviewStep(candidate(), recipeWithComposite, [score(0.9)], explanation, client, s);
+
+    const composite = (issues.get("cand-1") ?? []).filter((i) => i.kind === "composite_ingredient");
+    expect(composite).toHaveLength(1);
+    expect(composite[0]?.ingredientId).toBe("ing-pesto");
+    expect(composite[0]?.context?.matchedRecipeTitle).toBe("Pesto");
+  });
+
+  it("flagger missing_kcal_scaling når kcal-bevis KUN finnes på en masse-uløst linje (Codex P2)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const issues = new Map<string, ReviewIssue[]>();
+    // Ingrediens uten tetthet ⇒ en ml-linje får ikke løst masse, men har kcal-bevis. Da gir
+    // estimateRecipeNutrientsPerServing ingen energyPerServing.kcal, og flagget MÅ utledes fra rå bevis.
+    const ingredients = new Map([["ing-olje", ingredient("ing-olje", "Olivenolje")]]);
+    const s = storesWithIngredients(saved, issues, {
+      ingredients: {
+        listCanonical: () => Promise.resolve([]),
+        saveDraft: () => Promise.resolve(),
+        getById: (id) => Promise.resolve(ingredients.get(id)),
+      },
+      evidence: {
+        nutritionFor: (id) => Promise.resolve(id === "ing-olje" ? [kcalEvidence("ing-olje")] : []),
+        environmentFor: () => Promise.resolve([]),
+        welfareFor: () => Promise.resolve([]),
+      },
+    });
+    const recipeMlNoDensity = Recipe.parse({
+      ...recipe(),
+      ingredients: [
+        { ingredientId: "ing-olje", displayQuantity: 30, displayUnit: "ml", canonicalQuantity: 30, canonicalUnit: "ml" },
+      ],
+    });
+    const client: ModelClient = createStubModelClient(() => PASS);
+    await runReviewStep(candidate(), recipeMlNoDensity, [score(0.9)], explanation, client, s);
+
+    const kcal = (issues.get("cand-1") ?? []).filter((i) => i.kind === "missing_kcal_scaling");
+    expect(kcal).toHaveLength(1);
+    expect(kcal[0]?.subjectType).toBe("recipe_candidate");
+    expect(kcal[0]?.severity).toBe("warning");
   });
 
   it("ugyldig skeptiker-svar ⇒ halted uten å avansere", async () => {
