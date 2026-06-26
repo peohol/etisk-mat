@@ -70,6 +70,12 @@ kort og i klartekst når noe må avgjøres. Anta lite forhåndskunnskap om kodin
 og crawling. Jobb **så autonomt som mulig** og ikke stopp før det faktisk kreves en manuell
 handling eller en beslutning bare repo-eier kan ta.
 
+**Manuelle operasjoner:** Når du ber repo-eier (den som vibekoder i Claude Code) om å utføre en
+manuell handling, forklar i detalj nøyaktig hva som skal gjøres, steg for steg. Ikke anta at
+repo-eier vet hvordan systemet eller de ulike tjenestene (f.eks. Supabase, GitHub, terminalen,
+miljøvariabler) fungerer – beskriv hvor man klikker/skriver, hva man forventer å se, og hvordan
+man vet at det gikk bra.
+
 Standard løkke for hver oppgave:
 
 1. **Finn neste naturlige steg** selv (se `TODO.md`) og sett i gang uten å spørre når det kan
