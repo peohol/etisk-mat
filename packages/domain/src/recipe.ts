@@ -3,6 +3,7 @@ import { Id, IsoDateTime, LifecycleStatus, Slug } from "./common";
 import { CanonicalUnit, DisplayUnit, displayToCanonical, hasDeterministicConversion } from "./units";
 import { SourceMetadata } from "./source";
 import { Score } from "./score";
+import { RecipeStep } from "./recipeStep";
 
 /**
  * En ingrediens slik den brukes i en oppskrift.
@@ -168,6 +169,14 @@ export const Recipe = z.object({
   cookingSteps: z.array(z.string().min(1)).default([]),
   /** Flat fremgangsmåte (kanonisk for matlagingsmodus), ett steg per element. Norsk bokmål. */
   steps: z.array(z.string().min(1)).min(1),
+  /**
+   * Strukturerte, maskinlesbare steg (ADR 0026/0104): den AUTORITATIVE steg-representasjonen når den
+   * finnes. Visning + matlagingsmodus foretrekker disse (gruppering på `kind` → Forberedelser/
+   * Tilbereding, utstyr per steg) og faller tilbake til deterministisk utledede steg
+   * (`buildGuidedSteps`) for eldre oppskrifter. Valgfri – oppskrifter med kun string[]-steg er
+   * fortsatt gyldige (bakoverkompatibelt).
+   */
+  structuredSteps: z.array(RecipeStep).min(1).optional(),
   /** Ikke-forhandlelig: provenance er PÅKREVD. Ingen oppskrift uten kilde. */
   source: SourceMetadata,
   /**

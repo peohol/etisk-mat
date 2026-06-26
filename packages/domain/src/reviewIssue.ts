@@ -1,0 +1,271 @@
+import { z } from "zod";
+import { Id, IsoDateTime, foldDiacritics } from "./common";
+
+/**
+ * Generalisert review-modell (ADR 0102).
+ *
+ * De tre eksisterende admin-overlayene (IngredientReviewDecision, RecipeReviewDecision,
+ * RecipeAdminState) er «godkjenn/forkast»-aktige. Visjonen krever review som også KORRIGERER data
+ * (sett mengde, velg match, legg inn manglende næring/kilde, flett inn underoppskrift). Denne modellen
+ * generaliserer dem:
+ *
+ *   - `ReviewIssue` = et problem pipelinen oppdaget og som krever menneskelig vurdering. Produseres av
+ *     pipeline-steg og lever som fil-artefakt under `data/pipeline/` («filer som innboks/arbeidsbenk»).
+ *     Tilnærmet uforanderlig; `status` reflekterer livssyklus (open → resolved/dismissed).
+ *   - `ReviewResolution` = admins beslutning om ett issue. Lagres i Supabase («Supabase som fasit»),
+ *     skrives av admin-server-actions, og effektueres deretter av et idempotent apply-CLI på fil-køen.
+ *
+ * Issue-id-er er DETERMINISTISKE (se `deriveReviewIssueId`), slik at en resolution forblir koblet til
+ * issuet selv om pipelinen kjører på nytt og re-oppdager det samme problemet (samme mønster som
+ * deterministiske ingrediens-slugger i apply-reviews).
+ */
+
+export const ReviewIssueKind = z.enum([
+  "uncertain_ingredient_match", // usikker match mot eksisterende kanonisk ingrediens
+  "missing_nutrition", // ingen næringsdekning for ingrediensen
+  "manual_nutrition", // næring lagt inn manuelt av admin (fritekst → struktur)
+  "missing_micronutrients", // mikronæring mangler (bevisst utelatt, ikke null/gjettet)
+  "borrowed_nutrition", // næring lånt fra en lignende ingrediens (analog, lavere confidence)
+  "composite_ingredient", // «ingrediensen» er egentlig en sammensatt rett/underoppskrift
+  "ill_defined_quantity", // dårlig definert mengde («masse basilikum», «1 klype»)
+  "optional_ingredient", // valgfri ingrediens (ikke tillatt i publiserte oppskrifter)
+  "quantity_in_note", // mengde/volum/vekt ligger i fritekstnotat i stedet for strukturert felt
+  "missing_environment", // miljødata mangler for ingrediensen
+  "missing_welfare", // dyrevelferdsdata mangler der velferd er relevant
+  "missing_price", // prisdata mangler for ingrediensen
+  "unused_equipment", // utstyr/beholder i utstyrslista brukes ikke i stegene
+  "unused_ingredient", // ingrediens er oppført, men brukes ikke i noe tilberedningssteg
+  "prep_cook_inconsistency", // steg er feilplassert mellom Forberedelser og Tilbereding
+  "missing_kcal_scaling", // energidata finnes, men kcal-skalering er utilgjengelig
+]);
+export type ReviewIssueKind = z.infer<typeof ReviewIssueKind>;
+
+/** `blocker` stopper publisering; `warning` er rådgivende og stopper ikke alene. */
+export const ReviewIssueSeverity = z.enum(["blocker", "warning"]);
+export type ReviewIssueSeverity = z.infer<typeof ReviewIssueSeverity>;
+
+/** Hva issuet peker på. Avgjør hvilke pekere som er påkrevd (se `superRefine`). */
+export const ReviewIssueSubjectType = z.enum([
+  "recipe_candidate",
+  "ingredient",
+  "recipe_line",
+  "recipe_step",
+  "equipment",
+  "evidence",
+]);
+export type ReviewIssueSubjectType = z.infer<typeof ReviewIssueSubjectType>;
+
+export const ReviewIssueStatus = z.enum(["open", "resolved", "dismissed"]);
+export type ReviewIssueStatus = z.infer<typeof ReviewIssueStatus>;
+
+export const ReviewIssue = z
+  .object({
+    /** Deterministisk id (se `deriveReviewIssueId`). */
+    id: Id,
+    kind: ReviewIssueKind,
+    severity: ReviewIssueSeverity,
+    subjectType: ReviewIssueSubjectType,
+    // Polymorfe pekere – fylles ut etter `subjectType` (håndhevet under):
+    /** Eier-kandidaten (de fleste issues oppstår under en kandidats pipeline-kjøring). */
+    candidateId: Id.optional(),
+    /** Kanonisk/utkast-ingrediens issuet gjelder. */
+    ingredientId: Id.optional(),
+    /** 0-basert indeks i `Recipe.ingredients` (for `recipe_line`). */
+    linePosition: z.number().int().nonnegative().optional(),
+    /** 0-basert stegindeks (for `recipe_step`). */
+    stepOrder: z.number().int().nonnegative().optional(),
+    /** Utstyrsnavnet (for `equipment`). */
+    equipmentName: z.string().min(1).optional(),
+    /** EvidenceItem-id (for `evidence`). */
+    evidenceId: Id.optional(),
+    /** Pipeline-kjøringen som oppdaget issuet. */
+    provenanceRunId: Id.optional(),
+    /** Hvorfor det stoppet – brukerrettet norsk bokmål. */
+    explanation: z.string().min(1),
+    /** Agentens forslag til løsning, hvis noe. */
+    agentSuggestion: z.string().min(1).optional(),
+    /** Relevant kontekst-snapshot (vises i review-UI). */
+    context: z.record(z.unknown()).optional(),
+    status: ReviewIssueStatus.default("open"),
+    detectedAt: IsoDateTime,
+  })
+  .superRefine((issue, ctx) => {
+    const requireField = (present: boolean, path: string, message: string) => {
+      if (!present) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+      }
+    };
+    switch (issue.subjectType) {
+      case "recipe_candidate":
+        requireField(
+          issue.candidateId !== undefined,
+          "candidateId",
+          "subjectType 'recipe_candidate' krever candidateId.",
+        );
+        break;
+      case "ingredient":
+        requireField(
+          issue.ingredientId !== undefined,
+          "ingredientId",
+          "subjectType 'ingredient' krever ingredientId.",
+        );
+        break;
+      case "recipe_line":
+        requireField(
+          issue.candidateId !== undefined,
+          "candidateId",
+          "subjectType 'recipe_line' krever candidateId.",
+        );
+        requireField(
+          issue.linePosition !== undefined,
+          "linePosition",
+          "subjectType 'recipe_line' krever linePosition.",
+        );
+        break;
+      case "recipe_step":
+        requireField(
+          issue.candidateId !== undefined,
+          "candidateId",
+          "subjectType 'recipe_step' krever candidateId.",
+        );
+        requireField(
+          issue.stepOrder !== undefined,
+          "stepOrder",
+          "subjectType 'recipe_step' krever stepOrder.",
+        );
+        break;
+      case "equipment":
+        requireField(
+          issue.candidateId !== undefined,
+          "candidateId",
+          "subjectType 'equipment' krever candidateId.",
+        );
+        requireField(
+          issue.equipmentName !== undefined,
+          "equipmentName",
+          "subjectType 'equipment' krever equipmentName.",
+        );
+        break;
+      case "evidence":
+        requireField(
+          issue.evidenceId !== undefined,
+          "evidenceId",
+          "subjectType 'evidence' krever evidenceId.",
+        );
+        break;
+    }
+  });
+export type ReviewIssue = z.infer<typeof ReviewIssue>;
+
+/** Folder et utstyrsnavn til en stabil, id-trygg nøkkel (diakritikk-uavhengig, kun a-z0-9 og bindestrek). */
+function equipmentKey(name: string): string {
+  return foldDiacritics(name.toLowerCase())
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Bygger en DETERMINISTISK issue-id fra diskriminantene. Samme problem på samme mål gir alltid samme
+ * id, slik at en `ReviewResolution` forblir koblet på tvers av re-kjøringer (jf. deterministiske
+ * ingrediens-slugger). Pekere som ikke er satt, utelates fra nøkkelen.
+ */
+export function deriveReviewIssueId(parts: {
+  kind: ReviewIssueKind;
+  candidateId?: string;
+  ingredientId?: string;
+  linePosition?: number;
+  stepOrder?: number;
+  equipmentName?: string;
+  evidenceId?: string;
+}): string {
+  const segments = [
+    parts.candidateId,
+    parts.ingredientId,
+    parts.kind,
+    parts.linePosition !== undefined ? `line${parts.linePosition}` : undefined,
+    parts.stepOrder !== undefined ? `step${parts.stepOrder}` : undefined,
+    parts.equipmentName ? equipmentKey(parts.equipmentName) : undefined,
+    parts.evidenceId,
+  ].filter((segment): segment is string => segment !== undefined && segment.length > 0);
+  return `issue-${segments.join("-")}`;
+}
+
+/** Åpne issues (review-køen). Ren funksjon. */
+export function openReviewIssues(issues: readonly ReviewIssue[]): ReviewIssue[] {
+  return issues.filter((issue) => issue.status === "open");
+}
+
+/** Issues for én kandidat. Ren funksjon. */
+export function reviewIssuesForCandidate(
+  issues: readonly ReviewIssue[],
+  candidateId: string,
+): ReviewIssue[] {
+  return issues.filter((issue) => issue.candidateId === candidateId);
+}
+
+// ── ReviewResolution: admins beslutning om ett issue (lagres i Supabase) ──
+
+export const ReviewResolutionAction = z.enum([
+  "choose_match", // velg en kanonisk ingrediens (uncertain_ingredient_match)
+  "enter_data", // admin la inn data via fritekst (manual_nutrition, missing_environment/welfare/price)
+  "borrow_data", // lån næring fra en lignende ingrediens (borrowed_nutrition)
+  "set_quantity", // tildel en tydelig mengde (ill_defined_quantity, quantity_in_note, optional_ingredient)
+  "incorporate_subrecipe", // admin oppga en underoppskrift som skal flettes inn (composite_ingredient)
+  "edit_steps", // admin rettet steg/utstyr (unused_equipment, prep_cook_inconsistency)
+  "remove", // fjern den aktuelle linjen/ingrediensen
+  "requeue", // send korrigert kandidat tilbake gjennom pipelinen
+  "dismiss", // kvitter ut – ingen endring nødvendig (f.eks. «ikke relevant»)
+]);
+export type ReviewResolutionAction = z.infer<typeof ReviewResolutionAction>;
+
+export const ReviewResolution = z
+  .object({
+    id: Id,
+    /** ReviewIssue-id-en denne beslutningen gjelder (tekst-referanse til fil-issuet, ikke FK). */
+    issueId: Id,
+    action: ReviewResolutionAction,
+    /** Admins fritekst-input (påkrevd for data-/innflettings-handlinger). */
+    freeText: z.string().min(1).optional(),
+    /** Strukturert valg (f.eks. `{ matchedIngredientId }`, `{ displayQuantity, displayUnit }`). */
+    structuredPayload: z.record(z.unknown()).optional(),
+    /** Hvem som tok avgjørelsen (valgfri mens admin er uautentisert). */
+    reviewedBy: z.string().min(1).optional(),
+    notes: z.string().min(1).optional(),
+    createdAt: IsoDateTime,
+    updatedAt: IsoDateTime,
+  })
+  .superRefine((resolution, ctx) => {
+    const needsFreeText: ReviewResolutionAction[] = [
+      "enter_data",
+      "borrow_data",
+      "incorporate_subrecipe",
+    ];
+    const needsStructured: ReviewResolutionAction[] = ["choose_match", "set_quantity"];
+    if (needsFreeText.includes(resolution.action) && resolution.freeText === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["freeText"],
+        message: `handlingen '${resolution.action}' krever freeText.`,
+      });
+    }
+    if (needsStructured.includes(resolution.action) && resolution.structuredPayload === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["structuredPayload"],
+        message: `handlingen '${resolution.action}' krever structuredPayload.`,
+      });
+    }
+  });
+export type ReviewResolution = z.infer<typeof ReviewResolution>;
+
+/**
+ * Åpne issues uten en beslutning ennå – den faktiske admin-køen, som join mellom fil-issues og
+ * Supabase-resolusjoner («filer som innboks, Supabase som fasit»). Ren funksjon.
+ */
+export function pendingReviewIssues(
+  issues: readonly ReviewIssue[],
+  resolutions: readonly ReviewResolution[],
+): ReviewIssue[] {
+  const resolved = new Set(resolutions.map((resolution) => resolution.issueId));
+  return issues.filter((issue) => issue.status === "open" && !resolved.has(issue.id));
+}

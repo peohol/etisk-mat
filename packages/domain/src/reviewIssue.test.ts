@@ -1,0 +1,187 @@
+import { describe, expect, it } from "vitest";
+import {
+  ReviewIssue,
+  ReviewResolution,
+  deriveReviewIssueId,
+  openReviewIssues,
+  pendingReviewIssues,
+  reviewIssuesForCandidate,
+} from "./reviewIssue";
+
+const TS = "2026-06-25T00:00:00.000Z";
+
+const baseIssue = {
+  id: "issue-1",
+  kind: "ill_defined_quantity" as const,
+  severity: "blocker" as const,
+  explanation: "Mengden må defineres tydelig.",
+  detectedAt: TS,
+};
+
+describe("ReviewIssue", () => {
+  it("setter status til 'open' som standard", () => {
+    const issue = ReviewIssue.parse({
+      ...baseIssue,
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      linePosition: 0,
+    });
+    expect(issue.status).toBe("open");
+  });
+
+  it("godtar et gyldig ingrediens-issue", () => {
+    expect(
+      ReviewIssue.safeParse({
+        ...baseIssue,
+        kind: "missing_environment",
+        severity: "warning",
+        subjectType: "ingredient",
+        ingredientId: "ing-mvt-egg",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("krever candidateId + linePosition for recipe_line", () => {
+    expect(
+      ReviewIssue.safeParse({ ...baseIssue, subjectType: "recipe_line", candidateId: "cand-1" })
+        .success,
+    ).toBe(false);
+    expect(
+      ReviewIssue.safeParse({ ...baseIssue, subjectType: "recipe_line", linePosition: 0 }).success,
+    ).toBe(false);
+  });
+
+  it("krever ingredientId for ingredient", () => {
+    expect(
+      ReviewIssue.safeParse({ ...baseIssue, subjectType: "ingredient" }).success,
+    ).toBe(false);
+  });
+
+  it("krever evidenceId for evidence", () => {
+    expect(ReviewIssue.safeParse({ ...baseIssue, subjectType: "evidence" }).success).toBe(false);
+    expect(
+      ReviewIssue.safeParse({ ...baseIssue, subjectType: "evidence", evidenceId: "ev-1" }).success,
+    ).toBe(true);
+  });
+
+  it("krever equipmentName + candidateId for equipment", () => {
+    expect(
+      ReviewIssue.safeParse({
+        ...baseIssue,
+        kind: "unused_equipment",
+        subjectType: "equipment",
+        candidateId: "cand-1",
+      }).success,
+    ).toBe(false);
+    expect(
+      ReviewIssue.safeParse({
+        ...baseIssue,
+        kind: "unused_equipment",
+        subjectType: "equipment",
+        candidateId: "cand-1",
+        equipmentName: "Liten bolle",
+      }).success,
+    ).toBe(true);
+  });
+});
+
+describe("deriveReviewIssueId", () => {
+  it("er deterministisk for samme mål", () => {
+    const a = deriveReviewIssueId({
+      kind: "ill_defined_quantity",
+      candidateId: "cand-1",
+      linePosition: 2,
+    });
+    const b = deriveReviewIssueId({
+      kind: "ill_defined_quantity",
+      candidateId: "cand-1",
+      linePosition: 2,
+    });
+    expect(a).toBe(b);
+    expect(a).toBe("issue-cand-1-ill_defined_quantity-line2");
+  });
+
+  it("skiller ulike linjer og kinds", () => {
+    const line2 = deriveReviewIssueId({ kind: "optional_ingredient", candidateId: "c", linePosition: 2 });
+    const line3 = deriveReviewIssueId({ kind: "optional_ingredient", candidateId: "c", linePosition: 3 });
+    const other = deriveReviewIssueId({ kind: "quantity_in_note", candidateId: "c", linePosition: 2 });
+    expect(new Set([line2, line3, other]).size).toBe(3);
+  });
+
+  it("folder diakritikk og spesialtegn i utstyrsnavn til en trygg nøkkel", () => {
+    expect(
+      deriveReviewIssueId({ kind: "unused_equipment", candidateId: "c", equipmentName: "Stor bolle (glass)" }),
+    ).toBe("issue-c-unused_equipment-stor-bolle-glass");
+  });
+});
+
+describe("ReviewResolution", () => {
+  const base = { id: "res-1", issueId: "issue-1", createdAt: TS, updatedAt: TS };
+
+  it("krever structuredPayload ved choose_match", () => {
+    expect(ReviewResolution.safeParse({ ...base, action: "choose_match" }).success).toBe(false);
+    expect(
+      ReviewResolution.safeParse({
+        ...base,
+        action: "choose_match",
+        structuredPayload: { matchedIngredientId: "ing-mvt-lok" },
+      }).success,
+    ).toBe(true);
+  });
+
+  it("krever freeText ved enter_data og incorporate_subrecipe", () => {
+    expect(ReviewResolution.safeParse({ ...base, action: "enter_data" }).success).toBe(false);
+    expect(
+      ReviewResolution.safeParse({ ...base, action: "incorporate_subrecipe", freeText: "Pico de gallo: ..." })
+        .success,
+    ).toBe(true);
+  });
+
+  it("godtar dismiss/remove/requeue uten ekstra input", () => {
+    expect(ReviewResolution.safeParse({ ...base, action: "dismiss" }).success).toBe(true);
+    expect(ReviewResolution.safeParse({ ...base, action: "remove" }).success).toBe(true);
+    expect(ReviewResolution.safeParse({ ...base, action: "requeue" }).success).toBe(true);
+  });
+});
+
+describe("review-kø-hjelpere", () => {
+  const issues = [
+    ReviewIssue.parse({ ...baseIssue, id: "issue-a", subjectType: "ingredient", ingredientId: "ing-1" }),
+    ReviewIssue.parse({
+      ...baseIssue,
+      id: "issue-b",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      linePosition: 0,
+    }),
+    ReviewIssue.parse({
+      ...baseIssue,
+      id: "issue-c",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      linePosition: 1,
+      status: "dismissed",
+    }),
+  ];
+
+  it("openReviewIssues filtrerer bort ikke-åpne", () => {
+    expect(openReviewIssues(issues).map((i) => i.id)).toEqual(["issue-a", "issue-b"]);
+  });
+
+  it("reviewIssuesForCandidate filtrerer på kandidat", () => {
+    expect(reviewIssuesForCandidate(issues, "cand-1").map((i) => i.id)).toEqual(["issue-b", "issue-c"]);
+  });
+
+  it("pendingReviewIssues er åpne issues uten en resolution", () => {
+    const resolutions = [
+      ReviewResolution.parse({
+        id: "res-1",
+        issueId: "issue-a",
+        action: "dismiss",
+        createdAt: TS,
+        updatedAt: TS,
+      }),
+    ];
+    expect(pendingReviewIssues(issues, resolutions).map((i) => i.id)).toEqual(["issue-b"]);
+  });
+});

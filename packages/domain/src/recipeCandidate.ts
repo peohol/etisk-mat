@@ -35,8 +35,10 @@ export type RecipeCandidateStatus = z.infer<typeof RecipeCandidateStatus>;
 /**
  * Tillatte statusoverganger (ADR 0052):
  * den lineære løypa + forkastningsgrenene (forfilter, semantisk dedup, etikk-gate, review),
- * needs_review-utfallet fra review, manuell retur needs_review → reviewed, og
- * oppdateringsagentens re-inntak published → evidence_gathered (nye kilder/formelversjoner).
+ * needs_review-utfallet fra review, manuell retur needs_review → reviewed, requeue-re-inntak
+ * needs_review → evidence_gathered (admin korrigerte issuene og ba om ny kjøring, ADR 0102/0103 –
+ * speiler oppdateringsagenten), og oppdateringsagentens re-inntak published → evidence_gathered
+ * (nye kilder/formelversjoner).
  *
  * Levedyktighets-gaten (ADR 0093, reviderer ADR 0089): canonicalized kan også gå til
  * blocked_on_ingredients (holdt tilbake – retten er for tynn til å gi noen skår). En tilbakeholdt
@@ -61,7 +63,7 @@ export const RECIPE_CANDIDATE_TRANSITIONS: Readonly<
   equipped: ["reviewed"],
   reviewed: ["published", "needs_review", "rejected"],
   published: ["evidence_gathered"],
-  needs_review: ["reviewed", "rejected"],
+  needs_review: ["reviewed", "rejected", "evidence_gathered"],
   rejected: [],
 };
 

@@ -16,6 +16,24 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 
 ## Fra kritisk gjennomgang
 
+- [x] **`RecipeStep[]` som autoritativ steg-representasjon (ADR 0104):** koblet de allerede
+      agent-genererte strukturerte stegene (ADR 0026/0064) til selve oppskriften, så de blir den
+      autoritative steg-visningen i stedet for å forkastes etter utstyrsutledning. (1) Domene: valgfritt
+      `Recipe.structuredSteps` (additivt/bakoverkompatibelt). (2) Pipeline: `runEquipStep` lagrer stegene
+      på oppskriften; `sync-published-recipes` joiner inn de allerede-lagrede stegene fra
+      `data/pipeline/steps/` via `candidateId` for eldre oppskrifter (alle 15 publiserte fikk dem). (3)
+      Visning: `RecipeDetail` grupperer steg i Forberedelser/Tilbereding/Servering etter `kind` (problem
+      3) og viser «Utstyr: …» per steg (problem 2); felles `resolveGuidedSteps(recipe) = structuredSteps
+      ?? buildGuidedSteps`. (4) Matlagingsmodus bruker samme autoritative steg. Løser de observerte
+      problemene «beholdere ikke forklart» og «forberedelse/tilbereding ustrukturert» ved roten. Live
+      verifisert (pannekaker viser utstyr per steg). GJENSTÅR: agent-generering av steg krever
+      modell-tilkobling; per-steg-timere/sensoriske signaler i visningen.
+- [x] **Review-deteksjon: ubrukt ingrediens (`unused_ingredient`, ADR 0102/0104):** søsteren til
+      `unused_equipment`. En ingredienslinje som aldri refereres av et HANDLINGSsteg i `structuredSteps`
+      («finn fram»-stegene lister alt og teller ikke) flagges som `warning` for admin. Pynt hoppes over;
+      tom/ukjent `structuredSteps` gir ingen funn. Mange data-avhengige issue-kinds er fortsatt definert
+      men ikke produsert (`missing_nutrition`/`-environment`/`-welfare`/`-price`, `composite_ingredient`,
+      `prep_cook_inconsistency`, m.fl.) – neste naturlige deteksjons-utvidelser.
 - [x] **«Min handleliste» – planlagte retter + utledet handleliste (ADR 0086):** innlogget bruker kan
       trykke «Legg til i handleliste» på oppskriftskortene i «Hva kan jeg lage?» (under «x % dekket»).
       Retten havner under «Planlagte retter» på konto-siden, og ingrediensene brukeren manglet samles
@@ -315,6 +333,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       første live henting; (c) ingrediens→produkt-mapping i skala + committet prisliste; (d) vis «≈ X
       kr per porsjon» på oppskriftssidene med Kassalapp-attribusjon; (e) ev. SSB-indeks for å holde
       cachede priser ferske. Kommersiell lansering krever betalt Kassalapp-tilgang + ny allowedUse-vurdering.
+  - [x] **Kassalapp LIVE + kuratert mapping (ADR 0078-oppfølging):** repo-eier la `kassal.app` i
+        egress-allowlist + satte `KASSALAPP_API_TOKEN`; innhentingen er kjørt LIVE. Kuratert ingrediens→
+        produkt-mapping (`ingredientMap.ts`) for 29 ingredienser + committet snapshot
+        (`fixtures/kassalapp-price-selection.json`); oppskriftssidene viser «≈ X kr per porsjon», ingrediens-
+        sidene kr/kg + «typisk X–Y» med Kassalapp-attribusjon. Punktene (a)–(d) er dermed dekket. **Lærdom:**
+        tekstsøk rangerer pakkede varer øverst, så LØSE råvarer (frukt/grønt) MÅ EAN-/PLU-pinnes – et naivt
+        «banan»-søk ga en smoothie (~4× for høyt); pinnet PLU-banan gir ~30 kr/kg. GJENSTÅR: (e) SSB-indeks
+        for ferskhet + kvartalsvis re-kjøring av batch-runneren.
 - [x] **Fagagent-/bevisinnsamlingssteget (ADR 0052 steg 9 / ADR 0057):** `canonicalized →
       evidence_gathered`. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
       beleggingen er DETERMINISTISK (ingen KI – sterkere garanti, ADR 0052 steg 10):

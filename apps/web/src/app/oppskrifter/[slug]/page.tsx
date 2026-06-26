@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { deriveLabels, publishedRecipeViewBySlug } from "@/lib/recipe-data";
+import { deriveLabels, publishedRecipeViewBySlug, publishedRecipes } from "@/lib/recipe-data";
+import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { getFavoriteButtonState } from "@/lib/favorites/favorites";
 import { getLiveRecipeRatings } from "@/lib/ratings/live-ratings";
@@ -34,6 +35,11 @@ export default async function RecipeDetailPage({
   // Skjulte/slettede oppskrifter (admin-overlegg, ADR 0085) er ikke offentlig tilgjengelige.
   if (!isRecipeSlugVisible(slug, await loadRecipeVisibility())) notFound();
 
+  // Strukturerte steg (ADR 0026/0104): autoritative lagrede steg når de finnes, ellers deterministisk
+  // utledet – så visningen kan gruppere Forberedelser/Tilbereding og vise utstyr per steg.
+  const rawRecipe = (await publishedRecipes()).find((candidate) => candidate.slug === slug);
+  const guidedSteps = rawRecipe ? resolveGuidedSteps(rawRecipe) : undefined;
+
   // Ekte brukervurderinger fra databasen. Null (Supabase ikke konfigurert) → eksempelvisningen.
   const liveRatings = await getLiveRecipeRatings(recipe.id);
   // Favorittknapp kun for innlogget bruker (null ellers).
@@ -58,6 +64,7 @@ export default async function RecipeDetailPage({
       chips={deriveLabels(view)}
       userRatings={liveRatings ? { slug: recipe.slug, ...liveRatings } : null}
       favorite={favorite ? { active: favorite.active } : null}
+      guidedSteps={guidedSteps}
     />
   );
 }

@@ -3,7 +3,7 @@
 import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import type { ScoreDimension } from "@etisk-mat/domain";
+import type { RecipeStep, ScoreDimension, StepKind } from "@etisk-mat/domain";
 import {
   DEFAULT_REFERENCE_CATEGORY,
   formatReferencePercent,
@@ -101,6 +101,77 @@ function StepList({ steps }: { steps: string[] }) {
   );
 }
 
+/** Formaterer et stegs timer-varighet til kort, omtrentlig norsk tekst («35 min», «1 t 30 min»). */
+function formatStepDuration(seconds: number): string {
+  if (seconds < 60) return `${seconds} sek`;
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return remainder === 0 ? `${hours} t` : `${hours} t ${remainder} min`;
+}
+
+/** Fasene strukturerte steg grupperes i (mise en place-stegene utelates – egne seksjoner dekker dem). */
+const STEP_PHASES: { title: string; kinds: StepKind[] }[] = [
+  { title: "Forberedelser", kinds: ["preheat", "prep", "measure"] },
+  { title: "Tilbereding", kinds: ["combine", "cook", "bake", "wait", "rest", "note"] },
+  { title: "Servering", kinds: ["serve"] },
+];
+
+/**
+ * Strukturert steg-visning (ADR 0026/0104): grupperer stegene i Forberedelser/Tilbereding/Servering
+ * etter `kind`, og viser hvilket UTSTYR hvert steg bruker (problem 2 & 3). «Finn fram»-stegene
+ * (gather_ingredients/gather_equipment) utelates – de dekkes av Ingredienser-/Utstyr-seksjonene.
+ */
+function StructuredStepList({ steps }: { steps: RecipeStep[] }) {
+  const ordered = [...steps].sort((a, b) => a.order - b.order);
+  return (
+    <>
+      {STEP_PHASES.map((phase) => {
+        const phaseSteps = ordered.filter((step) => phase.kinds.includes(step.kind));
+        if (phaseSteps.length === 0) return null;
+        return (
+          <Section key={phase.title} title={phase.title}>
+            <div>
+              {phaseSteps.map((step, index) => (
+                <div className="em-step" key={step.id}>
+                  <span className="em-step__n em-mono">{index + 1}</span>
+                  <span className="em-step__t">
+                    {step.text}
+                    {step.equipment.length > 0 ? (
+                      <span className="em-faint" style={{ display: "block", marginTop: 4, fontSize: 12 }}>
+                        Utstyr: {step.equipment.join(", ")}
+                      </span>
+                    ) : null}
+                    {step.timer ? (
+                      <span className="em-faint" style={{ display: "block", marginTop: 4, fontSize: 12 }}>
+                        Tid: ca. {formatStepDuration(step.timer.durationSeconds)}
+                      </span>
+                    ) : null}
+                    {step.sensoryCue ? (
+                      <span
+                        style={{
+                          display: "block",
+                          marginTop: 4,
+                          fontSize: 12.5,
+                          fontStyle: "italic",
+                          color: "var(--em-ink-2)",
+                        }}
+                      >
+                        Tegn på at det er klart: {step.sensoryCue}
+                      </span>
+                    ) : null}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </Section>
+        );
+      })}
+    </>
+  );
+}
+
 function Section({
   title,
   right,
@@ -137,6 +208,7 @@ export function RecipeDetail({
   chips,
   userRatings,
   favorite,
+  guidedSteps,
 }: {
   recipe: RecipeView;
   chips: RecipeCardChip[];
@@ -144,10 +216,19 @@ export function RecipeDetail({
   userRatings?: RecipeUserRatingsProps | null;
   /** Favorittknapp for innlogget bruker. Null/utelatt → knappen vises ikke. */
   favorite?: { active: boolean } | null;
+  /**
+   * Strukturerte steg (ADR 0026/0104): autoritativ steg-visning gruppert i Forberedelser/Tilbereding
+   * med utstyr per steg. Utelatt → fall tilbake til de tekstbaserte stegene.
+   */
+  guidedSteps?: RecipeStep[];
 }) {
   const [servings, setServings] = useState(recipe.servings);
   const [units, setUnits] = useState<Record<number, string>>({});
   const [why, setWhy] = useState<ExplanationSubject | null>(null);
+  // Strukturerte, handlingsrettede steg (uten «finn fram»-stegene som dekkes av egne seksjoner).
+  const structuredSteps = (guidedSteps ?? []).filter(
+    (step) => step.kind !== "gather_ingredients" && step.kind !== "gather_equipment",
+  );
   // Næringsvisning: per porsjon (standard) eller per 100 g av retten. Faneknapp-veksling (ADR 0102).
   const [nutritionMode, setNutritionMode] = useState<"perServing" | "per100g">("perServing");
   // Ønsket energi (kcal) per porsjon. `null` = ikke oppgitt (standard) → oppskriftens egen energi.
@@ -523,7 +604,9 @@ export function RecipeDetail({
             </Section>
           ) : null}
 
-          {recipe.preparationSteps.length > 0 || recipe.cookingSteps.length > 0 ? (
+          {structuredSteps.length > 0 ? (
+            <StructuredStepList steps={structuredSteps} />
+          ) : recipe.preparationSteps.length > 0 || recipe.cookingSteps.length > 0 ? (
             <>
               {recipe.preparationSteps.length > 0 ? (
                 <Section title="Forberedelser">

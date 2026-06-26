@@ -187,4 +187,16 @@ describe("buildGuidedSteps – fire seksjoner (utstyr + forberedelser + tilbered
     const built = buildGuidedSteps({ recipe: noEquipment, ingredientsById });
     expect(built.some((step) => step.kind === "gather_equipment")).toBe(false);
   });
+
+  it("lar steg uten gjenkjent nøkkelord arve seksjonens fase (ADR 0104: prep/cook, ikke «note»)", () => {
+    const neutral = Recipe.parse({
+      ...structuredRecipe,
+      preparationSteps: ["Klargjør arbeidsbenken."], // ingen detectKind-nøkkelord ⇒ ellers «note»
+      cookingSteps: ["Følg med underveis."], // ingen nøkkelord ⇒ skal arve «cook»
+    });
+    const built = buildGuidedSteps({ recipe: neutral, ingredientsById });
+    // Uten arvet fase ville begge blitt «note» og en fase-gruppert visning lagt dem i Tilbereding.
+    expect(built.find((step) => step.text === "Klargjør arbeidsbenken.")?.kind).toBe("prep");
+    expect(built.find((step) => step.text === "Følg med underveis.")?.kind).toBe("cook");
+  });
 });

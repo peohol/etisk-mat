@@ -80,23 +80,33 @@ export function buildGuidedSteps(input: BuildGuidedStepsInput): RecipeStep[] {
   }
 
   // 3+4) Instruksjoner: bruk strukturerte forberedelser + tilbereding når de finnes, ellers den
-  // flate `steps`-lista (bakoverkompatibelt). Forberedelser kommer alltid før tilbereding.
+  // flate `steps`-lista (bakoverkompatibelt). Forberedelser kommer alltid før tilbereding. Hver
+  // seksjon bærer en `fallbackKind`: når tekst-heuristikken ikke finner en spesifikk type («note»),
+  // arver steget seksjonens fase (forberedelse → `prep`, tilbereding → `cook`), slik at en
+  // fase-gruppert visning (ADR 0104) ikke feilplasserer et forberedelsessteg under Tilbereding.
   const hasStructuredInstructions =
     recipe.preparationSteps.length > 0 || recipe.cookingSteps.length > 0;
-  const instructionLines = hasStructuredInstructions
-    ? [...recipe.preparationSteps, ...recipe.cookingSteps]
-    : recipe.steps;
+  const instructionGroups: { lines: readonly string[]; fallbackKind: StepKind }[] =
+    hasStructuredInstructions
+      ? [
+          { lines: recipe.preparationSteps, fallbackKind: "prep" },
+          { lines: recipe.cookingSteps, fallbackKind: "cook" },
+        ]
+      : [{ lines: recipe.steps, fallbackKind: "note" }];
 
-  for (const text of instructionLines) {
-    const timer = detectTimer(text);
-    rawSteps.push({
-      id: `${recipe.id}-step-${order}`,
-      order,
-      kind: detectKind(text),
-      text,
-      ...(timer ? { timer } : {}),
-    });
-    order += 1;
+  for (const group of instructionGroups) {
+    for (const text of group.lines) {
+      const timer = detectTimer(text);
+      const detected = detectKind(text);
+      rawSteps.push({
+        id: `${recipe.id}-step-${order}`,
+        order,
+        kind: detected === "note" ? group.fallbackKind : detected,
+        text,
+        ...(timer ? { timer } : {}),
+      });
+      order += 1;
+    }
   }
 
   return rawSteps.map((step) => RecipeStep.parse(step));

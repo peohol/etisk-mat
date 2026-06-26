@@ -206,6 +206,68 @@ function HealthScoreSection({ score }: { score: Score }) {
   );
 }
 
+/**
+ * Forklarbar dimensjonsskår (miljø/dyrevelferd) fra kildebelagte bevis – speiler helse-seksjonen.
+ * Viser delskårer og kildemerkene skåren faktisk brukte (provenance, CLAUDE.md).
+ */
+function DimensionScoreSection({
+  title,
+  dimension,
+  score,
+  sources,
+  footerText,
+  missingText,
+}: {
+  title: string;
+  dimension: "environment" | "welfare";
+  score: Score | null;
+  sources: SourceLike[];
+  footerText: string;
+  /** Vises når skår mangler (ærlig «Ikke vurdert»-tilstand, ADR 0093/0094). */
+  missingText: string;
+}) {
+  const described = score ? score.explanation.factors.filter((factor) => factor.value != null) : [];
+  return (
+    <Section title={title}>
+      <ScoreRow dimension={dimension} score={score ?? undefined} />
+      {described.length > 0 ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {described.map((factor) => (
+            <div key={factor.label} className="em-factor em-factor--pos">
+              <span className="em-factor__sign">
+                <Icon name="check" size={11} />
+              </span>
+              <div style={{ fontSize: 13.5, fontWeight: 500, lineHeight: 1.5 }}>
+                {describeScoreFactor(dimension, factor, "ingredient")}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          flexWrap: "wrap",
+        }}
+      >
+        <span className="em-faint" style={{ fontSize: 12 }}>
+          {score ? footerText : missingText}
+        </span>
+        {score && sources.length > 0 ? (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {sources.map((source) => (
+              <SourceTag key={source.id} source={source} />
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </Section>
+  );
+}
+
 export default async function IngredientDetailPage({
   params,
 }: {
@@ -240,6 +302,13 @@ export default async function IngredientDetailPage({
   // Vises «% av anbefalt daglig inntak» i det hele tatt? (Styrer undertittel + Helsedir-kilden.)
   const showsNutritionPercent = hasReferencePercent(evidence);
   const healthScore = corpus ? corpus.healthScore : live.status === "ok" ? live.detail.healthScore : null;
+  // Miljø/velferd finnes kun for katalog-ingredienser (kildebelagte datasett, ADR 0102/Fase D).
+  const environmentScore = corpus ? corpus.environmentScore : null;
+  const environmentSources = corpus ? corpus.environmentSources : [];
+  const welfareScore = corpus ? corpus.welfareScore : null;
+  const welfareSources = corpus ? corpus.welfareSources : [];
+  // Velferd vises bare når den er RELEVANT (animalsk); plante-ingredienser får ingen velferds-boks.
+  const welfareApplicable = corpus ? corpus.welfareApplicable : false;
   const conversions = conversionsFor(ingredient);
   // Kildestatus for masse-faktatall (tetthet/standardvekt) til «Volum og vekt»-kortet.
   const massFactProvenance = massFactProvenanceFor(ingredient);
@@ -320,6 +389,30 @@ export default async function IngredientDetailPage({
           </Section>
 
           {healthScore ? <HealthScoreSection score={healthScore} /> : null}
+
+          {/* Miljø er alltid relevant: vis skår der vi har bevis, ellers ærlig «Ikke vurdert». */}
+          {corpus ? (
+            <DimensionScoreSection
+              title="Miljøskår (beregnet)"
+              dimension="environment"
+              score={environmentScore}
+              sources={environmentSources}
+              footerText="Klimagass, arealbruk og biodiversitet fra livsløpsdata"
+              missingText="Vi mangler gode nok miljødata for denne ingrediensen ennå. Vi jobber med saken."
+            />
+          ) : null}
+
+          {/* Velferd kun for animalske ingredienser (relevant); plante → ingen boks. */}
+          {welfareApplicable ? (
+            <DimensionScoreSection
+              title="Dyrevelferdsskår (beregnet)"
+              dimension="welfare"
+              score={welfareScore}
+              sources={welfareSources}
+              footerText="Vurdert etter Welfare Quality-prinsippene"
+              missingText="Vi mangler gode nok dyrevelferdsdata for denne ingrediensen ennå. Vi jobber med saken."
+            />
+          ) : null}
 
           {usedIn.length > 0 ? (
             <Section title="Brukes i">

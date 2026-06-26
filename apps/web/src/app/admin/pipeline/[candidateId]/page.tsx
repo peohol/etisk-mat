@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { pendingReviewIssues, reviewIssueGateLabel, type ReviewIssue, type ReviewResolution } from "@etisk-mat/domain";
 import { loadRecipeReviewDetail } from "@/data/recipe-review";
+import { loadReviewIssuesForCandidate } from "@/data/review-issue";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
-import { decideRecipe, undoRecipeDecision } from "../actions";
+import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
+import { decideRecipe, resolveIssue, undoIssueResolution, undoRecipeDecision } from "../actions";
 
 export const metadata: Metadata = {
   title: "Vurder oppskrift (admin) – Etisk mat",
@@ -37,6 +40,26 @@ const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
     tone: "bg-red-50 text-red-800 border-red-200",
     text: "Klarte ikke å lagre beslutningen. Prøv igjen.",
   },
+  issue_ok: {
+    tone: "bg-green-50 text-green-800 border-green-200",
+    text: "Beslutningen for problemet er lagret.",
+  },
+  issue_undone: {
+    tone: "bg-gray-50 text-gray-700 border-gray-200",
+    text: "Beslutningen for problemet er angret – problemet er åpent igjen.",
+  },
+  issue_error: {
+    tone: "bg-red-50 text-red-800 border-red-200",
+    text: "Klarte ikke å lagre beslutningen for problemet. Sjekk feltene og prøv igjen.",
+  },
+};
+
+/** Visningsenheter admin kan velge ved «sett mengde» (CLAUDE.md: tillatte enheter). */
+const DISPLAY_UNITS = ["g", "ml", "ts", "ss", "stk"] as const;
+
+const ISSUE_SEVERITY_TONE: Record<string, string> = {
+  blocker: "bg-red-100 text-red-800",
+  warning: "bg-amber-100 text-amber-800",
 };
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -56,6 +79,136 @@ function formatPercent(value: number): string {
   return `${Math.round(value * 100)} %`;
 }
 
+const RESOLUTION_ACTION_LABEL: Record<string, string> = {
+  set_quantity: "Mengde satt",
+  remove: "Linje fjernet",
+  dismiss: "Avvist",
+  requeue: "Sendt til ny kjøring",
+  choose_match: "Match valgt",
+  enter_data: "Data lagt inn",
+  borrow_data: "Data lånt",
+  incorporate_subrecipe: "Underoppskrift flettet",
+  edit_steps: "Steg rettet",
+};
+
+/** Skjema for å avgi en beslutning om ett åpent review-problem. */
+function ReviewIssueForm({ candidateId, issue }: { candidateId: string; issue: ReviewIssue }) {
+  return (
+    <form action={resolveIssue} className="rounded-lg border border-gray-200 p-4">
+      <input type="hidden" name="candidateId" value={candidateId} />
+      <input type="hidden" name="issueId" value={issue.id} />
+      <div className="flex flex-wrap items-center gap-2">
+        <span
+          className={`rounded px-2 py-0.5 text-xs font-medium ${ISSUE_SEVERITY_TONE[issue.severity] ?? "bg-gray-100 text-gray-700"}`}
+        >
+          {issue.severity === "blocker" ? "Blocker" : "Advarsel"}
+        </span>
+        <span className="text-sm font-medium text-gray-900">{reviewIssueGateLabel(issue)}</span>
+      </div>
+      <p className="mt-2 text-sm text-gray-700">{issue.explanation}</p>
+      {issue.agentSuggestion ? (
+        <p className="mt-1 text-xs text-gray-500">Forslag: {issue.agentSuggestion}</p>
+      ) : null}
+
+      <label className="mt-3 block text-sm font-medium text-gray-900">Handling</label>
+      <select
+        name="action"
+        defaultValue="set_quantity"
+        className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
+      >
+        <option value="set_quantity">Sett mengde</option>
+        <option value="remove">Fjern linjen</option>
+        <option value="dismiss">Avvis (ingen endring)</option>
+        <option value="requeue">Kjør gjennom pipelinen på nytt</option>
+      </select>
+
+      <fieldset className="mt-3 rounded border border-gray-200 p-3">
+        <legend className="px-1 text-xs text-gray-500">Kun for «Sett mengde»</legend>
+        <div className="flex flex-wrap gap-2">
+          <input
+            type="number"
+            name="displayQuantity"
+            step="any"
+            min="0"
+            placeholder="Mengde"
+            className="w-28 rounded border border-gray-300 px-2 py-1 text-sm"
+          />
+          <select
+            name="displayUnit"
+            defaultValue="g"
+            className="rounded border border-gray-300 px-2 py-1 text-sm"
+          >
+            {DISPLAY_UNITS.map((unit) => (
+              <option key={unit} value={unit}>
+                {unit}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            name="note"
+            placeholder="Notat (valgfritt, f.eks. «finhakket»)"
+            className="min-w-[12rem] flex-1 rounded border border-gray-300 px-2 py-1 text-sm"
+          />
+        </div>
+        <p className="mt-1 text-xs text-gray-500">
+          For stk: oppgi mengde i stk – kanonisk vekt hentes fra ingrediensen.
+        </p>
+      </fieldset>
+
+      <label htmlFor={`notes-${issue.id}`} className="mt-3 block text-sm font-medium text-gray-900">
+        Notat til beslutningen (valgfritt)
+      </label>
+      <textarea
+        id={`notes-${issue.id}`}
+        name="notes"
+        rows={2}
+        className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
+        placeholder="Begrunnelse …"
+      />
+
+      <div className="mt-3">
+        <button
+          type="submit"
+          className="rounded bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700"
+        >
+          Lagre beslutning
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** Kompakt visning av et allerede avgjort problem, med angre-knapp. */
+function ResolvedIssueRow({
+  candidateId,
+  issue,
+  resolution,
+}: {
+  candidateId: string;
+  issue: ReviewIssue;
+  resolution: ReviewResolution;
+}) {
+  return (
+    <div className="rounded-lg border border-gray-200 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm text-gray-900">{reviewIssueGateLabel(issue)}</span>
+        <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
+          {RESOLUTION_ACTION_LABEL[resolution.action] ?? resolution.action}
+        </span>
+      </div>
+      {resolution.notes ? <p className="mt-1 text-xs text-gray-600">{resolution.notes}</p> : null}
+      <form action={undoIssueResolution} className="mt-2">
+        <input type="hidden" name="candidateId" value={candidateId} />
+        <input type="hidden" name="issueId" value={issue.id} />
+        <button type="submit" className="text-xs text-gray-500 hover:text-gray-800 hover:underline">
+          Angre
+        </button>
+      </form>
+    </div>
+  );
+}
+
 export default async function AdminRecipeReviewPage({
   params,
   searchParams,
@@ -72,6 +225,18 @@ export default async function AdminRecipeReviewPage({
   const decision = repo ? await repo.findByCandidate(candidateId).catch(() => null) : null;
   const banner = status ? STATUS_BANNER[status] : undefined;
   const title = detail.recipe?.title ?? detail.candidate.sourceTitle ?? candidateId;
+
+  // Review-issues (ADR 0102/0103): fil-artefaktene + admins resolusjoner (Supabase). Åpne = uten
+  // beslutning ennå; avgjorte vises kompakt med angre-mulighet.
+  const issues = loadReviewIssuesForCandidate(candidateId);
+  const issueIds = new Set(issues.map((issue) => issue.id));
+  const resolutions =
+    issues.length > 0
+      ? (await loadReviewResolutions()).filter((resolution) => issueIds.has(resolution.issueId))
+      : [];
+  const resolutionByIssue = new Map(resolutions.map((resolution) => [resolution.issueId, resolution]));
+  const openIssues = pendingReviewIssues(issues, resolutions);
+  const decidedIssues = issues.filter((issue) => resolutionByIssue.has(issue.id));
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
@@ -198,6 +363,43 @@ export default async function AdminRecipeReviewPage({
           </p>
         </Section>
       )}
+
+      {/* Review-problemer som krever korrigering (ADR 0102/0103). */}
+      {issues.length > 0 ? (
+        <Section title={`Problemer som krever vurdering (${openIssues.length} åpne)`}>
+          {openIssues.length === 0 ? (
+            <p className="text-sm text-gray-600">Alle registrerte problemer er avgjort.</p>
+          ) : (
+            <div className="space-y-4">
+              {openIssues.map((issue) => (
+                <ReviewIssueForm key={issue.id} candidateId={candidateId} issue={issue} />
+              ))}
+            </div>
+          )}
+          {decidedIssues.length > 0 ? (
+            <>
+              <p className="mt-5 text-sm font-medium text-gray-900">Avgjorte problemer</p>
+              <div className="mt-2 space-y-2">
+                {decidedIssues.map((issue) => {
+                  const resolution = resolutionByIssue.get(issue.id);
+                  return resolution ? (
+                    <ResolvedIssueRow
+                      key={issue.id}
+                      candidateId={candidateId}
+                      issue={issue}
+                      resolution={resolution}
+                    />
+                  ) : null;
+                })}
+              </div>
+            </>
+          ) : null}
+          <p className="mt-4 text-xs text-gray-500">
+            Beslutningene lagres i Supabase. Kjør «pnpm pipeline apply-review-issues» for å effektuere
+            dem på oppskriften (rett mengde / fjern linje), så «apply-recipe-reviews» for publisering.
+          </p>
+        </Section>
+      ) : null}
 
       {/* Beslutning. */}
       <Section title="Din vurdering">

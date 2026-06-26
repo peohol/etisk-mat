@@ -40,13 +40,33 @@ for (const raw of readJsonDir(path.join(pipelineDir, "candidates"))) {
   }
 }
 
+// Strukturerte steg (ADR 0104): de pipeline-genererte stegene lagres per kandidat i steps/. Koble dem
+// på oppskriften via `candidateId` slik at visningen + matlagingsmodus kan vise faser + utstyr per steg.
+// Nyere oppskrifter bærer `structuredSteps` direkte på drafta (equip-steget); for eldre joiner vi her.
+const stepsByCandidateId = new Map();
+for (const raw of readJsonDir(path.join(pipelineDir, "steps"))) {
+  const candidateId = raw && typeof raw === "object" ? raw.candidateId : undefined;
+  const steps = raw && typeof raw === "object" && raw.result ? raw.result.steps : undefined;
+  if (typeof candidateId === "string" && Array.isArray(steps)) {
+    stepsByCandidateId.set(candidateId, steps);
+  }
+}
+
 const recipes = [];
 const reviewable = [];
 for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
   const recipe = raw && typeof raw === "object" ? raw.recipe : undefined;
   if (!recipe) continue;
-  if (recipe.status === "published") recipes.push(recipe);
   const candidateId = raw && typeof raw === "object" ? raw.candidateId : undefined;
+  // Join inn strukturerte steg når drafta ikke alt har dem (eldre oppskrifter).
+  if (
+    recipe.structuredSteps === undefined &&
+    typeof candidateId === "string" &&
+    stepsByCandidateId.has(candidateId)
+  ) {
+    recipe.structuredSteps = stepsByCandidateId.get(candidateId);
+  }
+  if (recipe.status === "published") recipes.push(recipe);
   if (typeof candidateId === "string" && needsReviewCandidateIds.has(candidateId)) {
     reviewable.push({ candidateId, recipe });
   }

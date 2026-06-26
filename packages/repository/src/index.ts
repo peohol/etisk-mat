@@ -184,6 +184,19 @@ export type {
   RecipeReviewDecisionRowStore,
 } from "./supabase/recipeReviewDecisionRow";
 
+// Supabase-backet repository for den generaliserte review-modellen (ADR 0102). Server-side.
+// `ReviewIssue` lever som fil-artefakt; admins `ReviewResolution` lagres her.
+export { SupabaseReviewResolutionRepository } from "./supabase/reviewResolutionRepository";
+export { createSupabaseReviewResolutionStore } from "./supabase/reviewResolutionStore";
+export {
+  toReviewResolutionRow,
+  fromReviewResolutionRow,
+} from "./supabase/reviewResolutionRow";
+export type {
+  ReviewResolutionRow,
+  ReviewResolutionRowStore,
+} from "./supabase/reviewResolutionRow";
+
 // Innlogget brukerlag: favoritter + preferanser (ADR 0046). Server-side; ingen klientbruk.
 export { SupabaseFavoriteRepository } from "./supabase/favoriteRepository";
 export { createSupabaseFavoriteStore } from "./supabase/favoriteStore";

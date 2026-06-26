@@ -1,0 +1,245 @@
+import {
+  CanonicalUnit,
+  DisplayUnit,
+  Recipe,
+  RecipeIngredient,
+  displayToCanonical,
+  hasDeterministicConversion,
+  type ReviewIssue,
+  type ReviewIssueKind,
+  type ReviewResolution,
+  type ReviewResolutionAction,
+} from "@etisk-mat/domain";
+
+/**
+ * Ren, deterministisk effektuering av admins review-beslutninger (ADR 0102/0103, Fase 3).
+ *
+ * «Filer som innboks, Supabase som fasit»: pipelinen skriver `ReviewIssue`-er som fil-artefakter, admin
+ * skriver `ReviewResolution`-er til Supabase, og DETTE laget regner ut hva beslutningene gjør med
+ * oppskriften – uten I/O. Et tynt apply-CLI leser filer + Supabase, kaller denne planleggeren, skriver
+ * den korrigerte oppskriften tilbake, markerer issuene resolved/dismissed og kjører gaten på nytt.
+ *
+ * Idempotent og trygt: hver beslutning valideres mot domeneskjemaet før den anvendes; en ugyldig
+ * beslutning hoppes over med en grunn (korrumperer aldri oppskriften), og en beslutning på et issue som
+ * ikke er åpent ignoreres. Foreløpig effektueres de handlingene som lukker loopen for de formbaserte
+ * issuene (`set_quantity`, `remove`, `dismiss`, `requeue`); øvrige handlinger rapporteres som «ikke
+ * effektuert ennå» til de respektive issue-typene kobles på.
+ */
+
+export interface ReviewResolutionOutcome {
+  issueId: string;
+  action: ReviewResolutionAction;
+  /** Ble beslutningen anvendt? */
+  applied: boolean;
+  /** Hvorfor den ble hoppet over (kun når `applied` er false). */
+  reason?: string;
+}
+
+export interface ReviewResolutionPlan {
+  /** Oppskriften etter at beslutningene er anvendt (uendret referanse hvis ingen endring traff den). */
+  recipe: Recipe;
+  /** Issues som skal markeres `resolved`. */
+  resolvedIssueIds: string[];
+  /** Issues som skal markeres `dismissed`. */
+  dismissedIssueIds: string[];
+  /** Ba minst én beslutning om at kandidaten skal kjøres gjennom pipelinen på nytt? */
+  requeue: boolean;
+  /** Per-beslutning-utfall (rekkefølge som inn). */
+  outcomes: ReviewResolutionOutcome[];
+}
+
+function numberFrom(payload: Record<string, unknown> | undefined, key: string): number | undefined {
+  const value = payload?.[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+/** Bygger den korrigerte ingredienslinjen for `set_quantity` (eller en grunn til at den ikke går). */
+function buildQuantityLine(
+  existing: RecipeIngredient,
+  payload: Record<string, unknown> | undefined,
+  kind: ReviewIssueKind,
+): { line: RecipeIngredient } | { reason: string } {
+  const displayQuantity = numberFrom(payload, "displayQuantity");
+  const unit = DisplayUnit.safeParse(payload?.["displayUnit"]);
+  if (displayQuantity === undefined || displayQuantity <= 0 || !unit.success) {
+    return { reason: "set_quantity krever gyldig displayQuantity (> 0) og displayUnit i structuredPayload." };
+  }
+  const displayUnit = unit.data;
+
+  const next: Record<string, unknown> = { ...existing };
+  delete next.unspecifiedQuantity;
+  next.optional = false;
+  next.displayQuantity = displayQuantity;
+  next.displayUnit = displayUnit;
+  if (displayUnit !== "stk") delete next.countedUnit; // countedUnit gir bare mening for stk (ADR 0006)
+
+  if (hasDeterministicConversion(displayUnit)) {
+    // g/ml/ts/ss: kanonisk mengde er deterministisk og PÅKREVD – regn den ut, ikke stol på input.
+    const canonical = displayToCanonical(displayQuantity, displayUnit);
+    next.canonicalQuantity = canonical.quantity;
+    next.canonicalUnit = canonical.unit;
+  } else {
+    // stk: ingen deterministisk omregning – bruk eksplisitt kanonisk mengde fra admin hvis oppgitt.
+    const canonicalQuantity = numberFrom(payload, "canonicalQuantity");
+    const canonicalUnit = CanonicalUnit.safeParse(payload?.["canonicalUnit"]);
+    if (canonicalQuantity !== undefined && canonicalQuantity > 0 && canonicalUnit.success) {
+      next.canonicalQuantity = canonicalQuantity;
+      next.canonicalUnit = canonicalUnit.data;
+    } else {
+      delete next.canonicalQuantity;
+      delete next.canonicalUnit;
+    }
+  }
+
+  // Notat: en eksplisitt `note` i payloaden vinner (tom/blank fjerner det). Ellers fjernes notatet når
+  // problemet nettopp VAR mengde-i-notat (mengden er nå strukturert), og beholdes uendret for resten.
+  if (payload && "note" in payload) {
+    const note = payload.note;
+    if (typeof note === "string" && note.trim().length > 0) next.note = note.trim();
+    else delete next.note;
+  } else if (kind === "quantity_in_note") {
+    delete next.note;
+  }
+
+  const parsed = RecipeIngredient.safeParse(next);
+  if (!parsed.success) {
+    return { reason: `Den oppdaterte linjen er ugyldig: ${parsed.error.issues[0]?.message ?? "ukjent feil"}` };
+  }
+  return { line: parsed.data };
+}
+
+/** Effektuerer review-beslutninger på en oppskrift. Ren funksjon; `now` brukes som ny `updatedAt`. */
+export function planReviewResolutions(
+  recipe: Recipe,
+  issues: readonly ReviewIssue[],
+  resolutions: readonly ReviewResolution[],
+  now: string,
+): ReviewResolutionPlan {
+  const issueById = new Map(issues.map((issue) => [issue.id, issue]));
+  const nextIngredients = [...recipe.ingredients];
+  const removeIndices = new Set<number>();
+  const removedIssueIds = new Set<string>();
+  const outcomes: ReviewResolutionOutcome[] = [];
+  const resolvedIssueIds: string[] = [];
+  const dismissedIssueIds: string[] = [];
+  let requeue = false;
+  let recipeChanged = false;
+
+  const skip = (issueId: string, action: ReviewResolutionAction, reason: string) => {
+    outcomes.push({ issueId, action, applied: false, reason });
+  };
+  const requireLine = (issue: ReviewIssue): number | undefined =>
+    issue.subjectType === "recipe_line" && issue.linePosition !== undefined
+      ? issue.linePosition
+      : undefined;
+
+  for (const resolution of resolutions) {
+    const { issueId, action } = resolution;
+    const issue = issueById.get(issueId);
+    if (issue === undefined) {
+      skip(issueId, action, "Fant ikke issuet beslutningen gjelder.");
+      continue;
+    }
+    if (issue.status !== "open") {
+      skip(issueId, action, `Issuet er allerede ${issue.status}.`);
+      continue;
+    }
+
+    switch (action) {
+      case "dismiss": {
+        dismissedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
+      case "requeue": {
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
+      case "set_quantity": {
+        const linePosition = requireLine(issue);
+        const existing = linePosition !== undefined ? nextIngredients[linePosition] : undefined;
+        if (linePosition === undefined || existing === undefined) {
+          skip(issueId, action, "set_quantity krever et åpent recipe_line-issue med gyldig linje.");
+          break;
+        }
+        const built = buildQuantityLine(existing, resolution.structuredPayload, issue.kind);
+        if ("reason" in built) {
+          skip(issueId, action, built.reason);
+          break;
+        }
+        nextIngredients[linePosition] = built.line;
+        recipeChanged = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
+      case "remove": {
+        const linePosition = requireLine(issue);
+        if (linePosition === undefined || linePosition >= nextIngredients.length) {
+          skip(issueId, action, "remove krever et åpent recipe_line-issue med gyldig linje.");
+          break;
+        }
+        removeIndices.add(linePosition);
+        removedIssueIds.add(issueId);
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
+      default: {
+        skip(
+          issueId,
+          action,
+          `Handlingen '${action}' er ikke effektuert ennå (kobles på med sin issue-type).`,
+        );
+        break;
+      }
+    }
+  }
+
+  let finalIngredients = nextIngredients;
+  // Fjerning forskyver ingredienslinjenes POSISJONER, som `structuredSteps[].ingredientRefs` peker på
+  // (ADR 0104). Da blir de strukturerte stegene stale; vi dropper dem heller enn å re-mappe (visning/
+  // matlaging faller tilbake til deterministisk utledede steg, og pipelinen re-genererer dem
+  // autoritativt ved neste kjøring).
+  let stepsInvalidated = false;
+  if (removeIndices.size > 0) {
+    const remaining = nextIngredients.filter((_, index) => !removeIndices.has(index));
+    if (remaining.length < 1) {
+      // Kan ikke tømme oppskriften – angre alle fjern-beslutningene.
+      for (const outcome of outcomes) {
+        if (outcome.action === "remove" && outcome.applied) {
+          outcome.applied = false;
+          outcome.reason = "Kan ikke fjerne alle ingrediensene fra oppskriften.";
+        }
+      }
+      const index = (id: string) => resolvedIssueIds.indexOf(id);
+      for (const id of removedIssueIds) {
+        const at = index(id);
+        if (at !== -1) resolvedIssueIds.splice(at, 1);
+      }
+    } else {
+      finalIngredients = remaining;
+      recipeChanged = true;
+      stepsInvalidated = true;
+    }
+  }
+
+  const updatedRecipe = recipeChanged
+    ? Recipe.parse({
+        ...recipe,
+        ingredients: finalIngredients,
+        ...(stepsInvalidated ? { structuredSteps: undefined } : {}),
+        updatedAt: now,
+      })
+    : recipe;
+
+  return {
+    recipe: updatedRecipe,
+    resolvedIssueIds: [...new Set(resolvedIssueIds)],
+    dismissedIssueIds: [...new Set(dismissedIssueIds)],
+    requeue,
+    outcomes,
+  };
+}

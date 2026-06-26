@@ -12,7 +12,11 @@
  * live og committes som snapshot i `fixtures/kassalapp-price-selection.json`.
  *
  * Bevisst utelatt: `ing-vann` (vann er gratis) og `ing-mvt-miso` (miso-PASTE finnes i katalogen, men
- * uten prisdata i Kassalapp per innhenting – vi fabrikkerer ingen pris; dekningen blir ærlig lavere).
+ * uten prisdata i Kassalapp per innhenting). Vi fabrikkerer ingen pris.
+ *
+ * NB om løse råvarer (frukt/grønt): tekstsøk rangerer pakkede/merkede varer øverst, så LØSE varer (med
+ * PLU-/intern-EAN) kan være helt utenfor de første søketreffene. Pin derfor EAN-en eksplisitt – se
+ * `ing-mvt-banan` (PLU-bananer), der et naivt «banan»-søk bare gir smoothies/barnemat.
  */
 
 export interface KassalappIngredientMapping {
@@ -188,5 +192,59 @@ export const KASSALAPP_INGREDIENT_MAP: readonly KassalappIngredientMapping[] = [
     search: "tomatpuré",
     match: "tomatpure 140g",
     note: "Coop Tomatpure 140 g – standard tomatpuré.",
+  },
+  {
+    ingredientId: "ing-mvt-banan",
+    ean: "2000401100000",
+    search: "banan kg",
+    match: "bananer",
+    exclude: ["smoothie", "barnemat", "müsli", "grøt", "rosin", "sjalott", "tørket", "chips"],
+    note: "Løse bananer per kg (PLU-vare, ~30 kr/kg). EAN pinnes fordi tekstsøk «banan» rangerer smoothies/barnemat øverst og IKKE viser de løse bananene blant de første 50 treffene.",
+  },
+  {
+    ingredientId: "ing-mvt-avokado",
+    ean: "7035620041143",
+    search: "avokado",
+    match: "avokado",
+    exclude: ["økologisk", "olje", "pålegg", "squash", "terninger", "smoothie", "barnemat"],
+    note: "Avokado i skiver 300 g (Eldorado) – konvensjonell avokado med ren vekt. Kassalapp fører ingen ren løs/hel avokado per kg; dette er nærmeste råvarepris.",
+  },
+  {
+    ingredientId: "ing-mvt-jalape-o",
+    ean: "8410076460721",
+    search: "jalapenos",
+    match: "jalapenos",
+    exclude: ["skinke", "ost", "chips", "high five", "spicy"],
+    note: "Jalapeños på glass 250 g (Old El Paso) – Kassalapp fører ingen fersk jalapeño; glasset er nærmeste råvare.",
+  },
+  {
+    ingredientId: "ing-mvt-koriander",
+    ean: "7031540002134",
+    search: "koriander potte",
+    match: "koriander",
+    note: "Fersk koriander i potte (Gartner) – standard form for fersk koriander.",
+  },
+  {
+    ingredientId: "ing-mvt-natron",
+    ean: "5701073066225",
+    search: "natron",
+    match: "natron",
+    exclude: ["rengjøring"],
+    note: "Natron 100 g (Dr. Oetker) – standard bakenatron (matkvalitet, ikke rengjøringsnatron).",
+  },
+  {
+    ingredientId: "ing-mvt-persille",
+    ean: "7031540000475",
+    search: "persille potte",
+    match: "persille",
+    note: "Fersk kruspersille i potte (Gartner) – standard form for fersk persille.",
+  },
+  {
+    ingredientId: "ing-mvt-sitronsaft",
+    ean: "76106002",
+    search: "sitronsaft",
+    match: "sitronsaft",
+    exclude: ["realemon"],
+    note: "Sitronsaft 115 ml (Sicilia) – standard konsentrert sitronsaft med ren volumvekt.",
   },
 ];

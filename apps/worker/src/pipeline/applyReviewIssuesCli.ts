@@ -1,0 +1,219 @@
+import type { ReviewIssue, ReviewResolution } from "@etisk-mat/domain";
+import {
+  SupabaseReviewResolutionRepository,
+  createSupabaseServerClient,
+} from "@etisk-mat/repository";
+import { planReviewResolutions } from "./planReviewResolutions";
+import { advanceCandidate } from "./steps";
+import {
+  clearDownstreamResponses,
+  createFilePipelineStores,
+  ensurePipelineDirs,
+  listCandidates,
+  listImportedRecipes,
+  loadCandidate,
+  loadReviewIssues,
+  saveReviewIssues,
+  updateImportedRecipe,
+} from "./fileStores";
+
+/**
+ * CLI-laget som REALISERER admins review-RESOLUSJONER på fil-køen (ADR 0102/0103, Fase 3).
+ *
+ * «Supabase som fasit, filer som innboks»: pipelinen skrev `ReviewIssue`-er som fil-artefakter; admin
+ * avga `ReviewResolution`-er (Supabase, eller en lokal JSON-fil for det Supabase-frie håndtrykket, ADR
+ * 0097). Her hentes resolusjonene, kobles til sine issues per kandidat, og effektueres DETERMINISTISK
+ * via `planReviewResolutions`: den korrigerte oppskriften skrives tilbake, og issuene markeres
+ * `resolved`/`dismissed`.
+ *
+ * Idempotent: en resolusjon på et issue som ikke er åpent ignoreres av planleggeren, så re-kjøring er
+ * trygt. Resolusjonene SLETTES ikke (varig revisjonsspor). Publisering skjer fortsatt via
+ * `apply-recipe-reviews` (admin godkjenner den korrigerte retten); dette steget RETTER bare dataene.
+ */
+
+export interface ApplyReviewIssuesResult {
+  ok: boolean;
+  message: string;
+}
+
+/** Minimal port mot resolusjonene: bare liste (resolusjonene beholdes som revisjonsspor). */
+export interface ReviewResolutionsPort {
+  list(): Promise<ReviewResolution[]>;
+}
+
+export interface ApplyReviewIssuesOptions {
+  /** Vis planen uten å skrive. */
+  dryRun?: boolean;
+  /** Overstyrbar resolusjonskilde (lokal/test). Default: Supabase via service-role. */
+  resolutions?: ReviewResolutionsPort;
+  /** Klokke (test). Default: systemtid. */
+  now?: () => Date;
+  /** Id-generator (test) – brukes ved requeue-re-inntak (provenance). Default: systemets. */
+  createId?: () => string;
+}
+
+/** Statisk resolusjonskilde (lokal/test) – ingen Supabase. */
+export function staticResolutionsPort(
+  resolutions: readonly ReviewResolution[],
+): ReviewResolutionsPort {
+  return { list: async () => [...resolutions] };
+}
+
+/** Default-port: SupabaseReviewResolutionRepository (kobles til lat, kun ved bruk). */
+function supabaseResolutionsPort(): ReviewResolutionsPort {
+  let repo: SupabaseReviewResolutionRepository | undefined;
+  const get = (): SupabaseReviewResolutionRepository =>
+    (repo ??= SupabaseReviewResolutionRepository.fromSupabaseClient(createSupabaseServerClient()));
+  return { list: () => get().list() };
+}
+
+export async function handleApplyReviewIssues(
+  baseDir: string,
+  options: ApplyReviewIssuesOptions = {},
+): Promise<ApplyReviewIssuesResult> {
+  await ensurePipelineDirs(baseDir);
+
+  const port = options.resolutions ?? supabaseResolutionsPort();
+  let resolutions: ReviewResolution[];
+  try {
+    resolutions = await port.list();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      ok: false,
+      message:
+        `Kunne ikke hente review-resolusjoner fra Supabase: ${message}\n` +
+        `  Sett SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY (se .env.example), eller bruk ` +
+        `--resolutions-file <sti> for et lokalt håndtrykk.`,
+    };
+  }
+  if (resolutions.length === 0) {
+    return { ok: true, message: "Ingen review-resolusjoner å anvende." };
+  }
+
+  // Bygg issue→kandidat-indeks fra fil-issuene (resolusjoner peker på issueId, ikke kandidat).
+  const candidates = await listCandidates(baseDir);
+  const issuesByCandidate = new Map<string, ReviewIssue[]>();
+  const candidateByIssueId = new Map<string, string>();
+  for (const candidate of candidates) {
+    const issues = await loadReviewIssues(baseDir, candidate.id);
+    if (issues.length === 0) continue;
+    issuesByCandidate.set(candidate.id, issues);
+    for (const issue of issues) candidateByIssueId.set(issue.id, candidate.id);
+  }
+
+  const importedByCandidate = new Map(
+    (await listImportedRecipes(baseDir)).map((entry) => [entry.candidateId, entry]),
+  );
+
+  const resolutionsByCandidate = new Map<string, ReviewResolution[]>();
+  const orphanIssueIds: string[] = [];
+  for (const resolution of resolutions) {
+    const candidateId = candidateByIssueId.get(resolution.issueId);
+    if (candidateId === undefined) {
+      orphanIssueIds.push(resolution.issueId);
+      continue;
+    }
+    const list = resolutionsByCandidate.get(candidateId) ?? [];
+    list.push(resolution);
+    resolutionsByCandidate.set(candidateId, list);
+  }
+
+  const dryRun = options.dryRun ?? false;
+  const now = options.now ?? (() => new Date());
+  let appliedCount = 0;
+  let skippedCount = 0;
+  const requeueCandidates: string[] = [];
+  const lines: string[] = [dryRun ? "TØRRKJØRING – ingenting er endret:" : "Review-resolusjoner anvendt:"];
+
+  for (const [candidateId, candidateResolutions] of resolutionsByCandidate) {
+    const issues = issuesByCandidate.get(candidateId) ?? [];
+    const entry = importedByCandidate.get(candidateId);
+    if (entry === undefined) {
+      lines.push(`  - ${candidateId}: hoppet over (fant ikke oppskriftsutkastet).`);
+      skippedCount += candidateResolutions.length;
+      continue;
+    }
+
+    const plan = planReviewResolutions(entry.recipe, issues, candidateResolutions, now().toISOString());
+    const applied = plan.outcomes.filter((outcome) => outcome.applied).length;
+    const skipped = plan.outcomes.filter((outcome) => !outcome.applied);
+    appliedCount += applied;
+    skippedCount += skipped.length;
+    if (plan.requeue) requeueCandidates.push(candidateId);
+
+    const resolved = new Set(plan.resolvedIssueIds);
+    const dismissed = new Set(plan.dismissedIssueIds);
+    const updatedIssues: ReviewIssue[] = issues.map((issue) => {
+      if (resolved.has(issue.id)) return { ...issue, status: "resolved" };
+      if (dismissed.has(issue.id)) return { ...issue, status: "dismissed" };
+      return issue;
+    });
+    const remainingBlockers = updatedIssues.filter(
+      (issue) => issue.status === "open" && issue.severity === "blocker",
+    ).length;
+
+    const recipeUpdated = plan.recipe !== entry.recipe;
+    lines.push(
+      `  - ${candidateId}: ${applied} anvendt, ${skipped.length} hoppet over` +
+        `${recipeUpdated ? ", oppskrift oppdatert" : ""}, ${remainingBlockers} blocker(e) gjenstår.`,
+    );
+    for (const outcome of skipped) {
+      lines.push(`      ⚠ ${outcome.issueId} (${outcome.action}): ${outcome.reason ?? "ukjent grunn"}`);
+    }
+
+    if (!dryRun) {
+      if (recipeUpdated) await updateImportedRecipe(baseDir, plan.recipe);
+      if (resolved.size > 0 || dismissed.size > 0) {
+        await saveReviewIssues(baseDir, candidateId, updatedIssues);
+      }
+    }
+  }
+
+  if (orphanIssueIds.length > 0) {
+    const unique = [...new Set(orphanIssueIds)];
+    lines.push(`  Ukjente issues (ingen åpen kandidat): ${unique.length} (${unique.join(", ")}).`);
+  }
+  if (requeueCandidates.length > 0) {
+    if (dryRun) {
+      lines.push(
+        `  Ville re-inntatt (requeue): ${requeueCandidates.join(", ")} (needs_review → evidence_gathered).`,
+      );
+    } else {
+      // Requeue = admin korrigerte issuene og ber om ny kjøring. RE-INNTA den korrigerte kandidaten
+      // needs_review → evidence_gathered (speiler oppdateringsagenten, ADR 0068), og slett utdaterte
+      // KI-svar (forklaring/utstyr/skeptiker) så re-kjøringen krever friske svar mot det korrigerte
+      // grunnlaget. Deretter kjøres skåring → forklaring → utstyr → review på nytt.
+      const stores = createFilePipelineStores(baseDir, { now: options.now, createId: options.createId });
+      const reintaken: string[] = [];
+      const notReintaken: string[] = [];
+      for (const candidateId of requeueCandidates) {
+        const candidate = await loadCandidate(baseDir, candidateId);
+        if (candidate.status !== "needs_review") {
+          notReintaken.push(`${candidateId} (status ${candidate.status})`);
+          continue;
+        }
+        await advanceCandidate(candidate, "evidence_gathered", {}, stores);
+        await clearDownstreamResponses(baseDir, candidateId);
+        reintaken.push(candidateId);
+      }
+      if (reintaken.length > 0) {
+        lines.push(
+          `  Re-inntatt for ny kjøring (requeue): ${reintaken.join(", ")} (needs_review → evidence_gathered). ` +
+            "Neste: kjør skåring → forklaring → utstyr → review på nytt.",
+        );
+      }
+      if (notReintaken.length > 0) {
+        lines.push(`  Kunne ikke re-innta (ikke needs_review): ${notReintaken.join(", ")}.`);
+      }
+    }
+  }
+  lines.push(`  Sum: ${appliedCount} anvendt, ${skippedCount} hoppet over.`);
+  if (!dryRun && appliedCount > 0) {
+    lines.push(
+      "  Merk: godkjenn den korrigerte retten med «apply-recipe-reviews» og kjør " +
+        "«pnpm --filter @etisk-mat/web sync:recipes» for å vise endringen i appen.",
+    );
+  }
+  return { ok: true, message: lines.join("\n") };
+}

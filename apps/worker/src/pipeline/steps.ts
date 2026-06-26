@@ -8,9 +8,13 @@ import {
   Slug,
   canTransitionCandidate,
   crossCheckIngredientQuantities,
+  detectEquipmentReviewIssues,
+  detectRecipeShapeReviewIssues,
+  detectUnusedIngredientReviewIssues,
   evaluatePublication,
   normalizeSourceUrlKey,
   normalizeTitleKey,
+  reviewIssueGateLabel,
   shouldRejectForEthics,
   type AttributeProvenance,
   type EvidenceItem,
@@ -22,6 +26,7 @@ import {
   type RecipeDedupDecision,
   type RecipeStep,
   type RecipeStepGenerationResult,
+  type ReviewIssue,
   type Score,
   type SkepticReview,
   type SourceRecord,
@@ -128,6 +133,14 @@ export interface MassFactsStorePort {
   listFor(ingredientId: string): Promise<MassFactsBundle>;
 }
 
+/** Port for å lagre review-issues (ADR 0102) per kandidat – pipeline-OUTPUT, leses av admin-flaten. */
+export interface ReviewIssueStorePort {
+  /** Lagrer (erstatter) review-issues for en kandidat. */
+  save(candidateId: string, issues: ReviewIssue[]): Promise<void>;
+  /** Leser review-issues for en kandidat (tom liste hvis ingen). */
+  listFor(candidateId: string): Promise<ReviewIssue[]>;
+}
+
 /** Portene + injiserbar klokke/id-generator (modellklienten holdes utenfor – den er per steg). */
 export interface PipelineStores {
   candidates: CandidateStorePort;
@@ -137,6 +150,8 @@ export interface PipelineStores {
   evidence: EvidenceStorePort;
   /** Persistering av masse-faktatall-belegg (valgfri; settes av fil-storen, utelates i smale tester). */
   massFacts?: MassFactsStorePort;
+  /** Persistering av review-issues (valgfri; settes av fil-storen, utelates i smale tester). */
+  reviewIssues?: ReviewIssueStorePort;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
    *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
   sourceRecords?: SourceRecord[];
@@ -1135,7 +1150,15 @@ export async function runEquipStep(
   const timestamp = nowOf(stores)().toISOString();
   const updatedRecipe = validateOrThrow(
     Recipe,
-    { ...recipe, equipment: deriveRecipeEquipment(generation.data.steps), updatedAt: timestamp },
+    {
+      ...recipe,
+      equipment: deriveRecipeEquipment(generation.data.steps),
+      // Lagre de strukturerte stegene som AUTORITATIV steg-representasjon (ADR 0104): visning +
+      // matlagingsmodus viser dem gruppert i faser med utstyr per steg. Tidligere ble de forkastet
+      // etter at utstyrslista var utledet.
+      structuredSteps: generation.data.steps,
+      updatedAt: timestamp,
+    },
     "Recipe",
   );
   const advanced = await advanceCandidate(
@@ -1237,6 +1260,27 @@ export async function runReviewStep(
     return { candidate: halted, run: skeptic.run, outcome: "halted" };
   }
 
+  // Deterministiske review-issues (ADR 0102/0103): formbaserte problemer på ingredienslinjene
+  // (valgfri ingrediens, uspesifisert mengde, mengde i fritekstnotat) som skal stoppe publisering og
+  // rutes til admin-review. Persisteres som pipeline-OUTPUT (fil-artefakt) og mates inn i gaten.
+  const detectedAt = nowOf(stores)().toISOString();
+  const reviewIssues = [
+    ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
+    ...detectEquipmentReviewIssues(candidate.id, recipe.equipment, recipe.steps, detectedAt),
+    ...detectUnusedIngredientReviewIssues(
+      candidate.id,
+      recipe.ingredients,
+      recipe.structuredSteps,
+      detectedAt,
+    ),
+  ];
+  if (stores.reviewIssues) {
+    await stores.reviewIssues.save(candidate.id, reviewIssues);
+  }
+  const deterministicBlockers = reviewIssues
+    .filter((issue) => issue.severity === "blocker")
+    .map((issue) => reviewIssueGateLabel(issue));
+
   const decision = evaluatePublication({
     hasSource: Boolean(recipe.source),
     // Eksempeldata-sjekken må dekke BÅDE oppskriften OG skårene: recipeScoresV1 propagerer en
@@ -1253,6 +1297,7 @@ export async function runReviewStep(
     skepticPublishBlockers: skeptic.data.publishBlockers.length,
     hasShortExplanation: explanation.shortText.length > 0,
     hasTechnicalExplanation: explanation.technicalText.length > 0,
+    deterministicBlockers,
   });
 
   // Gjennomgangen er gjort: alltid equipped → reviewed.
