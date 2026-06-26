@@ -162,6 +162,11 @@ export default async function AdminLandingPage() {
       <Section title="Verktøy">
         <ul className="space-y-3">
           <ToolLink
+            href="/admin/recipes/new"
+            title="Ny oppskrift"
+            description="Lim inn en oppskrift i fritekst. Den lagres i pipeline-innboksen som en ubehandlet kandidat (Supabase)."
+          />
+          <ToolLink
             href="/admin/ingredients"
             title="Ingrediens-reviewkø"
             description="Godkjenn nye ingredienser, slå dem sammen med eksisterende, eller avvis – lagres i Supabase."
