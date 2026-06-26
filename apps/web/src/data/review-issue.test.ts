@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ReviewIssue, ReviewResolution } from "@etisk-mat/domain";
 import {
+  availableResolutionActions,
   buildReviewResolution,
   loadReviewIssuesForCandidate,
   openIssueCountByCandidate,
@@ -58,6 +59,27 @@ describe("buildReviewResolution", () => {
 describe("loadReviewIssuesForCandidate", () => {
   it("returnerer tom liste for en ukjent kandidat (robust)", () => {
     expect(loadReviewIssuesForCandidate("kandidat-finnes-ikke-xyz")).toEqual([]);
+  });
+});
+
+describe("availableResolutionActions", () => {
+  it("tilbyr requeue når kandidaten kan re-inntas (needs_review)", () => {
+    expect(availableResolutionActions("unused_equipment", true)).toEqual(["remove", "dismiss", "requeue"]);
+    expect(availableResolutionActions("prep_cook_inconsistency", true)).toEqual(["dismiss", "requeue"]);
+  });
+
+  it("utelater requeue når kandidaten ikke kan re-inntas (f.eks. published)", () => {
+    expect(availableResolutionActions("unused_equipment", false)).toEqual(["remove", "dismiss"]);
+    // prep_cook_inconsistency hadde bare dismiss/requeue → står igjen med dismiss (aldri tom).
+    expect(availableResolutionActions("prep_cook_inconsistency", false)).toEqual(["dismiss"]);
+  });
+
+  it("rører ikke recipe-redigerende handlinger (remove/set_quantity virker uansett status)", () => {
+    expect(availableResolutionActions("ill_defined_quantity", false)).toEqual([
+      "set_quantity",
+      "remove",
+      "dismiss",
+    ]);
   });
 });
 

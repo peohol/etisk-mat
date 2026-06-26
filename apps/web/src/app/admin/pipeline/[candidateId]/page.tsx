@@ -4,14 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   pendingReviewIssues,
-  resolutionActionsForIssueKind,
   reviewIssueGateLabel,
   type ReviewIssue,
   type ReviewResolution,
   type ReviewResolutionAction,
 } from "@etisk-mat/domain";
 import { loadRecipeReviewDetail } from "@/data/recipe-review";
-import { loadReviewIssuesForCandidate } from "@/data/review-issue";
+import { availableResolutionActions, loadReviewIssuesForCandidate } from "@/data/review-issue";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { decideRecipe, resolveIssue, undoIssueResolution, undoRecipeDecision } from "../actions";
@@ -112,10 +111,19 @@ const RESOLUTION_ACTION_OPTION_LABEL: Record<ReviewResolutionAction, string> = {
 };
 
 /** Skjema for å avgi en beslutning om ett åpent review-problem. */
-function ReviewIssueForm({ candidateId, issue }: { candidateId: string; issue: ReviewIssue }) {
-  // Tilby KUN handlingene apply-laget faktisk effektuerer for denne issue-typen, så admin ikke
-  // velger noe som stille hoppes over. Første element er primærhandlingen (standardvalg).
-  const actions = resolutionActionsForIssueKind(issue.kind);
+function ReviewIssueForm({
+  candidateId,
+  issue,
+  canRequeue,
+}: {
+  candidateId: string;
+  issue: ReviewIssue;
+  canRequeue: boolean;
+}) {
+  // Tilby KUN handlingene apply-laget faktisk effektuerer for denne issue-typen OG kandidat-statusen, så
+  // admin ikke velger noe som stille hoppes over. `requeue` utelates for ikke-needs_review-kandidater
+  // (apply-CLI-et nekter re-inntak ellers). Første element er primærhandlingen (standardvalg).
+  const actions = availableResolutionActions(issue.kind, canRequeue);
   const allowsSetQuantity = actions.includes("set_quantity");
   return (
     <form action={resolveIssue} className="rounded-lg border border-gray-200 p-4">
@@ -399,7 +407,12 @@ export default async function AdminRecipeReviewPage({
           ) : (
             <div className="space-y-4">
               {openIssues.map((issue) => (
-                <ReviewIssueForm key={issue.id} candidateId={candidateId} issue={issue} />
+                <ReviewIssueForm
+                  key={issue.id}
+                  candidateId={candidateId}
+                  issue={issue}
+                  canRequeue={detail.candidate.status === "needs_review"}
+                />
               ))}
             </div>
           )}
