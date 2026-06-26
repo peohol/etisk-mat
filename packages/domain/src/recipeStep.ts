@@ -33,6 +33,36 @@ export const StepKind = z.enum([
 export type StepKind = z.infer<typeof StepKind>;
 
 /**
+ * De tre FASENE strukturerte instruksjonssteg grupperes i for visning (ADR 0104) – og rekkefølgen i
+ * dette arrayet ER fase-rekkefølgen (Forberedelser → Tilbereding → Servering). «Finn fram»-stegene
+ * (`gather_ingredients`/`gather_equipment`) hører til EGNE seksjoner og inngår bevisst ikke i noen fase.
+ *
+ * Kanonisk her i domenet slik at både den faseinndelte visningen (RecipeDetail) og den deterministiske
+ * `prep_cook_inconsistency`-deteksjonen (reviewIssueDetection) bruker NØYAKTIG samme inndeling – ellers
+ * ville en detektor kunne flagge noe visningen ikke ville feilplassert, eller motsatt.
+ */
+export const STEP_PHASES = [
+  { title: "Forberedelser", kinds: ["preheat", "prep", "measure"] },
+  { title: "Tilbereding", kinds: ["combine", "cook", "bake", "wait", "rest", "note"] },
+  { title: "Servering", kinds: ["serve"] },
+] as const satisfies readonly { title: string; kinds: readonly StepKind[] }[];
+
+/** Fasetittelen et steg vises under, eller `undefined` for «finn fram»-stegene (egne seksjoner). */
+export function stepKindPhaseTitle(kind: StepKind): string | undefined {
+  return STEP_PHASES.find((phase) => (phase.kinds as readonly StepKind[]).includes(kind))?.title;
+}
+
+/**
+ * 0-basert fase-rang for et steg (Forberedelser=0, Tilbereding=1, Servering=2), eller `undefined` for
+ * «finn fram»-stegene. Lar deteksjonen sammenligne om et steg står TIDLIGERE i fasene enn et steg som
+ * allerede er passert i sekvensen.
+ */
+export function stepKindPhaseRank(kind: StepKind): number | undefined {
+  const index = STEP_PHASES.findIndex((phase) => (phase.kinds as readonly StepKind[]).includes(kind));
+  return index === -1 ? undefined : index;
+}
+
+/**
  * Valgfri timer for et steg. Flere steg kan ha timer; presentasjonsmodus kjører dem PARALLELT.
  * `label` vises i timer-stripa (f.eks. «Løk – steking»). `optional` lar brukeren droppe timeren.
  */

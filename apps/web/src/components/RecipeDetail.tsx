@@ -3,7 +3,8 @@
 import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import type { RecipeStep, ScoreDimension, StepKind } from "@etisk-mat/domain";
+import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
+import { STEP_PHASES, stepKindPhaseTitle } from "@etisk-mat/domain";
 import {
   DEFAULT_REFERENCE_CATEGORY,
   formatReferencePercent,
@@ -111,13 +112,6 @@ function formatStepDuration(seconds: number): string {
   return remainder === 0 ? `${hours} t` : `${hours} t ${remainder} min`;
 }
 
-/** Fasene strukturerte steg grupperes i (mise en place-stegene utelates – egne seksjoner dekker dem). */
-const STEP_PHASES: { title: string; kinds: StepKind[] }[] = [
-  { title: "Forberedelser", kinds: ["preheat", "prep", "measure"] },
-  { title: "Tilbereding", kinds: ["combine", "cook", "bake", "wait", "rest", "note"] },
-  { title: "Servering", kinds: ["serve"] },
-];
-
 /**
  * Strukturert steg-visning (ADR 0026/0104): grupperer stegene i Forberedelser/Tilbereding/Servering
  * etter `kind`, og viser hvilket UTSTYR hvert steg bruker (problem 2 & 3). «Finn fram»-stegene
@@ -128,7 +122,7 @@ function StructuredStepList({ steps }: { steps: RecipeStep[] }) {
   return (
     <>
       {STEP_PHASES.map((phase) => {
-        const phaseSteps = ordered.filter((step) => phase.kinds.includes(step.kind));
+        const phaseSteps = ordered.filter((step) => stepKindPhaseTitle(step.kind) === phase.title);
         if (phaseSteps.length === 0) return null;
         return (
           <Section key={phase.title} title={phase.title}>
