@@ -1,8 +1,10 @@
-import { pendingReviewCandidateIds, pendingReviewIngredientIds } from "@etisk-mat/domain";
+import { pendingReviewCandidateIds, pendingReviewIngredientIds, pendingReviewIssues } from "@etisk-mat/domain";
 import { loadPipelineAdminData } from "./pipeline-admin";
 import { loadPublishedPipelineData } from "./published-recipes";
+import { loadAllReviewIssues } from "./review-issue";
 import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
+import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 
 /**
  * Samler tallene admin-forsiden trenger for å vise HVA SOM VENTER (handlingsorientert), i klartekst.
@@ -35,6 +37,8 @@ export interface AdminDashboard {
   needsReviewRecipes: number;
   /** Ubehandlede innboks-elementer (ikke startet i pipelinen ennå). */
   inboxItems: number;
+  /** Åpne review-problemer (ADR 0102) på tvers av oppskriftene, uten en beslutning ennå. */
+  openReviewIssues: number;
   /** Publiserte oppskrifter (vises i appen). */
   publishedRecipes: number;
   /** Kandidater under arbeid i pipelinen. */
@@ -48,6 +52,12 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
   const published = loadPublishedPipelineData();
   const decisions = await loadIngredientReviewDecisions();
   const recipeDecisions = await loadRecipeReviewDecisions();
+
+  // Åpne review-problemer = fil-issues uten en resolusjon i Supabase (ADR 0102/0103). Degraderer til
+  // 0 uten Supabase (loadReviewResolutions returnerer da tom liste) – da regnes alle issues som åpne;
+  // men uten Supabase finnes heller ingen resolusjoner å avgjøre dem med, så det er riktig telling.
+  const reviewResolutions = await loadReviewResolutions();
+  const openReviewIssues = pendingReviewIssues(loadAllReviewIssues(), reviewResolutions).length;
 
   const pendingIngredientReviews = pendingReviewIngredientIds(
     pipeline.ingredientDrafts.map((draft) => draft.id),
@@ -70,6 +80,7 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
     pendingIngredientReviews,
     needsReviewRecipes: pendingNeedsReviewRecipes,
     inboxItems: pipeline.inbox.length,
+    openReviewIssues,
     publishedRecipes: published.recipes.length,
     inProgressCandidates: counts.inProgress,
     rejectedCandidates: counts.rejected,
