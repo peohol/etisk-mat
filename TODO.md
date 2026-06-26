@@ -1106,7 +1106,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       403 og crawleren feiler forklarende. Per-domene må fortsatt godkjennes enkeltvis før crawling.
 
 ### Plattform
-- [ ] Koble til Supabase/Postgres (env via `.env`, aldri i repo) – se Fase 8B.
+- [x] **Koble til Supabase/Postgres** (env via `.env`, aldri i repo): koblet til og i aktiv bruk – 36
+      migrasjoner, Supabase Auth (konto/favoritter/handleliste/admin). Se ADR 0011–0018, 0047, 0105.
 - [~] **Frakoblet agent-kjøringslag (`@etisk-mat/agents`, ADR 0030):** `ModelClient`-port + `runAgent`
       som validerer modell-output mot domeneskjema og pakker det i en `ProvenanceRun` (succeeded/
       needs_review/failed). Frakoblet stub + fulle tester. **Leverandør valgt og adapter bygget
