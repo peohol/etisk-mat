@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
 
@@ -24,6 +25,22 @@ export function Sheet({
   centered?: boolean;
   children: ReactNode;
 }) {
+  // Lås scroll på bakgrunnen mens sheeten er åpen, så innholdet bak ikke kan rulles (særlig på
+  // mobil der bunn-sheeten dekker mindre av skjermen). Vi setter `overflow: hidden` på <html> og
+  // <body> og legger tilbake forrige verdi ved lukking, slik at vi ikke overskriver annen styling.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const { documentElement, body } = document;
+    const prevHtml = documentElement.style.overflow;
+    const prevBody = body.style.overflow;
+    documentElement.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    return () => {
+      documentElement.style.overflow = prevHtml;
+      body.style.overflow = prevBody;
+    };
+  }, []);
+
   const headStyle: CSSProperties | undefined = centered ? { paddingTop: 16 } : undefined;
   const overlay = (
     <div
