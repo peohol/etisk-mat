@@ -19,7 +19,7 @@ export function DeleteAccount() {
   }
 
   return (
-    <div style={{ borderTop: "1px solid var(--em-line)", paddingTop: 18, marginTop: 8 }}>
+    <div className="em-card em-card--pad">
       <h2 className="em-display" style={{ fontSize: 16.5, color: "#9a3b2e" }}>
         Slett konto
       </h2>

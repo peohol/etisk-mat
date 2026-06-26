@@ -11,7 +11,7 @@ const INITIAL: AuthFormState = {};
     tydelig hvilken modus man står i. Registrering ber om passordet to ganger (skrivefeil skal
     ikke gi en konto man ikke kommer inn på), og innloggingen har en «Glemt passord?»-flyt som
     sender en e-postlenke til /auth/reset. */
-export function AuthForms() {
+export function AuthForms({ next }: { next?: string }) {
   const [mode, setMode] = useState<"signin" | "signup" | "reset">("signin");
   const [signInState, signInAction, signInPending] = useActionState(signIn, INITIAL);
   const [signUpState, signUpAction, signUpPending] = useActionState(signUp, INITIAL);
@@ -21,7 +21,7 @@ export function AuthForms() {
   const pending = mode === "signin" ? signInPending : mode === "signup" ? signUpPending : resetPending;
 
   return (
-    <div className="em-authmodule" style={{ maxWidth: 420 }}>
+    <div className="em-authmodule" style={{ maxWidth: 420, marginInline: "auto", width: "100%" }}>
       <div className="em-flaps" role="tablist" aria-label="Innlogging eller registrering">
         <button
           type="button"
@@ -75,6 +75,8 @@ export function AuthForms() {
             action={mode === "signin" ? signInAction : signUpAction}
             style={{ display: "flex", flexDirection: "column", gap: 14 }}
           >
+            {/* «Kom tilbake hit etter innlogging» – satt når man ble sendt hit fra en låst side. */}
+            {next ? <input type="hidden" name="neste" value={next} /> : null}
             <label className="em-field">
               E-post
               <input type="email" name="email" required autoComplete="email" className="em-input" />

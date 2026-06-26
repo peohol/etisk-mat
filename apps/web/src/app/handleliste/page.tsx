@@ -17,7 +17,10 @@ export default async function HandlelistePage() {
   const shoppingList = user ? await loadMyShoppingList() : null;
 
   return (
-    <div className="emd-page">
+    // Smal, midtstilt side: listene er smale av natur, så vi snevrer inn hele sida (tittel + kort)
+    // slik at innholdet står symmetrisk midt på siden i stedet for å henge mot venstre.
+    // 656 = ~600px innhold + sidens vannrette padding (border-box).
+    <div className="emd-page" style={{ maxWidth: 656 }}>
       <div className="emd-pagehead">
         <div>
           <h1 className="emd-h1">
@@ -43,6 +46,7 @@ export default async function HandlelistePage() {
         <LoginGate
           title="Logg inn for å bruke handlelista"
           body="Du må ha en bruker for å lage en handleliste. Det er gratis, og vi lagrer bare e-postadressen din."
+          next="/handleliste"
         />
       )}
     </div>
