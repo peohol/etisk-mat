@@ -198,5 +198,13 @@
     "canonicalName": "Paprika",
     "category": "grønnsak",
     "rationale": "Auto-hentet fra Matvaretabellen («Paprika, rød, rå», matvarekode 06.048). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "01.027",
+    "ingredientId": "ing-mvt-cheddar",
+    "slug": "cheddar",
+    "canonicalName": "Cheddar",
+    "category": "meieri",
+    "rationale": "Auto-hentet fra Matvaretabellen («Cheddar, gulost», matvarekode 01.027). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

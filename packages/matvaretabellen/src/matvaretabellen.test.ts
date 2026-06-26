@@ -76,6 +76,16 @@ describe("Matvaretabellen test-snapshot (rå-schema)", () => {
     }
   });
 
+  it("har et snapshot-nivå retrievedAt minst like nytt som den nyeste raden (provenans-konsistens)", () => {
+    // Import-provenansen bruker `_meta.retrievedAt` som run-ens startedAt/completedAt – den må ikke ligge
+    // FØR den nyeste kilde-raden, ellers påstår revisjonssporet at importen ble fullført før en rad ble
+    // hentet (Codex P2, oppdaget ved cheddar-innhentingen).
+    const newestRow = matvaretabellenTestSnapshot.rows
+      .map((r) => r.retrievedAt)
+      .reduce((a, b) => (a > b ? a : b));
+    expect(matvaretabellenTestSnapshot._meta.retrievedAt >= newestRow).toBe(true);
+  });
+
   it("har en _meta.sourceCodes-beskrivelse for HVER kildekode brukt i HVER rad (ADR 0073)", () => {
     // Regresjonsvern (Codex P2): en auto-hentet rad skal aldri etterlate en kildekode uten
     // beskrivelse – ellers mister admin-review-visningen provenansen for de næringsverdiene.

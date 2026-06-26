@@ -6,7 +6,7 @@
     "locale": "nb",
     "license": "Bruk tillatt med kildeangivelse (matvaretabellen.no/api); mellomlagring tillatt.",
     "attribution": "Matvaretabellen (Mattilsynet, Helsedirektoratet og Universitetet i Oslo)",
-    "retrievedAt": "2026-06-21T00:00:00.000Z",
+    "retrievedAt": "2026-06-26T11:29:53.657Z",
     "snapshotHashAlgorithm": "sha256 over kanonisk JSON (rekursivt alfabetisk sorterte objektnøkler; konstituenter sortert på nutrientId) av hver rads `raw`-objekt, prefikset 'sha256:'. Reproduserbar via computeSnapshotHash i snapshotHash.ts.",
     "isFullImport": false,
     "sourceCodes": {
@@ -7558,6 +7558,173 @@
           "portionName": "skive",
           "portionUnit": "stk",
           "quantity": 10,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "retrievedAt": "2026-06-26T11:29:53.657Z",
+      "snapshotHash": "sha256:4d7a9abb9dc42aacdccbe6ecebfef691e8365b6c7363849eac6e8f39c917eed9",
+      "raw": {
+        "foodId": "01.027",
+        "foodName": "Cheddar, gulost",
+        "foodGroupId": "1.4.7",
+        "energy": {
+          "sourceId": "MI0114",
+          "quantity": 1614.1,
+          "unit": "kJ"
+        },
+        "calories": {
+          "sourceId": "MI0115",
+          "quantity": 389,
+          "unit": "kcal"
+        },
+        "constituents": [
+          {
+            "nutrientId": "Ca",
+            "sourceId": "114a",
+            "quantity": 660,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fe",
+            "sourceId": "114a",
+            "quantity": 0.2,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Fett",
+            "sourceId": "114a",
+            "quantity": 32,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Fiber",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Folat",
+            "sourceId": "450c",
+            "quantity": 31,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "I",
+            "sourceId": "114a",
+            "quantity": 30,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "K",
+            "sourceId": "114a",
+            "quantity": 70,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Karbo",
+            "sourceId": "MI0181",
+            "quantity": 0.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mettet",
+            "sourceId": "114a",
+            "quantity": 20.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Mg",
+            "sourceId": "114a",
+            "quantity": 24,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Mono+Di",
+            "sourceId": "MI_SUGAR_NO",
+            "quantity": 0.3,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "NaCl",
+            "sourceId": "MI0120",
+            "quantity": 2,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Protein",
+            "sourceId": "114a",
+            "quantity": 25,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Se",
+            "sourceId": "450c",
+            "quantity": 6,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Sukker",
+            "sourceId": "50",
+            "quantity": 0,
+            "unit": "g"
+          },
+          {
+            "nutrientId": "Vit A",
+            "sourceId": "MI0325",
+            "quantity": 376,
+            "unit": "RAE"
+          },
+          {
+            "nutrientId": "Vit B12",
+            "sourceId": "450c",
+            "quantity": 2.4,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit C",
+            "sourceId": "60a",
+            "quantity": 0,
+            "unit": "mg"
+          },
+          {
+            "nutrientId": "Vit D",
+            "sourceId": "450c",
+            "quantity": 0.3,
+            "unit": "µg"
+          },
+          {
+            "nutrientId": "Vit E",
+            "sourceId": "114a",
+            "quantity": 0.6,
+            "unit": "mg-ATE"
+          },
+          {
+            "nutrientId": "Zn",
+            "sourceId": "114a",
+            "quantity": 3.4,
+            "unit": "mg"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "portionName": "ferdig skivet",
+          "portionUnit": "stk",
+          "quantity": 20,
+          "unit": "g"
+        },
+        {
+          "portionName": "desiliter",
+          "portionUnit": "dl",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "portionName": "pr brødskive",
+          "portionUnit": "stk",
+          "quantity": 20,
           "unit": "g"
         }
       ]
