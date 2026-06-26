@@ -41,7 +41,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
       mot høyeste passerte fase i `order`-sekvensen. «Finn fram»-steg har ingen fase og hoppes over.
       Koblet inn i review-steget (`apps/worker/pipeline/steps.ts`). 8 nye tester. Gjenstår av definerte,
       ennå ikke produserte issue-kinds: de data-avhengige (`missing_nutrition`/`-environment`/`-welfare`/
-      `-price`, `composite_ingredient`, m.fl.) – krever evidens-/ingrediens-oppslag i pipeline-laget.
+      `-price`, `composite_ingredient`, m.fl.) – krever evidens-/ingrediens-oppslag i pipeline-laget
+      (NB: må unngå falske positiver på næringsfrie varer som vann/salt).
+- [x] **Apply-loop lukket for `unused_equipment` (ADR 0102/0103):** `planReviewResolutions` effektuerer
+      nå `remove` også på `equipment`-issues (fjerner utstyret fra `recipe.equipment`), ikke bare på
+      ingredienslinjer. Trygt for `structuredSteps` (de peker på ingrediens-posisjoner, ikke utstyr), så
+      stegene beholdes. Stale/ukjent utstyrsnavn hoppes over med grunn. 3 nye tester. Gjenstår av
+      ikke-effektuerte resolusjonshandlinger: `choose_match`/`enter_data`/`borrow_data`/
+      `incorporate_subrecipe`/`edit_steps` (kobles på med sine issue-typer).
 - [x] **«Min handleliste» – planlagte retter + utledet handleliste (ADR 0086):** innlogget bruker kan
       trykke «Legg til i handleliste» på oppskriftskortene i «Hva kan jeg lage?» (under «x % dekket»).
       Retten havner under «Planlagte retter» på konto-siden, og ingrediensene brukeren manglet samles
