@@ -410,8 +410,10 @@
   text-decoration: underline;
   text-decoration-style: dotted;
   text-underline-offset: 3px;
+  transition: color 0.12s ease;
 }
 .em-link:hover {
+  color: var(--em-accent);
   text-decoration-style: solid;
 }
 
@@ -433,10 +435,15 @@
   align-items: center;
   gap: 6px;
   padding: 0;
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.12s ease;
 }
 .em-linkbtn:hover {
   color: var(--em-accent-ink);
+  text-decoration-style: solid;
 }
 .em-linkbtn svg {
   width: 14px;
@@ -1014,9 +1021,15 @@
 }
 .em-ingline__n a {
   color: var(--em-data-ink);
-  text-decoration: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--em-data) 35%, transparent);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
   cursor: pointer;
+  transition: color 0.12s ease;
+}
+.em-ingline__n a:hover {
+  color: var(--em-accent-ink);
+  text-decoration-style: solid;
 }
 .em-ingline__unit {
   font-size: 11px;
