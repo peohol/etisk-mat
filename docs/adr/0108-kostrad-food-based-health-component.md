@@ -1,4 +1,4 @@
-# ADR 0107: Kostråd-drevet matgruppe-komponent i helseskåren
+# ADR 0108: Kostråd-drevet matgruppe-komponent i helseskåren
 
 - Status: **Akseptert** (repo-eier 2026-06-26). Vedtatt vekt: **10 %** (det reserverte D-slottet);
   matgruppe-rekkefølgen/retningene bekreftet. Implementeres som `health@1.3.0` – bygges inkrementelt:

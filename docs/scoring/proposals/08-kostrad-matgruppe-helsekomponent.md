@@ -3,7 +3,7 @@
 > **Status:** **GODKJENT av repo-eier 2026-06-26.** Vedtatt vekt: **10 %** (det reserverte D-slottet);
 > matgruppe-rekkefølgen/retningene under er bekreftet. Implementeres som en NY, versjonert delkomponent
 > (`health@1.3.0`) – ikke en endring av dagens terskler. Bygger på at Helsedir er godkjent kilde
-> (ADR 0077, `src-helsedir-kostrad`) og at helse-kalibreringen er gjort sporbar (ADR 0106). Se ADR 0107.
+> (ADR 0077, `src-helsedir-kostrad`) og at helse-kalibreringen er gjort sporbar (ADR 0106). Se ADR 0108.
 
 ## Kort sagt
 
