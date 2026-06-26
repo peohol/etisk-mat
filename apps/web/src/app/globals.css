@@ -43,10 +43,31 @@
   /* Myk, grønnsvart skygge-tone (organisk) til frittflytende flater. */
   --em-shadow: 22, 35, 30;
 
-  --em-r-sm: 8px;
-  --em-r-md: 12px;
-  --em-r-lg: 18px;
-  --em-r-xl: 26px;
+  /* Hjørneradier. I rem (ADR 0106): pikselidentiske ved standard rot-størrelse (16 px), men
+     skalerer nå med brukerens skriftstørrelse. Kommentaren viser px-ekvivalenten ved 16 px. */
+  --em-r-sm: 0.5rem; /* 8px */
+  --em-r-md: 0.75rem; /* 12px */
+  --em-r-lg: 1.125rem; /* 18px */
+  --em-r-xl: 1.625rem; /* 26px */
+
+  /* Avstandsskala (margin/padding/gap) i rem – se ADR 0106. Bruk var(--em-space-*) i ny kode
+     framfor rå px. px-ekvivalent ved 16 px rot-størrelse i kommentar. */
+  --em-space-1: 0.25rem; /* 4px */
+  --em-space-2: 0.5rem; /* 8px */
+  --em-space-3: 0.75rem; /* 12px */
+  --em-space-4: 1rem; /* 16px */
+  --em-space-5: 1.5rem; /* 24px */
+  --em-space-6: 2rem; /* 32px */
+  --em-space-8: 3rem; /* 48px */
+
+  /* Typeskala (font-size) i rem – se ADR 0106. px-ekvivalent ved 16 px rot-størrelse i kommentar. */
+  --em-text-xs: 0.6875rem; /* 11px */
+  --em-text-sm: 0.8125rem; /* 13px */
+  --em-text-base: 0.9375rem; /* 15px */
+  --em-text-md: 1rem; /* 16px */
+  --em-text-lg: 1.1875rem; /* 19px */
+  --em-text-xl: 1.5rem; /* 24px */
+  --em-text-2xl: 2rem; /* 32px */
 
   font-family: var(--em-font-ui);
   color: var(--em-ink);
