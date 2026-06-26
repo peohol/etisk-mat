@@ -9,6 +9,7 @@ import {
   canTransitionCandidate,
   crossCheckIngredientQuantities,
   detectEquipmentReviewIssues,
+  detectPrepCookInconsistencyReviewIssues,
   detectRecipeShapeReviewIssues,
   detectUnusedIngredientReviewIssues,
   evaluatePublication,
@@ -1273,6 +1274,7 @@ export async function runReviewStep(
       recipe.structuredSteps,
       detectedAt,
     ),
+    ...detectPrepCookInconsistencyReviewIssues(candidate.id, recipe.structuredSteps, detectedAt),
   ];
   if (stores.reviewIssues) {
     await stores.reviewIssues.save(candidate.id, reviewIssues);

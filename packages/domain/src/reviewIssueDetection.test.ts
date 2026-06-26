@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { RecipeIngredient } from "./recipe";
 import type { RecipeStep } from "./recipeStep";
 import { ReviewIssue } from "./reviewIssue";
+import type { StepKind } from "./recipeStep";
 import {
   detectEquipmentReviewIssues,
+  detectPrepCookInconsistencyReviewIssues,
   detectRecipeShapeReviewIssues,
   detectUnusedIngredientReviewIssues,
   noteContainsQuantity,
@@ -186,6 +188,82 @@ describe("detectUnusedIngredientReviewIssues", () => {
     const steps = [cookStep("s-1", 0, [0, 2])];
     const a = detectUnusedIngredientReviewIssues("cand-1", lines, steps, TS);
     const b = detectUnusedIngredientReviewIssues("cand-1", lines, steps, "2026-07-01T00:00:00.000Z");
+    expect(a[0]?.id).toBe(b[0]?.id);
+  });
+});
+
+describe("detectPrepCookInconsistencyReviewIssues", () => {
+  /** Et steg av vilkårlig type i en gitt sekvensposisjon. */
+  function step(order: number, kind: StepKind, text = `Steg ${order}`): RecipeStep {
+    return { id: `s-${order}`, order, kind, text, ingredientRefs: [], equipment: [], dependsOn: [] };
+  }
+
+  it("flagger et forberedelsessteg som står etter at tilberedingen har begynt", () => {
+    const steps = [
+      step(0, "prep", "Hakk løken."),
+      step(1, "cook", "Stek løken."),
+      step(2, "prep", "Riv osten."), // forberedelse etter tilbereding → feilplassert
+      step(3, "serve", "Server."),
+    ];
+    const issues = detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.kind).toBe("prep_cook_inconsistency");
+    expect(issues[0]?.severity).toBe("warning");
+    expect(issues[0]?.subjectType).toBe("recipe_step");
+    expect(issues[0]?.stepOrder).toBe(2);
+    expect(issues[0]?.id).toBe("issue-cand-1-prep_cook_inconsistency-step2");
+    expect(issues[0]?.explanation).toContain("Forberedelser");
+    expect(issues[0]?.explanation).toContain("Tilbereding");
+  });
+
+  it("gir ingen issues når fasene kommer i riktig rekkefølge", () => {
+    const steps = [
+      step(0, "preheat", "Forvarm ovnen."),
+      step(1, "prep", "Skjær grønnsakene."),
+      step(2, "cook", "Stek alt."),
+      step(3, "bake", "Inn i ovnen."),
+      step(4, "serve", "Server."),
+    ];
+    expect(detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS)).toEqual([]);
+  });
+
+  it("ignorerer «finn fram»-stegene (de har ingen fase)", () => {
+    const steps = [
+      gatherStep([0]),
+      { id: "ge", order: 1, kind: "gather_equipment" as StepKind, text: "Finn utstyr.", ingredientRefs: [], equipment: [], dependsOn: [] },
+      step(2, "prep", "Hakk."),
+      step(3, "cook", "Stek."),
+    ];
+    expect(detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS)).toEqual([]);
+  });
+
+  it("sorterer på order før den vurderer rekkefølgen", () => {
+    // Samme sekvens som første test, men gitt i tilfeldig rekkefølge.
+    const steps = [step(3, "serve"), step(1, "cook"), step(2, "prep"), step(0, "prep")];
+    const issues = detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.stepOrder).toBe(2);
+  });
+
+  it("flagger hvert feilplassert steg, men beholder den passerte fasen som referanse", () => {
+    const steps = [
+      step(0, "cook", "Stek."),
+      step(1, "prep", "Hakk persille."), // feil
+      step(2, "measure", "Mål opp buljong."), // også feil (measure = Forberedelser)
+    ];
+    const issues = detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS);
+    expect(issues.map((i) => i.stepOrder)).toEqual([1, 2]);
+  });
+
+  it("gir ingen issues uten strukturerte steg", () => {
+    expect(detectPrepCookInconsistencyReviewIssues("cand-1", undefined, TS)).toEqual([]);
+    expect(detectPrepCookInconsistencyReviewIssues("cand-1", [], TS)).toEqual([]);
+  });
+
+  it("er deterministisk (id uavhengig av detectedAt)", () => {
+    const steps = [step(0, "cook"), step(1, "prep")];
+    const a = detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS);
+    const b = detectPrepCookInconsistencyReviewIssues("cand-1", steps, "2026-07-01T00:00:00.000Z");
     expect(a[0]?.id).toBe(b[0]?.id);
   });
 });

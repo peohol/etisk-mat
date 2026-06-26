@@ -1,6 +1,6 @@
 import { foldDiacritics } from "./common";
 import type { RecipeIngredient } from "./recipe";
-import type { RecipeStep } from "./recipeStep";
+import { stepKindPhaseRank, stepKindPhaseTitle, type RecipeStep } from "./recipeStep";
 import { ReviewIssue, deriveReviewIssueId, type ReviewIssueKind } from "./reviewIssue";
 
 /**
@@ -224,5 +224,60 @@ export function detectUnusedIngredientReviewIssues(
       }),
     );
   });
+  return issues;
+}
+
+/**
+ * Steg som står FEIL i fase-rekkefølgen (ADR 0102/0104): et forberedelsessteg (kutting/oppmåling) som
+ * dukker opp ETTER at tilberedingen allerede har begynt, eller et tilberedingssteg etter servering.
+ * Den faseinndelte visningen (RecipeDetail, `STEP_PHASES`) grupperer steg etter `kind`, så et slikt
+ * feilplassert steg ville bli RYKKET ut av sin egen sekvens i visningen (mise en place hører hjemme
+ * FØR tilberedingen). Vi sammenligner derfor hvert stegs fase-rang mot den HØYESTE fasen vi har passert
+ * i `order`-sekvensen: en lavere rang enn det betyr at steget står for sent.
+ *
+ * `warning` (holder ikke publisering alene): heuristikken bygger på den agent-utledede `kind`-en, som i
+ * sjeldne tilfeller kan bomme – funnet løftes for admin (flytt steget, eller bekreft rekkefølgen) framfor
+ * å blokkere. «Finn fram»-stegene har ingen fase og hoppes over. Ren funksjon; tom/ukjent
+ * `structuredSteps` ⇒ ingen issues.
+ */
+export function detectPrepCookInconsistencyReviewIssues(
+  candidateId: string,
+  structuredSteps: readonly RecipeStep[] | undefined,
+  detectedAt: string,
+): ReviewIssue[] {
+  if (structuredSteps === undefined || structuredSteps.length === 0) return [];
+  const ordered = [...structuredSteps].sort((a, b) => a.order - b.order);
+  const issues: ReviewIssue[] = [];
+  let maxRankSoFar = -1;
+  let maxPhaseTitle: string | undefined;
+  for (const step of ordered) {
+    const rank = stepKindPhaseRank(step.kind);
+    if (rank === undefined) continue; // «finn fram»-steg – ingen fase.
+    if (rank < maxRankSoFar) {
+      const stepPhase = stepKindPhaseTitle(step.kind);
+      issues.push(
+        ReviewIssue.parse({
+          id: deriveReviewIssueId({
+            kind: "prep_cook_inconsistency",
+            candidateId,
+            stepOrder: step.order,
+          }),
+          kind: "prep_cook_inconsistency",
+          severity: "warning",
+          subjectType: "recipe_step",
+          candidateId,
+          stepOrder: step.order,
+          explanation:
+            `Steget «${step.text}» hører til «${stepPhase}», men står etter at «${maxPhaseTitle}» ` +
+            "allerede har begynt. Flytt forberedelsen før tilberedingen, eller bekreft at rekkefølgen er riktig.",
+          context: { stepText: step.text, stepKind: step.kind, stepPhase, afterPhase: maxPhaseTitle },
+          detectedAt,
+        }),
+      );
+      continue; // Behold den passerte (senere) fasen som referanse for resten av sekvensen.
+    }
+    maxRankSoFar = rank;
+    maxPhaseTitle = stepKindPhaseTitle(step.kind);
+  }
   return issues;
 }
