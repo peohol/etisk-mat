@@ -1,7 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { buildReviewResolution, loadReviewIssuesForCandidate } from "./review-issue";
+import { ReviewIssue, ReviewResolution } from "@etisk-mat/domain";
+import {
+  availableResolutionActions,
+  buildReviewResolution,
+  loadReviewIssuesForCandidate,
+  openIssueCountByCandidate,
+} from "./review-issue";
 
 const OPTS = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", now: "2026-06-25T00:00:00.000Z" };
+const TS = "2026-06-25T00:00:00.000Z";
+
+function issue(id: string, candidateId: string): ReviewIssue {
+  return ReviewIssue.parse({
+    id,
+    kind: "unused_equipment",
+    severity: "warning",
+    subjectType: "equipment",
+    candidateId,
+    equipmentName: "Kjele",
+    explanation: "x",
+    detectedAt: TS,
+  });
+}
 
 describe("buildReviewResolution", () => {
   it("bygger en dismiss-beslutning", () => {
@@ -39,5 +59,52 @@ describe("buildReviewResolution", () => {
 describe("loadReviewIssuesForCandidate", () => {
   it("returnerer tom liste for en ukjent kandidat (robust)", () => {
     expect(loadReviewIssuesForCandidate("kandidat-finnes-ikke-xyz")).toEqual([]);
+  });
+});
+
+describe("availableResolutionActions", () => {
+  it("tilbyr requeue når kandidaten kan re-inntas (needs_review)", () => {
+    expect(availableResolutionActions("unused_equipment", true)).toEqual(["remove", "dismiss", "requeue"]);
+    expect(availableResolutionActions("prep_cook_inconsistency", true)).toEqual(["dismiss", "requeue"]);
+  });
+
+  it("utelater requeue når kandidaten ikke kan re-inntas (f.eks. published)", () => {
+    expect(availableResolutionActions("unused_equipment", false)).toEqual(["remove", "dismiss"]);
+    // prep_cook_inconsistency hadde bare dismiss/requeue → står igjen med dismiss (aldri tom).
+    expect(availableResolutionActions("prep_cook_inconsistency", false)).toEqual(["dismiss"]);
+  });
+
+  it("rører ikke recipe-redigerende handlinger (remove/set_quantity virker uansett status)", () => {
+    expect(availableResolutionActions("ill_defined_quantity", false)).toEqual([
+      "set_quantity",
+      "remove",
+      "dismiss",
+    ]);
+  });
+});
+
+describe("openIssueCountByCandidate", () => {
+  it("grupperer åpne problemer per kandidat", () => {
+    const issues = [issue("i-1", "cand-a"), issue("i-2", "cand-a"), issue("i-3", "cand-b")];
+    const counts = openIssueCountByCandidate(issues, []);
+    expect(counts.get("cand-a")).toBe(2);
+    expect(counts.get("cand-b")).toBe(1);
+  });
+
+  it("trekker fra problemer som har en resolusjon", () => {
+    const issues = [issue("i-1", "cand-a"), issue("i-2", "cand-a")];
+    const resolutions = [
+      ReviewResolution.parse({ id: "res-1", issueId: "i-1", action: "dismiss", createdAt: TS, updatedAt: TS }),
+    ];
+    const counts = openIssueCountByCandidate(issues, resolutions);
+    expect(counts.get("cand-a")).toBe(1);
+  });
+
+  it("utelater kandidater uten åpne problemer", () => {
+    const issues = [issue("i-1", "cand-a")];
+    const resolutions = [
+      ReviewResolution.parse({ id: "res-1", issueId: "i-1", action: "dismiss", createdAt: TS, updatedAt: TS }),
+    ];
+    expect(openIssueCountByCandidate(issues, resolutions).has("cand-a")).toBe(false);
   });
 });

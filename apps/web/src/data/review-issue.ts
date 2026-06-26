@@ -1,6 +1,30 @@
 import path from "node:path";
-import { ReviewIssue, ReviewResolution, type ReviewResolutionAction } from "@etisk-mat/domain";
+import {
+  ReviewIssue,
+  ReviewResolution,
+  pendingReviewIssues,
+  resolutionActionsForIssueKind,
+  type ReviewIssueKind,
+  type ReviewResolutionAction,
+} from "@etisk-mat/domain";
 import { findPipelineDir, readJsonFile, readJsonFiles } from "./pipeline-admin";
+
+/**
+ * Resolusjons-handlingene admin faktisk kan velge for ETT issue, gitt issue-typen OG om kandidaten kan
+ * re-inntas. `requeue` («kjør gjennom pipelinen på nytt») effektueres bare for `needs_review`-kandidater
+ * – apply-CLI-et nekter å re-innta andre statuser (applyReviewIssuesCli). Å tilby det for en `published`
+ * kandidat ville lukket issuet uten en faktisk re-kjøring (Codex P2). `canRequeue` skal derfor være sann
+ * KUN når kandidaten er `needs_review`. Recipe-redigerende handlinger (`remove`/`set_quantity`) og
+ * `dismiss` virker uavhengig av status og filtreres ikke. Ren funksjon.
+ */
+export function availableResolutionActions(
+  kind: ReviewIssueKind,
+  canRequeue: boolean,
+): ReviewResolutionAction[] {
+  return resolutionActionsForIssueKind(kind).filter(
+    (action) => action !== "requeue" || canRequeue,
+  );
+}
 
 /**
  * Web-data-laget for review-issues (ADR 0102/0103, Fase 3).
@@ -39,6 +63,22 @@ export function loadAllReviewIssues(): ReviewIssue[] {
   const dir = findPipelineDir();
   if (dir === undefined) return [];
   return readJsonFiles(path.join(dir, "issues")).flatMap((file) => parseIssueArtifact(file.value));
+}
+
+/**
+ * Antall ÅPNE review-problemer (uten en resolusjon) gruppert per kandidat-id. Issues uten `candidateId`
+ * utelates. Brukes til å vise et problem-antall + lenke per kandidat i pipeline-lista. Ren funksjon.
+ */
+export function openIssueCountByCandidate(
+  issues: readonly ReviewIssue[],
+  resolutions: readonly ReviewResolution[],
+): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const issue of pendingReviewIssues(issues, resolutions)) {
+    if (issue.candidateId === undefined) continue;
+    counts.set(issue.candidateId, (counts.get(issue.candidateId) ?? 0) + 1);
+  }
+  return counts;
 }
 
 /** Admin-input til en review-beslutning (oversettes til en validert `ReviewResolution`). */
