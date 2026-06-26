@@ -1,0 +1,146 @@
+# Forslag 08: Kostråd-drevet matgruppe-komponent i helseskåren
+
+> **Status:** FORSLAG – til repo-eiers beslutning. Ingen kode endrer skår før dette er godkjent.
+> Bygger på at Helsedir-datakranen nå er åpnet (ADR 0077: committet metodikk-snapshot,
+> `src-helsedir-kostrad`) og at helse-kalibreringen er gjort sporbar (ADR 0106). Foreslår en NY,
+> versjonert delkomponent (`health@1.3.0`), ikke en endring av dagens terskler.
+
+## Kort sagt
+
+Dagens helseskår (`health@1.2.1`) er **ren nutrient profiling** – den vurderer nærings­sammensetning
+(fiber, protein, salt, mettet fett, sukker, energitetthet, mikronæring). Den vurderer IKKE hvilken
+**matgruppe** en ingrediens tilhører. Men Helsedirektoratets kostråd er nettopp **matvarebaserte**:
+«spis mer grønnsaker/frukt/bær, fullkorn, fisk, belgvekster og nøtter», «begrens rødt og bearbeidet
+kjøtt, salt og sukker». To matvarer med lik næringsprofil kan stå helt ulikt i kostrådene (f.eks.
+bearbeidet kjøtt vs. magert fjørfe, eller en belgvekst vs. en raffinert stivelse).
+
+Forslaget legger til ett **matgruppe-justeringssignal** som komplementerer (ikke erstatter)
+nutrient-profilen, forankret i de offisielle kostrådene. **Retningen** på hvert signal er kildebelagt
+og udiskutabel (kostrådene sier eksplisitt hva som skal opp og ned). **Størrelsen** (vektene) er det
+ENESTE som må kalibreres – og det skal gjøres fra kostrådenes egne kvantitative mål, ikke fabrikkeres.
+
+## Hvorfor nå, og hvorfor dette er en gjenåpning – ikke noe nytt
+
+Den opprinnelige `health@1.0.0` (forslag 01) HADDE en delskår «Utfallsdata for matgruppen» (vekt 20) –
+det epidemiologiske/retningslinjebårne matgruppe-signalet. Den ble **tatt ut i ADR 0096** fordi det
+manglet en egnet, kildebelagt datakilde – den blåste bare opp usikkerheten likt for alle. `health@1.2.x`
+reserverer fortsatt 10 vektpoeng («D», ADR 0100) til «fremtidig kalibrering».
+
+Det som manglet i 0096 – en konkret, norsk, normativ kilde for matgruppe-signalet – **finnes nå**:
+Helsedirektoratets kostråd, hentet og committet (ADR 0077). Dette forslaget fyller altså det
+reserverte slottet med et signal vi endelig har dekning for.
+
+## Kildeforankring (de kvantitative ankrene)
+
+Fra Helsedirektoratets nasjonale kostråd (oppdatert 2024, NNR 2023). Disse er de etterprøvbare
+ankrene en eventuell kalibrering skal bygge på – på samme måte som `health@1.2.1` forankret
+sammensetnings­tersklene (ADR 0101):
+
+| Matgruppe | Kostrådets mål (kvantitativt anker) | Retning |
+| --- | --- | --- |
+| Grønnsaker, frukt og bær | **≥ 500 g/dag** (gjerne 800 g) | ↑ oppmuntres |
+| Belgvekster (bønner, linser, erter) | Mer; sentral proteinkilde i 2024-rådene | ↑ oppmuntres |
+| Fullkorn | **70–90 g fullkorn/dag** | ↑ oppmuntres |
+| Fisk og sjømat | **300–450 g/uke**, hvorav **≥ 200 g fet fisk** | ↑ oppmuntres |
+| Nøtter og frø | Moderat, daglig; gunstig fettkvalitet | ↑ oppmuntres |
+| Rødt + bearbeidet kjøtt | **≤ 500 g/uke** (rødt); bearbeidet så lite som mulig | ↓ begrenses |
+| Tilsatt sukker / sukkerholdig drikke | **< 10 E%** (NNR); vann som drikke | ↓ begrenses |
+| Salt | **≤ 5 g/dag** (allerede brukt i `health@1.2.1`) | ↓ begrenses |
+
+Kilder: Helsedirektoratets kostråd-side og 2024-nyheten (under), samt det committede metodikk-
+snapshotet (`src-helsedir-kostrad`, ADR 0077). Salt-/sukker-retningen håndteres allerede delvis i
+sammensetnings­modellen; se «Unngå dobbelttelling».
+
+## Foreslått design
+
+### 1. Matgruppe-klassifisering (gjenbruk + lett forfining)
+
+Domenet har allerede `IngredientCategory` (`grønnsak`, `frukt`, `belgfrukt`, `nøtter_frø`, `korn`,
+`fisk_skalldyr`, `kjøtt`, `meieri`, `egg`, `fett_olje`, …). Det dekker det meste direkte. To
+forfininger kostrådene krever, men kategorien ikke fanger:
+
+- **Fullkorn vs. raffinert korn** (kostrådet gjelder fullkorn, ikke hvitt mel/ris). Krever et
+  `wholegrain`-flagg/-andel – kan utledes deterministisk fra Matvaretabellens fiber/fullkorn-data
+  eller en kuratert mapping med provenans.
+- **Bearbeidet vs. ubearbeidet kjøtt/fisk** (kostrådet er strengest på bearbeidet kjøtt). Krever et
+  `processed`-flagg – kuratert mapping med provenans (ingen LLM-gjetting på enkelttall, prinsipp 9).
+
+Begge mappingene er **data med kilde**, ikke skåringslogikk, og merkes `isExampleData` til de er
+kvalitetssikret.
+
+### 2. Signal per matgruppe (retning kildebelagt, størrelse kalibrert)
+
+Hver matgruppe får et delsignal i `[0, 100]` (høyere = bedre kostråd-samsvar). **Retningen** (↑/↓)
+leses direkte av kostrådene (kildebelagt). **Størrelsen** avledes fra de kvantitative ankrene over,
+oversatt til måltids-/100 g-nivå (slik salt-per-porsjon i 1.2.1 ble avledet fra «≤ 5 g/dag»), og
+sanity-sjekkes mot Matvaretabellen-korpuset. Ingen vekt settes «på frihånd».
+
+### 3. Innpassing og versjonering
+
+- Ny formelversjon **`health@1.3.0`**: legg matgruppe-komponenten i det reserverte **D-slottet**
+  (10 vektpoeng i dag; kan justeres som del av godkjenningen). Aggregeres på oppskriftsnivå
+  **massevektet** over ingrediensene (ikke naivt snitt – prinsipp 8), via samme renormalisering som
+  resten av modellen.
+- `health@1.1.0`/`1.2.1` beholdes uendret; `1.3.0` er additiv og bærer egen `confidence`/caveats.
+- Kalibreringen kobles inn i kalibrerings-provenansen (ADR 0106), så også matgruppe-tersklene blir
+  sporbare til `src-helsedir-kostrad`.
+
+### 4. Confidence og forklarbarhet
+
+Matgruppe-signalet får confidence fra klassifiserings­sikkerheten (kjent kategori + kvalitetssikret
+fullkorn/bearbeidet-flagg = høy; ukjent = lav, og da trekker det ikke ned). Hver ingrediens forklares
+i klartekst: «belgvekst – oppmuntret i kostrådene (+)», «bearbeidet kjøtt – begrenses (−)».
+
+## Unngå dobbelttelling (viktig)
+
+Sammensetnings­modellen straffer allerede salt, mettet fett, tilsatt sukker og energitetthet. For å
+ikke straffe det samme to ganger:
+
+- Matgruppe-komponenten skal være **ortogonal**: den vurderer GRUPPETILHØRIGHET (er dette en
+  grønnsak/belgvekst/fullkorn/fisk vs. rødt/bearbeidet kjøtt/sukkervare), ikke nærings­tallene.
+- Salt og tilsatt sukker beholdes i sammensetnings­modellen (B), IKKE i matgruppe-komponenten, for å
+  unngå overlapp. Matgruppe-komponenten dekker det kostrådene sier som IKKE allerede fanges av
+  næringsprofilen (selve matvarevalget).
+
+## Risiko og begrensninger
+
+- Fortsatt **heuristisk** nærings-/kostholdsmodell, ikke en validert medisinsk helsevurdering.
+- Matgruppe-reduksjonisme: en sterkt bearbeidet plantebasert vare er ikke automatisk «sunn». Derfor
+  beholdes sammensetnings­modellen som hovedmotor; matgruppe-signalet er et tillegg, ikke en overstyring.
+- Daglige/ukentlige kostråds-mål vs. per-porsjon-skår: oversettelsen må gjøres forsiktig og
+  dokumenteres (ikke late som en porsjon = en ukesdose).
+- Krever to nye kuraterte datasett (fullkorn-, bearbeidet-flagg) med provenans før `published`.
+
+## Foreslått faseplan
+
+1. **Data:** kuratert `kostrad_food_group`-mapping (gjenbruk `IngredientCategory` + fullkorn/bearbeidet-
+   flagg) med kilde, `isExampleData` til kvalitetssikret.
+2. **Rene avbildninger:** `mapFoodGroupAlignment(...)` i `@etisk-mat/scoring` (ren funksjon, ingen
+   skår-publisering), med tester – speiler hvordan 1.2.x-avbildningene er bygd.
+3. **Kalibrering:** avled størrelsene fra ankrene i tabellen over; sanity-sjekk mot korpuset; før
+   tallene inn i kalibrerings-provenansen (ADR 0106).
+4. **Versjon:** `health@1.3.0` + `health-recipe@1.3.0`, doc i `docs/scoring/`, ADR.
+5. **Visning:** matgruppe-bidraget forklart per ingrediens/oppskrift; kostråd-kilden kreditert på
+   `/kilder` (allerede gruppert under «Faglig grunnlag for helsevurderingen»).
+
+## Åpne spørsmål til repo-eier (du bestemmer)
+
+1. **Vil du ha en matgruppe-komponent i det hele tatt**, eller skal helse forbli ren nutrient
+   profiling? (Anbefaling: ja – det er den manglende kostråds-dimensjonen, nå med kilde.)
+2. **Vekt:** skal den fylle det reserverte D-slottet (10 av 90→100), eller et annet nivå? Hvor mye
+   skal matvarevalg telle mot næringssammensetning?
+3. **Hvilke matgrupper** skal med i v1, og med hvilken retning? (Forslag: tabellen over.)
+4. **Bearbeidet kjøtt:** like hardt nedtrekk som de epidemiologiske signalene tilsier (WHO/IARC:
+   bearbeidet kjøtt gruppe 1-karsinogen), eller mildere/konservativt i v1?
+5. **Fullkorn-/bearbeidet-flagg:** utlede deterministisk fra Matvaretabellen der mulig, eller kuratere
+   manuelt med provenans? (Anbefaling: deterministisk der data finnes, ellers kuratert.)
+6. **Magrere meieri / hvitt kjøtt / egg:** nøytrale i v1, eller egne (svakere) signaler?
+
+Si ja/nei/juster på disse, så bygger jeg datalaget og de rene avbildningene (uten å publisere skår)
+som neste steg, med tallene avledet fra ankrene – aldri fabrikkert.
+
+---
+
+Kilder (kostråds-tall): [Kostrådene – Helsedirektoratet](https://www.helsedirektoratet.no/faglige-rad/kostradene-og-naeringsstoffer/kostrad-for-befolkningen),
+[Dette bør du spise – nye nasjonale kostråd 2024](https://www.helsedirektoratet.no/nyheter/dette-bor-du-spise--nye-nasjonale-kostrad-fra-helsedirektoratet).
+Committet metodikk-grunnlag: `@etisk-mat/public-data` Helsedir-snapshot (`src-helsedir-kostrad`, ADR 0077).
