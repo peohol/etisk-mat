@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { safeNextPath } from "@/lib/auth/safe-next";
 
 export interface AuthFormState {
   error?: string;
@@ -52,7 +53,8 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     };
   }
   revalidatePath("/", "layout");
-  redirect("/konto");
+  // Tilbake til siden brukeren opprinnelig forsøkte å nå (satt av LoginGate), ellers kontosiden.
+  redirect(safeNextPath(formData.get("neste")?.toString()));
 }
 
 export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -64,7 +66,8 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
   const { error } = await client.auth.signInWithPassword(credentials);
   if (error) return { error: friendlyAuthError(error.message) };
   revalidatePath("/", "layout");
-  redirect("/konto");
+  // Tilbake til siden brukeren opprinnelig forsøkte å nå (satt av LoginGate), ellers kontosiden.
+  redirect(safeNextPath(formData.get("neste")?.toString()));
 }
 
 /** Origin for denne forespørselen (for redirect-lenker i e-poster). Vercel setter x-forwarded-*. */

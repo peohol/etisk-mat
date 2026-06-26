@@ -42,6 +42,7 @@ export default async function FavoritterPage() {
         <LoginGate
           title="Logg inn for å se favorittene dine"
           body="Du må ha en bruker for å lagre favoritter. Det er gratis, og vi lagrer bare e-postadressen din."
+          next="/favoritter"
         />
       )}
     </div>

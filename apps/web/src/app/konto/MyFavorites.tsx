@@ -16,7 +16,7 @@ const SECTIONS: { kind: FavoriteListItem["kind"]; title: string; icon: IconName 
 export function MyFavorites({ favorites }: { favorites: FavoriteListItem[] }) {
   if (favorites.length === 0) {
     return (
-      <div className="em-card em-card--pad">
+      <div className="em-card em-card--pad" style={{ maxWidth: 600 }}>
         <p className="em-muted" style={{ fontSize: 13.5, margin: 0 }}>
           Ingen favoritter ennå. Trykk på hjertet på en oppskrift eller ingrediens for å samle dem
           her.
@@ -25,8 +25,10 @@ export function MyFavorites({ favorites }: { favorites: FavoriteListItem[] }) {
     );
   }
 
+  // Listene er smale av natur (navn + «Fjern»); hold kortene innenfor en behagelig lesebredde i
+  // stedet for å strekke dem over hele siden.
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 600 }}>
       {SECTIONS.map((section) => {
         const items = favorites.filter((favorite) => favorite.kind === section.kind);
         if (items.length === 0) return null;

@@ -43,6 +43,7 @@ export default async function HandlelistePage() {
         <LoginGate
           title="Logg inn for å bruke handlelista"
           body="Du må ha en bruker for å lage en handleliste. Det er gratis, og vi lagrer bare e-postadressen din."
+          next="/handleliste"
         />
       )}
     </div>

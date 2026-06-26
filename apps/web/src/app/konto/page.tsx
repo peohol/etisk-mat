@@ -8,7 +8,7 @@ import { DeleteAccount } from "./DeleteAccount";
 import { signOut } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Min konto – Etisk mat",
+  title: "Konto – Etisk mat",
 };
 
 // Auth leser cookies per forespørsel – siden kan ikke prerendres statisk.
@@ -17,11 +17,11 @@ export const dynamic = "force-dynamic";
 export default async function KontoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ feil?: string; slettet?: string; passordEndret?: string }>;
+  searchParams: Promise<{ feil?: string; slettet?: string; passordEndret?: string; neste?: string }>;
 }) {
   const configured = isSupabaseAuthConfigured();
   const user = configured ? await getAuthenticatedUser() : null;
-  const { feil, slettet, passordEndret } = await searchParams;
+  const { feil, slettet, passordEndret, neste } = await searchParams;
 
   return (
     <div className="emd-page">
@@ -32,7 +32,7 @@ export default async function KontoPage({
         <div>
           <h1 className="emd-h1">
             <Icon name="user" size={26} />
-            Min konto
+            Konto
           </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6, maxWidth: 560 }}>
             Favoritter, handleliste og preferanser lagres på kontoen din og følger deg på alle
@@ -41,7 +41,9 @@ export default async function KontoPage({
         </div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      {/* Skjema- og kontokort trenger ikke full sidebredde – hold kolonnen smal nok til at
+          innholdet ikke spres unødig utover. */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 520 }}>
         {feil === "bekreftelse" ? (
           <CaveatBox warn icon="alert">
             Bekreftelseslenken virket ikke (utløpt eller allerede brukt). Logg inn under, eller be om
@@ -61,7 +63,7 @@ export default async function KontoPage({
             SUPABASE_ANON_KEY).
           </CaveatBox>
         ) : user ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 760 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
             <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <p style={{ fontSize: 14.5 }}>
                 Du er logget inn som <strong>{user.email}</strong>.
@@ -78,7 +80,7 @@ export default async function KontoPage({
             <DeleteAccount />
           </div>
         ) : (
-          <AuthForms />
+          <AuthForms next={neste} />
         )}
       </div>
     </div>

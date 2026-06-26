@@ -42,6 +42,7 @@ export default async function BrukervurderingerPage() {
         <LoginGate
           title="Logg inn for å se vurderingene dine"
           body="Du må ha en bruker for å vurdere oppskrifter. Det er gratis, og vi lagrer bare e-postadressen din."
+          next="/brukervurderinger"
         />
       )}
     </div>

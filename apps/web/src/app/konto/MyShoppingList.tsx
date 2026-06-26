@@ -85,7 +85,10 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
       : null;
 
   return (
-    <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div
+      className="em-card em-card--pad"
+      style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 600 }}
+    >
       {error ? (
         <p className="em-formerror" role="alert">
           {error}
