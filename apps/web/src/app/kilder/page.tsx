@@ -2,6 +2,11 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Icon } from "@etisk-mat/ui";
 import { assessedSources } from "@etisk-mat/sources";
+import {
+  HEALTH_CALIBRATION_ANCHORS,
+  HEALTH_CALIBRATION_FORMULA_VERSION,
+  HEALTH_MICRONUTRIENT_CALIBRATION,
+} from "@etisk-mat/scoring";
 
 export const metadata: Metadata = {
   title: "Kilder – Etisk mat",
@@ -76,6 +81,66 @@ const GROUPS: { dimension: string; title: string; blurb: string }[] = [
 ];
 
 const GROUP_ORDER = GROUPS.map((group) => group.dimension);
+
+/**
+ * Forklaringskort under «Faglig grunnlag for helsevurderingen»: viser hvordan helse-tersklene er
+ * kalibrert og hvilken kilde hver bygger på. Dataene kommer fra den versjonerte kalibrerings-
+ * provenansen (`@etisk-mat/scoring`, ADR 0077/0101) – ingen tall er skrevet inn her for hånd, så
+ * kortet kan aldri drive fra selve formelen.
+ */
+function HealthCalibrationCard() {
+  return (
+    <article className="em-card em-card--pad em-srccard">
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+        <span
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 9,
+            flexShrink: 0,
+            background: "var(--em-data-soft)",
+            color: "var(--em-data-ink)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Icon name="sourced" size={18} />
+        </span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Slik er helsevurderingen kalibrert</h3>
+          <p className="em-faint" style={{ fontSize: 12.5, margin: "2px 0 0" }}>
+            Helseskår {HEALTH_CALIBRATION_FORMULA_VERSION}
+          </p>
+          <p className="em-srccard__desc">
+            Helsevurderingen er en nærings­profil­modell. Grensene den bruker (for fiber, protein, salt,
+            mettet fett, sukker og energi­tetthet) er ikke valgt på frihånd – hver er forankret i en
+            etablert, kildebelagt referanse. Salt­grensen og referansene for vitaminer/mineraler bygger
+            på Helsedirektoratets kostråd og referanseverdier (NNR 2023); de øvrige på EU-regelverk for
+            ernærings­påstander, britiske FSA-trafikklys og WCRF.
+          </p>
+          <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 13.5, lineHeight: 1.5 }}>
+            {HEALTH_CALIBRATION_ANCHORS.map((anchor) => (
+              <li key={anchor.liveKey}>
+                <strong>{anchor.component}:</strong> {anchor.basis}{" "}
+                <span className="em-faint">— {anchor.sourceLabel}</span>
+              </li>
+            ))}
+            <li>
+              <strong>{HEALTH_MICRONUTRIENT_CALIBRATION.component}:</strong>{" "}
+              {HEALTH_MICRONUTRIENT_CALIBRATION.nutrientCount} næringsstoffer{" "}
+              <span className="em-faint">— {HEALTH_MICRONUTRIENT_CALIBRATION.sourceLabel}</span>
+            </li>
+          </ul>
+          <p className="em-faint" style={{ fontSize: 12, lineHeight: 1.5, marginTop: 8 }}>
+            Dette er en heuristisk nærings­profil, ikke en validert medisinsk helsevurdering. Grensene
+            kan finkalibreres videre.
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export default function KilderPage() {
   // Kun kilder vi faktisk bruker: godkjente og ikke test-fixtures.
@@ -160,6 +225,7 @@ export default function KilderPage() {
                   </div>
                 </article>
               ))}
+              {group.dimension === "scoring_methodology" ? <HealthCalibrationCard /> : null}
             </section>
           );
         })}

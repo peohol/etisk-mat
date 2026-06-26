@@ -111,32 +111,36 @@ export const MICRONUTRIENT_UNITS = Object.keys(
 // Matvaretabellen-korpusets faktiske distribusjon (n=47). Fortsatt heuristisk nutrient profiling –
 // ikke en validert medisinsk helsevurdering.
 
+// Terskelkonstantene under er EKSPORTERT slik at kalibrerings-provenansdatasettet
+// (`healthCalibrationProvenance.ts`) og dets drift-test kan referere ÉN sannhetskilde – ingen
+// dobbeltføring av tall mellom kode, datasett og docs. Verdiene/oppførselen er uendret.
+
 /** Fiber per 100 g for full delpoeng. EU «høyt fiberinnhold» = ≥ 6 g/100 g (korpus: p90 ≈ 9,4). */
-const FIBER_PER_100G_HIGH = 6;
+export const FIBER_PER_100G_HIGH = 6;
 /** Fiber per 100 kcal for full delpoeng. EU «høyt fiberinnhold» (alt.) = ≥ 3 g/100 kcal. */
-const FIBER_PER_100KCAL_HIGH = 3;
+export const FIBER_PER_100KCAL_HIGH = 3;
 /** Protein per 100 kcal for full delpoeng. EU «høyt proteininnhold» = 20 E% = 5 g protein/100 kcal. */
-const PROTEIN_PER_100KCAL_HIGH = 5;
+export const PROTEIN_PER_100KCAL_HIGH = 5;
 
 /**
  * Energitetthet: «fri» terskel (kcal/100 g) før energi gir trekk, og skala for trekket. WCRF regner
  * < 125 kcal/100 g som LAV energitetthet (fri); skalaen gir ~41 trekk ved 400 kcal/100 g (korpus p75
  * ≈ 345) og når taket ved ~792 kcal/100 g (rene oljer/fett).
  */
-const ENERGY_DENSITY_FREE_KCAL = 125;
+export const ENERGY_DENSITY_FREE_KCAL = 125;
 const ENERGY_DENSITY_PENALTY_PER_KCAL = 0.15;
 
 /** Salt per 100 g: trekk per gram og tak. FSA-trafikklys rødt ≥ 1,5 g/100 g → ~45 trekk. */
-const SALT_PENALTY_PER_G = 30;
+export const SALT_PENALTY_PER_G = 30;
 const SALT_PENALTY_CAP = 80;
 /** Salt per porsjon (oppskrift): måltidsnært mål. Helsedir ≤ 5 g/dag → ~1,7 g/måltid → ~51 trekk. */
-const SALT_SERVING_PENALTY_PER_G = 30;
+export const SALT_SERVING_PENALTY_PER_G = 30;
 const SALT_SERVING_PENALTY_CAP = 80;
 /** Mettet fett per 100 g: trekk per gram og tak. FSA-trafikklys rødt ≥ 5 g/100 g → 50 trekk (midt). */
-const SATFAT_PENALTY_PER_G = 10;
+export const SATFAT_PENALTY_PER_G = 10;
 const SATFAT_PENALTY_CAP = 70;
 /** Tilsatt sukker per 100 g: HARDERE trekk (primær). FSA sukker rødt ≥ 22,5 g/100 g → mot taket. */
-const ADDED_SUGAR_PENALTY_PER_G = 4;
+export const ADDED_SUGAR_PENALTY_PER_G = 4;
 const ADDED_SUGAR_PENALTY_CAP = 80;
 /** Totalt sukker per 100 g: MILDERE trekk (svakere proxy når tilsatt sukker mangler – bevisst lav). */
 const TOTAL_SUGAR_PROXY_PENALTY_PER_G = 2;

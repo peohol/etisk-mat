@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { EvidenceItem, SourceRecord, type SourceDimension } from "@etisk-mat/domain";
-import { assessEvidenceSourceApproval } from "@etisk-mat/scoring";
+import {
+  assessEvidenceSourceApproval,
+  calibrationSourceRecordIds,
+  HEALTH_MICRONUTRIENT_CALIBRATION,
+} from "@etisk-mat/scoring";
 import {
   APPROVED_REAL_SOURCE_IDS,
   assessedSources,
+  findSourceRecord,
   isApprovedForFullUse,
   sourceAssessments,
   sourceRecords,
@@ -300,5 +305,26 @@ describe("admin-data er konsistent med domenemodellen", () => {
   it("PhyFoodComp er fortsatt restricted (ikke-kommersiell) og ikke publiserbar", () => {
     expect(rec("src-phyfoodcomp").approvalStatus).toBe("restricted");
     expect(publishable("src-phyfoodcomp", "scoring_methodology")).toBe(false);
+  });
+});
+
+describe("helse-kalibrerings-provenans ↔ kilderegisteret (ADR 0077/0101)", () => {
+  it("alle kilde-id-ene helse-kalibreringen viser til finnes i registeret", () => {
+    for (const id of calibrationSourceRecordIds()) {
+      expect(findSourceRecord(id), `kalibrerings-kilde mangler i registeret: ${id}`).toBeDefined();
+    }
+  });
+
+  it("salt-per-porsjon-ankeret peker på en Helsedir-kilde godkjent for scoring_methodology", () => {
+    const helsedir = findSourceRecord("src-helsedir-kostrad");
+    expect(helsedir?.allowedForDimensions).toContain("scoring_methodology");
+    // Samme kilde-id som Helsedir-metodikk-snapshotet (@etisk-mat/public-data) dokumenterer.
+    expect(helsedir?.publisher).toContain("Helsedirektoratet");
+  });
+
+  it("mikronæringskalibreringen er forankret i registrerte Helsedir-/NNR-kilder", () => {
+    for (const id of HEALTH_MICRONUTRIENT_CALIBRATION.sourceRecordIds) {
+      expect(findSourceRecord(id), `mikronæringskilde mangler i registeret: ${id}`).toBeDefined();
+    }
   });
 });
