@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { Score, ScoreDimension, SourceType } from "@etisk-mat/domain";
 import { Icon } from "./Icon";
 import type { IconName } from "./Icon";
@@ -538,7 +539,7 @@ export function Sheet({
   children: ReactNode;
 }) {
   const headStyle: CSSProperties | undefined = centered ? { paddingTop: 16 } : undefined;
-  return (
+  const overlay = (
     <div
       className={`em-overlay${centered ? " em-overlay--centered" : ""}`}
       onClick={onClose}
@@ -573,4 +574,11 @@ export function Sheet({
       </div>
     </div>
   );
+  // Portaler overlayet til <body> så modalen alltid ligger øverst i stacking-rekkefølgen,
+  // uavhengig av hvor den monteres. Uten dette fanges overlayet i forelderens stacking-kontekst
+  // (f.eks. den sticky filter-railen), og positionerte/transformerte kort-elementer – stjernene
+  // (position: relative) eller et kort som løftes med transform på hover – kan male seg foran
+  // modalen. <body> finnes kun i nettleseren; SSR har ingen, men forelderen rendrer uansett Sheet
+  // kun klient-side (når den er åpnet), så vi faller trygt tilbake til inline-rendring der.
+  return typeof document !== "undefined" ? createPortal(overlay, document.body) : overlay;
 }

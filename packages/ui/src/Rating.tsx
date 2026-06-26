@@ -40,7 +40,9 @@ export function RatingStars({
       style={{ display: "inline-flex", alignItems: "center", gap: 7 }}
       aria-label={count > 0 ? `${fmtAverage(average)} av 5 stjerner, ${count} stemmer` : "Ingen stemmer ennå"}
     >
-      <span style={{ position: "relative", display: "inline-block", lineHeight: 0, zIndex: 0 }}>
+      {/* `position: relative` er kun containing block for fyll-overlayet under – ingen egen z-index,
+          så stjernene deler kortets stacking-nivå og kan ikke male seg foran modaler/overlay. */}
+      <span style={{ position: "relative", display: "inline-block", lineHeight: 0 }}>
         <span style={rowStyle}>
           {[0, 1, 2, 3, 4].map((index) => (
             <Star key={index} size={size} fill="var(--em-line-strong)" />
