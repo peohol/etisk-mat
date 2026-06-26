@@ -448,6 +448,35 @@ describe("planReviewResolutions", () => {
     expect(plan.outcomes[0]?.reason).toContain("http(s)");
   });
 
+  it("enter_data hoppes over når grunnlaget ikke er skårbart for enheten (wq_* krever absolute)", () => {
+    const recipe = recipeWithStorfe();
+    const issue = ReviewIssue.parse({
+      id: "issue-cand-1-missing_welfare-line0",
+      kind: "missing_welfare",
+      severity: "warning",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      ingredientId: "ing-storfe",
+      linePosition: 0,
+      explanation: "x",
+      detectedAt: TS,
+    });
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [
+        resolution(issue.id, "enter_data", {
+          freeText: "Velferd 60 (slakt).",
+          structuredPayload: { value: 60, valueUnit: "wq_slaughter", valueBasis: "per_kg", sourceTitle: "X" },
+        }),
+      ],
+      NOW,
+    );
+    expect(plan.evidenceToWrite).toEqual([]);
+    expect(plan.outcomes[0]?.applied).toBe(false);
+    expect(plan.outcomes[0]?.reason).toContain("grunnlag");
+  });
+
   it("enter_data hoppes over på et issue uten ingredientId", () => {
     const recipe = recipeWithStorfe();
     const issue = ReviewIssue.parse({

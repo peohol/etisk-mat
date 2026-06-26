@@ -9,6 +9,9 @@ import {
   type ReviewResolutionAction,
 } from "@etisk-mat/domain";
 import { handleApplyReviewIssues, staticResolutionsPort } from "./applyReviewIssuesCli";
+import { loadAdminEvidence, saveAdminEvidence } from "./fileStores";
+import { EvidenceItem } from "@etisk-mat/domain";
+import { existsSync } from "node:fs";
 
 const TS = "2026-06-25T00:00:00.000Z";
 const NOW = "2026-06-26T12:00:00.000Z";
@@ -211,6 +214,26 @@ describe("handleApplyReviewIssues", () => {
     expect(adminEv.evidence[0]!.value).toBe(0.02);
     expect((adminEv.evidence[0]!.source as { sourceType: string }).sourceType).toBe("manual_entry");
     expect((await readIssueStatuses())["issue-env-salt"]).toBe("resolved");
+  });
+
+  it("saveAdminEvidence avviser sti-utrygt subjectId (sti-traversering)", async () => {
+    const evil = EvidenceItem.parse({
+      id: "ev-evil",
+      subjectType: "ingredient",
+      subjectId: "../../evil",
+      claim: "x",
+      dimension: "environment",
+      value: 1,
+      valueUnit: "kg_co2e",
+      valueBasis: "per_kg",
+      source: { id: "srcm-evil", sourceType: "manual_entry", title: "X", retrievedAt: TS },
+      confidence: 0.5,
+      retrievedAt: TS,
+    });
+    await saveAdminEvidence(baseDir, [evil]);
+    // Ingen fil skrevet utenfor admin-evidence/, og lesing av et sti-utrygt id gir tom liste.
+    expect(existsSync(path.join(baseDir, "..", "evil.json"))).toBe(false);
+    expect(await loadAdminEvidence(baseDir, "../../evil")).toEqual([]);
   });
 
   it("requeue i dry-run re-inntar IKKE, bare rapporterer", async () => {

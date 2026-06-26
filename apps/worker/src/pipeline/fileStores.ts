@@ -190,8 +190,17 @@ export async function loadReviewIssues(baseDir: string, candidateId: string): Pr
   return list.map((issue) => validateOrThrow(ReviewIssue, issue, "ReviewIssue"));
 }
 
+/**
+ * Trygt fil-navnsegment? Avviser sti-separatorer, null-byte og tomme id-er, så en crafted `ingredientId`
+ * («../../x») IKKE kan skrive/lese utenfor `admin-evidence/` (sti-traversering). Code-review-funn, ADR 0113.
+ */
+function isSafePathSegment(value: string): boolean {
+  return value.length > 0 && !/[/\\\0]/.test(value);
+}
+
 /** Leser admin-innlagte bevis (enter_data, ADR 0113) for én ingrediens (tom liste hvis ingen artefakt). */
 export async function loadAdminEvidence(baseDir: string, ingredientId: string): Promise<EvidenceItem[]> {
+  if (!isSafePathSegment(ingredientId)) return [];
   const file = path.join(baseDir, "admin-evidence", `${ingredientId}.json`);
   if (!existsSync(file)) return [];
   const raw = (await readJson(file)) as { evidence?: unknown };
@@ -199,20 +208,28 @@ export async function loadAdminEvidence(baseDir: string, ingredientId: string): 
   return list.map((item) => validateOrThrow(EvidenceItem, item, "EvidenceItem"));
 }
 
-/** Admin-innlagte bevis for én ingrediens + dimensjon – brukes til å union-e inn i bevis-oppslagene. */
+/**
+ * Admin-innlagte bevis for én ingrediens + dimensjon – brukes til å union-e inn i bevis-oppslagene.
+ * Filtrerer på subjectType/subjectId (som base-oppslagene), ikke bare dimensjon, så et ev. feilnøklet
+ * bevis ikke lekker inn for feil subjekt.
+ */
 export async function loadAdminEvidenceFor(
   baseDir: string,
   ingredientId: string,
   dimension: ScoreDimension,
 ): Promise<EvidenceItem[]> {
   return (await loadAdminEvidence(baseDir, ingredientId)).filter(
-    (item) => item.dimension === dimension,
+    (item) =>
+      item.subjectType === "ingredient" &&
+      item.subjectId === ingredientId &&
+      item.dimension === dimension,
   );
 }
 
 /**
  * Lagrer admin-innlagte bevis (enter_data, ADR 0113), gruppert per ingrediens og UPSERTET på `id`
- * (deterministiske id-er ⇒ re-anvending erstatter, dupliserer ikke). Validerer hvert bevis først.
+ * (deterministiske id-er ⇒ re-anvending erstatter, dupliserer ikke). Validerer hvert bevis først, og
+ * hopper over bevis med usikkert/sti-utrygt subjectId (sti-traversering).
  */
 export async function saveAdminEvidence(
   baseDir: string,
@@ -221,7 +238,7 @@ export async function saveAdminEvidence(
   const byIngredient = new Map<string, EvidenceItem[]>();
   for (const item of evidence) {
     validateOrThrow(EvidenceItem, item, "EvidenceItem");
-    if (item.subjectId === undefined) continue;
+    if (item.subjectId === undefined || !isSafePathSegment(item.subjectId)) continue;
     const list = byIngredient.get(item.subjectId) ?? [];
     list.push(item);
     byIngredient.set(item.subjectId, list);

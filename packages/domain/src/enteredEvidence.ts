@@ -72,25 +72,43 @@ export function dimensionForValueUnit(unit: EvidenceValueUnit): ScoreDimension |
   return undefined;
 }
 
-/** Tar to tall for å være «samme» (2 % relativ toleranse + lite absoluttgulv) – fanger grove avvik/typo. */
+/**
+ * Hvilke `valueBasis` skåringslaget FAKTISK konsumerer for en enhet (slik at et fylt hull virkelig
+ * teller, ikke bare lagres). Speiler scorerne: næring per_100g (`recipeNutrients`), miljø-LCA per_kg/
+ * per_100g (`environmentV1`), `biodiversity_risk` absolutt (indikator i [0,100]), velferd `wq_*`
+ * absolutt (`welfareV1`), pris per_kg/per_100g (`recipePrice`). Tom liste ⇒ enheten har ingen skårbar
+ * basis (og hører ikke hjemme som et `enter_data`-datahull). Ren funksjon.
+ */
+export function allowedBasesForValueUnit(unit: EvidenceValueUnit): EvidenceValueBasis[] {
+  if (unit === "nok") return ["per_kg", "per_100g"];
+  if (HEALTH_VALUE_UNITS.has(unit)) return ["per_100g"];
+  if (unit === "biodiversity_risk") return ["absolute"];
+  if (ENVIRONMENT_VALUE_UNITS.has(unit)) return ["per_kg", "per_100g"];
+  if (WELFARE_VALUE_UNITS.has(unit)) return ["absolute"];
+  return [];
+}
+
+/** Tar to tall for å være «samme» (2 % relativ toleranse + bittelite float-gulv) – fanger grove avvik/typo. */
 function numbersClose(a: number, b: number): boolean {
-  return Math.abs(a - b) <= Math.max(0.01, Math.abs(b) * 0.02);
+  return Math.abs(a - b) <= Math.max(Math.abs(b) * 0.02, 1e-9);
 }
 
 /**
- * Kandidat-tallverdier for ett tall-token. Et desimalledd på NØYAKTIG tre siffer er tvetydig (engelsk
- * tusenskille «2,500» = 2500 ELLER norsk desimal = 2,5) – da returneres BEGGE tolkningene, så
- * kryssjekken ikke gir et falskt avvik på et gyldig tall.
+ * Kandidat-tallverdier for ett tall-token. Tåler manglende heltallsdel («,5»/«.5» → 0,5). Et desimalledd
+ * på NØYAKTIG tre siffer MED en heltallsdel er tvetydig (engelsk tusenskille «2,500» = 2500 ELLER norsk
+ * desimal = 2,5) – da returneres BEGGE tolkningene, så kryssjekken ikke gir et falskt avvik.
  */
 function candidateValues(token: string): number[] {
-  const match = /^(\d+)(?:[.,](\d+))?$/.exec(token);
-  if (match === null || match[1] === undefined) return [];
-  const intPart = match[1];
-  const frac = match[2];
-  if (frac === undefined) return [Number(intPart)];
-  const asDecimal = Number(`${intPart}.${frac}`);
-  if (frac.length === 3) return [asDecimal, Number(`${intPart}${frac}`)];
-  return [asDecimal];
+  const withSeparator = /^(\d*)[.,](\d+)$/.exec(token);
+  if (withSeparator !== null) {
+    const intPart = withSeparator[1] === "" ? "0" : withSeparator[1]!;
+    const frac = withSeparator[2]!;
+    const asDecimal = Number(`${intPart}.${frac}`);
+    if (frac.length === 3 && withSeparator[1] !== "") return [asDecimal, Number(`${intPart}${frac}`)];
+    return [asDecimal];
+  }
+  const integer = /^\d+$/.exec(token);
+  return integer !== null ? [Number(token)] : [];
 }
 
 /**
@@ -102,7 +120,7 @@ export function crossCheckEnteredNumber(
   freeText: string,
   value: number,
 ): { matched: boolean; found: number[] } {
-  const tokens = freeText.match(/\d+(?:[.,]\d+)?/g) ?? [];
+  const tokens = freeText.match(/\d+(?:[.,]\d+)?|[.,]\d+/g) ?? [];
   const found = tokens.flatMap(candidateValues);
   return { matched: found.some((candidate) => numbersClose(candidate, value)), found };
 }
@@ -147,6 +165,15 @@ export function buildEnteredEvidence(
   const dimension = dimensionForValueUnit(input.valueUnit);
   if (dimension === undefined) {
     throw new Error(`Enheten «${input.valueUnit}» har ingen skåringsdimensjon og kan ikke legges inn her.`);
+  }
+  // Håndhev at grunnlaget faktisk er ett skåringslaget konsumerer – ellers ville beviset lagres og
+  // hullet markeres løst, men skåren forblir umettet (bevis-oppslaget returnerer det, men scoreren
+  // hopper over feil basis). Code-review-funn, ADR 0113.
+  const allowedBases = allowedBasesForValueUnit(input.valueUnit);
+  if (!allowedBases.includes(input.valueBasis)) {
+    throw new Error(
+      `Enheten «${input.valueUnit}» krever grunnlag ${allowedBases.join("/")} (ikke «${input.valueBasis}»).`,
+    );
   }
   const idStem = `${input.ingredientId}-${input.valueUnit}-${input.valueBasis}`;
   const claim =

@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { EvidenceItem } from "./evidence";
+import { EvidenceItem, EvidenceValueUnit } from "./evidence";
 import {
+  allowedBasesForValueUnit,
   buildEnteredEvidence,
   crossCheckEnteredNumber,
   dimensionForValueUnit,
 } from "./enteredEvidence";
+
+/** Enheter UTEN en skåringsdimensjon (forventet undefined / tom basis-liste). */
+const NON_DIMENSION_UNITS = new Set(["g", "mg", "µg", "g_per_ml", "unknown"]);
 
 const NOW = "2026-06-26T12:00:00.000Z";
 
@@ -23,6 +27,31 @@ describe("dimensionForValueUnit", () => {
     expect(dimensionForValueUnit("g_per_ml")).toBeUndefined();
     expect(dimensionForValueUnit("unknown")).toBeUndefined();
     expect(dimensionForValueUnit("g")).toBeUndefined();
+  });
+
+  it("dekker HELE EvidenceValueUnit-enumet (mot drift): hver enhet har dimensjon ⟺ ikke i unntakssettet, og dimensjonerte enheter har minst ett skårbart grunnlag", () => {
+    for (const unit of EvidenceValueUnit.options) {
+      const dimension = dimensionForValueUnit(unit);
+      const bases = allowedBasesForValueUnit(unit);
+      if (NON_DIMENSION_UNITS.has(unit)) {
+        expect(dimension, unit).toBeUndefined();
+        expect(bases, unit).toEqual([]);
+      } else {
+        expect(dimension, unit).toBeDefined();
+        expect(bases.length, unit).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe("allowedBasesForValueUnit", () => {
+  it("speiler grunnlaget scorerne konsumerer", () => {
+    expect(allowedBasesForValueUnit("kcal")).toEqual(["per_100g"]);
+    expect(allowedBasesForValueUnit("nok")).toEqual(["per_kg", "per_100g"]);
+    expect(allowedBasesForValueUnit("kg_co2e")).toEqual(["per_kg", "per_100g"]);
+    expect(allowedBasesForValueUnit("biodiversity_risk")).toEqual(["absolute"]);
+    expect(allowedBasesForValueUnit("wq_slaughter")).toEqual(["absolute"]);
+    expect(allowedBasesForValueUnit("g_per_ml")).toEqual([]);
   });
 });
 
@@ -43,6 +72,17 @@ describe("crossCheckEnteredNumber", () => {
   it("tolker tvetydig tusenskille begge veier (2,500 = 2500 ELLER 2,5)", () => {
     expect(crossCheckEnteredNumber("utslipp 2,500 g", 2500).matched).toBe(true);
     expect(crossCheckEnteredNumber("utslipp 2,500 g", 2.5).matched).toBe(true);
+  });
+
+  it("matcher desimaltall uten ledende null («,5»/«.5» = 0,5)", () => {
+    expect(crossCheckEnteredNumber("ca ,5 kg per kg", 0.5).matched).toBe(true);
+    expect(crossCheckEnteredNumber("ca .5 kg per kg", 0.5).matched).toBe(true);
+  });
+
+  it("har skarp toleranse også for små verdier (mg/µg) – fanger ~3x feil", () => {
+    // 0,005 vs 0,014: tidligere absoluttgulv (0,01) godtok dette feilaktig.
+    expect(crossCheckEnteredNumber("0,014 mg jern", 0.005).matched).toBe(false);
+    expect(crossCheckEnteredNumber("0,005 mg jern", 0.005).matched).toBe(true);
   });
 });
 
@@ -95,5 +135,21 @@ describe("buildEnteredEvidence", () => {
         { now: NOW, crossCheckMatched: true },
       ),
     ).toThrow();
+  });
+
+  it("kaster når grunnlaget ikke er ett scoreren konsumerer (f.eks. wq_* må være absolute)", () => {
+    expect(() =>
+      buildEnteredEvidence(
+        { ...base, valueUnit: "wq_slaughter", valueBasis: "per_kg", value: 60 },
+        { now: NOW, crossCheckMatched: true },
+      ),
+    ).toThrow(/grunnlag/);
+    // Riktig basis går fint:
+    expect(() =>
+      buildEnteredEvidence(
+        { ...base, valueUnit: "wq_slaughter", valueBasis: "absolute", value: 60 },
+        { now: NOW, crossCheckMatched: true },
+      ),
+    ).not.toThrow();
   });
 });

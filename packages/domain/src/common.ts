@@ -80,6 +80,20 @@ export function norwegianStemPattern(stems: string, flags = ""): RegExp {
   return new RegExp(`\\b(?:${stems})${NORWEGIAN_INFLECTION_SUFFIX}`, flags);
 }
 
+/**
+ * Sant kun for http(s)-URL-er – avviser javascript:/data:/file:-skjema o.l. som ellers kan rendres som
+ * en klikkbar lenke (lenke-injeksjon). Brukes som sikkerhetsgate for ALL admin-/kilde-oppgitt URL
+ * (ADR 0110/0113). Delt helper – ikke dupliser per kall.
+ */
+export function isHttpUrl(value: string): boolean {
+  try {
+    const protocol = new URL(value).protocol;
+    return protocol === "http:" || protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 /** ISO 8601 dato-tid. UTC (Z-suffiks) anbefales. */
 export const IsoDateTime = z.string().datetime({ offset: true });
 

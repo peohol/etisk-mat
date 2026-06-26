@@ -8,9 +8,9 @@ import {
   RecipeIngredient,
   buildEnteredEvidence,
   crossCheckEnteredNumber,
-  dimensionForValueUnit,
   displayToCanonical,
   hasDeterministicConversion,
+  isHttpUrl,
   type EvidenceItem,
   type ReviewIssue,
   type ReviewIssueKind,
@@ -72,16 +72,6 @@ function stringFrom(payload: Record<string, unknown> | undefined, key: string): 
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-/** Sant kun for http(s)-URL-er – avviser javascript:/data:/file: o.l. som ellers rendres som lenke. */
-function isHttpUrl(value: string): boolean {
-  try {
-    const protocol = new URL(value).protocol;
-    return protocol === "http:" || protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Bygger et admin-innlagt {@link EvidenceItem} for `enter_data` fra resolusjonens felter (eller en grunn
  * til at det ikke går). Tallet kryssjekkes deterministisk mot kildeutdraget (ADR 0101): et avvik gir en
@@ -102,9 +92,6 @@ function buildEnterDataEvidence(
       reason:
         "enter_data krever value (tall), valueUnit, valueBasis og sourceTitle i structuredPayload.",
     };
-  }
-  if (dimensionForValueUnit(unit.data) === undefined) {
-    return { reason: `valueUnit «${unit.data}» har ingen skåringsdimensjon og kan ikke legges inn her.` };
   }
   const sourceUrl = stringFrom(payload, "sourceUrl");
   if (sourceUrl !== undefined && !isHttpUrl(sourceUrl)) {

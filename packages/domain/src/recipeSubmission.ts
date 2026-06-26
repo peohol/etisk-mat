@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Id, IsoDateTime } from "./common";
+import { Id, IsoDateTime, isHttpUrl } from "./common";
 
 /**
  * Admin-innsendt oppskriftskandidat – pipeline-innboksen (ADR 0110, fase 1 av visjonen i
@@ -13,16 +13,6 @@ import { Id, IsoDateTime } from "./common";
  * Rå tekst gjengis uendret; ingen tolkning skjer her (det er pipelinens ekstraksjons-/standardiserings-
  * steg). Kun strukturerte metadata + status.
  */
-
-/** Sant kun for http(s)-URL-er – avviser javascript:/data:/file: o.l. som rendres som lenke. */
-function isHttpUrl(value: string): boolean {
-  try {
-    const protocol = new URL(value).protocol;
-    return protocol === "http:" || protocol === "https:";
-  } catch {
-    return false;
-  }
-}
 
 /** Innboks-status for en admin-innsendt kandidat (atskilt fra `RecipeCandidateStatus` i fil-pipelinen). */
 export const RecipeSubmissionStatus = z.enum([

@@ -27,14 +27,21 @@ Effektuer `enter_data` deterministisk i apply-laget, med kildebelagt bevis + ADR
    - `buildEnteredEvidence(input, ctx)` bygger et validert, kildebelagt `EvidenceItem` (kilde
      `manual_entry`, deterministisk id pr. ingrediens+enhet+grunnlag ⇒ idempotent), med en tydelig
      caveat i `notes` når kryssjekken ikke matchet.
+   - `allowedBasesForValueUnit(unit)` håndhever at `valueBasis` er ett skåringslaget FAKTISK konsumerer
+     (næring per_100g, miljø-LCA per_kg/per_100g, `biodiversity_risk`/`wq_*` absolutt, pris per_kg/
+     per_100g) – ellers ville hullet markeres løst uten at skåren faktisk fikk tallet.
 2. **Apply-lag** (`planReviewResolutions`): `enter_data` bygger beviset fra resolusjonens
    `freeText` + `structuredPayload` (`value`/`valueUnit`/`valueBasis`/`sourceTitle`/valgfri
    `sourceUrl`/`claim`/`confidence`), kjører kryssjekken, og legger beviset i `plan.evidenceToWrite`.
-   Kilde-URL låses til http(s) (samme sikring som ADR 0110). Ugyldige felter hoppes over med en grunn.
+   Kilde-URL låses til http(s) via den delte `isHttpUrl` (samme sikring som ADR 0110). Ugyldige felter
+   hoppes over med en grunn.
 3. **Persistens** (`fileStores`): nytt skrivbart lag `admin-evidence/<ingredientId>.json` (`saveAdminEvidence`
-   upserter på id). Bevis-oppslagene (`nutritionFor`/`environmentFor`/`welfareFor`/`priceFor`) UNION-er nå
-   inn admin-bevis for samme ingrediens+dimensjon, så et fylt hull faktisk teller i skåringen ved neste
-   kjøring. Apply-CLI-et persisterer `plan.evidenceToWrite` og rapporterer kryssjekk-advarsler.
+   upserter på id). `ingredientId` valideres som et trygt fil-navnsegment (ingen sti-separatorer) før det
+   brukes i en sti – så en crafted id ikke kan skrive/lese utenfor katalogen (sti-traversering). Bevis-
+   oppslagene (`nutritionFor`/`environmentFor`/`welfareFor`/`priceFor`) UNION-er nå inn admin-bevis for
+   samme ingrediens+dimensjon (filtrert på subjectType/subjectId), så et fylt hull faktisk teller i
+   skåringen ved neste kjøring. Apply-CLI-et persisterer `plan.evidenceToWrite` og rapporterer
+   kryssjekk-advarsler.
 
 ### Varsle, ikke hard-stoppe (kryssjekken)
 
