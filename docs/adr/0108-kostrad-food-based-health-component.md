@@ -5,7 +5,7 @@
   først kildebelagt anker-datasett + matgruppe-klassifisering + ren beregning (ingen skårendring),
   deretter formel-byttet med re-skåring.
 - Dato: 2026-06-26
-- Relaterte: ADR 0077 (Helsedir-innhenting, `src-helsedir-kostrad`), ADR 0106 (kalibrerings-provenans),
+- Relaterte: ADR 0077 (Helsedir-innhenting, `src-helsedir-kostrad`), ADR 0109 (kalibrerings-provenans),
   ADR 0100/0101 (health@1.2.x), ADR 0096 (re-skoping – fjernet matgruppe-utfallsdelskåren),
   forslag `docs/scoring/proposals/08-kostrad-matgruppe-helsekomponent.md`,
   CLAUDE.md-prinsipp 1 (provenance), 4 (versjonerte formler), 8 (aggregering fra grunndata),
@@ -19,7 +19,7 @@ hvilken **matgruppe** en ingrediens tilhører. Helsedirektoratets kostråd er de
 sukker). Den opprinnelige matgruppe-delskåren («Utfallsdata for matgruppen», vekt 20) ble fjernet i
 ADR 0096 fordi det manglet en egnet, kildebelagt datakilde.
 
-Etter ADR 0077 er den kilden nå **godkjent og åpnet** (`src-helsedir-kostrad`), og ADR 0106 gjorde
+Etter ADR 0077 er den kilden nå **godkjent og åpnet** (`src-helsedir-kostrad`), og ADR 0109 gjorde
 helse-kalibreringen sporbar. Det committede snapshotet er en metodikk-/provenansmanifest på
 dokumentnivå – ikke selve kostråd-tallene; de kvantitative ankrene er eksternt sitert og bør committes
 som eget, versjonert anker-datasett før kalibrering (se forslag 08, faseplan steg 1). Dermed kan
@@ -40,7 +40,7 @@ kjøtt sterkest ned; belgvekster sterkest opp; magert hvitt kjøtt/egg/magert me
   samme måte som `health@1.2.1` forankret sammensetnings­tersklene (ADR 0101). **Ingen vekt fabrikkeres.**
 - Komponenten legges i det reserverte D-slottet (ADR 0100), aggregeres massevektet på oppskriftsnivå
   (prinsipp 8), holdes ortogonal til sammensetnings­modellen for å unngå dobbelttelling, og kobles inn
-  i kalibrerings-provenansen (ADR 0106).
+  i kalibrerings-provenansen (ADR 0109).
 
 Detaljert design, kvantitative ankre med kilder, risikoer og åpne spørsmål: se forslag 08.
 
@@ -65,5 +65,5 @@ re-skåring (ADR 0068). **Publiserte skår endres først ved formel-byttet**, ik
 ## Hvis forslaget forkastes
 
 Helseskåren forblir ren nutrient profiling. Det committede kostråd-snapshotet (ADR 0077) og
-kalibrerings-provenansen (ADR 0106) består uansett som sporbart faglig grunnlag; D-slottet forblir
+kalibrerings-provenansen (ADR 0109) består uansett som sporbart faglig grunnlag; D-slottet forblir
 reservert.

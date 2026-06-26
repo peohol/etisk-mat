@@ -3,7 +3,7 @@
 > **Status:** **GODKJENT av repo-eier 2026-06-26.** Vedtatt vekt: **10 %** (det reserverte D-slottet);
 > matgruppe-rekkefølgen/retningene under er bekreftet. Implementeres som en NY, versjonert delkomponent
 > (`health@1.3.0`) – ikke en endring av dagens terskler. Bygger på at Helsedir er godkjent kilde
-> (ADR 0077, `src-helsedir-kostrad`) og at helse-kalibreringen er gjort sporbar (ADR 0106). Se ADR 0108.
+> (ADR 0077, `src-helsedir-kostrad`) og at helse-kalibreringen er gjort sporbar (ADR 0109). Se ADR 0108.
 
 ## Kort sagt
 
@@ -92,7 +92,7 @@ sanity-sjekkes mot Matvaretabellen-korpuset. Ingen vekt settes «på frihånd».
   **massevektet** over ingrediensene (ikke naivt snitt – prinsipp 8), via samme renormalisering som
   resten av modellen.
 - `health@1.1.0`/`1.2.1` beholdes uendret; `1.3.0` er additiv og bærer egen `confidence`/caveats.
-- Kalibreringen kobles inn i kalibrerings-provenansen (ADR 0106), så også matgruppe-tersklene blir
+- Kalibreringen kobles inn i kalibrerings-provenansen (ADR 0109), så også matgruppe-tersklene blir
   sporbare til `src-helsedir-kostrad`.
 
 ### 4. Confidence og forklarbarhet
@@ -131,7 +131,7 @@ ikke straffe det samme to ganger:
 3. **Rene avbildninger:** `mapFoodGroupAlignment(...)` i `@etisk-mat/scoring` (ren funksjon, ingen
    skår-publisering), med tester – speiler hvordan 1.2.x-avbildningene er bygd.
 4. **Kalibrering:** avled størrelsene fra anker-datasettet; sanity-sjekk mot korpuset; før tallene
-   inn i kalibrerings-provenansen (ADR 0106).
+   inn i kalibrerings-provenansen (ADR 0109).
 5. **Versjon:** `health@1.3.0` + `health-recipe@1.3.0`, doc i `docs/scoring/`, ADR.
 6. **Visning:** matgruppe-bidraget forklart per ingrediens/oppskrift; kostråd-kilden kreditert på
    `/kilder` (allerede gruppert under «Faglig grunnlag for helsevurderingen»).
