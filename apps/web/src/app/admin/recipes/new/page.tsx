@@ -157,7 +157,7 @@ export default async function NewRecipePage({
                   {submission.sourceTitle ? (
                     <p className="mt-1 text-xs text-gray-500">{preview}…</p>
                   ) : null}
-                  {submission.sourceUrl ? (
+                  {submission.sourceUrl && /^https?:\/\//i.test(submission.sourceUrl) ? (
                     <a
                       href={submission.sourceUrl}
                       target="_blank"
@@ -166,6 +166,8 @@ export default async function NewRecipePage({
                     >
                       {submission.sourceUrl}
                     </a>
+                  ) : submission.sourceUrl ? (
+                    <span className="mt-1 inline-block text-xs text-gray-500">{submission.sourceUrl}</span>
                   ) : null}
                 </li>
               );

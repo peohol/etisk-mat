@@ -41,6 +41,15 @@ describe("buildRecipeSubmission", () => {
   it("kaster på ugyldig kilde-URL", () => {
     expect(() => buildRecipeSubmission({ rawText: "tekst", sourceUrl: "ikke en url" }, CTX)).toThrow();
   });
+
+  it("avviser ikke-http(s)-skjemaer (javascript:/data:) som ellers rendres som lenke", () => {
+    expect(() =>
+      buildRecipeSubmission({ rawText: "tekst", sourceUrl: "javascript:alert(1)" }, CTX),
+    ).toThrow();
+    expect(() =>
+      buildRecipeSubmission({ rawText: "tekst", sourceUrl: "data:text/html,<script>" }, CTX),
+    ).toThrow();
+  });
 });
 
 describe("RecipeSubmission schema", () => {

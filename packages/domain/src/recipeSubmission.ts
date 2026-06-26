@@ -14,6 +14,16 @@ import { Id, IsoDateTime } from "./common";
  * steg). Kun strukturerte metadata + status.
  */
 
+/** Sant kun for http(s)-URL-er – avviser javascript:/data:/file: o.l. som rendres som lenke. */
+function isHttpUrl(value: string): boolean {
+  try {
+    const protocol = new URL(value).protocol;
+    return protocol === "http:" || protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 /** Innboks-status for en admin-innsendt kandidat (atskilt fra `RecipeCandidateStatus` i fil-pipelinen). */
 export const RecipeSubmissionStatus = z.enum([
   "inbox", // nettopp innsendt, venter på at pipelinen plukker den opp
@@ -29,8 +39,12 @@ export const RecipeSubmission = z.object({
   rawText: z.string().min(1, "Oppskriftsteksten kan ikke være tom."),
   /** Kilde-/oppskriftstittel hvis admin oppgir den. */
   sourceTitle: z.string().min(1).optional(),
-  /** Kilde-URL hvis admin oppgir den. */
-  sourceUrl: z.string().url("Kilde-URL må være en gyldig URL.").optional(),
+  /** Kilde-URL hvis admin oppgir den. KUN http(s) (ingen javascript:/data:-skjema – rendres som lenke). */
+  sourceUrl: z
+    .string()
+    .url("Kilde-URL må være en gyldig URL.")
+    .refine((value) => isHttpUrl(value), "Kilde-URL må være en http(s)-adresse.")
+    .optional(),
   /** Hvem som sendte inn (admin-id/e-post). Valgfri mens admin-auth ikke alltid er på. */
   submittedBy: z.string().min(1).optional(),
   /** Fritt admin-notat. */
