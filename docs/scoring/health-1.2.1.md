@@ -41,7 +41,7 @@ Uendret fra 1.2.0: fiber per 100 kcal (3), totalt sukker-proxy (mildere, bevisst
 Skårene endres altså for ingredienser og oppskrifter – det er hensikten. Web re-beregner live, så
 ingen datamigrasjon trengs; lagrede pipeline-skårer re-skåres via oppdateringsagenten (ADR 0068).
 
-## Strukturert kalibrerings-provenans (ADR 0106)
+## Strukturert kalibrerings-provenans (ADR 0109)
 
 «Referanseankre»-tabellen over er nå også et **strukturert, versjonert datasett**
 (`packages/scoring/src/healthCalibrationProvenance.ts`, `health-calibration-provenance@1.0.0`): hvert

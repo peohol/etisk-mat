@@ -1,0 +1,20 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Dyrevelferd har confidence på kun 32 %, som korrekt gjenspeiler et tynt kildegrunnlag (welfare@1.0.0, intensiv størrelse). Tallet 59,6 bør ikke leses som presist."
+    },
+    {
+      "category": "merge_identitet",
+      "detail": "Kildens fem ulike oster (Monterey Jack, mozzarella, cheddar, pepper jack) er kanonisert til samlekategorien «gulost». Dette er en bevisst forenkling for en testimport, men reduserer presisjonen i nærings- og miljøprofilen for ostekomponenten."
+    },
+    {
+      "category": "annet",
+      "detail": "Mengdene for salt (0,5 g) og smør (15 g) er admin-anslag for «en klype» og «til steking», ikke oppgitt i kilden. Massedekningen er nå 100 %, men disse to tallene er tolkninger."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

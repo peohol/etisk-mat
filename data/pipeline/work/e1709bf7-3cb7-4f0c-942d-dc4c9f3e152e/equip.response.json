@@ -1,0 +1,98 @@
+{
+  "steps": [
+    {
+      "id": "step-osteomelett-gather-ingredients",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn fram alt du trenger: 2 egg (romtemperert), 0,5 g finkornet salt, 225 g gulost (romtemperert) og 15 g smør til steking.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0 },
+        { "recipeIngredientPosition": 1 },
+        { "recipeIngredientPosition": 2 },
+        { "recipeIngredientPosition": 3 }
+      ],
+      "equipment": []
+    },
+    {
+      "id": "step-osteomelett-gather-equipment",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn fram utstyret: en liten slippbelagt stekepanne, en bolle til eggene, en visp, et rivjern, en skål til osten og en stekespade.",
+      "ingredientRefs": [],
+      "equipment": [
+        "liten slippbelagt stekepanne",
+        "bolle",
+        "visp",
+        "rivjern",
+        "skål",
+        "stekespade"
+      ]
+    },
+    {
+      "id": "step-osteomelett-prep-eggs",
+      "order": 2,
+      "kind": "prep",
+      "text": "Knekk de 2 eggene i bollen og visp dem godt sammen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 2, "displayUnit": "stk", "note": "vispet" }
+      ],
+      "equipment": ["bolle", "visp"]
+    },
+    {
+      "id": "step-osteomelett-prep-cheese",
+      "order": 3,
+      "kind": "prep",
+      "text": "Riv de 225 g gulost på rivjernet og ha den i skålen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 2, "displayQuantity": 225, "displayUnit": "g", "note": "revet" }
+      ],
+      "equipment": ["rivjern", "skål"]
+    },
+    {
+      "id": "step-osteomelett-melt-butter",
+      "order": 4,
+      "kind": "cook",
+      "text": "Smelt de 15 g smør i den lille slippbelagte stekepannen på middels høy varme til det bobler når du svinger det rundt.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 3, "displayQuantity": 15, "displayUnit": "g" }
+      ],
+      "equipment": ["liten slippbelagt stekepanne"],
+      "sensoryCue": "til smøret bobler når du svinger pannen"
+    },
+    {
+      "id": "step-osteomelett-cook-eggs",
+      "order": 5,
+      "kind": "cook",
+      "text": "Hell de vispede eggene fra bollen i pannen, dryss over de 0,5 g finkornet salt, og stek til undersiden er fint brunet.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0 },
+        { "recipeIngredientPosition": 1, "displayQuantity": 0.5, "displayUnit": "g" }
+      ],
+      "equipment": ["liten slippbelagt stekepanne", "stekespade"],
+      "dependsOn": ["step-osteomelett-prep-eggs", "step-osteomelett-melt-butter"],
+      "sensoryCue": "til undersiden er fint brunet"
+    },
+    {
+      "id": "step-osteomelett-fold-and-finish",
+      "order": 6,
+      "kind": "cook",
+      "text": "Strø den revne osten fra skålen over den halvstekte siden, brett omeletten i to med stekespaden, og stek til osten er smeltet og gjennomvarm.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 2 }
+      ],
+      "equipment": ["liten slippbelagt stekepanne", "stekespade"],
+      "dependsOn": ["step-osteomelett-prep-cheese", "step-osteomelett-cook-eggs"],
+      "sensoryCue": "til osten er smeltet og gjennomvarm"
+    },
+    {
+      "id": "step-osteomelett-serve",
+      "order": 7,
+      "kind": "serve",
+      "text": "Legg omeletten over på en tallerken med stekespaden og server med en gang.",
+      "ingredientRefs": [],
+      "equipment": ["stekespade"]
+    }
+  ],
+  "confidence": 0.8,
+  "status": "needs_review"
+}

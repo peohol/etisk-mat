@@ -1,0 +1,14 @@
+{
+  "candidateId": "e1709bf7-3cb7-4f0c-942d-dc4c9f3e152e",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Osteomeletten er en enkel egg- og osterett. Den scorer middels på helse (46/100) fordi den er proteinrik, men også fettrik og salt. Miljøavtrykket er forholdsvis lavt (28/100) – egg og ost belaster mindre enn rødt kjøtt, men mer enn rene planteretter. Dyrevelferden (60/100) bygger på at egg, ost og smør kommer fra dyrehold med moderate forhold. Samlet etikkskår er 43/100. Tallene bygger på de rå råvarene, ikke den ferdig stekte retten.",
+    "technicalText": "Skårene er massevektet fra ingrediensenes næringsprofil og miljøintensitet (Matvaretabellen for ernæring; impact-snapshot for miljø/velferd), med full massedekning (alle 4 ingredienslinjer fikk masse). Helse 46,3/100 (health-recipe@1.2.1, confidence 81 %): gunstig næringstetthet bidrar 17,4 (vekt 39 %), uheldig næringsbelastning 24,3 (vekt 39 %), makroprofil 4,6 (vekt 22 %). Miljø 28,5/100 (environment-recipe@1.1.0, confidence 61 %): største bidrag fra biodiversitet/avskoging (12,2) og pesticidbelastning (5,7). Dyrevelferd 59,6/100 (welfare-recipe@1.0.0, confidence 32 %): massevektet over egg (bidrag 19,5, vekt 31 %), gulost (bidrag 37,6, vekt 64 %) og smør (bidrag 2,5, vekt 4 %). Etikk 42,7/100 (ethics-recipe@1.0.1): geometrisk middel 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+    "caveats": [
+      "Beregnet fra rå råvarer; den ferdig stekte retten kan avvike (vanntap, fettopptak, steking).",
+      "Heuristisk nutrient profiling, ikke en validert medisinsk helsevurdering.",
+      "Lav confidence på dyrevelferd (32 %) gjenspeiler et tynt kildegrunnlag for animalske ingredienser.",
+      "Kildens fem ulike oster er kanonisert til samlekategorien «gulost», som forenkler nærings- og miljøprofilen for ostekomponenten."
+    ]
+  }
+}

@@ -4,7 +4,9 @@
 > `environment@1.0.0`, `welfare@1.0.0`, `ethics@1.0.0`, `*-recipe@1.0.0`; se ADR 0032–0037 og de
 > endelige `docs/scoring/<dimensjon>-<versjon>.md`). Forslag 06 (hedonisme) er **forkastet** (ADR
 > 0036). De gamle heuristikkene (`health@0.2.0` m.fl.) er pensjonert. Disse dokumentene beholdes som
-> **begrunnelse/historikk**; nye, fortsatt åpne metodikkvalg får egne forslag (se 07 under). Når et
+> **begrunnelse/historikk**; nye, fortsatt åpne metodikkvalg får egne forslag (se 07–08 under).
+> **Forslag 08** (kostråd-drevet matgruppe-komponent i helseskåren, ADR 0108) er **åpent** – avventer
+> repo-eier-beslutning. Når et
 > forslag godkjennes skrives en ADR, formelen versjoneres i `packages/scoring/src/versions.ts`, og en
 > endelig `docs/scoring/<dimensjon>-<versjon>.md` opprettes.
 

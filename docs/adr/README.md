@@ -36,6 +36,8 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0102 – «% av anbefalt daglig inntak» i næringsvisningen + per-100-g-veksling](0102-reference-intake-percent-display.md)
 - [0105 – Robusthet for auth: retry på forbigående getUser-nettverksfeil](0105-auth-getuser-retry-robusthet.md)
 - [0106 – `rem`-baserte størrelser via design-tokens (tekst og avstand)](0106-rem-storrelser-og-design-tokens.md)
+- [0107 – AGRIBALYSE som sekundærkilde-fallback for miljøskår](0107-agribalyse-miljo-sekundaerkilde-fallback.md)
+- [0109 – Kalibrerings-provenans for helseskåren (terskel → kilde)](0109-health-calibration-provenance.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).
