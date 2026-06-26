@@ -15,6 +15,7 @@ export * from "./recipeAdminState";
 export * from "./recipeReviewDecision";
 export * from "./reviewIssue";
 export * from "./reviewIssueDetection";
+export * from "./enteredEvidence";
 export * from "./skepticReview";
 export * from "./publicationGate";
 export * from "./explanation";

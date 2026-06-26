@@ -340,6 +340,141 @@ describe("planReviewResolutions", () => {
     expect(plan.outcomes[0]?.reason).toContain("ikke-tom steps-liste");
   });
 
+  function missingEnvironmentIssue() {
+    return ReviewIssue.parse({
+      id: "issue-cand-1-missing_environment-line0",
+      kind: "missing_environment",
+      severity: "warning",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      ingredientId: "ing-storfe",
+      linePosition: 0,
+      explanation: "x",
+      detectedAt: TS,
+    });
+  }
+
+  function recipeWithStorfe() {
+    return makeRecipe([
+      line({ ingredientId: "ing-storfe", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" }),
+    ]);
+  }
+
+  it("enter_data bygger et kildebelagt bevis (cross-check matchet ⇒ ingen advarsel), uten å endre oppskriften", () => {
+    const recipe = recipeWithStorfe();
+    const issue = missingEnvironmentIssue();
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [
+        resolution(issue.id, "enter_data", {
+          freeText: "Klimaavtrykk 2,5 kg CO2e per kg (kilde X).",
+          structuredPayload: { value: 2.5, valueUnit: "kg_co2e", valueBasis: "per_kg", sourceTitle: "Kilde X" },
+        }),
+      ],
+      NOW,
+    );
+
+    expect(plan.evidenceToWrite).toHaveLength(1);
+    const ev = plan.evidenceToWrite[0]!;
+    expect(ev.id).toBe("ev-admin-ing-storfe-kg_co2e-per_kg");
+    expect(ev.subjectId).toBe("ing-storfe");
+    expect(ev.dimension).toBe("environment");
+    expect(ev.value).toBe(2.5);
+    expect(ev.source.sourceType).toBe("manual_entry");
+    expect(plan.resolvedIssueIds).toEqual([issue.id]);
+    expect(plan.outcomes[0]?.applied).toBe(true);
+    expect(plan.outcomes[0]?.warning).toBeUndefined();
+    expect(plan.recipe).toBe(recipe); // bevis endrer ikke oppskriften
+  });
+
+  it("enter_data advarer (men anvender) når tallet ikke gjenfinnes i kildeutdraget (ADR 0101)", () => {
+    const recipe = recipeWithStorfe();
+    const issue = missingEnvironmentIssue();
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [
+        resolution(issue.id, "enter_data", {
+          freeText: "Klimaavtrykk 2,5 kg CO2e per kg.",
+          structuredPayload: { value: 25, valueUnit: "kg_co2e", valueBasis: "per_kg", sourceTitle: "Kilde X" },
+        }),
+      ],
+      NOW,
+    );
+
+    expect(plan.evidenceToWrite).toHaveLength(1);
+    expect(plan.outcomes[0]?.applied).toBe(true);
+    expect(plan.outcomes[0]?.warning).toContain("ikke gjenfunnet");
+    expect(plan.evidenceToWrite[0]?.notes).toContain("ADVARSEL");
+  });
+
+  it("enter_data hoppes over når strukturerte felter mangler", () => {
+    const recipe = recipeWithStorfe();
+    const issue = missingEnvironmentIssue();
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [resolution(issue.id, "enter_data", { freeText: "noe", structuredPayload: { valueUnit: "kg_co2e" } })],
+      NOW,
+    );
+    expect(plan.evidenceToWrite).toEqual([]);
+    expect(plan.outcomes[0]?.applied).toBe(false);
+    expect(plan.outcomes[0]?.reason).toContain("value");
+  });
+
+  it("enter_data avviser ikke-http(s) kilde-URL", () => {
+    const recipe = recipeWithStorfe();
+    const issue = missingEnvironmentIssue();
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [
+        resolution(issue.id, "enter_data", {
+          freeText: "2,5 kg CO2e/kg",
+          structuredPayload: {
+            value: 2.5,
+            valueUnit: "kg_co2e",
+            valueBasis: "per_kg",
+            sourceTitle: "X",
+            sourceUrl: "javascript:alert(1)",
+          },
+        }),
+      ],
+      NOW,
+    );
+    expect(plan.evidenceToWrite).toEqual([]);
+    expect(plan.outcomes[0]?.applied).toBe(false);
+    expect(plan.outcomes[0]?.reason).toContain("http(s)");
+  });
+
+  it("enter_data hoppes over på et issue uten ingredientId", () => {
+    const recipe = recipeWithStorfe();
+    const issue = ReviewIssue.parse({
+      id: "issue-cand-1-x",
+      kind: "missing_environment",
+      severity: "warning",
+      subjectType: "recipe_candidate",
+      candidateId: "cand-1",
+      explanation: "x",
+      detectedAt: TS,
+    });
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [
+        resolution(issue.id, "enter_data", {
+          freeText: "2,5",
+          structuredPayload: { value: 2.5, valueUnit: "kg_co2e", valueBasis: "per_kg", sourceTitle: "X" },
+        }),
+      ],
+      NOW,
+    );
+    expect(plan.evidenceToWrite).toEqual([]);
+    expect(plan.outcomes[0]?.applied).toBe(false);
+    expect(plan.outcomes[0]?.reason).toContain("ingredientId");
+  });
+
   it("hopper over beslutning på ukjent issue og på ikke-effektuert handling", () => {
     const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
     const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);

@@ -36,12 +36,15 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
       støy. `ill_defined_quantity` er allerede komplett (skjemaet håndhever resten; `stk`-uten-masse er
       bevisst tillatt, ADR 0029). Ny valgfri `priceFor`-port. **Apply-handlingene** (enter_data/
       incorporate_subrecipe) for å LØSE disse hullene kommer i fase 3.
-- [~] **Fase 3 – Fullfør apply-laget:** `edit_steps` er effektuert ende-til-ende (ADR 0112): admin
-      retter fremgangsmåten (og ev. utstyr) på `/admin/pipeline/[candidateId]`, deterministisk; flate
-      steg blir autoritative, fire-seksjons/strukturerte steg re-genereres ved requeue. Tilbys for
-      `prep_cook_inconsistency` + `unused_equipment`. **Gjenstår:** `enter_data` (writable evidens-lag +
-      deterministisk tall-krysssjekk fra fritekst, ADR 0101), `borrow_data`, og `incorporate_subrecipe`
-      (underoppskrift → ny kandidat gjennom pipelinen).
+- [~] **Fase 3 – Fullfør apply-laget:**
+  - [x] `edit_steps` (ADR 0112): admin retter fremgangsmåte/utstyr på `/admin/pipeline/[candidateId]`,
+        deterministisk; flate steg blir autoritative, strukturerte steg re-genereres ved requeue.
+  - [x] `enter_data` – APPLY-MOTOR (ADR 0113): kildebelagt `EvidenceItem` bygges + valideres
+        deterministisk, kryssjekkes mot kildeutdraget (ADR 0101, varsler ved avvik), og persisteres i et
+        nytt skrivbart `admin-evidence`-lag som bevis-oppslagene union-er inn (fylt hull teller i skåring).
+  - [ ] `enter_data` – ADMIN-UI: skjema (tall/enhet/grunnlag/kilde + kildeutdrag) som tilbyr handlingen
+        i review-flaten for `missing_*`-issues.
+  - [ ] `incorporate_subrecipe` (underoppskrift → ny kandidat gjennom pipelinen) og `borrow_data`.
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.
