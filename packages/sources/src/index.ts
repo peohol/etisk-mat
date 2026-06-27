@@ -45,6 +45,24 @@ const rawSourceRecords = [
     updatedAt: "2026-06-12T00:00:00.000Z",
   },
   {
+    id: "src-admin-manual-entry",
+    title: "Etisk Mat – admin-innsendt oppskrift",
+    sourceType: "manual_entry",
+    publisher: "Etisk Mat (repo-eier)",
+    url: "https://www.etiskmat.no/admin",
+    license: "Eget originalinnhold / manuell admin-registrering – full opphavs- og publiseringsrett.",
+    reliabilityTier: "high",
+    approvalStatus: "approved",
+    allowedUse: "full",
+    allowedForDimensions: ["recipe"],
+    retrievalMethodsAllowed: ["manual"],
+    updateCadence: "unknown",
+    notes:
+      "Oppskrifter admin limer inn/skriver i admin-flaten (recipe_submissions, ADR 0110) og som intaket overleverer til fil-pipelinen (ADR 0116). Manuell registrering, samme ADR 0051-gate som egne oppskrifter (approved + full + recipe + manual). Synket sourceUrl ligger på etiskmat.no/admin/innsendinger/<id> – samme domene som denne oppføringen.",
+    createdAt: "2026-06-27T00:00:00.000Z",
+    updatedAt: "2026-06-27T00:00:00.000Z",
+  },
+  {
     id: "src-wikibooks-cookbook",
     title: "Wikibooks Cookbook",
     sourceType: "other",
@@ -498,6 +516,7 @@ export const sourceRecords: SourceRecord[] = rawSourceRecords.map((raw) => Sourc
 /** Reelle, menneskelig godkjente kilder (id-er). Test-only-fixtures er holdt utenfor. */
 export const APPROVED_REAL_SOURCE_IDS = [
   "src-etisk-mat-egne-oppskrifter",
+  "src-admin-manual-entry",
   "src-wikibooks-cookbook",
   "src-matvaretabellen",
   "src-poore-nemecek-2018",
@@ -566,6 +585,24 @@ export const sourceAssessments: SourceAssessment[] = [
     confidence: 0.95,
     reviewedBy: "Repo-eier (menneskelig review)",
     lastReviewedAt: "2026-06-12T00:00:00.000Z",
+    nextReviewDueAt: "2027-06-01",
+    reviewDoc: "docs/source-policy/reviews/etisk-mat-egne-oppskrifter.md",
+  },
+  {
+    sourceRecordId: "src-admin-manual-entry",
+    geographicRelevance: "Norge",
+    relevantDimensions: ["recipe"],
+    licenseNotes:
+      "Eget originalinnhold / manuell admin-registrering – full opphavs- og publiseringsrett. Samme grunnlag som egne oppskrifter, dedikert kilde for intaket av recipe_submissions (ADR 0116).",
+    qualityNotes:
+      "Oppskrifter admin limer inn/skriver i admin-flaten og som intaket overleverer til fil-pipelinen; pipelinen tolker og belegger fakta som ellers (ekstraksjon/standardisering/bevis).",
+    caveats: [
+      "Godkjenningen gjelder bare recipe-dimensjonen.",
+      "Faktapåstander (næring, miljø, dyrevelferd) skal belegges av fagagentene mot egne godkjente kilder.",
+    ],
+    confidence: 0.9,
+    reviewedBy: "Repo-eier (menneskelig review)",
+    lastReviewedAt: "2026-06-27T00:00:00.000Z",
     nextReviewDueAt: "2027-06-01",
     reviewDoc: "docs/source-policy/reviews/etisk-mat-egne-oppskrifter.md",
   },
