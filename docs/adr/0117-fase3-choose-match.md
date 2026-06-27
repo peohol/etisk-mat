@@ -1,0 +1,48 @@
+# ADR 0117: Fase 3 (forts.) – `choose_match` for usikre ingrediens-matcher
+
+- Status: Akseptert
+- Dato: 2026-06-27
+- Relaterte: visjonen i `docs/architecture/pipeline-admin-vision.md` (fase 3, «bedre matching m/admin-valg»);
+  ADR 0102/0103 (review-modell + apply-lag), ADR 0113 (`enter_data`), ADR 0115 (`borrow_data`).
+  CLAUDE.md-prinsipp 1 (kilde), 9 (deterministiske tall).
+
+## Kontekst
+
+Apply-handlingskatalogen dekket inn datahull (`enter_data`/`borrow_data`), steg (`edit_steps`),
+underoppskrift (`incorporate_subrecipe`), mengde (`set_quantity`) og fjerning (`remove`). Den siste
+planlagte handlingen som gjensto var `choose_match` (ADR 0102): for en USIKKER ingrediens-match (lav
+merge-confidence i kanoniseringen, eller flere plausible kandidater) skal admin kunne VELGE riktig
+kanonisk ingrediens i stedet for å la en tvilsom auto-match stå.
+
+`uncertain_ingredient_match` (issue-kind) og `choose_match` (handling, payload `{ matchedIngredientId }`)
+fantes allerede i domeneskjemaet (ADR 0102) og i `needsStructured`, men handlingen var verken tilbudt,
+effektuert eller eksponert i admin-UI-et.
+
+## Beslutning
+
+Denne ADR-en kobler på **resolusjons-halvdelen** (effektuering + UI), etter samme mønster som
+`enter_data` ble bygd i to slices: apply-motor først, deteksjon som eget steg.
+
+1. **Handlingsvalg** (`resolutionActionsForIssueKind`): `uncertain_ingredient_match` tilbyr nå
+   `["choose_match", "dismiss", "requeue"]` (primær: `choose_match`).
+2. **Apply-lag** (`planReviewResolutions`): en `choose_match`-beslutning re-nøkler linjens `ingredientId`
+   til den valgte kanoniske ingrediensen; mengde/note/valgfri-felt beholdes uendret. `requeue` ⇒
+   re-skåring mot den nye ingrediensens bevis (ny næring/miljø/pris/velferd). Hoppes over (uten å røre
+   oppskriften) hvis linjen mangler, `matchedIngredientId` er tom, eller den er lik linjens nåværende id.
+   Apply-laget er rent (ingen stores), så det validerer ikke at id-en finnes i korpuset – gjør den ikke
+   det, faller kandidaten til `blocked_on_ingredients` ved re-skåring (eksisterende håndtering).
+3. **Admin-UI** (`ReviewIssueForm` + `resolveIssue`): et «Velg match»-felt (kanonisk ingrediens-id)
+   bygger `structuredPayload: { matchedIngredientId }`. Foreløpig fritekst-id; en nedtrekksmeny med
+   foreslåtte kandidater kommer når deteksjonen (neste slice) surfacer dem i issue-konteksten.
+
+## Konsekvenser
+
+- Apply-handlingskatalogen er nå **fullstendig effektuert**: alle ni `ReviewResolutionAction`-verdier har
+  en effektuering i `planReviewResolutions`. Admin kan løse en usikker match ende-til-ende (når issuet
+  finnes).
+- **Gjenstår (neste slice):** selve `uncertain_ingredient_match`-DETEKSJONEN. Kanoniseringen
+  (`runCanonicalizeStep`) produserer per-ingrediens `mergeConfidence` + `decision`; en detektor må
+  surface lav-confidence/needs_review-matcher (og kandidatlista) inn til `runReviewStep`, så issuet
+  faktisk opprettes og UI-et kan vise en nedtrekksmeny i stedet for fritekst-id.
+- **Gjenstår fortsatt (dypt):** den dype underoppskrift-aggregeringen (foreldrerett ← underoppskriftens
+  skår, ADR 0114).

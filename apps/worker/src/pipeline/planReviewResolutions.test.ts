@@ -47,6 +47,21 @@ function resolution(
   return ReviewResolution.parse({ id: `res-${issueId}`, issueId, action, createdAt: TS, updatedAt: TS, ...extra });
 }
 
+/** Et åpent `uncertain_ingredient_match`-issue på en gitt linje (ingen detektor finnes ennå). */
+function uncertainMatchIssue(linePosition: number, ingredientId: string): ReviewIssue {
+  return ReviewIssue.parse({
+    id: `issue-cand-1-uncertain-${linePosition}`,
+    kind: "uncertain_ingredient_match",
+    severity: "warning",
+    subjectType: "recipe_line",
+    candidateId: "cand-1",
+    ingredientId,
+    linePosition,
+    explanation: "Usikker match mot kanonisk ingrediens.",
+    detectedAt: TS,
+  });
+}
+
 describe("planReviewResolutions", () => {
   it("set_quantity gir uspesifisert linje en strukturert mengde + deterministisk kanonisk", () => {
     const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
@@ -600,20 +615,62 @@ describe("planReviewResolutions", () => {
     expect(plan.outcomes[0]?.reason).toContain("ingredientId");
   });
 
-  it("hopper over beslutning på ukjent issue og på ikke-effektuert handling", () => {
-    const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
-    const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
+  it("choose_match re-nøkler linjens ingrediens til den valgte, løser issuet og ber om re-skåring", () => {
+    const recipe = makeRecipe([
+      line({ ingredientId: "ing-uklar", displayQuantity: 2, displayUnit: "stk", note: "finhakket" }),
+    ]);
+    const issue = uncertainMatchIssue(0, "ing-uklar");
     const plan = planReviewResolutions(
       recipe,
-      [issue!],
-      [
-        resolution("issue-finnes-ikke", "dismiss"),
-        resolution(issue!.id, "choose_match", { structuredPayload: { matchedIngredientId: "ing-x" } }),
-      ],
+      [issue],
+      [resolution(issue.id, "choose_match", { structuredPayload: { matchedIngredientId: "ing-mvt-lok" } })],
       NOW,
     );
+    const updated = plan.recipe.ingredients[0]!;
+    expect(updated.ingredientId).toBe("ing-mvt-lok");
+    // Mengde/note/valgfri-felt beholdes uendret – kun ingredientId byttes.
+    expect(updated.displayQuantity).toBe(2);
+    expect(updated.displayUnit).toBe("stk");
+    expect(updated.note).toBe("finhakket");
+    expect(plan.resolvedIssueIds).toEqual([issue.id]);
+    expect(plan.requeue).toBe(true);
+    expect(plan.recipe.updatedAt).toBe(NOW);
+    expect(plan.outcomes[0]?.applied).toBe(true);
+  });
+
+  it("choose_match hoppes over når matchedIngredientId mangler/er tom i payloaden", () => {
+    const recipe = makeRecipe([line({ ingredientId: "ing-uklar", unspecifiedQuantity: true })]);
+    const issue = uncertainMatchIssue(0, "ing-uklar");
+    // structuredPayload kreves av skjemaet, men uten en (ikke-tom) matchedIngredientId-nøkkel.
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [resolution(issue.id, "choose_match", { structuredPayload: { matchedIngredientId: "  " } })],
+      NOW,
+    );
+    expect(plan.recipe).toBe(recipe);
+    expect(plan.outcomes[0]?.applied).toBe(false);
+    expect(plan.outcomes[0]?.reason).toContain("matchedIngredientId");
+  });
+
+  it("choose_match hoppes over når valgt ingrediens er den samme som linjen allerede har", () => {
+    const recipe = makeRecipe([line({ ingredientId: "ing-uklar", unspecifiedQuantity: true })]);
+    const issue = uncertainMatchIssue(0, "ing-uklar");
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [resolution(issue.id, "choose_match", { structuredPayload: { matchedIngredientId: "ing-uklar" } })],
+      NOW,
+    );
+    expect(plan.recipe).toBe(recipe);
+    expect(plan.outcomes[0]?.applied).toBe(false);
+    expect(plan.outcomes[0]?.reason).toContain("allerede");
+  });
+
+  it("hopper over beslutning på ukjent issue", () => {
+    const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
+    const plan = planReviewResolutions(recipe, [], [resolution("issue-finnes-ikke", "dismiss")], NOW);
     expect(plan.outcomes[0]?.reason).toContain("Fant ikke issuet");
-    expect(plan.outcomes[1]?.reason).toContain("ikke effektuert ennå");
     expect(plan.recipe).toBe(recipe);
   });
 });

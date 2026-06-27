@@ -139,6 +139,11 @@ export async function resolveIssue(formData: FormData): Promise<void> {
     const borrowSourceId = String(formData.get("borrowSourceId") ?? "").trim();
     if (!borrowSourceId) finish(candidateId, "issue_error");
     freeText = borrowSourceId;
+  } else if (action.data === "choose_match") {
+    // Usikker match: admin velger riktig kanonisk ingrediens (id). Apply-laget re-nøkler linjen.
+    const matchedIngredientId = String(formData.get("matchedIngredientId") ?? "").trim();
+    if (!matchedIngredientId) finish(candidateId, "issue_error");
+    structuredPayload = { matchedIngredientId };
   }
 
   const repo = getReviewResolutionRepository();

@@ -308,6 +308,35 @@ export function planReviewResolutions(
         outcomes.push({ issueId, action, applied: true });
         break;
       }
+      case "choose_match": {
+        // Usikker ingrediens-match (uncertain_ingredient_match): admin velger riktig kanonisk
+        // ingrediens. Vi re-nøkler linjens `ingredientId` til den valgte; mengde/note/valgfri-felt
+        // beholdes uendret. requeue ⇒ re-skåring mot den NYE ingrediensens bevis (ny næring/miljø/pris/
+        // velferd). Apply-laget er rent (ingen stores), så vi validerer ikke at id-en finnes i korpuset –
+        // gjør den ikke det, faller kandidaten til blocked_on_ingredients ved re-skåring (eksisterende
+        // håndtering), og admin får et tydelig signal.
+        const linePosition = requireLine(issue);
+        const existing = linePosition !== undefined ? nextIngredients[linePosition] : undefined;
+        if (linePosition === undefined || existing === undefined) {
+          skip(issueId, action, "choose_match krever et åpent recipe_line-issue med gyldig linje.");
+          break;
+        }
+        const matchedIngredientId = stringFrom(resolution.structuredPayload, "matchedIngredientId");
+        if (matchedIngredientId === undefined) {
+          skip(issueId, action, "choose_match krever matchedIngredientId (ikke-tom streng) i structuredPayload.");
+          break;
+        }
+        if (matchedIngredientId === existing.ingredientId) {
+          skip(issueId, action, "choose_match: den valgte ingrediensen er allerede linjens ingrediens.");
+          break;
+        }
+        nextIngredients[linePosition] = { ...existing, ingredientId: matchedIngredientId };
+        recipeChanged = true;
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
       case "remove": {
         // Utstyr (unused_equipment): «fjern» = ta navnet ut av utstyrslista. Stegene MÅ da
         // også invalideres: `structuredSteps` bærer eget `equipment` per steg + et
