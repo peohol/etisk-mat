@@ -20,6 +20,8 @@ export interface MassHintLine {
   canonicalGrams?: number;
   /** Standardvekt per HEL vare (ingrediensnivå). */
   gramPerPiece?: number;
+  /** Tetthet (g/ml) på ingrediensnivå – muliggjør masse↔volum-hintet. */
+  densityGramPerMl?: number;
 }
 
 /**
@@ -36,6 +38,40 @@ export function recipeLineMassHintGrams(line: MassHintLine, scale: number): numb
   if (line.canonicalGrams != null) return line.canonicalGrams * scale;
   if (line.countedUnit == null && line.gramPerPiece != null && line.displayQuantity != null) {
     return line.displayQuantity * scale * line.gramPerPiece;
+  }
+  return null;
+}
+
+/** ml per volumenhet (norsk konvensjon). */
+const VOL_FACTOR_ML: Record<string, number> = { ml: 1, ts: 5, ss: 15 };
+
+/** Det KOMPLEMENTÆRE målet for ingredienslista (visjon-problem 5, Fase 6): vis både masse og volum. */
+export interface ComplementaryAside {
+  value: number;
+  unit: "g" | "ml";
+}
+
+/**
+ * «~X g»/«~X ml»-hint ved siden av en ingredienslinje – linjens motsatte mål, skalert med porsjonene,
+ * så samme ingrediens kan ses som BÅDE masse og volum (visjon-problem 5):
+ *  - `stk` → gram (samme som `recipeLineMassHintGrams`; ingen tetthet nødvendig).
+ *  - volum (`ml`/`ts`/`ss`) → gram via tetthet.
+ *  - masse (`g`) → volum (ml) via tetthet.
+ * `null` når målet ikke kan beregnes (mangler tetthet/mengde). Rent og klientrygt (kun tall + type-import).
+ */
+export function recipeLineComplementaryAside(line: MassHintLine, scale: number): ComplementaryAside | null {
+  const { displayUnit, displayQuantity, densityGramPerMl } = line;
+  if (displayUnit === "stk") {
+    const grams = recipeLineMassHintGrams(line, scale);
+    return grams != null ? { value: grams, unit: "g" } : null;
+  }
+  if (displayQuantity == null || densityGramPerMl == null || densityGramPerMl <= 0) return null;
+  if (displayUnit === "ml" || displayUnit === "ts" || displayUnit === "ss") {
+    const ml = displayQuantity * (VOL_FACTOR_ML[displayUnit] ?? 1);
+    return { value: ml * densityGramPerMl * scale, unit: "g" };
+  }
+  if (displayUnit === "g") {
+    return { value: (displayQuantity / densityGramPerMl) * scale, unit: "ml" };
   }
   return null;
 }

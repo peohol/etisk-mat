@@ -85,11 +85,13 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         visningsenheter for en kanonisk mengde (g/ml) med ingrediensdata – masse↔volum ved tetthet, ts/ss
         kun < 60 ml (`SMALL_VOLUME_ML_THRESHOLD`), stk↔g ved standardvekt; `primary`/`derived`-flagg. Ren
         og testet.
-  - [~] **Del 2 – UI-enhetsveksling:** oppskriftens ingredienslinjer veksler ml↔ts↔ss, men nå håndhevet
-        med 60 ml-regelen (`canCycleSmallVolume` + delt `SMALL_VOLUME_ML_THRESHOLD`): ts/ss tilbys bare
-        for små volum (< 60 ml ved gjeldende skala); store volum holder seg til ml. **Gjenstår:**
-        masse↔volum-veksling (g↔ml ved tetthet) og stk↔g i lista, delenhets-standardvekter (krever
-        kildebeslutning), og anslags-merking når data mangler.
+  - [~] **Del 2 – UI-enhetsveksling:** oppskriftens ingredienslinjer veksler ml↔ts↔ss, håndhevet med
+        60 ml-regelen (`canCycleSmallVolume`/`effectiveDisplayUnit` + delt `SMALL_VOLUME_ML_THRESHOLD`):
+        ts/ss tilbys bare for små volum (< 60 ml ved gjeldende skala); store volum (også skalerte
+        skje-linjer) holder seg til ml. Linjene viser nå BÅDE masse og volum via et komplementært
+        «~»-hint (`recipeLineComplementaryAside`): g→ml og ml/ts/ss→g ved tetthet, stk→g. **Gjenstår:**
+        interaktiv masse↔volum/stk↔g-VEKSLING (ikke bare hint), delenhets-standardvekter (krever
+        kildebeslutning), og tydelig anslags-merking når data mangler.
 - [ ] **Fase 7 – Substitusjoner:** `IngredientSubstitution`-modell + UI + cook-mode + globale
       brukerpreferanser.
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
