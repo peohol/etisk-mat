@@ -5,7 +5,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 ## Status (oppdatert – flere v1-utelatelser er nå bygd)
 
 **Bygd siden første grunnmur:**
-- ✅ Database/persistens: Supabase/Postgres koblet til, 36 migrasjoner (ADR 0011–0018 m.fl.).
+- ✅ Database/persistens: Supabase/Postgres koblet til, 37 migrasjoner (ADR 0011–0018 m.fl.).
 - ✅ Autentisering og brukerkontoer: Supabase Auth (konto, favoritter, handleliste, admin). ADR 0047/0105.
 - ✅ Versjonerte, kildeforankrede skåringsformler (helse `health@1.3.0` inkl. kostråd-matgruppe, miljø,
   dyrevelferd, etikk). Publiserte eksempel-/placeholderskår merkes `isExampleData` der det gjelder.
@@ -29,7 +29,10 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
 - [x] **Fase 1 – Admin «Ny oppskrift»:** fritekst → kandidat i pipeline-innboks via server action +
       Supabase (ikke runtime-filskriving), med provenance. **Merget (#296, ADR 0110):** `RecipeSubmission`
       (domene) + `SupabaseRecipeSubmissionRepository` + migrasjon `recipe_submissions` + `/admin/recipes/new`.
-      Kilde-URL låst til http(s). **Manuell oppkobling gjenstår:** kjør migrasjonen mot Supabase (se under).
+      Kilde-URL låst til http(s). **Migrasjonen er kjørt mot DEV** (37/37 OK via «Supabase dev-migrering»-
+      workflowen; `recipe_submissions` opprettet, RLS på uten policyer). Krevde SSL-fiks i migreringskjøreren
+      (#302): `sslmode` fjernes fra connection-stringen så vår `ssl`-opsjon gjelder mot Session pooler (IPv4,
+      påkrevd fra GitHub-runnere).
 - [x] **Fase 2 – Fullfør review-deteksjoner (ADR 0111):** nye deterministiske detektorer for
       `missing_environment`, `missing_price`, `composite_ingredient` (eksakt tittelmatch mot kjente
       oppskrifter) og `missing_kcal_scaling` (oppskriftsnivå), alle `warning` + «source-active»-gate mot
