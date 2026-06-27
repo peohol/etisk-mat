@@ -12,6 +12,7 @@ import {
   findPricePerGram,
   recipeScoresV1,
   resolveIngredientMassGrams,
+  buildEffectiveRecipe,
 } from "@etisk-mat/scoring";
 import type {
   EnergyUnit,
@@ -474,6 +475,16 @@ for (const draft of loadPublishedPipelineData().ingredientDrafts) {
 }
 
 /**
+ * Alle pipeline-oppskrifter per id (ADR 0120). Brukes som `recipesById`-oppslag når en oppskriftslinje
+ * refererer en UNDEROPPSKRIFT (`subRecipeId`): skåringen flater da ut underoppskriftens egne råvarer inn
+ * i foreldreretten (massevektet, prinsipp 8) i stedet for å behandle den som én svart boks. Oppskrifter
+ * uten underoppskrift-linjer er upåvirket (utflatingen er en no-op).
+ */
+const pipelineRecipesById = new Map<string, Recipe>(
+  loadPublishedPipelineData().recipes.map((recipe) => [recipe.id, recipe]),
+);
+
+/**
  * Admin-innlagte bevis (enter_data, ADR 0113) per ingrediens-id, fra det bundlede pipeline-datasettet.
  * Union-es inn i bevis-oppslaget i `pipelineRecipeView` slik at et manuelt fylt datahull faktisk teller
  * i web-skåringen (ellers ville miljø/pris/velferd/næring vises som om hullet fortsatt var der). Codex P1.
@@ -554,7 +565,14 @@ function toSourceLike(source: {
  * helse- (Matvaretabellen) og miljøbevis (Poore & Nemecek m.fl.), nøyaktig som pipelinen gjorde det.
  */
 function pipelineRecipeView(recipe: Recipe): RecipeView {
-  const distinctIds = [...new Set(recipe.ingredients.map((line) => line.ingredientId))];
+  // Underoppskrift-utflating (ADR 0120): flat ut først, så ingrediens-/bevis-oppslagene dekker BÅDE
+  // foreldrerettens egne linjer OG underoppskriftens råvarer. Uten dette ville en utflatet
+  // underoppskrift-ingrediens mangle bevis i web-skåringen. Vanlige oppskrifter er upåvirket (no-op).
+  const { effectiveRecipe } = buildEffectiveRecipe(recipe, {
+    recipesById: pipelineRecipesById,
+    ingredientsById: mvtIngredientById,
+  });
+  const distinctIds = [...new Set(effectiveRecipe.ingredients.map((line) => line.ingredientId))];
   const ingredientsById = new Map<string, Ingredient>();
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
   for (const id of distinctIds) {
@@ -572,11 +590,21 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       ...(adminEvidenceByIngredientId.get(id) ?? []),
     ]);
   }
-  const recipeResult = recipeScoresV1({ recipe, ingredientsById, evidenceByIngredientId });
+  const recipeResult = recipeScoresV1({
+    recipe,
+    ingredientsById,
+    evidenceByIngredientId,
+    recipesById: pipelineRecipesById,
+  });
   // Naturlig energi (kcal) per porsjon fra Matvaretabellen-bevisene. Kun når den er fullt dekket –
   // all masse løst OG kcal-bevis for alle linjer – så den trygt kan brukes til kcal-skalering av
   // ingredienslisten. Ufullstendig grunnlag ville gitt en delsum som ville overdrevet skaleringen.
-  const nutrients = estimateRecipeNutrientsPerServing({ recipe, ingredientsById, evidenceByIngredientId });
+  const nutrients = estimateRecipeNutrientsPerServing({
+    recipe,
+    ingredientsById,
+    evidenceByIngredientId,
+    recipesById: pipelineRecipesById,
+  });
   const energyKcal = nutrients.energyPerServing.kcal;
   const energyPerServingKcal =
     energyKcal !== undefined && energyKcal.complete && nutrients.unresolvedMassLines.length === 0
@@ -595,12 +623,22 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
         allowedForDimensions: ["nutrition"],
       }
     : null;
-  const environment = estimateRecipeEnvironmentPerServing({ recipe, ingredientsById, evidenceByIngredientId });
+  const environment = estimateRecipeEnvironmentPerServing({
+    recipe,
+    ingredientsById,
+    evidenceByIngredientId,
+    recipesById: pipelineRecipesById,
+  });
   const environmentResult = buildEnvironmentRows(environment);
   const environmentRows = environmentResult?.rows ?? null;
   // Faktabasert kr/porsjon-estimat fra Kassalapp-prisbevis (ikke en skår; ADR 0078/0079). Vises bare
   // når minst én masse-løst linje hadde prisbevis – ellers ingen pris (ikke en oppdiktet 0).
-  const priceResult = estimateRecipePricePerServing({ recipe, ingredientsById, evidenceByIngredientId });
+  const priceResult = estimateRecipePricePerServing({
+    recipe,
+    ingredientsById,
+    evidenceByIngredientId,
+    recipesById: pipelineRecipesById,
+  });
   const hasPrice = priceResult.price !== undefined;
   const pricePerServingNok = hasPrice
     ? Math.round((priceResult.price?.nokPerServing ?? 0) * 10) / 10
