@@ -32,6 +32,7 @@ import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/Rec
 import { energyScaleFactor } from "@/lib/energy-scaling";
 import { formatNok, roundPriceDisplay } from "@/lib/format-price";
 import { fmtQty } from "@/lib/format-quantity";
+import { canCycleSmallVolume } from "@/lib/ingredient-units";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
 import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
@@ -535,12 +536,17 @@ export function RecipeDetail({
                     const baseQty = line.displayQuantity;
                     const baseUnit = line.displayUnit;
                     const selUnit = units[index] ?? baseUnit;
-                    const unit = isVol(baseUnit) && isVol(selUnit) ? selUnit : baseUnit;
+                    // 60 ml-regelen (visjon-problem 5 / ADR 0119): ts/ss tilbys bare for SMÅ volum
+                    // (< 60 ml ved gjeldende skala); store volum holder seg til ml.
+                    const baseMl = isVol(baseUnit) ? displayedLineQuantity(line, scale, "ml") : undefined;
+                    const canCycle = canCycleSmallVolume(baseMl);
+                    // Ikke-vekslbare linjer viser alltid grunnenheten (et tidligere ts/ss-valg som nå er
+                    // for stort etter en porsjonsøkning faller tilbake til ml).
+                    const unit = canCycle && isVol(selUnit) ? selUnit : baseUnit;
                     // Telt delenhet (ADR 0099): vis «fedd»/«skive»/«båt» i stedet for «stk».
                     const unitLabel = baseUnit === "stk" && line.countedUnit ? line.countedUnit : unit;
                     // Samme hjelper som avrundingsforholdet bruker, så vist mengde og kortene er i synk.
                     const qty = displayedLineQuantity(line, scale, unit) ?? baseQty * scale;
-                    const canCycle = isVol(baseUnit);
                     // «~X g»-hint for telte enheter: linjens egen kanoniske masse når den finnes
                     // (samme gram skåringen bruker), ellers hel-vare-vekt KUN for hele stykker – aldri
                     // for en telt delenhet uten eksplisitt masse (ADR 0099). Se recipeLineMassHintGrams.

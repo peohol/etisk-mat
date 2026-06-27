@@ -84,8 +84,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige
         visningsenheter for en kanonisk mengde (g/ml) med ingrediensdata – masse↔volum ved tetthet, ts/ss
         kun < 60 ml (`SMALL_VOLUME_ML_THRESHOLD`), stk↔g ved standardvekt; `primary`/`derived`-flagg. Ren
-        og testet. **Gjenstår:** UI-veksling + per-porsjon-skalering, delenhets-standardvekter, anslags-
-        merking når data mangler.
+        og testet.
+  - [~] **Del 2 – UI-enhetsveksling:** oppskriftens ingredienslinjer veksler ml↔ts↔ss, men nå håndhevet
+        med 60 ml-regelen (`canCycleSmallVolume` + delt `SMALL_VOLUME_ML_THRESHOLD`): ts/ss tilbys bare
+        for små volum (< 60 ml ved gjeldende skala); store volum holder seg til ml. **Gjenstår:**
+        masse↔volum-veksling (g↔ml ved tetthet) og stk↔g i lista, delenhets-standardvekter (krever
+        kildebeslutning), og anslags-merking når data mangler.
 - [ ] **Fase 7 – Substitusjoner:** `IngredientSubstitution`-modell + UI + cook-mode + globale
       brukerpreferanser.
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
