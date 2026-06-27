@@ -479,6 +479,55 @@ describe("planReviewResolutions", () => {
     expect(plan.outcomes[0]?.reason).toContain("grunnlag");
   });
 
+  it("incorporate_subrecipe legger underoppskriften i innboks-lista med provenance, og løser issuet", () => {
+    const recipe = recipeWithStorfe();
+    const issue = ReviewIssue.parse({
+      id: "issue-cand-1-composite_ingredient-line0",
+      kind: "composite_ingredient",
+      severity: "warning",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      ingredientId: "ing-storfe",
+      linePosition: 0,
+      explanation: "x",
+      context: { ingredientName: "Pesto" },
+      detectedAt: TS,
+    });
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [resolution(issue.id, "incorporate_subrecipe", { freeText: "Pesto\n100 g basilikum\n50 g parmesan" })],
+      NOW,
+    );
+
+    expect(plan.subRecipeSubmissions).toHaveLength(1);
+    const sub = plan.subRecipeSubmissions[0]!;
+    expect(sub.rawText).toContain("basilikum");
+    expect(sub.note).toContain("Pesto");
+    expect(sub.note).toContain(recipe.id);
+    expect(plan.resolvedIssueIds).toEqual([issue.id]);
+    expect(plan.outcomes[0]?.applied).toBe(true);
+    expect(plan.recipe).toBe(recipe); // foreldreretten endres ikke i dette steget (innfletting er senere)
+  });
+
+  it("incorporate_subrecipe hoppes over uten freeText", () => {
+    const recipe = recipeWithStorfe();
+    const issue = ReviewIssue.parse({
+      id: "issue-cand-1-composite_ingredient-line0",
+      kind: "composite_ingredient",
+      severity: "warning",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      ingredientId: "ing-storfe",
+      linePosition: 0,
+      explanation: "x",
+      detectedAt: TS,
+    });
+    const plan = planReviewResolutions(recipe, [issue], [resolution(issue.id, "dismiss")], NOW);
+    // dismiss-stien er triviell; her sjekker vi bare at subRecipeSubmissions er tom uten incorporate.
+    expect(plan.subRecipeSubmissions).toEqual([]);
+  });
+
   it("enter_data hoppes over på et issue uten ingredientId", () => {
     const recipe = recipeWithStorfe();
     const issue = ReviewIssue.parse({

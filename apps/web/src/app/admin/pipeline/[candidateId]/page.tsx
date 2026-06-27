@@ -139,6 +139,7 @@ function ReviewIssueForm({
   const allowsSetQuantity = actions.includes("set_quantity");
   const allowsEditSteps = actions.includes("edit_steps");
   const allowsEnterData = actions.includes("enter_data");
+  const allowsIncorporateSubrecipe = actions.includes("incorporate_subrecipe");
   // Hvilken dimensjon hullet gjelder (avgjør hvilke enheter/grunnlag admin kan velge).
   const enterDataDimension = DIMENSION_BY_MISSING_KIND[issue.kind];
   return (
@@ -284,6 +285,21 @@ function ReviewIssueForm({
           </div>
           <p className="text-xs text-gray-500">
             Tallet kryssjekkes mot kildeutdraget; avviker de, lagres beviset med en tydelig advarsel.
+          </p>
+        </fieldset>
+      ) : null}
+
+      {allowsIncorporateSubrecipe ? (
+        <fieldset className="mt-3 rounded border border-gray-200 p-3">
+          <legend className="px-1 text-xs text-gray-500">Kun for «Flett inn underoppskrift»</legend>
+          <textarea
+            name="freeText"
+            rows={6}
+            placeholder={"Lim inn underoppskriften (tittel + ingredienser + fremgangsmåte)…"}
+            className="w-full rounded border border-gray-300 px-2 py-1 font-mono text-sm"
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            Underoppskriften legges i oppskrifts-innboksen og tas inn gjennom pipelinen som en egen rett.
           </p>
         </fieldset>
       ) : null}

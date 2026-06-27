@@ -12,6 +12,7 @@ import {
   hasDeterministicConversion,
   isHttpUrl,
   type EvidenceItem,
+  type NewRecipeSubmissionInput,
   type ReviewIssue,
   type ReviewIssueKind,
   type ReviewResolution,
@@ -56,6 +57,11 @@ export interface ReviewResolutionPlan {
   requeue: boolean;
   /** Admin-innlagte bevis (`enter_data`) som skal persisteres av kalleren (kildebelagt, validert). */
   evidenceToWrite: EvidenceItem[];
+  /**
+   * Underoppskrifter (`incorporate_subrecipe`) admin har oppgitt – rå tekst som kalleren legger i
+   * oppskrifts-innboksen (Fase 1) for egen pipeline-intak. Id/tidsstempler settes av kalleren.
+   */
+  subRecipeSubmissions: NewRecipeSubmissionInput[];
   /** Per-beslutning-utfall (rekkefølge som inn). */
   outcomes: ReviewResolutionOutcome[];
 }
@@ -242,6 +248,7 @@ export function planReviewResolutions(
   const resolvedIssueIds: string[] = [];
   const dismissedIssueIds: string[] = [];
   const evidenceToWrite: EvidenceItem[] = [];
+  const subRecipeSubmissions: NewRecipeSubmissionInput[] = [];
   let requeue = false;
   let recipeChanged = false;
 
@@ -362,6 +369,29 @@ export function planReviewResolutions(
         });
         break;
       }
+      case "incorporate_subrecipe": {
+        // Sammensatt «ingrediens» som egentlig er en egen rett: admin oppgir underoppskriftens tekst.
+        // Vi legger den i oppskrifts-innboksen (Fase 1, RecipeSubmission) for egen pipeline-intak, med
+        // provenance tilbake til foreldreoppskriften. Selve INNFLETTINGEN av underoppskriftens skår i
+        // foreldreretten (CLAUDE.md-prinsipp 8) er dypere, senere arbeid (ADR 0114).
+        if (resolution.freeText === undefined) {
+          skip(issueId, action, "incorporate_subrecipe krever freeText (underoppskriftens tekst).");
+          break;
+        }
+        const rawIngredientName = issue.context?.["ingredientName"];
+        const ingredientName =
+          typeof rawIngredientName === "string" && rawIngredientName.length > 0
+            ? rawIngredientName
+            : (issue.ingredientId ?? "ukjent ingrediens");
+        subRecipeSubmissions.push({
+          rawText: resolution.freeText,
+          ...(resolution.reviewedBy !== undefined ? { submittedBy: resolution.reviewedBy } : {}),
+          note: `Underoppskrift for «${ingredientName}» i oppskrift ${recipe.id} (composite_ingredient ${issueId}).`,
+        });
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
       case "edit_steps": {
         // Steg-/utstyrsretting (feilplassert steg, ubrukt utstyr): admin oppgir en korrigert flat
         // steg-liste (og valgfritt en ny utstyrsliste). De strukturerte stegene + fire-seksjons-
@@ -444,6 +474,7 @@ export function planReviewResolutions(
     dismissedIssueIds: [...new Set(dismissedIssueIds)],
     requeue,
     evidenceToWrite,
+    subRecipeSubmissions,
     outcomes,
   };
 }

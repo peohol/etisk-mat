@@ -8,7 +8,11 @@ import {
   type RecipeIngredient,
   type ReviewResolutionAction,
 } from "@etisk-mat/domain";
-import { handleApplyReviewIssues, staticResolutionsPort } from "./applyReviewIssuesCli";
+import {
+  collectingSubmissionsPort,
+  handleApplyReviewIssues,
+  staticResolutionsPort,
+} from "./applyReviewIssuesCli";
 import { loadAdminEvidence, saveAdminEvidence } from "./fileStores";
 import { EvidenceItem } from "@etisk-mat/domain";
 import { existsSync } from "node:fs";
@@ -234,6 +238,46 @@ describe("handleApplyReviewIssues", () => {
     // Ingen fil skrevet utenfor admin-evidence/, og lesing av et sti-utrygt id gir tom liste.
     expect(existsSync(path.join(baseDir, "..", "evil.json"))).toBe(false);
     expect(await loadAdminEvidence(baseDir, "../../evil")).toEqual([]);
+  });
+
+  it("incorporate_subrecipe legger underoppskriften i innboks-porten og løser issuet", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-test.json", IMPORTED_RECIPE);
+    const compositeIssue = {
+      id: "issue-composite-salt",
+      kind: "composite_ingredient",
+      severity: "warning",
+      subjectType: "recipe_line",
+      candidateId: CANDIDATE_ID,
+      ingredientId: "ing-salt",
+      linePosition: 0,
+      explanation: "Sammensatt rett.",
+      context: { ingredientName: "Pesto" },
+      status: "open",
+      detectedAt: TS,
+    };
+    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: [compositeIssue] });
+
+    const submissions: unknown[] = [];
+    const result = await handleApplyReviewIssues(baseDir, {
+      now: () => new Date(NOW),
+      createId: () => "22222222-2222-4222-8222-222222222222",
+      submissions: collectingSubmissionsPort(submissions),
+      resolutions: staticResolutionsPort([
+        resolution("issue-composite-salt", "incorporate_subrecipe", {
+          freeText: "Pesto\n100 g basilikum\n50 g parmesan",
+        }),
+      ]),
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("1 underoppskrift(er) i innboks");
+    expect(submissions).toHaveLength(1);
+    const sub = submissions[0] as { rawText: string; note: string; status: string; id: string };
+    expect(sub.rawText).toContain("basilikum");
+    expect(sub.note).toContain("Pesto");
+    expect(sub.status).toBe("inbox");
+    expect((await readIssueStatuses())["issue-composite-salt"]).toBe("resolved");
   });
 
   it("requeue i dry-run re-inntar IKKE, bare rapporterer", async () => {
