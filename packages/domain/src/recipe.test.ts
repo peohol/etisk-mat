@@ -185,6 +185,32 @@ describe("RecipeIngredient – mengdekonsistens", () => {
   });
 });
 
+describe("RecipeIngredient – underoppskrift-referanse (ADR 0120)", () => {
+  const base = {
+    ingredientId: "ing-pico-de-gallo",
+    displayQuantity: 200,
+    displayUnit: "g",
+    canonicalQuantity: 200,
+    canonicalUnit: "g",
+  };
+
+  it("godtar en linje med subRecipeId sammen med mengde (additivt felt)", () => {
+    const parsed = RecipeIngredient.parse({ ...base, subRecipeId: "recipe-pico-de-gallo" });
+    expect(parsed.subRecipeId).toBe("recipe-pico-de-gallo");
+    // ingredientId beholdes som visnings-/plassholderidentitet.
+    expect(parsed.ingredientId).toBe("ing-pico-de-gallo");
+    expect(parsed.canonicalQuantity).toBe(200);
+  });
+
+  it("utelater subRecipeId som default når feltet ikke er oppgitt (bakoverkompatibelt)", () => {
+    expect(RecipeIngredient.parse(base).subRecipeId).toBeUndefined();
+  });
+
+  it("avviser en tom subRecipeId (Id krever ikke-tom streng)", () => {
+    expect(() => RecipeIngredient.parse({ ...base, subRecipeId: "" })).toThrow();
+  });
+});
+
 describe("RecipeIngredient – uspesifisert mengde og seksjoner (ADR 0054)", () => {
   it("godtar en uspesifisert linje uten mengdefelter, med doseringshint i note", () => {
     const parsed = RecipeIngredient.parse({

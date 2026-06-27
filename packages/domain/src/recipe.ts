@@ -63,6 +63,19 @@ export const RecipeIngredient = z
     condition: z.string().min(1).optional(),
     /** Garnityrstatus: ingrediensen er pynt/tilbehør, ikke del av selve retten. */
     isGarnish: z.boolean().optional(),
+    /**
+     * Referanse til en UNDEROPPSKRIFT (en annen `Recipe`) når denne linjen egentlig er en sammensatt
+     * rett brukt som «ingrediens» (f.eks. pico de gallo i guacamole). Valgfri og additiv (ADR 0120):
+     *  - `ingredientId` forblir PÅKREVD og er linjens visnings-/plassholderidentitet, så all eksisterende
+     *    visning/deteksjon/review virker uendret når feltet ikke er satt.
+     *  - Mengden (`displayQuantity`/`canonicalQuantity`) er mengden av underoppskriften foreldreretten
+     *    bruker, og resolves til masse som enhver annen linje.
+     *  - Skåringslaget flater ut underoppskriftens egne ingredienser inn i foreldreretten (massevektet,
+     *    prinsipp 8) via `buildEffectiveRecipe`; selve lenkingen settes i apply-/pipeline-laget.
+     * En linje kan ikke referere seg selv som underoppskrift (sjekkes på oppskriftsnivå/utflatingen, ikke
+     * her, siden linjen ikke kjenner foreldrerettens id).
+     */
+    subRecipeId: Id.optional(),
   })
   .superRefine((ingredient, ctx) => {
     // `countedUnit` (telt delenhet som «fedd»/«skive»/«båt») gir bare mening for `stk` – det teller
