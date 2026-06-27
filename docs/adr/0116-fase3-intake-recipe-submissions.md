@@ -36,6 +36,11 @@ URL ikke ligger på registeroppføringens domene. En admin-innsending har ingen 
    (`etiskmat.no`) er lik registeroppføringens, så den UENDREDE policy-gaten passerer – **ingen
    policy-unntak**. Råteksten (`rawText`) blir `rawSourceContent`; pipelinen tolker den som ellers
    (ekstraksjon/standardisering/bevis). Ingen LLM-tolkning skjer i intaket.
+4. **Provenans-vern mot hvitvasking** (prinsipp 2): bærer en innsending en EKSTERN kilde-URL (en
+   tredjepartskilde, ikke på `etiskmat.no`), er den ikke et manuelt originalbidrag. Da hoppes den OVER
+   (raden står `inbox`, advarsel løftes) i stedet for å importeres under den godkjente manuelle kilden –
+   ellers ville en ekstern kilde sluppet forbi crawle-policy-gaten (ADR 0051). Admin må enten fjerne
+   URL-en (hvis det faktisk er eget bidrag) eller få den eksterne kilden godkjent på vanlig vis.
 
 ## Konsekvenser
 

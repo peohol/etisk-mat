@@ -56,9 +56,33 @@ function isSafePathSegment(value: string): boolean {
   return value.length > 0 && !/[/\\\0]/.test(value);
 }
 
+/** Verten admin-kilden (`src-admin-manual-entry`) ligger på – manuelle innsendinger må være «på huset». */
+const ADMIN_HOST = "etiskmat.no";
+
 /** Synket, on-domain kilde-URL for en admin-innsending – samme domene som `src-admin-manual-entry`. */
 export function submissionSourceUrl(id: string): string {
-  return `https://www.etiskmat.no/admin/innsendinger/${id}`;
+  return `https://www.${ADMIN_HOST}/admin/innsendinger/${id}`;
+}
+
+/** Hostnavn uten ledende «www.» (lower-case), eller `undefined` for en ugyldig URL. */
+function comparableHost(url: string): string | undefined {
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Bærer innsendingen en EKSTERN kilde-URL (en ekte tredjepartskilde, ikke på etiskmat.no)? Da er den
+ * ikke et manuelt originalbidrag, og skal IKKE importeres under den godkjente manuelle kilden
+ * (`src-admin-manual-entry`) – det ville hvitvaske en ekstern kilde forbi crawle-policy-gaten
+ * (CLAUDE.md-prinsipp 2). En tom/etiskmat.no-URL er «på huset» og greit.
+ */
+export function hasExternalSourceUrl(submission: RecipeSubmission): boolean {
+  if (submission.sourceUrl === undefined) return false;
+  const host = comparableHost(submission.sourceUrl);
+  return host !== undefined && host !== ADMIN_HOST;
 }
 
 /** Bygger fil-innboks-elementet for en admin-innsending (validert mot `INBOX_ITEM_SCHEMA`). */
@@ -142,6 +166,7 @@ export async function handleIntakeSubmissions(
   ];
   let intakenCount = 0;
   let failedStatusCount = 0;
+  let skippedExternalCount = 0;
 
   for (const submission of pending) {
     // Sti-traversering: innsendings-id-en blir et filnavn-segment. `Id` er bare en ikke-tom streng,
@@ -150,6 +175,18 @@ export async function handleIntakeSubmissions(
       lines.push(`  - ${submission.id}: HOPPET OVER (usikker id for filnavn – status uendret).`);
       continue;
     }
+    // Provenans-vern (prinsipp 2): en innsending med en ekstern kilde-URL er ikke et manuelt
+    // originalbidrag og skal IKKE hvitvaskes inn under den godkjente manuelle kilden. Hopp over og la
+    // raden stå (admin kan fjerne URL-en hvis det faktisk er eget bidrag, eller få kilden godkjent).
+    if (hasExternalSourceUrl(submission)) {
+      lines.push(
+        `  - ${submission.id}: HOPPET OVER (ekstern kilde-URL «${submission.sourceUrl}» – ikke manuelt ` +
+          `originalbidrag; få kilden godkjent eller fjern URL-en. Status uendret).`,
+      );
+      skippedExternalCount += 1;
+      continue;
+    }
+
     const fileName = `submission-${submission.id}.json`;
     let item: InboxItem;
     try {
@@ -167,14 +204,23 @@ export async function handleIntakeSubmissions(
     }
 
     await writeInboxFile(baseDir, fileName, item);
-    // Flytt status FØR start-kjøring: én rad skal bare tas inn én gang. Feiler flyttingen, ligger
-    // fil-elementet klart (deterministisk navn ⇒ trygt å overskrive), men vi løfter advarselen –
-    // prefilterets fingeravtrykk-dedup hindrer uansett en duplikatkandidat.
-    const moved = await port.setStatus(submission.id, "queued", now().toISOString());
+    // Flytt status FØR start-kjøring: én rad skal bare tas inn én gang. Flyttingen kan mislykkes på to
+    // måter – `false` (rad ikke funnet) ELLER en kastet feil (Supabase-feil). Begge håndteres likt: vi
+    // svelger feilen, teller den, løfter advarselen, og fortsetter med resten av innsendingene. Fil-
+    // elementet ligger klart (deterministisk navn ⇒ trygt å overskrive); prefilterets fingeravtrykk-
+    // dedup hindrer uansett en duplikatkandidat ved en senere intak. (Idempotent, ikke en hard CLI-feil.)
+    let moved = false;
+    let statusError: string | undefined;
+    try {
+      moved = await port.setStatus(submission.id, "queued", now().toISOString());
+    } catch (error) {
+      statusError = error instanceof Error ? error.message : String(error);
+    }
     if (!moved) {
       failedStatusCount += 1;
       lines.push(
-        `  - ${submission.id}: inbox/${fileName} skrevet, men status ble IKKE flyttet til «queued» (raden uendret).`,
+        `  - ${submission.id}: inbox/${fileName} skrevet, men status ble IKKE flyttet til «queued»` +
+          `${statusError !== undefined ? ` (feil: ${statusError})` : ""} (raden står «inbox»).`,
       );
       continue;
     }
@@ -183,7 +229,9 @@ export async function handleIntakeSubmissions(
   }
 
   lines.push(
-    `  Sum: ${intakenCount} tatt inn${failedStatusCount > 0 ? `, ${failedStatusCount} med uflyttet status` : ""}.`,
+    `  Sum: ${intakenCount} tatt inn` +
+      `${failedStatusCount > 0 ? `, ${failedStatusCount} med uflyttet status` : ""}` +
+      `${skippedExternalCount > 0 ? `, ${skippedExternalCount} hoppet over (ekstern kilde-URL)` : ""}.`,
   );
   if (!dryRun && intakenCount > 0) {
     lines.push(

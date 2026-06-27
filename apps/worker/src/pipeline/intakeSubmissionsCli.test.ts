@@ -9,6 +9,7 @@ import {
   handleIntakeSubmissions,
   staticSubmissionsIntakePort,
   submissionSourceUrl,
+  type RecipeSubmissionsIntakePort,
 } from "./intakeSubmissionsCli";
 import { INBOX_ITEM_SCHEMA } from "./pipelineCli";
 import { handleStart } from "./pipelineCli";
@@ -111,6 +112,55 @@ describe("handleIntakeSubmissions", () => {
     expect(result.message).toContain("usikker id");
     expect(await inboxFiles()).toEqual([]);
     expect(statusChanges).toEqual([]);
+  });
+
+  it("hopper over en innsending med EKSTERN kilde-URL (ingen hvitvasking forbi crawle-policyen)", async () => {
+    const statusChanges: { id: string; status: RecipeSubmissionStatus; now: string }[] = [];
+    const port = staticSubmissionsIntakePort(
+      [submission("sub-ext", { sourceUrl: "https://www.allrecipes.com/recipe/123" })],
+      statusChanges,
+    );
+
+    const result = await handleIntakeSubmissions(baseDir, { submissions: port });
+
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("ekstern kilde-URL");
+    expect(await inboxFiles()).toEqual([]);
+    expect(statusChanges).toEqual([]);
+  });
+
+  it("tar inn en innsending med en kilde-URL PÅ etiskmat.no (regnes som eget/manuelt bidrag)", async () => {
+    const port = staticSubmissionsIntakePort([
+      submission("sub-house", { sourceUrl: "https://etiskmat.no/blogg/min-oppskrift" }),
+    ]);
+
+    const result = await handleIntakeSubmissions(baseDir, { submissions: port });
+
+    expect(result.ok).toBe(true);
+    expect(await inboxFiles()).toEqual(["submission-sub-house.json"]);
+  });
+
+  it("svelger en kastet feil fra setStatus: fila er skrevet, telles som uflyttet, og resten behandles", async () => {
+    // Port der setStatus KASTER for den første innsendingen (Supabase-feil), men virker for den andre.
+    let calls = 0;
+    const port: RecipeSubmissionsIntakePort = {
+      list: async () => [submission("sub-a"), submission("sub-b")],
+      setStatus: async (id) => {
+        calls += 1;
+        if (id === "sub-a") throw new Error("Supabase nede");
+        return true;
+      },
+    };
+
+    const result = await handleIntakeSubmissions(baseDir, { submissions: port, now: () => new Date(NOW) });
+
+    expect(result.ok).toBe(true);
+    // Begge fil-elementene ble skrevet (intaket aborterte ikke på den kastede feilen).
+    expect(await inboxFiles()).toEqual(["submission-sub-a.json", "submission-sub-b.json"]);
+    expect(result.message).toContain("Supabase nede");
+    expect(result.message).toContain("1 tatt inn");
+    expect(result.message).toContain("1 med uflyttet status");
+    expect(calls).toBe(2);
   });
 
   it("buildInboxItemFromSubmission utelater sourceTitle når innsendingen mangler den", () => {
