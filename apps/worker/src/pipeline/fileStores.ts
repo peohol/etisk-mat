@@ -7,6 +7,7 @@ import {
   PublicationDecision,
   Recipe,
   RecipeCandidate,
+  RecipeCanonicalizationResult,
   RecipeEvidenceGatheringResult,
   RecipeStepGenerationResult,
   RejectedCandidate,
@@ -58,6 +59,7 @@ export const PIPELINE_SUBDIRS = [
   "steps",
   "reviews",
   "issues",
+  "canonicalizations",
 ] as const;
 
 /** Maks antall sammenligningskandidater dedup-agenten får (lite korpus lenge; revurderes senere). */
@@ -152,6 +154,33 @@ export async function saveScores(baseDir: string, candidateId: string, scores: S
 /** Finnes skåre-artefakten for kandidaten? (Skiller «mangler» fra «finnes med tom liste».) */
 export function scoresArtifactExists(baseDir: string, candidateId: string): boolean {
   return existsSync(path.join(baseDir, "scores", `${candidateId}.json`));
+}
+
+/**
+ * Lagrer kanoniseringssteget (ADR 0056/0118): match-avgjørelsene (merge-confidence per linje), nøklet på
+ * kandidat-id. Brukes av review-steget til å detektere USIKRE ingrediens-matcher (`uncertain_ingredient_match`).
+ */
+export async function saveCanonicalizations(
+  baseDir: string,
+  candidateId: string,
+  result: RecipeCanonicalizationResult,
+): Promise<void> {
+  validateOrThrow(RecipeCanonicalizationResult, result, "RecipeCanonicalizationResult");
+  await writeJson(path.join(baseDir, "canonicalizations", `${candidateId}.json`), { candidateId, result });
+}
+
+/**
+ * Leser kanoniseringsavgjørelsene for en kandidat (tom resultatliste hvis intet artefakt finnes – f.eks.
+ * eldre kandidater fra før artefaktet ble innført). Robust: validerer mot domeneskjemaet.
+ */
+export async function loadCanonicalizations(
+  baseDir: string,
+  candidateId: string,
+): Promise<RecipeCanonicalizationResult> {
+  const file = path.join(baseDir, "canonicalizations", `${candidateId}.json`);
+  if (!existsSync(file)) return { decisions: [] };
+  const raw = (await readJson(file)) as { result?: unknown };
+  return validateOrThrow(RecipeCanonicalizationResult, raw.result, "RecipeCanonicalizationResult");
 }
 
 /**
@@ -582,6 +611,9 @@ export function createFilePipelineStores(
         await saveReviewIssues(baseDir, candidateId, issues);
       },
       listFor: async (candidateId) => loadReviewIssues(baseDir, candidateId),
+    },
+    canonicalizations: {
+      listFor: async (candidateId) => loadCanonicalizations(baseDir, candidateId),
     },
     ...(options.sourceRecords ? { sourceRecords: options.sourceRecords } : {}),
     ...(options.now ? { now: options.now } : {}),

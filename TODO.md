@@ -66,11 +66,15 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
   - [x] `choose_match` – RESOLUSJON (ADR 0117): `uncertain_ingredient_match` tilbyr nå `choose_match`;
         apply-laget re-nøkler linjens `ingredientId` til den admin-valgte kanoniske ingrediensen
         (requeue ⇒ re-skåring), og «Velg match»-feltet er i review-skjemaet. Apply-handlingskatalogen er
-        nå fullstendig effektuert (alle ni handlinger). **Gjenstår:** selve `uncertain_ingredient_match`-
-        DETEKSJONEN (surface kanoniseringens lav-confidence-matcher + kandidatliste til review-steget).
+        nå fullstendig effektuert (alle ni handlinger).
+  - [x] `uncertain_ingredient_match` – DETEKSJON (ADR 0118): kanoniseringens match-avgjørelser
+        (merge-confidence per linje) persisteres nå (`canonicalizations/<id>.json`) og leses i review-
+        steget; matcher under terskelen (0,8) flagges som `blocker` (holder til needs_review så
+        `choose_match` er tilgjengelig). Hele løkken deteksjon → choose_match → requeue → re-skåring
+        virker ende-til-ende. **Gjenstår:** nedtrekksmeny med foreslåtte kandidater krever at
+        kanoniseringen emitterer alternativene (ikke bare den valgte matchen).
   - [ ] **Gjenstår dypt (utenfor apply-handlingene):** underoppskrift-aggregering (foreldrerett ←
-        underoppskriftens skår, ADR 0114), og deteksjon av `uncertain_ingredient_match` (apply finnes,
-        ADR 0117).
+        underoppskriftens skår, ADR 0114).
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.

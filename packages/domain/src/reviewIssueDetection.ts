@@ -499,6 +499,78 @@ export function detectCompositeIngredientReviewIssues(
   return issues;
 }
 
+// ── Usikker ingrediens-match (ADR 0118, Fase 3) ──
+
+/**
+ * Confidence-terskel for å flagge en `match_existing`-kanonisering som USIKKER. Kanoniseringen avviser
+ * allerede match under {@link MIN_MERGE_CONFIDENCE} (0,7 – tvinges til `needs_review`), så et matchet
+ * treff er alltid ≥ 0,7. Båndet [0,7, terskel) er «matchet, men skjelven»: flagges for admin. Treff ≥
+ * terskelen regnes som trygge og slipper gjennom. Konservativ default (kan justeres) for å holde køen lav.
+ */
+export const UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD = 0.8;
+
+/**
+ * Fakta om hvordan én oppskriftslinje ble kanonisert (matchet mot en eksisterende kanonisk ingrediens).
+ * Kalleren (pipelinen) joiner kanoniseringsavgjørelsene mot oppskriftslinjene og fyller dette.
+ */
+export interface UncertainIngredientMatchLine {
+  /** Linjens (matchede) kanoniske ingrediens-id. */
+  ingredientId: string;
+  linePosition: number;
+  /** Lesbart navn på den matchede kanoniske ingrediensen (til forklaringen). */
+  matchedIngredientName: string;
+  /** Kanoniseringens merge-confidence for denne matchen, i [0, 1]. */
+  mergeConfidence: number;
+  /** Kanoniseringens begrunnelse for matchen (vises i review-konteksten). */
+  mergeReason: string;
+  /** Eventuelle forbehold kanoniseringen reiste (vises i review-konteksten). */
+  reviewFlags?: readonly string[];
+}
+
+/**
+ * Usikre ingrediens-matcher (ADR 0102/0118). DETERMINISTISK: kalleren har joinet kanoniseringens
+ * `match_existing`-avgjørelser mot oppskriftslinjene (matchet kanonisk id = linjens `ingredientId`) og
+ * oppgir merge-confidence per linje. Treff under {@link UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD} flagges så
+ * admin kan VELGE riktig kanonisk ingrediens (`choose_match`, ADR 0117) før publisering – en feilmatch
+ * skårer hele linjen mot feil ingrediens. `blocker`: holder kandidaten til `needs_review` slik at
+ * `choose_match` (som krever re-skåring) faktisk er tilgjengelig. Ren funksjon; tar fakta inn.
+ */
+export function detectUncertainIngredientMatchReviewIssues(
+  candidateId: string,
+  lines: readonly UncertainIngredientMatchLine[],
+  detectedAt: string,
+  threshold: number = UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD,
+): ReviewIssue[] {
+  const issues: ReviewIssue[] = [];
+  for (const line of lines) {
+    if (line.mergeConfidence >= threshold) continue;
+    const confidencePct = Math.round(line.mergeConfidence * 100);
+    issues.push(
+      buildLineIssue({
+        candidateId,
+        ingredientId: line.ingredientId,
+        linePosition: line.linePosition,
+        kind: "uncertain_ingredient_match",
+        severity: "blocker",
+        explanation:
+          `Linjen ble matchet til «${line.matchedIngredientName}» med lav sikkerhet (${confidencePct} %). ` +
+          `${line.mergeReason} Velg riktig kanonisk ingrediens, eller avvis hvis matchen likevel er rett.`,
+        detectedAt,
+        context: {
+          matchedIngredientId: line.ingredientId,
+          matchedIngredientName: line.matchedIngredientName,
+          mergeConfidence: line.mergeConfidence,
+          mergeReason: line.mergeReason,
+          ...(line.reviewFlags !== undefined && line.reviewFlags.length > 0
+            ? { reviewFlags: [...line.reviewFlags] }
+            : {}),
+        },
+      }),
+    );
+  }
+  return issues;
+}
+
 // ── Manglende kcal-skalering på oppskriftsnivå (ADR 0111, Fase 2) ──
 
 /**

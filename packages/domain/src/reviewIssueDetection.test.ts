@@ -13,11 +13,14 @@ import {
   detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
   detectRecipeShapeReviewIssues,
+  detectUncertainIngredientMatchReviewIssues,
   detectUnusedIngredientReviewIssues,
   noteContainsQuantity,
   reviewIssueGateLabel,
+  UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD,
   type DataCoverageLine,
   type KcalScalingFacts,
+  type UncertainIngredientMatchLine,
 } from "./reviewIssueDetection";
 
 const TS = "2026-06-25T00:00:00.000Z";
@@ -410,6 +413,55 @@ describe("detectCompositeIngredientReviewIssues", () => {
         TS,
       ),
     ).toEqual([]);
+  });
+});
+
+describe("detectUncertainIngredientMatchReviewIssues", () => {
+  const matchLine = (
+    partial: Partial<UncertainIngredientMatchLine> & { ingredientId: string; linePosition: number; mergeConfidence: number },
+  ): UncertainIngredientMatchLine => ({
+    matchedIngredientName: "Løk",
+    mergeReason: "Sannsynlig samme råvare.",
+    ...partial,
+  });
+
+  it("flagger en match under terskelen (blocker), med confidence/grunn i kontekst", () => {
+    const issues = detectUncertainIngredientMatchReviewIssues(
+      "cand-1",
+      [
+        matchLine({ ingredientId: "ing-lok", linePosition: 0, mergeConfidence: 0.72, matchedIngredientName: "Løk" }),
+        matchLine({ ingredientId: "ing-salt", linePosition: 1, mergeConfidence: 0.95 }),
+      ],
+      TS,
+    );
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.kind).toBe("uncertain_ingredient_match");
+    expect(issues[0]?.severity).toBe("blocker");
+    expect(issues[0]?.subjectType).toBe("recipe_line");
+    expect(issues[0]?.ingredientId).toBe("ing-lok");
+    expect(issues[0]?.context?.mergeConfidence).toBe(0.72);
+    expect(issues[0]?.context?.matchedIngredientName).toBe("Løk");
+    expect(issues[0]?.explanation).toContain("72 %");
+    expect(issues[0]?.id).toBe("issue-cand-1-uncertain_ingredient_match-line0");
+  });
+
+  it("flagger ikke en match nøyaktig på terskelen (≥ terskel slipper gjennom)", () => {
+    expect(
+      detectUncertainIngredientMatchReviewIssues(
+        "cand-1",
+        [matchLine({ ingredientId: "ing-x", linePosition: 0, mergeConfidence: UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD })],
+        TS,
+      ),
+    ).toEqual([]);
+  });
+
+  it("tar med kanoniseringsforbehold i konteksten når de finnes", () => {
+    const [issue] = detectUncertainIngredientMatchReviewIssues(
+      "cand-1",
+      [matchLine({ ingredientId: "ing-lok", linePosition: 0, mergeConfidence: 0.73, reviewFlags: ["Ulikt statenavn"] })],
+      TS,
+    );
+    expect(issue?.context?.reviewFlags).toEqual(["Ulikt statenavn"]);
   });
 });
 
