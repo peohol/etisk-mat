@@ -1,0 +1,188 @@
+/**
+ * Klientrygg, ren modell for INTERAKTIV enhetsveksling i oppskriftens ingredientliste (Fase 6).
+ *
+ * Forener de to tidligere, overlappende delene – volum-veksleren (ml↔ts↔ss) og det komplementære
+ * masse↔volum-hintet – i ÉN «syklus»-modell bygget på domenets `displayUnitOptions` (ADR 0119). En
+ * linje kan nå klikk-veksle gjennom ALLE gyldige visningsenheter (g↔ml↔ts↔ss↔stk) ut fra linjens
+ * tetthet/standardvekt, mens 60 ml-regelen og delenhets-semantikken (ADR 0099) bevares.
+ *
+ * Bevisst i en EGEN modul uten server-avhengigheter: `recipe-data.ts` trekker inn Node-moduler via
+ * snapshot-hashen, så en `client`-komponent kan bare TYPE-importere derfra. `@etisk-mat/domain` er
+ * ren Zod uten Node-avhengigheter, så denne modulen er klientrygg.
+ */
+
+import {
+  displayUnitOptions,
+  ML_PER_SS,
+  ML_PER_TS,
+  type CanonicalQuantity,
+  type DisplayUnit,
+  type DisplayUnitOption,
+} from "@etisk-mat/domain";
+
+/** Minimal linjeform veksleren trenger (strukturell delmengde av `RecipeIngredientView`). */
+export interface CycleLine {
+  displayUnit?: DisplayUnit;
+  displayQuantity?: number;
+  /** Telt delenhet, f.eks. «fedd»/«skive»/«båt» (ADR 0099). Vises i stedet for «stk». */
+  countedUnit?: string;
+  /** Linjens egen kanoniske masse i gram (oppgitt direkte, canonicalUnit «g»). */
+  canonicalGrams?: number;
+  /** Standardvekt per HEL vare (ingrediensnivå). */
+  gramPerPiece?: number;
+  /** Tetthet (g/ml) på ingrediensnivå – muliggjør masse↔volum-veksling. */
+  densityGramPerMl?: number;
+}
+
+/** Grov enhetstype, brukt til å finne det komplementære målet (masse↔volum). */
+export type UnitKind = "mass" | "volume" | "count";
+
+/** Én valgbar visning av en ingredienslinje, skalert med porsjonene. */
+export interface LineUnitOption {
+  unit: DisplayUnit;
+  /** Etikett som vises (countedUnit for delenheter, ellers selve enheten). */
+  label: string;
+  /** Skalert mengde i denne enheten (UAVRUNDET – visningslaget avrunder). */
+  quantity: number;
+  /** Avhenger av ingrediensdata (tetthet/standardvekt) ⇒ vises som anslag («~»). */
+  derived: boolean;
+  kind: UnitKind;
+}
+
+function kindOf(unit: DisplayUnit): UnitKind {
+  if (unit === "stk") return "count";
+  if (unit === "g") return "mass";
+  return "volume";
+}
+
+/** Kanonisk mengde for en ikke-`stk`-linje (g beholdes; ts/ss → ml). */
+function nonStkCanonical(unit: Exclude<DisplayUnit, "stk">, scaledQuantity: number): CanonicalQuantity {
+  switch (unit) {
+    case "g":
+      return { quantity: scaledQuantity, unit: "g" };
+    case "ml":
+      return { quantity: scaledQuantity, unit: "ml" };
+    case "ts":
+      return { quantity: scaledQuantity * ML_PER_TS, unit: "ml" };
+    case "ss":
+      return { quantity: scaledQuantity * ML_PER_SS, unit: "ml" };
+  }
+}
+
+/**
+ * Kanonisk masse (g) for en `stk`-linje, skalert med porsjonene. Bruker linjens EGEN masse
+ * (`canonicalGrams`) når den finnes; standardvekt per HEL vare (`gramPerPiece`) gjelder KUN hele
+ * stykker – aldri en telt delenhet (`countedUnit`) uten eksplisitt masse (ADR 0099). `null` ⇒ ingen
+ * masse kjent ⇒ ingen veksling.
+ */
+function stkCanonicalGrams(line: CycleLine, scale: number): number | null {
+  if (line.canonicalGrams != null) return line.canonicalGrams * scale;
+  if (line.countedUnit == null && line.gramPerPiece != null && line.displayQuantity != null) {
+    return line.displayQuantity * scale * line.gramPerPiece;
+  }
+  return null;
+}
+
+/** Flytter den oppgitte (authored) enheten først i lista, så standardvisningen matcher kilden. */
+function authoredFirst(options: DisplayUnitOption[], authored: DisplayUnit): DisplayUnitOption[] {
+  const index = options.findIndex((option) => option.unit === authored);
+  const authoredOption = index > 0 ? options[index] : undefined;
+  if (authoredOption === undefined) return options; // ikke til stede (f.eks. ss skalert ≥ 60 ml ⇒ ml) eller alt først
+  return [authoredOption, ...options.slice(0, index), ...options.slice(index + 1)];
+}
+
+/**
+ * Vekslesekvensen for en ingredienslinje ved gjeldende skala: en ordnet liste over alle gyldige
+ * visningsenheter (med skalert mengde), startende på linjens oppgitte enhet. Klikk på enheten går til
+ * neste i lista (`nextLineUnit`); lengde 1 ⇒ ingen veksling.
+ *
+ * Reglene følger domenets `displayUnitOptions` (ADR 0119): masse↔volum ved tetthet, ts/ss kun for små
+ * volum (< 60 ml ved gjeldende skala – så «1 ss» × 4 = «60 ml», ikke «4 ss»), stk↔g ved standardvekt.
+ * `stk`-linjer beholder sin egen telling/delenhet-etikett først (vi sender derfor IKKE `gramPerPiece`
+ * til domenet for dem – det ville gitt en konkurrerende stk-opsjon med feil delenhet, ADR 0099).
+ *
+ * Tom liste ⇒ uspesifisert mengde (linjen skaleres/veksles ikke).
+ */
+export function buildLineUnitCycle(line: CycleLine, scale: number): LineUnitOption[] {
+  if (line.displayQuantity == null || line.displayUnit == null) return [];
+  const authoredUnit = line.displayUnit;
+  const scaledQuantity = line.displayQuantity * scale;
+
+  const toOption = (option: DisplayUnitOption): LineUnitOption => ({
+    unit: option.unit,
+    label: option.unit,
+    quantity: option.quantity,
+    derived: option.derived,
+    kind: kindOf(option.unit),
+  });
+
+  if (authoredUnit === "stk") {
+    const authored: LineUnitOption = {
+      unit: "stk",
+      label: line.countedUnit ?? "stk",
+      quantity: scaledQuantity,
+      derived: false,
+      kind: "count",
+    };
+    const grams = stkCanonicalGrams(line, scale);
+    if (grams == null) return [authored];
+    const options = displayUnitOptions(
+      { quantity: grams, unit: "g" },
+      { densityGramPerMl: line.densityGramPerMl },
+    );
+    return [authored, ...options.filter((option) => option.unit !== "stk").map(toOption)];
+  }
+
+  const canonical = nonStkCanonical(authoredUnit, scaledQuantity);
+  const options = displayUnitOptions(canonical, {
+    densityGramPerMl: line.densityGramPerMl,
+    gramPerPiece: line.gramPerPiece,
+  });
+  return authoredFirst(options, authoredUnit).map(toOption);
+}
+
+/** Neste enhet i vekslesekvensen (sirkulært). Ukjent gjeldende enhet ⇒ start på første. */
+export function nextLineUnit(options: LineUnitOption[], currentUnit: DisplayUnit): DisplayUnit {
+  if (options.length === 0) return currentUnit;
+  const index = options.findIndex((option) => option.unit === currentUnit);
+  const next = options[(index + 1) % options.length];
+  return next ? next.unit : currentUnit;
+}
+
+/** Finn den valgte opsjonen (eller første som reserve når valget ikke lenger er gyldig). */
+export function selectedLineOption(
+  options: LineUnitOption[],
+  selectedUnit: DisplayUnit | undefined,
+): LineUnitOption | null {
+  return options.find((option) => option.unit === selectedUnit) ?? options[0] ?? null;
+}
+
+/** Det komplementære målet for ingredienslista: vis BÅDE masse og volum (visjon-problem 5). */
+export interface ComplementaryAside {
+  value: number;
+  unit: "g" | "ml";
+}
+
+/**
+ * Det KOMPLEMENTÆRE målet ved siden av en linje, relativt til enheten som vises NÅ: en masse-/telt-
+ * visning får sitt volum (ml), en volum-visning får sin masse (g) – begge fra vekslesekvensen, så hint
+ * og veksling alltid er i synk. `null` når komplementet ikke finnes (mangler tetthet o.l.).
+ */
+export function lineComplementaryAside(
+  options: LineUnitOption[],
+  currentUnit: DisplayUnit,
+): ComplementaryAside | null {
+  const current = selectedLineOption(options, currentUnit);
+  if (current == null) return null;
+  if (current.kind === "volume") {
+    const mass = options.find((option) => option.unit === "g");
+    return mass ? { value: mass.quantity, unit: "g" } : null;
+  }
+  // Masse (g) eller telt (stk): vis det komplementære volumet for masse, og massen for et telt stykke.
+  if (current.kind === "count") {
+    const mass = options.find((option) => option.unit === "g");
+    return mass ? { value: mass.quantity, unit: "g" } : null;
+  }
+  const volume = options.find((option) => option.unit === "ml");
+  return volume ? { value: volume.quantity, unit: "ml" } : null;
+}
