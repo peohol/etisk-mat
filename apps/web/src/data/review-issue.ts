@@ -15,14 +15,21 @@ import { findPipelineDir, readJsonFile, readJsonFiles } from "./pipeline-admin";
  * – apply-CLI-et nekter å re-innta andre statuser (applyReviewIssuesCli). Å tilby det for en `published`
  * kandidat ville lukket issuet uten en faktisk re-kjøring (Codex P2). `canRequeue` skal derfor være sann
  * KUN når kandidaten er `needs_review`. Recipe-redigerende handlinger (`remove`/`set_quantity`) og
- * `dismiss` virker uavhengig av status og filtreres ikke. Ren funksjon.
+ * `dismiss` virker uavhengig av status og filtreres ikke.
+ *
+ * `choose_match` KREVER re-skåring: den re-nøkler ingrediensen, og apply-laget setter alltid
+ * `requeue = true` (skårene må regnes på nytt mot den nye ingrediensen). Tilbys den på en kandidat som
+ * IKKE kan re-inntas, ville admin lagret en match-endring som lukker issuet og endrer oppskriften, men
+ * re-skåringen nektes av statusen – og etterlater stale skår-/review-artefakter (Codex P2). Den
+ * filtreres derfor bort sammen med `requeue` når `canRequeue` er usann. Ren funksjon.
  */
 export function availableResolutionActions(
   kind: ReviewIssueKind,
   canRequeue: boolean,
 ): ReviewResolutionAction[] {
+  const requeueDependent: ReviewResolutionAction[] = ["requeue", "choose_match"];
   return resolutionActionsForIssueKind(kind).filter(
-    (action) => action !== "requeue" || canRequeue,
+    (action) => !requeueDependent.includes(action) || canRequeue,
   );
 }
 

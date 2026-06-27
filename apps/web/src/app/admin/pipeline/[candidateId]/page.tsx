@@ -140,6 +140,7 @@ function ReviewIssueForm({
   const allowsEditSteps = actions.includes("edit_steps");
   const allowsEnterData = actions.includes("enter_data");
   const allowsBorrowData = actions.includes("borrow_data");
+  const allowsChooseMatch = actions.includes("choose_match");
   const allowsIncorporateSubrecipe = actions.includes("incorporate_subrecipe");
   // Hvilken dimensjon hullet gjelder (avgjør hvilke enheter/grunnlag admin kan velge).
   const enterDataDimension = DIMENSION_BY_MISSING_KIND[issue.kind];
@@ -301,6 +302,23 @@ function ReviewIssueForm({
           />
           <p className="mt-1 text-xs text-gray-500">
             Næringen kopieres fra den oppgitte ingrediensen med LAVERE confidence og «lånt»-merking.
+          </p>
+        </fieldset>
+      ) : null}
+
+      {allowsChooseMatch ? (
+        <fieldset className="mt-3 rounded border border-gray-200 p-3">
+          <legend className="px-1 text-xs text-gray-500">Kun for «Velg match»</legend>
+          <input
+            type="text"
+            name="matchedIngredientId"
+            placeholder="Kanonisk ingrediens-id (f.eks. «ing-mvt-lok»)"
+            className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            Linjen knyttes til den valgte kanoniske ingrediensen, og kandidaten re-skåres mot dens
+            næring/miljø/pris/velferd. (Nedtrekksmeny med foreslåtte kandidater kommer når deteksjonen av
+            usikre matcher kobles på.)
           </p>
         </fieldset>
       ) : null}

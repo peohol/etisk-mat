@@ -63,9 +63,14 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         et `INBOX_ITEM` per innsending (dedikert kilde `src-admin-manual-entry` + synket on-domain
         sourceUrl, ingen policy-unntak) og flytter raden til `queued`. Idempotent (deterministisk filnavn
         + prefilter-fingeravtrykk). Admin «Ny oppskrift» (Fase 1) når nå pipelinen ende-til-ende.
+  - [x] `choose_match` – RESOLUSJON (ADR 0117): `uncertain_ingredient_match` tilbyr nå `choose_match`;
+        apply-laget re-nøkler linjens `ingredientId` til den admin-valgte kanoniske ingrediensen
+        (requeue ⇒ re-skåring), og «Velg match»-feltet er i review-skjemaet. Apply-handlingskatalogen er
+        nå fullstendig effektuert (alle ni handlinger). **Gjenstår:** selve `uncertain_ingredient_match`-
+        DETEKSJONEN (surface kanoniseringens lav-confidence-matcher + kandidatliste til review-steget).
   - [ ] **Gjenstår dypt (utenfor apply-handlingene):** underoppskrift-aggregering (foreldrerett ←
-        underoppskriftens skår, ADR 0114), og `choose_match` (krever at `uncertain_ingredient_match`
-        detekteres).
+        underoppskriftens skår, ADR 0114), og deteksjon av `uncertain_ingredient_match` (apply finnes,
+        ADR 0117).
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.

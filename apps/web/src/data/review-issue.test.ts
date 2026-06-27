@@ -94,6 +94,20 @@ describe("availableResolutionActions", () => {
       "dismiss",
     ]);
   });
+
+  it("tilbyr choose_match for usikker match når kandidaten kan re-inntas", () => {
+    expect(availableResolutionActions("uncertain_ingredient_match", true)).toEqual([
+      "choose_match",
+      "dismiss",
+      "requeue",
+    ]);
+  });
+
+  it("utelater choose_match (krever re-skåring) når kandidaten ikke kan re-inntas", () => {
+    // choose_match re-nøkler ingrediensen og setter alltid requeue=true; uten re-inntak ville den
+    // etterlatt stale skårer (Codex P2). Den filtreres bort sammen med requeue.
+    expect(availableResolutionActions("uncertain_ingredient_match", false)).toEqual(["dismiss"]);
+  });
 });
 
 describe("openIssueCountByCandidate", () => {

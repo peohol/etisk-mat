@@ -236,14 +236,23 @@ describe("resolutionActionsForIssueKind", () => {
     ]);
   });
 
+  it("tilbyr velg-match (primær) for usikker ingrediens-match", () => {
+    expect(resolutionActionsForIssueKind("uncertain_ingredient_match")).toEqual([
+      "choose_match",
+      "dismiss",
+      "requeue",
+    ]);
+  });
+
   it("faller tilbake til avvis/kjør-på-nytt for issues uten egen effektuering", () => {
-    for (const kind of ["uncertain_ingredient_match", "missing_micronutrients", "manual_nutrition"] as const) {
+    for (const kind of ["missing_micronutrients", "manual_nutrition"] as const) {
       expect(resolutionActionsForIssueKind(kind)).toEqual(["dismiss", "requeue"]);
     }
   });
 
   it("tilbyr aldri en handling apply-laget ikke effektuerer", () => {
     const effectuated = new Set([
+      "choose_match",
       "set_quantity",
       "remove",
       "edit_steps",
@@ -253,7 +262,7 @@ describe("resolutionActionsForIssueKind", () => {
       "dismiss",
       "requeue",
     ]);
-    for (const kind of ["optional_ingredient", "missing_nutrition", "borrowed_nutrition", "composite_ingredient"] as const) {
+    for (const kind of ["uncertain_ingredient_match", "optional_ingredient", "missing_nutrition", "borrowed_nutrition", "composite_ingredient"] as const) {
       for (const action of resolutionActionsForIssueKind(kind)) {
         expect(effectuated.has(action), `${kind} → ${action}`).toBe(true);
       }

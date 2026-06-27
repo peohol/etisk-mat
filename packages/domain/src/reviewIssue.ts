@@ -274,6 +274,9 @@ export type ReviewResolution = z.infer<typeof ReviewResolution>;
  */
 export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewResolutionAction[] {
   switch (kind) {
+    case "uncertain_ingredient_match":
+      // Admin velger riktig kanonisk ingrediens (re-nøkler linjen) ELLER avviser/kjører på nytt.
+      return ["choose_match", "dismiss", "requeue"];
     case "optional_ingredient":
     case "ill_defined_quantity":
     case "quantity_in_note":
