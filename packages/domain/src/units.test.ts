@@ -86,4 +86,10 @@ describe("displayUnitOptions", () => {
   it("ignorerer ugyldig tetthet/standardvekt (≤ 0)", () => {
     expect(units({ quantity: 100, unit: "g" }, { densityGramPerMl: 0, gramPerPiece: -5 })).toEqual(["g"]);
   });
+
+  it("behandler et tetthets-utledet volum som EGENTLIG er 60 ml som stort, tross flyttall (Codex P2)", () => {
+    // 66 g / 1,1 g/ml === 59.99999999999999 i JS, men det er nøyaktig 60 ml ⇒ kun g + ml, ingen ts/ss.
+    expect(66 / 1.1).toBeLessThan(60); // bekreft flyttalls-fellen
+    expect(units({ quantity: 66, unit: "g" }, { densityGramPerMl: 1.1 })).toEqual(["g", "ml"]);
+  });
 });

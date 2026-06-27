@@ -27,8 +27,10 @@ Ny ren funksjon `displayUnitOptions(canonical, facts)` (domene) som returnerer d
    anslag når det underliggende tallet selv er et anslag – funksjonen kjenner ikke kildekvaliteten).
    `ts`/`ss` fra et VOLUM er deterministiske (`derived: false`).
 4. **60 ml-terskelen** er en navngitt konstant (`SMALL_VOLUME_ML_THRESHOLD`); nøyaktig 60 ml regnes som
-   «stort» (kun ml). Ugyldig tetthet/standardvekt (≤ 0) ignoreres. Avrunding overlates til visningslaget
-   (funksjonen returnerer uavrundede tall).
+   «stort» (kun ml). Sammenligningen bruker en liten toleranse (`isSmallVolume`, 1e-9) så et tetthets-
+   utledet volum som EGENTLIG er 60 ml ikke faller så vidt under terskelen pga. flyttall (f.eks.
+   `66 / 1.1 === 59.99999999999999`) og feilaktig regnes som lite (Codex P2). Ugyldig tetthet/standardvekt
+   (≤ 0) ignoreres. Avrunding overlates til visningslaget (funksjonen returnerer uavrundede tall).
 
 ## Konsekvenser
 

@@ -105,6 +105,16 @@ export interface DisplayUnitOption {
 }
 
 /**
+ * Er volumet (ml) «lite» (under terskelen) slik at ts/ss skal tilbys? Bruker en liten toleranse så et
+ * tetthets-utledet volum som EGENTLIG er nøyaktig 60 ml ikke faller så vidt under terskelen pga.
+ * flyttalls-avrunding (f.eks. `66 / 1.1 === 59.99999999999999`) og dermed feilaktig regnes som lite
+ * (Codex P2). Nøyaktig 60 ml (innen toleranse) regnes som stort = kun ml.
+ */
+function isSmallVolume(ml: number): boolean {
+  return ml < SMALL_VOLUME_ML_THRESHOLD - 1e-9;
+}
+
+/**
  * Gyldige visningsenheter for en kanonisk mengde (g/ml), med mengden i hver enhet (visjon-problem 5 /
  * Fase 6). Ren og deterministisk – tar ingrediensdata (tetthet/standardvekt) inn, henter ingenting.
  *
@@ -131,7 +141,7 @@ export function displayUnitOptions(
     if (density !== undefined) {
       const ml = grams / density;
       options.push({ unit: "ml", quantity: ml, primary: false, derived: true });
-      if (ml < SMALL_VOLUME_ML_THRESHOLD) {
+      if (isSmallVolume(ml)) {
         options.push({ unit: "ts", quantity: ml / ML_PER_TS, primary: false, derived: true });
         options.push({ unit: "ss", quantity: ml / ML_PER_SS, primary: false, derived: true });
       }
@@ -144,7 +154,7 @@ export function displayUnitOptions(
 
   const ml = canonical.quantity;
   options.push({ unit: "ml", quantity: ml, primary: true, derived: false });
-  if (ml < SMALL_VOLUME_ML_THRESHOLD) {
+  if (isSmallVolume(ml)) {
     options.push({ unit: "ts", quantity: ml / ML_PER_TS, primary: false, derived: false });
     options.push({ unit: "ss", quantity: ml / ML_PER_SS, primary: false, derived: false });
   }
