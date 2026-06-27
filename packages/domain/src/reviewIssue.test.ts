@@ -218,6 +218,14 @@ describe("resolutionActionsForIssueKind", () => {
     }
   });
 
+  it("tilbyr flett-inn-underoppskrift (primær) for sammensatt ingrediens", () => {
+    expect(resolutionActionsForIssueKind("composite_ingredient")).toEqual([
+      "incorporate_subrecipe",
+      "dismiss",
+      "requeue",
+    ]);
+  });
+
   it("faller tilbake til avvis/kjør-på-nytt for issues uten egen effektuering", () => {
     for (const kind of ["uncertain_ingredient_match", "missing_micronutrients", "borrowed_nutrition"] as const) {
       expect(resolutionActionsForIssueKind(kind)).toEqual(["dismiss", "requeue"]);
@@ -225,8 +233,16 @@ describe("resolutionActionsForIssueKind", () => {
   });
 
   it("tilbyr aldri en handling apply-laget ikke effektuerer", () => {
-    const effectuated = new Set(["set_quantity", "remove", "edit_steps", "enter_data", "dismiss", "requeue"]);
-    for (const kind of ["optional_ingredient", "unused_equipment", "prep_cook_inconsistency", "missing_price", "missing_welfare"] as const) {
+    const effectuated = new Set([
+      "set_quantity",
+      "remove",
+      "edit_steps",
+      "enter_data",
+      "incorporate_subrecipe",
+      "dismiss",
+      "requeue",
+    ]);
+    for (const kind of ["optional_ingredient", "unused_equipment", "missing_price", "composite_ingredient"] as const) {
       for (const action of resolutionActionsForIssueKind(kind)) {
         expect(effectuated.has(action), `${kind} → ${action}`).toBe(true);
       }

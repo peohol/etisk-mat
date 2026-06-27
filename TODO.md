@@ -46,7 +46,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         tall/enhet/grunnlag/kilde, enheter/grunnlag filtrert per dimensjon) tilbys for
         `missing_environment`/`missing_price`/`missing_welfare`/`missing_nutrition`. Admin-bevis bakes inn
         i web-bundlet (`sync:recipes`) og teller i web-skåringen.
-  - [ ] `incorporate_subrecipe` (underoppskrift → ny kandidat gjennom pipelinen) og `borrow_data`.
+  - [x] `incorporate_subrecipe` (ADR 0114): admin oppgir underoppskriftens tekst for et
+        `composite_ingredient`-issue → apply-laget legger den i Fase 1-innboksen (`RecipeSubmission`) med
+        provenance tilbake til foreldreretten; tilbys i review-skjemaet. **Gjenstår (dypt):** selve
+        innfletting-aggregeringen (foreldrerett ← underoppskriftens skår, prinsipp 8) + intak av
+        `recipe_submissions` gjennom pipelinen.
+  - [ ] `borrow_data` (lån næring fra en lignende ingrediens for `borrowed_nutrition`).
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.

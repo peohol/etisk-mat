@@ -128,6 +128,10 @@ export async function resolveIssue(formData: FormData): Promise<void> {
       sourceTitle,
       ...(sourceUrl ? { sourceUrl } : {}),
     };
+  } else if (action.data === "incorporate_subrecipe") {
+    // Sammensatt ingrediens: admin limer inn underoppskriftens tekst i `freeText`; apply-laget legger
+    // den i oppskrifts-innboksen. Ingen structuredPayload – kun (ikke-tom) freeText kreves.
+    if (!freeText.trim()) finish(candidateId, "issue_error");
   }
 
   const repo = getReviewResolutionRepository();

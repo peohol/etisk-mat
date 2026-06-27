@@ -1,5 +1,12 @@
-import type { ReviewIssue, ReviewResolution } from "@etisk-mat/domain";
+import { randomUUID } from "node:crypto";
 import {
+  buildRecipeSubmission,
+  type NewRecipeSubmissionInput,
+  type ReviewIssue,
+  type ReviewResolution,
+} from "@etisk-mat/domain";
+import {
+  SupabaseRecipeSubmissionRepository,
   SupabaseReviewResolutionRepository,
   createSupabaseServerClient,
 } from "@etisk-mat/repository";
@@ -42,14 +49,21 @@ export interface ReviewResolutionsPort {
   list(): Promise<ReviewResolution[]>;
 }
 
+/** Minimal port mot oppskrifts-innboksen: opprett en innsending (`incorporate_subrecipe`, Fase 1). */
+export interface RecipeSubmissionsPort {
+  create(submission: unknown): Promise<unknown>;
+}
+
 export interface ApplyReviewIssuesOptions {
   /** Vis planen uten å skrive. */
   dryRun?: boolean;
   /** Overstyrbar resolusjonskilde (lokal/test). Default: Supabase via service-role. */
   resolutions?: ReviewResolutionsPort;
+  /** Overstyrbar innboks-port for underoppskrifter (lokal/test). Default: Supabase via service-role. */
+  submissions?: RecipeSubmissionsPort;
   /** Klokke (test). Default: systemtid. */
   now?: () => Date;
-  /** Id-generator (test) – brukes ved requeue-re-inntak (provenance). Default: systemets. */
+  /** Id-generator (test) – brukes ved requeue-re-inntak (provenance) + underoppskrift-id. Default: UUID. */
   createId?: () => string;
 }
 
@@ -66,6 +80,29 @@ function supabaseResolutionsPort(): ReviewResolutionsPort {
   const get = (): SupabaseReviewResolutionRepository =>
     (repo ??= SupabaseReviewResolutionRepository.fromSupabaseClient(createSupabaseServerClient()));
   return { list: () => get().list() };
+}
+
+/** Bygger en validert `RecipeSubmission` (status `inbox`) fra apply-planens underoppskrift-input. */
+function buildSubRecipeSubmission(input: NewRecipeSubmissionInput, id: string, nowIso: string): unknown {
+  return buildRecipeSubmission(input, { id, now: nowIso });
+}
+
+/** Statisk innboks-port (lokal/test) – samler innsendingene i en array. */
+export function collectingSubmissionsPort(sink: unknown[]): RecipeSubmissionsPort {
+  return {
+    create: async (submission) => {
+      sink.push(submission);
+      return submission;
+    },
+  };
+}
+
+/** Default-port: SupabaseRecipeSubmissionRepository (kobles til lat, kun ved bruk). */
+function supabaseSubmissionsPort(): RecipeSubmissionsPort {
+  let repo: SupabaseRecipeSubmissionRepository | undefined;
+  const get = (): SupabaseRecipeSubmissionRepository =>
+    (repo ??= SupabaseRecipeSubmissionRepository.fromSupabaseClient(createSupabaseServerClient()));
+  return { create: (submission) => get().create(submission) };
 }
 
 export async function handleApplyReviewIssues(
@@ -122,6 +159,8 @@ export async function handleApplyReviewIssues(
 
   const dryRun = options.dryRun ?? false;
   const now = options.now ?? (() => new Date());
+  const createId = options.createId ?? (() => randomUUID());
+  const submissionsPort = options.submissions ?? supabaseSubmissionsPort();
   let appliedCount = 0;
   let skippedCount = 0;
   const requeueCandidates: string[] = [];
@@ -156,10 +195,13 @@ export async function handleApplyReviewIssues(
 
     const recipeUpdated = plan.recipe !== entry.recipe;
     const evidenceCount = plan.evidenceToWrite.length;
+    const submissionCount = plan.subRecipeSubmissions.length;
     lines.push(
       `  - ${candidateId}: ${applied} anvendt, ${skipped.length} hoppet over` +
         `${recipeUpdated ? ", oppskrift oppdatert" : ""}` +
-        `${evidenceCount > 0 ? `, ${evidenceCount} bevis lagt inn` : ""}, ${remainingBlockers} blocker(e) gjenstår.`,
+        `${evidenceCount > 0 ? `, ${evidenceCount} bevis lagt inn` : ""}` +
+        `${submissionCount > 0 ? `, ${submissionCount} underoppskrift(er) i innboks` : ""}` +
+        `, ${remainingBlockers} blocker(e) gjenstår.`,
     );
     for (const outcome of skipped) {
       lines.push(`      ⚠ ${outcome.issueId} (${outcome.action}): ${outcome.reason ?? "ukjent grunn"}`);
@@ -175,6 +217,11 @@ export async function handleApplyReviewIssues(
     if (!dryRun) {
       if (recipeUpdated) await updateImportedRecipe(baseDir, plan.recipe);
       if (evidenceCount > 0) await saveAdminEvidence(baseDir, plan.evidenceToWrite);
+      // Underoppskrifter (incorporate_subrecipe): id/tidsstempel settes her, deretter inn i innboksen.
+      for (const input of plan.subRecipeSubmissions) {
+        const submission = buildSubRecipeSubmission(input, createId(), now().toISOString());
+        await submissionsPort.create(submission);
+      }
       if (resolved.size > 0 || dismissed.size > 0) {
         await saveReviewIssues(baseDir, candidateId, updatedIssues);
       }
