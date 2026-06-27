@@ -1,6 +1,7 @@
 import { Score, type EvidenceItem, type Ingredient, type Recipe, type ScoreFactor } from "@etisk-mat/domain";
 import { FORMULA_VERSIONS } from "./versions";
 import { resolveRecipeMassLines } from "./mass";
+import { buildEffectiveRecipe } from "./subRecipeFlatten";
 import { recipeHealthScoreV2 } from "./recipeHealthV2";
 // Brukes fortsatt av miljø-delskåren (felles forbeholdstekst for ikke-vurderte delskårer).
 import { NOT_YET_SCORED_CAVEAT } from "./healthV1";
@@ -49,6 +50,13 @@ export interface RecipeScoresV1Input {
   recipe: Recipe;
   ingredientsById: ReadonlyMap<string, Ingredient>;
   evidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
+  /**
+   * Valgfritt oppslag for underoppskrifter (ADR 0120). Når oppgitt, flates `subRecipeId`-linjer ut til
+   * underoppskriftens egne, masse-skalerte ingredienslinjer FØR skårene aggregeres – så foreldrerettens
+   * helse/miljø/dyrevelferd/etikk bygger på de faktiske råvarene (prinsipp 8), aldri på underoppskriftens
+   * ferdige skår. Uten oppslaget (eller uten subRecipeId-linjer) er oppførselen identisk som før.
+   */
+  recipesById?: ReadonlyMap<string, Recipe>;
 }
 
 export interface RecipeScoresV1Options {
@@ -125,8 +133,17 @@ export function recipeScoresV1(
   input: RecipeScoresV1Input,
   options: RecipeScoresV1Options = {},
 ): RecipeScoresV1Result {
-  const { recipe, ingredientsById, evidenceByIngredientId } = input;
+  const { ingredientsById, evidenceByIngredientId } = input;
   const computedAt = options.computedAt ?? new Date().toISOString();
+
+  // Underoppskrift-utflating (ADR 0120): flat ut subRecipeId-linjer FØR skårene aggregeres, så miljø/
+  // dyrevelferd/etikk bygger på de faktiske råvarene (prinsipp 8). Helse-skåren flater ut selv via
+  // recipesById-gjennomstrømmingen under.
+  const flattened = input.recipesById
+    ? buildEffectiveRecipe(input.recipe, { recipesById: input.recipesById, ingredientsById })
+    : null;
+  const recipe = flattened?.effectiveRecipe ?? input.recipe;
+  const subRecipeCaveats = flattened?.caveats ?? [];
 
   const massLines = resolveRecipeMassLines(recipe, ingredientsById);
   const lines: ResolvedLine[] = [];
@@ -141,7 +158,7 @@ export function recipeScoresV1(
   }
   const totalMass = lines.reduce((sum, line) => sum + line.massGrams, 0);
   const massCoverage = massLines.totalLines === 0 ? 0 : lines.length / massLines.totalLines;
-  const massCaveats: string[] = [];
+  const massCaveats: string[] = [...subRecipeCaveats];
   if (massCoverage < 1) {
     massCaveats.push(
       `Ufullstendig masse: ${lines.length} av ${massLines.totalLines} linjer fikk masse; uløste linjer inngår ikke.`,
@@ -151,7 +168,12 @@ export function recipeScoresV1(
   // Helse: rettens helseskår beregnes nå med den utvidede nutrient-profiling-modellen
   // `health-recipe@1.2.0` (ADR 0100), fra de samme massevektede underliggende næringsdataene. Den
   // re-baser også etikk-skåren under (etikk komponerer rettens helse/miljø/velferd).
-  const health = recipeHealthScoreV2({ recipe, ingredientsById, evidenceByIngredientId }, { computedAt });
+  // Helse-skåren flater ut selv (samme underoppskrift-pre-pass) via recipesById-gjennomstrømmingen, så
+  // den får sin egen subRecipe-caveat og bygger på de samme faktiske råvarene.
+  const health = recipeHealthScoreV2(
+    { recipe: input.recipe, ingredientsById, evidenceByIngredientId, recipesById: input.recipesById },
+    { computedAt },
+  );
   const environment = totalMass > 0 ? recipeEnvironment(recipe, lines, totalMass, massCaveats, computedAt) : null;
   const welfare = recipeWelfare(recipe, lines, massCoverage, massCaveats, computedAt);
 

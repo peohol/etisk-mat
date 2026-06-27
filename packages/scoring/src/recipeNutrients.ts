@@ -1,6 +1,7 @@
 import type { EvidenceItem, EvidenceValueUnit, Ingredient, Recipe } from "@etisk-mat/domain";
 import { resolveRecipeMassLines, type MassResolutionReason } from "./mass";
 import { MICRONUTRIENT_UNITS } from "./healthV2";
+import { buildEffectiveRecipe } from "./subRecipeFlatten";
 
 /**
  * Faktabaserte per-porsjon-næringsmengder for en oppskrift.
@@ -61,6 +62,13 @@ export interface RecipeNutrientsInput {
   recipe: Recipe;
   ingredientsById: ReadonlyMap<string, Ingredient>;
   evidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
+  /**
+   * Valgfritt oppslag for underoppskrifter (ADR 0120). Når oppgitt, flates linjer som refererer en
+   * underoppskrift (`subRecipeId`) ut til underoppskriftens egne, masse-skalerte ingredienslinjer FØR
+   * næringen summeres – så foreldrerettens mengder bygger på de faktiske råvarene (prinsipp 8). Uten
+   * oppslaget (eller uten subRecipeId-linjer) er oppførselen identisk som før.
+   */
+  recipesById?: ReadonlyMap<string, Recipe>;
 }
 
 export interface NutrientPerServing {
@@ -138,7 +146,13 @@ export function findNutrientValue(
 export function estimateRecipeNutrientsPerServing(
   input: RecipeNutrientsInput,
 ): RecipeNutrientsPerServing {
-  const { recipe, ingredientsById, evidenceByIngredientId } = input;
+  const { ingredientsById, evidenceByIngredientId } = input;
+  // Underoppskrift-utflating (ADR 0120): flat ut subRecipeId-linjer FØR næringen summeres.
+  const flattened = input.recipesById
+    ? buildEffectiveRecipe(input.recipe, { recipesById: input.recipesById, ingredientsById })
+    : null;
+  const recipe = flattened?.effectiveRecipe ?? input.recipe;
+  const subRecipeCaveats = flattened?.caveats ?? [];
   const servings = recipe.servings;
 
   const { resolvedMassLines, unresolvedMassLines, totalLines, resolvedLines, totalResolvedMassGrams } =
@@ -218,6 +232,7 @@ export function estimateRecipeNutrientsPerServing(
 
   const caveats: string[] = [
     "Faktabaserte per-porsjon-næringsmengder (ikke en normalisert helseskår). Foreløpig, ikke validert.",
+    ...subRecipeCaveats,
   ];
   for (const u of unresolvedMassLines) {
     const why = u.reason === "missing_ingredient" ? "mangler ingrediensdata" : "mangler tetthet (ml→g)";
