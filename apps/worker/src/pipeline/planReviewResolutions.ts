@@ -2,10 +2,16 @@ import { z } from "zod";
 import {
   CanonicalUnit,
   DisplayUnit,
+  EvidenceValueBasis,
+  EvidenceValueUnit,
   Recipe,
   RecipeIngredient,
+  buildEnteredEvidence,
+  crossCheckEnteredNumber,
   displayToCanonical,
   hasDeterministicConversion,
+  isHttpUrl,
+  type EvidenceItem,
   type ReviewIssue,
   type ReviewIssueKind,
   type ReviewResolution,
@@ -35,6 +41,8 @@ export interface ReviewResolutionOutcome {
   applied: boolean;
   /** Hvorfor den ble hoppet over (kun når `applied` er false). */
   reason?: string;
+  /** Ikke-blokkerende advarsel (f.eks. ADR 0101-kryssjekk fant ikke tallet i kildeutdraget). */
+  warning?: string;
 }
 
 export interface ReviewResolutionPlan {
@@ -46,6 +54,8 @@ export interface ReviewResolutionPlan {
   dismissedIssueIds: string[];
   /** Ba minst én beslutning om at kandidaten skal kjøres gjennom pipelinen på nytt? */
   requeue: boolean;
+  /** Admin-innlagte bevis (`enter_data`) som skal persisteres av kalleren (kildebelagt, validert). */
+  evidenceToWrite: EvidenceItem[];
   /** Per-beslutning-utfall (rekkefølge som inn). */
   outcomes: ReviewResolutionOutcome[];
 }
@@ -53,6 +63,73 @@ export interface ReviewResolutionPlan {
 function numberFrom(payload: Record<string, unknown> | undefined, key: string): number | undefined {
   const value = payload?.[key];
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function stringFrom(payload: Record<string, unknown> | undefined, key: string): string | undefined {
+  const value = payload?.[key];
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+/**
+ * Bygger et admin-innlagt {@link EvidenceItem} for `enter_data` fra resolusjonens felter (eller en grunn
+ * til at det ikke går). Tallet kryssjekkes deterministisk mot kildeutdraget (ADR 0101): et avvik gir en
+ * ikke-blokkerende `warning` (legitim omregning skal ikke stoppes – mistransfer løftes for admin).
+ */
+function buildEnterDataEvidence(
+  ingredientId: string,
+  freeText: string,
+  payload: Record<string, unknown> | undefined,
+  now: string,
+): { evidence: EvidenceItem; warning?: string } | { reason: string } {
+  const value = numberFrom(payload, "value");
+  const unit = EvidenceValueUnit.safeParse(payload?.["valueUnit"]);
+  const basis = EvidenceValueBasis.safeParse(payload?.["valueBasis"]);
+  const sourceTitle = stringFrom(payload, "sourceTitle");
+  if (value === undefined || !unit.success || !basis.success || sourceTitle === undefined) {
+    return {
+      reason:
+        "enter_data krever value (tall), valueUnit, valueBasis og sourceTitle i structuredPayload.",
+    };
+  }
+  const sourceUrl = stringFrom(payload, "sourceUrl");
+  if (sourceUrl !== undefined && !isHttpUrl(sourceUrl)) {
+    return { reason: "Kilde-URL må være en http(s)-adresse." };
+  }
+  const confidence = numberFrom(payload, "confidence");
+  if (confidence !== undefined && (confidence < 0 || confidence > 1)) {
+    return { reason: "confidence må være i [0, 1]." };
+  }
+  const claim = stringFrom(payload, "claim");
+  const check = crossCheckEnteredNumber(freeText, value);
+  let evidence: EvidenceItem;
+  try {
+    evidence = buildEnteredEvidence(
+      {
+        ingredientId,
+        value,
+        valueUnit: unit.data,
+        valueBasis: basis.data,
+        freeText,
+        sourceTitle,
+        ...(sourceUrl !== undefined ? { sourceUrl } : {}),
+        ...(claim !== undefined ? { claim } : {}),
+        ...(confidence !== undefined ? { confidence } : {}),
+      },
+      { now, crossCheckMatched: check.matched },
+    );
+  } catch (error) {
+    return { reason: error instanceof Error ? error.message : "Ugyldig bevis." };
+  }
+  return {
+    evidence,
+    ...(check.matched
+      ? {}
+      : {
+          warning: `Tallet ${value} ble ikke gjenfunnet i kildeutdraget – kontroller avlesning/omregning (ADR 0101).`,
+        }),
+  };
 }
 
 /** Bygger den korrigerte ingredienslinjen for `set_quantity` (eller en grunn til at den ikke går). */
@@ -164,6 +241,7 @@ export function planReviewResolutions(
   const outcomes: ReviewResolutionOutcome[] = [];
   const resolvedIssueIds: string[] = [];
   const dismissedIssueIds: string[] = [];
+  const evidenceToWrite: EvidenceItem[] = [];
   let requeue = false;
   let recipeChanged = false;
 
@@ -247,6 +325,43 @@ export function planReviewResolutions(
         outcomes.push({ issueId, action, applied: true });
         break;
       }
+      case "enter_data": {
+        // Admin fyller et datahull (manglende miljø/pris/velferd/næring) med et kildebelagt tall.
+        // Beviset bygges + valideres deterministisk (ADR 0113) og kryssjekkes mot kildeutdraget
+        // (ADR 0101); selve persisteringen gjør kalleren via `plan.evidenceToWrite`.
+        const ingredientId = issue.ingredientId;
+        if (ingredientId === undefined) {
+          skip(issueId, action, "enter_data krever et issue knyttet til en ingrediens (ingredientId).");
+          break;
+        }
+        if (resolution.freeText === undefined) {
+          skip(issueId, action, "enter_data krever freeText (rå kildeutdrag) for kryssjekken.");
+          break;
+        }
+        const built = buildEnterDataEvidence(
+          ingredientId,
+          resolution.freeText,
+          resolution.structuredPayload,
+          now,
+        );
+        if ("reason" in built) {
+          skip(issueId, action, built.reason);
+          break;
+        }
+        evidenceToWrite.push(built.evidence);
+        // Nytt bevis gjør de eksisterende skårene utdaterte: be om re-kjøring så kandidaten re-skåres
+        // mot det fylte hullet før den kan publiseres (ellers ville `apply-recipe-reviews` publisert
+        // skårer beregnet FØR beviset fantes). Code-review-funn (Codex P2), ADR 0113.
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({
+          issueId,
+          action,
+          applied: true,
+          ...(built.warning !== undefined ? { warning: built.warning } : {}),
+        });
+        break;
+      }
       case "edit_steps": {
         // Steg-/utstyrsretting (feilplassert steg, ubrukt utstyr): admin oppgir en korrigert flat
         // steg-liste (og valgfritt en ny utstyrsliste). De strukturerte stegene + fire-seksjons-
@@ -328,6 +443,7 @@ export function planReviewResolutions(
     resolvedIssueIds: [...new Set(resolvedIssueIds)],
     dismissedIssueIds: [...new Set(dismissedIssueIds)],
     requeue,
+    evidenceToWrite,
     outcomes,
   };
 }

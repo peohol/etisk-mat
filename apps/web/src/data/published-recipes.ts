@@ -1,4 +1,4 @@
-import { Ingredient, Recipe } from "@etisk-mat/domain";
+import { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
 import generated from "./published-recipes.generated.json";
 
 /**
@@ -22,6 +22,8 @@ export interface PublishedPipelineData {
   ingredientDrafts: Ingredient[];
   /** Oppskrifter som venter på admins vurdering; vises kun når det finnes en godkjenning i Supabase. */
   reviewable: ReviewableRecipe[];
+  /** Admin-innlagte bevis (enter_data, ADR 0113) – union-es inn i bevis-oppslaget for web-skåringen. */
+  adminEvidence: EvidenceItem[];
 }
 
 let cached: PublishedPipelineData | undefined;
@@ -32,6 +34,7 @@ export function loadPublishedPipelineData(): PublishedPipelineData {
     recipes?: unknown[];
     ingredientDrafts?: unknown[];
     reviewable?: unknown[];
+    adminEvidence?: unknown[];
   };
   const recipes = (source.recipes ?? []).flatMap((raw) => {
     const parsed = Recipe.safeParse(raw);
@@ -48,6 +51,10 @@ export function loadPublishedPipelineData(): PublishedPipelineData {
     const parsed = Recipe.safeParse(entry.recipe);
     return parsed.success ? [{ candidateId: entry.candidateId, recipe: parsed.data }] : [];
   });
-  cached = { recipes, ingredientDrafts, reviewable };
+  const adminEvidence = (source.adminEvidence ?? []).flatMap((raw) => {
+    const parsed = EvidenceItem.safeParse(raw);
+    return parsed.success ? [parsed.data] : [];
+  });
+  cached = { recipes, ingredientDrafts, reviewable, adminEvidence };
   return cached;
 }

@@ -9,6 +9,9 @@ import {
   type ReviewResolutionAction,
 } from "@etisk-mat/domain";
 import { handleApplyReviewIssues, staticResolutionsPort } from "./applyReviewIssuesCli";
+import { loadAdminEvidence, saveAdminEvidence } from "./fileStores";
+import { EvidenceItem } from "@etisk-mat/domain";
+import { existsSync } from "node:fs";
 
 const TS = "2026-06-25T00:00:00.000Z";
 const NOW = "2026-06-26T12:00:00.000Z";
@@ -80,6 +83,10 @@ async function readIssueStatuses(): Promise<Record<string, string>> {
 async function readCandidateStatus(): Promise<string> {
   const raw = JSON.parse(await readFile(path.join(baseDir, "candidates", `${CANDIDATE_ID}.json`), "utf8"));
   return raw.status;
+}
+
+async function readAdminEvidence(ingredientId: string): Promise<{ evidence: Record<string, unknown>[] }> {
+  return JSON.parse(await readFile(path.join(baseDir, "admin-evidence", `${ingredientId}.json`), "utf8"));
 }
 
 function resolution(
@@ -170,6 +177,63 @@ describe("handleApplyReviewIssues", () => {
     // Codex P2: requeue ble før bare bedt om å «kjøre reassess» (som kun tar publiserte) – nå
     // re-inntas den korrigerte kandidaten faktisk slik at skåring → … → review kjøres på nytt.
     expect(await readCandidateStatus()).toBe("evidence_gathered");
+  });
+
+  it("enter_data skriver et kildebelagt admin-bevis (lesbart av bevis-oppslagene) og løser issuet", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-test.json", IMPORTED_RECIPE);
+    const envIssue = {
+      id: "issue-env-salt",
+      kind: "missing_environment",
+      severity: "warning",
+      subjectType: "recipe_line",
+      candidateId: CANDIDATE_ID,
+      ingredientId: "ing-salt",
+      linePosition: 0,
+      explanation: "Mangler miljødata.",
+      status: "open",
+      detectedAt: TS,
+    };
+    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: [envIssue] });
+
+    const result = await handleApplyReviewIssues(baseDir, {
+      now: () => new Date(NOW),
+      resolutions: staticResolutionsPort([
+        resolution("issue-env-salt", "enter_data", {
+          freeText: "Salt: klimaavtrykk 0,02 kg CO2e per kg.",
+          structuredPayload: { value: 0.02, valueUnit: "kg_co2e", valueBasis: "per_kg", sourceTitle: "Kilde" },
+        }),
+      ]),
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("1 bevis lagt inn");
+    const adminEv = await readAdminEvidence("ing-salt");
+    expect(adminEv.evidence).toHaveLength(1);
+    expect(adminEv.evidence[0]!.dimension).toBe("environment");
+    expect(adminEv.evidence[0]!.value).toBe(0.02);
+    expect((adminEv.evidence[0]!.source as { sourceType: string }).sourceType).toBe("manual_entry");
+    expect((await readIssueStatuses())["issue-env-salt"]).toBe("resolved");
+  });
+
+  it("saveAdminEvidence avviser sti-utrygt subjectId (sti-traversering)", async () => {
+    const evil = EvidenceItem.parse({
+      id: "ev-evil",
+      subjectType: "ingredient",
+      subjectId: "../../evil",
+      claim: "x",
+      dimension: "environment",
+      value: 1,
+      valueUnit: "kg_co2e",
+      valueBasis: "per_kg",
+      source: { id: "srcm-evil", sourceType: "manual_entry", title: "X", retrievedAt: TS },
+      confidence: 0.5,
+      retrievedAt: TS,
+    });
+    await saveAdminEvidence(baseDir, [evil]);
+    // Ingen fil skrevet utenfor admin-evidence/, og lesing av et sti-utrygt id gir tom liste.
+    expect(existsSync(path.join(baseDir, "..", "evil.json"))).toBe(false);
+    expect(await loadAdminEvidence(baseDir, "../../evil")).toEqual([]);
   });
 
   it("requeue i dry-run re-inntar IKKE, bare rapporterer", async () => {

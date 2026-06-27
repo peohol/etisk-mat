@@ -16,6 +16,7 @@ import {
   AttributeProvenance,
   EvidenceItem,
   type ProvenanceRun,
+  type ScoreDimension,
   type SourceRecord,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
@@ -187,6 +188,68 @@ export async function loadReviewIssues(baseDir: string, candidateId: string): Pr
   const raw = (await readJson(file)) as { issues?: unknown };
   const list = Array.isArray(raw.issues) ? raw.issues : [];
   return list.map((issue) => validateOrThrow(ReviewIssue, issue, "ReviewIssue"));
+}
+
+/**
+ * Trygt fil-navnsegment? Avviser sti-separatorer, null-byte og tomme id-er, så en crafted `ingredientId`
+ * («../../x») IKKE kan skrive/lese utenfor `admin-evidence/` (sti-traversering). Code-review-funn, ADR 0113.
+ */
+function isSafePathSegment(value: string): boolean {
+  return value.length > 0 && !/[/\\\0]/.test(value);
+}
+
+/** Leser admin-innlagte bevis (enter_data, ADR 0113) for én ingrediens (tom liste hvis ingen artefakt). */
+export async function loadAdminEvidence(baseDir: string, ingredientId: string): Promise<EvidenceItem[]> {
+  if (!isSafePathSegment(ingredientId)) return [];
+  const file = path.join(baseDir, "admin-evidence", `${ingredientId}.json`);
+  if (!existsSync(file)) return [];
+  const raw = (await readJson(file)) as { evidence?: unknown };
+  const list = Array.isArray(raw.evidence) ? raw.evidence : [];
+  return list.map((item) => validateOrThrow(EvidenceItem, item, "EvidenceItem"));
+}
+
+/**
+ * Admin-innlagte bevis for én ingrediens + dimensjon – brukes til å union-e inn i bevis-oppslagene.
+ * Filtrerer på subjectType/subjectId (som base-oppslagene), ikke bare dimensjon, så et ev. feilnøklet
+ * bevis ikke lekker inn for feil subjekt.
+ */
+export async function loadAdminEvidenceFor(
+  baseDir: string,
+  ingredientId: string,
+  dimension: ScoreDimension,
+): Promise<EvidenceItem[]> {
+  return (await loadAdminEvidence(baseDir, ingredientId)).filter(
+    (item) =>
+      item.subjectType === "ingredient" &&
+      item.subjectId === ingredientId &&
+      item.dimension === dimension,
+  );
+}
+
+/**
+ * Lagrer admin-innlagte bevis (enter_data, ADR 0113), gruppert per ingrediens og UPSERTET på `id`
+ * (deterministiske id-er ⇒ re-anvending erstatter, dupliserer ikke). Validerer hvert bevis først, og
+ * hopper over bevis med usikkert/sti-utrygt subjectId (sti-traversering).
+ */
+export async function saveAdminEvidence(
+  baseDir: string,
+  evidence: readonly EvidenceItem[],
+): Promise<void> {
+  const byIngredient = new Map<string, EvidenceItem[]>();
+  for (const item of evidence) {
+    validateOrThrow(EvidenceItem, item, "EvidenceItem");
+    if (item.subjectId === undefined || !isSafePathSegment(item.subjectId)) continue;
+    const list = byIngredient.get(item.subjectId) ?? [];
+    list.push(item);
+    byIngredient.set(item.subjectId, list);
+  }
+  for (const [ingredientId, items] of byIngredient) {
+    const merged = new Map((await loadAdminEvidence(baseDir, ingredientId)).map((e) => [e.id, e]));
+    for (const item of items) merged.set(item.id, item);
+    await writeJson(path.join(baseDir, "admin-evidence", `${ingredientId}.json`), {
+      evidence: [...merged.values()],
+    });
+  }
 }
 
 /** Lagrer forklaringssteget (ADR 0063): rettens forklaring, nøklet på kandidat-id. */
@@ -400,57 +463,62 @@ export function createFilePipelineStores(
       },
     },
     evidence: {
+      // Hvert oppslag union-er inn ADMIN-INNLAGTE bevis (enter_data, ADR 0113) for samme ingrediens +
+      // dimensjon, slik at et fylt datahull faktisk teller i skåringen ved neste kjøring. Admin-bevis er
+      // kildebelagte, validerte EvidenceItem-er (ikke LLM-produsert), lagret per ingrediens under
+      // `admin-evidence/<id>.json`.
       // Deterministisk ernæringsbevis fra den godkjente Matvaretabellen-snapshoten (health,
       // per_100g). Ustrukturerte kilder (miljø/velferd) belegges av KI-fagagenten senere når
       // kildeutdrag finnes – ADR 0057. Eksempeldata holdes utenfor (reelle skårer kun fra kilde).
       nutritionFor: async (ingredientId): Promise<EvidenceItem[]> => {
-        const source =
-          options.nutritionEvidence ??
-          (matvaretabellenImport.evidence as EvidenceItem[]);
-        return source.filter(
+        const source = options.nutritionEvidence ?? (matvaretabellenImport.evidence as EvidenceItem[]);
+        const base = source.filter(
           (item) =>
             item.subjectType === "ingredient" &&
             item.subjectId === ingredientId &&
             item.dimension === "health",
         );
+        return [...base, ...(await loadAdminEvidenceFor(baseDir, ingredientId, "health"))];
       },
       // Miljøbevis (environment) fra de godkjente, strukturerte kildene i @etisk-mat/impact
       // (Poore & Nemecek + AGRIBALYSE + DeDuCE), nøklet på Matvaretabellen-ids (ADR 0069).
       environmentFor: async (ingredientId): Promise<EvidenceItem[]> => {
-        if (options.environmentEvidence) {
-          return options.environmentEvidence.filter(
-            (item) =>
-              item.subjectType === "ingredient" &&
-              item.subjectId === ingredientId &&
-              item.dimension === "environment",
-          );
-        }
-        return [...(pipelineEnvironmentEvidenceByIngredientId.get(ingredientId) ?? [])];
+        const base = options.environmentEvidence
+          ? options.environmentEvidence.filter(
+              (item) =>
+                item.subjectType === "ingredient" &&
+                item.subjectId === ingredientId &&
+                item.dimension === "environment",
+            )
+          : [...(pipelineEnvironmentEvidenceByIngredientId.get(ingredientId) ?? [])];
+        return [...base, ...(await loadAdminEvidenceFor(baseDir, ingredientId, "environment"))];
       },
       // Dyrevelferdsbevis (welfare) fra de godkjente velferdsrubrikkene i @etisk-mat/impact
       // (melkeku/Animalia), nøklet på Matvaretabellen-ids (ADR 0075).
       welfareFor: async (ingredientId): Promise<EvidenceItem[]> => {
-        if (options.welfareEvidence) {
-          return options.welfareEvidence.filter(
-            (item) =>
-              item.subjectType === "ingredient" &&
-              item.subjectId === ingredientId &&
-              item.dimension === "welfare",
-          );
-        }
-        return [...(pipelineWelfareEvidenceByIngredientId.get(ingredientId) ?? [])];
+        const base = options.welfareEvidence
+          ? options.welfareEvidence.filter(
+              (item) =>
+                item.subjectType === "ingredient" &&
+                item.subjectId === ingredientId &&
+                item.dimension === "welfare",
+            )
+          : [...(pipelineWelfareEvidenceByIngredientId.get(ingredientId) ?? [])];
+        return [...base, ...(await loadAdminEvidenceFor(baseDir, ingredientId, "welfare"))];
       },
       // Prisbevis (price, NOK). Ingen default-priskilde i fil-pipelinen ennå – returnerer kun injisert
-      // pris (tester), ellers tom. `missing_price`-deteksjonen aktiveres når en priskilde gir data
-      // (ADR 0111, «source-active»-gaten).
+      // pris (tester) + admin-innlagt pris. `missing_price`-deteksjonen aktiveres når en priskilde gir
+      // data (ADR 0111, «source-active»-gaten).
       priceFor: async (ingredientId): Promise<EvidenceItem[]> => {
-        if (!options.priceEvidence) return [];
-        return options.priceEvidence.filter(
-          (item) =>
-            item.subjectType === "ingredient" &&
-            item.subjectId === ingredientId &&
-            item.dimension === "price",
-        );
+        const base = options.priceEvidence
+          ? options.priceEvidence.filter(
+              (item) =>
+                item.subjectType === "ingredient" &&
+                item.subjectId === ingredientId &&
+                item.dimension === "price",
+            )
+          : [];
+        return [...base, ...(await loadAdminEvidenceFor(baseDir, ingredientId, "price"))];
       },
     },
     corpus: {

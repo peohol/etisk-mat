@@ -465,6 +465,19 @@ for (const draft of loadPublishedPipelineData().ingredientDrafts) {
   if (!mvtIngredientById.has(draft.id)) mvtIngredientById.set(draft.id, draft);
 }
 
+/**
+ * Admin-innlagte bevis (enter_data, ADR 0113) per ingrediens-id, fra det bundlede pipeline-datasettet.
+ * Union-es inn i bevis-oppslaget i `pipelineRecipeView` slik at et manuelt fylt datahull faktisk teller
+ * i web-skåringen (ellers ville miljø/pris/velferd/næring vises som om hullet fortsatt var der). Codex P1.
+ */
+const adminEvidenceByIngredientId = new Map<string, EvidenceItem[]>();
+for (const evidence of loadPublishedPipelineData().adminEvidence) {
+  if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
+  const list = adminEvidenceByIngredientId.get(evidence.subjectId) ?? [];
+  list.push(evidence);
+  adminEvidenceByIngredientId.set(evidence.subjectId, list);
+}
+
 /** Kassalapp-produktvalget (navn + butikk) per ingrediens-id, for proveniens i prisoppdelingen. */
 const kassalappSelectionByIngredientId = new Map(
   kassalappPriceSelection.map((row) => [row.ingredientId, row] as const),
@@ -547,6 +560,8 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       // web-visningen, selv om pipelinen beregnet dem.
       ...(pipelineWelfareEvidenceByIngredientId.get(id) ?? []),
       ...(kassalappPriceEvidenceByIngredientId.get(id) ?? []),
+      // Admin-innlagte bevis (enter_data, ADR 0113) – fylte datahull teller i web-skåringen (Codex P1).
+      ...(adminEvidenceByIngredientId.get(id) ?? []),
     ]);
   }
   const recipeResult = recipeScoresV1({ recipe, ingredientsById, evidenceByIngredientId });

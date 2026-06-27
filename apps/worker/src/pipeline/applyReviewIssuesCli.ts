@@ -13,6 +13,7 @@ import {
   listImportedRecipes,
   loadCandidate,
   loadReviewIssues,
+  saveAdminEvidence,
   saveReviewIssues,
   updateImportedRecipe,
 } from "./fileStores";
@@ -154,16 +155,26 @@ export async function handleApplyReviewIssues(
     ).length;
 
     const recipeUpdated = plan.recipe !== entry.recipe;
+    const evidenceCount = plan.evidenceToWrite.length;
     lines.push(
       `  - ${candidateId}: ${applied} anvendt, ${skipped.length} hoppet over` +
-        `${recipeUpdated ? ", oppskrift oppdatert" : ""}, ${remainingBlockers} blocker(e) gjenstår.`,
+        `${recipeUpdated ? ", oppskrift oppdatert" : ""}` +
+        `${evidenceCount > 0 ? `, ${evidenceCount} bevis lagt inn` : ""}, ${remainingBlockers} blocker(e) gjenstår.`,
     );
     for (const outcome of skipped) {
       lines.push(`      ⚠ ${outcome.issueId} (${outcome.action}): ${outcome.reason ?? "ukjent grunn"}`);
     }
+    // Ikke-blokkerende advarsler (f.eks. ADR 0101-kryssjekk fant ikke tallet i kildeutdraget): beviset er
+    // lagt inn, men løftes for admin.
+    for (const outcome of plan.outcomes) {
+      if (outcome.applied && outcome.warning !== undefined) {
+        lines.push(`      ⚠ ${outcome.issueId} (${outcome.action}): ${outcome.warning}`);
+      }
+    }
 
     if (!dryRun) {
       if (recipeUpdated) await updateImportedRecipe(baseDir, plan.recipe);
+      if (evidenceCount > 0) await saveAdminEvidence(baseDir, plan.evidenceToWrite);
       if (resolved.size > 0 || dismissed.size > 0) {
         await saveReviewIssues(baseDir, candidateId, updatedIssues);
       }
