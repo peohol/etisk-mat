@@ -529,8 +529,9 @@ export interface UncertainIngredientMatchLine {
 
 /**
  * Usikre ingrediens-matcher (ADR 0102/0118). DETERMINISTISK: kalleren har joinet kanoniseringens
- * `match_existing`-avgjørelser mot oppskriftslinjene (matchet kanonisk id = linjens `ingredientId`) og
- * oppgir merge-confidence per linje. Treff under {@link UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD} flagges så
+ * `match_existing`-resultater mot oppskriftslinjene PER POSISJON (ikke per kanonisk id – to linjer kan
+ * dele kanonisk ingrediens med ulik confidence) og oppgir merge-confidence per linje. Treff under
+ * {@link UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD} flagges så
  * admin kan VELGE riktig kanonisk ingrediens (`choose_match`, ADR 0117) før publisering – en feilmatch
  * skårer hele linjen mot feil ingrediens. `blocker`: holder kandidaten til `needs_review` slik at
  * `choose_match` (som krever re-skåring) faktisk er tilgjengelig. Ren funksjon; tar fakta inn.

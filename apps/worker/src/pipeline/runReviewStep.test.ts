@@ -394,20 +394,16 @@ describe("runReviewStep", () => {
       },
       canonicalizations: {
         listFor: () =>
-          Promise.resolve({
-            decisions: [
-              {
-                recipeIngredientId: "ing-rodlok",
-                decision: "match_existing",
-                canonicalIngredientId: "ing-x",
-                mergeConfidence: 0.72,
-                mergeReason: "Trolig samme råvare, men usikker.",
-                aliasesToAdd: [],
-                categories: [],
-                reviewFlags: ["Ulikt statenavn"],
-              },
-            ],
-          }),
+          Promise.resolve([
+            {
+              linePosition: 0,
+              ingredientId: "ing-x",
+              decision: "match_existing" as const,
+              mergeConfidence: 0.72,
+              mergeReason: "Trolig samme råvare, men usikker.",
+              reviewFlags: ["Ulikt statenavn"],
+            },
+          ]),
       },
     });
     const client: ModelClient = createStubModelClient(() => PASS);
@@ -437,20 +433,16 @@ describe("runReviewStep", () => {
       },
       canonicalizations: {
         listFor: () =>
-          Promise.resolve({
-            decisions: [
-              {
-                recipeIngredientId: "ing-rodlok",
-                decision: "match_existing",
-                canonicalIngredientId: "ing-x",
-                mergeConfidence: 0.95,
-                mergeReason: "Sikker match.",
-                aliasesToAdd: [],
-                categories: [],
-                reviewFlags: [],
-              },
-            ],
-          }),
+          Promise.resolve([
+            {
+              linePosition: 0,
+              ingredientId: "ing-x",
+              decision: "match_existing" as const,
+              mergeConfidence: 0.95,
+              mergeReason: "Sikker match.",
+              reviewFlags: [],
+            },
+          ]),
       },
     });
     const client: ModelClient = createStubModelClient(() => PASS);
@@ -458,6 +450,41 @@ describe("runReviewStep", () => {
 
     expect((issues.get("cand-1") ?? []).some((i) => i.kind === "uncertain_ingredient_match")).toBe(false);
     expect(result.data?.published).toBe(true);
+  });
+
+  it("attribuerer usikker match per LINJE når to linjer deler kanonisk ingrediens med ulik confidence (Codex P1)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const issues = new Map<string, ReviewIssue[]>();
+    const ingredients = new Map([["ing-x", ingredient("ing-x", "Løk")]]);
+    const s = storesWithIngredients(saved, issues, {
+      ingredients: {
+        listCanonical: () => Promise.resolve([]),
+        saveDraft: () => Promise.resolve(),
+        getById: (id) => Promise.resolve(ingredients.get(id)),
+      },
+      // To kildeingredienser matchet SAMME kanoniske «ing-x», men med ulik confidence: bare linje 0
+      // (0,72) skal flagges, IKKE linje 1 (0,95). En id-nøklet collapse ville skjult/over-blokkert.
+      canonicalizations: {
+        listFor: () =>
+          Promise.resolve([
+            { linePosition: 0, ingredientId: "ing-x", decision: "match_existing" as const, mergeConfidence: 0.72, mergeReason: "Usikker.", reviewFlags: [] },
+            { linePosition: 1, ingredientId: "ing-x", decision: "match_existing" as const, mergeConfidence: 0.95, mergeReason: "Sikker.", reviewFlags: [] },
+          ]),
+      },
+    });
+    const recipeTwoSameId = Recipe.parse({
+      ...recipe(),
+      ingredients: [
+        { ingredientId: "ing-x", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+        { ingredientId: "ing-x", displayQuantity: 50, displayUnit: "g", canonicalQuantity: 50, canonicalUnit: "g" },
+      ],
+    });
+    const client: ModelClient = createStubModelClient(() => PASS);
+    await runReviewStep(candidate(), recipeTwoSameId, [score(0.9)], explanation, client, s);
+
+    const uncertain = (issues.get("cand-1") ?? []).filter((i) => i.kind === "uncertain_ingredient_match");
+    expect(uncertain).toHaveLength(1);
+    expect(uncertain[0]?.linePosition).toBe(0);
   });
 
   it("ugyldig skeptiker-svar ⇒ halted uten å avansere", async () => {

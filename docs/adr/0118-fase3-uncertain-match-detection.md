@@ -16,18 +16,21 @@ ingenting å virke på. Kanoniseringen (ADR 0056) produserer en `mergeConfidence
 
 ## Beslutning
 
-1. **Persistér kanoniseringsavgjørelsene** som et eget fil-artefakt (`data/pipeline/canonicalizations/
-   <candidateId>.json`), skrevet av CLI-et i kanoniserings-steget (samme «steg skriver det det
-   produserer»-mønster som skår/bevis). Ny `saveCanonicalizations`/`loadCanonicalizations` i `fileStores`.
-2. **Les avgjørelsene i review-steget** via en ny, valgfri lese-port `CanonicalizationStorePort.listFor`
-   (asymmetrisk lese-port + free-function-skriving, som for bevis/skår). Smale tester uten porten hopper
-   deteksjonen over.
+1. **Persistér PER-LINJE match-resultatet** (`CanonicalizationLineMatch[]`, nøklet på linjens POSISJON)
+   som et eget fil-artefakt (`data/pipeline/canonicalizations/<candidateId>.json`), bygd deterministisk
+   av kanoniserings-steget og skrevet av CLI-et (samme «steg skriver det det produserer»-mønster som
+   skår/bevis). Ny `saveCanonicalizations`/`loadCanonicalizations` i `fileStores`. **Posisjonsnøkkel,
+   ikke kanonisk id:** to ulike kildeingredienser kan matche SAMME kanoniske ingrediens med ulik
+   confidence – en `Map` nøklet på kanonisk id ville skjult/over-blokkert den ene (Codex P1). Bygges fra
+   originallinjene (før re-nøkling) joinet mot avgjørelsene per kilde-id, i oppskriftens rekkefølge.
+2. **Les match-resultatene i review-steget** via en ny, valgfri lese-port `CanonicalizationStorePort.listFor`
+   (asymmetrisk lese-port + free-function-skriving, som for bevis/skår). Join mot linjene EKSAKT per
+   posisjon. Smale tester uten porten hopper deteksjonen over.
 3. **Ny deterministisk detektor** `detectUncertainIngredientMatchReviewIssues` (domene, ren funksjon):
-   `match_existing`-avgjørelser med `mergeConfidence` under {@link UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD}
-   (0,8) flagges. Join mot linjen: den matchede kanoniske id-en = linjens `ingredientId` etter re-nøkling.
-   `create_new` flagges ikke (ny ingrediens, ikke en usikker MATCH). Eksempeldata-retter hoppes over
-   (samme støy-hensyn som de andre datadrevne detektorene). Confidence/grunn/forbehold legges i issuets
-   `context` for review-UI-et.
+   `match_existing`-linjer med `mergeConfidence` under {@link UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD}
+   (0,8) flagges. `create_new` flagges ikke (ny ingrediens, ikke en usikker MATCH). Eksempeldata-retter
+   hoppes over (samme støy-hensyn som de andre datadrevne detektorene). Confidence/grunn/forbehold legges
+   i issuets `context` for review-UI-et.
 4. **`blocker`-alvorlighet** (ikke `warning`): en feilmatch skårer hele linjen mot feil ingrediens, og
    `choose_match` KREVER re-skåring (`requeue`) – som bare kjøres for `needs_review`-kandidater (ADR 0117).
    Et `warning` ville latt retten publisere, og da ville `choose_match` vært filtrert bort (ikke

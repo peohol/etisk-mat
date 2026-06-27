@@ -6,8 +6,8 @@ import {
   Ingredient,
   PublicationDecision,
   Recipe,
+  CanonicalizationLineMatch,
   RecipeCandidate,
-  RecipeCanonicalizationResult,
   RecipeEvidenceGatheringResult,
   RecipeStepGenerationResult,
   RejectedCandidate,
@@ -157,30 +157,32 @@ export function scoresArtifactExists(baseDir: string, candidateId: string): bool
 }
 
 /**
- * Lagrer kanoniseringssteget (ADR 0056/0118): match-avgjørelsene (merge-confidence per linje), nøklet på
- * kandidat-id. Brukes av review-steget til å detektere USIKRE ingrediens-matcher (`uncertain_ingredient_match`).
+ * Lagrer kanoniseringssteget (ADR 0056/0118): PER-LINJE match-resultatene (merge-confidence per
+ * oppskriftslinje, nøklet på posisjon), nøklet på kandidat-id. Brukes av review-steget til å detektere
+ * USIKRE ingrediens-matcher (`uncertain_ingredient_match`) med eksakt linje-attribusjon.
  */
 export async function saveCanonicalizations(
   baseDir: string,
   candidateId: string,
-  result: RecipeCanonicalizationResult,
+  lineMatches: CanonicalizationLineMatch[],
 ): Promise<void> {
-  validateOrThrow(RecipeCanonicalizationResult, result, "RecipeCanonicalizationResult");
-  await writeJson(path.join(baseDir, "canonicalizations", `${candidateId}.json`), { candidateId, result });
+  for (const match of lineMatches) validateOrThrow(CanonicalizationLineMatch, match, "CanonicalizationLineMatch");
+  await writeJson(path.join(baseDir, "canonicalizations", `${candidateId}.json`), { candidateId, lineMatches });
 }
 
 /**
- * Leser kanoniseringsavgjørelsene for en kandidat (tom resultatliste hvis intet artefakt finnes – f.eks.
- * eldre kandidater fra før artefaktet ble innført). Robust: validerer mot domeneskjemaet.
+ * Leser kanoniseringens per-linje match-resultater for en kandidat (tom liste hvis intet artefakt finnes –
+ * f.eks. eldre kandidater fra før artefaktet ble innført). Robust: validerer mot domeneskjemaet.
  */
 export async function loadCanonicalizations(
   baseDir: string,
   candidateId: string,
-): Promise<RecipeCanonicalizationResult> {
+): Promise<CanonicalizationLineMatch[]> {
   const file = path.join(baseDir, "canonicalizations", `${candidateId}.json`);
-  if (!existsSync(file)) return { decisions: [] };
-  const raw = (await readJson(file)) as { result?: unknown };
-  return validateOrThrow(RecipeCanonicalizationResult, raw.result, "RecipeCanonicalizationResult");
+  if (!existsSync(file)) return [];
+  const raw = (await readJson(file)) as { lineMatches?: unknown };
+  const list = Array.isArray(raw.lineMatches) ? raw.lineMatches : [];
+  return list.map((match) => validateOrThrow(CanonicalizationLineMatch, match, "CanonicalizationLineMatch"));
 }
 
 /**
