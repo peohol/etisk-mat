@@ -189,6 +189,39 @@ describe("toRecipeRow / fromRecipeRow", () => {
     expect(restored).toEqual(recipe);
     expect(restored.ingredients[1]?.unspecifiedQuantity).toBe(true);
   });
+
+  it("round-trip med underoppskrift-referanse (subRecipeId, ADR 0120)", () => {
+    const source = SourceMetadata.parse(sourceInput());
+    const SUB_UUID = "33333333-3333-4333-8333-333333333333";
+    const recipe = Recipe.parse(
+      recipeInput(RECIPE_UUID, {
+        ingredients: [
+          {
+            ingredientId: ING1_UUID,
+            displayQuantity: 200,
+            displayUnit: "g",
+            canonicalQuantity: 200,
+            canonicalUnit: "g",
+            subRecipeId: SUB_UUID,
+          },
+        ],
+      }),
+    );
+    const lines = recipe.ingredients.map(toRecipeIngredientRow);
+    expect(lines[0]?.sub_recipe_id).toBe(SUB_UUID);
+    const restored = fromRecipeRow(toRecipeRow(recipe), lines, source);
+    expect(restored).toEqual(recipe);
+    expect(restored.ingredients[0]?.subRecipeId).toBe(SUB_UUID);
+  });
+
+  it("utelater subRecipeId når kolonnen er NULL (vanlig linje)", () => {
+    const source = SourceMetadata.parse(sourceInput());
+    const recipe = Recipe.parse(recipeInput(RECIPE_UUID));
+    const lines = recipe.ingredients.map(toRecipeIngredientRow);
+    expect(lines[0]?.sub_recipe_id).toBeNull();
+    const restored = fromRecipeRow(toRecipeRow(recipe), lines, source);
+    expect(restored.ingredients[0]?.subRecipeId).toBeUndefined();
+  });
 });
 
 describe("SupabaseRecipeRepository (fakes)", () => {

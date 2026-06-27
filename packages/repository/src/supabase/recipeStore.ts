@@ -22,6 +22,7 @@ function toLine(row: RecipeIngredientDbRow): RecipeIngredientRow {
     note: row.note,
     section: row.section,
     optional: row.optional,
+    sub_recipe_id: row.sub_recipe_id,
   };
 }
 

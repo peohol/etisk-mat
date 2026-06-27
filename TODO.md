@@ -79,8 +79,17 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         deterministisk flat-ut-lag i `@etisk-mat/scoring` (`buildEffectiveRecipe`) bytter en
         `subRecipeId`-linje mot underoppskriftens egne ingredienslinjer, masse-skalert til mengden
         foreldreretten bruker, slik at de fire skårerne kjører uendret over de FAKTISKE råvarene
-        (ikke underoppskriftens ferdige skår). Implementeres i påfølgende slices (domenefelt →
-        `buildEffectiveRecipe` → wiring i skårerne → DB-migrasjon → lenking i apply → visning).
+        (ikke underoppskriftens ferdige skår). Implementeres i slices:
+    - [x] **Slice 1 (#316):** additivt `subRecipeId`-felt på `RecipeIngredient` (domene + test).
+    - [x] **Slice 2 (#317):** `buildEffectiveRecipe` – masse-skalert utflating med bevart dekningshull,
+          degradering, rekursjon/sykkel-vakt og `isExampleData`-forplantning.
+    - [x] **Slice 3 (#318):** valgfri `recipesById` + utflatings-pre-pass wiret inn i de fire skårerne
+          (`recipeScoresV1`/`recipeHealthV2`/`recipePrice`/`recipeNutrients`).
+    - [x] **Slice 4:** DB-migrasjon `recipe_ingredients.sub_recipe_id` (nullable FK → `recipes`,
+          ON DELETE SET NULL) + RPC-er + repository-mapping + `verify.sql`-sjekk.
+    - [ ] **Slice 5:** lenking i apply/pipeline (sett `subRecipeId` på foreldrelinjen når den
+          inkorporerte underoppskriften er publisert) + at app/worker-kallerne sender inn `recipesById`.
+    - [ ] **Slice 6:** visning av den utflatede sammensetningen i oppskriftsvisningen.
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.

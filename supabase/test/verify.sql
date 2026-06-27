@@ -170,6 +170,16 @@ begin
         and conname = 'recipe_ingredients_quantity_pairing') then
     raise exception 'Mangler CHECK recipe_ingredients_quantity_pairing (ADR 0054)';
   end if;
+  -- ADR 0120: underoppskrift-referanse på en linje (nullable FK → recipes).
+  if not exists (select 1 from pg_attribute
+      where attrelid = 'recipe_ingredients'::regclass and attname = 'sub_recipe_id' and not attisdropped) then
+    raise exception 'Mangler kolonnen recipe_ingredients.sub_recipe_id (ADR 0120)';
+  end if;
+  if not exists (select 1 from pg_constraint
+      where conrelid = 'recipe_ingredients'::regclass
+        and conname = 'recipe_ingredients_sub_recipe_id_fkey' and contype = 'f') then
+    raise exception 'Mangler FK recipe_ingredients_sub_recipe_id_fkey → recipes (ADR 0120)';
+  end if;
 
   -- (9) ADR 0043: user_ratings skal håndheve ÉN vurdering per (bruker, oppskrift).
   if not exists (
