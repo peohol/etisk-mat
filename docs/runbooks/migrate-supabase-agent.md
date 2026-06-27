@@ -93,9 +93,13 @@ RLS, så en spørring bekrefter at en ny tabell finnes (admin-tabeller har RLS p
 curl -s -o /dev/null -w "%{http_code}\n" \
   -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
   -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-  "$SUPABASE_URL/rest/v1/<tabellnavn>?select=id&limit=1"
+  "$SUPABASE_URL/rest/v1/<tabellnavn>?select=*&limit=0"
 # 200 = tabellen finnes. En ikke-eksisterende tabell gir 404 + "PGRST205 Could not find the table".
 ```
+
+Bruk `select=*` (skjema-agnostisk) – ikke en konkret kolonne som `id`. Flere tabeller har komposittnøkler
+uten `id`-kolonne (f.eks. `recipe_steps`), og `select=id` ville da gi en kolonnefeil selv om migreringen
+lyktes. `limit=0` returnerer en tom liste raskt; vi bryr oss kun om HTTP-statusen.
 
 ## Sikkerhetsbarrierer (migrering nektes hvis én feiler)
 
