@@ -69,15 +69,27 @@ For en foreldrerett `P` med en linje `L` som har `subRecipeId = S`:
 1. Resolv `L`s masse i gram (`parentLineGrams`) som for enhver linje.
 2. Resolv underoppskriftens egne masse-løste linjer:
    `sub = resolveRecipeMassLines(S, ingredientsById)` → `Σ subGrams = subTotalGrams`.
-3. Skaleringsfaktor `f = parentLineGrams / subTotalGrams`.
-4. Erstatt `L` med én flat gram-linje per underoppskrift-linje:
+3. Skaleringsfaktor `f = parentLineGrams / subTotalGrams` (merk: `subTotalGrams` er summen av kun de
+   LØSTE underoppskrift-linjene, så skaleringen bevarer foreldrelinjens masse på de råvarene vi faktisk
+   kan veie).
+4. Erstatt `L` med én flat gram-linje per LØST underoppskrift-linje:
    `{ ingredientId: subLine.ingredientId, displayUnit: "g", displayQuantity: subLine.grams × f,
       canonicalUnit: "g", canonicalQuantity: subLine.grams × f }`.
+5. **Bevar dekningshullet:** for hver ULØST underoppskrift-linje (krydder uten standardvekt osv.)
+   injiseres en *uløst sentinel-linje* i den effektive oppskriften – en linje som selv vil resolve til
+   `missing_canonical_mass` når skåreren kjører `resolveRecipeMassLines` på den effektive oppskriften
+   (f.eks. `{ ingredientId: subLine.ingredientId, unspecifiedQuantity: true }`). Sentinelen bidrar ikke
+   med masse, men teller i NEVNEREN (`totalLines`), slik at den effektive oppskriftens `massCoverage` –
+   og de per-enhet-dekkede-masse-andelene skårerne bruker i confidence – speiler underoppskriftens
+   FAKTISKE dekning. Uten dette ville en effektiv oppskrift av bare rene gram-linjer feilaktig se
+   100 % masse-dekket ut, og «lavere confidence» for en ufullstendig underoppskrift ville aldri inntreffe
+   (Codex P2, #315).
 
-Fordi vi injiserer ferdig-resolvede GRAM-linjer, trenger ikke skårerne å re-resolve tetthet/`stk`/
-delenheter inne i underoppskriften – det er allerede gjort av underoppskriftens egen masseresolusjon.
-Underoppskrift-ingrediensenes bevis ligger allerede i den delte `evidenceByIngredientId`-mappen (samme
-`ingredientId`-nøkler), så per-100g/per-kg-vekting blir korrekt uten ekstra arbeid.
+Fordi vi injiserer ferdig-resolvede GRAM-linjer for de løste linjene, trenger ikke skårerne å re-resolve
+tetthet/`stk`/delenheter inne i underoppskriften – det er allerede gjort av underoppskriftens egen
+masseresolusjon. Underoppskrift-ingrediensenes bevis ligger allerede i den delte
+`evidenceByIngredientId`-mappen (samme `ingredientId`-nøkler), så per-100g/per-kg-vekting blir korrekt
+uten ekstra arbeid.
 
 Kollisjoner er ufarlige: dukker samme `ingredientId` opp både som en innfødt linje OG i underoppskriften,
 får den effektive oppskriften to linjer med samme id og ulik masse. Massevektingen summerer per linje, og
@@ -92,9 +104,11 @@ I tråd med det vedtatte prinsippet (manglende data ⇒ caveat + lavere confiden
   den faller tilbake til vanlig masseresolusjon for `ingredientId` (plassholderingrediensen) – dvs. den
   bidrar bare hvis plassholderen selv har masse/bevis – og det legges en forklarende caveat på rettens
   skår («underoppskrift X kunne ikke flates ut: mangler …»).
-- Underoppskrift-linjer som selv mangler masse (krydder uten standardvekt osv.) faller naturlig ut av den
-  flate lista (samme degradering som innfødte linjer). Underoppskriftens egen massedekning rapporteres i
-  rettens caveats, så ufullstendig underoppskrift senker confidence framfor å skjules.
+- Underoppskrift-linjer som selv mangler masse (krydder uten standardvekt osv.) bidrar ikke med masse,
+  men injiseres som uløste sentinel-linjer (steg 5 over) slik at de TELLER i den effektive oppskriftens
+  dekningsnevner. Dermed senker en ufullstendig underoppskrift rettens `massCoverage` og confidence
+  framfor å skjules – dekningshullet forsvinner IKKE bare fordi linjen lå inne i en underoppskrift.
+  Underoppskriftens egen massedekning rapporteres også i rettens caveats.
 
 ### 4. Rekursjon og sykler
 
