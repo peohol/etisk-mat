@@ -42,6 +42,13 @@ export interface EffectiveRecipeResult {
    * likhet), så oppførselen er identisk for vanlige oppskrifter.
    */
   effectiveRecipe: Recipe;
+  /**
+   * Per linje i `effectiveRecipe.ingredients`: indeksen til linjen i den OPPRINNELIGE `recipe.ingredients`
+   * som produserte den. Vanlige linjer mapper til sin egen indeks; injiserte underoppskrift-linjer mapper
+   * alle til foreldrelinjens indeks. Lar en kaller aggregere per-flat-linje-resultater tilbake til
+   * per-original-linje (f.eks. for å bevare per-linje-bidrag i visningen, ADR 0120).
+   */
+  lineOrigins: number[];
   /** Spor per utflatet underoppskrift-linje. Tom når ingenting ble flatet ut. */
   expansions: SubRecipeExpansion[];
   /** Forklarende caveats (mangler/sykler/dybde/degradering). Tom når alt gikk rent. */
@@ -72,6 +79,8 @@ function resolveLineGrams(
 
 interface FlattenedLines {
   ingredients: RecipeIngredient[];
+  /** Per produsert linje: indeksen i `recipe.ingredients` (denne oppskriften) som ga den. */
+  origins: number[];
   expansions: SubRecipeExpansion[];
   caveats: string[];
   /** True hvis en utflatet underoppskrift (eller noe nøstet i den) var eksempeldata. */
@@ -85,14 +94,16 @@ function flattenLines(
   depth: number,
 ): FlattenedLines {
   const ingredients: RecipeIngredient[] = [];
+  const origins: number[] = [];
   const expansions: SubRecipeExpansion[] = [];
   const caveats: string[] = [];
   let exampleData = recipe.isExampleData;
 
-  for (const line of recipe.ingredients) {
+  for (const [lineIndex, line] of recipe.ingredients.entries()) {
     const subId = line.subRecipeId;
     if (subId === undefined) {
       ingredients.push(line);
+      origins.push(lineIndex);
       continue;
     }
 
@@ -101,6 +112,7 @@ function flattenLines(
         `Underoppskrift «${subId}» kunne ikke flates ut (${why}); linjen «${line.ingredientId}» beholdes uflatet.`,
       );
       ingredients.push(line);
+      origins.push(lineIndex);
     };
 
     if (subId === recipe.id || visited.has(subId)) {
@@ -150,6 +162,7 @@ function flattenLines(
           canonicalUnit: "g",
         }),
       );
+      origins.push(lineIndex);
     }
     // Bevar dekningshullet: injiser en uløst sentinel-linje per ULØST underoppskrift-linje, så den
     // teller i den effektive oppskriftens dekningsnevner uten å bidra med masse (ADR 0120, steg 5).
@@ -157,6 +170,7 @@ function flattenLines(
       ingredients.push(
         RecipeIngredient.parse({ ingredientId: unresolved.ingredientId, unspecifiedQuantity: true }),
       );
+      origins.push(lineIndex);
     }
 
     expansions.push(...subFlat.expansions, {
@@ -172,7 +186,7 @@ function flattenLines(
     exampleData = exampleData || sub.isExampleData || subFlat.exampleData;
   }
 
-  return { ingredients, expansions, caveats, exampleData };
+  return { ingredients, origins, expansions, caveats, exampleData };
 }
 
 /**
@@ -186,7 +200,12 @@ function flattenLines(
  */
 export function buildEffectiveRecipe(recipe: Recipe, ctx: FlattenContext): EffectiveRecipeResult {
   if (!recipe.ingredients.some((line) => line.subRecipeId !== undefined)) {
-    return { effectiveRecipe: recipe, expansions: [], caveats: [] };
+    return {
+      effectiveRecipe: recipe,
+      lineOrigins: recipe.ingredients.map((_, index) => index),
+      expansions: [],
+      caveats: [],
+    };
   }
   const flat = flattenLines(recipe, ctx, new Set<string>(), 0);
   const effectiveRecipe: Recipe = {
@@ -194,5 +213,10 @@ export function buildEffectiveRecipe(recipe: Recipe, ctx: FlattenContext): Effec
     ingredients: flat.ingredients,
     isExampleData: flat.exampleData,
   };
-  return { effectiveRecipe, expansions: flat.expansions, caveats: flat.caveats };
+  return {
+    effectiveRecipe,
+    lineOrigins: flat.origins,
+    expansions: flat.expansions,
+    caveats: flat.caveats,
+  };
 }
