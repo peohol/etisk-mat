@@ -31,9 +31,17 @@ Denne ADR-en kobler på **resolusjons-halvdelen** (effektuering + UI), etter sam
    oppskriften) hvis linjen mangler, `matchedIngredientId` er tom, eller den er lik linjens nåværende id.
    Apply-laget er rent (ingen stores), så det validerer ikke at id-en finnes i korpuset – gjør den ikke
    det, faller kandidaten til `blocked_on_ingredients` ved re-skåring (eksisterende håndtering).
+   **`stk`-masse nullstilles** ved re-nøkling: en kanonisk masse på en `stk`-linje er ingrediens-avhengig
+   (standardvekt `gramPerPiece`) og gjelder den FORRIGE ingrediensen; uten nullstilling ville
+   `resolveIngredientMassGrams` brukt den gamle massen (f.eks. løk skåret med hvitløk-gram). `g`/`ml` er
+   ingrediens-uavhengige (ml→g slår opp tetthet på nytt) og beholdes (Codex P2).
 3. **Admin-UI** (`ReviewIssueForm` + `resolveIssue`): et «Velg match»-felt (kanonisk ingrediens-id)
    bygger `structuredPayload: { matchedIngredientId }`. Foreløpig fritekst-id; en nedtrekksmeny med
    foreslåtte kandidater kommer når deteksjonen (neste slice) surfacer dem i issue-konteksten.
+   **Gating:** `choose_match` KREVER re-skåring (setter alltid `requeue`), så `availableResolutionActions`
+   filtrerer den bort sammen med `requeue` når kandidaten ikke kan re-inntas (ikke `needs_review`) – ellers
+   ville en match-endring lukket issuet og endret oppskriften, men re-skåringen blitt nektet av statusen og
+   etterlatt stale skårer (Codex P2).
 
 ## Konsekvenser
 

@@ -638,6 +638,58 @@ describe("planReviewResolutions", () => {
     expect(plan.outcomes[0]?.applied).toBe(true);
   });
 
+  it("choose_match nullstiller stale stk-kanonisk-masse (ingrediens-avhengig) ved re-nøkling", () => {
+    // En «1 stk»-linje med en kanonisk masse regnet for den FORRIGE ingrediensen (f.eks. hvitløk).
+    const recipe = makeRecipe([
+      line({
+        ingredientId: "ing-hvitlok",
+        displayQuantity: 1,
+        displayUnit: "stk",
+        canonicalQuantity: 5,
+        canonicalUnit: "g",
+      }),
+    ]);
+    const issue = uncertainMatchIssue(0, "ing-hvitlok");
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [resolution(issue.id, "choose_match", { structuredPayload: { matchedIngredientId: "ing-lok" } })],
+      NOW,
+    );
+    const updated = plan.recipe.ingredients[0]!;
+    expect(updated.ingredientId).toBe("ing-lok");
+    // Stk-massen er nullstilt → re-skåringen regner den ut fra den NYE ingrediensens standardvekt.
+    expect(updated.canonicalQuantity).toBeUndefined();
+    expect(updated.canonicalUnit).toBeUndefined();
+    // Display-mengden (1 stk) beholdes.
+    expect(updated.displayQuantity).toBe(1);
+    expect(updated.displayUnit).toBe("stk");
+    expect(plan.requeue).toBe(true);
+  });
+
+  it("choose_match beholder kanonisk masse for ikke-stk-linjer (g er ingrediens-uavhengig)", () => {
+    const recipe = makeRecipe([
+      line({
+        ingredientId: "ing-uklar",
+        displayQuantity: 100,
+        displayUnit: "g",
+        canonicalQuantity: 100,
+        canonicalUnit: "g",
+      }),
+    ]);
+    const issue = uncertainMatchIssue(0, "ing-uklar");
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [resolution(issue.id, "choose_match", { structuredPayload: { matchedIngredientId: "ing-mel" } })],
+      NOW,
+    );
+    const updated = plan.recipe.ingredients[0]!;
+    expect(updated.ingredientId).toBe("ing-mel");
+    expect(updated.canonicalQuantity).toBe(100);
+    expect(updated.canonicalUnit).toBe("g");
+  });
+
   it("choose_match hoppes over når matchedIngredientId mangler/er tom i payloaden", () => {
     const recipe = makeRecipe([line({ ingredientId: "ing-uklar", unspecifiedQuantity: true })]);
     const issue = uncertainMatchIssue(0, "ing-uklar");

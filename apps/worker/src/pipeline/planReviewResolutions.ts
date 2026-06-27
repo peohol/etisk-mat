@@ -330,7 +330,18 @@ export function planReviewResolutions(
           skip(issueId, action, "choose_match: den valgte ingrediensen er allerede linjens ingrediens.");
           break;
         }
-        nextIngredients[linePosition] = { ...existing, ingredientId: matchedIngredientId };
+        const rekeyed: RecipeIngredient = { ...existing, ingredientId: matchedIngredientId };
+        // `stk`-masse er INGREDIENS-avhengig (standardvekt `gramPerPiece`): en kanonisk masse på linjen
+        // er regnet for den FORRIGE ingrediensen. La den stå, og re-skåringen ville brukt den gamle
+        // (f.eks. løk skåret med hvitløk-gram). Nullstill den for `stk` så `resolveIngredientMassGrams`
+        // regner massen på nytt fra den NYE ingrediensens standardvekt (eller degraderer ærlig til
+        // «mangler kanonisk masse»). `g`/`ml` er ingrediens-uavhengige (ml→g slår opp tetthet på nytt)
+        // og beholdes. Codex P2.
+        if (rekeyed.displayUnit === "stk") {
+          delete rekeyed.canonicalQuantity;
+          delete rekeyed.canonicalUnit;
+        }
+        nextIngredients[linePosition] = rekeyed;
         recipeChanged = true;
         requeue = true;
         resolvedIssueIds.push(issueId);
