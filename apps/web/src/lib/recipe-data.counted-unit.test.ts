@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { recipeViewBySlug } from "./recipe-data";
-import { recipeLineMassHintGrams } from "./recipe-line-mass";
+import { recipeLineComplementaryAside, recipeLineMassHintGrams } from "./recipe-line-mass";
 
 /**
  * «~X g»-hintet for telte (stk) linjer. Bruker linjens egen masse når den finnes; hel-vare-vekten
@@ -33,6 +33,41 @@ describe("recipeLineMassHintGrams", () => {
   it("ikke-stk-linje → ingen hint", () => {
     expect(recipeLineMassHintGrams({ displayUnit: "g", displayQuantity: 100, canonicalGrams: 100 }, 1)).toBeNull();
     expect(recipeLineMassHintGrams({ displayUnit: "ml", displayQuantity: 50 }, 1)).toBeNull();
+  });
+});
+
+describe("recipeLineComplementaryAside (masse↔volum-hint, Fase 6)", () => {
+  it("masse (g) med tetthet → volum i ml (skalert)", () => {
+    // 90 g honning, tetthet 1,5 g/ml ⇒ 60 ml.
+    expect(recipeLineComplementaryAside({ displayUnit: "g", displayQuantity: 90, densityGramPerMl: 1.5 }, 1)).toEqual({
+      value: 60,
+      unit: "ml",
+    });
+    expect(recipeLineComplementaryAside({ displayUnit: "g", displayQuantity: 90, densityGramPerMl: 1.5 }, 2)?.value).toBe(120);
+  });
+
+  it("volum (ml/ts/ss) med tetthet → masse i gram", () => {
+    expect(recipeLineComplementaryAside({ displayUnit: "ml", displayQuantity: 200, densityGramPerMl: 0.9 }, 1)).toEqual({
+      value: 180,
+      unit: "g",
+    });
+    // 2 ss = 30 ml × 1 = 30 g.
+    expect(recipeLineComplementaryAside({ displayUnit: "ss", displayQuantity: 2, densityGramPerMl: 1 }, 1)).toEqual({
+      value: 30,
+      unit: "g",
+    });
+  });
+
+  it("stk → gram (samme som massehintet, ingen tetthet nødvendig)", () => {
+    expect(recipeLineComplementaryAside({ displayUnit: "stk", displayQuantity: 2, gramPerPiece: 160 }, 1)).toEqual({
+      value: 320,
+      unit: "g",
+    });
+  });
+
+  it("uten tetthet (eller ugyldig) → ingen hint for masse/volum-linjer", () => {
+    expect(recipeLineComplementaryAside({ displayUnit: "g", displayQuantity: 100 }, 1)).toBeNull();
+    expect(recipeLineComplementaryAside({ displayUnit: "ml", displayQuantity: 50, densityGramPerMl: 0 }, 1)).toBeNull();
   });
 });
 

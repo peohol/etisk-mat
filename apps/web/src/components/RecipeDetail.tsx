@@ -36,7 +36,7 @@ import { canCycleSmallVolume, effectiveDisplayUnit } from "@/lib/ingredient-unit
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
 import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
-import { recipeLineMassHintGrams } from "@/lib/recipe-line-mass";
+import { recipeLineComplementaryAside } from "@/lib/recipe-line-mass";
 import { lowerFirst } from "@/lib/text";
 
 /* Oppskriftsdetalj med porsjonsskalering, enhetsbytte og «Hvorfor?»-forklaring.
@@ -551,11 +551,12 @@ export function RecipeDetail({
                     const unitLabel = baseUnit === "stk" && line.countedUnit ? line.countedUnit : unit;
                     // Samme hjelper som avrundingsforholdet bruker, så vist mengde og kortene er i synk.
                     const qty = displayedLineQuantity(line, scale, unit) ?? baseQty * scale;
-                    // «~X g»-hint for telte enheter: linjens egen kanoniske masse når den finnes
-                    // (samme gram skåringen bruker), ellers hel-vare-vekt KUN for hele stykker – aldri
-                    // for en telt delenhet uten eksplisitt masse (ADR 0099). Se recipeLineMassHintGrams.
-                    const asideGrams = recipeLineMassHintGrams(line, scale);
-                    const aside = asideGrams != null ? `~${fmtQty(asideGrams)} g` : null;
+                    // Komplementært mål (Fase 6): vis linjen som BÅDE masse og volum – «~X g» for et
+                    // volum/telt-stykke, «~X ml» for en masse-linje (krever tetthet). Telte delenheter
+                    // uten eksplisitt masse gir intet hint (ADR 0099). Se recipeLineComplementaryAside.
+                    const asideMeasure = recipeLineComplementaryAside(line, scale);
+                    const aside =
+                      asideMeasure != null ? `~${fmtQty(asideMeasure.value)} ${asideMeasure.unit}` : null;
                     return (
                       <div className="em-ingline" key={index}>
                         <span className="em-ingline__q em-mono">{fmtQty(qty)}</span>
@@ -591,8 +592,8 @@ export function RecipeDetail({
               ))}
             </div>
             <p className="em-faint" style={{ fontSize: 11.5 }}>
-              Trykk på enheten (ts/ss/ml) for å bytte. Volum regnes om uten ingrediensdata; gram
-              krever tetthet.
+              Trykk på enheten (ts/ss/ml) for å bytte. «~»-tallet viser det motsatte målet (masse↔volum)
+              når ingrediensen har tetthet; volum regnes om uten ingrediensdata.
             </p>
           </Section>
 

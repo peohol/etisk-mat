@@ -321,6 +321,8 @@ export interface RecipeIngredientView {
   name: string;
   slug?: string;
   gramPerPiece?: number;
+  /** Tetthet (g/ml) på ingrediensnivå – muliggjør masse↔volum-hintet i lista (Fase 6). */
+  densityGramPerMl?: number;
   /**
    * Linjens egen kanoniske masse i gram, når den er oppgitt direkte (canonicalUnit «g»). Brukes til
    * «~X g»-hintet for telte enheter, så det matcher massen skåringen bruker – særlig telte delenheter
@@ -665,6 +667,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       name: ingredient?.canonicalName ?? line.ingredientId,
       slug: ingredient?.slug,
       gramPerPiece: ingredient?.gramPerPiece,
+      densityGramPerMl: ingredient?.densityGramPerMl,
       canonicalGrams: line.canonicalUnit === "g" ? line.canonicalQuantity : undefined,
       category: ingredient?.category ?? "annet",
       allergens: ingredient?.allergens,
