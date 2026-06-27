@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EvidenceItem, EvidenceValueUnit } from "./evidence";
 import {
   allowedBasesForValueUnit,
+  buildBorrowedNutritionEvidence,
   buildEnteredEvidence,
   crossCheckEnteredNumber,
   dimensionForValueUnit,
@@ -172,6 +173,59 @@ describe("buildEnteredEvidence", () => {
         { now: NOW, crossCheckMatched: true },
       ),
     ).toThrow();
+  });
+
+  it("låner næringsbevis med bevart kilde, lavere confidence og «lånt»-merking (borrow_data)", () => {
+    const source = EvidenceItem.parse({
+      id: "ev-mvt-fiber-storfe",
+      subjectType: "ingredient",
+      subjectId: "ing-storfe",
+      claim: "Fiber per 100 g.",
+      dimension: "health",
+      value: 2,
+      valueUnit: "g_fiber",
+      valueBasis: "per_100g",
+      source: { id: "srcm-mvt", sourceType: "database", title: "Matvaretabellen", retrievedAt: NOW },
+      confidence: 0.9,
+      retrievedAt: NOW,
+    });
+    const borrowed = buildBorrowedNutritionEvidence([source], {
+      targetIngredientId: "ing-bog",
+      sourceIngredientId: "ing-storfe",
+      now: NOW,
+    });
+    expect(borrowed).toHaveLength(1);
+    const ev = borrowed[0]!;
+    expect(ev.id).toBe("ev-borrow-ing-bog-from-ing-storfe-g_fiber-per_100g");
+    expect(ev.subjectId).toBe("ing-bog");
+    expect(ev.value).toBe(2);
+    expect(ev.valueUnit).toBe("g_fiber");
+    expect(ev.source.title).toBe("Matvaretabellen"); // kilde bevart (provenance)
+    expect(ev.confidence).toBeLessThanOrEqual(0.4); // lavere – analog usikkerhet
+    expect(ev.notes).toContain("Lånt fra");
+  });
+
+  it("låner kun skårbar næring (hopper over ikke-health/uten tallverdi)", () => {
+    const nonHealth = EvidenceItem.parse({
+      id: "ev-env",
+      subjectType: "ingredient",
+      subjectId: "ing-storfe",
+      claim: "Klima.",
+      dimension: "environment",
+      value: 5,
+      valueUnit: "kg_co2e",
+      valueBasis: "per_kg",
+      source: { id: "s", sourceType: "database", title: "X", retrievedAt: NOW },
+      confidence: 0.9,
+      retrievedAt: NOW,
+    });
+    expect(
+      buildBorrowedNutritionEvidence([nonHealth], {
+        targetIngredientId: "ing-bog",
+        sourceIngredientId: "ing-storfe",
+        now: NOW,
+      }),
+    ).toEqual([]);
   });
 
   it("kaster når grunnlaget ikke er ett scoreren konsumerer (f.eks. wq_* må være absolute)", () => {

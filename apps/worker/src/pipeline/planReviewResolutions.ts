@@ -62,6 +62,11 @@ export interface ReviewResolutionPlan {
    * oppskrifts-innboksen (Fase 1) for egen pipeline-intak. Id/tidsstempler settes av kalleren.
    */
   subRecipeSubmissions: NewRecipeSubmissionInput[];
+  /**
+   * Lån av næring (`borrow_data`): kalleren slår opp kilde-ingrediensens næringsbevis og bygger lånte,
+   * lavere-confidence bevis for mål-ingrediensen (selve oppslaget krever stores, derfor ikke her).
+   */
+  borrowNutritionRequests: { targetIngredientId: string; sourceIngredientId: string }[];
   /** Per-beslutning-utfall (rekkefølge som inn). */
   outcomes: ReviewResolutionOutcome[];
 }
@@ -249,6 +254,7 @@ export function planReviewResolutions(
   const dismissedIssueIds: string[] = [];
   const evidenceToWrite: EvidenceItem[] = [];
   const subRecipeSubmissions: NewRecipeSubmissionInput[] = [];
+  const borrowNutritionRequests: { targetIngredientId: string; sourceIngredientId: string }[] = [];
   let requeue = false;
   let recipeChanged = false;
 
@@ -369,6 +375,29 @@ export function planReviewResolutions(
         });
         break;
       }
+      case "borrow_data": {
+        // Lån næring fra en lignende ingrediens admin oppgir (id i `freeText`). Selve oppslaget +
+        // bygging av lånte, lavere-confidence bevis gjør kalleren (krever stores). requeue ⇒ re-skåring.
+        const targetIngredientId = issue.ingredientId;
+        if (targetIngredientId === undefined) {
+          skip(issueId, action, "borrow_data krever et issue knyttet til en ingrediens (ingredientId).");
+          break;
+        }
+        const sourceIngredientId = resolution.freeText?.trim();
+        if (sourceIngredientId === undefined || sourceIngredientId.length === 0) {
+          skip(issueId, action, "borrow_data krever freeText: id-en til ingrediensen det lånes fra.");
+          break;
+        }
+        if (sourceIngredientId === targetIngredientId) {
+          skip(issueId, action, "borrow_data kan ikke låne fra ingrediensen selv.");
+          break;
+        }
+        borrowNutritionRequests.push({ targetIngredientId, sourceIngredientId });
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
       case "incorporate_subrecipe": {
         // Sammensatt «ingrediens» som egentlig er en egen rett: admin oppgir underoppskriftens tekst.
         // Vi legger den i oppskrifts-innboksen (Fase 1, RecipeSubmission) for egen pipeline-intak, med
@@ -475,6 +504,7 @@ export function planReviewResolutions(
     requeue,
     evidenceToWrite,
     subRecipeSubmissions,
+    borrowNutritionRequests,
     outcomes,
   };
 }

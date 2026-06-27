@@ -139,6 +139,7 @@ function ReviewIssueForm({
   const allowsSetQuantity = actions.includes("set_quantity");
   const allowsEditSteps = actions.includes("edit_steps");
   const allowsEnterData = actions.includes("enter_data");
+  const allowsBorrowData = actions.includes("borrow_data");
   const allowsIncorporateSubrecipe = actions.includes("incorporate_subrecipe");
   // Hvilken dimensjon hullet gjelder (avgjør hvilke enheter/grunnlag admin kan velge).
   const enterDataDimension = DIMENSION_BY_MISSING_KIND[issue.kind];
@@ -285,6 +286,21 @@ function ReviewIssueForm({
           </div>
           <p className="text-xs text-gray-500">
             Tallet kryssjekkes mot kildeutdraget; avviker de, lagres beviset med en tydelig advarsel.
+          </p>
+        </fieldset>
+      ) : null}
+
+      {allowsBorrowData ? (
+        <fieldset className="mt-3 rounded border border-gray-200 p-3">
+          <legend className="px-1 text-xs text-gray-500">Kun for «Lån data»</legend>
+          <input
+            type="text"
+            name="borrowSourceId"
+            placeholder="Ingrediens-id å låne næring fra (f.eks. «ing-storfe»)"
+            className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            Næringen kopieres fra den oppgitte ingrediensen med LAVERE confidence og «lånt»-merking.
           </p>
         </fieldset>
       ) : null}

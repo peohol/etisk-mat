@@ -212,10 +212,20 @@ describe("resolutionActionsForIssueKind", () => {
     ]);
   });
 
-  it("tilbyr legg-inn-data (primær) for manglende miljø/pris/velferd/næring", () => {
-    for (const kind of ["missing_environment", "missing_price", "missing_welfare", "missing_nutrition"] as const) {
+  it("tilbyr legg-inn-data (primær) for manglende miljø/pris/velferd", () => {
+    for (const kind of ["missing_environment", "missing_price", "missing_welfare"] as const) {
       expect(resolutionActionsForIssueKind(kind)).toEqual(["enter_data", "dismiss", "requeue"]);
     }
+  });
+
+  it("tilbyr legg-inn ELLER lån for manglende næring, og kun lån for lånt næring", () => {
+    expect(resolutionActionsForIssueKind("missing_nutrition")).toEqual([
+      "enter_data",
+      "borrow_data",
+      "dismiss",
+      "requeue",
+    ]);
+    expect(resolutionActionsForIssueKind("borrowed_nutrition")).toEqual(["borrow_data", "dismiss", "requeue"]);
   });
 
   it("tilbyr flett-inn-underoppskrift (primær) for sammensatt ingrediens", () => {
@@ -227,7 +237,7 @@ describe("resolutionActionsForIssueKind", () => {
   });
 
   it("faller tilbake til avvis/kjør-på-nytt for issues uten egen effektuering", () => {
-    for (const kind of ["uncertain_ingredient_match", "missing_micronutrients", "borrowed_nutrition"] as const) {
+    for (const kind of ["uncertain_ingredient_match", "missing_micronutrients", "manual_nutrition"] as const) {
       expect(resolutionActionsForIssueKind(kind)).toEqual(["dismiss", "requeue"]);
     }
   });
@@ -238,11 +248,12 @@ describe("resolutionActionsForIssueKind", () => {
       "remove",
       "edit_steps",
       "enter_data",
+      "borrow_data",
       "incorporate_subrecipe",
       "dismiss",
       "requeue",
     ]);
-    for (const kind of ["optional_ingredient", "unused_equipment", "missing_price", "composite_ingredient"] as const) {
+    for (const kind of ["optional_ingredient", "missing_nutrition", "borrowed_nutrition", "composite_ingredient"] as const) {
       for (const action of resolutionActionsForIssueKind(kind)) {
         expect(effectuated.has(action), `${kind} → ${action}`).toBe(true);
       }

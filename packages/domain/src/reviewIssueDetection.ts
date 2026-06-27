@@ -363,7 +363,7 @@ function detectMissingDataReviewIssues(
   candidateId: string,
   lines: readonly DataCoverageLine[],
   detectedAt: string,
-  kind: "missing_environment" | "missing_price",
+  kind: "missing_environment" | "missing_price" | "missing_nutrition",
   explanationFor: (linePosition: number) => string,
 ): ReviewIssue[] {
   const issues: ReviewIssue[] = [];
@@ -422,6 +422,28 @@ export function detectMissingPriceReviewIssues(
     (linePosition) =>
       `Ingrediensen på linje ${linePosition + 1} mangler prisdata. ` +
       "Skaff prisbevis fra en godkjent kilde (NOK per 100 g / per kg), eller bekreft at pris ikke er tilgjengelig ennå.",
+  );
+}
+
+/**
+ * Ingredienslinjer som MANGLER næringsdata (ADR 0111/0115). `warning` (manglende næring senker
+ * confidence/vises som «Ikke vurdert», blokkerer ikke). Kalleren gater på reell ingrediens + at en
+ * næringskilde faktisk er aktiv for retten. Ren funksjon; tar fakta inn. Løses via `enter_data`
+ * (kildebelagt) eller `borrow_data` (lån fra en lignende ingrediens).
+ */
+export function detectMissingNutritionReviewIssues(
+  candidateId: string,
+  lines: readonly DataCoverageLine[],
+  detectedAt: string,
+): ReviewIssue[] {
+  return detectMissingDataReviewIssues(
+    candidateId,
+    lines,
+    detectedAt,
+    "missing_nutrition",
+    (linePosition) =>
+      `Ingrediensen på linje ${linePosition + 1} mangler næringsdata. ` +
+      "Legg inn kildebelagt næring, eller lån fra en lignende ingrediens (lavere confidence).",
   );
 }
 

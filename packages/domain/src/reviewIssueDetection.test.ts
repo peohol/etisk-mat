@@ -8,6 +8,7 @@ import {
   detectEquipmentReviewIssues,
   detectMissingEnvironmentReviewIssues,
   detectMissingKcalScalingReviewIssues,
+  detectMissingNutritionReviewIssues,
   detectMissingPriceReviewIssues,
   detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
@@ -343,6 +344,24 @@ describe("detectMissingEnvironmentReviewIssues", () => {
     expect(detectMissingEnvironmentReviewIssues("cand-1", lines, TS)[0]?.id).toBe(
       detectMissingEnvironmentReviewIssues("cand-1", lines, "2026-07-01T00:00:00.000Z")[0]?.id,
     );
+  });
+});
+
+describe("detectMissingNutritionReviewIssues", () => {
+  it("flagger relevante linjer uten næringsbevis (warning), men hopper over dekte/ikke-relevante", () => {
+    const issues = detectMissingNutritionReviewIssues(
+      "cand-1",
+      [
+        coverage({ ingredientId: "ing-x", linePosition: 0, hasEvidence: false }),
+        coverage({ ingredientId: "ing-y", linePosition: 1, hasEvidence: true }),
+        coverage({ ingredientId: "ing-z", linePosition: 2, relevant: false }),
+      ],
+      TS,
+    );
+    expect(issues.map((i) => i.ingredientId)).toEqual(["ing-x"]);
+    expect(issues[0]?.kind).toBe("missing_nutrition");
+    expect(issues[0]?.severity).toBe("warning");
+    expect(issues[0]?.id).toBe("issue-cand-1-missing_nutrition-line0");
   });
 });
 

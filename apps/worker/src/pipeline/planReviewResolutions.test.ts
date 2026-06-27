@@ -479,6 +479,51 @@ describe("planReviewResolutions", () => {
     expect(plan.outcomes[0]?.reason).toContain("grunnlag");
   });
 
+  function missingNutritionIssue() {
+    return ReviewIssue.parse({
+      id: "issue-cand-1-missing_nutrition-line0",
+      kind: "missing_nutrition",
+      severity: "warning",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      ingredientId: "ing-bog",
+      linePosition: 0,
+      explanation: "x",
+      detectedAt: TS,
+    });
+  }
+
+  it("borrow_data ber om næringslån fra kilde-ingrediensen (freeText), løser issuet og ber om re-skåring", () => {
+    const recipe = recipeWithStorfe();
+    const issue = missingNutritionIssue();
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [resolution(issue.id, "borrow_data", { freeText: "ing-storfe" })],
+      NOW,
+    );
+    expect(plan.borrowNutritionRequests).toEqual([
+      { targetIngredientId: "ing-bog", sourceIngredientId: "ing-storfe" },
+    ]);
+    expect(plan.resolvedIssueIds).toEqual([issue.id]);
+    expect(plan.outcomes[0]?.applied).toBe(true);
+    expect(plan.requeue).toBe(true);
+  });
+
+  it("borrow_data kan ikke låne fra ingrediensen selv", () => {
+    const recipe = recipeWithStorfe();
+    const issue = missingNutritionIssue();
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [resolution(issue.id, "borrow_data", { freeText: "ing-bog" })],
+      NOW,
+    );
+    expect(plan.borrowNutritionRequests).toEqual([]);
+    expect(plan.outcomes[0]?.applied).toBe(false);
+    expect(plan.outcomes[0]?.reason).toContain("selv");
+  });
+
   it("incorporate_subrecipe legger underoppskriften i innboks-lista med provenance, og løser issuet", () => {
     const recipe = recipeWithStorfe();
     const issue = ReviewIssue.parse({

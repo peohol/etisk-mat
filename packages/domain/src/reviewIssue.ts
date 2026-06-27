@@ -287,8 +287,12 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
     case "missing_environment":
     case "missing_price":
     case "missing_welfare":
-    case "missing_nutrition":
       return ["enter_data", "dismiss", "requeue"];
+    case "missing_nutrition":
+      // Næring kan legges inn kildebelagt ELLER lånes fra en lignende ingrediens (lavere confidence).
+      return ["enter_data", "borrow_data", "dismiss", "requeue"];
+    case "borrowed_nutrition":
+      return ["borrow_data", "dismiss", "requeue"];
     case "composite_ingredient":
       return ["incorporate_subrecipe", "dismiss", "requeue"];
     default:
