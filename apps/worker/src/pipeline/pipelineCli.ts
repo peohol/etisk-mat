@@ -30,6 +30,7 @@ import {
   loadExplanation,
   loadScores,
   scoresArtifactExists,
+  saveCanonicalizations,
   saveEvidenceReport,
   saveExplanation,
   saveGuidedSteps,
@@ -768,6 +769,9 @@ export async function handleSubmit(
       sourceIngredientLines: extract.ingredientLines,
       candidateId,
     });
+    // Persistér PER-LINJE match-resultatene (merge-confidence per posisjon) så review-steget kan
+    // detektere USIKRE ingrediens-matcher (ADR 0118) – avgjørelsene er ellers tapt etter dette steget.
+    await saveCanonicalizations(baseDir, candidateId, result.data.lineMatches);
     const matched = result.data.result.decisions.filter(
       (decision) => decision.decision === "match_existing",
     ).length;

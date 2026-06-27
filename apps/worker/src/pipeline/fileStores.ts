@@ -6,6 +6,7 @@ import {
   Ingredient,
   PublicationDecision,
   Recipe,
+  CanonicalizationLineMatch,
   RecipeCandidate,
   RecipeEvidenceGatheringResult,
   RecipeStepGenerationResult,
@@ -58,6 +59,7 @@ export const PIPELINE_SUBDIRS = [
   "steps",
   "reviews",
   "issues",
+  "canonicalizations",
 ] as const;
 
 /** Maks antall sammenligningskandidater dedup-agenten får (lite korpus lenge; revurderes senere). */
@@ -152,6 +154,35 @@ export async function saveScores(baseDir: string, candidateId: string, scores: S
 /** Finnes skåre-artefakten for kandidaten? (Skiller «mangler» fra «finnes med tom liste».) */
 export function scoresArtifactExists(baseDir: string, candidateId: string): boolean {
   return existsSync(path.join(baseDir, "scores", `${candidateId}.json`));
+}
+
+/**
+ * Lagrer kanoniseringssteget (ADR 0056/0118): PER-LINJE match-resultatene (merge-confidence per
+ * oppskriftslinje, nøklet på posisjon), nøklet på kandidat-id. Brukes av review-steget til å detektere
+ * USIKRE ingrediens-matcher (`uncertain_ingredient_match`) med eksakt linje-attribusjon.
+ */
+export async function saveCanonicalizations(
+  baseDir: string,
+  candidateId: string,
+  lineMatches: CanonicalizationLineMatch[],
+): Promise<void> {
+  for (const match of lineMatches) validateOrThrow(CanonicalizationLineMatch, match, "CanonicalizationLineMatch");
+  await writeJson(path.join(baseDir, "canonicalizations", `${candidateId}.json`), { candidateId, lineMatches });
+}
+
+/**
+ * Leser kanoniseringens per-linje match-resultater for en kandidat (tom liste hvis intet artefakt finnes –
+ * f.eks. eldre kandidater fra før artefaktet ble innført). Robust: validerer mot domeneskjemaet.
+ */
+export async function loadCanonicalizations(
+  baseDir: string,
+  candidateId: string,
+): Promise<CanonicalizationLineMatch[]> {
+  const file = path.join(baseDir, "canonicalizations", `${candidateId}.json`);
+  if (!existsSync(file)) return [];
+  const raw = (await readJson(file)) as { lineMatches?: unknown };
+  const list = Array.isArray(raw.lineMatches) ? raw.lineMatches : [];
+  return list.map((match) => validateOrThrow(CanonicalizationLineMatch, match, "CanonicalizationLineMatch"));
 }
 
 /**
@@ -582,6 +613,9 @@ export function createFilePipelineStores(
         await saveReviewIssues(baseDir, candidateId, issues);
       },
       listFor: async (candidateId) => loadReviewIssues(baseDir, candidateId),
+    },
+    canonicalizations: {
+      listFor: async (candidateId) => loadCanonicalizations(baseDir, candidateId),
     },
     ...(options.sourceRecords ? { sourceRecords: options.sourceRecords } : {}),
     ...(options.now ? { now: options.now } : {}),

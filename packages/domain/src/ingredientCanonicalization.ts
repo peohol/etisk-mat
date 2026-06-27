@@ -154,3 +154,26 @@ export function recipeCanonicalizationResultSchema(
 
 /** Standard batch-skjema med domeneterskelen `MIN_MERGE_CONFIDENCE`. */
 export const RecipeCanonicalizationResult = recipeCanonicalizationResultSchema();
+
+/**
+ * PER-LINJE-resultat av kanoniseringen, nøklet på oppskriftslinjens POSISJON (ikke kanonisk id).
+ * Bygges deterministisk av kanoniseringssteget og persisteres som pipeline-artefakt, slik at review-
+ * steget kan detektere usikre matcher med EKSAKT linje-attribusjon (ADR 0118). Posisjonsnøkkelen er
+ * nødvendig fordi to ulike kildeingredienser kan matche SAMME kanoniske ingrediens med ulik confidence –
+ * en `Map` nøklet på kanonisk id ville skjult den ene (Codex P1).
+ */
+export const CanonicalizationLineMatch = z.object({
+  /** 0-basert indeks i den kanoniserte oppskriftens `ingredients`. */
+  linePosition: z.number().int().nonnegative(),
+  /** Linjens kanoniske ingrediens-id etter re-nøkling (match → eksisterende id; ny → utkast-id). */
+  ingredientId: Id,
+  /** match_existing eller create_new (needs_review stopper kandidaten før dette artefaktet skrives). */
+  decision: z.enum(["match_existing", "create_new"]),
+  /** Kanoniseringens merge-confidence for linjen, i [0, 1]. */
+  mergeConfidence: Confidence,
+  /** Kanoniseringens begrunnelse for linjen. */
+  mergeReason: z.string().min(1),
+  /** Eventuelle forbehold kanoniseringen reiste for linjen. */
+  reviewFlags: z.array(z.string().min(1)).default([]),
+});
+export type CanonicalizationLineMatch = z.infer<typeof CanonicalizationLineMatch>;

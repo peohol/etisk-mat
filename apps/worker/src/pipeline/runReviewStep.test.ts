@@ -382,6 +382,111 @@ describe("runReviewStep", () => {
     expect(kcal[0]?.severity).toBe("warning");
   });
 
+  it("flagger uncertain_ingredient_match (blocker) når en linje ble matchet med lav confidence (ADR 0118)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const issues = new Map<string, ReviewIssue[]>();
+    const ingredients = new Map([["ing-x", ingredient("ing-x", "Løk")]]);
+    const s = storesWithIngredients(saved, issues, {
+      ingredients: {
+        listCanonical: () => Promise.resolve([]),
+        saveDraft: () => Promise.resolve(),
+        getById: (id) => Promise.resolve(ingredients.get(id)),
+      },
+      canonicalizations: {
+        listFor: () =>
+          Promise.resolve([
+            {
+              linePosition: 0,
+              ingredientId: "ing-x",
+              decision: "match_existing" as const,
+              mergeConfidence: 0.72,
+              mergeReason: "Trolig samme råvare, men usikker.",
+              reviewFlags: ["Ulikt statenavn"],
+            },
+          ]),
+      },
+    });
+    const client: ModelClient = createStubModelClient(() => PASS);
+    // Ellers publiserbar (pass + høy confidence) – usikker-match-blockeren holder den tilbake.
+    const result = await runReviewStep(candidate(), recipe(), [score(0.9)], explanation, client, s);
+
+    const uncertain = (issues.get("cand-1") ?? []).filter((i) => i.kind === "uncertain_ingredient_match");
+    expect(uncertain).toHaveLength(1);
+    expect(uncertain[0]?.ingredientId).toBe("ing-x");
+    expect(uncertain[0]?.severity).toBe("blocker");
+    expect(uncertain[0]?.context?.mergeConfidence).toBe(0.72);
+    expect(uncertain[0]?.context?.reviewFlags).toEqual(["Ulikt statenavn"]);
+    // Blockeren holder kandidaten til needs_review (så choose_match er tilgjengelig).
+    expect(result.candidate.status).toBe("needs_review");
+    expect(result.data?.decision.blockers.join(" ")).toContain("Usikker");
+  });
+
+  it("flagger IKKE uncertain_ingredient_match når matchen var trygg (confidence over terskel)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const issues = new Map<string, ReviewIssue[]>();
+    const ingredients = new Map([["ing-x", ingredient("ing-x", "Løk")]]);
+    const s = storesWithIngredients(saved, issues, {
+      ingredients: {
+        listCanonical: () => Promise.resolve([]),
+        saveDraft: () => Promise.resolve(),
+        getById: (id) => Promise.resolve(ingredients.get(id)),
+      },
+      canonicalizations: {
+        listFor: () =>
+          Promise.resolve([
+            {
+              linePosition: 0,
+              ingredientId: "ing-x",
+              decision: "match_existing" as const,
+              mergeConfidence: 0.95,
+              mergeReason: "Sikker match.",
+              reviewFlags: [],
+            },
+          ]),
+      },
+    });
+    const client: ModelClient = createStubModelClient(() => PASS);
+    const result = await runReviewStep(candidate(), recipe(), [score(0.9)], explanation, client, s);
+
+    expect((issues.get("cand-1") ?? []).some((i) => i.kind === "uncertain_ingredient_match")).toBe(false);
+    expect(result.data?.published).toBe(true);
+  });
+
+  it("attribuerer usikker match per LINJE når to linjer deler kanonisk ingrediens med ulik confidence (Codex P1)", async () => {
+    const saved = { candidates: [] as RecipeCandidate[] };
+    const issues = new Map<string, ReviewIssue[]>();
+    const ingredients = new Map([["ing-x", ingredient("ing-x", "Løk")]]);
+    const s = storesWithIngredients(saved, issues, {
+      ingredients: {
+        listCanonical: () => Promise.resolve([]),
+        saveDraft: () => Promise.resolve(),
+        getById: (id) => Promise.resolve(ingredients.get(id)),
+      },
+      // To kildeingredienser matchet SAMME kanoniske «ing-x», men med ulik confidence: bare linje 0
+      // (0,72) skal flagges, IKKE linje 1 (0,95). En id-nøklet collapse ville skjult/over-blokkert.
+      canonicalizations: {
+        listFor: () =>
+          Promise.resolve([
+            { linePosition: 0, ingredientId: "ing-x", decision: "match_existing" as const, mergeConfidence: 0.72, mergeReason: "Usikker.", reviewFlags: [] },
+            { linePosition: 1, ingredientId: "ing-x", decision: "match_existing" as const, mergeConfidence: 0.95, mergeReason: "Sikker.", reviewFlags: [] },
+          ]),
+      },
+    });
+    const recipeTwoSameId = Recipe.parse({
+      ...recipe(),
+      ingredients: [
+        { ingredientId: "ing-x", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+        { ingredientId: "ing-x", displayQuantity: 50, displayUnit: "g", canonicalQuantity: 50, canonicalUnit: "g" },
+      ],
+    });
+    const client: ModelClient = createStubModelClient(() => PASS);
+    await runReviewStep(candidate(), recipeTwoSameId, [score(0.9)], explanation, client, s);
+
+    const uncertain = (issues.get("cand-1") ?? []).filter((i) => i.kind === "uncertain_ingredient_match");
+    expect(uncertain).toHaveLength(1);
+    expect(uncertain[0]?.linePosition).toBe(0);
+  });
+
   it("ugyldig skeptiker-svar ⇒ halted uten å avansere", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const client: ModelClient = createStubModelClient(() => JSON.stringify({ status: "ugyldig" }));

@@ -17,11 +17,13 @@ import {
   detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
   detectRecipeShapeReviewIssues,
+  detectUncertainIngredientMatchReviewIssues,
   detectUnusedIngredientReviewIssues,
   evaluatePublication,
   type CompositeIngredientLine,
   type DataCoverageLine,
   type KcalScalingFacts,
+  type UncertainIngredientMatchLine,
   type WelfareCoverageLine,
   normalizeSourceUrlKey,
   normalizeTitleKey,
@@ -31,6 +33,7 @@ import {
   type EvidenceItem,
   type Explanation,
   type ExtractedRecipe,
+  type CanonicalizationLineMatch,
   type PublicationDecision,
   type RecipeCandidateStatus,
   type RecipeCanonicalizationResult,
@@ -167,6 +170,16 @@ export interface ReviewIssueStorePort {
   listFor(candidateId: string): Promise<ReviewIssue[]>;
 }
 
+/**
+ * Port for å LESE kanoniseringsavgjørelsene (merge-confidence per linje) review-steget bruker til å
+ * detektere usikre ingrediens-matcher (ADR 0118). Valgfri: smale tester kan utelate den (da hoppes
+ * usikker-match-deteksjonen over). Skrivingen gjør CLI-et (free function), som for skår/bevis.
+ */
+export interface CanonicalizationStorePort {
+  /** Per-linje match-resultatene for en kandidat (tom liste hvis intet artefakt). */
+  listFor(candidateId: string): Promise<CanonicalizationLineMatch[]>;
+}
+
 /** Portene + injiserbar klokke/id-generator (modellklienten holdes utenfor – den er per steg). */
 export interface PipelineStores {
   candidates: CandidateStorePort;
@@ -178,6 +191,8 @@ export interface PipelineStores {
   massFacts?: MassFactsStorePort;
   /** Persistering av review-issues (valgfri; settes av fil-storen, utelates i smale tester). */
   reviewIssues?: ReviewIssueStorePort;
+  /** Lesing av kanoniseringsavgjørelser for usikker-match-deteksjon (valgfri; settes av fil-storen). */
+  canonicalizations?: CanonicalizationStorePort;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
    *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
   sourceRecords?: SourceRecord[];
@@ -626,7 +641,9 @@ export async function runCanonicalizeStep(
   artifacts: { extract: ExtractedRecipe; recipe: Recipe },
   client: ModelClient,
   stores: PipelineStores,
-): Promise<StepResult<{ recipe: Recipe; result: RecipeCanonicalizationResult }>> {
+): Promise<
+  StepResult<{ recipe: Recipe; result: RecipeCanonicalizationResult; lineMatches: CanonicalizationLineMatch[] }>
+> {
   const references = recipeCanonicalizationReferences(artifacts.recipe, artifacts.extract);
   const candidates = await stores.ingredients.listCanonical();
   const canonicalization = await canonicalizeRecipeIngredients(
@@ -697,7 +714,7 @@ export async function runCanonicalizeStep(
       candidate: halted,
       run: canonicalization.run,
       outcome: "halted",
-      data: { recipe: artifacts.recipe, result: canonicalization.data },
+      data: { recipe: artifacts.recipe, result: canonicalization.data, lineMatches: [] },
     };
   }
 
@@ -769,6 +786,23 @@ export async function runCanonicalizeStep(
     "Recipe",
   );
 
+  // PER-LINJE match-resultat (ADR 0118), nøklet på POSISJON (ikke kanonisk id) – to kildeingredienser
+  // kan matche samme kanoniske ingrediens med ulik confidence, så en id-nøkkel ville skjult den ene
+  // (Codex P1). Bygges fra ORIGINALlinjene (før re-nøkling) joinet mot avgjørelsene per kilde-id, i
+  // oppskriftens rekkefølge (re-nøklingen bevarer rekkefølgen). Persisteres av CLI-et for review-steget.
+  const decisionByOriginalId = new Map(decisions.map((decision) => [decision.recipeIngredientId, decision]));
+  const lineMatches: CanonicalizationLineMatch[] = artifacts.recipe.ingredients.map((line, linePosition) => {
+    const decision = decisionByOriginalId.get(line.ingredientId);
+    return {
+      linePosition,
+      ingredientId: idMapping.get(line.ingredientId) ?? line.ingredientId,
+      decision: decision?.decision === "match_existing" ? "match_existing" : "create_new",
+      mergeConfidence: decision?.mergeConfidence ?? 1,
+      mergeReason: decision?.mergeReason ?? "Ingen begrunnelse registrert.",
+      reviewFlags: decision?.reviewFlags ?? [],
+    };
+  });
+
   const advanced = await advanceCandidate(
     candidate,
     "canonicalized",
@@ -779,7 +813,7 @@ export async function runCanonicalizeStep(
     candidate: advanced,
     run: canonicalization.run,
     outcome: "advanced",
-    data: { recipe: updatedRecipe, result: canonicalization.data },
+    data: { recipe: updatedRecipe, result: canonicalization.data, lineMatches },
   };
 }
 
@@ -1300,8 +1334,19 @@ export async function runReviewStep(
   const environmentLines: DataCoverageLine[] = [];
   const priceLines: DataCoverageLine[] = [];
   const compositeLines: CompositeIngredientLine[] = [];
+  const uncertainMatchLines: UncertainIngredientMatchLine[] = [];
   const ingredientsById = new Map<string, Ingredient>();
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
+
+  // Usikker-match-deteksjon (ADR 0118): kanoniseringens PER-LINJE match-resultat, nøklet på POSISJON
+  // (ikke kanonisk id – to kildeingredienser kan matche samme ingrediens med ulik confidence; en
+  // id-nøkkel ville skjult den ene, Codex P1). Tomt artefakt (eldre kandidat / smal test uten porten) ⇒
+  // ingen usikker-match-deteksjon.
+  const lineMatches = stores.canonicalizations ? await stores.canonicalizations.listFor(candidate.id) : [];
+  const matchByLinePosition = new Map<number, (typeof lineMatches)[number]>();
+  for (const match of lineMatches) {
+    if (match.decision === "match_existing") matchByLinePosition.set(match.linePosition, match);
+  }
 
   // Kjente oppskriftstitler (eksakt tittelnøkkel → original tittel) for sammensatt-deteksjon. Fil-
   // korpus-porten returnerer hele (begrensede) lista; vi nøkler den på `normalizeTitleKey`.
@@ -1362,6 +1407,20 @@ export async function runReviewStep(
         ? knownRecipeTitleKeys.get(normalizeTitleKey(ingredient.canonicalName))
         : undefined,
     });
+
+    // Usikker match: ble denne LINJEN (per posisjon) matchet til en eksisterende kanonisk ingrediens
+    // med lav confidence? (Eksempeldata-retter hoppes over – samme støy-hensyn som de andre detektorene.)
+    const lineMatch = recipe.isExampleData ? undefined : matchByLinePosition.get(linePosition);
+    if (lineMatch !== undefined) {
+      uncertainMatchLines.push({
+        ingredientId: line.ingredientId,
+        linePosition,
+        matchedIngredientName: ingredient?.canonicalName ?? line.ingredientId,
+        mergeConfidence: lineMatch.mergeConfidence,
+        mergeReason: lineMatch.mergeReason,
+        reviewFlags: lineMatch.reviewFlags,
+      });
+    }
   }
 
   // «source-active»-gate: flagg manglende miljø/pris BARE når kilden faktisk gir data for retten (minst
@@ -1420,6 +1479,7 @@ export async function runReviewStep(
     ...detectMissingEnvironmentReviewIssues(candidate.id, gatedEnvironmentLines, detectedAt),
     ...detectMissingPriceReviewIssues(candidate.id, gatedPriceLines, detectedAt),
     ...detectCompositeIngredientReviewIssues(candidate.id, compositeLines, detectedAt),
+    ...detectUncertainIngredientMatchReviewIssues(candidate.id, uncertainMatchLines, detectedAt),
     ...detectMissingKcalScalingReviewIssues(candidate.id, kcalFacts, detectedAt),
   ];
   if (stores.reviewIssues) {
