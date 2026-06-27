@@ -71,8 +71,9 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         (merge-confidence per linje) persisteres nå (`canonicalizations/<id>.json`) og leses i review-
         steget; matcher under terskelen (0,8) flagges som `blocker` (holder til needs_review så
         `choose_match` er tilgjengelig). Hele løkken deteksjon → choose_match → requeue → re-skåring
-        virker ende-til-ende. **Gjenstår:** nedtrekksmeny med foreslåtte kandidater krever at
-        kanoniseringen emitterer alternativene (ikke bare den valgte matchen).
+        virker ende-til-ende. «Velg match»-feltet har nå autocomplete (`<datalist>`) over hele det
+        kanoniske ingrediens-korpuset (Matvaretabellen + utkast) – admin søker på navn/id og velger,
+        i stedet for å taste id-en (ikke-begrensende fallback til fri id beholdt).
   - [ ] **Gjenstår dypt (utenfor apply-handlingene):** underoppskrift-aggregering (foreldrerett ←
         underoppskriftens skår, ADR 0114).
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
