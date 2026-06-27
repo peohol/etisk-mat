@@ -1,5 +1,6 @@
 import type { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
 import { resolveRecipeMassLines, type MassResolutionReason } from "./mass";
+import { buildEffectiveRecipe } from "./subRecipeFlatten";
 
 /**
  * Faktabasert kostnad per porsjon for en oppskrift.
@@ -20,6 +21,12 @@ export interface RecipePriceInput {
   recipe: Recipe;
   ingredientsById: ReadonlyMap<string, Ingredient>;
   evidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
+  /**
+   * Valgfritt oppslag for underoppskrifter (ADR 0120). Når oppgitt, flates `subRecipeId`-linjer ut til
+   * underoppskriftens egne, masse-skalerte ingredienslinjer FØR kostnaden summeres (prinsipp 8). Uten
+   * oppslaget (eller uten subRecipeId-linjer) er oppførselen identisk som før.
+   */
+  recipesById?: ReadonlyMap<string, Recipe>;
 }
 
 export interface PricePerServing {
@@ -82,7 +89,13 @@ export function findPricePerGram(evidence: EvidenceItem[], ingredientId: string)
  * delsummer og forklarende `caveats`, og senker dekningen.
  */
 export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePricePerServing {
-  const { recipe, ingredientsById, evidenceByIngredientId } = input;
+  const { ingredientsById, evidenceByIngredientId } = input;
+  // Underoppskrift-utflating (ADR 0120): flat ut subRecipeId-linjer FØR kostnaden summeres.
+  const flattened = input.recipesById
+    ? buildEffectiveRecipe(input.recipe, { recipesById: input.recipesById, ingredientsById })
+    : null;
+  const recipe = flattened?.effectiveRecipe ?? input.recipe;
+  const subRecipeCaveats = flattened?.caveats ?? [];
   const servings = recipe.servings;
 
   const { resolvedMassLines, unresolvedMassLines, totalLines, resolvedLines, totalResolvedMassGrams } =
@@ -119,6 +132,7 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
   const caveats: string[] = [
     "Faktabasert kostnad per porsjon (ikke en normalisert prisskår). Foreløpig, ikke validert. " +
       "Kun masse-baserte priser (per_100g/per_kg); per-stk/absolutt pris håndteres ikke.",
+    ...subRecipeCaveats,
   ];
   for (const u of unresolvedMassLines) {
     const why = u.reason === "missing_ingredient" ? "mangler ingrediensdata" : "mangler tetthet (ml→g)";
