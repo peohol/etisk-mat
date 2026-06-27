@@ -3,7 +3,7 @@
 import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
+import type { DisplayUnit, RecipeStep, ScoreDimension } from "@etisk-mat/domain";
 import { STEP_PHASES, stepKindPhaseTitle } from "@etisk-mat/domain";
 import {
   DEFAULT_REFERENCE_CATEGORY,
@@ -32,19 +32,19 @@ import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/Rec
 import { energyScaleFactor } from "@/lib/energy-scaling";
 import { formatNok, roundPriceDisplay } from "@/lib/format-price";
 import { fmtQty } from "@/lib/format-quantity";
-import { canCycleSmallVolume, effectiveDisplayUnit } from "@/lib/ingredient-units";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
 import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
-import { recipeLineComplementaryAside } from "@/lib/recipe-line-mass";
+import {
+  buildLineUnitCycle,
+  lineComplementaryAside,
+  nextLineUnit,
+  selectedLineOption,
+} from "@/lib/recipe-line-units";
 import { lowerFirst } from "@/lib/text";
 
 /* Oppskriftsdetalj med porsjonsskalering, enhetsbytte og «Hvorfor?»-forklaring.
    Tro port av design/app/desktop2.jsx (DRecipeDetail) + screens2.jsx, koblet til ekte data. */
-
-const VOL_FACTOR: Record<string, number> = { ml: 1, ts: 5, ss: 15 };
-const isVol = (unit: string) => unit === "ml" || unit === "ts" || unit === "ss";
-const cycleVol = (unit: string) => (unit === "ml" ? "ts" : unit === "ts" ? "ss" : "ml");
 
 /** Kildemerke for Helsedirektoratets referanseverdier – grunnlaget for «% av anbefalt daglig inntak».
  *  Lenker til kildekortet på /kilder via id-en. */
@@ -53,24 +53,6 @@ const HELSEDIR_REFERANSEVERDIER_TAG: SourceLike = {
   title: "Helsedirektoratet",
   approvalStatus: "approved",
 };
-
-/**
- * Vist mengde for en ingredienslinje i VALGT enhet (samme tall ingredienslista viser, før avrunding).
- * Brukes både til å vise mengden og til å beregne avrundingsforholdet – så de alltid er i synk.
- */
-function displayedLineQuantity(
-  line: { displayQuantity?: number; displayUnit?: string },
-  scale: number,
-  selectedUnit: string | undefined,
-): number | undefined {
-  if (line.displayQuantity == null || line.displayUnit == null) return undefined;
-  const baseUnit = line.displayUnit;
-  const unit = selectedUnit ?? baseUnit;
-  if (isVol(baseUnit) && isVol(unit)) {
-    return (line.displayQuantity * scale * (VOL_FACTOR[baseUnit] ?? 1)) / (VOL_FACTOR[unit] ?? 1);
-  }
-  return line.displayQuantity * scale;
-}
 
 /** Formaterer en (skalert) næringsmengde til visningstekst: 2 gjeldende siffer + norsk desimalkomma
  *  (samme avrunding som ingredienslisten bruker, `fmtQty`). F.eks. 4,2 / 35 / 1100. */
@@ -218,7 +200,8 @@ export function RecipeDetail({
   guidedSteps?: RecipeStep[];
 }) {
   const [servings, setServings] = useState(recipe.servings);
-  const [units, setUnits] = useState<Record<number, string>>({});
+  // Per linje (indeks): brukerens valgte visningsenhet i vekslesekvensen. Utelatt ⇒ linjens egen enhet.
+  const [units, setUnits] = useState<Record<number, DisplayUnit>>({});
   const [why, setWhy] = useState<ExplanationSubject | null>(null);
   // Strukturerte, handlingsrettede steg (uten «finn fram»-stegene som dekkes av egne seksjoner).
   const structuredSteps = (guidedSteps ?? []).filter(
@@ -243,11 +226,10 @@ export function RecipeDetail({
   // de reflekterer det man faktisk lager. Per linje: avrundingsforhold = avrundet(vist mengde)/vist
   // mengde (enhets-uavhengig). Følger både kcal-mål (energiskala) og valgt antall porsjoner.
   const lineRatios = recipe.ingredients.map((line, index) => {
-    // Bruk SAMME effektive enhet som ingredienslista viser (60 ml-regelen), så de avrundede bidragene
-    // matcher det man faktisk måler opp (Codex P2).
-    const baseMl = isVol(line.displayUnit ?? "") ? displayedLineQuantity(line, scale, "ml") : undefined;
-    const eff = effectiveDisplayUnit(line.displayUnit, baseMl, units[index]);
-    return roundingRatio(displayedLineQuantity(line, scale, eff));
+    // Avrund den SAMME mengden (i den SAMME effektive enheten) som ingredienslista viser, så de
+    // avrundede bidragene matcher det man faktisk måler opp (Codex P2, nå generalisert til alle enheter).
+    const option = selectedLineOption(buildLineUnitCycle(line, scale), units[index]);
+    return roundingRatio(option?.quantity);
   });
 
   // Per-porsjon-verdi for et nærings-/miljøtall, summert fra per-linje-bidragene med avrunding.
@@ -537,32 +519,30 @@ export function RecipeDetail({
                         </div>
                       );
                     }
-                    const baseQty = line.displayQuantity;
-                    const baseUnit = line.displayUnit;
-                    const selUnit = units[index] ?? baseUnit;
-                    // 60 ml-regelen (visjon-problem 5 / ADR 0119): ts/ss tilbys bare for SMÅ volum
-                    // (< 60 ml ved gjeldende skala); store volum holder seg til ml.
-                    const baseMl = isVol(baseUnit) ? displayedLineQuantity(line, scale, "ml") : undefined;
-                    const canCycle = canCycleSmallVolume(baseMl);
-                    // Effektiv enhet: lite volum → valgt/grunnenhet; stort volum (også skje-linjer skalert
-                    // ≥ 60 ml) → ml, så 60 ml-regelen ikke omgås (Codex P2). Samme enhet som lineRatios.
-                    const unit = effectiveDisplayUnit(baseUnit, baseMl, selUnit) ?? baseUnit;
-                    // Telt delenhet (ADR 0099): vis «fedd»/«skive»/«båt» i stedet for «stk».
-                    const unitLabel = baseUnit === "stk" && line.countedUnit ? line.countedUnit : unit;
-                    // Samme hjelper som avrundingsforholdet bruker, så vist mengde og kortene er i synk.
-                    const qty = displayedLineQuantity(line, scale, unit) ?? baseQty * scale;
-                    // Komplementært mål (Fase 6): vis linjen som BÅDE masse og volum – «~X g» for et
-                    // volum/telt-stykke, «~X ml» for en masse-linje (krever tetthet). Telte delenheter
-                    // uten eksplisitt masse gir intet hint (ADR 0099). Se recipeLineComplementaryAside.
-                    const asideMeasure = recipeLineComplementaryAside(line, scale);
+                    // Vekslesekvens (Fase 6 / ADR 0119): alle gyldige visningsenheter for linjen ved
+                    // gjeldende skala (g↔ml↔ts↔ss↔stk ut fra tetthet/standardvekt), med 60 ml-regelen
+                    // og delenhet-semantikken (ADR 0099) innebygd i domenet.
+                    const options = buildLineUnitCycle(line, scale);
+                    const current =
+                      selectedLineOption(options, units[index]) ??
+                      ({ unit: line.displayUnit, label: line.displayUnit, quantity: line.displayQuantity * scale, derived: false } as const);
+                    const canCycle = options.length > 1;
+                    // Avrundet, tetthets-/standardvekt-utledede mål er anslag ⇒ «~»-prefiks.
+                    const qtyText = `${current.derived ? "~" : ""}${fmtQty(current.quantity)}`;
+                    // Komplementært mål (Fase 6): vis linjen som BÅDE masse og volum, relativt til enheten
+                    // som vises nå – «~X g» for et volum/telt-stykke, «~X ml» for en masse-linje (krever
+                    // tetthet). Flipper når brukeren veksler enhet. Se lineComplementaryAside.
+                    const asideMeasure = lineComplementaryAside(options, current.unit);
                     const aside =
                       asideMeasure != null ? `~${fmtQty(asideMeasure.value)} ${asideMeasure.unit}` : null;
                     return (
                       <div className="em-ingline" key={index}>
-                        <span className="em-ingline__q em-mono">{fmtQty(qty)}</span>
+                        <span className="em-ingline__q em-mono">{qtyText}</span>
                         <button
                           type="button"
-                          onClick={() => canCycle && setUnits({ ...units, [index]: cycleVol(unit) })}
+                          onClick={() =>
+                            canCycle && setUnits({ ...units, [index]: nextLineUnit(options, current.unit) })
+                          }
                           className="em-ingline__unit em-mono"
                           style={{
                             cursor: canCycle ? "pointer" : "default",
@@ -570,9 +550,10 @@ export function RecipeDetail({
                             borderColor: canCycle ? "var(--em-data)" : "var(--em-line-strong)",
                             background: "none",
                           }}
-                          title={canCycle ? "Bytt enhet (ml/ts/ss)" : ""}
+                          title={canCycle ? "Bytt enhet" : ""}
+                          aria-label={canCycle ? `Bytt enhet (nå ${current.label})` : undefined}
                         >
-                          {unitLabel}
+                          {current.label}
                           {canCycle ? <Icon name="swap" size={10} style={{ marginLeft: 3, verticalAlign: "-1px" }} /> : null}
                         </button>
                         <span className="em-ingline__n">
@@ -592,8 +573,8 @@ export function RecipeDetail({
               ))}
             </div>
             <p className="em-faint" style={{ fontSize: 11.5 }}>
-              Trykk på enheten (ts/ss/ml) for å bytte. «~»-tallet viser det motsatte målet (masse↔volum)
-              når ingrediensen har tetthet; volum regnes om uten ingrediensdata.
+              Trykk på enheten for å veksle mellom alle gyldige mål (g/ml/ts/ss/stk) for linjen. «~»-tall
+              er anslag utledet fra tetthet eller standardvekt; volum↔volum regnes om uten ingrediensdata.
             </p>
           </Section>
 
