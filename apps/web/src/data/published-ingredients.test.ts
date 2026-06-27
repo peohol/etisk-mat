@@ -4,6 +4,7 @@ import {
   canonicalIngredientOptions,
   publishedIngredientBySlug,
   publishedIngredients,
+  resolveCanonicalIngredientId,
 } from "./published-ingredients";
 import { aliasesFor } from "./ingredients";
 import { loadPublishedPipelineData } from "./published-recipes";
@@ -110,5 +111,34 @@ describe("canonicalIngredientOptions (choose_match-autocomplete)", () => {
     for (const id of recipeIngredientIds) {
       expect(optionIds.has(id)).toBe(true);
     }
+  });
+});
+
+describe("resolveCanonicalIngredientId (choose_match navn→id-validering)", () => {
+  const first = canonicalIngredientOptions[0]!;
+
+  it("returnerer en kjent id uendret", () => {
+    expect(resolveCanonicalIngredientId(first.id)).toBe(first.id);
+  });
+
+  it("mapper et entydig ingrediensnavn til id-en (case-insensitivt)", () => {
+    // Velg et navn som bare finnes på én id (entydig).
+    const nameCounts = new Map<string, number>();
+    for (const option of canonicalIngredientOptions) {
+      nameCounts.set(option.name.toLowerCase(), (nameCounts.get(option.name.toLowerCase()) ?? 0) + 1);
+    }
+    const unique = canonicalIngredientOptions.find((o) => nameCounts.get(o.name.toLowerCase()) === 1)!;
+    expect(resolveCanonicalIngredientId(unique.name)).toBe(unique.id);
+    expect(resolveCanonicalIngredientId(unique.name.toUpperCase())).toBe(unique.id);
+  });
+
+  it("tillater en bevisst id-innliming som web-korpuset ikke kjenner (ing-…)", () => {
+    expect(resolveCanonicalIngredientId("ing-helt-ukjent-utkast")).toBe("ing-helt-ukjent-utkast");
+  });
+
+  it("avviser et tastet navn/typo uten treff (ingen ukjent id lagres)", () => {
+    expect(resolveCanonicalIngredientId("Dette er ikke en ingrediens")).toBeUndefined();
+    expect(resolveCanonicalIngredientId("")).toBeUndefined();
+    expect(resolveCanonicalIngredientId("   ")).toBeUndefined();
   });
 });
