@@ -4,6 +4,7 @@ import { recipeScoresV1 } from "./recipeScoresV1";
 import { recipeHealthScoreV2 } from "./recipeHealthV2";
 import { estimateRecipePricePerServing } from "./recipePrice";
 import { estimateRecipeNutrientsPerServing } from "./recipeNutrients";
+import { estimateRecipeEnvironmentPerServing } from "./recipeEnvironment";
 
 /**
  * Integrasjonstest for slice 3 (ADR 0120): når `recipesById` oppgis, skal de fire skårerne flate ut
@@ -214,6 +215,26 @@ describe("estimateRecipePricePerServing – underoppskrift-wiring", () => {
     });
     // 100 g av pico (50 g tomat @30/kg + 50 g løk @20/kg) = 1,5 + 1,0 = 2,5 kr totalt / 2 porsjoner.
     expect(halfPrice.price?.nokPerServing).toBeCloseTo(2.5 / 2, 6);
+  });
+});
+
+describe("estimateRecipeEnvironmentPerServing – underoppskrift-wiring", () => {
+  it("gir samme kg CO2e per porsjon som inlinet når recipesById oppgis", () => {
+    const withSub = estimateRecipeEnvironmentPerServing({
+      recipe: parentWithSub,
+      ingredientsById,
+      evidenceByIngredientId,
+      recipesById,
+    });
+    const inlined = estimateRecipeEnvironmentPerServing({
+      recipe: parentInlined,
+      ingredientsById,
+      evidenceByIngredientId,
+    });
+    expect(withSub.environmentPerServing.kg_co2e?.amountPerServing).toBeCloseTo(
+      inlined.environmentPerServing.kg_co2e?.amountPerServing ?? -1,
+      6,
+    );
   });
 });
 

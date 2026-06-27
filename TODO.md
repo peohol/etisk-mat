@@ -87,8 +87,15 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           (`recipeScoresV1`/`recipeHealthV2`/`recipePrice`/`recipeNutrients`).
     - [x] **Slice 4:** DB-migrasjon `recipe_ingredients.sub_recipe_id` (nullable FK → `recipes`,
           ON DELETE SET NULL) + RPC-er + repository-mapping + `verify.sql`-sjekk.
-    - [ ] **Slice 5:** lenking i apply/pipeline (sett `subRecipeId` på foreldrelinjen når den
-          inkorporerte underoppskriften er publisert) + at app/worker-kallerne sender inn `recipesById`.
+    - [~] **Slice 5 – ta i bruk i kallerne + lenking:**
+      - [x] **5a – web-visningspath:** `recipe-data.ts` bygger `pipelineRecipesById` og sender `recipesById`
+            til skåre-/faktafunksjonene; ingrediens-/bevis-oppslagene utvides via `buildEffectiveRecipe` så
+            de dekker underoppskriftens råvarer. `estimateRecipeEnvironmentPerServing` wiret på samme
+            mønster som de fire i slice 3. No-op for oppskrifter uten `subRecipeId`.
+      - [ ] **5b – worker-pipeline-skåring:** `runScoreStep` (apps/worker) slår opp underoppskrifter og
+            sender `recipesById` ved beregning/persistering av kanoniske skårer.
+      - [ ] **5c – auto-lenking:** sett `subRecipeId` på foreldrelinjen når den inkorporerte
+            underoppskriften (ADR 0114) er publisert (apply/pipeline-laget).
     - [ ] **Slice 6:** visning av den utflatede sammensetningen i oppskriftsvisningen.
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler

@@ -1,5 +1,6 @@
 import type { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
 import { resolveRecipeMassLines, type MassResolutionReason } from "./mass";
+import { buildEffectiveRecipe } from "./subRecipeFlatten";
 
 /**
  * Faktabaserte per-porsjon-miljømengder for en oppskrift.
@@ -24,6 +25,12 @@ export interface RecipeEnvironmentInput {
   recipe: Recipe;
   ingredientsById: ReadonlyMap<string, Ingredient>;
   evidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
+  /**
+   * Valgfritt oppslag for underoppskrifter (ADR 0120). Når oppgitt, flates `subRecipeId`-linjer ut til
+   * underoppskriftens egne, masse-skalerte ingredienslinjer FØR miljømengdene summeres (prinsipp 8).
+   * Uten oppslaget (eller uten subRecipeId-linjer) er oppførselen identisk som før.
+   */
+  recipesById?: ReadonlyMap<string, Recipe>;
 }
 
 export interface EnvironmentAmountPerServing {
@@ -80,7 +87,13 @@ export function findEnvironmentPerGram(
 export function estimateRecipeEnvironmentPerServing(
   input: RecipeEnvironmentInput,
 ): RecipeEnvironmentPerServing {
-  const { recipe, ingredientsById, evidenceByIngredientId } = input;
+  const { ingredientsById, evidenceByIngredientId } = input;
+  // Underoppskrift-utflating (ADR 0120): flat ut subRecipeId-linjer FØR miljømengdene summeres.
+  const flattened = input.recipesById
+    ? buildEffectiveRecipe(input.recipe, { recipesById: input.recipesById, ingredientsById })
+    : null;
+  const recipe = flattened?.effectiveRecipe ?? input.recipe;
+  const subRecipeCaveats = flattened?.caveats ?? [];
   const servings = recipe.servings;
 
   const { resolvedMassLines, unresolvedMassLines, totalLines, resolvedLines, totalResolvedMassGrams } =
@@ -119,6 +132,7 @@ export function estimateRecipeEnvironmentPerServing(
 
   const caveats: string[] = [
     "Faktabaserte per-porsjon-miljømengder (ikke en normalisert miljøskår). Foreløpig, ikke validert.",
+    ...subRecipeCaveats,
   ];
   for (const u of unresolvedMassLines) {
     const why = u.reason === "missing_ingredient" ? "mangler ingrediensdata" : "mangler tetthet (ml→g)";

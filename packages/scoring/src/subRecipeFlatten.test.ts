@@ -120,6 +120,26 @@ describe("buildEffectiveRecipe – grunnleggende utflating", () => {
     expect(byId.get("ing-løk")).toBeCloseTo(50, 6);
     expect(expansions[0]?.scaleFactor).toBeCloseTo(0.5, 6);
   });
+
+  it("rapporterer lineOrigins som mapper hver flat linje til foreldrelinjens indeks", () => {
+    const parent = recipe("recipe-guac", [
+      gramLine("ing-avokado", 300),
+      gramLine("ing-pico", 200, { subRecipeId: "recipe-pico" }),
+    ]);
+    const { effectiveRecipe, lineOrigins } = buildEffectiveRecipe(parent, {
+      recipesById: new Map([["recipe-pico", pico]]),
+      ingredientsById,
+    });
+    // Effektiv: [avokado(0), tomat(1), løk(1)] – avokado fra linje 0, begge pico-råvarene fra linje 1.
+    expect(lineOrigins).toHaveLength(effectiveRecipe.ingredients.length);
+    expect(lineOrigins).toEqual([0, 1, 1]);
+  });
+
+  it("gir identitets-lineOrigins for en oppskrift uten underoppskrift", () => {
+    const r = recipe("recipe-vanlig", [gramLine("ing-tomat", 100), gramLine("ing-løk", 50)]);
+    const { lineOrigins } = buildEffectiveRecipe(r, { recipesById: new Map(), ingredientsById });
+    expect(lineOrigins).toEqual([0, 1]);
+  });
 });
 
 describe("buildEffectiveRecipe – bevart dekningshull (Codex P2 fra ADR 0120)", () => {

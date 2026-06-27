@@ -1,4 +1,4 @@
-import type { Allergen, DisplayUnit, EvidenceItem, Ingredient, IngredientCategory, Recipe, Score, SourceType } from "@etisk-mat/domain";
+import type { Allergen, DisplayUnit, EvidenceItem, Ingredient, IngredientCategory, Recipe, RecipeIngredient, Score, SourceType } from "@etisk-mat/domain";
 import {
   ENERGY_UNITS,
   ENVIRONMENT_UNITS,
@@ -12,6 +12,7 @@ import {
   findPricePerGram,
   recipeScoresV1,
   resolveIngredientMassGrams,
+  buildEffectiveRecipe,
 } from "@etisk-mat/scoring";
 import type {
   EnergyUnit,
@@ -261,45 +262,88 @@ export interface IngredientContribution {
  * Bygger per-linje-bidrag aligned til `recipe.ingredients`-rekkefølgen, via de samme bevis-oppslagene
  * som de aggregerte estimatene (ingen divergens). Uløste linjer (uten masse/bevis) får tomme bidrag.
  */
+function contributionForLine(
+  line: RecipeIngredient,
+  ingredientsById: ReadonlyMap<string, Ingredient>,
+  evidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>,
+): IngredientContribution {
+  const ingredient = ingredientsById.get(line.ingredientId);
+  const evidence = evidenceByIngredientId.get(line.ingredientId) ?? [];
+  const contribution: IngredientContribution = {
+    ingredientId: line.ingredientId,
+    name: ingredient?.canonicalName ?? line.ingredientId,
+    nutrients: {},
+    environment: {},
+  };
+  if (!ingredient) return contribution;
+  const mass = resolveIngredientMassGrams(line, ingredient);
+  if (!mass.ok || mass.grams === undefined) return contribution;
+  const grams = mass.grams;
+  contribution.grams = grams;
+  for (const unit of [...ENERGY_UNITS, ...NUTRIENT_UNITS, ...MICRONUTRIENT_UNITS]) {
+    const value = findNutrientValue(evidence, line.ingredientId, unit);
+    if (value !== undefined) contribution.nutrients[unit] = (grams / 100) * value;
+  }
+  for (const unit of ENVIRONMENT_UNITS) {
+    const perGram = findEnvironmentPerGram(evidence, line.ingredientId, unit);
+    if (perGram !== undefined) contribution.environment[unit] = grams * perGram;
+  }
+  const perGramPrice = findPricePerGram(evidence, line.ingredientId);
+  if (perGramPrice !== undefined) {
+    const central = grams * perGramPrice;
+    const sel = kassalappSelectionByIngredientId.get(line.ingredientId);
+    const lowRatio = sel?.nokPerKgLow != null && sel.nokPerKg > 0 ? sel.nokPerKgLow / sel.nokPerKg : 1;
+    const highRatio = sel?.nokPerKgHigh != null && sel.nokPerKg > 0 ? sel.nokPerKgHigh / sel.nokPerKg : 1;
+    contribution.priceCentralNok = central;
+    contribution.priceLowNok = central * lowRatio;
+    contribution.priceHighNok = central * highRatio;
+  }
+  return contribution;
+}
+
+/**
+ * Bygger per-linje-bidrag aligned til den OPPRINNELIGE `recipe.ingredients`-rekkefølgen (ADR 0120).
+ * Underoppskrift-linjer (`subRecipeId`) får ikke et tomt bidrag: i stedet aggregeres bidragene fra
+ * underoppskriftens utflatede råvarer (massevektet, fra `effectiveRecipe`) inn i foreldrelinjens
+ * bidrag, via `lineOrigins`. Slik beholder visningens per-porsjon-summer (som summerer bidragene
+ * indeks-justert mot `lineRatios`) underoppskriftens nærings-/miljø-/prisbidrag i stedet for å droppe
+ * det (Codex P2). Uten underoppskrift-linjer er resultatet identisk med per-linje-bidragene som før.
+ */
 function buildIngredientContributions(
   recipe: Recipe,
+  effectiveRecipe: Recipe,
+  lineOrigins: readonly number[],
   ingredientsById: ReadonlyMap<string, Ingredient>,
   evidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>,
 ): IngredientContribution[] {
-  return recipe.ingredients.map((line) => {
+  const aligned: IngredientContribution[] = recipe.ingredients.map((line) => {
     const ingredient = ingredientsById.get(line.ingredientId);
-    const evidence = evidenceByIngredientId.get(line.ingredientId) ?? [];
-    const contribution: IngredientContribution = {
+    return {
       ingredientId: line.ingredientId,
       name: ingredient?.canonicalName ?? line.ingredientId,
       nutrients: {},
       environment: {},
     };
-    if (!ingredient) return contribution;
-    const mass = resolveIngredientMassGrams(line, ingredient);
-    if (!mass.ok || mass.grams === undefined) return contribution;
-    const grams = mass.grams;
-    contribution.grams = grams;
-    for (const unit of [...ENERGY_UNITS, ...NUTRIENT_UNITS, ...MICRONUTRIENT_UNITS]) {
-      const value = findNutrientValue(evidence, line.ingredientId, unit);
-      if (value !== undefined) contribution.nutrients[unit] = (grams / 100) * value;
-    }
-    for (const unit of ENVIRONMENT_UNITS) {
-      const perGram = findEnvironmentPerGram(evidence, line.ingredientId, unit);
-      if (perGram !== undefined) contribution.environment[unit] = grams * perGram;
-    }
-    const perGramPrice = findPricePerGram(evidence, line.ingredientId);
-    if (perGramPrice !== undefined) {
-      const central = grams * perGramPrice;
-      const sel = kassalappSelectionByIngredientId.get(line.ingredientId);
-      const lowRatio = sel?.nokPerKgLow != null && sel.nokPerKg > 0 ? sel.nokPerKgLow / sel.nokPerKg : 1;
-      const highRatio = sel?.nokPerKgHigh != null && sel.nokPerKg > 0 ? sel.nokPerKgHigh / sel.nokPerKg : 1;
-      contribution.priceCentralNok = central;
-      contribution.priceLowNok = central * lowRatio;
-      contribution.priceHighNok = central * highRatio;
-    }
-    return contribution;
   });
+  effectiveRecipe.ingredients.forEach((effLine, k) => {
+    const originIndex = lineOrigins[k] ?? k;
+    const target = aligned[originIndex];
+    if (!target) return;
+    const c = contributionForLine(effLine, ingredientsById, evidenceByIngredientId);
+    if (c.grams !== undefined) target.grams = (target.grams ?? 0) + c.grams;
+    for (const [unit, value] of Object.entries(c.nutrients)) {
+      const u = unit as NutrientUnit | EnergyUnit | MicronutrientUnit;
+      if (value !== undefined) target.nutrients[u] = (target.nutrients[u] ?? 0) + value;
+    }
+    for (const [unit, value] of Object.entries(c.environment)) {
+      const u = unit as EnvironmentUnit;
+      if (value !== undefined) target.environment[u] = (target.environment[u] ?? 0) + value;
+    }
+    if (c.priceCentralNok !== undefined) target.priceCentralNok = (target.priceCentralNok ?? 0) + c.priceCentralNok;
+    if (c.priceLowNok !== undefined) target.priceLowNok = (target.priceLowNok ?? 0) + c.priceLowNok;
+    if (c.priceHighNok !== undefined) target.priceHighNok = (target.priceHighNok ?? 0) + c.priceHighNok;
+  });
+  return aligned;
 }
 
 /* Felles, serialiserbar visningsmodell for oppskrifter. Bygges server-side fra de
@@ -474,6 +518,16 @@ for (const draft of loadPublishedPipelineData().ingredientDrafts) {
 }
 
 /**
+ * Alle pipeline-oppskrifter per id (ADR 0120). Brukes som `recipesById`-oppslag når en oppskriftslinje
+ * refererer en UNDEROPPSKRIFT (`subRecipeId`): skåringen flater da ut underoppskriftens egne råvarer inn
+ * i foreldreretten (massevektet, prinsipp 8) i stedet for å behandle den som én svart boks. Oppskrifter
+ * uten underoppskrift-linjer er upåvirket (utflatingen er en no-op).
+ */
+const pipelineRecipesById = new Map<string, Recipe>(
+  loadPublishedPipelineData().recipes.map((recipe) => [recipe.id, recipe]),
+);
+
+/**
  * Admin-innlagte bevis (enter_data, ADR 0113) per ingrediens-id, fra det bundlede pipeline-datasettet.
  * Union-es inn i bevis-oppslaget i `pipelineRecipeView` slik at et manuelt fylt datahull faktisk teller
  * i web-skåringen (ellers ville miljø/pris/velferd/næring vises som om hullet fortsatt var der). Codex P1.
@@ -554,7 +608,14 @@ function toSourceLike(source: {
  * helse- (Matvaretabellen) og miljøbevis (Poore & Nemecek m.fl.), nøyaktig som pipelinen gjorde det.
  */
 function pipelineRecipeView(recipe: Recipe): RecipeView {
-  const distinctIds = [...new Set(recipe.ingredients.map((line) => line.ingredientId))];
+  // Underoppskrift-utflating (ADR 0120): flat ut først, så ingrediens-/bevis-oppslagene dekker BÅDE
+  // foreldrerettens egne linjer OG underoppskriftens råvarer. Uten dette ville en utflatet
+  // underoppskrift-ingrediens mangle bevis i web-skåringen. Vanlige oppskrifter er upåvirket (no-op).
+  const { effectiveRecipe, lineOrigins } = buildEffectiveRecipe(recipe, {
+    recipesById: pipelineRecipesById,
+    ingredientsById: mvtIngredientById,
+  });
+  const distinctIds = [...new Set(effectiveRecipe.ingredients.map((line) => line.ingredientId))];
   const ingredientsById = new Map<string, Ingredient>();
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
   for (const id of distinctIds) {
@@ -572,11 +633,21 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       ...(adminEvidenceByIngredientId.get(id) ?? []),
     ]);
   }
-  const recipeResult = recipeScoresV1({ recipe, ingredientsById, evidenceByIngredientId });
+  const recipeResult = recipeScoresV1({
+    recipe,
+    ingredientsById,
+    evidenceByIngredientId,
+    recipesById: pipelineRecipesById,
+  });
   // Naturlig energi (kcal) per porsjon fra Matvaretabellen-bevisene. Kun når den er fullt dekket –
   // all masse løst OG kcal-bevis for alle linjer – så den trygt kan brukes til kcal-skalering av
   // ingredienslisten. Ufullstendig grunnlag ville gitt en delsum som ville overdrevet skaleringen.
-  const nutrients = estimateRecipeNutrientsPerServing({ recipe, ingredientsById, evidenceByIngredientId });
+  const nutrients = estimateRecipeNutrientsPerServing({
+    recipe,
+    ingredientsById,
+    evidenceByIngredientId,
+    recipesById: pipelineRecipesById,
+  });
   const energyKcal = nutrients.energyPerServing.kcal;
   const energyPerServingKcal =
     energyKcal !== undefined && energyKcal.complete && nutrients.unresolvedMassLines.length === 0
@@ -595,12 +666,22 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
         allowedForDimensions: ["nutrition"],
       }
     : null;
-  const environment = estimateRecipeEnvironmentPerServing({ recipe, ingredientsById, evidenceByIngredientId });
+  const environment = estimateRecipeEnvironmentPerServing({
+    recipe,
+    ingredientsById,
+    evidenceByIngredientId,
+    recipesById: pipelineRecipesById,
+  });
   const environmentResult = buildEnvironmentRows(environment);
   const environmentRows = environmentResult?.rows ?? null;
   // Faktabasert kr/porsjon-estimat fra Kassalapp-prisbevis (ikke en skår; ADR 0078/0079). Vises bare
   // når minst én masse-løst linje hadde prisbevis – ellers ingen pris (ikke en oppdiktet 0).
-  const priceResult = estimateRecipePricePerServing({ recipe, ingredientsById, evidenceByIngredientId });
+  const priceResult = estimateRecipePricePerServing({
+    recipe,
+    ingredientsById,
+    evidenceByIngredientId,
+    recipesById: pipelineRecipesById,
+  });
   const hasPrice = priceResult.price !== undefined;
   const pricePerServingNok = hasPrice
     ? Math.round((priceResult.price?.nokPerServing ?? 0) * 10) / 10
@@ -719,7 +800,13 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     environmentSources,
     energyLabel: null,
     energyPerServingKcal,
-    ingredientContributions: buildIngredientContributions(recipe, ingredientsById, evidenceByIngredientId),
+    ingredientContributions: buildIngredientContributions(
+      recipe,
+      effectiveRecipe,
+      lineOrigins,
+      ingredientsById,
+      evidenceByIngredientId,
+    ),
   };
 }
 
