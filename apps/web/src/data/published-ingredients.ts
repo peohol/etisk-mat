@@ -84,3 +84,38 @@ function buildCanonicalIngredientOptions(): CanonicalIngredientOption[] {
 
 /** Det kanoniske ingrediens-korpuset (id/navn) for `choose_match`-autocomplete. */
 export const canonicalIngredientOptions: CanonicalIngredientOption[] = buildCanonicalIngredientOptions();
+
+/** Kjente kanoniske id-er (for rask validering). */
+const canonicalIngredientIdSet = new Set(canonicalIngredientOptions.map((option) => option.id));
+
+/** ENTYDIG navn (lowercase) → id. Tvetydige navn (samme navn på flere id-er) utelates (kan ikke mappes trygt). */
+const canonicalIngredientIdByName = (() => {
+  const count = new Map<string, number>();
+  const idByName = new Map<string, string>();
+  for (const option of canonicalIngredientOptions) {
+    const key = option.name.toLowerCase();
+    count.set(key, (count.get(key) ?? 0) + 1);
+    idByName.set(key, option.id);
+  }
+  for (const [key, n] of count) if (n > 1) idByName.delete(key);
+  return idByName;
+})();
+
+/**
+ * Løser admins `choose_match`-input til en kanonisk ingrediens-id, eller `undefined` hvis det ikke kan
+ * løses trygt (ADR 0117/0118). Siden «Velg match»-feltet nå er navne-søk (`<datalist>`), kan nettleseren
+ * poste et tastet NAVN i stedet for id-en hvis admin ikke valgte et forslag – da ville linjen blitt
+ * re-nøklet til en ukjent id (Codex P2). Rekkefølge:
+ *  1. Kjent id → bruk som den er.
+ *  2. Entydig ingrediensnavn → map til id-en.
+ *  3. Bevisst id-innliming (`ing-…`) som web-korpuset ikke kjenner → tillat (apply-laget tåler ukjent id).
+ *  4. Ellers (tastet navn/typo uten treff) → `undefined` (avvises av server-handlingen).
+ */
+export function resolveCanonicalIngredientId(input: string): string | undefined {
+  const trimmed = input.trim();
+  if (trimmed.length === 0) return undefined;
+  if (canonicalIngredientIdSet.has(trimmed)) return trimmed;
+  const byName = canonicalIngredientIdByName.get(trimmed.toLowerCase());
+  if (byName !== undefined) return byName;
+  return /^ing-[a-z0-9-]+$/i.test(trimmed) ? trimmed : undefined;
+}

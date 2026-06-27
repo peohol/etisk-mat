@@ -12,6 +12,7 @@ import {
 } from "@etisk-mat/domain";
 import { buildRecipeReviewDecision, isCandidateAwaitingReview } from "@/data/recipe-review";
 import { buildReviewResolution } from "@/data/review-issue";
+import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
@@ -140,8 +141,11 @@ export async function resolveIssue(formData: FormData): Promise<void> {
     if (!borrowSourceId) finish(candidateId, "issue_error");
     freeText = borrowSourceId;
   } else if (action.data === "choose_match") {
-    // Usikker match: admin velger riktig kanonisk ingrediens (id). Apply-laget re-nøkler linjen.
-    const matchedIngredientId = String(formData.get("matchedIngredientId") ?? "").trim();
+    // Usikker match: admin velger riktig kanonisk ingrediens. «Velg match»-feltet er navne-søk
+    // (datalist), så nettleseren kan poste et tastet NAVN i stedet for id-en hvis admin ikke valgte et
+    // forslag – løs/valider mot korpuset så vi ikke re-nøkler linjen til en ukjent id (Codex P2).
+    const raw = String(formData.get("matchedIngredientId") ?? "").trim();
+    const matchedIngredientId = resolveCanonicalIngredientId(raw);
     if (!matchedIngredientId) finish(candidateId, "issue_error");
     structuredPayload = { matchedIngredientId };
   }
