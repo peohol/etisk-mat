@@ -5,9 +5,13 @@ import { notFound } from "next/navigation";
 import {
   pendingReviewIssues,
   reviewIssueGateLabel,
+  valueBasesForDimension,
+  valueUnitsForDimension,
   type ReviewIssue,
+  type ReviewIssueKind,
   type ReviewResolution,
   type ReviewResolutionAction,
+  type ScoreDimension,
 } from "@etisk-mat/domain";
 import { loadRecipeReviewDetail } from "@/data/recipe-review";
 import { availableResolutionActions, loadReviewIssuesForCandidate } from "@/data/review-issue";
@@ -111,6 +115,14 @@ const RESOLUTION_ACTION_OPTION_LABEL: Record<ReviewResolutionAction, string> = {
 };
 
 /** Skjema for å avgi en beslutning om ett åpent review-problem. */
+/** Skåringsdimensjonen et «mangler data»-issue gjelder (styrer enhets-/grunnlagsvalgene for enter_data). */
+const DIMENSION_BY_MISSING_KIND: Partial<Record<ReviewIssueKind, ScoreDimension>> = {
+  missing_environment: "environment",
+  missing_price: "price",
+  missing_welfare: "welfare",
+  missing_nutrition: "health",
+};
+
 function ReviewIssueForm({
   candidateId,
   issue,
@@ -126,6 +138,9 @@ function ReviewIssueForm({
   const actions = availableResolutionActions(issue.kind, canRequeue);
   const allowsSetQuantity = actions.includes("set_quantity");
   const allowsEditSteps = actions.includes("edit_steps");
+  const allowsEnterData = actions.includes("enter_data");
+  // Hvilken dimensjon hullet gjelder (avgjør hvilke enheter/grunnlag admin kan velge).
+  const enterDataDimension = DIMENSION_BY_MISSING_KIND[issue.kind];
   return (
     <form action={resolveIssue} className="rounded-lg border border-gray-200 p-4">
       <input type="hidden" name="candidateId" value={candidateId} />
@@ -204,6 +219,71 @@ function ReviewIssueForm({
           <p className="mt-1 text-xs text-gray-500">
             Hele fremgangsmåten skrives på nytt (ett steg per linje). Forberedelser/tilbereding og de
             strukturerte stegene re-genereres ved neste pipeline-kjøring.
+          </p>
+        </fieldset>
+      ) : null}
+
+      {allowsEnterData && enterDataDimension ? (
+        <fieldset className="mt-3 space-y-2 rounded border border-gray-200 p-3">
+          <legend className="px-1 text-xs text-gray-500">Kun for «Legg inn data»</legend>
+          <div>
+            <label className="block text-xs font-medium text-gray-700">
+              Kildeutdrag (rå tekst med tallet) <span className="text-red-600">*</span>
+            </label>
+            <textarea
+              name="freeText"
+              rows={2}
+              placeholder="Lim inn setningen fra kilden, f.eks. «Klimaavtrykk: 2,5 kg CO₂e per kg»"
+              className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="number"
+              name="value"
+              step="any"
+              placeholder="Tallverdi"
+              className="w-28 rounded border border-gray-300 px-2 py-1 text-sm"
+            />
+            <select
+              name="valueUnit"
+              defaultValue={valueUnitsForDimension(enterDataDimension)[0]}
+              className="rounded border border-gray-300 px-2 py-1 text-sm"
+            >
+              {valueUnitsForDimension(enterDataDimension).map((unit) => (
+                <option key={unit} value={unit}>
+                  {unit}
+                </option>
+              ))}
+            </select>
+            <select
+              name="valueBasis"
+              defaultValue={valueBasesForDimension(enterDataDimension)[0]}
+              className="rounded border border-gray-300 px-2 py-1 text-sm"
+            >
+              {valueBasesForDimension(enterDataDimension).map((basis) => (
+                <option key={basis} value={basis}>
+                  {basis}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="text"
+              name="sourceTitle"
+              placeholder="Kildetittel *"
+              className="min-w-[12rem] flex-1 rounded border border-gray-300 px-2 py-1 text-sm"
+            />
+            <input
+              type="url"
+              name="sourceUrl"
+              placeholder="Kilde-URL (valgfri, https://…)"
+              className="min-w-[12rem] flex-1 rounded border border-gray-300 px-2 py-1 text-sm"
+            />
+          </div>
+          <p className="text-xs text-gray-500">
+            Tallet kryssjekkes mot kildeutdraget; avviker de, lagres beviset med en tydelig advarsel.
           </p>
         </fieldset>
       ) : null}

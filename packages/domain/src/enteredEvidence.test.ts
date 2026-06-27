@@ -5,6 +5,8 @@ import {
   buildEnteredEvidence,
   crossCheckEnteredNumber,
   dimensionForValueUnit,
+  valueBasesForDimension,
+  valueUnitsForDimension,
 } from "./enteredEvidence";
 
 /** Enheter UTEN en skåringsdimensjon (forventet undefined / tom basis-liste). */
@@ -39,6 +41,32 @@ describe("dimensionForValueUnit", () => {
       } else {
         expect(dimension, unit).toBeDefined();
         expect(bases.length, unit).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe("valueUnitsForDimension / valueBasesForDimension (UI-valg)", () => {
+  it("gir enhetene og de skårbare grunnlagene per dimensjon", () => {
+    expect(valueUnitsForDimension("price")).toEqual(["nok"]);
+    expect(valueBasesForDimension("price")).toEqual(["per_kg", "per_100g"]);
+    expect(valueUnitsForDimension("health")).toContain("kcal");
+    expect(valueBasesForDimension("health")).toEqual(["per_100g"]);
+    expect(valueUnitsForDimension("welfare")).toContain("wq_slaughter");
+    expect(valueBasesForDimension("welfare")).toEqual(["absolute"]);
+    // Miljø blander per_kg/per_100g (LCA) og absolute (biodiversity_risk).
+    expect(valueBasesForDimension("environment").sort()).toEqual(["absolute", "per_100g", "per_kg"]);
+    expect(valueUnitsForDimension("ethics")).toEqual([]);
+  });
+
+  it("hver foreslåtte (enhet, grunnlag) er faktisk skårbar for minst én enhet i dimensjonen", () => {
+    for (const dimension of ["health", "environment", "welfare", "price"] as const) {
+      const validBases = new Set(valueBasesForDimension(dimension));
+      for (const unit of valueUnitsForDimension(dimension)) {
+        // Hver enhets tillatte grunnlag skal være en delmengde av dimensjonens foreslåtte grunnlag.
+        for (const basis of allowedBasesForValueUnit(unit)) {
+          expect(validBases.has(basis), `${unit}/${basis}`).toBe(true);
+        }
       }
     }
   });

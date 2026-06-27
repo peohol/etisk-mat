@@ -89,6 +89,25 @@ export async function resolveIssue(formData: FormData): Promise<void> {
       .filter((step) => step.length > 0);
     if (steps.length === 0) finish(candidateId, "issue_error");
     structuredPayload = { steps };
+  } else if (action.data === "enter_data") {
+    // Manglende data: admin legger inn et kildebelagt tall. `freeText` (kildeutdraget) kryssjekkes
+    // deterministisk mot `value` i apply-laget (ADR 0101/0113). Validering av (enhet, grunnlag) +
+    // http(s)-URL skjer også der; her samler vi bare feltene.
+    const value = Number(formData.get("value"));
+    const valueUnit = String(formData.get("valueUnit") ?? "").trim();
+    const valueBasis = String(formData.get("valueBasis") ?? "").trim();
+    const sourceTitle = String(formData.get("sourceTitle") ?? "").trim();
+    const sourceUrl = String(formData.get("sourceUrl") ?? "").trim();
+    if (!Number.isFinite(value) || !valueUnit || !valueBasis || !sourceTitle || !freeText.trim()) {
+      finish(candidateId, "issue_error");
+    }
+    structuredPayload = {
+      value,
+      valueUnit,
+      valueBasis,
+      sourceTitle,
+      ...(sourceUrl ? { sourceUrl } : {}),
+    };
   }
 
   const repo = getReviewResolutionRepository();
