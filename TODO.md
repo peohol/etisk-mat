@@ -51,7 +51,13 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         provenance tilbake til foreldreretten; tilbys i review-skjemaet. **Gjenstår (dypt):** selve
         innfletting-aggregeringen (foreldrerett ← underoppskriftens skår, prinsipp 8) + intak av
         `recipe_submissions` gjennom pipelinen.
-  - [ ] `borrow_data` (lån næring fra en lignende ingrediens for `borrowed_nutrition`).
+  - [x] `borrow_data` (ADR 0115): admin låner næring fra en lignende ingrediens for et
+        `missing_nutrition`/`borrowed_nutrition`-issue; lånte bevis bevarer kilde, men får lavere
+        confidence + «lånt»-merking. Inkluderer `missing_nutrition`-deteksjon (gjenstod fra Fase 2).
+        **Apply-handlingskatalogen er nå komplett.**
+  - [ ] **Gjenstår dypt (utenfor apply-handlingene):** underoppskrift-aggregering (foreldrerett ←
+        underoppskriftens skår, ADR 0114), intak av `recipe_submissions` gjennom pipelinen (ADR 0110),
+        og `choose_match` (krever at `uncertain_ingredient_match` detekteres).
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  buildBorrowedNutritionEvidence,
   buildRecipeSubmission,
   type NewRecipeSubmissionInput,
   type ReviewIssue,
@@ -161,6 +162,8 @@ export async function handleApplyReviewIssues(
   const now = options.now ?? (() => new Date());
   const createId = options.createId ?? (() => randomUUID());
   const submissionsPort = options.submissions ?? supabaseSubmissionsPort();
+  // Stores trengs til `borrow_data` (kilde-næringsoppslag) og requeue-re-inntak. Opprett én gang.
+  const stores = createFilePipelineStores(baseDir, { now: options.now, createId: options.createId });
   let appliedCount = 0;
   let skippedCount = 0;
   const requeueCandidates: string[] = [];
@@ -196,11 +199,13 @@ export async function handleApplyReviewIssues(
     const recipeUpdated = plan.recipe !== entry.recipe;
     const evidenceCount = plan.evidenceToWrite.length;
     const submissionCount = plan.subRecipeSubmissions.length;
+    const borrowCount = plan.borrowNutritionRequests.length;
     lines.push(
       `  - ${candidateId}: ${applied} anvendt, ${skipped.length} hoppet over` +
         `${recipeUpdated ? ", oppskrift oppdatert" : ""}` +
         `${evidenceCount > 0 ? `, ${evidenceCount} bevis lagt inn` : ""}` +
         `${submissionCount > 0 ? `, ${submissionCount} underoppskrift(er) i innboks` : ""}` +
+        `${borrowCount > 0 ? `, ${borrowCount} næringslån` : ""}` +
         `, ${remainingBlockers} blocker(e) gjenstår.`,
     );
     for (const outcome of skipped) {
@@ -222,6 +227,21 @@ export async function handleApplyReviewIssues(
         const submission = buildSubRecipeSubmission(input, createId(), now().toISOString());
         await submissionsPort.create(submission);
       }
+      // Næringslån (borrow_data): slå opp kilde-ingrediensens næring, bygg lånte (lavere-confidence)
+      // bevis for mål-ingrediensen, og persistér som admin-bevis. Kilde uten skårbar næring ⇒ advarsel.
+      for (const request of plan.borrowNutritionRequests) {
+        const sourceNutrition = await stores.evidence.nutritionFor(request.sourceIngredientId);
+        const borrowed = buildBorrowedNutritionEvidence(sourceNutrition, {
+          targetIngredientId: request.targetIngredientId,
+          sourceIngredientId: request.sourceIngredientId,
+          now: now().toISOString(),
+        });
+        if (borrowed.length > 0) await saveAdminEvidence(baseDir, borrowed);
+        else
+          lines.push(
+            `      ⚠ næringslån: «${request.sourceIngredientId}» har ingen skårbar næring å låne til «${request.targetIngredientId}».`,
+          );
+      }
       if (resolved.size > 0 || dismissed.size > 0) {
         await saveReviewIssues(baseDir, candidateId, updatedIssues);
       }
@@ -242,7 +262,6 @@ export async function handleApplyReviewIssues(
       // needs_review → evidence_gathered (speiler oppdateringsagenten, ADR 0068), og slett utdaterte
       // KI-svar (forklaring/utstyr/skeptiker) så re-kjøringen krever friske svar mot det korrigerte
       // grunnlaget. Deretter kjøres skåring → forklaring → utstyr → review på nytt.
-      const stores = createFilePipelineStores(baseDir, { now: options.now, createId: options.createId });
       const reintaken: string[] = [];
       const notReintaken: string[] = [];
       for (const candidateId of requeueCandidates) {

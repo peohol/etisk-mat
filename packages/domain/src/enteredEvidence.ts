@@ -239,3 +239,41 @@ export function buildEnteredEvidence(
     notes,
   });
 }
+
+/**
+ * Bygger LÅNTE næringsbevis (`borrow_data`, ADR 0115): admin låner et lignende ingrediens' nærings-
+ * bevis til en ingrediens som mangler egen næring (`missing_nutrition`/`borrowed_nutrition`). Hvert
+ * skårbart kildebevis (dimensjon `health`, med tallverdi) re-nøkles til mål-ingrediensen med BEVART
+ * kilde (provenance), men LAVERE confidence (analog usikkerhet) og tydelig «lånt»-merking i `notes`.
+ * Deterministisk id ⇒ idempotent. Ren funksjon. Returnerer tom liste hvis kilden ikke har skårbar næring.
+ */
+export function buildBorrowedNutritionEvidence(
+  sourceEvidence: readonly EvidenceItem[],
+  params: { targetIngredientId: string; sourceIngredientId: string; now: string },
+): EvidenceItem[] {
+  const borrowed: EvidenceItem[] = [];
+  for (const ev of sourceEvidence) {
+    if (ev.subjectType !== "ingredient") continue;
+    if (ev.dimension !== "health") continue;
+    if (ev.value === undefined || ev.valueUnit === undefined || ev.valueBasis === undefined) continue;
+    // Analog/lånt: confidence senkes (maks 0,4, og aldri over 60 % av originalen).
+    const loweredConfidence = Math.min(ev.confidence * 0.6, 0.4);
+    borrowed.push(
+      EvidenceItem.parse({
+        id: `ev-borrow-${params.targetIngredientId}-from-${params.sourceIngredientId}-${ev.valueUnit}-${ev.valueBasis}`,
+        subjectType: "ingredient",
+        subjectId: params.targetIngredientId,
+        claim: `Lånt næring (${ev.valueUnit}, ${ev.valueBasis}) fra «${params.sourceIngredientId}»: ${ev.value}. Analog – lavere confidence.`,
+        dimension: "health",
+        value: ev.value,
+        valueUnit: ev.valueUnit,
+        valueBasis: ev.valueBasis,
+        source: ev.source,
+        confidence: loweredConfidence,
+        retrievedAt: params.now,
+        notes: `Lånt fra «${params.sourceIngredientId}» (analog næring, borrowed_nutrition) – lavere confidence.`,
+      }),
+    );
+  }
+  return borrowed;
+}

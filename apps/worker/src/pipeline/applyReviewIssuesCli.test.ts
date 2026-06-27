@@ -280,6 +280,38 @@ describe("handleApplyReviewIssues", () => {
     expect((await readIssueStatuses())["issue-composite-salt"]).toBe("resolved");
   });
 
+  it("borrow_data løser issuet og rapporterer advarsel når kilden mangler skårbar næring", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-test.json", IMPORTED_RECIPE);
+    const nutritionIssue = {
+      id: "issue-nutrition-salt",
+      kind: "missing_nutrition",
+      severity: "warning",
+      subjectType: "recipe_line",
+      candidateId: CANDIDATE_ID,
+      ingredientId: "ing-salt",
+      linePosition: 0,
+      explanation: "Mangler næring.",
+      status: "open",
+      detectedAt: TS,
+    };
+    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: [nutritionIssue] });
+
+    const result = await handleApplyReviewIssues(baseDir, {
+      now: () => new Date(NOW),
+      // «ing-ukjent» finnes ikke i Matvaretabellen-importen ⇒ ingen skårbar næring å låne.
+      resolutions: staticResolutionsPort([
+        resolution("issue-nutrition-salt", "borrow_data", { freeText: "ing-ukjent" }),
+      ]),
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("1 næringslån");
+    expect(result.message).toContain("ingen skårbar næring");
+    // Issuet er likevel løst (admins beslutning er tatt; lånet ga bare ingen data fra denne kilden).
+    expect((await readIssueStatuses())["issue-nutrition-salt"]).toBe("resolved");
+  });
+
   it("requeue i dry-run re-inntar IKKE, bare rapporterer", async () => {
     await seed();
     const [illDefined] = ISSUES;

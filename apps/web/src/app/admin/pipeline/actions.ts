@@ -74,7 +74,9 @@ export async function resolveIssue(formData: FormData): Promise<void> {
   const action = ReviewResolutionAction.safeParse(String(formData.get("action") ?? ""));
   if (!candidateId || !issueId || !action.success) finish(candidateId, "issue_error");
 
-  const freeText = String(formData.get("freeText") ?? "");
+  // `borrow_data` bruker et eget felt (`borrowSourceId`) for å unngå navnekollisjon med enter_data sin
+  // freeText (begge tilbys for missing_nutrition); det mappes til freeText (skjema-kravet) under.
+  let freeText = String(formData.get("freeText") ?? "");
   const notes = String(formData.get("notes") ?? "");
 
   let structuredPayload: Record<string, unknown> | undefined;
@@ -132,6 +134,11 @@ export async function resolveIssue(formData: FormData): Promise<void> {
     // Sammensatt ingrediens: admin limer inn underoppskriftens tekst i `freeText`; apply-laget legger
     // den i oppskrifts-innboksen. Ingen structuredPayload – kun (ikke-tom) freeText kreves.
     if (!freeText.trim()) finish(candidateId, "issue_error");
+  } else if (action.data === "borrow_data") {
+    // Lån næring: admin oppgir id-en til ingrediensen det lånes fra (eget felt → mappes til freeText).
+    const borrowSourceId = String(formData.get("borrowSourceId") ?? "").trim();
+    if (!borrowSourceId) finish(candidateId, "issue_error");
+    freeText = borrowSourceId;
   }
 
   const repo = getReviewResolutionRepository();

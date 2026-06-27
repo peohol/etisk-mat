@@ -12,6 +12,7 @@ import {
   detectEquipmentReviewIssues,
   detectMissingEnvironmentReviewIssues,
   detectMissingKcalScalingReviewIssues,
+  detectMissingNutritionReviewIssues,
   detectMissingPriceReviewIssues,
   detectMissingWelfareReviewIssues,
   detectPrepCookInconsistencyReviewIssues,
@@ -1295,6 +1296,7 @@ export async function runReviewStep(
   // Oppslagene skjer HER (pipeline-laget med stores); de rene detektorene tar bare fakta inn. KUN
   // relevante linjer flagges (animalsk for velferd; reell ingrediens + aktiv kilde for miljø/pris).
   const welfareLines: WelfareCoverageLine[] = [];
+  const nutritionLines: DataCoverageLine[] = [];
   const environmentLines: DataCoverageLine[] = [];
   const priceLines: DataCoverageLine[] = [];
   const compositeLines: CompositeIngredientLine[] = [];
@@ -1330,8 +1332,14 @@ export async function runReviewStep(
       : false;
     welfareLines.push({ ingredientId: line.ingredientId, linePosition, welfareRelevant, hasWelfareEvidence });
 
-    // Miljø/pris: relevant = reell (ikke-eksempel) ingrediens. «source-active»-gaten legges på etterpå.
+    // Næring/miljø/pris: relevant = reell (ikke-eksempel) ingrediens. «source-active»-gaten legges på etterpå.
     const realIngredient = ingredient !== undefined && !ingredient.isExampleData;
+    nutritionLines.push({
+      ingredientId: line.ingredientId,
+      linePosition,
+      relevant: realIngredient,
+      hasEvidence: nutrition.length > 0,
+    });
     environmentLines.push({
       ingredientId: line.ingredientId,
       linePosition,
@@ -1360,8 +1368,13 @@ export async function runReviewStep(
   // én linje har bevis). Da unngår vi å oversvømme køen når en datakilde ikke er koblet på i det hele
   // tatt – men flagger de reelle hullene når dekningen er delvis. Eksempeldata-retter hoppes helt over.
   const recipeIsExample = recipe.isExampleData;
+  const nutritionSourceActive = !recipeIsExample && nutritionLines.some((l) => l.hasEvidence);
   const environmentSourceActive = !recipeIsExample && environmentLines.some((l) => l.hasEvidence);
   const priceSourceActive = !recipeIsExample && priceLines.some((l) => l.hasEvidence);
+  const gatedNutritionLines = nutritionLines.map((l) => ({
+    ...l,
+    relevant: l.relevant && nutritionSourceActive,
+  }));
   const gatedEnvironmentLines = environmentLines.map((l) => ({
     ...l,
     relevant: l.relevant && environmentSourceActive,
@@ -1403,6 +1416,7 @@ export async function runReviewStep(
     ),
     ...detectPrepCookInconsistencyReviewIssues(candidate.id, recipe.structuredSteps, detectedAt),
     ...detectMissingWelfareReviewIssues(candidate.id, welfareLines, detectedAt),
+    ...detectMissingNutritionReviewIssues(candidate.id, gatedNutritionLines, detectedAt),
     ...detectMissingEnvironmentReviewIssues(candidate.id, gatedEnvironmentLines, detectedAt),
     ...detectMissingPriceReviewIssues(candidate.id, gatedPriceLines, detectedAt),
     ...detectCompositeIngredientReviewIssues(candidate.id, compositeLines, detectedAt),
