@@ -88,6 +88,38 @@ export function allowedBasesForValueUnit(unit: EvidenceValueUnit): EvidenceValue
   return [];
 }
 
+/**
+ * Enhetene admin kan velge for et `enter_data`-bevis i en gitt dimensjon (til UI-nedtrekket). `ethics`
+ * er avledet og har ingen direkte bevis ⇒ tom liste. Rekkefølgen følger enhetslistene over. Ren funksjon.
+ */
+export function valueUnitsForDimension(dimension: ScoreDimension): EvidenceValueUnit[] {
+  switch (dimension) {
+    case "health":
+      return [...HEALTH_VALUE_UNITS];
+    case "environment":
+      return [...ENVIRONMENT_VALUE_UNITS];
+    case "welfare":
+      return [...WELFARE_VALUE_UNITS];
+    case "price":
+      return ["nok"];
+    case "ethics":
+      return [];
+  }
+}
+
+/**
+ * Grunnlagene (`valueBasis`) som er skårbare for MINST én av dimensjonens enheter (til UI-nedtrekket).
+ * Apply-laget håndhever den eksakte (enhet, grunnlag)-kombinasjonen; dette begrenser bare valgene til de
+ * relevante. Ren funksjon.
+ */
+export function valueBasesForDimension(dimension: ScoreDimension): EvidenceValueBasis[] {
+  const bases = new Set<EvidenceValueBasis>();
+  for (const unit of valueUnitsForDimension(dimension)) {
+    for (const basis of allowedBasesForValueUnit(unit)) bases.add(basis);
+  }
+  return [...bases];
+}
+
 /** Tar to tall for å være «samme» (2 % relativ toleranse + bittelite float-gulv) – fanger grove avvik/typo. */
 function numbersClose(a: number, b: number): boolean {
   return Math.abs(a - b) <= Math.max(Math.abs(b) * 0.02, 1e-9);

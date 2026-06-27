@@ -42,8 +42,10 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
   - [x] `enter_data` – APPLY-MOTOR (ADR 0113): kildebelagt `EvidenceItem` bygges + valideres
         deterministisk, kryssjekkes mot kildeutdraget (ADR 0101, varsler ved avvik), og persisteres i et
         nytt skrivbart `admin-evidence`-lag som bevis-oppslagene union-er inn (fylt hull teller i skåring).
-  - [ ] `enter_data` – ADMIN-UI: skjema (tall/enhet/grunnlag/kilde + kildeutdrag) som tilbyr handlingen
-        i review-flaten for `missing_*`-issues.
+  - [x] `enter_data` – ADMIN-UI (ADR 0113): «Legg inn data»-skjema i `ReviewIssueForm` (kildeutdrag +
+        tall/enhet/grunnlag/kilde, enheter/grunnlag filtrert per dimensjon) tilbys for
+        `missing_environment`/`missing_price`/`missing_welfare`/`missing_nutrition`. Admin-bevis bakes inn
+        i web-bundlet (`sync:recipes`) og teller i web-skåringen.
   - [ ] `incorporate_subrecipe` (underoppskrift → ny kandidat gjennom pipelinen) og `borrow_data`.
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler

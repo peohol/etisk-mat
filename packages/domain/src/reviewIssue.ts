@@ -266,7 +266,8 @@ export type ReviewResolution = z.infer<typeof ReviewResolution>;
  *  - feilplassert steg: rett steg (primær), avvis, kjør på nytt;
  *  - ubrukt utstyr: rett steg (beskriv bruken) ELLER fjern utstyret, avvis, kjør på nytt;
  *  - ubrukt ingrediens: fjern linja, avvis, kjør på nytt;
- *  - alt annet (manglende data, usikker match m.fl.): kun avvis / kjør på nytt inntil deres egne
+ *  - manglende data (miljø/pris/velferd/næring): legg inn data (kildebelagt), avvis, kjør på nytt;
+ *  - alt annet (usikker match m.fl.): kun avvis / kjør på nytt inntil deres egne
  *    effektuerings-handlinger kobles på.
  * Første element er den naturlige PRIMÆRhandlingen (brukes som standardvalg i skjemaet). Ren funksjon.
  */
@@ -282,6 +283,11 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
       return ["edit_steps", "remove", "dismiss", "requeue"];
     case "unused_ingredient":
       return ["remove", "dismiss", "requeue"];
+    case "missing_environment":
+    case "missing_price":
+    case "missing_welfare":
+    case "missing_nutrition":
+      return ["enter_data", "dismiss", "requeue"];
     default:
       return ["dismiss", "requeue"];
   }

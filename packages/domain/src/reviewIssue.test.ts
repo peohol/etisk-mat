@@ -212,15 +212,21 @@ describe("resolutionActionsForIssueKind", () => {
     ]);
   });
 
+  it("tilbyr legg-inn-data (primær) for manglende miljø/pris/velferd/næring", () => {
+    for (const kind of ["missing_environment", "missing_price", "missing_welfare", "missing_nutrition"] as const) {
+      expect(resolutionActionsForIssueKind(kind)).toEqual(["enter_data", "dismiss", "requeue"]);
+    }
+  });
+
   it("faller tilbake til avvis/kjør-på-nytt for issues uten egen effektuering", () => {
-    for (const kind of ["uncertain_ingredient_match", "missing_nutrition", "missing_environment"] as const) {
+    for (const kind of ["uncertain_ingredient_match", "missing_micronutrients", "borrowed_nutrition"] as const) {
       expect(resolutionActionsForIssueKind(kind)).toEqual(["dismiss", "requeue"]);
     }
   });
 
   it("tilbyr aldri en handling apply-laget ikke effektuerer", () => {
-    const effectuated = new Set(["set_quantity", "remove", "edit_steps", "dismiss", "requeue"]);
-    for (const kind of ["optional_ingredient", "unused_equipment", "prep_cook_inconsistency", "composite_ingredient"] as const) {
+    const effectuated = new Set(["set_quantity", "remove", "edit_steps", "enter_data", "dismiss", "requeue"]);
+    for (const kind of ["optional_ingredient", "unused_equipment", "prep_cook_inconsistency", "missing_price", "missing_welfare"] as const) {
       for (const action of resolutionActionsForIssueKind(kind)) {
         expect(effectuated.has(action), `${kind} → ${action}`).toBe(true);
       }

@@ -3,7 +3,13 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { RecipeReviewDecisionType, ReviewResolutionAction } from "@etisk-mat/domain";
+import {
+  EvidenceValueBasis,
+  EvidenceValueUnit,
+  RecipeReviewDecisionType,
+  ReviewResolutionAction,
+  allowedBasesForValueUnit,
+} from "@etisk-mat/domain";
 import { buildRecipeReviewDecision, isCandidateAwaitingReview } from "@/data/recipe-review";
 import { buildReviewResolution } from "@/data/review-issue";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
@@ -89,6 +95,39 @@ export async function resolveIssue(formData: FormData): Promise<void> {
       .filter((step) => step.length > 0);
     if (steps.length === 0) finish(candidateId, "issue_error");
     structuredPayload = { steps };
+  } else if (action.data === "enter_data") {
+    // Manglende data: admin legger inn et kildebelagt tall. `freeText` (kildeutdraget) kryssjekkes
+    // deterministisk mot `value` i apply-laget (ADR 0101/0113).
+    // Tomt tall-felt avvises EKSPLISITT: `Number("")` blir 0 (og er finite), så uten denne sjekken
+    // ville et blankt felt lagret et 0-bevis og lukket issuet (Codex P2).
+    const valueRaw = String(formData.get("value") ?? "").trim();
+    const value = Number(valueRaw);
+    const unit = EvidenceValueUnit.safeParse(String(formData.get("valueUnit") ?? "").trim());
+    const basis = EvidenceValueBasis.safeParse(String(formData.get("valueBasis") ?? "").trim());
+    const sourceTitle = String(formData.get("sourceTitle") ?? "").trim();
+    const sourceUrl = String(formData.get("sourceUrl") ?? "").trim();
+    if (
+      !valueRaw ||
+      !Number.isFinite(value) ||
+      !unit.success ||
+      !basis.success ||
+      !sourceTitle ||
+      !freeText.trim()
+    ) {
+      finish(candidateId, "issue_error");
+    }
+    // (enhet, grunnlag) må være ett skåringslaget konsumerer – ellers ville resolusjonen lagres og
+    // issuet forlate køen, men apply-laget avvise paret (intet bevis skrevet). Valider her (Codex P2).
+    if (!allowedBasesForValueUnit(unit.data).includes(basis.data)) {
+      finish(candidateId, "issue_error");
+    }
+    structuredPayload = {
+      value,
+      valueUnit: unit.data,
+      valueBasis: basis.data,
+      sourceTitle,
+      ...(sourceUrl ? { sourceUrl } : {}),
+    };
   }
 
   const repo = getReviewResolutionRepository();
