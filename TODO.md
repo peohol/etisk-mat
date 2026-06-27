@@ -48,16 +48,21 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         i web-bundlet (`sync:recipes`) og teller i web-skåringen.
   - [x] `incorporate_subrecipe` (ADR 0114): admin oppgir underoppskriftens tekst for et
         `composite_ingredient`-issue → apply-laget legger den i Fase 1-innboksen (`RecipeSubmission`) med
-        provenance tilbake til foreldreretten; tilbys i review-skjemaet. **Gjenstår (dypt):** selve
-        innfletting-aggregeringen (foreldrerett ← underoppskriftens skår, prinsipp 8) + intak av
-        `recipe_submissions` gjennom pipelinen.
+        provenance tilbake til foreldreretten; tilbys i review-skjemaet. Innsendingen tas nå inn i
+        pipelinen via `intake-submissions` (ADR 0116). **Gjenstår (dypt):** selve innfletting-
+        aggregeringen (foreldrerett ← underoppskriftens skår, prinsipp 8).
   - [x] `borrow_data` (ADR 0115): admin låner næring fra en lignende ingrediens for et
         `missing_nutrition`/`borrowed_nutrition`-issue; lånte bevis bevarer kilde, men får lavere
         confidence + «lånt»-merking. Inkluderer `missing_nutrition`-deteksjon (gjenstod fra Fase 2).
         **Apply-handlingskatalogen er nå komplett.**
+  - [x] **Intak av `recipe_submissions` gjennom pipelinen (ADR 0116):** `pipeline intake-submissions`
+        broer admin-innboksen (`recipe_submissions`, status `inbox`) til fil-pipelinens innboks – skriver
+        et `INBOX_ITEM` per innsending (dedikert kilde `src-admin-manual-entry` + synket on-domain
+        sourceUrl, ingen policy-unntak) og flytter raden til `queued`. Idempotent (deterministisk filnavn
+        + prefilter-fingeravtrykk). Admin «Ny oppskrift» (Fase 1) når nå pipelinen ende-til-ende.
   - [ ] **Gjenstår dypt (utenfor apply-handlingene):** underoppskrift-aggregering (foreldrerett ←
-        underoppskriftens skår, ADR 0114), intak av `recipe_submissions` gjennom pipelinen (ADR 0110),
-        og `choose_match` (krever at `uncertain_ingredient_match` detekteres).
+        underoppskriftens skår, ADR 0114), og `choose_match` (krever at `uncertain_ingredient_match`
+        detekteres).
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.

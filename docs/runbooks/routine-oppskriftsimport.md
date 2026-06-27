@@ -54,6 +54,23 @@ under «Manuell kjøring», og kjør `pnpm pipeline run` på nytt for å fortset
 kjør `submit` direkte). (Når en modellklient/API-nøkkel kobles på, kan orkestratoren også kjøre
 KI-stegene selv – da går løypa helt til published/needs_review uten mellomstopp.)
 
+## Ta inn admin-innsendte oppskrifter (ADR 0116)
+
+Oppskrifter admin limer inn på admin-flaten lagres i Supabase-tabellen `recipe_submissions`
+(status `inbox`, ADR 0110). For å BRO dem (og underoppskrifter fra `incorporate_subrecipe`, ADR 0114)
+inn i fil-pipelinens innboks:
+
+```bash
+pnpm pipeline intake-submissions --dry-run   # vis hvilke innsendinger som ville tas inn
+pnpm pipeline intake-submissions             # skriv inbox/submission-<id>.json + flytt rad → queued
+pnpm pipeline run                            # kjør de nye innboks-elementene gjennom løypa
+```
+
+Intaket bruker den dedikerte kilden `src-admin-manual-entry` (manuell registrering, godkjent for
+`recipe`) og en synket on-domain kilde-URL, så den vanlige kildepolicy-gaten (ADR 0051) passerer uten
+unntak. Idempotent: kjør gjerne på nytt – allerede inntatte rader står som `queued` og hoppes over.
+Krever `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (samme som de andre apply-stegene).
+
 ## Manuell kjøring (fungerer også i en vanlig økt)
 
 ```bash
