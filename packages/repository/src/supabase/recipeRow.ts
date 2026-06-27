@@ -33,6 +33,8 @@ export interface RecipeIngredientRow {
   /** Seksjon i ingredienslisten («Tomatsaus»), ADR 0054. */
   section: string | null;
   optional: boolean;
+  /** Underoppskrift-referanse (ADR 0120): peker på en `recipes`-rad når linjen er en sammensatt rett. */
+  sub_recipe_id: string | null;
 }
 
 /** En oppskriftsrad sammen med dens (ordnede) linjer. */
@@ -61,6 +63,7 @@ export function toRecipeIngredientRow(ingredient: RecipeIngredient): RecipeIngre
     note: ingredient.note ?? null,
     section: ingredient.section ?? null,
     optional: ingredient.optional,
+    sub_recipe_id: ingredient.subRecipeId ?? null,
   };
 }
 
@@ -114,6 +117,7 @@ export function fromRecipeRow(
       note: line.note ?? undefined,
       section: line.section ?? undefined,
       optional: line.optional,
+      subRecipeId: line.sub_recipe_id ?? undefined,
     })),
     source,
     scores: [],

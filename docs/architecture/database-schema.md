@@ -325,6 +325,9 @@ create table recipe_ingredients (
   -- ADR 0054: seksjon i ingredienslisten («Tomatsaus», «Hvit saus»). NULL = utenfor seksjonene.
   section text,
   optional boolean not null default false,
+  -- ADR 0120: underoppskrift-referanse. NULL for vanlige linjer; ellers peker den på en `recipes`-rad
+  -- (linjen er en sammensatt rett brukt som «ingrediens»). ON DELETE SET NULL.
+  sub_recipe_id uuid references recipes(id) on delete set null,
   primary key (recipe_id, position),
   constraint recipe_ingredients_quantity_pairing check (
     ((canonical_quantity is null) = (canonical_unit is null))
