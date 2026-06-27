@@ -32,6 +32,7 @@ import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/Rec
 import { energyScaleFactor } from "@/lib/energy-scaling";
 import { formatNok, roundPriceDisplay } from "@/lib/format-price";
 import { fmtQty } from "@/lib/format-quantity";
+import { canCycleSmallVolume, effectiveDisplayUnit } from "@/lib/ingredient-units";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
 import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
@@ -241,9 +242,13 @@ export function RecipeDetail({
   // underliggende eksakte tallene. Per-porsjon-kortene beregnes derfor fra de avrundede mengdene, så
   // de reflekterer det man faktisk lager. Per linje: avrundingsforhold = avrundet(vist mengde)/vist
   // mengde (enhets-uavhengig). Følger både kcal-mål (energiskala) og valgt antall porsjoner.
-  const lineRatios = recipe.ingredients.map((line, index) =>
-    roundingRatio(displayedLineQuantity(line, scale, units[index])),
-  );
+  const lineRatios = recipe.ingredients.map((line, index) => {
+    // Bruk SAMME effektive enhet som ingredienslista viser (60 ml-regelen), så de avrundede bidragene
+    // matcher det man faktisk måler opp (Codex P2).
+    const baseMl = isVol(line.displayUnit ?? "") ? displayedLineQuantity(line, scale, "ml") : undefined;
+    const eff = effectiveDisplayUnit(line.displayUnit, baseMl, units[index]);
+    return roundingRatio(displayedLineQuantity(line, scale, eff));
+  });
 
   // Per-porsjon-verdi for et nærings-/miljøtall, summert fra per-linje-bidragene med avrunding.
   const perServingFromContributions = (
@@ -535,12 +540,17 @@ export function RecipeDetail({
                     const baseQty = line.displayQuantity;
                     const baseUnit = line.displayUnit;
                     const selUnit = units[index] ?? baseUnit;
-                    const unit = isVol(baseUnit) && isVol(selUnit) ? selUnit : baseUnit;
+                    // 60 ml-regelen (visjon-problem 5 / ADR 0119): ts/ss tilbys bare for SMÅ volum
+                    // (< 60 ml ved gjeldende skala); store volum holder seg til ml.
+                    const baseMl = isVol(baseUnit) ? displayedLineQuantity(line, scale, "ml") : undefined;
+                    const canCycle = canCycleSmallVolume(baseMl);
+                    // Effektiv enhet: lite volum → valgt/grunnenhet; stort volum (også skje-linjer skalert
+                    // ≥ 60 ml) → ml, så 60 ml-regelen ikke omgås (Codex P2). Samme enhet som lineRatios.
+                    const unit = effectiveDisplayUnit(baseUnit, baseMl, selUnit) ?? baseUnit;
                     // Telt delenhet (ADR 0099): vis «fedd»/«skive»/«båt» i stedet for «stk».
                     const unitLabel = baseUnit === "stk" && line.countedUnit ? line.countedUnit : unit;
                     // Samme hjelper som avrundingsforholdet bruker, så vist mengde og kortene er i synk.
                     const qty = displayedLineQuantity(line, scale, unit) ?? baseQty * scale;
-                    const canCycle = isVol(baseUnit);
                     // «~X g»-hint for telte enheter: linjens egen kanoniske masse når den finnes
                     // (samme gram skåringen bruker), ellers hel-vare-vekt KUN for hele stykker – aldri
                     // for en telt delenhet uten eksplisitt masse (ADR 0099). Se recipeLineMassHintGrams.
