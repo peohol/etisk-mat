@@ -74,8 +74,13 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         virker ende-til-ende. «Velg match»-feltet har nå autocomplete (`<datalist>`) over hele det
         kanoniske ingrediens-korpuset (Matvaretabellen + utkast) – admin søker på navn/id og velger,
         i stedet for å taste id-en (ikke-begrensende fallback til fri id beholdt).
-  - [ ] **Gjenstår dypt (utenfor apply-handlingene):** underoppskrift-aggregering (foreldrerett ←
-        underoppskriftens skår, ADR 0114).
+  - [~] **Gjenstår dypt (utenfor apply-handlingene):** underoppskrift-aggregering (foreldrerett ←
+        underoppskriftens underliggende råvarer, prinsipp 8). **Design klart (ADR 0120):** et
+        deterministisk flat-ut-lag i `@etisk-mat/scoring` (`buildEffectiveRecipe`) bytter en
+        `subRecipeId`-linje mot underoppskriftens egne ingredienslinjer, masse-skalert til mengden
+        foreldreretten bruker, slik at de fire skårerne kjører uendret over de FAKTISKE råvarene
+        (ikke underoppskriftens ferdige skår). Implementeres i påfølgende slices (domenefelt →
+        `buildEffectiveRecipe` → wiring i skårerne → DB-migrasjon → lenking i apply → visning).
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.

@@ -38,6 +38,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0106 – `rem`-baserte størrelser via design-tokens (tekst og avstand)](0106-rem-storrelser-og-design-tokens.md)
 - [0107 – AGRIBALYSE som sekundærkilde-fallback for miljøskår](0107-agribalyse-miljo-sekundaerkilde-fallback.md)
 - [0109 – Kalibrerings-provenans for helseskåren (terskel → kilde)](0109-health-calibration-provenance.md)
+- [0120 – Underoppskrift-aggregering (flat ut underoppskriften til foreldrerettens skår)](0120-subrecipe-aggregation.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).
