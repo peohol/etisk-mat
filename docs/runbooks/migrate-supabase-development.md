@@ -5,6 +5,10 @@
 > eget **dev/test** Supabase-prosjekt – fra **GitHub Actions i nettleseren** (manuell
 > `workflow_dispatch`) eller fra lokal terminal. Standard er dry-run; faktisk migrering krever eksplisitt
 > opt-in. Skal **aldri** brukes mot produksjon.
+>
+> **Skal en KI-agent kjøre migreringen autonomt (uten manuell handling)?** Se den agent-orienterte
+> runbooken [`migrate-supabase-agent.md`](migrate-supabase-agent.md) – samme workflow og secrets, men
+> trigget via GitHub MCP, med verifisering over HTTPS og feilsøkingstabell.
 
 ## Formål
 

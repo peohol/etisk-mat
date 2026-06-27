@@ -56,6 +56,13 @@ density, impact, public-data, recipe-crawler), `data/pipeline` (fil-basert impor
 
 CI (GitHub Actions) kjører lint, typecheck og test på pull requests.
 
+- **Supabase-migrering (autonomt):** Migrasjoner i `supabase/migrations/` kjøres mot DEV/test **uten
+  manuell handling fra repo-eier** ved å trigge GitHub Actions-workflowen `migrate-supabase-development.yml`
+  via GitHub MCP (`dry_run=false`, `allow_migrate=true`, `confirm_target=DEV`). Full agent-runbook med
+  trigging, oppfølging, verifisering (PostgREST over HTTPS) og feilsøking:
+  [`docs/runbooks/migrate-supabase-agent.md`](docs/runbooks/migrate-supabase-agent.md). Viktigst:
+  `SUPABASE_DB_URL`-secret-en MÅ være Session pooler-strengen (IPv4) – direct-host er IPv6-only og
+  uoppnåelig fra GitHub-runnere. Aldri produksjon; les secrets kun fra miljøet, aldri fra repoet.
 - **PR-er:** Opprett PR automatisk når en fases arbeid er committet og pushet – uten å spørre
   først (stående autorisering fra repo-eier). PR-tittel/-tekst på norsk bokmål. **Følg egne PR-er
   automatisk:** abonner på PR-aktiviteten når en PR er opprettet og hold deg på til den er merget
