@@ -575,6 +575,13 @@ export function createFilePipelineStores(
           ingredientNames: entry.sourceIngredientLines,
         }));
       },
+      getRecipeById: async (id): Promise<Recipe | undefined> => {
+        // Underoppskrift-oppslag (ADR 0120): importerte oppskrifter ligger som recipes/<id>.json.
+        const file = path.join(baseDir, "recipes", `${id}.json`);
+        if (!existsSync(file)) return undefined;
+        const raw = (await readJson(file)) as { recipe?: unknown };
+        return validateOrThrow(Recipe, raw.recipe, "Recipe");
+      },
     },
     massFacts: {
       // Masse-faktatall-belegg (tetthet/standardvekt + kilde) per ingrediens: én JSON-fil
