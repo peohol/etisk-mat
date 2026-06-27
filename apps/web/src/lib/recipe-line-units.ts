@@ -28,6 +28,8 @@ export interface CycleLine {
   countedUnit?: string;
   /** Linjens egen kanoniske masse i gram (oppgitt direkte, canonicalUnit «g»). */
   canonicalGrams?: number;
+  /** Linjens egen kanoniske VOLUM i ml (oppgitt direkte, canonicalUnit «ml»). */
+  canonicalMl?: number;
   /** Standardvekt per HEL vare (ingrediensnivå). */
   gramPerPiece?: number;
   /** Tetthet (g/ml) på ingrediensnivå – muliggjør masse↔volum-veksling. */
@@ -70,15 +72,17 @@ function nonStkCanonical(unit: Exclude<DisplayUnit, "stk">, scaledQuantity: numb
 }
 
 /**
- * Kanonisk masse (g) for en `stk`-linje, skalert med porsjonene. Bruker linjens EGEN masse
- * (`canonicalGrams`) når den finnes; standardvekt per HEL vare (`gramPerPiece`) gjelder KUN hele
- * stykker – aldri en telt delenhet (`countedUnit`) uten eksplisitt masse (ADR 0099). `null` ⇒ ingen
- * masse kjent ⇒ ingen veksling.
+ * Kanonisk mengde for en `stk`-linje, skalert med porsjonene. Følger SAMME prioritering som skåringen
+ * (`mass.ts`): linjens egen kanoniske mengde (gram ELLER volum, oppgitt direkte) går FORAN standardvekt
+ * per HEL vare (`gramPerPiece`) – ellers ville en stk-linje med kanonisk volum og en urelatert hel-
+ * vare-vekt vist/avrundet mot feil masse (Codex P2). `gramPerPiece` gjelder KUN hele stykker, aldri en
+ * telt delenhet (`countedUnit`) uten eksplisitt mengde (ADR 0099). `null` ⇒ ingen mengde kjent.
  */
-function stkCanonicalGrams(line: CycleLine, scale: number): number | null {
-  if (line.canonicalGrams != null) return line.canonicalGrams * scale;
+function stkCanonical(line: CycleLine, scale: number): CanonicalQuantity | null {
+  if (line.canonicalGrams != null) return { quantity: line.canonicalGrams * scale, unit: "g" };
+  if (line.canonicalMl != null) return { quantity: line.canonicalMl * scale, unit: "ml" };
   if (line.countedUnit == null && line.gramPerPiece != null && line.displayQuantity != null) {
-    return line.displayQuantity * scale * line.gramPerPiece;
+    return { quantity: line.displayQuantity * scale * line.gramPerPiece, unit: "g" };
   }
   return null;
 }
@@ -124,12 +128,9 @@ export function buildLineUnitCycle(line: CycleLine, scale: number): LineUnitOpti
       derived: false,
       kind: "count",
     };
-    const grams = stkCanonicalGrams(line, scale);
-    if (grams == null) return [authored];
-    const options = displayUnitOptions(
-      { quantity: grams, unit: "g" },
-      { densityGramPerMl: line.densityGramPerMl },
-    );
+    const canonical = stkCanonical(line, scale);
+    if (canonical == null) return [authored];
+    const options = displayUnitOptions(canonical, { densityGramPerMl: line.densityGramPerMl });
     return [authored, ...options.filter((option) => option.unit !== "stk").map(toOption)];
   }
 

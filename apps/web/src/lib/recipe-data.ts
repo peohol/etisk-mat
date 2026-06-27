@@ -329,6 +329,12 @@ export interface RecipeIngredientView {
    * («2 fedd» ≈ 6 g), der standardvekt per hel vare (`gramPerPiece`) ville vært feil (ADR 0099).
    */
   canonicalGrams?: number;
+  /**
+   * Linjens egen kanoniske VOLUM i ml, når den er oppgitt direkte (canonicalUnit «ml») – f.eks. en
+   * `stk`-linje som bærer kanonisk volum. Massen utledes da som ml × tetthet (samme som skåringen,
+   * `mass.ts`), så enhetsvekslingen ikke faller tilbake på hel-vare-vekten (`gramPerPiece`). Codex P2.
+   */
+  canonicalMl?: number;
   category: IngredientCategory;
   /** Eksplisitt allergen-fasit fra ingrediensen (når satt). Ellers utledes allergener fra navn/kategori. */
   allergens?: Allergen[];
@@ -669,6 +675,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       gramPerPiece: ingredient?.gramPerPiece,
       densityGramPerMl: ingredient?.densityGramPerMl,
       canonicalGrams: line.canonicalUnit === "g" ? line.canonicalQuantity : undefined,
+      canonicalMl: line.canonicalUnit === "ml" ? line.canonicalQuantity : undefined,
       category: ingredient?.category ?? "annet",
       allergens: ingredient?.allergens,
     };

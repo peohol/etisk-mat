@@ -82,6 +82,26 @@ describe("buildLineUnitCycle", () => {
     expect(opts[1]).toMatchObject({ unit: "g", quantity: 6 });
   });
 
+  it("stk med kanonisk VOLUM (ml) → masse via ml × tetthet, IKKE hel-vare-vekt (Codex P2)", () => {
+    // stk-linje med kanonisk volum 50 ml + tetthet 0,9 ⇒ masse 45 g (= skåringens mass.ts), selv om
+    // ingrediensen også har en urelatert hel-vare-vekt (gramPerPiece 200) som IKKE skal brukes.
+    const opts = buildLineUnitCycle(
+      { displayUnit: "stk", displayQuantity: 1, canonicalMl: 50, densityGramPerMl: 0.9, gramPerPiece: 200 },
+      1,
+    );
+    expect(opts.map((o) => o.unit)).toEqual(["stk", "ml", "ts", "ss", "g"]);
+    expect(opts.find((o) => o.unit === "g")?.quantity).toBeCloseTo(45, 6); // 50 × 0,9, ikke 200
+    expect(opts.find((o) => o.unit === "ml")?.quantity).toBe(50);
+    // Det komplementære hintet for et stk → samme masse (45 g), ikke hel-vare-vekten.
+    expect(lineComplementaryAside(opts, "stk")).toEqual({ value: 45, unit: "g" });
+  });
+
+  it("stk med kanonisk volum men uten tetthet → bare stk + ml (ingen feilaktig g fra gramPerPiece)", () => {
+    const opts = buildLineUnitCycle({ displayUnit: "stk", displayQuantity: 2, canonicalMl: 100, gramPerPiece: 200 }, 1);
+    expect(opts.map((o) => o.unit)).toEqual(["stk", "ml"]); // 100 ml ≥ 60 ⇒ ingen ts/ss; ingen tetthet ⇒ ingen g
+    expect(lineComplementaryAside(opts, "stk")).toBeNull();
+  });
+
   it("skalering: mengdene følger porsjonene", () => {
     const opts = buildLineUnitCycle({ displayUnit: "g", displayQuantity: 100, densityGramPerMl: 1 }, 2);
     expect(opts[0]?.quantity).toBe(200);
