@@ -382,6 +382,16 @@ export interface RecipeIngredientView {
   category: IngredientCategory;
   /** Eksplisitt allergen-fasit fra ingrediensen (når satt). Ellers utledes allergener fra navn/kategori. */
   allergens?: Allergen[];
+  /**
+   * Underoppskrift-sammensetning (ADR 0120): satt når linjen egentlig er en sammensatt rett
+   * (`subRecipeId`). Viser at retten «inneholder underoppskrift X» og hvilke råvarer den flater ut til
+   * (massevektet i skåringen). `components` er de masse-løste råvarene med gram ved oppskriftens base.
+   */
+  subRecipe?: {
+    recipeId: string;
+    title: string;
+    components: { ingredientId: string; name: string; grams: number }[];
+  };
 }
 
 /** Én linje i prisoppdelingen: ingrediensens bidrag til kr/porsjon (hovedtall + typisk spenn). */
@@ -740,8 +750,36 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     recipeResult.environment || environmentRows
       ? distinctEnvironmentSources(distinctIds.flatMap((id) => evidenceByIngredientId.get(id) ?? []))
       : [];
-  const ingredientViews: RecipeIngredientView[] = recipe.ingredients.map((line) => {
+  // Underoppskrift-sammensetning (ADR 0120, slice 6): de utflatede råvarene per foreldrelinje-indeks,
+  // for forklarbar «inneholder underoppskrift X»-visning. Bare masse-løste gram-linjer tas med
+  // (sentinel-/uløste linjer har ingen masse å vise).
+  const subRecipeComponentsByOrigin = new Map<
+    number,
+    { ingredientId: string; name: string; grams: number }[]
+  >();
+  effectiveRecipe.ingredients.forEach((effLine, k) => {
+    const origin = lineOrigins[k] ?? k;
+    if (recipe.ingredients[origin]?.subRecipeId === undefined) return;
+    if (effLine.canonicalUnit !== "g" || effLine.canonicalQuantity === undefined) return;
+    const list = subRecipeComponentsByOrigin.get(origin) ?? [];
+    list.push({
+      ingredientId: effLine.ingredientId,
+      name: ingredientsById.get(effLine.ingredientId)?.canonicalName ?? effLine.ingredientId,
+      grams: effLine.canonicalQuantity,
+    });
+    subRecipeComponentsByOrigin.set(origin, list);
+  });
+
+  const ingredientViews: RecipeIngredientView[] = recipe.ingredients.map((line, index) => {
     const ingredient = ingredientsById.get(line.ingredientId);
+    const subRecipe =
+      line.subRecipeId !== undefined
+        ? {
+            recipeId: line.subRecipeId,
+            title: pipelineRecipesById.get(line.subRecipeId)?.title ?? line.subRecipeId,
+            components: subRecipeComponentsByOrigin.get(index) ?? [],
+          }
+        : undefined;
     return {
       ingredientId: line.ingredientId,
       displayQuantity: line.displayQuantity,
@@ -759,6 +797,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       canonicalMl: line.canonicalUnit === "ml" ? line.canonicalQuantity : undefined,
       category: ingredient?.category ?? "annet",
       allergens: ingredient?.allergens,
+      ...(subRecipe !== undefined ? { subRecipe } : {}),
     };
   });
   // Diett-merker fra kategoriene – kun når ALLE ingrediensene er kjent (ellers usikkert).

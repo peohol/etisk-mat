@@ -180,6 +180,28 @@ function formatUpdatedAt(iso: string): string {
   return `${dd}.${mm}.${date.getUTCFullYear()}`;
 }
 
+/**
+ * Liten forklaring for en ingredienslinje som egentlig er en UNDEROPPSKRIFT (ADR 0120): viser at
+ * retten inneholder underoppskriften og hvilke råvarer den flater ut til (skåringen bygger på dem,
+ * massevektet – prinsipp 8). Rendres bare når `subRecipe` finnes (no-op for vanlige linjer).
+ */
+function SubRecipeNote({
+  subRecipe,
+}: {
+  subRecipe: NonNullable<RecipeView["ingredients"][number]["subRecipe"]>;
+}) {
+  const components =
+    subRecipe.components.length > 0
+      ? `: ${subRecipe.components.map((component) => lowerFirst(component.name)).join(", ")}`
+      : "";
+  return (
+    <span className="em-faint" style={{ fontSize: 11 }}>
+      {" "}
+      · underoppskrift «{lowerFirst(subRecipe.title)}»{components}
+    </span>
+  );
+}
+
 export function RecipeDetail({
   recipe,
   chips,
@@ -515,6 +537,7 @@ export function RecipeDetail({
                             )}
                             {line.note ? <span className="em-faint" style={{ fontSize: 12 }}> · {line.note}</span> : null}
                             {line.optional ? <span className="em-faint" style={{ fontSize: 11 }}> (valgfritt)</span> : null}
+                            {line.subRecipe ? <SubRecipeNote subRecipe={line.subRecipe} /> : null}
                           </span>
                         </div>
                       );
@@ -565,6 +588,7 @@ export function RecipeDetail({
                           {line.note ? <span className="em-faint" style={{ fontSize: 12 }}> · {line.note}</span> : null}
                           {line.optional ? <span className="em-faint" style={{ fontSize: 11 }}> (valgfritt)</span> : null}
                           {aside ? <span className="em-faint" style={{ fontSize: 11 }}> · {aside}</span> : null}
+                          {line.subRecipe ? <SubRecipeNote subRecipe={line.subRecipe} /> : null}
                         </span>
                       </div>
                     );

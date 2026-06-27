@@ -97,7 +97,14 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
             sender `recipesById` + utvidede ingrediens-/bevis-oppslag til `recipeScoresV1`.
       - [ ] **5c – auto-lenking:** sett `subRecipeId` på foreldrelinjen når den inkorporerte
             underoppskriften (ADR 0114) er publisert (apply/pipeline-laget).
-    - [ ] **Slice 6:** visning av den utflatede sammensetningen i oppskriftsvisningen.
+    - [x] **Slice 6:** oppskriftsvisningen viser nå «underoppskrift «X»: råvare, råvare …» under en
+          `subRecipeId`-linje (RecipeView-modellen bærer `subRecipe`-sammensetningen, bygd fra
+          `buildEffectiveRecipe`s `lineOrigins`). No-op for vanlige linjer.
+    - [ ] **Slice 5c (GJENSTÅR – krever repo-eier-beslutning):** auto-lenking – sett `subRecipeId` på
+          foreldrelinjen når den inkorporerte underoppskriften (ADR 0114) er publisert. Provenansen
+          finnes i dag kun som fri-tekst-`note` på `RecipeSubmission`; lenking krever strukturert
+          parent-provenans + et koblingssteg. Valg av flyt (admin-bekreftet vs. helautomatisk) bør tas
+          av repo-eier før implementering. Inntil da virker hele aggregeringen så snart en lenke finnes.
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.
