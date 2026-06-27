@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   INGREDIENT_CATEGORY_ORDER,
+  canonicalIngredientOptions,
   publishedIngredientBySlug,
   publishedIngredients,
 } from "./published-ingredients";
@@ -85,5 +86,29 @@ describe("ingrediens-katalogen speiler de publiserte oppskriftene", () => {
     // Ingrediens uten registrert synonym gir tom liste (ingen feil).
     const salt = publishedIngredients.find((ingredient) => ingredient.slug === "salt");
     expect(aliasesFor(salt!.id)).toEqual([]);
+  });
+});
+
+describe("canonicalIngredientOptions (choose_match-autocomplete)", () => {
+  it("dekker hele Matvaretabellen-korpuset med id/navn, sortert på navn", () => {
+    expect(canonicalIngredientOptions.length).toBeGreaterThan(0);
+    // Hver oppføring har en ikke-tom id og navn.
+    for (const option of canonicalIngredientOptions) {
+      expect(option.id.length).toBeGreaterThan(0);
+      expect(option.name.length).toBeGreaterThan(0);
+    }
+    // Sortert på navn (norsk).
+    const names = canonicalIngredientOptions.map((option) => option.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "nb")));
+    // Id-ene er unike (ingen duplikat mellom korpus og utkast).
+    const ids = canonicalIngredientOptions.map((option) => option.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("inneholder ingrediensene de publiserte oppskriftene faktisk bruker", () => {
+    const optionIds = new Set(canonicalIngredientOptions.map((option) => option.id));
+    for (const id of recipeIngredientIds) {
+      expect(optionIds.has(id)).toBe(true);
+    }
   });
 });

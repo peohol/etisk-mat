@@ -15,6 +15,7 @@ import {
 } from "@etisk-mat/domain";
 import { loadRecipeReviewDetail } from "@/data/recipe-review";
 import { availableResolutionActions, loadReviewIssuesForCandidate } from "@/data/review-issue";
+import { canonicalIngredientOptions, type CanonicalIngredientOption } from "@/data/published-ingredients";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { decideRecipe, resolveIssue, undoIssueResolution, undoRecipeDecision } from "../actions";
@@ -127,10 +128,13 @@ function ReviewIssueForm({
   candidateId,
   issue,
   canRequeue,
+  ingredientOptions,
 }: {
   candidateId: string;
   issue: ReviewIssue;
   canRequeue: boolean;
+  /** Kanonisk ingrediens-korpus (id/navn) for `choose_match`-autocomplete. */
+  ingredientOptions: CanonicalIngredientOption[];
 }) {
   // Tilby KUN handlingene apply-laget faktisk effektuerer for denne issue-typen OG kandidat-statusen, så
   // admin ikke velger noe som stille hoppes over. `requeue` utelates for ikke-needs_review-kandidater
@@ -312,13 +316,21 @@ function ReviewIssueForm({
           <input
             type="text"
             name="matchedIngredientId"
-            placeholder="Kanonisk ingrediens-id (f.eks. «ing-mvt-lok»)"
+            list={`canon-ingredients-${issue.id}`}
+            placeholder="Søk på navn eller id (f.eks. «Løk» / «ing-mvt-lok»)"
             className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
           />
+          <datalist id={`canon-ingredients-${issue.id}`}>
+            {ingredientOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name}
+              </option>
+            ))}
+          </datalist>
           <p className="mt-1 text-xs text-gray-500">
-            Linjen knyttes til den valgte kanoniske ingrediensen, og kandidaten re-skåres mot dens
-            næring/miljø/pris/velferd. (Nedtrekksmeny med foreslåtte kandidater kommer når deteksjonen av
-            usikre matcher kobles på.)
+            Begynn å skrive for å søke i ingrediens-korpuset (Matvaretabellen + utkast), eller lim inn en
+            id direkte. Linjen knyttes til den valgte kanoniske ingrediensen, og kandidaten re-skåres mot
+            dens næring/miljø/pris/velferd.
           </p>
         </fieldset>
       ) : null}
@@ -559,6 +571,7 @@ export default async function AdminRecipeReviewPage({
                   candidateId={candidateId}
                   issue={issue}
                   canRequeue={detail.candidate.status === "needs_review"}
+                  ingredientOptions={canonicalIngredientOptions}
                 />
               ))}
             </div>

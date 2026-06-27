@@ -57,3 +57,30 @@ export const publishedIngredients: Ingredient[] = buildPublishedIngredients();
 export function publishedIngredientBySlug(slug: string): Ingredient | undefined {
   return publishedIngredients.find((ingredient) => ingredient.slug === slug);
 }
+
+/** En kanonisk ingrediens som admin kan velge i `choose_match` (id + lesbart navn). */
+export interface CanonicalIngredientOption {
+  id: string;
+  name: string;
+}
+
+/**
+ * Hele det kanoniske ingrediens-korpuset (Matvaretabellen + publiserte pipeline-utkast) som id/navn-par,
+ * sortert på navn. Brukes som autocomplete-forslag (`<datalist>`) når admin retter en USIKKER match i
+ * review-flaten (ADR 0117/0118) – ikke-begrensende: admin kan fortsatt taste en hvilken som helst id.
+ */
+function buildCanonicalIngredientOptions(): CanonicalIngredientOption[] {
+  const byId = new Map<string, string>();
+  for (const ingredient of matvaretabellenImport.ingredients) {
+    byId.set(ingredient.id, ingredient.canonicalName);
+  }
+  for (const draft of loadPublishedPipelineData().ingredientDrafts) {
+    if (!byId.has(draft.id)) byId.set(draft.id, draft.canonicalName);
+  }
+  return [...byId.entries()]
+    .map(([id, name]) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name, "nb"));
+}
+
+/** Det kanoniske ingrediens-korpuset (id/navn) for `choose_match`-autocomplete. */
+export const canonicalIngredientOptions: CanonicalIngredientOption[] = buildCanonicalIngredientOptions();
