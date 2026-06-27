@@ -13,6 +13,24 @@ import type { ExecuteMigrations } from "./devMigrate";
 
 const { Pool } = pg;
 
+/**
+ * Fjerner `sslmode` (og en ev. `ssl`) fra connection-stringen. Nyere `pg`/`pg-connection-string`
+ * tolker `sslmode=require` som `verify-full`, som avviser Supabase-poolerens sertifikatkjede med
+ * «self-signed certificate in certificate chain» – og den parsede sslmode-en overstyrer `ssl`-opsjonen
+ * vi setter på Pool-en. Vi styrer derfor SSL eksplisitt under (via `ssl`-opsjonen) og lar ikke
+ * connection-stringen diktere verifiseringsnivået. Ugyldig URL returneres uendret (pg gir tydelig feil).
+ */
+export function stripSslModeFromConnectionString(connectionString: string): string {
+  try {
+    const url = new URL(connectionString);
+    url.searchParams.delete("sslmode");
+    url.searchParams.delete("ssl");
+    return url.toString();
+  } catch {
+    return connectionString;
+  }
+}
+
 export const executeMigrationsWithPg: ExecuteMigrations = async ({
   connectionString,
   dir,
@@ -21,10 +39,11 @@ export const executeMigrationsWithPg: ExecuteMigrations = async ({
 }) => {
   const appliedFiles: string[] = [];
   // Supabase krever SSL. Lokale/CI-databaser (localhost) gjør det ikke. rejectUnauthorized=false
-  // aksepterer Supabase sin managed sertifikatkjede (vanlig for pooler-tilkoblinger).
+  // aksepterer Supabase sin managed sertifikatkjede (vanlig for pooler-tilkoblinger). Vi fjerner
+  // `sslmode` fra stringen slik at vår `ssl`-opsjon faktisk gjelder (se stripSslModeFromConnectionString).
   const requiresSsl = !/localhost|127\.0\.0\.1|::1/.test(connectionString);
   const pool = new Pool({
-    connectionString,
+    connectionString: stripSslModeFromConnectionString(connectionString),
     max: 1,
     ssl: requiresSsl ? { rejectUnauthorized: false } : undefined,
   });
