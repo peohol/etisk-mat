@@ -87,6 +87,15 @@ export type {
   MassResolutionReason,
 } from "./mass";
 
+// Underoppskrift-utflating (ADR 0120): flat-ut-lag som lar foreldrerettens skår beregnes fra
+// underoppskriftens FAKTISKE råvarer (massevektet, prinsipp 8), ikke fra dens ferdige skår.
+export { buildEffectiveRecipe, MAX_SUBRECIPE_DEPTH } from "./subRecipeFlatten";
+export type {
+  EffectiveRecipeResult,
+  FlattenContext,
+  SubRecipeExpansion,
+} from "./subRecipeFlatten";
+
 // Godkjente oppskriftsskårer (forslag 05, ADR 0037): per 100 g, fra underliggende data.
 export { recipeScoresV1 } from "./recipeScoresV1";
 export type {
