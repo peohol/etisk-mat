@@ -79,8 +79,13 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.
-- [ ] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
+- [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
+  - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige
+        visningsenheter for en kanonisk mengde (g/ml) med ingrediensdata – masse↔volum ved tetthet, ts/ss
+        kun < 60 ml (`SMALL_VOLUME_ML_THRESHOLD`), stk↔g ved standardvekt; `primary`/`derived`-flagg. Ren
+        og testet. **Gjenstår:** UI-veksling + per-porsjon-skalering, delenhets-standardvekter, anslags-
+        merking når data mangler.
 - [ ] **Fase 7 – Substitusjoner:** `IngredientSubstitution`-modell + UI + cook-mode + globale
       brukerpreferanser.
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens

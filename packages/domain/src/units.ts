@@ -75,3 +75,91 @@ export function displayToCanonical(
     }
   }
 }
+
+/**
+ * Volumterskel (ml) for visningsenheter (visjon, Fase 6): UNDER denne vises også ts/ss; VED/OVER vises
+ * ml som hovedenhet (ts/ss er upraktisk for store volum). 60 ml = 4 ss.
+ */
+export const SMALL_VOLUME_ML_THRESHOLD = 60;
+
+/** Ingrediensdata som muliggjør visning i flere enheter (tetthet, standardvekt). */
+export interface IngredientUnitFacts {
+  /** Tetthet (g/ml) – muliggjør masse↔volum-visning. */
+  densityGramPerMl?: number;
+  /** Standardvekt per stykk (g) – muliggjør stk↔g-visning. */
+  gramPerPiece?: number;
+}
+
+/** Én gyldig visning av en kanonisk mengde, med mengde i den enheten. */
+export interface DisplayUnitOption {
+  unit: DisplayUnit;
+  /** Mengden i denne enheten (UAVRUNDET – visningslaget avrunder etter behov). */
+  quantity: number;
+  /** Hovedvisningen for den kanoniske mengden (g for masse, ml for volum). */
+  primary: boolean;
+  /**
+   * Avhenger av ingrediensdata (tetthet/standardvekt). Visningslaget bør markere disse som anslag når
+   * det underliggende tallet selv er et anslag (provenance) – funksjonen kjenner ikke kildekvaliteten.
+   */
+  derived: boolean;
+}
+
+/**
+ * Er volumet (ml) «lite» (under terskelen) slik at ts/ss skal tilbys? Bruker en liten toleranse så et
+ * tetthets-utledet volum som EGENTLIG er nøyaktig 60 ml ikke faller så vidt under terskelen pga.
+ * flyttalls-avrunding (f.eks. `66 / 1.1 === 59.99999999999999`) og dermed feilaktig regnes som lite
+ * (Codex P2). Nøyaktig 60 ml (innen toleranse) regnes som stort = kun ml.
+ */
+function isSmallVolume(ml: number): boolean {
+  return ml < SMALL_VOLUME_ML_THRESHOLD - 1e-9;
+}
+
+/**
+ * Gyldige visningsenheter for en kanonisk mengde (g/ml), med mengden i hver enhet (visjon-problem 5 /
+ * Fase 6). Ren og deterministisk – tar ingrediensdata (tetthet/standardvekt) inn, henter ingenting.
+ *
+ * Regler:
+ *  - Masse (`g`): `g` er hovedvisning. Med tetthet vises også `ml` (= g/tetthet); er volumet < 60 ml,
+ *    også `ts`/`ss`. Med standardvekt vises også `stk` (= g/standardvekt).
+ *  - Volum (`ml`): `ml` er hovedvisning. Er volumet < 60 ml, vises også `ts`/`ss` (deterministisk, ingen
+ *    ingrediensdata). Med tetthet vises også `g` (= ml × tetthet).
+ *
+ * `ts`/`ss` fra et volum er deterministiske (`derived: false`); alt som krever tetthet/standardvekt er
+ * `derived: true`. Ugyldig tetthet/standardvekt (≤ 0) ignoreres. Avrunding overlates til visningslaget.
+ */
+export function displayUnitOptions(
+  canonical: CanonicalQuantity,
+  facts: IngredientUnitFacts = {},
+): DisplayUnitOption[] {
+  const density = facts.densityGramPerMl !== undefined && facts.densityGramPerMl > 0 ? facts.densityGramPerMl : undefined;
+  const gramPerPiece = facts.gramPerPiece !== undefined && facts.gramPerPiece > 0 ? facts.gramPerPiece : undefined;
+  const options: DisplayUnitOption[] = [];
+
+  if (canonical.unit === "g") {
+    const grams = canonical.quantity;
+    options.push({ unit: "g", quantity: grams, primary: true, derived: false });
+    if (density !== undefined) {
+      const ml = grams / density;
+      options.push({ unit: "ml", quantity: ml, primary: false, derived: true });
+      if (isSmallVolume(ml)) {
+        options.push({ unit: "ts", quantity: ml / ML_PER_TS, primary: false, derived: true });
+        options.push({ unit: "ss", quantity: ml / ML_PER_SS, primary: false, derived: true });
+      }
+    }
+    if (gramPerPiece !== undefined) {
+      options.push({ unit: "stk", quantity: grams / gramPerPiece, primary: false, derived: true });
+    }
+    return options;
+  }
+
+  const ml = canonical.quantity;
+  options.push({ unit: "ml", quantity: ml, primary: true, derived: false });
+  if (isSmallVolume(ml)) {
+    options.push({ unit: "ts", quantity: ml / ML_PER_TS, primary: false, derived: false });
+    options.push({ unit: "ss", quantity: ml / ML_PER_SS, primary: false, derived: false });
+  }
+  if (density !== undefined) {
+    options.push({ unit: "g", quantity: ml * density, primary: false, derived: true });
+  }
+  return options;
+}
