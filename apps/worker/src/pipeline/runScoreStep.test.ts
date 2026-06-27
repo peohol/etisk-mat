@@ -156,4 +156,61 @@ describe("runScoreStep", () => {
     expect(result.candidate.status).toBe("scored");
     expect(saved.rejected).toHaveLength(0);
   });
+
+  it("flater ut en underoppskrift-linje (subRecipeId) via corpus.getRecipeById (ADR 0120)", async () => {
+    const { ingredient, evidence } = badIngredient();
+    const healthOnly = evidence.filter((e) => e.dimension === "health");
+    const saved = { candidates: [] as RecipeCandidate[], rejected: [] as RejectedCandidate[] };
+
+    // Foreldreretten har KUN en underoppskrift-linje (plassholder «ing-composite» som ikke finnes i
+    // ingrediens-storen) som refererer underoppskriften – uten utflating ville den ikke fått helsedata.
+    const parent = Recipe.parse({
+      id: "recipe-parent",
+      title: "Foreldrerett",
+      slug: "foreldrerett",
+      servings: 2,
+      ingredients: [
+        {
+          ingredientId: "ing-composite",
+          displayQuantity: 100,
+          displayUnit: "g",
+          canonicalQuantity: 100,
+          canonicalUnit: "g",
+          subRecipeId: "recipe-sub",
+        },
+      ],
+      steps: ["Bland alt."],
+      source: { id: "srcmeta-test", sourceType: "database", title: "Testkilde", retrievedAt: TS },
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const sub = Recipe.parse({
+      id: "recipe-sub",
+      title: "Underoppskrift",
+      slug: "underoppskrift",
+      servings: 1,
+      ingredients: [
+        { ingredientId: ingredient.id, displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+      ],
+      steps: ["Lag underoppskriften."],
+      source: { id: "srcmeta-test", sourceType: "database", title: "Testkilde", retrievedAt: TS },
+      createdAt: TS,
+      updatedAt: TS,
+    });
+
+    const base = stores(ingredient, healthOnly, saved);
+    const withCorpus: PipelineStores = {
+      ...base,
+      corpus: {
+        ...base.corpus,
+        getRecipeById: (id) => Promise.resolve(id === "recipe-sub" ? sub : undefined),
+      },
+    };
+
+    const result = await runScoreStep(candidate(), parent, withCorpus);
+    // Helseskåren finnes fordi underoppskriftens ingrediens (med helsebevis) ble flatet inn –
+    // plassholderen «ing-composite» har ingen bevis og ville ellers gitt ingen helseprofil.
+    expect(result.data?.result.health).not.toBeNull();
+    expect(result.data?.result.health?.explanation.evidenceIds.length ?? 0).toBeGreaterThan(0);
+  });
 });

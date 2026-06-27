@@ -92,8 +92,9 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
             til skåre-/faktafunksjonene; ingrediens-/bevis-oppslagene utvides via `buildEffectiveRecipe` så
             de dekker underoppskriftens råvarer. `estimateRecipeEnvironmentPerServing` wiret på samme
             mønster som de fire i slice 3. No-op for oppskrifter uten `subRecipeId`.
-      - [ ] **5b – worker-pipeline-skåring:** `runScoreStep` (apps/worker) slår opp underoppskrifter og
-            sender `recipesById` ved beregning/persistering av kanoniske skårer.
+      - [x] **5b – worker-pipeline-skåring:** `runScoreStep` (apps/worker) løser refererte underoppskrifter
+            transitivt via ny valgfri `CorpusPort.getRecipeById` (fil-storen leser `recipes/<id>.json`) og
+            sender `recipesById` + utvidede ingrediens-/bevis-oppslag til `recipeScoresV1`.
       - [ ] **5c – auto-lenking:** sett `subRecipeId` på foreldrelinjen når den inkorporerte
             underoppskriften (ADR 0114) er publisert (apply/pipeline-laget).
     - [ ] **Slice 6:** visning av den utflatede sammensetningen i oppskriftsvisningen.

@@ -575,6 +575,16 @@ export function createFilePipelineStores(
           ingredientNames: entry.sourceIngredientLines,
         }));
       },
+      getRecipeById: async (id): Promise<Recipe | undefined> => {
+        // Underoppskrift-oppslag (ADR 0120): importerte oppskrifter ligger som recipes/<id>.json.
+        // Avvis usikre id-er (sti-separatorer/null-byte) FØR vi slår dem sammen til en filsti, så en
+        // crafted subRecipeId («../candidates/x») ikke kan lese utenfor recipes/ (sti-traversering).
+        if (!isSafePathSegment(id)) return undefined;
+        const file = path.join(baseDir, "recipes", `${id}.json`);
+        if (!existsSync(file)) return undefined;
+        const raw = (await readJson(file)) as { recipe?: unknown };
+        return validateOrThrow(Recipe, raw.recipe, "Recipe");
+      },
     },
     massFacts: {
       // Masse-faktatall-belegg (tetthet/standardvekt + kilde) per ingrediens: én JSON-fil

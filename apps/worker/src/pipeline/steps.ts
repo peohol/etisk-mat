@@ -102,6 +102,12 @@ export interface CorpusPort {
     titleKey: string,
     ingredientLines: string[],
   ): Promise<RecipeDedupExistingRecipe[]>;
+  /**
+   * Slår opp en (importert/publisert) oppskrift på id – brukt til underoppskrift-utflating (ADR 0120):
+   * når en oppskriftslinje refererer en underoppskrift (`subRecipeId`), løses den hit. Valgfri: stores
+   * uten oppslaget (smale tester) hopper bare over utflatingen (foreldrelinjen skåres som plassholder).
+   */
+  getRecipeById?(id: string): Promise<Recipe | undefined>;
 }
 
 /** Port mot ingredienskorpuset (kanoniseringssteget, ADR 0056). */
@@ -976,6 +982,41 @@ export interface ScoreStepData {
  * ingredienser. Manglende data holder aldri retten tilbake – skår/confidence reflekterer dekningen
  * (lav confidence + caveats), og uspesifiserte/uløste mengder gir «grovt estimert».
  */
+/**
+ * Løser underoppskriftene en oppskrift (transitivt) refererer via `subRecipeId` (ADR 0120), til et
+ * `recipesById`-oppslag for skåringens utflating. Bruker `corpus.getRecipeById` når den finnes; uten den
+ * (smale tester) returneres et tomt oppslag (ingen utflating). Sykkel-/dybde-vakt: en allerede besøkt id
+ * hoppes over, og dybden begrenses (samme backstop-ånd som selve utflatingen).
+ */
+async function resolveSubRecipes(
+  recipe: Recipe,
+  stores: PipelineStores,
+): Promise<Map<string, Recipe>> {
+  const recipesById = new Map<string, Recipe>();
+  const getRecipeById = stores.corpus.getRecipeById?.bind(stores.corpus);
+  if (!getRecipeById) return recipesById;
+  const MAX_DEPTH = 5;
+  const seen = new Set<string>([recipe.id]);
+  let frontier = recipe.ingredients
+    .map((line) => line.subRecipeId)
+    .filter((id): id is string => id !== undefined && !seen.has(id));
+  for (let depth = 0; depth < MAX_DEPTH && frontier.length > 0; depth++) {
+    const next: string[] = [];
+    for (const id of frontier) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const sub = await getRecipeById(id);
+      if (!sub) continue;
+      recipesById.set(id, sub);
+      for (const line of sub.ingredients) {
+        if (line.subRecipeId !== undefined && !seen.has(line.subRecipeId)) next.push(line.subRecipeId);
+      }
+    }
+    frontier = next;
+  }
+  return recipesById;
+}
+
 export async function runScoreStep(
   candidate: RecipeCandidate,
   recipe: Recipe,
@@ -984,7 +1025,15 @@ export async function runScoreStep(
   const startedAt = nowOf(stores)().toISOString();
   const computedAt = startedAt;
 
-  const distinctIds = [...new Set(recipe.ingredients.map((line) => line.ingredientId))];
+  // Underoppskrift-utflating (ADR 0120): løs refererte underoppskrifter og ta med ingrediensene deres i
+  // oppslagene, så foreldrerettens skår bygger på de faktiske råvarene (prinsipp 8), ikke en plassholder.
+  const recipesById = await resolveSubRecipes(recipe, stores);
+  const distinctIds = [
+    ...new Set([
+      ...recipe.ingredients.map((line) => line.ingredientId),
+      ...[...recipesById.values()].flatMap((sub) => sub.ingredients.map((line) => line.ingredientId)),
+    ]),
+  ];
   const ingredientsById = new Map<string, Ingredient>();
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
   for (const id of distinctIds) {
@@ -1000,7 +1049,10 @@ export async function runScoreStep(
     ]);
   }
 
-  const result = recipeScoresV1({ recipe, ingredientsById, evidenceByIngredientId }, { computedAt });
+  const result = recipeScoresV1(
+    { recipe, ingredientsById, evidenceByIngredientId, recipesById },
+    { computedAt },
+  );
   const scores: Score[] = [
     result.health,
     result.environment,

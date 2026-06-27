@@ -155,6 +155,38 @@ describe("assessIngredientReadiness (ADR 0093)", () => {
     expect(assessment.incompleteIngredients.map((g) => g.ingredientId)).toEqual(["ing-avokado"]);
   });
 
+  it("underoppskrift-linje (subRecipeId) er levedyktig og gates ikke mot plassholderen (ADR 0120)", async () => {
+    // Plassholderen «ing-pico» har ingen ernærings-/miljødata (den er en sammensatt rett, ikke en ekte
+    // ingrediens). Uten unntaket ville retten blitt holdt tilbake på plassholderens manglende næring og
+    // aldri nådd skåringen. Med en subRecipeId teller linjen som levedyktig (underoppskriften er publisert
+    // og har bestått sin egen gate) og gir ingen gap.
+    const ingredients = [ingredient("ing-pico", "pico de gallo", "annet")];
+    const recipe = Recipe.parse({
+      id: "recipe-guac",
+      title: "Guacamole",
+      slug: "guacamole",
+      servings: 2,
+      ingredients: [
+        {
+          ingredientId: "ing-pico",
+          displayQuantity: 200,
+          displayUnit: "g",
+          canonicalQuantity: 200,
+          canonicalUnit: "g",
+          subRecipeId: "recipe-pico",
+        },
+      ],
+      steps: ["Bland."],
+      source: { id: "srcm-x", sourceType: "database", title: "Testkilde", retrievedAt: TS },
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const assessment = await assessIngredientReadiness(recipe, stores(ingredients, [], []));
+    expect(assessment.viable).toBe(true);
+    expect(assessment.gaps).toHaveLength(0);
+    expect(assessment.incompleteIngredients).toHaveLength(0);
+  });
+
   it("tom næringsside holder tilbake selv om retten er levedyktig (ADR 0098); tynt miljø gjør det ikke", async () => {
     // Avokado: masse + ernæring, men UTEN miljø ⇒ levedyktig, og «tynt miljø» holder IKKE tilbake
     // (vises som «Ikke vurdert», ADR 0093/0094). Tomat: ingen næringsdata ⇒ tom ingrediensside ⇒

@@ -103,6 +103,16 @@ export async function assessIngredientReadiness(
     // Unntatte linjer (spor/garnityr) teller verken i viable eller gaps.
     if (line.unspecifiedQuantity === true || line.isGarnish === true) continue;
 
+    // Underoppskrift-linje (ADR 0120): dataene kommer fra underoppskriftens egne råvarer (flatet ut i
+    // skåringen), ikke fra plassholderingrediensen. En `subRecipeId` settes kun mot en PUBLISERT
+    // underoppskrift som alt har bestått sin egen readiness-gate, så linjen bidrar til levedyktighet og
+    // gates IKKE mot den (tomme) plassholderen – ellers ville en sammensatt rett blitt holdt tilbake på
+    // plassholderens manglende næring og aldri nådd skåringen.
+    if (line.subRecipeId !== undefined) {
+      viable = true;
+      continue;
+    }
+
     const ingredient = await stores.ingredients.getById(line.ingredientId);
     const name = ingredient?.canonicalName ?? line.ingredientId;
     const massResolvable = isMassResolvable(line, ingredient);
