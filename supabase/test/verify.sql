@@ -21,7 +21,8 @@ declare
     'scores',
     'attribute_provenance', 'attribute_provenance_evidence', 'attribute_provenance_sources',
     'user_ratings', 'user_preferences', 'favorites', 'shopping_lists',
-    'ingredient_review_decisions', 'recipe_review_decisions', 'review_resolutions'
+    'ingredient_review_decisions', 'recipe_review_decisions', 'review_resolutions',
+    'review_resolution_audit'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -247,6 +248,27 @@ begin
       )
   ) then
     raise exception 'Mangler UNIQUE(issue_id) på review_resolutions (ADR 0102)';
+  end if;
+
+  -- (14) ADR 0122: review_resolution_audit er APPEND-ONLY – flere rader per issue skal være lov, så
+  -- det skal IKKE finnes en unik/primærnøkkel over issue_id (motsatt av review_resolutions). `event`-
+  -- CHECK-en skal finnes.
+  if exists (
+    select 1 from pg_constraint
+    where conrelid = 'review_resolution_audit'::regclass and contype in ('u', 'p')
+      and conkey @> (
+        select array_agg(attnum) from pg_attribute
+        where attrelid = 'review_resolution_audit'::regclass and attname in ('issue_id')
+      )
+  ) then
+    raise exception 'review_resolution_audit skal være append-only (ingen unik over issue_id) (ADR 0122)';
+  end if;
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'review_resolution_audit'::regclass
+      and conname = 'review_resolution_audit_event_check'
+  ) then
+    raise exception 'Mangler CHECK review_resolution_audit_event_check (ADR 0122)';
   end if;
 
   raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',

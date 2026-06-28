@@ -107,7 +107,18 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           + apply-effektuering (`planReviewResolutions`) + worker-caller + web-review-skjema (felt +
           server-action) + tester. `incorporate_subrecipe` beholdes for når underoppskriften ikke finnes
           ennå. **ADR 0120-kjeden er nå komplett ende-til-ende.**
-- [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
+- [~] **Fase 4 – Admin-review UX + audit/provenans + angre.** Audit-modellen design klart (ADR 0122):
+      append-only logg ved siden av `review_resolutions` (som forblir fasit for gjeldende beslutning),
+      slik at angre ikke sletter sporløst og overskriving ikke mister historikk. Slices:
+  - [x] **Slice 1 (#325):** domenemodell `ReviewResolutionAuditEntry` (`applied`/`undone`, med snapshot
+        av resolusjonen) + `buildReviewAuditEntry` + `auditEntriesForIssue` (sorterer på parset instant)
+        + delt `refineResolutionPayload` (snapshot håndhever samme payload-krav som `ReviewResolution`).
+        Ren datakontrakt + tester. Ingen migrasjon/persistens ennå.
+  - [ ] **Slice 2:** migrasjon `review_resolution_audit` (append-only, RLS uten policyer) + `verify.sql`.
+  - [ ] **Slice 3:** repository (`SupabaseReviewResolutionAuditRepository`: kun `append`/`list`) + mapping + tester.
+  - [ ] **Slice 4:** `resolveIssue`/`undoIssueResolution` skriver en audit-rad ved hver hendelse; data-lag leser historikken.
+  - [ ] **Slice 5:** admin-UI – synlig beslutnings-historikk per issue/kandidat + tydeligere angre-bekreftelse.
+  - [ ] **Senere:** egen handlingsflate for `needs_review`-oppskrifter (ADR 0072-gjenstår), forhåndsvisning av effekt før lagring.
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
