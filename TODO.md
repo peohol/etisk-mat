@@ -185,12 +185,13 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           2 × kildebelagt 3 g/fedd) – speiler masselagets delenhet-gren, hel-vare-vekt brukes aldri.
           Gjelder linjer SKREVET som delenhet (`stk` + `countedUnit`); masse-skrevne linjer dekkes av
           oppfølgingen under. ADR 0123-datakjeden (domene → mass → gate → domeneenhet) er lukket.
-    - [ ] **Oppfølging – masse-skrevne linjer → delenhet-etikett (Codex P2, #336):** en linje skrevet i
-          gram (f.eks. «6 g» hvitløk) sender i dag ikke `gramPerCountedUnit` videre til `displayUnitOptions`
-          i ikke-`stk`-grenen, så «fedd»-alternativet undertrykkes. Riktig fiks krever at vekslesyklusen
-          nøkles på (enhet + delenhet) i stedet for bare `DisplayUnit`: en ingrediens med BÅDE hel-vare-vekt
-          og delenhet-vekt gir to strukturelt-`stk`-alternativer som dagens indeks/enhet-nøklede syklus
-          (`nextLineUnit`/`selectedLineOption` + `RecipeDetail`-tilstanden) ikke kan skille. Egen slice.
+    - [x] **Oppfølging – masse-skrevne linjer → delenhet-etikett (Codex P2, #337):** en linje skrevet i
+          gram («6 g» hvitløk) får nå «fedd»-alternativet. `buildLineUnitCycle` sender `gramPerCountedUnit`
+          videre i ikke-`stk`-grenen, og vekslesyklusen nøkles nå på (enhet + delenhet) via en stabil
+          `LineUnitOption.key` («stk» vs. «stk:fedd»): `nextLineUnit`/`selectedLineOption`/
+          `lineComplementaryAside` + `RecipeDetail`-tilstanden skiller de to strukturelt-`stk`-alternativene
+          (hel-vare-vekt vs. delenhet-vekt). Hel-vare-vekt brukes fortsatt aldri for en delenhet (ADR 0099).
+          **ADR 0123-kjeden er nå komplett også for masse-skrevne linjer.**
 - [ ] **Fase 7 – Substitusjoner:** `IngredientSubstitution`-modell + UI + cook-mode + globale
       brukerpreferanser.
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens

@@ -44,6 +44,14 @@ export type UnitKind = "mass" | "volume" | "count";
 /** Én valgbar visning av en ingredienslinje, skalert med porsjonene. */
 export interface LineUnitOption {
   unit: DisplayUnit;
+  /**
+   * Stabil nøkkel for vekslesyklusen: enhet + ev. delenhet («g», «ml», «stk», «stk:fedd»). En ingrediens
+   * med BÅDE hel-vare-vekt og delenhet-vekt gir to strukturelt-`stk`-alternativer (ADR 0123); de skilles
+   * på `countedUnit`, så vekslingen ikke kan forveksle «stk» (hel vare) og «fedd» (delenhet).
+   */
+  key: string;
+  /** Telt delenhet-etikett (fedd/skive/båt) når denne visningen er en delenhet; ellers utelatt. */
+  countedUnit?: string;
   /** Etikett som vises (countedUnit for delenheter, ellers selve enheten). */
   label: string;
   /** Skalert mengde i denne enheten (UAVRUNDET – visningslaget avrunder). */
@@ -51,6 +59,11 @@ export interface LineUnitOption {
   /** Avhenger av ingrediensdata (tetthet/standardvekt) ⇒ vises som anslag («~»). */
   derived: boolean;
   kind: UnitKind;
+}
+
+/** Stabil nøkkel for en visning: enhet alene, eller «enhet:delenhet» for en telt delenhet. */
+export function lineUnitKey(unit: DisplayUnit, countedUnit?: string): string {
+  return countedUnit != null ? `${unit}:${countedUnit}` : unit;
 }
 
 function kindOf(unit: DisplayUnit): UnitKind {
@@ -124,7 +137,9 @@ export function buildLineUnitCycle(line: CycleLine, scale: number): LineUnitOpti
 
   const toOption = (option: DisplayUnitOption): LineUnitOption => ({
     unit: option.unit,
-    label: option.unit,
+    key: lineUnitKey(option.unit, option.countedUnit),
+    countedUnit: option.countedUnit,
+    label: option.countedUnit ?? option.unit,
     quantity: option.quantity,
     derived: option.derived,
     kind: kindOf(option.unit),
@@ -133,6 +148,8 @@ export function buildLineUnitCycle(line: CycleLine, scale: number): LineUnitOpti
   if (authoredUnit === "stk") {
     const authored: LineUnitOption = {
       unit: "stk",
+      key: lineUnitKey("stk", line.countedUnit),
+      countedUnit: line.countedUnit,
       label: line.countedUnit ?? "stk",
       quantity: scaledQuantity,
       derived: false,
@@ -144,28 +161,36 @@ export function buildLineUnitCycle(line: CycleLine, scale: number): LineUnitOpti
     return [authored, ...options.filter((option) => option.unit !== "stk").map(toOption)];
   }
 
+  // Masse-/volum-skrevet linje: send også delenhet-standardvektene (ADR 0123), så en linje skrevet i
+  // gram («6 g» hvitløk) får «fedd»-alternativet ved siden av g. De to strukturelt-`stk`-visningene –
+  // hel vare (`gramPerPiece`) og delenhet (`gramPerCountedUnit`) – skilles nå på `countedUnit`-nøkkelen.
   const canonical = nonStkCanonical(authoredUnit, scaledQuantity);
   const options = displayUnitOptions(canonical, {
     densityGramPerMl: line.densityGramPerMl,
     gramPerPiece: line.gramPerPiece,
+    gramPerCountedUnit: line.gramPerCountedUnit,
   });
   return authoredFirst(options, authoredUnit).map(toOption);
 }
 
-/** Neste enhet i vekslesekvensen (sirkulært). Ukjent gjeldende enhet ⇒ start på første. */
-export function nextLineUnit(options: LineUnitOption[], currentUnit: DisplayUnit): DisplayUnit {
-  if (options.length === 0) return currentUnit;
-  const index = options.findIndex((option) => option.unit === currentUnit);
+/**
+ * Neste visning i vekslesekvensen (sirkulært), nøklet på (enhet + delenhet) – ikke bare `DisplayUnit` –
+ * så to strukturelt-`stk`-alternativer (hel vare vs. delenhet, ADR 0123) ikke kollapser til ett.
+ * Ukjent gjeldende nøkkel ⇒ start på første. Returnerer nøkkelen (`lineUnitKey`).
+ */
+export function nextLineUnit(options: LineUnitOption[], currentKey: string): string {
+  if (options.length === 0) return currentKey;
+  const index = options.findIndex((option) => option.key === currentKey);
   const next = options[(index + 1) % options.length];
-  return next ? next.unit : currentUnit;
+  return next ? next.key : currentKey;
 }
 
-/** Finn den valgte opsjonen (eller første som reserve når valget ikke lenger er gyldig). */
+/** Finn den valgte opsjonen på nøkkel (eller første som reserve når valget ikke lenger er gyldig). */
 export function selectedLineOption(
   options: LineUnitOption[],
-  selectedUnit: DisplayUnit | undefined,
+  selectedKey: string | undefined,
 ): LineUnitOption | null {
-  return options.find((option) => option.unit === selectedUnit) ?? options[0] ?? null;
+  return options.find((option) => option.key === selectedKey) ?? options[0] ?? null;
 }
 
 /** Det komplementære målet for ingredienslista: vis BÅDE masse og volum (visjon-problem 5). */
@@ -181,9 +206,9 @@ export interface ComplementaryAside {
  */
 export function lineComplementaryAside(
   options: LineUnitOption[],
-  currentUnit: DisplayUnit,
+  currentKey: string,
 ): ComplementaryAside | null {
-  const current = selectedLineOption(options, currentUnit);
+  const current = selectedLineOption(options, currentKey);
   if (current == null) return null;
   if (current.kind === "volume") {
     const mass = options.find((option) => option.unit === "g");

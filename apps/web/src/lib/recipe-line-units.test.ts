@@ -135,6 +135,28 @@ describe("buildLineUnitCycle", () => {
     expect(lineComplementaryAside(opts, "stk")).toBeNull();
   });
 
+  it("masse-skrevet linje med delenhet-standardvekt ⇒ g + «fedd» (ADR 0123 oppfølging)", () => {
+    // «6 g» hvitløk der ingrediensen har 3 g/fedd ⇒ delenhet-alternativet «fedd» tilbys nå også for en
+    // linje SKREVET i gram (ikke bare stk-skrevne linjer). 6 g / 3 = 2 fedd.
+    const opts = buildLineUnitCycle({ displayUnit: "g", displayQuantity: 6, gramPerCountedUnit: { fedd: 3 } }, 1);
+    expect(opts.map((o) => o.unit)).toEqual(["g", "stk"]);
+    expect(opts.map((o) => o.label)).toEqual(["g", "fedd"]);
+    expect(opts[1]).toMatchObject({ unit: "stk", key: "stk:fedd", countedUnit: "fedd", quantity: 2, kind: "count" });
+  });
+
+  it("masse-skrevet linje med BÅDE hel-vare-vekt og delenhet-vekt ⇒ to skilte stk-alternativer", () => {
+    // 90 g hvitløk: hel vare 45 g ⇒ «2 stk», delenhet 3 g/fedd ⇒ «30 fedd». De to strukturelt-`stk`-
+    // visningene skilles på nøkkelen («stk» vs. «stk:fedd»), så vekslingen ikke kollapser dem (Codex P2).
+    const opts = buildLineUnitCycle(
+      { displayUnit: "g", displayQuantity: 90, gramPerPiece: 45, gramPerCountedUnit: { fedd: 3 } },
+      1,
+    );
+    expect(opts.map((o) => o.key)).toEqual(["g", "stk", "stk:fedd"]);
+    expect(opts.map((o) => o.label)).toEqual(["g", "stk", "fedd"]);
+    expect(opts.find((o) => o.key === "stk")).toMatchObject({ label: "stk", quantity: 2 });
+    expect(opts.find((o) => o.key === "stk:fedd")).toMatchObject({ label: "fedd", quantity: 30 });
+  });
+
   it("skalering: mengdene følger porsjonene", () => {
     const opts = buildLineUnitCycle({ displayUnit: "g", displayQuantity: 100, densityGramPerMl: 1 }, 2);
     expect(opts[0]?.quantity).toBe(200);
@@ -155,6 +177,18 @@ describe("nextLineUnit / selectedLineOption", () => {
     expect(selectedLineOption(opts, "ts")?.unit).toBe("ml"); // ts utgår for stort volum
     expect(selectedLineOption(opts, "g")?.unit).toBe("g");
     expect(selectedLineOption([], "g")).toBeNull();
+  });
+
+  it("nøkler på (enhet + delenhet): de to stk-alternativene skiller seg i syklusen", () => {
+    const opts = buildLineUnitCycle(
+      { displayUnit: "g", displayQuantity: 90, gramPerPiece: 45, gramPerCountedUnit: { fedd: 3 } },
+      1,
+    ); // g, stk, stk:fedd
+    expect(nextLineUnit(opts, "g")).toBe("stk");
+    expect(nextLineUnit(opts, "stk")).toBe("stk:fedd"); // ikke tilbake til g
+    expect(nextLineUnit(opts, "stk:fedd")).toBe("g"); // wrap
+    expect(selectedLineOption(opts, "stk")?.label).toBe("stk");
+    expect(selectedLineOption(opts, "stk:fedd")?.label).toBe("fedd");
   });
 });
 
