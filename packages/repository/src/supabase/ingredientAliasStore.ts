@@ -6,7 +6,9 @@ const TABLE = "ingredient_aliases";
 const UNIQUE_VIOLATION = "23505";
 
 /** Supabase-adapter for `ingredient_aliases`. Tynn; validering/policy ligger i repository-laget. */
-export function createSupabaseIngredientAliasStore(client: SupabaseClient): IngredientAliasRowStore {
+export function createSupabaseIngredientAliasStore(
+  client: SupabaseClient,
+): IngredientAliasRowStore {
   return {
     async insert(row: IngredientAliasRow): Promise<void> {
       const { error } = await client.from(TABLE).insert(row);
@@ -42,7 +44,10 @@ export function createSupabaseIngredientAliasStore(client: SupabaseClient): Ingr
     },
 
     async selectByIngredientId(ingredientId: string): Promise<IngredientAliasRow[]> {
-      const { data, error } = await client.from(TABLE).select("*").eq("ingredient_id", ingredientId);
+      const { data, error } = await client
+        .from(TABLE)
+        .select("*")
+        .eq("ingredient_id", ingredientId);
       if (error) {
         throw new RepositoryError(`Supabase select feilet: ${error.message}`);
       }

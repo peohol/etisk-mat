@@ -115,7 +115,9 @@ export function evaluateMigrationGuard(env: MigrateEnv): MigrationGuardDecision 
   }
   return {
     mode: "write",
-    reasons: ["Alle barrierer oppfylt (confirm_target=DEV, dry_run=false, allow_migrate=true) → migrerer dev-Supabase."],
+    reasons: [
+      "Alle barrierer oppfylt (confirm_target=DEV, dry_run=false, allow_migrate=true) → migrerer dev-Supabase.",
+    ],
     warnings,
     targetHost,
   };
@@ -154,7 +156,8 @@ export interface MigrationConnection {
  * DDL via PostgREST, så vi trenger en ekte Postgres-URI. Returnerer en tydelig feil hvis den mangler.
  */
 export function resolveMigrationConnection(env: MigrateEnv): MigrationConnection {
-  if (env.SUPABASE_DB_URL) return { connectionString: env.SUPABASE_DB_URL, source: "SUPABASE_DB_URL" };
+  if (env.SUPABASE_DB_URL)
+    return { connectionString: env.SUPABASE_DB_URL, source: "SUPABASE_DB_URL" };
   if (env.DATABASE_URL) return { connectionString: env.DATABASE_URL, source: "DATABASE_URL" };
   return {
     error:

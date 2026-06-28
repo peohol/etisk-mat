@@ -75,7 +75,8 @@ export function AllergenFilterControl({
           ))}
           {excludedIngredientIds.length > 0 ? (
             <span className="em-chip em-chip--neutral">
-              {excludedIngredientIds.length} ingrediens{excludedIngredientIds.length === 1 ? "" : "er"}
+              {excludedIngredientIds.length} ingrediens
+              {excludedIngredientIds.length === 1 ? "" : "er"}
             </span>
           ) : null}
         </div>

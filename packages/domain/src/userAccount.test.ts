@@ -90,7 +90,13 @@ describe("Favorite", () => {
   it("godtar oppskrift- og ingrediens-favoritter", () => {
     for (const kind of ["recipe", "ingredient"] as const) {
       expect(() =>
-        Favorite.parse({ id: "22222222-2222-4222-8222-222222222222", userId: UID, kind, subjectId: UID, createdAt: TS }),
+        Favorite.parse({
+          id: "22222222-2222-4222-8222-222222222222",
+          userId: UID,
+          kind,
+          subjectId: UID,
+          createdAt: TS,
+        }),
       ).not.toThrow();
     }
   });

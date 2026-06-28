@@ -23,8 +23,21 @@ const recipe = Recipe.parse({
   slug: "testgryte",
   servings: 2,
   ingredients: [
-    { ingredientId: "ing-lok", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
-    { ingredientId: "ing-vann", displayQuantity: 200, displayUnit: "ml", canonicalQuantity: 200, canonicalUnit: "ml", note: "lunkent" },
+    {
+      ingredientId: "ing-lok",
+      displayQuantity: 100,
+      displayUnit: "g",
+      canonicalQuantity: 100,
+      canonicalUnit: "g",
+    },
+    {
+      ingredientId: "ing-vann",
+      displayQuantity: 200,
+      displayUnit: "ml",
+      canonicalQuantity: 200,
+      canonicalUnit: "ml",
+      note: "lunkent",
+    },
   ],
   steps: [
     "Sett ovnen på 225 °C varmluft.",

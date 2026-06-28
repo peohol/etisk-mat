@@ -58,7 +58,9 @@ describe("detectAllergens – treff via kategori", () => {
 
   it("kornkategorien impliserer gluten for hvetebaserte varer uten korn-ord i navnet", () => {
     expect(detectAllergens({ canonicalName: "Loff", category: "korn" })).toContain("gluten");
-    expect(detectAllergens({ canonicalName: "Lasagneplater", category: "korn" })).toContain("gluten");
+    expect(detectAllergens({ canonicalName: "Lasagneplater", category: "korn" })).toContain(
+      "gluten",
+    );
   });
 });
 
@@ -96,7 +98,9 @@ describe("detectAllergens – unngår kjente falske treff", () => {
     expect(detectAllergens({ canonicalName: "Ris", category: "korn" })).not.toContain("gluten");
     expect(detectAllergens({ canonicalName: "Rismel", category: "korn" })).not.toContain("gluten");
     // «Bokhvete» har «hvete» i navnet, men er glutenfri.
-    expect(detectAllergens({ canonicalName: "Bokhvete", category: "korn" })).not.toContain("gluten");
+    expect(detectAllergens({ canonicalName: "Bokhvete", category: "korn" })).not.toContain(
+      "gluten",
+    );
     expect(detectAllergens({ canonicalName: "Maismel", category: "korn" })).not.toContain("gluten");
   });
 });
@@ -115,7 +119,10 @@ describe("detectAllergens – synonymer og eksplisitt fasit", () => {
   });
 
   it("returnerer allergener i kanonisk rekkefølge", () => {
-    const result = detectAllergens({ canonicalName: "Lasagne med hvete, egg og melk", category: "meieri" });
+    const result = detectAllergens({
+      canonicalName: "Lasagne med hvete, egg og melk",
+      category: "meieri",
+    });
     // gluten (#1) < egg (#3) < melk (#7) i ALLERGEN_ORDER.
     expect(result).toEqual(["gluten", "egg", "melk"]);
   });

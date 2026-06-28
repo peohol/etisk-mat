@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { isEnvironmentDocumentedHole, pipelineEnvironmentEvidenceByIngredientId } from "@etisk-mat/impact";
+import {
+  isEnvironmentDocumentedHole,
+  pipelineEnvironmentEvidenceByIngredientId,
+} from "@etisk-mat/impact";
 import { environmentScoreV1 } from "@etisk-mat/scoring";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { recipeViews } from "@/lib/recipe-data";

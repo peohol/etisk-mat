@@ -7,7 +7,12 @@ import type { DisplayUnit } from "@etisk-mat/domain";
 const TIMESTAMP = "2026-06-06T00:00:00.000Z";
 
 /** Bygger en oppskriftsingrediens og beregner kanonisk mengde fra visningsenheten. */
-function ri(ingredientId: string, displayQuantity: number, displayUnit: DisplayUnit, note?: string) {
+function ri(
+  ingredientId: string,
+  displayQuantity: number,
+  displayUnit: DisplayUnit,
+  note?: string,
+) {
   const canonical = displayToCanonical(displayQuantity, displayUnit);
   return {
     ingredientId,

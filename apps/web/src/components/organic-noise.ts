@@ -41,9 +41,30 @@ export type ChannelConfig = {
 
 // Ulike perioder gjør at kanalene beveger seg uavhengig av hverandre.
 export const CHANNELS: Record<keyof LogoParams, ChannelConfig> = {
-  thickness: { center: BRAND_MARK_DEFAULTS.thickness, std: 13, period: 1.9, damping: 0.7, min: 12, max: 96 },
-  lineLength: { center: BRAND_MARK_DEFAULTS.lineLength, std: 36, period: 2.3, damping: 0.7, min: 46, max: 266 },
-  turnDiameter: { center: BRAND_MARK_DEFAULTS.turnDiameter, std: 32, period: 2.7, damping: 0.7, min: 110, max: 300 },
+  thickness: {
+    center: BRAND_MARK_DEFAULTS.thickness,
+    std: 13,
+    period: 1.9,
+    damping: 0.7,
+    min: 12,
+    max: 96,
+  },
+  lineLength: {
+    center: BRAND_MARK_DEFAULTS.lineLength,
+    std: 36,
+    period: 2.3,
+    damping: 0.7,
+    min: 46,
+    max: 266,
+  },
+  turnDiameter: {
+    center: BRAND_MARK_DEFAULTS.turnDiameter,
+    std: 32,
+    period: 2.7,
+    damping: 0.7,
+    min: 110,
+    max: 300,
+  },
   // Overordnet størrelse: multiplikativ skala rundt 1.0 (logoen «puster» i størrelse).
   widthScale: { center: 1, std: 0.14, period: 2.1, damping: 0.7, min: 0.72, max: 1.3 },
 };
@@ -86,7 +107,8 @@ class OscillatorChannel {
 
   step(dt: number): number {
     // Semi-implisitt Euler (oppdater hastighet før posisjon) – stabil for et oscillerende system.
-    this.v += (-this.k * this.x - this.c * this.v) * dt + this.forceStd * Math.sqrt(dt) * this.gaussian();
+    this.v +=
+      (-this.k * this.x - this.c * this.v) * dt + this.forceStd * Math.sqrt(dt) * this.gaussian();
     this.x += this.v * dt;
     const value = this.cfg.center + this.x;
     return Math.min(this.cfg.max, Math.max(this.cfg.min, value));
@@ -98,7 +120,9 @@ class OscillatorChannel {
  * kanalene fram `dt` sekunder og returnerer parameterne. `random` er `Math.random` som standard
  * (ny bevegelse hver gang); tester kan injisere en deterministisk kilde.
  */
-export function createOrganicMotion(random: () => number = Math.random): (dt: number) => LogoParams {
+export function createOrganicMotion(
+  random: () => number = Math.random,
+): (dt: number) => LogoParams {
   const gaussian = makeGaussian(random);
   const thickness = new OscillatorChannel(CHANNELS.thickness, gaussian);
   const lineLength = new OscillatorChannel(CHANNELS.lineLength, gaussian);
@@ -155,14 +179,25 @@ const CIRCLE_PERIODS = { offset: 2.4, len: 2.2, rot: 2.6 };
  * (dx, dy) og på kontrollhåndtakenes lengde (lenScale) og rotasjon (rot). Litt ulik periode per
  * anker gjør at de ikke svinger i takt. Ny `Math.random`-strøm hver gang som standard.
  */
-export function createCircleMotion(random: () => number = Math.random): (dt: number) => CircleAnchorNoise[] {
+export function createCircleMotion(
+  random: () => number = Math.random,
+): (dt: number) => CircleAnchorNoise[] {
   const gaussian = makeGaussian(random);
   const anchors = Array.from({ length: 4 }, (_, i) => {
     const spread = 1 + 0.13 * i;
     return {
-      dx: new OscillatorChannel({ ...CIRCLE_OFFSET, period: CIRCLE_PERIODS.offset * spread }, gaussian),
-      dy: new OscillatorChannel({ ...CIRCLE_OFFSET, period: CIRCLE_PERIODS.offset * spread * 1.08 }, gaussian),
-      lenScale: new OscillatorChannel({ ...CIRCLE_LEN, period: CIRCLE_PERIODS.len * spread }, gaussian),
+      dx: new OscillatorChannel(
+        { ...CIRCLE_OFFSET, period: CIRCLE_PERIODS.offset * spread },
+        gaussian,
+      ),
+      dy: new OscillatorChannel(
+        { ...CIRCLE_OFFSET, period: CIRCLE_PERIODS.offset * spread * 1.08 },
+        gaussian,
+      ),
+      lenScale: new OscillatorChannel(
+        { ...CIRCLE_LEN, period: CIRCLE_PERIODS.len * spread },
+        gaussian,
+      ),
       rot: new OscillatorChannel({ ...CIRCLE_ROT, period: CIRCLE_PERIODS.rot * spread }, gaussian),
     };
   });
@@ -184,7 +219,12 @@ const BEZIER_CIRCLE_K = (4 / 3) * (Math.SQRT2 - 1); // ≈ 0,5523
  * Bygger en lukket sirkel (i px) av fire kubiske bézier-segmenter, med støy på hvert ankers
  * posisjon og på kontrollhåndtakenes lengde og rotasjon – så sirkelen puster og flyter.
  */
-export function buildCirclePath(cx: number, cy: number, r: number, noise: CircleAnchorNoise[]): string {
+export function buildCirclePath(
+  cx: number,
+  cy: number,
+  r: number,
+  noise: CircleAnchorNoise[],
+): string {
   const round = (v: number) => v.toFixed(2);
   const anchors = noise.map((n, i) => {
     const theta = (i * Math.PI) / 2; // fire ankre: høyre, bunn, venstre, topp

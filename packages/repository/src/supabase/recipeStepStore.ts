@@ -13,7 +13,11 @@ const RECIPE_INGREDIENTS = "recipe_ingredients";
  */
 export function createSupabaseRecipeStepStore(client: SupabaseClient): RecipeStepRowStore {
   return {
-    async replaceSteps(recipeId: string, steps: unknown[], provenanceRunId: string | null): Promise<void> {
+    async replaceSteps(
+      recipeId: string,
+      steps: unknown[],
+      provenanceRunId: string | null,
+    ): Promise<void> {
       const { error } = await client.rpc("replace_recipe_steps", {
         p_recipe_id: recipeId,
         steps,
@@ -42,7 +46,9 @@ export function createSupabaseRecipeStepStore(client: SupabaseClient): RecipeSte
         .select("position")
         .eq("recipe_id", recipeId);
       if (error) {
-        throw new RepositoryError(`Supabase select (recipe_ingredients posisjoner) feilet: ${error.message}`);
+        throw new RepositoryError(
+          `Supabase select (recipe_ingredients posisjoner) feilet: ${error.message}`,
+        );
       }
       return ((data ?? []) as { position: number }[]).map((entry) => entry.position);
     },

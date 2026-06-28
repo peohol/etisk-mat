@@ -18,7 +18,8 @@ export function AuthForms({ next }: { next?: string }) {
   const [resetState, resetAction, resetPending] = useActionState(requestPasswordReset, INITIAL);
 
   const state = mode === "signin" ? signInState : mode === "signup" ? signUpState : resetState;
-  const pending = mode === "signin" ? signInPending : mode === "signup" ? signUpPending : resetPending;
+  const pending =
+    mode === "signin" ? signInPending : mode === "signup" ? signUpPending : resetPending;
 
   return (
     <div className="em-authmodule" style={{ maxWidth: 420, marginInline: "auto", width: "100%" }}>
@@ -54,12 +55,18 @@ export function AuthForms({ next }: { next?: string }) {
               <input type="email" name="email" required autoComplete="email" className="em-input" />
             </label>
             {state.error ? (
-              <p className="em-formerror" style={{ margin: 0 }}>{state.error}</p>
+              <p className="em-formerror" style={{ margin: 0 }}>
+                {state.error}
+              </p>
             ) : null}
             {state.message ? (
               <p style={{ fontSize: 13, color: "var(--em-good)", margin: 0 }}>{state.message}</p>
             ) : null}
-            <button type="submit" disabled={pending} className="em-btn em-btn--primary em-btn--block">
+            <button
+              type="submit"
+              disabled={pending}
+              className="em-btn em-btn--primary em-btn--block"
+            >
               {pending ? "Vent litt …" : "Send lenke"}
             </button>
             <button
@@ -97,12 +104,18 @@ export function AuthForms({ next }: { next?: string }) {
               <PasswordMatchFields label="Passord" confirmLabel="Gjenta passord" />
             )}
             {state.error ? (
-              <p className="em-formerror" style={{ margin: 0 }}>{state.error}</p>
+              <p className="em-formerror" style={{ margin: 0 }}>
+                {state.error}
+              </p>
             ) : null}
             {state.message ? (
               <p style={{ fontSize: 13, color: "var(--em-good)", margin: 0 }}>{state.message}</p>
             ) : null}
-            <button type="submit" disabled={pending} className="em-btn em-btn--primary em-btn--block">
+            <button
+              type="submit"
+              disabled={pending}
+              className="em-btn em-btn--primary em-btn--block"
+            >
               {pending ? "Vent litt …" : mode === "signin" ? "Logg inn" : "Opprett konto"}
             </button>
             {mode === "signin" ? (

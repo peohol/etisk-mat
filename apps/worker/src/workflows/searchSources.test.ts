@@ -54,7 +54,15 @@ describe("searchSources (frakoblet)", () => {
     const client = createStubModelClient(() =>
       JSON.stringify({
         query: input.query,
-        candidates: [{ url: "ikke-en-url", title: "X", dimension: "nutrition", rationale: "Y", confidence: 0.5 }],
+        candidates: [
+          {
+            url: "ikke-en-url",
+            title: "X",
+            dimension: "nutrition",
+            rationale: "Y",
+            confidence: 0.5,
+          },
+        ],
       }),
     );
     const result = await searchSources(input, client, { now: fixedNow, createId: seqId });

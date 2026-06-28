@@ -1,4 +1,8 @@
-import { UserPreferences, type IngredientPreferences, type RecipeFilterPreferences } from "@etisk-mat/domain";
+import {
+  UserPreferences,
+  type IngredientPreferences,
+  type RecipeFilterPreferences,
+} from "@etisk-mat/domain";
 
 /** Rad i `user_preferences`-tabellen (snake_case). Filtre/ingrediens-preferanser lagres som jsonb. */
 export interface UserPreferencesRow {

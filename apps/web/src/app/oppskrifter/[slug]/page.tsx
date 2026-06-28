@@ -23,11 +23,7 @@ export async function generateMetadata({
   return { title: visible ? `${recipe.title} – Etisk mat` : "Oppskrift – Etisk mat" };
 }
 
-export default async function RecipeDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function RecipeDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const recipe = await publishedRecipeViewBySlug(slug);
   if (!recipe) notFound();

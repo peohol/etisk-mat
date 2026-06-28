@@ -11,11 +11,7 @@ import { FORMULA_VERSIONS } from "./versions";
  */
 
 export type WqUnit =
-  | "wq_feeding"
-  | "wq_environment"
-  | "wq_health"
-  | "wq_behaviour"
-  | "wq_slaughter";
+  "wq_feeding" | "wq_environment" | "wq_health" | "wq_behaviour" | "wq_slaughter";
 
 export interface FishWelfareRubricInput {
   /** Beregnet dødelighetsrisiko i sjøfasen, i prosent `[0, 100]` (kildebelagt rådata). */
@@ -168,12 +164,15 @@ export function mapHenWelfareRubric(input: HenWelfareRubricInput = {}): FishWelf
     {
       unit: "wq_health",
       value: clamp(HEN_HEALTH + dvp, 0, 100),
-      rationale: "Svært god norsk fjørfehelse, lavt legemiddelforbruk (kvalitativt; ingen mortalitetstall)",
+      rationale:
+        "Svært god norsk fjørfehelse, lavt legemiddelforbruk (kvalitativt; ingen mortalitetstall)",
     },
     {
       unit: "wq_behaviour",
       value: clamp((cageFree ? HEN_BEHAVIOUR_CAGEFREE : HEN_BEHAVIOUR_CAGED) + dvp, 0, 100),
-      rationale: cageFree ? "Vagle/reir/sandbad innendørs (sjablong)" : "Begrenset atferd i bur (sjablong)",
+      rationale: cageFree
+        ? "Vagle/reir/sandbad innendørs (sjablong)"
+        : "Begrenset atferd i bur (sjablong)",
     },
     {
       unit: "wq_slaughter",
@@ -229,7 +228,9 @@ const CATTLE_FEEDING = 60; // fôring i hovedsak ivaretatt
 const CATTLE_DVP_BONUS = 5; // systematisk velferdsarbeid via DVP
 
 /** Beregner de fem `wq_*`-delskårene for melkeku fra norske velferdsfakta. Ren funksjon. */
-export function mapDairyCattleWelfareRubric(input: CattleWelfareRubricInput = {}): FishWelfareRubricResult {
+export function mapDairyCattleWelfareRubric(
+  input: CattleWelfareRubricInput = {},
+): FishWelfareRubricResult {
   const housing = input.housing ?? "mixed";
   const grazing = input.grazing ?? true;
   const dvpEnrolled = input.dvpEnrolled ?? true;
@@ -255,7 +256,8 @@ export function mapDairyCattleWelfareRubric(input: CattleWelfareRubricInput = {}
     {
       unit: "wq_health",
       value: clamp(CATTLE_HEALTH + dvp, 0, 100),
-      rationale: "Svært god norsk dyrehelse, lavt legemiddelforbruk (kvalitativt; ingen mortalitetsanker)",
+      rationale:
+        "Svært god norsk dyrehelse, lavt legemiddelforbruk (kvalitativt; ingen mortalitetsanker)",
     },
     {
       unit: "wq_behaviour",

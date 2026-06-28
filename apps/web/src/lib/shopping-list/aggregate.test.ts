@@ -12,9 +12,15 @@ const CATEGORY_LABELS = {
 
 const META = new Map<string, ShoppingIngredientMeta>([
   // 20 kr/kg, bånd 10–40.
-  ["ing-gulrot", { name: "Gulrot", category: "grønnsak", nokPerKg: 20, nokPerKgLow: 10, nokPerKgHigh: 40 }],
+  [
+    "ing-gulrot",
+    { name: "Gulrot", category: "grønnsak", nokPerKg: 20, nokPerKgLow: 10, nokPerKgHigh: 40 },
+  ],
   ["ing-linser", { name: "Linser", category: "belgfrukt", nokPerKg: 30 }],
-  ["ing-loek", { name: "Løk", category: "grønnsak", nokPerKg: 15, nokPerKgLow: 12, nokPerKgHigh: 25 }],
+  [
+    "ing-loek",
+    { name: "Løk", category: "grønnsak", nokPerKg: 15, nokPerKgLow: 12, nokPerKgHigh: 25 },
+  ],
 ]);
 
 function build(args: {

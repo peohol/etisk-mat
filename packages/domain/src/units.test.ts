@@ -27,7 +27,10 @@ describe("displayToCanonical", () => {
 
 describe("displayToCanonical – stk", () => {
   it("regner stk om til gram med standardvekt (gramPerPiece)", () => {
-    expect(displayToCanonical(2, "stk", { gramPerPiece: 60 })).toEqual({ quantity: 120, unit: "g" });
+    expect(displayToCanonical(2, "stk", { gramPerPiece: 60 })).toEqual({
+      quantity: 120,
+      unit: "g",
+    });
   });
 
   it("kaster når stk mangler standardvekt", () => {
@@ -36,8 +39,10 @@ describe("displayToCanonical – stk", () => {
 });
 
 describe("displayUnitOptions", () => {
-  const units = (canonical: Parameters<typeof displayUnitOptions>[0], facts?: Parameters<typeof displayUnitOptions>[1]) =>
-    displayUnitOptions(canonical, facts).map((o) => o.unit);
+  const units = (
+    canonical: Parameters<typeof displayUnitOptions>[0],
+    facts?: Parameters<typeof displayUnitOptions>[1],
+  ) => displayUnitOptions(canonical, facts).map((o) => o.unit);
 
   it("masse uten ingrediensdata viser kun gram (hovedvisning)", () => {
     const options = displayUnitOptions({ quantity: 100, unit: "g" });
@@ -47,7 +52,12 @@ describe("displayUnitOptions", () => {
   it("masse med tetthet viser også volum; lite volum (< 60 ml) gir ts/ss", () => {
     // 30 g honning, tetthet 1,4 g/ml ⇒ ~21,4 ml (< 60) ⇒ ml + ts + ss.
     const options = displayUnitOptions({ quantity: 30, unit: "g" }, { densityGramPerMl: 1.4 });
-    expect(units({ quantity: 30, unit: "g" }, { densityGramPerMl: 1.4 })).toEqual(["g", "ml", "ts", "ss"]);
+    expect(units({ quantity: 30, unit: "g" }, { densityGramPerMl: 1.4 })).toEqual([
+      "g",
+      "ml",
+      "ts",
+      "ss",
+    ]);
     const ml = options.find((o) => o.unit === "ml")!;
     expect(ml.quantity).toBeCloseTo(30 / 1.4);
     expect(ml.derived).toBe(true);
@@ -84,13 +94,21 @@ describe("displayUnitOptions", () => {
   });
 
   it("ignorerer ugyldig tetthet/standardvekt (≤ 0)", () => {
-    expect(units({ quantity: 100, unit: "g" }, { densityGramPerMl: 0, gramPerPiece: -5 })).toEqual(["g"]);
+    expect(units({ quantity: 100, unit: "g" }, { densityGramPerMl: 0, gramPerPiece: -5 })).toEqual([
+      "g",
+    ]);
   });
 
   it("masse med delenhet-standardvekt viser delenhet↔g (ADR 0123)", () => {
     // 6 g, 3 g/fedd ⇒ 2 fedd. `unit` er «stk», men etiketten er «fedd».
-    const options = displayUnitOptions({ quantity: 6, unit: "g" }, { gramPerCountedUnit: { fedd: 3 } });
-    expect(units({ quantity: 6, unit: "g" }, { gramPerCountedUnit: { fedd: 3 } })).toEqual(["g", "stk"]);
+    const options = displayUnitOptions(
+      { quantity: 6, unit: "g" },
+      { gramPerCountedUnit: { fedd: 3 } },
+    );
+    expect(units({ quantity: 6, unit: "g" }, { gramPerCountedUnit: { fedd: 3 } })).toEqual([
+      "g",
+      "stk",
+    ]);
     const fedd = options.find((o) => o.countedUnit === "fedd");
     expect(fedd).toBeDefined();
     expect(fedd!.unit).toBe("stk");
@@ -112,12 +130,17 @@ describe("displayUnitOptions", () => {
   });
 
   it("ignorerer ugyldig delenhet-standardvekt (≤ 0)", () => {
-    const options = displayUnitOptions({ quantity: 6, unit: "g" }, { gramPerCountedUnit: { fedd: 0 } });
+    const options = displayUnitOptions(
+      { quantity: 6, unit: "g" },
+      { gramPerCountedUnit: { fedd: 0 } },
+    );
     expect(options.some((o) => o.countedUnit === "fedd")).toBe(false);
   });
 
   it("delenhet-standardvekt på en VOLUM-mengde gir ingen delenhet-visning (kun masse-stien)", () => {
-    expect(units({ quantity: 100, unit: "ml" }, { gramPerCountedUnit: { fedd: 3 } })).toEqual(["ml"]);
+    expect(units({ quantity: 100, unit: "ml" }, { gramPerCountedUnit: { fedd: 3 } })).toEqual([
+      "ml",
+    ]);
   });
 
   it("behandler et tetthets-utledet volum som EGENTLIG er 60 ml som stort, tross flyttall (Codex P2)", () => {

@@ -99,7 +99,9 @@ describe("SupabaseUserRatingRepository", () => {
   it("save avviser duplikat (samme bruker + oppskrift)", async () => {
     const repo = new SupabaseUserRatingRepository(new FakeUserRatingStore(), FIXTURE_OPTS);
     await repo.save(ratingInput(ID1, USER_A, 4));
-    await expect(repo.save(ratingInput(ID2, USER_A, 2))).rejects.toBeInstanceOf(DuplicateEntityError);
+    await expect(repo.save(ratingInput(ID2, USER_A, 2))).rejects.toBeInstanceOf(
+      DuplicateEntityError,
+    );
   });
 
   it("upsert ERSTATTER brukerens forrige stemme (én per bruker per oppskrift)", async () => {
@@ -141,9 +143,7 @@ describe("SupabaseUserRatingRepository", () => {
     const OTHER_RECIPE = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
     await repo.save(ratingInput(ID1, USER_A, 5));
     await repo.save(ratingInput(ID2, USER_A, 3, { recipeId: OTHER_RECIPE }));
-    await repo.save(
-      ratingInput("33333333-3333-4333-8333-333333333333", USER_B, 2),
-    );
+    await repo.save(ratingInput("33333333-3333-4333-8333-333333333333", USER_B, 2));
     const mine = await repo.listForUser(USER_A);
     expect(mine).toHaveLength(2);
     expect(mine.every((rating) => rating.userId === USER_A)).toBe(true);

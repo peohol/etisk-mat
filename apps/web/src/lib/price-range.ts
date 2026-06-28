@@ -40,7 +40,10 @@ export function aggregateRecipePriceRange(
     const band = bandByLine[i];
     const central = line.nokPerKg;
     const hasValidBand =
-      band?.nokPerKgLow != null && band?.nokPerKgHigh != null && Number.isFinite(central) && central > 0;
+      band?.nokPerKgLow != null &&
+      band?.nokPerKgHigh != null &&
+      Number.isFinite(central) &&
+      central > 0;
     if (hasValidBand) {
       hasBand = true;
       lowNok += line.costPerServingNok * (band!.nokPerKgLow! / central);

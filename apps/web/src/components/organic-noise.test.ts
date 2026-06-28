@@ -50,7 +50,9 @@ describe("createOrganicMotion", () => {
     const samples = run(3, 8000);
     for (const key of KEYS) {
       const mean = samples.reduce((acc, s) => acc + s[key], 0) / samples.length;
-      const std = Math.sqrt(samples.reduce((acc, s) => acc + (s[key] - mean) ** 2, 0) / samples.length);
+      const std = Math.sqrt(
+        samples.reduce((acc, s) => acc + (s[key] - mean) ** 2, 0) / samples.length,
+      );
       // Mean-reverting mot sentrum.
       expect(Math.abs(mean - CHANNELS[key].center)).toBeLessThan(CHANNELS[key].std);
       // Merkbar, men moderat bevegelse (verken død eller ekstrem).

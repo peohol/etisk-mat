@@ -9,18 +9,18 @@
 
   // ── Norske etiketter + visuell tone per steg-type ─────────────────────────
   const KIND = {
-    preheat:            { label: "Forvarming",      chip: "accent" },
-    gather_ingredients: { label: "Finn frem",       chip: "data" },
-    gather_equipment:   { label: "Utstyr",          chip: "data" },
-    prep:               { label: "Klargjøring",     chip: "neutral" },
-    measure:            { label: "Oppmåling",       chip: "neutral" },
-    combine:            { label: "Blanding",        chip: "neutral" },
-    cook:               { label: "Steking",         chip: "accent" },
-    bake:               { label: "Steking i ovn",   chip: "accent" },
-    wait:               { label: "Venting",         chip: "neutral" },
-    rest:               { label: "Hviling",         chip: "neutral" },
-    serve:              { label: "Servering",       chip: "good" },
-    note:               { label: "Merknad",         chip: "neutral" },
+    preheat: { label: "Forvarming", chip: "accent" },
+    gather_ingredients: { label: "Finn frem", chip: "data" },
+    gather_equipment: { label: "Utstyr", chip: "data" },
+    prep: { label: "Klargjøring", chip: "neutral" },
+    measure: { label: "Oppmåling", chip: "neutral" },
+    combine: { label: "Blanding", chip: "neutral" },
+    cook: { label: "Steking", chip: "accent" },
+    bake: { label: "Steking i ovn", chip: "accent" },
+    wait: { label: "Venting", chip: "neutral" },
+    rest: { label: "Hviling", chip: "neutral" },
+    serve: { label: "Servering", chip: "good" },
+    note: { label: "Merknad", chip: "neutral" },
   };
 
   const BLESSING = "Måtte denne maten gi deg energi til å gjøre noe godt for andre og deg selv🙏";
@@ -47,9 +47,15 @@
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "nb-NO";
       synth.speak(u);
-    } catch (e) { /* tale ikke tilgjengelig */ }
+    } catch (e) {
+      /* tale ikke tilgjengelig */
+    }
   }
-  function cancelSpeech() { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} }
+  function cancelSpeech() {
+    try {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+    } catch (e) {}
+  }
 
   // ── Kort pip når en timer er ferdig ──────────────────────────────────────
   function beep() {
@@ -60,11 +66,15 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.frequency.value = 880;
-      osc.connect(gain); gain.connect(ctx.destination);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
       gain.gain.setValueAtTime(0.15, ctx.currentTime);
-      osc.start(); osc.stop(ctx.currentTime + 0.25);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
       osc.onended = () => ctx.close();
-    } catch (e) { /* ingen lyd tilgjengelig */ }
+    } catch (e) {
+      /* ingen lyd tilgjengelig */
+    }
   }
 
   // ── Deterministisk steg-bygging (port av packages/scoring/guidedSteps.ts) ──
@@ -76,9 +86,11 @@
   }
   function detectTimer(text) {
     const min = matchDuration(text, "minutter|minutt|min");
-    if (min !== undefined) return { durationSeconds: Math.round(min * 60), label: shortLabel(text) };
+    if (min !== undefined)
+      return { durationSeconds: Math.round(min * 60), label: shortLabel(text) };
     const hr = matchDuration(text, "timer|time");
-    if (hr !== undefined) return { durationSeconds: Math.round(hr * 3600), label: shortLabel(text) };
+    if (hr !== undefined)
+      return { durationSeconds: Math.round(hr * 3600), label: shortLabel(text) };
     return undefined;
   }
   function shortLabel(text) {
@@ -104,15 +116,36 @@
     if (recipe.ingredients.length > 0) {
       const parts = recipe.ingredients.map((l) => {
         const ing = EM.ingredientById[l.ingredientId] || { name: l.ingredientId };
-        return l.displayQuantity + " " + l.displayUnit + " " + ing.name + (l.note ? " (" + l.note + ")" : "");
+        return (
+          l.displayQuantity +
+          " " +
+          l.displayUnit +
+          " " +
+          ing.name +
+          (l.note ? " (" + l.note + ")" : "")
+        );
       });
-      steps.push({ id: recipe.id + "-step-" + order, order, kind: "gather_ingredients",
-        text: "Finn frem følgende: " + parts.join(", ") + ".", equipment: [], timer: null, sensoryCue: null });
+      steps.push({
+        id: recipe.id + "-step-" + order,
+        order,
+        kind: "gather_ingredients",
+        text: "Finn frem følgende: " + parts.join(", ") + ".",
+        equipment: [],
+        timer: null,
+        sensoryCue: null,
+      });
       order += 1;
     }
     recipe.steps.forEach((text) => {
-      steps.push({ id: recipe.id + "-step-" + order, order, kind: detectKind(text),
-        text, equipment: [], timer: detectTimer(text) || null, sensoryCue: null });
+      steps.push({
+        id: recipe.id + "-step-" + order,
+        order,
+        kind: detectKind(text),
+        text,
+        equipment: [],
+        timer: detectTimer(text) || null,
+        sensoryCue: null,
+      });
       order += 1;
     });
     return steps;
@@ -124,7 +157,8 @@
       const ing = EM.ingredientById[l.ingredientId];
       const category = ing ? ing.category : "annet";
       const name = ing ? ing.name : l.ingredientId;
-      const quantity = l.displayQuantity + " " + l.displayUnit + (l.note ? " (" + l.note + ")" : "");
+      const quantity =
+        l.displayQuantity + " " + l.displayUnit + (l.note ? " (" + l.note + ")" : "");
       const items = by.get(category) || [];
       items.push({ position, name, quantity });
       by.set(category, items);
@@ -159,7 +193,9 @@
     const didAutoAdvance = React.useRef(false);
 
     const totalGather = React.useMemo(
-      () => gatherGroups.reduce((sum, g) => sum + g.items.length, 0), [gatherGroups]);
+      () => gatherGroups.reduce((sum, g) => sum + g.items.length, 0),
+      [gatherGroups],
+    );
     const lastIndex = steps.length - 1;
     const step = steps[current];
 
@@ -177,7 +213,9 @@
           if (Array.isArray(saved.gathered)) setGathered(new Set(saved.gathered));
           if (Array.isArray(saved.completed)) setCompleted(new Set(saved.completed));
         }
-      } catch (e) { /* ignorer */ }
+      } catch (e) {
+        /* ignorer */
+      }
       setHydrated(true);
     }, [storageKey, steps.length]);
 
@@ -185,23 +223,38 @@
     React.useEffect(() => {
       if (!hydrated || finished) return;
       try {
-        window.localStorage.setItem(storageKey, JSON.stringify({
-          current, gathered: [...gathered], completed: [...completed],
-        }));
-      } catch (e) { /* ignorer */ }
+        window.localStorage.setItem(
+          storageKey,
+          JSON.stringify({
+            current,
+            gathered: [...gathered],
+            completed: [...completed],
+          }),
+        );
+      } catch (e) {
+        /* ignorer */
+      }
     }, [hydrated, finished, current, gathered, completed, storageKey]);
 
     const goPrev = React.useCallback(() => setCurrent((i) => Math.max(0, i - 1)), []);
     const goNext = React.useCallback(() => {
-      setCompleted((prev) => { const n = new Set(prev); n.add(current); return n; });
+      setCompleted((prev) => {
+        const n = new Set(prev);
+        n.add(current);
+        return n;
+      });
       if (current >= steps.length - 1) setFinished(true);
       else setCurrent(current + 1);
     }, [current, steps.length]);
 
     const resetProgress = React.useCallback(() => {
-      setCurrent(0); setGathered(new Set()); setCompleted(new Set());
+      setCurrent(0);
+      setGathered(new Set());
+      setCompleted(new Set());
       didAutoAdvance.current = false;
-      try { window.localStorage.removeItem(storageKey); } catch (e) {}
+      try {
+        window.localStorage.removeItem(storageKey);
+      } catch (e) {}
     }, [storageKey]);
 
     // Nedtelling fra veggklokken (tar igjen ved bakgrunns-strupning).
@@ -212,7 +265,10 @@
           const next = prev.map((timer) => {
             if (timer.done) return timer;
             const remaining = Math.max(0, Math.ceil((timer.endsAt - Date.now()) / 1000));
-            if (remaining <= 0) { anyDone = true; return { ...timer, remaining: 0, done: true }; }
+            if (remaining <= 0) {
+              anyDone = true;
+              return { ...timer, remaining: 0, done: true };
+            }
             return { ...timer, remaining };
           });
           if (anyDone) beep();
@@ -227,14 +283,32 @@
       const onKeyDown = (event) => {
         if (finished) return;
         const target = event.target;
-        const inControl = target instanceof HTMLButtonElement
-          || target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+        const inControl =
+          target instanceof HTMLButtonElement ||
+          target instanceof HTMLInputElement ||
+          target instanceof HTMLTextAreaElement;
         switch (event.key) {
-          case "ArrowLeft": case "ArrowUp": event.preventDefault(); goPrev(); break;
-          case "ArrowRight": case "ArrowDown": event.preventDefault(); goNext(); break;
-          case " ": if (inControl) return; event.preventDefault(); goNext(); break;
-          case "Backspace": event.preventDefault(); goPrev(); break;
-          default: break;
+          case "ArrowLeft":
+          case "ArrowUp":
+            event.preventDefault();
+            goPrev();
+            break;
+          case "ArrowRight":
+          case "ArrowDown":
+            event.preventDefault();
+            goNext();
+            break;
+          case " ":
+            if (inControl) return;
+            event.preventDefault();
+            goNext();
+            break;
+          case "Backspace":
+            event.preventDefault();
+            goPrev();
+            break;
+          default:
+            break;
         }
       };
       window.addEventListener("keydown", onKeyDown);
@@ -246,14 +320,24 @@
       let lock = null;
       const nav = navigator;
       if (nav.wakeLock) {
-        nav.wakeLock.request("screen").then((s) => { lock = s; }).catch(() => undefined);
+        nav.wakeLock
+          .request("screen")
+          .then((s) => {
+            lock = s;
+          })
+          .catch(() => undefined);
       }
-      return () => { if (lock) lock.release().catch(() => undefined); };
+      return () => {
+        if (lock) lock.release().catch(() => undefined);
+      };
     }, []);
 
     // Les opp gjeldende steg når opplesing er på.
     React.useEffect(() => {
-      if (!readAloud || finished) { cancelSpeech(); return; }
+      if (!readAloud || finished) {
+        cancelSpeech();
+        return;
+      }
       const active = steps[current];
       if (!active) return;
       speakText(active.text);
@@ -273,22 +357,35 @@
     // Avslutnings-hilsen i 4 sekunder, så tilbake til oppskriftene. Nullstill lagret framdrift.
     React.useEffect(() => {
       if (!finished) return;
-      try { window.localStorage.removeItem(storageKey); } catch (e) {}
+      try {
+        window.localStorage.removeItem(storageKey);
+      } catch (e) {}
       const id = window.setTimeout(() => onFinishNavigate && onFinishNavigate(), 4000);
       return () => window.clearTimeout(id);
     }, [finished, storageKey]);
 
     const toggleGathered = React.useCallback((position) => {
-      setGathered((prev) => { const n = new Set(prev); n.has(position) ? n.delete(position) : n.add(position); return n; });
+      setGathered((prev) => {
+        const n = new Set(prev);
+        n.has(position) ? n.delete(position) : n.add(position);
+        return n;
+      });
     }, []);
     const startTimer = React.useCallback((target) => {
       if (!target.timer) return;
       counter.current += 1;
       const { durationSeconds, label } = target.timer;
-      setTimers((prev) => [...prev, {
-        key: target.id + "-" + counter.current, label, totalSeconds: durationSeconds,
-        endsAt: Date.now() + durationSeconds * 1000, remaining: durationSeconds, done: false,
-      }]);
+      setTimers((prev) => [
+        ...prev,
+        {
+          key: target.id + "-" + counter.current,
+          label,
+          totalSeconds: durationSeconds,
+          endsAt: Date.now() + durationSeconds * 1000,
+          remaining: durationSeconds,
+          done: false,
+        },
+      ]);
     }, []);
     const dismissTimer = React.useCallback((key) => {
       setTimers((prev) => prev.filter((t) => t.key !== key));
@@ -300,15 +397,26 @@
       return (
         <div className={rootCls}>
           <div className="emd-cook__blessing">
-            <span className="emd-cook__blessingmark"><window.BrandMark size={mobile ? 34 : 40} /></span>
+            <span className="emd-cook__blessingmark">
+              <window.BrandMark size={mobile ? 34 : 40} />
+            </span>
             <p className="emd-cook__blessingtext em-display">{BLESSING}</p>
-            <p className="em-faint" style={{ fontSize: 13 }}>Tar deg tilbake til oppskriftene …</p>
+            <p className="em-faint" style={{ fontSize: 13 }}>
+              Tar deg tilbake til oppskriftene …
+            </p>
           </div>
         </div>
       );
     }
 
-    if (!step) return <div className={rootCls}><div className="emd-cook__main"><p className="em-muted">Ingen steg å vise.</p></div></div>;
+    if (!step)
+      return (
+        <div className={rootCls}>
+          <div className="emd-cook__main">
+            <p className="em-muted">Ingen steg å vise.</p>
+          </div>
+        </div>
+      );
 
     const isLast = current === lastIndex;
     const progress = Math.round(((current + 1) / steps.length) * 100);
@@ -319,110 +427,136 @@
     return (
       <div className={rootCls}>
         <div className="emd-cook__main">
-        {/* Topp: exit, tittel, framdrift, kontroller */}
-        <header className="emd-cook__head">
-          <div className="emd-cook__bar">
-            <button className="emd-cook__exit" onClick={() => onExit && onExit()}>
-              <Icon name="close" size={14} /> Avslutt veiledning
-            </button>
-            <div className="emd-cook__controls">
-              {(current > 0 || completed.size > 0 || gathered.size > 0) && (
-                <button className="emd-cook__ctrl" onClick={resetProgress}>
-                  <Icon name="swap" size={13} /> Start på nytt
+          {/* Topp: exit, tittel, framdrift, kontroller */}
+          <header className="emd-cook__head">
+            <div className="emd-cook__bar">
+              <button className="emd-cook__exit" onClick={() => onExit && onExit()}>
+                <Icon name="close" size={14} /> Avslutt veiledning
+              </button>
+              <div className="emd-cook__controls">
+                {(current > 0 || completed.size > 0 || gathered.size > 0) && (
+                  <button className="emd-cook__ctrl" onClick={resetProgress}>
+                    <Icon name="swap" size={13} /> Start på nytt
+                  </button>
+                )}
+                <button
+                  className={"emd-cook__ctrl" + (readAloud ? " is-on" : "")}
+                  aria-pressed={readAloud}
+                  onClick={() => setReadAloud((on) => !on)}
+                >
+                  <Icon name="sound" size={14} /> Les opp · {readAloud ? "på" : "av"}
                 </button>
+              </div>
+            </div>
+            <h1 className="emd-cook__title em-display">{recipe.title}</h1>
+            <div className="emd-cook__progresshead">
+              <span className="em-eyebrow">
+                Steg {current + 1} av {steps.length}
+              </span>
+              <span className="em-faint" style={{ fontSize: 12 }}>
+                {progress}%
+              </span>
+            </div>
+            <div className="emd-cook__progress">
+              <span style={{ width: progress + "%" }} />
+            </div>
+            <p className="em-faint emd-cook__tips">
+              Tips: piltaster, mellomrom (neste) eller backspace (forrige).
+            </p>
+          </header>
+
+          {/* Forrige-steg (sammendrag) */}
+          {current > 0 && (
+            <button className="emd-cook__prev" onClick={goPrev}>
+              <span className="em-eyebrow">
+                ↑ Forrige{completed.has(current - 1) ? " · ✓ fullført" : ""}
+              </span>
+              <span className="emd-cook__prevtext">{stepPreview(steps[current - 1])}</span>
+            </button>
+          )}
+
+          {/* Gjeldende steg */}
+          <section className="emd-cook__stepcard">
+            <div className="emd-cook__steptop">
+              <Chip kind={kind.chip}>{kind.label}</Chip>
+              {completed.has(current) && (
+                <span className="emd-cook__done">
+                  <Icon name="check" size={13} /> Fullført
+                </span>
               )}
-              <button className={"emd-cook__ctrl" + (readAloud ? " is-on" : "")}
-                      aria-pressed={readAloud} onClick={() => setReadAloud((on) => !on)}>
-                <Icon name="sound" size={14} /> Les opp · {readAloud ? "på" : "av"}
-              </button>
             </div>
-          </div>
-          <h1 className="emd-cook__title em-display">{recipe.title}</h1>
-          <div className="emd-cook__progresshead">
-            <span className="em-eyebrow">Steg {current + 1} av {steps.length}</span>
-            <span className="em-faint" style={{ fontSize: 12 }}>{progress}%</span>
-          </div>
-          <div className="emd-cook__progress"><span style={{ width: progress + "%" }} /></div>
-          <p className="em-faint emd-cook__tips">Tips: piltaster, mellomrom (neste) eller backspace (forrige).</p>
-        </header>
 
-        {/* Forrige-steg (sammendrag) */}
-        {current > 0 && (
-          <button className="emd-cook__prev" onClick={goPrev}>
-            <span className="em-eyebrow">↑ Forrige{completed.has(current - 1) ? " · ✓ fullført" : ""}</span>
-            <span className="emd-cook__prevtext">{stepPreview(steps[current - 1])}</span>
-          </button>
-        )}
-
-        {/* Gjeldende steg */}
-        <section className="emd-cook__stepcard">
-          <div className="emd-cook__steptop">
-            <Chip kind={kind.chip}>{kind.label}</Chip>
-            {completed.has(current) && (
-              <span className="emd-cook__done"><Icon name="check" size={13} /> Fullført</span>
-            )}
-          </div>
-
-          {showChecklist ? (
-            <div className="emd-gather">
-              <p className="emd-cook__steptext em-display">Finn frem — kryss av etter hvert.</p>
-              {gatherGroups.map((group) => (
-                <div className="emd-gather__group" key={group.categoryLabel}>
-                  <div className="em-eyebrow">{group.categoryLabel}</div>
-                  <ul className="emd-gather__list">
-                    {group.items.map((item) => {
-                      const checked = gathered.has(item.position);
-                      return (
-                        <li key={item.position}>
-                          <button className={"emd-gather__item" + (checked ? " is-checked" : "")}
-                                  aria-pressed={checked} onClick={() => toggleGathered(item.position)}>
-                            <span className="emd-gather__box">{checked && <Icon name="check" size={13} />}</span>
-                            <span className="emd-gather__label">
-                              <span className="em-mono emd-gather__qty">{item.quantity}</span> {lowerFirst(item.name)}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="emd-cook__steptext em-display">{step.text}</p>
-          )}
-
-          {step.equipment.length > 0 && (
-            <p className="emd-cook__meta"><Icon name="flask" size={14} /> Utstyr: {step.equipment.join(", ")}</p>
-          )}
-          {step.sensoryCue && (
-            <p className="emd-cook__cue"><Icon name="info" size={14} /> Tegn på at det er klart: {step.sensoryCue}</p>
-          )}
-
-          {step.timer && (
-            runningTimer ? (
-              <button className="emd-cook__timerbtn is-disabled" disabled>
-                <Icon name="clock" size={15} /> Vent til forrige timer er ferdig om {fmtClock(runningTimer.remaining)}
-              </button>
+            {showChecklist ? (
+              <div className="emd-gather">
+                <p className="emd-cook__steptext em-display">Finn frem — kryss av etter hvert.</p>
+                {gatherGroups.map((group) => (
+                  <div className="emd-gather__group" key={group.categoryLabel}>
+                    <div className="em-eyebrow">{group.categoryLabel}</div>
+                    <ul className="emd-gather__list">
+                      {group.items.map((item) => {
+                        const checked = gathered.has(item.position);
+                        return (
+                          <li key={item.position}>
+                            <button
+                              className={"emd-gather__item" + (checked ? " is-checked" : "")}
+                              aria-pressed={checked}
+                              onClick={() => toggleGathered(item.position)}
+                            >
+                              <span className="emd-gather__box">
+                                {checked && <Icon name="check" size={13} />}
+                              </span>
+                              <span className="emd-gather__label">
+                                <span className="em-mono emd-gather__qty">{item.quantity}</span>{" "}
+                                {lowerFirst(item.name)}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             ) : (
-              <button className="emd-cook__timerbtn" onClick={() => startTimer(step)}>
-                <Icon name="clock" size={15} /> Start timer ({fmtClock(step.timer.durationSeconds)})
-              </button>
-            )
-          )}
-        </section>
+              <p className="emd-cook__steptext em-display">{step.text}</p>
+            )}
 
-        {/* Neste / Ferdig */}
-        {isLast ? (
-          <button className="emd-cook__finish" onClick={() => setFinished(true)}>
-            <Icon name="check" size={17} /> Ferdig
-          </button>
-        ) : (
-          <button className="emd-cook__next" onClick={goNext}>
-            <span className="emd-cook__nexteyebrow">↓ Neste</span>
-            <span className="emd-cook__nexttext">{stepPreview(steps[current + 1])}</span>
-          </button>
-        )}
+            {step.equipment.length > 0 && (
+              <p className="emd-cook__meta">
+                <Icon name="flask" size={14} /> Utstyr: {step.equipment.join(", ")}
+              </p>
+            )}
+            {step.sensoryCue && (
+              <p className="emd-cook__cue">
+                <Icon name="info" size={14} /> Tegn på at det er klart: {step.sensoryCue}
+              </p>
+            )}
+
+            {step.timer &&
+              (runningTimer ? (
+                <button className="emd-cook__timerbtn is-disabled" disabled>
+                  <Icon name="clock" size={15} /> Vent til forrige timer er ferdig om{" "}
+                  {fmtClock(runningTimer.remaining)}
+                </button>
+              ) : (
+                <button className="emd-cook__timerbtn" onClick={() => startTimer(step)}>
+                  <Icon name="clock" size={15} /> Start timer (
+                  {fmtClock(step.timer.durationSeconds)})
+                </button>
+              ))}
+          </section>
+
+          {/* Neste / Ferdig */}
+          {isLast ? (
+            <button className="emd-cook__finish" onClick={() => setFinished(true)}>
+              <Icon name="check" size={17} /> Ferdig
+            </button>
+          ) : (
+            <button className="emd-cook__next" onClick={goNext}>
+              <span className="emd-cook__nexteyebrow">↓ Neste</span>
+              <span className="emd-cook__nexttext">{stepPreview(steps[current + 1])}</span>
+            </button>
+          )}
         </div>
 
         {/* Timer-stripe */}
@@ -433,8 +567,14 @@
                 <div key={timer.key} className={"emd-timerchip" + (timer.done ? " is-done" : "")}>
                   <Icon name="clock" size={14} />
                   <span className="emd-timerchip__label">{timer.label}</span>
-                  <span className="em-mono emd-timerchip__clock">{timer.done ? "Ferdig!" : fmtClock(timer.remaining)}</span>
-                  <button className="emd-timerchip__x" aria-label="Lukk timer" onClick={() => dismissTimer(timer.key)}>
+                  <span className="em-mono emd-timerchip__clock">
+                    {timer.done ? "Ferdig!" : fmtClock(timer.remaining)}
+                  </span>
+                  <button
+                    className="emd-timerchip__x"
+                    aria-label="Lukk timer"
+                    onClick={() => dismissTimer(timer.key)}
+                  >
                     <Icon name="close" size={12} />
                   </button>
                 </div>

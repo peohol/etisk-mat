@@ -5,7 +5,9 @@ import type { UserPreferencesRow, UserPreferencesRowStore } from "./userPreferen
 const TABLE = "user_preferences";
 
 /** Supabase-adapter for `user_preferences` (én rad per bruker, upsert på user_id). */
-export function createSupabaseUserPreferencesStore(client: SupabaseClient): UserPreferencesRowStore {
+export function createSupabaseUserPreferencesStore(
+  client: SupabaseClient,
+): UserPreferencesRowStore {
   return {
     async upsert(row: UserPreferencesRow): Promise<void> {
       const { error } = await client.from(TABLE).upsert(row, { onConflict: "user_id" });

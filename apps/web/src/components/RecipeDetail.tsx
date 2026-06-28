@@ -117,12 +117,18 @@ function StructuredStepList({ steps }: { steps: RecipeStep[] }) {
                   <span className="em-step__t">
                     {step.text}
                     {step.equipment.length > 0 ? (
-                      <span className="em-faint" style={{ display: "block", marginTop: 4, fontSize: 12 }}>
+                      <span
+                        className="em-faint"
+                        style={{ display: "block", marginTop: 4, fontSize: 12 }}
+                      >
                         Utstyr: {step.equipment.join(", ")}
                       </span>
                     ) : null}
                     {step.timer ? (
-                      <span className="em-faint" style={{ display: "block", marginTop: 4, fontSize: 12 }}>
+                      <span
+                        className="em-faint"
+                        style={{ display: "block", marginTop: 4, fontSize: 12 }}
+                      >
                         Tid: ca. {formatStepDuration(step.timer.durationSeconds)}
                       </span>
                     ) : null}
@@ -261,7 +267,12 @@ export function RecipeDetail({
   const perServingFromContributions = (
     pick: (contribution: RecipeView["ingredientContributions"][number]) => number | undefined,
   ): number =>
-    correctedPerServing(recipe.ingredientContributions.map(pick), lineRatios, energyScale, recipe.servings);
+    correctedPerServing(
+      recipe.ingredientContributions.map(pick),
+      lineRatios,
+      energyScale,
+      recipe.servings,
+    );
 
   // Når brukeren har oppgitt et kcal-mål, kan avrundingen av mengdene gi et lite avvik mellom ønsket
   // og faktisk kcal per porsjon. Da markerer vi energiraden med en asterisk og forklarer i en fotnote.
@@ -277,10 +288,16 @@ export function RecipeDetail({
 
   // Bygger en visningsrad (absolutt verdi + «% av anbefalt inntak») fra én rå næringsmengde.
   // `applyKcalNote` gjelder bare per porsjon: kcal-målet skalerer porsjonsmengdene, ikke per-100-g.
-  const toNutritionRow = (row: NutritionAmountRow, amount: number, applyKcalNote: boolean): NutritionRow => {
+  const toNutritionRow = (
+    row: NutritionAmountRow,
+    amount: number,
+    applyKcalNote: boolean,
+  ): NutritionRow => {
     const formatted = fmtNutritionValue(row.unit, amount);
     const withKcalNote =
-      applyKcalNote && showKcalRoundingNote && row.sourceUnit === "kcal" ? `${formatted} *` : formatted;
+      applyKcalNote && showKcalRoundingNote && row.sourceUnit === "kcal"
+        ? `${formatted} *`
+        : formatted;
     const value = row.partial ? `${withKcalNote} †` : withKcalNote;
     const pct = percentOfReferenceIntake(row.sourceUnit, amount, referenceCategory);
     return {
@@ -294,20 +311,28 @@ export function RecipeDetail({
   // Per porsjon: fra de AVRUNDEDE, kcal-/porsjons-skalerte per-linje-bidragene (som før).
   const perServingNutritionRows: NutritionRow[] | null = recipe.nutritionRows
     ? recipe.nutritionRows.map((row) =>
-        toNutritionRow(row, perServingFromContributions((c) => c.nutrients[row.sourceUnit]), true),
+        toNutritionRow(
+          row,
+          perServingFromContributions((c) => c.nutrients[row.sourceUnit]),
+          true,
+        ),
       )
     : null;
   // Per 100 g av retten: rettens iboende sammensetning (uavhengig av porsjonsvalg/kcal-mål).
   const per100gNutritionRows: NutritionRow[] | null = recipe.nutritionRows
     ? recipe.nutritionRows.map((row) => toNutritionRow(row, row.amountPer100g, false))
     : null;
-  const activeNutritionRows = nutritionMode === "perServing" ? perServingNutritionRows : per100gNutritionRows;
+  const activeNutritionRows =
+    nutritionMode === "perServing" ? perServingNutritionRows : per100gNutritionRows;
   // Vises «% av anbefalt daglig inntak» i det hele tatt? (Styrer undertittelen + Helsedir-kilden.)
   const showsNutritionPercent = (perServingNutritionRows ?? []).some((row) => row.percent != null);
   const scaledEnvironmentRows: NutritionRow[] | null = recipe.environmentRows
     ? recipe.environmentRows.map((row) => ({
         label: row.label,
-        value: fmtEnvironmentValue(row.unit, perServingFromContributions((c) => c.environment[row.unit])),
+        value: fmtEnvironmentValue(
+          row.unit,
+          perServingFromContributions((c) => c.environment[row.unit]),
+        ),
       }))
     : null;
 
@@ -324,8 +349,11 @@ export function RecipeDetail({
     return withPrefix ? `ca. ${body}` : body;
   };
   const priceLabel =
-    recipe.pricePerServingNok != null ? moneyRange(priceLowPerServing, priceHighPerServing, true) : null;
-  const hasPriceBand = roundPriceDisplay(priceLowPerServing) !== roundPriceDisplay(priceHighPerServing);
+    recipe.pricePerServingNok != null
+      ? moneyRange(priceLowPerServing, priceHighPerServing, true)
+      : null;
+  const hasPriceBand =
+    roundPriceDisplay(priceLowPerServing) !== roundPriceDisplay(priceHighPerServing);
   const typicalPriceNok =
     recipe.pricePerServingNok != null ? formatNok(priceCentralPerServing) : undefined;
   // Per-linje prisoppdeling fra de indeks-justerte bidragene (én rad per oppskriftslinje med pris).
@@ -343,7 +371,8 @@ export function RecipeDetail({
     .sort((a, b) => b.centralPerServing - a.centralPerServing);
 
   const allUnscored = DETAIL_DIMENSIONS.every(
-    (dimension) => scoreState(recipe.scores.find((s) => s.dimension === dimension)).kind === "unscored",
+    (dimension) =>
+      scoreState(recipe.scores.find((s) => s.dimension === dimension)).kind === "unscored",
   );
 
   const openWhy = (dimension: ScoreDimension) =>
@@ -370,21 +399,30 @@ export function RecipeDetail({
         ) : null}
         <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 14 }}>
           {recipe.totalTimeMinutes != null ? (
-            <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+            <span
+              className="em-faint"
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
+            >
               <Icon name="clock" size={15} />
               {recipe.totalTimeMinutes} min
             </span>
           ) : null}
-          <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+          <span
+            className="em-faint"
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
+          >
             <Icon name="portions" size={15} />
             {recipe.servings} {porsjonWord(recipe.servings)} (oppskrift)
           </span>
-          <span className="em-faint" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+          <span
+            className="em-faint"
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
+          >
             <Icon name="price" size={15} />
             {priceLabel != null ? `${priceLabel} per porsjon` : "pris mangler"}
           </span>
         </div>
-        {(chips.length > 0 || recipe.dietChips.length > 0) ? (
+        {chips.length > 0 || recipe.dietChips.length > 0 ? (
           <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 14 }}>
             {recipe.dietChips.map((chip, index) => (
               <Chip key={`diet-${index}`} kind={chip.kind} icon={chip.icon}>
@@ -403,11 +441,21 @@ export function RecipeDetail({
             <RatingStars average={recipe.rating.average} count={recipe.rating.count} size={16} />
           </div>
         ) : null}
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20, alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: 10,
+            flexWrap: "wrap",
+            marginTop: 20,
+            alignItems: "center",
+          }}
+        >
           <Link href={`/oppskrifter/${recipe.slug}/cook`} className="em-btn em-btn--primary">
             <Icon name="play" size={15} /> Start veiledning
           </Link>
-          {favorite ? <FavoriteButton kind="recipe" slug={recipe.slug} active={favorite.active} /> : null}
+          {favorite ? (
+            <FavoriteButton kind="recipe" slug={recipe.slug} active={favorite.active} />
+          ) : null}
           <span className="em-faint" style={{ fontSize: 12.5, maxWidth: 320, lineHeight: 1.4 }}>
             Steg for steg, håndfri — med avkryssing, timere og opplesing.
           </span>
@@ -423,17 +471,29 @@ export function RecipeDetail({
                 <button
                   type="button"
                   className="em-sheet__close"
-                  style={{ width: 30, height: 30, background: "var(--em-surface)", border: "1px solid var(--em-line-strong)" }}
+                  style={{
+                    width: 30,
+                    height: 30,
+                    background: "var(--em-surface)",
+                    border: "1px solid var(--em-line-strong)",
+                  }}
                   onClick={() => setServings((value) => Math.max(1, value - 1))}
                   aria-label="Færre porsjoner"
                 >
                   <Icon name="minus" size={14} />
                 </button>
-                <span style={{ fontWeight: 700, fontSize: 14, minWidth: 70, textAlign: "center" }}>{servings} porsj.</span>
+                <span style={{ fontWeight: 700, fontSize: 14, minWidth: 70, textAlign: "center" }}>
+                  {servings} porsj.
+                </span>
                 <button
                   type="button"
                   className="em-sheet__close"
-                  style={{ width: 30, height: 30, background: "var(--em-surface)", border: "1px solid var(--em-line-strong)" }}
+                  style={{
+                    width: 30,
+                    height: 30,
+                    background: "var(--em-surface)",
+                    border: "1px solid var(--em-line-strong)",
+                  }}
                   onClick={() => setServings((value) => value + 1)}
                   aria-label="Flere porsjoner"
                 >
@@ -458,7 +518,13 @@ export function RecipeDetail({
               >
                 <label
                   htmlFor="em-kcal-target"
-                  style={{ fontSize: 13, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 600,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                  }}
                 >
                   <Icon name="spark" size={14} />
                   Energi per porsjon
@@ -515,7 +581,11 @@ export function RecipeDetail({
                     Nullstill
                   </button>
                 ) : null}
-                <span id="em-kcal-help" className="em-faint" style={{ fontSize: 11.5, flexBasis: "100%" }}>
+                <span
+                  id="em-kcal-help"
+                  className="em-faint"
+                  style={{ fontSize: 11.5, flexBasis: "100%" }}
+                >
                   {targetKcal != null
                     ? `Mengdene er skalert for å gi ca. ${targetKcal} kcal per porsjon. Oppskriften gir ellers ca. ${baseKcal} kcal.`
                     : `Oppskriften gir ca. ${baseKcal} kcal per porsjon. Oppgi et eget mål for å skalere ingredienslisten.`}
@@ -534,12 +604,24 @@ export function RecipeDetail({
                           <span className="em-ingline__q em-mono" aria-hidden="true" />
                           <span className="em-ingline__n">
                             {line.slug ? (
-                              <Link href={`/ingredienser/${line.slug}`}>{lowerFirst(line.name)}</Link>
+                              <Link href={`/ingredienser/${line.slug}`}>
+                                {lowerFirst(line.name)}
+                              </Link>
                             ) : (
                               lowerFirst(line.name)
                             )}
-                            {line.note ? <span className="em-faint" style={{ fontSize: 12 }}> · {line.note}</span> : null}
-                            {line.optional ? <span className="em-faint" style={{ fontSize: 11 }}> (valgfritt)</span> : null}
+                            {line.note ? (
+                              <span className="em-faint" style={{ fontSize: 12 }}>
+                                {" "}
+                                · {line.note}
+                              </span>
+                            ) : null}
+                            {line.optional ? (
+                              <span className="em-faint" style={{ fontSize: 11 }}>
+                                {" "}
+                                (valgfritt)
+                              </span>
+                            ) : null}
                             {line.subRecipe ? <SubRecipeNote subRecipe={line.subRecipe} /> : null}
                           </span>
                         </div>
@@ -566,14 +648,17 @@ export function RecipeDetail({
                     // tetthet). Flipper når brukeren veksler enhet. Se lineComplementaryAside.
                     const asideMeasure = lineComplementaryAside(options, current.key);
                     const aside =
-                      asideMeasure != null ? `~${fmtQty(asideMeasure.value)} ${asideMeasure.unit}` : null;
+                      asideMeasure != null
+                        ? `~${fmtQty(asideMeasure.value)} ${asideMeasure.unit}`
+                        : null;
                     return (
                       <div className="em-ingline" key={index}>
                         <span className="em-ingline__q em-mono">{qtyText}</span>
                         <button
                           type="button"
                           onClick={() =>
-                            canCycle && setUnits({ ...units, [index]: nextLineUnit(options, current.key) })
+                            canCycle &&
+                            setUnits({ ...units, [index]: nextLineUnit(options, current.key) })
                           }
                           className="em-ingline__unit em-mono"
                           style={{
@@ -586,7 +671,13 @@ export function RecipeDetail({
                           aria-label={canCycle ? `Bytt enhet (nå ${current.label})` : undefined}
                         >
                           {current.label}
-                          {canCycle ? <Icon name="swap" size={10} style={{ marginLeft: 3, verticalAlign: "-1px" }} /> : null}
+                          {canCycle ? (
+                            <Icon
+                              name="swap"
+                              size={10}
+                              style={{ marginLeft: 3, verticalAlign: "-1px" }}
+                            />
+                          ) : null}
                         </button>
                         <span className="em-ingline__n">
                           {line.slug ? (
@@ -594,9 +685,24 @@ export function RecipeDetail({
                           ) : (
                             lowerFirst(line.name)
                           )}
-                          {line.note ? <span className="em-faint" style={{ fontSize: 12 }}> · {line.note}</span> : null}
-                          {line.optional ? <span className="em-faint" style={{ fontSize: 11 }}> (valgfritt)</span> : null}
-                          {aside ? <span className="em-faint" style={{ fontSize: 11 }}> · {aside}</span> : null}
+                          {line.note ? (
+                            <span className="em-faint" style={{ fontSize: 12 }}>
+                              {" "}
+                              · {line.note}
+                            </span>
+                          ) : null}
+                          {line.optional ? (
+                            <span className="em-faint" style={{ fontSize: 11 }}>
+                              {" "}
+                              (valgfritt)
+                            </span>
+                          ) : null}
+                          {aside ? (
+                            <span className="em-faint" style={{ fontSize: 11 }}>
+                              {" "}
+                              · {aside}
+                            </span>
+                          ) : null}
                           {line.subRecipe ? <SubRecipeNote subRecipe={line.subRecipe} /> : null}
                         </span>
                       </div>
@@ -606,8 +712,9 @@ export function RecipeDetail({
               ))}
             </div>
             <p className="em-faint" style={{ fontSize: 11.5 }}>
-              Trykk på enheten for å veksle mellom alle gyldige mål (g/ml/ts/ss/stk) for linjen. «~»-tall
-              er anslag utledet fra tetthet eller standardvekt; volum↔volum regnes om uten ingrediensdata.
+              Trykk på enheten for å veksle mellom alle gyldige mål (g/ml/ts/ss/stk) for linjen.
+              «~»-tall er anslag utledet fra tetthet eller standardvekt; volum↔volum regnes om uten
+              ingrediensdata.
             </p>
           </Section>
 
@@ -644,7 +751,14 @@ export function RecipeDetail({
             </Section>
           )}
 
-          <Section title="Vurderinger" right={<span className="em-faint" style={{ fontSize: 12 }}>Trykk «Hvorfor?»</span>}>
+          <Section
+            title="Vurderinger"
+            right={
+              <span className="em-faint" style={{ fontSize: 12 }}>
+                Trykk «Hvorfor?»
+              </span>
+            }
+          >
             {allUnscored ? (
               <EmptyInline
                 icon="missing"
@@ -652,7 +766,13 @@ export function RecipeDetail({
                 text="Vi har ikke nok sikre data til å vurdere denne oppskriften ennå, så vi viser den uten karakterer."
               />
             ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "18px 30px" }}>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                  gap: "18px 30px",
+                }}
+              >
                 {DETAIL_DIMENSIONS.map((dimension) => (
                   <ScoreRow
                     key={dimension}
@@ -680,12 +800,19 @@ export function RecipeDetail({
           ) : recipe.rating && recipe.rating.count > 0 ? (
             <Section
               title="Brukervurderinger"
-              right={<RatingStars average={recipe.rating.average} count={recipe.rating.count} size={15} />}
+              right={
+                <RatingStars
+                  average={recipe.rating.average}
+                  count={recipe.rating.count}
+                  size={15}
+                />
+              }
             >
               <RatingHistogram distribution={recipe.rating.distribution} />
               <CaveatBox icon="info">
-                Eksempel-stemmer. Når innlogging og lagring er på plass, kan brukere selv gi terningkast
-                fra 1 til 5. Søylene er normalisert, så høyden viser fordeling – ikke antall stemmer.
+                Eksempel-stemmer. Når innlogging og lagring er på plass, kan brukere selv gi
+                terningkast fra 1 til 5. Søylene er normalisert, så høyden viser fordeling – ikke
+                antall stemmer.
               </CaveatBox>
             </Section>
           ) : null}
@@ -736,12 +863,19 @@ export function RecipeDetail({
                     rows={activeNutritionRows}
                     source={recipe.nutritionSource}
                     referenceSource={HELSEDIR_REFERANSEVERDIER_TAG}
-                    coverage={activeNutritionRows ? (recipe.nutritionComplete ? "god" : "delvis") : "mangler"}
+                    coverage={
+                      activeNutritionRows
+                        ? recipe.nutritionComplete
+                          ? "god"
+                          : "delvis"
+                        : "mangler"
+                    }
                   />
                   {nutritionMode === "perServing" && showKcalRoundingNote ? (
                     <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
-                      * Ingrediensmengdene rundes av til pene tall, og det kan derfor oppstå små avvik
-                      mellom hvor mange kcal du ba om og hvor mange kcal du faktisk får av en porsjon.
+                      * Ingrediensmengdene rundes av til pene tall, og det kan derfor oppstå små
+                      avvik mellom hvor mange kcal du ba om og hvor mange kcal du faktisk får av en
+                      porsjon.
                     </p>
                   ) : null}
                   {hasPartialNutritionRow ? (
@@ -798,7 +932,14 @@ export function RecipeDetail({
           <Section title="Pris per porsjon">
             {recipe.pricePerServingNok != null ? (
               <>
-                <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "baseline",
+                    justifyContent: "space-between",
+                    gap: 8,
+                  }}
+                >
                   <span className="em-display" style={{ fontSize: 24 }}>
                     {priceLabel}
                   </span>
@@ -851,7 +992,12 @@ export function RecipeDetail({
                       {hasPriceBand && typicalPriceNok != null ? (
                         <div
                           className="em-faint"
-                          style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11.5 }}
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            gap: 8,
+                            fontSize: 11.5,
+                          }}
                         >
                           <span>Typisk</span>
                           <span>ca. {typicalPriceNok} kr</span>
@@ -889,7 +1035,6 @@ export function RecipeDetail({
               />
             )}
           </Section>
-
         </aside>
       </div>
 

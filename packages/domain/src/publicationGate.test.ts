@@ -137,10 +137,7 @@ describe("evaluatePublication", () => {
     });
     expect(d.status).toBe("hold");
     expect(d.blockers).toEqual(
-      expect.arrayContaining([
-        "Valgfri ingrediens (linje 2)",
-        "Mengde i fritekstnotat (linje 3)",
-      ]),
+      expect.arrayContaining(["Valgfri ingrediens (linje 2)", "Mengde i fritekstnotat (linje 3)"]),
     );
   });
 });

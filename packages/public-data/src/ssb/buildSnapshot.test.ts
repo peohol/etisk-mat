@@ -13,7 +13,12 @@ function parsedWithIndex(indexValue: number | null): ParsedKpiDataset {
       {
         code: "01.1.2",
         label: "Kjøtt (IV)",
-        byContent: { KpiIndMnd: indexValue, Tolvmanedersendring: 5, Manedsendring: -0.7, KpiVektMnd: 18.1 },
+        byContent: {
+          KpiIndMnd: indexValue,
+          Tolvmanedersendring: 5,
+          Manedsendring: -0.7,
+          KpiVektMnd: 18.1,
+        },
       },
     ],
   };
@@ -23,7 +28,14 @@ describe("buildSnapshotRows", () => {
   it("bygger en rad fra en plausibel konsumprisindeks", () => {
     const rows = buildSnapshotRows(parsedWithIndex(102.2));
     expect(rows).toEqual([
-      { groupCode: "01.1.2", groupLabel: "Kjøtt (IV)", index: 102.2, monthlyChangePct: -0.7, yearlyChangePct: 5, weightPerMille: 18.1 },
+      {
+        groupCode: "01.1.2",
+        groupLabel: "Kjøtt (IV)",
+        index: 102.2,
+        monthlyChangePct: -0.7,
+        yearlyChangePct: 5,
+        weightPerMille: 18.1,
+      },
     ]);
   });
 

@@ -124,7 +124,7 @@ export function guidedStepGenerationPrompt(ctx: GuidedStepGenerationContext): st
     "",
     "## Viktig",
     "- Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.",
-    "- Tolkningen er en modell-vurdering: sett `confidence` og `status: \"needs_review\"` i konvolutten.",
+    '- Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.',
     "",
     `## Oppskrift: ${ctx.recipeTitle}`,
     "Ingredienser (posisjon i klammer):",

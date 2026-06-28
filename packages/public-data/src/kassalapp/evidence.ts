@@ -53,7 +53,9 @@ export interface KassalappPriceEvidenceCoreInput {
  * Felles kjerne: bygger og validerer et `price`-`EvidenceItem` (NOK/kg) fra normaliserte felter.
  * Brukes både av live-byggeren (`buildKassalappPriceEvidence`) og snapshot-byggeren (`priceList.ts`).
  */
-export function buildKassalappPriceEvidenceCore(input: KassalappPriceEvidenceCoreInput): EvidenceItem {
+export function buildKassalappPriceEvidenceCore(
+  input: KassalappPriceEvidenceCoreInput,
+): EvidenceItem {
   const nokPerKg = round2(input.nokPerKg);
   const storeName = input.storeName ?? "ukjent butikk";
   const pkg = `${input.packageWeight} ${input.packageUnit}`;

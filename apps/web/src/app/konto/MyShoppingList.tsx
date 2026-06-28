@@ -6,10 +6,7 @@ import { fmtQty } from "@/lib/format-quantity";
 import { priceEstimateLabel } from "@/lib/format-price";
 import type { MyShoppingListData } from "@/lib/shopping-list/shopping-list";
 import type { ShoppingItem } from "@/lib/shopping-list/aggregate";
-import {
-  removePlannedRecipe,
-  setShoppingItemChecked,
-} from "./shopping-list-actions";
+import { removePlannedRecipe, setShoppingItemChecked } from "./shopping-list-actions";
 
 /* «Min handleliste» på konto-siden (ADR 0086): planlagte retter (med fjern-knapp) + den utledede,
    kategorisorterte ingredienslista med avkryssingsbokser og prisanslag. Avkryssing er optimistisk
@@ -47,7 +44,8 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
     setOverrides(new Map());
   }, [serverSignature]);
 
-  const isChecked = (item: ShoppingItem): boolean => overrides.get(item.ingredientId) ?? item.checked;
+  const isChecked = (item: ShoppingItem): boolean =>
+    overrides.get(item.ingredientId) ?? item.checked;
 
   // Antall avkryssede regnes ut fra den OPTIMISTISKE tilstanden (avkryssing revaliderer ikke, så
   // serverens `checkedCount` ville hengt etter til neste full lasting).
@@ -85,7 +83,10 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
       : null;
 
   return (
-    <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div
+      className="em-card em-card--pad"
+      style={{ display: "flex", flexDirection: "column", gap: 16 }}
+    >
       {error ? (
         <p className="em-formerror" role="alert">
           {error}
@@ -97,8 +98,8 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
         <h3 className="em-eyebrow">Planlagte retter</h3>
         {plannedRecipes.length === 0 ? (
           <p className="em-muted" style={{ fontSize: 13.5, margin: 0 }}>
-            Ingen planlagte retter ennå. Gå til «Hva kan jeg lage?» og trykk «Legg til i handleliste»
-            på en rett.
+            Ingen planlagte retter ennå. Gå til «Hva kan jeg lage?» og trykk «Legg til i
+            handleliste» på en rett.
           </p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column" }}>
@@ -115,7 +116,10 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
               >
                 <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
                   {recipe.href ? <Link href={recipe.href}>{recipe.title}</Link> : recipe.title}
-                  <span className="em-faint" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>
+                  <span
+                    className="em-faint"
+                    style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}
+                  >
                     {recipe.missingCount} ingrediens{recipe.missingCount === 1 ? "" : "er"} å handle
                   </span>
                 </span>
@@ -137,8 +141,17 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
       {/* Handlelista */}
       {list.itemCount > 0 ? (
         <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
-            <h3 className="em-eyebrow">Å handle ({checkedCount}/{list.itemCount} handlet)</h3>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              justifyContent: "space-between",
+              gap: 12,
+            }}
+          >
+            <h3 className="em-eyebrow">
+              Å handle ({checkedCount}/{list.itemCount} handlet)
+            </h3>
             {totalLabel ? (
               <span style={{ fontSize: 13.5 }}>
                 Anslått sum: <strong>{totalLabel}</strong>
@@ -152,7 +165,16 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
               <div className="em-eyebrow" style={{ marginBottom: 6 }}>
                 {group.label}
               </div>
-              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+              <ul
+                style={{
+                  listStyle: "none",
+                  margin: 0,
+                  padding: 0,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 2,
+                }}
+              >
                 {group.items.map((item) => {
                   const checked = isChecked(item);
                   const priceLabel = itemPriceLabel(item);
@@ -162,7 +184,11 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
                         className="em-checkrow"
                         style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0" }}
                       >
-                        <input type="checkbox" checked={checked} onChange={() => toggleChecked(item)} />
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleChecked(item)}
+                        />
                         <span
                           style={{
                             flex: 1,
@@ -176,7 +202,10 @@ export function MyShoppingList({ data }: { data: MyShoppingListData }) {
                             {item.grams !== undefined ? `${fmtQty(item.grams)} g` : "etter behov"}
                           </span>
                         </span>
-                        <span className="em-faint em-mono" style={{ fontSize: 12.5, flexShrink: 0 }}>
+                        <span
+                          className="em-faint em-mono"
+                          style={{ fontSize: 12.5, flexShrink: 0 }}
+                        >
                           {priceLabel ?? "–"}
                         </span>
                       </label>

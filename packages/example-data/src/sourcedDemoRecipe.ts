@@ -43,10 +43,7 @@ export const sourcedDemoRecipe: Recipe = Recipe.parse({
     gramLine("ing-mvt-rapsolje", 15, "til steking"),
   ],
   equipment: ["Kjele", "Skjærebrett", "Kniv"],
-  preparationSteps: [
-    "Skyll de røde linsene godt.",
-    "Skjær gulrot og tofu i terninger.",
-  ],
+  preparationSteps: ["Skyll de røde linsene godt.", "Skjær gulrot og tofu i terninger."],
   cookingSteps: [
     "Varm rapsoljen i en kjele på middels varme.",
     "Tilsett gulrot i terninger og surr et par minutter.",

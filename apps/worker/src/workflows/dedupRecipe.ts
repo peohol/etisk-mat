@@ -1,9 +1,5 @@
 import { RecipeDedupDecision } from "@etisk-mat/domain";
-import {
-  PROMPT_VERSIONS,
-  recipeDedupPrompt,
-  type RecipeDedupContext,
-} from "@etisk-mat/prompts";
+import { PROMPT_VERSIONS, recipeDedupPrompt, type RecipeDedupContext } from "@etisk-mat/prompts";
 import { runAgent, type ModelClient, type RunAgentResult } from "@etisk-mat/agents";
 import type { PlannedWorkflow } from "./types";
 

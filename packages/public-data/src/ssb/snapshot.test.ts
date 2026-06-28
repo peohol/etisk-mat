@@ -5,7 +5,17 @@ import { ssbPriceSnapshot } from "./snapshot";
 import { computeSnapshotHash } from "../snapshotHash";
 
 /** De ni matvare-undergruppene (01.1.1–01.1.9) snapshoten skal dekke, pluss kontekst-radene. */
-const FOOD_SUBGROUPS = ["01.1.1", "01.1.2", "01.1.3", "01.1.4", "01.1.5", "01.1.6", "01.1.7", "01.1.8", "01.1.9"];
+const FOOD_SUBGROUPS = [
+  "01.1.1",
+  "01.1.2",
+  "01.1.3",
+  "01.1.4",
+  "01.1.5",
+  "01.1.6",
+  "01.1.7",
+  "01.1.8",
+  "01.1.9",
+];
 
 describe("SSB-pris-snapshot (kildebelagt, KUN price)", () => {
   it("validerer mot SsbPriceSnapshot-schemaet", () => {
@@ -35,7 +45,9 @@ describe("SSB-pris-snapshot (kildebelagt, KUN price)", () => {
       expect(codes.has(code)).toBe(true);
     }
     // Rader er sortert på COICOP-kode (stabil for hashing).
-    const sorted = [...ssbPriceSnapshot.rows].map((r) => r.groupCode).sort((a, b) => a.localeCompare(b));
+    const sorted = [...ssbPriceSnapshot.rows]
+      .map((r) => r.groupCode)
+      .sort((a, b) => a.localeCompare(b));
     expect(ssbPriceSnapshot.rows.map((r) => r.groupCode)).toEqual(sorted);
   });
 
@@ -52,6 +64,8 @@ describe("SSB-pris-snapshot (kildebelagt, KUN price)", () => {
     const total = ssbPriceSnapshot.rows.find((r) => r.groupCode === "00");
     expect(total?.weightPerMille).toBe(1000);
     // SSBs egne etiketter er gjengitt uendret (NLOD: ikke endre faglig innhold).
-    expect(ssbPriceSnapshot.rows.find((r) => r.groupCode === "01.1.2")?.groupLabel).toContain("Kjøtt");
+    expect(ssbPriceSnapshot.rows.find((r) => r.groupCode === "01.1.2")?.groupLabel).toContain(
+      "Kjøtt",
+    );
   });
 });

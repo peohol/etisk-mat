@@ -230,5 +230,11 @@ export function resolveSourcedDensity(selection: DensitySelection): SourcedDensi
     notes: `${basisNote}${rationaleNote}`,
   });
 
-  return { densityGramPerMl: value.gramPerMl, basis: value.basis, row, evidence, attributeProvenance };
+  return {
+    densityGramPerMl: value.gramPerMl,
+    basis: value.basis,
+    row,
+    evidence,
+    attributeProvenance,
+  };
 }

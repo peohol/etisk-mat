@@ -35,13 +35,43 @@ const RECIPE = {
   slug: "testgryte",
   servings: 4,
   ingredients: [
-    { ingredientId: "ing-brokkoli", displayQuantity: 200, displayUnit: "g", canonicalQuantity: 200, canonicalUnit: "g" },
-    { ingredientId: "ing-paprika", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
-    { ingredientId: "ing-flote", displayQuantity: 200, displayUnit: "ml", canonicalQuantity: 200, canonicalUnit: "ml" },
-    { ingredientId: "ing-banan", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+    {
+      ingredientId: "ing-brokkoli",
+      displayQuantity: 200,
+      displayUnit: "g",
+      canonicalQuantity: 200,
+      canonicalUnit: "g",
+    },
+    {
+      ingredientId: "ing-paprika",
+      displayQuantity: 100,
+      displayUnit: "g",
+      canonicalQuantity: 100,
+      canonicalUnit: "g",
+    },
+    {
+      ingredientId: "ing-flote",
+      displayQuantity: 200,
+      displayUnit: "ml",
+      canonicalQuantity: 200,
+      canonicalUnit: "ml",
+    },
+    {
+      ingredientId: "ing-banan",
+      displayQuantity: 100,
+      displayUnit: "g",
+      canonicalQuantity: 100,
+      canonicalUnit: "g",
+    },
   ],
   steps: ["Bland alt.", "Server."],
-  source: { id: "src-meta-1", sourceType: "manual_entry", title: "Godkjent kilde", url: "https://example.com/x", retrievedAt: TS },
+  source: {
+    id: "src-meta-1",
+    sourceType: "manual_entry",
+    title: "Godkjent kilde",
+    url: "https://example.com/x",
+    retrievedAt: TS,
+  },
   createdAt: TS,
   updatedAt: TS,
 };
@@ -76,9 +106,18 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     baseDir = await mkdtemp(path.join(tmpdir(), "acq-gaps-"));
     await mkdir(path.join(baseDir, "candidates"), { recursive: true });
     await mkdir(path.join(baseDir, "work", CANDIDATE.id), { recursive: true });
-    await writeFile(path.join(baseDir, "candidates", `${CANDIDATE.id}.json`), JSON.stringify(CANDIDATE));
-    await writeFile(path.join(baseDir, "work", CANDIDATE.id, "recipe.json"), JSON.stringify(RECIPE));
-    await writeFile(path.join(baseDir, "work", CANDIDATE.id, "extract.json"), JSON.stringify(EXTRACT));
+    await writeFile(
+      path.join(baseDir, "candidates", `${CANDIDATE.id}.json`),
+      JSON.stringify(CANDIDATE),
+    );
+    await writeFile(
+      path.join(baseDir, "work", CANDIDATE.id, "recipe.json"),
+      JSON.stringify(RECIPE),
+    );
+    await writeFile(
+      path.join(baseDir, "work", CANDIDATE.id, "extract.json"),
+      JSON.stringify(EXTRACT),
+    );
 
     nutritionFixturesDir = await mkdtemp(path.join(tmpdir(), "acq-nut-"));
     await writeFile(path.join(nutritionFixturesDir, "acquired-selection.json"), "[]\n");
@@ -138,8 +177,16 @@ describe("handleAcquireGaps (ADR 0076)", () => {
   it("dry-run skriver ingenting til fixturene", async () => {
     const { readFileSync } = await import("node:fs");
     await run(true);
-    expect(JSON.parse(readFileSync(path.join(impactFixturesDir, "acquired-environment-selection.json"), "utf8"))).toHaveLength(0);
-    expect(JSON.parse(readFileSync(path.join(impactFixturesDir, "acquired-biodiversity-selection.json"), "utf8"))).toHaveLength(0);
+    expect(
+      JSON.parse(
+        readFileSync(path.join(impactFixturesDir, "acquired-environment-selection.json"), "utf8"),
+      ),
+    ).toHaveLength(0);
+    expect(
+      JSON.parse(
+        readFileSync(path.join(impactFixturesDir, "acquired-biodiversity-selection.json"), "utf8"),
+      ),
+    ).toHaveLength(0);
   });
 
   it("hopper over biodiversitet for ingrediens som alt er i kuratert BIO_ROWS (regresjon – ellers dup-crash)", async () => {
@@ -179,7 +226,13 @@ describe("handleAcquireGaps (ADR 0076)", () => {
         id: "recipe-olje",
         slug: "olje",
         ingredients: [
-          { ingredientId: "ing-testolje", displayQuantity: 15, displayUnit: "g", canonicalQuantity: 15, canonicalUnit: "g" },
+          {
+            ingredientId: "ing-testolje",
+            displayQuantity: 15,
+            displayUnit: "g",
+            canonicalQuantity: 15,
+            canonicalUnit: "g",
+          },
         ],
       }),
     );
@@ -219,7 +272,13 @@ describe("handleAcquireGaps (ADR 0076)", () => {
         id: "recipe-salt",
         slug: "salt",
         ingredients: [
-          { ingredientId: "ing-testsalt", displayQuantity: 5, displayUnit: "g", canonicalQuantity: 5, canonicalUnit: "g" },
+          {
+            ingredientId: "ing-testsalt",
+            displayQuantity: 5,
+            displayUnit: "g",
+            canonicalQuantity: 5,
+            canonicalUnit: "g",
+          },
         ],
       }),
     );
@@ -231,7 +290,14 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     await writeFile(
       path.join(nutritionFixturesDir, "acquired-selection.json"),
       JSON.stringify([
-        { foodId: "99.050", ingredientId: "ing-mvt-testsalt", slug: "testsalt", canonicalName: "Testsalt", category: "annet", rationale: "test" },
+        {
+          foodId: "99.050",
+          ingredientId: "ing-mvt-testsalt",
+          slug: "testsalt",
+          canonicalName: "Testsalt",
+          category: "annet",
+          rationale: "test",
+        },
       ]),
     );
 
@@ -284,9 +350,7 @@ describe("handleAcquireGaps (ADR 0076)", () => {
         ...RECIPE,
         id: "recipe-avokado",
         slug: "avokado",
-        ingredients: [
-          { ingredientId: "ing-avokado", displayQuantity: 2, displayUnit: "stk" },
-        ],
+        ingredients: [{ ingredientId: "ing-avokado", displayQuantity: 2, displayUnit: "stk" }],
       }),
     );
     await writeFile(
@@ -326,14 +390,28 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     // En brokkoli-svar fra Kassalapp (søk-formen): 1 kg til 30 kr → 30 kr/kg (vektvare, ingen tetthet nødvendig).
     const brokkoliPrice = () =>
       new Response(
-        JSON.stringify({ data: [{ name: "Brokkoli 1kg", current_price: 30, weight: 1, weight_unit: "kg", store: { name: "KIWI" } }] }),
+        JSON.stringify({
+          data: [
+            {
+              name: "Brokkoli 1kg",
+              current_price: 30,
+              weight: 1,
+              weight_unit: "kg",
+              store: { name: "KIWI" },
+            },
+          ],
+        }),
         { status: 200 },
       );
     function readPriceRows() {
-      return JSON.parse(readFileSync(path.join(priceFixturesDir, "kassalapp-price-selection.json"), "utf8")) as unknown[];
+      return JSON.parse(
+        readFileSync(path.join(priceFixturesDir, "kassalapp-price-selection.json"), "utf8"),
+      ) as unknown[];
     }
     /** Kjør med pris PÅ og injisert Kassalapp-fetch (ingen ekte nettverk). */
-    function runWithPrice(over: { dryRun?: boolean; kassalappFetch?: typeof fetch; priceEnabled?: boolean } = {}) {
+    function runWithPrice(
+      over: { dryRun?: boolean; kassalappFetch?: typeof fetch; priceEnabled?: boolean } = {},
+    ) {
       return handleAcquireGaps(CANDIDATE.id, baseDir, {
         dryRun: over.dryRun ?? false,
         foods: CATALOGUE,
@@ -390,7 +468,9 @@ describe("handleAcquireGaps (ADR 0076)", () => {
       // Kassalapp returnerer tomt for alt → no_match for hver ingrediens. Må ikke endre outcome.
       const fetchImpl = vi
         .fn()
-        .mockResolvedValue(new Response(JSON.stringify({ data: [] }), { status: 200 })) as unknown as typeof fetch;
+        .mockResolvedValue(
+          new Response(JSON.stringify({ data: [] }), { status: 200 }),
+        ) as unknown as typeof fetch;
       const result = await runWithPrice({ dryRun: true, kassalappFetch: fetchImpl });
       expect(result.ok).toBe(true);
       expect(result.message).not.toContain("pris (");
@@ -407,7 +487,9 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     it("Kassalapp-API-feil (429) → skadefritt hopp, kaster ikke og blokkerer ikke", async () => {
       const fetchImpl = vi
         .fn()
-        .mockResolvedValue(new Response("nope", { status: 429, statusText: "Too Many Requests" })) as unknown as typeof fetch;
+        .mockResolvedValue(
+          new Response("nope", { status: 429, statusText: "Too Many Requests" }),
+        ) as unknown as typeof fetch;
       const result = await runWithPrice({ dryRun: true, kassalappFetch: fetchImpl });
       expect(result.ok).toBe(true);
       expect(result.message).not.toContain("pris (");

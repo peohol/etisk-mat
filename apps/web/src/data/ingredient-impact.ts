@@ -16,10 +16,22 @@ import { loadPublishedPipelineData } from "@/data/published-recipes";
 
 /** Kildemerker for de kildebelagte miljø-/velferdsdatasettene (provenance, CLAUDE.md). */
 const IMPACT_SOURCE_TAGS: Record<string, SourceLike> = {
-  "src-poore-nemecek-2018": { id: "src-poore-nemecek-2018", title: "Poore & Nemecek (2018)", approvalStatus: "approved" },
+  "src-poore-nemecek-2018": {
+    id: "src-poore-nemecek-2018",
+    title: "Poore & Nemecek (2018)",
+    approvalStatus: "approved",
+  },
   "src-agribalyse": { id: "src-agribalyse", title: "AGRIBALYSE", approvalStatus: "approved" },
-  "src-deduce-deforestation": { id: "src-deduce-deforestation", title: "DeDuCE", approvalStatus: "approved" },
-  "src-animalia-kjottets-tilstand": { id: "src-animalia-kjottets-tilstand", title: "Animalia – Kjøttets tilstand", approvalStatus: "approved" },
+  "src-deduce-deforestation": {
+    id: "src-deduce-deforestation",
+    title: "DeDuCE",
+    approvalStatus: "approved",
+  },
+  "src-animalia-kjottets-tilstand": {
+    id: "src-animalia-kjottets-tilstand",
+    title: "Animalia – Kjøttets tilstand",
+    approvalStatus: "approved",
+  },
 };
 
 /** Distinkte kildemerker for bevisene en skår FAKTISK brukte (etter `explanation.evidenceIds`). */
@@ -41,7 +53,13 @@ export function distinctImpactSourceTags(
     if (seen.has(key)) continue;
     seen.add(key);
     if (recordId !== undefined) {
-      tags.push(IMPACT_SOURCE_TAGS[recordId] ?? { id: recordId, title: recordId, approvalStatus: "approved" });
+      tags.push(
+        IMPACT_SOURCE_TAGS[recordId] ?? {
+          id: recordId,
+          title: recordId,
+          approvalStatus: "approved",
+        },
+      );
     } else {
       tags.push({ id: item.source.id, title: item.source.title, approvalStatus: "approved" });
     }
@@ -72,7 +90,9 @@ export interface IngredientImpactScores {
  * (`recipe-data.ts`), der admin-bevisene allerede union-es. Uten dette ville et hull admin har fylt
  * fortsatt vises som «Ikke vurdert» på ingredienssiden (inkonsistens mot oppskriftsvisningen).
  */
-function adminEvidenceByDimension(dimension: "environment" | "welfare"): Map<string, EvidenceItem[]> {
+function adminEvidenceByDimension(
+  dimension: "environment" | "welfare",
+): Map<string, EvidenceItem[]> {
   const map = new Map<string, EvidenceItem[]>();
   for (const evidence of loadPublishedPipelineData().adminEvidence) {
     if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
@@ -102,7 +122,10 @@ export function impactScoresFromEvidence(
     const computed = environmentScoreV1({ ingredient, evidence: [...environmentEvidence] });
     if (computed.explanation.evidenceIds.length > 0) {
       environmentScore = computed;
-      environmentSources = distinctImpactSourceTags(environmentEvidence, computed.explanation.evidenceIds);
+      environmentSources = distinctImpactSourceTags(
+        environmentEvidence,
+        computed.explanation.evidenceIds,
+      );
     }
   }
 
@@ -111,7 +134,10 @@ export function impactScoresFromEvidence(
   const welfareResult = welfareScoreV1({ ingredient, evidence: [...welfareEvidence] });
   if (welfareResult.applicable && welfareResult.score.explanation.evidenceIds.length > 0) {
     welfareScore = welfareResult.score;
-    welfareSources = distinctImpactSourceTags(welfareEvidence, welfareResult.score.explanation.evidenceIds);
+    welfareSources = distinctImpactSourceTags(
+      welfareEvidence,
+      welfareResult.score.explanation.evidenceIds,
+    );
   }
 
   return {

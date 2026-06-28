@@ -27,10 +27,22 @@ const DECISION_LABEL: Record<string, string> = {
 
 const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
   ok: { tone: "bg-green-50 text-green-800 border-green-200", text: "Beslutningen er lagret." },
-  undone: { tone: "bg-gray-50 text-gray-700 border-gray-200", text: "Beslutningen er angret – utkastet er tilbake i køen." },
-  nomatch: { tone: "bg-amber-50 text-amber-800 border-amber-200", text: "Velg en ingrediens å slå sammen med før du trykker «Slå sammen»." },
-  nostore: { tone: "bg-amber-50 text-amber-800 border-amber-200", text: "Supabase er ikke konfigurert i dette miljøet – beslutningen ble ikke lagret." },
-  error: { tone: "bg-red-50 text-red-800 border-red-200", text: "Klarte ikke å lagre beslutningen. Prøv igjen." },
+  undone: {
+    tone: "bg-gray-50 text-gray-700 border-gray-200",
+    text: "Beslutningen er angret – utkastet er tilbake i køen.",
+  },
+  nomatch: {
+    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    text: "Velg en ingrediens å slå sammen med før du trykker «Slå sammen».",
+  },
+  nostore: {
+    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    text: "Supabase er ikke konfigurert i dette miljøet – beslutningen ble ikke lagret.",
+  },
+  error: {
+    tone: "bg-red-50 text-red-800 border-red-200",
+    text: "Klarte ikke å lagre beslutningen. Prøv igjen.",
+  },
 };
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -91,8 +103,9 @@ export default async function AdminIngredientReviewPage({
       <h1 className="mt-2 text-2xl font-semibold text-gray-900">Ingrediens-reviewkø</h1>
       <p className="mt-2 text-sm text-gray-600">
         Nye ingredienser pipelinen har opprettet (create_new), som ikke ble matchet mot korpuset.
-        Godkjenn som ny, slå sammen med en eksisterende ingrediens, eller avvis. Beslutningene lagres
-        i Supabase – ingen filredigering. («Supabase som fasit, filer som innboks», ADR 0066.)
+        Godkjenn som ny, slå sammen med en eksisterende ingrediens, eller avvis. Beslutningene
+        lagres i Supabase – ingen filredigering. («Supabase som fasit, filer som innboks», ADR
+        0066.)
       </p>
 
       {banner ? (
@@ -119,9 +132,14 @@ export default async function AdminIngredientReviewPage({
                       </span>
                       <span className="text-xs text-gray-400">{draft.id}</span>
                     </div>
-                    {draft.note ? <p className="mt-1 text-sm text-amber-700">{draft.note}</p> : null}
+                    {draft.note ? (
+                      <p className="mt-1 text-sm text-amber-700">{draft.note}</p>
+                    ) : null}
 
-                    <form action={decideIngredient} className="mt-3 flex flex-wrap items-center gap-2">
+                    <form
+                      action={decideIngredient}
+                      className="mt-3 flex flex-wrap items-center gap-2"
+                    >
                       <input type="hidden" name="ingredientId" value={draft.id} />
                       <button
                         type="submit"
@@ -170,7 +188,9 @@ export default async function AdminIngredientReviewPage({
                     </span>
                     {draft.decision.matchedIngredientId ? (
                       <span className="text-sm text-gray-600">
-                        → {nameById.get(draft.decision.matchedIngredientId) ?? draft.decision.matchedIngredientId}
+                        →{" "}
+                        {nameById.get(draft.decision.matchedIngredientId) ??
+                          draft.decision.matchedIngredientId}
                       </span>
                     ) : null}
                     {draft.decision.notes ? (
@@ -178,7 +198,10 @@ export default async function AdminIngredientReviewPage({
                     ) : null}
                     <form action={undoDecision} className="ml-auto">
                       <input type="hidden" name="ingredientId" value={draft.id} />
-                      <button type="submit" className="text-xs text-gray-500 hover:text-gray-800 hover:underline">
+                      <button
+                        type="submit"
+                        className="text-xs text-gray-500 hover:text-gray-800 hover:underline"
+                      >
                         Angre
                       </button>
                     </form>

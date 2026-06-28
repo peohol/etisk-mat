@@ -6,7 +6,10 @@ import {
   Recipe,
   SourceRecord,
 } from "@etisk-mat/domain";
-import { assessEvidenceSourceApproval, estimateRecipeNutrientsPerServing } from "@etisk-mat/scoring";
+import {
+  assessEvidenceSourceApproval,
+  estimateRecipeNutrientsPerServing,
+} from "@etisk-mat/scoring";
 import snapshotJson from "./fixtures/matvaretabellen-test-snapshot.json";
 import { resolvePortionMassFacts } from "./mapFood";
 import {
@@ -97,7 +100,10 @@ describe("Matvaretabellen test-snapshot (rå-schema)", () => {
         ...row.raw.constituents.map((c) => c.sourceId),
       ];
       for (const id of used) {
-        expect(codes[id], `mangler beskrivelse for kildekode ${id} (matvare ${row.raw.foodId})`).toBeTruthy();
+        expect(
+          codes[id],
+          `mangler beskrivelse for kildekode ${id} (matvare ${row.raw.foodId})`,
+        ).toBeTruthy();
       }
     }
   });
@@ -145,7 +151,6 @@ describe("Mapping til Ingredient", () => {
     expect(byId.get("ing-mvt-smor")?.gramPerPiece).toBeUndefined();
     expect(byId.get("ing-mvt-melk")?.gramPerPiece).toBeUndefined();
   });
-
 });
 
 // Standardvekt-heuristikken (ADR 0092) testes DIREKTE på resolvePortionMassFacts, uavhengig av hvilke
@@ -235,7 +240,7 @@ describe("resolvePortionMassFacts: delenhets-standardvekter (ADR 0123)", () => {
         { portionName: "skive", portionUnit: "stk", quantity: 10, unit: "g" },
         { portionName: "båt", portionUnit: "stk", quantity: 12, unit: "g" },
       ]),
-    ).toEqual({ skive: 10, "båt": 12 });
+    ).toEqual({ skive: 10, båt: 12 });
   });
 
   it("ikke-delenheter (spiseskje/glass/boks) gir INGEN delenhets-vekt", () => {
@@ -334,7 +339,9 @@ describe("Mapping til EvidenceItem", () => {
   });
 
   it("bruker kun Matvaretabellen som kilde (ingen andre kilder smugles inn)", () => {
-    const sourceRecordIds = new Set(matvaretabellenImport.evidence.map((e) => e.source.sourceRecordId));
+    const sourceRecordIds = new Set(
+      matvaretabellenImport.evidence.map((e) => e.source.sourceRecordId),
+    );
     expect([...sourceRecordIds]).toEqual([MATVARETABELLEN_SOURCE_RECORD_ID]);
   });
 });
@@ -343,7 +350,9 @@ describe("AttributeProvenance for importerte faktatall", () => {
   it("er gyldig og knytter hvert faktatall (nærings- + masse) til sitt EvidenceItem", () => {
     const evidenceIds = new Set(matvaretabellenImport.evidence.map((e) => e.id));
     // 1:1 nærings- + masse-bevis ↔ attributter.
-    expect(matvaretabellenImport.attributeProvenance.length).toBe(matvaretabellenImport.evidence.length);
+    expect(matvaretabellenImport.attributeProvenance.length).toBe(
+      matvaretabellenImport.evidence.length,
+    );
     for (const attr of matvaretabellenImport.attributeProvenance) {
       expect(() => AttributeProvenance.parse(attr)).not.toThrow();
       expect(attr.subjectType).toBe("ingredient");
@@ -465,7 +474,12 @@ describe("Integrasjon med næringsaggregatoren", () => {
         },
       ],
       steps: ["Kok havregryn med vann."],
-      source: { id: "srcm-test", sourceType: "manual_entry", title: "Testoppskrift", retrievedAt: TS },
+      source: {
+        id: "srcm-test",
+        sourceType: "manual_entry",
+        title: "Testoppskrift",
+        retrievedAt: TS,
+      },
       isExampleData: true,
       createdAt: TS,
       updatedAt: TS,
@@ -479,7 +493,11 @@ describe("Integrasjon med næringsaggregatoren", () => {
       ],
     ]);
 
-    const result = estimateRecipeNutrientsPerServing({ recipe, ingredientsById, evidenceByIngredientId });
+    const result = estimateRecipeNutrientsPerServing({
+      recipe,
+      ingredientsById,
+      evidenceByIngredientId,
+    });
 
     // 100 g havregryn ved 1 porsjon ⇒ per-porsjon-verdiene = per-100g-verdiene.
     expect(result.complete).toBe(true);

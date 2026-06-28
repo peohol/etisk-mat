@@ -129,7 +129,12 @@ describe("estimateRecipeEnvironmentPerServing", () => {
 
   it("ml + tetthet inngår i massegrunnlaget", () => {
     // 200 ml × 1.5 = 300 g; × (1/100) = 3; / 3 = 1 per porsjon.
-    const r = run([line("a", "ml", 200)], [ing("a", { density: 1.5 })], [env("a", "m2_land", 1)], 3);
+    const r = run(
+      [line("a", "ml", 200)],
+      [ing("a", { density: 1.5 })],
+      [env("a", "m2_land", 1)],
+      3,
+    );
     expect(r.totalResolvedMassGrams).toBeCloseTo(300, 6);
     expect(r.environmentPerServing.m2_land?.amountPerServing).toBeCloseTo(1, 6);
   });
@@ -169,7 +174,9 @@ describe("estimateRecipeEnvironmentPerServing", () => {
     expect(r.unresolvedMassLines).toHaveLength(1);
     expect(r.unresolvedMassLines[0]?.ingredientId).toBe("b");
     expect(r.environmentPerServing.kg_co2e?.amountPerServing).toBeCloseTo(1, 6); // bare a: 100×2/100 /2
-    expect(r.caveats.some((c) => c.toLowerCase().includes("ufullstendig massegrunnlag"))).toBe(true);
+    expect(r.caveats.some((c) => c.toLowerCase().includes("ufullstendig massegrunnlag"))).toBe(
+      true,
+    );
   });
 
   it("manglende bevis gir ufullstendig dekning uten å kaste", () => {

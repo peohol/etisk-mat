@@ -146,8 +146,8 @@ export function RecipeUserRatings({
       </div>
 
       <CaveatBox icon="info">
-        Stemmer fra innloggede brukere. Én stemme per bruker – en ny stemme erstatter den forrige, og
-        du kan fjerne stemmen din igjen. Søylene er normalisert, så høyden viser fordeling – ikke
+        Stemmer fra innloggede brukere. Én stemme per bruker – en ny stemme erstatter den forrige,
+        og du kan fjerne stemmen din igjen. Søylene er normalisert, så høyden viser fordeling – ikke
         antall stemmer.
       </CaveatBox>
     </>

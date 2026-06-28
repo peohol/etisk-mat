@@ -62,8 +62,7 @@ export default function MatvaretabellenImportPage() {
           Ingrediensene har status <code>needs_review</code> og er <strong>ikke</strong>{" "}
           <code>published</code>. Dataene er en liten, lokal snapshot-fixture (ikke en fullimport),
           uten DB-persistens og uten live API-kall. Matvaretabellen er godkjent <strong>kun</strong>{" "}
-          for <code>nutrition</code>. Se{" "}
-          <code>docs/source-policy/reviews/matvaretabellen.md</code>.
+          for <code>nutrition</code>. Se <code>docs/source-policy/reviews/matvaretabellen.md</code>.
         </p>
       </div>
 

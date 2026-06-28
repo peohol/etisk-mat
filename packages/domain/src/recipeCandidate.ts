@@ -179,7 +179,8 @@ export const RejectedCandidate = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["duplicateOfRecipeId"],
-        message: "duplicateOfRecipeId er påkrevd ved duplicate_semantic (hvilken rett er den lik?).",
+        message:
+          "duplicateOfRecipeId er påkrevd ved duplicate_semantic (hvilken rett er den lik?).",
       });
     }
   });

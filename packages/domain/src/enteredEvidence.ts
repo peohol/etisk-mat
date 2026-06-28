@@ -136,7 +136,8 @@ function candidateValues(token: string): number[] {
     const intPart = withSeparator[1] === "" ? "0" : withSeparator[1]!;
     const frac = withSeparator[2]!;
     const asDecimal = Number(`${intPart}.${frac}`);
-    if (frac.length === 3 && withSeparator[1] !== "") return [asDecimal, Number(`${intPart}${frac}`)];
+    if (frac.length === 3 && withSeparator[1] !== "")
+      return [asDecimal, Number(`${intPart}${frac}`)];
     return [asDecimal];
   }
   const integer = /^\d+$/.exec(token);
@@ -199,7 +200,9 @@ export function buildEnteredEvidence(
 ): EvidenceItem {
   const dimension = dimensionForValueUnit(input.valueUnit);
   if (dimension === undefined) {
-    throw new Error(`Enheten «${input.valueUnit}» har ingen skåringsdimensjon og kan ikke legges inn her.`);
+    throw new Error(
+      `Enheten «${input.valueUnit}» har ingen skåringsdimensjon og kan ikke legges inn her.`,
+    );
   }
   // Håndhev at grunnlaget faktisk er ett skåringslaget konsumerer – ellers ville beviset lagres og
   // hullet markeres løst, men skåren forblir umettet (bevis-oppslaget returnerer det, men scoreren
@@ -255,7 +258,8 @@ export function buildBorrowedNutritionEvidence(
   for (const ev of sourceEvidence) {
     if (ev.subjectType !== "ingredient") continue;
     if (ev.dimension !== "health") continue;
-    if (ev.value === undefined || ev.valueUnit === undefined || ev.valueBasis === undefined) continue;
+    if (ev.value === undefined || ev.valueUnit === undefined || ev.valueBasis === undefined)
+      continue;
     // Analog/lånt: confidence senkes (maks 0,4, og aldri over 60 % av originalen).
     const loweredConfidence = Math.min(ev.confidence * 0.6, 0.4);
     borrowed.push(

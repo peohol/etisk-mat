@@ -21,7 +21,13 @@ describe("splitRecipeReviewQueue", () => {
   it("deler i venter/vurdert basert på beslutninger", () => {
     const candidates = [candidate("c1"), candidate("c2")];
     const decisions = [
-      RecipeReviewDecision.parse({ id: "rev-1", candidateId: "c1", decision: "approved", createdAt: TS, updatedAt: TS }),
+      RecipeReviewDecision.parse({
+        id: "rev-1",
+        candidateId: "c1",
+        decision: "approved",
+        createdAt: TS,
+        updatedAt: TS,
+      }),
     ];
     const { pending, decided } = splitRecipeReviewQueue(candidates, decisions);
     expect(pending.map((p) => p.candidate.id)).toEqual(["c2"]);
@@ -52,7 +58,16 @@ describe("buildRecipeReviewDecision", () => {
 describe("loadRecipeReviewDetail", () => {
   async function makeQueue(): Promise<string> {
     const baseDir = await mkdtemp(path.join(tmpdir(), "recipe-review-"));
-    for (const sub of ["inbox", "candidates", "evidence", "ingredients", "recipes", "reviews", "scores", "explanations"]) {
+    for (const sub of [
+      "inbox",
+      "candidates",
+      "evidence",
+      "ingredients",
+      "recipes",
+      "reviews",
+      "scores",
+      "explanations",
+    ]) {
       await mkdir(path.join(baseDir, sub), { recursive: true });
     }
     const candidateId = "11111111-1111-4111-8111-111111111111";
@@ -118,7 +133,11 @@ describe("loadRecipeReviewDetail", () => {
           requiredActions: ["Skaff mer bevis."],
           publishBlockers: [],
         },
-        decision: { status: "hold", blockers: ["Confidence 0.2 er under terskelen 0.4."], notes: [] },
+        decision: {
+          status: "hold",
+          blockers: ["Confidence 0.2 er under terskelen 0.4."],
+          notes: [],
+        },
       }),
       "utf8",
     );

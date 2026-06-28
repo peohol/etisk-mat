@@ -30,9 +30,15 @@ function stores(saved: { candidates: RecipeCandidate[] }): PipelineStores {
   return {
     candidates: { save: (c) => (saved.candidates.push(c), Promise.resolve()) },
     rejected: { existsByFingerprint: () => Promise.resolve(false), save: () => Promise.resolve() },
-    corpus: { hasFingerprint: () => Promise.resolve(false), findComparableRecipes: () => Promise.resolve([]) },
+    corpus: {
+      hasFingerprint: () => Promise.resolve(false),
+      findComparableRecipes: () => Promise.resolve([]),
+    },
     ingredients: {
-      listCanonical: () => Promise.resolve([...INGREDIENTS.values()].map((i) => ({ id: i.id, canonicalName: i.canonicalName }))),
+      listCanonical: () =>
+        Promise.resolve(
+          [...INGREDIENTS.values()].map((i) => ({ id: i.id, canonicalName: i.canonicalName })),
+        ),
       saveDraft: () => Promise.resolve(),
       getById: (id) => Promise.resolve(INGREDIENTS.get(id)),
     },
@@ -67,8 +73,21 @@ function recipe(): Recipe {
     slug: "lokgryte",
     servings: 2,
     ingredients: [
-      { ingredientId: "ing-lok", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g", note: "hakket" },
-      { ingredientId: "ing-vann", displayQuantity: 200, displayUnit: "ml", canonicalQuantity: 200, canonicalUnit: "ml" },
+      {
+        ingredientId: "ing-lok",
+        displayQuantity: 100,
+        displayUnit: "g",
+        canonicalQuantity: 100,
+        canonicalUnit: "g",
+        note: "hakket",
+      },
+      {
+        ingredientId: "ing-vann",
+        displayQuantity: 200,
+        displayUnit: "ml",
+        canonicalQuantity: 200,
+        canonicalUnit: "ml",
+      },
     ],
     steps: ["Hakk løken.", "Stek løken i 3 minutter.", "Tilsett vann og kok opp."],
     source: { id: "srcmeta-test", sourceType: "manual_entry", title: "Testkilde", retrievedAt: TS },
@@ -103,7 +122,13 @@ function guidedResponse(): string {
         ingredientRefs: [{ recipeIngredientPosition: 0 }],
         equipment: ["Kniv", "Skjærefjøl", "Liten skål"],
       },
-      { id: "s-3", order: 3, kind: "cook", text: "Stek løken i 3 minutter.", equipment: ["Stekepanne"] },
+      {
+        id: "s-3",
+        order: 3,
+        kind: "cook",
+        text: "Stek løken i 3 minutter.",
+        equipment: ["Stekepanne"],
+      },
     ],
     confidence: 0.5,
     status: "needs_review",
@@ -121,7 +146,15 @@ describe("deriveRecipeEquipment", () => {
 });
 
 function RecipeStepFromEquipment(equipment: string[]) {
-  return { id: "x", order: 0, kind: "gather_equipment" as const, text: "t", ingredientRefs: [], equipment, dependsOn: [] };
+  return {
+    id: "x",
+    order: 0,
+    kind: "gather_equipment" as const,
+    text: "t",
+    ingredientRefs: [],
+    equipment,
+    dependsOn: [],
+  };
 }
 
 describe("runEquipStep", () => {

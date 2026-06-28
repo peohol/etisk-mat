@@ -35,7 +35,12 @@ function readJsonDir(dir) {
 // Koblingen går via oppskriftsfilas egen `candidateId` (autoritativ), ikke via filnavn/recipe.id.
 const needsReviewCandidateIds = new Set();
 for (const raw of readJsonDir(path.join(pipelineDir, "candidates"))) {
-  if (raw && typeof raw === "object" && raw.status === "needs_review" && typeof raw.id === "string") {
+  if (
+    raw &&
+    typeof raw === "object" &&
+    raw.status === "needs_review" &&
+    typeof raw.id === "string"
+  ) {
     needsReviewCandidateIds.add(raw.id);
   }
 }

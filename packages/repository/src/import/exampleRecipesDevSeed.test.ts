@@ -22,8 +22,10 @@ const EXPECTED_RECIPES = 3;
 // eksempelingrediensene har nå en motpart (egg → ing-mvt-egg), så ingen seedes som egne rader.
 const EXPECTED_EXAMPLE_INGREDIENTS = 0;
 const EXPECTED_RECIPE_SNAPSHOTS = 3; // 3 oppskriftskilder
-const EXPECTED_TOTAL_INGREDIENTS = matvaretabellenImport.ingredients.length + EXPECTED_EXAMPLE_INGREDIENTS;
-const EXPECTED_TOTAL_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length + EXPECTED_RECIPE_SNAPSHOTS;
+const EXPECTED_TOTAL_INGREDIENTS =
+  matvaretabellenImport.ingredients.length + EXPECTED_EXAMPLE_INGREDIENTS;
+const EXPECTED_TOTAL_SNAPSHOTS =
+  matvaretabellenTestSnapshot.rows.length + EXPECTED_RECIPE_SNAPSHOTS;
 
 /** Et komplett, gyldig write-miljø (peker på et tydelig dev-prosjekt). */
 const WRITE_ENV: DevSeedEnv = {
@@ -37,7 +39,9 @@ function makeInMemoryRepos(): ExampleRecipesSeedRepositories {
   return {
     ingredients: new InMemoryRepository(Ingredient, { name: "Ingredient" }),
     evidence: new InMemoryRepository(EvidenceItem, { name: "EvidenceItem" }),
-    attributeProvenance: new InMemoryRepository(AttributeProvenance, { name: "AttributeProvenance" }),
+    attributeProvenance: new InMemoryRepository(AttributeProvenance, {
+      name: "AttributeProvenance",
+    }),
     sourceRecords: new InMemoryRepository(SourceRecord, { name: "SourceRecord" }),
     provenanceRuns: new InMemoryRepository(ProvenanceRun, { name: "ProvenanceRun" }),
     sourceSnapshots: new InMemoryRepository(SourceMetadata, { name: "SourceSnapshot" }),

@@ -87,8 +87,9 @@ function buildMatvaretabellenDensity(m: MatvaretabellenDensityMapping): SourcedD
 }
 
 /** Kildebelagte tettheter for eksempel-ingrediensene (verdi + bevis + attributt-provenance). */
-export const exampleSourcedDensities: readonly SourcedDensity[] =
-  MATVARETABELLEN_DENSITY.map(buildMatvaretabellenDensity);
+export const exampleSourcedDensities: readonly SourcedDensity[] = MATVARETABELLEN_DENSITY.map(
+  buildMatvaretabellenDensity,
+);
 
 const BY_INGREDIENT = new Map(
   exampleSourcedDensities.map((d) => [d.attributeProvenance.subjectId, d] as const),

@@ -135,9 +135,13 @@ async function writeText(filePath: string, text: string): Promise<void> {
 }
 
 /** Kanonisk form for sammenligningsgrunnlaget – brukes til ferskhetssjekken før dedup-submit. */
-function canonicalComparables(comparable: { recipeId: string; title: string; ingredientNames: string[] }[]): string {
+function canonicalComparables(
+  comparable: { recipeId: string; title: string; ingredientNames: string[] }[],
+): string {
   return JSON.stringify(
-    [...comparable].sort((a, b) => (a.recipeId < b.recipeId ? -1 : a.recipeId > b.recipeId ? 1 : 0)),
+    [...comparable].sort((a, b) =>
+      a.recipeId < b.recipeId ? -1 : a.recipeId > b.recipeId ? 1 : 0,
+    ),
   );
 }
 
@@ -175,9 +179,7 @@ async function writeDedupPrompt(
 
 /** Kanonisk form for ingredienskorpuset – brukes til ferskhetssjekken før canonicalize-submit. */
 function canonicalIngredientCorpus(candidates: CanonicalIngredientCandidate[]): string {
-  return JSON.stringify(
-    [...candidates].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
-  );
+  return JSON.stringify([...candidates].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
 }
 
 /**
@@ -287,7 +289,11 @@ function nextInstruction(baseDir: string, candidateId: string, step: SubmitStep)
     equip: "equip.prompt.md",
     review: "review.prompt.md",
   };
-  const prompt = workPath(baseDir, candidateId, prompts[step as Exclude<SubmitStep, "evidence" | "score">]);
+  const prompt = workPath(
+    baseDir,
+    candidateId,
+    prompts[step as Exclude<SubmitStep, "evidence" | "score">],
+  );
   const response = workPath(baseDir, candidateId, `${step}.response.json`);
   return [
     `NESTE: les ${prompt}`,
@@ -340,10 +346,7 @@ export async function handleStart(
   const candidate = await startCandidate(item, stores);
 
   // Arkiver innboks-elementet i arbeidsmappa og fjern originalen (hindrer dobbel start).
-  await writeText(
-    workPath(baseDir, candidate.id, "inbox.json"),
-    JSON.stringify(item, null, 2),
-  );
+  await writeText(workPath(baseDir, candidate.id, "inbox.json"), JSON.stringify(item, null, 2));
   await writeText(workPath(baseDir, candidate.id, "source.txt"), item.rawSourceContent);
   await rm(inboxPath);
 
@@ -469,7 +472,12 @@ export async function handleSubmit(
     await saveScores(baseDir, candidateId, result.data.scores);
     const { scores, result: scoresResult } = result.data;
     const summary = scores.length
-      ? scores.map((s) => `${s.dimension} ${s.value.toFixed(0)}/100 (sikkerhet ${(s.confidence * 100).toFixed(0)} %)`).join(", ")
+      ? scores
+          .map(
+            (s) =>
+              `${s.dimension} ${s.value.toFixed(0)}/100 (sikkerhet ${(s.confidence * 100).toFixed(0)} %)`,
+          )
+          .join(", ")
       : "ingen skår (for lite kildebelagt data)";
     if (result.outcome === "rejected") {
       return {
@@ -508,7 +516,13 @@ export async function handleSubmit(
         JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
         "Recipe",
       );
-      await writeCanonicalizePrompt(baseDir, candidateId, recipeForPrompt, extractForPrompt, stores);
+      await writeCanonicalizePrompt(
+        baseDir,
+        candidateId,
+        recipeForPrompt,
+        extractForPrompt,
+        stores,
+      );
     }
     if (step === "explain") {
       if (!scoresArtifactExists(baseDir, candidateId)) {
@@ -522,7 +536,12 @@ export async function handleSubmit(
         JSON.parse(await readFile(workPath(baseDir, candidateId, "recipe.json"), "utf8")),
         "Recipe",
       );
-      await writeExplainPrompt(baseDir, candidateId, recipeForPrompt, await loadScores(baseDir, candidateId));
+      await writeExplainPrompt(
+        baseDir,
+        candidateId,
+        recipeForPrompt,
+        await loadScores(baseDir, candidateId),
+      );
     }
     if (step === "equip") {
       const recipeForPrompt = validateOrThrow(
@@ -533,7 +552,10 @@ export async function handleSubmit(
       await writeEquipPrompt(baseDir, candidateId, recipeForPrompt, stores);
     }
     if (step === "review") {
-      if (!scoresArtifactExists(baseDir, candidateId) || !explanationArtifactExists(baseDir, candidateId)) {
+      if (
+        !scoresArtifactExists(baseDir, candidateId) ||
+        !explanationArtifactExists(baseDir, candidateId)
+      ) {
         return {
           ok: false,
           message: `Skåre-/forklarings-artefakten mangler for review-steget. Kjør skåring og forklaring på nytt.`,
@@ -557,7 +579,10 @@ export async function handleSubmit(
       message: `Svar-filen mangler for steget «${step}».\n  ${nextInstruction(baseDir, candidateId, step)}`,
     };
   }
-  const client = echoClient(responseText, io.modelName ?? process.env.PIPELINE_MODEL_NAME ?? "claude-code-routine");
+  const client = echoClient(
+    responseText,
+    io.modelName ?? process.env.PIPELINE_MODEL_NAME ?? "claude-code-routine",
+  );
 
   if (step === "extract") {
     const rawSourceContent = await readFile(workPath(baseDir, candidateId, "source.txt"), "utf8");
@@ -645,8 +670,7 @@ export async function handleSubmit(
     );
     const { steps: guidedSteps } = result.data.result;
     const equipment = result.data.recipe.equipment;
-    const equipmentPreview =
-      equipment.slice(0, 6).join(", ") + (equipment.length > 6 ? ", …" : "");
+    const equipmentPreview = equipment.slice(0, 6).join(", ") + (equipment.length > 6 ? ", …" : "");
     return {
       ok: true,
       message:
@@ -660,7 +684,10 @@ export async function handleSubmit(
   // forklaring, mater skeptiker-svaret gjennom runReviewStep, og gaten avgjør forutsigbart om retten
   // publiseres. Avhenger ikke av extract – plasseres før extract.json-lesingen under.
   if (step === "review") {
-    if (!scoresArtifactExists(baseDir, candidateId) || !explanationArtifactExists(baseDir, candidateId)) {
+    if (
+      !scoresArtifactExists(baseDir, candidateId) ||
+      !explanationArtifactExists(baseDir, candidateId)
+    ) {
       return {
         ok: false,
         message: `Skåre-/forklarings-artefakten mangler for review-steget. Kjør skåring og forklaring på nytt før review.`,
@@ -723,7 +750,13 @@ export async function handleSubmit(
       workPath(baseDir, candidateId, "recipe.json"),
       JSON.stringify(result.data, null, 2),
     );
-    await writeDedupPrompt(baseDir, candidateId, result.data.title, extract.ingredientLines, stores);
+    await writeDedupPrompt(
+      baseDir,
+      candidateId,
+      result.data.title,
+      extract.ingredientLines,
+      stores,
+    );
     return {
       ok: true,
       message: `Standardisering godkjent («${result.data.title}»).\n  ${nextInstruction(baseDir, candidateId, "dedup")}`,
@@ -833,13 +866,18 @@ export async function handleStatus(baseDir: string): Promise<CliResult> {
   await ensurePipelineDirs(baseDir);
   const candidates = await listCandidates(baseDir);
   if (candidates.length === 0) {
-    return { ok: true, message: "Ingen kandidater. Legg en JSON-fil i data/pipeline/inbox/ og kjør «pnpm pipeline start --inbox <filnavn>»." };
+    return {
+      ok: true,
+      message:
+        "Ingen kandidater. Legg en JSON-fil i data/pipeline/inbox/ og kjør «pnpm pipeline start --inbox <filnavn>».",
+    };
   }
   const nextBy: Record<string, string> = {
     prefiltered: "svar på extract.prompt.md → submit --step extract",
     extracted: "svar på standardize.prompt.md → submit --step standardize",
     parsed: "svar på dedup.prompt.md → submit --step dedup",
-    deduped: "kjør acquire-gaps --candidate <id> (auto-innhent nye ingredienser), så submit --step canonicalize",
+    deduped:
+      "kjør acquire-gaps --candidate <id> (auto-innhent nye ingredienser), så submit --step canonicalize",
     canonicalized: "kjør submit --step evidence (deterministisk ernæringsbevis)",
     blocked_on_ingredients:
       "HOLDT TILBAKE (for tynn til noen skår, IKKE manuell review): fyll dataene (acquire-gaps/kurater), re-innta til canonicalized og kjør på nytt (se lastError)",

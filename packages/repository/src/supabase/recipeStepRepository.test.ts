@@ -80,7 +80,10 @@ describe("SupabaseRecipeStepRepository", () => {
   it("avviser duplisert steg-rekkefølge", async () => {
     const store = makeStore([0, 1]);
     await expect(
-      repo(store).replaceForRecipe("recipe-1", [cookStep, { ...cookStep, id: "x", text: "Annet steg." }]),
+      repo(store).replaceForRecipe("recipe-1", [
+        cookStep,
+        { ...cookStep, id: "x", text: "Annet steg." },
+      ]),
     ).rejects.toBeInstanceOf(RepositoryError);
   });
 

@@ -85,8 +85,12 @@ export default async function AdminRecipesPage({
   const visible: RecipeRow[] = recipes
     .filter((recipe) => !overlaySlugs.has(recipe.slug))
     .map((recipe) => ({ slug: recipe.slug, title: recipe.title }));
-  const hidden = states.filter((state) => state.state === "hidden").map((state) => toRow(state.recipeSlug));
-  const deleted = states.filter((state) => state.state === "deleted").map((state) => toRow(state.recipeSlug));
+  const hidden = states
+    .filter((state) => state.state === "hidden")
+    .map((state) => toRow(state.recipeSlug));
+  const deleted = states
+    .filter((state) => state.state === "deleted")
+    .map((state) => toRow(state.recipeSlug));
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">

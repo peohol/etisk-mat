@@ -55,8 +55,20 @@ describe("SupabaseReviewResolutionRepository", () => {
 
   it("upsert erstatter forrige resolusjon for samme issue (én per issue)", async () => {
     const { repo: r, store } = repo();
-    await r.upsert({ id: UUID_A, issueId: "issue-1", action: "dismiss", createdAt: TS, updatedAt: TS });
-    await r.upsert({ id: UUID_B, issueId: "issue-1", action: "remove", createdAt: TS, updatedAt: TS });
+    await r.upsert({
+      id: UUID_A,
+      issueId: "issue-1",
+      action: "dismiss",
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    await r.upsert({
+      id: UUID_B,
+      issueId: "issue-1",
+      action: "remove",
+      createdAt: TS,
+      updatedAt: TS,
+    });
     expect(store.rows.size).toBe(1);
     expect((await r.findByIssue("issue-1"))?.action).toBe("remove");
   });
@@ -64,14 +76,26 @@ describe("SupabaseReviewResolutionRepository", () => {
   it("avviser en handling som mangler påkrevd input (enter_data uten freeText)", async () => {
     const { repo: r } = repo();
     await expect(
-      r.upsert({ id: UUID_A, issueId: "issue-1", action: "enter_data", createdAt: TS, updatedAt: TS }),
+      r.upsert({
+        id: UUID_A,
+        issueId: "issue-1",
+        action: "enter_data",
+        createdAt: TS,
+        updatedAt: TS,
+      }),
     ).rejects.toBeInstanceOf(RepositoryValidationError);
   });
 
   it("krever UUID på resolusjonens id i produksjon", async () => {
     const { repo: r } = repo();
     await expect(
-      r.upsert({ id: "res-1", issueId: "issue-1", action: "dismiss", createdAt: TS, updatedAt: TS }),
+      r.upsert({
+        id: "res-1",
+        issueId: "issue-1",
+        action: "dismiss",
+        createdAt: TS,
+        updatedAt: TS,
+      }),
     ).rejects.toBeInstanceOf(RepositoryError);
   });
 
@@ -82,7 +106,13 @@ describe("SupabaseReviewResolutionRepository", () => {
 
   it("list + deleteByIssue", async () => {
     const { repo: r } = repo();
-    await r.upsert({ id: UUID_A, issueId: "issue-1", action: "dismiss", createdAt: TS, updatedAt: TS });
+    await r.upsert({
+      id: UUID_A,
+      issueId: "issue-1",
+      action: "dismiss",
+      createdAt: TS,
+      updatedAt: TS,
+    });
     expect(await r.list()).toHaveLength(1);
     expect(await r.deleteByIssue("issue-1")).toBe(true);
     expect(await r.list()).toHaveLength(0);

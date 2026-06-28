@@ -65,13 +65,15 @@ export default async function NewRecipePage({
       </p>
       <h1 className="mt-2 text-2xl font-semibold text-gray-900">Ny oppskrift</h1>
       <p className="mt-2 text-sm text-gray-600">
-        Lim inn eller skriv en oppskrift i fritekst. Den lagres i pipeline-innboksen som en ubehandlet
-        kandidat – ingen tolkning skjer her. Pipelinen (ekstraksjon, standardisering, kanonisering,
-        skåring og review) kjøres i et eget steg.
+        Lim inn eller skriv en oppskrift i fritekst. Den lagres i pipeline-innboksen som en
+        ubehandlet kandidat – ingen tolkning skjer her. Pipelinen (ekstraksjon, standardisering,
+        kanonisering, skåring og review) kjøres i et eget steg.
       </p>
 
       {banner ? (
-        <div className={`mt-6 rounded-md border px-4 py-3 text-sm ${banner.tone}`}>{banner.text}</div>
+        <div className={`mt-6 rounded-md border px-4 py-3 text-sm ${banner.tone}`}>
+          {banner.text}
+        </div>
       ) : null}
 
       <form action={createRecipeSubmission} className="mt-6 space-y-4">
@@ -84,7 +86,9 @@ export default async function NewRecipePage({
             name="rawText"
             required
             rows={14}
-            placeholder={"Tittel\n\nIngredienser\n- 2 egg\n- 3 dl melk\n...\n\nFremgangsmåte\n1. ..."}
+            placeholder={
+              "Tittel\n\nIngredienser\n- 2 egg\n- 3 dl melk\n...\n\nFremgangsmåte\n1. ..."
+            }
             className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 font-mono text-sm shadow-sm focus:border-gray-500 focus:outline-none"
           />
         </div>
@@ -167,7 +171,9 @@ export default async function NewRecipePage({
                       {submission.sourceUrl}
                     </a>
                   ) : submission.sourceUrl ? (
-                    <span className="mt-1 inline-block text-xs text-gray-500">{submission.sourceUrl}</span>
+                    <span className="mt-1 inline-block text-xs text-gray-500">
+                      {submission.sourceUrl}
+                    </span>
                   ) : null}
                 </li>
               );

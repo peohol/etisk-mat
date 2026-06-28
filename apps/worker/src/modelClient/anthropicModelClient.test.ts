@@ -29,9 +29,7 @@ function withEnv<T>(key: string, value: string | undefined, fn: () => T): T {
   }
 }
 
-type FakeBlock =
-  | { type: "text"; text: string }
-  | { type: "thinking"; thinking: string };
+type FakeBlock = { type: "text"; text: string } | { type: "thinking"; thinking: string };
 
 /** Bygger et minimalt Anthropic-svar for testene (kun feltene adapteren leser). */
 function fakeMessage(
@@ -78,7 +76,7 @@ describe("stripJsonCodeFence", () => {
 
   it("lar ren JSON og annen tekst stå urørt (kun trim)", () => {
     expect(stripJsonCodeFence('  {"a":1}\n')).toBe('{"a":1}');
-    expect(stripJsonCodeFence('tekst med ```kode``` inni')).toBe("tekst med ```kode``` inni");
+    expect(stripJsonCodeFence("tekst med ```kode``` inni")).toBe("tekst med ```kode``` inni");
   });
 });
 
@@ -200,10 +198,13 @@ describe("standardizeRecipe med Anthropic-adapteren (ende til ende, uten nettver
     const result = await standardizeRecipe(
       { rawRecipeText: "2 egg. Visp og stek.", sourceDescription: "Eksempelkilde." },
       client,
-      { now: () => new Date(TS), createId: (() => {
-        let i = 0;
-        return () => `id-${(i += 1)}`;
-      })() },
+      {
+        now: () => new Date(TS),
+        createId: (() => {
+          let i = 0;
+          return () => `id-${(i += 1)}`;
+        })(),
+      },
     );
 
     expect(result.run.status).toBe("succeeded");

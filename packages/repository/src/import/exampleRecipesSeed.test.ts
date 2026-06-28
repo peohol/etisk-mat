@@ -32,7 +32,9 @@ function makeRepos(): ExampleRecipesSeedRepositories {
   return {
     ingredients: new InMemoryRepository(Ingredient, { name: "Ingredient" }),
     evidence: new InMemoryRepository(EvidenceItem, { name: "EvidenceItem" }),
-    attributeProvenance: new InMemoryRepository(AttributeProvenance, { name: "AttributeProvenance" }),
+    attributeProvenance: new InMemoryRepository(AttributeProvenance, {
+      name: "AttributeProvenance",
+    }),
     sourceRecords: new InMemoryRepository(SourceRecord, { name: "SourceRecord" }),
     provenanceRuns: new InMemoryRepository(ProvenanceRun, { name: "ProvenanceRun" }),
     sourceSnapshots: new InMemoryRepository(SourceMetadata, { name: "SourceSnapshot" }),
@@ -68,7 +70,14 @@ describe("prepareExampleRecipesSeed", () => {
     const snapshotIds = new Set(prepared.sourceSnapshots.map((snapshot) => snapshot.id));
     const ingredientIds = new Set(prepared.ingredients.map((ingredient) => ingredient.id));
     const matvaretabellenIds = new Set(
-      ["ing-mvt-havregryn", "ing-mvt-gulrot", "ing-mvt-rode-linser", "ing-mvt-tofu", "ing-mvt-rapsolje", "ing-mvt-egg"].map(mapId),
+      [
+        "ing-mvt-havregryn",
+        "ing-mvt-gulrot",
+        "ing-mvt-rode-linser",
+        "ing-mvt-tofu",
+        "ing-mvt-rapsolje",
+        "ing-mvt-egg",
+      ].map(mapId),
     );
 
     for (const snapshot of prepared.sourceSnapshots) expect(isUuid(snapshot.id)).toBe(true);

@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  crossCheckIngredientQuantities,
-  parseSourceMassOrVolume,
-} from "./quantityCrossCheck";
+import { crossCheckIngredientQuantities, parseSourceMassOrVolume } from "./quantityCrossCheck";
 import type { RecipeIngredient } from "./recipe";
 
 describe("parseSourceMassOrVolume", () => {

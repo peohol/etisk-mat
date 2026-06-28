@@ -12,7 +12,14 @@ export type MousePos = { x: number; y: number };
 // Størrelsen: en sakte, vid oscillator sentrert på 1.0 (veldig liten ↔ veldig stor). Maks er også
 // med på å bestemme renderstørrelsen (figuren rendres i full størrelse) – holdes derfor moderat så
 // det store, animerte laget ikke blir unødig tungt å rasterisere hver frame (ytelse).
-const SCALE_CONFIG: ChannelConfig = { center: 1, std: 0.7, period: 6.5, damping: 0.8, min: 0.22, max: 2.2 };
+const SCALE_CONFIG: ChannelConfig = {
+  center: 1,
+  std: 0.7,
+  period: 6.5,
+  damping: 0.8,
+  min: 0.22,
+  max: 2.2,
+};
 
 /**
  * Ballongens STØRSTE skala (fra `SCALE_CONFIG`). Brukes til å rendre figuren i full oppløsning og
@@ -125,7 +132,12 @@ export function computeFlee(
 }
 
 /** Sprett én akse mot kantene; trekk mykt mot midten hvis ballongen er større enn vinduet (smal skjerm). */
-function bounce(pos: number, vel: number, extent: number, radius: number): { pos: number; vel: number } {
+function bounce(
+  pos: number,
+  vel: number,
+  extent: number,
+  radius: number,
+): { pos: number; vel: number } {
   if (2 * radius >= extent) return { pos: pos + (extent / 2 - pos) * 0.08, vel: vel * 0.9 };
   if (pos < radius) return { pos: radius, vel: Math.abs(vel) };
   if (pos > extent - radius) return { pos: extent - radius, vel: -Math.abs(vel) };

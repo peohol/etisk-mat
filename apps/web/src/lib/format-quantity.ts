@@ -46,4 +46,3 @@ export function formatNutritionValue(value: number, unit: string, approximate = 
  */
 export const APPROXIMATE_NUTRITION_DISCLAIMER =
   "Fordi oppskriften inneholder ingredienser med uspesifisert mengde, er tallene over grovt estimert.";
-

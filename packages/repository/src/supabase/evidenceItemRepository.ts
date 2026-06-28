@@ -119,7 +119,10 @@ export class SupabaseEvidenceItemRepository implements Repository<EvidenceItem> 
       );
     }
     const sourceRecordId = snapshotRow.source_record_id;
-    if (sourceRecordId !== null && !(await this.references.sourceRecordIsApproved(sourceRecordId))) {
+    if (
+      sourceRecordId !== null &&
+      !(await this.references.sourceRecordIsApproved(sourceRecordId))
+    ) {
       throw new RepositoryError(
         `Kilde-record "${sourceRecordId}" (fra lagret snapshot) er ikke 'approved'; EvidenceItem kan ikke lagres.`,
       );

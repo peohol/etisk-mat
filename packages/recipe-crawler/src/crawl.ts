@@ -5,11 +5,7 @@ import {
   cookbookPageUrl,
   type CookbookSeed,
 } from "./seed";
-import {
-  crawlDelaySeconds,
-  isPathAllowed,
-  parseRobotsTxt,
-} from "./robots";
+import { crawlDelaySeconds, isPathAllowed, parseRobotsTxt } from "./robots";
 import {
   CRAWLER_USER_AGENT,
   fetchCookbookPage,

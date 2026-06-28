@@ -76,7 +76,9 @@ describe("InMemoryRepository – håndhever domeneinvarianter (publiseringsport)
   it("kan ikke lagre eksempeldata som published", async () => {
     const repo = new InMemoryRepository(Ingredient, { name: "Ingredient" });
     await expect(
-      repo.save(makeIngredient({ status: "published", isExampleData: true, evidenceIds: ["ev-1"] })),
+      repo.save(
+        makeIngredient({ status: "published", isExampleData: true, evidenceIds: ["ev-1"] }),
+      ),
     ).rejects.toBeInstanceOf(RepositoryValidationError);
     expect(await repo.list()).toHaveLength(0);
   });

@@ -69,77 +69,85 @@ describe.skipIf(!DATABASE_URL)(
       await truncateAll(pool);
     });
 
-    it("skriver hele importen gjennom repositoryene og leser den tilbake", async () => {
-      const repos = createPgRepositories(pool);
-      const { prepared, persist } = await seedMatvaretabellenTestImport(repos, { mapId });
+    it(
+      "skriver hele importen gjennom repositoryene og leser den tilbake",
+      async () => {
+        const repos = createPgRepositories(pool);
+        const { prepared, persist } = await seedMatvaretabellenTestImport(repos, { mapId });
 
-      expect(persist.errors).toEqual([]);
-      expect(persist.wrote).toBe(true);
-      expect(persist.provenanceRunId).toBe(prepared.runId);
+        expect(persist.errors).toEqual([]);
+        expect(persist.wrote).toBe(true);
+        expect(persist.provenanceRunId).toBe(prepared.runId);
 
-      // Faktisk lagring: direkte radtelling.
-      expect(await countRows(pool, "provenance_runs")).toBe(1);
-      expect(await countRows(pool, "ingredients")).toBe(EXPECTED_INGREDIENTS);
-      expect(await countRows(pool, "evidence_items")).toBe(EXPECTED_EVIDENCE);
-      expect(await countRows(pool, "attribute_provenance")).toBe(EXPECTED_ATTRIBUTE_PROVENANCE);
-      expect(await countRows(pool, "ingredient_evidence")).toBe(EXPECTED_INGREDIENT_EVIDENCE);
-      expect(await countRows(pool, "attribute_provenance_evidence")).toBe(
-        EXPECTED_ATTRIBUTE_PROVENANCE,
-      );
-      // AttributeProvenance i testimporten har kun evidenceIds (ingen sourceIds).
-      expect(await countRows(pool, "attribute_provenance_sources")).toBe(0);
-      expect(await countRows(pool, "source_snapshots")).toBe(EXPECTED_SNAPSHOTS);
-      expect(await countRows(pool, "source_records")).toBe(1);
+        // Faktisk lagring: direkte radtelling.
+        expect(await countRows(pool, "provenance_runs")).toBe(1);
+        expect(await countRows(pool, "ingredients")).toBe(EXPECTED_INGREDIENTS);
+        expect(await countRows(pool, "evidence_items")).toBe(EXPECTED_EVIDENCE);
+        expect(await countRows(pool, "attribute_provenance")).toBe(EXPECTED_ATTRIBUTE_PROVENANCE);
+        expect(await countRows(pool, "ingredient_evidence")).toBe(EXPECTED_INGREDIENT_EVIDENCE);
+        expect(await countRows(pool, "attribute_provenance_evidence")).toBe(
+          EXPECTED_ATTRIBUTE_PROVENANCE,
+        );
+        // AttributeProvenance i testimporten har kun evidenceIds (ingen sourceIds).
+        expect(await countRows(pool, "attribute_provenance_sources")).toBe(0);
+        expect(await countRows(pool, "source_snapshots")).toBe(EXPECTED_SNAPSHOTS);
+        expect(await countRows(pool, "source_records")).toBe(1);
 
-      // Les tilbake gjennom repositoryene (full round-trip + revalidering mot domeneskjemaet).
-      const ingredients = await repos.ingredients.list();
-      expect(ingredients).toHaveLength(EXPECTED_INGREDIENTS);
-      for (const ingredient of ingredients) {
-        expect(ingredient.status).toBe("needs_review");
-        expect(ingredient.isExampleData).toBe(false);
-        expect(ingredient.provenanceRunId).toBe(prepared.runId);
-      }
-      expect(ingredients.some((ingredient) => ingredient.status === "published")).toBe(false);
+        // Les tilbake gjennom repositoryene (full round-trip + revalidering mot domeneskjemaet).
+        const ingredients = await repos.ingredients.list();
+        expect(ingredients).toHaveLength(EXPECTED_INGREDIENTS);
+        for (const ingredient of ingredients) {
+          expect(ingredient.status).toBe("needs_review");
+          expect(ingredient.isExampleData).toBe(false);
+          expect(ingredient.provenanceRunId).toBe(prepared.runId);
+        }
+        expect(ingredients.some((ingredient) => ingredient.status === "published")).toBe(false);
 
-      const evidence = await repos.evidence.list();
-      expect(evidence).toHaveLength(EXPECTED_EVIDENCE);
-      for (const item of evidence) {
-        expect(item.source.sourceRecordId).toBe(prepared.expectedSourceRecordId);
-        expect(item.provenanceRunId).toBe(prepared.runId);
-      }
+        const evidence = await repos.evidence.list();
+        expect(evidence).toHaveLength(EXPECTED_EVIDENCE);
+        for (const item of evidence) {
+          expect(item.source.sourceRecordId).toBe(prepared.expectedSourceRecordId);
+          expect(item.provenanceRunId).toBe(prepared.runId);
+        }
 
-      const attributeProvenance = await repos.attributeProvenance.list();
-      expect(attributeProvenance).toHaveLength(EXPECTED_ATTRIBUTE_PROVENANCE);
-      for (const attribute of attributeProvenance) {
-        expect(attribute.provenanceRunId).toBe(prepared.runId);
-      }
+        const attributeProvenance = await repos.attributeProvenance.list();
+        expect(attributeProvenance).toHaveLength(EXPECTED_ATTRIBUTE_PROVENANCE);
+        for (const attribute of attributeProvenance) {
+          expect(attribute.provenanceRunId).toBe(prepared.runId);
+        }
 
-      const run = await repos.provenanceRuns.getById(prepared.runId);
-      expect(run.runType).toBe("source_import");
-      expect(run.status).toBe("succeeded");
-      // Deterministisk outputHash (identiteten til HVA som ble importert, uavhengig av lagrings-id-er).
-      expect(run.outputHash).toBe(computeImportOutputHash());
-    }, PG_WRITE_TIMEOUT_MS);
+        const run = await repos.provenanceRuns.getById(prepared.runId);
+        expect(run.runType).toBe("source_import");
+        expect(run.status).toBe("succeeded");
+        // Deterministisk outputHash (identiteten til HVA som ble importert, uavhengig av lagrings-id-er).
+        expect(run.outputHash).toBe(computeImportOutputHash());
+      },
+      PG_WRITE_TIMEOUT_MS,
+    );
 
-    it("er idempotent: andre kjøring oppdaterer i stedet for å duplisere", async () => {
-      const repos = createPgRepositories(pool);
-      await seedMatvaretabellenTestImport(repos, { mapId });
-      const second = await seedMatvaretabellenTestImport(repos, { mapId });
+    it(
+      "er idempotent: andre kjøring oppdaterer i stedet for å duplisere",
+      async () => {
+        const repos = createPgRepositories(pool);
+        await seedMatvaretabellenTestImport(repos, { mapId });
+        const second = await seedMatvaretabellenTestImport(repos, { mapId });
 
-      expect(second.persist.errors).toEqual([]);
-      expect(second.persist.wrote).toBe(true);
-      for (const phase of second.persist.phases) {
-        expect(phase.created).toBe(0);
-        expect(phase.updated).toBe(phase.total);
-      }
+        expect(second.persist.errors).toEqual([]);
+        expect(second.persist.wrote).toBe(true);
+        for (const phase of second.persist.phases) {
+          expect(phase.created).toBe(0);
+          expect(phase.updated).toBe(phase.total);
+        }
 
-      // Radtall uendret etter andre kjøring.
-      expect(await countRows(pool, "provenance_runs")).toBe(1);
-      expect(await countRows(pool, "ingredients")).toBe(EXPECTED_INGREDIENTS);
-      expect(await countRows(pool, "evidence_items")).toBe(EXPECTED_EVIDENCE);
-      expect(await countRows(pool, "attribute_provenance")).toBe(EXPECTED_ATTRIBUTE_PROVENANCE);
-      expect(await countRows(pool, "ingredient_evidence")).toBe(EXPECTED_INGREDIENT_EVIDENCE);
-    }, PG_WRITE_TIMEOUT_MS);
+        // Radtall uendret etter andre kjøring.
+        expect(await countRows(pool, "provenance_runs")).toBe(1);
+        expect(await countRows(pool, "ingredients")).toBe(EXPECTED_INGREDIENTS);
+        expect(await countRows(pool, "evidence_items")).toBe(EXPECTED_EVIDENCE);
+        expect(await countRows(pool, "attribute_provenance")).toBe(EXPECTED_ATTRIBUTE_PROVENANCE);
+        expect(await countRows(pool, "ingredient_evidence")).toBe(EXPECTED_INGREDIENT_EVIDENCE);
+      },
+      PG_WRITE_TIMEOUT_MS,
+    );
 
     it("stopper før skriving når SourceRecord mangler (ingen delvis skriving)", async () => {
       const repos = createPgRepositories(pool);

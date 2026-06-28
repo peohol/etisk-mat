@@ -3,7 +3,12 @@
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import { BRAND_MARK_DEFAULTS, buildUModule, uModuleMirror } from "@etisk-mat/ui";
-import { buildCirclePath, createCircleMotion, createOrganicMotion, type LogoParams } from "./organic-noise";
+import {
+  buildCirclePath,
+  createCircleMotion,
+  createOrganicMotion,
+  type LogoParams,
+} from "./organic-noise";
 
 /* Gjenbrukbar, pustende logo-figur drevet av den organiske gaussiske støyen (se `organic-noise.ts`).
  *
@@ -19,7 +24,10 @@ const SYMBOL_IN_CIRCLE = 0.42; // symbolets basebredde som andel av sirkeldiamet
 const SYMBOL_BARE = 0.78; // symbolets basebredde (uten sirkel) som andel av boksen
 
 function symbolBaseSize(size: number, circle: boolean): number {
-  return Math.max(1, circle ? size * CIRCLE_RADIUS_RATIO * 2 * SYMBOL_IN_CIRCLE : size * SYMBOL_BARE);
+  return Math.max(
+    1,
+    circle ? size * CIRCLE_RADIUS_RATIO * 2 * SYMBOL_IN_CIRCLE : size * SYMBOL_BARE,
+  );
 }
 
 /** Initialgeometrien (standardverdiene) for én U-modul, tegnet med React. */
@@ -270,7 +278,10 @@ export function BreathingLogo({
       <g ref={measureRef}>
         <g transform="rotate(-45)">
           <UModuleElements />
-          <g ref={mirrorRef} transform={uModuleMirror({ thickness: BRAND_MARK_DEFAULTS.thickness })}>
+          <g
+            ref={mirrorRef}
+            transform={uModuleMirror({ thickness: BRAND_MARK_DEFAULTS.thickness })}
+          >
             <UModuleElements />
           </g>
         </g>

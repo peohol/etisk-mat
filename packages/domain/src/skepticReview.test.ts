@@ -41,7 +41,9 @@ describe("SkepticReview", () => {
   it("godtar 'pass_with_warnings' med ikke-kritiske funn", () => {
     const parsed = SkepticReview.parse({
       status: "pass_with_warnings",
-      noncriticalFindings: [{ category: "skjult_usikkerhet", detail: "Confidence virker noe høy." }],
+      noncriticalFindings: [
+        { category: "skjult_usikkerhet", detail: "Confidence virker noe høy." },
+      ],
       requiredActions: ["Senk confidence til dekningen tilsier."],
     });
     expect(parsed.requiredActions).toHaveLength(1);

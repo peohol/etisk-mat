@@ -35,7 +35,9 @@ function AttentionCard({
       className={`block rounded-xl border p-5 transition hover:shadow-sm ${accent}`}
     >
       <div className="flex items-center gap-3">
-        <span className={`inline-flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-base font-semibold ${badge}`}>
+        <span
+          className={`inline-flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-base font-semibold ${badge}`}
+        >
           {count}
         </span>
         <span className="text-base font-semibold text-gray-900">{title}</span>
@@ -56,7 +58,15 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-function ToolLink({ href, title, description }: { href: string; title: string; description: string }) {
+function ToolLink({
+  href,
+  title,
+  description,
+}: {
+  href: string;
+  title: string;
+  description: string;
+}) {
   return (
     <li>
       <Link

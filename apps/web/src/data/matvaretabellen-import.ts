@@ -120,7 +120,8 @@ function buildIngredientReview(row: (typeof matvaretabellenImport.rows)[number])
   };
 }
 
-export const ingredientReviews: IngredientReview[] = matvaretabellenImport.rows.map(buildIngredientReview);
+export const ingredientReviews: IngredientReview[] =
+  matvaretabellenImport.rows.map(buildIngredientReview);
 
 // --- Felles kilde-/provenance-panel -----------------------------------------------------------
 
@@ -208,13 +209,20 @@ function buildHavregrynDemo(): AggregatorDemo | undefined {
       },
     ],
     steps: ["Intern sanity check – ikke en brukerrettet oppskrift."],
-    source: { id: "srcm-mvt-demo", sourceType: "manual_entry", title: "Intern demo", retrievedAt: TS },
+    source: {
+      id: "srcm-mvt-demo",
+      sourceType: "manual_entry",
+      title: "Intern demo",
+      retrievedAt: TS,
+    },
     isExampleData: true,
     createdAt: TS,
     updatedAt: TS,
   });
 
-  const havregrynEvidence = matvaretabellenImport.evidence.filter((e) => e.subjectId === HAVREGRYN_ID);
+  const havregrynEvidence = matvaretabellenImport.evidence.filter(
+    (e) => e.subjectId === HAVREGRYN_ID,
+  );
   const per100gByUnit = new Map(havregrynEvidence.map((e) => [e.valueUnit, e.value] as const));
   const result = estimateRecipeNutrientsPerServing({
     recipe,

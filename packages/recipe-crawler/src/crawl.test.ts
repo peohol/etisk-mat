@@ -1,11 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { normalizeSourceUrlKey } from "@etisk-mat/domain";
-import {
-  buildInboxItem,
-  crawlWikibooksCookbook,
-  inboxFileName,
-  planCrawl,
-} from "./crawl";
+import { buildInboxItem, crawlWikibooksCookbook, inboxFileName, planCrawl } from "./crawl";
 import { cookbookPageUrl } from "./seed";
 import type { CookbookPage } from "./wikibooksApi";
 
@@ -111,7 +106,10 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
       sleepImpl: sleep,
       minDelaySeconds: 2,
     });
-    expect(result.items.map((i) => i.sourceTitle)).toEqual(["Cookbook:Guacamole", "Cookbook:Hummus"]);
+    expect(result.items.map((i) => i.sourceTitle)).toEqual([
+      "Cookbook:Guacamole",
+      "Cookbook:Hummus",
+    ]);
     // Pause mellom de to kallene (ikke før det første).
     expect(sleep).toHaveBeenCalledTimes(1);
     expect(sleep).toHaveBeenCalledWith(2);
@@ -159,7 +157,9 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
   it("hopper over et frø som redirecter til en allerede-sett kanonisk side (post-redirect dedup)", async () => {
     // «Scrambled Eggs» (frø) redirecter til «Basic Scrambled Eggs», som allerede ligger i korpuset.
     // planCrawl ser bare frø-URL-en, så dette må fanges etter redirect-oppløsningen.
-    const seenCanonicalKey = normalizeSourceUrlKey(cookbookPageUrl("Cookbook:Basic Scrambled Eggs"));
+    const seenCanonicalKey = normalizeSourceUrlKey(
+      cookbookPageUrl("Cookbook:Basic Scrambled Eggs"),
+    );
     const result = await crawlWikibooksCookbook({
       sourceRecordId: "src-wikibooks-cookbook",
       seeds: [{ title: "Cookbook:Scrambled Eggs", note: "redirect" }],
@@ -199,7 +199,9 @@ describe("crawlWikibooksCookbook (nettverk via injisert fetch)", () => {
   it("limit teller faktiske innboks-elementer, ikke redirect-duplikater (Codex P2)", async () => {
     // limit: 1 + et første frø som redirecter til en allerede-sett side skal IKKE sulte det andre,
     // gyldige frøet – vi skal fortsatt få 1 element (fra frø B).
-    const seenCanonicalKey = normalizeSourceUrlKey(cookbookPageUrl("Cookbook:Basic Scrambled Eggs"));
+    const seenCanonicalKey = normalizeSourceUrlKey(
+      cookbookPageUrl("Cookbook:Basic Scrambled Eggs"),
+    );
     const result = await crawlWikibooksCookbook({
       sourceRecordId: "src-wikibooks-cookbook",
       seeds: [

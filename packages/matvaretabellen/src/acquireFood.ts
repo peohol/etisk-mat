@@ -32,14 +32,24 @@ export function buildSnapshotConstituents(
   const out: RawConstituent[] = [];
   for (const nutrientId of REQUIRED_CONSTITUENT_IDS) {
     const match = constituents.find((c) => c.nutrientId === nutrientId);
-    if (match === undefined || match.quantity === undefined || match.unit === undefined || match.sourceId === undefined) {
+    if (
+      match === undefined ||
+      match.quantity === undefined ||
+      match.unit === undefined ||
+      match.sourceId === undefined
+    ) {
       throw new Error(`Matvare ${foodLabel} mangler en brukbar konstituent "${nutrientId}".`);
     }
     out.push({ nutrientId, sourceId: match.sourceId, quantity: match.quantity, unit: match.unit });
   }
   for (const nutrientId of OPTIONAL_CONSTITUENT_IDS) {
     const match = constituents.find((c) => c.nutrientId === nutrientId);
-    if (match === undefined || match.quantity === undefined || match.unit === undefined || match.sourceId === undefined) {
+    if (
+      match === undefined ||
+      match.quantity === undefined ||
+      match.unit === undefined ||
+      match.sourceId === undefined
+    ) {
       continue; // valgfri konstituent uten verdi – hopp over (aldri antatt 0)
     }
     out.push({ nutrientId, sourceId: match.sourceId, quantity: match.quantity, unit: match.unit });
@@ -49,7 +59,10 @@ export function buildSnapshotConstituents(
 
 /** Bygger en validert SnapshotRow fra en API-matvare. Kaster hvis en PÅKREVD konstituent mangler. */
 export function buildAcquiredRow(food: ApiFood, retrievedAt: string): SnapshotRow {
-  const constituents = buildSnapshotConstituents(food.constituents, `${food.foodId} («${food.foodName}»)`);
+  const constituents = buildSnapshotConstituents(
+    food.constituents,
+    `${food.foodId} («${food.foodName}»)`,
+  );
 
   const raw = RawFood.parse({
     foodId: food.foodId,
@@ -175,7 +188,10 @@ export function findSelectionCollision(
  * «Gulrot» fra «Gulrot, norsk, rå»). Mappingen er kvalitetsgaten – derfor merkes rationale med at
  * den er auto-hentet og bør reviewes (ingrediensen får uansett status `needs_review` ved import).
  */
-export function proposeSelection(food: ApiFood, options: ProposeSelectionOptions = {}): IngredientSelection {
+export function proposeSelection(
+  food: ApiFood,
+  options: ProposeSelectionOptions = {},
+): IngredientSelection {
   const baseName = (food.foodName.split(",")[0] ?? food.foodName).trim();
   const slug = slugify(baseName);
   if (slug.length === 0) {
@@ -184,7 +200,9 @@ export function proposeSelection(food: ApiFood, options: ProposeSelectionOptions
   const canonicalName = baseName.charAt(0).toUpperCase() + baseName.slice(1);
   const inferred = inferCategory(food);
   const usedFallback =
-    options.category === undefined && inferred === "annet" && options.categoryFallback !== undefined;
+    options.category === undefined &&
+    inferred === "annet" &&
+    options.categoryFallback !== undefined;
   const category = options.category ?? (usedFallback ? options.categoryFallback! : inferred);
   const categorySource = options.category
     ? "valgt manuelt"

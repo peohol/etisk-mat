@@ -3,11 +3,7 @@
 
 export { FORMULA_VERSIONS } from "./versions";
 export type { FormulaKey } from "./versions";
-export type {
-  IngredientScoringInput,
-  RecipeScoringInput,
-  ResolvedRecipeIngredient,
-} from "./types";
+export type { IngredientScoringInput, RecipeScoringInput, ResolvedRecipeIngredient } from "./types";
 
 export { healthScoreV1 } from "./healthV1";
 export type { HealthScoreV1Options } from "./healthV1";
@@ -36,7 +32,12 @@ export {
   MICRONUTRIENT_REFERENCE_PER_100KCAL,
   ADDED_SUGAR_PROXY_CONFIDENCE_FACTOR,
 } from "./healthV2";
-export type { HealthScoreV2Options, HealthV2Profile, HealthV2Subscore, HealthV2Computation } from "./healthV2";
+export type {
+  HealthScoreV2Options,
+  HealthV2Profile,
+  HealthV2Subscore,
+  HealthV2Computation,
+} from "./healthV2";
 export { recipeHealthScoreV2 } from "./recipeHealthV2";
 export type { RecipeHealthV2Input, RecipeHealthV2Options } from "./recipeHealthV2";
 
@@ -90,11 +91,7 @@ export type {
 // Underoppskrift-utflating (ADR 0120): flat-ut-lag som lar foreldrerettens skår beregnes fra
 // underoppskriftens FAKTISKE råvarer (massevektet, prinsipp 8), ikke fra dens ferdige skår.
 export { buildEffectiveRecipe, MAX_SUBRECIPE_DEPTH } from "./subRecipeFlatten";
-export type {
-  EffectiveRecipeResult,
-  FlattenContext,
-  SubRecipeExpansion,
-} from "./subRecipeFlatten";
+export type { EffectiveRecipeResult, FlattenContext, SubRecipeExpansion } from "./subRecipeFlatten";
 
 // Godkjente oppskriftsskårer (forslag 05, ADR 0037): per 100 g, fra underliggende data.
 export { recipeScoresV1 } from "./recipeScoresV1";
@@ -104,7 +101,6 @@ export type {
   RecipeScoresV1Result,
   RecipeWelfareV1Result,
 } from "./recipeScoresV1";
-
 
 // Faktabaserte per-porsjon-næringsmengder (ingen Score, ingen normalisering). Se ADR 0021.
 export {
@@ -237,10 +233,7 @@ export type {
 
 // Samlet provenance-/kildegate for en oppskrift (komponerer de to over). Se ADR 0022.
 export { assessRecipePublishability } from "./recipePublishability";
-export type {
-  RecipePublishabilityInput,
-  RecipePublishabilityResult,
-} from "./recipePublishability";
+export type { RecipePublishabilityInput, RecipePublishabilityResult } from "./recipePublishability";
 
 // Veiledet matlagingsmodus: deterministisk steg-bygger (recipe → RecipeStep[]). Se ADR 0026.
 export { buildGuidedSteps } from "./guidedSteps";

@@ -14,7 +14,9 @@ describe("buildNav", () => {
     const nav = buildNav(false);
     // Grunnnavet returneres uendret (samme referanse) – ingen Admin noe sted.
     expect(nav).toBe(BASE_NAV);
-    const hrefs = nav.flatMap((item) => (item.kind === "group" ? item.items.map((l) => l.href) : [item.href]));
+    const hrefs = nav.flatMap((item) =>
+      item.kind === "group" ? item.items.map((l) => l.href) : [item.href],
+    );
     expect(hrefs).not.toContain("/admin");
   });
 

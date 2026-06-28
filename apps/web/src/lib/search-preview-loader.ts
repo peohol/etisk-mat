@@ -45,21 +45,23 @@ export async function loadSearchPreviewData(): Promise<SearchPreviewData> {
   // bare tittelen (f.eks. en ingrediens i oppskriften). Faller tilbake til tittelen ved manglende
   // motpart. Favoritter uten lenke (ukjent/slettet subjekt) hoppes over – de kan ikke navigeres til.
   const searchTextByHref = new Map<string, string>();
-  for (const recipe of recipes) searchTextByHref.set(`/oppskrifter/${recipe.slug}`, recipe.searchText);
+  for (const recipe of recipes)
+    searchTextByHref.set(`/oppskrifter/${recipe.slug}`, recipe.searchText);
   for (const ingredient of ingredients) {
     searchTextByHref.set(`/ingredienser/${ingredient.slug}`, ingredient.searchText);
   }
-  const favorites: SearchPreviewFavorite[] = ((await listMyFavorites()) ?? []).flatMap((favorite) =>
-    favorite.href
-      ? [
-          {
-            kind: favorite.kind,
-            title: favorite.title,
-            href: favorite.href,
-            searchText: searchTextByHref.get(favorite.href) ?? favorite.title.toLowerCase(),
-          },
-        ]
-      : [],
+  const favorites: SearchPreviewFavorite[] = ((await listMyFavorites()) ?? []).flatMap(
+    (favorite) =>
+      favorite.href
+        ? [
+            {
+              kind: favorite.kind,
+              title: favorite.title,
+              href: favorite.href,
+              searchText: searchTextByHref.get(favorite.href) ?? favorite.title.toLowerCase(),
+            },
+          ]
+        : [],
   );
 
   return { recipes, ingredients, favorites };

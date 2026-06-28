@@ -58,7 +58,9 @@ export function PantryMatcher({
   const selected = useMemo(() => new Set(prefs.pantryIngredientIds), [prefs.pantryIngredientIds]);
   const isMeatFishRule = (cat: IngredientCategory | undefined): boolean =>
     cat !== undefined && MEAT_FISH.includes(cat);
-  const substituteMeat = prefs.ingredients.substitutions.some((s) => isMeatFishRule(s.fromCategory));
+  const substituteMeat = prefs.ingredients.substitutions.some((s) =>
+    isMeatFishRule(s.fromCategory),
+  );
 
   const ingredientsById = useMemo(
     () => new Map<string, MatchIngredientLike>(ingredients.map((i) => [i.id, i])),
@@ -313,72 +315,102 @@ export function PantryMatcher({
           <>
             {hiddenByAllergen > 0 ? (
               <p className="em-muted" style={{ fontSize: 13, margin: "0 0 10px" }}>
-                {hiddenByAllergen} {hiddenByAllergen === 1 ? "rett er" : "retter er"} skjult fordi de
-                inneholder allergener du unngår.
+                {hiddenByAllergen} {hiddenByAllergen === 1 ? "rett er" : "retter er"} skjult fordi
+                de inneholder allergener du unngår.
               </p>
             ) : null}
-            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
-            {visibleResults.map((match) => {
-              const recipe = recipeById.get(match.recipeId);
-              if (!recipe) return null;
-              const pct = Math.round(match.coverage * 100);
-              const complete = match.missing.length === 0;
-              return (
-                <li key={match.recipeId} className="em-card em-card--pad">
-                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
-                    <Link
-                      href={`/oppskrifter/${recipe.slug}`}
-                      className="em-display"
-                      style={{ fontSize: 17, fontWeight: 600, color: "var(--em-ink)", textDecoration: "none" }}
-                    >
-                      {recipe.title}
-                    </Link>
+            <ul
+              style={{
+                listStyle: "none",
+                margin: 0,
+                padding: 0,
+                display: "flex",
+                flexDirection: "column",
+                gap: 12,
+              }}
+            >
+              {visibleResults.map((match) => {
+                const recipe = recipeById.get(match.recipeId);
+                if (!recipe) return null;
+                const pct = Math.round(match.coverage * 100);
+                const complete = match.missing.length === 0;
+                return (
+                  <li key={match.recipeId} className="em-card em-card--pad">
                     <div
                       style={{
                         display: "flex",
-                        flexDirection: "column",
-                        alignItems: "flex-end",
-                        gap: 8,
-                        flexShrink: 0,
+                        alignItems: "flex-start",
+                        justifyContent: "space-between",
+                        gap: 12,
                       }}
                     >
-                      <span className={`em-chip ${complete ? "em-chip--good" : "em-chip--neutral"}`}>
-                        {pct} % dekket
-                      </span>
-                      {isLoggedIn ? (
-                        <AddToShoppingListButton
-                          recipeId={match.recipeId}
-                          missingIngredientIds={match.missing}
-                          initialPlanned={plannedRecipes.has(match.recipeId)}
-                        />
-                      ) : null}
+                      <Link
+                        href={`/oppskrifter/${recipe.slug}`}
+                        className="em-display"
+                        style={{
+                          fontSize: 17,
+                          fontWeight: 600,
+                          color: "var(--em-ink)",
+                          textDecoration: "none",
+                        }}
+                      >
+                        {recipe.title}
+                      </Link>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "flex-end",
+                          gap: 8,
+                          flexShrink: 0,
+                        }}
+                      >
+                        <span
+                          className={`em-chip ${complete ? "em-chip--good" : "em-chip--neutral"}`}
+                        >
+                          {pct} % dekket
+                        </span>
+                        {isLoggedIn ? (
+                          <AddToShoppingListButton
+                            recipeId={match.recipeId}
+                            missingIngredientIds={match.missing}
+                            initialPlanned={plannedRecipes.has(match.recipeId)}
+                          />
+                        ) : null}
+                      </div>
                     </div>
-                  </div>
-                  {match.substituted.length > 0 ? (
-                    <p className="em-muted" style={{ fontSize: 13, marginTop: 7 }}>
-                      Erstattet:{" "}
-                      {match.substituted
-                        .map(
-                          (s) =>
-                            `${nameById.get(s.ingredientId) ?? s.ingredientId} → ${
-                              nameById.get(s.withIngredientId) ?? s.withIngredientId
-                            }`,
-                        )
-                        .join(", ")}
-                    </p>
-                  ) : null}
-                  {match.missing.length > 0 ? (
-                    <p style={{ fontSize: 13, marginTop: 7, color: "var(--em-warn-ink)" }}>
-                      Mangler: {match.missing.map((id) => nameById.get(id) ?? id).join(", ")}
-                    </p>
-                  ) : (
-                    <p style={{ fontSize: 13, marginTop: 7, color: "var(--em-good)", fontWeight: 600 }}>
-                      Du har alt du trenger.
-                    </p>
-                  )}
-                </li>
-              );
-            })}
+                    {match.substituted.length > 0 ? (
+                      <p className="em-muted" style={{ fontSize: 13, marginTop: 7 }}>
+                        Erstattet:{" "}
+                        {match.substituted
+                          .map(
+                            (s) =>
+                              `${nameById.get(s.ingredientId) ?? s.ingredientId} → ${
+                                nameById.get(s.withIngredientId) ?? s.withIngredientId
+                              }`,
+                          )
+                          .join(", ")}
+                      </p>
+                    ) : null}
+                    {match.missing.length > 0 ? (
+                      <p style={{ fontSize: 13, marginTop: 7, color: "var(--em-warn-ink)" }}>
+                        Mangler: {match.missing.map((id) => nameById.get(id) ?? id).join(", ")}
+                      </p>
+                    ) : (
+                      <p
+                        style={{
+                          fontSize: 13,
+                          marginTop: 7,
+                          color: "var(--em-good)",
+                          fontWeight: 600,
+                        }}
+                      >
+                        Du har alt du trenger.
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </>
         )}

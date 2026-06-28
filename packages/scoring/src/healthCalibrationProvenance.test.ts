@@ -13,7 +13,9 @@ import { FORMULA_VERSIONS } from "./versions";
 
 describe("health-kalibrerings-provenans (health@1.2.1)", () => {
   it("er versjonert og gjelder den aktive helse-formelen", () => {
-    expect(HEALTH_CALIBRATION_PROVENANCE_VERSION).toMatch(/^health-calibration-provenance@\d+\.\d+\.\d+$/);
+    expect(HEALTH_CALIBRATION_PROVENANCE_VERSION).toMatch(
+      /^health-calibration-provenance@\d+\.\d+\.\d+$/,
+    );
     expect(HEALTH_CALIBRATION_FORMULA_VERSION).toBe(FORMULA_VERSIONS.healthV2);
   });
 
@@ -33,7 +35,8 @@ describe("health-kalibrerings-provenans (health@1.2.1)", () => {
 
   it("hvert anker har enten en kilderegister-id ELLER en ekstern referanse (aldri ukildebelagt)", () => {
     for (const anchor of HEALTH_CALIBRATION_ANCHORS) {
-      const hasSource = anchor.sourceRecordId !== undefined || anchor.externalReference !== undefined;
+      const hasSource =
+        anchor.sourceRecordId !== undefined || anchor.externalReference !== undefined;
       expect(hasSource).toBe(true);
       expect(anchor.component.length).toBeGreaterThan(0);
       expect(anchor.sourceLabel.length).toBeGreaterThan(0);
@@ -48,7 +51,9 @@ describe("health-kalibrerings-provenans (health@1.2.1)", () => {
 
   it("mikronæringsreferansene er forankret i Helsedir/NNR 2023 og dekker flere stoffer", () => {
     expect(HEALTH_MICRONUTRIENT_CALIBRATION.nutrientCount).toBeGreaterThan(5);
-    expect(HEALTH_MICRONUTRIENT_CALIBRATION.sourceRecordIds).toContain("src-helsedir-referanseverdier");
+    expect(HEALTH_MICRONUTRIENT_CALIBRATION.sourceRecordIds).toContain(
+      "src-helsedir-referanseverdier",
+    );
     expect(HEALTH_MICRONUTRIENT_CALIBRATION.sourceRecordIds).toContain("src-nnr-2023");
   });
 

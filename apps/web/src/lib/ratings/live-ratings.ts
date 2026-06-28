@@ -45,9 +45,8 @@ export async function getLiveRecipeRatings(
 
   try {
     const recipeId = mapRecipeId(recipeFixtureId);
-    const ratings = await SupabaseUserRatingRepository.fromSupabaseClient(admin).listForRecipe(
-      recipeId,
-    );
+    const ratings =
+      await SupabaseUserRatingRepository.fromSupabaseClient(admin).listForRecipe(recipeId);
     // Vis aldri seed-/eksempelstemmer som ekte statistikk.
     const real = ratings.filter((rating) => !rating.isExampleData);
     const aggregate = aggregateUserRatings(recipeId, real);
@@ -99,9 +98,8 @@ export async function getLiveRecipeRatingsBatch(
       return recipeId;
     });
 
-    const ratings = await SupabaseUserRatingRepository.fromSupabaseClient(admin).listForRecipes(
-      recipeIds,
-    );
+    const ratings =
+      await SupabaseUserRatingRepository.fromSupabaseClient(admin).listForRecipes(recipeIds);
 
     // Grupper per oppskrift; hopp over seed-/eksempelstemmer (aldri ekte statistikk).
     const byRecipe = new Map<string, UserRating[]>();

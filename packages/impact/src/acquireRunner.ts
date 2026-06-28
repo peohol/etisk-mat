@@ -65,7 +65,8 @@ export function runEnvironmentAcquire(opts: {
       message: `${opts.ingredientId} har allerede P&N-miljømapping («${existing.product}»).`,
     };
   }
-  const product = opts.product ?? suggestPooreNemecekProduct(opts.name ?? opts.ingredientId, opts.category);
+  const product =
+    opts.product ?? suggestPooreNemecekProduct(opts.name ?? opts.ingredientId, opts.category);
   if (product === undefined) {
     return {
       status: "no_suggestion",
@@ -87,7 +88,11 @@ export function runEnvironmentAcquire(opts: {
     PooreNemecekSelectionSchema.array().parse(acquired);
     writeJsonFile(path, acquired);
   }
-  return { status: "acquired", product, message: `Miljø (P&N): ${opts.ingredientId} → «${product}».` };
+  return {
+    status: "acquired",
+    product,
+    message: `Miljø (P&N): ${opts.ingredientId} → «${product}».`,
+  };
 }
 
 export interface BiodiversityAcquireResult {
@@ -108,9 +113,16 @@ export function runBiodiversityAcquire(opts: {
   const path = join(opts.fixturesDir ?? DEFAULT_FIXTURES, "acquired-biodiversity-selection.json");
   const acquired = readJson<BiodiversitySelection[]>(path);
   if (acquired.some((s) => s.ingredientId === opts.ingredientId)) {
-    return { status: "already_present", message: `${opts.ingredientId} har allerede biodiversitets-mapping.` };
+    return {
+      status: "already_present",
+      message: `${opts.ingredientId} har allerede biodiversitets-mapping.`,
+    };
   }
-  const suggestion = suggestBiodiversityRisk(opts.name ?? opts.ingredientId, opts.category, opts.product);
+  const suggestion = suggestBiodiversityRisk(
+    opts.name ?? opts.ingredientId,
+    opts.category,
+    opts.product,
+  );
   if (suggestion === undefined) {
     return {
       status: "no_suggestion",
@@ -148,7 +160,10 @@ export function runWelfareAcquire(opts: {
   const path = join(opts.fixturesDir ?? DEFAULT_FIXTURES, "acquired-welfare-selection.json");
   const acquired = readJson<{ ingredientId: string }[]>(path);
   if (acquired.some((s) => s.ingredientId === opts.ingredientId)) {
-    return { status: "already_present", message: `${opts.ingredientId} har allerede melkeku-velferd.` };
+    return {
+      status: "already_present",
+      message: `${opts.ingredientId} har allerede melkeku-velferd.`,
+    };
   }
   if (!opts.dryRun) {
     acquired.push({ ingredientId: opts.ingredientId });

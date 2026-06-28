@@ -64,13 +64,21 @@ describe("mapFoodGroupAlignment (food-group-alignment@1.0.0)", () => {
     const values = order.map((g) => FOOD_GROUP_ALIGNMENT_VALUE[g]);
     const sorted = [...values].sort((a, b) => a - b);
     expect(values).toEqual(sorted);
-    expect(FOOD_GROUP_ALIGNMENT_VALUE.processed_meat).toBeLessThan(FOOD_GROUP_ALIGNMENT_VALUE.red_meat);
-    expect(FOOD_GROUP_ALIGNMENT_VALUE.legumes).toBe(Math.max(...Object.values(FOOD_GROUP_ALIGNMENT_VALUE)));
+    expect(FOOD_GROUP_ALIGNMENT_VALUE.processed_meat).toBeLessThan(
+      FOOD_GROUP_ALIGNMENT_VALUE.red_meat,
+    );
+    expect(FOOD_GROUP_ALIGNMENT_VALUE.legumes).toBe(
+      Math.max(...Object.values(FOOD_GROUP_ALIGNMENT_VALUE)),
+    );
     expect(FOOD_GROUP_ALIGNMENT_VALUE.neutral).toBe(50);
   });
 
   it("klassifiserer entydige kategorier med full sikkerhet og riktig retning", () => {
-    expect(mapFoodGroupAlignment("belgfrukt")).toMatchObject({ group: "legumes", direction: "encouraged", confidence: 1 });
+    expect(mapFoodGroupAlignment("belgfrukt")).toMatchObject({
+      group: "legumes",
+      direction: "encouraged",
+      confidence: 1,
+    });
     expect(mapFoodGroupAlignment("grønnsak").group).toBe("vegetables_fruit_berries");
     expect(mapFoodGroupAlignment("frukt").group).toBe("vegetables_fruit_berries");
     expect(mapFoodGroupAlignment("fisk_skalldyr").group).toBe("fish_seafood");
@@ -79,14 +87,24 @@ describe("mapFoodGroupAlignment (food-group-alignment@1.0.0)", () => {
 
   it("ekskluderer potet fra grønnsak-ankeret (Helsedir: utenfor 500 g-anbefalingen) → nøytral", () => {
     const potet = mapFoodGroupAlignment("grønnsak", { isPotato: true });
-    expect(potet).toMatchObject({ group: "neutral", direction: "neutral", value: 50, confidence: 1 });
+    expect(potet).toMatchObject({
+      group: "neutral",
+      direction: "neutral",
+      value: 50,
+      confidence: 1,
+    });
     expect(potet.note).toMatch(/potet/i);
     // Andre grønnsaker er fortsatt oppmuntret.
-    expect(mapFoodGroupAlignment("grønnsak", { isPotato: false }).group).toBe("vegetables_fruit_berries");
+    expect(mapFoodGroupAlignment("grønnsak", { isPotato: false }).group).toBe(
+      "vegetables_fruit_berries",
+    );
   });
 
   it("regner korn som fullkorn KUN når flagget er satt; ellers nøytral uten å gjette", () => {
-    expect(mapFoodGroupAlignment("korn", { wholegrain: true })).toMatchObject({ group: "wholegrain", direction: "encouraged" });
+    expect(mapFoodGroupAlignment("korn", { wholegrain: true })).toMatchObject({
+      group: "wholegrain",
+      direction: "encouraged",
+    });
     const refined = mapFoodGroupAlignment("korn");
     expect(refined.group).toBe("neutral");
     expect(refined.confidence).toBeLessThan(1);
@@ -94,9 +112,19 @@ describe("mapFoodGroupAlignment (food-group-alignment@1.0.0)", () => {
   });
 
   it("skiller rødt/bearbeidet/hvitt kjøtt; ukjent kjøtttype blir nøytral med lav sikkerhet", () => {
-    expect(mapFoodGroupAlignment("kjøtt", { meatType: "processed" })).toMatchObject({ group: "processed_meat", direction: "limited", confidence: 1 });
-    expect(mapFoodGroupAlignment("kjøtt", { meatType: "red" })).toMatchObject({ group: "red_meat", direction: "limited" });
-    expect(mapFoodGroupAlignment("kjøtt", { meatType: "white" })).toMatchObject({ group: "neutral", confidence: 1 });
+    expect(mapFoodGroupAlignment("kjøtt", { meatType: "processed" })).toMatchObject({
+      group: "processed_meat",
+      direction: "limited",
+      confidence: 1,
+    });
+    expect(mapFoodGroupAlignment("kjøtt", { meatType: "red" })).toMatchObject({
+      group: "red_meat",
+      direction: "limited",
+    });
+    expect(mapFoodGroupAlignment("kjøtt", { meatType: "white" })).toMatchObject({
+      group: "neutral",
+      confidence: 1,
+    });
     const unknown = mapFoodGroupAlignment("kjøtt");
     expect(unknown.group).toBe("neutral");
     expect(unknown.confidence).toBeLessThan(0.5);
@@ -105,7 +133,11 @@ describe("mapFoodGroupAlignment (food-group-alignment@1.0.0)", () => {
 
   it("holder meieri/egg/fett nøytrale i v1", () => {
     for (const cat of ["meieri", "egg", "fett_olje"] as const) {
-      expect(mapFoodGroupAlignment(cat)).toMatchObject({ group: "neutral", direction: "neutral", value: 50 });
+      expect(mapFoodGroupAlignment(cat)).toMatchObject({
+        group: "neutral",
+        direction: "neutral",
+        value: 50,
+      });
     }
   });
 
@@ -158,8 +190,14 @@ describe("kostråd-forfininger (kostrad-food-group-refinements@1.0.0)", () => {
   });
 
   it("forfiningene gir forventet klassifisering når brukt sammen med kategori", () => {
-    expect(mapFoodGroupAlignment("grønnsak", KOSTRAD_FOOD_GROUP_REFINEMENTS["ing-mvt-potet"]).group).toBe("neutral");
-    expect(mapFoodGroupAlignment("korn", KOSTRAD_FOOD_GROUP_REFINEMENTS["ing-mvt-bulgurgryn"]).group).toBe("wholegrain");
-    expect(mapFoodGroupAlignment("korn", KOSTRAD_FOOD_GROUP_REFINEMENTS["ing-mvt-loff"]).group).toBe("neutral");
+    expect(
+      mapFoodGroupAlignment("grønnsak", KOSTRAD_FOOD_GROUP_REFINEMENTS["ing-mvt-potet"]).group,
+    ).toBe("neutral");
+    expect(
+      mapFoodGroupAlignment("korn", KOSTRAD_FOOD_GROUP_REFINEMENTS["ing-mvt-bulgurgryn"]).group,
+    ).toBe("wholegrain");
+    expect(
+      mapFoodGroupAlignment("korn", KOSTRAD_FOOD_GROUP_REFINEMENTS["ing-mvt-loff"]).group,
+    ).toBe("neutral");
   });
 });

@@ -44,7 +44,10 @@ function nutrient(unit: string, value: number): EvidenceItem {
 
 function run(evidence: EvidenceItem[]) {
   const input: IngredientScoringInput = { ingredient: ingredient(), evidence };
-  return { score: ingredientHealthScore(input, { computedAt: TS }), extended: hasExtendedHealthData(input) };
+  return {
+    score: ingredientHealthScore(input, { computedAt: TS }),
+    extended: hasExtendedHealthData(input),
+  };
 }
 
 /** De grunnleggende health@1.1.0-makroene (ingen utvidet data). */

@@ -9,10 +9,30 @@ import type { KassalappIngredientMapping } from "./ingredientMap";
 const SELECTION_FILE = "kassalapp-price-selection.json";
 
 /** Et Kassalapp-svar (EAN-wrapper-formen) med ett konverterbart produkt. */
-function eanResponse(name: string, price: number, weight: number, unit: string, store = "KIWI", ean = "111") {
+function eanResponse(
+  name: string,
+  price: number,
+  weight: number,
+  unit: string,
+  store = "KIWI",
+  ean = "111",
+) {
   return new Response(
     JSON.stringify({
-      data: { ean, products: [{ name, ean, current_price: price, weight, weight_unit: unit, store: { name: store }, url: "https://kassal.app/p" }] },
+      data: {
+        ean,
+        products: [
+          {
+            name,
+            ean,
+            current_price: price,
+            weight,
+            weight_unit: unit,
+            store: { name: store },
+            url: "https://kassal.app/p",
+          },
+        ],
+      },
     }),
     { status: 200 },
   );
@@ -22,7 +42,13 @@ function searchResponse(products: Record<string, unknown>[]) {
 }
 
 const MAP: KassalappIngredientMapping[] = [
-  { ingredientId: "ing-mvt-hvetemel", ean: "7020650113205", search: "hvetemel", match: "hvetemel", note: "test" },
+  {
+    ingredientId: "ing-mvt-hvetemel",
+    ean: "7020650113205",
+    search: "hvetemel",
+    match: "hvetemel",
+    note: "test",
+  },
 ];
 
 describe("runPriceAcquire (ADR 0090, best-effort)", () => {
@@ -37,11 +63,17 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
   });
 
   function readRows() {
-    return KassalappPriceSelection.parse(JSON.parse(readFileSync(join(fixturesDir, SELECTION_FILE), "utf8")));
+    return KassalappPriceSelection.parse(
+      JSON.parse(readFileSync(join(fixturesDir, SELECTION_FILE), "utf8")),
+    );
   }
 
   it("henter pris via pinnet EAN og skriver én rad (kuratert vektvare)", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(eanResponse("Møllerens Hvetemel 2kg", 50, 2, "kg")) as unknown as typeof fetch;
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(
+        eanResponse("Møllerens Hvetemel 2kg", 50, 2, "kg"),
+      ) as unknown as typeof fetch;
     const result = await runPriceAcquire({
       ingredientId: "ing-mvt-hvetemel",
       apiToken: "tok",
@@ -62,7 +94,9 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
   });
 
   it("regner volumvare om via injisert tetthet (melk: l → kg)", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(eanResponse("Tine Lettmelk 1 l", 20.6, 1, "l")) as unknown as typeof fetch;
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(eanResponse("Tine Lettmelk 1 l", 20.6, 1, "l")) as unknown as typeof fetch;
     const result = await runPriceAcquire({
       ingredientId: "ing-mvt-melk",
       name: "lettmelk",
@@ -79,23 +113,41 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
   });
 
   it("velger DETERMINISTISK laveste gyldige NOK/kg fra flere treff", async () => {
-    const fetchImpl = vi
-      .fn()
-      .mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            data: {
-              ean: "111",
-              products: [
-                { name: "Hvetemel 1kg Dyr", ean: "111", current_price: 40, weight: 1, weight_unit: "kg", store: { name: "Meny" } },
-                { name: "Hvetemel 1kg Billig", ean: "111", current_price: 12, weight: 1, weight_unit: "kg", store: { name: "KIWI" } },
-              ],
-            },
-          }),
-          { status: 200 },
-        ),
-      ) as unknown as typeof fetch;
-    const result = await runPriceAcquire({ ingredientId: "ing-mvt-hvetemel", apiToken: "tok", fetchImpl, fixturesDir, mapping: MAP });
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: {
+            ean: "111",
+            products: [
+              {
+                name: "Hvetemel 1kg Dyr",
+                ean: "111",
+                current_price: 40,
+                weight: 1,
+                weight_unit: "kg",
+                store: { name: "Meny" },
+              },
+              {
+                name: "Hvetemel 1kg Billig",
+                ean: "111",
+                current_price: 12,
+                weight: 1,
+                weight_unit: "kg",
+                store: { name: "KIWI" },
+              },
+            ],
+          },
+        }),
+        { status: 200 },
+      ),
+    ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-hvetemel",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: MAP,
+    });
     expect(result.status).toBe("acquired");
     expect(result.nokPerKg).toBe(12);
     expect(result.store).toBe("KIWI");
@@ -105,18 +157,47 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
     const fetchImpl = vi
       .fn()
       // 1) EAN-oppslag: tomt.
-      .mockResolvedValueOnce(new Response(JSON.stringify({ data: { ean: "x", products: [] } }), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: { ean: "x", products: [] } }), { status: 200 }),
+      )
       // 2) navne-søk: ett treff som inneholder «hvetemel».
-      .mockResolvedValueOnce(searchResponse([{ name: "Møllerens Hvetemel 2kg", current_price: 50, weight: 2, weight_unit: "kg", store: { name: "KIWI" } }])) as unknown as typeof fetch;
-    const result = await runPriceAcquire({ ingredientId: "ing-mvt-hvetemel", apiToken: "tok", fetchImpl, fixturesDir, mapping: MAP });
+      .mockResolvedValueOnce(
+        searchResponse([
+          {
+            name: "Møllerens Hvetemel 2kg",
+            current_price: 50,
+            weight: 2,
+            weight_unit: "kg",
+            store: { name: "KIWI" },
+          },
+        ]),
+      ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-hvetemel",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: MAP,
+    });
     expect(result.status).toBe("acquired");
     expect(result.nokPerKg).toBe(25);
     expect((fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(2);
   });
 
   it("dry-run skriver INGENTING, men rapporterer prisen", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(eanResponse("Møllerens Hvetemel 2kg", 50, 2, "kg")) as unknown as typeof fetch;
-    const result = await runPriceAcquire({ ingredientId: "ing-mvt-hvetemel", apiToken: "tok", fetchImpl, fixturesDir, mapping: MAP, dryRun: true });
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(
+        eanResponse("Møllerens Hvetemel 2kg", 50, 2, "kg"),
+      ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-hvetemel",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: MAP,
+      dryRun: true,
+    });
     expect(result.status).toBe("acquired");
     expect(result.nokPerKg).toBe(25);
     expect(readRows()).toHaveLength(0);
@@ -124,7 +205,13 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
 
   it("UTEN nøkkel: status no_token, INGEN nettverkskall, ingenting skrevet (best-effort hopp)", async () => {
     const fetchImpl = vi.fn() as unknown as typeof fetch;
-    const result = await runPriceAcquire({ ingredientId: "ing-mvt-hvetemel", env: {}, fetchImpl, fixturesDir, mapping: MAP });
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-hvetemel",
+      env: {},
+      fetchImpl,
+      fixturesDir,
+      mapping: MAP,
+    });
     expect(result.status).toBe("no_token");
     expect(fetchImpl as unknown as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
     expect(readRows()).toHaveLength(0);
@@ -133,16 +220,34 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
   it("ingen produkt-treff → no_match, ingenting skrevet", async () => {
     const fetchImpl = vi
       .fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ data: { ean: "x", products: [] } }), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: { ean: "x", products: [] } }), { status: 200 }),
+      )
       .mockResolvedValueOnce(searchResponse([])) as unknown as typeof fetch;
-    const result = await runPriceAcquire({ ingredientId: "ing-mvt-hvetemel", apiToken: "tok", fetchImpl, fixturesDir, mapping: MAP });
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-hvetemel",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: MAP,
+    });
     expect(result.status).toBe("no_match");
     expect(readRows()).toHaveLength(0);
   });
 
   it("nettverks-/API-feil → status error (kaster ALDRI), ingenting skrevet", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(new Response("nope", { status: 429, statusText: "Too Many Requests" })) as unknown as typeof fetch;
-    const result = await runPriceAcquire({ ingredientId: "ing-mvt-hvetemel", apiToken: "tok", fetchImpl, fixturesDir, mapping: MAP });
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(
+        new Response("nope", { status: 429, statusText: "Too Many Requests" }),
+      ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-hvetemel",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: MAP,
+    });
     expect(result.status).toBe("error");
     expect(result.message).toContain("429");
     expect(readRows()).toHaveLength(0);
@@ -152,13 +257,35 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
     // Eget mapping-oppslag + friske svar (en Response-body kan bare leses én gang). Olje uten
     // injisert tetthet kan ikke regnes om → ingen konverterbar kandidat → no_match.
     const oilMap: KassalappIngredientMapping[] = [
-      { ingredientId: "ing-mvt-olivenolje", ean: "7311041019801", search: "olivenolje", match: "olivenolje", note: "test" },
+      {
+        ingredientId: "ing-mvt-olivenolje",
+        ean: "7311041019801",
+        search: "olivenolje",
+        match: "olivenolje",
+        note: "test",
+      },
     ];
     const fetchImpl = vi
       .fn()
       .mockResolvedValueOnce(eanResponse("Olivenolje 1l", 60, 1, "l"))
-      .mockResolvedValueOnce(searchResponse([{ name: "Olivenolje 1l", current_price: 60, weight: 1, weight_unit: "l", store: { name: "KIWI" } }])) as unknown as typeof fetch;
-    const result = await runPriceAcquire({ ingredientId: "ing-mvt-olivenolje", apiToken: "tok", fetchImpl, fixturesDir, mapping: oilMap });
+      .mockResolvedValueOnce(
+        searchResponse([
+          {
+            name: "Olivenolje 1l",
+            current_price: 60,
+            weight: 1,
+            weight_unit: "l",
+            store: { name: "KIWI" },
+          },
+        ]),
+      ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-olivenolje",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: oilMap,
+    });
     expect(result.status).toBe("no_match");
     expect(readRows()).toHaveLength(0);
   });
@@ -179,7 +306,13 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
     ];
     writeFileSync(join(fixturesDir, SELECTION_FILE), `${JSON.stringify(existing, null, 2)}\n`);
     const fetchImpl = vi.fn() as unknown as typeof fetch;
-    const result = await runPriceAcquire({ ingredientId: "ing-mvt-hvetemel", apiToken: "tok", fetchImpl, fixturesDir, mapping: MAP });
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-hvetemel",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: MAP,
+    });
     expect(result.status).toBe("already_present");
     expect(result.nokPerKg).toBe(30);
     expect(fetchImpl as unknown as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
@@ -187,7 +320,12 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
 
   it("ukjent ingrediens uten mapping og uten navn → no_match (forsøker ikke å gjette)", async () => {
     const fetchImpl = vi.fn() as unknown as typeof fetch;
-    const result = await runPriceAcquire({ ingredientId: "ing-ukjent", apiToken: "tok", fetchImpl, fixturesDir });
+    const result = await runPriceAcquire({
+      ingredientId: "ing-ukjent",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+    });
     expect(result.status).toBe("no_match");
     expect(fetchImpl as unknown as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
   });

@@ -56,7 +56,10 @@ function setup(
   return { store, repo };
 }
 
-function snapshotInput(id: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+function snapshotInput(
+  id: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
   return {
     id,
     sourceRecordId: RECORD_UUID,

@@ -70,7 +70,10 @@ export interface RecipePricePerServing {
 }
 
 /** Finner per-gram-prisen (NOK) for én ingrediens (første treff). Støtter `per_100g` og `per_kg`. */
-export function findPricePerGram(evidence: EvidenceItem[], ingredientId: string): number | undefined {
+export function findPricePerGram(
+  evidence: EvidenceItem[],
+  ingredientId: string,
+): number | undefined {
   for (const ev of evidence) {
     if (ev.subjectType !== "ingredient") continue;
     if (ev.subjectId !== ingredientId) continue;
@@ -98,8 +101,13 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
   const subRecipeCaveats = flattened?.caveats ?? [];
   const servings = recipe.servings;
 
-  const { resolvedMassLines, unresolvedMassLines, totalLines, resolvedLines, totalResolvedMassGrams } =
-    resolveRecipeMassLines(recipe, ingredientsById);
+  const {
+    resolvedMassLines,
+    unresolvedMassLines,
+    totalLines,
+    resolvedLines,
+    totalResolvedMassGrams,
+  } = resolveRecipeMassLines(recipe, ingredientsById);
   const estimatedServingMassGrams = servings > 0 ? totalResolvedMassGrams / servings : 0;
   const massCoverage = totalLines === 0 ? 0 : resolvedLines / totalLines;
 
@@ -107,7 +115,10 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
   let contributingLines = 0;
   const lineItems: RecipePriceLineItem[] = [];
   for (const l of resolvedMassLines) {
-    const perGram = findPricePerGram(evidenceByIngredientId.get(l.ingredientId) ?? [], l.ingredientId);
+    const perGram = findPricePerGram(
+      evidenceByIngredientId.get(l.ingredientId) ?? [],
+      l.ingredientId,
+    );
     if (perGram === undefined) continue;
     const costTotalNok = l.grams * perGram;
     total += costTotalNok;
@@ -135,7 +146,8 @@ export function estimateRecipePricePerServing(input: RecipePriceInput): RecipePr
     ...subRecipeCaveats,
   ];
   for (const u of unresolvedMassLines) {
-    const why = u.reason === "missing_ingredient" ? "mangler ingrediensdata" : "mangler tetthet (ml→g)";
+    const why =
+      u.reason === "missing_ingredient" ? "mangler ingrediensdata" : "mangler tetthet (ml→g)";
     caveats.push(`Linje "${u.ingredientId}" uten masse: ${why}.`);
   }
   if (unresolvedMassLines.length > 0) {

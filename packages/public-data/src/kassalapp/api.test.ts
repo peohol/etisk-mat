@@ -36,14 +36,18 @@ describe("readApiToken", () => {
 describe("searchProducts (nøkkel-gated)", () => {
   it("kaster MissingKassalappKeyError UTEN nettverkskall når nøkkelen mangler", async () => {
     const fetchImpl = vi.fn() as unknown as typeof fetch;
-    await expect(searchProducts("melk", { env: {}, fetchImpl })).rejects.toBeInstanceOf(MissingKassalappKeyError);
+    await expect(searchProducts("melk", { env: {}, fetchImpl })).rejects.toBeInstanceOf(
+      MissingKassalappKeyError,
+    );
     expect(fetchImpl as unknown as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
   });
 
   it("setter Bearer-token + User-Agent, treffer /products?search og parser (hopper over ufullstendige)", async () => {
     const fetchImpl = vi
       .fn()
-      .mockResolvedValue(new Response(JSON.stringify(SEARCH_RESPONSE), { status: 200 })) as unknown as typeof fetch;
+      .mockResolvedValue(
+        new Response(JSON.stringify(SEARCH_RESPONSE), { status: 200 }),
+      ) as unknown as typeof fetch;
 
     const products = await searchProducts("melk", { apiToken: "hemmelig", fetchImpl });
     expect(products).toHaveLength(1);
@@ -60,7 +64,9 @@ describe("searchProducts (nøkkel-gated)", () => {
   it("kaster forklarende feil med 401-hint ved ugyldig nøkkel", async () => {
     const fetchImpl = vi
       .fn()
-      .mockResolvedValue(new Response("denied", { status: 401, statusText: "Unauthorized" })) as unknown as typeof fetch;
+      .mockResolvedValue(
+        new Response("denied", { status: 401, statusText: "Unauthorized" }),
+      ) as unknown as typeof fetch;
     await expect(searchProducts("melk", { apiToken: "feil", fetchImpl })).rejects.toThrow(/401/);
   });
 });
@@ -84,7 +90,9 @@ describe("productsByEan – wrapper-svarformen { data: { products: [...] } } med
     };
     const fetchImpl = vi
       .fn()
-      .mockResolvedValue(new Response(JSON.stringify(eanResponse), { status: 200 })) as unknown as typeof fetch;
+      .mockResolvedValue(
+        new Response(JSON.stringify(eanResponse), { status: 200 }),
+      ) as unknown as typeof fetch;
 
     const products = await productsByEan("7038010009457", { apiToken: "ok", fetchImpl });
     expect(products).toHaveLength(1);
@@ -99,7 +107,9 @@ describe("productsByEan – wrapper-svarformen { data: { products: [...] } } med
 describe("currentPriceNok", () => {
   it("henter tallet uansett om current_price er tall eller { price }", () => {
     expect(currentPriceNok(KassalappProduct.parse({ name: "x", current_price: 12.5 }))).toBe(12.5);
-    expect(currentPriceNok(KassalappProduct.parse({ name: "x", current_price: { price: 9.9 } }))).toBe(9.9);
+    expect(
+      currentPriceNok(KassalappProduct.parse({ name: "x", current_price: { price: 9.9 } })),
+    ).toBe(9.9);
     expect(currentPriceNok(KassalappProduct.parse({ name: "x" }))).toBeUndefined();
   });
 });

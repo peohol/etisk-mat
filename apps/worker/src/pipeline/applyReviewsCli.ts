@@ -44,7 +44,9 @@ export interface ApplyReviewsOptions {
 function supabaseDecisionsPort(): ReviewDecisionsPort {
   let repo: SupabaseIngredientReviewDecisionRepository | undefined;
   const get = (): SupabaseIngredientReviewDecisionRepository =>
-    (repo ??= SupabaseIngredientReviewDecisionRepository.fromSupabaseClient(createSupabaseServerClient()));
+    (repo ??= SupabaseIngredientReviewDecisionRepository.fromSupabaseClient(
+      createSupabaseServerClient(),
+    ));
   return {
     list: () => get().list(),
     deleteByIngredient: (id) => get().deleteByIngredient(id),
@@ -99,7 +101,9 @@ export async function handleApplyReviews(
 
   const drafts = await listIngredientDrafts(baseDir);
   const imported = await listImportedRecipes(baseDir);
-  const canonicalIds = new Set(matvaretabellenImport.ingredients.map((ingredient) => ingredient.id));
+  const canonicalIds = new Set(
+    matvaretabellenImport.ingredients.map((ingredient) => ingredient.id),
+  );
 
   const plan = planReviewApplication({
     draftIds: drafts.map((draft) => draft.id),

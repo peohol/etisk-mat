@@ -156,7 +156,9 @@ function createPgIngredientStore(pool: PgPool): IngredientRowStore {
       }
     },
     async selectById(id: string): Promise<StoredIngredient | null> {
-      const result = await pool.query<IngredientRow>("select * from ingredients where id = $1", [id]);
+      const result = await pool.query<IngredientRow>("select * from ingredients where id = $1", [
+        id,
+      ]);
       const row = result.rows[0] ?? null;
       if (row === null) return null;
       const links = await pool.query<{ evidence_id: string }>(
@@ -209,10 +211,11 @@ function createPgAttributeProvenanceStore(pool: PgPool): AttributeProvenanceRowS
       sourceIds: string[],
     ): Promise<void> {
       try {
-        await pool.query(
-          "select insert_attribute_provenance($1::jsonb, $2::uuid[], $3::uuid[])",
-          [JSON.stringify(row), evidenceIds, sourceIds],
-        );
+        await pool.query("select insert_attribute_provenance($1::jsonb, $2::uuid[], $3::uuid[])", [
+          JSON.stringify(row),
+          evidenceIds,
+          sourceIds,
+        ]);
       } catch (error) {
         throw mapWriteError(error, "AttributeProvenance", row.id);
       }
@@ -223,10 +226,11 @@ function createPgAttributeProvenanceStore(pool: PgPool): AttributeProvenanceRowS
       sourceIds: string[],
     ): Promise<void> {
       try {
-        await pool.query(
-          "select upsert_attribute_provenance($1::jsonb, $2::uuid[], $3::uuid[])",
-          [JSON.stringify(row), evidenceIds, sourceIds],
-        );
+        await pool.query("select upsert_attribute_provenance($1::jsonb, $2::uuid[], $3::uuid[])", [
+          JSON.stringify(row),
+          evidenceIds,
+          sourceIds,
+        ]);
       } catch (error) {
         throw mapWriteError(error, "AttributeProvenance", row.id);
       }
@@ -471,7 +475,9 @@ function createPgProvenanceRunStore(pool: PgPool): ProvenanceRunRowStore {
       return all;
     },
     async deleteById(id: string): Promise<boolean> {
-      const result = await pool.query("delete from provenance_runs where id = $1 returning id", [id]);
+      const result = await pool.query("delete from provenance_runs where id = $1 returning id", [
+        id,
+      ]);
       return (result.rowCount ?? 0) > 0;
     },
   };
@@ -494,7 +500,11 @@ export interface PgRepositories {
  * skrives (se `seedMatvaretabellenTestImport`).
  */
 export function createPgRepositories(pool: PgPool): PgRepositories {
-  const sourceRecordStore = createPgRowStore<SourceRecordRow>(pool, "source_records", "SourceRecord");
+  const sourceRecordStore = createPgRowStore<SourceRecordRow>(
+    pool,
+    "source_records",
+    "SourceRecord",
+  );
   const sourceSnapshotStore = createPgRowStore<SourceSnapshotRow>(
     pool,
     "source_snapshots",

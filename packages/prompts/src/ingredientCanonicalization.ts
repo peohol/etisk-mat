@@ -25,14 +25,13 @@ export interface IngredientCanonicalizationContext {
  * eller be om review. Den får IKKE merge aggressivt: under terskelen skal avgjørelsen være needs_review.
  * Output skal validere mot IngredientCanonicalization-skjemaet i @etisk-mat/domain.
  */
-export function ingredientCanonicalizationPrompt(
-  ctx: IngredientCanonicalizationContext,
-): string {
+export function ingredientCanonicalizationPrompt(ctx: IngredientCanonicalizationContext): string {
   const candidates =
     ctx.candidates.length > 0
       ? ctx.candidates
           .map((c) => {
-            const aliases = c.aliases && c.aliases.length > 0 ? ` (aliaser: ${c.aliases.join(", ")})` : "";
+            const aliases =
+              c.aliases && c.aliases.length > 0 ? ` (aliaser: ${c.aliases.join(", ")})` : "";
             return `- ${c.id}: ${c.canonicalName}${aliases}`;
           })
           .join("\n")

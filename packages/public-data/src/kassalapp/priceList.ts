@@ -54,7 +54,9 @@ export const kassalappPriceSelection: KassalappPriceSelectionRow[] =
   KassalappPriceSelection.parse(selectionJson);
 
 /** Bygger ett `price`-`EvidenceItem` (NOK/kg) fra én snapshot-rad. */
-export function buildKassalappPriceEvidenceFromSelection(row: KassalappPriceSelectionRow): EvidenceItem {
+export function buildKassalappPriceEvidenceFromSelection(
+  row: KassalappPriceSelectionRow,
+): EvidenceItem {
   return buildKassalappPriceEvidenceCore({
     ingredientId: row.ingredientId,
     nokPerKg: row.nokPerKg,

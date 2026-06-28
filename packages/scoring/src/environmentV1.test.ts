@@ -48,7 +48,10 @@ function lca(unit: string, value: number, overrides: Record<string, unknown> = {
 }
 
 function run(evidence: EvidenceItem[], ingredientOverrides: Record<string, unknown> = {}) {
-  const input: IngredientScoringInput = { ingredient: makeIngredient(ingredientOverrides), evidence };
+  const input: IngredientScoringInput = {
+    ingredient: makeIngredient(ingredientOverrides),
+    evidence,
+  };
   return environmentScoreV1(input, { computedAt: TS });
 }
 
@@ -131,7 +134,9 @@ describe("environmentScoreV1 (environment@1.1.0)", () => {
 
   it("pesticid-/økotoksisk belastning tennes fra ctue_ecotox", () => {
     const score = run([lca("ctue_ecotox", 10)]);
-    const pest = score.explanation.factors.find((f) => f.label === "Pesticid- og økotoksisk belastning");
+    const pest = score.explanation.factors.find(
+      (f) => f.label === "Pesticid- og økotoksisk belastning",
+    );
     expect(pest).toBeDefined();
     expect((pest?.note ?? "").includes("Ikke tilgjengelig")).toBe(false);
     expect(score.value).toBeGreaterThan(1);

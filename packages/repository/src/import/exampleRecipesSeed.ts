@@ -136,7 +136,9 @@ function collectInvariantErrors(
 
   for (const ingredient of prepared.ingredients) {
     if (!ingredient.isExampleData) {
-      errors.push(`Ingrediens "${ingredient.id}" mangler isExampleData=true (krav for eksempel-seed).`);
+      errors.push(
+        `Ingrediens "${ingredient.id}" mangler isExampleData=true (krav for eksempel-seed).`,
+      );
     }
     if (ingredient.status === "published") {
       errors.push(`Ingrediens "${ingredient.id}" er published; eksempeldata skal ikke publiseres.`);
@@ -150,13 +152,18 @@ function collectInvariantErrors(
       errors.push(`Oppskrift "${recipe.id}" er published; eksempeldata skal ikke publiseres.`);
     }
     if (!snapshotIds.has(recipe.source.id)) {
-      errors.push(`Oppskrift "${recipe.id}" refererer kilde-snapshot "${recipe.source.id}" som ikke seedes.`);
+      errors.push(
+        `Oppskrift "${recipe.id}" refererer kilde-snapshot "${recipe.source.id}" som ikke seedes.`,
+      );
     }
     // Linjene må peke på en ingrediens som finnes etter seeding: enten en eksempelingrediens
     // eller en Matvaretabellen-ingrediens (hard FK i Supabase; sjekkes her så in-memory/dry-run
     // også fanger remapping-feil).
     for (const line of recipe.ingredients) {
-      if (!ingredientIds.has(line.ingredientId) && !matvaretabellenIngredientIds.has(line.ingredientId)) {
+      if (
+        !ingredientIds.has(line.ingredientId) &&
+        !matvaretabellenIngredientIds.has(line.ingredientId)
+      ) {
         errors.push(
           `Oppskrift "${recipe.id}" refererer ingrediens "${line.ingredientId}" som verken er ` +
             "eksempelingrediens eller Matvaretabellen-ingrediens.",
@@ -195,7 +202,12 @@ export async function seedExampleRecipes(
 
   // 2) Eksempel-fasene i FK-trygg rekkefølge.
   const phases: SeedPhaseResult<ExampleSeedEntityKind>[] = [
-    await persistPhase("sourceSnapshot", prepared.sourceSnapshots, repositories.sourceSnapshots, true),
+    await persistPhase(
+      "sourceSnapshot",
+      prepared.sourceSnapshots,
+      repositories.sourceSnapshots,
+      true,
+    ),
     await persistPhase("ingredient", prepared.ingredients, repositories.ingredients, true),
     await persistPhase("recipe", prepared.recipes, repositories.recipes, true),
   ];

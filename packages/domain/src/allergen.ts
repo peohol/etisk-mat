@@ -266,7 +266,8 @@ export function detectAllergens(input: AllergenDetectionInput): Allergen[] {
     const categoryHit =
       !!input.category && (rule.categories?.includes(input.category) ?? false) && !anyExcludedToken;
     const keywordHit = tokens.some(
-      (token) => !isExcludedToken(token) && rule.keywords.some((keyword) => token.includes(keyword)),
+      (token) =>
+        !isExcludedToken(token) && rule.keywords.some((keyword) => token.includes(keyword)),
     );
     if (categoryHit || keywordHit) found.add(allergen);
   }

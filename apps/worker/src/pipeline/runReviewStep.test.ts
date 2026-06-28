@@ -19,7 +19,10 @@ function stores(saved: { candidates: RecipeCandidate[] }): PipelineStores {
   return {
     candidates: { save: (c) => (saved.candidates.push(c), Promise.resolve()) },
     rejected: { existsByFingerprint: () => Promise.resolve(false), save: () => Promise.resolve() },
-    corpus: { hasFingerprint: () => Promise.resolve(false), findComparableRecipes: () => Promise.resolve([]) },
+    corpus: {
+      hasFingerprint: () => Promise.resolve(false),
+      findComparableRecipes: () => Promise.resolve([]),
+    },
     ingredients: {
       listCanonical: () => Promise.resolve([]),
       saveDraft: () => Promise.resolve(),
@@ -56,7 +59,13 @@ function recipe(): Recipe {
     slug: "testrett",
     servings: 2,
     ingredients: [
-      { ingredientId: "ing-x", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+      {
+        ingredientId: "ing-x",
+        displayQuantity: 100,
+        displayUnit: "g",
+        canonicalQuantity: 100,
+        canonicalUnit: "g",
+      },
     ],
     equipment: ["Kjele"],
     steps: ["Kok alt."],
@@ -94,7 +103,13 @@ const explanation: Explanation = Explanation.parse({
   caveats: ["Grovt estimat."],
 });
 
-const PASS = JSON.stringify({ status: "pass", criticalFindings: [], noncriticalFindings: [], requiredActions: [], publishBlockers: [] });
+const PASS = JSON.stringify({
+  status: "pass",
+  criticalFindings: [],
+  noncriticalFindings: [],
+  requiredActions: [],
+  publishBlockers: [],
+});
 const PASS_WARN = JSON.stringify({
   status: "pass_with_warnings",
   noncriticalFindings: [{ category: "skjult_usikkerhet", detail: "Lav dekning." }],
@@ -119,7 +134,14 @@ describe("runReviewStep", () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const client: ModelClient = createStubModelClient(() => PASS);
     const scores = [score(0.8)];
-    const result = await runReviewStep(candidate(), recipe(), scores, explanation, client, stores(saved));
+    const result = await runReviewStep(
+      candidate(),
+      recipe(),
+      scores,
+      explanation,
+      client,
+      stores(saved),
+    );
 
     expect(result.outcome).toBe("advanced");
     expect(result.data?.published).toBe(true);
@@ -135,7 +157,14 @@ describe("runReviewStep", () => {
   it("lav confidence ⇒ PUBLISERES med notat (ADR 0093/0094: «Ikke vurdert» + rangeres sist bærer ærligheten)", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const client: ModelClient = createStubModelClient(() => PASS_WARN);
-    const result = await runReviewStep(candidate(), recipe(), [score(0.3)], explanation, client, stores(saved));
+    const result = await runReviewStep(
+      candidate(),
+      recipe(),
+      [score(0.3)],
+      explanation,
+      client,
+      stores(saved),
+    );
 
     // Tidligere (ADR 0070) holdt confidence-gulvet denne tilbake; nå publiseres levedyktige tynne
     // retter, og confidence-gulvet er av for oppskrifter.
@@ -151,7 +180,14 @@ describe("runReviewStep", () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const client: ModelClient = createStubModelClient(() => PASS);
     // En rett uten noen delskår skal ikke auto-publiseres selv om gulvet er av.
-    const result = await runReviewStep(candidate(), recipe(), [], explanation, client, stores(saved));
+    const result = await runReviewStep(
+      candidate(),
+      recipe(),
+      [],
+      explanation,
+      client,
+      stores(saved),
+    );
 
     expect(result.data?.published).toBe(false);
     expect(result.data?.decision.status).toBe("hold");
@@ -164,7 +200,14 @@ describe("runReviewStep", () => {
     const client: ModelClient = createStubModelClient(() => PASS);
     // Ekte rett (recipe.isExampleData = false), men skåren er eksempeldata (arvet fra en
     // eksempel-ingrediens via recipeScoresV1) og høy confidence ⇒ skal IKKE publiseres.
-    const result = await runReviewStep(candidate(), recipe(), [score(0.9, true)], explanation, client, stores(saved));
+    const result = await runReviewStep(
+      candidate(),
+      recipe(),
+      [score(0.9, true)],
+      explanation,
+      client,
+      stores(saved),
+    );
 
     expect(result.data?.published).toBe(false);
     expect(result.candidate.status).toBe("needs_review");
@@ -174,7 +217,14 @@ describe("runReviewStep", () => {
   it("skeptiker fail (publiseringsblokker) ⇒ needs_review (forkaster ikke automatisk)", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const client: ModelClient = createStubModelClient(() => FAIL);
-    const result = await runReviewStep(candidate(), recipe(), [score(0.9)], explanation, client, stores(saved));
+    const result = await runReviewStep(
+      candidate(),
+      recipe(),
+      [score(0.9)],
+      explanation,
+      client,
+      stores(saved),
+    );
 
     expect(result.data?.published).toBe(false);
     expect(result.candidate.status).toBe("needs_review");
@@ -200,11 +250,24 @@ describe("runReviewStep", () => {
     const recipeWithOptional = Recipe.parse({
       ...recipe(),
       ingredients: [
-        { ingredientId: "ing-x", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+        {
+          ingredientId: "ing-x",
+          displayQuantity: 100,
+          displayUnit: "g",
+          canonicalQuantity: 100,
+          canonicalUnit: "g",
+        },
         { ingredientId: "ing-y", displayQuantity: 1, displayUnit: "stk", optional: true },
       ],
     });
-    const result = await runReviewStep(candidate(), recipeWithOptional, [score(0.9)], explanation, client, withIssues);
+    const result = await runReviewStep(
+      candidate(),
+      recipeWithOptional,
+      [score(0.9)],
+      explanation,
+      client,
+      withIssues,
+    );
 
     expect(result.candidate.status).toBe("needs_review");
     expect(result.data?.decision.status).toBe("hold");
@@ -228,7 +291,11 @@ describe("runReviewStep", () => {
 
   /** Minimalt miljøbevis – deteksjonen sjekker bare at det FINNES (lengde), ikke innholdet. */
   function envEvidence(ingredientId: string): EvidenceItem {
-    return { subjectType: "ingredient", subjectId: ingredientId, dimension: "environment" } as EvidenceItem;
+    return {
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      dimension: "environment",
+    } as EvidenceItem;
   }
 
   /** kcal-bevis (health, per_100g) – feltene `findNutrientValue` leser av. */
@@ -253,7 +320,10 @@ describe("runReviewStep", () => {
       ...base,
       ...overrides,
       reviewIssues: {
-        save: (candidateId, issues) => (issuesByCandidate.set(candidateId, issues), Promise.resolve()),
+        save: (candidateId, issues) => (
+          issuesByCandidate.set(candidateId, issues),
+          Promise.resolve()
+        ),
         listFor: (candidateId) => Promise.resolve(issuesByCandidate.get(candidateId) ?? []),
       },
     };
@@ -282,8 +352,20 @@ describe("runReviewStep", () => {
     const recipeTwoLines = Recipe.parse({
       ...recipe(),
       ingredients: [
-        { ingredientId: "ing-a", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
-        { ingredientId: "ing-b", displayQuantity: 50, displayUnit: "g", canonicalQuantity: 50, canonicalUnit: "g" },
+        {
+          ingredientId: "ing-a",
+          displayQuantity: 100,
+          displayUnit: "g",
+          canonicalQuantity: 100,
+          canonicalUnit: "g",
+        },
+        {
+          ingredientId: "ing-b",
+          displayQuantity: 50,
+          displayUnit: "g",
+          canonicalQuantity: 50,
+          canonicalUnit: "g",
+        },
       ],
     });
     const client: ModelClient = createStubModelClient(() => PASS);
@@ -310,7 +392,13 @@ describe("runReviewStep", () => {
     const recipeOneLine = Recipe.parse({
       ...recipe(),
       ingredients: [
-        { ingredientId: "ing-a", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+        {
+          ingredientId: "ing-a",
+          displayQuantity: 100,
+          displayUnit: "g",
+          canonicalQuantity: 100,
+          canonicalUnit: "g",
+        },
       ],
     });
     await runReviewStep(candidate(), recipeOneLine, [score(0.9)], explanation, client, s);
@@ -338,7 +426,13 @@ describe("runReviewStep", () => {
     const recipeWithComposite = Recipe.parse({
       ...recipe(),
       ingredients: [
-        { ingredientId: "ing-pesto", displayQuantity: 50, displayUnit: "g", canonicalQuantity: 50, canonicalUnit: "g" },
+        {
+          ingredientId: "ing-pesto",
+          displayQuantity: 50,
+          displayUnit: "g",
+          canonicalQuantity: 50,
+          canonicalUnit: "g",
+        },
       ],
     });
     await runReviewStep(candidate(), recipeWithComposite, [score(0.9)], explanation, client, s);
@@ -370,7 +464,13 @@ describe("runReviewStep", () => {
     const recipeMlNoDensity = Recipe.parse({
       ...recipe(),
       ingredients: [
-        { ingredientId: "ing-olje", displayQuantity: 30, displayUnit: "ml", canonicalQuantity: 30, canonicalUnit: "ml" },
+        {
+          ingredientId: "ing-olje",
+          displayQuantity: 30,
+          displayUnit: "ml",
+          canonicalQuantity: 30,
+          canonicalUnit: "ml",
+        },
       ],
     });
     const client: ModelClient = createStubModelClient(() => PASS);
@@ -410,7 +510,9 @@ describe("runReviewStep", () => {
     // Ellers publiserbar (pass + høy confidence) – usikker-match-blockeren holder den tilbake.
     const result = await runReviewStep(candidate(), recipe(), [score(0.9)], explanation, client, s);
 
-    const uncertain = (issues.get("cand-1") ?? []).filter((i) => i.kind === "uncertain_ingredient_match");
+    const uncertain = (issues.get("cand-1") ?? []).filter(
+      (i) => i.kind === "uncertain_ingredient_match",
+    );
     expect(uncertain).toHaveLength(1);
     expect(uncertain[0]?.ingredientId).toBe("ing-x");
     expect(uncertain[0]?.severity).toBe("blocker");
@@ -448,7 +550,9 @@ describe("runReviewStep", () => {
     const client: ModelClient = createStubModelClient(() => PASS);
     const result = await runReviewStep(candidate(), recipe(), [score(0.9)], explanation, client, s);
 
-    expect((issues.get("cand-1") ?? []).some((i) => i.kind === "uncertain_ingredient_match")).toBe(false);
+    expect((issues.get("cand-1") ?? []).some((i) => i.kind === "uncertain_ingredient_match")).toBe(
+      false,
+    );
     expect(result.data?.published).toBe(true);
   });
 
@@ -467,22 +571,50 @@ describe("runReviewStep", () => {
       canonicalizations: {
         listFor: () =>
           Promise.resolve([
-            { linePosition: 0, ingredientId: "ing-x", decision: "match_existing" as const, mergeConfidence: 0.72, mergeReason: "Usikker.", reviewFlags: [] },
-            { linePosition: 1, ingredientId: "ing-x", decision: "match_existing" as const, mergeConfidence: 0.95, mergeReason: "Sikker.", reviewFlags: [] },
+            {
+              linePosition: 0,
+              ingredientId: "ing-x",
+              decision: "match_existing" as const,
+              mergeConfidence: 0.72,
+              mergeReason: "Usikker.",
+              reviewFlags: [],
+            },
+            {
+              linePosition: 1,
+              ingredientId: "ing-x",
+              decision: "match_existing" as const,
+              mergeConfidence: 0.95,
+              mergeReason: "Sikker.",
+              reviewFlags: [],
+            },
           ]),
       },
     });
     const recipeTwoSameId = Recipe.parse({
       ...recipe(),
       ingredients: [
-        { ingredientId: "ing-x", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
-        { ingredientId: "ing-x", displayQuantity: 50, displayUnit: "g", canonicalQuantity: 50, canonicalUnit: "g" },
+        {
+          ingredientId: "ing-x",
+          displayQuantity: 100,
+          displayUnit: "g",
+          canonicalQuantity: 100,
+          canonicalUnit: "g",
+        },
+        {
+          ingredientId: "ing-x",
+          displayQuantity: 50,
+          displayUnit: "g",
+          canonicalQuantity: 50,
+          canonicalUnit: "g",
+        },
       ],
     });
     const client: ModelClient = createStubModelClient(() => PASS);
     await runReviewStep(candidate(), recipeTwoSameId, [score(0.9)], explanation, client, s);
 
-    const uncertain = (issues.get("cand-1") ?? []).filter((i) => i.kind === "uncertain_ingredient_match");
+    const uncertain = (issues.get("cand-1") ?? []).filter(
+      (i) => i.kind === "uncertain_ingredient_match",
+    );
     expect(uncertain).toHaveLength(1);
     expect(uncertain[0]?.linePosition).toBe(0);
   });
@@ -490,7 +622,14 @@ describe("runReviewStep", () => {
   it("ugyldig skeptiker-svar ⇒ halted uten å avansere", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const client: ModelClient = createStubModelClient(() => JSON.stringify({ status: "ugyldig" }));
-    const result = await runReviewStep(candidate(), recipe(), [score(0.9)], explanation, client, stores(saved));
+    const result = await runReviewStep(
+      candidate(),
+      recipe(),
+      [score(0.9)],
+      explanation,
+      client,
+      stores(saved),
+    );
 
     expect(result.outcome).toBe("halted");
     expect(result.candidate.status).toBe("equipped");

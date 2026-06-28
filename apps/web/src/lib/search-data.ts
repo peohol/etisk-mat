@@ -44,7 +44,9 @@ export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
     tags: recipe.tags,
     scores: recipe.scores,
     dietChips: recipe.dietChips,
-    rating: recipe.rating ? { average: recipe.rating.average, count: recipe.rating.count } : undefined,
+    rating: recipe.rating
+      ? { average: recipe.rating.average, count: recipe.rating.count }
+      : undefined,
     healthValue: health.value ?? null,
     searchText: [
       recipe.title,
@@ -58,7 +60,6 @@ export function toRecipeListItem(recipe: RecipeView): RecipeListItem {
     allergens,
   };
 }
-
 
 /** Én søkbar ingrediens (navn + synonymer + kategori). */
 export interface IngredientSearchItem {
@@ -84,4 +85,5 @@ export function toIngredientSearchItem(ingredient: Ingredient): IngredientSearch
   };
 }
 
-export const ingredientSearchItems: IngredientSearchItem[] = ingredients.map(toIngredientSearchItem);
+export const ingredientSearchItems: IngredientSearchItem[] =
+  ingredients.map(toIngredientSearchItem);

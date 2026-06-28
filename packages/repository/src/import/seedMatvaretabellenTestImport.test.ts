@@ -32,7 +32,9 @@ function makeRepos(): MatvaretabellenSeedRepositories {
   return {
     ingredients: new InMemoryRepository(Ingredient, { name: "Ingredient" }),
     evidence: new InMemoryRepository(EvidenceItem, { name: "EvidenceItem" }),
-    attributeProvenance: new InMemoryRepository(AttributeProvenance, { name: "AttributeProvenance" }),
+    attributeProvenance: new InMemoryRepository(AttributeProvenance, {
+      name: "AttributeProvenance",
+    }),
     sourceRecords: new InMemoryRepository(SourceRecord, { name: "SourceRecord" }),
     provenanceRuns: new InMemoryRepository(ProvenanceRun, { name: "ProvenanceRun" }),
     sourceSnapshots: new InMemoryRepository(SourceMetadata, { name: "SourceSnapshot" }),

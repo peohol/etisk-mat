@@ -131,7 +131,14 @@ describe("detectRecipeShapeReviewIssues", () => {
     expect(
       detectRecipeShapeReviewIssues(
         "cand-1",
-        [line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", note: "finhakket" })],
+        [
+          line({
+            ingredientId: "ing-lok",
+            displayQuantity: 1,
+            displayUnit: "stk",
+            note: "finhakket",
+          }),
+        ],
         TS,
       ),
     ).toEqual([]);
@@ -198,7 +205,12 @@ describe("detectUnusedIngredientReviewIssues", () => {
   it("gir deterministiske, stabile id-er", () => {
     const steps = [cookStep("s-1", 0, [0, 2])];
     const a = detectUnusedIngredientReviewIssues("cand-1", lines, steps, TS);
-    const b = detectUnusedIngredientReviewIssues("cand-1", lines, steps, "2026-07-01T00:00:00.000Z");
+    const b = detectUnusedIngredientReviewIssues(
+      "cand-1",
+      lines,
+      steps,
+      "2026-07-01T00:00:00.000Z",
+    );
     expect(a[0]?.id).toBe(b[0]?.id);
   });
 });
@@ -206,7 +218,15 @@ describe("detectUnusedIngredientReviewIssues", () => {
 describe("detectPrepCookInconsistencyReviewIssues", () => {
   /** Et steg av vilkårlig type i en gitt sekvensposisjon. */
   function step(order: number, kind: StepKind, text = `Steg ${order}`): RecipeStep {
-    return { id: `s-${order}`, order, kind, text, ingredientRefs: [], equipment: [], dependsOn: [] };
+    return {
+      id: `s-${order}`,
+      order,
+      kind,
+      text,
+      ingredientRefs: [],
+      equipment: [],
+      dependsOn: [],
+    };
   }
 
   it("flagger et forberedelsessteg som står etter at tilberedingen har begynt", () => {
@@ -241,7 +261,15 @@ describe("detectPrepCookInconsistencyReviewIssues", () => {
   it("ignorerer «finn fram»-stegene (de har ingen fase)", () => {
     const steps = [
       gatherStep([0]),
-      { id: "ge", order: 1, kind: "gather_equipment" as StepKind, text: "Finn utstyr.", ingredientRefs: [], equipment: [], dependsOn: [] },
+      {
+        id: "ge",
+        order: 1,
+        kind: "gather_equipment" as StepKind,
+        text: "Finn utstyr.",
+        ingredientRefs: [],
+        equipment: [],
+        dependsOn: [],
+      },
       step(2, "prep", "Hakk."),
       step(3, "cook", "Stek."),
     ];
@@ -284,9 +312,24 @@ describe("detectMissingWelfareReviewIssues", () => {
     const issues = detectMissingWelfareReviewIssues(
       "cand-1",
       [
-        { ingredientId: "ing-kylling", linePosition: 0, welfareRelevant: true, hasWelfareEvidence: false },
-        { ingredientId: "ing-melk", linePosition: 1, welfareRelevant: true, hasWelfareEvidence: true },
-        { ingredientId: "ing-gulrot", linePosition: 2, welfareRelevant: false, hasWelfareEvidence: false },
+        {
+          ingredientId: "ing-kylling",
+          linePosition: 0,
+          welfareRelevant: true,
+          hasWelfareEvidence: false,
+        },
+        {
+          ingredientId: "ing-melk",
+          linePosition: 1,
+          welfareRelevant: true,
+          hasWelfareEvidence: true,
+        },
+        {
+          ingredientId: "ing-gulrot",
+          linePosition: 2,
+          welfareRelevant: false,
+          hasWelfareEvidence: false,
+        },
       ],
       TS,
     );
@@ -303,7 +346,14 @@ describe("detectMissingWelfareReviewIssues", () => {
     expect(
       detectMissingWelfareReviewIssues(
         "cand-1",
-        [{ ingredientId: "ing-melk", linePosition: 0, welfareRelevant: true, hasWelfareEvidence: true }],
+        [
+          {
+            ingredientId: "ing-melk",
+            linePosition: 0,
+            welfareRelevant: true,
+            hasWelfareEvidence: true,
+          },
+        ],
         TS,
       ),
     ).toEqual([]);
@@ -311,7 +361,12 @@ describe("detectMissingWelfareReviewIssues", () => {
 
   it("er deterministisk (id uavhengig av detectedAt)", () => {
     const lines = [
-      { ingredientId: "ing-kylling", linePosition: 0, welfareRelevant: true, hasWelfareEvidence: false },
+      {
+        ingredientId: "ing-kylling",
+        linePosition: 0,
+        welfareRelevant: true,
+        hasWelfareEvidence: false,
+      },
     ];
     const a = detectMissingWelfareReviewIssues("cand-1", lines, TS);
     const b = detectMissingWelfareReviewIssues("cand-1", lines, "2026-07-01T00:00:00.000Z");
@@ -319,7 +374,9 @@ describe("detectMissingWelfareReviewIssues", () => {
   });
 });
 
-function coverage(partial: Partial<DataCoverageLine> & { ingredientId: string; linePosition: number }): DataCoverageLine {
+function coverage(
+  partial: Partial<DataCoverageLine> & { ingredientId: string; linePosition: number },
+): DataCoverageLine {
   return { relevant: true, hasEvidence: false, ...partial };
 }
 
@@ -391,8 +448,18 @@ describe("detectCompositeIngredientReviewIssues", () => {
     const issues = detectCompositeIngredientReviewIssues(
       "cand-1",
       [
-        { ingredientId: "ing-pesto", linePosition: 0, ingredientName: "Pesto", matchedRecipeTitle: "Pesto" },
-        { ingredientId: "ing-salt", linePosition: 1, ingredientName: "Salt", matchedRecipeTitle: undefined },
+        {
+          ingredientId: "ing-pesto",
+          linePosition: 0,
+          ingredientName: "Pesto",
+          matchedRecipeTitle: "Pesto",
+        },
+        {
+          ingredientId: "ing-salt",
+          linePosition: 1,
+          ingredientName: "Salt",
+          matchedRecipeTitle: undefined,
+        },
       ],
       TS,
     );
@@ -435,7 +502,11 @@ describe("detectCompositeIngredientReviewIssues", () => {
 
 describe("detectUncertainIngredientMatchReviewIssues", () => {
   const matchLine = (
-    partial: Partial<UncertainIngredientMatchLine> & { ingredientId: string; linePosition: number; mergeConfidence: number },
+    partial: Partial<UncertainIngredientMatchLine> & {
+      ingredientId: string;
+      linePosition: number;
+      mergeConfidence: number;
+    },
   ): UncertainIngredientMatchLine => ({
     matchedIngredientName: "Løk",
     mergeReason: "Sannsynlig samme råvare.",
@@ -446,7 +517,12 @@ describe("detectUncertainIngredientMatchReviewIssues", () => {
     const issues = detectUncertainIngredientMatchReviewIssues(
       "cand-1",
       [
-        matchLine({ ingredientId: "ing-lok", linePosition: 0, mergeConfidence: 0.72, matchedIngredientName: "Løk" }),
+        matchLine({
+          ingredientId: "ing-lok",
+          linePosition: 0,
+          mergeConfidence: 0.72,
+          matchedIngredientName: "Løk",
+        }),
         matchLine({ ingredientId: "ing-salt", linePosition: 1, mergeConfidence: 0.95 }),
       ],
       TS,
@@ -466,7 +542,13 @@ describe("detectUncertainIngredientMatchReviewIssues", () => {
     expect(
       detectUncertainIngredientMatchReviewIssues(
         "cand-1",
-        [matchLine({ ingredientId: "ing-x", linePosition: 0, mergeConfidence: UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD })],
+        [
+          matchLine({
+            ingredientId: "ing-x",
+            linePosition: 0,
+            mergeConfidence: UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD,
+          }),
+        ],
         TS,
       ),
     ).toEqual([]);
@@ -475,7 +557,14 @@ describe("detectUncertainIngredientMatchReviewIssues", () => {
   it("tar med kanoniseringsforbehold i konteksten når de finnes", () => {
     const [issue] = detectUncertainIngredientMatchReviewIssues(
       "cand-1",
-      [matchLine({ ingredientId: "ing-lok", linePosition: 0, mergeConfidence: 0.73, reviewFlags: ["Ulikt statenavn"] })],
+      [
+        matchLine({
+          ingredientId: "ing-lok",
+          linePosition: 0,
+          mergeConfidence: 0.73,
+          reviewFlags: ["Ulikt statenavn"],
+        }),
+      ],
       TS,
     );
     expect(issue?.context?.reviewFlags).toEqual(["Ulikt statenavn"]);

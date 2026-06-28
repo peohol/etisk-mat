@@ -113,7 +113,9 @@ export function staticDecisionsPort(
 function supabaseDecisionsPort(): RecipeReviewDecisionsPort {
   let repo: SupabaseRecipeReviewDecisionRepository | undefined;
   const get = (): SupabaseRecipeReviewDecisionRepository =>
-    (repo ??= SupabaseRecipeReviewDecisionRepository.fromSupabaseClient(createSupabaseServerClient()));
+    (repo ??= SupabaseRecipeReviewDecisionRepository.fromSupabaseClient(
+      createSupabaseServerClient(),
+    ));
   return { list: () => get().list() };
 }
 

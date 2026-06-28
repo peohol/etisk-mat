@@ -80,12 +80,18 @@ export function rankFoodMatches(
 ): FoodMatch[] {
   const normalizedName = normalize(name);
   if (normalizedName.length === 0) return [];
-  return foods
-    .map((food) => ({ foodId: food.foodId, foodName: food.foodName, score: scoreFood(food, normalizedName) }))
-    .filter((match) => match.score > 0)
-    // Synkende score; ved lik score vinner det korteste/enkleste navnet (tie-break).
-    .sort((a, b) => b.score - a.score || a.foodName.length - b.foodName.length)
-    .slice(0, limit);
+  return (
+    foods
+      .map((food) => ({
+        foodId: food.foodId,
+        foodName: food.foodName,
+        score: scoreFood(food, normalizedName),
+      }))
+      .filter((match) => match.score > 0)
+      // Synkende score; ved lik score vinner det korteste/enkleste navnet (tie-break).
+      .sort((a, b) => b.score - a.score || a.foodName.length - b.foodName.length)
+      .slice(0, limit)
+  );
 }
 
 export interface AutoMatchResult {

@@ -35,7 +35,12 @@ function ing(id: string, overrides: Partial<Ingredient> = {}): Ingredient {
   };
 }
 
-function healthEv(id: string, ingredientId: string, valueUnit: string, value: number): EvidenceItem {
+function healthEv(
+  id: string,
+  ingredientId: string,
+  valueUnit: string,
+  value: number,
+): EvidenceItem {
   return {
     id,
     subjectType: "ingredient",
@@ -124,9 +129,30 @@ const ingredientsById = new Map<string, Ingredient>([
 ]);
 
 const evidenceByIngredientId = new Map<string, EvidenceItem[]>([
-  ["ing-tomat", [healthEv("ev-t-fiber", "ing-tomat", "g_fiber", 1.2), envEv("ev-t-co2", "ing-tomat", "kg_co2e", 0.4), priceEv("ev-t-pris", "ing-tomat", 30)]],
-  ["ing-løk", [healthEv("ev-l-fiber", "ing-løk", "g_fiber", 1.8), envEv("ev-l-co2", "ing-løk", "kg_co2e", 0.3), priceEv("ev-l-pris", "ing-løk", 20)]],
-  ["ing-avokado", [healthEv("ev-a-fiber", "ing-avokado", "g_fiber", 6.7), envEv("ev-a-co2", "ing-avokado", "kg_co2e", 2.5), priceEv("ev-a-pris", "ing-avokado", 80)]],
+  [
+    "ing-tomat",
+    [
+      healthEv("ev-t-fiber", "ing-tomat", "g_fiber", 1.2),
+      envEv("ev-t-co2", "ing-tomat", "kg_co2e", 0.4),
+      priceEv("ev-t-pris", "ing-tomat", 30),
+    ],
+  ],
+  [
+    "ing-løk",
+    [
+      healthEv("ev-l-fiber", "ing-løk", "g_fiber", 1.8),
+      envEv("ev-l-co2", "ing-løk", "kg_co2e", 0.3),
+      priceEv("ev-l-pris", "ing-løk", 20),
+    ],
+  ],
+  [
+    "ing-avokado",
+    [
+      healthEv("ev-a-fiber", "ing-avokado", "g_fiber", 6.7),
+      envEv("ev-a-co2", "ing-avokado", "kg_co2e", 2.5),
+      priceEv("ev-a-pris", "ing-avokado", 80),
+    ],
+  ],
 ]);
 
 // Underoppskrift «pico»: 100 g tomat + 100 g løk = 200 g batch.
@@ -169,7 +195,11 @@ describe("recipeScoresV1 – underoppskrift-wiring (ADR 0120 slice 3)", () => {
     });
     // pico-plassholderen har ingen bevis, men har masse (200 g) → den teller som en dekket linje uten
     // helsebevis, så profilen blir en annen enn den inlinede. Skåren finnes fortsatt (holdes ikke tilbake).
-    const inlined = recipeScoresV1({ recipe: parentInlined, ingredientsById, evidenceByIngredientId });
+    const inlined = recipeScoresV1({
+      recipe: parentInlined,
+      ingredientsById,
+      evidenceByIngredientId,
+    });
     expect(withoutLookup.health?.value).not.toBeCloseTo(inlined.health?.value ?? -1, 3);
   });
 });

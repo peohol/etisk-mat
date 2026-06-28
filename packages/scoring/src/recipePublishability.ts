@@ -7,7 +7,10 @@ import type {
   SourceMetadata,
   SourceRecord,
 } from "@etisk-mat/domain";
-import { assessMassProvenanceCoverage, type MassProvenanceCoverageResult } from "./provenanceCoverage";
+import {
+  assessMassProvenanceCoverage,
+  type MassProvenanceCoverageResult,
+} from "./provenanceCoverage";
 import {
   assessEvidenceSourceApproval,
   isSourceRecordPublishable,
@@ -83,8 +86,16 @@ export interface RecipePublishabilityResult {
 export function assessRecipePublishability(
   input: RecipePublishabilityInput,
 ): RecipePublishabilityResult {
-  const { recipe, ingredientsById, attributeProvenance, evidence, evidenceById, sourceMetadataById, sourceRecordsById, requiredDimension } =
-    input;
+  const {
+    recipe,
+    ingredientsById,
+    attributeProvenance,
+    evidence,
+    evidenceById,
+    sourceMetadataById,
+    sourceRecordsById,
+    requiredDimension,
+  } = input;
   const ethicsVetoes = (input.ethicsVetoes ?? [])
     .filter((veto) => veto.vetoReasons.length > 0)
     .map((veto) => ({ ingredientId: veto.ingredientId, vetoReasons: [...veto.vetoReasons] }));
@@ -107,7 +118,9 @@ export function assessRecipePublishability(
   };
   const isMassProvenanceAcceptable = (ap: AttributeProvenance): boolean => {
     const recordOk =
-      ap.attribute === "densityGramPerMl" ? sourceRecordPublishableForDensity : sourceRecordPublishable;
+      ap.attribute === "densityGramPerMl"
+        ? sourceRecordPublishableForDensity
+        : sourceRecordPublishable;
     const viaSnapshot = ap.sourceIds.some((id) =>
       recordOk(sourceMetadataById.get(id)?.sourceRecordId),
     );
@@ -121,7 +134,11 @@ export function assessRecipePublishability(
     attributeProvenance,
     isProvenanceAcceptable: isMassProvenanceAcceptable,
   });
-  const sourceApproval = assessEvidenceSourceApproval({ evidence, sourceRecordsById, requiredDimension });
+  const sourceApproval = assessEvidenceSourceApproval({
+    evidence,
+    sourceRecordsById,
+    requiredDimension,
+  });
   const publishable =
     massProvenance.publishable && sourceApproval.publishable && ethicsVetoes.length === 0;
 

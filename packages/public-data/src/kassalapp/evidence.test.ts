@@ -19,10 +19,19 @@ const FLOUR: KassalappProduct = {
 
 describe("buildKassalappPriceEvidence", () => {
   it("bygger et gyldig price-bevis (nok, per_kg, ingrediens, Kassalapp-kilde)", () => {
-    const price = productToPricePerKg({ currentPrice: currentPriceNok(FLOUR), weight: FLOUR.weight, weightUnit: FLOUR.weight_unit });
+    const price = productToPricePerKg({
+      currentPrice: currentPriceNok(FLOUR),
+      weight: FLOUR.weight,
+      weightUnit: FLOUR.weight_unit,
+    });
     expect(price.ok).toBe(true);
     if (!price.ok) return;
-    const ev = buildKassalappPriceEvidence({ ingredientId: "ing-test-mel", product: FLOUR, price, retrievedAt: TS });
+    const ev = buildKassalappPriceEvidence({
+      ingredientId: "ing-test-mel",
+      product: FLOUR,
+      price,
+      retrievedAt: TS,
+    });
 
     expect(() => EvidenceItem.parse(ev)).not.toThrow();
     expect(ev.dimension).toBe("price");
@@ -40,10 +49,19 @@ describe("buildKassalappPriceEvidence", () => {
 
 describe("ende-til-ende: Kassalapp-pris → prisbevis → estimateRecipePricePerServing", () => {
   it("regner ut kr per porsjon fra et Kassalapp-prisbevis (ingen skår)", () => {
-    const price = productToPricePerKg({ currentPrice: currentPriceNok(FLOUR), weight: FLOUR.weight, weightUnit: FLOUR.weight_unit });
+    const price = productToPricePerKg({
+      currentPrice: currentPriceNok(FLOUR),
+      weight: FLOUR.weight,
+      weightUnit: FLOUR.weight_unit,
+    });
     expect(price.ok).toBe(true);
     if (!price.ok) return;
-    const evidence = buildKassalappPriceEvidence({ ingredientId: "ing-test-mel", product: FLOUR, price, retrievedAt: TS });
+    const evidence = buildKassalappPriceEvidence({
+      ingredientId: "ing-test-mel",
+      product: FLOUR,
+      price,
+      retrievedAt: TS,
+    });
 
     const ingredient = Ingredient.parse({
       id: "ing-test-mel",

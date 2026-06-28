@@ -22,7 +22,13 @@ import { buildEffectiveRecipe } from "./subRecipeFlatten";
  * Kjernenæringsstoff (per 100 g) – `health@0.2.0`-variablene. Disse avgjør `complete`: et fullt
  * resultat krever dekning for hele dette settet (slik det alltid har gjort).
  */
-const CORE_NUTRIENT_UNITS = ["g_fiber", "g_protein", "g_salt", "g_sugar", "g_saturated_fat"] as const;
+const CORE_NUTRIENT_UNITS = [
+  "g_fiber",
+  "g_protein",
+  "g_salt",
+  "g_sugar",
+  "g_saturated_fat",
+] as const;
 
 /**
  * Supplerende gram-makroer (fett, karbohydrat) for et mer komplett næringspanel. De RAPPORTERES når
@@ -155,8 +161,13 @@ export function estimateRecipeNutrientsPerServing(
   const subRecipeCaveats = flattened?.caveats ?? [];
   const servings = recipe.servings;
 
-  const { resolvedMassLines, unresolvedMassLines, totalLines, resolvedLines, totalResolvedMassGrams } =
-    resolveRecipeMassLines(recipe, ingredientsById);
+  const {
+    resolvedMassLines,
+    unresolvedMassLines,
+    totalLines,
+    resolvedLines,
+    totalResolvedMassGrams,
+  } = resolveRecipeMassLines(recipe, ingredientsById);
   const estimatedServingMassGrams = servings > 0 ? totalResolvedMassGrams / servings : 0;
   const massCoverage = totalLines === 0 ? 0 : resolvedLines / totalLines;
 
@@ -167,7 +178,11 @@ export function estimateRecipeNutrientsPerServing(
     let total = 0;
     let contributingLines = 0;
     for (const l of resolvedMassLines) {
-      const value = findNutrientValue(evidenceByIngredientId.get(l.ingredientId) ?? [], l.ingredientId, unit);
+      const value = findNutrientValue(
+        evidenceByIngredientId.get(l.ingredientId) ?? [],
+        l.ingredientId,
+        unit,
+      );
       if (value === undefined) continue;
       total += (l.grams / 100) * value;
       contributingLines += 1;
@@ -193,7 +208,11 @@ export function estimateRecipeNutrientsPerServing(
     let total = 0;
     let contributingLines = 0;
     for (const l of resolvedMassLines) {
-      const value = findNutrientValue(evidenceByIngredientId.get(l.ingredientId) ?? [], l.ingredientId, unit);
+      const value = findNutrientValue(
+        evidenceByIngredientId.get(l.ingredientId) ?? [],
+        l.ingredientId,
+        unit,
+      );
       if (value === undefined) continue;
       total += (l.grams / 100) * value;
       contributingLines += 1;
@@ -214,7 +233,11 @@ export function estimateRecipeNutrientsPerServing(
     let total = 0;
     let contributingLines = 0;
     for (const l of resolvedMassLines) {
-      const value = findNutrientValue(evidenceByIngredientId.get(l.ingredientId) ?? [], l.ingredientId, unit);
+      const value = findNutrientValue(
+        evidenceByIngredientId.get(l.ingredientId) ?? [],
+        l.ingredientId,
+        unit,
+      );
       if (value === undefined) continue;
       total += (l.grams / 100) * value;
       contributingLines += 1;
@@ -235,7 +258,8 @@ export function estimateRecipeNutrientsPerServing(
     ...subRecipeCaveats,
   ];
   for (const u of unresolvedMassLines) {
-    const why = u.reason === "missing_ingredient" ? "mangler ingrediensdata" : "mangler tetthet (ml→g)";
+    const why =
+      u.reason === "missing_ingredient" ? "mangler ingrediensdata" : "mangler tetthet (ml→g)";
     caveats.push(`Linje "${u.ingredientId}" uten masse: ${why}.`);
   }
   if (unresolvedMassLines.length > 0) {

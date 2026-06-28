@@ -20,7 +20,12 @@ describe("RecipeAdminState", () => {
 
   it("avviser ukjent tilstand", () => {
     expect(() =>
-      RecipeAdminState.parse({ recipeSlug: "x", state: "archived", createdAt: now, updatedAt: now }),
+      RecipeAdminState.parse({
+        recipeSlug: "x",
+        state: "archived",
+        createdAt: now,
+        updatedAt: now,
+      }),
     ).toThrow();
   });
 });

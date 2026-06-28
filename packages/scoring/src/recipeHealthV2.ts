@@ -1,4 +1,11 @@
-import { Score, type EvidenceItem, type EvidenceValueUnit, type Ingredient, type Recipe, type ScoreFactor } from "@etisk-mat/domain";
+import {
+  Score,
+  type EvidenceItem,
+  type EvidenceValueUnit,
+  type Ingredient,
+  type Recipe,
+  type ScoreFactor,
+} from "@etisk-mat/domain";
 import { FORMULA_VERSIONS } from "./versions";
 import { resolveRecipeMassLines } from "./mass";
 import { buildEffectiveRecipe } from "./subRecipeFlatten";
@@ -126,7 +133,11 @@ export function recipeHealthScoreV2(
   for (const resolved of massLines.resolvedMassLines) {
     const ingredient = ingredientsById.get(resolved.ingredientId);
     if (!ingredient) continue;
-    lines.push({ ingredient, evidence: evidenceByIngredientId.get(ingredient.id) ?? [], massGrams: resolved.grams });
+    lines.push({
+      ingredient,
+      evidence: evidenceByIngredientId.get(ingredient.id) ?? [],
+      massGrams: resolved.grams,
+    });
   }
   const totalMass = lines.reduce((sum, line) => sum + line.massGrams, 0);
   if (totalMass <= 0) return null;
@@ -148,7 +159,12 @@ export function recipeHealthScoreV2(
       confidences.push(hit.confidence);
     }
     if (coveredMass > 0) {
-      dish.set(unit, { per100g: (totalGrams / coveredMass) * 100, coveredMass, evidenceIds, confidences });
+      dish.set(unit, {
+        per100g: (totalGrams / coveredMass) * 100,
+        coveredMass,
+        evidenceIds,
+        confidences,
+      });
     }
   }
   if (dish.size === 0) return null;
@@ -193,7 +209,10 @@ export function recipeHealthScoreV2(
   // Matgruppe-delskåren D (kostråd-samsvar): massevektet over linjene (prinsipp 8), ADR 0108.
   const foodGroupAgg = aggregateFoodGroupAlignment(
     lines.map((line) => {
-      const a = mapFoodGroupAlignment(line.ingredient.category, foodGroupRefinementFor(line.ingredient.id));
+      const a = mapFoodGroupAlignment(
+        line.ingredient.category,
+        foodGroupRefinementFor(line.ingredient.id),
+      );
       return { value: a.value, massGrams: line.massGrams, confidence: a.confidence };
     }),
     totalMass,
@@ -215,13 +234,21 @@ export function recipeHealthScoreV2(
   const unitMassCoverages: number[] = [];
   const caveats: string[] = [COOKING_CAVEAT, MISSING_DATA_CAVEAT, ...subRecipeCaveats];
   if (massCoverage < 1) {
-    caveats.push(`Ufullstendig masse: ${lines.length} av ${massLines.totalLines} linjer fikk masse; uløste linjer inngår ikke.`);
+    caveats.push(
+      `Ufullstendig masse: ${lines.length} av ${massLines.totalLines} linjer fikk masse; uløste linjer inngår ikke.`,
+    );
   }
 
   for (const sub of computation.subscores) {
     if (sub.value === null) {
       caveats.push(`${sub.label}: ${sub.reason ?? "ikke tilgjengelig"}`);
-      factors.push({ label: sub.label, contribution: 0, weight: sub.weight / HEALTH_V2_INSCOPE_WEIGHT_TOTAL, evidenceIds: [], note: `Ikke tilgjengelig: ${sub.reason ?? ""}` });
+      factors.push({
+        label: sub.label,
+        contribution: 0,
+        weight: sub.weight / HEALTH_V2_INSCOPE_WEIGHT_TOTAL,
+        evidenceIds: [],
+        note: `Ikke tilgjengelig: ${sub.reason ?? ""}`,
+      });
       continue;
     }
     const evidenceIds = sub.unitsUsed.flatMap((u) => dish.get(u)?.evidenceIds ?? []);
@@ -251,19 +278,41 @@ export function recipeHealthScoreV2(
   // Forklar hvilke næringsstoffer som ble brukt / manglet.
   const usedUnits = [...presentUnits];
   const missingCore = DISH_UNITS.filter(
-    (u) => !presentUnits.has(u) && (["g_protein", "g_fat", "g_carbohydrate", "g_fiber", "g_saturated_fat", "g_salt", "kcal"] as EvidenceValueUnit[]).includes(u),
+    (u) =>
+      !presentUnits.has(u) &&
+      (
+        [
+          "g_protein",
+          "g_fat",
+          "g_carbohydrate",
+          "g_fiber",
+          "g_saturated_fat",
+          "g_salt",
+          "kcal",
+        ] as EvidenceValueUnit[]
+      ).includes(u),
   );
   caveats.push(`Næringsstoffer brukt: ${usedUnits.join(", ") || "ingen"}.`);
   if (missingCore.length > 0) caveats.push(`Manglet (kjernemakroer): ${missingCore.join(", ")}.`);
-  if (!presentUnits.has("g_total_sugar") && !presentUnits.has("g_sugar") && !presentUnits.has("g_added_sugar")) {
+  if (
+    !presentUnits.has("g_total_sugar") &&
+    !presentUnits.has("g_sugar") &&
+    !presentUnits.has("g_added_sugar")
+  ) {
     caveats.push("Mangler sukkerdata for retten.");
   }
   if (computation.usedAddedSugarProxy) {
-    caveats.push("Tilsatt sukker mangler; totalt sukker brukt som svakere proxy (lavere confidence).");
+    caveats.push(
+      "Tilsatt sukker mangler; totalt sukker brukt som svakere proxy (lavere confidence).",
+    );
   }
   if (saltPerServingG === undefined) {
-    const why = !hasServingBasis ? "mangler porsjonsgrunnlag (servings/masse)" : "mangler saltdata for retten";
-    caveats.push(`Per-porsjon-komponenter er utelatt (${why}); kun per-100-g/per-100-kcal er brukt.`);
+    const why = !hasServingBasis
+      ? "mangler porsjonsgrunnlag (servings/masse)"
+      : "mangler saltdata for retten";
+    caveats.push(
+      `Per-porsjon-komponenter er utelatt (${why}); kun per-100-g/per-100-kcal er brukt.`,
+    );
   }
 
   // Confidence: dekning (mot 90) × snitt-bevis-confidence × proxy-straff × massedekning × per-enhet-massedekning.
@@ -271,13 +320,20 @@ export function recipeHealthScoreV2(
   const avgEvidenceConfidence = usedConfidences.length === 0 ? 0 : avg(usedConfidences);
   const proxyFactor = computation.usedAddedSugarProxy ? ADDED_SUGAR_PROXY_CONFIDENCE_FACTOR : 1;
   const confidence = clamp(
-    coverage * avgEvidenceConfidence * proxyFactor * avg(unitMassCoverages) * (massCoverage > 0 ? massCoverage : 0),
+    coverage *
+      avgEvidenceConfidence *
+      proxyFactor *
+      avg(unitMassCoverages) *
+      (massCoverage > 0 ? massCoverage : 0),
     0,
     1,
   );
-  if (coverage < 1) caveats.push("Vi har data for bare deler av næringsprofilen, så vurderingen er ufullstendig.");
+  if (coverage < 1)
+    caveats.push("Vi har data for bare deler av næringsprofilen, så vurderingen er ufullstendig.");
   caveats.push(HEALTH_V2_NOT_SCORED_CAVEAT(HEALTH_V2_NOT_SCORED));
-  caveats.push("Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.");
+  caveats.push(
+    "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige.",
+  );
 
   const isExampleData = recipe.isExampleData || lines.some((line) => line.ingredient.isExampleData);
   if (isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");

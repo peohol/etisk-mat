@@ -40,7 +40,10 @@ function evidenceFrom(sourceRecordId: string): EvidenceItem {
   });
 }
 
-function publishable(sourceRecordId: string, requiredDimension: SourceDimension = "nutrition"): boolean {
+function publishable(
+  sourceRecordId: string,
+  requiredDimension: SourceDimension = "nutrition",
+): boolean {
   return assessEvidenceSourceApproval({
     evidence: [evidenceFrom(sourceRecordId)],
     sourceRecordsById: recordsById,
@@ -187,8 +190,12 @@ describe("admin-data er konsistent med domenemodellen", () => {
     expect(publishable("src-mattilsynet-opendata", "nutrition")).toBe(false);
     // Den gamle frittstående «Mattilsynet – Dyrevelferd»-kilden er slått sammen inn i denne.
     expect(sourceRecords.find((r) => r.id === "src-mattilsynet-dyrevelferd")).toBeUndefined();
-    expect(sourceAssessments.find((a) => a.sourceRecordId === "src-mattilsynet-dyrevelferd")).toBeUndefined();
-    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-mattilsynet-opendata");
+    expect(
+      sourceAssessments.find((a) => a.sourceRecordId === "src-mattilsynet-dyrevelferd"),
+    ).toBeUndefined();
+    const assessment = sourceAssessments.find(
+      (a) => a.sourceRecordId === "src-mattilsynet-opendata",
+    );
     expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/mattilsynet.md");
     expect(assessment?.whyNotApproved).toBeUndefined();
   });
@@ -240,7 +247,10 @@ describe("admin-data er konsistent med domenemodellen", () => {
     // Publiserbar for nutrition (referanseverdier vises i næringspanelet), men ikke for feil dimensjon.
     expect(publishable("src-helsedir-referanseverdier", "nutrition")).toBe(true);
     expect(publishable("src-helsedir-referanseverdier", "scoring_methodology")).toBe(false);
-    expect(sourceAssessments.find((a) => a.sourceRecordId === "src-helsedir-referanseverdier")?.whyNotApproved).toBeUndefined();
+    expect(
+      sourceAssessments.find((a) => a.sourceRecordId === "src-helsedir-referanseverdier")
+        ?.whyNotApproved,
+    ).toBeUndefined();
   });
 
   it("SSB er approved + full for price (og ikke for andre dimensjoner)", () => {
@@ -282,7 +292,9 @@ describe("admin-data er konsistent med domenemodellen", () => {
     // Publiserbar for density, men ikke for feil dimensjon.
     expect(publishable("src-fao-infoods-density", "density")).toBe(true);
     expect(publishable("src-fao-infoods-density", "nutrition")).toBe(false);
-    const assessment = sourceAssessments.find((a) => a.sourceRecordId === "src-fao-infoods-density");
+    const assessment = sourceAssessments.find(
+      (a) => a.sourceRecordId === "src-fao-infoods-density",
+    );
     expect(assessment?.reviewDoc).toBe("docs/source-policy/reviews/fao-infoods-density.md");
     expect(assessment?.whyNotApproved).toBeUndefined();
   });

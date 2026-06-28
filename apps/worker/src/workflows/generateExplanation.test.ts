@@ -10,7 +10,8 @@ const seqId = () => `id-${(counter += 1)}`;
 const input = {
   subjectType: "ingredient" as const,
   subjectDescription: "Gulrot (grønnsak)",
-  assessmentSummary: "Helse 78/100 (fiber, lav energitetthet). Kilde: Matvaretabellen. Confidence 0.7.",
+  assessmentSummary:
+    "Helse 78/100 (fiber, lav energitetthet). Kilde: Matvaretabellen. Confidence 0.7.",
 };
 
 describe("generateExplanation (frakoblet)", () => {

@@ -1,11 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import {
-  ALLERGEN_DESCRIPTIONS_NB,
-  ALLERGEN_LABELS_NB,
-  ALLERGEN_ORDER,
-} from "@etisk-mat/domain";
+import { ALLERGEN_DESCRIPTIONS_NB, ALLERGEN_LABELS_NB, ALLERGEN_ORDER } from "@etisk-mat/domain";
 import type { Allergen } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { IngredientPicker } from "@/components/IngredientPicker";
@@ -70,7 +66,10 @@ export function AllergenExclusionFields({
                   {ALLERGEN_LABELS_NB[allergen]}
                 </span>
                 {withDescriptions ? (
-                  <span className="em-faint" style={{ display: "block", fontSize: 11.5, marginTop: 1 }}>
+                  <span
+                    className="em-faint"
+                    style={{ display: "block", fontSize: 11.5, marginTop: 1 }}
+                  >
                     {ALLERGEN_DESCRIPTIONS_NB[allergen]}
                   </span>
                 ) : null}

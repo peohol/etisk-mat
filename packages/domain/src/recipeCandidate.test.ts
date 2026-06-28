@@ -62,10 +62,7 @@ describe("statusmaskinen (ADR 0052)", () => {
     ];
     for (const [from, to] of path) {
       expect(
-        canTransitionCandidate(
-          RecipeCandidateStatus.parse(from),
-          RecipeCandidateStatus.parse(to),
-        ),
+        canTransitionCandidate(RecipeCandidateStatus.parse(from), RecipeCandidateStatus.parse(to)),
       ).toBe(true);
     }
   });
@@ -118,9 +115,9 @@ describe("RejectedCandidate", () => {
   };
 
   it("etikk-forkastning krever formulaVersion OG ethicsScore", () => {
-    expect(
-      RejectedCandidate.safeParse({ ...base, reason: "ethics_below_threshold" }).success,
-    ).toBe(false);
+    expect(RejectedCandidate.safeParse({ ...base, reason: "ethics_below_threshold" }).success).toBe(
+      false,
+    );
     expect(
       RejectedCandidate.safeParse({
         ...base,

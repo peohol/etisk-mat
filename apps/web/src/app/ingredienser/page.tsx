@@ -47,10 +47,12 @@ function groupByCategory(list: Ingredient[]): IngredientGroup[] {
     byCategory.set(ingredient.category, items);
   }
   // Fast kategorirekkefølge (domene-rekkefølge), ikke tilfeldig innsettingsrekkefølge.
-  return INGREDIENT_CATEGORY_ORDER.filter((category) => byCategory.has(category)).map((category) => ({
-    label: INGREDIENT_CATEGORY_LABELS_NB[category],
-    items: byCategory.get(category) ?? [],
-  }));
+  return INGREDIENT_CATEGORY_ORDER.filter((category) => byCategory.has(category)).map(
+    (category) => ({
+      label: INGREDIENT_CATEGORY_LABELS_NB[category],
+      items: byCategory.get(category) ?? [],
+    }),
+  );
 }
 
 export default async function IngredientsPage() {
@@ -62,7 +64,10 @@ export default async function IngredientsPage() {
   // tilstander som ikke angår vanlige brukere (lista med ingredienser vises uansett).
   let liveCaveat: { warn?: boolean; text: string } | null = null;
   if (live.status === "error") {
-    liveCaveat = { warn: true, text: "Kunne ikke hente alle ingrediensene akkurat nå. Prøv igjen senere." };
+    liveCaveat = {
+      warn: true,
+      text: "Kunne ikke hente alle ingrediensene akkurat nå. Prøv igjen senere.",
+    };
   } else if (live.status === "ok" && live.items.length > 0) {
     groups.unshift({
       label: "Fra databasen",
@@ -88,7 +93,6 @@ export default async function IngredientsPage() {
         {liveCaveat ? <CaveatBox warn={liveCaveat.warn}>{liveCaveat.text}</CaveatBox> : null}
         <IngredientsBrowser groups={groups} />
       </div>
-
     </div>
   );
 }

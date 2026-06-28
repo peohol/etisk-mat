@@ -1,4 +1,10 @@
-import { Score, type EvidenceItem, type Ingredient, type Recipe, type ScoreFactor } from "@etisk-mat/domain";
+import {
+  Score,
+  type EvidenceItem,
+  type Ingredient,
+  type Recipe,
+  type ScoreFactor,
+} from "@etisk-mat/domain";
 import { FORMULA_VERSIONS } from "./versions";
 import { resolveRecipeMassLines } from "./mass";
 import { buildEffectiveRecipe } from "./subRecipeFlatten";
@@ -105,13 +111,22 @@ interface ResolvedLine {
 }
 
 /** Konservativ (verste) miljøintensitet per kg for én enhet på én ingrediens. */
-function environmentPerKg(line: ResolvedLine, unit: string): { value: number; evidenceIds: string[]; confidences: number[]; agreement: number } | undefined {
+function environmentPerKg(
+  line: ResolvedLine,
+  unit: string,
+): { value: number; evidenceIds: string[]; confidences: number[]; agreement: number } | undefined {
   const perKg: { value: number; evidenceId: string; confidence: number }[] = [];
   for (const ev of line.evidence) {
     if (ev.subjectType !== "ingredient" || ev.subjectId !== line.ingredient.id) continue;
     if (ev.dimension !== "environment" || ev.valueUnit !== unit || ev.value === undefined) continue;
-    if (ev.valueBasis === "per_kg") perKg.push({ value: Math.max(0, ev.value), evidenceId: ev.id, confidence: ev.confidence });
-    else if (ev.valueBasis === "per_100g") perKg.push({ value: Math.max(0, ev.value) * 10, evidenceId: ev.id, confidence: ev.confidence });
+    if (ev.valueBasis === "per_kg")
+      perKg.push({ value: Math.max(0, ev.value), evidenceId: ev.id, confidence: ev.confidence });
+    else if (ev.valueBasis === "per_100g")
+      perKg.push({
+        value: Math.max(0, ev.value) * 10,
+        evidenceId: ev.id,
+        confidence: ev.confidence,
+      });
   }
   if (perKg.length === 0) return undefined;
   perKg.sort((a, b) => a.value - b.value);
@@ -171,10 +186,16 @@ export function recipeScoresV1(
   // Helse-skåren flater ut selv (samme underoppskrift-pre-pass) via recipesById-gjennomstrømmingen, så
   // den får sin egen subRecipe-caveat og bygger på de samme faktiske råvarene.
   const health = recipeHealthScoreV2(
-    { recipe: input.recipe, ingredientsById, evidenceByIngredientId, recipesById: input.recipesById },
+    {
+      recipe: input.recipe,
+      ingredientsById,
+      evidenceByIngredientId,
+      recipesById: input.recipesById,
+    },
     { computedAt },
   );
-  const environment = totalMass > 0 ? recipeEnvironment(recipe, lines, totalMass, massCaveats, computedAt) : null;
+  const environment =
+    totalMass > 0 ? recipeEnvironment(recipe, lines, totalMass, massCaveats, computedAt) : null;
   const welfare = recipeWelfare(recipe, lines, massCoverage, massCaveats, computedAt);
 
   // Velferdens kritiske flagg per ingrediens (for publiserings-gaten, som forventer ingrediens-id).
@@ -194,7 +215,15 @@ export function recipeScoresV1(
       "Etikk krever rettens helse- og miljøskår; en eller begge mangler datagrunnlag.";
   }
 
-  return { health, environment, welfare, ethics, ethicsUnavailableReason, ethicsVetoes: vetoes, massCoverage };
+  return {
+    health,
+    environment,
+    welfare,
+    ethics,
+    ethicsUnavailableReason,
+    ethicsVetoes: vetoes,
+    massCoverage,
+  };
 }
 
 function recipeEnvironment(
@@ -205,9 +234,27 @@ function recipeEnvironment(
   computedAt: string,
 ): Score | null {
   const INDICATORS = [
-    { key: "climate" as const, label: "Klimagassutslipp", unit: "kg_co2e", map: mapClimatePerKg, reason: "Mangler klimagasstall for retten." },
-    { key: "landUse" as const, label: "Arealbeslag", unit: "m2_land", map: mapLandUsePerKg, reason: "Mangler arealtall for retten." },
-    { key: "pesticides" as const, label: "Pesticid- og økotoksisk belastning", unit: "ctue_ecotox", map: mapEcotoxicityPerKg, reason: "Krever økotoksisitetsbevis (CTUe) for retten." },
+    {
+      key: "climate" as const,
+      label: "Klimagassutslipp",
+      unit: "kg_co2e",
+      map: mapClimatePerKg,
+      reason: "Mangler klimagasstall for retten.",
+    },
+    {
+      key: "landUse" as const,
+      label: "Arealbeslag",
+      unit: "m2_land",
+      map: mapLandUsePerKg,
+      reason: "Mangler arealtall for retten.",
+    },
+    {
+      key: "pesticides" as const,
+      label: "Pesticid- og økotoksisk belastning",
+      unit: "ctue_ecotox",
+      map: mapEcotoxicityPerKg,
+      reason: "Krever økotoksisitetsbevis (CTUe) for retten.",
+    },
   ];
 
   /** Rettens massevektede biodiversitets-risikoverdi [0,100] (konservativt per linje; null hvis ingen). */
@@ -227,7 +274,11 @@ function recipeEnvironment(
         if (ev.subjectType !== "ingredient" || ev.subjectId !== line.ingredient.id) continue;
         if (ev.dimension !== "environment" || ev.valueUnit !== "biodiversity_risk") continue;
         if (ev.value === undefined || ev.valueBasis !== "absolute") continue;
-        lineHits.push({ value: clamp(ev.value, 0, 100), evidenceId: ev.id, confidence: ev.confidence });
+        lineHits.push({
+          value: clamp(ev.value, 0, 100),
+          evidenceId: ev.id,
+          confidence: ev.confidence,
+        });
       }
       if (lineHits.length === 0) continue;
       lineHits.sort((a, b) => a.value - b.value);
@@ -278,14 +329,22 @@ function recipeEnvironment(
   const allConfidences: number[] = [];
   const agreements: number[] = [];
   const unitMassCoverages: number[] = [];
-  const caveats = [
-    MISSING_DATA_CAVEAT,
-    ...massCaveats,
-  ];
+  const caveats = [MISSING_DATA_CAVEAT, ...massCaveats];
 
-  interface Available { key: keyof typeof ENVIRONMENT_SUBSCORE_WEIGHTS; label: string; value: number; note: string; evidenceIds: string[]; confidences: number[] }
+  interface Available {
+    key: keyof typeof ENVIRONMENT_SUBSCORE_WEIGHTS;
+    label: string;
+    value: number;
+    note: string;
+    evidenceIds: string[];
+    confidences: number[];
+  }
   const available: Available[] = [];
-  const unavailable: { key: keyof typeof ENVIRONMENT_SUBSCORE_WEIGHTS; label: string; reason: string }[] = [];
+  const unavailable: {
+    key: keyof typeof ENVIRONMENT_SUBSCORE_WEIGHTS;
+    label: string;
+    reason: string;
+  }[] = [];
 
   for (const ind of INDICATORS) {
     let burdenWeightedSum = 0;
@@ -309,7 +368,14 @@ function recipeEnvironment(
     // Rettens intensitet per kg, normalisert mot dekket masse (ingen antatt null for udekket).
     const dishIntensityPerKg = burdenWeightedSum / (coveredMass / 1000);
     const mapped = ind.map(Number(dishIntensityPerKg.toFixed(6)));
-    available.push({ key: ind.key, label: ind.label, value: mapped.value, note: mapped.note, evidenceIds, confidences });
+    available.push({
+      key: ind.key,
+      label: ind.label,
+      value: mapped.value,
+      note: mapped.note,
+      evidenceIds,
+      confidences,
+    });
     agreements.push(avg(lineAgreements));
     unitMassCoverages.push(totalMass > 0 ? coveredMass / totalMass : 0);
   }
@@ -417,17 +483,30 @@ function recipeEnvironment(
   for (const sub of unavailable) {
     const weight = ENVIRONMENT_SUBSCORE_WEIGHTS[sub.key];
     caveats.push(`${sub.label}: ${sub.reason}`);
-    factors.push({ label: sub.label, contribution: 0, weight: weight / ENVIRONMENT_INSCOPE_WEIGHT_TOTAL, evidenceIds: [], note: `Ikke tilgjengelig: ${sub.reason}` });
+    factors.push({
+      label: sub.label,
+      contribution: 0,
+      weight: weight / ENVIRONMENT_INSCOPE_WEIGHT_TOTAL,
+      evidenceIds: [],
+      note: `Ikke tilgjengelig: ${sub.reason}`,
+    });
   }
   if (usedRawWaterProxy) {
-    caveats.push("Vannbruk teller foreløpig bare totalt forbruk; vi mangler tall som tar hensyn til hvor vannknapt området er.");
+    caveats.push(
+      "Vannbruk teller foreløpig bare totalt forbruk; vi mangler tall som tar hensyn til hvor vannknapt området er.",
+    );
   }
 
   const value = clamp(weightedSum, SCORE_FLOOR, SCORE_CEIL);
   // Dekning måles mot de databærende delskårene (ADR 0096), ikke 100.
   const coverage = availableWeight / ENVIRONMENT_INSCOPE_WEIGHT_TOTAL;
-  const confidence = clamp(coverage * avg(allConfidences) * avg(agreements) * avg(unitMassCoverages), 0, 1);
-  if (coverage < 1) caveats.push("Vi har data for bare deler av dette, så vurderingen er ufullstendig.");
+  const confidence = clamp(
+    coverage * avg(allConfidences) * avg(agreements) * avg(unitMassCoverages),
+    0,
+    1,
+  );
+  if (coverage < 1)
+    caveats.push("Vi har data for bare deler av dette, så vurderingen er ufullstendig.");
   caveats.push(NOT_YET_SCORED_CAVEAT(ENVIRONMENT_NOT_YET_SCORED));
   const isExampleData = recipe.isExampleData || lines.some((line) => line.ingredient.isExampleData);
   if (isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");
@@ -465,7 +544,8 @@ function recipeWelfare(
   if (animalLines.length === 0) {
     return {
       applicable: false,
-      reason: "Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt.",
+      reason:
+        "Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt.",
     };
   }
 
@@ -483,7 +563,10 @@ function recipeWelfare(
   let weightedValue = 0;
   let weightedConfidence = 0;
   for (const line of animalLines) {
-    const result = welfareScoreV1({ ingredient: line.ingredient, evidence: line.evidence }, { computedAt });
+    const result = welfareScoreV1(
+      { ingredient: line.ingredient, evidence: line.evidence },
+      { computedAt },
+    );
     if (!result.applicable) continue; // kan ikke skje (kategori-filteret), men typesikkert
     const share = line.massGrams / animalMass;
     weightedValue += share * result.score.value;
@@ -555,15 +638,38 @@ function recipeEthics(
   if (!welfare.applicable) caveats.push(`Dyrevelferd ikke aktuelt: ${welfare.reason}`);
   for (const cap of composed.caps) caveats.push(`Cap utløst: ${cap}`);
   if (welfare.applicable && welfare.criticalFlags.length > 0) {
-    caveats.push(`ETISK VETO: ${welfare.criticalFlags.length} kritisk(e) velferdsfunn – se publiserings-gaten.`);
+    caveats.push(
+      `ETISK VETO: ${welfare.criticalFlags.length} kritisk(e) velferdsfunn – se publiserings-gaten.`,
+    );
   }
 
   const factors: ScoreFactor[] = [
-    { label: "Helse (rett)", contribution: health.value, value: health.value, weight: welfare.applicable ? 0.3 : 0.5, evidenceIds: [], note: `${health.value.toFixed(1)}/100 (${health.formulaVersion})` },
-    { label: "Miljø (rett)", contribution: environment.value, value: environment.value, weight: welfare.applicable ? 0.35 : 0.5, evidenceIds: [], note: `${environment.value.toFixed(1)}/100 (${environment.formulaVersion})` },
+    {
+      label: "Helse (rett)",
+      contribution: health.value,
+      value: health.value,
+      weight: welfare.applicable ? 0.3 : 0.5,
+      evidenceIds: [],
+      note: `${health.value.toFixed(1)}/100 (${health.formulaVersion})`,
+    },
+    {
+      label: "Miljø (rett)",
+      contribution: environment.value,
+      value: environment.value,
+      weight: welfare.applicable ? 0.35 : 0.5,
+      evidenceIds: [],
+      note: `${environment.value.toFixed(1)}/100 (${environment.formulaVersion})`,
+    },
   ];
   if (welfare.applicable) {
-    factors.push({ label: "Dyrevelferd (rett)", contribution: welfare.score.value, value: welfare.score.value, weight: 0.35, evidenceIds: [], note: `${welfare.score.value.toFixed(1)}/100 (${welfare.score.formulaVersion})` });
+    factors.push({
+      label: "Dyrevelferd (rett)",
+      contribution: welfare.score.value,
+      value: welfare.score.value,
+      weight: 0.35,
+      evidenceIds: [],
+      note: `${welfare.score.value.toFixed(1)}/100 (${welfare.score.formulaVersion})`,
+    });
   }
 
   const ethicsIsExample =

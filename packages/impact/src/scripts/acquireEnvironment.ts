@@ -28,7 +28,9 @@ function main(): number {
   const ingredientId = arg("ingredient");
   const dryRun = process.argv.includes("--dry-run");
   if (!ingredientId) {
-    console.error('Bruk: acquire-environment --ingredient <id> [--product "<P&N-kategori>"] [--name <navn>] [--category <kat>] [--label <tekst>] [--rationale <tekst>] [--dry-run]');
+    console.error(
+      'Bruk: acquire-environment --ingredient <id> [--product "<P&N-kategori>"] [--name <navn>] [--category <kat>] [--label <tekst>] [--rationale <tekst>] [--dry-run]',
+    );
     return 1;
   }
 
@@ -48,7 +50,9 @@ function main(): number {
   if (categoryArg !== undefined) {
     const parsed = IngredientCategory.safeParse(categoryArg);
     if (!parsed.success) {
-      console.error(`Ukjent ingredienskategori «${categoryArg}». Gyldige: ${IngredientCategory.options.join(", ")}.`);
+      console.error(
+        `Ukjent ingredienskategori «${categoryArg}». Gyldige: ${IngredientCategory.options.join(", ")}.`,
+      );
       return 1;
     }
     category = parsed.data;
@@ -84,7 +88,9 @@ function main(): number {
       );
       return 1;
     case "acquired":
-      console.log(`Ny miljømapping: ${ingredientId} → «${result.product}» (5 bevis: klima, areal, forsuring, eutrofiering, vann).`);
+      console.log(
+        `Ny miljømapping: ${ingredientId} → «${result.product}» (5 bevis: klima, areal, forsuring, eutrofiering, vann).`,
+      );
       if (dryRun) {
         console.log("TØRRKJØRING – ingenting skrevet.");
         return 0;

@@ -88,7 +88,10 @@ export function ScoreRow({
           <span className="em-scorerow__label">{dimLabel(dimension)}</span>
           <span
             className="em-scorerow__band"
-            style={{ color: unscored ? "var(--em-ink-3)" : color.ink, fontWeight: unscored ? 500 : 600 }}
+            style={{
+              color: unscored ? "var(--em-ink-3)" : color.ink,
+              fontWeight: unscored ? 500 : 600,
+            }}
           >
             {state.bandLabel}
             {showNumber && state.value != null ? (
@@ -226,11 +229,7 @@ export function DataBanner({ children }: { children?: ReactNode }) {
   );
 }
 
-export function StatGrid({
-  items,
-}: {
-  items: { k: string; v: ReactNode; unit?: string }[];
-}) {
+export function StatGrid({ items }: { items: { k: string; v: ReactNode; unit?: string }[] }) {
   return (
     <div className="em-stats">
       {items.map((item, index) => (
@@ -355,7 +354,11 @@ export function SourceTag({ source }: { source: SourceLike }) {
   );
   if (source.id) {
     return (
-      <a className="em-chip em-chip--data em-srctag" href={`/kilder#${source.id}`} style={{ height: 22 }}>
+      <a
+        className="em-chip em-chip--data em-srctag"
+        href={`/kilder#${source.id}`}
+        style={{ height: 22 }}
+      >
         {body}
       </a>
     );
@@ -395,10 +398,18 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export function SourceStatusBadge({ status }: { status: string }) {
-  return <span className={`em-srcstatus em-srcstatus--${status}`}>{STATUS_LABEL[status] ?? status}</span>;
+  return (
+    <span className={`em-srcstatus em-srcstatus--${status}`}>{STATUS_LABEL[status] ?? status}</span>
+  );
 }
 
-export function SourceRow({ source, showStatus = true }: { source: SourceLike; showStatus?: boolean }) {
+export function SourceRow({
+  source,
+  showStatus = true,
+}: {
+  source: SourceLike;
+  showStatus?: boolean;
+}) {
   const approved = source.approvalStatus === "approved";
   const meta = [
     source.sourceType ? (SOURCE_TYPE_LABEL[source.sourceType] ?? source.sourceType) : null,
@@ -496,7 +507,9 @@ export function EmptyState({
 /** Liten fargenøkkel for skår-skalaen: trinnløs gradient fra Lav (rød) til God (grønn). */
 export function BandLegend({ compact }: { compact?: boolean }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: compact ? 10 : 14, flexWrap: "wrap" }}>
+    <div
+      style={{ display: "flex", alignItems: "center", gap: compact ? 10 : 14, flexWrap: "wrap" }}
+    >
       <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 12 }}>
         <span className="em-muted">Lav</span>
         <span
@@ -513,7 +526,13 @@ export function BandLegend({ compact }: { compact?: boolean }) {
       </span>
       <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12 }}>
         <span
-          style={{ width: 12, height: 12, borderRadius: 4, border: "1px dashed var(--em-line-strong)", flexShrink: 0 }}
+          style={{
+            width: 12,
+            height: 12,
+            borderRadius: 4,
+            border: "1px dashed var(--em-line-strong)",
+            flexShrink: 0,
+          }}
         />
         <span className="em-faint">Ikke vurdert</span>
       </span>

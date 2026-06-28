@@ -60,7 +60,13 @@ describe("mapHenWelfareRubric (welfare-rubric-hen@0.1.0)", () => {
     expect(result.formulaVersion).toBe("welfare-rubric-hen@0.1.0");
     expect(result.subscores).toHaveLength(5);
     const units = result.subscores.map((s) => s.unit).sort();
-    expect(units).toEqual(["wq_behaviour", "wq_environment", "wq_feeding", "wq_health", "wq_slaughter"]);
+    expect(units).toEqual([
+      "wq_behaviour",
+      "wq_environment",
+      "wq_feeding",
+      "wq_health",
+      "wq_slaughter",
+    ]);
     for (const s of result.subscores) {
       expect(s.value).toBeGreaterThanOrEqual(0);
       expect(s.value).toBeLessThanOrEqual(100);
@@ -91,7 +97,13 @@ describe("mapDairyCattleWelfareRubric (welfare-rubric-cattle@0.1.0)", () => {
     expect(result.formulaVersion).toBe("welfare-rubric-cattle@0.1.0");
     expect(result.subscores).toHaveLength(5);
     const units = result.subscores.map((s) => s.unit).sort();
-    expect(units).toEqual(["wq_behaviour", "wq_environment", "wq_feeding", "wq_health", "wq_slaughter"]);
+    expect(units).toEqual([
+      "wq_behaviour",
+      "wq_environment",
+      "wq_feeding",
+      "wq_health",
+      "wq_slaughter",
+    ]);
     for (const s of result.subscores) {
       expect(s.value).toBeGreaterThanOrEqual(0);
       expect(s.value).toBeLessThanOrEqual(100);

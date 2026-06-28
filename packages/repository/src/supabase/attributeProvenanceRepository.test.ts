@@ -128,9 +128,7 @@ describe("SupabaseAttributeProvenanceRepository (fake store)", () => {
 
   it("lagrer med bare sourceIds (uten bevis)", async () => {
     const { repo, store } = setup();
-    const saved = await repo.save(
-      attrInput(ATTR_UUID, { evidenceIds: [], sourceIds: [SRC_UUID] }),
-    );
+    const saved = await repo.save(attrInput(ATTR_UUID, { evidenceIds: [], sourceIds: [SRC_UUID] }));
     expect(saved.sourceIds).toEqual([SRC_UUID]);
     expect(saved.evidenceIds).toEqual([]);
     expect(store.entries.get(ATTR_UUID)?.sourceIds).toEqual([SRC_UUID]);
@@ -160,9 +158,9 @@ describe("SupabaseAttributeProvenanceRepository (fake store)", () => {
 
   it("avviser ikke-UUID evidenceId før DB", async () => {
     const { repo, store } = setup();
-    await expect(
-      repo.save(attrInput(ATTR_UUID, { evidenceIds: ["ev-1"] })),
-    ).rejects.toBeInstanceOf(RepositoryError);
+    await expect(repo.save(attrInput(ATTR_UUID, { evidenceIds: ["ev-1"] }))).rejects.toBeInstanceOf(
+      RepositoryError,
+    );
     expect(store.entries.size).toBe(0);
   });
 

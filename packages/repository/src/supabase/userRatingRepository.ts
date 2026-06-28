@@ -15,11 +15,7 @@ import {
   type ProductionRepositoryPolicy,
 } from "../policy";
 import type { Repository } from "../types";
-import {
-  fromUserRatingRow,
-  toUserRatingRow,
-  type UserRatingRowStore,
-} from "./userRatingRow";
+import { fromUserRatingRow, toUserRatingRow, type UserRatingRowStore } from "./userRatingRow";
 import { createSupabaseUserRatingStore } from "./userRatingStore";
 
 const DEFAULT_OPTIONS: ProductionRepositoryOptions = {

@@ -19,8 +19,20 @@ const validRecipe = {
   slug: "eggerore-med-revet-gulrot",
   servings: 1,
   ingredients: [
-    { ingredientId: "ing-egg", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
-    { ingredientId: "ing-gulrot", displayQuantity: 60, displayUnit: "g", canonicalQuantity: 60, canonicalUnit: "g" },
+    {
+      ingredientId: "ing-egg",
+      displayQuantity: 100,
+      displayUnit: "g",
+      canonicalQuantity: 100,
+      canonicalUnit: "g",
+    },
+    {
+      ingredientId: "ing-gulrot",
+      displayQuantity: 60,
+      displayUnit: "g",
+      canonicalQuantity: 60,
+      canonicalUnit: "g",
+    },
   ],
   steps: ["Visp eggene lett sammen.", "Stek til ønsket konsistens."],
   source: {

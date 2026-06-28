@@ -340,27 +340,29 @@ export type ReviewAuditEvent = z.infer<typeof ReviewAuditEvent>;
  * Raden bærer et SNAPSHOT av resolusjonen hendelsen gjelder (`action` + valgfri input), slik at loggen
  * er lesbar uten å slå opp den (kanskje slettede) `review_resolutions`-raden.
  */
-export const ReviewResolutionAuditEntry = z.object({
-  /** Audit-radens egen id (UUID i produksjon). */
-  id: Id,
-  /** ReviewIssue-id-en beslutningen gjaldt (tekst-referanse til fil-issuet, ikke FK). */
-  issueId: Id,
-  /** Eier-kandidaten, for å filtrere historikk per oppskrift. */
-  candidateId: Id.optional(),
-  event: ReviewAuditEvent,
-  /** Snapshot: handlingen resolusjonen hadde. */
-  action: ReviewResolutionAction,
-  /** Snapshot: admins fritekst-input, hvis noen. */
-  freeText: z.string().min(1).optional(),
-  /** Snapshot: strukturert valg, hvis noe. */
-  structuredPayload: z.record(z.unknown()).optional(),
-  /** Snapshot: hvem som tok avgjørelsen (best-effort; admin er ofte uautentisert). */
-  reviewedBy: z.string().min(1).optional(),
-  /** Snapshot: admins notat, hvis noe. */
-  notes: z.string().min(1).optional(),
-  /** Når hendelsen ble registrert. */
-  recordedAt: IsoDateTime,
-}).superRefine((entry, ctx) => refineResolutionPayload(entry, ctx));
+export const ReviewResolutionAuditEntry = z
+  .object({
+    /** Audit-radens egen id (UUID i produksjon). */
+    id: Id,
+    /** ReviewIssue-id-en beslutningen gjaldt (tekst-referanse til fil-issuet, ikke FK). */
+    issueId: Id,
+    /** Eier-kandidaten, for å filtrere historikk per oppskrift. */
+    candidateId: Id.optional(),
+    event: ReviewAuditEvent,
+    /** Snapshot: handlingen resolusjonen hadde. */
+    action: ReviewResolutionAction,
+    /** Snapshot: admins fritekst-input, hvis noen. */
+    freeText: z.string().min(1).optional(),
+    /** Snapshot: strukturert valg, hvis noe. */
+    structuredPayload: z.record(z.unknown()).optional(),
+    /** Snapshot: hvem som tok avgjørelsen (best-effort; admin er ofte uautentisert). */
+    reviewedBy: z.string().min(1).optional(),
+    /** Snapshot: admins notat, hvis noe. */
+    notes: z.string().min(1).optional(),
+    /** Når hendelsen ble registrert. */
+    recordedAt: IsoDateTime,
+  })
+  .superRefine((entry, ctx) => refineResolutionPayload(entry, ctx));
 export type ReviewResolutionAuditEntry = z.infer<typeof ReviewResolutionAuditEntry>;
 
 /** Resolusjons-snapshotet en audit-hendelse bygges fra (delmengde av `ReviewResolution`-feltene). */

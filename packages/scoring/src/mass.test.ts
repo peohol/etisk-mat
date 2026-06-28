@@ -89,7 +89,10 @@ describe("resolveIngredientMassGrams", () => {
   });
 
   it("ml uten tetthet → missing_density (kaster ikke)", () => {
-    const result = resolveIngredientMassGrams(makeLine("ing-1", "ml", 200), makeIngredient("ing-1"));
+    const result = resolveIngredientMassGrams(
+      makeLine("ing-1", "ml", 200),
+      makeIngredient("ing-1"),
+    );
     expect(result.ok).toBe(false);
     expect(result.reason).toBe("missing_density");
     expect(result.grams).toBeUndefined();
@@ -131,7 +134,10 @@ describe("resolveIngredientMassGrams", () => {
       countedUnit: "fedd",
       optional: false,
     };
-    const result = resolveIngredientMassGrams(cloveLine, makeIngredient("ing-hvitlok", undefined, 45));
+    const result = resolveIngredientMassGrams(
+      cloveLine,
+      makeIngredient("ing-hvitlok", undefined, 45),
+    );
     expect(result.ok).toBe(false);
     expect(result.reason).toBe("missing_canonical_mass");
     expect(result.grams).toBeUndefined();
@@ -148,7 +154,10 @@ describe("resolveIngredientMassGrams", () => {
       canonicalUnit: "g",
       optional: false,
     };
-    const result = resolveIngredientMassGrams(cloveLine, makeIngredient("ing-hvitlok", undefined, 45));
+    const result = resolveIngredientMassGrams(
+      cloveLine,
+      makeIngredient("ing-hvitlok", undefined, 45),
+    );
     expect(result.ok).toBe(true);
     expect(result.grams).toBe(6); // 6 g, ikke 2 × 45 = 90 g
   });

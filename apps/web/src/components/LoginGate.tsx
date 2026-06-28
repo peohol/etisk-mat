@@ -9,7 +9,14 @@ export function LoginGate({ title, body, next }: { title: string; body: string; 
   return (
     <div
       className="em-card em-card--pad"
-      style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 12, maxWidth: 520, marginInline: "auto" }}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        gap: 12,
+        maxWidth: 520,
+        marginInline: "auto",
+      }}
     >
       <span
         style={{

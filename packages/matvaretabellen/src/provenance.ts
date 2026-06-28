@@ -38,7 +38,9 @@ export function computeImportInputHash(snapshot: Snapshot = matvaretabellenTestS
  * Deterministisk hash av de PRODUSERTE domeneobjektene: sorterte id-er, snapshot-hasher,
  * kilde-id og antall. Ingen ustabil rekkefølge eller tilfeldige verdier.
  */
-export function computeImportOutputHash(data: MatvaretabellenImport = matvaretabellenImport): string {
+export function computeImportOutputHash(
+  data: MatvaretabellenImport = matvaretabellenImport,
+): string {
   return computeSnapshotHash({
     sourceRecordId: MATVARETABELLEN_SOURCE_RECORD_ID,
     ingredientIds: sortedUnique(data.ingredients.map((i) => i.id)),

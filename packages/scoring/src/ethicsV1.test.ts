@@ -34,7 +34,11 @@ function makeScore(dimension: string, value: number, confidence = 0.8): Score {
   });
 }
 
-function welfareOf(value: number, criticalFlags: string[] = [], confidence = 0.8): WelfareScoreV1Result {
+function welfareOf(
+  value: number,
+  criticalFlags: string[] = [],
+  confidence = 0.8,
+): WelfareScoreV1Result {
   return { applicable: true, score: makeScore("welfare", value, confidence), criticalFlags };
 }
 

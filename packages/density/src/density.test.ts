@@ -89,7 +89,11 @@ describe("resolveSourcedDensity", () => {
 
 describe("ende-til-ende: FAO-tetthet passerer masse-/kildegaten", () => {
   const ingredientId = "ing-soyaolje";
-  const sd = resolveSourcedDensity({ ingredientId, foodName: "Oil, vegetable, soya", label: "Soyaolje" });
+  const sd = resolveSourcedDensity({
+    ingredientId,
+    foodName: "Oil, vegetable, soya",
+    label: "Soyaolje",
+  });
 
   const ingredient: Ingredient = Ingredient.parse({
     id: ingredientId,

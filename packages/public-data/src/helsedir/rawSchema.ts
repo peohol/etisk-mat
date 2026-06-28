@@ -79,7 +79,9 @@ export const HelsedirMethodologySnapshotMeta = z.object({
   /** Når VI hentet dataen. */
   retrievedAt: IsoDateTime,
   snapshotHashAlgorithm: z.string().min(1),
-  snapshotHash: z.string().regex(/^sha256:[0-9a-f]{64}$/, "snapshotHash må være 'sha256:<64 hex-tegn>'."),
+  snapshotHash: z
+    .string()
+    .regex(/^sha256:[0-9a-f]{64}$/, "snapshotHash må være 'sha256:<64 hex-tegn>'."),
   /** Eksplisitt invariant: kontrollert, kuratert utvalg – ikke en fullimport. */
   isFullImport: z.literal(false),
   note: z.string().min(1),

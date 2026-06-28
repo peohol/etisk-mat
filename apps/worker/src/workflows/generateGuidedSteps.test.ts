@@ -10,7 +10,14 @@ const seqId = () => `id-${(counter += 1)}`;
 const input = {
   recipeTitle: "Testgryte",
   ingredients: [
-    { position: 0, name: "Løk", displayQuantity: 1, displayUnit: "stk", category: "grønnsak", note: "hakket" },
+    {
+      position: 0,
+      name: "Løk",
+      displayQuantity: 1,
+      displayUnit: "stk",
+      category: "grønnsak",
+      note: "hakket",
+    },
     { position: 1, name: "Salt", displayQuantity: 1, displayUnit: "ts", category: "krydder" },
   ],
   freeformSteps: ["Hakk løken.", "Stek i 3 minutter."],

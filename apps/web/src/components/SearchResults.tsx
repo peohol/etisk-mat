@@ -15,7 +15,8 @@ import { priceEstimateLabel } from "@/lib/format-price";
 
 function recipeMeta(item: RecipeListItem): { icon: "clock" | "price"; label: string }[] {
   const meta: { icon: "clock" | "price"; label: string }[] = [];
-  if (item.totalTimeMinutes != null) meta.push({ icon: "clock", label: `${item.totalTimeMinutes} min` });
+  if (item.totalTimeMinutes != null)
+    meta.push({ icon: "clock", label: `${item.totalTimeMinutes} min` });
   const price = priceEstimateLabel(item);
   if (price != null) meta.push({ icon: "price", label: `${price} per porsjon` });
   return meta;
@@ -133,7 +134,11 @@ export function SearchResults({
                       ? `Viser ${hidden.length} ${hidden.length === 1 ? "rett" : "retter"} du vanligvis filtrerer bort.`
                       : `${hidden.length} ${hidden.length === 1 ? "rett er" : "retter er"} skjult pga. allergener eller ingredienser du unngår.`}
                   </span>
-                  <button type="button" className="em-linkbtn" onClick={() => setShowExcluded((v) => !v)}>
+                  <button
+                    type="button"
+                    className="em-linkbtn"
+                    onClick={() => setShowExcluded((v) => !v)}
+                  >
                     {showExcluded ? "Skjul dem" : "Vis dem likevel"}
                   </button>
                 </div>

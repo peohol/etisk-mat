@@ -119,9 +119,7 @@ export function aggregateShoppingList(args: AggregateShoppingListArgs): Shopping
     .map((category) => ({
       category,
       label: args.categoryLabels[category] ?? category,
-      items: (byCategory.get(category) ?? []).sort((a, b) =>
-        a.name.localeCompare(b.name, "nb-NO"),
-      ),
+      items: (byCategory.get(category) ?? []).sort((a, b) => a.name.localeCompare(b.name, "nb-NO")),
     }));
 
   // 4. Samlet prisanslag over radene som har pris.

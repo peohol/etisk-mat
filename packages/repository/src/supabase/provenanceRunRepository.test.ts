@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SupabaseProvenanceRunRepository } from "./provenanceRunRepository";
 import type { ProvenanceRunRowStore, ProvenanceRunWrite } from "./provenanceRunRow";
-import type {
-  EvidenceReferenceChecker,
-  SourceSnapshotReferenceChecker,
-} from "./referenceChecker";
+import type { EvidenceReferenceChecker, SourceSnapshotReferenceChecker } from "./referenceChecker";
 import { DuplicateEntityError, RepositoryError, RepositoryValidationError } from "../errors";
 
 const RUN_UUID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -69,7 +66,12 @@ function runInput(id: string, overrides: Record<string, unknown> = {}): Record<s
       },
     ],
     outputs: [
-      { schemaName: "Score", schemaVersion: "0.1.0", validated: true, storedEntityIds: [ENTITY_UUID] },
+      {
+        schemaName: "Score",
+        schemaVersion: "0.1.0",
+        validated: true,
+        storedEntityIds: [ENTITY_UUID],
+      },
     ],
     sourceIds: [SNAP_UUID],
     evidenceIds: [EV_UUID],
@@ -121,7 +123,12 @@ describe("SupabaseProvenanceRunRepository (fake store)", () => {
       repo.save(
         runInput(RUN_UUID, {
           outputs: [
-            { schemaName: "Score", schemaVersion: "0.1.0", validated: false, storedEntityIds: [ENTITY_UUID] },
+            {
+              schemaName: "Score",
+              schemaVersion: "0.1.0",
+              validated: false,
+              storedEntityIds: [ENTITY_UUID],
+            },
           ],
         }),
       ),
@@ -137,7 +144,11 @@ describe("SupabaseProvenanceRunRepository (fake store)", () => {
   it("avviser ikke-UUID step.id før DB", async () => {
     const { repo, store } = setup();
     await expect(
-      repo.save(runInput(RUN_UUID, { steps: [{ id: "step-1", stepType: "translation", status: "succeeded" }] })),
+      repo.save(
+        runInput(RUN_UUID, {
+          steps: [{ id: "step-1", stepType: "translation", status: "succeeded" }],
+        }),
+      ),
     ).rejects.toBeInstanceOf(RepositoryError);
     expect(store.entries.size).toBe(0);
   });

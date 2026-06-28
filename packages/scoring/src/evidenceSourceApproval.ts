@@ -64,7 +64,9 @@ export interface EvidenceSourceApprovalResult {
  * dimensjonssjekk selv der det er relevant (se `assessEvidenceSourceApproval`).
  */
 export function isSourceRecordPublishable(record: SourceRecord | undefined): boolean {
-  return record !== undefined && record.approvalStatus === "approved" && record.allowedUse === "full";
+  return (
+    record !== undefined && record.approvalStatus === "approved" && record.allowedUse === "full"
+  );
 }
 
 /** Vurderer ett bevis mot kilderegisteret for en gitt dimensjon. */

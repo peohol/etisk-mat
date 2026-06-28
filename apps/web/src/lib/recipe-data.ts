@@ -1,4 +1,14 @@
-import type { Allergen, DisplayUnit, EvidenceItem, Ingredient, IngredientCategory, Recipe, RecipeIngredient, Score, SourceType } from "@etisk-mat/domain";
+import type {
+  Allergen,
+  DisplayUnit,
+  EvidenceItem,
+  Ingredient,
+  IngredientCategory,
+  Recipe,
+  RecipeIngredient,
+  Score,
+  SourceType,
+} from "@etisk-mat/domain";
 import {
   ENERGY_UNITS,
   ENVIRONMENT_UNITS,
@@ -162,7 +172,9 @@ interface BuiltRows<Row> {
  * næringsstoff som faktisk har bevis (resten utelates), og energien (kcal) øverst. Mengdene er rå
  * (uskalert) – klienten skalerer dem med kcal-målet. `null` når ingen tall kunne beregnes.
  */
-function buildNutritionRows(nutrients: RecipeNutrientsPerServing): BuiltRows<NutritionAmountRow> | null {
+function buildNutritionRows(
+  nutrients: RecipeNutrientsPerServing,
+): BuiltRows<NutritionAmountRow> | null {
   const rows: NutritionAmountRow[] = [];
   let displayedComplete = true;
   // Faktor fra per-porsjon-mengde til per-100-g-av-retten: (per porsjon × porsjoner) = total mengde
@@ -225,7 +237,9 @@ const ENVIRONMENT_ROW_ORDER: { unit: EnvironmentUnit; label: string }[] = [
  * Bygger faktabaserte per-porsjon-miljørader fra `estimateRecipeEnvironmentPerServing`. Tar bare med
  * indikatorer som faktisk har bevis. Mengdene er rå (uskalert). `null` når ingen tall kunne beregnes.
  */
-function buildEnvironmentRows(environment: RecipeEnvironmentPerServing): BuiltRows<EnvironmentAmountRow> | null {
+function buildEnvironmentRows(
+  environment: RecipeEnvironmentPerServing,
+): BuiltRows<EnvironmentAmountRow> | null {
   const rows: EnvironmentAmountRow[] = [];
   let displayedComplete = true;
   for (const def of ENVIRONMENT_ROW_ORDER) {
@@ -292,8 +306,10 @@ function contributionForLine(
   if (perGramPrice !== undefined) {
     const central = grams * perGramPrice;
     const sel = kassalappSelectionByIngredientId.get(line.ingredientId);
-    const lowRatio = sel?.nokPerKgLow != null && sel.nokPerKg > 0 ? sel.nokPerKgLow / sel.nokPerKg : 1;
-    const highRatio = sel?.nokPerKgHigh != null && sel.nokPerKg > 0 ? sel.nokPerKgHigh / sel.nokPerKg : 1;
+    const lowRatio =
+      sel?.nokPerKgLow != null && sel.nokPerKg > 0 ? sel.nokPerKgLow / sel.nokPerKg : 1;
+    const highRatio =
+      sel?.nokPerKgHigh != null && sel.nokPerKg > 0 ? sel.nokPerKgHigh / sel.nokPerKg : 1;
     contribution.priceCentralNok = central;
     contribution.priceLowNok = central * lowRatio;
     contribution.priceHighNok = central * highRatio;
@@ -339,9 +355,11 @@ function buildIngredientContributions(
       const u = unit as EnvironmentUnit;
       if (value !== undefined) target.environment[u] = (target.environment[u] ?? 0) + value;
     }
-    if (c.priceCentralNok !== undefined) target.priceCentralNok = (target.priceCentralNok ?? 0) + c.priceCentralNok;
+    if (c.priceCentralNok !== undefined)
+      target.priceCentralNok = (target.priceCentralNok ?? 0) + c.priceCentralNok;
     if (c.priceLowNok !== undefined) target.priceLowNok = (target.priceLowNok ?? 0) + c.priceLowNok;
-    if (c.priceHighNok !== undefined) target.priceHighNok = (target.priceHighNok ?? 0) + c.priceHighNok;
+    if (c.priceHighNok !== undefined)
+      target.priceHighNok = (target.priceHighNok ?? 0) + c.priceHighNok;
   });
   return aligned;
 }
@@ -509,7 +527,8 @@ export function recipeCardMeta(
   scale = 1,
 ): { icon: "clock" | "price"; label: string }[] {
   const meta: { icon: "clock" | "price"; label: string }[] = [];
-  if (view.totalTimeMinutes != null) meta.push({ icon: "clock", label: `${view.totalTimeMinutes} min` });
+  if (view.totalTimeMinutes != null)
+    meta.push({ icon: "clock", label: `${view.totalTimeMinutes} min` });
   const price = priceEstimateLabel(view, scale);
   if (price != null) meta.push({ icon: "price", label: `${price} per porsjon` });
   return meta;
@@ -596,7 +615,8 @@ export function deriveLabels(view: RecipeView): RecipeCardChip[] {
   const anyPrelim = cardScores.some((s) => s.kind === "preliminary");
   if (anyPrelim) labels.push({ kind: "warn", icon: "info", label: "Delvis beregnet" });
   const envState = scoreState(view.scores.find((s) => s.dimension === "environment"));
-  if (envState.kind !== "scored") labels.push({ kind: "missing", icon: "leaf", label: "Mangler miljødata" });
+  if (envState.kind !== "scored")
+    labels.push({ kind: "missing", icon: "leaf", label: "Mangler miljødata" });
   return labels;
 }
 
@@ -711,7 +731,10 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
   // Typisk kr/porsjon-spenn: summen av ingrediensenes lav-/høy-bånd, skalert fra hovedtall-bidragene.
   const priceRange = hasPrice
     ? aggregateRecipePriceRange(
-        priceResult.lineItems.map((li) => ({ nokPerKg: li.nokPerKg, costPerServingNok: li.costPerServingNok })),
+        priceResult.lineItems.map((li) => ({
+          nokPerKg: li.nokPerKg,
+          costPerServingNok: li.costPerServingNok,
+        })),
         priceResult.lineItems.map((li) => {
           const sel = kassalappSelectionByIngredientId.get(li.ingredientId);
           return { nokPerKgLow: sel?.nokPerKgLow, nokPerKgHigh: sel?.nokPerKgHigh };
@@ -727,8 +750,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     ? priceResult.lineItems
         .map((li) => {
           const sel = kassalappSelectionByIngredientId.get(li.ingredientId);
-          const hasBand =
-            sel?.nokPerKgLow != null && sel?.nokPerKgHigh != null && li.nokPerKg > 0;
+          const hasBand = sel?.nokPerKgLow != null && sel?.nokPerKgHigh != null && li.nokPerKg > 0;
           return {
             ingredientId: li.ingredientId,
             name: ingredientsById.get(li.ingredientId)?.canonicalName ?? li.ingredientId,
@@ -750,7 +772,9 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
   // ikke bare når den normaliserte skåren finnes.
   const environmentSources: SourceLike[] =
     recipeResult.environment || environmentRows
-      ? distinctEnvironmentSources(distinctIds.flatMap((id) => evidenceByIngredientId.get(id) ?? []))
+      ? distinctEnvironmentSources(
+          distinctIds.flatMap((id) => evidenceByIngredientId.get(id) ?? []),
+        )
       : [];
   // Underoppskrift-sammensetning (ADR 0120, slice 6): de utflatede råvarene per foreldrelinje-indeks,
   // for forklarbar «inneholder underoppskrift X»-visning. Bare masse-løste gram-linjer tas med
@@ -853,7 +877,8 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
 }
 
 /** Alle PUBLISERTE oppskrifter fra pipeline-køen (ADR 0070) som visningsmodell (innbakt). */
-export const recipeViews: RecipeView[] = loadPublishedPipelineData().recipes.map(pipelineRecipeView);
+export const recipeViews: RecipeView[] =
+  loadPublishedPipelineData().recipes.map(pipelineRecipeView);
 
 export function recipeViewBySlug(slug: string): RecipeView | undefined {
   return recipeViews.find((view) => view.slug === slug);

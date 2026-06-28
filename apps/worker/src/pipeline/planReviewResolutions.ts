@@ -152,7 +152,10 @@ function buildQuantityLine(
   const displayQuantity = numberFrom(payload, "displayQuantity");
   const unit = DisplayUnit.safeParse(payload?.["displayUnit"]);
   if (displayQuantity === undefined || displayQuantity <= 0 || !unit.success) {
-    return { reason: "set_quantity krever gyldig displayQuantity (> 0) og displayUnit i structuredPayload." };
+    return {
+      reason:
+        "set_quantity krever gyldig displayQuantity (> 0) og displayUnit i structuredPayload.",
+    };
   }
   const displayUnit = unit.data;
 
@@ -193,7 +196,9 @@ function buildQuantityLine(
 
   const parsed = RecipeIngredient.safeParse(next);
   if (!parsed.success) {
-    return { reason: `Den oppdaterte linjen er ugyldig: ${parsed.error.issues[0]?.message ?? "ukjent feil"}` };
+    return {
+      reason: `Den oppdaterte linjen er ugyldig: ${parsed.error.issues[0]?.message ?? "ukjent feil"}`,
+    };
   }
   return { line: parsed.data };
 }
@@ -323,11 +328,19 @@ export function planReviewResolutions(
         }
         const matchedIngredientId = stringFrom(resolution.structuredPayload, "matchedIngredientId");
         if (matchedIngredientId === undefined) {
-          skip(issueId, action, "choose_match krever matchedIngredientId (ikke-tom streng) i structuredPayload.");
+          skip(
+            issueId,
+            action,
+            "choose_match krever matchedIngredientId (ikke-tom streng) i structuredPayload.",
+          );
           break;
         }
         if (matchedIngredientId === existing.ingredientId) {
-          skip(issueId, action, "choose_match: den valgte ingrediensen er allerede linjens ingrediens.");
+          skip(
+            issueId,
+            action,
+            "choose_match: den valgte ingrediensen er allerede linjens ingrediens.",
+          );
           break;
         }
         const rekeyed: RecipeIngredient = { ...existing, ingredientId: matchedIngredientId };
@@ -358,7 +371,11 @@ export function planReviewResolutions(
         if (issue.subjectType === "equipment") {
           const name = issue.equipmentName;
           if (name === undefined || !nextEquipment.includes(name)) {
-            skip(issueId, action, "remove krever et åpent equipment-issue med et utstyr som finnes i lista.");
+            skip(
+              issueId,
+              action,
+              "remove krever et åpent equipment-issue med et utstyr som finnes i lista.",
+            );
             break;
           }
           nextEquipment = nextEquipment.filter((item) => item !== name);
@@ -369,7 +386,11 @@ export function planReviewResolutions(
         }
         const linePosition = requireLine(issue);
         if (linePosition === undefined || linePosition >= nextIngredients.length) {
-          skip(issueId, action, "remove krever et åpent recipe_line- eller equipment-issue med gyldig mål.");
+          skip(
+            issueId,
+            action,
+            "remove krever et åpent recipe_line- eller equipment-issue med gyldig mål.",
+          );
           break;
         }
         removeIndices.add(linePosition);
@@ -384,7 +405,11 @@ export function planReviewResolutions(
         // (ADR 0101); selve persisteringen gjør kalleren via `plan.evidenceToWrite`.
         const ingredientId = issue.ingredientId;
         if (ingredientId === undefined) {
-          skip(issueId, action, "enter_data krever et issue knyttet til en ingrediens (ingredientId).");
+          skip(
+            issueId,
+            action,
+            "enter_data krever et issue knyttet til en ingrediens (ingredientId).",
+          );
           break;
         }
         if (resolution.freeText === undefined) {
@@ -420,12 +445,20 @@ export function planReviewResolutions(
         // bygging av lånte, lavere-confidence bevis gjør kalleren (krever stores). requeue ⇒ re-skåring.
         const targetIngredientId = issue.ingredientId;
         if (targetIngredientId === undefined) {
-          skip(issueId, action, "borrow_data krever et issue knyttet til en ingrediens (ingredientId).");
+          skip(
+            issueId,
+            action,
+            "borrow_data krever et issue knyttet til en ingrediens (ingredientId).",
+          );
           break;
         }
         const sourceIngredientId = resolution.freeText?.trim();
         if (sourceIngredientId === undefined || sourceIngredientId.length === 0) {
-          skip(issueId, action, "borrow_data krever freeText: id-en til ingrediensen det lånes fra.");
+          skip(
+            issueId,
+            action,
+            "borrow_data krever freeText: id-en til ingrediensen det lånes fra.",
+          );
           break;
         }
         if (sourceIngredientId === targetIngredientId) {
@@ -471,25 +504,45 @@ export function planReviewResolutions(
         const linePosition = requireLine(issue);
         const existing = linePosition !== undefined ? nextIngredients[linePosition] : undefined;
         if (linePosition === undefined || existing === undefined) {
-          skip(issueId, action, "link_subrecipe krever et åpent recipe_line-issue med gyldig linje.");
+          skip(
+            issueId,
+            action,
+            "link_subrecipe krever et åpent recipe_line-issue med gyldig linje.",
+          );
           break;
         }
         const subRecipeId = stringFrom(resolution.structuredPayload, "subRecipeId");
         if (subRecipeId === undefined) {
-          skip(issueId, action, "link_subrecipe krever subRecipeId (ikke-tom streng) i structuredPayload.");
+          skip(
+            issueId,
+            action,
+            "link_subrecipe krever subRecipeId (ikke-tom streng) i structuredPayload.",
+          );
           break;
         }
         if (subRecipeId === recipe.id) {
-          skip(issueId, action, "link_subrecipe: en oppskrift kan ikke være sin egen underoppskrift.");
+          skip(
+            issueId,
+            action,
+            "link_subrecipe: en oppskrift kan ikke være sin egen underoppskrift.",
+          );
           break;
         }
         if (existing.subRecipeId === subRecipeId) {
-          skip(issueId, action, "link_subrecipe: linjen er allerede koblet til denne underoppskriften.");
+          skip(
+            issueId,
+            action,
+            "link_subrecipe: linjen er allerede koblet til denne underoppskriften.",
+          );
           break;
         }
         const linked = RecipeIngredient.safeParse({ ...existing, subRecipeId });
         if (!linked.success) {
-          skip(issueId, action, `Den lenkede linjen er ugyldig: ${linked.error.issues[0]?.message ?? "ukjent feil"}`);
+          skip(
+            issueId,
+            action,
+            `Den lenkede linjen er ugyldig: ${linked.error.issues[0]?.message ?? "ukjent feil"}`,
+          );
           break;
         }
         nextIngredients[linePosition] = linked.data;

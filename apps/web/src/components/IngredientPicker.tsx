@@ -112,7 +112,13 @@ export function IngredientPicker({
             <div
               ref={menuRef}
               className="em-searchmenu"
-              style={{ position: "fixed", top: rect.top, left: rect.left, width: rect.width, zIndex: 300 }}
+              style={{
+                position: "fixed",
+                top: rect.top,
+                left: rect.left,
+                width: rect.width,
+                zIndex: 300,
+              }}
             >
               <div role="listbox" aria-label="Ingrediensforslag">
                 <SuggestionGroup label="Ingredienser" icon="ingredient">

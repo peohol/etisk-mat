@@ -190,6 +190,8 @@ export function calibrationSourceRecordIds(): string[] {
 /** Ankrene som er forankret i Helsedirektoratet/NNR (sporbare til Helsedir-metodikk-snapshotet). */
 export function helsedirAnchoredCalibration(): CalibrationAnchor[] {
   return HEALTH_CALIBRATION_ANCHORS.filter(
-    (a) => a.sourceRecordId === "src-helsedir-kostrad" || a.sourceRecordId === "src-helsedir-referanseverdier",
+    (a) =>
+      a.sourceRecordId === "src-helsedir-kostrad" ||
+      a.sourceRecordId === "src-helsedir-referanseverdier",
   );
 }

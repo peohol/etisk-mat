@@ -114,9 +114,9 @@ describe("recipeScoresV1 (helse @1.3.0, miljø @1.1.0, velferd/etikk @1.0.0)", (
     // health@1.3.0: A/B/C som før (renorm 83,333) + matgruppe-delskår D=88 (grønnsak) vektet inn (10/100).
     expect(health.value).toBeCloseTo(84.37, 2);
     expect(health.explanation.caveats.some((c) => c.includes("tilberedte"))).toBe(true);
-    expect(health.explanation.caveats.some((c) => c.includes("holder ikke oppskriften tilbake"))).toBe(
-      true,
-    );
+    expect(
+      health.explanation.caveats.some((c) => c.includes("holder ikke oppskriften tilbake")),
+    ).toBe(true);
   });
 
   it("helse: profilen normaliseres mot dekket masse (udekkede linjer antas ikke null)", () => {

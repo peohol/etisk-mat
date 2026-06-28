@@ -56,9 +56,7 @@ describe("ReviewIssue", () => {
   });
 
   it("krever ingredientId for ingredient", () => {
-    expect(
-      ReviewIssue.safeParse({ ...baseIssue, subjectType: "ingredient" }).success,
-    ).toBe(false);
+    expect(ReviewIssue.safeParse({ ...baseIssue, subjectType: "ingredient" }).success).toBe(false);
   });
 
   it("krever evidenceId for evidence", () => {
@@ -106,15 +104,31 @@ describe("deriveReviewIssueId", () => {
   });
 
   it("skiller ulike linjer og kinds", () => {
-    const line2 = deriveReviewIssueId({ kind: "optional_ingredient", candidateId: "c", linePosition: 2 });
-    const line3 = deriveReviewIssueId({ kind: "optional_ingredient", candidateId: "c", linePosition: 3 });
-    const other = deriveReviewIssueId({ kind: "quantity_in_note", candidateId: "c", linePosition: 2 });
+    const line2 = deriveReviewIssueId({
+      kind: "optional_ingredient",
+      candidateId: "c",
+      linePosition: 2,
+    });
+    const line3 = deriveReviewIssueId({
+      kind: "optional_ingredient",
+      candidateId: "c",
+      linePosition: 3,
+    });
+    const other = deriveReviewIssueId({
+      kind: "quantity_in_note",
+      candidateId: "c",
+      linePosition: 2,
+    });
     expect(new Set([line2, line3, other]).size).toBe(3);
   });
 
   it("folder diakritikk og spesialtegn i utstyrsnavn til en trygg nøkkel", () => {
     expect(
-      deriveReviewIssueId({ kind: "unused_equipment", candidateId: "c", equipmentName: "Stor bolle (glass)" }),
+      deriveReviewIssueId({
+        kind: "unused_equipment",
+        candidateId: "c",
+        equipmentName: "Stor bolle (glass)",
+      }),
     ).toBe("issue-c-unused_equipment-stor-bolle-glass");
   });
 });
@@ -136,8 +150,11 @@ describe("ReviewResolution", () => {
   it("krever freeText ved enter_data og incorporate_subrecipe", () => {
     expect(ReviewResolution.safeParse({ ...base, action: "enter_data" }).success).toBe(false);
     expect(
-      ReviewResolution.safeParse({ ...base, action: "incorporate_subrecipe", freeText: "Pico de gallo: ..." })
-        .success,
+      ReviewResolution.safeParse({
+        ...base,
+        action: "incorporate_subrecipe",
+        freeText: "Pico de gallo: ...",
+      }).success,
     ).toBe(true);
   });
 
@@ -161,7 +178,12 @@ describe("ReviewResolution", () => {
 
 describe("review-kø-hjelpere", () => {
   const issues = [
-    ReviewIssue.parse({ ...baseIssue, id: "issue-a", subjectType: "ingredient", ingredientId: "ing-1" }),
+    ReviewIssue.parse({
+      ...baseIssue,
+      id: "issue-a",
+      subjectType: "ingredient",
+      ingredientId: "ing-1",
+    }),
     ReviewIssue.parse({
       ...baseIssue,
       id: "issue-b",
@@ -184,7 +206,10 @@ describe("review-kø-hjelpere", () => {
   });
 
   it("reviewIssuesForCandidate filtrerer på kandidat", () => {
-    expect(reviewIssuesForCandidate(issues, "cand-1").map((i) => i.id)).toEqual(["issue-b", "issue-c"]);
+    expect(reviewIssuesForCandidate(issues, "cand-1").map((i) => i.id)).toEqual([
+      "issue-b",
+      "issue-c",
+    ]);
   });
 
   it("pendingReviewIssues er åpne issues uten en resolution", () => {
@@ -203,13 +228,26 @@ describe("review-kø-hjelpere", () => {
 
 describe("resolutionActionsForIssueKind", () => {
   it("tilbyr sett-mengde for mengde-linjeissues, med set_quantity som primærhandling", () => {
-    for (const kind of ["optional_ingredient", "ill_defined_quantity", "quantity_in_note"] as const) {
-      expect(resolutionActionsForIssueKind(kind)).toEqual(["set_quantity", "remove", "dismiss", "requeue"]);
+    for (const kind of [
+      "optional_ingredient",
+      "ill_defined_quantity",
+      "quantity_in_note",
+    ] as const) {
+      expect(resolutionActionsForIssueKind(kind)).toEqual([
+        "set_quantity",
+        "remove",
+        "dismiss",
+        "requeue",
+      ]);
     }
   });
 
   it("tilbyr fjern (primær) for ubrukt ingrediens, men ikke sett-mengde", () => {
-    expect(resolutionActionsForIssueKind("unused_ingredient")).toEqual(["remove", "dismiss", "requeue"]);
+    expect(resolutionActionsForIssueKind("unused_ingredient")).toEqual([
+      "remove",
+      "dismiss",
+      "requeue",
+    ]);
   });
 
   it("tilbyr rett-steg for feilplassert steg (primær) og ubrukt utstyr (med fjern som alternativ)", () => {
@@ -239,7 +277,11 @@ describe("resolutionActionsForIssueKind", () => {
       "dismiss",
       "requeue",
     ]);
-    expect(resolutionActionsForIssueKind("borrowed_nutrition")).toEqual(["borrow_data", "dismiss", "requeue"]);
+    expect(resolutionActionsForIssueKind("borrowed_nutrition")).toEqual([
+      "borrow_data",
+      "dismiss",
+      "requeue",
+    ]);
   });
 
   it("tilbyr lenk-underoppskrift (primær) + flett-inn for sammensatt ingrediens (ADR 0121)", () => {
@@ -278,7 +320,13 @@ describe("resolutionActionsForIssueKind", () => {
       "dismiss",
       "requeue",
     ]);
-    for (const kind of ["uncertain_ingredient_match", "optional_ingredient", "missing_nutrition", "borrowed_nutrition", "composite_ingredient"] as const) {
+    for (const kind of [
+      "uncertain_ingredient_match",
+      "optional_ingredient",
+      "missing_nutrition",
+      "borrowed_nutrition",
+      "composite_ingredient",
+    ] as const) {
       for (const action of resolutionActionsForIssueKind(kind)) {
         expect(effectuated.has(action), `${kind} → ${action}`).toBe(true);
       }

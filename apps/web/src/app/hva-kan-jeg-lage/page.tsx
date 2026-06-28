@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Icon } from "@etisk-mat/ui";
-import { PantryMatcher, type PantryIngredient, type PantryRecipe } from "@/components/PantryMatcher";
+import {
+  PantryMatcher,
+  type PantryIngredient,
+  type PantryRecipe,
+} from "@/components/PantryMatcher";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import { ingredientSearchItems, recipeAllergens } from "@/lib/search-data";
 import { publishedIngredients } from "@/data/published-ingredients";
@@ -10,7 +14,8 @@ import type { PersistedPreferences } from "@/lib/preferences/types";
 
 export const metadata: Metadata = {
   title: "Hva kan jeg lage? – Etisk mat",
-  description: "Velg ingrediensene du har, så foreslår vi oppskrifter rangert etter hvor godt de passer.",
+  description:
+    "Velg ingrediensene du har, så foreslår vi oppskrifter rangert etter hvor godt de passer.",
 };
 
 // Leser ev. innlogget brukers lagrede preferanser – kan ikke prerendres statisk.

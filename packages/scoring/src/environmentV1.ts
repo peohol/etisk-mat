@@ -57,15 +57,21 @@ export const ENVIRONMENT_INSCOPE_WEIGHT_TOTAL = Object.values(ENVIRONMENT_SUBSCO
  * Delskårer i den GODKJENTE målmetodikken (ADR 0033) som ennå mangler egnet kilde for ALLE
  * oppskrifter. Holdes utenfor den aktive formelen (ADR 0096), men vises som ett samlet forbehold.
  */
-export const ENVIRONMENT_NOT_YET_SCORED = [
-  "norsk logistikk, sesong og kjølekjede",
-] as const;
+export const ENVIRONMENT_NOT_YET_SCORED = ["norsk logistikk, sesong og kjølekjede"] as const;
 
 /** Beskriver inndata-kontrakten formelen brukte (for reproduserbarhet via `dataVersion`). */
 const ENVIRONMENT_V1_DATA_VERSION = "environment-subscores@1.0.0";
 
 /** LCA-enheter med datagrunnlag i dag. Verdier normaliseres til per kg. */
-const SUPPORTED_UNITS = ["kg_co2e", "m2_land", "l_water", "l_water_scarcity", "g_so2e", "g_po4e", "ctue_ecotox"] as const;
+const SUPPORTED_UNITS = [
+  "kg_co2e",
+  "m2_land",
+  "l_water",
+  "l_water_scarcity",
+  "g_so2e",
+  "g_po4e",
+  "ctue_ecotox",
+] as const;
 type EnvironmentEvidenceUnit = (typeof SUPPORTED_UNITS)[number];
 
 /** Ett scenario (én observasjon) for en indikator, normalisert til per kg. */
@@ -231,7 +237,10 @@ function acidEutrophSubscore(
   const acid = scenarios.get("g_so2e");
   const eutr = scenarios.get("g_po4e");
   if (!acid && !eutr) {
-    return { available: false, reason: "Krever eutrofierings-/forsuringsbevis – ikke tilgjengelig ennå." };
+    return {
+      available: false,
+      reason: "Krever eutrofierings-/forsuringsbevis – ikke tilgjengelig ennå.",
+    };
   }
   const parts: { mapped: { value: number; note: string }; ind: IndicatorScenarios }[] = [];
   if (acid) parts.push({ mapped: mapAcidificationPerKg(acid.conservative.valuePerKg), ind: acid });
@@ -286,8 +295,10 @@ function scenarioSubscore(
 function biodiversityRiskSubscore(input: IngredientScoringInput): SubscoreResult {
   const hits: { value: number; evidenceId: string; confidence: number }[] = [];
   for (const evidence of input.evidence) {
-    if (evidence.subjectType !== "ingredient" || evidence.subjectId !== input.ingredient.id) continue;
-    if (evidence.dimension !== "environment" || evidence.valueUnit !== "biodiversity_risk") continue;
+    if (evidence.subjectType !== "ingredient" || evidence.subjectId !== input.ingredient.id)
+      continue;
+    if (evidence.dimension !== "environment" || evidence.valueUnit !== "biodiversity_risk")
+      continue;
     if (evidence.value === undefined || evidence.valueBasis !== "absolute") continue;
     hits.push({
       value: clamp(evidence.value, 0, 100),
@@ -296,7 +307,10 @@ function biodiversityRiskSubscore(input: IngredientScoringInput): SubscoreResult
     });
   }
   if (hits.length === 0) {
-    return { available: false, reason: "Krever avskogings-/biodiversitetsbevis – ikke tilgjengelig ennå." };
+    return {
+      available: false,
+      reason: "Krever avskogings-/biodiversitetsbevis – ikke tilgjengelig ennå.",
+    };
   }
   hits.sort((a, b) => a.value - b.value);
   const worst = hits[0]!; // lavest verdi = verste risiko = konservativt
@@ -323,7 +337,11 @@ export function environmentScoreV1(
   const { ingredient } = input;
   const scenarios = selectScenarios(input);
 
-  const subscores: { key: keyof typeof ENVIRONMENT_SUBSCORE_WEIGHTS; label: string; result: SubscoreResult }[] = [
+  const subscores: {
+    key: keyof typeof ENVIRONMENT_SUBSCORE_WEIGHTS;
+    label: string;
+    result: SubscoreResult;
+  }[] = [
     {
       key: "climate",
       label: "Klimagassutslipp",
@@ -378,8 +396,7 @@ export function environmentScoreV1(
   const usedEvidenceIds: string[] = [];
   const allConfidences: number[] = [];
   const agreements: number[] = [];
-  const caveats: string[] = [
-  ];
+  const caveats: string[] = [];
 
   let availableWeight = 0;
   let weightedSum = 0;
@@ -443,7 +460,9 @@ export function environmentScoreV1(
     );
   }
   if (scenarios.has("l_water") && !scenarios.has("l_water_scarcity")) {
-    caveats.push("Vannbruk teller foreløpig bare totalt forbruk; vi mangler tall som tar hensyn til hvor vannknapt området er.");
+    caveats.push(
+      "Vannbruk teller foreløpig bare totalt forbruk; vi mangler tall som tar hensyn til hvor vannknapt området er.",
+    );
   }
   if (ingredient.isExampleData) {
     caveats.push("Eksempeldata – ikke en reell vurdering.");

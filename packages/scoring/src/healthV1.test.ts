@@ -28,7 +28,11 @@ function makeIngredient(overrides: Record<string, unknown> = {}): Ingredient {
   });
 }
 
-function nutrient(unit: string, value: number, overrides: Record<string, unknown> = {}): EvidenceItem {
+function nutrient(
+  unit: string,
+  value: number,
+  overrides: Record<string, unknown> = {},
+): EvidenceItem {
   return EvidenceItem.parse({
     id: `ev-${unit}-${value}`,
     subjectType: "ingredient",
@@ -46,7 +50,10 @@ function nutrient(unit: string, value: number, overrides: Record<string, unknown
 }
 
 function run(evidence: EvidenceItem[], ingredientOverrides: Record<string, unknown> = {}) {
-  const input: IngredientScoringInput = { ingredient: makeIngredient(ingredientOverrides), evidence };
+  const input: IngredientScoringInput = {
+    ingredient: makeIngredient(ingredientOverrides),
+    evidence,
+  };
   return healthScoreV1(input, { computedAt: TS });
 }
 

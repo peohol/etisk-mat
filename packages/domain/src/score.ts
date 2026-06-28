@@ -7,13 +7,7 @@ import { Confidence, Id, IsoDateTime, SubjectType } from "./common";
  * fremtidige brukervurderinger, ikke en beregnet skår.
  * Tilgjengelighet er FJERNET (ADR 0089): vi har ikke data på den og forventer ikke å få det.
  */
-export const ScoreDimension = z.enum([
-  "health",
-  "environment",
-  "welfare",
-  "ethics",
-  "price",
-]);
+export const ScoreDimension = z.enum(["health", "environment", "welfare", "ethics", "price"]);
 export type ScoreDimension = z.infer<typeof ScoreDimension>;
 
 /** Norsk bokmål-etiketter for visning. Brukerrettet tekst skal være på bokmål. */

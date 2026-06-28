@@ -12,11 +12,22 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { readApiToken, searchProducts, productsByEan, currentPriceNok, type KassalappProduct } from "../api";
+import {
+  readApiToken,
+  searchProducts,
+  productsByEan,
+  currentPriceNok,
+  type KassalappProduct,
+} from "../api";
 import { productToPricePerKg, resolveProductWeight, type PricePerKgContext } from "../price";
 import { buildKassalappPriceEvidence } from "../evidence";
 
-const SELECTION_PATH = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "kassalapp-price-selection.json");
+const SELECTION_PATH = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "fixtures",
+  "kassalapp-price-selection.json",
+);
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
@@ -53,16 +64,25 @@ async function main(): Promise<number> {
     return 0;
   }
   if (ingredientId === undefined || (name === undefined && ean === undefined)) {
-    console.error('Bruk: acquire-kassalapp-price --ingredient-id <id> --name "<søk>" [--ean <ean>] [--density <g/ml>] [--gram-per-piece <g>] [--dry-run]');
+    console.error(
+      'Bruk: acquire-kassalapp-price --ingredient-id <id> --name "<søk>" [--ean <ean>] [--density <g/ml>] [--gram-per-piece <g>] [--dry-run]',
+    );
     return 1;
   }
 
-  const products: KassalappProduct[] = ean !== undefined ? await productsByEan(ean) : await searchProducts(name ?? "");
-  console.log(`Fant ${products.length} produkter for ${ean !== undefined ? `EAN ${ean}` : `«${name}»`}.`);
+  const products: KassalappProduct[] =
+    ean !== undefined ? await productsByEan(ean) : await searchProducts(name ?? "");
+  console.log(
+    `Fant ${products.length} produkter for ${ean !== undefined ? `EAN ${ean}` : `«${name}»`}.`,
+  );
 
   let chosen: { product: KassalappProduct; nokPerKg: number; packageKg: number } | undefined;
   for (const product of products) {
-    const rw = resolveProductWeight({ weight: product.weight, weightUnit: product.weight_unit, name: product.name });
+    const rw = resolveProductWeight({
+      weight: product.weight,
+      weightUnit: product.weight_unit,
+      name: product.name,
+    });
     if (!rw) continue;
     const price = productToPricePerKg(
       { currentPrice: currentPriceNok(product), weight: rw.weight, weightUnit: rw.unit },
@@ -72,7 +92,9 @@ async function main(): Promise<number> {
       chosen = { product, nokPerKg: price.nokPerKg, packageKg: price.packageKg };
       const retrievedAt = new Date().toISOString();
       const evidence = buildKassalappPriceEvidence({ ingredientId, product, price, retrievedAt });
-      console.log(`Valgt: ${product.name} → ${evidence.value} kr/kg (${product.store?.name ?? "?"}).`);
+      console.log(
+        `Valgt: ${product.name} → ${evidence.value} kr/kg (${product.store?.name ?? "?"}).`,
+      );
       console.log(`  ${evidence.claim}`);
 
       if (!dryRun) {
@@ -107,7 +129,9 @@ async function main(): Promise<number> {
     }
   }
   if (chosen === undefined) {
-    console.error("Fant ingen produkter med en pris som kunne regnes om til kr/kg (mangler pris/vekt/enhet, eller tetthet/gram-per-stykk for volum-/stykkvare).");
+    console.error(
+      "Fant ingen produkter med en pris som kunne regnes om til kr/kg (mangler pris/vekt/enhet, eller tetthet/gram-per-stykk for volum-/stykkvare).",
+    );
     return 1;
   }
   return 0;

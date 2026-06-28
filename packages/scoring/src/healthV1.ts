@@ -217,7 +217,11 @@ export function healthScoreV1(
   const nutrients = selectNutrients(input);
 
   // Den aktive formelen består kun av de databærende delskårene (ADR 0096).
-  const subscores: { key: keyof typeof HEALTH_SUBSCORE_WEIGHTS; label: string; result: SubscoreResult }[] = [
+  const subscores: {
+    key: keyof typeof HEALTH_SUBSCORE_WEIGHTS;
+    label: string;
+    result: SubscoreResult;
+  }[] = [
     { key: "nutrientDensity", label: "Næringstetthet", result: nutrientDensitySubscore(nutrients) },
     { key: "burden", label: "Uheldig belastning", result: burdenSubscore(nutrients) },
   ];
@@ -225,8 +229,7 @@ export function healthScoreV1(
   const factors: ScoreFactor[] = [];
   const usedEvidenceIds: string[] = [];
   const allConfidences: number[] = [];
-  const caveats: string[] = [
-  ];
+  const caveats: string[] = [];
 
   // Re-normaliser over tilgjengelige delskårer.
   let availableWeight = 0;

@@ -27,7 +27,13 @@ function IngredientCardLink({ ingredient }: { ingredient: BrowsableIngredient })
     <Link
       href={`/ingredienser/${ingredient.slug}`}
       className="em-card em-card--pad"
-      style={{ textDecoration: "none", color: "inherit", display: "flex", alignItems: "center", gap: 12 }}
+      style={{
+        textDecoration: "none",
+        color: "inherit",
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
+      }}
     >
       <span
         className="em-legenddot"

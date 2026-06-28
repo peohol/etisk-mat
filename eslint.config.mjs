@@ -3,6 +3,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import globals from "globals";
 import nextPlugin from "@next/eslint-plugin-next";
+import prettierConfig from "eslint-config-prettier";
 
 export default tseslint.config(
   {
@@ -59,4 +60,6 @@ export default tseslint.config(
       "@next/next/no-html-link-for-pages": "off",
     },
   },
+  // Slår av ESLint-regler som ville kollidert med Prettier. Må stå sist så den vinner.
+  prettierConfig,
 );

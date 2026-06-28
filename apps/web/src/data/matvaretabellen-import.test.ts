@@ -63,7 +63,9 @@ describe("Matvaretabellen-testimport (admin-review-data)", () => {
     }
     // Datalaget: én AttributeProvenance per EvidenceItem, og hver peker på et reelt bevis.
     const evidenceIds = new Set(matvaretabellenImport.evidence.map((e) => e.id));
-    expect(matvaretabellenImport.attributeProvenance).toHaveLength(matvaretabellenImport.evidence.length);
+    expect(matvaretabellenImport.attributeProvenance).toHaveLength(
+      matvaretabellenImport.evidence.length,
+    );
     for (const attr of matvaretabellenImport.attributeProvenance) {
       for (const id of attr.evidenceIds) {
         expect(evidenceIds.has(id)).toBe(true);
@@ -78,7 +80,9 @@ describe("Matvaretabellen-testimport (admin-review-data)", () => {
 
     expect(environmentGate.publishable).toBe(false);
     expect(environmentGate.approvedCount).toBe(0);
-    expect(environmentGate.perEvidence.every((e) => e.reason === "dimension_not_allowed")).toBe(true);
+    expect(environmentGate.perEvidence.every((e) => e.reason === "dimension_not_allowed")).toBe(
+      true,
+    );
   });
 
   it("havregryn-demoen gir forventede per-porsjon-verdier (= per 100 g ved 100 g / 1 porsjon)", () => {

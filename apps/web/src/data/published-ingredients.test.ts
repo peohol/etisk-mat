@@ -125,9 +125,14 @@ describe("resolveCanonicalIngredientId (choose_match navn→id-validering)", () 
     // Velg et navn som bare finnes på én id (entydig).
     const nameCounts = new Map<string, number>();
     for (const option of canonicalIngredientOptions) {
-      nameCounts.set(option.name.toLowerCase(), (nameCounts.get(option.name.toLowerCase()) ?? 0) + 1);
+      nameCounts.set(
+        option.name.toLowerCase(),
+        (nameCounts.get(option.name.toLowerCase()) ?? 0) + 1,
+      );
     }
-    const unique = canonicalIngredientOptions.find((o) => nameCounts.get(o.name.toLowerCase()) === 1)!;
+    const unique = canonicalIngredientOptions.find(
+      (o) => nameCounts.get(o.name.toLowerCase()) === 1,
+    )!;
     expect(resolveCanonicalIngredientId(unique.name)).toBe(unique.id);
     expect(resolveCanonicalIngredientId(unique.name.toUpperCase())).toBe(unique.id);
   });

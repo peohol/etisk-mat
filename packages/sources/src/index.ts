@@ -50,7 +50,8 @@ const rawSourceRecords = [
     sourceType: "manual_entry",
     publisher: "Etisk Mat (repo-eier)",
     url: "https://www.etiskmat.no/admin",
-    license: "Eget originalinnhold / manuell admin-registrering – full opphavs- og publiseringsrett.",
+    license:
+      "Eget originalinnhold / manuell admin-registrering – full opphavs- og publiseringsrett.",
     reliabilityTier: "high",
     approvalStatus: "approved",
     allowedUse: "full",
@@ -259,7 +260,7 @@ const rawSourceRecords = [
   },
   {
     id: "src-veterinaerinstituttet-fiskehelse",
-    title: "Veterinærinstituttet – Fiskehelserapporten",  // siste utgave: 2025
+    title: "Veterinærinstituttet – Fiskehelserapporten", // siste utgave: 2025
     sourceType: "scientific_publication",
     publisher: "Veterinærinstituttet",
     url: "https://www.vetinst.no/rapporter-og-publikasjoner/rapporter/2025/fiskehelserapporten-2025",
@@ -278,7 +279,7 @@ const rawSourceRecords = [
   },
   {
     id: "src-animalia-kjottets-tilstand",
-    title: "Animalia – Kjøttets tilstand",  // siste utgave: 2025
+    title: "Animalia – Kjøttets tilstand", // siste utgave: 2025
     sourceType: "scientific_publication",
     publisher: "Animalia AS",
     url: "https://www.animalia.no/no/dyr/kjottets-tilstand/",
@@ -394,7 +395,8 @@ const rawSourceRecords = [
     sourceType: "database",
     publisher: "Open Food Facts-fellesskapet",
     url: "https://openfoodfacts.github.io/openfoodfacts-server/api/",
-    license: "ODbL (data). Tillater kommersiell bruk, MEN share-alike på avledet database må håndteres.",
+    license:
+      "ODbL (data). Tillater kommersiell bruk, MEN share-alike på avledet database må håndteres.",
     reliabilityTier: "medium",
     approvalStatus: "candidate",
     allowedUse: "unknown",
@@ -694,7 +696,8 @@ export const sourceAssessments: SourceAssessment[] = [
     sourceRecordId: "src-nnr-2023",
     geographicRelevance: "Norden/Baltikum",
     relevantDimensions: ["scoring_methodology"],
-    licenseNotes: "Bakgrunnsartiklene er CC BY 4.0 (kommersielt trygt). Godkjent av repo-eier 2026-06-10.",
+    licenseNotes:
+      "Bakgrunnsartiklene er CC BY 4.0 (kommersielt trygt). Godkjent av repo-eier 2026-06-10.",
     qualityNotes: "Bredt nordisk kunnskapsgrunnlag for matgruppe-helse (scoping reviews).",
     caveats: [
       "Metodisk/normativt grunnlag, ikke en database med ingrediensverdier.",
@@ -729,7 +732,8 @@ export const sourceAssessments: SourceAssessment[] = [
     geographicRelevance: "Frankrike/EU (import-proxy)",
     relevantDimensions: ["environment"],
     licenseNotes: "Etalab Open License 2.0 (kommersielt trygt). Godkjent av repo-eier 2026-06-10.",
-    qualityNotes: "Etablert åpen LCA-database med 16 miljøindikatorer (inkl. eutrofiering/forsuring/vannknapphet).",
+    qualityNotes:
+      "Etablert åpen LCA-database med 16 miljøindikatorer (inkl. eutrofiering/forsuring/vannknapphet).",
     caveats: [
       "Fransk/EU-kontekst; norsk produksjon/transport/import må vurderes separat per vare.",
       "Brukes som reserve der norske/P&N-tall mangler.",
@@ -762,7 +766,8 @@ export const sourceAssessments: SourceAssessment[] = [
     relevantDimensions: ["price"],
     licenseNotes:
       "Gratis-tilgang tiltenkt hobby/ikke-kommersiell bruk, med kildeangivelse (Kassalapp). Kommersiell bruk krever betalt tilgang. Godkjent av repo-eier 2026-06-14; hevet til allowedUse=full 2026-06-15 fordi prosjektet behandles som ikke-kommersielt.",
-    qualityNotes: "Faktiske norske butikkpriser per produkt; grunnlag for kr/porsjon-ESTIMAT (ikke en prisskår).",
+    qualityNotes:
+      "Faktiske norske butikkpriser per produkt; grunnlag for kr/porsjon-ESTIMAT (ikke en prisskår).",
     caveats: [
       "allowedUse=full gjelder det IKKE-kommersielle prosjektet (gratis-tilgang). Gratis-tilgangen tillater ikke kommersiell bruk: oppgrader til betalt tilgang + revurder allowedUse før en evt. kommersiell lansering.",
       "Butikk-/tidspunktspesifikke priser; ingrediens→produkt-mapping har usikkerhet (moderat confidence).",
@@ -816,7 +821,8 @@ export const sourceAssessments: SourceAssessment[] = [
     relevantDimensions: ["welfare"],
     licenseNotes:
       "Åpent publisert bransjerapport; faktatall gjengis med sporbar sitering (rapport + årgang + tabell). Godkjent av repo-eier 2026-06-10.",
-    qualityNotes: "Autoritativ norsk husdyrvelferds-/helsestatus; god dekning av norske driftsforhold.",
+    qualityNotes:
+      "Autoritativ norsk husdyrvelferds-/helsestatus; god dekning av norske driftsforhold.",
     caveats: [
       "Verdier transkriberes manuelt med presis sitering (rapport, årgang, tabell).",
       "Mest kvalitative velferdsindikatorer; verpehøne-dødelighet beregnes ikke (rubrikken blir delvis sjablong).",
@@ -901,20 +907,25 @@ export const sourceAssessments: SourceAssessment[] = [
     geographicRelevance: "Norge (oppdrettsfisk)",
     relevantDimensions: ["welfare"],
     licenseNotes: "Åpne, gratis API-er, men eksakt lisens for endepunktet er ikke bekreftet ennå.",
-    qualityNotes: "Sterkeste norske datakilde for oppdrettsfisk (lus/sykdom/rømming, per lokalitet/tid).",
+    qualityNotes:
+      "Sterkeste norske datakilde for oppdrettsfisk (lus/sykdom/rømming, per lokalitet/tid).",
     caveats: ["Krever registrering/token.", "Live henting gjøres ikke i v1."],
     confidence: 0.6,
     reviewedBy: "Triage (foreløpig)",
     lastReviewedAt: "2026-06-10T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
     whyNotApproved: "Eksakt lisens for det åpne endepunktet er ikke bekreftet.",
-    whatIsMissing: ["Bekreft lisens (NLOD/CC BY?) for fiskehelse-endepunktet", "Sett allowedUse og godkjenn"],
+    whatIsMissing: [
+      "Bekreft lisens (NLOD/CC BY?) for fiskehelse-endepunktet",
+      "Sett allowedUse og godkjenn",
+    ],
   },
   {
     sourceRecordId: "src-openfoodfacts",
     geographicRelevance: "Global (inkl. norske produkter)",
     relevantDimensions: ["nutrition", "scoring_methodology"],
-    licenseNotes: "ODbL – tillater kommersiell bruk, men share-alike på avledet database må håndteres.",
+    licenseNotes:
+      "ODbL – tillater kommersiell bruk, men share-alike på avledet database må håndteres.",
     qualityNotes: "Beste åpne kilde for NOVA/prosessering (produktnivå) og ingrediens-synonymer.",
     caveats: [
       "Produkt-/butikkdata, ikke rene råvaredata.",
@@ -924,7 +935,8 @@ export const sourceAssessments: SourceAssessment[] = [
     reviewedBy: "Triage (foreløpig)",
     lastReviewedAt: "2026-06-10T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
-    whyNotApproved: "ODbL-share-alike-konsekvenser for en kommersiell, avledet database må avklares.",
+    whyNotApproved:
+      "ODbL-share-alike-konsekvenser for en kommersiell, avledet database må avklares.",
     whatIsMissing: ["Avklar bruksmønster mot ODbL (gjengivelse vs. redistribusjon av avledet DB)"],
   },
   {
@@ -933,12 +945,16 @@ export const sourceAssessments: SourceAssessment[] = [
     relevantDimensions: ["environment"],
     licenseNotes: "Offentlige rapporter; ikke eksplisitt open-data-lisens.",
     qualityNotes: "Beste norske empiriske restnivåer for plantevernmidler.",
-    caveats: ["PDF/årsrapporter, ikke API/CSV.", "Må kombineres med toksisitetsmetode (USEtox) for et pesticidsignal."],
+    caveats: [
+      "PDF/årsrapporter, ikke API/CSV.",
+      "Må kombineres med toksisitetsmetode (USEtox) for et pesticidsignal.",
+    ],
     confidence: 0.45,
     reviewedBy: "Triage (foreløpig)",
     lastReviewedAt: "2026-06-10T00:00:00.000Z",
     nextReviewDueAt: "2026-12-01",
-    whyNotApproved: "Ingen eksplisitt open-data-lisens; krever metodelag for å bli et skåringssignal.",
+    whyNotApproved:
+      "Ingen eksplisitt open-data-lisens; krever metodelag for å bli et skåringssignal.",
     whatIsMissing: ["Avklar bruksrett for tabellgjengivelse", "Bygg pesticid→toksisitet-metodelag"],
   },
   {
@@ -966,9 +982,12 @@ export const sourceAssessments: SourceAssessment[] = [
     sourceRecordId: "src-phyfoodcomp",
     geographicRelevance: "Global",
     relevantDimensions: ["scoring_methodology"],
-    licenseNotes: "CC BY-NC-SA 3.0 IGO (ikke-kommersiell). Appen kan bli kommersiell → kun referanse.",
+    licenseNotes:
+      "CC BY-NC-SA 3.0 IGO (ikke-kommersiell). Appen kan bli kommersiell → kun referanse.",
     qualityNotes: "Beste åpne database for fytat/jern/sink (biotilgjengelighet).",
-    caveats: ["Skal IKKE importeres som innebygd data (NC-lisens) – brukes til å bygge/validere modell."],
+    caveats: [
+      "Skal IKKE importeres som innebygd data (NC-lisens) – brukes til å bygge/validere modell.",
+    ],
     confidence: 0.5,
     reviewedBy: "Repo-eier (menneskelig review)",
     lastReviewedAt: "2026-06-10T00:00:00.000Z",

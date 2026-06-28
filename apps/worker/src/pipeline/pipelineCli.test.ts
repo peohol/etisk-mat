@@ -258,17 +258,13 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     ]);
     expect((await readdir(path.join(baseDir, "runs"))).length).toBe(4);
     const workRecipe = Recipe.parse(
-      JSON.parse(
-        await readFile(path.join(baseDir, "work", candidateId, "recipe.json"), "utf8"),
-      ),
+      JSON.parse(await readFile(path.join(baseDir, "work", candidateId, "recipe.json"), "utf8")),
     );
     expect(workRecipe.ingredients[0]?.ingredientId).toBe("ing-mvt-rode-linser");
     const imported = JSON.parse(
       await readFile(path.join(baseDir, "recipes", "recipe-linsegryte-med-gulrot.json"), "utf8"),
     ) as { recipe: unknown };
-    expect(Recipe.parse(imported.recipe).ingredients[0]?.ingredientId).toBe(
-      "ing-mvt-rode-linser",
-    );
+    expect(Recipe.parse(imported.recipe).ingredients[0]?.ingredientId).toBe("ing-mvt-rode-linser");
     // Ingen nye utkast ved ren match.
     expect(await readdir(path.join(baseDir, "ingredients"))).toEqual([]);
 
@@ -369,7 +365,9 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
 
     const saved = JSON.parse(
       await readFile(path.join(baseDir, "scores", `${candidateId}.json`), "utf8"),
-    ) as { scores: { dimension: string; value: number; confidence: number; isExampleData: boolean }[] };
+    ) as {
+      scores: { dimension: string; value: number; confidence: number; isExampleData: boolean }[];
+    };
     const health = saved.scores.find((s) => s.dimension === "health");
     expect(health).toBeDefined();
     expect(health?.value).toBeGreaterThan(0);
@@ -541,7 +539,10 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     expect((await loadCandidate(baseDir, candidateId)).status).toBe("equipped");
 
     // Utstyrs-suksess skrev skeptiker-prompten fra evidenspakken.
-    const prompt = await readFile(path.join(baseDir, "work", candidateId, "review.prompt.md"), "utf8");
+    const prompt = await readFile(
+      path.join(baseDir, "work", candidateId, "review.prompt.md"),
+      "utf8",
+    );
     expect(prompt).toContain("Evidenspakke");
     expect(prompt).toContain("Linsegryte med gulrot");
 
@@ -627,7 +628,13 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
 
     const draft = JSON.parse(
       await readFile(path.join(baseDir, "ingredients", "ing-rode-linser.json"), "utf8"),
-    ) as { id: string; canonicalName: string; slug: string; status: string; isExampleData: boolean };
+    ) as {
+      id: string;
+      canonicalName: string;
+      slug: string;
+      status: string;
+      isExampleData: boolean;
+    };
     expect(draft.id).toBe("ing-rode-linser");
     // canonicalName får stor forbokstav ved opprettelse (proposedNameNb «røde linser» → «Røde linser»).
     expect(draft.canonicalName).toBe("Røde linser");
@@ -639,9 +646,7 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
       "Kanoniseringsforbehold: uspesifisert sort i kilden.",
     );
     const workRecipe = Recipe.parse(
-      JSON.parse(
-        await readFile(path.join(baseDir, "work", candidateId, "recipe.json"), "utf8"),
-      ),
+      JSON.parse(await readFile(path.join(baseDir, "work", candidateId, "recipe.json"), "utf8")),
     );
     expect(workRecipe.ingredients[0]?.ingredientId).toBe("ing-rode-linser");
   });
@@ -689,7 +694,9 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
       evidence: { source: { sourceRecordId?: string } }[];
       attributeProvenance: { attribute: string; value?: number }[];
     };
-    const densityAttr = massFacts.attributeProvenance.find((a) => a.attribute === "densityGramPerMl");
+    const densityAttr = massFacts.attributeProvenance.find(
+      (a) => a.attribute === "densityGramPerMl",
+    );
     expect(densityAttr?.value).toBe(0.9);
     expect(massFacts.evidence[0]?.source.sourceRecordId).toBe("src-matvaretabellen");
   });

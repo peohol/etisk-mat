@@ -43,7 +43,9 @@ export function AllergenPreferences({
   };
 
   const removeIngredient = (id: string) =>
-    setIngredients({ excludedIngredientIds: excludedIngredientIds.filter((current) => current !== id) });
+    setIngredients({
+      excludedIngredientIds: excludedIngredientIds.filter((current) => current !== id),
+    });
 
   return (
     <section
@@ -51,7 +53,11 @@ export function AllergenPreferences({
       style={{ display: "flex", flexDirection: "column", gap: 16 }}
     >
       <label className="em-checkrow" style={{ fontSize: 13 }}>
-        <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
+        <input
+          type="checkbox"
+          checked={remember}
+          onChange={(event) => setRemember(event.target.checked)}
+        />
         Husk valgene mine
       </label>
 
@@ -67,8 +73,8 @@ export function AllergenPreferences({
 
       <CaveatBox icon="info">
         Allergenmerkingen utledes automatisk fra ingrediensenes navn og kategori, og kan være
-        ufullstendig. Har du en alvorlig allergi, må du alltid sjekke den fullstendige oppskriften og
-        produktmerkingen selv.
+        ufullstendig. Har du en alvorlig allergi, må du alltid sjekke den fullstendige oppskriften
+        og produktmerkingen selv.
       </CaveatBox>
     </section>
   );

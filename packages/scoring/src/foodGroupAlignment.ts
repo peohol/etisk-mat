@@ -98,13 +98,22 @@ function direction(value: number): KostradDirection {
   return "neutral";
 }
 
-function alignment(group: KostradFoodGroup, confidence: number, extra?: string): FoodGroupAlignment {
+function alignment(
+  group: KostradFoodGroup,
+  confidence: number,
+  extra?: string,
+): FoodGroupAlignment {
   const value = FOOD_GROUP_ALIGNMENT_VALUE[group];
   const anchorKey = group === "neutral" ? undefined : group;
   const anchor = anchorKey ? kostradAnchor(anchorKey) : undefined;
   const base = `${FOOD_GROUP_LABELS_NB[group]} → ${value}/100`;
   const dir = direction(value);
-  const dirText = dir === "encouraged" ? "oppmuntret i kostrådene" : dir === "limited" ? "begrenses i kostrådene" : "verken fremhevet eller begrenset";
+  const dirText =
+    dir === "encouraged"
+      ? "oppmuntret i kostrådene"
+      : dir === "limited"
+        ? "begrenses i kostrådene"
+        : "verken fremhevet eller begrenset";
   const note = [base, dirText, anchor ? `(${anchor.target})` : undefined, extra]
     .filter((s): s is string => Boolean(s))
     .join("; ");
@@ -170,7 +179,11 @@ export function mapFoodGroupAlignment(
     case "grønnsak":
       // Potet er IKKE med i «500 g frukt/grønt»-anbefalingen (Helsedir) – nøytral stivelsesvare.
       return refinement.isPotato === true
-        ? alignment("neutral", 1, "potet – utenfor «500 g frukt/grønt»-anbefalingen (Helsedir), nøytral")
+        ? alignment(
+            "neutral",
+            1,
+            "potet – utenfor «500 g frukt/grønt»-anbefalingen (Helsedir), nøytral",
+          )
         : alignment("vegetables_fruit_berries", 1);
     case "frukt":
       return alignment("vegetables_fruit_berries", 1);
@@ -185,7 +198,11 @@ export function mapFoodGroupAlignment(
       // Kun FULLKORN er oppmuntret; raffinert korn er nøytralt. Uten flagg: nøytral (gjetter ikke).
       return refinement.wholegrain === true
         ? alignment("wholegrain", 1)
-        : alignment("neutral", refinement.wholegrain === false ? 1 : 0.5, "korntype/fullkorn ikke bekreftet – nøytral");
+        : alignment(
+            "neutral",
+            refinement.wholegrain === false ? 1 : 0.5,
+            "korntype/fullkorn ikke bekreftet – nøytral",
+          );
     case "kjøtt":
       // Kostrådene skiller rødt/bearbeidet/hvitt. Uten kjøtttype: nøytral + lav sikkerhet (gjetter ikke
       // til verste utfall).
@@ -197,7 +214,11 @@ export function mapFoodGroupAlignment(
         case "white":
           return alignment("neutral", 1, "hvitt kjøtt – nøytralt i v1");
         default:
-          return alignment("neutral", 0.3, "kjøtttype ukjent – nøytral (ingen antagelse om rødt/bearbeidet)");
+          return alignment(
+            "neutral",
+            0.3,
+            "kjøtttype ukjent – nøytral (ingen antagelse om rødt/bearbeidet)",
+          );
       }
     // Bevisst nøytrale i v1 (ADR 0108): meieri, egg, fett/olje, krydder/urter, sauser, annet.
     case "meieri":

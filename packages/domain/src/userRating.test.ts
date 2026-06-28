@@ -7,7 +7,9 @@ import {
   userRatingStats,
 } from "./userRating";
 
-function rating(overrides: Partial<UserRating> & Pick<UserRating, "id" | "userId" | "stars">): UserRating {
+function rating(
+  overrides: Partial<UserRating> & Pick<UserRating, "id" | "userId" | "stars">,
+): UserRating {
   return UserRating.parse({
     recipeId: "recipe-1",
     createdAt: "2026-06-01T00:00:00.000Z",
@@ -29,7 +31,12 @@ describe("UserRating-skjema", () => {
 describe("upsertUserRating (én vurdering per bruker, ny erstatter gammel)", () => {
   it("erstatter brukerens forrige vurdering på samme oppskrift", () => {
     const first = rating({ id: "r1", userId: "u1", stars: 2 });
-    const updated = rating({ id: "r2", userId: "u1", stars: 5, updatedAt: "2026-06-02T00:00:00.000Z" });
+    const updated = rating({
+      id: "r2",
+      userId: "u1",
+      stars: 5,
+      updatedAt: "2026-06-02T00:00:00.000Z",
+    });
     const result = upsertUserRating([first], updated);
     expect(result).toHaveLength(1);
     expect(result[0]!.stars).toBe(5);

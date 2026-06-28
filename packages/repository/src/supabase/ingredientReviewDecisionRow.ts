@@ -46,7 +46,9 @@ export function fromIngredientReviewDecisionRow(
     id: row.id,
     ingredientId: row.ingredient_id,
     decision: row.decision,
-    ...(row.matched_ingredient_id !== null ? { matchedIngredientId: row.matched_ingredient_id } : {}),
+    ...(row.matched_ingredient_id !== null
+      ? { matchedIngredientId: row.matched_ingredient_id }
+      : {}),
     ...(row.reviewed_by !== null ? { reviewedBy: row.reviewed_by } : {}),
     ...(row.notes !== null ? { notes: row.notes } : {}),
     createdAt: row.created_at,

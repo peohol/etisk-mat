@@ -175,8 +175,6 @@ export class SupabaseAttributeProvenanceRepository implements Repository<Attribu
   }
 
   async clear(): Promise<void> {
-    throw new RepositoryError(
-      "clear() er ikke støttet for SupabaseAttributeProvenanceRepository.",
-    );
+    throw new RepositoryError("clear() er ikke støttet for SupabaseAttributeProvenanceRepository.");
   }
 }

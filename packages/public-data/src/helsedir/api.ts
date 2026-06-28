@@ -19,7 +19,8 @@ export const HELSEDIR_INNHOLD_BASE = "https://api.helsedirektoratet.no/innhold";
 /** Miljøvariabelen som holder Azure APIM-abonnementsnøkkelen. */
 export const HELSEDIR_KEY_ENV = "HELSEDIR_SUBSCRIPTION_KEY";
 
-const USER_AGENT = "etisk-mat/0.1 (kildebelagt oppskriftsplattform; scoring-methodology-import; +https://www.etiskmat.no)";
+const USER_AGENT =
+  "etisk-mat/0.1 (kildebelagt oppskriftsplattform; scoring-methodology-import; +https://www.etiskmat.no)";
 
 /** Kastes når abonnementsnøkkelen mangler – med en klar oppskrift på hva repo-eier må gjøre. */
 export class MissingHelsedirKeyError extends Error {
@@ -80,7 +81,9 @@ export async function fetchInnhold(options: FetchInnholdOptions): Promise<unknow
       response.status === 401
         ? " (401 = manglende/ugyldig abonnementsnøkkel – sjekk HELSEDIR_SUBSCRIPTION_KEY)"
         : "";
-    throw new Error(`Helsedirektoratets API (${url}) svarte ${response.status} ${response.statusText}${hint}.`);
+    throw new Error(
+      `Helsedirektoratets API (${url}) svarte ${response.status} ${response.statusText}${hint}.`,
+    );
   }
   return response.json();
 }

@@ -134,13 +134,21 @@ const GENERAL_18_70: ReferenceIntakeCategory = {
     // 1169/2011) – den daglige referansen for sukker som brukes på matvareetiketter, uavhengig av om
     // sukkeret er naturlig eller tilsatt (det er totalen som er avgjørende). TILSATT sukker beholder
     // den strammere NNR-grensen (<10 E%) for matvarene som har et eget tall for det.
-    g_total_sugar: { amount: 90, kind: "max", note: "EU-referanseinntak for sukker (totalt), 90 g/dag" },
+    g_total_sugar: {
+      amount: 90,
+      kind: "max",
+      note: "EU-referanseinntak for sukker (totalt), 90 g/dag",
+    },
     g_sugar: { amount: 90, kind: "max", note: "EU-referanseinntak for sukker (totalt), 90 g/dag" },
     g_added_sugar: { amount: 56, kind: "max", note: "tilsatt sukker, NNR <10 E%" },
     g_fiber: { amount: 30, kind: "RI", note: "norsk kostråd, ~3 g/MJ (kjønnssnitt ~25–35 g/dag)" },
     g_salt: { amount: 5, kind: "max", note: "Helsedirektoratets kostråd, maks 5 g/dag" },
     // Mikronæringsstoffer – RI/AI for voksne (NNR 2023). Kjønnsavhengige verdier som ett kjønnssnitt.
-    mg_iron: { amount: 12, kind: "RI", note: "kjønnssnitt (menn/ikke-menstruerende 9 / menstruerende 15 mg)" },
+    mg_iron: {
+      amount: 12,
+      kind: "RI",
+      note: "kjønnssnitt (menn/ikke-menstruerende 9 / menstruerende 15 mg)",
+    },
     mg_zinc: { amount: 11, kind: "RI", note: "kjønnssnitt (kvinner 10 / menn 13 mg)" },
     mg_calcium: { amount: 950, kind: "RI" },
     mg_magnesium: { amount: 325, kind: "AI", note: "kjønnssnitt (kvinner 300 / menn 350 mg)" },
@@ -150,7 +158,11 @@ const GENERAL_18_70: ReferenceIntakeCategory = {
     µg_vitamin_d: { amount: 10, kind: "RI", note: "20 µg for voksne over 75 år" },
     mg_vitamin_c: { amount: 100, kind: "RI", note: "kjønnssnitt (kvinner 95 / menn 110 mg)" },
     mg_vitamin_e: { amount: 10.5, kind: "AI", note: "kjønnssnitt (kvinner 10 / menn 11 mg α-TE)" },
-    µg_vitamin_a_rae: { amount: 750, kind: "RI", note: "kjønnssnitt (kvinner 700 / menn 800 µg RE)" },
+    µg_vitamin_a_rae: {
+      amount: 750,
+      kind: "RI",
+      note: "kjønnssnitt (kvinner 700 / menn 800 µg RE)",
+    },
     µg_iodine: { amount: 150, kind: "AI" },
     µg_selenium: { amount: 80, kind: "AI", note: "kjønnssnitt (kvinner 75 / menn 90 µg)" },
   },

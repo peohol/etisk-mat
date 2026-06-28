@@ -16,7 +16,10 @@ import {
 } from "@etisk-mat/domain";
 import { loadRecipeReviewDetail } from "@/data/recipe-review";
 import { availableResolutionActions, loadReviewIssuesForCandidate } from "@/data/review-issue";
-import { canonicalIngredientOptions, type CanonicalIngredientOption } from "@/data/published-ingredients";
+import {
+  canonicalIngredientOptions,
+  type CanonicalIngredientOption,
+} from "@/data/published-ingredients";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { loadAuditEntriesForCandidate } from "@/lib/supabase/review-resolution-audit";
@@ -296,8 +299,8 @@ function ReviewIssueForm({
             className="w-full rounded border border-gray-300 px-2 py-1 font-mono text-sm"
           />
           <p className="mt-1 text-xs text-gray-500">
-            Hele fremgangsmåten skrives på nytt (ett steg per linje). Forberedelser/tilbereding og de
-            strukturerte stegene re-genereres ved neste pipeline-kjøring.
+            Hele fremgangsmåten skrives på nytt (ett steg per linje). Forberedelser/tilbereding og
+            de strukturerte stegene re-genereres ved neste pipeline-kjøring.
           </p>
         </fieldset>
       ) : null}
@@ -362,7 +365,8 @@ function ReviewIssueForm({
             />
           </div>
           <p className="text-xs text-gray-500">
-            Tallet kryssjekkes mot kildeutdraget; avviker de, lagres beviset med en tydelig advarsel.
+            Tallet kryssjekkes mot kildeutdraget; avviker de, lagres beviset med en tydelig
+            advarsel.
           </p>
         </fieldset>
       ) : null}
@@ -400,9 +404,9 @@ function ReviewIssueForm({
             ))}
           </datalist>
           <p className="mt-1 text-xs text-gray-500">
-            Begynn å skrive for å søke i ingrediens-korpuset (Matvaretabellen + utkast), eller lim inn en
-            id direkte. Linjen knyttes til den valgte kanoniske ingrediensen, og kandidaten re-skåres mot
-            dens næring/miljø/pris/velferd.
+            Begynn å skrive for å søke i ingrediens-korpuset (Matvaretabellen + utkast), eller lim
+            inn en id direkte. Linjen knyttes til den valgte kanoniske ingrediensen, og kandidaten
+            re-skåres mot dens næring/miljø/pris/velferd.
           </p>
         </fieldset>
       ) : null}
@@ -417,7 +421,8 @@ function ReviewIssueForm({
             className="w-full rounded border border-gray-300 px-2 py-1 font-mono text-sm"
           />
           <p className="mt-1 text-xs text-gray-500">
-            Underoppskriften legges i oppskrifts-innboksen og tas inn gjennom pipelinen som en egen rett.
+            Underoppskriften legges i oppskrifts-innboksen og tas inn gjennom pipelinen som en egen
+            rett.
           </p>
         </fieldset>
       ) : null}
@@ -436,8 +441,8 @@ function ReviewIssueForm({
             {matchedRecipeId
               ? "Forhåndsfylt med oppskriften linjens navn matcher. Bekreft, eller lim inn en annen oppskrifts-id."
               : "Lim inn id-en til den publiserte underoppskriften."}{" "}
-            Linjen kobles til underoppskriften, og kandidaten re-skåres fra dens underliggende råvarer
-            (massevektet).
+            Linjen kobles til underoppskriften, og kandidaten re-skåres fra dens underliggende
+            råvarer (massevektet).
           </p>
         </fieldset>
       ) : null}
@@ -523,7 +528,9 @@ export default async function AdminRecipeReviewPage({
     issues.length > 0
       ? (await loadReviewResolutions()).filter((resolution) => issueIds.has(resolution.issueId))
       : [];
-  const resolutionByIssue = new Map(resolutions.map((resolution) => [resolution.issueId, resolution]));
+  const resolutionByIssue = new Map(
+    resolutions.map((resolution) => [resolution.issueId, resolution]),
+  );
   const openIssues = pendingReviewIssues(issues, resolutions);
   const decidedIssues = issues.filter((issue) => resolutionByIssue.has(issue.id));
 
@@ -695,8 +702,9 @@ export default async function AdminRecipeReviewPage({
             </>
           ) : null}
           <p className="mt-4 text-xs text-gray-500">
-            Beslutningene lagres i Supabase. Kjør «pnpm pipeline apply-review-issues» for å effektuere
-            dem på oppskriften (rett mengde / fjern linje), så «apply-recipe-reviews» for publisering.
+            Beslutningene lagres i Supabase. Kjør «pnpm pipeline apply-review-issues» for å
+            effektuere dem på oppskriften (rett mengde / fjern linje), så «apply-recipe-reviews» for
+            publisering.
           </p>
         </Section>
       ) : null}
@@ -706,8 +714,9 @@ export default async function AdminRecipeReviewPage({
         <Section title="Beslutningshistorikk">
           <DecisionHistory entries={auditEntries} issueLabels={issueLabels} />
           <p className="mt-3 text-xs text-gray-500">
-            Uforanderlig logg over alle review-beslutninger og angringer for denne kandidaten – nyeste
-            først. «Lagret» = en beslutning ble avgitt/erstattet, «Angret» = en beslutning ble trukket.
+            Uforanderlig logg over alle review-beslutninger og angringer for denne kandidaten –
+            nyeste først. «Lagret» = en beslutning ble avgitt/erstattet, «Angret» = en beslutning
+            ble trukket.
           </p>
         </Section>
       ) : null}
@@ -747,8 +756,8 @@ export default async function AdminRecipeReviewPage({
               placeholder="Begrunnelse for beslutningen …"
             />
             <p className="mt-3 text-xs text-gray-500">
-              Beslutningen lagres i Supabase. «Godkjenn» merker oppskriften for publisering, «Forkast»
-              arkiverer den – pipelinen effektuerer valget ved neste kjøring (ADR 0082).
+              Beslutningen lagres i Supabase. «Godkjenn» merker oppskriften for publisering,
+              «Forkast» arkiverer den – pipelinen effektuerer valget ved neste kjøring (ADR 0082).
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button

@@ -15,7 +15,8 @@ import {
  * attribusjon. Ingen systematisk tømming, ingen fri crawling.
  */
 
-const USER_AGENT = "etisk-mat/0.1 (kildebelagt oppskriftsplattform; price-import; +https://www.etiskmat.no)";
+const USER_AGENT =
+  "etisk-mat/0.1 (kildebelagt oppskriftsplattform; price-import; +https://www.etiskmat.no)";
 
 /** Bygger PxWebApi-spørringen: de kuraterte matvaregruppene, alle fire statistikkvariablene, siste måned. */
 export function buildFoodGroupQuery(): PxQuery {
@@ -68,7 +69,9 @@ export async function fetchKpiFoodGroups(options: FetchKpiOptions = {}): Promise
     body: JSON.stringify(query),
   });
   if (!response.ok) {
-    throw new Error(`SSBs PxWebApi (${endpoint}) svarte ${response.status} ${response.statusText}.`);
+    throw new Error(
+      `SSBs PxWebApi (${endpoint}) svarte ${response.status} ${response.statusText}.`,
+    );
   }
   const json: unknown = await response.json();
   const dataset = JsonStatDataset.parse(json);

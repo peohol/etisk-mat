@@ -56,7 +56,11 @@ describe("valueUnitsForDimension / valueBasesForDimension (UI-valg)", () => {
     expect(valueUnitsForDimension("welfare")).toContain("wq_slaughter");
     expect(valueBasesForDimension("welfare")).toEqual(["absolute"]);
     // Miljø blander per_kg/per_100g (LCA) og absolute (biodiversity_risk).
-    expect(valueBasesForDimension("environment").sort()).toEqual(["absolute", "per_100g", "per_kg"]);
+    expect(valueBasesForDimension("environment").sort()).toEqual([
+      "absolute",
+      "per_100g",
+      "per_kg",
+    ]);
     expect(valueUnitsForDimension("ethics")).toEqual([]);
   });
 
@@ -185,7 +189,12 @@ describe("buildEnteredEvidence", () => {
       value: 2,
       valueUnit: "g_fiber",
       valueBasis: "per_100g",
-      source: { id: "srcm-mvt", sourceType: "database", title: "Matvaretabellen", retrievedAt: NOW },
+      source: {
+        id: "srcm-mvt",
+        sourceType: "database",
+        title: "Matvaretabellen",
+        retrievedAt: NOW,
+      },
       confidence: 0.9,
       retrievedAt: NOW,
     });

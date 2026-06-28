@@ -25,7 +25,11 @@ describe("ShoppingList", () => {
     const list = ShoppingList.parse({
       userId: USER,
       plannedRecipes: [
-        { recipeId: "recipe-rod-linsegryte", missingIngredientIds: ["ing-mvt-gulrot"], addedAt: TS },
+        {
+          recipeId: "recipe-rod-linsegryte",
+          missingIngredientIds: ["ing-mvt-gulrot"],
+          addedAt: TS,
+        },
       ],
       checkedIngredientIds: ["ing-mvt-gulrot"],
       updatedAt: TS,

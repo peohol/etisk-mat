@@ -57,11 +57,18 @@ function normalize(name: string): string {
 
 /** Stabil id-bit fra ingrediens-id-en (kun [a-z0-9_]). */
 function idKey(ingredientId: string): string {
-  return ingredientId.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  return ingredientId
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
 }
 
 /** `SourceMetadata` for Matvaretabellen-utledede masse-faktatall for en ingrediens. */
-function matvaretabellenMassSource(ingredientId: string, foodId: string, retrievedAt: string): unknown {
+function matvaretabellenMassSource(
+  ingredientId: string,
+  foodId: string,
+  retrievedAt: string,
+): unknown {
   return {
     id: `srcm-massfact-${idKey(ingredientId)}`,
     sourceRecordId: MATVARETABELLEN_SOURCE_RECORD_ID,

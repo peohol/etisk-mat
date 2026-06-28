@@ -7,7 +7,9 @@ import { IngredientReviewDecision } from "@etisk-mat/domain";
 import { handleApplyReviews, type ReviewDecisionsPort } from "./applyReviewsCli";
 
 /** Fake beslutnings-port: liste + konsumer, med logg over hva som ble slettet. */
-function fakePort(initial: IngredientReviewDecision[]): ReviewDecisionsPort & { deleted: string[] } {
+function fakePort(
+  initial: IngredientReviewDecision[],
+): ReviewDecisionsPort & { deleted: string[] } {
   let current = [...initial];
   const deleted: string[] = [];
   return {
