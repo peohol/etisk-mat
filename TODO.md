@@ -138,8 +138,13 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
   - [x] **Slice 2 (#331):** admin-innlagte miljø-/velferdsbevis (enter_data, ADR 0113) union-es nå inn i
         `ingredientImpactScores`, så et manuelt fylt hull teller på ingredienssiden – konsistent med
         oppskriftsskåringen (`recipe-data.ts`). Ren kjerne `impactScoresFromEvidence` + tester.
+  - [x] **Slice 3 – admin-innlagt PRIS på ingredienssiden:** `ingredientPriceView` faller nå tilbake til
+        admin-innlagt pris (enter_data, ADR 0113) for ingredienser Kassalapp ikke dekker – samme union-/
+        fallback-mønster som miljø/velferd. Ren kjerne `priceViewFromEvidence` (kr/kg fra per_kg/per_100g,
+        bevarer kilden) + `IngredientPriceView.source` så admin-pris ikke feilattribueres til Kassalapp
+        (ingredienssiden viser kildens eget merke). Tester.
   - [ ] **Gjenstår:** «mangler data → review» (eksplisitt «ikke vurdert» vs. «ikke relevant» allerede
-        skilt for velferd); admin-innlagt PRIS/NÆRING på ingredienssiden (samme union-mønster); og
+        skilt for velferd); admin-innlagt NÆRING på ingredienssiden (samme union-mønster); og
         live-stien (`getLiveIngredientDetail`) henter fortsatt bare `health`-bevis fra Supabase.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
