@@ -17,8 +17,12 @@ export interface ScoreState {
 /** Dimensjonene som vises på oppskriftskort. */
 export const CARD_DIMENSIONS: ScoreDimension[] = ["health", "environment", "price", "ethics"];
 
-/** Dimensjonene som vises i full skårliste på detaljsiden (pris vises som faktatall, ikke skår). */
-export const DETAIL_DIMENSIONS: ScoreDimension[] = ["health", "environment", "ethics", "welfare"];
+/**
+ * Dimensjonene som vises i full skårliste på detaljsiden (pris vises som faktatall, ikke skår).
+ * Etikk står sist fordi den er en samlet vurdering bygd på de øvrige (helse, miljø, dyrevelferd) –
+ * da leses delskårene først og helheten til slutt.
+ */
+export const DETAIL_DIMENSIONS: ScoreDimension[] = ["health", "environment", "welfare", "ethics"];
 
 export function dimLabel(dimension: ScoreDimension): string {
   return SCORE_DIMENSION_LABELS_NB[dimension] ?? dimension;

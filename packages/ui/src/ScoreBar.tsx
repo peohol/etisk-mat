@@ -29,7 +29,7 @@ export function ScoreBar({ score }: { score: Score }) {
         <div className="em-bar__fill" style={{ width: `${widthPct}%` }} />
       </div>
       <span className="em-faint" style={{ gridColumn: "1 / -1", fontSize: 11 }}>
-        Sikkerhet (confidence): {confidencePct}%
+        Sikkerhet: {confidencePct}%
       </span>
     </div>
   );
