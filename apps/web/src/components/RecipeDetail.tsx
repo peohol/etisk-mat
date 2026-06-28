@@ -3,7 +3,7 @@
 import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import type { DisplayUnit, RecipeStep, ScoreDimension } from "@etisk-mat/domain";
+import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
 import { STEP_PHASES, stepKindPhaseTitle } from "@etisk-mat/domain";
 import {
   DEFAULT_REFERENCE_CATEGORY,
@@ -38,6 +38,7 @@ import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib
 import {
   buildLineUnitCycle,
   lineComplementaryAside,
+  lineUnitKey,
   nextLineUnit,
   selectedLineOption,
 } from "@/lib/recipe-line-units";
@@ -222,8 +223,10 @@ export function RecipeDetail({
   guidedSteps?: RecipeStep[];
 }) {
   const [servings, setServings] = useState(recipe.servings);
-  // Per linje (indeks): brukerens valgte visningsenhet i vekslesekvensen. Utelatt ⇒ linjens egen enhet.
-  const [units, setUnits] = useState<Record<number, DisplayUnit>>({});
+  // Per linje (indeks): brukerens valgte visning i vekslesekvensen, som NØKKEL (enhet + ev. delenhet,
+  // f.eks. «stk:fedd») – ikke bare `DisplayUnit` – så en linje med både hel-vare- og delenhet-vekt kan
+  // skille de to strukturelt-`stk`-alternativene (ADR 0123). Utelatt ⇒ linjens egen, oppgitte visning.
+  const [units, setUnits] = useState<Record<number, string>>({});
   const [why, setWhy] = useState<ExplanationSubject | null>(null);
   // Strukturerte, handlingsrettede steg (uten «finn fram»-stegene som dekkes av egne seksjoner).
   const structuredSteps = (guidedSteps ?? []).filter(
@@ -548,14 +551,20 @@ export function RecipeDetail({
                     const options = buildLineUnitCycle(line, scale);
                     const current =
                       selectedLineOption(options, units[index]) ??
-                      ({ unit: line.displayUnit, label: line.displayUnit, quantity: line.displayQuantity * scale, derived: false } as const);
+                      ({
+                        unit: line.displayUnit,
+                        key: lineUnitKey(line.displayUnit, line.countedUnit),
+                        label: line.countedUnit ?? line.displayUnit,
+                        quantity: line.displayQuantity * scale,
+                        derived: false,
+                      } as const);
                     const canCycle = options.length > 1;
                     // Avrundet, tetthets-/standardvekt-utledede mål er anslag ⇒ «~»-prefiks.
                     const qtyText = `${current.derived ? "~" : ""}${fmtQty(current.quantity)}`;
                     // Komplementært mål (Fase 6): vis linjen som BÅDE masse og volum, relativt til enheten
                     // som vises nå – «~X g» for et volum/telt-stykke, «~X ml» for en masse-linje (krever
                     // tetthet). Flipper når brukeren veksler enhet. Se lineComplementaryAside.
-                    const asideMeasure = lineComplementaryAside(options, current.unit);
+                    const asideMeasure = lineComplementaryAside(options, current.key);
                     const aside =
                       asideMeasure != null ? `~${fmtQty(asideMeasure.value)} ${asideMeasure.unit}` : null;
                     return (
@@ -564,7 +573,7 @@ export function RecipeDetail({
                         <button
                           type="button"
                           onClick={() =>
-                            canCycle && setUnits({ ...units, [index]: nextLineUnit(options, current.unit) })
+                            canCycle && setUnits({ ...units, [index]: nextLineUnit(options, current.key) })
                           }
                           className="em-ingline__unit em-mono"
                           style={{
