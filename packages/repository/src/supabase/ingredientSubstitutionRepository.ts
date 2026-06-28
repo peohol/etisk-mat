@@ -123,6 +123,31 @@ export class SupabaseIngredientSubstitutionRepository {
     return validated;
   }
 
+  /**
+   * Legger til ÉN substitusjon for en oppskrift (samtidighetstrygt append – ikke les-endre-skriv, så to
+   * samtidige innlegg ikke overskriver hverandre). Validerer mot Zod, håndhever UUID-policy og at
+   * substitusjonen tilhører oppskriften; linjeposisjonen valideres autoritativt i RPC-en.
+   */
+  async addForRecipe(recipeId: string, substitution: unknown): Promise<IngredientSubstitution> {
+    this.assertIdPolicy(recipeId, "recipeId");
+    const result = validate(IngredientSubstitution, substitution);
+    if (!result.ok) {
+      throw new RepositoryValidationError(this.name, result.issues);
+    }
+    const validated = result.data;
+    if (validated.recipeId !== recipeId) {
+      throw new RepositoryError(
+        `Substitusjon "${validated.id}" har recipeId "${validated.recipeId}", men forventet "${recipeId}".`,
+      );
+    }
+    this.assertIdPolicy(validated.id, "id");
+    if (validated.provenanceRunId !== undefined) {
+      this.assertIdPolicy(validated.provenanceRunId, "provenanceRunId");
+    }
+    await this.store.addSubstitution(recipeId, validated);
+    return validated;
+  }
+
   /** Henter de lagrede substitusjonene for en oppskrift, ordnet etter linjeposisjon. */
   async listByRecipe(recipeId: string): Promise<IngredientSubstitution[]> {
     this.assertIdPolicy(recipeId, "recipeId");

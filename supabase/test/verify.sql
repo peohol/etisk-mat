@@ -33,6 +33,7 @@ declare
     'upsert_recipe_with_ingredients(jsonb, jsonb)',
     'replace_recipe_steps(uuid, jsonb, uuid)',
     'replace_ingredient_substitutions(uuid, jsonb)',
+    'add_ingredient_substitution(uuid, jsonb)',
     'insert_provenance_run(jsonb, jsonb, jsonb, uuid[], uuid[])',
     'upsert_provenance_run(jsonb, jsonb, jsonb, uuid[], uuid[])',
     'insert_attribute_provenance(jsonb, uuid[], uuid[])',

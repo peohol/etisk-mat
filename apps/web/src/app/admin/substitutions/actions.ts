@@ -4,8 +4,18 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { buildIngredientSubstitution, type IngredientSubstitution } from "@etisk-mat/domain";
+import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getIngredientSubstitutionRepository } from "@/lib/supabase/ingredient-substitution";
+import { loadPublishedPipelineData } from "@/data/published-recipes";
+
+// Gyldige alternativ-ingrediens-ider = samme korpus som visningen løser navn fra (Matvaretabellen +
+// pipeline-utkast). En alternativ-id som ikke finnes her ville ellers blitt lagret og rendret som en
+// rå id (Codex P2). Bygges én gang.
+const VALID_INGREDIENT_IDS: ReadonlySet<string> = new Set<string>([
+  ...matvaretabellenImport.ingredients.map((ingredient) => ingredient.id),
+  ...loadPublishedPipelineData().ingredientDrafts.map((ingredient) => ingredient.id),
+]);
 
 /** Felles avslutning: revalidér admin-siden og hopp tilbake med status-flagg. */
 function finish(status: string): never {
@@ -48,6 +58,8 @@ export async function addSubstitution(formData: FormData): Promise<void> {
 
   if (recipeId.length === 0 || !Number.isInteger(position) || position < 0) finish("invalid");
   if (alternatives.length === 0) finish("noalts");
+  // Alternativ-id-ene må finnes i korpuset, ellers lagres en uoppløselig id (Codex P2).
+  if (alternatives.some((alt) => !VALID_INGREDIENT_IDS.has(alt.ingredientId))) finish("unknownalt");
   if (sourceTitle.trim().length === 0) finish("nosource");
   if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1) finish("invalid");
 
@@ -74,8 +86,9 @@ export async function addSubstitution(formData: FormData): Promise<void> {
   if (!substitution) finish("invalid");
 
   try {
-    const existing = await repo.listByRecipe(recipeId);
-    await repo.replaceForRecipe(recipeId, [...existing, substitution]);
+    // Samtidighetstrygt append (Codex P2): én rad settes inn atomisk, ingen les-endre-skriv som kunne
+    // overskrive en parallell innsending.
+    await repo.addForRecipe(recipeId, substitution);
   } catch {
     finish("error");
   }

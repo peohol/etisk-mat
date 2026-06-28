@@ -32,6 +32,10 @@ const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
     text: "Du må oppgi minst ett erstatnings-alternativ.",
   },
+  unknownalt: {
+    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    text: "Minst én alternativ-id finnes ikke i ingrediensregisteret. Velg id-er fra forslagslista.",
+  },
   nosource: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
     text: "Kildetittel er påkrevd (provenance).",
