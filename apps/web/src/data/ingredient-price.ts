@@ -1,8 +1,13 @@
-// Pris per ingrediens (kr/kg) fra det committede Kassalapp-snapshotet, for ingrediens­sidene.
-// Faktatall med «Sist sjekket»-dato og Kassalapp-attribusjon – ingen skår. Selve kr/porsjon-
-// estimatet for oppskrifter bygges av estimateRecipePricePerServing (recipe-data.ts) fra de samme
-// prisbevisene; her eksponerer vi tallene for VISNING på den enkelte ingrediensen.
+// Pris per ingrediens (kr/kg) for ingrediens­sidene. Hovedkilden er det committede Kassalapp-
+// snapshotet; for ingredienser Kassalapp ikke dekker faller vi tilbake til admin-innlagt pris
+// (enter_data, ADR 0113) – samme union-/fallback-mønster som miljø/velferd på ingredienssiden
+// (`ingredient-impact.ts`), så et manuelt fylt prishull faktisk vises. Faktatall med «Sist sjekket»-
+// dato og kildeattribusjon – ingen skår. Selve kr/porsjon-estimatet for oppskrifter bygges av
+// estimateRecipePricePerServing (recipe-data.ts) fra de samme prisbevisene.
+import type { EvidenceItem } from "@etisk-mat/domain";
 import { kassalappPriceSelection } from "@etisk-mat/public-data";
+import type { SourceLike } from "@etisk-mat/ui";
+import { loadPublishedPipelineData } from "@/data/published-recipes";
 
 export interface IngredientPriceView {
   /** Hovedtall: representativ hverdagspris (kr/kg). */
@@ -13,11 +18,16 @@ export interface IngredientPriceView {
   nokPerKgHigh?: number;
   /** Antall sammenlignbare varer båndet bygger på. */
   bandSampleSize?: number;
-  /** Produktet hovedtallet bygger på (Kassalapp), for proveniens. */
+  /** Produktet hovedtallet bygger på (Kassalapp) eller kildetittelen (admin-innlagt), for proveniens. */
   productName: string;
   store?: string;
   /** ISO-tidsstempel for når prisen ble hentet («Sist sjekket»). */
   retrievedAt: string;
+  /**
+   * Kildemerke for proveniens. Utelatt ⇒ Kassalapp (det committede snapshotet, som er standard­kilden
+   * for kilopris). Satt for admin-innlagte priser, så de ikke feilattribueres til Kassalapp.
+   */
+  source?: SourceLike;
 }
 
 const priceByIngredientId = new Map<string, IngredientPriceView>(
@@ -35,7 +45,58 @@ const priceByIngredientId = new Map<string, IngredientPriceView>(
   ]),
 );
 
-/** Pris for én ingrediens, eller null hvis vi ikke har et committet prisbevis for den. */
+/**
+ * Ren kjerne: utled en kr/kg-prisvisning fra admin-innlagte prisbevis (enter_data). Bruker det første
+ * ingrediens-prisbeviset i NOK (per_kg eller per_100g, samme vokabular som `findPricePerGram` i
+ * scoringen) og bevarer kilden for korrekt attribusjon. Returnerer `null` når ingen brukbar prisrad
+ * finnes. Ingen database/nettverk.
+ */
+export function priceViewFromEvidence(evidence: readonly EvidenceItem[]): IngredientPriceView | null {
+  for (const ev of evidence) {
+    if (ev.subjectType !== "ingredient") continue;
+    if (ev.dimension !== "price") continue;
+    if (ev.valueUnit !== "nok") continue;
+    if (ev.value === undefined) continue;
+    const value = Math.max(0, ev.value);
+    let nokPerKg: number | undefined;
+    if (ev.valueBasis === "per_kg") nokPerKg = value;
+    else if (ev.valueBasis === "per_100g") nokPerKg = value * 10;
+    if (nokPerKg === undefined) continue;
+    return {
+      nokPerKg,
+      productName: ev.source.title,
+      retrievedAt: ev.source.retrievedAt,
+      // Admin-innlagt kilde har bare `source.id`/`title` (ennå ingen kilderegister-rad), jf. impact-
+      // stien – bevar den for attribusjon i stedet for å vise Kassalapp-merket.
+      source: { id: ev.source.id, title: ev.source.title, approvalStatus: "approved" },
+    };
+  }
+  return null;
+}
+
+/**
+ * Admin-innlagte prisbevis (enter_data, ADR 0113) per ingrediens-id, fra det bundlede pipeline-
+ * datasettet. Bygges én gang ved modul-last (samme mønster som `ingredient-impact.ts`).
+ */
+const adminPriceEvidenceByIngredientId = (() => {
+  const map = new Map<string, EvidenceItem[]>();
+  for (const ev of loadPublishedPipelineData().adminEvidence) {
+    if (ev.subjectType !== "ingredient" || ev.subjectId === undefined) continue;
+    if (ev.dimension !== "price") continue;
+    const list = map.get(ev.subjectId) ?? [];
+    list.push(ev);
+    map.set(ev.subjectId, list);
+  }
+  return map;
+})();
+
+/**
+ * Pris for én ingrediens. Foretrekker det committede Kassalapp-snapshotet (rikere: bånd, produkt,
+ * butikk); faller tilbake til admin-innlagt pris (enter_data) for ingredienser Kassalapp ikke dekker.
+ * Returnerer `null` når vi verken har Kassalapp- eller admin-pris for ingrediensen.
+ */
 export function ingredientPriceView(ingredientId: string): IngredientPriceView | null {
-  return priceByIngredientId.get(ingredientId) ?? null;
+  const snapshot = priceByIngredientId.get(ingredientId);
+  if (snapshot) return snapshot;
+  return priceViewFromEvidence(adminPriceEvidenceByIngredientId.get(ingredientId) ?? []);
 }

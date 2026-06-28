@@ -508,7 +508,8 @@ export default async function IngredientDetailPage({
                 Sist sjekket {fmtDate(price.retrievedAt)} · varierer med butikk og sesong
               </p>
               <div style={{ marginTop: 8 }}>
-                <SourceTag source={KASSALAPP_TAG} />
+                {/* Admin-innlagt pris bærer egen kilde; Kassalapp-snapshotet bruker standardmerket. */}
+                <SourceTag source={price.source ?? KASSALAPP_TAG} />
               </div>
             </Section>
           ) : null}
