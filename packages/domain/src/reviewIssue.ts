@@ -235,34 +235,49 @@ export const ReviewResolution = z
     createdAt: IsoDateTime,
     updatedAt: IsoDateTime,
   })
-  .superRefine((resolution, ctx) => {
-    const needsFreeText: ReviewResolutionAction[] = [
-      "enter_data",
-      "borrow_data",
-      "incorporate_subrecipe",
-    ];
-    const needsStructured: ReviewResolutionAction[] = [
-      "choose_match",
-      "set_quantity",
-      "edit_steps",
-      "link_subrecipe",
-    ];
-    if (needsFreeText.includes(resolution.action) && resolution.freeText === undefined) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["freeText"],
-        message: `handlingen '${resolution.action}' krever freeText.`,
-      });
-    }
-    if (needsStructured.includes(resolution.action) && resolution.structuredPayload === undefined) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["structuredPayload"],
-        message: `handlingen '${resolution.action}' krever structuredPayload.`,
-      });
-    }
-  });
+  .superRefine((resolution, ctx) => refineResolutionPayload(resolution, ctx));
 export type ReviewResolution = z.infer<typeof ReviewResolution>;
+
+/**
+ * Felles håndheving av handlings-spesifikke payload-krav: data-/innflettings-handlinger krever
+ * `freeText`, strukturerte valg krever `structuredPayload`. Brukes av både `ReviewResolution` og
+ * `ReviewResolutionAuditEntry` (ADR 0122), slik at en audit-snapshot ikke kan lagres som gyldig uten
+ * det den faktisk effektuerte – ellers ville loggen ikke fanget hva som ble anvendt/angret.
+ */
+function refineResolutionPayload(
+  value: {
+    action: ReviewResolutionAction;
+    freeText?: string;
+    structuredPayload?: Record<string, unknown>;
+  },
+  ctx: z.RefinementCtx,
+): void {
+  const needsFreeText: ReviewResolutionAction[] = [
+    "enter_data",
+    "borrow_data",
+    "incorporate_subrecipe",
+  ];
+  const needsStructured: ReviewResolutionAction[] = [
+    "choose_match",
+    "set_quantity",
+    "edit_steps",
+    "link_subrecipe",
+  ];
+  if (needsFreeText.includes(value.action) && value.freeText === undefined) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["freeText"],
+      message: `handlingen '${value.action}' krever freeText.`,
+    });
+  }
+  if (needsStructured.includes(value.action) && value.structuredPayload === undefined) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["structuredPayload"],
+      message: `handlingen '${value.action}' krever structuredPayload.`,
+    });
+  }
+}
 
 /**
  * Hvilke resolusjons-handlinger admin faktisk kan VELGE for et issue av en gitt type – avgrenset til
@@ -309,6 +324,102 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
     default:
       return ["dismiss", "requeue"];
   }
+}
+
+// ── ReviewResolutionAuditEntry: uforanderlig hendelses-spor for review-beslutninger (ADR 0122) ──
+
+/** `applied` = resolusjon avgitt/erstattet; `undone` = resolusjon angret. */
+export const ReviewAuditEvent = z.enum(["applied", "undone"]);
+export type ReviewAuditEvent = z.infer<typeof ReviewAuditEvent>;
+
+/**
+ * En uforanderlig audit-hendelse for en review-resolusjon (ADR 0122). `review_resolutions` holder
+ * gjeldende beslutning (én rad per issue); denne loggen er det fullstendige hendelses-sporet ved siden
+ * av, slik at angre ikke lenger sletter sporløst og overskriving ikke mister historikk.
+ *
+ * Raden bærer et SNAPSHOT av resolusjonen hendelsen gjelder (`action` + valgfri input), slik at loggen
+ * er lesbar uten å slå opp den (kanskje slettede) `review_resolutions`-raden.
+ */
+export const ReviewResolutionAuditEntry = z.object({
+  /** Audit-radens egen id (UUID i produksjon). */
+  id: Id,
+  /** ReviewIssue-id-en beslutningen gjaldt (tekst-referanse til fil-issuet, ikke FK). */
+  issueId: Id,
+  /** Eier-kandidaten, for å filtrere historikk per oppskrift. */
+  candidateId: Id.optional(),
+  event: ReviewAuditEvent,
+  /** Snapshot: handlingen resolusjonen hadde. */
+  action: ReviewResolutionAction,
+  /** Snapshot: admins fritekst-input, hvis noen. */
+  freeText: z.string().min(1).optional(),
+  /** Snapshot: strukturert valg, hvis noe. */
+  structuredPayload: z.record(z.unknown()).optional(),
+  /** Snapshot: hvem som tok avgjørelsen (best-effort; admin er ofte uautentisert). */
+  reviewedBy: z.string().min(1).optional(),
+  /** Snapshot: admins notat, hvis noe. */
+  notes: z.string().min(1).optional(),
+  /** Når hendelsen ble registrert. */
+  recordedAt: IsoDateTime,
+}).superRefine((entry, ctx) => refineResolutionPayload(entry, ctx));
+export type ReviewResolutionAuditEntry = z.infer<typeof ReviewResolutionAuditEntry>;
+
+/** Resolusjons-snapshotet en audit-hendelse bygges fra (delmengde av `ReviewResolution`-feltene). */
+export interface ReviewResolutionSnapshot {
+  issueId: string;
+  action: ReviewResolutionAction;
+  candidateId?: string;
+  freeText?: string;
+  structuredPayload?: Record<string, unknown>;
+  reviewedBy?: string;
+  notes?: string;
+}
+
+/**
+ * Bygger en validert `ReviewResolutionAuditEntry` fra en resolusjons-snapshot og en hendelse. Tomme/
+ * blanke fritekstfelt utelates (samme mønster som `buildReviewResolution`). Kaster `ZodError` ved
+ * ugyldig input. Ren funksjon.
+ */
+export function buildReviewAuditEntry(
+  snapshot: ReviewResolutionSnapshot,
+  event: ReviewAuditEvent,
+  opts: { id: string; now: string },
+): ReviewResolutionAuditEntry {
+  const candidateId = snapshot.candidateId?.trim() || undefined;
+  const freeText = snapshot.freeText?.trim() || undefined;
+  const reviewedBy = snapshot.reviewedBy?.trim() || undefined;
+  const notes = snapshot.notes?.trim() || undefined;
+  return ReviewResolutionAuditEntry.parse({
+    id: opts.id,
+    issueId: snapshot.issueId,
+    ...(candidateId ? { candidateId } : {}),
+    event,
+    action: snapshot.action,
+    ...(freeText ? { freeText } : {}),
+    ...(snapshot.structuredPayload ? { structuredPayload: snapshot.structuredPayload } : {}),
+    ...(reviewedBy ? { reviewedBy } : {}),
+    ...(notes ? { notes } : {}),
+    recordedAt: opts.now,
+  });
+}
+
+/**
+ * Audit-hendelsene for ett issue, NYESTE først. Ren funksjon (sorterer en kopi).
+ *
+ * Sorterer på PARSET tidspunkt (instant), ikke leksikografisk: `IsoDateTime` tillater offset, så
+ * to strenger med ulik offset kan ellers sorteres feil (f.eks. `...+02:00` ville sortert «nyere» enn
+ * et tidligere UTC-tidspunkt). Lik instant faller tilbake til streng-sammenligning for stabilitet.
+ */
+export function auditEntriesForIssue(
+  entries: readonly ReviewResolutionAuditEntry[],
+  issueId: string,
+): ReviewResolutionAuditEntry[] {
+  return entries
+    .filter((entry) => entry.issueId === issueId)
+    .slice()
+    .sort((a, b) => {
+      const delta = Date.parse(b.recordedAt) - Date.parse(a.recordedAt);
+      return delta !== 0 ? delta : b.recordedAt.localeCompare(a.recordedAt);
+    });
 }
 
 /**
