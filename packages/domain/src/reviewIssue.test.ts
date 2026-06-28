@@ -138,6 +138,17 @@ describe("ReviewResolution", () => {
     ).toBe(true);
   });
 
+  it("krever structuredPayload ved link_subrecipe (ADR 0121)", () => {
+    expect(ReviewResolution.safeParse({ ...base, action: "link_subrecipe" }).success).toBe(false);
+    expect(
+      ReviewResolution.safeParse({
+        ...base,
+        action: "link_subrecipe",
+        structuredPayload: { subRecipeId: "recipe-pesto" },
+      }).success,
+    ).toBe(true);
+  });
+
   it("godtar dismiss/remove/requeue uten ekstra input", () => {
     expect(ReviewResolution.safeParse({ ...base, action: "dismiss" }).success).toBe(true);
     expect(ReviewResolution.safeParse({ ...base, action: "remove" }).success).toBe(true);
@@ -228,8 +239,9 @@ describe("resolutionActionsForIssueKind", () => {
     expect(resolutionActionsForIssueKind("borrowed_nutrition")).toEqual(["borrow_data", "dismiss", "requeue"]);
   });
 
-  it("tilbyr flett-inn-underoppskrift (primær) for sammensatt ingrediens", () => {
+  it("tilbyr lenk-underoppskrift (primær) + flett-inn for sammensatt ingrediens (ADR 0121)", () => {
     expect(resolutionActionsForIssueKind("composite_ingredient")).toEqual([
+      "link_subrecipe",
       "incorporate_subrecipe",
       "dismiss",
       "requeue",
@@ -259,6 +271,7 @@ describe("resolutionActionsForIssueKind", () => {
       "enter_data",
       "borrow_data",
       "incorporate_subrecipe",
+      "link_subrecipe",
       "dismiss",
       "requeue",
     ]);

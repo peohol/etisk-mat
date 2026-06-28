@@ -108,6 +108,25 @@ describe("availableResolutionActions", () => {
     // etterlatt stale skårer (Codex P2). Den filtreres bort sammen med requeue.
     expect(availableResolutionActions("uncertain_ingredient_match", false)).toEqual(["dismiss"]);
   });
+
+  it("tilbyr link_subrecipe + incorporate for sammensatt ingrediens når kandidaten kan re-inntas", () => {
+    expect(availableResolutionActions("composite_ingredient", true)).toEqual([
+      "link_subrecipe",
+      "incorporate_subrecipe",
+      "dismiss",
+      "requeue",
+    ]);
+  });
+
+  it("utelater link_subrecipe (krever re-skåring) når kandidaten ikke kan re-inntas (ADR 0121)", () => {
+    // link_subrecipe setter subRecipeId og alltid requeue=true; uten re-inntak ville den etterlatt
+    // stale skårer (Codex P2). Filtreres bort sammen med requeue – incorporate_subrecipe (legger bare i
+    // innboksen, ingen requeue) består.
+    expect(availableResolutionActions("composite_ingredient", false)).toEqual([
+      "incorporate_subrecipe",
+      "dismiss",
+    ]);
+  });
 });
 
 describe("openIssueCountByCandidate", () => {

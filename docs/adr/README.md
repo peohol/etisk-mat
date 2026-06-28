@@ -39,6 +39,7 @@ Korte notater om viktige beslutninger: kontekst, beslutning og konsekvenser.
 - [0107 – AGRIBALYSE som sekundærkilde-fallback for miljøskår](0107-agribalyse-miljo-sekundaerkilde-fallback.md)
 - [0109 – Kalibrerings-provenans for helseskåren (terskel → kilde)](0109-health-calibration-provenance.md)
 - [0120 – Underoppskrift-aggregering (flat ut underoppskriften til foreldrerettens skår)](0120-subrecipe-aggregation.md)
+- [0121 – `link_subrecipe`: admin-bekreftet lenking av sammensatt linje til publisert underoppskrift](0121-subrecipe-link-action.md)
 
 Ny ADR: kopier formatet over, nummerér fortløpende, og sett status (Foreslått / Akseptert /
 Erstattet).

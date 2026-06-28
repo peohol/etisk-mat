@@ -99,6 +99,7 @@ const RESOLUTION_ACTION_LABEL: Record<string, string> = {
   enter_data: "Data lagt inn",
   borrow_data: "Data lånt",
   incorporate_subrecipe: "Underoppskrift flettet",
+  link_subrecipe: "Underoppskrift koblet",
   edit_steps: "Steg rettet",
 };
 
@@ -112,6 +113,7 @@ const RESOLUTION_ACTION_OPTION_LABEL: Record<ReviewResolutionAction, string> = {
   enter_data: "Legg inn data",
   borrow_data: "Lån data",
   incorporate_subrecipe: "Flett inn underoppskrift",
+  link_subrecipe: "Koble til underoppskrift",
   edit_steps: "Rett steg",
 };
 
@@ -146,6 +148,10 @@ function ReviewIssueForm({
   const allowsBorrowData = actions.includes("borrow_data");
   const allowsChooseMatch = actions.includes("choose_match");
   const allowsIncorporateSubrecipe = actions.includes("incorporate_subrecipe");
+  const allowsLinkSubrecipe = actions.includes("link_subrecipe");
+  // Forhåndsfylt underoppskrift-id fra detektorens tittelmatch (ADR 0121), om noen.
+  const matchedRecipeId =
+    typeof issue.context?.["matchedRecipeId"] === "string" ? issue.context["matchedRecipeId"] : "";
   // Hvilken dimensjon hullet gjelder (avgjør hvilke enheter/grunnlag admin kan velge).
   const enterDataDimension = DIMENSION_BY_MISSING_KIND[issue.kind];
   return (
@@ -346,6 +352,26 @@ function ReviewIssueForm({
           />
           <p className="mt-1 text-xs text-gray-500">
             Underoppskriften legges i oppskrifts-innboksen og tas inn gjennom pipelinen som en egen rett.
+          </p>
+        </fieldset>
+      ) : null}
+
+      {allowsLinkSubrecipe ? (
+        <fieldset className="mt-3 rounded border border-gray-200 p-3">
+          <legend className="px-1 text-xs text-gray-500">Kun for «Koble til underoppskrift»</legend>
+          <input
+            type="text"
+            name="subRecipeId"
+            defaultValue={matchedRecipeId}
+            placeholder="Oppskrifts-id for underoppskriften (f.eks. «recipe-pesto»)"
+            className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            {matchedRecipeId
+              ? "Forhåndsfylt med oppskriften linjens navn matcher. Bekreft, eller lim inn en annen oppskrifts-id."
+              : "Lim inn id-en til den publiserte underoppskriften."}{" "}
+            Linjen kobles til underoppskriften, og kandidaten re-skåres fra dens underliggende råvarer
+            (massevektet).
           </p>
         </fieldset>
       ) : null}

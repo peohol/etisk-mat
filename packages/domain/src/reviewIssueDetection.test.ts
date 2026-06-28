@@ -405,6 +405,23 @@ describe("detectCompositeIngredientReviewIssues", () => {
     expect(issues[0]?.id).toBe("issue-cand-1-composite_ingredient-line0");
   });
 
+  it("tar med matchedRecipeId i kontekst når den er kjent (forhåndsfyller link_subrecipe, ADR 0121)", () => {
+    const issues = detectCompositeIngredientReviewIssues(
+      "cand-1",
+      [
+        {
+          ingredientId: "ing-pesto",
+          linePosition: 0,
+          ingredientName: "Pesto",
+          matchedRecipeTitle: "Pesto",
+          matchedRecipeId: "recipe-pesto",
+        },
+      ],
+      TS,
+    );
+    expect(issues[0]?.context?.matchedRecipeId).toBe("recipe-pesto");
+  });
+
   it("gir ingen issues når ingen linje matcher en kjent oppskrift", () => {
     expect(
       detectCompositeIngredientReviewIssues(
