@@ -10,6 +10,7 @@ import { canonicalizeRecipeIngredientsWorkflow } from "./canonicalizeRecipeIngre
 import { skepticReviewWorkflow } from "./skepticReview";
 import { generateExplanationWorkflow } from "./generateExplanation";
 import { generateGuidedStepsWorkflow } from "./generateGuidedSteps";
+import { suggestSubstitutionsWorkflow } from "./suggestSubstitutions";
 import { monitorReviewWorkflow } from "./monitorReview";
 import { scoreRecipeWorkflow } from "./scoreRecipe";
 
@@ -58,6 +59,12 @@ export type { GenerateExplanationInput, GenerateExplanationOptions } from "./gen
 export { generateGuidedSteps } from "./generateGuidedSteps";
 export type { GenerateGuidedStepsInput, GenerateGuidedStepsOptions } from "./generateGuidedSteps";
 
+export { suggestSubstitutions } from "./suggestSubstitutions";
+export type {
+  SuggestSubstitutionsInput,
+  SuggestSubstitutionsOptions,
+} from "./suggestSubstitutions";
+
 export { runMonitorReview } from "./monitorReview";
 export type { MonitorReviewInput, MonitorReviewOptions } from "./monitorReview";
 
@@ -73,6 +80,7 @@ export const workflows: PlannedWorkflow[] = [
   skepticReviewWorkflow,
   generateExplanationWorkflow,
   generateGuidedStepsWorkflow,
+  suggestSubstitutionsWorkflow,
   monitorReviewWorkflow,
   scoreRecipeWorkflow,
 ];

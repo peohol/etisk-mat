@@ -82,7 +82,17 @@ mengdejustering og kontekst.
    + Vitest-test + eksport. Additivt og isolert – ingen DB/UI/pipeline.
 2. Senere: scoring-/cook-mode-integrasjon (vis alternativene i ingredienslista og matlagingsmodus).
 3. Senere: DB-migrasjon (`ingredient_substitutions`) + repository.
-4. Senere: KI-agent-prompt + review-flyt for agent-genererte forslag.
+4. **KI-agent-FORSLAG (frakoblet slice):** versjonert prompt `substitution-suggestion@0.1.0`
+   (`packages/prompts`) + domeneskjema `SubstitutionSuggestionResult` (konvolutt, agent-vurdering,
+   aldri `published` direkte) med `substitutionSuggestionSchemaFor(lineIngredientIds)` bundet til
+   oppskriftens linjer (avviser forslag på ugyldig posisjon og «erstatt X med X») + ny run-type
+   `substitution_suggestion` (migrasjon på `provenance_runs.run_type`-CHECK) + frakoblet workflow
+   `suggestSubstitutions(input, client)` i `apps/worker` på samme mønster som de øvrige agentene
+   (bygg prompt → `runAgent` → valider → `ProvenanceRun`). Ingen nettverk/persistens; tar en injisert
+   `ModelClient` (stub i test). Holder LLM til tekst-tolkning – ingen deterministiske faktatall
+   (prinsipp 9). Output går gjennom review før det ev. blir en publisert `IngredientSubstitution`.
+5. Senere: review-/persistensflyt som gjør et godkjent agent-forslag om til en kildebelagt,
+   publisert `IngredientSubstitution` (wiring inn i orkestrator/pipeline + admin-review).
 
 ## Alternativer vurdert
 
