@@ -394,17 +394,16 @@ export default async function IngredientDetailPage({
 
           {healthScore ? <HealthScoreSection score={healthScore} /> : null}
 
-          {/* Miljø er alltid relevant: vis skår der vi har bevis, ellers ærlig «Ikke vurdert». */}
-          {corpus ? (
-            <DimensionScoreSection
-              title="Miljøskår (beregnet)"
-              dimension="environment"
-              score={environmentScore}
-              sources={environmentSources}
-              footerText="Klimagass, arealbruk og biodiversitet fra livsløpsdata"
-              missingText="Vi mangler gode nok miljødata for denne ingrediensen ennå. Vi jobber med saken."
-            />
-          ) : null}
+          {/* Miljø er alltid relevant (korpus-uavhengig, Fase 5): vis skår der vi har bevis – også for
+              en live-ingrediens utenfor korpuset – ellers ærlig «Ikke vurdert». */}
+          <DimensionScoreSection
+            title="Miljøskår (beregnet)"
+            dimension="environment"
+            score={environmentScore}
+            sources={environmentSources}
+            footerText="Klimagass, arealbruk og biodiversitet fra livsløpsdata"
+            missingText="Vi mangler gode nok miljødata for denne ingrediensen ennå. Vi jobber med saken."
+          />
 
           {/* Velferd kun for animalske ingredienser (relevant); plante → ingen boks. */}
           {welfareApplicable ? (
