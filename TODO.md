@@ -128,8 +128,16 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         provenans-arven (ADR 0122) er nå komplett ende-til-ende: angre er ikke lenger sporløst.**
   - [ ] **Senere (egen arv):** egen handlingsflate for `needs_review`-oppskrifter (ADR 0072-gjenstår,
         overstyr/forkast/rediger ferdige oppskrifter), og forhåndsvisning av effekt før lagring.
-- [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
+- [~] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.
+  - [x] **Slice 1 (#330):** miljø/dyrevelferd vises nå korpus-uavhengig. Ny ren `ingredientImpactScores`
+        (`@/data/ingredient-impact`) henter miljø-/velferdsskår fra `@etisk-mat/impact`-datasettene nøklet
+        på ingrediens-id; `publishedIngredientNutrition` delegerer (ingen endring for korpus-stien), og
+        ingrediens-detaljsiden bruker den for den oppslåtte ingrediensen – så en live-ingrediens (f.eks.
+        egg) som ikke er i det publiserte korpuset nå viser miljø/velferd. Tester.
+  - [ ] **Gjenstår:** «mangler data → review» (eksplisitt «ikke vurdert» vs. «ikke relevant» allerede
+        skilt for velferd); pris/næring for live-ingredienser uten korpus-rad (live-stien henter i dag
+        bare `health`-bevis – utvid ev. til alle dimensjoner fra Supabase).
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

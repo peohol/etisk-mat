@@ -5,39 +5,10 @@
 
 import type { EvidenceItem, Ingredient, Score } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import {
-  pipelineEnvironmentEvidenceByIngredientId,
-  pipelineWelfareEvidenceByIngredientId,
-} from "@etisk-mat/impact";
-import { environmentScoreV1, ingredientHealthScore, welfareScoreV1 } from "@etisk-mat/scoring";
+import { ingredientHealthScore } from "@etisk-mat/scoring";
 import type { SourceLike } from "@etisk-mat/ui";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
-
-/** Kildemerker for de kildebelagte miljø-/velferdsdatasettene (provenance, CLAUDE.md). */
-const IMPACT_SOURCE_TAGS: Record<string, SourceLike> = {
-  "src-poore-nemecek-2018": { id: "src-poore-nemecek-2018", title: "Poore & Nemecek (2018)", approvalStatus: "approved" },
-  "src-agribalyse": { id: "src-agribalyse", title: "AGRIBALYSE", approvalStatus: "approved" },
-  "src-deduce-deforestation": { id: "src-deduce-deforestation", title: "DeDuCE", approvalStatus: "approved" },
-  "src-animalia-kjottets-tilstand": { id: "src-animalia-kjottets-tilstand", title: "Animalia – Kjøttets tilstand", approvalStatus: "approved" },
-};
-
-/** Distinkte kildemerker for bevisene en skår FAKTISK brukte (etter `explanation.evidenceIds`). */
-function distinctSourceTags(
-  evidence: readonly EvidenceItem[],
-  usedEvidenceIds: readonly string[],
-): SourceLike[] {
-  const used = new Set(usedEvidenceIds);
-  const seen = new Set<string>();
-  const tags: SourceLike[] = [];
-  for (const item of evidence) {
-    if (!used.has(item.id)) continue;
-    const id = item.source.sourceRecordId;
-    if (id === undefined || seen.has(id)) continue;
-    seen.add(id);
-    tags.push(IMPACT_SOURCE_TAGS[id] ?? { id, title: id, approvalStatus: "approved" });
-  }
-  return tags;
-}
+import { ingredientImpactScores } from "@/data/ingredient-impact";
 
 /** `health`-bevis (per 100 g) per ingrediens-id fra korpuset, for næringstabell + helseskår. */
 const healthEvidenceByIngredientId = new Map<string, EvidenceItem[]>();
@@ -140,37 +111,12 @@ export function publishedIngredientNutrition(ingredient: Ingredient): PublishedI
     healthScore = computed.explanation.evidenceIds.length > 0 ? computed : null;
   }
 
-  // Miljø: kildebelagte bevis (klima/areal/biodiversitet m.m.) → environment@1. Samme «kun når bevis
-  // faktisk ble brukt»-regel som helse, så vi aldri viser en misvisende gulv-skår.
-  let environmentScore: Score | null = null;
-  let environmentSources: SourceLike[] = [];
-  const environmentEvidence = pipelineEnvironmentEvidenceByIngredientId.get(ingredient.id) ?? [];
-  if (environmentEvidence.length > 0) {
-    const computed = environmentScoreV1({ ingredient, evidence: [...environmentEvidence] });
-    if (computed.explanation.evidenceIds.length > 0) {
-      environmentScore = computed;
-      environmentSources = distinctSourceTags(environmentEvidence, computed.explanation.evidenceIds);
-    }
-  }
-
-  // Velferd: bare relevant for animalske ingredienser (welfareScoreV1 returnerer applicable=false ellers),
-  // og bare når det faktisk finnes velferdsbevis.
-  let welfareScore: Score | null = null;
-  let welfareSources: SourceLike[] = [];
-  const welfareEvidence = pipelineWelfareEvidenceByIngredientId.get(ingredient.id) ?? [];
-  const welfareResult = welfareScoreV1({ ingredient, evidence: [...welfareEvidence] });
-  if (welfareResult.applicable && welfareResult.score.explanation.evidenceIds.length > 0) {
-    welfareScore = welfareResult.score;
-    welfareSources = distinctSourceTags(welfareEvidence, welfareResult.score.explanation.evidenceIds);
-  }
+  // Miljø/velferd: delt, korpus-uavhengig beregning fra `@etisk-mat/impact` (Fase 5).
+  const impact = ingredientImpactScores(ingredient);
 
   return {
     evidence,
     healthScore,
-    environmentScore,
-    environmentSources,
-    welfareScore,
-    welfareSources,
-    welfareApplicable: welfareResult.applicable,
+    ...impact,
   };
 }

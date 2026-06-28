@@ -17,6 +17,7 @@ import { formatNok, priceEstimateLabel } from "@/lib/format-price";
 import { roundToSignificantDigits } from "@/lib/format-quantity";
 import { publishedIngredientBySlug } from "@/data/published-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
+import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { massFactProvenanceFor } from "@/data/ingredient-mass-provenance";
 import { getLiveIngredientDetail } from "@/data/live-ingredients";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
@@ -302,13 +303,16 @@ export default async function IngredientDetailPage({
   // Vises «% av anbefalt daglig inntak» i det hele tatt? (Styrer undertittel + Helsedir-kilden.)
   const showsNutritionPercent = hasReferencePercent(evidence);
   const healthScore = corpus ? corpus.healthScore : live.status === "ok" ? live.detail.healthScore : null;
-  // Miljø/velferd finnes kun for katalog-ingredienser (kildebelagte datasett, ADR 0102/Fase D).
-  const environmentScore = corpus ? corpus.environmentScore : null;
-  const environmentSources = corpus ? corpus.environmentSources : [];
-  const welfareScore = corpus ? corpus.welfareScore : null;
-  const welfareSources = corpus ? corpus.welfareSources : [];
+  // Miljø/velferd: korpus-uavhengig (Fase 5). Bevisene ligger i `@etisk-mat/impact` nøklet på
+  // ingrediens-id, så også en live-ingrediens (ikke med i det publiserte korpuset) får miljø/velferd
+  // når id-en finnes i datasettene – f.eks. egg som vises i en oppskrift, men ikke var i korpuset.
+  const impact = ingredientImpactScores(ingredient);
+  const environmentScore = impact.environmentScore;
+  const environmentSources = impact.environmentSources;
+  const welfareScore = impact.welfareScore;
+  const welfareSources = impact.welfareSources;
   // Velferd vises bare når den er RELEVANT (animalsk); plante-ingredienser får ingen velferds-boks.
-  const welfareApplicable = corpus ? corpus.welfareApplicable : false;
+  const welfareApplicable = impact.welfareApplicable;
   const conversions = conversionsFor(ingredient);
   // Kildestatus for masse-faktatall (tetthet/standardvekt) til «Volum og vekt»-kortet.
   const massFactProvenance = massFactProvenanceFor(ingredient);
