@@ -135,6 +135,9 @@ describe("Mapping til Ingredient", () => {
     expect(byId.get("ing-mvt-lok")?.gramPerPiece).toBe(160);
     expect(byId.get("ing-mvt-gulrot")?.gramPerPiece).toBe(80);
     expect(byId.get("ing-mvt-hvitlok")?.gramPerPiece).toBe(45);
+    // ADR 0123: kildebelagt delenhets-standardvekt for hvitløk – «1 fedd = 3 g» fra porsjonsdataen
+    // (samtidig som hel-vare-vekten på 45 g fortsatt utledes for hele løk).
+    expect(byId.get("ing-mvt-hvitlok")?.gramPerCountedUnit).toEqual({ fedd: 3 });
     // Codex P2: skje-/glass-porsjoner (portionName ≠ "stk") blir ALDRI gram-per-stykk.
     // Salt (teskje), pepper (teskje), smør (pr brødskive/beger), melk (glass) → ingen gramPerPiece.
     expect(byId.get("ing-mvt-salt")?.gramPerPiece).toBeUndefined();
@@ -202,9 +205,53 @@ describe("resolvePortionMassFacts: standardvekt fra størrelsesvarianter (ADR 00
   });
 });
 
-// Næringsbevis vs. masse-bevis (ADR 0060): masse-faktatall (tetthet/gram-per-stykk) er en egen
-// bevistype uten dimension/value, blandet inn i de samme importarrayene.
-const isMassEvidence = (id: string): boolean => /-density$|-grampiece$/.test(id);
+// Delenhets-standardvekter (ADR 0123): de samme porsjonene resolvePortionMassFacts filtrerte BORT for
+// gramPerPiece skal nå utledes som `gramPerCountedUnit`, nøklet per delenhet.
+describe("resolvePortionMassFacts: delenhets-standardvekter (ADR 0123)", () => {
+  const subUnits = (
+    portions: Parameters<typeof resolvePortionMassFacts>[0],
+  ): Record<string, number> =>
+    Object.fromEntries(
+      resolvePortionMassFacts(portions)
+        .filter((f) => f.field === "gramPerCountedUnit")
+        .map((f) => [f.countedUnit, f.value]),
+    );
+
+  it("utleder «1 fedd = 3 g» ved siden av hel-vare-vekten (hvitløk-mønster)", () => {
+    const facts = resolvePortionMassFacts([
+      { portionName: "fedd", portionUnit: "stk", quantity: 3, unit: "g" },
+      { portionName: "stk", portionUnit: "stk", quantity: 45, unit: "g" },
+    ]);
+    expect(facts.find((f) => f.field === "gramPerPiece")?.value).toBe(45);
+    const fedd = facts.find((f) => f.field === "gramPerCountedUnit" && f.countedUnit === "fedd");
+    expect(fedd?.value).toBe(3);
+    expect(fedd?.attributeUnit).toBe("g");
+  });
+
+  it("nøkler flere delenheter hver for seg (skive + båt)", () => {
+    expect(
+      subUnits([
+        { portionName: "stk", portionUnit: "stk", quantity: 65, unit: "g" },
+        { portionName: "skive", portionUnit: "stk", quantity: 10, unit: "g" },
+        { portionName: "båt", portionUnit: "stk", quantity: 12, unit: "g" },
+      ]),
+    ).toEqual({ skive: 10, "båt": 12 });
+  });
+
+  it("ikke-delenheter (spiseskje/glass/boks) gir INGEN delenhets-vekt", () => {
+    expect(
+      subUnits([
+        { portionName: "spiseskje", portionUnit: "stk", quantity: 15, unit: "g" },
+        { portionName: "glass", portionUnit: "stk", quantity: 200, unit: "g" },
+        { portionName: "boks", portionUnit: "stk", quantity: 400, unit: "g" },
+      ]),
+    ).toEqual({});
+  });
+});
+
+// Næringsbevis vs. masse-bevis (ADR 0060/0123): masse-faktatall (tetthet/gram-per-stykk/gram-per-
+// delenhet) er en egen bevistype uten dimension/value, blandet inn i de samme importarrayene.
+const isMassEvidence = (id: string): boolean => /-density$|-grampiece$|-countedunit-/.test(id);
 
 describe("Mapping til EvidenceItem", () => {
   const rowHashes = new Set(matvaretabellenTestSnapshot.rows.map((r) => r.snapshotHash));
@@ -301,7 +348,10 @@ describe("AttributeProvenance for importerte faktatall", () => {
       expect(() => AttributeProvenance.parse(attr)).not.toThrow();
       expect(attr.subjectType).toBe("ingredient");
       const isNutrition = attr.attribute.startsWith("nutrition.per100g.");
-      const isMass = attr.attribute === "densityGramPerMl" || attr.attribute === "gramPerPiece";
+      const isMass =
+        attr.attribute === "densityGramPerMl" ||
+        attr.attribute === "gramPerPiece" ||
+        attr.attribute.startsWith("gramPerCountedUnit.");
       expect(isNutrition || isMass).toBe(true);
       expect(attr.evidenceIds.length).toBe(1);
       for (const id of attr.evidenceIds) {

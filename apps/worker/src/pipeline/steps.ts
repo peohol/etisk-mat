@@ -761,6 +761,12 @@ export async function runCanonicalizeStep(
           ? { densityGramPerMl: massFacts.densityGramPerMl }
           : {}),
         ...(massFacts?.gramPerPiece !== undefined ? { gramPerPiece: massFacts.gramPerPiece } : {}),
+        // Delenhets-standardvekter (ADR 0123) skal også reise med utkastet, ellers lagres bevis/
+        // provenance for «1 fedd = 3 g» mens selve verdien droppes – og masse-/visningslaget finner
+        // den ikke for pipeline-opprettede ingredienser (Codex P2).
+        ...(massFacts?.gramPerCountedUnit !== undefined
+          ? { gramPerCountedUnit: massFacts.gramPerCountedUnit }
+          : {}),
         evidenceIds: [],
         status: "draft",
         isExampleData: false,
