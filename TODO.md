@@ -100,11 +100,13 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
     - [x] **Slice 6:** oppskriftsvisningen viser nå «underoppskrift «X»: råvare, råvare …» under en
           `subRecipeId`-linje (RecipeView-modellen bærer `subRecipe`-sammensetningen, bygd fra
           `buildEffectiveRecipe`s `lineOrigins`). No-op for vanlige linjer.
-    - [ ] **Slice 5c (GJENSTÅR – krever repo-eier-beslutning):** auto-lenking – sett `subRecipeId` på
-          foreldrelinjen når den inkorporerte underoppskriften (ADR 0114) er publisert. Provenansen
-          finnes i dag kun som fri-tekst-`note` på `RecipeSubmission`; lenking krever strukturert
-          parent-provenans + et koblingssteg. Valg av flyt (admin-bekreftet vs. helautomatisk) bør tas
-          av repo-eier før implementering. Inntil da virker hele aggregeringen så snart en lenke finnes.
+    - [x] **Slice 5c – admin-bekreftet lenking (ADR 0121):** repo-eier valgte admin-bekreftet flyt. Ny
+          review-handling `link_subrecipe` på `composite_ingredient`-issues setter `subRecipeId` på
+          foreldrelinjen til den oppskriften admin bekrefter (forhåndsfylt fra detektorens tittelmatch,
+          `matchedRecipeId`) og re-køer for re-skåring. Domene (handling + handlingskatalog + detektor-id)
+          + apply-effektuering (`planReviewResolutions`) + worker-caller + web-review-skjema (felt +
+          server-action) + tester. `incorporate_subrecipe` beholdes for når underoppskriften ikke finnes
+          ennå. **ADR 0120-kjeden er nå komplett ende-til-ende.**
 - [ ] **Fase 4 – Admin-review UX + audit/provenans + angre.**
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.

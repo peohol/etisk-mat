@@ -588,6 +588,65 @@ describe("planReviewResolutions", () => {
     expect(plan.subRecipeSubmissions).toEqual([]);
   });
 
+  function compositeIssue() {
+    return ReviewIssue.parse({
+      id: "issue-cand-1-composite_ingredient-line0",
+      kind: "composite_ingredient",
+      severity: "warning",
+      subjectType: "recipe_line",
+      candidateId: "cand-1",
+      ingredientId: "ing-storfe",
+      linePosition: 0,
+      explanation: "x",
+      context: { ingredientName: "Pesto", matchedRecipeId: "recipe-pesto" },
+      detectedAt: TS,
+    });
+  }
+
+  it("link_subrecipe setter subRecipeId på linjen, ber om re-skåring og løser issuet (ADR 0121)", () => {
+    const recipe = recipeWithStorfe();
+    const issue = compositeIssue();
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [resolution(issue.id, "link_subrecipe", { structuredPayload: { subRecipeId: "recipe-pesto" } })],
+      NOW,
+    );
+    expect(plan.outcomes[0]?.applied).toBe(true);
+    expect(plan.recipe.ingredients[0]?.subRecipeId).toBe("recipe-pesto");
+    // ingredientId beholdes som plassholder-/visningsidentitet (ADR 0120).
+    expect(plan.recipe.ingredients[0]?.ingredientId).toBe("ing-storfe");
+    expect(plan.requeue).toBe(true);
+    expect(plan.resolvedIssueIds).toEqual([issue.id]);
+  });
+
+  it("link_subrecipe hoppes over uten subRecipeId i structuredPayload", () => {
+    const recipe = recipeWithStorfe();
+    const issue = compositeIssue();
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [resolution(issue.id, "link_subrecipe", { structuredPayload: { other: "x" } })],
+      NOW,
+    );
+    expect(plan.outcomes[0]?.applied).toBe(false);
+    expect(plan.outcomes[0]?.reason).toContain("subRecipeId");
+    expect(plan.recipe).toBe(recipe);
+  });
+
+  it("link_subrecipe avviser selvreferanse (oppskrift kan ikke være sin egen underoppskrift)", () => {
+    const recipe = recipeWithStorfe();
+    const issue = compositeIssue();
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [resolution(issue.id, "link_subrecipe", { structuredPayload: { subRecipeId: recipe.id } })],
+      NOW,
+    );
+    expect(plan.outcomes[0]?.applied).toBe(false);
+    expect(plan.outcomes[0]?.reason).toContain("egen underoppskrift");
+  });
+
   it("enter_data hoppes over på et issue uten ingredientId", () => {
     const recipe = recipeWithStorfe();
     const issue = ReviewIssue.parse({

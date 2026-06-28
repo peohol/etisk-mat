@@ -461,6 +461,8 @@ export interface CompositeIngredientLine {
   ingredientName: string;
   /** Tittelen på den kjente oppskriften linjens navn matcher (eksakt tittelnøkkel), hvis noen. */
   matchedRecipeTitle?: string;
+  /** Id-en til den matchede oppskriften – forhåndsfyller `link_subrecipe` (ADR 0121), hvis noen. */
+  matchedRecipeId?: string;
 }
 
 /**
@@ -492,7 +494,12 @@ export function detectCompositeIngredientReviewIssues(
           "Vurder å flette den inn som underoppskrift i stedet for å behandle den som én ingrediens, " +
           "slik at skår beregnes fra de underliggende ingrediensene.",
         detectedAt,
-        context: { ingredientName: line.ingredientName, matchedRecipeTitle: line.matchedRecipeTitle },
+        context: {
+          ingredientName: line.ingredientName,
+          matchedRecipeTitle: line.matchedRecipeTitle,
+          // Forhåndsfyller `link_subrecipe`-feltet (ADR 0121) når den matchede oppskriftens id er kjent.
+          ...(line.matchedRecipeId !== undefined ? { matchedRecipeId: line.matchedRecipeId } : {}),
+        },
       }),
     );
   }

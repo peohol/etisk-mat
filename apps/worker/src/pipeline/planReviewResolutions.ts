@@ -461,6 +461,44 @@ export function planReviewResolutions(
         outcomes.push({ issueId, action, applied: true });
         break;
       }
+      case "link_subrecipe": {
+        // Admin-bekreftet lenking (ADR 0121): koble en sammensatt linje til en publisert underoppskrift.
+        // Vi setter `subRecipeId` på linjen (ingredientId beholdes som plassholder/visningsidentitet,
+        // ADR 0120); requeue ⇒ re-skåring flater nå ut underoppskriftens råvarer (prinsipp 8). Rent
+        // apply-lag (ingen stores), så vi validerer ikke at id-en finnes i korpuset – gjør den ikke det,
+        // hopper utflatingen over den med en caveat ved re-skåring og admin får et tydelig signal (samme
+        // mønster som choose_match, ADR 0117).
+        const linePosition = requireLine(issue);
+        const existing = linePosition !== undefined ? nextIngredients[linePosition] : undefined;
+        if (linePosition === undefined || existing === undefined) {
+          skip(issueId, action, "link_subrecipe krever et åpent recipe_line-issue med gyldig linje.");
+          break;
+        }
+        const subRecipeId = stringFrom(resolution.structuredPayload, "subRecipeId");
+        if (subRecipeId === undefined) {
+          skip(issueId, action, "link_subrecipe krever subRecipeId (ikke-tom streng) i structuredPayload.");
+          break;
+        }
+        if (subRecipeId === recipe.id) {
+          skip(issueId, action, "link_subrecipe: en oppskrift kan ikke være sin egen underoppskrift.");
+          break;
+        }
+        if (existing.subRecipeId === subRecipeId) {
+          skip(issueId, action, "link_subrecipe: linjen er allerede koblet til denne underoppskriften.");
+          break;
+        }
+        const linked = RecipeIngredient.safeParse({ ...existing, subRecipeId });
+        if (!linked.success) {
+          skip(issueId, action, `Den lenkede linjen er ugyldig: ${linked.error.issues[0]?.message ?? "ukjent feil"}`);
+          break;
+        }
+        nextIngredients[linePosition] = linked.data;
+        recipeChanged = true;
+        requeue = true;
+        resolvedIssueIds.push(issueId);
+        outcomes.push({ issueId, action, applied: true });
+        break;
+      }
       case "edit_steps": {
         // Steg-/utstyrsretting (feilplassert steg, ubrukt utstyr): admin oppgir en korrigert flat
         // steg-liste (og valgfritt en ny utstyrsliste). De strukturerte stegene + fire-seksjons-

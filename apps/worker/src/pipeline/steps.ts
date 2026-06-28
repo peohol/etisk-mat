@@ -1403,8 +1403,11 @@ export async function runReviewStep(
   // Kjente oppskriftstitler (eksakt tittelnøkkel → original tittel) for sammensatt-deteksjon. Fil-
   // korpus-porten returnerer hele (begrensede) lista; vi nøkler den på `normalizeTitleKey`.
   const knownRecipeTitleKeys = new Map<string, string>();
+  const knownRecipeIdByTitleKey = new Map<string, string>();
   for (const known of await stores.corpus.findComparableRecipes("", [])) {
-    knownRecipeTitleKeys.set(normalizeTitleKey(known.title), known.title);
+    const titleKey = normalizeTitleKey(known.title);
+    knownRecipeTitleKeys.set(titleKey, known.title);
+    knownRecipeIdByTitleKey.set(titleKey, known.recipeId);
   }
   const priceLookupAvailable = typeof stores.evidence.priceFor === "function";
 
@@ -1457,6 +1460,9 @@ export async function runReviewStep(
       ingredientName: ingredient?.canonicalName ?? line.ingredientId,
       matchedRecipeTitle: ingredient
         ? knownRecipeTitleKeys.get(normalizeTitleKey(ingredient.canonicalName))
+        : undefined,
+      matchedRecipeId: ingredient
+        ? knownRecipeIdByTitleKey.get(normalizeTitleKey(ingredient.canonicalName))
         : undefined,
     });
 

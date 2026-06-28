@@ -148,6 +148,12 @@ export async function resolveIssue(formData: FormData): Promise<void> {
     const matchedIngredientId = resolveCanonicalIngredientId(raw);
     if (!matchedIngredientId) finish(candidateId, "issue_error");
     structuredPayload = { matchedIngredientId };
+  } else if (action.data === "link_subrecipe") {
+    // Lenk til en publisert underoppskrift (ADR 0121): admin bekrefter/oppgir oppskrifts-id-en (ofte
+    // forhåndsfylt fra detektorens tittelmatch). Apply-laget setter den på linjen og re-skårer.
+    const subRecipeId = String(formData.get("subRecipeId") ?? "").trim();
+    if (!subRecipeId) finish(candidateId, "issue_error");
+    structuredPayload = { subRecipeId };
   }
 
   const repo = getReviewResolutionRepository();

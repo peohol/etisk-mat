@@ -211,6 +211,7 @@ export const ReviewResolutionAction = z.enum([
   "borrow_data", // lån næring fra en lignende ingrediens (borrowed_nutrition)
   "set_quantity", // tildel en tydelig mengde (ill_defined_quantity, quantity_in_note, optional_ingredient)
   "incorporate_subrecipe", // admin oppga en underoppskrift som skal flettes inn (composite_ingredient)
+  "link_subrecipe", // admin koblet linjen til en publisert underoppskrift (composite_ingredient, ADR 0121)
   "edit_steps", // admin rettet steg/utstyr (unused_equipment, prep_cook_inconsistency)
   "remove", // fjern den aktuelle linjen/ingrediensen
   "requeue", // send korrigert kandidat tilbake gjennom pipelinen
@@ -240,7 +241,12 @@ export const ReviewResolution = z
       "borrow_data",
       "incorporate_subrecipe",
     ];
-    const needsStructured: ReviewResolutionAction[] = ["choose_match", "set_quantity", "edit_steps"];
+    const needsStructured: ReviewResolutionAction[] = [
+      "choose_match",
+      "set_quantity",
+      "edit_steps",
+      "link_subrecipe",
+    ];
     if (needsFreeText.includes(resolution.action) && resolution.freeText === undefined) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -297,7 +303,9 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
     case "borrowed_nutrition":
       return ["borrow_data", "dismiss", "requeue"];
     case "composite_ingredient":
-      return ["incorporate_subrecipe", "dismiss", "requeue"];
+      // Lenk til en publisert underoppskrift (primær, prinsipp-8-fiksen når den finnes), ELLER flett inn
+      // underoppskriftens tekst (oppretter den i innboksen når den ikke finnes ennå), avvis, kjør på nytt.
+      return ["link_subrecipe", "incorporate_subrecipe", "dismiss", "requeue"];
     default:
       return ["dismiss", "requeue"];
   }
