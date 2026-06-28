@@ -94,4 +94,27 @@ describe("impactScoresFromEvidence – union-mekanismen (admin-bevis, Fase 5 sli
     expect(result.welfareScore).toBeNull();
     expect(result.welfareApplicable).toBe(false);
   });
+
+  it("bevarer kildemerket for admin-bevis uten sourceRecordId (provenans, Codex P2)", () => {
+    // Admin-innlagt enter_data-bevis har `source.id`/`title` men INGEN `sourceRecordId`. Kildemerket
+    // skal likevel vises (med admin-kildens tittel), ellers mister vi provenansen for manuell data.
+    const base = pipelineEnvironmentEvidenceByIngredientId.get("ing-mvt-gulrot") ?? [];
+    const adminEvidence = base.map((item) => ({
+      ...item,
+      subjectId: "ing-admin-fylt",
+      source: {
+        ...item.source,
+        sourceRecordId: undefined,
+        id: "srcm-admin-test",
+        title: "Adminkilde X",
+      },
+    }));
+    const result = impactScoresFromEvidence(
+      syntheticIngredient({ id: "ing-admin-fylt", category: "grønnsak" }),
+      adminEvidence,
+      [],
+    );
+    expect(result.environmentScore?.dimension).toBe("environment");
+    expect(result.environmentSources.some((source) => source.title === "Adminkilde X")).toBe(true);
+  });
 });

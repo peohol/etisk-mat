@@ -32,10 +32,19 @@ export function distinctImpactSourceTags(
   const tags: SourceLike[] = [];
   for (const item of evidence) {
     if (!used.has(item.id)) continue;
-    const id = item.source.sourceRecordId;
-    if (id === undefined || seen.has(id)) continue;
-    seen.add(id);
-    tags.push(IMPACT_SOURCE_TAGS[id] ?? { id, title: id, approvalStatus: "approved" });
+    const recordId = item.source.sourceRecordId;
+    // Kuraterte datasett har `sourceRecordId` (kjent merke i IMPACT_SOURCE_TAGS). Admin-innlagte
+    // enter_data-bevis har derimot bare `source.id`/`title` (ennå ingen kilderegister-rad) – fall da
+    // tilbake til dem, så provenansen for nettopp den manuelle dataen ikke mistes (jf. recipe-data's
+    // kildemapping). Uten dette ville en admin-fylt skår vist seg helt uten kildemerke (Codex P2).
+    const key = recordId ?? item.source.id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (recordId !== undefined) {
+      tags.push(IMPACT_SOURCE_TAGS[recordId] ?? { id: recordId, title: recordId, approvalStatus: "approved" });
+    } else {
+      tags.push({ id: item.source.id, title: item.source.title, approvalStatus: "approved" });
+    }
   }
   return tags;
 }
