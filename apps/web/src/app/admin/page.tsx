@@ -197,6 +197,11 @@ export default async function AdminLandingPage() {
             description="Skjul oppskrifter (reversibelt) eller slett dem permanent fra appen."
           />
           <ToolLink
+            href="/admin/substitutions"
+            title="Substitusjoner"
+            description="Legg inn konkrete erstatnings-alternativer for en ingredienslinje (ADR 0124). Vises på oppskriftssiden og i matlagingsmodus."
+          />
+          <ToolLink
             href="/admin/sources"
             title="Kilderegister"
             description="Vurderte kilder med godkjenningsstatus og tillatt bruk (referanse)."
