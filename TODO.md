@@ -114,8 +114,10 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         av resolusjonen) + `buildReviewAuditEntry` + `auditEntriesForIssue` (sorterer på parset instant)
         + delt `refineResolutionPayload` (snapshot håndhever samme payload-krav som `ReviewResolution`).
         Ren datakontrakt + tester. Ingen migrasjon/persistens ennå.
-  - [ ] **Slice 2:** migrasjon `review_resolution_audit` (append-only, RLS uten policyer) + `verify.sql`.
-  - [ ] **Slice 3:** repository (`SupabaseReviewResolutionAuditRepository`: kun `append`/`list`) + mapping + tester.
+  - [x] **Slice 2 (#326):** migrasjon `review_resolution_audit` (append-only, RLS uten policyer) +
+        `verify.sql`-sjekker (ingen unik over issue_id; event-CHECK finnes). Kjørt mot DEV.
+  - [x] **Slice 3 (#327):** repository (`SupabaseReviewResolutionAuditRepository`: `append` + `listByIssue`/
+        `listByCandidate`/`list`, append-only) + row/store-mapping + tester.
   - [ ] **Slice 4:** `resolveIssue`/`undoIssueResolution` skriver en audit-rad ved hver hendelse; data-lag leser historikken.
   - [ ] **Slice 5:** admin-UI – synlig beslutnings-historikk per issue/kandidat + tydeligere angre-bekreftelse.
   - [ ] **Senere:** egen handlingsflate for `needs_review`-oppskrifter (ADR 0072-gjenstår), forhåndsvisning av effekt før lagring.
