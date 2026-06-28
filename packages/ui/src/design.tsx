@@ -211,37 +211,6 @@ export function CaveatBox({
   );
 }
 
-export function DataBanner({ children }: { children?: ReactNode }) {
-  return (
-    <div className="em-databanner">
-      <Icon name="info" size={14} />
-      <span>
-        {children ?? (
-          <>
-            Tidlig versjon — alle skårer er <b>eksempeldata</b>, ikke reelle vurderinger.
-          </>
-        )}
-      </span>
-    </div>
-  );
-}
-
-export function StatGrid({ items }: { items: { k: string; v: ReactNode; unit?: string }[] }) {
-  return (
-    <div className="em-stats">
-      {items.map((item, index) => (
-        <div className="em-stat" key={index}>
-          <div className="em-stat__k">{item.k}</div>
-          <div className="em-stat__v">
-            {item.v}
-            {item.unit ? <small> {item.unit}</small> : null}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export interface NutritionRow {
   label: string;
   value: string;
@@ -364,79 +333,6 @@ export function SourceTag({ source }: { source: SourceLike }) {
     <span className="em-chip em-chip--data" style={{ height: 22 }}>
       {body}
     </span>
-  );
-}
-
-const SOURCE_TYPE_LABEL: Record<string, string> = {
-  database: "Database",
-  scientific_publication: "Vitenskapelig publikasjon",
-  official_guideline: "Offentlig retningslinje",
-  manufacturer: "Produsent",
-  manual_entry: "Manuell registrering",
-  other: "Annet",
-};
-
-/** Norske etiketter for kildedimensjonene (domenets `SourceDimension`-koder). */
-export const SOURCE_DIMENSION_LABELS_NB: Record<string, string> = {
-  recipe: "oppskrifter",
-  nutrition: "næringsinnhold",
-  price: "pris",
-  environment: "miljø",
-  animal_welfare: "dyrevelferd",
-  scoring_methodology: "vurderingsmetode",
-  density: "tetthet/omregning",
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  approved: "Godkjent",
-  candidate: "Kandidat",
-  restricted: "Begrenset",
-  rejected: "Forkastet",
-};
-
-export function SourceStatusBadge({ status }: { status: string }) {
-  return (
-    <span className={`em-srcstatus em-srcstatus--${status}`}>{STATUS_LABEL[status] ?? status}</span>
-  );
-}
-
-export function SourceRow({
-  source,
-  showStatus = true,
-}: {
-  source: SourceLike;
-  showStatus?: boolean;
-}) {
-  const approved = source.approvalStatus === "approved";
-  const meta = [
-    source.sourceType ? (SOURCE_TYPE_LABEL[source.sourceType] ?? source.sourceType) : null,
-    source.publisher,
-    source.allowedForDimensions && source.allowedForDimensions.length > 0
-      ? `for ${source.allowedForDimensions
-          .map((dimension) => SOURCE_DIMENSION_LABELS_NB[dimension] ?? dimension)
-          .join(", ")}`
-      : null,
-  ].filter(Boolean);
-  return (
-    <div className="em-srcrow">
-      <span className="em-srcrow__icon">
-        <Icon name={approved ? "sourced" : "book"} size={16} />
-      </span>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <span className="em-srcrow__title">{source.title}</span>
-          {showStatus && source.approvalStatus ? (
-            <SourceStatusBadge status={source.approvalStatus} />
-          ) : null}
-        </div>
-        {meta.length > 0 ? <div className="em-srcrow__meta">{meta.join(" · ")}</div> : null}
-        {source.notes ? (
-          <div className="em-srcrow__meta" style={{ marginTop: 3 }}>
-            {source.notes}
-          </div>
-        ) : null}
-      </div>
-    </div>
   );
 }
 

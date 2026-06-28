@@ -359,22 +359,6 @@
   margin-bottom: 2px;
 }
 
-/* ── Eksempeldata-banner ───────────────────────────────────────────────────── */
-.em-databanner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  background: var(--em-warn-soft);
-  color: var(--em-warn-ink);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: left;
-}
-.em-databanner svg {
-  flex-shrink: 0;
-}
-
 /* ── Knapper ───────────────────────────────────────────────────────────────── */
 .em-btn {
   display: inline-flex;
@@ -942,36 +926,6 @@
   color: var(--em-ink-3);
 }
 
-/* nøkkeltall-grid */
-.em-stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1px;
-  background: var(--em-line);
-  border-radius: var(--em-r-md);
-  overflow: hidden;
-  border: 1px solid var(--em-line);
-}
-.em-stat {
-  background: var(--em-surface);
-  padding: 11px 12px;
-}
-.em-stat__k {
-  font-size: 11px;
-  color: var(--em-ink-3);
-  font-weight: 600;
-}
-.em-stat__v {
-  font-size: 17px;
-  font-weight: 600;
-  margin-top: 2px;
-}
-.em-stat__v small {
-  font-size: 11px;
-  color: var(--em-ink-3);
-  font-weight: 600;
-}
-
 /* næringstabell */
 .em-nutri {
   display: flex;
@@ -1178,39 +1132,6 @@
   font-weight: 500;
   color: var(--em-ink-3);
   margin-top: 1px;
-}
-
-/* status-badge for kilde */
-.em-srcstatus {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 20px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-.em-srcstatus--approved {
-  background: var(--em-good-soft);
-  color: var(--em-good);
-}
-.em-srcstatus--candidate {
-  background: var(--em-warn-soft);
-  color: var(--em-warn-ink);
-}
-.em-srcstatus--needs_review {
-  background: var(--em-warn-soft);
-  color: var(--em-warn-ink);
-}
-.em-srcstatus--restricted {
-  background: var(--em-warn-soft);
-  color: var(--em-warn-ink);
-}
-.em-srcstatus--rejected {
-  background: var(--em-danger-soft);
-  color: var(--em-danger);
 }
 
 /* klikkbar kildemerkelapp (skjold + navn) → lenker til kildekortet på /kilder */
