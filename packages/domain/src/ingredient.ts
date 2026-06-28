@@ -67,6 +67,14 @@ export const Ingredient = z.object({
    * Faktatall som bør ha attributt-provenance (se AttributeProvenance). Valgfritt.
    */
   gramPerPiece: z.number().positive().optional(),
+  /**
+   * Kildebelagte standardvekter per TELT DELENHET (ADR 0099/0123), nøklet på delenhets-etiketten
+   * (samme vokabular som `RecipeIngredient.countedUnit`, f.eks. «fedd»/«skive»/«båt»). Verdien er gram
+   * per delenhet (f.eks. `{ fedd: 3 }` for hvitløk). Skiller seg fra `gramPerPiece` (hel vare): en
+   * delenhet bruker ALDRI hel-vare-vekten (ADR 0099). Utledes fra Matvaretabellens porsjonsdata.
+   * Faktatall som bør ha attributt-provenance. Valgfritt og additivt.
+   */
+  gramPerCountedUnit: z.record(z.string().min(1), z.number().positive()).optional(),
   description: z.string().optional(),
   /**
    * Kostholdsegenskaper for ingrediensen. Brukes til å utlede oppskriftens

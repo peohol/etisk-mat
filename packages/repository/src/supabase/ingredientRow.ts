@@ -34,6 +34,13 @@ export interface IngredientRowStore {
   deleteById(id: string): Promise<boolean>;
 }
 
+// `ingredients`-raden er en BEVISST DELPROJEKSJON: avledede/strukturerte ingrediensfelter som hentes
+// fra det bundlede korpuset (`@etisk-mat/matvaretabellen` + ingrediens-utkast) persisteres IKKE her –
+// `diet`, `aliases`, og `gramPerCountedUnit` (delenhets-standardvekter, ADR 0123). De er kildebelagte
+// fra Matvaretabellens porsjonsdata og leses av masse-/visningslaget fra bundlet, ikke via Supabase
+// (samme «dropp trygt»-mønster som parser-feltene i ADR 0099). En egen jsonb-kolonne kan legges til hvis
+// en framtidig flyt trenger å round-trippe dem GJENNOM Supabase; til da er utelatelsen tilsiktet, ikke stille.
+
 /** Mapper en validert Ingredient til en databaserad (uten evidenceIds – de ligger i koblingstabell). */
 export function toIngredientRow(ingredient: Ingredient): IngredientRow {
   return {
