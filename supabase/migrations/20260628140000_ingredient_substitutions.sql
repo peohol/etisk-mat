@@ -41,15 +41,34 @@ create index if not exists ingredient_substitutions_provenance_run_id_idx
 -- Atomisk erstatning: slett alle substitusjoner for oppskriften og sett inn det nye settet i én
 -- transaksjon. Feiler en del (FK/CHECK), rulles alt tilbake. SECURITY INVOKER; EXECUTE kun til
 -- service_role. Hver `subs`-element er en validert IngredientSubstitution (domeneform, camelCase).
--- Vi låser oppskriftens ingredienslinjer FOR SHARE først, slik at en samtidig redigering ikke gir
--- substitusjoner som peker på linjeposisjoner som forsvinner (refs ligger i en kolonne, ikke FK).
+--
+-- Integriteten på `recipe_ingredient_position` håndheves TRANSAKSJONELT her (speiler
+-- replace_recipe_steps, ADR 0027): en app-side pre-sjekk kan lese posisjoner som slettes/omrokkeres FØR
+-- RPC-en kjører (TOCTOU-race), og en service-role-kaller kan omgå repository-laget helt. Siden
+-- linjereferansen ligger i en kolonne (ingen FK), låser vi linjene FOR SHARE OG verifiserer at hver
+-- innkommende posisjon faktisk finnes – i samme transaksjon som skrivingen.
 create or replace function replace_ingredient_substitutions(p_recipe_id uuid, subs jsonb)
 returns void
 language plpgsql
 security invoker
 as $$
 begin
+  -- Lås oppskriftens ingredienslinjer (FOR SHARE) så samtidige transaksjoner ikke kan slette/omrokkere
+  -- dem mens vi skriver substitusjonene. Holder til denne transaksjonen committer.
   perform 1 from recipe_ingredients where recipe_id = p_recipe_id for share;
+
+  -- Valider at hver refererte ingredienslinje finnes – i samme transaksjon som skrivingen.
+  if exists (
+    select 1
+    from jsonb_array_elements(subs) as s(sub)
+    where not exists (
+      select 1 from recipe_ingredients ri
+      where ri.recipe_id = p_recipe_id
+        and ri.position = (sub->>'recipeIngredientPosition')::integer
+    )
+  ) then
+    raise exception 'replace_ingredient_substitutions: en substitusjon refererer en ingredienslinje som ikke finnes i oppskriften %', p_recipe_id;
+  end if;
 
   delete from ingredient_substitutions where ingredient_substitutions.recipe_id = p_recipe_id;
 

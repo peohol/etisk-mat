@@ -33,8 +33,9 @@ const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
  *  - Krever at alle substitusjonene tilhører den oppgitte oppskriften (`recipeId`).
  *  - Krever unik `id` per substitusjon.
  *  - Rask pre-sjekk at hver `recipeIngredientPosition` finnes (fail-fast/tydelig feil). AUTORITATIV:
- *    `replace_ingredient_substitutions`-RPC-en låser ingredienslinjene i SAMME transaksjon som
- *    skrivingen, så en samtidig redigering ikke gir dinglende referanser.
+ *    `replace_ingredient_substitutions`-RPC-en VALIDERER referansene OG låser ingredienslinjene (FOR
+ *    SHARE) i SAMME transaksjon som skrivingen, så verken en TOCTOU-race eller en service-role-kaller
+ *    som omgår denne pre-sjekken kan lagre substitusjoner mot ikke-eksisterende linjer.
  *  - Skriver atomisk via `replace_ingredient_substitutions` (slett + sett inn hele settet).
  */
 export class SupabaseIngredientSubstitutionRepository {
@@ -105,7 +106,8 @@ export class SupabaseIngredientSubstitutionRepository {
     }
 
     // Rask pre-sjekk for tydelig feilmelding/fail-fast. AUTORITATIV integritet håndheves
-    // transaksjonelt i `replace_ingredient_substitutions`-RPC-en (låser linjene i samme transaksjon).
+    // transaksjonelt i `replace_ingredient_substitutions`-RPC-en (validerer + låser linjene i samme
+    // transaksjon), så den dekker også service-role-kallere som omgår denne pre-sjekken.
     if (validated.length > 0) {
       const positions = new Set(await this.store.selectIngredientPositions(recipeId));
       for (const substitution of validated) {
