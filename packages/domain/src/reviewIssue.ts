@@ -311,6 +311,95 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
   }
 }
 
+// ── ReviewResolutionAuditEntry: uforanderlig hendelses-spor for review-beslutninger (ADR 0122) ──
+
+/** `applied` = resolusjon avgitt/erstattet; `undone` = resolusjon angret. */
+export const ReviewAuditEvent = z.enum(["applied", "undone"]);
+export type ReviewAuditEvent = z.infer<typeof ReviewAuditEvent>;
+
+/**
+ * En uforanderlig audit-hendelse for en review-resolusjon (ADR 0122). `review_resolutions` holder
+ * gjeldende beslutning (én rad per issue); denne loggen er det fullstendige hendelses-sporet ved siden
+ * av, slik at angre ikke lenger sletter sporløst og overskriving ikke mister historikk.
+ *
+ * Raden bærer et SNAPSHOT av resolusjonen hendelsen gjelder (`action` + valgfri input), slik at loggen
+ * er lesbar uten å slå opp den (kanskje slettede) `review_resolutions`-raden.
+ */
+export const ReviewResolutionAuditEntry = z.object({
+  /** Audit-radens egen id (UUID i produksjon). */
+  id: Id,
+  /** ReviewIssue-id-en beslutningen gjaldt (tekst-referanse til fil-issuet, ikke FK). */
+  issueId: Id,
+  /** Eier-kandidaten, for å filtrere historikk per oppskrift. */
+  candidateId: Id.optional(),
+  event: ReviewAuditEvent,
+  /** Snapshot: handlingen resolusjonen hadde. */
+  action: ReviewResolutionAction,
+  /** Snapshot: admins fritekst-input, hvis noen. */
+  freeText: z.string().min(1).optional(),
+  /** Snapshot: strukturert valg, hvis noe. */
+  structuredPayload: z.record(z.unknown()).optional(),
+  /** Snapshot: hvem som tok avgjørelsen (best-effort; admin er ofte uautentisert). */
+  reviewedBy: z.string().min(1).optional(),
+  /** Snapshot: admins notat, hvis noe. */
+  notes: z.string().min(1).optional(),
+  /** Når hendelsen ble registrert. */
+  recordedAt: IsoDateTime,
+});
+export type ReviewResolutionAuditEntry = z.infer<typeof ReviewResolutionAuditEntry>;
+
+/** Resolusjons-snapshotet en audit-hendelse bygges fra (delmengde av `ReviewResolution`-feltene). */
+export interface ReviewResolutionSnapshot {
+  issueId: string;
+  action: ReviewResolutionAction;
+  candidateId?: string;
+  freeText?: string;
+  structuredPayload?: Record<string, unknown>;
+  reviewedBy?: string;
+  notes?: string;
+}
+
+/**
+ * Bygger en validert `ReviewResolutionAuditEntry` fra en resolusjons-snapshot og en hendelse. Tomme/
+ * blanke fritekstfelt utelates (samme mønster som `buildReviewResolution`). Kaster `ZodError` ved
+ * ugyldig input. Ren funksjon.
+ */
+export function buildReviewAuditEntry(
+  snapshot: ReviewResolutionSnapshot,
+  event: ReviewAuditEvent,
+  opts: { id: string; now: string },
+): ReviewResolutionAuditEntry {
+  const candidateId = snapshot.candidateId?.trim() || undefined;
+  const freeText = snapshot.freeText?.trim() || undefined;
+  const reviewedBy = snapshot.reviewedBy?.trim() || undefined;
+  const notes = snapshot.notes?.trim() || undefined;
+  return ReviewResolutionAuditEntry.parse({
+    id: opts.id,
+    issueId: snapshot.issueId,
+    ...(candidateId ? { candidateId } : {}),
+    event,
+    action: snapshot.action,
+    ...(freeText ? { freeText } : {}),
+    ...(snapshot.structuredPayload ? { structuredPayload: snapshot.structuredPayload } : {}),
+    ...(reviewedBy ? { reviewedBy } : {}),
+    ...(notes ? { notes } : {}),
+    recordedAt: opts.now,
+  });
+}
+
+/**
+ * Audit-hendelsene for ett issue, NYESTE først. Ren funksjon (sorterer en kopi på `recordedAt`).
+ */
+export function auditEntriesForIssue(
+  entries: readonly ReviewResolutionAuditEntry[],
+  issueId: string,
+): ReviewResolutionAuditEntry[] {
+  return entries
+    .filter((entry) => entry.issueId === issueId)
+    .slice()
+    .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
+}
+
 /**
  * Åpne issues uten en beslutning ennå – den faktiske admin-køen, som join mellom fil-issues og
  * Supabase-resolusjoner («filer som innboks, Supabase som fasit»). Ren funksjon.

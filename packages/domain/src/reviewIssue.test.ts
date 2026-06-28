@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   ReviewIssue,
   ReviewResolution,
+  ReviewResolutionAuditEntry,
+  auditEntriesForIssue,
+  buildReviewAuditEntry,
   deriveReviewIssueId,
   openReviewIssues,
   pendingReviewIssues,
@@ -280,5 +283,94 @@ describe("resolutionActionsForIssueKind", () => {
         expect(effectuated.has(action), `${kind} → ${action}`).toBe(true);
       }
     }
+  });
+});
+
+describe("buildReviewAuditEntry (ADR 0122)", () => {
+  it("bygger en validert 'applied'-hendelse fra en resolusjons-snapshot", () => {
+    const entry = buildReviewAuditEntry(
+      {
+        issueId: "issue-1",
+        action: "set_quantity",
+        candidateId: "cand-1",
+        structuredPayload: { displayQuantity: 2, displayUnit: "ss" },
+        notes: "Tydeligere mengde",
+      },
+      "applied",
+      { id: "11111111-1111-4111-8111-111111111111", now: TS },
+    );
+    expect(entry.event).toBe("applied");
+    expect(entry.issueId).toBe("issue-1");
+    expect(entry.candidateId).toBe("cand-1");
+    expect(entry.action).toBe("set_quantity");
+    expect(entry.structuredPayload).toEqual({ displayQuantity: 2, displayUnit: "ss" });
+    expect(entry.recordedAt).toBe(TS);
+    expect(ReviewResolutionAuditEntry.safeParse(entry).success).toBe(true);
+  });
+
+  it("utelater tomme/blanke fritekstfelt", () => {
+    const entry = buildReviewAuditEntry(
+      { issueId: "issue-2", action: "dismiss", candidateId: "   ", freeText: "  ", notes: "" },
+      "undone",
+      { id: "22222222-2222-4222-8222-222222222222", now: TS },
+    );
+    expect(entry.event).toBe("undone");
+    expect(entry.candidateId).toBeUndefined();
+    expect(entry.freeText).toBeUndefined();
+    expect(entry.notes).toBeUndefined();
+  });
+
+  it("bevarer fritekst-snapshot for data-handlinger", () => {
+    const entry = buildReviewAuditEntry(
+      { issueId: "issue-3", action: "borrow_data", freeText: "ing-mvt-sitronsaft" },
+      "applied",
+      { id: "33333333-3333-4333-8333-333333333333", now: TS },
+    );
+    expect(entry.freeText).toBe("ing-mvt-sitronsaft");
+  });
+
+  it("avviser en ugyldig hendelse", () => {
+    expect(() =>
+      buildReviewAuditEntry({ issueId: "issue-4", action: "dismiss" }, "bogus" as never, {
+        id: "44444444-4444-4444-8444-444444444444",
+        now: TS,
+      }),
+    ).toThrow();
+  });
+});
+
+describe("auditEntriesForIssue", () => {
+  const make = (issueId: string, recordedAt: string, event: "applied" | "undone") =>
+    ReviewResolutionAuditEntry.parse({
+      id: `id-${issueId}-${recordedAt}`,
+      issueId,
+      event,
+      action: "dismiss",
+      recordedAt,
+    });
+
+  it("filtrerer på issue og sorterer nyeste først", () => {
+    const entries = [
+      make("issue-a", "2026-06-25T10:00:00.000Z", "applied"),
+      make("issue-b", "2026-06-25T11:00:00.000Z", "applied"),
+      make("issue-a", "2026-06-25T12:00:00.000Z", "undone"),
+      make("issue-a", "2026-06-25T09:00:00.000Z", "applied"),
+    ];
+    const result = auditEntriesForIssue(entries, "issue-a");
+    expect(result.map((e) => e.recordedAt)).toEqual([
+      "2026-06-25T12:00:00.000Z",
+      "2026-06-25T10:00:00.000Z",
+      "2026-06-25T09:00:00.000Z",
+    ]);
+  });
+
+  it("muterer ikke input-arrayen", () => {
+    const entries = [
+      make("issue-a", "2026-06-25T09:00:00.000Z", "applied"),
+      make("issue-a", "2026-06-25T12:00:00.000Z", "undone"),
+    ];
+    const before = entries.map((e) => e.recordedAt);
+    auditEntriesForIssue(entries, "issue-a");
+    expect(entries.map((e) => e.recordedAt)).toEqual(before);
   });
 });
