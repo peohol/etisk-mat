@@ -13,7 +13,10 @@ const SOURCE = {
   reliabilityTier: "unknown",
 };
 
-function ing(id: string, opts: { density?: number; gramPerPiece?: number } = {}): Ingredient {
+function ing(
+  id: string,
+  opts: { density?: number; gramPerPiece?: number; gramPerCountedUnit?: Record<string, number> } = {},
+): Ingredient {
   return Ingredient.parse({
     id,
     canonicalName: id,
@@ -21,6 +24,7 @@ function ing(id: string, opts: { density?: number; gramPerPiece?: number } = {})
     category: "annet",
     ...(opts.density !== undefined ? { densityGramPerMl: opts.density } : {}),
     ...(opts.gramPerPiece !== undefined ? { gramPerPiece: opts.gramPerPiece } : {}),
+    ...(opts.gramPerCountedUnit !== undefined ? { gramPerCountedUnit: opts.gramPerCountedUnit } : {}),
     evidenceIds: [],
     isExampleData: true,
     createdAt: TS,
@@ -173,6 +177,28 @@ describe("assessMassProvenanceCoverage", () => {
       [ap("recipe", "recipe-1", recipeLineCanonicalQuantityAttribute(0))],
     );
     expect(viaQty.publishable).toBe(true);
+  });
+
+  it("telt delenhet dekkes nå av kildebelagt gramPerCountedUnit[delenhet] (ADR 0123)", () => {
+    const lines = [
+      line({ id: "hvitlok", displayUnit: "stk", canonicalUnit: "g", canonicalQuantity: 6, displayQuantity: 2, countedUnit: "fedd" }),
+    ];
+    // Standardvekt per fedd (3 g) er kildebelagt → masselaget bruker den, og gaten godtar den.
+    const viaCountedUnit = run(
+      lines,
+      [ing("hvitlok", { gramPerPiece: 45, gramPerCountedUnit: { fedd: 3 } })],
+      [ap("ingredient", "hvitlok", "gramPerCountedUnit.fedd", 3)],
+    );
+    expect(viaCountedUnit.publishable).toBe(true);
+    expect(viaCountedUnit.perLine[0]?.requiredFacts[0]?.covered).toBe(true);
+
+    // Standardvekt for FEIL delenhet («skive») dekker ikke en «fedd»-linje.
+    const wrongUnit = run(
+      lines,
+      [ing("hvitlok", { gramPerCountedUnit: { skive: 10 } })],
+      [ap("ingredient", "hvitlok", "gramPerCountedUnit.skive", 10)],
+    );
+    expect(wrongUnit.publishable).toBe(false);
   });
 
   it("stk→ml krever både densityGramPerMl og eksplisitt stk-volum-mengde (vei 3)", () => {

@@ -152,6 +152,62 @@ describe("resolveIngredientMassGrams", () => {
     expect(result.ok).toBe(true);
     expect(result.grams).toBe(6); // 6 g, ikke 2 × 45 = 90 g
   });
+
+  it("telt delenhet MED kildebelagt standardvekt per delenhet → antall × gramPerCountedUnit (ADR 0123)", () => {
+    // «2 fedd» hvitløk med kildebelagt «1 fedd = 3 g» → 6 g, IKKE 2 × 45 (hel løk).
+    const cloveLine: RecipeIngredient = {
+      ingredientId: "ing-hvitlok",
+      displayQuantity: 2,
+      displayUnit: "stk",
+      countedUnit: "fedd",
+      optional: false,
+    };
+    const garlic: Ingredient = {
+      ...makeIngredient("ing-hvitlok", undefined, 45),
+      gramPerCountedUnit: { fedd: 3 },
+    };
+    const result = resolveIngredientMassGrams(cloveLine, garlic);
+    expect(result.ok).toBe(true);
+    expect(result.grams).toBe(6);
+    expect(result.assumptions[0]).toContain("g/fedd");
+  });
+
+  it("eksplisitt canonicalQuantity har forrang over gramPerCountedUnit (ADR 0123)", () => {
+    const cloveLine: RecipeIngredient = {
+      ingredientId: "ing-hvitlok",
+      displayQuantity: 2,
+      displayUnit: "stk",
+      countedUnit: "fedd",
+      canonicalQuantity: 5,
+      canonicalUnit: "g",
+      optional: false,
+    };
+    const garlic: Ingredient = {
+      ...makeIngredient("ing-hvitlok", undefined, 45),
+      gramPerCountedUnit: { fedd: 3 },
+    };
+    const result = resolveIngredientMassGrams(cloveLine, garlic);
+    expect(result.ok).toBe(true);
+    expect(result.grams).toBe(5); // eksplisitt linje-masse, ikke 2 × 3
+  });
+
+  it("telt delenhet UTEN matchende gramPerCountedUnit → fortsatt missing_canonical_mass", () => {
+    const cloveLine: RecipeIngredient = {
+      ingredientId: "ing-hvitlok",
+      displayQuantity: 2,
+      displayUnit: "stk",
+      countedUnit: "fedd",
+      optional: false,
+    };
+    // Standardvekt finnes for «skive», men ikke «fedd» → ingen massebidrag (ingen hel-vare-fallback).
+    const garlic: Ingredient = {
+      ...makeIngredient("ing-hvitlok", undefined, 45),
+      gramPerCountedUnit: { skive: 10 },
+    };
+    const result = resolveIngredientMassGrams(cloveLine, garlic);
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe("missing_canonical_mass");
+  });
 });
 
 describe("resolveRecipeIngredientMasses", () => {

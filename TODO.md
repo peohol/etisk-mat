@@ -169,8 +169,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           kildebelagt EvidenceItem + AttributeProvenance (delt `massFactDescriptor`). Hvitløk får
           `{ fedd: 3 }` ved siden av hel-vare-vekten 45 g. Begge mass-fakta-konsumentene (`mapFood`,
           `resolveMassFacts`) + prismassekonteksten i worker oppdatert.
-    - [ ] **Slice 3:** masselaget (`resolveIngredientMassGrams`) bruker delenhets-vekten i stedet for å
-          degradere til `missing_canonical_mass`; provenance-gaten godtar kildebelagt delenhet-vekt.
+    - [x] **Slice 3 (#334):** masselaget (`resolveIngredientMassGrams`) bruker nå `gramPerCountedUnit[
+          countedUnit]` (antall × kildebelagt delenhet-vekt) i stedet for å degradere til
+          `missing_canonical_mass`; eksplisitt `canonicalQuantity` har forrang; hel-vare-vekten brukes
+          aldri. Provenance-gaten (`assessMassProvenanceCoverage`) godtar nå `gramPerCountedUnit.<delenhet>`
+          som dekning for en delenhet-linje (ved siden av eksplisitt canonicalQuantity). ADR 0099-loopen er
+          lukket. Tester.
     - [ ] **Slice 4:** `displayUnitOptions` (ADR 0119) tilbyr delenhet↔g når en standardvekt finnes.
 - [ ] **Fase 7 – Substitusjoner:** `IngredientSubstitution`-modell + UI + cook-mode + globale
       brukerpreferanser.

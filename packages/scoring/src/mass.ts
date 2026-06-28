@@ -93,12 +93,36 @@ export function resolveIngredientMassGrams(
     };
   }
 
-  // Telt råvare uten kjent standardvekt (ADR 0029), telt delenhet uten eksplisitt masse (ADR 0099)
-  // eller uspesifisert mengde (ADR 0054): ingen massebidrag, men ingen feil.
+  // Telt DELENHET (`countedUnit`, ADR 0099/0123) med KILDEBELAGT standardvekt per delenhet: masse =
+  // antall × gramPerCountedUnit[countedUnit] (f.eks. «2 fedd» × 3 g/fedd). En eksplisitt
+  // `canonicalQuantity` på linjen har forrang (håndteres av g-grenen under – guarden `canonicalQuantity
+  // === undefined` her). Hel-vare-vekten (`gramPerPiece`) brukes ALDRI for en delenhet (ADR 0099).
+  const countedUnit = recipeIngredient.countedUnit;
+  if (
+    canonicalQuantity === undefined &&
+    displayUnit === "stk" &&
+    countedUnit !== undefined &&
+    displayQuantity !== undefined
+  ) {
+    const gramsPerCountedUnit = ingredient.gramPerCountedUnit?.[countedUnit];
+    if (gramsPerCountedUnit !== undefined) {
+      return {
+        ingredientId,
+        ok: true,
+        grams: displayQuantity * gramsPerCountedUnit,
+        assumptions: [
+          `Telt delenhet: ${displayQuantity} ${countedUnit} × ${gramsPerCountedUnit} g/${countedUnit} (kildebelagt standardvekt).`,
+        ],
+      };
+    }
+  }
+
+  // Telt råvare uten kjent standardvekt (ADR 0029), telt delenhet uten eksplisitt masse ELLER kjent
+  // delenhets-standardvekt (ADR 0099/0123) eller uspesifisert mengde (ADR 0054): ingen massebidrag, men ingen feil.
   if (canonicalQuantity === undefined || canonicalUnit === undefined) {
     const reason =
       recipeIngredient.countedUnit !== undefined
-        ? `Linjen teller delenheter (${recipeIngredient.countedUnit}) uten eksplisitt masse i gram; standardvekt per stykk gjelder den hele varen og brukes ikke (ADR 0099). Gir ikke massebidrag.`
+        ? `Linjen teller delenheter (${recipeIngredient.countedUnit}) uten eksplisitt masse i gram, og ingrediensen mangler en kildebelagt standardvekt per ${recipeIngredient.countedUnit}; hel-vare-vekten brukes ikke (ADR 0099/0123). Gir ikke massebidrag.`
         : "Linjen mangler kanonisk masse (uspesifisert mengde eller telt enhet uten kjent standardvekt); gir ikke massebidrag.";
     return {
       ingredientId,

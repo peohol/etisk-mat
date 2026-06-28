@@ -212,12 +212,21 @@ export function assessMassProvenanceCoverage(
       }
     } else if (line.canonicalUnit === "g" && line.displayUnit === "stk") {
       if (line.countedUnit !== undefined) {
-        // Telt delenhet (ADR 0099): massen hviler på den eksplisitte grammassen på linjen, IKKE på
-        // ingrediensens standardvekt per HELE stykk. Gaten må derfor kreve provenance for linjens
-        // canonicalQuantity og kan ikke godta `gramPerPiece` (som gjelder den hele varen).
+        // Telt delenhet (ADR 0099/0123): massen hviler på ENTEN ingrediensens KILDEBELAGTE standardvekt
+        // per DELENHET (`gramPerCountedUnit[countedUnit]`, masselaget bruker den nå) ELLER en eksplisitt
+        // grammasse på linjen. `gramPerPiece` (den HELE varen) godtas fortsatt IKKE.
         requiredFacts.push({
-          description: `stk->g-grammasse for telt delenhet (${line.countedUnit}) på linje ${index}: krever eksplisitt canonicalQuantity (gramPerPiece gjelder den hele varen og brukes ikke).`,
-          acceptable: [lineQuantitySource],
+          description: `stk->g-grammasse for telt delenhet (${line.countedUnit}) på linje ${index}: gramPerCountedUnit[${line.countedUnit}] eller eksplisitt canonicalQuantity (gramPerPiece gjelder den hele varen og brukes ikke).`,
+          acceptable: [
+            {
+              subjectType: "ingredient",
+              subjectId: ingredient.id,
+              attribute: `gramPerCountedUnit.${line.countedUnit}`,
+              valuePresent: ingredient.gramPerCountedUnit?.[line.countedUnit] !== undefined,
+              expectedValue: ingredient.gramPerCountedUnit?.[line.countedUnit],
+            },
+            lineQuantitySource,
+          ],
           covered: false,
         });
       } else {
