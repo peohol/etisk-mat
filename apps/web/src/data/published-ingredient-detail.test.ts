@@ -26,9 +26,9 @@ describe("publishedIngredientNutrition – miljø/velferd (Fase D, problem 6)", 
     expect(result.environmentScore?.dimension).toBe("environment");
     expect(result.welfareScore?.dimension).toBe("welfare");
     expect(result.welfareApplicable).toBe(true);
-    expect(result.welfareSources.some((source) => source.id === "src-animalia-kjottets-tilstand")).toBe(
-      true,
-    );
+    expect(
+      result.welfareSources.some((source) => source.id === "src-animalia-kjottets-tilstand"),
+    ).toBe(true);
   });
 
   it("beholder helseskåren uendret", () => {

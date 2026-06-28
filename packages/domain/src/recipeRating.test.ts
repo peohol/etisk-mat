@@ -19,7 +19,9 @@ describe("RecipeRating", () => {
   });
 
   it("avviser feil antall stjernenivåer", () => {
-    expect(() => RecipeRating.parse({ recipeId: "recipe-1", distribution: [1, 2, 3, 4] })).toThrow();
+    expect(() =>
+      RecipeRating.parse({ recipeId: "recipe-1", distribution: [1, 2, 3, 4] }),
+    ).toThrow();
   });
 
   it("utleder antall og gjennomsnitt", () => {

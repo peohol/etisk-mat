@@ -33,7 +33,9 @@ export function buildSnapshotRows(parsed: ParsedKpiDataset): SsbPriceRow[] {
   const rows = parsed.groups.map((group) => {
     const indexValue = group.byContent[SSB_CONTENT_CODES.index];
     if (indexValue === undefined || indexValue === null) {
-      throw new Error(`Varegruppe ${group.code} (${group.label}) mangler konsumprisindeks (KpiIndMnd).`);
+      throw new Error(
+        `Varegruppe ${group.code} (${group.label}) mangler konsumprisindeks (KpiIndMnd).`,
+      );
     }
     // Avvis uplausible verdier (Codex P2): under SSBs revisjons-/metadatavindu kan tall midlertidig
     // komme som 0 før publisering. Prikker blir `null` (avvist over), men en 0 ville ellers passere
@@ -77,7 +79,9 @@ export function buildSsbPriceSnapshot(
   const rows = buildSnapshotRows(parsed);
   const indexBaseLabel = parsed.contentLabels[SSB_CONTENT_CODES.index] ?? "Konsumprisindeks";
   if (parsed.updated === undefined) {
-    throw new Error("Datasettet mangler `updated` (SSBs oppdateringstidspunkt) – kan ikke spore provenans.");
+    throw new Error(
+      "Datasettet mangler `updated` (SSBs oppdateringstidspunkt) – kan ikke spore provenans.",
+    );
   }
   return SsbPriceSnapshot.parse({
     _meta: {

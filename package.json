@@ -13,6 +13,8 @@
     "build": "pnpm --filter @etisk-mat/web build",
     "sync:recipes": "pnpm --filter @etisk-mat/web sync:recipes",
     "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "vitest run",
     "test:supabase-import": "vitest run --no-file-parallelism packages/repository/src/import/matvaretabellen.pg.test.ts packages/repository/src/import/exampleRecipesSeed.pg.test.ts",
@@ -27,7 +29,9 @@
     "@next/eslint-plugin-next": "^15.1.2",
     "@types/node": "^22.10.2",
     "eslint": "^9.17.0",
+    "eslint-config-prettier": "^10.1.8",
     "globals": "^15.14.0",
+    "prettier": "^3.9.1",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.18.1",
     "vitest": "^2.1.8"

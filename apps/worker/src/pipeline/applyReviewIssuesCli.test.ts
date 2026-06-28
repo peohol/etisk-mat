@@ -80,17 +80,27 @@ async function readRecipe(): Promise<{ recipe: { ingredients: RecipeIngredient[]
 }
 
 async function readIssueStatuses(): Promise<Record<string, string>> {
-  const raw = JSON.parse(await readFile(path.join(baseDir, "issues", `${CANDIDATE_ID}.json`), "utf8"));
-  return Object.fromEntries(raw.issues.map((i: { id: string; status: string }) => [i.id, i.status]));
+  const raw = JSON.parse(
+    await readFile(path.join(baseDir, "issues", `${CANDIDATE_ID}.json`), "utf8"),
+  );
+  return Object.fromEntries(
+    raw.issues.map((i: { id: string; status: string }) => [i.id, i.status]),
+  );
 }
 
 async function readCandidateStatus(): Promise<string> {
-  const raw = JSON.parse(await readFile(path.join(baseDir, "candidates", `${CANDIDATE_ID}.json`), "utf8"));
+  const raw = JSON.parse(
+    await readFile(path.join(baseDir, "candidates", `${CANDIDATE_ID}.json`), "utf8"),
+  );
   return raw.status;
 }
 
-async function readAdminEvidence(ingredientId: string): Promise<{ evidence: Record<string, unknown>[] }> {
-  return JSON.parse(await readFile(path.join(baseDir, "admin-evidence", `${ingredientId}.json`), "utf8"));
+async function readAdminEvidence(
+  ingredientId: string,
+): Promise<{ evidence: Record<string, unknown>[] }> {
+  return JSON.parse(
+    await readFile(path.join(baseDir, "admin-evidence", `${ingredientId}.json`), "utf8"),
+  );
 }
 
 function resolution(
@@ -98,7 +108,14 @@ function resolution(
   action: ReviewResolutionAction,
   extra: Record<string, unknown> = {},
 ): ReviewResolution {
-  return ReviewResolution.parse({ id: `res-${issueId}`, issueId, action, createdAt: TS, updatedAt: TS, ...extra });
+  return ReviewResolution.parse({
+    id: `res-${issueId}`,
+    issueId,
+    action,
+    createdAt: TS,
+    updatedAt: TS,
+    ...extra,
+  });
 }
 
 describe("handleApplyReviewIssues", () => {
@@ -108,7 +125,9 @@ describe("handleApplyReviewIssues", () => {
     const result = await handleApplyReviewIssues(baseDir, {
       now: () => new Date(NOW),
       resolutions: staticResolutionsPort([
-        resolution(illDefined!.id, "set_quantity", { structuredPayload: { displayQuantity: 4, displayUnit: "g" } }),
+        resolution(illDefined!.id, "set_quantity", {
+          structuredPayload: { displayQuantity: 4, displayUnit: "g" },
+        }),
         resolution(optional!.id, "remove"),
       ]),
     });
@@ -137,7 +156,9 @@ describe("handleApplyReviewIssues", () => {
       dryRun: true,
       now: () => new Date(NOW),
       resolutions: staticResolutionsPort([
-        resolution(illDefined!.id, "set_quantity", { structuredPayload: { displayQuantity: 4, displayUnit: "g" } }),
+        resolution(illDefined!.id, "set_quantity", {
+          structuredPayload: { displayQuantity: 4, displayUnit: "g" },
+        }),
       ]),
     });
 
@@ -198,14 +219,22 @@ describe("handleApplyReviewIssues", () => {
       status: "open",
       detectedAt: TS,
     };
-    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: [envIssue] });
+    await writeJson(`issues/${CANDIDATE_ID}.json`, {
+      candidateId: CANDIDATE_ID,
+      issues: [envIssue],
+    });
 
     const result = await handleApplyReviewIssues(baseDir, {
       now: () => new Date(NOW),
       resolutions: staticResolutionsPort([
         resolution("issue-env-salt", "enter_data", {
           freeText: "Salt: klimaavtrykk 0,02 kg CO2e per kg.",
-          structuredPayload: { value: 0.02, valueUnit: "kg_co2e", valueBasis: "per_kg", sourceTitle: "Kilde" },
+          structuredPayload: {
+            value: 0.02,
+            valueUnit: "kg_co2e",
+            valueBasis: "per_kg",
+            sourceTitle: "Kilde",
+          },
         }),
       ]),
     });
@@ -256,7 +285,10 @@ describe("handleApplyReviewIssues", () => {
       status: "open",
       detectedAt: TS,
     };
-    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: [compositeIssue] });
+    await writeJson(`issues/${CANDIDATE_ID}.json`, {
+      candidateId: CANDIDATE_ID,
+      issues: [compositeIssue],
+    });
 
     const submissions: unknown[] = [];
     const result = await handleApplyReviewIssues(baseDir, {
@@ -295,7 +327,10 @@ describe("handleApplyReviewIssues", () => {
       status: "open",
       detectedAt: TS,
     };
-    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: [nutritionIssue] });
+    await writeJson(`issues/${CANDIDATE_ID}.json`, {
+      candidateId: CANDIDATE_ID,
+      issues: [nutritionIssue],
+    });
 
     const result = await handleApplyReviewIssues(baseDir, {
       now: () => new Date(NOW),

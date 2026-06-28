@@ -110,7 +110,11 @@ function toRow(
   ctx: PricePerKgContext,
   retrievedAt: string,
 ): KassalappPriceSelectionRow | undefined {
-  const rw = resolveProductWeight({ weight: product.weight, weightUnit: product.weight_unit, name: product.name });
+  const rw = resolveProductWeight({
+    weight: product.weight,
+    weightUnit: product.weight_unit,
+    name: product.name,
+  });
   if (!rw) return undefined;
   const price = productToPricePerKg(
     { currentPrice: currentPriceNok(product), weight: rw.weight, weightUnit: rw.unit },

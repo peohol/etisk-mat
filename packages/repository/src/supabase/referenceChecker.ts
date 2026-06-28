@@ -28,8 +28,7 @@ export interface IngredientReferenceChecker {
 
 /** Sammensatt port for kilde-flyten (kilderegister + snapshot). Brukt av EvidenceItem/Recipe. */
 export interface ReferenceChecker
-  extends SourceRecordReferenceChecker,
-    SourceSnapshotReferenceChecker {}
+  extends SourceRecordReferenceChecker, SourceSnapshotReferenceChecker {}
 
 export interface ReferenceCheckerStores {
   sourceRecords: SourceRecordRowStore;

@@ -44,7 +44,11 @@ function RecipeCardInner({
     (dimension) => scoreState(scores.find((s) => s.dimension === dimension)).kind === "unscored",
   );
   return (
-    <Link href={href} className="em-card" style={{ textDecoration: "none", color: "inherit", display: "block" }}>
+    <Link
+      href={href}
+      className="em-card"
+      style={{ textDecoration: "none", color: "inherit", display: "block" }}
+    >
       <div className="em-card__body">
         <div>
           <h3 className="em-display" style={{ fontSize: 18.5, lineHeight: 1.12 }}>

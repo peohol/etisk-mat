@@ -5,10 +5,7 @@
 // innlogget/konfigurert, og kaster aldri. Vurderinger på oppskrifter som ikke lenger er synlige
 // (skjult/slettet, ADR 0085) utelates, slik at lista kun viser retter brukeren kan åpne.
 
-import {
-  createFixtureIdToUuidMapper,
-  SupabaseUserRatingRepository,
-} from "@etisk-mat/repository";
+import { createFixtureIdToUuidMapper, SupabaseUserRatingRepository } from "@etisk-mat/repository";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";

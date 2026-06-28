@@ -69,8 +69,16 @@ describe("handleReassess", () => {
     await writeJson("candidates/c1.json", publishedCandidate("c1"));
     await writeJson("scores/c1.json", scoresFile("c1", "health-recipe@0.9.0"));
     // Gamle svar fra forrige publisering ligger igjen i arbeidsmappa.
-    await writeJson("work/c1/explain.response.json", { subjectType: "recipe", shortText: "x", technicalText: "y" });
-    await writeJson("work/c1/equip.response.json", { steps: [], confidence: 0.5, status: "needs_review" });
+    await writeJson("work/c1/explain.response.json", {
+      subjectType: "recipe",
+      shortText: "x",
+      technicalText: "y",
+    });
+    await writeJson("work/c1/equip.response.json", {
+      steps: [],
+      confidence: 0.5,
+      status: "needs_review",
+    });
     await writeJson("work/c1/review.response.json", { status: "pass" });
 
     await handleReassess(baseDir, { now: () => new Date(TS) });
@@ -82,7 +90,11 @@ describe("handleReassess", () => {
   });
 
   it("--dry-run endrer ingen status og rører ingen filer", async () => {
-    await writeJson("work/c1/explain.response.json", { subjectType: "recipe", shortText: "x", technicalText: "y" });
+    await writeJson("work/c1/explain.response.json", {
+      subjectType: "recipe",
+      shortText: "x",
+      technicalText: "y",
+    });
     await writeJson("candidates/c1.json", publishedCandidate("c1"));
     await writeJson("scores/c1.json", scoresFile("c1", "health-recipe@0.9.0"));
 

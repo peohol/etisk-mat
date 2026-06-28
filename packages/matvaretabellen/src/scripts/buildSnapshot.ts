@@ -67,8 +67,16 @@ function buildRawFood(food: InputFood): RawFood {
     foodId: food.foodId,
     foodName: food.foodName,
     foodGroupId: food.foodGroupId,
-    energy: { sourceId: food.energy.sourceId, quantity: food.energy.quantity, unit: food.energy.unit },
-    calories: { sourceId: food.calories.sourceId, quantity: food.calories.quantity, unit: food.calories.unit },
+    energy: {
+      sourceId: food.energy.sourceId,
+      quantity: food.energy.quantity,
+      unit: food.energy.unit,
+    },
+    calories: {
+      sourceId: food.calories.sourceId,
+      quantity: food.calories.quantity,
+      unit: food.calories.unit,
+    },
     constituents,
   });
 }
@@ -81,7 +89,9 @@ function main(): void {
   const foodsFile = readJson<InputFoodsFile>(foodsPath);
   const sourcesFile = readJson<InputSourcesFile>(sourcesPath);
   const foodById = new Map(foodsFile.foods.map((f) => [f.foodId, f] as const));
-  const sourceDescById = new Map(sourcesFile.sources.map((s) => [s.sourceId, s.description] as const));
+  const sourceDescById = new Map(
+    sourcesFile.sources.map((s) => [s.sourceId, s.description] as const),
+  );
 
   const usedSourceIds = new Set<string>();
   const rows: SnapshotRow[] = INGREDIENT_SELECTION.map((selection) => {
@@ -126,7 +136,12 @@ function main(): void {
     rows,
   });
 
-  const outPath = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "matvaretabellen-test-snapshot.json");
+  const outPath = join(
+    dirname(fileURLToPath(import.meta.url)),
+    "..",
+    "fixtures",
+    "matvaretabellen-test-snapshot.json",
+  );
   writeFileSync(outPath, `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");
   console.log(`Skrev ${rows.length} rader til ${outPath}`);
 }

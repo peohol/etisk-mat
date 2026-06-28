@@ -108,7 +108,14 @@ export async function runAgent<TSchema extends z.ZodTypeAny>(
           confidence: options.confidence,
           errors: [`Modellkall feilet: ${message}`],
           steps: [
-            { id: createId(), stepType, status: "failed", startedAt, completedAt: failedAt, errors: [message] },
+            {
+              id: createId(),
+              stepType,
+              status: "failed",
+              startedAt,
+              completedAt: failedAt,
+              errors: [message],
+            },
           ],
         },
         "ProvenanceRun",

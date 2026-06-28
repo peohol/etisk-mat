@@ -72,7 +72,10 @@ describe("buildIngredientReviewDecision", () => {
   const opts = { id: "22222222-2222-4222-8222-222222222222", now: TS };
 
   it("bygger en gyldig approved_new-beslutning", () => {
-    const d = buildIngredientReviewDecision({ ingredientId: "ing-x", decision: "approved_new" }, opts);
+    const d = buildIngredientReviewDecision(
+      { ingredientId: "ing-x", decision: "approved_new" },
+      opts,
+    );
     expect(d.decision).toBe("approved_new");
     expect(d.matchedIngredientId).toBeUndefined();
   });

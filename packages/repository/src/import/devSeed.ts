@@ -111,7 +111,9 @@ export function evaluateDevSeedGuard(env: DevSeedEnv, input: DevSeedGuardInput):
     blockers.push("NODE_ENV=production → skriving mot produksjon er ikke tillatt.");
   }
   if (!input.sourceApproved) {
-    blockers.push("Matvaretabellen-SourceRecord er ikke approved/full/nutrition → skriving nektet.");
+    blockers.push(
+      "Matvaretabellen-SourceRecord er ikke approved/full/nutrition → skriving nektet.",
+    );
   }
   if (!url) {
     blockers.push("SUPABASE_URL / NEXT_PUBLIC_SUPABASE_URL mangler → kan ikke koble til.");
@@ -249,7 +251,13 @@ export async function runMatvaretabellenDevSeed(
   if (decision.mode === "blocked") {
     logger.log("BLOKKERT – ingenting skrives:");
     for (const reason of decision.reasons) logger.log(`  - ${reason}`);
-    return { mode: "blocked", wrote: false, plan, reasons: decision.reasons, warnings: decision.warnings };
+    return {
+      mode: "blocked",
+      wrote: false,
+      plan,
+      reasons: decision.reasons,
+      warnings: decision.warnings,
+    };
   }
 
   if (decision.mode === "dry-run") {
@@ -257,7 +265,13 @@ export async function runMatvaretabellenDevSeed(
     logger.log(
       "DRY-RUN – ingenting skrives. Sett ALLOW_DEV_SEED=true (og pek på et DEV-prosjekt) for å skrive.",
     );
-    return { mode: "dry-run", wrote: false, plan, reasons: decision.reasons, warnings: decision.warnings };
+    return {
+      mode: "dry-run",
+      wrote: false,
+      plan,
+      reasons: decision.reasons,
+      warnings: decision.warnings,
+    };
   }
 
   // write-modus
@@ -267,7 +281,9 @@ export async function runMatvaretabellenDevSeed(
 
   logger.log("Resultat per fase (entitet: created/updated/skipped av total):");
   for (const phase of persist.phases) {
-    logger.log(`  - ${phase.entity}: ${phase.created}/${phase.updated}/${phase.skipped} av ${phase.total}`);
+    logger.log(
+      `  - ${phase.entity}: ${phase.created}/${phase.updated}/${phase.skipped} av ${phase.total}`,
+    );
   }
   logger.log(
     `Skrevet=${persist.wrote}. Ingredienser ${persist.ingredientCount}, EvidenceItem ${persist.evidenceCount}, ` +

@@ -47,7 +47,9 @@ function findRepoRoot(startDir: string): string {
     if (parent === dir) break;
     dir = parent;
   }
-  throw new Error("Fant ikke repo-roten (pnpm-workspace.yaml). Kjør fra repoet eller sett PIPELINE_DATA_DIR.");
+  throw new Error(
+    "Fant ikke repo-roten (pnpm-workspace.yaml). Kjør fra repoet eller sett PIPELINE_DATA_DIR.",
+  );
 }
 
 function arg(name: string): string | undefined {
@@ -77,7 +79,17 @@ async function main(): Promise<number> {
     if (
       !candidate ||
       !step ||
-      !["extract", "standardize", "dedup", "canonicalize", "evidence", "score", "explain", "equip", "review"].includes(step)
+      ![
+        "extract",
+        "standardize",
+        "dedup",
+        "canonicalize",
+        "evidence",
+        "score",
+        "explain",
+        "equip",
+        "review",
+      ].includes(step)
     ) {
       console.error(
         "Bruk: pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score|explain|equip|review>",
@@ -125,7 +137,9 @@ async function main(): Promise<number> {
   }
 
   if (command === "apply-reviews") {
-    const result = await handleApplyReviews(baseDir, { dryRun: process.argv.includes("--dry-run") });
+    const result = await handleApplyReviews(baseDir, {
+      dryRun: process.argv.includes("--dry-run"),
+    });
     console.log(result.message);
     return result.ok ? 0 : 1;
   }
@@ -137,7 +151,12 @@ async function main(): Promise<number> {
     const approve = arg("approve");
     const reject = arg("reject");
     const splitIds = (value: string | undefined): string[] =>
-      value ? value.split(",").map((s) => s.trim()).filter(Boolean) : [];
+      value
+        ? value
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [];
     const useLocal = approve !== undefined || reject !== undefined;
     const result = await handleApplyRecipeReviews(baseDir, {
       dryRun: process.argv.includes("--dry-run"),
@@ -171,7 +190,9 @@ async function main(): Promise<number> {
           list.map((item) => validateOrThrow(ReviewResolution, item, "ReviewResolution")),
         );
       } catch (error) {
-        console.error(`Kunne ikke lese --resolutions-file: ${error instanceof Error ? error.message : String(error)}`);
+        console.error(
+          `Kunne ikke lese --resolutions-file: ${error instanceof Error ? error.message : String(error)}`,
+        );
         return 1;
       }
     }
@@ -214,7 +235,9 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  console.error("Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|apply-recipe-reviews|apply-review-issues|intake-submissions|reassess|fill-in|status (se docs/runbooks/routine-oppskriftsimport.md).");
+  console.error(
+    "Ukjent kommando. Bruk: pipeline crawl|run|start|submit|acquire-gaps|apply-reviews|apply-recipe-reviews|apply-review-issues|intake-submissions|reassess|fill-in|status (se docs/runbooks/routine-oppskriftsimport.md).",
+  );
   return 1;
 }
 

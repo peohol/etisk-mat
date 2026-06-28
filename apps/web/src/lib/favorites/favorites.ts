@@ -155,7 +155,9 @@ export async function listMyFavorites(): Promise<FavoriteListItem[] | null> {
   const admin = createSupabaseAdminClient();
   if (admin && favorites.some((favorite) => favorite.kind === "ingredient")) {
     try {
-      for (const ingredient of await SupabaseIngredientRepository.fromSupabaseClient(admin).list()) {
+      for (const ingredient of await SupabaseIngredientRepository.fromSupabaseClient(
+        admin,
+      ).list()) {
         ingredientBySubjectId.set(ingredient.id, {
           name: ingredient.canonicalName,
           slug: ingredient.slug,

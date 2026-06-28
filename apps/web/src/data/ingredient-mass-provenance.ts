@@ -43,7 +43,10 @@ for (const ap of matvaretabellenImport.attributeProvenance as AttributeProvenanc
 }
 
 /** Er kilden godkjent for å reprodusere verdien? `densityGramPerMl` krever `density`-dimensjonen. */
-function publishableFor(attribute: MassAttribute, sourceRecordId: string | undefined): {
+function publishableFor(
+  attribute: MassAttribute,
+  sourceRecordId: string | undefined,
+): {
   publishable: boolean;
   sourceTitle: string;
   sourceId?: string;
@@ -52,7 +55,8 @@ function publishableFor(attribute: MassAttribute, sourceRecordId: string | undef
   if (record === undefined) return { publishable: false, sourceTitle: "ukjent kilde" };
   const approved = record.approvalStatus === "approved" && record.allowedUse === "full";
   const publishable =
-    approved && (attribute !== "densityGramPerMl" || record.allowedForDimensions.includes("density"));
+    approved &&
+    (attribute !== "densityGramPerMl" || record.allowedForDimensions.includes("density"));
   return { publishable, sourceTitle: record.title, sourceId: record.id };
 }
 
@@ -93,7 +97,8 @@ function fromResolver(ingredient: Ingredient): MassFactProvenance[] {
   const result: MassFactProvenance[] = [];
   for (const ap of resolved.attributeProvenance) {
     const attribute = ap.attribute as MassAttribute;
-    const shown = attribute === "densityGramPerMl" ? ingredient.densityGramPerMl : ingredient.gramPerPiece;
+    const shown =
+      attribute === "densityGramPerMl" ? ingredient.densityGramPerMl : ingredient.gramPerPiece;
     // Bare attributter der den re-utledede verdien faktisk er den ingrediensen viser.
     if (shown === undefined || ap.value === undefined || !valuesMatch(ap.value, shown)) continue;
     const { publishable, sourceTitle, sourceId } = publishableFor(

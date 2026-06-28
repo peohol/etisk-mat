@@ -29,9 +29,7 @@ import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
 
 /** Hvorfor masse ikke kunne fastsettes for en linje. */
 export type MassResolutionReason =
-  | "missing_density"
-  | "missing_ingredient"
-  | "missing_canonical_mass";
+  "missing_density" | "missing_ingredient" | "missing_canonical_mass";
 
 /** Strukturert, forklarbart masseresultat for én oppskriftslinje. */
 export interface IngredientMassResult {
@@ -89,7 +87,9 @@ export function resolveIngredientMassGrams(
       ingredientId,
       ok: true,
       grams: displayQuantity * ingredient.gramPerPiece,
-      assumptions: [`Telt enhet: ${displayQuantity} stk × ${ingredient.gramPerPiece} g/stk (standardvekt).`],
+      assumptions: [
+        `Telt enhet: ${displayQuantity} stk × ${ingredient.gramPerPiece} g/stk (standardvekt).`,
+      ],
     };
   }
 
@@ -279,7 +279,10 @@ export function estimateServingMassGrams(
   const totalLines = perIngredient.length;
   const unresolved = perIngredient.filter((result) => !result.ok);
   const resolvedLines = totalLines - unresolved.length;
-  const totalResolvedMassGrams = perIngredient.reduce((sum, result) => sum + (result.grams ?? 0), 0);
+  const totalResolvedMassGrams = perIngredient.reduce(
+    (sum, result) => sum + (result.grams ?? 0),
+    0,
+  );
   const servings = recipe.servings;
   return {
     servings,

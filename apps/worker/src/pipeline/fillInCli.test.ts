@@ -65,7 +65,14 @@ describe("applyMassFillIn (ADR 0095)", () => {
     const template = FillInTemplate.parse({
       candidateId: "c",
       entries: [
-        { ingredientId: "ing-avokado", name: "Avokado", missing: ["masse"], canonicalQuantity: 200, canonicalUnit: "g", rationale: null },
+        {
+          ingredientId: "ing-avokado",
+          name: "Avokado",
+          missing: ["masse"],
+          canonicalQuantity: 200,
+          canonicalUnit: "g",
+          rationale: null,
+        },
       ],
     });
     const out = applyMassFillIn(parkedRecipe(), template);
@@ -77,7 +84,14 @@ describe("applyMassFillIn (ADR 0095)", () => {
     const template = FillInTemplate.parse({
       candidateId: "c",
       entries: [
-        { ingredientId: "ing-ukjent", name: "Ukjent", missing: ["masse"], canonicalQuantity: 50, canonicalUnit: "g", rationale: "x" },
+        {
+          ingredientId: "ing-ukjent",
+          name: "Ukjent",
+          missing: ["masse"],
+          canonicalQuantity: 50,
+          canonicalUnit: "g",
+          rationale: "x",
+        },
       ],
     });
     const out = applyMassFillIn(parkedRecipe(), template);
@@ -99,7 +113,13 @@ describe("applyEnvironmentFillIn (ADR 0095)", () => {
     const template = FillInTemplate.parse({
       candidateId: "c",
       entries: [
-        { ingredientId: "ing-fill-test", name: "Testvare", missing: ["miljø"], pooreNemecekProduct: product, rationale: "passer kategorien" },
+        {
+          ingredientId: "ing-fill-test",
+          name: "Testvare",
+          missing: ["miljø"],
+          pooreNemecekProduct: product,
+          rationale: "passer kategorien",
+        },
       ],
     });
     const out = applyEnvironmentFillIn(template, fixturesDir);
@@ -115,7 +135,13 @@ describe("applyEnvironmentFillIn (ADR 0095)", () => {
     const template = FillInTemplate.parse({
       candidateId: "c",
       entries: [
-        { ingredientId: "ing-x", name: "X", missing: ["miljø"], pooreNemecekProduct: "Ikke Et Ekte Produkt", rationale: "x" },
+        {
+          ingredientId: "ing-x",
+          name: "X",
+          missing: ["miljø"],
+          pooreNemecekProduct: "Ikke Et Ekte Produkt",
+          rationale: "x",
+        },
       ],
     });
     const out = applyEnvironmentFillIn(template, fixturesDir);
@@ -128,7 +154,13 @@ describe("applyEnvironmentFillIn (ADR 0095)", () => {
     const template = FillInTemplate.parse({
       candidateId: "c",
       entries: [
-        { ingredientId: "ing-y", name: "Y", missing: ["miljø"], pooreNemecekProduct: product, rationale: null },
+        {
+          ingredientId: "ing-y",
+          name: "Y",
+          missing: ["miljø"],
+          pooreNemecekProduct: product,
+          rationale: null,
+        },
       ],
     });
     const out = applyEnvironmentFillIn(template, fixturesDir);
@@ -170,7 +202,8 @@ describe("handleFillIn (ende-til-ende)", () => {
       sourceUrl: "https://www.example.com/g",
       fingerprint: "url:example.com/g",
       recipeId: "recipe-guac",
-      lastError: "HOLDT TILBAKE (for lite kildebelagt data). Mangler: Avokado mangler masse, ernæring, miljø.",
+      lastError:
+        "HOLDT TILBAKE (for lite kildebelagt data). Mangler: Avokado mangler masse, ernæring, miljø.",
       provenanceRunIds: ["a", "b", "c", "d"],
       discoveredAt: TS,
       statusChangedAt: TS,
@@ -200,7 +233,9 @@ describe("handleFillIn (ende-til-ende)", () => {
     const template = FillInTemplate.parse(
       JSON.parse(await readFile(path.join(baseDir, "work", "cand-guac", "fill-in.json"), "utf8")),
     );
-    expect(template.entries.some((e) => e.ingredientId === "ing-avokado" && e.missing.includes("masse"))).toBe(true);
+    expect(
+      template.entries.some((e) => e.ingredientId === "ing-avokado" && e.missing.includes("masse")),
+    ).toBe(true);
   });
 
   it("--apply setter masse og re-innta kandidaten (→ canonicalized)", async () => {
@@ -209,7 +244,14 @@ describe("handleFillIn (ende-til-ende)", () => {
     const filled = {
       candidateId: "cand-guac",
       entries: [
-        { ingredientId: "ing-avokado", name: "Avokado", missing: ["masse", "ernæring", "miljø"], canonicalQuantity: 200, canonicalUnit: "g", rationale: "2 stk ≈ 200 g" },
+        {
+          ingredientId: "ing-avokado",
+          name: "Avokado",
+          missing: ["masse", "ernæring", "miljø"],
+          canonicalQuantity: 200,
+          canonicalUnit: "g",
+          rationale: "2 stk ≈ 200 g",
+        },
       ],
     };
     await writeFile(
@@ -218,7 +260,11 @@ describe("handleFillIn (ende-til-ende)", () => {
       "utf8",
     );
 
-    const result = await handleFillIn(baseDir, { candidateId: "cand-guac", apply: true, now: () => new Date(TS) });
+    const result = await handleFillIn(baseDir, {
+      candidateId: "cand-guac",
+      apply: true,
+      now: () => new Date(TS),
+    });
     expect(result.ok).toBe(true);
     expect(result.message).toContain("canonicalized");
 
@@ -243,7 +289,13 @@ describe("handleFillIn (ende-til-ende)", () => {
     const filled = {
       candidateId: "cand-guac",
       entries: [
-        { ingredientId: "ing-fill-miljo", name: "Testvare", missing: ["miljø"], pooreNemecekProduct: product, rationale: "passer kategorien" },
+        {
+          ingredientId: "ing-fill-miljo",
+          name: "Testvare",
+          missing: ["miljø"],
+          pooreNemecekProduct: product,
+          rationale: "passer kategorien",
+        },
       ],
     };
     await writeFile(

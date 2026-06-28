@@ -87,7 +87,9 @@ function setup(environment: "production" | "fixture" = "production") {
   const store = new FakeAliasStore();
   const snapshots = new FakeSnapshotStore();
   snapshots.rows.set(SNAP_UUID, toSourceSnapshotRow(SourceMetadata.parse(sourceInput())));
-  const repo = new SupabaseIngredientAliasRepository(store, snapshots, { context: { environment } });
+  const repo = new SupabaseIngredientAliasRepository(store, snapshots, {
+    context: { environment },
+  });
   return { store, snapshots, repo };
 }
 
@@ -131,9 +133,9 @@ describe("SupabaseIngredientAliasRepository (fakes)", () => {
 
   it("avviser ikke-UUID ingredientId under produksjonspolicy", async () => {
     const { repo, store } = setup();
-    await expect(repo.save(aliasInput(ALIAS_UUID, { ingredientId: "ing-1" }))).rejects.toBeInstanceOf(
-      RepositoryError,
-    );
+    await expect(
+      repo.save(aliasInput(ALIAS_UUID, { ingredientId: "ing-1" })),
+    ).rejects.toBeInstanceOf(RepositoryError);
     expect(store.rows.size).toBe(0);
   });
 

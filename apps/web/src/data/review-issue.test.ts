@@ -47,7 +47,9 @@ describe("buildReviewResolution", () => {
   });
 
   it("kaster når set_quantity mangler structuredPayload", () => {
-    expect(() => buildReviewResolution({ issueId: "issue-1", action: "set_quantity" }, OPTS)).toThrow();
+    expect(() =>
+      buildReviewResolution({ issueId: "issue-1", action: "set_quantity" }, OPTS),
+    ).toThrow();
   });
 
   it("kaster når enter_data mangler freeText (også når den er blank)", () => {
@@ -85,7 +87,10 @@ describe("availableResolutionActions", () => {
       "remove",
       "dismiss",
     ]);
-    expect(availableResolutionActions("prep_cook_inconsistency", false)).toEqual(["edit_steps", "dismiss"]);
+    expect(availableResolutionActions("prep_cook_inconsistency", false)).toEqual([
+      "edit_steps",
+      "dismiss",
+    ]);
   });
 
   it("rører ikke recipe-redigerende handlinger (remove/set_quantity virker uansett status)", () => {
@@ -141,7 +146,13 @@ describe("openIssueCountByCandidate", () => {
   it("trekker fra problemer som har en resolusjon", () => {
     const issues = [issue("i-1", "cand-a"), issue("i-2", "cand-a")];
     const resolutions = [
-      ReviewResolution.parse({ id: "res-1", issueId: "i-1", action: "dismiss", createdAt: TS, updatedAt: TS }),
+      ReviewResolution.parse({
+        id: "res-1",
+        issueId: "i-1",
+        action: "dismiss",
+        createdAt: TS,
+        updatedAt: TS,
+      }),
     ];
     const counts = openIssueCountByCandidate(issues, resolutions);
     expect(counts.get("cand-a")).toBe(1);
@@ -150,7 +161,13 @@ describe("openIssueCountByCandidate", () => {
   it("utelater kandidater uten åpne problemer", () => {
     const issues = [issue("i-1", "cand-a")];
     const resolutions = [
-      ReviewResolution.parse({ id: "res-1", issueId: "i-1", action: "dismiss", createdAt: TS, updatedAt: TS }),
+      ReviewResolution.parse({
+        id: "res-1",
+        issueId: "i-1",
+        action: "dismiss",
+        createdAt: TS,
+        updatedAt: TS,
+      }),
     ];
     expect(openIssueCountByCandidate(issues, resolutions).has("cand-a")).toBe(false);
   });

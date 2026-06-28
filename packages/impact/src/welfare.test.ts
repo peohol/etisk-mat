@@ -9,7 +9,13 @@ import {
 
 // Kun norsk meieri-kontekst; parmesan (italiensk) er bevisst utelatt (Codex P2).
 const DAIRY_IDS = ["ing-mvt-melk", "ing-mvt-smor", "ing-mvt-gulost"];
-const WQ_UNITS = ["wq_behaviour", "wq_environment", "wq_feeding", "wq_health", "wq_slaughter"].sort();
+const WQ_UNITS = [
+  "wq_behaviour",
+  "wq_environment",
+  "wq_feeding",
+  "wq_health",
+  "wq_slaughter",
+].sort();
 
 describe("Melkeku-velferd (welfare-rubric-cattle@0.1.0, ADR 0075)", () => {
   it("dekker de fire meieri-ingrediensene med fem gyldige wq_*-bevis hver", () => {

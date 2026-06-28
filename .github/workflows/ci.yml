@@ -126,4 +126,3 @@ jobs:
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/etisk_mat_test
         run: pnpm test:supabase-import
-

@@ -85,7 +85,11 @@ export default async function HomePage() {
         </h2>
         <div className="emd-cards">
           {FEATURE_CARDS.map((card) => (
-            <div key={card.title} className="em-card em-card--pad" style={{ display: "flex", gap: 12 }}>
+            <div
+              key={card.title}
+              className="em-card em-card--pad"
+              style={{ display: "flex", gap: 12 }}
+            >
               <span
                 style={{
                   width: 34,
@@ -132,9 +136,12 @@ export default async function HomePage() {
             Se alle <Icon name="chevron" size={13} />
           </Link>
         </div>
-        <FeaturedRecipes items={ranked} isLoggedIn={userPrefs !== null} serverInitial={serverInitial} />
+        <FeaturedRecipes
+          items={ranked}
+          isLoggedIn={userPrefs !== null}
+          serverInitial={serverInitial}
+        />
       </section>
-
     </div>
   );
 }

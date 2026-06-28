@@ -15,7 +15,12 @@ export * from "./snapshotHash";
 export * from "./ssb/jsonStat";
 export * from "./ssb/rawSchema";
 export * from "./ssb/buildSnapshot";
-export { buildFoodGroupQuery, fetchKpiFoodGroups, type FetchKpiOptions, type FetchKpiResult } from "./ssb/api";
+export {
+  buildFoodGroupQuery,
+  fetchKpiFoodGroups,
+  type FetchKpiOptions,
+  type FetchKpiResult,
+} from "./ssb/api";
 export { ssbPriceSnapshot } from "./ssb/snapshot";
 
 // Helsedirektoratet – scoring_methodology (nøkkel-gated)
@@ -48,7 +53,10 @@ export {
   type PriceAcquireResult,
   type PriceAcquireStatus,
 } from "./kassalapp/acquireRunner";
-export { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "./kassalapp/ingredientMap";
+export {
+  KASSALAPP_INGREDIENT_MAP,
+  type KassalappIngredientMapping,
+} from "./kassalapp/ingredientMap";
 export {
   searchProducts,
   productsByEan,

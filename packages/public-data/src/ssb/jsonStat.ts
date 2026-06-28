@@ -19,7 +19,10 @@ const JsonStatCategory = z
     index: z.record(z.string(), z.number()),
     label: z.record(z.string(), z.string()),
     unit: z
-      .record(z.string(), z.object({ base: z.string().optional(), decimals: z.number().optional() }).passthrough())
+      .record(
+        z.string(),
+        z.object({ base: z.string().optional(), decimals: z.number().optional() }).passthrough(),
+      )
       .optional(),
   })
   .passthrough();
@@ -92,7 +95,9 @@ export function parseKpiDataset(dataset: JsonStatDataset): ParsedKpiDataset {
   }
   const groupId = dataset.id.find((d) => d !== timeId && d !== metricId);
   if (groupId === undefined) {
-    throw new Error("Fant ingen varegruppe-dimensjon (verken tid eller metrikk) i JSON-stat2-svaret.");
+    throw new Error(
+      "Fant ingen varegruppe-dimensjon (verken tid eller metrikk) i JSON-stat2-svaret.",
+    );
   }
 
   // Steglengder for den rad-major `value`-arrayen: stride[p] = produktet av størrelsene etter p.
@@ -111,7 +116,9 @@ export function parseKpiDataset(dataset: JsonStatDataset): ParsedKpiDataset {
   const timeIndex = dataset.dimension[timeId]?.category.index ?? {};
   const timeEntries = Object.entries(timeIndex);
   if (timeEntries.length !== 1) {
-    throw new Error(`Forventet nøyaktig én måned, fikk ${timeEntries.length}. Spør om én periode (top 1).`);
+    throw new Error(
+      `Forventet nøyaktig én måned, fikk ${timeEntries.length}. Spør om én periode (top 1).`,
+    );
   }
   const [timeCode, timeIdx] = timeEntries[0] as [string, number];
   const timeLabel = dataset.dimension[timeId]?.category.label[timeCode] ?? timeCode;
@@ -130,7 +137,8 @@ export function parseKpiDataset(dataset: JsonStatDataset): ParsedKpiDataset {
   const groups: ParsedGroup[] = groupCodes.map(([code, gIdx]) => {
     const byContent: Record<string, number | null> = {};
     for (const [contentCode, cIdx] of contentCodes) {
-      const flat = gIdx * strides[groupPos]! + cIdx * strides[metricPos]! + timeIdx * strides[timePos]!;
+      const flat =
+        gIdx * strides[groupPos]! + cIdx * strides[metricPos]! + timeIdx * strides[timePos]!;
       const status = dataset.status?.[String(flat)];
       byContent[contentCode] = status !== undefined ? null : (dataset.value[flat] ?? null);
     }

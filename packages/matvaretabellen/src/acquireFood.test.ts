@@ -171,10 +171,14 @@ describe("rowSourceIds + mergeSourceCodes (ADR 0073: provenans for kildekoder)",
   it("KASTER hvis en ny kildekode mangler beskrivelse (ingen hull i provenansen)", () => {
     // «C» mangler i descriptions ⇒ skal kaste.
     expect(() =>
-      mergeSourceCodes({}, row, new Map([
-        ["A", "a"],
-        ["B", "b"],
-      ])),
+      mergeSourceCodes(
+        {},
+        row,
+        new Map([
+          ["A", "a"],
+          ["B", "b"],
+        ]),
+      ),
     ).toThrow(/C/);
   });
 });
@@ -242,10 +246,9 @@ describe("proposeSelection", () => {
   });
 
   it("respekterer en manuelt valgt kategori og noterer det i rationale", () => {
-    const selection = proposeSelection(
-      buildApiFood({ foodName: "Gulrot, norsk, rå" }),
-      { category: "grønnsak" },
-    );
+    const selection = proposeSelection(buildApiFood({ foodName: "Gulrot, norsk, rå" }), {
+      category: "grønnsak",
+    });
     expect(selection.category).toBe("grønnsak");
     expect(selection.rationale).toMatch(/valgt manuelt/);
   });

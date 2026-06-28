@@ -67,7 +67,9 @@ describe("planReassessment", () => {
   it("gir tom plan når ingenting er utdatert", () => {
     const plan = planReassessment({
       candidates: [{ id: "c1", status: "published" }],
-      scoresByCandidate: new Map([["c1", [score("health", CURRENT_RECIPE_FORMULA_VERSIONS.health!)]]]),
+      scoresByCandidate: new Map([
+        ["c1", [score("health", CURRENT_RECIPE_FORMULA_VERSIONS.health!)]],
+      ]),
     });
     expect(plan).toEqual([]);
   });

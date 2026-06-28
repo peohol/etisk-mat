@@ -117,7 +117,9 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
       return;
     }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>("[data-suggestion]") ?? []);
+    const items = Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>("[data-suggestion]") ?? [],
+    );
     if (items.length === 0) return;
     event.preventDefault();
     const current = items.indexOf(document.activeElement as HTMLElement);
@@ -139,7 +141,11 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
       }}
     >
-      <form onSubmit={submit} className="em-search" style={heightDesktop ? { height: 40 } : undefined}>
+      <form
+        onSubmit={submit}
+        className="em-search"
+        style={heightDesktop ? { height: 40 } : undefined}
+      >
         <Icon name="search" size={17} />
         <input
           ref={inputRef}
@@ -231,7 +237,12 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
             ) : null}
           </div>
 
-          <button type="button" data-suggestion className="em-searchmenu__all" onClick={() => goToResults(q)}>
+          <button
+            type="button"
+            data-suggestion
+            className="em-searchmenu__all"
+            onClick={() => goToResults(q)}
+          >
             <Icon name="search" size={15} />
             <span>Vis alle resultater</span>
             <Icon name="chevron" size={15} />

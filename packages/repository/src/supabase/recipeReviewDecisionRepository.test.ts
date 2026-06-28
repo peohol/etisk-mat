@@ -51,8 +51,20 @@ describe("SupabaseRecipeReviewDecisionRepository", () => {
 
   it("upsert erstatter forrige beslutning for samme kandidat (én per kandidat)", async () => {
     const { repo: r, store } = repo();
-    await r.upsert({ id: UUID_A, candidateId: "cand-1", decision: "approved", createdAt: TS, updatedAt: TS });
-    await r.upsert({ id: UUID_B, candidateId: "cand-1", decision: "rejected", createdAt: TS, updatedAt: TS });
+    await r.upsert({
+      id: UUID_A,
+      candidateId: "cand-1",
+      decision: "approved",
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    await r.upsert({
+      id: UUID_B,
+      candidateId: "cand-1",
+      decision: "rejected",
+      createdAt: TS,
+      updatedAt: TS,
+    });
     expect(store.rows.size).toBe(1);
     expect((await r.findByCandidate("cand-1"))?.decision).toBe("rejected");
   });
@@ -60,14 +72,26 @@ describe("SupabaseRecipeReviewDecisionRepository", () => {
   it("avviser ugyldig avgjørelse", async () => {
     const { repo: r } = repo();
     await expect(
-      r.upsert({ id: UUID_A, candidateId: "cand-1", decision: "maybe", createdAt: TS, updatedAt: TS }),
+      r.upsert({
+        id: UUID_A,
+        candidateId: "cand-1",
+        decision: "maybe",
+        createdAt: TS,
+        updatedAt: TS,
+      }),
     ).rejects.toBeInstanceOf(RepositoryValidationError);
   });
 
   it("krever UUID på beslutningens id i produksjon", async () => {
     const { repo: r } = repo();
     await expect(
-      r.upsert({ id: "rev-1", candidateId: "cand-1", decision: "approved", createdAt: TS, updatedAt: TS }),
+      r.upsert({
+        id: "rev-1",
+        candidateId: "cand-1",
+        decision: "approved",
+        createdAt: TS,
+        updatedAt: TS,
+      }),
     ).rejects.toBeInstanceOf(RepositoryError);
   });
 
@@ -78,7 +102,13 @@ describe("SupabaseRecipeReviewDecisionRepository", () => {
 
   it("list + deleteByCandidate", async () => {
     const { repo: r } = repo();
-    await r.upsert({ id: UUID_A, candidateId: "cand-1", decision: "approved", createdAt: TS, updatedAt: TS });
+    await r.upsert({
+      id: UUID_A,
+      candidateId: "cand-1",
+      decision: "approved",
+      createdAt: TS,
+      updatedAt: TS,
+    });
     expect(await r.list()).toHaveLength(1);
     expect(await r.deleteByCandidate("cand-1")).toBe(true);
     expect(await r.list()).toHaveLength(0);

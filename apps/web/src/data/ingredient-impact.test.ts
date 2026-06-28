@@ -41,9 +41,9 @@ describe("ingredientImpactScores (Fase 5)", () => {
     expect(result.environmentScore?.dimension).toBe("environment");
     expect(result.welfareScore?.dimension).toBe("welfare");
     expect(result.welfareApplicable).toBe(true);
-    expect(result.welfareSources.some((source) => source.id === "src-animalia-kjottets-tilstand")).toBe(
-      true,
-    );
+    expect(
+      result.welfareSources.some((source) => source.id === "src-animalia-kjottets-tilstand"),
+    ).toBe(true);
   });
 
   it("gir velferd for egg via pipeline-id (ing-mvt-egg) – uavhengig av korpus-medlemskap", () => {

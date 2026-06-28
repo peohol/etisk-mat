@@ -42,7 +42,9 @@ function makeInMemoryRepos(): MatvaretabellenSeedRepositories {
   return {
     ingredients: new InMemoryRepository(Ingredient, { name: "Ingredient" }),
     evidence: new InMemoryRepository(EvidenceItem, { name: "EvidenceItem" }),
-    attributeProvenance: new InMemoryRepository(AttributeProvenance, { name: "AttributeProvenance" }),
+    attributeProvenance: new InMemoryRepository(AttributeProvenance, {
+      name: "AttributeProvenance",
+    }),
     sourceRecords: new InMemoryRepository(SourceRecord, { name: "SourceRecord" }),
     provenanceRuns: new InMemoryRepository(ProvenanceRun, { name: "ProvenanceRun" }),
     sourceSnapshots: new InMemoryRepository(SourceMetadata, { name: "SourceSnapshot" }),
@@ -208,7 +210,11 @@ describe("runMatvaretabellenDevSeed", () => {
 
   it("write-modus er idempotent (ny kjøring oppdaterer, dupliserer ikke)", async () => {
     const repos = makeInMemoryRepos();
-    await runMatvaretabellenDevSeed({ env: WRITE_ENV, logger: { log: () => {} }, buildRepositories: () => repos });
+    await runMatvaretabellenDevSeed({
+      env: WRITE_ENV,
+      logger: { log: () => {} },
+      buildRepositories: () => repos,
+    });
     const second = await runMatvaretabellenDevSeed({
       env: WRITE_ENV,
       logger: { log: () => {} },

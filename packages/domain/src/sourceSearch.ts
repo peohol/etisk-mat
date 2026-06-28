@@ -82,7 +82,10 @@ export function enforceSourceAllowlist(
     // NOEN matchende oppføring tillater dimensjonen. Ellers blir dommen avhengig av rekkefølgen.
     const matching = allowlist.filter((e) => hostMatchesDomain(host, e.domain));
     if (matching.length === 0) {
-      rejected.push({ candidate, reason: `Domenet ${normalizeHost(host)} er ikke på allowlisten.` });
+      rejected.push({
+        candidate,
+        reason: `Domenet ${normalizeHost(host)} er ikke på allowlisten.`,
+      });
       continue;
     }
 

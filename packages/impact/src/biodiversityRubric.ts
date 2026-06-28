@@ -53,10 +53,30 @@ const PRODUCT_RISK: Readonly<Record<string, BiodiversitySuggestion>> = {
 // Tempererte / lav-avskogingsrisiko plantevekster (resten av snapshot-listen). Eksplisitt opplistet
 // så vi ikke gjetter «low» for ukjente/utelatte produkter.
 const LOW_PRODUCTS: ReadonlySet<string> = new Set([
-  "Apples", "Barley (Beer)", "Beet Sugar", "Berries & Grapes", "Brassicas", "Citrus Fruit",
-  "Groundnuts", "Maize (Meal)", "Nuts", "Oatmeal", "Olive Oil", "Onions & Leeks", "Other Fruit",
-  "Other Pulses", "Other Vegetables", "Peas", "Potatoes", "Rapeseed Oil", "Rice", "Root Vegetables",
-  "Sunflower Oil", "Tomatoes", "Wheat & Rye (Bread)", "Wine",
+  "Apples",
+  "Barley (Beer)",
+  "Beet Sugar",
+  "Berries & Grapes",
+  "Brassicas",
+  "Citrus Fruit",
+  "Groundnuts",
+  "Maize (Meal)",
+  "Nuts",
+  "Oatmeal",
+  "Olive Oil",
+  "Onions & Leeks",
+  "Other Fruit",
+  "Other Pulses",
+  "Other Vegetables",
+  "Peas",
+  "Potatoes",
+  "Rapeseed Oil",
+  "Rice",
+  "Root Vegetables",
+  "Sunflower Oil",
+  "Tomatoes",
+  "Wheat & Rye (Bread)",
+  "Wine",
 ]);
 
 // Nøkkelord (norsk) → (risiko, vare), brukt KUN når P&N-produkt ikke er kjent. Avskogings-stammene
@@ -65,7 +85,9 @@ const LOW_PRODUCTS: ReadonlySet<string> = new Set([
 // tolerante (ADR 0091): «sau»→«sauer», «lam»→«lammet», «okse»→«okser», «ku»→«kuer» – men avgrenset, så
 // «saus»/«lampe» fortsatt IKKE treffer (`s`/`pe` er ikke bøyningsendelser etter `sau`/`lam` slik at
 // hele ordet dekkes). Flagget skiller PREFIKS- fra BØYNINGS-ledd.
-const KEYWORD_RISK: ReadonlyArray<readonly [string, DeforestationRisk, string, "prefix" | "inflected"]> = [
+const KEYWORD_RISK: ReadonlyArray<
+  readonly [string, DeforestationRisk, string, "prefix" | "inflected"]
+> = [
   ["soya|tofu|tempeh|edamame|miso|plantebasert", "very_high", "soya", "prefix"],
   ["palme", "very_high", "palmeolje", "prefix"],
   ["kakao|sjokolade", "high", "kakao (tropisk)", "prefix"],
@@ -80,7 +102,8 @@ const KEYWORD_RISK: ReadonlyArray<readonly [string, DeforestationRisk, string, "
 const FOLDED_KEYWORD_RISK: ReadonlyArray<readonly [RegExp, DeforestationRisk, string]> =
   KEYWORD_RISK.map(([stems, risk, commodity, mode]) => {
     const folded = foldDiacritics(stems);
-    const source = mode === "prefix" ? `\\b(?:${folded})` : `\\b(?:${folded})${NORWEGIAN_INFLECTION_SUFFIX}`;
+    const source =
+      mode === "prefix" ? `\\b(?:${folded})` : `\\b(?:${folded})${NORWEGIAN_INFLECTION_SUFFIX}`;
     return [new RegExp(source), risk, commodity] as const;
   });
 

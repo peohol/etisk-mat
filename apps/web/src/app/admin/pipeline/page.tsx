@@ -28,7 +28,9 @@ function StatusBadge({ status }: { status: string }) {
         : status === "published"
           ? "bg-green-100 text-green-800"
           : "bg-gray-100 text-gray-700";
-  return <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${tone}`}>{status}</span>;
+  return (
+    <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${tone}`}>{status}</span>
+  );
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -99,63 +101,69 @@ export default async function AdminPipelinePage() {
                 {candidates.map((candidate) => {
                   const decision = decisionByCandidate.get(candidate.id);
                   return (
-                  <li key={candidate.id} className="rounded-lg border border-gray-200 p-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-medium text-gray-900">
-                        {candidate.sourceTitle ?? candidate.recipeId ?? candidate.id}
-                      </span>
-                      <StatusBadge status={candidate.status} />
-                    </div>
-                    <p className="mt-1 break-all text-xs text-gray-500">{candidate.sourceUrl}</p>
-                    <p className="mt-1 text-sm text-gray-600">Neste: {statusNextAction(candidate.status)}</p>
-                    {candidate.status === "needs_review" ? (
-                      <p className="mt-2 text-sm">
-                        {decision ? (
-                          <span className="text-gray-700">
-                            Din vurdering:{" "}
-                            <span className="font-medium">
-                              {RECIPE_DECISION_LABEL[decision.decision] ?? decision.decision}
-                            </span>{" "}
-                            –{" "}
+                    <li key={candidate.id} className="rounded-lg border border-gray-200 p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-medium text-gray-900">
+                          {candidate.sourceTitle ?? candidate.recipeId ?? candidate.id}
+                        </span>
+                        <StatusBadge status={candidate.status} />
+                      </div>
+                      <p className="mt-1 break-all text-xs text-gray-500">{candidate.sourceUrl}</p>
+                      <p className="mt-1 text-sm text-gray-600">
+                        Neste: {statusNextAction(candidate.status)}
+                      </p>
+                      {candidate.status === "needs_review" ? (
+                        <p className="mt-2 text-sm">
+                          {decision ? (
+                            <span className="text-gray-700">
+                              Din vurdering:{" "}
+                              <span className="font-medium">
+                                {RECIPE_DECISION_LABEL[decision.decision] ?? decision.decision}
+                              </span>{" "}
+                              –{" "}
+                              <Link
+                                href={`/admin/pipeline/${candidate.id}`}
+                                className="font-medium text-gray-900 hover:underline"
+                              >
+                                endre
+                              </Link>
+                            </span>
+                          ) : (
                             <Link
                               href={`/admin/pipeline/${candidate.id}`}
-                              className="font-medium text-gray-900 hover:underline"
+                              className="font-medium text-amber-800 hover:underline"
                             >
-                              endre
+                              Vurder oppskrift →
                             </Link>
-                          </span>
-                        ) : (
+                          )}
+                        </p>
+                      ) : null}
+                      {candidate.status !== "rejected" &&
+                      (openIssuesByCandidate.get(candidate.id) ?? 0) > 0 ? (
+                        <p className="mt-1 text-sm">
                           <Link
                             href={`/admin/pipeline/${candidate.id}`}
                             className="font-medium text-amber-800 hover:underline"
                           >
-                            Vurder oppskrift →
+                            {openIssuesByCandidate.get(candidate.id)} åpne problemer – se og løs →
                           </Link>
-                        )}
-                      </p>
-                    ) : null}
-                    {candidate.status !== "rejected" && (openIssuesByCandidate.get(candidate.id) ?? 0) > 0 ? (
-                      <p className="mt-1 text-sm">
-                        <Link
-                          href={`/admin/pipeline/${candidate.id}`}
-                          className="font-medium text-amber-800 hover:underline"
-                        >
-                          {openIssuesByCandidate.get(candidate.id)} åpne problemer – se og løs →
-                        </Link>
-                      </p>
-                    ) : null}
-                    {candidate.coverage ? (
-                      <p className="mt-1 text-sm text-gray-700">
-                        Ernæringsdekning: {candidate.coverage.covered}/{candidate.coverage.total}
-                        {candidate.coverage.gaps.length > 0 ? (
-                          <span className="text-gray-500"> – mangler: {candidate.coverage.gaps.join(", ")}</span>
-                        ) : null}
-                      </p>
-                    ) : null}
-                    {candidate.lastError ? (
-                      <p className="mt-1 text-sm text-red-700">Feil: {candidate.lastError}</p>
-                    ) : null}
-                  </li>
+                        </p>
+                      ) : null}
+                      {candidate.coverage ? (
+                        <p className="mt-1 text-sm text-gray-700">
+                          Ernæringsdekning: {candidate.coverage.covered}/{candidate.coverage.total}
+                          {candidate.coverage.gaps.length > 0 ? (
+                            <span className="text-gray-500">
+                              {" "}
+                              – mangler: {candidate.coverage.gaps.join(", ")}
+                            </span>
+                          ) : null}
+                        </p>
+                      ) : null}
+                      {candidate.lastError ? (
+                        <p className="mt-1 text-sm text-red-700">Feil: {candidate.lastError}</p>
+                      ) : null}
+                    </li>
                   );
                 })}
               </ul>

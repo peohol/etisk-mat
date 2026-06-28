@@ -284,7 +284,10 @@ export function recipeImportPolicyViolation(
 function withDeterministicProvenance(
   client: ModelClient,
   context: {
-    candidate: Pick<RecipeCandidate, "id" | "sourceRecordId" | "sourceUrl" | "sourceTitle" | "discoveredAt">;
+    candidate: Pick<
+      RecipeCandidate,
+      "id" | "sourceRecordId" | "sourceUrl" | "sourceTitle" | "discoveredAt"
+    >;
     record: SourceRecord;
     extractTitle: string;
     now: () => Date;
@@ -507,9 +510,7 @@ export async function runStandardizeStep(
     standardization.data.ingredients,
   );
   if (mismatches.length > 0) {
-    const detail = mismatches
-      .map((m) => `«${m.line}» (${m.sourceQuantity} ${m.unit})`)
-      .join(", ");
+    const detail = mismatches.map((m) => `«${m.line}» (${m.sourceQuantity} ${m.unit})`).join(", ");
     const halted = await haltCandidate(
       candidate,
       `Mengde-kryssjekk: kilden oppgir ${detail}, men ingen ingrediens i utkastet har tilsvarende kanonisk mengde – mulig feiltolket tall (ADR 0101).`,
@@ -648,14 +649,15 @@ export async function runCanonicalizeStep(
   client: ModelClient,
   stores: PipelineStores,
 ): Promise<
-  StepResult<{ recipe: Recipe; result: RecipeCanonicalizationResult; lineMatches: CanonicalizationLineMatch[] }>
+  StepResult<{
+    recipe: Recipe;
+    result: RecipeCanonicalizationResult;
+    lineMatches: CanonicalizationLineMatch[];
+  }>
 > {
   const references = recipeCanonicalizationReferences(artifacts.recipe, artifacts.extract);
   const candidates = await stores.ingredients.listCanonical();
-  const canonicalization = await canonicalizeRecipeIngredients(
-    { references, candidates },
-    client,
-  );
+  const canonicalization = await canonicalizeRecipeIngredients({ references, candidates }, client);
   if (!canonicalization.data) {
     const halted = await haltCandidate(
       candidate,
@@ -738,7 +740,11 @@ export async function runCanonicalizeStep(
     // info når en ingrediens opprettes. Settes bare ved et trygt kildetreff (ellers ingen verdi).
     const massFacts =
       decision.proposedNameNb !== undefined
-        ? resolveIngredientMassFacts(decision.recipeIngredientId, decision.proposedNameNb, timestamp)
+        ? resolveIngredientMassFacts(
+            decision.recipeIngredientId,
+            decision.proposedNameNb,
+            timestamp,
+          )
         : undefined;
     const draft = validateOrThrow(
       Ingredient,
@@ -802,18 +808,22 @@ export async function runCanonicalizeStep(
   // kan matche samme kanoniske ingrediens med ulik confidence, så en id-nøkkel ville skjult den ene
   // (Codex P1). Bygges fra ORIGINALlinjene (før re-nøkling) joinet mot avgjørelsene per kilde-id, i
   // oppskriftens rekkefølge (re-nøklingen bevarer rekkefølgen). Persisteres av CLI-et for review-steget.
-  const decisionByOriginalId = new Map(decisions.map((decision) => [decision.recipeIngredientId, decision]));
-  const lineMatches: CanonicalizationLineMatch[] = artifacts.recipe.ingredients.map((line, linePosition) => {
-    const decision = decisionByOriginalId.get(line.ingredientId);
-    return {
-      linePosition,
-      ingredientId: idMapping.get(line.ingredientId) ?? line.ingredientId,
-      decision: decision?.decision === "match_existing" ? "match_existing" : "create_new",
-      mergeConfidence: decision?.mergeConfidence ?? 1,
-      mergeReason: decision?.mergeReason ?? "Ingen begrunnelse registrert.",
-      reviewFlags: decision?.reviewFlags ?? [],
-    };
-  });
+  const decisionByOriginalId = new Map(
+    decisions.map((decision) => [decision.recipeIngredientId, decision]),
+  );
+  const lineMatches: CanonicalizationLineMatch[] = artifacts.recipe.ingredients.map(
+    (line, linePosition) => {
+      const decision = decisionByOriginalId.get(line.ingredientId);
+      return {
+        linePosition,
+        ingredientId: idMapping.get(line.ingredientId) ?? line.ingredientId,
+        decision: decision?.decision === "match_existing" ? "match_existing" : "create_new",
+        mergeConfidence: decision?.mergeConfidence ?? 1,
+        mergeReason: decision?.mergeReason ?? "Ingen begrunnelse registrert.",
+        reviewFlags: decision?.reviewFlags ?? [],
+      };
+    },
+  );
 
   const advanced = await advanceCandidate(
     candidate,
@@ -899,7 +909,11 @@ export async function runGatherEvidenceStep(
       // Registrer ALLE kilder bak beviset (ikke bare den første), så run-/rapport-provenance er
       // komplett ved blandede kilder (Codex-review, PR #151).
       const ingredientSourceIds = [
-        ...new Set(evidence.map((item) => item.source.sourceRecordId).filter((id): id is string => Boolean(id))),
+        ...new Set(
+          evidence
+            .map((item) => item.source.sourceRecordId)
+            .filter((id): id is string => Boolean(id)),
+        ),
       ];
       for (const id of ingredientSourceIds) sourceRecordIds.add(id);
       coverage.push({
@@ -1015,7 +1029,8 @@ async function resolveSubRecipes(
       if (!sub) continue;
       recipesById.set(id, sub);
       for (const line of sub.ingredients) {
-        if (line.subRecipeId !== undefined && !seen.has(line.subRecipeId)) next.push(line.subRecipeId);
+        if (line.subRecipeId !== undefined && !seen.has(line.subRecipeId))
+          next.push(line.subRecipeId);
       }
     }
     frontier = next;
@@ -1037,7 +1052,9 @@ export async function runScoreStep(
   const distinctIds = [
     ...new Set([
       ...recipe.ingredients.map((line) => line.ingredientId),
-      ...[...recipesById.values()].flatMap((sub) => sub.ingredients.map((line) => line.ingredientId)),
+      ...[...recipesById.values()].flatMap((sub) =>
+        sub.ingredients.map((line) => line.ingredientId),
+      ),
     ]),
   ];
   const ingredientsById = new Map<string, Ingredient>();
@@ -1080,7 +1097,14 @@ export async function runScoreStep(
       outputHash: contentHash(JSON.stringify(scores)),
       sourceIds: [],
       steps: [
-        { id: createIdOf(stores)(), stepType: "scoring", status: "succeeded", startedAt, completedAt, errors: [] },
+        {
+          id: createIdOf(stores)(),
+          stepType: "scoring",
+          status: "succeeded",
+          startedAt,
+          completedAt,
+          errors: [],
+        },
       ],
       notes:
         `Skåring (recipe@1.0.0): ${scores.map((s) => `${s.dimension}=${s.value.toFixed(0)}`).join(", ") || "ingen skår (manglende data)"}; ` +
@@ -1124,7 +1148,9 @@ export async function runScoreStep(
 }
 
 /** Kort, lesbar subjektbeskrivelse av oppskriften (tittel + porsjoner) til forklarings-prompten. */
-export function recipeSubjectDescription(recipe: Pick<Recipe, "title" | "servings" | "ingredients">): string {
+export function recipeSubjectDescription(
+  recipe: Pick<Recipe, "title" | "servings" | "ingredients">,
+): string {
   const distinct = new Set(recipe.ingredients.map((line) => line.ingredientId)).size;
   return `${recipe.title} (${recipe.servings} porsjoner, ${distinct} ulike ingredienser).`;
 }
@@ -1140,7 +1166,10 @@ export function recipeAssessmentSummary(scores: readonly Score[]): string {
   return scores
     .map((score) => {
       const factors = score.explanation.factors
-        .map((f) => `${f.label} (bidrag ${(f.contribution ?? 0).toFixed(1)}, vekt ${((f.weight ?? 0) * 100).toFixed(0)} %)`)
+        .map(
+          (f) =>
+            `${f.label} (bidrag ${(f.contribution ?? 0).toFixed(1)}, vekt ${((f.weight ?? 0) * 100).toFixed(0)} %)`,
+        )
         .join("; ");
       const caveats = score.explanation.caveats.length
         ? `\n  Forbehold: ${score.explanation.caveats.join(" | ")}`
@@ -1400,7 +1429,9 @@ export async function runReviewStep(
   // (ikke kanonisk id – to kildeingredienser kan matche samme ingrediens med ulik confidence; en
   // id-nøkkel ville skjult den ene, Codex P1). Tomt artefakt (eldre kandidat / smal test uten porten) ⇒
   // ingen usikker-match-deteksjon.
-  const lineMatches = stores.canonicalizations ? await stores.canonicalizations.listFor(candidate.id) : [];
+  const lineMatches = stores.canonicalizations
+    ? await stores.canonicalizations.listFor(candidate.id)
+    : [];
   const matchByLinePosition = new Map<number, (typeof lineMatches)[number]>();
   for (const match of lineMatches) {
     if (match.decision === "match_existing") matchByLinePosition.set(match.linePosition, match);
@@ -1436,7 +1467,12 @@ export async function runReviewStep(
     const hasWelfareEvidence = welfareRelevant
       ? welfare.some((evidence) => isScorableWelfareEvidence(evidence, line.ingredientId))
       : false;
-    welfareLines.push({ ingredientId: line.ingredientId, linePosition, welfareRelevant, hasWelfareEvidence });
+    welfareLines.push({
+      ingredientId: line.ingredientId,
+      linePosition,
+      welfareRelevant,
+      hasWelfareEvidence,
+    });
 
     // Næring/miljø/pris: relevant = reell (ikke-eksempel) ingrediens. «source-active»-gaten legges på etterpå.
     const realIngredient = ingredient !== undefined && !ingredient.isExampleData;
@@ -1502,7 +1538,10 @@ export async function runReviewStep(
     ...l,
     relevant: l.relevant && environmentSourceActive,
   }));
-  const gatedPriceLines = priceLines.map((l) => ({ ...l, relevant: l.relevant && priceSourceActive }));
+  const gatedPriceLines = priceLines.map((l) => ({
+    ...l,
+    relevant: l.relevant && priceSourceActive,
+  }));
 
   // kcal-skalering (oppskriftsnivå): energidekning fra det deterministiske faktabaserte næringssteget.
   // `hasAnyKcalEvidence` utledes fra RÅ næringsbevis (alle linjer), IKKE fra `energyPerServing.kcal` –
@@ -1510,14 +1549,21 @@ export async function runReviewStep(
   // (f.eks. ml/stk uten tetthet/standardvekt) ville ellers ikke telle, og advarselen ville utebli
   // nettopp i tilfellet den skal fange: energidata finnes, men skalering er umulig pga. manglende masse
   // (Codex P2, #297).
-  const nutrients = estimateRecipeNutrientsPerServing({ recipe, ingredientsById, evidenceByIngredientId });
+  const nutrients = estimateRecipeNutrientsPerServing({
+    recipe,
+    ingredientsById,
+    evidenceByIngredientId,
+  });
   const kcalEntry = nutrients.energyPerServing.kcal;
   const hasAnyKcalEvidence =
     !recipeIsExample &&
     recipe.ingredients.some(
       (line) =>
-        findNutrientValue(evidenceByIngredientId.get(line.ingredientId) ?? [], line.ingredientId, "kcal") !==
-        undefined,
+        findNutrientValue(
+          evidenceByIngredientId.get(line.ingredientId) ?? [],
+          line.ingredientId,
+          "kcal",
+        ) !== undefined,
     );
   const kcalFacts: KcalScalingFacts = {
     hasAnyKcalEvidence,

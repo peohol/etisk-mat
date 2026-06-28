@@ -277,7 +277,12 @@ export function detectPrepCookInconsistencyReviewIssues(
           explanation:
             `Steget «${step.text}» hører til «${stepPhase}», men står etter at «${maxPhaseTitle}» ` +
             "allerede har begynt. Flytt forberedelsen før tilberedingen, eller bekreft at rekkefølgen er riktig.",
-          context: { stepText: step.text, stepKind: step.kind, stepPhase, afterPhase: maxPhaseTitle },
+          context: {
+            stepText: step.text,
+            stepKind: step.kind,
+            stepPhase,
+            afterPhase: maxPhaseTitle,
+          },
           detectedAt,
         }),
       );

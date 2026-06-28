@@ -17,7 +17,12 @@ export const dynamic = "force-dynamic";
 export default async function KontoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ feil?: string; slettet?: string; passordEndret?: string; neste?: string }>;
+  searchParams: Promise<{
+    feil?: string;
+    slettet?: string;
+    passordEndret?: string;
+    neste?: string;
+  }>;
 }) {
   const configured = isSupabaseAuthConfigured();
   const user = configured ? await getAuthenticatedUser() : null;
@@ -47,12 +52,14 @@ export default async function KontoPage({
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
         {feil === "bekreftelse" ? (
           <CaveatBox warn icon="alert">
-            Bekreftelseslenken virket ikke (utløpt eller allerede brukt). Logg inn under, eller be om
-            en ny lenke ved å registrere deg på nytt.
+            Bekreftelseslenken virket ikke (utløpt eller allerede brukt). Logg inn under, eller be
+            om en ny lenke ved å registrere deg på nytt.
           </CaveatBox>
         ) : null}
         {slettet === "1" ? (
-          <CaveatBox icon="check">Kontoen din er slettet. Takk for at du prøvde Etisk mat.</CaveatBox>
+          <CaveatBox icon="check">
+            Kontoen din er slettet. Takk for at du prøvde Etisk mat.
+          </CaveatBox>
         ) : null}
         {passordEndret === "1" ? (
           <CaveatBox icon="check">Passordet er endret, og du er logget inn.</CaveatBox>
@@ -65,7 +72,10 @@ export default async function KontoPage({
           </CaveatBox>
         ) : user ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-            <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div
+              className="em-card em-card--pad"
+              style={{ display: "flex", flexDirection: "column", gap: 12 }}
+            >
               <p style={{ fontSize: 14.5 }}>
                 Du er logget inn som <strong>{user.email}</strong>.
               </p>

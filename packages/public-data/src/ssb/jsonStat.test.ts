@@ -28,7 +28,10 @@ function miniDataset(overrides: Partial<Record<string, unknown>> = {}): unknown 
         label: "statistikkvariabel",
         category: {
           index: { KpiIndMnd: 0, Tolvmanedersendring: 1 },
-          label: { KpiIndMnd: "Konsumprisindeks (2025=100)", Tolvmanedersendring: "12-måneders endring (prosent)" },
+          label: {
+            KpiIndMnd: "Konsumprisindeks (2025=100)",
+            Tolvmanedersendring: "12-måneders endring (prosent)",
+          },
         },
       },
       T: { label: "måned", category: { index: { "2026M05": 0 }, label: { "2026M05": "2026M05" } } },
@@ -73,7 +76,12 @@ describe("parseKpiDataset", () => {
       size: [2, 2, 2],
       dimension: {
         ...(miniDataset() as { dimension: Record<string, unknown> }).dimension,
-        T: { category: { index: { "2026M04": 0, "2026M05": 1 }, label: { "2026M04": "2026M04", "2026M05": "2026M05" } } },
+        T: {
+          category: {
+            index: { "2026M04": 0, "2026M05": 1 },
+            label: { "2026M04": "2026M04", "2026M05": "2026M05" },
+          },
+        },
       },
       value: [100, 1.5, 101, 1.6, 200, 2.5, 201, 2.6],
     });

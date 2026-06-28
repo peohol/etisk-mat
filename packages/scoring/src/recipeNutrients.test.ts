@@ -87,7 +87,11 @@ function run(
     list.push(e);
     evidenceByIngredientId.set(sid, list);
   }
-  return estimateRecipeNutrientsPerServing({ recipe: recipeOf(lines, servings), ingredientsById, evidenceByIngredientId });
+  return estimateRecipeNutrientsPerServing({
+    recipe: recipeOf(lines, servings),
+    ingredientsById,
+    evidenceByIngredientId,
+  });
 }
 
 describe("estimateRecipeNutrientsPerServing", () => {
@@ -235,9 +239,9 @@ describe("estimateRecipeNutrientsPerServing", () => {
     expect(r.unresolvedMassLines).toHaveLength(1);
     expect(r.unresolvedMassLines[0]?.ingredientId).toBe("b");
     expect(r.nutrientsPerServing.g_salt?.gramsPerServing).toBeCloseTo(1, 6); // bare a: 100/100*2 /2
-    expect(
-      r.caveats.some((c) => c.toLowerCase().includes("ufullstendig massegrunnlag")),
-    ).toBe(true);
+    expect(r.caveats.some((c) => c.toLowerCase().includes("ufullstendig massegrunnlag"))).toBe(
+      true,
+    );
   });
 
   it("manglende EvidenceItem gir ufullstendig næringsdekning uten å kaste", () => {
@@ -291,7 +295,11 @@ describe("estimateRecipeNutrientsPerServing", () => {
     expect(r.micronutrientsPerServing.mg_iron?.contributingLines).toBe(1);
     expect(r.micronutrientsPerServing.mg_iron?.complete).toBe(false);
     expect(r.micronutrientsPerServing.mg_iron?.amountPerServing).toBeCloseTo(2, 6); // 100/100*4 /2
-    expect(r.caveats.some((c) => c.toLowerCase().includes("mikronæring") && c.toLowerCase().includes("delsum"))).toBe(true);
+    expect(
+      r.caveats.some(
+        (c) => c.toLowerCase().includes("mikronæring") && c.toLowerCase().includes("delsum"),
+      ),
+    ).toBe(true);
   });
 
   it("kaster ikke når ingen linje får masse", () => {

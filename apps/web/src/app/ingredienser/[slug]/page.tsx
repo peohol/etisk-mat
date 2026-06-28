@@ -9,7 +9,15 @@ import {
   formatReferencePercent,
   percentOfReferenceIntake,
 } from "@etisk-mat/scoring";
-import { CaveatBox, Chip, describeScoreFactor, EmptyInline, Icon, ScoreRow, SourceTag } from "@etisk-mat/ui";
+import {
+  CaveatBox,
+  Chip,
+  describeScoreFactor,
+  EmptyInline,
+  Icon,
+  ScoreRow,
+  SourceTag,
+} from "@etisk-mat/ui";
 import type { SourceLike } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
 import { ingredientPriceView } from "@/data/ingredient-price";
@@ -33,8 +41,16 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 // Kildemerker (skjold + navn) som lenker til kildekortet på /kilder.
-const MATVARETABELLEN_TAG: SourceLike = { id: "src-matvaretabellen", title: "Matvaretabellen", approvalStatus: "approved" };
-const KASSALAPP_TAG: SourceLike = { id: "src-kassalapp", title: "Kassalapp", approvalStatus: "approved" };
+const MATVARETABELLEN_TAG: SourceLike = {
+  id: "src-matvaretabellen",
+  title: "Matvaretabellen",
+  approvalStatus: "approved",
+};
+const KASSALAPP_TAG: SourceLike = {
+  id: "src-kassalapp",
+  title: "Kassalapp",
+  approvalStatus: "approved",
+};
 // Kilde for «% av anbefalt daglig inntak» (referanseverdiene). Lenker til kildekortet på /kilder.
 const HELSEDIR_REFERANSEVERDIER_TAG: SourceLike = {
   id: "src-helsedir-referanseverdier",
@@ -134,7 +150,11 @@ function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }
   // «% av anbefalt daglig inntak» ved siden av den absolutte per-100-g-verdien. I v1 brukes kategorien
   // «Generell (18–70 år)»; systemet er klart for flere kategorier (ADR 0102).
   const percentFor = (item: NutritionEvidenceDetail) =>
-    percentOfReferenceIntake(item.valueUnit as EvidenceValueUnit, item.value, DEFAULT_REFERENCE_CATEGORY);
+    percentOfReferenceIntake(
+      item.valueUnit as EvidenceValueUnit,
+      item.value,
+      DEFAULT_REFERENCE_CATEGORY,
+    );
   return (
     <div className="em-nutri">
       {evidence.map((item) => {
@@ -145,7 +165,9 @@ function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }
             <span className="em-nutri__v">
               <b className="em-mono">{formatValue(item.valueUnit, item.value)}</b>
               {pct ? (
-                <span className="em-faint em-nutri__pct em-mono">{formatReferencePercent(pct.percent)}</span>
+                <span className="em-faint em-nutri__pct em-mono">
+                  {formatReferencePercent(pct.percent)}
+                </span>
               ) : null}
             </span>
           </div>
@@ -158,7 +180,12 @@ function NutritionEvidence({ evidence }: { evidence: NutritionEvidenceDetail[] }
 /** Vises «% av anbefalt daglig inntak» for minst ett av næringsbevisene? (Styrer undertittel + kilde.) */
 function hasReferencePercent(evidence: NutritionEvidenceDetail[]): boolean {
   return evidence.some(
-    (item) => percentOfReferenceIntake(item.valueUnit as EvidenceValueUnit, item.value, DEFAULT_REFERENCE_CATEGORY) !== null,
+    (item) =>
+      percentOfReferenceIntake(
+        item.valueUnit as EvidenceValueUnit,
+        item.value,
+        DEFAULT_REFERENCE_CATEGORY,
+      ) !== null,
   );
 }
 
@@ -199,8 +226,8 @@ function HealthScoreSection({ score }: { score: Score }) {
       </div>
       {hasMissing ? (
         <CaveatBox icon="info">
-          Det er også andre ting som påvirker hvor sunn ingrediensen er, men det har vi ikke gode nok
-          data på ennå. Vi jobber med saken.
+          Det er også andre ting som påvirker hvor sunn ingrediensen er, men det har vi ikke gode
+          nok data på ennå. Vi jobber med saken.
         </CaveatBox>
       ) : null}
     </Section>
@@ -302,7 +329,11 @@ export default async function IngredientDetailPage({
   const evidence = corpus ? corpus.evidence : live.status === "ok" ? live.detail.evidence : [];
   // Vises «% av anbefalt daglig inntak» i det hele tatt? (Styrer undertittel + Helsedir-kilden.)
   const showsNutritionPercent = hasReferencePercent(evidence);
-  const healthScore = corpus ? corpus.healthScore : live.status === "ok" ? live.detail.healthScore : null;
+  const healthScore = corpus
+    ? corpus.healthScore
+    : live.status === "ok"
+      ? live.detail.healthScore
+      : null;
   // Miljø/velferd: korpus-uavhengig (Fase 5). Bevisene ligger i `@etisk-mat/impact` nøklet på
   // ingrediens-id, så også en live-ingrediens (ikke med i det publiserte korpuset) får miljø/velferd
   // når id-en finnes i datasettene – f.eks. egg som vises i en oppskrift, men ikke var i korpuset.
@@ -360,8 +391,13 @@ export default async function IngredientDetailPage({
             {ingredient.description}
           </p>
         ) : null}
-        <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 14, alignItems: "center" }}>
-          <Chip kind={evidence.length > 0 ? "good" : "missing"} icon={evidence.length > 0 ? "check" : "missing"}>
+        <div
+          style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 14, alignItems: "center" }}
+        >
+          <Chip
+            kind={evidence.length > 0 ? "good" : "missing"}
+            icon={evidence.length > 0 ? "check" : "missing"}
+          >
             {evidence.length > 0 ? "God dekning" : "Mangler næringsdata"}
           </Chip>
           {ingredient.densityGramPerMl ? (
@@ -379,7 +415,10 @@ export default async function IngredientDetailPage({
         <div className="emd-detail__main">
           <Section title="Næringsinnhold per 100 g">
             {showsNutritionPercent ? (
-              <p className="em-faint" style={{ fontSize: 12.5, margin: "2px 0 12px", lineHeight: 1.4 }}>
+              <p
+                className="em-faint"
+                style={{ fontSize: 12.5, margin: "2px 0 12px", lineHeight: 1.4 }}
+              >
                 (absolutt mengde og % av anbefalt daglig inntak)
               </p>
             ) : null}
@@ -387,7 +426,9 @@ export default async function IngredientDetailPage({
             {evidence.length > 0 ? (
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
                 <SourceTag source={MATVARETABELLEN_TAG} />
-                {showsNutritionPercent ? <SourceTag source={HELSEDIR_REFERANSEVERDIER_TAG} /> : null}
+                {showsNutritionPercent ? (
+                  <SourceTag source={HELSEDIR_REFERANSEVERDIER_TAG} />
+                ) : null}
               </div>
             ) : null}
           </Section>
@@ -425,7 +466,13 @@ export default async function IngredientDetailPage({
                     key={recipe.id}
                     href={`/oppskrifter/${recipe.slug}`}
                     className="em-card em-card--pad"
-                    style={{ textDecoration: "none", color: "inherit", display: "flex", alignItems: "center", gap: 11 }}
+                    style={{
+                      textDecoration: "none",
+                      color: "inherit",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 11,
+                    }}
                   >
                     <span className="em-srcrow__icon">
                       <Icon name="book" size={16} />
@@ -493,10 +540,8 @@ export default async function IngredientDetailPage({
               )}
             </Section>
           ) : null}
-
         </aside>
       </div>
-
     </div>
   );
 }

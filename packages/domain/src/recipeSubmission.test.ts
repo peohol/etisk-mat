@@ -19,7 +19,10 @@ describe("buildRecipeSubmission", () => {
   });
 
   it("utelater tomme/whitespace-only valgfrie felter (blir undefined, ikke tomme strenger)", () => {
-    const s = buildRecipeSubmission({ rawText: "tekst", sourceTitle: "   ", sourceUrl: "", note: "  " }, CTX);
+    const s = buildRecipeSubmission(
+      { rawText: "tekst", sourceTitle: "   ", sourceUrl: "", note: "  " },
+      CTX,
+    );
     expect(s.sourceTitle).toBeUndefined();
     expect(s.sourceUrl).toBeUndefined();
     expect(s.note).toBeUndefined();
@@ -39,7 +42,9 @@ describe("buildRecipeSubmission", () => {
   });
 
   it("kaster på ugyldig kilde-URL", () => {
-    expect(() => buildRecipeSubmission({ rawText: "tekst", sourceUrl: "ikke en url" }, CTX)).toThrow();
+    expect(() =>
+      buildRecipeSubmission({ rawText: "tekst", sourceUrl: "ikke en url" }, CTX),
+    ).toThrow();
   });
 
   it("avviser ikke-http(s)-skjemaer (javascript:/data:) som ellers rendres som lenke", () => {

@@ -96,8 +96,13 @@ export function estimateRecipeEnvironmentPerServing(
   const subRecipeCaveats = flattened?.caveats ?? [];
   const servings = recipe.servings;
 
-  const { resolvedMassLines, unresolvedMassLines, totalLines, resolvedLines, totalResolvedMassGrams } =
-    resolveRecipeMassLines(recipe, ingredientsById);
+  const {
+    resolvedMassLines,
+    unresolvedMassLines,
+    totalLines,
+    resolvedLines,
+    totalResolvedMassGrams,
+  } = resolveRecipeMassLines(recipe, ingredientsById);
   const estimatedServingMassGrams = servings > 0 ? totalResolvedMassGrams / servings : 0;
   const massCoverage = totalLines === 0 ? 0 : resolvedLines / totalLines;
 
@@ -135,7 +140,8 @@ export function estimateRecipeEnvironmentPerServing(
     ...subRecipeCaveats,
   ];
   for (const u of unresolvedMassLines) {
-    const why = u.reason === "missing_ingredient" ? "mangler ingrediensdata" : "mangler tetthet (ml→g)";
+    const why =
+      u.reason === "missing_ingredient" ? "mangler ingrediensdata" : "mangler tetthet (ml→g)";
     caveats.push(`Linje "${u.ingredientId}" uten masse: ${why}.`);
   }
   if (unresolvedMassLines.length > 0) {

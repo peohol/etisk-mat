@@ -63,7 +63,10 @@ function ownerLabel(eier: unknown): string {
  * Normaliserer én rå API-oppføring til et validert `HelsedirDocument`. Metadataene gjengis uendret
  * (NLOD); kun strukturen tilpasses. Kaster hvis påkrevde felt mangler – vi fabrikkerer aldri data.
  */
-export function toHelsedirDocument(entry: RawHelsedirEntry, contentType: HelsedirContentType): HelsedirDocument {
+export function toHelsedirDocument(
+  entry: RawHelsedirEntry,
+  contentType: HelsedirContentType,
+): HelsedirDocument {
   const id = asString(entry.id);
   const title = asString(entry.tittel);
   const url = asString(entry.url);

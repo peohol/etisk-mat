@@ -125,9 +125,10 @@ async function advanceCandidate(
   // Bounded retry: prompt-en kan regenereres (ferskhetssjekk på dedup/canonicalize) – les den på
   // nytt og svar igjen. Valideringsfeil (ekte stopp) gir opp etter få forsøk.
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const promptText = await readFile(workPath(baseDir, candidateId, `${step}.prompt.md`), "utf8").catch(
-      () => "",
-    );
+    const promptText = await readFile(
+      workPath(baseDir, candidateId, `${step}.prompt.md`),
+      "utf8",
+    ).catch(() => "");
     const responseText = await options.respond(step, promptText, candidateId);
     await writeFile(
       workPath(baseDir, candidateId, `${step}.response.json`),
@@ -141,7 +142,10 @@ async function advanceCandidate(
       return { advanced: false, note: firstLine(r.message) };
     }
   }
-  return { advanced: false, note: `ga opp på «${step}» etter 3 forsøk (vedvarende valideringsfeil).` };
+  return {
+    advanced: false,
+    note: `ga opp på «${step}» etter 3 forsøk (vedvarende valideringsfeil).`,
+  };
 }
 
 function firstLine(message: string): string {

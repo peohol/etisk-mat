@@ -27,7 +27,9 @@ async function main(): Promise<number> {
   const categoryArg = arg("category");
   const dryRun = process.argv.includes("--dry-run");
   if (!name && !foodId) {
-    console.error('Bruk: acquire --name "<ingrediensnavn>" [--food-id <kode>] [--category <kat>] [--dry-run]');
+    console.error(
+      'Bruk: acquire --name "<ingrediensnavn>" [--food-id <kode>] [--category <kat>] [--dry-run]',
+    );
     return 1;
   }
 
@@ -35,7 +37,9 @@ async function main(): Promise<number> {
   if (categoryArg !== undefined) {
     const parsed = IngredientCategory.safeParse(categoryArg);
     if (!parsed.success) {
-      console.error(`Ukjent kategori «${categoryArg}». Gyldige: ${IngredientCategory.options.join(", ")}.`);
+      console.error(
+        `Ukjent kategori «${categoryArg}». Gyldige: ${IngredientCategory.options.join(", ")}.`,
+      );
       return 1;
     }
     category = parsed.data;

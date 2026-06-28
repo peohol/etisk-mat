@@ -72,9 +72,7 @@ function createDefaultTransport(apiKey: string | undefined): AnthropicMessagesTr
  * Feil blir kastet (manglende nøkkel, transportfeil, avslag, avkuttet svar, tomt svar) –
  * `runAgent` fanger dem og markerer kjøringen som `failed` med feilmeldingen som data.
  */
-export function createAnthropicModelClient(
-  options: AnthropicModelClientOptions = {},
-): ModelClient {
+export function createAnthropicModelClient(options: AnthropicModelClientOptions = {}): ModelClient {
   const model = options.model ?? process.env.ANTHROPIC_MODEL ?? DEFAULT_ANTHROPIC_MODEL;
   const maxTokens = options.maxTokens ?? DEFAULT_MAX_TOKENS;
   const transport = options.transport ?? createDefaultTransport(options.apiKey);

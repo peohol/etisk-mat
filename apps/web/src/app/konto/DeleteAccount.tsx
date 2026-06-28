@@ -23,12 +23,17 @@ export function DeleteAccount() {
       <h2 className="em-display" style={{ fontSize: 16.5, color: "#9a3b2e" }}>
         Slett konto
       </h2>
-      <p className="em-muted" style={{ fontSize: 13, marginTop: 4, maxWidth: 560, lineHeight: 1.5 }}>
+      <p
+        className="em-muted"
+        style={{ fontSize: 13, marginTop: 4, maxWidth: 560, lineHeight: 1.5 }}
+      >
         Dette sletter kontoen din og alle data knyttet til den (vurderinger, favoritter, lagrede
         preferanser og handlelista). Handlingen kan ikke angres.
       </p>
       {error ? (
-        <p className="em-formerror" style={{ marginTop: 8 }}>{error}</p>
+        <p className="em-formerror" style={{ marginTop: 8 }}>
+          {error}
+        </p>
       ) : null}
       {!confirming ? (
         <button
@@ -40,7 +45,15 @@ export function DeleteAccount() {
           Slett kontoen min
         </button>
       ) : (
-        <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <div
+          style={{
+            marginTop: 12,
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            flexWrap: "wrap",
+          }}
+        >
           <button
             type="button"
             onClick={onDelete}

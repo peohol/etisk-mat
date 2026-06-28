@@ -28,8 +28,7 @@ function friendlyAuthError(message: string): string {
   const m = message.toLowerCase();
   if (m.includes("invalid login credentials")) return "Feil e-post eller passord.";
   if (m.includes("already registered")) return "E-postadressen er allerede registrert.";
-  if (m.includes("password should be at least"))
-    return "Passordet er for kort (minst 6 tegn).";
+  if (m.includes("password should be at least")) return "Passordet er for kort (minst 6 tegn).";
   if (m.includes("rate limit")) return "For mange forsøk – vent litt og prøv igjen.";
   return "Noe gikk galt. Prøv igjen.";
 }

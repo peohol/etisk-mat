@@ -33,7 +33,10 @@ const SAVE_DEBOUNCE_MS = 600;
  * Auto-lagrende preferanse-hook. Innlogget: synkes til Supabase (på tvers av enheter). Ellers:
  * localStorage. «Husk mine preferanser» (lokalt valg) styrer om noe lagres; skrus den av, glemmes alt.
  */
-export function usePreferences({ isLoggedIn, serverInitial }: UsePreferencesOptions): UsePreferences {
+export function usePreferences({
+  isLoggedIn,
+  serverInitial,
+}: UsePreferencesOptions): UsePreferences {
   const [prefs, setPrefs] = useState<PersistedPreferences>(serverInitial ?? DEFAULT_PREFERENCES);
   const [remember, setRememberState] = useState(true);
   const [ready, setReady] = useState(false);

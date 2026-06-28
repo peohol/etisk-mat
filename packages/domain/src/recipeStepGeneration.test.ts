@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  RecipeStepGenerationResult,
-  recipeStepGenerationSchemaFor,
-} from "./recipeStepGeneration";
+import { RecipeStepGenerationResult, recipeStepGenerationSchemaFor } from "./recipeStepGeneration";
 
 /**
  * Et gyldig konvolutt-resultat: mise en place + utstyr + ett tilberedingssteg, 0-basert order.

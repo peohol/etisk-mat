@@ -247,7 +247,11 @@ export function formatExampleRecipesDevSeedStepSummary(
   const mvtPhases = result.seed?.matvaretabellen?.persist.phases ?? [];
   const examplePhases = result.seed?.phases ?? [];
   if (mvtPhases.length > 0 || examplePhases.length > 0) {
-    lines.push("", "### Resultat per fase", "| Del | Entitet | created | updated | skipped | total |");
+    lines.push(
+      "",
+      "### Resultat per fase",
+      "| Del | Entitet | created | updated | skipped | total |",
+    );
     lines.push("| --- | --- | ---: | ---: | ---: | ---: |");
     for (const phase of mvtPhases) {
       lines.push(

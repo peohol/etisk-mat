@@ -1,7 +1,4 @@
-import {
-  IngredientReviewDecision,
-  type IngredientReviewDecisionType,
-} from "@etisk-mat/domain";
+import { IngredientReviewDecision, type IngredientReviewDecisionType } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPipelineAdminData, type PipelineIngredientDraftView } from "./pipeline-admin";
 

@@ -16,7 +16,8 @@ const TOP_N = 3;
 
 function metaFor(item: RecipeListItem): { icon: "clock" | "price"; label: string }[] {
   const meta: { icon: "clock" | "price"; label: string }[] = [];
-  if (item.totalTimeMinutes != null) meta.push({ icon: "clock", label: `${item.totalTimeMinutes} min` });
+  if (item.totalTimeMinutes != null)
+    meta.push({ icon: "clock", label: `${item.totalTimeMinutes} min` });
   const price = priceEstimateLabel(item);
   if (price != null) meta.push({ icon: "price", label: `${price} per porsjon` });
   return meta;

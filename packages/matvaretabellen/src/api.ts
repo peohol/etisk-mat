@@ -74,14 +74,18 @@ export async function fetchFoodsCatalogue(options: FetchCatalogueOptions = {}): 
 }
 
 /** Én kildekode-oppføring i sources.json: koden + den menneskelesbare beskrivelsen. */
-const ApiSource = z.object({ sourceId: z.string().min(1), description: z.string().min(1) }).passthrough();
+const ApiSource = z
+  .object({ sourceId: z.string().min(1), description: z.string().min(1) })
+  .passthrough();
 
 /**
  * Henter kildekode-beskrivelsene (sources.json) fra det godkjente API-et og returnerer et oppslag
  * `sourceId → beskrivelse`. Brukes av innhentingsagenten til å fylle `_meta.sourceCodes` for nye
  * Matvaretabellen-kildekoder, slik at provenansen ikke får hull. Samme regler som foods.json.
  */
-export async function fetchSourceCodes(options: FetchCatalogueOptions = {}): Promise<Map<string, string>> {
+export async function fetchSourceCodes(
+  options: FetchCatalogueOptions = {},
+): Promise<Map<string, string>> {
   const endpoint = options.endpoint ?? MATVARETABELLEN_SOURCES_ENDPOINT;
   const doFetch = options.fetchImpl ?? fetch;
   const response = await doFetch(endpoint, {
@@ -91,7 +95,9 @@ export async function fetchSourceCodes(options: FetchCatalogueOptions = {}): Pro
     },
   });
   if (!response.ok) {
-    throw new Error(`Matvaretabellen-API-et (sources.json) svarte ${response.status} ${response.statusText}.`);
+    throw new Error(
+      `Matvaretabellen-API-et (sources.json) svarte ${response.status} ${response.statusText}.`,
+    );
   }
   const json = (await response.json()) as { sources?: unknown[] };
   const descriptions = new Map<string, string>();

@@ -126,7 +126,10 @@ function readLeadingNumber(text: string): { value: number; rest: string } | null
     if (mixedFraction) {
       const denominator = Number(mixedFraction[2]);
       if (denominator === 0) return null;
-      return { value: value + Number(mixedFraction[1]) / denominator, rest: after.slice(mixedFraction[0].length) };
+      return {
+        value: value + Number(mixedFraction[1]) / denominator,
+        rest: after.slice(mixedFraction[0].length),
+      };
     }
     // Blandet unicode-brøk «1 ½» / «1½».
     const mixedUnicode = /^\s*([½⅓⅔¼¾⅛])/.exec(after);
@@ -189,15 +192,23 @@ export function crossCheckIngredientQuantities(
   // Tilgjengelige kanoniske mengder i utkastet (g/ml), som forbrukes ved match.
   const available: { quantity: number; unit: CanonicalUnit }[] = ingredients
     .filter(
-      (ingredient): ingredient is RecipeIngredient & { canonicalQuantity: number; canonicalUnit: CanonicalUnit } =>
-        ingredient.canonicalQuantity !== undefined && ingredient.canonicalUnit !== undefined,
+      (
+        ingredient,
+      ): ingredient is RecipeIngredient & {
+        canonicalQuantity: number;
+        canonicalUnit: CanonicalUnit;
+      } => ingredient.canonicalQuantity !== undefined && ingredient.canonicalUnit !== undefined,
     )
-    .map((ingredient) => ({ quantity: ingredient.canonicalQuantity, unit: ingredient.canonicalUnit }));
+    .map((ingredient) => ({
+      quantity: ingredient.canonicalQuantity,
+      unit: ingredient.canonicalUnit,
+    }));
 
   const mismatches: QuantityMismatch[] = [];
   for (const source of sourceQuantities) {
     const index = available.findIndex(
-      (candidate) => candidate.unit === source.unit && quantitiesMatch(source.quantity, candidate.quantity),
+      (candidate) =>
+        candidate.unit === source.unit && quantitiesMatch(source.quantity, candidate.quantity),
     );
     if (index === -1) {
       mismatches.push({ line: source.line, sourceQuantity: source.quantity, unit: source.unit });

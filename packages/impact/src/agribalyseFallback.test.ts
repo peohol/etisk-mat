@@ -39,7 +39,9 @@ describe("AGRIBALYSE sekundærkilde-fallback for miljø (ADR 0107)", () => {
 
   it("er matet inn i pipelinens miljøbevis (ing-mvt-avokado m.fl.)", () => {
     for (const id of ["ing-mvt-avokado", "ing-mvt-oliven", "ing-mvt-paprika"]) {
-      const units = new Set((pipelineEnvironmentEvidenceByIngredientId.get(id) ?? []).map((e) => e.valueUnit));
+      const units = new Set(
+        (pipelineEnvironmentEvidenceByIngredientId.get(id) ?? []).map((e) => e.valueUnit),
+      );
       expect(units.has("kg_co2e")).toBe(true);
     }
   });
@@ -72,7 +74,11 @@ describe("AGRIBALYSE sekundærkilde-fallback for miljø (ADR 0107)", () => {
 
   it("buildAgribalyseFallbackEvidence kaster på ukjent produkt", () => {
     expect(() =>
-      buildAgribalyseFallbackEvidence({ ingredientId: "ing-x", product: "Ukjent vare", label: "X" }),
+      buildAgribalyseFallbackEvidence({
+        ingredientId: "ing-x",
+        product: "Ukjent vare",
+        label: "X",
+      }),
     ).toThrow(/Ukjent AGRIBALYSE-fallback-produkt/);
   });
 });

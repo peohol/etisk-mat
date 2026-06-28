@@ -56,7 +56,9 @@ const SNAPSHOT = AgribalyseLcaSnapshot.parse(snapshotJson);
 const PRODUCT_BY_NAME = new Map(SNAPSHOT.products.map((p) => [p.product, p] as const));
 
 /** Gyldige AGRIBALYSE-produktnavn i fallback-snapshotet. */
-export const AGRIBALYSE_FALLBACK_PRODUCT_NAMES: readonly string[] = SNAPSHOT.products.map((p) => p.product);
+export const AGRIBALYSE_FALLBACK_PRODUCT_NAMES: readonly string[] = SNAPSHOT.products.map(
+  (p) => p.product,
+);
 
 /** Felles kildemetadata for AGRIBALYSE-fallback (peker på den godkjente SourceRecord-en). */
 function agribalyseFallbackSource(id: string): SourceMetadata {
@@ -69,7 +71,8 @@ function agribalyseFallbackSource(id: string): SourceMetadata {
     publishedAt: "2025-08-01",
     retrievedAt: TS,
     retrievalMethod: "manual",
-    sourceVersion: "AGRIBALYSE v3.2, ark «Synthese», EF 3.1 – klima/vann/økotoksisitet (sekundærkilde-fallback)",
+    sourceVersion:
+      "AGRIBALYSE v3.2, ark «Synthese», EF 3.1 – klima/vann/økotoksisitet (sekundærkilde-fallback)",
     reliabilityTier: "medium",
     license:
       "Etalab Open License (kommersiell bruk tillatt med attribusjon «Source ADEME, données AGRIBALYSE v3.2»). Transkribert manuelt fra sources/agribalyse/.",
@@ -105,7 +108,9 @@ export const AgribalyseFallbackSelectionSchema = z.object({
  * Bygger fallback-miljøbevisene (klima, knapphetsvektet vann, økotoksisitet) for én ingrediens fra
  * dens AGRIBALYSE-produkt. Kaster hvis produktet ikke finnes i snapshotet (samme kvalitetsgate som P&N).
  */
-export function buildAgribalyseFallbackEvidence(selection: AgribalyseFallbackSelection): EvidenceItem[] {
+export function buildAgribalyseFallbackEvidence(
+  selection: AgribalyseFallbackSelection,
+): EvidenceItem[] {
   const product = PRODUCT_BY_NAME.get(selection.product);
   if (product === undefined) {
     throw new Error(
@@ -124,7 +129,12 @@ export function buildAgribalyseFallbackEvidence(selection: AgribalyseFallbackSel
       product.m3WaterScarcityPerKg * 1000,
       `${product.m3WaterScarcityPerKg} m³-ekv per kg (knapphetsvektet vann, AWARE)`,
     ],
-    ["ecotox", "ctue_ecotox", product.ctuePerKg, `${product.ctuePerKg} CTUe per kg (ferskvanns-økotoksisitet)`],
+    [
+      "ecotox",
+      "ctue_ecotox",
+      product.ctuePerKg,
+      `${product.ctuePerKg} CTUe per kg (ferskvanns-økotoksisitet)`,
+    ],
   ];
   return rows.map(([key, unit, value, valueLabel]) =>
     EvidenceItem.parse({

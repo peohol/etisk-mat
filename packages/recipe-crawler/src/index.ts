@@ -4,12 +4,7 @@ export {
   cookbookPageUrl,
   type CookbookSeed,
 } from "./seed";
-export {
-  parseRobotsTxt,
-  isPathAllowed,
-  crawlDelaySeconds,
-  type RobotsTxt,
-} from "./robots";
+export { parseRobotsTxt, isPathAllowed, crawlDelaySeconds, type RobotsTxt } from "./robots";
 export {
   CRAWLER_USER_AGENT,
   fetchRobotsTxt,

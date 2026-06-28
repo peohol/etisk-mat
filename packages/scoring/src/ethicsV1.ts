@@ -93,7 +93,8 @@ export function composeEthics(args: {
       Math.pow(args.welfareConfidence ?? 0, EXP_WITH_WELFARE.welfare);
     formulaText = "100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35";
   } else {
-    raw = 100 * Math.pow(h, EXP_WITHOUT_WELFARE.health) * Math.pow(m, EXP_WITHOUT_WELFARE.environment);
+    raw =
+      100 * Math.pow(h, EXP_WITHOUT_WELFARE.health) * Math.pow(m, EXP_WITHOUT_WELFARE.environment);
     confidence =
       Math.pow(args.healthConfidence, EXP_WITHOUT_WELFARE.health) *
       Math.pow(args.environmentConfidence, EXP_WITHOUT_WELFARE.environment);

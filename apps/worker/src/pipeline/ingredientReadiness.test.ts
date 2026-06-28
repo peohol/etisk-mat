@@ -50,7 +50,12 @@ function nutritionEv(ingredientId: string): EvidenceItem {
     value: 100,
     valueUnit: "kcal",
     valueBasis: "per_100g",
-    source: { id: `srcm-h-${ingredientId}`, sourceType: "database", title: "Matvaretabellen", retrievedAt: TS },
+    source: {
+      id: `srcm-h-${ingredientId}`,
+      sourceType: "database",
+      title: "Matvaretabellen",
+      retrievedAt: TS,
+    },
     confidence: 0.85,
     retrievedAt: TS,
   });
@@ -66,7 +71,12 @@ function environmentEv(ingredientId: string): EvidenceItem {
     value: 1,
     valueUnit: "kg_co2e",
     valueBasis: "per_kg",
-    source: { id: `srcm-e-${ingredientId}`, sourceType: "database", title: "Poore & Nemecek", retrievedAt: TS },
+    source: {
+      id: `srcm-e-${ingredientId}`,
+      sourceType: "database",
+      title: "Poore & Nemecek",
+      retrievedAt: TS,
+    },
     confidence: 0.7,
     retrievedAt: TS,
   });
@@ -86,7 +96,10 @@ function stores(
       existsByFingerprint: () => Promise.resolve(false),
       save: (_r: RejectedCandidate) => Promise.resolve(),
     },
-    corpus: { hasFingerprint: () => Promise.resolve(false), findComparableRecipes: () => Promise.resolve([]) },
+    corpus: {
+      hasFingerprint: () => Promise.resolve(false),
+      findComparableRecipes: () => Promise.resolve([]),
+    },
     ingredients: {
       listCanonical: () =>
         Promise.resolve(ingredients.map((i) => ({ id: i.id, canonicalName: i.canonicalName }))),
@@ -97,7 +110,9 @@ function stores(
       nutritionFor: (id) =>
         Promise.resolve(evidence.filter((e) => e.subjectId === id && e.dimension === "health")),
       environmentFor: (id) =>
-        Promise.resolve(evidence.filter((e) => e.subjectId === id && e.dimension === "environment")),
+        Promise.resolve(
+          evidence.filter((e) => e.subjectId === id && e.dimension === "environment"),
+        ),
       welfareFor: () => Promise.resolve([]),
     },
     now: () => new Date(TS),
@@ -135,9 +150,22 @@ describe("assessIngredientReadiness (ADR 0093)", () => {
       slug: "guacamole",
       servings: 2,
       ingredients: [
-        { ingredientId: "ing-avokado", displayQuantity: 200, displayUnit: "g", canonicalQuantity: 200, canonicalUnit: "g" },
+        {
+          ingredientId: "ing-avokado",
+          displayQuantity: 200,
+          displayUnit: "g",
+          canonicalQuantity: 200,
+          canonicalUnit: "g",
+        },
         { ingredientId: "ing-salt", unspecifiedQuantity: true, note: "etter behov" },
-        { ingredientId: "ing-koriander", displayQuantity: 10, displayUnit: "g", canonicalQuantity: 10, canonicalUnit: "g", isGarnish: true },
+        {
+          ingredientId: "ing-koriander",
+          displayQuantity: 10,
+          displayUnit: "g",
+          canonicalQuantity: 10,
+          canonicalUnit: "g",
+          isGarnish: true,
+        },
       ],
       steps: ["Mos avokado."],
       source: { id: "srcm-x", sourceType: "database", title: "Testkilde", retrievedAt: TS },
@@ -201,8 +229,20 @@ describe("assessIngredientReadiness (ADR 0093)", () => {
       slug: "avokadosalat",
       servings: 2,
       ingredients: [
-        { ingredientId: "ing-avokado", displayQuantity: 200, displayUnit: "g", canonicalQuantity: 200, canonicalUnit: "g" },
-        { ingredientId: "ing-tomat", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+        {
+          ingredientId: "ing-avokado",
+          displayQuantity: 200,
+          displayUnit: "g",
+          canonicalQuantity: 200,
+          canonicalUnit: "g",
+        },
+        {
+          ingredientId: "ing-tomat",
+          displayQuantity: 100,
+          displayUnit: "g",
+          canonicalQuantity: 100,
+          canonicalUnit: "g",
+        },
       ],
       steps: ["Bland."],
       source: { id: "srcm-x", sourceType: "database", title: "Testkilde", retrievedAt: TS },
@@ -250,8 +290,20 @@ describe("assessIngredientReadiness (ADR 0093)", () => {
       slug: "saltvann",
       servings: 2,
       ingredients: [
-        { ingredientId: "ing-vann", displayQuantity: 500, displayUnit: "ml", canonicalQuantity: 500, canonicalUnit: "ml" },
-        { ingredientId: "ing-salt", displayQuantity: 5, displayUnit: "g", canonicalQuantity: 5, canonicalUnit: "g" },
+        {
+          ingredientId: "ing-vann",
+          displayQuantity: 500,
+          displayUnit: "ml",
+          canonicalQuantity: 500,
+          canonicalUnit: "ml",
+        },
+        {
+          ingredientId: "ing-salt",
+          displayQuantity: 5,
+          displayUnit: "g",
+          canonicalQuantity: 5,
+          canonicalUnit: "g",
+        },
       ],
       steps: ["Bland."],
       source: { id: "srcm-x", sourceType: "database", title: "Testkilde", retrievedAt: TS },
@@ -275,7 +327,13 @@ describe("herdet miljø-N/A-regel: kun dokumenterte hull er N/A (ADR 0091/0093)"
       slug: "testrett",
       servings: 1,
       ingredients: [
-        { ingredientId, displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+        {
+          ingredientId,
+          displayQuantity: 100,
+          displayUnit: "g",
+          canonicalQuantity: 100,
+          canonicalUnit: "g",
+        },
       ],
       steps: ["Bland."],
       source: { id: "srcm-x", sourceType: "database", title: "Testkilde", retrievedAt: TS },
@@ -335,7 +393,13 @@ describe("runGatherEvidenceStep + levedyktighets-gaten (ADR 0093)", () => {
       slug: "guacamole",
       servings: 2,
       ingredients: [
-        { ingredientId: "ing-avokado", displayQuantity: 200, displayUnit: "g", canonicalQuantity: 200, canonicalUnit: "g" },
+        {
+          ingredientId: "ing-avokado",
+          displayQuantity: 200,
+          displayUnit: "g",
+          canonicalQuantity: 200,
+          canonicalUnit: "g",
+        },
         { ingredientId: "ing-salt", unspecifiedQuantity: true, note: "etter behov" },
       ],
       steps: ["Mos avokado."],
@@ -353,14 +417,20 @@ describe("runGatherEvidenceStep + levedyktighets-gaten (ADR 0093)", () => {
       ingredient("ing-salt", "salt", "annet"),
     ];
     const saved: RecipeCandidate[] = [];
-    const result = await runGatherEvidenceStep(candidate(), guacamole(), stores(ingredients, [], saved));
+    const result = await runGatherEvidenceStep(
+      candidate(),
+      guacamole(),
+      stores(ingredients, [], saved),
+    );
 
     expect(result.candidate.status).toBe("blocked_on_ingredients");
     // Ingen dekningsrapport produseres når retten holdes tilbake.
     expect(result.data).toBeUndefined();
     // Meldingen sier HOLDT TILBAKE og peker på avokado som en tom ingrediensside (ADR 0098).
     expect(result.candidate.lastError).toContain("HOLDT TILBAKE");
-    expect(result.candidate.lastError).toContain("avokado mangler næringsdata (tom ingrediensside)");
+    expect(result.candidate.lastError).toContain(
+      "avokado mangler næringsdata (tom ingrediensside)",
+    );
     // Provenance-løpene bevares (ingen modellkjøring lagt til).
     expect(result.candidate.provenanceRunIds).toEqual(["a", "b", "c", "d"]);
     expect(saved.map((c) => c.status)).toEqual(["blocked_on_ingredients"]);
@@ -376,7 +446,11 @@ describe("runGatherEvidenceStep + levedyktighets-gaten (ADR 0093)", () => {
     ];
     const evidence = [nutritionEv("ing-avokado")]; // bare ernæring, ikke miljø
     const saved: RecipeCandidate[] = [];
-    const result = await runGatherEvidenceStep(candidate(), guacamole(), stores(ingredients, evidence, saved));
+    const result = await runGatherEvidenceStep(
+      candidate(),
+      guacamole(),
+      stores(ingredients, evidence, saved),
+    );
 
     expect(result.candidate.status).toBe("evidence_gathered");
     expect(result.outcome).toBe("advanced");
@@ -391,7 +465,11 @@ describe("runGatherEvidenceStep + levedyktighets-gaten (ADR 0093)", () => {
     ];
     const evidence = [nutritionEv("ing-avokado"), environmentEv("ing-avokado")];
     const saved: RecipeCandidate[] = [];
-    const result = await runGatherEvidenceStep(candidate(), guacamole(), stores(ingredients, evidence, saved));
+    const result = await runGatherEvidenceStep(
+      candidate(),
+      guacamole(),
+      stores(ingredients, evidence, saved),
+    );
 
     expect(result.candidate.status).toBe("evidence_gathered");
     expect(result.outcome).toBe("advanced");

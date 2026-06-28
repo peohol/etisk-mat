@@ -11,7 +11,10 @@ export function ScoreBar({ score }: { score: Score }) {
   return (
     <div className="em-scorerow">
       <span className="em-scorerow__label">{label}</span>
-      <span className="em-scorerow__band" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+      <span
+        className="em-scorerow__band"
+        style={{ display: "inline-flex", alignItems: "center", gap: 8 }}
+      >
         {score.isExampleData ? <ExampleDataBadge /> : null}
         <span>{score.value}/100</span>
       </span>

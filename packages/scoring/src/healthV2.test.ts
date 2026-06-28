@@ -40,7 +40,11 @@ function makeIngredient(overrides: Record<string, unknown> = {}): Ingredient {
   });
 }
 
-function nutrient(unit: string, value: number, overrides: Record<string, unknown> = {}): EvidenceItem {
+function nutrient(
+  unit: string,
+  value: number,
+  overrides: Record<string, unknown> = {},
+): EvidenceItem {
   return EvidenceItem.parse({
     id: `ev-${unit}-${value}`,
     subjectType: "ingredient",
@@ -58,7 +62,10 @@ function nutrient(unit: string, value: number, overrides: Record<string, unknown
 }
 
 function run(evidence: EvidenceItem[], ingredientOverrides: Record<string, unknown> = {}) {
-  const input: IngredientScoringInput = { ingredient: makeIngredient(ingredientOverrides), evidence };
+  const input: IngredientScoringInput = {
+    ingredient: makeIngredient(ingredientOverrides),
+    evidence,
+  };
   return healthScoreV2(input, { computedAt: TS });
 }
 
@@ -140,7 +147,9 @@ describe("healthScoreV2 (health@1.3.0)", () => {
     const withAdded = run([nutrient("g_added_sugar", 5), ...baseMacros()]);
     const proxyOnly = run(baseMacros());
     expect(proxyOnly.explanation.caveats.some((c) => c.toLowerCase().includes("proxy"))).toBe(true);
-    expect(withAdded.explanation.caveats.some((c) => c.toLowerCase().includes("proxy"))).toBe(false);
+    expect(withAdded.explanation.caveats.some((c) => c.toLowerCase().includes("proxy"))).toBe(
+      false,
+    );
     // Proxy-straffen senker confidence sammenlignet med å ha ekte tilsatt-sukker-data.
     expect(proxyOnly.confidence).toBeLessThan(withAdded.confidence);
   });
@@ -187,7 +196,9 @@ describe("healthScoreV2 (health@1.3.0)", () => {
     const withMicro = run([...healthyFull(), nutrient("mg_iron", 5), nutrient("mg_vitamin_c", 40)]);
     // Jern/C-vitamin per energi øker den gunstige næringstettheten her.
     expect(withMicro.value).toBeGreaterThanOrEqual(withoutMicro.value);
-    expect(withMicro.explanation.factors.find((f) => f.label === "Gunstig næringstetthet")?.note).toContain("mikronæring");
+    expect(
+      withMicro.explanation.factors.find((f) => f.label === "Gunstig næringstetthet")?.note,
+    ).toContain("mikronæring");
   });
 });
 
@@ -199,7 +210,9 @@ describe("health@1.2.1 rene avbildningsfunksjoner", () => {
 
   it("mapProteinDensityPer100kcal: null uten energi, ellers stigende med protein", () => {
     expect(mapProteinDensityPer100kcal(10, 0)).toBeNull();
-    expect(mapProteinDensityPer100kcal(10, 100)!.value).toBeGreaterThan(mapProteinDensityPer100kcal(2, 100)!.value);
+    expect(mapProteinDensityPer100kcal(10, 100)!.value).toBeGreaterThan(
+      mapProteinDensityPer100kcal(2, 100)!.value,
+    );
   });
 
   it("mapMicronutrientAdequacy: null uten mikronæring, ellers snitt av dekningsratio", () => {

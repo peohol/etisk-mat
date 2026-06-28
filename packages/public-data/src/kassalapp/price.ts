@@ -88,7 +88,9 @@ export function parseWeightFromName(name: string | null | undefined): ParsedWeig
 
   // Enkelt størrelses-token: «1kg», «2000 g», «5 dl». Lookbehind `(?<!/)` hindrer at brøk-størrelser
   // som «1/2kg» feiltolkes som «2 kg» – da returnerer vi heller undefined enn å gjette feil.
-  const single = new RegExp(`(?<![/\\d])(\\d+(?:[.,]\\d+)?)\\s*(${NAME_WEIGHT_UNITS})\\b`).exec(text);
+  const single = new RegExp(`(?<![/\\d])(\\d+(?:[.,]\\d+)?)\\s*(${NAME_WEIGHT_UNITS})\\b`).exec(
+    text,
+  );
   if (single) {
     const [, sizeStr, unit] = single;
     const size = Number(sizeStr?.replace(",", "."));
@@ -154,7 +156,10 @@ const PIECE_UNITS = new Set([
  * Regner et Kassalapp-produkt om til NOK/kg. Kaster aldri – returnerer `{ ok: false, reason }` når
  * omregningen ikke er forsvarlig (manglende pris/vekt/enhet eller manglende tetthet/gram-per-stykk).
  */
-export function productToPricePerKg(input: KassalappPriceInput, ctx: PricePerKgContext = {}): PricePerKgResult {
+export function productToPricePerKg(
+  input: KassalappPriceInput,
+  ctx: PricePerKgContext = {},
+): PricePerKgResult {
   const price = input.currentPrice;
   if (price === undefined || price === null || !Number.isFinite(price) || price <= 0) {
     return { ok: false, reason: "missing_price" };

@@ -12,7 +12,10 @@ export function createSupabaseFavoriteStore(client: SupabaseClient): FavoriteRow
       const { error } = await client.from(TABLE).insert(row);
       if (error) {
         if (error.code === UNIQUE_VIOLATION) {
-          throw new DuplicateEntityError("Favorite", `${row.user_id}/${row.kind}/${row.subject_id}`);
+          throw new DuplicateEntityError(
+            "Favorite",
+            `${row.user_id}/${row.kind}/${row.subject_id}`,
+          );
         }
         throw new RepositoryError(`Supabase insert feilet: ${error.message}`);
       }

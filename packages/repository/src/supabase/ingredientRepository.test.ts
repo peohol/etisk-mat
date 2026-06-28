@@ -56,8 +56,11 @@ function setup(
     environment?: "production" | "fixture";
   } = {},
 ) {
-  const { evidence = evidenceExists, provenanceRuns = provenanceExists, environment = "production" } =
-    opts;
+  const {
+    evidence = evidenceExists,
+    provenanceRuns = provenanceExists,
+    environment = "production",
+  } = opts;
   const store = new FakeIngredientStore();
   const repo = new SupabaseIngredientRepository(store, evidence, provenanceRuns, {
     context: { environment },
@@ -65,7 +68,10 @@ function setup(
   return { store, repo };
 }
 
-function ingredientInput(id: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+function ingredientInput(
+  id: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
   return {
     id,
     canonicalName: "Havregryn",

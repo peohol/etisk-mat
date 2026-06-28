@@ -68,7 +68,13 @@ export function SuggestionRow({
 
   if (href) {
     return (
-      <Link href={href} className="em-searchmenu__item" role="option" data-suggestion onClick={onSelect}>
+      <Link
+        href={href}
+        className="em-searchmenu__item"
+        role="option"
+        data-suggestion
+        onClick={onSelect}
+      >
         {inner}
       </Link>
     );
@@ -82,7 +88,14 @@ export function SuggestionRow({
       // Hindre at søkefeltet mister fokus før klikket registreres (forhåndsvisningen lukkes på blur).
       onMouseDown={(event) => event.preventDefault()}
       onClick={onSelect}
-      style={{ background: "none", border: "none", width: "100%", textAlign: "left", cursor: "pointer", font: "inherit" }}
+      style={{
+        background: "none",
+        border: "none",
+        width: "100%",
+        textAlign: "left",
+        cursor: "pointer",
+        font: "inherit",
+      }}
     >
       {inner}
     </button>

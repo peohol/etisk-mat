@@ -15,7 +15,8 @@ import { z } from "zod";
 export const KASSALAPP_API_BASE = "https://kassal.app/api/v1";
 export const KASSALAPP_KEY_ENV = "KASSALAPP_API_TOKEN";
 
-const USER_AGENT = "etisk-mat/0.1 (kildebelagt oppskriftsplattform; price-import; +https://www.etiskmat.no)";
+const USER_AGENT =
+  "etisk-mat/0.1 (kildebelagt oppskriftsplattform; price-import; +https://www.etiskmat.no)";
 
 /**
  * Pris kan komme som et flatt tall ELLER som et objekt `{ price: <tall> }` (Kassalapp dokumenterer
@@ -99,7 +100,9 @@ async function getJson(path: string, options: KassalappClientOptions): Promise<u
   });
   if (!response.ok) {
     const hint = response.status === 401 ? " (401 = manglende/ugyldig API-nøkkel)" : "";
-    throw new Error(`Kassalapp-API-et (${url}) svarte ${response.status} ${response.statusText}${hint}.`);
+    throw new Error(
+      `Kassalapp-API-et (${url}) svarte ${response.status} ${response.statusText}${hint}.`,
+    );
   }
   return response.json();
 }
@@ -116,7 +119,11 @@ function parseProducts(json: unknown): KassalappProduct[] {
   let raw: unknown[];
   if (Array.isArray(data)) {
     raw = data;
-  } else if (data !== null && typeof data === "object" && Array.isArray((data as { products?: unknown }).products)) {
+  } else if (
+    data !== null &&
+    typeof data === "object" &&
+    Array.isArray((data as { products?: unknown }).products)
+  ) {
     raw = (data as { products: unknown[] }).products;
   } else if (data !== undefined && data !== null) {
     raw = [data];
@@ -132,13 +139,19 @@ function parseProducts(json: unknown): KassalappProduct[] {
 }
 
 /** Søker etter produkter på navn. Returnerer lett-validerte produkter (ufullstendige hoppes over). */
-export async function searchProducts(query: string, options: KassalappClientOptions = {}): Promise<KassalappProduct[]> {
+export async function searchProducts(
+  query: string,
+  options: KassalappClientOptions = {},
+): Promise<KassalappProduct[]> {
   const json = await getJson(`products?search=${encodeURIComponent(query)}`, options);
   return parseProducts(json);
 }
 
 /** Henter produkter for en strekkode (EAN). Kan gi flere (én per butikk). */
-export async function productsByEan(ean: string, options: KassalappClientOptions = {}): Promise<KassalappProduct[]> {
+export async function productsByEan(
+  ean: string,
+  options: KassalappClientOptions = {},
+): Promise<KassalappProduct[]> {
   const json = await getJson(`products/ean/${encodeURIComponent(ean)}`, options);
   return parseProducts(json);
 }

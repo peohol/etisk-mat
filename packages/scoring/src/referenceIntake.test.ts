@@ -102,13 +102,27 @@ describe("referansekategorier", () => {
     expect(total!.reference.amount).toBe(90);
     expect(total!.percent).toBeCloseTo(10);
     // Legacy-aliaset `g_sugar` (raden «Sukkerarter» i oppskriftene) har samme referanse.
-    expect(percentOfReferenceIntake("g_sugar", 9, DEFAULT_REFERENCE_CATEGORY)!.reference.amount).toBe(90);
+    expect(
+      percentOfReferenceIntake("g_sugar", 9, DEFAULT_REFERENCE_CATEGORY)!.reference.amount,
+    ).toBe(90);
   });
 
   it("standardkategorien dekker både makro- og mikronæringsstoffene som vises", () => {
     const v = DEFAULT_REFERENCE_CATEGORY.values;
     // Et representativt utvalg av enhetene nærings­radene er bygget med.
-    for (const unit of ["kcal", "g_protein", "g_fat", "g_saturated_fat", "g_carbohydrate", "g_fiber", "g_salt", "mg_iron", "mg_calcium", "µg_folate", "µg_vitamin_d"] as const) {
+    for (const unit of [
+      "kcal",
+      "g_protein",
+      "g_fat",
+      "g_saturated_fat",
+      "g_carbohydrate",
+      "g_fiber",
+      "g_salt",
+      "mg_iron",
+      "mg_calcium",
+      "µg_folate",
+      "µg_vitamin_d",
+    ] as const) {
       expect(v[unit], unit).toBeDefined();
     }
   });

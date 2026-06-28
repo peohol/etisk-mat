@@ -31,9 +31,7 @@ export function normalizeSourceUrlKey(sourceUrl: string): string {
   const host = url.hostname.toLowerCase().replace(/^www\./, "");
   const path = url.pathname.replace(/\/+$/, "").toLowerCase();
   const params = [...url.searchParams.entries()]
-    .filter(
-      ([key]) => !TRACKING_PARAM_PREFIX.test(key) && !TRACKING_PARAMS.has(key.toLowerCase()),
-    )
+    .filter(([key]) => !TRACKING_PARAM_PREFIX.test(key) && !TRACKING_PARAMS.has(key.toLowerCase()))
     .map(([key, value]) => [key.toLowerCase(), value] as const)
     // Deterministisk, locale-uavhengig sortering på nøkkel, så verdi.
     .sort(([aKey, aValue], [bKey, bValue]) =>

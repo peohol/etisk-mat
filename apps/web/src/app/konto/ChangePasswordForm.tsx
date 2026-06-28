@@ -11,11 +11,17 @@ export function ChangePasswordForm() {
   const [state, action, pending] = useActionState(changePassword, INITIAL);
 
   return (
-    <div className="em-card em-card--pad" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div
+      className="em-card em-card--pad"
+      style={{ display: "flex", flexDirection: "column", gap: 12 }}
+    >
       <h2 className="em-display" style={{ fontSize: 19 }}>
         Endre passord
       </h2>
-      <form action={action} style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 420 }}>
+      <form
+        action={action}
+        style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 420 }}
+      >
         <label className="em-field">
           Nåværende passord
           <input
@@ -28,7 +34,9 @@ export function ChangePasswordForm() {
         </label>
         <PasswordMatchFields label="Nytt passord" confirmLabel="Gjenta nytt passord" />
         {state.error ? (
-          <p className="em-formerror" style={{ margin: 0 }}>{state.error}</p>
+          <p className="em-formerror" style={{ margin: 0 }}>
+            {state.error}
+          </p>
         ) : null}
         {state.message ? (
           <p style={{ fontSize: 13, color: "var(--em-good)", margin: 0 }}>{state.message}</p>

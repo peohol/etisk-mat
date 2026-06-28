@@ -30,7 +30,10 @@ export const WIKIBOOKS_COOKBOOK_SEED: readonly CookbookSeed[] = [
   // fremgangsmåte, og lenker ikke til en egen oppskriftsside (kun til ingrediensen «Chickpea»). Den
   // stoppes derfor i ekstraksjons-steget («ingen komplett oppskrift funnet»). Beholdt her til
   // repo-eier kan peke den til en faktisk hummus-oppskriftsside. Se wikibooks-import-logg.md.
-  { title: "Cookbook:Hummus", note: "Oversiktsside (ingen oppskrift); avventer en konkret oppskriftstittel." },
+  {
+    title: "Cookbook:Hummus",
+    note: "Oversiktsside (ingen oppskrift); avventer en konkret oppskriftstittel.",
+  },
   // Frøet pekte opprinnelig på «Cookbook:Tabbouleh», som er en disambiguerings-/oversiktsside uten
   // ingrediensliste; den faktiske oppskriften er «Tabbouleh I» (lenket fra oversiktssida). Rettet
   // 2026-06-17 (Wikibooks-import-batch) – se docs/runbooks/wikibooks-import-logg.md.
@@ -46,9 +49,18 @@ export const WIKIBOOKS_COOKBOOK_SEED: readonly CookbookSeed[] = [
   { title: "Cookbook:Scrambled Eggs", note: "Eggerøre – tester velferd via egg." },
   // «Cookbook:Pancake» er en oversiktsside (varianter), ikke én oppskrift; «Pancakes (North
   // American)» er den konkrete oppskriften.
-  { title: "Cookbook:Pancakes (North American)", note: "Klassisk basisoppskrift med egg/melk/mel." },
-  { title: "Cookbook:Banana Bread I", note: "Bakst med egg/meieri – tester velferd + bakemengder." },
-  { title: "Cookbook:Cheese Omelette", note: "Egg + ost – animalsk, tester velferd og enkel fremgangsmåte." },
+  {
+    title: "Cookbook:Pancakes (North American)",
+    note: "Klassisk basisoppskrift med egg/melk/mel.",
+  },
+  {
+    title: "Cookbook:Banana Bread I",
+    note: "Bakst med egg/meieri – tester velferd + bakemengder.",
+  },
+  {
+    title: "Cookbook:Cheese Omelette",
+    note: "Egg + ost – animalsk, tester velferd og enkel fremgangsmåte.",
+  },
 ] as const;
 
 /** Bygger den kanoniske leservennlige side-URL-en fra en MediaWiki-tittel (mellomrom → understrek). */

@@ -26,11 +26,7 @@ import {
 const DEFAULT_FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 
 export type NutritionAcquireStatus =
-  | "acquired"
-  | "already_present"
-  | "ambiguous"
-  | "no_match"
-  | "collision";
+  "acquired" | "already_present" | "ambiguous" | "no_match" | "collision";
 
 export interface NutritionAcquireResult {
   status: NutritionAcquireStatus;

@@ -55,7 +55,9 @@ function main(): number {
     console.log(`${result.message} Ingenting å gjøre.`);
     return 0;
   }
-  console.log(`Ny melkeku-velferdsmapping: ${ingredientId} → welfare-rubric-cattle@0.1.0 (5 wq_*-delskårer).`);
+  console.log(
+    `Ny melkeku-velferdsmapping: ${ingredientId} → welfare-rubric-cattle@0.1.0 (5 wq_*-delskårer).`,
+  );
   if (dryRun) {
     console.log("TØRRKJØRING – ingenting skrevet.");
     return 0;

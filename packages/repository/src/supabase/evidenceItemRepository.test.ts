@@ -95,7 +95,10 @@ function sourceInput(): Record<string, unknown> {
   };
 }
 
-function evidenceInput(id: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+function evidenceInput(
+  id: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
   return {
     id,
     claim: "Eksempelpåstand for test.",
@@ -201,9 +204,9 @@ describe("SupabaseEvidenceItemRepository (fakes)", () => {
   it("avviser ikke-UUID source.id under produksjonspolicy, før snapshot-store kalles", async () => {
     const { repo, snapshotStore, evidenceStore } = setup();
     const badSource = { id: "snap-1", sourceType: "database", title: "S", retrievedAt: TS };
-    await expect(
-      repo.save(evidenceInput(EV_UUID, { source: badSource })),
-    ).rejects.toBeInstanceOf(RepositoryError);
+    await expect(repo.save(evidenceInput(EV_UUID, { source: badSource }))).rejects.toBeInstanceOf(
+      RepositoryError,
+    );
     expect(snapshotStore.selectByIdCalls).toBe(0);
     expect(evidenceStore.rows.size).toBe(0);
   });
@@ -220,9 +223,9 @@ describe("SupabaseEvidenceItemRepository (fakes)", () => {
   it("upsert med ikke-UUID source.id avvises før snapshot-store kalles", async () => {
     const { repo, snapshotStore } = setup();
     const badSource = { id: "snap-1", sourceType: "database", title: "S", retrievedAt: TS };
-    await expect(
-      repo.upsert(evidenceInput(EV_UUID, { source: badSource })),
-    ).rejects.toBeInstanceOf(RepositoryError);
+    await expect(repo.upsert(evidenceInput(EV_UUID, { source: badSource }))).rejects.toBeInstanceOf(
+      RepositoryError,
+    );
     expect(snapshotStore.selectByIdCalls).toBe(0);
   });
 

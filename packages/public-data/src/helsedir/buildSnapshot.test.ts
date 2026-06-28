@@ -50,8 +50,12 @@ describe("toHelsedirDocument", () => {
   });
 
   it("kaster når et påkrevd felt (id/tittel/url) mangler – fabrikkerer aldri data", () => {
-    expect(() => toHelsedirDocument({ ...rawEntry, url: undefined }, "rapporter")).toThrow(/påkrevd felt/);
-    expect(() => toHelsedirDocument({ ...rawEntry, tittel: "" }, "rapporter")).toThrow(/påkrevd felt/);
+    expect(() => toHelsedirDocument({ ...rawEntry, url: undefined }, "rapporter")).toThrow(
+      /påkrevd felt/,
+    );
+    expect(() => toHelsedirDocument({ ...rawEntry, tittel: "" }, "rapporter")).toThrow(
+      /påkrevd felt/,
+    );
   });
 });
 
@@ -61,7 +65,11 @@ describe("buildHelsedirMethodologySnapshot", () => {
   it("bygger en validert snapshot med reproduserbar hash over (id-sorterte) dokumenter", () => {
     const a = toHelsedirDocument(rawEntry, "rapporter");
     const b = toHelsedirDocument(
-      { ...rawEntry, id: "0006-0001-bbbbbbbb-0000-0000-0000-000000000000", tittel: "Retningslinje" },
+      {
+        ...rawEntry,
+        id: "0006-0001-bbbbbbbb-0000-0000-0000-000000000000",
+        tittel: "Retningslinje",
+      },
       "retningslinjer",
     );
     // Gi dem i «feil» rekkefølge for å vise at bygging sorterer stabilt på id.

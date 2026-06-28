@@ -26,8 +26,17 @@ import { computeSnapshotHash } from "../snapshotHash";
 import { buildSnapshotConstituents } from "../acquireFood";
 import { RawFood, Snapshot, SnapshotRow } from "../rawSchema";
 
-interface InputMeasured { sourceId: string; quantity: number; unit: string }
-interface InputConstituent { nutrientId: string; sourceId?: string; quantity?: number; unit?: string }
+interface InputMeasured {
+  sourceId: string;
+  quantity: number;
+  unit: string;
+}
+interface InputConstituent {
+  nutrientId: string;
+  sourceId?: string;
+  quantity?: number;
+  unit?: string;
+}
 interface InputFood {
   foodId: string;
   foodName: string;
@@ -36,18 +45,33 @@ interface InputFood {
   calories: InputMeasured;
   constituents: InputConstituent[];
 }
-interface InputFoodsFile { foods: InputFood[] }
-interface InputSourcesFile { sources: { sourceId: string; description: string }[] }
+interface InputFoodsFile {
+  foods: InputFood[];
+}
+interface InputSourcesFile {
+  sources: { sourceId: string; description: string }[];
+}
 
 function main(): void {
   const foodsPath = process.argv[2] ?? "/tmp/foods.json";
   const sourcesPath = process.argv[3] ?? "/tmp/sources.json";
   const enrichedAt = process.env.ENRICHED_AT ?? new Date().toISOString();
 
-  const fixturePath = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "matvaretabellen-test-snapshot.json");
+  const fixturePath = join(
+    dirname(fileURLToPath(import.meta.url)),
+    "..",
+    "fixtures",
+    "matvaretabellen-test-snapshot.json",
+  );
   const existing = Snapshot.parse(readJson(fixturePath));
-  const foodById = new Map(readJson<InputFoodsFile>(foodsPath).foods.map((f) => [f.foodId, f] as const));
-  const sourceDescById = new Map(readJson<InputSourcesFile>(sourcesPath).sources.map((s) => [s.sourceId, s.description] as const));
+  const foodById = new Map(
+    readJson<InputFoodsFile>(foodsPath).foods.map((f) => [f.foodId, f] as const),
+  );
+  const sourceDescById = new Map(
+    readJson<InputSourcesFile>(sourcesPath).sources.map(
+      (s) => [s.sourceId, s.description] as const,
+    ),
+  );
 
   const usedSourceIds = new Set<string>();
   const rows: SnapshotRow[] = existing.rows.map((row) => {
@@ -58,8 +82,16 @@ function main(): void {
       foodId: food.foodId,
       foodName: food.foodName,
       foodGroupId: food.foodGroupId,
-      energy: { sourceId: food.energy.sourceId, quantity: food.energy.quantity, unit: food.energy.unit },
-      calories: { sourceId: food.calories.sourceId, quantity: food.calories.quantity, unit: food.calories.unit },
+      energy: {
+        sourceId: food.energy.sourceId,
+        quantity: food.energy.quantity,
+        unit: food.energy.unit,
+      },
+      calories: {
+        sourceId: food.calories.sourceId,
+        quantity: food.calories.quantity,
+        unit: food.calories.unit,
+      },
       constituents,
     });
     usedSourceIds.add(raw.energy.sourceId);
@@ -77,7 +109,8 @@ function main(): void {
   // eksisterende beskrivelsen (eller en tydelig markør) hvis en kode ikke finnes i sources.json.
   const sourceCodes: Record<string, string> = {};
   for (const id of [...usedSourceIds].sort()) {
-    sourceCodes[id] = sourceDescById.get(id) ?? existing._meta.sourceCodes[id] ?? "(ukjent kildekode)";
+    sourceCodes[id] =
+      sourceDescById.get(id) ?? existing._meta.sourceCodes[id] ?? "(ukjent kildekode)";
   }
 
   const snapshot = Snapshot.parse({
@@ -95,7 +128,9 @@ function main(): void {
 
   writeFileSync(fixturePath, `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");
   const optionalCount = rows.reduce((sum, r) => sum + r.raw.constituents.length, 0);
-  console.log(`Beriket ${rows.length} rader (totalt ${optionalCount} konstituenter) → ${fixturePath}`);
+  console.log(
+    `Beriket ${rows.length} rader (totalt ${optionalCount} konstituenter) → ${fixturePath}`,
+  );
 }
 
 main();

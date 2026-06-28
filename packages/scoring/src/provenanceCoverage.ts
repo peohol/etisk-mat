@@ -157,7 +157,8 @@ export function assessMassProvenanceCoverage(
     const matches = byKey.get(provenanceKey(a.subjectType, a.subjectId, a.attribute));
     if (matches === undefined) return false;
     return matches.some(
-      (ap) => (ap.value === undefined || valuesMatch(ap.value, a.expectedValue)) && isAcceptable(ap),
+      (ap) =>
+        (ap.value === undefined || valuesMatch(ap.value, a.expectedValue)) && isAcceptable(ap),
     );
   };
 
@@ -286,11 +287,15 @@ export function assessMassProvenanceCoverage(
   ];
   for (const l of uncovered) {
     if (l.unknownIngredient) {
-      caveats.push(`Linje ${l.index} ("${l.ingredientId}"): mangler ingrediensdata; kan ikke vurderes.`);
+      caveats.push(
+        `Linje ${l.index} ("${l.ingredientId}"): mangler ingrediensdata; kan ikke vurderes.`,
+      );
       continue;
     }
     const missing = l.requiredFacts.filter((fact) => !fact.covered).map((fact) => fact.description);
-    caveats.push(`Linje ${l.index} ("${l.ingredientId}"): mangler provenance for ${missing.join(" ")}`);
+    caveats.push(
+      `Linje ${l.index} ("${l.ingredientId}"): mangler provenance for ${missing.join(" ")}`,
+    );
   }
   if (!publishable) {
     caveats.push("Ikke publiserbar: minst ett masse-faktatall mangler provenance.");

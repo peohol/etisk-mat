@@ -60,7 +60,10 @@ function recipeGramsByIngredient(view: RecipeView): Map<string, number> {
   const grams = new Map<string, number>();
   for (const contribution of view.ingredientContributions) {
     if (contribution.grams === undefined) continue;
-    grams.set(contribution.ingredientId, (grams.get(contribution.ingredientId) ?? 0) + contribution.grams);
+    grams.set(
+      contribution.ingredientId,
+      (grams.get(contribution.ingredientId) ?? 0) + contribution.grams,
+    );
   }
   return grams;
 }
@@ -75,7 +78,9 @@ export async function getMyShoppingList(): Promise<ShoppingList | null> {
   if (!user || !client) return null;
   try {
     const repo = SupabaseShoppingListRepository.fromSupabaseClient(client);
-    return (await repo.getForUser(user.id)) ?? defaultShoppingList(user.id, new Date().toISOString());
+    return (
+      (await repo.getForUser(user.id)) ?? defaultShoppingList(user.id, new Date().toISOString())
+    );
   } catch (error) {
     console.error("Feil ved henting av handleliste:", error);
     return null;

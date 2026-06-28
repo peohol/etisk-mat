@@ -83,8 +83,8 @@ export default function MetodePage() {
             Slik blir en oppskrift til
           </h1>
           <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>
-            Vi vil at du skal kunne stole på det du ser. Her forklarer vi enkelt hvordan en oppskrift
-            – og tallene rundt den – blir til hos oss, og hva vurderingene egentlig betyr.
+            Vi vil at du skal kunne stole på det du ser. Her forklarer vi enkelt hvordan en
+            oppskrift – og tallene rundt den – blir til hos oss, og hva vurderingene egentlig betyr.
           </p>
         </header>
 
@@ -92,7 +92,16 @@ export default function MetodePage() {
           <p className="em-muted" style={{ fontSize: 14.5, lineHeight: 1.55 }}>
             En oppskrift går gjennom noen enkle steg før den havner på siden du leser:
           </p>
-          <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 14 }}>
+          <ol
+            style={{
+              listStyle: "none",
+              margin: 0,
+              padding: 0,
+              display: "flex",
+              flexDirection: "column",
+              gap: 14,
+            }}
+          >
             {STEPS.map((step, index) => (
               <li key={index} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                 <span
@@ -133,7 +142,10 @@ export default function MetodePage() {
             teller etter hvor mye av den retten inneholder.
           </p>
           {DIMENSIONS.map((dimension) => (
-            <div key={dimension.title} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+            <div
+              key={dimension.title}
+              style={{ display: "flex", gap: 12, alignItems: "flex-start" }}
+            >
               <span
                 style={{
                   width: 34,
@@ -166,9 +178,9 @@ export default function MetodePage() {
         <Card title="Når noe er usikkert eller mangler">
           <p style={{ fontSize: 14.5, lineHeight: 1.55 }}>
             Noen ganger har vi ikke gode nok tall til å vurdere alt. Da later vi ikke som. Vi viser
-            heller at noe mangler, og en vurdering kan derfor være ufullstendig eller ikke gitt i det
-            hele tatt. Etter hvert som vi får inn flere kilder, blir vurderingene sikrere. Vi vil
-            heller være ærlige enn å gjette.
+            heller at noe mangler, og en vurdering kan derfor være ufullstendig eller ikke gitt i
+            det hele tatt. Etter hvert som vi får inn flere kilder, blir vurderingene sikrere. Vi
+            vil heller være ærlige enn å gjette.
           </p>
         </Card>
 

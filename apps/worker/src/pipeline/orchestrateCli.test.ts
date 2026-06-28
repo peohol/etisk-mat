@@ -173,7 +173,8 @@ describe("pipeline run (orkestrator, ADR 0086)", () => {
   it("crawl + dry-run rapporterer plan uten å starte noe", async () => {
     const fakeFetch = (async (input: string | URL) => {
       const url = typeof input === "string" ? input : input.toString();
-      if (url.endsWith("/robots.txt")) return new Response("User-agent: *\nAllow: /", { status: 200 });
+      if (url.endsWith("/robots.txt"))
+        return new Response("User-agent: *\nAllow: /", { status: 200 });
       // Leser-stien /wiki/<tittel>?action=raw gir rå wikitekst (ADR 0087), ikke JSON.
       return new Response("* x", { status: 200 });
     }) as unknown as typeof fetch;

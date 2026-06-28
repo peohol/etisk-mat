@@ -16,11 +16,7 @@ import { IngredientCategory } from "./ingredient";
 export const MIN_MERGE_CONFIDENCE = 0.7;
 
 /** Avgjørelse fra kanoniserings-agenten. */
-export const CanonicalizationDecision = z.enum([
-  "match_existing",
-  "create_new",
-  "needs_review",
-]);
+export const CanonicalizationDecision = z.enum(["match_existing", "create_new", "needs_review"]);
 export type CanonicalizationDecision = z.infer<typeof CanonicalizationDecision>;
 
 const IngredientCanonicalizationBase = z.object({
@@ -55,7 +51,10 @@ export function ingredientCanonicalizationSchema(
 ) {
   return IngredientCanonicalizationBase.refine(
     (c) => c.decision !== "match_existing" || c.canonicalIngredientId !== undefined,
-    { message: "decision 'match_existing' krever canonicalIngredientId.", path: ["canonicalIngredientId"] },
+    {
+      message: "decision 'match_existing' krever canonicalIngredientId.",
+      path: ["canonicalIngredientId"],
+    },
   )
     .refine((c) => c.decision !== "create_new" || c.proposedNameNb !== undefined, {
       message: "decision 'create_new' krever proposedNameNb.",

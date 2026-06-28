@@ -93,7 +93,9 @@ export async function handleCrawl(
       ok: true,
       message: [
         `DRY-RUN (planlegging, ingen henting): ville hentet ${plan.toFetch.length} oppskrift(er). robots.txt + rate limit håndheves først ved reell henting.`,
-        wouldFetch.length ? `Ville skrevet:\n${wouldFetch.join("\n")}` : "Ingen nye innboks-elementer.",
+        wouldFetch.length
+          ? `Ville skrevet:\n${wouldFetch.join("\n")}`
+          : "Ingen nye innboks-elementer.",
         skippedLines.length ? `Hoppet over:\n${skippedLines.join("\n")}` : "",
       ]
         .filter(Boolean)
@@ -130,7 +132,9 @@ export async function handleCrawl(
     ok: true,
     message: [
       `Crawlet ${result.items.length} oppskrift(er) → innboks (pause ${result.delaySeconds}s mellom kall).`,
-      written.length ? `Innboks-elementer:\n${written.map((w) => `  - ${w}`).join("\n")}` : "Ingen nye innboks-elementer.",
+      written.length
+        ? `Innboks-elementer:\n${written.map((w) => `  - ${w}`).join("\n")}`
+        : "Ingen nye innboks-elementer.",
       skippedLines.length ? `Hoppet over:\n${skippedLines.join("\n")}` : "",
       "Neste: kjør «pnpm pipeline run» (orkestrator) eller «pnpm pipeline start --inbox <fil>».",
     ]

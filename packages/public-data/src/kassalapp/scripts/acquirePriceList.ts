@@ -18,7 +18,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { readApiToken, searchProducts, productsByEan, currentPriceNok, type KassalappProduct } from "../api";
+import {
+  readApiToken,
+  searchProducts,
+  productsByEan,
+  currentPriceNok,
+  type KassalappProduct,
+} from "../api";
 import { productToPricePerKg, resolveProductWeight } from "../price";
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "../ingredientMap";
 import { computePriceBand, type PriceBand } from "../priceBand";
@@ -30,9 +36,29 @@ import type { KassalappPriceSelectionRow } from "../priceList";
  * sniker seg inn på et råvare-søk og forvrenger kr/kg (f.eks. «stappe», «6mnd», kjente barnemat-merker).
  */
 const GLOBAL_BAND_EXCLUDE = [
-  "økologisk", "organic", "øko ", "demeter", "biodynamisk", "premium", "luksus", "gourmet",
-  "stappe", "mos", "puré av", "suppe", "grøt", "smoothie", "puffs", "puffer", "snack",
-  "baby", "ellas", "semper", "nestle", "nestlé", "lillego",
+  "økologisk",
+  "organic",
+  "øko ",
+  "demeter",
+  "biodynamisk",
+  "premium",
+  "luksus",
+  "gourmet",
+  "stappe",
+  "mos",
+  "puré av",
+  "suppe",
+  "grøt",
+  "smoothie",
+  "puffs",
+  "puffer",
+  "snack",
+  "baby",
+  "ellas",
+  "semper",
+  "nestle",
+  "nestlé",
+  "lillego",
 ];
 
 /** Bredere navnefilter for båndet: `match` uten størrelses-token (beholder form-ord som «siktet»/«knuste»). */
@@ -67,7 +93,11 @@ function toCandidate(
   gpp: number | undefined,
   retrievedAt: string,
 ): Candidate | undefined {
-  const rw = resolveProductWeight({ weight: product.weight, weightUnit: product.weight_unit, name: product.name });
+  const rw = resolveProductWeight({
+    weight: product.weight,
+    weightUnit: product.weight_unit,
+    name: product.name,
+  });
   if (!rw) return undefined;
   const price = productToPricePerKg(
     { currentPrice: currentPriceNok(product), weight: rw.weight, weightUnit: rw.unit },
@@ -93,7 +123,10 @@ function toCandidate(
   };
 }
 
-async function collectCandidates(m: KassalappIngredientMapping, retrievedAt: string): Promise<Candidate[]> {
+async function collectCandidates(
+  m: KassalappIngredientMapping,
+  retrievedAt: string,
+): Promise<Candidate[]> {
   const ingredient = ingredientById.get(m.ingredientId);
   const density = ingredient?.densityGramPerMl;
   const gpp = ingredient?.gramPerPiece;
@@ -129,7 +162,11 @@ async function collectBandValues(m: KassalappIngredientMapping): Promise<number[
     const name = product.name.toLowerCase();
     if (!name.includes(needle)) continue;
     if (excludes.some((ex) => name.includes(ex))) continue;
-    const rw = resolveProductWeight({ weight: product.weight, weightUnit: product.weight_unit, name: product.name });
+    const rw = resolveProductWeight({
+      weight: product.weight,
+      weightUnit: product.weight_unit,
+      name: product.name,
+    });
     if (!rw) continue;
     const price = productToPricePerKg(
       { currentPrice: currentPriceNok(product), weight: rw.weight, weightUnit: rw.unit },
@@ -163,7 +200,9 @@ async function main(): Promise<number> {
       const candidates = await collectCandidates(m, retrievedAt);
       if (candidates.length === 0) {
         missing.push(m.ingredientId);
-        console.log(`  – ${m.ingredientId}: ingen konverterbare treff (EAN ${m.ean} / «${m.search}»).`);
+        console.log(
+          `  – ${m.ingredientId}: ingen konverterbare treff (EAN ${m.ean} / «${m.search}»).`,
+        );
       } else {
         // Hovedtall: laveste gyldige NOK/kg for det kuraterte produktet (deterministisk).
         candidates.sort((a, b) => a.row.nokPerKg - b.row.nokPerKg);
@@ -176,7 +215,9 @@ async function main(): Promise<number> {
           await sleep(1100);
           band = computePriceBand(await collectBandValues(m), best.nokPerKg);
         } catch (error) {
-          console.log(`    (spenn hoppet over for ${m.ingredientId}: ${error instanceof Error ? error.message : error})`);
+          console.log(
+            `    (spenn hoppet over for ${m.ingredientId}: ${error instanceof Error ? error.message : error})`,
+          );
         }
         if (band) {
           best.nokPerKgLow = band.low;
@@ -192,7 +233,9 @@ async function main(): Promise<number> {
       }
     } catch (error) {
       missing.push(m.ingredientId);
-      console.log(`  ! ${m.ingredientId}: feil – ${error instanceof Error ? error.message : error}`);
+      console.log(
+        `  ! ${m.ingredientId}: feil – ${error instanceof Error ? error.message : error}`,
+      );
     }
     await sleep(1100); // ~55 req/min, godt innenfor 60/min-grensen
   }
@@ -216,6 +259,9 @@ main()
     process.exitCode = code;
   })
   .catch((error: unknown) => {
-    console.error("Kassalapp prisliste-innhenting feilet:", error instanceof Error ? error.message : error);
+    console.error(
+      "Kassalapp prisliste-innhenting feilet:",
+      error instanceof Error ? error.message : error,
+    );
     process.exitCode = 1;
   });

@@ -15,20 +15,10 @@ export interface ScoreState {
 }
 
 /** Dimensjonene som vises på oppskriftskort. */
-export const CARD_DIMENSIONS: ScoreDimension[] = [
-  "health",
-  "environment",
-  "price",
-  "ethics",
-];
+export const CARD_DIMENSIONS: ScoreDimension[] = ["health", "environment", "price", "ethics"];
 
 /** Dimensjonene som vises i full skårliste på detaljsiden (pris vises som faktatall, ikke skår). */
-export const DETAIL_DIMENSIONS: ScoreDimension[] = [
-  "health",
-  "environment",
-  "ethics",
-  "welfare",
-];
+export const DETAIL_DIMENSIONS: ScoreDimension[] = ["health", "environment", "ethics", "welfare"];
 
 export function dimLabel(dimension: ScoreDimension): string {
   return SCORE_DIMENSION_LABELS_NB[dimension] ?? dimension;
@@ -150,7 +140,8 @@ export function scoreState(score: Score | undefined): ScoreState {
   if (score.confidence < 0.2) {
     return { kind: "preliminary", band: "prelim", bandLabel: "Foreløpig", value: score.value };
   }
-  if (score.value >= 65) return { kind: "scored", band: "high", bandLabel: "God", value: score.value };
+  if (score.value >= 65)
+    return { kind: "scored", band: "high", bandLabel: "God", value: score.value };
   if (score.value >= 40)
     return { kind: "scored", band: "mid", bandLabel: "Middels", value: score.value };
   return { kind: "scored", band: "low", bandLabel: "Lav", value: score.value };
@@ -224,18 +215,18 @@ const SCALE_STOPS: readonly { at: number; color: BandColor }[] = [
 
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace("#", "");
-  return [
-    parseInt(h.slice(0, 2), 16),
-    parseInt(h.slice(2, 4), 16),
-    parseInt(h.slice(4, 6), 16),
-  ];
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 }
 
 function rgbToHex(rgb: readonly [number, number, number]): string {
   return (
     "#" +
     rgb
-      .map((channel) => Math.round(Math.max(0, Math.min(255, channel))).toString(16).padStart(2, "0"))
+      .map((channel) =>
+        Math.round(Math.max(0, Math.min(255, channel)))
+          .toString(16)
+          .padStart(2, "0"),
+      )
       .join("")
   );
 }

@@ -3,7 +3,11 @@ import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { buildRecipeSubmission, type RecipeSubmission, type RecipeSubmissionStatus } from "@etisk-mat/domain";
+import {
+  buildRecipeSubmission,
+  type RecipeSubmission,
+  type RecipeSubmissionStatus,
+} from "@etisk-mat/domain";
 import {
   buildInboxItemFromSubmission,
   handleIntakeSubmissions,
@@ -41,9 +45,15 @@ async function inboxFiles(): Promise<string[]> {
 describe("handleIntakeSubmissions", () => {
   it("skriver et fil-innboks-element og flytter status til queued for hver inbox-innsending", async () => {
     const statusChanges: { id: string; status: RecipeSubmissionStatus; now: string }[] = [];
-    const port = staticSubmissionsIntakePort([submission("sub-1"), submission("sub-2")], statusChanges);
+    const port = staticSubmissionsIntakePort(
+      [submission("sub-1"), submission("sub-2")],
+      statusChanges,
+    );
 
-    const result = await handleIntakeSubmissions(baseDir, { submissions: port, now: () => new Date(NOW) });
+    const result = await handleIntakeSubmissions(baseDir, {
+      submissions: port,
+      now: () => new Date(NOW),
+    });
 
     expect(result.ok).toBe(true);
     expect(await inboxFiles()).toEqual(["submission-sub-1.json", "submission-sub-2.json"]);
@@ -53,7 +63,9 @@ describe("handleIntakeSubmissions", () => {
     ]);
 
     // Det skrevne elementet er et gyldig INBOX_ITEM med synket, on-domain kilde-URL.
-    const raw = JSON.parse(await readFile(path.join(baseDir, "inbox", "submission-sub-1.json"), "utf8"));
+    const raw = JSON.parse(
+      await readFile(path.join(baseDir, "inbox", "submission-sub-1.json"), "utf8"),
+    );
     const item = INBOX_ITEM_SCHEMA.parse(raw);
     expect(item.sourceRecordId).toBe("src-admin-manual-entry");
     expect(item.sourceUrl).toBe(submissionSourceUrl("sub-1"));
@@ -93,7 +105,9 @@ describe("handleIntakeSubmissions", () => {
     const port = staticSubmissionsIntakePort([submission("sub-e2e")]);
     await handleIntakeSubmissions(baseDir, { submissions: port });
 
-    const start = await handleStart("submission-sub-e2e.json", baseDir, { now: () => new Date(NOW) });
+    const start = await handleStart("submission-sub-e2e.json", baseDir, {
+      now: () => new Date(NOW),
+    });
 
     expect(start.ok).toBe(true);
     const candidates = await listCandidates(baseDir);
@@ -104,7 +118,10 @@ describe("handleIntakeSubmissions", () => {
 
   it("hopper over en innsending med usikker id (sti-traversering) uten å skrive utenfor inbox/", async () => {
     const statusChanges: { id: string; status: RecipeSubmissionStatus; now: string }[] = [];
-    const port = staticSubmissionsIntakePort([submission("../escape", { status: "inbox" })], statusChanges);
+    const port = staticSubmissionsIntakePort(
+      [submission("../escape", { status: "inbox" })],
+      statusChanges,
+    );
 
     const result = await handleIntakeSubmissions(baseDir, { submissions: port });
 
@@ -152,7 +169,10 @@ describe("handleIntakeSubmissions", () => {
       },
     };
 
-    const result = await handleIntakeSubmissions(baseDir, { submissions: port, now: () => new Date(NOW) });
+    const result = await handleIntakeSubmissions(baseDir, {
+      submissions: port,
+      now: () => new Date(NOW),
+    });
 
     expect(result.ok).toBe(true);
     // Begge fil-elementene ble skrevet (intaket aborterte ikke på den kastede feilen).

@@ -44,7 +44,14 @@ function resolution(
   action: ReviewResolutionAction,
   extra: Record<string, unknown> = {},
 ): ReviewResolution {
-  return ReviewResolution.parse({ id: `res-${issueId}`, issueId, action, createdAt: TS, updatedAt: TS, ...extra });
+  return ReviewResolution.parse({
+    id: `res-${issueId}`,
+    issueId,
+    action,
+    createdAt: TS,
+    updatedAt: TS,
+    ...extra,
+  });
 }
 
 /** Et åpent `uncertain_ingredient_match`-issue på en gitt linje (ingen detektor finnes ennå). */
@@ -69,7 +76,11 @@ describe("planReviewResolutions", () => {
     const plan = planReviewResolutions(
       recipe,
       [issue!],
-      [resolution(issue!.id, "set_quantity", { structuredPayload: { displayQuantity: 4, displayUnit: "g" } })],
+      [
+        resolution(issue!.id, "set_quantity", {
+          structuredPayload: { displayQuantity: 4, displayUnit: "g" },
+        }),
+      ],
       NOW,
     );
 
@@ -86,14 +97,23 @@ describe("planReviewResolutions", () => {
 
   it("set_quantity fjerner mengde-i-notat og rydder notatet", () => {
     const recipe = makeRecipe([
-      line({ ingredientId: "ing-tomat", displayQuantity: 1, displayUnit: "stk", note: "ca. 2 kopper" }),
+      line({
+        ingredientId: "ing-tomat",
+        displayQuantity: 1,
+        displayUnit: "stk",
+        note: "ca. 2 kopper",
+      }),
     ]);
     const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
     expect(issue?.kind).toBe("quantity_in_note");
     const plan = planReviewResolutions(
       recipe,
       [issue!],
-      [resolution(issue!.id, "set_quantity", { structuredPayload: { displayQuantity: 200, displayUnit: "g" } })],
+      [
+        resolution(issue!.id, "set_quantity", {
+          structuredPayload: { displayQuantity: 200, displayUnit: "g" },
+        }),
+      ],
       NOW,
     );
     const updated = plan.recipe.ingredients[0]!;
@@ -108,7 +128,11 @@ describe("planReviewResolutions", () => {
     const plan = planReviewResolutions(
       recipe,
       [issue!],
-      [resolution(issue!.id, "set_quantity", { structuredPayload: { displayQuantity: -3, displayUnit: "g" } })],
+      [
+        resolution(issue!.id, "set_quantity", {
+          structuredPayload: { displayQuantity: -3, displayUnit: "g" },
+        }),
+      ],
       NOW,
     );
     expect(plan.recipe).toBe(recipe); // uendret referanse
@@ -119,12 +143,23 @@ describe("planReviewResolutions", () => {
 
   it("remove fjerner en valgfri linje og skifter ikke de andre", () => {
     const recipe = makeRecipe([
-      line({ ingredientId: "ing-mel", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" }),
+      line({
+        ingredientId: "ing-mel",
+        displayQuantity: 100,
+        displayUnit: "g",
+        canonicalQuantity: 100,
+        canonicalUnit: "g",
+      }),
       line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true }),
     ]);
     const issues = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
     const optionalIssue = issues.find((i) => i.kind === "optional_ingredient")!;
-    const plan = planReviewResolutions(recipe, issues, [resolution(optionalIssue.id, "remove")], NOW);
+    const plan = planReviewResolutions(
+      recipe,
+      issues,
+      [resolution(optionalIssue.id, "remove")],
+      NOW,
+    );
 
     expect(plan.recipe.ingredients).toHaveLength(1);
     expect(plan.recipe.ingredients[0]?.ingredientId).toBe("ing-mel");
@@ -133,7 +168,13 @@ describe("planReviewResolutions", () => {
 
   it("dropper stale structuredSteps når en linje fjernes (posisjonene forskyves, ADR 0104)", () => {
     const base = makeRecipe([
-      line({ ingredientId: "ing-mel", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" }),
+      line({
+        ingredientId: "ing-mel",
+        displayQuantity: 100,
+        displayUnit: "g",
+        canonicalQuantity: 100,
+        canonicalUnit: "g",
+      }),
       line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true }),
     ]);
     const recipe = Recipe.parse({
@@ -151,7 +192,12 @@ describe("planReviewResolutions", () => {
     expect(recipe.structuredSteps).toHaveLength(1);
     const issues = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
     const optionalIssue = issues.find((i) => i.kind === "optional_ingredient")!;
-    const plan = planReviewResolutions(recipe, issues, [resolution(optionalIssue.id, "remove")], NOW);
+    const plan = planReviewResolutions(
+      recipe,
+      issues,
+      [resolution(optionalIssue.id, "remove")],
+      NOW,
+    );
 
     expect(plan.recipe.ingredients).toHaveLength(1);
     // Stegene refererte posisjon 0 og 1; etter fjerning er refsene stale → droppet (fallback utledes).
@@ -163,14 +209,24 @@ describe("planReviewResolutions", () => {
     const recipe = Recipe.parse({
       ...base,
       structuredSteps: [
-        { id: "s-0", order: 0, kind: "cook", text: "Salt.", ingredientRefs: [{ recipeIngredientPosition: 0 }] },
+        {
+          id: "s-0",
+          order: 0,
+          kind: "cook",
+          text: "Salt.",
+          ingredientRefs: [{ recipeIngredientPosition: 0 }],
+        },
       ],
     });
     const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
     const plan = planReviewResolutions(
       recipe,
       [issue!],
-      [resolution(issue!.id, "set_quantity", { structuredPayload: { displayQuantity: 4, displayUnit: "g" } })],
+      [
+        resolution(issue!.id, "set_quantity", {
+          structuredPayload: { displayQuantity: 4, displayUnit: "g" },
+        }),
+      ],
       NOW,
     );
 
@@ -178,7 +234,9 @@ describe("planReviewResolutions", () => {
   });
 
   it("remove som ville tømt oppskriften angres og rapporteres", () => {
-    const recipe = makeRecipe([line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true })]);
+    const recipe = makeRecipe([
+      line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true }),
+    ]);
     const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
     const plan = planReviewResolutions(recipe, [issue!], [resolution(issue!.id, "remove")], NOW);
 
@@ -190,7 +248,13 @@ describe("planReviewResolutions", () => {
 
   it("remove på et unused_equipment-issue fjerner utstyret fra lista (men ikke ingrediensene)", () => {
     const base = makeRecipe([
-      line({ ingredientId: "ing-mel", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" }),
+      line({
+        ingredientId: "ing-mel",
+        displayQuantity: 100,
+        displayUnit: "g",
+        canonicalQuantity: 100,
+        canonicalUnit: "g",
+      }),
     ]);
     // Utstyr som ikke nevnes i stegene ⇒ unused_equipment. «Kjele» nevnes ikke i «Kok alt.».
     const recipe = Recipe.parse({ ...base, equipment: ["Kjele", "Stekepanne"] });
@@ -207,14 +271,35 @@ describe("planReviewResolutions", () => {
   });
 
   it("equipment-remove invaliderer structuredSteps (steg-utstyr kan ellers vise det fjernede)", () => {
-    const base = makeRecipe([line({ ingredientId: "ing-salt", displayQuantity: 4, displayUnit: "g", canonicalQuantity: 4, canonicalUnit: "g" })]);
+    const base = makeRecipe([
+      line({
+        ingredientId: "ing-salt",
+        displayQuantity: 4,
+        displayUnit: "g",
+        canonicalQuantity: 4,
+        canonicalUnit: "g",
+      }),
+    ]);
     const recipe = Recipe.parse({
       ...base,
       equipment: ["Kjele"],
       structuredSteps: [
         // gather_equipment-steget + per-steg `equipment` ville ellers fortsatt vist «Kjele».
-        { id: "s-eq", order: 0, kind: "gather_equipment", text: "Finn utstyr: Kjele.", equipment: ["Kjele"] },
-        { id: "s-0", order: 1, kind: "cook", text: "Salt.", ingredientRefs: [{ recipeIngredientPosition: 0 }], equipment: ["Kjele"] },
+        {
+          id: "s-eq",
+          order: 0,
+          kind: "gather_equipment",
+          text: "Finn utstyr: Kjele.",
+          equipment: ["Kjele"],
+        },
+        {
+          id: "s-0",
+          order: 1,
+          kind: "cook",
+          text: "Salt.",
+          ingredientRefs: [{ recipeIngredientPosition: 0 }],
+          equipment: ["Kjele"],
+        },
       ],
     });
     const issues = detectEquipmentReviewIssues("cand-1", recipe.equipment, recipe.steps, TS);
@@ -236,7 +321,12 @@ describe("planReviewResolutions", () => {
       explanation: "x",
       detectedAt: TS,
     });
-    const plan = planReviewResolutions(recipe, [staleIssue], [resolution(staleIssue.id, "remove")], NOW);
+    const plan = planReviewResolutions(
+      recipe,
+      [staleIssue],
+      [resolution(staleIssue.id, "remove")],
+      NOW,
+    );
 
     expect(plan.recipe).toBe(recipe); // uendret referanse
     expect(plan.resolvedIssueIds).toEqual([]);
@@ -264,14 +354,26 @@ describe("planReviewResolutions", () => {
 
   it("edit_steps erstatter den flate fremgangsmåten, nullstiller fase-feltene og dropper structuredSteps", () => {
     const base = makeRecipe([
-      line({ ingredientId: "ing-salt", displayQuantity: 4, displayUnit: "g", canonicalQuantity: 4, canonicalUnit: "g" }),
+      line({
+        ingredientId: "ing-salt",
+        displayQuantity: 4,
+        displayUnit: "g",
+        canonicalQuantity: 4,
+        canonicalUnit: "g",
+      }),
     ]);
     const recipe = Recipe.parse({
       ...base,
       preparationSteps: ["Hakk."],
       cookingSteps: ["Stek."],
       structuredSteps: [
-        { id: "s-0", order: 0, kind: "cook", text: "Stek.", ingredientRefs: [{ recipeIngredientPosition: 0 }] },
+        {
+          id: "s-0",
+          order: 0,
+          kind: "cook",
+          text: "Stek.",
+          ingredientRefs: [{ recipeIngredientPosition: 0 }],
+        },
       ],
     });
     const stepIssue = ReviewIssue.parse({
@@ -287,7 +389,11 @@ describe("planReviewResolutions", () => {
     const plan = planReviewResolutions(
       recipe,
       [stepIssue],
-      [resolution(stepIssue.id, "edit_steps", { structuredPayload: { steps: ["Forbered alt.", "Kok i 10 min."] } })],
+      [
+        resolution(stepIssue.id, "edit_steps", {
+          structuredPayload: { steps: ["Forbered alt.", "Kok i 10 min."] },
+        }),
+      ],
       NOW,
     );
 
@@ -302,7 +408,13 @@ describe("planReviewResolutions", () => {
 
   it("edit_steps kan også erstatte utstyrslista (f.eks. for ubrukt utstyr)", () => {
     const recipe = makeRecipe([
-      line({ ingredientId: "ing-salt", displayQuantity: 4, displayUnit: "g", canonicalQuantity: 4, canonicalUnit: "g" }),
+      line({
+        ingredientId: "ing-salt",
+        displayQuantity: 4,
+        displayUnit: "g",
+        canonicalQuantity: 4,
+        canonicalUnit: "g",
+      }),
     ]);
     const issue = ReviewIssue.parse({
       id: "issue-cand-1-unused_equipment-kjele",
@@ -371,7 +483,13 @@ describe("planReviewResolutions", () => {
 
   function recipeWithStorfe() {
     return makeRecipe([
-      line({ ingredientId: "ing-storfe", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" }),
+      line({
+        ingredientId: "ing-storfe",
+        displayQuantity: 100,
+        displayUnit: "g",
+        canonicalQuantity: 100,
+        canonicalUnit: "g",
+      }),
     ]);
   }
 
@@ -384,7 +502,12 @@ describe("planReviewResolutions", () => {
       [
         resolution(issue.id, "enter_data", {
           freeText: "Klimaavtrykk 2,5 kg CO2e per kg (kilde X).",
-          structuredPayload: { value: 2.5, valueUnit: "kg_co2e", valueBasis: "per_kg", sourceTitle: "Kilde X" },
+          structuredPayload: {
+            value: 2.5,
+            valueUnit: "kg_co2e",
+            valueBasis: "per_kg",
+            sourceTitle: "Kilde X",
+          },
         }),
       ],
       NOW,
@@ -414,7 +537,12 @@ describe("planReviewResolutions", () => {
       [
         resolution(issue.id, "enter_data", {
           freeText: "Klimaavtrykk 2,5 kg CO2e per kg.",
-          structuredPayload: { value: 25, valueUnit: "kg_co2e", valueBasis: "per_kg", sourceTitle: "Kilde X" },
+          structuredPayload: {
+            value: 25,
+            valueUnit: "kg_co2e",
+            valueBasis: "per_kg",
+            sourceTitle: "Kilde X",
+          },
         }),
       ],
       NOW,
@@ -432,7 +560,12 @@ describe("planReviewResolutions", () => {
     const plan = planReviewResolutions(
       recipe,
       [issue],
-      [resolution(issue.id, "enter_data", { freeText: "noe", structuredPayload: { valueUnit: "kg_co2e" } })],
+      [
+        resolution(issue.id, "enter_data", {
+          freeText: "noe",
+          structuredPayload: { valueUnit: "kg_co2e" },
+        }),
+      ],
       NOW,
     );
     expect(plan.evidenceToWrite).toEqual([]);
@@ -484,7 +617,12 @@ describe("planReviewResolutions", () => {
       [
         resolution(issue.id, "enter_data", {
           freeText: "Velferd 60 (slakt).",
-          structuredPayload: { value: 60, valueUnit: "wq_slaughter", valueBasis: "per_kg", sourceTitle: "X" },
+          structuredPayload: {
+            value: 60,
+            valueUnit: "wq_slaughter",
+            valueBasis: "per_kg",
+            sourceTitle: "X",
+          },
         }),
       ],
       NOW,
@@ -556,7 +694,11 @@ describe("planReviewResolutions", () => {
     const plan = planReviewResolutions(
       recipe,
       [issue],
-      [resolution(issue.id, "incorporate_subrecipe", { freeText: "Pesto\n100 g basilikum\n50 g parmesan" })],
+      [
+        resolution(issue.id, "incorporate_subrecipe", {
+          freeText: "Pesto\n100 g basilikum\n50 g parmesan",
+        }),
+      ],
       NOW,
     );
 
@@ -609,7 +751,11 @@ describe("planReviewResolutions", () => {
     const plan = planReviewResolutions(
       recipe,
       [issue],
-      [resolution(issue.id, "link_subrecipe", { structuredPayload: { subRecipeId: "recipe-pesto" } })],
+      [
+        resolution(issue.id, "link_subrecipe", {
+          structuredPayload: { subRecipeId: "recipe-pesto" },
+        }),
+      ],
       NOW,
     );
     expect(plan.outcomes[0]?.applied).toBe(true);
@@ -664,7 +810,12 @@ describe("planReviewResolutions", () => {
       [
         resolution(issue.id, "enter_data", {
           freeText: "2,5",
-          structuredPayload: { value: 2.5, valueUnit: "kg_co2e", valueBasis: "per_kg", sourceTitle: "X" },
+          structuredPayload: {
+            value: 2.5,
+            valueUnit: "kg_co2e",
+            valueBasis: "per_kg",
+            sourceTitle: "X",
+          },
         }),
       ],
       NOW,
@@ -676,13 +827,22 @@ describe("planReviewResolutions", () => {
 
   it("choose_match re-nøkler linjens ingrediens til den valgte, løser issuet og ber om re-skåring", () => {
     const recipe = makeRecipe([
-      line({ ingredientId: "ing-uklar", displayQuantity: 2, displayUnit: "stk", note: "finhakket" }),
+      line({
+        ingredientId: "ing-uklar",
+        displayQuantity: 2,
+        displayUnit: "stk",
+        note: "finhakket",
+      }),
     ]);
     const issue = uncertainMatchIssue(0, "ing-uklar");
     const plan = planReviewResolutions(
       recipe,
       [issue],
-      [resolution(issue.id, "choose_match", { structuredPayload: { matchedIngredientId: "ing-mvt-lok" } })],
+      [
+        resolution(issue.id, "choose_match", {
+          structuredPayload: { matchedIngredientId: "ing-mvt-lok" },
+        }),
+      ],
       NOW,
     );
     const updated = plan.recipe.ingredients[0]!;
@@ -712,7 +872,11 @@ describe("planReviewResolutions", () => {
     const plan = planReviewResolutions(
       recipe,
       [issue],
-      [resolution(issue.id, "choose_match", { structuredPayload: { matchedIngredientId: "ing-lok" } })],
+      [
+        resolution(issue.id, "choose_match", {
+          structuredPayload: { matchedIngredientId: "ing-lok" },
+        }),
+      ],
       NOW,
     );
     const updated = plan.recipe.ingredients[0]!;
@@ -740,7 +904,11 @@ describe("planReviewResolutions", () => {
     const plan = planReviewResolutions(
       recipe,
       [issue],
-      [resolution(issue.id, "choose_match", { structuredPayload: { matchedIngredientId: "ing-mel" } })],
+      [
+        resolution(issue.id, "choose_match", {
+          structuredPayload: { matchedIngredientId: "ing-mel" },
+        }),
+      ],
       NOW,
     );
     const updated = plan.recipe.ingredients[0]!;
@@ -770,7 +938,11 @@ describe("planReviewResolutions", () => {
     const plan = planReviewResolutions(
       recipe,
       [issue],
-      [resolution(issue.id, "choose_match", { structuredPayload: { matchedIngredientId: "ing-uklar" } })],
+      [
+        resolution(issue.id, "choose_match", {
+          structuredPayload: { matchedIngredientId: "ing-uklar" },
+        }),
+      ],
       NOW,
     );
     expect(plan.recipe).toBe(recipe);
@@ -780,7 +952,12 @@ describe("planReviewResolutions", () => {
 
   it("hopper over beslutning på ukjent issue", () => {
     const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
-    const plan = planReviewResolutions(recipe, [], [resolution("issue-finnes-ikke", "dismiss")], NOW);
+    const plan = planReviewResolutions(
+      recipe,
+      [],
+      [resolution("issue-finnes-ikke", "dismiss")],
+      NOW,
+    );
     expect(plan.outcomes[0]?.reason).toContain("Fant ikke issuet");
     expect(plan.recipe).toBe(recipe);
   });

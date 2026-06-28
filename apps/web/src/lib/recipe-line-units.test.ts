@@ -22,7 +22,10 @@ describe("buildLineUnitCycle", () => {
 
   it("masse (g) med tetthet ⇒ g + ml (stort volum, ingen ts/ss)", () => {
     // 200 g, tetthet 0,5 ⇒ 400 ml (≥ 60 ml ⇒ ikke ts/ss).
-    const opts = buildLineUnitCycle({ displayUnit: "g", displayQuantity: 200, densityGramPerMl: 0.5 }, 1);
+    const opts = buildLineUnitCycle(
+      { displayUnit: "g", displayQuantity: 200, densityGramPerMl: 0.5 },
+      1,
+    );
     expect(opts.map((o) => o.unit)).toEqual(["g", "ml"]);
     expect(opts[0]).toMatchObject({ unit: "g", quantity: 200, derived: false, kind: "mass" });
     expect(opts[1]).toMatchObject({ unit: "ml", quantity: 400, derived: true, kind: "volume" });
@@ -30,17 +33,28 @@ describe("buildLineUnitCycle", () => {
 
   it("masse (g) med tetthet, lite volum ⇒ g + ml + ts + ss", () => {
     // 30 g, tetthet 1 ⇒ 30 ml (< 60 ml ⇒ ts/ss tilbys).
-    expect(units({ displayUnit: "g", displayQuantity: 30, densityGramPerMl: 1 })).toEqual(["g", "ml", "ts", "ss"]);
+    expect(units({ displayUnit: "g", displayQuantity: 30, densityGramPerMl: 1 })).toEqual([
+      "g",
+      "ml",
+      "ts",
+      "ss",
+    ]);
   });
 
   it("masse (g) med standardvekt ⇒ g + stk", () => {
-    const opts = buildLineUnitCycle({ displayUnit: "g", displayQuantity: 100, gramPerPiece: 50 }, 1);
+    const opts = buildLineUnitCycle(
+      { displayUnit: "g", displayQuantity: 100, gramPerPiece: 50 },
+      1,
+    );
     expect(opts.map((o) => o.unit)).toEqual(["g", "stk"]);
     expect(opts[1]).toMatchObject({ unit: "stk", quantity: 2, derived: true });
   });
 
   it("volum (ml) med tetthet ⇒ ml + g (stort volum)", () => {
-    const opts = buildLineUnitCycle({ displayUnit: "ml", displayQuantity: 200, densityGramPerMl: 0.9 }, 1);
+    const opts = buildLineUnitCycle(
+      { displayUnit: "ml", displayQuantity: 200, densityGramPerMl: 0.9 },
+      1,
+    );
     expect(opts.map((o) => o.unit)).toEqual(["ml", "g"]);
     expect(opts[1]).toMatchObject({ unit: "g", quantity: 180, derived: true });
   });
@@ -48,7 +62,12 @@ describe("buildLineUnitCycle", () => {
   it("volum oppgitt som ts (lite) ⇒ ts først, så ml/ss (+ g ved tetthet)", () => {
     // 2 ts = 10 ml; oppgitt enhet ts skal stå først (standardvisning = kilden).
     expect(units({ displayUnit: "ts", displayQuantity: 2 })).toEqual(["ts", "ml", "ss"]);
-    expect(units({ displayUnit: "ts", displayQuantity: 2, densityGramPerMl: 1 })).toEqual(["ts", "ml", "ss", "g"]);
+    expect(units({ displayUnit: "ts", displayQuantity: 2, densityGramPerMl: 1 })).toEqual([
+      "ts",
+      "ml",
+      "ss",
+      "g",
+    ]);
   });
 
   it("60 ml-regelen: ss-linje skalert ≥ 60 ml faller til ml (ikke «4 ss»)", () => {
@@ -61,11 +80,16 @@ describe("buildLineUnitCycle", () => {
   it("stk uten kjent masse ⇒ bare den oppgitte tellingen", () => {
     expect(units({ displayUnit: "stk", displayQuantity: 3 })).toEqual(["stk"]);
     // Telt delenhet uten eksplisitt masse: hel-vare-vekt brukes IKKE (ADR 0099).
-    expect(units({ displayUnit: "stk", displayQuantity: 2, countedUnit: "fedd", gramPerPiece: 45 })).toEqual(["stk"]);
+    expect(
+      units({ displayUnit: "stk", displayQuantity: 2, countedUnit: "fedd", gramPerPiece: 45 }),
+    ).toEqual(["stk"]);
   });
 
   it("stk med standardvekt (helt stykk) ⇒ stk + g (+ ml ved tetthet)", () => {
-    const opts = buildLineUnitCycle({ displayUnit: "stk", displayQuantity: 2, gramPerPiece: 160 }, 1);
+    const opts = buildLineUnitCycle(
+      { displayUnit: "stk", displayQuantity: 2, gramPerPiece: 160 },
+      1,
+    );
     expect(opts.map((o) => o.unit)).toEqual(["stk", "g"]);
     expect(opts[0]).toMatchObject({ unit: "stk", label: "stk", quantity: 2 });
     expect(opts[1]).toMatchObject({ unit: "g", quantity: 320 });
@@ -73,7 +97,13 @@ describe("buildLineUnitCycle", () => {
 
   it("telt delenhet med egen masse ⇒ beholder «fedd»-etiketten, legger til g", () => {
     const opts = buildLineUnitCycle(
-      { displayUnit: "stk", displayQuantity: 2, countedUnit: "fedd", canonicalGrams: 6, gramPerPiece: 45 },
+      {
+        displayUnit: "stk",
+        displayQuantity: 2,
+        countedUnit: "fedd",
+        canonicalGrams: 6,
+        gramPerPiece: 45,
+      },
       1,
     );
     // Ingen konkurrerende stk fra hel-vare-vekten – kun den oppgitte delenheten + linjens egen masse.
@@ -102,13 +132,23 @@ describe("buildLineUnitCycle", () => {
   it("telt delenhet uten matchende standardvekt ⇒ bare den oppgitte tellingen", () => {
     // countedUnit «skive» finnes ikke i gramPerCountedUnit ⇒ ingen g-visning.
     expect(
-      units({ displayUnit: "stk", displayQuantity: 2, countedUnit: "skive", gramPerCountedUnit: { fedd: 3 } }),
+      units({
+        displayUnit: "stk",
+        displayQuantity: 2,
+        countedUnit: "skive",
+        gramPerCountedUnit: { fedd: 3 },
+      }),
     ).toEqual(["stk"]);
   });
 
   it("telt delenhet med standardvekt: mengdene følger porsjonene", () => {
     const opts = buildLineUnitCycle(
-      { displayUnit: "stk", displayQuantity: 2, countedUnit: "fedd", gramPerCountedUnit: { fedd: 3 } },
+      {
+        displayUnit: "stk",
+        displayQuantity: 2,
+        countedUnit: "fedd",
+        gramPerCountedUnit: { fedd: 3 },
+      },
       3,
     );
     expect(opts[0]).toMatchObject({ unit: "stk", label: "fedd", quantity: 6 }); // 2 × 3 porsjoner
@@ -119,7 +159,13 @@ describe("buildLineUnitCycle", () => {
     // stk-linje med kanonisk volum 50 ml + tetthet 0,9 ⇒ masse 45 g (= skåringens mass.ts), selv om
     // ingrediensen også har en urelatert hel-vare-vekt (gramPerPiece 200) som IKKE skal brukes.
     const opts = buildLineUnitCycle(
-      { displayUnit: "stk", displayQuantity: 1, canonicalMl: 50, densityGramPerMl: 0.9, gramPerPiece: 200 },
+      {
+        displayUnit: "stk",
+        displayQuantity: 1,
+        canonicalMl: 50,
+        densityGramPerMl: 0.9,
+        gramPerPiece: 200,
+      },
       1,
     );
     expect(opts.map((o) => o.unit)).toEqual(["stk", "ml", "ts", "ss", "g"]);
@@ -130,7 +176,10 @@ describe("buildLineUnitCycle", () => {
   });
 
   it("stk med kanonisk volum men uten tetthet → bare stk + ml (ingen feilaktig g fra gramPerPiece)", () => {
-    const opts = buildLineUnitCycle({ displayUnit: "stk", displayQuantity: 2, canonicalMl: 100, gramPerPiece: 200 }, 1);
+    const opts = buildLineUnitCycle(
+      { displayUnit: "stk", displayQuantity: 2, canonicalMl: 100, gramPerPiece: 200 },
+      1,
+    );
     expect(opts.map((o) => o.unit)).toEqual(["stk", "ml"]); // 100 ml ≥ 60 ⇒ ingen ts/ss; ingen tetthet ⇒ ingen g
     expect(lineComplementaryAside(opts, "stk")).toBeNull();
   });
@@ -138,10 +187,19 @@ describe("buildLineUnitCycle", () => {
   it("masse-skrevet linje med delenhet-standardvekt ⇒ g + «fedd» (ADR 0123 oppfølging)", () => {
     // «6 g» hvitløk der ingrediensen har 3 g/fedd ⇒ delenhet-alternativet «fedd» tilbys nå også for en
     // linje SKREVET i gram (ikke bare stk-skrevne linjer). 6 g / 3 = 2 fedd.
-    const opts = buildLineUnitCycle({ displayUnit: "g", displayQuantity: 6, gramPerCountedUnit: { fedd: 3 } }, 1);
+    const opts = buildLineUnitCycle(
+      { displayUnit: "g", displayQuantity: 6, gramPerCountedUnit: { fedd: 3 } },
+      1,
+    );
     expect(opts.map((o) => o.unit)).toEqual(["g", "stk"]);
     expect(opts.map((o) => o.label)).toEqual(["g", "fedd"]);
-    expect(opts[1]).toMatchObject({ unit: "stk", key: "stk:fedd", countedUnit: "fedd", quantity: 2, kind: "count" });
+    expect(opts[1]).toMatchObject({
+      unit: "stk",
+      key: "stk:fedd",
+      countedUnit: "fedd",
+      quantity: 2,
+      kind: "count",
+    });
   });
 
   it("masse-skrevet linje med BÅDE hel-vare-vekt og delenhet-vekt ⇒ to skilte stk-alternativer", () => {
@@ -158,7 +216,10 @@ describe("buildLineUnitCycle", () => {
   });
 
   it("skalering: mengdene følger porsjonene", () => {
-    const opts = buildLineUnitCycle({ displayUnit: "g", displayQuantity: 100, densityGramPerMl: 1 }, 2);
+    const opts = buildLineUnitCycle(
+      { displayUnit: "g", displayQuantity: 100, densityGramPerMl: 1 },
+      2,
+    );
     expect(opts[0]?.quantity).toBe(200);
     expect(opts.find((o) => o.unit === "ml")?.quantity).toBe(200);
   });
@@ -166,14 +227,20 @@ describe("buildLineUnitCycle", () => {
 
 describe("nextLineUnit / selectedLineOption", () => {
   it("nextLineUnit går sirkulært gjennom sekvensen", () => {
-    const opts = buildLineUnitCycle({ displayUnit: "g", displayQuantity: 30, densityGramPerMl: 1 }, 1); // g, ml, ts, ss
+    const opts = buildLineUnitCycle(
+      { displayUnit: "g", displayQuantity: 30, densityGramPerMl: 1 },
+      1,
+    ); // g, ml, ts, ss
     expect(nextLineUnit(opts, "g")).toBe("ml");
     expect(nextLineUnit(opts, "ss")).toBe("g"); // wrap
     expect(nextLineUnit(opts, "ml")).toBe("ts");
   });
 
   it("selectedLineOption faller til første når valget ikke lenger er gyldig", () => {
-    const opts = buildLineUnitCycle({ displayUnit: "ml", displayQuantity: 200, densityGramPerMl: 0.9 }, 1); // ml, g
+    const opts = buildLineUnitCycle(
+      { displayUnit: "ml", displayQuantity: 200, densityGramPerMl: 0.9 },
+      1,
+    ); // ml, g
     expect(selectedLineOption(opts, "ts")?.unit).toBe("ml"); // ts utgår for stort volum
     expect(selectedLineOption(opts, "g")?.unit).toBe("g");
     expect(selectedLineOption([], "g")).toBeNull();
@@ -194,34 +261,60 @@ describe("nextLineUnit / selectedLineOption", () => {
 
 describe("lineComplementaryAside (masse↔volum-hint relativt til vist enhet)", () => {
   it("masse (g) med tetthet → volum i ml (skalert)", () => {
-    const opts = buildLineUnitCycle({ displayUnit: "g", displayQuantity: 90, densityGramPerMl: 1.5 }, 1);
+    const opts = buildLineUnitCycle(
+      { displayUnit: "g", displayQuantity: 90, densityGramPerMl: 1.5 },
+      1,
+    );
     expect(lineComplementaryAside(opts, "g")).toEqual({ value: 60, unit: "ml" });
-    const opts2 = buildLineUnitCycle({ displayUnit: "g", displayQuantity: 90, densityGramPerMl: 1.5 }, 2);
+    const opts2 = buildLineUnitCycle(
+      { displayUnit: "g", displayQuantity: 90, densityGramPerMl: 1.5 },
+      2,
+    );
     expect(lineComplementaryAside(opts2, "g")?.value).toBe(120);
   });
 
   it("volum (ml/ss) med tetthet → masse i gram", () => {
-    const opts = buildLineUnitCycle({ displayUnit: "ml", displayQuantity: 200, densityGramPerMl: 0.9 }, 1);
+    const opts = buildLineUnitCycle(
+      { displayUnit: "ml", displayQuantity: 200, densityGramPerMl: 0.9 },
+      1,
+    );
     expect(lineComplementaryAside(opts, "ml")).toEqual({ value: 180, unit: "g" });
-    const ss = buildLineUnitCycle({ displayUnit: "ss", displayQuantity: 2, densityGramPerMl: 1 }, 1); // 30 ml
+    const ss = buildLineUnitCycle(
+      { displayUnit: "ss", displayQuantity: 2, densityGramPerMl: 1 },
+      1,
+    ); // 30 ml
     expect(lineComplementaryAside(ss, "ss")).toEqual({ value: 30, unit: "g" });
   });
 
   it("hintet flipper når brukeren veksler enhet", () => {
-    const opts = buildLineUnitCycle({ displayUnit: "g", displayQuantity: 90, densityGramPerMl: 1.5 }, 1); // g, ml, ts, ss
+    const opts = buildLineUnitCycle(
+      { displayUnit: "g", displayQuantity: 90, densityGramPerMl: 1.5 },
+      1,
+    ); // g, ml, ts, ss
     expect(lineComplementaryAside(opts, "g")).toEqual({ value: 60, unit: "ml" }); // vist g → komplement ml
     expect(lineComplementaryAside(opts, "ml")).toEqual({ value: 90, unit: "g" }); // vist ml → komplement g
   });
 
   it("telt stykk (stk) → gram", () => {
-    const opts = buildLineUnitCycle({ displayUnit: "stk", displayQuantity: 2, gramPerPiece: 160 }, 1);
+    const opts = buildLineUnitCycle(
+      { displayUnit: "stk", displayQuantity: 2, gramPerPiece: 160 },
+      1,
+    );
     expect(lineComplementaryAside(opts, "stk")).toEqual({ value: 320, unit: "g" });
   });
 
   it("uten tetthet (eller ugyldig) → intet hint for masse/volum-linjer", () => {
-    expect(lineComplementaryAside(buildLineUnitCycle({ displayUnit: "g", displayQuantity: 100 }, 1), "g")).toBeNull();
     expect(
-      lineComplementaryAside(buildLineUnitCycle({ displayUnit: "ml", displayQuantity: 50, densityGramPerMl: 0 }, 1), "ml"),
+      lineComplementaryAside(
+        buildLineUnitCycle({ displayUnit: "g", displayQuantity: 100 }, 1),
+        "g",
+      ),
+    ).toBeNull();
+    expect(
+      lineComplementaryAside(
+        buildLineUnitCycle({ displayUnit: "ml", displayQuantity: 50, densityGramPerMl: 0 }, 1),
+        "ml",
+      ),
     ).toBeNull();
   });
 });

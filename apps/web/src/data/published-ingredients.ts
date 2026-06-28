@@ -19,7 +19,8 @@ const corpusIngredientById = new Map<string, Ingredient>(
 );
 
 /** Visningsrekkefølge for kategorier = domene-enumets rekkefølge (delt av alle ingrediensvisninger). */
-export const INGREDIENT_CATEGORY_ORDER: readonly IngredientCategory[] = IngredientCategoryEnum.options;
+export const INGREDIENT_CATEGORY_ORDER: readonly IngredientCategory[] =
+  IngredientCategoryEnum.options;
 
 function categoryRank(category: IngredientCategory): number {
   const index = INGREDIENT_CATEGORY_ORDER.indexOf(category);
@@ -40,7 +41,8 @@ function buildPublishedIngredients(): Ingredient[] {
   for (const recipe of data.recipes) {
     for (const line of recipe.ingredients) {
       if (byId.has(line.ingredientId)) continue;
-      const resolved = corpusIngredientById.get(line.ingredientId) ?? draftById.get(line.ingredientId);
+      const resolved =
+        corpusIngredientById.get(line.ingredientId) ?? draftById.get(line.ingredientId);
       if (resolved) byId.set(line.ingredientId, resolved);
     }
   }
@@ -83,7 +85,8 @@ function buildCanonicalIngredientOptions(): CanonicalIngredientOption[] {
 }
 
 /** Det kanoniske ingrediens-korpuset (id/navn) for `choose_match`-autocomplete. */
-export const canonicalIngredientOptions: CanonicalIngredientOption[] = buildCanonicalIngredientOptions();
+export const canonicalIngredientOptions: CanonicalIngredientOption[] =
+  buildCanonicalIngredientOptions();
 
 /** Kjente kanoniske id-er (for rask validering). */
 const canonicalIngredientIdSet = new Set(canonicalIngredientOptions.map((option) => option.id));

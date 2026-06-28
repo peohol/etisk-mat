@@ -50,7 +50,13 @@ const IMPORTED_RECIPE = {
     slug: "lasagne",
     servings: 4,
     ingredients: [
-      { ingredientId: "ing-mvt-lok", displayQuantity: 1, displayUnit: "stk", canonicalQuantity: 75, canonicalUnit: "g" },
+      {
+        ingredientId: "ing-mvt-lok",
+        displayQuantity: 1,
+        displayUnit: "stk",
+        canonicalQuantity: 75,
+        canonicalUnit: "g",
+      },
     ],
     steps: ["Stek løken."],
     source: { id: "srcmeta-1", sourceType: "manual_entry", title: "Lasagne", retrievedAt: TS },
@@ -91,12 +97,17 @@ function reviewDecision(d: "approved" | "rejected"): RecipeReviewDecision {
   });
 }
 
-async function readRecipeFile(): Promise<{ recipe: { status: string; scores: unknown[] }; sourceIngredientLines: string[] }> {
+async function readRecipeFile(): Promise<{
+  recipe: { status: string; scores: unknown[] };
+  sourceIngredientLines: string[];
+}> {
   return JSON.parse(await readFile(path.join(baseDir, "recipes", "recipe-lasagne.json"), "utf8"));
 }
 
 async function readCandidateStatus(): Promise<string> {
-  const raw = JSON.parse(await readFile(path.join(baseDir, "candidates", `${CANDIDATE_ID}.json`), "utf8"));
+  const raw = JSON.parse(
+    await readFile(path.join(baseDir, "candidates", `${CANDIDATE_ID}.json`), "utf8"),
+  );
   return raw.status as string;
 }
 

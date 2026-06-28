@@ -39,9 +39,7 @@ interface SourceLinkRow {
 export function createSupabaseAttributeProvenanceStore(
   client: SupabaseClient,
 ): AttributeProvenanceRowStore {
-  async function selectLinks(
-    id: string,
-  ): Promise<{ evidenceIds: string[]; sourceIds: string[] }> {
+  async function selectLinks(id: string): Promise<{ evidenceIds: string[]; sourceIds: string[] }> {
     const { data: evData, error: evError } = await client
       .from(EVIDENCE_LINK)
       .select("evidence_id")

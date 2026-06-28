@@ -84,7 +84,11 @@ function supabaseResolutionsPort(): ReviewResolutionsPort {
 }
 
 /** Bygger en validert `RecipeSubmission` (status `inbox`) fra apply-planens underoppskrift-input. */
-function buildSubRecipeSubmission(input: NewRecipeSubmissionInput, id: string, nowIso: string): unknown {
+function buildSubRecipeSubmission(
+  input: NewRecipeSubmissionInput,
+  id: string,
+  nowIso: string,
+): unknown {
   return buildRecipeSubmission(input, { id, now: nowIso });
 }
 
@@ -163,11 +167,16 @@ export async function handleApplyReviewIssues(
   const createId = options.createId ?? (() => randomUUID());
   const submissionsPort = options.submissions ?? supabaseSubmissionsPort();
   // Stores trengs til `borrow_data` (kilde-næringsoppslag) og requeue-re-inntak. Opprett én gang.
-  const stores = createFilePipelineStores(baseDir, { now: options.now, createId: options.createId });
+  const stores = createFilePipelineStores(baseDir, {
+    now: options.now,
+    createId: options.createId,
+  });
   let appliedCount = 0;
   let skippedCount = 0;
   const requeueCandidates: string[] = [];
-  const lines: string[] = [dryRun ? "TØRRKJØRING – ingenting er endret:" : "Review-resolusjoner anvendt:"];
+  const lines: string[] = [
+    dryRun ? "TØRRKJØRING – ingenting er endret:" : "Review-resolusjoner anvendt:",
+  ];
 
   for (const [candidateId, candidateResolutions] of resolutionsByCandidate) {
     const issues = issuesByCandidate.get(candidateId) ?? [];
@@ -178,7 +187,12 @@ export async function handleApplyReviewIssues(
       continue;
     }
 
-    const plan = planReviewResolutions(entry.recipe, issues, candidateResolutions, now().toISOString());
+    const plan = planReviewResolutions(
+      entry.recipe,
+      issues,
+      candidateResolutions,
+      now().toISOString(),
+    );
     const applied = plan.outcomes.filter((outcome) => outcome.applied).length;
     const skipped = plan.outcomes.filter((outcome) => !outcome.applied);
     appliedCount += applied;
@@ -209,7 +223,9 @@ export async function handleApplyReviewIssues(
         `, ${remainingBlockers} blocker(e) gjenstår.`,
     );
     for (const outcome of skipped) {
-      lines.push(`      ⚠ ${outcome.issueId} (${outcome.action}): ${outcome.reason ?? "ukjent grunn"}`);
+      lines.push(
+        `      ⚠ ${outcome.issueId} (${outcome.action}): ${outcome.reason ?? "ukjent grunn"}`,
+      );
     }
     // Ikke-blokkerende advarsler (f.eks. ADR 0101-kryssjekk fant ikke tallet i kildeutdraget): beviset er
     // lagt inn, men løftes for admin.

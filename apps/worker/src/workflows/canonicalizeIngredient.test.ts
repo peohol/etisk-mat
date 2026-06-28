@@ -57,11 +57,10 @@ describe("canonicalizeIngredient (frakoblet)", () => {
         mergeReason: "Sannsynlig match, men ikke sikker nok for streng terskel.",
       }),
     );
-    const result = await canonicalizeIngredient(
-      { ...input, minMergeConfidence: 0.95 },
-      client,
-      { now: fixedNow, createId: seqId },
-    );
+    const result = await canonicalizeIngredient({ ...input, minMergeConfidence: 0.95 }, client, {
+      now: fixedNow,
+      createId: seqId,
+    });
 
     expect(result.run.status).toBe("needs_review");
     expect(result.data).toBeUndefined();

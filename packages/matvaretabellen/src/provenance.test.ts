@@ -59,7 +59,8 @@ describe("attachProvenanceRunToMatvaretabellenImport", () => {
     expect(attached.ingredients.length).toBe(matvaretabellenImport.ingredients.length);
     for (const ingredient of attached.ingredients) expect(ingredient.provenanceRunId).toBe(runId);
     for (const evidence of attached.evidence) expect(evidence.provenanceRunId).toBe(runId);
-    for (const attribute of attached.attributeProvenance) expect(attribute.provenanceRunId).toBe(runId);
+    for (const attribute of attached.attributeProvenance)
+      expect(attribute.provenanceRunId).toBe(runId);
   });
 
   it("gir objekter som fortsatt validerer mot domeneskjemaet", () => {
@@ -69,7 +70,8 @@ describe("attachProvenanceRunToMatvaretabellenImport", () => {
       expect(ingredient.status).toBe("needs_review");
       expect(ingredient.isExampleData).toBe(false);
     }
-    for (const evidence of attached.evidence) expect(() => EvidenceItem.parse(evidence)).not.toThrow();
+    for (const evidence of attached.evidence)
+      expect(() => EvidenceItem.parse(evidence)).not.toThrow();
     for (const attribute of attached.attributeProvenance) {
       expect(() => AttributeProvenance.parse(attribute)).not.toThrow();
     }

@@ -115,7 +115,9 @@ describe("buildEffectiveRecipe – grunnleggende utflating", () => {
       ingredientsById,
     });
     // 100 g av en 200 g-batch → skala 0,5 → 50 g tomat + 50 g løk.
-    const byId = new Map(effectiveRecipe.ingredients.map((l) => [l.ingredientId, l.canonicalQuantity]));
+    const byId = new Map(
+      effectiveRecipe.ingredients.map((l) => [l.ingredientId, l.canonicalQuantity]),
+    );
     expect(byId.get("ing-tomat")).toBeCloseTo(50, 6);
     expect(byId.get("ing-løk")).toBeCloseTo(50, 6);
     expect(expansions[0]?.scaleFactor).toBeCloseTo(0.5, 6);
@@ -150,12 +152,20 @@ describe("buildEffectiveRecipe – bevart dekningshull (Codex P2 fra ADR 0120)",
       { ingredientId: "ing-chili", displayQuantity: 3, displayUnit: "stk", note: "uten frø" },
     ]);
     const parent = recipe("recipe-rett", [
-      { ingredientId: "ing-pico", displayQuantity: 100, displayUnit: "stk", subRecipeId: "recipe-salsa" },
+      {
+        ingredientId: "ing-pico",
+        displayQuantity: 100,
+        displayUnit: "stk",
+        subRecipeId: "recipe-salsa",
+      },
     ]);
     const { effectiveRecipe, expansions } = buildEffectiveRecipe(parent, {
       recipesById: new Map([["recipe-salsa", sub]]),
       // pico-plassholderen får en standardvekt så foreldrelinjen (100 stk) får masse.
-      ingredientsById: new Map([...ingredientsById, ["ing-pico", ing("ing-pico", { gramPerPiece: 1 })]]),
+      ingredientsById: new Map([
+        ...ingredientsById,
+        ["ing-pico", ing("ing-pico", { gramPerPiece: 1 })],
+      ]),
     });
     expect(expansions[0]).toMatchObject({ injectedLineCount: 1, unresolvedLineCount: 1 });
     // Den effektive oppskriften har en uløst chili-linje som teller i dekningsnevneren.
@@ -168,7 +178,9 @@ describe("buildEffectiveRecipe – bevart dekningshull (Codex P2 fra ADR 0120)",
 
 describe("buildEffectiveRecipe – degradering (manglende data holder aldri retten tilbake)", () => {
   it("beholder linjen uflatet med caveat når underoppskriften ikke finnes i oppslaget", () => {
-    const parent = recipe("recipe-rett", [gramLine("ing-pico", 200, { subRecipeId: "recipe-mangler" })]);
+    const parent = recipe("recipe-rett", [
+      gramLine("ing-pico", 200, { subRecipeId: "recipe-mangler" }),
+    ]);
     const { effectiveRecipe, expansions, caveats } = buildEffectiveRecipe(parent, {
       recipesById: new Map(),
       ingredientsById,
@@ -197,7 +209,9 @@ describe("buildEffectiveRecipe – degradering (manglende data holder aldri rett
     const sub = recipe("recipe-pico", [
       { ingredientId: "ing-chili", displayQuantity: 3, displayUnit: "stk", note: "uten masse" },
     ]);
-    const parent = recipe("recipe-rett", [gramLine("ing-pico", 200, { subRecipeId: "recipe-pico" })]);
+    const parent = recipe("recipe-rett", [
+      gramLine("ing-pico", 200, { subRecipeId: "recipe-pico" }),
+    ]);
     const { caveats } = buildEffectiveRecipe(parent, {
       recipesById: new Map([["recipe-pico", sub]]),
       ingredientsById,
@@ -270,9 +284,13 @@ describe("buildEffectiveRecipe – rekursjon og sykler", () => {
 describe("buildEffectiveRecipe – isExampleData-forplantning", () => {
   it("setter effektiv oppskrift til eksempeldata når en utflatet underoppskrift er eksempeldata", () => {
     const sub = recipe("recipe-pico", [gramLine("ing-tomat", 100)], { isExampleData: true });
-    const parent = recipe("recipe-rett", [gramLine("ing-pico", 100, { subRecipeId: "recipe-pico" })], {
-      isExampleData: false,
-    });
+    const parent = recipe(
+      "recipe-rett",
+      [gramLine("ing-pico", 100, { subRecipeId: "recipe-pico" })],
+      {
+        isExampleData: false,
+      },
+    );
     const { effectiveRecipe } = buildEffectiveRecipe(parent, {
       recipesById: new Map([["recipe-pico", sub]]),
       ingredientsById,
@@ -282,7 +300,9 @@ describe("buildEffectiveRecipe – isExampleData-forplantning", () => {
 
   it("beholder false når verken foreldrerett eller underoppskrift er eksempeldata", () => {
     const sub = recipe("recipe-pico", [gramLine("ing-tomat", 100)]);
-    const parent = recipe("recipe-rett", [gramLine("ing-pico", 100, { subRecipeId: "recipe-pico" })]);
+    const parent = recipe("recipe-rett", [
+      gramLine("ing-pico", 100, { subRecipeId: "recipe-pico" }),
+    ]);
     const { effectiveRecipe } = buildEffectiveRecipe(parent, {
       recipesById: new Map([["recipe-pico", sub]]),
       ingredientsById,

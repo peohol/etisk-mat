@@ -75,7 +75,8 @@ export function NavigationLoader() {
       }
       if (url.origin !== window.location.origin) return; // ekstern lenke
       // Samme side (ev. bare endret hash): ingen ny lasting.
-      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search)
+        return;
 
       requestShow();
     };

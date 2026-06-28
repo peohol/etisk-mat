@@ -8,7 +8,12 @@ import {
   type ScoreRowStore,
 } from "./scoreRow";
 import type { ProvenanceRunReferenceChecker } from "./provenanceRunReferenceChecker";
-import { DuplicateEntityError, EntityNotFoundError, RepositoryError, RepositoryValidationError } from "../errors";
+import {
+  DuplicateEntityError,
+  EntityNotFoundError,
+  RepositoryError,
+  RepositoryValidationError,
+} from "../errors";
 
 const SCORE_UUID = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const SUBJECT_UUID = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
@@ -64,7 +69,10 @@ function recordInput(id: string, overrides: Record<string, unknown> = {}): Recor
   };
 }
 
-function setup(checker: ProvenanceRunReferenceChecker = existsChecker, environment: "production" | "fixture" = "production") {
+function setup(
+  checker: ProvenanceRunReferenceChecker = existsChecker,
+  environment: "production" | "fixture" = "production",
+) {
   const store = new FakeScoreStore();
   const repo = new SupabaseScoreRepository(store, checker, { context: { environment } });
   return { store, repo };

@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_PRODUCTION_POLICY,
-  FIXTURE_POLICY,
-  idMeetsPolicy,
-} from "./policy";
+import { DEFAULT_PRODUCTION_POLICY, FIXTURE_POLICY, idMeetsPolicy } from "./policy";
 
 const UUID = "550e8400-e29b-41d4-a716-446655440000";
 

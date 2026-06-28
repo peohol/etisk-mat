@@ -51,7 +51,11 @@ export interface SearchPreviewHits {
 export const SEARCH_PREVIEW_GROUP_LIMIT = 3;
 
 /** Tom indeks – brukt før noe er lastet. */
-export const EMPTY_SEARCH_PREVIEW: SearchPreviewData = { recipes: [], ingredients: [], favorites: [] };
+export const EMPTY_SEARCH_PREVIEW: SearchPreviewData = {
+  recipes: [],
+  ingredients: [],
+  favorites: [],
+};
 
 /**
  * Filtrerer forhåndsvisningen på en delsøkestreng (samme substring-matching som /sok), kapper hver
@@ -71,7 +75,9 @@ export function filterSearchPreview(
   const favoriteHrefs = new Set(matchingFavorites.map((favorite) => favorite.href));
 
   const recipes = data.recipes
-    .filter((item) => item.searchText.includes(query) && !favoriteHrefs.has(`/oppskrifter/${item.slug}`))
+    .filter(
+      (item) => item.searchText.includes(query) && !favoriteHrefs.has(`/oppskrifter/${item.slug}`),
+    )
     .slice(0, limit);
 
   const ingredients = data.ingredients

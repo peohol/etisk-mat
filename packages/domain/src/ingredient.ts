@@ -51,59 +51,60 @@ export const IngredientAlias = z.object({
 });
 export type IngredientAlias = z.infer<typeof IngredientAlias>;
 
-export const Ingredient = z.object({
-  id: Id,
-  /** Kanonisk navn på norsk bokmål. */
-  canonicalName: z.string().min(1),
-  slug: Slug,
-  category: IngredientCategory,
-  /**
-   * Tetthet for volum<->masse-konvertering (gram per ml).
-   * Kreves for å regne ts/ss/ml om til gram. Valgfritt i v1.
-   */
-  densityGramPerMl: z.number().positive().optional(),
-  /**
-   * Standardvekt per stykk i gram, brukt for å regne `stk` om til gram.
-   * Faktatall som bør ha attributt-provenance (se AttributeProvenance). Valgfritt.
-   */
-  gramPerPiece: z.number().positive().optional(),
-  /**
-   * Kildebelagte standardvekter per TELT DELENHET (ADR 0099/0123), nøklet på delenhets-etiketten
-   * (samme vokabular som `RecipeIngredient.countedUnit`, f.eks. «fedd»/«skive»/«båt»). Verdien er gram
-   * per delenhet (f.eks. `{ fedd: 3 }` for hvitløk). Skiller seg fra `gramPerPiece` (hel vare): en
-   * delenhet bruker ALDRI hel-vare-vekten (ADR 0099). Utledes fra Matvaretabellens porsjonsdata.
-   * Faktatall som bør ha attributt-provenance. Valgfritt og additivt.
-   */
-  gramPerCountedUnit: z.record(z.string().min(1), z.number().positive()).optional(),
-  description: z.string().optional(),
-  /**
-   * Kostholdsegenskaper for ingrediensen. Brukes til å utlede oppskriftens
-   * kosthold (vegansk/vegetarisk/glutenfri). Valgfritt i v1.
-   */
-  diet: z
-    .object({
-      vegansk: z.boolean(),
-      vegetarisk: z.boolean(),
-      glutenfri: z.boolean(),
-    })
-    .optional(),
-  /**
-   * Allergener (av de 14 merkepliktige, jf. Mattilsynet) ingrediensen inneholder. Valgfritt: når
-   * feltet mangler, utledes allergenene DETERMINISTISK fra navn/kategori (`detectAllergens`). Settes
-   * eksplisitt når en ingrediens er manuelt allergen-vurdert – da overstyrer den deteksjonen.
-   */
-  allergens: z.array(Allergen).optional(),
-  /** EvidenceItem-id-er som underbygger data om ingrediensen. */
-  evidenceIds: z.array(Id).default([]),
-  /** Hvilken pipeline-kjøring som produserte/oppdaterte ingrediensen (valgfri kobling). */
-  provenanceRunId: Id.optional(),
-  /** Livssyklus. `published` krever minst ett bevis (kilde). */
-  status: LifecycleStatus.default("draft"),
-  /** Markerer eksempel-/placeholderdata på entitetsnivå. */
-  isExampleData: z.boolean().default(false),
-  createdAt: IsoDateTime,
-  updatedAt: IsoDateTime,
-})
+export const Ingredient = z
+  .object({
+    id: Id,
+    /** Kanonisk navn på norsk bokmål. */
+    canonicalName: z.string().min(1),
+    slug: Slug,
+    category: IngredientCategory,
+    /**
+     * Tetthet for volum<->masse-konvertering (gram per ml).
+     * Kreves for å regne ts/ss/ml om til gram. Valgfritt i v1.
+     */
+    densityGramPerMl: z.number().positive().optional(),
+    /**
+     * Standardvekt per stykk i gram, brukt for å regne `stk` om til gram.
+     * Faktatall som bør ha attributt-provenance (se AttributeProvenance). Valgfritt.
+     */
+    gramPerPiece: z.number().positive().optional(),
+    /**
+     * Kildebelagte standardvekter per TELT DELENHET (ADR 0099/0123), nøklet på delenhets-etiketten
+     * (samme vokabular som `RecipeIngredient.countedUnit`, f.eks. «fedd»/«skive»/«båt»). Verdien er gram
+     * per delenhet (f.eks. `{ fedd: 3 }` for hvitløk). Skiller seg fra `gramPerPiece` (hel vare): en
+     * delenhet bruker ALDRI hel-vare-vekten (ADR 0099). Utledes fra Matvaretabellens porsjonsdata.
+     * Faktatall som bør ha attributt-provenance. Valgfritt og additivt.
+     */
+    gramPerCountedUnit: z.record(z.string().min(1), z.number().positive()).optional(),
+    description: z.string().optional(),
+    /**
+     * Kostholdsegenskaper for ingrediensen. Brukes til å utlede oppskriftens
+     * kosthold (vegansk/vegetarisk/glutenfri). Valgfritt i v1.
+     */
+    diet: z
+      .object({
+        vegansk: z.boolean(),
+        vegetarisk: z.boolean(),
+        glutenfri: z.boolean(),
+      })
+      .optional(),
+    /**
+     * Allergener (av de 14 merkepliktige, jf. Mattilsynet) ingrediensen inneholder. Valgfritt: når
+     * feltet mangler, utledes allergenene DETERMINISTISK fra navn/kategori (`detectAllergens`). Settes
+     * eksplisitt når en ingrediens er manuelt allergen-vurdert – da overstyrer den deteksjonen.
+     */
+    allergens: z.array(Allergen).optional(),
+    /** EvidenceItem-id-er som underbygger data om ingrediensen. */
+    evidenceIds: z.array(Id).default([]),
+    /** Hvilken pipeline-kjøring som produserte/oppdaterte ingrediensen (valgfri kobling). */
+    provenanceRunId: Id.optional(),
+    /** Livssyklus. `published` krever minst ett bevis (kilde). */
+    status: LifecycleStatus.default("draft"),
+    /** Markerer eksempel-/placeholderdata på entitetsnivå. */
+    isExampleData: z.boolean().default(false),
+    createdAt: IsoDateTime,
+    updatedAt: IsoDateTime,
+  })
   .refine((ingredient) => ingredient.status !== "published" || ingredient.evidenceIds.length > 0, {
     message: "Publisert ingrediens må ha minst ett EvidenceItem (kilde).",
     path: ["evidenceIds"],

@@ -54,7 +54,8 @@ function fiskehelseSource(id: string): SourceMetadata {
     retrievalMethod: "manual",
     sourceVersion: "Fiskehelserapporten 2025, s. 7–8",
     reliabilityTier: "high",
-    license: "Faktatall (dødelighet/velferdshendelser) gjengitt med sporbar sitering (rapport + årgang + side).",
+    license:
+      "Faktatall (dødelighet/velferdshendelser) gjengitt med sporbar sitering (rapport + årgang + side).",
   };
 }
 
@@ -65,11 +66,23 @@ function fiskehelseSource(id: string): SourceMetadata {
  * `label` beholdes for sporbar/lesbar claim-tekst; verdiene hentes fra det verifiserte snapshotet.
  */
 export const POORE_NEMECEK_SELECTION: readonly PooreNemecekSelection[] = [
-  { ingredientId: "ing-mvt-rode-linser", product: "Other Pulses", label: "Belgvekster/linser (Other Pulses)" },
-  { ingredientId: "ing-mvt-gulrot", product: "Root Vegetables", label: "Rotgrønnsaker (Root Vegetables)" },
+  {
+    ingredientId: "ing-mvt-rode-linser",
+    product: "Other Pulses",
+    label: "Belgvekster/linser (Other Pulses)",
+  },
+  {
+    ingredientId: "ing-mvt-gulrot",
+    product: "Root Vegetables",
+    label: "Rotgrønnsaker (Root Vegetables)",
+  },
   { ingredientId: "ing-mvt-tofu", product: "Tofu", label: "Tofu" },
   { ingredientId: "ing-mvt-rapsolje", product: "Rapeseed Oil", label: "Rapsolje (Rapeseed Oil)" },
-  { ingredientId: "ing-oppdrettslaks", product: "Fish (farmed)", label: "Oppdrettsfisk (Fish, farmed)" },
+  {
+    ingredientId: "ing-oppdrettslaks",
+    product: "Fish (farmed)",
+    label: "Oppdrettsfisk (Fish, farmed)",
+  },
 ];
 
 /** Auto-hentede mappinger lagt til av miljø-innhentingsagenten (ADR 0074). Validert ved innlasting. */
@@ -100,7 +113,9 @@ export const pooreNemecekEnvironmentEvidence: EvidenceItem[] =
 
 /** Miljøbevis (P&N) per ingrediens-id (Matvaretabellen-ids) – for pipelinens skåringssteg (ADR 0069). */
 export const pooreNemecekEnvironmentEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> =
-  new Map(ALL_POORE_NEMECEK_SELECTION.map((s) => [s.ingredientId, buildPooreNemecekEvidence(s)] as const));
+  new Map(
+    ALL_POORE_NEMECEK_SELECTION.map((s) => [s.ingredientId, buildPooreNemecekEvidence(s)] as const),
+  );
 
 /**
  * P&N-PRODUKTET per ingrediens-id (kuratert + auto-hentet). Brukes av acquire-gaps til å tråde det
@@ -115,16 +130,27 @@ export const pooreNemecekProductByIngredientId: ReadonlyMap<string, string> = ne
 // eksempel-oppskriftene også får reelle miljøskårer. Havre = «Oatmeal», egg = «Eggs».
 export const EXAMPLE_POORE_NEMECEK_SELECTION: readonly PooreNemecekSelection[] = [
   { ingredientId: "ing-havregryn", product: "Oatmeal", label: "Havregryn (Oatmeal)" },
-  { ingredientId: "ing-gulrot", product: "Root Vegetables", label: "Rotgrønnsaker (Root Vegetables)" },
-  { ingredientId: "ing-rode-linser", product: "Other Pulses", label: "Belgvekster/linser (Other Pulses)" },
+  {
+    ingredientId: "ing-gulrot",
+    product: "Root Vegetables",
+    label: "Rotgrønnsaker (Root Vegetables)",
+  },
+  {
+    ingredientId: "ing-rode-linser",
+    product: "Other Pulses",
+    label: "Belgvekster/linser (Other Pulses)",
+  },
   { ingredientId: "ing-rapsolje", product: "Rapeseed Oil", label: "Rapsolje (Rapeseed Oil)" },
   { ingredientId: "ing-egg", product: "Eggs", label: "Egg (Eggs)" },
 ];
 
 /** Miljøbevis per eksempel-ingrediens-id (for eksempel-oppskriftene). */
-export const exampleEnvironmentEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = new Map(
-  EXAMPLE_POORE_NEMECEK_SELECTION.map((s) => [s.ingredientId, buildPooreNemecekEvidence(s)] as const),
-);
+export const exampleEnvironmentEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> =
+  new Map(
+    EXAMPLE_POORE_NEMECEK_SELECTION.map(
+      (s) => [s.ingredientId, buildPooreNemecekEvidence(s)] as const,
+    ),
+  );
 
 /** Kildemetadata (Poore & Nemecek) for attribution i visningen. */
 export const pooreNemecekSourceMeta = pooreNemecekSource("srcm-pn-attribution");
@@ -177,15 +203,31 @@ const ECOTOX_ROWS: EcotoxRow[] = [
   { ingredientId: "ing-mvt-havregryn", ctuePerKg: 12.5, agbName: "Flocon d'avoine" },
   { ingredientId: "ing-mvt-lok", ctuePerKg: 5.57, agbName: "Oignon, cru" },
   { ingredientId: "ing-mvt-hvitlok", ctuePerKg: 5.05, agbName: "Ail, cru" },
-  { ingredientId: "ing-mvt-hermetiske-tomater", ctuePerKg: 9.76, agbName: "Tomate, pelée, appertisée, égouttée" },
+  {
+    ingredientId: "ing-mvt-hermetiske-tomater",
+    ctuePerKg: 9.76,
+    agbName: "Tomate, pelée, appertisée, égouttée",
+  },
   { ingredientId: "ing-mvt-tomatpure", ctuePerKg: 17.0, agbName: "Tomate, concentré, appertisé" },
   { ingredientId: "ing-mvt-olivenolje", ctuePerKg: 72.4, agbName: "Huile d'olive vierge extra" },
-  { ingredientId: "ing-mvt-hvetemel", ctuePerKg: 13.4, agbName: "Farine de blé tendre ou froment T65" },
+  {
+    ingredientId: "ing-mvt-hvetemel",
+    ctuePerKg: 13.4,
+    agbName: "Farine de blé tendre ou froment T65",
+  },
   { ingredientId: "ing-mvt-melk", ctuePerKg: 14.4, agbName: "Lait demi-écrémé, UHT" },
   { ingredientId: "ing-mvt-parmesan", ctuePerKg: 73.4, agbName: "Parmesan" },
   { ingredientId: "ing-mvt-gulost", ctuePerKg: 72.1, agbName: "Gouda" },
-  { ingredientId: "ing-mvt-lasagneplater", ctuePerKg: 14.1, agbName: "Pâtes sèches standard, crues" },
-  { ingredientId: "ing-mvt-plantebasert-middagsdeig", ctuePerKg: 42.7, agbName: "Escalope végétale ou steak à base de soja" },
+  {
+    ingredientId: "ing-mvt-lasagneplater",
+    ctuePerKg: 14.1,
+    agbName: "Pâtes sèches standard, crues",
+  },
+  {
+    ingredientId: "ing-mvt-plantebasert-middagsdeig",
+    ctuePerKg: 42.7,
+    agbName: "Escalope végétale ou steak à base de soja",
+  },
   { ingredientId: "ing-mvt-miso", ctuePerKg: 19.0, agbName: "Miso" },
   { ingredientId: "ing-mvt-squash", ctuePerKg: 4.58, agbName: "Courgette, pulpe et peau, crue" },
   { ingredientId: "ing-mvt-potet", ctuePerKg: 5.71, agbName: "Pomme de terre, sans peau, crue" },
@@ -251,7 +293,11 @@ const BIO_ROWS: BioRow[] = [
   { ingredientId: "ing-mvt-rode-linser", risk: "low", commodity: "belgvekster (temperert)" },
   { ingredientId: "ing-mvt-gulrot", risk: "low", commodity: "rotgrønnsaker" },
   { ingredientId: "ing-mvt-rapsolje", risk: "low", commodity: "raps" },
-  { ingredientId: "ing-oppdrettslaks", risk: "moderate", commodity: "oppdrettsfisk (soyafôr, indirekte)" },
+  {
+    ingredientId: "ing-oppdrettslaks",
+    risk: "moderate",
+    commodity: "oppdrettsfisk (soyafôr, indirekte)",
+  },
   { ingredientId: "ing-havregryn", risk: "low", commodity: "havre" },
   { ingredientId: "ing-gulrot", risk: "low", commodity: "rotgrønnsaker" },
   { ingredientId: "ing-rode-linser", risk: "low", commodity: "belgvekster (temperert)" },
@@ -267,8 +313,16 @@ const BIO_ROWS: BioRow[] = [
   { ingredientId: "ing-mvt-olivenolje", risk: "low", commodity: "oliven (middelhav)" },
   { ingredientId: "ing-mvt-hvetemel", risk: "low", commodity: "hvete (temperert)" },
   { ingredientId: "ing-mvt-melk", risk: "moderate", commodity: "melk (storfe, soyafôr indirekte)" },
-  { ingredientId: "ing-mvt-parmesan", risk: "moderate", commodity: "ost (storfe, soyafôr indirekte)" },
-  { ingredientId: "ing-mvt-gulost", risk: "moderate", commodity: "ost (storfe, soyafôr indirekte)" },
+  {
+    ingredientId: "ing-mvt-parmesan",
+    risk: "moderate",
+    commodity: "ost (storfe, soyafôr indirekte)",
+  },
+  {
+    ingredientId: "ing-mvt-gulost",
+    risk: "moderate",
+    commodity: "ost (storfe, soyafôr indirekte)",
+  },
   { ingredientId: "ing-mvt-lasagneplater", risk: "low", commodity: "hvete (pasta, temperert)" },
   { ingredientId: "ing-mvt-plantebasert-middagsdeig", risk: "very_high", commodity: "soya" },
   { ingredientId: "ing-mvt-miso", risk: "very_high", commodity: "soya" },
@@ -315,12 +369,12 @@ const ALL_BIO_ROWS: readonly BioRow[] = [...BIO_ROWS, ...ACQUIRED_BIO_ROWS];
 })();
 
 /** Biodiversitets-/avskogingsbevis per ingrediens-id (DeDuCE-risikoflagg). */
-export const deduceBiodiversityEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = new Map(
-  ALL_BIO_ROWS.map((row) => [row.ingredientId, [buildBiodiversityEvidence(row)]] as const),
-);
+export const deduceBiodiversityEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> =
+  new Map(ALL_BIO_ROWS.map((row) => [row.ingredientId, [buildBiodiversityEvidence(row)]] as const));
 
 /** Alle DeDuCE-biodiversitetsbevis (flat), for aggregering i faktaskårene. */
-export const deduceBiodiversityEvidence: EvidenceItem[] = ALL_BIO_ROWS.map(buildBiodiversityEvidence);
+export const deduceBiodiversityEvidence: EvidenceItem[] =
+  ALL_BIO_ROWS.map(buildBiodiversityEvidence);
 
 /** Eksempel-ingrediens for å vise dyrevelferd: norsk oppdrettslaks. */
 export const oppdrettslaksIngredient: Ingredient = Ingredient.parse({
@@ -328,7 +382,8 @@ export const oppdrettslaksIngredient: Ingredient = Ingredient.parse({
   canonicalName: "Oppdrettslaks",
   slug: "oppdrettslaks",
   category: "fisk_skalldyr",
-  description: "Norsk oppdrettslaks (Atlantisk laks, sjøfase). Eksempeldata for velferds-/miljødemo.",
+  description:
+    "Norsk oppdrettslaks (Atlantisk laks, sjøfase). Eksempeldata for velferds-/miljødemo.",
   isExampleData: true,
   createdAt: TS,
   updatedAt: TS,
@@ -383,7 +438,8 @@ function animaliaSource(id: string, sourceVersion: string): SourceMetadata {
     retrievalMethod: "manual",
     sourceVersion,
     reliabilityTier: "high",
-    license: "Faktatall (velferdsindikatorer) gjengitt med sporbar sitering (rapport + årgang + kapittel).",
+    license:
+      "Faktatall (velferdsindikatorer) gjengitt med sporbar sitering (rapport + årgang + kapittel).",
   };
 }
 
@@ -433,7 +489,11 @@ export const animaliaHenWelfareEvidence: EvidenceItem[] = buildHenWelfareEvidenc
 // beitekrav, DVP storfe, god dyrehelse) til wq_*. Kvalitativt forankret/konservativ; lav confidence.
 // Konservativ: «mixed» driftsform – antar IKKE full løsdrift for generisk norsk meieri (båsfjøs
 // fases ut innen 2034), så wq_environment overdrives ikke (Codex P2).
-const cattleWelfareRubric = mapDairyCattleWelfareRubric({ housing: "mixed", grazing: true, dvpEnrolled: true });
+const cattleWelfareRubric = mapDairyCattleWelfareRubric({
+  housing: "mixed",
+  grazing: true,
+  dvpEnrolled: true,
+});
 const CATTLE_WELFARE_NOTE =
   `Avbildet med ${cattleWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
   "regelverk (løsdrift under utfasing av båsfjøs innen 2034, beitekrav, DVP storfe). Kvalitativt " +
@@ -522,17 +582,45 @@ export const exampleSourcedEvidenceByIngredientId: ReadonlyMap<string, EvidenceI
 // der produktet ikke er et 1:1-treff (chilisaus → harissa, oliven → fylte grønne oliven osv.).
 const AGRIBALYSE_FALLBACK_SELECTION: readonly AgribalyseFallbackSelection[] = [
   { ingredientId: "ing-mvt-avokado", product: "Avocat, pulpe, cru", label: "Avokado" },
-  { ingredientId: "ing-mvt-paprika", product: "Poivron, vert, jaune ou rouge, cru", label: "Paprika" },
-  { ingredientId: "ing-mvt-jalape-o", product: "Piment, cru", label: "Jalapeño", rationale: "Proxy: generisk frisk chili/paprika (AGRIBALYSE «Piment, cru»)." },
-  { ingredientId: "ing-mvt-koriander", product: "Coriandre, fraiche", label: "Koriander", rationale: "Frisk koriander (urt), ikke frø." },
-  { ingredientId: "ing-mvt-oliven", product: "Olives vertes, fourrées ou farcies (anchois, poivrons, etc.)", label: "Oliven", rationale: "Proxy: eneste rene oliven-matvare i AGRIBALYSE (fylte grønne oliven)." },
+  {
+    ingredientId: "ing-mvt-paprika",
+    product: "Poivron, vert, jaune ou rouge, cru",
+    label: "Paprika",
+  },
+  {
+    ingredientId: "ing-mvt-jalape-o",
+    product: "Piment, cru",
+    label: "Jalapeño",
+    rationale: "Proxy: generisk frisk chili/paprika (AGRIBALYSE «Piment, cru»).",
+  },
+  {
+    ingredientId: "ing-mvt-koriander",
+    product: "Coriandre, fraiche",
+    label: "Koriander",
+    rationale: "Frisk koriander (urt), ikke frø.",
+  },
+  {
+    ingredientId: "ing-mvt-oliven",
+    product: "Olives vertes, fourrées ou farcies (anchois, poivrons, etc.)",
+    label: "Oliven",
+    rationale: "Proxy: eneste rene oliven-matvare i AGRIBALYSE (fylte grønne oliven).",
+  },
   { ingredientId: "ing-mvt-sukker", product: "Sucre blanc", label: "Sukker" },
   { ingredientId: "ing-mvt-eplecidereddik", product: "Vinaigre de cidre", label: "Eplesidereddik" },
   { ingredientId: "ing-mvt-hvitlokspulver", product: "Ail séché, poudre", label: "Hvitløkspulver" },
-  { ingredientId: "ing-mvt-bakepulver", product: "Levure chimique ou Poudre à lever", label: "Bakepulver" },
+  {
+    ingredientId: "ing-mvt-bakepulver",
+    product: "Levure chimique ou Poudre à lever",
+    label: "Bakepulver",
+  },
   { ingredientId: "ing-mvt-natron", product: "Bicarbonate de soude", label: "Natron" },
   { ingredientId: "ing-mvt-majones", product: "Mayonnaise (70% MG min.)", label: "Majones" },
-  { ingredientId: "ing-mvt-chilisaus", product: "Harissa (sauce condimentaire)", label: "Chilisaus", rationale: "Proxy: harissa er nærmeste chilibaserte saus-kondiment i AGRIBALYSE." },
+  {
+    ingredientId: "ing-mvt-chilisaus",
+    product: "Harissa (sauce condimentaire)",
+    label: "Chilisaus",
+    rationale: "Proxy: harissa er nærmeste chilibaserte saus-kondiment i AGRIBALYSE.",
+  },
 ];
 
 /** Auto-hentede fallback-mappinger lagt til av miljø-fallback-agenten (ADR 0107). Validert ved innlasting. */
@@ -568,9 +656,12 @@ const ALL_AGRIBALYSE_FALLBACK_SELECTION: readonly AgribalyseFallbackSelection[] 
 })();
 
 /** AGRIBALYSE-fallback-miljøbevis (klima/vann/økotoks) per ingrediens-id (kuratert + auto-hentet). */
-export const agribalyseFallbackEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = new Map(
-  ALL_AGRIBALYSE_FALLBACK_SELECTION.map((s) => [s.ingredientId, buildAgribalyseFallbackEvidence(s)] as const),
-);
+export const agribalyseFallbackEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> =
+  new Map(
+    ALL_AGRIBALYSE_FALLBACK_SELECTION.map(
+      (s) => [s.ingredientId, buildAgribalyseFallbackEvidence(s)] as const,
+    ),
+  );
 
 /** Alle AGRIBALYSE-fallback-bevis (flat), for aggregering/visning. */
 export const agribalyseFallbackEnvironmentEvidence: EvidenceItem[] =
@@ -581,18 +672,19 @@ export const agribalyseFallbackEnvironmentEvidence: EvidenceItem[] =
  * AGRIBALYSE-fallback), for pipelinens skåringssteg (ADR 0069/0107). Kun `ing-mvt-*`-ids (korpuset
  * pipelinen bruker). Fallback gir miljøskår til varer P&N ikke dekker (avokado, oliven, paprika …).
  */
-export const pipelineEnvironmentEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = (() => {
-  const map = new Map<string, EvidenceItem[]>();
-  const add = (id: string, evidence: readonly EvidenceItem[]) => {
-    if (!id.startsWith("ing-mvt-")) return;
-    map.set(id, [...(map.get(id) ?? []), ...evidence]);
-  };
-  for (const [id, evidence] of pooreNemecekEnvironmentEvidenceByIngredientId) add(id, evidence);
-  for (const [id, evidence] of agribalyseEcotoxEvidenceByIngredientId) add(id, evidence);
-  for (const [id, evidence] of deduceBiodiversityEvidenceByIngredientId) add(id, evidence);
-  for (const [id, evidence] of agribalyseFallbackEvidenceByIngredientId) add(id, evidence);
-  return map;
-})();
+export const pipelineEnvironmentEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> =
+  (() => {
+    const map = new Map<string, EvidenceItem[]>();
+    const add = (id: string, evidence: readonly EvidenceItem[]) => {
+      if (!id.startsWith("ing-mvt-")) return;
+      map.set(id, [...(map.get(id) ?? []), ...evidence]);
+    };
+    for (const [id, evidence] of pooreNemecekEnvironmentEvidenceByIngredientId) add(id, evidence);
+    for (const [id, evidence] of agribalyseEcotoxEvidenceByIngredientId) add(id, evidence);
+    for (const [id, evidence] of deduceBiodiversityEvidenceByIngredientId) add(id, evidence);
+    for (const [id, evidence] of agribalyseFallbackEvidenceByIngredientId) add(id, evidence);
+    return map;
+  })();
 
 /**
  * Alt kildebelagt DYREVELFERDsbevis per Matvaretabellen-ingrediens-id (melkeku), for pipelinens

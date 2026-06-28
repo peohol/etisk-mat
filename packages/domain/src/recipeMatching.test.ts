@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { matchRecipesByPantry, type MatchIngredientLike, type MatchRecipeLike } from "./recipeMatching";
+import {
+  matchRecipesByPantry,
+  type MatchIngredientLike,
+  type MatchRecipeLike,
+} from "./recipeMatching";
 import { IngredientPreferences } from "./ingredientPreferences";
 
 const ingredientsById = new Map<string, MatchIngredientLike>([
@@ -54,7 +58,9 @@ describe("matchRecipesByPantry", () => {
     });
     const gryte = result.find((r) => r.recipeId === "r-kjottgryte")!;
     expect(gryte.coverage).toBe(1);
-    expect(gryte.substituted).toEqual([{ ingredientId: "ing-kjott", withIngredientId: "ing-tofu" }]);
+    expect(gryte.substituted).toEqual([
+      { ingredientId: "ing-kjott", withIngredientId: "ing-tofu" },
+    ]);
     expect(gryte.missing).toEqual([]);
   });
 
@@ -100,13 +106,17 @@ describe("matchRecipesByPantry", () => {
     });
     const gryte = result.find((r) => r.recipeId === "r-kjottgryte")!;
     // Skal hoppe over utelatt tofu og bruke bønner i stedet.
-    expect(gryte.substituted).toEqual([{ ingredientId: "ing-kjott", withIngredientId: "ing-bonner" }]);
+    expect(gryte.substituted).toEqual([
+      { ingredientId: "ing-kjott", withIngredientId: "ing-bonner" },
+    ]);
   });
 
   it("substitusjonsregel krever nøyaktig én from-kilde", () => {
     expect(() =>
       IngredientPreferences.parse({
-        substitutions: [{ fromCategory: "kjøtt", fromIngredientId: "ing-kjott", toIngredientIds: ["ing-tofu"] }],
+        substitutions: [
+          { fromCategory: "kjøtt", fromIngredientId: "ing-kjott", toIngredientIds: ["ing-tofu"] },
+        ],
       }),
     ).toThrow();
   });

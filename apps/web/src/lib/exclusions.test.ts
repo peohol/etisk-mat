@@ -19,7 +19,10 @@ const plainRecipe: ExcludableRecipe = {
 describe("isRecipeExcluded", () => {
   it("skjuler rett som inneholder et valgt allergen", () => {
     expect(
-      isRecipeExcluded(glutenEggRecipe, { excludedAllergens: ["gluten"], excludedIngredientIds: [] }),
+      isRecipeExcluded(glutenEggRecipe, {
+        excludedAllergens: ["gluten"],
+        excludedIngredientIds: [],
+      }),
     ).toBe(true);
   });
 
@@ -34,14 +37,17 @@ describe("isRecipeExcluded", () => {
 
   it("viser rett uten treff", () => {
     expect(
-      isRecipeExcluded(plainRecipe, { excludedAllergens: ["melk"], excludedIngredientIds: ["ing-x"] }),
+      isRecipeExcluded(plainRecipe, {
+        excludedAllergens: ["melk"],
+        excludedIngredientIds: ["ing-x"],
+      }),
     ).toBe(false);
   });
 
   it("viser alt når brukeren ikke har valgt noe", () => {
-    expect(isRecipeExcluded(glutenEggRecipe, { excludedAllergens: [], excludedIngredientIds: [] })).toBe(
-      false,
-    );
+    expect(
+      isRecipeExcluded(glutenEggRecipe, { excludedAllergens: [], excludedIngredientIds: [] }),
+    ).toBe(false);
   });
 });
 

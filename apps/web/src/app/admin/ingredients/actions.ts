@@ -33,7 +33,10 @@ export async function decideIngredient(formData: FormData): Promise<void> {
 
   // Match-nedtrekket deler skjema med «godkjenn som ny»/«avvis»: ignorer et stale valg når
   // beslutningen ikke er matched_existing, ellers ville Zod avvist en ikke-match med match (Codex P2).
-  const matchedIngredientId = matchIdForDecision(decision.data, String(formData.get("matchedIngredientId") ?? ""));
+  const matchedIngredientId = matchIdForDecision(
+    decision.data,
+    String(formData.get("matchedIngredientId") ?? ""),
+  );
 
   // matched_existing uten valgt match: gi en tydelig egen feil (ellers ville Zod kastet generisk).
   if (decision.data === "matched_existing" && matchedIngredientId.trim() === "") {

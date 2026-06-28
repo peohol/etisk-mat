@@ -43,7 +43,14 @@ function ev(ingredientId: string, unit: string, value: number, confidence = 0.8)
 }
 
 function gLine(ingredientId: string, grams: number): Record<string, unknown> {
-  return { ingredientId, displayQuantity: grams, displayUnit: "g", canonicalQuantity: grams, canonicalUnit: "g", optional: false };
+  return {
+    ingredientId,
+    displayQuantity: grams,
+    displayUnit: "g",
+    canonicalQuantity: grams,
+    canonicalUnit: "g",
+    optional: false,
+  };
 }
 
 function recipeOf(lines: Record<string, unknown>[], servings = 2): Recipe {
@@ -61,7 +68,12 @@ function recipeOf(lines: Record<string, unknown>[], servings = 2): Recipe {
   });
 }
 
-function run(lines: Record<string, unknown>[], ingredients: Ingredient[], evidence: EvidenceItem[], servings = 2): Score | null {
+function run(
+  lines: Record<string, unknown>[],
+  ingredients: Ingredient[],
+  evidence: EvidenceItem[],
+  servings = 2,
+): Score | null {
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
   for (const item of evidence) {
     const key = item.subjectId ?? "";
@@ -120,7 +132,8 @@ describe("recipeHealthScoreV2 (health-recipe@1.3.0)", () => {
         ev("b", "g_total_sugar", 1),
       ],
     );
-    const fiberNote = score!.explanation.factors.find((f) => f.label === "Gunstig næringstetthet")?.note ?? "";
+    const fiberNote =
+      score!.explanation.factors.find((f) => f.label === "Gunstig næringstetthet")?.note ?? "";
     expect(fiberNote).toContain("6.25");
   });
 
@@ -132,7 +145,8 @@ describe("recipeHealthScoreV2 (health-recipe@1.3.0)", () => {
       [ing("a"), ing("b")],
       [ev("a", "g_fiber", 10), ev("a", "g_protein", 9), ev("a", "kcal", 120)],
     );
-    const fiberNote = score!.explanation.factors.find((f) => f.label === "Gunstig næringstetthet")?.note ?? "";
+    const fiberNote =
+      score!.explanation.factors.find((f) => f.label === "Gunstig næringstetthet")?.note ?? "";
     expect(fiberNote).toContain("10");
   });
 
@@ -146,15 +160,22 @@ describe("recipeHealthScoreV2 (health-recipe@1.3.0)", () => {
 
   it("får lavere confidence når næringsdata mangler (delvis profil)", () => {
     const full = run([gLine("a", 100)], [ing("a")], fullMacros("a"));
-    const sparse = run([gLine("a", 100)], [ing("a")], [ev("a", "g_fiber", 8), ev("a", "g_protein", 9), ev("a", "kcal", 120)]);
+    const sparse = run(
+      [gLine("a", 100)],
+      [ing("a")],
+      [ev("a", "g_fiber", 8), ev("a", "g_protein", 9), ev("a", "kcal", 120)],
+    );
     expect(sparse!.confidence).toBeLessThan(full!.confidence);
   });
 
   it("bruker per-porsjon-salt når porsjonsgrunnlag finnes (ingen utelatelses-caveat)", () => {
     const score = run([gLine("a", 100)], [ing("a")], fullMacros("a"));
-    const burdenNote = score!.explanation.factors.find((f) => f.label === "Uheldig næringsbelastning")?.note ?? "";
+    const burdenNote =
+      score!.explanation.factors.find((f) => f.label === "Uheldig næringsbelastning")?.note ?? "";
     expect(burdenNote).toContain("porsjon");
-    expect(score!.explanation.caveats.some((c) => c.includes("Per-porsjon-komponenter er utelatt"))).toBe(false);
+    expect(
+      score!.explanation.caveats.some((c) => c.includes("Per-porsjon-komponenter er utelatt")),
+    ).toBe(false);
   });
 
   it("legger caveat når per-porsjon-komponenter ikke kan brukes (mangler saltdata)", () => {
@@ -162,10 +183,20 @@ describe("recipeHealthScoreV2 (health-recipe@1.3.0)", () => {
     const score = run(
       [gLine("a", 100)],
       [ing("a")],
-      [ev("a", "kcal", 120), ev("a", "g_protein", 9), ev("a", "g_fat", 1), ev("a", "g_carbohydrate", 20), ev("a", "g_fiber", 8), ev("a", "g_saturated_fat", 0.2), ev("a", "g_total_sugar", 1)],
+      [
+        ev("a", "kcal", 120),
+        ev("a", "g_protein", 9),
+        ev("a", "g_fat", 1),
+        ev("a", "g_carbohydrate", 20),
+        ev("a", "g_fiber", 8),
+        ev("a", "g_saturated_fat", 0.2),
+        ev("a", "g_total_sugar", 1),
+      ],
     );
     expect(score).not.toBeNull();
-    expect(score!.explanation.caveats.some((c) => c.includes("Per-porsjon-komponenter er utelatt"))).toBe(true);
+    expect(
+      score!.explanation.caveats.some((c) => c.includes("Per-porsjon-komponenter er utelatt")),
+    ).toBe(true);
   });
 
   it("bruker totalt sukker som proxy med caveat når tilsatt sukker mangler", () => {

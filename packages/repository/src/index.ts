@@ -163,14 +163,8 @@ export type {
 // Supabase-backet admin-overlegg for å skjule/slette oppskrifter (ADR 0085). Server-side.
 export { SupabaseRecipeAdminStateRepository } from "./supabase/recipeAdminStateRepository";
 export { createSupabaseRecipeAdminStateStore } from "./supabase/recipeAdminStateStore";
-export {
-  toRecipeAdminStateRow,
-  fromRecipeAdminStateRow,
-} from "./supabase/recipeAdminStateRow";
-export type {
-  RecipeAdminStateRow,
-  RecipeAdminStateRowStore,
-} from "./supabase/recipeAdminStateRow";
+export { toRecipeAdminStateRow, fromRecipeAdminStateRow } from "./supabase/recipeAdminStateRow";
+export type { RecipeAdminStateRow, RecipeAdminStateRowStore } from "./supabase/recipeAdminStateRow";
 
 // Supabase-backet admin-review-repository for oppskrifts-import-køen (ADR 0082). Server-side.
 export { SupabaseRecipeReviewDecisionRepository } from "./supabase/recipeReviewDecisionRepository";
@@ -188,14 +182,8 @@ export type {
 // `ReviewIssue` lever som fil-artefakt; admins `ReviewResolution` lagres her.
 export { SupabaseReviewResolutionRepository } from "./supabase/reviewResolutionRepository";
 export { createSupabaseReviewResolutionStore } from "./supabase/reviewResolutionStore";
-export {
-  toReviewResolutionRow,
-  fromReviewResolutionRow,
-} from "./supabase/reviewResolutionRow";
-export type {
-  ReviewResolutionRow,
-  ReviewResolutionRowStore,
-} from "./supabase/reviewResolutionRow";
+export { toReviewResolutionRow, fromReviewResolutionRow } from "./supabase/reviewResolutionRow";
+export type { ReviewResolutionRow, ReviewResolutionRowStore } from "./supabase/reviewResolutionRow";
 
 // Append-only audit-logg for review-beslutninger (ADR 0122). Server-side. `review_resolutions` holder
 // gjeldende beslutning; denne loggen er det uforanderlige hendelses-sporet ved siden av.
@@ -213,14 +201,8 @@ export type {
 // Supabase-backet repository for admin-innsendte oppskriftskandidater (ADR 0110). Server-side.
 export { SupabaseRecipeSubmissionRepository } from "./supabase/recipeSubmissionRepository";
 export { createSupabaseRecipeSubmissionStore } from "./supabase/recipeSubmissionStore";
-export {
-  toRecipeSubmissionRow,
-  fromRecipeSubmissionRow,
-} from "./supabase/recipeSubmissionRow";
-export type {
-  RecipeSubmissionRow,
-  RecipeSubmissionRowStore,
-} from "./supabase/recipeSubmissionRow";
+export { toRecipeSubmissionRow, fromRecipeSubmissionRow } from "./supabase/recipeSubmissionRow";
+export type { RecipeSubmissionRow, RecipeSubmissionRowStore } from "./supabase/recipeSubmissionRow";
 
 // Innlogget brukerlag: favoritter + preferanser (ADR 0046). Server-side; ingen klientbruk.
 export { SupabaseFavoriteRepository } from "./supabase/favoriteRepository";

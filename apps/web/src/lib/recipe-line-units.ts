@@ -73,7 +73,10 @@ function kindOf(unit: DisplayUnit): UnitKind {
 }
 
 /** Kanonisk mengde for en ikke-`stk`-linje (g beholdes; ts/ss → ml). */
-function nonStkCanonical(unit: Exclude<DisplayUnit, "stk">, scaledQuantity: number): CanonicalQuantity {
+function nonStkCanonical(
+  unit: Exclude<DisplayUnit, "stk">,
+  scaledQuantity: number,
+): CanonicalQuantity {
   switch (unit) {
     case "g":
       return { quantity: scaledQuantity, unit: "g" };

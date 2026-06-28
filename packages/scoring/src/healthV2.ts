@@ -1,4 +1,9 @@
-import { Score, type EvidenceValueUnit, type ScoreExplanation, type ScoreFactor } from "@etisk-mat/domain";
+import {
+  Score,
+  type EvidenceValueUnit,
+  type ScoreExplanation,
+  type ScoreFactor,
+} from "@etisk-mat/domain";
 import { FORMULA_VERSIONS } from "./versions";
 import type { IngredientScoringInput } from "./types";
 import { mapFoodGroupAlignment } from "./foodGroupAlignment";
@@ -89,7 +94,9 @@ export const ADDED_SUGAR_PROXY_CONFIDENCE_FACTOR = 0.85;
  * forenkling (TODO: kalibrer mot faktiske referanseverdier og Matvaretabellen-distribusjon, ADR 0100).
  * En matvare som møter referansetettheten regnes som «fullt dekkende» (ratio 1) for det stoffet.
  */
-export const MICRONUTRIENT_REFERENCE_PER_100KCAL: Readonly<Partial<Record<EvidenceValueUnit, number>>> = {
+export const MICRONUTRIENT_REFERENCE_PER_100KCAL: Readonly<
+  Partial<Record<EvidenceValueUnit, number>>
+> = {
   mg_iron: 0.45,
   mg_zinc: 0.45,
   mg_calcium: 40,
@@ -171,7 +178,11 @@ function avg(values: readonly number[]): number {
 
 /** Energitetthet → [0,100] (høyere = lavere/bedre energitetthet). Moderat negativ faktor. */
 export function mapEnergyDensityPer100g(kcal: number): { value: number; note: string } {
-  const penalty = clamp(Math.max(0, kcal - ENERGY_DENSITY_FREE_KCAL) * ENERGY_DENSITY_PENALTY_PER_KCAL, 0, 100);
+  const penalty = clamp(
+    Math.max(0, kcal - ENERGY_DENSITY_FREE_KCAL) * ENERGY_DENSITY_PENALTY_PER_KCAL,
+    0,
+    100,
+  );
   const value = clamp(100 - penalty, 0, 100);
   return { value, note: `energitetthet ${kcal} kcal/100 g → ${value.toFixed(1)}/100` };
 }
@@ -183,7 +194,10 @@ export function mapFiberPer100g(fiberG: number): { value: number; note: string }
 }
 
 /** Fiber per 100 kcal → [0,100]. */
-export function mapFiberDensityPer100kcal(fiberG: number, kcal: number): { value: number; note: string } | null {
+export function mapFiberDensityPer100kcal(
+  fiberG: number,
+  kcal: number,
+): { value: number; note: string } | null {
   if (kcal <= 0) return null;
   const per100kcal = (Math.max(0, fiberG) / kcal) * 100;
   const value = clamp((per100kcal / FIBER_PER_100KCAL_HIGH) * 100, 0, 100);
@@ -191,7 +205,10 @@ export function mapFiberDensityPer100kcal(fiberG: number, kcal: number): { value
 }
 
 /** Protein per 100 kcal → [0,100]. */
-export function mapProteinDensityPer100kcal(proteinG: number, kcal: number): { value: number; note: string } | null {
+export function mapProteinDensityPer100kcal(
+  proteinG: number,
+  kcal: number,
+): { value: number; note: string } | null {
   if (kcal <= 0) return null;
   const per100kcal = (Math.max(0, proteinG) / kcal) * 100;
   const value = clamp((per100kcal / PROTEIN_PER_100KCAL_HIGH) * 100, 0, 100);
@@ -217,7 +234,11 @@ export function mapMicronutrientAdequacy(
   }
   if (ratios.length === 0) return null;
   const value = clamp(avg(ratios) * 100, 0, 100);
-  return { value, note: `mikronæring (${present.length} stoff: ${present.join(", ")}) → ${value.toFixed(1)}/100`, count: present.length };
+  return {
+    value,
+    note: `mikronæring (${present.length} stoff: ${present.join(", ")}) → ${value.toFixed(1)}/100`,
+    count: present.length,
+  };
 }
 
 /**
@@ -229,11 +250,23 @@ export function mapAddedSugarBurden(
   totalSugarG: number | undefined,
 ): { value: number; usedProxy: boolean; note: string } | null {
   if (addedSugarG !== undefined) {
-    const penalty = clamp(Math.max(0, addedSugarG) * ADDED_SUGAR_PENALTY_PER_G, 0, ADDED_SUGAR_PENALTY_CAP);
-    return { value: clamp(100 - penalty, 0, 100), usedProxy: false, note: `tilsatt sukker ${addedSugarG} g/100 g → −${penalty.toFixed(1)}` };
+    const penalty = clamp(
+      Math.max(0, addedSugarG) * ADDED_SUGAR_PENALTY_PER_G,
+      0,
+      ADDED_SUGAR_PENALTY_CAP,
+    );
+    return {
+      value: clamp(100 - penalty, 0, 100),
+      usedProxy: false,
+      note: `tilsatt sukker ${addedSugarG} g/100 g → −${penalty.toFixed(1)}`,
+    };
   }
   if (totalSugarG !== undefined) {
-    const penalty = clamp(Math.max(0, totalSugarG) * TOTAL_SUGAR_PROXY_PENALTY_PER_G, 0, TOTAL_SUGAR_PROXY_PENALTY_CAP);
+    const penalty = clamp(
+      Math.max(0, totalSugarG) * TOTAL_SUGAR_PROXY_PENALTY_PER_G,
+      0,
+      TOTAL_SUGAR_PROXY_PENALTY_CAP,
+    );
     return {
       value: clamp(100 - penalty, 0, 100),
       usedProxy: true,
@@ -246,19 +279,32 @@ export function mapAddedSugarBurden(
 /** Salt per 100 g → [0,100] (høyere = lavere belastning). */
 export function mapSaltBurdenPer100g(saltG: number): { value: number; note: string } {
   const penalty = clamp(Math.max(0, saltG) * SALT_PENALTY_PER_G, 0, SALT_PENALTY_CAP);
-  return { value: clamp(100 - penalty, 0, 100), note: `salt ${saltG} g/100 g → −${penalty.toFixed(1)}` };
+  return {
+    value: clamp(100 - penalty, 0, 100),
+    note: `salt ${saltG} g/100 g → −${penalty.toFixed(1)}`,
+  };
 }
 
 /** Salt per porsjon → [0,100] (oppskriftsnivå; måltidsnært saltmål). */
 export function mapSaltBurdenPerServing(saltServingG: number): { value: number; note: string } {
-  const penalty = clamp(Math.max(0, saltServingG) * SALT_SERVING_PENALTY_PER_G, 0, SALT_SERVING_PENALTY_CAP);
-  return { value: clamp(100 - penalty, 0, 100), note: `salt ${saltServingG.toFixed(2)} g/porsjon → −${penalty.toFixed(1)}` };
+  const penalty = clamp(
+    Math.max(0, saltServingG) * SALT_SERVING_PENALTY_PER_G,
+    0,
+    SALT_SERVING_PENALTY_CAP,
+  );
+  return {
+    value: clamp(100 - penalty, 0, 100),
+    note: `salt ${saltServingG.toFixed(2)} g/porsjon → −${penalty.toFixed(1)}`,
+  };
 }
 
 /** Mettet fett per 100 g → [0,100] (høyere = lavere belastning). */
 export function mapSatFatBurdenPer100g(satFatG: number): { value: number; note: string } {
   const penalty = clamp(Math.max(0, satFatG) * SATFAT_PENALTY_PER_G, 0, SATFAT_PENALTY_CAP);
-  return { value: clamp(100 - penalty, 0, 100), note: `mettet fett ${satFatG} g/100 g → −${penalty.toFixed(1)}` };
+  return {
+    value: clamp(100 - penalty, 0, 100),
+    note: `mettet fett ${satFatG} g/100 g → −${penalty.toFixed(1)}`,
+  };
 }
 
 /**
@@ -297,7 +343,10 @@ export function mapFatQuality(
   if (fatG === undefined || fatG <= 0 || satFatG === undefined) return null;
   const frac = clamp(Math.max(0, satFatG) / fatG, 0, 1);
   const value = clamp((1 - frac) * 100, 0, 100);
-  return { value, note: `mettet/totalt fett ${(frac * 100).toFixed(1)} % → ${value.toFixed(1)}/100` };
+  return {
+    value,
+    note: `mettet/totalt fett ${(frac * 100).toFixed(1)} % → ${value.toFixed(1)}/100`,
+  };
 }
 
 // --- Felles næringsprofil + kjerneberegning (delt av ingrediens og oppskrift) ------------------
@@ -354,7 +403,10 @@ export interface HealthV2Computation {
 }
 
 /** Hvilken sukker-enhet ble faktisk brukt for total sugar (for evidens-sporing). */
-function totalSugarUnit(profile: HealthV2Profile, map: ReadonlyMap<EvidenceValueUnit, unknown>): EvidenceValueUnit | undefined {
+function totalSugarUnit(
+  profile: HealthV2Profile,
+  map: ReadonlyMap<EvidenceValueUnit, unknown>,
+): EvidenceValueUnit | undefined {
   if (map.has("g_total_sugar")) return "g_total_sugar";
   if (map.has("g_sugar")) return "g_sugar";
   return profile.totalSugarG !== undefined ? "g_total_sugar" : undefined;
@@ -384,7 +436,10 @@ export function computeHealthV2(
   foodGroup?: FoodGroupSubscoreInput | null,
 ): HealthV2Computation {
   const has = (u: EvidenceValueUnit): boolean => presentUnits.has(u);
-  const mapLike = { has: (u: EvidenceValueUnit) => has(u) } as ReadonlyMap<EvidenceValueUnit, unknown>;
+  const mapLike = { has: (u: EvidenceValueUnit) => has(u) } as ReadonlyMap<
+    EvidenceValueUnit,
+    unknown
+  >;
 
   // --- A: Gunstig næringstetthet ---
   const aSignals: { value: number; note: string; units: EvidenceValueUnit[] }[] = [];
@@ -394,11 +449,27 @@ export function computeHealthV2(
   }
   if (profile.fiberG !== undefined && profile.kcal !== undefined) {
     const m = mapFiberDensityPer100kcal(profile.fiberG, profile.kcal);
-    if (m) aSignals.push({ value: m.value, note: m.note, units: [...(has("g_fiber") ? ["g_fiber" as const] : []), ...(has("kcal") ? ["kcal" as const] : [])] });
+    if (m)
+      aSignals.push({
+        value: m.value,
+        note: m.note,
+        units: [
+          ...(has("g_fiber") ? ["g_fiber" as const] : []),
+          ...(has("kcal") ? ["kcal" as const] : []),
+        ],
+      });
   }
   if (profile.proteinG !== undefined && profile.kcal !== undefined) {
     const m = mapProteinDensityPer100kcal(profile.proteinG, profile.kcal);
-    if (m) aSignals.push({ value: m.value, note: m.note, units: [...(has("g_protein") ? ["g_protein" as const] : []), ...(has("kcal") ? ["kcal" as const] : [])] });
+    if (m)
+      aSignals.push({
+        value: m.value,
+        note: m.note,
+        units: [
+          ...(has("g_protein") ? ["g_protein" as const] : []),
+          ...(has("kcal") ? ["kcal" as const] : []),
+        ],
+      });
   }
   if (profile.micros && profile.kcal !== undefined && profile.kcal > 0) {
     const per100kcal: Partial<Record<EvidenceValueUnit, number>> = {};
@@ -409,46 +480,95 @@ export function computeHealthV2(
     if (m) {
       // kcal inngår i per-100-kcal-beregningen, så den hører med i evidens/confidence (Codex P2).
       const microUnits = Object.keys(profile.micros) as EvidenceValueUnit[];
-      aSignals.push({ value: m.value, note: m.note, units: [...microUnits, ...(has("kcal") ? ["kcal" as const] : [])] });
+      aSignals.push({
+        value: m.value,
+        note: m.note,
+        units: [...microUnits, ...(has("kcal") ? ["kcal" as const] : [])],
+      });
     }
   }
-  const aSubscore: HealthV2Subscore = aSignals.length > 0
-    ? {
-        key: "beneficialDensity",
-        label: "Gunstig næringstetthet",
-        weight: HEALTH_V2_SUBSCORE_WEIGHTS.beneficialDensity,
-        value: avg(aSignals.map((s) => s.value)),
-        note: aSignals.map((s) => s.note).join("; "),
-        unitsUsed: dedupeUnits(aSignals.flatMap((s) => s.units)),
-      }
-    : { key: "beneficialDensity", label: "Gunstig næringstetthet", weight: HEALTH_V2_SUBSCORE_WEIGHTS.beneficialDensity, value: null, note: "", unitsUsed: [], reason: "Mangler fiber/protein/mikronæring." };
+  const aSubscore: HealthV2Subscore =
+    aSignals.length > 0
+      ? {
+          key: "beneficialDensity",
+          label: "Gunstig næringstetthet",
+          weight: HEALTH_V2_SUBSCORE_WEIGHTS.beneficialDensity,
+          value: avg(aSignals.map((s) => s.value)),
+          note: aSignals.map((s) => s.note).join("; "),
+          unitsUsed: dedupeUnits(aSignals.flatMap((s) => s.units)),
+        }
+      : {
+          key: "beneficialDensity",
+          label: "Gunstig næringstetthet",
+          weight: HEALTH_V2_SUBSCORE_WEIGHTS.beneficialDensity,
+          value: null,
+          note: "",
+          unitsUsed: [],
+          reason: "Mangler fiber/protein/mikronæring.",
+        };
 
   // --- B: Uheldig næringsbelastning ---
   let usedAddedSugarProxy = false;
   const sugar = mapAddedSugarBurden(profile.addedSugarG, profile.totalSugarG);
-  const burdenAvailable = profile.saltG !== undefined && profile.saturatedFatG !== undefined && sugar !== null;
+  const burdenAvailable =
+    profile.saltG !== undefined && profile.saturatedFatG !== undefined && sugar !== null;
   let bSubscore: HealthV2Subscore;
   if (!burdenAvailable) {
     const missing: string[] = [];
     if (profile.saltG === undefined) missing.push("salt");
     if (profile.saturatedFatG === undefined) missing.push("mettet fett");
     if (sugar === null) missing.push("sukker (tilsatt eller totalt)");
-    bSubscore = { key: "burden", label: "Uheldig næringsbelastning", weight: HEALTH_V2_SUBSCORE_WEIGHTS.burden, value: null, note: "", unitsUsed: [], reason: `Krever salt, mettet fett og sukker; mangler ${missing.join(", ")}.` };
+    bSubscore = {
+      key: "burden",
+      label: "Uheldig næringsbelastning",
+      weight: HEALTH_V2_SUBSCORE_WEIGHTS.burden,
+      value: null,
+      note: "",
+      unitsUsed: [],
+      reason: `Krever salt, mettet fett og sukker; mangler ${missing.join(", ")}.`,
+    };
   } else {
     usedAddedSugarProxy = sugar!.usedProxy;
     // Salt: snitt av per 100 g og (oppskrift) per porsjon.
     const saltParts: { value: number; note: string }[] = [mapSaltBurdenPer100g(profile.saltG!)];
-    if (profile.saltPerServingG !== undefined) saltParts.push(mapSaltBurdenPerServing(profile.saltPerServingG));
+    if (profile.saltPerServingG !== undefined)
+      saltParts.push(mapSaltBurdenPerServing(profile.saltPerServingG));
     const saltValue = avg(saltParts.map((p) => p.value));
     const satfat = mapSatFatBurdenPer100g(profile.saturatedFatG!);
     const components: { w: number; value: number; note: string; units: EvidenceValueUnit[] }[] = [
-      { w: BURDEN_COMPONENT_WEIGHTS.salt, value: saltValue, note: saltParts.map((p) => p.note).join(", "), units: ["g_salt"] },
-      { w: BURDEN_COMPONENT_WEIGHTS.satfat, value: satfat.value, note: satfat.note, units: ["g_saturated_fat"] },
-      { w: BURDEN_COMPONENT_WEIGHTS.sugar, value: sugar!.value, note: sugar!.note, units: dedupeUnits([profile.addedSugarG !== undefined && has("g_added_sugar") ? "g_added_sugar" : totalSugarUnit(profile, mapLike)].filter((u): u is EvidenceValueUnit => u !== undefined)) },
+      {
+        w: BURDEN_COMPONENT_WEIGHTS.salt,
+        value: saltValue,
+        note: saltParts.map((p) => p.note).join(", "),
+        units: ["g_salt"],
+      },
+      {
+        w: BURDEN_COMPONENT_WEIGHTS.satfat,
+        value: satfat.value,
+        note: satfat.note,
+        units: ["g_saturated_fat"],
+      },
+      {
+        w: BURDEN_COMPONENT_WEIGHTS.sugar,
+        value: sugar!.value,
+        note: sugar!.note,
+        units: dedupeUnits(
+          [
+            profile.addedSugarG !== undefined && has("g_added_sugar")
+              ? "g_added_sugar"
+              : totalSugarUnit(profile, mapLike),
+          ].filter((u): u is EvidenceValueUnit => u !== undefined),
+        ),
+      },
     ];
     if (profile.kcal !== undefined) {
       const energy = mapEnergyDensityPer100g(profile.kcal);
-      components.push({ w: BURDEN_COMPONENT_WEIGHTS.energy, value: energy.value, note: energy.note, units: has("kcal") ? ["kcal"] : [] });
+      components.push({
+        w: BURDEN_COMPONENT_WEIGHTS.energy,
+        value: energy.value,
+        note: energy.note,
+        units: has("kcal") ? ["kcal"] : [],
+      });
     }
     const totalW = components.reduce((s, c) => s + c.w, 0);
     const value = components.reduce((s, c) => s + c.w * c.value, 0) / totalW;
@@ -471,26 +591,44 @@ export function computeHealthV2(
     if (profile.fiberG !== undefined && has("g_fiber")) units.push("g_fiber");
     const ts = totalSugarUnit(profile, mapLike);
     if (profile.totalSugarG !== undefined && ts) units.push(ts);
-    cSignals.push({ value: carbQuality.value, note: `karbokvalitet (${carbQuality.note})`, units: dedupeUnits(units) });
+    cSignals.push({
+      value: carbQuality.value,
+      note: `karbokvalitet (${carbQuality.note})`,
+      units: dedupeUnits(units),
+    });
   }
   if (fatQuality) {
-    cSignals.push({ value: fatQuality.value, note: `fettkvalitet (${fatQuality.note})`, units: ["g_fat", "g_saturated_fat"] });
+    cSignals.push({
+      value: fatQuality.value,
+      note: `fettkvalitet (${fatQuality.note})`,
+      units: ["g_fat", "g_saturated_fat"],
+    });
   }
-  const cSubscore: HealthV2Subscore = cSignals.length > 0
-    ? {
-        key: "macroProfile",
-        label: "Makroprofil/forholdstall",
-        weight: HEALTH_V2_SUBSCORE_WEIGHTS.macroProfile,
-        value: avg(cSignals.map((s) => s.value)),
-        note: cSignals.map((s) => s.note).join("; "),
-        unitsUsed: dedupeUnits(cSignals.flatMap((s) => s.units)),
-      }
-    : { key: "macroProfile", label: "Makroprofil/forholdstall", weight: HEALTH_V2_SUBSCORE_WEIGHTS.macroProfile, value: null, note: "", unitsUsed: [], reason: "Mangler karbohydrat-/fettforhold (krever karbohydrat eller fett > 0)." };
+  const cSubscore: HealthV2Subscore =
+    cSignals.length > 0
+      ? {
+          key: "macroProfile",
+          label: "Makroprofil/forholdstall",
+          weight: HEALTH_V2_SUBSCORE_WEIGHTS.macroProfile,
+          value: avg(cSignals.map((s) => s.value)),
+          note: cSignals.map((s) => s.note).join("; "),
+          unitsUsed: dedupeUnits(cSignals.flatMap((s) => s.units)),
+        }
+      : {
+          key: "macroProfile",
+          label: "Makroprofil/forholdstall",
+          weight: HEALTH_V2_SUBSCORE_WEIGHTS.macroProfile,
+          value: null,
+          note: "",
+          unitsUsed: [],
+          reason: "Mangler karbohydrat-/fettforhold (krever karbohydrat eller fett > 0).",
+        };
 
   // --- D: Kostråd-samsvar (matgruppe) --- (ADR 0108; bygger på kategori/forfining, ikke næringstall).
   // Matgruppe-signalet KOMPLEMENTERER næringsprofilen – det erstatter den ikke. Uten minst én
   // databærende næringsdelskår (A/B/C) gir det ingen skår alene (bevarer «ingen næringsdata»-plassholderen).
-  const nutrientAvailable = aSubscore.value !== null || bSubscore.value !== null || cSubscore.value !== null;
+  const nutrientAvailable =
+    aSubscore.value !== null || bSubscore.value !== null || cSubscore.value !== null;
   const dSubscore: HealthV2Subscore =
     foodGroup !== undefined && foodGroup !== null && nutrientAvailable
       ? {
@@ -524,7 +662,9 @@ export function computeHealthV2(
     weightedSum += (s.weight / availableWeight) * s.value;
   }
   const available = availableWeight > 0;
-  const allUnitsUsed = dedupeUnits(subscores.filter((s) => s.value !== null).flatMap((s) => s.unitsUsed));
+  const allUnitsUsed = dedupeUnits(
+    subscores.filter((s) => s.value !== null).flatMap((s) => s.unitsUsed),
+  );
   return {
     value: available ? clamp(weightedSum, SCORE_FLOOR, SCORE_CEIL) : SCORE_FLOOR,
     available,
@@ -582,7 +722,9 @@ function selectV2Nutrients(input: IngredientScoringInput): Map<EvidenceValueUnit
 }
 
 /** Bygger en {@link HealthV2Profile} fra et per-enhet-bevis-oppslag (ingrediensnivå). */
-export function profileFromUnitMap(byUnit: ReadonlyMap<EvidenceValueUnit, UnitHit>): HealthV2Profile {
+export function profileFromUnitMap(
+  byUnit: ReadonlyMap<EvidenceValueUnit, UnitHit>,
+): HealthV2Profile {
   const get = (u: EvidenceValueUnit): number | undefined => byUnit.get(u)?.value;
   const micros: Partial<Record<EvidenceValueUnit, number>> = {};
   for (const unit of MICRONUTRIENT_UNITS) {
@@ -613,7 +755,10 @@ export interface HealthScoreV2Options {
  * Beregner `health@1.3.0` for én ingrediens. Kaster ikke på manglende data – manglende komponenter
  * senker dekning/confidence og merkes i forklaringen; manglende negative næringsstoff antas ALDRI 0.
  */
-export function healthScoreV2(input: IngredientScoringInput, options: HealthScoreV2Options = {}): Score {
+export function healthScoreV2(
+  input: IngredientScoringInput,
+  options: HealthScoreV2Options = {},
+): Score {
   const { ingredient } = input;
   const byUnit = selectV2Nutrients(input);
   const presentUnits = new Set(byUnit.keys());
@@ -634,11 +779,21 @@ export function healthScoreV2(input: IngredientScoringInput, options: HealthScor
   for (const sub of computation.subscores) {
     if (sub.value === null) {
       caveats.push(`${sub.label}: ${sub.reason ?? "ikke tilgjengelig"}`);
-      factors.push({ label: sub.label, contribution: 0, weight: sub.weight / HEALTH_V2_INSCOPE_WEIGHT_TOTAL, evidenceIds: [], note: `Ikke tilgjengelig: ${sub.reason ?? ""}` });
+      factors.push({
+        label: sub.label,
+        contribution: 0,
+        weight: sub.weight / HEALTH_V2_INSCOPE_WEIGHT_TOTAL,
+        evidenceIds: [],
+        note: `Ikke tilgjengelig: ${sub.reason ?? ""}`,
+      });
       continue;
     }
-    const evidenceIds = sub.unitsUsed.map((u) => byUnit.get(u)?.evidenceId).filter((id): id is string => id !== undefined);
-    const confidences = sub.unitsUsed.map((u) => byUnit.get(u)?.confidence).filter((c): c is number => c !== undefined);
+    const evidenceIds = sub.unitsUsed
+      .map((u) => byUnit.get(u)?.evidenceId)
+      .filter((id): id is string => id !== undefined);
+    const confidences = sub.unitsUsed
+      .map((u) => byUnit.get(u)?.confidence)
+      .filter((c): c is number => c !== undefined);
     // Matgruppe-delskåren D har ingen evidens-enheter; ta med klassifiseringssikkerheten direkte.
     if (sub.confidence !== undefined) confidences.push(sub.confidence);
     usedEvidenceIds.push(...evidenceIds);
@@ -665,10 +820,14 @@ export function healthScoreV2(input: IngredientScoringInput, options: HealthScor
     caveats.push("Vi har data for bare deler av næringsprofilen, så vurderingen er ufullstendig.");
   }
   if (computation.usedAddedSugarProxy) {
-    caveats.push("Tilsatt sukker mangler i kilden; totalt sukker er brukt som svakere proxy (lavere confidence).");
+    caveats.push(
+      "Tilsatt sukker mangler i kilden; totalt sukker er brukt som svakere proxy (lavere confidence).",
+    );
   }
   caveats.push(HEALTH_V2_NOT_SCORED_CAVEAT(HEALTH_V2_NOT_SCORED));
-  caveats.push("Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige og kalibrerbare.");
+  caveats.push(
+    "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige og kalibrerbare.",
+  );
   if (ingredient.isExampleData) caveats.push("Eksempeldata – ikke en reell vurdering.");
 
   const explanation: ScoreExplanation = {

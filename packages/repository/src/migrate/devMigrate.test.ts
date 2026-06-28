@@ -87,7 +87,10 @@ describe("evaluateMigrationGuard", () => {
   });
 
   it("advarer når URL ikke åpenbart er dev/test (men blokkerer ikke)", () => {
-    const decision = evaluateMigrationGuard({ ...WRITE_ENV, SUPABASE_URL: "https://abcdefgh.supabase.co" });
+    const decision = evaluateMigrationGuard({
+      ...WRITE_ENV,
+      SUPABASE_URL: "https://abcdefgh.supabase.co",
+    });
     expect(decision.mode).toBe("write");
     expect(decision.warnings.length).toBeGreaterThan(0);
     expect(decision.targetHost).toBe("abcdefgh.supabase.co");
@@ -226,7 +229,8 @@ describe("runSupabaseDevMigrations", () => {
     const result = await runSupabaseDevMigrations({
       env: {
         ...WRITE_ENV,
-        SUPABASE_DB_URL: "postgresql://postgres:pwd@db.someotherproject99.supabase.co:5432/postgres",
+        SUPABASE_DB_URL:
+          "postgresql://postgres:pwd@db.someotherproject99.supabase.co:5432/postgres",
       },
       logger: { log: () => {} },
       listFiles: fakeListFiles,
@@ -239,7 +243,9 @@ describe("runSupabaseDevMigrations", () => {
   });
 
   it("write-modus kjører alle planlagte filer i sortert rekkefølge via injisert executor", async () => {
-    const executeMigrations = vi.fn<ExecuteMigrations>(async ({ files }) => ({ appliedFiles: files }));
+    const executeMigrations = vi.fn<ExecuteMigrations>(async ({ files }) => ({
+      appliedFiles: files,
+    }));
     const result = await runSupabaseDevMigrations({
       env: WRITE_ENV,
       logger: { log: () => {} },

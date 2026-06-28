@@ -160,8 +160,7 @@ export function welfareScoreV1(
   const allConfidences: number[] = [];
   const agreements: number[] = [];
   const criticalFlags: string[] = [];
-  const caveats: string[] = [
-  ];
+  const caveats: string[] = [];
 
   // Dekning teller bare delskårer med faktiske bevis. For fisk får manglende delskårer en streng
   // lav antakelse i VERDIEN, men bidrar ikke til dekning/confidence (antakelser er ikke bevis).

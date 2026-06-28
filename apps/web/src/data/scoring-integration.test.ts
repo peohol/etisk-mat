@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { assessMassProvenanceCoverage, assessRecipePublishability, resolveRecipeMassLines } from "@etisk-mat/scoring";
+import {
+  assessMassProvenanceCoverage,
+  assessRecipePublishability,
+  resolveRecipeMassLines,
+} from "@etisk-mat/scoring";
 // Eksempeldataene (eksempel-ingredienser + -oppskrifter) bor i @etisk-mat/example-data; app-katalogen
 // `@/data/ingredients` peker nå på de publiserte oppskriftenes ingredienser (published-ingredients.ts).
 import {
@@ -14,7 +18,9 @@ import { recipes } from "./recipes";
 // (ingen oppdiktede nærings-/miljøtall). Verifiserer at masse kan beregnes, og at eksempeldata
 // korrekt IKKE er publiserbar via masse-provenance (tetthet uten kilde).
 
-const ingredientsById = new Map(ingredients.map((ingredient) => [ingredient.id, ingredient] as const));
+const ingredientsById = new Map(
+  ingredients.map((ingredient) => [ingredient.id, ingredient] as const),
+);
 
 function recipeById(id: string) {
   const recipe = recipes.find((r) => r.id === id);

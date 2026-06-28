@@ -94,7 +94,12 @@ export function publishedIngredientNutrition(ingredient: Ingredient): PublishedI
   const all = healthEvidenceByIngredientId.get(ingredient.id) ?? [];
   const evidence: NutritionEvidenceDetail[] = dropRedundantLegacySugar(
     all
-      .filter((item) => item.value !== undefined && item.valueUnit !== undefined && item.valueBasis === "per_100g")
+      .filter(
+        (item) =>
+          item.value !== undefined &&
+          item.valueUnit !== undefined &&
+          item.valueBasis === "per_100g",
+      )
       .map((item) => ({
         valueUnit: item.valueUnit as string,
         value: item.value as number,

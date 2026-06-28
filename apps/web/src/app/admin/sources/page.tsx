@@ -40,22 +40,23 @@ export default function AdminSourcesPage() {
       </header>
 
       <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-        <p className="font-semibold">
-          Reelle kilder er godkjent – hver kun for sin dimensjon.
-        </p>
+        <p className="font-semibold">Reelle kilder er godkjent – hver kun for sin dimensjon.</p>
         <p className="mt-1">
           Menneskelig godkjent (<code>approved</code> + <code>allowedUse = full</code>):{" "}
           <strong>Matvaretabellen</strong> &amp; <strong>Fineli</strong> (<code>nutrition</code>),{" "}
           <strong>Poore &amp; Nemecek 2018</strong>, <strong>AGRIBALYSE</strong> &amp;{" "}
           <strong>DeDuCE</strong> (<code>environment</code>),{" "}
-          <strong>Veterinærinstituttets Fiskehelserapport</strong> &amp; <strong>Animalia (Kjøttets tilstand)</strong> (<code>animal_welfare</code>),{" "}
-          <strong>NNR 2023-bakgrunnsartikler</strong> &amp; <strong>Helsedirektoratet</strong> (kostråd/referanseverdier) (<code>scoring_methodology</code>) og{" "}
-          <strong>SSB</strong> (<code>price</code>). Godkjenningen
-          er avgrenset per dimensjon. <strong>Ikke-kommersielle</strong> kilder (GBD/IHME, PhyFoodComp)
-          er <code>restricted</code> – kun metode-/valideringsreferanse, ikke innebygd data. Øvrige
-          reelle kilder (inkl. BarentsWatch, Open Food Facts, Mattilsynets data) er <strong>ikke</strong>{" "}
-          godkjent ennå. Henting fra de godkjente API-ene (Helsedirektoratet/SSB) krever i tillegg at
-          vertene legges i miljøets egress-allowlist. «TEST ONLY»-kilder er ikke reelle kilder. Se{" "}
+          <strong>Veterinærinstituttets Fiskehelserapport</strong> &amp;{" "}
+          <strong>Animalia (Kjøttets tilstand)</strong> (<code>animal_welfare</code>),{" "}
+          <strong>NNR 2023-bakgrunnsartikler</strong> &amp; <strong>Helsedirektoratet</strong>{" "}
+          (kostråd/referanseverdier) (<code>scoring_methodology</code>) og <strong>SSB</strong> (
+          <code>price</code>). Godkjenningen er avgrenset per dimensjon.{" "}
+          <strong>Ikke-kommersielle</strong> kilder (GBD/IHME, PhyFoodComp) er{" "}
+          <code>restricted</code> – kun metode-/valideringsreferanse, ikke innebygd data. Øvrige
+          reelle kilder (inkl. BarentsWatch, Open Food Facts, Mattilsynets data) er{" "}
+          <strong>ikke</strong> godkjent ennå. Henting fra de godkjente API-ene
+          (Helsedirektoratet/SSB) krever i tillegg at vertene legges i miljøets egress-allowlist.
+          «TEST ONLY»-kilder er ikke reelle kilder. Se{" "}
           <code>docs/source-policy/source-approval-policy.md</code>.
         </p>
       </div>
@@ -67,7 +68,9 @@ export default function AdminSourcesPage() {
             <li key={record.id} className="rounded-lg border border-gray-200 p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="mr-2 text-lg font-semibold">{record.title}</h2>
-                <Badge className={STATUS_STYLE[record.approvalStatus]}>{record.approvalStatus}</Badge>
+                <Badge className={STATUS_STYLE[record.approvalStatus]}>
+                  {record.approvalStatus}
+                </Badge>
                 <Badge className="bg-gray-100 text-gray-700">allowedUse: {record.allowedUse}</Badge>
                 {assessment.testOnly ? (
                   <Badge className="bg-purple-100 text-purple-900">TEST-FIXTURE – ikke reell</Badge>
@@ -111,7 +114,9 @@ export default function AdminSourcesPage() {
                   <dt className="inline font-medium text-gray-500">Vurdert: </dt>
                   <dd className="inline text-gray-800">
                     {assessment.reviewedBy ?? "—"}
-                    {assessment.lastReviewedAt ? ` (${assessment.lastReviewedAt.slice(0, 10)})` : ""}
+                    {assessment.lastReviewedAt
+                      ? ` (${assessment.lastReviewedAt.slice(0, 10)})`
+                      : ""}
                   </dd>
                 </div>
                 <div>
@@ -122,9 +127,7 @@ export default function AdminSourcesPage() {
 
               <p
                 className={`mt-3 rounded px-3 py-2 text-sm ${
-                  publishable
-                    ? "bg-green-50 text-green-900"
-                    : "bg-red-50 text-red-900"
+                  publishable ? "bg-green-50 text-green-900" : "bg-red-50 text-red-900"
                 }`}
               >
                 {publishable

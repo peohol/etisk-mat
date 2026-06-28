@@ -18,7 +18,13 @@ function issue(id: string, candidateId: string): ReviewIssue {
 }
 
 function resolution(issueId: string): ReviewResolution {
-  return ReviewResolution.parse({ id: `res-${issueId}`, issueId, action: "dismiss", createdAt: TS, updatedAt: TS });
+  return ReviewResolution.parse({
+    id: `res-${issueId}`,
+    issueId,
+    action: "dismiss",
+    createdAt: TS,
+    updatedAt: TS,
+  });
 }
 
 describe("countCandidateStatuses", () => {

@@ -35,10 +35,17 @@ async function main(): Promise<number> {
     query,
   });
 
-  console.log(`Bygde snapshot med ${snapshot.rows.length} rader (${snapshot._meta.indexBaseLabel}):`);
+  console.log(
+    `Bygde snapshot med ${snapshot.rows.length} rader (${snapshot._meta.indexBaseLabel}):`,
+  );
   for (const row of snapshot.rows) {
-    const yoy = row.yearlyChangePct === null ? "—" : `${row.yearlyChangePct > 0 ? "+" : ""}${row.yearlyChangePct} %`;
-    console.log(`  ${row.groupCode.padEnd(8)} ${row.groupLabel.slice(0, 38).padEnd(38)} indeks ${row.index}  12 mnd ${yoy}`);
+    const yoy =
+      row.yearlyChangePct === null
+        ? "—"
+        : `${row.yearlyChangePct > 0 ? "+" : ""}${row.yearlyChangePct} %`;
+    console.log(
+      `  ${row.groupCode.padEnd(8)} ${row.groupLabel.slice(0, 38).padEnd(38)} indeks ${row.index}  12 mnd ${yoy}`,
+    );
   }
   console.log(`Hash: ${snapshot._meta.snapshotHash}`);
 

@@ -30,7 +30,13 @@ function badIngredient(): { ingredient: Ingredient; evidence: EvidenceItem[] } {
     createdAt: TS,
     updatedAt: TS,
   });
-  const ev = (id: string, unit: string, value: number, dimension: "health" | "environment", basis: "per_100g" | "per_kg") =>
+  const ev = (
+    id: string,
+    unit: string,
+    value: number,
+    dimension: "health" | "environment",
+    basis: "per_100g" | "per_kg",
+  ) =>
     EvidenceItem.parse({
       id,
       subjectType: "ingredient",
@@ -72,16 +78,28 @@ function stores(
       existsByFingerprint: () => Promise.resolve(false),
       save: (r) => (saved.rejected.push(r), Promise.resolve()),
     },
-    corpus: { hasFingerprint: () => Promise.resolve(false), findComparableRecipes: () => Promise.resolve([]) },
+    corpus: {
+      hasFingerprint: () => Promise.resolve(false),
+      findComparableRecipes: () => Promise.resolve([]),
+    },
     ingredients: {
       listCanonical: () => Promise.resolve([]),
       saveDraft: () => Promise.resolve(),
       getById: (id) => Promise.resolve(id === ingredient.id ? ingredient : undefined),
     },
     evidence: {
-      nutritionFor: (id) => Promise.resolve(id === ingredient.id ? evidence.filter((e) => e.dimension === "health") : []),
-      environmentFor: (id) => Promise.resolve(id === ingredient.id ? evidence.filter((e) => e.dimension === "environment") : []),
-      welfareFor: (id) => Promise.resolve(id === ingredient.id ? evidence.filter((e) => e.dimension === "welfare") : []),
+      nutritionFor: (id) =>
+        Promise.resolve(
+          id === ingredient.id ? evidence.filter((e) => e.dimension === "health") : [],
+        ),
+      environmentFor: (id) =>
+        Promise.resolve(
+          id === ingredient.id ? evidence.filter((e) => e.dimension === "environment") : [],
+        ),
+      welfareFor: (id) =>
+        Promise.resolve(
+          id === ingredient.id ? evidence.filter((e) => e.dimension === "welfare") : [],
+        ),
     },
     now: () => new Date(TS),
     createId: () => `run-${(idCounter += 1)}`,
@@ -109,7 +127,13 @@ function recipe(): Recipe {
     slug: "testrett",
     servings: 2,
     ingredients: [
-      { ingredientId: "ing-test-bad", displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+      {
+        ingredientId: "ing-test-bad",
+        displayQuantity: 100,
+        displayUnit: "g",
+        canonicalQuantity: 100,
+        canonicalUnit: "g",
+      },
     ],
     steps: ["Bland alt."],
     source: { id: "srcmeta-test", sourceType: "database", title: "Testkilde", retrievedAt: TS },
@@ -190,7 +214,13 @@ describe("runScoreStep", () => {
       slug: "underoppskrift",
       servings: 1,
       ingredients: [
-        { ingredientId: ingredient.id, displayQuantity: 100, displayUnit: "g", canonicalQuantity: 100, canonicalUnit: "g" },
+        {
+          ingredientId: ingredient.id,
+          displayQuantity: 100,
+          displayUnit: "g",
+          canonicalQuantity: 100,
+          canonicalUnit: "g",
+        },
       ],
       steps: ["Lag underoppskriften."],
       source: { id: "srcmeta-test", sourceType: "database", title: "Testkilde", retrievedAt: TS },

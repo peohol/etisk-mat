@@ -164,7 +164,8 @@ function cancelSpeech(): void {
 function beep(): void {
   try {
     const Ctx =
-      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctx) return;
     const ctx = new Ctx();
     const osc = ctx.createOscillator();
@@ -495,7 +496,10 @@ export function CookingMode({
                 <Icon name="close" size={14} /> Avslutt veiledning
               </Link>
               <div className="emd-cook__controls">
-                {current > 0 || completed.size > 0 || gathered.size > 0 || gatheredEquipment.size > 0 ? (
+                {current > 0 ||
+                completed.size > 0 ||
+                gathered.size > 0 ||
+                gatheredEquipment.size > 0 ? (
                   <button type="button" className="emd-cook__ctrl" onClick={resetProgress}>
                     <Icon name="swap" size={13} /> Start på nytt
                   </button>
@@ -538,7 +542,9 @@ export function CookingMode({
 
           <section className="emd-cook__stepcard">
             <div className="emd-cook__steptop">
-              <span className={`em-chip em-chip--${KIND_CHIP[step.kind]}`}>{KIND_LABELS_NB[step.kind]}</span>
+              <span className={`em-chip em-chip--${KIND_CHIP[step.kind]}`}>
+                {KIND_LABELS_NB[step.kind]}
+              </span>
               {completed.has(current) ? (
                 <span className="emd-cook__done">
                   <Icon name="check" size={13} /> Fullført
@@ -587,7 +593,9 @@ export function CookingMode({
               </div>
             ) : showEquipmentChecklist ? (
               <div className="emd-gather">
-                <p className="emd-cook__steptext em-display">Finn frem utstyret — kryss av etter hvert.</p>
+                <p className="emd-cook__steptext em-display">
+                  Finn frem utstyret — kryss av etter hvert.
+                </p>
                 <ul className="emd-gather__list">
                   {equipmentItems.map((item, index) => {
                     const checked = gatheredEquipment.has(index);
@@ -631,8 +639,13 @@ export function CookingMode({
                   {formatClock(runningTimer.remaining)}
                 </button>
               ) : (
-                <button type="button" className="emd-cook__timerbtn" onClick={() => startTimer(step)}>
-                  <Icon name="clock" size={15} /> Start timer ({formatClock(step.timer.durationSeconds)})
+                <button
+                  type="button"
+                  className="emd-cook__timerbtn"
+                  onClick={() => startTimer(step)}
+                >
+                  <Icon name="clock" size={15} /> Start timer (
+                  {formatClock(step.timer.durationSeconds)})
                 </button>
               )
             ) : null}

@@ -141,9 +141,16 @@ function setup(
   const store = new FakeRecipeStore();
   const snapshots = new FakeSnapshotStore();
   snapshots.rows.set(SNAP_UUID, toSourceSnapshotRow(SourceMetadata.parse(sourceInput())));
-  const repo = new SupabaseRecipeRepository(store, snapshots, checker, ingredients, provenanceRuns, {
-    context: { environment },
-  });
+  const repo = new SupabaseRecipeRepository(
+    store,
+    snapshots,
+    checker,
+    ingredients,
+    provenanceRuns,
+    {
+      context: { environment },
+    },
+  );
   return { store, snapshots, repo };
 }
 

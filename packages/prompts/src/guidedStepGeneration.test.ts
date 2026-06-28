@@ -5,7 +5,14 @@ import { PROMPT_VERSIONS } from "./versions";
 const ctx = {
   recipeTitle: "Testgryte",
   ingredients: [
-    { position: 0, name: "Løk", displayQuantity: 1, displayUnit: "stk", category: "grønnsak", note: "hakket" },
+    {
+      position: 0,
+      name: "Løk",
+      displayQuantity: 1,
+      displayUnit: "stk",
+      category: "grønnsak",
+      note: "hakket",
+    },
     { position: 1, name: "Salt", displayQuantity: 1, displayUnit: "ts", category: "krydder" },
   ],
   freeformSteps: ["Hakk løken.", "Stek i 3 minutter."],
@@ -35,7 +42,19 @@ describe("guidedStepGenerationPrompt", () => {
 
   it("koder inn beholder-reglene R1–R11 (ADR 0052)", () => {
     expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.4.0");
-    for (const rule of ["R1:", "R2:", "R3:", "R4:", "R5:", "R6:", "R7:", "R8:", "R9:", "R10:", "R11:"]) {
+    for (const rule of [
+      "R1:",
+      "R2:",
+      "R3:",
+      "R4:",
+      "R5:",
+      "R6:",
+      "R7:",
+      "R8:",
+      "R9:",
+      "R10:",
+      "R11:",
+    ]) {
       expect(prompt).toContain(rule);
     }
     expect(prompt).toContain("blandes ALDRI i samme beholder");

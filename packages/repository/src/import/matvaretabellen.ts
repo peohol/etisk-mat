@@ -59,10 +59,7 @@ export interface PersistMatvaretabellenOptions {
 }
 
 export type PersistedEntityKind =
-  | "provenanceRun"
-  | "evidence"
-  | "ingredient"
-  | "attributeProvenance";
+  "provenanceRun" | "evidence" | "ingredient" | "attributeProvenance";
 
 /** Resultat for én skrivefase (generisk over entitetsnavn, gjenbrukes av andre seeder). */
 export interface SeedPhaseResult<K extends string = PersistedEntityKind> {
@@ -110,7 +107,9 @@ function collectSchemaErrors(
     const result = validate(schema, item);
     if (!result.ok) {
       const id = entityId(item);
-      errors.push(`${name}${id !== undefined ? ` "${id}"` : ""} validerer ikke: ${formatIssues(result.issues)}`);
+      errors.push(
+        `${name}${id !== undefined ? ` "${id}"` : ""} validerer ikke: ${formatIssues(result.issues)}`,
+      );
     }
   }
 }
@@ -208,7 +207,9 @@ export async function persistMatvaretabellenImport(
   if (provenanceRun !== undefined) {
     collectSchemaErrors(ProvenanceRun, [provenanceRun], "ProvenanceRun", errors);
     if (repositories.provenanceRuns === undefined) {
-      errors.push("provenanceRun er oppgitt, men mangler et provenanceRuns-repository å skrive den til.");
+      errors.push(
+        "provenanceRun er oppgitt, men mangler et provenanceRuns-repository å skrive den til.",
+      );
     }
   }
   const referencedRunIds = new Set<string>();
@@ -260,18 +261,27 @@ export async function persistMatvaretabellenImport(
   //    referansesjekker dem. `buildMatvaretabellenImportProvenanceRun` holder dem derfor tomme.
   const phases: PersistPhaseResult[] = [];
   if (provenanceRun !== undefined && repositories.provenanceRuns !== undefined) {
-    phases.push(await persistPhase("provenanceRun", [provenanceRun], repositories.provenanceRuns, wrote));
+    phases.push(
+      await persistPhase("provenanceRun", [provenanceRun], repositories.provenanceRuns, wrote),
+    );
   }
   phases.push(await persistPhase("evidence", data.evidence, repositories.evidence, wrote));
   phases.push(await persistPhase("ingredient", data.ingredients, repositories.ingredients, wrote));
   phases.push(
-    await persistPhase("attributeProvenance", data.attributeProvenance, repositories.attributeProvenance, wrote),
+    await persistPhase(
+      "attributeProvenance",
+      data.attributeProvenance,
+      repositories.attributeProvenance,
+      wrote,
+    ),
   );
 
   if (errors.length > 0) {
     caveats.push("Validering/referansesjekk feilet – ingenting ble skrevet.");
   } else if (dryRun) {
-    caveats.push("Dry-run: alt validert og kontrollert, men ingenting ble skrevet til repository-laget.");
+    caveats.push(
+      "Dry-run: alt validert og kontrollert, men ingenting ble skrevet til repository-laget.",
+    );
   }
   if (provenanceRun === undefined) {
     caveats.push("Ingen ProvenanceRun oppgitt – importen spores ikke som én kjøring.");

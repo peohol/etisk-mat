@@ -421,12 +421,18 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       forklaringsgenerering (eget LLM-steg), kildesøk-/monitor-agentene, `score`-workflowen (blokkert på
       skåringsmetodikk-beslutninger), ekte leverandør-adapter, Inngest-trigger.
 - [ ] Sett opp Inngest-trigger i `apps/worker` (kobler arrangementer til `standardizeRecipe` m.fl.).
-- [ ] Legg til `.env.example` når miljøvariabler trengs.
+- [x] Legg til `.env.example` når miljøvariabler trengs (finnes i repo-rota).
 - [ ] Deploy-oppsett (Vercel).
 
 ### Verktøy/CI
-- [ ] Vurder `eslint-config-next` for Next-spesifikke regler.
-- [ ] Vurder Prettier for formatering.
+- [x] ~~Vurder `eslint-config-next`~~ – dekket: `@next/eslint-plugin-next` (både `recommended` og
+      `core-web-vitals`) er koblet inn i flat config (`eslint.config.mjs`). Den gamle
+      `eslint-config-next`-pakken er ikke nødvendig med flat config.
+- [x] **Prettier for formatering:** `prettier@3` + `.prettierrc.json` (printWidth 100, matcher
+      eksisterende håndformatering) + `.prettierignore` (genererte/snapshot-JSON og markdown holdes
+      utenfor). `eslint-config-prettier` slår av kolliderende ESLint-regler. Skript `pnpm format`/
+      `pnpm format:check`. Hele kildebasen reformatert i én omgang (kun kode/konfig; docs/ADR/TODO og
+      datasnapshots urørt).
 - [ ] Vurder Turborepo/Nx hvis antall oppgaver/pakker vokser.
 - [ ] Vurder byggesteg for pakker hvis rene Node-konsumenter trenger kompilat.
 

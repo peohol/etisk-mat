@@ -9,7 +9,13 @@ const STAR_PATH =
 /** Én stjerne (ikon). Eksportert for interaktive stjernevelgere i appene. */
 export function RatingStarIcon({ size, fill }: { size: number; fill: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: "block" }}>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      style={{ display: "block" }}
+    >
       <path d={STAR_PATH} fill={fill} />
     </svg>
   );
@@ -38,7 +44,9 @@ export function RatingStars({
   return (
     <span
       style={{ display: "inline-flex", alignItems: "center", gap: 7 }}
-      aria-label={count > 0 ? `${fmtAverage(average)} av 5 stjerner, ${count} stemmer` : "Ingen stemmer ennå"}
+      aria-label={
+        count > 0 ? `${fmtAverage(average)} av 5 stjerner, ${count} stemmer` : "Ingen stemmer ennå"
+      }
     >
       {/* `position: relative` er kun containing block for fyll-overlayet under – ingen egen z-index,
           så stjernene deler kortets stacking-nivå og kan ikke male seg foran modaler/overlay. */}
@@ -95,7 +103,13 @@ export function RatingHistogram({ distribution }: { distribution: readonly numbe
           <div key={star} style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <span
               className="em-mono"
-              style={{ fontSize: 12, color: "var(--em-ink-2)", width: 28, flexShrink: 0, fontWeight: 600 }}
+              style={{
+                fontSize: 12,
+                color: "var(--em-ink-2)",
+                width: 28,
+                flexShrink: 0,
+                fontWeight: 600,
+              }}
             >
               {star}★
             </span>
@@ -120,7 +134,13 @@ export function RatingHistogram({ distribution }: { distribution: readonly numbe
             </div>
             <span
               className="em-mono"
-              style={{ fontSize: 11.5, color: "var(--em-ink-3)", width: 28, textAlign: "right", flexShrink: 0 }}
+              style={{
+                fontSize: 11.5,
+                color: "var(--em-ink-3)",
+                width: 28,
+                textAlign: "right",
+                flexShrink: 0,
+              }}
             >
               {value}
             </span>

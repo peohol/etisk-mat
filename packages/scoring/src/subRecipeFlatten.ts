@@ -73,7 +73,8 @@ function resolveLineGrams(
     return result.ok ? result.grams : undefined;
   }
   // Plassholderingrediensen finnes ikke i korpuset: rene gram-linjer kan likevel løses direkte.
-  if (line.canonicalUnit === "g" && line.canonicalQuantity !== undefined) return line.canonicalQuantity;
+  if (line.canonicalUnit === "g" && line.canonicalQuantity !== undefined)
+    return line.canonicalQuantity;
   return undefined;
 }
 
@@ -168,7 +169,10 @@ function flattenLines(
     // teller i den effektive oppskriftens dekningsnevner uten å bidra med masse (ADR 0120, steg 5).
     for (const unresolved of subMass.unresolvedMassLines) {
       ingredients.push(
-        RecipeIngredient.parse({ ingredientId: unresolved.ingredientId, unspecifiedQuantity: true }),
+        RecipeIngredient.parse({
+          ingredientId: unresolved.ingredientId,
+          unspecifiedQuantity: true,
+        }),
       );
       origins.push(lineIndex);
     }

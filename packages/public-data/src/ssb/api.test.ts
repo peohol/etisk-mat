@@ -17,7 +17,10 @@ const MINI_RESPONSE = {
     ContentsCode: {
       category: {
         index: { KpiIndMnd: 0, Tolvmanedersendring: 1 },
-        label: { KpiIndMnd: "Konsumprisindeks (2025=100)", Tolvmanedersendring: "12-måneders endring (prosent)" },
+        label: {
+          KpiIndMnd: "Konsumprisindeks (2025=100)",
+          Tolvmanedersendring: "12-måneders endring (prosent)",
+        },
       },
     },
     Tid: { category: { index: { "2026M05": 0 }, label: { "2026M05": "2026M05" } } },
@@ -31,7 +34,12 @@ describe("buildFoodGroupQuery", () => {
     const groupItem = query.query.find((q) => q.code === SSB_GROUP_DIMENSION);
     expect(groupItem?.selection.values).toEqual([...SSB_FOOD_GROUP_CODES]);
     const contents = query.query.find((q) => q.code === "ContentsCode");
-    expect(contents?.selection.values).toEqual(["KpiIndMnd", "Manedsendring", "Tolvmanedersendring", "KpiVektMnd"]);
+    expect(contents?.selection.values).toEqual([
+      "KpiIndMnd",
+      "Manedsendring",
+      "Tolvmanedersendring",
+      "KpiVektMnd",
+    ]);
     const tid = query.query.find((q) => q.code === "Tid");
     expect(tid?.selection).toEqual({ filter: "top", values: ["1"] });
     expect(query.response.format).toBe("json-stat2");
@@ -42,12 +50,21 @@ describe("fetchKpiFoodGroups", () => {
   it("POST-er spørringen med identifiserende User-Agent og parser svaret", async () => {
     const fetchImpl = vi
       .fn()
-      .mockResolvedValue(new Response(JSON.stringify(MINI_RESPONSE), { status: 200 })) as unknown as typeof fetch;
+      .mockResolvedValue(
+        new Response(JSON.stringify(MINI_RESPONSE), { status: 200 }),
+      ) as unknown as typeof fetch;
 
-    const { parsed, query } = await fetchKpiFoodGroups({ fetchImpl, endpoint: "https://data.ssb.no/api/v0/no/table/14700/" });
+    const { parsed, query } = await fetchKpiFoodGroups({
+      fetchImpl,
+      endpoint: "https://data.ssb.no/api/v0/no/table/14700/",
+    });
 
     expect(parsed.groups).toEqual([
-      { code: "01.1.2", label: "Kjøtt (IV)", byContent: { KpiIndMnd: 102.2, Tolvmanedersendring: 5 } },
+      {
+        code: "01.1.2",
+        label: "Kjøtt (IV)",
+        byContent: { KpiIndMnd: 102.2, Tolvmanedersendring: 5 },
+      },
     ]);
     expect(query.response.format).toBe("json-stat2");
 
@@ -63,7 +80,9 @@ describe("fetchKpiFoodGroups", () => {
   it("kaster en forklarende feil ved ikke-2xx-svar", async () => {
     const fetchImpl = vi
       .fn()
-      .mockResolvedValue(new Response("feil", { status: 503, statusText: "Service Unavailable" })) as unknown as typeof fetch;
+      .mockResolvedValue(
+        new Response("feil", { status: 503, statusText: "Service Unavailable" }),
+      ) as unknown as typeof fetch;
     await expect(fetchKpiFoodGroups({ fetchImpl })).rejects.toThrow(/503/);
   });
 });

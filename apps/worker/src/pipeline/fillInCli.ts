@@ -119,7 +119,12 @@ export interface FillInApplyOutcome {
   /** Oppdatert oppskrift (validert). */
   recipe: Recipe;
   /** Linjer som faktisk fikk masse. */
-  applied: { ingredientId: string; name: string; canonicalQuantity: number; canonicalUnit: string }[];
+  applied: {
+    ingredientId: string;
+    name: string;
+    canonicalQuantity: number;
+    canonicalUnit: string;
+  }[];
   /** Ikke-blokkerende hopp (ufylte/ugyldige rader), som lesbare meldinger. */
   skipped: string[];
 }
@@ -144,7 +149,9 @@ export function applyMassFillIn(recipe: Recipe, template: FillInTemplate): FillI
       continue;
     }
     if (entry.rationale == null) {
-      skipped.push(`${entry.name}: hoppet over – rationale er påkrevd når du fyller inn en mengde.`);
+      skipped.push(
+        `${entry.name}: hoppet over – rationale er påkrevd når du fyller inn en mengde.`,
+      );
       continue;
     }
     // Sett bare på `stk`-linjer som mangler kanonisk mengde (deterministiske g/ml-linjer har den alt
@@ -211,11 +218,15 @@ export function applyEnvironmentFillIn(
       continue;
     }
     if (entry.rationale == null) {
-      skipped.push(`${entry.name}: miljø hoppet over – rationale er påkrevd når du fyller inn en verdi.`);
+      skipped.push(
+        `${entry.name}: miljø hoppet over – rationale er påkrevd når du fyller inn en verdi.`,
+      );
       continue;
     }
     if (!POORE_NEMECEK_PRODUCT_NAMES.includes(product)) {
-      skipped.push(`${entry.name}: ukjent P&N-produkt «${product}» – velg fra pooreNemecekProductOptions.`);
+      skipped.push(
+        `${entry.name}: ukjent P&N-produkt «${product}» – velg fra pooreNemecekProductOptions.`,
+      );
       continue;
     }
     // Vokt mot dobbel-mapping: en allerede kuratert/auto-hentet ingrediens skal ikke få et duplikat.
@@ -254,7 +265,8 @@ async function listHeldBack(baseDir: string): Promise<FillInResult> {
     return { ok: true, message: "Ingen tilbakeholdte oppskrifter (blocked_on_ingredients)." };
   }
   const lines = parked.map(
-    (c) => `  - ${c.id}${c.recipeId ? ` (${c.recipeId})` : ""}: ${c.lastError ?? "(ingen arbeidsliste registrert)"}`,
+    (c) =>
+      `  - ${c.id}${c.recipeId ? ` (${c.recipeId})` : ""}: ${c.lastError ?? "(ingen arbeidsliste registrert)"}`,
   );
   return {
     ok: true,
@@ -289,7 +301,8 @@ export async function handleFillIn(
     "Recipe",
   );
   const stores =
-    options.stores ?? createFilePipelineStores(baseDir, { now: options.now, createId: options.createId });
+    options.stores ??
+    createFilePipelineStores(baseDir, { now: options.now, createId: options.createId });
   const templatePath = workPath(baseDir, candidateId, "fill-in.json");
 
   // MAL-SKRIVING: skriv en utfyllingsmal fra arbeidslista.
@@ -299,7 +312,9 @@ export async function handleFillIn(
     await writeFile(templatePath, `${JSON.stringify(template, null, 2)}\n`, "utf8");
     const massGaps = readiness.gaps.filter((g) => g.missing.includes("masse")).length;
     const envGaps = readiness.gaps.filter((g) => g.missing.includes("miljø")).length;
-    const nutritionGaps = readiness.gaps.filter((g) => g.missing.includes("ernæring")).map((g) => g.name);
+    const nutritionGaps = readiness.gaps
+      .filter((g) => g.missing.includes("ernæring"))
+      .map((g) => g.name);
     const nutritionNote =
       nutritionGaps.length > 0
         ? `\n  Ernæring kan IKKE fylles her (krever Matvaretabellen-mapping): ${nutritionGaps.join(", ")}.`
@@ -359,7 +374,8 @@ export async function handleFillIn(
     ...mass.applied.map((a) => `  - ${a.name}: masse ${a.canonicalQuantity} ${a.canonicalUnit}`),
     ...env.acquired.map((a) => `  - ${a.name}: miljø → P&N «${a.product}»`),
   ];
-  const skipNote = skipped.length > 0 ? `\n  Hoppet over:\n${skipped.map((s) => `    - ${s}`).join("\n")}` : "";
+  const skipNote =
+    skipped.length > 0 ? `\n  Hoppet over:\n${skipped.map((s) => `    - ${s}`).join("\n")}` : "";
   const envNote =
     env.acquired.length > 0
       ? "\n  Merk: miljømappingen ble skrevet til @etisk-mat/impact-fixturen (commit den sammen med kjøringen)."

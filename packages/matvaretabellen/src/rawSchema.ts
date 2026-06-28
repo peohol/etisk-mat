@@ -57,7 +57,9 @@ export type RawPortion = z.infer<typeof RawPortion>;
  */
 export const SnapshotRow = z.object({
   retrievedAt: IsoDateTime,
-  snapshotHash: z.string().regex(/^sha256:[0-9a-f]{64}$/, "snapshotHash må være 'sha256:<64 hex-tegn>'."),
+  snapshotHash: z
+    .string()
+    .regex(/^sha256:[0-9a-f]{64}$/, "snapshotHash må være 'sha256:<64 hex-tegn>'."),
   raw: RawFood,
   portions: z.array(RawPortion).optional(),
 });

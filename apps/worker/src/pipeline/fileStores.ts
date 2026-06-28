@@ -111,7 +111,11 @@ export async function ensurePipelineDirs(baseDir: string): Promise<void> {
 }
 
 export async function loadCandidate(baseDir: string, id: string): Promise<RecipeCandidate> {
-  return validateOrThrow(RecipeCandidate, await readJson(candidatePath(baseDir, id)), "RecipeCandidate");
+  return validateOrThrow(
+    RecipeCandidate,
+    await readJson(candidatePath(baseDir, id)),
+    "RecipeCandidate",
+  );
 }
 
 export async function listCandidates(baseDir: string): Promise<RecipeCandidate[]> {
@@ -146,7 +150,11 @@ export async function saveEvidenceReport(
 }
 
 /** Lagrer skåringssteget (ADR 0061): rettens skårer, nøklet på kandidat-id. */
-export async function saveScores(baseDir: string, candidateId: string, scores: Score[]): Promise<void> {
+export async function saveScores(
+  baseDir: string,
+  candidateId: string,
+  scores: Score[],
+): Promise<void> {
   for (const score of scores) validateOrThrow(Score, score, "Score");
   await writeJson(path.join(baseDir, "scores", `${candidateId}.json`), { candidateId, scores });
 }
@@ -166,8 +174,12 @@ export async function saveCanonicalizations(
   candidateId: string,
   lineMatches: CanonicalizationLineMatch[],
 ): Promise<void> {
-  for (const match of lineMatches) validateOrThrow(CanonicalizationLineMatch, match, "CanonicalizationLineMatch");
-  await writeJson(path.join(baseDir, "canonicalizations", `${candidateId}.json`), { candidateId, lineMatches });
+  for (const match of lineMatches)
+    validateOrThrow(CanonicalizationLineMatch, match, "CanonicalizationLineMatch");
+  await writeJson(path.join(baseDir, "canonicalizations", `${candidateId}.json`), {
+    candidateId,
+    lineMatches,
+  });
 }
 
 /**
@@ -182,7 +194,9 @@ export async function loadCanonicalizations(
   if (!existsSync(file)) return [];
   const raw = (await readJson(file)) as { lineMatches?: unknown };
   const list = Array.isArray(raw.lineMatches) ? raw.lineMatches : [];
-  return list.map((match) => validateOrThrow(CanonicalizationLineMatch, match, "CanonicalizationLineMatch"));
+  return list.map((match) =>
+    validateOrThrow(CanonicalizationLineMatch, match, "CanonicalizationLineMatch"),
+  );
 }
 
 /**
@@ -213,7 +227,10 @@ export async function saveReviewIssues(
 }
 
 /** Leser review-issues for en kandidat (tom liste hvis ingen artefakt). */
-export async function loadReviewIssues(baseDir: string, candidateId: string): Promise<ReviewIssue[]> {
+export async function loadReviewIssues(
+  baseDir: string,
+  candidateId: string,
+): Promise<ReviewIssue[]> {
   const file = path.join(baseDir, "issues", `${candidateId}.json`);
   if (!existsSync(file)) return [];
   const raw = (await readJson(file)) as { issues?: unknown };
@@ -230,7 +247,10 @@ function isSafePathSegment(value: string): boolean {
 }
 
 /** Leser admin-innlagte bevis (enter_data, ADR 0113) for én ingrediens (tom liste hvis ingen artefakt). */
-export async function loadAdminEvidence(baseDir: string, ingredientId: string): Promise<EvidenceItem[]> {
+export async function loadAdminEvidence(
+  baseDir: string,
+  ingredientId: string,
+): Promise<EvidenceItem[]> {
   if (!isSafePathSegment(ingredientId)) return [];
   const file = path.join(baseDir, "admin-evidence", `${ingredientId}.json`);
   if (!existsSync(file)) return [];
@@ -290,7 +310,10 @@ export async function saveExplanation(
   explanation: Explanation,
 ): Promise<void> {
   validateOrThrow(Explanation, explanation, "Explanation");
-  await writeJson(path.join(baseDir, "explanations", `${candidateId}.json`), { candidateId, explanation });
+  await writeJson(path.join(baseDir, "explanations", `${candidateId}.json`), {
+    candidateId,
+    explanation,
+  });
 }
 
 /** Finnes forklarings-artefakten for kandidaten? (Guard for review-steget.) */
@@ -365,7 +388,10 @@ export async function listIngredientDrafts(baseDir: string): Promise<Ingredient[
 }
 
 /** Sletter et ingrediens-utkast (apply-reviews: sammenslått/avvist). True hvis en fil ble fjernet. */
-export async function deleteIngredientDraft(baseDir: string, ingredientId: string): Promise<boolean> {
+export async function deleteIngredientDraft(
+  baseDir: string,
+  ingredientId: string,
+): Promise<boolean> {
   const file = path.join(baseDir, "ingredients", `${ingredientId}.json`);
   if (!existsSync(file)) return false;
   await rm(file);
@@ -502,7 +528,8 @@ export function createFilePipelineStores(
       // per_100g). Ustrukturerte kilder (miljø/velferd) belegges av KI-fagagenten senere når
       // kildeutdrag finnes – ADR 0057. Eksempeldata holdes utenfor (reelle skårer kun fra kilde).
       nutritionFor: async (ingredientId): Promise<EvidenceItem[]> => {
-        const source = options.nutritionEvidence ?? (matvaretabellenImport.evidence as EvidenceItem[]);
+        const source =
+          options.nutritionEvidence ?? (matvaretabellenImport.evidence as EvidenceItem[]);
         const base = source.filter(
           (item) =>
             item.subjectType === "ingredient" &&
@@ -594,7 +621,9 @@ export function createFilePipelineStores(
         const ingredientId =
           bundle.attributeProvenance[0]?.subjectId ?? bundle.evidence[0]?.subjectId;
         if (ingredientId === undefined) return; // ingenting å lagre
-        const evidence = bundle.evidence.map((item) => validateOrThrow(EvidenceItem, item, "EvidenceItem"));
+        const evidence = bundle.evidence.map((item) =>
+          validateOrThrow(EvidenceItem, item, "EvidenceItem"),
+        );
         const attributeProvenance = bundle.attributeProvenance.map((ap) =>
           validateOrThrow(AttributeProvenance, ap, "AttributeProvenance"),
         );
@@ -611,7 +640,9 @@ export function createFilePipelineStores(
           attributeProvenance?: unknown[];
         };
         return {
-          evidence: (raw.evidence ?? []).map((item) => validateOrThrow(EvidenceItem, item, "EvidenceItem")),
+          evidence: (raw.evidence ?? []).map((item) =>
+            validateOrThrow(EvidenceItem, item, "EvidenceItem"),
+          ),
           attributeProvenance: (raw.attributeProvenance ?? []).map((ap) =>
             validateOrThrow(AttributeProvenance, ap, "AttributeProvenance"),
           ),

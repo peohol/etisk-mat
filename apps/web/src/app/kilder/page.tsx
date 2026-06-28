@@ -70,13 +70,22 @@ const GROUPS: { dimension: string; title: string; blurb: string }[] = [
     title: "Faglig grunnlag for helsevurderingen",
     blurb: "Disse bruker vi til å bestemme hvordan vi vurderer hvor sunn maten er.",
   },
-  { dimension: "environment", title: "Miljø", blurb: "Her henter vi tall for hvordan maten påvirker miljøet." },
-  { dimension: "animal_welfare", title: "Dyrevelferd", blurb: "Disse bruker vi når vi vurderer hvordan dyra har hatt det." },
+  {
+    dimension: "environment",
+    title: "Miljø",
+    blurb: "Her henter vi tall for hvordan maten påvirker miljøet.",
+  },
+  {
+    dimension: "animal_welfare",
+    title: "Dyrevelferd",
+    blurb: "Disse bruker vi når vi vurderer hvordan dyra har hatt det.",
+  },
   { dimension: "price", title: "Pris", blurb: "Her henter vi tall for hva maten koster." },
   {
     dimension: "density",
     title: "Omregning mellom mål og vekt",
-    blurb: "Denne bruker vi til å regne om mellom mål (som desiliter og spiseskjeer) og vekt i gram.",
+    blurb:
+      "Denne bruker vi til å regne om mellom mål (som desiliter og spiseskjeer) og vekt i gram.",
   },
 ];
 
@@ -108,16 +117,18 @@ function HealthCalibrationCard() {
           <Icon name="sourced" size={18} />
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Slik er helsevurderingen kalibrert</h3>
+          <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>
+            Slik er helsevurderingen kalibrert
+          </h3>
           <p className="em-faint" style={{ fontSize: 12.5, margin: "2px 0 0" }}>
             Helseskår {HEALTH_CALIBRATION_FORMULA_VERSION}
           </p>
           <p className="em-srccard__desc">
-            Helsevurderingen er en nærings­profil­modell. Grensene den bruker (for fiber, protein, salt,
-            mettet fett, sukker og energi­tetthet) er ikke valgt på frihånd – hver er forankret i en
-            etablert, kildebelagt referanse. Salt­grensen og referansene for vitaminer/mineraler bygger
-            på Helsedirektoratets kostråd og referanseverdier (NNR 2023); de øvrige på EU-regelverk for
-            ernærings­påstander, britiske FSA-trafikklys og WCRF.
+            Helsevurderingen er en nærings­profil­modell. Grensene den bruker (for fiber, protein,
+            salt, mettet fett, sukker og energi­tetthet) er ikke valgt på frihånd – hver er
+            forankret i en etablert, kildebelagt referanse. Salt­grensen og referansene for
+            vitaminer/mineraler bygger på Helsedirektoratets kostråd og referanseverdier (NNR 2023);
+            de øvrige på EU-regelverk for ernærings­påstander, britiske FSA-trafikklys og WCRF.
           </p>
           <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 13.5, lineHeight: 1.5 }}>
             {HEALTH_CALIBRATION_ANCHORS.map((anchor) => (
@@ -133,8 +144,8 @@ function HealthCalibrationCard() {
             </li>
           </ul>
           <p className="em-faint" style={{ fontSize: 12, lineHeight: 1.5, marginTop: 8 }}>
-            Dette er en heuristisk nærings­profil, ikke en validert medisinsk helsevurdering. Grensene
-            kan finkalibreres videre.
+            Dette er en heuristisk nærings­profil, ikke en validert medisinsk helsevurdering.
+            Grensene kan finkalibreres videre.
           </p>
         </div>
       </div>
@@ -145,7 +156,9 @@ function HealthCalibrationCard() {
 export default function KilderPage() {
   // Kun kilder vi faktisk bruker: godkjente og ikke test-fixtures.
   const approved = assessedSources
-    .filter(({ record, assessment }) => record.approvalStatus === "approved" && !assessment.testOnly)
+    .filter(
+      ({ record, assessment }) => record.approvalStatus === "approved" && !assessment.testOnly,
+    )
     .map(({ record }) => record);
 
   // Plasser hver kilde i den første gruppen den hører til (etter rekkefølgen over).
@@ -161,9 +174,9 @@ export default function KilderPage() {
             Kilder
           </h1>
           <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>
-            Alt vi viser om en oppskrift bygger på kilder vi kan stå for. Her er hver enkelt kilde vi
-            bruker, hva slags kilde det er, og hva vi bruker den til. Vil du sjekke selv, kan du klikke
-            deg videre til kilden.
+            Alt vi viser om en oppskrift bygger på kilder vi kan stå for. Her er hver enkelt kilde
+            vi bruker, hva slags kilde det er, og hva vi bruker den til. Vil du sjekke selv, kan du
+            klikke deg videre til kilden.
           </p>
         </header>
 
@@ -173,7 +186,10 @@ export default function KilderPage() {
           );
           if (sources.length === 0) return null;
           return (
-            <section key={group.dimension} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <section
+              key={group.dimension}
+              style={{ display: "flex", flexDirection: "column", gap: 12 }}
+            >
               <div>
                 <h2 className="em-display" style={{ fontSize: 22 }}>
                   {group.title}

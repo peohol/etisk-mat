@@ -2,11 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SourceRecord, type RecipeCandidate, type RejectedCandidate } from "@etisk-mat/domain";
 import { createStubModelClient } from "@etisk-mat/agents";
 import type { ModelRequest } from "@etisk-mat/agents";
-import {
-  runImportPipeline,
-  type CorpusPort,
-  type ImportPipelineDeps,
-} from "./importPipeline";
+import { runImportPipeline, type CorpusPort, type ImportPipelineDeps } from "./importPipeline";
 
 const TS = "2026-06-12T10:00:00.000Z";
 const fixedNow = () => new Date(TS);
@@ -88,13 +84,15 @@ function stubClient(overrides: Partial<Record<string, (request: ModelRequest) =>
   });
 }
 
-function memoryDeps(options: {
-  client?: ImportPipelineDeps["client"];
-  archiveHasFingerprint?: boolean;
-  corpusHasFingerprint?: boolean;
-  comparable?: Awaited<ReturnType<CorpusPort["findComparableRecipes"]>>;
-  sourceRecords?: SourceRecord[];
-} = {}) {
+function memoryDeps(
+  options: {
+    client?: ImportPipelineDeps["client"];
+    archiveHasFingerprint?: boolean;
+    corpusHasFingerprint?: boolean;
+    comparable?: Awaited<ReturnType<CorpusPort["findComparableRecipes"]>>;
+    sourceRecords?: SourceRecord[];
+  } = {},
+) {
   const savedCandidates: RecipeCandidate[] = [];
   const savedRejected: RejectedCandidate[] = [];
   let idCounter = 0;

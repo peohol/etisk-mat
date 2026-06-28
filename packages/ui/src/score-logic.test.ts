@@ -31,8 +31,12 @@ function makeScore(value: number, confidence = 0.7): Score {
 
 describe("describeScoreFactor", () => {
   it("beskriver næringstetthet: lav verdi = lavt innhold, høy verdi = høyt innhold", () => {
-    expect(describe1("health", "Næringstetthet", 10)).toContain("et lavt innhold av næringsstoffer");
-    expect(describe1("health", "Næringstetthet", 90)).toContain("et høyt innhold av næringsstoffer");
+    expect(describe1("health", "Næringstetthet", 10)).toContain(
+      "et lavt innhold av næringsstoffer",
+    );
+    expect(describe1("health", "Næringstetthet", 90)).toContain(
+      "et høyt innhold av næringsstoffer",
+    );
   });
 
   it("snur «usunne stoffer»: lav verdi = høyt innhold, høy verdi = lavt innhold", () => {
@@ -41,8 +45,12 @@ describe("describeScoreFactor", () => {
   });
 
   it("dekker health@1.2.0-delskårnavnene (Gunstig næringstetthet / Uheldig næringsbelastning / Makroprofil)", () => {
-    expect(describe1("health", "Gunstig næringstetthet", 90)).toContain("et høyt innhold av næringsstoffer");
-    expect(describe1("health", "Uheldig næringsbelastning", 10)).toContain("et høyt innhold av stoffer");
+    expect(describe1("health", "Gunstig næringstetthet", 90)).toContain(
+      "et høyt innhold av næringsstoffer",
+    );
+    expect(describe1("health", "Uheldig næringsbelastning", 10)).toContain(
+      "et høyt innhold av stoffer",
+    );
     expect(describe1("health", "Makroprofil/forholdstall", 90)).toContain("Balansen i maten");
     expect(describe1("health", "Makroprofil/forholdstall", 90)).toContain("god");
   });
@@ -50,16 +58,24 @@ describe("describeScoreFactor", () => {
   it("dekker matgruppe-delskåren (health@1.3.0 «Kostråd-samsvar (matgruppe)»): anbefales vs. begrenses", () => {
     // Høy verdi (belgvekst/fisk/grønt) → anbefales; lav verdi (bearbeidet kjøtt) → begrenses; 50 → nøytral.
     expect(describe1("health", "Kostråd-samsvar (matgruppe)", 95)).toContain("anbefaler mer av");
-    expect(describe1("health", "Kostråd-samsvar (matgruppe)", 12)).toContain("anbefaler å begrense");
-    expect(describe1("health", "Kostråd-samsvar (matgruppe)", 50)).toContain("verken særlig fremhevet");
-    expect(describe1("health", "Kostråd-samsvar (matgruppe)", 95)).toContain("Helsedirektoratets kostråd");
+    expect(describe1("health", "Kostråd-samsvar (matgruppe)", 12)).toContain(
+      "anbefaler å begrense",
+    );
+    expect(describe1("health", "Kostråd-samsvar (matgruppe)", 50)).toContain(
+      "verken særlig fremhevet",
+    );
+    expect(describe1("health", "Kostråd-samsvar (matgruppe)", 95)).toContain(
+      "Helsedirektoratets kostråd",
+    );
   });
 
   it("miljø: høy verdi = liten belastning, og bruker forenklet navn", () => {
     expect(describe1("environment", "Pesticid- og økotoksisk belastning", 90)).toBe(
       "Sprøytemidler og giftstoffer: liten belastning.",
     );
-    expect(describe1("environment", "Klimagassutslipp", 10)).toBe("Klimagassutslipp: stor belastning.");
+    expect(describe1("environment", "Klimagassutslipp", 10)).toBe(
+      "Klimagassutslipp: stor belastning.",
+    );
   });
 
   it("dyrevelferd: beskriver hvordan dyra har hatt det", () => {

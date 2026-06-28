@@ -1,0 +1,19 @@
+# Avhengigheter og bygg-artefakter
+node_modules/
+**/node_modules/
+**/.next/
+**/dist/
+**/out/
+**/coverage/
+
+# Låsefil
+pnpm-lock.yaml
+
+# Genererte filer og deterministiske datasnapshots – aldri håndredigert, skal beholdes verbatim
+**/*.generated.json
+data/pipeline/
+packages/**/fixtures/
+**/__snapshots__/
+
+# Markdown (docs/ADR/TODO) formateres ikke – bevarer norsk prosa og tabeller som de er
+**/*.md

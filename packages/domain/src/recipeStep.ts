@@ -58,7 +58,9 @@ export function stepKindPhaseTitle(kind: StepKind): string | undefined {
  * allerede er passert i sekvensen.
  */
 export function stepKindPhaseRank(kind: StepKind): number | undefined {
-  const index = STEP_PHASES.findIndex((phase) => (phase.kinds as readonly StepKind[]).includes(kind));
+  const index = STEP_PHASES.findIndex((phase) =>
+    (phase.kinds as readonly StepKind[]).includes(kind),
+  );
   return index === -1 ? undefined : index;
 }
 
@@ -94,10 +96,9 @@ export const StepIngredientRef = z
     /** Tilberedningsnotat for denne ingrediensen i dette steget, f.eks. «finhakket». */
     note: z.string().min(1).optional(),
   })
-  .refine(
-    (ref) => (ref.displayQuantity === undefined) === (ref.displayUnit === undefined),
-    { message: "displayQuantity og displayUnit må oppgis sammen (eller ingen av dem)." },
-  );
+  .refine((ref) => (ref.displayQuantity === undefined) === (ref.displayUnit === undefined), {
+    message: "displayQuantity og displayUnit må oppgis sammen (eller ingen av dem).",
+  });
 export type StepIngredientRef = z.infer<typeof StepIngredientRef>;
 
 /**

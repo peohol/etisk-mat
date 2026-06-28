@@ -138,7 +138,10 @@ export default async function AdminIngredientRegistryPage({
               <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
                 {used.map(({ ingredient }) => (
                   <li key={ingredient.id} className="p-3">
-                    <IngredientMeta ingredient={ingredient} usedIn={usage.get(ingredient.id) ?? 0} />
+                    <IngredientMeta
+                      ingredient={ingredient}
+                      usedIn={usage.get(ingredient.id) ?? 0}
+                    />
                   </li>
                 ))}
               </ul>

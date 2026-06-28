@@ -144,8 +144,12 @@ export function displayUnitOptions(
   canonical: CanonicalQuantity,
   facts: IngredientUnitFacts = {},
 ): DisplayUnitOption[] {
-  const density = facts.densityGramPerMl !== undefined && facts.densityGramPerMl > 0 ? facts.densityGramPerMl : undefined;
-  const gramPerPiece = facts.gramPerPiece !== undefined && facts.gramPerPiece > 0 ? facts.gramPerPiece : undefined;
+  const density =
+    facts.densityGramPerMl !== undefined && facts.densityGramPerMl > 0
+      ? facts.densityGramPerMl
+      : undefined;
+  const gramPerPiece =
+    facts.gramPerPiece !== undefined && facts.gramPerPiece > 0 ? facts.gramPerPiece : undefined;
   const options: DisplayUnitOption[] = [];
 
   if (canonical.unit === "g") {
@@ -167,7 +171,13 @@ export function displayUnitOptions(
     // Hel-vare-vekten (`gramPerPiece`) brukes ALDRI for en delenhet (egne, distinkte alternativer).
     for (const [name, weight] of Object.entries(facts.gramPerCountedUnit ?? {})) {
       if (weight > 0) {
-        options.push({ unit: "stk", countedUnit: name, quantity: grams / weight, primary: false, derived: true });
+        options.push({
+          unit: "stk",
+          countedUnit: name,
+          quantity: grams / weight,
+          primary: false,
+          derived: true,
+        });
       }
     }
     return options;

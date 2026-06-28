@@ -66,7 +66,10 @@ function remapEvidence(evidence: EvidenceItem, mapId: IdMapper): EvidenceItem {
   });
 }
 
-function remapAttributeProvenance(attribute: AttributeProvenance, mapId: IdMapper): AttributeProvenance {
+function remapAttributeProvenance(
+  attribute: AttributeProvenance,
+  mapId: IdMapper,
+): AttributeProvenance {
   return AttributeProvenance.parse({
     ...attribute,
     id: mapId(attribute.id),
@@ -157,8 +160,18 @@ export async function persistPipelineMassFacts(
 
   // Rekkefølge: SourceRecord → SourceSnapshot → EvidenceItem → AttributeProvenance.
   const phases: SeedPhaseResult<string>[] = [
-    await persistPhase("sourceRecord" as const, sourceRecords, repositories.sourceRecords, writeEnabled),
-    await persistPhase("sourceSnapshot" as const, sourceSnapshots, repositories.sourceSnapshots, writeEnabled),
+    await persistPhase(
+      "sourceRecord" as const,
+      sourceRecords,
+      repositories.sourceRecords,
+      writeEnabled,
+    ),
+    await persistPhase(
+      "sourceSnapshot" as const,
+      sourceSnapshots,
+      repositories.sourceSnapshots,
+      writeEnabled,
+    ),
     await persistPhase("evidence" as const, evidence, repositories.evidence, writeEnabled),
     await persistPhase(
       "attributeProvenance" as const,

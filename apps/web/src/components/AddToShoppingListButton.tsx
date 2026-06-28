@@ -44,7 +44,9 @@ export function AddToShoppingListButton({
   }
 
   return (
-    <span style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+    <span
+      style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}
+    >
       <button
         type="button"
         className="em-btn em-btn--ghost em-btn--sm"

@@ -33,12 +33,16 @@ describe("RecipeReviewDecision", () => {
 
 describe("pendingReviewCandidateIds", () => {
   it("returnerer kandidater uten beslutning", () => {
-    const decisions = [RecipeReviewDecision.parse({ ...base, candidateId: "c1", decision: "approved" })];
+    const decisions = [
+      RecipeReviewDecision.parse({ ...base, candidateId: "c1", decision: "approved" }),
+    ];
     expect(pendingReviewCandidateIds(["c1", "c2", "c3"], decisions)).toEqual(["c2", "c3"]);
   });
 
   it("tom kø når alt er avgjort", () => {
-    const decisions = [RecipeReviewDecision.parse({ ...base, candidateId: "c1", decision: "rejected" })];
+    const decisions = [
+      RecipeReviewDecision.parse({ ...base, candidateId: "c1", decision: "rejected" }),
+    ];
     expect(pendingReviewCandidateIds(["c1"], decisions)).toEqual([]);
   });
 });

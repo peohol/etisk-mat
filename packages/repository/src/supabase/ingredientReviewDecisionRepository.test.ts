@@ -52,8 +52,20 @@ describe("SupabaseIngredientReviewDecisionRepository", () => {
 
   it("upsert erstatter forrige beslutning for samme ingrediens (én per ingrediens)", async () => {
     const { repo: r, store } = repo();
-    await r.upsert({ id: UUID_A, ingredientId: "ing-vann", decision: "approved_new", createdAt: TS, updatedAt: TS });
-    await r.upsert({ id: UUID_B, ingredientId: "ing-vann", decision: "rejected", createdAt: TS, updatedAt: TS });
+    await r.upsert({
+      id: UUID_A,
+      ingredientId: "ing-vann",
+      decision: "approved_new",
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    await r.upsert({
+      id: UUID_B,
+      ingredientId: "ing-vann",
+      decision: "rejected",
+      createdAt: TS,
+      updatedAt: TS,
+    });
     expect(store.rows.size).toBe(1);
     expect((await r.findByIngredient("ing-vann"))?.decision).toBe("rejected");
   });
@@ -61,14 +73,26 @@ describe("SupabaseIngredientReviewDecisionRepository", () => {
   it("avviser ugyldig avgjørelse (matched_existing uten matchedIngredientId)", async () => {
     const { repo: r } = repo();
     await expect(
-      r.upsert({ id: UUID_A, ingredientId: "ing-vann", decision: "matched_existing", createdAt: TS, updatedAt: TS }),
+      r.upsert({
+        id: UUID_A,
+        ingredientId: "ing-vann",
+        decision: "matched_existing",
+        createdAt: TS,
+        updatedAt: TS,
+      }),
     ).rejects.toBeInstanceOf(RepositoryValidationError);
   });
 
   it("krever UUID på beslutningens id i produksjon", async () => {
     const { repo: r } = repo();
     await expect(
-      r.upsert({ id: "rev-1", ingredientId: "ing-vann", decision: "approved_new", createdAt: TS, updatedAt: TS }),
+      r.upsert({
+        id: "rev-1",
+        ingredientId: "ing-vann",
+        decision: "approved_new",
+        createdAt: TS,
+        updatedAt: TS,
+      }),
     ).rejects.toBeInstanceOf(RepositoryError);
   });
 
@@ -79,7 +103,13 @@ describe("SupabaseIngredientReviewDecisionRepository", () => {
 
   it("list + deleteByIngredient", async () => {
     const { repo: r } = repo();
-    await r.upsert({ id: UUID_A, ingredientId: "ing-lok", decision: "approved_new", createdAt: TS, updatedAt: TS });
+    await r.upsert({
+      id: UUID_A,
+      ingredientId: "ing-lok",
+      decision: "approved_new",
+      createdAt: TS,
+      updatedAt: TS,
+    });
     expect(await r.list()).toHaveLength(1);
     expect(await r.deleteByIngredient("ing-lok")).toBe(true);
     expect(await r.list()).toHaveLength(0);

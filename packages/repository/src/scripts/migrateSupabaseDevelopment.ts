@@ -31,7 +31,11 @@ async function main(): Promise<void> {
   }
 
   // Blokkert, eller migrering forsøkt men feilet → exit-kode 1 (synlig i CI/manuell kjøring).
-  if (result.mode === "blocked" || result.errors.length > 0 || (result.mode === "write" && !result.wrote)) {
+  if (
+    result.mode === "blocked" ||
+    result.errors.length > 0 ||
+    (result.mode === "write" && !result.wrote)
+  ) {
     process.exitCode = 1;
   }
 }

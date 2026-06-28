@@ -27,7 +27,15 @@ export {
   scoreState,
   scoreFor,
 } from "./score-logic";
-export type { ScoreState, ScoreBand, ScoreKind, BandColor, BarFillStyle, ConfInfo, DimensionExplainer } from "./score-logic";
+export type {
+  ScoreState,
+  ScoreBand,
+  ScoreKind,
+  BandColor,
+  BarFillStyle,
+  ConfInfo,
+  DimensionExplainer,
+} from "./score-logic";
 export {
   Chip,
   ConfidenceMeter,

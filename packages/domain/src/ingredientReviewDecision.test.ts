@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  IngredientReviewDecision,
-  pendingReviewIngredientIds,
-} from "./ingredientReviewDecision";
+import { IngredientReviewDecision, pendingReviewIngredientIds } from "./ingredientReviewDecision";
 
 const TS = "2026-06-13T00:00:00.000Z";
 const base = { id: "rev-1", ingredientId: "ing-vann", createdAt: TS, updatedAt: TS };
@@ -12,9 +9,9 @@ describe("IngredientReviewDecision", () => {
     expect(IngredientReviewDecision.parse({ ...base, decision: "approved_new" }).decision).toBe(
       "approved_new",
     );
-    expect(
-      IngredientReviewDecision.parse({ ...base, decision: "rejected" }).decision,
-    ).toBe("rejected");
+    expect(IngredientReviewDecision.parse({ ...base, decision: "rejected" }).decision).toBe(
+      "rejected",
+    );
   });
 
   it("krever matchedIngredientId ved matched_existing", () => {
@@ -44,12 +41,15 @@ describe("IngredientReviewDecision", () => {
 describe("pendingReviewIngredientIds", () => {
   it("returnerer kandidater uten beslutning", () => {
     const decisions = [
-      IngredientReviewDecision.parse({ ...base, ingredientId: "ing-lok", decision: "approved_new" }),
+      IngredientReviewDecision.parse({
+        ...base,
+        ingredientId: "ing-lok",
+        decision: "approved_new",
+      }),
     ];
-    expect(pendingReviewIngredientIds(["ing-lok", "ing-vann", "ing-revet-ost"], decisions)).toEqual([
-      "ing-vann",
-      "ing-revet-ost",
-    ]);
+    expect(pendingReviewIngredientIds(["ing-lok", "ing-vann", "ing-revet-ost"], decisions)).toEqual(
+      ["ing-vann", "ing-revet-ost"],
+    );
   });
 
   it("tom kø når alt er avgjort", () => {

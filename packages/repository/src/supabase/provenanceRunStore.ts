@@ -67,7 +67,9 @@ export function createSupabaseProvenanceRunStore(client: SupabaseClient): Proven
       .select("source_snapshot_id")
       .eq("provenance_run_id", id);
     if (srcError) {
-      throw new RepositoryError(`Supabase select (provenance_run_sources) feilet: ${srcError.message}`);
+      throw new RepositoryError(
+        `Supabase select (provenance_run_sources) feilet: ${srcError.message}`,
+      );
     }
     const sourceIds = ((srcData as { source_snapshot_id: string }[] | null) ?? []).map(
       (r) => r.source_snapshot_id,
@@ -78,9 +80,13 @@ export function createSupabaseProvenanceRunStore(client: SupabaseClient): Proven
       .select("evidence_id")
       .eq("provenance_run_id", id);
     if (evError) {
-      throw new RepositoryError(`Supabase select (provenance_run_evidence) feilet: ${evError.message}`);
+      throw new RepositoryError(
+        `Supabase select (provenance_run_evidence) feilet: ${evError.message}`,
+      );
     }
-    const evidenceIds = ((evData as { evidence_id: string }[] | null) ?? []).map((r) => r.evidence_id);
+    const evidenceIds = ((evData as { evidence_id: string }[] | null) ?? []).map(
+      (r) => r.evidence_id,
+    );
 
     const { data: stepData, error: stepError } = await client
       .from("agent_steps")
@@ -158,7 +164,11 @@ export function createSupabaseProvenanceRunStore(client: SupabaseClient): Proven
     },
 
     async selectById(id: string): Promise<ProvenanceRunWrite | null> {
-      const { data, error } = await client.from("provenance_runs").select("*").eq("id", id).maybeSingle();
+      const { data, error } = await client
+        .from("provenance_runs")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
       if (error) {
         throw new RepositoryError(`Supabase select feilet: ${error.message}`);
       }
@@ -181,7 +191,11 @@ export function createSupabaseProvenanceRunStore(client: SupabaseClient): Proven
 
     async deleteById(id: string): Promise<boolean> {
       // Barn-tabeller slettes via ON DELETE CASCADE.
-      const { data, error } = await client.from("provenance_runs").delete().eq("id", id).select("id");
+      const { data, error } = await client
+        .from("provenance_runs")
+        .delete()
+        .eq("id", id)
+        .select("id");
       if (error) {
         throw new RepositoryError(`Supabase delete feilet: ${error.message}`);
       }

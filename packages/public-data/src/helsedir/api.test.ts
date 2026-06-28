@@ -28,7 +28,9 @@ describe("fetchInnhold (nøkkel-gated)", () => {
   it("setter Ocp-Apim-Subscription-Key + User-Agent og bygger riktig URL når nøkkelen finnes", async () => {
     const fetchImpl = vi
       .fn()
-      .mockResolvedValue(new Response(JSON.stringify({ id: "x", tittel: "Kostråd" }), { status: 200 })) as unknown as typeof fetch;
+      .mockResolvedValue(
+        new Response(JSON.stringify({ id: "x", tittel: "Kostråd" }), { status: 200 }),
+      ) as unknown as typeof fetch;
 
     const data = await fetchInnhold({
       path: "/innhold/kostrad",
@@ -49,7 +51,9 @@ describe("fetchInnhold (nøkkel-gated)", () => {
   it("kaster en forklarende feil med 401-hint ved ugyldig nøkkel", async () => {
     const fetchImpl = vi
       .fn()
-      .mockResolvedValue(new Response("denied", { status: 401, statusText: "Unauthorized" })) as unknown as typeof fetch;
+      .mockResolvedValue(
+        new Response("denied", { status: 401, statusText: "Unauthorized" }),
+      ) as unknown as typeof fetch;
     await expect(
       fetchInnhold({ path: "innhold/noe", subscriptionKey: "feil", fetchImpl }),
     ).rejects.toThrow(/401.*abonnementsnøkkel/s);

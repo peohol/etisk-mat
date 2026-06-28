@@ -31,7 +31,9 @@ export function createSupabaseIngredientStore(client: SupabaseClient): Ingredien
         if (error.code === UNIQUE_VIOLATION) {
           throw new DuplicateEntityError("Ingredient", row.id);
         }
-        throw new RepositoryError(`Supabase insert_ingredient_with_evidence feilet: ${error.message}`);
+        throw new RepositoryError(
+          `Supabase insert_ingredient_with_evidence feilet: ${error.message}`,
+        );
       }
     },
 
@@ -41,7 +43,9 @@ export function createSupabaseIngredientStore(client: SupabaseClient): Ingredien
         evidence_ids: evidenceIds,
       });
       if (error) {
-        throw new RepositoryError(`Supabase upsert_ingredient_with_evidence feilet: ${error.message}`);
+        throw new RepositoryError(
+          `Supabase upsert_ingredient_with_evidence feilet: ${error.message}`,
+        );
       }
     },
 
@@ -59,9 +63,13 @@ export function createSupabaseIngredientStore(client: SupabaseClient): Ingredien
         .select("evidence_id")
         .eq("ingredient_id", id);
       if (linkError) {
-        throw new RepositoryError(`Supabase select (ingredient_evidence) feilet: ${linkError.message}`);
+        throw new RepositoryError(
+          `Supabase select (ingredient_evidence) feilet: ${linkError.message}`,
+        );
       }
-      const evidenceIds = ((links as { evidence_id: string }[] | null) ?? []).map((l) => l.evidence_id);
+      const evidenceIds = ((links as { evidence_id: string }[] | null) ?? []).map(
+        (l) => l.evidence_id,
+      );
       return { row, evidenceIds };
     },
 
@@ -75,7 +83,9 @@ export function createSupabaseIngredientStore(client: SupabaseClient): Ingredien
         .from(INGREDIENT_EVIDENCE)
         .select("ingredient_id, evidence_id");
       if (linkError) {
-        throw new RepositoryError(`Supabase select (ingredient_evidence) feilet: ${linkError.message}`);
+        throw new RepositoryError(
+          `Supabase select (ingredient_evidence) feilet: ${linkError.message}`,
+        );
       }
       const byIngredient = new Map<string, string[]>();
       for (const link of (links as EvidenceLinkRow[] | null) ?? []) {

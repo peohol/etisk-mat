@@ -35,7 +35,8 @@ export const MATVARETABELLEN_SOURCE_RECORD_ID = "src-matvaretabellen";
 export const MATVARETABELLEN_TITLE = "Matvaretabellen";
 export const MATVARETABELLEN_PUBLISHER = "Mattilsynet, Helsedirektoratet og Universitetet i Oslo";
 export const MATVARETABELLEN_FOODS_ENDPOINT = "https://www.matvaretabellen.no/api/nb/foods.json";
-export const MATVARETABELLEN_SOURCES_ENDPOINT = "https://www.matvaretabellen.no/api/nb/sources.json";
+export const MATVARETABELLEN_SOURCES_ENDPOINT =
+  "https://www.matvaretabellen.no/api/nb/sources.json";
 export const MATVARETABELLEN_LICENSE =
   "Bruk tillatt med kildeangivelse (matvaretabellen.no/api); mellomlagring tillatt.";
 /** Høy, men ikke absolutt: offisiell kilde, men mapping og utgave bør reviewes før publisering. */
@@ -172,7 +173,8 @@ export const INGREDIENT_SELECTION: readonly IngredientSelection[] = [
     slug: "salt",
     canonicalName: "Salt",
     category: "krydder_urter",
-    rationale: "Bordsalt; valgt framfor jodert variant. Grupperes med krydder og urter (smakstilsetning).",
+    rationale:
+      "Bordsalt; valgt framfor jodert variant. Grupperes med krydder og urter (smakstilsetning).",
   },
   {
     foodId: "12.111",
@@ -286,7 +288,10 @@ export const ACQUIRED_SELECTION: readonly IngredientSelection[] = z
   .array(IngredientSelectionSchema)
   .parse(acquiredSelectionJson);
 
-const ALL_SELECTIONS: readonly IngredientSelection[] = [...INGREDIENT_SELECTION, ...ACQUIRED_SELECTION];
+const ALL_SELECTIONS: readonly IngredientSelection[] = [
+  ...INGREDIENT_SELECTION,
+  ...ACQUIRED_SELECTION,
+];
 
 /**
  * Data-integritetsinvariant (Codex P2, ADR 0073): `ingredientId` og `slug` må være unike på tvers av
@@ -299,7 +304,9 @@ function assertUniqueSelections(selections: readonly IngredientSelection[]): voi
   const seenSlugs = new Set<string>();
   for (const selection of selections) {
     if (seenIngredientIds.has(selection.ingredientId)) {
-      throw new Error(`Duplikat ingredient-id «${selection.ingredientId}» i ingrediensutvalget (ADR 0073).`);
+      throw new Error(
+        `Duplikat ingredient-id «${selection.ingredientId}» i ingrediensutvalget (ADR 0073).`,
+      );
     }
     if (seenSlugs.has(selection.slug)) {
       throw new Error(`Duplikat slug «${selection.slug}» i ingrediensutvalget (ADR 0073).`);
@@ -334,7 +341,11 @@ function resolveRawValue(
   if (constituent === undefined) {
     throw new Error(`Snapshot for matvare ${raw.foodId} mangler konstituent "${nutrientId}".`);
   }
-  return { quantity: constituent.quantity, unit: constituent.unit, mvtSourceId: constituent.sourceId };
+  return {
+    quantity: constituent.quantity,
+    unit: constituent.unit,
+    mvtSourceId: constituent.sourceId,
+  };
 }
 
 /** Felles `SourceMetadata` for alle bevis fra samme matvare-snapshot (samme rad/hash). */
@@ -405,7 +416,11 @@ export function countedUnitKey(label: string): string {
 }
 
 /** Felt-deskriptor for et masse-faktatall: id-bit, visningsetikett og provenans-attributt. */
-export function massFactDescriptor(fact: DerivedMassFact): { key: string; label: string; attribute: string } {
+export function massFactDescriptor(fact: DerivedMassFact): {
+  key: string;
+  label: string;
+  attribute: string;
+} {
   if (fact.field === "densityGramPerMl") {
     return { key: "density", label: "Tetthet", attribute: "densityGramPerMl" };
   }
@@ -413,7 +428,11 @@ export function massFactDescriptor(fact: DerivedMassFact): { key: string; label:
     return { key: "grampiece", label: "Standardvekt per stykk", attribute: "gramPerPiece" };
   }
   const cu = fact.countedUnit ?? "delenhet";
-  return { key: `countedunit-${countedUnitKey(cu)}`, label: `Standardvekt per ${cu}`, attribute: `gramPerCountedUnit.${cu}` };
+  return {
+    key: `countedunit-${countedUnitKey(cu)}`,
+    label: `Standardvekt per ${cu}`,
+    attribute: `gramPerCountedUnit.${cu}`,
+  };
 }
 
 /**
@@ -445,7 +464,8 @@ export function resolvePortionMassFacts(portions: SnapshotRow["portions"]): Deri
   // ikke skje/glass/porsjon/fedd/skive/båt. Matvaretabellen lister ofte flere størrelser – velg én
   // representativ standardvekt (se representativePieceWeight) i stedet for å kreve nøyaktig én rad.
   const wholePieces = portions.filter(
-    (p) => p.portionUnit === "stk" && /^stk\b/i.test(p.portionName) && p.unit === "g" && p.quantity > 0,
+    (p) =>
+      p.portionUnit === "stk" && /^stk\b/i.test(p.portionName) && p.unit === "g" && p.quantity > 0,
   );
   const gramPerPiece = representativePieceWeight(wholePieces);
   if (gramPerPiece !== undefined) {

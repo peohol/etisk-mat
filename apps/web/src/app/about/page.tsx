@@ -56,11 +56,15 @@ export default function AboutPage() {
         </section>
 
         <CaveatBox warn title="Status. ">
-          Dette er en tidlig versjon. Skårene som vises er eksempeldata og representerer ingen reelle
-          vurderinger.
+          Dette er en tidlig versjon. Skårene som vises er eksempeldata og representerer ingen
+          reelle vurderinger.
         </CaveatBox>
 
-        <Link href="/metode" className="em-btn em-btn--ghost em-btn--sm" style={{ alignSelf: "flex-start" }}>
+        <Link
+          href="/metode"
+          className="em-btn em-btn--ghost em-btn--sm"
+          style={{ alignSelf: "flex-start" }}
+        >
           <Icon name="method" size={15} /> Les om metoden
         </Link>
       </div>

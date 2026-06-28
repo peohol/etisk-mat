@@ -38,9 +38,7 @@ describe("candidateFingerprint", () => {
   });
 
   it("normaliserer titler (tegnsetting, store bokstaver, æøå beholdes)", () => {
-    expect(normalizeTitleKey("  Linsegryte – med gulrot!  ")).toBe(
-      "tittel:linsegryte med gulrot",
-    );
+    expect(normalizeTitleKey("  Linsegryte – med gulrot!  ")).toBe("tittel:linsegryte med gulrot");
     expect(normalizeTitleKey("BLÅBÆRPAI")).toBe("tittel:blåbærpai");
   });
 });

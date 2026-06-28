@@ -62,7 +62,10 @@ export function planReviewApplication(input: PlanReviewApplicationInput): Review
   for (const decision of input.decisions) {
     const id = decision.ingredientId;
     if (!draftSet.has(id)) {
-      skipped.push({ ingredientId: id, reason: "ikke et aktivt utkast (allerede anvendt eller fjernet)" });
+      skipped.push({
+        ingredientId: id,
+        reason: "ikke et aktivt utkast (allerede anvendt eller fjernet)",
+      });
       continue;
     }
     if (decision.decision === "approved_new") {
@@ -74,7 +77,9 @@ export function planReviewApplication(input: PlanReviewApplicationInput): Review
       const target = decision.matchedIngredientId;
       if (!target || !input.canonicalIds.has(target)) {
         skipped.push({ ingredientId: id, reason: `ukjent match-mål «${target ?? "(mangler)"}»` });
-        warnings.push(`Sammenslåing av ${id} hoppet over: match-målet «${target ?? "(mangler)"}» finnes ikke i korpuset.`);
+        warnings.push(
+          `Sammenslåing av ${id} hoppet over: match-målet «${target ?? "(mangler)"}» finnes ikke i korpuset.`,
+        );
         continue;
       }
       mergeById.set(id, target);

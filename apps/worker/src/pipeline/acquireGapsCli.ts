@@ -167,7 +167,8 @@ export async function handleAcquireGaps(
   // Biodiversitet er KURATERT i BIO_ROWS (ikke bare den auto-hentede fixturen), så vakta må
   // inkludere de kuraterte id-ene – ellers skriver vi et duplikat som bryter ALL_BIO_ROWS-
   // invarianten ved neste innlasting (Codex/code-review: kritisk).
-  const bioMapped = opts.alreadyMappedBio ?? new Set(deduceBiodiversityEvidenceByIngredientId.keys());
+  const bioMapped =
+    opts.alreadyMappedBio ?? new Set(deduceBiodiversityEvidenceByIngredientId.keys());
   const welfareMapped =
     opts.alreadyMappedWelfare ?? new Set(pipelineWelfareEvidenceByIngredientId.keys());
   const nonNorwegianDairy = opts.nonNorwegianDairy ?? NON_NORWEGIAN_DAIRY_IDS;
@@ -180,7 +181,8 @@ export async function handleAcquireGaps(
   const hasToken = kassalappToken !== undefined && kassalappToken.length > 0;
   const priceEnabled = opts.priceEnabled ?? hasToken;
   // Allerede prisede ingredienser (det committede snapshotet) hoppes over – ingen duplikat-henting.
-  const alreadyPriced = opts.alreadyPricedIds ?? new Set(kassalappPriceEvidenceByIngredientId.keys());
+  const alreadyPriced =
+    opts.alreadyPricedIds ?? new Set(kassalappPriceEvidenceByIngredientId.keys());
 
   const rows: GapRow[] = [];
   /** Kort, ikke-blokkerende notat per ingrediens når pris ble hoppet over (best-effort). */
@@ -207,7 +209,9 @@ export async function handleAcquireGaps(
     // men produktet (f.eks. «Root Vegetables») peker på «grønnsak». Brukes KUN som reserve når
     // matvaregruppe-utledningen gir «annet» (ADR 0076). Forhåndsberegnet fra navnet.
     const suggestedProduct = suggestPooreNemecekProduct(parsedName);
-    const categoryFallback = suggestedProduct ? pooreNemecekProductCategory(suggestedProduct) : undefined;
+    const categoryFallback = suggestedProduct
+      ? pooreNemecekProductCategory(suggestedProduct)
+      : undefined;
 
     const nutrition = await runNutritionAcquire({
       foods,
@@ -217,7 +221,11 @@ export async function handleAcquireGaps(
       ...(opts.nutritionFixturesDir ? { fixturesDir: opts.nutritionFixturesDir } : {}),
     });
 
-    if (nutrition.status === "ambiguous" || nutrition.status === "no_match" || nutrition.status === "collision") {
+    if (
+      nutrition.status === "ambiguous" ||
+      nutrition.status === "no_match" ||
+      nutrition.status === "collision"
+    ) {
       rows.push({
         recipeIngredientId: ref.recipeIngredientId,
         parsedName,
@@ -291,7 +299,9 @@ export async function handleAcquireGaps(
         priceResult = await runPriceAcquire({
           ingredientId,
           name: parsedName,
-          ...(massCtx.densityGramPerMl !== undefined ? { densityGramPerMl: massCtx.densityGramPerMl } : {}),
+          ...(massCtx.densityGramPerMl !== undefined
+            ? { densityGramPerMl: massCtx.densityGramPerMl }
+            : {}),
           ...(massCtx.gramPerPiece !== undefined ? { gramPerPiece: massCtx.gramPerPiece } : {}),
           ...(kassalappToken ? { apiToken: kassalappToken } : {}),
           ...(opts.kassalappFetch ? { fetchImpl: opts.kassalappFetch } : {}),
@@ -327,7 +337,8 @@ export async function handleAcquireGaps(
           : acquiredSomething
             ? "topped_up"
             : "already_complete";
-    const reviewSuffix = needsReview.length > 0 ? ` — til manuell vurdering: ${needsReview.join(", ")}` : "";
+    const reviewSuffix =
+      needsReview.length > 0 ? ` — til manuell vurdering: ${needsReview.join(", ")}` : "";
     const base =
       nutrition.status === "acquired"
         ? `«${parsedName}» → ${ingredientId}${category ? ` [${category}]` : ""}${dimensions.length ? ` (${dimensions.join(", ")})` : ""}`

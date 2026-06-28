@@ -19,7 +19,13 @@ describe("Poore & Nemecek-snapshot (uttrukket fra datasett S2)", () => {
   it("har de uttrukne produktkategoriene med fem per-kg-metrikker", () => {
     expect(pooreNemecekProducts.length).toBeGreaterThanOrEqual(40);
     for (const p of pooreNemecekProducts) {
-      for (const key of ["kgCo2ePerKg", "m2LandPerKg", "gSo2ePerKg", "gPo4ePerKg", "lWaterScarcityPerKg"] as const) {
+      for (const key of [
+        "kgCo2ePerKg",
+        "m2LandPerKg",
+        "gSo2ePerKg",
+        "gPo4ePerKg",
+        "lWaterScarcityPerKg",
+      ] as const) {
         expect(typeof p[key]).toBe("number");
         expect(p[key]).toBeGreaterThanOrEqual(0);
       }
@@ -196,7 +202,10 @@ describe("korpus-dekning + integritet (ADR 0074)", () => {
     // Regresjon: kuratert gulrot beholder sitt klimabevis.
     const gulrot = pooreNemecekEnvironmentEvidenceByIngredientId.get("ing-mvt-gulrot") ?? [];
     expect(
-      gulrot.some((e) => e.valueUnit === "kg_co2e" && e.value !== undefined && Math.abs(e.value - 0.43) < 1e-6),
+      gulrot.some(
+        (e) =>
+          e.valueUnit === "kg_co2e" && e.value !== undefined && Math.abs(e.value - 0.43) < 1e-6,
+      ),
     ).toBe(true);
     // Ny dekning via agenten: squash har nå P&N-miljøbevis.
     expect(pipelineEnvironmentEvidenceByIngredientId.has("ing-mvt-squash")).toBe(true);
@@ -204,7 +213,9 @@ describe("korpus-dekning + integritet (ADR 0074)", () => {
 
   it("korpuset har nå full miljø-indikatordekning (P&N + AGRIBALYSE-økotoks + DeDuCE-biodiversitet)", () => {
     for (const id of ["ing-mvt-squash", "ing-mvt-lok", "ing-mvt-melk"]) {
-      const units = new Set((pipelineEnvironmentEvidenceByIngredientId.get(id) ?? []).map((e) => e.valueUnit));
+      const units = new Set(
+        (pipelineEnvironmentEvidenceByIngredientId.get(id) ?? []).map((e) => e.valueUnit),
+      );
       expect(units.has("kg_co2e")).toBe(true); // P&N (klima)
       expect(units.has("l_water_scarcity")).toBe(true); // P&N (vann)
       expect(units.has("ctue_ecotox")).toBe(true); // AGRIBALYSE (økotoksisitet/pesticider)

@@ -40,7 +40,9 @@ function matvaretabellenSourceRecord(): unknown {
 async function makeRepos(options: { seedSource?: boolean } = {}) {
   const ingredients = new InMemoryRepository(Ingredient, { name: "Ingredient" });
   const evidence = new InMemoryRepository(EvidenceItem, { name: "EvidenceItem" });
-  const attributeProvenance = new InMemoryRepository(AttributeProvenance, { name: "AttributeProvenance" });
+  const attributeProvenance = new InMemoryRepository(AttributeProvenance, {
+    name: "AttributeProvenance",
+  });
   const sourceRecords = new InMemoryRepository(SourceRecord, { name: "SourceRecord" });
   const provenanceRuns = new InMemoryRepository(ProvenanceRun, { name: "ProvenanceRun" });
   if (options.seedSource !== false) {
@@ -62,7 +64,9 @@ describe("persistMatvaretabellenImport (in-memory)", () => {
 
     expect(await repos.ingredients.list()).toHaveLength(matvaretabellenImport.ingredients.length);
     expect(await repos.evidence.list()).toHaveLength(matvaretabellenImport.evidence.length);
-    expect(await repos.attributeProvenance.list()).toHaveLength(matvaretabellenImport.attributeProvenance.length);
+    expect(await repos.attributeProvenance.list()).toHaveLength(
+      matvaretabellenImport.attributeProvenance.length,
+    );
 
     for (const phase of result.phases) {
       expect(phase.created).toBe(phase.total);
@@ -127,7 +131,9 @@ describe("persistMatvaretabellenImport (in-memory)", () => {
 
   it("dry-run validerer uten å skrive noe", async () => {
     const repos = await makeRepos();
-    const result = await persistMatvaretabellenImport(matvaretabellenImport, repos, { dryRun: true });
+    const result = await persistMatvaretabellenImport(matvaretabellenImport, repos, {
+      dryRun: true,
+    });
 
     expect(result.dryRun).toBe(true);
     expect(result.wrote).toBe(false);
@@ -248,8 +254,10 @@ describe("persistMatvaretabellenImport med ProvenanceRun", () => {
       expect(ingredient.status).toBe("needs_review");
       expect(ingredient.isExampleData).toBe(false);
     }
-    for (const evidence of await repos.evidence.list()) expect(evidence.provenanceRunId).toBe(run.id);
-    for (const attr of await repos.attributeProvenance.list()) expect(attr.provenanceRunId).toBe(run.id);
+    for (const evidence of await repos.evidence.list())
+      expect(evidence.provenanceRunId).toBe(run.id);
+    for (const attr of await repos.attributeProvenance.list())
+      expect(attr.provenanceRunId).toBe(run.id);
   });
 
   it("uten ProvenanceRun: skriver fortsatt, men med caveat og uten run-fase", async () => {
@@ -264,7 +272,10 @@ describe("persistMatvaretabellenImport med ProvenanceRun", () => {
   it("dry-run skriver ingenting, også med ProvenanceRun", async () => {
     const repos = await makeRepos();
     const { run, attached } = buildAttached();
-    const result = await persistMatvaretabellenImport(attached, repos, { provenanceRun: run, dryRun: true });
+    const result = await persistMatvaretabellenImport(attached, repos, {
+      provenanceRun: run,
+      dryRun: true,
+    });
     expect(result.wrote).toBe(false);
     expect(await repos.provenanceRuns.list()).toHaveLength(0);
     expect(await repos.ingredients.list()).toHaveLength(0);

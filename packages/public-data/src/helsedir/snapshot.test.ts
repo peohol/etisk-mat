@@ -28,7 +28,9 @@ describe("Helsedir-metodikk-snapshot (kildebelagt, KUN scoring_methodology)", ()
 
   it("dekker nøyaktig det kuraterte utvalget (curated.ts), id-sortert", () => {
     const snapshotIds = helsedirMethodologySnapshot.documents.map((d) => d.id);
-    const curatedIds = HELSEDIR_CURATED_DOCUMENTS.map((d) => d.id).sort((a, b) => a.localeCompare(b));
+    const curatedIds = HELSEDIR_CURATED_DOCUMENTS.map((d) => d.id).sort((a, b) =>
+      a.localeCompare(b),
+    );
     expect(snapshotIds).toEqual(curatedIds);
     // Dokumentene er id-sortert (stabilt for hashing).
     expect(snapshotIds).toEqual([...snapshotIds].sort((a, b) => a.localeCompare(b)));

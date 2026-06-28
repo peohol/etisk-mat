@@ -87,10 +87,7 @@ function RatingRow({
         borderTop: first ? undefined : "1px solid var(--em-line)",
       }}
     >
-      <Link
-        href={rating.href}
-        style={{ flex: 1, minWidth: 160, fontSize: 14.5, fontWeight: 600 }}
-      >
+      <Link href={rating.href} style={{ flex: 1, minWidth: 160, fontSize: 14.5, fontWeight: 600 }}>
         {rating.title}
       </Link>
 

@@ -74,8 +74,16 @@
   /* Kystlys: svakt grønnblått felt øverst over havregrunnen (svært subtilt). */
   background-color: var(--em-bg);
   background-image:
-    radial-gradient(135% 72% at 50% -8%, color-mix(in srgb, var(--em-data) 10%, transparent), transparent 58%),
-    radial-gradient(120% 56% at 50% -4%, color-mix(in srgb, var(--em-accent) 8%, transparent), transparent 52%);
+    radial-gradient(
+      135% 72% at 50% -8%,
+      color-mix(in srgb, var(--em-data) 10%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      120% 56% at 50% -4%,
+      color-mix(in srgb, var(--em-accent) 8%, transparent),
+      transparent 52%
+    );
   background-repeat: no-repeat;
   /* Kystlyset ligger fast i viewporten – glir ikke oppover og forsvinner når man scroller. */
   background-attachment: fixed;

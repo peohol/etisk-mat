@@ -31,7 +31,8 @@ const DIMENSION_INTRO: Record<ScoreDimension, string> = {
   health: "Slik ser næringsinnholdet i retten ut:",
   environment: "Slik belaster retten miljøet:",
   welfare: "Slik ser det ut for dyra i retten:",
-  ethics: "Etikk veier sammen helse, miljø og dyrevelferd. Er én av delene dårlig, trekker det helheten ned:",
+  ethics:
+    "Etikk veier sammen helse, miljø og dyrevelferd. Er én av delene dårlig, trekker det helheten ned:",
   price: "",
 };
 
@@ -78,9 +79,29 @@ export function ExplanationPanel({
     >
       {/* topp: nivå + stolpe + sikkerhet i ord */}
       <div className="em-card em-card--pad" style={{ background: "var(--em-surface-2)" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 9 }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 15 }}>
-            <span style={{ color: state.kind === "unscored" ? "var(--em-ink-3)" : color.ink, display: "flex" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: 9,
+          }}
+        >
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              fontWeight: 700,
+              fontSize: 15,
+            }}
+          >
+            <span
+              style={{
+                color: state.kind === "unscored" ? "var(--em-ink-3)" : color.ink,
+                display: "flex",
+              }}
+            >
               <Icon name={dimension} size={18} />
             </span>
             {state.bandLabel}
@@ -93,11 +114,15 @@ export function ExplanationPanel({
         </div>
         <div className={barClass}>
           {state.kind !== "unscored" ? (
-            <span className="em-bar__fill" style={{ right: `${100 - pct}%`, ...barFillStyle(state) }} />
+            <span
+              className="em-bar__fill"
+              style={{ right: `${100 - pct}%`, ...barFillStyle(state) }}
+            />
           ) : null}
         </div>
         <p className="em-faint" style={{ fontSize: 12, marginTop: 9 }}>
-          Sikkerhet: {conf.label.toLowerCase()} – {state.kind === "unscored" ? "ingen data ennå" : "hvor mye vi vet om dette"}.
+          Sikkerhet: {conf.label.toLowerCase()} –{" "}
+          {state.kind === "unscored" ? "ingen data ennå" : "hvor mye vi vet om dette"}.
         </p>
       </div>
 
@@ -135,8 +160,8 @@ export function ExplanationPanel({
 
           {dimension !== "ethics" && missingCount > 0 ? (
             <CaveatBox icon="info">
-              Det er også andre ting som påvirker {MISSING_NOTE_SUBJECT[dimension]}, men det har vi ikke
-              gode nok data på ennå til å ta med i vurderingen. Vi jobber med saken.
+              Det er også andre ting som påvirker {MISSING_NOTE_SUBJECT[dimension]}, men det har vi
+              ikke gode nok data på ennå til å ta med i vurderingen. Vi jobber med saken.
             </CaveatBox>
           ) : null}
         </>

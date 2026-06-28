@@ -92,8 +92,12 @@ export async function removePlannedRecipe(recipeId: string): Promise<ShoppingLis
   try {
     const current = await repo.getForUser(userId);
     if (!current) return { ok: true };
-    const plannedRecipes = current.plannedRecipes.filter((planned) => planned.recipeId !== recipeId);
-    const remainingMissing = new Set(plannedRecipes.flatMap((planned) => planned.missingIngredientIds));
+    const plannedRecipes = current.plannedRecipes.filter(
+      (planned) => planned.recipeId !== recipeId,
+    );
+    const remainingMissing = new Set(
+      plannedRecipes.flatMap((planned) => planned.missingIngredientIds),
+    );
     const next: ShoppingList = {
       userId,
       plannedRecipes,
@@ -130,7 +134,9 @@ export async function setShoppingItemChecked(
     const current = (await repo.getForUser(userId)) ?? defaultShoppingList(userId, now);
     // Bare ingredienser som faktisk er på lista (planlagt) kan krysses av – ingen vilkårlige id-er.
     // Rydder samtidig bort ev. foreldede avkryssinger, så raden ikke vokser ubegrenset.
-    const onList = new Set(current.plannedRecipes.flatMap((planned) => planned.missingIngredientIds));
+    const onList = new Set(
+      current.plannedRecipes.flatMap((planned) => planned.missingIngredientIds),
+    );
     if (checked && !onList.has(ingredientId)) return { ok: true };
     const set = new Set(current.checkedIngredientIds.filter((id) => onList.has(id)));
     if (checked) set.add(ingredientId);

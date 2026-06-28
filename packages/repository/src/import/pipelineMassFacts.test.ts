@@ -11,7 +11,9 @@ function makeRepos() {
     sourceRecords: new InMemoryRepository(SourceRecord, { name: "SourceRecord" }),
     sourceSnapshots: new InMemoryRepository(SourceMetadata, { name: "SourceMetadata" }),
     evidence: new InMemoryRepository(EvidenceItem, { name: "EvidenceItem" }),
-    attributeProvenance: new InMemoryRepository(AttributeProvenance, { name: "AttributeProvenance" }),
+    attributeProvenance: new InMemoryRepository(AttributeProvenance, {
+      name: "AttributeProvenance",
+    }),
   };
 }
 

@@ -48,7 +48,10 @@ function wq(unit: string, value: number, overrides: Record<string, unknown> = {}
 }
 
 function run(evidence: EvidenceItem[], ingredientOverrides: Record<string, unknown> = {}) {
-  const input: IngredientScoringInput = { ingredient: makeIngredient(ingredientOverrides), evidence };
+  const input: IngredientScoringInput = {
+    ingredient: makeIngredient(ingredientOverrides),
+    evidence,
+  };
   return welfareScoreV1(input, { computedAt: TS });
 }
 
@@ -157,10 +160,18 @@ describe("isScorableWelfareEvidence", () => {
   });
 
   it("avviser bevis med feil dimensjon, basis, enhet, subjekt eller uten verdi", () => {
-    expect(isScorableWelfareEvidence(wq("wq_health", 80, { dimension: "health" }), ING_ID)).toBe(false);
-    expect(isScorableWelfareEvidence(wq("wq_health", 80, { valueBasis: "per_100g" }), ING_ID)).toBe(false);
-    expect(isScorableWelfareEvidence(wq("wq_health", 80, { subjectId: "annen" }), ING_ID)).toBe(false);
+    expect(isScorableWelfareEvidence(wq("wq_health", 80, { dimension: "health" }), ING_ID)).toBe(
+      false,
+    );
+    expect(isScorableWelfareEvidence(wq("wq_health", 80, { valueBasis: "per_100g" }), ING_ID)).toBe(
+      false,
+    );
+    expect(isScorableWelfareEvidence(wq("wq_health", 80, { subjectId: "annen" }), ING_ID)).toBe(
+      false,
+    );
     // Ikke-skårbar enhet (beskrivende/feil enhet) – telles ikke som velferdsdekning.
-    expect(isScorableWelfareEvidence(wq("kg_co2e", 80, { valueUnit: "kg_co2e" }), ING_ID)).toBe(false);
+    expect(isScorableWelfareEvidence(wq("kg_co2e", 80, { valueUnit: "kg_co2e" }), ING_ID)).toBe(
+      false,
+    );
   });
 });

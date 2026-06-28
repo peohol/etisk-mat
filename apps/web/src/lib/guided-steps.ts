@@ -16,7 +16,9 @@ import { loadPublishedPipelineData } from "@/data/published-recipes";
 
 const ingredientsById: ReadonlyMap<string, Ingredient> = new Map<string, Ingredient>([
   ...matvaretabellenImport.ingredients.map((ingredient) => [ingredient.id, ingredient] as const),
-  ...loadPublishedPipelineData().ingredientDrafts.map((ingredient) => [ingredient.id, ingredient] as const),
+  ...loadPublishedPipelineData().ingredientDrafts.map(
+    (ingredient) => [ingredient.id, ingredient] as const,
+  ),
 ]);
 
 export function resolveGuidedSteps(recipe: Recipe): RecipeStep[] {

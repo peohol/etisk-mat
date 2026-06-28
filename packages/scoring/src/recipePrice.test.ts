@@ -91,7 +91,11 @@ function run(
     list.push(e);
     evidenceByIngredientId.set(sid, list);
   }
-  return estimateRecipePricePerServing({ recipe: recipeOf(lines, servings), ingredientsById, evidenceByIngredientId });
+  return estimateRecipePricePerServing({
+    recipe: recipeOf(lines, servings),
+    ingredientsById,
+    evidenceByIngredientId,
+  });
 }
 
 describe("estimateRecipePricePerServing", () => {
@@ -148,7 +152,12 @@ describe("estimateRecipePricePerServing", () => {
 
   it("ml + tetthet inngår i massegrunnlaget", () => {
     // 200 ml × 0.9 = 180 g; × (10/1000) = 1.8 nok; / 2 = 0.9 per porsjon.
-    const r = run([line("a", "ml", 200)], [ing("a", { density: 0.9 })], [price("a", 10, "per_kg")], 2);
+    const r = run(
+      [line("a", "ml", 200)],
+      [ing("a", { density: 0.9 })],
+      [price("a", 10, "per_kg")],
+      2,
+    );
     expect(r.totalResolvedMassGrams).toBeCloseTo(180, 6);
     expect(r.price?.nokPerServing).toBeCloseTo(0.9, 6);
   });
@@ -164,7 +173,9 @@ describe("estimateRecipePricePerServing", () => {
     expect(r.massCoverage).toBeCloseTo(0.5, 6);
     expect(r.unresolvedMassLines[0]?.ingredientId).toBe("b");
     expect(r.price?.nokPerServing).toBeCloseTo(1, 6); // bare a: 100×2/100 /2
-    expect(r.caveats.some((c) => c.toLowerCase().includes("ufullstendig massegrunnlag"))).toBe(true);
+    expect(r.caveats.some((c) => c.toLowerCase().includes("ufullstendig massegrunnlag"))).toBe(
+      true,
+    );
   });
 
   it("manglende prisbevis på en linje gir delsum uten å kaste", () => {
@@ -177,7 +188,9 @@ describe("estimateRecipePricePerServing", () => {
     expect(r.resolvedLines).toBe(2);
     expect(r.price?.contributingLines).toBe(1);
     expect(r.price?.complete).toBe(false);
-    expect(r.caveats.some((c) => c.includes("nok") && c.toLowerCase().includes("delsum"))).toBe(true);
+    expect(r.caveats.some((c) => c.includes("nok") && c.toLowerCase().includes("delsum"))).toBe(
+      true,
+    );
   });
 
   it("ingen prisbevis i det hele tatt gir ingen kostnad + caveat", () => {

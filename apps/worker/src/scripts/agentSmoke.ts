@@ -42,7 +42,9 @@ async function main(): Promise<number> {
   console.log(`  Modell:         ${model}`);
   console.log(`  Prompt:         ${PROMPT_VERSIONS.recipeStandardization}`);
   console.log(`  API-nøkkel:     ${hasKey ? "til stede (logges aldri)" : "MANGLER"}`);
-  console.log(`  Modus:          ${shouldRun ? "EKTE KJØRING (ett betalt modellkall)" : "dry-run"}`);
+  console.log(
+    `  Modus:          ${shouldRun ? "EKTE KJØRING (ett betalt modellkall)" : "dry-run"}`,
+  );
 
   if (!shouldRun) {
     console.log("");
@@ -80,15 +82,23 @@ async function main(): Promise<number> {
   ];
 
   if (run.status === "succeeded" && result.data) {
-    console.log(`Oppskrift:        «${result.data.title}» (${result.data.ingredients.length} ingredienser)`);
-    console.log("Tolkning: tilkobling, adapter og validering virker – output validerte mot Recipe-skjemaet.");
+    console.log(
+      `Oppskrift:        «${result.data.title}» (${result.data.ingredients.length} ingredienser)`,
+    );
+    console.log(
+      "Tolkning: tilkobling, adapter og validering virker – output validerte mot Recipe-skjemaet.",
+    );
     lines.push(
       `- Resultat: «${result.data.title}» (${result.data.ingredients.length} ingredienser)`,
       "- Tolkning: ✅ nøkkel + adapter + modell + validering virker ende til ende.",
     );
   } else if (run.status === "needs_review") {
-    console.log("Tolkning: tilkoblingen VIRKER (modellen svarte), men output validerte ikke mot skjemaet.");
-    console.log("Det er forventet inntil promptene er beriket med skjemadetaljer – neste steg i TODO.md.");
+    console.log(
+      "Tolkning: tilkoblingen VIRKER (modellen svarte), men output validerte ikke mot skjemaet.",
+    );
+    console.log(
+      "Det er forventet inntil promptene er beriket med skjemadetaljer – neste steg i TODO.md.",
+    );
     for (const error of validationErrors) {
       console.log(`  Valideringsfeil: ${error.slice(0, 1500)}`);
     }
@@ -96,7 +106,15 @@ async function main(): Promise<number> {
       "- Tolkning: ⚠️ tilkoblingen virker (modellen svarte), men output validerte ikke mot Recipe-skjemaet.",
       "  Forventet inntil promptene beriket med skjemadetaljer (neste steg).",
       ...(validationErrors.length
-        ? ["", "<details><summary>Valideringsfeil</summary>", "", "```", validationErrors.join("\n").slice(0, 3000), "```", "</details>"]
+        ? [
+            "",
+            "<details><summary>Valideringsfeil</summary>",
+            "",
+            "```",
+            validationErrors.join("\n").slice(0, 3000),
+            "```",
+            "</details>",
+          ]
         : []),
     );
   } else {

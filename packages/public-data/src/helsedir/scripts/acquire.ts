@@ -19,9 +19,18 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { fetchInnhold, readSubscriptionKey, MissingHelsedirKeyError, HELSEDIR_KEY_ENV } from "../api";
+import {
+  fetchInnhold,
+  readSubscriptionKey,
+  MissingHelsedirKeyError,
+  HELSEDIR_KEY_ENV,
+} from "../api";
 import { HELSEDIR_CURATED_DOCUMENTS } from "../curated";
-import { buildHelsedirMethodologySnapshot, toHelsedirDocument, type RawHelsedirEntry } from "../buildSnapshot";
+import {
+  buildHelsedirMethodologySnapshot,
+  toHelsedirDocument,
+  type RawHelsedirEntry,
+} from "../buildSnapshot";
 import type { HelsedirContentType, HelsedirDocument } from "../rawSchema";
 
 const SNAPSHOT_PATH = join(
@@ -53,14 +62,19 @@ function keyMissingMessage(): string {
 /** Ad-hoc røyktest: ett kall mot --path, skriv ut topp-nøklene. */
 async function smokeTest(path: string): Promise<number> {
   const data = await fetchInnhold({ path });
-  const keys = data !== null && typeof data === "object" ? Object.keys(data as Record<string, unknown>) : [];
-  console.log(`OK: hentet «${path}» fra Innholdstjenesten. Topp-nøkler: ${keys.join(", ") || "(ingen)"}`);
+  const keys =
+    data !== null && typeof data === "object" ? Object.keys(data as Record<string, unknown>) : [];
+  console.log(
+    `OK: hentet «${path}» fra Innholdstjenesten. Topp-nøkler: ${keys.join(", ") || "(ingen)"}`,
+  );
   console.log("Mapping til metodisk grunnlag (helseskår) er et eget steg – se ADR 0077.");
   return 0;
 }
 
 /** Henter alle kuraterte dokumenter fra én innholdstype-liste, slått opp på id. */
-async function fetchContentType(contentType: HelsedirContentType): Promise<Map<string, RawHelsedirEntry>> {
+async function fetchContentType(
+  contentType: HelsedirContentType,
+): Promise<Map<string, RawHelsedirEntry>> {
   const data = await fetchInnhold({ path: contentType });
   if (!Array.isArray(data)) {
     throw new Error(`Uventet svar for «${contentType}»: forventet en liste, fikk ${typeof data}.`);
@@ -100,10 +114,14 @@ async function acquireMethodologySnapshot(dryRun: boolean): Promise<number> {
     );
   }
 
-  const snapshot = buildHelsedirMethodologySnapshot(documents, { retrievedAt: new Date().toISOString() });
+  const snapshot = buildHelsedirMethodologySnapshot(documents, {
+    retrievedAt: new Date().toISOString(),
+  });
   console.log(`\nBygde metodikk-snapshot med ${snapshot.documents.length} dokumenter:`);
   for (const doc of snapshot.documents) {
-    console.log(`  [${doc.contentType}] ${doc.title.slice(0, 70)}${doc.title.length > 70 ? "…" : ""}`);
+    console.log(
+      `  [${doc.contentType}] ${doc.title.slice(0, 70)}${doc.title.length > 70 ? "…" : ""}`,
+    );
   }
   console.log(`Hash: ${snapshot._meta.snapshotHash}`);
 

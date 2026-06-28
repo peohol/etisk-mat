@@ -48,5 +48,7 @@ export function ingredientHealthScore(
   input: IngredientScoringInput,
   options: IngredientHealthScoreOptions = {},
 ): Score {
-  return hasExtendedHealthData(input) ? healthScoreV2(input, options) : healthScoreV1(input, options);
+  return hasExtendedHealthData(input)
+    ? healthScoreV2(input, options)
+    : healthScoreV1(input, options);
 }

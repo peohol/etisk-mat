@@ -39,7 +39,11 @@ describe("oppskrift: næringsinnhold per 100 g + % av anbefalt inntak", () => {
     const view = recipeViewBySlug("lasagne");
     const energy = (view!.nutritionRows ?? []).find((r) => r.sourceUnit === "kcal");
     expect(energy).toBeDefined();
-    const pct = percentOfReferenceIntake("kcal", energy!.amountPerServing, DEFAULT_REFERENCE_CATEGORY);
+    const pct = percentOfReferenceIntake(
+      "kcal",
+      energy!.amountPerServing,
+      DEFAULT_REFERENCE_CATEGORY,
+    );
     expect(pct).not.toBeNull();
     // En porsjon dekker en del av, men ikke et helt døgns energi (sanity-bånd).
     expect(pct!.percent).toBeGreaterThan(0);

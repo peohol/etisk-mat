@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { EvidenceItem, SourceRecord, type SourceAllowedUse, type SourceDimension } from "@etisk-mat/domain";
+import {
+  EvidenceItem,
+  SourceRecord,
+  type SourceAllowedUse,
+  type SourceDimension,
+} from "@etisk-mat/domain";
 import { assessEvidenceSourceApproval } from "./index";
 
 const TS = "2026-06-01T00:00:00.000Z";
@@ -47,9 +52,17 @@ function candidateRecord(id: string): SourceRecord {
   });
 }
 
-function run(evidences: EvidenceItem[], records: SourceRecord[], dim: SourceDimension = "nutrition") {
+function run(
+  evidences: EvidenceItem[],
+  records: SourceRecord[],
+  dim: SourceDimension = "nutrition",
+) {
   const sourceRecordsById = new Map(records.map((r) => [r.id, r] as const));
-  return assessEvidenceSourceApproval({ evidence: evidences, sourceRecordsById, requiredDimension: dim });
+  return assessEvidenceSourceApproval({
+    evidence: evidences,
+    sourceRecordsById,
+    requiredDimension: dim,
+  });
 }
 
 describe("assessEvidenceSourceApproval", () => {
@@ -79,13 +92,20 @@ describe("assessEvidenceSourceApproval", () => {
   });
 
   it("approved men reference_only gir use_not_permitted", () => {
-    const r = run([evidence("ev-1", "rec-1")], [approvedRecord("rec-1", { allowedUse: "reference_only" })]);
+    const r = run(
+      [evidence("ev-1", "rec-1")],
+      [approvedRecord("rec-1", { allowedUse: "reference_only" })],
+    );
     expect(r.publishable).toBe(false);
     expect(r.perEvidence[0]?.reason).toBe("use_not_permitted");
   });
 
   it("approved men feil dimensjon gir dimension_not_allowed", () => {
-    const r = run([evidence("ev-1", "rec-1")], [approvedRecord("rec-1", { dims: ["price"] })], "nutrition");
+    const r = run(
+      [evidence("ev-1", "rec-1")],
+      [approvedRecord("rec-1", { dims: ["price"] })],
+      "nutrition",
+    );
     expect(r.publishable).toBe(false);
     expect(r.perEvidence[0]?.reason).toBe("dimension_not_allowed");
   });

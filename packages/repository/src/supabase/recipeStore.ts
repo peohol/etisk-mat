@@ -44,7 +44,9 @@ export function createSupabaseRecipeStore(client: SupabaseClient): RecipeRowStor
         if (error.code === UNIQUE_VIOLATION) {
           throw new DuplicateEntityError("Recipe", row.id);
         }
-        throw new RepositoryError(`Supabase insert_recipe_with_ingredients feilet: ${error.message}`);
+        throw new RepositoryError(
+          `Supabase insert_recipe_with_ingredients feilet: ${error.message}`,
+        );
       }
     },
 
@@ -54,7 +56,9 @@ export function createSupabaseRecipeStore(client: SupabaseClient): RecipeRowStor
         lines,
       });
       if (error) {
-        throw new RepositoryError(`Supabase upsert_recipe_with_ingredients feilet: ${error.message}`);
+        throw new RepositoryError(
+          `Supabase upsert_recipe_with_ingredients feilet: ${error.message}`,
+        );
       }
     },
 
@@ -73,7 +77,9 @@ export function createSupabaseRecipeStore(client: SupabaseClient): RecipeRowStor
         .eq("recipe_id", id)
         .order("position");
       if (lineError) {
-        throw new RepositoryError(`Supabase select (recipe_ingredients) feilet: ${lineError.message}`);
+        throw new RepositoryError(
+          `Supabase select (recipe_ingredients) feilet: ${lineError.message}`,
+        );
       }
       const lines = ((lineData as RecipeIngredientDbRow[] | null) ?? []).map(toLine);
       return { row, lines };
@@ -91,7 +97,9 @@ export function createSupabaseRecipeStore(client: SupabaseClient): RecipeRowStor
         .order("recipe_id")
         .order("position");
       if (lineError) {
-        throw new RepositoryError(`Supabase select (recipe_ingredients) feilet: ${lineError.message}`);
+        throw new RepositoryError(
+          `Supabase select (recipe_ingredients) feilet: ${lineError.message}`,
+        );
       }
       const byRecipe = new Map<string, RecipeIngredientRow[]>();
       for (const dbRow of (lineData as RecipeIngredientDbRow[] | null) ?? []) {

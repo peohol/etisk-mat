@@ -53,7 +53,9 @@ export const pooreNemecekProducts: readonly PooreNemecekProduct[] = SNAPSHOT.pro
 const PRODUCT_BY_NAME = new Map(SNAPSHOT.products.map((p) => [p.product, p] as const));
 
 /** De gyldige produktnavnene (for CLI/validering). */
-export const POORE_NEMECEK_PRODUCT_NAMES: readonly string[] = SNAPSHOT.products.map((p) => p.product);
+export const POORE_NEMECEK_PRODUCT_NAMES: readonly string[] = SNAPSHOT.products.map(
+  (p) => p.product,
+);
 
 /** Felles kildemetadata for Poore & Nemecek (peker på den godkjente SourceRecord-en). */
 export function pooreNemecekSource(id: string): SourceMetadata {
@@ -115,7 +117,12 @@ export function buildPooreNemecekEvidence(selection: PooreNemecekSelection): Evi
   const extra: [string, "g_so2e" | "g_po4e" | "l_water_scarcity", number, string][] = [
     ["so2e", "g_so2e", gSo2ePerKg, `${gSo2ePerKg} g SO2e per kg (forsuring)`],
     ["po4e", "g_po4e", gPo4ePerKg, `${gPo4ePerKg} g PO4e per kg (eutrofiering)`],
-    ["watersc", "l_water_scarcity", lWaterScarcityPerKg, `${lWaterScarcityPerKg} L-ekv per kg (knapphetsvektet vann)`],
+    [
+      "watersc",
+      "l_water_scarcity",
+      lWaterScarcityPerKg,
+      `${lWaterScarcityPerKg} L-ekv per kg (knapphetsvektet vann)`,
+    ],
   ];
   return [
     ...extra.map(([key, unit, value, valueLabel]) =>

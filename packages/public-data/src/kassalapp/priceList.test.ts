@@ -47,8 +47,18 @@ describe("kassalapp prisliste-snapshot", () => {
       slug: "test",
       servings: 4,
       ingredients: [
-        { ingredientId: a.ingredientId, canonicalQuantity: 200, canonicalUnit: "g", optional: false },
-        { ingredientId: b.ingredientId, canonicalQuantity: 100, canonicalUnit: "g", optional: false },
+        {
+          ingredientId: a.ingredientId,
+          canonicalQuantity: 200,
+          canonicalUnit: "g",
+          optional: false,
+        },
+        {
+          ingredientId: b.ingredientId,
+          canonicalQuantity: 100,
+          canonicalUnit: "g",
+          optional: false,
+        },
       ],
     } as unknown as Recipe;
     const ingredientsById = new Map<string, Ingredient>([

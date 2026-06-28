@@ -130,7 +130,13 @@ function approvedDensityRecord(id: string): SourceRecord {
 }
 
 function candidateRecord(id: string): SourceRecord {
-  return SourceRecord.parse({ id, title: id, sourceType: "database", createdAt: TS, updatedAt: TS });
+  return SourceRecord.parse({
+    id,
+    title: id,
+    sourceType: "database",
+    createdAt: TS,
+    updatedAt: TS,
+  });
 }
 
 function run(args: {

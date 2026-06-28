@@ -13,7 +13,11 @@
 
 import { redirect } from "next/navigation";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
-import { adminEmailAllowlist, isAdminEmail, isSupabaseDeployment } from "@/lib/supabase/admin-allowlist";
+import {
+  adminEmailAllowlist,
+  isAdminEmail,
+  isSupabaseDeployment,
+} from "@/lib/supabase/admin-allowlist";
 
 export { adminEmailAllowlist };
 

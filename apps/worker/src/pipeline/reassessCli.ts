@@ -35,11 +35,14 @@ function formatPlan(plan: ReassessPlanItem[], dryRun: boolean): string {
     ? `TØRRKJØRING – ${plan.length} publisert(e) oppskrift(er) ville blitt re-vurdert:`
     : `Re-inntatt ${plan.length} publisert(e) oppskrift(er) for re-vurdering (published → evidence_gathered):`;
   const lines = plan.map(
-    (item) => `  - ${item.recipeId ?? item.candidateId}: utdaterte dimensjoner [${item.staleDimensions.join(", ")}]`,
+    (item) =>
+      `  - ${item.recipeId ?? item.candidateId}: utdaterte dimensjoner [${item.staleDimensions.join(", ")}]`,
   );
   const footer = dryRun
     ? []
-    : ["  Neste: kjør bevis → skåring → forklaring → utstyr → review på nytt for disse kandidatene."];
+    : [
+        "  Neste: kjør bevis → skåring → forklaring → utstyr → review på nytt for disse kandidatene.",
+      ];
   return [header, ...lines, ...footer].join("\n");
 }
 
