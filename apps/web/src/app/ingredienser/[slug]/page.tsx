@@ -190,7 +190,7 @@ function hasReferencePercent(evidence: NutritionEvidenceDetail[]): boolean {
 }
 
 /** Forklarbar helseskår (health@1.1.0) beregnet fra bevisene over. Viser delskårer og forbehold. */
-function HealthScoreSection({ score }: { score: Score }) {
+function HealthScoreSection({ score, sources }: { score: Score; sources: SourceLike[] }) {
   const described = score.explanation.factors.filter((factor) => factor.value != null);
   const hasMissing = described.length < score.explanation.factors.length;
   return (
@@ -222,7 +222,11 @@ function HealthScoreSection({ score }: { score: Score }) {
         <span className="em-faint" style={{ fontSize: 12 }}>
           Regnet ut fra næringsinnholdet over
         </span>
-        <SourceTag source={MATVARETABELLEN_TAG} />
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {sources.map((source) => (
+            <SourceTag key={source.id} source={source} />
+          ))}
+        </div>
       </div>
       {hasMissing ? (
         <CaveatBox icon="info">
@@ -337,6 +341,9 @@ export default async function IngredientDetailPage({
     : live.status === "ok"
       ? live.detail.healthScore
       : null;
+  // Kildemerker for helseskåren: korpus-stien utleder dem fra bevisene skåren faktisk brukte (så en
+  // admin-fylt skår ikke feilattribueres); live-stien er Matvaretabellen-basert.
+  const healthScoreSources = corpus ? corpus.healthScoreSources : [MATVARETABELLEN_TAG];
   // Miljø/velferd: korpus-uavhengig (Fase 5). Bevisene ligger i `@etisk-mat/impact` nøklet på
   // ingrediens-id, så også en live-ingrediens (ikke med i det publiserte korpuset) får miljø/velferd
   // når id-en finnes i datasettene – f.eks. egg som vises i en oppskrift, men ikke var i korpuset.
@@ -438,7 +445,9 @@ export default async function IngredientDetailPage({
             ) : null}
           </Section>
 
-          {healthScore ? <HealthScoreSection score={healthScore} /> : null}
+          {healthScore ? (
+            <HealthScoreSection score={healthScore} sources={healthScoreSources} />
+          ) : null}
 
           {/* Miljø er alltid relevant (korpus-uavhengig, Fase 5): vis skår der vi har bevis – også for
               en live-ingrediens utenfor korpuset – ellers ærlig «Ikke vurdert». */}

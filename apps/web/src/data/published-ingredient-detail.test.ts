@@ -68,6 +68,14 @@ describe("publishedIngredientNutrition – miljø/velferd (Fase D, problem 6)", 
     const result = publishedIngredientNutrition(ingredient("ing-mvt-gulrot"));
     expect(result.nutritionSources.some((source) => source.id === "src-matvaretabellen")).toBe(true);
   });
+
+  it("attribuerer helseskåren til kildene den faktisk brukte (Matvaretabellen for korpus)", () => {
+    const result = publishedIngredientNutrition(ingredient("ing-mvt-gulrot"));
+    expect(result.healthScore).not.toBeNull();
+    expect(result.healthScoreSources.some((source) => source.id === "src-matvaretabellen")).toBe(
+      true,
+    );
+  });
 });
 
 describe("distinctNutritionSourceTags", () => {

@@ -123,6 +123,8 @@ export interface PublishedIngredientNutrition {
   evidence: NutritionEvidenceDetail[];
   /** Distinkte kildemerker for næringsradene som vises (Matvaretabellen og/eller admin-innlagt). */
   nutritionSources: SourceLike[];
+  /** Distinkte kildemerker for bevisene helseskåren FAKTISK brukte (tom når ingen skår). */
+  healthScoreSources: SourceLike[];
   /**
    * Helseskår fra de samme bevisene, eller `null` når formelen ikke brukte bevis. Bruker
    * `health@1.2.0` (nutrient profiling) når ingrediensen har utvidet næringsdata, ellers `health@1.1.0`
@@ -171,10 +173,17 @@ export function publishedIngredientNutrition(ingredient: Ingredient): PublishedI
   const nutritionSources = distinctNutritionSourceTags(filtered);
 
   let healthScore: Score | null = null;
+  let healthScoreSources: SourceLike[] = [];
   if (all.length > 0) {
     const computed = ingredientHealthScore({ ingredient, evidence: all });
     // Vis kun når formelen faktisk BRUKTE bevis (ellers en misvisende gulv-skår).
-    healthScore = computed.explanation.evidenceIds.length > 0 ? computed : null;
+    if (computed.explanation.evidenceIds.length > 0) {
+      healthScore = computed;
+      // Kildemerker for de bevisene skåren FAKTISK brukte, så en admin-fylt helseskår ikke
+      // feilattribueres til Matvaretabellen (samme behandling som næringstabellen).
+      const usedIds = new Set(computed.explanation.evidenceIds);
+      healthScoreSources = distinctNutritionSourceTags(all.filter((item) => usedIds.has(item.id)));
+    }
   }
 
   // Miljø/velferd: delt, korpus-uavhengig beregning fra `@etisk-mat/impact` (Fase 5).
@@ -184,6 +193,7 @@ export function publishedIngredientNutrition(ingredient: Ingredient): PublishedI
     evidence,
     nutritionSources,
     healthScore,
+    healthScoreSources,
     ...impact,
   };
 }
