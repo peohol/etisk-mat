@@ -35,8 +35,10 @@ function ing(
 function line(opts: {
   id: string;
   displayUnit: "g" | "ml" | "ts" | "ss" | "stk";
-  canonicalUnit: "g" | "ml";
-  canonicalQuantity: number;
+  // Valgfrie for en telt `stk`-linje uten kanonisk masse (ADR 0029/0099): da utleder masselaget massen
+  // fra standardvekt (gramPerPiece/gramPerCountedUnit) i stedet.
+  canonicalUnit?: "g" | "ml";
+  canonicalQuantity?: number;
   displayQuantity?: number;
   countedUnit?: string;
 }): Record<string, unknown> {
@@ -44,8 +46,8 @@ function line(opts: {
     ingredientId: opts.id,
     displayQuantity: opts.displayQuantity ?? opts.canonicalQuantity,
     displayUnit: opts.displayUnit,
-    canonicalQuantity: opts.canonicalQuantity,
-    canonicalUnit: opts.canonicalUnit,
+    ...(opts.canonicalQuantity !== undefined ? { canonicalQuantity: opts.canonicalQuantity } : {}),
+    ...(opts.canonicalUnit !== undefined ? { canonicalUnit: opts.canonicalUnit } : {}),
     ...(opts.countedUnit !== undefined ? { countedUnit: opts.countedUnit } : {}),
     optional: false,
   };
@@ -179,26 +181,48 @@ describe("assessMassProvenanceCoverage", () => {
     expect(viaQty.publishable).toBe(true);
   });
 
-  it("telt delenhet dekkes nå av kildebelagt gramPerCountedUnit[delenhet] (ADR 0123)", () => {
-    const lines = [
-      line({ id: "hvitlok", displayUnit: "stk", canonicalUnit: "g", canonicalQuantity: 6, displayQuantity: 2, countedUnit: "fedd" }),
-    ];
-    // Standardvekt per fedd (3 g) er kildebelagt → masselaget bruker den, og gaten godtar den.
-    const viaCountedUnit = run(
-      lines,
-      [ing("hvitlok", { gramPerPiece: 45, gramPerCountedUnit: { fedd: 3 } })],
-      [ap("ingredient", "hvitlok", "gramPerCountedUnit.fedd", 3)],
-    );
-    expect(viaCountedUnit.publishable).toBe(true);
-    expect(viaCountedUnit.perLine[0]?.requiredFacts[0]?.covered).toBe(true);
+  it("utledet delenhet-linje (uten eksplisitt masse) KREVER gramPerCountedUnit-provenance (ADR 0123, Codex P2)", () => {
+    // «2 fedd» UTEN canonicalQuantity → masselaget utleder 2 × gramPerCountedUnit.fedd. Gaten må kreve
+    // provenance for den standardvekten – ellers publiseres en uprovenansert masse.
+    const lines = [line({ id: "hvitlok", displayUnit: "stk", displayQuantity: 2, countedUnit: "fedd" })];
+    const ingredient = ing("hvitlok", { gramPerPiece: 45, gramPerCountedUnit: { fedd: 3 } });
 
-    // Standardvekt for FEIL delenhet («skive») dekker ikke en «fedd»-linje.
-    const wrongUnit = run(
-      lines,
-      [ing("hvitlok", { gramPerCountedUnit: { skive: 10 } })],
-      [ap("ingredient", "hvitlok", "gramPerCountedUnit.skive", 10)],
-    );
-    expect(wrongUnit.publishable).toBe(false);
+    // Uten provenance for delenhet-vekten → IKKE publiserbar (selv om verdien finnes).
+    const noProv = run(lines, [ingredient], []);
+    expect(noProv.publishable).toBe(false);
+    expect(noProv.perLine[0]?.requiredFacts[0]?.covered).toBe(false);
+
+    // Med kildebelagt gramPerCountedUnit.fedd → dekket.
+    const withProv = run(lines, [ingredient], [ap("ingredient", "hvitlok", "gramPerCountedUnit.fedd", 3)]);
+    expect(withProv.publishable).toBe(true);
+
+    // gramPerPiece (hel vare) dekker ALDRI en delenhet.
+    const viaPiece = run(lines, [ingredient], [ap("ingredient", "hvitlok", "gramPerPiece", 45)]);
+    expect(viaPiece.publishable).toBe(false);
+  });
+
+  it("eksplisitt delenhet-masse krever LINJE-provenance, ikke gramPerCountedUnit (Codex P2)", () => {
+    // «1 fedd» med eksplisitt canonicalQuantity 2 → masselaget bruker 2 g, IKKE standardvekten (3 g).
+    const lines = [
+      line({ id: "hvitlok", displayUnit: "stk", canonicalUnit: "g", canonicalQuantity: 2, displayQuantity: 1, countedUnit: "fedd" }),
+    ];
+    const ingredient = ing("hvitlok", { gramPerCountedUnit: { fedd: 3 } });
+
+    // Kun standardvekt-provenance (3 g) dekker IKKE den eksplisitte 2 g-massen.
+    const viaStandard = run(lines, [ingredient], [ap("ingredient", "hvitlok", "gramPerCountedUnit.fedd", 3)]);
+    expect(viaStandard.publishable).toBe(false);
+
+    // Provenance for linjens eksplisitte canonicalQuantity dekker.
+    const viaQty = run(lines, [ingredient], [ap("recipe", "recipe-1", recipeLineCanonicalQuantityAttribute(0))]);
+    expect(viaQty.publishable).toBe(true);
+  });
+
+  it("delenhet-linje uten standardvekt OG uten eksplisitt masse → ingen massekrav (ingen massebidrag)", () => {
+    const lines = [line({ id: "hvitlok", displayUnit: "stk", displayQuantity: 2, countedUnit: "fedd" })];
+    // Ingen gramPerCountedUnit, ingen canonicalQuantity → masselaget gir ingen masse, gaten krever ingenting.
+    const result = run(lines, [ing("hvitlok", { gramPerPiece: 45 })], []);
+    expect(result.publishable).toBe(true);
+    expect(result.perLine[0]?.requiredFacts).toHaveLength(0);
   });
 
   it("stk→ml krever både densityGramPerMl og eksplisitt stk-volum-mengde (vei 3)", () => {
