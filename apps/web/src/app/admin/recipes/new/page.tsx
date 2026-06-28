@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { loadRecipeSubmissions } from "@/lib/supabase/recipe-submission";
+import { Banner, PageHeader } from "../../_components/admin-ui";
+import { SUBMISSION_STATUS_LABEL } from "../../_components/labels";
+import type { PillTone } from "../../_components/labels";
 import { createRecipeSubmission } from "./actions";
 
 export const metadata: Metadata = {
@@ -11,33 +13,27 @@ export const metadata: Metadata = {
 // Leser admin-innboksen fra Supabase per forespørsel – kan ikke være statisk.
 export const dynamic = "force-dynamic";
 
-const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
+const STATUS_BANNER: Record<string, { tone: PillTone; text: string }> = {
   ok: {
-    tone: "bg-green-50 text-green-800 border-green-200",
-    text: "Oppskriften er lagt i innboksen. Pipelinen plukker den opp i et senere steg.",
+    tone: "success",
+    text: "Oppskriften er lagt i innboksen. Den blir behandlet automatisk i et senere steg.",
   },
   empty: {
-    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    tone: "warning",
     text: "Oppskriftsteksten var tom – ingenting ble lagret.",
   },
   invalid: {
-    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    tone: "warning",
     text: "Noe i skjemaet var ugyldig (sjekk at kilde-URL er en gyldig adresse).",
   },
   nostore: {
-    tone: "bg-amber-50 text-amber-800 border-amber-200",
-    text: "Supabase er ikke konfigurert i dette miljøet – innsendingen ble ikke lagret.",
+    tone: "warning",
+    text: "Databasen er ikke tilgjengelig i dette miljøet – innsendingen ble ikke lagret.",
   },
   error: {
-    tone: "bg-red-50 text-red-800 border-red-200",
+    tone: "danger",
     text: "Klarte ikke å lagre innsendingen. Prøv igjen.",
   },
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  inbox: "I innboks",
-  queued: "Sendt til pipeline",
-  discarded: "Forkastet",
 };
 
 function formatDate(iso: string): string {
@@ -58,23 +54,12 @@ export default async function NewRecipePage({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <p className="text-sm text-gray-500">
-        <Link href="/admin" className="hover:underline">
-          ← Admin
-        </Link>
-      </p>
-      <h1 className="mt-2 text-2xl font-semibold text-gray-900">Ny oppskrift</h1>
-      <p className="mt-2 text-sm text-gray-600">
-        Lim inn eller skriv en oppskrift i fritekst. Den lagres i pipeline-innboksen som en
-        ubehandlet kandidat – ingen tolkning skjer her. Pipelinen (ekstraksjon, standardisering,
-        kanonisering, skåring og review) kjøres i et eget steg.
-      </p>
+      <PageHeader
+        title="Ny oppskrift"
+        lede="Lim inn eller skriv en oppskrift i fritekst. Den legges i innboksen og behandles automatisk i et eget steg – du trenger ikke gjøre noe mer her. Resultatet dukker opp under Pipeline."
+      />
 
-      {banner ? (
-        <div className={`mt-6 rounded-md border px-4 py-3 text-sm ${banner.tone}`}>
-          {banner.text}
-        </div>
-      ) : null}
+      {banner ? <Banner tone={banner.tone}>{banner.text}</Banner> : null}
 
       <form action={createRecipeSubmission} className="mt-6 space-y-4">
         <div>
@@ -154,7 +139,7 @@ export default async function NewRecipePage({
                       {submission.sourceTitle ?? preview}
                     </span>
                     <span className="text-xs text-gray-400">
-                      {STATUS_LABEL[submission.status] ?? submission.status} ·{" "}
+                      {SUBMISSION_STATUS_LABEL[submission.status] ?? submission.status} ·{" "}
                       {formatDate(submission.createdAt)}
                     </span>
                   </div>

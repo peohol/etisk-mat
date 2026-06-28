@@ -93,6 +93,8 @@ const NEXT_ACTION: Record<string, string> = {
   deduped: "venter på kanonisering",
   canonicalized: "venter på bevisinnsamling",
   evidence_gathered: "venter på skåring",
+  // Parkert: holdt tilbake fordi retten mangler nok ingrediensdata til en skår (ADR 0093).
+  blocked_on_ingredients: "venter på at du fyller inn ingrediensdata",
   needs_review: "venter på manuell vurdering",
   rejected: "forkastet",
   published: "publisert",

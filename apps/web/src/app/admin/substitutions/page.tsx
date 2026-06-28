@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { Ingredient } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 import { loadSubstitutionsForRecipe } from "@/lib/supabase/ingredient-substitution";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { EmptyState, PageHeader } from "../_components/admin-ui";
 import { SubstitutionsAdmin, type AdminRecipe, type CorpusItem } from "./SubstitutionsAdmin";
 
 export const metadata: Metadata = {
@@ -67,20 +67,15 @@ export default async function AdminSubstitutionsPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <p className="text-sm text-gray-500">
-        <Link href="/admin" className="hover:underline">
-          ← Admin
-        </Link>
-      </p>
-      <h1 className="mt-2 text-2xl font-semibold text-gray-900">Substitusjoner</h1>
-      <p className="mt-2 text-sm text-gray-600">
-        Velg en ingrediens i en oppskrift og legg til hva den kan byttes ut med. Søk på vanlig
-        ingrediensnavn, og legg til ett alternativ om gangen. Alternativene vises for brukerne på
-        oppskriftssiden og i matlagingsmodus.
-      </p>
+      <PageHeader
+        title="Substitusjoner"
+        lede="Velg en ingrediens i en oppskrift og legg til hva den kan byttes ut med. Søk på vanlig ingrediensnavn, og legg til ett alternativ om gangen. Alternativene vises for brukerne på oppskriftssiden og i matlagingsmodus."
+      />
 
       {recipes.length === 0 ? (
-        <p className="mt-8 text-sm text-gray-500">Ingen oppskrifter å vise.</p>
+        <div className="mt-8">
+          <EmptyState>Ingen oppskrifter å vise.</EmptyState>
+        </div>
       ) : (
         <SubstitutionsAdmin recipes={recipes} corpus={corpus} />
       )}

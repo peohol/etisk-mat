@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import Link from "next/link";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
 import { loadRecipeAdminStates } from "@/lib/supabase/recipe-admin-state";
+import { Banner, EmptyState, PageHeader, Section } from "../_components/admin-ui";
+import type { PillTone } from "../_components/labels";
 import { ConfirmDeleteButton } from "../ingredient-registry/ConfirmDeleteButton";
 import { deleteRecipe, hideRecipe, restoreRecipe } from "./actions";
 
@@ -14,41 +14,32 @@ export const metadata: Metadata = {
 // Leser admins skjul/slett-overlegg fra Supabase per forespørsel – kan ikke være statisk.
 export const dynamic = "force-dynamic";
 
-const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
+const STATUS_BANNER: Record<string, { tone: PillTone; text: string }> = {
   hidden: {
-    tone: "bg-green-50 text-green-800 border-green-200",
+    tone: "success",
     text: "Oppskriften er skjult. Du kan gjenopprette den når som helst.",
   },
   deleted: {
-    tone: "bg-green-50 text-green-800 border-green-200",
+    tone: "success",
     text: "Oppskriften er slettet permanent.",
   },
   restored: {
-    tone: "bg-green-50 text-green-800 border-green-200",
+    tone: "success",
     text: "Oppskriften er gjenopprettet og vises igjen.",
   },
   permanent: {
-    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    tone: "warning",
     text: "Permanent slettede oppskrifter kan ikke gjenopprettes.",
   },
   nostore: {
-    tone: "bg-amber-50 text-amber-800 border-amber-200",
-    text: "Supabase er ikke konfigurert i dette miljøet – ingen endring ble lagret.",
+    tone: "warning",
+    text: "Databasen er ikke tilgjengelig i dette miljøet – ingen endring ble lagret.",
   },
   error: {
-    tone: "bg-red-50 text-red-800 border-red-200",
+    tone: "danger",
     text: "Klarte ikke å lagre endringen. Prøv igjen.",
   },
 };
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mt-8">
-      <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-      <div className="mt-3">{children}</div>
-    </section>
-  );
-}
 
 /** En oppskrift slik admin-listen viser den (tittel + slug; tittel faller tilbake til slug). */
 interface RecipeRow {
@@ -60,7 +51,6 @@ function RecipeMeta({ recipe }: { recipe: RecipeRow }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
       <span className="font-medium text-gray-900">{recipe.title}</span>
-      <span className="text-xs text-gray-400">{recipe.slug}</span>
     </div>
   );
 }
@@ -94,25 +84,22 @@ export default async function AdminRecipesPage({
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <p className="text-sm text-gray-500">
-        <Link href="/admin" className="hover:underline">
-          ← Admin
-        </Link>
-      </p>
-      <h1 className="mt-2 text-2xl font-semibold text-gray-900">Oppskrifter</h1>
-      <p className="mt-2 text-sm text-gray-600">
-        Styr hvilke publiserte oppskrifter som vises i appen. <strong>Skjul</strong> tar oppskriften
-        ut av visningen, men beholder den så du kan gjenopprette den senere. <strong>Slett</strong>{" "}
-        fjerner den permanent og kan ikke angres.
-      </p>
+      <PageHeader
+        title="Oppskrifter"
+        lede={
+          <>
+            Styr hvilke publiserte oppskrifter som vises i appen. <strong>Skjul</strong> tar
+            oppskriften ut av visningen, men beholder den så du kan gjenopprette den senere.{" "}
+            <strong>Slett</strong> fjerner den permanent og kan ikke angres.
+          </>
+        }
+      />
 
-      {banner ? (
-        <p className={`mt-4 rounded-lg border p-3 text-sm ${banner.tone}`}>{banner.text}</p>
-      ) : null}
+      {banner ? <Banner tone={banner.tone}>{banner.text}</Banner> : null}
 
-      <Section title={`Synlige (${visible.length})`}>
+      <Section title="Synlige" count={visible.length}>
         {visible.length === 0 ? (
-          <p className="text-sm text-gray-600">Ingen synlige oppskrifter.</p>
+          <EmptyState>Ingen synlige oppskrifter.</EmptyState>
         ) : (
           <ul className="space-y-3">
             {visible.map((recipe) => (
@@ -142,9 +129,9 @@ export default async function AdminRecipesPage({
         )}
       </Section>
 
-      <Section title={`Skjulte (${hidden.length})`}>
+      <Section title="Skjulte" count={hidden.length}>
         {hidden.length === 0 ? (
-          <p className="text-sm text-gray-600">Ingen skjulte oppskrifter.</p>
+          <EmptyState>Ingen skjulte oppskrifter.</EmptyState>
         ) : (
           <ul className="space-y-3">
             {hidden.map((recipe) => (
@@ -175,7 +162,7 @@ export default async function AdminRecipesPage({
       </Section>
 
       {deleted.length > 0 ? (
-        <Section title={`Slettet permanent (${deleted.length})`}>
+        <Section title="Slettet permanent" count={deleted.length}>
           <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
             {deleted.map((recipe) => (
               <li key={recipe.slug} className="flex items-center justify-between gap-3 p-3">

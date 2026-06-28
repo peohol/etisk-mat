@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import Link from "next/link";
 import {
   canonicalIngredientsByCategory,
   loadPipelineAdminData,
@@ -9,50 +7,38 @@ import {
   type ReviewedDraftView,
 } from "@/data/ingredient-review";
 import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
+import { Banner, EmptyState, Pill, PageHeader, Section } from "../_components/admin-ui";
+import { INGREDIENT_DECISION_LABEL } from "../_components/labels";
+import type { PillTone } from "../_components/labels";
 import { decideIngredient, undoDecision } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Ingrediens-reviewkø (admin) – Etisk mat",
+  title: "Ingrediens-review (admin) – Etisk mat",
   robots: { index: false, follow: false },
 };
 
-// Leser admins beslutninger fra Supabase per forespørsel (ADR 0066) – kan ikke være statisk.
+// Leser admins beslutninger fra Supabase per forespørsel – kan ikke være statisk.
 export const dynamic = "force-dynamic";
 
-const DECISION_LABEL: Record<string, string> = {
-  approved_new: "Godkjent som ny",
-  matched_existing: "Slått sammen",
-  rejected: "Avvist",
-};
-
-const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
-  ok: { tone: "bg-green-50 text-green-800 border-green-200", text: "Beslutningen er lagret." },
+const STATUS_BANNER: Record<string, { tone: PillTone; text: string }> = {
+  ok: { tone: "success", text: "Beslutningen er lagret." },
   undone: {
-    tone: "bg-gray-50 text-gray-700 border-gray-200",
-    text: "Beslutningen er angret – utkastet er tilbake i køen.",
+    tone: "neutral",
+    text: "Beslutningen er angret – ingrediensen er tilbake i køen.",
   },
   nomatch: {
-    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    tone: "warning",
     text: "Velg en ingrediens å slå sammen med før du trykker «Slå sammen».",
   },
   nostore: {
-    tone: "bg-amber-50 text-amber-800 border-amber-200",
-    text: "Supabase er ikke konfigurert i dette miljøet – beslutningen ble ikke lagret.",
+    tone: "warning",
+    text: "Databasen er ikke tilgjengelig i dette miljøet – beslutningen ble ikke lagret.",
   },
   error: {
-    tone: "bg-red-50 text-red-800 border-red-200",
+    tone: "danger",
     text: "Klarte ikke å lagre beslutningen. Prøv igjen.",
   },
 };
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mt-8">
-      <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-      <div className="mt-3">{children}</div>
-    </section>
-  );
-}
 
 /** Nedtrekk med alle kanoniske ingredienser gruppert (optgroup) etter kategori. */
 function MatchSelect({ groups, name }: { groups: CanonicalCategoryGroup[]; name: string }) {
@@ -95,42 +81,29 @@ export default async function AdminIngredientReviewPage({
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <p className="text-sm text-gray-500">
-        <Link href="/admin" className="hover:underline">
-          ← Admin
-        </Link>
-      </p>
-      <h1 className="mt-2 text-2xl font-semibold text-gray-900">Ingrediens-reviewkø</h1>
-      <p className="mt-2 text-sm text-gray-600">
-        Nye ingredienser pipelinen har opprettet (create_new), som ikke ble matchet mot korpuset.
-        Godkjenn som ny, slå sammen med en eksisterende ingrediens, eller avvis. Beslutningene
-        lagres i Supabase – ingen filredigering. («Supabase som fasit, filer som innboks», ADR
-        0066.)
-      </p>
+      <PageHeader
+        title="Ingrediens-review"
+        lede="Nye ingredienser behandlingen har funnet, men ikke kjente igjen fra før. For hver av dem: godkjenn den som en ny ingrediens, slå den sammen med en du allerede har, eller avvis den."
+      />
 
-      {banner ? (
-        <p className={`mt-4 rounded-lg border p-3 text-sm ${banner.tone}`}>{banner.text}</p>
-      ) : null}
+      {banner ? <Banner tone={banner.tone}>{banner.text}</Banner> : null}
 
       {!available ? (
-        <p className="mt-8 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
-          Fant ikke pipeline-køen (data/pipeline) i dette miljøet.
-        </p>
+        <Banner tone="neutral">
+          Fant ikke pipeline-køen i dette miljøet, så det er ingenting å vise her ennå.
+        </Banner>
       ) : (
         <>
-          <Section title={`Venter på review (${pending.length})`}>
+          <Section title="Venter på deg" count={pending.length}>
             {pending.length === 0 ? (
-              <p className="text-sm text-gray-600">Ingen ingredienser venter på review. 🎉</p>
+              <EmptyState>Ingen ingredienser venter på review. 🎉</EmptyState>
             ) : (
               <ul className="space-y-4">
                 {pending.map((draft) => (
                   <li key={draft.id} className="rounded-lg border border-gray-200 p-4">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <span className="font-medium text-gray-900">{draft.canonicalName}</span>
-                      <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
-                        {draft.category}
-                      </span>
-                      <span className="text-xs text-gray-400">{draft.id}</span>
+                      <Pill>{draft.category}</Pill>
                     </div>
                     {draft.note ? (
                       <p className="mt-1 text-sm text-amber-700">{draft.note}</p>
@@ -175,17 +148,18 @@ export default async function AdminIngredientReviewPage({
             )}
           </Section>
 
-          <Section title={`Vurdert (${decided.length})`}>
+          <Section title="Ferdig vurdert" count={decided.length}>
             {decided.length === 0 ? (
-              <p className="text-sm text-gray-600">Ingen beslutninger ennå.</p>
+              <EmptyState>Ingen beslutninger ennå.</EmptyState>
             ) : (
               <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
                 {decided.map((draft: ReviewedDraftView) => (
                   <li key={draft.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
                     <span className="font-medium text-gray-900">{draft.canonicalName}</span>
-                    <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
-                      {DECISION_LABEL[draft.decision.decision] ?? draft.decision.decision}
-                    </span>
+                    <Pill>
+                      {INGREDIENT_DECISION_LABEL[draft.decision.decision] ??
+                        draft.decision.decision}
+                    </Pill>
                     {draft.decision.matchedIngredientId ? (
                       <span className="text-sm text-gray-600">
                         →{" "}
