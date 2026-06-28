@@ -14,9 +14,6 @@ export interface ScoreState {
   value?: number;
 }
 
-/** Dimensjonene som vises på oppskriftskort. */
-export const CARD_DIMENSIONS: ScoreDimension[] = ["health", "environment", "price", "ethics"];
-
 /**
  * Dimensjonene som vises i full skårliste på detaljsiden (pris vises som faktatall, ikke skår).
  * Etikk står sist fordi den er en samlet vurdering bygd på de øvrige (helse, miljø, dyrevelferd) –
@@ -310,12 +307,4 @@ export function barFillStyle(state: ScoreState): BarFillStyle {
     };
   }
   return { background: bandColor(state).solid };
-}
-
-/** Slå opp én skår etter dimensjon i en liste (oppskriftsskårer er en `Score[]`). */
-export function scoreFor(
-  scores: readonly Score[] | undefined,
-  dimension: ScoreDimension,
-): Score | undefined {
-  return scores?.find((score) => score.dimension === dimension);
 }
