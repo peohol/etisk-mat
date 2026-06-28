@@ -270,6 +270,18 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         gate, `manual_entry`-kilde) og knytter på `provenanceRunId` for sporbarhet til agent-kjøringen.
         **Kilde-arkitektur (ADR 0124):** et agent-forslag har ingen egen kilde; review-steget fester en
         ekte kilde (admin), agent-runen spores via `provenanceRunId`. Tester.
+  - [x] **Slice 10 (#351) – konsistent, jargongfri admin-UX på tvers av ALLE flatene** (ikke bare
+        substitusjoner). Delt komponentkit (`apps/web/src/app/admin/_components/`): `admin-ui.tsx`
+        (`PageHeader`/`Section`/`Banner`/`Pill`/`EmptyState`/`BackLink`), `labels.ts` (oversetter rå
+        pipeline-statuser/beslutninger til menneskespråk – `candidateStatusLabel` m/tone), og
+        `AdminNav.tsx` (vedvarende navigasjon mellom verktøyene, mest spesifikke lenke aktiv) montert
+        i admin-layouten. Anvendt på pipeline, ingrediens-review, ingrediensregister, oppskrifter, ny
+        oppskrift, substitusjoner og kandidat-detalj: rå statuser → «Til vurdering»/«Under arbeid»/
+        «Publisert»/«Mangler ingrediensdata» m/farge; interne id-er, ADR-referanser og CLI-kommandoer
+        fjernet fra brukerrettet tekst; «Supabase» → «Databasen» i admin-varsler. Codex-review fanget
+        at `blocked_on_ingredients` (ADR 0093) falt til nøytral «Under arbeid» – nå eksplisitt
+        «Mangler ingrediensdata» m/advarselstone + handlingsrettet «neste steg». Vitest for
+        labels-helperen.
   - [ ] **Senere slices (egne PR-er):** wiring inn i orkestrator/pipeline + admin-review-UI (lagre agent-
         forslag som review-kandidater, forhåndsfyll godkjenningsskjemaet). Avhenger av modell-tilkobling i
         drift (ADR 0053-håndtrykket).
