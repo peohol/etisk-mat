@@ -207,16 +207,20 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         `verify.sql`-sjekker + `SupabaseIngredientSubstitutionRepository` (validerer, UUID-policy,
         linjeposisjon-pre-sjekk; `replaceForRecipe`/`listByRecipe`, speiler RecipeStep-repoet) +
         row/store-mapping + tester. Kjørt mot DEV via GitHub Actions.
-  - [x] **Slice 3 (#343):** visning i ingredienslista – `RecipeIngredientView.substitutions` (oppslåtte
+  - [x] **Slice 3 (#344):** visning i ingredienslista – `RecipeIngredientView.substitutions` (oppslåtte
         alternativnavn + valgfri ratio/rationale, nøklet på linjeposisjon) bygges i `pipelineRecipeView`
         (navn løst mot hele korpuset, `mvtIngredientById`), og `RecipeDetail` viser en «↔ kan byttes
         med …»-note under linjen (speiler `SubRecipeNote`). Eksempel-substitusjoner (`recipe-substitutions.ts`,
         `isExampleData`, merket «eksempel») for `recipe-eggerore` (smør → olivenolje/rapsolje) og
         `recipe-rod-linsegryte` (rapsolje → olivenolje) + ren resolver + tester. Ekte data leses senere
         fra `ingredient_substitutions`-laget (#342).
-  - [ ] **Senere slices (egne PR-er):** vis substitusjonene i matlagingsmodus (cook-mode); les ekte
-        substitusjoner fra `ingredient_substitutions` (#342) i web-visningen; KI-agent-prompt +
-        review-flyt for agent-genererte forslag.
+  - [x] **Slice 4 (#345):** visning i matlagingsmodus (cook-mode) – «finn frem»-lista viser nå «↔ kan
+        byttes med …» under hver ingrediens (`GatherItem.substitutions`, samme resolver/kilde som
+        ingredienslista; navn løst mot korpuset i `cook/page.tsx`). Eksempeldata merket «eksempel».
+        «Vis i appen» er nå dekket på begge flatene.
+  - [ ] **Senere slices (egne PR-er):** les ekte substitusjoner fra `ingredient_substitutions` (#342)
+        i web-visningen (live Supabase-sti i stedet for eksempeldata); admin-UI for å legge inn
+        substitusjoner; KI-agent-prompt + review-flyt for agent-genererte forslag.
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
       forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet til steg).
 

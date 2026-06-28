@@ -4,6 +4,7 @@ import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory, Recipe } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { substitutionsByRecipeId, resolveLineSubstitutions } from "@/data/recipe-substitutions";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
@@ -31,6 +32,12 @@ const ingredientsById: ReadonlyMap<string, Ingredient> = new Map<string, Ingredi
  * så brukeren slipper å løpe frem og tilbake på kjøkkenet.
  */
 function buildGatherGroups(recipe: Recipe): GatherGroup[] {
+  // Linjenivå-substitusjoner (ADR 0124): samme kilde/resolver som ingredienslista (recipe-data.ts),
+  // navn løst mot korpuset. No-op for oppskrifter uten substitusjoner.
+  const lineSubstitutions = resolveLineSubstitutions(
+    substitutionsByRecipeId.get(recipe.id) ?? [],
+    (ingredientId) => ingredientsById.get(ingredientId)?.canonicalName ?? ingredientId,
+  );
   const byCategory = new Map<IngredientCategory, GatherGroup["items"]>();
   recipe.ingredients.forEach((line, position) => {
     const ingredient = ingredientsById.get(line.ingredientId);
@@ -42,8 +49,15 @@ function buildGatherGroups(recipe: Recipe): GatherGroup[] {
       line.displayQuantity !== undefined && line.displayUnit !== undefined
         ? `${line.displayQuantity} ${line.countedUnit ?? line.displayUnit}`
         : undefined;
+    const substitutions = lineSubstitutions.get(position);
     const items = byCategory.get(category) ?? [];
-    items.push({ position, name, quantity, note: line.note });
+    items.push({
+      position,
+      name,
+      quantity,
+      note: line.note,
+      ...(substitutions !== undefined ? { substitutions } : {}),
+    });
     byCategory.set(category, items);
   });
 
