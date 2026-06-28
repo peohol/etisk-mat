@@ -67,6 +67,16 @@ describe("suggestSubstitutions (frakoblet)", () => {
     expect(result.data).toBeUndefined();
   });
 
+  it("oppdiktet alternativ utenfor korpuset → needs_review (LLM-output er ikke til å stole på)", async () => {
+    const response = validResponse();
+    response.suggestions[0]!.alternatives = [{ ingredientId: "ing-finnes-ikke" }];
+    const client = createStubModelClient(() => JSON.stringify(response));
+    const result = await suggestSubstitutions(input, client, { now: fixedNow, createId: seqId });
+
+    expect(result.run.status).toBe("needs_review");
+    expect(result.data).toBeUndefined();
+  });
+
   it("«erstatt X med X» → needs_review (alternativ = linjens egen ingrediens)", async () => {
     const response = validResponse();
     response.suggestions[0]!.alternatives = [{ ingredientId: "ing-smor" }];

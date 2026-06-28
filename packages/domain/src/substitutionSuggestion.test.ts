@@ -74,16 +74,17 @@ describe("SubstitutionSuggestionResult", () => {
 describe("substitutionSuggestionSchemaFor", () => {
   // Linje 0 = smør, linje 1 = salt.
   const lineIngredientIds = ["ing-smor", "ing-salt"];
+  const allowedAlternativeIds = ["ing-olivenolje", "ing-rapsolje"];
 
-  it("godtar forslag bundet til gyldige linjer", () => {
-    const schema = substitutionSuggestionSchemaFor(lineIngredientIds);
+  it("godtar forslag bundet til gyldige linjer og tillatte erstatninger", () => {
+    const schema = substitutionSuggestionSchemaFor(lineIngredientIds, allowedAlternativeIds);
     expect(schema.safeParse(validResult()).success).toBe(true);
   });
 
   it("avviser forslag på en linje utenfor oppskriften", () => {
     const result = validResult();
     suggestionAt(result, 0).recipeIngredientPosition = 9; // bare 2 linjer finnes
-    const schema = substitutionSuggestionSchemaFor(lineIngredientIds);
+    const schema = substitutionSuggestionSchemaFor(lineIngredientIds, allowedAlternativeIds);
     expect(schema.safeParse(result).success).toBe(false);
   });
 
@@ -91,7 +92,21 @@ describe("substitutionSuggestionSchemaFor", () => {
     const result = validResult();
     // Linje 0 bruker ing-smor; å «erstatte» smør med smør er ingen substitusjon.
     suggestionAt(result, 0).alternatives = [{ ingredientId: "ing-smor" }];
-    const schema = substitutionSuggestionSchemaFor(lineIngredientIds);
+    const schema = substitutionSuggestionSchemaFor(lineIngredientIds, allowedAlternativeIds);
     expect(schema.safeParse(result).success).toBe(false);
+  });
+
+  it("avviser et oppdiktet alternativ utenfor korpuset (LLM-output er ikke til å stole på)", () => {
+    const result = validResult();
+    suggestionAt(result, 0).alternatives = [{ ingredientId: "ing-finnes-ikke" }];
+    const schema = substitutionSuggestionSchemaFor(lineIngredientIds, allowedAlternativeIds);
+    expect(schema.safeParse(result).success).toBe(false);
+  });
+
+  it("håndhever IKKE korpus-medlemskap når allowedAlternativeIds utelates", () => {
+    const result = validResult();
+    suggestionAt(result, 0).alternatives = [{ ingredientId: "ing-hva-som-helst" }];
+    const schema = substitutionSuggestionSchemaFor(lineIngredientIds);
+    expect(schema.safeParse(result).success).toBe(true);
   });
 });

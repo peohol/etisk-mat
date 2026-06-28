@@ -91,16 +91,26 @@ export const SubstitutionSuggestionResult = z
 export type SubstitutionSuggestionResult = z.infer<typeof SubstitutionSuggestionResult>;
 
 /**
- * Bygger et `SubstitutionSuggestionResult`-skjema BUNDET til oppskriftens faktiske ingredienslinjer.
- * `lineIngredientIds[i]` er ingrediens-id-en på linje `i` (i posisjonsrekkefølge), slik at vi
- * deterministisk kan avvise to feilkilder agenten ellers kunne falle i (samme mønster som
- * `recipeStepGenerationSchemaFor`):
+ * Bygger et `SubstitutionSuggestionResult`-skjema BUNDET til oppskriftens faktiske ingredienslinjer
+ * OG til korpuset av tillatte erstatninger. `lineIngredientIds[i]` er ingrediens-id-en på linje `i`
+ * (i posisjonsrekkefølge); `allowedAlternativeIds` er id-ene agenten har lov å foreslå (korpuset i
+ * promptens «Tilgjengelige erstatninger»). Slik kan vi deterministisk avvise tre feilkilder agenten
+ * ellers kunne falle i (samme mønster som `recipeStepGenerationSchemaFor`):
  *
- *   - et forslag på en posisjon utenfor oppskriftens linjer (0..n-1), og
- *   - et alternativ som er den SAMME ingrediensen som linjen allerede bruker (en ikke-substitusjon).
+ *   - et forslag på en posisjon utenfor oppskriftens linjer (0..n-1),
+ *   - et alternativ som er den SAMME ingrediensen som linjen allerede bruker (en ikke-substitusjon), og
+ *   - et alternativ utenfor det tillatte korpuset (LLM-output er ikke til å stole på – en oppdiktet
+ *     id som `ing-finnes-ikke` har ingen DB-/domene-FK som fanger den senere, så den må avvises her).
+ *
+ * Når `allowedAlternativeIds` utelates håndheves IKKE korpus-medlemskap (kun posisjon + X→X). Kallere
+ * som kjenner korpuset (workflowen) skal alltid oppgi det.
  */
-export function substitutionSuggestionSchemaFor(lineIngredientIds: readonly string[]) {
+export function substitutionSuggestionSchemaFor(
+  lineIngredientIds: readonly string[],
+  allowedAlternativeIds?: readonly string[],
+) {
   const count = lineIngredientIds.length;
+  const allowed = allowedAlternativeIds ? new Set(allowedAlternativeIds) : undefined;
   return SubstitutionSuggestionResult.superRefine((result, ctx) => {
     for (const suggestion of result.suggestions) {
       const position = suggestion.recipeIngredientPosition;
@@ -119,6 +129,13 @@ export function substitutionSuggestionSchemaFor(lineIngredientIds: readonly stri
             code: z.ZodIssueCode.custom,
             path: ["suggestions", "alternatives", index, "ingredientId"],
             message: `Alternativet '${alternative.ingredientId}' er samme ingrediens som linjen allerede bruker – ikke en substitusjon.`,
+          });
+        }
+        if (allowed && !allowed.has(alternative.ingredientId)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["suggestions", "alternatives", index, "ingredientId"],
+            message: `Alternativet '${alternative.ingredientId}' er ikke i korpuset av tillatte erstatninger (oppdiktede id-er avvises).`,
           });
         }
       });

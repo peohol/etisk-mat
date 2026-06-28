@@ -74,8 +74,13 @@ export function suggestSubstitutions(
     stepType: "extraction",
     promptVersion,
     prompt: substitutionSuggestionPrompt(input),
-    // Bundet til oppskriftens linjer: forslag på ugyldig posisjon eller «erstatt X med X» avvises.
-    schema: substitutionSuggestionSchemaFor(lineIngredientIdsByPosition(input)),
+    // Bundet til oppskriftens linjer OG korpuset: forslag på ugyldig posisjon, «erstatt X med X»,
+    // eller en oppdiktet id utenfor de tilgjengelige erstatningene avvises deterministisk (LLM-output
+    // er ikke til å stole på – prinsipp 3/9).
+    schema: substitutionSuggestionSchemaFor(
+      lineIngredientIdsByPosition(input),
+      input.availableIngredients.map((candidate) => candidate.id),
+    ),
     schemaName: "SubstitutionSuggestionResult",
     schemaVersion: promptVersion.version,
     client,
