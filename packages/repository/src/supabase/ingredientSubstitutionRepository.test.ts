@@ -9,16 +9,19 @@ import type {
 interface FakeStore extends IngredientSubstitutionRowStore {
   calls: { recipeId: string; substitutions: unknown[] }[];
   appendCalls: { recipeId: string; substitution: unknown }[];
+  deleteCalls: { recipeId: string; substitutionId: string }[];
   setStored(rows: IngredientSubstitutionRow[]): void;
 }
 
 function makeStore(ingredientPositions: number[]): FakeStore {
   const calls: FakeStore["calls"] = [];
   const appendCalls: FakeStore["appendCalls"] = [];
+  const deleteCalls: FakeStore["deleteCalls"] = [];
   let stored: IngredientSubstitutionRow[] = [];
   return {
     calls,
     appendCalls,
+    deleteCalls,
     setStored(rows) {
       stored = rows;
     },
@@ -27,6 +30,9 @@ function makeStore(ingredientPositions: number[]): FakeStore {
     },
     async addSubstitution(recipeId, substitution) {
       appendCalls.push({ recipeId, substitution });
+    },
+    async deleteSubstitution(recipeId, substitutionId) {
+      deleteCalls.push({ recipeId, substitutionId });
     },
     async selectByRecipeId() {
       return stored;
@@ -140,6 +146,13 @@ describe("SupabaseIngredientSubstitutionRepository", () => {
       repo(store).addForRecipe("recipe-kake", { ...substitution, confidence: 9 }),
     ).rejects.toBeInstanceOf(RepositoryValidationError);
     expect(store.appendCalls).toHaveLength(0);
+  });
+
+  it("deleteForRecipe sletter atomisk via store (ingen les-endre-skriv)", async () => {
+    const store = makeStore([]);
+    await repo(store).deleteForRecipe("recipe-kake", "sub-1");
+    expect(store.deleteCalls).toEqual([{ recipeId: "recipe-kake", substitutionId: "sub-1" }]);
+    expect(store.calls).toHaveLength(0);
   });
 
   it("leser og mapper lagrede rader til IngredientSubstitution", async () => {

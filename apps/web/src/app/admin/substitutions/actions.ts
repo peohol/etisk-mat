@@ -84,7 +84,7 @@ export async function saveSubstitution(input: {
   return { ok: true };
 }
 
-/** Fjern én substitusjon (les hele settet, filtrer ut id-en, skriv resten tilbake). */
+/** Fjern én substitusjon (atomisk enkeltrad-sletting – samtidighetstrygt, Codex P2). */
 export async function deleteSubstitution(input: {
   recipeId: string;
   substitutionId: string;
@@ -93,11 +93,7 @@ export async function deleteSubstitution(input: {
   const repo = getIngredientSubstitutionRepository();
   if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
   try {
-    const existing = await repo.listByRecipe(input.recipeId);
-    await repo.replaceForRecipe(
-      input.recipeId,
-      existing.filter((substitution) => substitution.id !== input.substitutionId),
-    );
+    await repo.deleteForRecipe(input.recipeId, input.substitutionId);
   } catch {
     return { ok: false, error: "Klarte ikke å fjerne substitusjonen." };
   }

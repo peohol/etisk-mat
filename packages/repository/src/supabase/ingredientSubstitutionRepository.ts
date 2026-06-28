@@ -148,6 +148,16 @@ export class SupabaseIngredientSubstitutionRepository {
     return validated;
   }
 
+  /**
+   * Sletter ÉN substitusjon atomisk (enkeltrad-DELETE på id + recipeId) – samtidighetstrygt, i
+   * motsetning til les-endre-skriv. No-op hvis raden ikke finnes.
+   */
+  async deleteForRecipe(recipeId: string, substitutionId: string): Promise<void> {
+    this.assertIdPolicy(recipeId, "recipeId");
+    this.assertIdPolicy(substitutionId, "id");
+    await this.store.deleteSubstitution(recipeId, substitutionId);
+  }
+
   /** Henter de lagrede substitusjonene for en oppskrift, ordnet etter linjeposisjon. */
   async listByRecipe(recipeId: string): Promise<IngredientSubstitution[]> {
     this.assertIdPolicy(recipeId, "recipeId");
