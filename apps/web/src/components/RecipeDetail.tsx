@@ -209,6 +209,38 @@ function SubRecipeNote({
   );
 }
 
+/**
+ * Liten visning av linjenivå-substitusjoner (ADR 0124): konkrete erstatnings-alternativer for nettopp
+ * denne ingredienslinjen, med oppslåtte navn + valgfri kontekst. Rendres som en egen linje under
+ * ingrediensen (no-op når linjen ikke har substitusjoner). Eksempeldata merkes tydelig.
+ */
+function SubstitutionNote({
+  substitutions,
+}: {
+  substitutions: NonNullable<RecipeView["ingredients"][number]["substitutions"]>;
+}) {
+  const alternatives = substitutions.alternatives.map((alt, index) => {
+    const ratio = alt.ratio !== undefined ? ` (${Math.round(alt.ratio * 100)} %)` : "";
+    const note = alt.note ? ` – ${alt.note}` : "";
+    return (
+      <span key={`${alt.ingredientId}-${index}`}>
+        {index > 0 ? ", " : ""}
+        {lowerFirst(alt.name)}
+        {ratio}
+        {note}
+      </span>
+    );
+  });
+  return (
+    <span className="em-faint" style={{ display: "block", fontSize: 11.5, marginTop: 2 }}>
+      <Icon name="swap" size={10} style={{ marginRight: 3, verticalAlign: "-1px" }} />
+      kan byttes med: {alternatives}
+      {substitutions.rationale ? ` · ${lowerFirst(substitutions.rationale)}` : ""}
+      {substitutions.isExampleData ? " (eksempel)" : ""}
+    </span>
+  );
+}
+
 export function RecipeDetail({
   recipe,
   chips,
@@ -623,6 +655,9 @@ export function RecipeDetail({
                               </span>
                             ) : null}
                             {line.subRecipe ? <SubRecipeNote subRecipe={line.subRecipe} /> : null}
+                            {line.substitutions ? (
+                              <SubstitutionNote substitutions={line.substitutions} />
+                            ) : null}
                           </span>
                         </div>
                       );
@@ -704,6 +739,9 @@ export function RecipeDetail({
                             </span>
                           ) : null}
                           {line.subRecipe ? <SubRecipeNote subRecipe={line.subRecipe} /> : null}
+                          {line.substitutions ? (
+                            <SubstitutionNote substitutions={line.substitutions} />
+                          ) : null}
                         </span>
                       </div>
                     );
