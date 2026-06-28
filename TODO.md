@@ -226,9 +226,14 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         skriver hele settet via repo); Supabase-wrappere (`ingredient-substitution.ts`/`recipe.ts`).
         Skriving krever at oppskriften er i DB (FK + RPC-validering), så admin velger blant DB-
         oppskriftene – samme begrensning som live brukervurderinger.
-  - [ ] **Senere slices (egne PR-er):** les ekte substitusjoner fra `ingredient_substitutions` (#342)
-        i web-visningen (live Supabase-sti, foretrekk DB over eksempeldata via fixture→uuid-broen);
-        KI-agent-prompt + review-flyt for agent-genererte forslag.
+  - [x] **Slice 6 (#348):** les EKTE substitusjoner fra `ingredient_substitutions` (#342) i web-
+        visningen. Ny `getLiveLineSubstitutions(recipeFixtureId)` (fixture→uuid-bro som live-ratings,
+        navn løst mot korpuset) + ren `withLineSubstitutions`-override; oppskrifts- og cook-sidene
+        foretrekker DB-substitusjoner per forespørsel og faller tilbake til eksempeldata når DB er tom
+        (DB «vinner» for hele oppskriften, som live brukervurderinger). Tester. **Datakjeden er nå
+        komplett: admin legger inn → DB → visning + cook-mode.**
+  - [ ] **Senere slices (egne PR-er):** KI-agent-prompt + review-flyt for agent-genererte forslag
+        (avhenger av modell-tilkobling som er på vent).
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
       forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet til steg).
 

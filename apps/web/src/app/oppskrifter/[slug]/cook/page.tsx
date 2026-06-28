@@ -4,7 +4,12 @@ import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory, Recipe } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
-import { substitutionsByRecipeId, resolveLineSubstitutions } from "@/data/recipe-substitutions";
+import {
+  substitutionsByRecipeId,
+  resolveLineSubstitutions,
+  type LineSubstitutionView,
+} from "@/data/recipe-substitutions";
+import { getLiveLineSubstitutions } from "@/lib/substitutions/live-substitutions";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
@@ -31,13 +36,10 @@ const ingredientsById: ReadonlyMap<string, Ingredient> = new Map<string, Ingredi
  * Bygger «finn frem»-listen gruppert etter ingredienskategori (alle kryddere/grønnsaker/oljer samlet),
  * så brukeren slipper å løpe frem og tilbake på kjøkkenet.
  */
-function buildGatherGroups(recipe: Recipe): GatherGroup[] {
-  // Linjenivå-substitusjoner (ADR 0124): samme kilde/resolver som ingredienslista (recipe-data.ts),
-  // navn løst mot korpuset. No-op for oppskrifter uten substitusjoner.
-  const lineSubstitutions = resolveLineSubstitutions(
-    substitutionsByRecipeId.get(recipe.id) ?? [],
-    (ingredientId) => ingredientsById.get(ingredientId)?.canonicalName ?? ingredientId,
-  );
+function buildGatherGroups(
+  recipe: Recipe,
+  lineSubstitutions: ReadonlyMap<number, LineSubstitutionView>,
+): GatherGroup[] {
   const byCategory = new Map<IngredientCategory, GatherGroup["items"]>();
   recipe.ingredients.forEach((line, position) => {
     const ingredient = ingredientsById.get(line.ingredientId);
@@ -84,7 +86,16 @@ export default async function CookPage({ params }: { params: Promise<{ slug: str
 
   // Autoritative lagrede steg (ADR 0104) når de finnes – samme steg visningen bruker – ellers utledet.
   const steps = resolveGuidedSteps(recipe);
-  const gatherGroups = buildGatherGroups(recipe);
+  // Linjenivå-substitusjoner (ADR 0124): foretrekk ekte DB-substitusjoner; fall tilbake til
+  // eksempeldata når databasen ikke har noen for oppskriften. Navn løst mot korpuset.
+  const liveSubstitutions = await getLiveLineSubstitutions(recipe.id);
+  const lineSubstitutions =
+    liveSubstitutions ??
+    resolveLineSubstitutions(
+      substitutionsByRecipeId.get(recipe.id) ?? [],
+      (ingredientId) => ingredientsById.get(ingredientId)?.canonicalName ?? ingredientId,
+    );
+  const gatherGroups = buildGatherGroups(recipe, lineSubstitutions);
 
   return (
     <CookingMode

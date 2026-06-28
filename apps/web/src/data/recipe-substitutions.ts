@@ -88,6 +88,23 @@ export interface LineSubstitutionView {
 }
 
 /**
+ * Erstatter substitusjonene på en linjeliste med live-substitusjoner per linjeposisjon (ADR 0124).
+ * DB-en «vinner» for HELE oppskriften: linjer som ikke er i `liveByLine` får INGEN substitusjon (et
+ * eventuelt eksempel fjernes), akkurat som ekte brukervurderinger erstatter eksempelstemmene. Ren –
+ * brukes per forespørsel når databasen har ekte substitusjoner for oppskriften.
+ */
+export function withLineSubstitutions<T extends { substitutions?: LineSubstitutionView }>(
+  lines: readonly T[],
+  liveByLine: ReadonlyMap<number, LineSubstitutionView>,
+): T[] {
+  return lines.map((line, index) => {
+    const live = liveByLine.get(index);
+    const { substitutions: _drop, ...rest } = line;
+    return (live !== undefined ? { ...rest, substitutions: live } : rest) as T;
+  });
+}
+
+/**
  * Ren resolver: bygger en `recipeIngredientPosition` → visningssubstitusjon-map for én oppskrift.
  * `resolveName` slår opp et lesbart ingrediensnavn for et alternativs id (fallback til id-en selv).
  * Flere substitusjoner på samme linje slås sammen (alternativene konkateneres), så visningen er robust.
