@@ -210,33 +210,52 @@ export function assessMassProvenanceCoverage(
           covered: false,
         });
       }
-    } else if (line.canonicalUnit === "g" && line.displayUnit === "stk") {
-      if (line.countedUnit !== undefined) {
-        // Telt delenhet (ADR 0099): massen hviler på den eksplisitte grammassen på linjen, IKKE på
-        // ingrediensens standardvekt per HELE stykk. Gaten må derfor kreve provenance for linjens
-        // canonicalQuantity og kan ikke godta `gramPerPiece` (som gjelder den hele varen).
+    } else if (line.displayUnit === "stk" && line.countedUnit !== undefined) {
+      // Telt delenhet (ADR 0099/0123). Gaten må SPEILE masselagets forrang, ikke bare `canonicalUnit`
+      // (Codex P2): den utledede delenhet-stien har `canonicalQuantity`/`canonicalUnit` undefined.
+      if (line.canonicalQuantity !== undefined) {
+        // Eksplisitt grammasse på linjen VINNER i masselaget – krev provenance for nettopp den. Godta
+        // IKKE `gramPerCountedUnit` her: standardvekten kan være en annen masse enn den eksplisitte
+        // (f.eks. «1 fedd» med canonicalQuantity 2 mot en 3 g standardvekt) (Codex P2).
         requiredFacts.push({
-          description: `stk->g-grammasse for telt delenhet (${line.countedUnit}) på linje ${index}: krever eksplisitt canonicalQuantity (gramPerPiece gjelder den hele varen og brukes ikke).`,
+          description: `stk->g eksplisitt grammasse for telt delenhet (${line.countedUnit}) på linje ${index}.`,
           acceptable: [lineQuantitySource],
           covered: false,
         });
-      } else {
-        // Hele stykker: enten standardvekt per stk (gramPerPiece) eller en eksplisitt grammasse på linjen.
+      } else if (ingredient.gramPerCountedUnit?.[line.countedUnit] !== undefined) {
+        // Masselaget utleder massen fra den KILDEBELAGTE delenhet-standardvekten – krev provenance for den.
         requiredFacts.push({
-          description: `stk->g-grammasse for linje ${index}: gramPerPiece eller eksplisitt canonicalQuantity.`,
+          description: `stk->g delenhet-standardvekt (gramPerCountedUnit[${line.countedUnit}]) for linje ${index}.`,
           acceptable: [
             {
               subjectType: "ingredient",
               subjectId: ingredient.id,
-              attribute: "gramPerPiece",
-              valuePresent: ingredient.gramPerPiece !== undefined,
-              expectedValue: ingredient.gramPerPiece,
+              attribute: `gramPerCountedUnit.${line.countedUnit}`,
+              valuePresent: true,
+              expectedValue: ingredient.gramPerCountedUnit[line.countedUnit],
             },
-            lineQuantitySource,
           ],
           covered: false,
         });
       }
+      // Ellers: verken delenhet-standardvekt eller eksplisitt masse → masselaget gir INGEN massebidrag
+      // (ADR 0099), så linjen krever ingen masse-faktatall (samme som ADR 0029 stk-uten-masse).
+    } else if (line.canonicalUnit === "g" && line.displayUnit === "stk") {
+      // Hele stykker (countedUnit === undefined): standardvekt per stk (gramPerPiece) eller eksplisitt grammasse.
+      requiredFacts.push({
+        description: `stk->g-grammasse for linje ${index}: gramPerPiece eller eksplisitt canonicalQuantity.`,
+        acceptable: [
+          {
+            subjectType: "ingredient",
+            subjectId: ingredient.id,
+            attribute: "gramPerPiece",
+            valuePresent: ingredient.gramPerPiece !== undefined,
+            expectedValue: ingredient.gramPerPiece,
+          },
+          lineQuantitySource,
+        ],
+        covered: false,
+      });
     }
     // kanonisk `g` fra en `g`-visningsmengde: direkte måling, ingen faktatall.
 
