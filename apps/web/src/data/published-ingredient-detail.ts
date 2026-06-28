@@ -4,11 +4,16 @@
 // skåringskoden bare lastes av server-detaljsiden, ikke av søket/favoritt-laget.
 
 import type { EvidenceItem, Ingredient, Score } from "@etisk-mat/domain";
-import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import {
+  matvaretabellenImport,
+  MATVARETABELLEN_SOURCE_RECORD_ID,
+  MATVARETABELLEN_TITLE,
+} from "@etisk-mat/matvaretabellen";
 import { ingredientHealthScore } from "@etisk-mat/scoring";
 import type { SourceLike } from "@etisk-mat/ui";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
+import { loadPublishedPipelineData } from "@/data/published-recipes";
 
 /** `health`-bevis (per 100 g) per ingrediens-id fra korpuset, for næringstabell + helseskår. */
 const healthEvidenceByIngredientId = new Map<string, EvidenceItem[]>();
@@ -17,6 +22,57 @@ for (const item of matvaretabellenImport.evidence as EvidenceItem[]) {
   const list = healthEvidenceByIngredientId.get(item.subjectId) ?? [];
   list.push(item);
   healthEvidenceByIngredientId.set(item.subjectId, list);
+}
+
+/**
+ * Admin-innlagte næringsbevis (enter_data, ADR 0113; dimension `health`) per ingrediens-id, fra det
+ * bundlede pipeline-datasettet. Union-es inn under sammen med korpus-bevisene, slik at et manuelt fylt
+ * næringshull faktisk teller på ingredienssiden – samme union-mønster som miljø/velferd
+ * (`ingredient-impact.ts`) og pris (`ingredient-price.ts`), og som oppskriftsskåringen
+ * (`recipe-data.ts`) allerede bruker.
+ */
+const adminHealthEvidenceByIngredientId = (() => {
+  const map = new Map<string, EvidenceItem[]>();
+  for (const ev of loadPublishedPipelineData().adminEvidence) {
+    if (ev.subjectType !== "ingredient" || ev.subjectId === undefined) continue;
+    if (ev.dimension !== "health") continue;
+    const list = map.get(ev.subjectId) ?? [];
+    list.push(ev);
+    map.set(ev.subjectId, list);
+  }
+  return map;
+})();
+
+/** Matvaretabellen-kildemerket (standardkilden for næringstall). */
+const MATVARETABELLEN_TAG: SourceLike = {
+  id: MATVARETABELLEN_SOURCE_RECORD_ID,
+  title: MATVARETABELLEN_TITLE,
+  approvalStatus: "approved",
+};
+
+/**
+ * Distinkte kildemerker for næringsradene som FAKTISK vises. Korpus-bevis bærer
+ * `sourceRecordId = src-matvaretabellen` (→ Matvaretabellen-merket); admin-innlagte enter_data-bevis
+ * har bare `source.id`/`title` (ennå ingen kilderegister-rad) – bevar dem, så en manuelt fylt rad
+ * ikke feilattribueres til Matvaretabellen (samme mønster som `distinctImpactSourceTags`).
+ */
+export function distinctNutritionSourceTags(items: readonly EvidenceItem[]): SourceLike[] {
+  const seen = new Set<string>();
+  const tags: SourceLike[] = [];
+  for (const item of items) {
+    const recordId = item.source.sourceRecordId;
+    const key = recordId ?? item.source.id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (recordId === MATVARETABELLEN_SOURCE_RECORD_ID) {
+      tags.push(MATVARETABELLEN_TAG);
+    } else if (recordId !== undefined) {
+      tags.push({ id: recordId, title: recordId, approvalStatus: "approved" });
+    } else {
+      tags.push({ id: item.source.id, title: item.source.title, approvalStatus: "approved" });
+    }
+  }
+  return tags;
 }
 
 /** Visningsrekkefølge: energi → makroer → mikronæring. Speiler live-detaljsiden (ADR 0100). */
@@ -65,6 +121,10 @@ function orderIndex(unit: string): number {
 export interface PublishedIngredientNutrition {
   /** Per-100g næringsverdier med kilde-påstand og confidence, i visningsrekkefølge. */
   evidence: NutritionEvidenceDetail[];
+  /** Distinkte kildemerker for næringsradene som vises (Matvaretabellen og/eller admin-innlagt). */
+  nutritionSources: SourceLike[];
+  /** Distinkte kildemerker for bevisene helseskåren FAKTISK brukte (tom når ingen skår). */
+  healthScoreSources: SourceLike[];
   /**
    * Helseskår fra de samme bevisene, eller `null` når formelen ikke brukte bevis. Bruker
    * `health@1.2.0` (nutrient profiling) når ingrediensen har utvidet næringsdata, ellers `health@1.1.0`
@@ -91,29 +151,39 @@ export interface PublishedIngredientNutrition {
  * skår når ingrediensen ikke har Matvaretabellen-bevis (f.eks. et pipeline-utkast uten korpus-rad).
  */
 export function publishedIngredientNutrition(ingredient: Ingredient): PublishedIngredientNutrition {
-  const all = healthEvidenceByIngredientId.get(ingredient.id) ?? [];
+  // Union korpus-bevis med admin-innlagte næringsbevis (enter_data), så et manuelt fylt hull teller
+  // i BÅDE næringstabellen og helseskåren – konsistent med oppskriftsskåringen.
+  const all = [
+    ...(healthEvidenceByIngredientId.get(ingredient.id) ?? []),
+    ...(adminHealthEvidenceByIngredientId.get(ingredient.id) ?? []),
+  ];
+  const filtered = all.filter(
+    (item) =>
+      item.value !== undefined && item.valueUnit !== undefined && item.valueBasis === "per_100g",
+  );
   const evidence: NutritionEvidenceDetail[] = dropRedundantLegacySugar(
-    all
-      .filter(
-        (item) =>
-          item.value !== undefined &&
-          item.valueUnit !== undefined &&
-          item.valueBasis === "per_100g",
-      )
-      .map((item) => ({
-        valueUnit: item.valueUnit as string,
-        value: item.value as number,
-        claim: item.claim,
-        confidence: item.confidence,
-        notes: item.notes ?? null,
-      })),
+    filtered.map((item) => ({
+      valueUnit: item.valueUnit as string,
+      value: item.value as number,
+      claim: item.claim,
+      confidence: item.confidence,
+      notes: item.notes ?? null,
+    })),
   ).sort((a, b) => orderIndex(a.valueUnit) - orderIndex(b.valueUnit));
+  const nutritionSources = distinctNutritionSourceTags(filtered);
 
   let healthScore: Score | null = null;
+  let healthScoreSources: SourceLike[] = [];
   if (all.length > 0) {
     const computed = ingredientHealthScore({ ingredient, evidence: all });
     // Vis kun når formelen faktisk BRUKTE bevis (ellers en misvisende gulv-skår).
-    healthScore = computed.explanation.evidenceIds.length > 0 ? computed : null;
+    if (computed.explanation.evidenceIds.length > 0) {
+      healthScore = computed;
+      // Kildemerker for de bevisene skåren FAKTISK brukte, så en admin-fylt helseskår ikke
+      // feilattribueres til Matvaretabellen (samme behandling som næringstabellen).
+      const usedIds = new Set(computed.explanation.evidenceIds);
+      healthScoreSources = distinctNutritionSourceTags(all.filter((item) => usedIds.has(item.id)));
+    }
   }
 
   // Miljø/velferd: delt, korpus-uavhengig beregning fra `@etisk-mat/impact` (Fase 5).
@@ -121,7 +191,9 @@ export function publishedIngredientNutrition(ingredient: Ingredient): PublishedI
 
   return {
     evidence,
+    nutritionSources,
     healthScore,
+    healthScoreSources,
     ...impact,
   };
 }

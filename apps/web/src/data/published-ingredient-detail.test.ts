@@ -1,7 +1,35 @@
 import { describe, expect, it } from "vitest";
-import type { Ingredient } from "@etisk-mat/domain";
+import type { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { publishedIngredientNutrition } from "./published-ingredient-detail";
+import {
+  distinctNutritionSourceTags,
+  publishedIngredientNutrition,
+} from "./published-ingredient-detail";
+
+/** Et næringsbevis med en minimal kilde (for kildemerke-testene). */
+function nutritionEvidence(source: {
+  id: string;
+  title: string;
+  sourceRecordId?: string;
+}): EvidenceItem {
+  return {
+    id: "ev-1",
+    subjectType: "ingredient",
+    subjectId: "ing-test",
+    dimension: "health",
+    value: 5,
+    valueUnit: "g_protein",
+    valueBasis: "per_100g",
+    confidence: 0.7,
+    source: {
+      sourceType: "other",
+      retrievedAt: "2026-06-28T00:00:00.000Z",
+      retrievalMethod: "manual",
+      reliabilityTier: "unknown",
+      ...source,
+    },
+  } as unknown as EvidenceItem;
+}
 
 function ingredient(id: string): Ingredient {
   const found = matvaretabellenImport.ingredients.find((item) => item.id === id);
@@ -34,5 +62,52 @@ describe("publishedIngredientNutrition – miljø/velferd (Fase D, problem 6)", 
   it("beholder helseskåren uendret", () => {
     const result = publishedIngredientNutrition(ingredient("ing-mvt-gulrot"));
     expect(result.healthScore?.dimension).toBe("health");
+  });
+
+  it("oppgir Matvaretabellen som næringskilde for en korpus-ingrediens", () => {
+    const result = publishedIngredientNutrition(ingredient("ing-mvt-gulrot"));
+    expect(result.nutritionSources.some((source) => source.id === "src-matvaretabellen")).toBe(true);
+  });
+
+  it("attribuerer helseskåren til kildene den faktisk brukte (Matvaretabellen for korpus)", () => {
+    const result = publishedIngredientNutrition(ingredient("ing-mvt-gulrot"));
+    expect(result.healthScore).not.toBeNull();
+    expect(result.healthScoreSources.some((source) => source.id === "src-matvaretabellen")).toBe(
+      true,
+    );
+  });
+});
+
+describe("distinctNutritionSourceTags", () => {
+  it("mapper korpus-bevis til Matvaretabellen-merket", () => {
+    const tags = distinctNutritionSourceTags([
+      nutritionEvidence({
+        id: "src-mvt-1",
+        sourceRecordId: "src-matvaretabellen",
+        title: "Matvaretabellen 2024",
+      }),
+    ]);
+    expect(tags).toHaveLength(1);
+    expect(tags[0]?.id).toBe("src-matvaretabellen");
+  });
+
+  it("bevarer admin-innlagt kilde (ingen sourceRecordId), så den ikke feilattribueres", () => {
+    const tags = distinctNutritionSourceTags([
+      nutritionEvidence({ id: "src-admin-1", title: "Admin-bekreftet næring" }),
+    ]);
+    expect(tags).toHaveLength(1);
+    expect(tags[0]?.id).toBe("src-admin-1");
+    expect(tags[0]?.title).toBe("Admin-bekreftet næring");
+  });
+
+  it("deduper kilder og kan kombinere korpus + admin", () => {
+    const mvt = (id: string) =>
+      nutritionEvidence({ id, sourceRecordId: "src-matvaretabellen", title: "Matvaretabellen" });
+    const tags = distinctNutritionSourceTags([
+      mvt("src-mvt-a"),
+      mvt("src-mvt-b"),
+      nutritionEvidence({ id: "src-admin-1", title: "Admin" }),
+    ]);
+    expect(tags.map((t) => t.id).sort()).toEqual(["src-admin-1", "src-matvaretabellen"]);
   });
 });

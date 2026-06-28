@@ -143,9 +143,14 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         fallback-mønster som miljø/velferd. Ren kjerne `priceViewFromEvidence` (kr/kg fra per_kg/per_100g,
         bevarer kilden) + `IngredientPriceView.source` så admin-pris ikke feilattribueres til Kassalapp
         (ingredienssiden viser kildens eget merke). Tester.
+  - [x] **Slice 4 – admin-innlagt NÆRING på ingredienssiden:** `publishedIngredientNutrition` union-er nå
+        admin-innlagte næringsbevis (enter_data, dimension `health`) inn i BÅDE næringstabellen og
+        helseskåren – samme union-mønster som miljø/velferd og pris. `nutritionSources` utledes per kilde
+        (`distinctNutritionSourceTags`), så admin-fylte rader ikke feilattribueres til Matvaretabellen
+        (ingredienssiden viser kildens eget merke). Tester.
   - [ ] **Gjenstår:** «mangler data → review» (eksplisitt «ikke vurdert» vs. «ikke relevant» allerede
-        skilt for velferd); admin-innlagt NÆRING på ingredienssiden (samme union-mønster); og
-        live-stien (`getLiveIngredientDetail`) henter fortsatt bare `health`-bevis fra Supabase.
+        skilt for velferd); og live-stien (`getLiveIngredientDetail`) henter fortsatt bare `health`-bevis
+        fra Supabase (admin-union gjelder foreløpig katalog-/korpus-stien).
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige
