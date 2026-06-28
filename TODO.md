@@ -135,9 +135,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         på ingrediens-id; `publishedIngredientNutrition` delegerer (ingen endring for korpus-stien), og
         ingrediens-detaljsiden bruker den for den oppslåtte ingrediensen – så en live-ingrediens (f.eks.
         egg) som ikke er i det publiserte korpuset nå viser miljø/velferd. Tester.
+  - [x] **Slice 2 (#331):** admin-innlagte miljø-/velferdsbevis (enter_data, ADR 0113) union-es nå inn i
+        `ingredientImpactScores`, så et manuelt fylt hull teller på ingredienssiden – konsistent med
+        oppskriftsskåringen (`recipe-data.ts`). Ren kjerne `impactScoresFromEvidence` + tester.
   - [ ] **Gjenstår:** «mangler data → review» (eksplisitt «ikke vurdert» vs. «ikke relevant» allerede
-        skilt for velferd); pris/næring for live-ingredienser uten korpus-rad (live-stien henter i dag
-        bare `health`-bevis – utvid ev. til alle dimensjoner fra Supabase).
+        skilt for velferd); admin-innlagt PRIS/NÆRING på ingredienssiden (samme union-mønster); og
+        live-stien (`getLiveIngredientDetail`) henter fortsatt bare `health`-bevis fra Supabase.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

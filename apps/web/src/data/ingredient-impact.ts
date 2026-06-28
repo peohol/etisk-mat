@@ -12,6 +12,7 @@ import {
 } from "@etisk-mat/impact";
 import { environmentScoreV1, welfareScoreV1 } from "@etisk-mat/scoring";
 import type { SourceLike } from "@etisk-mat/ui";
+import { loadPublishedPipelineData } from "@/data/published-recipes";
 
 /** Kildemerker for de kildebelagte miljø-/velferdsdatasettene (provenance, CLAUDE.md). */
 const IMPACT_SOURCE_TAGS: Record<string, SourceLike> = {
@@ -31,10 +32,19 @@ export function distinctImpactSourceTags(
   const tags: SourceLike[] = [];
   for (const item of evidence) {
     if (!used.has(item.id)) continue;
-    const id = item.source.sourceRecordId;
-    if (id === undefined || seen.has(id)) continue;
-    seen.add(id);
-    tags.push(IMPACT_SOURCE_TAGS[id] ?? { id, title: id, approvalStatus: "approved" });
+    const recordId = item.source.sourceRecordId;
+    // Kuraterte datasett har `sourceRecordId` (kjent merke i IMPACT_SOURCE_TAGS). Admin-innlagte
+    // enter_data-bevis har derimot bare `source.id`/`title` (ennå ingen kilderegister-rad) – fall da
+    // tilbake til dem, så provenansen for nettopp den manuelle dataen ikke mistes (jf. recipe-data's
+    // kildemapping). Uten dette ville en admin-fylt skår vist seg helt uten kildemerke (Codex P2).
+    const key = recordId ?? item.source.id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (recordId !== undefined) {
+      tags.push(IMPACT_SOURCE_TAGS[recordId] ?? { id: recordId, title: recordId, approvalStatus: "approved" });
+    } else {
+      tags.push({ id: item.source.id, title: item.source.title, approvalStatus: "approved" });
+    }
   }
   return tags;
 }
@@ -56,17 +66,38 @@ export interface IngredientImpactScores {
 }
 
 /**
- * Miljø- og velferdsskår for en ingrediens, beregnet fra de kildebelagte `@etisk-mat/impact`-
- * datasettene nøklet på `ingredient.id`. Ren funksjon – ingen database/nettverk. Returnerer `null`-skår
- * (og tomme kildelister) når ingrediensens id ikke finnes i datasettene, eller når formelen ikke faktisk
- * brukte bevis (så vi aldri viser en misvisende gulv-skår). Uavhengig av korpus-medlemskap.
+ * Admin-innlagte bevis (enter_data, ADR 0113) per ingrediens-id og dimensjon, fra det bundlede
+ * pipeline-datasettet. Union-es inn under sammen med de kuraterte impact-datasettene, slik at et manuelt
+ * fylt miljø-/velferdshull faktisk teller på ingredienssiden – nøyaktig som i oppskriftsskåringen
+ * (`recipe-data.ts`), der admin-bevisene allerede union-es. Uten dette ville et hull admin har fylt
+ * fortsatt vises som «Ikke vurdert» på ingredienssiden (inkonsistens mot oppskriftsvisningen).
  */
-export function ingredientImpactScores(ingredient: Ingredient): IngredientImpactScores {
-  // Miljø: kildebelagte bevis (klima/areal/biodiversitet m.m.) → environment@1. Kun når bevis faktisk
-  // ble brukt, samme regel som helse.
+function adminEvidenceByDimension(dimension: "environment" | "welfare"): Map<string, EvidenceItem[]> {
+  const map = new Map<string, EvidenceItem[]>();
+  for (const evidence of loadPublishedPipelineData().adminEvidence) {
+    if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
+    if (evidence.dimension !== dimension) continue;
+    const list = map.get(evidence.subjectId) ?? [];
+    list.push(evidence);
+    map.set(evidence.subjectId, list);
+  }
+  return map;
+}
+const adminEnvironmentEvidenceByIngredientId = adminEvidenceByDimension("environment");
+const adminWelfareEvidenceByIngredientId = adminEvidenceByDimension("welfare");
+
+/**
+ * Ren kjerne: regn ut miljø-/velferdsskår fra EKSPLISITT oppgitte bevis-arrayer. Skåren vises kun når
+ * formelen faktisk BRUKTE bevis (ellers en misvisende gulv-skår). Velferd er bare relevant for animalske
+ * ingredienser (`welfareScoreV1` returnerer `applicable: false` ellers). Ingen database/nettverk.
+ */
+export function impactScoresFromEvidence(
+  ingredient: Ingredient,
+  environmentEvidence: readonly EvidenceItem[],
+  welfareEvidence: readonly EvidenceItem[],
+): IngredientImpactScores {
   let environmentScore: Score | null = null;
   let environmentSources: SourceLike[] = [];
-  const environmentEvidence = pipelineEnvironmentEvidenceByIngredientId.get(ingredient.id) ?? [];
   if (environmentEvidence.length > 0) {
     const computed = environmentScoreV1({ ingredient, evidence: [...environmentEvidence] });
     if (computed.explanation.evidenceIds.length > 0) {
@@ -75,11 +106,8 @@ export function ingredientImpactScores(ingredient: Ingredient): IngredientImpact
     }
   }
 
-  // Velferd: bare relevant for animalske ingredienser (welfareScoreV1 returnerer applicable=false ellers),
-  // og bare når det faktisk finnes velferdsbevis.
   let welfareScore: Score | null = null;
   let welfareSources: SourceLike[] = [];
-  const welfareEvidence = pipelineWelfareEvidenceByIngredientId.get(ingredient.id) ?? [];
   const welfareResult = welfareScoreV1({ ingredient, evidence: [...welfareEvidence] });
   if (welfareResult.applicable && welfareResult.score.explanation.evidenceIds.length > 0) {
     welfareScore = welfareResult.score;
@@ -93,4 +121,22 @@ export function ingredientImpactScores(ingredient: Ingredient): IngredientImpact
     welfareSources,
     welfareApplicable: welfareResult.applicable,
   };
+}
+
+/**
+ * Miljø- og velferdsskår for en ingrediens, beregnet fra de kildebelagte `@etisk-mat/impact`-
+ * datasettene UNION admin-innlagte bevis (enter_data), nøklet på `ingredient.id`. Returnerer `null`-skår
+ * (og tomme kildelister) når ingrediensens id ikke finnes i datasettene, eller når formelen ikke faktisk
+ * brukte bevis. Uavhengig av korpus-medlemskap.
+ */
+export function ingredientImpactScores(ingredient: Ingredient): IngredientImpactScores {
+  const environmentEvidence = [
+    ...(pipelineEnvironmentEvidenceByIngredientId.get(ingredient.id) ?? []),
+    ...(adminEnvironmentEvidenceByIngredientId.get(ingredient.id) ?? []),
+  ];
+  const welfareEvidence = [
+    ...(pipelineWelfareEvidenceByIngredientId.get(ingredient.id) ?? []),
+    ...(adminWelfareEvidenceByIngredientId.get(ingredient.id) ?? []),
+  ];
+  return impactScoresFromEvidence(ingredient, environmentEvidence, welfareEvidence);
 }

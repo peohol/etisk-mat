@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Ingredient } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { ingredientImpactScores } from "./ingredient-impact";
+import { pipelineEnvironmentEvidenceByIngredientId } from "@etisk-mat/impact";
+import { impactScoresFromEvidence, ingredientImpactScores } from "./ingredient-impact";
 
 const TS = "2026-06-01T00:00:00.000Z";
 
@@ -67,5 +68,53 @@ describe("ingredientImpactScores (Fase 5)", () => {
     expect(result.environmentSources).toEqual([]);
     expect(result.welfareScore).toBeNull();
     expect(result.welfareApplicable).toBe(false);
+  });
+});
+
+describe("impactScoresFromEvidence – union-mekanismen (admin-bevis, Fase 5 slice 2)", () => {
+  it("regner miljøskår fra EKSPLISITT oppgitte bevis (slik admin-fylte hull union-es inn)", () => {
+    // Bruk reelle miljøbevis, men RE-NØKLE dem til en ingrediens som IKKE finnes i impact-datasettene
+    // (slik et admin-fylt bevis er nøklet på sin egen ingrediens). Beviser at en admin-fylt miljørad
+    // alene gir en skår på ingredienssiden – akkurat som i oppskriftsskåringen.
+    const base = pipelineEnvironmentEvidenceByIngredientId.get("ing-mvt-gulrot") ?? [];
+    expect(base.length).toBeGreaterThan(0);
+    const adminEvidence = base.map((item) => ({ ...item, subjectId: "ing-admin-fylt" }));
+    const result = impactScoresFromEvidence(
+      syntheticIngredient({ id: "ing-admin-fylt", category: "grønnsak" }),
+      adminEvidence,
+      [],
+    );
+    expect(result.environmentScore?.dimension).toBe("environment");
+    expect(result.environmentSources.length).toBeGreaterThan(0);
+  });
+
+  it("uten bevis: ingen skår", () => {
+    const result = impactScoresFromEvidence(syntheticIngredient({ category: "grønnsak" }), [], []);
+    expect(result.environmentScore).toBeNull();
+    expect(result.welfareScore).toBeNull();
+    expect(result.welfareApplicable).toBe(false);
+  });
+
+  it("bevarer kildemerket for admin-bevis uten sourceRecordId (provenans, Codex P2)", () => {
+    // Admin-innlagt enter_data-bevis har `source.id`/`title` men INGEN `sourceRecordId`. Kildemerket
+    // skal likevel vises (med admin-kildens tittel), ellers mister vi provenansen for manuell data.
+    const base = pipelineEnvironmentEvidenceByIngredientId.get("ing-mvt-gulrot") ?? [];
+    const adminEvidence = base.map((item) => ({
+      ...item,
+      subjectId: "ing-admin-fylt",
+      source: {
+        ...item.source,
+        sourceRecordId: undefined,
+        id: "srcm-admin-test",
+        title: "Adminkilde X",
+      },
+    }));
+    const result = impactScoresFromEvidence(
+      syntheticIngredient({ id: "ing-admin-fylt", category: "grønnsak" }),
+      adminEvidence,
+      [],
+    );
+    expect(result.environmentScore?.dimension).toBe("environment");
+    expect(result.environmentSources.some((source) => source.title === "Adminkilde X")).toBe(true);
   });
 });
