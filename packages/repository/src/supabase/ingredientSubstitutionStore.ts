@@ -40,6 +40,21 @@ export function createSupabaseIngredientSubstitutionStore(
       }
     },
 
+    async deleteSubstitution(recipeId: string, substitutionId: string): Promise<void> {
+      // Atomisk enkeltrad-sletting – rører ingen andre rader, så samtidige slett/innlegg ikke
+      // overskriver hverandre (i motsetning til les-endre-skriv).
+      const { error } = await client
+        .from(INGREDIENT_SUBSTITUTIONS)
+        .delete()
+        .eq("id", substitutionId)
+        .eq("recipe_id", recipeId);
+      if (error) {
+        throw new RepositoryError(
+          `Supabase delete (ingredient_substitutions) feilet: ${error.message}`,
+        );
+      }
+    },
+
     async selectByRecipeId(recipeId: string): Promise<IngredientSubstitutionRow[]> {
       const { data, error } = await client
         .from(INGREDIENT_SUBSTITUTIONS)

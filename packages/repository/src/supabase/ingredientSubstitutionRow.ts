@@ -32,6 +32,8 @@ export interface IngredientSubstitutionRowStore {
    * er en validert `IngredientSubstitution` (domeneform). RPC-en validerer linjeposisjonen i samme transaksjon.
    */
   addSubstitution(recipeId: string, substitution: unknown): Promise<void>;
+  /** Sletter ÉN substitusjon atomisk (enkeltrad-DELETE) – samtidighetstrygt, rører ingen andre rader. */
+  deleteSubstitution(recipeId: string, substitutionId: string): Promise<void>;
   selectByRecipeId(recipeId: string): Promise<IngredientSubstitutionRow[]>;
   /** Posisjonene i `recipe_ingredients` for oppskriften (til pre-sjekk av linjereferanser). */
   selectIngredientPositions(recipeId: string): Promise<number[]>;

@@ -2,112 +2,121 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { buildIngredientSubstitution, type IngredientSubstitution } from "@etisk-mat/domain";
+import { buildIngredientSubstitution } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getIngredientSubstitutionRepository } from "@/lib/supabase/ingredient-substitution";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { publishedRecipeViews } from "@/lib/recipe-data";
 
 // Gyldige alternativ-ingrediens-ider = samme korpus som visningen løser navn fra (Matvaretabellen +
-// pipeline-utkast). En alternativ-id som ikke finnes her ville ellers blitt lagret og rendret som en
-// rå id (Codex P2). Bygges én gang.
+// pipeline-utkast). En ukjent id ville ellers blitt lagret og rendret som en rå id (Codex P2).
 const VALID_INGREDIENT_IDS: ReadonlySet<string> = new Set<string>([
   ...matvaretabellenImport.ingredients.map((ingredient) => ingredient.id),
   ...loadPublishedPipelineData().ingredientDrafts.map((ingredient) => ingredient.id),
 ]);
 
-/** Felles avslutning: revalidér admin-siden og hopp tilbake med status-flagg. */
-function finish(status: string): never {
-  revalidatePath("/admin/substitutions");
-  redirect(`/admin/substitutions?status=${status}`);
-}
+// Standard kilde/confidence for admin-innlagte substitusjoner. Provenance er ikke-forhandlelig
+// (prinsipp 1), men admin skal jobbe med oppskrifter/ingredienser – ikke med kilde-plumbing – så vi
+// setter en manual_entry-kilde automatisk. Confidence er moderat som standard.
+const ADMIN_SOURCE_TITLE = "Manuell admin-vurdering";
+const ADMIN_DEFAULT_CONFIDENCE = 0.7;
 
-/** Parser «ing-a, ing-b»-feltet til alternativ-objekter (trimmet, tomme fjernet, deduplisert). */
-function parseAlternatives(raw: string): { ingredientId: string }[] {
-  const seen = new Set<string>();
-  const out: { ingredientId: string }[] = [];
-  for (const part of raw.split(",")) {
-    const ingredientId = part.trim();
-    if (ingredientId.length === 0 || seen.has(ingredientId)) continue;
-    seen.add(ingredientId);
-    out.push({ ingredientId });
-  }
-  return out;
+// Substitusjoner lagres på SAMME nøkkel som visningen leser fra: den deterministiske fixture→uuid-en
+// (live-substitutions/live-ratings). recipeId fra klienten er den VISTE oppskriftens id (fixture).
+const mapRecipeId = createFixtureIdToUuidMapper();
+
+export type SubstitutionActionResult = { ok: true } | { ok: false; error: string };
+
+/** Antall ingredienslinjer i den VISTE oppskriften (kilde for posisjon-validering), eller null. */
+async function lineCountForRecipe(recipeFixtureId: string): Promise<number | null> {
+  const view = (await publishedRecipeViews()).find((candidate) => candidate.id === recipeFixtureId);
+  return view ? view.ingredients.length : null;
 }
 
 /**
- * Legg til en substitusjon for en oppskriftslinje (ADR 0124). recipeId må være en DB-oppskrift (uuid);
- * id/kilde-id/tidsstempler settes server-side. Eksisterende substitusjoner for oppskriften leses og
- * skrives tilbake sammen med den nye (repo-laget erstatter hele settet atomisk).
+ * Lagre én substitusjon for en oppskriftslinje (ADR 0124): linjen + ett eller flere erstatnings-
+ * alternativer (valgt via søk) + valgfri begrunnelse. recipeId er den VISTE oppskriftens id; vi
+ * validerer linjeposisjonen mot den viste oppskriften og lagrer på den deterministiske uuid-nøkkelen.
+ * Samtidighetstrygt append (én rad). Returnerer et resultat klienten viser inline.
  */
-export async function addSubstitution(formData: FormData): Promise<void> {
+export async function saveSubstitution(input: {
+  recipeId: string;
+  position: number;
+  alternativeIds: string[];
+  rationale?: string;
+}): Promise<SubstitutionActionResult> {
   await assertAdminAction();
 
-  const recipeId = String(formData.get("recipeId") ?? "").trim();
-  const positionRaw = String(formData.get("position") ?? "").trim();
-  const alternativesRaw = String(formData.get("alternatives") ?? "");
-  const rationale = String(formData.get("rationale") ?? "");
-  const confidenceRaw = String(formData.get("confidence") ?? "").trim();
-  const sourceTitle = String(formData.get("sourceTitle") ?? "");
-  const sourceUrl = String(formData.get("sourceUrl") ?? "");
+  const recipeId = input.recipeId.trim();
+  const position = input.position;
+  // Trim, fjern tomme, dedupliser – bevar rekkefølgen brukeren la dem til i.
+  const seen = new Set<string>();
+  const alternativeIds: string[] = [];
+  for (const raw of input.alternativeIds ?? []) {
+    const id = raw.trim();
+    if (id.length === 0 || seen.has(id)) continue;
+    seen.add(id);
+    alternativeIds.push(id);
+  }
 
-  const position = Number(positionRaw);
-  const confidence = Number(confidenceRaw);
-  const alternatives = parseAlternatives(alternativesRaw);
-
-  if (recipeId.length === 0 || !Number.isInteger(position) || position < 0) finish("invalid");
-  if (alternatives.length === 0) finish("noalts");
-  // Alternativ-id-ene må finnes i korpuset, ellers lagres en uoppløselig id (Codex P2).
-  if (alternatives.some((alt) => !VALID_INGREDIENT_IDS.has(alt.ingredientId))) finish("unknownalt");
-  if (sourceTitle.trim().length === 0) finish("nosource");
-  if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1) finish("invalid");
+  if (recipeId.length === 0 || !Number.isInteger(position) || position < 0) {
+    return { ok: false, error: "Ugyldig oppskrift eller linje." };
+  }
+  if (alternativeIds.length === 0) {
+    return { ok: false, error: "Velg minst én substitutt-ingrediens." };
+  }
+  if (alternativeIds.some((id) => !VALID_INGREDIENT_IDS.has(id))) {
+    return { ok: false, error: "En valgt ingrediens finnes ikke i ingrediensregisteret." };
+  }
+  // Valider linjeposisjonen mot den VISTE oppskriften (ikke en eldre DB-kopi).
+  const lineCount = await lineCountForRecipe(recipeId);
+  if (lineCount === null) return { ok: false, error: "Fant ikke oppskriften." };
+  if (position >= lineCount) {
+    return { ok: false, error: "Ingredienslinjen finnes ikke i oppskriften." };
+  }
 
   const repo = getIngredientSubstitutionRepository();
-  if (!repo) finish("nostore");
+  if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
 
-  let substitution: IngredientSubstitution | undefined;
+  const storageId = mapRecipeId(recipeId);
   try {
-    substitution = buildIngredientSubstitution(
+    const substitution = buildIngredientSubstitution(
       {
-        recipeId,
+        recipeId: storageId,
         recipeIngredientPosition: position,
-        alternatives,
-        rationale,
-        confidence,
-        sourceTitle,
-        sourceUrl,
+        alternatives: alternativeIds.map((ingredientId) => ({ ingredientId })),
+        ...(input.rationale && input.rationale.trim().length > 0
+          ? { rationale: input.rationale }
+          : {}),
+        confidence: ADMIN_DEFAULT_CONFIDENCE,
+        sourceTitle: ADMIN_SOURCE_TITLE,
       },
       { id: randomUUID(), sourceId: randomUUID(), now: new Date().toISOString() },
     );
+    await repo.addForRecipe(storageId, substitution);
   } catch {
-    finish("invalid");
+    return { ok: false, error: "Klarte ikke å lagre substitusjonen." };
   }
-  if (!substitution) finish("invalid");
 
-  try {
-    // Samtidighetstrygt append (Codex P2): én rad settes inn atomisk, ingen les-endre-skriv som kunne
-    // overskrive en parallell innsending.
-    await repo.addForRecipe(recipeId, substitution);
-  } catch {
-    finish("error");
-  }
-  finish("ok");
+  revalidatePath("/admin/substitutions");
+  return { ok: true };
 }
 
-/** Fjern ALLE substitusjoner for en oppskrift (erstatter settet med tomt). */
-export async function clearSubstitutionsForRecipe(formData: FormData): Promise<void> {
+/** Fjern én substitusjon (atomisk enkeltrad-sletting – samtidighetstrygt, Codex P2). */
+export async function deleteSubstitution(input: {
+  recipeId: string;
+  substitutionId: string;
+}): Promise<SubstitutionActionResult> {
   await assertAdminAction();
-  const recipeId = String(formData.get("recipeId") ?? "").trim();
-  if (recipeId.length === 0) finish("invalid");
-
   const repo = getIngredientSubstitutionRepository();
-  if (!repo) finish("nostore");
-
+  if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
   try {
-    await repo.replaceForRecipe(recipeId, []);
+    await repo.deleteForRecipe(mapRecipeId(input.recipeId.trim()), input.substitutionId);
   } catch {
-    finish("error");
+    return { ok: false, error: "Klarte ikke å fjerne substitusjonen." };
   }
-  finish("cleared");
+  revalidatePath("/admin/substitutions");
+  return { ok: true };
 }
