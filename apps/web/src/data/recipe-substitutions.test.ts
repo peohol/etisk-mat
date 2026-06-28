@@ -3,6 +3,8 @@ import {
   exampleSubstitutions,
   resolveLineSubstitutions,
   substitutionsByRecipeId,
+  withLineSubstitutions,
+  type LineSubstitutionView,
 } from "./recipe-substitutions";
 
 describe("eksempel-substitusjoner", () => {
@@ -63,5 +65,33 @@ describe("resolveLineSubstitutions", () => {
 
   it("gir tom map for en oppskrift uten substitusjoner", () => {
     expect(resolveLineSubstitutions([], (id) => id).size).toBe(0);
+  });
+});
+
+describe("withLineSubstitutions", () => {
+  const live: LineSubstitutionView = {
+    alternatives: [{ ingredientId: "ing-x", name: "X" }],
+    isExampleData: false,
+  };
+
+  it("setter live-substitusjon på riktig linjeposisjon og fjerner eksempel på de andre", () => {
+    const lines = [
+      { name: "a", substitutions: { alternatives: [], isExampleData: true } },
+      { name: "b" },
+      { name: "c", substitutions: { alternatives: [], isExampleData: true } },
+    ];
+    const result = withLineSubstitutions(lines, new Map([[1, live]]));
+    // Linje 1 får live; linje 0 og 2 mister eksempelet (DB vinner for hele oppskriften).
+    expect(result[1]?.substitutions).toEqual(live);
+    expect(result[0]?.substitutions).toBeUndefined();
+    expect(result[2]?.substitutions).toBeUndefined();
+    // Øvrige felter bevart.
+    expect(result[0]?.name).toBe("a");
+  });
+
+  it("fjerner alle eksempel-substitusjoner når live-mappen er tom", () => {
+    const lines = [{ name: "a", substitutions: { alternatives: [], isExampleData: true } }];
+    const result = withLineSubstitutions(lines, new Map());
+    expect(result[0]?.substitutions).toBeUndefined();
   });
 });

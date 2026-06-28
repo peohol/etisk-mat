@@ -5,6 +5,8 @@ import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { getFavoriteButtonState } from "@/lib/favorites/favorites";
 import { getLiveRecipeRatings } from "@/lib/ratings/live-ratings";
+import { getLiveLineSubstitutions } from "@/lib/substitutions/live-substitutions";
+import { withLineSubstitutions } from "@/data/recipe-substitutions";
 import { RecipeDetail } from "@/components/RecipeDetail";
 
 // Siden viser ekte brukervurderinger (per request) og innlogget brukers egen stemme (cookies),
@@ -40,7 +42,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
   const liveRatings = await getLiveRecipeRatings(recipe.id);
   // Favorittknapp kun for innlogget bruker (null ellers).
   const favorite = await getFavoriteButtonState("recipe", slug);
-  const view = liveRatings
+  const viewWithRating = liveRatings
     ? {
         ...recipe,
         rating:
@@ -53,6 +55,16 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
             : undefined,
       }
     : recipe;
+
+  // Ekte linjenivå-substitusjoner fra databasen (ADR 0124). Når de finnes, erstatter de eksempel-
+  // substitusjonene i den innbakte visningen; ellers beholdes eksempelet. Per forespørsel.
+  const liveSubstitutions = await getLiveLineSubstitutions(recipe.id);
+  const view = liveSubstitutions
+    ? {
+        ...viewWithRating,
+        ingredients: withLineSubstitutions(viewWithRating.ingredients, liveSubstitutions),
+      }
+    : viewWithRating;
 
   return (
     <RecipeDetail
