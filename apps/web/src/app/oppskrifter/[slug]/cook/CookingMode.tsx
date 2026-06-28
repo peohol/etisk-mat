@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { RecipeStep, StepKind } from "@etisk-mat/domain";
 import { BreathingLogo } from "@/components/BreathingLogo";
 import { lowerFirst } from "@/lib/text";
+import type { LineSubstitutionView } from "@/data/recipe-substitutions";
 
 /** Norske etiketter for steg-typene. */
 const KIND_LABELS_NB: Record<StepKind, string> = {
@@ -104,6 +105,8 @@ export interface GatherItem {
   quantity?: string;
   /** Tilleggsopplysning, f.eks. «i terninger» – vises etter ingrediensnavnet. */
   note?: string;
+  /** Linjenivå-substitusjoner (ADR 0124): vises som «↔ kan byttes med …» under ingrediensen. */
+  substitutions?: LineSubstitutionView;
 }
 
 export interface GatherGroup {
@@ -581,6 +584,18 @@ export function CookingMode({
                                 {lowerFirst(item.name)}
                                 {item.note ? (
                                   <span className="em-faint"> · {item.note}</span>
+                                ) : null}
+                                {item.substitutions ? (
+                                  <span
+                                    className="em-faint"
+                                    style={{ display: "block", fontSize: 11.5, marginTop: 2 }}
+                                  >
+                                    ↔ kan byttes med:{" "}
+                                    {item.substitutions.alternatives
+                                      .map((alt) => lowerFirst(alt.name))
+                                      .join(", ")}
+                                    {item.substitutions.isExampleData ? " (eksempel)" : ""}
+                                  </span>
                                 ) : null}
                               </span>
                             </button>
