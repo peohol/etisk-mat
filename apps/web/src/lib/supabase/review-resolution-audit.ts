@@ -42,19 +42,6 @@ export async function recordReviewAuditEvent(
   }
 }
 
-/** Audit-historikken for ett issue, nyeste først (tom liste uten lager / ved feil). */
-export async function loadAuditEntriesForIssue(
-  issueId: string,
-): Promise<ReviewResolutionAuditEntry[]> {
-  const repo = getReviewResolutionAuditRepository();
-  if (!repo) return [];
-  try {
-    return await repo.listByIssue(issueId);
-  } catch {
-    return [];
-  }
-}
-
 /** Audit-historikken for én kandidat (oppskrift), nyeste først (tom liste uten lager / ved feil). */
 export async function loadAuditEntriesForCandidate(
   candidateId: string,

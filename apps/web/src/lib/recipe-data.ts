@@ -50,7 +50,6 @@ import {
 import { loadPublishedPipelineData } from "@/data/published-recipes";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { aggregateRecipePriceRange } from "@/lib/price-range";
-import { priceEstimateLabel } from "@/lib/format-price";
 
 /** Korte, lesbare visningsnavn for miljøkildene (selve bevistitlene er lange og tekniske). */
 const ENV_SOURCE_SHORT_NAME: Record<string, string> = {
@@ -514,24 +513,6 @@ function deriveDietChipsFromCategories(categories: IngredientCategory[]): Recipe
     return [{ kind: "neutral", icon: "leaf", label: "Vegetarisk" }];
   }
   return [];
-}
-
-/** Kort-metadata (tid + pris). Pris vises som et SPENN (typisk lav–høy) når et bånd finnes. */
-export function recipeCardMeta(
-  view: {
-    totalTimeMinutes?: number;
-    pricePerServingNok?: number;
-    priceRangeLowNok?: number;
-    priceRangeHighNok?: number;
-  },
-  scale = 1,
-): { icon: "clock" | "price"; label: string }[] {
-  const meta: { icon: "clock" | "price"; label: string }[] = [];
-  if (view.totalTimeMinutes != null)
-    meta.push({ icon: "clock", label: `${view.totalTimeMinutes} min` });
-  const price = priceEstimateLabel(view, scale);
-  if (price != null) meta.push({ icon: "price", label: `${price} per porsjon` });
-  return meta;
 }
 
 const SOURCE_TYPE_FALLBACK: SourceType = "manual_entry";

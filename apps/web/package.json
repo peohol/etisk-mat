@@ -20,7 +20,6 @@
     "@etisk-mat/scoring": "workspace:*",
     "@etisk-mat/sources": "workspace:*",
     "@etisk-mat/ui": "workspace:*",
-    "@etisk-mat/validation": "workspace:*",
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.108.1",
     "next": "^15.1.2",

@@ -6,14 +6,10 @@
 import type { IngredientAlias } from "@etisk-mat/domain";
 import {
   aliasesFor as exampleAliasesFor,
-  exampleIngredientAliases,
   exampleIngredientIdToMatvaretabellenId,
 } from "@etisk-mat/example-data";
 
 export { publishedIngredients as ingredients } from "@/data/published-ingredients";
-
-// Råliste over synonymer (eksempeldataenes alias). Beholdt for bakoverkompatibilitet.
-export { exampleIngredientAliases as ingredientAliases };
 
 // Katalog-id (Matvaretabellen) → eksempel-id, så synonymene som er registrert på eksempel-id-ene
 // (f.eks. «Gulrøtter» på ing-gulrot) fortsatt gjelder for katalog-ingrediensene (ing-mvt-gulrot)
