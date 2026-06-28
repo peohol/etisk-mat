@@ -365,6 +365,8 @@ export interface RecipeIngredientView {
   name: string;
   slug?: string;
   gramPerPiece?: number;
+  /** Kildebelagte standardvekter per telt delenhet (g per fedd/skive/båt, ADR 0123) – delenhet↔g-veksling. */
+  gramPerCountedUnit?: Record<string, number>;
   /** Tetthet (g/ml) på ingrediensnivå – muliggjør masse↔volum-hintet i lista (Fase 6). */
   densityGramPerMl?: number;
   /**
@@ -792,6 +794,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       name: ingredient?.canonicalName ?? line.ingredientId,
       slug: ingredient?.slug,
       gramPerPiece: ingredient?.gramPerPiece,
+      gramPerCountedUnit: ingredient?.gramPerCountedUnit,
       densityGramPerMl: ingredient?.densityGramPerMl,
       canonicalGrams: line.canonicalUnit === "g" ? line.canonicalQuantity : undefined,
       canonicalMl: line.canonicalUnit === "ml" ? line.canonicalQuantity : undefined,
