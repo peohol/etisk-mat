@@ -13,6 +13,13 @@ describe("candidateStatusLabel", () => {
     expect(candidateStatusLabel("rejected")).toEqual({ label: "Forkastet", tone: "danger" });
   });
 
+  it("markerer parkert kandidat (blocked_on_ingredients) med advarselstone, ikke nøytralt", () => {
+    expect(candidateStatusLabel("blocked_on_ingredients")).toEqual({
+      label: "Mangler ingrediensdata",
+      tone: "warning",
+    });
+  });
+
   it("viser interne arbeidssteg som nøytralt «Under arbeid» – aldri rå status", () => {
     for (const raw of ["extracted", "standardized", "parsed", "deduped", "canonicalized", "evidence_gathered"]) {
       expect(candidateStatusLabel(raw)).toEqual({ label: "Under arbeid", tone: "neutral" });

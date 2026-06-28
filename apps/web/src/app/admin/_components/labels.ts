@@ -20,6 +20,9 @@ const CANDIDATE_STATUS: Record<string, LabelWithTone> = {
   deduped: { label: "Under arbeid", tone: "neutral" },
   canonicalized: { label: "Under arbeid", tone: "neutral" },
   evidence_gathered: { label: "Under arbeid", tone: "neutral" },
+  // Parkert admin-kø: retten er for tynn til en skår og venter på at admin fyller inn
+  // ingrediensdata (ADR 0093). Ikke et selvgående steg – derfor advarselstone, ikke nøytral.
+  blocked_on_ingredients: { label: "Mangler ingrediensdata", tone: "warning" },
   needs_review: { label: "Til vurdering", tone: "warning" },
   rejected: { label: "Forkastet", tone: "danger" },
   published: { label: "Publisert", tone: "success" },
