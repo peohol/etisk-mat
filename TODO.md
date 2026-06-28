@@ -232,6 +232,13 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         foretrekker DB-substitusjoner per forespørsel og faller tilbake til eksempeldata når DB er tom
         (DB «vinner» for hele oppskriften, som live brukervurderinger). Tester. **Datakjeden er nå
         komplett: admin legger inn → DB → visning + cook-mode.**
+  - [x] **Slice 7 (#349):** admin-UX-redesign (repo-eier-tilbakemelding) – `/admin/substitutions` er
+        nå en intuitiv flate: hver ingrediens i oppskriften vises med VANLIG navn og en «+ Legg til
+        substitutt»-knapp; substitutter legges inn ÉN og ÉN via søk på vanlig navn (ingen rå
+        `ing-mvt-`-ider, ingen kommaliste). Interaktiv klient-komponent (`SubstitutionsAdmin`) +
+        server-actions med objekt-argument (`saveSubstitution`/`deleteSubstitution`, korpus-validering +
+        samtidighetstrygt append beholdt). Kilde/confidence settes automatisk (manual_entry) så admin
+        slipper system-felter. Per-substitusjon «Fjern».
   - [ ] **Senere slices (egne PR-er):** KI-agent-prompt + review-flyt for agent-genererte forslag
         (avhenger av modell-tilkobling som er på vent).
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
