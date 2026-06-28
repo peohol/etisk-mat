@@ -156,8 +156,18 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         delenhet beholder «fedd»-etiketten, hel-vare-vekt brukes aldri for et fedd) er bevart. Tetthets-/
         standardvekt-utledede mål merkes som anslag («~»); volum↔volum er deterministisk. Per-porsjon-
         skalering + avrundings-synk bevart (`lineRatios` bruker SAMME effektive enhet som vises). Det
-        komplementære «~»-hintet flipper nå med den viste enheten. **Gjenstår:** delenhets-standardvekter
-        (gram per fedd/skive/båt) – KREVER en kildebeslutning fra repo-eier.
+        komplementære «~»-hintet flipper nå med den viste enheten.
+  - [~] **Del 3 – kildebelagte delenhets-standardvekter (gram per fedd/skive/båt), ADR 0123:** repo-eier
+        pekte på Mattilsynets «Mål, vekt og porsjonsstørrelser» (NLOD). Dataene ligger allerede i
+        Matvaretabellens API (`portions`-feltet) som plattformen henter/snapshotter – f.eks. «1 fedd = 3 g»
+        for hvitløk – og som `resolvePortionMassFacts` i dag filtrerer BORT (kun hele stykker → `gramPerPiece`).
+        Ingen ny kilde/lisens-beslutning. Slices:
+    - [x] **Slice 1 (#332):** additivt domenefelt `Ingredient.gramPerCountedUnit` (delenhet-etikett → gram)
+          + ADR 0123 + test.
+    - [ ] **Slice 2:** `resolvePortionMassFacts` utleder `gramPerCountedUnit` fra delenhets-porsjoner.
+    - [ ] **Slice 3:** masselaget (`resolveIngredientMassGrams`) bruker delenhets-vekten i stedet for å
+          degradere til `missing_canonical_mass`; provenance-gaten godtar kildebelagt delenhet-vekt.
+    - [ ] **Slice 4:** `displayUnitOptions` (ADR 0119) tilbyr delenhet↔g når en standardvekt finnes.
 - [ ] **Fase 7 – Substitusjoner:** `IngredientSubstitution`-modell + UI + cook-mode + globale
       brukerpreferanser.
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
