@@ -6,6 +6,7 @@ import {
   resolutionActionsForIssueKind,
   type ReviewIssueKind,
   type ReviewResolutionAction,
+  type ReviewResolutionSnapshot,
 } from "@etisk-mat/domain";
 import { findPipelineDir, readJsonFile, readJsonFiles } from "./pipeline-admin";
 
@@ -87,6 +88,29 @@ export function openIssueCountByCandidate(
     counts.set(issue.candidateId, (counts.get(issue.candidateId) ?? 0) + 1);
   }
   return counts;
+}
+
+/**
+ * Bygger et audit-snapshot (ADR 0122) fra en resolusjon + kandidat-id. Ren funksjon, delt av
+ * `resolveIssue` (event `applied`) og `undoIssueResolution` (event `undone`) i admin-server-actions:
+ * begge skal logge nøyaktig hva resolusjonen var. Tomme felt utelates, slik at
+ * `buildReviewAuditEntry` (som krever payload for data-/strukturerte handlinger) håndhever kravene.
+ */
+export function reviewResolutionSnapshot(
+  resolution: Pick<
+    ReviewResolution,
+    "issueId" | "action" | "freeText" | "structuredPayload" | "notes"
+  >,
+  candidateId: string,
+): ReviewResolutionSnapshot {
+  return {
+    issueId: resolution.issueId,
+    action: resolution.action,
+    candidateId,
+    ...(resolution.freeText ? { freeText: resolution.freeText } : {}),
+    ...(resolution.structuredPayload ? { structuredPayload: resolution.structuredPayload } : {}),
+    ...(resolution.notes ? { notes: resolution.notes } : {}),
+  };
 }
 
 /** Admin-input til en review-beslutning (oversettes til en validert `ReviewResolution`). */

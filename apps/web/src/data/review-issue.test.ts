@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ReviewIssue, ReviewResolution } from "@etisk-mat/domain";
+import { ReviewIssue, ReviewResolution, buildReviewAuditEntry } from "@etisk-mat/domain";
 import {
   availableResolutionActions,
   buildReviewResolution,
   loadReviewIssuesForCandidate,
   openIssueCountByCandidate,
+  reviewResolutionSnapshot,
 } from "./review-issue";
 
 const OPTS = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", now: "2026-06-25T00:00:00.000Z" };
@@ -152,5 +153,44 @@ describe("openIssueCountByCandidate", () => {
       ReviewResolution.parse({ id: "res-1", issueId: "i-1", action: "dismiss", createdAt: TS, updatedAt: TS }),
     ];
     expect(openIssueCountByCandidate(issues, resolutions).has("cand-a")).toBe(false);
+  });
+});
+
+describe("reviewResolutionSnapshot (ADR 0122)", () => {
+  it("bevarer strukturert payload + kandidat-id for et audit-snapshot", () => {
+    const resolution = ReviewResolution.parse({
+      id: "res-1",
+      issueId: "i-1",
+      action: "set_quantity",
+      structuredPayload: { displayQuantity: 2, displayUnit: "ss" },
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const snapshot = reviewResolutionSnapshot(resolution, "cand-a");
+    expect(snapshot).toEqual({
+      issueId: "i-1",
+      action: "set_quantity",
+      candidateId: "cand-a",
+      structuredPayload: { displayQuantity: 2, displayUnit: "ss" },
+    });
+    // Snapshotet skal være gyldig input for en audit-hendelse (payload-kravet håndheves).
+    expect(() =>
+      buildReviewAuditEntry(snapshot, "applied", { id: OPTS.id, now: TS }),
+    ).not.toThrow();
+  });
+
+  it("utelater tomme fritekstfelt og bevarer freeText for data-handlinger", () => {
+    const resolution = ReviewResolution.parse({
+      id: "res-2",
+      issueId: "i-2",
+      action: "borrow_data",
+      freeText: "ing-mvt-sitronsaft",
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const snapshot = reviewResolutionSnapshot(resolution, "cand-b");
+    expect(snapshot.freeText).toBe("ing-mvt-sitronsaft");
+    expect(snapshot.structuredPayload).toBeUndefined();
+    expect(snapshot.notes).toBeUndefined();
   });
 });
