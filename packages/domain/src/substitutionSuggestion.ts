@@ -164,8 +164,13 @@ export interface BuildSubstitutionFromSuggestionContext {
   /** Kilde-id (SourceMetadata) som genereres server-side. */
   sourceId: string;
   now: string;
-  /** Agent-kjøringen som produserte forslaget – sporbarhet til runen. */
-  provenanceRunId?: string;
+  /**
+   * Agent-kjøringen som produserte forslaget. PÅKREVD: hele poenget med broen er å garantere
+   * sporbarhet fra en agent-foreslått substitusjon tilbake til runen (ellers kunne et forslag
+   * persisteres uten run-kobling). Manuelle (ikke-agent) substitusjoner bygges via
+   * `buildIngredientSubstitution`, ikke denne.
+   */
+  provenanceRunId: string;
   /** Kildetittel admin fester ved godkjenning (provenance, prinsipp 1). Påkrevd. */
   sourceTitle: string;
   /** Valgfri http(s)-URL til kilden. */
@@ -202,9 +207,9 @@ export function buildSubstitutionFromSuggestion(
     },
     { id: ctx.id, sourceId: ctx.sourceId, now: ctx.now },
   );
-  // Knytt på provenance-runen (sporbarhet til agent-kjøringen) og re-valider mot domeneskjemaet.
+  // Knytt på provenance-runen (sporbarhet til agent-kjøringen, alltid satt) og re-valider mot skjemaet.
   return IngredientSubstitution.parse({
     ...base,
-    ...(ctx.provenanceRunId !== undefined ? { provenanceRunId: ctx.provenanceRunId } : {}),
+    provenanceRunId: ctx.provenanceRunId,
   });
 }
