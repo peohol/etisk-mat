@@ -8,19 +8,25 @@ import type {
 
 interface FakeStore extends IngredientSubstitutionRowStore {
   calls: { recipeId: string; substitutions: unknown[] }[];
+  appendCalls: { recipeId: string; substitution: unknown }[];
   setStored(rows: IngredientSubstitutionRow[]): void;
 }
 
 function makeStore(ingredientPositions: number[]): FakeStore {
   const calls: FakeStore["calls"] = [];
+  const appendCalls: FakeStore["appendCalls"] = [];
   let stored: IngredientSubstitutionRow[] = [];
   return {
     calls,
+    appendCalls,
     setStored(rows) {
       stored = rows;
     },
     async replaceSubstitutions(recipeId, substitutions) {
       calls.push({ recipeId, substitutions });
+    },
+    async addSubstitution(recipeId, substitution) {
+      appendCalls.push({ recipeId, substitution });
     },
     async selectByRecipeId() {
       return stored;
@@ -108,6 +114,32 @@ describe("SupabaseIngredientSubstitutionRepository", () => {
     const result = await repo(store).replaceForRecipe("recipe-kake", []);
     expect(result).toHaveLength(0);
     expect(store.calls).toHaveLength(1);
+  });
+
+  it("addForRecipe validerer og setter inn én substitusjon (samtidighetstrygt append)", async () => {
+    const store = makeStore([0, 3]);
+    const result = await repo(store).addForRecipe("recipe-kake", substitution);
+    expect(result.id).toBe("sub-1");
+    expect(store.appendCalls).toHaveLength(1);
+    expect(store.appendCalls[0]?.recipeId).toBe("recipe-kake");
+    // Append bruker IKKE replace-stien (ingen les-endre-skriv).
+    expect(store.calls).toHaveLength(0);
+  });
+
+  it("addForRecipe avviser substitusjon for en annen oppskrift", async () => {
+    const store = makeStore([0, 3]);
+    await expect(repo(store).addForRecipe("recipe-annen", substitution)).rejects.toBeInstanceOf(
+      RepositoryError,
+    );
+    expect(store.appendCalls).toHaveLength(0);
+  });
+
+  it("addForRecipe avviser ugyldig substitusjon", async () => {
+    const store = makeStore([0, 3]);
+    await expect(
+      repo(store).addForRecipe("recipe-kake", { ...substitution, confidence: 9 }),
+    ).rejects.toBeInstanceOf(RepositoryValidationError);
+    expect(store.appendCalls).toHaveLength(0);
   });
 
   it("leser og mapper lagrede rader til IngredientSubstitution", async () => {

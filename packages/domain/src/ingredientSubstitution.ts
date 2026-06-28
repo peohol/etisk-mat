@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Confidence, Id, IsoDateTime, LifecycleStatus } from "./common";
+import { Confidence, Id, isHttpUrl, IsoDateTime, LifecycleStatus } from "./common";
 import { SourceMetadata } from "./source";
 
 /**
@@ -87,3 +87,70 @@ export const IngredientSubstitution = z
     });
   });
 export type IngredientSubstitution = z.infer<typeof IngredientSubstitution>;
+
+/** Felter en bruker/admin oppgir for en ny substitusjon (id/tidsstempler/kilde-id settes server-side). */
+export interface NewIngredientSubstitutionInput {
+  recipeId: string;
+  recipeIngredientPosition: number;
+  alternatives: { ingredientId: string; ratio?: number; note?: string }[];
+  rationale?: string;
+  confidence: number;
+  /** Kildetittel (påkrevd – provenance, prinsipp 1). */
+  sourceTitle: string;
+  /** Valgfri http(s)-URL til kilden. */
+  sourceUrl?: string;
+}
+
+/** Server-side-kontekst: id-er og tidsstempel skal ALDRI komme fra klienten. */
+export interface BuildIngredientSubstitutionContext {
+  id: string;
+  sourceId: string;
+  now: string;
+}
+
+/**
+ * Bygger en validert `IngredientSubstitution` fra admin-/brukeroppgitte felter. Kilden bygges som en
+ * `manual_entry`-SourceMetadata (provenance, prinsipp 1). Status settes `draft` og `isExampleData`
+ * `false` (ekte, ikke-publisert admin-data). Validerer mot domeneskjemaet (confidence i [0,1],
+ * minst ett alternativ, ingen duplikat, gyldig URL) – kaster ved ugyldig input.
+ */
+export function buildIngredientSubstitution(
+  input: NewIngredientSubstitutionInput,
+  ctx: BuildIngredientSubstitutionContext,
+): IngredientSubstitution {
+  const trimmedOrUndefined = (value: string | undefined): string | undefined => {
+    const trimmed = value?.trim();
+    return trimmed !== undefined && trimmed.length > 0 ? trimmed : undefined;
+  };
+  // Sikkerhetsgate (ADR 0110/0113): admin-/brukeroppgitt kilde-URL må være http(s) – avvis
+  // javascript:/data:/file: o.l. (SourceMetadata.url alene godtar dem). Kaster ved ugyldig.
+  const sourceUrl = trimmedOrUndefined(input.sourceUrl);
+  if (sourceUrl !== undefined && !isHttpUrl(sourceUrl)) {
+    throw new Error("Kilde-URL må være en http(s)-URL.");
+  }
+  return IngredientSubstitution.parse({
+    id: ctx.id,
+    recipeId: input.recipeId,
+    recipeIngredientPosition: input.recipeIngredientPosition,
+    alternatives: input.alternatives.map((alt) => ({
+      ingredientId: alt.ingredientId,
+      ...(alt.ratio !== undefined ? { ratio: alt.ratio } : {}),
+      ...(trimmedOrUndefined(alt.note) !== undefined ? { note: trimmedOrUndefined(alt.note) } : {}),
+    })),
+    ...(trimmedOrUndefined(input.rationale) !== undefined
+      ? { rationale: trimmedOrUndefined(input.rationale) }
+      : {}),
+    confidence: input.confidence,
+    source: {
+      id: ctx.sourceId,
+      sourceType: "manual_entry",
+      title: input.sourceTitle.trim(),
+      ...(sourceUrl !== undefined ? { url: sourceUrl } : {}),
+      retrievedAt: ctx.now,
+    },
+    status: "draft",
+    isExampleData: false,
+    createdAt: ctx.now,
+    updatedAt: ctx.now,
+  });
+}

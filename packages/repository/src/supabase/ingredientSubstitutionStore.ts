@@ -30,6 +30,16 @@ export function createSupabaseIngredientSubstitutionStore(
       }
     },
 
+    async addSubstitution(recipeId: string, substitution: unknown): Promise<void> {
+      const { error } = await client.rpc("add_ingredient_substitution", {
+        p_recipe_id: recipeId,
+        sub: substitution,
+      });
+      if (error) {
+        throw new RepositoryError(`Supabase add_ingredient_substitution feilet: ${error.message}`);
+      }
+    },
+
     async selectByRecipeId(recipeId: string): Promise<IngredientSubstitutionRow[]> {
       const { data, error } = await client
         .from(INGREDIENT_SUBSTITUTIONS)

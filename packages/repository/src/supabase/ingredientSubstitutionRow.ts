@@ -27,6 +27,11 @@ export interface IngredientSubstitutionRowStore {
    * `IngredientSubstitution` (domeneform, camelCase) – RPC-en plukker feltene rett fra jsonb.
    */
   replaceSubstitutions(recipeId: string, substitutions: unknown[]): Promise<void>;
+  /**
+   * Setter inn ÉN substitusjon atomisk (samtidighetstrygt append – ingen les-endre-skriv). `substitution`
+   * er en validert `IngredientSubstitution` (domeneform). RPC-en validerer linjeposisjonen i samme transaksjon.
+   */
+  addSubstitution(recipeId: string, substitution: unknown): Promise<void>;
   selectByRecipeId(recipeId: string): Promise<IngredientSubstitutionRow[]>;
   /** Posisjonene i `recipe_ingredients` for oppskriften (til pre-sjekk av linjereferanser). */
   selectIngredientPositions(recipeId: string): Promise<number[]>;

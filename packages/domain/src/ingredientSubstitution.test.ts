@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { IngredientSubstitution, SubstitutionAlternative } from "./ingredientSubstitution";
+import {
+  buildIngredientSubstitution,
+  IngredientSubstitution,
+  SubstitutionAlternative,
+} from "./ingredientSubstitution";
 
 const source = {
   id: "src-sub-1",
@@ -90,5 +94,50 @@ describe("SubstitutionAlternative", () => {
     expect(() =>
       SubstitutionAlternative.parse({ ingredientId: "ing-olivenolje", note: "" }),
     ).toThrow();
+  });
+});
+
+describe("buildIngredientSubstitution", () => {
+  const ctx = { id: "sub-1", sourceId: "src-1", now: "2026-06-28T10:00:00Z" };
+  const input = {
+    recipeId: "recipe-kake",
+    recipeIngredientPosition: 3,
+    alternatives: [{ ingredientId: "ing-olivenolje", ratio: 0.8 }],
+    rationale: "  for en melkefri variant  ",
+    confidence: 0.7,
+    sourceTitle: "Redaksjonell vurdering",
+    sourceUrl: "https://example.org/kilde",
+  };
+
+  it("bygger en gyldig, ikke-publisert substitusjon med manual_entry-kilde", () => {
+    const substitution = buildIngredientSubstitution(input, ctx);
+    expect(substitution.id).toBe("sub-1");
+    expect(substitution.source.id).toBe("src-1");
+    expect(substitution.source.sourceType).toBe("manual_entry");
+    expect(substitution.source.url).toBe("https://example.org/kilde");
+    expect(substitution.status).toBe("draft");
+    expect(substitution.isExampleData).toBe(false);
+    // Rationale trimmes.
+    expect(substitution.rationale).toBe("for en melkefri variant");
+  });
+
+  it("utelater tom URL/rationale i stedet for å sette tomme strenger", () => {
+    const substitution = buildIngredientSubstitution(
+      { ...input, rationale: "   ", sourceUrl: "  " },
+      ctx,
+    );
+    expect(substitution.rationale).toBeUndefined();
+    expect(substitution.source.url).toBeUndefined();
+  });
+
+  it("avviser ugyldig URL (ikke http(s))", () => {
+    expect(() =>
+      buildIngredientSubstitution({ ...input, sourceUrl: "javascript:alert(1)" }, ctx),
+    ).toThrow();
+  });
+
+  it("avviser confidence utenfor [0,1] og tomt alternativsett", () => {
+    expect(() => buildIngredientSubstitution({ ...input, confidence: 2 }, ctx)).toThrow();
+    expect(() => buildIngredientSubstitution({ ...input, alternatives: [] }, ctx)).toThrow();
   });
 });

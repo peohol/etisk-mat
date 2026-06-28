@@ -218,9 +218,17 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         byttes med …» under hver ingrediens (`GatherItem.substitutions`, samme resolver/kilde som
         ingredienslista; navn løst mot korpuset i `cook/page.tsx`). Eksempeldata merket «eksempel».
         «Vis i appen» er nå dekket på begge flatene.
+  - [x] **Slice 5 (#347):** admin-UI for å legge inn substitusjoner – `/admin/substitutions` lister
+        DB-oppskriftene med linjer + eksisterende substitusjoner, og et skjema legger til en ny
+        (velg linje, alternativ-id-er fra korpus-datalist, begrunnelse, confidence, kilde). Ren domene-
+        builder `buildIngredientSubstitution` (manual_entry-kilde, http(s)-gate på URL, `draft`/ikke-
+        eksempel) + tester; server-actions (`addSubstitution`/`clearSubstitutionsForRecipe`, leser+
+        skriver hele settet via repo); Supabase-wrappere (`ingredient-substitution.ts`/`recipe.ts`).
+        Skriving krever at oppskriften er i DB (FK + RPC-validering), så admin velger blant DB-
+        oppskriftene – samme begrensning som live brukervurderinger.
   - [ ] **Senere slices (egne PR-er):** les ekte substitusjoner fra `ingredient_substitutions` (#342)
-        i web-visningen (live Supabase-sti i stedet for eksempeldata); admin-UI for å legge inn
-        substitusjoner; KI-agent-prompt + review-flyt for agent-genererte forslag.
+        i web-visningen (live Supabase-sti, foretrekk DB over eksempeldata via fixture→uuid-broen);
+        KI-agent-prompt + review-flyt for agent-genererte forslag.
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
       forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet til steg).
 
