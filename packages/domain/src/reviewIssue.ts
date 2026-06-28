@@ -235,34 +235,49 @@ export const ReviewResolution = z
     createdAt: IsoDateTime,
     updatedAt: IsoDateTime,
   })
-  .superRefine((resolution, ctx) => {
-    const needsFreeText: ReviewResolutionAction[] = [
-      "enter_data",
-      "borrow_data",
-      "incorporate_subrecipe",
-    ];
-    const needsStructured: ReviewResolutionAction[] = [
-      "choose_match",
-      "set_quantity",
-      "edit_steps",
-      "link_subrecipe",
-    ];
-    if (needsFreeText.includes(resolution.action) && resolution.freeText === undefined) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["freeText"],
-        message: `handlingen '${resolution.action}' krever freeText.`,
-      });
-    }
-    if (needsStructured.includes(resolution.action) && resolution.structuredPayload === undefined) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["structuredPayload"],
-        message: `handlingen '${resolution.action}' krever structuredPayload.`,
-      });
-    }
-  });
+  .superRefine((resolution, ctx) => refineResolutionPayload(resolution, ctx));
 export type ReviewResolution = z.infer<typeof ReviewResolution>;
+
+/**
+ * Felles håndheving av handlings-spesifikke payload-krav: data-/innflettings-handlinger krever
+ * `freeText`, strukturerte valg krever `structuredPayload`. Brukes av både `ReviewResolution` og
+ * `ReviewResolutionAuditEntry` (ADR 0122), slik at en audit-snapshot ikke kan lagres som gyldig uten
+ * det den faktisk effektuerte – ellers ville loggen ikke fanget hva som ble anvendt/angret.
+ */
+function refineResolutionPayload(
+  value: {
+    action: ReviewResolutionAction;
+    freeText?: string;
+    structuredPayload?: Record<string, unknown>;
+  },
+  ctx: z.RefinementCtx,
+): void {
+  const needsFreeText: ReviewResolutionAction[] = [
+    "enter_data",
+    "borrow_data",
+    "incorporate_subrecipe",
+  ];
+  const needsStructured: ReviewResolutionAction[] = [
+    "choose_match",
+    "set_quantity",
+    "edit_steps",
+    "link_subrecipe",
+  ];
+  if (needsFreeText.includes(value.action) && value.freeText === undefined) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["freeText"],
+      message: `handlingen '${value.action}' krever freeText.`,
+    });
+  }
+  if (needsStructured.includes(value.action) && value.structuredPayload === undefined) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["structuredPayload"],
+      message: `handlingen '${value.action}' krever structuredPayload.`,
+    });
+  }
+}
 
 /**
  * Hvilke resolusjons-handlinger admin faktisk kan VELGE for et issue av en gitt type – avgrenset til
@@ -345,7 +360,7 @@ export const ReviewResolutionAuditEntry = z.object({
   notes: z.string().min(1).optional(),
   /** Når hendelsen ble registrert. */
   recordedAt: IsoDateTime,
-});
+}).superRefine((entry, ctx) => refineResolutionPayload(entry, ctx));
 export type ReviewResolutionAuditEntry = z.infer<typeof ReviewResolutionAuditEntry>;
 
 /** Resolusjons-snapshotet en audit-hendelse bygges fra (delmengde av `ReviewResolution`-feltene). */
@@ -388,7 +403,11 @@ export function buildReviewAuditEntry(
 }
 
 /**
- * Audit-hendelsene for ett issue, NYESTE først. Ren funksjon (sorterer en kopi på `recordedAt`).
+ * Audit-hendelsene for ett issue, NYESTE først. Ren funksjon (sorterer en kopi).
+ *
+ * Sorterer på PARSET tidspunkt (instant), ikke leksikografisk: `IsoDateTime` tillater offset, så
+ * to strenger med ulik offset kan ellers sorteres feil (f.eks. `...+02:00` ville sortert «nyere» enn
+ * et tidligere UTC-tidspunkt). Lik instant faller tilbake til streng-sammenligning for stabilitet.
  */
 export function auditEntriesForIssue(
   entries: readonly ReviewResolutionAuditEntry[],
@@ -397,7 +416,10 @@ export function auditEntriesForIssue(
   return entries
     .filter((entry) => entry.issueId === issueId)
     .slice()
-    .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
+    .sort((a, b) => {
+      const delta = Date.parse(b.recordedAt) - Date.parse(a.recordedAt);
+      return delta !== 0 ? delta : b.recordedAt.localeCompare(a.recordedAt);
+    });
 }
 
 /**

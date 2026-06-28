@@ -337,6 +337,32 @@ describe("buildReviewAuditEntry (ADR 0122)", () => {
       }),
     ).toThrow();
   });
+
+  it("krever payload-snapshot for handlinger som effektuerer data (samme regel som ReviewResolution)", () => {
+    // set_quantity/choose_match/link_subrecipe uten structuredPayload → ugyldig snapshot.
+    expect(() =>
+      buildReviewAuditEntry({ issueId: "issue-5", action: "set_quantity" }, "applied", {
+        id: "55555555-5555-4555-8555-555555555555",
+        now: TS,
+      }),
+    ).toThrow();
+    // enter_data/borrow_data uten freeText → ugyldig snapshot.
+    expect(() =>
+      buildReviewAuditEntry({ issueId: "issue-6", action: "borrow_data" }, "undone", {
+        id: "66666666-6666-4666-8666-666666666666",
+        now: TS,
+      }),
+    ).toThrow();
+    expect(
+      ReviewResolutionAuditEntry.safeParse({
+        id: "77777777-7777-4777-8777-777777777777",
+        issueId: "issue-7",
+        event: "applied",
+        action: "choose_match",
+        recordedAt: TS,
+      }).success,
+    ).toBe(false);
+  });
 });
 
 describe("auditEntriesForIssue", () => {
@@ -362,6 +388,26 @@ describe("auditEntriesForIssue", () => {
       "2026-06-25T10:00:00.000Z",
       "2026-06-25T09:00:00.000Z",
     ]);
+  });
+
+  it("sorterer på instant, ikke leksikografisk (ulike offset)", () => {
+    // 09:30Z = 09:30 UTC; 10:00+02:00 = 08:00 UTC (TIDLIGERE). Nyeste-først → 09:30Z skal komme først.
+    const utcLater = ReviewResolutionAuditEntry.parse({
+      id: "id-utc",
+      issueId: "issue-x",
+      event: "applied",
+      action: "dismiss",
+      recordedAt: "2026-06-25T09:30:00.000Z",
+    });
+    const offsetEarlier = ReviewResolutionAuditEntry.parse({
+      id: "id-offset",
+      issueId: "issue-x",
+      event: "undone",
+      action: "dismiss",
+      recordedAt: "2026-06-25T10:00:00.000+02:00",
+    });
+    const result = auditEntriesForIssue([offsetEarlier, utcLater], "issue-x");
+    expect(result.map((e) => e.id)).toEqual(["id-utc", "id-offset"]);
   });
 
   it("muterer ikke input-arrayen", () => {
