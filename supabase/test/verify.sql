@@ -22,7 +22,7 @@ declare
     'attribute_provenance', 'attribute_provenance_evidence', 'attribute_provenance_sources',
     'user_ratings', 'user_preferences', 'favorites', 'shopping_lists',
     'ingredient_review_decisions', 'recipe_review_decisions', 'review_resolutions',
-    'review_resolution_audit'
+    'review_resolution_audit', 'ingredient_substitutions'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -32,6 +32,7 @@ declare
     'insert_recipe_with_ingredients(jsonb, jsonb)',
     'upsert_recipe_with_ingredients(jsonb, jsonb)',
     'replace_recipe_steps(uuid, jsonb, uuid)',
+    'replace_ingredient_substitutions(uuid, jsonb)',
     'insert_provenance_run(jsonb, jsonb, jsonb, uuid[], uuid[])',
     'upsert_provenance_run(jsonb, jsonb, jsonb, uuid[], uuid[])',
     'insert_attribute_provenance(jsonb, uuid[], uuid[])',
@@ -269,6 +270,22 @@ begin
       and conname = 'review_resolution_audit_event_check'
   ) then
     raise exception 'Mangler CHECK review_resolution_audit_event_check (ADR 0122)';
+  end if;
+
+  -- (15) ADR 0124: ingredient_substitutions skal ha eksempel-ikke-publisert-CHECK-en + FK til recipes.
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'ingredient_substitutions'::regclass
+      and conname = 'ingredient_substitutions_example_not_published'
+  ) then
+    raise exception 'Mangler CHECK ingredient_substitutions_example_not_published (ADR 0124)';
+  end if;
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'ingredient_substitutions'::regclass
+      and conname = 'ingredient_substitutions_recipe_id_fkey' and contype = 'f'
+  ) then
+    raise exception 'Mangler FK ingredient_substitutions_recipe_id_fkey → recipes (ADR 0124)';
   end if;
 
   raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',

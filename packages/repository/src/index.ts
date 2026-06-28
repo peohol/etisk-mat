@@ -98,6 +98,15 @@ export { createSupabaseRecipeStepStore } from "./supabase/recipeStepStore";
 export { fromRecipeStepRow } from "./supabase/recipeStepRow";
 export type { RecipeStepRow, RecipeStepRowStore } from "./supabase/recipeStepRow";
 
+// Supabase-backet IngredientSubstitution-repository (Fase 7; ADR 0124).
+export { SupabaseIngredientSubstitutionRepository } from "./supabase/ingredientSubstitutionRepository";
+export { createSupabaseIngredientSubstitutionStore } from "./supabase/ingredientSubstitutionStore";
+export { fromIngredientSubstitutionRow } from "./supabase/ingredientSubstitutionRow";
+export type {
+  IngredientSubstitutionRow,
+  IngredientSubstitutionRowStore,
+} from "./supabase/ingredientSubstitutionRow";
+
 // Supabase-backet ProvenanceRun-repository (Fase 8B-2C-ii-a).
 export { SupabaseProvenanceRunRepository } from "./supabase/provenanceRunRepository";
 export { createSupabaseProvenanceRunStore } from "./supabase/provenanceRunStore";
