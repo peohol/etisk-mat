@@ -192,8 +192,18 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           `lineComplementaryAside` + `RecipeDetail`-tilstanden skiller de to strukturelt-`stk`-alternativene
           (hel-vare-vekt vs. delenhet-vekt). Hel-vare-vekt brukes fortsatt aldri for en delenhet (ADR 0099).
           **ADR 0123-kjeden er nå komplett også for masse-skrevne linjer.**
-- [ ] **Fase 7 – Substitusjoner:** `IngredientSubstitution`-modell + UI + cook-mode + globale
-      brukerpreferanser.
+- [~] **Fase 7 – Substitusjoner:** `IngredientSubstitution`-modell + UI + cook-mode + globale
+      brukerpreferanser. **Arkitektur klart (ADR 0124):** linjenivå-substitusjoner er KILDEBELAGTE,
+      oppskrift-scopede data (med confidence + SourceMetadata, review-/publiseringsflyt), distinkt fra
+      de GLOBALE brukerpreferansene (`SubstitutionRule`/ADR 0045). Repo-eier bekreftet retningen.
+      Implementeres i slices:
+  - [x] **Slice 1 (#339):** domenemodell `IngredientSubstitution` (`recipeId` +
+        `recipeIngredientPosition`, prioriterte `alternatives` med valgfri `ratio`/`note`, påkrevd
+        `confidence` + `source`, `status`/`isExampleData`-invariant, ingen duplikat-alternativ) +
+        ADR 0124 + Vitest-test. Additivt og isolert (ingen DB/scoring/cook-mode/UI ennå).
+  - [ ] **Senere slices (egne PR-er):** scoring/cook-mode-integrasjon (vis alternativene i
+        ingredienslista + matlagingsmodus); DB-migrasjon (`ingredient_substitutions`) + repository;
+        KI-agent-prompt + review-flyt for agent-genererte forslag.
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
       forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet til steg).
 
