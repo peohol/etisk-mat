@@ -91,8 +91,17 @@ mengdejustering og kontekst.
    (bygg prompt → `runAgent` → valider → `ProvenanceRun`). Ingen nettverk/persistens; tar en injisert
    `ModelClient` (stub i test). Holder LLM til tekst-tolkning – ingen deterministiske faktatall
    (prinsipp 9). Output går gjennom review før det ev. blir en publisert `IngredientSubstitution`.
-5. Senere: review-/persistensflyt som gjør et godkjent agent-forslag om til en kildebelagt,
-   publisert `IngredientSubstitution` (wiring inn i orkestrator/pipeline + admin-review).
+5. **Review→persistens-bro (domene-primitiv):** `buildSubstitutionFromSuggestion(suggestion, ctx)`
+   gjør ETT godkjent agent-forslag om til en validert, persisterbar `IngredientSubstitution`. Den
+   delegerer til `buildIngredientSubstitution` (samme validering, http(s)-gate og `manual_entry`-kilde
+   som den manuelle admin-stien) og knytter på `provenanceRunId` for sporbarhet til agent-kjøringen.
+   **Kilde-arkitektur:** et agent-forslag har INGEN egen kilde – `SourceType` har ingen «modell»-verdi,
+   og prinsipp 1 krever provenance. Derfor FESTER review-/godkjenningssteget en ekte kilde (admin
+   oppgir tittel/URL); agent-runen spores via `provenanceRunId`. Dette er nettopp hvorfor forslag må
+   gjennom review før de blir publiserbart innhold.
+6. Senere: wiring inn i orkestrator/pipeline + admin-review-UI (lagre agent-forslag som review-
+   kandidater, forhåndsfyll godkjenningsskjemaet fra forslaget). Avhenger av modell-tilkobling i drift
+   (ADR 0053-håndtrykket).
 
 ## Alternativer vurdert
 

@@ -245,8 +245,24 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         mot den, og substitusjoner lagres på samme fixture→uuid-nøkkel som lesingen. Migrasjon dropper
         FK-en til `recipes` + fjerner RPC-enes recipe_ingredients-validering (validerte mot feil
         oppskrift), så det virker for ALLE viste oppskrifter.
-  - [ ] **Senere slices (egne PR-er):** KI-agent-prompt + review-flyt for agent-genererte forslag
-        (avhenger av modell-tilkobling som er på vent).
+  - [x] **Slice 8 – KI-agent FORESLÅR substitusjoner (frakoblet, #350):** versjonert prompt
+        `substitution-suggestion@0.1.0` (`packages/prompts`, kun tekst-tolkning; forbyr deterministiske
+        faktatall, prinsipp 9; korpus-id-er) + domeneskjema `SubstitutionSuggestionResult` (konvolutt,
+        agent-vurdering, aldri `published` direkte) med `substitutionSuggestionSchemaFor(lineIngredientIds,
+        allowedAlternativeIds)` bundet til oppskriftens linjer OG korpuset (avviser ugyldig posisjon,
+        «erstatt X med X», og oppdiktet id utenfor korpuset – Codex P2) + ny run-type
+        `substitution_suggestion` (migrasjon på `provenance_runs.run_type`-CHECK, kjørt mot DEV) +
+        frakoblet workflow `suggestSubstitutions(input, client)` i `apps/worker` (bygg prompt → `runAgent`
+        → valider → `ProvenanceRun`; injisert `ModelClient`, stub i test). Tester for domene/prompt/workflow.
+  - [x] **Slice 9 – review→persistens-bro (domene-primitiv):** `buildSubstitutionFromSuggestion(
+        suggestion, ctx)` gjør ETT godkjent agent-forslag om til en validert, persisterbar
+        `IngredientSubstitution`. Delegerer til `buildIngredientSubstitution` (samme validering, http(s)-
+        gate, `manual_entry`-kilde) og knytter på `provenanceRunId` for sporbarhet til agent-kjøringen.
+        **Kilde-arkitektur (ADR 0124):** et agent-forslag har ingen egen kilde; review-steget fester en
+        ekte kilde (admin), agent-runen spores via `provenanceRunId`. Tester.
+  - [ ] **Senere slices (egne PR-er):** wiring inn i orkestrator/pipeline + admin-review-UI (lagre agent-
+        forslag som review-kandidater, forhåndsfyll godkjenningsskjemaet). Avhenger av modell-tilkobling i
+        drift (ADR 0053-håndtrykket).
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
       forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet til steg).
 

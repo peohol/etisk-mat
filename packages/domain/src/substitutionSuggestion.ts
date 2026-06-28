@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { Confidence, LifecycleStatus } from "./common";
-import { SubstitutionAlternative } from "./ingredientSubstitution";
+import {
+  buildIngredientSubstitution,
+  IngredientSubstitution,
+  SubstitutionAlternative,
+} from "./ingredientSubstitution";
 
 /**
  * Agent-FORESLÅTTE ingrediens-substitusjoner (ADR 0124, oppfølging).
@@ -140,5 +144,72 @@ export function substitutionSuggestionSchemaFor(
         }
       });
     }
+  });
+}
+
+/**
+ * Server-/review-side-kontekst for å gjøre et GODKJENT agent-forslag om til en persisterbar
+ * `IngredientSubstitution`. Id-er, tidsstempel og KILDE skal ALDRI komme fra agenten.
+ *
+ * Arkitektur (ADR 0124): et agent-forslag har INGEN egen kilde – `SourceType` har ingen «modell»-
+ * verdi, og prinsipp 1 krever provenance. Derfor er det review-/godkjenningssteget som FESTER en
+ * ekte kilde (admin oppgir `sourceTitle`/`sourceUrl`, bygges som `manual_entry`), mens
+ * `provenanceRunId` sporer tilbake til agent-kjøringen som foreslo den. Dette er nettopp hvorfor
+ * forslag må gjennom review før de blir publiserbart innhold.
+ */
+export interface BuildSubstitutionFromSuggestionContext {
+  id: string;
+  /** Oppskriften substitusjonen hører til (settes server-side, ikke fra agenten). */
+  recipeId: string;
+  /** Kilde-id (SourceMetadata) som genereres server-side. */
+  sourceId: string;
+  now: string;
+  /**
+   * Agent-kjøringen som produserte forslaget. PÅKREVD: hele poenget med broen er å garantere
+   * sporbarhet fra en agent-foreslått substitusjon tilbake til runen (ellers kunne et forslag
+   * persisteres uten run-kobling). Manuelle (ikke-agent) substitusjoner bygges via
+   * `buildIngredientSubstitution`, ikke denne.
+   */
+  provenanceRunId: string;
+  /** Kildetittel admin fester ved godkjenning (provenance, prinsipp 1). Påkrevd. */
+  sourceTitle: string;
+  /** Valgfri http(s)-URL til kilden. */
+  sourceUrl?: string;
+  /** Overstyrer forslagets confidence ved behov. Default: forslagets egen. */
+  confidence?: number;
+}
+
+/**
+ * Bygger en validert, persisterbar `IngredientSubstitution` fra ett GODKJENT agent-forslag.
+ *
+ * Delegerer til `buildIngredientSubstitution` (samme validering, http(s)-gate og `manual_entry`-kilde
+ * som den manuelle admin-stien), og knytter på `provenanceRunId` slik at substitusjonen er sporbar
+ * tilbake til agent-kjøringen. Status settes `draft` og `isExampleData` `false` – den går videre i den
+ * vanlige review-/publiseringsflyten. Kaster ved ugyldig input (f.eks. ugyldig kilde-URL).
+ */
+export function buildSubstitutionFromSuggestion(
+  suggestion: SubstitutionSuggestion,
+  ctx: BuildSubstitutionFromSuggestionContext,
+): IngredientSubstitution {
+  const base = buildIngredientSubstitution(
+    {
+      recipeId: ctx.recipeId,
+      recipeIngredientPosition: suggestion.recipeIngredientPosition,
+      alternatives: suggestion.alternatives.map((alternative) => ({
+        ingredientId: alternative.ingredientId,
+        ...(alternative.ratio !== undefined ? { ratio: alternative.ratio } : {}),
+        ...(alternative.note !== undefined ? { note: alternative.note } : {}),
+      })),
+      ...(suggestion.rationale !== undefined ? { rationale: suggestion.rationale } : {}),
+      confidence: ctx.confidence ?? suggestion.confidence,
+      sourceTitle: ctx.sourceTitle,
+      ...(ctx.sourceUrl !== undefined ? { sourceUrl: ctx.sourceUrl } : {}),
+    },
+    { id: ctx.id, sourceId: ctx.sourceId, now: ctx.now },
+  );
+  // Knytt på provenance-runen (sporbarhet til agent-kjøringen, alltid satt) og re-valider mot skjemaet.
+  return IngredientSubstitution.parse({
+    ...base,
+    provenanceRunId: ctx.provenanceRunId,
   });
 }
