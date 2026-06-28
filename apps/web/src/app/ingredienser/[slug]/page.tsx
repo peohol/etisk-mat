@@ -327,6 +327,9 @@ export default async function IngredientDetailPage({
   // Næring + helseskår: fra Matvaretabellen-korpuset for katalog-ingredienser, ellers fra databasen.
   const corpus = published ? publishedIngredientNutrition(published) : null;
   const evidence = corpus ? corpus.evidence : live.status === "ok" ? live.detail.evidence : [];
+  // Kildemerker for næringsradene: korpus-stien utleder dem (Matvaretabellen og/eller admin-innlagt,
+  // så manuelt fylte rader ikke feilattribueres); live-stien er Matvaretabellen-basert.
+  const nutritionSources = corpus ? corpus.nutritionSources : [MATVARETABELLEN_TAG];
   // Vises «% av anbefalt daglig inntak» i det hele tatt? (Styrer undertittel + Helsedir-kilden.)
   const showsNutritionPercent = hasReferencePercent(evidence);
   const healthScore = corpus
@@ -425,7 +428,9 @@ export default async function IngredientDetailPage({
             <NutritionEvidence evidence={evidence} />
             {evidence.length > 0 ? (
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
-                <SourceTag source={MATVARETABELLEN_TAG} />
+                {nutritionSources.map((source) => (
+                  <SourceTag key={source.id} source={source} />
+                ))}
                 {showsNutritionPercent ? (
                   <SourceTag source={HELSEDIR_REFERANSEVERDIER_TAG} />
                 ) : null}
