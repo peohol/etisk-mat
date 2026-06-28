@@ -9,6 +9,7 @@ import {
   RecipeReviewDecisionType,
   ReviewResolutionAction,
   allowedBasesForValueUnit,
+  type ReviewResolution,
   type ReviewResolutionSnapshot,
 } from "@etisk-mat/domain";
 import { buildRecipeReviewDecision, isCandidateAwaitingReview } from "@/data/recipe-review";
@@ -210,8 +211,16 @@ export async function undoIssueResolution(formData: FormData): Promise<void> {
   let undoneSnapshot: ReviewResolutionSnapshot | undefined;
   try {
     // Les den eksisterende resolusjonen FØR sletting, slik at audit-loggen kan bevare hva som ble
-    // angret (ADR 0122). Slettingen av fasit-raden er fortsatt riktig (issuet blir åpent igjen).
-    const existing = await repo.findByIssue(issueId);
+    // angret (ADR 0122). Dette er BEST-EFFORT: `findByIssue` validerer raden mot domeneskjemaet og
+    // kan kaste på en malformet/utdatert rad (f.eks. eldre rad uten påkrevd payload). Audit skal aldri
+    // hindre at issuet gjenåpnes, så vi sveler en slik feil og fortsetter til sletting (Codex P2).
+    let existing: ReviewResolution | null = null;
+    try {
+      existing = await repo.findByIssue(issueId);
+    } catch {
+      existing = null;
+    }
+    // Slettingen av fasit-raden er den faktiske angre-operasjonen (issuet blir åpent igjen).
     await repo.deleteByIssue(issueId);
     if (existing) {
       undoneSnapshot = reviewResolutionSnapshot(existing, candidateId);
