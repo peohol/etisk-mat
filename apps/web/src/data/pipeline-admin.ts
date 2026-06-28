@@ -1,11 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import {
-  Recipe,
-  RecipeCandidate,
-  RecipeEvidenceGatheringResult,
-  type Ingredient,
-} from "@etisk-mat/domain";
+import { RecipeCandidate, RecipeEvidenceGatheringResult, type Ingredient } from "@etisk-mat/domain";
 
 /**
  * Leser den fil-baserte pipeline-køen (`data/pipeline/`, ADR 0053) på BYGGETIDSPUNKTET, slik at
@@ -176,10 +171,4 @@ export function loadPipelineAdminData(baseDir = findPipelineDir()): PipelineAdmi
   }
 
   return { available: true, inbox, candidates, ingredientDrafts };
-}
-
-/** Validerer (og dropper) – brukt av test for å bekrefte at Recipe-utkast kan leses. */
-export function tryParseRecipe(raw: unknown): Recipe | undefined {
-  const parsed = Recipe.safeParse(raw);
-  return parsed.success ? parsed.data : undefined;
 }
