@@ -35,7 +35,8 @@ const rawSubstitutions = [
       { ingredientId: "ing-mvt-olivenolje", note: "gir en mildere, melkefri variant" },
       { ingredientId: "ing-mvt-rapsolje" },
     ],
-    rationale: "For en melkefri eller plantebasert variant.",
+    // Eggerøre inneholder egg, så et smør→olje-bytte gir en MELKEFRI (ikke plantebasert) variant.
+    rationale: "For en melkefri variant.",
     confidence: 0.6,
     source: exampleSource("src-sub-eggerore-smor"),
     createdAt: TIMESTAMP,
