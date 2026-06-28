@@ -122,8 +122,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         `undone`-rad (best-effort, etter at fasit-raden er skrevet), med best-effort aktør (innlogget
         admin-e-post). Delt ren `reviewResolutionSnapshot`-helper + data-lag-lesere
         (`loadAuditEntriesForIssue`/`-ForCandidate`). Angre er ikke lenger sporløst.
-  - [ ] **Slice 5:** admin-UI – synlig beslutnings-historikk per issue/kandidat + tydeligere angre-bekreftelse.
-  - [ ] **Senere:** egen handlingsflate for `needs_review`-oppskrifter (ADR 0072-gjenstår), forhåndsvisning av effekt før lagring.
+  - [x] **Slice 5 (#329):** admin-UI – «Beslutningshistorikk»-seksjon på `/admin/pipeline/[candidateId]`
+        (append-only audit-loggen via `loadAuditEntriesForCandidate`, nyeste først: hvem/når/hva, Lagret/
+        Angret) + bekreftelses-dialog (`ConfirmSubmitButton`) på begge angre-handlingene. **Audit/
+        provenans-arven (ADR 0122) er nå komplett ende-til-ende: angre er ikke lenger sporløst.**
+  - [ ] **Senere (egen arv):** egen handlingsflate for `needs_review`-oppskrifter (ADR 0072-gjenstår,
+        overstyr/forkast/rediger ferdige oppskrifter), og forhåndsvisning av effekt før lagring.
 - [ ] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note

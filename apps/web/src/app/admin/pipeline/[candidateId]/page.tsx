@@ -11,6 +11,7 @@ import {
   type ReviewIssueKind,
   type ReviewResolution,
   type ReviewResolutionAction,
+  type ReviewResolutionAuditEntry,
   type ScoreDimension,
 } from "@etisk-mat/domain";
 import { loadRecipeReviewDetail } from "@/data/recipe-review";
@@ -18,7 +19,9 @@ import { availableResolutionActions, loadReviewIssuesForCandidate } from "@/data
 import { canonicalIngredientOptions, type CanonicalIngredientOption } from "@/data/published-ingredients";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
+import { loadAuditEntriesForCandidate } from "@/lib/supabase/review-resolution-audit";
 import { decideRecipe, resolveIssue, undoIssueResolution, undoRecipeDecision } from "../actions";
+import { ConfirmSubmitButton } from "./ConfirmSubmitButton";
 
 export const metadata: Metadata = {
   title: "Vurder oppskrift (admin) – Etisk mat",
@@ -102,6 +105,69 @@ const RESOLUTION_ACTION_LABEL: Record<string, string> = {
   link_subrecipe: "Underoppskrift koblet",
   edit_steps: "Steg rettet",
 };
+
+/** Audit-hendelsestype → etikett + tone (ADR 0122). */
+const AUDIT_EVENT_BADGE: Record<string, { label: string; tone: string }> = {
+  applied: { label: "Lagret", tone: "bg-green-100 text-green-800" },
+  undone: { label: "Angret", tone: "bg-gray-200 text-gray-700" },
+};
+
+/** Formaterer et audit-tidspunkt til norsk dato/klokkeslett. Faller tilbake til rå streng ved ugyldig dato. */
+function formatAuditTimestamp(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleString("nb-NO", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/**
+ * Beslutningshistorikk for kandidaten (ADR 0122): den append-only audit-loggen, nyeste først. Viser
+ * hvem (best-effort), når og hva for hver `applied`/`undone`-hendelse – så angre ikke er sporløst.
+ */
+function DecisionHistory({
+  entries,
+  issueLabels,
+}: {
+  entries: ReviewResolutionAuditEntry[];
+  /** issueId → brukerrettet etikett (fra fil-issuene), for kontekst per rad. */
+  issueLabels: Map<string, string>;
+}) {
+  return (
+    <ol className="space-y-2">
+      {entries.map((entry) => {
+        const badge = AUDIT_EVENT_BADGE[entry.event] ?? {
+          label: entry.event,
+          tone: "bg-gray-100 text-gray-700",
+        };
+        return (
+          <li key={entry.id} className="rounded-lg border border-gray-200 p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`rounded px-2 py-0.5 text-xs font-medium ${badge.tone}`}>
+                {badge.label}
+              </span>
+              <span className="text-sm text-gray-900">
+                {RESOLUTION_ACTION_LABEL[entry.action] ?? entry.action}
+              </span>
+              <span className="ml-auto text-xs text-gray-500">
+                {formatAuditTimestamp(entry.recordedAt)}
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-gray-500">
+              {issueLabels.get(entry.issueId) ?? entry.issueId}
+              {entry.reviewedBy ? ` · ${entry.reviewedBy}` : " · ukjent admin"}
+            </p>
+            {entry.notes ? <p className="mt-1 text-xs text-gray-600">{entry.notes}</p> : null}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 /** Brukerrettede etiketter for resolusjons-handlingene admin kan velge (norsk bokmål). */
 const RESOLUTION_ACTION_OPTION_LABEL: Record<ReviewResolutionAction, string> = {
@@ -421,9 +487,12 @@ function ResolvedIssueRow({
       <form action={undoIssueResolution} className="mt-2">
         <input type="hidden" name="candidateId" value={candidateId} />
         <input type="hidden" name="issueId" value={issue.id} />
-        <button type="submit" className="text-xs text-gray-500 hover:text-gray-800 hover:underline">
+        <ConfirmSubmitButton
+          confirmText="Angre denne beslutningen? Problemet blir åpent igjen. Hendelsen føres i beslutningshistorikken."
+          className="text-xs text-gray-500 hover:text-gray-800 hover:underline"
+        >
           Angre
-        </button>
+        </ConfirmSubmitButton>
       </form>
     </div>
   );
@@ -457,6 +526,11 @@ export default async function AdminRecipeReviewPage({
   const resolutionByIssue = new Map(resolutions.map((resolution) => [resolution.issueId, resolution]));
   const openIssues = pendingReviewIssues(issues, resolutions);
   const decidedIssues = issues.filter((issue) => resolutionByIssue.has(issue.id));
+
+  // Beslutningshistorikk (ADR 0122): den append-only audit-loggen for kandidaten, nyeste først. Tom
+  // uten Supabase. Etikett-kart issueId → gate-label gir kontekst per rad.
+  const auditEntries = await loadAuditEntriesForCandidate(candidateId);
+  const issueLabels = new Map(issues.map((issue) => [issue.id, reviewIssueGateLabel(issue)]));
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
@@ -627,6 +701,17 @@ export default async function AdminRecipeReviewPage({
         </Section>
       ) : null}
 
+      {/* Beslutningshistorikk – append-only audit-logg (ADR 0122): hvem/når/hva, inkl. angre. */}
+      {auditEntries.length > 0 ? (
+        <Section title="Beslutningshistorikk">
+          <DecisionHistory entries={auditEntries} issueLabels={issueLabels} />
+          <p className="mt-3 text-xs text-gray-500">
+            Uforanderlig logg over alle review-beslutninger og angringer for denne kandidaten – nyeste
+            først. «Lagret» = en beslutning ble avgitt/erstattet, «Angret» = en beslutning ble trukket.
+          </p>
+        </Section>
+      ) : null}
+
       {/* Beslutning. */}
       <Section title="Din vurdering">
         {decision ? (
@@ -640,12 +725,12 @@ export default async function AdminRecipeReviewPage({
             {decision.notes ? <p className="mt-1 text-sm text-gray-600">{decision.notes}</p> : null}
             <form action={undoRecipeDecision} className="mt-3">
               <input type="hidden" name="candidateId" value={candidateId} />
-              <button
-                type="submit"
+              <ConfirmSubmitButton
+                confirmText="Angre beslutningen? Oppskriften legges tilbake i køen."
                 className="text-xs text-gray-500 hover:text-gray-800 hover:underline"
               >
                 Angre beslutning
-              </button>
+              </ConfirmSubmitButton>
             </form>
           </div>
         ) : (
