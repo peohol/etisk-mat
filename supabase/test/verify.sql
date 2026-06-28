@@ -144,6 +144,9 @@ begin
   if position('explanation_generation' in v_run_type_check) = 0 then
     raise exception 'provenance_runs.run_type CHECK mangler explanation_generation';
   end if;
+  if position('substitution_suggestion' in v_run_type_check) = 0 then
+    raise exception 'provenance_runs.run_type CHECK mangler substitution_suggestion';
+  end if;
 
   -- (8) ADR 0029 + 0054: recipe_ingredients' mengdefelter skal være nullable, med samlet
   -- paringssjekk (recipe_ingredients_quantity_pairing erstattet canonical_pairing i ADR 0054),

@@ -55,3 +55,10 @@ export type {
   GuidedStepGenerationContext,
   GuidedStepIngredientContext,
 } from "./guidedStepGeneration";
+
+export { substitutionSuggestionPrompt } from "./substitutionSuggestion";
+export type {
+  SubstitutionSuggestionContext,
+  SubstitutionSuggestionIngredientContext,
+  SubstitutionSuggestionCandidate,
+} from "./substitutionSuggestion";

@@ -33,6 +33,7 @@ export * from "./recipeRating";
 export * from "./userRating";
 export * from "./ingredientPreferences";
 export * from "./ingredientSubstitution";
+export * from "./substitutionSuggestion";
 export * from "./recipeMatching";
 export * from "./userAccount";
 export * from "./shoppingList";

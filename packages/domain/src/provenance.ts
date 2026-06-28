@@ -26,6 +26,8 @@ export const ProvenanceRunType = z.enum([
   "guided_step_generation",
   // Agent-generering av forklaringer (kort + teknisk) for en ingrediens/oppskrift. Se ADR 0031.
   "explanation_generation",
+  // Agent-forslag av linjenivå-substitusjoner for en oppskrift (tekst-tolkning). Se ADR 0124.
+  "substitution_suggestion",
 ]);
 export type ProvenanceRunType = z.infer<typeof ProvenanceRunType>;
 
