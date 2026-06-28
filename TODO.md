@@ -164,7 +164,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         Ingen ny kilde/lisens-beslutning. Slices:
     - [x] **Slice 1 (#332):** additivt domenefelt `Ingredient.gramPerCountedUnit` (delenhet-etikett → gram)
           + ADR 0123 + test.
-    - [ ] **Slice 2:** `resolvePortionMassFacts` utleder `gramPerCountedUnit` fra delenhets-porsjoner.
+    - [x] **Slice 2 (#333):** `resolvePortionMassFacts` utleder nå `gramPerCountedUnit` fra delenhets-
+          porsjoner (portionName = fedd/skive/båt, portionUnit «stk», unit «g»), nøklet per delenhet, med
+          kildebelagt EvidenceItem + AttributeProvenance (delt `massFactDescriptor`). Hvitløk får
+          `{ fedd: 3 }` ved siden av hel-vare-vekten 45 g. Begge mass-fakta-konsumentene (`mapFood`,
+          `resolveMassFacts`) + prismassekonteksten i worker oppdatert.
     - [ ] **Slice 3:** masselaget (`resolveIngredientMassGrams`) bruker delenhets-vekten i stedet for å
           degradere til `missing_canonical_mass`; provenance-gaten godtar kildebelagt delenhet-vekt.
     - [ ] **Slice 4:** `displayUnitOptions` (ADR 0119) tilbyr delenhet↔g når en standardvekt finnes.

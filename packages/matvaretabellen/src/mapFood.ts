@@ -370,12 +370,50 @@ export interface RowImport {
 
 /** Ett utledet masse-faktatall fra en porsjon, med nok kontekst til å bygge AttributeProvenance. */
 export interface DerivedMassFact {
-  field: "densityGramPerMl" | "gramPerPiece";
+  field: "densityGramPerMl" | "gramPerPiece" | "gramPerCountedUnit";
   value: number;
-  /** Fritekst-enhet for AttributeProvenance (g/ml, g/stk). */
+  /** Delenhet-etiketten for `gramPerCountedUnit` (fedd/skive/båt). Uutfylt for de andre feltene. */
+  countedUnit?: string;
+  /** Fritekst-enhet for AttributeProvenance (g/ml, g/stk, g). */
   attributeUnit: string;
   /** Kildemål porsjonen ga (for sporbar notes-tekst). */
   sourceMeasure: string;
+}
+
+/**
+ * Telte DELENHETER (ADR 0099/0123): navngitte deler av den hele varen. Avgrenset vokabular – samme som
+ * `RecipeIngredient.countedUnit`. Matvaretabellen bruker `portionUnit: "stk"` også for disse (f.eks.
+ * `{ portionName: "fedd", portionUnit: "stk", quantity: 3, unit: "g" }`), så vi gjenkjenner dem på at
+ * `portionName` STARTER med delenhets-ordet (ikke skje/glass/porsjon/boks/beger – de er ikke deler av varen).
+ */
+const SUB_UNIT_PORTION_NAMES: ReadonlySet<string> = new Set(["fedd", "skive", "båt"]);
+
+/** Delenhet-etiketten en porsjon teller, eller `undefined` om porsjonsnavnet ikke er en kjent delenhet. */
+function subUnitName(portionName: string): string | undefined {
+  const first = portionName.trim().toLowerCase().split(/\s+/)[0];
+  return first !== undefined && SUB_UNIT_PORTION_NAMES.has(first) ? first : undefined;
+}
+
+/** Stabil ascii-id-bit fra en delenhet-etikett (båt → bat), for evidens-/provenans-id-er. */
+export function countedUnitKey(label: string): string {
+  return label
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Felt-deskriptor for et masse-faktatall: id-bit, visningsetikett og provenans-attributt. */
+export function massFactDescriptor(fact: DerivedMassFact): { key: string; label: string; attribute: string } {
+  if (fact.field === "densityGramPerMl") {
+    return { key: "density", label: "Tetthet", attribute: "densityGramPerMl" };
+  }
+  if (fact.field === "gramPerPiece") {
+    return { key: "grampiece", label: "Standardvekt per stykk", attribute: "gramPerPiece" };
+  }
+  const cu = fact.countedUnit ?? "delenhet";
+  return { key: `countedunit-${countedUnitKey(cu)}`, label: `Standardvekt per ${cu}`, attribute: `gramPerCountedUnit.${cu}` };
 }
 
 /**
@@ -417,6 +455,31 @@ export function resolvePortionMassFacts(portions: SnapshotRow["portions"]): Deri
       attributeUnit: "g/stk",
       sourceMeasure: `1 stk = ${gramPerPiece} g`,
     });
+  }
+
+  // Telte delenheter (ADR 0099/0123): «1 fedd = 3 g» osv. Samme «portionUnit stk + unit g»-grunnlag
+  // som hele stykker, men gjenkjent på delenhets-ordet i portionName og nøklet PER delenhet. Flere
+  // størrelser for samme delenhet slås sammen til én representativ vekt (samme regel som hele stykker).
+  const subUnitGroups = new Map<string, RawPortion[]>();
+  for (const p of portions) {
+    if (p.portionUnit !== "stk" || p.unit !== "g" || p.quantity <= 0) continue;
+    const name = subUnitName(p.portionName);
+    if (name === undefined) continue;
+    const group = subUnitGroups.get(name) ?? [];
+    group.push(p);
+    subUnitGroups.set(name, group);
+  }
+  for (const [name, group] of subUnitGroups) {
+    const weight = representativePieceWeight(group);
+    if (weight !== undefined) {
+      facts.push({
+        field: "gramPerCountedUnit",
+        countedUnit: name,
+        value: weight,
+        attributeUnit: "g",
+        sourceMeasure: `1 ${name} = ${weight} g`,
+      });
+    }
   }
   return facts;
 }
@@ -556,20 +619,27 @@ function mapRow(row: SnapshotRow): RowImport {
   // Masse-beviset holdes UTENFOR ingrediensens nærings-`evidenceIds` (de forblir de ni næringstallene),
   // men inngår i importens samlede bevis/attributter (1:1, så `length`-invarianten holder).
   const massFacts = resolvePortionMassFacts(row.portions);
-  const portionMeasures: { densityGramPerMl?: number; gramPerPiece?: number } = {};
+  const portionMeasures: {
+    densityGramPerMl?: number;
+    gramPerPiece?: number;
+    gramPerCountedUnit?: Record<string, number>;
+  } = {};
   for (const fact of massFacts) {
-    portionMeasures[fact.field] = fact.value;
-    const key = fact.field === "densityGramPerMl" ? "density" : "grampiece";
-    const massEvidenceId = `ev-mvt-${foodKey(raw.foodId)}-${key}`;
+    if (fact.field === "gramPerCountedUnit" && fact.countedUnit !== undefined) {
+      (portionMeasures.gramPerCountedUnit ??= {})[fact.countedUnit] = fact.value;
+    } else if (fact.field !== "gramPerCountedUnit") {
+      portionMeasures[fact.field] = fact.value;
+    }
+    const desc = massFactDescriptor(fact);
+    const massEvidenceId = `ev-mvt-${foodKey(raw.foodId)}-${desc.key}`;
     evidence.push(
       EvidenceItem.parse({
         id: massEvidenceId,
         subjectType: "ingredient",
         subjectId: selection.ingredientId,
         claim:
-          `${fact.field === "densityGramPerMl" ? "Tetthet" : "Standardvekt per stykk"} ` +
-          `${fact.value} ${fact.attributeUnit} utledet av porsjonsmål (${fact.sourceMeasure}, ` +
-          `${MATVARETABELLEN_TITLE}, matvare ${raw.foodId}).`,
+          `${desc.label} ${fact.value} ${fact.attributeUnit} utledet av porsjonsmål ` +
+          `(${fact.sourceMeasure}, ${MATVARETABELLEN_TITLE}, matvare ${raw.foodId}).`,
         source,
         confidence: NUTRITION_CONFIDENCE,
         retrievedAt: row.retrievedAt,
@@ -578,10 +648,10 @@ function mapRow(row: SnapshotRow): RowImport {
     );
     attributeProvenance.push(
       AttributeProvenance.parse({
-        id: `attr-mvt-${foodKey(raw.foodId)}-${key}`,
+        id: `attr-mvt-${foodKey(raw.foodId)}-${desc.key}`,
         subjectType: "ingredient",
         subjectId: selection.ingredientId,
-        attribute: fact.field,
+        attribute: desc.attribute,
         value: fact.value,
         valueUnit: fact.attributeUnit,
         evidenceIds: [massEvidenceId],

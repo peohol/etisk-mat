@@ -127,6 +127,8 @@ function priceMassContext(
   if (!food) return {};
   const ctx: { densityGramPerMl?: number; gramPerPiece?: number } = {};
   for (const fact of resolvePortionMassFacts(food.portions)) {
+    // Prismassekonteksten trenger bare tetthet/hel-vare-vekt; delenhets-vekter (ADR 0123) er ikke relevante her.
+    if (fact.field === "gramPerCountedUnit") continue;
     ctx[fact.field] = fact.value;
   }
   return ctx;

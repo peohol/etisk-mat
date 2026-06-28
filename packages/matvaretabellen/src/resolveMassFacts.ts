@@ -9,6 +9,7 @@ import {
   MATVARETABELLEN_TITLE,
   NORWEGIAN_TO_FAO,
   NUTRITION_CONFIDENCE,
+  massFactDescriptor,
   resolvePortionMassFacts,
 } from "./mapFood";
 import { matvaretabellenTestSnapshot } from "./snapshot";
@@ -32,6 +33,8 @@ import { matvaretabellenTestSnapshot } from "./snapshot";
 export interface ResolvedIngredientMassFacts {
   densityGramPerMl?: number;
   gramPerPiece?: number;
+  /** Kildebelagte standardvekter per telt delenhet (ADR 0123), nøklet på delenhet-etiketten. */
+  gramPerCountedUnit?: Record<string, number>;
   /** Bevis som underbygger faktatallene (holdes utenfor ingrediensens nærings-`evidenceIds`). */
   evidence: EvidenceItem[];
   /** Attributt-provenance for hvert faktatall (input til masse-/kildegaten). */
@@ -91,20 +94,27 @@ function fromMatvaretabellen(
   const source = matvaretabellenMassSource(ingredientId, row.raw.foodId, retrievedAt);
   const evidence: EvidenceItem[] = [];
   const attributeProvenance: AttributeProvenance[] = [];
-  const values: { densityGramPerMl?: number; gramPerPiece?: number } = {};
+  const values: {
+    densityGramPerMl?: number;
+    gramPerPiece?: number;
+    gramPerCountedUnit?: Record<string, number>;
+  } = {};
 
   for (const fact of facts) {
-    values[fact.field] = fact.value;
-    const key = fact.field === "densityGramPerMl" ? "density" : "grampiece";
-    const evidenceId = `ev-massfact-${idKey(ingredientId)}-${key}`;
-    const label = fact.field === "densityGramPerMl" ? "Tetthet" : "Standardvekt per stykk";
+    if (fact.field === "gramPerCountedUnit" && fact.countedUnit !== undefined) {
+      (values.gramPerCountedUnit ??= {})[fact.countedUnit] = fact.value;
+    } else if (fact.field !== "gramPerCountedUnit") {
+      values[fact.field] = fact.value;
+    }
+    const desc = massFactDescriptor(fact);
+    const evidenceId = `ev-massfact-${idKey(ingredientId)}-${desc.key}`;
     evidence.push(
       EvidenceItem.parse({
         id: evidenceId,
         subjectType: "ingredient",
         subjectId: ingredientId,
         claim:
-          `${label} ${fact.value} ${fact.attributeUnit} utledet av porsjonsmål ` +
+          `${desc.label} ${fact.value} ${fact.attributeUnit} utledet av porsjonsmål ` +
           `(${fact.sourceMeasure}, ${MATVARETABELLEN_TITLE}, matvare ${row.raw.foodId}).`,
         source,
         confidence: NUTRITION_CONFIDENCE,
@@ -114,10 +124,10 @@ function fromMatvaretabellen(
     );
     attributeProvenance.push(
       AttributeProvenance.parse({
-        id: `attr-massfact-${idKey(ingredientId)}-${key}`,
+        id: `attr-massfact-${idKey(ingredientId)}-${desc.key}`,
         subjectType: "ingredient",
         subjectId: ingredientId,
-        attribute: fact.field,
+        attribute: desc.attribute,
         value: fact.value,
         valueUnit: fact.attributeUnit,
         evidenceIds: [evidenceId],
