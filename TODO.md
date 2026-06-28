@@ -157,7 +157,7 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         standardvekt-utledede mål merkes som anslag («~»); volum↔volum er deterministisk. Per-porsjon-
         skalering + avrundings-synk bevart (`lineRatios` bruker SAMME effektive enhet som vises). Det
         komplementære «~»-hintet flipper nå med den viste enheten.
-  - [~] **Del 3 – kildebelagte delenhets-standardvekter (gram per fedd/skive/båt), ADR 0123:** repo-eier
+  - [x] **Del 3 – kildebelagte delenhets-standardvekter (gram per fedd/skive/båt), ADR 0123:** repo-eier
         pekte på Mattilsynets «Mål, vekt og porsjonsstørrelser» (NLOD). Dataene ligger allerede i
         Matvaretabellens API (`portions`-feltet) som plattformen henter/snapshotter – f.eks. «1 fedd = 3 g»
         for hvitløk – og som `resolvePortionMassFacts` i dag filtrerer BORT (kun hele stykker → `gramPerPiece`).
@@ -179,9 +179,18 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           finnes – ett alternativ per delenhet (`unit: "stk"` strukturelt + `countedUnit`-etikett, så det
           kontrollerte enhetsvokabularet ikke utvides). Hel-vare (stk) og delenhet er distinkte alternativer;
           hel-vare-vekten brukes aldri for en delenhet (ADR 0099). Domene + test.
-    - [ ] **Web-hookup (gjenstår):** ingredienslinjenes enhetsveksler (`recipe-line-units.ts`) sender
-          `gramPerCountedUnit` fra linjens ingrediens inn og viser `countedUnit`-etiketten («2 fedd») i
-          syklusen. Tynn kobling – domene-/masse-/gate-laget er nå komplett (ADR 0123-kjeden).
+    - [x] **Web-hookup (#336):** ingredienslinjenes enhetsveksler (`recipe-line-units.ts`) tar nå inn
+          `gramPerCountedUnit` fra linjens ingrediens (`recipe-data.ts`: `RecipeIngredientView` +
+          `pipelineRecipeView`) og veksler delenhet↔g med `countedUnit`-etiketten («2 fedd» ↔ «6 g»,
+          2 × kildebelagt 3 g/fedd) – speiler masselagets delenhet-gren, hel-vare-vekt brukes aldri.
+          Gjelder linjer SKREVET som delenhet (`stk` + `countedUnit`); masse-skrevne linjer dekkes av
+          oppfølgingen under. ADR 0123-datakjeden (domene → mass → gate → domeneenhet) er lukket.
+    - [ ] **Oppfølging – masse-skrevne linjer → delenhet-etikett (Codex P2, #336):** en linje skrevet i
+          gram (f.eks. «6 g» hvitløk) sender i dag ikke `gramPerCountedUnit` videre til `displayUnitOptions`
+          i ikke-`stk`-grenen, så «fedd»-alternativet undertrykkes. Riktig fiks krever at vekslesyklusen
+          nøkles på (enhet + delenhet) i stedet for bare `DisplayUnit`: en ingrediens med BÅDE hel-vare-vekt
+          og delenhet-vekt gir to strukturelt-`stk`-alternativer som dagens indeks/enhet-nøklede syklus
+          (`nextLineUnit`/`selectedLineOption` + `RecipeDetail`-tilstanden) ikke kan skille. Egen slice.
 - [ ] **Fase 7 – Substitusjoner:** `IngredientSubstitution`-modell + UI + cook-mode + globale
       brukerpreferanser.
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens

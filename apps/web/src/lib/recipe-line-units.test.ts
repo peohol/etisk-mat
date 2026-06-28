@@ -82,6 +82,39 @@ describe("buildLineUnitCycle", () => {
     expect(opts[1]).toMatchObject({ unit: "g", quantity: 6 });
   });
 
+  it("telt delenhet med kildebelagt standardvekt (gramPerCountedUnit) ⇒ «fedd» + g, aldri hel-vare-vekt (ADR 0123)", () => {
+    // «2 fedd» hvitløk, 3 g/fedd (kildebelagt) ⇒ 6 g. Hel-vare-vekten (45 g) brukes ALDRI for delenheten.
+    const opts = buildLineUnitCycle(
+      {
+        displayUnit: "stk",
+        displayQuantity: 2,
+        countedUnit: "fedd",
+        gramPerCountedUnit: { fedd: 3 },
+        gramPerPiece: 45,
+      },
+      1,
+    );
+    expect(opts.map((o) => o.unit)).toEqual(["stk", "g"]);
+    expect(opts[0]).toMatchObject({ unit: "stk", label: "fedd", quantity: 2 });
+    expect(opts[1]).toMatchObject({ unit: "g", quantity: 6 }); // 2 × 3, ikke 2 × 45
+  });
+
+  it("telt delenhet uten matchende standardvekt ⇒ bare den oppgitte tellingen", () => {
+    // countedUnit «skive» finnes ikke i gramPerCountedUnit ⇒ ingen g-visning.
+    expect(
+      units({ displayUnit: "stk", displayQuantity: 2, countedUnit: "skive", gramPerCountedUnit: { fedd: 3 } }),
+    ).toEqual(["stk"]);
+  });
+
+  it("telt delenhet med standardvekt: mengdene følger porsjonene", () => {
+    const opts = buildLineUnitCycle(
+      { displayUnit: "stk", displayQuantity: 2, countedUnit: "fedd", gramPerCountedUnit: { fedd: 3 } },
+      3,
+    );
+    expect(opts[0]).toMatchObject({ unit: "stk", label: "fedd", quantity: 6 }); // 2 × 3 porsjoner
+    expect(opts.find((o) => o.unit === "g")?.quantity).toBe(18); // 6 fedd × 3 g
+  });
+
   it("stk med kanonisk VOLUM (ml) → masse via ml × tetthet, IKKE hel-vare-vekt (Codex P2)", () => {
     // stk-linje med kanonisk volum 50 ml + tetthet 0,9 ⇒ masse 45 g (= skåringens mass.ts), selv om
     // ingrediensen også har en urelatert hel-vare-vekt (gramPerPiece 200) som IKKE skal brukes.

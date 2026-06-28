@@ -32,6 +32,8 @@ export interface CycleLine {
   canonicalMl?: number;
   /** Standardvekt per HEL vare (ingrediensnivå). */
   gramPerPiece?: number;
+  /** Kildebelagte standardvekter per telt delenhet (g per fedd/skive/båt, ADR 0123). */
+  gramPerCountedUnit?: Record<string, number>;
   /** Tetthet (g/ml) på ingrediensnivå – muliggjør masse↔volum-veksling. */
   densityGramPerMl?: number;
 }
@@ -83,6 +85,14 @@ function stkCanonical(line: CycleLine, scale: number): CanonicalQuantity | null 
   if (line.canonicalMl != null) return { quantity: line.canonicalMl * scale, unit: "ml" };
   if (line.countedUnit == null && line.gramPerPiece != null && line.displayQuantity != null) {
     return { quantity: line.displayQuantity * scale * line.gramPerPiece, unit: "g" };
+  }
+  // Telt delenhet (ADR 0099/0123): kildebelagt standardvekt PER DELENHET (aldri hel-vare-vekten). Speiler
+  // masselagets delenhet-gren, så «2 fedd» veksler til «6 g» (2 × 3 g/fedd) ved gjeldende skala.
+  if (line.countedUnit != null && line.displayQuantity != null) {
+    const gramsPerCountedUnit = line.gramPerCountedUnit?.[line.countedUnit];
+    if (gramsPerCountedUnit != null && gramsPerCountedUnit > 0) {
+      return { quantity: line.displayQuantity * scale * gramsPerCountedUnit, unit: "g" };
+    }
   }
   return null;
 }
