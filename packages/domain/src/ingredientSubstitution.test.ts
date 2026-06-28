@@ -64,7 +64,9 @@ describe("IngredientSubstitution", () => {
 
   it("avviser negativ eller ikke-heltallig linjeposisjon", () => {
     expect(() => IngredientSubstitution.parse({ ...base, recipeIngredientPosition: -1 })).toThrow();
-    expect(() => IngredientSubstitution.parse({ ...base, recipeIngredientPosition: 1.5 })).toThrow();
+    expect(() =>
+      IngredientSubstitution.parse({ ...base, recipeIngredientPosition: 1.5 }),
+    ).toThrow();
   });
 
   it("godtar eksempeldata som draft, men ikke som published", () => {

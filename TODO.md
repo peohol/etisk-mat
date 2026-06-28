@@ -201,9 +201,14 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         `recipeIngredientPosition`, prioriterte `alternatives` med valgfri `ratio`/`note`, påkrevd
         `confidence` + `source`, `status`/`isExampleData`-invariant, ingen duplikat-alternativ) +
         ADR 0124 + Vitest-test. Additivt og isolert (ingen DB/scoring/cook-mode/UI ennå).
+  - [x] **Slice 2 (#342):** DB-migrasjon `ingredient_substitutions` (per-oppskrift-samling, FK →
+        `recipes` on delete cascade, RLS uten policyer, jsonb `alternatives`/`source`, eksempel-ikke-
+        publisert-CHECK) + atomisk `replace_ingredient_substitutions`-RPC (service_role) +
+        `verify.sql`-sjekker + `SupabaseIngredientSubstitutionRepository` (validerer, UUID-policy,
+        linjeposisjon-pre-sjekk; `replaceForRecipe`/`listByRecipe`, speiler RecipeStep-repoet) +
+        row/store-mapping + tester. Kjørt mot DEV via GitHub Actions.
   - [ ] **Senere slices (egne PR-er):** scoring/cook-mode-integrasjon (vis alternativene i
-        ingredienslista + matlagingsmodus); DB-migrasjon (`ingredient_substitutions`) + repository;
-        KI-agent-prompt + review-flyt for agent-genererte forslag.
+        ingredienslista + matlagingsmodus); KI-agent-prompt + review-flyt for agent-genererte forslag.
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
       forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet til steg).
 
