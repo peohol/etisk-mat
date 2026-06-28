@@ -201,7 +201,7 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         `recipeIngredientPosition`, prioriterte `alternatives` med valgfri `ratio`/`note`, påkrevd
         `confidence` + `source`, `status`/`isExampleData`-invariant, ingen duplikat-alternativ) +
         ADR 0124 + Vitest-test. Additivt og isolert (ingen DB/scoring/cook-mode/UI ennå).
-  - [x] **Slice 2 (#341):** DB-migrasjon `ingredient_substitutions` (per-oppskrift-samling, FK →
+  - [x] **Slice 2 (#342):** DB-migrasjon `ingredient_substitutions` (per-oppskrift-samling, FK →
         `recipes` on delete cascade, RLS uten policyer, jsonb `alternatives`/`source`, eksempel-ikke-
         publisert-CHECK) + atomisk `replace_ingredient_substitutions`-RPC (service_role) +
         `verify.sql`-sjekker + `SupabaseIngredientSubstitutionRepository` (validerer, UUID-policy,
