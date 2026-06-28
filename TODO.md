@@ -175,7 +175,13 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           aldri. Provenance-gaten (`assessMassProvenanceCoverage`) godtar nå `gramPerCountedUnit.<delenhet>`
           som dekning for en delenhet-linje (ved siden av eksplisitt canonicalQuantity). ADR 0099-loopen er
           lukket. Tester.
-    - [ ] **Slice 4:** `displayUnitOptions` (ADR 0119) tilbyr delenhet↔g når en standardvekt finnes.
+    - [x] **Slice 4 (#335):** `displayUnitOptions` (ADR 0119) tilbyr nå delenhet↔g når `gramPerCountedUnit`
+          finnes – ett alternativ per delenhet (`unit: "stk"` strukturelt + `countedUnit`-etikett, så det
+          kontrollerte enhetsvokabularet ikke utvides). Hel-vare (stk) og delenhet er distinkte alternativer;
+          hel-vare-vekten brukes aldri for en delenhet (ADR 0099). Domene + test.
+    - [ ] **Web-hookup (gjenstår):** ingredienslinjenes enhetsveksler (`recipe-line-units.ts`) sender
+          `gramPerCountedUnit` fra linjens ingrediens inn og viser `countedUnit`-etiketten («2 fedd») i
+          syklusen. Tynn kobling – domene-/masse-/gate-laget er nå komplett (ADR 0123-kjeden).
 - [ ] **Fase 7 – Substitusjoner:** `IngredientSubstitution`-modell + UI + cook-mode + globale
       brukerpreferanser.
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens

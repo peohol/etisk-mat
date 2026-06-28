@@ -88,11 +88,24 @@ export interface IngredientUnitFacts {
   densityGramPerMl?: number;
   /** Standardvekt per stykk (g) – muliggjør stk↔g-visning. */
   gramPerPiece?: number;
+  /**
+   * Kildebelagte standardvekter per TELT DELENHET (g per fedd/skive/båt, ADR 0099/0123), nøklet på
+   * delenhet-etiketten. Muliggjør delenhet↔g-visning. Skiller seg fra `gramPerPiece` (hel vare): en
+   * delenhet bruker ALDRI hel-vare-vekten (ADR 0099).
+   */
+  gramPerCountedUnit?: Record<string, number>;
 }
 
 /** Én gyldig visning av en kanonisk mengde, med mengde i den enheten. */
 export interface DisplayUnitOption {
   unit: DisplayUnit;
+  /**
+   * Telt DELENHET-etikett (fedd/skive/båt, ADR 0099/0123) når denne visningen er en delenhet. Da er
+   * `unit` strukturelt `"stk"` (delenheten er et telt stykk i det kontrollerte enhetsvokabularet,
+   * CLAUDE.md-prinsipp 7), men visningslaget bruker `countedUnit`-etiketten («2 fedd», ikke «2 stk»).
+   * Uutfylt for vanlige enheter.
+   */
+  countedUnit?: string;
   /** Mengden i denne enheten (UAVRUNDET – visningslaget avrunder etter behov). */
   quantity: number;
   /** Hovedvisningen for den kanoniske mengden (g for masse, ml for volum). */
@@ -148,6 +161,14 @@ export function displayUnitOptions(
     }
     if (gramPerPiece !== undefined) {
       options.push({ unit: "stk", quantity: grams / gramPerPiece, primary: false, derived: true });
+    }
+    // Telte DELENHETER (ADR 0099/0123): én delenhet↔g-visning per kildebelagt standardvekt («2 fedd»
+    // = grams / gramPerCountedUnit[fedd]). `unit` er strukturelt «stk»; etiketten er delenheten.
+    // Hel-vare-vekten (`gramPerPiece`) brukes ALDRI for en delenhet (egne, distinkte alternativer).
+    for (const [name, weight] of Object.entries(facts.gramPerCountedUnit ?? {})) {
+      if (weight > 0) {
+        options.push({ unit: "stk", countedUnit: name, quantity: grams / weight, primary: false, derived: true });
+      }
     }
     return options;
   }
