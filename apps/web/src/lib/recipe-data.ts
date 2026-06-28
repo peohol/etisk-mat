@@ -48,6 +48,11 @@ import {
   pipelineWelfareEvidenceByIngredientId,
 } from "@/data/sourced-impact";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
+import {
+  substitutionsByRecipeId,
+  resolveLineSubstitutions,
+  type LineSubstitutionView,
+} from "@/data/recipe-substitutions";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { aggregateRecipePriceRange } from "@/lib/price-range";
 
@@ -411,6 +416,12 @@ export interface RecipeIngredientView {
     title: string;
     components: { ingredientId: string; name: string; grams: number }[];
   };
+  /**
+   * Linjenivå-substitusjoner (ADR 0124): konkrete erstatnings-alternativer for nettopp denne linjen,
+   * med oppslåtte navn + valgfri kontekst. Satt når oppskriften har substitusjoner for linjen
+   * (no-op ellers). `isExampleData` styrer en tydelig «eksempel»-merking i visningen.
+   */
+  substitutions?: LineSubstitutionView;
 }
 
 /** Én linje i prisoppdelingen: ingrediensens bidrag til kr/porsjon (hovedtall + typisk spenn). */
@@ -777,8 +788,18 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     subRecipeComponentsByOrigin.set(origin, list);
   });
 
+  // Linjenivå-substitusjoner (ADR 0124): løs alternativ-navn mot HELE korpuset (mvtIngredientById),
+  // ikke bare oppskriftens egne ingredienser, siden et alternativ ofte er en ANNEN råvare. No-op for
+  // oppskrifter uten substitusjoner. Demo-data leses fra `recipe-substitutions`; ekte data vil senere
+  // komme fra `ingredient_substitutions`-laget (PR #342).
+  const lineSubstitutions = resolveLineSubstitutions(
+    substitutionsByRecipeId.get(recipe.id) ?? [],
+    (ingredientId) => mvtIngredientById.get(ingredientId)?.canonicalName ?? ingredientId,
+  );
+
   const ingredientViews: RecipeIngredientView[] = recipe.ingredients.map((line, index) => {
     const ingredient = ingredientsById.get(line.ingredientId);
+    const substitutions = lineSubstitutions.get(index);
     const subRecipe =
       line.subRecipeId !== undefined
         ? {
@@ -806,6 +827,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       category: ingredient?.category ?? "annet",
       allergens: ingredient?.allergens,
       ...(subRecipe !== undefined ? { subRecipe } : {}),
+      ...(substitutions !== undefined ? { substitutions } : {}),
     };
   });
   // Diett-merker fra kategoriene – kun når ALLE ingrediensene er kjent (ellers usikkert).

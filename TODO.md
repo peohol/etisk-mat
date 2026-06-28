@@ -207,8 +207,16 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         `verify.sql`-sjekker + `SupabaseIngredientSubstitutionRepository` (validerer, UUID-policy,
         linjeposisjon-pre-sjekk; `replaceForRecipe`/`listByRecipe`, speiler RecipeStep-repoet) +
         row/store-mapping + tester. Kjørt mot DEV via GitHub Actions.
-  - [ ] **Senere slices (egne PR-er):** scoring/cook-mode-integrasjon (vis alternativene i
-        ingredienslista + matlagingsmodus); KI-agent-prompt + review-flyt for agent-genererte forslag.
+  - [x] **Slice 3 (#343):** visning i ingredienslista – `RecipeIngredientView.substitutions` (oppslåtte
+        alternativnavn + valgfri ratio/rationale, nøklet på linjeposisjon) bygges i `pipelineRecipeView`
+        (navn løst mot hele korpuset, `mvtIngredientById`), og `RecipeDetail` viser en «↔ kan byttes
+        med …»-note under linjen (speiler `SubRecipeNote`). Eksempel-substitusjoner (`recipe-substitutions.ts`,
+        `isExampleData`, merket «eksempel») for `recipe-eggerore` (smør → olivenolje/rapsolje) og
+        `recipe-rod-linsegryte` (rapsolje → olivenolje) + ren resolver + tester. Ekte data leses senere
+        fra `ingredient_substitutions`-laget (#342).
+  - [ ] **Senere slices (egne PR-er):** vis substitusjonene i matlagingsmodus (cook-mode); les ekte
+        substitusjoner fra `ingredient_substitutions` (#342) i web-visningen; KI-agent-prompt +
+        review-flyt for agent-genererte forslag.
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
       forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet til steg).
 
