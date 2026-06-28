@@ -17,17 +17,18 @@ import { findPipelineDir, readJsonFile, readJsonFiles } from "./pipeline-admin";
  * KUN når kandidaten er `needs_review`. Recipe-redigerende handlinger (`remove`/`set_quantity`) og
  * `dismiss` virker uavhengig av status og filtreres ikke.
  *
- * `choose_match` KREVER re-skåring: den re-nøkler ingrediensen, og apply-laget setter alltid
- * `requeue = true` (skårene må regnes på nytt mot den nye ingrediensen). Tilbys den på en kandidat som
- * IKKE kan re-inntas, ville admin lagret en match-endring som lukker issuet og endrer oppskriften, men
- * re-skåringen nektes av statusen – og etterlater stale skår-/review-artefakter (Codex P2). Den
- * filtreres derfor bort sammen med `requeue` når `canRequeue` er usann. Ren funksjon.
+ * `choose_match` og `link_subrecipe` KREVER re-skåring: de endrer oppskriften (re-nøkler ingrediensen
+ * hhv. setter `subRecipeId`), og apply-laget setter alltid `requeue = true` (skårene må regnes på nytt
+ * mot den nye ingrediensen / underoppskriftens råvarer). Tilbys de på en kandidat som IKKE kan re-inntas,
+ * ville admin lagret en endring som lukker issuet og endrer oppskriften, men re-skåringen nektes av
+ * statusen – og etterlater stale skår-/review-artefakter (Codex P2). De filtreres derfor bort sammen med
+ * `requeue` når `canRequeue` er usann. Ren funksjon.
  */
 export function availableResolutionActions(
   kind: ReviewIssueKind,
   canRequeue: boolean,
 ): ReviewResolutionAction[] {
-  const requeueDependent: ReviewResolutionAction[] = ["requeue", "choose_match"];
+  const requeueDependent: ReviewResolutionAction[] = ["requeue", "choose_match", "link_subrecipe"];
   return resolutionActionsForIssueKind(kind).filter(
     (action) => !requeueDependent.includes(action) || canRequeue,
   );
