@@ -4,9 +4,11 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { buildIngredientSubstitution } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getIngredientSubstitutionRepository } from "@/lib/supabase/ingredient-substitution";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { publishedRecipeViews } from "@/lib/recipe-data";
 
 // Gyldige alternativ-ingrediens-ider = samme korpus som visningen løser navn fra (Matvaretabellen +
 // pipeline-utkast). En ukjent id ville ellers blitt lagret og rendret som en rå id (Codex P2).
@@ -21,12 +23,23 @@ const VALID_INGREDIENT_IDS: ReadonlySet<string> = new Set<string>([
 const ADMIN_SOURCE_TITLE = "Manuell admin-vurdering";
 const ADMIN_DEFAULT_CONFIDENCE = 0.7;
 
+// Substitusjoner lagres på SAMME nøkkel som visningen leser fra: den deterministiske fixture→uuid-en
+// (live-substitutions/live-ratings). recipeId fra klienten er den VISTE oppskriftens id (fixture).
+const mapRecipeId = createFixtureIdToUuidMapper();
+
 export type SubstitutionActionResult = { ok: true } | { ok: false; error: string };
+
+/** Antall ingredienslinjer i den VISTE oppskriften (kilde for posisjon-validering), eller null. */
+async function lineCountForRecipe(recipeFixtureId: string): Promise<number | null> {
+  const view = (await publishedRecipeViews()).find((candidate) => candidate.id === recipeFixtureId);
+  return view ? view.ingredients.length : null;
+}
 
 /**
  * Lagre én substitusjon for en oppskriftslinje (ADR 0124): linjen + ett eller flere erstatnings-
- * alternativer (valgt via søk i admin-flaten) + valgfri begrunnelse. id/kilde/tidsstempler settes
- * server-side. Samtidighetstrygt append (én rad). Returnerer et resultat klienten viser inline.
+ * alternativer (valgt via søk) + valgfri begrunnelse. recipeId er den VISTE oppskriftens id; vi
+ * validerer linjeposisjonen mot den viste oppskriften og lagrer på den deterministiske uuid-nøkkelen.
+ * Samtidighetstrygt append (én rad). Returnerer et resultat klienten viser inline.
  */
 export async function saveSubstitution(input: {
   recipeId: string;
@@ -57,14 +70,21 @@ export async function saveSubstitution(input: {
   if (alternativeIds.some((id) => !VALID_INGREDIENT_IDS.has(id))) {
     return { ok: false, error: "En valgt ingrediens finnes ikke i ingrediensregisteret." };
   }
+  // Valider linjeposisjonen mot den VISTE oppskriften (ikke en eldre DB-kopi).
+  const lineCount = await lineCountForRecipe(recipeId);
+  if (lineCount === null) return { ok: false, error: "Fant ikke oppskriften." };
+  if (position >= lineCount) {
+    return { ok: false, error: "Ingredienslinjen finnes ikke i oppskriften." };
+  }
 
   const repo = getIngredientSubstitutionRepository();
   if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
 
+  const storageId = mapRecipeId(recipeId);
   try {
     const substitution = buildIngredientSubstitution(
       {
-        recipeId,
+        recipeId: storageId,
         recipeIngredientPosition: position,
         alternatives: alternativeIds.map((ingredientId) => ({ ingredientId })),
         ...(input.rationale && input.rationale.trim().length > 0
@@ -75,9 +95,9 @@ export async function saveSubstitution(input: {
       },
       { id: randomUUID(), sourceId: randomUUID(), now: new Date().toISOString() },
     );
-    await repo.addForRecipe(recipeId, substitution);
+    await repo.addForRecipe(storageId, substitution);
   } catch {
-    return { ok: false, error: "Klarte ikke å lagre. Sjekk at linjen finnes i oppskriften." };
+    return { ok: false, error: "Klarte ikke å lagre substitusjonen." };
   }
 
   revalidatePath("/admin/substitutions");
@@ -93,7 +113,7 @@ export async function deleteSubstitution(input: {
   const repo = getIngredientSubstitutionRepository();
   if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
   try {
-    await repo.deleteForRecipe(input.recipeId, input.substitutionId);
+    await repo.deleteForRecipe(mapRecipeId(input.recipeId.trim()), input.substitutionId);
   } catch {
     return { ok: false, error: "Klarte ikke å fjerne substitusjonen." };
   }

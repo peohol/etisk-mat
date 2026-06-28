@@ -273,7 +273,9 @@ begin
     raise exception 'Mangler CHECK review_resolution_audit_event_check (ADR 0122)';
   end if;
 
-  -- (15) ADR 0124: ingredient_substitutions skal ha eksempel-ikke-publisert-CHECK-en + FK til recipes.
+  -- (15) ADR 0124: ingredient_substitutions skal ha eksempel-ikke-publisert-CHECK-en. FK-en til
+  -- recipes er BEVISST droppet (substitusjoner kobles til den VISTE/innbakte oppskriften, ikke en
+  -- recipes-rad – se 20260628160000_ingredient_substitutions_decouple_recipe.sql).
   if not exists (
     select 1 from pg_constraint
     where conrelid = 'ingredient_substitutions'::regclass
@@ -281,12 +283,12 @@ begin
   ) then
     raise exception 'Mangler CHECK ingredient_substitutions_example_not_published (ADR 0124)';
   end if;
-  if not exists (
+  if exists (
     select 1 from pg_constraint
     where conrelid = 'ingredient_substitutions'::regclass
       and conname = 'ingredient_substitutions_recipe_id_fkey' and contype = 'f'
   ) then
-    raise exception 'Mangler FK ingredient_substitutions_recipe_id_fkey → recipes (ADR 0124)';
+    raise exception 'ingredient_substitutions skal IKKE ha FK til recipes lenger (ADR 0124, #349-fiks)';
   end if;
 
   raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',

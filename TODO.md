@@ -238,7 +238,13 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         `ing-mvt-`-ider, ingen kommaliste). Interaktiv klient-komponent (`SubstitutionsAdmin`) +
         server-actions med objekt-argument (`saveSubstitution`/`deleteSubstitution`, korpus-validering +
         samtidighetstrygt append beholdt). Kilde/confidence settes automatisk (manual_entry) så admin
-        slipper system-felter. Per-substitusjon «Fjern».
+        slipper system-felter. Per-substitusjon «Fjern». **Fikset også (repo-eier-feilrapport):** admin
+        redigerte en eldre DB-kopi av oppskriften (færre linjer) enn den appen viser, så substitusjoner
+        havnet på feil ingrediens (rapsolje→løk) og ikke alle ingredienser vistes. Admin redigerer nå
+        NØYAKTIG den viste oppskriften (`publishedRecipeViews`, alle linjer); posisjon valideres app-side
+        mot den, og substitusjoner lagres på samme fixture→uuid-nøkkel som lesingen. Migrasjon dropper
+        FK-en til `recipes` + fjerner RPC-enes recipe_ingredients-validering (validerte mot feil
+        oppskrift), så det virker for ALLE viste oppskrifter.
   - [ ] **Senere slices (egne PR-er):** KI-agent-prompt + review-flyt for agent-genererte forslag
         (avhenger av modell-tilkobling som er på vent).
 - [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
