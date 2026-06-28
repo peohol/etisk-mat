@@ -2,11 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Icon } from "@etisk-mat/ui";
 import { assessedSources } from "@etisk-mat/sources";
-import {
-  HEALTH_CALIBRATION_ANCHORS,
-  HEALTH_CALIBRATION_FORMULA_VERSION,
-  HEALTH_MICRONUTRIENT_CALIBRATION,
-} from "@etisk-mat/scoring";
+import { HEALTH_CALIBRATION_ANCHORS, HEALTH_MICRONUTRIENT_CALIBRATION } from "@etisk-mat/scoring";
 
 export const metadata: Metadata = {
   title: "Kilder – Etisk mat",
@@ -120,9 +116,6 @@ function HealthCalibrationCard() {
           <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>
             Slik er helsevurderingen kalibrert
           </h3>
-          <p className="em-faint" style={{ fontSize: 12.5, margin: "2px 0 0" }}>
-            Helseskår {HEALTH_CALIBRATION_FORMULA_VERSION}
-          </p>
           <p className="em-srccard__desc">
             Helsevurderingen er en nærings­profil­modell. Grensene den bruker (for fiber, protein,
             salt, mettet fett, sukker og energi­tetthet) er ikke valgt på frihånd – hver er

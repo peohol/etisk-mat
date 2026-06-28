@@ -44,10 +44,7 @@ export function ConfidenceMeter({
 }) {
   const info = confInfo(confidence);
   return (
-    <span
-      className="em-conf"
-      title={`Sikkerhet: ${confidence != null ? confidence.toFixed(2) : "–"}`}
-    >
+    <span className="em-conf" title={`Sikkerhet: ${info.label}`}>
       <span className="em-conf__bars" aria-hidden="true">
         <i className={info.level >= 1 ? "on" : ""} />
         <i className={info.level >= 2 ? "on" : ""} />
