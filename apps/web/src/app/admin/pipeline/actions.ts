@@ -9,13 +9,16 @@ import {
   RecipeReviewDecisionType,
   ReviewResolutionAction,
   allowedBasesForValueUnit,
+  type ReviewResolutionSnapshot,
 } from "@etisk-mat/domain";
 import { buildRecipeReviewDecision, isCandidateAwaitingReview } from "@/data/recipe-review";
-import { buildReviewResolution } from "@/data/review-issue";
+import { buildReviewResolution, reviewResolutionSnapshot } from "@/data/review-issue";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
+import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
 
 /** Felles avslutning: revalidér køen + detaljsiden og hopp tilbake til kandidaten med status-flagg. */
 function finish(candidateId: string, status: string): never {
@@ -160,6 +163,7 @@ export async function resolveIssue(formData: FormData): Promise<void> {
   if (!repo) finish(candidateId, "nostore");
 
   let outcome = "issue_ok";
+  let auditSnapshot: ReviewResolutionSnapshot | undefined;
   try {
     const built = buildReviewResolution(
       {
@@ -172,10 +176,26 @@ export async function resolveIssue(formData: FormData): Promise<void> {
       { id: randomUUID(), now: new Date().toISOString() },
     );
     await repo.upsert(built);
+    // Snapshot for audit-loggen bygges fra den VALIDERTE resolusjonen (ADR 0122). Skrives først etter
+    // at fasit-raden er lagret, og utenfor outcome-pathen (audit er sekundær, best-effort).
+    auditSnapshot = reviewResolutionSnapshot(built, candidateId);
   } catch {
     outcome = "issue_error";
   }
+  if (auditSnapshot) {
+    await recordReviewAuditEvent({ ...auditSnapshot, ...(await actorFields()) }, "applied");
+  }
   finish(candidateId, outcome);
+}
+
+/** Best-effort aktør-felt for audit-loggen (admin er ofte uautentisert; kaster aldri). */
+async function actorFields(): Promise<{ reviewedBy?: string }> {
+  try {
+    const email = (await getAuthenticatedUser())?.email;
+    return email ? { reviewedBy: email } : {};
+  } catch {
+    return {};
+  }
 }
 
 /** Angre en issue-resolusjon: sletter Supabase-raden for issuet (issuet er igjen åpent/uavklart). */
@@ -187,10 +207,20 @@ export async function undoIssueResolution(formData: FormData): Promise<void> {
   if (!candidateId || !issueId || !repo) finish(candidateId, "issue_error");
 
   let outcome = "issue_undone";
+  let undoneSnapshot: ReviewResolutionSnapshot | undefined;
   try {
+    // Les den eksisterende resolusjonen FØR sletting, slik at audit-loggen kan bevare hva som ble
+    // angret (ADR 0122). Slettingen av fasit-raden er fortsatt riktig (issuet blir åpent igjen).
+    const existing = await repo.findByIssue(issueId);
     await repo.deleteByIssue(issueId);
+    if (existing) {
+      undoneSnapshot = reviewResolutionSnapshot(existing, candidateId);
+    }
   } catch {
     outcome = "issue_error";
+  }
+  if (undoneSnapshot) {
+    await recordReviewAuditEvent({ ...undoneSnapshot, ...(await actorFields()) }, "undone");
   }
   finish(candidateId, outcome);
 }
