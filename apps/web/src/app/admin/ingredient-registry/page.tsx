@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import Link from "next/link";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
 import { recipeUsageByStorageId } from "@/data/ingredient-registry";
 import { getLiveIngredients } from "@/data/live-ingredients";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { Banner, EmptyState, Pill, PageHeader, Section } from "../_components/admin-ui";
+import type { PillTone } from "../_components/labels";
 import { deleteIngredientFromRegistry } from "./actions";
 import { ConfirmDeleteButton } from "./ConfirmDeleteButton";
 
@@ -17,22 +17,22 @@ export const metadata: Metadata = {
 // Leser ingrediensene fra Supabase per forespørsel – kan ikke være statisk.
 export const dynamic = "force-dynamic";
 
-const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
+const STATUS_BANNER: Record<string, { tone: PillTone; text: string }> = {
   deleted: {
-    tone: "bg-green-50 text-green-800 border-green-200",
+    tone: "success",
     text: "Ingrediensen er slettet fra registeret.",
   },
   inuse: {
-    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    tone: "warning",
     text: "Ingrediensen er i bruk i minst én oppskrift og kan ikke slettes.",
   },
   nostore: {
-    tone: "bg-amber-50 text-amber-800 border-amber-200",
-    text: "Supabase er ikke konfigurert i dette miljøet – ingenting ble slettet.",
+    tone: "warning",
+    text: "Databasen er ikke tilgjengelig i dette miljøet – ingenting ble slettet.",
   },
   error: {
-    tone: "bg-red-50 text-red-800 border-red-200",
-    text: "Klarte ikke å slette ingrediensen. Den kan fortsatt være referert av en oppskrift i databasen. Prøv igjen.",
+    tone: "danger",
+    text: "Klarte ikke å slette ingrediensen. Den kan fortsatt være i bruk i en oppskrift. Prøv igjen.",
   },
 };
 
@@ -40,28 +40,14 @@ function categoryLabel(category: Ingredient["category"]): string {
   return INGREDIENT_CATEGORY_LABELS_NB[category] ?? category;
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mt-8">
-      <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-      <div className="mt-3">{children}</div>
-    </section>
-  );
-}
-
 function IngredientMeta({ ingredient, usedIn }: { ingredient: Ingredient; usedIn?: number }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
       <span className="font-medium text-gray-900">{ingredient.canonicalName}</span>
-      <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
-        {categoryLabel(ingredient.category)}
-      </span>
+      <Pill>{categoryLabel(ingredient.category)}</Pill>
       {usedIn !== undefined ? (
-        <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-900">
-          {usedIn === 1 ? "1 oppskrift" : `${usedIn} oppskrifter`}
-        </span>
+        <Pill tone="info">{usedIn === 1 ? "1 oppskrift" : `${usedIn} oppskrifter`}</Pill>
       ) : null}
-      <span className="text-xs text-gray-400">{ingredient.slug}</span>
     </div>
   );
 }
@@ -82,37 +68,32 @@ export default async function AdminIngredientRegistryPage({
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
-      <p className="text-sm text-gray-500">
-        <Link href="/admin" className="hover:underline">
-          ← Admin
-        </Link>
-      </p>
-      <h1 className="mt-2 text-2xl font-semibold text-gray-900">Ingrediensregister</h1>
-      <p className="mt-2 text-sm text-gray-600">
-        Alle ingrediensene i databasen. De beholdes uavhengig av oppskrifter – arbeidet i hver
-        ingrediens tas vare på, så de slettes aldri automatisk når en oppskrift fjernes. Her kan du
-        slette en ingrediens som ikke er i bruk i noen oppskrift. Sletting kan ikke angres.
-      </p>
+      <PageHeader
+        title="Ingrediensregister"
+        lede="Alle ingrediensene du har samlet. De beholdes selv om oppskrifter fjernes, så arbeidet i hver ingrediens tas vare på. Her kan du slette ingredienser som ikke er i bruk i noen oppskrift – det kan ikke angres."
+      />
 
-      {banner ? (
-        <p className={`mt-4 rounded-lg border p-3 text-sm ${banner.tone}`}>{banner.text}</p>
-      ) : null}
+      {banner ? <Banner tone={banner.tone}>{banner.text}</Banner> : null}
 
       {result.status === "not_configured" ? (
-        <p className="mt-8 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
-          Supabase er ikke konfigurert i dette miljøet, så registeret kan ikke vises her.
-        </p>
+        <Banner tone="neutral">
+          Databasen er ikke tilgjengelig i dette miljøet, så registeret kan ikke vises her.
+        </Banner>
       ) : result.status === "error" ? (
-        <p className="mt-8 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        <Banner tone="danger">
           Klarte ikke å hente ingrediensene fra databasen. Prøv igjen senere.
-        </p>
+        </Banner>
       ) : (
         <>
-          <Section title={`Ubrukte ingredienser (${unused.length})`}>
+          <Section
+            title="Ubrukte"
+            count={unused.length}
+            description="Ingredienser som ikke brukes i noen oppskrift. Disse kan slettes."
+          >
             {unused.length === 0 ? (
-              <p className="text-sm text-gray-600">
+              <EmptyState>
                 Ingen ubrukte ingredienser – alt i registeret er i bruk i minst én oppskrift. 🎉
-              </p>
+              </EmptyState>
             ) : (
               <ul className="space-y-3">
                 {unused.map(({ ingredient }) => (
@@ -131,9 +112,9 @@ export default async function AdminIngredientRegistryPage({
             )}
           </Section>
 
-          <Section title={`I bruk (${used.length})`}>
+          <Section title="I bruk" count={used.length}>
             {used.length === 0 ? (
-              <p className="text-sm text-gray-600">Ingen ingredienser er i bruk ennå.</p>
+              <EmptyState>Ingen ingredienser er i bruk ennå.</EmptyState>
             ) : (
               <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
                 {used.map(({ ingredient }) => (

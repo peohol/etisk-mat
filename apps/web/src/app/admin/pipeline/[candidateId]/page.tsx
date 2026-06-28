@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   pendingReviewIssues,
@@ -23,6 +22,8 @@ import {
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { loadAuditEntriesForCandidate } from "@/lib/supabase/review-resolution-audit";
+import { BackLink, Pill } from "../../_components/admin-ui";
+import { candidateStatusLabel } from "../../_components/labels";
 import { decideRecipe, resolveIssue, undoIssueResolution, undoRecipeDecision } from "../actions";
 import { ConfirmSubmitButton } from "./ConfirmSubmitButton";
 
@@ -47,7 +48,7 @@ const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
   },
   nostore: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
-    text: "Supabase er ikke konfigurert i dette miljøet – beslutningen ble ikke lagret.",
+    text: "Databasen er ikke tilgjengelig i dette miljøet – beslutningen ble ikke lagret.",
   },
   stale: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
@@ -541,16 +542,13 @@ export default async function AdminRecipeReviewPage({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <p className="text-sm text-gray-500">
-        <Link href="/admin/pipeline" className="hover:underline">
-          ← Pipeline
-        </Link>
-      </p>
+      <BackLink href="/admin/pipeline">Pipeline</BackLink>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold text-gray-900">{title}</h1>
-        <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-          {detail.candidate.status}
-        </span>
+        {(() => {
+          const status = candidateStatusLabel(detail.candidate.status);
+          return <Pill tone={status.tone}>{status.label}</Pill>;
+        })()}
       </div>
       <p className="mt-1 break-all text-xs text-gray-500">{detail.candidate.sourceUrl}</p>
 
@@ -702,9 +700,8 @@ export default async function AdminRecipeReviewPage({
             </>
           ) : null}
           <p className="mt-4 text-xs text-gray-500">
-            Beslutningene lagres i Supabase. Kjør «pnpm pipeline apply-review-issues» for å
-            effektuere dem på oppskriften (rett mengde / fjern linje), så «apply-recipe-reviews» for
-            publisering.
+            Beslutningene lagres med en gang. De tas i bruk på oppskriften ved neste
+            pipeline-kjøring (som kjøres for seg).
           </p>
         </Section>
       ) : null}
@@ -756,8 +753,8 @@ export default async function AdminRecipeReviewPage({
               placeholder="Begrunnelse for beslutningen …"
             />
             <p className="mt-3 text-xs text-gray-500">
-              Beslutningen lagres i Supabase. «Godkjenn» merker oppskriften for publisering,
-              «Forkast» arkiverer den – pipelinen effektuerer valget ved neste kjøring (ADR 0082).
+              «Godkjenn» merker oppskriften for publisering, «Forkast» arkiverer den. Valget tas i
+              bruk ved neste pipeline-kjøring.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button

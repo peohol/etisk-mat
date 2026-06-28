@@ -174,12 +174,12 @@ export default async function AdminLandingPage() {
           <ToolLink
             href="/admin/recipes/new"
             title="Ny oppskrift"
-            description="Lim inn en oppskrift i fritekst. Den lagres i pipeline-innboksen som en ubehandlet kandidat (Supabase)."
+            description="Lim inn en oppskrift i fritekst. Den legges i innboksen og behandles automatisk."
           />
           <ToolLink
             href="/admin/ingredients"
-            title="Ingrediens-reviewkø"
-            description="Godkjenn nye ingredienser, slå dem sammen med eksisterende, eller avvis – lagres i Supabase."
+            title="Ingrediens-review"
+            description="Godkjenn nye ingredienser, slå dem sammen med eksisterende, eller avvis dem."
           />
           <ToolLink
             href="/admin/ingredient-registry"
@@ -199,7 +199,7 @@ export default async function AdminLandingPage() {
           <ToolLink
             href="/admin/substitutions"
             title="Substitusjoner"
-            description="Legg inn konkrete erstatnings-alternativer for en ingredienslinje (ADR 0124). Vises på oppskriftssiden og i matlagingsmodus."
+            description="Legg inn hva en ingrediens kan byttes ut med. Vises på oppskriftssiden og i matlagingsmodus."
           />
           <ToolLink
             href="/admin/sources"
