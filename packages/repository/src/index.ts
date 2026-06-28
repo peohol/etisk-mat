@@ -197,6 +197,19 @@ export type {
   ReviewResolutionRowStore,
 } from "./supabase/reviewResolutionRow";
 
+// Append-only audit-logg for review-beslutninger (ADR 0122). Server-side. `review_resolutions` holder
+// gjeldende beslutning; denne loggen er det uforanderlige hendelses-sporet ved siden av.
+export { SupabaseReviewResolutionAuditRepository } from "./supabase/reviewResolutionAuditRepository";
+export { createSupabaseReviewResolutionAuditStore } from "./supabase/reviewResolutionAuditStore";
+export {
+  toReviewResolutionAuditRow,
+  fromReviewResolutionAuditRow,
+} from "./supabase/reviewResolutionAuditRow";
+export type {
+  ReviewResolutionAuditRow,
+  ReviewResolutionAuditRowStore,
+} from "./supabase/reviewResolutionAuditRow";
+
 // Supabase-backet repository for admin-innsendte oppskriftskandidater (ADR 0110). Server-side.
 export { SupabaseRecipeSubmissionRepository } from "./supabase/recipeSubmissionRepository";
 export { createSupabaseRecipeSubmissionStore } from "./supabase/recipeSubmissionStore";
