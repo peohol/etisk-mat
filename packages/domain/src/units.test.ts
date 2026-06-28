@@ -87,6 +87,39 @@ describe("displayUnitOptions", () => {
     expect(units({ quantity: 100, unit: "g" }, { densityGramPerMl: 0, gramPerPiece: -5 })).toEqual(["g"]);
   });
 
+  it("masse med delenhet-standardvekt viser delenhet↔g (ADR 0123)", () => {
+    // 6 g, 3 g/fedd ⇒ 2 fedd. `unit` er «stk», men etiketten er «fedd».
+    const options = displayUnitOptions({ quantity: 6, unit: "g" }, { gramPerCountedUnit: { fedd: 3 } });
+    expect(units({ quantity: 6, unit: "g" }, { gramPerCountedUnit: { fedd: 3 } })).toEqual(["g", "stk"]);
+    const fedd = options.find((o) => o.countedUnit === "fedd");
+    expect(fedd).toBeDefined();
+    expect(fedd!.unit).toBe("stk");
+    expect(fedd!.quantity).toBe(2);
+    expect(fedd!.derived).toBe(true);
+  });
+
+  it("tilbyr BÅDE hel-vare (stk) og delenhet når begge standardvekter finnes – distinkte alternativer", () => {
+    // En ingrediens med både gramPerPiece (45 g hel) og gramPerCountedUnit.fedd (3 g): begge vises,
+    // delenheten bruker ALDRI hel-vare-vekten (ADR 0099).
+    const options = displayUnitOptions(
+      { quantity: 90, unit: "g" },
+      { gramPerPiece: 45, gramPerCountedUnit: { fedd: 3 } },
+    );
+    const whole = options.find((o) => o.unit === "stk" && o.countedUnit === undefined);
+    const fedd = options.find((o) => o.countedUnit === "fedd");
+    expect(whole!.quantity).toBe(2); // 90 / 45
+    expect(fedd!.quantity).toBe(30); // 90 / 3
+  });
+
+  it("ignorerer ugyldig delenhet-standardvekt (≤ 0)", () => {
+    const options = displayUnitOptions({ quantity: 6, unit: "g" }, { gramPerCountedUnit: { fedd: 0 } });
+    expect(options.some((o) => o.countedUnit === "fedd")).toBe(false);
+  });
+
+  it("delenhet-standardvekt på en VOLUM-mengde gir ingen delenhet-visning (kun masse-stien)", () => {
+    expect(units({ quantity: 100, unit: "ml" }, { gramPerCountedUnit: { fedd: 3 } })).toEqual(["ml"]);
+  });
+
   it("behandler et tetthets-utledet volum som EGENTLIG er 60 ml som stort, tross flyttall (Codex P2)", () => {
     // 66 g / 1,1 g/ml === 59.99999999999999 i JS, men det er nøyaktig 60 ml ⇒ kun g + ml, ingen ts/ss.
     expect(66 / 1.1).toBeLessThan(60); // bekreft flyttalls-fellen
