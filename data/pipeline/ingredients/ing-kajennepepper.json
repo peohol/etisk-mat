@@ -3,9 +3,11 @@
   "canonicalName": "Kajennepepper",
   "slug": "kajennepepper",
   "category": "krydder_urter",
+  "description": "Tetthet og næring er lånt fra Chilipulver (Matvaretabellen, matvarekode 06.152) – kajennepepper er ernæringsmessig nær identisk (repo-eier-beslutning, ADR 0129). Tetthet 0,6 g/ml utledet av chilipulverets teskje-porsjon (1 ts = 3 g). Lånte næringsbevis er merket «lånt» med lavere confidence (ADR 0115).",
+  "densityGramPerMl": 0.6,
   "evidenceIds": [],
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-06-17T09:00:36.302Z",
-  "updatedAt": "2026-06-17T09:00:36.302Z"
+  "updatedAt": "2026-06-29T00:00:00.000Z"
 }

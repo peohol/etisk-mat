@@ -214,5 +214,13 @@
     "canonicalName": "Vann",
     "category": "annet",
     "rationale": "Auto-hentet fra Matvaretabellen («Vann, drikkevann», matvarekode 13.033). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.152",
+    "ingredientId": "ing-mvt-chilipulver",
+    "slug": "chilipulver",
+    "canonicalName": "Chilipulver",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Chilipulver», matvarekode 06.152). Kategori valgt manuelt – mapping bør reviewes."
   }
 ]

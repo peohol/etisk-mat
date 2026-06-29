@@ -325,8 +325,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           slettet. Miso-linjen skrevet om til veid grammål (4 ss ≈ 70 g; miso-paste mangler tetthet i
           godkjente kilder). **Lasagne får nå kcal-skalering.** Dermed har alle publiserte oppskrifter
           med tilstrekkelig energidata kcal-skalering. Tester.
-    - [ ] **Kajennepepper:** hent inn «Chilipulver» (Matvaretabellen 06.152) som data for kajennepepper
-          (repo-eier-valg). Ikke en blokkering (Krydret tomatsuppe skalerer alt), kun riktigere gram.
+    - [x] **Kajennepepper låner Chilipulver-data (ADR 0129):** «Chilipulver» (Matvaretabellen 06.152)
+          hentet inn i korpuset (`ing-mvt-chilipulver`, tetthet 0,6 g/ml via teskje). Kajennepepper låner
+          tettheten + næringen (`buildBorrowedNutritionEvidence`, ADR 0115; lånte admin-bevis med lavere
+          confidence + «lånt»-merking, kilde bevart). Beholder «kajennepepper»-navnet i oppskriften.
+          Bonus: «Krydret tomatsuppe» går fra kcal-anslag til fullt kildebelagt. **Datafiksen for
+          kcal-skalering er nå komplett** – alle publiserte oppskrifter med tilstrekkelig energidata skalerer.
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 
