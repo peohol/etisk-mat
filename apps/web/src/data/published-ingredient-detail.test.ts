@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import {
+  dedupeNutrientEvidence,
   distinctNutritionSourceTags,
   publishedIngredientNutrition,
 } from "./published-ingredient-detail";
@@ -75,6 +76,64 @@ describe("publishedIngredientNutrition – miljø/velferd (Fase D, problem 6)", 
     expect(result.healthScoreSources.some((source) => source.id === "src-matvaretabellen")).toBe(
       true,
     );
+  });
+});
+
+describe("dedupeNutrientEvidence", () => {
+  const proteinFrom = (id: string, value: number) =>
+    ({
+      id,
+      subjectType: "ingredient",
+      subjectId: "ing-test",
+      dimension: "health",
+      value,
+      valueUnit: "g_protein",
+      valueBasis: "per_100g",
+      confidence: 0.7,
+      source: {
+        id: "src",
+        sourceType: "other",
+        title: "X",
+        retrievedAt: "2026-06-28T00:00:00.000Z",
+        retrievalMethod: "manual",
+        reliabilityTier: "unknown",
+      },
+    }) as unknown as EvidenceItem;
+
+  it("beholder det FØRSTE beviset for et næringsstoff (korpus vinner over admin)", () => {
+    const corpus = proteinFrom("ev-corpus", 5);
+    const admin = proteinFrom("ev-admin", 9);
+    const deduped = dedupeNutrientEvidence([corpus, admin]);
+    expect(deduped).toHaveLength(1);
+    expect(deduped[0]?.id).toBe("ev-corpus");
+  });
+
+  it("beholder ulike næringsstoffer", () => {
+    const protein = proteinFrom("ev-1", 5);
+    const fiber = {
+      ...proteinFrom("ev-2", 3),
+      valueUnit: "g_fiber",
+    } as unknown as EvidenceItem;
+    expect(dedupeNutrientEvidence([protein, fiber])).toHaveLength(2);
+  });
+
+  it("beholder alltid ikke-tall-bevis", () => {
+    const descriptive = {
+      id: "ev-desc",
+      subjectType: "ingredient",
+      subjectId: "ing-test",
+      dimension: "health",
+      confidence: 0.5,
+      source: {
+        id: "src",
+        sourceType: "other",
+        title: "X",
+        retrievedAt: "2026-06-28T00:00:00.000Z",
+        retrievalMethod: "manual",
+        reliabilityTier: "unknown",
+      },
+    } as unknown as EvidenceItem;
+    expect(dedupeNutrientEvidence([descriptive, descriptive])).toHaveLength(2);
   });
 });
 
