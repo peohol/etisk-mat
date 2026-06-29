@@ -27,9 +27,20 @@ import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
  * degraderer den til `missing_canonical_mass` (ingen massebidrag) – aldri en overestimert hel-vare.
  */
 
-/** Hvorfor masse ikke kunne fastsettes for en linje. */
+/**
+ * Hvorfor masse ikke kunne fastsettes for en linje.
+ *
+ * `unspecified_quantity` skiller seg fra `missing_canonical_mass`: linjen er BEVISST mengdeløs
+ * («etter smak», ADR 0054) – ikke et datahull, men en intensjonell krydder-/garnityrlinje uten
+ * oppgitt mengde (typisk neglisjerbar i masse og energi). Konsumenter kan behandle den som
+ * neglisjerbar (f.eks. holde den utenfor kcal-skalerings-terskelen) i stedet for å la den blokkere,
+ * mens en TELT vare uten kjent standardvekt (`missing_canonical_mass`) kan være en reell mengde.
+ */
 export type MassResolutionReason =
-  "missing_density" | "missing_ingredient" | "missing_canonical_mass";
+  | "missing_density"
+  | "missing_ingredient"
+  | "missing_canonical_mass"
+  | "unspecified_quantity";
 
 /**
  * Konservativ ØVRE tetthet (g/ml) for å begrense massen til en uløst VOLUM-linje ovenfra. De aller
@@ -146,10 +157,22 @@ export function resolveIngredientMassGrams(
   // Telt råvare uten kjent standardvekt (ADR 0029), telt delenhet uten eksplisitt masse ELLER kjent
   // delenhets-standardvekt (ADR 0099/0123) eller uspesifisert mengde (ADR 0054): ingen massebidrag, men ingen feil.
   if (canonicalQuantity === undefined || canonicalUnit === undefined) {
+    // Bevisst mengdeløs linje («etter smak», ADR 0054): eget reason, så konsumenter kan behandle den
+    // som neglisjerbar i stedet for et datahull. Skilles fra telte varer uten kjent standardvekt.
+    if (recipeIngredient.unspecifiedQuantity === true) {
+      return {
+        ingredientId,
+        ok: false,
+        reason: "unspecified_quantity",
+        assumptions: [
+          "Linjen er bevisst mengdeløs («etter smak», ADR 0054); gir ikke massebidrag.",
+        ],
+      };
+    }
     const reason =
       recipeIngredient.countedUnit !== undefined
         ? `Linjen teller delenheter (${recipeIngredient.countedUnit}) uten eksplisitt masse i gram, og ingrediensen mangler en kildebelagt standardvekt per ${recipeIngredient.countedUnit}; hel-vare-vekten brukes ikke (ADR 0099/0123). Gir ikke massebidrag.`
-        : "Linjen mangler kanonisk masse (uspesifisert mengde eller telt enhet uten kjent standardvekt); gir ikke massebidrag.";
+        : "Linjen mangler kanonisk masse (telt enhet uten kjent standardvekt); gir ikke massebidrag.";
     return {
       ingredientId,
       ok: false,

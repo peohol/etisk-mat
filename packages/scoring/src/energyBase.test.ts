@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { energyBaseForScaling } from "./energyBase";
+import type { MassResolutionReason } from "./mass";
 import type { RecipeNutrientsPerServing } from "./recipeNutrients";
 
 /**
@@ -12,9 +13,11 @@ function nutrients(opts: {
   coveredMassGrams?: number;
   totalResolvedMassGrams?: number;
   massCoverage?: number;
+  resolvedLines?: number;
+  totalLines?: number;
   unresolvedLines?: number;
-  /** Eksplisitte uløste linjer med valgfri øvre masse-grense (overstyrer `unresolvedLines`). */
-  unresolved?: { upperBoundGrams?: number }[];
+  /** Eksplisitte uløste linjer med valgfri øvre masse-grense + årsak (overstyrer `unresolvedLines`). */
+  unresolved?: { upperBoundGrams?: number; reason?: MassResolutionReason }[];
   omitKcal?: boolean;
 }): RecipeNutrientsPerServing {
   const {
@@ -23,15 +26,21 @@ function nutrients(opts: {
     coveredMassGrams = 1000,
     totalResolvedMassGrams = 1000,
     massCoverage = 1,
+    resolvedLines = 2,
+    totalLines = 2,
     unresolvedLines = 0,
     unresolved,
     omitKcal = false,
   } = opts;
   const unresolvedMassLines = (
-    unresolved ?? Array.from({ length: unresolvedLines }, () => ({}) as { upperBoundGrams?: number })
+    unresolved ??
+    Array.from(
+      { length: unresolvedLines },
+      () => ({}) as { upperBoundGrams?: number; reason?: MassResolutionReason },
+    )
   ).map((l, i) => ({
     ingredientId: `missing-${i}`,
-    reason: "missing_density" as const,
+    reason: l.reason ?? ("missing_density" as MassResolutionReason),
     ...(l.upperBoundGrams !== undefined ? { upperBoundGrams: l.upperBoundGrams } : {}),
   }));
   return {
@@ -39,8 +48,8 @@ function nutrients(opts: {
     totalResolvedMassGrams,
     estimatedServingMassGrams: totalResolvedMassGrams / 2,
     massCoverage,
-    resolvedLines: 2,
-    totalLines: 2,
+    resolvedLines,
+    totalLines,
     unresolvedMassLines,
     nutrientsPerServing: {},
     energyPerServing: omitKcal
@@ -126,8 +135,9 @@ describe("energyBaseForScaling", () => {
         complete: false,
         coveredMassGrams: 1000,
         totalResolvedMassGrams: 1000,
-        massCoverage: 0.8, // for mange linjer uten masse
-        unresolvedLines: 1, // ubegrensbar (ingen upperBoundGrams) ⇒ linjebasert fallback
+        resolvedLines: 4,
+        totalLines: 5,
+        unresolvedLines: 1, // ubegrensbar (ingen upperBoundGrams) ⇒ linjebasert fallback: 4/5 = 0,8
       }),
     );
     expect(r).toBeNull();
@@ -173,7 +183,8 @@ describe("energyBaseForScaling", () => {
         complete: true,
         coveredMassGrams: 1000,
         totalResolvedMassGrams: 1000,
-        massCoverage: 0.95,
+        resolvedLines: 19,
+        totalLines: 20, // 19/20 = 0,95
         unresolved: [{}], // ingen upperBoundGrams
       }),
     );
@@ -184,7 +195,8 @@ describe("energyBaseForScaling", () => {
         complete: true,
         coveredMassGrams: 1000,
         totalResolvedMassGrams: 1000,
-        massCoverage: 0.8,
+        resolvedLines: 4,
+        totalLines: 5, // 4/5 = 0,8
         unresolved: [{}],
       }),
     );
@@ -195,9 +207,10 @@ describe("energyBaseForScaling", () => {
     const partial = nutrients({
       kcalPerServing: 340,
       complete: false,
-      coveredMassGrams: 850, // 0,85
+      coveredMassGrams: 850, // 0,85 ⇒ energiMassedekning er begrenseren
       totalResolvedMassGrams: 1000,
-      massCoverage: 0.85,
+      resolvedLines: 19,
+      totalLines: 20, // linjedekning 0,95 (ikke begrenseren)
       unresolvedLines: 1,
     });
     expect(energyBaseForScaling(partial)).toBeNull(); // standard 0,9
@@ -215,5 +228,41 @@ describe("energyBaseForScaling", () => {
     });
     expect(energyBaseForScaling(partial, { minCoverage: 0 })).toBeNull();
     expect(energyBaseForScaling(partial, { minCoverage: 2 })).toBeNull();
+  });
+
+  it("ignorerer «etter smak»-linjer (unspecified_quantity) i terskelen", () => {
+    // Speiler «Amerikanske pannekaker»: eneste uløste linje er bevisst mengdeløst salt. Linjebasert
+    // dekning er 5/6 = 0,83, men «etter smak»-linjen skal holdes utenfor ⇒ skalering tillates.
+    const r = energyBaseForScaling(
+      nutrients({
+        kcalPerServing: 167,
+        complete: true,
+        coveredMassGrams: 445,
+        totalResolvedMassGrams: 445,
+        resolvedLines: 5,
+        totalLines: 6,
+        unresolved: [{ reason: "unspecified_quantity" }],
+      }),
+    );
+    expect(r).not.toBeNull();
+    expect(r?.isEstimate).toBe(true);
+    expect(r?.baseKcalPerServing).toBeCloseTo(167, 6); // energidekning 100 % ⇒ ingen oppjustering
+  });
+
+  it("«etter smak» ekskluderes, men en telt vare uten vekt blokkerer fortsatt", () => {
+    // 2 løste + 1 «etter smak» (ekskluderes) + 1 telt vare uten standardvekt (begrensbar = nei).
+    // Effektiv linjedekning = 2 / (4 − 1) = 0,67 < 0,9 ⇒ null.
+    const r = energyBaseForScaling(
+      nutrients({
+        kcalPerServing: 300,
+        complete: true,
+        coveredMassGrams: 400,
+        totalResolvedMassGrams: 400,
+        resolvedLines: 2,
+        totalLines: 4,
+        unresolved: [{ reason: "unspecified_quantity" }, { reason: "missing_canonical_mass" }],
+      }),
+    );
+    expect(r).toBeNull();
   });
 });

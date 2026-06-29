@@ -272,9 +272,14 @@ export function estimateRecipeNutrientsPerServing(
     "Faktabaserte per-porsjon-næringsmengder (ikke en normalisert helseskår). Foreløpig, ikke validert.",
     ...subRecipeCaveats,
   ];
+  const massReasonText: Record<string, string> = {
+    missing_ingredient: "mangler ingrediensdata",
+    missing_density: "mangler tetthet (ml→g)",
+    missing_canonical_mass: "telt enhet uten kjent standardvekt",
+    unspecified_quantity: "bevisst mengdeløs («etter smak»)",
+  };
   for (const u of unresolvedMassLines) {
-    const why =
-      u.reason === "missing_ingredient" ? "mangler ingrediensdata" : "mangler tetthet (ml→g)";
+    const why = massReasonText[u.reason] ?? "mangler masse";
     caveats.push(`Linje "${u.ingredientId}" uten masse: ${why}.`);
   }
   if (unresolvedMassLines.length > 0) {
