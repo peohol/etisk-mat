@@ -121,22 +121,38 @@ beslutningene). Idempotent: kandidater som ikke står til vurdering hoppes over.
 
 ## Opprette Routinen (gjøres av repo-eier, én gang)
 
+Full steg-for-steg-oppsett av selve Routinen på Claude Code web (Connectors/Behaviour/Notifications/
+Permissions, nettverks-allowlist og hemmeligheter) står i
+[`docs/runbooks/agent-routine-oppsett.md`](agent-routine-oppsett.md). Kort:
+
 1. Gå til **claude.ai/code/routines** → **New routine**.
-2. Navn: `Oppskriftsimport (etisk-mat)`. Repo: `peohol/etisk-mat`.
-3. Trigger: f.eks. **daglig** (eller manuell kjøring når du har lagt noe i innboksen).
-4. Lim inn prompten under, lagre.
+2. Navn: `Agent-kjøring (etisk-mat)`. Repo: `peohol/etisk-mat`.
+3. **Triggere:** **Schedule** (f.eks. daglig – minimum 1 times intervall) for basis-tømming, og legg
+   gjerne til **API**-triggeren så en kjøring kan startes umiddelbart på forespørsel («kjør nå»). Du kan
+   også alltid trykke **Run now** manuelt.
+4. **Miljø (hemmeligheter + nettverk):** legg `SUPABASE_URL` og `SUPABASE_SERVICE_ROLE_KEY` som
+   environment-variabler (ingen anførselstegn), og sett **Network access → Custom** med
+   `www.matvaretabellen.no` + `*.supabase.co` (huk av «inkluder vanlige pakkeadministratorer»). Disse
+   trengs for `intake-submissions`/`apply-recipe-reviews` (Supabase) og `acquire-gaps` (Matvaretabellen).
+5. **Permissions:** la stå på standard (push kun til `claude/`-grener) – Routinen committer til en
+   `claude/`-gren og åpner PR du reviewer.
+6. Lim inn prompten under, lagre.
 
 ### Routine-prompt (lim inn som den er)
 
 ```
-Du kjører import-pipelinen for oppskrifter i dette repoet (ADR 0052/0053).
-Les docs/runbooks/routine-oppskriftsimport.md før du starter.
+Du kjører agent-løypa for oppskrifter i dette repoet: import OG effektuering av admins
+vurderinger (ADR 0052/0053/0082/0116). Les docs/runbooks/routine-oppskriftsimport.md før du
+starter.
 
 GJØR DETTE:
 1. Kjør `pnpm install`, deretter `pnpm pipeline status`.
-2. For hver JSON-fil i data/pipeline/inbox/: kjør
+2. Hent admin-innsendinger fra databasen inn i fil-innboksen (ADR 0116):
+   `pnpm pipeline intake-submissions`. Idempotent; krever SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY
+   (allerede i miljøet). Den skriver nye inbox/submission-<id>.json og flytter radene til queued.
+3. For hver JSON-fil i data/pipeline/inbox/: kjør
    `pnpm pipeline start --inbox <filnavn>`.
-3. Kjør `pnpm pipeline status` i loop til ingen kandidater har en «neste»-handling igjen:
+4. Kjør `pnpm pipeline status` i loop til ingen kandidater har en «neste»-handling igjen:
    - Når en kandidat venter på et svar: les HELE work/<id>/<steg>.prompt.md og følg den som
      din instruks. Skriv svaret som KUN gyldig JSON (ingen markdown, ingen forklaring) til
      work/<id>/<steg>.response.json, og kjør
@@ -150,21 +166,29 @@ GJØR DETTE:
      `submit --step canonicalize`.
    - Hvis submit melder STOPPET med valideringsfeil: les feilene, rett svar-filen og kjør
      samme submit-kommando på nytt (maks 3 forsøk per steg; gi opp og gå videre etterpå).
-4. Når alt er kjørt: kjør `pnpm lint && pnpm typecheck && pnpm test` for å bekrefte at repoet
-   er friskt. Commit endringene under data/pipeline/ OG korpus-fixturene `acquire-gaps` skrev
-   (`packages/*/src/fixtures/`) til en gren med prefiks claude/, push, og opprett en PR med tittel
-   «Oppskriftsimport (Routine): <antall> kandidater» og en kort norsk oppsummering per kandidat
-   (importert/forkastet/stoppet + hvorfor; nevn hvilke ingredienser som ble auto-hentet).
+5. Effektuer admins vurderinger av needs_review-oppskrifter (ADR 0082), som ligger i Supabase:
+   `pnpm pipeline apply-recipe-reviews` (godkjent → published + skårer, avvist → rejected). Bak så
+   de publiserte oppskriftene inn i web-bunten: `pnpm --filter @etisk-mat/web sync:recipes`.
+   Idempotent; hopper over kandidater som ikke står til vurdering.
+6. Hvis NOE ble endret (ny import, auto-hentede ingredienser, eller en effektuert vurdering): kjør
+   `pnpm lint && pnpm typecheck && pnpm test` for å bekrefte at repoet er friskt. Commit endringene
+   under data/pipeline/, korpus-fixturene `acquire-gaps` skrev (`packages/*/src/fixtures/`) OG den
+   genererte web-bunten (`apps/web/src/data/published-recipes.generated.json`) til en gren med
+   prefiks claude/, push, og opprett en PR med tittel «Agent-kjøring (Routine): <kort sammendrag>»
+   og en kort norsk oppsummering (importert/forkastet/stoppet/publisert + hvorfor; nevn hvilke
+   ingredienser som ble auto-hentet).
 
 REGLER (ufravikelige):
 - ALDRI hent oppskriftsinnhold fra nettet / fri crawling. Du jobber KUN med det som ligger i
-  data/pipeline/inbox/. UNNTAK: `acquire-gaps` henter strukturerte fakta fra det GODKJENTE
-  Matvaretabellen-API-et (ADR 0073) – det er sanksjonert og skjer kun via CLI-en, ikke for hånd.
+  data/pipeline/inbox/ (inkl. det `intake-submissions` la inn). UNNTAK: `acquire-gaps` henter
+  strukturerte fakta fra det GODKJENTE Matvaretabellen-API-et (ADR 0073) – sanksjonert, kun via CLI.
 - ALDRI rediger kode, prompter eller dokumentasjon. Du skriver KUN *.response.json-filer i work/<id>/.
 - ALDRI rediger candidates/, rejected/, runs/, recipes/ eller korpus-fixturene for hånd – kun CLI-en
-  (`submit`, `acquire-gaps`) skriver dit. `acquire-gaps` utvider korpuset (ADR 0058); det er forventet.
+  (`submit`, `acquire-gaps`, `apply-recipe-reviews`, `intake-submissions`) skriver dit. `acquire-gaps`
+  utvider korpuset (ADR 0058); det er forventet.
 - Svar-filene skal være KUN JSON som følger skjemaet prompt-filen beskriver.
-- Er innboksen tom: avslutt uten å lage PR.
+- Er det INGENTING å gjøre (tom innboks, ingen nye innsendinger, ingen ventende vurderinger): avslutt
+  uten å lage PR.
 ```
 
 ## Hva skjer under panseret
