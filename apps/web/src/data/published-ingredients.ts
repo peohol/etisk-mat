@@ -10,9 +10,10 @@
 
 import type { Ingredient, IngredientCategory } from "@etisk-mat/domain";
 import { IngredientCategory as IngredientCategoryEnum } from "@etisk-mat/domain";
-import { matvaretabellenImport, INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
+import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
-import { applyBorrowedDensity } from "@/data/ingredient-data-borrow";
+import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
+import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 
 /** Matvaretabellen-korpuset (id → ingrediens) – kildebelagte ingredienser med næringsdata. */
 const corpusIngredientById = new Map<string, Ingredient>(
@@ -35,7 +36,8 @@ function categoryRank(category: IngredientCategory): number {
  * Ider som ikke kan slås opp utelates her, men fanges av `published-ingredients.test.ts` slik at en
  * publisert oppskrift aldri kan referere en ingrediens katalogen ikke kjenner.
  */
-function buildPublishedIngredients(): Ingredient[] {
+/** Eksportert for test: bygger katalogen med en gitt datalån-utvidelse (seed eller DB∪seed). */
+export function buildPublishedIngredients(borrowExpansion: BorrowExpansion): Ingredient[] {
   const data = loadPublishedPipelineData();
   const draftById = new Map(data.ingredientDrafts.map((draft) => [draft.id, draft]));
   const byId = new Map<string, Ingredient>();
@@ -44,19 +46,17 @@ function buildPublishedIngredients(): Ingredient[] {
       if (byId.has(line.ingredientId)) continue;
       const resolved =
         corpusIngredientById.get(line.ingredientId) ?? draftById.get(line.ingredientId);
-      // Deklarativt datalån (ADR 0130): sett lånt tetthet på låntakere uten egen (limesaft, kajenne…),
-      // så ingredienssiden viser riktig tetthet/gram – konsistent med oppskriftsskåringen.
-      if (resolved) byId.set(line.ingredientId, applyBorrowedDensity(resolved));
+      // Deklarativt datalån (ADR 0130/0131): sett lånt tetthet på låntakere uten egen (limesaft,
+      // kajenne…), så ingredienssiden viser riktig tetthet/gram – konsistent med oppskriftsskåringen.
+      if (resolved) byId.set(line.ingredientId, borrowExpansion.applyBorrowedDensity(resolved));
     }
   }
-  // Inkluder utlånere fra datalån (ADR 0130) i katalogen, så «lånt fra X»-lenken på ingredienssiden
+  // Inkluder utlånere fra datalån (ADR 0130/0131) i katalogen, så «lånt fra X»-lenken på ingredienssiden
   // ALLTID har en gyldig side (sporbarhet) – selv om utlåneren ikke brukes direkte i en oppskrift.
-  for (const borrow of INGREDIENT_DATA_BORROWS) {
-    for (const lenderId of [borrow.nutritionFromId, borrow.densityFromId]) {
-      if (lenderId === undefined || byId.has(lenderId)) continue;
-      const lender = corpusIngredientById.get(lenderId);
-      if (lender) byId.set(lenderId, lender);
-    }
+  for (const lenderId of borrowExpansion.lenderIds) {
+    if (byId.has(lenderId)) continue;
+    const lender = corpusIngredientById.get(lenderId);
+    if (lender) byId.set(lenderId, lender);
   }
   return [...byId.values()].sort((a, b) => {
     const byCategory = categoryRank(a.category) - categoryRank(b.category);
@@ -64,12 +64,44 @@ function buildPublishedIngredients(): Ingredient[] {
   });
 }
 
-/** Ingrediens-katalogen for web-appen: kun ingredienser brukt i publiserte oppskrifter. */
-export const publishedIngredients: Ingredient[] = buildPublishedIngredients();
+/**
+ * Ingrediens-katalogen for web-appen (kun ingredienser brukt i publiserte oppskrifter + datalån-
+ * utlånere). STATISK seed-variant for synkrone konsumenter (søk, handleliste, pantry). De per-
+ * forespørsel (DB∪seed) variantene under brukes av ingrediens-sidene så admin-innlagte lån slår ut.
+ */
+export const publishedIngredients: Ingredient[] = buildPublishedIngredients(SEED_BORROW_EXPANSION);
 
-/** Slår opp en katalog-ingrediens på slug (for ingrediens-detaljsiden). */
+/** Slår opp en katalog-ingrediens på slug (synkron, seed). */
 export function publishedIngredientBySlug(slug: string): Ingredient | undefined {
   return publishedIngredients.find((ingredient) => ingredient.slug === slug);
+}
+
+// Per-forespørsel katalog (DB∪seed), memoisert på datalån-signaturen (rute-trygt, jf. recipe-data 4b).
+const publishedIngredientsCache = new Map<string, Ingredient[]>();
+const PUBLISHED_INGREDIENTS_CACHE_MAX = 8;
+
+/**
+ * Ingrediens-katalogen for én forespørsel med aktive datalån (DB∪seed): lånt tetthet på låntakere og
+ * DB-utlånere tatt med (så «lånt fra X»-lenken alltid har en side). Rask sti (statisk seed-katalog) når
+ * ingen DB-lån finnes.
+ */
+export async function loadPublishedIngredients(): Promise<Ingredient[]> {
+  const expansion = await loadActiveBorrowExpansion();
+  if (expansion === SEED_BORROW_EXPANSION) return publishedIngredients;
+  const cached = publishedIngredientsCache.get(expansion.signature);
+  if (cached) return cached;
+  const built = buildPublishedIngredients(expansion);
+  if (publishedIngredientsCache.size >= PUBLISHED_INGREDIENTS_CACHE_MAX) {
+    const oldest = publishedIngredientsCache.keys().next().value;
+    if (oldest !== undefined) publishedIngredientsCache.delete(oldest);
+  }
+  publishedIngredientsCache.set(expansion.signature, built);
+  return built;
+}
+
+/** Slår opp en katalog-ingrediens på slug for én forespørsel (DB∪seed). */
+export async function loadPublishedIngredientBySlug(slug: string): Promise<Ingredient | undefined> {
+  return (await loadPublishedIngredients()).find((ingredient) => ingredient.slug === slug);
 }
 
 /** En kanonisk ingrediens som admin kan velge i `choose_match` (id + lesbart navn). */
