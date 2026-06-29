@@ -50,6 +50,10 @@ import {
 } from "@/data/sourced-impact";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
 import {
+  applyBorrowedDensity,
+  borrowedHealthEvidenceByIngredientId,
+} from "@/data/ingredient-data-borrow";
+import {
   substitutionsByRecipeId,
   resolveLineSubstitutions,
   type LineSubstitutionView,
@@ -599,6 +603,15 @@ for (const item of matvaretabellenImport.evidence as EvidenceItem[]) {
   mvtHealthEvidenceByIngredientId.set(item.subjectId, list);
 }
 
+// Deklarativt datalån (ADR 0130): sett lånt tetthet på låntaker-ingrediensene (limesaft, kajennepepper
+// …) som selv mangler den, så masselaget får riktige gram i ALLE oppskrifter. Lånte næringsbevis
+// union-es inn i bevis-oppslaget i `pipelineRecipeView` (sammen med admin-bevis). Delt kjerne med
+// ingredienssiden via `@/data/ingredient-data-borrow`.
+for (const [id, ingredient] of mvtIngredientById) {
+  const withDensity = applyBorrowedDensity(ingredient);
+  if (withDensity !== ingredient) mvtIngredientById.set(id, withDensity);
+}
+
 /**
  * Plukker de beregnede rett-skårene ut som flat liste for visning. Skårer uten reelt grunnlag
  * vises IKKE (de skal fremstå som «ikke vurdert», ikke som en gulv-verdi): dyrevelferd må ha brukt
@@ -677,6 +690,8 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       ...(kassalappPriceEvidenceByIngredientId.get(id) ?? []),
       // Admin-innlagte bevis (enter_data, ADR 0113) – fylte datahull teller i web-skåringen (Codex P1).
       ...(adminEvidenceByIngredientId.get(id) ?? []),
+      // Deklarativt datalån (ADR 0130): lånte næringsbevis for ingredienser uten egen næring.
+      ...(borrowedHealthEvidenceByIngredientId.get(id) ?? []),
     ]);
   }
   const recipeResult = recipeScoresV1({

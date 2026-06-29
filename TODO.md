@@ -339,10 +339,18 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
     - [x] **Slice 1 – domene-primitiv:** `IngredientDataBorrow`-skjema (minst én utlåner, ingen selv-lån)
           + ren `expandIngredientDataBorrows` (bygger lånte næringsbevis via `buildBorrowedNutritionEvidence`
           + lånt tetthet, nøklet på låntaker; kjøres likt i web og worker) + tester. Additivt.
-    - [ ] **Slice 2 – register + web + UI:** kuratert register (limesaft → sitronsaft, kajennepepper →
-          chilipulver) m/korpus-håndheving; anvend i web-skåring + ingrediensside-banner «lånt fra X →»;
-          migrér de eksisterende ad-hoc-lånene (#364/#366) hit.
-    - [ ] **Slice 3 – worker-pipeline-skåring:** anvend lånet også utenfor web-bundlet.
+    - [x] **Slice 2 – register + web + UI:** kuratert register `INGREDIENT_DATA_BORROWS` (limesaft →
+          sitronsaft, kajennepepper → chilipulver) m/korpus-håndheving av utlåner. Delt web-modul
+          `@/data/ingredient-data-borrow` (utvider lån mot korpuset) brukt i oppskriftsskåring
+          (`recipe-data`), ingrediens-katalog (`published-ingredients` – setter lånt tetthet + tar med
+          utlånere så lenken virker) og ingrediensside (`published-ingredient-detail` – union lånt næring
+          + «lånt fra X»-info). Banner på `/ingredienser/[slug]`. **Migrert:** den statiske kajennepepper-
+          admin-bevis-fila (#366) og limesaft-FAO-tettheten (#364) er erstattet av registeret. Tester.
+    - [x] **Slice 3 – worker-pipeline-skåring:** `runScoreStep` (apps/worker) anvender nå datalånet med
+          samme `expandIngredientDataBorrows`-kjerne (henter utlånerens næring/tetthet via de samme
+          storene), så lånet gjelder også utenfor web-bundlet. Lukker Codex-P1 (migreringen regredierte
+          ikke worker-stien). **Datalån-funksjonen er nå komplett: web + worker + UI, deklarativt og
+          dynamisk.** Tester. Codex-P2: tetthetslån vises nå med «lånt fra X»-kilde på «Volum og vekt».
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 

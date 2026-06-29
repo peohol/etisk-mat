@@ -10,8 +10,9 @@
 
 import type { Ingredient, IngredientCategory } from "@etisk-mat/domain";
 import { IngredientCategory as IngredientCategoryEnum } from "@etisk-mat/domain";
-import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { matvaretabellenImport, INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { applyBorrowedDensity } from "@/data/ingredient-data-borrow";
 
 /** Matvaretabellen-korpuset (id → ingrediens) – kildebelagte ingredienser med næringsdata. */
 const corpusIngredientById = new Map<string, Ingredient>(
@@ -43,7 +44,18 @@ function buildPublishedIngredients(): Ingredient[] {
       if (byId.has(line.ingredientId)) continue;
       const resolved =
         corpusIngredientById.get(line.ingredientId) ?? draftById.get(line.ingredientId);
-      if (resolved) byId.set(line.ingredientId, resolved);
+      // Deklarativt datalån (ADR 0130): sett lånt tetthet på låntakere uten egen (limesaft, kajenne…),
+      // så ingredienssiden viser riktig tetthet/gram – konsistent med oppskriftsskåringen.
+      if (resolved) byId.set(line.ingredientId, applyBorrowedDensity(resolved));
+    }
+  }
+  // Inkluder utlånere fra datalån (ADR 0130) i katalogen, så «lånt fra X»-lenken på ingredienssiden
+  // ALLTID har en gyldig side (sporbarhet) – selv om utlåneren ikke brukes direkte i en oppskrift.
+  for (const borrow of INGREDIENT_DATA_BORROWS) {
+    for (const lenderId of [borrow.nutritionFromId, borrow.densityFromId]) {
+      if (lenderId === undefined || byId.has(lenderId)) continue;
+      const lender = corpusIngredientById.get(lenderId);
+      if (lender) byId.set(lenderId, lender);
     }
   }
   return [...byId.values()].sort((a, b) => {

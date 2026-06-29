@@ -181,6 +181,94 @@ describe("runScoreStep", () => {
     expect(saved.rejected).toHaveLength(0);
   });
 
+  it("datalån (ADR 0130): en ml-målt limesaft-linje får tetthet + næring lånt fra sitronsaft", async () => {
+    // Limesaft (utkast uten egen tetthet/næring) i en ml-linje ville uten lånet gitt uløst masse og
+    // ingen helseprofil. Sitronsaft (utlåner) har tetthet + helsebevis i storen; lånet skal gjøre at
+    // mass-/helseskåringen i worker-pipelinen får data – på linje med web-laget.
+    const lender = Ingredient.parse({
+      id: "ing-mvt-sitronsaft",
+      canonicalName: "Sitronsaft",
+      slug: "sitronsaft",
+      category: "frukt",
+      densityGramPerMl: 1.0,
+      evidenceIds: [],
+      status: "needs_review",
+      isExampleData: false,
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const borrower = Ingredient.parse({
+      id: "ing-limesaft",
+      canonicalName: "Limesaft",
+      slug: "limesaft",
+      category: "frukt",
+      evidenceIds: [],
+      status: "draft",
+      isExampleData: false,
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const source = {
+      id: "srcmeta-test",
+      sourceType: "database" as const,
+      title: "T",
+      retrievedAt: TS,
+    };
+    const lenderHealth = ["g_fiber", "g_protein", "g_salt", "g_sugar", "g_saturated_fat"].map(
+      (u, i) =>
+        EvidenceItem.parse({
+          id: `ev-s-${i}`,
+          subjectType: "ingredient",
+          subjectId: "ing-mvt-sitronsaft",
+          claim: `${u}=1`,
+          dimension: "health",
+          value: 1,
+          valueUnit: u,
+          valueBasis: "per_100g",
+          source,
+          confidence: 0.85,
+          retrievedAt: TS,
+        }),
+    );
+    const byId = new Map([
+      [lender.id, lender],
+      [borrower.id, borrower],
+    ]);
+    const saved = { candidates: [] as RecipeCandidate[], rejected: [] as RejectedCandidate[] };
+    const base = stores(borrower, [], saved);
+    const store: PipelineStores = {
+      ...base,
+      ingredients: { ...base.ingredients, getById: (id) => Promise.resolve(byId.get(id)) },
+      evidence: {
+        ...base.evidence,
+        nutritionFor: (id) => Promise.resolve(id === "ing-mvt-sitronsaft" ? lenderHealth : []),
+      },
+    };
+    const limeRecipe = Recipe.parse({
+      id: "recipe-test-bad",
+      title: "Limerett",
+      slug: "limerett",
+      servings: 1,
+      ingredients: [
+        {
+          ingredientId: "ing-limesaft",
+          displayQuantity: 100,
+          displayUnit: "ml",
+          canonicalQuantity: 100,
+          canonicalUnit: "ml",
+        },
+      ],
+      steps: ["Hell i."],
+      source,
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const result = await runScoreStep(candidate(), limeRecipe, store);
+    // Helseskåren bygger på lånt næring – uten lånet (uløst ml-masse + ingen bevis) hadde den vært tom.
+    expect(result.data?.result.health).not.toBeNull();
+    expect(result.data?.result.health?.explanation.evidenceIds.length ?? 0).toBeGreaterThan(0);
+  });
+
   it("flater ut en underoppskrift-linje (subRecipeId) via corpus.getRecipeById (ADR 0120)", async () => {
     const { ingredient, evidence } = badIngredient();
     const healthOnly = evidence.filter((e) => e.dimension === "health");

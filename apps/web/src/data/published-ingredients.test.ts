@@ -8,6 +8,7 @@ import {
 } from "./published-ingredients";
 import { aliasesFor } from "./ingredients";
 import { loadPublishedPipelineData } from "./published-recipes";
+import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 
 // Invarianten repo-eier ba om: det skal ALLTID være perfekt samsvar mellom ingrediensene i de
 // publiserte oppskriftene og ingrediens-katalogen appen viser. Testen feiler hvis en publisert
@@ -32,9 +33,16 @@ describe("ingrediens-katalogen speiler de publiserte oppskriftene", () => {
     }
   });
 
-  it("inneholder ingen ingrediens som ikke brukes i en publisert oppskrift", () => {
+  it("inneholder ingen ingrediens som ikke brukes i en publisert oppskrift (utlånere unntatt)", () => {
+    // Datalån-utlånere (ADR 0130) tas med i katalogen selv om de ikke brukes direkte i en oppskrift,
+    // så «lånt fra X»-lenken alltid har en gyldig ingrediensside (sporbarhet).
+    const lenderIds = new Set(
+      INGREDIENT_DATA_BORROWS.flatMap((b) => [b.nutritionFromId, b.densityFromId]).filter(
+        (id): id is string => id !== undefined,
+      ),
+    );
     for (const ingredient of publishedIngredients) {
-      expect(recipeIngredientIds.has(ingredient.id)).toBe(true);
+      expect(recipeIngredientIds.has(ingredient.id) || lenderIds.has(ingredient.id)).toBe(true);
     }
   });
 
