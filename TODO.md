@@ -141,7 +141,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           service_role) + `verify.sql`-sjekker; domenemodell `RecipeOverride` (validerer hele
           ingredienslista mot `RecipeIngredient`); `SupabaseRecipeOverrideRepository` (+ row/store-mapping,
           `findByRecipeId` for lese-stien) + tester. «DB vinner»-mønster (speiler ADR 0124/0131). Kjørt mot DEV.
-    - [ ] **Slice 3:** web-lesesti union-er overlegg inn i `pipelineRecipeView` (recompute, «DB vinner»).
+    - [x] **Slice 3:** web-lesesti union-er overlegg inn i `publishedRecipeViews` per forespørsel
+          («DB vinner», degraderer til rask statisk sti uten overlegg). Ren `applyRecipeOverride` bytter
+          ingredienslista FØR `pipelineRecipeView` (skår/næring/pris regnes på nytt – admin overstyrer
+          aldri skår); beholder strukturerte steg KUN når posisjonene er bevart (mengde/enhet/tillegg),
+          slipper dem ved fjerning/omrokering så posisjonsbaserte steg-refs ikke peker feil. Server-only
+          loader `loadActiveRecipeOverrides` (request-cached, tom map uten Supabase). Tester.
     - [ ] **Slice 4:** admin-redigeringsflate (UI) med live-klassifisering + to-modus bekreft + server-actions.
     - [ ] **Slice 5:** agent-sporet – edit-som-krever-agent → `recipe_submissions`/requeue m/redigerings-kontekst.
     - [ ] **Slice 6:** audit + angre (ADR 0122-mønsteret).
