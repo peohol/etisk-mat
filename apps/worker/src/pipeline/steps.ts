@@ -44,6 +44,7 @@ import {
   type Score,
   type SkepticReview,
   type SourceRecord,
+  expandIngredientDataBorrows,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import type {
@@ -62,7 +63,7 @@ import {
   type RecipeScoresV1Result,
 } from "@etisk-mat/scoring";
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
-import { resolveIngredientMassFacts } from "@etisk-mat/matvaretabellen";
+import { resolveIngredientMassFacts, INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 import { assessIngredientReadiness, describeHeldBack } from "./ingredientReadiness";
 import { canonicalizeRecipeIngredients } from "../workflows/canonicalizeRecipeIngredients";
 import { dedupRecipe } from "../workflows/dedupRecipe";
@@ -1070,6 +1071,46 @@ export async function runScoreStep(
       ...(await stores.evidence.environmentFor(id)),
       ...(await stores.evidence.welfareFor(id)),
     ]);
+  }
+
+  // Datalån (ADR 0130): låntakere uten egen næring/tetthet (limesaft, kajennepepper …) låner fra en
+  // lignende korpus-ingrediens – samme rene kjerne (`expandIngredientDataBorrows`) som web-laget, så
+  // skåringen er konsistent også utenfor web-bundlet (slice 3). Utlånerens data hentes via de samme
+  // storene (Matvaretabellen-korpuset). Lånt tetthet settes på låntakeren (kun når den selv mangler
+  // den), lånte næringsbevis union-es inn. Kun næring/tetthet – IKKE miljø/velferd.
+  const borrowsInRecipe = INGREDIENT_DATA_BORROWS.filter((b) =>
+    ingredientsById.has(b.ingredientId),
+  );
+  if (borrowsInRecipe.length > 0) {
+    const lenderIds = new Set(
+      borrowsInRecipe
+        .flatMap((b) => [b.nutritionFromId, b.densityFromId])
+        .filter((id): id is string => id !== undefined),
+    );
+    const lenderEvidenceById = new Map<string, EvidenceItem[]>();
+    const lenderDensityById = new Map<string, number | undefined>();
+    for (const lenderId of lenderIds) {
+      lenderEvidenceById.set(lenderId, await stores.evidence.nutritionFor(lenderId));
+      lenderDensityById.set(
+        lenderId,
+        (await stores.ingredients.getById(lenderId))?.densityGramPerMl,
+      );
+    }
+    const { borrowedEvidenceByIngredientId, borrowedDensityByIngredientId } =
+      expandIngredientDataBorrows(borrowsInRecipe, {
+        lenderEvidenceById,
+        lenderDensityById,
+        now: computedAt,
+      });
+    for (const [id, borrowed] of borrowedDensityByIngredientId) {
+      const current = ingredientsById.get(id);
+      if (current && current.densityGramPerMl === undefined) {
+        ingredientsById.set(id, { ...current, densityGramPerMl: borrowed.value });
+      }
+    }
+    for (const [id, borrowed] of borrowedEvidenceByIngredientId) {
+      evidenceByIngredientId.set(id, [...(evidenceByIngredientId.get(id) ?? []), ...borrowed]);
+    }
   }
 
   const result = recipeScoresV1(

@@ -346,7 +346,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           utlånere så lenken virker) og ingrediensside (`published-ingredient-detail` – union lånt næring
           + «lånt fra X»-info). Banner på `/ingredienser/[slug]`. **Migrert:** den statiske kajennepepper-
           admin-bevis-fila (#366) og limesaft-FAO-tettheten (#364) er erstattet av registeret. Tester.
-    - [ ] **Slice 3 – worker-pipeline-skåring:** anvend lånet også utenfor web-bundlet (`runScoreStep`).
+    - [x] **Slice 3 – worker-pipeline-skåring:** `runScoreStep` (apps/worker) anvender nå datalånet med
+          samme `expandIngredientDataBorrows`-kjerne (henter utlånerens næring/tetthet via de samme
+          storene), så lånet gjelder også utenfor web-bundlet. Lukker Codex-P1 (migreringen regredierte
+          ikke worker-stien). **Datalån-funksjonen er nå komplett: web + worker + UI, deklarativt og
+          dynamisk.** Tester. Codex-P2: tetthetslån vises nå med «lånt fra X»-kilde på «Volum og vekt».
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 

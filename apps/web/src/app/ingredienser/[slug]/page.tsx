@@ -595,6 +595,18 @@ export default async function IngredientDetailPage({
                     }}
                   />
                 </div>
+              ) : borrow?.densityFrom && ingredient.densityGramPerMl ? (
+                // Datalån (ADR 0130): tettheten er kildebelagt via en lignende ingrediens – vis lånet i
+                // stedet for «mangler kilde»-advarselen.
+                <p className="em-faint" style={{ fontSize: 11.5, marginTop: 4 }}>
+                  Tetthet lånt fra{" "}
+                  <Link
+                    href={`/ingredienser/${borrow.densityFrom.slug}`}
+                    style={{ color: "var(--em-clay)", textDecoration: "underline" }}
+                  >
+                    {borrow.densityFrom.name} →
+                  </Link>
+                </p>
               ) : (
                 <p className="em-faint" style={{ fontSize: 11.5, marginTop: 4 }}>
                   Tallene brukes til omregning, men mangler en egen kilde ennå.
