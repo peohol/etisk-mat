@@ -164,14 +164,6 @@
   border-left: 2px solid var(--em-line-strong);
 }
 
-/* Respekter brukere som ber om mindre bevegelse: dropp overgangen (komponenten faller
-   da tilbake til en ren toggle), men behold linjen og innrykket. */
-@media (prefers-reduced-motion: reduce) {
-  .em-app .em-details-body {
-    transition: none;
-  }
-}
-
 /* ── Scrollbar (palett-tilpasset) ──────────────────────────────────────────────
    Tynn, myk scrollbar i sand/taupe som flatene, med luft rundt «thumben» (3px gjennomsiktig kant
    + avrundet). Gjelder hele siden og interne scroll-flater (bl.a. «Filtrer og sorter»). Hex i

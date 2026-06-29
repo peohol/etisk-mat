@@ -49,14 +49,6 @@ function scrollAfterExpanded(element: HTMLElement): void {
   element.scrollIntoView({ behavior: "smooth", block });
 }
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
-
 export type AnimatedDetailsProps = {
   /** Innholdet i <summary> (alltid synlig, klikkbart). */
   summary: ReactNode;
@@ -99,8 +91,11 @@ export function AnimatedDetails({
       if (!details) return;
       const body = details.querySelector<HTMLElement>(":scope > .em-details-body");
 
-      // Ingen wrapper (skal ikke skje) eller redusert bevegelse: fall tilbake til ren toggle.
-      if (!body || prefersReducedMotion()) {
+      // Mangler wrapperen (skal ikke skje): fall tilbake til ren toggle.
+      // Merk: vi gater bevisst IKKE på prefers-reduced-motion her. En liten inn-/utfolding av
+      // et detalj-felt er ufarlig bevegelse, og mange arbeids-PC-er kjører Windows med
+      // «animasjonseffekter av», som slår på reduced-motion – da ville animasjonen aldri vist seg.
+      if (!body) {
         details.open = !details.open;
         return;
       }
