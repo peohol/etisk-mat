@@ -32,6 +32,15 @@ describe("resolveIngredientMassFacts", () => {
     expect(resolveIngredientMassFacts("ing-x", "Fantasivare uten kilde", TS)).toBeUndefined();
   });
 
+  it("utleder FAO sitrusjuice-tetthet for limesaft (ADR 0127): 1,038 g/ml", () => {
+    // Lime-/sitrussaft finnes ikke i Matvaretabellen som juice; FAO «Orange juice» (sitrusjuice) er
+    // nærmeste godkjente proxy. Brukt til å veie en ml-målt limesaft-linje (f.eks. i Pico de gallo).
+    const result = resolveIngredientMassFacts("ing-limesaft", "Limesaft", TS);
+    expect(result?.source).toBe("fao");
+    expect(result?.densityGramPerMl).toBe(1.038);
+    expect(result?.evidence[0]?.source.sourceRecordId).toBe("src-fao-infoods-density");
+  });
+
   it("utleder skje-tetthet (ADR 0126) for et krydder uten dl/FAO: pepper «1 ts = 3 g» → 0,6", () => {
     const result = resolveIngredientMassFacts("ing-pepper", "Pepper", TS);
     expect(result?.source).toBe("matvaretabellen");
@@ -50,6 +59,21 @@ describe("resolveIngredientMassFacts", () => {
     const diacritic = resolveIngredientMassFacts("ing-hvitlokspulver", "hvitløkspulver", TS);
     expect(diacritic?.source).toBe("fao");
     expect(diacritic?.densityGramPerMl).toBe(0.32);
+  });
+
+  it("fletter FAO-tetthet inn i Matvaretabellens stk-fakta for jalapeño (Codex P2, ADR 0127)", () => {
+    // Jalapeño matcher Matvaretabellen (stk = 14 g) MEN har ingen tetthet der. FAO-aliaset «Chili, red»
+    // skal flettes inn, så resolveren gir BÅDE gramPerPiece OG densityGramPerMl (speiler mapRow) – ellers
+    // kan en live/utkast-jalapeño ikke veie ml, og kildekortet kan ikke attribuere FAO-tettheten.
+    const result = resolveIngredientMassFacts("ing-mvt-jalape-o", "Jalapeño", TS);
+    expect(result?.source).toBe("matvaretabellen");
+    expect(result?.gramPerPiece).toBe(14);
+    expect(result?.densityGramPerMl).toBe(0.5);
+    // Tetthets-attributtet er belagt mot FAO, stk-attributtet mot Matvaretabellen.
+    const densAp = result?.attributeProvenance.find((a) => a.attribute === "densityGramPerMl");
+    const pieceAp = result?.attributeProvenance.find((a) => a.attribute === "gramPerPiece");
+    expect(densAp?.value).toBe(0.5);
+    expect(pieceAp?.value).toBe(14);
   });
 
   it("henter standardvekt per stk fra Matvaretabellen for gulrot (1 stk = 80 g)", () => {

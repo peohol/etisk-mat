@@ -68,6 +68,13 @@ export const NORWEGIAN_TO_FAO: Readonly<Record<string, string>> = {
   soyaolje: "Oil, vegetable, soya",
   bakepulver: "Baking powder",
   hvitløkspulver: "Garlic, powder",
+  // ADR 0127: tetthet for råvarer der Matvaretabellen/Mattilsynets «Mål, vekt og porsjonsstørrelser»
+  // mangler volum-/tetthetsdata (verifisert mot live-API-et). Repo-eier-godkjent bruk av FAO/INFOODS
+  // (allerede godkjent tetthetskilde) for disse:
+  //   - jalapeño → «Chili, red» (0,5 g/ml): jalapeño er en chili; låser opp ml-målt jalapeño.
+  //   - limesaft → «Orange juice» (1,038 g/ml): sitrusjuice-proxy (FAO har ingen egen limejuice-rad).
+  jalapeño: "Chili, red",
+  limesaft: "Orange juice",
 };
 
 /**

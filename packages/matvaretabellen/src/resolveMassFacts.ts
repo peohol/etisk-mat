@@ -192,11 +192,28 @@ function fromFao(ingredientId: string, name: string): ResolvedIngredientMassFact
 /**
  * Resolver masse-faktatall for en ingrediens fra godkjente kilder: Matvaretabellen primær, FAO
  * fallback. Returnerer `undefined` når ingen kilde dekker ingrediensen.
+ *
+ * FAO-tetthet FLETTES inn når Matvaretabellen-treffet har masse-fakta (f.eks. `gramPerPiece`) MEN
+ * ingen tetthet, og navnet har et FAO-alias (Codex P2, ADR 0127). Dette speiler korpus-byggingen
+ * (`mapRow`), der hel-vare-vekt (stk) og FAO-tetthet sameksisterer – f.eks. jalapeño (14 g/stk +
+ * 0,5 g/ml). Uten fletting stoppet `fromMatvaretabellen(...) ?? fromFao(...)` på stk-faktumet, så en
+ * ikke-korpus/live jalapeño-rad ikke kunne veie ml-mengder og kildekortet ikke kunne attribuere
+ * FAO-tettheten. Matvaretabellens egen tetthet (dl) har fortsatt forrang (da flettes ingenting).
  */
 export function resolveIngredientMassFacts(
   ingredientId: string,
   name: string,
   retrievedAt: string,
 ): ResolvedIngredientMassFacts | undefined {
-  return fromMatvaretabellen(ingredientId, name, retrievedAt) ?? fromFao(ingredientId, name);
+  const mvt = fromMatvaretabellen(ingredientId, name, retrievedAt);
+  if (mvt === undefined) return fromFao(ingredientId, name);
+  if (mvt.densityGramPerMl !== undefined) return mvt;
+  const fao = fromFao(ingredientId, name);
+  if (fao?.densityGramPerMl === undefined) return mvt;
+  return {
+    ...mvt,
+    densityGramPerMl: fao.densityGramPerMl,
+    evidence: [...mvt.evidence, ...fao.evidence],
+    attributeProvenance: [...mvt.attributeProvenance, ...fao.attributeProvenance],
+  };
 }

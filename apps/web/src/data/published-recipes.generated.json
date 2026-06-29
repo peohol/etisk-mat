@@ -9675,6 +9675,7 @@
       "canonicalName": "Limesaft",
       "slug": "limesaft",
       "category": "frukt",
+      "densityGramPerMl": 1.038,
       "evidenceIds": [],
       "status": "draft",
       "isExampleData": false,
@@ -9715,5 +9716,6 @@
       "updatedAt": "2026-06-13T03:04:29.004Z"
     }
   ],
-  "reviewable": []
+  "reviewable": [],
+  "adminEvidence": []
 }

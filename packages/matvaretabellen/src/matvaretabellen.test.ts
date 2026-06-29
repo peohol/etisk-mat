@@ -162,6 +162,15 @@ describe("Mapping til Ingredient", () => {
     expect(byId.get("ing-mvt-salt")?.densityGramPerMl).toBe(1.3);
   });
 
+  it("utleder FAO-tetthet for jalapeño (ml-målt) der Matvaretabellen mangler volum (ADR 0127)", () => {
+    const byId = new Map(matvaretabellenImport.ingredients.map((i) => [i.id, i] as const));
+    // Jalapeño har bare stk-porsjon (14 g) i Matvaretabellen, ingen dl/skje → ingen volum-tetthet.
+    // FAO «Chili, red» (0,5 g/ml) via NORWEGIAN_TO_FAO gir tetthet så ml-målt jalapeño kan veies.
+    expect(byId.get("ing-mvt-jalape-o")?.densityGramPerMl).toBe(0.5);
+    // Hel-vare-vekten (stk) består ved siden av tettheten.
+    expect(byId.get("ing-mvt-jalape-o")?.gramPerPiece).toBe(14);
+  });
+
   it("FAO-aliaset har forrang foran skje-tetthet (ADR 0126): hvitløkspulver, bakepulver", () => {
     const byId = new Map(matvaretabellenImport.ingredients.map((i) => [i.id, i] as const));
     // Begge har teskje-porsjon OG FAO-alias; FAO skal vinne (ts-tetthet ville gitt hhv. 0,8 og 1,2).
