@@ -11,6 +11,7 @@ import {
   NUTRITION_CONFIDENCE,
   massFactDescriptor,
   resolvePortionMassFacts,
+  resolveSpoonDensityFact,
 } from "./mapFood";
 import { matvaretabellenTestSnapshot } from "./snapshot";
 
@@ -96,6 +97,21 @@ function fromMatvaretabellen(
   const row = matvaretabellenTestSnapshot.rows.find((r) => r.raw.foodId === match.best?.foodId);
   if (row === undefined) return undefined;
   const facts = resolvePortionMassFacts(row.portions);
+  // Skje-utledet tetthet (ADR 0126): samme fallback som korpus-byggingen (`mapRow`). Legg bare til
+  // skje-tettheten når matvaren mangler dl-tetthet OG ikke dekkes av FAO-aliasen, slik at
+  // `?? fromFao` fortsatt gir FAO forrang for de varene den dekker (bakepulver, hvitløkspulver, …).
+  // FAO-aliaset sjekkes mot BÅDE input-navnet OG den MATCHEDE radens navn (Codex P2): `bestAutoMatch`
+  // folder diakritiske tegn (ø→o), så et input som «hvitlokspulver» matcher raden «Hvitløkspulver»,
+  // men det eksakte alias-oppslaget på det foldede input-navnet bommer (nøkkelen har ø). Radens
+  // foodName bærer korrekte tegn, så vi unngår å gi en FAO-dekket vare feil skje-tetthet (0,8 vs 0,32).
+  const hasDlDensity = facts.some((f) => f.field === "densityGramPerMl");
+  const hasFaoAlias =
+    NORWEGIAN_TO_FAO[normalize(name)] !== undefined ||
+    NORWEGIAN_TO_FAO[normalize(row.raw.foodName)] !== undefined;
+  if (!hasDlDensity && !hasFaoAlias) {
+    const spoon = resolveSpoonDensityFact(row.portions);
+    if (spoon) facts.push(spoon);
+  }
   if (facts.length === 0) return undefined;
 
   const source = matvaretabellenMassSource(ingredientId, row.raw.foodId, retrievedAt);

@@ -32,6 +32,26 @@ describe("resolveIngredientMassFacts", () => {
     expect(resolveIngredientMassFacts("ing-x", "Fantasivare uten kilde", TS)).toBeUndefined();
   });
 
+  it("utleder skje-tetthet (ADR 0126) for et krydder uten dl/FAO: pepper «1 ts = 3 g» → 0,6", () => {
+    const result = resolveIngredientMassFacts("ing-pepper", "Pepper", TS);
+    expect(result?.source).toBe("matvaretabellen");
+    expect(result?.densityGramPerMl).toBe(0.6);
+    const ap = result?.attributeProvenance.find((a) => a.attribute === "densityGramPerMl");
+    expect(ap?.value).toBe(0.6);
+  });
+
+  it("gir IKKE skje-tetthet til en FAO-dekket vare med foldet (diakritikkløst) navn (Codex P2)", () => {
+    // «hvitlokspulver» (uten ø) matcher Matvaretabellen-raden «Hvitløkspulver» via fuzzy-match, men det
+    // eksakte FAO-alias-oppslaget på det foldede navnet bommer. Skje-fallbacken må da IKKE gi den
+    // feilaktige teskje-tettheten (0,8 g/ml) – den må falle på FAO-aliaset (matchet rad) i stedet.
+    const folded = resolveIngredientMassFacts("ing-hvitlokspulver", "hvitlokspulver", TS);
+    expect(folded?.densityGramPerMl).not.toBe(0.8);
+    // Skrivemåten med ø treffer FAO direkte (0,32) – kontroll på at FAO fortsatt vinner.
+    const diacritic = resolveIngredientMassFacts("ing-hvitlokspulver", "hvitløkspulver", TS);
+    expect(diacritic?.source).toBe("fao");
+    expect(diacritic?.densityGramPerMl).toBe(0.32);
+  });
+
   it("henter standardvekt per stk fra Matvaretabellen for gulrot (1 stk = 80 g)", () => {
     // Gulrot har ingen «dl»-porsjon (ingen tetthet), men en ekte «stk»-porsjon → gramPerPiece.
     const result = resolveIngredientMassFacts("ing-gulrot", "Gulrot", TS);
