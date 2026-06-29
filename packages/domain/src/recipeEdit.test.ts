@@ -40,6 +40,41 @@ describe("RecipeEditChange-skjema", () => {
     ).toThrow();
   });
 
+  it("godtar countedUnit sammen med stk (ADR 0099)", () => {
+    const change: RecipeEditChangeType = {
+      type: "set_quantity",
+      linePosition: 0,
+      displayQuantity: 2,
+      displayUnit: "stk",
+      countedUnit: "fedd",
+    };
+    expect(RecipeEditChange.parse(change)).toEqual(change);
+  });
+
+  it("avviser countedUnit med en ikke-stk enhet på set_quantity (ADR 0099)", () => {
+    expect(() =>
+      RecipeEditChange.parse({
+        type: "set_quantity",
+        linePosition: 0,
+        displayQuantity: 6,
+        displayUnit: "g",
+        countedUnit: "fedd",
+      }),
+    ).toThrow();
+  });
+
+  it("avviser countedUnit med en ikke-stk enhet på add_ingredient (ADR 0099)", () => {
+    expect(() =>
+      RecipeEditChange.parse({
+        type: "add_ingredient",
+        ingredientId: "ing-hvitlok",
+        displayQuantity: 6,
+        displayUnit: "g",
+        countedUnit: "fedd",
+      }),
+    ).toThrow();
+  });
+
   it("RecipeEdit samler recipeId + endringer", () => {
     const edit = RecipeEdit.parse({
       recipeId: "recipe-x",

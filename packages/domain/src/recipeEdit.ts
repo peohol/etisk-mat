@@ -63,7 +63,22 @@ export const RecipeEditChange = z.discriminatedUnion("type", [
     type: z.literal("edit_steps"),
     steps: z.array(z.string().min(1)).min(1),
   }),
-]);
+]).superRefine((change, ctx) => {
+  // Speil `RecipeIngredient`-invarianten (ADR 0099): `countedUnit` (telt delenhet) gir bare mening for
+  // `stk`. Uten dette kunne en mengde-/tillegg-endring slippe gjennom en linje som det senere apply-/
+  // override-steget (som bygger en ekte `RecipeIngredient`) ville avvist eller persistert inkonsistent.
+  if (
+    (change.type === "set_quantity" || change.type === "add_ingredient") &&
+    change.countedUnit !== undefined &&
+    change.displayUnit !== "stk"
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["countedUnit"],
+      message: 'countedUnit kan bare brukes når visningsenheten er "stk" (ADR 0099).',
+    });
+  }
+});
 export type RecipeEditChange = z.infer<typeof RecipeEditChange>;
 
 /** Et helt redigeringssett for ÉN oppskrift (det admin har endret før «lagre»). */
