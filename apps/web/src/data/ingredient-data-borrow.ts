@@ -1,9 +1,15 @@
-// Deklarativt datalån mellom ingredienser (ADR 0130) for web-laget. Én kilde til sannhet: utvider det
-// kuraterte registeret (`INGREDIENT_DATA_BORROWS`) mot Matvaretabellen-korpuset til konkrete lånte
-// næringsbevis + tetthet, og tilbyr hjelpere som oppskrifts- og ingredienssidene deler. Kun næring +
-// tetthet (IKKE miljø/dyrevelferd). Samme rene kjerne (`expandIngredientDataBorrows`) brukes i worker.
+// Deklarativt datalån mellom ingredienser (ADR 0130/0131) for web-laget. Utvider en liste datalån mot
+// Matvaretabellen-korpuset til konkrete lånte næringsbevis + tetthet, og tilbyr hjelpere som oppskrifts-
+// og ingredienssidene deler. Kun næring + tetthet (IKKE miljø/dyrevelferd). Samme rene kjerne
+// (`expandIngredientDataBorrows`) brukes i worker.
+//
+// To kilder til lånene (ADR 0131): det kuraterte KODE-registeret (`INGREDIENT_DATA_BORROWS`) er seed/
+// fallback, og admin kan legge inn/endre lån i DATABASEN. «DB vinner, seed som fallback» løses ved å
+// union-e listene (`unionBorrows`) FØR utvidelse. Selve DB-hentingen (async, service-role) bor i det
+// server-only laget `@/lib/supabase/ingredient-data-borrow`; denne modulen er ren (ingen henting), så
+// den trygt kan deles av både statiske (seed) og per-forespørsel (DB∪seed) stier.
 
-import type { EvidenceItem, Ingredient } from "@etisk-mat/domain";
+import type { EvidenceItem, Ingredient, IngredientDataBorrow } from "@etisk-mat/domain";
 import { expandIngredientDataBorrows } from "@etisk-mat/domain";
 import { matvaretabellenImport, INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 
@@ -28,33 +34,9 @@ const corpusIngredientById = new Map(
   matvaretabellenImport.ingredients.map((ingredient) => [ingredient.id, ingredient] as const),
 );
 
-const expanded = expandIngredientDataBorrows(INGREDIENT_DATA_BORROWS, {
-  lenderEvidenceById: lenderHealthEvidenceById,
-  lenderDensityById: new Map(
-    matvaretabellenImport.ingredients.map((i) => [i.id, i.densityGramPerMl] as const),
-  ),
-  now: BORROW_TS,
-});
-
-/** Lånte næringsbevis per låntaker-id (union-es inn der næring konsumeres). */
-export const borrowedHealthEvidenceByIngredientId = expanded.borrowedEvidenceByIngredientId;
-
-/** Lånt tetthet per låntaker-id (brukes når låntakeren selv mangler tetthet). */
-export const borrowedDensityByIngredientId = expanded.borrowedDensityByIngredientId;
-
-const borrowByIngredientId = new Map(
-  INGREDIENT_DATA_BORROWS.map((borrow) => [borrow.ingredientId, borrow] as const),
+const lenderDensityById = new Map(
+  matvaretabellenImport.ingredients.map((i) => [i.id, i.densityGramPerMl] as const),
 );
-
-/**
- * Setter lånt tetthet på en ingrediens som selv mangler den (ADR 0130), slik at masselaget og
- * visningen får riktige gram. No-op for ingredienser med egen tetthet eller uten lån.
- */
-export function applyBorrowedDensity(ingredient: Ingredient): Ingredient {
-  if (ingredient.densityGramPerMl !== undefined) return ingredient;
-  const borrowed = borrowedDensityByIngredientId.get(ingredient.id);
-  return borrowed ? { ...ingredient, densityGramPerMl: borrowed.value } : ingredient;
-}
 
 /** Henvisning til en utlåner-ingrediens (for kildelenke på ingredienssiden). */
 export interface BorrowLender {
@@ -69,6 +51,22 @@ export interface IngredientDataBorrowInfo {
   densityFrom?: BorrowLender;
 }
 
+/**
+ * Et utvidet sett datalån: de konkrete lånte bevisene/tetthetene + hjelpere som visningen bruker.
+ * Bygges fra en hvilken som helst liste lån (seed alene, eller DB∪seed) mot korpuset, så samme logikk
+ * gjelder uansett kilde.
+ */
+export interface BorrowExpansion {
+  /** Lånte næringsbevis per låntaker-id (union-es inn der næring konsumeres). */
+  borrowedHealthEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
+  /** Lånt tetthet per låntaker-id (brukes når låntakeren selv mangler tetthet). */
+  borrowedDensityByIngredientId: ReadonlyMap<string, { value: number; fromId: string }>;
+  /** Setter lånt tetthet på en ingrediens som selv mangler den (no-op ellers). */
+  applyBorrowedDensity(ingredient: Ingredient): Ingredient;
+  /** «Lånt fra X»-info for en ingrediens, eller `null` når ingenting ble lånt. */
+  borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null;
+}
+
 function lenderInfo(lenderId: string | undefined): BorrowLender | undefined {
   if (lenderId === undefined) return undefined;
   const lender = corpusIngredientById.get(lenderId);
@@ -77,23 +75,82 @@ function lenderInfo(lenderId: string | undefined): BorrowLender | undefined {
 }
 
 /**
- * «Lånt fra X»-info for en ingrediens, eller `null` når ingenting ble lånt. Basert på hva som FAKTISK
- * ble lånt (medlemskap i de utvidede låne-oppslagene), ikke på registeret alene – så forklaringen
- * stemmer med dataene som vises, uavhengig av hvor den lånte tettheten settes.
+ * Utvider en liste datalån mot Matvaretabellen-korpuset til en {@link BorrowExpansion}. Ren funksjon –
+ * tar lånene inn, henter ingenting. Brukes både med seed-listen (statisk) og DB∪seed (per forespørsel).
  */
-export function borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null {
-  const declaration = borrowByIngredientId.get(ingredientId);
-  if (declaration === undefined) return null;
-  const nutritionFrom =
-    (borrowedHealthEvidenceByIngredientId.get(ingredientId) ?? []).length > 0
-      ? lenderInfo(declaration.nutritionFromId)
-      : undefined;
-  const densityFrom = borrowedDensityByIngredientId.has(ingredientId)
-    ? lenderInfo(declaration.densityFromId)
-    : undefined;
-  if (nutritionFrom === undefined && densityFrom === undefined) return null;
+export function expandBorrowsFor(borrows: readonly IngredientDataBorrow[]): BorrowExpansion {
+  const { borrowedEvidenceByIngredientId, borrowedDensityByIngredientId } =
+    expandIngredientDataBorrows(borrows, {
+      lenderEvidenceById: lenderHealthEvidenceById,
+      lenderDensityById,
+      now: BORROW_TS,
+    });
+  const borrowByIngredientId = new Map(
+    borrows.map((borrow) => [borrow.ingredientId, borrow] as const),
+  );
+
   return {
-    ...(nutritionFrom ? { nutritionFrom } : {}),
-    ...(densityFrom ? { densityFrom } : {}),
+    borrowedHealthEvidenceByIngredientId: borrowedEvidenceByIngredientId,
+    borrowedDensityByIngredientId,
+    applyBorrowedDensity(ingredient: Ingredient): Ingredient {
+      if (ingredient.densityGramPerMl !== undefined) return ingredient;
+      const borrowed = borrowedDensityByIngredientId.get(ingredient.id);
+      return borrowed ? { ...ingredient, densityGramPerMl: borrowed.value } : ingredient;
+    },
+    borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null {
+      const declaration = borrowByIngredientId.get(ingredientId);
+      if (declaration === undefined) return null;
+      const nutritionFrom =
+        (borrowedEvidenceByIngredientId.get(ingredientId) ?? []).length > 0
+          ? lenderInfo(declaration.nutritionFromId)
+          : undefined;
+      const densityFrom = borrowedDensityByIngredientId.has(ingredientId)
+        ? lenderInfo(declaration.densityFromId)
+        : undefined;
+      if (nutritionFrom === undefined && densityFrom === undefined) return null;
+      return {
+        ...(nutritionFrom ? { nutritionFrom } : {}),
+        ...(densityFrom ? { densityFrom } : {}),
+      };
+    },
   };
+}
+
+/**
+ * Union-er kode-seedede lån med DB-lån, der DB VINNER per låntaker (ADR 0131: «DB vinner, seed som
+ * fallback»). Ren funksjon – kalleren henter DB-lånene. Et seed-lån for en låntaker DB også har, faller
+ * bort; seed-lån for låntakere DB ikke har, beholdes som fallback.
+ */
+export function unionBorrows(
+  seed: readonly IngredientDataBorrow[],
+  fromDb: readonly IngredientDataBorrow[],
+): IngredientDataBorrow[] {
+  const byId = new Map<string, IngredientDataBorrow>();
+  for (const borrow of seed) byId.set(borrow.ingredientId, borrow);
+  for (const borrow of fromDb) byId.set(borrow.ingredientId, borrow);
+  return [...byId.values()];
+}
+
+/**
+ * Seed-/fallback-utvidelsen fra det kuraterte kode-registeret. Brukes som standard der ingen
+ * per-forespørsel-utvidelse (DB∪seed) er tilgjengelig (statiske stier, tester), og som fallback når
+ * Supabase ikke er konfigurert.
+ */
+export const SEED_BORROW_EXPANSION: BorrowExpansion = expandBorrowsFor(INGREDIENT_DATA_BORROWS);
+
+/** Lånte næringsbevis per låntaker-id (seed). @deprecated bruk en {@link BorrowExpansion}. */
+export const borrowedHealthEvidenceByIngredientId =
+  SEED_BORROW_EXPANSION.borrowedHealthEvidenceByIngredientId;
+
+/** Lånt tetthet per låntaker-id (seed). @deprecated bruk en {@link BorrowExpansion}. */
+export const borrowedDensityByIngredientId = SEED_BORROW_EXPANSION.borrowedDensityByIngredientId;
+
+/** Setter lånt tetthet (seed). @deprecated bruk en {@link BorrowExpansion}. */
+export function applyBorrowedDensity(ingredient: Ingredient): Ingredient {
+  return SEED_BORROW_EXPANSION.applyBorrowedDensity(ingredient);
+}
+
+/** «Lånt fra X»-info (seed). @deprecated bruk en {@link BorrowExpansion}. */
+export function borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null {
+  return SEED_BORROW_EXPANSION.borrowInfoFor(ingredientId);
 }

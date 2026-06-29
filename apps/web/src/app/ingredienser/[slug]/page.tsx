@@ -25,6 +25,7 @@ import { formatNok, priceEstimateLabel } from "@/lib/format-price";
 import { roundToSignificantDigits } from "@/lib/format-quantity";
 import { publishedIngredientBySlug } from "@/data/published-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
+import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { massFactProvenanceFor } from "@/data/ingredient-mass-provenance";
 import { getLiveIngredientDetail } from "@/data/live-ingredients";
@@ -306,8 +307,14 @@ export default async function IngredientDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  // Aktive datalån (DB∪seed, ADR 0131): brukes både til lånt næring/«lånt fra X»-banner og til å sette
+  // lånt tetthet på katalog-ingrediensen, så admin-innlagte lån slår ut her uten ny deploy.
+  const borrowExpansion = await loadActiveBorrowExpansion();
   // Katalog-ingrediensen (fra de publiserte oppskriftene) først, ellers en live-rad fra databasen.
-  const published = publishedIngredientBySlug(slug);
+  const published = (() => {
+    const found = publishedIngredientBySlug(slug);
+    return found ? borrowExpansion.applyBorrowedDensity(found) : undefined;
+  })();
   const live = await getLiveIngredientDetail(slug);
 
   const liveIngredient = live.status === "ok" ? live.detail.ingredient : null;
@@ -329,7 +336,7 @@ export default async function IngredientDetailPage({
 
   const aliases = aliasesFor(ingredient.id).map((alias) => alias.alias);
   // Næring + helseskår: fra Matvaretabellen-korpuset for katalog-ingredienser, ellers fra databasen.
-  const corpus = published ? publishedIngredientNutrition(published) : null;
+  const corpus = published ? publishedIngredientNutrition(published, borrowExpansion) : null;
   const evidence = corpus ? corpus.evidence : live.status === "ok" ? live.detail.evidence : [];
   // Kildemerker for næringsradene: korpus-stien utleder dem (Matvaretabellen og/eller admin-innlagt,
   // så manuelt fylte rader ikke feilattribueres); live-stien er Matvaretabellen-basert.
@@ -423,7 +430,11 @@ export default async function IngredientDetailPage({
             Også kjent som: {aliases.join(", ")}
           </p>
         ) : null}
-        {ingredient.description ? (
+        {/* Den statiske beskrivelsen til en låntaker-ingrediens (limesaft/kajennepepper) er bakt ved
+            generering og hardkoder seed-utlåneren. Når et aktivt lån finnes (seed ELLER en DB-overstyring),
+            er den dynamiske «lånt fra X»-forklaringen under fasiten – så vi skjuler den statiske teksten
+            for å unngå motstridende utlåner-info etter en admin-endring (ADR 0131, Codex P2). */}
+        {ingredient.description && !borrow ? (
           <p className="em-muted" style={{ fontSize: 15.5, lineHeight: 1.5, marginTop: 10 }}>
             {ingredient.description}
           </p>
