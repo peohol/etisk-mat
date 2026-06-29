@@ -981,15 +981,21 @@ const reviewableViewByCandidateId: Map<string, RecipeView> = new Map(
   ]),
 );
 
+const NO_RECIPE_IDS: ReadonlySet<string> = new Set();
+
 /**
- * Forhåndsberegnet indeks KUN over de INNBAKTE oppskriftene: ingrediens-id → sett av oppskrift-id-er.
- * Bygges én gang ved modul-last. Bevisst uten reviewable-kandidatene: en forkastet kandidat som deler
- * id med en innbakt oppskrift (mergeApprovedReviewableViews beholder den innbakte) ville ellers kunne
- * tilskrive den innbakte oppskriften ingredienser den ikke har (Codex P2).
+ * Bygger ingrediens→oppskrift-indeksen fra et SETT visninger (id-er + id→ingrediens-sett). Bygges fra de
+ * PASSEDE visningene – ikke et statisk modul-nivå-indeks – slik at admin-overlegg (ADR 0132) som endrer
+ * ingrediens-settet reflekteres (Codex P2): de passede visningene er allerede dedupet på id (innbakt
+ * vinner i `mergeApprovedReviewableViews`), så hver visnings egne linjer er autoritative. Datasettet er
+ * lite (titalls oppskrifter), så per-forespørsel-bygging er neglisjerbart.
  */
-const embeddedRecipeIdsByIngredientId: Map<string, Set<string>> = (() => {
+function buildIngredientRecipeIndex(views: readonly RecipeView[]): {
+  ids: ReadonlySet<string>;
+  index: ReadonlyMap<string, ReadonlySet<string>>;
+} {
   const index = new Map<string, Set<string>>();
-  for (const view of recipeViews) {
+  for (const view of views) {
     for (const line of view.ingredients) {
       let ids = index.get(line.ingredientId);
       if (ids === undefined) {
@@ -999,13 +1005,8 @@ const embeddedRecipeIdsByIngredientId: Map<string, Set<string>> = (() => {
       ids.add(view.id);
     }
   }
-  return index;
-})();
-
-/** Id-ene til de innbakte oppskriftene – skiller dem fra godkjente reviewable i en visningsliste. */
-const embeddedRecipeIds: ReadonlySet<string> = new Set(recipeViews.map((view) => view.id));
-
-const NO_RECIPE_IDS: ReadonlySet<string> = new Set();
+  return { ids: new Set(views.map((view) => view.id)), index };
+}
 
 /**
  * Ren kjerne: oppskriftene blant `views` som bruker `ingredientId`. Innbakte oppskrifter slås opp
@@ -1027,17 +1028,17 @@ export function selectRecipesUsingIngredient(
   );
 }
 
-/** Oppskriftene – blant de gitte synlige visningene – som bruker ingrediensen. */
+/**
+ * Oppskriftene – blant de gitte synlige visningene – som bruker ingrediensen. Indeksen bygges fra de
+ * passede visningene, så et admin-overlegg (ADR 0132) som la til/fjernet ingrediensen reflekteres i
+ * «Brukes i»-listen (Codex P2).
+ */
 export function recipesUsingIngredient(
   ingredientId: string,
   views: readonly RecipeView[],
 ): RecipeView[] {
-  return selectRecipesUsingIngredient(
-    ingredientId,
-    views,
-    embeddedRecipeIds,
-    embeddedRecipeIdsByIngredientId,
-  );
+  const { ids, index } = buildIngredientRecipeIndex(views);
+  return selectRecipesUsingIngredient(ingredientId, views, ids, index);
 }
 
 /**

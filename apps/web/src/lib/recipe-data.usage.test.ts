@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { selectRecipesUsingIngredient } from "./recipe-data";
+import { recipesUsingIngredient, selectRecipesUsingIngredient } from "./recipe-data";
 import type { RecipeView } from "./recipe-data";
 
 /** Minimal RecipeView for testen – kun id + ingredienslinjer er relevant her. */
@@ -31,5 +31,19 @@ describe("selectRecipesUsingIngredient", () => {
     const views = [view("r1", ["melk"]), view("cand-2", ["mel"])];
     const result = selectRecipesUsingIngredient("mel", views, embeddedIds, embeddedIndex);
     expect(result.map((v) => v.id)).toEqual(["cand-2"]);
+  });
+});
+
+describe("recipesUsingIngredient – indeks bygd fra passede visninger (override-bevisst, ADR 0132)", () => {
+  it("lister en oppskrift for en ingrediens et overlegg LA TIL (ikke i et statisk indeks)", () => {
+    // Et overlegg la til «egg» i r1; visningen som sendes inn bærer den oppdaterte lista.
+    const views = [view("r1", ["melk", "egg"])];
+    expect(recipesUsingIngredient("egg", views).map((v) => v.id)).toEqual(["r1"]);
+  });
+
+  it("lister IKKE en oppskrift for en ingrediens et overlegg FJERNET", () => {
+    // Overlegget fjernet «melk» fra r1; den oppdaterte visningen har den ikke lenger.
+    const views = [view("r1", ["egg"])];
+    expect(recipesUsingIngredient("melk", views)).toEqual([]);
   });
 });
