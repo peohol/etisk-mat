@@ -14,8 +14,8 @@ import type { SourceLike } from "@etisk-mat/ui";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
 import {
-  borrowedHealthEvidenceByIngredientId,
-  borrowInfoFor,
+  SEED_BORROW_EXPANSION,
+  type BorrowExpansion,
   type IngredientDataBorrowInfo,
 } from "@/data/ingredient-data-borrow";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
@@ -194,7 +194,12 @@ export interface PublishedIngredientNutrition {
  * Kildebelagt næring + beregnet helseskår for en katalog-ingrediens. Tom næringsliste og `null`
  * skår når ingrediensen ikke har Matvaretabellen-bevis (f.eks. et pipeline-utkast uten korpus-rad).
  */
-export function publishedIngredientNutrition(ingredient: Ingredient): PublishedIngredientNutrition {
+export function publishedIngredientNutrition(
+  ingredient: Ingredient,
+  // Den aktive datalån-utvidelsen (DB∪seed). Default = seed/fallback, så statiske stier og tester
+  // er upåvirket; ingredienssiden sender inn DB∪seed per forespørsel så admin-innlagte lån slår ut.
+  borrowExpansion: BorrowExpansion = SEED_BORROW_EXPANSION,
+): PublishedIngredientNutrition {
   // Union korpus-bevis med admin-innlagte næringsbevis (enter_data), så et manuelt fylt hull teller
   // i BÅDE næringstabellen og helseskåren – konsistent med oppskriftsskåringen. Korpus FØRST, så
   // dedup-en under lar Matvaretabellen vinne over admin ved overlapp på samme næringsstoff.
@@ -203,7 +208,7 @@ export function publishedIngredientNutrition(ingredient: Ingredient): PublishedI
     ...(adminHealthEvidenceByIngredientId.get(ingredient.id) ?? []),
     // Deklarativt datalån (ADR 0130): lånt næring for ingredienser uten egen (korpus FØRST, så lån
     // bare fyller hull). Bevisene bærer utlånerens kilde med lavere confidence + «lånt»-merking.
-    ...(borrowedHealthEvidenceByIngredientId.get(ingredient.id) ?? []),
+    ...(borrowExpansion.borrowedHealthEvidenceByIngredientId.get(ingredient.id) ?? []),
   ]);
   const filtered = all.filter(
     (item) =>
@@ -238,7 +243,7 @@ export function publishedIngredientNutrition(ingredient: Ingredient): PublishedI
   const impact = ingredientImpactScores(ingredient);
 
   // Datalån (ADR 0130): «lånt fra X»-info når næring og/eller tetthet faktisk ble lånt for ingrediensen.
-  const borrow: IngredientDataBorrowInfo | null = borrowInfoFor(ingredient.id);
+  const borrow: IngredientDataBorrowInfo | null = borrowExpansion.borrowInfoFor(ingredient.id);
 
   return {
     evidence,

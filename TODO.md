@@ -355,16 +355,24 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         DB-tabell + admin-UI, så repo-eier kan legge inn/endre/fjerne datalån uten kode. Speiler
         substitusjons-arkitekturen (ADR 0124): DB + atomisk RPC + repository + admin-UI, «DB vinner,
         seed som fallback». Kode-registeret beholdes som seed. Slices:
-    - [~] **Slice 1 – DB-migrasjon:** `ingredient_data_borrows` (text-nøkkel `ingredient_id`, nullable
+    - [x] **Slice 1 – DB-migrasjon:** `ingredient_data_borrows` (text-nøkkel `ingredient_id`, nullable
           `nutrition_from_id`/`density_from_id`, `rationale`, created/updated; CHECK minst én utlåner +
           ingen selv-lån; RLS uten policyer) + atomisk `upsert_ingredient_data_borrow`/
-          `delete_ingredient_data_borrow` (service_role) + `verify.sql`-sjekker. Kjøres mot DEV.
-    - [ ] **Slice 2 – repository:** `SupabaseIngredientDataBorrowRepository` (Zod-validering,
-          korpus-håndheving av utlåner, ingen selv-lån) + row/store-mapping + tester.
-    - [ ] **Slice 3 – admin-UI:** `/admin/data-borrow` + AdminNav-lenke; korpus-søk på vanlig navn for
-          låntaker + utlåner, velg næring/tetthet, fritekst-begrunnelse; server-actions.
-    - [ ] **Slice 4 – wiring:** web (`ingredient-data-borrow.ts`) + worker (`runScoreStep`) leser DB-lån
-          og foretrekker dem over kode-seedet; `expandIngredientDataBorrows` som felles kjerne. Tester.
+          `delete_ingredient_data_borrow` (service_role) + `verify.sql`-sjekker. Kjørt mot DEV (#369).
+    - [x] **Slice 2 – repository:** `SupabaseIngredientDataBorrowRepository` (Zod-validering,
+          korpus-håndheving av utlåner, ingen selv-lån) + row/store-mapping + tester (#370).
+    - [x] **Slice 3 – admin-UI:** `/admin/data-borrow` + AdminNav-lenke; korpus-søk på vanlig navn for
+          låntaker + utlåner, velg næring/tetthet, fritekst-begrunnelse; server-actions. Validerer at
+          utlåneren faktisk HAR dataene som lånes (Codex P2). (#371)
+    - [~] **Slice 4 – wiring (DB vinner, seed fallback):** felles ren kjerne `expandBorrowsFor` +
+          `unionBorrows` (DB∪seed) + async `loadActiveBorrowExpansion` (server-only).
+      - [~] **4a – ingredienssiden:** `/ingredienser/[slug]` leser DB∪seed per forespørsel → lånt næring,
+            «lånt fra X»-banner og lånt tetthet slår ut uten ny deploy. Tester.
+      - [ ] **4b – oppskriftsskåring:** `publishedRecipeViews()`/`pipelineRecipeView` bruker DB∪seed
+            (krever per-forespørsel-rekalkulering i stedet for statisk `recipeViews`-const).
+      - [ ] **4c – ingrediens-katalog:** `publishedIngredients` tar med DB-utlånere (så «lånt fra X»-
+            lenken alltid har en side) + lånt tetthet i katalogen.
+      - [ ] **4d – worker:** `runScoreStep` union-er DB-lån over seed via en borrow-store.
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 

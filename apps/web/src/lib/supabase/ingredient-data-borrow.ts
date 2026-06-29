@@ -1,5 +1,12 @@
 import type { IngredientDataBorrow } from "@etisk-mat/domain";
 import { SupabaseIngredientDataBorrowRepository } from "@etisk-mat/repository";
+import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
+import {
+  expandBorrowsFor,
+  unionBorrows,
+  SEED_BORROW_EXPANSION,
+  type BorrowExpansion,
+} from "@/data/ingredient-data-borrow";
 import { createSupabaseAdminClient } from "./admin";
 
 /**
@@ -24,4 +31,16 @@ export async function loadIngredientDataBorrows(): Promise<IngredientDataBorrow[
   } catch {
     return [];
   }
+}
+
+/**
+ * Den AKTIVE utvidelsen av datalån for én forespørsel (ADR 0131): DB-lånene union-et med kode-seedet
+ * (DB vinner per låntaker), utvidet mot korpuset. Faller tilbake til ren seed-utvidelse når Supabase
+ * mangler eller er tomt. Brukes av ingredienssiden (og senere oppskriftsskåring/worker) så
+ * admin-innlagte lån faktisk slår ut i visningen – uten ny deploy.
+ */
+export async function loadActiveBorrowExpansion(): Promise<BorrowExpansion> {
+  const fromDb = await loadIngredientDataBorrows();
+  if (fromDb.length === 0) return SEED_BORROW_EXPANSION;
+  return expandBorrowsFor(unionBorrows(INGREDIENT_DATA_BORROWS, fromDb));
 }
