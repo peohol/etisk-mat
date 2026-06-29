@@ -118,6 +118,11 @@ dev-databasen og kjør migrasjonene på nytt.
 ## Kjente caveats
 
 - Skår + strukturerte steg seedes ikke (se «Hva seeden IKKE skriver»).
+- **Recipe-persistenslaget lagrer i dag bare et delsett av feltene.** Seeden sender den fulle
+  oppskriften, men `recipes`-tabellen/`recipeRow.ts`/RPC-ene dropper `totalTimeMinutes`, `equipment`,
+  `preparationSteps`, `cookingSteps`, `structuredSteps` (oppskriftsnivå) og `countedUnit`/`form`
+  (linjenivå). Disse må legges til FØR steg 2 (live DB-lesing), ellers speiler ikke databasen det
+  innebakte bundlet. Sporet i `TODO.md` (ADR 0132).
 - Web-appen viser fortsatt oppskrifter fra det innebakte bundlet inntil steg 2 (live-lesing fra DB)
   er på plass – seeden alene endrer ikke hva brukeren ser.
 - Service-role-nøkkelen er sensitiv: kun server-side, aldri i repo/klient, logges aldri.

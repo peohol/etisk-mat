@@ -43,10 +43,19 @@ describe.skipIf(!DATABASE_URL)(
 
     beforeAll(async () => {
       pool = createPgPool(DATABASE_URL as string);
+      // CI kjører alle pg-testfilene mot SAMME Postgres (`--no-file-parallelism`), og en tidligere
+      // fil etterlater bevis-rader med value_unit-er (mikronæring/tilsatt sukker) som først legges
+      // til i migrasjoner ETTER 20260607210000. `applyMigrations` re-kjører alle migrasjonene, og
+      // 210000 re-legger en smalere value_unit-CHECK som da brytes av de etterlatte radene. Tøm
+      // derfor dataene FØR migrasjonene re-kjøres (catch: tabellene finnes kanskje ikke på fersk DB).
+      await truncateAll(pool).catch(() => undefined);
       await applyMigrations(pool);
     }, 60_000);
 
     afterAll(async () => {
+      // Etterlat en ren DB, så en ev. senere pg-testfils migrasjons-re-kjøring ikke brytes (samme
+      // grunn som truncate-før-migrering over).
+      await truncateAll(pool).catch(() => undefined);
       await pool.end();
     });
 

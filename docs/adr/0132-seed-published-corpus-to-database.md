@@ -78,3 +78,19 @@ fasit og ikke kan drifte fra hverandre. Innlesingen er injiserbar, så logikken 
   (egen ADR/PR) bytter web-lesestiene til å hente oppskrifter/ingredienser live fra databasen og
   pensjonerer `published-recipes.generated.json`.
 - Seeden er idempotent og guardet likt de andre dev-seedene; aldri produksjon, secrets kun fra miljø.
+
+### Kjent gap – recipe-persistenslaget må utvides før steg 2 (Codex P2)
+
+Seeden skriver den FULLE `Recipe`-en, men `recipes`-tabellen + `recipeRow.ts`-mapperen + RPC-ene lagrer
+i dag bare et delsett: `title/slug/description/servings/steps`(flat)`/tags/status/source` og linje-
+feltene `display*`/`canonical*`/`note`/`section`/`optional`/`subRecipeId`. Følgende felter som
+web-visningen (`recipe-data.ts`, kort + matlagingsmodus) bruker, persisteres **ikke** ennå og må
+legges til FØR steg 2, ellers vil DB-lesingen ikke speile `published-recipes.generated.json`:
+
+- Oppskriftsnivå: `totalTimeMinutes`, `equipment`, `preparationSteps`, `cookingSteps`,
+  `structuredSteps`.
+- Linjenivå: `countedUnit`, `form`.
+
+Dette er bevisst utenfor steg 1 (det er en migrasjon + RPC-endring + mapper-/test-arbeid på den delte
+recipe-skrive-stien, og hører naturlig til «gjør DB til en tro visningskilde» = steg 2). Sporet i
+`TODO.md` som første deloppgave i steg 2.
