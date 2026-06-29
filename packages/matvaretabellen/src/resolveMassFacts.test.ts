@@ -32,6 +32,15 @@ describe("resolveIngredientMassFacts", () => {
     expect(resolveIngredientMassFacts("ing-x", "Fantasivare uten kilde", TS)).toBeUndefined();
   });
 
+  it("utleder FAO sitrusjuice-tetthet for limesaft (ADR 0127): 1,038 g/ml", () => {
+    // Lime-/sitrussaft finnes ikke i Matvaretabellen som juice; FAO «Orange juice» (sitrusjuice) er
+    // nærmeste godkjente proxy. Brukt til å veie en ml-målt limesaft-linje (f.eks. i Pico de gallo).
+    const result = resolveIngredientMassFacts("ing-limesaft", "Limesaft", TS);
+    expect(result?.source).toBe("fao");
+    expect(result?.densityGramPerMl).toBe(1.038);
+    expect(result?.evidence[0]?.source.sourceRecordId).toBe("src-fao-infoods-density");
+  });
+
   it("utleder skje-tetthet (ADR 0126) for et krydder uten dl/FAO: pepper «1 ts = 3 g» → 0,6", () => {
     const result = resolveIngredientMassFacts("ing-pepper", "Pepper", TS);
     expect(result?.source).toBe("matvaretabellen");

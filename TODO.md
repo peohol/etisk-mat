@@ -315,9 +315,15 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           som deterministisk fallback når matvaren mangler dl-porsjon OG ikke har FAO-alias. Prioritet:
           dl > FAO > skje (begge konsumenter: korpus `mapRow` + utkast/visning `fromMatvaretabellen`).
           Pepper får 0,6 g/ml, muskatnøtt 0,8 g/ml; ts-linjer round-tripper eksakt. Tester.
-    - [ ] **Gjenstår (krever kildebeslutning):** vann/limesaft (ikke-Matvaretabellen-ingredienser), miso
-          (ingen Matvaretabellen-porsjon), jalapeño målt i ml, og kajennepepper (ikke i korpuset). Disse
-          blokkerer fortsatt kcal-skalering for Lasagne og Pico de gallo. Per-ingrediens, kildebelagt.
+    - [x] **Slice 2 – FAO-tetthet for ml-målte råvarer (ADR 0127):** jalapeño → FAO «Chili, red» (0,5 g/ml)
+          og limesaft → FAO sitrusjuice (1,038 g/ml), lagt til den kuraterte `NORWEGIAN_TO_FAO`-aliasen
+          (Matvaretabellen mangler volumdata for begge – verifisert mot live-API-et). **Pico de gallo får
+          nå kcal-skalering.** Repo-eier-beslutning på kilde (FAO, allerede godkjent). Tester.
+    - [ ] **Slice 3 – Lasagne:** hent inn «Vann, drikkevann» (Matvaretabellen 13.033: 0 kcal + 1,0 g/ml)
+          i korpuset (gir både tetthet og 0-kcal-næring, så energidekningen holder), og skriv om miso-
+          linjen til et veid grammål (repo-eier-valg; miso-paste mangler tetthet i godkjente kilder).
+    - [ ] **Kajennepepper:** hent inn «Chilipulver» (Matvaretabellen 06.152) som data for kajennepepper
+          (repo-eier-valg). Ikke en blokkering (Krydret tomatsuppe skalerer alt), kun riktigere gram.
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 

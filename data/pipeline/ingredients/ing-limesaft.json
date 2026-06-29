@@ -3,6 +3,7 @@
   "canonicalName": "Limesaft",
   "slug": "limesaft",
   "category": "frukt",
+  "densityGramPerMl": 1.038,
   "evidenceIds": [],
   "status": "draft",
   "isExampleData": false,
