@@ -22,6 +22,7 @@ const ITEMS: NavItem[] = [
   { href: "/admin/ingredient-registry", label: "Ingrediensregister" },
   { href: "/admin/recipes", label: "Oppskrifter" },
   { href: "/admin/substitutions", label: "Substitusjoner" },
+  { href: "/admin/data-borrow", label: "Datalån" },
   { href: "/admin/sources", label: "Kilder" },
 ];
 
