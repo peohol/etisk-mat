@@ -1,4 +1,4 @@
-// Seed-/forberedelsesfunksjon for det PUBLISERTE korpuset (oppskrifter + ingredienser) – ADR 0132.
+// Seed-/forberedelsesfunksjon for det PUBLISERTE korpuset (oppskrifter + ingredienser) – ADR 0133.
 //
 // I dag bor de publiserte oppskriftene som filer i pipeline-køen (`data/pipeline/`) og bakes inn i
 // web-bundlet (`published-recipes.generated.json`); Supabase har skjemaet, men radene mangler. Denne

@@ -1,5 +1,5 @@
 /**
- * Kontrollert dev-seed av det PUBLISERTE korpuset mot et Supabase **dev/test**-prosjekt (ADR 0132).
+ * Kontrollert dev-seed av det PUBLISERTE korpuset mot et Supabase **dev/test**-prosjekt (ADR 0133).
  *
  * Skriver HELE det publiserte korpuset (alle publiserte oppskrifter fra pipeline-køen + pipeline-
  * ingrediens-utkast + kilde-records/snapshots), med Matvaretabellen-korpuset som FK-grunnlag
