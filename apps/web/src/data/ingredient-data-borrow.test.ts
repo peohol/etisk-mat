@@ -85,3 +85,29 @@ describe("expandBorrowsFor + publishedIngredientNutrition (DB-lån slår ut i vi
     expect(nutrition.borrow).toBeNull();
   });
 });
+
+describe("BorrowExpansion.signature (rute-trygg memoiseringsnøkkel)", () => {
+  const a: IngredientDataBorrow = {
+    ingredientId: "ing-limesaft",
+    nutritionFromId: GULROT,
+    rationale: "a",
+  };
+  const b: IngredientDataBorrow = {
+    ingredientId: "ing-ny",
+    densityFromId: GULROT,
+    rationale: "b",
+  };
+
+  it("er uavhengig av rekkefølge og av rationale", () => {
+    expect(expandBorrowsFor([a, b]).signature).toBe(expandBorrowsFor([b, a]).signature);
+    expect(expandBorrowsFor([{ ...a, rationale: "ulik tekst" }]).signature).toBe(
+      expandBorrowsFor([a]).signature,
+    );
+  });
+
+  it("skiller seg når utlåneren endres (så cachen ikke gjenbrukes feil)", () => {
+    expect(expandBorrowsFor([a]).signature).not.toBe(
+      expandBorrowsFor([{ ...a, nutritionFromId: "ing-mvt-sitronsaft" }]).signature,
+    );
+  });
+});

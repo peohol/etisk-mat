@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { IngredientDataBorrow } from "@etisk-mat/domain";
 import { SupabaseIngredientDataBorrowRepository } from "@etisk-mat/repository";
 import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
@@ -38,9 +39,13 @@ export async function loadIngredientDataBorrows(): Promise<IngredientDataBorrow[
  * (DB vinner per låntaker), utvidet mot korpuset. Faller tilbake til ren seed-utvidelse når Supabase
  * mangler eller er tomt. Brukes av ingredienssiden (og senere oppskriftsskåring/worker) så
  * admin-innlagte lån faktisk slår ut i visningen – uten ny deploy.
+ *
+ * Request-memoisert (`react`-cache): samme utvidelses-OBJEKT returneres innen én forespørsel, så
+ * nedstrøms referanse-memoisering (oppskriftsskåring) gjør rekalkuleringen kun én gang per forespørsel.
+ * Når Supabase mangler/er tomt returneres den DELTE seed-utvidelsen (referanse-likhet → rask sti).
  */
-export async function loadActiveBorrowExpansion(): Promise<BorrowExpansion> {
+export const loadActiveBorrowExpansion = cache(async (): Promise<BorrowExpansion> => {
   const fromDb = await loadIngredientDataBorrows();
   if (fromDb.length === 0) return SEED_BORROW_EXPANSION;
   return expandBorrowsFor(unionBorrows(INGREDIENT_DATA_BORROWS, fromDb));
-}
+});
