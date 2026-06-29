@@ -49,6 +49,21 @@ export const IngredientDataBorrow = z
   });
 export type IngredientDataBorrow = z.infer<typeof IngredientDataBorrow>;
 
+/**
+ * Union-er kode-seedede lån med lån fra en redigerbar kilde (DB), der KILDEN VINNER per låntaker (ADR
+ * 0131: «DB vinner, seed som fallback»). Et seed-lån for en låntaker DB også har, faller bort; seed-lån
+ * for låntakere DB ikke har, beholdes som fallback. Ren funksjon – delt av web og worker.
+ */
+export function unionIngredientDataBorrows(
+  seed: readonly IngredientDataBorrow[],
+  fromDb: readonly IngredientDataBorrow[],
+): IngredientDataBorrow[] {
+  const byId = new Map<string, IngredientDataBorrow>();
+  for (const borrow of seed) byId.set(borrow.ingredientId, borrow);
+  for (const borrow of fromDb) byId.set(borrow.ingredientId, borrow);
+  return [...byId.values()];
+}
+
 /** Utlånernes data, slått opp på ingrediens-id, som lånet bygges fra. */
 export interface DataBorrowContext {
   /** Utlånernes næringsbevis (utlåner-id → bevis). */

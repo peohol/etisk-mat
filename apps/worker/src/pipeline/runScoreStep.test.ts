@@ -269,6 +269,101 @@ describe("runScoreStep", () => {
     expect(result.data?.result.health?.explanation.evidenceIds.length ?? 0).toBeGreaterThan(0);
   });
 
+  it("DB-datalån (ADR 0131): et lån fra `dataBorrows`-storen gir lånt næring/tetthet i skåringen", async () => {
+    // Låntaker som IKKE finnes i kode-seedet – lånet kommer kun fra den injiserte `dataBorrows`-storen.
+    const lender = Ingredient.parse({
+      id: "ing-mvt-sitronsaft",
+      canonicalName: "Sitronsaft",
+      slug: "sitronsaft",
+      category: "frukt",
+      densityGramPerMl: 1.0,
+      evidenceIds: [],
+      status: "needs_review",
+      isExampleData: false,
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const borrower = Ingredient.parse({
+      id: "ing-db-borrower",
+      canonicalName: "DB-låntaker",
+      slug: "db-laantaker",
+      category: "frukt",
+      evidenceIds: [],
+      status: "draft",
+      isExampleData: false,
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const source = { id: "srcmeta-test", sourceType: "database" as const, title: "T", retrievedAt: TS };
+    const lenderHealth = ["g_fiber", "g_protein", "g_salt", "g_sugar", "g_saturated_fat"].map((u, i) =>
+      EvidenceItem.parse({
+        id: `ev-db-${i}`,
+        subjectType: "ingredient",
+        subjectId: "ing-mvt-sitronsaft",
+        claim: `${u}=1`,
+        dimension: "health",
+        value: 1,
+        valueUnit: u,
+        valueBasis: "per_100g",
+        source,
+        confidence: 0.85,
+        retrievedAt: TS,
+      }),
+    );
+    const byId = new Map([
+      [lender.id, lender],
+      [borrower.id, borrower],
+    ]);
+    const saved = { candidates: [] as RecipeCandidate[], rejected: [] as RejectedCandidate[] };
+    const base = stores(borrower, [], saved);
+    const dbBorrow = {
+      ingredientId: "ing-db-borrower",
+      nutritionFromId: "ing-mvt-sitronsaft",
+      densityFromId: "ing-mvt-sitronsaft",
+      rationale: "DB-lån (test)",
+    };
+    const withoutStore: PipelineStores = {
+      ...base,
+      ingredients: { ...base.ingredients, getById: (id) => Promise.resolve(byId.get(id)) },
+      evidence: {
+        ...base.evidence,
+        nutritionFor: (id) => Promise.resolve(id === "ing-mvt-sitronsaft" ? lenderHealth : []),
+      },
+    };
+    const withStore: PipelineStores = {
+      ...withoutStore,
+      dataBorrows: { list: () => Promise.resolve([dbBorrow]) },
+    };
+    const dbRecipe = Recipe.parse({
+      id: "recipe-test-bad",
+      title: "DB-lånerett",
+      slug: "db-laanerett",
+      servings: 1,
+      ingredients: [
+        {
+          ingredientId: "ing-db-borrower",
+          displayQuantity: 100,
+          displayUnit: "ml",
+          canonicalQuantity: 100,
+          canonicalUnit: "ml",
+        },
+      ],
+      steps: ["Hell i."],
+      source,
+      createdAt: TS,
+      updatedAt: TS,
+    });
+
+    // Uten storen: ingen lån (ikke i seed) ⇒ uløst ml-masse + ingen næring ⇒ tom helseskår.
+    const without = await runScoreStep(candidate(), dbRecipe, withoutStore);
+    expect(without.data?.result.health?.explanation.evidenceIds.length ?? 0).toBe(0);
+
+    // Med storen: DB-lånet gir lånt tetthet + næring ⇒ helseskåren bygger på lånte bevis.
+    const withIt = await runScoreStep(candidate(), dbRecipe, withStore);
+    expect(withIt.data?.result.health).not.toBeNull();
+    expect(withIt.data?.result.health?.explanation.evidenceIds.length ?? 0).toBeGreaterThan(0);
+  });
+
   it("flater ut en underoppskrift-linje (subRecipeId) via corpus.getRecipeById (ADR 0120)", async () => {
     const { ingredient, evidence } = badIngredient();
     const healthOnly = evidence.filter((e) => e.dimension === "health");
