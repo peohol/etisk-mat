@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory } from "@etisk-mat/domain";
 import { CaveatBox, Icon } from "@etisk-mat/ui";
-import { aliasesFor, ingredients } from "@/data/ingredients";
-import { INGREDIENT_CATEGORY_ORDER } from "@/data/published-ingredients";
+import { aliasesFor } from "@/data/ingredients";
+import { INGREDIENT_CATEGORY_ORDER, loadPublishedIngredients } from "@/data/published-ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
 import { IngredientsBrowser } from "@/components/IngredientsBrowser";
 import type { BrowsableIngredient, IngredientGroup } from "@/components/IngredientsBrowser";
@@ -56,7 +56,9 @@ function groupByCategory(list: Ingredient[]): IngredientGroup[] {
 }
 
 export default async function IngredientsPage() {
-  const groups = groupByCategory(ingredients);
+  // DB∪seed-katalog per forespørsel (ADR 0131): datalån-utlånere får alltid en oppføring/side, og
+  // lånt tetthet er satt. Rask sti til den statiske seed-katalogen når ingen DB-lån finnes.
+  const groups = groupByCategory(await loadPublishedIngredients());
 
   // Kildebelagte ingredienser fra databasen (hvis konfigurert) – søkbare sammen med resten.
   const live = await getLiveIngredients();

@@ -63,6 +63,11 @@ export interface BorrowExpansion {
    * dedup-er kun innen en RSC-render, ikke i route handlers, så objekt-identitet er upålitelig der.
    */
   signature: string;
+  /**
+   * Alle utlåner-id-ene lånene viser til. Brukes til å sikre at hver utlåner finnes i ingrediens-
+   * katalogen (så «lånt fra X»-lenken alltid har en gyldig side – sporbarhet, ADR 0130).
+   */
+  lenderIds: ReadonlySet<string>;
   /** Lånte næringsbevis per låntaker-id (union-es inn der næring konsumeres). */
   borrowedHealthEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
   /** Lånt tetthet per låntaker-id (brukes når låntakeren selv mangler tetthet). */
@@ -105,9 +110,15 @@ export function expandBorrowsFor(borrows: readonly IngredientDataBorrow[]): Borr
   const borrowByIngredientId = new Map(
     borrows.map((borrow) => [borrow.ingredientId, borrow] as const),
   );
+  const lenderIds = new Set<string>();
+  for (const borrow of borrows) {
+    if (borrow.nutritionFromId !== undefined) lenderIds.add(borrow.nutritionFromId);
+    if (borrow.densityFromId !== undefined) lenderIds.add(borrow.densityFromId);
+  }
 
   return {
     signature: borrowSignature(borrows),
+    lenderIds,
     borrowedHealthEvidenceByIngredientId: borrowedEvidenceByIngredientId,
     borrowedDensityByIngredientId,
     applyBorrowedDensity(ingredient: Ingredient): Ingredient {

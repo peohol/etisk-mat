@@ -23,7 +23,7 @@ import { aliasesFor } from "@/data/ingredients";
 import { ingredientPriceView } from "@/data/ingredient-price";
 import { formatNok, priceEstimateLabel } from "@/lib/format-price";
 import { roundToSignificantDigits } from "@/lib/format-quantity";
-import { publishedIngredientBySlug } from "@/data/published-ingredients";
+import { loadPublishedIngredientBySlug } from "@/data/published-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
@@ -309,13 +309,12 @@ export default async function IngredientDetailPage({
   const { slug } = await params;
   // Aktive datalån (DB∪seed, ADR 0131): brukes både til lånt næring/«lånt fra X»-banner og til å sette
   // lånt tetthet på katalog-ingrediensen, så admin-innlagte lån slår ut her uten ny deploy.
-  const borrowExpansion = await loadActiveBorrowExpansion();
-  // Katalog-ingrediensen (fra de publiserte oppskriftene) først, ellers en live-rad fra databasen.
-  const published = (() => {
-    const found = publishedIngredientBySlug(slug);
-    return found ? borrowExpansion.applyBorrowedDensity(found) : undefined;
-  })();
-  const live = await getLiveIngredientDetail(slug);
+  // Katalog-ingrediensen (DB∪seed: lånt tetthet satt + DB-utlånere har en side), ellers en live-rad.
+  const [borrowExpansion, published, live] = await Promise.all([
+    loadActiveBorrowExpansion(),
+    loadPublishedIngredientBySlug(slug),
+    getLiveIngredientDetail(slug),
+  ]);
 
   const liveIngredient = live.status === "ok" ? live.detail.ingredient : null;
   const ingredient = published ?? liveIngredient;

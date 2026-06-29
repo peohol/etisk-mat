@@ -371,8 +371,10 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
       - [~] **4b – oppskriftsskåring:** `pipelineRecipeView(recipe, expansion)` + `publishedRecipeViews()`
             bruker DB∪seed per forespørsel (rekalkulert kun når DB-lån finnes; rask seed-sti ellers,
             request-memoisert). Tester for at et lån endrer kcal-dekning/helseskår.
-      - [ ] **4c – ingrediens-katalog:** `publishedIngredients` tar med DB-utlånere (så «lånt fra X»-
-            lenken alltid har en side) + lånt tetthet i katalogen.
+      - [~] **4c – ingrediens-katalog:** per-forespørsel `loadPublishedIngredients()`/
+            `loadPublishedIngredientBySlug()` (DB∪seed): DB-utlånere får alltid en oppføring/side
+            (sporbarhet) + lånt tetthet i katalogen. Ingrediens-liste + -detaljside bruker den.
+            Statisk seed-katalog beholdt for synkrone konsumenter. Tester.
       - [ ] **4d – worker:** `runScoreStep` union-er DB-lån over seed via en borrow-store.
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
