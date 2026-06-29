@@ -117,6 +117,36 @@ describe("dedupeNutrientEvidence", () => {
     expect(dedupeNutrientEvidence([protein, fiber])).toHaveLength(2);
   });
 
+  it("kollapser sukker-aliasene (g_total_sugar/g_sugar) til ett næringsstoff, korpus-kanonisk vinner", () => {
+    const sugar = (id: string, unit: string, value: number) =>
+      ({
+        id,
+        subjectType: "ingredient",
+        subjectId: "ing-test",
+        dimension: "health",
+        value,
+        valueUnit: unit,
+        valueBasis: "per_100g",
+        confidence: 0.7,
+        source: {
+          id: "src",
+          sourceType: "other",
+          title: "X",
+          retrievedAt: "2026-06-28T00:00:00.000Z",
+          retrievalMethod: "manual",
+          reliabilityTier: "unknown",
+        },
+      }) as unknown as EvidenceItem;
+    // Korpus sender kanonisk g_total_sugar FØRST, så legacy g_sugar, så admin g_total_sugar sist.
+    const deduped = dedupeNutrientEvidence([
+      sugar("ev-corpus-total", "g_total_sugar", 4),
+      sugar("ev-corpus-legacy", "g_sugar", 4),
+      sugar("ev-admin", "g_total_sugar", 9),
+    ]);
+    expect(deduped).toHaveLength(1);
+    expect(deduped[0]?.id).toBe("ev-corpus-total");
+  });
+
   it("beholder alltid ikke-tall-bevis", () => {
     const descriptive = {
       id: "ev-desc",
