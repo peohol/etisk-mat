@@ -177,7 +177,7 @@ function flattenLines(
       // bevar den SKALERTE kanoniske mengden så foreldrerettens vekt-baserte dekningssjekk ser den
       // samme neglisjerbare massen i stedet for å falle tilbake til linjeantall (Codex P2, PR #358).
       // Volumet skaleres med samme massevekt-faktor som de løste linjene; linjen forblir uløst fordi
-      // ingrediensen fortsatt mangler tetthet/data. Uten kjent mengde (telt vare) beholdes ren sentinel.
+      // ingrediensen fortsatt mangler tetthet/data.
       if (subLine.canonicalQuantity !== undefined && subLine.canonicalUnit !== undefined) {
         const scaledQty = subLine.canonicalQuantity * scaleFactor;
         ingredients.push(
@@ -190,9 +190,12 @@ function flattenLines(
           }),
         );
       } else {
-        ingredients.push(
-          RecipeIngredient.parse({ ingredientId: res.ingredientId, unspecifiedQuantity: true }),
-        );
+        // Ubegrensbar uløst linje (ingen kanonisk mengde): bevar den ORIGINALE linjen som sentinel, så
+        // den re-resolver til SIN EGEN masse-årsak – `missing_canonical_mass` for en telt vare uten
+        // standardvekt (som FORTSATT skal blokkere kcal-skalering) vs. `unspecified_quantity` for en
+        // ekte «etter smak»-linje (neglisjerbar). En generisk `unspecifiedQuantity: true`-sentinel ville
+        // maskert en telt vare som neglisjerbar (Codex P2, PR #359). Bidrar fortsatt ingen masse.
+        ingredients.push(subLine);
       }
       origins.push(lineIndex);
       unresolvedLineCount += 1;

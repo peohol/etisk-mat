@@ -172,7 +172,33 @@ describe("buildEffectiveRecipe – bevart dekningshull (Codex P2 fra ADR 0120)",
     const mass = resolveRecipeMassLines(effectiveRecipe, ingredientsById);
     expect(mass.totalLines).toBe(2);
     expect(mass.resolvedLines).toBe(1);
-    expect(mass.unresolvedMassLines.map((u) => u.ingredientId)).toContain("ing-chili");
+    // En TELT vare uten standardvekt må beholde `missing_canonical_mass` (ikke maskeres som en
+    // neglisjerbar «etter smak»-linje), så kcal-skalering fortsatt blokkeres (Codex P2, PR #359).
+    const chili = mass.unresolvedMassLines.find((u) => u.ingredientId === "ing-chili");
+    expect(chili?.reason).toBe("missing_canonical_mass");
+  });
+
+  it("bevarer «etter smak»-årsaken (unspecified_quantity) for en mengdeløs underoppskrift-linje", () => {
+    // Underoppskrift: 100 g tomat (løses) + salt «etter smak» (bevisst mengdeløst).
+    const sub = recipe("recipe-salsa", [
+      gramLine("ing-tomat", 100),
+      { ingredientId: "ing-salt", unspecifiedQuantity: true },
+    ]);
+    const parent = recipe("recipe-rett", [
+      { ingredientId: "ing-pico", displayQuantity: 100, displayUnit: "stk", subRecipeId: "recipe-salsa" },
+    ]);
+    const withSalt = new Map([
+      ...ingredientsById,
+      ["ing-pico", ing("ing-pico", { gramPerPiece: 1 })],
+      ["ing-salt", ing("ing-salt")],
+    ]);
+    const { effectiveRecipe } = buildEffectiveRecipe(parent, {
+      recipesById: new Map([["recipe-salsa", sub]]),
+      ingredientsById: withSalt,
+    });
+    const mass = resolveRecipeMassLines(effectiveRecipe, withSalt);
+    const salt = mass.unresolvedMassLines.find((u) => u.ingredientId === "ing-salt");
+    expect(salt?.reason).toBe("unspecified_quantity");
   });
 
   it("bevarer en SKALERT øvre masse-grense for en begrensbar (ml uten tetthet) underoppskrift-linje (Codex P2)", () => {
