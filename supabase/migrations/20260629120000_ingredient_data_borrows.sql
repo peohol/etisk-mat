@@ -20,8 +20,11 @@ create table if not exists ingredient_data_borrows (
   nutrition_from_id text,
   density_from_id   text,
   rationale         text not null,
-  created_at        timestamptz not null,
-  updated_at        timestamptz not null,
+  -- Row-metadata eies av DB-en, ikke av payloaden: domeneobjektet `IngredientDataBorrow` har bevisst
+  -- INGEN timestamp-felter (det er et rent verdiobjekt, ikke en lagret entitet som `IngredientSubstitution`),
+  -- så RPC-en setter disse med `now()`. `default now()` er defense-in-depth for ev. direkte innsetting.
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now(),
   -- Minst én utlåner (speiler domenets superRefine).
   constraint ingredient_data_borrows_at_least_one_lender
     check (nutrition_from_id is not null or density_from_id is not null),
@@ -31,9 +34,15 @@ create table if not exists ingredient_data_borrows (
 );
 alter table ingredient_data_borrows enable row level security;
 
+-- Idempotent: sørg for at en allerede-opprettet tabell (DEV fra første kjøring) også får defaultene,
+-- siden `create table if not exists` over ikke endrer en eksisterende tabell.
+alter table ingredient_data_borrows alter column created_at set default now();
+alter table ingredient_data_borrows alter column updated_at set default now();
+
 -- Atomisk upsert av ÉT lån (samtidighetstrygt – én rad, ingen les-endre-skriv). `borrow` er en validert
 -- IngredientDataBorrow (domeneform, camelCase); repository-laget validerer mot Zod + korpus FØR kallet.
--- SECURITY INVOKER; EXECUTE kun til service_role.
+-- Domeneobjektet har INGEN timestamps, så DB-en setter `created_at`/`updated_at` med `now()` (stabil per
+-- transaksjon). SECURITY INVOKER; EXECUTE kun til service_role.
 create or replace function upsert_ingredient_data_borrow(borrow jsonb)
 returns void
 language plpgsql
@@ -48,14 +57,14 @@ begin
     case when borrow ? 'nutritionFromId' then borrow->>'nutritionFromId' else null end,
     case when borrow ? 'densityFromId' then borrow->>'densityFromId' else null end,
     borrow->>'rationale',
-    (borrow->>'createdAt')::timestamptz,
-    (borrow->>'updatedAt')::timestamptz
+    now(),
+    now()
   )
   on conflict (ingredient_id) do update set
     nutrition_from_id = excluded.nutrition_from_id,
     density_from_id   = excluded.density_from_id,
     rationale         = excluded.rationale,
-    updated_at        = excluded.updated_at;
+    updated_at        = now();
 end;
 $$;
 
