@@ -11,7 +11,7 @@ import {
   estimateRecipeNutrientsPerServing,
 } from "@etisk-mat/scoring";
 import snapshotJson from "./fixtures/matvaretabellen-test-snapshot.json";
-import { resolvePortionMassFacts } from "./mapFood";
+import { resolvePortionMassFacts, resolveSpoonDensityFact } from "./mapFood";
 import {
   ACQUIRED_SELECTION,
   INGREDIENT_SELECTION,
@@ -150,6 +150,60 @@ describe("Mapping til Ingredient", () => {
     expect(byId.get("ing-mvt-pepper")?.gramPerPiece).toBeUndefined();
     expect(byId.get("ing-mvt-smor")?.gramPerPiece).toBeUndefined();
     expect(byId.get("ing-mvt-melk")?.gramPerPiece).toBeUndefined();
+  });
+
+  it("utleder tetthet fra teskje-porsjonen når dl mangler (ADR 0126): pepper, muskat", () => {
+    const byId = new Map(matvaretabellenImport.ingredients.map((i) => [i.id, i] as const));
+    // Pepper: kun «1 teskje = 3 g» (ingen dl) → tetthet 3/5 = 0,6 g/ml.
+    expect(byId.get("ing-mvt-pepper")?.densityGramPerMl).toBe(0.6);
+    // Muskat: «1 teskje = 4 g» → 4/5 = 0,8 g/ml.
+    expect(byId.get("ing-mvt-muskatnott")?.densityGramPerMl).toBe(0.8);
+    // dl-tetthet har forrang: salt har BÅDE dl (130 g) og teskje (7 g) → dl vinner (1,3, ikke 1,4).
+    expect(byId.get("ing-mvt-salt")?.densityGramPerMl).toBe(1.3);
+  });
+
+  it("FAO-aliaset har forrang foran skje-tetthet (ADR 0126): hvitløkspulver, bakepulver", () => {
+    const byId = new Map(matvaretabellenImport.ingredients.map((i) => [i.id, i] as const));
+    // Begge har teskje-porsjon OG FAO-alias; FAO skal vinne (ts-tetthet ville gitt hhv. 0,8 og 1,2).
+    expect(byId.get("ing-mvt-hvitlokspulver")?.densityGramPerMl).toBe(0.32);
+    expect(byId.get("ing-mvt-bakepulver")?.densityGramPerMl).toBe(0.9);
+  });
+});
+
+describe("resolveSpoonDensityFact (ADR 0126): tetthet fra teskje/spiseskje", () => {
+  it("utleder tetthet fra teskje (1 ts = 5 ml): 3 g → 0,6 g/ml", () => {
+    const fact = resolveSpoonDensityFact([
+      { portionName: "teskje", portionUnit: "stk", quantity: 3, unit: "g" },
+    ]);
+    expect(fact?.field).toBe("densityGramPerMl");
+    expect(fact?.value).toBe(0.6);
+    expect(fact?.attributeUnit).toBe("g/ml");
+    expect(fact?.sourceMeasure).toBe("1 teskje = 3 g (5 ml)");
+  });
+
+  it("foretrekker teskje framfor spiseskje når begge finnes", () => {
+    const fact = resolveSpoonDensityFact([
+      { portionName: "spiseskje", portionUnit: "stk", quantity: 13, unit: "g" },
+      { portionName: "teskje", portionUnit: "stk", quantity: 5, unit: "g" },
+    ]);
+    expect(fact?.value).toBe(1); // teskje 5/5 = 1,0 (ikke spiseskje 13/15 ≈ 0,867)
+  });
+
+  it("bruker spiseskje (1 ss = 15 ml) når teskje mangler", () => {
+    const fact = resolveSpoonDensityFact([
+      { portionName: "spiseskje", portionUnit: "stk", quantity: 9, unit: "g" },
+    ]);
+    expect(fact?.value).toBe(0.6); // 9/15 = 0,6
+    expect(fact?.sourceMeasure).toBe("1 spiseskje = 9 g (15 ml)");
+  });
+
+  it("returnerer undefined uten skje-porsjon (ingen påstand uten kilde)", () => {
+    expect(
+      resolveSpoonDensityFact([
+        { portionName: "stk", portionUnit: "stk", quantity: 80, unit: "g" },
+      ]),
+    ).toBeUndefined();
+    expect(resolveSpoonDensityFact([])).toBeUndefined();
   });
 });
 

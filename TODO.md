@@ -308,9 +308,16 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         `unspecified_quantity` (skilt fra `missing_canonical_mass` = telt vare uten standardvekt, som
         fortsatt blokkerer). «Amerikanske pannekaker», «Bruschetta», «Guacamole», «Salsa», «Tabbouleh»
         får nå kcal-skalering; «Lasagne»/«Pico de gallo» forblir blokkert (ekte ukjente mengder). Tester.
-  - [ ] **Oppfølging – kildebelagte tettheter (g/ml) for krydder:** legg inn tetthet for pepper,
+  - [~] **Oppfølging – kildebelagte tettheter (g/ml) for krydder:** legg inn tetthet for pepper,
         kajennepepper m.fl. så ts→g regnes EKSAKT (mer nøyaktig kcal + riktige gram i ingredienslista).
-        Kajennepepper finnes ikke i korpuset ennå. Per-ingrediens, krever kildebelagt data.
+    - [x] **Slice 1 – skje-utledet tetthet (ADR 0126):** `resolveSpoonDensityFact` utleder tetthet fra
+          Matvaretabellens teskje-/spiseskje-porsjon (gram ÷ kanonisk skjevolum, 1 ts = 5 ml / 1 ss = 15 ml)
+          som deterministisk fallback når matvaren mangler dl-porsjon OG ikke har FAO-alias. Prioritet:
+          dl > FAO > skje (begge konsumenter: korpus `mapRow` + utkast/visning `fromMatvaretabellen`).
+          Pepper får 0,6 g/ml, muskatnøtt 0,8 g/ml; ts-linjer round-tripper eksakt. Tester.
+    - [ ] **Gjenstår (krever kildebeslutning):** vann/limesaft (ikke-Matvaretabellen-ingredienser), miso
+          (ingen Matvaretabellen-porsjon), jalapeño målt i ml, og kajennepepper (ikke i korpuset). Disse
+          blokkerer fortsatt kcal-skalering for Lasagne og Pico de gallo. Per-ingrediens, kildebelagt.
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 

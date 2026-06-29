@@ -4,6 +4,8 @@ import {
   EvidenceItem,
   Ingredient,
   IngredientCategory,
+  ML_PER_SS,
+  ML_PER_TS,
 } from "@etisk-mat/domain";
 import { resolveSourcedDensity } from "@etisk-mat/density";
 import {
@@ -505,6 +507,58 @@ export function resolvePortionMassFacts(portions: SnapshotRow["portions"]): Deri
 }
 
 /**
+ * Skje-volumene Matvaretabellen oppgir porsjonsvekt for, med plattformens kanoniske volum (samme
+ * konvensjon som `canonicalizeQuantity`: 1 ts = 5 ml, 1 ss = 15 ml). Teskje foretrekkes framfor
+ * spiseskje fordi krydder typisk måles i ts, og en ts-linje round-tripper da EKSAKT mot porsjonen.
+ */
+const SPOON_VOLUMES: ReadonlyArray<{ prefix: string; ml: number; label: string }> = [
+  { prefix: "teskje", ml: ML_PER_TS, label: "teskje" },
+  { prefix: "spiseskje", ml: ML_PER_SS, label: "spiseskje" },
+];
+
+/**
+ * Utleder en tetthet (g/ml) fra Matvaretabellens SKJE-porsjon (teskje/spiseskje) når matvaren mangler
+ * en dl-porsjon (ADR 0126). Krydder og pulver (pepper, muskat, …) har ofte bare et teskje-mål i
+ * tabellen; uten tetthet kan en ts/ss/ml-linje ikke regnes om til gram, så kcal-skalering blokkeres og
+ * ingredienslista mangler riktige gram.
+ *
+ * Tettheten = porsjonens gram ÷ skjeens kanoniske volum (1 ts = 5 ml, 1 ss = 15 ml). Gram-tallet er et
+ * versjonert snapshot-faktatall fra en godkjent kilde (Matvaretabellen); ml-tallet er plattformens egen
+ * kanoniske skje→ml-omregning som ALLEREDE brukes til å kanonisere hver ts/ss-linje. Derfor er en
+ * ts-linje round-trippet EKSAKT (5 ml × tetthet = teskje-gram), og hele utledningen er deterministisk
+ * (prinsipp 9) – ingen LLM, ingen ny kilde.
+ *
+ * Teskje foretrekkes framfor spiseskje. Krever entydig porsjon (nøyaktig én av den valgte skjen).
+ * Returnerer `undefined` når ingen skje-porsjon finnes – da settes ingen tetthet (ingen påstand uten
+ * kilde). Lavere prioritet enn dl-porsjonen (eksakt volum) og den kuraterte FAO-fallbacken; kalleren
+ * bruker den bare når de mangler.
+ */
+export function resolveSpoonDensityFact(
+  portions: SnapshotRow["portions"],
+): DerivedMassFact | undefined {
+  if (!portions || portions.length === 0) return undefined;
+  for (const { prefix, ml, label } of SPOON_VOLUMES) {
+    const matches = portions.filter(
+      (p) =>
+        p.portionUnit === "stk" &&
+        p.unit === "g" &&
+        p.quantity > 0 &&
+        p.portionName.trim().toLowerCase().startsWith(prefix),
+    );
+    if (matches.length === 1 && matches[0]) {
+      const grams = matches[0].quantity;
+      return {
+        field: "densityGramPerMl",
+        value: Number((grams / ml).toFixed(4)),
+        attributeUnit: "g/ml",
+        sourceMeasure: `1 ${label} = ${grams} g (${ml} ml)`,
+      };
+    }
+  }
+  return undefined;
+}
+
+/**
  * Velger ÉN representativ standardvekt for «1 stk» fra Matvaretabellens hele-stykk-porsjoner, som
  * ofte kommer i flere størrelser («stk (liten)», «stk (middels)», «stk (stor)») eller med et ekstra
  * lite «stk»-delmål:
@@ -639,6 +693,16 @@ function mapRow(row: SnapshotRow): RowImport {
   // Masse-beviset holdes UTENFOR ingrediensens nærings-`evidenceIds` (de forblir de ni næringstallene),
   // men inngår i importens samlede bevis/attributter (1:1, så `length`-invarianten holder).
   const massFacts = resolvePortionMassFacts(row.portions);
+  // Skje-utledet tetthet (ADR 0126): når Matvaretabellen mangler en dl-porsjon (ingen eksakt
+  // volum-tetthet) OG matvaren ikke dekkes av den kuraterte FAO-aliasen, utled tetthet fra teskje-/
+  // spiseskje-porsjonen. Rekkefølge: dl-porsjon > FAO > skje. Vi legger bare til skje-faktumet når
+  // FAO-aliasen IKKE finnes, så FAO-tettheten (under) fortsatt har forrang for de varene den dekker.
+  const hasDlDensity = massFacts.some((f) => f.field === "densityGramPerMl");
+  const hasFaoAlias = NORWEGIAN_TO_FAO[normalizeName(selection.canonicalName)] !== undefined;
+  if (!hasDlDensity && !hasFaoAlias) {
+    const spoon = resolveSpoonDensityFact(row.portions);
+    if (spoon) massFacts.push(spoon);
+  }
   const portionMeasures: {
     densityGramPerMl?: number;
     gramPerPiece?: number;
