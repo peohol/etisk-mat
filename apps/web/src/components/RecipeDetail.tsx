@@ -330,10 +330,14 @@ export function RecipeDetail({
     applyKcalNote: boolean,
   ): NutritionRow => {
     const formatted = fmtNutritionValue(row.unit, amount);
+    // Energien er et anslag når den ikke er 100 % kildebelagt (Fase 8): «~» foran kcal-tallet, i begge
+    // visningsmodusene. Tallet er allerede oppjustert for dekningsgapet (samme faktor som basen).
+    const withEstimate =
+      row.sourceUnit === "kcal" && baseKcalIsEstimate ? `~${formatted}` : formatted;
     const withKcalNote =
       applyKcalNote && showKcalRoundingNote && row.sourceUnit === "kcal"
-        ? `${formatted} *`
-        : formatted;
+        ? `${withEstimate} *`
+        : withEstimate;
     const value = row.partial ? `${withKcalNote} †` : withKcalNote;
     const pct = percentOfReferenceIntake(row.sourceUnit, amount, referenceCategory);
     return {
@@ -921,6 +925,13 @@ export function RecipeDetail({
                         : "mangler"
                     }
                   />
+                  {baseKcalIsEstimate ? (
+                    <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+                      ~ Energien er ikke fullt kildebelagt for denne oppskriften, så kcal-tallet er et
+                      anslag (justert opp for den manglende dekningen). Bruk det som en pekepinn, ikke
+                      et eksakt tall.
+                    </p>
+                  ) : null}
                   {nutritionMode === "perServing" && showKcalRoundingNote ? (
                     <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
                       * Ingrediensmengdene rundes av til pene tall, og det kan derfor oppstå små
