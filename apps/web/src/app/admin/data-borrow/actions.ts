@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { EvidenceItem } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getIngredientDataBorrowRepository } from "@/lib/supabase/ingredient-data-borrow";
@@ -12,6 +13,27 @@ import { loadPublishedPipelineData } from "@/data/published-recipes";
 const LENDER_CORPUS_IDS: ReadonlySet<string> = new Set(
   matvaretabellenImport.ingredients.map((ingredient) => ingredient.id),
 );
+
+// En utlåner må FAKTISK ha dataene som lånes – ellers ville `expandIngredientDataBorrows` (som bare
+// emitterer endelige tall) gi et lån som vises som vellykket, men er en no-op når det konsumeres
+// (Codex P2). Vi slår opp hvilke utlånere som har henholdsvis tetthet og næring (helse-bevis).
+const LENDER_DENSITY_BY_ID = new Map<string, number | undefined>(
+  matvaretabellenImport.ingredients.map((i) => [i.id, i.densityGramPerMl] as const),
+);
+const LENDERS_WITH_NUTRITION: ReadonlySet<string> = new Set(
+  (matvaretabellenImport.evidence as EvidenceItem[])
+    .filter(
+      (item) =>
+        item.subjectType === "ingredient" && item.dimension === "health" && Boolean(item.subjectId),
+    )
+    .map((item) => item.subjectId as string),
+);
+
+/** Har utlåneren en brukbar (endelig, positiv) tetthet? Speiler gaten i expandIngredientDataBorrows. */
+function lenderHasDensity(lenderId: string): boolean {
+  const density = LENDER_DENSITY_BY_ID.get(lenderId);
+  return density !== undefined && Number.isFinite(density) && density > 0;
+}
 
 // Låntakeren kan være en hvilken som helst ingrediens i korpuset ELLER et pipeline-utkast (f.eks.
 // `ing-limesaft`). Vi krever at id-en finnes her, så navnet alltid kan slås opp (ingen rå id lagret).
@@ -60,6 +82,18 @@ export async function saveDataBorrow(input: {
   }
   if (!input.borrowNutrition && !input.borrowDensity) {
     return { ok: false, error: "Velg om det skal lånes næring, tetthet eller begge." };
+  }
+  if (input.borrowNutrition && !LENDERS_WITH_NUTRITION.has(lenderId)) {
+    return {
+      ok: false,
+      error: "Ingrediensen du vil låne næring fra mangler næringsdata. Velg en annen utlåner.",
+    };
+  }
+  if (input.borrowDensity && !lenderHasDensity(lenderId)) {
+    return {
+      ok: false,
+      error: "Ingrediensen du vil låne vekt (tetthet) fra mangler vektdata. Velg en annen utlåner.",
+    };
   }
   if (rationale.length === 0) {
     return { ok: false, error: "Skriv en kort begrunnelse for at de to ingrediensene er like nok." };
