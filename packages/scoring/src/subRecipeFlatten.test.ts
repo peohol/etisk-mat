@@ -174,6 +174,34 @@ describe("buildEffectiveRecipe – bevart dekningshull (Codex P2 fra ADR 0120)",
     expect(mass.resolvedLines).toBe(1);
     expect(mass.unresolvedMassLines.map((u) => u.ingredientId)).toContain("ing-chili");
   });
+
+  it("bevarer en SKALERT øvre masse-grense for en begrensbar (ml uten tetthet) underoppskrift-linje (Codex P2)", () => {
+    // Underoppskrift: 100 g tomat (løses) + 5 ml chili uten tetthet (uløst, men BEGRENSBAR via volum).
+    const sub = recipe("recipe-salsa", [
+      gramLine("ing-tomat", 100),
+      {
+        ingredientId: "ing-chili",
+        displayQuantity: 1,
+        displayUnit: "ts",
+        canonicalQuantity: 5,
+        canonicalUnit: "ml",
+      },
+    ]);
+    // Foreldrelinjen får masse 200 g (200 stk × 1 g) ⇒ scaleFactor = 200/100 = 2.
+    const parent = recipe("recipe-rett", [
+      { ingredientId: "ing-pico", displayQuantity: 200, displayUnit: "stk", subRecipeId: "recipe-salsa" },
+    ]);
+    const { effectiveRecipe, expansions } = buildEffectiveRecipe(parent, {
+      recipesById: new Map([["recipe-salsa", sub]]),
+      ingredientsById: new Map([...ingredientsById, ["ing-pico", ing("ing-pico", { gramPerPiece: 1 })]]),
+    });
+    expect(expansions[0]).toMatchObject({ injectedLineCount: 1, unresolvedLineCount: 1, scaleFactor: 2 });
+    const mass = resolveRecipeMassLines(effectiveRecipe, ingredientsById);
+    const chili = mass.unresolvedMassLines.find((u) => u.ingredientId === "ing-chili");
+    expect(chili).toBeDefined();
+    // 5 ml × scaleFactor 2 = 10 ml; øvre grense = 10 × MAX_PLAUSIBLE_FOOD_DENSITY_G_PER_ML (2) = 20 g.
+    expect(chili?.upperBoundGrams).toBeCloseTo(20, 6);
+  });
 });
 
 describe("buildEffectiveRecipe – degradering (manglende data holder aldri retten tilbake)", () => {

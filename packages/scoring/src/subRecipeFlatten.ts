@@ -1,5 +1,5 @@
 import { RecipeIngredient, type Ingredient, type Recipe } from "@etisk-mat/domain";
-import { resolveIngredientMassGrams, resolveRecipeMassLines } from "./mass";
+import { resolveIngredientMassGrams, resolveRecipeIngredientMasses } from "./mass";
 
 /**
  * Underoppskrift-utflating (ADR 0120). Bygger en «effektiv» flat oppskrift der hver linje som refererer
@@ -133,8 +133,8 @@ function flattenLines(
     // Flat ut underoppskriften FØRST (rekursivt), så nøstede underoppskrifter blir vanlige linjer.
     const subFlat = flattenLines(sub, ctx, new Set([...visited, recipe.id]), depth + 1);
     const effectiveSub: Recipe = { ...sub, ingredients: subFlat.ingredients };
-    const subMass = resolveRecipeMassLines(effectiveSub, ctx.ingredientsById);
-    const subTotalGrams = subMass.totalResolvedMassGrams;
+    const subResults = resolveRecipeIngredientMasses(effectiveSub, ctx.ingredientsById);
+    const subTotalGrams = subResults.reduce((sum, r) => sum + (r.ok ? (r.grams ?? 0) : 0), 0);
     const parentLineGrams = resolveLineGrams(line, ctx.ingredientsById);
 
     if (parentLineGrams === undefined || parentLineGrams <= 0 || subTotalGrams <= 0) {
@@ -150,32 +150,53 @@ function flattenLines(
     }
 
     const scaleFactor = parentLineGrams / subTotalGrams;
+    let injectedLineCount = 0;
+    let unresolvedLineCount = 0;
 
-    // Injiser én masse-skalert gram-linje per LØST underoppskrift-linje.
-    for (const resolved of subMass.resolvedMassLines) {
-      const grams = resolved.grams * scaleFactor;
-      ingredients.push(
-        RecipeIngredient.parse({
-          ingredientId: resolved.ingredientId,
-          displayQuantity: grams,
-          displayUnit: "g",
-          canonicalQuantity: grams,
-          canonicalUnit: "g",
-        }),
-      );
+    effectiveSub.ingredients.forEach((subLine, subIndex) => {
+      const res = subResults[subIndex];
+      if (!res) return;
+      if (res.ok && res.grams !== undefined) {
+        // Løst linje: injiser én masse-skalert gram-linje.
+        const grams = res.grams * scaleFactor;
+        ingredients.push(
+          RecipeIngredient.parse({
+            ingredientId: res.ingredientId,
+            displayQuantity: grams,
+            displayUnit: "g",
+            canonicalQuantity: grams,
+            canonicalUnit: "g",
+          }),
+        );
+        origins.push(lineIndex);
+        injectedLineCount += 1;
+        return;
+      }
+      // Uløst linje: bevar dekningshullet (teller i nevneren uten massebidrag, ADR 0120 steg 5). Når
+      // linjen er BEGRENSBAR (kjent kanonisk g/ml-mengde, f.eks. en ts-/ml-krydder uten tetthet),
+      // bevar den SKALERTE kanoniske mengden så foreldrerettens vekt-baserte dekningssjekk ser den
+      // samme neglisjerbare massen i stedet for å falle tilbake til linjeantall (Codex P2, PR #358).
+      // Volumet skaleres med samme massevekt-faktor som de løste linjene; linjen forblir uløst fordi
+      // ingrediensen fortsatt mangler tetthet/data. Uten kjent mengde (telt vare) beholdes ren sentinel.
+      if (subLine.canonicalQuantity !== undefined && subLine.canonicalUnit !== undefined) {
+        const scaledQty = subLine.canonicalQuantity * scaleFactor;
+        ingredients.push(
+          RecipeIngredient.parse({
+            ingredientId: res.ingredientId,
+            displayQuantity: scaledQty,
+            displayUnit: subLine.canonicalUnit,
+            canonicalQuantity: scaledQty,
+            canonicalUnit: subLine.canonicalUnit,
+          }),
+        );
+      } else {
+        ingredients.push(
+          RecipeIngredient.parse({ ingredientId: res.ingredientId, unspecifiedQuantity: true }),
+        );
+      }
       origins.push(lineIndex);
-    }
-    // Bevar dekningshullet: injiser en uløst sentinel-linje per ULØST underoppskrift-linje, så den
-    // teller i den effektive oppskriftens dekningsnevner uten å bidra med masse (ADR 0120, steg 5).
-    for (const unresolved of subMass.unresolvedMassLines) {
-      ingredients.push(
-        RecipeIngredient.parse({
-          ingredientId: unresolved.ingredientId,
-          unspecifiedQuantity: true,
-        }),
-      );
-      origins.push(lineIndex);
-    }
+      unresolvedLineCount += 1;
+    });
 
     expansions.push(...subFlat.expansions, {
       parentLineIngredientId: line.ingredientId,
@@ -183,8 +204,8 @@ function flattenLines(
       parentLineGrams,
       subTotalGrams,
       scaleFactor,
-      injectedLineCount: subMass.resolvedMassLines.length,
-      unresolvedLineCount: subMass.unresolvedMassLines.length,
+      injectedLineCount,
+      unresolvedLineCount,
     });
     caveats.push(...subFlat.caveats);
     exampleData = exampleData || sub.isExampleData || subFlat.exampleData;
