@@ -351,6 +351,20 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           storene), så lånet gjelder også utenfor web-bundlet. Lukker Codex-P1 (migreringen regredierte
           ikke worker-stien). **Datalån-funksjonen er nå komplett: web + worker + UI, deklarativt og
           dynamisk.** Tester. Codex-P2: tetthetslån vises nå med «lånt fra X»-kilde på «Volum og vekt».
+  - [~] **Redigerbare datalån i DB + admin-UI (ADR 0131):** løft det kuraterte kode-registeret til en
+        DB-tabell + admin-UI, så repo-eier kan legge inn/endre/fjerne datalån uten kode. Speiler
+        substitusjons-arkitekturen (ADR 0124): DB + atomisk RPC + repository + admin-UI, «DB vinner,
+        seed som fallback». Kode-registeret beholdes som seed. Slices:
+    - [~] **Slice 1 – DB-migrasjon:** `ingredient_data_borrows` (text-nøkkel `ingredient_id`, nullable
+          `nutrition_from_id`/`density_from_id`, `rationale`, created/updated; CHECK minst én utlåner +
+          ingen selv-lån; RLS uten policyer) + atomisk `upsert_ingredient_data_borrow`/
+          `delete_ingredient_data_borrow` (service_role) + `verify.sql`-sjekker. Kjøres mot DEV.
+    - [ ] **Slice 2 – repository:** `SupabaseIngredientDataBorrowRepository` (Zod-validering,
+          korpus-håndheving av utlåner, ingen selv-lån) + row/store-mapping + tester.
+    - [ ] **Slice 3 – admin-UI:** `/admin/data-borrow` + AdminNav-lenke; korpus-søk på vanlig navn for
+          låntaker + utlåner, velg næring/tetthet, fritekst-begrunnelse; server-actions.
+    - [ ] **Slice 4 – wiring:** web (`ingredient-data-borrow.ts`) + worker (`runScoreStep`) leser DB-lån
+          og foretrekker dem over kode-seedet; `expandIngredientDataBorrows` som felles kjerne. Tester.
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 
