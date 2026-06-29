@@ -364,6 +364,21 @@ describe("runScoreStep", () => {
     expect(withIt.data?.result.health?.explanation.evidenceIds.length ?? 0).toBeGreaterThan(0);
   });
 
+  it("DB-datalån: en feilende `dataBorrows`-store stopper ikke skåringen (faller tilbake til seed)", async () => {
+    const { ingredient, evidence } = badIngredient();
+    const healthOnly = evidence.filter((e) => e.dimension === "health");
+    const saved = { candidates: [] as RecipeCandidate[], rejected: [] as RejectedCandidate[] };
+    const base = stores(ingredient, healthOnly, saved);
+    const store: PipelineStores = {
+      ...base,
+      dataBorrows: { list: () => Promise.reject(new Error("forbigående DB-feil")) },
+    };
+    // Skal ikke kaste – degraderer til kode-seedet og skårer som normalt.
+    const result = await runScoreStep(candidate(), recipe(), store);
+    expect(result.outcome).toBe("advanced");
+    expect(result.candidate.status).toBe("scored");
+  });
+
   it("flater ut en underoppskrift-linje (subRecipeId) via corpus.getRecipeById (ADR 0120)", async () => {
     const { ingredient, evidence } = badIngredient();
     const healthOnly = evidence.filter((e) => e.dimension === "health");

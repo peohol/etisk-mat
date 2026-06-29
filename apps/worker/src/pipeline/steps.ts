@@ -1092,7 +1092,16 @@ export async function runScoreStep(
   // store er injisert) union-es over kode-seedet, DB vinner per låntaker; ellers brukes kun seedet.
   // Utlånerens data hentes via de samme storene (korpuset). Lånt tetthet settes på låntakeren (kun når
   // den selv mangler den), lånte næringsbevis union-es inn. Kun næring/tetthet – IKKE miljø/velferd.
-  const dbBorrows = stores.dataBorrows ? await stores.dataBorrows.list() : [];
+  let dbBorrows: IngredientDataBorrow[] = [];
+  if (stores.dataBorrows) {
+    try {
+      dbBorrows = await stores.dataBorrows.list();
+    } catch {
+      // En forbigående DB-/RLS-/tabellfeil skal ikke stoppe skåringen – fall tilbake til kode-seedet,
+      // akkurat som web-stien (`loadIngredientDataBorrows` fanger samme feil og returnerer []) (Codex P2).
+      dbBorrows = [];
+    }
+  }
   const activeBorrows = unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, dbBorrows);
   const borrowsInRecipe = activeBorrows.filter((b) => ingredientsById.has(b.ingredientId));
   if (borrowsInRecipe.length > 0) {
