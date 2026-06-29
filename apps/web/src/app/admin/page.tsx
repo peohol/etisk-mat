@@ -202,6 +202,11 @@ export default async function AdminLandingPage() {
             description="Legg inn hva en ingrediens kan byttes ut med. Vises på oppskriftssiden og i matlagingsmodus."
           />
           <ToolLink
+            href="/admin/data-borrow"
+            title="Datalån"
+            description="La en ingrediens som mangler egne tall låne næring/vekt fra en svært lik ingrediens (f.eks. limesaft fra sitronsaft)."
+          />
+          <ToolLink
             href="/admin/sources"
             title="Kilderegister"
             description="Vurderte kilder med godkjenningsstatus og tillatt bruk (referanse)."
