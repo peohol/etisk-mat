@@ -1,0 +1,249 @@
+import { describe, expect, it } from "vitest";
+import {
+  AttributeProvenance,
+  EvidenceItem,
+  Ingredient,
+  ProvenanceRun,
+  Recipe,
+  SourceMetadata,
+  SourceRecord,
+  isUuid,
+} from "@etisk-mat/domain";
+import { matvaretabellenImport, matvaretabellenTestSnapshot } from "@etisk-mat/matvaretabellen";
+import { InMemoryRepository } from "../inMemory";
+import { createFixtureIdToUuidMapper } from "./idMapping";
+import {
+  loadPipelineCorpus,
+  preparePublishedCorpusSeed,
+  seedPublishedCorpus,
+  type PublishedCorpusSeedRepositories,
+  type RawPipelineCorpus,
+} from "./publishedCorpusSeed";
+
+const EXPECTED_MVT_INGREDIENTS = matvaretabellenImport.ingredients.length;
+const EXPECTED_MVT_SNAPSHOTS = matvaretabellenTestSnapshot.rows.length;
+
+function makeRepos(): PublishedCorpusSeedRepositories {
+  return {
+    ingredients: new InMemoryRepository(Ingredient, { name: "Ingredient" }),
+    evidence: new InMemoryRepository(EvidenceItem, { name: "EvidenceItem" }),
+    attributeProvenance: new InMemoryRepository(AttributeProvenance, {
+      name: "AttributeProvenance",
+    }),
+    sourceRecords: new InMemoryRepository(SourceRecord, { name: "SourceRecord" }),
+    provenanceRuns: new InMemoryRepository(ProvenanceRun, { name: "ProvenanceRun" }),
+    sourceSnapshots: new InMemoryRepository(SourceMetadata, { name: "SourceSnapshot" }),
+    recipes: new InMemoryRepository(Recipe, { name: "Recipe" }),
+  };
+}
+
+describe("loadPipelineCorpus (disk)", () => {
+  it("leser de publiserte oppskriftene + ingrediens-utkastene fra pipeline-køen", () => {
+    const raw = loadPipelineCorpus();
+    // Kontraktstest mot den faktiske køen: minst noen oppskrifter + utkast finnes.
+    expect(raw.recipes.length).toBeGreaterThan(0);
+    expect(raw.ingredientDrafts.length).toBeGreaterThan(0);
+    // Oppskriftene er pakket UT av `{ recipe, … }`-konvolutten (har et `title`-felt direkte).
+    for (const recipe of raw.recipes) {
+      expect(recipe).toBeTypeOf("object");
+      expect(recipe).toHaveProperty("title");
+    }
+  });
+
+  it("hele den faktiske køen seeder uten invariantfeil (FK-dekning)", async () => {
+    const repos = makeRepos();
+    const result = await seedPublishedCorpus(repos, { mapId: createFixtureIdToUuidMapper() });
+    expect(result.errors).toEqual([]);
+    expect(result.wrote).toBe(true);
+    expect(result.prepared.recipes.length).toBeGreaterThan(0);
+  });
+});
+
+// --- Rene enhetstester med syntetiske rådata (ingen disk) ---
+
+const SNAPSHOT_FIXTURE = {
+  id: "src-snapshot-demo",
+  sourceRecordId: "src-etisk-mat-egne-oppskrifter",
+  sourceType: "other",
+  title: "Demo-oppskrift",
+  url: "https://www.etiskmat.no/egne-oppskrifter/demo",
+  publisher: "Etisk Mat",
+  retrievedAt: "2026-06-20T00:00:00.000Z",
+  retrievalMethod: "manual",
+  reliabilityTier: "high",
+  license: "Eget originalinnhold.",
+};
+
+function publishedRecipeFixture(overrides: Record<string, unknown> = {}): unknown {
+  return {
+    id: "recipe-demo",
+    title: "Demo-rett",
+    slug: "demo-rett",
+    description: "En demo-rett for testing.",
+    servings: 2,
+    ingredients: [
+      { ingredientId: "ing-mvt-gulrot", displayQuantity: 1, displayUnit: "stk", optional: false },
+      { ingredientId: "ing-demo-utkast", displayQuantity: 1, displayUnit: "stk", optional: false },
+    ],
+    steps: ["Bland alt."],
+    source: SNAPSHOT_FIXTURE,
+    scores: [],
+    tags: [],
+    status: "published",
+    isExampleData: false,
+    createdAt: "2026-06-20T00:00:00.000Z",
+    updatedAt: "2026-06-20T00:00:00.000Z",
+    ...overrides,
+  };
+}
+
+const DRAFT_FIXTURE = {
+  id: "ing-demo-utkast",
+  canonicalName: "Demo-utkast",
+  slug: "demo-utkast",
+  category: "frukt",
+  description: "Et ingrediens-utkast for testing.",
+  evidenceIds: [],
+  status: "draft",
+  isExampleData: false,
+  createdAt: "2026-06-20T00:00:00.000Z",
+  updatedAt: "2026-06-20T00:00:00.000Z",
+};
+
+function rawCorpus(): RawPipelineCorpus {
+  return { recipes: [publishedRecipeFixture()], ingredientDrafts: [DRAFT_FIXTURE] };
+}
+
+describe("preparePublishedCorpusSeed", () => {
+  it("tar kun med publiserte oppskrifter (dropper needs_review/draft)", () => {
+    const raw: RawPipelineCorpus = {
+      recipes: [
+        publishedRecipeFixture(),
+        publishedRecipeFixture({ id: "recipe-draft", slug: "draft", status: "needs_review" }),
+      ],
+      ingredientDrafts: [DRAFT_FIXTURE],
+    };
+    const prepared = preparePublishedCorpusSeed(raw);
+    expect(prepared.recipes.map((recipe) => recipe.id)).toEqual(["recipe-demo"]);
+  });
+
+  it("dropper innebakte skår (re-beregnes deterministisk)", () => {
+    // Bruk en EKTE publisert oppskrift fra køen (de bærer skår i fila); prepare skal nulle dem.
+    const raw = loadPipelineCorpus();
+    const withScores = (raw.recipes as { scores?: unknown[] }[]).find(
+      (recipe) => Array.isArray(recipe.scores) && recipe.scores.length > 0,
+    );
+    expect(withScores).toBeDefined();
+    const prepared = preparePublishedCorpusSeed({ recipes: [withScores], ingredientDrafts: [] });
+    expect(prepared.recipes).toHaveLength(1);
+    expect(prepared.recipes[0]!.scores).toEqual([]);
+  });
+
+  it("uuid-mapping remapper alle id-er og referanser konsistent", () => {
+    const mapId = createFixtureIdToUuidMapper();
+    const prepared = preparePublishedCorpusSeed(rawCorpus(), { mapId });
+
+    const snapshotIds = new Set(prepared.sourceSnapshots.map((snapshot) => snapshot.id));
+    const recordIds = new Set(prepared.sourceRecords.map((record) => record.id));
+    const draftIds = new Set(prepared.ingredientDrafts.map((ingredient) => ingredient.id));
+
+    for (const snapshot of prepared.sourceSnapshots) {
+      expect(isUuid(snapshot.id)).toBe(true);
+      if (snapshot.sourceRecordId !== undefined) {
+        expect(recordIds.has(snapshot.sourceRecordId)).toBe(true);
+      }
+    }
+    for (const draft of prepared.ingredientDrafts) expect(isUuid(draft.id)).toBe(true);
+
+    expect(draftIds.has(mapId("ing-demo-utkast"))).toBe(true);
+    for (const recipe of prepared.recipes) {
+      expect(isUuid(recipe.id)).toBe(true);
+      expect(snapshotIds.has(recipe.source.id)).toBe(true);
+      const mvtLine = recipe.ingredients[0]!;
+      expect(mvtLine.ingredientId).toBe(mapId("ing-mvt-gulrot"));
+      const draftLine = recipe.ingredients[1]!;
+      expect(draftIds.has(draftLine.ingredientId)).toBe(true);
+    }
+  });
+
+  it("løser kilde-record fra kilderegisteret (remappet)", () => {
+    const mapId = createFixtureIdToUuidMapper();
+    const prepared = preparePublishedCorpusSeed(rawCorpus(), { mapId });
+    expect(prepared.sourceRecords).toHaveLength(1);
+    expect(prepared.sourceRecords[0]!.id).toBe(mapId("src-etisk-mat-egne-oppskrifter"));
+  });
+});
+
+describe("seedPublishedCorpus (in-memory)", () => {
+  it("seeder Matvaretabellen-grunnlaget + kilde-records/snapshots, utkast og oppskrifter", async () => {
+    const repos = makeRepos();
+    const result = await seedPublishedCorpus(repos, {
+      raw: rawCorpus(),
+      mapId: createFixtureIdToUuidMapper(),
+    });
+
+    expect(result.errors).toEqual([]);
+    expect(result.wrote).toBe(true);
+    expect(result.matvaretabellen?.persist.wrote).toBe(true);
+
+    // Matvaretabellen-korpus + ett utkast, side om side.
+    expect(await repos.ingredients.list()).toHaveLength(EXPECTED_MVT_INGREDIENTS + 1);
+    // Matvaretabellen-snapshots + ett oppskrift-snapshot.
+    expect(await repos.sourceSnapshots.list()).toHaveLength(EXPECTED_MVT_SNAPSHOTS + 1);
+    expect(await repos.recipes.list()).toHaveLength(1);
+
+    // FK-invariant: hver oppskriftslinje peker på en ingrediens som faktisk er seedet.
+    const seededIngredientIds = new Set((await repos.ingredients.list()).map((i) => i.id));
+    for (const recipe of await repos.recipes.list()) {
+      expect(recipe.status).toBe("published");
+      expect(recipe.isExampleData).toBe(false);
+      for (const line of recipe.ingredients) {
+        expect(seededIngredientIds.has(line.ingredientId)).toBe(true);
+      }
+    }
+    for (const phase of result.phases) {
+      expect(phase.created).toBe(phase.total);
+      expect(phase.updated).toBe(0);
+    }
+  });
+
+  it("er idempotent: ny seeding oppdaterer i stedet for å duplisere", async () => {
+    const repos = makeRepos();
+    const mapId = createFixtureIdToUuidMapper();
+    await seedPublishedCorpus(repos, { raw: rawCorpus(), mapId });
+    const second = await seedPublishedCorpus(repos, { raw: rawCorpus(), mapId });
+
+    expect(second.errors).toEqual([]);
+    for (const phase of second.phases) {
+      expect(phase.created).toBe(0);
+      expect(phase.updated).toBe(phase.total);
+    }
+    expect(await repos.recipes.list()).toHaveLength(1);
+    expect(await repos.ingredients.list()).toHaveLength(EXPECTED_MVT_INGREDIENTS + 1);
+  });
+
+  it("rapporterer dangling FK som invariantfeil og skriver ingen oppskrifter", async () => {
+    const repos = makeRepos();
+    const raw: RawPipelineCorpus = {
+      recipes: [
+        publishedRecipeFixture({
+          ingredients: [
+            {
+              ingredientId: "ing-finnes-ikke",
+              displayQuantity: 1,
+              displayUnit: "stk",
+              optional: false,
+            },
+          ],
+        }),
+      ],
+      ingredientDrafts: [],
+    };
+    const mapId = createFixtureIdToUuidMapper();
+    const result = await seedPublishedCorpus(repos, { raw, mapId });
+    expect(result.wrote).toBe(false);
+    // Feilmeldingen refererer den remappede (lagrings-)id-en.
+    expect(result.errors.some((error) => error.includes(mapId("ing-finnes-ikke")))).toBe(true);
+    expect(await repos.recipes.list()).toHaveLength(0);
+  });
+});

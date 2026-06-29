@@ -1,0 +1,83 @@
+name: Publisert korpus dev-seed (manuell)
+
+# KUN manuell kjøring (workflow_dispatch). Kjører ALDRI på push/pull_request og ALDRI automatisk.
+# Standard er DRY-RUN (skriver ingenting). Faktisk skriving krever eksplisitt opt-in:
+#   dry_run=false  +  allow_write=true  +  confirm_target=DEV
+# OG at seed-scriptets egne guards passerer (ALLOW_DEV_SEED, NODE_ENV != production,
+# Supabase-env til stede). Skriver HELE det publiserte korpuset (alle publiserte oppskrifter +
+# pipeline-ingrediens-utkast + kilde-records/snapshots) med Matvaretabellen-korpuset som FK-grunnlag.
+# Ekte, publiserte data – speiler det web-bundlet allerede viser. Se
+# docs/runbooks/seed-published-corpus-dev.md.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Kjør uten å skrive til Supabase (anbefalt)"
+        type: boolean
+        default: true
+      allow_write:
+        description: "Tillat faktisk skriving når dry_run=false"
+        type: boolean
+        default: false
+      confirm_target:
+        description: "Skriv DEV for å bekrefte at målet er dev/test (ikke produksjon)"
+        type: string
+        required: true
+
+# Kjør JavaScript-actions på Node 24 nå (tvinges uansett fra 16. juni 2026).
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+
+jobs:
+  seed:
+    name: Dev-seed (publisert korpus)
+    runs-on: ubuntu-latest
+    # GitHub Environment for dev-secrets + ev. beskyttelsesregler (required reviewers).
+    # Miljøet "development" har SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY (samme som migrasjonene).
+    environment: development
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Preflight: koden må være sunn før vi vurderer å skrive til en database.
+      - name: Preflight (lint, typecheck, test)
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+
+      # Avgjør modus. Skriving krever dry_run=false OG allow_write=true OG confirm_target=DEV.
+      - name: Avgjør modus
+        id: mode
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          ALLOW_WRITE: ${{ inputs.allow_write }}
+          CONFIRM_TARGET: ${{ inputs.confirm_target }}
+        run: |
+          if [ "$DRY_RUN" = "false" ] && [ "$ALLOW_WRITE" = "true" ]; then
+            if [ "$CONFIRM_TARGET" != "DEV" ]; then
+              echo "::error::Skriving forespurt (dry_run=false, allow_write=true), men confirm_target != 'DEV'. Skriv DEV for å bekrefte dev/test-mål."
+              exit 1
+            fi
+            echo "mode=write" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=dry-run" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Kjør seed-scriptet fra repository-pakken. Secrets injiseres som env (logges aldri).
+      # write → ALLOW_DEV_SEED=true + SEED_DRY_RUN=false; ellers tvunget dry-run (SEED_DRY_RUN=true).
+      - name: Kjør dev-seed (${{ steps.mode.outputs.mode }})
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ALLOW_DEV_SEED: ${{ steps.mode.outputs.mode == 'write' && 'true' || 'false' }}
+          SEED_DRY_RUN: ${{ steps.mode.outputs.mode == 'write' && 'false' || 'true' }}
+        run: pnpm seed:published-corpus

@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "seed:matvaretabellen": "tsx src/scripts/seedMatvaretabellenTestImport.ts",
     "seed:example-recipes": "tsx src/scripts/seedExampleRecipes.ts",
+    "seed:published-corpus": "tsx src/scripts/seedPublishedCorpus.ts",
     "migrate:supabase:development": "tsx src/scripts/migrateSupabaseDevelopment.ts"
   },
   "dependencies": {
