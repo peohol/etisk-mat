@@ -430,7 +430,11 @@ export default async function IngredientDetailPage({
             Også kjent som: {aliases.join(", ")}
           </p>
         ) : null}
-        {ingredient.description ? (
+        {/* Den statiske beskrivelsen til en låntaker-ingrediens (limesaft/kajennepepper) er bakt ved
+            generering og hardkoder seed-utlåneren. Når et aktivt lån finnes (seed ELLER en DB-overstyring),
+            er den dynamiske «lånt fra X»-forklaringen under fasiten – så vi skjuler den statiske teksten
+            for å unngå motstridende utlåner-info etter en admin-endring (ADR 0131, Codex P2). */}
+        {ingredient.description && !borrow ? (
           <p className="em-muted" style={{ fontSize: 15.5, lineHeight: 1.5, marginTop: 10 }}>
             {ingredient.description}
           </p>
