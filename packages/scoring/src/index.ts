@@ -120,6 +120,10 @@ export type {
   MicronutrientUnit,
 } from "./recipeNutrients";
 
+// Energigrunnlag for kcal-skalering (Fase 8): tilstrekkelig (≥ 0,9) dekning, anti-overdriv, anslagsmerking.
+export { energyBaseForScaling } from "./energyBase";
+export type { EnergyBaseForScaling, EnergyBaseForScalingOptions } from "./energyBase";
+
 // Referanseverdier for «% av anbefalt daglig inntak» (multi-kategori). Se ADR 0102.
 export {
   percentOfReferenceIntake,

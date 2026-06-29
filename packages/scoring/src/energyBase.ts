@@ -1,0 +1,90 @@
+import type { RecipeNutrientsPerServing } from "./recipeNutrients";
+
+/**
+ * Energigrunnlag for kcal-skalering av en oppskrift (Fase 8).
+ *
+ * kcal-skalering (`energyScaleFactor` i web) ganger ingrediensmengdene med `mål / base` for å treffe
+ * et ønsket kcal-mål per porsjon. Det krever et PÅLITELIG `base`-tall. Tidligere ble basen bare brukt
+ * når energien var 100 % kildebelagt (all masse løst OG kcal-bevis for alle linjer). Mange oppskrifter
+ * med nesten-full dekning fikk derfor ikke noe kcal-mål.
+ *
+ * Denne funksjonen åpner for skalering ved TILSTREKKELIG (men ikke nødvendigvis 100 %) dekning, uten å
+ * villede:
+ *
+ *  1. **Dekningsgate (repo-eier-beslutt: ≥ 0,9):** både linjebasert masse-dekning (`massCoverage`) OG
+ *     energidekning etter masse (`coveredMassGrams / totalResolvedMassGrams`) må være ≥ `minCoverage`.
+ *     Da er det målbare gapet lite.
+ *  2. **Anti-overdriv:** en delsum (energi fra udekkede linjer mangler) gir for lav base → for høy
+ *     skaleringsfaktor. Vi justerer derfor basen OPP proporsjonalt med energidekningen
+ *     (`amountPerServing / energyMassCoverage`), under antakelsen om jevn energitetthet over den løste
+ *     massen. Restgapet fra linjer UTEN løst masse (ukjent masse) korrigeres ikke, men gaten holder det
+ *     lite – og resultatet merkes som anslag.
+ *  3. **Anslagsmerking:** `isEstimate = true` når grunnlaget ikke er 100 % kildebelagt, så UI kan vise
+ *     «~» + fotnote.
+ *
+ * Returnerer `null` når det ikke finnes kcal-bevis i det hele tatt, når basen ikke er et gyldig positivt
+ * tall, eller når dekningen er under terskelen (da skal kcal-skalering ikke tilbys).
+ *
+ * Deterministisk og ren (prinsipp 9): tallene kommer fra de kildebelagte næringsbevisene via
+ * `estimateRecipeNutrientsPerServing`, ikke fra en LLM.
+ */
+
+export interface EnergyBaseForScaling {
+  /** kcal per porsjon å bruke som grunnlag for kcal-skalering (oppjustert for energidekningsgapet). */
+  baseKcalPerServing: number;
+  /** True når grunnlaget IKKE er 100 % kildebelagt (delvis dekning, oppjustert til et anslag). */
+  isEstimate: boolean;
+}
+
+export interface EnergyBaseForScalingOptions {
+  /**
+   * Laveste tillatte dekning (andel i [0, 1]) for både masse-dekning og energidekning etter masse.
+   * Standard 0,9 (repo-eier-beslutning, Fase 8). Verdier utenfor (0, 1] tolkes som standarden.
+   */
+  minCoverage?: number;
+}
+
+const DEFAULT_MIN_ENERGY_COVERAGE = 0.9;
+
+export function energyBaseForScaling(
+  nutrients: RecipeNutrientsPerServing,
+  options?: EnergyBaseForScalingOptions,
+): EnergyBaseForScaling | null {
+  const minCoverageRaw = options?.minCoverage ?? DEFAULT_MIN_ENERGY_COVERAGE;
+  const minCoverage =
+    Number.isFinite(minCoverageRaw) && minCoverageRaw > 0 && minCoverageRaw <= 1
+      ? minCoverageRaw
+      : DEFAULT_MIN_ENERGY_COVERAGE;
+
+  const energy = nutrients.energyPerServing.kcal;
+  if (energy === undefined) return null;
+  if (!Number.isFinite(energy.amountPerServing) || energy.amountPerServing <= 0) return null;
+
+  // Fullt kildebelagt: all masse løst OG alle masse-løste linjer hadde kcal-bevis. Bruk basen direkte.
+  const fullyComplete = energy.complete && nutrients.unresolvedMassLines.length === 0;
+  if (fullyComplete) {
+    return { baseKcalPerServing: energy.amountPerServing, isEstimate: false };
+  }
+
+  // Energidekning etter masse: andel av den LØSTE massen som faktisk hadde kcal-bevis.
+  const resolvedMass = nutrients.totalResolvedMassGrams;
+  const coveredMass = energy.coveredMassGrams;
+  if (
+    !Number.isFinite(resolvedMass) ||
+    resolvedMass <= 0 ||
+    !Number.isFinite(coveredMass) ||
+    coveredMass <= 0
+  ) {
+    return null;
+  }
+  const energyMassCoverage = Math.min(1, coveredMass / resolvedMass);
+
+  // Begge gap må være under terskelen før vi tilbyr skalering.
+  if (nutrients.massCoverage < minCoverage) return null;
+  if (energyMassCoverage < minCoverage) return null;
+
+  // Anti-overdriv: løft delsummen opp til et fullt anslag for den løste massen.
+  const baseKcalPerServing = energy.amountPerServing / energyMassCoverage;
+  if (!Number.isFinite(baseKcalPerServing) || baseKcalPerServing <= 0) return null;
+  return { baseKcalPerServing, isEstimate: true };
+}

@@ -184,6 +184,19 @@ describe("estimateRecipeNutrientsPerServing", () => {
     expect(r.complete).toBe(true);
   });
 
+  it("energi rapporterer dekket masse (coveredMassGrams) for energidekning", () => {
+    // a (100 g) har kcal-bevis, b (300 g) har ikke → dekket masse = 100 av 400 g.
+    const r = run(
+      [line("a", "g", 100), line("b", "g", 300)],
+      [ing("a"), ing("b")],
+      [nut("a", "kcal", 250)],
+      1,
+    );
+    expect(r.energyPerServing.kcal?.coveredMassGrams).toBeCloseTo(100, 6);
+    expect(r.totalResolvedMassGrams).toBeCloseTo(400, 6);
+    expect(r.energyPerServing.kcal?.complete).toBe(false);
+  });
+
   it("ingen energibevis gir tomt energyPerServing uten å påvirke complete", () => {
     const r = run(
       [line("a", "g", 100)],

@@ -14,6 +14,7 @@ import {
   ENVIRONMENT_UNITS,
   MICRONUTRIENT_UNITS,
   NUTRIENT_UNITS,
+  energyBaseForScaling,
   estimateRecipeEnvironmentPerServing,
   estimateRecipeNutrientsPerServing,
   estimateRecipePricePerServing,
@@ -489,10 +490,16 @@ export interface RecipeView {
   energyLabel: string | null;
   /**
    * Oppskriftens naturlige energiinnhold (kcal) per porsjon, beregnet fra Matvaretabellen-bevis.
-   * Kun satt når energien er FULLT dekket (all masse løst og kcal-bevis for alle linjer), slik at
-   * den kan brukes til å skalere ingredienslisten mot et ønsket kcal-mål per porsjon. `null` ellers.
+   * Satt når energien er TILSTREKKELIG dekket (≥ 90 % masse- OG energidekning, Fase 8), slik at den
+   * kan brukes til å skalere ingredienslisten mot et ønsket kcal-mål per porsjon. Ved delvis dekning
+   * er tallet justert opp til et anslag (`energyPerServingKcalIsEstimate = true`). `null` ellers.
    */
   energyPerServingKcal: number | null;
+  /**
+   * True når `energyPerServingKcal` er et ANSLAG (energien var ikke 100 % kildebelagt, men over
+   * terskelen). UI markerer da kcal-målet med «~» + fotnote, som avrundings-fotnoten.
+   */
+  energyPerServingKcalIsEstimate: boolean;
   /**
    * Per-linje-bidrag (rekkefølge = `ingredients`) til hvert faktatall ved oppskriftens base. Lar
    * detaljsiden re-beregne per-porsjon-kortene fra de AVRUNDEDE ingrediensmengdene brukeren måler opp.
@@ -672,11 +679,13 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     evidenceByIngredientId,
     recipesById: pipelineRecipesById,
   });
-  const energyKcal = nutrients.energyPerServing.kcal;
+  // Energigrunnlag for kcal-skalering (Fase 8): tillat skalering ved tilstrekkelig (≥ 90 %) dekning,
+  // ikke bare 100 %. Ved delsum justeres basen opp for å unngå å overdrive skaleringen, og tallet
+  // merkes som anslag (UI viser «~» + fotnote). Under terskelen ⇒ null (ingen kcal-skalering).
+  const energyBase = energyBaseForScaling(nutrients);
   const energyPerServingKcal =
-    energyKcal !== undefined && energyKcal.complete && nutrients.unresolvedMassLines.length === 0
-      ? Math.round(energyKcal.amountPerServing)
-      : null;
+    energyBase !== null ? Math.round(energyBase.baseKcalPerServing) : null;
+  const energyPerServingKcalIsEstimate = energyBase?.isEstimate ?? false;
   // Faktabaserte per-porsjon-nærings- og miljømengder (ikke skårer; ADR 0021). Vises i høyrekolonnen
   // når minst ett kildebelagt tall finnes – ellers viser kortene «mangler».
   const nutrition = buildNutritionRows(nutrients);
@@ -869,6 +878,7 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
     environmentSources,
     energyLabel: null,
     energyPerServingKcal,
+    energyPerServingKcalIsEstimate,
     ingredientContributions: buildIngredientContributions(
       recipe,
       effectiveRecipe,
