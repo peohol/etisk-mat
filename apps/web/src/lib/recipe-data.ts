@@ -51,6 +51,8 @@ import {
 import { loadPublishedPipelineData } from "@/data/published-recipes";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
+import { applyRecipeOverrideIfAny } from "@/data/recipe-override";
+import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import {
   substitutionsByRecipeId,
   resolveLineSubstitutions,
@@ -1117,10 +1119,31 @@ function activeBorrowViews(expansion: BorrowExpansion): {
  * forespørsel. Uten DB-lån brukes de statiske, seed-baserte visningene uendret (rask sti).
  */
 export async function publishedRecipeViews(): Promise<RecipeView[]> {
-  const [expansion, approved] = await Promise.all([
+  const [expansion, approved, overrides] = await Promise.all([
     loadActiveBorrowExpansion(),
     approvedCandidateIds(),
+    loadActiveRecipeOverrides(),
   ]);
+  // Admin-overlegg (ADR 0132) endrer ingredienslista per oppskrift → rebygg de berørte visningene med
+  // overleggene anvendt FØR `pipelineRecipeView` (som regner skår på nytt fra lista – admin overstyrer
+  // aldri skår). Sjelden (admin-redigert), så ingen caching her; den raske statiske/borrow-stien
+  // beholdes når det ikke finnes overlegg.
+  if (overrides.size > 0) {
+    const data = loadPublishedPipelineData();
+    const embedded = data.recipes.map((recipe) =>
+      pipelineRecipeView(applyRecipeOverrideIfAny(recipe, overrides), expansion),
+    );
+    const reviewable = new Map(
+      data.reviewable.map(
+        (entry) =>
+          [
+            entry.candidateId,
+            pipelineRecipeView(applyRecipeOverrideIfAny(entry.recipe, overrides), expansion),
+          ] as const,
+      ),
+    );
+    return mergeApprovedReviewableViews(embedded, reviewable, approved);
+  }
   if (expansion === SEED_BORROW_EXPANSION) {
     return mergeApprovedReviewableViews(recipeViews, reviewableViewByCandidateId, approved);
   }

@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import type { RecipeIngredient, RecipeOverride } from "@etisk-mat/domain";
+import { loadPublishedPipelineData } from "./published-recipes";
+import {
+  applyRecipeOverride,
+  applyRecipeOverrideIfAny,
+  overridePreservesIngredientPositions,
+} from "./recipe-override";
+
+/** Predikatet leser kun `ingredientId`, så minimale objekter holder. */
+const ing = (id: string) => ({ ingredientId: id }) as RecipeIngredient;
+
+describe("overridePreservesIngredientPositions", () => {
+  it("true ved samme ingredientId per posisjon (mengde-/enhetsendring)", () => {
+    expect(overridePreservesIngredientPositions([ing("a"), ing("b")], [ing("a"), ing("b")])).toBe(
+      true,
+    );
+  });
+
+  it("true ved rent tillegg på slutten", () => {
+    expect(overridePreservesIngredientPositions([ing("a")], [ing("a"), ing("b")])).toBe(true);
+  });
+
+  it("false ved fjerning (kortere liste)", () => {
+    expect(overridePreservesIngredientPositions([ing("a"), ing("b")], [ing("a")])).toBe(false);
+  });
+
+  it("false ved omrokering", () => {
+    expect(overridePreservesIngredientPositions([ing("a"), ing("b")], [ing("b"), ing("a")])).toBe(
+      false,
+    );
+  });
+
+  it("false ved innsetting i midten", () => {
+    expect(
+      overridePreservesIngredientPositions([ing("a"), ing("b")], [ing("a"), ing("c"), ing("b")]),
+    ).toBe(false);
+  });
+});
+
+describe("applyRecipeOverride (mot en ekte bunt-oppskrift)", () => {
+  const recipe = loadPublishedPipelineData().recipes.find(
+    (r) => r.structuredSteps !== undefined && r.structuredSteps.length > 0 && r.ingredients.length >= 2,
+  );
+
+  it("finnes en testoppskrift med strukturerte steg og ≥ 2 ingredienser", () => {
+    expect(recipe).toBeDefined();
+  });
+
+  it("erstatter ingredienslista og BEHOLDER strukturerte steg ved posisjonsbevarende endring", () => {
+    if (!recipe) return;
+    const override: RecipeOverride = { recipeId: recipe.id, ingredients: recipe.ingredients };
+    const applied = applyRecipeOverride(recipe, override);
+    expect(applied.ingredients).toHaveLength(recipe.ingredients.length);
+    expect(applied.structuredSteps).toBeDefined();
+  });
+
+  it("slipper strukturerte steg ved fjerning (posisjoner forskjøvet)", () => {
+    if (!recipe) return;
+    const override: RecipeOverride = {
+      recipeId: recipe.id,
+      ingredients: recipe.ingredients.slice(1),
+    };
+    const applied = applyRecipeOverride(recipe, override);
+    expect(applied.ingredients).toHaveLength(recipe.ingredients.length - 1);
+    expect(applied.structuredSteps).toBeUndefined();
+  });
+});
+
+describe("applyRecipeOverrideIfAny", () => {
+  it("returnerer oppskriften UENDRET (referanselikt) uten et overlegg", () => {
+    const recipe = loadPublishedPipelineData().recipes[0];
+    expect(recipe).toBeDefined();
+    if (!recipe) return;
+    expect(applyRecipeOverrideIfAny(recipe, new Map())).toBe(recipe);
+  });
+
+  it("anvender overlegget når det finnes for oppskriften", () => {
+    const recipe = loadPublishedPipelineData().recipes[0];
+    if (!recipe) return;
+    const override: RecipeOverride = { recipeId: recipe.id, ingredients: recipe.ingredients };
+    const applied = applyRecipeOverrideIfAny(recipe, new Map([[recipe.id, override]]));
+    // Et nytt objekt (overlegget ble anvendt), men samme antall linjer.
+    expect(applied).not.toBe(recipe);
+    expect(applied.ingredients).toHaveLength(recipe.ingredients.length);
+  });
+});
