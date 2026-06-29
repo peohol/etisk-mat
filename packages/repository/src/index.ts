@@ -107,6 +107,15 @@ export type {
   IngredientSubstitutionRowStore,
 } from "./supabase/ingredientSubstitutionRow";
 
+// Supabase-backet IngredientDataBorrow-repository (deklarative datalån; ADR 0130/0131).
+export { SupabaseIngredientDataBorrowRepository } from "./supabase/ingredientDataBorrowRepository";
+export { createSupabaseIngredientDataBorrowStore } from "./supabase/ingredientDataBorrowStore";
+export { fromIngredientDataBorrowRow } from "./supabase/ingredientDataBorrowRow";
+export type {
+  IngredientDataBorrowRow,
+  IngredientDataBorrowRowStore,
+} from "./supabase/ingredientDataBorrowRow";
+
 // Supabase-backet ProvenanceRun-repository (Fase 8B-2C-ii-a).
 export { SupabaseProvenanceRunRepository } from "./supabase/provenanceRunRepository";
 export { createSupabaseProvenanceRunStore } from "./supabase/provenanceRunStore";
