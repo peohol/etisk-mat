@@ -61,6 +61,21 @@ describe("resolveIngredientMassFacts", () => {
     expect(diacritic?.densityGramPerMl).toBe(0.32);
   });
 
+  it("fletter FAO-tetthet inn i Matvaretabellens stk-fakta for jalapeño (Codex P2, ADR 0127)", () => {
+    // Jalapeño matcher Matvaretabellen (stk = 14 g) MEN har ingen tetthet der. FAO-aliaset «Chili, red»
+    // skal flettes inn, så resolveren gir BÅDE gramPerPiece OG densityGramPerMl (speiler mapRow) – ellers
+    // kan en live/utkast-jalapeño ikke veie ml, og kildekortet kan ikke attribuere FAO-tettheten.
+    const result = resolveIngredientMassFacts("ing-mvt-jalape-o", "Jalapeño", TS);
+    expect(result?.source).toBe("matvaretabellen");
+    expect(result?.gramPerPiece).toBe(14);
+    expect(result?.densityGramPerMl).toBe(0.5);
+    // Tetthets-attributtet er belagt mot FAO, stk-attributtet mot Matvaretabellen.
+    const densAp = result?.attributeProvenance.find((a) => a.attribute === "densityGramPerMl");
+    const pieceAp = result?.attributeProvenance.find((a) => a.attribute === "gramPerPiece");
+    expect(densAp?.value).toBe(0.5);
+    expect(pieceAp?.value).toBe(14);
+  });
+
   it("henter standardvekt per stk fra Matvaretabellen for gulrot (1 stk = 80 g)", () => {
     // Gulrot har ingen «dl»-porsjon (ingen tetthet), men en ekte «stk»-porsjon → gramPerPiece.
     const result = resolveIngredientMassFacts("ing-gulrot", "Gulrot", TS);
