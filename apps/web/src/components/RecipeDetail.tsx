@@ -274,9 +274,13 @@ export function RecipeDetail({
   const [nutritionMode, setNutritionMode] = useState<"perServing" | "per100g">("perServing");
   // Ønsket energi (kcal) per porsjon. `null` = ikke oppgitt (standard) → oppskriftens egen energi.
   const [targetKcal, setTargetKcal] = useState<number | null>(null);
-  // Oppskriftens naturlige kcal/porsjon (kun satt når energien er fullt kildebelagt). Når den
-  // finnes kan brukeren oppgi et kcal-mål, og ingredienslisten skaleres for å treffe det.
+  // Oppskriftens naturlige kcal/porsjon (satt når energien er tilstrekkelig kildebelagt, Fase 8). Når
+  // den finnes kan brukeren oppgi et kcal-mål, og ingredienslisten skaleres for å treffe det.
   const baseKcal = recipe.energyPerServingKcal;
+  // Ved delvis (men tilstrekkelig) energidekning er basen et ANSLAG: vis «~» og en fotnote, så et
+  // kcal-mål ikke fremstår som mer presist enn grunnlaget tillater.
+  const baseKcalIsEstimate = recipe.energyPerServingKcalIsEstimate;
+  const baseKcalText = baseKcal != null ? `${baseKcalIsEstimate ? "~" : ""}${baseKcal}` : "";
   const energyScale = energyScaleFactor(targetKcal, baseKcal);
   // Samlet skala: porsjonsvalg × energiskala. Energiskalaen påvirker ikke kcal/porsjon-relasjonen
   // til porsjonsvalget – den justerer mengdene slik at hver porsjon treffer kcal-målet.
@@ -326,10 +330,14 @@ export function RecipeDetail({
     applyKcalNote: boolean,
   ): NutritionRow => {
     const formatted = fmtNutritionValue(row.unit, amount);
+    // Energien er et anslag når den ikke er 100 % kildebelagt (Fase 8): «~» foran kcal-tallet, i begge
+    // visningsmodusene. Tallet er allerede oppjustert for dekningsgapet (samme faktor som basen).
+    const withEstimate =
+      row.sourceUnit === "kcal" && baseKcalIsEstimate ? `~${formatted}` : formatted;
     const withKcalNote =
       applyKcalNote && showKcalRoundingNote && row.sourceUnit === "kcal"
-        ? `${formatted} *`
-        : formatted;
+        ? `${withEstimate} *`
+        : withEstimate;
     const value = row.partial ? `${withKcalNote} †` : withKcalNote;
     const pct = percentOfReferenceIntake(row.sourceUnit, amount, referenceCategory);
     return {
@@ -619,8 +627,16 @@ export function RecipeDetail({
                   style={{ fontSize: 11.5, flexBasis: "100%" }}
                 >
                   {targetKcal != null
-                    ? `Mengdene er skalert for å gi ca. ${targetKcal} kcal per porsjon. Oppskriften gir ellers ca. ${baseKcal} kcal.`
-                    : `Oppskriften gir ca. ${baseKcal} kcal per porsjon. Oppgi et eget mål for å skalere ingredienslisten.`}
+                    ? `Mengdene er skalert for å gi ca. ${targetKcal} kcal per porsjon. Oppskriften gir ellers ca. ${baseKcalText} kcal.`
+                    : `Oppskriften gir ca. ${baseKcalText} kcal per porsjon. Oppgi et eget mål for å skalere ingredienslisten.`}
+                  {baseKcalIsEstimate ? (
+                    <>
+                      {" "}
+                      <span aria-hidden="true">~</span> Energien er ikke fullt kildebelagt for denne
+                      oppskriften, så kcal-tallet er et anslag (justert opp for den manglende
+                      dekningen). Bruk det som en pekepinn, ikke et eksakt mål.
+                    </>
+                  ) : null}
                 </span>
               </div>
             ) : null}
@@ -909,6 +925,13 @@ export function RecipeDetail({
                         : "mangler"
                     }
                   />
+                  {baseKcalIsEstimate ? (
+                    <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
+                      ~ Energien er ikke fullt kildebelagt for denne oppskriften, så kcal-tallet er et
+                      anslag (justert opp for den manglende dekningen). Bruk det som en pekepinn, ikke
+                      et eksakt tall.
+                    </p>
+                  ) : null}
                   {nutritionMode === "perServing" && showKcalRoundingNote ? (
                     <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
                       * Ingrediensmengdene rundes av til pene tall, og det kan derfor oppstå små

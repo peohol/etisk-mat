@@ -91,6 +91,12 @@ export interface EnergyPerServing {
   amountPerServing: number;
   contributingLines: number;
   complete: boolean;
+  /**
+   * Samlet løst masse (gram) for linjene som faktisk bidro med energibevis. Brukes til å måle
+   * energidekningen etter masse (`coveredMassGrams / totalResolvedMassGrams`) – grunnlaget for å
+   * justere en delsum opp til et fullt anslag i `energyBaseForScaling` (kcal-skalering). Additivt.
+   */
+  coveredMassGrams: number;
 }
 
 export interface MicronutrientPerServing {
@@ -207,6 +213,7 @@ export function estimateRecipeNutrientsPerServing(
   for (const unit of ENERGY_UNITS) {
     let total = 0;
     let contributingLines = 0;
+    let coveredMassGrams = 0;
     for (const l of resolvedMassLines) {
       const value = findNutrientValue(
         evidenceByIngredientId.get(l.ingredientId) ?? [],
@@ -216,12 +223,14 @@ export function estimateRecipeNutrientsPerServing(
       if (value === undefined) continue;
       total += (l.grams / 100) * value;
       contributingLines += 1;
+      coveredMassGrams += l.grams;
     }
     if (contributingLines === 0) continue;
     energyPerServing[unit] = {
       amountPerServing: servings > 0 ? total / servings : 0,
       contributingLines,
       complete: contributingLines === resolvedLines,
+      coveredMassGrams,
     };
   }
 

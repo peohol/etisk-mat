@@ -285,8 +285,18 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
   - [ ] **Senere slices (egne PR-er):** wiring inn i orkestrator/pipeline + admin-review-UI (lagre agent-
         forslag som review-kandidater, forhåndsfyll godkjenningsskjemaet). Avhenger av modell-tilkobling i
         drift (ADR 0053-håndtrykket).
-- [ ] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
+- [~] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
       forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet til steg).
+  - [x] **kcal-skalering ved tilstrekkelig (≥ 90 %) dekning (ADR 0125):** ren kjerne
+        `energyBaseForScaling(nutrients, { minCoverage })` i `@etisk-mat/scoring` returnerer
+        `{ baseKcalPerServing, isEstimate } | null`. Gate på BÅDE masse-dekning OG energidekning etter
+        masse (`coveredMassGrams / totalResolvedMassGrams`) ≥ 0,9 (repo-eier/lege-valg). Anti-overdriv:
+        en delsum løftes til fullt anslag (`/ energidekning`) så faktoren ikke blir for høy. Nytt additivt
+        felt `EnergyPerServing.coveredMassGrams`. Wiret inn i `recipe-data.ts` (`energyPerServingKcal` +
+        nytt `energyPerServingKcalIsEstimate`); `RecipeDetail` merker anslag med «~» + fotnote (som
+        avrundings-fotnoten). Fullt kildebelagte oppskrifter uendret. Tester.
+  - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
+        til steg).
 
 ## Historikk
 
