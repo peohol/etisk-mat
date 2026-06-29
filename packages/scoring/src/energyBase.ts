@@ -11,9 +11,12 @@ import type { RecipeNutrientsPerServing } from "./recipeNutrients";
  * Denne funksjonen åpner for skalering ved TILSTREKKELIG (men ikke nødvendigvis 100 %) dekning, uten å
  * villede:
  *
- *  1. **Dekningsgate (repo-eier-beslutt: ≥ 0,9):** både linjebasert masse-dekning (`massCoverage`) OG
- *     energidekning etter masse (`coveredMassGrams / totalResolvedMassGrams`) må være ≥ `minCoverage`.
- *     Da er det målbare gapet lite.
+ *  1. **Dekningsgate (repo-eier-beslutt: ≥ 0,9):** både masse-dekning OG energidekning etter masse
+ *     (`coveredMassGrams / totalResolvedMassGrams`) må være ≥ `minCoverage`. Masse-dekningen måles
+ *     etter VEKT, ikke linjeantall: uløste linjer begrenses ovenfra (`upperBoundGrams`, volum × maks
+ *     tetthet), slik at bittesmå krydder-/volumlinjer ikke blokkerer skalering (Fase 8). Kan en uløst
+ *     linje ikke begrenses (telt vare uten kjent vekt), faller vi tilbake til den strenge linjebaserte
+ *     `massCoverage`. Da er det målbare gapet lite uansett.
  *  2. **Anti-overdriv:** en delsum (energi fra udekkede linjer mangler) gir for lav base → for høy
  *     skaleringsfaktor. Vi justerer derfor basen OPP proporsjonalt med energidekningen
  *     (`amountPerServing / energyMassCoverage`), under antakelsen om jevn energitetthet over den løste
@@ -79,8 +82,23 @@ export function energyBaseForScaling(
   }
   const energyMassCoverage = Math.min(1, coveredMass / resolvedMass);
 
-  // Begge gap må være under terskelen før vi tilbyr skalering.
-  if (nutrients.massCoverage < minCoverage) return null;
+  // Begge gap må være over terskelen før vi tilbyr skalering.
+  // Masse-dekning etter VEKT: behandle uløste linjer ved deres øvre masse-grense (volum × maks tetthet),
+  // så en bittesmå krydderlinje uten tetthet ikke straffes som om den var en hel «manglende» rett. Kan
+  // én uløst linje ikke begrenses (telt vare uten kjent vekt → `upperBoundGrams` undefined), faller vi
+  // konservativt tilbake til den strenge linjebaserte `massCoverage`.
+  const unresolved = nutrients.unresolvedMassLines;
+  if (unresolved.length > 0) {
+    const allBoundable = unresolved.every((l) => l.upperBoundGrams !== undefined);
+    if (allBoundable) {
+      const unresolvedUpperBound = unresolved.reduce((sum, l) => sum + (l.upperBoundGrams ?? 0), 0);
+      const denom = resolvedMass + unresolvedUpperBound;
+      const massWeightCoverage = denom > 0 ? resolvedMass / denom : 0;
+      if (massWeightCoverage < minCoverage) return null;
+    } else if (nutrients.massCoverage < minCoverage) {
+      return null;
+    }
+  }
   if (energyMassCoverage < minCoverage) return null;
 
   // Anti-overdriv: løft delsummen opp til et fullt anslag for den løste massen.

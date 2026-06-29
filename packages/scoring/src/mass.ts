@@ -31,6 +31,32 @@ import type { Ingredient, Recipe, RecipeIngredient } from "@etisk-mat/domain";
 export type MassResolutionReason =
   "missing_density" | "missing_ingredient" | "missing_canonical_mass";
 
+/**
+ * Konservativ ØVRE tetthet (g/ml) for å begrense massen til en uløst VOLUM-linje ovenfra. De aller
+ * fleste matvarer ligger godt under dette (vann 1,0; de fleste 0,3–1,5; salt ~2,2 som fast stoff).
+ * Et trygt tak gjør vekt-baserte dekningssjekker KONSERVATIVE: vi overestimerer den ukjente massen, så
+ * en linje må være reelt liten for å regnes som neglisjerbar. Brukes når vi kjenner VOLUMET (ts/ss/ml)
+ * men mangler tettheten for å regne om til gram (Fase 8, vekt-basert dekningsterskel).
+ */
+export const MAX_PLAUSIBLE_FOOD_DENSITY_G_PER_ML = 2;
+
+/**
+ * Øvre grense (gram) for massen til en linje vi IKKE kunne løse, når den i det hele tatt kan begrenses:
+ *  - kanonisk `g`: mengden selv (eksakt – f.eks. en gram-oppgitt linje uten ingrediensdata).
+ *  - kanonisk `ml`: volum × `MAX_PLAUSIBLE_FOOD_DENSITY_G_PER_ML` (vi kjenner volumet, mangler tetthet).
+ *  - ellers (telt/uspesifisert mengde uten kjent volum/masse): `undefined` – kan ikke begrenses ovenfra.
+ *
+ * Lar en vekt-basert dekningssjekk behandle bittesmå krydder-/volumlinjer som neglisjerbare uten å
+ * dikte opp en eksakt masse for dem.
+ */
+export function unresolvedLineUpperBoundGrams(line: RecipeIngredient): number | undefined {
+  const { canonicalQuantity, canonicalUnit } = line;
+  if (canonicalQuantity === undefined || canonicalUnit === undefined) return undefined;
+  if (canonicalUnit === "g") return canonicalQuantity;
+  if (canonicalUnit === "ml") return canonicalQuantity * MAX_PLAUSIBLE_FOOD_DENSITY_G_PER_ML;
+  return undefined;
+}
+
 /** Strukturert, forklarbart masseresultat for én oppskriftslinje. */
 export interface IngredientMassResult {
   ingredientId: string;
@@ -188,8 +214,16 @@ export function resolveRecipeIngredientMasses(
 export interface RecipeMassLines {
   /** Linjer som fikk masse, i oppskriftens rekkefølge. */
   resolvedMassLines: { ingredientId: string; grams: number }[];
-  /** Linjer uten beregnbar masse, med årsak. */
-  unresolvedMassLines: { ingredientId: string; reason: MassResolutionReason }[];
+  /**
+   * Linjer uten beregnbar masse, med årsak og (når mulig) en ØVRE grense for massen i gram
+   * (`upperBoundGrams`, fra `unresolvedLineUpperBoundGrams`). `undefined` når linjen ikke kan begrenses
+   * ovenfra (telt/uspesifisert uten kjent volum). Lar konsumenter veie uløste linjer konservativt.
+   */
+  unresolvedMassLines: {
+    ingredientId: string;
+    reason: MassResolutionReason;
+    upperBoundGrams?: number;
+  }[];
   totalLines: number;
   resolvedLines: number;
   /** Sum av de løste linjenes masse (gram). Delsum når dekningen er ufullstendig. */
@@ -206,17 +240,26 @@ export function resolveRecipeMassLines(
   ingredientsById: ReadonlyMap<string, Ingredient>,
 ): RecipeMassLines {
   const resolvedMassLines: { ingredientId: string; grams: number }[] = [];
-  const unresolvedMassLines: { ingredientId: string; reason: MassResolutionReason }[] = [];
-  for (const result of resolveRecipeIngredientMasses(recipe, ingredientsById)) {
+  const unresolvedMassLines: {
+    ingredientId: string;
+    reason: MassResolutionReason;
+    upperBoundGrams?: number;
+  }[] = [];
+  // `resolveRecipeIngredientMasses` bevarer oppskriftens linjerekkefølge, så `results[i]` ↔
+  // `recipe.ingredients[i]`. Linjen trengs for å begrense en uløst volum-/gram-linje ovenfra.
+  const results = resolveRecipeIngredientMasses(recipe, ingredientsById);
+  results.forEach((result, i) => {
     if (result.ok && result.grams !== undefined) {
       resolvedMassLines.push({ ingredientId: result.ingredientId, grams: result.grams });
     } else {
+      const line = recipe.ingredients[i];
       unresolvedMassLines.push({
         ingredientId: result.ingredientId,
         reason: result.reason ?? "missing_density",
+        upperBoundGrams: line ? unresolvedLineUpperBoundGrams(line) : undefined,
       });
     }
-  }
+  });
   return {
     resolvedMassLines,
     unresolvedMassLines,

@@ -66,3 +66,26 @@ et gyldig positivt tall, eller når en av dekningene er under terskelen.
 - **Snillere terskel (≥ 0,80):** flest oppskrifter, men restfeil opp mot ~20 % – mer avhengig av
   anslags-merkingen for ikke å villede. Forkastet.
 - **Ingen oppjustering (bruk delsummen direkte):** ville systematisk overdrevet skaleringen. Forkastet.
+
+## Tillegg (2026-06-29): masse-dekning etter VEKT, ikke linjeantall
+
+Den første versjonen gatet masse-dekningen på ANDEL LINJER med løst masse (`massCoverage = løste linjer /
+alle linjer`). Det viste seg for strengt for krydrede retter: f.eks. «Krydret tomatsuppe» har 7 linjer der
+2 krydder (pepper og kajennepepper, oppgitt i ts) mangler tetthet for ml→g. Linje-dekningen ble 5/7 ≈ 71 %
+(< 90 %) og blokkerte skalering – selv om de to krydderne i VEKT utgjør < 0,5 % av retten (tomater + fløte
+≈ 1737 g). Energidekningen var samtidig 100 %; det var altså bare den linjebaserte masse-gaten som feilet.
+
+Repo-eier (lege) valgte å fikse dette. Masse-gaten måler nå dekning etter **vekt**: hver uløst linje
+begrenses OVENFRA – for en volum-linje vet vi volumet (ts/ss/ml), så `upperBoundGrams = volum ×
+MAX_PLAUSIBLE_FOOD_DENSITY_G_PER_ML` (konservativt tak 2 g/ml); en gram-oppgitt linje uten ingrediensdata
+får sin eksakte mengde. Dekningen = `løst masse / (løst masse + Σ øvre grenser)`, og må være ≥ terskelen.
+Kan en uløst linje IKKE begrenses (telt vare uten kjent vekt/volum), faller vi konservativt tilbake til den
+strenge linjebaserte `massCoverage`. Taket gjør sjekken konservativ (overestimerer ukjent masse), så en
+linje må være reelt liten for å regnes som neglisjerbar. Tallet merkes fortsatt som anslag.
+
+Nytt: `unresolvedLineUpperBoundGrams` + `MAX_PLAUSIBLE_FOOD_DENSITY_G_PER_ML` i masselaget, og additivt
+`upperBoundGrams` på de uløste masse-linjene (`resolveRecipeMassLines` → `RecipeNutrientsPerServing`).
+Effekt: «Krydret tomatsuppe» og «Eggerøre» får nå kcal-skalering (anslag), uten å senke terskelen.
+
+**Oppfølging (besluttet samtidig):** legge inn kildebelagte tettheter (g/ml) for krydder over tid, så
+ts→g regnes eksakt (både mer nøyaktig kcal OG riktige gram i ingredienslista). Sporet i `TODO.md`.
