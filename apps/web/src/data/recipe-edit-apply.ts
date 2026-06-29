@@ -8,50 +8,114 @@
 
 import { RecipeIngredient, displayToCanonical, type DisplayUnit } from "@etisk-mat/domain";
 
-/** Admins mengde-/enhetsendring på én eksisterende linje. */
-export interface LineQuantityEdit {
-  linePosition: number;
-  displayQuantity: number;
-  displayUnit: DisplayUnit;
-  /** Valgfri fritekstnote (uten mengde – håndheves av detektoren, ikke her). */
-  note?: string;
+/** Alle visningsenheter, i fast rekkefølge. */
+export const ALL_DISPLAY_UNITS: readonly DisplayUnit[] = ["g", "ml", "ts", "ss", "stk"];
+
+/** Ingrediensdata mengdeomregningen kan trenge, fra korpuset (tetthet/standardvekt/delenhet-vekt). */
+export interface IngredientEditFacts {
+  /** Tetthet (g/ml) – kreves for å regne volum (ml/ts/ss) om til MASSE. */
+  densityGramPerMl?: number;
+  /** Standardvekt per hel stk (g). */
+  gramPerPiece?: number;
+  /** Kildebelagte delenhet-vekter (g per fedd/skive/båt, ADR 0099/0123), nøklet på delenhet. */
+  gramPerCountedUnit?: Record<string, number>;
 }
 
-/** Ingrediensdata mengdeomregningen kan trenge (kun `stk` → gram krever standardvekt). */
-export interface LineConversionFacts {
-  gramPerPiece?: number;
+/** Har originallinja en eksplisitt kanonisk MASSE vi kan skalere proporsjonalt? */
+function hasScalableExplicitMass(line: RecipeIngredient): boolean {
+  return (
+    line.canonicalQuantity !== undefined &&
+    line.canonicalUnit !== undefined &&
+    line.displayQuantity !== undefined &&
+    line.displayQuantity > 0
+  );
 }
 
 /**
- * Bygger ÉN redigert `RecipeIngredient` fra originalen + admins mengde/enhet. Den kanoniske mengden
- * regnes deterministisk fra visningsmengden (g/ml/ts/ss); `stk` får kanonisk gram KUN når standardvekt
- * finnes (ellers lagres linjen uten kanonisk mengde – tillatt for telt vare, ADR 0029). Ikke-mengde-felt
- * (form/condition/pynt/seksjon/underoppskrift) bevares. Kaster `ZodError` ved ugyldig resultat.
+ * Kan den deterministiske masse-/skåringslaget regne enheten om til MASSE for DENNE linja (uten ny
+ * dataimport)? `g` alltid; `ml/ts/ss` krever tetthet (volum→masse); `stk` krever standardvekt – delenhet-
+ * vekt for en delenhet-linje (countedUnit), ellers hel-vare-vekt – ELLER en skalerbar eksplisitt masse.
+ * Uoppløselige enheter sendes til agent-sporet (klassifikatoren), ikke lagret som et stille hull.
+ */
+export function isUnitUsableForLine(
+  unit: DisplayUnit,
+  facts: IngredientEditFacts,
+  original: RecipeIngredient,
+): boolean {
+  switch (unit) {
+    case "g":
+      return true;
+    case "ml":
+    case "ts":
+    case "ss":
+      return facts.densityGramPerMl !== undefined;
+    case "stk":
+      if (original.countedUnit !== undefined) {
+        return (
+          facts.gramPerCountedUnit?.[original.countedUnit] !== undefined ||
+          hasScalableExplicitMass(original)
+        );
+      }
+      return facts.gramPerPiece !== undefined || hasScalableExplicitMass(original);
+  }
+}
+
+/** Visningsenhetene admin kan VELGE for en linje – kun de som er oppløsbare til masse (Codex P2). */
+export function resolvableUnitsForLine(
+  facts: IngredientEditFacts,
+  original: RecipeIngredient,
+): DisplayUnit[] {
+  return ALL_DISPLAY_UNITS.filter((unit) => isUnitUsableForLine(unit, facts, original));
+}
+
+/**
+ * Bygger ÉN redigert `RecipeIngredient` fra originalen + admins mengde/enhet. Den kanoniske MASSEN regnes
+ * deterministisk: g/ml/ts/ss via `displayToCanonical`; `stk` via delenhet-vekt (delenhet-linje, beholder
+ * `countedUnit`-etiketten – ADR 0099), hel-vare-vekt, eller proporsjonal skalering av en eksisterende
+ * eksplisitt masse. Ikke-mengde-felt (form/condition/pynt/seksjon/underoppskrift) bevares. Kalleren
+ * gater på `isUnitUsableForLine` FØR dette, så en uoppløselig enhet aldri når hit.
  */
 export function buildEditedIngredientLine(
   original: RecipeIngredient,
   edit: { displayQuantity: number; displayUnit: DisplayUnit; note?: string },
-  facts: LineConversionFacts = {},
+  facts: IngredientEditFacts = {},
 ): RecipeIngredient {
   let canonicalQuantity: number | undefined;
   let canonicalUnit: "g" | "ml" | undefined;
+  let countedUnit: string | undefined;
+
   if (edit.displayUnit !== "stk") {
     const canonical = displayToCanonical(edit.displayQuantity, edit.displayUnit);
     canonicalQuantity = canonical.quantity;
     canonicalUnit = canonical.unit;
+  } else if (original.countedUnit !== undefined) {
+    // Delenhet-linje (f.eks. «fedd»): behold etiketten, bruk delenhet-vekten (ALDRI hel-vare-vekt).
+    countedUnit = original.countedUnit;
+    const perCountedUnit = facts.gramPerCountedUnit?.[original.countedUnit];
+    if (perCountedUnit !== undefined) {
+      canonicalQuantity = edit.displayQuantity * perCountedUnit;
+      canonicalUnit = "g";
+    } else if (hasScalableExplicitMass(original)) {
+      canonicalQuantity =
+        original.canonicalQuantity! * (edit.displayQuantity / original.displayQuantity!);
+      canonicalUnit = original.canonicalUnit;
+    }
   } else if (facts.gramPerPiece !== undefined) {
-    const canonical = displayToCanonical(edit.displayQuantity, "stk", {
-      gramPerPiece: facts.gramPerPiece,
-    });
-    canonicalQuantity = canonical.quantity;
-    canonicalUnit = canonical.unit;
+    canonicalQuantity = edit.displayQuantity * facts.gramPerPiece;
+    canonicalUnit = "g";
+  } else if (hasScalableExplicitMass(original)) {
+    canonicalQuantity =
+      original.canonicalQuantity! * (edit.displayQuantity / original.displayQuantity!);
+    canonicalUnit = original.canonicalUnit;
   }
-  // `stk` uten standardvekt: ingen kanonisk mengde (telt vare, ADR 0029) – bevisst utelatt.
+  // `stk` uten oppløselig masse: ingen kanonisk mengde (telt vare, ADR 0029) – men kalleren har gatet
+  // bort dette via isUnitUsableForLine, så det skjer i praksis ikke for en «umiddelbar» redigering.
 
   return RecipeIngredient.parse({
     ingredientId: original.ingredientId,
     displayQuantity: edit.displayQuantity,
     displayUnit: edit.displayUnit,
+    ...(countedUnit !== undefined ? { countedUnit } : {}),
     ...(canonicalQuantity !== undefined ? { canonicalQuantity, canonicalUnit } : {}),
     ...(edit.note ? { note: edit.note } : {}),
     // Bevar ikke-mengde-feltene (mengdeendring rører dem ikke).
@@ -74,12 +138,15 @@ export interface LineEditState {
 /**
  * Bygger hele den redigerte ingredienslista fra originalene + per-linje-tilstand. Fjernede linjer
  * droppes; mengde-endrede bygges om (kanonisk re-regnet); uendrede beholdes. Rekkefølgen bevares for de
- * gjenværende. Ren funksjon. `factsByIngredientId` gir standardvekt for `stk`-linjer.
+ * gjenværende. Ren funksjon. `factsByIngredientId` gir omregningsfakta per ingrediens.
+ *
+ * VIKTIG: `original` skal være den GJELDENDE (ev. allerede overlagte) ingredienslista, slik at en ny
+ * redigering bygger OPPÅ tidligere lagrede endringer i stedet for å overskrive dem (Codex P2).
  */
 export function buildOverrideIngredients(
   original: readonly RecipeIngredient[],
   editsByPosition: ReadonlyMap<number, LineEditState>,
-  factsByIngredientId: ReadonlyMap<string, LineConversionFacts>,
+  factsByIngredientId: ReadonlyMap<string, IngredientEditFacts>,
 ): RecipeIngredient[] {
   const result: RecipeIngredient[] = [];
   original.forEach((line, position) => {

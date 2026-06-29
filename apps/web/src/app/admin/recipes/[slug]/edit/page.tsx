@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
 import { publishedRecipes } from "@/lib/recipe-data";
+import { applyRecipeOverride } from "@/data/recipe-override";
+import { isUnitUsableForLine, resolvableUnitsForLine } from "@/data/recipe-edit-apply";
+import { editFactsByIngredientId } from "@/data/recipe-edit-facts";
+import { getRecipeOverrideRepository } from "@/lib/supabase/recipe-override";
 import { BackLink, Banner, PageHeader } from "../../../_components/admin-ui";
 import type { PillTone } from "../../../_components/labels";
 import { RecipeEditor, type EditorLine } from "./RecipeEditor";
@@ -48,8 +52,16 @@ export default async function EditRecipePage({
   const { status } = await searchParams;
   const banner = status ? STATUS_BANNER[status] : undefined;
 
-  const recipe = (await publishedRecipes()).find((candidate) => candidate.slug === slug);
-  if (!recipe) notFound();
+  const bundled = (await publishedRecipes()).find((candidate) => candidate.slug === slug);
+  if (!bundled) notFound();
+
+  // Vis (og rediger oppå) den GJELDENDE oppskriften: et eksisterende overlegg er fasit (Codex P2), så
+  // tidligere lagrede endringer vises og bygges videre på.
+  const overrideRepo = getRecipeOverrideRepository();
+  const existing = overrideRepo
+    ? await overrideRepo.findByRecipeId(bundled.id).catch(() => null)
+    : null;
+  const recipe = existing ? applyRecipeOverride(bundled, existing) : bundled;
 
   // Hvilke linjer brukes i et tilberedningssteg (for å varsle at fjerning krever agentgjennomgang).
   const usedInStep = new Set<number>();
@@ -64,8 +76,17 @@ export default async function EditRecipePage({
     name: nameByIngredientId.get(line.ingredientId) ?? line.ingredientId,
     displayQuantity: line.displayQuantity,
     displayUnit: line.displayUnit,
+    countedUnit: line.countedUnit,
     unspecifiedQuantity: line.unspecifiedQuantity === true,
     usedInStep: usedInStep.has(position),
+    // Kun enheter som kan regnes om til masse tilbys (Codex P2). En delenhet-linje låses til delenheten
+    // (["stk"] når den er oppløsbar, ellers [] = kan ikke redigeres her ennå).
+    resolvableUnits:
+      line.countedUnit !== undefined
+        ? isUnitUsableForLine("stk", editFactsByIngredientId.get(line.ingredientId) ?? {}, line)
+          ? (["stk"] as const).slice()
+          : []
+        : resolvableUnitsForLine(editFactsByIngredientId.get(line.ingredientId) ?? {}, line),
   }));
 
   return (

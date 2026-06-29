@@ -17,12 +17,14 @@ export interface EditorLine {
   name: string;
   displayQuantity?: number;
   displayUnit?: DisplayUnit;
+  /** Telt delenhet («fedd»/«skive»/«båt»); låser enheten til delenheten. */
+  countedUnit?: string;
   unspecifiedQuantity: boolean;
   /** Brukes linja i et tilberedningssteg? (Fjerning ⇒ krever agentgjennomgang.) */
   usedInStep: boolean;
+  /** Enhetene admin kan velge for linja (kun masse-oppløsbare). Tom ⇒ kan ikke redigere mengde her. */
+  resolvableUnits: DisplayUnit[];
 }
-
-const DISPLAY_UNITS: DisplayUnit[] = ["g", "ml", "ts", "ss", "stk"];
 
 interface LineState {
   quantity: string;
@@ -46,7 +48,7 @@ export function RecipeEditor({
         line.position,
         {
           quantity: line.displayQuantity !== undefined ? String(line.displayQuantity) : "",
-          unit: line.displayUnit ?? "g",
+          unit: line.displayUnit ?? line.resolvableUnits[0] ?? "g",
           removed: false,
         },
       ]),
@@ -60,6 +62,8 @@ export function RecipeEditor({
     });
 
   // Live-klassifisering: bygg endringene fra tilstanden og avgjør spor (samme kjerne som server-siden).
+  // UI-et tilbyr KUN masse-oppløsbare enheter, så «umiddelbar» her speiler server-gaten; «agent» trigges
+  // av fjerning av en steg-brukt ingrediens.
   const { feedback, hasChanges } = useMemo(() => {
     const changes: RecipeEditChange[] = [];
     for (const line of lines) {
@@ -71,24 +75,25 @@ export function RecipeEditor({
       }
       const qty = Number(ls.quantity.replace(",", "."));
       if (!Number.isFinite(qty) || qty <= 0) continue;
-      const changed = line.displayQuantity !== qty || line.displayUnit !== ls.unit;
-      if (changed) {
-        changes.push({
-          type: "set_quantity",
-          linePosition: line.position,
-          displayQuantity: qty,
-          displayUnit: ls.unit,
-        });
-      }
+      if (line.displayQuantity === qty && line.displayUnit === ls.unit) continue;
+      changes.push({
+        type: "set_quantity",
+        linePosition: line.position,
+        displayQuantity: qty,
+        displayUnit: ls.unit,
+      });
     }
     const lineById = new Map(lines.map((line) => [line.position, line]));
     const ctx: RecipeEditContext = {
       isKnownIngredient: () => true,
-      isUnitUsable: () => true,
+      isUnitUsable: () => true, // UI begrenser valgene til oppløsbare enheter
       lineIngredientId: (pos) => lineById.get(pos)?.ingredientId,
       isLineUsedInStep: (pos) => lineById.get(pos)?.usedInStep ?? false,
     };
-    return { feedback: recipeEditFeedback(classifyRecipeEdit(changes, ctx)), hasChanges: changes.length > 0 };
+    return {
+      feedback: recipeEditFeedback(classifyRecipeEdit(changes, ctx)),
+      hasChanges: changes.length > 0,
+    };
   }, [state, lines]);
 
   return (
@@ -100,6 +105,8 @@ export function RecipeEditor({
         {lines.map((line) => {
           const ls = state[line.position];
           if (!ls) return null;
+          const locked = line.resolvableUnits.length === 0;
+          const isCounted = line.countedUnit !== undefined;
           return (
             <li
               key={line.position}
@@ -108,32 +115,51 @@ export function RecipeEditor({
               }`}
             >
               <span className="min-w-[10rem] flex-1 font-medium text-gray-900">{line.name}</span>
-              <input
-                type="number"
-                name={`qty_${line.position}`}
-                step="any"
-                min="0"
-                value={ls.quantity}
-                disabled={ls.removed}
-                onChange={(event) => update(line.position, { quantity: event.target.value })}
-                placeholder={line.unspecifiedQuantity ? "etter smak" : "Mengde"}
-                className="w-24 rounded border border-gray-300 px-2 py-1 text-sm disabled:bg-gray-100"
-              />
-              <select
-                name={`unit_${line.position}`}
-                value={ls.unit}
-                disabled={ls.removed}
-                onChange={(event) =>
-                  update(line.position, { unit: event.target.value as DisplayUnit })
-                }
-                className="rounded border border-gray-300 px-2 py-1 text-sm disabled:bg-gray-100"
-              >
-                {DISPLAY_UNITS.map((unit) => (
-                  <option key={unit} value={unit}>
-                    {unit}
-                  </option>
-                ))}
-              </select>
+
+              {locked ? (
+                <span className="text-sm text-gray-500">
+                  {line.displayQuantity ?? "?"} {line.countedUnit ?? line.displayUnit ?? ""} (kan
+                  ikke redigeres her ennå)
+                </span>
+              ) : (
+                <>
+                  <input
+                    type="number"
+                    name={`qty_${line.position}`}
+                    step="any"
+                    min="0"
+                    value={ls.quantity}
+                    disabled={ls.removed}
+                    onChange={(event) => update(line.position, { quantity: event.target.value })}
+                    placeholder={line.unspecifiedQuantity ? "etter smak" : "Mengde"}
+                    className="w-24 rounded border border-gray-300 px-2 py-1 text-sm disabled:bg-gray-100"
+                  />
+                  {isCounted ? (
+                    <>
+                      {/* Delenhet (f.eks. «fedd») er låst – hel-vare-vekt brukes aldri (ADR 0099). */}
+                      <span className="text-sm text-gray-700">{line.countedUnit}</span>
+                      <input type="hidden" name={`unit_${line.position}`} value="stk" />
+                    </>
+                  ) : (
+                    <select
+                      name={`unit_${line.position}`}
+                      value={ls.unit}
+                      disabled={ls.removed}
+                      onChange={(event) =>
+                        update(line.position, { unit: event.target.value as DisplayUnit })
+                      }
+                      className="rounded border border-gray-300 px-2 py-1 text-sm disabled:bg-gray-100"
+                    >
+                      {line.resolvableUnits.map((unit) => (
+                        <option key={unit} value={unit}>
+                          {unit}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </>
+              )}
+
               <label className="flex items-center gap-1 text-sm text-gray-600">
                 <input
                   type="checkbox"
