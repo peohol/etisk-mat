@@ -206,5 +206,13 @@
     "canonicalName": "Cheddar",
     "category": "meieri",
     "rationale": "Auto-hentet fra Matvaretabellen («Cheddar, gulost», matvarekode 01.027). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "13.033",
+    "ingredientId": "ing-mvt-vann",
+    "slug": "vann",
+    "canonicalName": "Vann",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Vann, drikkevann», matvarekode 13.033). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

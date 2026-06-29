@@ -60,15 +60,15 @@
       },
       {
         "ingredientId": "ing-mvt-miso",
-        "displayQuantity": 4,
-        "displayUnit": "ss",
-        "canonicalQuantity": 60,
-        "canonicalUnit": "ml",
+        "displayQuantity": 70,
+        "displayUnit": "g",
+        "canonicalQuantity": 70,
+        "canonicalUnit": "g",
         "section": "Tomatsaus",
         "optional": false
       },
       {
-        "ingredientId": "ing-vann",
+        "ingredientId": "ing-mvt-vann",
         "displayQuantity": 200,
         "displayUnit": "ml",
         "canonicalQuantity": 200,
