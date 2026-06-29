@@ -133,81 +133,42 @@
   outline-offset: 2px;
 }
 
-/* ── <details>: myk åpning + venstre markeringslinje ─────────────────────────────
-   Global stil for alle <details> i appen. To mål:
-   1) Åpningen skjer gradvis (animert), ikke et brått hopp.
+/* ── <details>: jevn åpne/lukke-animasjon + venstre markeringslinje ───────────────
+   Global stil for alle animerte <details> i appen (komponenten <AnimatedDetails>).
+   To mål:
+   1) Åpning OG lukking animeres jevnt – uten å animere `height: auto`.
    2) Innholdet (alt unntatt <summary>) skilles visuelt fra øvrig tekst med en
       vertikal linje og et innrykk til venstre.
 
-   ::details-content pakker alt UNNTATT <summary> i én boks, så vi kan styre både
-   linjen/innrykket og høyde-animasjonen på hele innholdet i ett. Vi bruker
-   progressiv forbedring: moderne nettlesere får ::details-content; eldre får en
-   fallback der linjen/innrykket legges på de direkte barna og åpningen tones inn. */
-
-/* Moderne nettlesere: ::details-content finnes. */
-@supports selector(::details-content) {
-  .em-app details::details-content {
-    margin-top: var(--em-space-2);
-    margin-left: var(--em-space-2);
-    padding-left: var(--em-space-4);
-    border-left: 2px solid var(--em-line-strong);
-  }
-
-  /* Gradvis åpning: animer høyden fra 0 → auto. Krever interpolate-size for at
-     `auto` skal kunne interpoleres; content-visibility animeres diskret så
-     innholdet faktisk vises/skjules i takt med høyden. */
-  @supports (interpolate-size: allow-keywords) {
-    .em-app {
-      interpolate-size: allow-keywords;
-    }
-    .em-app details::details-content {
-      block-size: 0;
-      overflow: clip;
-      opacity: 0;
-      transition:
-        block-size 0.26s ease,
-        opacity 0.22s ease,
-        content-visibility 0.26s allow-discrete;
-    }
-    .em-app details[open]::details-content {
-      block-size: auto;
-      opacity: 1;
-    }
-  }
+   Teknikk: innholdet ligger i en grid (.em-details-body) som går mellom
+   `grid-template-rows: 0fr` (klemt) og `1fr` (full høyde). Den indre boksen
+   (.em-details-inner) har `overflow: hidden; min-height: 0` så innholdet klippes
+   rent uten layout-hopp. Åpne/lukke-koreografien (hold [open] til lukkeanimasjonen
+   er ferdig, tving reflow) styres i komponenten; CSS-en under definerer kun
+   start-/slutt-tilstandene og overgangen. */
+.em-app .em-details-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s ease;
+}
+.em-app details[open] > .em-details-body {
+  grid-template-rows: 1fr;
+}
+.em-app .em-details-inner {
+  overflow: hidden;
+  min-height: 0;
+  /* Topp-luft + markeringslinje med innrykk til venstre. Ligger på den indre boksen
+     (innenfor overflow), så ingenting av dette vises når innholdet er klemt til 0fr. */
+  padding: var(--em-space-2) 0 0 var(--em-space-4);
+  margin-left: var(--em-space-2);
+  border-left: 2px solid var(--em-line-strong);
 }
 
-/* Fallback (nettlesere uten ::details-content): linje/innrykk på direkte barn, og
-   en myk inntoning når <details> åpnes. */
-@supports not (selector(::details-content)) {
-  .em-app details > :not(summary) {
-    margin-left: var(--em-space-2);
-    padding-left: var(--em-space-4);
-    border-left: 2px solid var(--em-line-strong);
-  }
-  .em-app details[open] > :not(summary) {
-    animation: em-details-open 0.26s ease;
-  }
-}
-
-@keyframes em-details-open {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Respekter brukere som ber om mindre bevegelse: dropp animasjon/overgang,
-   men behold linjen og innrykket (rent visuelt, ikke bevegelse). */
+/* Respekter brukere som ber om mindre bevegelse: dropp overgangen (komponenten faller
+   da tilbake til en ren toggle), men behold linjen og innrykket. */
 @media (prefers-reduced-motion: reduce) {
-  .em-app details::details-content {
+  .em-app .em-details-body {
     transition: none;
-  }
-  .em-app details[open] > :not(summary) {
-    animation: none;
   }
 }
 

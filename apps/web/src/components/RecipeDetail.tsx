@@ -26,6 +26,7 @@ import {
   SourceTag,
 } from "@etisk-mat/ui";
 import type { ExplanationSubject, NutritionRow, SourceLike } from "@etisk-mat/ui";
+import { AnimatedDetails } from "@/components/AnimatedDetails";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
@@ -1014,14 +1015,13 @@ export function RecipeDetail({
                   </p>
                 ) : null}
                 {priceBreakdownLines.length > 0 ? (
-                  <details style={{ marginTop: 10 }}>
-                    <summary
-                      className="em-faint"
-                      style={{ fontSize: 12.5, cursor: "pointer", userSelect: "none" }}
-                    >
-                      Slik er anslaget regnet ut ({priceBreakdownLines.length} ingredienser)
-                    </summary>
-                    <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 6 }}>
+                  <AnimatedDetails
+                    style={{ marginTop: 10 }}
+                    summaryClassName="em-faint"
+                    summaryStyle={{ fontSize: 12.5, cursor: "pointer", userSelect: "none" }}
+                    summary={`Slik er anslaget regnet ut (${priceBreakdownLines.length} ingredienser)`}
+                  >
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                       {priceBreakdownLines.map((line, lineIndex) => (
                         <div key={lineIndex} style={{ fontSize: 12.5, lineHeight: 1.4 }}>
                           <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
@@ -1065,7 +1065,7 @@ export function RecipeDetail({
                         </div>
                       ) : null}
                     </div>
-                  </details>
+                  </AnimatedDetails>
                 ) : null}
                 <div
                   style={{

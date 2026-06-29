@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import type { SourceApprovalStatus } from "@etisk-mat/domain";
 import { assessedSources, isApprovedForFullUse } from "@etisk-mat/sources";
+import { AnimatedDetails } from "@/components/AnimatedDetails";
 
 export const metadata: Metadata = {
   title: "Kildevurdering (dev) – Etisk mat",
@@ -145,11 +146,12 @@ export default function AdminSourcesPage() {
                 </ul>
               ) : null}
 
-              <details className="mt-3 text-sm">
-                <summary className="cursor-pointer text-gray-600 hover:text-gray-900">
-                  Detaljer (lisens, kvalitet, hva som mangler)
-                </summary>
-                <div className="mt-2 space-y-2 text-gray-700">
+              <AnimatedDetails
+                className="mt-3 text-sm"
+                summaryClassName="cursor-pointer text-gray-600 hover:text-gray-900"
+                summary="Detaljer (lisens, kvalitet, hva som mangler)"
+              >
+                <div className="space-y-2 text-gray-700">
                   {assessment.reviewDoc ? (
                     <p>
                       <span className="font-medium">Vurderingsdossier: </span>
@@ -193,7 +195,7 @@ export default function AdminSourcesPage() {
                     </div>
                   ) : null}
                 </div>
-              </details>
+              </AnimatedDetails>
             </li>
           );
         })}
