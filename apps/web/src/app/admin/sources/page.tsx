@@ -149,7 +149,7 @@ export default function AdminSourcesPage() {
                 <summary className="cursor-pointer text-gray-600 hover:text-gray-900">
                   Detaljer (lisens, kvalitet, hva som mangler)
                 </summary>
-                <div className="mt-2 space-y-2 border-l-2 border-gray-100 pl-3 text-gray-700">
+                <div className="mt-2 space-y-2 text-gray-700">
                   {assessment.reviewDoc ? (
                     <p>
                       <span className="font-medium">Vurderingsdossier: </span>

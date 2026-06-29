@@ -133,6 +133,84 @@
   outline-offset: 2px;
 }
 
+/* ── <details>: myk åpning + venstre markeringslinje ─────────────────────────────
+   Global stil for alle <details> i appen. To mål:
+   1) Åpningen skjer gradvis (animert), ikke et brått hopp.
+   2) Innholdet (alt unntatt <summary>) skilles visuelt fra øvrig tekst med en
+      vertikal linje og et innrykk til venstre.
+
+   ::details-content pakker alt UNNTATT <summary> i én boks, så vi kan styre både
+   linjen/innrykket og høyde-animasjonen på hele innholdet i ett. Vi bruker
+   progressiv forbedring: moderne nettlesere får ::details-content; eldre får en
+   fallback der linjen/innrykket legges på de direkte barna og åpningen tones inn. */
+
+/* Moderne nettlesere: ::details-content finnes. */
+@supports selector(::details-content) {
+  .em-app details::details-content {
+    margin-top: var(--em-space-2);
+    margin-left: var(--em-space-2);
+    padding-left: var(--em-space-4);
+    border-left: 2px solid var(--em-line-strong);
+  }
+
+  /* Gradvis åpning: animer høyden fra 0 → auto. Krever interpolate-size for at
+     `auto` skal kunne interpoleres; content-visibility animeres diskret så
+     innholdet faktisk vises/skjules i takt med høyden. */
+  @supports (interpolate-size: allow-keywords) {
+    .em-app {
+      interpolate-size: allow-keywords;
+    }
+    .em-app details::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size 0.26s ease,
+        opacity 0.22s ease,
+        content-visibility 0.26s allow-discrete;
+    }
+    .em-app details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}
+
+/* Fallback (nettlesere uten ::details-content): linje/innrykk på direkte barn, og
+   en myk inntoning når <details> åpnes. */
+@supports not (selector(::details-content)) {
+  .em-app details > :not(summary) {
+    margin-left: var(--em-space-2);
+    padding-left: var(--em-space-4);
+    border-left: 2px solid var(--em-line-strong);
+  }
+  .em-app details[open] > :not(summary) {
+    animation: em-details-open 0.26s ease;
+  }
+}
+
+@keyframes em-details-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Respekter brukere som ber om mindre bevegelse: dropp animasjon/overgang,
+   men behold linjen og innrykket (rent visuelt, ikke bevegelse). */
+@media (prefers-reduced-motion: reduce) {
+  .em-app details::details-content {
+    transition: none;
+  }
+  .em-app details[open] > :not(summary) {
+    animation: none;
+  }
+}
+
 /* ── Scrollbar (palett-tilpasset) ──────────────────────────────────────────────
    Tynn, myk scrollbar i sand/taupe som flatene, med luft rundt «thumben» (3px gjennomsiktig kant
    + avrundet). Gjelder hele siden og interne scroll-flater (bl.a. «Filtrer og sorter»). Hex i
