@@ -391,6 +391,25 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 
+## Opprydding: alt oppskrifts-/ingrediensinnhold i databasen (DB som fasit)
+
+> Repo-eier (2026-06-29) ville rydde i dobbeltsporet der innholdet som vises bor i repoet
+> (pipeline-køen → innebakt `published-recipes.generated.json` + Matvaretabellen-snapshot), mens
+> databasen har skjemaet men står tom for det. Valgt: **trinnvis** flytting med web som til slutt
+> leser **ferskt fra databasen**.
+
+- [~] **Steg 1 – seed hele det publiserte korpuset til databasen (ADR 0132):** ny idempotent, guardet
+      dev-seed (`seed:published-corpus`) som skriver alle publiserte oppskrifter (16, 117 linjer) +
+      pipeline-ingrediens-utkast (5) + kilde-records/snapshots, med Matvaretabellen-korpuset (50) som
+      FK-grunnlag. Speiler eksempeloppskrift-seeden (ADR 0049): rene `prepare`/`seed`-funksjoner,
+      UUIDv5-remapping, dry-run som standard, GitHub Actions-workflow + runbook. Skår/strukturerte steg
+      seedes bevisst ikke (re-beregnes / egen tabell). Enhetstester + pg-integrasjonstest (hele køen
+      seeder uten invariantfeil). **Gjenstår:** kjøre seeden mot DEV (manuell/workflow) og verifisere.
+- [ ] **Steg 2 – web leser oppskrifter/ingredienser live fra databasen:** bytt visningsstiene
+      (`recipe-data.ts`/`published-recipes.ts`/`published-ingredients.ts`) til å hente fra Supabase per
+      forespørsel (som `getLiveIngredientDetail` allerede gjør for ingrediensdetaljer), og pensjonér det
+      innebakte `published-recipes.generated.json`. Egen ADR/PR.
+
 ## Historikk
 
 Den tidligere lange loggen «Fra kritisk gjennomgang» (fullført arbeid t.o.m. ADR ~0109) er fjernet for
