@@ -56,6 +56,40 @@ const MATVARETABELLEN_TAG: SourceLike = {
  * har bare `source.id`/`title` (ennå ingen kilderegister-rad) – bevar dem, så en manuelt fylt rad
  * ikke feilattribueres til Matvaretabellen (samme mønster som `distinctImpactSourceTags`).
  */
+/**
+ * Deduper næringsbevis per næringsstoff (`valueUnit` + `valueBasis`), og BEVARER rekkefølgen. Ved
+ * overlapp vinner det FØRSTE beviset – kallerne legger korpus-bevisene først, så Matvaretabellen
+ * (måltall) vinner over admin-innlagte verdier (som bare skal fylle hull). Uten dette ville et
+ * overlappende næringsstoff gitt en duplikat rad i næringstabellen OG dobbelttelling i helseskåren.
+ * Ikke-tall-bevis (uten `value`/`valueUnit`) beholdes alltid.
+ */
+export function dedupeNutrientEvidence(items: readonly EvidenceItem[]): EvidenceItem[] {
+  const seen = new Set<string>();
+  const result: EvidenceItem[] = [];
+  for (const item of items) {
+    if (item.value === undefined || item.valueUnit === undefined) {
+      result.push(item);
+      continue;
+    }
+    const key = `${nutrientKeyUnit(item.valueUnit)}::${item.valueBasis ?? ""}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(item);
+  }
+  return result;
+}
+
+/**
+ * Normaliserer enheten i dedup-nøkkelen så legacy- og kanonisk SUKKER (`g_sugar` / `g_total_sugar`,
+ * ADR 0100) regnes som SAMME næringsstoff. Uten dette kunne en admin-innlagt `g_total_sugar` overleve
+ * ved siden av et korpus-`g_sugar` (og omvendt) og dermed skygge for / erstatte korpusverdien i både
+ * tabell og skår – i strid med «admin fyller bare hull». Korpuset sender `g_total_sugar` FØR `g_sugar`
+ * (nutrientMapping), så «behold første» beholder den kanoniske korpusverdien.
+ */
+function nutrientKeyUnit(valueUnit: string): string {
+  return valueUnit === "g_sugar" || valueUnit === "g_total_sugar" ? "sugar" : valueUnit;
+}
+
 export function distinctNutritionSourceTags(items: readonly EvidenceItem[]): SourceLike[] {
   const seen = new Set<string>();
   const tags: SourceLike[] = [];
@@ -152,11 +186,12 @@ export interface PublishedIngredientNutrition {
  */
 export function publishedIngredientNutrition(ingredient: Ingredient): PublishedIngredientNutrition {
   // Union korpus-bevis med admin-innlagte næringsbevis (enter_data), så et manuelt fylt hull teller
-  // i BÅDE næringstabellen og helseskåren – konsistent med oppskriftsskåringen.
-  const all = [
+  // i BÅDE næringstabellen og helseskåren – konsistent med oppskriftsskåringen. Korpus FØRST, så
+  // dedup-en under lar Matvaretabellen vinne over admin ved overlapp på samme næringsstoff.
+  const all = dedupeNutrientEvidence([
     ...(healthEvidenceByIngredientId.get(ingredient.id) ?? []),
     ...(adminHealthEvidenceByIngredientId.get(ingredient.id) ?? []),
-  ];
+  ]);
   const filtered = all.filter(
     (item) =>
       item.value !== undefined && item.valueUnit !== undefined && item.valueBasis === "per_100g",
