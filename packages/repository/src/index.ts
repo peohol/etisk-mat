@@ -116,6 +116,12 @@ export type {
   IngredientDataBorrowRowStore,
 } from "./supabase/ingredientDataBorrowRow";
 
+// Supabase-backet RecipeOverride-repository (admin-redigering, ADR 0132).
+export { SupabaseRecipeOverrideRepository } from "./supabase/recipeOverrideRepository";
+export { createSupabaseRecipeOverrideStore } from "./supabase/recipeOverrideStore";
+export { fromRecipeOverrideRow } from "./supabase/recipeOverrideRow";
+export type { RecipeOverrideRow, RecipeOverrideRowStore } from "./supabase/recipeOverrideRow";
+
 // Supabase-backet ProvenanceRun-repository (Fase 8B-2C-ii-a).
 export { SupabaseProvenanceRunRepository } from "./supabase/provenanceRunRepository";
 export { createSupabaseProvenanceRunStore } from "./supabase/provenanceRunStore";

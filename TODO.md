@@ -136,7 +136,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           ctx)` som avgjør spor per endring (hele settet er «umiddelbart» kun hvis ingen endring krever
           agent) + `recipeEditFeedback` (repo-eiers ordlyd: «Oppdater oppskriften nå» / «Overlat til
           agentene nå») + tester. Ingen persistens/UI/pipeline ennå.
-    - [ ] **Slice 2:** DB-migrasjon `recipe_overrides` + RPC + repository (speiler ADR 0124/0131).
+    - [x] **Slice 2:** DB-migrasjon `recipe_overrides` (text-nøkkel `recipe_id`, jsonb `ingredients`,
+          RLS uten policyer) + atomiske RPC-er (`upsert_recipe_override`/`delete_recipe_override`,
+          service_role) + `verify.sql`-sjekker; domenemodell `RecipeOverride` (validerer hele
+          ingredienslista mot `RecipeIngredient`); `SupabaseRecipeOverrideRepository` (+ row/store-mapping,
+          `findByRecipeId` for lese-stien) + tester. «DB vinner»-mønster (speiler ADR 0124/0131). Kjørt mot DEV.
     - [ ] **Slice 3:** web-lesesti union-er overlegg inn i `pipelineRecipeView` (recompute, «DB vinner»).
     - [ ] **Slice 4:** admin-redigeringsflate (UI) med live-klassifisering + to-modus bekreft + server-actions.
     - [ ] **Slice 5:** agent-sporet – edit-som-krever-agent → `recipe_submissions`/requeue m/redigerings-kontekst.
