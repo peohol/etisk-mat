@@ -15,8 +15,9 @@ import type { RecipeNutrientsPerServing } from "./recipeNutrients";
  *     (`coveredMassGrams / totalResolvedMassGrams`) må være ≥ `minCoverage`. Masse-dekningen måles
  *     etter VEKT, ikke linjeantall: uløste linjer begrenses ovenfra (`upperBoundGrams`, volum × maks
  *     tetthet), slik at bittesmå krydder-/volumlinjer ikke blokkerer skalering (Fase 8). Kan en uløst
- *     linje ikke begrenses (telt vare uten kjent vekt), faller vi tilbake til den strenge linjebaserte
- *     `massCoverage`. Da er det målbare gapet lite uansett.
+ *     linje ikke begrenses (telt vare uten kjent vekt), faller vi tilbake til en linjebasert dekning.
+ *     «Etter smak»-linjer (bevisst mengdeløse, ADR 0054) er neglisjerbare og holdes HELT utenfor
+ *     dekningssjekken. Da er det målbare gapet lite uansett.
  *  2. **Anti-overdriv:** en delsum (energi fra udekkede linjer mangler) gir for lav base → for høy
  *     skaleringsfaktor. Vi justerer derfor basen OPP proporsjonalt med energidekningen
  *     (`amountPerServing / energyMassCoverage`), under antakelsen om jevn energitetthet over den løste
@@ -82,12 +83,22 @@ export function energyBaseForScaling(
   }
   const energyMassCoverage = Math.min(1, coveredMass / resolvedMass);
 
+  // «Etter smak»-linjer (bevisst mengdeløse, ADR 0054) er neglisjerbare: de har ingen oppgitt mengde
+  // og ~0 kcal, så de holdes HELT utenfor masse-dekningssjekken (repo-eier-beslutning) – de skal ikke
+  // blokkere skalering. En TELT vare uten kjent standardvekt (`missing_canonical_mass`) kan derimot
+  // være en reell mengde og teller fortsatt med.
+  const unspecifiedCount = nutrients.unresolvedMassLines.filter(
+    (l) => l.reason === "unspecified_quantity",
+  ).length;
+  const unresolved = nutrients.unresolvedMassLines.filter(
+    (l) => l.reason !== "unspecified_quantity",
+  );
+
   // Begge gap må være over terskelen før vi tilbyr skalering.
   // Masse-dekning etter VEKT: behandle uløste linjer ved deres øvre masse-grense (volum × maks tetthet),
   // så en bittesmå krydderlinje uten tetthet ikke straffes som om den var en hel «manglende» rett. Kan
   // én uløst linje ikke begrenses (telt vare uten kjent vekt → `upperBoundGrams` undefined), faller vi
-  // konservativt tilbake til den strenge linjebaserte `massCoverage`.
-  const unresolved = nutrients.unresolvedMassLines;
+  // konservativt tilbake til en linjebasert dekning (også der holdes «etter smak»-linjer utenfor).
   if (unresolved.length > 0) {
     const allBoundable = unresolved.every((l) => l.upperBoundGrams !== undefined);
     if (allBoundable) {
@@ -95,8 +106,11 @@ export function energyBaseForScaling(
       const denom = resolvedMass + unresolvedUpperBound;
       const massWeightCoverage = denom > 0 ? resolvedMass / denom : 0;
       if (massWeightCoverage < minCoverage) return null;
-    } else if (nutrients.massCoverage < minCoverage) {
-      return null;
+    } else {
+      const effectiveTotalLines = nutrients.totalLines - unspecifiedCount;
+      const lineCoverage =
+        effectiveTotalLines > 0 ? nutrients.resolvedLines / effectiveTotalLines : 0;
+      if (lineCoverage < minCoverage) return null;
     }
   }
   if (energyMassCoverage < minCoverage) return null;

@@ -302,6 +302,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         eller eksakt gram), dekning = `løst / (løst + Σ øvre grenser)`; ubegrensbare linjer (telt vare uten
         vekt) faller tilbake til linjebasert. Additivt `upperBoundGrams` på uløste masse-linjer. «Krydret
         tomatsuppe» og «Eggerøre» får nå kcal-skalering (anslag). Tester.
+  - [x] **«Etter smak»-ingredienser teller ikke mot terskelen (ADR 0125-tillegg 2):** bevisst
+        mengdeløse linjer (`unspecifiedQuantity`, ADR 0054, f.eks. «salt etter smak») er neglisjerbare
+        og holdes utenfor kcal-skalerings-terskelen. Nytt `MassResolutionReason`-alternativ
+        `unspecified_quantity` (skilt fra `missing_canonical_mass` = telt vare uten standardvekt, som
+        fortsatt blokkerer). «Amerikanske pannekaker», «Bruschetta», «Guacamole», «Salsa», «Tabbouleh»
+        får nå kcal-skalering; «Lasagne»/«Pico de gallo» forblir blokkert (ekte ukjente mengder). Tester.
   - [ ] **Oppfølging – kildebelagte tettheter (g/ml) for krydder:** legg inn tetthet for pepper,
         kajennepepper m.fl. så ts→g regnes EKSAKT (mer nøyaktig kcal + riktige gram i ingredienslista).
         Kajennepepper finnes ikke i korpuset ennå. Per-ingrediens, krever kildebelagt data.

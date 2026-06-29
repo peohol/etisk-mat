@@ -89,3 +89,24 @@ Effekt: «Krydret tomatsuppe» og «Eggerøre» får nå kcal-skalering (anslag)
 
 **Oppfølging (besluttet samtidig):** legge inn kildebelagte tettheter (g/ml) for krydder over tid, så
 ts→g regnes eksakt (både mer nøyaktig kcal OG riktige gram i ingredienslista). Sporet i `TODO.md`.
+
+## Tillegg 2 (2026-06-29): «etter smak»-ingredienser teller ikke mot dekningen
+
+Etter vekt-baseringen var f.eks. «Amerikanske pannekaker» fortsatt blokkert. Eneste uløste linje var
+**«salt etter smak»** – en BEVISST mengdeløs ingrediens (`unspecifiedQuantity`, ADR 0054), ikke et
+datahull. Den har ingen oppgitt mengde (ingen volum å begrense ovenfra) og ~0 kcal, men den dro
+linje-dekningen ned til 5/6 = 83 % og tvang linjebasert fallback.
+
+Repo-eier (lege) valgte å la slike «etter smak»-linjer være **neglisjerbare**: de holdes HELT utenfor
+kcal-skalerings-terskelen (verken teller eller blokkerer). Skille fra telte varer:
+
+- Nytt `MassResolutionReason`-alternativ `unspecified_quantity` (egen årsak for `unspecifiedQuantity`-
+  linjer), distinkt fra `missing_canonical_mass` (telt vare uten kjent standardvekt – kan være en reell
+  mengde og blokkerer fortsatt).
+- `energyBaseForScaling` filtrerer bort `unspecified_quantity`-linjer før dekningssjekken, og holder dem
+  utenfor nevneren også i den linjebaserte fallbacken (`resolvedLines / (totalLines − antall etter-smak)`).
+
+Effekt: «Amerikanske pannekaker», «Bruschetta», «Guacamole», «Salsa» og «Tabbouleh» får nå kcal-skalering
+(anslag). «Lasagne» og «Pico de gallo» forblir blokkert – de har EKTE ukjente mengder (telte varer uten
+standardvekt / manglende tetthet), som dekkes av tetthets-/standardvekt-oppfølgingen, ikke av denne
+terskeljusteringen. kcal merkes fortsatt som anslag.

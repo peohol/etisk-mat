@@ -115,6 +115,18 @@ describe("resolveIngredientMassGrams", () => {
     expect(result.assumptions.length).toBeGreaterThan(0);
   });
 
+  it("bevisst mengdeløs linje («etter smak») → unspecified_quantity, ikke missing_canonical_mass", () => {
+    const toTaste: RecipeIngredient = {
+      ingredientId: "ing-salt",
+      unspecifiedQuantity: true,
+      optional: false,
+    };
+    const result = resolveIngredientMassGrams(toTaste, makeIngredient("ing-salt"));
+    expect(result.ok).toBe(false);
+    expect(result.reason).toBe("unspecified_quantity");
+    expect(result.grams).toBeUndefined();
+  });
+
   it("hel-vare stk med standardvekt → antall × gramPerPiece (ADR 0060)", () => {
     const wholeLine: RecipeIngredient = {
       ingredientId: "ing-lok",
