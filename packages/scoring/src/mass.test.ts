@@ -6,6 +6,8 @@ import {
   resolveIngredientMassGrams,
   resolveRecipeIngredientMasses,
   resolveRecipeMassLines,
+  unresolvedLineUpperBoundGrams,
+  MAX_PLAUSIBLE_FOOD_DENSITY_G_PER_ML,
 } from "./index";
 
 const TS = "2026-06-01T00:00:00.000Z";
@@ -336,7 +338,10 @@ describe("resolveRecipeMassLines", () => {
       { ingredientId: "a", grams: 100 },
       { ingredientId: "c", grams: 50 },
     ]);
-    expect(r.unresolvedMassLines).toEqual([{ ingredientId: "b", reason: "missing_density" }]);
+    // ml-linje uten tetthet: vi kjenner volumet (100 ml) ⇒ øvre masse-grense = 100 × maks tetthet.
+    expect(r.unresolvedMassLines).toEqual([
+      { ingredientId: "b", reason: "missing_density", upperBoundGrams: 200 },
+    ]);
     expect(r.totalLines).toBe(3);
     expect(r.resolvedLines).toBe(2);
     expect(r.totalResolvedMassGrams).toBeCloseTo(150, 6);
@@ -365,6 +370,31 @@ describe("resolveRecipeMassLines", () => {
     expect(r.unresolvedMassLines).toEqual([
       { ingredientId: "kapsel", reason: "missing_canonical_mass" },
     ]);
+    // Telt stk-linje uten kanonisk masse kan ikke begrenses ovenfra.
+    expect(r.unresolvedMassLines[0]?.upperBoundGrams).toBeUndefined();
     expect(r.totalResolvedMassGrams).toBeCloseTo(100, 6);
+  });
+});
+
+describe("unresolvedLineUpperBoundGrams", () => {
+  it("kanonisk gram: eksakt mengde", () => {
+    expect(unresolvedLineUpperBoundGrams(makeLine("x", "g", 12))).toBe(12);
+  });
+
+  it("kanonisk ml: volum × maks tetthet (konservativt tak)", () => {
+    expect(unresolvedLineUpperBoundGrams(makeLine("x", "ml", 5))).toBeCloseTo(
+      5 * MAX_PLAUSIBLE_FOOD_DENSITY_G_PER_ML,
+      6,
+    );
+  });
+
+  it("telt enhet uten kanonisk mengde: ikke begrensbar (undefined)", () => {
+    const countLine: RecipeIngredient = {
+      ingredientId: "x",
+      displayQuantity: 2,
+      displayUnit: "stk",
+      optional: false,
+    };
+    expect(unresolvedLineUpperBoundGrams(countLine)).toBeUndefined();
   });
 });

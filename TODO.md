@@ -295,6 +295,16 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         felt `EnergyPerServing.coveredMassGrams`. Wiret inn i `recipe-data.ts` (`energyPerServingKcal` +
         nytt `energyPerServingKcalIsEstimate`); `RecipeDetail` merker anslag med «~» + fotnote (som
         avrundings-fotnoten). Fullt kildebelagte oppskrifter uendret. Tester.
+  - [x] **Masse-dekning etter VEKT, ikke linjeantall (ADR 0125-tillegg):** den linjebaserte masse-gaten
+        var for streng for krydrede retter (f.eks. «Krydret tomatsuppe»: 2 av 7 linjer er krydder i ts
+        uten tetthet → 5/7 = 71 % blokkerte, selv om krydderne veier < 0,5 %). Masse-gaten måler nå etter
+        vekt: uløste linjer begrenses ovenfra (`unresolvedLineUpperBoundGrams`: volum × maks tetthet 2 g/ml,
+        eller eksakt gram), dekning = `løst / (løst + Σ øvre grenser)`; ubegrensbare linjer (telt vare uten
+        vekt) faller tilbake til linjebasert. Additivt `upperBoundGrams` på uløste masse-linjer. «Krydret
+        tomatsuppe» og «Eggerøre» får nå kcal-skalering (anslag). Tester.
+  - [ ] **Oppfølging – kildebelagte tettheter (g/ml) for krydder:** legg inn tetthet for pepper,
+        kajennepepper m.fl. så ts→g regnes EKSAKT (mer nøyaktig kcal + riktige gram i ingredienslista).
+        Kajennepepper finnes ikke i korpuset ennå. Per-ingrediens, krever kildebelagt data.
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 

@@ -13,6 +13,8 @@ function nutrients(opts: {
   totalResolvedMassGrams?: number;
   massCoverage?: number;
   unresolvedLines?: number;
+  /** Eksplisitte uløste linjer med valgfri øvre masse-grense (overstyrer `unresolvedLines`). */
+  unresolved?: { upperBoundGrams?: number }[];
   omitKcal?: boolean;
 }): RecipeNutrientsPerServing {
   const {
@@ -22,8 +24,16 @@ function nutrients(opts: {
     totalResolvedMassGrams = 1000,
     massCoverage = 1,
     unresolvedLines = 0,
+    unresolved,
     omitKcal = false,
   } = opts;
+  const unresolvedMassLines = (
+    unresolved ?? Array.from({ length: unresolvedLines }, () => ({}) as { upperBoundGrams?: number })
+  ).map((l, i) => ({
+    ingredientId: `missing-${i}`,
+    reason: "missing_density" as const,
+    ...(l.upperBoundGrams !== undefined ? { upperBoundGrams: l.upperBoundGrams } : {}),
+  }));
   return {
     servings: 2,
     totalResolvedMassGrams,
@@ -31,10 +41,7 @@ function nutrients(opts: {
     massCoverage,
     resolvedLines: 2,
     totalLines: 2,
-    unresolvedMassLines: Array.from({ length: unresolvedLines }, (_, i) => ({
-      ingredientId: `missing-${i}`,
-      reason: "missing_ingredient" as const,
-    })),
+    unresolvedMassLines,
     nutrientsPerServing: {},
     energyPerServing: omitKcal
       ? {}
@@ -120,10 +127,68 @@ describe("energyBaseForScaling", () => {
         coveredMassGrams: 1000,
         totalResolvedMassGrams: 1000,
         massCoverage: 0.8, // for mange linjer uten masse
-        unresolvedLines: 1,
+        unresolvedLines: 1, // ubegrensbar (ingen upperBoundGrams) ⇒ linjebasert fallback
       }),
     );
     expect(r).toBeNull();
+  });
+
+  it("slipper gjennom når uløst masse er neglisjerbar etter VEKT (bittesmå krydder)", () => {
+    // Speiler «Krydret tomatsuppe»: linjebasert dekning er lav (krydder i ts), men de uløste linjene
+    // veier nesten ingenting. Da skal vekt-dekningen tillate skalering selv om masseCoverage er 0,71.
+    const r = energyBaseForScaling(
+      nutrients({
+        kcalPerServing: 870,
+        complete: true, // alle LØSTE linjer har kcal
+        coveredMassGrams: 1736,
+        totalResolvedMassGrams: 1736,
+        massCoverage: 0.71, // linjebasert ville blokkert (5/7)
+        unresolved: [{ upperBoundGrams: 5 }, { upperBoundGrams: 1.25 }],
+      }),
+    );
+    expect(r).not.toBeNull();
+    expect(r?.isEstimate).toBe(true);
+    expect(r?.baseKcalPerServing).toBeCloseTo(870, 6); // energidekning 100 % ⇒ ingen oppjustering
+  });
+
+  it("blokkerer når den begrensede uløste massen er for stor etter VEKT", () => {
+    const r = energyBaseForScaling(
+      nutrients({
+        kcalPerServing: 400,
+        complete: true,
+        coveredMassGrams: 1000,
+        totalResolvedMassGrams: 1000,
+        massCoverage: 0.95, // linjebasert ville sluppet gjennom …
+        unresolved: [{ upperBoundGrams: 200 }], // … men 1000 / 1200 = 0,83 etter vekt ⇒ null
+      }),
+    );
+    expect(r).toBeNull();
+  });
+
+  it("faller tilbake til linjebasert dekning når en uløst linje ikke kan begrenses", () => {
+    // Ubegrensbar uløst linje (telt vare uten kjent vekt): bruk den strenge linjebaserte masseCoverage.
+    const pass = energyBaseForScaling(
+      nutrients({
+        kcalPerServing: 400,
+        complete: true,
+        coveredMassGrams: 1000,
+        totalResolvedMassGrams: 1000,
+        massCoverage: 0.95,
+        unresolved: [{}], // ingen upperBoundGrams
+      }),
+    );
+    expect(pass).not.toBeNull();
+    const fail = energyBaseForScaling(
+      nutrients({
+        kcalPerServing: 400,
+        complete: true,
+        coveredMassGrams: 1000,
+        totalResolvedMassGrams: 1000,
+        massCoverage: 0.8,
+        unresolved: [{}],
+      }),
+    );
+    expect(fail).toBeNull();
   });
 
   it("respekterer en snillere terskel via minCoverage", () => {
