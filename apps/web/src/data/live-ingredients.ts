@@ -6,7 +6,7 @@
 // Når miljøvariablene ikke er satt (lokalt/CI uten secrets) returneres `not_configured` slik at siden
 // viser en tydelig melding i stedet for å feile. Reelle feil fanges og logges KUN server-side.
 
-import type { Ingredient, Score } from "@etisk-mat/domain";
+import type { EvidenceItem, Ingredient, Score } from "@etisk-mat/domain";
 import {
   createSupabaseEvidenceItemStore,
   createSupabaseServerClient,
@@ -15,6 +15,11 @@ import {
   SupabaseSourceSnapshotRepository,
 } from "@etisk-mat/repository";
 import { ingredientHealthScore } from "@etisk-mat/scoring";
+import {
+  impactScoresFromEvidence,
+  type IngredientImpactScores,
+} from "@/data/ingredient-impact";
+import { priceViewFromEvidence, type IngredientPriceView } from "@/data/ingredient-price";
 
 /** Næringstall per 100 g for én ingrediens, nøklet på `EvidenceValueUnit` (f.eks. `g_protein`). */
 export type NutritionPer100g = Partial<Record<string, number>>;
@@ -85,6 +90,15 @@ export interface LiveIngredientDetail {
    * i stedet for en intetsigende gulv-skår).
    */
   healthScore: Score | null;
+  /**
+   * Miljø-/dyrevelferdsskår fra ingrediensens `environment`/`welfare`-bevis i databasen (Fase 5). For en
+   * LIVE ingrediens (ikke i det publiserte korpuset) ligger disse bevisene kun i Supabase, så katalog-
+   * stiens statiske `@etisk-mat/impact`-datasett (nøklet på korpus-id) treffer dem ikke – derfor hentes
+   * de her, korpus-uavhengig.
+   */
+  impact: IngredientImpactScores;
+  /** Pris (kr/kg) fra ingrediensens `price`-bevis i databasen, eller `null` uten brukbar prisrad. */
+  priceView: IngredientPriceView | null;
 }
 
 export type LiveIngredientDetailResult =
@@ -129,8 +143,65 @@ function dropRedundantLegacySugar<T extends { valueUnit: string }>(rows: T[]): T
 }
 
 /**
- * Leser én ingrediens (på slug) med alle dens per-100g `health`-bevis, inkludert kilde-påstand og
- * confidence per verdi. Kaster aldri – returnerer en forklarende tilstand.
+ * Utleder PURT alle dimensjons-visninger/-skår for en live ingrediens fra dens validerte bevis (alle
+ * dimensjoner – `health`/`environment`/`welfare`/`price`). Trukket ut fra `getLiveIngredientDetail` så
+ * routingen kan testes uten Supabase. Ren funksjon; ingen database/nettverk.
+ *
+ *  - Næringstabell + helseskår: fra `health`-bevisene (samme `health@1.x`-formel som korpus-stien).
+ *  - Miljø/dyrevelferd: via `impactScoresFromEvidence` (samme kjerne som katalog-stien), men matet med
+ *    DATABASENS bevis i stedet for de statiske impact-datasettene – så en live ingrediens (egne
+ *    UUID-er, ikke i korpuset) faktisk får miljø/velferd når Supabase har bevis.
+ *  - Pris: via `priceViewFromEvidence` (kr/kg fra `price`-bevis), kilde bevart.
+ */
+export function deriveLiveIngredientDimensions(
+  ingredient: Ingredient,
+  items: readonly EvidenceItem[],
+): {
+  evidence: NutritionEvidenceDetail[];
+  healthScore: Score | null;
+  impact: IngredientImpactScores;
+  priceView: IngredientPriceView | null;
+} {
+  const healthItems = items.filter((item) => item.dimension === "health");
+  const environmentItems = items.filter((item) => item.dimension === "environment");
+  const welfareItems = items.filter((item) => item.dimension === "welfare");
+  const priceItems = items.filter((item) => item.dimension === "price");
+
+  // Næringstabellen: per-100g `health`-bevis i visningsrekkefølge (samme som korpus-stien).
+  const evidence: NutritionEvidenceDetail[] = dropRedundantLegacySugar(
+    healthItems
+      .filter(
+        (item) =>
+          item.valueBasis === "per_100g" &&
+          item.valueUnit !== undefined &&
+          item.value !== undefined,
+      )
+      .map((item) => ({
+        valueUnit: item.valueUnit as string,
+        value: item.value as number,
+        claim: item.claim,
+        confidence: item.confidence,
+        notes: item.notes ?? null,
+      })),
+  ).sort((a, b) => orderIndex(a.valueUnit) - orderIndex(b.valueUnit));
+
+  // Helseskår: kun når formelen faktisk BRUKTE bevis (ellers en misvisende gulv-skår).
+  let healthScore: Score | null = null;
+  if (healthItems.length > 0) {
+    // health@1.2.0 (nutrient profiling) ved utvidet næringsdata, ellers health@1.1.0 (ADR 0100).
+    const computed = ingredientHealthScore({ ingredient, evidence: [...healthItems] });
+    healthScore = computed.explanation.evidenceIds.length > 0 ? computed : null;
+  }
+
+  const impact = impactScoresFromEvidence(ingredient, environmentItems, welfareItems);
+  const priceView = priceViewFromEvidence(priceItems);
+
+  return { evidence, healthScore, impact, priceView };
+}
+
+/**
+ * Leser én ingrediens (på slug) med ALLE dens kildebelagte bevis (næring/miljø/velferd/pris) og
+ * tilhørende skår/visninger. Kaster aldri – returnerer en forklarende tilstand.
  */
 export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredientDetailResult> {
   if (typeof window !== "undefined") {
@@ -150,46 +221,31 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
       return { status: "not_found" };
     }
 
-    // Avgrenset uttrekk: kun helse-bevis for DENNE ingrediensen (ikke hele bevistabellen).
-    const healthRows = await createSupabaseEvidenceItemStore(client).selectWhere({
+    // Avgrenset uttrekk: ALLE dimensjoners bevis for DENNE ingrediensen (ikke hele bevistabellen) – så
+    // miljø/velferd/pris vises korpus-uavhengig (Fase 5), ikke bare næring.
+    const rows = await createSupabaseEvidenceItemStore(client).selectWhere({
       subjectType: "ingredient",
       subjectId: ingredient.id,
-      dimension: "health",
     });
-    const evidence: NutritionEvidenceDetail[] = dropRedundantLegacySugar(
-      healthRows
-        .filter(
-          (row) => row.value_basis === "per_100g" && row.value_unit !== null && row.value !== null,
-        )
-        .map((row) => ({
-          valueUnit: row.value_unit as string,
-          value: row.value as number,
-          claim: row.claim,
-          confidence: row.confidence,
-          notes: row.notes,
-        })),
-    ).sort((a, b) => orderIndex(a.valueUnit) - orderIndex(b.valueUnit));
 
-    // Helseskår fra de samme bevisene: map rader -> validerte EvidenceItem (krever kilde-snapshot)
-    // og kjør den godkjente formelen. Kun når det finnes helsebevis; ellers null («ikke vurdert»).
-    let healthScore: Score | null = null;
-    if (healthRows.length > 0) {
+    // Map rader -> validerte EvidenceItem (krever oppløselig kilde-snapshot; bevis uten kilde brukes
+    // ikke, provenance-krav). Snapshotene hentes bare når det faktisk finnes bevis.
+    let items: EvidenceItem[] = [];
+    if (rows.length > 0) {
       const snapshots = await SupabaseSourceSnapshotRepository.fromSupabaseClient(client).list();
       const snapshotById = new Map(snapshots.map((snapshot) => [snapshot.id, snapshot]));
-      const items = healthRows.flatMap((row) => {
+      items = rows.flatMap((row) => {
         const source = snapshotById.get(row.source_snapshot_id);
-        // Bevis uten oppløselig kilde-snapshot brukes ikke i skåring (provenance-krav).
         return source ? [fromEvidenceItemRow(row, source)] : [];
       });
-      if (items.length > 0) {
-        // health@1.2.0 (nutrient profiling) ved utvidet næringsdata, ellers health@1.1.0 (ADR 0100).
-        const computed = ingredientHealthScore({ ingredient, evidence: items });
-        // Vis kun når formelen faktisk BRUKTE bevis (ellers en misvisende gulv-skår).
-        healthScore = computed.explanation.evidenceIds.length > 0 ? computed : null;
-      }
     }
 
-    return { status: "ok", detail: { ingredient, evidence, healthScore } };
+    const { evidence, healthScore, impact, priceView } = deriveLiveIngredientDimensions(
+      ingredient,
+      items,
+    );
+
+    return { status: "ok", detail: { ingredient, evidence, healthScore, impact, priceView } };
   } catch (error) {
     console.error("Feil ved henting av ingrediensdetalj fra Supabase:", error);
     return { status: "error" };

@@ -148,9 +148,17 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         helseskåren – samme union-mønster som miljø/velferd og pris. `nutritionSources` utledes per kilde
         (`distinctNutritionSourceTags`), så admin-fylte rader ikke feilattribueres til Matvaretabellen
         (ingredienssiden viser kildens eget merke). Tester.
-  - [ ] **Gjenstår:** «mangler data → review» (eksplisitt «ikke vurdert» vs. «ikke relevant» allerede
-        skilt for velferd); og live-stien (`getLiveIngredientDetail`) henter fortsatt bare `health`-bevis
-        fra Supabase (admin-union gjelder foreløpig katalog-/korpus-stien).
+  - [x] **Slice 5 – live-stien henter ALLE dimensjoner:** `getLiveIngredientDetail` leser nå
+        ingrediensens `environment`/`welfare`/`price`-bevis fra Supabase (ikke bare `health`) og utleder
+        miljø-/velferdsskår + kr/kg-pris via de samme rene kjernene som katalog-stien
+        (`impactScoresFromEvidence`/`priceViewFromEvidence`). Ny ren, testbar `deriveLiveIngredientDimensions`
+        ruter bevis per dimensjon. Ingredienssiden bruker disse for en LIVE ingrediens (egne UUID-er, ikke i
+        korpuset), så et hull admin har fylt i databasen viser miljø/velferd/pris i stedet for «Ikke vurdert»
+        – uten å vente på en `sync:recipes`-bundling. Katalog-/korpus-stien er uendret. Tester.
+  - [ ] **Gjenstår:** «mangler data → review» eksplisitt fra ingredienssiden (pipeline-detektorene
+        `missing_environment`/`missing_price`/`missing_welfare`/`missing_nutrition` dekker dette i køen;
+        gjenstår en direkte «meld inn»-vei fra selve ingredienssiden). «Ikke vurdert» vs. «ikke relevant»
+        er allerede skilt for velferd.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

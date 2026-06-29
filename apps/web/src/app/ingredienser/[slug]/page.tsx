@@ -377,10 +377,12 @@ export default async function IngredientDetailPage({
   // Kildemerker for helseskåren: korpus-stien utleder dem fra bevisene skåren faktisk brukte (så en
   // admin-fylt skår ikke feilattribueres); live-stien er Matvaretabellen-basert.
   const healthScoreSources = corpus ? corpus.healthScoreSources : [MATVARETABELLEN_TAG];
-  // Miljø/velferd: korpus-uavhengig (Fase 5). Bevisene ligger i `@etisk-mat/impact` nøklet på
-  // ingrediens-id, så også en live-ingrediens (ikke med i det publiserte korpuset) får miljø/velferd
-  // når id-en finnes i datasettene – f.eks. egg som vises i en oppskrift, men ikke var i korpuset.
-  const impact = ingredientImpactScores(ingredient);
+  // Miljø/velferd: korpus-uavhengig (Fase 5). For en KATALOG-ingrediens hentes skåren fra de statiske
+  // `@etisk-mat/impact`-datasettene (nøklet på korpus-id). En LIVE ingrediens (egne UUID-er, ikke i
+  // korpuset) har derimot bevisene kun i Supabase, så vi bruker det live-detaljen hentet derfra – ellers
+  // ville f.eks. en admin-innlagt live-ingrediens vist «Ikke vurdert» selv med bevis i databasen.
+  const liveDetail = live.status === "ok" ? live.detail : null;
+  const impact = !published && liveDetail ? liveDetail.impact : ingredientImpactScores(ingredient);
   const environmentScore = impact.environmentScore;
   const environmentSources = impact.environmentSources;
   const welfareScore = impact.welfareScore;
@@ -399,7 +401,10 @@ export default async function IngredientDetailPage({
   const usedIn = (await usedInRecipes(ingredient.id)).filter((recipe) =>
     isRecipeSlugVisible(recipe.slug, recipeVisibility),
   );
-  const price = ingredientPriceView(ingredient.id);
+  // Pris: katalog-ingrediens fra Kassalapp-snapshot/admin-bundle (korpus-nøklet); live-ingrediens fra
+  // sine `price`-bevis i Supabase (samme korpus-uavhengige mønster som miljø/velferd over, Fase 5).
+  const price =
+    !published && liveDetail ? liveDetail.priceView : ingredientPriceView(ingredient.id);
   // Pris vises som spenn (kr/kg) som standard, med «Typisk»-hovedtallet under – samme mønster som
   // oppskriftene (lang tankestrek, avrunding, «per», ingen konkrete varenavn).
   const priceKgLabel = price
