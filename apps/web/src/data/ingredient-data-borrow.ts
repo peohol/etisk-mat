@@ -57,6 +57,12 @@ export interface IngredientDataBorrowInfo {
  * gjelder uansett kilde.
  */
 export interface BorrowExpansion {
+  /**
+   * Stabil, INNHOLDSBASERT signatur av lånene utvidelsen bygger på (uavhengig av objekt-identitet).
+   * Brukes til rute-trygg memoisering av nedstrøms tunge beregninger (oppskriftsskåring): `react`-cache
+   * dedup-er kun innen en RSC-render, ikke i route handlers, så objekt-identitet er upålitelig der.
+   */
+  signature: string;
   /** Lånte næringsbevis per låntaker-id (union-es inn der næring konsumeres). */
   borrowedHealthEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]>;
   /** Lånt tetthet per låntaker-id (brukes når låntakeren selv mangler tetthet). */
@@ -65,6 +71,17 @@ export interface BorrowExpansion {
   applyBorrowedDensity(ingredient: Ingredient): Ingredient;
   /** «Lånt fra X»-info for en ingrediens, eller `null` når ingenting ble lånt. */
   borrowInfoFor(ingredientId: string): IngredientDataBorrowInfo | null;
+}
+
+/**
+ * Innholdssignatur for et sett lån: kun feltene som påvirker utvidelsen (låntaker + utlånere), sortert
+ * og uavhengig av rekkefølge. `rationale` utelates (påvirker ikke skåring/visning).
+ */
+function borrowSignature(borrows: readonly IngredientDataBorrow[]): string {
+  return borrows
+    .map((b) => `${b.ingredientId}|${b.nutritionFromId ?? ""}|${b.densityFromId ?? ""}`)
+    .sort()
+    .join(";");
 }
 
 function lenderInfo(lenderId: string | undefined): BorrowLender | undefined {
@@ -90,6 +107,7 @@ export function expandBorrowsFor(borrows: readonly IngredientDataBorrow[]): Borr
   );
 
   return {
+    signature: borrowSignature(borrows),
     borrowedHealthEvidenceByIngredientId: borrowedEvidenceByIngredientId,
     borrowedDensityByIngredientId,
     applyBorrowedDensity(ingredient: Ingredient): Ingredient {

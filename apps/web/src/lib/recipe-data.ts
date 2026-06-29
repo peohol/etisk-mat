@@ -1069,20 +1069,25 @@ async function approvedCandidateIds(): Promise<Set<string>> {
   );
 }
 
-// Innbakte + reviewable visningsmodeller rekalkulert med en DB∪seed-datalån-utvidelse, memoisert på
-// utvidelses-referansen. Kalles kun når det FAKTISK finnes DB-lån (ellers brukes de statiske,
-// seed-baserte `recipeViews`/`reviewableViewByCandidateId` uendret – ingen ekstra kost). Sammen med at
-// `loadActiveBorrowExpansion` er request-memoisert (samme utvidelses-objekt per forespørsel), skjer
-// rekalkuleringen én gang per forespørsel selv om `publishedRecipeViews()` kalles flere ganger.
-const activeBorrowViewsCache = new WeakMap<
-  BorrowExpansion,
+// Innbakte + reviewable visningsmodeller rekalkulert med en DB∪seed-datalån-utvidelse. Kalles kun når
+// det FAKTISK finnes DB-lån (ellers brukes de statiske, seed-baserte `recipeViews`/
+// `reviewableViewByCandidateId` uendret – ingen ekstra kost).
+//
+// Memoisert på utvidelsens INNHOLDS-signatur (ikke objekt-identitet): `react`-cache dedup-er kun innen
+// en RSC-render, så i route handlers (f.eks. søke-forhåndsvisning) ville objekt-identitet bommet og
+// rekalkulert alle oppskriftsvisninger flere ganger per request (Codex P2). Signatur-nøkkelen er
+// rute-trygg OG prosess-vid: samme lån-sett gjenbrukes på tvers av requests (resultatet er determi-
+// nistisk for et gitt lån-sett). En liten LRU begrenser minnet ved endrede lån-sett.
+const activeBorrowViewsCache = new Map<
+  string,
   { embedded: RecipeView[]; reviewable: Map<string, RecipeView> }
 >();
+const ACTIVE_BORROW_VIEWS_CACHE_MAX = 8;
 function activeBorrowViews(expansion: BorrowExpansion): {
   embedded: RecipeView[];
   reviewable: Map<string, RecipeView>;
 } {
-  const cached = activeBorrowViewsCache.get(expansion);
+  const cached = activeBorrowViewsCache.get(expansion.signature);
   if (cached) return cached;
   const data = loadPublishedPipelineData();
   const result = {
@@ -1093,7 +1098,12 @@ function activeBorrowViews(expansion: BorrowExpansion): {
       ),
     ),
   };
-  activeBorrowViewsCache.set(expansion, result);
+  // LRU-aktig: fjern eldste når taket nås (Map bevarer innsettingsrekkefølge).
+  if (activeBorrowViewsCache.size >= ACTIVE_BORROW_VIEWS_CACHE_MAX) {
+    const oldest = activeBorrowViewsCache.keys().next().value;
+    if (oldest !== undefined) activeBorrowViewsCache.delete(oldest);
+  }
+  activeBorrowViewsCache.set(expansion.signature, result);
   return result;
 }
 
