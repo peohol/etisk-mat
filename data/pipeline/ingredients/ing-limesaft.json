@@ -3,10 +3,10 @@
   "canonicalName": "Limesaft",
   "slug": "limesaft",
   "category": "frukt",
-  "densityGramPerMl": 1.038,
+  "description": "Limesaft har ingen egen oppføring i Matvaretabellen. Næring og tetthet lånes deklarativt fra sitronsaft (ADR 0130) – nær identisk sitrusjuice.",
   "evidenceIds": [],
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-06-17T08:28:00.047Z",
-  "updatedAt": "2026-06-17T08:28:00.047Z"
+  "updatedAt": "2026-06-29T00:00:00.000Z"
 }

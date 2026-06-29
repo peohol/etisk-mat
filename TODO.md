@@ -339,10 +339,14 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
     - [x] **Slice 1 – domene-primitiv:** `IngredientDataBorrow`-skjema (minst én utlåner, ingen selv-lån)
           + ren `expandIngredientDataBorrows` (bygger lånte næringsbevis via `buildBorrowedNutritionEvidence`
           + lånt tetthet, nøklet på låntaker; kjøres likt i web og worker) + tester. Additivt.
-    - [ ] **Slice 2 – register + web + UI:** kuratert register (limesaft → sitronsaft, kajennepepper →
-          chilipulver) m/korpus-håndheving; anvend i web-skåring + ingrediensside-banner «lånt fra X →»;
-          migrér de eksisterende ad-hoc-lånene (#364/#366) hit.
-    - [ ] **Slice 3 – worker-pipeline-skåring:** anvend lånet også utenfor web-bundlet.
+    - [x] **Slice 2 – register + web + UI:** kuratert register `INGREDIENT_DATA_BORROWS` (limesaft →
+          sitronsaft, kajennepepper → chilipulver) m/korpus-håndheving av utlåner. Delt web-modul
+          `@/data/ingredient-data-borrow` (utvider lån mot korpuset) brukt i oppskriftsskåring
+          (`recipe-data`), ingrediens-katalog (`published-ingredients` – setter lånt tetthet + tar med
+          utlånere så lenken virker) og ingrediensside (`published-ingredient-detail` – union lånt næring
+          + «lånt fra X»-info). Banner på `/ingredienser/[slug]`. **Migrert:** den statiske kajennepepper-
+          admin-bevis-fila (#366) og limesaft-FAO-tettheten (#364) er erstattet av registeret. Tester.
+    - [ ] **Slice 3 – worker-pipeline-skåring:** anvend lånet også utenfor web-bundlet (`runScoreStep`).
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 

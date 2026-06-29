@@ -15,6 +15,7 @@ export * from "./snapshotHash";
 export * from "./provenance";
 export * from "./matchFood";
 export * from "./resolveMassFacts";
+export * from "./ingredientDataBorrows";
 export * from "./acquireFood";
 export * from "./acquireRunner";
 export { parseIngredientName } from "./ingredientNameParser";

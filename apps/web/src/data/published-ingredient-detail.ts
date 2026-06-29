@@ -13,6 +13,11 @@ import { ingredientHealthScore } from "@etisk-mat/scoring";
 import type { SourceLike } from "@etisk-mat/ui";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
+import {
+  borrowedHealthEvidenceByIngredientId,
+  borrowInfoFor,
+  type IngredientDataBorrowInfo,
+} from "@/data/ingredient-data-borrow";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
 
 /** `health`-bevis (per 100 g) per ingrediens-id fra korpuset, for næringstabell + helseskår. */
@@ -178,6 +183,11 @@ export interface PublishedIngredientNutrition {
    * bevis → vis «Ikke vurdert») fra «ikke relevant» (plante → ikke vis velferd i det hele tatt).
    */
   welfareApplicable: boolean;
+  /**
+   * Deklarativt datalån (ADR 0130): satt når ingrediensen mangler egen næring/tetthet og låner fra en
+   * annen korpus-ingrediens. Ingredienssiden viser en «lånt fra X →»-forklaring med lenke. `null` ellers.
+   */
+  borrow: IngredientDataBorrowInfo | null;
 }
 
 /**
@@ -191,6 +201,9 @@ export function publishedIngredientNutrition(ingredient: Ingredient): PublishedI
   const all = dedupeNutrientEvidence([
     ...(healthEvidenceByIngredientId.get(ingredient.id) ?? []),
     ...(adminHealthEvidenceByIngredientId.get(ingredient.id) ?? []),
+    // Deklarativt datalån (ADR 0130): lånt næring for ingredienser uten egen (korpus FØRST, så lån
+    // bare fyller hull). Bevisene bærer utlånerens kilde med lavere confidence + «lånt»-merking.
+    ...(borrowedHealthEvidenceByIngredientId.get(ingredient.id) ?? []),
   ]);
   const filtered = all.filter(
     (item) =>
@@ -224,11 +237,15 @@ export function publishedIngredientNutrition(ingredient: Ingredient): PublishedI
   // Miljø/velferd: delt, korpus-uavhengig beregning fra `@etisk-mat/impact` (Fase 5).
   const impact = ingredientImpactScores(ingredient);
 
+  // Datalån (ADR 0130): «lånt fra X»-info når næring og/eller tetthet faktisk ble lånt for ingrediensen.
+  const borrow: IngredientDataBorrowInfo | null = borrowInfoFor(ingredient.id);
+
   return {
     evidence,
     nutritionSources,
     healthScore,
     healthScoreSources,
     ...impact,
+    borrow,
   };
 }

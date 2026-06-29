@@ -334,6 +334,33 @@ export default async function IngredientDetailPage({
   // Kildemerker for næringsradene: korpus-stien utleder dem (Matvaretabellen og/eller admin-innlagt,
   // så manuelt fylte rader ikke feilattribueres); live-stien er Matvaretabellen-basert.
   const nutritionSources = corpus ? corpus.nutritionSources : [MATVARETABELLEN_TAG];
+  // Deklarativt datalån (ADR 0130): «lånt fra X»-forklaring når næring/tetthet er lånt fra en lignende
+  // ingrediens (f.eks. limesaft ← sitronsaft). Bygges til menneskelesbare setninger med kildelenke.
+  const borrow = corpus?.borrow ?? null;
+  const borrowSentences: { text: string; lender: { name: string; slug: string } }[] = [];
+  if (
+    borrow?.nutritionFrom &&
+    borrow.densityFrom &&
+    borrow.nutritionFrom.id === borrow.densityFrom.id
+  ) {
+    borrowSentences.push({
+      text: `Vi mangler egne nærings- og tetthetsdata for ${ingredient.canonicalName}, så vi har lånt dem fra`,
+      lender: borrow.nutritionFrom,
+    });
+  } else {
+    if (borrow?.nutritionFrom) {
+      borrowSentences.push({
+        text: `Vi mangler næringsinnhold for ${ingredient.canonicalName}, så vi har lånt det fra`,
+        lender: borrow.nutritionFrom,
+      });
+    }
+    if (borrow?.densityFrom) {
+      borrowSentences.push({
+        text: `Vi mangler tetthetsdata for ${ingredient.canonicalName}, så vi har lånt dem fra`,
+        lender: borrow.densityFrom,
+      });
+    }
+  }
   // Vises «% av anbefalt daglig inntak» i det hele tatt? (Styrer undertittel + Helsedir-kilden.)
   const showsNutritionPercent = hasReferencePercent(evidence);
   const healthScore = corpus
@@ -420,6 +447,26 @@ export default async function IngredientDetailPage({
           ) : null}
         </div>
       </header>
+
+      {borrowSentences.length > 0 ? (
+        <div
+          className="em-card em-card--pad"
+          style={{ marginBottom: 22, maxWidth: 760, borderLeft: "3px solid var(--em-clay)" }}
+        >
+          {borrowSentences.map((sentence) => (
+            <p key={sentence.lender.slug} style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
+              {sentence.text}{" "}
+              <Link
+                href={`/ingredienser/${sentence.lender.slug}`}
+                style={{ color: "var(--em-clay)", textDecoration: "underline" }}
+              >
+                {sentence.lender.name} →
+              </Link>
+              , som er svært lik.
+            </p>
+          ))}
+        </div>
+      ) : null}
 
       <div className="emd-detail">
         <div className="emd-detail__main">
