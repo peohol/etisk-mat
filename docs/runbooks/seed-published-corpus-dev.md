@@ -4,7 +4,7 @@
 > bakes inn i web-bundlet (`published-recipes.generated.json`); Supabase har skjemaet, men selve
 > radene mangler. Denne seeden skriver HELE det publiserte korpuset til **dev/test**-Supabase, slik
 > at databasen blir fasit. Dette er **steg 1** i overgangen mot at web leser oppskrifter/ingredienser
-> live fra databasen (ADR 0132). Standard er dry-run; skriving krever eksplisitt opt-in.
+> live fra databasen (ADR 0133). Standard er dry-run; skriving krever eksplisitt opt-in.
 
 ## Hva seeden skriver
 
@@ -122,7 +122,7 @@ dev-databasen og kjør migrasjonene på nytt.
   oppskriften, men `recipes`-tabellen/`recipeRow.ts`/RPC-ene dropper `totalTimeMinutes`, `equipment`,
   `preparationSteps`, `cookingSteps`, `structuredSteps` (oppskriftsnivå) og `countedUnit`/`form`
   (linjenivå). Disse må legges til FØR steg 2 (live DB-lesing), ellers speiler ikke databasen det
-  innebakte bundlet. Sporet i `TODO.md` (ADR 0132).
+  innebakte bundlet. Sporet i `TODO.md` (ADR 0133).
 - Web-appen viser fortsatt oppskrifter fra det innebakte bundlet inntil steg 2 (live-lesing fra DB)
   er på plass – seeden alene endrer ikke hva brukeren ser.
 - Service-role-nøkkelen er sensitiv: kun server-side, aldri i repo/klient, logges aldri.

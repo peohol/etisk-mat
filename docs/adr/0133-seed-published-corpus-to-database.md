@@ -1,4 +1,4 @@
-# ADR 0132: Seed hele det publiserte korpuset til databasen (steg 1 mot DB som fasit)
+# ADR 0133: Seed hele det publiserte korpuset til databasen (steg 1 mot DB som fasit)
 
 - Status: Akseptert
 - Dato: 2026-06-29

@@ -422,7 +422,7 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
 > databasen har skjemaet men står tom for det. Valgt: **trinnvis** flytting med web som til slutt
 > leser **ferskt fra databasen**.
 
-- [~] **Steg 1 – seed hele det publiserte korpuset til databasen (ADR 0132):** ny idempotent, guardet
+- [~] **Steg 1 – seed hele det publiserte korpuset til databasen (ADR 0133):** ny idempotent, guardet
       dev-seed (`seed:published-corpus`) som skriver alle publiserte oppskrifter (16, 117 linjer) +
       pipeline-ingrediens-utkast (5) + kilde-records/snapshots, med Matvaretabellen-korpuset (50) som
       FK-grunnlag. Speiler eksempeloppskrift-seeden (ADR 0049): rene `prepare`/`seed`-funksjoner,
@@ -433,7 +433,7 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
       (`recipe-data.ts`/`published-recipes.ts`/`published-ingredients.ts`) til å hente fra Supabase per
       forespørsel (som `getLiveIngredientDetail` allerede gjør for ingrediensdetaljer), og pensjonér det
       innebakte `published-recipes.generated.json`. Egen ADR/PR.
-  - [ ] **Forutsetning (Codex P2, ADR 0132): utvid recipe-persistenslaget** så DB kan HOLDE alle
+  - [ ] **Forutsetning (Codex P2, ADR 0133): utvid recipe-persistenslaget** så DB kan HOLDE alle
         visningsfeltene før lesingen byttes. I dag dropper `recipes`-tabellen/`recipeRow.ts`/RPC-ene
         `totalTimeMinutes`, `equipment`, `preparationSteps`, `cookingSteps`, `structuredSteps`
         (oppskriftsnivå) og `countedUnit`, `form` (linjenivå). Migrasjon + RPC + mapper + tester +
