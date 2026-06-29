@@ -126,8 +126,23 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         (append-only audit-loggen via `loadAuditEntriesForCandidate`, nyeste først: hvem/når/hva, Lagret/
         Angret) + bekreftelses-dialog (`ConfirmSubmitButton`) på begge angre-handlingene. **Audit/
         provenans-arven (ADR 0122) er nå komplett ende-til-ende: angre er ikke lenger sporløst.**
+  - [~] **Egen redigeringsflate for publiserte oppskrifter (ADR 0132, repo-eier-spec 2026-06-29):** admin
+        kan slette/legge til ingredienser, endre mengder/visningsenhet, slette/legge til utstyr og redigere
+        stegtekst – men ALDRI overstyre skår (formlene regner alltid på nytt). To spor: ⚡ umiddelbart/
+        deterministisk (mengde/enhet, slett ingrediens, legg til ingrediens som finnes i DB → recompute +
+        Supabase-overlegg «DB vinner») vs. 🤖 agent (ny ingrediens som må importeres, utstyr, stegtekst →
+        re-køet kandidat). Slices:
+    - [x] **Slice 1:** domenemodell (`RecipeEditChange`/`RecipeEdit`) + ren `classifyRecipeEdit(changes,
+          ctx)` som avgjør spor per endring (hele settet er «umiddelbart» kun hvis ingen endring krever
+          agent) + `recipeEditFeedback` (repo-eiers ordlyd: «Oppdater oppskriften nå» / «Overlat til
+          agentene nå») + tester. Ingen persistens/UI/pipeline ennå.
+    - [ ] **Slice 2:** DB-migrasjon `recipe_overrides` + RPC + repository (speiler ADR 0124/0131).
+    - [ ] **Slice 3:** web-lesesti union-er overlegg inn i `pipelineRecipeView` (recompute, «DB vinner»).
+    - [ ] **Slice 4:** admin-redigeringsflate (UI) med live-klassifisering + to-modus bekreft + server-actions.
+    - [ ] **Slice 5:** agent-sporet – edit-som-krever-agent → `recipe_submissions`/requeue m/redigerings-kontekst.
+    - [ ] **Slice 6:** audit + angre (ADR 0122-mønsteret).
   - [ ] **Senere (egen arv):** egen handlingsflate for `needs_review`-oppskrifter (ADR 0072-gjenstår,
-        overstyr/forkast/rediger ferdige oppskrifter), og forhåndsvisning av effekt før lagring.
+        overstyr/forkast), og forhåndsvisning av effekt før lagring.
 - [~] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → review.
   - [x] **Slice 1 (#330):** miljø/dyrevelferd vises nå korpus-uavhengig. Ny ren `ingredientImpactScores`
