@@ -22,7 +22,7 @@ declare
     'attribute_provenance', 'attribute_provenance_evidence', 'attribute_provenance_sources',
     'user_ratings', 'user_preferences', 'favorites', 'shopping_lists',
     'ingredient_review_decisions', 'recipe_review_decisions', 'review_resolutions',
-    'review_resolution_audit', 'ingredient_substitutions'
+    'review_resolution_audit', 'ingredient_substitutions', 'ingredient_data_borrows'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -34,6 +34,8 @@ declare
     'replace_recipe_steps(uuid, jsonb, uuid)',
     'replace_ingredient_substitutions(uuid, jsonb)',
     'add_ingredient_substitution(uuid, jsonb)',
+    'upsert_ingredient_data_borrow(jsonb)',
+    'delete_ingredient_data_borrow(text)',
     'insert_provenance_run(jsonb, jsonb, jsonb, uuid[], uuid[])',
     'upsert_provenance_run(jsonb, jsonb, jsonb, uuid[], uuid[])',
     'insert_attribute_provenance(jsonb, uuid[], uuid[])',
@@ -292,6 +294,23 @@ begin
       and conname = 'ingredient_substitutions_recipe_id_fkey' and contype = 'f'
   ) then
     raise exception 'ingredient_substitutions skal IKKE ha FK til recipes lenger (ADR 0124, #349-fiks)';
+  end if;
+
+  -- (16) ADR 0130: ingredient_data_borrows skal håndheve «minst én utlåner». FK til ingredients er
+  -- BEVISST utelatt (låntaker kan være et pipeline-utkast; utlåner-eksistens håndheves app-side).
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'ingredient_data_borrows'::regclass
+      and conname = 'ingredient_data_borrows_at_least_one_lender'
+  ) then
+    raise exception 'Mangler CHECK ingredient_data_borrows_at_least_one_lender (ADR 0130)';
+  end if;
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'ingredient_data_borrows'::regclass
+      and conname = 'ingredient_data_borrows_no_self_borrow'
+  ) then
+    raise exception 'Mangler CHECK ingredient_data_borrows_no_self_borrow (ADR 0130)';
   end if;
 
   raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',
