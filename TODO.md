@@ -319,9 +319,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           og limesaft → FAO sitrusjuice (1,038 g/ml), lagt til den kuraterte `NORWEGIAN_TO_FAO`-aliasen
           (Matvaretabellen mangler volumdata for begge – verifisert mot live-API-et). **Pico de gallo får
           nå kcal-skalering.** Repo-eier-beslutning på kilde (FAO, allerede godkjent). Tester.
-    - [ ] **Slice 3 – Lasagne:** hent inn «Vann, drikkevann» (Matvaretabellen 13.033: 0 kcal + 1,0 g/ml)
-          i korpuset (gir både tetthet og 0-kcal-næring, så energidekningen holder), og skriv om miso-
-          linjen til et veid grammål (repo-eier-valg; miso-paste mangler tetthet i godkjente kilder).
+    - [x] **Slice 3 – Lasagne (ADR 0128):** «Vann, drikkevann» (Matvaretabellen 13.033) hentet inn som
+          korpus-ingrediens `ing-mvt-vann` (0 kcal + 1,0 g/ml → både tetthet og 0-kcal-næring, så
+          energidekningen holder); lasagnens vann-linje re-nøklet og det ubrukte `ing-vann`-utkastet
+          slettet. Miso-linjen skrevet om til veid grammål (4 ss ≈ 70 g; miso-paste mangler tetthet i
+          godkjente kilder). **Lasagne får nå kcal-skalering.** Dermed har alle publiserte oppskrifter
+          med tilstrekkelig energidata kcal-skalering. Tester.
     - [ ] **Kajennepepper:** hent inn «Chilipulver» (Matvaretabellen 06.152) som data for kajennepepper
           (repo-eier-valg). Ikke en blokkering (Krydret tomatsuppe skalerer alt), kun riktigere gram.
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
