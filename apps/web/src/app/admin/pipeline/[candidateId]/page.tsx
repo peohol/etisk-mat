@@ -13,6 +13,7 @@ import {
   type ReviewResolutionAuditEntry,
   type ScoreDimension,
 } from "@etisk-mat/domain";
+import { AnimatedDetails } from "@/components/AnimatedDetails";
 import { loadRecipeReviewDetail } from "@/data/recipe-review";
 import { availableResolutionActions, loadReviewIssuesForCandidate } from "@/data/review-issue";
 import {
@@ -616,10 +617,13 @@ export default async function AdminRecipeReviewPage({
             </ul>
           ) : null}
           {detail.explanationTechnical ? (
-            <details className="mt-3 text-sm text-gray-600">
-              <summary className="cursor-pointer text-gray-700">Teknisk forklaring</summary>
-              <p className="mt-2 whitespace-pre-line">{detail.explanationTechnical}</p>
-            </details>
+            <AnimatedDetails
+              className="mt-3 text-sm text-gray-600"
+              summaryClassName="cursor-pointer text-gray-700"
+              summary="Teknisk forklaring"
+            >
+              <p className="whitespace-pre-line">{detail.explanationTechnical}</p>
+            </AnimatedDetails>
           ) : null}
         </Section>
       ) : null}

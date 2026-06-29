@@ -133,6 +133,45 @@
   outline-offset: 2px;
 }
 
+/* ── <details>: jevn åpne/lukke-animasjon + venstre markeringslinje ───────────────
+   Global stil for alle animerte <details> i appen (komponenten <AnimatedDetails>).
+   To mål:
+   1) Åpning OG lukking animeres jevnt – uten å animere `height: auto`.
+   2) Innholdet (alt unntatt <summary>) skilles visuelt fra øvrig tekst med en
+      vertikal linje og et innrykk til venstre.
+
+   Teknikk: innholdet ligger i en grid (.em-details-body) som går mellom
+   `grid-template-rows: 0fr` (klemt) og `1fr` (full høyde). Den indre boksen
+   (.em-details-inner) har `overflow: hidden; min-height: 0` så innholdet klippes
+   rent uten layout-hopp. Åpne/lukke-koreografien (hold [open] til lukkeanimasjonen
+   er ferdig, tving reflow) styres i komponenten; CSS-en under definerer kun
+   start-/slutt-tilstandene og overgangen. */
+.em-app .em-details-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s ease;
+}
+.em-app details[open] > .em-details-body {
+  grid-template-rows: 1fr;
+}
+.em-app .em-details-inner {
+  overflow: hidden;
+  min-height: 0;
+  /* Topp-luft + markeringslinje med innrykk til venstre. Ligger på den indre boksen
+     (innenfor overflow), så ingenting av dette vises når innholdet er klemt til 0fr. */
+  padding: var(--em-space-2) 0 0 var(--em-space-4);
+  margin-left: var(--em-space-2);
+  border-left: 2px solid var(--em-line-strong);
+}
+
+/* Respekter brukere som ber om mindre bevegelse: dropp overgangen (komponenten faller
+   da tilbake til en ren toggle), men behold linjen og innrykket. */
+@media (prefers-reduced-motion: reduce) {
+  .em-app .em-details-body {
+    transition: none;
+  }
+}
+
 /* ── Scrollbar (palett-tilpasset) ──────────────────────────────────────────────
    Tynn, myk scrollbar i sand/taupe som flatene, med luft rundt «thumben» (3px gjennomsiktig kant
    + avrundet). Gjelder hele siden og interne scroll-flater (bl.a. «Filtrer og sorter»). Hex i

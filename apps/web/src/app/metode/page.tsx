@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
+import { AnimatedDetails } from "../../components/AnimatedDetails";
 
 export const metadata: Metadata = {
   title: "Metode – Etisk mat",
@@ -170,13 +171,12 @@ function ScoreExplainerCard({ explainer }: { explainer: ScoreExplainer }) {
           {paragraph}
         </p>
       ))}
-      <details style={{ marginTop: 2 }}>
-        <summary
-          style={{ fontSize: 14, fontWeight: 600, cursor: "pointer", userSelect: "none" }}
-        >
-          Hvordan gjøres vurderingen rent teknisk?
-        </summary>
-        <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 10 }}>
+      <AnimatedDetails
+        style={{ marginTop: 2 }}
+        summaryStyle={{ fontSize: 14, fontWeight: 600, cursor: "pointer", userSelect: "none" }}
+        summary="Hvordan gjøres vurderingen rent teknisk?"
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {explainer.technical.map((paragraph, index) => (
             <p
               key={index}
@@ -187,7 +187,7 @@ function ScoreExplainerCard({ explainer }: { explainer: ScoreExplainer }) {
             </p>
           ))}
         </div>
-      </details>
+      </AnimatedDetails>
     </section>
   );
 }
