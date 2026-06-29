@@ -366,10 +366,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           utlåneren faktisk HAR dataene som lånes (Codex P2). (#371)
     - [~] **Slice 4 – wiring (DB vinner, seed fallback):** felles ren kjerne `expandBorrowsFor` +
           `unionBorrows` (DB∪seed) + async `loadActiveBorrowExpansion` (server-only).
-      - [~] **4a – ingredienssiden:** `/ingredienser/[slug]` leser DB∪seed per forespørsel → lånt næring,
-            «lånt fra X»-banner og lånt tetthet slår ut uten ny deploy. Tester.
-      - [ ] **4b – oppskriftsskåring:** `publishedRecipeViews()`/`pipelineRecipeView` bruker DB∪seed
-            (krever per-forespørsel-rekalkulering i stedet for statisk `recipeViews`-const).
+      - [x] **4a – ingredienssiden:** `/ingredienser/[slug]` leser DB∪seed per forespørsel → lånt næring,
+            «lånt fra X»-banner og lånt tetthet slår ut uten ny deploy. Tester. (#372)
+      - [~] **4b – oppskriftsskåring:** `pipelineRecipeView(recipe, expansion)` + `publishedRecipeViews()`
+            bruker DB∪seed per forespørsel (rekalkulert kun når DB-lån finnes; rask seed-sti ellers,
+            request-memoisert). Tester for at et lån endrer kcal-dekning/helseskår.
       - [ ] **4c – ingrediens-katalog:** `publishedIngredients` tar med DB-utlånere (så «lånt fra X»-
             lenken alltid har en side) + lånt tetthet i katalogen.
       - [ ] **4d – worker:** `runScoreStep` union-er DB-lån over seed via en borrow-store.

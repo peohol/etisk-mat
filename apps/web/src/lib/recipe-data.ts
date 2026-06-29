@@ -49,10 +49,8 @@ import {
   pipelineWelfareEvidenceByIngredientId,
 } from "@/data/sourced-impact";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
-import {
-  applyBorrowedDensity,
-  borrowedHealthEvidenceByIngredientId,
-} from "@/data/ingredient-data-borrow";
+import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
+import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import {
   substitutionsByRecipeId,
   resolveLineSubstitutions,
@@ -603,13 +601,37 @@ for (const item of matvaretabellenImport.evidence as EvidenceItem[]) {
   mvtHealthEvidenceByIngredientId.set(item.subjectId, list);
 }
 
-// Deklarativt datalån (ADR 0130): sett lånt tetthet på låntaker-ingrediensene (limesaft, kajennepepper
-// …) som selv mangler den, så masselaget får riktige gram i ALLE oppskrifter. Lånte næringsbevis
-// union-es inn i bevis-oppslaget i `pipelineRecipeView` (sammen med admin-bevis). Delt kjerne med
-// ingredienssiden via `@/data/ingredient-data-borrow`.
-for (const [id, ingredient] of mvtIngredientById) {
-  const withDensity = applyBorrowedDensity(ingredient);
-  if (withDensity !== ingredient) mvtIngredientById.set(id, withDensity);
+// Deklarativt datalån (ADR 0130/0131): låntaker-ingrediensene (limesaft, kajennepepper …) som selv
+// mangler tetthet får den LÅNT, så masselaget får riktige gram. `mvtIngredientById` holdes som RENT
+// korpus; den lånte tettheten legges på i en avledet kart-variant PER datalån-utvidelse (seed eller
+// DB∪seed), så oppskriftsskåringen kan reflektere admin-innlagte DB-lån per forespørsel (slice 4b).
+
+/** Korpus med SEED-lånt tetthet (standard/raskt). Speiler den tidligere in-place-mutasjonen. */
+const seedDensityIngredientById: ReadonlyMap<string, Ingredient> = (() => {
+  const map = new Map(mvtIngredientById);
+  for (const [id, ingredient] of map) {
+    const withDensity = SEED_BORROW_EXPANSION.applyBorrowedDensity(ingredient);
+    if (withDensity !== ingredient) map.set(id, withDensity);
+  }
+  return map;
+})();
+
+// Avledede korpus-kart per datalån-utvidelse, memoisert på utvidelses-referansen (én korpus-kopi per
+// utvidelse, ikke per oppskrift). Seed-utvidelsen bruker det forhåndsbygde kartet over.
+const ingredientByIdCache = new WeakMap<BorrowExpansion, ReadonlyMap<string, Ingredient>>();
+function ingredientByIdFor(expansion: BorrowExpansion): ReadonlyMap<string, Ingredient> {
+  if (expansion === SEED_BORROW_EXPANSION) return seedDensityIngredientById;
+  const cached = ingredientByIdCache.get(expansion);
+  if (cached) return cached;
+  const map = new Map(mvtIngredientById);
+  for (const [id, borrowed] of expansion.borrowedDensityByIngredientId) {
+    const ingredient = map.get(id);
+    if (ingredient && ingredient.densityGramPerMl === undefined) {
+      map.set(id, { ...ingredient, densityGramPerMl: borrowed.value });
+    }
+  }
+  ingredientByIdCache.set(expansion, map);
+  return map;
 }
 
 /**
@@ -666,19 +688,25 @@ function toSourceLike(source: {
  * Matvaretabellen-korpuset; skårene beregnes på nytt med de godkjente *-recipe@1.0.0-formlene over
  * helse- (Matvaretabellen) og miljøbevis (Poore & Nemecek m.fl.), nøyaktig som pipelinen gjorde det.
  */
-function pipelineRecipeView(recipe: Recipe): RecipeView {
+export function pipelineRecipeView(
+  recipe: Recipe,
+  // Datalån-utvidelsen som skal anvendes (ADR 0131). Default = seed (statiske `recipeViews`/tester);
+  // `publishedRecipeViews()` sender inn DB∪seed per forespørsel så admin-lån slår ut i skåringen.
+  borrowExpansion: BorrowExpansion = SEED_BORROW_EXPANSION,
+): RecipeView {
+  const ingredientById = ingredientByIdFor(borrowExpansion);
   // Underoppskrift-utflating (ADR 0120): flat ut først, så ingrediens-/bevis-oppslagene dekker BÅDE
   // foreldrerettens egne linjer OG underoppskriftens råvarer. Uten dette ville en utflatet
   // underoppskrift-ingrediens mangle bevis i web-skåringen. Vanlige oppskrifter er upåvirket (no-op).
   const { effectiveRecipe, lineOrigins } = buildEffectiveRecipe(recipe, {
     recipesById: pipelineRecipesById,
-    ingredientsById: mvtIngredientById,
+    ingredientsById: ingredientById,
   });
   const distinctIds = [...new Set(effectiveRecipe.ingredients.map((line) => line.ingredientId))];
   const ingredientsById = new Map<string, Ingredient>();
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
   for (const id of distinctIds) {
-    const ingredient = mvtIngredientById.get(id);
+    const ingredient = ingredientById.get(id);
     if (ingredient) ingredientsById.set(id, ingredient);
     evidenceByIngredientId.set(id, [
       ...(mvtHealthEvidenceByIngredientId.get(id) ?? []),
@@ -690,8 +718,9 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
       ...(kassalappPriceEvidenceByIngredientId.get(id) ?? []),
       // Admin-innlagte bevis (enter_data, ADR 0113) – fylte datahull teller i web-skåringen (Codex P1).
       ...(adminEvidenceByIngredientId.get(id) ?? []),
-      // Deklarativt datalån (ADR 0130): lånte næringsbevis for ingredienser uten egen næring.
-      ...(borrowedHealthEvidenceByIngredientId.get(id) ?? []),
+      // Deklarativt datalån (ADR 0130/0131): lånte næringsbevis (seed eller DB∪seed) for ingredienser
+      // uten egen næring.
+      ...(borrowExpansion.borrowedHealthEvidenceByIngredientId.get(id) ?? []),
     ]);
   }
   const recipeResult = recipeScoresV1({
@@ -930,8 +959,9 @@ function pipelineRecipeView(recipe: Recipe): RecipeView {
 }
 
 /** Alle PUBLISERTE oppskrifter fra pipeline-køen (ADR 0070) som visningsmodell (innbakt). */
-export const recipeViews: RecipeView[] =
-  loadPublishedPipelineData().recipes.map(pipelineRecipeView);
+export const recipeViews: RecipeView[] = loadPublishedPipelineData().recipes.map((recipe) =>
+  pipelineRecipeView(recipe),
+);
 
 export function recipeViewBySlug(slug: string): RecipeView | undefined {
   return recipeViews.find((view) => view.slug === slug);
@@ -1039,18 +1069,53 @@ async function approvedCandidateIds(): Promise<Set<string>> {
   );
 }
 
+// Innbakte + reviewable visningsmodeller rekalkulert med en DB∪seed-datalån-utvidelse, memoisert på
+// utvidelses-referansen. Kalles kun når det FAKTISK finnes DB-lån (ellers brukes de statiske,
+// seed-baserte `recipeViews`/`reviewableViewByCandidateId` uendret – ingen ekstra kost). Sammen med at
+// `loadActiveBorrowExpansion` er request-memoisert (samme utvidelses-objekt per forespørsel), skjer
+// rekalkuleringen én gang per forespørsel selv om `publishedRecipeViews()` kalles flere ganger.
+const activeBorrowViewsCache = new WeakMap<
+  BorrowExpansion,
+  { embedded: RecipeView[]; reviewable: Map<string, RecipeView> }
+>();
+function activeBorrowViews(expansion: BorrowExpansion): {
+  embedded: RecipeView[];
+  reviewable: Map<string, RecipeView>;
+} {
+  const cached = activeBorrowViewsCache.get(expansion);
+  if (cached) return cached;
+  const data = loadPublishedPipelineData();
+  const result = {
+    embedded: data.recipes.map((recipe) => pipelineRecipeView(recipe, expansion)),
+    reviewable: new Map(
+      data.reviewable.map(
+        (entry) => [entry.candidateId, pipelineRecipeView(entry.recipe, expansion)] as const,
+      ),
+    ),
+  };
+  activeBorrowViewsCache.set(expansion, result);
+  return result;
+}
+
 /**
  * Effektivt PUBLISERTE oppskrifter PER FORESPØRSEL: de innbakte publiserte + de needs_review-
  * oppskriftene admin har godkjent i appen (ADR 0082). Godkjenningene leses fra Supabase, så en
  * oppskrift blir synlig straks admin trykker «Godkjenn» – uten ny deploy. Degraderer til kun de
  * innbakte når Supabase mangler/feiler.
+ *
+ * Datalån (ADR 0131): når admin har lagt inn DB-lån, rekalkuleres skårene med DB∪seed (DB vinner) per
+ * forespørsel. Uten DB-lån brukes de statiske, seed-baserte visningene uendret (rask sti).
  */
 export async function publishedRecipeViews(): Promise<RecipeView[]> {
-  return mergeApprovedReviewableViews(
-    recipeViews,
-    reviewableViewByCandidateId,
-    await approvedCandidateIds(),
-  );
+  const [expansion, approved] = await Promise.all([
+    loadActiveBorrowExpansion(),
+    approvedCandidateIds(),
+  ]);
+  if (expansion === SEED_BORROW_EXPANSION) {
+    return mergeApprovedReviewableViews(recipeViews, reviewableViewByCandidateId, approved);
+  }
+  const { embedded, reviewable } = activeBorrowViews(expansion);
+  return mergeApprovedReviewableViews(embedded, reviewable, approved);
 }
 
 export async function publishedRecipeViewBySlug(slug: string): Promise<RecipeView | undefined> {
