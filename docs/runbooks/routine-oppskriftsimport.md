@@ -166,11 +166,17 @@ GJØR DETTE:
      `submit --step canonicalize`.
    - Hvis submit melder STOPPET med valideringsfeil: les feilene, rett svar-filen og kjør
      samme submit-kommando på nytt (maks 3 forsøk per steg; gi opp og gå videre etterpå).
-5. Effektuer admins vurderinger av needs_review-oppskrifter (ADR 0082), som ligger i Supabase:
-   `pnpm pipeline apply-recipe-reviews` (godkjent → published + skårer, avvist → rejected). Bak så
-   de publiserte oppskriftene inn i web-bunten: `pnpm --filter @etisk-mat/web sync:recipes`.
+5. Effektuer admins PER-PROBLEM-resolusjoner FØR endelig publisering (ADR 0102/0103), som ligger i
+   Supabase: `pnpm pipeline apply-review-issues`. Den retter linjer/steg, velger match, legger inn
+   data osv. på fil-køen og RE-KØER kandidater der det trengs (f.eks. choose_match/edit_steps/
+   requeue). Idempotent. Hvis den re-køet noen kandidater: kjør status-loopen i punkt 4 på nytt for
+   dem (de må gjennom stegene igjen) FØR du går videre. Uten dette kan en godkjent kandidat bli
+   publisert fra utdatert oppskrifts-JSON.
+6. Effektuer så admins endelige vurderinger av needs_review-oppskrifter (ADR 0082), som ligger i
+   Supabase: `pnpm pipeline apply-recipe-reviews` (godkjent → published + skårer, avvist → rejected).
+   Bak så de publiserte oppskriftene inn i web-bunten: `pnpm --filter @etisk-mat/web sync:recipes`.
    Idempotent; hopper over kandidater som ikke står til vurdering.
-6. Hvis NOE ble endret (ny import, auto-hentede ingredienser, eller en effektuert vurdering): kjør
+7. Hvis NOE ble endret (ny import, auto-hentede ingredienser, eller en effektuert vurdering): kjør
    `pnpm lint && pnpm typecheck && pnpm test` for å bekrefte at repoet er friskt. Commit endringene
    under data/pipeline/, korpus-fixturene `acquire-gaps` skrev (`packages/*/src/fixtures/`) OG den
    genererte web-bunten (`apps/web/src/data/published-recipes.generated.json`) til en gren med
@@ -184,7 +190,8 @@ REGLER (ufravikelige):
   strukturerte fakta fra det GODKJENTE Matvaretabellen-API-et (ADR 0073) – sanksjonert, kun via CLI.
 - ALDRI rediger kode, prompter eller dokumentasjon. Du skriver KUN *.response.json-filer i work/<id>/.
 - ALDRI rediger candidates/, rejected/, runs/, recipes/ eller korpus-fixturene for hånd – kun CLI-en
-  (`submit`, `acquire-gaps`, `apply-recipe-reviews`, `intake-submissions`) skriver dit. `acquire-gaps`
+  (`submit`, `acquire-gaps`, `apply-review-issues`, `apply-recipe-reviews`, `intake-submissions`)
+  skriver dit. `acquire-gaps`
   utvider korpuset (ADR 0058); det er forventet.
 - Svar-filene skal være KUN JSON som følger skjemaet prompt-filen beskriver.
 - Er det INGENTING å gjøre (tom innboks, ingen nye innsendinger, ingen ventende vurderinger): avslutt
