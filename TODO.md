@@ -351,10 +351,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           storene), så lånet gjelder også utenfor web-bundlet. Lukker Codex-P1 (migreringen regredierte
           ikke worker-stien). **Datalån-funksjonen er nå komplett: web + worker + UI, deklarativt og
           dynamisk.** Tester. Codex-P2: tetthetslån vises nå med «lånt fra X»-kilde på «Volum og vekt».
-  - [~] **Redigerbare datalån i DB + admin-UI (ADR 0131):** løft det kuraterte kode-registeret til en
+  - [x] **Redigerbare datalån i DB + admin-UI (ADR 0131):** løft det kuraterte kode-registeret til en
         DB-tabell + admin-UI, så repo-eier kan legge inn/endre/fjerne datalån uten kode. Speiler
         substitusjons-arkitekturen (ADR 0124): DB + atomisk RPC + repository + admin-UI, «DB vinner,
-        seed som fallback». Kode-registeret beholdes som seed. Slices:
+        seed som fallback». Kode-registeret beholdes som seed. **KOMPLETT** (DB + admin-UI + web
+        (ingredienssside + oppskriftsskåring + katalog) + worker, alle med DB∪seed). Slices:
     - [x] **Slice 1 – DB-migrasjon:** `ingredient_data_borrows` (text-nøkkel `ingredient_id`, nullable
           `nutrition_from_id`/`density_from_id`, `rationale`, created/updated; CHECK minst én utlåner +
           ingen selv-lån; RLS uten policyer) + atomisk `upsert_ingredient_data_borrow`/
@@ -364,8 +365,9 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
     - [x] **Slice 3 – admin-UI:** `/admin/data-borrow` + AdminNav-lenke; korpus-søk på vanlig navn for
           låntaker + utlåner, velg næring/tetthet, fritekst-begrunnelse; server-actions. Validerer at
           utlåneren faktisk HAR dataene som lånes (Codex P2). (#371)
-    - [~] **Slice 4 – wiring (DB vinner, seed fallback):** felles ren kjerne `expandBorrowsFor` +
-          `unionBorrows` (DB∪seed) + async `loadActiveBorrowExpansion` (server-only).
+    - [x] **Slice 4 – wiring (DB vinner, seed fallback):** felles ren kjerne `expandBorrowsFor` +
+          `unionIngredientDataBorrows` (DB∪seed, delt via `@etisk-mat/domain`) + async
+          `loadActiveBorrowExpansion` (server-only).
       - [x] **4a – ingredienssiden:** `/ingredienser/[slug]` leser DB∪seed per forespørsel → lånt næring,
             «lånt fra X»-banner og lånt tetthet slår ut uten ny deploy. Tester. (#372)
       - [~] **4b – oppskriftsskåring:** `pipelineRecipeView(recipe, expansion)` + `publishedRecipeViews()`
@@ -375,7 +377,9 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
             `loadPublishedIngredientBySlug()` (DB∪seed): DB-utlånere får alltid en oppføring/side
             (sporbarhet) + lånt tetthet i katalogen. Ingrediens-liste + -detaljside bruker den.
             Statisk seed-katalog beholdt for synkrone konsumenter. Tester.
-      - [ ] **4d – worker:** `runScoreStep` union-er DB-lån over seed via en borrow-store.
+      - [x] **4d – worker:** `runScoreStep` union-er DB-lån over kode-seedet (DB vinner) via en valgfri
+            `dataBorrows`-store-port (`PipelineStores.dataBorrows`); utelatt ⇒ kun seed (filpipelinen
+            har ingen Supabase ennå). Tester med fake store. Delt `unionIngredientDataBorrows` i domenet.
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 

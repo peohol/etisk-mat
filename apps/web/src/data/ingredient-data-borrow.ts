@@ -10,7 +10,7 @@
 // den trygt kan deles av både statiske (seed) og per-forespørsel (DB∪seed) stier.
 
 import type { EvidenceItem, Ingredient, IngredientDataBorrow } from "@etisk-mat/domain";
-import { expandIngredientDataBorrows } from "@etisk-mat/domain";
+import { expandIngredientDataBorrows, unionIngredientDataBorrows } from "@etisk-mat/domain";
 import { matvaretabellenImport, INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 
 /** Deterministisk tidsstempel for de genererte lånte bevisene (rene datalån; ingen henting). */
@@ -146,19 +146,10 @@ export function expandBorrowsFor(borrows: readonly IngredientDataBorrow[]): Borr
 }
 
 /**
- * Union-er kode-seedede lån med DB-lån, der DB VINNER per låntaker (ADR 0131: «DB vinner, seed som
- * fallback»). Ren funksjon – kalleren henter DB-lånene. Et seed-lån for en låntaker DB også har, faller
- * bort; seed-lån for låntakere DB ikke har, beholdes som fallback.
+ * Union-er kode-seedede lån med DB-lån (DB vinner per låntaker, ADR 0131). Tynn alias rundt den delte
+ * domene-kjernen {@link unionIngredientDataBorrows}, så web og worker bruker samme logikk.
  */
-export function unionBorrows(
-  seed: readonly IngredientDataBorrow[],
-  fromDb: readonly IngredientDataBorrow[],
-): IngredientDataBorrow[] {
-  const byId = new Map<string, IngredientDataBorrow>();
-  for (const borrow of seed) byId.set(borrow.ingredientId, borrow);
-  for (const borrow of fromDb) byId.set(borrow.ingredientId, borrow);
-  return [...byId.values()];
-}
+export const unionBorrows = unionIngredientDataBorrows;
 
 /**
  * Seed-/fallback-utvidelsen fra det kuraterte kode-registeret. Brukes som standard der ingen

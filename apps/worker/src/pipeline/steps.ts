@@ -44,7 +44,9 @@ import {
   type Score,
   type SkepticReview,
   type SourceRecord,
+  type IngredientDataBorrow,
   expandIngredientDataBorrows,
+  unionIngredientDataBorrows,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import type {
@@ -187,6 +189,11 @@ export interface CanonicalizationStorePort {
   listFor(candidateId: string): Promise<CanonicalizationLineMatch[]>;
 }
 
+export interface DataBorrowStorePort {
+  /** Alle redigerbare datalån (ADR 0131), f.eks. fra `SupabaseIngredientDataBorrowRepository`. */
+  list(): Promise<IngredientDataBorrow[]>;
+}
+
 /** Portene + injiserbar klokke/id-generator (modellklienten holdes utenfor – den er per steg). */
 export interface PipelineStores {
   candidates: CandidateStorePort;
@@ -200,6 +207,12 @@ export interface PipelineStores {
   reviewIssues?: ReviewIssueStorePort;
   /** Lesing av kanoniseringsavgjørelser for usikker-match-deteksjon (valgfri; settes av fil-storen). */
   canonicalizations?: CanonicalizationStorePort;
+  /**
+   * Lesing av redigerbare datalån fra DB (ADR 0131; valgfri). Når satt, union-es DB-lånene over
+   * kode-seedet (DB vinner) i skåringen; utelatt ⇒ kun seed-registeret (uendret atferd). Filpipelinen
+   * setter den ikke (ingen Supabase i worker ennå), så seed-stien er default.
+   */
+  dataBorrows?: DataBorrowStorePort;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
    *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
   sourceRecords?: SourceRecord[];
@@ -1073,14 +1086,24 @@ export async function runScoreStep(
     ]);
   }
 
-  // Datalån (ADR 0130): låntakere uten egen næring/tetthet (limesaft, kajennepepper …) låner fra en
-  // lignende korpus-ingrediens – samme rene kjerne (`expandIngredientDataBorrows`) som web-laget, så
-  // skåringen er konsistent også utenfor web-bundlet (slice 3). Utlånerens data hentes via de samme
-  // storene (Matvaretabellen-korpuset). Lånt tetthet settes på låntakeren (kun når den selv mangler
-  // den), lånte næringsbevis union-es inn. Kun næring/tetthet – IKKE miljø/velferd.
-  const borrowsInRecipe = INGREDIENT_DATA_BORROWS.filter((b) =>
-    ingredientsById.has(b.ingredientId),
-  );
+  // Datalån (ADR 0130/0131): låntakere uten egen næring/tetthet (limesaft, kajennepepper …) låner fra
+  // en lignende korpus-ingrediens – samme rene kjerne (`expandIngredientDataBorrows`) som web-laget, så
+  // skåringen er konsistent også utenfor web-bundlet. De redigerbare DB-lånene (hvis en `dataBorrows`-
+  // store er injisert) union-es over kode-seedet, DB vinner per låntaker; ellers brukes kun seedet.
+  // Utlånerens data hentes via de samme storene (korpuset). Lånt tetthet settes på låntakeren (kun når
+  // den selv mangler den), lånte næringsbevis union-es inn. Kun næring/tetthet – IKKE miljø/velferd.
+  let dbBorrows: IngredientDataBorrow[] = [];
+  if (stores.dataBorrows) {
+    try {
+      dbBorrows = await stores.dataBorrows.list();
+    } catch {
+      // En forbigående DB-/RLS-/tabellfeil skal ikke stoppe skåringen – fall tilbake til kode-seedet,
+      // akkurat som web-stien (`loadIngredientDataBorrows` fanger samme feil og returnerer []) (Codex P2).
+      dbBorrows = [];
+    }
+  }
+  const activeBorrows = unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, dbBorrows);
+  const borrowsInRecipe = activeBorrows.filter((b) => ingredientsById.has(b.ingredientId));
   if (borrowsInRecipe.length > 0) {
     const lenderIds = new Set(
       borrowsInRecipe
