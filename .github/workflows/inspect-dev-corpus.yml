@@ -1,0 +1,35 @@
+name: DEV-korpus inspeksjon (kun lesing)
+
+# KUN manuell kjøring (workflow_dispatch). KUN-LESENDE diagnostikk: leser `ingredients` + `recipes`
+# fra DEV-Supabase og sammenligner mot det publiserte korpus-seedet for å finne slug-kollisjoner
+# (eksisterende rad med samme slug men annen id) som blokkerer seedingen. Skriver INGENTING til
+# databasen. Se docs/runbooks/seed-published-corpus-dev.md.
+on:
+  workflow_dispatch: {}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    name: Inspiser DEV-korpus (kun lesing)
+    runs-on: ubuntu-latest
+    environment: development
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Leser kun fra DEV (service-role for å omgå RLS). Secrets injiseres som env, logges aldri.
+      - name: Inspiser DEV-korpus
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: pnpm inspect:dev-corpus

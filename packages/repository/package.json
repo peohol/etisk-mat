@@ -14,6 +14,7 @@
     "seed:matvaretabellen": "tsx src/scripts/seedMatvaretabellenTestImport.ts",
     "seed:example-recipes": "tsx src/scripts/seedExampleRecipes.ts",
     "seed:published-corpus": "tsx src/scripts/seedPublishedCorpus.ts",
+    "inspect:dev-corpus": "tsx src/scripts/inspectDevCorpus.ts",
     "migrate:supabase:development": "tsx src/scripts/migrateSupabaseDevelopment.ts"
   },
   "dependencies": {
