@@ -1,0 +1,110 @@
+import { z } from "zod";
+import { Id } from "./common";
+import type { EvidenceItem } from "./evidence";
+import { buildBorrowedNutritionEvidence } from "./enteredEvidence";
+
+/**
+ * Deklarativt datalån mellom ingredienser (ADR 0130).
+ *
+ * En ingrediens som mangler egen NÆRING og/eller TETTHET i Matvaretabellen (f.eks. limesaft, som ikke
+ * har en egen oppføring) kan LÅNE disse fra en lignende ingrediens som finnes i korpuset (f.eks.
+ * sitronsaft). Lånet er DEKLARATIVT og gjelder i ALLE oppskrifter – det defineres én gang per
+ * (låntaker → utlåner), ikke hardkodes per oppskrift. Dermed er systemet dynamisk og skalerbart.
+ *
+ * Avgrensning (repo-eier-beslutning): KUN næring og tetthet kan lånes. Miljø og dyrevelferd overføres
+ * IKKE på samme måte (en analog råvare har ikke nødvendigvis samme miljø-/velferdsprofil), så de er
+ * bevisst utelatt her.
+ *
+ * Sporbarhet: utlåneren MÅ finnes som en ekte ingrediens i korpuset (håndheves der registeret bor), så
+ * brukeren kan følge lenken til kilden. Lånte næringsbevis bygges med {@link buildBorrowedNutritionEvidence}
+ * (ADR 0115): de beholder utlånerens kilde, men får lavere confidence og «lånt»-merking.
+ */
+export const IngredientDataBorrow = z
+  .object({
+    /** Låntakeren – ingrediensen som mangler data (kan være et pipeline-utkast, f.eks. `ing-limesaft`). */
+    ingredientId: Id,
+    /** Utlåner for NÆRING (en korpus-ingrediens). Utelatt hvis bare tetthet lånes. */
+    nutritionFromId: Id.optional(),
+    /** Utlåner for TETTHET (en korpus-ingrediens). Utelatt hvis bare næring lånes. */
+    densityFromId: Id.optional(),
+    /** Kildebelagt begrunnelse for at analogien er forsvarlig (vises/loggføres for sporbarhet). */
+    rationale: z.string().min(1),
+  })
+  .superRefine((borrow, ctx) => {
+    if (borrow.nutritionFromId === undefined && borrow.densityFromId === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Et datalån må oppgi minst én av nutritionFromId/densityFromId.",
+      });
+    }
+    if (
+      borrow.nutritionFromId === borrow.ingredientId ||
+      borrow.densityFromId === borrow.ingredientId
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "En ingrediens kan ikke låne data fra seg selv.",
+      });
+    }
+  });
+export type IngredientDataBorrow = z.infer<typeof IngredientDataBorrow>;
+
+/** Utlånernes data, slått opp på ingrediens-id, som lånet bygges fra. */
+export interface DataBorrowContext {
+  /** Utlånernes næringsbevis (utlåner-id → bevis). */
+  lenderEvidenceById: ReadonlyMap<string, readonly EvidenceItem[]>;
+  /** Utlånernes tetthet (utlåner-id → g/ml, eller `undefined` om utlåneren selv mangler den). */
+  lenderDensityById: ReadonlyMap<string, number | undefined>;
+  /** Tidsstempel (`retrievedAt`) for de genererte lånte bevisene. */
+  now: string;
+}
+
+/** Lånt tetthet for én låntaker: verdien og hvem den ble lånt fra (for kildelenke). */
+export interface BorrowedDensity {
+  value: number;
+  fromId: string;
+}
+
+/** Resultatet av å utvide datalån til konkrete lånte bevis/tetthet, nøklet på LÅNTAKER-id. */
+export interface ExpandedDataBorrows {
+  /** Lånte næringsbevis per låntaker (union-es inn i bevis-oppslaget der det konsumeres). */
+  borrowedEvidenceByIngredientId: Map<string, EvidenceItem[]>;
+  /** Lånt tetthet per låntaker (brukes når låntakeren selv mangler tetthet). */
+  borrowedDensityByIngredientId: Map<string, BorrowedDensity>;
+}
+
+/**
+ * Utvider en liste datalån til konkrete lånte bevis + tetthet, slått opp på låntaker-id. Ren funksjon:
+ * tar utlånernes data inn (ingen henting), så den kan kjøres likt i web-visningen og worker-skåringen
+ * (dynamisk overalt, ikke bare i web-bundlet). Lån uten brukbar utlåner-data hoppes trygt over.
+ */
+export function expandIngredientDataBorrows(
+  borrows: readonly IngredientDataBorrow[],
+  ctx: DataBorrowContext,
+): ExpandedDataBorrows {
+  const borrowedEvidenceByIngredientId = new Map<string, EvidenceItem[]>();
+  const borrowedDensityByIngredientId = new Map<string, BorrowedDensity>();
+  for (const borrow of borrows) {
+    if (borrow.nutritionFromId !== undefined) {
+      const lenderEvidence = ctx.lenderEvidenceById.get(borrow.nutritionFromId) ?? [];
+      const borrowed = buildBorrowedNutritionEvidence(lenderEvidence, {
+        targetIngredientId: borrow.ingredientId,
+        sourceIngredientId: borrow.nutritionFromId,
+        now: ctx.now,
+      });
+      if (borrowed.length > 0) {
+        borrowedEvidenceByIngredientId.set(borrow.ingredientId, borrowed);
+      }
+    }
+    if (borrow.densityFromId !== undefined) {
+      const density = ctx.lenderDensityById.get(borrow.densityFromId);
+      if (density !== undefined && Number.isFinite(density) && density > 0) {
+        borrowedDensityByIngredientId.set(borrow.ingredientId, {
+          value: density,
+          fromId: borrow.densityFromId,
+        });
+      }
+    }
+  }
+  return { borrowedEvidenceByIngredientId, borrowedDensityByIngredientId };
+}
