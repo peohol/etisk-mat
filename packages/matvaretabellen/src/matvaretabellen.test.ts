@@ -171,6 +171,14 @@ describe("Mapping til Ingredient", () => {
     expect(byId.get("ing-mvt-jalape-o")?.gramPerPiece).toBe(14);
   });
 
+  it("Chilipulver hentet inn med skje-tetthet 0,6 g/ml (ADR 0129; kilde for kajennepepper-lån)", () => {
+    const byId = new Map(matvaretabellenImport.ingredients.map((i) => [i.id, i] as const));
+    const chili = byId.get("ing-mvt-chilipulver");
+    expect(chili?.category).toBe("krydder_urter");
+    // Teskje 3 g / 5 ml = 0,6 g/ml (ADR 0126-skjelogikken). Kajennepepper låner denne tettheten + næring.
+    expect(chili?.densityGramPerMl).toBe(0.6);
+  });
+
   it("FAO-aliaset har forrang foran skje-tetthet (ADR 0126): hvitløkspulver, bakepulver", () => {
     const byId = new Map(matvaretabellenImport.ingredients.map((i) => [i.id, i] as const));
     // Begge har teskje-porsjon OG FAO-alias; FAO skal vinne (ts-tetthet ville gitt hhv. 0,8 og 1,2).

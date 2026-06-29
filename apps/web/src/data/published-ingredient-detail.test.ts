@@ -6,6 +6,7 @@ import {
   distinctNutritionSourceTags,
   publishedIngredientNutrition,
 } from "./published-ingredient-detail";
+import { publishedIngredients } from "./published-ingredients";
 
 /** Et næringsbevis med en minimal kilde (for kildemerke-testene). */
 function nutritionEvidence(source: {
@@ -67,7 +68,9 @@ describe("publishedIngredientNutrition – miljø/velferd (Fase D, problem 6)", 
 
   it("oppgir Matvaretabellen som næringskilde for en korpus-ingrediens", () => {
     const result = publishedIngredientNutrition(ingredient("ing-mvt-gulrot"));
-    expect(result.nutritionSources.some((source) => source.id === "src-matvaretabellen")).toBe(true);
+    expect(result.nutritionSources.some((source) => source.id === "src-matvaretabellen")).toBe(
+      true,
+    );
   });
 
   it("attribuerer helseskåren til kildene den faktisk brukte (Matvaretabellen for korpus)", () => {
@@ -198,5 +201,20 @@ describe("distinctNutritionSourceTags", () => {
       nutritionEvidence({ id: "src-admin-1", title: "Admin" }),
     ]);
     expect(tags.map((t) => t.id).sort()).toEqual(["src-admin-1", "src-matvaretabellen"]);
+  });
+});
+
+describe("kajennepepper låner næring fra Chilipulver (ADR 0129)", () => {
+  it("viser lånt næring (per_100g) med «lånt»-merking på kajennepepper", () => {
+    const kajenne = publishedIngredients.find((i) => i.id === "ing-kajennepepper");
+    expect(kajenne).toBeDefined();
+    // Tetthet lånt fra chilipulverets teskje (0,6 g/ml) – gir riktige gram i oppskriftslinjer.
+    expect(kajenne!.densityGramPerMl).toBe(0.6);
+    const nutrition = publishedIngredientNutrition(kajenne!);
+    // De lånte admin-bevisene union-es inn → næringstabellen er ikke tom.
+    expect(nutrition.evidence.length).toBeGreaterThan(0);
+    const kcal = nutrition.evidence.find((e) => e.valueUnit === "kcal");
+    expect(kcal).toBeDefined();
+    expect(kcal!.notes ?? "").toContain("Lånt");
   });
 });
