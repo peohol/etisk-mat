@@ -331,6 +331,18 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           confidence + «lånt»-merking, kilde bevart). Beholder «kajennepepper»-navnet i oppskriften.
           Bonus: «Krydret tomatsuppe» går fra kcal-anslag til fullt kildebelagt. **Datafiksen for
           kcal-skalering er nå komplett** – alle publiserte oppskrifter med tilstrekkelig energidata skalerer.
+  - [~] **Deklarativt datalån mellom ingredienser (ADR 0130):** generaliserer de ad-hoc-lånene over
+        (kajennepepper/limesaft) til en gjenbrukbar kobling: en ingrediens som mangler egen næring/tetthet
+        i Matvaretabellen LÅNER fra en lignende korpus-ingrediens, definert ÉN gang og gjeldende i ALLE
+        oppskrifter. Kun næring + tetthet (IKKE miljø/dyrevelferd). «Lånt fra X»-forklaring med lenke på
+        ingredienssiden; utlåner må finnes i korpuset (sporbart). Slices:
+    - [x] **Slice 1 – domene-primitiv:** `IngredientDataBorrow`-skjema (minst én utlåner, ingen selv-lån)
+          + ren `expandIngredientDataBorrows` (bygger lånte næringsbevis via `buildBorrowedNutritionEvidence`
+          + lånt tetthet, nøklet på låntaker; kjøres likt i web og worker) + tester. Additivt.
+    - [ ] **Slice 2 – register + web + UI:** kuratert register (limesaft → sitronsaft, kajennepepper →
+          chilipulver) m/korpus-håndheving; anvend i web-skåring + ingrediensside-banner «lånt fra X →»;
+          migrér de eksisterende ad-hoc-lånene (#364/#366) hit.
+    - [ ] **Slice 3 – worker-pipeline-skåring:** anvend lånet også utenfor web-bundlet.
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 
