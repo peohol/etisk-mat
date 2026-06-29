@@ -22,7 +22,8 @@ declare
     'attribute_provenance', 'attribute_provenance_evidence', 'attribute_provenance_sources',
     'user_ratings', 'user_preferences', 'favorites', 'shopping_lists',
     'ingredient_review_decisions', 'recipe_review_decisions', 'review_resolutions',
-    'review_resolution_audit', 'ingredient_substitutions', 'ingredient_data_borrows'
+    'review_resolution_audit', 'ingredient_substitutions', 'ingredient_data_borrows',
+    'recipe_overrides'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -36,6 +37,8 @@ declare
     'add_ingredient_substitution(uuid, jsonb)',
     'upsert_ingredient_data_borrow(jsonb)',
     'delete_ingredient_data_borrow(text)',
+    'upsert_recipe_override(jsonb)',
+    'delete_recipe_override(text)',
     'insert_provenance_run(jsonb, jsonb, jsonb, uuid[], uuid[])',
     'upsert_provenance_run(jsonb, jsonb, jsonb, uuid[], uuid[])',
     'insert_attribute_provenance(jsonb, uuid[], uuid[])',
