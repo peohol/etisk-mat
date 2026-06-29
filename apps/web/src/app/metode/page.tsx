@@ -62,6 +62,74 @@ const DIMENSIONS: { icon: IconName; title: string; body: string }[] = [
   },
 ];
 
+/* Egne forklaringskort per vurdering, plassert under «Hva vurderingene betyr». Hvert kort forklarer
+   prinsippene i vanlig språk – uten tall – og har en utvidbar «Hvordan gjøres vurderingen rent
+   teknisk?» nederst med litt mer detalj og noen tall, men fortsatt klart språk for vanlige brukere.
+   Den maskinlesbare, drift-sikre kalibrerings-provenansen (tall ↔ kilde) lever fortsatt i
+   `@etisk-mat/scoring` (ADR 0101/0109) med egen test; her forklarer vi den med ord. */
+type ScoreExplainer = {
+  icon: IconName;
+  title: string;
+  intro: string[];
+  technical: string[];
+};
+
+const SCORE_EXPLAINERS: ScoreExplainer[] = [
+  {
+    icon: "health",
+    title: "Slik vurderer vi helsen",
+    intro: [
+      "Helsevurderingen handler om næringsinnholdet i maten. Vi legger sammen det som er bra for oss – som fiber, protein og en rekke vitaminer og mineraler – og trekker fra for det vi bør få i oss mindre av, som mye salt, mettet fett og tilsatt sukker. Vi tar også med hvor energirik maten er.",
+      "I tillegg ser vi på hvilken matgruppe råvaren hører til. Mat som de offisielle kostrådene anbefaler mer av – som grønnsaker, belgvekster, fullkorn, fisk og nøtter – løftes opp, mens rødt og bearbeidet kjøtt trekkes ned.",
+      "Grensene for hva som er «mye» og «lite» har vi ikke funnet på selv – de følger anerkjente faglige anbefalinger og offentlige merkeordninger. Husk likevel at dette er en hjelp til å sammenligne matvarer, ikke en medisinsk vurdering av kostholdet ditt.",
+    ],
+    technical: [
+      "Modellen er en såkalt næringsprofil og bygger på fire deler: hvor næringsrik maten er (fiber, protein, vitaminer og mineraler), hvor mye den belaster (salt, mettet fett, tilsatt sukker), den generelle balansen mellom karbohydrater, fett og protein, og til slutt hvilken kostråd-matgruppe råvaren hører til. De tre første delene veier mest; matgruppen teller rundt en tidel.",
+      "Hver grense er forankret i en etablert standard. «Mye fiber» regnes for eksempel fra omtrent 6 gram per 100 gram – samme grense som brukes i EU. Salt og mettet fett begynner å trekke ned der offentlige merkeordninger setter «rødt» nivå, og energitett mat (mange kalorier per gram) får et lite trekk etter anbefalinger fra kreftforskningen. Saltgrensen per porsjon bygger på Helsedirektoratets råd om høyst rundt fem gram salt om dagen.",
+      "Når vi mangler tall for et næringsstoff, senker vi sikkerheten i vurderingen i stedet for å gjette. Modellen er bevisst enkel og kan finjusteres videre – den erstatter ikke en faglig kostholdsvurdering.",
+    ],
+  },
+  {
+    icon: "environment",
+    title: "Slik vurderer vi miljøet",
+    intro: [
+      "Miljøvurderingen regner sammen hvor hardt det er for miljøet å produsere hver råvare. Vi ser på flere sider samtidig: utslipp av klimagasser, hvor mye dyrkbar jord og vann som trengs, om produksjonen henger sammen med avskoging eller tap av natur, og forurensning fra gjødsel og sprøytemidler.",
+      "Tallene henter vi fra store forskningsstudier som har målt dette på tvers av tusenvis av gårder verden over. En råvare som belaster miljøet på mange av områdene, trekker ned. Mangler vi tall for en råvare, sier vi tydelig fra heller enn å gjette.",
+    ],
+    technical: [
+      "Vurderingen er satt sammen av seks deler: klimagassutslipp veier mest, deretter arealbruk og risiko for avskoging og tap av naturmangfold, og til slutt vannbruk, overgjødsling og forsuring, og belastning fra sprøytemidler. Klima og natur teller altså tyngst.",
+      "Finnes det flere anslag for samme råvare – for eksempel fordi den dyrkes på ulike måter – velger vi bevisst det dårligste (mest forsiktige) anslaget og viser spennet. Når anslagene spriker mye, blir vi mindre sikre på vurderingen.",
+      "Sikkerheten i vurderingen følger hvor mange av de seks delene vi faktisk har tall for. Noen forhold, som transport og kjøling i Norge, er ikke regnet med ennå fordi vi mangler gode nok tall – det sier vi fra om i stedet for å gjette.",
+    ],
+  },
+  {
+    icon: "welfare",
+    title: "Slik vurderer vi dyrevelferden",
+    intro: [
+      "Dyrevelferd gjelder bare mat som kommer fra dyr – kjøtt, fisk, egg og meieri. Plantemat får ingen dyrevelferdsvurdering. Vi ser på hvordan dyra faktisk har hatt det: om de har fått godt og riktig fôr, nok plass og et miljø som passer arten, om de har vært friske, om de har kunnet leve ut naturlig atferd, og hvordan de er blitt håndtert fram til og under slakt.",
+      "Når vi mangler sikre opplysninger, velger vi å være forsiktige og lar tvilen komme dyret til gode – særlig for oppdrettsfisk, der forholdene kan være krevende. Er noe alvorlig galt på ett område, skjuler vi det ikke bak gode tall på andre.",
+    ],
+    technical: [
+      "Vurderingen følger en internasjonal modell (Welfare Quality) med fem deler: fôring, miljø og plass, helse, mulighet for naturlig atferd, og håndtering og slakt. God helse veier tyngst.",
+      "Finnes det flere måter å produsere samme råvare på, viser vi den dårligste. For oppdrettsfisk er vi ekstra strenge: mangler vi data, antar vi lav velferd framfor å gi en grei skår uten dekning – fordi vi vet at dødelighet og forhold i merdene kan være et problem.",
+      "Faller én av delene under et kritisk nivå, settes et eget varsel. Dette varselet følger med videre inn i etikkvurderingen, slik at et alvorlig velferdsproblem ikke kan gjemmes bak gode tall på andre områder.",
+    ],
+  },
+  {
+    icon: "ethics",
+    title: "Slik vurderer vi etikken",
+    intro: [
+      "Etikkvurderingen prøver å se helheten: helse, miljø og dyrevelferd under ett. Men den er ikke et vanlig gjennomsnitt. Vi regner på en måte som gjør at en god side ikke kan veie opp for en dårlig – du kan ikke spise deg fri fra dårlig dyrevelferd ved at maten er sunn, eller fra stor miljøbelastning ved at den er næringsrik.",
+      "Er én av delene veldig dårlig, trekker det helheten tydelig ned, og ved alvorlige funn settes det i tillegg et tak på hvor god totalvurderingen kan bli. For ren plantemat, der dyrevelferd ikke er aktuelt, bygger helheten bare på helse og miljø.",
+    ],
+    technical: [
+      "Vi bruker et såkalt geometrisk middel av de tre vurderingene. Forskjellen fra et vanlig snitt er at lave verdier straffes hardere – én svak side drar helheten mer ned enn en sterk side klarer å løfte den. Miljø og dyrevelferd vektes litt tyngre enn helse.",
+      "I tillegg har vi noen tak: er dyrevelferden svært dårlig, kan ikke etikkvurderingen bli høyere enn omtrent en firedel av skalaen, og er miljøbelastningen svært høy, settes et lignende tak. Et kritisk velferdsvarsel gir dessuten et eget «veto» som markerer at noe må vurderes nærmere før retten kan publiseres.",
+      "Pris og smak holdes bevisst utenfor etikkvurderingen – det er egne ting. Og er vi usikre på en av delene, blir vi tilsvarende usikre på helheten.",
+    ],
+  },
+];
+
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="em-card em-card--pad emd-section">
@@ -69,6 +137,57 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
         {title}
       </h2>
       {children}
+    </section>
+  );
+}
+
+function ScoreExplainerCard({ explainer }: { explainer: ScoreExplainer }) {
+  return (
+    <section className="em-card em-card--pad emd-section">
+      <h2
+        className="em-display"
+        style={{ fontSize: 22, display: "flex", alignItems: "center", gap: 10 }}
+      >
+        <span
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 9,
+            flexShrink: 0,
+            background: "var(--em-surface-sunken)",
+            color: "var(--em-ink-2)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Icon name={explainer.icon} size={17} />
+        </span>
+        {explainer.title}
+      </h2>
+      {explainer.intro.map((paragraph, index) => (
+        <p key={index} className="em-muted" style={{ fontSize: 14.5, lineHeight: 1.55 }}>
+          {paragraph}
+        </p>
+      ))}
+      <details style={{ marginTop: 2 }}>
+        <summary
+          style={{ fontSize: 14, fontWeight: 600, cursor: "pointer", userSelect: "none" }}
+        >
+          Hvordan gjøres vurderingen rent teknisk?
+        </summary>
+        <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 10 }}>
+          {explainer.technical.map((paragraph, index) => (
+            <p
+              key={index}
+              className="em-muted"
+              style={{ fontSize: 13.5, lineHeight: 1.55, margin: 0 }}
+            >
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </details>
     </section>
   );
 }
@@ -173,7 +292,15 @@ export default function MetodePage() {
             Pris, næringsinnhold og miljøtall viser vi i tillegg som konkrete tall (for eksempel
             kroner per porsjon), ikke som en karakter.
           </p>
+          <p className="em-muted" style={{ fontSize: 13.5, lineHeight: 1.55 }}>
+            Under forklarer vi hver vurdering litt nærmere – først med vanlige ord, og så med litt
+            mer detalj for deg som vil grave dypere.
+          </p>
         </Card>
+
+        {SCORE_EXPLAINERS.map((explainer) => (
+          <ScoreExplainerCard key={explainer.title} explainer={explainer} />
+        ))}
 
         <Card title="Når noe er usikkert eller mangler">
           <p style={{ fontSize: 14.5, lineHeight: 1.55 }}>
