@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { loadPublishedPipelineData } from "@/data/published-recipes";
 import { loadRecipeAdminStates } from "@/lib/supabase/recipe-admin-state";
 import { Banner, EmptyState, PageHeader, Section } from "../_components/admin-ui";
@@ -109,6 +110,12 @@ export default async function AdminRecipesPage({
               >
                 <RecipeMeta recipe={recipe} />
                 <div className="flex items-center gap-2">
+                  <Link
+                    href={`/admin/recipes/${recipe.slug}/edit`}
+                    className="rounded border border-blue-300 px-3 py-1 text-sm font-medium text-blue-700 hover:bg-blue-50"
+                  >
+                    Rediger
+                  </Link>
                   <form action={hideRecipe}>
                     <input type="hidden" name="recipeSlug" value={recipe.slug} />
                     <button

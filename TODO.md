@@ -147,7 +147,13 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           aldri skår); beholder strukturerte steg KUN når posisjonene er bevart (mengde/enhet/tillegg),
           slipper dem ved fjerning/omrokering så posisjonsbaserte steg-refs ikke peker feil. Server-only
           loader `loadActiveRecipeOverrides` (request-cached, tom map uten Supabase). Tester.
-    - [ ] **Slice 4:** admin-redigeringsflate (UI) med live-klassifisering + to-modus bekreft + server-actions.
+    - [~] **Slice 4a:** admin-redigeringsflate `/admin/recipes/[slug]/edit` – interaktiv editor for
+          MENGDE/ENHET + linjefjerning, med live-klassifisering (feedback + to-modus bekreft-knapp fra
+          `recipeEditFeedback`) og «umiddelbar»-lagring til `recipe_overrides` (skår regnes på nytt).
+          Ren, testet `buildOverrideIngredients`/`buildEditedIngredientLine` (kanonisk re-regnet via
+          `displayToCanonical`); server-action `applyRecipeEdits` (admin-auth, deterministisk klassifisering,
+          fjerning av steg-brukt linje holdes til agent-sporet). «Rediger»-lenke i admin-oppskriftslista.
+    - [ ] **Slice 4b:** legg til ingrediens (korpus-søk), utstyr, og stegtekst i editoren (agent-sporet).
     - [ ] **Slice 5:** agent-sporet – edit-som-krever-agent → `recipe_submissions`/requeue m/redigerings-kontekst.
     - [ ] **Slice 6:** audit + angre (ADR 0122-mønsteret).
   - [ ] **Senere (egen arv):** egen handlingsflate for `needs_review`-oppskrifter (ADR 0072-gjenstår,
