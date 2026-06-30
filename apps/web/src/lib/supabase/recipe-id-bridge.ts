@@ -43,6 +43,13 @@ export interface BridgeRecipesResult {
    * vises, men overleggene deres vil ikke matche. Kalleren logger dette server-side.
    */
   unverified: { slug: string; id: string; reason: "id-mismatch" | "parse-failed" }[];
+  /**
+   * Ingrediens-id-er (rå UUID-er) som ikke fantes i det omvendte oppslaget – dvs. en DB-ingrediens som
+   * verken er i Matvaretabellen-korpuset eller blant utkastene. Linjen beholder da UUID-en, og
+   * nærings-/miljø-/pris-/velferdsbevis (nøklet på fixture-id) løses ikke. Kalleren logger dette så
+   * datahullet ikke degraderer STILLE (samme garanti som for oppskrifts-id-en).
+   */
+  unmappedIngredientIds: string[];
 }
 
 /**
@@ -78,18 +85,23 @@ export function bridgeDbRecipes(
   }
 
   const recipes: Recipe[] = [];
+  const unmappedIngredientIds = new Set<string>();
   for (const recipe of raw) {
     const fixtureId = recipeUuidToFixture.get(recipe.id) ?? recipe.id;
     const rewritten = {
       ...recipe,
       id: fixtureId,
-      ingredients: recipe.ingredients.map((line) => ({
-        ...line,
-        ingredientId: ingredientUuidToFixture.get(line.ingredientId) ?? line.ingredientId,
-        ...(line.subRecipeId !== undefined
-          ? { subRecipeId: recipeUuidToFixture.get(line.subRecipeId) ?? line.subRecipeId }
-          : {}),
-      })),
+      ingredients: recipe.ingredients.map((line) => {
+        const ingredientId = ingredientUuidToFixture.get(line.ingredientId);
+        if (ingredientId === undefined) unmappedIngredientIds.add(line.ingredientId);
+        return {
+          ...line,
+          ingredientId: ingredientId ?? line.ingredientId,
+          ...(line.subRecipeId !== undefined
+            ? { subRecipeId: recipeUuidToFixture.get(line.subRecipeId) ?? line.subRecipeId }
+            : {}),
+        };
+      }),
     };
     // Re-valider mot domeneskjemaet (prinsipp 3): ombrokeringen kan i prinsippet bryte en invariant.
     const parsed = Recipe.safeParse(rewritten);
@@ -100,5 +112,5 @@ export function bridgeDbRecipes(
     }
   }
 
-  return { recipes, unverified };
+  return { recipes, unverified, unmappedIngredientIds: [...unmappedIngredientIds] };
 }

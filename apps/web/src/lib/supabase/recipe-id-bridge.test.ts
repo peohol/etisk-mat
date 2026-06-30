@@ -34,9 +34,11 @@ describe("recipe-id-bridge", () => {
 
   it("broker DB-UUID-er tilbake til fixture-id-er (round-trip), ingen uverifiserte", () => {
     const dbRecipes = data.recipes.map(asDbRecipe);
-    const { recipes, unverified } = bridgeDbRecipes(dbRecipes, draftIds);
+    const { recipes, unverified, unmappedIngredientIds } = bridgeDbRecipes(dbRecipes, draftIds);
 
     expect(unverified).toHaveLength(0);
+    // Alle ingrediens-id-ene i korpuset/utkastene skal være kjente → ingen umappede.
+    expect(unmappedIngredientIds).toHaveLength(0);
     expect(recipes).toHaveLength(data.recipes.length);
 
     for (const recipe of recipes) {

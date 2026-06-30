@@ -24,13 +24,24 @@ export async function loadLivePublishedRecipes(
   try {
     const all = await SupabaseRecipeRepository.fromSupabaseClient(client).list();
     const published = all.filter((recipe) => recipe.status === "published");
-    const { recipes, unverified } = bridgeDbRecipes(published, ingredientDraftIds);
+    const { recipes, unverified, unmappedIngredientIds } = bridgeDbRecipes(
+      published,
+      ingredientDraftIds,
+    );
     if (unverified.length > 0) {
       // Aldri stille: en oppskrift uten verifisert fixture-id vises fortsatt, men overleggene dens
       // matcher kanskje ikke. Logg KUN server-side (kan inneholde interne id-er).
       console.warn(
         `Live DB-oppskrifter: ${unverified.length} uten verifisert fixture-id (overlegg kan mangle): ` +
           unverified.map((entry) => `${entry.slug} (${entry.reason})`).join(", "),
+      );
+    }
+    if (unmappedIngredientIds.length > 0) {
+      // Aldri stille: en ingrediens-UUID uten fixture-id betyr at bevis (næring/miljø/pris/velferd)
+      // ikke løses for linjen. Logg KUN server-side.
+      console.warn(
+        `Live DB-oppskrifter: ${unmappedIngredientIds.length} ingrediens-id-er uten fixture-mapping ` +
+          `(bevis løses ikke): ${unmappedIngredientIds.join(", ")}`,
       );
     }
     return recipes;
