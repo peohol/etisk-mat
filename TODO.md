@@ -17,9 +17,20 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   oppskrifter rent (ADR 0134, #387), uvurdert dyrevelferd gir ikke kunstig lav etikk (ADR 0135, #389),
   og dyrevelferd følger nå KILDEDYRET per ingrediens (alle kumelkprodukter deler melkeku-velferd;
   ADR 0136, #390). «Gulrotsuppe» importert ende-til-ende med matfløte som kumelk-velferd (#388).
-  **Gjenstår:** agenten foreslår selv `kildedyr` i `acquire-welfare` (i dag flagges meieri-velferd til
-  manuell gjennomgang); og vann-prisen (`ing-mvt-vann` fikk en Kassalapp-flaskevannspris, feil for
-  springvann — Codex P2 på #388).
+  **Gjenstår:** vann-prisen (`ing-mvt-vann` fikk en Kassalapp-flaskevannspris, feil for springvann
+  — Codex P2 på #388).
+- ✅ **Selvgående dyrevelferd – sau/lam/geit + kildedyr-klassifisering + auto-innhenting (2026-06-30,
+  #398):** velferdsrubrikker for sau/lam (`welfare-rubric-sheep@0.1.0`) og geit
+  (`welfare-rubric-goat@0.1.0`), kvalitativt forankret som melkeku/verpehøne (ADR 0137).
+  `WelfareSourceAnimal`-vokabularet utvidet med sau/lam/geit. Agent-prompt
+  `welfare-source-classification@0.1.0` + domeneskjema `WelfareSourceSuggestion` +
+  `buildWelfareSourceFromSuggestion` + frakoblet workflow `suggestWelfareSource` (ny run-type
+  `welfare_source_classification`, ADR 0138). `acquire-welfare`/`acquire-gaps` auto-innhenter nå
+  velferd fra rubrikken når kildedyret er kjent (generalisert `acquired-welfare-sources.json` med
+  `sourceAnimal`); kun ukjent/«usikker»/uten rubrikk → admin-review. LLM-en tolker kun tekst
+  (kildedyr); tallene er deterministiske (prinsipp 9). **Gjenstår (senere slices):** LIVE
+  modell-tilkobling (ADR 0053) så `suggestWelfareSource` faktisk kjører, og DB/admin-redigering av
+  kildedyr (speiler datalån ADR 0131). Gris/slaktekylling mangler fortsatt rubrikk → «Ikke vurdert».
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
