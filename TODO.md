@@ -12,6 +12,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 - ✅ Kontrollert datainnhenting fra godkjente kilder (Matvaretabellen, SSB, Helsedirektoratet,
   Kassalapp) – ikke fri crawling.
 - ✅ Detaljsider for oppskrifter/ingredienser.
+- ✅ **Agent-kjøring (Routine) verifisert ende-til-ende + pipeline-stabilisert (2026-06-30):** den første
+  reelle Routine-kjøringen avdekket og fikset flere pipeline-feil — ekstraksjon forkaster nå ikke-
+  oppskrifter rent (ADR 0134, #387), uvurdert dyrevelferd gir ikke kunstig lav etikk (ADR 0135, #389),
+  og dyrevelferd følger nå KILDEDYRET per ingrediens (alle kumelkprodukter deler melkeku-velferd;
+  ADR 0137, #390). «Gulrotsuppe» importert ende-til-ende med matfløte som kumelk-velferd (#388).
+  **Gjenstår:** agenten foreslår selv `kildedyr` i `acquire-welfare` (i dag flagges meieri-velferd til
+  manuell gjennomgang); og vann-prisen (`ing-mvt-vann` fikk en Kassalapp-flaskevannspris, feil for
+  springvann — Codex P2 på #388).
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
@@ -441,16 +449,28 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
       (`recipe-data.ts`/`published-recipes.ts`/`published-ingredients.ts`) til å hente fra Supabase per
       forespørsel (som `getLiveIngredientDetail` allerede gjør for ingrediensdetaljer), og pensjonér det
       innebakte `published-recipes.generated.json`. Egen ADR/PR.
-  - [x] **Del A – forutsetning: utvid recipe-persistenslaget (ADR 0137, #391):** `recipes`/
+  - [x] **Del A – forutsetning: utvid recipe-persistenslaget (ADR 0136, #391):** `recipes`/
         `recipe_ingredients` + RPC-ene + `recipeRow`-mapperen holder nå ALLE visningsfeltene
         (`totalTimeMinutes`, `equipment`, `preparationSteps`, `cookingSteps`, `structuredSteps`,
         linje-`countedUnit`/`form`). Migrasjon + verify-sjekk + mapper-round-trip + pg-test. Kjørt mot
         DEV + korpuset re-seedet så radene fylles. (Codex-P2 på #379.)
-  - [ ] **Del B – selve omleggingen (VENTER på Fase 4):** bytt web-lesestiene til DB + pensjonér
-        bundlet. **Berører `recipe-data.ts`/`published-recipes.ts`/`published-ingredients.ts` som Fase 4
-        jobber aktivt i (recipe_overrides, #382/#384)** – derfor utsatt til Fase 4 er merget, så bygger vi
-        DB-lesingen oppå `publishedRecipeViews`/override-stien (rebase på deres endringer, behold
-        override-/skåre-logikken). Samkjøres med Fase 4-agenten før start.
+  - [ ] **Del B – selve omleggingen:** bytt web-lesestiene til DB + pensjonér bundlet. Bygg oppå
+        override-/skåre-stien (behold `pipelineRecipeView`/`applyRecipeOverride`/`scoresFromRecipeResult`
+        uendret). Samkjørt med Fase 4-agenten (2026-06-30): Fase 4 eier ingenting imminent i lese-*kilde*-
+        koden, så Del B kan starte; hold fremtidig Fase 4-arbeid additivt og unna lese-kilden.
+    - **Ren seam:** `loadPublishedPipelineData()` i `apps/web/src/data/published-recipes.ts` er det ENESTE
+      stedet det innebakte bundlet leses (`import generated from "./published-recipes.generated.json"`).
+      Bytt DENS implementasjon til Supabase og lever samme form (`PublishedPipelineData`), så arver alt
+      nedstrøms (overlegg + skår + datalån + kildedyr-velferd) DB-kilden gratis.
+    - 🔴 **KRITISK id-nøkling-gotcha:** web nøkler ALLE overlegg på **fixture-/visnings-id** (f.eks.
+      `recipe-eggerore`): `recipe_overrides.recipeId` (ADR 0132), substitusjoner + live-vurderinger via en
+      fixture→uuid-bro. Men DB-seeden (ADR 0133) remappet oppskrifts-id-ene til **UUIDv5**. Lar Del B
+      DB-oppskriftene komme inn med UUID som `recipe.id`, slutter overlegg/substitusjoner/vurderinger
+      **stille** å matche. Del B MÅ bevare en stabil visnings-id (slug/fixture-id) og rute overleggene på
+      den.
+    - 🟠 **Sync→async:** `loadPublishedPipelineData()` er i dag synkron med modulnivå-konsumenter
+      (`recipeViews`-konstanten, `mvtIngredientById`/draft-/admin-evidence-mappene i `recipe-data.ts`).
+      De må gjøres request-scopet/async når kilden blir nettverk.
 
 ## Historikk
 
