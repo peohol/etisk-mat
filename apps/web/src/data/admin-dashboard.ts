@@ -6,8 +6,8 @@ import {
   type ReviewResolution,
 } from "@etisk-mat/domain";
 import { loadPipelineAdminData } from "./pipeline-admin";
-import { loadStaticPipelineData } from "./published-recipes";
 import { loadAllReviewIssues } from "./review-issue";
+import { publishedRecipes } from "@/lib/recipe-data";
 import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
@@ -55,7 +55,9 @@ export interface AdminDashboard {
 
 export async function loadAdminDashboard(): Promise<AdminDashboard> {
   const pipeline = loadPipelineAdminData();
-  const published = loadStaticPipelineData();
+  // «Publiserte oppskrifter» telles LIVE fra DB (ADR 0142) – inkl. oppskrifter admin har godkjent i
+  // appen (ADR 0082) – så tallet speiler det brukeren faktisk ser. Degraderer til bundlet uten Supabase.
+  const liveRecipes = await publishedRecipes();
   const decisions = await loadIngredientReviewDecisions();
   const recipeDecisions = await loadRecipeReviewDecisions();
 
@@ -99,7 +101,7 @@ export async function loadAdminDashboard(): Promise<AdminDashboard> {
     needsReviewRecipes: pendingNeedsReviewRecipes,
     inboxItems: pipeline.inbox.length,
     openReviewIssues,
-    publishedRecipes: published.recipes.length,
+    publishedRecipes: liveRecipes.length,
     inProgressCandidates: counts.inProgress,
     rejectedCandidates: counts.rejected,
   };

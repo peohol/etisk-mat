@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { loadStaticPipelineData } from "@/data/published-recipes";
+import { publishedRecipes } from "@/lib/recipe-data";
 import { loadRecipeAdminStates } from "@/lib/supabase/recipe-admin-state";
 import { Banner, EmptyState, PageHeader, Section } from "../_components/admin-ui";
 import type { PillTone } from "../_components/labels";
@@ -64,13 +64,15 @@ export default async function AdminRecipesPage({
   const { status } = await searchParams;
   const banner = status ? STATUS_BANNER[status] : undefined;
 
-  const recipes = loadStaticPipelineData().recipes;
+  // Live fra DB (ADR 0142): admin-lista speiler de faktisk publiserte oppskriftene i databasen, ikke
+  // det innebakte bundlet. Degraderer til bundlet uten Supabase (dev/CI), via `publishedRecipes()`.
+  const recipes = await publishedRecipes();
   const titleBySlug = new Map(recipes.map((recipe) => [recipe.slug, recipe.title]));
   const states = await loadRecipeAdminStates();
   const overlaySlugs = new Set(states.map((state) => state.recipeSlug));
 
   // Tittel for en overlagt slug; faller tilbake til selve slug-en for «foreldreløse» overlegg der
-  // oppskriften ikke (lenger) finnes i den bundlede køen, slik at de aldri blir usynlige i admin.
+  // oppskriften ikke (lenger) finnes i det live DB-korpuset, slik at de aldri blir usynlige i admin.
   const toRow = (slug: string): RecipeRow => ({ slug, title: titleBySlug.get(slug) ?? slug });
 
   const visible: RecipeRow[] = recipes
