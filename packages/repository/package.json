@@ -15,6 +15,7 @@
     "seed:example-recipes": "tsx src/scripts/seedExampleRecipes.ts",
     "seed:published-corpus": "tsx src/scripts/seedPublishedCorpus.ts",
     "inspect:dev-corpus": "tsx src/scripts/inspectDevCorpus.ts",
+    "reset:dev-corpus": "tsx src/scripts/resetDevCorpus.ts",
     "migrate:supabase:development": "tsx src/scripts/migrateSupabaseDevelopment.ts"
   },
   "dependencies": {
