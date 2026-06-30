@@ -344,9 +344,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         labels-helperen.
   - [~] **Senere slices (egne PR-er):** modell-tilkobling i drift er nå på plass (ADR 0140):
         `suggestSubstitutions` kjøres via Routine-håndtrykket (`pnpm agent substitutions start/submit`),
-        validerer forslaget og lagrer det som artefakt. **Gjenstår:** oppskrift→kontekst-sammenstilling
-        (linjeoppslag mot korpuset) + admin-review-UI (lagre agent-forslag som review-kandidater,
-        forhåndsfyll godkjenningsskjemaet).
+        validerer forslaget og lagrer det som artefakt. **Oppskrift→kontekst-sammenstilling er nå på
+        plass:** `agent substitutions start --recipe <id>` bygger konteksten automatisk fra en
+        pipeline-oppskrift + korpuset (ren, testet `buildSubstitutionContext`; håndskrevet `--input`
+        beholdt som reserve). **Gjenstår:** admin-review-UI (lagre agent-forslag som review-kandidater,
+        forhåndsfyll godkjenningsskjemaet via `buildSubstitutionFromSuggestion`).
 - [~] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
       forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet til steg).
   - [x] **kcal-skalering ved tilstrekkelig (≥ 90 %) dekning (ADR 0125):** ren kjerne

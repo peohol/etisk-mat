@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import {
   handleSubstitutionsStart,
+  handleSubstitutionsStartFromRecipe,
   handleSubstitutionsSubmit,
   handleWelfareSourceList,
   handleWelfareSourceStart,
@@ -45,7 +46,8 @@ const USAGE = [
   "  pnpm agent welfare-source list",
   "  pnpm agent welfare-source start  --ingredient <id> [--name <navn>] [--category <kat>] [--description <tekst>]",
   "  pnpm agent welfare-source submit --ingredient <id> [--dry-run]",
-  "  pnpm agent substitutions  start  --input <ctx.json> --key <key>",
+  "  pnpm agent substitutions  start  --recipe <id> [--key <key>]   (bygger kontekst fra oppskriften)",
+  "  pnpm agent substitutions  start  --input <ctx.json> --key <key>   (håndskrevet kontekst)",
   "  pnpm agent substitutions  submit --key <key>",
 ].join("\n");
 
@@ -87,10 +89,16 @@ async function main(): Promise<number> {
 
   if (workflow === "substitutions") {
     if (action === "start") {
+      const recipe = arg("recipe");
       const input = arg("input");
+      if (recipe) {
+        const result = await handleSubstitutionsStartFromRecipe(recipe, arg("key") ?? recipe, baseDir);
+        console.log(result.message);
+        return result.ok ? 0 : 1;
+      }
       const key = arg("key");
       if (!input || !key) {
-        console.error("Mangler --input <ctx.json> og/eller --key <key>.\n" + USAGE);
+        console.error("Mangler --recipe <id>, eller --input <ctx.json> + --key <key>.\n" + USAGE);
         return 1;
       }
       const result = await handleSubstitutionsStart(input, key, baseDir);

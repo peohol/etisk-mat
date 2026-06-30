@@ -2,8 +2,9 @@ import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { Ingredient } from "@etisk-mat/domain";
+import type { Ingredient, Recipe } from "@etisk-mat/domain";
 import {
+  buildSubstitutionContext,
   handleSubstitutionsStart,
   handleSubstitutionsSubmit,
   handleWelfareSourceList,
@@ -211,6 +212,48 @@ describe("welfare-source list", () => {
     });
     expect(result.ok).toBe(true);
     expect(result.message).toContain("Ingen animalske ingredienser mangler");
+  });
+});
+
+describe("buildSubstitutionContext", () => {
+  const recipe = {
+    ingredients: [
+      { ingredientId: "ing-mvt-smor", displayQuantity: 50, displayUnit: "g", note: "smeltet" },
+      { ingredientId: "ing-ukjent-draft", displayQuantity: 2, displayUnit: "stk" },
+    ],
+    title: "Testrett",
+  } as unknown as Recipe;
+
+  const lookups = {
+    getIngredient: async (id: string) =>
+      id === "ing-mvt-smor" ? { canonicalName: "Smør", category: "meieri" } : undefined,
+    listCandidates: async () => [
+      { id: "ing-mvt-olivenolje", name: "Olivenolje" },
+      { id: "ing-mvt-rapsolje", name: "Rapsolje" },
+    ],
+  };
+
+  it("bygger kontekst med posisjon, løst navn/kategori, og korpus-kandidater", async () => {
+    const ctx = await buildSubstitutionContext(recipe, lookups);
+    expect(ctx.recipeTitle).toBe("Testrett");
+    expect(ctx.ingredients[0]).toMatchObject({
+      position: 0,
+      ingredientId: "ing-mvt-smor",
+      name: "Smør",
+      category: "meieri",
+      note: "smeltet",
+      displayQuantity: 50,
+      displayUnit: "g",
+    });
+    // Uoppslått ingrediens faller tilbake til slug-utledet navn (ingen kategori).
+    const second = ctx.ingredients[1]!;
+    expect(second).toMatchObject({
+      position: 1,
+      ingredientId: "ing-ukjent-draft",
+      name: "ukjent draft",
+    });
+    expect(second.category).toBeUndefined();
+    expect(ctx.availableIngredients).toHaveLength(2);
   });
 });
 
