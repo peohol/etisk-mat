@@ -140,6 +140,9 @@ export function preparePublishedCorpusSeed(
     Recipe.parse({
       ...recipe,
       id: mapId(recipe.id),
+      // Bevar den opprinnelige fixture-id-en som ekstern identitet (ADR 0144): `id` remappes til
+      // UUIDv5, men web nøkler overlegg på fixture-id-en, og live-lese-broen leser denne kolonnen.
+      externalId: recipe.id,
       source: remapSnapshot(recipe.source, mapId),
       ingredients: recipe.ingredients.map((line) => ({
         ...line,

@@ -8,6 +8,8 @@ import {
 /** Rad i `recipes`-tabellen (snake_case). Kilden er normalisert til source_snapshot_id. */
 export interface RecipeRow {
   id: string;
+  /** Stabil ekstern/fixture-identitet (ADR 0144). NULL for rader uten kjent fixture-id. */
+  external_id: string | null;
   title: string;
   slug: string;
   description: string | null;
@@ -93,6 +95,7 @@ export function toRecipeIngredientRow(ingredient: RecipeIngredient): RecipeIngre
 export function toRecipeRow(recipe: Recipe): RecipeRow {
   return {
     id: recipe.id,
+    external_id: recipe.externalId ?? null,
     title: recipe.title,
     slug: recipe.slug,
     description: recipe.description ?? null,
@@ -124,6 +127,7 @@ export function fromRecipeRow(
 ): Recipe {
   return Recipe.parse({
     id: row.id,
+    ...(row.external_id !== null ? { externalId: row.external_id } : {}),
     title: row.title,
     slug: row.slug,
     description: row.description ?? undefined,

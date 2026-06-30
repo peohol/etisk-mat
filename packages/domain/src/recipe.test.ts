@@ -54,6 +54,13 @@ describe("Recipe-skjema", () => {
     expect(Recipe.parse(validRecipe).structuredSteps).toBeUndefined();
   });
 
+  it("godtar valgfri externalId (ADR 0144) og er udefinert når den utelates", () => {
+    expect(Recipe.parse(validRecipe).externalId).toBeUndefined();
+    expect(Recipe.parse({ ...validRecipe, externalId: "recipe-eggerore" }).externalId).toBe(
+      "recipe-eggerore",
+    );
+  });
+
   it("avviser et tomt strukturert steg-array (meningsløst – skal være undefined eller ikke-tomt)", () => {
     expect(() => Recipe.parse({ ...validRecipe, structuredSteps: [] })).toThrow();
   });

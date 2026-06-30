@@ -88,6 +88,22 @@ describe("recipeRow visningsfelter (ADR 0136)", () => {
     expect(restored.ingredients[0]?.form).toBe("finhakket");
   });
 
+  it("external_id round-tripper (ADR 0144): satt bevares, utelatt blir NULL", () => {
+    const withExternal = Recipe.parse({ ...buildRecipe(), externalId: "recipe-demo-rett" });
+    const row = toRecipeRow(withExternal);
+    expect(row.external_id).toBe("recipe-demo-rett");
+    const restored = fromRecipeRow(row, withExternal.ingredients.map(toRecipeIngredientRow), SOURCE);
+    expect(restored.externalId).toBe("recipe-demo-rett");
+
+    // Uten externalId: kolonnen blir NULL, og round-trip gir undefined igjen.
+    const withoutExternal = toRecipeRow(buildRecipe());
+    expect(withoutExternal.external_id).toBeNull();
+    expect(
+      fromRecipeRow(withoutExternal, buildRecipe().ingredients.map(toRecipeIngredientRow), SOURCE)
+        .externalId,
+    ).toBeUndefined();
+  });
+
   it("tomme/utelatte visningsfelter round-tripper trygt (NULL strukturerte steg)", () => {
     const recipe = Recipe.parse({
       ...buildRecipe(),
