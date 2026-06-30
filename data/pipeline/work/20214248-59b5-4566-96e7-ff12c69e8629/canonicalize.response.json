@@ -1,0 +1,61 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-gulrot",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gulrot",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Gulrøtter er gulrot – direkte treff."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Løk – direkte treff."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Fedd hvitløk er hvitløk (Allium sativum) – direkte treff."
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Olivenolje – direkte treff."
+    },
+    {
+      "recipeIngredientId": "ing-mvt-vann",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 1.0,
+      "mergeReason": "Allerede korrekt kanonisk id."
+    },
+    {
+      "recipeIngredientId": "ing-matflote",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-matflote",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Matfløte – direkte treff mot nylig hentet ing-mvt-matflote.",
+      "reviewFlags": ["meieri – dyrevelferd bør vurderes manuelt"]
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.99,
+      "mergeReason": "Salt – direkte treff."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Pepper (svart malt) – treff mot Pepper i Matvaretabellen."
+    }
+  ]
+}

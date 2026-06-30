@@ -222,5 +222,13 @@
     "canonicalName": "Chilipulver",
     "category": "krydder_urter",
     "rationale": "Auto-hentet fra Matvaretabellen («Chilipulver», matvarekode 06.152). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "01.175",
+    "ingredientId": "ing-mvt-matflote",
+    "slug": "matflote",
+    "canonicalName": "Matfløte",
+    "category": "meieri",
+    "rationale": "Auto-hentet fra Matvaretabellen («Matfløte, 18 % fett», matvarekode 01.175). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

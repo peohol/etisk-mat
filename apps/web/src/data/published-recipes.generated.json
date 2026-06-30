@@ -3179,6 +3179,1104 @@
       ]
     },
     {
+      "id": "recipe-gulrotsuppe",
+      "title": "Gulrotsuppe",
+      "slug": "gulrotsuppe",
+      "servings": 4,
+      "totalTimeMinutes": 35,
+      "ingredients": [
+        {
+          "ingredientId": "ing-mvt-gulrot",
+          "displayQuantity": 800,
+          "displayUnit": "g",
+          "canonicalQuantity": 800,
+          "canonicalUnit": "g",
+          "optional": false
+        },
+        {
+          "ingredientId": "ing-mvt-lok",
+          "displayQuantity": 1,
+          "displayUnit": "stk",
+          "canonicalQuantity": 130,
+          "canonicalUnit": "g",
+          "optional": false
+        },
+        {
+          "ingredientId": "ing-mvt-hvitlok",
+          "displayQuantity": 2,
+          "displayUnit": "stk",
+          "canonicalQuantity": 6,
+          "canonicalUnit": "g",
+          "countedUnit": "fedd",
+          "optional": false
+        },
+        {
+          "ingredientId": "ing-mvt-olivenolje",
+          "displayQuantity": 1,
+          "displayUnit": "ss",
+          "canonicalQuantity": 15,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "ing-mvt-vann",
+          "displayQuantity": 1000,
+          "displayUnit": "ml",
+          "canonicalQuantity": 1000,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "ing-mvt-matflote",
+          "displayQuantity": 200,
+          "displayUnit": "ml",
+          "canonicalQuantity": 200,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "ing-mvt-salt",
+          "displayQuantity": 1,
+          "displayUnit": "ts",
+          "canonicalQuantity": 5,
+          "canonicalUnit": "ml",
+          "optional": false
+        },
+        {
+          "ingredientId": "ing-mvt-pepper",
+          "displayQuantity": 0.5,
+          "displayUnit": "ts",
+          "canonicalQuantity": 2.5,
+          "canonicalUnit": "ml",
+          "optional": false
+        }
+      ],
+      "equipment": [
+        "kjøkkenvekt",
+        "skreller",
+        "kniv",
+        "skjærefjøl",
+        "stor gryte",
+        "stavmikser",
+        "2 målebegre",
+        "måleskjeer",
+        "1 stor bolle (til gulrøtter)",
+        "1 middels bolle (til løk og hvitløk)",
+        "1 liten skål (til krydder)",
+        "sleiv",
+        "stor bolle",
+        "middels bolle",
+        "målebeger",
+        "liten skål"
+      ],
+      "preparationSteps": [],
+      "cookingSteps": [],
+      "steps": [
+        "Skrell gulrøttene og del dem i grove biter. Hakk løken grovt og finhakk hvitløken.",
+        "Surr løk og hvitløk i olivenolje i en gryte på middels varme til de er blanke og myke.",
+        "Tilsett gulrøttene og vannet, og kok opp. La suppen småkoke i ca. 20 minutter til gulrøttene er møre.",
+        "Bruk en stavmikser til å kjøre suppen helt glatt.",
+        "Rør inn matfløten og varm suppen opp igjen. Smak til med salt og pepper."
+      ],
+      "structuredSteps": [
+        {
+          "id": "s-gather-ingredients",
+          "order": 0,
+          "kind": "gather_ingredients",
+          "text": "Finn frem alle ingrediensene: 800 g gulrøtter, 1 løk, 2 fedd hvitløk, 1 ss olivenolje, 1000 ml vann, 200 ml matfløte, 1 ts salt og 0,5 ts pepper.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 800,
+              "displayUnit": "g"
+            },
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 1,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 2,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 1,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 1000,
+              "displayUnit": "ml"
+            },
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 200,
+              "displayUnit": "ml"
+            },
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 1,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 7,
+              "displayQuantity": 0.5,
+              "displayUnit": "ts"
+            }
+          ],
+          "equipment": [],
+          "dependsOn": []
+        },
+        {
+          "id": "s-gather-equipment",
+          "order": 1,
+          "kind": "gather_equipment",
+          "text": "Finn frem utstyr: kjøkkenvekt, skreller, kniv, skjærefjøl, stor gryte, stavmikser, to målebegre, måleskjeer, 1 stor bolle (til kuttede gulrøtter), 1 middels bolle (til hakket løk og hvitløk), 1 liten skål (til salt og pepper), sleiv.",
+          "ingredientRefs": [],
+          "equipment": [
+            "kjøkkenvekt",
+            "skreller",
+            "kniv",
+            "skjærefjøl",
+            "stor gryte",
+            "stavmikser",
+            "2 målebegre",
+            "måleskjeer",
+            "1 stor bolle (til gulrøtter)",
+            "1 middels bolle (til løk og hvitløk)",
+            "1 liten skål (til krydder)",
+            "sleiv"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "s-prep-carrots",
+          "order": 2,
+          "kind": "prep",
+          "text": "Skrell gulrøttene og del dem i grove biter (ca. 3–4 cm). Ha dem i den store bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0,
+              "displayQuantity": 800,
+              "displayUnit": "g"
+            }
+          ],
+          "equipment": [
+            "kjøkkenvekt",
+            "skreller",
+            "kniv",
+            "skjærefjøl",
+            "stor bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "s-prep-onion-garlic",
+          "order": 3,
+          "kind": "prep",
+          "text": "Hakk løken grovt og finhakk hvitløken. Ha løk og hvitløk i den middelstore bollen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 1,
+              "displayQuantity": 1,
+              "displayUnit": "stk"
+            },
+            {
+              "recipeIngredientPosition": 2,
+              "displayQuantity": 2,
+              "displayUnit": "stk"
+            }
+          ],
+          "equipment": [
+            "kniv",
+            "skjærefjøl",
+            "middels bolle"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "s-measure-water",
+          "order": 4,
+          "kind": "measure",
+          "text": "Mål opp 1000 ml vann i et målebeger.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 4,
+              "displayQuantity": 1000,
+              "displayUnit": "ml"
+            }
+          ],
+          "equipment": [
+            "målebeger"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "s-measure-cream",
+          "order": 5,
+          "kind": "measure",
+          "text": "Mål opp 200 ml matfløte i et separat målebeger.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 5,
+              "displayQuantity": 200,
+              "displayUnit": "ml"
+            }
+          ],
+          "equipment": [
+            "målebeger"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "s-measure-seasoning",
+          "order": 6,
+          "kind": "measure",
+          "text": "Mål opp 1 ts salt og 0,5 ts pepper og ha dem i den lille skålen.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 6,
+              "displayQuantity": 1,
+              "displayUnit": "ts"
+            },
+            {
+              "recipeIngredientPosition": 7,
+              "displayQuantity": 0.5,
+              "displayUnit": "ts"
+            }
+          ],
+          "equipment": [
+            "måleskjeer",
+            "liten skål"
+          ],
+          "dependsOn": []
+        },
+        {
+          "id": "s-cook-saute",
+          "order": 7,
+          "kind": "cook",
+          "text": "Mål opp 1 ss olivenolje og hell det i den store gryta. Varm opp på middels varme og tilsett innholdet i løk-og-hvitløk-bollen. Surr til løken er blank og myk.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 3,
+              "displayQuantity": 1,
+              "displayUnit": "ss"
+            },
+            {
+              "recipeIngredientPosition": 1
+            },
+            {
+              "recipeIngredientPosition": 2
+            }
+          ],
+          "equipment": [
+            "stor gryte",
+            "måleskjeer",
+            "sleiv"
+          ],
+          "dependsOn": [
+            "s-prep-onion-garlic"
+          ],
+          "sensoryCue": "til løken er blank og myk"
+        },
+        {
+          "id": "s-cook-add-carrots",
+          "order": 8,
+          "kind": "cook",
+          "text": "Tilsett gulrøttene fra den store bollen og hell i vannet fra målebegeret. Kok opp på høy varme.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 0
+            },
+            {
+              "recipeIngredientPosition": 4
+            }
+          ],
+          "equipment": [
+            "stor gryte",
+            "sleiv"
+          ],
+          "dependsOn": [
+            "s-cook-saute",
+            "s-prep-carrots",
+            "s-measure-water"
+          ]
+        },
+        {
+          "id": "s-wait-simmer",
+          "order": 9,
+          "kind": "wait",
+          "text": "Skru ned varmen og la suppen småkoke i ca. 20 minutter til gulrøttene er møre.",
+          "ingredientRefs": [],
+          "equipment": [],
+          "timer": {
+            "durationSeconds": 1200,
+            "label": "Småkoking",
+            "optional": false
+          },
+          "dependsOn": [
+            "s-cook-add-carrots"
+          ],
+          "sensoryCue": "til gulrøttene er møre (lett å stikke gjennom med en gaffel)"
+        },
+        {
+          "id": "s-cook-blend",
+          "order": 10,
+          "kind": "cook",
+          "text": "Kjør suppen glatt med stavmikseren direkte i gryta.",
+          "ingredientRefs": [],
+          "equipment": [
+            "stavmikser"
+          ],
+          "dependsOn": [
+            "s-wait-simmer"
+          ]
+        },
+        {
+          "id": "s-cook-cream",
+          "order": 11,
+          "kind": "combine",
+          "text": "Hell matfløten fra målebegeret i gryta og rør inn. Varm suppen opp igjen på middels varme.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 5
+            }
+          ],
+          "equipment": [
+            "stor gryte",
+            "sleiv"
+          ],
+          "dependsOn": [
+            "s-cook-blend",
+            "s-measure-cream"
+          ]
+        },
+        {
+          "id": "s-serve",
+          "order": 12,
+          "kind": "serve",
+          "text": "Smak til med salt og pepper fra den lille skålen, og server suppen varm.",
+          "ingredientRefs": [
+            {
+              "recipeIngredientPosition": 6
+            },
+            {
+              "recipeIngredientPosition": 7
+            }
+          ],
+          "equipment": [],
+          "dependsOn": [
+            "s-cook-cream",
+            "s-measure-seasoning"
+          ]
+        }
+      ],
+      "source": {
+        "id": "srcmeta-gulrotsuppe",
+        "sourceRecordId": "src-admin-manual-entry",
+        "sourceType": "manual_entry",
+        "title": "Gulrotsuppe",
+        "url": "https://www.etiskmat.no/admin/innsendinger/942590ec-e9be-44c4-afd9-b9fc63aa58cf",
+        "publisher": "Etisk Mat (repo-eier)",
+        "retrievedAt": "2026-06-30T04:57:38.531Z",
+        "retrievalMethod": "manual",
+        "reliabilityTier": "high",
+        "license": "Eget originalinnhold / manuell admin-registrering – full opphavs- og publiseringsrett."
+      },
+      "scores": [
+        {
+          "subjectType": "recipe",
+          "subjectId": "recipe-gulrotsuppe",
+          "dimension": "health",
+          "basis": "per_100g",
+          "value": 66.00433922061673,
+          "confidence": 0.8507462686567133,
+          "formulaVersion": "health-recipe@1.3.0",
+          "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+          "computedAt": "2026-06-30T05:02:16.202Z",
+          "explanation": {
+            "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
+            "factors": [
+              {
+                "label": "Gunstig næringstetthet",
+                "contribution": 17.980517094464957,
+                "value": 51.37290598418559,
+                "weight": 0.35,
+                "evidenceIds": [
+                  "ev-mvt-06-036-g-fiber",
+                  "ev-mvt-06-042-g-fiber",
+                  "ev-mvt-06-038-g-fiber",
+                  "ev-mvt-08-019-g-fiber",
+                  "ev-mvt-13-033-g-fiber",
+                  "ev-mvt-01-175-g-fiber",
+                  "ev-mvt-12-022-g-fiber",
+                  "ev-mvt-12-111-g-fiber",
+                  "ev-mvt-06-036-kcal",
+                  "ev-mvt-06-042-kcal",
+                  "ev-mvt-06-038-kcal",
+                  "ev-mvt-08-019-kcal",
+                  "ev-mvt-13-033-kcal",
+                  "ev-mvt-01-175-kcal",
+                  "ev-mvt-12-022-kcal",
+                  "ev-mvt-12-111-kcal",
+                  "ev-mvt-06-036-g-protein",
+                  "ev-mvt-06-042-g-protein",
+                  "ev-mvt-06-038-g-protein",
+                  "ev-mvt-08-019-g-protein",
+                  "ev-mvt-13-033-g-protein",
+                  "ev-mvt-01-175-g-protein",
+                  "ev-mvt-12-022-g-protein",
+                  "ev-mvt-12-111-g-protein",
+                  "ev-mvt-06-036-mg-iron",
+                  "ev-mvt-06-042-mg-iron",
+                  "ev-mvt-06-038-mg-iron",
+                  "ev-mvt-08-019-mg-iron",
+                  "ev-mvt-13-033-mg-iron",
+                  "ev-mvt-01-175-mg-iron",
+                  "ev-mvt-12-022-mg-iron",
+                  "ev-mvt-12-111-mg-iron",
+                  "ev-mvt-06-036-mg-zinc",
+                  "ev-mvt-06-042-mg-zinc",
+                  "ev-mvt-06-038-mg-zinc",
+                  "ev-mvt-08-019-mg-zinc",
+                  "ev-mvt-13-033-mg-zinc",
+                  "ev-mvt-01-175-mg-zinc",
+                  "ev-mvt-12-022-mg-zinc",
+                  "ev-mvt-12-111-mg-zinc",
+                  "ev-mvt-06-036-mg-calcium",
+                  "ev-mvt-06-042-mg-calcium",
+                  "ev-mvt-06-038-mg-calcium",
+                  "ev-mvt-08-019-mg-calcium",
+                  "ev-mvt-13-033-mg-calcium",
+                  "ev-mvt-01-175-mg-calcium",
+                  "ev-mvt-12-022-mg-calcium",
+                  "ev-mvt-12-111-mg-calcium",
+                  "ev-mvt-06-036-mg-magnesium",
+                  "ev-mvt-06-042-mg-magnesium",
+                  "ev-mvt-06-038-mg-magnesium",
+                  "ev-mvt-08-019-mg-magnesium",
+                  "ev-mvt-13-033-mg-magnesium",
+                  "ev-mvt-01-175-mg-magnesium",
+                  "ev-mvt-12-022-mg-magnesium",
+                  "ev-mvt-12-111-mg-magnesium",
+                  "ev-mvt-06-036-mg-potassium",
+                  "ev-mvt-06-042-mg-potassium",
+                  "ev-mvt-06-038-mg-potassium",
+                  "ev-mvt-08-019-mg-potassium",
+                  "ev-mvt-13-033-mg-potassium",
+                  "ev-mvt-01-175-mg-potassium",
+                  "ev-mvt-12-022-mg-potassium",
+                  "ev-mvt-12-111-mg-potassium",
+                  "ev-mvt-06-036-µg-folate",
+                  "ev-mvt-06-042-µg-folate",
+                  "ev-mvt-06-038-µg-folate",
+                  "ev-mvt-08-019-µg-folate",
+                  "ev-mvt-13-033-µg-folate",
+                  "ev-mvt-01-175-µg-folate",
+                  "ev-mvt-12-022-µg-folate",
+                  "ev-mvt-12-111-µg-folate",
+                  "ev-mvt-06-036-µg-b12",
+                  "ev-mvt-06-042-µg-b12",
+                  "ev-mvt-06-038-µg-b12",
+                  "ev-mvt-08-019-µg-b12",
+                  "ev-mvt-13-033-µg-b12",
+                  "ev-mvt-01-175-µg-b12",
+                  "ev-mvt-12-022-µg-b12",
+                  "ev-mvt-12-111-µg-b12",
+                  "ev-mvt-06-036-µg-vitamin-d",
+                  "ev-mvt-06-042-µg-vitamin-d",
+                  "ev-mvt-06-038-µg-vitamin-d",
+                  "ev-mvt-08-019-µg-vitamin-d",
+                  "ev-mvt-13-033-µg-vitamin-d",
+                  "ev-mvt-01-175-µg-vitamin-d",
+                  "ev-mvt-12-022-µg-vitamin-d",
+                  "ev-mvt-12-111-µg-vitamin-d",
+                  "ev-mvt-06-036-mg-vitamin-c",
+                  "ev-mvt-06-042-mg-vitamin-c",
+                  "ev-mvt-06-038-mg-vitamin-c",
+                  "ev-mvt-08-019-mg-vitamin-c",
+                  "ev-mvt-13-033-mg-vitamin-c",
+                  "ev-mvt-01-175-mg-vitamin-c",
+                  "ev-mvt-12-022-mg-vitamin-c",
+                  "ev-mvt-12-111-mg-vitamin-c",
+                  "ev-mvt-06-036-mg-vitamin-e",
+                  "ev-mvt-06-042-mg-vitamin-e",
+                  "ev-mvt-06-038-mg-vitamin-e",
+                  "ev-mvt-08-019-mg-vitamin-e",
+                  "ev-mvt-13-033-mg-vitamin-e",
+                  "ev-mvt-01-175-mg-vitamin-e",
+                  "ev-mvt-12-022-mg-vitamin-e",
+                  "ev-mvt-12-111-mg-vitamin-e",
+                  "ev-mvt-06-036-µg-vitamin-a-rae",
+                  "ev-mvt-06-042-µg-vitamin-a-rae",
+                  "ev-mvt-06-038-µg-vitamin-a-rae",
+                  "ev-mvt-08-019-µg-vitamin-a-rae",
+                  "ev-mvt-13-033-µg-vitamin-a-rae",
+                  "ev-mvt-01-175-µg-vitamin-a-rae",
+                  "ev-mvt-12-022-µg-vitamin-a-rae",
+                  "ev-mvt-12-111-µg-vitamin-a-rae",
+                  "ev-mvt-06-036-µg-iodine",
+                  "ev-mvt-06-042-µg-iodine",
+                  "ev-mvt-06-038-µg-iodine",
+                  "ev-mvt-08-019-µg-iodine",
+                  "ev-mvt-13-033-µg-iodine",
+                  "ev-mvt-01-175-µg-iodine",
+                  "ev-mvt-12-022-µg-iodine",
+                  "ev-mvt-12-111-µg-iodine",
+                  "ev-mvt-06-036-µg-selenium",
+                  "ev-mvt-06-042-µg-selenium",
+                  "ev-mvt-06-038-µg-selenium",
+                  "ev-mvt-08-019-µg-selenium",
+                  "ev-mvt-13-033-µg-selenium",
+                  "ev-mvt-01-175-µg-selenium",
+                  "ev-mvt-12-022-µg-selenium",
+                  "ev-mvt-12-111-µg-selenium"
+                ],
+                "note": "Delskår 51.4/100 (rettens profil per 100 g: fiber 1.0055619930475088 g/100 g → 16.8/100; fiber 2.90 g/100 kcal → 96.7/100; protein 1.06 g/100 kcal → 21.3/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 70.8/100); renormalisert andel 35 %"
+              },
+              {
+                "label": "Uheldig næringsbelastning",
+                "contribution": 31.24625440248216,
+                "value": 89.27501257852046,
+                "weight": 0.35,
+                "evidenceIds": [
+                  "ev-mvt-06-036-g-salt",
+                  "ev-mvt-06-042-g-salt",
+                  "ev-mvt-06-038-g-salt",
+                  "ev-mvt-08-019-g-salt",
+                  "ev-mvt-13-033-g-salt",
+                  "ev-mvt-01-175-g-salt",
+                  "ev-mvt-12-022-g-salt",
+                  "ev-mvt-12-111-g-salt",
+                  "ev-mvt-06-036-g-saturated-fat",
+                  "ev-mvt-06-042-g-saturated-fat",
+                  "ev-mvt-06-038-g-saturated-fat",
+                  "ev-mvt-08-019-g-saturated-fat",
+                  "ev-mvt-13-033-g-saturated-fat",
+                  "ev-mvt-01-175-g-saturated-fat",
+                  "ev-mvt-12-022-g-saturated-fat",
+                  "ev-mvt-12-111-g-saturated-fat",
+                  "ev-mvt-06-036-g-added-sugar",
+                  "ev-mvt-06-042-g-added-sugar",
+                  "ev-mvt-06-038-g-added-sugar",
+                  "ev-mvt-08-019-g-added-sugar",
+                  "ev-mvt-13-033-g-added-sugar",
+                  "ev-mvt-01-175-g-added-sugar",
+                  "ev-mvt-12-022-g-added-sugar",
+                  "ev-mvt-12-111-g-added-sugar",
+                  "ev-mvt-06-036-kcal",
+                  "ev-mvt-06-042-kcal",
+                  "ev-mvt-06-038-kcal",
+                  "ev-mvt-08-019-kcal",
+                  "ev-mvt-13-033-kcal",
+                  "ev-mvt-01-175-kcal",
+                  "ev-mvt-12-022-kcal",
+                  "ev-mvt-12-111-kcal"
+                ],
+                "note": "Delskår 89.3/100 (rettens profil per 100 g: salt 0.30549246813441483 g/100 g → −9.2, salt 1.65 g/porsjon → −49.4; mettet fett 1.1456315179606027 g/100 g → −11.5; tilsatt sukker 0 g/100 g → −0.0; energitetthet 34.666743916570105 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+              },
+              {
+                "label": "Makroprofil/forholdstall",
+                "contribution": 10.128992984388042,
+                "value": 50.6449649219402,
+                "weight": 0.2,
+                "evidenceIds": [
+                  "ev-mvt-06-036-g-carbohydrate",
+                  "ev-mvt-06-042-g-carbohydrate",
+                  "ev-mvt-06-038-g-carbohydrate",
+                  "ev-mvt-08-019-g-carbohydrate",
+                  "ev-mvt-13-033-g-carbohydrate",
+                  "ev-mvt-01-175-g-carbohydrate",
+                  "ev-mvt-12-022-g-carbohydrate",
+                  "ev-mvt-12-111-g-carbohydrate",
+                  "ev-mvt-06-036-g-fiber",
+                  "ev-mvt-06-042-g-fiber",
+                  "ev-mvt-06-038-g-fiber",
+                  "ev-mvt-08-019-g-fiber",
+                  "ev-mvt-13-033-g-fiber",
+                  "ev-mvt-01-175-g-fiber",
+                  "ev-mvt-12-022-g-fiber",
+                  "ev-mvt-12-111-g-fiber",
+                  "ev-mvt-06-036-g-total-sugar",
+                  "ev-mvt-06-042-g-total-sugar",
+                  "ev-mvt-06-038-g-total-sugar",
+                  "ev-mvt-08-019-g-total-sugar",
+                  "ev-mvt-13-033-g-total-sugar",
+                  "ev-mvt-01-175-g-total-sugar",
+                  "ev-mvt-12-022-g-total-sugar",
+                  "ev-mvt-12-111-g-total-sugar",
+                  "ev-mvt-06-036-g-fat",
+                  "ev-mvt-06-042-g-fat",
+                  "ev-mvt-06-038-g-fat",
+                  "ev-mvt-08-019-g-fat",
+                  "ev-mvt-13-033-g-fat",
+                  "ev-mvt-01-175-g-fat",
+                  "ev-mvt-12-022-g-fat",
+                  "ev-mvt-12-111-g-fat",
+                  "ev-mvt-06-036-g-saturated-fat",
+                  "ev-mvt-06-042-g-saturated-fat",
+                  "ev-mvt-06-038-g-saturated-fat",
+                  "ev-mvt-08-019-g-saturated-fat",
+                  "ev-mvt-13-033-g-saturated-fat",
+                  "ev-mvt-01-175-g-saturated-fat",
+                  "ev-mvt-12-022-g-saturated-fat",
+                  "ev-mvt-12-111-g-saturated-fat"
+                ],
+                "note": "Delskår 50.6/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 38.0 % → 100.0; sukker/karbo 97.5 % → 2.5); fettkvalitet (mettet/totalt fett 50.0 % → 50.0/100)); renormalisert andel 20 %"
+              },
+              {
+                "label": "Kostråd-samsvar (matgruppe)",
+                "contribution": 6.6485747392815755,
+                "value": 66.48574739281575,
+                "weight": 0.1,
+                "evidenceIds": [],
+                "note": "Delskår 66.5/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 66.5/100 (massedekning 100 %)); renormalisert andel 10 %"
+              }
+            ],
+            "evidenceIds": [
+              "ev-mvt-06-036-g-fiber",
+              "ev-mvt-06-042-g-fiber",
+              "ev-mvt-06-038-g-fiber",
+              "ev-mvt-08-019-g-fiber",
+              "ev-mvt-13-033-g-fiber",
+              "ev-mvt-01-175-g-fiber",
+              "ev-mvt-12-022-g-fiber",
+              "ev-mvt-12-111-g-fiber",
+              "ev-mvt-06-036-kcal",
+              "ev-mvt-06-042-kcal",
+              "ev-mvt-06-038-kcal",
+              "ev-mvt-08-019-kcal",
+              "ev-mvt-13-033-kcal",
+              "ev-mvt-01-175-kcal",
+              "ev-mvt-12-022-kcal",
+              "ev-mvt-12-111-kcal",
+              "ev-mvt-06-036-g-protein",
+              "ev-mvt-06-042-g-protein",
+              "ev-mvt-06-038-g-protein",
+              "ev-mvt-08-019-g-protein",
+              "ev-mvt-13-033-g-protein",
+              "ev-mvt-01-175-g-protein",
+              "ev-mvt-12-022-g-protein",
+              "ev-mvt-12-111-g-protein",
+              "ev-mvt-06-036-mg-iron",
+              "ev-mvt-06-042-mg-iron",
+              "ev-mvt-06-038-mg-iron",
+              "ev-mvt-08-019-mg-iron",
+              "ev-mvt-13-033-mg-iron",
+              "ev-mvt-01-175-mg-iron",
+              "ev-mvt-12-022-mg-iron",
+              "ev-mvt-12-111-mg-iron",
+              "ev-mvt-06-036-mg-zinc",
+              "ev-mvt-06-042-mg-zinc",
+              "ev-mvt-06-038-mg-zinc",
+              "ev-mvt-08-019-mg-zinc",
+              "ev-mvt-13-033-mg-zinc",
+              "ev-mvt-01-175-mg-zinc",
+              "ev-mvt-12-022-mg-zinc",
+              "ev-mvt-12-111-mg-zinc",
+              "ev-mvt-06-036-mg-calcium",
+              "ev-mvt-06-042-mg-calcium",
+              "ev-mvt-06-038-mg-calcium",
+              "ev-mvt-08-019-mg-calcium",
+              "ev-mvt-13-033-mg-calcium",
+              "ev-mvt-01-175-mg-calcium",
+              "ev-mvt-12-022-mg-calcium",
+              "ev-mvt-12-111-mg-calcium",
+              "ev-mvt-06-036-mg-magnesium",
+              "ev-mvt-06-042-mg-magnesium",
+              "ev-mvt-06-038-mg-magnesium",
+              "ev-mvt-08-019-mg-magnesium",
+              "ev-mvt-13-033-mg-magnesium",
+              "ev-mvt-01-175-mg-magnesium",
+              "ev-mvt-12-022-mg-magnesium",
+              "ev-mvt-12-111-mg-magnesium",
+              "ev-mvt-06-036-mg-potassium",
+              "ev-mvt-06-042-mg-potassium",
+              "ev-mvt-06-038-mg-potassium",
+              "ev-mvt-08-019-mg-potassium",
+              "ev-mvt-13-033-mg-potassium",
+              "ev-mvt-01-175-mg-potassium",
+              "ev-mvt-12-022-mg-potassium",
+              "ev-mvt-12-111-mg-potassium",
+              "ev-mvt-06-036-µg-folate",
+              "ev-mvt-06-042-µg-folate",
+              "ev-mvt-06-038-µg-folate",
+              "ev-mvt-08-019-µg-folate",
+              "ev-mvt-13-033-µg-folate",
+              "ev-mvt-01-175-µg-folate",
+              "ev-mvt-12-022-µg-folate",
+              "ev-mvt-12-111-µg-folate",
+              "ev-mvt-06-036-µg-b12",
+              "ev-mvt-06-042-µg-b12",
+              "ev-mvt-06-038-µg-b12",
+              "ev-mvt-08-019-µg-b12",
+              "ev-mvt-13-033-µg-b12",
+              "ev-mvt-01-175-µg-b12",
+              "ev-mvt-12-022-µg-b12",
+              "ev-mvt-12-111-µg-b12",
+              "ev-mvt-06-036-µg-vitamin-d",
+              "ev-mvt-06-042-µg-vitamin-d",
+              "ev-mvt-06-038-µg-vitamin-d",
+              "ev-mvt-08-019-µg-vitamin-d",
+              "ev-mvt-13-033-µg-vitamin-d",
+              "ev-mvt-01-175-µg-vitamin-d",
+              "ev-mvt-12-022-µg-vitamin-d",
+              "ev-mvt-12-111-µg-vitamin-d",
+              "ev-mvt-06-036-mg-vitamin-c",
+              "ev-mvt-06-042-mg-vitamin-c",
+              "ev-mvt-06-038-mg-vitamin-c",
+              "ev-mvt-08-019-mg-vitamin-c",
+              "ev-mvt-13-033-mg-vitamin-c",
+              "ev-mvt-01-175-mg-vitamin-c",
+              "ev-mvt-12-022-mg-vitamin-c",
+              "ev-mvt-12-111-mg-vitamin-c",
+              "ev-mvt-06-036-mg-vitamin-e",
+              "ev-mvt-06-042-mg-vitamin-e",
+              "ev-mvt-06-038-mg-vitamin-e",
+              "ev-mvt-08-019-mg-vitamin-e",
+              "ev-mvt-13-033-mg-vitamin-e",
+              "ev-mvt-01-175-mg-vitamin-e",
+              "ev-mvt-12-022-mg-vitamin-e",
+              "ev-mvt-12-111-mg-vitamin-e",
+              "ev-mvt-06-036-µg-vitamin-a-rae",
+              "ev-mvt-06-042-µg-vitamin-a-rae",
+              "ev-mvt-06-038-µg-vitamin-a-rae",
+              "ev-mvt-08-019-µg-vitamin-a-rae",
+              "ev-mvt-13-033-µg-vitamin-a-rae",
+              "ev-mvt-01-175-µg-vitamin-a-rae",
+              "ev-mvt-12-022-µg-vitamin-a-rae",
+              "ev-mvt-12-111-µg-vitamin-a-rae",
+              "ev-mvt-06-036-µg-iodine",
+              "ev-mvt-06-042-µg-iodine",
+              "ev-mvt-06-038-µg-iodine",
+              "ev-mvt-08-019-µg-iodine",
+              "ev-mvt-13-033-µg-iodine",
+              "ev-mvt-01-175-µg-iodine",
+              "ev-mvt-12-022-µg-iodine",
+              "ev-mvt-12-111-µg-iodine",
+              "ev-mvt-06-036-µg-selenium",
+              "ev-mvt-06-042-µg-selenium",
+              "ev-mvt-06-038-µg-selenium",
+              "ev-mvt-08-019-µg-selenium",
+              "ev-mvt-13-033-µg-selenium",
+              "ev-mvt-01-175-µg-selenium",
+              "ev-mvt-12-022-µg-selenium",
+              "ev-mvt-12-111-µg-selenium",
+              "ev-mvt-06-036-g-salt",
+              "ev-mvt-06-042-g-salt",
+              "ev-mvt-06-038-g-salt",
+              "ev-mvt-08-019-g-salt",
+              "ev-mvt-13-033-g-salt",
+              "ev-mvt-01-175-g-salt",
+              "ev-mvt-12-022-g-salt",
+              "ev-mvt-12-111-g-salt",
+              "ev-mvt-06-036-g-saturated-fat",
+              "ev-mvt-06-042-g-saturated-fat",
+              "ev-mvt-06-038-g-saturated-fat",
+              "ev-mvt-08-019-g-saturated-fat",
+              "ev-mvt-13-033-g-saturated-fat",
+              "ev-mvt-01-175-g-saturated-fat",
+              "ev-mvt-12-022-g-saturated-fat",
+              "ev-mvt-12-111-g-saturated-fat",
+              "ev-mvt-06-036-g-added-sugar",
+              "ev-mvt-06-042-g-added-sugar",
+              "ev-mvt-06-038-g-added-sugar",
+              "ev-mvt-08-019-g-added-sugar",
+              "ev-mvt-13-033-g-added-sugar",
+              "ev-mvt-01-175-g-added-sugar",
+              "ev-mvt-12-022-g-added-sugar",
+              "ev-mvt-12-111-g-added-sugar",
+              "ev-mvt-06-036-kcal",
+              "ev-mvt-06-042-kcal",
+              "ev-mvt-06-038-kcal",
+              "ev-mvt-08-019-kcal",
+              "ev-mvt-13-033-kcal",
+              "ev-mvt-01-175-kcal",
+              "ev-mvt-12-022-kcal",
+              "ev-mvt-12-111-kcal",
+              "ev-mvt-06-036-g-carbohydrate",
+              "ev-mvt-06-042-g-carbohydrate",
+              "ev-mvt-06-038-g-carbohydrate",
+              "ev-mvt-08-019-g-carbohydrate",
+              "ev-mvt-13-033-g-carbohydrate",
+              "ev-mvt-01-175-g-carbohydrate",
+              "ev-mvt-12-022-g-carbohydrate",
+              "ev-mvt-12-111-g-carbohydrate",
+              "ev-mvt-06-036-g-fiber",
+              "ev-mvt-06-042-g-fiber",
+              "ev-mvt-06-038-g-fiber",
+              "ev-mvt-08-019-g-fiber",
+              "ev-mvt-13-033-g-fiber",
+              "ev-mvt-01-175-g-fiber",
+              "ev-mvt-12-022-g-fiber",
+              "ev-mvt-12-111-g-fiber",
+              "ev-mvt-06-036-g-total-sugar",
+              "ev-mvt-06-042-g-total-sugar",
+              "ev-mvt-06-038-g-total-sugar",
+              "ev-mvt-08-019-g-total-sugar",
+              "ev-mvt-13-033-g-total-sugar",
+              "ev-mvt-01-175-g-total-sugar",
+              "ev-mvt-12-022-g-total-sugar",
+              "ev-mvt-12-111-g-total-sugar",
+              "ev-mvt-06-036-g-fat",
+              "ev-mvt-06-042-g-fat",
+              "ev-mvt-06-038-g-fat",
+              "ev-mvt-08-019-g-fat",
+              "ev-mvt-13-033-g-fat",
+              "ev-mvt-01-175-g-fat",
+              "ev-mvt-12-022-g-fat",
+              "ev-mvt-12-111-g-fat",
+              "ev-mvt-06-036-g-saturated-fat",
+              "ev-mvt-06-042-g-saturated-fat",
+              "ev-mvt-06-038-g-saturated-fat",
+              "ev-mvt-08-019-g-saturated-fat",
+              "ev-mvt-13-033-g-saturated-fat",
+              "ev-mvt-01-175-g-saturated-fat",
+              "ev-mvt-12-022-g-saturated-fat",
+              "ev-mvt-12-111-g-saturated-fat"
+            ],
+            "caveats": [
+              "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
+              "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+              "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+              "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+              "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
+            ]
+          },
+          "isExampleData": false
+        },
+        {
+          "subjectType": "recipe",
+          "subjectId": "recipe-gulrotsuppe",
+          "dimension": "environment",
+          "basis": "per_100g",
+          "value": 76.1148736642782,
+          "confidence": 0.3697478017858362,
+          "formulaVersion": "environment-recipe@1.1.0",
+          "dataVersion": "environment-recipe-intensity@1.1.0",
+          "computedAt": "2026-06-30T05:02:16.202Z",
+          "explanation": {
+            "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+            "factors": [
+              {
+                "label": "Klimagassutslipp",
+                "contribution": 22.342808382317262,
+                "value": 80.43411017634214,
+                "weight": 0.2777777777777778,
+                "evidenceIds": [
+                  "ev-pn-co2e-ing-mvt-gulrot",
+                  "ev-pn-co2e-ing-mvt-lok",
+                  "ev-pn-co2e-ing-mvt-hvitlok",
+                  "ev-pn-co2e-ing-mvt-olivenolje",
+                  "ev-pn-co2e-ing-mvt-matflote"
+                ],
+                "note": "Delskår 80.4/100 (rettens massevektede intensitet: 0.970135 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+              },
+              {
+                "label": "Arealbeslag",
+                "contribution": 12.262181858299257,
+                "value": 73.57309114979554,
+                "weight": 0.16666666666666666,
+                "evidenceIds": [
+                  "ev-pn-land-ing-mvt-gulrot",
+                  "ev-pn-land-ing-mvt-lok",
+                  "ev-pn-land-ing-mvt-hvitlok",
+                  "ev-pn-land-ing-mvt-olivenolje",
+                  "ev-pn-land-ing-mvt-matflote"
+                ],
+                "note": "Delskår 73.6/100 (rettens massevektede intensitet: 2.141997 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+              },
+              {
+                "label": "Pesticid- og økotoksisk belastning",
+                "contribution": 8.548634921261801,
+                "value": 76.93771429135622,
+                "weight": 0.1111111111111111,
+                "evidenceIds": [
+                  "ev-agb-ecotox-ing-mvt-gulrot",
+                  "ev-agb-ecotox-ing-mvt-lok",
+                  "ev-agb-ecotox-ing-mvt-hvitlok",
+                  "ev-agb-ecotox-ing-mvt-olivenolje"
+                ],
+                "note": "Delskår 76.9/100 (rettens massevektede intensitet: 17.158294 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+              },
+              {
+                "label": "Vannbruk",
+                "contribution": 6.018287780938181,
+                "value": 54.16459002844363,
+                "weight": 0.1111111111111111,
+                "evidenceIds": [
+                  "ev-pn-watersc-ing-mvt-gulrot",
+                  "ev-pn-watersc-ing-mvt-lok",
+                  "ev-pn-watersc-ing-mvt-hvitlok",
+                  "ev-pn-watersc-ing-mvt-olivenolje",
+                  "ev-pn-watersc-ing-mvt-matflote"
+                ],
+                "note": "Delskår 54.2/100 (rettens massevektede intensitet: 6283.910135 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+              },
+              {
+                "label": "Biodiversitet og avskoging",
+                "contribution": 16.811173940360543,
+                "value": 75.65028273162245,
+                "weight": 0.2222222222222222,
+                "evidenceIds": [
+                  "ev-deduce-bio-ing-mvt-gulrot",
+                  "ev-deduce-bio-ing-mvt-lok",
+                  "ev-deduce-bio-ing-mvt-hvitlok",
+                  "ev-deduce-bio-ing-mvt-olivenolje",
+                  "ev-deduce-bio-ing-mvt-matflote"
+                ],
+                "note": "Delskår 75.7/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 75.7/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+              },
+              {
+                "label": "Eutrofiering og forsuring",
+                "contribution": 10.13178678110117,
+                "value": 91.18608102991053,
+                "weight": 0.1111111111111111,
+                "evidenceIds": [
+                  "ev-pn-so2e-ing-mvt-gulrot",
+                  "ev-pn-so2e-ing-mvt-lok",
+                  "ev-pn-so2e-ing-mvt-hvitlok",
+                  "ev-pn-so2e-ing-mvt-olivenolje",
+                  "ev-pn-so2e-ing-mvt-matflote",
+                  "ev-pn-po4e-ing-mvt-gulrot",
+                  "ev-pn-po4e-ing-mvt-lok",
+                  "ev-pn-po4e-ing-mvt-hvitlok",
+                  "ev-pn-po4e-ing-mvt-olivenolje",
+                  "ev-pn-po4e-ing-mvt-matflote"
+                ],
+                "note": "Delskår 91.2/100 (rettens massevektede intensitet: snitt av 6.370605 g SO2e/kg → 100 − 15·log2(1 + v/10) og 3.794389 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+              }
+            ],
+            "evidenceIds": [
+              "ev-pn-co2e-ing-mvt-gulrot",
+              "ev-pn-co2e-ing-mvt-lok",
+              "ev-pn-co2e-ing-mvt-hvitlok",
+              "ev-pn-co2e-ing-mvt-olivenolje",
+              "ev-pn-co2e-ing-mvt-matflote",
+              "ev-pn-land-ing-mvt-gulrot",
+              "ev-pn-land-ing-mvt-lok",
+              "ev-pn-land-ing-mvt-hvitlok",
+              "ev-pn-land-ing-mvt-olivenolje",
+              "ev-pn-land-ing-mvt-matflote",
+              "ev-agb-ecotox-ing-mvt-gulrot",
+              "ev-agb-ecotox-ing-mvt-lok",
+              "ev-agb-ecotox-ing-mvt-hvitlok",
+              "ev-agb-ecotox-ing-mvt-olivenolje",
+              "ev-pn-watersc-ing-mvt-gulrot",
+              "ev-pn-watersc-ing-mvt-lok",
+              "ev-pn-watersc-ing-mvt-hvitlok",
+              "ev-pn-watersc-ing-mvt-olivenolje",
+              "ev-pn-watersc-ing-mvt-matflote",
+              "ev-deduce-bio-ing-mvt-gulrot",
+              "ev-deduce-bio-ing-mvt-lok",
+              "ev-deduce-bio-ing-mvt-hvitlok",
+              "ev-deduce-bio-ing-mvt-olivenolje",
+              "ev-deduce-bio-ing-mvt-matflote",
+              "ev-pn-so2e-ing-mvt-gulrot",
+              "ev-pn-so2e-ing-mvt-lok",
+              "ev-pn-so2e-ing-mvt-hvitlok",
+              "ev-pn-so2e-ing-mvt-olivenolje",
+              "ev-pn-so2e-ing-mvt-matflote",
+              "ev-pn-po4e-ing-mvt-gulrot",
+              "ev-pn-po4e-ing-mvt-lok",
+              "ev-pn-po4e-ing-mvt-hvitlok",
+              "ev-pn-po4e-ing-mvt-olivenolje",
+              "ev-pn-po4e-ing-mvt-matflote"
+            ],
+            "caveats": [
+              "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+              "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+            ]
+          },
+          "isExampleData": false
+        },
+        {
+          "subjectType": "recipe",
+          "subjectId": "recipe-gulrotsuppe",
+          "dimension": "welfare",
+          "basis": "unspecified",
+          "value": 1,
+          "confidence": 0,
+          "formulaVersion": "welfare-recipe@1.0.0",
+          "dataVersion": "welfare-recipe-massweighted@1.0.0",
+          "computedAt": "2026-06-30T05:02:16.202Z",
+          "explanation": {
+            "summary": "Rettens dyrevelferd (welfare-recipe@1.0.0): massevektet over 1 animalske ingredienser.",
+            "factors": [
+              {
+                "label": "Matfløte",
+                "contribution": 1,
+                "value": 1,
+                "weight": 1,
+                "evidenceIds": [],
+                "note": "welfare@1.0.0 1.0/100 × masseandel 100 % (confidence 0.00)"
+              }
+            ],
+            "evidenceIds": [],
+            "caveats": [
+              "Massevektet welfare@1.0.0 over rettens animalske ingredienser (intensiv størrelse).",
+              "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
+            ]
+          },
+          "isExampleData": false
+        },
+        {
+          "subjectType": "recipe",
+          "subjectId": "recipe-gulrotsuppe",
+          "dimension": "ethics",
+          "basis": "unspecified",
+          "value": 16.009806469556345,
+          "confidence": 0,
+          "formulaVersion": "ethics-recipe@1.0.2",
+          "dataVersion": "ethics-recipe-composition@1.0.1",
+          "computedAt": "2026-06-30T05:02:16.202Z",
+          "explanation": {
+            "summary": "Rettens etikkskår (ethics-recipe@1.0.2): geometrisk middel av rettens delskårer, med cap.",
+            "factors": [
+              {
+                "label": "Helse (rett)",
+                "contribution": 66.00433922061673,
+                "value": 66.00433922061673,
+                "weight": 0.3,
+                "evidenceIds": [],
+                "note": "66.0/100 (health-recipe@1.3.0)"
+              },
+              {
+                "label": "Miljø (rett)",
+                "contribution": 76.1148736642782,
+                "value": 76.1148736642782,
+                "weight": 0.35,
+                "evidenceIds": [],
+                "note": "76.1/100 (environment-recipe@1.1.0)"
+              },
+              {
+                "label": "Dyrevelferd (rett)",
+                "contribution": 1,
+                "value": 1,
+                "weight": 0.35,
+                "evidenceIds": [],
+                "note": "1.0/100 (welfare-recipe@1.0.0)"
+              }
+            ],
+            "evidenceIds": [],
+            "caveats": [
+              "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+              "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+              "Cap utløst: Dyrevelferd 1.0 < 20 → tak 25."
+            ]
+          },
+          "isExampleData": false
+        }
+      ],
+      "tags": [],
+      "status": "published",
+      "isExampleData": false,
+      "createdAt": "2026-06-30T05:00:36.540Z",
+      "updatedAt": "2026-06-30T05:05:01.267Z"
+    },
+    {
       "id": "recipe-krydret-tomatsuppe",
       "title": "Krydret tomatsuppe",
       "slug": "krydret-tomatsuppe",

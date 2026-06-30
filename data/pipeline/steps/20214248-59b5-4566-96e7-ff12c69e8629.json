@@ -1,0 +1,302 @@
+{
+  "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+  "result": {
+    "steps": [
+      {
+        "id": "s-gather-ingredients",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alle ingrediensene: 800 g gulrøtter, 1 løk, 2 fedd hvitløk, 1 ss olivenolje, 1000 ml vann, 200 ml matfløte, 1 ts salt og 0,5 ts pepper.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 800,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1000,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 200,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          }
+        ],
+        "equipment": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-gather-equipment",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: kjøkkenvekt, skreller, kniv, skjærefjøl, stor gryte, stavmikser, to målebegre, måleskjeer, 1 stor bolle (til kuttede gulrøtter), 1 middels bolle (til hakket løk og hvitløk), 1 liten skål (til salt og pepper), sleiv.",
+        "ingredientRefs": [],
+        "equipment": [
+          "kjøkkenvekt",
+          "skreller",
+          "kniv",
+          "skjærefjøl",
+          "stor gryte",
+          "stavmikser",
+          "2 målebegre",
+          "måleskjeer",
+          "1 stor bolle (til gulrøtter)",
+          "1 middels bolle (til løk og hvitløk)",
+          "1 liten skål (til krydder)",
+          "sleiv"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "s-prep-carrots",
+        "order": 2,
+        "kind": "prep",
+        "text": "Skrell gulrøttene og del dem i grove biter (ca. 3–4 cm). Ha dem i den store bollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 800,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "kjøkkenvekt",
+          "skreller",
+          "kniv",
+          "skjærefjøl",
+          "stor bolle"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "s-prep-onion-garlic",
+        "order": 3,
+        "kind": "prep",
+        "text": "Hakk løken grovt og finhakk hvitløken. Ha løk og hvitløk i den middelstore bollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          }
+        ],
+        "equipment": [
+          "kniv",
+          "skjærefjøl",
+          "middels bolle"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "s-measure-water",
+        "order": 4,
+        "kind": "measure",
+        "text": "Mål opp 1000 ml vann i et målebeger.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 1000,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "målebeger"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "s-measure-cream",
+        "order": 5,
+        "kind": "measure",
+        "text": "Mål opp 200 ml matfløte i et separat målebeger.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 200,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "målebeger"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "s-measure-seasoning",
+        "order": 6,
+        "kind": "measure",
+        "text": "Mål opp 1 ts salt og 0,5 ts pepper og ha dem i den lille skålen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          }
+        ],
+        "equipment": [
+          "måleskjeer",
+          "liten skål"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "s-cook-saute",
+        "order": 7,
+        "kind": "cook",
+        "text": "Mål opp 1 ss olivenolje og hell det i den store gryta. Varm opp på middels varme og tilsett innholdet i løk-og-hvitløk-bollen. Surr til løken er blank og myk.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "måleskjeer",
+          "sleiv"
+        ],
+        "dependsOn": [
+          "s-prep-onion-garlic"
+        ],
+        "sensoryCue": "til løken er blank og myk"
+      },
+      {
+        "id": "s-cook-add-carrots",
+        "order": 8,
+        "kind": "cook",
+        "text": "Tilsett gulrøttene fra den store bollen og hell i vannet fra målebegeret. Kok opp på høy varme.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "sleiv"
+        ],
+        "dependsOn": [
+          "s-cook-saute",
+          "s-prep-carrots",
+          "s-measure-water"
+        ]
+      },
+      {
+        "id": "s-wait-simmer",
+        "order": 9,
+        "kind": "wait",
+        "text": "Skru ned varmen og la suppen småkoke i ca. 20 minutter til gulrøttene er møre.",
+        "ingredientRefs": [],
+        "equipment": [],
+        "timer": {
+          "durationSeconds": 1200,
+          "label": "Småkoking",
+          "optional": false
+        },
+        "dependsOn": [
+          "s-cook-add-carrots"
+        ],
+        "sensoryCue": "til gulrøttene er møre (lett å stikke gjennom med en gaffel)"
+      },
+      {
+        "id": "s-cook-blend",
+        "order": 10,
+        "kind": "cook",
+        "text": "Kjør suppen glatt med stavmikseren direkte i gryta.",
+        "ingredientRefs": [],
+        "equipment": [
+          "stavmikser"
+        ],
+        "dependsOn": [
+          "s-wait-simmer"
+        ]
+      },
+      {
+        "id": "s-cook-cream",
+        "order": 11,
+        "kind": "combine",
+        "text": "Hell matfløten fra målebegeret i gryta og rør inn. Varm suppen opp igjen på middels varme.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5
+          }
+        ],
+        "equipment": [
+          "stor gryte",
+          "sleiv"
+        ],
+        "dependsOn": [
+          "s-cook-blend",
+          "s-measure-cream"
+        ]
+      },
+      {
+        "id": "s-serve",
+        "order": 12,
+        "kind": "serve",
+        "text": "Smak til med salt og pepper fra den lille skålen, og server suppen varm.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 6
+          },
+          {
+            "recipeIngredientPosition": 7
+          }
+        ],
+        "equipment": [],
+        "dependsOn": [
+          "s-cook-cream",
+          "s-measure-seasoning"
+        ]
+      }
+    ],
+    "confidence": 0.88,
+    "status": "needs_review"
+  }
+}

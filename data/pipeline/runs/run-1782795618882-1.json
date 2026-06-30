@@ -1,0 +1,56 @@
+{
+  "id": "run-1782795618882-1",
+  "runType": "recipe_standardization",
+  "status": "needs_review",
+  "createdBy": "agent",
+  "startedAt": "2026-06-30T05:00:18.880Z",
+  "completedAt": "2026-06-30T05:00:18.882Z",
+  "promptVersion": {
+    "promptKey": "recipe-standardization",
+    "version": "0.7.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-7d22e488",
+  "steps": [
+    {
+      "id": "run-1782795618882-2",
+      "stepType": "extraction",
+      "status": "needs_review",
+      "startedAt": "2026-06-30T05:00:18.880Z",
+      "completedAt": "2026-06-30T05:00:18.882Z",
+      "output": {
+        "schemaName": "Recipe",
+        "schemaVersion": "0.7.0",
+        "validated": false,
+        "validationErrors": [
+          "servings: Required"
+        ],
+        "storedEntityIds": []
+      },
+      "errors": [
+        "servings: Required"
+      ],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "Recipe",
+      "schemaVersion": "0.7.0",
+      "validated": false,
+      "validationErrors": [
+        "servings: Required"
+      ],
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [
+    "Output ble ikke validert; krever gjennomgang."
+  ],
+  "warnings": []
+}

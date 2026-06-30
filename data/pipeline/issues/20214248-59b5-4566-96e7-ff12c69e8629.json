@@ -1,0 +1,196 @@
+{
+  "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+  "issues": [
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-kjokkenvekt",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "equipmentName": "kjøkkenvekt",
+      "explanation": "Utstyret «kjøkkenvekt» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-skreller",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "equipmentName": "skreller",
+      "explanation": "Utstyret «skreller» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-kniv",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "equipmentName": "kniv",
+      "explanation": "Utstyret «kniv» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-skjaerefjol",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "equipmentName": "skjærefjøl",
+      "explanation": "Utstyret «skjærefjøl» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-2-malebegre",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "equipmentName": "2 målebegre",
+      "explanation": "Utstyret «2 målebegre» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-maleskjeer",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "equipmentName": "måleskjeer",
+      "explanation": "Utstyret «måleskjeer» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-1-stor-bolle-til-gulrotter",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "equipmentName": "1 stor bolle (til gulrøtter)",
+      "explanation": "Utstyret «1 stor bolle (til gulrøtter)» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-1-liten-skal-til-krydder",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "equipmentName": "1 liten skål (til krydder)",
+      "explanation": "Utstyret «1 liten skål (til krydder)» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-sleiv",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "equipmentName": "sleiv",
+      "explanation": "Utstyret «sleiv» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-stor-bolle",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "equipmentName": "stor bolle",
+      "explanation": "Utstyret «stor bolle» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-middels-bolle",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "equipmentName": "middels bolle",
+      "explanation": "Utstyret «middels bolle» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-malebeger",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "equipmentName": "målebeger",
+      "explanation": "Utstyret «målebeger» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-unused_equipment-liten-skal",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "equipmentName": "liten skål",
+      "explanation": "Utstyret «liten skål» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-missing_welfare-line5",
+      "kind": "missing_welfare",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "ingredientId": "ing-mvt-matflote",
+      "linePosition": 5,
+      "explanation": "Ingrediensen på linje 6 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-missing_environment-line4",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "ingredientId": "ing-mvt-vann",
+      "linePosition": 4,
+      "explanation": "Ingrediensen på linje 5 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-missing_environment-line6",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 6,
+      "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    },
+    {
+      "id": "issue-20214248-59b5-4566-96e7-ff12c69e8629-missing_environment-line7",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "20214248-59b5-4566-96e7-ff12c69e8629",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 7,
+      "explanation": "Ingrediensen på linje 8 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-06-30T05:05:01.242Z"
+    }
+  ]
+}

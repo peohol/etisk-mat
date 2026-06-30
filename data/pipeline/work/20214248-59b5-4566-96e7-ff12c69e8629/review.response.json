@@ -1,0 +1,21 @@
+{
+  "status": "pass_with_warnings",
+  "confidence": 0.85,
+  "findings": [
+    {
+      "severity": "warning",
+      "field": "welfare / ethics",
+      "message": "Dyrevelferd for matfløte er ikke bekreftet: welfare = 1/100 med 0 % konfidens er en plassholderverdi, ikke et reelt mål. Etikk-taket (maks 25) er korrekt utløst, men etikkskåren representerer dermed ikke rettens faktiske profil. Løses av acquire-welfare for meieri. Ingen publiseringsblokker – caveats formidler usikkerheten tydelig."
+    },
+    {
+      "severity": "warning",
+      "field": "ingredients[1] / løk",
+      "message": "Løk er oppgitt som 1 stk med estimert canonicalQuantity 130 g. Norske kjøpeløk varierer fra ca. 80 g til over 200 g; 130 g er et rimelig middeltal, men massen er usikker og bidrar til lavere confidence på helse- og miljøskår. Ikke kritisk, men bør noteres for fremtidig enhetsbinding."
+    },
+    {
+      "severity": "info",
+      "field": "ingredients[6] / salt",
+      "message": "Salt er kanonisert til 5 ml (1 ts). Salt er et fast stoff med tetthet ~2,2 g/ml; strengt tatt gir 5 ml ~11 g salt, mens 1 ts salt veier ca. 5–6 g. Dersom pipelinen bruker ml-volum direkte mot per-100-g-verdier uten tetthetskonvertering, kan natriumbidraget være underestimert. Tilsvarende mønster brukes i andre pipeline-oppskrifter (lasagne, tomatsuppe) og er en systemisk svakhet, ikke spesifikk for denne oppskriften."
+    }
+  ]
+}

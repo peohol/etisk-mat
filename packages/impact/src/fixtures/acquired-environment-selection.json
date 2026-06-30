@@ -154,5 +154,11 @@
     "product": "Wheat & Rye (Bread)",
     "label": "Bulgurgryn (Wheat & Rye)",
     "rationale": "Bulgur (hvetegryn) mappet til P&N «Wheat & Rye (Bread)» (hvetegrunnlag)."
+  },
+  {
+    "ingredientId": "ing-mvt-matflote",
+    "product": "Milk",
+    "label": "matflote (Milk)",
+    "rationale": "Auto-mappet til P&N-kategori «Milk» (globalt snitt). Grov kategori – bør reviewes."
   }
 ]
