@@ -51,6 +51,19 @@ describe("extractRecipe (frakoblet)", () => {
     expect(result.noRecipe?.message).toBe("ingen komplett oppskrift funnet");
   });
 
+  it("urelatert modell-feilsvar feiltolkes IKKE som nødutgang (Codex P2)", async () => {
+    // {"error": "..."} av en ANNEN grunn → ingen noRecipe (kalleren stopper for nytt forsøk, ikke
+    // terminal forkastning).
+    const client = createStubModelClient(() =>
+      JSON.stringify({ error: "kunne ikke lese siden" }),
+    );
+    const result = await extractRecipe(input, client, { now: fixedNow, createId: seqId });
+
+    expect(result.run.status).toBe("needs_review");
+    expect(result.data).toBeUndefined();
+    expect(result.noRecipe).toBeUndefined();
+  });
+
   it("delvis oppskrift med error-felt feiltolkes IKKE som nødutgang (strict)", async () => {
     // Et svar som har BÅDE error og oppskriftsfelt skal falle til ordinær valideringsfeil
     // (stopp for nytt forsøk), ikke forkastes som «ikke en oppskrift».

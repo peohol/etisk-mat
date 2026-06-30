@@ -87,6 +87,18 @@ describe("noRecipeFoundReason (nødutgang, ADR 0134)", () => {
     ).toBeUndefined();
   });
 
+  it("returnerer undefined for et URELATERT modell-/verktøyfeil-svar (Codex P2)", () => {
+    // Et JSON-feilsvar av en ANNEN grunn skal IKKE bli en terminal not_a_recipe-forkastning.
+    expect(noRecipeFoundReason(JSON.stringify({ error: "kunne ikke lese siden" }))).toBeUndefined();
+    expect(noRecipeFoundReason(JSON.stringify({ error: "rate limited" }))).toBeUndefined();
+  });
+
+  it("tolererer trivielle varianter av den dokumenterte meldingen (whitespace/store bokstaver)", () => {
+    expect(noRecipeFoundReason(JSON.stringify({ error: "  Ingen komplett oppskrift funnet " }))).toBe(
+      "  Ingen komplett oppskrift funnet ",
+    );
+  });
+
   it("returnerer undefined for ugyldig JSON eller tomt error-felt", () => {
     expect(noRecipeFoundReason("{ikke gyldig json")).toBeUndefined();
     expect(noRecipeFoundReason(JSON.stringify({ error: "" }))).toBeUndefined();

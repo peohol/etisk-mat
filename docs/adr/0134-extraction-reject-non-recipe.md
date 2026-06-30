@@ -30,9 +30,13 @@ på samme måte – et hinder for å teste agent-løypa videre.
 ikke-oppskrifter rent.**
 
 - Domenet får et `strict` nødutgang-skjema `ExtractionNoRecipeResponse` (`{ error: string }`) og en
-  ren, ikke-kastende tolker `noRecipeFoundReason(rawText)`. `strict` gjør at et DELVIS oppskrifts-svar
-  (f.eks. `{error, title}`) IKKE feiltolkes som nødutgang – det faller fortsatt til ordinær
-  valideringsfeil (stopp for nytt forsøk).
+  ren, ikke-kastende tolker `noRecipeFoundReason(rawText)`. To vakter, begge i «trygg retning» (et
+  tvilstilfelle stopper for nytt forsøk, det forkastes ikke):
+  - `strict` gjør at et DELVIS oppskrifts-svar (f.eks. `{error, title}`) IKKE feiltolkes som nødutgang.
+  - meldingen MÅ være den dokumenterte nødutgangen (`NO_RECIPE_FOUND_MESSAGE`, tolerant for
+    whitespace/store bokstaver). Et URELATERT modell-/verktøyfeil-svar (f.eks.
+    `{"error": "kunne ikke lese siden"}`) blir derfor IKKE en terminal `not_a_recipe`-forkastning, men
+    en ordinær valideringsfeil (Codex P2).
 - `extractRecipe` fanger den rå svarteksten (uten å endre den) og returnerer `noRecipe: { message }`
   når teksten er en gyldig nødutgang. Settes aldri sammen med `data`.
 - `runExtractStep` arkiverer da kandidaten i forkastningsarkivet (`RejectedCandidate`, ny grunn
