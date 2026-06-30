@@ -50,7 +50,11 @@ import { recipeCanonicalizationReferences } from "./steps";
  * Meieri/kjøtt/fisk kan komme fra ulike dyr, så uten kjent kildedyr kan velferd ikke auto-innhentes
  * deterministisk – ingrediensen flagges for klassifisering i stedet for å gjette.
  */
-const ANIMAL_WELFARE_CATEGORIES: ReadonlySet<string> = new Set(["meieri", "kjøtt", "fisk_skalldyr"]);
+const ANIMAL_WELFARE_CATEGORIES: ReadonlySet<string> = new Set([
+  "meieri",
+  "kjøtt",
+  "fisk_skalldyr",
+]);
 
 export interface AcquireGapsResult {
   message: string;
@@ -329,8 +333,9 @@ export async function handleAcquireGaps(
       }
       if (priceResult.status === "acquired") {
         dimensions.push(`pris (${priceResult.nokPerKg} kr/kg)`);
-      } else if (priceResult.status !== "already_present") {
+      } else if (priceResult.status !== "already_present" && priceResult.status !== "denied") {
         // no_match/no_token/error: ikke-blokkerende notat (ikke needsReview, ikke en review-rad).
+        // `denied` (vann o.l., ADR 0139) er en BEVISST utelatelse, ikke en feil – ingen notat/støy.
         priceSkips.push(`${ingredientId}: ${priceResult.message}`);
       }
     }
