@@ -25,6 +25,7 @@
     "reset:dev-corpus": "pnpm --filter @etisk-mat/repository run reset:dev-corpus",
     "migrate:supabase:development": "pnpm --filter @etisk-mat/repository run migrate:supabase:development",
     "agent:smoke": "pnpm --filter @etisk-mat/worker run agent:smoke",
+    "agent": "pnpm --filter @etisk-mat/worker run agent",
     "pipeline": "pnpm --filter @etisk-mat/worker run pipeline"
   },
   "devDependencies": {

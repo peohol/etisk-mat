@@ -1,0 +1,414 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { z } from "zod";
+import { buildWelfareSourceFromSuggestion } from "@etisk-mat/domain";
+import type { Ingredient, ProvenanceRun } from "@etisk-mat/domain";
+import {
+  substitutionSuggestionPrompt,
+  welfareSourceClassificationPrompt,
+  type SubstitutionSuggestionContext,
+  type WelfareSourceClassificationContext,
+} from "@etisk-mat/prompts";
+import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
+import {
+  NON_NORWEGIAN_DAIRY_IDS,
+  pipelineWelfareEvidenceByIngredientId,
+  runWelfareAcquire,
+} from "@etisk-mat/impact";
+import { createFilePipelineStores } from "./fileStores";
+import { suggestSubstitutions } from "../workflows/suggestSubstitutions";
+import { suggestWelfareSource } from "../workflows/suggestWelfareSource";
+
+/**
+ * Routine-håndtrykk for de FRAKOBLEDE forslags-workflowene (ADR 0140, bygger på ADR 0053).
+ *
+ * De frakoblede workflowene `suggestWelfareSource` (ADR 0138) og `suggestSubstitutions` (ADR 0124) tar
+ * en injisert `ModelClient`, men hadde ingen kjøreflate – `.run()` (Inngest) kaster fortsatt. Denne
+ * CLI-en speiler import-pipelinens fil-håndtrykk (`pipelineCli.ts`): `start` skriver den EKSAKTE
+ * versjonerte prompten til en fil, Claude Code-Routinen (på abonnement, INGEN API-nøkkel) skriver
+ * svaret til en svar-fil, og `submit` mater svaret gjennom workflowen via en ekko-`ModelClient`. Dermed
+ * kjøres NØYAKTIG samme Zod-validering, bundne skjema (rett ingrediens/linje) og `ProvenanceRun`-bygging
+ * som med en direkte API-klient – garantiene er i kode, ikke avhengige av at Routinen «husker» dem.
+ *
+ * Prinsipp 9: modellen tolker KUN tekst (hvilket kildedyr / hvilken substitusjon). Velferds-/faktatall
+ * er deterministiske og produseres aldri av modellen. Et entydig, validert kildedyr-forslag persisteres
+ * deterministisk via `runWelfareAcquire`; et «usikker»-forslag (sourceAnimal=null) auto-persisteres
+ * ALDRI – det går til admin-review (missing_welfare, ADR 0135).
+ */
+
+export interface AgentCliResult {
+  /** Menneskelesbar oppsummering (skrives til stdout). */
+  message: string;
+  /** false = forventet stopp (manglende/ugyldig svar) som krever retting + nytt forsøk. */
+  ok: boolean;
+}
+
+export interface AgentCliIo {
+  now?: () => Date;
+  createId?: () => string;
+  /** Modellnavnet som spores i provenance for Routine-leverte svar. */
+  modelName?: string;
+  dryRun?: boolean;
+  /** Fixtures-katalog for den auto-hentede kildedyr-mappingen (test). Default: impact-pakkens egen. */
+  welfareFixturesDir?: string;
+  /** Allerede velferds-mappede ingrediens-id-er (test). Default: index-kartet. */
+  alreadyMappedWelfare?: ReadonlySet<string>;
+  /** Kjente ikke-norske meierivarer (test). Default: index-settet. */
+  nonNorwegianDairy?: ReadonlySet<string>;
+}
+
+/** Ekko-klient: «modellen» er svar-filen Routinen skrev. Spores ærlig i provenance (ADR 0053). */
+function echoClient(responseText: string, modelName: string): ModelClient {
+  return createStubModelClient(() => responseText, { provider: "anthropic", name: modelName });
+}
+
+function modelNameOf(io: AgentCliIo): string {
+  return io.modelName ?? process.env.PIPELINE_MODEL_NAME ?? "claude-code-routine";
+}
+
+function workDir(baseDir: string, workflow: string, key: string): string {
+  return path.join(baseDir, "agent", workflow, key);
+}
+
+function workPath(baseDir: string, workflow: string, key: string, file: string): string {
+  return path.join(workDir(baseDir, workflow, key), file);
+}
+
+async function writeText(filePath: string, text: string): Promise<void> {
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await writeFile(filePath, text.endsWith("\n") ? text : `${text}\n`, "utf8");
+}
+
+async function writeJson(filePath: string, value: unknown): Promise<void> {
+  await writeText(filePath, JSON.stringify(value, null, 2));
+}
+
+async function readMaybe(filePath: string): Promise<string | undefined> {
+  return readFile(filePath, "utf8").catch(() => undefined);
+}
+
+/** Felles halt-melding for en kjøring som ikke validerte (samme mønster som pipelineCli). */
+function describeHalt(run: ProvenanceRun): string {
+  const validationErrors = run.outputs[0]?.validationErrors ?? [];
+  const detail = validationErrors.length
+    ? `Valideringsfeil:\n${validationErrors.join("\n").slice(0, 3000)}`
+    : (run.errors.join("; ") || "Ukjent feil.");
+  return [
+    `STOPPET (kjøring ${run.status}).`,
+    detail,
+    "Rett svar-filen og kjør samme submit-kommando på nytt.",
+  ].join("\n");
+}
+
+// --------------------------------------------------------------------------------------------------
+// Kildedyr-klassifisering (suggestWelfareSource, ADR 0138)
+// --------------------------------------------------------------------------------------------------
+
+const WELFARE_WORKFLOW = "welfare-source";
+
+/** Konteksten `start` skrev, lest tilbake av `submit` (så samme input bygger samme provenance). */
+const WelfareContextFile = z.object({
+  ingredientId: z.string().min(1),
+  name: z.string().min(1),
+  category: z.string().min(1).optional(),
+  description: z.string().min(1).optional(),
+});
+
+export interface WelfareSourceStartOverrides {
+  name?: string;
+  category?: string;
+  description?: string;
+}
+
+/**
+ * `agent welfare-source start --ingredient <id>`: slår opp ingrediensens navn/kategori (korpus +
+ * pipeline-utkast), bygger klassifiserings-konteksten og skriver den EKSAKTE versjonerte prompten.
+ */
+export async function handleWelfareSourceStart(
+  ingredientId: string,
+  baseDir: string,
+  overrides: WelfareSourceStartOverrides = {},
+  io: AgentCliIo = {},
+): Promise<AgentCliResult> {
+  const stores = createFilePipelineStores(baseDir, { now: io.now, createId: io.createId });
+  let ingredient: Ingredient | undefined;
+  try {
+    ingredient = await stores.ingredients.getById(ingredientId);
+  } catch {
+    ingredient = undefined;
+  }
+  const name = overrides.name ?? ingredient?.canonicalName;
+  if (!name) {
+    return {
+      ok: false,
+      message:
+        `Fant ikke ingrediensen «${ingredientId}» i korpuset (Matvaretabellen + pipeline-utkast), og ` +
+        `--name er ikke oppgitt. Oppgi --name «...» (og ev. --category) for å klassifisere likevel.`,
+    };
+  }
+  const context: WelfareSourceClassificationContext = {
+    ingredientId,
+    name,
+    ...(overrides.category ?? ingredient?.category
+      ? { category: overrides.category ?? ingredient?.category }
+      : {}),
+    ...(overrides.description ? { description: overrides.description } : {}),
+  };
+
+  await writeJson(workPath(baseDir, WELFARE_WORKFLOW, ingredientId, "context.json"), context);
+  await writeText(
+    workPath(baseDir, WELFARE_WORKFLOW, ingredientId, "classify.prompt.md"),
+    welfareSourceClassificationPrompt(context),
+  );
+  return {
+    ok: true,
+    message:
+      `Kildedyr-klassifisering klargjort for «${name}» (${ingredientId}).\n` +
+      `  NESTE: les ${workPath(baseDir, WELFARE_WORKFLOW, ingredientId, "classify.prompt.md")}\n` +
+      `  svar med KUN JSON i ${workPath(baseDir, WELFARE_WORKFLOW, ingredientId, "classify.response.json")}\n` +
+      `  og kjør: pnpm agent welfare-source submit --ingredient ${ingredientId}`,
+  };
+}
+
+/**
+ * `agent welfare-source submit --ingredient <id>`: mater svar-filen gjennom `suggestWelfareSource` via
+ * ekko-klienten, validerer (bundet til ingrediensen), og persisterer trygt:
+ *   - entydig kildedyr → `buildWelfareSourceFromSuggestion` + `runWelfareAcquire` (auto-innhentet velferd),
+ *   - «usikker» (sourceAnimal=null) → IKKE persistert; til admin-review (missing_welfare).
+ */
+export async function handleWelfareSourceSubmit(
+  ingredientId: string,
+  baseDir: string,
+  io: AgentCliIo = {},
+): Promise<AgentCliResult> {
+  const contextText = await readMaybe(
+    workPath(baseDir, WELFARE_WORKFLOW, ingredientId, "context.json"),
+  );
+  if (contextText === undefined) {
+    return {
+      ok: false,
+      message: `Fant ingen klargjort klassifisering for «${ingredientId}». Kjør «agent welfare-source start --ingredient ${ingredientId}» først.`,
+    };
+  }
+  const context = WelfareContextFile.parse(JSON.parse(contextText));
+
+  const responseText = await readMaybe(
+    workPath(baseDir, WELFARE_WORKFLOW, ingredientId, "classify.response.json"),
+  );
+  if (responseText === undefined) {
+    return {
+      ok: false,
+      message:
+        `Svar-filen mangler for «${ingredientId}».\n` +
+        `  NESTE: les ${workPath(baseDir, WELFARE_WORKFLOW, ingredientId, "classify.prompt.md")}\n` +
+        `  svar med KUN JSON i ${workPath(baseDir, WELFARE_WORKFLOW, ingredientId, "classify.response.json")}\n` +
+        `  og kjør submit på nytt.`,
+    };
+  }
+
+  const client = echoClient(responseText, modelNameOf(io));
+  const result = await suggestWelfareSource(context, client, {
+    now: io.now,
+    createId: io.createId,
+  });
+  await writeJson(workPath(baseDir, WELFARE_WORKFLOW, ingredientId, "run.json"), result.run);
+  if (result.run.status !== "succeeded" || !result.data) {
+    return { ok: false, message: describeHalt(result.run) };
+  }
+
+  const { suggestion } = result.data;
+
+  // «Usikker» (sourceAnimal=null): tvetydig opphav auto-innhentes ALDRI (ADR 0135/0138). Til admin.
+  if (suggestion.sourceAnimal === null) {
+    return {
+      ok: true,
+      message:
+        `USIKKER: agenten kunne ikke fastslå kildedyr for «${context.name}» (${ingredientId}).\n` +
+        `  Begrunnelse: ${suggestion.rationale}\n` +
+        `  Ingenting auto-innhentet – ingrediensen forblir «Ikke vurdert» og går til admin-review ` +
+        `(missing_welfare, ADR 0135).`,
+    };
+  }
+
+  // Norsk-spesifikk vakt: kjente ikke-norske meierivarer bygger på norske velferdsfakta som ikke
+  // gjelder – avvis (heller hull enn feil provenans), som acquire-welfare (ADR 0075).
+  const nonNorwegianDairy = io.nonNorwegianDairy ?? NON_NORWEGIAN_DAIRY_IDS;
+  if (suggestion.sourceAnimal === "melkeku" && nonNorwegianDairy.has(ingredientId)) {
+    return {
+      ok: false,
+      message:
+        `AVVIST: «${ingredientId}» er en kjent ikke-norsk meierivare. Melkeku-rubrikken bygger på ` +
+        `norske velferdsfakta og gjelder ikke – ingen auto-innhenting (heller hull enn feil provenans).`,
+    };
+  }
+
+  // Allerede kildedyr-mappet (kuratert seed eller tidligere innhentet) → ingenting å gjøre.
+  const alreadyMapped =
+    io.alreadyMappedWelfare ?? new Set(pipelineWelfareEvidenceByIngredientId.keys());
+  if (alreadyMapped.has(ingredientId)) {
+    return {
+      ok: true,
+      message: `«${ingredientId}» har allerede en kildedyr-mapping (${suggestion.sourceAnimal}). Ingenting å gjøre.`,
+    };
+  }
+
+  // Broen: bygg en validert, sporbar IngredientWelfareSource (kaster ved «usikker» – allerede håndtert).
+  const welfareSource = buildWelfareSourceFromSuggestion(suggestion, {
+    provenanceRunId: result.run.id,
+  });
+  await writeJson(
+    workPath(baseDir, WELFARE_WORKFLOW, ingredientId, "welfare-source.json"),
+    welfareSource,
+  );
+
+  // Persistér klassifiseringen i acquired-welfare-sources.json (deterministisk velferd fra rubrikken).
+  const acquire = runWelfareAcquire({
+    ingredientId,
+    sourceAnimal: suggestion.sourceAnimal,
+    rationale: suggestion.rationale,
+    dryRun: io.dryRun ?? false,
+    ...(io.welfareFixturesDir ? { fixturesDir: io.welfareFixturesDir } : {}),
+  });
+  const dryNote = io.dryRun ? "\n  TØRRKJØRING – ingenting skrevet til fixturen." : "";
+  const syncNote = io.dryRun
+    ? ""
+    : "\n  Husk å committe acquired-welfare-sources.json. Kjør «pnpm --filter @etisk-mat/web " +
+      "sync:recipes» hvis en publisert oppskrift berøres.";
+  return {
+    ok: true,
+    message:
+      `KLASSIFISERT: «${context.name}» (${ingredientId}) → ${suggestion.sourceAnimal}.\n` +
+      `  Begrunnelse: ${suggestion.rationale}\n` +
+      `  ${acquire.message}${dryNote}${syncNote}`,
+  };
+}
+
+// --------------------------------------------------------------------------------------------------
+// Substitusjons-forslag (suggestSubstitutions, ADR 0124)
+// --------------------------------------------------------------------------------------------------
+
+const SUBSTITUTION_WORKFLOW = "substitutions";
+
+/** Inngangskontekst for substitusjons-forslag (validerer --input-fila). */
+const SubstitutionContextFile = z.object({
+  recipeTitle: z.string().min(1),
+  ingredients: z
+    .array(
+      z.object({
+        position: z.number().int().min(0),
+        ingredientId: z.string().min(1),
+        name: z.string().min(1),
+        displayQuantity: z.number().optional(),
+        displayUnit: z.string().optional(),
+        category: z.string().optional(),
+        note: z.string().optional(),
+      }),
+    )
+    .min(1),
+  availableIngredients: z
+    .array(
+      z.object({ id: z.string().min(1), name: z.string().min(1), category: z.string().optional() }),
+    )
+    .min(1),
+});
+
+/**
+ * `agent substitutions start --input <ctx.json> --key <key>`: validerer konteksten (oppskriftens linjer
+ * + tilgjengelige erstatninger fra korpuset) og skriver den versjonerte substitusjons-prompten.
+ *
+ * Konteksten oppgis som fil her: oppskrift→kontekst-sammenstillingen (linjeoppslag mot korpuset) er en
+ * senere orkestrator-slice (TODO Fase 7). Håndtrykket gjør at workflowen kan kjøre mot modellen NÅ.
+ */
+export async function handleSubstitutionsStart(
+  inputFile: string,
+  key: string,
+  baseDir: string,
+): Promise<AgentCliResult> {
+  const raw = await readMaybe(path.resolve(inputFile));
+  if (raw === undefined) {
+    return { ok: false, message: `Fant ikke input-fila «${inputFile}».` };
+  }
+  let context: SubstitutionSuggestionContext;
+  try {
+    context = SubstitutionContextFile.parse(JSON.parse(raw));
+  } catch (error) {
+    return {
+      ok: false,
+      message: `Ugyldig substitusjons-kontekst i «${inputFile}»: ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+
+  await writeJson(workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "context.json"), context);
+  await writeText(
+    workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggest.prompt.md"),
+    substitutionSuggestionPrompt(context),
+  );
+  return {
+    ok: true,
+    message:
+      `Substitusjons-forslag klargjort for «${context.recipeTitle}» (${context.ingredients.length} linjer).\n` +
+      `  NESTE: les ${workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggest.prompt.md")}\n` +
+      `  svar med KUN JSON i ${workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggest.response.json")}\n` +
+      `  og kjør: pnpm agent substitutions submit --key ${key}`,
+  };
+}
+
+/**
+ * `agent substitutions submit --key <key>`: mater svar-filen gjennom `suggestSubstitutions` via
+ * ekko-klienten og validerer (bundet til oppskriftens linjer + korpuset). Skriver det validerte
+ * forslaget som et artefakt for senere review-/persistens-wiring (TODO Fase 7). Persisterer ikke til DB.
+ */
+export async function handleSubstitutionsSubmit(
+  key: string,
+  baseDir: string,
+  io: AgentCliIo = {},
+): Promise<AgentCliResult> {
+  const contextText = await readMaybe(
+    workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "context.json"),
+  );
+  if (contextText === undefined) {
+    return {
+      ok: false,
+      message: `Fant ingen klargjort substitusjons-kontekst for «${key}». Kjør «agent substitutions start» først.`,
+    };
+  }
+  const context = SubstitutionContextFile.parse(JSON.parse(contextText));
+
+  const responseText = await readMaybe(
+    workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggest.response.json"),
+  );
+  if (responseText === undefined) {
+    return {
+      ok: false,
+      message:
+        `Svar-filen mangler for «${key}».\n` +
+        `  NESTE: les ${workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggest.prompt.md")}\n` +
+        `  svar med KUN JSON i ${workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggest.response.json")}\n` +
+        `  og kjør submit på nytt.`,
+    };
+  }
+
+  const client = echoClient(responseText, modelNameOf(io));
+  const result = await suggestSubstitutions(context, client, {
+    now: io.now,
+    createId: io.createId,
+  });
+  await writeJson(workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "run.json"), result.run);
+  if (result.run.status !== "succeeded" || !result.data) {
+    return { ok: false, message: describeHalt(result.run) };
+  }
+
+  await writeJson(
+    workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggestions.json"),
+    result.data,
+  );
+  const count = result.data.suggestions.length;
+  return {
+    ok: true,
+    message:
+      `FORSLAG VALIDERT: ${count} substitusjons-forslag for «${context.recipeTitle}».\n` +
+      `  Lagret: ${workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggestions.json")} (modell-vurdering).\n` +
+      `  Persisteres ikke automatisk – går gjennom admin-review før det blir en publisert ` +
+      `IngredientSubstitution (TODO Fase 7).`,
+  };
+}

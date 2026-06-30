@@ -98,8 +98,9 @@ export const suggestSubstitutionsWorkflow: PlannedWorkflow = {
     "SubstitutionSuggestionResult, bundet til oppskriftens linjer. Forslaget går gjennom review.",
   run: async () => {
     throw new Error(
-      "Inngest-trigger ikke koblet på. Kall suggestSubstitutions(input, client) direkte med en ModelClient " +
-        "(stub i test/lokal; ekte leverandør-adapter når modellleverandør er valgt). Se ADR 0124 og TODO.md.",
+      "Inngest-trigger ikke koblet på. Kjør i drift via Routine-håndtrykket (ADR 0140): " +
+        "«pnpm agent substitutions start --input <ctx.json> --key <key>» → svar → «… submit». Eller kall " +
+        "suggestSubstitutions(input, client) direkte med en ModelClient (stub i test). Se ADR 0124/0140.",
     );
   },
 };
