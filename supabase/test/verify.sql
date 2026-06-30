@@ -23,7 +23,7 @@ declare
     'user_ratings', 'user_preferences', 'favorites', 'shopping_lists',
     'ingredient_review_decisions', 'recipe_review_decisions', 'review_resolutions',
     'review_resolution_audit', 'ingredient_substitutions', 'ingredient_data_borrows',
-    'recipe_overrides'
+    'recipe_overrides', 'ingredient_welfare_sources'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -37,6 +37,8 @@ declare
     'add_ingredient_substitution(uuid, jsonb)',
     'upsert_ingredient_data_borrow(jsonb)',
     'delete_ingredient_data_borrow(text)',
+    'upsert_ingredient_welfare_source(jsonb)',
+    'delete_ingredient_welfare_source(text)',
     'upsert_recipe_override(jsonb)',
     'delete_recipe_override(text)',
     'insert_provenance_run(jsonb, jsonb, jsonb, uuid[], uuid[])',
@@ -314,6 +316,17 @@ begin
       and conname = 'ingredient_data_borrows_no_self_borrow'
   ) then
     raise exception 'Mangler CHECK ingredient_data_borrows_no_self_borrow (ADR 0130)';
+  end if;
+
+  -- (16b) ADR 0131-speil: ingredient_welfare_sources skal binde source_animal til WelfareSourceAnimal-
+  -- vokabularet (oppdiktet/ikke-rubrikk-dekt dyr avvises). FK til ingredients er BEVISST utelatt
+  -- (ingrediensen kan være et pipeline-utkast).
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'ingredient_welfare_sources'::regclass
+      and conname = 'ingredient_welfare_sources_source_animal_vocab'
+  ) then
+    raise exception 'Mangler CHECK ingredient_welfare_sources_source_animal_vocab (ADR 0131-speil)';
   end if;
 
   -- (17) ADR 0136: recipes/recipe_ingredients skal ha visningsfeltene (forutsetning for at web kan
