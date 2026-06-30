@@ -5,8 +5,14 @@ import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 import { loadSubstitutionsForRecipe } from "@/lib/supabase/ingredient-substitution";
 import { loadStaticPipelineData } from "@/data/published-recipes";
+import {
+  loadAgentSubstitutionEntries,
+  resolveAgentSuggestions,
+  type DisplayRecipeLines,
+} from "@/data/agent-substitution-suggestions";
 import { EmptyState, PageHeader } from "../_components/admin-ui";
 import { SubstitutionsAdmin, type AdminRecipe, type CorpusItem } from "./SubstitutionsAdmin";
+import { AgentSuggestionsReview } from "./AgentSuggestionsReview";
 
 export const metadata: Metadata = {
   title: "Substitusjoner (admin) – Etisk mat",
@@ -65,6 +71,20 @@ export default async function AdminSubstitutionsPage() {
     }),
   );
 
+  // KI-forslag (ADR 0124/0140): løs de innebakte agent-forslagene mot de VISTE oppskriftene
+  // (linjenavn) + korpuset (alternativ-navn), så admin kan godkjenne dem på riktig linje.
+  const displayRecipesById = new Map<string, DisplayRecipeLines>(
+    recipes.map((recipe) => [recipe.id, { lineNames: recipe.lines.map((line) => line.name) }]),
+  );
+  const ingredientNameById = new Map<string, string>(
+    corpusIngredients.map((ingredient) => [ingredient.id, ingredient.canonicalName]),
+  );
+  const agentSuggestions = resolveAgentSuggestions(
+    loadAgentSubstitutionEntries(),
+    displayRecipesById,
+    ingredientNameById,
+  );
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
       <PageHeader
@@ -79,6 +99,10 @@ export default async function AdminSubstitutionsPage() {
       ) : (
         <SubstitutionsAdmin recipes={recipes} corpus={corpus} />
       )}
+
+      {agentSuggestions.length > 0 ? (
+        <AgentSuggestionsReview suggestions={agentSuggestions} />
+      ) : null}
     </main>
   );
 }

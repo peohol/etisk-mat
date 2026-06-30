@@ -487,6 +487,9 @@ export async function handleSubstitutionsStartFromRecipe(
         name: candidate.canonicalName,
       })),
   });
+  // Selvbeskrivende artefakt: lagre hvilken oppskrift forslaget gjelder, så review-/bundle-laget
+  // (ADR 0124) kan knytte et godkjent forslag til riktig oppskrift uten å gjette fra arbeidsmappa.
+  await writeJson(workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "meta.json"), { recipeId });
   return writeSubstitutionWork(context, key, baseDir);
 }
 
