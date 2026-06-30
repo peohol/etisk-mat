@@ -5,7 +5,7 @@ import {
   unionIngredientWelfareSources,
 } from "./welfareSource";
 
-describe("WelfareSourceAnimal / IngredientWelfareSource (ADR 0137)", () => {
+describe("WelfareSourceAnimal / IngredientWelfareSource (ADR 0136)", () => {
   it("godtar de rubrikk-dekte kildedyrene", () => {
     for (const animal of ["melkeku", "verpehøne", "oppdrettslaks"]) {
       expect(WelfareSourceAnimal.safeParse(animal).success).toBe(true);
