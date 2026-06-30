@@ -55,7 +55,7 @@ function buildRecipe(): Recipe {
   });
 }
 
-describe("recipeRow visningsfelter (ADR 0136)", () => {
+describe("recipeRow visningsfelter (ADR 0137)", () => {
   it("toRecipeRow tar med tilberedningstid, utstyr, prep/cook-steg og strukturerte steg", () => {
     const row = toRecipeRow(buildRecipe());
     expect(row.total_time_minutes).toBe(25);

@@ -428,22 +428,29 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
 > databasen har skjemaet men står tom for det. Valgt: **trinnvis** flytting med web som til slutt
 > leser **ferskt fra databasen**.
 
-- [~] **Steg 1 – seed hele det publiserte korpuset til databasen (ADR 0133):** ny idempotent, guardet
+- [x] **Steg 1 – seed hele det publiserte korpuset til databasen (ADR 0133):** ny idempotent, guardet
       dev-seed (`seed:published-corpus`) som skriver alle publiserte oppskrifter (16, 117 linjer) +
       pipeline-ingrediens-utkast (5) + kilde-records/snapshots, med Matvaretabellen-korpuset (50) som
       FK-grunnlag. Speiler eksempeloppskrift-seeden (ADR 0049): rene `prepare`/`seed`-funksjoner,
       UUIDv5-remapping, dry-run som standard, GitHub Actions-workflow + runbook. Skår/strukturerte steg
       seedes bevisst ikke (re-beregnes / egen tabell). Enhetstester + pg-integrasjonstest (hele køen
-      seeder uten invariantfeil). **Gjenstår:** kjøre seeden mot DEV (manuell/workflow) og verifisere.
-- [ ] **Steg 2 – web leser oppskrifter/ingredienser live fra databasen:** bytt visningsstiene
+      seeder uten invariantfeil). **Kjørt mot DEV** (#379/#385/#386): inspeksjons- + reset+seed-workflow
+      ryddet gammel eksempel-seed (egg-slug-kollisjon) og seedet hele korpuset rent (50 ingredienser +
+      5 utkast + 16 oppskrifter + 117 linjer + kilder/snapshots).
+- [~] **Steg 2 – web leser oppskrifter/ingredienser live fra databasen:** bytt visningsstiene
       (`recipe-data.ts`/`published-recipes.ts`/`published-ingredients.ts`) til å hente fra Supabase per
       forespørsel (som `getLiveIngredientDetail` allerede gjør for ingrediensdetaljer), og pensjonér det
       innebakte `published-recipes.generated.json`. Egen ADR/PR.
-  - [ ] **Forutsetning (Codex P2, ADR 0133): utvid recipe-persistenslaget** så DB kan HOLDE alle
-        visningsfeltene før lesingen byttes. I dag dropper `recipes`-tabellen/`recipeRow.ts`/RPC-ene
-        `totalTimeMinutes`, `equipment`, `preparationSteps`, `cookingSteps`, `structuredSteps`
-        (oppskriftsnivå) og `countedUnit`, `form` (linjenivå). Migrasjon + RPC + mapper + tester +
-        re-seed, ellers speiler ikke DB-lesingen det innebakte bundlet.
+  - [x] **Del A – forutsetning: utvid recipe-persistenslaget (ADR 0137, #391):** `recipes`/
+        `recipe_ingredients` + RPC-ene + `recipeRow`-mapperen holder nå ALLE visningsfeltene
+        (`totalTimeMinutes`, `equipment`, `preparationSteps`, `cookingSteps`, `structuredSteps`,
+        linje-`countedUnit`/`form`). Migrasjon + verify-sjekk + mapper-round-trip + pg-test. Kjørt mot
+        DEV + korpuset re-seedet så radene fylles. (Codex-P2 på #379.)
+  - [ ] **Del B – selve omleggingen (VENTER på Fase 4):** bytt web-lesestiene til DB + pensjonér
+        bundlet. **Berører `recipe-data.ts`/`published-recipes.ts`/`published-ingredients.ts` som Fase 4
+        jobber aktivt i (recipe_overrides, #382/#384)** – derfor utsatt til Fase 4 er merget, så bygger vi
+        DB-lesingen oppå `publishedRecipeViews`/override-stien (rebase på deres endringer, behold
+        override-/skåre-logikken). Samkjøres med Fase 4-agenten før start.
 
 ## Historikk
 
