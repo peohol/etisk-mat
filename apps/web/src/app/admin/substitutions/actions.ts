@@ -2,11 +2,18 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { buildIngredientSubstitution } from "@etisk-mat/domain";
+import {
+  buildIngredientSubstitution,
+  buildSubstitutionFromSuggestion,
+  type SubstitutionSuggestion,
+} from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
-import { getIngredientSubstitutionRepository } from "@/lib/supabase/ingredient-substitution";
+import {
+  getIngredientSubstitutionRepository,
+  loadSubstitutionsForRecipe,
+} from "@/lib/supabase/ingredient-substitution";
 import { loadStaticPipelineData } from "@/data/published-recipes";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 
@@ -98,6 +105,79 @@ export async function saveSubstitution(input: {
     await repo.addForRecipe(storageId, substitution);
   } catch {
     return { ok: false, error: "Klarte ikke å lagre substitusjonen." };
+  }
+
+  revalidatePath("/admin/substitutions");
+  return { ok: true };
+}
+
+/**
+ * Godkjenn ETT agent-substitusjonsforslag (ADR 0124/0140): gjør det om til en persisterbar
+ * `IngredientSubstitution` via `buildSubstitutionFromSuggestion` og lagrer det på SAMME nøkkel som
+ * den manuelle stien. Admin fester kilden (manual_entry) ved godkjenning; `provenanceRunId` sporer
+ * tilbake til agent-kjøringen. Posisjon + alternativer valideres mot den VISTE oppskriften, så et
+ * forslag aldri kan lande på feil linje/oppskrift (samme vakter som `saveSubstitution`).
+ */
+export async function approveSuggestion(input: {
+  recipeId: string;
+  provenanceRunId: string;
+  suggestion: SubstitutionSuggestion;
+}): Promise<SubstitutionActionResult> {
+  await assertAdminAction();
+
+  const recipeId = input.recipeId.trim();
+  const position = input.suggestion?.recipeIngredientPosition;
+  const provenanceRunId = input.provenanceRunId?.trim();
+  if (recipeId.length === 0 || !provenanceRunId) {
+    return { ok: false, error: "Ugyldig forslag (mangler oppskrift eller kjørings-id)." };
+  }
+  if (!Number.isInteger(position) || position < 0) {
+    return { ok: false, error: "Ugyldig linjeposisjon i forslaget." };
+  }
+  const alternatives = Array.isArray(input.suggestion?.alternatives)
+    ? input.suggestion.alternatives
+    : [];
+  if (alternatives.length === 0) {
+    return { ok: false, error: "Forslaget har ingen alternativer." };
+  }
+  if (alternatives.some((alternative) => !VALID_INGREDIENT_IDS.has(alternative.ingredientId))) {
+    return { ok: false, error: "Et foreslått alternativ finnes ikke i ingrediensregisteret." };
+  }
+  // Valider posisjonen mot den VISTE oppskriften (ikke en eldre kopi) – fanger en id/posisjon-umatch.
+  const lineCount = await lineCountForRecipe(recipeId);
+  if (lineCount === null) return { ok: false, error: "Fant ikke oppskriften forslaget gjelder." };
+  if (position >= lineCount) {
+    return { ok: false, error: "Forslagets linjeposisjon finnes ikke i oppskriften." };
+  }
+
+  const repo = getIngredientSubstitutionRepository();
+  if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
+
+  const storageId = mapRecipeId(recipeId);
+  // Idempotent (Codex P2): et bundlet forslag er statisk og kan godkjennes på nytt etter en
+  // reload/i en annen økt. Er det samme kjøring + linje allerede lagret, er det et no-op (ellers
+  // ville duplikate alternativer hopet seg opp og blitt vist for brukerne).
+  const existing = await loadSubstitutionsForRecipe(storageId);
+  if (
+    existing.some(
+      (sub) =>
+        sub.provenanceRunId === provenanceRunId && sub.recipeIngredientPosition === position,
+    )
+  ) {
+    return { ok: true };
+  }
+  try {
+    const substitution = buildSubstitutionFromSuggestion(input.suggestion, {
+      id: randomUUID(),
+      recipeId: storageId,
+      sourceId: randomUUID(),
+      now: new Date().toISOString(),
+      provenanceRunId,
+      sourceTitle: "Agent-forslag, godkjent av admin",
+    });
+    await repo.addForRecipe(storageId, substitution);
+  } catch {
+    return { ok: false, error: "Klarte ikke å lagre det godkjente forslaget." };
   }
 
   revalidatePath("/admin/substitutions");
