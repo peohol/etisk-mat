@@ -29,7 +29,14 @@ for meieri-/suppe-retter.
    auto-innhentingens navne-søk-sti (som omgår den kuraterte mappingens utelatelse).
 2. Auto-innhentingen (`acquire-gaps`) behandler `denied` som en BEVISST utelatelse (som
    `already_present`): ingen dimensjon, ingen «best-effort hopp»-notat, ingen review.
-3. Den feilaktige `ing-mvt-vann`-raden fjernes fra det committede prissnapshotet
+3. Beredskapsskriptet `acquire-kassalapp-price` (`scripts/acquire.ts`) kaller Kassalapp-API-et direkte
+   (ikke via `runPriceAcquire`) og avviser nå denylistede ingredienser FØR nettverk, så det ikke kan
+   gjenskape den fjernede vann-raden.
+4. Denylisten håndheves også ved KILDEN: `kassalappPriceSelection` (det eksporterte snapshotet) er
+   filtrert for denylistede rader. Dermed er alle konsumenter dekket av én vakt – ikke bare prisbeviset
+   (`kassalappPriceEvidenceByIngredientId`), men også oppskriftsskåringen og ingrediens-/
+   handleliste-prisvisningene som leser lista direkte. En eventuell stray-rad kan aldri bli en feilpris.
+5. Den feilaktige `ing-mvt-vann`-raden fjernes fra det committede prissnapshotet
    (`kassalapp-price-selection.json`), så web-visningen slutter å vise flaskevannsprisen umiddelbart
    (prisbeviset bygges live fra snapshotet).
 
@@ -42,8 +49,10 @@ neglisjerbart.
 
 - **Prise vann til 0 kr/kg:** forkastet – en fabrikkert pris uten kilde bryter prinsipp 9, og skjemaet
   krever uansett `nokPerKg > 0`.
-- **Bare slette snapshot-raden:** forkastet alene – neste `acquire-gaps`-kjøring ville hentet
-  flaskevannsprisen på nytt. Denylisten lukker årsaken.
+- **Bare slette snapshot-raden:** forkastet alene – neste `acquire-gaps`-kjøring (eller
+  beredskapsskriptet) ville hentet flaskevannsprisen på nytt, og direkte-konsumentene av
+  `kassalappPriceSelection` ville fortsatt vist en eventuell stray-rad. Denylisten ved kilden + i begge
+  innhentingsveiene lukker årsaken.
 - **Legge vann i den kuraterte mappingen med et utelatelses-flagg:** mer maskineri enn nødvendig;
   mappingen er for PINNEDE produkter, ikke for utelatelser. En egen denyliste er tydeligere.
 

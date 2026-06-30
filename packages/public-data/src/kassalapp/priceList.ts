@@ -50,9 +50,15 @@ export type KassalappPriceSelectionRow = z.infer<typeof KassalappPriceSelectionR
 
 export const KassalappPriceSelection = z.array(KassalappPriceSelectionRow);
 
-/** Det validerte prisliste-snapshotet (faktatall fra Kassalapp). */
-export const kassalappPriceSelection: KassalappPriceSelectionRow[] =
-  KassalappPriceSelection.parse(selectionJson);
+/**
+ * Det validerte prisliste-snapshotet (faktatall fra Kassalapp), MINUS denylistede ingredienser
+ * (vann o.l., ADR 0139). Denylisten håndheves her – ved kilden – så ALLE konsumenter (prisbevis,
+ * oppskriftsskåring og ingrediens-/handleliste-prisvisninger som leser denne lista direkte) er dekket
+ * av én vakt, og en eventuell stray-rad i snapshot-fila aldri kan bli til en feilaktig pris.
+ */
+export const kassalappPriceSelection: KassalappPriceSelectionRow[] = KassalappPriceSelection.parse(
+  selectionJson,
+).filter((row) => !KASSALAPP_PRICE_DENYLIST.has(row.ingredientId));
 
 /** Bygger ett `price`-`EvidenceItem` (NOK/kg) fra én snapshot-rad. */
 export function buildKassalappPriceEvidenceFromSelection(
