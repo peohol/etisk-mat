@@ -24,7 +24,7 @@ import {
   mapWaterScarcityPerKg,
 } from "./environmentV1";
 import { composeEthics } from "./ethicsV1";
-import { welfareScoreV1 } from "./welfareV1";
+import { welfareScoreV1, isScorableWelfareEvidence } from "./welfareV1";
 
 /**
  * Oppskriftsskårer versjon 1.0.0 (`*-recipe@1.0.0`) – GODKJENT metodikk (forslag 05, ADR 0037).
@@ -46,6 +46,13 @@ import { welfareScoreV1 } from "./welfareV1";
 
 const SCORE_FLOOR = 1;
 const SCORE_CEIL = 100;
+
+/**
+ * Konfidens-faktor for etikk når dyrevelferd er RELEVANT, men ikke vurdert (mangler data, ADR 0135).
+ * Etikk regnes da fra helse+miljø (uten velferd), men en relevant dimensjon mangler – så sikkerheten
+ * senkes med denne faktoren for å signalisere hullet (i stedet for den gamle, kunstig lave skåren).
+ */
+const UNASSESSED_WELFARE_ETHICS_CONFIDENCE = 0.5;
 
 /** Vedtatt valg 4 (forslag 05): manglende data holder aldri retten tilbake. */
 const MISSING_DATA_CAVEAT =
@@ -73,12 +80,22 @@ export interface RecipeScoresV1Options {
 export type RecipeWelfareV1Result =
   | {
       applicable: true;
+      assessed: true;
       score: Score;
       criticalFlags: string[];
       /** Samme flagg gruppert per ingrediens-id – bærer id-en gjennom til gate-kontrakten. */
       criticalFlagsByIngredient: { ingredientId: string; flags: string[] }[];
     }
-  | { applicable: false; reason: string };
+  | {
+      // Animalske ingredienser finnes, men INGEN har skårbar velferdsdata → «Ikke vurdert» (ADR 0135).
+      // Skal ALDRI bli en gulv-verdi (1/100) som drar etikken kunstig ned via velferds-cap.
+      applicable: true;
+      assessed: false;
+      reason: string;
+      /** De animalske ingrediensene som mangler velferdsdata (mater missing_welfare-review). */
+      unassessedIngredientIds: string[];
+    }
+  | { applicable: false; assessed: false; reason: string };
 
 export interface RecipeScoresV1Result {
   /** Rettens helseskår per 100 g, eller null når ingen helsebevis ble brukt. */
@@ -199,7 +216,7 @@ export function recipeScoresV1(
   const welfare = recipeWelfare(recipe, lines, massCoverage, massCaveats, computedAt);
 
   // Velferdens kritiske flagg per ingrediens (for publiserings-gaten, som forventer ingrediens-id).
-  const vetoes: { ingredientId: string; vetoReasons: string[] }[] = welfare.applicable
+  const vetoes: { ingredientId: string; vetoReasons: string[] }[] = welfare.assessed
     ? welfare.criticalFlagsByIngredient.map((entry) => ({
         ingredientId: entry.ingredientId,
         vetoReasons: entry.flags,
@@ -544,8 +561,30 @@ function recipeWelfare(
   if (animalLines.length === 0) {
     return {
       applicable: false,
+      assessed: false,
       reason:
         "Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt.",
+    };
+  }
+
+  // Skill animalske linjer MED skårbar velferdsdata fra dem som mangler den (ADR 0135). Fisk skåres
+  // ALLTID: den strenge føre-var-modellen i welfare@1.0.0 gir en BEVISST lav verdi når data mangler
+  // (oppdrettsfisk skal ikke få moderate skårer uten data) – det er en vurdering, ikke et datahull.
+  // Øvrige animalske kategorier (kjøtt/egg/meieri) må ha faktisk skårbar velferdsdata for å telle;
+  // ellers er de «Ikke vurdert», ikke 1/100 (som tidligere dro etikken kunstig ned via velferds-cap).
+  const isAssessable = (line: ResolvedLine): boolean =>
+    line.ingredient.category === "fisk_skalldyr" ||
+    line.evidence.some((ev) => isScorableWelfareEvidence(ev, line.ingredient.id));
+  const assessedLines = animalLines.filter(isAssessable);
+  const unassessedLines = animalLines.filter((line) => !isAssessable(line));
+
+  if (assessedLines.length === 0) {
+    const names = unassessedLines.map((line) => line.ingredient.canonicalName).join(", ");
+    return {
+      applicable: true,
+      assessed: false,
+      reason: `Retten har dyrevelferds-relevante ingredienser (${names}), men ingen har kildebelagt velferdsdata ennå – dyrevelferd er ikke vurdert (ikke en dårlig skår).`,
+      unassessedIngredientIds: unassessedLines.map((line) => line.ingredient.id),
     };
   }
 
@@ -553,22 +592,26 @@ function recipeWelfare(
   const usedEvidenceIds: string[] = [];
   const criticalFlags: string[] = [];
   const caveats = [
-    "Massevektet welfare@1.0.0 over rettens animalske ingredienser (intensiv størrelse).",
+    "Massevektet welfare@1.0.0 over rettens animalske ingredienser med velferdsdata (intensiv størrelse).",
     MISSING_DATA_CAVEAT,
     ...massCaveats,
   ];
 
-  const animalMass = animalLines.reduce((sum, line) => sum + line.massGrams, 0);
+  // Skåren massevektes over de VURDERTE animalske linjene; de uvurderte holdes utenfor (og senker
+  // confidence via assessedShare nedenfor), i stedet for å trekke verdien til gulvet.
+  const assessedMass = assessedLines.reduce((sum, line) => sum + line.massGrams, 0);
+  const totalAnimalMass = animalLines.reduce((sum, line) => sum + line.massGrams, 0);
+  const assessedShare = totalAnimalMass > 0 ? assessedMass / totalAnimalMass : 1;
   const criticalFlagsByIngredient: { ingredientId: string; flags: string[] }[] = [];
   let weightedValue = 0;
   let weightedConfidence = 0;
-  for (const line of animalLines) {
+  for (const line of assessedLines) {
     const result = welfareScoreV1(
       { ingredient: line.ingredient, evidence: line.evidence },
       { computedAt },
     );
     if (!result.applicable) continue; // kan ikke skje (kategori-filteret), men typesikkert
-    const share = line.massGrams / animalMass;
+    const share = assessedMass > 0 ? line.massGrams / assessedMass : 0;
     weightedValue += share * result.score.value;
     weightedConfidence += share * result.score.confidence;
     usedEvidenceIds.push(...result.score.explanation.evidenceIds);
@@ -586,12 +629,18 @@ function recipeWelfare(
       note: `welfare@1.0.0 ${result.score.value.toFixed(1)}/100 × masseandel ${(share * 100).toFixed(0)} % (confidence ${result.score.confidence.toFixed(2)})`,
     });
   }
+  if (unassessedLines.length > 0) {
+    const names = unassessedLines.map((line) => line.ingredient.canonicalName).join(", ");
+    caveats.push(
+      `Dyrevelferd ikke vurdert for ${names} (mangler kildebelagt velferdsdata); de er holdt utenfor skåren, og sikkerheten er senket tilsvarende.`,
+    );
+  }
   if (criticalFlags.length > 0) {
     caveats.push(`Kritiske velferdsflagg: ${criticalFlags.length} funn (se etikk-veto).`);
   }
 
   const welfareIsExample =
-    recipe.isExampleData || animalLines.some((line) => line.ingredient.isExampleData);
+    recipe.isExampleData || assessedLines.some((line) => line.ingredient.isExampleData);
   if (welfareIsExample) caveats.push("Eksempeldata – ikke en reell vurdering.");
   const score = Score.parse({
     subjectType: "recipe",
@@ -599,19 +648,23 @@ function recipeWelfare(
     dimension: "welfare",
     basis: "unspecified",
     value: clamp(weightedValue, SCORE_FLOOR, SCORE_CEIL),
-    confidence: clamp(weightedConfidence * (massCoverage > 0 ? massCoverage : 0), 0, 1),
+    confidence: clamp(
+      weightedConfidence * (massCoverage > 0 ? massCoverage : 0) * assessedShare,
+      0,
+      1,
+    ),
     formulaVersion: FORMULA_VERSIONS.welfareRecipeV1,
-    dataVersion: "welfare-recipe-massweighted@1.0.0",
+    dataVersion: "welfare-recipe-massweighted@1.1.0",
     computedAt,
     explanation: {
-      summary: `Rettens dyrevelferd (welfare-recipe@1.0.0): massevektet over ${animalLines.length} animalske ingredienser.`,
+      summary: `Rettens dyrevelferd (welfare-recipe@1.1.0): massevektet over ${assessedLines.length} av ${animalLines.length} animalske ingredienser med velferdsdata.`,
       factors,
       evidenceIds: usedEvidenceIds,
       caveats,
     },
     isExampleData: welfareIsExample,
   });
-  return { applicable: true, score, criticalFlags, criticalFlagsByIngredient };
+  return { applicable: true, assessed: true, score, criticalFlags, criticalFlagsByIngredient };
 }
 
 function recipeEthics(
@@ -622,22 +675,36 @@ function recipeEthics(
   massCaveats: string[],
   computedAt: string,
 ): Score {
+  // Dyrevelferd inngår i etikken KUN når den faktisk er vurdert (ADR 0135). Er den relevant men ikke
+  // vurdert (mangler data), regnes etikk fra helse+miljø (planteformelen) – den gamle gulv-verdien
+  // (1/100) brukes ALDRI, så velferds-cap utløses ikke kunstig. Sikkerheten senkes i stedet (under).
+  const withWelfare = welfare.assessed;
+  const welfareUnassessed = welfare.applicable && !welfare.assessed;
   const composed = composeEthics({
     healthValue: health.value,
     environmentValue: environment.value,
-    welfareValue: welfare.applicable ? welfare.score.value : null,
+    welfareValue: withWelfare ? welfare.score.value : null,
     healthConfidence: health.confidence,
     environmentConfidence: environment.confidence,
-    welfareConfidence: welfare.applicable ? welfare.score.confidence : null,
+    welfareConfidence: withWelfare ? welfare.score.confidence : null,
   });
+  const confidence = welfareUnassessed
+    ? clamp(composed.confidence * UNASSESSED_WELFARE_ETHICS_CONFIDENCE, 0, 1)
+    : composed.confidence;
   const caveats = [
     `Sammenstilling av rettens delskårer med vedtatt formel: ${composed.formulaText}.`,
     MISSING_DATA_CAVEAT,
     ...massCaveats,
   ];
-  if (!welfare.applicable) caveats.push(`Dyrevelferd ikke aktuelt: ${welfare.reason}`);
+  if (welfare.applicable === false) {
+    caveats.push(`Dyrevelferd ikke aktuelt: ${welfare.reason}`);
+  } else if (welfareUnassessed) {
+    caveats.push(
+      `Dyrevelferd ikke vurdert (mangler data): ${welfare.reason} Etikk er beregnet uten dyrevelferd og er derfor mer usikker.`,
+    );
+  }
   for (const cap of composed.caps) caveats.push(`Cap utløst: ${cap}`);
-  if (welfare.applicable && welfare.criticalFlags.length > 0) {
+  if (welfare.assessed && welfare.criticalFlags.length > 0) {
     caveats.push(
       `ETISK VETO: ${welfare.criticalFlags.length} kritisk(e) velferdsfunn – se publiserings-gaten.`,
     );
@@ -648,7 +715,7 @@ function recipeEthics(
       label: "Helse (rett)",
       contribution: health.value,
       value: health.value,
-      weight: welfare.applicable ? 0.3 : 0.5,
+      weight: withWelfare ? 0.3 : 0.5,
       evidenceIds: [],
       note: `${health.value.toFixed(1)}/100 (${health.formulaVersion})`,
     },
@@ -656,12 +723,12 @@ function recipeEthics(
       label: "Miljø (rett)",
       contribution: environment.value,
       value: environment.value,
-      weight: welfare.applicable ? 0.35 : 0.5,
+      weight: withWelfare ? 0.35 : 0.5,
       evidenceIds: [],
       note: `${environment.value.toFixed(1)}/100 (${environment.formulaVersion})`,
     },
   ];
-  if (welfare.applicable) {
+  if (withWelfare) {
     factors.push({
       label: "Dyrevelferd (rett)",
       contribution: welfare.score.value,
@@ -676,7 +743,7 @@ function recipeEthics(
     recipe.isExampleData ||
     health.isExampleData ||
     environment.isExampleData ||
-    (welfare.applicable && welfare.score.isExampleData);
+    (welfare.assessed && welfare.score.isExampleData);
   if (ethicsIsExample) caveats.push("Eksempeldata – ikke en reell vurdering.");
   return Score.parse({
     subjectType: "recipe",
@@ -684,12 +751,12 @@ function recipeEthics(
     dimension: "ethics",
     basis: "unspecified",
     value: composed.value,
-    confidence: composed.confidence,
+    confidence,
     formulaVersion: FORMULA_VERSIONS.ethicsRecipeV1,
-    dataVersion: "ethics-recipe-composition@1.0.1",
+    dataVersion: "ethics-recipe-composition@1.1.0",
     computedAt,
     explanation: {
-      summary: `Rettens etikkskår (ethics-recipe@1.0.2): geometrisk middel av rettens delskårer${composed.caps.length > 0 ? ", med cap" : ""}.`,
+      summary: `Rettens etikkskår (ethics-recipe@1.1.0): geometrisk middel av rettens delskårer${composed.caps.length > 0 ? ", med cap" : ""}${welfareUnassessed ? " (dyrevelferd ikke vurdert)" : ""}.`,
       factors,
       evidenceIds: [],
       caveats,

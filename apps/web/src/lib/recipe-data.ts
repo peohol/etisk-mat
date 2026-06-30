@@ -646,7 +646,7 @@ function scoresFromRecipeResult(result: RecipeScoresV1Result): Score[] {
   const scores: Score[] = [];
   if (result.health) scores.push(result.health);
   if (result.environment) scores.push(result.environment);
-  if (result.welfare.applicable && result.welfare.score.explanation.evidenceIds.length > 0) {
+  if (result.welfare.assessed && result.welfare.score.explanation.evidenceIds.length > 0) {
     scores.push(result.welfare.score);
   }
   if (result.ethics && result.ethics.confidence > 0) scores.push(result.ethics);

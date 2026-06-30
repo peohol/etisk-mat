@@ -24,8 +24,8 @@
 | --- | --- | --- |
 | Helse | Σ næringsstoff (masse-vektet) → rettens næringsprofil per 100 g → samme delskår-avbildninger som `health@1.0.0` | `health-recipe@1.0.0` |
 | Miljø | Massevektet intensitet per kg per indikator (Σ intensitet × masse / Σ dekket masse) → samme avbildninger som `environment@1.0.0`; konservativt scenario per ingrediens | `environment-recipe@1.0.0` |
-| Dyrevelferd | Massevektet `welfare@1.0.0` over rettens ANIMALSKE ingredienser (intensiv størrelse); `not_applicable` uten animalske | `welfare-recipe@1.0.0` |
-| Etikk | Vedtatt geometri/caps (`composeEthics`, identisk med ingrediensnivået) over rettens helse/miljø/velferd; kritiske velferdsflagg → `ethicsVetoes` (publiserings-gaten) | `ethics-recipe@1.0.0` |
+| Dyrevelferd | Massevektet `welfare@1.0.0` over rettens ANIMALSKE ingredienser MED velferdsdata (intensiv størrelse); `not_applicable` uten animalske; «Ikke vurdert» når animalske finnes men ingen har data (ADR 0135) | `welfare-recipe@1.1.0` |
+| Etikk | Vedtatt geometri/caps (`composeEthics`, identisk med ingrediensnivået) over rettens helse/miljø/velferd; kritiske velferdsflagg → `ethicsVetoes` (publiserings-gaten); uvurdert dyrevelferd → helse+miljø med senket confidence, ingen velferds-cap (ADR 0135) | `ethics-recipe@1.1.0` |
 
 Avbildningene deles bokstavelig med ingrediensnivået (eksportert fra `healthV1`/`environmentV1`/
 `ethicsV1`), så formlene ikke kan drifte fra hverandre.
@@ -41,6 +41,13 @@ Avbildningene deles bokstavelig med ingrediensnivået (eksportert fra `healthV1`
   (salt/sukker/mettet fett) i rettens profil, som på ingrediensnivå.
 - **Streng fiskemodell arves:** velferd per ingrediens beregnes med `welfare@1.0.0`, inkludert lav
   antakelse for fisk uten data.
+- **Uvurdert dyrevelferd er ikke en dårlig skår (ADR 0135):** en animalsk ingrediens UTEN skårbar
+  velferdsdata (f.eks. norsk meieri som venter på manuell velferdsvurdering) holdes UTENFOR rettens
+  velferdsskår – ikke som en gulv-verdi (1/100) i snittet. Fisk er unntaket: den strenge føre-var-
+  modellen er en bevisst vurdering, ikke et datahull, og skåres alltid. Har INGEN animalsk ingrediens
+  velferdsdata, er rettens dyrevelferd «Ikke vurdert» (egen tilstand), og etikken regnes fra helse+miljø
+  med senket confidence – den tidligere gulv-verdien som utløste velferds-cap brukes ikke lenger, så
+  etikken blir ikke kunstig lav. `missing_welfare`-detektoren flagger fortsatt hullet for review.
 - `null`-skår betyr «ikke vurdert» (ingen bevis brukt); en `Score` med lav confidence betyr «vurdert
   på tynt grunnlag». Etikk krever rettens helse + miljø (`ethicsUnavailableReason` ellers).
 

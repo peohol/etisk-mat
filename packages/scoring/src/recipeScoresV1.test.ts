@@ -151,6 +151,7 @@ describe("recipeScoresV1 (helse @1.3.0, miljø @1.1.0, velferd/etikk @1.0.0)", (
   it("dyrevelferd: massevektet over animalske ingredienser; planteoppskrift → not_applicable", () => {
     const plant = run([gLine("a", 100)], [ing("a")], []);
     expect(plant.welfare.applicable).toBe(false);
+    expect(plant.welfare.assessed).toBe(false);
 
     // Kjøtt 300 g (wq_health 80) + grønnsak 100 g → vektes kun over animalsk masse.
     const mixed = run(
@@ -158,10 +159,68 @@ describe("recipeScoresV1 (helse @1.3.0, miljø @1.1.0, velferd/etikk @1.0.0)", (
       [ing("meat", { category: "kjøtt" }), ing("veg")],
       [ev("meat", "welfare", "wq_health", 80, "absolute")],
     );
-    expect(mixed.welfare.applicable).toBe(true);
-    if (mixed.welfare.applicable) {
+    expect(mixed.welfare.assessed).toBe(true);
+    if (mixed.welfare.assessed) {
       expect(mixed.welfare.score.value).toBeCloseTo(80, 5);
-      expect(mixed.welfare.score.formulaVersion).toBe("welfare-recipe@1.0.0");
+      expect(mixed.welfare.score.formulaVersion).toBe("welfare-recipe@1.1.0");
+    }
+  });
+
+  it("dyrevelferd: animalsk ingrediens UTEN velferdsdata → «Ikke vurdert», IKKE 1/100 (ADR 0135)", () => {
+    // Meieri (matfløte-tilfellet) uten skårbar velferdsdata: dyrevelferd skal være ikke-vurdert,
+    // ikke en gulv-verdi som drar etikken ned.
+    const result = run(
+      [gLine("dairy", 200), gLine("veg", 100)],
+      [ing("dairy", { category: "meieri" }), ing("veg")],
+      [
+        // Bare næring/miljø for meieriet – ingen wq_*-velferdsbevis.
+        ev("dairy", "health", "g_protein", 3),
+        ev("dairy", "environment", "kg_co2e", 3, "per_kg"),
+        ev("veg", "environment", "kg_co2e", 1, "per_kg"),
+      ],
+    );
+    expect(result.welfare.applicable).toBe(true);
+    expect(result.welfare.assessed).toBe(false);
+    if (result.welfare.applicable && !result.welfare.assessed) {
+      expect(result.welfare.unassessedIngredientIds).toContain("dairy");
+    }
+    // Ingen velferds-veto fra et datahull.
+    expect(result.ethicsVetoes).toEqual([]);
+  });
+
+  it("etikk: uvurdert dyrevelferd capper IKKE etikken kunstig (ADR 0135 – Gulrotsuppe-feilen)", () => {
+    // Reproduserer #388: meieri uten velferdsdata ga før welfare=1/100 → cap → etikk ~16.
+    const result = run(
+      [gLine("dairy", 200), gLine("veg", 200)],
+      [ing("dairy", { category: "meieri" }), ing("veg")],
+      [
+        ev("veg", "health", "g_fiber", 6),
+        ev("dairy", "health", "g_protein", 3),
+        ev("veg", "environment", "kg_co2e", 1, "per_kg"),
+        ev("dairy", "environment", "kg_co2e", 3, "per_kg"),
+      ],
+    );
+    expect(result.ethics).not.toBeNull();
+    // Etikken er nå basert på helse+miljø (planteformelen), IKKE capet til 25 av et velferds-datahull.
+    expect(result.ethics!.value).toBeGreaterThan(25);
+    expect(result.ethics!.formulaVersion).toBe("ethics-recipe@1.1.0");
+    // Forbehold gjør hullet eksplisitt, og confidence er senket.
+    expect(result.ethics!.explanation.caveats.join(" ")).toContain("ikke vurdert");
+  });
+
+  it("dyrevelferd: blander vurdert + uvurdert animalsk linje → skår fra den vurderte, senket confidence", () => {
+    // Kjøtt MED data (wq_health 80) + meieri UTEN data: skåren bygger på kjøttet alene; meieriet
+    // holdes utenfor (ikke en 1/100 som drar snittet ned), og confidence senkes av masseandelen.
+    const result = run(
+      [gLine("meat", 100), gLine("dairy", 100)],
+      [ing("meat", { category: "kjøtt" }), ing("dairy", { category: "meieri" })],
+      [ev("meat", "welfare", "wq_health", 80, "absolute")],
+    );
+    expect(result.welfare.assessed).toBe(true);
+    if (result.welfare.assessed) {
+      // Verdien er kjøttets (80), ikke et snitt med 1/100.
+      expect(result.welfare.score.value).toBeCloseTo(80, 5);
+      expect(result.welfare.score.explanation.caveats.join(" ")).toContain("ikke vurdert for");
     }
   });
 
@@ -176,8 +235,8 @@ describe("recipeScoresV1 (helse @1.3.0, miljø @1.1.0, velferd/etikk @1.0.0)", (
       ],
     );
     expect(result.ethics).not.toBeNull();
-    expect(result.ethics!.formulaVersion).toBe("ethics-recipe@1.0.2");
-    // Velferd < 20 → cap 25 skal gjelde også på rettsnivå.
+    expect(result.ethics!.formulaVersion).toBe("ethics-recipe@1.1.0");
+    // Velferd < 20 (med faktiske velferdsdata) → cap 25 skal fortsatt gjelde på rettsnivå.
     expect(result.ethics!.value).toBeLessThanOrEqual(25);
     expect(result.ethicsVetoes).toHaveLength(1);
     // Gate-kontrakten forventer INGREDIENS-id, ikke oppskrifts-id.
