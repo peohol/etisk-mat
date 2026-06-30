@@ -553,6 +553,14 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       Innført i Fase 9B-1 (`migrations`-jobb i CI + `supabase/test/`).
 
 ### Datagrunnlag og policy
+- [ ] **Denylist vann fra Kassalapp-prissetting:** `acquire-gaps` henter en Kassalapp-pris for
+      `ing-mvt-vann` (flaskevann, ~7,93 kr/kg), men oppskrifter bruker springen. Pipelinen bør
+      filtrere ut (eller prise til 0) `ing-mvt-vann` i priskalkyleringen. Identifisert via Codex-review
+      av PR #388 (Gulrotsuppe).
+- [ ] **`acquire-welfare` for norsk meieri (matfløte):** `ing-mvt-matflote` har 0 % konfidens på
+      dyrevelferd. Kjør `acquire-welfare` for norsk meieri (bekreft norsk opphav), ellers forblir
+      etikkskåren for meieri-oppskrifter capped på 25. Gjelder Gulrotsuppe (PR #388) og fremtidige
+      oppskrifter med meieri.
 - [~] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register + praktisk vurderingsflyt (`/admin/sources`, `docs/source-policy/source-approval-policy.md`) er på plass. **Matvaretabellen er menneskelig godkjent for `nutrition`** (første reelle approved-kilde), og en **kontrollert testimport av 3–5 ingredienser** er gjennomført (`packages/matvaretabellen/`). Gjenstår: vurdering av øvrige kandidatkilder per dimensjon, og oppskalering av importen (mappingreview, workflow, DB, UI).
 - [x] Enhetshåndtering for antall/stykk: `stk` innført, med standardvekt `gramPerPiece` eller eksplisitt `canonicalQuantity` som sporbart grunnlag (ADR 0006).
 - [x] Tetthetsbasert konvertering volum→masse (`ml`→`g`) der `densityGramPerMl` finnes: forklarbart
