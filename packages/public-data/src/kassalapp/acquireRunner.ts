@@ -27,6 +27,7 @@ import {
 import { productToPricePerKg, resolveProductWeight, type PricePerKgContext } from "./price";
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "./ingredientMap";
 import { KassalappPriceSelection, type KassalappPriceSelectionRow } from "./priceList";
+import { KASSALAPP_PRICE_DENYLIST } from "./priceDenylist";
 
 const DEFAULT_FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const SELECTION_FILE = "kassalapp-price-selection.json";
@@ -47,6 +48,8 @@ export type PriceAcquireStatus =
   | "no_match"
   /** Ingen API-nøkkel i miljøet – best-effort hopp (ingen nettverkskall). */
   | "no_token"
+  /** Ingrediensen står på prisdenylisten (f.eks. vann, ADR 0139) – bevisst utelatt, ingen nettverkskall. */
+  | "denied"
   /** Et nettverks-/API-kall feilet – best-effort hopp (skadefritt). */
   | "error";
 
@@ -147,6 +150,15 @@ function toRow(
  */
 export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceAcquireResult> {
   const { ingredientId } = opts;
+  // Prisdenyliste (ADR 0139): vann o.l. prises aldri – bevisst utelatt FØR token/nettverk, så ingen
+  // kaller (heller ikke auto-innhentingens navne-søk) får en feilaktig flaskevannspris.
+  if (KASSALAPP_PRICE_DENYLIST.has(ingredientId)) {
+    return {
+      status: "denied",
+      ingredientId,
+      message: `${ingredientId} prises ikke fra Kassalapp (springvann er gratis; flaskevann er ikke en representativ råvarepris).`,
+    };
+  }
   const token = opts.apiToken ?? readApiToken(opts.env);
   if (token === undefined) {
     return {

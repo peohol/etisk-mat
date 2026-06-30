@@ -21,6 +21,7 @@ import {
 } from "../api";
 import { productToPricePerKg, resolveProductWeight, type PricePerKgContext } from "../price";
 import { buildKassalappPriceEvidence } from "../evidence";
+import { KASSALAPP_PRICE_DENYLIST } from "../priceDenylist";
 
 const SELECTION_PATH = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -68,6 +69,15 @@ async function main(): Promise<number> {
       'Bruk: acquire-kassalapp-price --ingredient-id <id> --name "<søk>" [--ean <ean>] [--density <g/ml>] [--gram-per-piece <g>] [--dry-run]',
     );
     return 1;
+  }
+  // Prisdenyliste (ADR 0139): vann o.l. prises aldri – avvis FØR nettverk, slik at dette
+  // beredskapsskriptet ikke kan gjenskape den feilaktige flaskevannsraden (Codex P2).
+  if (KASSALAPP_PRICE_DENYLIST.has(ingredientId)) {
+    console.log(
+      `${ingredientId} står på prisdenylisten (ADR 0139) – prises ikke fra Kassalapp ` +
+        "(springvann er gratis; flaskevann er ikke en representativ råvarepris). Ingenting hentet.",
+    );
+    return 0;
   }
 
   const products: KassalappProduct[] =

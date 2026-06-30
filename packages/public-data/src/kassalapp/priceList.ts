@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { EvidenceItem } from "@etisk-mat/domain";
 import { buildKassalappPriceEvidenceCore } from "./evidence";
+import { KASSALAPP_PRICE_DENYLIST } from "./priceDenylist";
 import selectionJson from "./fixtures/kassalapp-price-selection.json";
 
 /**
@@ -49,9 +50,15 @@ export type KassalappPriceSelectionRow = z.infer<typeof KassalappPriceSelectionR
 
 export const KassalappPriceSelection = z.array(KassalappPriceSelectionRow);
 
-/** Det validerte prisliste-snapshotet (faktatall fra Kassalapp). */
-export const kassalappPriceSelection: KassalappPriceSelectionRow[] =
-  KassalappPriceSelection.parse(selectionJson);
+/**
+ * Det validerte prisliste-snapshotet (faktatall fra Kassalapp), MINUS denylistede ingredienser
+ * (vann o.l., ADR 0139). Denylisten håndheves her – ved kilden – så ALLE konsumenter (prisbevis,
+ * oppskriftsskåring og ingrediens-/handleliste-prisvisninger som leser denne lista direkte) er dekket
+ * av én vakt, og en eventuell stray-rad i snapshot-fila aldri kan bli til en feilaktig pris.
+ */
+export const kassalappPriceSelection: KassalappPriceSelectionRow[] = KassalappPriceSelection.parse(
+  selectionJson,
+).filter((row) => !KASSALAPP_PRICE_DENYLIST.has(row.ingredientId));
 
 /** Bygger ett `price`-`EvidenceItem` (NOK/kg) fra én snapshot-rad. */
 export function buildKassalappPriceEvidenceFromSelection(
@@ -76,10 +83,18 @@ export function buildKassalappPriceEvidenceFromSelection(
  * Alt kildebelagt PRISbevis (Kassalapp) per ingrediens-id, fra det committede snapshotet. Mates inn i
  * `estimateRecipePricePerServing` (sammen med øvrige bevis) for å vise «≈ X kr per porsjon».
  */
-export const kassalappPriceEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = (() => {
+export function buildKassalappPriceEvidenceMap(
+  rows: readonly KassalappPriceSelectionRow[],
+): Map<string, EvidenceItem[]> {
   const map = new Map<string, EvidenceItem[]>();
-  for (const row of kassalappPriceSelection) {
+  for (const row of rows) {
+    // Denylistede ingredienser (vann o.l., ADR 0139) blir aldri prisbevis – defensiv vakt mot en
+    // eventuell stray-rad i snapshotet (selve hentingen er allerede denylistet i `runPriceAcquire`).
+    if (KASSALAPP_PRICE_DENYLIST.has(row.ingredientId)) continue;
     map.set(row.ingredientId, [buildKassalappPriceEvidenceFromSelection(row)]);
   }
   return map;
-})();
+}
+
+export const kassalappPriceEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> =
+  buildKassalappPriceEvidenceMap(kassalappPriceSelection);

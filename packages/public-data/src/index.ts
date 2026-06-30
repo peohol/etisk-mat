@@ -53,6 +53,7 @@ export {
   type PriceAcquireResult,
   type PriceAcquireStatus,
 } from "./kassalapp/acquireRunner";
+export { KASSALAPP_PRICE_DENYLIST } from "./kassalapp/priceDenylist";
 export {
   KASSALAPP_INGREDIENT_MAP,
   type KassalappIngredientMapping,

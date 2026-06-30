@@ -5,6 +5,8 @@ import {
   KassalappPriceSelection,
   kassalappPriceSelection,
   kassalappPriceEvidenceByIngredientId,
+  buildKassalappPriceEvidenceMap,
+  type KassalappPriceSelectionRow,
 } from "./priceList";
 import { KASSALAPP_SOURCE_RECORD_ID } from "./evidence";
 
@@ -21,6 +23,39 @@ describe("kassalapp prisliste-snapshot", () => {
       expect(row.nokPerKg).toBeGreaterThan(0);
       expect(row.currency).toBe("NOK");
     }
+  });
+
+  it("inneholder ingen denylistede ingredienser (vann o.l., ADR 0139)", () => {
+    expect(kassalappPriceEvidenceByIngredientId.has("ing-mvt-vann")).toBe(false);
+    expect(kassalappPriceSelection.some((row) => row.ingredientId === "ing-mvt-vann")).toBe(false);
+  });
+
+  it("filtrerer bort en stray denylistet rad fra prisbeviset (defensiv vakt, ADR 0139)", () => {
+    const strayWater: KassalappPriceSelectionRow = {
+      ingredientId: "ing-mvt-vann",
+      productName: "Vann u/Kullsyre 1,5l",
+      nokPerKg: 7.93,
+      currency: "NOK",
+      packageWeight: 1500,
+      packageUnit: "ml",
+      weightSource: "field",
+      basis: "volume",
+      retrievedAt: "2026-06-30T00:00:00.000Z",
+    };
+    const flour: KassalappPriceSelectionRow = {
+      ingredientId: "ing-mvt-hvetemel",
+      productName: "Hvetemel 1kg",
+      nokPerKg: 25,
+      currency: "NOK",
+      packageWeight: 1000,
+      packageUnit: "g",
+      weightSource: "field",
+      basis: "weight",
+      retrievedAt: "2026-06-30T00:00:00.000Z",
+    };
+    const map = buildKassalappPriceEvidenceMap([strayWater, flour]);
+    expect(map.has("ing-mvt-vann")).toBe(false);
+    expect(map.has("ing-mvt-hvetemel")).toBe(true);
   });
 
   it("bygger gyldige price-EvidenceItems (nok, per_kg, Kassalapp-kilde)", () => {

@@ -318,6 +318,22 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
     expect(fetchImpl as unknown as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
   });
 
+  it("vann står på prisdenylisten → denied, INGEN nettverkskall, ingenting skrevet (ADR 0139)", async () => {
+    // Selv MED nøkkel og et navne-søk (slik auto-innhentingen kaller for u-mappede ingredienser) skal
+    // vann avvises FØR nettverk – ingen feilaktig flaskevannspris.
+    const fetchImpl = vi.fn() as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-vann",
+      name: "vann",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+    });
+    expect(result.status).toBe("denied");
+    expect(fetchImpl as unknown as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
+    expect(readRows()).toHaveLength(0);
+  });
+
   it("ukjent ingrediens uten mapping og uten navn → no_match (forsøker ikke å gjette)", async () => {
     const fetchImpl = vi.fn() as unknown as typeof fetch;
     const result = await runPriceAcquire({
