@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
@@ -282,7 +283,9 @@ export async function handleWelfareSourceSubmit(
   const client = echoClient(responseText, modelNameOf(io));
   const result = await suggestWelfareSource(context, client, {
     now: io.now,
-    createId: io.createId,
+    // UUID-id på kjøringen så provenanceRunId tilfredsstiller lagringspolicyen (UUID) når den
+    // persisteres (substitusjoner i Supabase; speiles for velferd). Tester injiserer egen id.
+    createId: io.createId ?? randomUUID,
   });
   await writeJson(workPath(baseDir, WELFARE_WORKFLOW, ingredientId, "run.json"), result.run);
   if (result.run.status !== "succeeded" || !result.data) {
@@ -556,7 +559,9 @@ export async function handleSubstitutionsSubmit(
   const client = echoClient(responseText, modelNameOf(io));
   const result = await suggestSubstitutions(context, client, {
     now: io.now,
-    createId: io.createId,
+    // UUID-id på kjøringen så provenanceRunId tilfredsstiller substitusjons-repoets UUID-policy når
+    // et godkjent forslag persisteres (Codex P1). Tester injiserer egen deterministisk id.
+    createId: io.createId ?? randomUUID,
   });
   await writeJson(workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "run.json"), result.run);
   if (result.run.status !== "succeeded" || !result.data) {

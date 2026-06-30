@@ -68,7 +68,7 @@ export function AgentSuggestionsReview({
               </div>
               {s.rationale ? <div className="mt-1 text-sm opacity-70">{s.rationale}</div> : null}
               <div className="mt-3">
-                {done ? (
+                {done || s.alreadyApplied ? (
                   <span className="text-sm text-green-700">✓ Godkjent</span>
                 ) : s.valid ? (
                   <button

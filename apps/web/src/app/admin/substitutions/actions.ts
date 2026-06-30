@@ -10,7 +10,10 @@ import {
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
-import { getIngredientSubstitutionRepository } from "@/lib/supabase/ingredient-substitution";
+import {
+  getIngredientSubstitutionRepository,
+  loadSubstitutionsForRecipe,
+} from "@/lib/supabase/ingredient-substitution";
 import { loadStaticPipelineData } from "@/data/published-recipes";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 
@@ -151,6 +154,18 @@ export async function approveSuggestion(input: {
   if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
 
   const storageId = mapRecipeId(recipeId);
+  // Idempotent (Codex P2): et bundlet forslag er statisk og kan godkjennes på nytt etter en
+  // reload/i en annen økt. Er det samme kjøring + linje allerede lagret, er det et no-op (ellers
+  // ville duplikate alternativer hopet seg opp og blitt vist for brukerne).
+  const existing = await loadSubstitutionsForRecipe(storageId);
+  if (
+    existing.some(
+      (sub) =>
+        sub.provenanceRunId === provenanceRunId && sub.recipeIngredientPosition === position,
+    )
+  ) {
+    return { ok: true };
+  }
   try {
     const substitution = buildSubstitutionFromSuggestion(input.suggestion, {
       id: randomUUID(),

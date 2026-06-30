@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  appliedSuggestionKey,
   resolveAgentSuggestions,
   type AgentSuggestionEntry,
   type DisplayRecipeLines,
@@ -66,5 +67,15 @@ describe("resolveAgentSuggestions", () => {
     // Oppskrift som ikke vises → ugyldig.
     const unknownRecipe = resolved.find((s) => s.recipeId === "recipe-ukjent")!;
     expect(unknownRecipe.valid).toBe(false);
+
+    // Uten appliedKeys er ingenting markert som allerede lagt til.
+    expect(valid.alreadyApplied).toBe(false);
+  });
+
+  it("markerer allerede lagrede forslag (samme kjøring + linje) som alreadyApplied", () => {
+    const applied = new Set([appliedSuggestionKey("recipe-eggerore", 0, "run-1")]);
+    const resolved = resolveAgentSuggestions(ENTRIES, RECIPES, NAMES, applied);
+    const target = resolved.find((s) => s.recipeId === "recipe-eggerore" && s.position === 0)!;
+    expect(target.alreadyApplied).toBe(true);
   });
 });

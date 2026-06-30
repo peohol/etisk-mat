@@ -6,6 +6,7 @@ import { publishedRecipeViews } from "@/lib/recipe-data";
 import { loadSubstitutionsForRecipe } from "@/lib/supabase/ingredient-substitution";
 import { loadStaticPipelineData } from "@/data/published-recipes";
 import {
+  appliedSuggestionKey,
   loadAgentSubstitutionEntries,
   resolveAgentSuggestions,
   type DisplayRecipeLines,
@@ -54,9 +55,18 @@ export default async function AdminSubstitutionsPage() {
   // De FAKTISK viste oppskriftene (samme kilde som oppskriftssiden), så admin ser alle ingrediensene
   // med vanlige navn og riktige linjeposisjoner.
   const views = await publishedRecipeViews();
+  // Forslag som ALLEREDE er lagret (samme kjøring + linje) – idempotent på tvers av reloads/økter (Codex P2).
+  const appliedKeys = new Set<string>();
   const recipes: AdminRecipe[] = await Promise.all(
     views.map(async (view) => {
       const subs = await loadSubstitutionsForRecipe(mapRecipeId(view.id));
+      for (const sub of subs) {
+        if (sub.provenanceRunId !== undefined) {
+          appliedKeys.add(
+            appliedSuggestionKey(view.id, sub.recipeIngredientPosition, sub.provenanceRunId),
+          );
+        }
+      }
       return {
         id: view.id,
         title: view.title,
@@ -83,6 +93,7 @@ export default async function AdminSubstitutionsPage() {
     loadAgentSubstitutionEntries(),
     displayRecipesById,
     ingredientNameById,
+    appliedKeys,
   );
 
   return (

@@ -48,7 +48,18 @@ export interface ResolvedAgentSuggestion {
   confidence: number;
   /** Forslaget kan godkjennes: oppskriften vises og posisjonen finnes i den. */
   valid: boolean;
+  /** Forslaget er ALLEREDE godkjent/lagret (samme kjøring + linje finnes i DB) – ikke godkjennbart igjen. */
+  alreadyApplied: boolean;
   suggestion: AgentSuggestion;
+}
+
+/** Nøkkel for et allerede lagret forslag: oppskrift + linje + kjøring (idempotens på tvers av økter). */
+export function appliedSuggestionKey(
+  recipeId: string,
+  position: number,
+  provenanceRunId: string,
+): string {
+  return `${recipeId}:${position}:${provenanceRunId}`;
 }
 
 /** Den viste oppskriften forslag knyttes mot (id + antall linjer + linjenavn). */
@@ -70,6 +81,7 @@ export function resolveAgentSuggestions(
   entries: AgentSuggestionEntry[],
   recipesById: ReadonlyMap<string, DisplayRecipeLines>,
   ingredientNameById: ReadonlyMap<string, string>,
+  appliedKeys: ReadonlySet<string> = new Set(),
 ): ResolvedAgentSuggestion[] {
   const resolved: ResolvedAgentSuggestion[] = [];
   for (const entry of entries) {
@@ -79,6 +91,13 @@ export function resolveAgentSuggestions(
         recipe && suggestion.recipeIngredientPosition < recipe.lineNames.length
           ? (recipe.lineNames[suggestion.recipeIngredientPosition] ?? null)
           : null;
+      const alreadyApplied = appliedKeys.has(
+        appliedSuggestionKey(
+          entry.recipeId,
+          suggestion.recipeIngredientPosition,
+          entry.provenanceRunId,
+        ),
+      );
       resolved.push({
         recipeId: entry.recipeId,
         recipeTitle: entry.recipeTitle,
@@ -94,6 +113,7 @@ export function resolveAgentSuggestions(
         ...(suggestion.rationale !== undefined ? { rationale: suggestion.rationale } : {}),
         confidence: suggestion.confidence,
         valid: recipe !== undefined && lineName !== null,
+        alreadyApplied,
         suggestion,
       });
     }
