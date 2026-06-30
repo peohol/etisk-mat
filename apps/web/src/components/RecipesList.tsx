@@ -245,6 +245,7 @@ function FilterRail({
   setSortDir,
   targetKcal,
   setTargetKcal,
+  flushKcal,
   applyKcalAsDefault,
   setApplyKcalAsDefault,
   allergenControl,
@@ -259,6 +260,8 @@ function FilterRail({
   setSortDir: (dir: SortDir) => void;
   targetKcal: number | null;
   setTargetKcal: (value: number | null) => void;
+  /** Lagre kcal-målet umiddelbart (kalles på blur), så det er på plass før ev. navigering. */
+  flushKcal: () => void;
   applyKcalAsDefault: boolean;
   setApplyKcalAsDefault: (value: boolean) => void;
   /** Gjenbrukbar allergen-kontroll (delt med «Hva kan jeg lage?»). */
@@ -316,6 +319,7 @@ function FilterRail({
                     event.target.value === "" || !Number.isFinite(n) || n <= 0 ? null : n,
                   );
                 }}
+                onBlur={flushKcal}
                 placeholder="naturlig"
                 aria-label="Mål-kalorier per porsjon (skalerer prisen)"
                 style={{
@@ -443,6 +447,7 @@ export function RecipesList({
   const {
     prefs,
     update: updatePrefs,
+    flush: flushPrefs,
     remember,
     setRemember,
   } = usePreferences({ isLoggedIn, serverInitial });
@@ -474,10 +479,12 @@ export function RecipesList({
   const targetKcal = prefs.recipeFilters.targetKcal;
   const setTargetKcal = (value: number | null) =>
     updatePrefs({ recipeFilters: { ...prefs.recipeFilters, targetKcal: value } });
-  // «Bruk som standard»: huk av for at kcal-målet skal anvendes automatisk i oppskriftene.
+  // «Bruk som standard»: huk av for at kcal-målet skal anvendes automatisk i oppskriftene. Lagres
+  // umiddelbart (uten debounce), siden RecipeDetail leser valget når en oppskrift åpnes – ellers ville
+  // et raskt klikk på et oppskriftskort rekke å lande før debounce-lagringen, og standarden ignoreres.
   const applyKcalAsDefault = prefs.recipeFilters.applyTargetKcalAsDefault;
   const setApplyKcalAsDefault = (value: boolean) =>
-    updatePrefs({ recipeFilters: { ...prefs.recipeFilters, applyTargetKcalAsDefault: value } });
+    updatePrefs({ recipeFilters: { ...prefs.recipeFilters, applyTargetKcalAsDefault: value } }, true);
   const allResults = useMemo(
     () => applySort(applyFilters(items, q, filters), sortKey, sortDir, targetKcal),
     [items, q, filters, sortKey, sortDir, targetKcal],
@@ -570,6 +577,7 @@ export function RecipesList({
           setSortDir={setSortDir}
           targetKcal={targetKcal}
           setTargetKcal={setTargetKcal}
+          flushKcal={flushPrefs}
           applyKcalAsDefault={applyKcalAsDefault}
           setApplyKcalAsDefault={setApplyKcalAsDefault}
           allergenControl={
