@@ -1,4 +1,4 @@
-# ADR 0140: Web leser publiserte oppskrifter live fra databasen (steg 2 – del B)
+# ADR 0141: Web leser publiserte oppskrifter live fra databasen (steg 2 – del B)
 
 - Status: Akseptert
 - Dato: 2026-06-30

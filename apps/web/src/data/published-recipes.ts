@@ -6,7 +6,7 @@ import { loadLivePublishedRecipes } from "@/lib/supabase/published-recipes-live"
 /**
  * Publiserte oppskrifter for web-visningen (ADR 0070/0071/0140).
  *
- * Steg 2 – del B (ADR 0140): de PUBLISERTE oppskriftene leses nå LIVE fra Supabase per forespørsel
+ * Steg 2 – del B (ADR 0141): de PUBLISERTE oppskriftene leses nå LIVE fra Supabase per forespørsel
  * (`loadPublishedPipelineData`, async). Det innebakte bundlet (`published-recipes.generated.json`,
  * generert av `scripts/sync-published-recipes.mjs`) beholdes som FALLBACK når Supabase ikke er
  * konfigurert (lokal dev/CI/tester), og som kilde for ingrediens-utkast / reviewable / admin-bevis
@@ -36,7 +36,7 @@ let cached: PublishedPipelineData | undefined;
 
 /**
  * Synkron lesing av det innebakte bundlet (`published-recipes.generated.json`). Dette var tidligere
- * `loadPublishedPipelineData()`; etter ADR 0140 er det fallback-/sekundærkilden. Brukes av admin-/
+ * `loadPublishedPipelineData()`; etter ADR 0141 er det fallback-/sekundærkilden. Brukes av admin-/
  * ingrediensflatene + testene, og som fallback når Supabase ikke er konfigurert.
  */
 export function loadStaticPipelineData(): PublishedPipelineData {
@@ -71,7 +71,7 @@ export function loadStaticPipelineData(): PublishedPipelineData {
 }
 
 /**
- * Publiserte oppskrifter for de brukerrettede lese-stiene (ADR 0140). Leser oppskriftene LIVE fra
+ * Publiserte oppskrifter for de brukerrettede lese-stiene (ADR 0141). Leser oppskriftene LIVE fra
  * Supabase per forespørsel og brokeret tilbake til fixture-id (id-broen i `recipe-id-bridge.ts`), så
  * overlegg/substitusjoner/vurderinger fortsatt matcher. `ingredientDrafts`/`reviewable`/`adminEvidence`
  * beholdes fra det innebakte bundlet (v1). Degraderer til hele det statiske bundlet når Supabase

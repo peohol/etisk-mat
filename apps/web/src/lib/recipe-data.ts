@@ -577,7 +577,7 @@ for (const draft of loadStaticPipelineData().ingredientDrafts) {
  * uten underoppskrift-linjer er upåvirket (utflatingen er en no-op).
  *
  * Bygges fra det statiske korpuset (`loadStaticPipelineData`) som default for `pipelineRecipeView`. De
- * live lese-stiene (ADR 0140) sender inn request-settet eksplisitt; siden ingen publisert oppskrift
+ * live lese-stiene (ADR 0141) sender inn request-settet eksplisitt; siden ingen publisert oppskrift
  * bruker `subRecipeId` i dag, og det statiske bundlet speiler DB-korpuset, er defaulten trygg.
  */
 const pipelineRecipesById = new Map<string, Recipe>(
@@ -704,7 +704,7 @@ export function pipelineRecipeView(
   // `publishedRecipeViews()` sender inn DB∪seed per forespørsel så admin-lån slår ut i skåringen.
   borrowExpansion: BorrowExpansion = SEED_BORROW_EXPANSION,
   // Oppskrift-oppslag for underoppskrift-utflating (ADR 0120). Default = det statiske korpuset; de live
-  // lese-stiene (ADR 0140) sender inn request-settet. Bakoverkompatibelt – eksisterende kallere uendret.
+  // lese-stiene (ADR 0141) sender inn request-settet. Bakoverkompatibelt – eksisterende kallere uendret.
   recipesById: ReadonlyMap<string, Recipe> = pipelineRecipesById,
 ): RecipeView {
   const ingredientById = ingredientByIdFor(borrowExpansion);
@@ -972,7 +972,7 @@ export function pipelineRecipeView(
 }
 
 /**
- * STATISKE visningsmodeller fra det innebakte bundlet (ADR 0070). Etter ADR 0140 leser de
+ * STATISKE visningsmodeller fra det innebakte bundlet (ADR 0070). Etter ADR 0141 leser de
  * brukerrettede stiene live fra DB (`publishedRecipeViews`); disse modulnivå-konstantene beholdes for
  * testene (`recipeViewBySlug`) og som synkron referanse.
  */
@@ -1076,7 +1076,7 @@ async function approvedCandidateIds(): Promise<Set<string>> {
 }
 
 // Visningsmodeller (innbakte + reviewable) bygd fra request-dataen med en gitt datalån-utvidelse. Etter
-// ADR 0140 kommer `data.recipes` LIVE fra DB, så cache-nøkkelen må også fange oppskrifts-INNHOLDET (ikke
+// ADR 0141 kommer `data.recipes` LIVE fra DB, så cache-nøkkelen må også fange oppskrifts-INNHOLDET (ikke
 // bare lån-signaturen): vi nøkler på `expansion.signature` + en billig innholds-signatur av oppskrifts-
 // settet (`id:updatedAt`). Da gjenbrukes byggede visninger på tvers av requests så lenge både lånet og
 // DB-korpuset er uendret, men en admin-endring i DB (ny `updatedAt`) gir ny nøkkel og rebygging. En
@@ -1139,7 +1139,7 @@ export async function publishedRecipeViews(): Promise<RecipeView[]> {
     approvedCandidateIds(),
     loadActiveRecipeOverrides(),
   ]);
-  // Oppskrift-oppslag for underoppskrift-utflating: request-settet (live fra DB, ADR 0140).
+  // Oppskrift-oppslag for underoppskrift-utflating: request-settet (live fra DB, ADR 0141).
   const recipesById = new Map(data.recipes.map((recipe) => [recipe.id, recipe] as const));
   // Admin-overlegg (ADR 0132) endrer ingredienslista per oppskrift → rebygg de berørte visningene med
   // overleggene anvendt FØR `pipelineRecipeView` (som regner skår på nytt fra lista – admin overstyrer

@@ -1,4 +1,4 @@
-// Server-only live-lesing av de PUBLISERTE oppskriftene fra Supabase (ADR 0140, steg 2 – del B).
+// Server-only live-lesing av de PUBLISERTE oppskriftene fra Supabase (ADR 0141, steg 2 – del B).
 //
 // Oppskriftene leses via `SupabaseRecipeRepository` (service-role, omgår RLS) og id-ene brokeres
 // tilbake til fixture-id-er (`recipe-id-bridge.ts`) så overlegg/substitusjoner/vurderinger fortsatt

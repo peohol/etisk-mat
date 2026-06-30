@@ -1,4 +1,4 @@
-// Id-bro for live DB-lesing av publiserte oppskrifter (ADR 0140).
+// Id-bro for live DB-lesing av publiserte oppskrifter (ADR 0141).
 //
 // Dev-seeden (ADR 0133) remapper hver fixture-id («recipe-eggerore», «ing-mvt-hvetemel») til en
 // deterministisk UUIDv5 (ADR 0025/0049) før skriving, og databasen lagrer KUN UUID-en (+ `slug`).
