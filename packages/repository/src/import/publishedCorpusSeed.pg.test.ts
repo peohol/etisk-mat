@@ -94,7 +94,7 @@ describe.skipIf(!DATABASE_URL)(
           }
         }
 
-        // Visningsfelter (ADR 0136) round-tripper gjennom RPC + kolonner: minst én oppskrift i
+        // Visningsfelter (ADR 0137) round-tripper gjennom RPC + kolonner: minst én oppskrift i
         // korpuset har tilberedningstid + utstyr, og disse må overleve DB-tegningen (ikke droppes).
         const intended = preparePublishedCorpusSeed(raw, { mapId }).recipes;
         const withTime = intended.filter((r) => r.totalTimeMinutes !== undefined);
