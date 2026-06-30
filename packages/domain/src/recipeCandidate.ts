@@ -34,7 +34,8 @@ export type RecipeCandidateStatus = z.infer<typeof RecipeCandidateStatus>;
 
 /**
  * Tillatte statusoverganger (ADR 0052):
- * den lineære løypa + forkastningsgrenene (forfilter, semantisk dedup, etikk-gate, review),
+ * den lineære løypa + forkastningsgrenene (forfilter, ekstraksjon «ikke en oppskrift» (ADR 0134),
+ * semantisk dedup, etikk-gate, review),
  * needs_review-utfallet fra review, manuell retur needs_review → reviewed, requeue-re-inntak
  * needs_review → evidence_gathered (admin korrigerte issuene og ba om ny kjøring, ADR 0102/0103 –
  * speiler oppdateringsagenten), og oppdateringsagentens re-inntak published → evidence_gathered
@@ -50,7 +51,10 @@ export const RECIPE_CANDIDATE_TRANSITIONS: Readonly<
 > = {
   discovered: ["fetched"],
   fetched: ["prefiltered", "rejected"],
-  prefiltered: ["extracted"],
+  // Ekstraksjonssteget kan forkaste når råkilden ikke er en oppskrift (ADR 0134): da svarer agenten
+  // med nødutgangen «ingen komplett oppskrift funnet», og kandidaten arkiveres rent (reason
+  // `not_a_recipe`) i stedet for å stå fast på en valideringsfeil.
+  prefiltered: ["extracted", "rejected"],
   extracted: ["standardized"],
   standardized: ["parsed"],
   parsed: ["deduped", "rejected"],
@@ -128,6 +132,7 @@ export function shouldRejectForEthics(ethicsScore: number, minScore = MIN_ETHICS
 export const RejectedCandidateReason = z.enum([
   "duplicate_prefilter", // deterministisk forfilter: samme URL/tittel-fingeravtrykk
   "duplicate_semantic", // semantisk dedup: samme rett som eksisterende oppskrift
+  "not_a_recipe", // ekstraksjon: råkilden er ikke en komplett oppskrift (ADR 0134)
   "ethics_below_threshold", // etikk-skår under MIN_ETHICS_SCORE
   "review_failed", // skeptiker/publiserings-gate avviste
   "manual", // manuell beslutning

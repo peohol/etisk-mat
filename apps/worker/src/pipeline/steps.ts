@@ -460,6 +460,33 @@ export async function runExtractStep(
     { rawSourceContent, sourceUrl: candidate.sourceUrl },
     client,
   );
+  // Nødutgang (ADR 0134): råkilden er ikke en komplett oppskrift. Forkast kandidaten rent og arkivér
+  // den (samme mønster som dedup-forkastning) – ikke stå fast på en valideringsfeil og 3 nytteløse
+  // forsøk. Fingeravtrykket i arkivet hindrer at samme side tas inn igjen senere.
+  if (extraction.noRecipe) {
+    await stores.rejected.save(
+      validateOrThrow(
+        RejectedCandidate,
+        {
+          id: createIdOf(stores)(),
+          candidateId: candidate.id,
+          fingerprint: candidate.fingerprint,
+          sourceUrl: candidate.sourceUrl,
+          reason: "not_a_recipe",
+          notes: extraction.noRecipe.message,
+          rejectedAt: nowOf(stores)().toISOString(),
+        },
+        "RejectedCandidate",
+      ),
+    );
+    const rejected = await advanceCandidate(
+      candidate,
+      "rejected",
+      { provenanceRunIds: [...candidate.provenanceRunIds, extraction.run.id] },
+      stores,
+    );
+    return { candidate: rejected, run: extraction.run, outcome: "rejected" };
+  }
   if (!extraction.data) {
     const halted = await haltCandidate(
       candidate,

@@ -59,3 +59,53 @@ export const ExtractedRecipe = z
     }
   });
 export type ExtractedRecipe = z.infer<typeof ExtractedRecipe>;
+
+/**
+ * Den dokumenterte nødutgang-meldingen ekstraksjons-prompten (`recipe-extraction`, packages/prompts)
+ * ber agenten svare med når innholdet ikke er en komplett oppskrift (ADR 0134). Holdes i synk med
+ * prompten; endres ordlyden der, returnerer agenten en annen streng og detektoren under matcher ikke –
+ * trygt, fordi kandidaten da bare STOPPER for nytt forsøk i stedet for å forkastes uberettiget.
+ */
+export const NO_RECIPE_FOUND_MESSAGE = "ingen komplett oppskrift funnet";
+
+/** Tolerant, men presis sammenligning mot nødutgang-meldingen (trimmer whitespace, ignorerer store/små). */
+function isNoRecipeSentinel(error: string): boolean {
+  return error.trim().replace(/\s+/g, " ").toLowerCase() === NO_RECIPE_FOUND_MESSAGE;
+}
+
+/**
+ * Nødutgang-svaret ekstraksjonsagenten gir når råinnholdet IKKE er en komplett oppskrift (ADR 0052
+ * steg 4 / ADR 0134). Prompten (`recipe-extraction`) ber agenten svare med nøyaktig
+ * `{"error": "ingen komplett oppskrift funnet"}` i slike tilfeller.
+ *
+ * To vakter, begge i «trygg retning» (et tvilstilfelle stopper for nytt forsøk, det forkastes ikke):
+ *  - `strict`: ingen oppskriftsfelt tillatt, så et DELVIS oppskrifts-svar (f.eks. `{error, title}`)
+ *    ikke feiltolkes som nødutgang.
+ *  - meldingen MÅ være den dokumenterte nødutgangen. Et urelatert modell-/verktøyfeil-svar (f.eks.
+ *    `{"error": "kunne ikke lese siden"}`) er IKKE en nødutgang og blir derfor ikke en terminal
+ *    `not_a_recipe`-forkastning, men en ordinær valideringsfeil (Codex P2).
+ */
+export const ExtractionNoRecipeResponse = z
+  .object({ error: z.string().min(1) })
+  .strict()
+  .refine((value) => isNoRecipeSentinel(value.error), {
+    path: ["error"],
+    message: `error må være den dokumenterte nødutgangen «${NO_RECIPE_FOUND_MESSAGE}» (ADR 0134).`,
+  });
+export type ExtractionNoRecipeResponse = z.infer<typeof ExtractionNoRecipeResponse>;
+
+/**
+ * Tolker rå modell-tekst som nødutgang-svaret over. Returnerer agentens begrunnelse (for forkastnings-
+ * notatet) hvis teksten er et gyldig nødutgangssvar, ellers `undefined`. Ren og ikke-kastende: ugyldig
+ * JSON eller et oppskriftssvar gir `undefined`.
+ */
+export function noRecipeFoundReason(rawText: string): string | undefined {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText) as unknown;
+  } catch {
+    return undefined;
+  }
+  const result = ExtractionNoRecipeResponse.safeParse(parsed);
+  return result.success ? result.data.error : undefined;
+}

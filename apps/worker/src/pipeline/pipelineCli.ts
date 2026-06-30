@@ -588,6 +588,17 @@ export async function handleSubmit(
     const rawSourceContent = await readFile(workPath(baseDir, candidateId, "source.txt"), "utf8");
     const result = await runExtractStep(candidate, rawSourceContent, client, stores);
     if (result.run) await saveRun(baseDir, result.run);
+    // Nødutgang (ADR 0134): råkilden er ikke en oppskrift → kandidaten er forkastet og arkivert.
+    // Det er et FORVENTET utfall (ikke en feil å rette/forsøke på nytt), så meld det som ok.
+    if (result.outcome === "rejected") {
+      return {
+        ok: true,
+        message:
+          `FORKASTET: råkilden er ikke en komplett oppskrift (ingen ingrediensliste + fremgangsmåte).\n` +
+          `  Kandidat ${candidateId} er arkivert (reason: not_a_recipe). Ingen videre handling – ` +
+          `pek ev. innboksfila til en faktisk oppskriftsside.`,
+      };
+    }
     if (result.outcome !== "advanced" || !result.data) {
       return { ok: false, message: describeHalt(result) };
     }

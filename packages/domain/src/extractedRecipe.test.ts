@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ExtractedRecipe } from "./extractedRecipe";
+import { ExtractedRecipe, noRecipeFoundReason } from "./extractedRecipe";
 
 const valid = {
   title: "Red Lentil Stew",
@@ -67,5 +67,40 @@ describe("ExtractedRecipe", () => {
         ingredientSections: [{ name: "Stew", lines: ["2 carrots, diced", "1 cup red lentils"] }],
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("noRecipeFoundReason (nødutgang, ADR 0134)", () => {
+  it("gjenkjenner det dokumenterte nødutgangssvaret og returnerer begrunnelsen", () => {
+    expect(noRecipeFoundReason(JSON.stringify({ error: "ingen komplett oppskrift funnet" }))).toBe(
+      "ingen komplett oppskrift funnet",
+    );
+  });
+
+  it("returnerer undefined for et gyldig ekstrakt (ikke en nødutgang)", () => {
+    expect(noRecipeFoundReason(JSON.stringify(valid))).toBeUndefined();
+  });
+
+  it("returnerer undefined for et delvis svar med error + oppskriftsfelt (strict)", () => {
+    expect(
+      noRecipeFoundReason(JSON.stringify({ error: "noe gikk galt", title: "Halv" })),
+    ).toBeUndefined();
+  });
+
+  it("returnerer undefined for et URELATERT modell-/verktøyfeil-svar (Codex P2)", () => {
+    // Et JSON-feilsvar av en ANNEN grunn skal IKKE bli en terminal not_a_recipe-forkastning.
+    expect(noRecipeFoundReason(JSON.stringify({ error: "kunne ikke lese siden" }))).toBeUndefined();
+    expect(noRecipeFoundReason(JSON.stringify({ error: "rate limited" }))).toBeUndefined();
+  });
+
+  it("tolererer trivielle varianter av den dokumenterte meldingen (whitespace/store bokstaver)", () => {
+    expect(noRecipeFoundReason(JSON.stringify({ error: "  Ingen komplett oppskrift funnet " }))).toBe(
+      "  Ingen komplett oppskrift funnet ",
+    );
+  });
+
+  it("returnerer undefined for ugyldig JSON eller tomt error-felt", () => {
+    expect(noRecipeFoundReason("{ikke gyldig json")).toBeUndefined();
+    expect(noRecipeFoundReason(JSON.stringify({ error: "" }))).toBeUndefined();
   });
 });
