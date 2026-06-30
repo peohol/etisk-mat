@@ -305,8 +305,8 @@ export async function handleApplyReviewIssues(
   if (!dryRun && appliedCount > 0) {
     lines.push(
       "  Merk: godkjenn den korrigerte retten med «apply-recipe-reviews». Web leser oppskrifter live " +
-        "fra DB (ADR 0141–0143); kjør «pnpm --filter @etisk-mat/web sync:reference» kun hvis et nytt " +
-        "ingrediens-utkast ble opprettet.",
+        "fra DB (ADR 0141–0143); kjør «pnpm --filter @etisk-mat/web sync:reference» etter publisering og " +
+        "commit hvis fila endret seg (regenererer ingrediens-katalogens id-indeks + referansedata).",
     );
   }
   return { ok: true, message: lines.join("\n") };
