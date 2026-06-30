@@ -23,6 +23,8 @@ function toLine(row: RecipeIngredientDbRow): RecipeIngredientRow {
     section: row.section,
     optional: row.optional,
     sub_recipe_id: row.sub_recipe_id,
+    counted_unit: row.counted_unit,
+    form: row.form,
   };
 }
 

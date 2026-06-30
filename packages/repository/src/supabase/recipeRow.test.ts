@@ -1,0 +1,108 @@
+import { describe, expect, it } from "vitest";
+import { Recipe, SourceMetadata } from "@etisk-mat/domain";
+import { fromRecipeRow, toRecipeIngredientRow, toRecipeRow } from "./recipeRow";
+
+const SOURCE = SourceMetadata.parse({
+  id: "22222222-2222-4222-8222-222222222222",
+  sourceType: "other",
+  title: "Demo-kilde",
+  url: "https://www.etiskmat.no/egne-oppskrifter/demo",
+  publisher: "Etisk Mat",
+  retrievedAt: "2026-06-20T00:00:00.000Z",
+  retrievalMethod: "manual",
+  reliabilityTier: "high",
+  license: "Eget originalinnhold.",
+});
+
+function buildRecipe(): Recipe {
+  return Recipe.parse({
+    id: "11111111-1111-4111-8111-111111111111",
+    title: "Demo-rett",
+    slug: "demo-rett",
+    description: "En demo-rett.",
+    servings: 2,
+    totalTimeMinutes: 25,
+    equipment: ["Stekepanne", "Visp"],
+    preparationSteps: ["Hakk hvitløken"],
+    cookingSteps: ["Stek alt sammen"],
+    steps: ["Hakk hvitløk", "Stek alt sammen"],
+    structuredSteps: [
+      {
+        id: "33333333-3333-4333-8333-333333333333",
+        order: 0,
+        kind: "combine",
+        text: "Bland alt",
+        equipment: ["Visp"],
+      },
+    ],
+    ingredients: [
+      {
+        ingredientId: "44444444-4444-4444-8444-444444444444",
+        displayQuantity: 2,
+        displayUnit: "stk",
+        countedUnit: "fedd",
+        form: "finhakket",
+        optional: false,
+      },
+    ],
+    source: SOURCE,
+    scores: [],
+    tags: ["middag"],
+    status: "published",
+    isExampleData: false,
+    createdAt: "2026-06-20T00:00:00.000Z",
+    updatedAt: "2026-06-20T00:00:00.000Z",
+  });
+}
+
+describe("recipeRow visningsfelter (ADR 0136)", () => {
+  it("toRecipeRow tar med tilberedningstid, utstyr, prep/cook-steg og strukturerte steg", () => {
+    const row = toRecipeRow(buildRecipe());
+    expect(row.total_time_minutes).toBe(25);
+    expect(row.equipment).toEqual(["Stekepanne", "Visp"]);
+    expect(row.preparation_steps).toEqual(["Hakk hvitløken"]);
+    expect(row.cooking_steps).toEqual(["Stek alt sammen"]);
+    expect(row.structured_steps).toHaveLength(1);
+    expect(row.structured_steps?.[0]?.kind).toBe("combine");
+  });
+
+  it("toRecipeIngredientRow tar med countedUnit og form", () => {
+    const line = toRecipeIngredientRow(buildRecipe().ingredients[0]!);
+    expect(line.counted_unit).toBe("fedd");
+    expect(line.form).toBe("finhakket");
+  });
+
+  it("round-trip bevarer alle visningsfelter", () => {
+    const recipe = buildRecipe();
+    const row = toRecipeRow(recipe);
+    const lines = recipe.ingredients.map(toRecipeIngredientRow);
+    const restored = fromRecipeRow(row, lines, SOURCE);
+
+    expect(restored.totalTimeMinutes).toBe(25);
+    expect(restored.equipment).toEqual(["Stekepanne", "Visp"]);
+    expect(restored.preparationSteps).toEqual(["Hakk hvitløken"]);
+    expect(restored.cookingSteps).toEqual(["Stek alt sammen"]);
+    expect(restored.structuredSteps).toHaveLength(1);
+    expect(restored.structuredSteps?.[0]?.text).toBe("Bland alt");
+    expect(restored.ingredients[0]?.countedUnit).toBe("fedd");
+    expect(restored.ingredients[0]?.form).toBe("finhakket");
+  });
+
+  it("tomme/utelatte visningsfelter round-tripper trygt (NULL strukturerte steg)", () => {
+    const recipe = Recipe.parse({
+      ...buildRecipe(),
+      totalTimeMinutes: undefined,
+      structuredSteps: undefined,
+      equipment: [],
+      preparationSteps: [],
+      cookingSteps: [],
+    });
+    const row = toRecipeRow(recipe);
+    expect(row.total_time_minutes).toBeNull();
+    expect(row.structured_steps).toBeNull();
+    const restored = fromRecipeRow(row, recipe.ingredients.map(toRecipeIngredientRow), SOURCE);
+    expect(restored.totalTimeMinutes).toBeUndefined();
+    expect(restored.structuredSteps).toBeUndefined();
+    expect(restored.equipment).toEqual([]);
+  });
+});
