@@ -55,6 +55,8 @@ import {
 } from "@/data/published-recipes";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
+import { type WelfareEvidenceExpansion } from "@/data/ingredient-welfare-source";
+import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
 import { applyRecipeOverrideIfAny } from "@/data/recipe-override";
 import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import {
@@ -705,6 +707,14 @@ export function pipelineRecipeView(
   // Oppskrift-oppslag for underoppskrift-utflating (ADR 0120). Default = det statiske korpuset; de live
   // lese-stiene (ADR 0141) sender inn request-settet. Bakoverkompatibelt – eksisterende kallere uendret.
   recipesById: ReadonlyMap<string, Recipe> = pipelineRecipesById,
+  // Velferdsbevis-kart (DB∪seed, ADR 0131-speil). Default = det statiske seed-kartet (statiske
+  // `recipeViews`/tester uendret); `publishedRecipeViews()` sender inn DB∪seed per forespørsel så et
+  // admin-innlagt kildedyr slår ut i velferds-/etikkskåren. Velferd følger KILDEDYRET, ikke
+  // prosesseringen (ADR 0136) – tallene er fortsatt deterministiske.
+  welfareEvidenceByIngredientId: ReadonlyMap<
+    string,
+    EvidenceItem[]
+  > = pipelineWelfareEvidenceByIngredientId,
 ): RecipeView {
   const ingredientById = ingredientByIdFor(borrowExpansion);
   // Underoppskrift-utflating (ADR 0120): flat ut først, så ingrediens-/bevis-oppslagene dekker BÅDE
@@ -725,8 +735,9 @@ export function pipelineRecipeView(
       ...(pipelineEnvironmentEvidenceByIngredientId.get(id) ?? []),
       // Dyrevelferdsbevis (wq_*, ADR 0069/0075) – samme kilde som pipelinens skåring bruker. Uten
       // dette fikk animalske oppskrifter (f.eks. lasagne med meieri) aldri velferds-/etikkskår i
-      // web-visningen, selv om pipelinen beregnet dem.
-      ...(pipelineWelfareEvidenceByIngredientId.get(id) ?? []),
+      // web-visningen, selv om pipelinen beregnet dem. DB∪seed-kildedyr (ADR 0131-speil) slår ut her
+      // når `publishedRecipeViews()` sender inn det per-forespørsel-utvidede kartet.
+      ...(welfareEvidenceByIngredientId.get(id) ?? []),
       ...(kassalappPriceEvidenceByIngredientId.get(id) ?? []),
       // Admin-innlagte bevis (enter_data, ADR 0113) – fylte datahull teller i web-skåringen (Codex P1).
       ...(adminEvidenceByIngredientId.get(id) ?? []),
@@ -1068,9 +1079,10 @@ async function approvedCandidateIds(): Promise<Set<string>> {
 
 // Visningsmodeller (innbakte + reviewable) bygd fra request-dataen med en gitt datalån-utvidelse. Etter
 // ADR 0141 kommer `data.recipes` LIVE fra DB, så cache-nøkkelen må også fange oppskrifts-INNHOLDET (ikke
-// bare lån-signaturen): vi nøkler på `expansion.signature` + en billig innholds-signatur av oppskrifts-
-// settet (`id:updatedAt`). Da gjenbrukes byggede visninger på tvers av requests så lenge både lånet og
-// DB-korpuset er uendret, men en admin-endring i DB (ny `updatedAt`) gir ny nøkkel og rebygging. En
+// bare lån-signaturen): vi nøkler på `expansion.signature` + velferds-signaturen (DB∪seed-kildedyr,
+// ADR 0131-speil) + en billig innholds-signatur av oppskrifts-settet (`id:updatedAt`). Da gjenbrukes
+// byggede visninger på tvers av requests så lenge lånet, kildedyr-settet OG DB-korpuset er uendret, men
+// en admin-endring i DB (ny `updatedAt`, nytt lån eller nytt kildedyr) gir ny nøkkel og rebygging. En
 // liten LRU begrenser minnet.
 const activeBorrowViewsCache = new Map<
   string,
@@ -1087,21 +1099,28 @@ function activeBorrowViews(
   data: PublishedPipelineData,
   recipesById: ReadonlyMap<string, Recipe>,
   expansion: BorrowExpansion,
+  welfare: WelfareEvidenceExpansion,
 ): {
   embedded: RecipeView[];
   reviewable: Map<string, RecipeView>;
 } {
-  const key = `${expansion.signature}#${recipesContentSignature(data.recipes)}#${recipesContentSignature(
-    data.reviewable.map((entry) => entry.recipe),
-  )}`;
+  const key = `${expansion.signature}#${welfare.signature}#${recipesContentSignature(
+    data.recipes,
+  )}#${recipesContentSignature(data.reviewable.map((entry) => entry.recipe))}`;
   const cached = activeBorrowViewsCache.get(key);
   if (cached) return cached;
+  const welfareEvidence = welfare.welfareEvidenceByIngredientId;
   const result = {
-    embedded: data.recipes.map((recipe) => pipelineRecipeView(recipe, expansion, recipesById)),
+    embedded: data.recipes.map((recipe) =>
+      pipelineRecipeView(recipe, expansion, recipesById, welfareEvidence),
+    ),
     reviewable: new Map(
       data.reviewable.map(
         (entry) =>
-          [entry.candidateId, pipelineRecipeView(entry.recipe, expansion, recipesById)] as const,
+          [
+            entry.candidateId,
+            pipelineRecipeView(entry.recipe, expansion, recipesById, welfareEvidence),
+          ] as const,
       ),
     ),
   };
@@ -1124,9 +1143,10 @@ function activeBorrowViews(
  * forespørsel. Uten DB-lån brukes de statiske, seed-baserte visningene uendret (rask sti).
  */
 export async function publishedRecipeViews(): Promise<RecipeView[]> {
-  const [data, expansion, approved, overrides] = await Promise.all([
+  const [data, expansion, welfare, approved, overrides] = await Promise.all([
     loadPublishedPipelineData(),
     loadActiveBorrowExpansion(),
+    loadActiveWelfareExpansion(),
     approvedCandidateIds(),
     loadActiveRecipeOverrides(),
   ]);
@@ -1137,8 +1157,14 @@ export async function publishedRecipeViews(): Promise<RecipeView[]> {
   // aldri skår). Sjelden (admin-redigert), så ingen caching her; den cachede borrow-stien beholdes når
   // det ikke finnes overlegg.
   if (overrides.size > 0) {
+    const welfareEvidence = welfare.welfareEvidenceByIngredientId;
     const embedded = data.recipes.map((recipe) =>
-      pipelineRecipeView(applyRecipeOverrideIfAny(recipe, overrides), expansion, recipesById),
+      pipelineRecipeView(
+        applyRecipeOverrideIfAny(recipe, overrides),
+        expansion,
+        recipesById,
+        welfareEvidence,
+      ),
     );
     const reviewable = new Map(
       data.reviewable.map(
@@ -1149,13 +1175,14 @@ export async function publishedRecipeViews(): Promise<RecipeView[]> {
               applyRecipeOverrideIfAny(entry.recipe, overrides),
               expansion,
               recipesById,
+              welfareEvidence,
             ),
           ] as const,
       ),
     );
     return mergeApprovedReviewableViews(embedded, reviewable, approved);
   }
-  const { embedded, reviewable } = activeBorrowViews(data, recipesById, expansion);
+  const { embedded, reviewable } = activeBorrowViews(data, recipesById, expansion, welfare);
   return mergeApprovedReviewableViews(embedded, reviewable, approved);
 }
 
