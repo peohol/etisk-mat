@@ -548,7 +548,7 @@ function buildCattleWelfareEvidence(ingredientId: string): EvidenceItem[] {
 export const NON_NORWEGIAN_DAIRY_IDS: ReadonlySet<string> = new Set(["ing-mvt-parmesan"]);
 
 /** Oppdrettslaks-velferd (wq_*, [0,100]) bundet til en gitt id – parameterisert variant for kildedyr-
- *  dispatch (ADR 0136). `fiskehelseWelfareEvidence` over beholder den faste eksempel-id-en uendret. */
+ *  dispatch (ADR 0137). `fiskehelseWelfareEvidence` over beholder den faste eksempel-id-en uendret. */
 function buildSalmonWelfareEvidence(ingredientId: string): EvidenceItem[] {
   return welfareRubric.subscores.map((row) =>
     EvidenceItem.parse({
@@ -569,7 +569,7 @@ function buildSalmonWelfareEvidence(ingredientId: string): EvidenceItem[] {
 }
 
 /**
- * Bygger kildebelagt velferdsbevis for en ingrediens GITT kildedyret (ADR 0136). Velferd følger
+ * Bygger kildebelagt velferdsbevis for en ingrediens GITT kildedyret (ADR 0137). Velferd følger
  * KILDEDYRET, ikke prosesseringen – så alle kumelkprodukter får melkeku-rubrikken, all egg-variant
  * verpehøne-rubrikken osv. Tallene er fortsatt deterministiske (prinsipp 9); kildedyret velger bare
  * rubrikk. Total over `WelfareSourceAnimal`-vokabularet.
@@ -589,7 +589,7 @@ export function welfareEvidenceForSource(
 }
 
 /**
- * KILDEDYR-SEED (ADR 0136): per-ingrediens kildedyr-klassifisering, som er den ENESTE sannhetskilden for
+ * KILDEDYR-SEED (ADR 0137): per-ingrediens kildedyr-klassifisering, som er den ENESTE sannhetskilden for
  * hvilken velferdsrubrikk en animalsk ingrediens får. Avgjøres per ingrediens (ikke per kategori, så
  * geite-/saueprodukter ikke feilattribueres kuverdier). Seedet speiler dagens kuraterte + auto-hentede
  * meieri-utvalg (alle KUMELKPRODUKTER → melkeku) og egg (→ verpehøne). Utlendinger (parmesan) er allerede
@@ -604,14 +604,14 @@ export const INGREDIENT_WELFARE_SOURCES: readonly IngredientWelfareSource[] = ((
     byId.set(id, {
       ingredientId: id,
       sourceAnimal: "melkeku",
-      rationale: "Kumelkprodukt – arver melkeku-velferd (samme dyr som melk, ADR 0136).",
+      rationale: "Kumelkprodukt – arver melkeku-velferd (samme dyr som melk, ADR 0137).",
     });
   }
   // Egg (verpehøns) i pipeline-korpuset. Eksempel-korpusets «ing-egg» dekkes separat under.
   byId.set("ing-mvt-egg", {
     ingredientId: "ing-mvt-egg",
     sourceAnimal: "verpehøne",
-    rationale: "Egg/eggprodukt – arver verpehøne-velferd (ADR 0136).",
+    rationale: "Egg/eggprodukt – arver verpehøne-velferd (ADR 0137).",
   });
   return [...byId.values()];
 })();
@@ -760,7 +760,7 @@ export const pipelineEnvironmentEvidenceByIngredientId: ReadonlyMap<string, Evid
  * skåringssteg (ADR 0075; samme mønster som miljø i ADR 0069). Kun `ing-mvt-*`-ids.
  */
 export const pipelineWelfareEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = (() => {
-  // Drevet av KILDEDYR-seedet (ADR 0136): hver pipeline-ingrediens (`ing-mvt-*`) med en kildedyr-
+  // Drevet av KILDEDYR-seedet (ADR 0137): hver pipeline-ingrediens (`ing-mvt-*`) med en kildedyr-
   // klassifisering får velferdsbevis fra den dyrespesifikke rubrikken. Dekker melkeku (alle
   // kumelkprodukter) og verpehøne (egg). Ingrediens uten kildedyr → ingen bevis → «Ikke vurdert».
   const map = new Map<string, EvidenceItem[]>();

@@ -1,7 +1,9 @@
-# ADR 0136: Kildedyr-styrt dyrevelferd (samme dyr → samme velferd)
+# ADR 0137: Kildedyr-styrt dyrevelferd (samme dyr → samme velferd)
 
 - Status: Akseptert (repo-eier 2026-06-30)
 - Dato: 2026-06-30
+- Merknad: Opprinnelig nummerert ADR 0136 (PR #390), renummerert til 0137 da en parallell PR (#391,
+  «Persistér oppskriftenes visningsfelter») hadde tatt 0136 først (samme konvensjon som ADR 0133).
 - Relatert: ADR 0034 (welfare@1.0.0), ADR 0075 (melkeku-rubrikk), ADR 0041 (verpehøne-rubrikk),
   ADR 0038 (fiskevelferd), ADR 0135 (uvurdert velferd ≠ lav etikk), ADR 0130/0131 (datalån),
   `docs/scoring/recipe-aggregation-1.0.0.md`
