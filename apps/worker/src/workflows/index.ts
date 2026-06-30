@@ -11,6 +11,7 @@ import { skepticReviewWorkflow } from "./skepticReview";
 import { generateExplanationWorkflow } from "./generateExplanation";
 import { generateGuidedStepsWorkflow } from "./generateGuidedSteps";
 import { suggestSubstitutionsWorkflow } from "./suggestSubstitutions";
+import { suggestWelfareSourceWorkflow } from "./suggestWelfareSource";
 import { monitorReviewWorkflow } from "./monitorReview";
 import { scoreRecipeWorkflow } from "./scoreRecipe";
 
@@ -65,6 +66,12 @@ export type {
   SuggestSubstitutionsOptions,
 } from "./suggestSubstitutions";
 
+export { suggestWelfareSource } from "./suggestWelfareSource";
+export type {
+  SuggestWelfareSourceInput,
+  SuggestWelfareSourceOptions,
+} from "./suggestWelfareSource";
+
 export { runMonitorReview } from "./monitorReview";
 export type { MonitorReviewInput, MonitorReviewOptions } from "./monitorReview";
 
@@ -81,6 +88,7 @@ export const workflows: PlannedWorkflow[] = [
   generateExplanationWorkflow,
   generateGuidedStepsWorkflow,
   suggestSubstitutionsWorkflow,
+  suggestWelfareSourceWorkflow,
   monitorReviewWorkflow,
   scoreRecipeWorkflow,
 ];

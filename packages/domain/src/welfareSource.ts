@@ -19,10 +19,21 @@ import { Id } from "./common";
 
 /**
  * Kildedyr vi i dag har en kildebelagt velferdsrubrikk for. Listen utvides når flere rubrikker kommer
- * (f.eks. `slaktekylling`, `gris`, `geit`, `sau`). En ingrediens fra et dyr UTEN rubrikk klassifiseres
- * bevisst ikke her – den forblir «Ikke vurdert» heller enn å arve feil dyrs velferd.
+ * (f.eks. `slaktekylling`, `gris`). En ingrediens fra et dyr UTEN rubrikk klassifiseres bevisst ikke
+ * her – den forblir «Ikke vurdert» heller enn å arve feil dyrs velferd.
+ *
+ * `sau` og `lam` deler velferdsrubrikken `welfare-rubric-sheep@0.1.0` (samme driftssystem; lam er
+ * ungdyr), men holdes som distinkte klassifiseringer fordi de er ulike INGREDIENSER (lammekjøtt vs.
+ * fårekjøtt/sauekjøtt). `geit` bruker `welfare-rubric-goat@0.1.0`. Se ADR 0137.
  */
-export const WelfareSourceAnimal = z.enum(["melkeku", "verpehøne", "oppdrettslaks"]);
+export const WelfareSourceAnimal = z.enum([
+  "melkeku",
+  "verpehøne",
+  "oppdrettslaks",
+  "sau",
+  "lam",
+  "geit",
+]);
 export type WelfareSourceAnimal = z.infer<typeof WelfareSourceAnimal>;
 
 /**
@@ -38,6 +49,12 @@ export const IngredientWelfareSource = z.object({
   sourceAnimal: WelfareSourceAnimal,
   /** Kort begrunnelse for kildedyr-vurderingen (vises/loggføres for sporbarhet). */
   rationale: z.string().min(1),
+  /**
+   * Valgfri kobling til agent-kjøringen (`welfare_source_classification`) som FORESLO klassifiseringen
+   * (ADR 0138). Additivt: kode-seedede/manuelle oppføringer har ingen run, mens en auto-innhentet
+   * klassifisering er sporbar tilbake til agent-kjøringen.
+   */
+  provenanceRunId: Id.optional(),
 });
 export type IngredientWelfareSource = z.infer<typeof IngredientWelfareSource>;
 

@@ -1,17 +1,19 @@
 /**
- * Dyrevelferds-innhentingsagent (ADR 0075): mapper en animalsk ingrediens til en velferdsrubrikk og
- * utvider det kildebelagte korpuset – slik at ingrediensen faktisk får HENTET dyrevelferdsdata
- * (wq_*-delskårer), i stedet for å stå uten velferdsvurdering.
+ * Dyrevelferds-innhentingsagent (ADR 0075/0138): knytter en animalsk ingrediens til riktig
+ * KILDEDYR, slik at ingrediensen får HENTET dyrevelferd (wq_*-delskårer) fra den dyrespesifikke
+ * rubrikken i stedet for å stå uten velferdsvurdering.
  *
  *   pnpm --filter @etisk-mat/impact acquire-welfare -- --ingredient ing-mvt-X \
- *     [--species dairy_cattle] [--dry-run]
+ *     --animal <melkeku|verpehøne|oppdrettslaks|sau|lam|geit> [--dry-run]
  *
- * - Velferd er rubrikk-drevet (ikke et datasett): rubrikken `welfare-rubric-cattle@0.1.0` avbilder
- *   norske, kildebelagte velferdsfakta (Animalia + regelverk) til wq_*. Foreløpig finnes kun melkeku-
- *   rubrikken her; fisk/verpehøns har egne rubrikker, og gris/slaktekylling får egne senere.
- * - Mappingen skrives til fixtures/acquired-welfare-selection.json (committes). Ingen nettverk.
+ * - Velferd er rubrikk-drevet (ikke et datasett): kildedyret velger hvilken rubrikk som avbilder
+ *   norske, kildebelagte velferdsfakta → wq_* (Animalia + regelverk; fisk via Fiskehelserapporten).
+ *   Tallene er deterministiske (prinsipp 9); mappingen velger bare rubrikk.
+ * - Mappingen skrives til fixtures/acquired-welfare-sources.json (committes). Ingen nettverk.
+ * - `--species dairy_cattle` beholdes som bakoverkompatibelt alias for `--animal melkeku`.
  */
-import { cattleWelfareEvidenceByIngredientId, NON_NORWEGIAN_DAIRY_IDS } from "../index";
+import { WelfareSourceAnimal } from "@etisk-mat/domain";
+import { NON_NORWEGIAN_DAIRY_IDS, pipelineWelfareEvidenceByIngredientId } from "../index";
 import { runWelfareAcquire } from "../acquireRunner";
 
 function arg(name: string): string | undefined {
@@ -19,51 +21,55 @@ function arg(name: string): string | undefined {
   return index === -1 ? undefined : process.argv[index + 1];
 }
 
-const SUPPORTED_SPECIES = ["dairy_cattle"];
+/** Bakoverkompatibel oversettelse fra det gamle `--species`-flagget til kildedyr-vokabularet. */
+const SPECIES_ALIAS: Record<string, WelfareSourceAnimal> = { dairy_cattle: "melkeku" };
 
 function main(): number {
   const ingredientId = arg("ingredient");
-  const species = arg("species") ?? "dairy_cattle";
+  const animalArg = arg("animal") ?? (arg("species") ? SPECIES_ALIAS[arg("species")!] : undefined);
   const dryRun = process.argv.includes("--dry-run");
   if (!ingredientId) {
-    console.error("Bruk: acquire-welfare --ingredient <id> [--species dairy_cattle] [--dry-run]");
-    return 1;
-  }
-  if (!SUPPORTED_SPECIES.includes(species)) {
     console.error(
-      `Ukjent/ikke-støttet art «${species}». Støttet nå: ${SUPPORTED_SPECIES.join(", ")} ` +
-        "(fisk/verpehøns har egne rubrikker; gris/slaktekylling krever ny rubrikk).",
+      "Bruk: acquire-welfare --ingredient <id> --animal <melkeku|verpehøne|oppdrettslaks|sau|lam|geit> [--dry-run]",
     );
     return 1;
   }
-  // Norsk-spesifikk vakt: kjente ikke-norske meierivarer + allerede kuraterte (runneren vokter bare
-  // den auto-hentede fixturen). Skrive-logikken delegeres til den delte `runWelfareAcquire`.
-  if (NON_NORWEGIAN_DAIRY_IDS.has(ingredientId)) {
+  const parsedAnimal = WelfareSourceAnimal.safeParse(animalArg);
+  if (!parsedAnimal.success) {
     console.error(
-      `${ingredientId} er en kjent ikke-norsk meierivare (f.eks. italiensk parmesan). Melkeku-rubrikken ` +
-        "bygger på norske velferdsfakta og gjelder ikke – avvist (heller hull enn feil provenans).",
+      `Ukjent/manglende kildedyr «${animalArg ?? ""}». Gyldige: ${WelfareSourceAnimal.options.join(", ")} ` +
+        "(gris/slaktekylling har ennå ingen rubrikk → forblir «Ikke vurdert», ADR 0135).",
     );
     return 1;
   }
-  if (cattleWelfareEvidenceByIngredientId.has(ingredientId)) {
-    console.log(`${ingredientId} har allerede melkeku-velferd. Ingenting å gjøre.`);
+  const sourceAnimal = parsedAnimal.data;
+
+  // Norsk-spesifikk vakt for melkeku-rubrikken: kjente ikke-norske meierivarer (f.eks. italiensk
+  // parmesan) bygger på norske velferdsfakta som ikke gjelder – avvis (heller hull enn feil provenans).
+  if (sourceAnimal === "melkeku" && NON_NORWEGIAN_DAIRY_IDS.has(ingredientId)) {
+    console.error(
+      `${ingredientId} er en kjent ikke-norsk meierivare. Melkeku-rubrikken bygger på norske ` +
+        "velferdsfakta og gjelder ikke – avvist (heller hull enn feil provenans).",
+    );
+    return 1;
+  }
+  if (pipelineWelfareEvidenceByIngredientId.has(ingredientId)) {
+    console.log(`${ingredientId} har allerede en kildedyr-mapping. Ingenting å gjøre.`);
     return 0;
   }
 
-  const result = runWelfareAcquire({ ingredientId, dryRun });
+  const result = runWelfareAcquire({ ingredientId, sourceAnimal, dryRun });
   if (result.status === "already_present") {
     console.log(`${result.message} Ingenting å gjøre.`);
     return 0;
   }
-  console.log(
-    `Ny melkeku-velferdsmapping: ${ingredientId} → welfare-rubric-cattle@0.1.0 (5 wq_*-delskårer).`,
-  );
+  console.log(`Ny kildedyr-mapping: ${result.message} (5 wq_*-delskårer)`);
   if (dryRun) {
     console.log("TØRRKJØRING – ingenting skrevet.");
     return 0;
   }
   console.log(
-    "Skrev mapping til fixtures/acquired-welfare-selection.json. Husk å committe. Kjør " +
+    "Skrev mapping til fixtures/acquired-welfare-sources.json. Husk å committe. Kjør " +
       "«pnpm --filter @etisk-mat/web sync:recipes» hvis en publisert oppskrift berøres.",
   );
   return 0;

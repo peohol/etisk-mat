@@ -62,3 +62,12 @@ export type {
   SubstitutionSuggestionIngredientContext,
   SubstitutionSuggestionCandidate,
 } from "./substitutionSuggestion";
+
+export {
+  welfareSourceClassificationPrompt,
+  WELFARE_SOURCE_ANIMAL_OPTIONS,
+} from "./welfareSourceClassification";
+export type {
+  WelfareSourceClassificationContext,
+  WelfareSourceAnimalOption,
+} from "./welfareSourceClassification";

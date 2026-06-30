@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { WelfareSourceAnimal } from "@etisk-mat/domain";
 import type { IngredientCategory } from "@etisk-mat/domain";
 import {
   buildPooreNemecekEvidence,
@@ -25,7 +26,13 @@ import {
 } from "./biodiversityRubric";
 
 const DEFAULT_FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
-const WelfareSelectionSchema = z.object({ ingredientId: z.string().min(1) });
+// Generalisert kildedyr-mapping (ADR 0138): bærer `sourceAnimal`, bundet til WelfareSourceAnimal.
+const WelfareSourceSelectionSchema = z.object({
+  ingredientId: z.string().min(1),
+  sourceAnimal: WelfareSourceAnimal,
+  rationale: z.string().min(1).optional(),
+});
+type WelfareSourceSelection = z.infer<typeof WelfareSourceSelectionSchema>;
 
 function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, "utf8")) as T;
@@ -147,31 +154,51 @@ export interface WelfareAcquireResult {
   message: string;
 }
 
+/** Hvilken rubrikkversjon hvert kildedyr mater (kun for lesbar melding; selve avbildningen bor i scoring). */
+const RUBRIC_BY_ANIMAL: Record<WelfareSourceAnimal, string> = {
+  melkeku: "welfare-rubric-cattle@0.1.0",
+  verpehøne: "welfare-rubric-hen@0.1.0",
+  oppdrettslaks: "welfare-rubric@0.1.0",
+  sau: "welfare-rubric-sheep@0.1.0",
+  lam: "welfare-rubric-sheep@0.1.0",
+  geit: "welfare-rubric-goat@0.1.0",
+};
+
 /**
- * Skriver en melkeku-velferdsmapping. Kalleren MÅ ha verifisert at ingrediensen er norsk meieri
- * (kategori `meieri`, ikke i NON_NORWEGIAN_DAIRY_IDS) og ikke allerede kuratert – denne vokter bare
- * mot duplikat i den auto-hentede fixturen.
+ * Skriver en GENERALISERT kildedyr-mapping (ADR 0138): `{ ingredientId, sourceAnimal }` →
+ * `acquired-welfare-sources.json`. Velferd følger kildedyret (ADR 0136), så dette dekker ALLE
+ * rubrikk-dekte dyr (ikke bare melkeku). Kalleren MÅ ha verifisert at klassifiseringen er korrekt
+ * (entydig kildedyr, ikke i NON_NORWEGIAN_DAIRY_IDS for melkeku, ikke allerede mappet) – denne vokter
+ * bare mot duplikat i den auto-hentede fixturen. Velferdstallene er deterministiske (prinsipp 9);
+ * mappingen velger bare rubrikk.
  */
 export function runWelfareAcquire(opts: {
   ingredientId: string;
+  sourceAnimal: WelfareSourceAnimal;
+  rationale?: string;
   dryRun?: boolean;
   fixturesDir?: string;
 }): WelfareAcquireResult {
-  const path = join(opts.fixturesDir ?? DEFAULT_FIXTURES, "acquired-welfare-selection.json");
-  const acquired = readJson<{ ingredientId: string }[]>(path);
+  const path = join(opts.fixturesDir ?? DEFAULT_FIXTURES, "acquired-welfare-sources.json");
+  const acquired = readJson<WelfareSourceSelection[]>(path);
   if (acquired.some((s) => s.ingredientId === opts.ingredientId)) {
     return {
       status: "already_present",
-      message: `${opts.ingredientId} har allerede melkeku-velferd.`,
+      message: `${opts.ingredientId} har allerede en kildedyr-mapping.`,
     };
   }
   if (!opts.dryRun) {
-    acquired.push({ ingredientId: opts.ingredientId });
-    WelfareSelectionSchema.array().parse(acquired);
+    const entry: WelfareSourceSelection = {
+      ingredientId: opts.ingredientId,
+      sourceAnimal: opts.sourceAnimal,
+      ...(opts.rationale ? { rationale: opts.rationale } : {}),
+    };
+    acquired.push(entry);
+    WelfareSourceSelectionSchema.array().parse(acquired);
     writeJsonFile(path, acquired);
   }
   return {
     status: "acquired",
-    message: `Dyrevelferd (melkeku): ${opts.ingredientId} → welfare-rubric-cattle@0.1.0.`,
+    message: `Dyrevelferd (${opts.sourceAnimal}): ${opts.ingredientId} → ${RUBRIC_BY_ANIMAL[opts.sourceAnimal]}.`,
   };
 }

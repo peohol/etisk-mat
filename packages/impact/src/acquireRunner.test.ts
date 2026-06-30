@@ -8,7 +8,7 @@ function makeFixtures(): string {
   const dir = mkdtempSync(join(tmpdir(), "impact-acq-"));
   writeFileSync(join(dir, "acquired-environment-selection.json"), "[]\n");
   writeFileSync(join(dir, "acquired-biodiversity-selection.json"), "[]\n");
-  writeFileSync(join(dir, "acquired-welfare-selection.json"), "[]\n");
+  writeFileSync(join(dir, "acquired-welfare-sources.json"), "[]\n");
   return dir;
 }
 
@@ -36,7 +36,11 @@ describe("impact acquireRunner (ADR 0076)", () => {
       category: "meieri",
       fixturesDir: dir,
     });
-    const welfare = runWelfareAcquire({ ingredientId: "ing-mvt-melk", fixturesDir: dir });
+    const welfare = runWelfareAcquire({
+      ingredientId: "ing-mvt-melk",
+      sourceAnimal: "melkeku",
+      fixturesDir: dir,
+    });
 
     expect(env.status).toBe("acquired");
     expect(env.product).toBe("Milk");
@@ -46,7 +50,30 @@ describe("impact acquireRunner (ADR 0076)", () => {
 
     expect(read(dir, "acquired-environment-selection.json")).toHaveLength(1);
     expect(read(dir, "acquired-biodiversity-selection.json")).toHaveLength(1);
-    expect(read(dir, "acquired-welfare-selection.json")).toHaveLength(1);
+    const welfareRows = read(dir, "acquired-welfare-sources.json") as {
+      ingredientId: string;
+      sourceAnimal: string;
+    }[];
+    expect(welfareRows).toHaveLength(1);
+    expect(welfareRows[0]).toMatchObject({ ingredientId: "ing-mvt-melk", sourceAnimal: "melkeku" });
+  });
+
+  it("generaliserer til sau/lam/geit (ikke bare melkeku) og er idempotent", () => {
+    dir = makeFixtures();
+    const goat = runWelfareAcquire({
+      ingredientId: "ing-mvt-geitost",
+      sourceAnimal: "geit",
+      fixturesDir: dir,
+    });
+    expect(goat.status).toBe("acquired");
+    expect(goat.message).toContain("welfare-rubric-goat@0.1.0");
+    const again = runWelfareAcquire({
+      ingredientId: "ing-mvt-geitost",
+      sourceAnimal: "geit",
+      fixturesDir: dir,
+    });
+    expect(again.status).toBe("already_present");
+    expect(read(dir, "acquired-welfare-sources.json")).toHaveLength(1);
   });
 
   it("er idempotent: andre kjøring oppdager duplikat og skriver ikke på nytt", () => {

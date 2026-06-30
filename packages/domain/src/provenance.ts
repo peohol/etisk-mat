@@ -28,6 +28,9 @@ export const ProvenanceRunType = z.enum([
   "explanation_generation",
   // Agent-forslag av linjenivå-substitusjoner for en oppskrift (tekst-tolkning). Se ADR 0124.
   "substitution_suggestion",
+  // Agent-klassifisering av KILDEDYR per ingrediens (tekst-tolkning: hvilket dyr stammer ingrediensen
+  // fra). Velferdstallene forblir deterministiske (prinsipp 9) – agenten velger bare rubrikk. Se ADR 0138.
+  "welfare_source_classification",
 ]);
 export type ProvenanceRunType = z.infer<typeof ProvenanceRunType>;
 
