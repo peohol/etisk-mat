@@ -470,23 +470,23 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         (`totalTimeMinutes`, `equipment`, `preparationSteps`, `cookingSteps`, `structuredSteps`,
         linje-`countedUnit`/`form`). Migrasjon + verify-sjekk + mapper-round-trip + pg-test. Kjørt mot
         DEV + korpuset re-seedet så radene fylles. (Codex-P2 på #379.)
-  - [ ] **Del B – selve omleggingen:** bytt web-lesestiene til DB + pensjonér bundlet. Bygg oppå
-        override-/skåre-stien (behold `pipelineRecipeView`/`applyRecipeOverride`/`scoresFromRecipeResult`
-        uendret). Samkjørt med Fase 4-agenten (2026-06-30): Fase 4 eier ingenting imminent i lese-*kilde*-
-        koden, så Del B kan starte; hold fremtidig Fase 4-arbeid additivt og unna lese-kilden.
-    - **Ren seam:** `loadPublishedPipelineData()` i `apps/web/src/data/published-recipes.ts` er det ENESTE
-      stedet det innebakte bundlet leses (`import generated from "./published-recipes.generated.json"`).
-      Bytt DENS implementasjon til Supabase og lever samme form (`PublishedPipelineData`), så arver alt
-      nedstrøms (overlegg + skår + datalån + kildedyr-velferd) DB-kilden gratis.
-    - 🔴 **KRITISK id-nøkling-gotcha:** web nøkler ALLE overlegg på **fixture-/visnings-id** (f.eks.
-      `recipe-eggerore`): `recipe_overrides.recipeId` (ADR 0132), substitusjoner + live-vurderinger via en
-      fixture→uuid-bro. Men DB-seeden (ADR 0133) remappet oppskrifts-id-ene til **UUIDv5**. Lar Del B
-      DB-oppskriftene komme inn med UUID som `recipe.id`, slutter overlegg/substitusjoner/vurderinger
-      **stille** å matche. Del B MÅ bevare en stabil visnings-id (slug/fixture-id) og rute overleggene på
-      den.
-    - 🟠 **Sync→async:** `loadPublishedPipelineData()` er i dag synkron med modulnivå-konsumenter
-      (`recipeViews`-konstanten, `mvtIngredientById`/draft-/admin-evidence-mappene i `recipe-data.ts`).
-      De må gjøres request-scopet/async når kilden blir nettverk.
+  - [x] **Del B – selve omleggingen (ADR 0141, #405):** de brukerrettede lese-stiene henter nå de
+        publiserte oppskriftene LIVE fra Supabase per forespørsel, bak seamen `loadPublishedPipelineData()`
+        (nå async + request-cachet). `pipelineRecipeView`/`applyRecipeOverride`/`scoresFromRecipeResult`
+        er uendret.
+    - 🔴 **Id-nøkling LØST:** id-broen (`recipe-id-bridge.ts`) inverterer den deterministiske
+      fixture→UUIDv5-mappingen og gjenoppretter fixture-id-ene (ingrediens-id-er fra korpus/utkast;
+      oppskrifts-id fra `recipe-${slug}` + lite unntakskart), **verifisert mot den lagrede UUID-en** så
+      overlegg/substitusjoner/vurderinger aldri stille brytes. Eggerøre beholder substitusjoner/overlegg.
+    - 🟠 **Sync→async LØST:** seamen er nettverks-backet + `react`-cachet; den synkrone bundle-leseren
+      beholdt som `loadStaticPipelineData()` for sekundærflater/tester + fallback uten Supabase.
+    - [ ] **Gjenstår (bevisst v1-avgrensning, ADR 0141):** flytt også sekundærflatene (ingrediensregister,
+          datalån, substitusjons-admin, admin-dashboard-telling, ingredienskatalog) + testene fra det
+          statiske bundlet til DB, og **slett deretter `published-recipes.generated.json` + `sync:recipes`**
+          (beholdt som fallback i v1). Når bundlet slettes: re-pek id-broens invariant-test
+          (`recipe-id-bridge.test.ts`, som i dag verifiserer mot `loadStaticPipelineData()`) til en annen
+          fasit. Vurder også å lagre fixture-id-en i DB (`recipes.external_id`) som varig erstatning for
+          `recipe-${slug}`+unntakskart-broen.
 
 ## Historikk
 
