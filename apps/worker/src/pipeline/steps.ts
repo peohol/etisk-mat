@@ -45,8 +45,11 @@ import {
   type SkepticReview,
   type SourceRecord,
   type IngredientDataBorrow,
+  type IngredientWelfareSource,
+  type WelfareSourceAnimal,
   expandIngredientDataBorrows,
   unionIngredientDataBorrows,
+  unionIngredientWelfareSources,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import type {
@@ -66,6 +69,7 @@ import {
 } from "@etisk-mat/scoring";
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
 import { resolveIngredientMassFacts, INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
+import { INGREDIENT_WELFARE_SOURCES, welfareEvidenceForSource } from "@etisk-mat/impact";
 import { assessIngredientReadiness, describeHeldBack } from "./ingredientReadiness";
 import { canonicalizeRecipeIngredients } from "../workflows/canonicalizeRecipeIngredients";
 import { dedupRecipe } from "../workflows/dedupRecipe";
@@ -194,6 +198,14 @@ export interface DataBorrowStorePort {
   list(): Promise<IngredientDataBorrow[]>;
 }
 
+export interface WelfareSourceStorePort {
+  /**
+   * Alle redigerbare kildedyr-klassifiseringer (ADR 0131-speil), f.eks. fra
+   * `SupabaseIngredientWelfareSourceRepository`.
+   */
+  list(): Promise<IngredientWelfareSource[]>;
+}
+
 /** Portene + injiserbar klokke/id-generator (modellklienten holdes utenfor – den er per steg). */
 export interface PipelineStores {
   candidates: CandidateStorePort;
@@ -213,6 +225,14 @@ export interface PipelineStores {
    * setter den ikke (ingen Supabase i worker ennå), så seed-stien er default.
    */
   dataBorrows?: DataBorrowStorePort;
+  /**
+   * Lesing av redigerbare kildedyr-klassifiseringer fra DB (ADR 0131-speil; valgfri). Når satt, union-es
+   * DB-klassifiseringene over kode-seedet (`INGREDIENT_WELFARE_SOURCES`, DB vinner per ingrediens) i
+   * skåringen, så et admin-redigert kildedyr slår ut i velferds-/etikkskåren; utelatt ⇒ kun seed-registeret
+   * (uendret atferd). Filpipelinen setter den ikke (ingen Supabase i worker ennå), så seed-stien er default.
+   * Velferdstallene er fortsatt deterministiske (prinsipp 9); kildedyret velger kun rubrikk.
+   */
+  welfareSources?: WelfareSourceStorePort;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
    *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
   sourceRecords?: SourceRecord[];
@@ -1160,6 +1180,45 @@ export async function runScoreStep(
     }
     for (const [id, borrowed] of borrowedEvidenceByIngredientId) {
       evidenceByIngredientId.set(id, [...(evidenceByIngredientId.get(id) ?? []), ...borrowed]);
+    }
+  }
+
+  // Redigerbare kildedyr (ADR 0131-speil): når en `welfareSources`-store er injisert, union-es DB-
+  // klassifiseringene over kode-seedet (DB vinner per ingrediens). For ingredienser der DB endrer
+  // kildedyret (eller klassifiserer et som seedet ikke dekker, f.eks. en utkast-ingrediens), byttes
+  // SEED-rubrikkens velferdsbevis ut med rubrikken for det aktive kildedyret. Kun de kildedyr-avledede
+  // bevisene berøres (matchet på deres deterministiske id-er fra `welfareEvidenceForSource`); admin-
+  // innlagte velferdsbevis (enter_data) og øvrige dimensjoner er urørt. Utelatt store ⇒ kun seed.
+  if (stores.welfareSources) {
+    let dbWelfare: IngredientWelfareSource[] = [];
+    try {
+      dbWelfare = await stores.welfareSources.list();
+    } catch {
+      // Forbigående DB-/RLS-/tabellfeil skal ikke stoppe skåringen – fall tilbake til seedet (som web).
+      dbWelfare = [];
+    }
+    if (dbWelfare.length > 0) {
+      const seedAnimalById = new Map<string, WelfareSourceAnimal>(
+        INGREDIENT_WELFARE_SOURCES.map((s) => [s.ingredientId, s.sourceAnimal]),
+      );
+      const activeAnimalById = new Map<string, WelfareSourceAnimal>(
+        unionIngredientWelfareSources(INGREDIENT_WELFARE_SOURCES, dbWelfare).map((s) => [
+          s.ingredientId,
+          s.sourceAnimal,
+        ]),
+      );
+      for (const id of distinctIds) {
+        const activeAnimal = activeAnimalById.get(id);
+        const seedAnimal = seedAnimalById.get(id);
+        if (activeAnimal === seedAnimal) continue; // DB endret ikke kildedyret for denne ingrediensen.
+        // Fjern nøyaktig SEED-rubrikkens bevis (matchet på id), behold alt annet (admin-velferd m.m.).
+        const seedRubricIds = new Set(
+          (seedAnimal ? welfareEvidenceForSource(id, seedAnimal) : []).map((e) => e.id),
+        );
+        const kept = (evidenceByIngredientId.get(id) ?? []).filter((e) => !seedRubricIds.has(e.id));
+        const activeRubric = activeAnimal ? welfareEvidenceForSource(id, activeAnimal) : [];
+        evidenceByIngredientId.set(id, [...kept, ...activeRubric]);
+      }
     }
   }
 

@@ -379,6 +379,76 @@ describe("runScoreStep", () => {
     expect(result.candidate.status).toBe("scored");
   });
 
+  it("DB-kildedyr (ADR 0131-speil): et kildedyr fra `welfareSources`-storen gir velferdsskår", async () => {
+    // `ing-kjernemelk` (meieri) er et publisert UTKAST (ikke `ing-mvt-*`) som IKKE finnes i kildedyr-
+    // seedet ⇒ uten klassifisering er velferd «Ikke vurdert». Et DB-kildedyr (melkeku) skal gi
+    // rubrikkbevis så velferd vurderes – også for utkast-id-er (Codex P2-paritet med web-laget).
+    const kjernemelk = Ingredient.parse({
+      id: "ing-kjernemelk",
+      canonicalName: "Kjernemelk",
+      slug: "kjernemelk",
+      category: "meieri",
+      evidenceIds: [],
+      status: "draft",
+      isExampleData: false,
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const saved = { candidates: [] as RecipeCandidate[], rejected: [] as RejectedCandidate[] };
+    const base = stores(kjernemelk, [], saved);
+    const source = { id: "srcmeta-test", sourceType: "database" as const, title: "T", retrievedAt: TS };
+    const dairyRecipe = Recipe.parse({
+      id: "recipe-test-bad",
+      title: "Kjernemelkrett",
+      slug: "kjernemelkrett",
+      servings: 1,
+      ingredients: [
+        {
+          ingredientId: "ing-kjernemelk",
+          displayQuantity: 100,
+          displayUnit: "g",
+          canonicalQuantity: 100,
+          canonicalUnit: "g",
+        },
+      ],
+      steps: ["Hell i."],
+      source,
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const withStore: PipelineStores = {
+      ...base,
+      welfareSources: {
+        list: () =>
+          Promise.resolve([
+            { ingredientId: "ing-kjernemelk", sourceAnimal: "melkeku", rationale: "kumelkprodukt (test)" },
+          ]),
+      },
+    };
+
+    // Uten storen: ikke i kildedyr-seedet ⇒ velferd ikke vurdert.
+    const without = await runScoreStep(candidate(), dairyRecipe, base);
+    expect(without.data?.result.welfare.assessed).toBe(false);
+
+    // Med storen: DB-kildedyret gir rubrikkbevis ⇒ velferd vurderes.
+    const withIt = await runScoreStep(candidate(), dairyRecipe, withStore);
+    expect(withIt.data?.result.welfare.assessed).toBe(true);
+  });
+
+  it("DB-kildedyr: en feilende `welfareSources`-store stopper ikke skåringen (faller tilbake til seed)", async () => {
+    const { ingredient, evidence } = badIngredient();
+    const healthOnly = evidence.filter((e) => e.dimension === "health");
+    const saved = { candidates: [] as RecipeCandidate[], rejected: [] as RejectedCandidate[] };
+    const base = stores(ingredient, healthOnly, saved);
+    const store: PipelineStores = {
+      ...base,
+      welfareSources: { list: () => Promise.reject(new Error("forbigående DB-feil")) },
+    };
+    const result = await runScoreStep(candidate(), recipe(), store);
+    expect(result.outcome).toBe("advanced");
+    expect(result.candidate.status).toBe("scored");
+  });
+
   it("flater ut en underoppskrift-linje (subRecipeId) via corpus.getRecipeById (ADR 0120)", async () => {
     const { ingredient, evidence } = badIngredient();
     const healthOnly = evidence.filter((e) => e.dimension === "health");
