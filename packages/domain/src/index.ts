@@ -18,6 +18,7 @@ export * from "./reviewIssueDetection";
 export * from "./enteredEvidence";
 export * from "./ingredientDataBorrow";
 export * from "./welfareSource";
+export * from "./welfareSourceSuggestion";
 export * from "./skepticReview";
 export * from "./publicationGate";
 export * from "./explanation";

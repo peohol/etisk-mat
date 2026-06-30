@@ -49,6 +49,12 @@ export const IngredientWelfareSource = z.object({
   sourceAnimal: WelfareSourceAnimal,
   /** Kort begrunnelse for kildedyr-vurderingen (vises/loggføres for sporbarhet). */
   rationale: z.string().min(1),
+  /**
+   * Valgfri kobling til agent-kjøringen (`welfare_source_classification`) som FORESLO klassifiseringen
+   * (ADR 0138). Additivt: kode-seedede/manuelle oppføringer har ingen run, mens en auto-innhentet
+   * klassifisering er sporbar tilbake til agent-kjøringen.
+   */
+  provenanceRunId: Id.optional(),
 });
 export type IngredientWelfareSource = z.infer<typeof IngredientWelfareSource>;
 
