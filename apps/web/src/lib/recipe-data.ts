@@ -48,7 +48,11 @@ import {
   pipelineEnvironmentEvidenceByIngredientId,
   pipelineWelfareEvidenceByIngredientId,
 } from "@/data/sourced-impact";
-import { loadPublishedPipelineData } from "@/data/published-recipes";
+import {
+  loadPublishedPipelineData,
+  loadStaticPipelineData,
+  type PublishedPipelineData,
+} from "@/data/published-recipes";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { applyRecipeOverrideIfAny } from "@/data/recipe-override";
@@ -562,7 +566,7 @@ const SOURCE_TYPE_FALLBACK: SourceType = "manual_entry";
 const mvtIngredientById = new Map<string, Ingredient>(
   matvaretabellenImport.ingredients.map((ingredient) => [ingredient.id, ingredient]),
 );
-for (const draft of loadPublishedPipelineData().ingredientDrafts) {
+for (const draft of loadStaticPipelineData().ingredientDrafts) {
   if (!mvtIngredientById.has(draft.id)) mvtIngredientById.set(draft.id, draft);
 }
 
@@ -571,9 +575,13 @@ for (const draft of loadPublishedPipelineData().ingredientDrafts) {
  * refererer en UNDEROPPSKRIFT (`subRecipeId`): skåringen flater da ut underoppskriftens egne råvarer inn
  * i foreldreretten (massevektet, prinsipp 8) i stedet for å behandle den som én svart boks. Oppskrifter
  * uten underoppskrift-linjer er upåvirket (utflatingen er en no-op).
+ *
+ * Bygges fra det statiske korpuset (`loadStaticPipelineData`) som default for `pipelineRecipeView`. De
+ * live lese-stiene (ADR 0141) sender inn request-settet eksplisitt; siden ingen publisert oppskrift
+ * bruker `subRecipeId` i dag, og det statiske bundlet speiler DB-korpuset, er defaulten trygg.
  */
 const pipelineRecipesById = new Map<string, Recipe>(
-  loadPublishedPipelineData().recipes.map((recipe) => [recipe.id, recipe]),
+  loadStaticPipelineData().recipes.map((recipe) => [recipe.id, recipe]),
 );
 
 /**
@@ -582,7 +590,7 @@ const pipelineRecipesById = new Map<string, Recipe>(
  * i web-skåringen (ellers ville miljø/pris/velferd/næring vises som om hullet fortsatt var der). Codex P1.
  */
 const adminEvidenceByIngredientId = new Map<string, EvidenceItem[]>();
-for (const evidence of loadPublishedPipelineData().adminEvidence) {
+for (const evidence of loadStaticPipelineData().adminEvidence) {
   if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
   const list = adminEvidenceByIngredientId.get(evidence.subjectId) ?? [];
   list.push(evidence);
@@ -695,13 +703,16 @@ export function pipelineRecipeView(
   // Datalån-utvidelsen som skal anvendes (ADR 0131). Default = seed (statiske `recipeViews`/tester);
   // `publishedRecipeViews()` sender inn DB∪seed per forespørsel så admin-lån slår ut i skåringen.
   borrowExpansion: BorrowExpansion = SEED_BORROW_EXPANSION,
+  // Oppskrift-oppslag for underoppskrift-utflating (ADR 0120). Default = det statiske korpuset; de live
+  // lese-stiene (ADR 0141) sender inn request-settet. Bakoverkompatibelt – eksisterende kallere uendret.
+  recipesById: ReadonlyMap<string, Recipe> = pipelineRecipesById,
 ): RecipeView {
   const ingredientById = ingredientByIdFor(borrowExpansion);
   // Underoppskrift-utflating (ADR 0120): flat ut først, så ingrediens-/bevis-oppslagene dekker BÅDE
   // foreldrerettens egne linjer OG underoppskriftens råvarer. Uten dette ville en utflatet
   // underoppskrift-ingrediens mangle bevis i web-skåringen. Vanlige oppskrifter er upåvirket (no-op).
   const { effectiveRecipe, lineOrigins } = buildEffectiveRecipe(recipe, {
-    recipesById: pipelineRecipesById,
+    recipesById,
     ingredientsById: ingredientById,
   });
   const distinctIds = [...new Set(effectiveRecipe.ingredients.map((line) => line.ingredientId))];
@@ -729,7 +740,7 @@ export function pipelineRecipeView(
     recipe,
     ingredientsById,
     evidenceByIngredientId,
-    recipesById: pipelineRecipesById,
+    recipesById,
   });
   // Naturlig energi (kcal) per porsjon fra Matvaretabellen-bevisene. Kun når den er fullt dekket –
   // all masse løst OG kcal-bevis for alle linjer – så den trygt kan brukes til kcal-skalering av
@@ -738,7 +749,7 @@ export function pipelineRecipeView(
     recipe,
     ingredientsById,
     evidenceByIngredientId,
-    recipesById: pipelineRecipesById,
+    recipesById,
   });
   // Energigrunnlag for kcal-skalering (Fase 8): tillat skalering ved tilstrekkelig (≥ 90 %) dekning,
   // ikke bare 100 %. Ved delsum justeres basen opp for å unngå å overdrive skaleringen, og tallet
@@ -773,7 +784,7 @@ export function pipelineRecipeView(
     recipe,
     ingredientsById,
     evidenceByIngredientId,
-    recipesById: pipelineRecipesById,
+    recipesById,
   });
   const environmentResult = buildEnvironmentRows(environment);
   const environmentRows = environmentResult?.rows ?? null;
@@ -783,7 +794,7 @@ export function pipelineRecipeView(
     recipe,
     ingredientsById,
     evidenceByIngredientId,
-    recipesById: pipelineRecipesById,
+    recipesById,
   });
   const hasPrice = priceResult.price !== undefined;
   const pricePerServingNok = hasPrice
@@ -883,7 +894,7 @@ export function pipelineRecipeView(
       line.subRecipeId !== undefined
         ? {
             recipeId: line.subRecipeId,
-            title: pipelineRecipesById.get(line.subRecipeId)?.title ?? line.subRecipeId,
+            title: recipesById.get(line.subRecipeId)?.title ?? line.subRecipeId,
             components: subRecipeComponentsByOrigin.get(index) ?? [],
           }
         : undefined;
@@ -960,26 +971,18 @@ export function pipelineRecipeView(
   };
 }
 
-/** Alle PUBLISERTE oppskrifter fra pipeline-køen (ADR 0070) som visningsmodell (innbakt). */
-export const recipeViews: RecipeView[] = loadPublishedPipelineData().recipes.map((recipe) =>
+/**
+ * STATISKE visningsmodeller fra det innebakte bundlet (ADR 0070). Etter ADR 0141 leser de
+ * brukerrettede stiene live fra DB (`publishedRecipeViews`); disse modulnivå-konstantene beholdes for
+ * testene (`recipeViewBySlug`) og som synkron referanse.
+ */
+export const recipeViews: RecipeView[] = loadStaticPipelineData().recipes.map((recipe) =>
   pipelineRecipeView(recipe),
 );
 
 export function recipeViewBySlug(slug: string): RecipeView | undefined {
   return recipeViews.find((view) => view.slug === slug);
 }
-
-/**
- * Visningsmodeller for oppskrifter som venter på admins vurdering (needs_review), nøklet på
- * `candidateId`. Bygges én gang (samme som `recipeViews`); skårene beregnes på nytt fra de innbakte
- * bevisene, så de kan vises straks admin godkjenner – uten ny deploy (ADR 0082).
- */
-const reviewableViewByCandidateId: Map<string, RecipeView> = new Map(
-  loadPublishedPipelineData().reviewable.map((entry) => [
-    entry.candidateId,
-    pipelineRecipeView(entry.recipe),
-  ]),
-);
 
 const NO_RECIPE_IDS: ReadonlySet<string> = new Set();
 
@@ -1072,32 +1075,42 @@ async function approvedCandidateIds(): Promise<Set<string>> {
   );
 }
 
-// Innbakte + reviewable visningsmodeller rekalkulert med en DB∪seed-datalån-utvidelse. Kalles kun når
-// det FAKTISK finnes DB-lån (ellers brukes de statiske, seed-baserte `recipeViews`/
-// `reviewableViewByCandidateId` uendret – ingen ekstra kost).
-//
-// Memoisert på utvidelsens INNHOLDS-signatur (ikke objekt-identitet): `react`-cache dedup-er kun innen
-// en RSC-render, så i route handlers (f.eks. søke-forhåndsvisning) ville objekt-identitet bommet og
-// rekalkulert alle oppskriftsvisninger flere ganger per request (Codex P2). Signatur-nøkkelen er
-// rute-trygg OG prosess-vid: samme lån-sett gjenbrukes på tvers av requests (resultatet er determi-
-// nistisk for et gitt lån-sett). En liten LRU begrenser minnet ved endrede lån-sett.
+// Visningsmodeller (innbakte + reviewable) bygd fra request-dataen med en gitt datalån-utvidelse. Etter
+// ADR 0141 kommer `data.recipes` LIVE fra DB, så cache-nøkkelen må også fange oppskrifts-INNHOLDET (ikke
+// bare lån-signaturen): vi nøkler på `expansion.signature` + en billig innholds-signatur av oppskrifts-
+// settet (`id:updatedAt`). Da gjenbrukes byggede visninger på tvers av requests så lenge både lånet og
+// DB-korpuset er uendret, men en admin-endring i DB (ny `updatedAt`) gir ny nøkkel og rebygging. En
+// liten LRU begrenser minnet.
 const activeBorrowViewsCache = new Map<
   string,
   { embedded: RecipeView[]; reviewable: Map<string, RecipeView> }
 >();
 const ACTIVE_BORROW_VIEWS_CACHE_MAX = 8;
-function activeBorrowViews(expansion: BorrowExpansion): {
+
+/** Billig, deterministisk innholds-signatur for et oppskrifts-sett (fanger admin-endringer i DB). */
+function recipesContentSignature(recipes: readonly Recipe[]): string {
+  return recipes.map((recipe) => `${recipe.id}:${recipe.updatedAt}`).join("|");
+}
+
+function activeBorrowViews(
+  data: PublishedPipelineData,
+  recipesById: ReadonlyMap<string, Recipe>,
+  expansion: BorrowExpansion,
+): {
   embedded: RecipeView[];
   reviewable: Map<string, RecipeView>;
 } {
-  const cached = activeBorrowViewsCache.get(expansion.signature);
+  const key = `${expansion.signature}#${recipesContentSignature(data.recipes)}#${recipesContentSignature(
+    data.reviewable.map((entry) => entry.recipe),
+  )}`;
+  const cached = activeBorrowViewsCache.get(key);
   if (cached) return cached;
-  const data = loadPublishedPipelineData();
   const result = {
-    embedded: data.recipes.map((recipe) => pipelineRecipeView(recipe, expansion)),
+    embedded: data.recipes.map((recipe) => pipelineRecipeView(recipe, expansion, recipesById)),
     reviewable: new Map(
       data.reviewable.map(
-        (entry) => [entry.candidateId, pipelineRecipeView(entry.recipe, expansion)] as const,
+        (entry) =>
+          [entry.candidateId, pipelineRecipeView(entry.recipe, expansion, recipesById)] as const,
       ),
     ),
   };
@@ -1106,7 +1119,7 @@ function activeBorrowViews(expansion: BorrowExpansion): {
     const oldest = activeBorrowViewsCache.keys().next().value;
     if (oldest !== undefined) activeBorrowViewsCache.delete(oldest);
   }
-  activeBorrowViewsCache.set(expansion.signature, result);
+  activeBorrowViewsCache.set(key, result);
   return result;
 }
 
@@ -1120,35 +1133,38 @@ function activeBorrowViews(expansion: BorrowExpansion): {
  * forespørsel. Uten DB-lån brukes de statiske, seed-baserte visningene uendret (rask sti).
  */
 export async function publishedRecipeViews(): Promise<RecipeView[]> {
-  const [expansion, approved, overrides] = await Promise.all([
+  const [data, expansion, approved, overrides] = await Promise.all([
+    loadPublishedPipelineData(),
     loadActiveBorrowExpansion(),
     approvedCandidateIds(),
     loadActiveRecipeOverrides(),
   ]);
+  // Oppskrift-oppslag for underoppskrift-utflating: request-settet (live fra DB, ADR 0141).
+  const recipesById = new Map(data.recipes.map((recipe) => [recipe.id, recipe] as const));
   // Admin-overlegg (ADR 0132) endrer ingredienslista per oppskrift → rebygg de berørte visningene med
   // overleggene anvendt FØR `pipelineRecipeView` (som regner skår på nytt fra lista – admin overstyrer
-  // aldri skår). Sjelden (admin-redigert), så ingen caching her; den raske statiske/borrow-stien
-  // beholdes når det ikke finnes overlegg.
+  // aldri skår). Sjelden (admin-redigert), så ingen caching her; den cachede borrow-stien beholdes når
+  // det ikke finnes overlegg.
   if (overrides.size > 0) {
-    const data = loadPublishedPipelineData();
     const embedded = data.recipes.map((recipe) =>
-      pipelineRecipeView(applyRecipeOverrideIfAny(recipe, overrides), expansion),
+      pipelineRecipeView(applyRecipeOverrideIfAny(recipe, overrides), expansion, recipesById),
     );
     const reviewable = new Map(
       data.reviewable.map(
         (entry) =>
           [
             entry.candidateId,
-            pipelineRecipeView(applyRecipeOverrideIfAny(entry.recipe, overrides), expansion),
+            pipelineRecipeView(
+              applyRecipeOverrideIfAny(entry.recipe, overrides),
+              expansion,
+              recipesById,
+            ),
           ] as const,
       ),
     );
     return mergeApprovedReviewableViews(embedded, reviewable, approved);
   }
-  if (expansion === SEED_BORROW_EXPANSION) {
-    return mergeApprovedReviewableViews(recipeViews, reviewableViewByCandidateId, approved);
-  }
-  const { embedded, reviewable } = activeBorrowViews(expansion);
+  const { embedded, reviewable } = activeBorrowViews(data, recipesById, expansion);
   return mergeApprovedReviewableViews(embedded, reviewable, approved);
 }
 
@@ -1162,8 +1178,10 @@ export async function publishedRecipeViewBySlug(slug: string): Promise<RecipeVie
  * modellen (f.eks. veiledet matlaging). Deduplisert på id (innbakt vinner).
  */
 export async function publishedRecipes(): Promise<Recipe[]> {
-  const approved = await approvedCandidateIds();
-  const data = loadPublishedPipelineData();
+  const [data, approved] = await Promise.all([
+    loadPublishedPipelineData(),
+    approvedCandidateIds(),
+  ]);
   const byId = new Map(data.recipes.map((recipe) => [recipe.id, recipe]));
   if (approved.size > 0) {
     const slugs = new Set(data.recipes.map((recipe) => recipe.slug));

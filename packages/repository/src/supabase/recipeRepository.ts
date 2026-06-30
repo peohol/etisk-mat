@@ -202,12 +202,24 @@ export class SupabaseRecipeRepository implements Repository<Recipe> {
 
   async list(): Promise<Recipe[]> {
     const stored = await this.store.selectAll();
-    const recipes: Recipe[] = [];
-    for (const entry of stored) {
-      const source = await this.resolveSource(entry.row.source_snapshot_id);
-      recipes.push(fromRecipeRow(entry.row, entry.lines, source));
-    }
-    return recipes;
+    // Løs opp kildesnapshotene DEDUPET og PARALLELT (én selectById per distinkt snapshot-id), siden
+    // list() nå er på web-ens per-forespørsel-lese-sti (ADR 0141): unngå N+1 serielle rundturer der
+    // de fleste oppskriftene deler et fåtall snapshots.
+    const distinctSnapshotIds = [...new Set(stored.map((entry) => entry.row.source_snapshot_id))];
+    const sourceById = new Map<string, SourceMetadata>(
+      await Promise.all(
+        distinctSnapshotIds.map(async (id) => [id, await this.resolveSource(id)] as const),
+      ),
+    );
+    return stored.map((entry) => {
+      const source = sourceById.get(entry.row.source_snapshot_id);
+      if (source === undefined) {
+        throw new RepositoryError(
+          `Fant ikke source_snapshot "${entry.row.source_snapshot_id}" referert av en oppskrift.`,
+        );
+      }
+      return fromRecipeRow(entry.row, entry.lines, source);
+    });
   }
 
   async delete(id: string): Promise<void> {

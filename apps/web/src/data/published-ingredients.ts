@@ -11,7 +11,7 @@
 import type { Ingredient, IngredientCategory } from "@etisk-mat/domain";
 import { IngredientCategory as IngredientCategoryEnum } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { loadStaticPipelineData } from "@/data/published-recipes";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 
@@ -38,7 +38,7 @@ function categoryRank(category: IngredientCategory): number {
  */
 /** Eksportert for test: bygger katalogen med en gitt datalån-utvidelse (seed eller DB∪seed). */
 export function buildPublishedIngredients(borrowExpansion: BorrowExpansion): Ingredient[] {
-  const data = loadPublishedPipelineData();
+  const data = loadStaticPipelineData();
   const draftById = new Map(data.ingredientDrafts.map((draft) => [draft.id, draft]));
   const byId = new Map<string, Ingredient>();
   for (const recipe of data.recipes) {
@@ -120,7 +120,7 @@ function buildCanonicalIngredientOptions(): CanonicalIngredientOption[] {
   for (const ingredient of matvaretabellenImport.ingredients) {
     byId.set(ingredient.id, ingredient.canonicalName);
   }
-  for (const draft of loadPublishedPipelineData().ingredientDrafts) {
+  for (const draft of loadStaticPipelineData().ingredientDrafts) {
     if (!byId.has(draft.id)) byId.set(draft.id, draft.canonicalName);
   }
   return [...byId.entries()]

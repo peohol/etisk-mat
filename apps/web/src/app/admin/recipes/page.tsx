@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { loadStaticPipelineData } from "@/data/published-recipes";
 import { loadRecipeAdminStates } from "@/lib/supabase/recipe-admin-state";
 import { Banner, EmptyState, PageHeader, Section } from "../_components/admin-ui";
 import type { PillTone } from "../_components/labels";
@@ -64,7 +64,7 @@ export default async function AdminRecipesPage({
   const { status } = await searchParams;
   const banner = status ? STATUS_BANNER[status] : undefined;
 
-  const recipes = loadPublishedPipelineData().recipes;
+  const recipes = loadStaticPipelineData().recipes;
   const titleBySlug = new Map(recipes.map((recipe) => [recipe.slug, recipe.title]));
   const states = await loadRecipeAdminStates();
   const overlaySlugs = new Set(states.map((state) => state.recipeSlug));

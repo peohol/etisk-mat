@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { SupabaseIngredientRepository } from "@etisk-mat/repository";
 import { isIngredientUsed } from "@/data/ingredient-registry";
-import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { loadStaticPipelineData } from "@/data/published-recipes";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -30,7 +30,7 @@ export async function deleteIngredientFromRegistry(formData: FormData): Promise<
   if (!ingredientId) finish("error");
 
   // Aldri slett en ingrediens som er i bruk – uansett hva klienten sendte.
-  const recipes = loadPublishedPipelineData().recipes;
+  const recipes = loadStaticPipelineData().recipes;
   if (isIngredientUsed(ingredientId, recipes)) finish("inuse");
 
   const client = createSupabaseAdminClient();

@@ -3,7 +3,7 @@ import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
 import { recipeUsageByStorageId } from "@/data/ingredient-registry";
 import { getLiveIngredients } from "@/data/live-ingredients";
-import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { loadStaticPipelineData } from "@/data/published-recipes";
 import { Banner, EmptyState, Pill, PageHeader, Section } from "../_components/admin-ui";
 import type { PillTone } from "../_components/labels";
 import { deleteIngredientFromRegistry } from "./actions";
@@ -61,7 +61,7 @@ export default async function AdminIngredientRegistryPage({
   const banner = status ? STATUS_BANNER[status] : undefined;
 
   const result = await getLiveIngredients();
-  const usage = recipeUsageByStorageId(loadPublishedPipelineData().recipes);
+  const usage = recipeUsageByStorageId(loadStaticPipelineData().recipes);
   const items = result.status === "ok" ? result.items : [];
   const unused = items.filter((item) => (usage.get(item.ingredient.id) ?? 0) === 0);
   const used = items.filter((item) => (usage.get(item.ingredient.id) ?? 0) > 0);
