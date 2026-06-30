@@ -5,8 +5,15 @@ import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 import { loadSubstitutionsForRecipe } from "@/lib/supabase/ingredient-substitution";
 import { loadPipelineReference } from "@/data/published-recipes";
+import {
+  appliedSuggestionKey,
+  loadAgentSubstitutionEntries,
+  resolveAgentSuggestions,
+  type DisplayRecipeLines,
+} from "@/data/agent-substitution-suggestions";
 import { EmptyState, PageHeader } from "../_components/admin-ui";
 import { SubstitutionsAdmin, type AdminRecipe, type CorpusItem } from "./SubstitutionsAdmin";
+import { AgentSuggestionsReview } from "./AgentSuggestionsReview";
 
 export const metadata: Metadata = {
   title: "Substitusjoner (admin) – Etisk mat",
@@ -48,9 +55,18 @@ export default async function AdminSubstitutionsPage() {
   // De FAKTISK viste oppskriftene (samme kilde som oppskriftssiden), så admin ser alle ingrediensene
   // med vanlige navn og riktige linjeposisjoner.
   const views = await publishedRecipeViews();
+  // Forslag som ALLEREDE er lagret (samme kjøring + linje) – idempotent på tvers av reloads/økter (Codex P2).
+  const appliedKeys = new Set<string>();
   const recipes: AdminRecipe[] = await Promise.all(
     views.map(async (view) => {
       const subs = await loadSubstitutionsForRecipe(mapRecipeId(view.id));
+      for (const sub of subs) {
+        if (sub.provenanceRunId !== undefined) {
+          appliedKeys.add(
+            appliedSuggestionKey(view.id, sub.recipeIngredientPosition, sub.provenanceRunId),
+          );
+        }
+      }
       return {
         id: view.id,
         title: view.title,
@@ -63,6 +79,21 @@ export default async function AdminSubstitutionsPage() {
         })),
       };
     }),
+  );
+
+  // KI-forslag (ADR 0124/0140): løs de innebakte agent-forslagene mot de VISTE oppskriftene
+  // (linjenavn) + korpuset (alternativ-navn), så admin kan godkjenne dem på riktig linje.
+  const displayRecipesById = new Map<string, DisplayRecipeLines>(
+    recipes.map((recipe) => [recipe.id, { lineNames: recipe.lines.map((line) => line.name) }]),
+  );
+  const ingredientNameById = new Map<string, string>(
+    corpusIngredients.map((ingredient) => [ingredient.id, ingredient.canonicalName]),
+  );
+  const agentSuggestions = resolveAgentSuggestions(
+    loadAgentSubstitutionEntries(),
+    displayRecipesById,
+    ingredientNameById,
+    appliedKeys,
   );
 
   return (
@@ -79,6 +110,10 @@ export default async function AdminSubstitutionsPage() {
       ) : (
         <SubstitutionsAdmin recipes={recipes} corpus={corpus} />
       )}
+
+      {agentSuggestions.length > 0 ? (
+        <AgentSuggestionsReview suggestions={agentSuggestions} />
+      ) : null}
     </main>
   );
 }

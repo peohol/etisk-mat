@@ -86,9 +86,20 @@ persisteres deterministisk; et «usikker»-svar auto-innhentes ALDRI – det gå
    pnpm --filter @etisk-mat/worker agent substitutions submit --key eggerore
    ```
 
-   Det validerte forslaget lagres som artefakt (`…/suggestions.json`). Det persisteres IKKE til
-   databasen automatisk – det går gjennom admin-review før det blir en publisert `IngredientSubstitution`
-   (TODO Fase 7). Oppskrift→kontekst-sammenstillingen er også en senere orkestrator-slice.
+   Det validerte forslaget lagres som artefakt (`…/suggestions.json` + `run.json` + `meta.json`). Det
+   persisteres IKKE til databasen automatisk – det går gjennom admin-review.
+
+4. **Bak inn forslagene** så admin-flaten kan vise dem (committ den genererte fila etterpå):
+
+   ```bash
+   pnpm sync:substitution-suggestions
+   ```
+
+5. **Godkjenn i admin** på `/admin/substitutions` under «KI-forslag til vurdering»: hvert forslag vises
+   med oppskrift/linje + alternativer. «Godkjenn» fester en kilde (manual_entry) og lagrer det som en
+   vanlig `IngredientSubstitution` (sporbar til agent-kjøringen via `provenanceRunId`); det vises da på
+   oppskriftssiden og i matlagingsmodus. Posisjon valideres mot den VISTE oppskriften – et forslag kan
+   aldri lande på feil linje.
 
 ## Hvorfor håndtrykk og ikke direkte API?
 

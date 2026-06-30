@@ -116,6 +116,15 @@ export type {
   IngredientDataBorrowRowStore,
 } from "./supabase/ingredientDataBorrowRow";
 
+// Supabase-backet IngredientWelfareSource-repository (redigerbar kildedyr-klassifisering; ADR 0131-speil).
+export { SupabaseIngredientWelfareSourceRepository } from "./supabase/ingredientWelfareSourceRepository";
+export { createSupabaseIngredientWelfareSourceStore } from "./supabase/ingredientWelfareSourceStore";
+export { fromIngredientWelfareSourceRow } from "./supabase/ingredientWelfareSourceRow";
+export type {
+  IngredientWelfareSourceRow,
+  IngredientWelfareSourceRowStore,
+} from "./supabase/ingredientWelfareSourceRow";
+
 // Supabase-backet RecipeOverride-repository (admin-redigering, ADR 0132).
 export { SupabaseRecipeOverrideRepository } from "./supabase/recipeOverrideRepository";
 export { createSupabaseRecipeOverrideStore } from "./supabase/recipeOverrideStore";
