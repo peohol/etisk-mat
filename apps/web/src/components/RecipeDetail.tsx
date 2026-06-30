@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
@@ -31,6 +31,8 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { RecipeUserRatings, type RecipeUserRatingsProps } from "@/components/RecipeUserRatings";
 import { energyScaleFactor } from "@/lib/energy-scaling";
+import { usePreferences } from "@/lib/preferences/usePreferences";
+import type { PersistedPreferences } from "@/lib/preferences/types";
 import { formatNok, roundPriceDisplay } from "@/lib/format-price";
 import { fmtQty } from "@/lib/format-quantity";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
@@ -248,6 +250,8 @@ export function RecipeDetail({
   userRatings,
   favorite,
   guidedSteps,
+  isLoggedIn = false,
+  serverInitial = null,
 }: {
   recipe: RecipeView;
   chips: RecipeCardChip[];
@@ -260,6 +264,10 @@ export function RecipeDetail({
    * med utstyr per steg. Utelatt → fall tilbake til de tekstbaserte stegene.
    */
   guidedSteps?: RecipeStep[];
+  /** Innlogget? Styrer om standard kcal-mål leses fra kontoen (server) eller localStorage. */
+  isLoggedIn?: boolean;
+  /** Innlogget brukers serverlagrede preferanser (kun for å lese standard kcal-mål). */
+  serverInitial?: PersistedPreferences | null;
 }) {
   const [servings, setServings] = useState(recipe.servings);
   // Per linje (indeks): brukerens valgte visning i vekslesekvensen, som NØKKEL (enhet + ev. delenhet,
@@ -278,6 +286,19 @@ export function RecipeDetail({
   // Oppskriftens naturlige kcal/porsjon (satt når energien er tilstrekkelig kildebelagt, Fase 8). Når
   // den finnes kan brukeren oppgi et kcal-mål, og ingredienslisten skaleres for å treffe det.
   const baseKcal = recipe.energyPerServingKcal;
+  // Standard kcal-mål fra preferansene («Bruk som standard» i søket). Når brukeren har slått det på,
+  // overstyrer det oppskriftens naturlige kcal automatisk når siden åpnes. Leses fra kontoen (innlogget)
+  // eller localStorage. Brukeren kan fortsatt endre/nullstille målet på selve oppskriftssiden.
+  const { prefs, ready: prefsReady } = usePreferences({ isLoggedIn, serverInitial });
+  const defaultTargetKcal = prefs.recipeFilters.applyTargetKcalAsDefault
+    ? prefs.recipeFilters.targetKcal
+    : null;
+  const [defaultApplied, setDefaultApplied] = useState(false);
+  useEffect(() => {
+    if (!prefsReady || defaultApplied) return;
+    setDefaultApplied(true);
+    if (defaultTargetKcal != null && baseKcal != null) setTargetKcal(defaultTargetKcal);
+  }, [prefsReady, defaultApplied, defaultTargetKcal, baseKcal]);
   // Ved delvis (men tilstrekkelig) energidekning er basen et ANSLAG: vis «~» og en fotnote, så et
   // kcal-mål ikke fremstår som mer presist enn grunnlaget tillater.
   const baseKcalIsEstimate = recipe.energyPerServingKcalIsEstimate;

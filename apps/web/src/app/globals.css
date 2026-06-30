@@ -822,6 +822,41 @@
 }
 
 /* ── Sheets / overlay ──────────────────────────────────────────────────────── */
+/* ── Global tooltip (portalert til <body>) ──────────────────────────────────────
+   Trigger-wrapperen er inline; selve boblen rendres via portal direkte på <body>
+   med `position: fixed`, så den aldri klippes av en scrollende/overflow-skjult
+   forelder. Plasseres over (eller under, nær toppen) triggeren av Tooltip-koden. */
+.em-tooltip-trigger {
+  display: inline-flex;
+  align-items: center;
+  cursor: help;
+  color: var(--em-ink-3);
+  line-height: 0;
+  border-radius: 999px;
+}
+.em-tooltip-trigger:hover,
+.em-tooltip-trigger:focus-visible {
+  color: var(--em-accent);
+  outline: none;
+}
+.em-tooltip {
+  position: fixed;
+  z-index: 300;
+  max-width: 260px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--em-ink);
+  color: #fffdf7;
+  font-family: var(--em-font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 8px 24px rgba(var(--em-shadow), 0.28);
+  pointer-events: none;
+}
+
 .em-overlay {
   position: fixed;
   inset: 0;

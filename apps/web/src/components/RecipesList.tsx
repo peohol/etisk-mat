@@ -9,7 +9,7 @@ import type {
   Score,
   ScoreDimension,
 } from "@etisk-mat/domain";
-import { EmptyState, Icon, scaleColor, scoreState } from "@etisk-mat/ui";
+import { EmptyState, Icon, Tooltip, scaleColor, scoreState } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { AllergenFilterControl } from "@/components/AllergenFilterControl";
@@ -245,6 +245,8 @@ function FilterRail({
   setSortDir,
   targetKcal,
   setTargetKcal,
+  applyKcalAsDefault,
+  setApplyKcalAsDefault,
   allergenControl,
 }: {
   filters: Filters;
@@ -257,6 +259,8 @@ function FilterRail({
   setSortDir: (dir: SortDir) => void;
   targetKcal: number | null;
   setTargetKcal: (value: number | null) => void;
+  applyKcalAsDefault: boolean;
+  setApplyKcalAsDefault: (value: boolean) => void;
   /** Gjenbrukbar allergen-kontroll (delt med «Hva kan jeg lage?»). */
   allergenControl: ReactNode;
 }) {
@@ -323,6 +327,19 @@ function FilterRail({
                   fontSize: 13,
                 }}
               />
+              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                <label className="em-checkrow" style={{ fontSize: 13, flex: "0 1 auto" }}>
+                  <input
+                    type="checkbox"
+                    checked={applyKcalAsDefault}
+                    onChange={(event) => setApplyKcalAsDefault(event.target.checked)}
+                  />
+                  Bruk som standard
+                </label>
+                <Tooltip content="Når dette er huket av, lagres kcal-målet ditt og brukes automatisk når du åpner en oppskrift – oppskriftens egen kcal per porsjon overstyres da. Er du innlogget, huskes valget på kontoen din; ellers lagres det i nettleseren. La det stå av for at hver oppskrift skal beholde sin naturlige porsjonsstørrelse.">
+                  <Icon name="help" size={15} />
+                </Tooltip>
+              </div>
             </div>
 
             <hr className="em-divider" />
@@ -457,6 +474,10 @@ export function RecipesList({
   const targetKcal = prefs.recipeFilters.targetKcal;
   const setTargetKcal = (value: number | null) =>
     updatePrefs({ recipeFilters: { ...prefs.recipeFilters, targetKcal: value } });
+  // «Bruk som standard»: huk av for at kcal-målet skal anvendes automatisk i oppskriftene.
+  const applyKcalAsDefault = prefs.recipeFilters.applyTargetKcalAsDefault;
+  const setApplyKcalAsDefault = (value: boolean) =>
+    updatePrefs({ recipeFilters: { ...prefs.recipeFilters, applyTargetKcalAsDefault: value } });
   const allResults = useMemo(
     () => applySort(applyFilters(items, q, filters), sortKey, sortDir, targetKcal),
     [items, q, filters, sortKey, sortDir, targetKcal],
@@ -549,6 +570,8 @@ export function RecipesList({
           setSortDir={setSortDir}
           targetKcal={targetKcal}
           setTargetKcal={setTargetKcal}
+          applyKcalAsDefault={applyKcalAsDefault}
+          setApplyKcalAsDefault={setApplyKcalAsDefault}
           allergenControl={
             <AllergenFilterControl
               ingredients={ingredients}

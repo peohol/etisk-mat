@@ -48,6 +48,7 @@ export type IconName =
   | "cart"
   | "star"
   | "ban"
+  | "help"
   | "gear";
 
 const PATHS: Record<IconName, ReactNode> = {
@@ -246,6 +247,14 @@ const PATHS: Record<IconName, ReactNode> = {
     <g>
       <circle cx="12" cy="12" r="8.5" />
       <path d="M6 6l12 12" />
+    </g>
+  ),
+  // Spørsmålstegn i en sirkel – hjelp/forklaring (hover-tooltip).
+  help: (
+    <g>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9.6 9.2a2.4 2.4 0 014.7.6c0 1.6-2.3 2-2.3 3.6" />
+      <circle cx="12" cy="16.6" r="0.4" fill="currentColor" />
     </g>
   ),
   // Tannhjul – admin/innstillinger. Åtte tenner (flate topper) rundt et nav med senterhull.

@@ -45,6 +45,7 @@ export {
 } from "./design";
 export type { NutritionRow, SourceLike } from "./design";
 export { Sheet } from "./Sheet";
+export { Tooltip } from "./Tooltip";
 export { ExplanationPanel } from "./ExplanationPanel";
 export type { ExplanationSubject } from "./ExplanationPanel";
 export { RatingStars, RatingHistogram, RatingStarIcon } from "./Rating";

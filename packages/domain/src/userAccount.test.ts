@@ -32,6 +32,7 @@ describe("RecipeFilterPreferences", () => {
     expect(p.sort).toBe("relevance");
     expect(p.sortDir).toBe("desc");
     expect(p.targetKcal).toBeNull();
+    expect(p.applyTargetKcalAsDefault).toBe(false);
     expect(p.meals).toEqual([]);
     expect(p.minHealth).toBe(0);
     expect(p.minEnvironment).toBe(0);
@@ -44,10 +45,12 @@ describe("RecipeFilterPreferences", () => {
       sort: "ratio-health",
       sortDir: "asc",
       targetKcal: 600,
+      applyTargetKcalAsDefault: true,
     });
     expect(p.sort).toBe("ratio-health");
     expect(p.sortDir).toBe("asc");
     expect(p.targetKcal).toBe(600);
+    expect(p.applyTargetKcalAsDefault).toBe(true);
   });
 
   it("avviser ugyldig sortering/retning og ikke-positivt kcal-mål", () => {
