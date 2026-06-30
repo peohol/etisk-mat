@@ -1,4 +1,4 @@
--- ADR 0137: persistér oppskriftenes VISNINGSFELTER (forutsetning for at web kan lese oppskrifter
+-- ADR 0136: persistér oppskriftenes VISNINGSFELTER (forutsetning for at web kan lese oppskrifter
 -- live fra databasen, steg 2 i ADR 0133).
 --
 -- `recipes`-tabellen lagret før bare et delsett (title/slug/description/servings/steps/tags/status/
