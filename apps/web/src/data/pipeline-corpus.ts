@@ -73,8 +73,10 @@ export function loadFallbackRecipes(): Recipe[] {
   if (cached) return cached;
   const pipelineDir = findPipelineDir();
   if (pipelineDir === undefined) {
-    cached = [];
-    return cached;
+    // Ikke memoiser: hvis katalogen ikke ble funnet på et tidlig kall (f.eks. en cold-start-race før
+    // de traced filene er på plass), ville `cached = []` frosset en tom liste for hele instans-levetiden
+    // (`[]` er truthy). Returner tomt UTEN å cache, så et senere kall kan prøve på nytt.
+    return [];
   }
 
   // Strukturerte steg per kandidat (ADR 0104): nyere oppskrifter bærer `structuredSteps` direkte; for
