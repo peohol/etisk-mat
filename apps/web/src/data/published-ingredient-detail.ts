@@ -18,6 +18,7 @@ import {
   type BorrowExpansion,
   type IngredientDataBorrowInfo,
 } from "@/data/ingredient-data-borrow";
+import { SEED_WELFARE_EXPANSION } from "@/data/ingredient-welfare-source";
 import { loadPipelineReference } from "@/data/published-recipes";
 
 /** `health`-bevis (per 100 g) per ingrediens-id fra korpuset, for næringstabell + helseskår. */
@@ -199,6 +200,12 @@ export function publishedIngredientNutrition(
   // Den aktive datalån-utvidelsen (DB∪seed). Default = seed/fallback, så statiske stier og tester
   // er upåvirket; ingredienssiden sender inn DB∪seed per forespørsel så admin-innlagte lån slår ut.
   borrowExpansion: BorrowExpansion = SEED_BORROW_EXPANSION,
+  // Velferdsbevis-kart (DB∪seed, ADR 0131-speil). Default = seed; ingredienssiden sender inn DB∪seed
+  // per forespørsel så et admin-innlagt kildedyr slår ut i velferdsskåren.
+  welfareEvidenceByIngredientId: ReadonlyMap<
+    string,
+    EvidenceItem[]
+  > = SEED_WELFARE_EXPANSION.welfareEvidenceByIngredientId,
 ): PublishedIngredientNutrition {
   // Union korpus-bevis med admin-innlagte næringsbevis (enter_data), så et manuelt fylt hull teller
   // i BÅDE næringstabellen og helseskåren – konsistent med oppskriftsskåringen. Korpus FØRST, så
@@ -239,8 +246,9 @@ export function publishedIngredientNutrition(
     }
   }
 
-  // Miljø/velferd: delt, korpus-uavhengig beregning fra `@etisk-mat/impact` (Fase 5).
-  const impact = ingredientImpactScores(ingredient);
+  // Miljø/velferd: delt, korpus-uavhengig beregning fra `@etisk-mat/impact` (Fase 5). Velferd følger
+  // det per-forespørsel-DB∪seed-kildedyret (ADR 0131-speil) når ingredienssiden sender det inn.
+  const impact = ingredientImpactScores(ingredient, welfareEvidenceByIngredientId);
 
   // Datalån (ADR 0130): «lånt fra X»-info når næring og/eller tetthet faktisk ble lånt for ingrediensen.
   const borrow: IngredientDataBorrowInfo | null = borrowExpansion.borrowInfoFor(ingredient.id);

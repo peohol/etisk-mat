@@ -26,6 +26,7 @@ import { roundToSignificantDigits } from "@/lib/format-quantity";
 import { loadPublishedIngredientBySlug } from "@/data/published-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
+import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { massFactProvenanceFor } from "@/data/ingredient-mass-provenance";
 import { getLiveIngredientDetail } from "@/data/live-ingredients";
@@ -310,8 +311,9 @@ export default async function IngredientDetailPage({
   // Aktive datalån (DB∪seed, ADR 0131): brukes både til lånt næring/«lånt fra X»-banner og til å sette
   // lånt tetthet på katalog-ingrediensen, så admin-innlagte lån slår ut her uten ny deploy.
   // Katalog-ingrediensen (DB∪seed: lånt tetthet satt + DB-utlånere har en side), ellers en live-rad.
-  const [borrowExpansion, published, live] = await Promise.all([
+  const [borrowExpansion, welfareExpansion, published, live] = await Promise.all([
     loadActiveBorrowExpansion(),
+    loadActiveWelfareExpansion(),
     loadPublishedIngredientBySlug(slug),
     getLiveIngredientDetail(slug),
   ]);
@@ -335,7 +337,13 @@ export default async function IngredientDetailPage({
 
   const aliases = aliasesFor(ingredient.id).map((alias) => alias.alias);
   // Næring + helseskår: fra Matvaretabellen-korpuset for katalog-ingredienser, ellers fra databasen.
-  const corpus = published ? publishedIngredientNutrition(published, borrowExpansion) : null;
+  const corpus = published
+    ? publishedIngredientNutrition(
+        published,
+        borrowExpansion,
+        welfareExpansion.welfareEvidenceByIngredientId,
+      )
+    : null;
   const evidence = corpus ? corpus.evidence : live.status === "ok" ? live.detail.evidence : [];
   // Kildemerker for næringsradene: korpus-stien utleder dem (Matvaretabellen og/eller admin-innlagt,
   // så manuelt fylte rader ikke feilattribueres); live-stien er Matvaretabellen-basert.
@@ -382,7 +390,10 @@ export default async function IngredientDetailPage({
   // korpuset) har derimot bevisene kun i Supabase, så vi bruker det live-detaljen hentet derfra – ellers
   // ville f.eks. en admin-innlagt live-ingrediens vist «Ikke vurdert» selv med bevis i databasen.
   const liveDetail = live.status === "ok" ? live.detail : null;
-  const impact = !published && liveDetail ? liveDetail.impact : ingredientImpactScores(ingredient);
+  const impact =
+    !published && liveDetail
+      ? liveDetail.impact
+      : ingredientImpactScores(ingredient, welfareExpansion.welfareEvidenceByIngredientId);
   const environmentScore = impact.environmentScore;
   const environmentSources = impact.environmentSources;
   const welfareScore = impact.welfareScore;

@@ -155,13 +155,23 @@ export function impactScoresFromEvidence(
  * (og tomme kildelister) når ingrediensens id ikke finnes i datasettene, eller når formelen ikke faktisk
  * brukte bevis. Uavhengig av korpus-medlemskap.
  */
-export function ingredientImpactScores(ingredient: Ingredient): IngredientImpactScores {
+export function ingredientImpactScores(
+  ingredient: Ingredient,
+  // Velferdsbevis-kart (DB∪seed, ADR 0131-speil). Default = det statiske seed-kartet, så statiske
+  // stier og tester er upåvirket; ingredienssiden sender inn DB∪seed per forespørsel så et admin-
+  // innlagt kildedyr faktisk slår ut i velferdsskåren. Miljøbevisene er ikke kildedyr-styrt og holdes
+  // på det statiske kartet.
+  welfareEvidenceByIngredientId: ReadonlyMap<
+    string,
+    EvidenceItem[]
+  > = pipelineWelfareEvidenceByIngredientId,
+): IngredientImpactScores {
   const environmentEvidence = [
     ...(pipelineEnvironmentEvidenceByIngredientId.get(ingredient.id) ?? []),
     ...(adminEnvironmentEvidenceByIngredientId.get(ingredient.id) ?? []),
   ];
   const welfareEvidence = [
-    ...(pipelineWelfareEvidenceByIngredientId.get(ingredient.id) ?? []),
+    ...(welfareEvidenceByIngredientId.get(ingredient.id) ?? []),
     ...(adminWelfareEvidenceByIngredientId.get(ingredient.id) ?? []),
   ];
   return impactScoresFromEvidence(ingredient, environmentEvidence, welfareEvidence);
