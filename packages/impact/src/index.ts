@@ -863,17 +863,33 @@ export const pipelineEnvironmentEvidenceByIngredientId: ReadonlyMap<string, Evid
  * Alt kildebelagt DYREVELFERDsbevis per Matvaretabellen-ingrediens-id (melkeku), for pipelinens
  * skåringssteg (ADR 0075; samme mønster som miljø i ADR 0069). Kun `ing-mvt-*`-ids.
  */
-export const pipelineWelfareEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = (() => {
-  // Drevet av KILDEDYR-seedet (ADR 0136): hver pipeline-ingrediens (`ing-mvt-*`) med en kildedyr-
-  // klassifisering får velferdsbevis fra den dyrespesifikke rubrikken. Dekker melkeku (alle
-  // kumelkprodukter) og verpehøne (egg). Ingrediens uten kildedyr → ingen bevis → «Ikke vurdert».
+/**
+ * Bygger velferdsbevis-kartet (wq_*, per `ing-mvt-*`-ingrediens) fra en liste kildedyr-klassifiseringer
+ * (ADR 0136). Ren funksjon: hver klassifisering gir velferdsbevis fra den dyrespesifikke rubrikken;
+ * ingrediens uten kildedyr → ingen bevis → «Ikke vurdert» (ADR 0135). Eksponert som en SEAM for DB∪seed-
+ * laget (ADR 0131-speil): web/worker kan union-e DB-klassifiseringer over seedet (`unionIngredient-
+ * WelfareSources`) og bygge et per-forespørsel-kart med samme deterministiske avledning. Kun `ing-mvt-*`
+ * (pipeline-korpuset), som det module-nivå-kartet under.
+ */
+export function buildPipelineWelfareEvidence(
+  sources: readonly IngredientWelfareSource[],
+): Map<string, EvidenceItem[]> {
   const map = new Map<string, EvidenceItem[]>();
-  for (const src of INGREDIENT_WELFARE_SOURCES) {
+  for (const src of sources) {
     if (!src.ingredientId.startsWith("ing-mvt-")) continue;
     map.set(src.ingredientId, welfareEvidenceForSource(src.ingredientId, src.sourceAnimal));
   }
   return map;
-})();
+}
+
+/**
+ * Alt kildebelagt DYREVELFERDsbevis per Matvaretabellen-ingrediens-id, for pipelinens skåringssteg.
+ * Drevet av KILDEDYR-seedet (ADR 0136) via `buildPipelineWelfareEvidence`. Dekker melkeku (alle
+ * kumelkprodukter) og verpehøne (egg). DB-redigerte klassifiseringer (ADR 0131-speil) union-es inn
+ * per forespørsel i web/worker-laget (egen slice), ikke her.
+ */
+export const pipelineWelfareEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> =
+  buildPipelineWelfareEvidence(INGREDIENT_WELFARE_SOURCES);
 
 export * from "./pooreNemecek";
 export {
