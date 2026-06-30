@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { EvidenceItem, Ingredient } from "@etisk-mat/domain";
-import type { IngredientWelfareSource, SourceMetadata, WelfareSourceAnimal } from "@etisk-mat/domain";
+import { EvidenceItem, Ingredient, WelfareSourceAnimal, unionIngredientWelfareSources } from "@etisk-mat/domain";
+import type { IngredientWelfareSource, SourceMetadata } from "@etisk-mat/domain";
 import {
   mapDairyCattleWelfareRubric,
   mapDeforestationRisk,
@@ -11,6 +11,7 @@ import {
   type DeforestationRisk,
 } from "@etisk-mat/scoring";
 import acquiredWelfareJson from "./fixtures/acquired-welfare-selection.json";
+import acquiredWelfareSourcesJson from "./fixtures/acquired-welfare-sources.json";
 import {
   buildPooreNemecekEvidence,
   pooreNemecekSource,
@@ -523,6 +524,28 @@ export const ACQUIRED_CATTLE_WELFARE_SELECTION: readonly string[] = z
   .parse(acquiredWelfareJson)
   .map((entry) => entry.ingredientId);
 
+/**
+ * GENERALISERT auto-hentet kildedyr-mapping (ADR 0138): bærer `sourceAnimal` per ingrediens, så ALLE
+ * rubrikk-dekte dyr (ikke bare melkeku) kan auto-innhentes. Validerer
+ * `acquired-welfare-sources.json`. `sourceAnimal` er bundet til `WelfareSourceAnimal`, så et oppdiktet/
+ * ikke-rubrikk-dekt dyr avvises ved innlasting. Skrives av `runWelfareAcquire`.
+ */
+export const WelfareSourceSelectionSchema = z.object({
+  ingredientId: z.string().min(1),
+  sourceAnimal: WelfareSourceAnimal,
+  rationale: z.string().min(1).optional(),
+});
+
+/** Auto-hentede kildedyr-klassifiseringer (generalisert, ADR 0138). Validert ved innlasting. */
+export const ACQUIRED_WELFARE_SOURCES: readonly IngredientWelfareSource[] = z
+  .array(WelfareSourceSelectionSchema)
+  .parse(acquiredWelfareSourcesJson)
+  .map((entry) => ({
+    ingredientId: entry.ingredientId,
+    sourceAnimal: entry.sourceAnimal,
+    rationale: entry.rationale ?? `Auto-innhentet kildedyr-klassifisering: ${entry.sourceAnimal} (ADR 0138).`,
+  }));
+
 function buildCattleWelfareEvidence(ingredientId: string): EvidenceItem[] {
   return cattleWelfareRubric.subscores.map((row) =>
     EvidenceItem.parse({
@@ -674,22 +697,27 @@ export function welfareEvidenceForSource(
  * forblir «Ikke vurdert» (ADR 0135).
  */
 export const INGREDIENT_WELFARE_SOURCES: readonly IngredientWelfareSource[] = (() => {
-  const byId = new Map<string, IngredientWelfareSource>();
+  const seed: IngredientWelfareSource[] = [];
   for (const id of [...CATTLE_WELFARE_SELECTION, ...ACQUIRED_CATTLE_WELFARE_SELECTION]) {
     if (NON_NORWEGIAN_DAIRY_IDS.has(id)) continue;
-    byId.set(id, {
+    seed.push({
       ingredientId: id,
       sourceAnimal: "melkeku",
       rationale: "Kumelkprodukt – arver melkeku-velferd (samme dyr som melk, ADR 0136).",
     });
   }
   // Egg (verpehøns) i pipeline-korpuset. Eksempel-korpusets «ing-egg» dekkes separat under.
-  byId.set("ing-mvt-egg", {
+  seed.push({
     ingredientId: "ing-mvt-egg",
     sourceAnimal: "verpehøne",
     rationale: "Egg/eggprodukt – arver verpehøne-velferd (ADR 0136).",
   });
-  return [...byId.values()];
+  // GENERALISERTE auto-hentede klassifiseringer (ADR 0138): union over seedet (siste vinner per
+  // ingrediens, som datalån ADR 0131). Disse bærer eksplisitt `sourceAnimal`, så sau/lam/geit (og ev.
+  // andre rubrikk-dekte dyr) auto-innhentes – ikke bare melkeku. Utlendinger (parmesan) holdes
+  // fortsatt ute som forsvar i dybden.
+  const acquired = ACQUIRED_WELFARE_SOURCES.filter((src) => !NON_NORWEGIAN_DAIRY_IDS.has(src.ingredientId));
+  return unionIngredientWelfareSources(seed, acquired);
 })();
 
 /** Melkeku-velferdsbevis (wq_*, [0,100]) per meieri-ingrediens-id – avledet av kildedyr-seedet. */

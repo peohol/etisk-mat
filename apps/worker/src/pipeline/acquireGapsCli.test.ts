@@ -160,10 +160,11 @@ describe("handleAcquireGaps (ADR 0076)", () => {
     expect(brokkoli).not.toContain("manuell vurdering");
     // Kategori raffinert fra P&N-produktet (Brassicas → grønnsak), ikke det grove «annet» (ADR 0076).
     expect(brokkoli).toContain("[grønnsak]");
-    // Fløte (meieri): dyrevelferd hentes IKKE automatisk (norsk-spesifikk rubrikk) → DELVIS + review.
+    // Fløte (meieri): kildedyret er ukjent (meieri kan være ku/geit/sau), så velferd kan ikke
+    // auto-innhentes deterministisk → DELVIS + flagg for kildedyr-klassifisering (ADR 0138).
     const flote = result.message.split("\n").find((l) => l.includes("ing-flote")) ?? "";
     expect(flote).toContain("DELVIS");
-    expect(flote).toContain("dyrevelferd (bekreft norsk opphav");
+    expect(flote).toContain("dyrevelferd (kildedyr ukjent");
     expect(result.message).not.toContain("dyrevelferd (melkeku)");
     // Banan (P&N «Bananas» er bevisst utelatt fra biodiversitets-rubrikken) → biodiversitet til review.
     const banan = result.message.split("\n").find((l) => l.includes("ing-banan")) ?? "";

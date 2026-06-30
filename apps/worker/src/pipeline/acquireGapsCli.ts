@@ -45,6 +45,13 @@ import { recipeCanonicalizationReferences } from "./steps";
  * notat) – aldri til `needsReview` og aldri endret `outcome`. Vi fabrikkerer aldri priser.
  */
 
+/**
+ * Animalske ingredienskategorier der dyrevelferd er relevant og kildedyret må være kjent (ADR 0138).
+ * Meieri/kjøtt/fisk kan komme fra ulike dyr, så uten kjent kildedyr kan velferd ikke auto-innhentes
+ * deterministisk – ingrediensen flagges for klassifisering i stedet for å gjette.
+ */
+const ANIMAL_WELFARE_CATEGORIES: ReadonlySet<string> = new Set(["meieri", "kjøtt", "fisk_skalldyr"]);
+
 export interface AcquireGapsResult {
   message: string;
   ok: boolean;
@@ -275,16 +282,19 @@ export async function handleAcquireGaps(
       else if (bio.status === "no_suggestion") needsReview.push("biodiversitet");
     }
 
-    // Dyrevelferd hentes IKKE automatisk: melkeku-rubrikken er NORSK-spesifikk (Animalia/regelverk),
-    // og katalog-matchingen kan ikke bekrefte opphav (f.eks. importert ost). Flagg meieri for manuell
-    // vurdering i stedet for å påføre norsk velferdsprovenans på antagelse (Codex P2 / provenans-prinsippet).
-    // Kjente ikke-norske meierivarer (denylisten) er allerede avklart (ingen melkeku-rubrikk) – ikke review.
+    // Dyrevelferd følger KILDEDYRET (ADR 0136), og velferd auto-innhentes når kildedyret er kjent og
+    // rubrikk-dekt (ADR 0138): da har ingrediensen allerede velferdsbevis (welfareMapped) og trenger
+    // INGEN review. Er ingrediensen animalsk (meieri/kjøtt/fisk) men UTEN kjent kildedyr, kan vi ikke
+    // gjette dyret deterministisk (meieri kan være ku/geit/sau; kjøtt storfe/sau/lam/kylling/gris) –
+    // den flagges for kildedyr-klassifisering (agent, ADR 0138) eller admin (`missing_welfare`), aldri
+    // påført en feil verdi (ADR 0135). Kjente ikke-norske varer (denylisten) er allerede avklart.
     if (
-      category === "meieri" &&
+      category !== undefined &&
+      ANIMAL_WELFARE_CATEGORIES.has(category) &&
       !welfareMapped.has(ingredientId) &&
       !nonNorwegianDairy.has(ingredientId)
     ) {
-      needsReview.push("dyrevelferd (bekreft norsk opphav → acquire-welfare)");
+      needsReview.push("dyrevelferd (kildedyr ukjent → klassifiser kildedyr)");
     }
 
     // Pris (Kassalapp, ADR 0090) – BEST-EFFORT, helt utenfor outcome/needsReview (ADR 0089).
