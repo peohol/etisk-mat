@@ -12,7 +12,7 @@ import {
 } from "@etisk-mat/impact";
 import { environmentScoreV1, welfareScoreV1 } from "@etisk-mat/scoring";
 import type { SourceLike } from "@etisk-mat/ui";
-import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { loadStaticPipelineData } from "@/data/published-recipes";
 
 /** Kildemerker for de kildebelagte miljø-/velferdsdatasettene (provenance, CLAUDE.md). */
 const IMPACT_SOURCE_TAGS: Record<string, SourceLike> = {
@@ -94,7 +94,7 @@ function adminEvidenceByDimension(
   dimension: "environment" | "welfare",
 ): Map<string, EvidenceItem[]> {
   const map = new Map<string, EvidenceItem[]>();
-  for (const evidence of loadPublishedPipelineData().adminEvidence) {
+  for (const evidence of loadStaticPipelineData().adminEvidence) {
     if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
     if (evidence.dimension !== dimension) continue;
     const list = map.get(evidence.subjectId) ?? [];

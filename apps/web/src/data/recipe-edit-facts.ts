@@ -7,11 +7,11 @@
 // redigeringen ev. utvides til DB∪seed. Trygt: ingen stille tap, kun strengere gate.
 
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { loadStaticPipelineData } from "@/data/published-recipes";
 import type { IngredientEditFacts } from "@/data/recipe-edit-apply";
 
 export const editFactsByIngredientId: ReadonlyMap<string, IngredientEditFacts> = new Map(
-  [...matvaretabellenImport.ingredients, ...loadPublishedPipelineData().ingredientDrafts].map(
+  [...matvaretabellenImport.ingredients, ...loadStaticPipelineData().ingredientDrafts].map(
     (ingredient) => [
       ingredient.id,
       {

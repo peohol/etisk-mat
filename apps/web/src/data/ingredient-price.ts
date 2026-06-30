@@ -7,7 +7,7 @@
 import type { EvidenceItem } from "@etisk-mat/domain";
 import { kassalappPriceSelection } from "@etisk-mat/public-data";
 import type { SourceLike } from "@etisk-mat/ui";
-import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { loadStaticPipelineData } from "@/data/published-recipes";
 
 export interface IngredientPriceView {
   /** Hovedtall: representativ hverdagspris (kr/kg). */
@@ -80,7 +80,7 @@ export function priceViewFromEvidence(evidence: readonly EvidenceItem[]): Ingred
  */
 const adminPriceEvidenceByIngredientId = (() => {
   const map = new Map<string, EvidenceItem[]>();
-  for (const ev of loadPublishedPipelineData().adminEvidence) {
+  for (const ev of loadStaticPipelineData().adminEvidence) {
     if (ev.subjectType !== "ingredient" || ev.subjectId === undefined) continue;
     if (ev.dimension !== "price") continue;
     const list = map.get(ev.subjectId) ?? [];

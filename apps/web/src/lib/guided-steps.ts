@@ -2,7 +2,7 @@ import "server-only";
 import type { Ingredient, Recipe, RecipeStep } from "@etisk-mat/domain";
 import { buildGuidedSteps } from "@etisk-mat/scoring";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { loadStaticPipelineData } from "@/data/published-recipes";
 
 /**
  * Autoritative strukturerte steg for en oppskrift (ADR 0026/0104).
@@ -16,7 +16,7 @@ import { loadPublishedPipelineData } from "@/data/published-recipes";
 
 const ingredientsById: ReadonlyMap<string, Ingredient> = new Map<string, Ingredient>([
   ...matvaretabellenImport.ingredients.map((ingredient) => [ingredient.id, ingredient] as const),
-  ...loadPublishedPipelineData().ingredientDrafts.map(
+  ...loadStaticPipelineData().ingredientDrafts.map(
     (ingredient) => [ingredient.id, ingredient] as const,
   ),
 ]);

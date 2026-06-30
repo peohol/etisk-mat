@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { loadStaticPipelineData } from "@/data/published-recipes";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { applyRecipeOverride } from "@/data/recipe-override";
 import { isUnitUsableForLine, resolvableUnitsForLine } from "@/data/recipe-edit-apply";
@@ -36,7 +36,7 @@ const STATUS_BANNER: Record<string, { tone: PillTone; text: string }> = {
 
 /** Ingrediensnavn (kanonisk) per id, fra korpuset – for å vise vanlige navn i editoren. */
 const nameByIngredientId = new Map<string, string>(
-  [...matvaretabellenImport.ingredients, ...loadPublishedPipelineData().ingredientDrafts].map(
+  [...matvaretabellenImport.ingredients, ...loadStaticPipelineData().ingredientDrafts].map(
     (ingredient) => [ingredient.id, ingredient.canonicalName],
   ),
 );

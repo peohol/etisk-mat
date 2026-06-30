@@ -11,7 +11,7 @@
 import type { Ingredient } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { loadStaticPipelineData } from "@/data/published-recipes";
 import { resolveLineSubstitutions, type LineSubstitutionView } from "@/data/recipe-substitutions";
 import { loadSubstitutionsForRecipe } from "@/lib/supabase/ingredient-substitution";
 
@@ -19,7 +19,7 @@ import { loadSubstitutionsForRecipe } from "@/lib/supabase/ingredient-substituti
 // + pipeline-utkast).
 const corpusById = new Map<string, Ingredient>([
   ...matvaretabellenImport.ingredients.map((ingredient) => [ingredient.id, ingredient] as const),
-  ...loadPublishedPipelineData().ingredientDrafts.map(
+  ...loadStaticPipelineData().ingredientDrafts.map(
     (ingredient) => [ingredient.id, ingredient] as const,
   ),
 ]);

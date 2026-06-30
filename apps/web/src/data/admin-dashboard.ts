@@ -6,7 +6,7 @@ import {
   type ReviewResolution,
 } from "@etisk-mat/domain";
 import { loadPipelineAdminData } from "./pipeline-admin";
-import { loadPublishedPipelineData } from "./published-recipes";
+import { loadStaticPipelineData } from "./published-recipes";
 import { loadAllReviewIssues } from "./review-issue";
 import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
@@ -55,7 +55,7 @@ export interface AdminDashboard {
 
 export async function loadAdminDashboard(): Promise<AdminDashboard> {
   const pipeline = loadPipelineAdminData();
-  const published = loadPublishedPipelineData();
+  const published = loadStaticPipelineData();
   const decisions = await loadIngredientReviewDecisions();
   const recipeDecisions = await loadRecipeReviewDecisions();
 

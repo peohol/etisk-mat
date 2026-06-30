@@ -4,7 +4,7 @@ import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 import { loadSubstitutionsForRecipe } from "@/lib/supabase/ingredient-substitution";
-import { loadPublishedPipelineData } from "@/data/published-recipes";
+import { loadStaticPipelineData } from "@/data/published-recipes";
 import { EmptyState, PageHeader } from "../_components/admin-ui";
 import { SubstitutionsAdmin, type AdminRecipe, type CorpusItem } from "./SubstitutionsAdmin";
 
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 // Korpus (Matvaretabellen + pipeline-utkast) for navneoppslag + søk.
 const corpusIngredients: Ingredient[] = [
   ...matvaretabellenImport.ingredients,
-  ...loadPublishedPipelineData().ingredientDrafts,
+  ...loadStaticPipelineData().ingredientDrafts,
 ];
 const corpusById = new Map<string, Ingredient>(
   corpusIngredients.map((ingredient) => [ingredient.id, ingredient] as const),

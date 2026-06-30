@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RecipeIngredient, RecipeOverride } from "@etisk-mat/domain";
-import { loadPublishedPipelineData } from "./published-recipes";
+import { loadStaticPipelineData } from "./published-recipes";
 import {
   applyRecipeOverride,
   applyRecipeOverrideIfAny,
@@ -39,7 +39,7 @@ describe("overridePreservesIngredientPositions", () => {
 });
 
 describe("applyRecipeOverride (mot en ekte bunt-oppskrift)", () => {
-  const recipe = loadPublishedPipelineData().recipes.find(
+  const recipe = loadStaticPipelineData().recipes.find(
     (r) => r.structuredSteps !== undefined && r.structuredSteps.length > 0 && r.ingredients.length >= 2,
   );
 
@@ -69,14 +69,14 @@ describe("applyRecipeOverride (mot en ekte bunt-oppskrift)", () => {
 
 describe("applyRecipeOverrideIfAny", () => {
   it("returnerer oppskriften UENDRET (referanselikt) uten et overlegg", () => {
-    const recipe = loadPublishedPipelineData().recipes[0];
+    const recipe = loadStaticPipelineData().recipes[0];
     expect(recipe).toBeDefined();
     if (!recipe) return;
     expect(applyRecipeOverrideIfAny(recipe, new Map())).toBe(recipe);
   });
 
   it("anvender overlegget når det finnes for oppskriften", () => {
-    const recipe = loadPublishedPipelineData().recipes[0];
+    const recipe = loadStaticPipelineData().recipes[0];
     if (!recipe) return;
     const override: RecipeOverride = { recipeId: recipe.id, ingredients: recipe.ingredients };
     const applied = applyRecipeOverrideIfAny(recipe, new Map([[recipe.id, override]]));
