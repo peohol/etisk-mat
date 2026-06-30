@@ -11,7 +11,7 @@ import {
   oppdrettslaksIngredient,
   pooreNemecekEnvironmentEvidence,
 } from "./sourced-impact";
-import { recipeViewBySlug } from "@/lib/recipe-data";
+import { recipeViewBySlug } from "@/lib/recipe-data.fixtures";
 
 const EGG_INGREDIENT = Ingredient.parse({
   id: "ing-egg",

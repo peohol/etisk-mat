@@ -96,7 +96,7 @@ function main(): number {
         return 0;
       }
       console.log(
-        "Skrev mapping til fixtures/acquired-environment-selection.json. Husk å committe. Kjør «pnpm --filter @etisk-mat/web sync:recipes» hvis en publisert oppskrift berøres.",
+        "Skrev mapping til fixtures/acquired-environment-selection.json. Husk å committe. Web skårer oppskrifter live (ADR 0141–0143), så effekten slår inn ved neste visning – intet bundle-steg.",
       );
       return 0;
   }

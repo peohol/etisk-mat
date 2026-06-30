@@ -18,7 +18,7 @@ import {
   type BorrowExpansion,
   type IngredientDataBorrowInfo,
 } from "@/data/ingredient-data-borrow";
-import { loadStaticPipelineData } from "@/data/published-recipes";
+import { loadPipelineReference } from "@/data/published-recipes";
 
 /** `health`-bevis (per 100 g) per ingrediens-id fra korpuset, for næringstabell + helseskår. */
 const healthEvidenceByIngredientId = new Map<string, EvidenceItem[]>();
@@ -38,7 +38,7 @@ for (const item of matvaretabellenImport.evidence as EvidenceItem[]) {
  */
 const adminHealthEvidenceByIngredientId = (() => {
   const map = new Map<string, EvidenceItem[]>();
-  for (const ev of loadStaticPipelineData().adminEvidence) {
+  for (const ev of loadPipelineReference().adminEvidence) {
     if (ev.subjectType !== "ingredient" || ev.subjectId === undefined) continue;
     if (ev.dimension !== "health") continue;
     const list = map.get(ev.subjectId) ?? [];

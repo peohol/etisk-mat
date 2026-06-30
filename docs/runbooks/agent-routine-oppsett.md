@@ -63,8 +63,9 @@ Supabase, ikke av git-aktivitet.
 ## Hva routinen gjør (oversikt)
 
 `intake-submissions` (admin-innsendinger fra Supabase → fil-innboks) → `start`/`run` (import-løypa) →
-`apply-review-issues` (effektuer admins per-problem-resolusjoner + re-kø) → `apply-recipe-reviews` +
-`sync:recipes` (effektuer admins godkjenninger) → commit + PR. Detaljene og de ufravikelige reglene står i
+`apply-review-issues` (effektuer admins per-problem-resolusjoner + re-kø) → `apply-recipe-reviews`
+(effektuer admins godkjenninger; web leser oppskrifter live fra DB, ADR 0141–0143 – `sync:reference`
+kjøres kun ved nytt ingrediens-utkast/admin-bevis) → commit + PR. Detaljene og de ufravikelige reglene står i
 [`routine-oppskriftsimport.md`](routine-oppskriftsimport.md).
 
 ## Desktop vs. web

@@ -54,7 +54,7 @@ persisteres deterministisk; et «usikker»-svar auto-innhentes ALDRI – det gå
    ```
 
    - **Entydig dyr** → klassifiseringen skrives til `acquired-welfare-sources.json` (commit den!).
-     Kjør `pnpm --filter @etisk-mat/web sync:recipes` hvis en publisert oppskrift berøres.
+     Web skårer oppskrifter live (ADR 0141–0143), så effekten slår inn ved neste visning – intet bundle-steg.
    - **«Usikker» (null)** → ingenting persistert; ingrediensen går til admin-review (`missing_welfare`).
    - **Ugyldig svar** → kjøringen stopper med valideringsfeil i klartekst. Rett svar-fila og send inn på nytt.
 

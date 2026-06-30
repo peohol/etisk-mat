@@ -5,7 +5,7 @@ import {
 } from "@etisk-mat/impact";
 import { environmentScoreV1 } from "@etisk-mat/scoring";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { recipeViews } from "@/lib/recipe-data";
+import { recipeViews } from "@/lib/recipe-data.fixtures";
 
 /**
  * FREMTIDSVAKT (ADR 0107): hver Matvaretabellen-korpusingrediens som FAKTISK BRUKES i en publisert

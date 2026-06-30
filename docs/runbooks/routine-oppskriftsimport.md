@@ -103,7 +103,10 @@ fil-køen:
 ```bash
 pnpm pipeline apply-recipe-reviews --dry-run   # vis hva som ville skje (leser beslutninger fra Supabase)
 pnpm pipeline apply-recipe-reviews             # godkjent → published (+ skårer), avvist → rejected
-pnpm --filter @etisk-mat/web sync:recipes      # bak den publiserte oppskriften inn i web-bunten
+# Web leser publiserte oppskrifter LIVE fra Supabase (ADR 0141–0143) – ikke noe oppskrifts-bundle lenger.
+# Kjør sync:reference KUN hvis et NYTT ingrediens-utkast / admin-bevis / needs_review-kandidat ble lagt
+# til (oppdaterer den committede referansedataen + ingrediens-katalogens id-indeks):
+pnpm --filter @etisk-mat/web sync:reference
 ```
 
 **Uten Supabase-nøkler (lokal beslutning, ADR 0097):** admin kan avgi godkjenn/forkast direkte på
@@ -174,8 +177,9 @@ GJØR DETTE:
    publisert fra utdatert oppskrifts-JSON.
 6. Effektuer så admins endelige vurderinger av needs_review-oppskrifter (ADR 0082), som ligger i
    Supabase: `pnpm pipeline apply-recipe-reviews` (godkjent → published + skårer, avvist → rejected).
-   Bak så de publiserte oppskriftene inn i web-bunten: `pnpm --filter @etisk-mat/web sync:recipes`.
-   Idempotent; hopper over kandidater som ikke står til vurdering.
+   Web leser publiserte oppskrifter live fra Supabase (ADR 0141–0143) – intet oppskrifts-bundle.
+   Kjør `pnpm --filter @etisk-mat/web sync:reference` KUN hvis et nytt ingrediens-utkast / admin-bevis /
+   needs_review-kandidat ble lagt til. Idempotent; hopper over kandidater som ikke står til vurdering.
 7. Hvis NOE ble endret (ny import, auto-hentede ingredienser, eller en effektuert vurdering): kjør
    `pnpm lint && pnpm typecheck && pnpm test` for å bekrefte at repoet er friskt. Commit endringene
    under data/pipeline/, korpus-fixturene `acquire-gaps` skrev (`packages/*/src/fixtures/`) OG den

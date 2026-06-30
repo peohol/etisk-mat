@@ -1,9 +1,9 @@
 // Seed-/forberedelsesfunksjon for det PUBLISERTE korpuset (oppskrifter + ingredienser) – ADR 0133.
 //
-// I dag bor de publiserte oppskriftene som filer i pipeline-køen (`data/pipeline/`) og bakes inn i
-// web-bundlet (`published-recipes.generated.json`); Supabase har skjemaet, men radene mangler. Denne
-// modulen lukker det gapet ved å skrive HELE det publiserte korpuset til repository-laget, slik at
-// databasen blir fasit (steg 1 i overgangen mot at web leser oppskrifter/ingredienser live fra DB).
+// De publiserte oppskriftene bor som filer i pipeline-køen (`data/pipeline/`). Denne modulen skriver
+// HELE det publiserte korpuset til repository-laget, slik at databasen blir fasit (steg 1 i overgangen
+// mot at web leser oppskrifter/ingredienser live fra DB – fullført i ADR 0141–0143, der web-oppskrifts-
+// bundlet er pensjonert og web leser live herfra).
 //
 // Mønsteret speiler eksempeloppskrift-seeden (`exampleRecipesSeed.ts`): rene `prepare…`-funksjoner
 // bygger validerte domeneobjekter og remapper fixture-id-er (+ referanser) til deterministiske

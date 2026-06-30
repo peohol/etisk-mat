@@ -33,8 +33,9 @@ import {
  *   - approved → needs_review → reviewed → published, oppskriften får status `published` + skårene påført.
  *   - rejected → needs_review → rejected, arkivert som RejectedCandidate (manual).
  *
- * `--dry-run` viser planen uten å skrive. Etter en faktisk kjøring må `pnpm --filter @etisk-mat/web
- * sync:recipes` kjøres for å bake den publiserte oppskriften inn i web-bunten (ADR 0070/0071).
+ * `--dry-run` viser planen uten å skrive. Web leser publiserte oppskrifter live fra Supabase
+ * (ADR 0141–0143); den publiserte oppskriften vises i appen når den finnes i DB (seedes via det
+ * publiserte korpuset, ADR 0133). Intet oppskrifts-bundle lenger.
  *
  * Beslutningene SLETTES bevisst IKKE: kandidat-id-ene er tilfeldige UUID-er (ingen gjenbruk slik som
  * ingrediensenes deterministiske `ing-<slug>`), så statussjekken alene gjør jobben idempotent, og raden
@@ -135,7 +136,7 @@ function formatPlan(plan: RecipeReviewApplicationPlan, dryRun: boolean): string 
   }
   if (!dryRun && plan.publish.length > 0) {
     lines.push(
-      "  Merk: kjør «pnpm --filter @etisk-mat/web sync:recipes» og commit den genererte fila for å vise oppskriften i appen.",
+      "  Merk: web leser oppskrifter live fra Supabase (ADR 0141–0143); oppskriften vises når den finnes i DB (seedes via det publiserte korpuset, ADR 0133).",
     );
   }
   return lines.join("\n");

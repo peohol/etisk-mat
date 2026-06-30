@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { recipeViewBySlug } from "./recipe-data";
+import { recipeViewBySlug } from "./recipe-data.fixtures";
 
 /**
  * Regresjonsvakt for at oppskriftens «Næring per porsjon» også viser MIKRONÆRING (mg/µg, ADR 0100).

@@ -488,15 +488,17 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         (degraderer til bundlet uten Supabase). Ingen produksjonsflate viser lenger et frosset
         oppskrifts-bilde; man trenger ikke kjøre `sync:recipes` for at admin skal se en nypublisert
         oppskrift. Bundlet er innsnevret til fallback + synkron referansedata + testfixtur.
-    - [ ] **Del D – full pensjonering av bundlet:** flytt den synkrone ingredienskatalogen
-          (`published-ingredients.ts`) + referansedataen (`ingredientDrafts`/`adminEvidence`, lest ved
-          modul-init av det uendrede `pipelineRecipeView`) til en prod-trygg, ikke-oppskrifts kilde, og
-          **slett deretter `published-recipes.generated.json` + `sync:recipes`** (i dag beholdt som
-          fallback/referanse/fixtur, ADR 0142). Når bundlet slettes: re-pek id-broens invariant-test
-          (`recipe-id-bridge.test.ts`, som verifiserer mot `loadStaticPipelineData()`) til en committet
-          fasit. Vurder også å lagre fixture-id-en i DB (`recipes.external_id`) som varig erstatning for
-          `recipe-${slug}`+unntakskart-broen. (Bevisst utsatt i del C – krever å endre den frosne
-          skåringsstien eller rippe sync→async gjennom søk/handleliste.)
+  - [x] **Del D – full pensjonering av bundlet (ADR 0143):** den synkrone referansedataen
+        (`ingredientDrafts`/`adminEvidence`/`reviewable`) + ingrediens-katalogens id-indeks
+        (`recipeIngredientIds`) er flyttet til en liten committet, IKKE-oppskrifts fil
+        (`pipeline-reference.generated.json`, via `pnpm sync:reference`), lest synkront ved modul-init via
+        `loadPipelineReference()`. `published-recipes.generated.json` + `sync-published-recipes.mjs` +
+        `pnpm sync:recipes` er **slettet**. Oppskriftene leses live fra DB; en Node-only filsystem-fallback
+        (`pipeline-corpus.ts`, `loadFallbackRecipes()`) leser den traced `data/pipeline/`-køen ved
+        forespørselstid (aldri prod-init) når Supabase er nede – dev/CI/tester og prod. `recipe-id-bridge.test.ts` + de pinnede
+        skår-/nærings-testene kjører nå mot `data/pipeline/`-fasiten. `recipeViews`/`recipeViewBySlug`
+        flyttet til Node-only test-fixturet `recipe-data.fixtures.ts`. `recipes.external_id`-kolonnen er
+        fortsatt bevisst utsatt (write-path-arbeid; den verifiserte id-broen dekker korpuset trygt).
 
 ## Historikk
 

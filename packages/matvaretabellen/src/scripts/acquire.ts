@@ -81,7 +81,7 @@ async function main(): Promise<number> {
         return 0;
       }
       console.log(
-        "Skrev snapshot-rad + mapping. Husk å committe fixtures/. Kjør «pnpm --filter @etisk-mat/web sync:recipes» hvis en publisert oppskrift berøres.",
+        "Skrev snapshot-rad + mapping. Husk å committe fixtures/. Web skårer oppskrifter live (ADR 0141–0143), så effekten slår inn ved neste visning – intet bundle-steg.",
       );
       return 0;
   }

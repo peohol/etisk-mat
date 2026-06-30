@@ -16,7 +16,8 @@ const nextConfig = {
   // (data/pipeline/) inn i serverless-funksjonene, slik at de dynamiske ADMIN-sidene kan lese køen
   // (kandidater/innboks) i runtime også på Vercel. Glob-ene løses fra prosjekt-roten (apps/web), så
   // køen i repo-roten må adresseres relativt (../../) – ikke ./data (Codex P2, PR #166). De PUBLISERTE
-  // oppskriftene leses ikke herfra lenger; de bakes inn som bundlet JSON (published-recipes.generated.json).
+  // oppskriftene leses LIVE fra Supabase (ADR 0141–0143); den traced køen brukes også som degraderings-
+  // fallback for oppskrifter (`pipeline-corpus.ts`) når Supabase er nede – ikke noe eget oppskrifts-bundle.
   outputFileTracingRoot: repoRoot,
   outputFileTracingIncludes: {
     "/**": ["../../data/pipeline/**"],

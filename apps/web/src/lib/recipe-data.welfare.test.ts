@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { recipeViewBySlug } from "./recipe-data";
+import { recipeViewBySlug } from "./recipe-data.fixtures";
 
 /**
  * Regresjonsvakt for at web-visningen mater DYREVELFERDSBEVIS inn i den live skåre-reberegningen
