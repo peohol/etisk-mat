@@ -2,7 +2,7 @@ import { z } from "zod";
 import { Id } from "./common";
 
 /**
- * Kildedyr-styrt dyrevelferd (ADR 0136).
+ * Kildedyr-styrt dyrevelferd (ADR 0137).
  *
  * Dyrevelferd er en egenskap ved KILDEDYRET, ikke ved prosesseringen. Alle produkter fra samme dyr
  * deler derfor samme velferdsskår: all KUMELK (melk, fløte, smør, ost, rømme, yoghurt …) får melkeku-
