@@ -1,12 +1,23 @@
 import { IngredientWelfareSource } from "@etisk-mat/domain";
 import { validate } from "@etisk-mat/validation";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { RepositoryValidationError } from "../errors";
+import { RepositoryError, RepositoryValidationError } from "../errors";
+import {
+  DEFAULT_PRODUCTION_POLICY,
+  FIXTURE_POLICY,
+  idMeetsPolicy,
+  type ProductionRepositoryOptions,
+  type ProductionRepositoryPolicy,
+} from "../policy";
 import {
   fromIngredientWelfareSourceRow,
   type IngredientWelfareSourceRowStore,
 } from "./ingredientWelfareSourceRow";
 import { createSupabaseIngredientWelfareSourceStore } from "./ingredientWelfareSourceStore";
+
+const DEFAULT_OPTIONS: ProductionRepositoryOptions = {
+  context: { environment: "production" },
+};
 
 /**
  * Repository for kildedyr-klassifiseringer (`IngredientWelfareSource`, ADR 0131-speil / ADR 0136/0138),
@@ -22,15 +33,26 @@ import { createSupabaseIngredientWelfareSourceStore } from "./ingredientWelfareS
  */
 export class SupabaseIngredientWelfareSourceRepository {
   private readonly store: IngredientWelfareSourceRowStore;
+  private readonly policy: ProductionRepositoryPolicy;
   private readonly name = "IngredientWelfareSource";
 
-  constructor(store: IngredientWelfareSourceRowStore) {
+  constructor(
+    store: IngredientWelfareSourceRowStore,
+    options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
+  ) {
     this.store = store;
+    const base =
+      options.context.environment === "production" ? DEFAULT_PRODUCTION_POLICY : FIXTURE_POLICY;
+    this.policy = { ...base, ...(options.production ?? {}) };
   }
 
-  static fromSupabaseClient(client: SupabaseClient): SupabaseIngredientWelfareSourceRepository {
+  static fromSupabaseClient(
+    client: SupabaseClient,
+    options: ProductionRepositoryOptions = DEFAULT_OPTIONS,
+  ): SupabaseIngredientWelfareSourceRepository {
     return new SupabaseIngredientWelfareSourceRepository(
       createSupabaseIngredientWelfareSourceStore(client),
+      options,
     );
   }
 
@@ -39,6 +61,15 @@ export class SupabaseIngredientWelfareSourceRepository {
     const result = validate(IngredientWelfareSource, welfare);
     if (!result.ok) {
       throw new RepositoryValidationError(this.name, result.issues);
+    }
+    // `provenanceRunId` er domenets brede `Id` (string().min(1)) og DB-kolonnen er `text` uten FK, så
+    // en ikke-UUID som «run-1» ville ellers blitt persistert som om den sporet til en ekte agent-kjøring
+    // (Codex P2). Håndhev samme UUID-policy som de øvrige repositoryene når den er satt – agent-CLI-en
+    // gir kjøringen en UUID (ADR 0138/0140), så ekte forslag passerer; audit-lenken bevares.
+    if (result.data.provenanceRunId !== undefined && !idMeetsPolicy(result.data.provenanceRunId, this.policy)) {
+      throw new RepositoryError(
+        `provenanceRunId "${result.data.provenanceRunId}" tilfredsstiller ikke lagringspolicyen (produksjon krever UUID).`,
+      );
     }
     await this.store.upsertWelfareSource(result.data);
     return result.data;

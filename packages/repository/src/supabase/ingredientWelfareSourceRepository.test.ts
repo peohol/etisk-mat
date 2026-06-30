@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RepositoryValidationError } from "../errors";
+import { RepositoryError, RepositoryValidationError } from "../errors";
 import { SupabaseIngredientWelfareSourceRepository } from "./ingredientWelfareSourceRepository";
 import type {
   IngredientWelfareSourceRow,
@@ -60,6 +60,19 @@ describe("SupabaseIngredientWelfareSourceRepository", () => {
         rationale: "Skinke er svinekjøtt.",
       }),
     ).rejects.toBeInstanceOf(RepositoryValidationError);
+    expect(store.upsertCalls).toHaveLength(0);
+  });
+
+  it("avviser en ikke-UUID provenanceRunId i produksjon (audit-integritet, Codex P2)", async () => {
+    const store = makeStore();
+    await expect(
+      repo(store).upsert({
+        ingredientId: "ing-mvt-cheddar",
+        sourceAnimal: "melkeku",
+        rationale: "Cheddar er en kumelkost.",
+        provenanceRunId: "run-1",
+      }),
+    ).rejects.toBeInstanceOf(RepositoryError);
     expect(store.upsertCalls).toHaveLength(0);
   });
 
