@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { EvidenceItem } from "@etisk-mat/domain";
+import { EvidenceItem, IngredientWelfareSource } from "@etisk-mat/domain";
 import {
   animaliaHenWelfareEvidence,
   cattleWelfareEvidenceByIngredientId,
+  INGREDIENT_WELFARE_SOURCES,
   NON_NORWEGIAN_DAIRY_IDS,
   pipelineWelfareEvidenceByIngredientId,
+  welfareEvidenceForSource,
 } from "./index";
 
 // Kun norsk meieri-kontekst; parmesan (italiensk) er bevisst utelatt (Codex P2).
@@ -63,6 +65,37 @@ describe("Melkeku-velferd (welfare-rubric-cattle@0.1.0, ADR 0075)", () => {
       }
       expect(evidence.map((e) => e.valueUnit).sort()).toEqual(WQ_UNITS);
     }
+  });
+
+  it("kildedyr-seedet (ADR 0136) klassifiserer kumelkprodukter som melkeku og egg som verpehøne", () => {
+    // Registeret er gyldige IngredientWelfareSource-oppføringer.
+    for (const src of INGREDIENT_WELFARE_SOURCES) {
+      expect(() => IngredientWelfareSource.parse(src)).not.toThrow();
+    }
+    const byId = new Map(INGREDIENT_WELFARE_SOURCES.map((s) => [s.ingredientId, s] as const));
+    for (const id of DAIRY_IDS) {
+      expect(byId.get(id)?.sourceAnimal).toBe("melkeku");
+    }
+    expect(byId.get("ing-mvt-egg")?.sourceAnimal).toBe("verpehøne");
+    // Parmesan (italiensk) er ikke klassifisert som melkeku.
+    expect(byId.has("ing-mvt-parmesan")).toBe(false);
+  });
+
+  it("pipeline-velferdskartet er nøyaktig kildedyr-seedets ing-mvt-oppføringer (ADR 0136)", () => {
+    const expected = INGREDIENT_WELFARE_SOURCES.filter((s) =>
+      s.ingredientId.startsWith("ing-mvt-"),
+    ).map((s) => s.ingredientId);
+    expect([...pipelineWelfareEvidenceByIngredientId.keys()].sort()).toEqual(expected.sort());
+  });
+
+  it("welfareEvidenceForSource velger riktig rubrikk per kildedyr (samme dyr → samme velferd)", () => {
+    // Et kumelkprodukt uten egen oppføring (f.eks. matfløte) gir IDENTISK velferd som melk når det
+    // klassifiseres som melkeku – velferd følger kildedyret, ikke prosesseringen.
+    const matflote = welfareEvidenceForSource("ing-mvt-matflote", "melkeku");
+    const melk = cattleWelfareEvidenceByIngredientId.get("ing-mvt-melk") ?? [];
+    expect(matflote).toHaveLength(5);
+    expect(matflote.map((e) => e.value).sort()).toEqual(melk.map((e) => e.value).sort());
+    for (const ev of matflote) expect(ev.subjectId).toBe("ing-mvt-matflote");
   });
 
   it("mapper IKKE parmesan (italiensk – norske velferdsfakta gjelder ikke) (Codex P2)", () => {

@@ -93,6 +93,21 @@ describe.skipIf(!DATABASE_URL)(
             expect(ingredientIds.has(line.ingredientId)).toBe(true);
           }
         }
+
+        // Visningsfelter (ADR 0136) round-tripper gjennom RPC + kolonner: minst én oppskrift i
+        // korpuset har tilberedningstid + utstyr, og disse må overleve DB-tegningen (ikke droppes).
+        const intended = preparePublishedCorpusSeed(raw, { mapId }).recipes;
+        const withTime = intended.filter((r) => r.totalTimeMinutes !== undefined);
+        const withEquipment = intended.filter((r) => r.equipment.length > 0);
+        expect(withTime.length).toBeGreaterThan(0);
+        expect(withEquipment.length).toBeGreaterThan(0);
+        const byId = new Map(recipes.map((r) => [r.id, r]));
+        for (const want of withTime) {
+          expect(byId.get(want.id)?.totalTimeMinutes).toBe(want.totalTimeMinutes);
+        }
+        for (const want of withEquipment) {
+          expect(byId.get(want.id)?.equipment).toEqual(want.equipment);
+        }
       },
     );
 

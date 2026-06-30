@@ -1,4 +1,9 @@
-import { Recipe, type RecipeIngredient, type SourceMetadata } from "@etisk-mat/domain";
+import {
+  Recipe,
+  type RecipeIngredient,
+  type RecipeStep,
+  type SourceMetadata,
+} from "@etisk-mat/domain";
 
 /** Rad i `recipes`-tabellen (snake_case). Kilden er normalisert til source_snapshot_id. */
 export interface RecipeRow {
@@ -13,6 +18,13 @@ export interface RecipeRow {
   is_example_data: boolean;
   tags: string[];
   provenance_run_id: string | null;
+  /** Visningsfelter (ADR 0136) – brukes av web-visningen (kort + matlagingsmodus). */
+  total_time_minutes: number | null;
+  equipment: string[];
+  preparation_steps: string[];
+  cooking_steps: string[];
+  /** Strukturerte steg (RecipeStep[], jsonb) – NULL når de ikke er generert. */
+  structured_steps: RecipeStep[] | null;
   created_at: string;
   updated_at: string;
 }
@@ -35,6 +47,10 @@ export interface RecipeIngredientRow {
   optional: boolean;
   /** Underoppskrift-referanse (ADR 0120): peker på en `recipes`-rad når linjen er en sammensatt rett. */
   sub_recipe_id: string | null;
+  /** Telt delenhet («fedd»/«skive»/«båt», ADR 0123). NULL = ikke en delenhet-linje. */
+  counted_unit: string | null;
+  /** Form/tilstand («finhakket»/«revet», ADR 0099). NULL = ingen form angitt. */
+  form: string | null;
 }
 
 /** En oppskriftsrad sammen med dens (ordnede) linjer. */
@@ -64,6 +80,8 @@ export function toRecipeIngredientRow(ingredient: RecipeIngredient): RecipeIngre
     section: ingredient.section ?? null,
     optional: ingredient.optional,
     sub_recipe_id: ingredient.subRecipeId ?? null,
+    counted_unit: ingredient.countedUnit ?? null,
+    form: ingredient.form ?? null,
   };
 }
 
@@ -85,6 +103,11 @@ export function toRecipeRow(recipe: Recipe): RecipeRow {
     is_example_data: recipe.isExampleData,
     tags: recipe.tags,
     provenance_run_id: recipe.provenanceRunId ?? null,
+    total_time_minutes: recipe.totalTimeMinutes ?? null,
+    equipment: recipe.equipment,
+    preparation_steps: recipe.preparationSteps,
+    cooking_steps: recipe.cookingSteps,
+    structured_steps: recipe.structuredSteps ?? null,
     created_at: recipe.createdAt,
     updated_at: recipe.updatedAt,
   };
@@ -118,11 +141,18 @@ export function fromRecipeRow(
       section: line.section ?? undefined,
       optional: line.optional,
       subRecipeId: line.sub_recipe_id ?? undefined,
+      countedUnit: line.counted_unit ?? undefined,
+      form: line.form ?? undefined,
     })),
     source,
     scores: [],
     tags: row.tags,
     provenanceRunId: row.provenance_run_id ?? undefined,
+    totalTimeMinutes: row.total_time_minutes ?? undefined,
+    equipment: row.equipment,
+    preparationSteps: row.preparation_steps,
+    cookingSteps: row.cooking_steps,
+    ...(row.structured_steps !== null ? { structuredSteps: row.structured_steps } : {}),
     status: row.status,
     isExampleData: row.is_example_data,
     createdAt: row.created_at,

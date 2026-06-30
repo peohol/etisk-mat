@@ -60,7 +60,15 @@ export const FORMULA_VERSIONS = {
    */
   healthRecipeV2: "health-recipe@1.3.0",
   environmentRecipeV1: "environment-recipe@1.1.0",
-  welfareRecipeV1: "welfare-recipe@1.0.0",
+  /**
+   * Rettens dyrevelferdsskår: massevektet `welfare@1.0.0` over de animalske ingrediensene.
+   * 1.1.0 (ADR 0135): en animalsk ingrediens UTEN skårbar velferdsdata teller ikke lenger som en
+   * gulv-verdi (1/100) i snittet – den holdes UTENFOR skåren (og senker confidence via masseandel),
+   * mens fisk fortsatt skåres alltid (streng føre-var-modell er en vurdering, ikke et datahull). Har
+   * INGEN animalsk ingrediens velferdsdata, er rettens dyrevelferd «Ikke vurdert» (egen tilstand), ikke
+   * 1/100. Uendret for oppskrifter der alle animalske ingredienser har data. Se docs/scoring/recipe-aggregation-1.0.0.md.
+   */
+  welfareRecipeV1: "welfare-recipe@1.1.0",
   /**
    * Rettens etikkskår: geometrisk middel av helse/miljø/(dyrevelferd). Komposisjons-GEOMETRIEN er
    * uendret, men skåren KOMPONERER `health.value` direkte – så når helse-inndata re-kalibreres
@@ -70,8 +78,12 @@ export const FORMULA_VERSIONS = {
    * forkastninger hopper over re-skåring og lagrer kun `ethics.formulaVersion`). Se ADR 0101.
    * Patch-bumpet på nytt til 1.0.2 (ADR 0108): helse-inndata endret seg da `health-recipe@1.3.0` la
    * til matgruppe-delskåren, så etikkverdien endres også – samme inndata-avhengighet enkodes.
+   * Minor-bumpet til 1.1.0 (ADR 0135): når dyrevelferd er RELEVANT men IKKE vurdert (mangler data),
+   * regnes etikk nå fra helse+miljø (planteformelen) med senket confidence – den tidligere gulv-verdien
+   * (welfare = 1/100) som utløste velferds-cap brukes ikke lenger, så etikken blir ikke kunstig lav.
+   * Uendret når dyrevelferd er vurdert eller ikke aktuelt.
    */
-  ethicsRecipeV1: "ethics-recipe@1.0.2",
+  ethicsRecipeV1: "ethics-recipe@1.1.0",
   /**
    * Godkjent velferdsrubrikk: avbilder rådata (sjøfasedødelighet m.m.) → `wq_*`-delskårer for
    * oppdrettsfisk. Konservativ (streng fiskemodell). Se docs/scoring/welfare-rubric-0.1.0.md og
