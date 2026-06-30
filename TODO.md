@@ -480,13 +480,21 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
       overlegg/substitusjoner/vurderinger aldri stille brytes. Eggerøre beholder substitusjoner/overlegg.
     - 🟠 **Sync→async LØST:** seamen er nettverks-backet + `react`-cachet; den synkrone bundle-leseren
       beholdt som `loadStaticPipelineData()` for sekundærflater/tester + fallback uten Supabase.
-    - [ ] **Gjenstår (bevisst v1-avgrensning, ADR 0141):** flytt også sekundærflatene (ingrediensregister,
-          datalån, substitusjons-admin, admin-dashboard-telling, ingredienskatalog) + testene fra det
-          statiske bundlet til DB, og **slett deretter `published-recipes.generated.json` + `sync:recipes`**
-          (beholdt som fallback i v1). Når bundlet slettes: re-pek id-broens invariant-test
-          (`recipe-id-bridge.test.ts`, som i dag verifiserer mot `loadStaticPipelineData()`) til en annen
+  - [x] **Del C – sekundærflatene som lister/teller oppskrifter leser live (ADR 0142):** ingrediens-
+        registeret (bruksopptelling + slett-vakt), admin-oppskriftslista og admin-dashboard-tellingen
+        leser nå de publiserte oppskriftene LIVE via `publishedRecipes()`/`publishedRecipeViews()`
+        (degraderer til bundlet uten Supabase). Ingen produksjonsflate viser lenger et frosset
+        oppskrifts-bilde; man trenger ikke kjøre `sync:recipes` for at admin skal se en nypublisert
+        oppskrift. Bundlet er innsnevret til fallback + synkron referansedata + testfixtur.
+    - [ ] **Del D – full pensjonering av bundlet:** flytt den synkrone ingredienskatalogen
+          (`published-ingredients.ts`) + referansedataen (`ingredientDrafts`/`adminEvidence`, lest ved
+          modul-init av det uendrede `pipelineRecipeView`) til en prod-trygg, ikke-oppskrifts kilde, og
+          **slett deretter `published-recipes.generated.json` + `sync:recipes`** (i dag beholdt som
+          fallback/referanse/fixtur, ADR 0142). Når bundlet slettes: re-pek id-broens invariant-test
+          (`recipe-id-bridge.test.ts`, som verifiserer mot `loadStaticPipelineData()`) til en committet
           fasit. Vurder også å lagre fixture-id-en i DB (`recipes.external_id`) som varig erstatning for
-          `recipe-${slug}`+unntakskart-broen.
+          `recipe-${slug}`+unntakskart-broen. (Bevisst utsatt i del C – krever å endre den frosne
+          skåringsstien eller rippe sync→async gjennom søk/handleliste.)
 
 ## Historikk
 

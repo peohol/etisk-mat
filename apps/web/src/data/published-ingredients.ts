@@ -7,6 +7,13 @@
 //
 // Lettvekts-avhengigheter med vilje (kun korpus-data + den bunlede køen, ingen skåring), slik at
 // søkesiden og favoritt-laget kan dele katalogen uten å dra inn skåringskoden.
+//
+// ADR 0142 (Steg 2 – del C): katalogen leser BEVISST fortsatt det statiske bundlet. Den eksporteres
+// som en SYNKRON modul-konstant (`publishedIngredients`) som søk/handleliste/«hva kan jeg lage» bruker
+// synkront; å gjøre den live/async ville rippet sync→async gjennom de flatene uten reell gevinst, siden
+// katalogen er avledet REFERANSEDATA over korpuset (alle linje-ingredienser er allerede seedet) og
+// bundlet speiler DB-korpuset. «Brukes i»-listen på ingredienssiden er derimot live
+// (`recipesUsingIngredient(await publishedRecipeViews())`). Fanges av del D når bundlet pensjoneres.
 
 import type { Ingredient, IngredientCategory } from "@etisk-mat/domain";
 import { IngredientCategory as IngredientCategoryEnum } from "@etisk-mat/domain";

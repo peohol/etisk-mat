@@ -3,7 +3,7 @@ import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient } from "@etisk-mat/domain";
 import { recipeUsageByStorageId } from "@/data/ingredient-registry";
 import { getLiveIngredients } from "@/data/live-ingredients";
-import { loadStaticPipelineData } from "@/data/published-recipes";
+import { publishedRecipes } from "@/lib/recipe-data";
 import { Banner, EmptyState, Pill, PageHeader, Section } from "../_components/admin-ui";
 import type { PillTone } from "../_components/labels";
 import { deleteIngredientFromRegistry } from "./actions";
@@ -61,7 +61,9 @@ export default async function AdminIngredientRegistryPage({
   const banner = status ? STATUS_BANNER[status] : undefined;
 
   const result = await getLiveIngredients();
-  const usage = recipeUsageByStorageId(loadStaticPipelineData().recipes);
+  // Bruksopptelling mot de LIVE publiserte oppskriftene (ADR 0142), så «N oppskrifter»/«ubrukt»
+  // speiler DB-korpuset. Degraderer til bundlet uten Supabase via `publishedRecipes()`.
+  const usage = recipeUsageByStorageId(await publishedRecipes());
   const items = result.status === "ok" ? result.items : [];
   const unused = items.filter((item) => (usage.get(item.ingredient.id) ?? 0) === 0);
   const used = items.filter((item) => (usage.get(item.ingredient.id) ?? 0) > 0);

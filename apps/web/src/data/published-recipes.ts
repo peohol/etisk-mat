@@ -7,14 +7,21 @@ import { loadLivePublishedRecipes } from "@/lib/supabase/published-recipes-live"
  * Publiserte oppskrifter for web-visningen (ADR 0070/0071/0140).
  *
  * Steg 2 – del B (ADR 0141): de PUBLISERTE oppskriftene leses nå LIVE fra Supabase per forespørsel
- * (`loadPublishedPipelineData`, async). Det innebakte bundlet (`published-recipes.generated.json`,
- * generert av `scripts/sync-published-recipes.mjs`) beholdes som FALLBACK når Supabase ikke er
- * konfigurert (lokal dev/CI/tester), og som kilde for ingrediens-utkast / reviewable / admin-bevis
- * inntil også de flyttes. `loadStaticPipelineData()` er den synkrone bundle-leseren som
- * sekundærflatene (admin/ingrediens) + testene fortsatt bruker.
+ * (`loadPublishedPipelineData`, async). Steg 2 – del C (ADR 0142): også de gjenværende admin-flatene
+ * som listet/telte oppskrifter (ingrediensregister, admin-oppskriftsliste, admin-dashboard-telling)
+ * leser nå live via `publishedRecipes()`/`publishedRecipeViews()`.
+ *
+ * Det innebakte bundlet (`published-recipes.generated.json`, generert av
+ * `scripts/sync-published-recipes.mjs`) har derfor en INNSNEVRET rolle og beholdes BEVISST i v1
+ * (ADR 0142) som tre ting: (a) degraderings-fallback for oppskrifts-lese-stiene når Supabase ikke er
+ * konfigurert (lokal dev/CI/tester), (b) synkron REFERANSEDATA (ingrediens-utkast + admin-bevis +
+ * reviewable) som det uendrede `pipelineRecipeView` + ingredienskatalogen leser ved modul-init – disse
+ * kan ikke bli async uten å endre den frosne skåringsstien, og (c) testfixtur. `loadStaticPipelineData()`
+ * er den synkrone bundle-leseren for disse rollene. Full sletting (fil + `sync:recipes`) er sporet som
+ * Del D i `TODO.md`.
  *
  * Kjør `pnpm --filter @etisk-mat/web sync:recipes` og commit den genererte fila når en ny oppskrift
- * publiseres (til fallback-stien er pensjonert).
+ * publiseres (til fallback-/referansestien er pensjonert).
  */
 
 /** En needs_review-oppskrift som admin kan godkjenne for publisering i appen (ADR 0082). */
@@ -36,8 +43,11 @@ let cached: PublishedPipelineData | undefined;
 
 /**
  * Synkron lesing av det innebakte bundlet (`published-recipes.generated.json`). Dette var tidligere
- * `loadPublishedPipelineData()`; etter ADR 0141 er det fallback-/sekundærkilden. Brukes av admin-/
- * ingrediensflatene + testene, og som fallback når Supabase ikke er konfigurert.
+ * `loadPublishedPipelineData()`; etter ADR 0141/0142 er det fallback-/referansekilden. Brukes av:
+ * (a) den synkrone REFERANSEDATAEN (`ingredientDrafts`/`adminEvidence`/`reviewable`) som det uendrede
+ * `pipelineRecipeView` + ingredienskatalogen + veiledet matlaging leser ved modul-init, (b) testene, og
+ * (c) som degraderings-fallback for `loadPublishedPipelineData()` når Supabase ikke er konfigurert. De
+ * brukerrettede + admin-oppskriftslistene leser nå live (`publishedRecipes()`/`publishedRecipeViews()`).
  */
 export function loadStaticPipelineData(): PublishedPipelineData {
   if (cached) return cached;

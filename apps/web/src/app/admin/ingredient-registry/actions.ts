@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { SupabaseIngredientRepository } from "@etisk-mat/repository";
 import { isIngredientUsed } from "@/data/ingredient-registry";
-import { loadStaticPipelineData } from "@/data/published-recipes";
+import { publishedRecipes } from "@/lib/recipe-data";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -29,8 +29,10 @@ export async function deleteIngredientFromRegistry(formData: FormData): Promise<
   const ingredientId = String(formData.get("ingredientId") ?? "").trim();
   if (!ingredientId) finish("error");
 
-  // Aldri slett en ingrediens som er i bruk – uansett hva klienten sendte.
-  const recipes = loadStaticPipelineData().recipes;
+  // Aldri slett en ingrediens som er i bruk – uansett hva klienten sendte. Leser de publiserte
+  // oppskriftene LIVE fra DB (ADR 0142) så bruks-vakten gjelder det faktiske korpuset, ikke det
+  // innebakte bundlet; degraderer til bundlet uten Supabase. (DB-FK blokkerer uansett en referert rad.)
+  const recipes = await publishedRecipes();
   if (isIngredientUsed(ingredientId, recipes)) finish("inuse");
 
   const client = createSupabaseAdminClient();
