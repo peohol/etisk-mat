@@ -1170,7 +1170,7 @@ export async function runScoreStep(
   const scores: Score[] = [
     result.health,
     result.environment,
-    result.welfare.applicable ? result.welfare.score : null,
+    result.welfare.assessed ? result.welfare.score : null,
     result.ethics,
   ].filter((s): s is Score => s !== null);
 
