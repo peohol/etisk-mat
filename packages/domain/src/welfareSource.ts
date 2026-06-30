@@ -1,0 +1,57 @@
+import { z } from "zod";
+import { Id } from "./common";
+
+/**
+ * Kildedyr-styrt dyrevelferd (ADR 0136).
+ *
+ * Dyrevelferd er en egenskap ved KILDEDYRET, ikke ved prosesseringen. Alle produkter fra samme dyr
+ * deler derfor samme velferdsskår: all KUMELK (melk, fløte, smør, ost, rømme, yoghurt …) får melkeku-
+ * velferden; eggeplomme/eggehvite får verpehøne-velferden; kyllingkjøttdeig/-bryst/-vinger får
+ * slaktekylling-velferden. Skåren beregnes fortsatt DETERMINISTISK fra den dyrespesifikke rubrikken
+ * (prinsipp 9) – kildedyret bestemmer bare HVILKEN rubrikk som gjelder.
+ *
+ * VIKTIG (repo-eier 2026-06-30): dette MÅ avgjøres PER INGREDIENS, ikke per kategori. Kategorien
+ * `meieri` kan være ku-, geite- ELLER sauemelk (f.eks. brunost/halloumi), så en blank kategori-regel
+ * ville feilattribuert kuverdier. En ingrediens uten en entydig kildedyr-vurdering (eller der vi ennå
+ * mangler en rubrikk for dyret, f.eks. geit/sau) får INGEN kildedyr-velferd og forblir «Ikke vurdert»
+ * (ADR 0135) – aldri en feil kuverdi.
+ */
+
+/**
+ * Kildedyr vi i dag har en kildebelagt velferdsrubrikk for. Listen utvides når flere rubrikker kommer
+ * (f.eks. `slaktekylling`, `gris`, `geit`, `sau`). En ingrediens fra et dyr UTEN rubrikk klassifiseres
+ * bevisst ikke her – den forblir «Ikke vurdert» heller enn å arve feil dyrs velferd.
+ */
+export const WelfareSourceAnimal = z.enum(["melkeku", "verpehøne", "oppdrettslaks"]);
+export type WelfareSourceAnimal = z.infer<typeof WelfareSourceAnimal>;
+
+/**
+ * Klassifisering av ÉN ingrediens' kildedyr (deklarativt, per ingrediens). Speiler datalån-modellen
+ * (ADR 0130/0131): et kuratert seed-register i kode i dag, klart for DB/admin-redigering og
+ * agent-forslag senere. `rationale` dokumenterer vurderingen for sporbarhet (f.eks. «matfløte er et
+ * kumelkprodukt»).
+ */
+export const IngredientWelfareSource = z.object({
+  /** Ingrediensen som klassifiseres (korpus- eller pipeline-utkast-id). */
+  ingredientId: Id,
+  /** Kildedyret ingrediensen stammer fra – avgjør hvilken velferdsrubrikk som brukes. */
+  sourceAnimal: WelfareSourceAnimal,
+  /** Kort begrunnelse for kildedyr-vurderingen (vises/loggføres for sporbarhet). */
+  rationale: z.string().min(1),
+});
+export type IngredientWelfareSource = z.infer<typeof IngredientWelfareSource>;
+
+/**
+ * Union-er kode-seedede kildedyr-klassifiseringer med klassifiseringer fra en redigerbar kilde (DB),
+ * der KILDEN VINNER per ingrediens («DB vinner, seed som fallback», som datalån ADR 0131). Ren funksjon
+ * – delt av web og worker når DB-laget kobles på (senere slice). Siste forekomst per ingrediens vinner.
+ */
+export function unionIngredientWelfareSources(
+  seed: readonly IngredientWelfareSource[],
+  fromDb: readonly IngredientWelfareSource[],
+): IngredientWelfareSource[] {
+  const byId = new Map<string, IngredientWelfareSource>();
+  for (const entry of seed) byId.set(entry.ingredientId, entry);
+  for (const entry of fromDb) byId.set(entry.ingredientId, entry);
+  return [...byId.values()];
+}
