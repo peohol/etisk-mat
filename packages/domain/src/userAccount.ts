@@ -55,6 +55,12 @@ export const RecipeFilterPreferences = z.object({
   sortDir: RecipeSortDirection.default("desc"),
   /** Mål-kalorier per porsjon (skalerer pris-/ratio-tall). `null` = naturlig (ingen skalering). */
   targetKcal: z.number().positive().nullable().default(null),
+  /**
+   * Når `true` brukes `targetKcal` også som standard kcal-mål når man åpner en oppskrift, slik at
+   * oppskriftens naturlige kcal/porsjon overstyres automatisk. `false` = bare i søket (oppskriften
+   * beholder sin egen kcal til brukeren ev. oppgir et mål der).
+   */
+  applyTargetKcalAsDefault: z.boolean().default(false),
   /** Måltidstagger som forhåndsvelges (f.eks. "middag", "suppe"). */
   meals: z.array(z.string().min(1)).default([]),
   /** Minimum helseskår (0 = ingen grense). */

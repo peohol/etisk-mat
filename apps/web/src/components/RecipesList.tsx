@@ -9,7 +9,7 @@ import type {
   Score,
   ScoreDimension,
 } from "@etisk-mat/domain";
-import { EmptyState, Icon, scaleColor, scoreState } from "@etisk-mat/ui";
+import { EmptyState, Icon, Tooltip, scaleColor, scoreState } from "@etisk-mat/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeCardChip } from "@/components/RecipeCard";
 import { AllergenFilterControl } from "@/components/AllergenFilterControl";
@@ -245,6 +245,9 @@ function FilterRail({
   setSortDir,
   targetKcal,
   setTargetKcal,
+  flushKcal,
+  applyKcalAsDefault,
+  setApplyKcalAsDefault,
   allergenControl,
 }: {
   filters: Filters;
@@ -257,6 +260,10 @@ function FilterRail({
   setSortDir: (dir: SortDir) => void;
   targetKcal: number | null;
   setTargetKcal: (value: number | null) => void;
+  /** Lagre kcal-målet umiddelbart (kalles på blur), så det er på plass før ev. navigering. */
+  flushKcal: () => void;
+  applyKcalAsDefault: boolean;
+  setApplyKcalAsDefault: (value: boolean) => void;
   /** Gjenbrukbar allergen-kontroll (delt med «Hva kan jeg lage?»). */
   allergenControl: ReactNode;
 }) {
@@ -312,6 +319,7 @@ function FilterRail({
                     event.target.value === "" || !Number.isFinite(n) || n <= 0 ? null : n,
                   );
                 }}
+                onBlur={flushKcal}
                 placeholder="naturlig"
                 aria-label="Mål-kalorier per porsjon (skalerer prisen)"
                 style={{
@@ -323,6 +331,19 @@ function FilterRail({
                   fontSize: 13,
                 }}
               />
+              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                <label className="em-checkrow" style={{ fontSize: 13, flex: "0 1 auto" }}>
+                  <input
+                    type="checkbox"
+                    checked={applyKcalAsDefault}
+                    onChange={(event) => setApplyKcalAsDefault(event.target.checked)}
+                  />
+                  Bruk som standard
+                </label>
+                <Tooltip content="Når dette er huket av, lagres kcal-målet ditt og brukes automatisk når du åpner en oppskrift – oppskriftens egen kcal per porsjon overstyres da. Er du innlogget, huskes valget på kontoen din; ellers lagres det i nettleseren. La det stå av for at hver oppskrift skal beholde sin naturlige porsjonsstørrelse.">
+                  <Icon name="help" size={15} />
+                </Tooltip>
+              </div>
             </div>
 
             <hr className="em-divider" />
@@ -426,6 +447,7 @@ export function RecipesList({
   const {
     prefs,
     update: updatePrefs,
+    flush: flushPrefs,
     remember,
     setRemember,
   } = usePreferences({ isLoggedIn, serverInitial });
@@ -457,6 +479,12 @@ export function RecipesList({
   const targetKcal = prefs.recipeFilters.targetKcal;
   const setTargetKcal = (value: number | null) =>
     updatePrefs({ recipeFilters: { ...prefs.recipeFilters, targetKcal: value } });
+  // «Bruk som standard»: huk av for at kcal-målet skal anvendes automatisk i oppskriftene. Lagres
+  // umiddelbart (uten debounce), siden RecipeDetail leser valget når en oppskrift åpnes – ellers ville
+  // et raskt klikk på et oppskriftskort rekke å lande før debounce-lagringen, og standarden ignoreres.
+  const applyKcalAsDefault = prefs.recipeFilters.applyTargetKcalAsDefault;
+  const setApplyKcalAsDefault = (value: boolean) =>
+    updatePrefs({ recipeFilters: { ...prefs.recipeFilters, applyTargetKcalAsDefault: value } }, true);
   const allResults = useMemo(
     () => applySort(applyFilters(items, q, filters), sortKey, sortDir, targetKcal),
     [items, q, filters, sortKey, sortDir, targetKcal],
@@ -549,6 +577,9 @@ export function RecipesList({
           setSortDir={setSortDir}
           targetKcal={targetKcal}
           setTargetKcal={setTargetKcal}
+          flushKcal={flushPrefs}
+          applyKcalAsDefault={applyKcalAsDefault}
+          setApplyKcalAsDefault={setApplyKcalAsDefault}
           allergenControl={
             <AllergenFilterControl
               ingredients={ingredients}

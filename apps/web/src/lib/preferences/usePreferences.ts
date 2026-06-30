@@ -19,8 +19,14 @@ export interface UsePreferencesOptions {
 
 export interface UsePreferences {
   prefs: PersistedPreferences;
-  /** Oppdater preferanser; auto-lagres (debounced) når «husk» er på. */
-  update: (patch: Partial<PersistedPreferences>) => void;
+  /**
+   * Oppdater preferanser; auto-lagres (debounced) når «husk» er på. Sett `immediate: true` for å
+   * lagre med en gang (uten debounce) – brukes for valg som leses på tvers av sider (f.eks. standard
+   * kcal-mål), slik at de er lagret før brukeren rekker å navigere til en oppskrift.
+   */
+  update: (patch: Partial<PersistedPreferences>, immediate?: boolean) => void;
+  /** Tøm en ev. ventende debounce-lagring og lagre gjeldende preferanser umiddelbart. */
+  flush: () => void;
   remember: boolean;
   setRemember: (value: boolean) => void;
   /** True når initial lasting (server/localStorage) er ferdig – unngår å lagre defaults over ekte data. */
@@ -41,6 +47,9 @@ export function usePreferences({
   const [remember, setRememberState] = useState(true);
   const [ready, setReady] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Fersk referanse til gjeldende preferanser, så `flush()` lagrer det siste uten å re-bindes.
+  const prefsRef = useRef(prefs);
+  prefsRef.current = prefs;
 
   // Initial lasting (klient): innlogget bruker serverdata; ellers localStorage.
   useEffect(() => {
@@ -68,18 +77,32 @@ export function usePreferences({
   );
 
   const update = useCallback(
-    (patch: Partial<PersistedPreferences>) => {
+    (patch: Partial<PersistedPreferences>, immediate = false) => {
       setPrefs((prev) => {
         const next = { ...prev, ...patch };
         if (remember && ready) {
           if (timer.current) clearTimeout(timer.current);
-          timer.current = setTimeout(() => persist(next), SAVE_DEBOUNCE_MS);
+          if (immediate) {
+            // Lagre med en gang (kryss-side-valg som standard kcal-mål må være på plass før navigering).
+            timer.current = null;
+            persist(next);
+          } else {
+            timer.current = setTimeout(() => persist(next), SAVE_DEBOUNCE_MS);
+          }
         }
         return next;
       });
     },
     [persist, remember, ready],
   );
+
+  const flush = useCallback(() => {
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+    if (remember && ready) persist(prefsRef.current);
+  }, [persist, remember, ready]);
 
   const setRemember = useCallback(
     (value: boolean) => {
@@ -101,5 +124,5 @@ export function usePreferences({
     [persist, prefs, isLoggedIn],
   );
 
-  return { prefs, update, remember, setRemember, ready };
+  return { prefs, update, flush, remember, setRemember, ready };
 }

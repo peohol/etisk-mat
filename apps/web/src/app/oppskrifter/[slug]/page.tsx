@@ -8,6 +8,8 @@ import { getLiveRecipeRatings } from "@/lib/ratings/live-ratings";
 import { getLiveLineSubstitutions } from "@/lib/substitutions/live-substitutions";
 import { withLineSubstitutions } from "@/data/recipe-substitutions";
 import { RecipeDetail } from "@/components/RecipeDetail";
+import { loadPreferences } from "@/app/konto/preferences-actions";
+import type { PersistedPreferences } from "@/lib/preferences/types";
 
 // Siden viser ekte brukervurderinger (per request) og innlogget brukers egen stemme (cookies),
 // så den må alltid renderes dynamisk – aldri prerendres med innbakt statistikk.
@@ -66,6 +68,18 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
       }
     : viewWithRating;
 
+  // Innlogget brukers serverlagrede preferanser (null → klienten bruker localStorage). Brukes for å
+  // anvende et ev. standard kcal-mål («Bruk som standard» i søket) automatisk på oppskriften.
+  const userPrefs = await loadPreferences();
+  const isLoggedIn = userPrefs !== null;
+  const serverInitial: PersistedPreferences | null = userPrefs
+    ? {
+        pantryIngredientIds: userPrefs.pantryIngredientIds,
+        ingredients: userPrefs.ingredients,
+        recipeFilters: userPrefs.recipeFilters,
+      }
+    : null;
+
   return (
     <RecipeDetail
       recipe={view}
@@ -73,6 +87,8 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
       userRatings={liveRatings ? { slug: recipe.slug, ...liveRatings } : null}
       favorite={favorite ? { active: favorite.active } : null}
       guidedSteps={guidedSteps}
+      isLoggedIn={isLoggedIn}
+      serverInitial={serverInitial}
     />
   );
 }
