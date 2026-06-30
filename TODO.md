@@ -28,9 +28,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   `welfare_source_classification`, ADR 0138). `acquire-welfare`/`acquire-gaps` auto-innhenter nå
   velferd fra rubrikken når kildedyret er kjent (generalisert `acquired-welfare-sources.json` med
   `sourceAnimal`); kun ukjent/«usikker»/uten rubrikk → admin-review. LLM-en tolker kun tekst
-  (kildedyr); tallene er deterministiske (prinsipp 9). **Gjenstår (senere slices):** LIVE
-  modell-tilkobling (ADR 0053) så `suggestWelfareSource` faktisk kjører, og DB/admin-redigering av
-  kildedyr (speiler datalån ADR 0131). Gris/slaktekylling mangler fortsatt rubrikk → «Ikke vurdert».
+  (kildedyr); tallene er deterministiske (prinsipp 9). **LIVE modell-tilkobling er nå på plass
+  (ADR 0140):** `suggestWelfareSource` kjøres ende-til-ende via Routine-fil-håndtrykket
+  (`pnpm agent welfare-source start/submit`, ingen API-nøkkel) – entydig kildedyr persisteres
+  deterministisk i `acquired-welfare-sources.json`, «usikker» → admin. **Gjenstår (senere slices):**
+  DB/admin-redigering av kildedyr (speiler datalån ADR 0131). Gris/slaktekylling mangler fortsatt
+  rubrikk → «Ikke vurdert».
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
@@ -339,9 +342,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         at `blocked_on_ingredients` (ADR 0093) falt til nøytral «Under arbeid» – nå eksplisitt
         «Mangler ingrediensdata» m/advarselstone + handlingsrettet «neste steg». Vitest for
         labels-helperen.
-  - [ ] **Senere slices (egne PR-er):** wiring inn i orkestrator/pipeline + admin-review-UI (lagre agent-
-        forslag som review-kandidater, forhåndsfyll godkjenningsskjemaet). Avhenger av modell-tilkobling i
-        drift (ADR 0053-håndtrykket).
+  - [~] **Senere slices (egne PR-er):** modell-tilkobling i drift er nå på plass (ADR 0140):
+        `suggestSubstitutions` kjøres via Routine-håndtrykket (`pnpm agent substitutions start/submit`),
+        validerer forslaget og lagrer det som artefakt. **Gjenstår:** oppskrift→kontekst-sammenstilling
+        (linjeoppslag mot korpuset) + admin-review-UI (lagre agent-forslag som review-kandidater,
+        forhåndsfyll godkjenningsskjemaet).
 - [~] **Fase 8 – kcal-skalering for alle med tilstrekkelig energidata** + full konsistens
       forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet til steg).
   - [x] **kcal-skalering ved tilstrekkelig (≥ 90 %) dekning (ADR 0125):** ren kjerne

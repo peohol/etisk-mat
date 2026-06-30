@@ -7,6 +7,7 @@
     "dev": "tsx watch src/index.ts",
     "typecheck": "tsc --noEmit",
     "agent:smoke": "tsx src/scripts/agentSmoke.ts",
+    "agent": "tsx src/scripts/agent.ts",
     "pipeline": "tsx src/scripts/pipeline.ts"
   },
   "dependencies": {

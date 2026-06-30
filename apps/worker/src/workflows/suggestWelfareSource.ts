@@ -85,8 +85,9 @@ export const suggestWelfareSourceWorkflow: PlannedWorkflow = {
     "den dyrespesifikke rubrikken. Validerer mot WelfareSourceSuggestionResult, bundet til ingrediensen.",
   run: async () => {
     throw new Error(
-      "Inngest-trigger ikke koblet på. Kall suggestWelfareSource(input, client) direkte med en ModelClient " +
-        "(stub i test/lokal; ekte leverandør-adapter når modellleverandør er valgt). Se ADR 0138 og TODO.md.",
+      "Inngest-trigger ikke koblet på. Kjør i drift via Routine-håndtrykket (ADR 0140): " +
+        "«pnpm agent welfare-source start --ingredient <id>» → svar → «… submit». Eller kall " +
+        "suggestWelfareSource(input, client) direkte med en ModelClient (stub i test). Se ADR 0138/0140.",
     );
   },
 };
