@@ -2,7 +2,7 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { buildWelfareSourceFromSuggestion, Ingredient } from "@etisk-mat/domain";
-import type { ProvenanceRun } from "@etisk-mat/domain";
+import type { ProvenanceRun, Recipe } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import {
   substitutionSuggestionPrompt,
@@ -385,12 +385,114 @@ const SubstitutionContextFile = z.object({
     .min(1),
 });
 
+/** Norsk navn utledet av en ingrediens-id/slug, f.eks. «ing-mvt-hvitlok» → «hvitlok». Reserve-navn. */
+function ingredientNameFromId(id: string): string {
+  return id
+    .replace(/^ing-(mvt-)?/, "")
+    .replace(/-/g, " ")
+    .trim();
+}
+
+/** Oppslag konteksten trenger: ingrediensnavn/-kategori per id, og korpus-kandidatene som erstatninger. */
+export interface SubstitutionContextLookups {
+  getIngredient(id: string): Promise<{ canonicalName: string; category?: string } | undefined>;
+  listCandidates(): Promise<{ id: string; name: string; category?: string }[]>;
+}
+
 /**
- * `agent substitutions start --input <ctx.json> --key <key>`: validerer konteksten (oppskriftens linjer
- * + tilgjengelige erstatninger fra korpuset) og skriver den versjonerte substitusjons-prompten.
- *
- * Konteksten oppgis som fil her: oppskrift→kontekst-sammenstillingen (linjeoppslag mot korpuset) er en
- * senere orkestrator-slice (TODO Fase 7). Håndtrykket gjør at workflowen kan kjøre mot modellen NÅ.
+ * Bygger `SubstitutionSuggestionContext` fra en oppskrift (linjeoppslag mot korpuset) – ren funksjon
+ * over injiserte oppslag, så den er testbar uten filsystem/Supabase. Hver linje refereres på POSISJON
+ * (stabil linjereferanse), navnet løses mot korpuset (reserve: slug-utledet navn), og hele
+ * korpus-kandidatlista tilbys som lovlige erstatninger (agenten kan ikke dikte opp id-er; «erstatt X
+ * med X» avvises av det bundne skjemaet ved submit).
+ */
+export async function buildSubstitutionContext(
+  recipe: Recipe,
+  lookups: SubstitutionContextLookups,
+): Promise<SubstitutionSuggestionContext> {
+  const ingredients: SubstitutionSuggestionContext["ingredients"] = [];
+  for (let position = 0; position < recipe.ingredients.length; position += 1) {
+    const line = recipe.ingredients[position]!;
+    const resolved = await lookups.getIngredient(line.ingredientId);
+    const note = line.note ?? line.form;
+    ingredients.push({
+      position,
+      ingredientId: line.ingredientId,
+      name: resolved?.canonicalName ?? ingredientNameFromId(line.ingredientId),
+      ...(line.displayQuantity !== undefined ? { displayQuantity: line.displayQuantity } : {}),
+      ...(line.displayUnit !== undefined ? { displayUnit: line.displayUnit } : {}),
+      ...(resolved?.category ? { category: resolved.category } : {}),
+      ...(note ? { note } : {}),
+    });
+  }
+  return {
+    recipeTitle: recipe.title,
+    ingredients,
+    availableIngredients: await lookups.listCandidates(),
+  };
+}
+
+/** Skriver kontekst + versjonert prompt for substitusjons-håndtrykket, og bygger neste-steg-meldingen. */
+async function writeSubstitutionWork(
+  context: SubstitutionSuggestionContext,
+  key: string,
+  baseDir: string,
+): Promise<AgentCliResult> {
+  await writeJson(workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "context.json"), context);
+  await writeText(
+    workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggest.prompt.md"),
+    substitutionSuggestionPrompt(context),
+  );
+  return {
+    ok: true,
+    message:
+      `Substitusjons-forslag klargjort for «${context.recipeTitle}» (${context.ingredients.length} linjer).\n` +
+      `  NESTE: les ${workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggest.prompt.md")}\n` +
+      `  svar med KUN JSON i ${workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggest.response.json")}\n` +
+      `  og kjør: pnpm agent substitutions submit --key ${key}`,
+  };
+}
+
+/**
+ * `agent substitutions start --recipe <id> [--key <key>]`: bygger konteksten AUTOMATISK fra en
+ * pipeline-oppskrift (data/pipeline/recipes/<id>.json) + ingredienskorpuset, og skriver prompten. Ingen
+ * håndskrevet kontekst-fil. Nøkler arbeidet på `--key` (default: oppskrifts-id-en).
+ */
+export async function handleSubstitutionsStartFromRecipe(
+  recipeId: string,
+  key: string,
+  baseDir: string,
+  io: AgentCliIo = {},
+): Promise<AgentCliResult> {
+  const stores = createFilePipelineStores(baseDir, { now: io.now, createId: io.createId });
+  const recipe = await stores.corpus.getRecipeById?.(recipeId);
+  if (!recipe) {
+    return {
+      ok: false,
+      message:
+        `Fant ikke oppskriften «${recipeId}» (data/pipeline/recipes/${recipeId}.json). ` +
+        `Kjør «pnpm pipeline status» for å se importerte oppskrifter, eller bruk --input <ctx.json>.`,
+    };
+  }
+  const context = await buildSubstitutionContext(recipe, {
+    getIngredient: async (id) => {
+      const ingredient = await stores.ingredients.getById(id);
+      return ingredient
+        ? { canonicalName: ingredient.canonicalName, category: ingredient.category }
+        : undefined;
+    },
+    listCandidates: async () =>
+      (await stores.ingredients.listCanonical()).map((candidate) => ({
+        id: candidate.id,
+        name: candidate.canonicalName,
+      })),
+  });
+  return writeSubstitutionWork(context, key, baseDir);
+}
+
+/**
+ * `agent substitutions start --input <ctx.json> --key <key>`: validerer en HÅNDSKREVET kontekst og
+ * skriver prompten. Reserve for oppskrifter utenfor fil-pipelinen; `--recipe` bygger konteksten selv.
  */
 export async function handleSubstitutionsStart(
   inputFile: string,
@@ -410,20 +512,7 @@ export async function handleSubstitutionsStart(
       message: `Ugyldig substitusjons-kontekst i «${inputFile}»: ${error instanceof Error ? error.message : String(error)}`,
     };
   }
-
-  await writeJson(workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "context.json"), context);
-  await writeText(
-    workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggest.prompt.md"),
-    substitutionSuggestionPrompt(context),
-  );
-  return {
-    ok: true,
-    message:
-      `Substitusjons-forslag klargjort for «${context.recipeTitle}» (${context.ingredients.length} linjer).\n` +
-      `  NESTE: les ${workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggest.prompt.md")}\n` +
-      `  svar med KUN JSON i ${workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggest.response.json")}\n` +
-      `  og kjør: pnpm agent substitutions submit --key ${key}`,
-  };
+  return writeSubstitutionWork(context, key, baseDir);
 }
 
 /**

@@ -62,14 +62,21 @@ persisteres deterministisk; et «usikker»-svar auto-innhentes ALDRI – det gå
 
 ## Substitusjons-forslag – steg for steg
 
-1. **Klargjør** med en kontekst-fil (oppskriftens linjer + tilgjengelige erstatninger fra korpuset):
+1. **Klargjør** – enten direkte fra en pipeline-oppskrift (anbefalt: konteksten bygges automatisk fra
+   oppskriftens linjer + ingredienskorpuset), eller fra en håndskrevet kontekst-fil:
 
    ```bash
+   # Fra en importert oppskrift (data/pipeline/recipes/<id>.json):
+   pnpm --filter @etisk-mat/worker agent substitutions start --recipe <oppskrift-id>
+
+   # Eller med en håndskrevet kontekst (oppskrifter utenfor fil-pipelinen):
    pnpm --filter @etisk-mat/worker agent substitutions start --input ctx.json --key eggerore
    ```
 
-   `ctx.json`-form: `{ "recipeTitle": "...", "ingredients": [{ "position": 0, "ingredientId": "...",
-   "name": "...", "category": "..." }], "availableIngredients": [{ "id": "...", "name": "..." }] }`.
+   `--recipe` slår opp ingrediensnavn/-kategori mot korpuset og tilbyr hele korpuset som lovlige
+   erstatninger. `ctx.json`-form (kun for `--input`): `{ "recipeTitle": "...", "ingredients":
+   [{ "position": 0, "ingredientId": "...", "name": "...", "category": "..." }], "availableIngredients":
+   [{ "id": "...", "name": "..." }] }`.
 
 2. **Svar** (Routinen): les `…/suggest.prompt.md`, skriv KUN JSON til `…/suggest.response.json`.
 
