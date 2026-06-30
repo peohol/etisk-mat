@@ -105,3 +105,40 @@ describe("Melkeku-velferd (welfare-rubric-cattle@0.1.0, ADR 0075)", () => {
     expect(pipelineWelfareEvidenceByIngredientId.has("ing-mvt-parmesan")).toBe(false);
   });
 });
+
+describe("Sau/lam/geit-velferd (welfare-rubric-sheep/goat@0.1.0, ADR 0137)", () => {
+  it("sau, lam og geit gir fem gyldige wq_*-bevis med riktig kilde og subjectId", () => {
+    for (const animal of ["sau", "lam", "geit"] as const) {
+      const evidence = welfareEvidenceForSource("ing-mvt-test", animal);
+      expect(evidence).toHaveLength(5);
+      for (const ev of evidence) {
+        expect(() => EvidenceItem.parse(ev)).not.toThrow();
+        expect(ev.dimension).toBe("welfare");
+        expect(ev.valueBasis).toBe("absolute");
+        expect(ev.subjectId).toBe("ing-mvt-test");
+        expect(ev.source.sourceRecordId).toBe("src-animalia-kjottets-tilstand");
+        expect(ev.confidence).toBeGreaterThan(0);
+        expect(ev.confidence).toBeLessThan(1);
+      }
+      expect(evidence.map((e) => e.valueUnit).sort()).toEqual(WQ_UNITS);
+    }
+  });
+
+  it("sau og lam deler sheep-rubrikken (samme verdier), men claim-etiketten skiller dem", () => {
+    const sau = welfareEvidenceForSource("ing-mvt-fenalar", "sau");
+    const lam = welfareEvidenceForSource("ing-mvt-fenalar", "lam");
+    // Samme driftssystem ⇒ identiske wq_*-verdier.
+    expect(lam.map((e) => e.value).sort()).toEqual(sau.map((e) => e.value).sort());
+    // Sporbarhet: etiketten i claim skiller sau fra lam.
+    expect(sau.every((e) => e.claim.startsWith("Sau "))).toBe(true);
+    expect(lam.every((e) => e.claim.startsWith("Lam "))).toBe(true);
+  });
+
+  it("geit-velferd siterer geit-seksjonen, ikke storfe/verpehøns", () => {
+    for (const ev of welfareEvidenceForSource("ing-mvt-geitost", "geit")) {
+      expect(ev.source.sourceVersion ?? "").toContain("geit");
+      expect(ev.source.sourceVersion ?? "").not.toContain("storfe");
+      expect(ev.source.sourceVersion ?? "").not.toContain("verpehøns");
+    }
+  });
+});

@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   mapDairyCattleWelfareRubric,
   mapFishWelfareRubric,
+  mapGoatWelfareRubric,
   mapHenWelfareRubric,
+  mapSheepWelfareRubric,
   mortalityToHealthSubscore,
 } from "./welfareRubric";
 
@@ -137,6 +139,93 @@ describe("mapDairyCattleWelfareRubric (welfare-rubric-cattle@0.1.0)", () => {
 
   it("er konservativ: ingen delskår over 70 (foreløpig/forsiktig rubrikk)", () => {
     for (const s of mapDairyCattleWelfareRubric().subscores) {
+      expect(s.value).toBeLessThanOrEqual(70);
+    }
+  });
+});
+
+describe("mapSheepWelfareRubric (welfare-rubric-sheep@0.1.0)", () => {
+  it("produserer fem wq_*-delskårer i [0,100] med versjon og begrunnelser", () => {
+    const result = mapSheepWelfareRubric();
+    expect(result.formulaVersion).toBe("welfare-rubric-sheep@0.1.0");
+    expect(result.subscores).toHaveLength(5);
+    const units = result.subscores.map((s) => s.unit).sort();
+    expect(units).toEqual([
+      "wq_behaviour",
+      "wq_environment",
+      "wq_feeding",
+      "wq_health",
+      "wq_slaughter",
+    ]);
+    for (const s of result.subscores) {
+      expect(s.value).toBeGreaterThanOrEqual(0);
+      expect(s.value).toBeLessThanOrEqual(100);
+      expect(s.rationale.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("utmarksbeite gir høyere wq_environment og wq_behaviour enn oppstallet", () => {
+    const sub = (r: ReturnType<typeof mapSheepWelfareRubric>, unit: string) =>
+      r.subscores.find((s) => s.unit === unit)!.value;
+    const grazed = mapSheepWelfareRubric({ outfieldGrazing: true });
+    const indoor = mapSheepWelfareRubric({ outfieldGrazing: false });
+    expect(sub(grazed, "wq_environment")).toBeGreaterThan(sub(indoor, "wq_environment"));
+    expect(sub(grazed, "wq_behaviour")).toBeGreaterThan(sub(indoor, "wq_behaviour"));
+  });
+
+  it("DVP-deltakelse løfter delskårene litt", () => {
+    const health = (r: ReturnType<typeof mapSheepWelfareRubric>) =>
+      r.subscores.find((s) => s.unit === "wq_health")!.value;
+    expect(health(mapSheepWelfareRubric({ dvpEnrolled: true }))).toBeGreaterThan(
+      health(mapSheepWelfareRubric({ dvpEnrolled: false })),
+    );
+  });
+
+  it("er konservativ: ingen delskår over 70 (foreløpig/forsiktig rubrikk)", () => {
+    for (const s of mapSheepWelfareRubric().subscores) {
+      expect(s.value).toBeLessThanOrEqual(70);
+    }
+  });
+});
+
+describe("mapGoatWelfareRubric (welfare-rubric-goat@0.1.0)", () => {
+  it("produserer fem wq_*-delskårer i [0,100] med versjon og begrunnelser", () => {
+    const result = mapGoatWelfareRubric();
+    expect(result.formulaVersion).toBe("welfare-rubric-goat@0.1.0");
+    expect(result.subscores).toHaveLength(5);
+    const units = result.subscores.map((s) => s.unit).sort();
+    expect(units).toEqual([
+      "wq_behaviour",
+      "wq_environment",
+      "wq_feeding",
+      "wq_health",
+      "wq_slaughter",
+    ]);
+    for (const s of result.subscores) {
+      expect(s.value).toBeGreaterThanOrEqual(0);
+      expect(s.value).toBeLessThanOrEqual(100);
+      expect(s.rationale.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("wq_health er høy pga. «Friskere geiter»-saneringen (særnorsk velferdsløft)", () => {
+    // Geitehelsen er det sterkeste, dokumenterte velferdsanker for geit – høyere enn miljø/atferd.
+    const result = mapGoatWelfareRubric();
+    const health = result.subscores.find((s) => s.unit === "wq_health")!.value;
+    const environment = result.subscores.find((s) => s.unit === "wq_environment")!.value;
+    expect(health).toBeGreaterThan(environment);
+  });
+
+  it("beite gir høyere wq_behaviour enn oppstallet", () => {
+    const beh = (r: ReturnType<typeof mapGoatWelfareRubric>) =>
+      r.subscores.find((s) => s.unit === "wq_behaviour")!.value;
+    expect(beh(mapGoatWelfareRubric({ grazing: true }))).toBeGreaterThan(
+      beh(mapGoatWelfareRubric({ grazing: false })),
+    );
+  });
+
+  it("er konservativ: ingen delskår over 70 (foreløpig/forsiktig rubrikk)", () => {
+    for (const s of mapGoatWelfareRubric().subscores) {
       expect(s.value).toBeLessThanOrEqual(70);
     }
   });

@@ -5,7 +5,9 @@ import {
   mapDairyCattleWelfareRubric,
   mapDeforestationRisk,
   mapFishWelfareRubric,
+  mapGoatWelfareRubric,
   mapHenWelfareRubric,
+  mapSheepWelfareRubric,
   type DeforestationRisk,
 } from "@etisk-mat/scoring";
 import acquiredWelfareJson from "./fixtures/acquired-welfare-selection.json";
@@ -571,11 +573,76 @@ function buildSalmonWelfareEvidence(ingredientId: string): EvidenceItem[] {
   );
 }
 
+// --- Sau/lam-velferd via welfare-rubric-sheep@0.1.0 (ADR 0137) ---
+// Animalia «Kjøttets tilstand» dekker sau; rubrikken avbilder norske velferdsfakta (utmarksbeite,
+// forskrift om hold av småfe, DVP sau, god småfehelse) til wq_*. Kvalitativt forankret/konservativ;
+// lav confidence. Lam deler rubrikken (samme driftssystem; lam er ungdyr).
+const sheepWelfareRubric = mapSheepWelfareRubric({ outfieldGrazing: true, dvpEnrolled: true });
+const SHEEP_WELFARE_NOTE =
+  `Avbildet med ${sheepWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
+  "regelverk (utmarksbeite, forskrift om hold av småfe, DVP sau, god småfehelse). Kvalitativt " +
+  "forankret/konservativ; tidlig rubrikk. Rovvilttap/lammedødelighet på utmark trekker ned.";
+
+function buildSheepWelfareEvidence(ingredientId: string, animalLabel: string): EvidenceItem[] {
+  return sheepWelfareRubric.subscores.map((row) =>
+    EvidenceItem.parse({
+      id: `ev-animalia-sheep-${ingredientId}-${row.unit}`,
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      claim: `${animalLabel} ${row.unit} = ${row.value}/100: ${row.rationale} (Animalia 2025 + norsk regelverk)`,
+      dimension: "welfare",
+      value: row.value,
+      valueUnit: row.unit,
+      valueBasis: "absolute",
+      source: animaliaSource(
+        `srcm-animalia-sheep-${ingredientId}-${row.unit}`,
+        "Kjøttets tilstand 2025 (sau/lam) + norsk regelverk: utmarksbeite, forskrift om hold av småfe, DVP sau",
+      ),
+      confidence: 0.3,
+      retrievedAt: TS,
+      notes: SHEEP_WELFARE_NOTE,
+    }),
+  );
+}
+
+// --- Geite-velferd via welfare-rubric-goat@0.1.0 (ADR 0137) ---
+// Animalia «Kjøttets tilstand» dekker geit; rubrikken avbilder norske velferdsfakta («Friskere geiter»-
+// saneringen → svært god geitehelse, beite/utmarksbeite, DVP) til wq_*. Kvalitativt forankret/
+// konservativ; lav confidence. Tidlig kje-separasjon + avliving av bukkekje trekker ned.
+const goatWelfareRubric = mapGoatWelfareRubric({ grazing: true, dvpEnrolled: true });
+const GOAT_WELFARE_NOTE =
+  `Avbildet med ${goatWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
+  "regelverk («Friskere geiter»-sanering, beite, DVP). Kvalitativt forankret/konservativ; tidlig " +
+  "rubrikk. Tidlig kje-separasjon og avliving av bukkekje er kjente bekymringer wq_* bare delvis fanger.";
+
+function buildGoatWelfareEvidence(ingredientId: string): EvidenceItem[] {
+  return goatWelfareRubric.subscores.map((row) =>
+    EvidenceItem.parse({
+      id: `ev-animalia-goat-${ingredientId}-${row.unit}`,
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      claim: `Geit ${row.unit} = ${row.value}/100: ${row.rationale} (Animalia 2025 + norsk regelverk)`,
+      dimension: "welfare",
+      value: row.value,
+      valueUnit: row.unit,
+      valueBasis: "absolute",
+      source: animaliaSource(
+        `srcm-animalia-goat-${ingredientId}-${row.unit}`,
+        "Kjøttets tilstand 2025 (geit) + norsk regelverk: «Friskere geiter»-sanering, beite, DVP",
+      ),
+      confidence: 0.3,
+      retrievedAt: TS,
+      notes: GOAT_WELFARE_NOTE,
+    }),
+  );
+}
+
 /**
- * Bygger kildebelagt velferdsbevis for en ingrediens GITT kildedyret (ADR 0136). Velferd følger
+ * Bygger kildebelagt velferdsbevis for en ingrediens GITT kildedyret (ADR 0136/0137). Velferd følger
  * KILDEDYRET, ikke prosesseringen – så alle kumelkprodukter får melkeku-rubrikken, all egg-variant
  * verpehøne-rubrikken osv. Tallene er fortsatt deterministiske (prinsipp 9); kildedyret velger bare
- * rubrikk. Total over `WelfareSourceAnimal`-vokabularet.
+ * rubrikk. Total over `WelfareSourceAnimal`-vokabularet. `sau` og `lam` deler sheep-rubrikken (samme
+ * driftssystem), men `claim`-etiketten skiller dem for sporbarhet.
  */
 export function welfareEvidenceForSource(
   ingredientId: string,
@@ -588,6 +655,12 @@ export function welfareEvidenceForSource(
       return buildHenWelfareEvidence(ingredientId);
     case "oppdrettslaks":
       return buildSalmonWelfareEvidence(ingredientId);
+    case "sau":
+      return buildSheepWelfareEvidence(ingredientId, "Sau");
+    case "lam":
+      return buildSheepWelfareEvidence(ingredientId, "Lam");
+    case "geit":
+      return buildGoatWelfareEvidence(ingredientId);
   }
 }
 

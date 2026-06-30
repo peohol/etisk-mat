@@ -105,6 +105,26 @@ export const FORMULA_VERSIONS = {
    */
   welfareRubricCattle: "welfare-rubric-cattle@0.1.0",
   /**
+   * Velferdsrubrikk for sau/lam (kjøtt): avbilder norske, kildebelagte velferdsfakta til wq_*-
+   * delskårene. Anker: omfattende utmarksbeite store deler av beitesesongen (sterk bevegelsesfrihet/
+   * naturlig atferd), forskrift om hold av småfe (vinteroppstalling), dyrevelferdsprogram for sau, og
+   * svært god norsk småfehelse/lavt legemiddelforbruk. Forbehold som trekker ned: rovvilttap og
+   * lammedødelighet på utmark + mindre individtilsyn. Kvalitativt forankret/konservativ (ingen ren
+   * dødelighetsanker, som verpehøns/melkeku); lam deler rubrikken med voksen sau (samme driftssystem,
+   * lam er ungdyr). Se ADR 0137. Mater `welfare@1.0.0`.
+   */
+  welfareRubricSheep: "welfare-rubric-sheep@0.1.0",
+  /**
+   * Velferdsrubrikk for geit (melkegeit/kjøtt): avbilder norske, kildebelagte velferdsfakta til wq_*-
+   * delskårene. Anker: «Friskere geiter»-prosjektet (sanerte CAE/paratuberkulose/byllesjuke fra de
+   * fleste norske melkegeitbesetninger → svært god geitehelse), beite-/utmarksbeite deler av året,
+   * dyrevelferdsprogram. Forbehold som trekker ned: tidlig kje-separasjon i melkegeithold + avliving av
+   * bukkekje (kjent velferds-/etikkbekymring som wq_* bare delvis fanger – resten hører til etikklaget,
+   * som hannkyllingdestruksjon/kalveuttak). Kvalitativt forankret/konservativ. Se ADR 0137. Mater
+   * `welfare@1.0.0`.
+   */
+  welfareRubricGoat: "welfare-rubric-goat@0.1.0",
+  /**
    * Avskogings-/biodiversitetsrubrikk: avbilder en råvares DeDuCE-dokumenterte avskogingsrisiko til en
    * biodiversitets-delskårverdi [0,100]. Risikoflagg, ikke per-kg-mål. Se ADR 0044. Mater
    * `environment@1.0.0`.
