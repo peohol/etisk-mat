@@ -1,0 +1,11 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Gulrotsuppe får god helseskår (66/100) og god miljøskår (76/100), men svært lav dyrevelferd- og etikkskår (1/100 og 16/100). Det skyldes at matfløte er en animalsk ingrediens uten bekreftet norsk velferdsvurdering ennå. Etikkskåren er satt til maks 25 fordi dyrevelferdsskåren er under grenseverdien.",
+  "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@1.0.0 og ethics-recipe@1.0.2 over rettens masse-løste ingredienser (massedekning 100 %). Helse (66,0; konfidens 85 %) bygger på næringsprofil per 100 g fra Matvaretabellen: delskårene Gunstig næringstetthet (bidrag 18,0, vekt 35 %), Uheldig næringsbelastning (bidrag 31,2, vekt 35 %), Makroprofil (bidrag 10,1, vekt 20 %) og Kostråd-samsvar matgruppe (bidrag 6,6, vekt 10 %). Miljø (76,1; konfidens 37 %) er massevektet over seks dimensjoner: klimagass, arealbeslag, pesticid/øko, vann, biodiversitet og eutrofiering. Dyrevelferd (1,0; konfidens 0 %) er massevektet over 1 animalsk ingrediens (matfløte, 100 % vekt); norsk velferdsstatus er ennå ikke bekreftet via acquire-welfare. Etikk (16,0; konfidens 0 %) beregnet med formelen 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35; cap utløst fordi Dyrevelferd 1,0 < 20 → tak 25.",
+  "caveats": [
+    "Dyrevelferd for matfløte er ennå ikke bekreftet – norsk meieri-vurdering mangler. Skåren er foreløpig 1/100 med konfidens 0 %.",
+    "Etikk-takregelen gir maks 25 poeng når én av dimensjonene er under 20 – etikkskåren reflekterer ikke helse og miljø alene.",
+    "Skårene er beregnet fra rå råvarer; tilberedning (koking, smelting) kan endre næringsprofilen noe.",
+    "Miljøsikkerhet (37 %) er lavere enn helsesikkerhet fordi noen LCA-data for meieriprodukter er internasjonale snitt."
+  ]
+}

@@ -510,6 +510,9 @@ const CATTLE_WELFARE_SELECTION: readonly string[] = [
   "ing-mvt-melk",
   "ing-mvt-smor",
   "ing-mvt-gulost",
+  // Matfløte er et norsk KUMELKPRODUKT – arver melkeku-velferden (samme kyr som melk), ADR 0136.
+  // Egen ingrediens (lavere fett enn kremfløte), men kildedyret – og dermed velferden – er det samme.
+  "ing-mvt-matflote",
 ];
 
 /** Auto-hentede melkeku-velferdsmappinger lagt til av velferdsagenten (ADR 0075). Validert ved innlasting. */

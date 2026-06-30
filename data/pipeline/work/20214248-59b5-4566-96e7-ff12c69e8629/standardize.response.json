@@ -1,0 +1,73 @@
+{
+  "id": "recipe-gulrotsuppe",
+  "title": "Gulrotsuppe",
+  "slug": "gulrotsuppe",
+  "servings": 4,
+  "totalTimeMinutes": 35,
+  "ingredients": [
+    {
+      "ingredientId": "ing-gulrot",
+      "displayQuantity": 800,
+      "displayUnit": "g",
+      "canonicalQuantity": 800,
+      "canonicalUnit": "g"
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "canonicalQuantity": 130,
+      "canonicalUnit": "g"
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "countedUnit": "fedd",
+      "canonicalQuantity": 6,
+      "canonicalUnit": "g"
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml"
+    },
+    {
+      "ingredientId": "ing-mvt-vann",
+      "displayQuantity": 1000,
+      "displayUnit": "ml",
+      "canonicalQuantity": 1000,
+      "canonicalUnit": "ml"
+    },
+    {
+      "ingredientId": "ing-matflote",
+      "displayQuantity": 200,
+      "displayUnit": "ml",
+      "canonicalQuantity": 200,
+      "canonicalUnit": "ml"
+    },
+    {
+      "ingredientId": "ing-salt",
+      "displayQuantity": 1,
+      "displayUnit": "ts",
+      "canonicalQuantity": 5,
+      "canonicalUnit": "ml"
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml"
+    }
+  ],
+  "steps": [
+    "Skrell gulrøttene og del dem i grove biter. Hakk løken grovt og finhakk hvitløken.",
+    "Surr løk og hvitløk i olivenolje i en gryte på middels varme til de er blanke og myke.",
+    "Tilsett gulrøttene og vannet, og kok opp. La suppen småkoke i ca. 20 minutter til gulrøttene er møre.",
+    "Bruk en stavmikser til å kjøre suppen helt glatt.",
+    "Rør inn matfløten og varm suppen opp igjen. Smak til med salt og pepper."
+  ]
+}

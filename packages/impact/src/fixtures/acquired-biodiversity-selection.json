@@ -13,5 +13,10 @@
     "ingredientId": "ing-mvt-smor",
     "risk": "moderate",
     "commodity": "meieri (storfe, soyafôr indirekte)"
+  },
+  {
+    "ingredientId": "ing-mvt-matflote",
+    "risk": "moderate",
+    "commodity": "melk (storfe, soyafôr indirekte)"
   }
 ]

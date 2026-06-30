@@ -1,0 +1,23 @@
+{
+  "id": "20214248-59b5-4566-96e7-ff12c69e8629",
+  "status": "published",
+  "sourceRecordId": "src-admin-manual-entry",
+  "sourceUrl": "https://www.etiskmat.no/admin/innsendinger/942590ec-e9be-44c4-afd9-b9fc63aa58cf",
+  "fingerprint": "url:etiskmat.no/admin/innsendinger/942590ec-e9be-44c4-afd9-b9fc63aa58cf",
+  "recipeId": "recipe-gulrotsuppe",
+  "sourceTitle": "Gulrotsuppe",
+  "sourceLanguage": "nb",
+  "provenanceRunIds": [
+    "run-1782795475603-1",
+    "run-1782795636541-1",
+    "run-1782795656615-1",
+    "run-1782795727343-1",
+    "69f4c409-744e-42a7-a08b-1d0b52abce51",
+    "a7840313-a835-4700-877f-4670490f10dd",
+    "run-1782795774146-1",
+    "run-1782795844061-1",
+    "run-1782795901242-1"
+  ],
+  "discoveredAt": "2026-06-30T04:57:38.531Z",
+  "statusChangedAt": "2026-06-30T05:05:01.268Z"
+}
