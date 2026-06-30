@@ -17,8 +17,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   oppskrifter rent (ADR 0134, #387), uvurdert dyrevelferd gir ikke kunstig lav etikk (ADR 0135, #389),
   og dyrevelferd følger nå KILDEDYRET per ingrediens (alle kumelkprodukter deler melkeku-velferd;
   ADR 0136, #390). «Gulrotsuppe» importert ende-til-ende med matfløte som kumelk-velferd (#388).
-  **Gjenstår:** vann-prisen (`ing-mvt-vann` fikk en Kassalapp-flaskevannspris, feil for springvann
-  — Codex P2 på #388).
+  Vann-prisen er nå løst (#400, ADR 0139): `ing-mvt-vann` står på en prisdenyliste og prises aldri
+  fra Kassalapp – den feilaktige flaskevannsraden (~7,93 kr/kg) er fjernet (Codex P2 på #388).
 - ✅ **Selvgående dyrevelferd – sau/lam/geit + kildedyr-klassifisering + auto-innhenting (2026-06-30,
   #398):** velferdsrubrikker for sau/lam (`welfare-rubric-sheep@0.1.0`) og geit
   (`welfare-rubric-goat@0.1.0`), kvalitativt forankret som melkeku/verpehøne (ADR 0137).
@@ -584,10 +584,13 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       Innført i Fase 9B-1 (`migrations`-jobb i CI + `supabase/test/`).
 
 ### Datagrunnlag og policy
-- [ ] **Denylist vann fra Kassalapp-prissetting:** `acquire-gaps` henter en Kassalapp-pris for
-      `ing-mvt-vann` (flaskevann, ~7,93 kr/kg), men oppskrifter bruker springen. Pipelinen bør
-      filtrere ut (eller prise til 0) `ing-mvt-vann` i priskalkyleringen. Identifisert via Codex-review
-      av PR #388 (Gulrotsuppe).
+- [x] **Denylist vann fra Kassalapp-prissetting (#400, ADR 0139):** ny sentral
+      `KASSALAPP_PRICE_DENYLIST` (vann o.l.) + status `denied`. `runPriceAcquire` avviser vann før
+      token/nettverk, beredskapsskriptet `acquire-kassalapp-price` likeså, og denylisten håndheves ved
+      kilden (`kassalappPriceSelection` filtreres) så ALLE konsumenter dekkes av én vakt. Den
+      feilaktige flaskevannsraden (~7,93 kr/kg) er fjernet fra snapshotet. Vi priser vann verken til
+      flaskevann eller en oppdiktet 0 – vi UTELATER det (prinsipp 9). Identifisert via Codex-review av
+      PR #388 (Gulrotsuppe).
 - [ ] **`acquire-welfare` for norsk meieri (matfløte):** `ing-mvt-matflote` har 0 % konfidens på
       dyrevelferd. Kjør `acquire-welfare` for norsk meieri (bekreft norsk opphav), ellers forblir
       etikkskåren for meieri-oppskrifter capped på 25. Gjelder Gulrotsuppe (PR #388) og fremtidige
