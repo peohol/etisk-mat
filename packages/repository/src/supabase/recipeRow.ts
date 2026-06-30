@@ -18,7 +18,7 @@ export interface RecipeRow {
   is_example_data: boolean;
   tags: string[];
   provenance_run_id: string | null;
-  /** Visningsfelter (ADR 0137) – brukes av web-visningen (kort + matlagingsmodus). */
+  /** Visningsfelter (ADR 0136) – brukes av web-visningen (kort + matlagingsmodus). */
   total_time_minutes: number | null;
   equipment: string[];
   preparation_steps: string[];

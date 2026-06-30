@@ -441,7 +441,7 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
       (`recipe-data.ts`/`published-recipes.ts`/`published-ingredients.ts`) til å hente fra Supabase per
       forespørsel (som `getLiveIngredientDetail` allerede gjør for ingrediensdetaljer), og pensjonér det
       innebakte `published-recipes.generated.json`. Egen ADR/PR.
-  - [x] **Del A – forutsetning: utvid recipe-persistenslaget (ADR 0137, #391):** `recipes`/
+  - [x] **Del A – forutsetning: utvid recipe-persistenslaget (ADR 0136, #391):** `recipes`/
         `recipe_ingredients` + RPC-ene + `recipeRow`-mapperen holder nå ALLE visningsfeltene
         (`totalTimeMinutes`, `equipment`, `preparationSteps`, `cookingSteps`, `structuredSteps`,
         linje-`countedUnit`/`form`). Migrasjon + verify-sjekk + mapper-round-trip + pg-test. Kjørt mot

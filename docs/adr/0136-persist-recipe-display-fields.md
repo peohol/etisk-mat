@@ -1,4 +1,4 @@
-# ADR 0137: Persistér oppskriftenes visningsfelter (forutsetning for live DB-lesing, steg 2)
+# ADR 0136: Persistér oppskriftenes visningsfelter (forutsetning for live DB-lesing, steg 2)
 
 - Status: Akseptert
 - Dato: 2026-06-30

@@ -316,20 +316,20 @@ begin
     raise exception 'Mangler CHECK ingredient_data_borrows_no_self_borrow (ADR 0130)';
   end if;
 
-  -- (17) ADR 0137: recipes/recipe_ingredients skal ha visningsfeltene (forutsetning for at web kan
+  -- (17) ADR 0136: recipes/recipe_ingredients skal ha visningsfeltene (forutsetning for at web kan
   -- lese oppskrifter live fra databasen, steg 2 i ADR 0133).
   foreach t in array array['total_time_minutes', 'equipment', 'preparation_steps', 'cooking_steps', 'structured_steps']
   loop
     if not exists (select 1 from pg_attribute
         where attrelid = 'recipes'::regclass and attname = t and not attisdropped) then
-      raise exception 'Mangler kolonnen recipes.% (ADR 0137)', t;
+      raise exception 'Mangler kolonnen recipes.% (ADR 0136)', t;
     end if;
   end loop;
   foreach t in array array['counted_unit', 'form']
   loop
     if not exists (select 1 from pg_attribute
         where attrelid = 'recipe_ingredients'::regclass and attname = t and not attisdropped) then
-      raise exception 'Mangler kolonnen recipe_ingredients.% (ADR 0137)', t;
+      raise exception 'Mangler kolonnen recipe_ingredients.% (ADR 0136)', t;
     end if;
   end loop;
 
