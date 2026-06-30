@@ -240,3 +240,8 @@ REGLER (ufravikelige):
   `data/pipeline/runs/`), rett svar-filen, kjør `submit` på nytt.
 - **Forkastet i forfilteret**: kildesiden er sett før (samme normaliserte URL). Det er riktig
   oppførsel – ikke prøv å omgå det.
+- **Forkastet i ekstraksjonen («ikke en oppskrift», ADR 0134)**: råkilden er ikke en komplett
+  oppskrift (mangler ingrediensliste og/eller fremgangsmåte), så agenten svarte med nødutgangen
+  `{"error": "ingen komplett oppskrift funnet"}` og kandidaten ble arkivert (`reason: not_a_recipe`).
+  Dette er et FORVENTET, vellykket utfall – ikke en feil å rette eller forsøke på nytt. Pek ev.
+  innboksfila til en faktisk oppskriftsside om du mente å importere en oppskrift derfra.

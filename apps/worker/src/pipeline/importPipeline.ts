@@ -66,7 +66,12 @@ export interface ImportPipelineResult {
   candidate: RecipeCandidate;
   /** ProvenanceRun-ene fra modellstegene, i kjørerekkefølge. */
   runs: ProvenanceRun[];
-  outcome: "imported" | "rejected_prefilter" | "rejected_duplicate" | "halted";
+  outcome:
+    | "imported"
+    | "rejected_prefilter"
+    | "rejected_not_a_recipe"
+    | "rejected_duplicate"
+    | "halted";
   /** Hvilket steg som stoppet kandidaten ved `halted`. */
   haltedAt?: "extract" | "standardize" | "dedup";
   extract?: ExtractedRecipe;
@@ -91,6 +96,10 @@ export async function runImportPipeline(
   const extraction = await runExtractStep(candidate, input.rawSourceContent, deps.client, deps);
   if (extraction.run) runs.push(extraction.run);
   candidate = extraction.candidate;
+  // Ekstraksjonen kan forkaste rent når råkilden ikke er en oppskrift (ADR 0134).
+  if (extraction.outcome === "rejected") {
+    return { candidate, runs, outcome: "rejected_not_a_recipe" };
+  }
   if (extraction.outcome !== "advanced" || !extraction.data) {
     return { candidate, runs, outcome: "halted", haltedAt: "extract" };
   }

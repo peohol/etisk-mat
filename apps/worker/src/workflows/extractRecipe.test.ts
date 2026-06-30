@@ -38,14 +38,30 @@ describe("extractRecipe (frakoblet)", () => {
     expect(result.data?.language).toBe("en");
   });
 
-  it("«ingen oppskrift»-svar fra modellen → needs_review (validerer ikke mot skjemaet)", async () => {
+  it("«ingen oppskrift»-nødutgang → noRecipe-signal (ADR 0134), ikke data", async () => {
     const client = createStubModelClient(() =>
       JSON.stringify({ error: "ingen komplett oppskrift funnet" }),
     );
     const result = await extractRecipe(input, client, { now: fixedNow, createId: seqId });
 
+    // Selve kjøringen er fortsatt needs_review (svaret validerer ikke mot oppskrifts-skjemaet),
+    // men nødutgangen gjenkjennes så kalleren kan forkaste rent i stedet for å stå fast.
     expect(result.run.status).toBe("needs_review");
     expect(result.data).toBeUndefined();
+    expect(result.noRecipe?.message).toBe("ingen komplett oppskrift funnet");
+  });
+
+  it("delvis oppskrift med error-felt feiltolkes IKKE som nødutgang (strict)", async () => {
+    // Et svar som har BÅDE error og oppskriftsfelt skal falle til ordinær valideringsfeil
+    // (stopp for nytt forsøk), ikke forkastes som «ikke en oppskrift».
+    const client = createStubModelClient(() =>
+      JSON.stringify({ error: "noe gikk galt", title: "Halv oppskrift" }),
+    );
+    const result = await extractRecipe(input, client, { now: fixedNow, createId: seqId });
+
+    expect(result.run.status).toBe("needs_review");
+    expect(result.data).toBeUndefined();
+    expect(result.noRecipe).toBeUndefined();
   });
 
   it("modellen bytter kilde-URL → needs_review (provenance-lås)", async () => {

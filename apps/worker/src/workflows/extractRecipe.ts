@@ -1,4 +1,4 @@
-import { ExtractedRecipe } from "@etisk-mat/domain";
+import { ExtractedRecipe, noRecipeFoundReason } from "@etisk-mat/domain";
 import { PROMPT_VERSIONS, recipeExtractionPrompt } from "@etisk-mat/prompts";
 import { runAgent, type ModelClient, type RunAgentResult } from "@etisk-mat/agents";
 import type { PlannedWorkflow } from "./types";
@@ -29,6 +29,16 @@ export interface ExtractRecipeOptions {
   createId?: () => string;
 }
 
+/**
+ * Resultatet av ekstraksjonen. I tillegg til den vanlige `RunAgentResult` bærer den `noRecipe` når
+ * agenten brukte nødutgangen «ingen komplett oppskrift funnet» (ADR 0134) – da skal kalleren FORKASTE
+ * kandidaten rent (ikke stå fast på en valideringsfeil). `noRecipe` settes aldri sammen med `data`.
+ */
+export interface ExtractRecipeResult extends RunAgentResult<ExtractedRecipe> {
+  /** Satt når råkilden ikke er en komplett oppskrift; `message` er agentens begrunnelse. */
+  noRecipe?: { message: string };
+}
+
 /** Splitter en "key@version"-streng (PROMPT_VERSIONS) til en PromptVersionRef. */
 function promptVersionRef(value: string): { promptKey: string; version: string } {
   const at = value.lastIndexOf("@");
@@ -41,11 +51,11 @@ function promptVersionRef(value: string): { promptKey: string; version: string }
  * Ekstraherer strukturerte oppskriftsfakta via en injisert `ModelClient`.
  * Returnerer en `ProvenanceRun` (succeeded/needs_review/failed) og – ved suksess – ekstraktet.
  */
-export function extractRecipe(
+export async function extractRecipe(
   input: ExtractRecipeInput,
   client: ModelClient,
   options: ExtractRecipeOptions = {},
-): Promise<RunAgentResult<ExtractedRecipe>> {
+): Promise<ExtractRecipeResult> {
   const promptVersion = promptVersionRef(PROMPT_VERSIONS.recipeExtraction);
   // Provenance-lås: ekstraktet MÅ peke på nøyaktig den URL-en vi ga som input. Uten denne ville
   // en modell som bytter til en annen (syntaktisk gyldig) URL stille koble faktaene til feil
@@ -54,7 +64,17 @@ export function extractRecipe(
     path: ["sourceUrl"],
     message: `sourceUrl må være nøyaktig input-URL-en (${input.sourceUrl}).`,
   });
-  return runAgent({
+  // Fang den rå svarteksten (uten å endre den) for å kunne kjenne igjen nødutgangen «ingen komplett
+  // oppskrift funnet» (ADR 0134), som ellers bare ser ut som en valideringsfeil for runAgent.
+  let rawResponse: string | undefined;
+  const capturingClient: ModelClient = {
+    generate: async (request) => {
+      const response = await client.generate(request);
+      rawResponse = response.text;
+      return response;
+    },
+  };
+  const result = await runAgent({
     runType: "recipe_import",
     stepType: "extraction",
     promptVersion,
@@ -62,12 +82,17 @@ export function extractRecipe(
     schema,
     schemaName: "ExtractedRecipe",
     schemaVersion: promptVersion.version,
-    client,
+    client: capturingClient,
     confidence: options.confidence,
     sourceIds: options.sourceIds,
     now: options.now,
     createId: options.createId,
   });
+  if (!result.data && rawResponse !== undefined) {
+    const message = noRecipeFoundReason(rawResponse);
+    if (message !== undefined) return { ...result, noRecipe: { message } };
+  }
+  return result;
 }
 
 export const extractRecipeWorkflow: PlannedWorkflow = {

@@ -69,6 +69,7 @@ describe("statusmaskinen (ADR 0052)", () => {
 
   it("tillater forkastningsgrenene og re-inntak, men ikke å hoppe over steg", () => {
     expect(canTransitionCandidate("fetched", "rejected")).toBe(true); // forfilter
+    expect(canTransitionCandidate("prefiltered", "rejected")).toBe(true); // ekstraksjon: ikke en oppskrift (ADR 0134)
     expect(canTransitionCandidate("parsed", "rejected")).toBe(true); // semantisk dedup
     expect(canTransitionCandidate("scored", "rejected")).toBe(true); // etikk-gate
     expect(canTransitionCandidate("reviewed", "needs_review")).toBe(true);
@@ -142,5 +143,16 @@ describe("RejectedCandidate", () => {
     expect(RejectedCandidate.safeParse({ ...base, reason: "duplicate_prefilter" }).success).toBe(
       true,
     );
+  });
+
+  it("not_a_recipe-forkastning (ADR 0134) godtas, evt. med begrunnelse i notes", () => {
+    expect(RejectedCandidate.safeParse({ ...base, reason: "not_a_recipe" }).success).toBe(true);
+    expect(
+      RejectedCandidate.safeParse({
+        ...base,
+        reason: "not_a_recipe",
+        notes: "ingen komplett oppskrift funnet",
+      }).success,
+    ).toBe(true);
   });
 });

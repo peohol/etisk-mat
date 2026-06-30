@@ -59,3 +59,30 @@ export const ExtractedRecipe = z
     }
   });
 export type ExtractedRecipe = z.infer<typeof ExtractedRecipe>;
+
+/**
+ * Nødutgang-svaret ekstraksjonsagenten gir når råinnholdet IKKE er en komplett oppskrift (ADR 0052
+ * steg 4 / ADR 0134). Prompten (`recipe-extraction`) ber agenten svare med nøyaktig
+ * `{"error": "ingen komplett oppskrift funnet"}` i slike tilfeller. Skjemaet er `strict` (ingen
+ * oppskriftsfelt tillatt), slik at et DELVIS oppskrifts-svar (f.eks. `{error, title}`) ikke
+ * feiltolkes som nødutgang og dermed forkastes uberettiget – det faller i stedet til ordinær
+ * valideringsfeil (stopp for nytt forsøk).
+ */
+export const ExtractionNoRecipeResponse = z.object({ error: z.string().min(1) }).strict();
+export type ExtractionNoRecipeResponse = z.infer<typeof ExtractionNoRecipeResponse>;
+
+/**
+ * Tolker rå modell-tekst som nødutgang-svaret over. Returnerer agentens begrunnelse (for forkastnings-
+ * notatet) hvis teksten er et gyldig nødutgangssvar, ellers `undefined`. Ren og ikke-kastende: ugyldig
+ * JSON eller et oppskriftssvar gir `undefined`.
+ */
+export function noRecipeFoundReason(rawText: string): string | undefined {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText) as unknown;
+  } catch {
+    return undefined;
+  }
+  const result = ExtractionNoRecipeResponse.safeParse(parsed);
+  return result.success ? result.data.error : undefined;
+}

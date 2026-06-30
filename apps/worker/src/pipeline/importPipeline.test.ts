@@ -273,6 +273,29 @@ describe("runImportPipeline (in-memory, frakoblet)", () => {
     expect(last?.lastError).toContain("leverandør utilgjengelig");
   });
 
+  it("ikke-oppskrift (nødutgang) forkastes rent og arkiveres (ADR 0134)", async () => {
+    const { deps, savedCandidates, savedRejected } = memoryDeps({
+      client: stubClient({
+        "recipe-extraction": () =>
+          JSON.stringify({ error: "ingen komplett oppskrift funnet" }),
+      }),
+    });
+    const result = await runImportPipeline(INPUT, deps);
+
+    expect(result.outcome).toBe("rejected_not_a_recipe");
+    // Kandidaten ble forkastet ved ekstraksjonen, ikke stoppet på en valideringsfeil.
+    expect(statusHistory(savedCandidates)).toEqual(["fetched", "prefiltered", "rejected"]);
+    expect(result.candidate.status).toBe("rejected");
+    expect(result.candidate.lastError).toBeUndefined();
+    // Arkivert med presis grunn + agentens begrunnelse (for sporbarhet og crawler-dedup).
+    expect(savedRejected).toHaveLength(1);
+    expect(savedRejected[0]?.reason).toBe("not_a_recipe");
+    expect(savedRejected[0]?.notes).toBe("ingen komplett oppskrift funnet");
+    expect(savedRejected[0]?.fingerprint).toBe(result.candidate.fingerprint);
+    // Extract-runen er fortsatt sporet (needs_review-kjøring), men ingen videre steg kjørte.
+    expect(result.runs).toHaveLength(1);
+  });
+
   it("usikker dedup (needs_review) stopper kandidaten i parsed til manuell vurdering", async () => {
     const { deps, savedCandidates } = memoryDeps({
       client: stubClient({
