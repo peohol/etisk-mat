@@ -50,7 +50,7 @@ import { recipeCanonicalizationReferences } from "./steps";
  * Meieri/kjøtt/fisk kan komme fra ulike dyr, så uten kjent kildedyr kan velferd ikke auto-innhentes
  * deterministisk – ingrediensen flagges for klassifisering i stedet for å gjette.
  */
-const ANIMAL_WELFARE_CATEGORIES: ReadonlySet<string> = new Set([
+export const ANIMAL_WELFARE_CATEGORIES: ReadonlySet<string> = new Set([
   "meieri",
   "kjøtt",
   "fisk_skalldyr",

@@ -12,6 +12,15 @@ persisteres deterministisk; et «usikker»-svar auto-innhentes ALDRI – det gå
 
 ## Kildedyr-klassifisering – steg for steg
 
+0. **Finn hvilke ingredienser som mangler kildedyr** (animalske varer uten velferds-mapping):
+
+   ```bash
+   pnpm --filter @etisk-mat/worker agent welfare-source list
+   ```
+
+   Skanner korpuset (Matvaretabellen + pipeline-utkast), ekskluderer allerede mappede og bevisst
+   utelatte (ikke-norsk meieri), og skriver en ferdig `start`-kommando per ingrediens som gjenstår.
+
 1. **Klargjør** klassifiseringen for én ingrediens (skriver prompt-fila):
 
    ```bash
