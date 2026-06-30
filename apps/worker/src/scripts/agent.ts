@@ -3,6 +3,7 @@ import path from "node:path";
 import {
   handleSubstitutionsStart,
   handleSubstitutionsSubmit,
+  handleWelfareSourceList,
   handleWelfareSourceStart,
   handleWelfareSourceSubmit,
 } from "../pipeline/agentSuggestCli";
@@ -41,6 +42,7 @@ function arg(name: string): string | undefined {
 
 const USAGE = [
   "Bruk:",
+  "  pnpm agent welfare-source list",
   "  pnpm agent welfare-source start  --ingredient <id> [--name <navn>] [--category <kat>] [--description <tekst>]",
   "  pnpm agent welfare-source submit --ingredient <id> [--dry-run]",
   "  pnpm agent substitutions  start  --input <ctx.json> --key <key>",
@@ -55,6 +57,11 @@ async function main(): Promise<number> {
   const dryRun = process.argv.includes("--dry-run");
 
   if (workflow === "welfare-source") {
+    if (action === "list") {
+      const result = await handleWelfareSourceList(baseDir);
+      console.log(result.message);
+      return result.ok ? 0 : 1;
+    }
     const ingredient = arg("ingredient");
     if (!ingredient) {
       console.error("Mangler --ingredient <id>.\n" + USAGE);
@@ -74,7 +81,7 @@ async function main(): Promise<number> {
       console.log(result.message);
       return result.ok ? 0 : 1;
     }
-    console.error("Ukjent handling. Bruk «start» eller «submit».\n" + USAGE);
+    console.error("Ukjent handling. Bruk «list», «start» eller «submit».\n" + USAGE);
     return 1;
   }
 

@@ -2,9 +2,11 @@ import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
+import type { Ingredient } from "@etisk-mat/domain";
 import {
   handleSubstitutionsStart,
   handleSubstitutionsSubmit,
+  handleWelfareSourceList,
   handleWelfareSourceStart,
   handleWelfareSourceSubmit,
 } from "./agentSuggestCli";
@@ -162,6 +164,53 @@ describe("welfare-source handshake", () => {
       await readFile(path.join(welfareFixturesDir, "acquired-welfare-sources.json"), "utf8"),
     );
     expect(acquired).toEqual([]);
+  });
+});
+
+describe("welfare-source list", () => {
+  function ing(id: string, canonicalName: string, category: string): Ingredient {
+    return {
+      id,
+      canonicalName,
+      slug: id.replace(/^ing-(mvt-)?/, ""),
+      category: category as Ingredient["category"],
+      evidenceIds: [],
+      status: "draft",
+      isExampleData: false,
+      createdAt: TS,
+      updatedAt: TS,
+    };
+  }
+
+  const CORPUS = [
+    ing("ing-mvt-cheddar", "Cheddar", "meieri"),
+    ing("ing-mvt-melk", "Melk", "meieri"),
+    ing("ing-mvt-parmesan", "Parmesan", "meieri"),
+    ing("ing-mvt-bcomplement", "Brokkoli", "grønnsak"),
+  ];
+
+  it("lister animalske ingredienser uten mapping, ekskluderer mappede + denylist + planteråvarer", async () => {
+    const result = await handleWelfareSourceList(baseDir, {
+      corpusIngredients: CORPUS,
+      alreadyMappedWelfare: new Set(["ing-mvt-melk"]),
+      nonNorwegianDairy: new Set(["ing-mvt-parmesan"]),
+    });
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("ing-mvt-cheddar");
+    expect(result.message).toContain("pnpm agent welfare-source start --ingredient ing-mvt-cheddar");
+    expect(result.message).not.toContain("ing-mvt-melk");
+    expect(result.message).not.toContain("ing-mvt-parmesan");
+    expect(result.message).not.toContain("ing-mvt-bcomplement");
+  });
+
+  it("melder «ingen mangler» når alt er mappet/utelatt", async () => {
+    const result = await handleWelfareSourceList(baseDir, {
+      corpusIngredients: CORPUS,
+      alreadyMappedWelfare: new Set(["ing-mvt-cheddar", "ing-mvt-melk"]),
+      nonNorwegianDairy: new Set(["ing-mvt-parmesan"]),
+    });
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("Ingen animalske ingredienser mangler");
   });
 });
 

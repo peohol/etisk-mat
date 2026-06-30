@@ -1,8 +1,9 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { buildWelfareSourceFromSuggestion } from "@etisk-mat/domain";
-import type { Ingredient, ProvenanceRun } from "@etisk-mat/domain";
+import { buildWelfareSourceFromSuggestion, Ingredient } from "@etisk-mat/domain";
+import type { ProvenanceRun } from "@etisk-mat/domain";
+import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import {
   substitutionSuggestionPrompt,
   welfareSourceClassificationPrompt,
@@ -15,6 +16,7 @@ import {
   pipelineWelfareEvidenceByIngredientId,
   runWelfareAcquire,
 } from "@etisk-mat/impact";
+import { ANIMAL_WELFARE_CATEGORIES } from "./acquireGapsCli";
 import { createFilePipelineStores } from "./fileStores";
 import { suggestSubstitutions } from "../workflows/suggestSubstitutions";
 import { suggestWelfareSource } from "../workflows/suggestWelfareSource";
@@ -55,6 +57,8 @@ export interface AgentCliIo {
   alreadyMappedWelfare?: ReadonlySet<string>;
   /** Kjente ikke-norske meierivarer (test). Default: index-settet. */
   nonNorwegianDairy?: ReadonlySet<string>;
+  /** Korpus-ingredienser å skanne i `list` (test). Default: Matvaretabellen-importen. */
+  corpusIngredients?: Ingredient[];
 }
 
 /** Ekko-klient: «modellen» er svar-filen Routinen skrev. Spores ærlig i provenance (ADR 0053). */
@@ -113,6 +117,75 @@ const WelfareContextFile = z.object({
   category: z.string().min(1).optional(),
   description: z.string().min(1).optional(),
 });
+
+/** Leser pipeline-utkast-ingrediensene (data/pipeline/ingredients/*.json), validert som Ingredient. */
+async function loadDraftIngredients(baseDir: string): Promise<Ingredient[]> {
+  const dir = path.join(baseDir, "ingredients");
+  let files: string[];
+  try {
+    files = (await readdir(dir)).filter((f) => f.endsWith(".json"));
+  } catch {
+    return [];
+  }
+  const drafts: Ingredient[] = [];
+  for (const file of files) {
+    try {
+      drafts.push(Ingredient.parse(JSON.parse(await readFile(path.join(dir, file), "utf8"))));
+    } catch {
+      // Ugyldige/uferdige utkast hoppes over – `list` er en oversikt, ikke en valideringsgate.
+    }
+  }
+  return drafts;
+}
+
+/**
+ * `agent welfare-source list`: skanner ingredienskorpuset (Matvaretabellen + pipeline-utkast) etter
+ * ANIMALSKE ingredienser (meieri/kjøtt/fisk) som ennå MANGLER en kildedyr-mapping, og foreslår en
+ * `start`-kommando per ingrediens. Speiler nøyaktig acquire-gaps' velferds-flagg (samme animalske
+ * kategorier, samme «allerede mappet»- og ikke-norsk-meieri-vakter), så lista og pipelinen er konsistente.
+ */
+export async function handleWelfareSourceList(
+  baseDir: string,
+  io: AgentCliIo = {},
+): Promise<AgentCliResult> {
+  const alreadyMapped =
+    io.alreadyMappedWelfare ?? new Set(pipelineWelfareEvidenceByIngredientId.keys());
+  const nonNorwegianDairy = io.nonNorwegianDairy ?? NON_NORWEGIAN_DAIRY_IDS;
+  const corpus = io.corpusIngredients ?? (matvaretabellenImport.ingredients as Ingredient[]);
+
+  // Korpus + utkast, deduplisert på id (utkast kan re-nøkle en korpus-id; korpuset vinner).
+  const byId = new Map<string, Ingredient>();
+  for (const ingredient of [...corpus, ...(await loadDraftIngredients(baseDir))]) {
+    if (!byId.has(ingredient.id)) byId.set(ingredient.id, ingredient);
+  }
+
+  const needing = [...byId.values()]
+    .filter((i) => i.category !== undefined && ANIMAL_WELFARE_CATEGORIES.has(i.category))
+    .filter((i) => !alreadyMapped.has(i.id) && !nonNorwegianDairy.has(i.id))
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+  if (needing.length === 0) {
+    return {
+      ok: true,
+      message:
+        "Ingen animalske ingredienser mangler kildedyr-klassifisering. Alle meieri-/kjøtt-/fisk-" +
+        "ingredienser har enten en mapping eller er bevisst utelatt (ikke-norsk meieri).",
+    };
+  }
+
+  const lines = needing.map(
+    (i) =>
+      `  - ${i.id} | ${i.canonicalName} [${i.category}]\n` +
+      `      pnpm agent welfare-source start --ingredient ${i.id}`,
+  );
+  return {
+    ok: true,
+    message:
+      `${needing.length} animalsk(e) ingrediens(er) mangler kildedyr-klassifisering:\n` +
+      lines.join("\n") +
+      `\n  Kjør «start» for én, svar i svar-fila, og kjør «submit» (se runbook agent-suggestion-handshake).`,
+  };
+}
 
 export interface WelfareSourceStartOverrides {
   name?: string;
