@@ -1,11 +1,13 @@
-name: DEV-korpus nullstill + seed (manuell)
+name: DEV-korpus nullstill + migrér + seed (manuell)
 
 # KUN manuell kjøring (workflow_dispatch). Standard er DRY-RUN (sletter/skriver ingenting). Faktisk
-# nullstilling + seeding krever eksplisitt opt-in:
+# nullstilling + migrering + seeding krever eksplisitt opt-in:
 #   dry_run=false  +  allow_write=true  +  confirm_target=DEV
-# Først TRUNCATE av korpus-tabellene (recipes/ingredients/evidence/source/scores/provenance, CASCADE)
-# via direkte Postgres (SUPABASE_DB_URL), så seeding av HELE det publiserte korpuset (PostgREST).
-# ALDRI produksjon. Se docs/runbooks/seed-published-corpus-dev.md.
+# Rekkefølge: (1) TRUNCATE av korpus-tabellene (recipes/ingredients/evidence/source/scores/provenance,
+# CASCADE) via direkte Postgres, (2) MIGRÉR mens tabellene er tomme (dev-migreringen re-kjører alle
+# migrasjonene; 20260607210000s smalere value_unit-CHECK ville ellers brytes av seedede bevis-rader),
+# (3) SEED HELE det publiserte korpuset på tom grunn (PostgREST). ALDRI produksjon. Se
+# docs/runbooks/seed-published-corpus-dev.md.
 on:
   workflow_dispatch:
     inputs:
@@ -77,7 +79,21 @@ jobs:
           MIGRATE_DRY_RUN: ${{ steps.mode.outputs.mode == 'write' && 'false' || 'true' }}
         run: pnpm reset:dev-corpus
 
-      # 2) Seed HELE det publiserte korpuset på tom grunn (PostgREST). Seed-scriptets egen guard:
+      # 2) Migrér DEV mens datatabellene er TOMME. Dev-migreringen re-kjører ALLE migrasjonene, og
+      #    20260607210000 re-legger en smalere value_unit-CHECK som ville blitt brutt av seedede
+      #    bevis-rader (nyere enheter). Etter nullstillingen er evidence_items tom, så migreringen går
+      #    rent og nye kolonner (ADR 0137) kommer på plass FØR seedingen fyller dem.
+      - name: Migrér DEV (${{ steps.mode.outputs.mode }})
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          MIGRATE_CONFIRM_TARGET: ${{ inputs.confirm_target }}
+          MIGRATE_ALLOW: ${{ steps.mode.outputs.mode == 'write' && 'true' || 'false' }}
+          MIGRATE_DRY_RUN: ${{ steps.mode.outputs.mode == 'write' && 'false' || 'true' }}
+        run: pnpm migrate:supabase:development
+
+      # 3) Seed HELE det publiserte korpuset på tom grunn (PostgREST). Seed-scriptets egen guard:
       #    write krever ALLOW_DEV_SEED=true + SEED_DRY_RUN=false.
       - name: Seed publisert korpus (${{ steps.mode.outputs.mode }})
         env:
