@@ -67,7 +67,7 @@ describe("Melkeku-velferd (welfare-rubric-cattle@0.1.0, ADR 0075)", () => {
     }
   });
 
-  it("kildedyr-seedet (ADR 0137) klassifiserer kumelkprodukter som melkeku og egg som verpehøne", () => {
+  it("kildedyr-seedet (ADR 0136) klassifiserer kumelkprodukter som melkeku og egg som verpehøne", () => {
     // Registeret er gyldige IngredientWelfareSource-oppføringer.
     for (const src of INGREDIENT_WELFARE_SOURCES) {
       expect(() => IngredientWelfareSource.parse(src)).not.toThrow();
@@ -81,7 +81,7 @@ describe("Melkeku-velferd (welfare-rubric-cattle@0.1.0, ADR 0075)", () => {
     expect(byId.has("ing-mvt-parmesan")).toBe(false);
   });
 
-  it("pipeline-velferdskartet er nøyaktig kildedyr-seedets ing-mvt-oppføringer (ADR 0137)", () => {
+  it("pipeline-velferdskartet er nøyaktig kildedyr-seedets ing-mvt-oppføringer (ADR 0136)", () => {
     const expected = INGREDIENT_WELFARE_SOURCES.filter((s) =>
       s.ingredientId.startsWith("ing-mvt-"),
     ).map((s) => s.ingredientId);

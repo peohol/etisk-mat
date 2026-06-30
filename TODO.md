@@ -16,7 +16,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   reelle Routine-kjøringen avdekket og fikset flere pipeline-feil — ekstraksjon forkaster nå ikke-
   oppskrifter rent (ADR 0134, #387), uvurdert dyrevelferd gir ikke kunstig lav etikk (ADR 0135, #389),
   og dyrevelferd følger nå KILDEDYRET per ingrediens (alle kumelkprodukter deler melkeku-velferd;
-  ADR 0137, #390). «Gulrotsuppe» importert ende-til-ende med matfløte som kumelk-velferd (#388).
+  ADR 0136, #390). «Gulrotsuppe» importert ende-til-ende med matfløte som kumelk-velferd (#388).
   **Gjenstår:** agenten foreslår selv `kildedyr` i `acquire-welfare` (i dag flagges meieri-velferd til
   manuell gjennomgang); og vann-prisen (`ing-mvt-vann` fikk en Kassalapp-flaskevannspris, feil for
   springvann — Codex P2 på #388).
@@ -449,7 +449,7 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
       (`recipe-data.ts`/`published-recipes.ts`/`published-ingredients.ts`) til å hente fra Supabase per
       forespørsel (som `getLiveIngredientDetail` allerede gjør for ingrediensdetaljer), og pensjonér det
       innebakte `published-recipes.generated.json`. Egen ADR/PR.
-  - [x] **Del A – forutsetning: utvid recipe-persistenslaget (ADR 0136, #391):** `recipes`/
+  - [x] **Del A – forutsetning: utvid recipe-persistenslaget (ADR 0137, #391):** `recipes`/
         `recipe_ingredients` + RPC-ene + `recipeRow`-mapperen holder nå ALLE visningsfeltene
         (`totalTimeMinutes`, `equipment`, `preparationSteps`, `cookingSteps`, `structuredSteps`,
         linje-`countedUnit`/`form`). Migrasjon + verify-sjekk + mapper-round-trip + pg-test. Kjørt mot
