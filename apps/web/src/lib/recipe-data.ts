@@ -50,7 +50,7 @@ import {
 } from "@/data/sourced-impact";
 import {
   loadPublishedPipelineData,
-  loadStaticPipelineData,
+  loadPipelineReference,
   type PublishedPipelineData,
 } from "@/data/published-recipes";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
@@ -566,7 +566,7 @@ const SOURCE_TYPE_FALLBACK: SourceType = "manual_entry";
 const mvtIngredientById = new Map<string, Ingredient>(
   matvaretabellenImport.ingredients.map((ingredient) => [ingredient.id, ingredient]),
 );
-for (const draft of loadStaticPipelineData().ingredientDrafts) {
+for (const draft of loadPipelineReference().ingredientDrafts) {
   if (!mvtIngredientById.has(draft.id)) mvtIngredientById.set(draft.id, draft);
 }
 
@@ -576,13 +576,12 @@ for (const draft of loadStaticPipelineData().ingredientDrafts) {
  * i foreldreretten (massevektet, prinsipp 8) i stedet for å behandle den som én svart boks. Oppskrifter
  * uten underoppskrift-linjer er upåvirket (utflatingen er en no-op).
  *
- * Bygges fra det statiske korpuset (`loadStaticPipelineData`) som default for `pipelineRecipeView`. De
- * live lese-stiene (ADR 0141) sender inn request-settet eksplisitt; siden ingen publisert oppskrift
- * bruker `subRecipeId` i dag, og det statiske bundlet speiler DB-korpuset, er defaulten trygg.
+ * Default for `pipelineRecipeView`. Etter at oppskrifts-bundlet er pensjonert (ADR 0143) leses
+ * oppskriftene live fra DB, og de live lese-stiene sender inn request-settet EKSPLISITT. Defaulten er
+ * derfor et TOMT kart: ingen publisert oppskrift bruker `subRecipeId` i dag, så utflatingen blir uansett
+ * en no-op for kallere som ikke sender inn et eget sett (test-fixturet `recipeViews` sender sitt eget).
  */
-const pipelineRecipesById = new Map<string, Recipe>(
-  loadStaticPipelineData().recipes.map((recipe) => [recipe.id, recipe]),
-);
+const pipelineRecipesById = new Map<string, Recipe>();
 
 /**
  * Admin-innlagte bevis (enter_data, ADR 0113) per ingrediens-id, fra det bundlede pipeline-datasettet.
@@ -590,7 +589,7 @@ const pipelineRecipesById = new Map<string, Recipe>(
  * i web-skåringen (ellers ville miljø/pris/velferd/næring vises som om hullet fortsatt var der). Codex P1.
  */
 const adminEvidenceByIngredientId = new Map<string, EvidenceItem[]>();
-for (const evidence of loadStaticPipelineData().adminEvidence) {
+for (const evidence of loadPipelineReference().adminEvidence) {
   if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
   const list = adminEvidenceByIngredientId.get(evidence.subjectId) ?? [];
   list.push(evidence);
@@ -971,18 +970,10 @@ export function pipelineRecipeView(
   };
 }
 
-/**
- * STATISKE visningsmodeller fra det innebakte bundlet (ADR 0070). Etter ADR 0141 leser de
- * brukerrettede stiene live fra DB (`publishedRecipeViews`); disse modulnivå-konstantene beholdes for
- * testene (`recipeViewBySlug`) og som synkron referanse.
- */
-export const recipeViews: RecipeView[] = loadStaticPipelineData().recipes.map((recipe) =>
-  pipelineRecipeView(recipe),
-);
-
-export function recipeViewBySlug(slug: string): RecipeView | undefined {
-  return recipeViews.find((view) => view.slug === slug);
-}
+// De synkrone visningsmodellene (`recipeViews`/`recipeViewBySlug`) som tidligere bygde på det innebakte
+// bundlet er flyttet til det Node-only test-fixturet `recipe-data.fixtures.ts` (ADR 0143): de brukes kun
+// av tester, og må ikke trigge filsystem-fallbacken ved prod-modul-init. De brukerrettede stiene leser
+// live fra DB (`publishedRecipeViews`).
 
 const NO_RECIPE_IDS: ReadonlySet<string> = new Set();
 

@@ -4,7 +4,7 @@ import {
   formatReferencePercent,
   percentOfReferenceIntake,
 } from "@etisk-mat/scoring";
-import { recipeViewBySlug } from "./recipe-data";
+import { recipeViewBySlug } from "./recipe-data.fixtures";
 
 /**
  * «Næringsinnhold»-kortet viser nå BÅDE per porsjon og per 100 g (ADR 0102). Vakt for at hver

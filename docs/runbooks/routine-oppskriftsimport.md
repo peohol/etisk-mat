@@ -103,7 +103,13 @@ fil-køen:
 ```bash
 pnpm pipeline apply-recipe-reviews --dry-run   # vis hva som ville skje (leser beslutninger fra Supabase)
 pnpm pipeline apply-recipe-reviews             # godkjent → published (+ skårer), avvist → rejected
-pnpm --filter @etisk-mat/web sync:recipes      # bak den publiserte oppskriften inn i web-bunten
+# Web leser publiserte oppskrifter LIVE fra Supabase (ADR 0141–0143) – ikke noe oppskrifts-bundle lenger.
+# Kjør sync:reference etter publisering og commit den hvis fila endret seg. Den regenererer den committede
+# referansedataen (ingrediens-utkast/admin-bevis/reviewable) OG ingrediens-katalogens id-indeks
+# (`recipeIngredientIds`) – sistnevnte endrer seg også når en nypublisert oppskrift er den FØRSTE som
+# bruker en eksisterende Matvaretabellen-ingrediens (ellers mangler den i søk/handleliste/ingredienssider).
+# Idempotent – `git status` viser om fila ble endret; commit kun da.
+pnpm --filter @etisk-mat/web sync:reference
 ```
 
 **Uten Supabase-nøkler (lokal beslutning, ADR 0097):** admin kan avgi godkjenn/forkast direkte på
@@ -174,8 +180,11 @@ GJØR DETTE:
    publisert fra utdatert oppskrifts-JSON.
 6. Effektuer så admins endelige vurderinger av needs_review-oppskrifter (ADR 0082), som ligger i
    Supabase: `pnpm pipeline apply-recipe-reviews` (godkjent → published + skårer, avvist → rejected).
-   Bak så de publiserte oppskriftene inn i web-bunten: `pnpm --filter @etisk-mat/web sync:recipes`.
-   Idempotent; hopper over kandidater som ikke står til vurdering.
+   Web leser publiserte oppskrifter live fra Supabase (ADR 0141–0143) – intet oppskrifts-bundle.
+   Kjør deretter `pnpm --filter @etisk-mat/web sync:reference` og commit den hvis fila endret seg: den
+   regenererer referansedataen + ingrediens-katalogens `recipeIngredientIds`-indeks, som også endrer seg
+   når en nypublisert oppskrift er den FØRSTE som bruker en eksisterende Matvaretabellen-ingrediens
+   (ellers mangler ingrediensen i søk/handleliste/ingredienssider). Idempotent (`git status` viser endring).
 7. Hvis NOE ble endret (ny import, auto-hentede ingredienser, eller en effektuert vurdering): kjør
    `pnpm lint && pnpm typecheck && pnpm test` for å bekrefte at repoet er friskt. Commit endringene
    under data/pipeline/, korpus-fixturene `acquire-gaps` skrev (`packages/*/src/fixtures/`) OG den

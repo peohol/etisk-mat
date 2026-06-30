@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { Ingredient } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadIngredientDataBorrows } from "@/lib/supabase/ingredient-data-borrow";
-import { loadStaticPipelineData } from "@/data/published-recipes";
+import { loadPipelineReference } from "@/data/published-recipes";
 import { EmptyState, PageHeader } from "../_components/admin-ui";
 import {
   DataBorrowAdmin,
@@ -25,7 +25,7 @@ const lenderIngredients: Ingredient[] = matvaretabellenImport.ingredients;
 // Hele korpuset (Matvaretabellen + pipeline-utkast): mulige LÅNTAKERE og navneoppslag.
 const borrowerIngredients: Ingredient[] = [
   ...matvaretabellenImport.ingredients,
-  ...loadStaticPipelineData().ingredientDrafts,
+  ...loadPipelineReference().ingredientDrafts,
 ];
 const nameById = new Map<string, string>(
   borrowerIngredients.map((ingredient) => [ingredient.id, ingredient.canonicalName] as const),

@@ -42,9 +42,12 @@ Funnene under er konklusjonene fra disse, ikke gjetninger.
   `data/pipeline/` er arbeidsbenk; admins beslutning lagres i Supabase; et **apply**-CLI
   rekonsilierer filene til å matche Supabase (deterministisk, idempotent, dry-runnable).
 - **Read-only runtime (ADR 0059/0071):** Vercel-runtime skriver **aldri** `data/pipeline/`.
-  Eneste `node:fs`-bruk i web er lese-only (`apps/web/src/data/pipeline-admin.ts`). Publiserte
-  oppskrifter er buntet inn på byggetid (`apps/web/src/data/published-recipes.generated.json`,
-  via `apps/web/scripts/sync-published-recipes.mjs`).
+  Publiserte oppskrifter leses LIVE fra Supabase per forespørsel (ADR 0141–0143); oppskrifts-bundlet er
+  pensjonert. Den prod-trygge, synkrone referansedataen (ingrediens-utkast/admin-bevis/reviewable +
+  ingrediens-katalogens id-indeks) bor i `apps/web/src/data/pipeline-reference.generated.json`
+  (via `apps/web/scripts/sync-pipeline-reference.mjs`). En Node-only filsystem-fallback
+  (`apps/web/src/data/pipeline-corpus.ts`) leser oppskrifter fra `data/pipeline/` i dev/CI/tester –
+  aldri ved prod-modul-init.
 - **Provenance/evidens:** alt kildebelegges via `EvidenceItem` + `SourceMetadata` +
   `AttributeProvenance`; deterministisk krysssjekk finnes alt for mengder
   (`packages/domain/src/quantityCrossCheck.ts`, ADR 0101).
@@ -53,9 +56,10 @@ Disse fire prinsippene er rammen alt nytt må passe inn i.
 
 ### To strukturelle skiller som forklarer mange symptomer
 
-- **Byggetid vs. forespørselstid.** Publisert innhold leses på byggetid (buntet JSON);
-  admin-beslutninger skrives til Supabase på forespørselstid; et CLI broer dem. En redigering
-  vises derfor ikke før `sync:recipes` + nytt bygg (eller via `reviewable`+Supabase-stien).
+- **Live DB vs. forespørselstid.** Publiserte oppskrifter leses live fra Supabase per forespørsel
+  (ADR 0141–0143); admin-beslutninger (overlegg/godkjenninger) skrives til Supabase og slår inn ved neste
+  visning – uten bundle/bygg. Den lille synkrone referansedataen (ingrediens-utkast/admin-bevis) er
+  committet i `pipeline-reference.generated.json` og oppdateres med `pnpm sync:reference` ved behov.
 - **To atskilte evidens-veier.** Pipeline bruker `EvidenceStorePort`
   (`apps/worker/.../fileStores.ts:379-414`: næring + miljø + velferd, **ingen pris**). Web
   setter sammen evidens **på nytt og uavhengig** (`apps/web/src/lib/recipe-data.ts:515-531`),

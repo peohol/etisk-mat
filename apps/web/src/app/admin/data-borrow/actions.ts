@@ -5,7 +5,7 @@ import type { EvidenceItem } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getIngredientDataBorrowRepository } from "@/lib/supabase/ingredient-data-borrow";
-import { loadStaticPipelineData } from "@/data/published-recipes";
+import { loadPipelineReference } from "@/data/published-recipes";
 
 // Utlånerne MÅ være ekte korpus-ingredienser (Matvaretabellen) – de har kildebelagt næring/tetthet og
 // en ingrediensside «lånt fra X»-lenken kan peke på (sporbarhet, ADR 0130). Repositoryet håndhever
@@ -39,7 +39,7 @@ function lenderHasDensity(lenderId: string): boolean {
 // `ing-limesaft`). Vi krever at id-en finnes her, så navnet alltid kan slås opp (ingen rå id lagret).
 const BORROWER_CORPUS_IDS: ReadonlySet<string> = new Set<string>([
   ...matvaretabellenImport.ingredients.map((ingredient) => ingredient.id),
-  ...loadStaticPipelineData().ingredientDrafts.map((ingredient) => ingredient.id),
+  ...loadPipelineReference().ingredientDrafts.map((ingredient) => ingredient.id),
 ]);
 
 export type DataBorrowActionResult = { ok: true } | { ok: false; error: string };

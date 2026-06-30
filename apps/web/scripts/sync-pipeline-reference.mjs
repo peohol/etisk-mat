@@ -1,0 +1,106 @@
+// Genererer apps/web/src/data/pipeline-reference.generated.json fra den fil-baserte pipeline-køen
+// (data/pipeline/). Dette er den PROD-TRYGGE, SYNKRONE referansedataen som web-appen leser ved
+// modul-init – og som BEVISST IKKE inneholder oppskrifter (de leses live fra Supabase, ADR 0141/0142,
+// med en Node-only filsystem-fallback i dev/CI/tester, ADR 0143):
+//
+//   - ingredientDrafts:   pipeline-kanoniserte ingrediens-utkast uten Matvaretabellen-motpart
+//                         (limesaft, kajennepepper, kjernemelk, pico de gallo, vaniljeekstrakt).
+//   - adminEvidence:      admin-innlagte bevis (enter_data, ADR 0113), flatet.
+//   - reviewable:         needs_review-kandidater admin kan godkjenne i appen (ADR 0082).
+//   - recipeIngredientIds: de DISTINKTE ingrediens-id-ene som brukes i de publiserte oppskriftene –
+//                         ingrediens-katalogens (søk/handleliste/«hva kan jeg lage») prod-trygge kilde,
+//                         uten å dra med selve oppskriftene.
+//
+// Kjør etter at en oppskrift/ingrediens er publisert (eller en ny ingrediens tas i bruk):
+// `pnpm --filter @etisk-mat/web sync:reference` (eller `pnpm sync:reference` fra repo-roten), og commit
+// den genererte fila. Selve oppskriftene trenger IKKE et eget sync-steg lenger – web leser dem live.
+
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const webRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = path.join(webRoot, "..", "..");
+const pipelineDir = path.join(repoRoot, "data", "pipeline");
+
+function readJsonDir(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".json"))
+    .sort()
+    .map((name) => {
+      try {
+        return JSON.parse(readFileSync(path.join(dir, name), "utf8"));
+      } catch {
+        return undefined;
+      }
+    })
+    .filter((value) => value !== undefined);
+}
+
+// Kandidater som venter på admins vurdering (needs_review). Koblingen går via oppskriftsfilas egen
+// `candidateId` (autoritativ), ikke via filnavn/recipe.id. Oppskriftene deres bakes med som `reviewable`,
+// slik at admins «Godkjenn» kan vise dem i runtime uten ny deploy (ADR 0082).
+const needsReviewCandidateIds = new Set();
+for (const raw of readJsonDir(path.join(pipelineDir, "candidates"))) {
+  if (raw && typeof raw === "object" && raw.status === "needs_review" && typeof raw.id === "string") {
+    needsReviewCandidateIds.add(raw.id);
+  }
+}
+
+// Strukturerte steg (ADR 0104): join inn på reviewable-oppskriftene slik visningen forventer.
+const stepsByCandidateId = new Map();
+for (const raw of readJsonDir(path.join(pipelineDir, "steps"))) {
+  const candidateId = raw && typeof raw === "object" ? raw.candidateId : undefined;
+  const steps = raw && typeof raw === "object" && raw.result ? raw.result.steps : undefined;
+  if (typeof candidateId === "string" && Array.isArray(steps)) {
+    stepsByCandidateId.set(candidateId, steps);
+  }
+}
+
+const recipeIngredientIds = new Set();
+const reviewable = [];
+for (const raw of readJsonDir(path.join(pipelineDir, "recipes"))) {
+  const recipe = raw && typeof raw === "object" ? raw.recipe : undefined;
+  if (!recipe) continue;
+  const candidateId = raw && typeof raw === "object" ? raw.candidateId : undefined;
+  if (recipe.status === "published" && Array.isArray(recipe.ingredients)) {
+    for (const line of recipe.ingredients) {
+      if (line && typeof line.ingredientId === "string") recipeIngredientIds.add(line.ingredientId);
+    }
+  }
+  if (typeof candidateId === "string" && needsReviewCandidateIds.has(candidateId)) {
+    if (recipe.structuredSteps === undefined && stepsByCandidateId.has(candidateId)) {
+      recipe.structuredSteps = stepsByCandidateId.get(candidateId);
+    }
+    reviewable.push({ candidateId, recipe });
+  }
+}
+
+const ingredientDrafts = readJsonDir(path.join(pipelineDir, "ingredients"));
+
+// Admin-innlagte bevis (enter_data, ADR 0113): én fil per ingrediens med `{ evidence: EvidenceItem[] }`.
+const adminEvidence = readJsonDir(path.join(pipelineDir, "admin-evidence")).flatMap((raw) =>
+  raw && typeof raw === "object" && Array.isArray(raw.evidence) ? raw.evidence : [],
+);
+
+const outFile = path.join(webRoot, "src", "data", "pipeline-reference.generated.json");
+writeFileSync(
+  outFile,
+  `${JSON.stringify(
+    {
+      ingredientDrafts,
+      adminEvidence,
+      reviewable,
+      recipeIngredientIds: [...recipeIngredientIds].sort(),
+    },
+    null,
+    2,
+  )}\n`,
+  "utf8",
+);
+console.log(
+  `Skrev ${ingredientDrafts.length} ingrediens-utkast + ${adminEvidence.length} admin-bevis + ` +
+    `${reviewable.length} til vurdering + ${recipeIngredientIds.size} distinkte oppskrifts-ingrediens-id-er ` +
+    `til ${path.relative(repoRoot, outFile)}`,
+);

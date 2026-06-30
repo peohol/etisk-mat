@@ -1,33 +1,48 @@
 import { cache } from "react";
 import { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
-import generated from "./published-recipes.generated.json";
+import reference from "./pipeline-reference.generated.json";
+import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { loadLivePublishedRecipes } from "@/lib/supabase/published-recipes-live";
 
 /**
- * Publiserte oppskrifter for web-visningen (ADR 0070/0071/0140).
+ * Publiserte oppskrifter for web-visningen (ADR 0070/0071/0140/0141/0142/0143).
  *
- * Steg 2 – del B (ADR 0141): de PUBLISERTE oppskriftene leses nå LIVE fra Supabase per forespørsel
- * (`loadPublishedPipelineData`, async). Steg 2 – del C (ADR 0142): også de gjenværende admin-flatene
- * som listet/telte oppskrifter (ingrediensregister, admin-oppskriftsliste, admin-dashboard-telling)
- * leser nå live via `publishedRecipes()`/`publishedRecipeViews()`.
+ * Steg 2 – del D (ADR 0143): det innebakte oppskrifts-bundlet (`published-recipes.generated.json`) er
+ * PENSJONERT. Oppskriftene leses nå LIVE fra Supabase per forespørsel (`loadPublishedPipelineData`), med
+ * en Node-only filsystem-fallback (`loadFallbackRecipes`, `data/pipeline/`) i dev/CI/tester. Den
+ * PROD-TRYGGE, SYNKRONE referansedataen – som leses ved modul-init og ikke kan bli async uten å endre den
+ * frosne skåringsstien – bor nå i et lite committet, IKKE-oppskrifts datasett
+ * (`pipeline-reference.generated.json`, generert av `scripts/sync-pipeline-reference.mjs`):
  *
- * Det innebakte bundlet (`published-recipes.generated.json`, generert av
- * `scripts/sync-published-recipes.mjs`) har derfor en INNSNEVRET rolle og beholdes BEVISST i v1
- * (ADR 0142) som tre ting: (a) degraderings-fallback for oppskrifts-lese-stiene når Supabase ikke er
- * konfigurert (lokal dev/CI/tester), (b) synkron REFERANSEDATA (ingrediens-utkast + admin-bevis +
- * reviewable) som det uendrede `pipelineRecipeView` + ingredienskatalogen leser ved modul-init – disse
- * kan ikke bli async uten å endre den frosne skåringsstien, og (c) testfixtur. `loadStaticPipelineData()`
- * er den synkrone bundle-leseren for disse rollene. Full sletting (fil + `sync:recipes`) er sporet som
- * Del D i `TODO.md`.
+ *   - `ingredientDrafts`:    pipeline-kanoniserte ingrediens-utkast (limesaft, kajennepepper, …).
+ *   - `adminEvidence`:       admin-innlagte bevis (enter_data, ADR 0113).
+ *   - `reviewable`:          needs_review-kandidater admin kan godkjenne i appen (ADR 0082).
+ *   - `recipeIngredientIds`: de distinkte ingrediens-id-ene brukt i de publiserte oppskriftene –
+ *                            ingrediens-katalogens prod-trygge kilde (uten å dra med oppskriftene).
  *
- * Kjør `pnpm --filter @etisk-mat/web sync:recipes` og commit den genererte fila når en ny oppskrift
- * publiseres (til fallback-/referansestien er pensjonert).
+ * Kjør `pnpm --filter @etisk-mat/web sync:reference` og commit den genererte fila når en ny oppskrift/
+ * ingrediens publiseres (eller en ny ingrediens tas i bruk). Selve oppskriftene trenger IKKE et eget
+ * sync-steg lenger – de leses live.
  */
 
 /** En needs_review-oppskrift som admin kan godkjenne for publisering i appen (ADR 0082). */
 export interface ReviewableRecipe {
   candidateId: string;
   recipe: Recipe;
+}
+
+/**
+ * Prod-trygg, synkron referansedata (committet, IKKE oppskrifter). Leses ved modul-init av den uendrede
+ * skåringsstien (`pipelineRecipeView`), ingrediens-katalogen og admin-/redigeringsflatene.
+ */
+export interface PipelineReference {
+  ingredientDrafts: Ingredient[];
+  /** Admin-innlagte bevis (enter_data, ADR 0113) – union-es inn i bevis-oppslaget for web-skåringen. */
+  adminEvidence: EvidenceItem[];
+  /** Oppskrifter som venter på admins vurdering; vises kun når det finnes en godkjenning i Supabase. */
+  reviewable: ReviewableRecipe[];
+  /** Distinkte ingrediens-id-er brukt i de publiserte oppskriftene (ingrediens-katalogens kilde). */
+  recipeIngredientIds: string[];
 }
 
 export interface PublishedPipelineData {
@@ -39,30 +54,27 @@ export interface PublishedPipelineData {
   adminEvidence: EvidenceItem[];
 }
 
-let cached: PublishedPipelineData | undefined;
+let cachedReference: PipelineReference | undefined;
 
 /**
- * Synkron lesing av det innebakte bundlet (`published-recipes.generated.json`). Dette var tidligere
- * `loadPublishedPipelineData()`; etter ADR 0141/0142 er det fallback-/referansekilden. Brukes av:
- * (a) den synkrone REFERANSEDATAEN (`ingredientDrafts`/`adminEvidence`/`reviewable`) som det uendrede
- * `pipelineRecipeView` + ingredienskatalogen + veiledet matlaging leser ved modul-init, (b) testene, og
- * (c) som degraderings-fallback for `loadPublishedPipelineData()` når Supabase ikke er konfigurert. De
- * brukerrettede + admin-oppskriftslistene leser nå live (`publishedRecipes()`/`publishedRecipeViews()`).
+ * Synkron lesing av den committede referansedataen (`pipeline-reference.generated.json`). Inneholder
+ * BEVISST ingen oppskrifter – kun prod-trygg referansedata som den frosne skåringsstien + katalogen +
+ * admin-/redigeringsflatene leser ved modul-init. Validert mot domeneskjemaene (CLAUDE.md-prinsipp 3).
  */
-export function loadStaticPipelineData(): PublishedPipelineData {
-  if (cached) return cached;
-  const source = generated as {
-    recipes?: unknown[];
+export function loadPipelineReference(): PipelineReference {
+  if (cachedReference) return cachedReference;
+  const source = reference as {
     ingredientDrafts?: unknown[];
-    reviewable?: unknown[];
     adminEvidence?: unknown[];
+    reviewable?: unknown[];
+    recipeIngredientIds?: unknown[];
   };
-  const recipes = (source.recipes ?? []).flatMap((raw) => {
-    const parsed = Recipe.safeParse(raw);
-    return parsed.success && parsed.data.status === "published" ? [parsed.data] : [];
-  });
   const ingredientDrafts = (source.ingredientDrafts ?? []).flatMap((raw) => {
     const parsed = Ingredient.safeParse(raw);
+    return parsed.success ? [parsed.data] : [];
+  });
+  const adminEvidence = (source.adminEvidence ?? []).flatMap((raw) => {
+    const parsed = EvidenceItem.safeParse(raw);
     return parsed.success ? [parsed.data] : [];
   });
   const reviewable = (source.reviewable ?? []).flatMap((raw) => {
@@ -72,31 +84,32 @@ export function loadStaticPipelineData(): PublishedPipelineData {
     const parsed = Recipe.safeParse(entry.recipe);
     return parsed.success ? [{ candidateId: entry.candidateId, recipe: parsed.data }] : [];
   });
-  const adminEvidence = (source.adminEvidence ?? []).flatMap((raw) => {
-    const parsed = EvidenceItem.safeParse(raw);
-    return parsed.success ? [parsed.data] : [];
-  });
-  cached = { recipes, ingredientDrafts, reviewable, adminEvidence };
-  return cached;
+  const recipeIngredientIds = (source.recipeIngredientIds ?? []).flatMap((raw) =>
+    typeof raw === "string" ? [raw] : [],
+  );
+  cachedReference = { ingredientDrafts, adminEvidence, reviewable, recipeIngredientIds };
+  return cachedReference;
 }
 
 /**
- * Publiserte oppskrifter for de brukerrettede lese-stiene (ADR 0141). Leser oppskriftene LIVE fra
- * Supabase per forespørsel og brokeret tilbake til fixture-id (id-broen i `recipe-id-bridge.ts`), så
+ * Publiserte oppskrifter for lese-stiene (ADR 0141/0143). Leser oppskriftene LIVE fra Supabase per
+ * forespørsel og brokeret tilbake til fixture-id (id-broen i `recipe-id-bridge.ts`), så
  * overlegg/substitusjoner/vurderinger fortsatt matcher. `ingredientDrafts`/`reviewable`/`adminEvidence`
- * beholdes fra det innebakte bundlet (v1). Degraderer til hele det statiske bundlet når Supabase
- * mangler/feiler (live-stien returnerer da null).
+ * kommer fra den committede referansedataen. Degraderer til den Node-only filsystem-fallbacken
+ * (`loadFallbackRecipes`, `data/pipeline/`) når Supabase mangler/feiler. `data/pipeline/` tracer inn i
+ * serverless-bunten (ADR 0059, `next.config.mjs`), så fallbacken serverer build-tids-snapshotet også i
+ * prod – men aldri ved modul-init (kalles kun her, ved forespørselstid).
  *
  * Request-memoisert (`react`-cache): live-lesingen + ombrokeringen skjer maks én gang per forespørsel,
  * og nedstrøms (oppskriftsvisninger) deler samme `recipes`-array.
  */
 export const loadPublishedPipelineData = cache(async (): Promise<PublishedPipelineData> => {
-  const staticData = loadStaticPipelineData();
-  const live = await loadLivePublishedRecipes(staticData.ingredientDrafts.map((draft) => draft.id));
+  const ref = loadPipelineReference();
+  const live = await loadLivePublishedRecipes(ref.ingredientDrafts.map((draft) => draft.id));
   return {
-    recipes: live ?? staticData.recipes,
-    ingredientDrafts: staticData.ingredientDrafts,
-    reviewable: staticData.reviewable,
-    adminEvidence: staticData.adminEvidence,
+    recipes: live ?? loadFallbackRecipes(),
+    ingredientDrafts: ref.ingredientDrafts,
+    reviewable: ref.reviewable,
+    adminEvidence: ref.adminEvidence,
   };
 });

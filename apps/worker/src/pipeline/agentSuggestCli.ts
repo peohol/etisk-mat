@@ -348,8 +348,8 @@ export async function handleWelfareSourceSubmit(
   const dryNote = io.dryRun ? "\n  TØRRKJØRING – ingenting skrevet til fixturen." : "";
   const syncNote = io.dryRun
     ? ""
-    : "\n  Husk å committe acquired-welfare-sources.json. Kjør «pnpm --filter @etisk-mat/web " +
-      "sync:recipes» hvis en publisert oppskrift berøres.";
+    : "\n  Husk å committe acquired-welfare-sources.json. Web skårer oppskrifter live (ADR 0141–0143), " +
+      "så effekten slår inn ved neste visning – intet bundle-steg.";
   return {
     ok: true,
     message:

@@ -304,8 +304,9 @@ export async function handleApplyReviewIssues(
   lines.push(`  Sum: ${appliedCount} anvendt, ${skippedCount} hoppet over.`);
   if (!dryRun && appliedCount > 0) {
     lines.push(
-      "  Merk: godkjenn den korrigerte retten med «apply-recipe-reviews» og kjør " +
-        "«pnpm --filter @etisk-mat/web sync:recipes» for å vise endringen i appen.",
+      "  Merk: godkjenn den korrigerte retten med «apply-recipe-reviews». Web leser oppskrifter live " +
+        "fra DB (ADR 0141–0143); kjør «pnpm --filter @etisk-mat/web sync:reference» etter publisering og " +
+        "commit hvis fila endret seg (regenererer ingrediens-katalogens id-indeks + referansedata).",
     );
   }
   return { ok: true, message: lines.join("\n") };

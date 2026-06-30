@@ -1,24 +1,24 @@
 // Ingrediens-katalogen = ingrediensene som faktisk brukes i de PUBLISERTE oppskriftene
-// (ADR 0070/0071-oppfølging). Bygges fra pipeline-køens publiserte oppskrifter og slås opp i
-// Matvaretabellen-korpuset (+ ev. pipeline-utkast), slik at "Ingredienser"-modulen, "Hva kan jeg
-// lage"-kurven og søket ALLTID er i perfekt samsvar med oppskriftene: ingen testingredienser som
-// ikke finnes i en publisert oppskrift, og hver ny oppskrift drar automatisk med seg ingrediensene
-// sine når den genererte køen committes (`pnpm --filter @etisk-mat/web sync:recipes`).
+// (ADR 0070/0071/0143). Bygges fra den committede `recipeIngredientIds`-indeksen (de distinkte
+// ingrediens-id-ene brukt i publiserte oppskrifter) og slås opp i Matvaretabellen-korpuset (+ ev.
+// pipeline-utkast), slik at "Ingredienser"-modulen, "Hva kan jeg lage"-kurven og søket ALLTID er i
+// perfekt samsvar med oppskriftene: ingen testingredienser som ikke finnes i en publisert oppskrift.
+// Indeksen oppdateres med `pnpm --filter @etisk-mat/web sync:reference` når en ny ingrediens tas i bruk.
 //
-// Lettvekts-avhengigheter med vilje (kun korpus-data + den bunlede køen, ingen skåring), slik at
-// søkesiden og favoritt-laget kan dele katalogen uten å dra inn skåringskoden.
+// Lettvekts-avhengigheter med vilje (kun korpus-data + den committede referansedataen, ingen skåring),
+// slik at søkesiden og favoritt-laget kan dele katalogen uten å dra inn skåringskoden.
 //
-// ADR 0142 (Steg 2 – del C): katalogen leser BEVISST fortsatt det statiske bundlet. Den eksporteres
-// som en SYNKRON modul-konstant (`publishedIngredients`) som søk/handleliste/«hva kan jeg lage» bruker
-// synkront; å gjøre den live/async ville rippet sync→async gjennom de flatene uten reell gevinst, siden
-// katalogen er avledet REFERANSEDATA over korpuset (alle linje-ingredienser er allerede seedet) og
-// bundlet speiler DB-korpuset. «Brukes i»-listen på ingredienssiden er derimot live
-// (`recipesUsingIngredient(await publishedRecipeViews())`). Fanges av del D når bundlet pensjoneres.
+// ADR 0143 (Steg 2 – del D): oppskrifts-bundlet er pensjonert. Katalogen er en SYNKRON modul-konstant
+// (`publishedIngredients`) som søk/handleliste/«hva kan jeg lage» bruker synkront; den bygges nå fra den
+// committede, PROD-TRYGGE referansedataen `recipeIngredientIds` (de distinkte ingrediens-id-ene brukt i de
+// publiserte oppskriftene) i stedet for fra oppskriftene selv – så katalogen forblir synkron uten å lese
+// oppskrifter ved modul-init. «Brukes i»-listen på ingredienssiden er derimot live
+// (`recipesUsingIngredient(await publishedRecipeViews())`).
 
 import type { Ingredient, IngredientCategory } from "@etisk-mat/domain";
 import { IngredientCategory as IngredientCategoryEnum } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { loadStaticPipelineData } from "@/data/published-recipes";
+import { loadPipelineReference } from "@/data/published-recipes";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 
@@ -38,25 +38,23 @@ function categoryRank(category: IngredientCategory): number {
 
 /**
  * Distinkte ingredienser i de publiserte oppskriftene, sortert på kategori (domene-rekkefølge) og
- * deretter navn. En ingrediens-id slås opp i Matvaretabellen-korpuset, ellers i de publiserte
- * utkast-ingrediensene fra pipelinen (ingredienser uten Matvaretabellen-motpart, f.eks. «vann»).
- * Ider som ikke kan slås opp utelates her, men fanges av `published-ingredients.test.ts` slik at en
- * publisert oppskrift aldri kan referere en ingrediens katalogen ikke kjenner.
+ * deretter navn. Bygges fra den committede `recipeIngredientIds`-indeksen (de distinkte ingrediens-id-ene
+ * brukt i de publiserte oppskriftene); hver id slås opp i Matvaretabellen-korpuset, ellers i de
+ * publiserte utkast-ingrediensene fra pipelinen (ingredienser uten Matvaretabellen-motpart, f.eks.
+ * «vann»). Ider som ikke kan slås opp utelates her, men fanges av `published-ingredients.test.ts` slik at
+ * en publisert oppskrift aldri kan referere en ingrediens katalogen ikke kjenner.
  */
 /** Eksportert for test: bygger katalogen med en gitt datalån-utvidelse (seed eller DB∪seed). */
 export function buildPublishedIngredients(borrowExpansion: BorrowExpansion): Ingredient[] {
-  const data = loadStaticPipelineData();
-  const draftById = new Map(data.ingredientDrafts.map((draft) => [draft.id, draft]));
+  const reference = loadPipelineReference();
+  const draftById = new Map(reference.ingredientDrafts.map((draft) => [draft.id, draft]));
   const byId = new Map<string, Ingredient>();
-  for (const recipe of data.recipes) {
-    for (const line of recipe.ingredients) {
-      if (byId.has(line.ingredientId)) continue;
-      const resolved =
-        corpusIngredientById.get(line.ingredientId) ?? draftById.get(line.ingredientId);
-      // Deklarativt datalån (ADR 0130/0131): sett lånt tetthet på låntakere uten egen (limesaft,
-      // kajenne…), så ingredienssiden viser riktig tetthet/gram – konsistent med oppskriftsskåringen.
-      if (resolved) byId.set(line.ingredientId, borrowExpansion.applyBorrowedDensity(resolved));
-    }
+  for (const ingredientId of reference.recipeIngredientIds) {
+    if (byId.has(ingredientId)) continue;
+    const resolved = corpusIngredientById.get(ingredientId) ?? draftById.get(ingredientId);
+    // Deklarativt datalån (ADR 0130/0131): sett lånt tetthet på låntakere uten egen (limesaft,
+    // kajenne…), så ingredienssiden viser riktig tetthet/gram – konsistent med oppskriftsskåringen.
+    if (resolved) byId.set(ingredientId, borrowExpansion.applyBorrowedDensity(resolved));
   }
   // Inkluder utlånere fra datalån (ADR 0130/0131) i katalogen, så «lånt fra X»-lenken på ingredienssiden
   // ALLTID har en gyldig side (sporbarhet) – selv om utlåneren ikke brukes direkte i en oppskrift.
@@ -127,7 +125,7 @@ function buildCanonicalIngredientOptions(): CanonicalIngredientOption[] {
   for (const ingredient of matvaretabellenImport.ingredients) {
     byId.set(ingredient.id, ingredient.canonicalName);
   }
-  for (const draft of loadStaticPipelineData().ingredientDrafts) {
+  for (const draft of loadPipelineReference().ingredientDrafts) {
     if (!byId.has(draft.id)) byId.set(draft.id, draft.canonicalName);
   }
   return [...byId.entries()]

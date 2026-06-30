@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { expandBorrowsFor, unionBorrows } from "@/data/ingredient-data-borrow";
-import { loadStaticPipelineData } from "@/data/published-recipes";
+import { loadFallbackRecipes } from "@/data/pipeline-corpus";
 import { pipelineRecipeView } from "./recipe-data";
 
 // Datalån slår ut i oppskriftsskåringen (ADR 0131, slice 4b): `pipelineRecipeView` tar en datalån-
@@ -9,7 +9,7 @@ import { pipelineRecipeView } from "./recipe-data";
 const EMPTY_EXPANSION = expandBorrowsFor([]);
 
 function recipeBySlug(slug: string) {
-  const recipe = loadStaticPipelineData().recipes.find((r) => r.slug === slug);
+  const recipe = loadFallbackRecipes().find((r) => r.slug === slug);
   if (!recipe) throw new Error(`Mangler testoppskrift ${slug}`);
   return recipe;
 }

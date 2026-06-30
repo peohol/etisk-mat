@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "sync:recipes": "node scripts/sync-published-recipes.mjs",
+    "sync:reference": "node scripts/sync-pipeline-reference.mjs",
     "sync:substitution-suggestions": "node scripts/sync-substitution-suggestions.mjs"
   },
   "dependencies": {

@@ -14,14 +14,14 @@ import {
   getIngredientSubstitutionRepository,
   loadSubstitutionsForRecipe,
 } from "@/lib/supabase/ingredient-substitution";
-import { loadStaticPipelineData } from "@/data/published-recipes";
+import { loadPipelineReference } from "@/data/published-recipes";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 
 // Gyldige alternativ-ingrediens-ider = samme korpus som visningen løser navn fra (Matvaretabellen +
 // pipeline-utkast). En ukjent id ville ellers blitt lagret og rendret som en rå id (Codex P2).
 const VALID_INGREDIENT_IDS: ReadonlySet<string> = new Set<string>([
   ...matvaretabellenImport.ingredients.map((ingredient) => ingredient.id),
-  ...loadStaticPipelineData().ingredientDrafts.map((ingredient) => ingredient.id),
+  ...loadPipelineReference().ingredientDrafts.map((ingredient) => ingredient.id),
 ]);
 
 // Standard kilde/confidence for admin-innlagte substitusjoner. Provenance er ikke-forhandlelig

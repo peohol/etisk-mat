@@ -7,7 +7,7 @@ import {
   resolveCanonicalIngredientId,
 } from "./published-ingredients";
 import { aliasesFor } from "./ingredients";
-import { loadStaticPipelineData } from "./published-recipes";
+import { loadFallbackRecipes } from "./pipeline-corpus";
 import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 
 // Invarianten repo-eier ba om: det skal ALLTID være perfekt samsvar mellom ingrediensene i de
@@ -15,7 +15,7 @@ import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 // oppskrift refererer en ingrediens katalogen ikke kjenner, eller hvis katalogen inneholder en
 // ingrediens som ingen publisert oppskrift bruker (f.eks. en gjenglemt testingrediens).
 
-const publishedRecipes = loadStaticPipelineData().recipes;
+const publishedRecipes = loadFallbackRecipes();
 const recipeIngredientIds = new Set(
   publishedRecipes.flatMap((recipe) => recipe.ingredients.map((line) => line.ingredientId)),
 );

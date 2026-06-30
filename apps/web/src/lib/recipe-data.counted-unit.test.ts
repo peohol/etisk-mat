@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { recipeViewBySlug } from "./recipe-data";
+import { recipeViewBySlug } from "./recipe-data.fixtures";
 
 /**
  * Telte delenheter (ADR 0099): web-visningen skal bære linjens EGEN kanoniske masse (`canonicalGrams`)

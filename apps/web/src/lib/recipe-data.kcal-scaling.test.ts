@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { recipeViewBySlug } from "./recipe-data";
+import { recipeViewBySlug } from "./recipe-data.fixtures";
 
 /**
  * Regresjonsvakt for at Pico de gallo får kcal-skalering (ADR 0127). Retten ble tidligere blokkert
