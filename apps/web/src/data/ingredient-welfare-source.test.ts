@@ -67,11 +67,15 @@ describe("expandWelfareSources (avleder velferdsbevis fra kildedyr)", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("ignorerer ikke-`ing-mvt-*`-ider (kun pipeline-korpuset, som module-kartet)", () => {
+  it("emitterer bevis også for publiserte UTKAST-ingredienser (ikke-`ing-mvt-*`, Codex P2)", () => {
+    // `ing-kjernemelk` (meieri) er et ekte utkast brukt i bananbrød. En admin-klassifisering av et
+    // utkast må gi velferdsbevis – ellers forblir det «Ikke vurdert» selv med en lagret DB-rad.
     const expansion = expandWelfareSources([
-      { ingredientId: "ing-utkast-laks", sourceAnimal: "oppdrettslaks", rationale: "utkast" },
+      { ingredientId: "ing-kjernemelk", sourceAnimal: "melkeku", rationale: "kumelkprodukt" },
     ]);
-    expect(expansion.welfareEvidenceByIngredientId.has("ing-utkast-laks")).toBe(false);
+    expect(
+      expansion.welfareEvidenceByIngredientId.get("ing-kjernemelk")?.length ?? 0,
+    ).toBeGreaterThan(0);
   });
 });
 
@@ -93,6 +97,23 @@ describe("ingredientImpactScores med DB∪seed-kildedyr (korrekthetssensitivt)",
     expect(impact.welfareApplicable).toBe(true);
     expect(impact.welfareScore).not.toBeNull();
     expect(impact.welfareSources.length).toBeGreaterThan(0);
+  });
+
+  it("gjelder også en UTKAST-ingrediens (ikke-`ing-mvt-*`), f.eks. kjernemelk → melkeku", () => {
+    // En klassifisering av et publisert utkast (meieri) gir velferdsskår, ikke «Ikke vurdert».
+    const kjernemelk: Ingredient = {
+      id: "ing-kjernemelk",
+      slug: "kjernemelk",
+      canonicalName: "Kjernemelk",
+      category: "meieri",
+      isExampleData: false,
+    } as unknown as Ingredient;
+    const expansion = expandWelfareSources([
+      { ingredientId: kjernemelk.id, sourceAnimal: "melkeku", rationale: "kumelkprodukt" },
+    ]);
+    const impact = ingredientImpactScores(kjernemelk, expansion.welfareEvidenceByIngredientId);
+    expect(impact.welfareApplicable).toBe(true);
+    expect(impact.welfareScore).not.toBeNull();
   });
 });
 

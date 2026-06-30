@@ -14,8 +14,8 @@ import type { EvidenceItem, IngredientWelfareSource } from "@etisk-mat/domain";
 import { unionIngredientWelfareSources } from "@etisk-mat/domain";
 import {
   INGREDIENT_WELFARE_SOURCES,
-  buildPipelineWelfareEvidence,
   pipelineWelfareEvidenceByIngredientId,
+  welfareEvidenceForSource,
 } from "@etisk-mat/impact";
 
 /**
@@ -45,16 +45,36 @@ function welfareSignature(sources: readonly IngredientWelfareSource[]): string {
 }
 
 /**
+ * Bygger velferdsbevis-kartet fra en liste kildedyr-klassifiseringer for WEB-laget. I motsetning til
+ * impactens `buildPipelineWelfareEvidence` (som bevisst er begrenset til `ing-mvt-*` – fil-pipelinens
+ * korpus) emitterer denne bevis for ALLE klassifiserte id-er, inkludert publiserte UTKAST-ingredienser
+ * (f.eks. `ing-kjernemelk`, kategori meieri, brukt i bananbrød). Uten dette ville en admin-klassifisert
+ * utkast-ingrediens forblitt «Ikke vurdert» selv om DB-raden er lagret (Codex P2). Bevisene er fortsatt
+ * deterministiske (prinsipp 9): kildedyret velger kun rubrikk. Skåren vises uansett kun for animalske
+ * kategorier (`welfareScoreV1` gater på kategori), så en utilsiktet klassifisering av en plante-ingrediens
+ * gir ingen velferdsskår.
+ */
+function buildWebWelfareEvidence(
+  sources: readonly IngredientWelfareSource[],
+): Map<string, EvidenceItem[]> {
+  const map = new Map<string, EvidenceItem[]>();
+  for (const src of sources) {
+    map.set(src.ingredientId, welfareEvidenceForSource(src.ingredientId, src.sourceAnimal));
+  }
+  return map;
+}
+
+/**
  * Utvider en liste kildedyr-klassifiseringer til en {@link WelfareEvidenceExpansion}. Ren funksjon –
- * tar klassifiseringene inn, henter ingenting. Brukes både med seed-listen (statisk) og DB∪seed
- * (per forespørsel).
+ * tar klassifiseringene inn, henter ingenting. Brukes på DB∪seed-stien (per forespørsel); emitterer
+ * bevis for både korpus- og utkast-ingredienser.
  */
 export function expandWelfareSources(
   sources: readonly IngredientWelfareSource[],
 ): WelfareEvidenceExpansion {
   return {
     signature: welfareSignature(sources),
-    welfareEvidenceByIngredientId: buildPipelineWelfareEvidence(sources),
+    welfareEvidenceByIngredientId: buildWebWelfareEvidence(sources),
   };
 }
 
