@@ -71,9 +71,11 @@ CI (GitHub Actions) kjører lint, typecheck og test på pull requests.
   **Autonom merge er standard:** når CI er grønt og reviews er adressert, merger du selv uten
   signal fra repo-eier. Eneste unntak: hvis endringen bør testes i UI av repo-eier før merge – da
   ber du repo-eier teste og venter på klarsignal. Merge aldri uten at CI/review-status er verifisert.
-- **`TODO.md` MÅ alltid oppdateres når en PR merges.** Kryss av/fjern fullførte oppgaver og før inn
-  nye som dukket opp, slik at `TODO.md` til enhver tid gir et sant bilde av hva som er gjort og hva
-  som er neste oppgave. Hold den synkronisert med visjonen i
+- **`TODO.md` MÅ alltid oppdateres som del av arbeidet – i SAMME PR, aldri i en egen oppfølgings-PR.**
+  Oppdater `TODO.md` i samme commit/PR som selve endringen (kryss av/fjern fullførte oppgaver og før
+  inn nye som dukket opp), slik at `TODO.md` til enhver tid gir et sant bilde av hva som er gjort og
+  hva som er neste oppgave. **Opprett ALDRI en separat PR bare for å oppdatere `TODO.md`** – det
+  sløser med GitHub Actions-kjøringer og Vercel-deploys. Hold `TODO.md` synkronisert med visjonen i
   `docs/architecture/pipeline-admin-vision.md` til alle punktene der er håndtert.
 
 ### Stående arbeidsmåte (repo-eier-preferanser)
@@ -97,7 +99,9 @@ Standard løkke for hver oppgave:
 3. **Kritisk selvgjennomgang:** vurder alltid egne kode- og systemendringer kritisk, og let aktivt
    etter **bugs og sikkerhetshull** før du går videre (bruk gjerne `/code-review` og
    `/security-review`).
-4. **Commit + push** til arbeidsgrenen. Når alle commits er pushet: **opprett PR automatisk** (uten å spørre først) og **abonner på PR-aktiviteten** umiddelbart.
+4. **Oppdater `TODO.md` i samme commit** som endringen (aldri en egen PR for TODO-oppdatering), så
+   **commit + push** til arbeidsgrenen. Når alle commits er pushet: **opprett PR automatisk** (uten
+   å spørre først) og **abonner på PR-aktiviteten** umiddelbart.
 5. **Sett en timer på 5 minutter** for å la andre agenter (f.eks. Codex) rekke å reviewe. Adressér CI-feil og review-kommentarer underveis.
 6. Når **alt er grønt** (CI pass) og reviews er adressert: **merge autonomt som standard** – uten
    signal fra repo-eier. **Eneste unntak:** hvis endringen bør testes i UI av repo-eier først. Da
