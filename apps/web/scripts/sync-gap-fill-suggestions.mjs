@@ -28,6 +28,22 @@ function readJson(file) {
   }
 }
 
+/**
+ * Ble forslaget FAKTISK materialisert (godkjent via `pnpm agent gap-fill approve`)? Approve skriver et
+ * `approval.json` med den ekte innhentingen. Vi hopper over allerede-materialiserte forslag så de ikke
+ * blir liggende i «Forslag til vurdering» etter godkjenning. VIKTIG: for næring skriver approve også et
+ * `approval.json` når oppslaget traff en ANNEN korpus-ingrediens (da ble INGENTING materialisert for
+ * hullets ingrediens) – da må forslaget fortsatt vises. Derfor krever vi id-treff for næring.
+ */
+function isMaterialized(approval) {
+  const acq = approval && typeof approval === "object" ? approval.acquisition : undefined;
+  if (!acq || (acq.status !== "acquired" && acq.status !== "already_present")) return false;
+  if (acq.dimension === "nutrition") {
+    return Boolean(acq.match && acq.match.ingredientId === approval.ingredientId);
+  }
+  return true; // miljø/pris nøkler på hullets ingrediens; velferd skriver aldri approval.json
+}
+
 const entries = [];
 if (existsSync(suggestionsDir)) {
   for (const key of readdirSync(suggestionsDir).sort()) {
@@ -35,9 +51,14 @@ if (existsSync(suggestionsDir)) {
     const stored = readJson(path.join(dir, "suggestion.json"));
     const run = readJson(path.join(dir, "run.json"));
     const context = readJson(path.join(dir, "context.json"));
+    const approval = readJson(path.join(dir, "approval.json"));
     const suggestion = stored && typeof stored === "object" ? stored.suggestion : undefined;
     const provenanceRunId = run && typeof run.id === "string" ? run.id : undefined;
     const succeeded = run && run.status === "succeeded";
+    // Allerede materialisert (godkjent) → ut av review-lista.
+    if (isMaterialized(approval)) {
+      continue;
+    }
     // Kun et VALIDERT forslag med en valgt oppslagsnøkkel kan godkjennes – «usikker»/feilet hoppes over.
     if (
       !suggestion ||
