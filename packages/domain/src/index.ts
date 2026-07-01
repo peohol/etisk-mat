@@ -41,6 +41,7 @@ export * from "./ingredientPreferences";
 export * from "./ingredientSubstitution";
 export * from "./substitutionSuggestion";
 export * from "./recipeMatching";
+export * from "./globalSubstitutions";
 export * from "./userAccount";
 export * from "./shoppingList";
 export * from "./recipeStep";
