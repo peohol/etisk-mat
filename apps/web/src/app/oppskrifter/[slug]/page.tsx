@@ -7,6 +7,11 @@ import { getFavoriteButtonState } from "@/lib/favorites/favorites";
 import { getLiveRecipeRatings } from "@/lib/ratings/live-ratings";
 import { getLiveLineSubstitutions } from "@/lib/substitutions/live-substitutions";
 import { withLineSubstitutions } from "@/data/recipe-substitutions";
+import {
+  resolveGlobalSubstitutions,
+  withGlobalSubstitutions,
+} from "@/lib/preferences/global-substitutions";
+import { ingredientSearchItems } from "@/lib/search-data";
 import { RecipeDetail } from "@/components/RecipeDetail";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
@@ -80,9 +85,22 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
       }
     : null;
 
+  // Anvend brukerens GLOBALE bytteregler (ADR 0045/0146) på oppskriftens linjer – brukervalg, ikke
+  // kildebelagt (endrer ikke skår). Navn løst mot korpuset. No-op uten regler / for anonyme.
+  const substitutionNames = new Map(ingredientSearchItems.map((item) => [item.id, item.name]));
+  const globalByLine = resolveGlobalSubstitutions(
+    view.ingredients,
+    userPrefs?.ingredients.substitutions,
+    (id) => substitutionNames.get(id) ?? id,
+  );
+  const viewWithGlobal =
+    globalByLine.size > 0
+      ? { ...view, ingredients: withGlobalSubstitutions(view.ingredients, globalByLine) }
+      : view;
+
   return (
     <RecipeDetail
-      recipe={view}
+      recipe={viewWithGlobal}
       chips={deriveLabels(view)}
       userRatings={liveRatings ? { slug: recipe.slug, ...liveRatings } : null}
       favorite={favorite ? { active: favorite.active } : null}

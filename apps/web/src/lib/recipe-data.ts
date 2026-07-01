@@ -64,6 +64,7 @@ import {
   resolveLineSubstitutions,
   type LineSubstitutionView,
 } from "@/data/recipe-substitutions";
+import type { GlobalSubstitutionView } from "@/lib/preferences/global-substitutions";
 import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { aggregateRecipePriceRange } from "@/lib/price-range";
 
@@ -448,6 +449,12 @@ export interface RecipeIngredientView {
    * (no-op ellers). `isExampleData` styrer en tydelig «eksempel»-merking i visningen.
    */
   substitutions?: LineSubstitutionView;
+  /**
+   * Anvendt GLOBAL bytte-preferanse (ADR 0045/0146): brukerens eget «bytt alltid X → Y»-valg for
+   * denne linjen, med oppslått mål-navn. Satt per forespørsel fra innlogget brukers preferanser
+   * (no-op ellers). BRUKERVALG – ikke kildebelagt, og holdt adskilt fra `substitutions` (ADR 0124).
+   */
+  globalSubstitution?: GlobalSubstitutionView;
 }
 
 /** Én linje i prisoppdelingen: ingrediensens bidrag til kr/porsjon (hovedtall + typisk spenn). */
