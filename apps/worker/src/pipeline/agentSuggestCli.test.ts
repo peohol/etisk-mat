@@ -619,6 +619,65 @@ describe("gap-fill handshake (ADR 0147)", () => {
     });
   });
 
+  it("submit (pris) sender masse-fakta så volumvarer (ml/l) regnes om til kr/kg", async () => {
+    // Draft-ingrediens med tetthet: uten den ville et literpris-produkt falt til no_match (Codex P2).
+    const MELK = "ing-test-melk";
+    const draftDir = path.join(baseDir, "ingredients");
+    await mkdir(draftDir, { recursive: true });
+    await writeFile(
+      path.join(draftDir, `${MELK}.json`),
+      JSON.stringify({
+        id: MELK,
+        canonicalName: "Melk",
+        slug: "melk",
+        category: "meieri",
+        densityGramPerMl: 1.03,
+        evidenceIds: [],
+        status: "needs_review",
+        isExampleData: false,
+        createdAt: now,
+        updatedAt: now,
+      }),
+      "utf8",
+    );
+    // Kassalapp-produkt solgt per liter – konverterbart KUN med tetthet.
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: [
+            { name: "Lettmelk 1L", current_price: 20.6, weight: 1, weight_unit: "l", store: { name: "KIWI" } },
+          ],
+        }),
+        { status: 200 },
+      ),
+    ) as unknown as typeof fetch;
+    const io = acqIo({
+      ...IO,
+      loadGapHints: async () => [
+        hint({ ingredientId: MELK, dimension: "price", comment: "søk «melk»" }),
+      ],
+      kassalappToken: "test-token",
+      kassalappFetch: fetchImpl,
+    });
+    await handleGapFillStart(MELK, "price", baseDir, io);
+    await writeGapResponse(MELK, "price", {
+      suggestion: {
+        ingredientId: MELK,
+        dimension: "price",
+        lookupKey: "melk",
+        rationale: "Søkenavn i Kassalapp.",
+        confidence: 0.6,
+      },
+      status: "needs_review",
+    });
+    const result = await handleGapFillSubmit(MELK, "price", baseDir, io);
+    expect(result.ok).toBe(true);
+    const suggestion = JSON.parse(await readFile(gapPath(MELK, "price", "suggestion.json"), "utf8"));
+    // Tetthet lot literprisen bli konvertert (ellers no_match): 20.6 kr/l ÷ 1.03 kg/l = 20 kr/kg.
+    expect(suggestion.acquisition.status).toBe("acquired");
+    expect(suggestion.acquisition.nokPerKg).toBe(20);
+  });
+
   it("submit (pris) uten nøkkel degraderer pent (no_token, ingen nettverk) og blokkerer ikke", async () => {
     const fetchImpl = vi.fn() as unknown as typeof fetch;
     // Sørg for at det ikke finnes noen nøkkel (verken injisert eller i miljøet) i denne testen.

@@ -860,6 +860,12 @@ async function acquireGapCandidate(
   context: z.infer<typeof GapFillContextFile>,
   lookupKey: string,
   io: AgentCliIo,
+  /**
+   * Masse-fakta (tetthet / gram-per-stykk) for ingrediensen, hentet deterministisk fra korpuset (samme
+   * kilde og logikk som acquire-gaps). Uten disse kan `runPriceAcquire` ikke regne om volum-/stykkvarer
+   * (melk/fløte i ml, egg i stk) til kr/kg, og gyldige priskandidater faller stille til `no_match`.
+   */
+  massFacts: { densityGramPerMl?: number; gramPerPiece?: number } = {},
 ): Promise<GapFillAcquisition> {
   const dimension = context.dimension;
   if (dimension === "nutrition") {
@@ -947,6 +953,11 @@ async function acquireGapCandidate(
       price = await runPriceAcquire({
         ingredientId: context.ingredientId,
         name: lookupKey,
+        // Volum-/stykkvarer trenger tetthet/gram-per-stykk for kr/kg-omregningen (samme som acquire-gaps).
+        ...(massFacts.densityGramPerMl !== undefined
+          ? { densityGramPerMl: massFacts.densityGramPerMl }
+          : {}),
+        ...(massFacts.gramPerPiece !== undefined ? { gramPerPiece: massFacts.gramPerPiece } : {}),
         ...(kassalappToken ? { apiToken: kassalappToken } : {}),
         ...(io.kassalappFetch ? { fetchImpl: io.kassalappFetch } : {}),
         ...(io.kassalappBase ? { base: io.kassalappBase } : {}),
@@ -1084,10 +1095,29 @@ export async function handleGapFillSubmit(
     };
   }
 
+  // Masse-fakta (tetthet / gram-per-stykk) hentes deterministisk fra korpuset (samme kilde som
+  // acquire-gaps), så prisomregningen for volum-/stykkvarer (melk/fløte i ml, egg i stk) fungerer.
+  // Best-effort: mangler ingrediensen/facts, prises kun rene vektvarer – aldri en blokk.
+  let massFacts: { densityGramPerMl?: number; gramPerPiece?: number } = {};
+  try {
+    const stores = createFilePipelineStores(baseDir, { now: io.now, createId: io.createId });
+    const ingredient = await stores.ingredients.getById(ingredientId);
+    if (ingredient) {
+      massFacts = {
+        ...(ingredient.densityGramPerMl !== undefined
+          ? { densityGramPerMl: ingredient.densityGramPerMl }
+          : {}),
+        ...(ingredient.gramPerPiece !== undefined ? { gramPerPiece: ingredient.gramPerPiece } : {}),
+      };
+    }
+  } catch {
+    // Korpus-/utkast-oppslag feilet – prising degraderer til rene vektvarer (best-effort).
+  }
+
   // Den DETERMINISTISKE innhentingen (slice 3b): kjør dimensjonens kildebelagte funksjon i dry-run med
   // agentens oppslagsnøkkel og legg kandidat-verdien + kilden på forslaget. Tallet kommer fra kode mot en
   // godkjent kilde – aldri fra modellen (prinsipp 9). Persisterer ingenting i skåringen (review, slice 4).
-  const acquisition = await acquireGapCandidate(context, suggestion.lookupKey, io);
+  const acquisition = await acquireGapCandidate(context, suggestion.lookupKey, io, massFacts);
   await writeJson(workPath(baseDir, GAP_FILL_WORKFLOW, key, "suggestion.json"), {
     ...result.data,
     acquisition,

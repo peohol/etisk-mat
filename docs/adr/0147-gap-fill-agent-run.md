@@ -78,9 +78,11 @@ Kandidat-formen er ÆRLIG per dimensjon (varierer med hva innhentingen faktisk g
   deterministisk først ved godkjenning (slice 4), ikke her.
 - **miljø** → `runEnvironmentAcquire({ ingredientId, name: lookupKey, category, dryRun })`: en
   P&N-produkt-mapping (kilde-match). kg CO₂e hentes deterministisk ved godkjenning.
-- **pris** → `runPriceAcquire({ ingredientId, name: lookupKey, dryRun })`: et kr/kg-TALL direkte.
-  Best-effort (ADR 0089/0090): uten nøkkel returneres `no_token` uten nettverkskall, og enhver
-  feil degraderer pent uten å blokkere forslaget.
+- **pris** → `runPriceAcquire({ ingredientId, name: lookupKey, densityGramPerMl?, gramPerPiece?,
+  dryRun })`: et kr/kg-TALL direkte. Masse-fakta (tetthet / gram-per-stykk) hentes deterministisk fra
+  korpuset (samme kilde som acquire-gaps) og sendes med, så volum-/stykkvarer (melk/fløte i ml, egg i
+  stk) også lar seg regne om. Best-effort (ADR 0089/0090): uten nøkkel returneres `no_token` uten
+  nettverkskall, og enhver feil degraderer pent uten å blokkere forslaget.
 - **velferd** → INGEN egen innhenting her: peker til det eksisterende kildedyr-sporet
   (`agent welfare-source`, ADR 0138), der «lookupKey» er kildedyret og velferds-skåren bygges
   deterministisk fra rubrikken. Ikke duplisert.
