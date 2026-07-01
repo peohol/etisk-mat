@@ -915,6 +915,50 @@ function distinctRecipeIngredients(
   return result;
 }
 
+/** Låntaker-ingrediens som får dekket næringen sin via et datalån, med utlånerens næringsbevis. */
+interface BorrowedNutrition {
+  /** Utlåner-ingrediensens id (den som HAR næringsdataene). */
+  lenderId: string;
+  /** Utlånerens næringsbevis (ekte, persisterte `EvidenceItem` med kilde) – brukes til dekningsrapport. */
+  lenderEvidence: EvidenceItem[];
+}
+
+/**
+ * Oppskriftens låntaker-ingredienser som får NÆRING via et aktivt datalån (ADR 0130/0131), nøklet på
+ * låntakerens id, med utlånerens faktiske næringsbevis. Dette er de SAMME lånene skåringen union-er inn
+ * (`runScoreStep`). Brukes konsistent av levedyktighets-/tom-side-gaten (`assessIngredientReadiness`),
+ * dekningsrapporten (`runGatherEvidenceStep`) OG `missing_nutrition`-detektoren (`runReviewStep`), så en
+ * låntaker (f.eks. kajennepepper ← chilipulver) verken holder retten tilbake, rapporteres som udekket,
+ * eller gir en falsk «mangler næring»-review – når skåringen straks fyller hullet. DB-lån (hvis en
+ * `dataBorrows`-store er injisert) union-es over kode-seedet (DB vinner); en forbigående DB-feil faller
+ * trygt tilbake til kun seedet. Tar bare med låntakere der utlåneren faktisk HAR næringsdata.
+ */
+async function recipeBorrowedNutrition(
+  recipe: Pick<Recipe, "ingredients">,
+  stores: Pick<PipelineStores, "evidence" | "dataBorrows">,
+): Promise<Map<string, BorrowedNutrition>> {
+  const byBorrower = new Map<string, BorrowedNutrition>();
+  let dbBorrows: IngredientDataBorrow[] = [];
+  if (stores.dataBorrows) {
+    try {
+      dbBorrows = await stores.dataBorrows.list();
+    } catch {
+      dbBorrows = [];
+    }
+  }
+  const active = unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, dbBorrows);
+  const recipeIngredientIds = new Set(recipe.ingredients.map((line) => line.ingredientId));
+  for (const borrow of active) {
+    if (!recipeIngredientIds.has(borrow.ingredientId)) continue;
+    if (borrow.nutritionFromId === undefined) continue;
+    const lenderEvidence = await stores.evidence.nutritionFor(borrow.nutritionFromId);
+    if (lenderEvidence.length > 0) {
+      byBorrower.set(borrow.ingredientId, { lenderId: borrow.nutritionFromId, lenderEvidence });
+    }
+  }
+  return byBorrower;
+}
+
 /**
  * Steg 9: fagagent-/bevisinnsamling (ADR 0052 steg 9 / ADR 0057) – canonicalized →
  * evidence_gathered. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
@@ -938,7 +982,9 @@ export async function runGatherEvidenceStep(
   // et dimensjonsbevis), holdes den tilbake (canonicalized → blocked_on_ingredients) med en presis
   // arbeidsliste – en re-inntakbar admin-kø for datautfylling, ikke innholds-review. Ellers
   // fortsetter retten til skåring; manglende dimensjoner vises senere som «Ikke vurdert».
-  const readiness = await assessIngredientReadiness(recipe, stores);
+  const borrowedNutrition = await recipeBorrowedNutrition(recipe, stores);
+  const nutritionFromBorrow = new Set(borrowedNutrition.keys());
+  const readiness = await assessIngredientReadiness(recipe, stores, { nutritionFromBorrow });
   // HOLD TILBAKE når retten enten er for tynn til en skår (ADR 0093) ELLER har en ingrediens med tom
   // side – mangler all næringsdata (ADR 0098 / tilbakemelding #2b) – sistnevnte selv om retten ellers
   // er levedyktig. Begge går til den re-inntakbare admin-køen (blocked_on_ingredients).
@@ -985,6 +1031,28 @@ export async function runGatherEvidenceStep(
         covered: true,
         evidenceIds,
         ...(ingredientSourceIds[0] ? { sourceRecordId: ingredientSourceIds[0] } : {}),
+      });
+    } else if (borrowedNutrition.has(ingredientId)) {
+      // Låntaker uten egen næring, men dekket via datalån (ADR 0130/0131) – samme lån skåringen bruker.
+      // Rapportér som DEKKET via utlånerens (ekte, kildebelagte) næringsbevis, ikke som et hull.
+      const borrowed = borrowedNutrition.get(ingredientId)!;
+      const evidenceIds = borrowed.lenderEvidence.map((item) => item.id);
+      const ingredientSourceIds = [
+        ...new Set(
+          borrowed.lenderEvidence
+            .map((item) => item.source.sourceRecordId)
+            .filter((id): id is string => Boolean(id)),
+        ),
+      ];
+      for (const id of ingredientSourceIds) sourceRecordIds.add(id);
+      coverage.push({
+        ingredientId,
+        ingredientName,
+        dimension: "health",
+        covered: true,
+        evidenceIds,
+        ...(ingredientSourceIds[0] ? { sourceRecordId: ingredientSourceIds[0] } : {}),
+        note: `Dekket via datalån (næring lånt fra ${borrowed.lenderId}).`,
       });
     } else {
       coverage.push({
@@ -1576,6 +1644,11 @@ export async function runReviewStep(
   const ingredientsById = new Map<string, Ingredient>();
   const evidenceByIngredientId = new Map<string, EvidenceItem[]>();
 
+  // Datalån (ADR 0130/0131): en låntaker uten egen næring får den fra en utlåner, og skåringen union-er
+  // det inn. `missing_nutrition`-detektoren må kjenne de SAMME lånene, ellers gir den en falsk «mangler
+  // næring»-review for en ingrediens skåringen faktisk dekker (Codex P2 på PR #440).
+  const borrowedNutrition = await recipeBorrowedNutrition(recipe, stores);
+
   // Usikker-match-deteksjon (ADR 0118): kanoniseringens PER-LINJE match-resultat, nøklet på POSISJON
   // (ikke kanonisk id – to kildeingredienser kan matche samme ingrediens med ulik confidence; en
   // id-nøkkel ville skjult den ene, Codex P1). Tomt artefakt (eldre kandidat / smal test uten porten) ⇒
@@ -1631,7 +1704,8 @@ export async function runReviewStep(
       ingredientId: line.ingredientId,
       linePosition,
       relevant: realIngredient,
-      hasEvidence: nutrition.length > 0,
+      // Datalån teller som næringsdekning (ADR 0130/0131) – konsistent med skåringen og gaten.
+      hasEvidence: nutrition.length > 0 || borrowedNutrition.has(line.ingredientId),
     });
     environmentLines.push({
       ingredientId: line.ingredientId,

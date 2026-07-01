@@ -1,0 +1,27 @@
+{
+  "candidateId": "c3d5c441-ef6e-4b4b-ba79-052c61477709",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferdsskåren (58,5/100) har bare 30 % konfidens og miljøskåren (59,1/100) 40 %. Velferden hviler i sin helhet på melken (kumelk-velferd, intensiv størrelse). Usikkerheten er ærlig fremstilt i kort og teknisk forklaring og bør vises som foreløpig."
+      },
+      {
+        "category": "kildevalg",
+        "detail": "Næringsgrunnlaget er fullt dekket fra Matvaretabellen (godkjent kilde) for alle tre ingrediensene, med full massedekning. Helseskåren (85 % konfidens) er godt forankret."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "publish",
+    "blockers": [],
+    "notes": [
+      "Lav samlet confidence (0.3 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

@@ -160,5 +160,23 @@
     "product": "Milk",
     "label": "matflote (Milk)",
     "rationale": "Auto-mappet til P&N-kategori «Milk» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-kikerter",
+    "product": "Other Pulses",
+    "label": "kikerter (Other Pulses)",
+    "rationale": "Auto-mappet til P&N-kategori «Other Pulses» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-solsikkeolje",
+    "product": "Sunflower Oil",
+    "label": "solsikkeolje (Sunflower Oil)",
+    "rationale": "Auto-mappet til P&N-kategori «Sunflower Oil» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-pitabrod",
+    "product": "Wheat & Rye (Bread)",
+    "label": "pitabrod (Wheat & Rye (Bread))",
+    "rationale": "Auto-mappet til P&N-kategori «Wheat & Rye (Bread)» (globalt snitt). Grov kategori – bør reviewes."
   }
 ]

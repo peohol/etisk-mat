@@ -1,0 +1,13 @@
+{
+  "id": "1277c9d9-5cfa-464b-8d43-c9d49071f7bf",
+  "status": "rejected",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Hummus",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:hummus",
+  "sourceTitle": "Cookbook:Hummus",
+  "provenanceRunIds": [
+    "run-1782907768592-1"
+  ],
+  "discoveredAt": "2026-07-01T12:06:07.980Z",
+  "statusChangedAt": "2026-07-01T12:09:28.594Z"
+}

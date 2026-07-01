@@ -1,0 +1,15 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-kikerter", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-kikerter", "mergeConfidence": 0.95, "mergeReason": "Kikerter." },
+    { "recipeIngredientId": "ing-hvitlok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-hvitlok", "mergeConfidence": 0.97, "mergeReason": "Hvitløk." },
+    { "recipeIngredientId": "ing-persille", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-persille", "mergeConfidence": 0.95, "mergeReason": "Persille." },
+    { "recipeIngredientId": "ing-lok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-lok", "mergeConfidence": 0.96, "mergeReason": "Vanlig løk." },
+    { "recipeIngredientId": "ing-koriander-malt", "decision": "create_new", "proposedNameNb": "malt koriander", "categories": ["krydder_urter"], "mergeConfidence": 0.7, "mergeReason": "Malt korianderfrø (krydder); skilles fra fersk koriander (ing-mvt-koriander) som er ernæringsmessig forskjellig." },
+    { "recipeIngredientId": "ing-spisskummen", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-spisskummen", "mergeConfidence": 0.93, "mergeReason": "Malt spisskummen." },
+    { "recipeIngredientId": "ing-kajennepepper", "decision": "match_existing", "canonicalIngredientId": "ing-kajennepepper", "mergeConfidence": 0.9, "mergeReason": "Kajennepepper (finnes som utkast i korpuset)." },
+    { "recipeIngredientId": "ing-bakepulver", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-bakepulver", "mergeConfidence": 0.95, "mergeReason": "Bakepulver." },
+    { "recipeIngredientId": "ing-hvetemel", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-hvetemel", "mergeConfidence": 0.95, "mergeReason": "Hvetemel." },
+    { "recipeIngredientId": "ing-solsikkeolje", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-solsikkeolje", "mergeConfidence": 0.95, "mergeReason": "Solsikkeolje (til frityr)." },
+    { "recipeIngredientId": "ing-pitabrod", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pitabrod", "mergeConfidence": 0.9, "mergeReason": "Pitabrød (til servering)." }
+  ]
+}

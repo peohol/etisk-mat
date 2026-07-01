@@ -1,0 +1,51 @@
+# Oppgave (versjon recipe-dedup@0.1.0)
+Du vurderer om en oppskriftskandidat er SAMME RETT som en eksisterende oppskrift,
+og produserer JSON som validerer mot RecipeDedupDecision-skjemaet i @etisk-mat/domain.
+
+## Regler
+- All brukerrettet tekst skal være på norsk bokmål.
+- Tillatte visningsenheter er: g, ml, ts, ss, stk. Intern beregning skjer i gram/ml. For stk må kanonisk mengde (g/ml) være sporbar (standardvekt per stykk eller eksplisitt oppgitt).
+- Oppgi alltid kilde/provenance. Ikke finn på fakta eller kilder.
+- Marker usikkerhet eksplisitt med et confidence-tall mellom 0 og 1.
+- Utdata SKAL være gyldig JSON som validerer mot det oppgitte skjemaet.
+- Ikke hent data ved fri crawling av tilfeldige nettsider.
+- HA LAV TERSKEL FOR Å FORKASTE: vi vil heller ha færre, unike oppskrifter enn mange nesten
+  like. Er du i tvil mellom unique og duplicate, velg duplicate.
+- Samme rett betyr: likt eller synonymt navn, i hovedsak samme ingredienser, og relativt likt
+  format/tilberedning. Små variasjoner (én ingrediens mer/mindre, litt andre mengder, annet
+  utstyr) gjør IKKE retten unik.
+- Genuint ulike retter med likt navn (f.eks. to helt forskjellige «gryter») er unique.
+- duplicateOfRecipeId MÅ være en av id-ene i listen under – aldri en annen.
+- Bruk needs_review kun når du genuint ikke kan avgjøre det.
+
+## Utdata
+Returner KUN ett JSON-objekt med feltene:
+  "decision" ("unique" | "duplicate" | "needs_review"),
+  "duplicateOfRecipeId" (påkrevd ved duplicate; en id fra listen under),
+  "reasoning" (kort begrunnelse på norsk bokmål),
+  "confidence" (tall mellom 0 og 1).
+
+## Kandidat
+Tittel: Falafel
+Ingredienser: 2 cups (480 g) chickpeas, drained, 4 cloves of garlic, peeled and sliced, 4 tablespoon parsley, chopped, 1 onion, cut into chunks, 1 teaspoon (0.25 g) ground coriander, 1 teaspoon (0.75 g) ground cumin, 1 teaspoon (0.46 g) cayenne pepper, 1 teaspoon baking powder, 6 tablespoon flour, ½ cup vegetable oil (sunflower or corn oil) for frying
+
+## Eksisterende oppskrifter (sammenligningsgrunnlag)
+- recipe-amerikanske-pannekaker: «Amerikanske pannekaker» (ingredienser: 120 g (½ cup or 4 oz) wheat flour (white, whole grain or 1:1 mix of white and whole grain), 1 ½ tsp baking powder, 1 pinch salt, 250 ml (1 cup or 8 fl oz) milk (substitute buttermilk or 1:1 mix of milk and buttermilk), 1 egg, separated, 1 tbsp white sugar (optional))
+- recipe-bananbrod: «Bananbrød» (ingredienser: White sugar, 1 cup (200 g), Butter, softened, ½ cup (113 g), Bananas (the riper the better), mashed, 3 ea. (243–456 g), Eggs, 2 ea. (100 g), All-purpose flour, 2 cups (250 g), Baking soda, ½ tsp (2.3 g), Sour milk or buttermilk, ⅓ cup (81 g), Salt, ¼ tsp (1.5 g), Vanilla extract, 1 tsp (4.2 g))
+- recipe-bruschetta: «Bruschetta» (ingredienser: 1 loaf of Italian or French bread, sliced ½ inch thick on the bias, ½ head garlic, Kosher salt or sea salt, Freshly-ground black pepper, Extra-virgin olive oil)
+- recipe-coleslaw: «Coleslaw (kålsalat)» (ingredienser: 4 tablespoons mayonnaise or 2 dL olive oil, ¼–½ cup (about 50–100 ml) cider vinegar (optional), 1 head white cabbage, 1 medium red onion, thinly sliced)
+- recipe-eggerore: «Eggerøre» (ingredienser: 3 eggs, 2–3 tbsp milk (optional), 2 tbsp butter, ¼ tsp salt (or to taste), ⅛ tsp black pepper (or to taste))
+- recipe-guacamole: «Guacamole» (ingredienser: 4 avocados, 2 tablespoons pico de gallo, Juice of ½ lime, 2 chopped Jalapeño OR 2 tablespoons of crushed red pepper OR 1 tablespoon of cayenne pepper, 1 teaspoon salt, 4 teaspoons olive oil, 1 ½ teaspoon minced garlic, ½ teaspoon of ground black pepper, 1 minced jalapeño OR 2 minced serrano chiles OR 2 tablespoon minced of any chile pepper (adjust for spiciness))
+- recipe-gulrotsuppe: «Gulrotsuppe» (ingredienser: 800 g gulrøtter, 1 løk, 2 fedd hvitløk, 1 ss olivenolje, 1 liter vann, 2 dl matfløte, 1 ts salt, 0,5 ts pepper)
+- recipe-havregrot: «Havregrøt» (ingredienser: ½ cup (45 g) rolled oats or other grain, ¾ cup (180 ml) water, ¾ cup (180 ml) milk)
+- recipe-krydret-tomatsuppe: «Krydret tomatsuppe» (ingredienser: 4 cups diced tomatoes (canned is fine), 4 cups heavy cream, 1 tsp sugar, ½ tsp ground white pepper, ¼ tsp salt, ¼ tsp granulated garlic, ⅛ tsp cayenne)
+- recipe-lasagne-etisk-mat: «Lasagne» (ingredienser: 1 pakke vegansk kjøttdeig, 1 løk, 2 hvitløksfedd, 1 gulrot, 400 g hermetiske tomater, 2 ss tomatpuré, 4 ss misopaste, 2 dl vann, Masse basilikum, Salt etter behov, ½ teskje pepper, Olivenolje til steking, 2 ss smør, 3 ss hvetemel, 6 dl melk, 5 ss revet parmesan, 1 ts salt, 0.5 ts pepper, 0.5 ts muskattnøtt, lasagneplater, revet ost)
+- recipe-osteomelett: «Osteomelett» (ingredienser: 2 eggs, room temperature and beaten, 1 pinch of fine-grain salt, 1 cup grated Monterey Jack cheese, room temperature, ½ cup grated mozzarella cheese, room temperature, ¼ cup grated mild Cheddar cheese, room temperature, 2 ½ slices pepper jack cheese, diced extremely fine and at room temperature, Butter)
+- recipe-ovnsbakte-poteter: «Ovnsbakte poteter med hvitløk» (ingredienser: 800 g poteter, 20 g hvitløk, 30 g olivenolje, 5 g salt, 1 g pepper)
+- recipe-ovnsbakte-rotgronnsaker: «Ovnsbakte rotgrønnsaker» (ingredienser: 400 g gulrot, 300 g pastinakk, 300 g kålrot, 150 g løk, 30 g olivenolje, 5 g salt, 2 g pepper)
+- recipe-pico-de-gallo: «Pico de gallo» (ingredienser: 2 cups chopped fresh, seeded tomato, ½ cup chopped white or yellow onion, 2 tablespoons chopped cilantro, ½ teaspoon salt, 2 teaspoons freshly squeezed lime juice, 1 teaspoon ground black pepper, 1 ½ tablespoons stemmed, seeded, and minced jalapeño or other chiles, 1 small clove of garlic, minced, Hot sauce, to taste)
+- recipe-potetmos: «Potetmos» (ingredienser: Potatoes, Butter, Milk)
+- recipe-rod-linsegryte: «Rød linsegryte med gulrot» (ingredienser: 250 g røde linser, 250 g gulrot, 75 g løk, 20 g rapsolje, 4 g salt)
+- recipe-rod-linsesuppe: «Rød linsesuppe» (ingredienser: 1–2 tablespoons olive oil, 1 onion, diced, 2 carrots, diced, 2 cloves garlic, minced, ½ lb dry red lentils, 6 cups water or stock, 1 bay leaf)
+- recipe-salsa: «Salsa» (ingredienser: 1 can (14–16 oz) of peeled, diced tomatoes, 1 bunch of fresh cilantro, 3–6 fresh serrano chili peppers (start with 3), ½ finely chopped onion, 1 tsp salt, 1 pinch of pepper and/or garlic to taste (optional))
+- recipe-tabbouleh: «Tabbouleh» (ingredienser: 1 cup (240 ml) bulgur wheat (medium grind), ½ cup (120 ml) olive oil, ½ cup (120 ml) lemon juice, 1 tbsp salt, Ground black pepper, 1 bunch parsley (Italian or curly), ½ green bell pepper (optional), ½ red bell pepper (optional), Sliced ripe olives (optional), 1 dash of ground nutmeg (optional), 2–3 ripe tomatoes (optionally peeled))

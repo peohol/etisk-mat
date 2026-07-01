@@ -230,5 +230,53 @@
     "canonicalName": "Matfløte",
     "category": "meieri",
     "rationale": "Auto-hentet fra Matvaretabellen («Matfløte, 18 % fett», matvarekode 01.175). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.091",
+    "ingredientId": "ing-mvt-kikerter",
+    "slug": "kikerter",
+    "canonicalName": "Kikerter",
+    "category": "belgfrukt",
+    "rationale": "Auto-hentet fra Matvaretabellen («Kikerter, tørre», matvarekode 06.091). Kategori avledet av P&N-produktkategori – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.266",
+    "ingredientId": "ing-mvt-spisskummen",
+    "slug": "spisskummen",
+    "canonicalName": "Spisskummen",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Spisskummen, malt», matvarekode 06.266). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "08.106",
+    "ingredientId": "ing-mvt-solsikkeolje",
+    "slug": "solsikkeolje",
+    "canonicalName": "Solsikkeolje",
+    "category": "fett_olje",
+    "rationale": "Auto-hentet fra Matvaretabellen («Solsikkeolje», matvarekode 08.106). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "05.188",
+    "ingredientId": "ing-mvt-pitabrod",
+    "slug": "pitabrod",
+    "canonicalName": "Pitabrød",
+    "category": "korn",
+    "rationale": "Auto-hentet fra Matvaretabellen («Pitabrød, fint, kjøpt», matvarekode 05.188). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.194",
+    "ingredientId": "ing-mvt-korianderfro",
+    "slug": "korianderfro",
+    "canonicalName": "Korianderfrø",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Korianderfrø», matvarekode 06.194). Malt korianderfrø er et krydder."
+  },
+  {
+    "foodId": "06.177",
+    "ingredientId": "ing-mvt-laurbaerblad",
+    "slug": "laurbaerblad",
+    "canonicalName": "Laurbærblad",
+    "category": "krydder_urter",
+    "rationale": "Auto-hentet fra Matvaretabellen («Laurbærblad, tørket», matvarekode 06.177). Kategori valgt manuelt – mapping bør reviewes."
   }
 ]

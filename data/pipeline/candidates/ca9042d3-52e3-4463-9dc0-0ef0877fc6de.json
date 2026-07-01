@@ -1,0 +1,14 @@
+{
+  "id": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+  "status": "extracted",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Caprese_Salad",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:caprese_salad",
+  "sourceTitle": "Cookbook:Caprese Salad",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1782907765950-1"
+  ],
+  "discoveredAt": "2026-07-01T12:06:07.947Z",
+  "statusChangedAt": "2026-07-01T12:09:25.950Z"
+}

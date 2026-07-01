@@ -18,5 +18,25 @@
     "ingredientId": "ing-mvt-matflote",
     "risk": "moderate",
     "commodity": "melk (storfe, soyafôr indirekte)"
+  },
+  {
+    "ingredientId": "ing-mvt-kikerter",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-persille",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-solsikkeolje",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-pitabrod",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
   }
 ]

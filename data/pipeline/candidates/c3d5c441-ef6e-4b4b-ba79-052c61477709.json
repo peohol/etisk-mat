@@ -1,0 +1,23 @@
+{
+  "id": "c3d5c441-ef6e-4b4b-ba79-052c61477709",
+  "status": "published",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Oat_Porridge",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:oat_porridge",
+  "recipeId": "recipe-havregrot",
+  "sourceTitle": "Cookbook:Oat Porridge",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1782907767231-1",
+    "run-1782908022306-1",
+    "run-1782908103280-1",
+    "run-1782908567258-1",
+    "107fce09-9f03-4a93-915b-7bddca0b6aa3",
+    "4ff3901a-e23d-4073-aef3-a63186507057",
+    "run-1782908903053-1",
+    "run-1782908951787-1",
+    "run-1782908987893-1"
+  ],
+  "discoveredAt": "2026-07-01T12:06:07.987Z",
+  "statusChangedAt": "2026-07-01T12:29:47.934Z"
+}

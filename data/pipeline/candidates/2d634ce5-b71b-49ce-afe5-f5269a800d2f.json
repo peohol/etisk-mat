@@ -1,0 +1,14 @@
+{
+  "id": "2d634ce5-b71b-49ce-afe5-f5269a800d2f",
+  "status": "extracted",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Fried_Rice",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:fried_rice",
+  "sourceTitle": "Cookbook:Fried Rice",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1782907762198-1"
+  ],
+  "discoveredAt": "2026-07-01T12:06:07.972Z",
+  "statusChangedAt": "2026-07-01T12:09:22.198Z"
+}

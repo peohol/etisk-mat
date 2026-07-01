@@ -61,6 +61,30 @@ export const WIKIBOOKS_COOKBOOK_SEED: readonly CookbookSeed[] = [
     title: "Cookbook:Cheese Omelette",
     note: "Egg + ost – animalsk, tester velferd og enkel fremgangsmåte.",
   },
+  // Batch 2 (2026-07-01, Fase A – bevis at agentene lager gode oppskrifter). Alle VERIFISERT som
+  // faktiske oppskriftssider ({{recipe}} + ingrediensliste + fremgangsmåte) mot en.wikibooks.org.
+  // Utvalget er variert: plantebasert (belgvekster/korn), egg og meieri – for å teste alle
+  // skåringsdimensjoner og pipeline-veiene (bløtlegging, frityr, delenheter, meieri-velferd).
+  {
+    title: "Cookbook:Fried Rice",
+    note: "Ris + grønnsaker + egg – varmebehandlet flertrinnsrett, tester egg-velferd.",
+  },
+  {
+    title: "Cookbook:Falafel",
+    note: "Plantebasert (kikerter/urter/krydder), frityr – tester bløtlegging + krydder-mengder.",
+  },
+  {
+    title: "Cookbook:Red Lentil Soup",
+    note: "Plantebasert linsesuppe – tester belgvekst-næring og suppe-aggregering.",
+  },
+  {
+    title: "Cookbook:Caprese Salad",
+    note: "Meieri (mozzarella) + tomat/basilikum – tester meieri-velferd i en enkel rå rett.",
+  },
+  {
+    title: "Cookbook:Oat Porridge",
+    note: "Havregrøt (korn + melk) – tester korn-næring og meieri-velferd.",
+  },
 ] as const;
 
 /** Bygger den kanoniske leservennlige side-URL-en fra en MediaWiki-tittel (mellomrom → understrek). */

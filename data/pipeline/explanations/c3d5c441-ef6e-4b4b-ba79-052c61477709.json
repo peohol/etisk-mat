@@ -1,0 +1,13 @@
+{
+  "candidateId": "c3d5c441-ef6e-4b4b-ba79-052c61477709",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Havregrøt er en enkel frokostrett av havregryn kokt i vann og melk. Den får en helseskår på 76/100, en miljøskår på 59/100, en dyrevelferdsskår på 59/100 og en samlet etikkskår på 64/100. Alle ingrediensene har kildebelagt næringsdata, så helsetallet er ganske sikkert. Miljø- og dyrevelferdstallene hviler mest på melken og har lavere sikkerhet.",
+    "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@1.1.0 og ethics-recipe@1.1.0 over rettens masse-løste ingredienser (full massedekning). Helse (76,3; konfidens 85 %) bygger på massevektet næringsprofil per 100 g fra Matvaretabellen, med delskårene gunstig næringstetthet (35 %), uheldig næringsbelastning (35 %), makroprofil (20 %) og kostråd-samsvar (10 %). Miljø (59,1; konfidens 40 %) er massevektet intensitet fra Poore & Nemecek m.fl. Dyrevelferd (58,5; konfidens 30 %) kommer fra melken (kumelk-velferd). Etikk (63,6; konfidens 45 %) er det geometriske middelet 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+    "caveats": [
+      "Skårene er beregnet fra rå råvarer; koking kan endre nærings- og miljøprofilen noe.",
+      "Miljø- og dyrevelferdstallene har lav til moderat konfidens fordi de i hovedsak hviler på melken.",
+      "Toppinger som serveres etter smak (rosiner, sukker, honning e.l.) er ikke tatt med i beregningen."
+    ]
+  }
+}

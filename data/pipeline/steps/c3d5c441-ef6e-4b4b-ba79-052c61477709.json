@@ -1,0 +1,172 @@
+{
+  "candidateId": "c3d5c441-ef6e-4b4b-ba79-052c61477709",
+  "result": {
+    "steps": [
+      {
+        "id": "s-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: havregryn, vann og melk.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 45,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 180,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 180,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: en kjele med lokk, kjøkkenvekt, målebeger, en sleiv og et glass til melken.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Kjele med lokk",
+          "Kjøkkenvekt",
+          "Målebeger",
+          "Sleiv",
+          "Glass"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 2,
+        "kind": "measure",
+        "text": "Vei opp 45 g havregryn og mål opp 180 ml vann rett i kjelen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 45,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 180,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Kjøkkenvekt",
+          "Målebeger",
+          "Kjele med lokk"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 3,
+        "kind": "measure",
+        "text": "Mål opp 180 ml melk i glasset.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 180,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Målebeger",
+          "Glass"
+        ],
+        "introducesContainers": [
+          {
+            "id": "melkeglass",
+            "label": "melkeglasset"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 4,
+        "kind": "cook",
+        "text": "Legg lokk på kjelen og kok opp havregryn og vann.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Kjele med lokk"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 5,
+        "kind": "cook",
+        "text": "Når det putrer, rør om og skru ned til lavest mulig varme så det bare småkoker. Legg på lokket igjen, og la det småkoke i cirka 5 minutter mens du rører omtrent hvert minutt.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Kjele med lokk",
+          "Sleiv"
+        ],
+        "timer": {
+          "durationSeconds": 300,
+          "label": "Småkok havregrøten",
+          "optional": false
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "sensoryCue": "til grøten er tykk og kremet"
+      },
+      {
+        "id": "s-6",
+        "order": 6,
+        "kind": "combine",
+        "text": "Ta av lokket, rør godt og hell i melken fra melkeglasset. Rør til alt er godt blandet.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 180,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Kjele med lokk",
+          "Sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "melkeglass"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "s-7",
+        "order": 7,
+        "kind": "serve",
+        "text": "Server grøten, og ha eventuelt på søtning og topping etter smak.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.7,
+    "status": "needs_review"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-havregryn", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-havregryn", "mergeConfidence": 0.97, "mergeReason": "Valsede havregryn." },
+    { "recipeIngredientId": "ing-vann", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-vann", "mergeConfidence": 0.98, "mergeReason": "Vann." },
+    { "recipeIngredientId": "ing-melk", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-melk", "mergeConfidence": 0.96, "mergeReason": "Kumelk." }
+  ]
+}
