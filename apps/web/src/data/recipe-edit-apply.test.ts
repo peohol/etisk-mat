@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { RecipeIngredient } from "@etisk-mat/domain";
 import {
+  buildAddedIngredientLine,
   buildEditedIngredientLine,
   buildOverrideIngredients,
   isUnitUsableForLine,
+  isUnitUsableForNewLine,
   resolvableUnitsForLine,
+  resolvableUnitsForNewLine,
+  type AddedIngredientLine,
   type IngredientEditFacts,
   type LineEditState,
 } from "./recipe-edit-apply";
@@ -161,5 +165,102 @@ describe("buildOverrideIngredients", () => {
     const result = buildOverrideIngredients(overlaid, edits, new Map());
     expect(result[0]?.displayQuantity).toBe(200); // bevart fra forrige redigering
     expect(result[1]?.displayQuantity).toBe(70);
+  });
+
+  it("legger nye linjer til på SLUTTEN, etter de gjenværende (bevarer posisjoner)", () => {
+    const additions: AddedIngredientLine[] = [
+      { ingredientId: "ing-ny", displayQuantity: 30, displayUnit: "g" },
+    ];
+    const result = buildOverrideIngredients(original, new Map(), new Map(), additions);
+    expect(result.map((l) => l.ingredientId)).toEqual(["ing-a", "ing-b", "ing-c", "ing-ny"]);
+    expect(result[3]?.canonicalQuantity).toBe(30);
+  });
+});
+
+describe("isUnitUsableForNewLine (slice 4b: ingen original å skalere)", () => {
+  it("g er alltid oppløsbar", () => {
+    expect(isUnitUsableForNewLine("g", {})).toBe(true);
+  });
+
+  it("ml/ts/ss krever tetthet", () => {
+    expect(isUnitUsableForNewLine("ml", {})).toBe(false);
+    expect(isUnitUsableForNewLine("ts", { densityGramPerMl: 0.6 })).toBe(true);
+  });
+
+  it("stk hel vare krever standardvekt (ingen fallback til eksplisitt masse for en ny linje)", () => {
+    expect(isUnitUsableForNewLine("stk", {})).toBe(false);
+    expect(isUnitUsableForNewLine("stk", { gramPerPiece: 60 })).toBe(true);
+  });
+
+  it("stk delenhet krever delenhet-vekt", () => {
+    expect(isUnitUsableForNewLine("stk", {}, "fedd")).toBe(false);
+    expect(isUnitUsableForNewLine("stk", { gramPerCountedUnit: { fedd: 3 } }, "fedd")).toBe(true);
+  });
+});
+
+describe("resolvableUnitsForNewLine", () => {
+  it("uten fakta: kun g (stk krever standardvekt, som mangler)", () => {
+    expect(resolvableUnitsForNewLine({})).toEqual(["g"]);
+  });
+
+  it("med tetthet + standardvekt: alle hele enheter", () => {
+    expect(resolvableUnitsForNewLine({ densityGramPerMl: 1, gramPerPiece: 50 })).toEqual([
+      "g",
+      "ml",
+      "ts",
+      "ss",
+      "stk",
+    ]);
+  });
+});
+
+describe("buildAddedIngredientLine", () => {
+  it("g: kanonisk = visningsmengde", () => {
+    const line = buildAddedIngredientLine({
+      ingredientId: "ing-ny",
+      displayQuantity: 40,
+      displayUnit: "g",
+    });
+    expect(line.displayQuantity).toBe(40);
+    expect(line.canonicalQuantity).toBe(40);
+    expect(line.canonicalUnit).toBe("g");
+  });
+
+  it("ts → ml (× 5) via displayToCanonical", () => {
+    const line = buildAddedIngredientLine({
+      ingredientId: "ing-ny",
+      displayQuantity: 2,
+      displayUnit: "ts",
+    });
+    expect(line.canonicalQuantity).toBe(10);
+    expect(line.canonicalUnit).toBe("ml");
+  });
+
+  it("stk med standardvekt → kanonisk gram", () => {
+    const line = buildAddedIngredientLine(
+      { ingredientId: "ing-egg", displayQuantity: 3, displayUnit: "stk" },
+      { gramPerPiece: 60 },
+    );
+    expect(line.canonicalQuantity).toBe(180);
+    expect(line.canonicalUnit).toBe("g");
+  });
+
+  it("delenhet: beholder countedUnit og bruker delenhet-vekt (ADR 0099)", () => {
+    const line = buildAddedIngredientLine(
+      { ingredientId: "hvitlok", displayQuantity: 2, displayUnit: "stk", countedUnit: "fedd" },
+      { gramPerCountedUnit: { fedd: 3 }, gramPerPiece: 45 },
+    );
+    expect(line.countedUnit).toBe("fedd");
+    expect(line.canonicalQuantity).toBe(6); // 2 × 3 g/fedd, IKKE hel-vare-vekt
+  });
+
+  it("bevarer et valgfritt notat", () => {
+    const line = buildAddedIngredientLine({
+      ingredientId: "ing-ny",
+      displayQuantity: 1,
+      displayUnit: "g",
+      note: "finhakket",
+    });
+    expect(line.note).toBe("finhakket");
   });
 });

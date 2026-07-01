@@ -3,8 +3,9 @@
 // `displayToCanonical` så den kanoniske mengden ALLTID stemmer med visningsmengden (RecipeIngredient-
 // invarianten) – admin jobber kun med visningstall, omregningen er deterministisk.
 //
-// Avgrenset til slice 4a: mengde/enhet (g/ml/ts/ss/stk) + fjerning. Tillegg av ingredienser, utstyr og
-// stegtekst (agent-sporet) kommer i senere slices.
+// Slice 4a: mengde/enhet (g/ml/ts/ss/stk) + fjerning. Slice 4b utvider med TILLEGG av en kjent
+// ingrediens (umiddelbart – ny linje bygges deterministisk og legges til på slutten så posisjonene
+// bevares). Utstyr og stegtekst er agent-sporet (klassifiseres, men persisteres ikke i overlegget).
 
 import { RecipeIngredient, displayToCanonical, type DisplayUnit } from "@etisk-mat/domain";
 
@@ -66,6 +67,84 @@ export function resolvableUnitsForLine(
   original: RecipeIngredient,
 ): DisplayUnit[] {
   return ALL_DISPLAY_UNITS.filter((unit) => isUnitUsableForLine(unit, facts, original));
+}
+
+/**
+ * Kan enheten regnes om til MASSE for en HELT NY linje (slice 4b)? Speiler `isUnitUsableForLine`, men uten
+ * fallback til en eksisterende eksplisitt masse (en ny linje har ingen original å skalere): `g` alltid;
+ * `ml/ts/ss` krever tetthet; `stk` krever standardvekt – delenhet-vekt når `countedUnit` er satt, ellers
+ * hel-vare-vekt. En uoppløselig enhet sendes til agent-sporet av klassifikatoren, ikke lagret som et
+ * stille hull.
+ */
+export function isUnitUsableForNewLine(
+  unit: DisplayUnit,
+  facts: IngredientEditFacts,
+  countedUnit?: string,
+): boolean {
+  switch (unit) {
+    case "g":
+      return true;
+    case "ml":
+    case "ts":
+    case "ss":
+      return facts.densityGramPerMl !== undefined;
+    case "stk":
+      return countedUnit !== undefined
+        ? facts.gramPerCountedUnit?.[countedUnit] !== undefined
+        : facts.gramPerPiece !== undefined;
+  }
+}
+
+/** Visningsenhetene admin kan VELGE for en NY linje (hele stykker) – kun de som er oppløsbare til masse. */
+export function resolvableUnitsForNewLine(facts: IngredientEditFacts): DisplayUnit[] {
+  return ALL_DISPLAY_UNITS.filter((unit) => isUnitUsableForNewLine(unit, facts));
+}
+
+/** En ny ingredienslinje admin legger til (slice 4b), identifisert med en kanonisk korpus-id. */
+export interface AddedIngredientLine {
+  ingredientId: string;
+  displayQuantity: number;
+  displayUnit: DisplayUnit;
+  countedUnit?: string;
+  note?: string;
+}
+
+/**
+ * Bygger ÉN ny `RecipeIngredient` fra admins tillegg + korpusfakta. Kanonisk MASSE regnes deterministisk:
+ * g/ml/ts/ss via `displayToCanonical`; `stk` via delenhet-vekt (behold `countedUnit`-etiketten, ADR 0099)
+ * eller hel-vare-vekt. Kalleren gater på `isUnitUsableForNewLine` FØR dette, så en uoppløselig enhet aldri
+ * når hit (den ville gitt en `stk`-linje uten masse, som er tillatt men her sendt til agent-sporet).
+ */
+export function buildAddedIngredientLine(
+  add: AddedIngredientLine,
+  facts: IngredientEditFacts = {},
+): RecipeIngredient {
+  let canonicalQuantity: number | undefined;
+  let canonicalUnit: "g" | "ml" | undefined;
+
+  if (add.displayUnit !== "stk") {
+    const canonical = displayToCanonical(add.displayQuantity, add.displayUnit);
+    canonicalQuantity = canonical.quantity;
+    canonicalUnit = canonical.unit;
+  } else if (add.countedUnit !== undefined) {
+    const perCountedUnit = facts.gramPerCountedUnit?.[add.countedUnit];
+    if (perCountedUnit !== undefined) {
+      canonicalQuantity = add.displayQuantity * perCountedUnit;
+      canonicalUnit = "g";
+    }
+  } else if (facts.gramPerPiece !== undefined) {
+    canonicalQuantity = add.displayQuantity * facts.gramPerPiece;
+    canonicalUnit = "g";
+  }
+
+  return RecipeIngredient.parse({
+    ingredientId: add.ingredientId,
+    displayQuantity: add.displayQuantity,
+    displayUnit: add.displayUnit,
+    ...(add.countedUnit !== undefined ? { countedUnit: add.countedUnit } : {}),
+    ...(canonicalQuantity !== undefined ? { canonicalQuantity, canonicalUnit } : {}),
+    ...(add.note ? { note: add.note } : {}),
+  });
 }
 
 /**
@@ -142,11 +221,16 @@ export interface LineEditState {
  *
  * VIKTIG: `original` skal være den GJELDENDE (ev. allerede overlagte) ingredienslista, slik at en ny
  * redigering bygger OPPÅ tidligere lagrede endringer i stedet for å overskrive dem (Codex P2).
+ *
+ * Nye linjer (slice 4b) legges til på SLUTTEN, etter de gjenværende originalene. Det bevarer de
+ * eksisterende posisjonene (og dermed de posisjonsbaserte steg-refsene, jf.
+ * `overridePreservesIngredientPositions`) så lenge ingen linje er fjernet.
  */
 export function buildOverrideIngredients(
   original: readonly RecipeIngredient[],
   editsByPosition: ReadonlyMap<number, LineEditState>,
   factsByIngredientId: ReadonlyMap<string, IngredientEditFacts>,
+  additions: readonly AddedIngredientLine[] = [],
 ): RecipeIngredient[] {
   const result: RecipeIngredient[] = [];
   original.forEach((line, position) => {
@@ -164,5 +248,8 @@ export function buildOverrideIngredients(
       result.push(line);
     }
   });
+  for (const add of additions) {
+    result.push(buildAddedIngredientLine(add, factsByIngredientId.get(add.ingredientId) ?? {}));
+  }
   return result;
 }

@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import type { Ingredient } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPipelineReference } from "@/data/published-recipes";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { applyRecipeOverride } from "@/data/recipe-override";
-import { isUnitUsableForLine, resolvableUnitsForLine } from "@/data/recipe-edit-apply";
+import {
+  isUnitUsableForLine,
+  resolvableUnitsForLine,
+  resolvableUnitsForNewLine,
+} from "@/data/recipe-edit-apply";
 import { editFactsByIngredientId } from "@/data/recipe-edit-facts";
 import { getRecipeOverrideRepository } from "@/lib/supabase/recipe-override";
 import { BackLink, Banner, PageHeader } from "../../../_components/admin-ui";
 import type { PillTone } from "../../../_components/labels";
-import { RecipeEditor, type EditorLine } from "./RecipeEditor";
+import { RecipeEditor, type AddCorpusItem, type EditorLine } from "./RecipeEditor";
 
 export const metadata: Metadata = {
   title: "Rediger oppskrift (admin) – Etisk mat",
@@ -24,7 +29,7 @@ const STATUS_BANNER: Record<string, { tone: PillTone; text: string }> = {
   nochange: { tone: "neutral", text: "Ingen endringer å lagre." },
   agent: {
     tone: "warning",
-    text: "Minst én endring (f.eks. fjerning av en ingrediens som brukes i et steg) krever agentgjennomgang. Den flyten kobles på snart, så endringen ble ikke lagret ennå.",
+    text: "Minst én endring (f.eks. ny ingrediens som må hentes inn, endret utstyr eller stegtekst, eller fjerning av en ingrediens som brukes i et steg) krever agentgjennomgang. Den flyten kobles på snart, så endringene ble ikke lagret ennå.",
   },
   nostore: {
     tone: "warning",
@@ -34,12 +39,36 @@ const STATUS_BANNER: Record<string, { tone: PillTone; text: string }> = {
   error: { tone: "danger", text: "Klarte ikke å lagre endringen. Prøv igjen." },
 };
 
+// Hele korpuset (Matvaretabellen + pipeline-utkast): navneoppslag + søkbar «legg til»-liste.
+const corpusIngredients: Ingredient[] = [
+  ...matvaretabellenImport.ingredients,
+  ...loadPipelineReference().ingredientDrafts,
+];
+
 /** Ingrediensnavn (kanonisk) per id, fra korpuset – for å vise vanlige navn i editoren. */
 const nameByIngredientId = new Map<string, string>(
-  [...matvaretabellenImport.ingredients, ...loadPipelineReference().ingredientDrafts].map(
-    (ingredient) => [ingredient.id, ingredient.canonicalName],
-  ),
+  corpusIngredients.map((ingredient) => [ingredient.id, ingredient.canonicalName]),
 );
+
+/**
+ * Søkbart korpus for «legg til ingrediens» (slice 4b): deduplisert på vanlig navn, norsk-sortert, med de
+ * visningsenhetene som er oppløsbare til masse for en NY linje. Bare kjente korpus-ingredienser med minst
+ * én oppløselig enhet tilbys (g er alltid oppløsbar), så et tillegg havner i det umiddelbare sporet.
+ */
+const addCorpus: AddCorpusItem[] = (() => {
+  const byName = new Map<string, AddCorpusItem>();
+  for (const ingredient of corpusIngredients) {
+    if (byName.has(ingredient.canonicalName)) continue;
+    const units = resolvableUnitsForNewLine(editFactsByIngredientId.get(ingredient.id) ?? {});
+    if (units.length === 0) continue;
+    byName.set(ingredient.canonicalName, {
+      id: ingredient.id,
+      name: ingredient.canonicalName,
+      resolvableUnits: units,
+    });
+  }
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, "nb"));
+})();
 
 export default async function EditRecipePage({
   params,
@@ -96,14 +125,22 @@ export default async function EditRecipePage({
         title={`Rediger: ${recipe.title}`}
         lede={
           <>
-            Endre mengder og måleenheter, eller fjern ingredienser. Skår, næring og pris beregnes
-            automatisk på nytt – du kan ikke overstyre skåringen. Endringer som krever agentarbeid
-            (ny ingrediens, utstyr, stegtekst) kommer i en senere versjon.
+            Endre mengder og måleenheter, fjern eller legg til ingredienser, endre utstyr eller skriv
+            om fremgangsmåten. Skår, næring og pris beregnes automatisk på nytt – du kan ikke overstyre
+            skåringen. Enkle endringer lagres med én gang; endringer som krever agentarbeid (ny
+            ingrediens som må hentes inn, utstyr eller stegtekst) sendes videre til agentene.
           </>
         }
       />
       {banner ? <Banner tone={banner.tone}>{banner.text}</Banner> : null}
-      <RecipeEditor recipeId={recipe.id} slug={slug} lines={lines} />
+      <RecipeEditor
+        recipeId={recipe.id}
+        slug={slug}
+        lines={lines}
+        addCorpus={addCorpus}
+        equipment={recipe.equipment}
+        steps={recipe.steps}
+      />
     </main>
   );
 }
