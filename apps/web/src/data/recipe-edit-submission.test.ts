@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildRecipeEditSubmissionText,
   hasAgentTrackEdits,
+  renderNewIngredientLine,
   type AgentTrackEdits,
 } from "./recipe-edit-submission";
 
@@ -26,58 +27,45 @@ describe("hasAgentTrackEdits", () => {
   });
 });
 
+describe("renderNewIngredientLine", () => {
+  it("mengde + enhet + navn", () => {
+    expect(renderNewIngredientLine({ name: "karri", displayQuantity: 1, displayUnit: "ss" })).toBe(
+      "1 ss karri",
+    );
+  });
+
+  it("uten mengde: kun navn (+ evt. notat)", () => {
+    expect(renderNewIngredientLine({ name: "salt", note: "etter smak" })).toBe("salt (etter smak)");
+  });
+});
+
 describe("buildRecipeEditSubmissionText", () => {
   const base = {
     title: "Gulrotsuppe",
     slug: "recipe-gulrotsuppe",
     sourceLabel: "etiskmat.no",
-    currentIngredients: ["500 g gulrot", "2 fedd hvitløk"],
-    currentEquipment: ["kjele"],
-    currentSteps: ["Skrell gulrøttene.", "Kok møre."],
+    ingredients: ["500 g gulrot", "2 fedd hvitløk", "1 ss karri"],
+    equipment: ["kjele", "stavmikser"],
+    steps: ["Skrell gulrøttene.", "Kok møre.", "Kjør glatt."],
+    notes: ["«karri» er ny og finnes ikke i databasen ennå – hentes inn kildebelagt."],
   };
 
-  it("inneholder hele den gjeldende oppskriften + endringsseksjonen", () => {
-    const text = buildRecipeEditSubmissionText({
-      ...base,
-      edits: {
-        ...emptyEdits,
-        newIngredients: [{ name: "karri", displayQuantity: 1, displayUnit: "ss" }],
-        addedEquipment: ["stavmikser"],
-      },
-    });
+  it("inneholder hele den ønskede oppskriften + merknadene", () => {
+    const text = buildRecipeEditSubmissionText(base);
     expect(text).toContain("Gulrotsuppe");
     expect(text).toContain("recipe-gulrotsuppe");
     expect(text).toContain("Opprinnelig kilde: etiskmat.no");
     expect(text).toContain("- 500 g gulrot");
+    expect(text).toContain("- 1 ss karri"); // ny ingrediens er ANVENDT i lista, ikke bare beskrevet
+    expect(text).toContain("- stavmikser");
     expect(text).toContain("1. Skrell gulrøttene.");
-    expect(text).toContain("Legg til ny ingrediens (hentes inn kildebelagt): 1 ss karri.");
-    expect(text).toContain("Legg til utstyr: stavmikser.");
-  });
-
-  it("ny ingrediens uten mengde rendres kun med navn (+ evt. notat)", () => {
-    const text = buildRecipeEditSubmissionText({
-      ...base,
-      edits: { ...emptyEdits, newIngredients: [{ name: "salt", note: "etter smak" }] },
-    });
-    expect(text).toContain("Legg til ny ingrediens (hentes inn kildebelagt): salt (etter smak).");
-  });
-
-  it("omskrevne steg og fjernet steg-ingrediens kommer med", () => {
-    const text = buildRecipeEditSubmissionText({
-      ...base,
-      edits: {
-        ...emptyEdits,
-        rewrittenSteps: ["Skrell.", "Kok.", "Kjør glatt."],
-        removedStepIngredients: ["fløte"],
-      },
-    });
-    expect(text).toContain("Erstatt fremgangsmåten med:");
     expect(text).toContain("3. Kjør glatt.");
-    expect(text).toContain("Fjern ingrediensen «fløte» (brukt i et steg)");
+    expect(text).toContain("Merknader fra admin:");
+    expect(text).toContain("«karri» er ny");
   });
 
-  it("utelater tomme seksjoner (ingen endringer ⇒ ingen «endringer»-blokk)", () => {
-    const text = buildRecipeEditSubmissionText({ ...base, edits: emptyEdits });
-    expect(text).not.toContain("Endringer admin ber om");
+  it("utelater tomme seksjoner (ingen merknader ⇒ ingen «merknader»-blokk)", () => {
+    const text = buildRecipeEditSubmissionText({ ...base, notes: [] });
+    expect(text).not.toContain("Merknader fra admin");
   });
 });
