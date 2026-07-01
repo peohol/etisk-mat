@@ -245,7 +245,8 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         notat) kunne før publiseres MED manglene uten et eneste varsel. Nå lister UI-et de åpne blokkerne,
         bytter «Godkjenn» ut med en bekreftet «Overstyr og publiser likevel», og server-actionen re-sjekker
         + krever eksplisitt overstyring og fører antallet i beslutningsnotatet (audit, ADR 0122). Ren
-        `pendingBlockerIssues`-helper + test. **Gjenstår (kjent):** forhåndsvisning av effekt før lagring.
+        `openBlockerIssues`-helper (leser blokkere fra selve issue-artefaktet, ikke fra ikke-anvendte
+        Supabase-resolusjoner – Codex P1) + test. **Gjenstår (kjent):** forhåndsvisning av effekt før lagring.
 - [~] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → agent-innboks. Korpus-uavhengig visning + «fyll hull»-flyten er ferdig; gjenstår bevisst kun
       selve agent-KJØRINGEN som konsumerer hint-køen.

@@ -25,8 +25,15 @@ fritekstnote … → alle slike stoppes til review.» UI-et ga null signal om at
 Overstyringen gjøres **eksplisitt, synlig og bekreftet** – ikke fjernet (repo-eier skal kunne overstyre),
 men aldri ved et uhell:
 
-1. **Ren domenehelper** `pendingBlockerIssues(issues, resolutions)` = delmengden av `pendingReviewIssues`
-   med severity `blocker`. Gjenbrukes av både UI og server-action, så begge regner likt.
+1. **Ren domenehelper** `openBlockerIssues(issues)` = issues med severity `blocker` OG status `open` i
+   selve issue-artefaktet. Gjenbrukes av både UI og server-action, så begge regner likt.
+
+   **Viktig (Codex P1):** signalet leses fra artefaktets egen `status`, IKKE ved å trekke fra lagrede
+   Supabase-resolusjoner. En godkjenning publiserer oppskriftsfila som den er (`applyRecipeReviews`),
+   mens en lagret resolusjon (f.eks. `set_quantity`) først materialiseres i fila når `apply-review-issues`
+   kjører og review-steget re-detekterer. Trakk vi fra ikke-anvendte resolusjoner, kunne admin lagre en
+   løsning, se advarselen forsvinne, godkjenne og likevel publisere en ukorrigert oppskrift. Blokkeren
+   forblir derfor synlig til fiksen faktisk er tatt i bruk (issue-artefaktet re-genereres uten den).
 2. **UI (`/admin/pipeline/[candidateId]`):** når kandidaten har åpne blokkere, viser «Din vurdering» en
    advarsel som lister dem, anbefaler å løse dem og kjøre pipelinen på nytt, og bytter den grønne
    «Godkjenn for publisering» ut med en gul **«Overstyr og publiser likevel»** som krever en

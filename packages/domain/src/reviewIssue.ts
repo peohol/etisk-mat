@@ -450,17 +450,18 @@ export function pendingReviewIssues(
 }
 
 /**
- * Åpne BLOKKERE uten en beslutning ennå – delmengden av `pendingReviewIssues` med severity `blocker`.
+ * Åpne BLOKKERE i selve issue-artefaktet: severity `blocker` og status `open` – UAVHENGIG av om admin
+ * har lagret en resolusjon i Supabase.
  *
- * En blokker holder oppskriften tilbake fra publisering (udefinert mengde, mengde i note, valgfri
- * ingrediens m.m.). Admins godkjenning av en `needs_review`-kandidat OMGÅR publiseringsgaten
- * (applyRecipeReviews, ADR 0082), så godkjenner admin en kandidat med åpne blokkere, publiseres
- * oppskriften MED disse manglene. Denne helperen lar admin-flaten gjøre en slik overstyring eksplisitt
- * og bevisst (ADR 0148) i stedet for en skjult felle. Ren funksjon.
+ * Dette er signalet for overstyrings-gaten ved godkjenning (ADR 0148). En blokker holder oppskriften
+ * tilbake fra publisering (udefinert mengde, mengde i note, valgfri ingrediens m.m.), og admins
+ * godkjenning av en `needs_review`-kandidat OMGÅR publiseringsgaten: `applyRecipeReviews` (ADR 0082)
+ * publiserer oppskriftsFILA SOM DEN ER. En lagret resolusjon (f.eks. `set_quantity`) materialiseres
+ * derimot først i fila når `apply-review-issues` kjører og review-steget re-detekterer. En lagret, men
+ * IKKE anvendt resolusjon skal derfor IKKE skjule advarselen – ellers kunne admin godkjenne og publisere
+ * en fortsatt ukorrigert oppskrift (Codex P1). Signalet må derfor leses fra artefaktets egen status,
+ * ikke fra Supabase-resolusjonene. Ren funksjon.
  */
-export function pendingBlockerIssues(
-  issues: readonly ReviewIssue[],
-  resolutions: readonly ReviewResolution[],
-): ReviewIssue[] {
-  return pendingReviewIssues(issues, resolutions).filter((issue) => issue.severity === "blocker");
+export function openBlockerIssues(issues: readonly ReviewIssue[]): ReviewIssue[] {
+  return openReviewIssues(issues).filter((issue) => issue.severity === "blocker");
 }

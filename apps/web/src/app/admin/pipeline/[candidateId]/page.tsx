@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import {
-  pendingBlockerIssues,
+  openBlockerIssues,
   pendingReviewIssues,
   reviewIssueGateLabel,
   valueBasesForDimension,
@@ -540,10 +540,12 @@ export default async function AdminRecipeReviewPage({
   );
   const openIssues = pendingReviewIssues(issues, resolutions);
   const decidedIssues = issues.filter((issue) => resolutionByIssue.has(issue.id));
-  // Åpne blokkere (ADR 0148): godkjenning omgår publiseringsgaten (ADR 0082), så disse manglene ville
-  // fulgt med til den publiserte oppskriften. Gjør derfor en godkjenning med åpne blokkere til en
+  // Åpne blokkere (ADR 0148): godkjenning omgår publiseringsgaten (ADR 0082) og publiserer oppskriftsfila
+  // som den er, så disse manglene ville fulgt med. Signalet leses fra selve issue-artefaktet, ikke fra
+  // Supabase-resolusjonene: en lagret, men ikke-anvendt resolusjon endrer ikke fila før pipelinen kjører
+  // på nytt, og skal derfor ikke skjule advarselen (Codex P1). Gjør godkjenning med åpne blokkere til en
   // eksplisitt, bekreftet overstyring i stedet for en skjult felle.
-  const openBlockers = pendingBlockerIssues(issues, resolutions);
+  const openBlockers = openBlockerIssues(issues);
 
   // Beslutningshistorikk (ADR 0122): den append-only audit-loggen for kandidaten, nyeste først. Tom
   // uten Supabase. Etikett-kart issueId → gate-label gir kontekst per rad.
@@ -769,9 +771,11 @@ export default async function AdminRecipeReviewPage({
                   ))}
                 </ul>
                 <p className="mt-2">
-                  Anbefalt: løs blokkerne over og velg «Kjør gjennom pipelinen på nytt», så publiseres
-                  oppskriften uten mangler. Publiserer du nå, overstyrer du kontrollen og oppskriften
-                  publiseres <span className="font-medium">med</span> disse manglene.
+                  Anbefalt: løs blokkerne over og kjør oppskriften gjennom pipelinen på nytt, så
+                  publiseres den uten mangler. Merk: en løsning du lagrer her tas først i bruk i selve
+                  oppskriften ved neste pipeline-kjøring – helt til da står blokkeren igjen. Publiserer
+                  du nå, overstyrer du kontrollen og oppskriften publiseres{" "}
+                  <span className="font-medium">med</span> disse manglene.
                 </p>
               </div>
             ) : null}

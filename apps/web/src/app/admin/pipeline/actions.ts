@@ -9,7 +9,7 @@ import {
   RecipeReviewDecisionType,
   ReviewResolutionAction,
   allowedBasesForValueUnit,
-  pendingBlockerIssues,
+  openBlockerIssues,
   type ReviewResolution,
   type ReviewResolutionSnapshot,
 } from "@etisk-mat/domain";
@@ -19,7 +19,6 @@ import {
   loadReviewIssuesForCandidate,
   reviewResolutionSnapshot,
 } from "@/data/review-issue";
-import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
@@ -58,14 +57,14 @@ export async function decideRecipe(formData: FormData): Promise<void> {
   if (!isCandidateAwaitingReview(candidateId)) finish(candidateId, "stale");
 
   // Blokker-bevisst overstyring (ADR 0148): en godkjenning omgår publiseringsgaten (applyRecipeReviews,
-  // ADR 0082) og publiserer oppskriften MED eventuelle uløste blokkere (udefinert mengde m.m.). Re-utled
-  // åpne blokkere server-side og krev at admin eksplisitt overstyrer – ellers avvises godkjenningen (også
+  // ADR 0082) og publiserer oppskriftsFILA SOM DEN ER – MED eventuelle uløste blokkere (udefinert mengde
+  // m.m.). Les åpne blokkere fra selve issue-artefaktet (ikke fra Supabase-resolusjonene): en lagret, men
+  // ikke-anvendt resolusjon endrer ikke fila før `apply-review-issues` kjører, så den skal ikke skjule
+  // blokkeren (Codex P1). Krev at admin eksplisitt overstyrer – ellers avvises godkjenningen (også
   // defensivt mot stale/manipulerte skjemaer). Antall overstyrte blokkere føres i beslutningens notat.
   let overriddenBlockerCount = 0;
   if (decision.data === "approved") {
-    const issues = loadReviewIssuesForCandidate(candidateId);
-    const resolutions = await loadReviewResolutions();
-    const openBlockers = pendingBlockerIssues(issues, resolutions);
+    const openBlockers = openBlockerIssues(loadReviewIssuesForCandidate(candidateId));
     if (openBlockers.length > 0 && !overrideBlockers) finish(candidateId, "blockers_open");
     overriddenBlockerCount = openBlockers.length;
   }
