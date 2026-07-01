@@ -203,8 +203,8 @@ export default async function AdminLandingPage() {
           />
           <ToolLink
             href="/admin/gap-fill"
-            title="Fyll hull – agent-forslag"
-            description="Agentenes forslag til å fylle manglende data (næring/miljø/pris). Se oppslaget + den deterministiske kandidaten, og kjør kommandoen for å materialisere og lukke hullet."
+            title="Forslag til manglende data"
+            description="Ingredienser som mangler pris eller klima- og miljøtall. Systemet foreslår en verdi fra en godkjent kilde – godkjenn med ett klikk, så legges den inn."
           />
           <ToolLink
             href="/admin/data-borrow"

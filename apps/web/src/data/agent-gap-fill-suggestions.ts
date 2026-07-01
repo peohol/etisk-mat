@@ -1,27 +1,21 @@
 import generated from "./agent-gap-fill-suggestions.generated.json";
 
 /**
- * Leser de innebakte agent-«fyll hull»-forslagene (ADR 0147).
+ * Leser de innebakte «fyll hull»-forslagene (ADR 0147) og gjør dem om til en ENKEL, dagligdags
+ * visningsmodell for admin-flaten (CLAUDE.md: ikke-teknisk admin, ingen sjargong). Ingen interne
+ * begreper lekker ut i UI-et – kun «pris», «klima- og miljøtall», ingrediensnavn og en tydelig verdi.
  *
- * Agent-håndtrykket (`pnpm agent gap-fill start/submit`) skriver et validert forslag – modellens
- * OPPSLAGSNØKKEL (ren tekst-tolkning) + den DETERMINISTISKE kandidaten (kilde-match/tall fra kode mot en
- * godkjent kilde, aldri modell-produsert, prinsipp 9) – til `data/pipeline/agent/gap-fill/<key>/`, og
- * `sync:gap-fill-suggestions` baker dem inn her. Dette modulen leser bundlet slik at admin-review-UI-et
- * kan VISE forslagene (hvilken ingrediens/dimensjon, admins hint, agentens oppslag, kandidaten). Selve
- * godkjenningen/materialiseringen kjøres deterministisk i worker-steget (`pnpm agent gap-fill approve`,
- * slice 4a) – web skriver aldri kildebelagte fixtures.
+ * Selve tallet i et forslag er alltid deterministisk hentet av kode mot en godkjent kilde (prinsipp 9);
+ * admin gjør bare selve godkjenningen (som materialiserer verdien live, se `admin/gap-fill/actions.ts`).
  */
 
-/** Den deterministiske kandidaten submit hentet (kilde-match/tall). Formen varierer per dimensjon. */
+/** Den deterministiske kandidaten et forslag hentet (formen varierer per dimensjon). */
 export interface GapFillAcquisitionView {
   dimension: string;
-  source?: string;
   status?: string;
   nokPerKg?: number;
+  productName?: string;
   product?: string;
-  match?: { ingredientId?: string; foodId?: string; foodName?: string; category?: string };
-  deferredTo?: string;
-  message?: string;
 }
 
 /** Ett bundlet gap-fill-forslag, slik det ble bakt inn fra agent-kjøringen. */
@@ -41,69 +35,72 @@ export interface AgentGapFillEntry {
   adminSourceApproved?: boolean;
 }
 
-/** Et forslag beriket for visning: menneskelesbar dimensjon + kandidat-oppsummering + approve-kommando. */
-export interface ResolvedGapFillSuggestion extends AgentGapFillEntry {
-  dimensionLabel: string;
-  candidateSummary: string;
-  approveCommand: string;
+/** Én rad admin ser: hvilken ingrediens/hva som mangler, i klartekst, med den foreslåtte verdien. */
+export interface GapFillReviewItem {
+  ingredientId: string;
+  ingredientName: string;
+  /** Kun dimensjoner admin faktisk kan godkjenne herfra (pris/miljø). */
+  dimension: "price" | "environment";
+  /** «Pris» / «Klima- og miljøtall» – dagligdags etikett. */
+  what: string;
+  /** «‹Ingefær› mangler pris.» */
+  problem: string;
+  /** Klartekst-beskrivelse av den foreslåtte verdien. */
+  found: string;
+  /** Admins egen notat, om noe (vises som «Din merknad»). */
+  adminNote?: string;
 }
 
-const DIMENSION_LABELS: Record<string, string> = {
-  nutrition: "Næring",
-  environment: "Miljø",
-  welfare: "Dyrevelferd",
-  price: "Pris",
-};
-
-/** Returnerer de rå, innebakte gap-fill-forslagene. */
+/** Returnerer de rå, innebakte forslagene. */
 export function loadAgentGapFillEntries(): AgentGapFillEntry[] {
   const source = generated as { entries?: AgentGapFillEntry[] };
   return Array.isArray(source.entries) ? source.entries : [];
 }
 
-/**
- * Ren, menneskelesbar oppsummering av den deterministiske kandidaten (ærlig per dimensjon): pris gir et
- * kr/kg-TALL, næring/miljø et kilde-MATCH/mapping (tallet materialiseres ved godkjenning), velferd peker
- * til kildedyr-sporet. Ingen I/O – testbar.
- */
-export function summarizeAcquisition(acquisition: GapFillAcquisitionView | undefined): string {
-  if (!acquisition) return "Ingen deterministisk kandidat lagret.";
-  switch (acquisition.dimension) {
-    case "nutrition":
-      return acquisition.match
-        ? `Matvaretabellen-treff: ${
-            acquisition.match.foodName ?? acquisition.match.foodId ?? "?"
-          } → ${acquisition.match.ingredientId ?? "?"} (næringstallene materialiseres ved godkjenning)`
-        : `Ingen entydig Matvaretabellen-treff (${acquisition.status ?? "?"})`;
-    case "environment":
-      return acquisition.product
-        ? `P&N-produkt: «${acquisition.product}» (kg CO₂e materialiseres ved godkjenning)`
-        : `Ingen trygg P&N-mapping (${acquisition.status ?? "?"})`;
-    case "price":
-      return acquisition.nokPerKg !== undefined
-        ? `Kandidatpris: ${acquisition.nokPerKg} kr/kg (Kassalapp, best-effort)`
-        : `Ingen kandidatpris (${acquisition.status ?? "?"})`;
-    case "welfare":
-      return "Velferd innhentes via kildedyr-sporet (agent welfare-source, ADR 0138)";
-    default:
-      return acquisition.message ?? "Kandidat lagret.";
-  }
+/** Stabil nøkkel for et hull (ingrediens + dimensjon). */
+export function gapKey(ingredientId: string, dimension: string): string {
+  return `${ingredientId}::${dimension}`;
 }
 
-/** Beriker de rå forslagene for visning (dimensjons-etikett, kandidat-oppsummering, approve-kommando). */
-export function resolveGapFillSuggestions(
-  entries: AgentGapFillEntry[],
-): ResolvedGapFillSuggestion[] {
-  return entries
-    .map((entry) => ({
-      ...entry,
-      dimensionLabel: DIMENSION_LABELS[entry.dimension] ?? entry.dimension,
-      candidateSummary: summarizeAcquisition(entry.acquisition),
-      approveCommand: `pnpm agent gap-fill approve --ingredient ${entry.ingredientId} --dimension ${entry.dimension}`,
-    }))
-    .sort((a, b) =>
-      a.ingredientId === b.ingredientId
-        ? a.dimension.localeCompare(b.dimension)
-        : a.ingredientId.localeCompare(b.ingredientId),
-    );
+/**
+ * Bygger den ENKLE review-lista: kun forslag admin kan godkjenne herfra (pris/miljø), som ikke allerede
+ * er lagt inn (`approvedKeys`) eller skjult (`dismissedKeys`). Ren funksjon – testbar uten I/O.
+ */
+export function buildGapFillReviewItems(
+  entries: readonly AgentGapFillEntry[],
+  approvedKeys: ReadonlySet<string> = new Set(),
+  dismissedKeys: ReadonlySet<string> = new Set(),
+): GapFillReviewItem[] {
+  const items: GapFillReviewItem[] = [];
+  for (const entry of entries) {
+    const key = gapKey(entry.ingredientId, entry.dimension);
+    if (approvedKeys.has(key) || dismissedKeys.has(key)) continue;
+
+    if (entry.dimension === "price") {
+      const nokPerKg = entry.acquisition?.nokPerKg;
+      if (nokPerKg === undefined) continue;
+      items.push({
+        ingredientId: entry.ingredientId,
+        ingredientName: entry.ingredientName,
+        dimension: "price",
+        what: "Pris",
+        problem: `«${entry.ingredientName}» mangler pris.`,
+        found: `Foreslått pris fra butikkdata: ${nokPerKg} kr/kg.`,
+        ...(entry.adminComment ? { adminNote: entry.adminComment } : {}),
+      });
+    } else if (entry.dimension === "environment") {
+      if (!entry.acquisition?.product) continue;
+      items.push({
+        ingredientId: entry.ingredientId,
+        ingredientName: entry.ingredientName,
+        dimension: "environment",
+        what: "Klima- og miljøtall",
+        problem: `«${entry.ingredientName}» mangler klima- og miljøtall.`,
+        found: "Foreslåtte klima- og miljøtall for denne råvaren (utslipp, arealbruk og vannbruk).",
+        ...(entry.adminComment ? { adminNote: entry.adminComment } : {}),
+      });
+    }
+    // Andre dimensjoner (næring/dyrevelferd) håndteres i egne flater – ikke vist her.
+  }
+  return items.sort((a, b) => a.ingredientName.localeCompare(b.ingredientName, "nb"));
 }

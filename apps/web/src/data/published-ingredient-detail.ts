@@ -49,6 +49,9 @@ const adminHealthEvidenceByIngredientId = (() => {
   return map;
 })();
 
+/** Delt tomt kart for live admin-bevis-default (unngår nytt objekt per kall). */
+const EMPTY_ADMIN_EVIDENCE_MAP: ReadonlyMap<string, EvidenceItem[]> = new Map();
+
 /** Matvaretabellen-kildemerket (standardkilden for næringstall). */
 const MATVARETABELLEN_TAG: SourceLike = {
   id: MATVARETABELLEN_SOURCE_RECORD_ID,
@@ -206,6 +209,9 @@ export function publishedIngredientNutrition(
     string,
     EvidenceItem[]
   > = SEED_WELFARE_EXPANSION.welfareEvidenceByIngredientId,
+  // LIVE admin-godkjente bevis (ADR 0113/0147), lest per forespørsel. Union-es inn i miljø-/velferds-
+  // beregningen så en godkjenning slår ut umiddelbart. Default tomt kart – statiske stier upåvirket.
+  liveAdminEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = EMPTY_ADMIN_EVIDENCE_MAP,
 ): PublishedIngredientNutrition {
   // Union korpus-bevis med admin-innlagte næringsbevis (enter_data), så et manuelt fylt hull teller
   // i BÅDE næringstabellen og helseskåren – konsistent med oppskriftsskåringen. Korpus FØRST, så
@@ -248,7 +254,11 @@ export function publishedIngredientNutrition(
 
   // Miljø/velferd: delt, korpus-uavhengig beregning fra `@etisk-mat/impact` (Fase 5). Velferd følger
   // det per-forespørsel-DB∪seed-kildedyret (ADR 0131-speil) når ingredienssiden sender det inn.
-  const impact = ingredientImpactScores(ingredient, welfareEvidenceByIngredientId);
+  const impact = ingredientImpactScores(
+    ingredient,
+    welfareEvidenceByIngredientId,
+    liveAdminEvidenceByIngredientId,
+  );
 
   // Datalån (ADR 0130): «lånt fra X»-info når næring og/eller tetthet faktisk ble lånt for ingrediensen.
   const borrow: IngredientDataBorrowInfo | null = borrowExpansion.borrowInfoFor(ingredient.id);

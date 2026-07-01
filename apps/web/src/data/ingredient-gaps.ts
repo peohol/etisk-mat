@@ -2,6 +2,7 @@ import "server-only";
 import type { IngredientCategory, IngredientGapDimension } from "@etisk-mat/domain";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
+import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
@@ -35,9 +36,10 @@ export interface IngredientGap {
  * sortert på navn.
  */
 export async function computeIngredientGaps(): Promise<IngredientGap[]> {
-  const [borrowExpansion, welfareExpansion, ingredients] = await Promise.all([
+  const [borrowExpansion, welfareExpansion, adminEvidence, ingredients] = await Promise.all([
     loadActiveBorrowExpansion(),
     loadActiveWelfareExpansion(),
+    loadActiveAdminEvidenceByIngredientId(),
     loadPublishedIngredients(),
   ]);
   const welfareEvidence = welfareExpansion.welfareEvidenceByIngredientId;
@@ -45,8 +47,8 @@ export async function computeIngredientGaps(): Promise<IngredientGap[]> {
   const gaps: IngredientGap[] = [];
   for (const ingredient of ingredients) {
     const nutrition = publishedIngredientNutrition(ingredient, borrowExpansion, welfareEvidence);
-    const impact = ingredientImpactScores(ingredient, welfareEvidence);
-    const price = ingredientPriceView(ingredient.id);
+    const impact = ingredientImpactScores(ingredient, welfareEvidence, adminEvidence);
+    const price = ingredientPriceView(ingredient.id, adminEvidence.get(ingredient.id) ?? []);
     const missing = missingGapDimensions({
       hasNutrition: nutrition.evidence.length > 0,
       hasEnvironment: impact.environmentScore !== null,

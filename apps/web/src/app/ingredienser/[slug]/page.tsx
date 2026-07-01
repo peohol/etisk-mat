@@ -27,6 +27,7 @@ import { loadPublishedIngredientBySlug } from "@/data/published-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
+import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { massFactProvenanceFor } from "@/data/ingredient-mass-provenance";
 import { getLiveIngredientDetail } from "@/data/live-ingredients";
@@ -318,9 +319,10 @@ export default async function IngredientDetailPage({
   // Aktive datalån (DB∪seed, ADR 0131): brukes både til lånt næring/«lånt fra X»-banner og til å sette
   // lånt tetthet på katalog-ingrediensen, så admin-innlagte lån slår ut her uten ny deploy.
   // Katalog-ingrediensen (DB∪seed: lånt tetthet satt + DB-utlånere har en side), ellers en live-rad.
-  const [borrowExpansion, welfareExpansion, published, live] = await Promise.all([
+  const [borrowExpansion, welfareExpansion, adminEvidence, published, live] = await Promise.all([
     loadActiveBorrowExpansion(),
     loadActiveWelfareExpansion(),
+    loadActiveAdminEvidenceByIngredientId(),
     loadPublishedIngredientBySlug(slug),
     getLiveIngredientDetail(slug),
   ]);
@@ -349,6 +351,7 @@ export default async function IngredientDetailPage({
         published,
         borrowExpansion,
         welfareExpansion.welfareEvidenceByIngredientId,
+        adminEvidence,
       )
     : null;
   const evidence = corpus ? corpus.evidence : live.status === "ok" ? live.detail.evidence : [];
@@ -422,7 +425,9 @@ export default async function IngredientDetailPage({
   // Pris: katalog-ingrediens fra Kassalapp-snapshot/admin-bundle (korpus-nøklet); live-ingrediens fra
   // sine `price`-bevis i Supabase (samme korpus-uavhengige mønster som miljø/velferd over, Fase 5).
   const price =
-    !published && liveDetail ? liveDetail.priceView : ingredientPriceView(ingredient.id);
+    !published && liveDetail
+      ? liveDetail.priceView
+      : ingredientPriceView(ingredient.id, adminEvidence.get(ingredient.id) ?? []);
   // Pris vises som spenn (kr/kg) som standard, med «Typisk»-hovedtallet under – samme mønster som
   // oppskriftene (lang tankestrek, avrunding, «per», ingen konkrete varenavn).
   const priceKgLabel = price

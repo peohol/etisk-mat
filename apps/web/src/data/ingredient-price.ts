@@ -95,8 +95,17 @@ const adminPriceEvidenceByIngredientId = (() => {
  * butikk); faller tilbake til admin-innlagt pris (enter_data) for ingredienser Kassalapp ikke dekker.
  * Returnerer `null` når vi verken har Kassalapp- eller admin-pris for ingrediensen.
  */
-export function ingredientPriceView(ingredientId: string): IngredientPriceView | null {
+export function ingredientPriceView(
+  ingredientId: string,
+  // LIVE admin-godkjente prisbevis (ADR 0113/0147), lest fra Supabase per forespørsel. Union-es inn
+  // etter det committede bundlet, så en godkjent pris i admin-flaten vises UMIDDELBART (uten deploy).
+  // Default tom liste – statiske stier/tester upåvirket.
+  liveAdminEvidence: readonly EvidenceItem[] = [],
+): IngredientPriceView | null {
   const snapshot = priceByIngredientId.get(ingredientId);
   if (snapshot) return snapshot;
-  return priceViewFromEvidence(adminPriceEvidenceByIngredientId.get(ingredientId) ?? []);
+  return priceViewFromEvidence([
+    ...(adminPriceEvidenceByIngredientId.get(ingredientId) ?? []),
+    ...liveAdminEvidence.filter((ev) => ev.dimension === "price" && ev.subjectId === ingredientId),
+  ]);
 }
