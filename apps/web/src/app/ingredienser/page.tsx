@@ -4,6 +4,7 @@ import type { Ingredient, IngredientCategory } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
 import { INGREDIENT_CATEGORY_ORDER, loadPublishedIngredients } from "@/data/published-ingredients";
+import { getLiveIngredients } from "@/data/live-ingredients";
 import { IngredientsBrowser } from "@/components/IngredientsBrowser";
 import type { BrowsableIngredient, IngredientGroup } from "@/components/IngredientsBrowser";
 
@@ -45,11 +46,12 @@ function groupByCategory(list: Ingredient[]): IngredientGroup[] {
     items.push(toBrowsable(ingredient));
     byCategory.set(ingredient.category, items);
   }
-  // Fast kategorirekkefølge (domene-rekkefølge), ikke tilfeldig innsettingsrekkefølge.
+  // Fast kategorirekkefølge (domene-rekkefølge), ikke tilfeldig innsettingsrekkefølge. Navn-sortert
+  // innad i hver kategori, så sammenslåtte katalog- og DB-ingredienser står i samsvarende rekkefølge.
   return INGREDIENT_CATEGORY_ORDER.filter((category) => byCategory.has(category)).map(
     (category) => ({
       label: INGREDIENT_CATEGORY_LABELS_NB[category],
-      items: byCategory.get(category) ?? [],
+      items: (byCategory.get(category) ?? []).sort((a, b) => a.name.localeCompare(b.name, "nb")),
     }),
   );
 }
@@ -57,9 +59,23 @@ function groupByCategory(list: Ingredient[]): IngredientGroup[] {
 export default async function IngredientsPage() {
   // DB∪seed-katalog per forespørsel (ADR 0131): datalån-utlånere får alltid en oppføring/side, og
   // lånt tetthet er satt. Rask sti til den statiske seed-katalogen når ingen DB-lån finnes.
-  // Katalogen inkluderer allerede databasens ingredienser (under sine egne kategorier), så vi
-  // trenger ikke lenger en egen «Fra databasen»-seksjon – den ville bare duplisere oppføringene.
-  const groups = groupByCategory(await loadPublishedIngredients());
+  const published = await loadPublishedIngredients();
+
+  // Kildebelagte ingredienser fra databasen tas med i SAMME kategori-visning (ikke en egen
+  // «Fra databasen»-seksjon, som bare duplikerte oppføringene). Katalog-ingrediensene vinner ved
+  // slug-kollisjon (samme regel som `/sok` og detaljsiden), så en DB-ingrediens som IKKE er i det
+  // publiserte korpuset (verken oppskriftsbrukt eller datalån-utlåner) fortsatt vises – under sin
+  // egen kategori – i stedet for å forsvinne fra ingredienssiden.
+  const live = await getLiveIngredients();
+  const publishedSlugs = new Set(published.map((ingredient) => ingredient.slug));
+  const liveOnly =
+    live.status === "ok"
+      ? live.items
+          .map(({ ingredient }) => ingredient)
+          .filter((ingredient) => !publishedSlugs.has(ingredient.slug))
+      : [];
+
+  const groups = groupByCategory([...published, ...liveOnly]);
 
   return (
     <div className="emd-page">
