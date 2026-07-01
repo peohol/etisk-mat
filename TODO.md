@@ -523,8 +523,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           gang der beholderen innføres; senere steg refererer via id). Ren `checkStepContainerConsistency`
           flagger ukjent/for-tidlig-brukt/dobbelt-innført/ubrukt beholder. Additivt/bakoverkompatibelt
           (tomme felter ⇒ ingen funn). ADR 0145 + Vitest. Ingen DB/UI/agent ennå.
-    - [ ] **Slice 2 – pipeline-deteksjon:** løft funnene til en `container_inconsistency`-review-issue
-          (søster til `unused_equipment`/`prep_cook_inconsistency`).
+    - [x] **Slice 2 – pipeline-deteksjon:** `detectContainerInconsistencyReviewIssues` løfter funnene fra
+          `checkStepContainerConsistency` til `container_inconsistency`-review-issues (søster til
+          `unused_equipment`/`prep_cook_inconsistency`): `recipe_step`-warning m/stegtekst og
+          `problemKind`-kontekst, distinkt id per beholder (id-broen utvidet med `containerId`), rettes via
+          `edit_steps`. Wiret inn i pipeline-review-steget (`apps/worker`). Tester.
     - [ ] **Slice 3 – agent-prompt:** bump `guided-step-generation` så agenten emitterer
           `introducesContainers`/`usesContainerIds` (ikke bare fri tekst).
     - [ ] **Slice 4 – utstyr/cook-visning:** ta beholderne inn i `gather_equipment`-steget og vis dem i

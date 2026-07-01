@@ -36,6 +36,7 @@ export const ReviewIssueKind = z.enum([
   "unused_equipment", // utstyr/beholder i utstyrslista brukes ikke i stegene
   "unused_ingredient", // ingrediens er oppført, men brukes ikke i noe tilberedningssteg
   "prep_cook_inconsistency", // steg er feilplassert mellom Forberedelser og Tilbereding
+  "container_inconsistency", // navngitt mellomlagringsbeholder henger ikke sammen på tvers av stegene
   "missing_kcal_scaling", // energidata finnes, men kcal-skalering er utilgjengelig
 ]);
 export type ReviewIssueKind = z.infer<typeof ReviewIssueKind>;
@@ -176,7 +177,15 @@ export function deriveReviewIssueId(parts: {
   linePosition?: number;
   stepOrder?: number;
   equipmentName?: string;
+  /** Beholder-id (for `container_inconsistency`): flere beholdere kan feile på samme steg. */
+  containerId?: string;
   evidenceId?: string;
+  /**
+   * Ekstra diskriminant når (kind, mål) ikke er unikt alene – f.eks. `container_inconsistency` der
+   * SAMME beholder på SAMME steg kan gi to ulike delfeil (`duplicate_introduction` + `unused_container`).
+   * Uten den ville de to fått samme id, og én resolusjon ville skjult begge.
+   */
+  discriminator?: string;
 }): string {
   const segments = [
     parts.candidateId,
@@ -185,7 +194,9 @@ export function deriveReviewIssueId(parts: {
     parts.linePosition !== undefined ? `line${parts.linePosition}` : undefined,
     parts.stepOrder !== undefined ? `step${parts.stepOrder}` : undefined,
     parts.equipmentName ? equipmentKey(parts.equipmentName) : undefined,
+    parts.containerId ? equipmentKey(parts.containerId) : undefined,
     parts.evidenceId,
+    parts.discriminator ? equipmentKey(parts.discriminator) : undefined,
   ].filter((segment): segment is string => segment !== undefined && segment.length > 0);
   return `issue-${segments.join("-")}`;
 }
@@ -303,6 +314,8 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
     case "quantity_in_note":
       return ["set_quantity", "remove", "dismiss", "requeue"];
     case "prep_cook_inconsistency":
+    case "container_inconsistency":
+      // Beholder-koblingen rettes ved å redigere stegteksten (navngi/fylle beholderen konsistent).
       return ["edit_steps", "dismiss", "requeue"];
     case "unused_equipment":
       return ["edit_steps", "remove", "dismiss", "requeue"];

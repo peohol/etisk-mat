@@ -52,7 +52,8 @@ kjerne + test, ingen DB/UI/agent ennå).
   deterministisk – uten KI eller nettverk. Ren og testet.
 - Additivt: eldre oppskrifter (uten beholder-felter) og den deterministiske `buildGuidedSteps`
   (som ikke kan gjette beholder-tilhørighet) er upåvirket – ingen funn når feltene er tomme.
-- Bevisst UTENFOR denne slice-en (egne oppfølginger, notert i `TODO.md`): (a) løfte funnene til en
-  `container_inconsistency`-review-issue i pipeline-deteksjonen; (b) la agent-prompten emittere
+- Oppfølging (egne slices, notert i `TODO.md`): (a) **gjort i Slice 2** – funnene løftes til en
+  `container_inconsistency`-review-issue (`detectContainerInconsistencyReviewIssues`, `recipe_step`-warning,
+  rettes via `edit_steps`), wiret inn i pipeline-review-steget; (b) la agent-prompten emittere
   `introducesContainers`/`usesContainerIds` (bump av `guided-step-generation`); (c) ta beholderne inn i
   `gather_equipment`-steget og vise dem i cook-UI-et; (d) DB-persistens av feltene.

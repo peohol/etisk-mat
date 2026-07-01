@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { RecipeIngredient } from "./recipe";
-import type { RecipeStep } from "./recipeStep";
+import { RecipeStep } from "./recipeStep";
 import { ReviewIssue } from "./reviewIssue";
 import type { StepKind } from "./recipeStep";
 import {
   detectCompositeIngredientReviewIssues,
+  detectContainerInconsistencyReviewIssues,
   detectEquipmentReviewIssues,
   detectMissingEnvironmentReviewIssues,
   detectMissingKcalScalingReviewIssues,
@@ -311,6 +312,108 @@ describe("detectPrepCookInconsistencyReviewIssues", () => {
     const steps = [step(0, "cook"), step(1, "prep")];
     const a = detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS);
     const b = detectPrepCookInconsistencyReviewIssues("cand-1", steps, "2026-07-01T00:00:00.000Z");
+    expect(a[0]?.id).toBe(b[0]?.id);
+  });
+});
+
+describe("detectContainerInconsistencyReviewIssues", () => {
+  /** Et steg med valgfrie beholder-felter. */
+  function step(partial: {
+    order: number;
+    kind?: StepKind;
+    text?: string;
+    introducesContainers?: { id: string; label: string }[];
+    usesContainerIds?: string[];
+  }): RecipeStep {
+    return RecipeStep.parse({
+      id: `s-${partial.order}`,
+      order: partial.order,
+      kind: partial.kind ?? "prep",
+      text: partial.text ?? `Steg ${partial.order}`,
+      introducesContainers: partial.introducesContainers ?? [],
+      usesContainerIds: partial.usesContainerIds ?? [],
+    });
+  }
+
+  it("gir ingen issues for en konsistent kobling", () => {
+    const steps = [
+      step({ order: 0, kind: "prep", introducesContainers: [{ id: "lokbolle", label: "løkbolle" }] }),
+      step({ order: 1, kind: "cook", usesContainerIds: ["lokbolle"] }),
+    ];
+    expect(detectContainerInconsistencyReviewIssues("cand-1", steps, TS)).toEqual([]);
+  });
+
+  it("flagger en ukjent beholder som recipe_step-warning med stegtekst", () => {
+    const steps = [
+      step({ order: 0, kind: "cook", text: "Ha innholdet i sausskålen i gryta.", usesContainerIds: ["saus"] }),
+    ];
+    const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.kind).toBe("container_inconsistency");
+    expect(issues[0]?.severity).toBe("warning");
+    expect(issues[0]?.subjectType).toBe("recipe_step");
+    expect(issues[0]?.stepOrder).toBe(0);
+    expect(issues[0]?.explanation).toContain("Ha innholdet i sausskålen i gryta.");
+    expect(issues[0]?.context).toMatchObject({ problemKind: "unknown_container", containerId: "saus" });
+  });
+
+  it("gir distinkte id-er for to feilende beholdere på samme steg", () => {
+    const steps = [step({ order: 0, kind: "cook", usesContainerIds: ["a", "b"] })];
+    const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
+    expect(issues).toHaveLength(2);
+    expect(new Set(issues.map((i) => i.id)).size).toBe(2);
+  });
+
+  it("gir distinkte id-er når samme beholder/steg gir to ULIKE delfeil", () => {
+    // Ett steg innfører «bolle» to ganger og beholderen brukes aldri → duplicate_introduction OG
+    // unused_container på samme (steg, beholder). Uten delfeil-diskriminant ville de kollidert.
+    const steps = [
+      step({
+        order: 0,
+        kind: "prep",
+        introducesContainers: [
+          { id: "bolle", label: "bolle A" },
+          { id: "bolle", label: "bolle B" },
+        ],
+      }),
+    ];
+    const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
+    const kinds = issues.map((i) => (i.context as { problemKind: string }).problemKind).sort();
+    expect(kinds).toEqual(["duplicate_introduction", "unused_container"]);
+    expect(new Set(issues.map((i) => i.id)).size).toBe(2);
+  });
+
+  it("deduplikerer identiske delfeil (samme beholder listet flere ganger på ett steg)", () => {
+    const steps = [step({ order: 0, kind: "cook", usesContainerIds: ["saus", "saus"] })];
+    const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.context).toMatchObject({ problemKind: "unknown_container", containerId: "saus" });
+  });
+
+  it("flagger en ubrukt beholder", () => {
+    const steps = [
+      step({
+        order: 0,
+        kind: "prep",
+        introducesContainers: [{ id: "krydderskal", label: "krydderskål" }],
+      }),
+      step({ order: 1, kind: "cook", text: "Stek." }),
+    ];
+    const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.context).toMatchObject({ problemKind: "unused_container" });
+    expect(issues[0]?.explanation).toContain("krydderskål");
+  });
+
+  it("gir ingen issues uten strukturerte steg", () => {
+    expect(detectContainerInconsistencyReviewIssues("cand-1", undefined, TS)).toEqual([]);
+    expect(detectContainerInconsistencyReviewIssues("cand-1", [], TS)).toEqual([]);
+  });
+
+  it("er deterministisk (id uavhengig av detectedAt)", () => {
+    const steps = [step({ order: 0, kind: "cook", usesContainerIds: ["saus"] })];
+    const a = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
+    const b = detectContainerInconsistencyReviewIssues("cand-1", steps, "2026-07-01T00:00:00.000Z");
     expect(a[0]?.id).toBe(b[0]?.id);
   });
 });
