@@ -1,16 +1,21 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import {
+  buildRecipeSubmission,
   classifyRecipeEdit,
   type DisplayUnit,
+  type Recipe,
   type RecipeEditChange,
   type RecipeEditContext,
   type RecipeIngredient,
 } from "@etisk-mat/domain";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { getRecipeOverrideRepository } from "@/lib/supabase/recipe-override";
+import { getRecipeSubmissionRepository } from "@/lib/supabase/recipe-submission";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { applyRecipeOverride } from "@/data/recipe-override";
 import {
@@ -20,7 +25,14 @@ import {
   type AddedIngredientLine,
   type LineEditState,
 } from "@/data/recipe-edit-apply";
-import { editFactsByIngredientId } from "@/data/recipe-edit-facts";
+import { editFactsByIngredientId, nameByIngredientId } from "@/data/recipe-edit-facts";
+import {
+  buildRecipeEditSubmissionText,
+  hasAgentTrackEdits,
+  renderNewIngredientLine,
+  type AgentTrackEdits,
+  type NewIngredientRequest,
+} from "@/data/recipe-edit-submission";
 
 const DISPLAY_UNITS = new Set<DisplayUnit>(["g", "ml", "ts", "ss", "stk"]);
 
@@ -35,7 +47,7 @@ function parseJsonArray(raw: FormDataEntryValue | null): unknown[] {
   }
 }
 
-/** Leser admins tillegg av kjente ingredienser (slice 4b) fra det serialiserte skjemafeltet. */
+/** Leser admins tillegg av KJENTE ingredienser (slice 4b) fra det serialiserte skjemafeltet. */
 function readAdditions(formData: FormData): AddedIngredientLine[] {
   const additions: AddedIngredientLine[] = [];
   for (const entry of parseJsonArray(formData.get("additions"))) {
@@ -66,6 +78,28 @@ function readAdditions(formData: FormData): AddedIngredientLine[] {
   return additions;
 }
 
+/** Leser admins fritekst-tillegg av NYE (ikke-korpus) ingredienser (slice 5) – alltid agent-sporet. */
+function readNewIngredients(formData: FormData): NewIngredientRequest[] {
+  const requests: NewIngredientRequest[] = [];
+  for (const entry of parseJsonArray(formData.get("newIngredients"))) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const record = entry as Record<string, unknown>;
+    const name = typeof record.name === "string" ? record.name.trim() : "";
+    if (name.length === 0) continue;
+    const displayQuantity = Number(record.displayQuantity);
+    const displayUnit = String(record.displayUnit) as DisplayUnit;
+    requests.push({
+      name,
+      ...(Number.isFinite(displayQuantity) && displayQuantity > 0 ? { displayQuantity } : {}),
+      ...(DISPLAY_UNITS.has(displayUnit) ? { displayUnit } : {}),
+      ...(typeof record.note === "string" && record.note.trim().length > 0
+        ? { note: record.note.trim() }
+        : {}),
+    });
+  }
+  return requests;
+}
+
 /** Leser en serialisert liste med tekster (utstyr/steg), trimmet og uten tomme elementer. */
 function readStrings(raw: FormDataEntryValue | null): string[] {
   return parseJsonArray(raw)
@@ -73,13 +107,73 @@ function readStrings(raw: FormDataEntryValue | null): string[] {
     .filter((value) => value.length > 0);
 }
 
+/** Gjengir en ingredienslinje som en menneskelesbar tekstlinje (for agent-innsendingen). */
+function renderIngredientLine(line: RecipeIngredient): string {
+  const name = nameByIngredientId.get(line.ingredientId) ?? line.ingredientId;
+  if (line.unspecifiedQuantity) return `${name} (${line.note ?? "etter smak"})`;
+  const unit = line.countedUnit ?? line.displayUnit ?? "";
+  const amount = `${line.displayQuantity ?? ""} ${unit}`.trim();
+  const note = line.note ? `, ${line.note}` : "";
+  return `${amount} ${name}${note}`.trim();
+}
+
+/** Den ØNSKEDE (ferdig redigerte) oppskriften + kontekst-notater som sendes til pipelinen. */
+interface DesiredRecipe {
+  ingredients: string[];
+  equipment: string[];
+  steps: string[];
+  notes: string[];
+}
+
+/** Sender en agent-spors redigering til pipeline-innboksen (`recipe_submissions`). Returnerer status. */
+async function submitAgentEdit(
+  recipe: Recipe,
+  slug: string,
+  desired: DesiredRecipe,
+): Promise<"queued" | "nostore" | "error"> {
+  const repo = getRecipeSubmissionRepository();
+  if (!repo) return "nostore";
+
+  const rawText = buildRecipeEditSubmissionText({
+    title: recipe.title,
+    slug,
+    sourceLabel: recipe.source.publisher ?? recipe.source.title,
+    ingredients: desired.ingredients,
+    equipment: desired.equipment,
+    steps: desired.steps,
+    notes: desired.notes,
+  });
+
+  const submittedBy = await getAuthenticatedUser()
+    .then((user) => user?.email ?? undefined)
+    .catch(() => undefined);
+
+  try {
+    const submission = buildRecipeSubmission(
+      {
+        rawText,
+        sourceTitle: recipe.title,
+        note: `Admin-redigering av publisert oppskrift (${slug}).`,
+        ...(submittedBy ? { submittedBy } : {}),
+      },
+      { id: randomUUID(), now: new Date().toISOString() },
+    );
+    await repo.create(submission);
+    return "queued";
+  } catch {
+    return "error";
+  }
+}
+
 /**
- * Effektuerer admins redigering av en publisert oppskrift (ADR 0132, slice 4a + 4b). Klassifiserer
- * deterministisk: kan ALT utføres umiddelbart (mengde/enhet, fjern linje, legg til en KJENT ingrediens
- * med oppløselig enhet), skrives et `recipe_overrides`-overlegg og skår regnes på nytt – admin overstyrer
- * aldri skår. Krever minst én endring agenten må se på (fjerning av en steg-brukt ingrediens, en enhet uten
- * omregningsdata, en ny ingrediens uten data i korpuset, endret utstyr eller endret stegtekst), holdes HELE
- * settet tilbake til agent-sporet kobles på (slice 5). Admin-auth håndheves.
+ * Effektuerer admins redigering av en publisert oppskrift (ADR 0132, slice 4a/4b/5). Klassifiserer
+ * deterministisk:
+ *  - ⚡ UMIDDELBART (mengde/enhet, fjern linje, legg til en KJENT ingrediens med oppløselig enhet): et
+ *    `recipe_overrides`-overlegg skrives og skår regnes på nytt – admin overstyrer aldri skår.
+ *  - 🤖 AGENT (ny fritekst-ingrediens som må hentes inn, endret utstyr/stegtekst, fjerning av en steg-brukt
+ *    ingrediens): hele redigeringen sendes som en re-køet kandidat til pipeline-innboksen
+ *    (`recipe_submissions`, ADR 0110/0116) med redigeringskontekst. Ingenting lagres som overlegg da.
+ * Admin-auth håndheves.
  *
  * VIKTIG: redigeringen bygger oppå den GJELDENDE (ev. allerede overlagte) oppskriften, ikke den innbakte
  * bunten – så en ny lagring ikke overskriver tidligere lagrede endringer (Codex P2).
@@ -112,10 +206,12 @@ export async function applyRecipeEdits(formData: FormData): Promise<void> {
   // Per-linje-redigeringstilstand (mengde/fjern) + de tilsvarende RecipeEditChange-ene for klassifisering.
   const edits = new Map<number, LineEditState>();
   const changes: RecipeEditChange[] = [];
+  const removedStepIngredients: string[] = [];
   recipe.ingredients.forEach((line, position) => {
     if (formData.get(`remove_${position}`) === "on") {
       edits.set(position, { removed: true });
       changes.push({ type: "remove_ingredient", linePosition: position });
+      if (usedInStep.has(position)) removedStepIngredients.push(renderIngredientLine(line));
       return;
     }
     const rawQty = formData.get(`qty_${position}`);
@@ -130,7 +226,7 @@ export async function applyRecipeEdits(formData: FormData): Promise<void> {
     changes.push({ type: "set_quantity", linePosition: position, displayQuantity, displayUnit });
   });
 
-  // Tillegg (slice 4b): nye ingredienser + utstyr + omskrevet stegtekst.
+  // Tillegg (slice 4b/5): kjente korpus-ingredienser, nye fritekst-ingredienser, utstyr og steg.
   const additions = readAdditions(formData);
   for (const add of additions) {
     changes.push({
@@ -142,21 +238,36 @@ export async function applyRecipeEdits(formData: FormData): Promise<void> {
       ...(add.note !== undefined ? { note: add.note } : {}),
     });
   }
-  for (const name of readStrings(formData.get("equipmentAdds"))) {
-    changes.push({ type: "add_equipment", name });
+  const newIngredients = readNewIngredients(formData);
+  for (const request of newIngredients) {
+    changes.push({
+      type: "add_new_ingredient",
+      name: request.name,
+      ...(request.displayQuantity !== undefined ? { displayQuantity: request.displayQuantity } : {}),
+      ...(request.displayUnit !== undefined ? { displayUnit: request.displayUnit } : {}),
+      ...(request.note !== undefined ? { note: request.note } : {}),
+    });
   }
-  for (const name of readStrings(formData.get("equipmentRemoves"))) {
-    changes.push({ type: "remove_equipment", name });
-  }
+  const addedEquipment = readStrings(formData.get("equipmentAdds"));
+  const removedEquipment = readStrings(formData.get("equipmentRemoves"));
+  for (const name of addedEquipment) changes.push({ type: "add_equipment", name });
+  for (const name of removedEquipment) changes.push({ type: "remove_equipment", name });
   const rewrittenSteps = readStrings(formData.get("steps"));
-  if (rewrittenSteps.length > 0) {
-    changes.push({ type: "edit_steps", steps: rewrittenSteps });
-  }
+  if (rewrittenSteps.length > 0) changes.push({ type: "edit_steps", steps: rewrittenSteps });
 
   if (changes.length === 0) redirect(`${back}?status=nochange`);
 
-  // Deterministisk klassifisering (samme kjerne som UI-et viser). `agent` oppstår ved fjerning av en
-  // steg-brukt ingrediens, en enhet uten omregningsdata, en ukjent ny ingrediens, eller endret utstyr/steg.
+  // Den redigerte ingredienslista fra de UMIDDELBARE endringene (mengde/enhet, fjerning, kjent tillegg).
+  // Brukes både av det umiddelbare sporet (overlegg) OG som grunnlag i agent-sporet, så umiddelbare
+  // endringer aldri går tapt i en blandet innsending (Codex P1 på #428).
+  const editedIngredients = buildOverrideIngredients(
+    recipe.ingredients,
+    edits,
+    editFactsByIngredientId,
+    additions,
+  );
+
+  // Deterministisk klassifisering (samme kjerne som UI-et viser).
   const ctx: RecipeEditContext = {
     isKnownIngredient: (ingredientId) => editFactsByIngredientId.has(ingredientId),
     isUnitUsable: (ingredientId, unit, countedUnit) => {
@@ -169,23 +280,53 @@ export async function applyRecipeEdits(formData: FormData): Promise<void> {
     lineIngredientId: (pos) => lineByPosition.get(pos)?.ingredientId,
     isLineUsedInStep: (pos) => usedInStep.has(pos),
   };
+
   if (classifyRecipeEdit(changes, ctx).mode === "agent") {
-    // Agent-sporet kobles på i slice 5; inntil da holdes slike redigeringer tilbake (ikke lagret).
-    redirect(`${back}?status=agent`);
+    // Agent-sporet: send HELE den ønskede oppskriften til pipeline-innboksen (slice 5). De umiddelbare
+    // endringene er allerede anvendt i `editedIngredients`; nye fritekst-ingredienser legges til, og
+    // utstyr/steg justeres – slik at ingenting går tapt i en blandet innsending (Codex P1).
+    const agentEdits: AgentTrackEdits = {
+      newIngredients,
+      addedEquipment,
+      removedEquipment,
+      removedStepIngredients,
+      ...(rewrittenSteps.length > 0 ? { rewrittenSteps } : {}),
+    };
+    // Uten en representerbar agent-endring (kun en uoppløselig enhet, ikke mulig via UI-et) holdes den
+    // tilbake i stedet for å sende en tom innsending.
+    if (!hasAgentTrackEdits(agentEdits)) redirect(`${back}?status=agent`);
+
+    const notes: string[] = [];
+    for (const request of newIngredients) {
+      notes.push(
+        `«${request.name}» er ny og finnes ikke i databasen ennå – hentes inn kildebelagt før den kan telle i skåring.`,
+      );
+    }
+    for (const name of removedStepIngredients) {
+      notes.push(`«${name}» er fjernet, men var brukt i et steg – rydd fremgangsmåten deretter.`);
+    }
+
+    const desired: DesiredRecipe = {
+      ingredients: [
+        ...editedIngredients.map(renderIngredientLine),
+        ...newIngredients.map(renderNewIngredientLine),
+      ],
+      equipment: [
+        ...recipe.equipment.filter((name) => !removedEquipment.includes(name)),
+        ...addedEquipment,
+      ],
+      steps: rewrittenSteps.length > 0 ? rewrittenSteps : recipe.steps,
+      notes,
+    };
+    const outcome = await submitAgentEdit(recipe, slug, desired);
+    revalidatePath(back);
+    redirect(`${back}?status=${outcome}`);
   }
 
-  // Umiddelbart spor: kun mengde/enhet, fjerning og tillegg av kjente ingredienser når hit (utstyr/steg
-  // er alltid agent). Bygg den redigerte ingredienslista og lagre overlegget.
-  const ingredients = buildOverrideIngredients(
-    recipe.ingredients,
-    edits,
-    editFactsByIngredientId,
-    additions,
-  );
-
+  // Umiddelbart spor: lagre overlegget med den redigerte ingredienslista.
   if (!repo) redirect(`${back}?status=nostore`);
   try {
-    await repo.upsert({ recipeId, ingredients });
+    await repo.upsert({ recipeId, ingredients: editedIngredients });
   } catch {
     redirect(`${back}?status=error`);
   }

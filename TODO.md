@@ -197,7 +197,17 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           (`isUnitUsableForNewLine`/`resolvableUnitsForNewLine`/`buildAddedIngredientLine` + `additions`-arg
           på `buildOverrideIngredients`) + tester; server-siden re-validerer og re-klassifiserer alt
           (defensivt mot rå forespørsler).
-    - [ ] **Slice 5:** agent-sporet – edit-som-krever-agent → `recipe_submissions`/requeue m/redigerings-kontekst.
+    - [x] **Slice 5:** agent-sporet er nå koblet på. En redigering som krever agent (NY fritekst-ingrediens
+          som må hentes inn, endret utstyr, omskrevet stegtekst, eller fjerning av en steg-brukt ingrediens)
+          sendes som en re-køet kandidat til pipeline-innboksen (`recipe_submissions`, ADR 0110/0116) med
+          full redigeringskontekst: en ren, testet `buildRecipeEditSubmissionText` rendrer HELE den gjeldende
+          oppskriften + en «endringer admin ber om»-seksjon til rå tekst, som `intake-submissions` broer inn i
+          pipelinen (ingen ny tabell/migrasjon). Editoren lar nå admin legge til en IKKE-eksisterende
+          ingrediens som fritekst (korpus-søket tilbyr «+ Legg til «X» som ny ingrediens» når det ikke er
+          eksakt treff) – ny domene-endringstype `add_new_ingredient` (fritekst-navn, alltid agent-sporet).
+          Status `queued` melder «sendt til agentene». Ingenting lagres som overlegg i agent-sporet.
+          **Gjenstår (kjent):** pipelinen produserer i dag en NY kandidat (dedup lenker den); å oppdatere selve
+          den publiserte oppskriften på plass er dypere pipeline-arbeid.
     - [ ] **Slice 6:** audit + angre (ADR 0122-mønsteret).
   - [ ] **Senere (egen arv):** egen handlingsflate for `needs_review`-oppskrifter (ADR 0072-gjenstår,
         overstyr/forkast), og forhåndsvisning av effekt før lagring.

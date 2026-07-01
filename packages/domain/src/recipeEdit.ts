@@ -48,6 +48,18 @@ export const RecipeEditChange = z.discriminatedUnion("type", [
     countedUnit: z.string().min(1).optional(),
     note: z.string().min(1).optional(),
   }),
+  /**
+   * Legg til en HELT NY ingrediens som IKKE finnes i korpuset ennå, identifisert med fritekst-navn.
+   * Alltid agent-sporet: ingrediensen må hentes inn kildebelagt (`acquire-gaps` → kanonisering → bevis)
+   * før den kan telle i skåring. Mengde/enhet er valgfrie (agenten standardiserer/parser dem).
+   */
+  z.object({
+    type: z.literal("add_new_ingredient"),
+    name: z.string().min(1),
+    displayQuantity: z.number().positive().optional(),
+    displayUnit: DisplayUnit.optional(),
+    note: z.string().min(1).optional(),
+  }),
   /** Legg til et utstyr i utstyrslista. */
   z.object({
     type: z.literal("add_equipment"),
@@ -201,6 +213,9 @@ function classifyChange(change: RecipeEditChange, ctx: RecipeEditContext): Class
         usable ? "add_known_ingredient_deterministic" : "unit_needs_conversion_data",
       );
     }
+    case "add_new_ingredient":
+      // Fritekst-ingrediens: finnes per definisjon ikke i korpuset ennå → må hentes inn (agent-sporet).
+      return classified(change, "new_ingredient_needs_import");
     case "add_equipment":
     case "remove_equipment":
       return classified(change, "equipment_change_needs_review");
