@@ -230,7 +230,8 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
   - [ ] **Senere (egen arv):** egen handlingsflate for `needs_review`-oppskrifter (ADR 0072-gjenstår,
         overstyr/forkast), og forhåndsvisning av effekt før lagring.
 - [~] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
-      → review.
+      → agent-innboks. Korpus-uavhengig visning + «fyll hull»-flyten er ferdig; gjenstår bevisst kun
+      selve agent-KJØRINGEN som konsumerer hint-køen.
   - [x] **Slice 1 (#330):** miljø/dyrevelferd vises nå korpus-uavhengig. Ny ren `ingredientImpactScores`
         (`@/data/ingredient-impact`) henter miljø-/velferdsskår fra `@etisk-mat/impact`-datasettene nøklet
         på ingrediens-id; `publishedIngredientNutrition` delegerer (ingen endring for korpus-stien), og
@@ -256,21 +257,24 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         ruter bevis per dimensjon. Ingredienssiden bruker disse for en LIVE ingrediens (egne UUID-er, ikke i
         korpuset), så et hull admin har fylt i databasen viser miljø/velferd/pris i stedet for «Ikke vurdert»
         – uten å vente på en `sync:recipes`-bundling. Katalog-/korpus-stien er uendret. Tester.
-  - [ ] **Gjenstår – admin HANDLER på mangler (repo-eier-spec 2026-07-01, egen PR):** systemet KJENNER
-        hullene automatisk (deterministisk: hvilke av næring/miljø/velferd/pris som mangler per ingrediens),
-        så manuell «meld inn at noe mangler» er overflødig. I stedet:
-        (a) admin-flate «Mangler» = alltid oppdatert, auto-generert liste over ingredienser med hull;
-        håndterte/dekkede faller AV av seg selv (ingen egen «marker håndtert»); per manglende dimensjon
-        en knapp som tar deg til ingredienssiden og scroller til det kortet.
-        (b) på ingredienssiden får hvert MANGLENDE dimensjons-kort et eget felt (fritekst-kommentar +
-        valgfri kilde-lenke, godkjent-domene) → sendes til AGENT-INNBOKSEN (kø nå, agent-kjøring kobles på
-        senere) for agentisk gjennomgang; redigerbart/kan trekkes tilbake per dimensjon; kortet viser
-        «sendt til agent, venter». (c) admin-flaten viser også hvilke hull som har fått innmeldt info/kilde
-        som ennå ikke er godkjent. Prinsipp: mest mulig admin-input/redigering på ingrediens-/oppskrifts-
-        sidene; admin-flaten er oversikter over «hva gjenstår» og «hva er gjort». «Ikke vurdert» vs. «ikke
-        relevant» bevares (velferd tilbys kun når relevant). Gjenbruk generalisert review-/agent-innboks-
-        infrastruktur; ikke ny kanal. (Et første forsøk med manuell innmelding ble forkastet etter
-        repo-eier-tilbakemelding – erstattes av dette.)
+  - [x] **«Fyll hull»-flyten (repo-eier-spec 2026-07-01, PR #437):** systemet KJENNER hullene automatisk
+        (deterministisk: hvilke av næring/miljø/velferd/pris som mangler per ingrediens), så manuell «meld
+        inn at noe mangler» er forkastet. Levert:
+        (a) admin-flate «Mangler» (/admin/gaps) = auto-generert liste over ingredienser med hull; dekkede/
+        skjulte faller AV av seg selv; per manglende dimensjon en lenke → ingredienssiden (`#gap-<dim>`).
+        (b) på ingredienssiden er en admin-modul (fritekst-kommentar + valgfri kilde-lenke, http(s)-gate)
+        EMBEDDET nederst i hvert manglende dimensjons-kort → `ingredient_gap_hints` (agent-innboks, kø nå);
+        redigerbart/kan trekkes tilbake/skjules per dimensjon; kortet viser «Sendt til agentene».
+        (c) pris-kortet vises nå ALLTID, med «mangler pris»-melding for ALLE brukere når pris mangler.
+        Domene `IngredientGapHint` + tabell/RPC-er (kjørt mot DEV) + repository + ren deteksjonskjerne
+        `missingGapDimensions`. «Ikke vurdert» vs. «ikke relevant» bevart (velferd kun når relevant).
+  - [ ] **Gjenstår bevisst – agent-KJØRINGEN som konsumerer hint-køen:** en frakoblet agent-arbeidsflyt
+        (mønster: `suggestSubstitutions`/`suggestWelfareSource` + Routine-håndtrykket, ADR 0140) som leser
+        en `submitted` hint fra `ingredient_gap_hints`, henter det manglende tallet DETERMINISTISK fra en
+        godkjent kilde (LLM tolker kun tekst/kilde – prinsipp 9) og sender det til review (ADR 0102/0113)
+        før det teller. Da forsvinner hullet av seg selv. Veivalg å avklare: om admins kilde-lenke (kan
+        være utenfor kilderegisteret) skal behandles som kilde-KANDIDAT til review (ADR 0051 – ingen fri
+        crawling), og hvor langt omgangen går (forslag→review vs. helt frem til enter_data).
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige
