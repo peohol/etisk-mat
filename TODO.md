@@ -309,8 +309,17 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           velferd → peker til det eksisterende kildedyr-sporet (`agent welfare-source`, ADR 0138), ingen
           duplikat. Nett/katalog/token er injiserbare i test (`AgentCliIo`), så CLI-testene kjører offline.
           Persisterer fortsatt ingenting i skåringen – forslag → review.
-    - [ ] **Slice 4 – admin-review-UI:** et godkjent forslag blir et kildebelagt `enter_data`-bevis
-          (ADR 0113) som teller i skåringen; hintet lukkes.
+    - [x] **Slice 4a – godkjenning materialiserer (worker):** `pnpm agent gap-fill approve --ingredient
+          <id> --dimension <dim>` leser forslags-artefaktet fra submit og kjører SAMME deterministiske
+          innhenting på EKTE (ikke dry-run) med agentens `lookupKey` – skriver den kildebelagte raden til
+          dimensjonens fixture (`runNutritionAcquire`/`runEnvironmentAcquire`/`runPriceAcquire`), så dataen
+          teller i skåringen (prinsipp 9) – og lukker hintet i køen (`ingredient_gap_hints`, injiserbar
+          `closeGapHint`). Velferd ruter til kildedyr-sporet (ADR 0138), materialiseres ikke her. Feiler
+          materialiseringen (mangler nøkkel/treff) lukkes hintet ALDRI. Skriver et sporbart `approval.json`.
+          CLI-testene kjører offline (injiserbar katalog/fixtures/token/fetch/closer).
+    - [ ] **Slice 4b – admin-review-UI (web):** en `/admin`-side (mønster fra `/admin/substitutions`) som
+          synker forslags-artefaktene og lar admin godkjenne/avvise; godkjenning trigger materialiseringen
+          (slice 4a) og lukker hintet. UI-nær – testes i UI av repo-eier før merge.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

@@ -4,6 +4,7 @@ import path from "node:path";
 import { z } from "zod";
 import {
   buildWelfareSourceFromSuggestion,
+  gapFillSuggestionSchemaFor,
   IngredientCategory,
   Ingredient,
   IngredientGapDimension,
@@ -110,6 +111,13 @@ export interface AgentCliIo {
   kassalappFetch?: typeof fetch;
   /** Overstyr Kassalapp-API-basen (test). */
   kassalappBase?: string;
+  /**
+   * Lukker («fyller») hintet i køen etter en vellykket materialisering (approve, slice 4). Default:
+   * sletter raden i `ingredient_gap_hints` via service-role. Injiseres i tester så approve kjøres uten
+   * Supabase. Datadetektoren er datadrevet: når dataen er materialisert forsvinner hullet uansett – å
+   * lukke hintet fjerner bare den nå-utdaterte «sendt til agentene»-markøren.
+   */
+  closeGapHint?: (ingredientId: string, dimension: string) => Promise<void>;
 }
 
 /** Ekko-klient: «modellen» er svar-filen Routinen skrev. Spores ærlig i provenance (ADR 0053). */
@@ -665,6 +673,17 @@ async function loadGapHints(io: AgentCliIo): Promise<StoredIngredientGapHint[]> 
   return repo.list();
 }
 
+/** Lukker hintet i køen (default: sletter raden i `ingredient_gap_hints`); injiserbar i test. */
+async function closeGapHint(
+  io: AgentCliIo,
+  ingredientId: string,
+  dimension: string,
+): Promise<void> {
+  if (io.closeGapHint) return io.closeGapHint(ingredientId, dimension);
+  const repo = SupabaseIngredientGapHintRepository.fromSupabaseClient(createSupabaseServerClient());
+  await repo.delete(ingredientId, dimension);
+}
+
 /** Kort, ensartet melding når Supabase ikke er konfigurert (lokal dev/CI). */
 function gapHintStoreUnavailable(error: unknown): AgentCliResult {
   return {
@@ -848,10 +867,37 @@ export type GapFillAcquisition =
     };
 
 /**
- * Kjører dimensjonens eksisterende, kildebelagte innhentings-funksjon i DRY-RUN med agentens `lookupKey`
- * som søkenavn, og returnerer kandidat-verdien + kilden DETERMINISTISK (prinsipp 9). Skriver ingenting
- * (dry-run) og kaster aldri – enhver mangel/feil rapporteres som en status i kandidaten, så submit
- * forblir trygt og forslaget kan gå til review uansett.
+ * Masse-fakta (tetthet / gram-per-stykk) for ingrediensen, hentet deterministisk fra korpuset (samme
+ * kilde som acquire-gaps), så prisomregningen for volum-/stykkvarer (melk/fløte i ml, egg i stk)
+ * fungerer. Best-effort: mangler ingrediensen/facts, prises kun rene vektvarer – kaster aldri.
+ */
+async function resolveMassFacts(
+  baseDir: string,
+  ingredientId: string,
+  io: AgentCliIo,
+): Promise<{ densityGramPerMl?: number; gramPerPiece?: number }> {
+  try {
+    const stores = createFilePipelineStores(baseDir, { now: io.now, createId: io.createId });
+    const ingredient = await stores.ingredients.getById(ingredientId);
+    if (!ingredient) return {};
+    return {
+      ...(ingredient.densityGramPerMl !== undefined
+        ? { densityGramPerMl: ingredient.densityGramPerMl }
+        : {}),
+      ...(ingredient.gramPerPiece !== undefined ? { gramPerPiece: ingredient.gramPerPiece } : {}),
+    };
+  } catch {
+    // Korpus-/utkast-oppslag feilet – prising degraderer til rene vektvarer (best-effort).
+    return {};
+  }
+}
+
+/**
+ * Kjører dimensjonens eksisterende, kildebelagte innhentings-funksjon med agentens `lookupKey` som
+ * søkenavn, og returnerer kandidat-verdien + kilden DETERMINISTISK (prinsipp 9). I dry-run (submit)
+ * skrives ingenting; ellers (approve) materialiseres den kildebelagte raden i dimensjonens fixture.
+ * Kaster aldri – enhver mangel/feil rapporteres som en status i kandidaten, så submit forblir trygt
+ * og forslaget kan gå til review uansett.
  *
  * ADR 0101 (kryssjekk av avlest tall) er IKKE relevant her: agenten leser aldri av et tall fra
  * kildetekst i dette sporet – den velger kun oppslagsnøkkelen, og tallet kommer fra kode mot kilden.
@@ -866,6 +912,12 @@ async function acquireGapCandidate(
    * (melk/fløte i ml, egg i stk) til kr/kg, og gyldige priskandidater faller stille til `no_match`.
    */
   massFacts: { densityGramPerMl?: number; gramPerPiece?: number } = {},
+  /**
+   * `true` (submit): tørrkjør – forhåndsvis kandidaten uten å skrive. `false` (approve): materialisér
+   * deterministisk – skriv den kildebelagte raden til dimensjonens fixture (samme kode/kilde som
+   * acquire-gaps), så det godkjente forslaget faktisk teller i skåringen (ADR 0147 slice 4).
+   */
+  dryRun = true,
 ): Promise<GapFillAcquisition> {
   const dimension = context.dimension;
   if (dimension === "nutrition") {
@@ -884,7 +936,7 @@ async function acquireGapCandidate(
         foods,
         name: lookupKey,
         ...(categoryFallback ? { categoryFallback } : {}),
-        dryRun: true,
+        dryRun,
         ...(io.nutritionFixturesDir ? { fixturesDir: io.nutritionFixturesDir } : {}),
       });
       const match =
@@ -924,7 +976,7 @@ async function acquireGapCandidate(
         ingredientId: context.ingredientId,
         name: lookupKey,
         ...(category.success ? { category: category.data } : {}),
-        dryRun: true,
+        dryRun,
         ...(io.impactFixturesDir ? { fixturesDir: io.impactFixturesDir } : {}),
       });
       return {
@@ -961,7 +1013,7 @@ async function acquireGapCandidate(
         ...(kassalappToken ? { apiToken: kassalappToken } : {}),
         ...(io.kassalappFetch ? { fetchImpl: io.kassalappFetch } : {}),
         ...(io.kassalappBase ? { base: io.kassalappBase } : {}),
-        dryRun: true,
+        dryRun,
         ...(io.priceFixturesDir ? { fixturesDir: io.priceFixturesDir } : {}),
       });
     } catch (error) {
@@ -1095,28 +1147,10 @@ export async function handleGapFillSubmit(
     };
   }
 
-  // Masse-fakta (tetthet / gram-per-stykk) hentes deterministisk fra korpuset (samme kilde som
-  // acquire-gaps), så prisomregningen for volum-/stykkvarer (melk/fløte i ml, egg i stk) fungerer.
-  // Best-effort: mangler ingrediensen/facts, prises kun rene vektvarer – aldri en blokk.
-  let massFacts: { densityGramPerMl?: number; gramPerPiece?: number } = {};
-  try {
-    const stores = createFilePipelineStores(baseDir, { now: io.now, createId: io.createId });
-    const ingredient = await stores.ingredients.getById(ingredientId);
-    if (ingredient) {
-      massFacts = {
-        ...(ingredient.densityGramPerMl !== undefined
-          ? { densityGramPerMl: ingredient.densityGramPerMl }
-          : {}),
-        ...(ingredient.gramPerPiece !== undefined ? { gramPerPiece: ingredient.gramPerPiece } : {}),
-      };
-    }
-  } catch {
-    // Korpus-/utkast-oppslag feilet – prising degraderer til rene vektvarer (best-effort).
-  }
-
   // Den DETERMINISTISKE innhentingen (slice 3b): kjør dimensjonens kildebelagte funksjon i dry-run med
   // agentens oppslagsnøkkel og legg kandidat-verdien + kilden på forslaget. Tallet kommer fra kode mot en
   // godkjent kilde – aldri fra modellen (prinsipp 9). Persisterer ingenting i skåringen (review, slice 4).
+  const massFacts = await resolveMassFacts(baseDir, ingredientId, io);
   const acquisition = await acquireGapCandidate(context, suggestion.lookupKey, io, massFacts);
   await writeJson(workPath(baseDir, GAP_FILL_WORKFLOW, key, "suggestion.json"), {
     ...result.data,
@@ -1136,8 +1170,179 @@ export async function handleGapFillSubmit(
       `  Deterministisk kandidat: ${describeAcquisition(acquisition)}\n` +
       `  Lagret: ${workPath(baseDir, GAP_FILL_WORKFLOW, key, "suggestion.json")} ` +
       `(modell-vurdering + deterministisk kandidat).\n` +
-      `  NESTE: forslaget går gjennom admin-review; et godkjent forslag blir et kildebelagt ` +
-      `enter_data-bevis som teller i skåringen (ADR 0113, slice 4).` +
+      `  NESTE: gjennomgå forslaget og godkjenn med «pnpm agent gap-fill approve --ingredient ` +
+      `${ingredientId} --dimension ${context.dimension}» – da materialiseres dataen deterministisk ` +
+      `og teller i skåringen (ADR 0147 slice 4).` +
       sourceNote,
+  };
+}
+
+/** Ble den kildebelagte raden faktisk materialisert (skrevet/finnes allerede) for denne dimensjonen? */
+function acquisitionMaterialized(acq: GapFillAcquisition): boolean {
+  switch (acq.dimension) {
+    case "nutrition":
+    case "environment":
+    case "price":
+      return acq.status === "acquired" || acq.status === "already_present";
+    case "welfare":
+      // Velferd materialiseres i kildedyr-sporet (ADR 0138), aldri her.
+      return false;
+  }
+}
+
+/**
+ * `agent gap-fill approve --ingredient <id> --dimension <dim>`: GODKJENNER et gap-fill-forslag (ADR 0147
+ * slice 4). Leser det sporbare forslags-artefaktet fra submit, kjører SAMME deterministiske innhenting på
+ * EKTE (ikke dry-run) med agentens oppslagsnøkkel – som skriver den kildebelagte raden til dimensjonens
+ * fixture, så dataen faktisk teller i skåringen (prinsipp 9: tallet fra kode mot godkjent kilde) – og
+ * lukker hintet i køen.
+ *
+ * Velferd materialiseres IKKE her: den gjenbruker det eksisterende kildedyr-sporet (agent welfare-source,
+ * ADR 0138). For velferd peker approve dit og lar hintet stå (det lukkes når velferd faktisk innhentes der).
+ * «Usikker» (lookupKey = null) kan aldri godkjennes. Feiler materialiseringen (mangler nøkkel/treff),
+ * lukkes hintet ALDRI – forslaget forblir til ny vurdering.
+ */
+export async function handleGapFillApprove(
+  ingredientId: string,
+  dimension: string,
+  baseDir: string,
+  io: AgentCliIo = {},
+): Promise<AgentCliResult> {
+  const parsedDimension = IngredientGapDimension.safeParse(dimension);
+  if (!parsedDimension.success) {
+    return {
+      ok: false,
+      message: `Ukjent dimensjon «${dimension}». Gyldige: ${IngredientGapDimension.options.join(", ")}.`,
+    };
+  }
+  const key = gapFillKey(ingredientId, parsedDimension.data);
+
+  const contextText = await readMaybe(workPath(baseDir, GAP_FILL_WORKFLOW, key, "context.json"));
+  const suggestionText = await readMaybe(
+    workPath(baseDir, GAP_FILL_WORKFLOW, key, "suggestion.json"),
+  );
+  if (contextText === undefined || suggestionText === undefined) {
+    return {
+      ok: false,
+      message:
+        `Fant ingen klargjort forslag for «${ingredientId}» / «${dimension}». ` +
+        `Kjør «agent gap-fill start» + «… submit» først (submit skriver forslags-artefaktet).`,
+    };
+  }
+  // Artefaktene er maskin-skrevet, men kan være korrupte (avbrutt skriving/håndredigert). Parse trygt
+  // så en ødelagt fil gir en tydelig melding, ikke en uhåndtert stacktrace. Valideringen binder dessuten
+  // forslaget til hullet vi godkjenner (feil ingrediens/dimensjon avvises deterministisk).
+  let context: z.infer<typeof GapFillContextFile>;
+  let lookupKey: string | null;
+  try {
+    context = GapFillContextFile.parse(JSON.parse(contextText));
+    const stored = gapFillSuggestionSchemaFor(ingredientId, parsedDimension.data).parse(
+      JSON.parse(suggestionText),
+    );
+    lookupKey = stored.suggestion.lookupKey;
+  } catch (error) {
+    return {
+      ok: false,
+      message:
+        `Forslags-artefaktet for «${ingredientId}» / «${dimension}» er ugyldig: ` +
+        `${error instanceof Error ? error.message : String(error)}\n` +
+        `  Kjør «agent gap-fill submit» på nytt for å skrive det ferskt.`,
+    };
+  }
+
+  if (lookupKey === null) {
+    return {
+      ok: false,
+      message:
+        `Kan ikke godkjenne et «usikkert» forslag (ingen oppslagsnøkkel) for «${context.ingredientName}» ` +
+        `(${ingredientId}) / ${parsedDimension.data}. Hullet forblir til admin.`,
+    };
+  }
+
+  // Velferd: ingen egen materialisering – rut til kildedyr-sporet og la hintet stå (lukkes der).
+  if (parsedDimension.data === "welfare") {
+    return {
+      ok: true,
+      message:
+        `Velferd godkjennes ikke her. Materialisér via kildedyr-sporet (ADR 0138):\n` +
+        `  «pnpm agent welfare-source start --ingredient ${ingredientId}» (kildedyr «${lookupKey}»), ` +
+        `svar, og «… submit».\n` +
+        `  Hintet lukkes når velferd faktisk er innhentet der.`,
+    };
+  }
+
+  const massFacts = await resolveMassFacts(baseDir, ingredientId, io);
+
+  // Nærings-vakt: `runNutritionAcquire` avleder ingrediens-id fra den MATCHEDE matvaren, ikke fra hullets
+  // ingrediens (miljø/pris nøkler derimot på `context.ingredientId`). Den fyller derfor hullet KUN når den
+  // avledede id-en er nettopp vår ingrediens. Forhåndssjekk med en dry-run og skriv ALDRI et urelatert
+  // korpus-innslag – ellers ville hullet på VÅR ingrediens stått ufylt mens et annet innslag ble skrevet
+  // og hintet feilaktig lukket (en eksisterende ingrediens får næring via kanonisering/datalån, ADR 0130).
+  if (parsedDimension.data === "nutrition") {
+    const preview = await acquireGapCandidate(context, lookupKey, io, massFacts, true);
+    const matchedId = preview.dimension === "nutrition" ? preview.match?.ingredientId : undefined;
+    if (matchedId !== ingredientId) {
+      await writeJson(workPath(baseDir, GAP_FILL_WORKFLOW, key, "approval.json"), {
+        ingredientId,
+        dimension: parsedDimension.data,
+        lookupKey,
+        acquisition: preview,
+      });
+      return {
+        ok: false,
+        message:
+          `IKKE MATERIALISERT: ${describeAcquisition(preview)}\n` +
+          `  Oppslaget «${lookupKey}» ${
+            matchedId
+              ? `traff en ANNEN korpus-ingrediens (${matchedId})`
+              : "ga ingen entydig Matvaretabellen-ingrediens"
+          } enn hullets (${ingredientId}). Nærings-innhentingen avleder id fra matvaren; en eksisterende ` +
+          `ingrediens får næring via kanonisering/datalån (ADR 0130), ikke ved å skrive et nytt ` +
+          `korpus-innslag. Hintet lukkes ikke.`,
+      };
+    }
+  }
+
+  // Materialisér DETERMINISTISK: samme innhenting som submit, men på ekte (dryRun = false) – skriver den
+  // kildebelagte raden til dimensjonens fixture. Tallet kommer fra kode mot en godkjent kilde (prinsipp 9).
+  const acquisition = await acquireGapCandidate(context, lookupKey, io, massFacts, false);
+  await writeJson(workPath(baseDir, GAP_FILL_WORKFLOW, key, "approval.json"), {
+    ingredientId,
+    dimension: parsedDimension.data,
+    lookupKey,
+    acquisition,
+  });
+
+  if (!acquisitionMaterialized(acquisition)) {
+    // Ikke materialisert (mangler nøkkel/treff/feil): IKKE lukk hintet – forslaget forblir til vurdering.
+    return {
+      ok: false,
+      message:
+        `IKKE MATERIALISERT: ${describeAcquisition(acquisition)}\n` +
+        `  Hintet lukkes ikke – rett opp (f.eks. Kassalapp-nøkkel / annet oppslag) og prøv igjen, ` +
+        `eller avvis forslaget.`,
+    };
+  }
+
+  // Lukk hintet i køen (dataen er nå materialisert; datadetektoren ser hullet som fylt).
+  let hintNote: string;
+  try {
+    await closeGapHint(io, ingredientId, parsedDimension.data);
+    hintNote = "Hintet er lukket i køen.";
+  } catch (error) {
+    // Materialiseringen står; kun hint-lukkingen feilet (f.eks. Supabase nede). Ikke en hard-feil.
+    hintNote =
+      `ADVARSEL: dataen er materialisert, men hintet kunne ikke lukkes ` +
+      `(${error instanceof Error ? error.message : String(error)}). Lukk det manuelt ved behov.`;
+  }
+
+  return {
+    ok: true,
+    message:
+      `GODKJENT: «${context.ingredientName}» (${ingredientId}) / ${parsedDimension.data}.\n` +
+      `  ${describeAcquisition(acquisition)}\n` +
+      `  ${hintNote}\n` +
+      `  Husk å committe den oppdaterte fixturen (${acquisition.source}) – web skårer live, så effekten ` +
+      `slår inn ved neste deploy (intet bundle-steg for skåringen).`,
   };
 }
