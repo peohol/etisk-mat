@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { Ingredient } from "@etisk-mat/domain";
 import { WelfareSourceAnimal } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { loadIngredientWelfareSources } from "@/lib/supabase/ingredient-welfare-source";
 import { loadPipelineReference } from "@/data/published-recipes";
 import { EmptyState, PageHeader } from "../_components/admin-ui";
@@ -49,11 +50,16 @@ const animalOptions: AnimalOption[] = WelfareSourceAnimal.options.map((value) =>
   label: animalLabel(value),
 }));
 
-// Animalske ingredienser (Matvaretabellen + pipeline-utkast) – de eneste som kan klassifiseres.
+// Kvalifiserte animalske ingredienser (Matvaretabellen + pipeline-utkast) – de eneste som kan
+// klassifiseres. Utenlandske meieriprodukter (`NON_NORWEGIAN_DAIRY_IDS`, f.eks. parmesan) er bevisst
+// utelatt, som i seed-stien: de norske velferdsrubrikkene gjelder ikke for dem (ADR 0136, Codex P2).
 const animalIngredients: Ingredient[] = [
   ...matvaretabellenImport.ingredients,
   ...loadPipelineReference().ingredientDrafts,
-].filter((ingredient) => ANIMAL_CATEGORIES.has(ingredient.category));
+].filter(
+  (ingredient) =>
+    ANIMAL_CATEGORIES.has(ingredient.category) && !NON_NORWEGIAN_DAIRY_IDS.has(ingredient.id),
+);
 
 const nameById = new Map<string, string>(
   animalIngredients.map((ingredient) => [ingredient.id, ingredient.canonicalName] as const),

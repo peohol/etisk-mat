@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { Ingredient } from "@etisk-mat/domain";
 import { WelfareSourceAnimal } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { loadPipelineReference } from "@/data/published-recipes";
@@ -18,12 +19,23 @@ const ANIMAL_CATEGORIES: ReadonlySet<Ingredient["category"]> = new Set([
   "meieri",
 ]);
 
+// Utenlandske meieriprodukter (f.eks. parmesan/Parmigiano Reggiano) er BEVISST utelatt: de norske
+// Animalia-velferdsrubrikkene gjelder ikke for dem, og seed-stien filtrerer dem bort med nøyaktig
+// `NON_NORWEGIAN_DAIRY_IDS` (ADR 0136). Vi gjenbruker samme regel her så admin ikke kan gjeninnføre den
+// feil-provenansen seed-stien unngår (Codex P2). Kategorifiltrering alene ville sluppet dem inn.
+function isEligibleAnimalIngredient(ingredient: Ingredient): boolean {
+  return (
+    ANIMAL_CATEGORIES.has(ingredient.category) && !NON_NORWEGIAN_DAIRY_IDS.has(ingredient.id)
+  );
+}
+
 // Ingrediensen som klassifiseres kan være en korpus-ingrediens (Matvaretabellen) ELLER et pipeline-
-// utkast (f.eks. `ing-kjernemelk`). Vi krever at id-en finnes her og er animalsk, så navnet alltid kan
-// slås opp (ingen rå id lagret) og klassifiseringen faktisk kan gi en velferdsskår.
+// utkast (f.eks. `ing-kjernemelk`). Vi krever at id-en finnes her og er en KVALIFISERT animalsk
+// ingrediens, så navnet alltid kan slås opp (ingen rå id lagret) og klassifiseringen faktisk gir en
+// riktig-provenanset velferdsskår.
 const ANIMAL_INGREDIENT_IDS: ReadonlySet<string> = new Set<string>(
   [...matvaretabellenImport.ingredients, ...loadPipelineReference().ingredientDrafts]
-    .filter((ingredient) => ANIMAL_CATEGORIES.has(ingredient.category))
+    .filter(isEligibleAnimalIngredient)
     .map((ingredient) => ingredient.id),
 );
 
@@ -47,6 +59,13 @@ export async function saveWelfareSource(input: {
 
   if (ingredientId.length === 0) {
     return { ok: false, error: "Velg ingrediensen som skal klassifiseres." };
+  }
+  if (NON_NORWEGIAN_DAIRY_IDS.has(ingredientId)) {
+    return {
+      ok: false,
+      error:
+        "Denne ingrediensen er et utenlandsk meieriprodukt (f.eks. parmesan). De norske velferdsrubrikkene gjelder ikke for den.",
+    };
   }
   if (!ANIMAL_INGREDIENT_IDS.has(ingredientId)) {
     return {
