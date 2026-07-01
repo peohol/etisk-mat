@@ -37,10 +37,7 @@ import { publishedRecipeViews, recipesUsingIngredient } from "@/lib/recipe-data"
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { loadGapHintsForIngredient } from "@/lib/supabase/ingredient-gap-hint";
-import {
-  IngredientGapFiller,
-  type FillableDimension,
-} from "./IngredientGapFiller";
+import { GapFillModule, type GapHintView } from "./GapFillModule";
 
 export const metadata: Metadata = {
   title: "Ingrediensdetalj – Etisk mat",
@@ -257,6 +254,7 @@ function DimensionScoreSection({
   sources,
   footerText,
   missingText,
+  footer,
 }: {
   title: string;
   dimension: "environment" | "welfare";
@@ -265,6 +263,8 @@ function DimensionScoreSection({
   footerText: string;
   /** Vises når skår mangler (ærlig «Ikke vurdert»-tilstand, ADR 0093/0094). */
   missingText: string;
+  /** Valgfri embedd (f.eks. admin «fyll hull»-modul) nederst i kortet. */
+  footer?: ReactNode;
 }) {
   const described = score ? score.explanation.factors.filter((factor) => factor.value != null) : [];
   return (
@@ -304,6 +304,7 @@ function DimensionScoreSection({
           </div>
         ) : null}
       </div>
+      {footer}
     </Section>
   );
 }
@@ -435,43 +436,35 @@ export default async function IngredientDetailPage({
   // Favorittknapp kun for innlogget bruker (null ellers).
   const favorite = await getFavoriteButtonState("ingredient", slug);
 
-  // Fase 5: admin kan fylle et KJENT hull direkte herfra → agent-innboksen. Vi tilbyr kun de
-  // dimensjonene som FAKTISK mangler (samme signaler som kortene over). Velferd kun når RELEVANT
-  // (animalsk) – «ikke vurdert» vs. «ikke relevant» bevares. En ev. lagret hint pre-fyller kortet.
+  // Fase 5: admin kan fylle et KJENT hull direkte i selve dimensjons-kortet → agent-innboksen. Vi
+  // bygger en liten «fyll hull»-modul per dimensjon som faktisk mangler (samme signaler som kortene),
+  // embeddet nederst i kortet. En ev. lagret hint pre-fyller modulen. Kun for admin.
   const isAdmin = await isCurrentUserAdmin();
-  let fillableDimensions: FillableDimension[] = [];
-  if (isAdmin) {
-    const hints = await loadGapHintsForIngredient(ingredient.id);
-    const candidates: { dimension: FillableDimension["dimension"]; label: string; missing: boolean }[] =
-      [
-        { dimension: "nutrition", label: "Næringsdata", missing: evidence.length === 0 },
-        { dimension: "environment", label: "Miljødata", missing: environmentScore === null },
-        {
-          dimension: "welfare",
-          label: "Dyrevelferdsdata",
-          missing: welfareApplicable && welfareScore === null,
-        },
-        { dimension: "price", label: "Prisdata", missing: price == null },
-      ];
-    fillableDimensions = candidates
-      .filter((candidate) => candidate.missing)
-      .map((candidate) => {
-        const hint = hints.get(candidate.dimension);
-        return {
-          dimension: candidate.dimension,
-          label: candidate.label,
-          ...(hint
-            ? {
-                hint: {
-                  status: hint.status,
-                  ...(hint.comment ? { comment: hint.comment } : {}),
-                  ...(hint.sourceUrl ? { sourceUrl: hint.sourceUrl } : {}),
-                },
-              }
-            : {}),
-        };
-      });
-  }
+  const gapHints = isAdmin
+    ? await loadGapHintsForIngredient(ingredient.id)
+    : new Map<string, never>();
+  const gapModuleFor = (
+    dimension: "nutrition" | "environment" | "welfare" | "price",
+    missing: boolean,
+  ): ReactNode => {
+    if (!isAdmin || !missing) return null;
+    const stored = gapHints.get(dimension);
+    const hint: GapHintView | undefined = stored
+      ? {
+          status: stored.status,
+          ...(stored.comment ? { comment: stored.comment } : {}),
+          ...(stored.sourceUrl ? { sourceUrl: stored.sourceUrl } : {}),
+        }
+      : undefined;
+    return (
+      <GapFillModule
+        ingredientId={ingredient.id}
+        slug={slug}
+        dimension={dimension}
+        {...(hint ? { hint } : {})}
+      />
+    );
+  };
 
   return (
     <div className="emd-page">
@@ -560,6 +553,7 @@ export default async function IngredientDetailPage({
                 ) : null}
               </div>
             ) : null}
+            {gapModuleFor("nutrition", evidence.length === 0)}
           </Section>
 
           {healthScore ? (
@@ -575,6 +569,7 @@ export default async function IngredientDetailPage({
             sources={environmentSources}
             footerText="Klimagass, arealbruk og biodiversitet fra livsløpsdata"
             missingText="Vi mangler gode nok miljødata for denne ingrediensen ennå. Vi jobber med saken."
+            footer={gapModuleFor("environment", environmentScore === null)}
           />
 
           {/* Velferd kun for animalske ingredienser (relevant); plante → ingen boks. */}
@@ -586,14 +581,7 @@ export default async function IngredientDetailPage({
               sources={welfareSources}
               footerText="Vurdert etter Welfare Quality-prinsippene"
               missingText="Vi mangler gode nok dyrevelferdsdata for denne ingrediensen ennå. Vi jobber med saken."
-            />
-          ) : null}
-
-          {isAdmin && fillableDimensions.length > 0 ? (
-            <IngredientGapFiller
-              ingredientId={ingredient.id}
-              slug={slug}
-              dimensions={fillableDimensions}
+              footer={gapModuleFor("welfare", welfareScore === null)}
             />
           ) : null}
 
@@ -631,27 +619,36 @@ export default async function IngredientDetailPage({
         </div>
 
         <aside className="emd-detail__rail">
-          {price ? (
-            <Section title="Kilopris">
-              <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-                <span className="em-display" style={{ fontSize: 24 }}>
-                  {priceKgLabel}
-                </span>
-              </div>
-              {hasPriceBand ? (
-                <p className="em-faint" style={{ fontSize: 12.5, marginTop: 4 }}>
-                  Typisk {formatNok(price.nokPerKg)} kr
+          {/* Pris-kortet vises ALLTID (Fase 5): finnes pris → tallet; ellers en ærlig «mangler pris»-
+              melding for ALLE brukere (som miljø/velferd), pluss admin-modulen for å fylle hullet. */}
+          <Section title="Kilopris">
+            {price ? (
+              <>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
+                  <span className="em-display" style={{ fontSize: 24 }}>
+                    {priceKgLabel}
+                  </span>
+                </div>
+                {hasPriceBand ? (
+                  <p className="em-faint" style={{ fontSize: 12.5, marginTop: 4 }}>
+                    Typisk {formatNok(price.nokPerKg)} kr
+                  </p>
+                ) : null}
+                <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
+                  Sist sjekket {fmtDate(price.retrievedAt)} · varierer med butikk og sesong
                 </p>
-              ) : null}
-              <p className="em-faint" style={{ fontSize: 11.5, marginTop: 8 }}>
-                Sist sjekket {fmtDate(price.retrievedAt)} · varierer med butikk og sesong
+                <div style={{ marginTop: 8 }}>
+                  {/* Admin-innlagt pris bærer egen kilde; Kassalapp-snapshotet bruker standardmerket. */}
+                  <SourceTag source={price.source ?? KASSALAPP_TAG} />
+                </div>
+              </>
+            ) : (
+              <p className="em-faint" style={{ fontSize: 12.5 }}>
+                Vi mangler prisdata for denne ingrediensen ennå. Vi jobber med saken.
               </p>
-              <div style={{ marginTop: 8 }}>
-                {/* Admin-innlagt pris bærer egen kilde; Kassalapp-snapshotet bruker standardmerket. */}
-                <SourceTag source={price.source ?? KASSALAPP_TAG} />
-              </div>
-            </Section>
-          ) : null}
+            )}
+            {gapModuleFor("price", price == null)}
+          </Section>
 
           {conversions.length > 0 ? (
             <Section title="Volum og vekt">
