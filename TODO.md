@@ -317,9 +317,16 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           `closeGapHint`). Velferd ruter til kildedyr-sporet (ADR 0138), materialiseres ikke her. Feiler
           materialiseringen (mangler nøkkel/treff) lukkes hintet ALDRI. Skriver et sporbart `approval.json`.
           CLI-testene kjører offline (injiserbar katalog/fixtures/token/fetch/closer).
-    - [ ] **Slice 4b – admin-review-UI (web):** en `/admin`-side (mønster fra `/admin/substitutions`) som
-          synker forslags-artefaktene og lar admin godkjenne/avvise; godkjenning trigger materialiseringen
-          (slice 4a) og lukker hintet. UI-nær – testes i UI av repo-eier før merge.
+    - [x] **Slice 4b-i – admin-oversikt (web, read-only):** `/admin/gap-fill` synker forslags-artefaktene
+          (`sync:gap-fill-suggestions` → `agent-gap-fill-suggestions.generated.json`, mønster fra
+          `/admin/substitutions`) og viser hvert forslag: ingrediens/dimensjon, admins hint, agentens
+          oppslagsnøkkel, den DETERMINISTISKE kandidaten (kilde-match/tall) + konfidens/begrunnelse, med den
+          nøyaktige `pnpm agent gap-fill approve …`-kommandoen (web skriver aldri kildebelagte fixtures).
+          Ren resolver + test; lenket fra admin-forsiden.
+    - [ ] **Slice 4b-ii – interaktiv godkjenn/avvis (web→worker-bro):** «Godkjenn»/«Avvis»-knapper i
+          `/admin/gap-fill`. Avvis skjuler hintet (Supabase, `dismissed`). Godkjenn signaliserer worker-
+          materialiseringen (slice 4a) – f.eks. en approval-kø Supabase-siden som et `apply-approvals`-steg
+          konsumerer (web kan ikke skrive fixtures i serverless). UI-nær – testes i UI av repo-eier før merge.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

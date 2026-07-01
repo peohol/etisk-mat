@@ -202,6 +202,11 @@ export default async function AdminLandingPage() {
             description="Legg inn hva en ingrediens kan byttes ut med. Vises på oppskriftssiden og i matlagingsmodus."
           />
           <ToolLink
+            href="/admin/gap-fill"
+            title="Fyll hull – agent-forslag"
+            description="Agentenes forslag til å fylle manglende data (næring/miljø/pris). Se oppslaget + den deterministiske kandidaten, og kjør kommandoen for å materialisere og lukke hullet."
+          />
+          <ToolLink
             href="/admin/data-borrow"
             title="Datalån"
             description="La en ingrediens som mangler egne tall låne næring/vekt fra en svært lik ingrediens (f.eks. limesaft fra sitronsaft)."
