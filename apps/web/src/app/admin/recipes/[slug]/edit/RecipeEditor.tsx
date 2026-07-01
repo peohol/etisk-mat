@@ -40,7 +40,7 @@ interface LineState {
   removed: boolean;
 }
 
-/** En ny ingredienslinje admin har lagt til (før lagring). */
+/** En ny KJENT (korpus-)ingredienslinje admin har lagt til (umiddelbart spor). */
 interface AddedLine {
   key: number;
   ingredientId: string;
@@ -49,6 +49,18 @@ interface AddedLine {
   displayUnit: DisplayUnit;
   note?: string;
 }
+
+/** En NY fritekst-ingrediens (ikke i korpuset) admin ber om – agent-sporet (hentes inn kildebelagt). */
+interface NewIngredientDraft {
+  key: number;
+  name: string;
+  displayQuantity?: number;
+  displayUnit?: DisplayUnit;
+  note?: string;
+}
+
+/** Alle visningsenheter, for en fritekst ny ingrediens (agenten standardiserer). */
+const ALL_DISPLAY_UNITS: readonly DisplayUnit[] = ["g", "ml", "ts", "ss", "stk"];
 
 /** Deler en tekstblokk i ett steg per (ikke-tom) linje. */
 function parseSteps(text: string): string[] {
@@ -96,6 +108,7 @@ export function RecipeEditor({
     ),
   );
   const [added, setAdded] = useState<AddedLine[]>([]);
+  const [newIngredients, setNewIngredients] = useState<NewIngredientDraft[]>([]);
   const [removedEquipment, setRemovedEquipment] = useState<Set<string>>(new Set());
   const [newEquipment, setNewEquipment] = useState<string[]>([]);
   const [editingSteps, setEditingSteps] = useState(false);
@@ -142,6 +155,15 @@ export function RecipeEditor({
         ...(line.note ? { note: line.note } : {}),
       });
     }
+    for (const line of newIngredients) {
+      changes.push({
+        type: "add_new_ingredient",
+        name: line.name,
+        ...(line.displayQuantity !== undefined ? { displayQuantity: line.displayQuantity } : {}),
+        ...(line.displayUnit !== undefined ? { displayUnit: line.displayUnit } : {}),
+        ...(line.note ? { note: line.note } : {}),
+      });
+    }
     for (const name of removedEquipment) changes.push({ type: "remove_equipment", name });
     for (const name of newEquipment) changes.push({ type: "add_equipment", name });
     if (stepsChanged && editedSteps.length > 0) changes.push({ type: "edit_steps", steps: editedSteps });
@@ -157,7 +179,7 @@ export function RecipeEditor({
       feedback: recipeEditFeedback(classifyRecipeEdit(changes, ctx)),
       hasChanges: changes.length > 0,
     };
-  }, [state, lines, added, removedEquipment, newEquipment, stepsChanged, editedSteps]);
+  }, [state, lines, added, newIngredients, removedEquipment, newEquipment, stepsChanged, editedSteps]);
 
   return (
     <form action={applyRecipeEdits} className="mt-6 space-y-6">
@@ -172,6 +194,18 @@ export function RecipeEditor({
             ingredientId: line.ingredientId,
             displayQuantity: line.displayQuantity,
             displayUnit: line.displayUnit,
+            ...(line.note ? { note: line.note } : {}),
+          })),
+        )}
+      />
+      <input
+        type="hidden"
+        name="newIngredients"
+        value={JSON.stringify(
+          newIngredients.map((line) => ({
+            name: line.name,
+            ...(line.displayQuantity !== undefined ? { displayQuantity: line.displayQuantity } : {}),
+            ...(line.displayUnit !== undefined ? { displayUnit: line.displayUnit } : {}),
             ...(line.note ? { note: line.note } : {}),
           })),
         )}
@@ -258,10 +292,10 @@ export function RecipeEditor({
           })}
         </ul>
 
-        {/* Legg til en kjent ingrediens (slice 4b). Ukjente ingredienser finnes ikke i korpus-søket. */}
+        {/* Legg til en kjent korpus-ingrediens (umiddelbart) ELLER en ny fritekst-ingrediens (agent). */}
         <AddIngredient
           corpus={addCorpus}
-          onAdd={(item, quantity, unit, note) =>
+          onAddKnown={(item, quantity, unit, note) =>
             setAdded((current) => [
               ...current,
               {
@@ -274,7 +308,49 @@ export function RecipeEditor({
               },
             ])
           }
+          onAddNew={(name, quantity, unit, note) =>
+            setNewIngredients((current) => [
+              ...current,
+              {
+                key: (addedKey.current += 1),
+                name,
+                ...(quantity !== undefined ? { displayQuantity: quantity } : {}),
+                ...(unit !== undefined ? { displayUnit: unit } : {}),
+                ...(note ? { note } : {}),
+              },
+            ])
+          }
         />
+        {newIngredients.length > 0 ? (
+          <ul className="mt-3 space-y-2">
+            {newIngredients.map((line) => (
+              <li
+                key={line.key}
+                className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3"
+              >
+                <span className="min-w-[10rem] flex-1 font-medium text-gray-900">
+                  {line.name}{" "}
+                  <span className="font-normal text-gray-600">
+                    {line.displayQuantity !== undefined && line.displayUnit !== undefined
+                      ? `${line.displayQuantity} ${line.displayUnit}`
+                      : "mengde ikke satt"}
+                    {line.note ? `, ${line.note}` : ""} · hentes inn av agentene
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setNewIngredients((current) => current.filter((l) => l.key !== line.key))
+                  }
+                  className="text-xs text-red-600 hover:underline"
+                  aria-label={`Fjern ${line.name}`}
+                >
+                  Fjern
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {added.length > 0 ? (
           <ul className="mt-3 space-y-2">
             {added.map((line) => (
@@ -348,42 +424,78 @@ export function RecipeEditor({
   );
 }
 
-/** «Legg til ingrediens»: korpus-søk på vanlig navn + mengde + oppløselig enhet + valgfritt notat. */
+/**
+ * «Legg til ingrediens»: korpus-søk på vanlig navn. Velger admin en KJENT ingrediens, kreves mengde +
+ * oppløselig enhet (umiddelbart spor). Finnes ikke ingrediensen i korpuset, kan admin legge den til som en
+ * NY fritekst-ingrediens (mengde/enhet valgfritt) – den hentes inn kildebelagt av agentene (agent-sporet).
+ */
 function AddIngredient({
   corpus,
-  onAdd,
+  onAddKnown,
+  onAddNew,
 }: {
   corpus: AddCorpusItem[];
-  onAdd: (item: AddCorpusItem, quantity: number, unit: DisplayUnit, note: string) => void;
+  onAddKnown: (item: AddCorpusItem, quantity: number, unit: DisplayUnit, note: string) => void;
+  onAddNew: (name: string, quantity: number | undefined, unit: DisplayUnit | undefined, note: string) => void;
 }) {
-  const [item, setItem] = useState<AddCorpusItem | null>(null);
+  const [known, setKnown] = useState<AddCorpusItem | null>(null);
+  const [newName, setNewName] = useState<string | null>(null);
   const [quantity, setQuantity] = useState("");
   const [unit, setUnit] = useState<DisplayUnit>("g");
   const [note, setNote] = useState("");
 
-  function choose(next: AddCorpusItem | null) {
-    setItem(next);
-    setUnit(next?.resolvableUnits[0] ?? "g");
+  function reset() {
+    setKnown(null);
+    setNewName(null);
+    setQuantity("");
+    setUnit("g");
+    setNote("");
+  }
+
+  function chooseKnown(item: AddCorpusItem) {
+    setKnown(item);
+    setNewName(null);
+    setUnit(item.resolvableUnits[0] ?? "g");
+  }
+
+  function chooseNew(name: string) {
+    setNewName(name);
+    setKnown(null);
+    setUnit("g");
   }
 
   function commit() {
-    if (!item) return;
-    const qty = Number(quantity.replace(",", "."));
-    if (!Number.isFinite(qty) || qty <= 0) return;
-    onAdd(item, qty, unit, note.trim());
-    choose(null);
-    setQuantity("");
-    setNote("");
+    const qtyRaw = Number(quantity.replace(",", "."));
+    const qty = Number.isFinite(qtyRaw) && qtyRaw > 0 ? qtyRaw : undefined;
+    if (known) {
+      if (qty === undefined) return; // kjent ingrediens krever mengde (umiddelbart spor)
+      onAddKnown(known, qty, unit, note.trim());
+      reset();
+    } else if (newName) {
+      // Ny fritekst-ingrediens: mengde/enhet valgfritt (agenten standardiserer). Enhet kun med mengde.
+      onAddNew(newName, qty, qty !== undefined ? unit : undefined, note.trim());
+      reset();
+    }
   }
+
+  const selectedName = known?.name ?? newName;
+  const unitOptions = known ? known.resolvableUnits : ALL_DISPLAY_UNITS;
 
   return (
     <div className="mt-4 rounded-lg border border-dashed border-gray-300 p-3">
       <p className="text-sm font-medium text-gray-800">Legg til ingrediens</p>
       <div className="mt-2 flex flex-wrap items-end gap-3">
         <div className="min-w-[12rem] flex-1">
-          <CorpusPicker corpus={corpus} selected={item} onSelect={choose} />
+          <CorpusPicker
+            corpus={corpus}
+            selectedName={selectedName ?? null}
+            isNew={newName !== null}
+            onSelect={chooseKnown}
+            onSelectNew={chooseNew}
+            onClear={reset}
+          />
         </div>
-        {item ? (
+        {selectedName ? (
           <>
             <input
               type="number"
@@ -391,15 +503,15 @@ function AddIngredient({
               min="0"
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
-              placeholder="Mengde"
-              className="w-24 rounded border border-gray-300 px-2 py-1 text-sm"
+              placeholder={newName ? "Mengde (valgfritt)" : "Mengde"}
+              className="w-28 rounded border border-gray-300 px-2 py-1 text-sm"
             />
             <select
               value={unit}
               onChange={(event) => setUnit(event.target.value as DisplayUnit)}
               className="rounded border border-gray-300 px-2 py-1 text-sm"
             >
-              {item.resolvableUnits.map((option) => (
+              {unitOptions.map((option) => (
                 <option key={option} value={option}>
                   {option}
                 </option>
@@ -415,13 +527,20 @@ function AddIngredient({
             <button
               type="button"
               onClick={commit}
-              className="rounded bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
+              className={`rounded px-3 py-1.5 text-sm font-medium text-white ${
+                newName ? "bg-amber-600 hover:bg-amber-700" : "bg-emerald-600 hover:bg-emerald-700"
+              }`}
             >
-              Legg til
+              {newName ? "Send til agentene" : "Legg til"}
             </button>
           </>
         ) : null}
       </div>
+      {newName ? (
+        <p className="mt-2 text-xs text-amber-700">
+          «{newName}» finnes ikke i databasen ennå og hentes inn kildebelagt av agentene.
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -569,36 +688,55 @@ function StepsEditor({
   );
 }
 
-/** Søk-og-velg på vanlig ingrediensnavn. Viser valgt ingrediens som en chip med «bytt»-mulighet. */
+/**
+ * Søk-og-velg på vanlig ingrediensnavn. Viser korpus-treff; når søket ikke matcher (eller i tillegg),
+ * tilbys «Legg til «X» som ny ingrediens» (agent-sporet). Valgt ingrediens vises som en chip med «bytt».
+ */
 function CorpusPicker({
   corpus,
-  selected,
+  selectedName,
+  isNew,
   onSelect,
+  onSelectNew,
+  onClear,
 }: {
   corpus: AddCorpusItem[];
-  selected: AddCorpusItem | null;
-  onSelect: (item: AddCorpusItem | null) => void;
+  selectedName: string | null;
+  isNew: boolean;
+  onSelect: (item: AddCorpusItem) => void;
+  onSelectNew: (name: string) => void;
+  onClear: () => void;
 }) {
   const [query, setQuery] = useState("");
+  const trimmed = query.trim();
 
   const matches = useMemo(() => {
-    const folded = foldDiacritics(query.trim().toLowerCase());
+    const folded = foldDiacritics(trimmed.toLowerCase());
     if (folded.length === 0) return [];
     return corpus
       .filter((item) => foldDiacritics(item.name.toLowerCase()).includes(folded))
       .slice(0, 8);
-  }, [corpus, query]);
+  }, [corpus, trimmed]);
 
-  if (selected) {
+  // Tilby «ny ingrediens» når det ikke finnes et eksakt navnetreff (unngår duplikat av en kjent).
+  const exactMatch = matches.some((item) => item.name.toLowerCase() === trimmed.toLowerCase());
+  const canAddNew = trimmed.length > 0 && !exactMatch;
+
+  if (selectedName) {
     return (
       <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm text-gray-800 ring-1 ring-gray-300">
-          {selected.name}
+        <span
+          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm ring-1 ${
+            isNew ? "bg-amber-50 text-amber-900 ring-amber-300" : "bg-white text-gray-800 ring-gray-300"
+          }`}
+        >
+          {selectedName}
+          {isNew ? " (ny)" : ""}
         </span>
         <button
           type="button"
           onClick={() => {
-            onSelect(null);
+            onClear();
             setQuery("");
           }}
           className="text-xs text-gray-500 hover:text-gray-800 hover:underline"
@@ -618,7 +756,7 @@ function CorpusPicker({
         placeholder="Søk, f.eks. «hvitløk» …"
         className="block w-full rounded border border-gray-300 px-2 py-1 text-sm"
       />
-      {matches.length > 0 ? (
+      {matches.length > 0 || canAddNew ? (
         <ul className="mt-1 max-h-56 overflow-auto rounded-md border border-gray-200 bg-white">
           {matches.map((item) => (
             <li key={item.id}>
@@ -634,6 +772,20 @@ function CorpusPicker({
               </button>
             </li>
           ))}
+          {canAddNew ? (
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectNew(trimmed);
+                  setQuery("");
+                }}
+                className="block w-full border-t border-gray-100 px-3 py-2 text-left text-sm text-amber-800 hover:bg-amber-50"
+              >
+                + Legg til «{trimmed}» som ny ingrediens
+              </button>
+            </li>
+          ) : null}
         </ul>
       ) : null}
     </div>

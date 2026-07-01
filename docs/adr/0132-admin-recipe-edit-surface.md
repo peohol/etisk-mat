@@ -70,7 +70,15 @@ I/O; senere slices wirer på ekte korpus-/enhetsoppslag. Samme funksjon driver b
 2. DB-migrasjon `recipe_overrides` + RPC + repository (speiler ADR 0124/0131).
 3. Web-lesesti: union overlegg inn i `pipelineRecipeView` (recompute), «DB vinner».
 4. Admin-redigeringsflate (UI) med live-klassifisering + to-modus bekreft + server-actions.
-5. Agent-sporet: edit-som-krever-agent → `recipe_submissions`/requeue med redigerings-kontekst.
+   - 4a (gjort): mengde/enhet + linjefjerning (umiddelbart).
+   - 4b (gjort): legg til KJENT ingrediens (umiddelbart), utstyr og stegtekst i editoren.
+5. **(gjort)** Agent-sporet: edit-som-krever-agent → `recipe_submissions`/requeue med redigerings-kontekst.
+   En redigering som krever agent (ny fritekst-ingrediens, endret utstyr/stegtekst, eller fjerning av en
+   steg-brukt ingrediens) rendres til rå tekst (HELE gjeldende oppskrift + «endringer admin ber om») og
+   legges i admin-innboksen (`recipe_submissions`), som `intake-submissions` (ADR 0116) broer inn i
+   pipelinen – ingen ny tabell. Ny domene-endringstype `add_new_ingredient` (fritekst-navn) lar admin legge
+   til en ingrediens som ikke finnes i korpuset ennå. Kjent begrensning: pipelinen produserer en NY kandidat
+   (dedup lenker den); å oppdatere den publiserte oppskriften på plass er dypere pipeline-arbeid.
 6. Audit + angre (ADR 0122-mønsteret).
 
 ## Bevisst utsatt

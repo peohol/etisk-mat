@@ -27,9 +27,13 @@ export const dynamic = "force-dynamic";
 const STATUS_BANNER: Record<string, { tone: PillTone; text: string }> = {
   ok: { tone: "success", text: "Endringene er lagret og oppskriften er oppdatert." },
   nochange: { tone: "neutral", text: "Ingen endringer å lagre." },
+  queued: {
+    tone: "success",
+    text: "Endringene er sendt til agentene for gjennomgang (ny ingrediens hentes inn kildebelagt, utstyr/stegtekst språkvaskes). Oppskriften oppdateres når pipelinen har behandlet dem.",
+  },
   agent: {
     tone: "warning",
-    text: "Minst én endring (f.eks. ny ingrediens som må hentes inn, endret utstyr eller stegtekst, eller fjerning av en ingrediens som brukes i et steg) krever agentgjennomgang. Den flyten kobles på snart, så endringene ble ikke lagret ennå.",
+    text: "Endringen krever agentgjennomgang, men kunne ikke sendes videre akkurat nå. Prøv igjen.",
   },
   nostore: {
     tone: "warning",

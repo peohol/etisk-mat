@@ -10,8 +10,18 @@ import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPipelineReference } from "@/data/published-recipes";
 import type { IngredientEditFacts } from "@/data/recipe-edit-apply";
 
+const corpusIngredients = [
+  ...matvaretabellenImport.ingredients,
+  ...loadPipelineReference().ingredientDrafts,
+];
+
+/** Kanonisk navn per korpus-ingrediens-id – for å gjengi ingredienslinjer med vanlige navn i editoren. */
+export const nameByIngredientId: ReadonlyMap<string, string> = new Map(
+  corpusIngredients.map((ingredient) => [ingredient.id, ingredient.canonicalName]),
+);
+
 export const editFactsByIngredientId: ReadonlyMap<string, IngredientEditFacts> = new Map(
-  [...matvaretabellenImport.ingredients, ...loadPipelineReference().ingredientDrafts].map(
+  corpusIngredients.map(
     (ingredient) => [
       ingredient.id,
       {

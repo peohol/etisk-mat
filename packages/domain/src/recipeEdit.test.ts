@@ -137,6 +137,15 @@ describe("classifyRecipeEdit – agent-spor", () => {
     expect(result.changes[0]?.reason).toBe("new_ingredient_needs_import");
   });
 
+  it("fritekst ny ingrediens (add_new_ingredient) krever alltid agent", () => {
+    const result = classifyRecipeEdit(
+      [{ type: "add_new_ingredient", name: "sitrongress", displayQuantity: 2, displayUnit: "stk" }],
+      context({ isKnownIngredient: () => true }), // selv om predikatet sier «kjent», er fritekst alltid agent
+    );
+    expect(result.mode).toBe("agent");
+    expect(result.changes[0]?.reason).toBe("new_ingredient_needs_import");
+  });
+
   it("enhet uten omregningsdata krever agent (også på set_quantity)", () => {
     const result = classifyRecipeEdit(
       [{ type: "set_quantity", linePosition: 0, displayQuantity: 1, displayUnit: "ml" }],
