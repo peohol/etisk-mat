@@ -1,37 +1,3 @@
 {
-  "entries": [
-    {
-      "key": "ing-mvt-ingefar__price",
-      "ingredientId": "ing-mvt-ingefar",
-      "ingredientName": "Ingefær",
-      "dimension": "price",
-      "lookupKey": "ingefær",
-      "confidence": 0.72,
-      "rationale": "Fersk ingefær i løsvekt; «ingefær» er søkenavnet i butikkdataene.",
-      "provenanceRunId": "demo-run-ingefar-price",
-      "acquisition": {
-        "dimension": "price",
-        "status": "acquired",
-        "nokPerKg": 89,
-        "productName": "Ingefær løsvekt"
-      },
-      "adminComment": "Fersk ingefær i løsvekt – bruk vanlig butikkpris."
-    },
-    {
-      "key": "ing-kikerter__environment",
-      "ingredientId": "ing-kikerter",
-      "ingredientName": "Kikerter",
-      "dimension": "environment",
-      "lookupKey": "kikerter",
-      "confidence": 0.6,
-      "rationale": "Kikerter er en belgfrukt.",
-      "provenanceRunId": "demo-run-kikerter-env",
-      "acquisition": {
-        "dimension": "environment",
-        "status": "acquired",
-        "product": "Other Pulses"
-      },
-      "adminComment": "Tørkede kikerter – belgfrukt."
-    }
-  ]
+  "entries": []
 }
