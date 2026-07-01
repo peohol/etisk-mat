@@ -39,6 +39,12 @@ UUID-er** (UUIDv5 med samme faste namespace som de andre dev-seedene, se
 rader), korrekte kryssreferanser (linjer treffer nøyaktig de seedede ingrediensradene), og oppslag
 uten DB (app-laget kan beregne lagrings-id-en med `createFixtureIdToUuidMapper()`).
 
+**`recipes.external_id` (ADR 0144):** seeden skriver i tillegg den OPPRINNELIGE fixture-id-en
+(`recipe-eggerore`) til kolonnen `recipes.external_id`. Web-lese-broen (`recipe-id-bridge.ts`) leser den
+direkte i stedet for å gjette `recipe-${slug}`. Kjør en **re-seed** etter at migrasjonen
+`20260630150000_recipes_external_id.sql` er kjørt, så eksisterende rader får `external_id` (idempotent
+upsert oppdaterer samme rader).
+
 ## Forutsetninger
 
 - Et **eget dev/test** Supabase-prosjekt (ALDRI produksjon).

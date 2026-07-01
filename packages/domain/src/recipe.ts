@@ -167,6 +167,14 @@ export type RecipeIngredient = z.infer<typeof RecipeIngredient>;
 export const Recipe = z
   .object({
     id: Id,
+    /**
+     * Stabil EKSTERN identitet (fixture-id, f.eks. «recipe-eggerore») bevart gjennom persisteringen
+     * (ADR 0144). Domenets `id` er UUIDv5 ved lagring (ADR 0025/0049), mens web nøkler overlegg/
+     * substitusjoner/vurderinger på fixture-id-en. Live-lese-broen (`recipe-id-bridge.ts`) leser
+     * dette feltet for å gjenopprette fixture-id-en i stedet for å gjette `recipe-${slug}`. Valgfri/
+     * additiv: rader uten en kjent fixture-id (f.eks. needs_review uten seeding) har den ikke.
+     */
+    externalId: Id.optional(),
     /** Tittel på norsk bokmål. */
     title: z.string().min(1),
     slug: Slug,

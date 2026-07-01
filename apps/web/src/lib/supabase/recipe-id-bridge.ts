@@ -1,15 +1,21 @@
-// Id-bro for live DB-lesing av publiserte oppskrifter (ADR 0141).
+// Id-bro for live DB-lesing av publiserte oppskrifter (ADR 0141, varig løsning ADR 0144).
 //
 // Dev-seeden (ADR 0133) remapper hver fixture-id («recipe-eggerore», «ing-mvt-hvetemel») til en
-// deterministisk UUIDv5 (ADR 0025/0049) før skriving, og databasen lagrer KUN UUID-en (+ `slug`).
+// deterministisk UUIDv5 (ADR 0025/0049) før skriving, og databasen lagrer UUID-en som PK + `slug`.
 // Web nøkler derimot ALLE overlegg (admin-overlegg ADR 0132, substitusjoner, live-vurderinger) på
 // fixture-id-en. Når oppskriftene leses live fra DB kommer de inn med UUID-er, så vi må gjenopprette
 // fixture-id-ene her – ellers slutter overleggene STILLE å matche.
 //
-// UUIDv5 er en enveis SHA-1-hash og kan ikke reverseres direkte. I stedet INVERTERER vi den samme
-// deterministiske mappingen web allerede bruker (`createFixtureIdToUuidMapper`): for hver KJENT
-// fixture-id beregner vi UUID-en og bygger et omvendt oppslag. Hver oppskrift-mapping VERIFISERES mot
-// den faktisk lagrede UUID-en, så broen aldri stille bommer.
+// OPPSKRIFTER (ADR 0144): seeden skriver nå den opprinnelige fixture-id-en til `recipes.external_id`,
+// så DB er SELVBESKRIVENDE. Broen leser `recipe.externalId` direkte. Den faller tilbake til den eldre
+// gjettingen (`recipe-${slug}` + unntakskart) KUN for rader uten external_id (degradering). Uansett
+// kilde VERIFISERES kandidaten mot den faktisk lagrede UUID-en, så broen aldri stille bommer.
+//
+// INGREDIENSER: UUIDv5 er en enveis SHA-1-hash og kan ikke reverseres direkte. For ingrediens-id-ene
+// INVERTERER vi i stedet den samme deterministiske mappingen web allerede bruker
+// (`createFixtureIdToUuidMapper`): for hver KJENT fixture-id beregner vi UUID-en og bygger et omvendt
+// oppslag. Den inversjonen er robust og uendret (ADR 0144 vurderte `ingredients.external_id` som
+// unødvendig).
 
 import { Recipe } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
@@ -19,9 +25,10 @@ import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 const mapFixtureToUuid = createFixtureIdToUuidMapper();
 
 /**
- * Unntakskart for de få eldre oppskriftene der fixture-id-en IKKE er `recipe-${slug}` (slug-en ble
- * forfinet etter at fixture-id-en var satt). Fixture-id-en er den stabile identiteten overleggene er
- * nøklet på, så den må bevares eksakt. Verifiseres i test (`recipe-id-bridge.test.ts`).
+ * FALLBACK-unntakskart for de få eldre oppskriftene der fixture-id-en IKKE er `recipe-${slug}`
+ * (slug-en ble forfinet etter at fixture-id-en var satt). Etter ADR 0144 leser broen primært
+ * `recipe.externalId`; dette kartet brukes KUN når en rad mangler external_id (degradering). Beholdt
+ * så den fallback-stien fortsatt er korrekt for disse tre. Verifiseres i test (`recipe-id-bridge.test.ts`).
  */
 export const RECIPE_FIXTURE_ID_OVERRIDES: Readonly<Record<string, string>> = {
   lasagne: "recipe-lasagne-etisk-mat",
@@ -29,9 +36,17 @@ export const RECIPE_FIXTURE_ID_OVERRIDES: Readonly<Record<string, string>> = {
   "rod-linsegryte-med-gulrot": "recipe-rod-linsegryte",
 };
 
-/** Kandidat-fixture-id for en oppskrifts-slug: unntakskartet, ellers `recipe-${slug}`. */
+/** Fallback-kandidat for en oppskrifts-slug uten external_id: unntakskartet, ellers `recipe-${slug}`. */
 export function recipeFixtureIdForSlug(slug: string): string {
   return RECIPE_FIXTURE_ID_OVERRIDES[slug] ?? `recipe-${slug}`;
+}
+
+/**
+ * Kandidat-fixture-id for en DB-oppskrift: den selvbeskrivende `external_id` (ADR 0144) når den finnes,
+ * ellers fallback-gjettingen fra slug. Kandidaten verifiseres alltid mot den lagrede UUID-en.
+ */
+export function recipeFixtureIdCandidate(recipe: Pick<Recipe, "externalId" | "slug">): string {
+  return recipe.externalId ?? recipeFixtureIdForSlug(recipe.slug);
 }
 
 export interface BridgeRecipesResult {
@@ -55,8 +70,9 @@ export interface BridgeRecipesResult {
 /**
  * Broker en liste rå DB-oppskrifter (id-er = UUID) tilbake til fixture-id-er. Bygger ett omvendt
  * UUID→fixture-oppslag for ingredienser (fra Matvaretabellen-korpuset + de gitte utkast-id-ene) og ett
- * for oppskrifter (fra slug + unntakskart, verifisert), og skriver om `recipe.id`, hver linjes
- * `ingredientId` og `subRecipeId`. Hver oppskrift re-valideres mot `Recipe` (CLAUDE.md-prinsipp 3).
+ * for oppskrifter (fra `external_id`, med slug+unntakskart som fallback, verifisert), og skriver om
+ * `recipe.id`, hver linjes `ingredientId` og `subRecipeId`. Hver oppskrift re-valideres mot `Recipe`
+ * (CLAUDE.md-prinsipp 3).
  */
 export function bridgeDbRecipes(
   raw: readonly Recipe[],
@@ -76,7 +92,7 @@ export function bridgeDbRecipes(
   const recipeUuidToFixture = new Map<string, string>();
   const unverified: BridgeRecipesResult["unverified"] = [];
   for (const recipe of raw) {
-    const candidate = recipeFixtureIdForSlug(recipe.slug);
+    const candidate = recipeFixtureIdCandidate(recipe);
     if (mapFixtureToUuid(candidate) !== recipe.id) {
       unverified.push({ slug: recipe.slug, id: recipe.id, reason: "id-mismatch" });
     }

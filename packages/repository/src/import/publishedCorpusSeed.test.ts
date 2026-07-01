@@ -158,6 +158,9 @@ describe("preparePublishedCorpusSeed", () => {
     expect(draftIds.has(mapId("ing-demo-utkast"))).toBe(true);
     for (const recipe of prepared.recipes) {
       expect(isUuid(recipe.id)).toBe(true);
+      // ADR 0144: den opprinnelige fixture-id-en bevares som externalId, mens id remappes til UUID.
+      expect(recipe.externalId).toBe("recipe-demo");
+      expect(mapId(recipe.externalId!)).toBe(recipe.id);
       expect(snapshotIds.has(recipe.source.id)).toBe(true);
       const mvtLine = recipe.ingredients[0]!;
       expect(mvtLine.ingredientId).toBe(mapId("ing-mvt-gulrot"));
