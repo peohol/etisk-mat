@@ -178,7 +178,17 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           Ren, testet `buildOverrideIngredients`/`buildEditedIngredientLine` (kanonisk re-regnet via
           `displayToCanonical`); server-action `applyRecipeEdits` (admin-auth, deterministisk klassifisering,
           fjerning av steg-brukt linje holdes til agent-sporet). «Rediger»-lenke i admin-oppskriftslista.
-    - [ ] **Slice 4b:** legg til ingrediens (korpus-søk), utstyr, og stegtekst i editoren (agent-sporet).
+    - [x] **Slice 4b:** editoren `/admin/recipes/[slug]/edit` støtter nå å LEGGE TIL ingredienser (korpus-
+          søk på vanlig navn + mengde/oppløselig enhet + valgfritt notat), endre UTSTYR (fjern/legg til) og
+          skrive om FREMGANGSMÅTEN (ett steg per linje). Tillegg av en KJENT ingrediens med oppløselig enhet
+          er umiddelbart – ny linje bygges deterministisk (`buildAddedIngredientLine`, kanonisk masse via
+          `displayToCanonical`/standard-/delenhet-vekt) og legges til på SLUTTEN av `recipe_overrides`-lista
+          så eksisterende posisjoner (og posisjonsbaserte steg-refs) bevares; skår regnes på nytt. Ukjent ny
+          ingrediens, utstyrsendring og omskrevet stegtekst klassifiseres deterministisk til agent-sporet og
+          holdes tilbake (status `agent`) inntil slice 5 kobler på selve overleveringen. Rene kjerner
+          (`isUnitUsableForNewLine`/`resolvableUnitsForNewLine`/`buildAddedIngredientLine` + `additions`-arg
+          på `buildOverrideIngredients`) + tester; server-siden re-validerer og re-klassifiserer alt
+          (defensivt mot rå forespørsler).
     - [ ] **Slice 5:** agent-sporet – edit-som-krever-agent → `recipe_submissions`/requeue m/redigerings-kontekst.
     - [ ] **Slice 6:** audit + angre (ADR 0122-mønsteret).
   - [ ] **Senere (egen arv):** egen handlingsflate for `needs_review`-oppskrifter (ADR 0072-gjenstår,
