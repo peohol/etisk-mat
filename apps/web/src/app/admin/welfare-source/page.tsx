@@ -30,7 +30,7 @@ const ANIMAL_CATEGORIES: ReadonlySet<Ingredient["category"]> = new Set([
   "meieri",
 ]);
 
-// Menneskelige etiketter for kildedyr-vokabularet (ADR 0136/0137). Bygges fra `WelfareSourceAnimal`
+// Menneskelige etiketter for kildedyr-vokabularet (ADR 0136/0137/0141). Bygges fra `WelfareSourceAnimal`
 // så en ny enum-verdi aldri stilltiende faller ut – den vil vises med sin rå verdi til en etikett legges til.
 const ANIMAL_LABELS: Record<WelfareSourceAnimal, string> = {
   melkeku: "Melkeku (kumelk)",
@@ -39,6 +39,8 @@ const ANIMAL_LABELS: Record<WelfareSourceAnimal, string> = {
   sau: "Sau",
   lam: "Lam",
   geit: "Geit",
+  gris: "Gris (svin)",
+  slaktekylling: "Slaktekylling",
 };
 
 function animalLabel(animal: string): string {

@@ -36,7 +36,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   kildedyr på `/admin/welfare-source`. Web-visningen plukker opp DB∪seed (DB vinner) per forespørsel;
   worker-skåringen støtter det via en `welfareSources`-store-port (aktiv når injisert – fil-pipelinen
   wirer ingen Supabase-store ennå, akkurat som datalån-porten, så CLI-skåring bruker foreløpig kun seed).
-  Gris/slaktekylling mangler fortsatt rubrikk → «Ikke vurdert».
+- ✅ **Velferdsrubrikker for gris og slaktekylling (2026-07-01, #423, ADR 0141):** kjøttprodukter fra
+  gris (`welfare-rubric-pig@0.1.0`) og slaktekylling (`welfare-rubric-broiler@0.1.0`) slutter å vise
+  «Ikke vurdert» og får en deterministisk, kildeforankret velferdsskår, etter samme mønster som sau/geit
+  (ADR 0137). Kildegrunnlag: Animalia «Kjøttets tilstand» + norsk regelverk, konservative sjablonger
+  godkjent av repo-eier. `WelfareSourceAnimal` utvidet med `gris`/`slaktekylling`; impact-bevis + dispatch;
+  klassifiserings-prompten bumpet til `welfare-source-classification@0.2.0` (utvidet vokabular);
+  admin-etiketter på `/admin/welfare-source`; DB-migrasjon utvider `source_animal`-CHECK-en (kjørt mot DEV).
+  Alle rubrikk-dekte norske landdyr (melkeku, verpehøne, sau/lam, geit, gris, slaktekylling) + fisk har nå
+  rubrikk; øvrige dyr (f.eks. kalkun/and) forblir «Ikke vurdert» til egne rubrikker lages.
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).

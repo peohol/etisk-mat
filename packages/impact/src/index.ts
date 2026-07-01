@@ -2,11 +2,13 @@ import { z } from "zod";
 import { EvidenceItem, Ingredient, WelfareSourceAnimal, unionIngredientWelfareSources } from "@etisk-mat/domain";
 import type { IngredientWelfareSource, SourceMetadata } from "@etisk-mat/domain";
 import {
+  mapBroilerWelfareRubric,
   mapDairyCattleWelfareRubric,
   mapDeforestationRisk,
   mapFishWelfareRubric,
   mapGoatWelfareRubric,
   mapHenWelfareRubric,
+  mapPigWelfareRubric,
   mapSheepWelfareRubric,
   type DeforestationRisk,
 } from "@etisk-mat/scoring";
@@ -660,6 +662,74 @@ function buildGoatWelfareEvidence(ingredientId: string): EvidenceItem[] {
   );
 }
 
+// --- Gris/svin-velferd via welfare-rubric-pig@0.1.0 (ADR 0141) ---
+// Animalia «Kjøttets tilstand» dekker svin; rubrikken avbilder norske velferdsfakta (dyrevelferds-
+// program svin, forbud mot halekupering, løsdrift purke + rotemateriale, god svinehelse/lavt antibiotika)
+// til wq_*. Kvalitativt forankret/konservativ; lav confidence. Intensiv innendørs oppstalling +
+// spedgristap + CO2-bedøving trekker ned.
+const pigWelfareRubric = mapPigWelfareRubric({ outdoorAccess: false, dvpEnrolled: true });
+const PIG_WELFARE_NOTE =
+  `Avbildet med ${pigWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
+  "regelverk (dyrevelferdsprogram svin, forbud mot halekupering, løsdrift purke + rotemateriale, god " +
+  "svinehelse/lavt antibiotika). Kvalitativt forankret/konservativ; tidlig rubrikk. Intensiv innendørs " +
+  "oppstalling, spedgristap og CO2-bedøving trekker ned.";
+
+function buildPigWelfareEvidence(ingredientId: string): EvidenceItem[] {
+  return pigWelfareRubric.subscores.map((row) =>
+    EvidenceItem.parse({
+      id: `ev-animalia-pig-${ingredientId}-${row.unit}`,
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      claim: `Gris ${row.unit} = ${row.value}/100: ${row.rationale} (Animalia 2025 + norsk regelverk)`,
+      dimension: "welfare",
+      value: row.value,
+      valueUnit: row.unit,
+      valueBasis: "absolute",
+      source: animaliaSource(
+        `srcm-animalia-pig-${ingredientId}-${row.unit}`,
+        "Kjøttets tilstand 2025 (svin) + norsk regelverk: dyrevelferdsprogram svin, halekupering-forbud, løsdrift purke, rotemateriale",
+      ),
+      confidence: 0.3,
+      retrievedAt: TS,
+      notes: PIG_WELFARE_NOTE,
+    }),
+  );
+}
+
+// --- Slaktekylling/broiler-velferd via welfare-rubric-broiler@0.1.0 (ADR 0141) ---
+// Animalia «Kjøttets tilstand» dekker slaktekylling; rubrikken avbilder norske velferdsfakta (dyre-
+// velferdsprogram slaktekylling, tråputehelse-scoring, lav dødelighet ~2,6 %, lavt antibiotika) til
+// wq_*. Kvalitativt forankret/konservativ; lav confidence. Hurtigvoksende hybrider (beinhelse),
+// høy tetthet, store flokker og gassbedøving trekker ned.
+const broilerWelfareRubric = mapBroilerWelfareRubric({ slowerGrowingBreed: false, dvpEnrolled: true });
+const BROILER_WELFARE_NOTE =
+  `Avbildet med ${broilerWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
+  "regelverk (dyrevelferdsprogram slaktekylling, tråputehelse-scoring, lav dødelighet, lavt antibiotika). " +
+  "Kvalitativt forankret/konservativ; tidlig rubrikk. Hurtigvoksende hybrider, høy tetthet og " +
+  "gassbedøving trekker ned.";
+
+function buildBroilerWelfareEvidence(ingredientId: string): EvidenceItem[] {
+  return broilerWelfareRubric.subscores.map((row) =>
+    EvidenceItem.parse({
+      id: `ev-animalia-broiler-${ingredientId}-${row.unit}`,
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      claim: `Slaktekylling ${row.unit} = ${row.value}/100: ${row.rationale} (Animalia 2025 + norsk regelverk)`,
+      dimension: "welfare",
+      value: row.value,
+      valueUnit: row.unit,
+      valueBasis: "absolute",
+      source: animaliaSource(
+        `srcm-animalia-broiler-${ingredientId}-${row.unit}`,
+        "Kjøttets tilstand 2025 (slaktekylling) + norsk regelverk: dyrevelferdsprogram slaktekylling, tråputehelse, lav dødelighet",
+      ),
+      confidence: 0.3,
+      retrievedAt: TS,
+      notes: BROILER_WELFARE_NOTE,
+    }),
+  );
+}
+
 /**
  * Bygger kildebelagt velferdsbevis for en ingrediens GITT kildedyret (ADR 0136/0137). Velferd følger
  * KILDEDYRET, ikke prosesseringen – så alle kumelkprodukter får melkeku-rubrikken, all egg-variant
@@ -684,6 +754,10 @@ export function welfareEvidenceForSource(
       return buildSheepWelfareEvidence(ingredientId, "Lam");
     case "geit":
       return buildGoatWelfareEvidence(ingredientId);
+    case "gris":
+      return buildPigWelfareEvidence(ingredientId);
+    case "slaktekylling":
+      return buildBroilerWelfareEvidence(ingredientId);
   }
 }
 

@@ -26,10 +26,10 @@ describe("WelfareSourceSuggestionResult (ADR 0138)", () => {
     expect(parsed.suggestion.sourceAnimal).toBeNull();
   });
 
-  it("avviser oppdiktet/ikke-rubrikk-dekt dyr (gris)", () => {
+  it("avviser oppdiktet/ikke-rubrikk-dekt dyr (kalkun)", () => {
     expect(
       WelfareSourceSuggestionResult.safeParse({
-        suggestion: { ...baseSuggestion, sourceAnimal: "gris" },
+        suggestion: { ...baseSuggestion, sourceAnimal: "kalkun" },
       }).success,
     ).toBe(false);
   });

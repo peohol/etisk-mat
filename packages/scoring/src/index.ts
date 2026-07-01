@@ -55,22 +55,26 @@ export {
 export type { WelfareScoreV1Options, WelfareScoreV1Result } from "./welfareV1";
 export { ethicsScoreV1 } from "./ethicsV1";
 export {
+  mapBroilerWelfareRubric,
   mapDairyCattleWelfareRubric,
   mapFishWelfareRubric,
   mapGoatWelfareRubric,
   mapHenWelfareRubric,
+  mapPigWelfareRubric,
   mapSheepWelfareRubric,
   mortalityToHealthSubscore,
 } from "./welfareRubric";
 export { mapDeforestationRisk } from "./deforestationRubric";
 export type { DeforestationRisk, DeforestationRiskResult } from "./deforestationRubric";
 export type {
+  BroilerWelfareRubricInput,
   CattleWelfareRubricInput,
   FishWelfareRubricInput,
   FishWelfareRubricResult,
   FishWelfareRubricSubscore,
   GoatWelfareRubricInput,
   HenWelfareRubricInput,
+  PigWelfareRubricInput,
   SheepWelfareRubricInput,
   WqUnit,
 } from "./welfareRubric";

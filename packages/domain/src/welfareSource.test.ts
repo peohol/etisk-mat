@@ -6,13 +6,22 @@ import {
 } from "./welfareSource";
 
 describe("WelfareSourceAnimal / IngredientWelfareSource (ADR 0136)", () => {
-  it("godtar de rubrikk-dekte kildedyrene (inkl. sau/lam/geit, ADR 0137)", () => {
-    for (const animal of ["melkeku", "verpehøne", "oppdrettslaks", "sau", "lam", "geit"]) {
+  it("godtar de rubrikk-dekte kildedyrene (inkl. sau/lam/geit, ADR 0137; gris/slaktekylling, ADR 0141)", () => {
+    for (const animal of [
+      "melkeku",
+      "verpehøne",
+      "oppdrettslaks",
+      "sau",
+      "lam",
+      "geit",
+      "gris",
+      "slaktekylling",
+    ]) {
       expect(WelfareSourceAnimal.safeParse(animal).success).toBe(true);
     }
     // Dyr vi ennå ikke har en rubrikk for avvises (forblir «Ikke vurdert», ADR 0135).
-    expect(WelfareSourceAnimal.safeParse("gris").success).toBe(false);
-    expect(WelfareSourceAnimal.safeParse("slaktekylling").success).toBe(false);
+    expect(WelfareSourceAnimal.safeParse("kalkun").success).toBe(false);
+    expect(WelfareSourceAnimal.safeParse("and").success).toBe(false);
   });
 
   it("krever ingredientId, kildedyr og en begrunnelse", () => {
