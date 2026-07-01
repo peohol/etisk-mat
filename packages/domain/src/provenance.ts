@@ -31,6 +31,10 @@ export const ProvenanceRunType = z.enum([
   // Agent-klassifisering av KILDEDYR per ingrediens (tekst-tolkning: hvilket dyr stammer ingrediensen
   // fra). Velferdstallene forblir deterministiske (prinsipp 9) – agenten velger bare rubrikk. Se ADR 0138.
   "welfare_source_classification",
+  // Agent-valg av oppslagsnøkkel/kilde for å fylle et ingrediens-hull fra hint-køen (tekst-tolkning:
+  // hvilken vare/hvilket kildedyr admins hint peker på). Selve tallet hentes deterministisk fra den
+  // godkjente kilden (prinsipp 9) – agenten velger bare oppslaget. Se ADR 0147.
+  "gap_fill_suggestion",
 ]);
 export type ProvenanceRunType = z.infer<typeof ProvenanceRunType>;
 

@@ -17,6 +17,7 @@ export const PROMPT_VERSIONS = {
   guidedStepGeneration: "guided-step-generation@0.5.0",
   substitutionSuggestion: "substitution-suggestion@0.1.0",
   welfareSourceClassification: "welfare-source-classification@0.2.0",
+  gapFillSourceSelection: "gap-fill-source-selection@0.1.0",
 } as const;
 
 export type PromptKey = keyof typeof PROMPT_VERSIONS;
