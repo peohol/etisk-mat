@@ -198,6 +198,7 @@ export function CookingMode({
   steps,
   gatherGroups,
   equipmentItems = [],
+  containerLabelsById = {},
 }: {
   recipeSlug: string;
   recipeTitle: string;
@@ -205,6 +206,8 @@ export function CookingMode({
   gatherGroups: GatherGroup[];
   /** Utstyr som kan krysses av i utstyrs-steget (samme mønster som «finn frem»-ingrediensene). */
   equipmentItems?: readonly string[];
+  /** id→etikett for navngitte mellomlagringsbeholdere (ADR 0145), til «hent fra …»-oppslag per steg. */
+  containerLabelsById?: Readonly<Record<string, string>>;
 }) {
   const router = useRouter();
   const storageKey = `etisk-mat:cook:${recipeSlug}`;
@@ -639,6 +642,20 @@ export function CookingMode({
             {step.equipment.length > 0 && !showEquipmentChecklist ? (
               <p className="emd-cook__meta">
                 <Icon name="flask" size={14} /> Utstyr: {step.equipment.join(", ")}
+              </p>
+            ) : null}
+            {step.introducesContainers.length > 0 ? (
+              <p className="emd-cook__meta">
+                <Icon name="flask" size={14} /> Ha klart i:{" "}
+                {step.introducesContainers.map((container) => container.label).join(", ")}
+              </p>
+            ) : null}
+            {step.usesContainerIds.length > 0 ? (
+              <p className="emd-cook__meta">
+                <Icon name="flask" size={14} /> Hent fra:{" "}
+                {step.usesContainerIds
+                  .map((id) => containerLabelsById[id] ?? id)
+                  .join(", ")}
               </p>
             ) : null}
             {step.sensoryCue ? (

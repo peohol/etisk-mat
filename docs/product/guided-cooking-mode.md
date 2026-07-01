@@ -140,9 +140,11 @@ starten kun fri tekst i stegets `text`. `RecipeStep` bærer nå beholder-kobling
 `introducesContainers` (beholdere et forberedelsessteg fyller, med etikett) og `usesContainerIds`
 (beholder-id-er et tilberedingssteg henter fra). Etiketten defineres ÉN gang (der beholderen innføres),
 så seksjonene aldri kan vise to ulike navn for samme beholder. Den rene `checkStepContainerConsistency`
-verifiserer koblingen (ukjent/for tidlig brukt/dobbelt innført/ubrukt beholder). Gjenstår (egne slices):
-review-issue for pipelinen, agent-prompten som emitterer feltene, beholdere i utstyrssteget, og
-DB-persistens.
+verifiserer koblingen (ukjent/for tidlig brukt/dobbelt innført/ubrukt beholder). **Komplett ende-til-ende:**
+pipelinen løfter inkonsistenser til en `container_inconsistency`-review-issue (rettes via `edit_steps`),
+agent-prompten (`guided-step-generation@0.5.0`, regel R12) emitterer feltene, cook-UI-et tar beholderne
+inn i «Finn frem utstyret»-sjekklista og viser «Ha klart i …»/«Hent fra …» per steg, og feltene
+persisteres i den eksisterende `structured_steps`-jsonb-en (ingen migrasjon).
 
 ## Bevisst utelatt nå
 

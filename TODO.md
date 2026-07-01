@@ -526,8 +526,9 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           «Kildedyr»). Speiler `/admin/data-borrow`. Repo-eier testet i UI før merge. **ADR 0131-speil-
           kjeden er nå komplett ende-til-ende: admin redigerer kildedyr → DB → web-skåringen leser DB∪seed
           live (worker via store-port når en Supabase-store wires inn i fil-pipelinen).**
-  - [~] **Full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet til steg,
-        ADR 0145):** mise en place-beholdere er nå et førsteklasses, maskinlesbart domene-primitiv.
+  - [x] **Full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet til steg,
+        ADR 0145) – KOMPLETT:** mise en place-beholdere er nå et førsteklasses, maskinlesbart domene-
+        primitiv, koblet ende-til-ende (domene → konsistenssjekk → review → agent → cook-UI → DB).
     - [x] **Slice 1 – domene-primitiv + konsistenssjekk:** `RecipeStepContainer` (`{ id, label }`) +
           additive `RecipeStep`-felter `introducesContainers`/`usesContainerIds` (etikett defineres ÉN
           gang der beholderen innføres; senere steg refererer via id). Ren `checkStepContainerConsistency`
@@ -543,8 +544,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           `usesContainerIds`), maskinlesbart koblet, ikke bare skrive beholderen inn i trinnteksten (R11).
           Output validerer mot `RecipeStep` (bærer allerede feltene); inkonsistens fanges av Slice 2s
           detektor som review-warning (ikke hard avvisning). Prompt-tester oppdatert.
-    - [ ] **Slice 4 – utstyr/cook-visning:** ta beholderne inn i `gather_equipment`-steget og vis dem i
-          cook-UI-et; DB-persistens av feltene.
+    - [x] **Slice 4 – utstyr/cook-visning + DB:** cook-UI-et tar beholderne inn i «Finn frem utstyret»-
+          sjekklista (uten å duplisere det agenten alt førte opp) og viser «Ha klart i …»/«Hent fra …»
+          per steg (rene, testede hjelpere i `apps/web/src/lib/step-containers.ts`; `containerLabelsById`
+          slår opp etiketten for `usesContainerIds`). DB-persistens krevde INGEN migrasjon: beholder-
+          feltene rir med i den eksisterende `structured_steps`-jsonb-en (ADR 0136) og round-tripper via
+          `RecipeStep.parse` (verifisert i `recipeRow.test.ts`). `next build` grønt.
 
 ## Opprydding: alt oppskrifts-/ingrediensinnhold i databasen (DB som fasit)
 
