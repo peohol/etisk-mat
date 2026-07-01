@@ -31,9 +31,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   (kildedyr); tallene er deterministiske (prinsipp 9). **LIVE modell-tilkobling er nå på plass
   (ADR 0140):** `suggestWelfareSource` kjøres ende-til-ende via Routine-fil-håndtrykket
   (`pnpm agent welfare-source start/submit`, ingen API-nøkkel) – entydig kildedyr persisteres
-  deterministisk i `acquired-welfare-sources.json`, «usikker» → admin. **Gjenstår (senere slices):**
-  DB/admin-redigering av kildedyr (speiler datalån ADR 0131). Gris/slaktekylling mangler fortsatt
-  rubrikk → «Ikke vurdert».
+  deterministisk i `acquired-welfare-sources.json`, «usikker» → admin. **DB/admin-redigering av kildedyr
+  er nå under arbeid (ADR 0131-speil):** DB-tabell + repository + impact-seam + web DB∪seed-loader er på
+  plass (#414/#415/#416/#417), og worker-skåringen union-er nå òg DB-kildedyr (slice 3c); gjenstår
+  admin-UI (slice 4). Gris/slaktekylling mangler fortsatt rubrikk → «Ikke vurdert».
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
@@ -448,6 +449,32 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
       - [x] **4d – worker:** `runScoreStep` union-er DB-lån over kode-seedet (DB vinner) via en valgfri
             `dataBorrows`-store-port (`PipelineStores.dataBorrows`); utelatt ⇒ kun seed (filpipelinen
             har ingen Supabase ennå). Tester med fake store. Delt `unionIngredientDataBorrows` i domenet.
+  - [~] **Redigerbare kildedyr i DB + admin-UI (ADR 0131-speil):** løft kildedyr-klassifiseringen
+        (ADR 0136/0138) fra kuratert kode-seed til en DB-tabell + admin-UI, så repo-eier kan legge inn/
+        endre/fjerne kildedyr uten kode. Speiler datalån (ADR 0130/0131) NØYAKTIG: DB + atomisk RPC +
+        repository + DB∪seed-wiring + admin-UI, «DB vinner, seed som fallback». Velferdstallene er fortsatt
+        deterministiske (prinsipp 9); DB endrer kun HVILKET kildedyr en ingrediens klassifiseres som. Slices:
+    - [x] **Slice 1 (#414) – DB-migrasjon:** `ingredient_welfare_sources` (text-nøkkel `ingredient_id`,
+          `source_animal` CHECK mot `WelfareSourceAnimal`-vokabularet, `rationale`, nullable
+          `provenance_run_id`) + atomisk upsert/delete-RPC (service_role) + `verify.sql`. Kjørt mot DEV.
+    - [x] **Slice 2 (#415) – repository:** `SupabaseIngredientWelfareSourceRepository` (upsert/delete/
+          list; Zod-validering + UUID-policy på `provenanceRunId`). Eksportert fra `@etisk-mat/repository`.
+    - [x] **Slice 3a (#416) – impact-seam:** `buildPipelineWelfareEvidence(sources)` eksponert i
+          `@etisk-mat/impact` (behaviorsbevarende; `pipelineWelfareEvidenceByIngredientId` bygges via den).
+    - [x] **Slice 3b (#417) – web DB∪seed-loader:** ren `@/data/ingredient-welfare-source`
+          (`expandWelfareSources`/`unionWelfareSources`/`SEED_WELFARE_EXPANSION`) + server-only
+          `loadActiveWelfareExpansion` (`react`-cache). Wiret inn i `ingredient-impact.ts`,
+          `published-ingredient-detail.ts`, ingrediens-detaljsiden og `recipe-data.ts` (`pipelineRecipeView`
+          + `publishedRecipeViews`, velferds-signatur i visnings-cache-nøkkelen). Empty-DB ⇒ IDENTISK rask
+          sti. Codex P2: emitterer bevis også for publiserte UTKAST-ingredienser (ikke-`ing-mvt-*`). Tester.
+    - [x] **Slice 3c – worker:** `runScoreStep` (apps/worker) union-er DB-kildedyr over seedet (DB vinner)
+          via en valgfri `welfareSources`-store-port (mirror `dataBorrows`-porten i `PipelineStores`);
+          utelatt/feilende ⇒ kun seed. For ingredienser DB reklassifiserer byttes SEED-rubrikkens
+          velferdsbevis ut med rubrikken for det aktive kildedyret (matchet på deterministiske id-er;
+          admin-velferd urørt), også for utkast-id-er (Codex P2-paritet). Tester med fake store.
+    - [ ] **Slice 4 – admin-UI:** `/admin/welfare-source` (korpus-søk på vanlig navn + velg kildedyr fra
+          `WelfareSourceAnimal` + fritekst-begrunnelse; server-actions; AdminNav-lenke). Speiler
+          `/admin/data-borrow`. ⚠️ Brukerrettet UI – pause for repo-eier-test før merge.
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 
