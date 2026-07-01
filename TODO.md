@@ -490,8 +490,19 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           «Kildedyr»). Speiler `/admin/data-borrow`. Repo-eier testet i UI før merge. **ADR 0131-speil-
           kjeden er nå komplett ende-til-ende: admin redigerer kildedyr → DB → web-skåringen leser DB∪seed
           live (worker via store-port når en Supabase-store wires inn i fil-pipelinen).**
-  - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
-        til steg).
+  - [~] **Full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet til steg,
+        ADR 0145):** mise en place-beholdere er nå et førsteklasses, maskinlesbart domene-primitiv.
+    - [x] **Slice 1 – domene-primitiv + konsistenssjekk:** `RecipeStepContainer` (`{ id, label }`) +
+          additive `RecipeStep`-felter `introducesContainers`/`usesContainerIds` (etikett defineres ÉN
+          gang der beholderen innføres; senere steg refererer via id). Ren `checkStepContainerConsistency`
+          flagger ukjent/for-tidlig-brukt/dobbelt-innført/ubrukt beholder. Additivt/bakoverkompatibelt
+          (tomme felter ⇒ ingen funn). ADR 0145 + Vitest. Ingen DB/UI/agent ennå.
+    - [ ] **Slice 2 – pipeline-deteksjon:** løft funnene til en `container_inconsistency`-review-issue
+          (søster til `unused_equipment`/`prep_cook_inconsistency`).
+    - [ ] **Slice 3 – agent-prompt:** bump `guided-step-generation` så agenten emitterer
+          `introducesContainers`/`usesContainerIds` (ikke bare fri tekst).
+    - [ ] **Slice 4 – utstyr/cook-visning:** ta beholderne inn i `gather_equipment`-steget og vis dem i
+          cook-UI-et; DB-persistens av feltene.
 
 ## Opprydding: alt oppskrifts-/ingrediensinnhold i databasen (DB som fasit)
 

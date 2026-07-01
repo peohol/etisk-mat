@@ -153,6 +153,8 @@ function RecipeStepFromEquipment(equipment: string[]) {
     text: "t",
     ingredientRefs: [],
     equipment,
+    introducesContainers: [],
+    usesContainerIds: [],
     dependsOn: [],
   };
 }

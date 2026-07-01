@@ -132,6 +132,18 @@ I veiledet modus blir flyten dermed: **finn frem matvarer → finn frem utstyr �
   (utstyr-seksjon, forberedelser/tilbered-separasjon, skjul/vis-seksjoner) avhenger av agent-generering
   og en utvidet `Recipe`/`RecipeStep`-modell.
 
+### Navngitte beholdere koblet til steg (ADR 0145)
+
+Beholder-reglene R1–R11 (ADR 0052) sier at forberedelsesstegene skal legge klargjorte ingredienser i
+NAVNGITTE mellomlagringsbeholdere, og tilberedingsstegene skal hente fra samme beholder. Dette var i
+starten kun fri tekst i stegets `text`. `RecipeStep` bærer nå beholder-koblingen maskinlesbart:
+`introducesContainers` (beholdere et forberedelsessteg fyller, med etikett) og `usesContainerIds`
+(beholder-id-er et tilberedingssteg henter fra). Etiketten defineres ÉN gang (der beholderen innføres),
+så seksjonene aldri kan vise to ulike navn for samme beholder. Den rene `checkStepContainerConsistency`
+verifiserer koblingen (ukjent/for tidlig brukt/dobbelt innført/ubrukt beholder). Gjenstår (egne slices):
+review-issue for pipelinen, agent-prompten som emitterer feltene, beholdere i utstyrssteget, og
+DB-persistens.
+
 ## Bevisst utelatt nå
 
 Ingen implementering i denne omgang. Notatet finnes for at funksjonen skal håndteres på et naturlig
