@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { IngredientGapDimension } from "@etisk-mat/domain";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
-import { getIngredientGapHintRepository } from "@/lib/supabase/ingredient-gap-hint";
+import {
+  getIngredientGapHintRepository,
+  loadGapHintsForIngredient,
+} from "@/lib/supabase/ingredient-gap-hint";
 
 export type GapHintResult = { ok: true } | { ok: false; error: string };
 
@@ -96,12 +99,18 @@ export async function dismissGap(input: {
   const repo = getIngredientGapHintRepository();
   if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig akkurat nå." };
 
+  const ingredientId = input.ingredientId.trim();
   const user = await getAuthenticatedUser();
+  // Bevar en ev. tidligere kommentar/kilde ved skjuling (upsert-en ville ellers overskrevet dem med
+  // NULL). Dismiss kan også gjelde et hull UTEN eksisterende hint – da er innholdet tomt (lovlig).
+  const existing = (await loadGapHintsForIngredient(ingredientId)).get(dimension.data);
   try {
     await repo.upsert({
-      ingredientId: input.ingredientId.trim(),
+      ingredientId,
       dimension: dimension.data,
       status: "dismissed",
+      ...(existing?.comment ? { comment: existing.comment } : {}),
+      ...(existing?.sourceUrl ? { sourceUrl: existing.sourceUrl } : {}),
       ...(user?.email ? { submittedBy: user.email } : {}),
     });
   } catch {
