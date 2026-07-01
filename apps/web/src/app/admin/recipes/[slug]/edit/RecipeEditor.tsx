@@ -191,8 +191,8 @@ export function RecipeEditor({
             return (
               <li
                 key={line.position}
-                className={`flex flex-wrap items-center gap-3 rounded-lg border p-3 ${
-                  ls.removed ? "border-red-200 bg-red-50 opacity-70" : "border-gray-200"
+                className={`flex flex-wrap items-center gap-3 em-card p-3 ${
+                  ls.removed ? "em-card--danger opacity-70" : ""
                 }`}
               >
                 <span className="min-w-[10rem] flex-1 font-medium text-gray-900">{line.name}</span>
@@ -280,7 +280,7 @@ export function RecipeEditor({
             {added.map((line) => (
               <li
                 key={line.key}
-                className="flex flex-wrap items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3"
+                className="flex flex-wrap items-center gap-3 em-card em-card--added p-3"
               >
                 <span className="min-w-[10rem] flex-1 font-medium text-gray-900">
                   {line.name}{" "}
@@ -463,8 +463,8 @@ function EquipmentEditor({
           {equipment.map((name) => (
             <li
               key={name}
-              className={`flex items-center justify-between gap-3 rounded-lg border p-3 ${
-                removed.has(name) ? "border-red-200 bg-red-50 opacity-70" : "border-gray-200"
+              className={`flex items-center justify-between gap-3 em-card p-3 ${
+                removed.has(name) ? "em-card--danger opacity-70" : ""
               }`}
             >
               <span className={removed.has(name) ? "text-gray-500 line-through" : "text-gray-900"}>
@@ -483,7 +483,7 @@ function EquipmentEditor({
           {added.map((name) => (
             <li
               key={`ny-${name}`}
-              className="flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3"
+              className="flex items-center justify-between gap-3 em-card em-card--added p-3"
             >
               <span className="text-gray-900">{name} (nytt)</span>
               <button

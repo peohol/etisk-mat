@@ -54,7 +54,7 @@ export function AgentSuggestionsReview({
         {suggestions.map((s) => {
           const done = approved.has(keyOf(s));
           return (
-            <li key={keyOf(s)} className="rounded-md border border-black/10 p-4">
+            <li key={keyOf(s)} className="em-card p-4">
               <div className="text-sm">
                 <span className="font-medium">{s.recipeTitle}</span>
                 {" – "}

@@ -116,7 +116,7 @@ export function SubstitutionsAdmin({
   return (
     <div className="mt-8 space-y-8">
       {recipes.map((recipe) => (
-        <section key={recipe.id} className="rounded-md border border-gray-200 p-4">
+        <section key={recipe.id} className="em-card p-4">
           <h2 className="text-lg font-semibold text-gray-900">{recipe.title}</h2>
           <ul className="mt-3 divide-y divide-gray-100">
             {recipe.lines.map((line) => {

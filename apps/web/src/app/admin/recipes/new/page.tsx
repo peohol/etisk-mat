@@ -129,7 +129,7 @@ export default async function NewRecipePage({
         {submissions.length === 0 ? (
           <p className="mt-3 text-sm text-gray-500">Ingen innsendte oppskrifter ennå.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-gray-200 rounded-md border border-gray-200">
+          <ul className="mt-3 em-card divide-y divide-gray-200">
             {submissions.map((submission) => {
               const preview = submission.rawText.replace(/\s+/g, " ").slice(0, 120);
               return (

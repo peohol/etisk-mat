@@ -51,7 +51,7 @@ function AttentionCard({
 /** En enkel telle-statistikk i oversikten. */
 function Stat({ value, label }: { value: number; label: string }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
+    <div className="em-card p-4">
       <div className="text-2xl font-semibold text-gray-900">{value}</div>
       <div className="mt-1 text-sm text-gray-600">{label}</div>
     </div>
@@ -71,7 +71,7 @@ function ToolLink({
     <li>
       <Link
         href={href}
-        className="block rounded-lg border border-gray-200 p-4 transition hover:border-gray-400 hover:bg-gray-50"
+        className="block em-card p-4 transition hover:shadow-md"
       >
         <span className="font-medium text-gray-900">{title}</span>
         <span className="mt-1 block text-sm text-gray-600">{description}</span>
