@@ -403,7 +403,11 @@ export default async function IngredientDetailPage({
   const impact =
     !published && liveDetail
       ? liveDetail.impact
-      : ingredientImpactScores(ingredient, welfareExpansion.welfareEvidenceByIngredientId);
+      : ingredientImpactScores(
+          ingredient,
+          welfareExpansion.welfareEvidenceByIngredientId,
+          adminEvidence,
+        );
   const environmentScore = impact.environmentScore;
   const environmentSources = impact.environmentSources;
   const welfareScore = impact.welfareScore;

@@ -50,11 +50,14 @@ begin
     where subject_id = p_subject_id and dimension = p_dimension;
   for item in select * from jsonb_array_elements(items)
   loop
+    -- Skriv ALLTID under kallets ingrediens + dimensjon (p_subject_id/p_dimension), aldri payloadens
+    -- egne subjectId/dimension – så DB-en selv håndhever at et sett kun kan gjelde ÉN ingrediens/dimensjon
+    -- (defense-in-depth; repository-laget validerer også dette). Hele beviset lagres uendret som `evidence`.
     insert into ingredient_admin_evidence (id, subject_id, dimension, evidence, created_at, updated_at)
     values (
       item->>'id',
-      item->>'subjectId',
-      item->>'dimension',
+      p_subject_id,
+      p_dimension,
       item,
       now(),
       now()
