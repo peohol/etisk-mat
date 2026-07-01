@@ -472,9 +472,10 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           utelatt/feilende ⇒ kun seed. For ingredienser DB reklassifiserer byttes SEED-rubrikkens
           velferdsbevis ut med rubrikken for det aktive kildedyret (matchet på deterministiske id-er;
           admin-velferd urørt), også for utkast-id-er (Codex P2-paritet). Tester med fake store.
-    - [ ] **Slice 4 – admin-UI:** `/admin/welfare-source` (korpus-søk på vanlig navn + velg kildedyr fra
-          `WelfareSourceAnimal` + fritekst-begrunnelse; server-actions; AdminNav-lenke). Speiler
-          `/admin/data-borrow`. ⚠️ Brukerrettet UI – pause for repo-eier-test før merge.
+    - [~] **Slice 4 – admin-UI:** `/admin/welfare-source` (korpus-søk på vanlig navn – kun ANIMALSKE
+          ingredienser – + velg kildedyr fra `WelfareSourceAnimal` + fritekst-begrunnelse; server-actions
+          med admin-auth; AdminNav-lenke «Kildedyr»). Speiler `/admin/data-borrow`. ⚠️ Brukerrettet UI –
+          PR åpnet, pauset for repo-eier-test i UI før merge.
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 
