@@ -49,6 +49,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   admin-etiketter på `/admin/welfare-source`; DB-migrasjon utvider `source_animal`-CHECK-en (kjørt mot DEV).
   Alle rubrikk-dekte norske landdyr (melkeku, verpehøne, sau/lam, geit, gris, slaktekylling) + fisk har nå
   rubrikk; øvrige dyr (f.eks. kalkun/and) forblir «Ikke vurdert» til egne rubrikker lages.
+- ✅ **Fase A – agentene lager gode oppskrifter ende-til-ende, bevist (2026-07-01, #440):** kjørte
+  pipelinen på fem NYE Wikibooks Cookbook-oppskrifter via Routine-fil-håndtrykket (uten API-nøkkel).
+  **Havregrøt** kjørt HELT til `published`; **Falafel** + **Rød linsesuppe** til `needs_review`
+  (publiseringsgaten ruter uspesifisert mengde / mengde-i-notat til review, som designet);
+  **Hummus** (oversiktsside) korrekt avvist `not_a_recipe`. **Bugfiks:** levedyktighets-/tom-side-gaten
+  ignorerte datalån (ADR 0130/0131) – en låntaker (kajennepepper ← chilipulver) holdt Falafel feilaktig
+  tilbake, og ga falsk `missing_nutrition`-review; gaten, dekningsrapporten OG review-detektoren er nå
+  lån-bevisste (delt `recipeBorrowedNutrition`, samme lån som skåringen). Korpus utvidet med 6
+  kildebelagte Matvaretabellen-ingredienser (kikerter, pitabrød, solsikkeolje, spisskummen, korianderfrø,
+  laurbærblad). Ærlig kvalitetsrapport + sju funn i `docs/reports/fase-a-oppskrifts-pipeline-2026-07-01.md`.
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
@@ -835,6 +845,24 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       [--limit N] [--dry-run]`. Testet med injisert nett (ingen live crawling i CI). GJENSTÅR
       (MANUELT/repo-eier): legg `en.wikibooks.org` i egress-allowlisten – uten det svarer hentingen
       403 og crawleren feiler forklarende. Per-domene må fortsatt godkjennes enkeltvis før crawling.
+- [ ] **Oppfølging fra Fase A-kjøringen (2026-07-01, #440 – se `docs/reports/fase-a-oppskrifts-pipeline-2026-07-01.md`):**
+  - [ ] **acquire-gaps navne-matcher bommer på norske variantnavn:** «koriander malt» traff ikke
+        «Korianderfrø», «kajennepepper» ikke «Pepper, cayenne, rød», «laurbærblad» ikke «Laurbærblad,
+        tørket» – selv om alle finnes i Matvaretabellen. Oppskrifter holdes da unødig tilbake. Styrk
+        matcheren (ordrekkefølge-uavhengig token-match, «malt/tørket»-synonymer, bedre æ/ø/å-folding),
+        eller la den foreslå kandidat-food-id-er til review i stedet for å gi opp.
+  - [ ] **`servings` påkrevd selv når kilden mangler det:** `Recipe.servings` er påkrevd, så
+        standardiserings-agenten må anslå et tall (Falafel-kilden oppga ingen). Vurder valgfritt felt,
+        eller dokumentér at et anslag er tillatt for `servings` spesifikt.
+  - [ ] **Kanoniserings-prompten blir «stale» rett etter acquire-gaps:** prompten skrives ved import
+        (før acquire utvider korpuset); ferskhetssjekken regenererer den ved submit, men det koster en
+        ekstra svarrunde. (Re)generer kanoniserings-prompten ETTER acquire-gaps.
+  - [ ] **Cayenne kolliderer med «pepper»-sluggen:** `acquire --food-id 06.165` gir slug «pepper» →
+        kolliderer med `ing-mvt-pepper`. Egen kildebelagt cayenne krever en slug-strategi som skiller
+        den; dekkes i dag av datalånet fra chilipulver (ADR 0130).
+  - [ ] **Ekstraksjon aksepterer under-spesifiserte «maler»:** Fried Rice er en teknikk-mal (ingen
+        mengder, stor valgfri seksjon), men godtas fordi den har liste + trinn. Vurder en heuristikk som
+        flagger oppskrifter der en stor andel linjer mangler mengde, som «mal – ikke publiserbar».
 
 ### Plattform
 - [x] **Koble til Supabase/Postgres** (env via `.env`, aldri i repo): koblet til og i aktiv bruk – 52
