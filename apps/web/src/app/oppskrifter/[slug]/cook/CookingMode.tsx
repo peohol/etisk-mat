@@ -140,6 +140,19 @@ function stepPreview(step: RecipeStep | undefined): string {
   return text.length <= 70 ? text : `${text.slice(0, 69).trimEnd()}…`;
 }
 
+/**
+ * Teksten som skal LESES OPP for et steg. For utstyrssteget speiler vi avkryssingslista
+ * (`equipmentItems`) i stedet for `step.text`: lista kan inneholde navngitte mellomlagringsbeholdere
+ * som ikke står i stegteksten (ADR 0145, `missingContainerLabels`), så håndfri-modus skal høre nøyaktig
+ * det samme som vises. Alle andre steg leses ordrett (beholderbruken står allerede i teksten, R11).
+ */
+function spokenTextForStep(step: RecipeStep, equipmentItems: readonly string[]): string {
+  if (step.kind === "gather_equipment" && equipmentItems.length > 0) {
+    return `Finn frem utstyret: ${equipmentItems.join(", ")}.`;
+  }
+  return step.text;
+}
+
 /** Leser opp en tekst på norsk (best-effort; gjør ingenting uten tale-API). */
 function speakText(text: string): void {
   try {
@@ -381,10 +394,11 @@ export function CookingMode({
     const active = steps[current];
     if (active === undefined) return;
     // Les hele teksten – for «Finn frem»-steget inneholder den selve lista (mengder + ingredienser),
-    // som er nettopp det håndfri-modus trenger.
-    speakText(active.text);
+    // som er nettopp det håndfri-modus trenger. Utstyrssteget leses fra avkryssingslista, som kan
+    // inneholde navngitte beholdere utenfor stegteksten (ADR 0145).
+    speakText(spokenTextForStep(active, equipmentItems));
     return () => cancelSpeech();
-  }, [current, readAloud, finished, steps]);
+  }, [current, readAloud, finished, steps, equipmentItems]);
 
   // Gå automatisk videre i det øyeblikket ALT som skal finnes frem er krysset av
   // (gjelder både ingrediens- og utstyrs-steget, og kun én gang per steg).
