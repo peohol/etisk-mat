@@ -268,13 +268,21 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         (c) pris-kortet vises nå ALLTID, med «mangler pris»-melding for ALLE brukere når pris mangler.
         Domene `IngredientGapHint` + tabell/RPC-er (kjørt mot DEV) + repository + ren deteksjonskjerne
         `missingGapDimensions`. «Ikke vurdert» vs. «ikke relevant» bevart (velferd kun når relevant).
-  - [ ] **Gjenstår bevisst – agent-KJØRINGEN som konsumerer hint-køen:** en frakoblet agent-arbeidsflyt
-        (mønster: `suggestSubstitutions`/`suggestWelfareSource` + Routine-håndtrykket, ADR 0140) som leser
-        en `submitted` hint fra `ingredient_gap_hints`, henter det manglende tallet DETERMINISTISK fra en
-        godkjent kilde (LLM tolker kun tekst/kilde – prinsipp 9) og sender det til review (ADR 0102/0113)
-        før det teller. Da forsvinner hullet av seg selv. Veivalg å avklare: om admins kilde-lenke (kan
-        være utenfor kilderegisteret) skal behandles som kilde-KANDIDAT til review (ADR 0051 – ingen fri
-        crawling), og hvor langt omgangen går (forslag→review vs. helt frem til enter_data).
+  - [~] **Gjenstår – AGENT-KJØRING som konsumerer hint-køen (ADR 0147, egen arv, bygger på PR #437):**
+        agenten leser et hint fra `ingredient_gap_hints`, tolker admins hint til en oppslagsnøkkel
+        (LLM = kun tekst, prinsipp 9), og henter det manglende tallet DETERMINISTISK fra en godkjent
+        kilde; forslag → review før det teller (ADR 0113). Admins kilde-lenke crawles aldri (ADR 0051).
+    - [x] **Slice 1 – domene-primitiv:** `GapFillSuggestion` + `gapFillSuggestionSchemaFor(ingredient,
+          dimensjon)` (bundet til hullet, aldri `published` direkte) + test. Speiler `WelfareSourceSuggestion`.
+    - [x] **Slice 2 – prompt + frakoblet workflow:** versjonert `gap-fill-source-selection@0.1.0`
+          (per-dimensjon oppslag; forbyr faktatall + crawling) + `suggestGapFill(input, client)` +
+          run-type `gap_fill_suggestion` (migrasjon) + tester.
+    - [ ] **Slice 3 – Routine-håndtrykk:** `pnpm agent gap-fill list/start/submit` leser hint-køen fra
+          Supabase, bygger konteksten (admin-kommentar/-URL + godkjent-domene-sjekk), og kjører den
+          DETERMINISTISKE innhentingen (Matvaretabellen/P&N/Kassalapp/velferd-rubrikk) med agentens
+          oppslagsnøkkel; skriver et sporbart forslag. Velferd kan gjenbruke `agent welfare-source`.
+    - [ ] **Slice 4 – admin-review-UI:** et godkjent forslag blir et kildebelagt `enter_data`-bevis
+          (ADR 0113) som teller i skåringen; hintet lukkes.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

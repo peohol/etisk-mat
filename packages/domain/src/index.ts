@@ -43,6 +43,7 @@ export * from "./substitutionSuggestion";
 export * from "./recipeMatching";
 export * from "./globalSubstitutions";
 export * from "./ingredientGapHint";
+export * from "./gapFillSuggestion";
 export * from "./userAccount";
 export * from "./shoppingList";
 export * from "./recipeStep";
