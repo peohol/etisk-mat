@@ -40,8 +40,8 @@ describe("guidedStepGenerationPrompt", () => {
     expect(prompt).toContain("mellomlagringsbeholdere");
   });
 
-  it("koder inn beholder-reglene R1–R11 (ADR 0052)", () => {
-    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.4.0");
+  it("koder inn beholder-reglene R1–R12 (ADR 0052/0145)", () => {
+    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.5.0");
     for (const rule of [
       "R1:",
       "R2:",
@@ -54,6 +54,7 @@ describe("guidedStepGenerationPrompt", () => {
       "R9:",
       "R10:",
       "R11:",
+      "R12:",
     ]) {
       expect(prompt).toContain(rule);
     }
@@ -81,6 +82,15 @@ describe("guidedStepGenerationPrompt", () => {
     // Åpenbart standardredskap (kniv/stekespade) skrives IKKE inn i teksten, kun på utstyrslisten.
     expect(prompt).toContain("stekespade");
     expect(prompt).toContain("utstyrslisten");
+  });
+
+  it("krever maskinlesbar beholder-kobling (R12, ADR 0145): introducesContainers + usesContainerIds", () => {
+    expect(prompt).toContain("R12:");
+    expect(prompt).toContain("introducesContainers");
+    expect(prompt).toContain("usesContainerIds");
+    // Stabil id + etikett der beholderen innføres; kun id-en gjenbrukes ved henting.
+    expect(prompt).toContain("MASKINLESBART");
+    expect(prompt).toContain("NØYAKTIG ÉN gang");
   });
 
   it("ber agenten referere ingredienslinjer på posisjon, ikke ingrediens-id", () => {

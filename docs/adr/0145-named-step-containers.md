@@ -54,6 +54,8 @@ kjerne + test, ingen DB/UI/agent ennå).
   (som ikke kan gjette beholder-tilhørighet) er upåvirket – ingen funn når feltene er tomme.
 - Oppfølging (egne slices, notert i `TODO.md`): (a) **gjort i Slice 2** – funnene løftes til en
   `container_inconsistency`-review-issue (`detectContainerInconsistencyReviewIssues`, `recipe_step`-warning,
-  rettes via `edit_steps`), wiret inn i pipeline-review-steget; (b) la agent-prompten emittere
-  `introducesContainers`/`usesContainerIds` (bump av `guided-step-generation`); (c) ta beholderne inn i
-  `gather_equipment`-steget og vise dem i cook-UI-et; (d) DB-persistens av feltene.
+  rettes via `edit_steps`), wiret inn i pipeline-review-steget; (b) **gjort i Slice 3** – agent-prompten
+  `guided-step-generation` (bumpet til `@0.5.0`) instruerer nå agenten om å emittere de strukturerte
+  beholder-feltene (`introducesContainers`/`usesContainerIds`, ny regel R12), ikke bare skrive beholderen
+  inn i trinnteksten (R11); output validerer mot `RecipeStep` som allerede bærer feltene; (c) ta beholderne
+  inn i `gather_equipment`-steget og vise dem i cook-UI-et; (d) DB-persistens av feltene.
