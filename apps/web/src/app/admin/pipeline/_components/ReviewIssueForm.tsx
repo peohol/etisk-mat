@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   reviewIssueGateLabel,
   valueBasesForDimension,
@@ -183,6 +183,12 @@ export function ReviewIssueForm({
     previewIssueResolution,
     INITIAL_PREVIEW,
   );
+  // Forhåndsvisningen gjelder ØYEBLIKKET admin klikket «Forhåndsvis effekt». Endrer admin handling eller
+  // et payload-felt etterpå, kan den viste effekten beskrive gammel input mens «Lagre beslutning» poster
+  // den nye – da må preview-panelet skjules til admin forhåndsviser på nytt (Codex P2). `stale` settes ved
+  // enhver feltendring i skjemaet og nullstilles idet en ny forhåndsvisning startes.
+  const [stale, setStale] = useState(false);
+  const hadResult = previewState.ok || previewState.error !== undefined;
   const allowsSetQuantity = actions.includes("set_quantity");
   const allowsEditSteps = actions.includes("edit_steps");
   const allowsEnterData = actions.includes("enter_data");
@@ -196,7 +202,13 @@ export function ReviewIssueForm({
   // Hvilken dimensjon hullet gjelder (avgjør hvilke enheter/grunnlag admin kan velge).
   const enterDataDimension = DIMENSION_BY_MISSING_KIND[issue.kind];
   return (
-    <form action={resolveIssue} className="em-card p-4">
+    <form
+      action={resolveIssue}
+      className="em-card p-4"
+      onChange={() => {
+        if (!stale) setStale(true);
+      }}
+    >
       <input type="hidden" name="candidateId" value={candidateId} />
       <input type="hidden" name="issueId" value={issue.id} />
       <div className="flex flex-wrap items-center gap-2">
@@ -439,6 +451,7 @@ export function ReviewIssueForm({
         <button
           type="submit"
           formAction={previewAction}
+          onClick={() => setStale(false)}
           disabled={previewPending}
           className="rounded border border-blue-300 px-3 py-1 text-sm font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-60"
         >
@@ -446,7 +459,13 @@ export function ReviewIssueForm({
         </button>
       </div>
 
-      <PreviewPanel state={previewState} pending={previewPending} />
+      {stale && hadResult ? (
+        <p className="mt-3 text-xs text-gray-500">
+          Feltene er endret – klikk «Forhåndsvis effekt» på nytt for oppdatert resultat.
+        </p>
+      ) : (
+        <PreviewPanel state={previewState} pending={previewPending} />
+      )}
     </form>
   );
 }
