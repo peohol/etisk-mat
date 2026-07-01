@@ -5,13 +5,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 ## Status (oppdatert – flere v1-utelatelser er nå bygd)
 
 **Bygd siden første grunnmur:**
-- ✅ Database/persistens: Supabase/Postgres koblet til, 37 migrasjoner (ADR 0011–0018 m.fl.).
+- ✅ Database/persistens: Supabase/Postgres koblet til, 52 migrasjoner (ADR 0011–0018 m.fl.).
 - ✅ Autentisering og brukerkontoer: Supabase Auth (konto, favoritter, handleliste, admin). ADR 0047/0105.
 - ✅ Versjonerte, kildeforankrede skåringsformler (helse `health@1.3.0` inkl. kostråd-matgruppe, miljø,
   dyrevelferd, etikk). Publiserte eksempel-/placeholderskår merkes `isExampleData` der det gjelder.
 - ✅ Kontrollert datainnhenting fra godkjente kilder (Matvaretabellen, SSB, Helsedirektoratet,
   Kassalapp) – ikke fri crawling.
 - ✅ Detaljsider for oppskrifter/ingredienser.
+- ✅ **Søk + «Hva kan jeg lage?»:** `/sok` søker på tvers av oppskrifter OG ingredienser (live fra DB per
+  forespørsel, med brukervurderinger + preferanser), og `/hva-kan-jeg-lage` (`PantryMatcher`) rangerer
+  oppskrifter etter hvilke ingredienser brukeren har. Globale brukerpreferanser (allergener/filter,
+  favoritter, handleliste) er koblet på tvers av flatene.
 - ✅ **Agent-kjøring (Routine) verifisert ende-til-ende + pipeline-stabilisert (2026-06-30):** den første
   reelle Routine-kjøringen avdekket og fikset flere pipeline-feil — ekstraksjon forkaster nå ikke-
   oppskrifter rent (ADR 0134, #387), uvurdert dyrevelferd gir ikke kunstig lav etikk (ADR 0135, #389),
@@ -49,7 +53,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
 - Agent-kjøring i drift via direkte modell-tilkobling (kjøres i dag via Claude Code Routines, ADR 0053).
-- Søk, bilder, deploy-konfigurasjon (Vercel).
+- Bilder; produksjons-deploy (Vercel preview er koblet til, prod-config gjenstår). (Søk + «Hva kan jeg
+  lage?» er nå bygd – se over.)
 
 ## Aktivt veikart: robust pipeline + produksjonsklart admin
 
@@ -85,8 +90,9 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
   - [x] `incorporate_subrecipe` (ADR 0114): admin oppgir underoppskriftens tekst for et
         `composite_ingredient`-issue → apply-laget legger den i Fase 1-innboksen (`RecipeSubmission`) med
         provenance tilbake til foreldreretten; tilbys i review-skjemaet. Innsendingen tas nå inn i
-        pipelinen via `intake-submissions` (ADR 0116). **Gjenstår (dypt):** selve innfletting-
-        aggregeringen (foreldrerett ← underoppskriftens skår, prinsipp 8).
+        pipelinen via `intake-submissions` (ADR 0116). Selve innfletting-aggregeringen (foreldrerett ←
+        underoppskriftens underliggende råvarer, prinsipp 8) er nå LØST via ADR 0120-kjeden under
+        (`buildEffectiveRecipe`) – komplett ende-til-ende.
   - [x] `borrow_data` (ADR 0115): admin låner næring fra en lignende ingrediens for et
         `missing_nutrition`/`borrowed_nutrition`-issue; lånte bevis bevarer kilde, men får lavere
         confidence + «lånt»-merking. Inkluderer `missing_nutrition`-deteksjon (gjenstod fra Fase 2).
@@ -107,8 +113,9 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         virker ende-til-ende. «Velg match»-feltet har nå autocomplete (`<datalist>`) over hele det
         kanoniske ingrediens-korpuset (Matvaretabellen + utkast) – admin søker på navn/id og velger,
         i stedet for å taste id-en (ikke-begrensende fallback til fri id beholdt).
-  - [~] **Gjenstår dypt (utenfor apply-handlingene):** underoppskrift-aggregering (foreldrerett ←
-        underoppskriftens underliggende råvarer, prinsipp 8). **Design klart (ADR 0120):** et
+  - [x] **Underoppskrift-aggregering (foreldrerett ← underoppskriftens underliggende råvarer, prinsipp 8) –
+        KOMPLETT ende-til-ende (ADR 0120/0121):** verifisert 2026-07-01 at hele kjeden er wiret (domene →
+        `buildEffectiveRecipe` → alle fire skårere → web + worker → `link_subrecipe` → visning). **Design (ADR 0120):** et
         deterministisk flat-ut-lag i `@etisk-mat/scoring` (`buildEffectiveRecipe`) bytter en
         `subRecipeId`-linje mot underoppskriftens egne ingredienslinjer, masse-skalert til mengden
         foreldreretten bruker, slik at de fire skårerne kjører uendret over de FAKTISKE råvarene
@@ -120,7 +127,7 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           (`recipeScoresV1`/`recipeHealthV2`/`recipePrice`/`recipeNutrients`).
     - [x] **Slice 4:** DB-migrasjon `recipe_ingredients.sub_recipe_id` (nullable FK → `recipes`,
           ON DELETE SET NULL) + RPC-er + repository-mapping + `verify.sql`-sjekk.
-    - [~] **Slice 5 – ta i bruk i kallerne + lenking:**
+    - [x] **Slice 5 – ta i bruk i kallerne + lenking:**
       - [x] **5a – web-visningspath:** `recipe-data.ts` bygger `pipelineRecipesById` og sender `recipesById`
             til skåre-/faktafunksjonene; ingrediens-/bevis-oppslagene utvides via `buildEffectiveRecipe` så
             de dekker underoppskriftens råvarer. `estimateRecipeEnvironmentPerServing` wiret på samme
@@ -128,8 +135,9 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
       - [x] **5b – worker-pipeline-skåring:** `runScoreStep` (apps/worker) løser refererte underoppskrifter
             transitivt via ny valgfri `CorpusPort.getRecipeById` (fil-storen leser `recipes/<id>.json`) og
             sender `recipesById` + utvidede ingrediens-/bevis-oppslag til `recipeScoresV1`.
-      - [ ] **5c – auto-lenking:** sett `subRecipeId` på foreldrelinjen når den inkorporerte
-            underoppskriften (ADR 0114) er publisert (apply/pipeline-laget).
+      - [x] **5c – lenking (ERSTATTET av admin-bekreftet flyt, ADR 0121):** repo-eier valgte admin-bekreftet
+            lenking (`link_subrecipe`) framfor automatisk lenking. Se Slice 5c under. Auto-lenking er dermed
+            bevisst forlatt.
     - [x] **Slice 6:** oppskriftsvisningen viser nå «underoppskrift «X»: råvare, råvare …» under en
           `subRecipeId`-linje (RecipeView-modellen bærer `subRecipe`-sammensetningen, bygd fra
           `buildEffectiveRecipe`s `lineOrigins`). No-op for vanlige linjer.
@@ -479,10 +487,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           `loadActiveBorrowExpansion` (server-only).
       - [x] **4a – ingredienssiden:** `/ingredienser/[slug]` leser DB∪seed per forespørsel → lånt næring,
             «lånt fra X»-banner og lånt tetthet slår ut uten ny deploy. Tester. (#372)
-      - [~] **4b – oppskriftsskåring:** `pipelineRecipeView(recipe, expansion)` + `publishedRecipeViews()`
+      - [x] **4b – oppskriftsskåring:** `pipelineRecipeView(recipe, expansion)` + `publishedRecipeViews()`
             bruker DB∪seed per forespørsel (rekalkulert kun når DB-lån finnes; rask seed-sti ellers,
-            request-memoisert). Tester for at et lån endrer kcal-dekning/helseskår.
-      - [~] **4c – ingrediens-katalog:** per-forespørsel `loadPublishedIngredients()`/
+            request-memoisert). Verifisert 2026-07-01: `recipe-data.ts` bruker `loadActiveBorrowExpansion`.
+            Tester for at et lån endrer kcal-dekning/helseskår.
+      - [x] **4c – ingrediens-katalog:** per-forespørsel `loadPublishedIngredients()`/
             `loadPublishedIngredientBySlug()` (DB∪seed): DB-utlånere får alltid en oppføring/side
             (sporbarhet) + lånt tetthet i katalogen. Ingrediens-liste + -detaljside bruker den.
             Statisk seed-katalog beholdt for synkrone konsumenter. Tester.
@@ -721,10 +730,13 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       feilaktige flaskevannsraden (~7,93 kr/kg) er fjernet fra snapshotet. Vi priser vann verken til
       flaskevann eller en oppdiktet 0 – vi UTELATER det (prinsipp 9). Identifisert via Codex-review av
       PR #388 (Gulrotsuppe).
-- [ ] **`acquire-welfare` for norsk meieri (matfløte):** `ing-mvt-matflote` har 0 % konfidens på
-      dyrevelferd. Kjør `acquire-welfare` for norsk meieri (bekreft norsk opphav), ellers forblir
-      etikkskåren for meieri-oppskrifter capped på 25. Gjelder Gulrotsuppe (PR #388) og fremtidige
-      oppskrifter med meieri.
+- [x] **Dyrevelferd for norsk meieri (matfløte) – LØST via ADR 0136:** `ing-mvt-matflote` arver nå
+      melkeku-velferden deterministisk (kildedyr = melkeku; alle norske kumelkprodukter deler samme
+      velferd). Ingrediensen står i den kuraterte `CATTLE_WELFARE_SELECTION` i `@etisk-mat/impact`
+      (konfidens 0,3, ikke 0 %), så etikkskåren for meieri-oppskrifter er ikke lenger kunstig capped.
+      Egen `acquire-welfare`-agentkjøring er ikke nødvendig for matfløte. (Den tomme
+      `acquired-welfare-sources.json` gjelder kun den AGENT-auto-innhentede stien; det kuraterte
+      kode-seedet dekker matfløte.)
 - [~] Konkretiser **godkjente** kilder: vurder lisens/bruksrett og sett `approvalStatus = approved` per kilde. Kandidatliste + `SourceRecord`-register + praktisk vurderingsflyt (`/admin/sources`, `docs/source-policy/source-approval-policy.md`) er på plass. **Matvaretabellen er menneskelig godkjent for `nutrition`** (første reelle approved-kilde), og en **kontrollert testimport av 3–5 ingredienser** er gjennomført (`packages/matvaretabellen/`). Gjenstår: vurdering av øvrige kandidatkilder per dimensjon, og oppskalering av importen (mappingreview, workflow, DB, UI).
 - [x] Enhetshåndtering for antall/stykk: `stk` innført, med standardvekt `gramPerPiece` eller eksplisitt `canonicalQuantity` som sporbart grunnlag (ADR 0006).
 - [x] Tetthetsbasert konvertering volum→masse (`ml`→`g`) der `densityGramPerMl` finnes: forklarbart
@@ -801,7 +813,7 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       403 og crawleren feiler forklarende. Per-domene må fortsatt godkjennes enkeltvis før crawling.
 
 ### Plattform
-- [x] **Koble til Supabase/Postgres** (env via `.env`, aldri i repo): koblet til og i aktiv bruk – 36
+- [x] **Koble til Supabase/Postgres** (env via `.env`, aldri i repo): koblet til og i aktiv bruk – 52
       migrasjoner, Supabase Auth (konto/favoritter/handleliste/admin). Se ADR 0011–0018, 0047, 0105.
 - [~] **Frakoblet agent-kjøringslag (`@etisk-mat/agents`, ADR 0030):** `ModelClient`-port + `runAgent`
       som validerer modell-output mot domeneskjema og pakker det i en `ProvenanceRun` (succeeded/
@@ -849,7 +861,10 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       skåringsmetodikk-beslutninger), ekte leverandør-adapter, Inngest-trigger.
 - [ ] Sett opp Inngest-trigger i `apps/worker` (kobler arrangementer til `standardizeRecipe` m.fl.).
 - [x] Legg til `.env.example` når miljøvariabler trengs (finnes i repo-rota).
-- [ ] Deploy-oppsett (Vercel).
+- [~] Deploy-oppsett (Vercel): Vercel-prosjektet `etisk-mat-web` (root `apps/web`) er koblet til og
+      bygger **preview-deployments** på PR-er automatisk (bekreftet 2026-07-01). Gjenstår: bekreft/sett opp
+      produksjons-deploy (domene, miljøvariabler/secrets i Vercel, evt. `vercel.json`) og verifiser at
+      live-DB-lesingen fungerer i prod-miljøet.
 
 ### Verktøy/CI
 - [x] ~~Vurder `eslint-config-next`~~ – dekket: `@next/eslint-plugin-next` (både `recommended` og

@@ -129,7 +129,7 @@ endringer – ikke for ting med et fornuftig standardvalg.
 ## Status: hva som er bygd, og hva som gjenstår
 
 **Nå på plass (oppdatert):**
-- **Database/persistens:** Supabase/Postgres er koblet til og i aktiv bruk (36 migrasjoner; kilder,
+- **Database/persistens:** Supabase/Postgres er koblet til og i aktiv bruk (52 migrasjoner; kilder,
   bevis, ingredienser, oppskrifter, skårer, provenans, brukervurderinger, handlelister, admin-review).
   Se ADR 0011–0018 m.fl.
 - **Auth + brukerkontoer:** Supabase Auth (innlogging, konto, favoritter, handleliste, admin-allowlist).
