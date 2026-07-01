@@ -31,8 +31,10 @@ function buildRecipe(): Recipe {
         id: "33333333-3333-4333-8333-333333333333",
         order: 0,
         kind: "combine",
-        text: "Bland alt",
+        text: "Bland alt i røreskålen",
         equipment: ["Visp"],
+        introducesContainers: [{ id: "roreskal", label: "røreskål" }],
+        usesContainerIds: ["roreskal"],
       },
     ],
     ingredients: [
@@ -83,7 +85,12 @@ describe("recipeRow visningsfelter (ADR 0136)", () => {
     expect(restored.preparationSteps).toEqual(["Hakk hvitløken"]);
     expect(restored.cookingSteps).toEqual(["Stek alt sammen"]);
     expect(restored.structuredSteps).toHaveLength(1);
-    expect(restored.structuredSteps?.[0]?.text).toBe("Bland alt");
+    expect(restored.structuredSteps?.[0]?.text).toBe("Bland alt i røreskålen");
+    // Navngitte beholdere koblet til steg (ADR 0145) rir med i structured_steps-jsonb-en.
+    expect(restored.structuredSteps?.[0]?.introducesContainers).toEqual([
+      { id: "roreskal", label: "røreskål" },
+    ]);
+    expect(restored.structuredSteps?.[0]?.usesContainerIds).toEqual(["roreskal"]);
     expect(restored.ingredients[0]?.countedUnit).toBe("fedd");
     expect(restored.ingredients[0]?.form).toBe("finhakket");
   });

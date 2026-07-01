@@ -57,5 +57,10 @@ kjerne + test, ingen DB/UI/agent ennå).
   rettes via `edit_steps`), wiret inn i pipeline-review-steget; (b) **gjort i Slice 3** – agent-prompten
   `guided-step-generation` (bumpet til `@0.5.0`) instruerer nå agenten om å emittere de strukturerte
   beholder-feltene (`introducesContainers`/`usesContainerIds`, ny regel R12), ikke bare skrive beholderen
-  inn i trinnteksten (R11); output validerer mot `RecipeStep` som allerede bærer feltene; (c) ta beholderne
-  inn i `gather_equipment`-steget og vise dem i cook-UI-et; (d) DB-persistens av feltene.
+  inn i trinnteksten (R11); output validerer mot `RecipeStep` som allerede bærer feltene; (c) **gjort i
+  Slice 4** – cook-UI-et tar beholderne inn i «Finn frem utstyret»-sjekklista (uten å duplisere det
+  agenten alt førte opp) og viser «Ha klart i …»/«Hent fra …» per steg (rene hjelpere i
+  `apps/web/src/lib/step-containers.ts`); (d) **allerede dekket** – beholder-feltene rir med i den
+  eksisterende `structured_steps`-jsonb-en (ADR 0136) og round-tripper gjennom `RecipeStep.parse` uten
+  migrasjon (verifisert i `recipeRow.test.ts`). **ADR 0145-kjeden er nå komplett ende-til-ende, og
+  Fase 8s siste punkt er ferdig.**
