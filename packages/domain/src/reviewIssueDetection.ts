@@ -344,31 +344,44 @@ export function detectContainerInconsistencyReviewIssues(
 ): ReviewIssue[] {
   if (structuredSteps === undefined || structuredSteps.length === 0) return [];
   const stepTextByOrder = new Map(structuredSteps.map((step) => [step.order, step.text]));
-  return checkStepContainerConsistency(structuredSteps).map((problem) => {
+  const issues: ReviewIssue[] = [];
+  // Deduper på (delfeil, steg, beholder): samme steg kan liste samme beholder-id flere ganger, som
+  // ellers ville gitt to identiske issues. `problem.kind` går også inn i id-en (via `discriminator`),
+  // slik at to ULIKE delfeil for samme beholder/steg (f.eks. duplicate_introduction + unused_container)
+  // får hver sin id – ellers ville én resolusjon skjult begge.
+  const seen = new Set<string>();
+  for (const problem of checkStepContainerConsistency(structuredSteps)) {
+    const dedupeKey = `${problem.kind}|${problem.stepOrder}|${problem.containerId}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
     const name = problem.label ?? problem.containerId;
     const stepText = stepTextByOrder.get(problem.stepOrder) ?? `steg ${problem.stepOrder + 1}`;
-    return ReviewIssue.parse({
-      id: deriveReviewIssueId({
+    issues.push(
+      ReviewIssue.parse({
+        id: deriveReviewIssueId({
+          kind: "container_inconsistency",
+          candidateId,
+          stepOrder: problem.stepOrder,
+          containerId: problem.containerId,
+          discriminator: problem.kind,
+        }),
         kind: "container_inconsistency",
+        severity: "warning" satisfies ReviewIssueSeverity,
+        subjectType: "recipe_step",
         candidateId,
         stepOrder: problem.stepOrder,
-        containerId: problem.containerId,
+        explanation: containerProblemExplanation(problem.kind, name, stepText),
+        context: {
+          problemKind: problem.kind,
+          containerId: problem.containerId,
+          ...(problem.label ? { containerLabel: problem.label } : {}),
+          stepText,
+        },
+        detectedAt,
       }),
-      kind: "container_inconsistency",
-      severity: "warning" satisfies ReviewIssueSeverity,
-      subjectType: "recipe_step",
-      candidateId,
-      stepOrder: problem.stepOrder,
-      explanation: containerProblemExplanation(problem.kind, name, stepText),
-      context: {
-        problemKind: problem.kind,
-        containerId: problem.containerId,
-        ...(problem.label ? { containerLabel: problem.label } : {}),
-        stepText,
-      },
-      detectedAt,
-    });
-  });
+    );
+  }
+  return issues;
 }
 
 /** Én ingredienslinje med fakta deteksjonen av manglende dyrevelferdsdata trenger (gathered av kalleren). */

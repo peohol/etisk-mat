@@ -364,6 +364,32 @@ describe("detectContainerInconsistencyReviewIssues", () => {
     expect(new Set(issues.map((i) => i.id)).size).toBe(2);
   });
 
+  it("gir distinkte id-er når samme beholder/steg gir to ULIKE delfeil", () => {
+    // Ett steg innfører «bolle» to ganger og beholderen brukes aldri → duplicate_introduction OG
+    // unused_container på samme (steg, beholder). Uten delfeil-diskriminant ville de kollidert.
+    const steps = [
+      step({
+        order: 0,
+        kind: "prep",
+        introducesContainers: [
+          { id: "bolle", label: "bolle A" },
+          { id: "bolle", label: "bolle B" },
+        ],
+      }),
+    ];
+    const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
+    const kinds = issues.map((i) => (i.context as { problemKind: string }).problemKind).sort();
+    expect(kinds).toEqual(["duplicate_introduction", "unused_container"]);
+    expect(new Set(issues.map((i) => i.id)).size).toBe(2);
+  });
+
+  it("deduplikerer identiske delfeil (samme beholder listet flere ganger på ett steg)", () => {
+    const steps = [step({ order: 0, kind: "cook", usesContainerIds: ["saus", "saus"] })];
+    const issues = detectContainerInconsistencyReviewIssues("cand-1", steps, TS);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.context).toMatchObject({ problemKind: "unknown_container", containerId: "saus" });
+  });
+
   it("flagger en ubrukt beholder", () => {
     const steps = [
       step({
