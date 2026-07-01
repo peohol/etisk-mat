@@ -32,9 +32,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   (ADR 0140):** `suggestWelfareSource` kjøres ende-til-ende via Routine-fil-håndtrykket
   (`pnpm agent welfare-source start/submit`, ingen API-nøkkel) – entydig kildedyr persisteres
   deterministisk i `acquired-welfare-sources.json`, «usikker» → admin. **DB/admin-redigering av kildedyr
-  er nå under arbeid (ADR 0131-speil):** DB-tabell + repository + impact-seam + web DB∪seed-loader er på
-  plass (#414/#415/#416/#417), og worker-skåringen union-er nå òg DB-kildedyr (slice 3c); gjenstår
-  admin-UI (slice 4). Gris/slaktekylling mangler fortsatt rubrikk → «Ikke vurdert».
+  er nå KOMPLETT (ADR 0131-speil, #414/#415/#416/#417/#419/#421):** repo-eier kan legge inn/endre/fjerne
+  kildedyr på `/admin/welfare-source`, og både web-visningen og worker-skåringen plukker opp DB∪seed
+  (DB vinner) per forespørsel. Gris/slaktekylling mangler fortsatt rubrikk → «Ikke vurdert».
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
@@ -449,11 +449,13 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
       - [x] **4d – worker:** `runScoreStep` union-er DB-lån over kode-seedet (DB vinner) via en valgfri
             `dataBorrows`-store-port (`PipelineStores.dataBorrows`); utelatt ⇒ kun seed (filpipelinen
             har ingen Supabase ennå). Tester med fake store. Delt `unionIngredientDataBorrows` i domenet.
-  - [~] **Redigerbare kildedyr i DB + admin-UI (ADR 0131-speil):** løft kildedyr-klassifiseringen
+  - [x] **Redigerbare kildedyr i DB + admin-UI (ADR 0131-speil):** løft kildedyr-klassifiseringen
         (ADR 0136/0138) fra kuratert kode-seed til en DB-tabell + admin-UI, så repo-eier kan legge inn/
         endre/fjerne kildedyr uten kode. Speiler datalån (ADR 0130/0131) NØYAKTIG: DB + atomisk RPC +
         repository + DB∪seed-wiring + admin-UI, «DB vinner, seed som fallback». Velferdstallene er fortsatt
-        deterministiske (prinsipp 9); DB endrer kun HVILKET kildedyr en ingrediens klassifiseres som. Slices:
+        deterministiske (prinsipp 9); DB endrer kun HVILKET kildedyr en ingrediens klassifiseres som.
+        **KOMPLETT** (DB + repository + impact-seam + web (ingredienssside + oppskriftsskåring) + worker +
+        admin-UI, alle med DB∪seed). Slices:
     - [x] **Slice 1 (#414) – DB-migrasjon:** `ingredient_welfare_sources` (text-nøkkel `ingredient_id`,
           `source_animal` CHECK mot `WelfareSourceAnimal`-vokabularet, `rationale`, nullable
           `provenance_run_id`) + atomisk upsert/delete-RPC (service_role) + `verify.sql`. Kjørt mot DEV.
@@ -472,10 +474,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           utelatt/feilende ⇒ kun seed. For ingredienser DB reklassifiserer byttes SEED-rubrikkens
           velferdsbevis ut med rubrikken for det aktive kildedyret (matchet på deterministiske id-er;
           admin-velferd urørt), også for utkast-id-er (Codex P2-paritet). Tester med fake store.
-    - [~] **Slice 4 – admin-UI:** `/admin/welfare-source` (korpus-søk på vanlig navn – kun ANIMALSKE
-          ingredienser – + velg kildedyr fra `WelfareSourceAnimal` + fritekst-begrunnelse; server-actions
-          med admin-auth; AdminNav-lenke «Kildedyr»). Speiler `/admin/data-borrow`. ⚠️ Brukerrettet UI –
-          PR åpnet, pauset for repo-eier-test i UI før merge.
+    - [x] **Slice 4 (#421) – admin-UI:** `/admin/welfare-source` (korpus-søk på vanlig navn – kun ANIMALSKE
+          ingredienser, utenlandsk meieri utelatt via `NON_NORWEGIAN_DAIRY_IDS` (Codex P2) – + velg kildedyr
+          fra `WelfareSourceAnimal` + fritekst-begrunnelse; server-actions med admin-auth; AdminNav-lenke
+          «Kildedyr»). Speiler `/admin/data-borrow`. Repo-eier testet i UI før merge. **ADR 0131-speil-
+          kjeden er nå komplett ende-til-ende: admin redigerer kildedyr → DB → web + worker skårer.**
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 
