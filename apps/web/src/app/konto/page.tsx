@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { CaveatBox, Icon } from "@etisk-mat/ui";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
+import { ingredientSearchItems } from "@/lib/search-data";
+import type { PersistedPreferences } from "@/lib/preferences/types";
 import { AuthChangeBeacon } from "./AuthChangeBeacon";
 import { AuthForms } from "./AuthForms";
 import { ChangePasswordForm } from "./ChangePasswordForm";
 import { DeleteAccount } from "./DeleteAccount";
+import { SubstitutionPreferences } from "./SubstitutionPreferences";
+import { loadPreferences } from "./preferences-actions";
 import { signOut } from "./actions";
 
 export const metadata: Metadata = {
@@ -27,6 +31,16 @@ export default async function KontoPage({
   const configured = isSupabaseAuthConfigured();
   const user = configured ? await getAuthenticatedUser() : null;
   const { feil, slettet, passordEndret, neste } = await searchParams;
+
+  // Globale bytteregler lagres i brukerpreferansene (Supabase for innloggede).
+  const userPrefs = user ? await loadPreferences() : null;
+  const serverInitial: PersistedPreferences | null = userPrefs
+    ? {
+        pantryIngredientIds: userPrefs.pantryIngredientIds,
+        ingredients: userPrefs.ingredients,
+        recipeFilters: userPrefs.recipeFilters,
+      }
+    : null;
 
   return (
     // Smal, midtstilt side: skjema/kontokort trenger ikke full sidebredde. Vi snevrer inn HELE
@@ -85,6 +99,12 @@ export default async function KontoPage({
                 </button>
               </form>
             </div>
+
+            <SubstitutionPreferences
+              isLoggedIn
+              serverInitial={serverInitial}
+              ingredients={ingredientSearchItems}
+            />
 
             <ChangePasswordForm />
 
