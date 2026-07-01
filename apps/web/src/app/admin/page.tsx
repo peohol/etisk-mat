@@ -202,6 +202,11 @@ export default async function AdminLandingPage() {
             description="Legg inn hva en ingrediens kan byttes ut med. Vises på oppskriftssiden og i matlagingsmodus."
           />
           <ToolLink
+            href="/admin/gap-fill"
+            title="Forslag til manglende data"
+            description="Ingredienser som mangler pris eller klima- og miljøtall. Systemet foreslår en verdi fra en godkjent kilde – godkjenn med ett klikk, så legges den inn."
+          />
+          <ToolLink
             href="/admin/data-borrow"
             title="Datalån"
             description="La en ingrediens som mangler egne tall låne næring/vekt fra en svært lik ingrediens (f.eks. limesaft fra sitronsaft)."

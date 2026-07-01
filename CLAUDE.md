@@ -110,6 +110,27 @@ Standard løkke for hver oppgave:
 Spør kun (via `AskUserQuestion`) ved ekte veivalg, tvetydige reviews eller arkitektonisk vesentlige
 endringer – ikke for ting med et fornuftig standardvalg.
 
+### Admin-flatens UX (ufravikelig)
+
+Admin-brukeren er en **ikke-teknisk innholdsredaktør** som redigerer oppskrifter og ingredienser –
+IKKE en systemadministrator, utvikler eller repo-eier, og har **ingenting** med Claude Code, GitHub,
+terminalen, Supabase eller pipelinen å gjøre. Alt slikt teknisk skal skje **i bakgrunnen**.
+
+Derfor, for ALT som bygges i `/admin`:
+
+- **Høyt abstraksjonsnivå, dagligdags norsk.** Det skal være klinkende klart for en helt vanlig person
+  hvilken **problemstilling** som skal løses og hvilke **valg** man har. Anta null forhåndskunnskap.
+- **Ingen sjargong eller interne begreper** i UI-et: ikke «oppslagsnøkkel», «fixtures», «P&N»,
+  «dimensjon»-koder, «provenance», «materialisere», «acquire», run-typer, filnavn e.l. Bruk
+  menneskelige ord («pris», «klimaavtrykk», «kilde», «foreslått verdi»).
+- **Aldri be admin gjøre en teknisk operasjon** – aldri en terminalkommando, et Git-/GitHub-steg, en
+  fil å committe, eller «kjør dette skriptet». En handling fullføres med **ett klikk** i UI-et, og
+  systemet ordner resten selv.
+- **Tydelige handlinger og tilbakemelding:** knapper med klart språk («Godkjenn», «Avvis»), en kort
+  forklaring av hva som skjer, og en synlig bekreftelse etterpå.
+
+Bygg admin-flaten som om brukeren er teknisk inkompetent og bare vil ha noe enkelt å forholde seg til.
+
 ## Konvensjoner
 
 - TypeScript i `strict`-modus. Unngå `any`.

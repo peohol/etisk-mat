@@ -328,9 +328,15 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           `closeGapHint`). Velferd ruter til kildedyr-sporet (ADR 0138), materialiseres ikke her. Feiler
           materialiseringen (mangler nøkkel/treff) lukkes hintet ALDRI. Skriver et sporbart `approval.json`.
           CLI-testene kjører offline (injiserbar katalog/fixtures/token/fetch/closer).
-    - [ ] **Slice 4b – admin-review-UI (web):** en `/admin`-side (mønster fra `/admin/substitutions`) som
-          synker forslags-artefaktene og lar admin godkjenne/avvise; godkjenning trigger materialiseringen
-          (slice 4a) og lukker hintet. UI-nær – testes i UI av repo-eier før merge.
+    - [x] **Slice 4b – intuitiv godkjenning i admin-flaten (ADR 0149):** `/admin/gap-fill` viser
+          forslagene i KLARTEKST (ingen sjargong/ids/kommandoer, CLAUDE.md-prinsippet): «‹X› mangler pris/
+          klima- og miljøtall» + foreslått verdi, med «Godkjenn og legg inn» / «Ikke nå». Godkjenning
+          bygger de deterministiske, kildebelagte bevisene (`buildGapFillEvidence`: pris → `nok`/`per_kg`;
+          miljø → 5 P&N-per-kg-bevis) og lagrer dem LIVE i den nye tabellen `ingredient_admin_evidence`,
+          som skåringen union-er inn (`ingredientImpactScores`/`ingredientPriceView`/`publishedIngredient
+          Nutrition` + hull-detektoren) – så verdien vises umiddelbart, uten deploy/terminal. «Ikke nå»
+          skjuler hullet. Allerede godkjente/skjulte faller av lista. Worker-steget `gap-fill approve`
+          (4a) består som utviklerverktøy. Næring/velferd har egne spor (ADR 0130/0138), ikke her.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

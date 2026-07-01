@@ -134,6 +134,14 @@ export type {
   IngredientWelfareSourceRowStore,
 } from "./supabase/ingredientWelfareSourceRow";
 
+// Supabase-backet admin-bevis-repository (godkjente kildebelagte EvidenceItem; ADR 0113/0147).
+export { SupabaseIngredientAdminEvidenceRepository } from "./supabase/ingredientAdminEvidenceRepository";
+export { createSupabaseIngredientAdminEvidenceStore } from "./supabase/ingredientAdminEvidenceStore";
+export type {
+  IngredientAdminEvidenceRow,
+  IngredientAdminEvidenceRowStore,
+} from "./supabase/ingredientAdminEvidenceStore";
+
 // Supabase-backet RecipeOverride-repository (admin-redigering, ADR 0132).
 export { SupabaseRecipeOverrideRepository } from "./supabase/recipeOverrideRepository";
 export { createSupabaseRecipeOverrideStore } from "./supabase/recipeOverrideStore";

@@ -13,6 +13,7 @@
     "build": "pnpm --filter @etisk-mat/web build",
     "sync:reference": "pnpm --filter @etisk-mat/web sync:reference",
     "sync:substitution-suggestions": "pnpm --filter @etisk-mat/web sync:substitution-suggestions",
+    "sync:gap-fill-suggestions": "pnpm --filter @etisk-mat/web sync:gap-fill-suggestions",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

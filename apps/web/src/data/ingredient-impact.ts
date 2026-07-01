@@ -165,14 +165,24 @@ export function ingredientImpactScores(
     string,
     EvidenceItem[]
   > = pipelineWelfareEvidenceByIngredientId,
+  // LIVE admin-godkjente bevis (ADR 0113/0147), lest fra Supabase per forespørsel. Union-es inn ved
+  // siden av de committede admin-bevisene, så en godkjenning i admin-flaten slår ut UMIDDELBART (uten
+  // deploy). Default tomt kart – statiske stier/tester upåvirket. Filtreres per dimensjon her.
+  liveAdminEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = EMPTY_EVIDENCE_MAP,
 ): IngredientImpactScores {
+  const live = liveAdminEvidenceByIngredientId.get(ingredient.id) ?? [];
   const environmentEvidence = [
     ...(pipelineEnvironmentEvidenceByIngredientId.get(ingredient.id) ?? []),
     ...(adminEnvironmentEvidenceByIngredientId.get(ingredient.id) ?? []),
+    ...live.filter((ev) => ev.dimension === "environment"),
   ];
   const welfareEvidence = [
     ...(welfareEvidenceByIngredientId.get(ingredient.id) ?? []),
     ...(adminWelfareEvidenceByIngredientId.get(ingredient.id) ?? []),
+    ...live.filter((ev) => ev.dimension === "welfare"),
   ];
   return impactScoresFromEvidence(ingredient, environmentEvidence, welfareEvidence);
 }
+
+/** Delt tomt kart, så default-argumentet ikke lager et nytt objekt per kall. */
+const EMPTY_EVIDENCE_MAP: ReadonlyMap<string, EvidenceItem[]> = new Map();
