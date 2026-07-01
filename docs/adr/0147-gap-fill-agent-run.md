@@ -64,6 +64,34 @@ teller før admin har sett det.
 > avklarings-verktøyet var utilgjengelig i økten. De følger de ikke-forhandlelige prinsippene og
 > det etablerte frakoblede mønsteret, men repo-eier kan styre dem om i review av denne ADR-en.
 
+### 4. Slice 3b – den deterministiske innhentingen kobles på i submit
+
+`gap-fill submit` kjører nå, når agenten har gitt en `lookupKey`, dimensjonens EKSISTERENDE,
+kildebelagte innhentings-funksjon i **DRY-RUN** med `lookupKey` som søkenavn, og legger
+kandidat-verdien + kilden DETERMINISTISK på forslags-artefaktet (`suggestion.json`, feltet
+`acquisition`). Ingenting skrives til skåringen – forslaget går fortsatt kun til review (slice 4).
+
+Kandidat-formen er ÆRLIG per dimensjon (varierer med hva innhentingen faktisk gir):
+
+- **næring** → `runNutritionAcquire({ foods, name: lookupKey, dryRun })`: et kilde-MATCH
+  (matchet `foodId`/`foodName`/`ingredientId`/kategori). Selve næringstallene materialiseres
+  deterministisk først ved godkjenning (slice 4), ikke her.
+- **miljø** → `runEnvironmentAcquire({ ingredientId, name: lookupKey, category, dryRun })`: en
+  P&N-produkt-mapping (kilde-match). kg CO₂e hentes deterministisk ved godkjenning.
+- **pris** → `runPriceAcquire({ ingredientId, name: lookupKey, dryRun })`: et kr/kg-TALL direkte.
+  Best-effort (ADR 0089/0090): uten nøkkel returneres `no_token` uten nettverkskall, og enhver
+  feil degraderer pent uten å blokkere forslaget.
+- **velferd** → INGEN egen innhenting her: peker til det eksisterende kildedyr-sporet
+  (`agent welfare-source`, ADR 0138), der «lookupKey» er kildedyret og velferds-skåren bygges
+  deterministisk fra rubrikken. Ikke duplisert.
+
+**ADR 0101 (kryssjekk av avlest tall) er ikke relevant i dette sporet:** agenten leser aldri av
+et tall fra kildetekst – den velger kun oppslagsnøkkelen, og tallet kommer fra deterministisk kode
+mot kilden. Kryssjekk-laget gjelder mengde-parsing (ADR 0052 steg 5–6), ikke gap-fill.
+
+Alle nettverks-/katalog-/token-avhengige kall er injiserbare via `AgentCliIo` (foods-katalog,
+fixtures-kataloger, Kassalapp-token/fetch/base), så CLI-testene kjører uten nett/Supabase.
+
 ## Konsekvenser
 
 - Ny domene-primitiv `GapFillSuggestion` (agent-forslaget: `ingredientId` + `dimension` +

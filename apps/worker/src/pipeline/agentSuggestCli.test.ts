@@ -1,9 +1,10 @@
 import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Ingredient, Recipe } from "@etisk-mat/domain";
 import type { StoredIngredientGapHint } from "@etisk-mat/domain";
+import type { ApiFood } from "@etisk-mat/matvaretabellen";
 import {
   buildSubstitutionContext,
   handleGapFillList,
@@ -356,6 +357,45 @@ describe("gap-fill handshake (ADR 0147)", () => {
   const ING = "ing-test-kremflote";
   const now = "2026-07-01T10:00:00.000Z";
 
+  /** Minimal gyldig ApiFood – konstituenter trengs ikke i dry-run (ingen rad bygges). */
+  function food(foodId: string, foodGroupId: string, foodName: string): ApiFood {
+    return {
+      foodId,
+      foodGroupId,
+      foodName,
+      energy: { sourceId: "S1", quantity: 100, unit: "kJ" },
+      calories: { sourceId: "S1", quantity: 24, unit: "kcal" },
+      constituents: [],
+    };
+  }
+  // Fake Matvaretabellen-katalog: kremfløte (entydig meieri) for det deterministiske ernærings-oppslaget.
+  const FOODS: ApiFood[] = [food("99.020", "01.1", "Kremfløte, rå")];
+
+  // Injiserbare fixtures-kataloger så den deterministiske innhentingen i submit kjører uten nett/disk-lek.
+  let nutFixturesDir: string;
+  let impFixturesDir: string;
+  let priceFixturesDir: string;
+
+  beforeEach(async () => {
+    nutFixturesDir = await mkdtemp(path.join(tmpdir(), "gap-nut-"));
+    await writeFile(path.join(nutFixturesDir, "acquired-selection.json"), "[]\n");
+    impFixturesDir = await mkdtemp(path.join(tmpdir(), "gap-imp-"));
+    await writeFile(path.join(impFixturesDir, "acquired-environment-selection.json"), "[]\n");
+    priceFixturesDir = await mkdtemp(path.join(tmpdir(), "gap-price-"));
+    await writeFile(path.join(priceFixturesDir, "kassalapp-price-selection.json"), "[]\n");
+  });
+
+  /** IO for den deterministiske innhentingen: injiserer katalog + fixtures så submit kjører offline. */
+  function acqIo(extra: Record<string, unknown> = {}): Record<string, unknown> {
+    return {
+      foods: FOODS,
+      nutritionFixturesDir: nutFixturesDir,
+      impactFixturesDir: impFixturesDir,
+      priceFixturesDir: priceFixturesDir,
+      ...extra,
+    };
+  }
+
   function hint(overrides: Partial<StoredIngredientGapHint> = {}): StoredIngredientGapHint {
     return {
       ingredientId: ING,
@@ -449,11 +489,11 @@ describe("gap-fill handshake (ADR 0147)", () => {
     expect(result.message).toContain("Ukjent dimensjon");
   });
 
-  it("submit skriver et validert forslag og peker på neste deterministiske steg", async () => {
-    const io = {
+  it("submit henter en deterministisk næringskandidat og peker på admin-review", async () => {
+    const io = acqIo({
       ...IO,
       loadGapHints: async () => [hint({ sourceUrl: "https://example.invalid/kremflote" })],
-    };
+    });
     await handleGapFillStart(ING, "nutrition", baseDir, io);
     await writeGapResponse(ING, "nutrition", {
       suggestion: {
@@ -469,9 +509,173 @@ describe("gap-fill handshake (ADR 0147)", () => {
     expect(result.ok).toBe(true);
     expect(result.message).toContain("FORSLAG VALIDERT");
     expect(result.message).toContain("kremfløte");
+    expect(result.message).toContain("Deterministisk kandidat");
+    expect(result.message).toContain("Matvaretabellen-treff");
     expect(result.message).toContain("kandidat til kilde-review");
     const suggestion = JSON.parse(await readFile(gapPath(ING, "nutrition", "suggestion.json"), "utf8"));
     expect(suggestion.suggestion.lookupKey).toBe("kremfløte");
+    // Den deterministiske kandidaten er et kilde-MATCH (tallet materialiseres først ved godkjenning).
+    expect(suggestion.acquisition).toMatchObject({
+      dimension: "nutrition",
+      source: "matvaretabellen",
+      status: "acquired",
+      lookupKey: "kremfløte",
+    });
+    expect(suggestion.acquisition.match.foodId).toBe("99.020");
+  });
+
+  it("submit bevarer forslaget når den deterministiske innhentingen kaster (status error)", async () => {
+    // Ingen injisert katalog + en fixtures-dir uten acquired-selection.json → runNutritionAcquire kaster.
+    const io = {
+      ...IO,
+      loadGapHints: async () => [hint()],
+      nutritionFixturesDir: await mkdtemp(path.join(tmpdir(), "gap-nut-empty-")),
+      foods: FOODS,
+    };
+    await handleGapFillStart(ING, "nutrition", baseDir, io);
+    await writeGapResponse(ING, "nutrition", {
+      suggestion: {
+        ingredientId: ING,
+        dimension: "nutrition",
+        lookupKey: "kremfløte",
+        rationale: "Admin peker på at varen heter kremfløte.",
+        confidence: 0.8,
+      },
+      status: "needs_review",
+    });
+    const result = await handleGapFillSubmit(ING, "nutrition", baseDir, io);
+    // Forslaget bevares (ok) og skrives til tross for innhentings-feilen – ikke en hard-feil.
+    expect(result.ok).toBe(true);
+    const suggestion = JSON.parse(await readFile(gapPath(ING, "nutrition", "suggestion.json"), "utf8"));
+    expect(suggestion.suggestion.lookupKey).toBe("kremfløte");
+    expect(suggestion.acquisition.status).toBe("error");
+  });
+
+  it("submit (miljø) henter en deterministisk P&N-mapping som kilde-match", async () => {
+    const io = acqIo({
+      ...IO,
+      loadGapHints: async () => [hint({ dimension: "environment", comment: "P&N: potet" })],
+    });
+    await handleGapFillStart(ING, "environment", baseDir, io);
+    await writeGapResponse(ING, "environment", {
+      suggestion: {
+        ingredientId: ING,
+        dimension: "environment",
+        lookupKey: "potet",
+        rationale: "Nærmeste P&N-produkt er poteter.",
+        confidence: 0.7,
+      },
+      status: "needs_review",
+    });
+    const result = await handleGapFillSubmit(ING, "environment", baseDir, io);
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("P&N-produkt");
+    const suggestion = JSON.parse(await readFile(gapPath(ING, "environment", "suggestion.json"), "utf8"));
+    expect(suggestion.acquisition).toMatchObject({
+      dimension: "environment",
+      source: "poore-nemecek",
+      status: "acquired",
+      product: "Potatoes",
+    });
+  });
+
+  it("submit (pris) henter et deterministisk kr/kg-tall via injisert Kassalapp-fetch", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: [
+            { name: "Kremfløte 1kg", current_price: 40, weight: 1, weight_unit: "kg", store: { name: "KIWI" } },
+          ],
+        }),
+        { status: 200 },
+      ),
+    ) as unknown as typeof fetch;
+    const io = acqIo({
+      ...IO,
+      loadGapHints: async () => [hint({ dimension: "price", comment: "søk «kremfløte»" })],
+      kassalappToken: "test-token",
+      kassalappFetch: fetchImpl,
+    });
+    await handleGapFillStart(ING, "price", baseDir, io);
+    await writeGapResponse(ING, "price", {
+      suggestion: {
+        ingredientId: ING,
+        dimension: "price",
+        lookupKey: "kremfløte",
+        rationale: "Søkenavn i Kassalapp.",
+        confidence: 0.6,
+      },
+      status: "needs_review",
+    });
+    const result = await handleGapFillSubmit(ING, "price", baseDir, io);
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("Kandidatpris: 40 kr/kg");
+    const suggestion = JSON.parse(await readFile(gapPath(ING, "price", "suggestion.json"), "utf8"));
+    expect(suggestion.acquisition).toMatchObject({
+      dimension: "price",
+      source: "kassalapp",
+      status: "acquired",
+      nokPerKg: 40,
+    });
+  });
+
+  it("submit (pris) uten nøkkel degraderer pent (no_token, ingen nettverk) og blokkerer ikke", async () => {
+    const fetchImpl = vi.fn() as unknown as typeof fetch;
+    // Sørg for at det ikke finnes noen nøkkel (verken injisert eller i miljøet) i denne testen.
+    const savedToken = process.env.KASSALAPP_API_TOKEN;
+    delete process.env.KASSALAPP_API_TOKEN;
+    try {
+      const io = acqIo({
+        ...IO,
+        loadGapHints: async () => [hint({ dimension: "price" })],
+        kassalappFetch: fetchImpl,
+      });
+      await handleGapFillStart(ING, "price", baseDir, io);
+      await writeGapResponse(ING, "price", {
+        suggestion: {
+          ingredientId: ING,
+          dimension: "price",
+          lookupKey: "kremfløte",
+          rationale: "Søkenavn i Kassalapp.",
+          confidence: 0.6,
+        },
+        status: "needs_review",
+      });
+      const result = await handleGapFillSubmit(ING, "price", baseDir, io);
+      expect(result.ok).toBe(true);
+      expect(fetchImpl as unknown as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
+      const suggestion = JSON.parse(await readFile(gapPath(ING, "price", "suggestion.json"), "utf8"));
+      expect(suggestion.acquisition.status).toBe("no_token");
+    } finally {
+      if (savedToken !== undefined) process.env.KASSALAPP_API_TOKEN = savedToken;
+    }
+  });
+
+  it("submit (velferd) peker til det eksisterende kildedyr-sporet, ingen egen innhenting", async () => {
+    const io = acqIo({
+      ...IO,
+      loadGapHints: async () => [hint({ dimension: "welfare", comment: "kildedyr = melkeku" })],
+    });
+    await handleGapFillStart(ING, "welfare", baseDir, io);
+    await writeGapResponse(ING, "welfare", {
+      suggestion: {
+        ingredientId: ING,
+        dimension: "welfare",
+        lookupKey: "melkeku",
+        rationale: "Fløte kommer fra melkeku.",
+        confidence: 0.8,
+      },
+      status: "needs_review",
+    });
+    const result = await handleGapFillSubmit(ING, "welfare", baseDir, io);
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("welfare-source");
+    const suggestion = JSON.parse(await readFile(gapPath(ING, "welfare", "suggestion.json"), "utf8"));
+    expect(suggestion.acquisition).toMatchObject({
+      dimension: "welfare",
+      deferredTo: "welfare-source",
+      lookupKey: "melkeku",
+    });
   });
 
   it("submit med «usikker» (lookupKey null) innhenter ingenting", async () => {

@@ -2,9 +2,20 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { buildWelfareSourceFromSuggestion, Ingredient, IngredientGapDimension } from "@etisk-mat/domain";
+import {
+  buildWelfareSourceFromSuggestion,
+  IngredientCategory,
+  Ingredient,
+  IngredientGapDimension,
+} from "@etisk-mat/domain";
 import type { ProvenanceRun, Recipe, StoredIngredientGapHint } from "@etisk-mat/domain";
-import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import {
+  fetchFoodsCatalogue,
+  matvaretabellenImport,
+  runNutritionAcquire,
+  type ApiFood,
+  type NutritionAcquireStatus,
+} from "@etisk-mat/matvaretabellen";
 import {
   gapFillSourceSelectionPrompt,
   substitutionSuggestionPrompt,
@@ -17,8 +28,17 @@ import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
 import {
   NON_NORWEGIAN_DAIRY_IDS,
   pipelineWelfareEvidenceByIngredientId,
+  pooreNemecekProductCategory,
+  runEnvironmentAcquire,
   runWelfareAcquire,
+  suggestPooreNemecekProduct,
+  type EnvironmentAcquireResult,
 } from "@etisk-mat/impact";
+import {
+  runPriceAcquire,
+  type PriceAcquireResult,
+  type PriceAcquireStatus,
+} from "@etisk-mat/public-data";
 import {
   createSupabaseServerClient,
   SupabaseIngredientGapHintRepository,
@@ -73,6 +93,23 @@ export interface AgentCliIo {
    * Injiseres i tester så CLI-en kan kjøres uten en Supabase-tilkobling.
    */
   loadGapHints?: () => Promise<StoredIngredientGapHint[]>;
+
+  // --- Fyll hull: deterministisk innhenting i submit (slice 3b, ADR 0147) ---
+  // Alle nettverks-/katalog-avhengige innhentinger er injiserbare så CLI-testene kjører uten nett.
+  /** Matvaretabellen-katalog for ernærings-oppslaget (test). Default: live `fetchFoodsCatalogue`. */
+  foods?: ApiFood[];
+  /** Fixtures-katalog for ernærings-innhentingen (test). Default: matvaretabellen-pakkens egen. */
+  nutritionFixturesDir?: string;
+  /** Fixtures-katalog for miljø-innhentingen (test). Default: impact-pakkens egen. */
+  impactFixturesDir?: string;
+  /** Fixtures-katalog for pris-innhentingen (test). Default: public-data-pakkens egen. */
+  priceFixturesDir?: string;
+  /** Eksplisitt Kassalapp-nøkkel (test/live). Default: leses fra miljøet (KASSALAPP_API_TOKEN). */
+  kassalappToken?: string;
+  /** Injiserbar fetch for Kassalapp (test). Default: global fetch (live). */
+  kassalappFetch?: typeof fetch;
+  /** Overstyr Kassalapp-API-basen (test). */
+  kassalappBase?: string;
 }
 
 /** Ekko-klient: «modellen» er svar-filen Routinen skrev. Spores ærlig i provenance (ADR 0053). */
@@ -761,12 +798,226 @@ export async function handleGapFillStart(
 }
 
 /**
- * `agent gap-fill submit --ingredient <id> --dimension <dim>`: mater svar-filen gjennom `suggestGapFill`
- * via ekko-klienten (bundet til ingrediensen + dimensjonen), og skriver et sporbart forslags-artefakt.
+ * Den DETERMINISTISKE kandidaten submit henter for et hull (slice 3b, ADR 0147), bundet per dimensjon.
  *
- * «Usikker» (lookupKey = null) innhentes ALDRI – hullet forblir til admin. Ved en oppslagsnøkkel
- * skrives forslaget, og NESTE steg (den deterministiske innhentingen mot den godkjente kilden) kobles
- * på i en egen slice. Persisterer ingenting til skåringen – forslaget går gjennom review (ADR 0113).
+ * Prinsipp 9: agenten har ALLEREDE gjort sin jobb (valgt `lookupKey` – ren tekst-tolkning). Selve
+ * kandidaten hentes her av KODE mot en godkjent kilde i DRY-RUN – aldri av modellen. Formen varierer
+ * ærlig per dimensjon: pris gir et kr/kg-TALL direkte; næring/miljø gir et kilde-MATCH/mapping (selve
+ * tallet – næringsverdi / kg CO₂e – materialiseres deterministisk først ved godkjenning, slice 4);
+ * velferd har ingen egen innhenting her, men peker til det eksisterende kildedyr-sporet (ADR 0138).
+ */
+export type GapFillAcquisition =
+  | {
+      dimension: "nutrition";
+      source: "matvaretabellen";
+      /** `"error"` = innhentingen feilet (nett/katalog) – forslaget bevares uansett, til review. */
+      status: NutritionAcquireStatus | "error";
+      lookupKey: string;
+      /** Kilde-MATCH (ikke tallet – det materialiseres deterministisk ved godkjenning, slice 4). */
+      match?: { ingredientId?: string; foodId?: string; foodName?: string; category?: string };
+      message: string;
+    }
+  | {
+      dimension: "environment";
+      source: "poore-nemecek";
+      /** `"error"` = innhentingen feilet (fixture/parsing) – forslaget bevares uansett, til review. */
+      status: EnvironmentAcquireResult["status"] | "error";
+      lookupKey: string;
+      /** P&N-produkt-mappingen (kilde-match); kg CO₂e hentes deterministisk ved godkjenning. */
+      product?: string;
+      message: string;
+    }
+  | {
+      dimension: "price";
+      source: "kassalapp";
+      status: PriceAcquireStatus;
+      lookupKey: string;
+      /** Kandidat kr/kg – et deterministisk tall fra Kassalapp (best-effort, kan mangle). */
+      nokPerKg?: number;
+      productName?: string;
+      store?: string;
+      message: string;
+    }
+  | {
+      dimension: "welfare";
+      source: "welfare-rubric";
+      /** Velferd gjenbruker det eksisterende kildedyr-sporet (ADR 0138) – ingen egen innhenting her. */
+      deferredTo: "welfare-source";
+      lookupKey: string;
+      message: string;
+    };
+
+/**
+ * Kjører dimensjonens eksisterende, kildebelagte innhentings-funksjon i DRY-RUN med agentens `lookupKey`
+ * som søkenavn, og returnerer kandidat-verdien + kilden DETERMINISTISK (prinsipp 9). Skriver ingenting
+ * (dry-run) og kaster aldri – enhver mangel/feil rapporteres som en status i kandidaten, så submit
+ * forblir trygt og forslaget kan gå til review uansett.
+ *
+ * ADR 0101 (kryssjekk av avlest tall) er IKKE relevant her: agenten leser aldri av et tall fra
+ * kildetekst i dette sporet – den velger kun oppslagsnøkkelen, og tallet kommer fra kode mot kilden.
+ */
+async function acquireGapCandidate(
+  context: z.infer<typeof GapFillContextFile>,
+  lookupKey: string,
+  io: AgentCliIo,
+): Promise<GapFillAcquisition> {
+  const dimension = context.dimension;
+  if (dimension === "nutrition") {
+    // Den live katalogen (`fetchFoodsCatalogue`) og runneren kan kaste (nett/HTTP-feil, malformert
+    // fixture). Fang det HER så innhentingen aldri river med seg det allerede validerte forslaget
+    // (skrives etter dette kallet) – forslaget bevares og går til review med en «error»-kandidat.
+    try {
+      const foods = io.foods ?? (await fetchFoodsCatalogue());
+      // Samme reserve-kategori som acquire-gaps: matvaregruppe 06 gir bare «annet», så P&N-produktet
+      // (f.eks. «Root Vegetables») brukes som reserve-kategori når gruppe-utledningen faller til «annet».
+      const suggestedProduct = suggestPooreNemecekProduct(lookupKey);
+      const categoryFallback = suggestedProduct
+        ? pooreNemecekProductCategory(suggestedProduct)
+        : undefined;
+      const nutrition = await runNutritionAcquire({
+        foods,
+        name: lookupKey,
+        ...(categoryFallback ? { categoryFallback } : {}),
+        dryRun: true,
+        ...(io.nutritionFixturesDir ? { fixturesDir: io.nutritionFixturesDir } : {}),
+      });
+      const match =
+        nutrition.status === "acquired" || nutrition.status === "already_present"
+          ? {
+              ...(nutrition.ingredientId ? { ingredientId: nutrition.ingredientId } : {}),
+              ...(nutrition.foodId ? { foodId: nutrition.foodId } : {}),
+              ...(nutrition.foodName ? { foodName: nutrition.foodName } : {}),
+              ...(nutrition.category ? { category: nutrition.category } : {}),
+            }
+          : undefined;
+      return {
+        dimension: "nutrition",
+        source: "matvaretabellen",
+        status: nutrition.status,
+        lookupKey,
+        ...(match ? { match } : {}),
+        message: nutrition.message,
+      };
+    } catch (error) {
+      return {
+        dimension: "nutrition",
+        source: "matvaretabellen",
+        status: "error",
+        lookupKey,
+        message: `Ernærings-innhenting feilet: ${error instanceof Error ? error.message : String(error)} (forslaget bevares, til review).`,
+      };
+    }
+  }
+  if (dimension === "environment") {
+    // runEnvironmentAcquire leser en fixture (JSON.parse kan kaste) – fang HER av samme grunn som over.
+    try {
+      // context.category er en fri streng i kontekst-fila; valider den mot IngredientCategory før bruk
+      // (ellers utledes produktet fra navnet alene, som runEnvironmentAcquire uansett faller tilbake på).
+      const category = IngredientCategory.safeParse(context.category);
+      const env = runEnvironmentAcquire({
+        ingredientId: context.ingredientId,
+        name: lookupKey,
+        ...(category.success ? { category: category.data } : {}),
+        dryRun: true,
+        ...(io.impactFixturesDir ? { fixturesDir: io.impactFixturesDir } : {}),
+      });
+      return {
+        dimension: "environment",
+        source: "poore-nemecek",
+        status: env.status,
+        lookupKey,
+        ...(env.product ? { product: env.product } : {}),
+        message: env.message,
+      };
+    } catch (error) {
+      return {
+        dimension: "environment",
+        source: "poore-nemecek",
+        status: "error",
+        lookupKey,
+        message: `Miljø-innhenting feilet: ${error instanceof Error ? error.message : String(error)} (forslaget bevares, til review).`,
+      };
+    }
+  }
+  if (dimension === "price") {
+    // Best-effort (ADR 0089/0090): uten nøkkel returnerer runneren `no_token` uten nettverkskall.
+    const kassalappToken = io.kassalappToken ?? process.env.KASSALAPP_API_TOKEN?.trim();
+    let price: PriceAcquireResult;
+    try {
+      price = await runPriceAcquire({
+        ingredientId: context.ingredientId,
+        name: lookupKey,
+        ...(kassalappToken ? { apiToken: kassalappToken } : {}),
+        ...(io.kassalappFetch ? { fetchImpl: io.kassalappFetch } : {}),
+        ...(io.kassalappBase ? { base: io.kassalappBase } : {}),
+        dryRun: true,
+        ...(io.priceFixturesDir ? { fixturesDir: io.priceFixturesDir } : {}),
+      });
+    } catch (error) {
+      // runPriceAcquire skal aldri kaste; defensiv – pris forblir best-effort.
+      price = {
+        status: "error",
+        ingredientId: context.ingredientId,
+        message: `Pris kunne ikke hentes: ${error instanceof Error ? error.message : String(error)} (best-effort hopp).`,
+      };
+    }
+    return {
+      dimension: "price",
+      source: "kassalapp",
+      status: price.status,
+      lookupKey,
+      ...(price.nokPerKg !== undefined ? { nokPerKg: price.nokPerKg } : {}),
+      ...(price.productName ? { productName: price.productName } : {}),
+      ...(price.store ? { store: price.store } : {}),
+      message: price.message,
+    };
+  }
+  // welfare: ingen egen innhenting – gjenbruk det eksisterende kildedyr-sporet (ADR 0138), ikke duplisér.
+  return {
+    dimension: "welfare",
+    source: "welfare-rubric",
+    deferredTo: "welfare-source",
+    lookupKey,
+    message:
+      `Velferd innhentes via det eksisterende kildedyr-sporet (ADR 0138). Kjør ` +
+      `«pnpm agent welfare-source start --ingredient ${context.ingredientId}» (kildedyr «${lookupKey}»), ` +
+      `svar, og «… submit» – der bygges velferds-skåren deterministisk fra rubrikken.`,
+  };
+}
+
+/** Kort, menneskelesbar oppsummering av den deterministiske kandidaten (for submit-meldingen). */
+function describeAcquisition(acq: GapFillAcquisition): string {
+  switch (acq.dimension) {
+    case "nutrition":
+      return acq.match
+        ? `Matvaretabellen-treff: ${acq.match.foodName ?? acq.match.foodId ?? acq.lookupKey} → ` +
+            `${acq.match.ingredientId ?? "?"}` +
+            `${acq.match.category ? ` [${acq.match.category}]` : ""}. Næringstallene materialiseres ` +
+            `deterministisk ved godkjenning.`
+        : `Ingen entydig Matvaretabellen-treff (${acq.status}): ${acq.message}`;
+    case "environment":
+      return acq.product
+        ? `P&N-produkt: «${acq.product}». Miljøtallet (kg CO₂e) hentes deterministisk ved godkjenning.`
+        : `Ingen trygg P&N-mapping (${acq.status}): ${acq.message}`;
+    case "price":
+      return acq.nokPerKg !== undefined
+        ? `Kandidatpris: ${acq.nokPerKg} kr/kg` +
+            `${acq.productName ? ` (${acq.productName}${acq.store ? ` – ${acq.store}` : ""})` : ""} ` +
+            `(Kassalapp, best-effort).`
+        : `Ingen kandidatpris (${acq.status}): ${acq.message}`;
+    case "welfare":
+      return acq.message;
+  }
+}
+
+/**
+ * `agent gap-fill submit --ingredient <id> --dimension <dim>`: mater svar-filen gjennom `suggestGapFill`
+ * via ekko-klienten (bundet til ingrediensen + dimensjonen), kjører den DETERMINISTISKE innhentingen med
+ * agentens oppslagsnøkkel (dry-run), og skriver et sporbart forslags-artefakt med kandidat-verdien.
+ *
+ * «Usikker» (lookupKey = null) innhentes ALDRI – hullet forblir til admin. Ved en oppslagsnøkkel henter
+ * koden kandidat-verdien + kilden deterministisk (prinsipp 9: tallet kommer aldri fra modellen) og legger
+ * den på forslaget. Persisterer ingenting til skåringen – forslaget går gjennom review (ADR 0113, slice 4).
  */
 export async function handleGapFillSubmit(
   ingredientId: string,
@@ -833,7 +1084,14 @@ export async function handleGapFillSubmit(
     };
   }
 
-  await writeJson(workPath(baseDir, GAP_FILL_WORKFLOW, key, "suggestion.json"), result.data);
+  // Den DETERMINISTISKE innhentingen (slice 3b): kjør dimensjonens kildebelagte funksjon i dry-run med
+  // agentens oppslagsnøkkel og legg kandidat-verdien + kilden på forslaget. Tallet kommer fra kode mot en
+  // godkjent kilde – aldri fra modellen (prinsipp 9). Persisterer ingenting i skåringen (review, slice 4).
+  const acquisition = await acquireGapCandidate(context, suggestion.lookupKey, io);
+  await writeJson(workPath(baseDir, GAP_FILL_WORKFLOW, key, "suggestion.json"), {
+    ...result.data,
+    acquisition,
+  });
   const sourceNote =
     context.adminSourceUrl !== undefined && context.adminSourceApproved !== true
       ? `\n  Merk: admins kilde-lenke (${context.adminSourceUrl}) er IKKE på et godkjent domene – ` +
@@ -845,9 +1103,11 @@ export async function handleGapFillSubmit(
       `FORSLAG VALIDERT: oppslag «${suggestion.lookupKey}» for «${context.ingredientName}» ` +
       `(${ingredientId}) / ${context.dimension} (confidence ${suggestion.confidence}).\n` +
       `  Begrunnelse: ${suggestion.rationale}\n` +
-      `  Lagret: ${workPath(baseDir, GAP_FILL_WORKFLOW, key, "suggestion.json")} (modell-vurdering).\n` +
-      `  NESTE: den deterministiske innhentingen (${context.dimension} fra godkjent kilde) med denne ` +
-      `oppslagsnøkkelen kobles på i en egen slice; forslaget går gjennom review før det teller.` +
+      `  Deterministisk kandidat: ${describeAcquisition(acquisition)}\n` +
+      `  Lagret: ${workPath(baseDir, GAP_FILL_WORKFLOW, key, "suggestion.json")} ` +
+      `(modell-vurdering + deterministisk kandidat).\n` +
+      `  NESTE: forslaget går gjennom admin-review; et godkjent forslag blir et kildebelagt ` +
+      `enter_data-bevis som teller i skåringen (ADR 0113, slice 4).` +
       sourceNote,
   };
 }
