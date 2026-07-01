@@ -79,7 +79,12 @@ I/O; senere slices wirer på ekte korpus-/enhetsoppslag. Samme funksjon driver b
    pipelinen – ingen ny tabell. Ny domene-endringstype `add_new_ingredient` (fritekst-navn) lar admin legge
    til en ingrediens som ikke finnes i korpuset ennå. Kjent begrensning: pipelinen produserer en NY kandidat
    (dedup lenker den); å oppdatere den publiserte oppskriften på plass er dypere pipeline-arbeid.
-6. Audit + angre (ADR 0122-mønsteret).
+6. **(gjort)** Audit + angre (ADR 0122-mønsteret). Append-only `recipe_override_audit` (snapshot av
+   ingredienslista + FORRIGE liste per hendelse) ved siden av `recipe_overrides` (fasit). Domene
+   (`RecipeOverrideAuditEntry` + `buildRecipeOverrideAuditEntry` + ren `planOverrideUndo`), repository,
+   web-wiring (skriver `applied` ved hver umiddelbar redigering, `undoRecipeOverride`-action gjenoppretter
+   forrige liste / sletter overlegget), og «Endringshistorikk» + «Angre siste endring» i editoren. Gjelder
+   KUN det umiddelbare sporet; agent-innsendinger spores i pipeline-innboksen.
 
 ## Bevisst utsatt
 

@@ -4,8 +4,10 @@ import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import {
+  buildRecipeOverrideAuditEntry,
   buildRecipeSubmission,
   classifyRecipeEdit,
+  planOverrideUndo,
   type DisplayUnit,
   type Recipe,
   type RecipeEditChange,
@@ -15,6 +17,10 @@ import {
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { getRecipeOverrideRepository } from "@/lib/supabase/recipe-override";
+import {
+  getRecipeOverrideAuditRepository,
+  loadOverrideAuditForRecipe,
+} from "@/lib/supabase/recipe-override-audit";
 import { getRecipeSubmissionRepository } from "@/lib/supabase/recipe-submission";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { applyRecipeOverride } from "@/data/recipe-override";
@@ -115,6 +121,43 @@ function renderIngredientLine(line: RecipeIngredient): string {
   const amount = `${line.displayQuantity ?? ""} ${unit}`.trim();
   const note = line.note ? `, ${line.note}` : "";
   return `${amount} ${name}${note}`.trim();
+}
+
+/** Best-effort innlogget admin-e-post (for provenans), eller `undefined`. Kaster aldri. */
+async function adminActor(): Promise<string | undefined> {
+  return getAuthenticatedUser()
+    .then((user) => user?.email ?? undefined)
+    .catch(() => undefined);
+}
+
+/**
+ * Best-effort audit-logg for en overlegg-hendelse (ADR 0132 slice 6). Feiler ALDRI redigeringen –
+ * `recipe_overrides` er fasit; audit-loggen er sporet ved siden av.
+ */
+async function appendOverrideAudit(
+  recipeId: string,
+  ingredients: RecipeIngredient[],
+  previousIngredients: RecipeIngredient[] | undefined,
+  event: "applied" | "undone",
+  updatedBy: string | undefined,
+): Promise<void> {
+  const auditRepo = getRecipeOverrideAuditRepository();
+  if (!auditRepo) return;
+  try {
+    const entry = buildRecipeOverrideAuditEntry(
+      {
+        recipeId,
+        ingredients,
+        ...(previousIngredients ? { previousIngredients } : {}),
+        ...(updatedBy ? { updatedBy } : {}),
+      },
+      event,
+      { id: randomUUID(), now: new Date().toISOString() },
+    );
+    await auditRepo.append(entry);
+  } catch {
+    // Bevisst svelget: audit er sekundært til fasit-skrivingen.
+  }
 }
 
 /** Den ØNSKEDE (ferdig redigerte) oppskriften + kontekst-notater som sendes til pipelinen. */
@@ -330,7 +373,62 @@ export async function applyRecipeEdits(formData: FormData): Promise<void> {
   } catch {
     redirect(`${back}?status=error`);
   }
+  // Sporbar audit-logg (ADR 0132 slice 6): forrige liste = et eksisterende overlegg (utelatt ⇒ bunt).
+  await appendOverrideAudit(
+    recipeId,
+    editedIngredients,
+    existing?.ingredients,
+    "applied",
+    await adminActor(),
+  );
   revalidatePath(`/oppskrifter/${encodeURIComponent(slug)}`);
   revalidatePath(back);
   redirect(`${back}?status=ok`);
+}
+
+/**
+ * Angrer den siste umiddelbare redigeringen av en publisert oppskrift (ADR 0132 slice 6). Leser audit-
+ * historikken; er den nyeste hendelsen en `applied`-redigering, gjenopprettes overlegget til den forrige
+ * lista (eller slettes helt om redigeringen var den første – tilbake til bunt-versjonen). Skriver en
+ * sporbar `undone`-audit-rad. Admin-auth håndheves. Påvirker KUN det umiddelbare sporet (overlegg);
+ * agent-innsendinger angres ikke her.
+ */
+export async function undoRecipeOverride(formData: FormData): Promise<void> {
+  await assertAdminAction();
+
+  const slug = String(formData.get("slug") ?? "");
+  const recipeId = String(formData.get("recipeId") ?? "");
+  const back = `/admin/recipes/${encodeURIComponent(slug)}/edit`;
+
+  const repo = getRecipeOverrideRepository();
+  if (!repo) redirect(`${back}?status=nostore`);
+
+  // Les det GJELDENDE overlegget: angre krever at nyeste audit-snapshot fortsatt matcher det (Codex P2).
+  const current = await repo.findByRecipeId(recipeId).catch(() => null);
+  const plan = planOverrideUndo(
+    await loadOverrideAuditForRecipe(recipeId),
+    current?.ingredients ?? null,
+  );
+  if (!plan) redirect(`${back}?status=noundo`);
+
+  try {
+    if (plan.restoreTo === null) {
+      await repo.delete(recipeId);
+    } else {
+      await repo.upsert({ recipeId, ingredients: plan.restoreTo });
+    }
+  } catch {
+    redirect(`${back}?status=error`);
+  }
+  // Sporbar `undone`-rad: snapshot av lista som ble angret + hva vi gjenopprettet til.
+  await appendOverrideAudit(
+    recipeId,
+    plan.undone.ingredients,
+    plan.restoreTo ?? undefined,
+    "undone",
+    await adminActor(),
+  );
+  revalidatePath(`/oppskrifter/${encodeURIComponent(slug)}`);
+  revalidatePath(back);
+  redirect(`${back}?status=undone`);
 }

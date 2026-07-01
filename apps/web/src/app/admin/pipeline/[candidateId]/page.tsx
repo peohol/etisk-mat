@@ -26,7 +26,7 @@ import { loadAuditEntriesForCandidate } from "@/lib/supabase/review-resolution-a
 import { BackLink, Pill } from "../../_components/admin-ui";
 import { candidateStatusLabel } from "../../_components/labels";
 import { decideRecipe, resolveIssue, undoIssueResolution, undoRecipeDecision } from "../actions";
-import { ConfirmSubmitButton } from "./ConfirmSubmitButton";
+import { ConfirmSubmitButton } from "../../_components/ConfirmSubmitButton";
 
 export const metadata: Metadata = {
   title: "Vurder oppskrift (admin) – Etisk mat",

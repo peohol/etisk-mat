@@ -208,7 +208,17 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           Status `queued` melder «sendt til agentene». Ingenting lagres som overlegg i agent-sporet.
           **Gjenstår (kjent):** pipelinen produserer i dag en NY kandidat (dedup lenker den); å oppdatere selve
           den publiserte oppskriften på plass er dypere pipeline-arbeid.
-    - [ ] **Slice 6:** audit + angre (ADR 0122-mønsteret).
+    - [x] **Slice 6:** audit + angre (ADR 0122-mønsteret) for det umiddelbare sporet. Ny append-only tabell
+          `recipe_override_audit` (snapshot av ingredienslista + FORRIGE liste per hendelse, `applied`/
+          `undone`) ved siden av `recipe_overrides` (fasit). Domene: `RecipeOverrideAuditEntry` +
+          `buildRecipeOverrideAuditEntry` + ren `planOverrideUndo` (angre = gjenopprett forrige liste, eller
+          slett overlegget om redigeringen var den første → bunt-versjonen). Repository
+          (`SupabaseRecipeOverrideAuditRepository`, append-only). Web: `applyRecipeEdits` skriver en sporbar
+          `applied`-rad (best-effort, aktør = innlogget admin), ny `undoRecipeOverride`-action, og editoren
+          viser «Endringshistorikk» + «Angre siste endring» (bekreftet via delt `ConfirmSubmitButton`, flyttet
+          til `_components/`). Migrasjon + `verify.sql`-sjekk (append-only) kjørt mot DEV. **Fase 4-
+          redigeringsflaten (ADR 0132) er nå komplett ende-til-ende.** Gjenstår (kjent): agent-innsendinger
+          angres ikke fra denne flaten (spores i pipeline-innboksen).
   - [ ] **Senere (egen arv):** egen handlingsflate for `needs_review`-oppskrifter (ADR 0072-gjenstår,
         overstyr/forkast), og forhåndsvisning av effekt før lagring.
 - [~] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler

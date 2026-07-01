@@ -23,7 +23,7 @@ declare
     'user_ratings', 'user_preferences', 'favorites', 'shopping_lists',
     'ingredient_review_decisions', 'recipe_review_decisions', 'review_resolutions',
     'review_resolution_audit', 'ingredient_substitutions', 'ingredient_data_borrows',
-    'recipe_overrides', 'ingredient_welfare_sources'
+    'recipe_overrides', 'ingredient_welfare_sources', 'recipe_override_audit'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -361,6 +361,26 @@ begin
       raise exception 'Mangler kolonnen recipe_ingredients.% (ADR 0136)', t;
     end if;
   end loop;
+
+  -- (18) ADR 0132 slice 6: recipe_override_audit er APPEND-ONLY – flere rader per oppskrift skal være
+  -- lov, så det skal IKKE finnes en unik/primærnøkkel over recipe_id. `event`-CHECK-en skal finnes.
+  if exists (
+    select 1 from pg_constraint
+    where conrelid = 'recipe_override_audit'::regclass and contype in ('u', 'p')
+      and conkey @> (
+        select array_agg(attnum) from pg_attribute
+        where attrelid = 'recipe_override_audit'::regclass and attname in ('recipe_id')
+      )
+  ) then
+    raise exception 'recipe_override_audit skal være append-only (ingen unik over recipe_id) (ADR 0132)';
+  end if;
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'recipe_override_audit'::regclass
+      and conname = 'recipe_override_audit_event_check'
+  ) then
+    raise exception 'Mangler CHECK recipe_override_audit_event_check (ADR 0132)';
+  end if;
 
   raise notice 'Verifikasjon OK: % tabeller med RLS, % funksjoner med korrekt EXECUTE-policy.',
     array_length(expected_tables, 1), array_length(expected_functions, 1);
