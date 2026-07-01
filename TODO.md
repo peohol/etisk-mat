@@ -538,8 +538,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           `unused_equipment`/`prep_cook_inconsistency`): `recipe_step`-warning m/stegtekst og
           `problemKind`-kontekst, distinkt id per beholder (id-broen utvidet med `containerId`), rettes via
           `edit_steps`. Wiret inn i pipeline-review-steget (`apps/worker`). Tester.
-    - [ ] **Slice 3 – agent-prompt:** bump `guided-step-generation` så agenten emitterer
-          `introducesContainers`/`usesContainerIds` (ikke bare fri tekst).
+    - [x] **Slice 3 – agent-prompt:** `guided-step-generation` bumpet til `@0.5.0` med ny regel R12 –
+          agenten skal emittere de STRUKTURERTE beholder-feltene (`introducesContainers` m/`{id,label}` +
+          `usesContainerIds`), maskinlesbart koblet, ikke bare skrive beholderen inn i trinnteksten (R11).
+          Output validerer mot `RecipeStep` (bærer allerede feltene); inkonsistens fanges av Slice 2s
+          detektor som review-warning (ikke hard avvisning). Prompt-tester oppdatert.
     - [ ] **Slice 4 – utstyr/cook-visning:** ta beholderne inn i `gather_equipment`-steget og vis dem i
           cook-UI-et; DB-persistens av feltene.
 
