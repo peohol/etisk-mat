@@ -256,10 +256,21 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         ruter bevis per dimensjon. Ingredienssiden bruker disse for en LIVE ingrediens (egne UUID-er, ikke i
         korpuset), så et hull admin har fylt i databasen viser miljø/velferd/pris i stedet for «Ikke vurdert»
         – uten å vente på en `sync:recipes`-bundling. Katalog-/korpus-stien er uendret. Tester.
-  - [ ] **Gjenstår:** «mangler data → review» eksplisitt fra ingredienssiden (pipeline-detektorene
-        `missing_environment`/`missing_price`/`missing_welfare`/`missing_nutrition` dekker dette i køen;
-        gjenstår en direkte «meld inn»-vei fra selve ingredienssiden). «Ikke vurdert» vs. «ikke relevant»
-        er allerede skilt for velferd.
+  - [ ] **Gjenstår – admin HANDLER på mangler (repo-eier-spec 2026-07-01, egen PR):** systemet KJENNER
+        hullene automatisk (deterministisk: hvilke av næring/miljø/velferd/pris som mangler per ingrediens),
+        så manuell «meld inn at noe mangler» er overflødig. I stedet:
+        (a) admin-flate «Mangler» = alltid oppdatert, auto-generert liste over ingredienser med hull;
+        håndterte/dekkede faller AV av seg selv (ingen egen «marker håndtert»); per manglende dimensjon
+        en knapp som tar deg til ingredienssiden og scroller til det kortet.
+        (b) på ingredienssiden får hvert MANGLENDE dimensjons-kort et eget felt (fritekst-kommentar +
+        valgfri kilde-lenke, godkjent-domene) → sendes til AGENT-INNBOKSEN (kø nå, agent-kjøring kobles på
+        senere) for agentisk gjennomgang; redigerbart/kan trekkes tilbake per dimensjon; kortet viser
+        «sendt til agent, venter». (c) admin-flaten viser også hvilke hull som har fått innmeldt info/kilde
+        som ennå ikke er godkjent. Prinsipp: mest mulig admin-input/redigering på ingrediens-/oppskrifts-
+        sidene; admin-flaten er oversikter over «hva gjenstår» og «hva er gjort». «Ikke vurdert» vs. «ikke
+        relevant» bevares (velferd tilbys kun når relevant). Gjenbruk generalisert review-/agent-innboks-
+        infrastruktur; ikke ny kanal. (Et første forsøk med manuell innmelding ble forkastet etter
+        repo-eier-tilbakemelding – erstattes av dette.)
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige
@@ -311,11 +322,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           `lineComplementaryAside` + `RecipeDetail`-tilstanden skiller de to strukturelt-`stk`-alternativene
           (hel-vare-vekt vs. delenhet-vekt). Hel-vare-vekt brukes fortsatt aldri for en delenhet (ADR 0099).
           **ADR 0123-kjeden er nå komplett også for masse-skrevne linjer.**
-- [~] **Fase 7 – Substitusjoner:** `IngredientSubstitution`-modell + UI + cook-mode + globale
-      brukerpreferanser. **Arkitektur klart (ADR 0124):** linjenivå-substitusjoner er KILDEBELAGTE,
-      oppskrift-scopede data (med confidence + SourceMetadata, review-/publiseringsflyt), distinkt fra
-      de GLOBALE brukerpreferansene (`SubstitutionRule`/ADR 0045). Repo-eier bekreftet retningen.
-      Implementeres i slices:
+- [x] **Fase 7 – Substitusjoner:** `IngredientSubstitution`-modell + UI + cook-mode + globale
+      brukerpreferanser. **KOMPLETT.** Linjenivå-substitusjonene (ADR 0124) er kildebelagte, oppskrift-
+      scopede data (slice 1–10, ende-til-ende). De GLOBALE brukerpreferansene (`SubstitutionRule`/
+      ADR 0045) er nå anvendt ende-til-ende (ADR 0146, PR #434): konto-UI «Mine faste bytter» +
+      persistens (user_preferences) + anvendelse i oppskrifts- og cook-visning (ren `applyGlobalSubstitutions`-
+      kjerne; brukervalg, ikke kildebelagt, endrer ikke skår). Slices under:
   - [x] **Slice 1 (#339):** domenemodell `IngredientSubstitution` (`recipeId` +
         `recipeIngredientPosition`, prioriterte `alternatives` med valgfri `ratio`/`note`, påkrevd
         `confidence` + `source`, `status`/`isExampleData`-invariant, ingen duplikat-alternativ) +

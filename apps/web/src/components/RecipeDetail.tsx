@@ -244,6 +244,27 @@ function SubstitutionNote({
   );
 }
 
+/**
+ * Anvendt GLOBAL bytte-preferanse (ADR 0045/0146): brukerens eget «bytt alltid X → Y»-valg. Vises som
+ * en egen linje under ingrediensen, tydelig merket som DIN preferanse – bevisst ADSKILT fra de
+ * kildebelagte linjesubstitusjonene over (ingen kilde-/eksempelmerke, egen tone). No-op uten et bytte.
+ */
+function GlobalSubstitutionNote({
+  globalSubstitution,
+}: {
+  globalSubstitution: NonNullable<RecipeView["ingredients"][number]["globalSubstitution"]>;
+}) {
+  return (
+    <span
+      className="em-faint"
+      style={{ display: "block", fontSize: 11.5, marginTop: 2, color: "var(--em-data-ink)" }}
+    >
+      <Icon name="swap" size={10} style={{ marginRight: 3, verticalAlign: "-1px" }} />
+      du bytter alltid til {lowerFirst(globalSubstitution.toName)} (din preferanse)
+    </span>
+  );
+}
+
 export function RecipeDetail({
   recipe,
   chips,
@@ -696,6 +717,9 @@ export function RecipeDetail({
                             {line.substitutions ? (
                               <SubstitutionNote substitutions={line.substitutions} />
                             ) : null}
+                            {line.globalSubstitution ? (
+                              <GlobalSubstitutionNote globalSubstitution={line.globalSubstitution} />
+                            ) : null}
                           </span>
                         </div>
                       );
@@ -779,6 +803,9 @@ export function RecipeDetail({
                           {line.subRecipe ? <SubRecipeNote subRecipe={line.subRecipe} /> : null}
                           {line.substitutions ? (
                             <SubstitutionNote substitutions={line.substitutions} />
+                          ) : null}
+                          {line.globalSubstitution ? (
+                            <GlobalSubstitutionNote globalSubstitution={line.globalSubstitution} />
                           ) : null}
                         </span>
                       </div>

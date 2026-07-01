@@ -7,6 +7,7 @@ import type { RecipeStep, StepKind } from "@etisk-mat/domain";
 import { BreathingLogo } from "@/components/BreathingLogo";
 import { lowerFirst } from "@/lib/text";
 import type { LineSubstitutionView } from "@/data/recipe-substitutions";
+import type { GlobalSubstitutionView } from "@/lib/preferences/global-substitutions";
 
 /** Norske etiketter for steg-typene. */
 const KIND_LABELS_NB: Record<StepKind, string> = {
@@ -107,6 +108,11 @@ export interface GatherItem {
   note?: string;
   /** Linjenivå-substitusjoner (ADR 0124): vises som «↔ kan byttes med …» under ingrediensen. */
   substitutions?: LineSubstitutionView;
+  /**
+   * Anvendt GLOBAL bytte-preferanse (ADR 0045/0146): brukerens eget «bytt alltid X → Y»-valg. Vises
+   * som «du bytter alltid til X (din preferanse)» – brukervalg, adskilt fra `substitutions`.
+   */
+  globalSubstitution?: GlobalSubstitutionView;
 }
 
 export interface GatherGroup {
@@ -612,6 +618,20 @@ export function CookingMode({
                                       .map((alt) => lowerFirst(alt.name))
                                       .join(", ")}
                                     {item.substitutions.isExampleData ? " (eksempel)" : ""}
+                                  </span>
+                                ) : null}
+                                {item.globalSubstitution ? (
+                                  <span
+                                    className="em-faint"
+                                    style={{
+                                      display: "block",
+                                      fontSize: 11.5,
+                                      marginTop: 2,
+                                      color: "var(--em-data-ink)",
+                                    }}
+                                  >
+                                    ↔ du bytter alltid til{" "}
+                                    {lowerFirst(item.globalSubstitution.toName)} (din preferanse)
                                   </span>
                                 ) : null}
                               </span>
