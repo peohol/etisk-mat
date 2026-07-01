@@ -38,6 +38,8 @@ function cookStep(id: string, order: number, positions: number[]): RecipeStep {
     text: "Stek.",
     ingredientRefs: positions.map((recipeIngredientPosition) => ({ recipeIngredientPosition })),
     equipment: [],
+    introducesContainers: [],
+    usesContainerIds: [],
     dependsOn: [],
   };
 }
@@ -51,6 +53,8 @@ function gatherStep(positions: number[]): RecipeStep {
     text: "Finn fram.",
     ingredientRefs: positions.map((recipeIngredientPosition) => ({ recipeIngredientPosition })),
     equipment: [],
+    introducesContainers: [],
+    usesContainerIds: [],
     dependsOn: [],
   };
 }
@@ -225,6 +229,8 @@ describe("detectPrepCookInconsistencyReviewIssues", () => {
       text,
       ingredientRefs: [],
       equipment: [],
+      introducesContainers: [],
+      usesContainerIds: [],
       dependsOn: [],
     };
   }
@@ -268,6 +274,8 @@ describe("detectPrepCookInconsistencyReviewIssues", () => {
         text: "Finn utstyr.",
         ingredientRefs: [],
         equipment: [],
+        introducesContainers: [],
+        usesContainerIds: [],
         dependsOn: [],
       },
       step(2, "prep", "Hakk."),

@@ -102,6 +102,24 @@ export const StepIngredientRef = z
 export type StepIngredientRef = z.infer<typeof StepIngredientRef>;
 
 /**
+ * En NAVNGITT mellomlagringsbeholder (mise en place) et forberedelsessteg fyller, og et senere
+ * tilberedingssteg henter fra – jf. beholder-reglene R1–R11 (ADR 0052) og `guided-cooking-mode.md`.
+ *
+ * Poenget er KONSISTENS på tvers av seksjonene: forberedelsen «Hakk løken og ha den i løkbollen»
+ * INNFØRER beholderen `{ id: "lokbolle", label: "løkbolle" }`, og tilberedingen «tilsett innholdet i
+ * løkbollen» refererer SAMME beholder via `id`. Etiketten defineres ÉN gang (der beholderen innføres),
+ * så visningen aldri kan vise to ulike navn for samme beholder. Beholder-id-en er stabil innenfor
+ * ETT stegsett (én oppskrift), på linje med `recipeIngredientPosition`.
+ */
+export const RecipeStepContainer = z.object({
+  /** Stabil id innenfor oppskriftens stegsett (koblingen mellom innføring og bruk). */
+  id: Id,
+  /** Brukerrettet beholdernavn på norsk bokmål, f.eks. «løkbolle», «krydderskål». Defineres her ÉN gang. */
+  label: z.string().min(1),
+});
+export type RecipeStepContainer = z.infer<typeof RecipeStepContainer>;
+
+/**
  * Ett strukturert steg. `order` gir sekvensen; `dependsOn` lar oss modellere at noe kan gjøres mens
  * en timer går (en liten avhengighetsgraf), uten å bryte med en enkel lineær visning.
  */
@@ -117,6 +135,17 @@ export const RecipeStep = z.object({
   /** Utstyr steget krever (utledet), f.eks. «stekepanne», «målebeger», «liten skål». */
   equipment: z.array(z.string().min(1)).default([]),
   timer: StepTimer.optional(),
+  /**
+   * Mellomlagringsbeholdere dette steget FYLLER (mise en place). Etiketten defineres her; senere
+   * tilberedingssteg refererer beholderen via `id` i `usesContainerIds`. Additivt/valgfritt –
+   * eldre steg uten beholder-modellering er fortsatt gyldige.
+   */
+  introducesContainers: z.array(RecipeStepContainer).default([]),
+  /**
+   * Beholder-id-er dette steget HENTER FRA. Hver må være innført (`introducesContainers`) i et
+   * TIDLIGERE steg (lavere `order`); konsistensen sjekkes deterministisk (`checkStepContainerConsistency`).
+   */
+  usesContainerIds: z.array(Id).default([]),
   /** Andre stegs `id`-er dette steget forutsetter (valgfri avhengighetsgraf). */
   dependsOn: z.array(Id).default([]),
   /** Sensorisk signal i stedet for/i tillegg til tid, f.eks. «til løken er blank». */
