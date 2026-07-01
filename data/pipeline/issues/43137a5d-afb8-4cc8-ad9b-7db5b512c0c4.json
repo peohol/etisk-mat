@@ -11,7 +11,7 @@
       "linePosition": 9,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-ill_defined_quantity-line10",
@@ -23,7 +23,7 @@
       "linePosition": 10,
       "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-kniv",
@@ -34,7 +34,7 @@
       "equipmentName": "Kniv",
       "explanation": "Utstyret «Kniv» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-skjaerefjol",
@@ -45,7 +45,7 @@
       "equipmentName": "Skjærefjøl",
       "explanation": "Utstyret «Skjærefjøl» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-kjokkenvekt",
@@ -56,7 +56,7 @@
       "equipmentName": "Kjøkkenvekt",
       "explanation": "Utstyret «Kjøkkenvekt» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-maleskjeer",
@@ -67,7 +67,7 @@
       "equipmentName": "Måleskjeer",
       "explanation": "Utstyret «Måleskjeer» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-liten-skal",
@@ -78,7 +78,7 @@
       "equipmentName": "Liten skål",
       "explanation": "Utstyret «Liten skål» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-stekespade",
@@ -89,7 +89,7 @@
       "equipmentName": "Stekespade",
       "explanation": "Utstyret «Stekespade» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-tallerken-med-husholdningspapir",
@@ -100,7 +100,7 @@
       "equipmentName": "Tallerken med husholdningspapir",
       "explanation": "Utstyret «Tallerken med husholdningspapir» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-prep_cook_inconsistency-step7",
@@ -117,19 +117,7 @@
         "afterPhase": "Tilbereding"
       },
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
-    },
-    {
-      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_nutrition-line6",
-      "kind": "missing_nutrition",
-      "severity": "warning",
-      "subjectType": "recipe_line",
-      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
-      "ingredientId": "ing-kajennepepper",
-      "linePosition": 6,
-      "explanation": "Ingrediensen på linje 7 mangler næringsdata. Legg inn kildebelagt næring, eller lån fra en lignende ingrediens (lavere confidence).",
-      "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_environment-line4",
@@ -141,7 +129,7 @@
       "linePosition": 4,
       "explanation": "Ingrediensen på linje 5 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_environment-line5",
@@ -153,7 +141,7 @@
       "linePosition": 5,
       "explanation": "Ingrediensen på linje 6 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_environment-line6",
@@ -165,7 +153,7 @@
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     },
     {
       "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_kcal_scaling",
@@ -180,7 +168,7 @@
         "unresolvedMassLines": 3
       },
       "status": "open",
-      "detectedAt": "2026-07-01T12:40:12.459Z"
+      "detectedAt": "2026-07-01T13:00:57.469Z"
     }
   ]
 }

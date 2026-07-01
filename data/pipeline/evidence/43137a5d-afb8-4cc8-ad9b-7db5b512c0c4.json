@@ -202,9 +202,35 @@
       "ingredientId": "ing-kajennepepper",
       "ingredientName": "Kajennepepper",
       "dimension": "health",
-      "covered": false,
-      "evidenceIds": [],
-      "note": "Ingen godkjent ernæringskilde dekker ingrediensen ennå."
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-06-152-kcal",
+        "ev-mvt-06-152-kj",
+        "ev-mvt-06-152-g-protein",
+        "ev-mvt-06-152-g-fat",
+        "ev-mvt-06-152-g-carbohydrate",
+        "ev-mvt-06-152-g-fiber",
+        "ev-mvt-06-152-g-total-sugar",
+        "ev-mvt-06-152-g-sugar",
+        "ev-mvt-06-152-g-saturated-fat",
+        "ev-mvt-06-152-g-salt",
+        "ev-mvt-06-152-g-added-sugar",
+        "ev-mvt-06-152-mg-iron",
+        "ev-mvt-06-152-mg-zinc",
+        "ev-mvt-06-152-mg-calcium",
+        "ev-mvt-06-152-mg-magnesium",
+        "ev-mvt-06-152-mg-potassium",
+        "ev-mvt-06-152-µg-folate",
+        "ev-mvt-06-152-µg-b12",
+        "ev-mvt-06-152-µg-vitamin-d",
+        "ev-mvt-06-152-mg-vitamin-c",
+        "ev-mvt-06-152-mg-vitamin-e",
+        "ev-mvt-06-152-µg-vitamin-a-rae",
+        "ev-mvt-06-152-µg-iodine",
+        "ev-mvt-06-152-µg-selenium"
+      ],
+      "sourceRecordId": "src-matvaretabellen",
+      "note": "Dekket via datalån (næring lånt fra ing-mvt-chilipulver)."
     },
     {
       "ingredientId": "ing-mvt-bakepulver",
@@ -338,6 +364,6 @@
       "sourceRecordId": "src-matvaretabellen"
     }
   ],
-  "coveredCount": 10,
-  "gapCount": 1
+  "coveredCount": 11,
+  "gapCount": 0
 }
