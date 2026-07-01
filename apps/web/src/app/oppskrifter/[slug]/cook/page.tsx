@@ -10,6 +10,11 @@ import {
   type LineSubstitutionView,
 } from "@/data/recipe-substitutions";
 import { getLiveLineSubstitutions } from "@/lib/substitutions/live-substitutions";
+import {
+  resolveGlobalSubstitutions,
+  type GlobalSubstitutionView,
+} from "@/lib/preferences/global-substitutions";
+import { loadPreferences } from "@/app/konto/preferences-actions";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
@@ -39,6 +44,7 @@ const ingredientsById: ReadonlyMap<string, Ingredient> = new Map<string, Ingredi
 function buildGatherGroups(
   recipe: Recipe,
   lineSubstitutions: ReadonlyMap<number, LineSubstitutionView>,
+  globalSubstitutions: ReadonlyMap<number, GlobalSubstitutionView>,
 ): GatherGroup[] {
   const byCategory = new Map<IngredientCategory, GatherGroup["items"]>();
   recipe.ingredients.forEach((line, position) => {
@@ -52,6 +58,7 @@ function buildGatherGroups(
         ? `${line.displayQuantity} ${line.countedUnit ?? line.displayUnit}`
         : undefined;
     const substitutions = lineSubstitutions.get(position);
+    const globalSubstitution = globalSubstitutions.get(position);
     const items = byCategory.get(category) ?? [];
     items.push({
       position,
@@ -59,6 +66,7 @@ function buildGatherGroups(
       quantity,
       note: line.note,
       ...(substitutions !== undefined ? { substitutions } : {}),
+      ...(globalSubstitution !== undefined ? { globalSubstitution } : {}),
     });
     byCategory.set(category, items);
   });
@@ -95,7 +103,20 @@ export default async function CookPage({ params }: { params: Promise<{ slug: str
       substitutionsByRecipeId.get(recipe.id) ?? [],
       (ingredientId) => ingredientsById.get(ingredientId)?.canonicalName ?? ingredientId,
     );
-  const gatherGroups = buildGatherGroups(recipe, lineSubstitutions);
+
+  // Brukerens GLOBALE bytteregler (ADR 0045/0146) anvendt på «finn frem»-lista – brukervalg, ikke
+  // kildebelagt. Fra innlogget brukers serverlagrede preferanser (no-op for anonyme). Kategori løses
+  // mot korpuset, som ellers i denne fila.
+  const userPrefs = await loadPreferences();
+  const globalSubstitutions = resolveGlobalSubstitutions(
+    recipe.ingredients.map((line) => ({
+      ingredientId: line.ingredientId,
+      category: ingredientsById.get(line.ingredientId)?.category,
+    })),
+    userPrefs?.ingredients.substitutions,
+    (ingredientId) => ingredientsById.get(ingredientId)?.canonicalName ?? ingredientId,
+  );
+  const gatherGroups = buildGatherGroups(recipe, lineSubstitutions, globalSubstitutions);
 
   return (
     <CookingMode
