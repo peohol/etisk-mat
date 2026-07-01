@@ -125,6 +125,27 @@ export const FORMULA_VERSIONS = {
    */
   welfareRubricGoat: "welfare-rubric-goat@0.1.0",
   /**
+   * Velferdsrubrikk for gris/svin (kjøtt): avbilder norske, kildebelagte velferdsfakta til wq_*-
+   * delskårene. Anker: dyrevelferdsprogram for svin (forskriftsfestet 2020), forbud mot rutinemessig
+   * halekupering, krav om løsdrift for purker + rotemateriale/strø, og svært god norsk svinehelse med
+   * svært lavt antibiotikaforbruk (ingen salmonella). Forbehold som trekker ned: intensiv innendørs
+   * oppstalling uten beite/utegang, spedgristap (smågrisdødelighet før avvenning), og CO2-bedøving ved
+   * slakt. Kvalitativt forankret/konservativ (ingen ren dødelighetsanker, som verpehøns/melkeku); ligger
+   * lavere enn sau/geit på miljø/atferd fordi gris i hovedsak holdes intensivt innendørs. Se ADR 0141.
+   * Mater `welfare@1.0.0`.
+   */
+  welfareRubricPig: "welfare-rubric-pig@0.1.0",
+  /**
+   * Velferdsrubrikk for slaktekylling/broiler (kjøtt): avbilder norske, kildebelagte velferdsfakta til
+   * wq_*-delskårene. Anker: dyrevelferdsprogram for slaktekylling (2013), daglig dødelighetsregistrering
+   * og tråputehelse-scoring (fotråte), lav dødelighet (~2,6 % i 2019 – svært god vs. Europa/Nord-Amerika),
+   * lavt antibiotikaforbruk (narasin utfaset 2016). Forbehold som trekker ned: raskt voksende hybrider
+   * (beinhelse/hjerte-kar), svært korte liv (~30 dager), høy dyretetthet innendørs, store flokker, ingen
+   * utgang og gassbedøving ved slakt. Kvalitativt forankret/konservativ; ligger lavest på atferd. Se
+   * ADR 0141. Mater `welfare@1.0.0`.
+   */
+  welfareRubricBroiler: "welfare-rubric-broiler@0.1.0",
+  /**
    * Avskogings-/biodiversitetsrubrikk: avbilder en råvares DeDuCE-dokumenterte avskogingsrisiko til en
    * biodiversitets-delskårverdi [0,100]. Risikoflagg, ikke per-kg-mål. Se ADR 0044. Mater
    * `environment@1.0.0`.

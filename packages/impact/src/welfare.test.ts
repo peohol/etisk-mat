@@ -142,3 +142,48 @@ describe("Sau/lam/geit-velferd (welfare-rubric-sheep/goat@0.1.0, ADR 0137)", () 
     }
   });
 });
+
+describe("Gris/slaktekylling-velferd (welfare-rubric-pig/broiler@0.1.0, ADR 0141)", () => {
+  it("gris og slaktekylling gir fem gyldige wq_*-bevis med riktig kilde og subjectId", () => {
+    for (const animal of ["gris", "slaktekylling"] as const) {
+      const evidence = welfareEvidenceForSource("ing-mvt-test", animal);
+      expect(evidence).toHaveLength(5);
+      for (const ev of evidence) {
+        expect(() => EvidenceItem.parse(ev)).not.toThrow();
+        expect(ev.dimension).toBe("welfare");
+        expect(ev.valueBasis).toBe("absolute");
+        expect(ev.subjectId).toBe("ing-mvt-test");
+        expect(ev.source.sourceRecordId).toBe("src-animalia-kjottets-tilstand");
+        expect(ev.confidence).toBeGreaterThan(0);
+        expect(ev.confidence).toBeLessThan(1);
+      }
+      expect(evidence.map((e) => e.valueUnit).sort()).toEqual(WQ_UNITS);
+    }
+  });
+
+  it("gris-velferd siterer svin-seksjonen, ikke fjørfe/storfe, med godkjente delskårer", () => {
+    const evidence = welfareEvidenceForSource("ing-mvt-svinekjott", "gris");
+    for (const ev of evidence) {
+      expect(ev.claim.startsWith("Gris ")).toBe(true);
+      expect(ev.source.sourceVersion ?? "").toContain("svin");
+      expect(ev.source.sourceVersion ?? "").not.toContain("slaktekylling");
+      expect(ev.source.sourceVersion ?? "").not.toContain("storfe");
+    }
+    const value = (unit: string) => evidence.find((e) => e.valueUnit === unit)!.value;
+    expect(value("wq_health")).toBe(60);
+    expect(value("wq_environment")).toBe(40);
+  });
+
+  it("slaktekylling-velferd siterer slaktekylling-seksjonen med godkjente delskårer", () => {
+    const evidence = welfareEvidenceForSource("ing-mvt-kyllingfilet", "slaktekylling");
+    for (const ev of evidence) {
+      expect(ev.claim.startsWith("Slaktekylling ")).toBe(true);
+      expect(ev.source.sourceVersion ?? "").toContain("slaktekylling");
+      expect(ev.source.sourceVersion ?? "").not.toContain("svin");
+    }
+    const value = (unit: string) => evidence.find((e) => e.valueUnit === unit)!.value;
+    // Atferd er lavest for slaktekylling (store flokker + hurtigvoksende hybrider).
+    expect(value("wq_behaviour")).toBe(35);
+    expect(value("wq_health")).toBe(55);
+  });
+});

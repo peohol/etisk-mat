@@ -329,6 +329,22 @@ begin
     raise exception 'Mangler CHECK ingredient_welfare_sources_source_animal_vocab (ADR 0131-speil)';
   end if;
 
+  -- (16c) ADR 0141: CHECK-en skal inkludere gris + slaktekylling (nye rubrikk-dekte kildedyr).
+  if not (
+    pg_get_constraintdef(
+      (select oid from pg_constraint
+       where conrelid = 'ingredient_welfare_sources'::regclass
+         and conname = 'ingredient_welfare_sources_source_animal_vocab')
+    ) like '%gris%'
+    and pg_get_constraintdef(
+      (select oid from pg_constraint
+       where conrelid = 'ingredient_welfare_sources'::regclass
+         and conname = 'ingredient_welfare_sources_source_animal_vocab')
+    ) like '%slaktekylling%'
+  ) then
+    raise exception 'CHECK source_animal mangler gris/slaktekylling (ADR 0141)';
+  end if;
+
   -- (17) ADR 0136: recipes/recipe_ingredients skal ha visningsfeltene (forutsetning for at web kan
   -- lese oppskrifter live fra databasen, steg 2 i ADR 0133).
   foreach t in array array['total_time_minutes', 'equipment', 'preparation_steps', 'cooking_steps', 'structured_steps']

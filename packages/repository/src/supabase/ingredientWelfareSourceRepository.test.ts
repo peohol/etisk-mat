@@ -55,9 +55,9 @@ describe("SupabaseIngredientWelfareSourceRepository", () => {
     const store = makeStore();
     await expect(
       repo(store).upsert({
-        ingredientId: "ing-mvt-skinke",
-        sourceAnimal: "gris",
-        rationale: "Skinke er svinekjøtt.",
+        ingredientId: "ing-mvt-kalkunfilet",
+        sourceAnimal: "kalkun",
+        rationale: "Kalkun har ingen velferdsrubrikk ennå.",
       }),
     ).rejects.toBeInstanceOf(RepositoryValidationError);
     expect(store.upsertCalls).toHaveLength(0);

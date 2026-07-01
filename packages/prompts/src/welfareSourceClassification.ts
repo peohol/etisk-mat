@@ -9,8 +9,8 @@ export interface WelfareSourceAnimalOption {
 }
 
 /**
- * Det rubrikk-dekte kildedyr-vokabularet (speiler `WelfareSourceAnimal`, ADR 0136/0137). Agenten skal
- * KUN velge en `value` herfra, eller «usikker» (null) når opphavet er tvetydig. Holdes her (ikke i
+ * Det rubrikk-dekte kildedyr-vokabularet (speiler `WelfareSourceAnimal`, ADR 0136/0137/0141). Agenten
+ * skal KUN velge en `value` herfra, eller «usikker» (null) når opphavet er tvetydig. Holdes her (ikke i
  * domenet) så prompten kan gi en forklaring per dyr uten å lekke domeneavhengighet inn i prompts.
  */
 export const WELFARE_SOURCE_ANIMAL_OPTIONS: readonly WelfareSourceAnimalOption[] = [
@@ -20,6 +20,8 @@ export const WELFARE_SOURCE_ANIMAL_OPTIONS: readonly WelfareSourceAnimalOption[]
   { value: "sau", description: "Sauekjøtt/fårekjøtt og sauemelkprodukter (f.eks. fårikålkjøtt, pinnekjøtt)." },
   { value: "lam", description: "Lammekjøtt (lam er ungdyr av sau; samme driftssystem)." },
   { value: "geit", description: "Geitekjøtt og geitemelkprodukter (f.eks. geitost, brunost av geitemelk)." },
+  { value: "gris", description: "Svinekjøtt og svineprodukter: koteletter, ribbe, bacon, skinke, svinekjøttdeig." },
+  { value: "slaktekylling", description: "Kyllingkjøtt fra slaktekylling: kyllingfilet/-bryst/-lår/-vinger, kyllingkjøttdeig." },
 ];
 
 export interface WelfareSourceClassificationContext {
@@ -61,7 +63,7 @@ export function welfareSourceClassificationPrompt(
     "- Velg ETT kildedyr fra «Kildedyr» under, eller sett `sourceAnimal` til null («usikker») når",
     "  opphavet er tvetydig eller dyret ikke er i listen.",
     "- VÆR FORSIKTIG: er du i tvil om hvilket dyr (f.eks. «ost» uten dyreslag, importvarer, eller et dyr",
-    "  som ikke står i listen som gris/kylling), svar `null`. Det er bedre å la den stå «usikker» enn å",
+    "  som ikke står i listen, som kalkun/and), svar `null`. Det er bedre å la den stå «usikker» enn å",
     "  gjette feil dyr – en usikker ingrediens går til manuell vurdering, ikke til feil velferdsdata.",
     "- Bruk KUN `value`-ene fra listen. Ikke dikt opp dyr.",
     "",

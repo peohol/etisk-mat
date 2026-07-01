@@ -162,6 +162,8 @@ const RUBRIC_BY_ANIMAL: Record<WelfareSourceAnimal, string> = {
   sau: "welfare-rubric-sheep@0.1.0",
   lam: "welfare-rubric-sheep@0.1.0",
   geit: "welfare-rubric-goat@0.1.0",
+  gris: "welfare-rubric-pig@0.1.0",
+  slaktekylling: "welfare-rubric-broiler@0.1.0",
 };
 
 /**

@@ -432,3 +432,159 @@ export function mapGoatWelfareRubric(input: GoatWelfareRubricInput = {}): FishWe
 
   return { formulaVersion: FORMULA_VERSIONS.welfareRubricGoat, subscores };
 }
+
+/**
+ * Velferdsrubrikk `welfare-rubric-pig@0.1.0` (gris/svin) – forslag, ADR 0141.
+ *
+ * Som de andre landdyr-rubrikkene er den kvalitativt forankret på verifiserbare norske velferdsfakta
+ * (Animalia «Kjøttets tilstand», norsk dyrevelferdsregelverk):
+ *   - Dyrevelferdsprogram for svin (forskriftsfestet 2020): systematisk veterinæroppfølging + velferds-
+ *     registrering.
+ *   - Forbud mot rutinemessig halekupering (et dokumentert velferdsløft mot mange EU-land).
+ *   - Krav om løsdrift for purker (fiksering i hovedsak forbudt) og krav om rotemateriale/strø →
+ *     mulighet for noe naturlig rote-/utforskingsatferd.
+ *   - Svært god norsk svinehelse og svært lavt antibiotikaforbruk (ingen salmonella).
+ * VIKTIGE forbehold som trekker ned: intensiv innendørs oppstalling uten beite/utegang (til forskjell fra
+ * sau/geit), spedgristap (smågrisdødelighet før avvenning) og CO2-bedøving ved slakt. Verdiene er
+ * konservative sjablonger (som de andre 0.1.0-rubrikkene) og kalibreres i review uten å endre
+ * `welfare@1.0.0`.
+ */
+export interface PigWelfareRubricInput {
+  /**
+   * Utegang/friland (frilandsgris). Default `false`: norsk svinehold er i hovedsak intensivt innendørs,
+   * så generisk svin antas oppstallet. `true` løfter miljø/atferd.
+   */
+  outdoorAccess?: boolean;
+  /** Med i dyrevelferdsprogram for svin. Default `true`. */
+  dvpEnrolled?: boolean;
+}
+
+/** Sjablonger for norsk svinehold (vedtas/kalibreres i review; ADR 0141). */
+const PIG_INDOOR_ENVIRONMENT = 35; // intensiv innendørs, men løsdrift purke + rotemateriale-krav
+const PIG_OUTDOOR_ENVIRONMENT = 50; // frilandsgris med utegang
+const PIG_HEALTH = 55; // svært god svinehelse/lavt antibiotika; spedgristap trekker ned
+const PIG_BEHAVIOUR_INDOOR = 35; // rotemateriale gir noe naturlig atferd; ingen utegang
+const PIG_BEHAVIOUR_OUTDOOR = 50;
+const PIG_SLAUGHTER = 48; // transport + bedøving regulert; CO2-bedøving en kjent bekymring
+const PIG_FEEDING = 55; // fôring i hovedsak ivaretatt
+const PIG_DVP_BONUS = 5; // systematisk velferdsarbeid via DVP
+
+/** Beregner de fem `wq_*`-delskårene for gris fra norske velferdsfakta. Ren funksjon. */
+export function mapPigWelfareRubric(input: PigWelfareRubricInput = {}): FishWelfareRubricResult {
+  const outdoorAccess = input.outdoorAccess ?? false;
+  const dvpEnrolled = input.dvpEnrolled ?? true;
+  const dvp = dvpEnrolled ? PIG_DVP_BONUS : 0;
+
+  const subscores: FishWelfareRubricSubscore[] = [
+    {
+      unit: "wq_environment",
+      value: clamp((outdoorAccess ? PIG_OUTDOOR_ENVIRONMENT : PIG_INDOOR_ENVIRONMENT) + dvp, 0, 100),
+      rationale: outdoorAccess
+        ? "Frilandsgris med utegang (sjablong)"
+        : "Intensiv innendørs oppstalling; løsdrift for purker + rotemateriale-krav trekker opp (sjablong)",
+    },
+    {
+      unit: "wq_health",
+      value: clamp(PIG_HEALTH + dvp, 0, 100),
+      rationale:
+        "Svært god norsk svinehelse/svært lavt antibiotikaforbruk (ingen salmonella); spedgristap trekker ned (kvalitativt)",
+    },
+    {
+      unit: "wq_behaviour",
+      value: clamp((outdoorAccess ? PIG_BEHAVIOUR_OUTDOOR : PIG_BEHAVIOUR_INDOOR) + dvp, 0, 100),
+      rationale: outdoorAccess
+        ? "Utegang gir utstrakt naturlig atferd (rote/utforske) (sjablong)"
+        : "Rotemateriale-krav gir noe naturlig atferd, men ingen utegang (sjablong)",
+    },
+    {
+      unit: "wq_slaughter",
+      value: clamp(PIG_SLAUGHTER, 0, 100),
+      rationale: "Transport/bedøving regulert; CO2-bedøving er en kjent velferdsbekymring (sjablong)",
+    },
+    {
+      unit: "wq_feeding",
+      value: clamp(PIG_FEEDING, 0, 100),
+      rationale: "Fôring i hovedsak ivaretatt (sjablong)",
+    },
+  ];
+
+  return { formulaVersion: FORMULA_VERSIONS.welfareRubricPig, subscores };
+}
+
+/**
+ * Velferdsrubrikk `welfare-rubric-broiler@0.1.0` (slaktekylling/broiler) – forslag, ADR 0141.
+ *
+ * Som de andre landdyr-rubrikkene er den kvalitativt forankret på verifiserbare norske velferdsfakta
+ * (Animalia «Kjøttets tilstand», norsk dyrevelferdsregelverk):
+ *   - Dyrevelferdsprogram for slaktekylling (2013, obligatorisk over 25 kg/m²): daglig dødelighets-
+ *     registrering, tråputehelse-scoring (fotråte), veterinærbesøk.
+ *   - Lav dødelighet (~2,6 % i 2019) – svært god på sentrale velferdsindikatorer vs. Europa/Nord-Amerika.
+ *   - Lavt antibiotikaforbruk (narasin utfaset 2016).
+ * VIKTIGE forbehold som trekker ned: raskt voksende hybrider (beinhelse/hjerte-kar-belastning), svært
+ * korte liv (~30 dager), høy dyretetthet innendørs, store flokker, ingen utgang og gassbedøving ved slakt.
+ * Verdiene er konservative sjablonger (som de andre 0.1.0-rubrikkene) og kalibreres i review uten å endre
+ * `welfare@1.0.0`. Ligger lavest på atferd av landdyr-rubrikkene.
+ */
+export interface BroilerWelfareRubricInput {
+  /**
+   * Saktevoksende rase (f.eks. Hubbard). Default `false`: hoveddelen av norsk produksjon bruker fortsatt
+   * raskt voksende hybrider. `true` løfter helse/atferd (dokumentert velferdsløft).
+   */
+  slowerGrowingBreed?: boolean;
+  /** Med i dyrevelferdsprogram for slaktekylling. Default `true`. */
+  dvpEnrolled?: boolean;
+}
+
+/** Sjablonger for norsk slaktekyllingproduksjon (vedtas/kalibreres i review; ADR 0141). */
+const BROILER_ENVIRONMENT = 35; // høy dyretetthet innendørs; tetthetskrav knyttet til tråputehelse
+const BROILER_HEALTH_STANDARD = 50; // lav dødelighet (velferdsløft), men hurtigvoksende hybrid trekker ned
+const BROILER_HEALTH_SLOWER = 58; // saktevoksende rase bedrer beinhelse/dødelighet
+const BROILER_BEHAVIOUR_STANDARD = 30; // store flokker + hurtigvoksende hybrider begrenser naturlig atferd
+const BROILER_BEHAVIOUR_SLOWER = 42;
+const BROILER_SLAUGHTER = 45; // transport + gassbedøving ved slakt
+const BROILER_FEEDING = 55; // fôring i hovedsak ivaretatt
+const BROILER_DVP_BONUS = 5; // systematisk velferdsarbeid via DVP
+
+/** Beregner de fem `wq_*`-delskårene for slaktekylling fra norske velferdsfakta. Ren funksjon. */
+export function mapBroilerWelfareRubric(
+  input: BroilerWelfareRubricInput = {},
+): FishWelfareRubricResult {
+  const slowerGrowingBreed = input.slowerGrowingBreed ?? false;
+  const dvpEnrolled = input.dvpEnrolled ?? true;
+  const dvp = dvpEnrolled ? BROILER_DVP_BONUS : 0;
+
+  const subscores: FishWelfareRubricSubscore[] = [
+    {
+      unit: "wq_environment",
+      value: clamp(BROILER_ENVIRONMENT + dvp, 0, 100),
+      rationale:
+        "Høy dyretetthet innendørs; tetthetskrav knyttet til tråputehelse trekker opp (sjablong)",
+    },
+    {
+      unit: "wq_health",
+      value: clamp((slowerGrowingBreed ? BROILER_HEALTH_SLOWER : BROILER_HEALTH_STANDARD) + dvp, 0, 100),
+      rationale: slowerGrowingBreed
+        ? "Saktevoksende rase bedrer beinhelse/dødelighet; lav norsk dødelighet (sjablong)"
+        : "Lav norsk dødelighet (velferdsløft), men hurtigvoksende hybrid gir beinhelse/hjerte-kar-belastning (sjablong)",
+    },
+    {
+      unit: "wq_behaviour",
+      value: clamp((slowerGrowingBreed ? BROILER_BEHAVIOUR_SLOWER : BROILER_BEHAVIOUR_STANDARD) + dvp, 0, 100),
+      rationale: slowerGrowingBreed
+        ? "Saktevoksende rase gir mer naturlig atferd; store flokker begrenser (sjablong)"
+        : "Store flokker + hurtigvoksende hybrider begrenser naturlig atferd; ingen utgang (sjablong)",
+    },
+    {
+      unit: "wq_slaughter",
+      value: clamp(BROILER_SLAUGHTER, 0, 100),
+      rationale: "Transport + gassbedøving ved slakt (sjablong)",
+    },
+    {
+      unit: "wq_feeding",
+      value: clamp(BROILER_FEEDING, 0, 100),
+      rationale: "Fôring i hovedsak ivaretatt (sjablong)",
+    },
+  ];
+
+  return { formulaVersion: FORMULA_VERSIONS.welfareRubricBroiler, subscores };
+}

@@ -18,13 +18,14 @@ import { Id } from "./common";
  */
 
 /**
- * Kildedyr vi i dag har en kildebelagt velferdsrubrikk for. Listen utvides når flere rubrikker kommer
- * (f.eks. `slaktekylling`, `gris`). En ingrediens fra et dyr UTEN rubrikk klassifiseres bevisst ikke
- * her – den forblir «Ikke vurdert» heller enn å arve feil dyrs velferd.
+ * Kildedyr vi i dag har en kildebelagt velferdsrubrikk for. Listen utvides når flere rubrikker kommer.
+ * En ingrediens fra et dyr UTEN rubrikk klassifiseres bevisst ikke her – den forblir «Ikke vurdert»
+ * heller enn å arve feil dyrs velferd.
  *
  * `sau` og `lam` deler velferdsrubrikken `welfare-rubric-sheep@0.1.0` (samme driftssystem; lam er
  * ungdyr), men holdes som distinkte klassifiseringer fordi de er ulike INGREDIENSER (lammekjøtt vs.
- * fårekjøtt/sauekjøtt). `geit` bruker `welfare-rubric-goat@0.1.0`. Se ADR 0137.
+ * fårekjøtt/sauekjøtt). `geit` bruker `welfare-rubric-goat@0.1.0`. Se ADR 0137. `gris` bruker
+ * `welfare-rubric-pig@0.1.0` og `slaktekylling` bruker `welfare-rubric-broiler@0.1.0`. Se ADR 0141.
  */
 export const WelfareSourceAnimal = z.enum([
   "melkeku",
@@ -33,6 +34,8 @@ export const WelfareSourceAnimal = z.enum([
   "sau",
   "lam",
   "geit",
+  "gris",
+  "slaktekylling",
 ]);
 export type WelfareSourceAnimal = z.infer<typeof WelfareSourceAnimal>;
 
