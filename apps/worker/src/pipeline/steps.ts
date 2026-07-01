@@ -916,6 +916,38 @@ function distinctRecipeIngredients(
 }
 
 /**
+ * Ingredient-id-er i oppskriften som får NÆRING via et aktivt datalån (ADR 0130/0131) hvis utlåneren
+ * faktisk har næringsdata – de SAMME lånene skåringen union-er inn (`runScoreStep`). Brukes av
+ * levedyktighets-/tom-side-gaten (`assessIngredientReadiness`) så en låntaker (f.eks. kajennepepper ←
+ * chilipulver) ikke feilaktig holder retten tilbake som «tom ingrediensside» (ADR 0098) selv om
+ * skåringen straks fyller hullet. DB-lån (hvis en `dataBorrows`-store er injisert) union-es over
+ * kode-seedet (DB vinner); en forbigående DB-feil faller trygt tilbake til kun seedet.
+ */
+async function borrowedNutritionIngredientIds(
+  recipe: Pick<Recipe, "ingredients">,
+  stores: Pick<PipelineStores, "evidence" | "dataBorrows">,
+): Promise<Set<string>> {
+  const ids = new Set<string>();
+  let dbBorrows: IngredientDataBorrow[] = [];
+  if (stores.dataBorrows) {
+    try {
+      dbBorrows = await stores.dataBorrows.list();
+    } catch {
+      dbBorrows = [];
+    }
+  }
+  const active = unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, dbBorrows);
+  const recipeIngredientIds = new Set(recipe.ingredients.map((line) => line.ingredientId));
+  for (const borrow of active) {
+    if (!recipeIngredientIds.has(borrow.ingredientId)) continue;
+    if (borrow.nutritionFromId === undefined) continue;
+    const lenderNutrition = await stores.evidence.nutritionFor(borrow.nutritionFromId);
+    if (lenderNutrition.length > 0) ids.add(borrow.ingredientId);
+  }
+  return ids;
+}
+
+/**
  * Steg 9: fagagent-/bevisinnsamling (ADR 0052 steg 9 / ADR 0057) – canonicalized →
  * evidence_gathered. For ernæring (health) er kilden Matvaretabellen, som er STRUKTURERT, så
  * beleggingen er DETERMINISTISK (ingen modellkjøring): hver ingrediens slås opp mot godkjent
@@ -938,7 +970,8 @@ export async function runGatherEvidenceStep(
   // et dimensjonsbevis), holdes den tilbake (canonicalized → blocked_on_ingredients) med en presis
   // arbeidsliste – en re-inntakbar admin-kø for datautfylling, ikke innholds-review. Ellers
   // fortsetter retten til skåring; manglende dimensjoner vises senere som «Ikke vurdert».
-  const readiness = await assessIngredientReadiness(recipe, stores);
+  const nutritionFromBorrow = await borrowedNutritionIngredientIds(recipe, stores);
+  const readiness = await assessIngredientReadiness(recipe, stores, { nutritionFromBorrow });
   // HOLD TILBAKE når retten enten er for tynn til en skår (ADR 0093) ELLER har en ingrediens med tom
   // side – mangler all næringsdata (ADR 0098 / tilbakemelding #2b) – sistnevnte selv om retten ellers
   // er levedyktig. Begge går til den re-inntakbare admin-køen (blocked_on_ingredients).

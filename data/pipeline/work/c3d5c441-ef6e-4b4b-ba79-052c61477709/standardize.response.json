@@ -1,0 +1,30 @@
+{
+  "id": "recipe-havregrot",
+  "title": "Havregrøt",
+  "slug": "havregrot",
+  "description": "Enkel havregrøt kokt av havregryn i vann og melk.",
+  "servings": 1,
+  "totalTimeMinutes": 15,
+  "ingredients": [
+    { "ingredientId": "ing-havregryn", "displayQuantity": 45, "displayUnit": "g", "canonicalQuantity": 45, "canonicalUnit": "g" },
+    { "ingredientId": "ing-vann", "displayQuantity": 180, "displayUnit": "ml", "canonicalQuantity": 180, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-melk", "displayQuantity": 180, "displayUnit": "ml", "canonicalQuantity": 180, "canonicalUnit": "ml" }
+  ],
+  "preparationSteps": [
+    "Mål opp havregryn, vann og melk."
+  ],
+  "cookingSteps": [
+    "Bland havregryn og vann i en kjele, legg på lokk og kok opp.",
+    "Når det putrer, rør om og skru ned til lavest mulig varme så det bare småkoker. Legg på lokket igjen og pass på at det ikke koker over.",
+    "Rør omtrent hvert minutt. Etter fem minutter tar du av lokket, rører godt og har i melken.",
+    "Rør til alt er godt blandet.",
+    "Server, og ha eventuelt på søtning og topping etter smak."
+  ],
+  "steps": [
+    "Mål opp havregryn, vann og melk.",
+    "Bland havregryn og vann i en kjele, legg på lokk og kok opp.",
+    "Når det putrer, rør om og skru ned til lavest mulig varme så det bare småkoker. Legg på lokket igjen og pass på at det ikke koker over.",
+    "Rør omtrent hvert minutt. Etter fem minutter tar du av lokket, rører godt og har i melken.",
+    "Rør til alt er godt blandet, og server med søtning og topping etter smak."
+  ]
+}

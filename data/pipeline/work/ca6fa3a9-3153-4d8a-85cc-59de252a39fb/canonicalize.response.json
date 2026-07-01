@@ -1,0 +1,11 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-olivenolje", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-olivenolje", "mergeConfidence": 0.97, "mergeReason": "Olivenolje." },
+    { "recipeIngredientId": "ing-lok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-lok", "mergeConfidence": 0.96, "mergeReason": "Vanlig løk." },
+    { "recipeIngredientId": "ing-gulrot", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-gulrot", "mergeConfidence": 0.97, "mergeReason": "Gulrot." },
+    { "recipeIngredientId": "ing-hvitlok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-hvitlok", "mergeConfidence": 0.97, "mergeReason": "Hvitløk." },
+    { "recipeIngredientId": "ing-rode-linser", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-rode-linser", "mergeConfidence": 0.96, "mergeReason": "Tørre røde linser." },
+    { "recipeIngredientId": "ing-vann", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-vann", "mergeConfidence": 0.98, "mergeReason": "Vann (eller kraft)." },
+    { "recipeIngredientId": "ing-laurbarblad", "decision": "create_new", "proposedNameNb": "laurbærblad", "categories": ["krydder_urter"], "mergeConfidence": 0.7, "mergeReason": "Tørket laurbærblad; ikke i korpuset og ikke funnet i Matvaretabellen." }
+  ]
+}

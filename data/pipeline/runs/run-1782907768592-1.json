@@ -1,0 +1,56 @@
+{
+  "id": "run-1782907768592-1",
+  "runType": "recipe_import",
+  "status": "needs_review",
+  "createdBy": "agent",
+  "startedAt": "2026-07-01T12:09:28.591Z",
+  "completedAt": "2026-07-01T12:09:28.592Z",
+  "promptVersion": {
+    "promptKey": "recipe-extraction",
+    "version": "0.2.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-23becf85",
+  "steps": [
+    {
+      "id": "run-1782907768592-2",
+      "stepType": "extraction",
+      "status": "needs_review",
+      "startedAt": "2026-07-01T12:09:28.591Z",
+      "completedAt": "2026-07-01T12:09:28.592Z",
+      "output": {
+        "schemaName": "ExtractedRecipe",
+        "schemaVersion": "0.2.0",
+        "validated": false,
+        "validationErrors": [
+          "title: Required; language: Required; ingredientLines: Required; steps: Required; sourceUrl: Required"
+        ],
+        "storedEntityIds": []
+      },
+      "errors": [
+        "title: Required; language: Required; ingredientLines: Required; steps: Required; sourceUrl: Required"
+      ],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "ExtractedRecipe",
+      "schemaVersion": "0.2.0",
+      "validated": false,
+      "validationErrors": [
+        "title: Required; language: Required; ingredientLines: Required; steps: Required; sourceUrl: Required"
+      ],
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [
+    "Output ble ikke validert; krever gjennomgang."
+  ],
+  "warnings": []
+}

@@ -15,6 +15,21 @@
     "retrievedAt": "2026-06-25T19:07:49.034Z"
   },
   {
+    "ingredientId": "ing-mvt-bakepulver",
+    "ean": "7340011312093",
+    "productName": "Coop Bakepulver 225g",
+    "store": "Coop",
+    "nokPerKg": 82.22,
+    "currency": "NOK",
+    "sourcePrice": 18.5,
+    "packageWeight": 225,
+    "packageUnit": "g",
+    "weightSource": "name",
+    "basis": "weight",
+    "url": "https://matlevering.coop.no/baking/bakeartikler/coop-bakepulver-225g",
+    "retrievedAt": "2026-07-01T12:15:58.062Z"
+  },
+  {
     "ingredientId": "ing-mvt-banan",
     "ean": "2000401100000",
     "productName": "Bananer Kg",
@@ -85,6 +100,21 @@
     "basis": "weight",
     "url": "https://matlevering.coop.no/frukt-og-gront/gronnsaker/gulrot-1kg-pose",
     "retrievedAt": "2026-06-25T19:06:50.872Z"
+  },
+  {
+    "ingredientId": "ing-mvt-havregryn",
+    "ean": "7020655841165",
+    "productName": "Havregryn Lettkokte 1,2kg Urkraft",
+    "store": "SPAR",
+    "nokPerKg": 23.25,
+    "currency": "NOK",
+    "sourcePrice": 27.9,
+    "packageWeight": 1200,
+    "packageUnit": "g",
+    "weightSource": "field",
+    "basis": "weight",
+    "url": "https://spar.no/nettbutikk/varer/palegg-og-frokost/frokostblandinger-og-musli/havregryn/havregryn-7020655841165",
+    "retrievedAt": "2026-07-01T12:16:00.734Z"
   },
   {
     "ingredientId": "ing-mvt-hermetiske-tomater",
@@ -172,6 +202,21 @@
     "basis": "weight",
     "url": "https://spar.no/nettbutikk/varer/frukt-og-gront/gronnsaker/rotgronnsaker/kalrot/kalrot-2000474700008",
     "retrievedAt": "2026-06-25T19:07:02.105Z"
+  },
+  {
+    "ingredientId": "ing-mvt-kikerter",
+    "ean": "7035620004391",
+    "productName": "Kikerter 380g Eldorado",
+    "store": "SPAR",
+    "nokPerKg": 30.26,
+    "currency": "NOK",
+    "sourcePrice": 11.5,
+    "packageWeight": 380,
+    "packageUnit": "g",
+    "weightSource": "name",
+    "basis": "weight",
+    "url": "https://spar.no/nettbutikk/varer/middagstilbehor/hermetisk-gront/hermetiske-erter/kikerter/kikerter-7035620004391",
+    "retrievedAt": "2026-07-01T12:15:55.897Z"
   },
   {
     "ingredientId": "ing-mvt-koriander",
@@ -496,6 +541,36 @@
     "basis": "weight",
     "url": "https://kiwi.no/aktuelt/dagligvarer/#7038010010187",
     "retrievedAt": "2026-06-25T19:07:40.831Z"
+  },
+  {
+    "ingredientId": "ing-mvt-solsikkeolje",
+    "ean": "7035620049439",
+    "productName": "Solsikkeolje 1l Eldorado",
+    "store": "KIWI",
+    "nokPerKg": 38.78,
+    "currency": "NOK",
+    "sourcePrice": 34.9,
+    "packageWeight": 1,
+    "packageUnit": "l",
+    "weightSource": "name",
+    "basis": "volume",
+    "url": "https://kiwi.no/aktuelt/dagligvarer/#7035620049439",
+    "retrievedAt": "2026-07-01T12:15:58.426Z"
+  },
+  {
+    "ingredientId": "ing-mvt-spisskummen",
+    "ean": "7071992000609",
+    "productName": "Papadam med Spisskummen 125 g",
+    "store": "Oda",
+    "nokPerKg": 270.4,
+    "currency": "NOK",
+    "sourcePrice": 33.8,
+    "packageWeight": 125,
+    "packageUnit": "g",
+    "weightSource": "field",
+    "basis": "weight",
+    "url": "https://oda.com/no/products/24011-masalamagic-papadam-med-spisskummen/",
+    "retrievedAt": "2026-07-01T12:15:57.717Z"
   },
   {
     "ingredientId": "ing-mvt-tomatpure",

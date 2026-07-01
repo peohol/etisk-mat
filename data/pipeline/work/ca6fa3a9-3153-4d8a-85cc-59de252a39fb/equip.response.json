@@ -1,0 +1,57 @@
+{
+  "steps": [
+    { "id": "s-0", "order": 0, "kind": "gather_ingredients", "text": "Finn frem alt: olivenolje, løk, gulrot, hvitløk, røde linser, vann og laurbærblad.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 2, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 1, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 2, "displayQuantity": 2, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 2, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 4, "displayQuantity": 225, "displayUnit": "g" },
+        { "recipeIngredientPosition": 5, "displayQuantity": 1440, "displayUnit": "ml" },
+        { "recipeIngredientPosition": 6, "displayQuantity": 1, "displayUnit": "stk" }
+      ] },
+    { "id": "s-1", "order": 1, "kind": "gather_equipment", "text": "Finn frem utstyr: en stor kjele, kniv, skjærefjøl, en sil eller dørslag, en bolle til grønnsakene, en liten skål til hvitløken, målebeger og en sleiv.",
+      "equipment": ["Stor kjele", "Kniv", "Skjærefjøl", "Sil eller dørslag", "Bolle", "Liten skål", "Målebeger", "Sleiv"] },
+    { "id": "s-2", "order": 2, "kind": "prep", "text": "Skyll de røde linsene godt i en sil, fjern eventuelt smårusk, og sett dem til side i en bolle.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 4, "displayQuantity": 225, "displayUnit": "g" }],
+      "equipment": ["Sil eller dørslag", "Bolle"],
+      "introducesContainers": [{ "id": "linsebolle", "label": "linsebollen" }] },
+    { "id": "s-3", "order": 3, "kind": "prep", "text": "Skrell og terning løk og gulrøtter og ha dem i grønnsaksbollen. Finhakk hvitløken og ha den i en liten skål.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 1, "displayQuantity": 1, "displayUnit": "stk", "note": "i terninger" },
+        { "recipeIngredientPosition": 2, "displayQuantity": 2, "displayUnit": "stk", "note": "i terninger" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 2, "displayUnit": "stk", "note": "finhakket" }
+      ],
+      "equipment": ["Kniv", "Skjærefjøl", "Bolle", "Liten skål"],
+      "introducesContainers": [
+        { "id": "gronnsaksbolle", "label": "grønnsaksbollen" },
+        { "id": "hvitloksskal", "label": "hvitløksskålen" }
+      ] },
+    { "id": "s-4", "order": 4, "kind": "cook", "text": "Varm olivenoljen i den store kjelen på middels varme.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 0, "displayQuantity": 2, "displayUnit": "ss" }],
+      "equipment": ["Stor kjele"] },
+    { "id": "s-5", "order": 5, "kind": "cook", "text": "Ha løk og gulrot fra grønnsaksbollen i kjelen og surr noen minutter til de mykner. Ha så i hvitløken fra den lille skålen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 1 },
+        { "recipeIngredientPosition": 2 },
+        { "recipeIngredientPosition": 3 }
+      ],
+      "equipment": ["Stor kjele", "Sleiv"],
+      "usesContainerIds": ["gronnsaksbolle", "hvitloksskal"],
+      "sensoryCue": "til grønnsakene begynner å mykne" },
+    { "id": "s-6", "order": 6, "kind": "cook", "text": "Tilsett linsene fra linsebollen, laurbærbladet og vannet, og la det småkoke på lav til middels varme til linsene er møre.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 4 },
+        { "recipeIngredientPosition": 6, "displayQuantity": 1, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 5, "displayQuantity": 1440, "displayUnit": "ml" }
+      ],
+      "equipment": ["Stor kjele", "Målebeger", "Sleiv"],
+      "usesContainerIds": ["linsebolle"],
+      "timer": { "durationSeconds": 1500, "label": "Småkok suppen (20–30 min)", "optional": false },
+      "sensoryCue": "til linsene er møre" },
+    { "id": "s-7", "order": 7, "kind": "serve", "text": "Server suppen varm.",
+      "equipment": ["Sleiv"] }
+  ],
+  "confidence": 0.65,
+  "status": "needs_review"
+}

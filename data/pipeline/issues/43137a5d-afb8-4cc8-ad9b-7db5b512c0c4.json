@@ -1,0 +1,186 @@
+{
+  "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+  "issues": [
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-ill_defined_quantity-line9",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "ingredientId": "ing-mvt-solsikkeolje",
+      "linePosition": 9,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-ill_defined_quantity-line10",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "ingredientId": "ing-mvt-pitabrod",
+      "linePosition": 10,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-kniv",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "equipmentName": "Kniv",
+      "explanation": "Utstyret «Kniv» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-skjaerefjol",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "equipmentName": "Skjærefjøl",
+      "explanation": "Utstyret «Skjærefjøl» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-kjokkenvekt",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "equipmentName": "Kjøkkenvekt",
+      "explanation": "Utstyret «Kjøkkenvekt» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-maleskjeer",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "equipmentName": "Måleskjeer",
+      "explanation": "Utstyret «Måleskjeer» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-liten-skal",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "equipmentName": "Liten skål",
+      "explanation": "Utstyret «Liten skål» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-stekespade",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "equipmentName": "Stekespade",
+      "explanation": "Utstyret «Stekespade» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-unused_equipment-tallerken-med-husholdningspapir",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "equipmentName": "Tallerken med husholdningspapir",
+      "explanation": "Utstyret «Tallerken med husholdningspapir» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-prep_cook_inconsistency-step7",
+      "kind": "prep_cook_inconsistency",
+      "severity": "warning",
+      "subjectType": "recipe_step",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "stepOrder": 7,
+      "explanation": "Steget «Form massen til baller på omtrent 1 ss hver.» hører til «Forberedelser», men står etter at «Tilbereding» allerede har begynt. Flytt forberedelsen før tilberedingen, eller bekreft at rekkefølgen er riktig.",
+      "context": {
+        "stepText": "Form massen til baller på omtrent 1 ss hver.",
+        "stepKind": "prep",
+        "stepPhase": "Forberedelser",
+        "afterPhase": "Tilbereding"
+      },
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_nutrition-line6",
+      "kind": "missing_nutrition",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "ingredientId": "ing-kajennepepper",
+      "linePosition": 6,
+      "explanation": "Ingrediensen på linje 7 mangler næringsdata. Legg inn kildebelagt næring, eller lån fra en lignende ingrediens (lavere confidence).",
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_environment-line4",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "ingredientId": "ing-mvt-korianderfro",
+      "linePosition": 4,
+      "explanation": "Ingrediensen på linje 5 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_environment-line5",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "ingredientId": "ing-mvt-spisskummen",
+      "linePosition": 5,
+      "explanation": "Ingrediensen på linje 6 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_environment-line6",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "ingredientId": "ing-kajennepepper",
+      "linePosition": 6,
+      "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    },
+    {
+      "id": "issue-43137a5d-afb8-4cc8-ad9b-7db5b512c0c4-missing_kcal_scaling",
+      "kind": "missing_kcal_scaling",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 3 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "context": {
+        "contributingLines": 8,
+        "resolvedLines": 8,
+        "unresolvedMassLines": 3
+      },
+      "status": "open",
+      "detectedAt": "2026-07-01T12:40:12.459Z"
+    }
+  ]
+}

@@ -1,0 +1,654 @@
+{
+  "recipe": {
+    "id": "recipe-havregrot",
+    "title": "Havregrøt",
+    "slug": "havregrot",
+    "description": "Enkel havregrøt kokt av havregryn i vann og melk.",
+    "servings": 1,
+    "totalTimeMinutes": 15,
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-havregryn",
+        "displayQuantity": 45,
+        "displayUnit": "g",
+        "canonicalQuantity": 45,
+        "canonicalUnit": "g",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-vann",
+        "displayQuantity": 180,
+        "displayUnit": "ml",
+        "canonicalQuantity": 180,
+        "canonicalUnit": "ml",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-melk",
+        "displayQuantity": 180,
+        "displayUnit": "ml",
+        "canonicalQuantity": 180,
+        "canonicalUnit": "ml",
+        "optional": false
+      }
+    ],
+    "equipment": [
+      "Kjele med lokk",
+      "Kjøkkenvekt",
+      "Målebeger",
+      "Sleiv",
+      "Glass"
+    ],
+    "preparationSteps": [
+      "Mål opp havregryn, vann og melk."
+    ],
+    "cookingSteps": [
+      "Bland havregryn og vann i en kjele, legg på lokk og kok opp.",
+      "Når det putrer, rør om og skru ned til lavest mulig varme så det bare småkoker. Legg på lokket igjen og pass på at det ikke koker over.",
+      "Rør omtrent hvert minutt. Etter fem minutter tar du av lokket, rører godt og har i melken.",
+      "Rør til alt er godt blandet.",
+      "Server, og ha eventuelt på søtning og topping etter smak."
+    ],
+    "steps": [
+      "Mål opp havregryn, vann og melk.",
+      "Bland havregryn og vann i en kjele, legg på lokk og kok opp.",
+      "Når det putrer, rør om og skru ned til lavest mulig varme så det bare småkoker. Legg på lokket igjen og pass på at det ikke koker over.",
+      "Rør omtrent hvert minutt. Etter fem minutter tar du av lokket, rører godt og har i melken.",
+      "Rør til alt er godt blandet, og server med søtning og topping etter smak."
+    ],
+    "structuredSteps": [
+      {
+        "id": "s-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: havregryn, vann og melk.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 45,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 180,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 180,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: en kjele med lokk, kjøkkenvekt, målebeger, en sleiv og et glass til melken.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Kjele med lokk",
+          "Kjøkkenvekt",
+          "Målebeger",
+          "Sleiv",
+          "Glass"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 2,
+        "kind": "measure",
+        "text": "Vei opp 45 g havregryn og mål opp 180 ml vann rett i kjelen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 45,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 180,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Kjøkkenvekt",
+          "Målebeger",
+          "Kjele med lokk"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 3,
+        "kind": "measure",
+        "text": "Mål opp 180 ml melk i glasset.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 180,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Målebeger",
+          "Glass"
+        ],
+        "introducesContainers": [
+          {
+            "id": "melkeglass",
+            "label": "melkeglasset"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 4,
+        "kind": "cook",
+        "text": "Legg lokk på kjelen og kok opp havregryn og vann.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Kjele med lokk"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 5,
+        "kind": "cook",
+        "text": "Når det putrer, rør om og skru ned til lavest mulig varme så det bare småkoker. Legg på lokket igjen, og la det småkoke i cirka 5 minutter mens du rører omtrent hvert minutt.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Kjele med lokk",
+          "Sleiv"
+        ],
+        "timer": {
+          "durationSeconds": 300,
+          "label": "Småkok havregrøten",
+          "optional": false
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "sensoryCue": "til grøten er tykk og kremet"
+      },
+      {
+        "id": "s-6",
+        "order": 6,
+        "kind": "combine",
+        "text": "Ta av lokket, rør godt og hell i melken fra melkeglasset. Rør til alt er godt blandet.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 180,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Kjele med lokk",
+          "Sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "melkeglass"
+        ],
+        "dependsOn": []
+      },
+      {
+        "id": "s-7",
+        "order": 7,
+        "kind": "serve",
+        "text": "Server grøten, og ha eventuelt på søtning og topping etter smak.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      }
+    ],
+    "source": {
+      "id": "srcmeta-havregrot",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Oat Porridge",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Oat_Porridge",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2026-07-01T12:06:07.987Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-havregrot",
+        "dimension": "health",
+        "basis": "per_100g",
+        "value": 76.33446092765283,
+        "confidence": 0.8512426900584804,
+        "formulaVersion": "health-recipe@1.3.0",
+        "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+        "computedAt": "2026-07-01T12:23:58.056Z",
+        "explanation": {
+          "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Gunstig næringstetthet",
+              "contribution": 23.000483291610834,
+              "value": 65.71566654745953,
+              "weight": 0.35,
+              "evidenceIds": [
+                "ev-mvt-05-003-g-fiber",
+                "ev-mvt-13-033-g-fiber",
+                "ev-mvt-01-291-g-fiber",
+                "ev-mvt-05-003-kcal",
+                "ev-mvt-13-033-kcal",
+                "ev-mvt-01-291-kcal",
+                "ev-mvt-05-003-g-protein",
+                "ev-mvt-13-033-g-protein",
+                "ev-mvt-01-291-g-protein",
+                "ev-mvt-05-003-mg-iron",
+                "ev-mvt-13-033-mg-iron",
+                "ev-mvt-01-291-mg-iron",
+                "ev-mvt-05-003-mg-zinc",
+                "ev-mvt-13-033-mg-zinc",
+                "ev-mvt-01-291-mg-zinc",
+                "ev-mvt-05-003-mg-calcium",
+                "ev-mvt-13-033-mg-calcium",
+                "ev-mvt-01-291-mg-calcium",
+                "ev-mvt-05-003-mg-magnesium",
+                "ev-mvt-13-033-mg-magnesium",
+                "ev-mvt-01-291-mg-magnesium",
+                "ev-mvt-05-003-mg-potassium",
+                "ev-mvt-13-033-mg-potassium",
+                "ev-mvt-01-291-mg-potassium",
+                "ev-mvt-05-003-µg-folate",
+                "ev-mvt-13-033-µg-folate",
+                "ev-mvt-01-291-µg-folate",
+                "ev-mvt-05-003-µg-b12",
+                "ev-mvt-13-033-µg-b12",
+                "ev-mvt-01-291-µg-b12",
+                "ev-mvt-05-003-µg-vitamin-d",
+                "ev-mvt-13-033-µg-vitamin-d",
+                "ev-mvt-01-291-µg-vitamin-d",
+                "ev-mvt-05-003-mg-vitamin-c",
+                "ev-mvt-13-033-mg-vitamin-c",
+                "ev-mvt-01-291-mg-vitamin-c",
+                "ev-mvt-05-003-mg-vitamin-e",
+                "ev-mvt-13-033-mg-vitamin-e",
+                "ev-mvt-01-291-mg-vitamin-e",
+                "ev-mvt-05-003-µg-vitamin-a-rae",
+                "ev-mvt-13-033-µg-vitamin-a-rae",
+                "ev-mvt-01-291-µg-vitamin-a-rae",
+                "ev-mvt-05-003-µg-iodine",
+                "ev-mvt-13-033-µg-iodine",
+                "ev-mvt-01-291-µg-iodine",
+                "ev-mvt-05-003-µg-selenium",
+                "ev-mvt-13-033-µg-selenium",
+                "ev-mvt-01-291-µg-selenium"
+              ],
+              "note": "Delskår 65.7/100 (rettens profil per 100 g: fiber 1.3333333333333335 g/100 g → 22.2/100; fiber 2.22 g/100 kcal → 73.9/100; protein 5.19 g/100 kcal → 100.0/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 66.7/100); renormalisert andel 35 %"
+            },
+            {
+              "label": "Uheldig næringsbelastning",
+              "contribution": 34.260087719298234,
+              "value": 97.88596491228068,
+              "weight": 0.35,
+              "evidenceIds": [
+                "ev-mvt-05-003-g-salt",
+                "ev-mvt-13-033-g-salt",
+                "ev-mvt-01-291-g-salt",
+                "ev-mvt-05-003-g-saturated-fat",
+                "ev-mvt-13-033-g-saturated-fat",
+                "ev-mvt-01-291-g-saturated-fat",
+                "ev-mvt-05-003-g-added-sugar",
+                "ev-mvt-13-033-g-added-sugar",
+                "ev-mvt-01-291-g-added-sugar",
+                "ev-mvt-05-003-kcal",
+                "ev-mvt-13-033-kcal",
+                "ev-mvt-01-291-kcal"
+              ],
+              "note": "Delskår 97.9/100 (rettens profil per 100 g: salt 0.04444444444444445 g/100 g → −1.3, salt 0.18 g/porsjon → −5.4; mettet fett 0.46666666666666673 g/100 g → −4.7; tilsatt sukker 0 g/100 g → −0.0; energitetthet 60.111111111111114 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+            },
+            {
+              "label": "Makroprofil/forholdstall",
+              "contribution": 14.07388991674376,
+              "value": 70.36944958371879,
+              "weight": 0.2,
+              "evidenceIds": [
+                "ev-mvt-05-003-g-carbohydrate",
+                "ev-mvt-13-033-g-carbohydrate",
+                "ev-mvt-01-291-g-carbohydrate",
+                "ev-mvt-05-003-g-fiber",
+                "ev-mvt-13-033-g-fiber",
+                "ev-mvt-01-291-g-fiber",
+                "ev-mvt-05-003-g-total-sugar",
+                "ev-mvt-13-033-g-total-sugar",
+                "ev-mvt-01-291-g-total-sugar",
+                "ev-mvt-05-003-g-fat",
+                "ev-mvt-13-033-g-fat",
+                "ev-mvt-01-291-g-fat",
+                "ev-mvt-05-003-g-saturated-fat",
+                "ev-mvt-13-033-g-saturated-fat",
+                "ev-mvt-01-291-g-saturated-fat"
+              ],
+              "note": "Delskår 70.4/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 16.0 % → 79.8; sukker/karbo 25.3 % → 74.7); fettkvalitet (mettet/totalt fett 36.5 % → 63.5/100)); renormalisert andel 20 %"
+            },
+            {
+              "label": "Kostråd-samsvar (matgruppe)",
+              "contribution": 5,
+              "value": 50,
+              "weight": 0.1,
+              "evidenceIds": [],
+              "note": "Delskår 50.0/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 50.0/100 (massedekning 100 %)); renormalisert andel 10 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-mvt-05-003-g-fiber",
+            "ev-mvt-13-033-g-fiber",
+            "ev-mvt-01-291-g-fiber",
+            "ev-mvt-05-003-kcal",
+            "ev-mvt-13-033-kcal",
+            "ev-mvt-01-291-kcal",
+            "ev-mvt-05-003-g-protein",
+            "ev-mvt-13-033-g-protein",
+            "ev-mvt-01-291-g-protein",
+            "ev-mvt-05-003-mg-iron",
+            "ev-mvt-13-033-mg-iron",
+            "ev-mvt-01-291-mg-iron",
+            "ev-mvt-05-003-mg-zinc",
+            "ev-mvt-13-033-mg-zinc",
+            "ev-mvt-01-291-mg-zinc",
+            "ev-mvt-05-003-mg-calcium",
+            "ev-mvt-13-033-mg-calcium",
+            "ev-mvt-01-291-mg-calcium",
+            "ev-mvt-05-003-mg-magnesium",
+            "ev-mvt-13-033-mg-magnesium",
+            "ev-mvt-01-291-mg-magnesium",
+            "ev-mvt-05-003-mg-potassium",
+            "ev-mvt-13-033-mg-potassium",
+            "ev-mvt-01-291-mg-potassium",
+            "ev-mvt-05-003-µg-folate",
+            "ev-mvt-13-033-µg-folate",
+            "ev-mvt-01-291-µg-folate",
+            "ev-mvt-05-003-µg-b12",
+            "ev-mvt-13-033-µg-b12",
+            "ev-mvt-01-291-µg-b12",
+            "ev-mvt-05-003-µg-vitamin-d",
+            "ev-mvt-13-033-µg-vitamin-d",
+            "ev-mvt-01-291-µg-vitamin-d",
+            "ev-mvt-05-003-mg-vitamin-c",
+            "ev-mvt-13-033-mg-vitamin-c",
+            "ev-mvt-01-291-mg-vitamin-c",
+            "ev-mvt-05-003-mg-vitamin-e",
+            "ev-mvt-13-033-mg-vitamin-e",
+            "ev-mvt-01-291-mg-vitamin-e",
+            "ev-mvt-05-003-µg-vitamin-a-rae",
+            "ev-mvt-13-033-µg-vitamin-a-rae",
+            "ev-mvt-01-291-µg-vitamin-a-rae",
+            "ev-mvt-05-003-µg-iodine",
+            "ev-mvt-13-033-µg-iodine",
+            "ev-mvt-01-291-µg-iodine",
+            "ev-mvt-05-003-µg-selenium",
+            "ev-mvt-13-033-µg-selenium",
+            "ev-mvt-01-291-µg-selenium",
+            "ev-mvt-05-003-g-salt",
+            "ev-mvt-13-033-g-salt",
+            "ev-mvt-01-291-g-salt",
+            "ev-mvt-05-003-g-saturated-fat",
+            "ev-mvt-13-033-g-saturated-fat",
+            "ev-mvt-01-291-g-saturated-fat",
+            "ev-mvt-05-003-g-added-sugar",
+            "ev-mvt-13-033-g-added-sugar",
+            "ev-mvt-01-291-g-added-sugar",
+            "ev-mvt-05-003-kcal",
+            "ev-mvt-13-033-kcal",
+            "ev-mvt-01-291-kcal",
+            "ev-mvt-05-003-g-carbohydrate",
+            "ev-mvt-13-033-g-carbohydrate",
+            "ev-mvt-01-291-g-carbohydrate",
+            "ev-mvt-05-003-g-fiber",
+            "ev-mvt-13-033-g-fiber",
+            "ev-mvt-01-291-g-fiber",
+            "ev-mvt-05-003-g-total-sugar",
+            "ev-mvt-13-033-g-total-sugar",
+            "ev-mvt-01-291-g-total-sugar",
+            "ev-mvt-05-003-g-fat",
+            "ev-mvt-13-033-g-fat",
+            "ev-mvt-01-291-g-fat",
+            "ev-mvt-05-003-g-saturated-fat",
+            "ev-mvt-13-033-g-saturated-fat",
+            "ev-mvt-01-291-g-saturated-fat"
+          ],
+          "caveats": [
+            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+            "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+            "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-havregrot",
+        "dimension": "environment",
+        "basis": "per_100g",
+        "value": 59.107047608462636,
+        "confidence": 0.39682539682539686,
+        "formulaVersion": "environment-recipe@1.1.0",
+        "dataVersion": "environment-recipe-intensity@1.1.0",
+        "computedAt": "2026-07-01T12:23:58.056Z",
+        "explanation": {
+          "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Klimagassutslipp",
+              "contribution": 16.634670726173972,
+              "value": 59.8848146142263,
+              "weight": 0.2777777777777778,
+              "evidenceIds": [
+                "ev-pn-co2e-ing-mvt-havregryn",
+                "ev-pn-co2e-ing-mvt-melk"
+              ],
+              "note": "Delskår 59.9/100 (rettens massevektede intensitet: 3.016 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            },
+            {
+              "label": "Arealbeslag",
+              "contribution": 7.933314540000347,
+              "value": 47.59988724000208,
+              "weight": 0.16666666666666666,
+              "evidenceIds": [
+                "ev-pn-land-ing-mvt-havregryn",
+                "ev-pn-land-ing-mvt-melk"
+              ],
+              "note": "Delskår 47.6/100 (rettens massevektede intensitet: 8.68 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            },
+            {
+              "label": "Pesticid- og økotoksisk belastning",
+              "contribution": 8.863580175922582,
+              "value": 79.77222158330325,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-agb-ecotox-ing-mvt-havregryn",
+                "ev-agb-ecotox-ing-mvt-melk"
+              ],
+              "note": "Delskår 79.8/100 (rettens massevektede intensitet: 14.02 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Vannbruk",
+              "contribution": 3.3535800013043464,
+              "value": 30.18222001173912,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-watersc-ing-mvt-havregryn",
+                "ev-pn-watersc-ing-mvt-melk"
+              ],
+              "note": "Delskår 30.2/100 (rettens massevektede intensitet: 19586.28 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Biodiversitet og avskoging",
+              "contribution": 13.333333333333332,
+              "value": 60,
+              "weight": 0.2222222222222222,
+              "evidenceIds": [
+                "ev-deduce-bio-ing-mvt-havregryn",
+                "ev-deduce-bio-ing-mvt-melk"
+              ],
+              "note": "Delskår 60.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 60.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            },
+            {
+              "label": "Eutrofiering og forsuring",
+              "contribution": 8.988568831728056,
+              "value": 80.89711948555251,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-so2e-ing-mvt-havregryn",
+                "ev-pn-so2e-ing-mvt-melk",
+                "ev-pn-po4e-ing-mvt-havregryn",
+                "ev-pn-po4e-ing-mvt-melk"
+              ],
+              "note": "Delskår 80.9/100 (rettens massevektede intensitet: snitt av 18.144 g SO2e/kg → 100 − 15·log2(1 + v/10) og 10.766 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-pn-co2e-ing-mvt-havregryn",
+            "ev-pn-co2e-ing-mvt-melk",
+            "ev-pn-land-ing-mvt-havregryn",
+            "ev-pn-land-ing-mvt-melk",
+            "ev-agb-ecotox-ing-mvt-havregryn",
+            "ev-agb-ecotox-ing-mvt-melk",
+            "ev-pn-watersc-ing-mvt-havregryn",
+            "ev-pn-watersc-ing-mvt-melk",
+            "ev-deduce-bio-ing-mvt-havregryn",
+            "ev-deduce-bio-ing-mvt-melk",
+            "ev-pn-so2e-ing-mvt-havregryn",
+            "ev-pn-so2e-ing-mvt-melk",
+            "ev-pn-po4e-ing-mvt-havregryn",
+            "ev-pn-po4e-ing-mvt-melk"
+          ],
+          "caveats": [
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-havregrot",
+        "dimension": "welfare",
+        "basis": "unspecified",
+        "value": 58.5,
+        "confidence": 0.3,
+        "formulaVersion": "welfare-recipe@1.1.0",
+        "dataVersion": "welfare-recipe-massweighted@1.1.0",
+        "computedAt": "2026-07-01T12:23:58.056Z",
+        "explanation": {
+          "summary": "Rettens dyrevelferd (welfare-recipe@1.1.0): massevektet over 1 av 1 animalske ingredienser med velferdsdata.",
+          "factors": [
+            {
+              "label": "Melk",
+              "contribution": 58.5,
+              "value": 58.5,
+              "weight": 1,
+              "evidenceIds": [
+                "ev-animalia-cattle-ing-mvt-melk-wq_feeding",
+                "ev-animalia-cattle-ing-mvt-melk-wq_environment",
+                "ev-animalia-cattle-ing-mvt-melk-wq_health",
+                "ev-animalia-cattle-ing-mvt-melk-wq_behaviour",
+                "ev-animalia-cattle-ing-mvt-melk-wq_slaughter"
+              ],
+              "note": "welfare@1.0.0 58.5/100 × masseandel 100 % (confidence 0.30)"
+            }
+          ],
+          "evidenceIds": [
+            "ev-animalia-cattle-ing-mvt-melk-wq_feeding",
+            "ev-animalia-cattle-ing-mvt-melk-wq_environment",
+            "ev-animalia-cattle-ing-mvt-melk-wq_health",
+            "ev-animalia-cattle-ing-mvt-melk-wq_behaviour",
+            "ev-animalia-cattle-ing-mvt-melk-wq_slaughter"
+          ],
+          "caveats": [
+            "Massevektet welfare@1.0.0 over rettens animalske ingredienser med velferdsdata (intensiv størrelse).",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-havregrot",
+        "dimension": "ethics",
+        "basis": "unspecified",
+        "value": 63.59082940292643,
+        "confidence": 0.4523954918725211,
+        "formulaVersion": "ethics-recipe@1.1.0",
+        "dataVersion": "ethics-recipe-composition@1.1.0",
+        "computedAt": "2026-07-01T12:23:58.056Z",
+        "explanation": {
+          "summary": "Rettens etikkskår (ethics-recipe@1.1.0): geometrisk middel av rettens delskårer.",
+          "factors": [
+            {
+              "label": "Helse (rett)",
+              "contribution": 76.33446092765283,
+              "value": 76.33446092765283,
+              "weight": 0.3,
+              "evidenceIds": [],
+              "note": "76.3/100 (health-recipe@1.3.0)"
+            },
+            {
+              "label": "Miljø (rett)",
+              "contribution": 59.107047608462636,
+              "value": 59.107047608462636,
+              "weight": 0.35,
+              "evidenceIds": [],
+              "note": "59.1/100 (environment-recipe@1.1.0)"
+            },
+            {
+              "label": "Dyrevelferd (rett)",
+              "contribution": 58.5,
+              "value": 58.5,
+              "weight": 0.35,
+              "evidenceIds": [],
+              "note": "58.5/100 (welfare-recipe@1.1.0)"
+            }
+          ],
+          "evidenceIds": [],
+          "caveats": [
+            "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt."
+          ]
+        },
+        "isExampleData": false
+      }
+    ],
+    "tags": [],
+    "status": "published",
+    "isExampleData": false,
+    "createdAt": "2026-07-01T12:13:42.306Z",
+    "updatedAt": "2026-07-01T12:29:47.933Z"
+  },
+  "sourceIngredientLines": [
+    "½ cup (45 g) rolled oats or other grain",
+    "¾ cup (180 ml) water",
+    "¾ cup (180 ml) milk"
+  ],
+  "candidateId": "c3d5c441-ef6e-4b4b-ba79-052c61477709"
+}

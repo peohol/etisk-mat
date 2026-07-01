@@ -95,9 +95,20 @@ function isEnvironmentNotApplicable(ingredient: Ingredient | undefined): boolean
 export async function assessIngredientReadiness(
   recipe: Pick<Recipe, "ingredients">,
   stores: Pick<PipelineStores, "ingredients" | "evidence">,
+  options: {
+    /**
+     * Ingredient-id-er som får NÆRING via et datalån (ADR 0130/0131): en låntaker uten egen
+     * næring låner fra en lignende korpus-ingrediens, og skåringen (`runScoreStep`) union-er den
+     * lånte næringen inn. Uten dette ville gaten se låntakeren som en «tom ingrediensside» og holde
+     * retten tilbake (ADR 0098), selv om skåringen straks etterpå fyller hullet – en falsk blokk.
+     * Gaten må derfor kjenne de samme aktive lånene som skåringen.
+     */
+    nutritionFromBorrow?: ReadonlySet<string>;
+  } = {},
 ): Promise<ReadinessAssessment> {
   const gaps: IngredientGap[] = [];
   let viable = false;
+  const nutritionFromBorrow = options.nutritionFromBorrow ?? new Set<string>();
 
   for (const line of recipe.ingredients) {
     // Unntatte linjer (spor/garnityr) teller verken i viable eller gaps.
@@ -118,16 +129,20 @@ export async function assessIngredientReadiness(
     const massResolvable = isMassResolvable(line, ingredient);
     const nutrition = await stores.evidence.nutritionFor(line.ingredientId);
     const environment = await stores.evidence.environmentFor(line.ingredientId);
+    // Næring finnes for linjen når den har eget bevis ELLER et aktivt datalån gir den (ADR 0130/0131) –
+    // samme lån som skåringen union-er inn. Ellers ville en låntaker (f.eks. kajennepepper ← chilipulver)
+    // blitt sett som en tom ingrediensside og holdt retten tilbake selv om skåringen straks fyller hullet.
+    const hasNutrition = nutrition.length > 0 || nutritionFromBorrow.has(line.ingredientId);
 
     // Levedyktighet (ADR 0093): minst én substansiell linje med løst masse OG ≥1 dimensjonsbevis
     // (ernæring eller miljø) – da kan retten gi minst én delskår, så den skal ikke holdes tilbake.
-    if (massResolvable && (nutrition.length > 0 || environment.length > 0)) viable = true;
+    if (massResolvable && (hasNutrition || environment.length > 0)) viable = true;
 
     const missing: string[] = [];
     // Masse (vekt/volum).
     if (!massResolvable) missing.push("masse");
-    // Ernæring (health) – vann er unntatt.
-    if (!isNutritionExempt(ingredient) && nutrition.length === 0) missing.push("ernæring");
+    // Ernæring (health) – vann er unntatt, og et datalån teller som næringsdekning.
+    if (!isNutritionExempt(ingredient) && !hasNutrition) missing.push("ernæring");
     // Miljø (environment) – unntatt når miljø er N/A (dokumentert hull) for ingrediensen.
     if (!isEnvironmentNotApplicable(ingredient) && environment.length === 0) missing.push("miljø");
 

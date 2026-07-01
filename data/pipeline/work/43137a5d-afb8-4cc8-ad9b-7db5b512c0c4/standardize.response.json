@@ -1,0 +1,40 @@
+{
+  "id": "recipe-falafel",
+  "title": "Falafel",
+  "slug": "falafel",
+  "description": "Frityrstekte kikertboller med hvitløk, løk, persille og krydder.",
+  "servings": 4,
+  "ingredients": [
+    { "ingredientId": "ing-kikerter", "displayQuantity": 480, "displayUnit": "g", "canonicalQuantity": 480, "canonicalUnit": "g", "note": "avrent" },
+    { "ingredientId": "ing-hvitlok", "displayQuantity": 4, "displayUnit": "stk", "countedUnit": "fedd", "canonicalQuantity": 12, "canonicalUnit": "g", "form": "i skiver" },
+    { "ingredientId": "ing-persille", "displayQuantity": 4, "displayUnit": "ss", "canonicalQuantity": 60, "canonicalUnit": "ml", "form": "hakket" },
+    { "ingredientId": "ing-lok", "displayQuantity": 1, "displayUnit": "stk", "form": "i biter" },
+    { "ingredientId": "ing-koriander-malt", "displayQuantity": 1, "displayUnit": "ts", "canonicalQuantity": 5, "canonicalUnit": "ml", "form": "malt" },
+    { "ingredientId": "ing-spisskummen", "displayQuantity": 1, "displayUnit": "ts", "canonicalQuantity": 5, "canonicalUnit": "ml", "form": "malt" },
+    { "ingredientId": "ing-kajennepepper", "displayQuantity": 1, "displayUnit": "ts", "canonicalQuantity": 5, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-bakepulver", "displayQuantity": 1, "displayUnit": "ts", "canonicalQuantity": 5, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-hvetemel", "displayQuantity": 6, "displayUnit": "ss", "canonicalQuantity": 90, "canonicalUnit": "ml" },
+    { "ingredientId": "ing-solsikkeolje", "unspecifiedQuantity": true, "note": "til frityrsteking (solsikke- eller maisolje)" },
+    { "ingredientId": "ing-pitabrod", "unspecifiedQuantity": true, "isGarnish": true, "note": "til servering" }
+  ],
+  "preparationSteps": [
+    "Kvelden før: legg kikertene i en bolle, dekk godt med vann og la dem svelle. Hell av, skyll og tørk dem før bruk.",
+    "Skjær hvitløken i skiver, del løken i biter og hakk persillen."
+  ],
+  "cookingSteps": [
+    "Kjør kikertene til en puré i en foodprosessor eller blender.",
+    "Tilsett resten av ingrediensene unntatt oljen, og kjør til alt er godt blandet.",
+    "Form massen til baller på omtrent 1 ss hver.",
+    "Varm oljen i en middels stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider.",
+    "Server med pitabrød."
+  ],
+  "steps": [
+    "Kvelden før: legg kikertene i en bolle, dekk godt med vann og la dem svelle. Hell av, skyll og tørk dem før bruk.",
+    "Skjær hvitløken i skiver, del løken i biter og hakk persillen.",
+    "Kjør kikertene til en puré i en foodprosessor eller blender.",
+    "Tilsett resten av ingrediensene unntatt oljen, og kjør til alt er godt blandet.",
+    "Form massen til baller på omtrent 1 ss hver.",
+    "Varm oljen i en middels stekepanne på middels til høy varme, og stek ballene gyllenbrune på alle sider.",
+    "Server med pitabrød."
+  ]
+}

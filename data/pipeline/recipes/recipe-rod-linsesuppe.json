@@ -1,0 +1,358 @@
+{
+  "recipe": {
+    "id": "recipe-rod-linsesuppe",
+    "title": "Rød linsesuppe",
+    "slug": "rod-linsesuppe",
+    "description": "Enkel linsesuppe med røde linser, gulrot, løk og hvitløk.",
+    "servings": 4,
+    "ingredients": [
+      {
+        "ingredientId": "ing-mvt-olivenolje",
+        "displayQuantity": 2,
+        "displayUnit": "ss",
+        "canonicalQuantity": 30,
+        "canonicalUnit": "ml",
+        "note": "1–2 ss",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-lok",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "i terninger"
+      },
+      {
+        "ingredientId": "ing-mvt-gulrot",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "optional": false,
+        "form": "i terninger"
+      },
+      {
+        "ingredientId": "ing-mvt-hvitlok",
+        "displayQuantity": 2,
+        "displayUnit": "stk",
+        "canonicalQuantity": 6,
+        "canonicalUnit": "g",
+        "countedUnit": "fedd",
+        "optional": false,
+        "form": "finhakket"
+      },
+      {
+        "ingredientId": "ing-mvt-rode-linser",
+        "displayQuantity": 225,
+        "displayUnit": "g",
+        "canonicalQuantity": 225,
+        "canonicalUnit": "g",
+        "optional": false,
+        "condition": "tørket"
+      },
+      {
+        "ingredientId": "ing-mvt-vann",
+        "displayQuantity": 1440,
+        "displayUnit": "ml",
+        "canonicalQuantity": 1440,
+        "canonicalUnit": "ml",
+        "note": "vann eller kraft",
+        "optional": false
+      },
+      {
+        "ingredientId": "ing-mvt-laurbaerblad",
+        "displayQuantity": 1,
+        "displayUnit": "stk",
+        "optional": false
+      }
+    ],
+    "equipment": [
+      "Stor kjele",
+      "Kniv",
+      "Skjærefjøl",
+      "Sil eller dørslag",
+      "Bolle",
+      "Liten skål",
+      "Målebeger",
+      "Sleiv"
+    ],
+    "preparationSteps": [
+      "Skyll de røde linsene godt og fjern eventuelt smårusk.",
+      "Skrell og terning løk og gulrøtter, og finhakk hvitløken."
+    ],
+    "cookingSteps": [
+      "Varm olivenoljen i en stor kjele på middels varme.",
+      "Ha i løk og gulrot, og surr noen minutter til de mykner. Ha så i hvitløken.",
+      "Tilsett linser, laurbærblad og vann, og la det småkoke på lav til middels varme i 20–30 minutter til linsene er møre.",
+      "Server varm."
+    ],
+    "steps": [
+      "Skyll de røde linsene godt og fjern eventuelt smårusk.",
+      "Skrell og terning løk og gulrøtter, og finhakk hvitløken.",
+      "Varm olivenoljen i en stor kjele på middels varme, ha i løk og gulrot, og surr noen minutter til de mykner. Ha så i hvitløken.",
+      "Tilsett linser, laurbærblad og vann, og la det småkoke på lav til middels varme i 20–30 minutter til linsene er møre.",
+      "Server varm."
+    ],
+    "structuredSteps": [
+      {
+        "id": "s-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem alt: olivenolje, løk, gulrot, hvitløk, røde linser, vann og laurbærblad.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          },
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 225,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1440,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: en stor kjele, kniv, skjærefjøl, en sil eller dørslag, en bolle til grønnsakene, en liten skål til hvitløken, målebeger og en sleiv.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stor kjele",
+          "Kniv",
+          "Skjærefjøl",
+          "Sil eller dørslag",
+          "Bolle",
+          "Liten skål",
+          "Målebeger",
+          "Sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 2,
+        "kind": "prep",
+        "text": "Skyll de røde linsene godt i en sil, fjern eventuelt smårusk, og sett dem til side i en bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 225,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Sil eller dørslag",
+          "Bolle"
+        ],
+        "introducesContainers": [
+          {
+            "id": "linsebolle",
+            "label": "linsebollen"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-3",
+        "order": 3,
+        "kind": "prep",
+        "text": "Skrell og terning løk og gulrøtter og ha dem i grønnsaksbollen. Finhakk hvitløken og ha den i en liten skål.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 1,
+            "displayUnit": "stk",
+            "note": "i terninger"
+          },
+          {
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 2,
+            "displayUnit": "stk",
+            "note": "i terninger"
+          },
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 2,
+            "displayUnit": "stk",
+            "note": "finhakket"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Bolle",
+          "Liten skål"
+        ],
+        "introducesContainers": [
+          {
+            "id": "gronnsaksbolle",
+            "label": "grønnsaksbollen"
+          },
+          {
+            "id": "hvitloksskal",
+            "label": "hvitløksskålen"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 4,
+        "kind": "cook",
+        "text": "Varm olivenoljen i den store kjelen på middels varme.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 2,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [
+          "Stor kjele"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 5,
+        "kind": "cook",
+        "text": "Ha løk og gulrot fra grønnsaksbollen i kjelen og surr noen minutter til de mykner. Ha så i hvitløken fra den lille skålen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 2
+          },
+          {
+            "recipeIngredientPosition": 3
+          }
+        ],
+        "equipment": [
+          "Stor kjele",
+          "Sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "gronnsaksbolle",
+          "hvitloksskal"
+        ],
+        "dependsOn": [],
+        "sensoryCue": "til grønnsakene begynner å mykne"
+      },
+      {
+        "id": "s-6",
+        "order": 6,
+        "kind": "cook",
+        "text": "Tilsett linsene fra linsebollen, laurbærbladet og vannet, og la det småkoke på lav til middels varme til linsene er møre.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          },
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 1440,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Stor kjele",
+          "Målebeger",
+          "Sleiv"
+        ],
+        "timer": {
+          "durationSeconds": 1500,
+          "label": "Småkok suppen (20–30 min)",
+          "optional": false
+        },
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "linsebolle"
+        ],
+        "dependsOn": [],
+        "sensoryCue": "til linsene er møre"
+      },
+      {
+        "id": "s-7",
+        "order": 7,
+        "kind": "serve",
+        "text": "Server suppen varm.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Sleiv"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      }
+    ],
+    "source": {
+      "id": "srcmeta-rod-linsesuppe",
+      "sourceRecordId": "src-wikibooks-cookbook",
+      "sourceType": "other",
+      "title": "Cookbook:Red Lentil Soup",
+      "url": "https://en.wikibooks.org/wiki/Cookbook:Red_Lentil_Soup",
+      "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+      "retrievedAt": "2026-07-01T12:06:07.994Z",
+      "retrievalMethod": "manual",
+      "reliabilityTier": "medium",
+      "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+    },
+    "scores": [],
+    "tags": [],
+    "status": "draft",
+    "isExampleData": false,
+    "createdAt": "2026-07-01T12:13:43.623Z",
+    "updatedAt": "2026-07-01T12:39:43.609Z"
+  },
+  "sourceIngredientLines": [
+    "1–2 tablespoons olive oil",
+    "1 onion, diced",
+    "2 carrots, diced",
+    "2 cloves garlic, minced",
+    "½ lb dry red lentils",
+    "6 cups water or stock",
+    "1 bay leaf"
+  ],
+  "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb"
+}

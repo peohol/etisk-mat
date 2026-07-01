@@ -316,6 +316,61 @@ describe("assessIngredientReadiness (ADR 0093)", () => {
     // Ingen linje har masse + dimensjonsbevis (vann/salt har ingen ernærings-/miljøbevis her).
     expect(assessment.viable).toBe(false);
   });
+
+  it("låntaker uten eget næringsbevis holdes IKKE tilbake når et datalån dekker næringen (ADR 0130/0131)", async () => {
+    // Kajennepepper har ingen egen næringsoppføring, men låner fra chilipulver (ADR 0129/0130). Skåringen
+    // union-er den lånte næringen inn; gaten må kjenne det SAMME lånet, ellers holdes retten feilaktig
+    // tilbake som «tom ingrediensside» (ADR 0098) selv om skåringen straks fyller hullet.
+    const ingredients = [
+      ingredient("ing-kikerter", "kikerter", "belgfrukt"),
+      ingredient("ing-kajennepepper", "kajennepepper", "krydder_urter"),
+    ];
+    const recipe = Recipe.parse({
+      id: "recipe-x",
+      title: "Testrett",
+      slug: "testrett",
+      servings: 2,
+      ingredients: [
+        {
+          ingredientId: "ing-kikerter",
+          displayQuantity: 200,
+          displayUnit: "g",
+          canonicalQuantity: 200,
+          canonicalUnit: "g",
+        },
+        {
+          ingredientId: "ing-kajennepepper",
+          displayQuantity: 1,
+          displayUnit: "ts",
+          canonicalQuantity: 5,
+          canonicalUnit: "ml",
+        },
+      ],
+      steps: ["Bland."],
+      source: { id: "srcm-x", sourceType: "database", title: "Testkilde", retrievedAt: TS },
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    // Uten lån-informasjon: kajennepepper mangler næring ⇒ tom side ⇒ holdes tilbake.
+    const withoutBorrow = await assessIngredientReadiness(
+      recipe,
+      stores(ingredients, [nutritionEv("ing-kikerter"), environmentEv("ing-kikerter")], []),
+    );
+    expect(withoutBorrow.incompleteIngredients.map((g) => g.ingredientId)).toEqual([
+      "ing-kajennepepper",
+    ]);
+    // Med lån-informasjon (kajennepepper får lånt næring): ingen tom side, retten kan gå videre.
+    const withBorrow = await assessIngredientReadiness(
+      recipe,
+      stores(ingredients, [nutritionEv("ing-kikerter"), environmentEv("ing-kikerter")], []),
+      { nutritionFromBorrow: new Set(["ing-kajennepepper"]) },
+    );
+    expect(withBorrow.incompleteIngredients).toHaveLength(0);
+    expect(withBorrow.viable).toBe(true);
+    // Kajennepepper mangler fortsatt MILJØ (lån dekker kun næring/tetthet), men det blokkerer ikke.
+    expect(withBorrow.gaps.map((g) => g.ingredientId)).toEqual(["ing-kajennepepper"]);
+    expect(withBorrow.gaps[0]?.missing).toEqual(["miljø"]);
+  });
 });
 
 describe("herdet miljø-N/A-regel: kun dokumenterte hull er N/A (ADR 0091/0093)", () => {

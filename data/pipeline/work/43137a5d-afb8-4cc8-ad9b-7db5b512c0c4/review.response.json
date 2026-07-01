@@ -1,0 +1,11 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    { "category": "skjult_usikkerhet", "detail": "Frityroljen er merket som uspesifisert mengde og teller ikke i skåren. Helseskåren (92/100) gjelder derfor den rå massen, ikke den ferdig frityrstekte retten, som har vesentlig høyere fettinnhold. Dette er ærlig fremstilt i forklaringens forbehold." },
+    { "category": "merge_identitet", "detail": "Kajennepepper har ingen egen oppføring i Matvaretabellen og låner næring fra chilipulver (ADR 0130, lavere sikkerhet). Korianderfrø ble hentet fra Matvaretabellen (06.194). Begge er riktig håndtert." },
+    { "category": "konflikt_mellom_kilder", "detail": "Kilden er selvmotsigende: ingredienslinjen sier «avrent» (hermetiske kikerter) mens fremgangsmåten bløtlegger tørre kikerter over natten. Mengden 480 g er brukt som oppgitt; forskjellen påvirker faktisk vekt/næring noe." }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

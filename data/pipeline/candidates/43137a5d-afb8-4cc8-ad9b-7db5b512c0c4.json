@@ -1,0 +1,23 @@
+{
+  "id": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+  "status": "needs_review",
+  "sourceRecordId": "src-wikibooks-cookbook",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Falafel",
+  "fingerprint": "url:en.wikibooks.org/wiki/cookbook:falafel",
+  "recipeId": "recipe-falafel",
+  "sourceTitle": "Cookbook:Falafel",
+  "sourceLanguage": "en",
+  "provenanceRunIds": [
+    "run-1782907763456-1",
+    "run-1782908045322-1",
+    "run-1782908144008-1",
+    "run-1782908627585-1",
+    "4662240f-e1f6-4cde-8f29-289bdc43dde9",
+    "ca01950f-ab9a-4142-a85e-506a6e3ef234",
+    "run-1782909494290-1",
+    "run-1782909582199-1",
+    "run-1782909612459-1"
+  ],
+  "discoveredAt": "2026-07-01T12:06:07.964Z",
+  "statusChangedAt": "2026-07-01T12:40:12.492Z"
+}

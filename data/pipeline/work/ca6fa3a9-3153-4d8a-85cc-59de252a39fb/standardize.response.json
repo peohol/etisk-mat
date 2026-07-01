@@ -1,0 +1,33 @@
+{
+  "id": "recipe-rod-linsesuppe",
+  "title": "Rød linsesuppe",
+  "slug": "rod-linsesuppe",
+  "description": "Enkel linsesuppe med røde linser, gulrot, løk og hvitløk.",
+  "servings": 4,
+  "ingredients": [
+    { "ingredientId": "ing-olivenolje", "displayQuantity": 2, "displayUnit": "ss", "canonicalQuantity": 30, "canonicalUnit": "ml", "note": "1–2 ss" },
+    { "ingredientId": "ing-lok", "displayQuantity": 1, "displayUnit": "stk", "form": "i terninger" },
+    { "ingredientId": "ing-gulrot", "displayQuantity": 2, "displayUnit": "stk", "form": "i terninger" },
+    { "ingredientId": "ing-hvitlok", "displayQuantity": 2, "displayUnit": "stk", "countedUnit": "fedd", "canonicalQuantity": 6, "canonicalUnit": "g", "form": "finhakket" },
+    { "ingredientId": "ing-rode-linser", "displayQuantity": 225, "displayUnit": "g", "canonicalQuantity": 225, "canonicalUnit": "g", "condition": "tørket" },
+    { "ingredientId": "ing-vann", "displayQuantity": 1440, "displayUnit": "ml", "canonicalQuantity": 1440, "canonicalUnit": "ml", "note": "vann eller kraft" },
+    { "ingredientId": "ing-laurbarblad", "displayQuantity": 1, "displayUnit": "stk" }
+  ],
+  "preparationSteps": [
+    "Skyll de røde linsene godt og fjern eventuelt smårusk.",
+    "Skrell og terning løk og gulrøtter, og finhakk hvitløken."
+  ],
+  "cookingSteps": [
+    "Varm olivenoljen i en stor kjele på middels varme.",
+    "Ha i løk og gulrot, og surr noen minutter til de mykner. Ha så i hvitløken.",
+    "Tilsett linser, laurbærblad og vann, og la det småkoke på lav til middels varme i 20–30 minutter til linsene er møre.",
+    "Server varm."
+  ],
+  "steps": [
+    "Skyll de røde linsene godt og fjern eventuelt smårusk.",
+    "Skrell og terning løk og gulrøtter, og finhakk hvitløken.",
+    "Varm olivenoljen i en stor kjele på middels varme, ha i løk og gulrot, og surr noen minutter til de mykner. Ha så i hvitløken.",
+    "Tilsett linser, laurbærblad og vann, og la det småkoke på lav til middels varme i 20–30 minutter til linsene er møre.",
+    "Server varm."
+  ]
+}

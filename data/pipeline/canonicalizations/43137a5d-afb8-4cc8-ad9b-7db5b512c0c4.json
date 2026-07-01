@@ -1,0 +1,93 @@
+{
+  "candidateId": "43137a5d-afb8-4cc8-ad9b-7db5b512c0c4",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-mvt-kikerter",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Kikerter.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-mvt-hvitlok",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Hvitløk.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-mvt-persille",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Persille.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-mvt-lok",
+      "decision": "match_existing",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Vanlig løk.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-koriander-malt",
+      "decision": "create_new",
+      "mergeConfidence": 0.7,
+      "mergeReason": "Malt korianderfrø (krydder); skilles fra fersk koriander (ing-mvt-koriander) som er ernæringsmessig forskjellig.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-spisskummen",
+      "decision": "match_existing",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Malt spisskummen.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-kajennepepper",
+      "decision": "match_existing",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Kajennepepper (finnes som utkast i korpuset).",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 7,
+      "ingredientId": "ing-mvt-bakepulver",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Bakepulver.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 8,
+      "ingredientId": "ing-mvt-hvetemel",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Hvetemel.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 9,
+      "ingredientId": "ing-mvt-solsikkeolje",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Solsikkeolje (til frityr).",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 10,
+      "ingredientId": "ing-mvt-pitabrod",
+      "decision": "match_existing",
+      "mergeConfidence": 0.9,
+      "mergeReason": "Pitabrød (til servering).",
+      "reviewFlags": []
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-mvt-olivenolje",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Olivenolje.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-mvt-lok",
+      "decision": "match_existing",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Vanlig løk.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-mvt-gulrot",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Gulrot.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-mvt-hvitlok",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "Hvitløk.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-mvt-rode-linser",
+      "decision": "match_existing",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Tørre røde linser.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-vann",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "Vann (eller kraft).",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-laurbarblad",
+      "decision": "create_new",
+      "mergeConfidence": 0.7,
+      "mergeReason": "Tørket laurbærblad; ikke i korpuset og ikke funnet i Matvaretabellen.",
+      "reviewFlags": []
+    }
+  ]
+}

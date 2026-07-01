@@ -1,0 +1,11 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Falafel er en plantebasert rett av kikerter, løk, hvitløk, persille og krydder som formes til baller og stekes. Den får en helseskår på 92/100, en miljøskår på 68/100 og en samlet etikkskår på 79/100. Kikerter og grønnsaker gir en god næringsprofil. Frityroljen er ikke tallfestet og teller ikke med, så det reelle fettinnholdet i den ferdig stekte retten er høyere enn tallene viser.",
+  "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0 og ethics-recipe@1.1.0 over rettens masse-løste ingredienser (full massedekning av de tallfestede linjene). Helse (92,1; konfidens 65 %) bygger på massevektet næringsprofil per 100 g fra Matvaretabellen, dominert av kikerter. Miljø (67,6; konfidens 61 %) er massevektet intensitet fra Poore & Nemecek m.fl. Etikk (78,9; konfidens 63 %) er 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35; dyrevelferd er ikke aktuelt (ingen animalske ingredienser). Kajennepepper låner næring fra chilipulver (ADR 0130). Solsikkeolje til frityr er merket som uspesifisert mengde og inngår ikke i beregningen.",
+  "caveats": [
+    "Frityroljen er ikke tallfestet (uspesifisert mengde), så fettopptaket ved steking er ikke med i skårene – den ferdige retten er fetere enn de rå råvarene tilsier.",
+    "Kilden er selvmotsigende om kikertene er avrente (hermetiske) eller bløtlagt fra tørre; mengden 480 g er brukt som oppgitt.",
+    "Kajennepepper har ingen egen oppføring i Matvaretabellen og låner næring fra chilipulver (lavere sikkerhet).",
+    "Pitabrød til servering er merket som tilbehør og teller ikke med i skårene."
+  ]
+}
