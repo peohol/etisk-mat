@@ -26,6 +26,7 @@ export * from "./monitorReview";
 export * from "./recipe";
 export * from "./recipeEdit";
 export * from "./recipeOverride";
+export * from "./recipeOverrideAudit";
 export * from "./quantityCrossCheck";
 export * from "./extractedRecipe";
 export * from "./recipeCandidate";

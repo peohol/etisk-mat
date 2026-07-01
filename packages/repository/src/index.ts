@@ -130,6 +130,16 @@ export { SupabaseRecipeOverrideRepository } from "./supabase/recipeOverrideRepos
 export { createSupabaseRecipeOverrideStore } from "./supabase/recipeOverrideStore";
 export { fromRecipeOverrideRow } from "./supabase/recipeOverrideRow";
 export type { RecipeOverrideRow, RecipeOverrideRowStore } from "./supabase/recipeOverrideRow";
+export { SupabaseRecipeOverrideAuditRepository } from "./supabase/recipeOverrideAuditRepository";
+export { createSupabaseRecipeOverrideAuditStore } from "./supabase/recipeOverrideAuditStore";
+export {
+  toRecipeOverrideAuditRow,
+  fromRecipeOverrideAuditRow,
+} from "./supabase/recipeOverrideAuditRow";
+export type {
+  RecipeOverrideAuditRow,
+  RecipeOverrideAuditRowStore,
+} from "./supabase/recipeOverrideAuditRow";
 
 // Supabase-backet ProvenanceRun-repository (Fase 8B-2C-ii-a).
 export { SupabaseProvenanceRunRepository } from "./supabase/provenanceRunRepository";
