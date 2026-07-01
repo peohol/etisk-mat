@@ -150,7 +150,7 @@ function DecisionHistory({
           tone: "bg-gray-100 text-gray-700",
         };
         return (
-          <li key={entry.id} className="rounded-lg border border-gray-200 p-3">
+          <li key={entry.id} className="em-card p-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className={`rounded px-2 py-0.5 text-xs font-medium ${badge.tone}`}>
                 {badge.label}
@@ -226,7 +226,7 @@ function ReviewIssueForm({
   // Hvilken dimensjon hullet gjelder (avgjør hvilke enheter/grunnlag admin kan velge).
   const enterDataDimension = DIMENSION_BY_MISSING_KIND[issue.kind];
   return (
-    <form action={resolveIssue} className="rounded-lg border border-gray-200 p-4">
+    <form action={resolveIssue} className="em-card p-4">
       <input type="hidden" name="candidateId" value={candidateId} />
       <input type="hidden" name="issueId" value={issue.id} />
       <div className="flex flex-wrap items-center gap-2">
@@ -483,7 +483,7 @@ function ResolvedIssueRow({
   resolution: ReviewResolution;
 }) {
   return (
-    <div className="rounded-lg border border-gray-200 p-3">
+    <div className="em-card p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm text-gray-900">{reviewIssueGateLabel(issue)}</span>
         <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
@@ -589,7 +589,7 @@ export default async function AdminRecipeReviewPage({
             {detail.scores.map((score) => (
               <li
                 key={score.dimension}
-                className="flex items-baseline justify-between rounded-lg border border-gray-200 p-3"
+                className="flex items-baseline justify-between em-card p-3"
               >
                 <span className="text-sm text-gray-700">{score.label}</span>
                 <span className="text-sm text-gray-900">
@@ -725,7 +725,7 @@ export default async function AdminRecipeReviewPage({
       {/* Beslutning. */}
       <Section title="Din vurdering">
         {decision ? (
-          <div className="rounded-lg border border-gray-200 p-4">
+          <div className="em-card p-4">
             <p className="text-sm text-gray-900">
               Avgjort:{" "}
               <span className="font-medium">
@@ -744,7 +744,7 @@ export default async function AdminRecipeReviewPage({
             </form>
           </div>
         ) : (
-          <form action={decideRecipe} className="rounded-lg border border-gray-200 p-4">
+          <form action={decideRecipe} className="em-card p-4">
             <input type="hidden" name="candidateId" value={candidateId} />
             <label htmlFor="notes" className="block text-sm font-medium text-gray-900">
               Notat (valgfritt)

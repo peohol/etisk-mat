@@ -108,7 +108,7 @@ export default async function AdminRecipesPage({
             {visible.map((recipe) => (
               <li
                 key={recipe.slug}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 p-4"
+                className="flex flex-wrap items-center justify-between gap-3 em-card p-4"
               >
                 <RecipeMeta recipe={recipe} />
                 <div className="flex items-center gap-2">
@@ -172,7 +172,7 @@ export default async function AdminRecipesPage({
 
       {deleted.length > 0 ? (
         <Section title="Slettet permanent" count={deleted.length}>
-          <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
+          <ul className="em-card divide-y divide-gray-100">
             {deleted.map((recipe) => (
               <li key={recipe.slug} className="flex items-center justify-between gap-3 p-3">
                 <RecipeMeta recipe={recipe} />

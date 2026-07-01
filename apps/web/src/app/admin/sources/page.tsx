@@ -66,7 +66,7 @@ export default function AdminSourcesPage() {
         {assessedSources.map(({ record, assessment }) => {
           const publishable = isApprovedForFullUse(record);
           return (
-            <li key={record.id} className="rounded-lg border border-gray-200 p-4">
+            <li key={record.id} className="em-card p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="mr-2 text-lg font-semibold">{record.title}</h2>
                 <Badge className={STATUS_STYLE[record.approvalStatus]}>

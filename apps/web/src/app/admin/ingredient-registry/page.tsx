@@ -101,7 +101,7 @@ export default async function AdminIngredientRegistryPage({
                 {unused.map(({ ingredient }) => (
                   <li
                     key={ingredient.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 p-4"
+                    className="flex flex-wrap items-center justify-between gap-3 em-card p-4"
                   >
                     <IngredientMeta ingredient={ingredient} />
                     <form action={deleteIngredientFromRegistry}>
@@ -118,7 +118,7 @@ export default async function AdminIngredientRegistryPage({
             {used.length === 0 ? (
               <EmptyState>Ingen ingredienser er i bruk ennå.</EmptyState>
             ) : (
-              <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
+              <ul className="em-card divide-y divide-gray-100">
                 {used.map(({ ingredient }) => (
                   <li key={ingredient.id} className="p-3">
                     <IngredientMeta

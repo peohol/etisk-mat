@@ -49,7 +49,7 @@ export default async function AdminPipelinePage() {
             ) : (
               <ul className="space-y-2">
                 {inbox.map((item) => (
-                  <li key={item.fileName} className="rounded-lg border border-gray-200 p-3">
+                  <li key={item.fileName} className="em-card p-3">
                     <span className="font-medium text-gray-900">
                       {item.sourceTitle ?? item.fileName}
                     </span>
@@ -77,7 +77,7 @@ export default async function AdminPipelinePage() {
                   const status = candidateStatusLabel(candidate.status);
                   const openIssues = openIssuesByCandidate.get(candidate.id) ?? 0;
                   return (
-                    <li key={candidate.id} className="rounded-lg border border-gray-200 p-4">
+                    <li key={candidate.id} className="em-card p-4">
                       <div className="flex items-center justify-between gap-3">
                         <span className="font-medium text-gray-900">
                           {candidate.sourceTitle ?? candidate.recipeId ?? "Uten tittel"}
@@ -172,7 +172,7 @@ export default async function AdminPipelinePage() {
             {ingredientDrafts.length === 0 ? (
               <EmptyState>Ingen nye ingredienser akkurat nå.</EmptyState>
             ) : (
-              <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
+              <ul className="em-card divide-y divide-gray-100">
                 {ingredientDrafts.map((draft) => (
                   <li key={draft.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
                     <span className="font-medium text-gray-900">{draft.canonicalName}</span>

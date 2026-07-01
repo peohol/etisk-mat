@@ -215,6 +215,15 @@
   flex-direction: column;
   gap: 10px;
 }
+/* Tilstands-tintede kort (brukes på admin-lister): samme frittflytende kort-flate, men beholder
+   tilstandens farge – fjernet = rødt, lagt til/nytt = grønt. Definert etter .em-card så bakgrunnen
+   overstyrer kremhvit når begge klassene står sammen. */
+.em-card--danger {
+  background: var(--em-danger-soft);
+}
+.em-card--added {
+  background: var(--em-good-soft);
+}
 
 /* ── Chips / etiketter ─────────────────────────────────────────────────────── */
 .em-chip {

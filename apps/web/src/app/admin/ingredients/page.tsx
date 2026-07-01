@@ -100,7 +100,7 @@ export default async function AdminIngredientReviewPage({
             ) : (
               <ul className="space-y-4">
                 {pending.map((draft) => (
-                  <li key={draft.id} className="rounded-lg border border-gray-200 p-4">
+                  <li key={draft.id} className="em-card p-4">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <span className="font-medium text-gray-900">{draft.canonicalName}</span>
                       <Pill>{draft.category}</Pill>
@@ -152,7 +152,7 @@ export default async function AdminIngredientReviewPage({
             {decided.length === 0 ? (
               <EmptyState>Ingen beslutninger ennå.</EmptyState>
             ) : (
-              <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
+              <ul className="em-card divide-y divide-gray-100">
                 {decided.map((draft: ReviewedDraftView) => (
                   <li key={draft.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
                     <span className="font-medium text-gray-900">{draft.canonicalName}</span>

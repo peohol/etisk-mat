@@ -101,7 +101,7 @@ export default function MatvaretabellenImportPage() {
         <h2 className="text-xl font-semibold">Ingredienser ({ingredientReviews.length})</h2>
         <ul className="space-y-5">
           {ingredientReviews.map((ingredient) => (
-            <li key={ingredient.ingredientId} className="rounded-lg border border-gray-200 p-4">
+            <li key={ingredient.ingredientId} className="em-card p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="mr-2 text-lg font-semibold">{ingredient.canonicalName}</h3>
                 <Badge className="bg-blue-100 text-blue-900">{ingredient.status}</Badge>
@@ -186,7 +186,7 @@ export default function MatvaretabellenImportPage() {
       {/* Kilde/provenance */}
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Kilde og provenance</h2>
-        <div className="rounded-lg border border-gray-200 p-4">
+        <div className="em-card p-4">
           <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
             <Field label="Tittel">{provenancePanel.title}</Field>
             <Field label="Utgiver">{provenancePanel.publisher}</Field>
@@ -220,7 +220,7 @@ export default function MatvaretabellenImportPage() {
           <code>{provenanceRunView.runType}</code>. Bygges her kun for visning – persistens skjer i
           repository-laget (ingen DB-kobling på siden).
         </p>
-        <div className="rounded-lg border border-gray-200 p-4">
+        <div className="em-card p-4">
           <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
             <Field label="Run-id">
               <code>{provenanceRunView.id}</code>
