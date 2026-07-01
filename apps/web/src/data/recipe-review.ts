@@ -174,6 +174,24 @@ export function loadRecipeReviewDetail(
   return detail;
 }
 
+/**
+ * Leser den FULLE, validerte `Recipe` for en kandidat fra fil-køen (`recipes/<recipeId>.json`). Til
+ * forskjell fra {@link loadRecipeReviewDetail} (som kun beholder visningsfelt) gir dette hele
+ * domeneobjektet, som effekt-forhåndsvisningen (ADR 0149) trenger for å kjøre `planReviewResolutions`
+ * + re-skåring. `undefined` når kandidaten/fila mangler eller er ugyldig.
+ */
+export function loadCandidateRecipe(
+  candidateId: string,
+  baseDir = findPipelineDir(),
+): Recipe | undefined {
+  const candidate = candidateById(candidateId, baseDir);
+  if (!candidate || !baseDir || !candidate.recipeId) return undefined;
+  const recipeRaw = readJsonFile(path.join(baseDir, "recipes", `${candidate.recipeId}.json`));
+  if (!recipeRaw || typeof recipeRaw !== "object") return undefined;
+  const parsed = Recipe.safeParse((recipeRaw as { recipe?: unknown }).recipe);
+  return parsed.success ? parsed.data : undefined;
+}
+
 /** En kandidat i reviewkøen, eventuelt med admins beslutning. */
 export interface RecipeReviewQueueItem {
   candidate: PipelineCandidateView;

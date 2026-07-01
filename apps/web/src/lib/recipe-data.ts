@@ -592,6 +592,17 @@ for (const draft of loadPipelineReference().ingredientDrafts) {
  */
 const pipelineRecipesById = new Map<string, Recipe>();
 
+/** Delt tomt bevis-kart (default for `extraEvidenceByIngredientId`, ADR 0149) – aldri mutert. */
+const EMPTY_EVIDENCE_MAP: ReadonlyMap<string, EvidenceItem[]> = new Map();
+
+/**
+ * Kanonisk navn for en ingrediens-id (Matvaretabellen-korpuset + pipeline-utkastene). Faller tilbake til
+ * id-en for ukjente ingredienser. Brukes bl.a. av effekt-forhåndsvisningen (ADR 0149) til lesbare linjer.
+ */
+export function ingredientNameById(ingredientId: string): string {
+  return mvtIngredientById.get(ingredientId)?.canonicalName ?? ingredientId;
+}
+
 /**
  * Admin-innlagte bevis (enter_data, ADR 0113) per ingrediens-id, fra det bundlede pipeline-datasettet.
  * Union-es inn i bevis-oppslaget i `pipelineRecipeView` slik at et manuelt fylt datahull faktisk teller
@@ -722,6 +733,11 @@ export function pipelineRecipeView(
     string,
     EvidenceItem[]
   > = pipelineWelfareEvidenceByIngredientId,
+  // Ekstra bevis per ingrediens-id som skal telle i denne (og bare denne) skåringen – uten å persistere
+  // noe (ADR 0149). Brukes av effekt-forhåndsvisningen til å injisere et planlagt `enter_data`-bevis
+  // (plan.evidenceToWrite) så et fylt datahull vises som en faktisk skårendring FØR lagring. Default =
+  // tomt kart (no-op) – ingen eksisterende kaller påvirkes.
+  extraEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> = EMPTY_EVIDENCE_MAP,
 ): RecipeView {
   const ingredientById = ingredientByIdFor(borrowExpansion);
   // Underoppskrift-utflating (ADR 0120): flat ut først, så ingrediens-/bevis-oppslagene dekker BÅDE
@@ -751,6 +767,9 @@ export function pipelineRecipeView(
       // Deklarativt datalån (ADR 0130/0131): lånte næringsbevis (seed eller DB∪seed) for ingredienser
       // uten egen næring.
       ...(borrowExpansion.borrowedHealthEvidenceByIngredientId.get(id) ?? []),
+      // Forhåndsvisnings-bevis (ADR 0149): planlagt, men ikke-persistert `enter_data`-bevis, kun for
+      // denne beregningen. Tomt for alle vanlige kallere.
+      ...(extraEvidenceByIngredientId.get(id) ?? []),
     ]);
   }
   const recipeResult = recipeScoresV1({

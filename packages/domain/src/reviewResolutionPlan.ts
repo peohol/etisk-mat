@@ -1,23 +1,16 @@
 import { z } from "zod";
-import {
-  CanonicalUnit,
-  DisplayUnit,
-  EvidenceValueBasis,
-  EvidenceValueUnit,
-  Recipe,
-  RecipeIngredient,
-  buildEnteredEvidence,
-  crossCheckEnteredNumber,
-  displayToCanonical,
-  hasDeterministicConversion,
-  isHttpUrl,
-  type EvidenceItem,
-  type NewRecipeSubmissionInput,
-  type ReviewIssue,
-  type ReviewIssueKind,
-  type ReviewResolution,
-  type ReviewResolutionAction,
-} from "@etisk-mat/domain";
+import { CanonicalUnit, DisplayUnit, displayToCanonical, hasDeterministicConversion } from "./units";
+import { buildEnteredEvidence, crossCheckEnteredNumber } from "./enteredEvidence";
+import { isHttpUrl } from "./common";
+import { Recipe, RecipeIngredient } from "./recipe";
+import { EvidenceValueBasis, EvidenceValueUnit, type EvidenceItem } from "./evidence";
+import type { NewRecipeSubmissionInput } from "./recipeSubmission";
+import type {
+  ReviewIssue,
+  ReviewIssueKind,
+  ReviewResolution,
+  ReviewResolutionAction,
+} from "./reviewIssue";
 
 /**
  * Ren, deterministisk effektuering av admins review-beslutninger (ADR 0102/0103, Fase 3).
