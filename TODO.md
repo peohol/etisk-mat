@@ -301,9 +301,14 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           deterministisk godkjent-domene-sjekk, `isApprovedSourceUrl`), kjører `suggestGapFill` via
           ekko-klienten og skriver et sporbart forslags-artefakt. «Usikker» (lookupKey null) innhentes
           aldri → til admin. Ikke-godkjent kilde-lenke merkes som kandidat til kilde-review (ADR 0051).
-    - [ ] **Slice 3b – deterministisk innhenting:** submit kjører den DETERMINISTISKE innhentingen
-          (Matvaretabellen/P&N/Kassalapp) med agentens oppslagsnøkkel (dry-run → kandidat-tall + kilde).
-          Velferd gjenbruker `agent welfare-source` (kildedyr).
+    - [x] **Slice 3b – deterministisk innhenting:** `gap-fill submit` kjører nå dimensjonens
+          eksisterende, kildebelagte innhenting i DRY-RUN med agentens `lookupKey` som søkenavn og legger
+          kandidat-verdien + kilden DETERMINISTISK på forslags-artefaktet (prinsipp 9: tallet fra kode,
+          aldri modell). Næring → `runNutritionAcquire` (kilde-match), miljø → `runEnvironmentAcquire`
+          (P&N-produkt-mapping), pris → `runPriceAcquire` (kr/kg-tall, best-effort, degraderer uten nøkkel),
+          velferd → peker til det eksisterende kildedyr-sporet (`agent welfare-source`, ADR 0138), ingen
+          duplikat. Nett/katalog/token er injiserbare i test (`AgentCliIo`), så CLI-testene kjører offline.
+          Persisterer fortsatt ingenting i skåringen – forslag → review.
     - [ ] **Slice 4 – admin-review-UI:** et godkjent forslag blir et kildebelagt `enter_data`-bevis
           (ADR 0113) som teller i skåringen; hintet lukkes.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
