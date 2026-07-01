@@ -448,3 +448,19 @@ export function pendingReviewIssues(
   const resolved = new Set(resolutions.map((resolution) => resolution.issueId));
   return issues.filter((issue) => issue.status === "open" && !resolved.has(issue.id));
 }
+
+/**
+ * Åpne BLOKKERE uten en beslutning ennå – delmengden av `pendingReviewIssues` med severity `blocker`.
+ *
+ * En blokker holder oppskriften tilbake fra publisering (udefinert mengde, mengde i note, valgfri
+ * ingrediens m.m.). Admins godkjenning av en `needs_review`-kandidat OMGÅR publiseringsgaten
+ * (applyRecipeReviews, ADR 0082), så godkjenner admin en kandidat med åpne blokkere, publiseres
+ * oppskriften MED disse manglene. Denne helperen lar admin-flaten gjøre en slik overstyring eksplisitt
+ * og bevisst (ADR 0148) i stedet for en skjult felle. Ren funksjon.
+ */
+export function pendingBlockerIssues(
+  issues: readonly ReviewIssue[],
+  resolutions: readonly ReviewResolution[],
+): ReviewIssue[] {
+  return pendingReviewIssues(issues, resolutions).filter((issue) => issue.severity === "blocker");
+}

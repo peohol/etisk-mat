@@ -9,11 +9,17 @@ import {
   RecipeReviewDecisionType,
   ReviewResolutionAction,
   allowedBasesForValueUnit,
+  pendingBlockerIssues,
   type ReviewResolution,
   type ReviewResolutionSnapshot,
 } from "@etisk-mat/domain";
 import { buildRecipeReviewDecision, isCandidateAwaitingReview } from "@/data/recipe-review";
-import { buildReviewResolution, reviewResolutionSnapshot } from "@/data/review-issue";
+import {
+  buildReviewResolution,
+  loadReviewIssuesForCandidate,
+  reviewResolutionSnapshot,
+} from "@/data/review-issue";
+import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
@@ -42,6 +48,7 @@ export async function decideRecipe(formData: FormData): Promise<void> {
   const candidateId = String(formData.get("candidateId") ?? "").trim();
   const decisionRaw = String(formData.get("decision") ?? "");
   const notes = String(formData.get("notes") ?? "");
+  const overrideBlockers = String(formData.get("overrideBlockers") ?? "") === "1";
 
   const decision = RecipeReviewDecisionType.safeParse(decisionRaw);
   if (!candidateId || !decision.success) finish(candidateId, "error");
@@ -50,13 +57,33 @@ export async function decideRecipe(formData: FormData): Promise<void> {
   // ville vi lagret en skjult/foreldreløs beslutning et senere pipeline-steg kunne konsumere (Codex P2).
   if (!isCandidateAwaitingReview(candidateId)) finish(candidateId, "stale");
 
+  // Blokker-bevisst overstyring (ADR 0148): en godkjenning omgår publiseringsgaten (applyRecipeReviews,
+  // ADR 0082) og publiserer oppskriften MED eventuelle uløste blokkere (udefinert mengde m.m.). Re-utled
+  // åpne blokkere server-side og krev at admin eksplisitt overstyrer – ellers avvises godkjenningen (også
+  // defensivt mot stale/manipulerte skjemaer). Antall overstyrte blokkere føres i beslutningens notat.
+  let overriddenBlockerCount = 0;
+  if (decision.data === "approved") {
+    const issues = loadReviewIssuesForCandidate(candidateId);
+    const resolutions = await loadReviewResolutions();
+    const openBlockers = pendingBlockerIssues(issues, resolutions);
+    if (openBlockers.length > 0 && !overrideBlockers) finish(candidateId, "blockers_open");
+    overriddenBlockerCount = openBlockers.length;
+  }
+
   const repo = getRecipeReviewRepository();
   if (!repo) finish(candidateId, "nostore");
 
   let outcome = "ok";
   try {
+    // Dokumentér overstyringen i beslutningens notat, så den varige Supabase-raden + audit-loggen viser
+    // at oppskriften ble publisert tross uløste blokkere (provenance – ADR 0148).
+    const marker =
+      overriddenBlockerCount > 0
+        ? `[Overstyrte ${overriddenBlockerCount} uløst${overriddenBlockerCount === 1 ? " blokker" : "e blokkere"} ved publisering]`
+        : "";
+    const decisionNotes = marker ? (notes ? `${marker} ${notes}` : marker) : notes;
     const built = buildRecipeReviewDecision(
-      { candidateId, decision: decision.data, notes },
+      { candidateId, decision: decision.data, notes: decisionNotes },
       { id: randomUUID(), now: new Date().toISOString() },
     );
     await repo.upsert(built);

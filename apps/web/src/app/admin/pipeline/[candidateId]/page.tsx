@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import {
+  pendingBlockerIssues,
   pendingReviewIssues,
   reviewIssueGateLabel,
   valueBasesForDimension,
@@ -54,6 +55,10 @@ const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
   stale: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
     text: "Kandidaten står ikke lenger til vurdering (pipelinen har flyttet den) – beslutningen ble ikke lagret.",
+  },
+  blockers_open: {
+    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    text: "Oppskriften har fortsatt uløste blokkere. Løs dem under «Problemer som krever vurdering», eller bruk «Overstyr og publiser likevel» for å publisere med manglene.",
   },
   error: {
     tone: "bg-red-50 text-red-800 border-red-200",
@@ -535,6 +540,10 @@ export default async function AdminRecipeReviewPage({
   );
   const openIssues = pendingReviewIssues(issues, resolutions);
   const decidedIssues = issues.filter((issue) => resolutionByIssue.has(issue.id));
+  // Åpne blokkere (ADR 0148): godkjenning omgår publiseringsgaten (ADR 0082), så disse manglene ville
+  // fulgt med til den publiserte oppskriften. Gjør derfor en godkjenning med åpne blokkere til en
+  // eksplisitt, bekreftet overstyring i stedet for en skjult felle.
+  const openBlockers = pendingBlockerIssues(issues, resolutions);
 
   // Beslutningshistorikk (ADR 0122): den append-only audit-loggen for kandidaten, nyeste først. Tom
   // uten Supabase. Etikett-kart issueId → gate-label gir kontekst per rad.
@@ -746,6 +755,32 @@ export default async function AdminRecipeReviewPage({
         ) : (
           <form action={decideRecipe} className="em-card p-4">
             <input type="hidden" name="candidateId" value={candidateId} />
+            {/* Åpne blokkere (ADR 0148): godkjenning omgår gaten, så publisering ville tatt med manglene. */}
+            {openBlockers.length > 0 ? (
+              <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                <p className="font-medium">
+                  {openBlockers.length === 1
+                    ? "Denne oppskriften har 1 uløst blokker som stopper publisering:"
+                    : `Denne oppskriften har ${openBlockers.length} uløste blokkere som stopper publisering:`}
+                </p>
+                <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                  {openBlockers.map((issue) => (
+                    <li key={issue.id}>{reviewIssueGateLabel(issue)}</li>
+                  ))}
+                </ul>
+                <p className="mt-2">
+                  Anbefalt: løs blokkerne over og velg «Kjør gjennom pipelinen på nytt», så publiseres
+                  oppskriften uten mangler. Publiserer du nå, overstyrer du kontrollen og oppskriften
+                  publiseres <span className="font-medium">med</span> disse manglene.
+                </p>
+              </div>
+            ) : null}
+            {/* Signal om at admin bevisst overstyrer åpne blokkere (server re-sjekker og krever dette). */}
+            <input
+              type="hidden"
+              name="overrideBlockers"
+              value={openBlockers.length > 0 ? "1" : "0"}
+            />
             <label htmlFor="notes" className="block text-sm font-medium text-gray-900">
               Notat (valgfritt)
             </label>
@@ -757,18 +792,30 @@ export default async function AdminRecipeReviewPage({
               placeholder="Begrunnelse for beslutningen …"
             />
             <p className="mt-3 text-xs text-gray-500">
-              «Godkjenn» merker oppskriften for publisering, «Forkast» arkiverer den. Valget tas i
-              bruk ved neste pipeline-kjøring.
+              {openBlockers.length > 0
+                ? "«Overstyr og publiser likevel» publiserer oppskriften tross blokkerne, «Forkast» arkiverer den. Valget tas i bruk ved neste pipeline-kjøring."
+                : "«Godkjenn» merker oppskriften for publisering, «Forkast» arkiverer den. Valget tas i bruk ved neste pipeline-kjøring."}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="submit"
-                name="decision"
-                value="approved"
-                className="rounded bg-green-600 px-3 py-1 text-sm font-medium text-white hover:bg-green-700"
-              >
-                Godkjenn for publisering
-              </button>
+              {openBlockers.length > 0 ? (
+                <ConfirmSubmitButton
+                  name="decision"
+                  value="approved"
+                  confirmText={`Publisere tross ${openBlockers.length} uløst${openBlockers.length === 1 ? " blokker" : "e blokkere"}? Oppskriften publiseres med disse manglene. Overstyringen føres i beslutningen og beslutningshistorikken.`}
+                  className="rounded bg-amber-600 px-3 py-1 text-sm font-medium text-white hover:bg-amber-700"
+                >
+                  Overstyr og publiser likevel
+                </ConfirmSubmitButton>
+              ) : (
+                <button
+                  type="submit"
+                  name="decision"
+                  value="approved"
+                  className="rounded bg-green-600 px-3 py-1 text-sm font-medium text-white hover:bg-green-700"
+                >
+                  Godkjenn for publisering
+                </button>
+              )}
               <button
                 type="submit"
                 name="decision"

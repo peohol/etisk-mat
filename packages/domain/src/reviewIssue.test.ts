@@ -7,6 +7,7 @@ import {
   buildReviewAuditEntry,
   deriveReviewIssueId,
   openReviewIssues,
+  pendingBlockerIssues,
   pendingReviewIssues,
   resolutionActionsForIssueKind,
   reviewIssuesForCandidate,
@@ -223,6 +224,33 @@ describe("review-kø-hjelpere", () => {
       }),
     ];
     expect(pendingReviewIssues(issues, resolutions).map((i) => i.id)).toEqual(["issue-b"]);
+  });
+
+  it("pendingBlockerIssues er kun åpne blokkere (ADR 0148)", () => {
+    const subject = { subjectType: "recipe_candidate" as const, candidateId: "cand-1" };
+    const mixed = [
+      ReviewIssue.parse({ ...baseIssue, ...subject, id: "blk-open", severity: "blocker" }),
+      ReviewIssue.parse({ ...baseIssue, ...subject, id: "warn-open", severity: "warning" }),
+      ReviewIssue.parse({ ...baseIssue, ...subject, id: "blk-resolved", severity: "blocker" }),
+      ReviewIssue.parse({
+        ...baseIssue,
+        ...subject,
+        id: "blk-dismissed",
+        severity: "blocker",
+        status: "dismissed",
+      }),
+    ];
+    const resolutions = [
+      ReviewResolution.parse({
+        id: "res-1",
+        issueId: "blk-resolved",
+        action: "dismiss",
+        createdAt: TS,
+        updatedAt: TS,
+      }),
+    ];
+    // Advarsler, avgjorte blokkere og ikke-åpne blokkere utelates – kun den åpne, uavklarte blokkeren står igjen.
+    expect(pendingBlockerIssues(mixed, resolutions).map((i) => i.id)).toEqual(["blk-open"]);
   });
 });
 
