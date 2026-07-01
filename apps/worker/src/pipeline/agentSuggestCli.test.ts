@@ -3,8 +3,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Ingredient, Recipe } from "@etisk-mat/domain";
+import type { StoredIngredientGapHint } from "@etisk-mat/domain";
 import {
   buildSubstitutionContext,
+  handleGapFillList,
+  handleGapFillStart,
+  handleGapFillSubmit,
   handleSubstitutionsStart,
   handleSubstitutionsSubmit,
   handleWelfareSourceList,
@@ -345,5 +349,168 @@ describe("substitutions handshake", () => {
     const submit = await handleSubstitutionsSubmit(KEY, baseDir, IO);
     expect(submit.ok).toBe(false);
     expect(submit.message).toContain("STOPPET");
+  });
+});
+
+describe("gap-fill handshake (ADR 0147)", () => {
+  const ING = "ing-test-kremflote";
+  const now = "2026-07-01T10:00:00.000Z";
+
+  function hint(overrides: Partial<StoredIngredientGapHint> = {}): StoredIngredientGapHint {
+    return {
+      ingredientId: ING,
+      dimension: "nutrition",
+      comment: "Varen heter «kremfløte» i Matvaretabellen.",
+      status: "submitted",
+      createdAt: now,
+      updatedAt: now,
+      ...overrides,
+    } as StoredIngredientGapHint;
+  }
+
+  function gapPath(ingredientId: string, dimension: string, file: string): string {
+    return path.join(baseDir, "agent", "gap-fill", `${ingredientId}__${dimension}`, file);
+  }
+
+  async function writeGapResponse(
+    ingredientId: string,
+    dimension: string,
+    body: unknown,
+  ): Promise<void> {
+    const p = gapPath(ingredientId, dimension, "select.response.json");
+    await mkdir(path.dirname(p), { recursive: true });
+    await writeFile(p, JSON.stringify(body), "utf8");
+  }
+
+  const IO_GAP = { ...IO, loadGapHints: async () => [hint()] };
+
+  it("list viser innsendte hint og hopper over dismissed", async () => {
+    const io = {
+      ...IO,
+      loadGapHints: async () => [
+        hint(),
+        hint({ dimension: "price", status: "dismissed", comment: "ikke relevant" }),
+      ],
+    };
+    const result = await handleGapFillList(io);
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain(`${ING} / nutrition`);
+    expect(result.message).toContain("gap-fill start --ingredient");
+    expect(result.message).not.toContain("price");
+  });
+
+  it("list uten hint melder tom kø", async () => {
+    const result = await handleGapFillList({ ...IO, loadGapHints: async () => [] });
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("Ingen innsendte");
+  });
+
+  it("start skriver kontekst + prompt og merker en ikke-godkjent kilde-lenke", async () => {
+    const io = {
+      ...IO,
+      loadGapHints: async () => [hint({ sourceUrl: "https://example.invalid/kremflote" })],
+    };
+    const result = await handleGapFillStart(ING, "nutrition", baseDir, io);
+    expect(result.ok).toBe(true);
+    const context = JSON.parse(await readFile(gapPath(ING, "nutrition", "context.json"), "utf8"));
+    expect(context).toMatchObject({
+      ingredientId: ING,
+      dimension: "nutrition",
+      adminSourceUrl: "https://example.invalid/kremflote",
+      adminSourceApproved: false,
+    });
+    const prompt = await readFile(gapPath(ING, "nutrition", "select.prompt.md"), "utf8");
+    expect(prompt).toContain("gap-fill-source-selection");
+    expect(prompt).toContain(ING);
+  });
+
+  it("start merker en godkjent kilde-lenke som godkjent", async () => {
+    const io = {
+      ...IO,
+      loadGapHints: async () => [
+        hint({ sourceUrl: "https://www.matvaretabellen.no/naringsinnhold/fløte" }),
+      ],
+    };
+    const result = await handleGapFillStart(ING, "nutrition", baseDir, io);
+    expect(result.ok).toBe(true);
+    const context = JSON.parse(await readFile(gapPath(ING, "nutrition", "context.json"), "utf8"));
+    expect(context.adminSourceApproved).toBe(true);
+  });
+
+  it("start uten et innsendt hint stopper med veiledning", async () => {
+    const result = await handleGapFillStart(ING, "price", baseDir, IO_GAP);
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("Fant ingen innsendt hint");
+  });
+
+  it("start avviser en ukjent dimensjon", async () => {
+    const result = await handleGapFillStart(ING, "taste", baseDir, IO_GAP);
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("Ukjent dimensjon");
+  });
+
+  it("submit skriver et validert forslag og peker på neste deterministiske steg", async () => {
+    const io = {
+      ...IO,
+      loadGapHints: async () => [hint({ sourceUrl: "https://example.invalid/kremflote" })],
+    };
+    await handleGapFillStart(ING, "nutrition", baseDir, io);
+    await writeGapResponse(ING, "nutrition", {
+      suggestion: {
+        ingredientId: ING,
+        dimension: "nutrition",
+        lookupKey: "kremfløte",
+        rationale: "Admin peker på at varen heter kremfløte.",
+        confidence: 0.8,
+      },
+      status: "needs_review",
+    });
+    const result = await handleGapFillSubmit(ING, "nutrition", baseDir, io);
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("FORSLAG VALIDERT");
+    expect(result.message).toContain("kremfløte");
+    expect(result.message).toContain("kandidat til kilde-review");
+    const suggestion = JSON.parse(await readFile(gapPath(ING, "nutrition", "suggestion.json"), "utf8"));
+    expect(suggestion.suggestion.lookupKey).toBe("kremfløte");
+  });
+
+  it("submit med «usikker» (lookupKey null) innhenter ingenting", async () => {
+    await handleGapFillStart(ING, "nutrition", baseDir, IO_GAP);
+    await writeGapResponse(ING, "nutrition", {
+      suggestion: {
+        ingredientId: ING,
+        dimension: "nutrition",
+        lookupKey: null,
+        rationale: "Hintet gir ingen entydig vare.",
+        confidence: 0.3,
+      },
+      status: "needs_review",
+    });
+    const result = await handleGapFillSubmit(ING, "nutrition", baseDir, IO_GAP);
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("USIKKER");
+  });
+
+  it("submit avviser et svar for feil dimensjon (bundet til hullet)", async () => {
+    await handleGapFillStart(ING, "nutrition", baseDir, IO_GAP);
+    await writeGapResponse(ING, "nutrition", {
+      suggestion: {
+        ingredientId: ING,
+        dimension: "price",
+        lookupKey: "kremfløte",
+        rationale: "feil dimensjon",
+        confidence: 0.8,
+      },
+      status: "needs_review",
+    });
+    const result = await handleGapFillSubmit(ING, "nutrition", baseDir, IO_GAP);
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("STOPPET");
+  });
+
+  it("submit uten klargjort kontekst stopper med veiledning", async () => {
+    const result = await handleGapFillSubmit(ING, "nutrition", baseDir, IO_GAP);
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("Kjør «agent gap-fill start» først");
   });
 });

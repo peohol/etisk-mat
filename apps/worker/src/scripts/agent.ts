@@ -1,6 +1,9 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import {
+  handleGapFillList,
+  handleGapFillStart,
+  handleGapFillSubmit,
   handleSubstitutionsStart,
   handleSubstitutionsStartFromRecipe,
   handleSubstitutionsSubmit,
@@ -49,6 +52,9 @@ const USAGE = [
   "  pnpm agent substitutions  start  --recipe <id> [--key <key>]   (bygger kontekst fra oppskriften)",
   "  pnpm agent substitutions  start  --input <ctx.json> --key <key>   (håndskrevet kontekst)",
   "  pnpm agent substitutions  submit --key <key>",
+  "  pnpm agent gap-fill       list",
+  "  pnpm agent gap-fill       start  --ingredient <id> --dimension <nutrition|environment|price|welfare>",
+  "  pnpm agent gap-fill       submit --ingredient <id> --dimension <dim>",
 ].join("\n");
 
 async function main(): Promise<number> {
@@ -119,7 +125,35 @@ async function main(): Promise<number> {
     return 1;
   }
 
-  console.error("Ukjent workflow. Bruk «welfare-source» eller «substitutions».\n" + USAGE);
+  if (workflow === "gap-fill") {
+    if (action === "list") {
+      const result = await handleGapFillList();
+      console.log(result.message);
+      return result.ok ? 0 : 1;
+    }
+    const ingredient = arg("ingredient");
+    const dimension = arg("dimension");
+    if (!ingredient || !dimension) {
+      console.error("Mangler --ingredient <id> og/eller --dimension <dim>.\n" + USAGE);
+      return 1;
+    }
+    if (action === "start") {
+      const result = await handleGapFillStart(ingredient, dimension, baseDir);
+      console.log(result.message);
+      return result.ok ? 0 : 1;
+    }
+    if (action === "submit") {
+      const result = await handleGapFillSubmit(ingredient, dimension, baseDir);
+      console.log(result.message);
+      return result.ok ? 0 : 1;
+    }
+    console.error("Ukjent handling. Bruk «list», «start» eller «submit».\n" + USAGE);
+    return 1;
+  }
+
+  console.error(
+    "Ukjent workflow. Bruk «welfare-source», «substitutions» eller «gap-fill».\n" + USAGE,
+  );
   return 1;
 }
 

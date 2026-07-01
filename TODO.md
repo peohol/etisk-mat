@@ -287,10 +287,15 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
     - [x] **Slice 2 – prompt + frakoblet workflow:** versjonert `gap-fill-source-selection@0.1.0`
           (per-dimensjon oppslag; forbyr faktatall + crawling) + `suggestGapFill(input, client)` +
           run-type `gap_fill_suggestion` (migrasjon) + tester.
-    - [ ] **Slice 3 – Routine-håndtrykk:** `pnpm agent gap-fill list/start/submit` leser hint-køen fra
-          Supabase, bygger konteksten (admin-kommentar/-URL + godkjent-domene-sjekk), og kjører den
-          DETERMINISTISKE innhentingen (Matvaretabellen/P&N/Kassalapp/velferd-rubrikk) med agentens
-          oppslagsnøkkel; skriver et sporbart forslag. Velferd kan gjenbruke `agent welfare-source`.
+    - [x] **Slice 3a – Routine-håndtrykk (konsumer køen):** `pnpm agent gap-fill list/start/submit`
+          leser hint-køen fra Supabase (`ingredient_gap_hints`, injiserbar i test), bygger
+          kilde-oppslags-konteksten (ingrediensnavn/-kategori fra korpuset + admins kommentar/URL med en
+          deterministisk godkjent-domene-sjekk, `isApprovedSourceUrl`), kjører `suggestGapFill` via
+          ekko-klienten og skriver et sporbart forslags-artefakt. «Usikker» (lookupKey null) innhentes
+          aldri → til admin. Ikke-godkjent kilde-lenke merkes som kandidat til kilde-review (ADR 0051).
+    - [ ] **Slice 3b – deterministisk innhenting:** submit kjører den DETERMINISTISKE innhentingen
+          (Matvaretabellen/P&N/Kassalapp) med agentens oppslagsnøkkel (dry-run → kandidat-tall + kilde).
+          Velferd gjenbruker `agent welfare-source` (kildedyr).
     - [ ] **Slice 4 – admin-review-UI:** et godkjent forslag blir et kildebelagt `enter_data`-bevis
           (ADR 0113) som teller i skåringen; hintet lukkes.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note

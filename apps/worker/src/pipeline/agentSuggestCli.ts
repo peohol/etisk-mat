@@ -2,12 +2,14 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { buildWelfareSourceFromSuggestion, Ingredient } from "@etisk-mat/domain";
-import type { ProvenanceRun, Recipe } from "@etisk-mat/domain";
+import { buildWelfareSourceFromSuggestion, Ingredient, IngredientGapDimension } from "@etisk-mat/domain";
+import type { ProvenanceRun, Recipe, StoredIngredientGapHint } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import {
+  gapFillSourceSelectionPrompt,
   substitutionSuggestionPrompt,
   welfareSourceClassificationPrompt,
+  type GapFillSourceSelectionContext,
   type SubstitutionSuggestionContext,
   type WelfareSourceClassificationContext,
 } from "@etisk-mat/prompts";
@@ -17,10 +19,16 @@ import {
   pipelineWelfareEvidenceByIngredientId,
   runWelfareAcquire,
 } from "@etisk-mat/impact";
+import {
+  createSupabaseServerClient,
+  SupabaseIngredientGapHintRepository,
+} from "@etisk-mat/repository";
+import { isApprovedSourceUrl } from "@etisk-mat/sources";
 import { ANIMAL_WELFARE_CATEGORIES } from "./acquireGapsCli";
 import { createFilePipelineStores } from "./fileStores";
 import { suggestSubstitutions } from "../workflows/suggestSubstitutions";
 import { suggestWelfareSource } from "../workflows/suggestWelfareSource";
+import { suggestGapFill } from "../workflows/suggestGapFill";
 
 /**
  * Routine-håndtrykk for de FRAKOBLEDE forslags-workflowene (ADR 0140, bygger på ADR 0053).
@@ -60,6 +68,11 @@ export interface AgentCliIo {
   nonNorwegianDairy?: ReadonlySet<string>;
   /** Korpus-ingredienser å skanne i `list` (test). Default: Matvaretabellen-importen. */
   corpusIngredients?: Ingredient[];
+  /**
+   * Kilde for «fyll hull»-hint (test). Default: `ingredient_gap_hints` i Supabase via service-role.
+   * Injiseres i tester så CLI-en kan kjøres uten en Supabase-tilkobling.
+   */
+  loadGapHints?: () => Promise<StoredIngredientGapHint[]>;
 }
 
 /** Ekko-klient: «modellen» er svar-filen Routinen skrev. Spores ærlig i provenance (ADR 0053). */
@@ -580,5 +593,261 @@ export async function handleSubstitutionsSubmit(
       `  Lagret: ${workPath(baseDir, SUBSTITUTION_WORKFLOW, key, "suggestions.json")} (modell-vurdering).\n` +
       `  Persisteres ikke automatisk – går gjennom admin-review før det blir en publisert ` +
       `IngredientSubstitution (TODO Fase 7).`,
+  };
+}
+
+// --------------------------------------------------------------------------------------------------
+// Fyll hull: kilde-oppslag fra hint-køen (suggestGapFill, ADR 0147)
+// --------------------------------------------------------------------------------------------------
+
+const GAP_FILL_WORKFLOW = "gap-fill";
+
+/** Stabil arbeidsnøkkel per hull (ingrediens + dimensjon). */
+function gapFillKey(ingredientId: string, dimension: string): string {
+  return `${ingredientId}__${dimension}`;
+}
+
+/** Konteksten `start` skrev, lest tilbake av `submit` (så samme input bygger samme provenance). */
+const GapFillContextFile = z.object({
+  ingredientId: z.string().min(1),
+  ingredientName: z.string().min(1),
+  dimension: IngredientGapDimension,
+  category: z.string().min(1).optional(),
+  adminComment: z.string().min(1).optional(),
+  adminSourceUrl: z.string().min(1).optional(),
+  adminSourceApproved: z.boolean().optional(),
+});
+
+/**
+ * Leser «fyll hull»-hint fra `ingredient_gap_hints` (Supabase, service-role) med mindre en test injiserer
+ * en egen kilde. Kaster den friendly Supabase-feilen videre til kalleren, som gir en tydelig melding.
+ */
+async function loadGapHints(io: AgentCliIo): Promise<StoredIngredientGapHint[]> {
+  if (io.loadGapHints) return io.loadGapHints();
+  const repo = SupabaseIngredientGapHintRepository.fromSupabaseClient(createSupabaseServerClient());
+  return repo.list();
+}
+
+/** Kort, ensartet melding når Supabase ikke er konfigurert (lokal dev/CI). */
+function gapHintStoreUnavailable(error: unknown): AgentCliResult {
+  return {
+    ok: false,
+    message:
+      `Kunne ikke lese «fyll hull»-hint fra databasen: ${error instanceof Error ? error.message : String(error)}\n` +
+      `  Sett SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY (se .env.example) for å lese hint-køen.`,
+  };
+}
+
+/**
+ * `agent gap-fill list`: lister ALLE innsendte («submitted») hint fra køen, og foreslår en
+ * `start`-kommando per hull (ingrediens + dimensjon). «dismissed» (skjult som ikke relevant) hoppes over.
+ */
+export async function handleGapFillList(io: AgentCliIo = {}): Promise<AgentCliResult> {
+  let hints: StoredIngredientGapHint[];
+  try {
+    hints = await loadGapHints(io);
+  } catch (error) {
+    return gapHintStoreUnavailable(error);
+  }
+  const submitted = hints
+    .filter((h) => h.status === "submitted")
+    .sort((a, b) =>
+      a.ingredientId === b.ingredientId
+        ? a.dimension < b.dimension
+          ? -1
+          : 1
+        : a.ingredientId < b.ingredientId
+          ? -1
+          : 1,
+    );
+  if (submitted.length === 0) {
+    return { ok: true, message: "Ingen innsendte «fyll hull»-hint i køen." };
+  }
+  const lines = submitted.map((h) => {
+    const note = h.comment ? ` — «${h.comment}»` : "";
+    const src = h.sourceUrl ? ` [kilde-lenke: ${h.sourceUrl}]` : "";
+    return (
+      `  - ${h.ingredientId} / ${h.dimension}${note}${src}\n` +
+      `      pnpm agent gap-fill start --ingredient ${h.ingredientId} --dimension ${h.dimension}`
+    );
+  });
+  return {
+    ok: true,
+    message:
+      `${submitted.length} innsendt(e) «fyll hull»-hint i køen:\n` +
+      lines.join("\n") +
+      `\n  Kjør «start» for ett, svar i svar-fila, og kjør «submit» (se runbook agent-suggestion-handshake).`,
+  };
+}
+
+/**
+ * `agent gap-fill start --ingredient <id> --dimension <dim>`: slår opp hintet i køen, bygger
+ * kilde-oppslags-konteksten (ingrediensnavn/-kategori fra korpuset + admins kommentar/URL, med en
+ * deterministisk godkjent-domene-sjekk på URL-en) og skriver den EKSAKTE versjonerte prompten.
+ */
+export async function handleGapFillStart(
+  ingredientId: string,
+  dimension: string,
+  baseDir: string,
+  io: AgentCliIo = {},
+): Promise<AgentCliResult> {
+  const parsedDimension = IngredientGapDimension.safeParse(dimension);
+  if (!parsedDimension.success) {
+    return {
+      ok: false,
+      message: `Ukjent dimensjon «${dimension}». Gyldige: ${IngredientGapDimension.options.join(", ")}.`,
+    };
+  }
+
+  let hints: StoredIngredientGapHint[];
+  try {
+    hints = await loadGapHints(io);
+  } catch (error) {
+    return gapHintStoreUnavailable(error);
+  }
+  const hint = hints.find(
+    (h) =>
+      h.ingredientId === ingredientId &&
+      h.dimension === parsedDimension.data &&
+      h.status === "submitted",
+  );
+  if (!hint) {
+    return {
+      ok: false,
+      message:
+        `Fant ingen innsendt hint for «${ingredientId}» / «${dimension}» i køen. ` +
+        `Kjør «pnpm agent gap-fill list» for å se køen.`,
+    };
+  }
+
+  const stores = createFilePipelineStores(baseDir, { now: io.now, createId: io.createId });
+  let ingredient: Ingredient | undefined;
+  try {
+    ingredient = await stores.ingredients.getById(ingredientId);
+  } catch {
+    ingredient = undefined;
+  }
+  const ingredientName = ingredient?.canonicalName ?? ingredientNameFromId(ingredientId);
+
+  // Godkjent-domene-sjekk (ADR 0051): admins URL er kun en pekepinn – vi crawler den aldri, men merker
+  // om den er på et godkjent kildedomene så prompten (og admin) vet om den er en kilde-KANDIDAT.
+  const adminSourceApproved =
+    hint.sourceUrl !== undefined ? isApprovedSourceUrl(hint.sourceUrl) : undefined;
+
+  const context: GapFillSourceSelectionContext = {
+    ingredientId,
+    ingredientName,
+    dimension: parsedDimension.data,
+    ...(ingredient?.category ? { category: ingredient.category } : {}),
+    ...(hint.comment ? { adminComment: hint.comment } : {}),
+    ...(hint.sourceUrl ? { adminSourceUrl: hint.sourceUrl } : {}),
+    ...(adminSourceApproved !== undefined ? { adminSourceApproved } : {}),
+  };
+
+  const key = gapFillKey(ingredientId, parsedDimension.data);
+  await writeJson(workPath(baseDir, GAP_FILL_WORKFLOW, key, "context.json"), context);
+  await writeText(
+    workPath(baseDir, GAP_FILL_WORKFLOW, key, "select.prompt.md"),
+    gapFillSourceSelectionPrompt(context),
+  );
+  return {
+    ok: true,
+    message:
+      `Kilde-oppslag klargjort for «${ingredientName}» (${ingredientId}) / ${parsedDimension.data}.\n` +
+      `  NESTE: les ${workPath(baseDir, GAP_FILL_WORKFLOW, key, "select.prompt.md")}\n` +
+      `  svar med KUN JSON i ${workPath(baseDir, GAP_FILL_WORKFLOW, key, "select.response.json")}\n` +
+      `  og kjør: pnpm agent gap-fill submit --ingredient ${ingredientId} --dimension ${parsedDimension.data}`,
+  };
+}
+
+/**
+ * `agent gap-fill submit --ingredient <id> --dimension <dim>`: mater svar-filen gjennom `suggestGapFill`
+ * via ekko-klienten (bundet til ingrediensen + dimensjonen), og skriver et sporbart forslags-artefakt.
+ *
+ * «Usikker» (lookupKey = null) innhentes ALDRI – hullet forblir til admin. Ved en oppslagsnøkkel
+ * skrives forslaget, og NESTE steg (den deterministiske innhentingen mot den godkjente kilden) kobles
+ * på i en egen slice. Persisterer ingenting til skåringen – forslaget går gjennom review (ADR 0113).
+ */
+export async function handleGapFillSubmit(
+  ingredientId: string,
+  dimension: string,
+  baseDir: string,
+  io: AgentCliIo = {},
+): Promise<AgentCliResult> {
+  const parsedDimension = IngredientGapDimension.safeParse(dimension);
+  if (!parsedDimension.success) {
+    return {
+      ok: false,
+      message: `Ukjent dimensjon «${dimension}». Gyldige: ${IngredientGapDimension.options.join(", ")}.`,
+    };
+  }
+  const key = gapFillKey(ingredientId, parsedDimension.data);
+
+  const contextText = await readMaybe(workPath(baseDir, GAP_FILL_WORKFLOW, key, "context.json"));
+  if (contextText === undefined) {
+    return {
+      ok: false,
+      message: `Fant ingen klargjort kontekst for «${ingredientId}» / «${dimension}». Kjør «agent gap-fill start» først.`,
+    };
+  }
+  const context = GapFillContextFile.parse(JSON.parse(contextText));
+
+  const responseText = await readMaybe(
+    workPath(baseDir, GAP_FILL_WORKFLOW, key, "select.response.json"),
+  );
+  if (responseText === undefined) {
+    return {
+      ok: false,
+      message:
+        `Svar-filen mangler for «${ingredientId}» / «${dimension}».\n` +
+        `  NESTE: les ${workPath(baseDir, GAP_FILL_WORKFLOW, key, "select.prompt.md")}\n` +
+        `  svar med KUN JSON i ${workPath(baseDir, GAP_FILL_WORKFLOW, key, "select.response.json")}\n` +
+        `  og kjør submit på nytt.`,
+    };
+  }
+
+  const client = echoClient(responseText, modelNameOf(io));
+  const result = await suggestGapFill(
+    { ...context, dimension: context.dimension },
+    client,
+    // UUID-id på kjøringen så provenanceRunId tilfredsstiller lagringspolicyen (UUID) når forslaget
+    // senere blir et kildebelagt bevis. Tester injiserer egen deterministisk id.
+    { now: io.now, createId: io.createId ?? randomUUID },
+  );
+  await writeJson(workPath(baseDir, GAP_FILL_WORKFLOW, key, "run.json"), result.run);
+  if (result.run.status !== "succeeded" || !result.data) {
+    return { ok: false, message: describeHalt(result.run) };
+  }
+
+  const { suggestion } = result.data;
+
+  // «Usikker»: agenten fant ingen trygg oppslagsnøkkel fra hintet. Ingenting innhentes – til admin.
+  if (suggestion.lookupKey === null) {
+    return {
+      ok: true,
+      message:
+        `USIKKER: agenten fant ingen trygg oppslagsnøkkel for «${context.ingredientName}» ` +
+        `(${ingredientId}) / ${context.dimension}.\n` +
+        `  Begrunnelse: ${suggestion.rationale}\n` +
+        `  Ingenting innhentet – hullet forblir til admin.`,
+    };
+  }
+
+  await writeJson(workPath(baseDir, GAP_FILL_WORKFLOW, key, "suggestion.json"), result.data);
+  const sourceNote =
+    context.adminSourceUrl !== undefined && context.adminSourceApproved !== true
+      ? `\n  Merk: admins kilde-lenke (${context.adminSourceUrl}) er IKKE på et godkjent domene – ` +
+        `den crawles aldri (ADR 0051); behandle den som kandidat til kilde-review.`
+      : "";
+  return {
+    ok: true,
+    message:
+      `FORSLAG VALIDERT: oppslag «${suggestion.lookupKey}» for «${context.ingredientName}» ` +
+      `(${ingredientId}) / ${context.dimension} (confidence ${suggestion.confidence}).\n` +
+      `  Begrunnelse: ${suggestion.rationale}\n` +
+      `  Lagret: ${workPath(baseDir, GAP_FILL_WORKFLOW, key, "suggestion.json")} (modell-vurdering).\n` +
+      `  NESTE: den deterministiske innhentingen (${context.dimension} fra godkjent kilde) med denne ` +
+      `oppslagsnøkkelen kobles på i en egen slice; forslaget går gjennom review før det teller.` +
+      sourceNote,
   };
 }
