@@ -67,8 +67,10 @@ CI (GitHub Actions) kjører lint, typecheck og test på pull requests.
   først (stående autorisering fra repo-eier). PR-tittel/-tekst på norsk bokmål. **Følg egne PR-er
   automatisk:** abonner på PR-aktiviteten når en PR er opprettet og hold deg på til den er merget
   eller lukket – fiks CI-feil og svar på review-kommentarer underveis (spør først kun ved
-  tvetydige eller arkitektonisk vesentlige endringer), uten å spørre om lov til å følge med. Ingen
-  autonom merge uten at CI/review-status er verifisert.
+  tvetydige eller arkitektonisk vesentlige endringer), uten å spørre om lov til å følge med.
+  **Autonom merge er standard:** når CI er grønt og reviews er adressert, merger du selv uten
+  signal fra repo-eier. Eneste unntak: hvis endringen bør testes i UI av repo-eier før merge – da
+  ber du repo-eier teste og venter på klarsignal. Merge aldri uten at CI/review-status er verifisert.
 - **`TODO.md` MÅ alltid oppdateres når en PR merges.** Kryss av/fjern fullførte oppgaver og før inn
   nye som dukket opp, slik at `TODO.md` til enhver tid gir et sant bilde av hva som er gjort og hva
   som er neste oppgave. Hold den synkronisert med visjonen i
@@ -97,7 +99,9 @@ Standard løkke for hver oppgave:
    `/security-review`).
 4. **Commit + push** til arbeidsgrenen. Når alle commits er pushet: **opprett PR automatisk** (uten å spørre først) og **abonner på PR-aktiviteten** umiddelbart.
 5. **Sett en timer på 5 minutter** for å la andre agenter (f.eks. Codex) rekke å reviewe. Adressér CI-feil og review-kommentarer underveis.
-6. Når **alt er grønt** (CI pass) og reviews er adressert: **vent på eksplisitt godkjenning fra repo-eier før merge.** Ingen autonom merge.
+6. Når **alt er grønt** (CI pass) og reviews er adressert: **merge autonomt som standard** – uten
+   signal fra repo-eier. **Eneste unntak:** hvis endringen bør testes i UI av repo-eier først. Da
+   ber du repo-eier teste og venter på klarsignal før merge. Alt annet merges automatisk.
 
 Spør kun (via `AskUserQuestion`) ved ekte veivalg, tvetydige reviews eller arkitektonisk vesentlige
 endringer – ikke for ting med et fornuftig standardvalg.
