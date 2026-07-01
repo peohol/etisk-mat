@@ -466,6 +466,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
             `loadPublishedIngredientBySlug()` (DB∪seed): DB-utlånere får alltid en oppføring/side
             (sporbarhet) + lånt tetthet i katalogen. Ingrediens-liste + -detaljside bruker den.
             Statisk seed-katalog beholdt for synkrone konsumenter. Tester.
+        - [x] **Duplikat-opprydding på `/ingredienser` (#424):** fjernet den overflødige «Fra
+              databasen»-seksjonen som duplikerte hver DB-ingrediens etter at katalogen ble DB∪seed.
+              Live-ingrediensene slås nå sammen med katalogen i SAMME kategori-visning og de-dupliseres
+              på slug (katalog vinner ved kollisjon – samme regel som `/sok` og detaljsiden), så DB-kun-
+              ingredienser (verken oppskriftsbrukt eller datalån-utlåner) beholdes under sin kategori i
+              stedet for å forsvinne (Codex P2).
       - [x] **4d – worker:** `runScoreStep` union-er DB-lån over kode-seedet (DB vinner) via en valgfri
             `dataBorrows`-store-port (`PipelineStores.dataBorrows`); utelatt ⇒ kun seed (filpipelinen
             har ingen Supabase ennå). Tester med fake store. Delt `unionIngredientDataBorrows` i domenet.
