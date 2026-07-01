@@ -23,6 +23,7 @@ const ITEMS: NavItem[] = [
   { href: "/admin/recipes", label: "Oppskrifter" },
   { href: "/admin/substitutions", label: "Substitusjoner" },
   { href: "/admin/data-borrow", label: "Datalån" },
+  { href: "/admin/welfare-source", label: "Kildedyr" },
   { href: "/admin/sources", label: "Kilder" },
 ];
 
