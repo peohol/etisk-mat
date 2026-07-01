@@ -482,8 +482,9 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         er uendret.
     - 🔴 **Id-nøkling LØST:** id-broen (`recipe-id-bridge.ts`) inverterer den deterministiske
       fixture→UUIDv5-mappingen og gjenoppretter fixture-id-ene (ingrediens-id-er fra korpus/utkast;
-      oppskrifts-id fra `recipe-${slug}` + lite unntakskart), **verifisert mot den lagrede UUID-en** så
-      overlegg/substitusjoner/vurderinger aldri stille brytes. Eggerøre beholder substitusjoner/overlegg.
+      oppskrifts-id fra `recipes.external_id` – ADR 0144 – med `recipe-${slug}` + lite unntakskart som
+      verifisert fallback), **verifisert mot den lagrede UUID-en** så overlegg/substitusjoner/vurderinger
+      aldri stille brytes. Eggerøre beholder substitusjoner/overlegg.
     - 🟠 **Sync→async LØST:** seamen er nettverks-backet + `react`-cachet; den synkrone bundle-leseren
       beholdt som `loadStaticPipelineData()` for sekundærflater/tester + fallback uten Supabase.
   - [x] **Del C – sekundærflatene som lister/teller oppskrifter leser live (ADR 0142):** ingrediens-
@@ -501,8 +502,16 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         (`pipeline-corpus.ts`, `loadFallbackRecipes()`) leser den traced `data/pipeline/`-køen ved
         forespørselstid (aldri prod-init) når Supabase er nede – dev/CI/tester og prod. `recipe-id-bridge.test.ts` + de pinnede
         skår-/nærings-testene kjører nå mot `data/pipeline/`-fasiten. `recipeViews`/`recipeViewBySlug`
-        flyttet til Node-only test-fixturet `recipe-data.fixtures.ts`. `recipes.external_id`-kolonnen er
-        fortsatt bevisst utsatt (write-path-arbeid; den verifiserte id-broen dekker korpuset trygt).
+        flyttet til Node-only test-fixturet `recipe-data.fixtures.ts`.
+  - [x] **Del E – `recipes.external_id` som varig erstatning for fixture-id-broens gjetting (ADR 0144,
+        #418):** DB er nå SELVBESKRIVENDE. Ny nullable kolonne `recipes.external_id` (+ unik partial
+        index) lagrer den opprinnelige fixture-id-en (`recipe-eggerore`); seeden
+        (`publishedCorpusSeed`) skriver den, og broen leser `recipe.externalId` direkte i stedet for å
+        gjette `recipe-${slug}` + unntakskart (beholdt kun som verifisert fallback for rader uten
+        external_id). Domenet fikk valgfri `Recipe.externalId`; RPC-ene utvidet additivt.
+        `ingredients.external_id` bevisst IKKE innført (ingrediens-inversjonen er allerede robust).
+        Migrasjon kjørt mot DEV + korpuset re-seedet (17/17 publiserte rader har external_id –
+        verifisert over PostgREST, inkl. de tre unntaks-oppskriftene).
 
 ## Historikk
 
