@@ -35,6 +35,12 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { getFavoriteButtonState } from "@/lib/favorites/favorites";
 import { publishedRecipeViews, recipesUsingIngredient } from "@/lib/recipe-data";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
+import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
+import { loadGapHintsForIngredient } from "@/lib/supabase/ingredient-gap-hint";
+import {
+  IngredientGapFiller,
+  type FillableDimension,
+} from "./IngredientGapFiller";
 
 export const metadata: Metadata = {
   title: "Ingrediensdetalj – Etisk mat",
@@ -429,6 +435,44 @@ export default async function IngredientDetailPage({
   // Favorittknapp kun for innlogget bruker (null ellers).
   const favorite = await getFavoriteButtonState("ingredient", slug);
 
+  // Fase 5: admin kan fylle et KJENT hull direkte herfra → agent-innboksen. Vi tilbyr kun de
+  // dimensjonene som FAKTISK mangler (samme signaler som kortene over). Velferd kun når RELEVANT
+  // (animalsk) – «ikke vurdert» vs. «ikke relevant» bevares. En ev. lagret hint pre-fyller kortet.
+  const isAdmin = await isCurrentUserAdmin();
+  let fillableDimensions: FillableDimension[] = [];
+  if (isAdmin) {
+    const hints = await loadGapHintsForIngredient(ingredient.id);
+    const candidates: { dimension: FillableDimension["dimension"]; label: string; missing: boolean }[] =
+      [
+        { dimension: "nutrition", label: "Næringsdata", missing: evidence.length === 0 },
+        { dimension: "environment", label: "Miljødata", missing: environmentScore === null },
+        {
+          dimension: "welfare",
+          label: "Dyrevelferdsdata",
+          missing: welfareApplicable && welfareScore === null,
+        },
+        { dimension: "price", label: "Prisdata", missing: price == null },
+      ];
+    fillableDimensions = candidates
+      .filter((candidate) => candidate.missing)
+      .map((candidate) => {
+        const hint = hints.get(candidate.dimension);
+        return {
+          dimension: candidate.dimension,
+          label: candidate.label,
+          ...(hint
+            ? {
+                hint: {
+                  status: hint.status,
+                  ...(hint.comment ? { comment: hint.comment } : {}),
+                  ...(hint.sourceUrl ? { sourceUrl: hint.sourceUrl } : {}),
+                },
+              }
+            : {}),
+        };
+      });
+  }
+
   return (
     <div className="emd-page">
       <Link href="/ingredienser" className="emd-back">
@@ -542,6 +586,14 @@ export default async function IngredientDetailPage({
               sources={welfareSources}
               footerText="Vurdert etter Welfare Quality-prinsippene"
               missingText="Vi mangler gode nok dyrevelferdsdata for denne ingrediensen ennå. Vi jobber med saken."
+            />
+          ) : null}
+
+          {isAdmin && fillableDimensions.length > 0 ? (
+            <IngredientGapFiller
+              ingredientId={ingredient.id}
+              slug={slug}
+              dimensions={fillableDimensions}
             />
           ) : null}
 
