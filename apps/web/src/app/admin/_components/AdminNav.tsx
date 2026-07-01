@@ -19,6 +19,7 @@ const ITEMS: NavItem[] = [
   { href: "/admin/recipes/new", label: "Ny oppskrift" },
   { href: "/admin/pipeline", label: "Pipeline" },
   { href: "/admin/ingredients", label: "Ingrediens-review" },
+  { href: "/admin/gaps", label: "Mangler" },
   { href: "/admin/ingredient-registry", label: "Ingrediensregister" },
   { href: "/admin/recipes", label: "Oppskrifter" },
   { href: "/admin/substitutions", label: "Substitusjoner" },
