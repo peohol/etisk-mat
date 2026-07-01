@@ -78,24 +78,39 @@ describe("overrideAuditEntriesForRecipe", () => {
 });
 
 describe("planOverrideUndo", () => {
+  const applied = entry({
+    id: "b",
+    event: "applied",
+    ingredients: [gLine("ing-a", 150)],
+    previousIngredients: [gLine("ing-a", 100)],
+  });
+
   it("null når historikken er tom", () => {
-    expect(planOverrideUndo([])).toBeNull();
+    expect(planOverrideUndo([], null)).toBeNull();
   });
 
   it("null når nyeste hendelse allerede er angret", () => {
-    expect(planOverrideUndo([entry({ event: "undone" })])).toBeNull();
+    expect(planOverrideUndo([entry({ event: "undone" })], null)).toBeNull();
   });
 
-  it("gjenoppretter forrige liste når nyeste er applied", () => {
-    const plan = planOverrideUndo([
-      entry({ id: "b", event: "applied", previousIngredients: [gLine("ing-a", 100)] }),
-    ]);
+  it("gjenoppretter forrige liste når nyeste applied matcher gjeldende overlegg", () => {
+    // Gjeldende overlegg = samme (parsede) liste som audit-snapshoten.
+    const plan = planOverrideUndo([applied], applied.ingredients);
     expect(plan?.restoreTo?.[0]?.displayQuantity).toBe(100);
     expect(plan?.undone.id).toBe("b");
   });
 
   it("restoreTo = null (slett overlegget) når den angrede redigeringen var den første", () => {
-    const plan = planOverrideUndo([entry({ id: "b", event: "applied" })]);
+    const first = entry({ id: "b", event: "applied", ingredients: [gLine("ing-a", 150)] });
+    const plan = planOverrideUndo([first], first.ingredients);
     expect(plan?.restoreTo).toBeNull();
+  });
+
+  it("null (staleness-vakt) når nyeste applied ikke matcher gjeldende overlegg (Codex P2)", () => {
+    // Overlegget er 200 g, men nyeste audit-snapshot sier 150 g ⇒ loggen er ute av synk ⇒ nekt.
+    const overlaid200 = entry({ ingredients: [gLine("ing-a", 200)] }).ingredients;
+    expect(planOverrideUndo([applied], overlaid200)).toBeNull();
+    // Intet overlegg, men audit sier det finnes en applied ⇒ også stale.
+    expect(planOverrideUndo([applied], null)).toBeNull();
   });
 });

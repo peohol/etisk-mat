@@ -123,9 +123,10 @@ export default async function EditRecipePage({
     : null;
   const recipe = existing ? applyRecipeOverride(bundled, existing) : bundled;
 
-  // Audit-historikk (ADR 0132 slice 6): nyeste først, + om siste endring kan angres.
+  // Audit-historikk (ADR 0132 slice 6): nyeste først, + om siste endring TRYGT kan angres (staleness-
+  // vakt: nyeste applied-snapshot må matche det gjeldende overlegget, Codex P2).
   const auditEntries = await loadOverrideAuditForRecipe(bundled.id);
-  const canUndo = planOverrideUndo(auditEntries) !== null;
+  const canUndo = planOverrideUndo(auditEntries, existing?.ingredients ?? null) !== null;
 
   // Hvilke linjer brukes i et tilberedningssteg (for å varsle at fjerning krever agentgjennomgang).
   const usedInStep = new Set<number>();

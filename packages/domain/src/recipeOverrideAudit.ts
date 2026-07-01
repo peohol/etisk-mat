@@ -90,18 +90,46 @@ export function overrideAuditEntriesForRecipe(
     });
 }
 
+/** Stabil, nøkkel-sortert serialisering (for verdilikhet uavhengig av nøkkelrekkefølge). */
+function stableStringify(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value as Record<string, unknown>)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${stableStringify((value as Record<string, unknown>)[k])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** Er to ingredienslister verdilik (uavhengig av nøkkelrekkefølge)? Ren funksjon. */
+export function recipeIngredientListsEqual(
+  a: readonly RecipeIngredient[],
+  b: readonly RecipeIngredient[],
+): boolean {
+  return stableStringify(a) === stableStringify(b);
+}
+
 /**
- * Avgjør DETERMINISTISK hva et «angre siste endring» skal gjøre, gitt audit-historikken (nyeste først).
- * Angre er tilgjengelig KUN når den nyeste hendelsen er en `applied`-redigering (ellers er det ingenting
- * å angre – enten tom historikk eller allerede angret). Ren funksjon.
+ * Avgjør DETERMINISTISK hva et «angre siste endring» skal gjøre, gitt audit-historikken (nyeste først)
+ * og den GJELDENDE overlegg-lista (`null` = intet overlegg). Ren funksjon.
  *
- * Returnerer `{ restoreTo }` der `restoreTo` er lista å gjenopprette overlegget til, eller `null` for
- * «slett overlegget» (tilbake til bunt-versjonen). `null`-retur (ikke objekt) betyr «ingenting å angre».
+ * Angre er tilgjengelig KUN når:
+ *  1. den nyeste hendelsen er en `applied`-redigering (ellers ingenting å angre – tom/allerede angret), OG
+ *  2. den nyeste `applied`-snapshoten fortsatt matcher det gjeldende overlegget (staleness-vakt): en
+ *     best-effort audit-skriving KAN ha feilet, eller overlegget kan ha blitt endret via en annen vei, så
+ *     nyeste audit-rad kan beskrive en ELDRE redigering. Da ville angre rullet tilbake feil redigering –
+ *     vi nekter i stedet (Codex P2 på #431).
+ *
+ * Returnerer `{ restoreTo }` der `restoreTo` er lista å gjenopprette til, eller `null` for «slett
+ * overlegget» (tilbake til bunt-versjonen). `null`-retur (ikke objekt) betyr «ingenting trygt å angre».
  */
 export function planOverrideUndo(
   entriesNewestFirst: readonly RecipeOverrideAuditEntry[],
+  currentOverrideIngredients: readonly RecipeIngredient[] | null,
 ): { restoreTo: RecipeIngredient[] | null; undone: RecipeOverrideAuditEntry } | null {
   const latest = entriesNewestFirst[0];
   if (!latest || latest.event !== "applied") return null;
+  if (!recipeIngredientListsEqual(currentOverrideIngredients ?? [], latest.ingredients)) return null;
   return { restoreTo: latest.previousIngredients ?? null, undone: latest };
 }

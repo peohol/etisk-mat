@@ -403,7 +403,12 @@ export async function undoRecipeOverride(formData: FormData): Promise<void> {
   const repo = getRecipeOverrideRepository();
   if (!repo) redirect(`${back}?status=nostore`);
 
-  const plan = planOverrideUndo(await loadOverrideAuditForRecipe(recipeId));
+  // Les det GJELDENDE overlegget: angre krever at nyeste audit-snapshot fortsatt matcher det (Codex P2).
+  const current = await repo.findByRecipeId(recipeId).catch(() => null);
+  const plan = planOverrideUndo(
+    await loadOverrideAuditForRecipe(recipeId),
+    current?.ingredients ?? null,
+  );
   if (!plan) redirect(`${back}?status=noundo`);
 
   try {
