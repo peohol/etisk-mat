@@ -1,14 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { Recipe, type RecipeIngredient } from "./recipe";
+import { ReviewIssue, ReviewResolution, type ReviewResolutionAction } from "./reviewIssue";
 import {
-  Recipe,
-  ReviewIssue,
-  ReviewResolution,
   detectEquipmentReviewIssues,
   detectRecipeShapeReviewIssues,
-  type RecipeIngredient,
-  type ReviewResolutionAction,
-} from "@etisk-mat/domain";
-import { planReviewResolutions } from "./planReviewResolutions";
+} from "./reviewIssueDetection";
+import { planReviewResolutions } from "./reviewResolutionPlan";
 
 const TS = "2026-06-25T00:00:00.000Z";
 const NOW = "2026-06-26T12:00:00.000Z";

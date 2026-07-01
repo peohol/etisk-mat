@@ -11,20 +11,33 @@ import {
   allowedBasesForValueUnit,
   openBlockerIssues,
   type ReviewResolution,
+  type ReviewResolutionAction as ReviewResolutionActionType,
   type ReviewResolutionSnapshot,
 } from "@etisk-mat/domain";
-import { buildRecipeReviewDecision, isCandidateAwaitingReview } from "@/data/recipe-review";
+import {
+  buildRecipeReviewDecision,
+  isCandidateAwaitingReview,
+  loadCandidateRecipe,
+} from "@/data/recipe-review";
 import {
   buildReviewResolution,
   loadReviewIssuesForCandidate,
   reviewResolutionSnapshot,
 } from "@/data/review-issue";
+import { buildResolutionPreview, type ResolutionPreview } from "@/data/review-preview";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
 import { recordReviewAuditEvent } from "@/lib/supabase/review-resolution-audit";
+
+/** Tilstanden `previewIssueResolution` returnerer til klienten (ADR 0149). Serialiserbar. */
+export interface PreviewActionState {
+  ok: boolean;
+  error?: string;
+  preview?: ResolutionPreview;
+}
 
 /** Felles avslutning: revalidér køen + detaljsiden og hopp tilbake til kandidaten med status-flagg. */
 function finish(candidateId: string, status: string): never {
@@ -101,9 +114,60 @@ export async function decideRecipe(formData: FormData): Promise<void> {
 export async function resolveIssue(formData: FormData): Promise<void> {
   await assertAdminAction();
   const candidateId = String(formData.get("candidateId") ?? "").trim();
+  const parsed = parseResolutionForm(formData);
+  if (!candidateId || !parsed.ok) finish(candidateId, "issue_error");
+  const { issueId, action, freeText, structuredPayload, notes } = parsed;
+
+  const repo = getReviewResolutionRepository();
+  if (!repo) finish(candidateId, "nostore");
+
+  let outcome = "issue_ok";
+  let auditSnapshot: ReviewResolutionSnapshot | undefined;
+  try {
+    const built = buildReviewResolution(
+      {
+        issueId,
+        action,
+        freeText,
+        ...(structuredPayload ? { structuredPayload } : {}),
+        notes,
+      },
+      { id: randomUUID(), now: new Date().toISOString() },
+    );
+    await repo.upsert(built);
+    // Snapshot for audit-loggen bygges fra den VALIDERTE resolusjonen (ADR 0122). Skrives først etter
+    // at fasit-raden er lagret, og utenfor outcome-pathen (audit er sekundær, best-effort).
+    auditSnapshot = reviewResolutionSnapshot(built, candidateId);
+  } catch {
+    outcome = "issue_error";
+  }
+  if (auditSnapshot) {
+    await recordReviewAuditEvent({ ...auditSnapshot, ...(await actorFields()) }, "applied");
+  }
+  finish(candidateId, outcome);
+}
+
+/** Resultatet av å parse review-skjemaet: enten et validert resolusjons-input eller en feil. */
+type ParsedResolutionForm =
+  | {
+      ok: true;
+      issueId: string;
+      action: ReviewResolutionActionType;
+      freeText: string;
+      structuredPayload?: Record<string, unknown>;
+      notes: string;
+    }
+  | { ok: false };
+
+/**
+ * Ren parsing/validering av review-skjemaet (delt av `resolveIssue` og `previewIssueResolution`, ADR
+ * 0149): SAMME felt-tolkning og validering, så en forhåndsvisning viser nøyaktig det en lagring ville
+ * gjort. Returnerer `{ ok: false }` ved ugyldig input i stedet for å redirecte (kalleren avgjør utfallet).
+ */
+function parseResolutionForm(formData: FormData): ParsedResolutionForm {
   const issueId = String(formData.get("issueId") ?? "").trim();
   const action = ReviewResolutionAction.safeParse(String(formData.get("action") ?? ""));
-  if (!candidateId || !issueId || !action.success) finish(candidateId, "issue_error");
+  if (!issueId || !action.success) return { ok: false };
 
   // `borrow_data` bruker et eget felt (`borrowSourceId`) for å unngå navnekollisjon med enter_data sin
   // freeText (begge tilbys for missing_nutrition); det mappes til freeText (skjema-kravet) under.
@@ -115,7 +179,7 @@ export async function resolveIssue(formData: FormData): Promise<void> {
     const displayQuantity = Number(formData.get("displayQuantity"));
     const displayUnit = String(formData.get("displayUnit") ?? "").trim();
     if (!Number.isFinite(displayQuantity) || displayQuantity <= 0 || !displayUnit) {
-      finish(candidateId, "issue_error");
+      return { ok: false };
     }
     const note = String(formData.get("note") ?? "").trim();
     structuredPayload = { displayQuantity, displayUnit, ...(note ? { note } : {}) };
@@ -126,7 +190,7 @@ export async function resolveIssue(formData: FormData): Promise<void> {
       .split("\n")
       .map((step) => step.trim())
       .filter((step) => step.length > 0);
-    if (steps.length === 0) finish(candidateId, "issue_error");
+    if (steps.length === 0) return { ok: false };
     structuredPayload = { steps };
   } else if (action.data === "enter_data") {
     // Manglende data: admin legger inn et kildebelagt tall. `freeText` (kildeutdraget) kryssjekkes
@@ -147,12 +211,12 @@ export async function resolveIssue(formData: FormData): Promise<void> {
       !sourceTitle ||
       !freeText.trim()
     ) {
-      finish(candidateId, "issue_error");
+      return { ok: false };
     }
     // (enhet, grunnlag) må være ett skåringslaget konsumerer – ellers ville resolusjonen lagres og
     // issuet forlate køen, men apply-laget avvise paret (intet bevis skrevet). Valider her (Codex P2).
     if (!allowedBasesForValueUnit(unit.data).includes(basis.data)) {
-      finish(candidateId, "issue_error");
+      return { ok: false };
     }
     structuredPayload = {
       value,
@@ -164,11 +228,11 @@ export async function resolveIssue(formData: FormData): Promise<void> {
   } else if (action.data === "incorporate_subrecipe") {
     // Sammensatt ingrediens: admin limer inn underoppskriftens tekst i `freeText`; apply-laget legger
     // den i oppskrifts-innboksen. Ingen structuredPayload – kun (ikke-tom) freeText kreves.
-    if (!freeText.trim()) finish(candidateId, "issue_error");
+    if (!freeText.trim()) return { ok: false };
   } else if (action.data === "borrow_data") {
     // Lån næring: admin oppgir id-en til ingrediensen det lånes fra (eget felt → mappes til freeText).
     const borrowSourceId = String(formData.get("borrowSourceId") ?? "").trim();
-    if (!borrowSourceId) finish(candidateId, "issue_error");
+    if (!borrowSourceId) return { ok: false };
     freeText = borrowSourceId;
   } else if (action.data === "choose_match") {
     // Usikker match: admin velger riktig kanonisk ingrediens. «Velg match»-feltet er navne-søk
@@ -176,44 +240,77 @@ export async function resolveIssue(formData: FormData): Promise<void> {
     // forslag – løs/valider mot korpuset så vi ikke re-nøkler linjen til en ukjent id (Codex P2).
     const raw = String(formData.get("matchedIngredientId") ?? "").trim();
     const matchedIngredientId = resolveCanonicalIngredientId(raw);
-    if (!matchedIngredientId) finish(candidateId, "issue_error");
+    if (!matchedIngredientId) return { ok: false };
     structuredPayload = { matchedIngredientId };
   } else if (action.data === "link_subrecipe") {
     // Lenk til en publisert underoppskrift (ADR 0121): admin bekrefter/oppgir oppskrifts-id-en (ofte
     // forhåndsfylt fra detektorens tittelmatch). Apply-laget setter den på linjen og re-skårer.
     const subRecipeId = String(formData.get("subRecipeId") ?? "").trim();
-    if (!subRecipeId) finish(candidateId, "issue_error");
+    if (!subRecipeId) return { ok: false };
     structuredPayload = { subRecipeId };
   }
 
-  const repo = getReviewResolutionRepository();
-  if (!repo) finish(candidateId, "nostore");
-
-  let outcome = "issue_ok";
-  let auditSnapshot: ReviewResolutionSnapshot | undefined;
-  try {
-    const built = buildReviewResolution(
-      {
-        issueId,
-        action: action.data,
-        freeText,
-        ...(structuredPayload ? { structuredPayload } : {}),
-        notes,
-      },
-      { id: randomUUID(), now: new Date().toISOString() },
-    );
-    await repo.upsert(built);
-    // Snapshot for audit-loggen bygges fra den VALIDERTE resolusjonen (ADR 0122). Skrives først etter
-    // at fasit-raden er lagret, og utenfor outcome-pathen (audit er sekundær, best-effort).
-    auditSnapshot = reviewResolutionSnapshot(built, candidateId);
-  } catch {
-    outcome = "issue_error";
-  }
-  if (auditSnapshot) {
-    await recordReviewAuditEvent({ ...auditSnapshot, ...(await actorFields()) }, "applied");
-  }
-  finish(candidateId, outcome);
+  return {
+    ok: true,
+    issueId,
+    action: action.data,
+    freeText,
+    ...(structuredPayload ? { structuredPayload } : {}),
+    notes,
+  };
 }
+
+/**
+ * Deterministisk forhåndsvisning av effekten av ÉN foreslått resolusjon FØR den lagres (ADR 0149).
+ * Persisterer INGENTING: parser skjemaet (samme validering som lagring), laster kandidatens fulle
+ * oppskrift + issue fra fil-køen, bygger en midlertidig resolusjon og regner ut før/etter-diffen
+ * (oppskrift + skårer) via `buildResolutionPreview`. `useActionState`-signatur (prevState, formData).
+ */
+export async function previewIssueResolution(
+  _prev: PreviewActionState,
+  formData: FormData,
+): Promise<PreviewActionState> {
+  await assertAdminAction();
+  const candidateId = String(formData.get("candidateId") ?? "").trim();
+  const parsed = parseResolutionForm(formData);
+  if (!candidateId || !parsed.ok) {
+    return { ok: false, error: "Fyll ut feltene for den valgte handlingen før forhåndsvisning." };
+  }
+
+  const recipe = loadCandidateRecipe(candidateId);
+  if (!recipe) {
+    return { ok: false, error: "Fant ikke oppskriftsutkastet for kandidaten – kan ikke forhåndsvise." };
+  }
+  const issue = loadReviewIssuesForCandidate(candidateId).find((i) => i.id === parsed.issueId);
+  if (!issue) {
+    return { ok: false, error: "Fant ikke problemet forhåndsvisningen gjelder." };
+  }
+
+  try {
+    const resolution = buildReviewResolution(
+      {
+        issueId: parsed.issueId,
+        action: parsed.action,
+        freeText: parsed.freeText,
+        ...(parsed.structuredPayload ? { structuredPayload: parsed.structuredPayload } : {}),
+        notes: parsed.notes,
+      },
+      { id: PREVIEW_RESOLUTION_ID, now: new Date().toISOString() },
+    );
+    const preview = buildResolutionPreview({
+      recipe,
+      issue,
+      resolution,
+      now: new Date().toISOString(),
+    });
+    return { ok: true, preview };
+  } catch {
+    return { ok: false, error: "Handlingen er ikke gyldig for dette problemet." };
+  }
+}
+
+/** Fast id for den midlertidige preview-resolusjonen (persisteres aldri). */
+const PREVIEW_RESOLUTION_ID = "00000000-0000-4000-8000-000000000000";
 
 /** Best-effort aktør-felt for audit-loggen (admin er ofte uautentisert; kaster aldri). */
 async function actorFields(): Promise<{ reviewedBy?: string }> {

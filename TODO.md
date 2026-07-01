@@ -237,16 +237,27 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           til `_components/`). Migrasjon + `verify.sql`-sjekk (append-only) kjørt mot DEV. **Fase 4-
           redigeringsflaten (ADR 0132) er nå komplett ende-til-ende.** Gjenstår (kjent): agent-innsendinger
           angres ikke fra denne flaten (spores i pipeline-innboksen).
-  - [~] **Handlingsflate for `needs_review`-oppskrifter (ADR 0072-arven):** overstyr/forkast/rediger er
+  - [x] **Handlingsflate for `needs_review`-oppskrifter (ADR 0072-arven):** overstyr/forkast/rediger er
         nå på plass på `/admin/pipeline/[candidateId]`: rediger = per-problem-resolusjoner (ADR 0102/0103,
         set_quantity/remove/enter_data/edit_steps/choose_match/…), forkast = `rejected`, overstyr =
-        **blokker-bevisst** godkjenning (ADR 0148, PR pågår): en godkjenning omgår publiseringsgaten, så
+        **blokker-bevisst** godkjenning (ADR 0148): en godkjenning omgår publiseringsgaten, så
         en kandidat med åpne blokkere (Falafel: uspesifisert frityrolje/pitabrød; Rød linsesuppe: mengde i
         notat) kunne før publiseres MED manglene uten et eneste varsel. Nå lister UI-et de åpne blokkerne,
         bytter «Godkjenn» ut med en bekreftet «Overstyr og publiser likevel», og server-actionen re-sjekker
         + krever eksplisitt overstyring og fører antallet i beslutningsnotatet (audit, ADR 0122). Ren
         `openBlockerIssues`-helper (leser blokkere fra selve issue-artefaktet, ikke fra ikke-anvendte
-        Supabase-resolusjoner – Codex P1) + test. **Gjenstår (kjent):** forhåndsvisning av effekt før lagring.
+        Supabase-resolusjoner – Codex P1) + test.
+    - [x] **Forhåndsvisning av effekt FØR lagring (ADR 0149):** admin ser nå deterministisk hva en
+          resolusjon gjør før den lagres. Den rene apply-planleggeren (`planReviewResolutions`) er løftet
+          fra workeren til `@etisk-mat/domain` (`reviewResolutionPlan.ts`) så worker-apply OG web-preview
+          deler ÉN sannhet (ingen divergens). Ny ren `buildResolutionPreview` (`data/review-preview.ts`)
+          gir en før/etter-diff: endrede/fjernede ingredienslinjer, utstyr, omskrevne steg + skår-diff per
+          dimensjon – re-skåret med SAMME `pipelineRecipeView` som visningen (deterministisk, prinsipp 9;
+          for `enter_data` injiseres det planlagte beviset via et nytt additivt `extraEvidenceByIngredientId`
+          på `pipelineRecipeView`). «Forhåndsvis effekt»-knapp (klient `ReviewIssueForm` + `useActionState`
+          mot server-action `previewIssueResolution`; delt `parseResolutionForm` så preview = lagring)
+          persisterer INGENTING. «Din vurdering» gjør nå eksplisitt hva godkjenning faktisk publiserer.
+          Tester for preview-kjernen; planleggerens tester flyttet med til domenet.
 - [~] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
       → agent-innboks. Korpus-uavhengig visning + «fyll hull»-flyten er ferdig; gjenstår bevisst kun
       selve agent-KJØRINGEN som konsumerer hint-køen.

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   buildBorrowedNutritionEvidence,
   buildRecipeSubmission,
+  planReviewResolutions,
   type NewRecipeSubmissionInput,
   type ReviewIssue,
   type ReviewResolution,
@@ -11,7 +12,6 @@ import {
   SupabaseReviewResolutionRepository,
   createSupabaseServerClient,
 } from "@etisk-mat/repository";
-import { planReviewResolutions } from "./planReviewResolutions";
 import { advanceCandidate } from "./steps";
 import {
   clearDownstreamResponses,

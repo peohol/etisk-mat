@@ -15,6 +15,7 @@ export * from "./recipeAdminState";
 export * from "./recipeReviewDecision";
 export * from "./reviewIssue";
 export * from "./reviewIssueDetection";
+export * from "./reviewResolutionPlan";
 export * from "./enteredEvidence";
 export * from "./ingredientDataBorrow";
 export * from "./welfareSource";
