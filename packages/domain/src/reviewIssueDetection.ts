@@ -2,6 +2,10 @@ import { foldDiacritics } from "./common";
 import type { RecipeIngredient } from "./recipe";
 import { stepKindPhaseRank, stepKindPhaseTitle, type RecipeStep } from "./recipeStep";
 import {
+  checkStepContainerConsistency,
+  type ContainerConsistencyProblemKind,
+} from "./recipeStepContainers";
+import {
   ReviewIssue,
   deriveReviewIssueId,
   type ReviewIssueKind,
@@ -47,6 +51,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   unused_equipment: "Ubrukt utstyr/beholder",
   unused_ingredient: "Ubrukt ingrediens",
   prep_cook_inconsistency: "Feil i forberedelser/tilbereding",
+  container_inconsistency: "Uklar beholder mellom stegene",
   missing_kcal_scaling: "Manglende kcal-skalering",
 };
 
@@ -292,6 +297,78 @@ export function detectPrepCookInconsistencyReviewIssues(
     maxPhaseTitle = stepKindPhaseTitle(step.kind);
   }
   return issues;
+}
+
+/** Brukerrettet forklaring per beholder-konsistensfeil (norsk bokmål). `name` = etikett eller id. */
+function containerProblemExplanation(
+  kind: ContainerConsistencyProblemKind,
+  name: string,
+  stepText: string,
+): string {
+  switch (kind) {
+    case "unknown_container":
+      return (
+        `Steget «${stepText}» henter fra beholderen «${name}», men ingen forberedelse fyller den. ` +
+        "Legg til et forberedelsessteg som fyller beholderen, eller rett stegteksten."
+      );
+    case "used_before_introduced":
+      return (
+        `Beholderen «${name}» hentes fra i «${stepText}» før noe forberedelsessteg har fylt den. ` +
+        "Flytt forberedelsen som fyller beholderen tidligere, eller rett rekkefølgen."
+      );
+    case "duplicate_introduction":
+      return (
+        `Beholderen «${name}» fylles i flere forberedelsessteg (samme navn). Gi dem hvert sitt ` +
+        "navn, eller slå forberedelsene sammen slik at beholderen er entydig."
+      );
+    case "unused_container":
+      return (
+        `Beholderen «${name}» fylles i «${stepText}», men hentes aldri fra i tilberedingen. ` +
+        "Bruk den i et tilberedingssteg, eller fjern forberedelsen."
+      );
+  }
+}
+
+/**
+ * Inkonsistente NAVNGITTE mellomlagringsbeholdere koblet til steg (ADR 0145, søster til
+ * `unused_equipment`/`prep_cook_inconsistency`). Løfter de strukturelle funnene fra den rene
+ * `checkStepContainerConsistency` (ukjent/for tidlig brukt/dobbelt innført/ubrukt beholder) til
+ * `ReviewIssue`-er for admin-køen. `warning` (holder ikke publisering alene): koblingen er
+ * agent-utledet og kan i sjeldne tilfeller bomme – funnet løftes for admin (rett stegteksten,
+ * `edit_steps`) framfor å blokkere. Ren funksjon; tom/ukjent `structuredSteps` ⇒ ingen issues.
+ */
+export function detectContainerInconsistencyReviewIssues(
+  candidateId: string,
+  structuredSteps: readonly RecipeStep[] | undefined,
+  detectedAt: string,
+): ReviewIssue[] {
+  if (structuredSteps === undefined || structuredSteps.length === 0) return [];
+  const stepTextByOrder = new Map(structuredSteps.map((step) => [step.order, step.text]));
+  return checkStepContainerConsistency(structuredSteps).map((problem) => {
+    const name = problem.label ?? problem.containerId;
+    const stepText = stepTextByOrder.get(problem.stepOrder) ?? `steg ${problem.stepOrder + 1}`;
+    return ReviewIssue.parse({
+      id: deriveReviewIssueId({
+        kind: "container_inconsistency",
+        candidateId,
+        stepOrder: problem.stepOrder,
+        containerId: problem.containerId,
+      }),
+      kind: "container_inconsistency",
+      severity: "warning" satisfies ReviewIssueSeverity,
+      subjectType: "recipe_step",
+      candidateId,
+      stepOrder: problem.stepOrder,
+      explanation: containerProblemExplanation(problem.kind, name, stepText),
+      context: {
+        problemKind: problem.kind,
+        containerId: problem.containerId,
+        ...(problem.label ? { containerLabel: problem.label } : {}),
+        stepText,
+      },
+      detectedAt,
+    });
+  });
 }
 
 /** Én ingredienslinje med fakta deteksjonen av manglende dyrevelferdsdata trenger (gathered av kalleren). */
