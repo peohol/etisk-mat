@@ -33,8 +33,10 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   (`pnpm agent welfare-source start/submit`, ingen API-nøkkel) – entydig kildedyr persisteres
   deterministisk i `acquired-welfare-sources.json`, «usikker» → admin. **DB/admin-redigering av kildedyr
   er nå KOMPLETT (ADR 0131-speil, #414/#415/#416/#417/#419/#421):** repo-eier kan legge inn/endre/fjerne
-  kildedyr på `/admin/welfare-source`, og både web-visningen og worker-skåringen plukker opp DB∪seed
-  (DB vinner) per forespørsel. Gris/slaktekylling mangler fortsatt rubrikk → «Ikke vurdert».
+  kildedyr på `/admin/welfare-source`. Web-visningen plukker opp DB∪seed (DB vinner) per forespørsel;
+  worker-skåringen støtter det via en `welfareSources`-store-port (aktiv når injisert – fil-pipelinen
+  wirer ingen Supabase-store ennå, akkurat som datalån-porten, så CLI-skåring bruker foreløpig kun seed).
+  Gris/slaktekylling mangler fortsatt rubrikk → «Ikke vurdert».
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
@@ -454,8 +456,8 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         endre/fjerne kildedyr uten kode. Speiler datalån (ADR 0130/0131) NØYAKTIG: DB + atomisk RPC +
         repository + DB∪seed-wiring + admin-UI, «DB vinner, seed som fallback». Velferdstallene er fortsatt
         deterministiske (prinsipp 9); DB endrer kun HVILKET kildedyr en ingrediens klassifiseres som.
-        **KOMPLETT** (DB + repository + impact-seam + web (ingredienssside + oppskriftsskåring) + worker +
-        admin-UI, alle med DB∪seed). Slices:
+        **KOMPLETT** (DB + repository + impact-seam + web (ingredienssside + oppskriftsskåring) + worker
+        (store-port) + admin-UI, alle med DB∪seed). Slices:
     - [x] **Slice 1 (#414) – DB-migrasjon:** `ingredient_welfare_sources` (text-nøkkel `ingredient_id`,
           `source_animal` CHECK mot `WelfareSourceAnimal`-vokabularet, `rationale`, nullable
           `provenance_run_id`) + atomisk upsert/delete-RPC (service_role) + `verify.sql`. Kjørt mot DEV.
@@ -478,7 +480,8 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           ingredienser, utenlandsk meieri utelatt via `NON_NORWEGIAN_DAIRY_IDS` (Codex P2) – + velg kildedyr
           fra `WelfareSourceAnimal` + fritekst-begrunnelse; server-actions med admin-auth; AdminNav-lenke
           «Kildedyr»). Speiler `/admin/data-borrow`. Repo-eier testet i UI før merge. **ADR 0131-speil-
-          kjeden er nå komplett ende-til-ende: admin redigerer kildedyr → DB → web + worker skårer.**
+          kjeden er nå komplett ende-til-ende: admin redigerer kildedyr → DB → web-skåringen leser DB∪seed
+          live (worker via store-port når en Supabase-store wires inn i fil-pipelinen).**
   - [ ] **Gjenstår:** full konsistens forberedelser/tilbereding/utstyr/cook (navngitte beholdere koblet
         til steg).
 
