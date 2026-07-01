@@ -6,6 +6,7 @@ import {
   auditEntriesForIssue,
   buildReviewAuditEntry,
   deriveReviewIssueId,
+  openBlockerIssues,
   openReviewIssues,
   pendingReviewIssues,
   resolutionActionsForIssueKind,
@@ -223,6 +224,26 @@ describe("review-kø-hjelpere", () => {
       }),
     ];
     expect(pendingReviewIssues(issues, resolutions).map((i) => i.id)).toEqual(["issue-b"]);
+  });
+
+  it("openBlockerIssues er kun åpne blokkere i artefaktet, uavhengig av resolusjoner (ADR 0148, Codex P1)", () => {
+    const subject = { subjectType: "recipe_candidate" as const, candidateId: "cand-1" };
+    const mixed = [
+      ReviewIssue.parse({ ...baseIssue, ...subject, id: "blk-open", severity: "blocker" }),
+      ReviewIssue.parse({ ...baseIssue, ...subject, id: "warn-open", severity: "warning" }),
+      // Har en lagret resolusjon i Supabase, men er FORTSATT open i artefaktet (ikke anvendt ennå):
+      ReviewIssue.parse({ ...baseIssue, ...subject, id: "blk-resolved", severity: "blocker" }),
+      ReviewIssue.parse({
+        ...baseIssue,
+        ...subject,
+        id: "blk-dismissed",
+        severity: "blocker",
+        status: "dismissed",
+      }),
+    ];
+    // En lagret, men ikke-anvendt resolusjon skal IKKE skjule blokkeren: `blk-resolved` er fortsatt
+    // med, fordi artefaktet ennå har den open. Advarsler + ikke-åpne (dismissed) blokkere utelates.
+    expect(openBlockerIssues(mixed).map((i) => i.id)).toEqual(["blk-open", "blk-resolved"]);
   });
 });
 

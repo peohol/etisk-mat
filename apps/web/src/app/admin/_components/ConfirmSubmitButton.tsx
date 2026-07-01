@@ -10,14 +10,21 @@ export function ConfirmSubmitButton({
   confirmText,
   className,
   children,
+  name,
+  value,
 }: {
   confirmText: string;
   className?: string;
   children: React.ReactNode;
+  /** Valgfritt navn/verdi når knappen er én av flere submit-valg i samme skjema (f.eks. decision=approved). */
+  name?: string;
+  value?: string;
 }) {
   return (
     <button
       type="submit"
+      {...(name ? { name } : {})}
+      {...(value !== undefined ? { value } : {})}
       className={className}
       onClick={(event) => {
         if (!window.confirm(confirmText)) {
