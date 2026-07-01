@@ -10,6 +10,7 @@ import {
   assessedSources,
   findSourceRecord,
   isApprovedForFullUse,
+  isApprovedSourceUrl,
   sourceAssessments,
   sourceRecords,
 } from "./index";
@@ -338,5 +339,23 @@ describe("helse-kalibrerings-provenans ↔ kilderegisteret (ADR 0077/0101)", () 
     for (const id of HEALTH_MICRONUTRIENT_CALIBRATION.sourceRecordIds) {
       expect(findSourceRecord(id), `mikronæringskilde mangler i registeret: ${id}`).toBeDefined();
     }
+  });
+});
+
+describe("isApprovedSourceUrl (ADR 0051 – godkjent-domene-merking)", () => {
+  it("godtar en URL på et godkjent kildedomene (Matvaretabellen)", () => {
+    expect(isApprovedSourceUrl("https://www.matvaretabellen.no/naringsinnhold/fløte")).toBe(true);
+    // Uten www og med annen sti teller også (vertsnavn-match).
+    expect(isApprovedSourceUrl("https://matvaretabellen.no/api/foods")).toBe(true);
+  });
+
+  it("avviser en URL på et ikke-godkjent domene", () => {
+    expect(isApprovedSourceUrl("https://example.invalid/whatever")).toBe(false);
+    expect(isApprovedSourceUrl("https://random-blog.example.com/kremflote")).toBe(false);
+  });
+
+  it("returnerer false for en ugyldig/ikke-http URL", () => {
+    expect(isApprovedSourceUrl("ikke en url")).toBe(false);
+    expect(isApprovedSourceUrl("")).toBe(false);
   });
 });

@@ -1056,3 +1056,31 @@ export function isApprovedForFullUse(record: SourceRecord): boolean {
 export function findSourceRecord(sourceRecordId: string): SourceRecord | undefined {
   return sourceRecords.find((record) => record.id === sourceRecordId);
 }
+
+/** Normalisert vertsnavn (uten `www.`, små bokstaver) fra en URL, eller `undefined` ved ugyldig URL. */
+function normalizedHost(url: string): string | undefined {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
+    return host.length > 0 ? host : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Er en URL på et domene som allerede er GODKJENT for full bruk i kilderegisteret? Best-effort
+ * vertsnavn-match (uten `www.`, subdomene godtatt begge veier) mot `sourceRecords`. Brukes til å
+ * merke om admins hint-lenke peker på en godkjent kilde eller bare er en kandidat til kilde-review
+ * (ADR 0051 – aldri fri crawling). Ren funksjon; returnerer `false` ved ugyldig/ukjent URL.
+ */
+export function isApprovedSourceUrl(url: string): boolean {
+  const host = normalizedHost(url);
+  if (host === undefined) return false;
+  return sourceRecords.some((record) => {
+    if (!isApprovedForFullUse(record)) return false;
+    if (record.url === undefined) return false;
+    const recordHost = normalizedHost(record.url);
+    if (recordHost === undefined) return false;
+    return host === recordHost || host.endsWith(`.${recordHost}`) || recordHost.endsWith(`.${host}`);
+  });
+}
