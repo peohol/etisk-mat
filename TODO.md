@@ -53,7 +53,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
 - Agent-kjøring i drift via direkte modell-tilkobling (kjøres i dag via Claude Code Routines, ADR 0053).
-- Bilder, deploy-konfigurasjon (Vercel). (Søk + «Hva kan jeg lage?» er nå bygd – se over.)
+- Bilder; produksjons-deploy (Vercel preview er koblet til, prod-config gjenstår). (Søk + «Hva kan jeg
+  lage?» er nå bygd – se over.)
 
 ## Aktivt veikart: robust pipeline + produksjonsklart admin
 
@@ -860,7 +861,10 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
       skåringsmetodikk-beslutninger), ekte leverandør-adapter, Inngest-trigger.
 - [ ] Sett opp Inngest-trigger i `apps/worker` (kobler arrangementer til `standardizeRecipe` m.fl.).
 - [x] Legg til `.env.example` når miljøvariabler trengs (finnes i repo-rota).
-- [ ] Deploy-oppsett (Vercel).
+- [~] Deploy-oppsett (Vercel): Vercel-prosjektet `etisk-mat-web` (root `apps/web`) er koblet til og
+      bygger **preview-deployments** på PR-er automatisk (bekreftet 2026-07-01). Gjenstår: bekreft/sett opp
+      produksjons-deploy (domene, miljøvariabler/secrets i Vercel, evt. `vercel.json`) og verifiser at
+      live-DB-lesingen fungerer i prod-miljøet.
 
 ### Verktøy/CI
 - [x] ~~Vurder `eslint-config-next`~~ – dekket: `@next/eslint-plugin-next` (både `recommended` og
