@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import {
+  handleGapFillApprove,
   handleGapFillList,
   handleGapFillStart,
   handleGapFillSubmit,
@@ -53,8 +54,9 @@ const USAGE = [
   "  pnpm agent substitutions  start  --input <ctx.json> --key <key>   (håndskrevet kontekst)",
   "  pnpm agent substitutions  submit --key <key>",
   "  pnpm agent gap-fill       list",
-  "  pnpm agent gap-fill       start  --ingredient <id> --dimension <nutrition|environment|price|welfare>",
-  "  pnpm agent gap-fill       submit --ingredient <id> --dimension <dim>",
+  "  pnpm agent gap-fill       start   --ingredient <id> --dimension <nutrition|environment|price|welfare>",
+  "  pnpm agent gap-fill       submit  --ingredient <id> --dimension <dim>",
+  "  pnpm agent gap-fill       approve --ingredient <id> --dimension <dim>   (materialisér + lukk hint)",
 ].join("\n");
 
 async function main(): Promise<number> {
@@ -147,7 +149,12 @@ async function main(): Promise<number> {
       console.log(result.message);
       return result.ok ? 0 : 1;
     }
-    console.error("Ukjent handling. Bruk «list», «start» eller «submit».\n" + USAGE);
+    if (action === "approve") {
+      const result = await handleGapFillApprove(ingredient, dimension, baseDir);
+      console.log(result.message);
+      return result.ok ? 0 : 1;
+    }
+    console.error("Ukjent handling. Bruk «list», «start», «submit» eller «approve».\n" + USAGE);
     return 1;
   }
 

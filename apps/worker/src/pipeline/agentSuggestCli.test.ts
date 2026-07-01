@@ -7,6 +7,7 @@ import type { StoredIngredientGapHint } from "@etisk-mat/domain";
 import type { ApiFood } from "@etisk-mat/matvaretabellen";
 import {
   buildSubstitutionContext,
+  handleGapFillApprove,
   handleGapFillList,
   handleGapFillStart,
   handleGapFillSubmit,
@@ -775,5 +776,149 @@ describe("gap-fill handshake (ADR 0147)", () => {
     const result = await handleGapFillSubmit(ING, "nutrition", baseDir, IO_GAP);
     expect(result.ok).toBe(false);
     expect(result.message).toContain("Kjør «agent gap-fill start» først");
+  });
+
+  // ---- approve (slice 4): materialisér deterministisk + lukk hint ----
+
+  function priceResponse(price: number) {
+    return new Response(
+      JSON.stringify({
+        data: [
+          { name: "Kremfløte 1kg", current_price: price, weight: 1, weight_unit: "kg", store: { name: "KIWI" } },
+        ],
+      }),
+      { status: 200 },
+    );
+  }
+
+  /** Kjør start + submit for et prishull (skriver forslags-artefaktet approve trenger). */
+  async function submitPriceSuggestion(
+    io: Record<string, unknown>,
+    lookupKey = "kremfløte",
+  ): Promise<void> {
+    await handleGapFillStart(ING, "price", baseDir, io);
+    await writeGapResponse(ING, "price", {
+      suggestion: { ingredientId: ING, dimension: "price", lookupKey, rationale: "Søk.", confidence: 0.6 },
+      status: "needs_review",
+    });
+    await handleGapFillSubmit(ING, "price", baseDir, io);
+  }
+
+  it("approve (pris) materialiserer den kildebelagte raden og lukker hintet", async () => {
+    // Fersk Response per kall (body-strømmen kan bare leses én gang; submit + approve kaller begge).
+    const fetchImpl = vi.fn().mockImplementation(async () => priceResponse(40)) as unknown as typeof fetch;
+    const closed: Array<[string, string]> = [];
+    const io = acqIo({
+      ...IO,
+      loadGapHints: async () => [hint({ dimension: "price" })],
+      kassalappToken: "test-token",
+      kassalappFetch: fetchImpl,
+      closeGapHint: async (i: string, d: string) => {
+        closed.push([i, d]);
+      },
+    });
+    await submitPriceSuggestion(io);
+    const result = await handleGapFillApprove(ING, "price", baseDir, io);
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("GODKJENT");
+    expect(result.message).toContain("Hintet er lukket");
+    // Raden er faktisk skrevet til pris-fixturen (materialisert, ikke dry-run).
+    const rows = JSON.parse(
+      await readFile(path.join(priceFixturesDir, "kassalapp-price-selection.json"), "utf8"),
+    ) as Array<{ ingredientId: string; nokPerKg: number }>;
+    expect(rows.find((r) => r.ingredientId === ING)?.nokPerKg).toBe(40);
+    // Hintet ble lukket med riktig (ingrediens, dimensjon).
+    expect(closed).toEqual([[ING, "price"]]);
+    // Sporbart godkjennings-artefakt skrevet.
+    const approval = JSON.parse(await readFile(gapPath(ING, "price", "approval.json"), "utf8"));
+    expect(approval).toMatchObject({ ingredientId: ING, dimension: "price", lookupKey: "kremfløte" });
+  });
+
+  it("approve lukker ALDRI hintet når materialiseringen feiler (no_match)", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockImplementation(async () => new Response(JSON.stringify({ data: [] }), { status: 200 })) as unknown as typeof fetch;
+    const closed: Array<[string, string]> = [];
+    const io = acqIo({
+      ...IO,
+      loadGapHints: async () => [hint({ dimension: "price" })],
+      kassalappToken: "test-token",
+      kassalappFetch: fetchImpl,
+      closeGapHint: async (i: string, d: string) => {
+        closed.push([i, d]);
+      },
+    });
+    await submitPriceSuggestion(io);
+    const result = await handleGapFillApprove(ING, "price", baseDir, io);
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("IKKE MATERIALISERT");
+    expect(closed).toEqual([]); // hintet står
+  });
+
+  it("approve (velferd) ruter til kildedyr-sporet og lukker ikke hintet", async () => {
+    const closed: Array<[string, string]> = [];
+    const io = acqIo({
+      ...IO,
+      loadGapHints: async () => [hint({ dimension: "welfare", comment: "kildedyr = melkeku" })],
+      closeGapHint: async (i: string, d: string) => {
+        closed.push([i, d]);
+      },
+    });
+    await handleGapFillStart(ING, "welfare", baseDir, io);
+    await writeGapResponse(ING, "welfare", {
+      suggestion: { ingredientId: ING, dimension: "welfare", lookupKey: "melkeku", rationale: "x", confidence: 0.8 },
+      status: "needs_review",
+    });
+    await handleGapFillSubmit(ING, "welfare", baseDir, io);
+    const result = await handleGapFillApprove(ING, "welfare", baseDir, io);
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("welfare-source");
+    expect(closed).toEqual([]);
+  });
+
+  it("approve (næring) lukker ALDRI hintet når oppslaget treffer en annen korpus-ingrediens", async () => {
+    // Nærings-innhentingen avleder id fra matvaren: «kremfløte» → ing-mvt-kremflote, IKKE hullets
+    // ing-test-kremflote. Da må approve nekte å materialisere/lukke (hullet står, ingen urelatert skriving).
+    const closed: Array<[string, string]> = [];
+    const io = acqIo({
+      ...IO,
+      loadGapHints: async () => [hint()],
+      closeGapHint: async (i: string, d: string) => {
+        closed.push([i, d]);
+      },
+    });
+    await handleGapFillStart(ING, "nutrition", baseDir, io);
+    await writeGapResponse(ING, "nutrition", {
+      suggestion: { ingredientId: ING, dimension: "nutrition", lookupKey: "kremfløte", rationale: "x", confidence: 0.8 },
+      status: "needs_review",
+    });
+    await handleGapFillSubmit(ING, "nutrition", baseDir, io);
+    const result = await handleGapFillApprove(ING, "nutrition", baseDir, io);
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("IKKE MATERIALISERT");
+    expect(result.message).toContain("ing-mvt-kremflote");
+    expect(closed).toEqual([]); // hintet står
+  });
+
+  it("approve uten et submitert forslag stopper med veiledning", async () => {
+    const result = await handleGapFillApprove(ING, "price", baseDir, IO_GAP);
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("Kjør «agent gap-fill start» + «… submit» først");
+  });
+
+  it("approve avviser et «usikkert» forslag (lookupKey null)", async () => {
+    await handleGapFillStart(ING, "nutrition", baseDir, IO_GAP);
+    // Skriv et artefakt med lookupKey null direkte (submit ville normalt ikke skrevet noe da).
+    await writeFile(
+      gapPath(ING, "nutrition", "suggestion.json"),
+      JSON.stringify({
+        suggestion: { ingredientId: ING, dimension: "nutrition", lookupKey: null, rationale: "x", confidence: 0.3 },
+        status: "needs_review",
+      }),
+      "utf8",
+    );
+    const result = await handleGapFillApprove(ING, "nutrition", baseDir, IO_GAP);
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("usikkert");
   });
 });

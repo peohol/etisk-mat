@@ -94,6 +94,41 @@ mot kilden. Kryssjekk-laget gjelder mengde-parsing (ADR 0052 steg 5–6), ikke g
 Alle nettverks-/katalog-/token-avhengige kall er injiserbare via `AgentCliIo` (foods-katalog,
 fixtures-kataloger, Kassalapp-token/fetch/base), så CLI-testene kjører uten nett/Supabase.
 
+### 5. Slice 4 – godkjenning materialiserer deterministisk (worker først, så web)
+
+Etter avklaring med repo-eier deles slice 4 i to: **4a (worker-materialisering)** og **4b
+(admin-web-UI)**, koblet sammen (full flyt).
+
+**4a – `gap-fill approve --ingredient <id> --dimension <dim>`:** leser forslags-artefaktet fra
+submit (validert bundet til hullet via `gapFillSuggestionSchemaFor`) og kjører SAMME deterministiske
+innhenting som submit, men på **EKTE** (`dryRun = false`), med agentens `lookupKey`. Det skriver den
+kildebelagte raden til dimensjonens fixture (nærings-/miljø-/pris-innhentingens egne snapshots), så
+dataen faktisk **teller i skåringen** (prinsipp 9: tallet fra kode mot en godkjent kilde, aldri
+modellen). Deretter **lukkes hintet** i køen (`ingredient_gap_hints`).
+
+Sentrale valg:
+- **Materialisering = kjør den ekte innhentingen, ikke et syntetisk `enter_data`-tall.** For
+  nutrition/miljø er kandidaten et kilde-MATCH (ikke et skalartall), så den ærlige materialiseringen
+  er å kjøre dimensjonens egen innhenting (samme som `acquire-gaps`), ikke å presse et tall inn i
+  `enter_data`. `enter_data` (ADR 0113) passer rent kun for skalar-dimensjoner (pris); den generelle
+  veien her er dimensjonens versjonerte bevislag. Dette holder provenansen ærlig per dimensjon.
+- **Hintet lukkes bare når materialiseringen faktisk lyktes** (`acquired`/`already_present`). Feiler
+  den (mangler nøkkel/treff), lukkes hintet ALDRI – forslaget forblir til ny vurdering.
+- **Nærings-vakt:** `runNutritionAcquire` avleder ingrediens-id fra den MATCHEDE matvaren (mens
+  miljø/pris nøkler på hullets `ingredientId`). Approve forhåndssjekker derfor med en dry-run og
+  materialiserer/lukker KUN når den avledede id-en er nettopp hullets ingrediens – ellers skrives intet
+  urelatert korpus-innslag, og hintet står. En eksisterende ingrediens får næring via kanonisering/
+  datalån (ADR 0130), ikke ved å skrive et nytt korpus-innslag.
+- **Velferd materialiseres ikke her:** approve ruter til kildedyr-sporet (`agent welfare-source`,
+  ADR 0138) og lar hintet stå (det lukkes når velferd faktisk innhentes der).
+- Hint-lukkingen er injiserbar (`closeGapHint`, default: slett raden), så CLI-en testes uten Supabase.
+  Datadetektoren er datadrevet: når dataen er materialisert forsvinner hullet uansett – lukkingen
+  fjerner bare den nå-utdaterte «sendt til agentene»-markøren.
+
+**4b – admin-web-UI:** en `/admin`-side (mønster fra `/admin/substitutions`) synker
+forslags-artefaktene og lar admin godkjenne/avvise; godkjenning trigger 4a-materialiseringen. UI-nær,
+testes i UI av repo-eier før merge.
+
 ## Konsekvenser
 
 - Ny domene-primitiv `GapFillSuggestion` (agent-forslaget: `ingredientId` + `dimension` +
