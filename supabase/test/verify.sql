@@ -23,7 +23,8 @@ declare
     'user_ratings', 'user_preferences', 'favorites', 'shopping_lists',
     'ingredient_review_decisions', 'recipe_review_decisions', 'review_resolutions',
     'review_resolution_audit', 'ingredient_substitutions', 'ingredient_data_borrows',
-    'recipe_overrides', 'ingredient_welfare_sources', 'recipe_override_audit'
+    'recipe_overrides', 'ingredient_welfare_sources', 'recipe_override_audit',
+    'ingredient_gap_hints'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -37,6 +38,8 @@ declare
     'add_ingredient_substitution(uuid, jsonb)',
     'upsert_ingredient_data_borrow(jsonb)',
     'delete_ingredient_data_borrow(text)',
+    'upsert_ingredient_gap_hint(jsonb)',
+    'delete_ingredient_gap_hint(text, text)',
     'upsert_ingredient_welfare_source(jsonb)',
     'delete_ingredient_welfare_source(text)',
     'upsert_recipe_override(jsonb)',
