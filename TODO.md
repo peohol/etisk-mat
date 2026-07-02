@@ -80,8 +80,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   vurdering nederst til venstre, i delvis gjennomsiktige glass-beholdere (backdrop-blur, avrundede
   hjørner, ingen bokskygge) – delt `HeroImageOverlay`-komponent + `.emd-photo*`-stiler; «Start
   veiledning» + beskrivelse blir under bildet, og sidene uten bilde beholder klassisk stablet layout.
-  Gjenstår (senere, egne PR-er): ev. miniatyrer på forside/søk/cook-modus, og en godkjenningsflate i
-  admin når KI-generering tas i bruk.
+  **Ingrediensliste-kort (repo-eier-spec 2026-07-02):** kortene på `/ingredienser` viser nå bilde-
+  thumbnail (placeholder-ikon når bildet mangler), navn og ev. alias (f.eks. havregryn = havreflak);
+  dekningsprikken og den gjentatte kategorien er fjernet (kategorien står allerede som seksjons-
+  overskrift, men beholdes i skjult søketekst), og kategorioverskriftene er større (display-font) for
+  bedre separasjon. Gjenstår (senere, egne PR-er): ev. miniatyrer på forside/søk/cook-modus, og en
+  godkjenningsflate i admin når KI-generering tas i bruk.
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).

@@ -5,8 +5,10 @@ import { Icon } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
 import { INGREDIENT_CATEGORY_ORDER, loadPublishedIngredients } from "@/data/published-ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
+import { entityImagePublicUrl, loadAllEntityImages } from "@/lib/supabase/entity-image";
 import { IngredientsBrowser } from "@/components/IngredientsBrowser";
 import type { BrowsableIngredient, IngredientGroup } from "@/components/IngredientsBrowser";
+import type { StoredEntityImage } from "@etisk-mat/domain";
 
 export const metadata: Metadata = {
   title: "Ingredienser – Etisk mat",
@@ -15,35 +17,34 @@ export const metadata: Metadata = {
 // Les fra databasen ved hver forespørsel (ikke ved bygg), slik at innholdet er ferskt.
 export const dynamic = "force-dynamic";
 
-const COVER_DOT: Record<"god" | "delvis" | "mangler", string> = {
-  god: "var(--em-good)",
-  delvis: "var(--em-warn-ink)",
-  mangler: "var(--em-ink-3)",
-};
-
-function coverageOf(ingredient: Ingredient): "god" | "delvis" | "mangler" {
-  return ingredient.evidenceIds.length > 0 ? "god" : "mangler";
-}
-
-function toBrowsable(ingredient: Ingredient): BrowsableIngredient {
+function toBrowsable(
+  ingredient: Ingredient,
+  images: ReadonlyMap<string, StoredEntityImage>,
+): BrowsableIngredient {
   const aliases = aliasesFor(ingredient.id).map((alias) => alias.alias);
   const categoryLabel = INGREDIENT_CATEGORY_LABELS_NB[ingredient.category];
-  const coverage = coverageOf(ingredient);
+  // Bilde (ADR 0150): nøklet på fixture-id, samme som detaljsiden. Kategori vises IKKE i kortet
+  // (den står allerede som seksjonsoverskrift) – bare navn, ev. alias og bilde.
+  const image = images.get(`ingredient:${ingredient.id}`);
+  const imageUrl = image ? entityImagePublicUrl(image.storagePath) : null;
   return {
     slug: ingredient.slug,
     name: ingredient.canonicalName,
-    sub: aliases.length > 0 ? aliases.join(", ") : categoryLabel,
-    dotColor: COVER_DOT[coverage],
-    dotTitle: `Datadekning: ${coverage}`,
+    ...(aliases.length > 0 ? { alias: aliases.join(", ") } : {}),
+    ...(imageUrl ? { imageUrl } : {}),
+    // Kategorien beholdes i søketeksten (skjult) så man fortsatt kan søke på f.eks. «korn».
     searchText: [ingredient.canonicalName, ...aliases, categoryLabel].join(" ").toLowerCase(),
   };
 }
 
-function groupByCategory(list: Ingredient[]): IngredientGroup[] {
+function groupByCategory(
+  list: Ingredient[],
+  images: ReadonlyMap<string, StoredEntityImage>,
+): IngredientGroup[] {
   const byCategory = new Map<IngredientCategory, BrowsableIngredient[]>();
   for (const ingredient of list) {
     const items = byCategory.get(ingredient.category) ?? [];
-    items.push(toBrowsable(ingredient));
+    items.push(toBrowsable(ingredient, images));
     byCategory.set(ingredient.category, items);
   }
   // Fast kategorirekkefølge (domene-rekkefølge), ikke tilfeldig innsettingsrekkefølge. Navn-sortert
@@ -75,7 +76,8 @@ export default async function IngredientsPage() {
           .filter((ingredient) => !publishedSlugs.has(ingredient.slug))
       : [];
 
-  const groups = groupByCategory([...published, ...liveOnly]);
+  const images = await loadAllEntityImages();
+  const groups = groupByCategory([...published, ...liveOnly], images);
 
   return (
     <div className="emd-page">

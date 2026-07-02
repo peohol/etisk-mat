@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { EmptyState, Icon } from "@etisk-mat/ui";
 
@@ -9,11 +10,10 @@ import { EmptyState, Icon } from "@etisk-mat/ui";
 export interface BrowsableIngredient {
   slug: string;
   name: string;
-  /** Undertekst: synonymer hvis de finnes, ellers kategorinavnet. */
-  sub: string;
-  /** Farge på dekningsprikken (CSS-verdi). */
-  dotColor: string;
-  dotTitle: string;
+  /** Synonym(er) vises som undertekst når de finnes (f.eks. havregryn = havreflak). */
+  alias?: string;
+  /** Bilde av ingrediensen (ADR 0150); placeholder når det mangler. */
+  imageUrl?: string;
   searchText: string;
 }
 
@@ -35,16 +35,39 @@ function IngredientCardLink({ ingredient }: { ingredient: BrowsableIngredient })
         gap: 12,
       }}
     >
-      <span
-        className="em-legenddot"
-        style={{ background: ingredient.dotColor, flexShrink: 0 }}
-        title={ingredient.dotTitle}
-      />
+      {ingredient.imageUrl ? (
+        <Image
+          src={ingredient.imageUrl}
+          alt=""
+          width={56}
+          height={56}
+          sizes="56px"
+          style={{ width: 56, height: 56, borderRadius: 10, objectFit: "cover", flexShrink: 0 }}
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          style={{
+            width: 56,
+            height: 56,
+            borderRadius: 10,
+            flexShrink: 0,
+            background: "rgba(0, 0, 0, 0.04)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Icon name="ingredient" size={22} style={{ color: "var(--em-ink-3)" }} />
+        </span>
+      )}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontWeight: 600, fontSize: 15 }}>{ingredient.name}</div>
-        <div className="em-faint" style={{ fontSize: 12 }}>
-          {ingredient.sub}
-        </div>
+        {ingredient.alias ? (
+          <div className="em-faint" style={{ fontSize: 12 }}>
+            {ingredient.alias}
+          </div>
+        ) : null}
       </div>
       <Icon name="chevron" size={15} style={{ color: "var(--em-ink-3)" }} />
     </Link>
@@ -97,9 +120,18 @@ export function IngredientsBrowser({ groups }: { groups: IngredientGroup[] }) {
       ) : (
         filtered.map((group) => (
           <section key={group.label}>
-            <div className="em-eyebrow" style={{ marginBottom: 12 }}>
+            <h2
+              style={{
+                fontFamily: "var(--em-font-display)",
+                fontSize: 22,
+                fontWeight: 500,
+                letterSpacing: "-0.01em",
+                color: "var(--em-title)",
+                margin: "0 0 14px",
+              }}
+            >
               {group.label}
-            </div>
+            </h2>
             <div className="emd-cards">
               {group.items.map((ingredient) => (
                 <IngredientCardLink key={ingredient.slug} ingredient={ingredient} />
