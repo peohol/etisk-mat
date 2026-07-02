@@ -23,6 +23,7 @@ import {
   type AdminTaskCountsView,
   type NavGroup,
 } from "./app-nav";
+import { fetchAdminTaskCounts } from "@/lib/admin-task-counts";
 
 /* Selve navigasjonsdataene (toppnav/bunnfaner) bor i ./app-nav, så de kan enhetstestes uten React
    og utvides ett sted. AppShell står for oppførselen rundt dem (nedtrekk, oppsprett, søk). */
@@ -371,15 +372,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       .then((json) => {
         if (json) setIsAdmin(json.isAdmin);
         if (json?.isAdmin) {
-          // Oppgavetallene hentes separat (tyngre kall) og feiler stille – de er pynt.
-          fetch("/api/admin/oppgaver", signal ? { signal } : undefined)
-            .then((res) => (res.ok ? res.json() : null))
-            .then((tasks: { counts?: AdminTaskCountsView } | null) => {
-              if (tasks?.counts) setAdminCounts(tasks.counts);
-            })
-            .catch(() => {
-              /* indikatorer er valgfrie */
-            });
+          // Oppgavetallene hentes separat (tyngre kall, delt kortlevd cache med admin-menyen) og
+          // feiler stille – de er pynt.
+          fetchAdminTaskCounts().then((counts) => {
+            if (counts) setAdminCounts(counts);
+          });
         }
       })
       .catch(() => {

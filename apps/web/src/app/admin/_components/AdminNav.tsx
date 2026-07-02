@@ -9,6 +9,7 @@ import {
   EMPTY_ADMIN_TASK_COUNTS,
   type AdminTaskCountsView,
 } from "@/components/app-nav";
+import { fetchAdminTaskCounts } from "@/lib/admin-task-counts";
 
 /**
  * Vedvarende admin-navigasjon (ADR 0152). Ligger fast (sticky) under hovedmenyen når man scroller,
@@ -38,18 +39,16 @@ export function AdminNav() {
   const [counts, setCounts] = useState<AdminTaskCountsView>(EMPTY_ADMIN_TASK_COUNTS);
 
   // Hent oppgavetallene ved oppstart og ved hver navigasjon i admin-flaten, så indikatorene følger
-  // med når admin godkjenner/avviser ting. Feiler stille – tallene er pynt, ikke funksjon.
+  // med når admin godkjenner/avviser ting. Delt, kortlevd cache (samme kall som hovedmenyen bruker);
+  // feiler stille – tallene er pynt, ikke funksjon.
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/admin/oppgaver", { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json: { counts?: AdminTaskCountsView } | null) => {
-        if (json?.counts) setCounts(json.counts);
-      })
-      .catch(() => {
-        /* indikatorer er valgfrie */
-      });
-    return () => controller.abort();
+    let active = true;
+    fetchAdminTaskCounts().then((next) => {
+      if (active && next) setCounts(next);
+    });
+    return () => {
+      active = false;
+    };
   }, [pathname]);
 
   return (

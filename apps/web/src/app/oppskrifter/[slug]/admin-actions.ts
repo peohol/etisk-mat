@@ -30,7 +30,10 @@ import {
 } from "@/lib/supabase/recipe-override-audit";
 import { getRecipeSubmissionRepository } from "@/lib/supabase/recipe-submission";
 import { getRecipeAdminStateRepository } from "@/lib/supabase/recipe-admin-state";
-import { getIngredientSubstitutionRepository } from "@/lib/supabase/ingredient-substitution";
+import {
+  getIngredientSubstitutionRepository,
+  loadSubstitutionsForRecipe,
+} from "@/lib/supabase/ingredient-substitution";
 import { publishedRecipes } from "@/lib/recipe-data";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
 import {
@@ -430,11 +433,16 @@ export async function saveRecipeAdminEdits(
   if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
 
   // Steg: redigerte steg fra editoren, ellers gjeldende steg (bevares gjennom ingrediensendringer).
+  // «Finn fram»-stegene bærer også posisjonsbaserte ingredient-refs (utledede steg refererer alle
+  // linjene), så de remappes på lik linje med instruksjonsstegene.
   const currentSteps = resolveGuidedSteps(recipe);
-  const gatherSteps = currentSteps.filter((step) => isGatherStep(step));
   const positionsChanged =
     ingredients.length !== recipe.ingredients.length ||
     recipe.ingredients.some((line, i) => ingredients[i]?.ingredientId !== line.ingredientId);
+  const gatherSteps = remapStepRefs(
+    currentSteps.filter((step) => isGatherStep(step)),
+    positionMap,
+  );
 
   let structuredSteps: RecipeStep[] | undefined;
   try {
@@ -504,6 +512,33 @@ export async function saveRecipeAdminEdits(
         }
       : null,
   );
+
+  // Lagrede byttealternativer er nøklet på LINJEPOSISJON. Når posisjonene endres (fjerning), remappes
+  // de – ellers ville et alternativ plutselig stått på feil ingrediens. Best-effort: overlegget er
+  // fasit og allerede lagret; en feilet remap etterlater i verste fall et alternativ på feil linje,
+  // som admin kan fjerne manuelt fra oppskriftssiden.
+  if (positionsChanged) {
+    try {
+      const substitutionRepo = getIngredientSubstitutionRepository();
+      if (substitutionRepo) {
+        const storageId = mapRecipeId(payload.recipeId);
+        const stored = await loadSubstitutionsForRecipe(storageId);
+        if (stored.length > 0) {
+          const remapped = stored.flatMap((substitution) => {
+            const next = positionMap.get(substitution.recipeIngredientPosition);
+            // Linjen er fjernet → alternativene gjelder ingenting lenger og droppes.
+            return next === undefined
+              ? []
+              : [{ ...substitution, recipeIngredientPosition: next }];
+          });
+          await substitutionRepo.replaceForRecipe(storageId, remapped);
+        }
+      }
+    } catch {
+      // Bevisst svelget – se kommentaren over.
+    }
+  }
+
   revalidateRecipe(payload.slug);
   return { ok: true, outcome: "saved" };
 }

@@ -97,6 +97,32 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   bedre separasjon. Gjenstår (senere, egne PR-er): ev. miniatyrer på forside/søk/cook-modus, og en
   godkjenningsflate i admin når KI-generering tas i bruk.
 
+- ✅ **Admin på innholdssidene – full UX-overhaling av admin-flaten (2026-07-02, ADR 0152):** alt
+  admin kan endre gjøres nå DIREKTE på oppskrifts-/ingredienssidene; admin-flaten er redusert til en
+  oppgaveliste som sender deg dit endringen gjøres. **Oppskriftssiden:** redigeringsmodus for admin med
+  detaljer (tittel/beskrivelse/porsjoner/tid), ingredienser (mengde/enhet/notat/fjern/legg til via
+  korpussøk), byttealternativer per linje, utstyr (legg til/fjern/dra-rekkefølge/knytt til steg – dra
+  eller nedtrekk), steg (rediger tekst/slett/legg til per fase, dra-og-slipp MELLOM Forberedelser/
+  Tilbereding/Servering + pilknapper) og manuelle timere per steg; skjul/vis/slett + «angre siste
+  endring» nederst. `recipe_overrides` utvidet med `presentation` (structuredSteps/equipment/details;
+  migrasjon 20260702150000 + audit-kolonner + generalisert `planOverrideUndo`); steg-/utstyrs-/detalj-
+  redigering er nå DETERMINISTISK (før: agent-sporet), ingrediensfjerning remapper steg-refs i stedet
+  for å droppe stegsettet; kun NY ingrediens går til agentene – og da SKJULES oppskriften midlertidig
+  (ADR 0085-overlegg med notat). `publishedRecipes()` anvender overlegg (cook-modus ser redigerte steg).
+  **Ingredienssiden:** datalån-modul (`#laan`, lån næring/vekt med begrunnelse; endre/fjerne),
+  kildedyr-modul (`#kildedyr`, velg dyr + begrunnelse), «ikke i bruk»-melding nederst med sletting
+  (kun DB-rader); rød «Ikke i bruk»-merking i ingredienslisten (kun admin). **Admin-flaten:**
+  `/admin/gaps` («Mangler og forslag») er samlet oppgaveliste (oppskrifter til vurdering m/ lenker til
+  vurderingssiden, ett-klikks-forslag, KI-byttealternativer, næringslån-pekere, datamangler med
+  dyplenker `#laan`/`#kildedyr`/`#gap-…`); SLETTET: pipeline-listesiden, gap-fill, substitutions,
+  data-borrow, welfare-source, ingredient-registry, recipes (liste+editor). Ingrediens-review:
+  «Ferdig vurdert» viser kun siste døgn (angrefrist, deretter konklusiv). **Navigasjon:** sticky
+  admin-meny med røde oppgave-tall (ny `/api/admin/oppgaver`, teller kun handlingskrevende), egen
+  «Admin»-nedtrekksgruppe i hovedmenyen (ut av «Mine sider») med totaltall + per-punkt-tall (desktop
+  og mobil). **Kilder-siden** totalt omskrevet for ikke-teknisk admin: gruppert på «I bruk/Begrenset
+  bruk/Under vurdering/Ikke godkjent», søk, dagligdagse bruksområde-etiketter, «Mer om denne kilden»;
+  testkilder skjult. Migrasjonen må kjøres mot DEV før presentasjonsredigering virker deployert.
+
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
 - Agent-kjøring i drift via direkte modell-tilkobling (kjøres i dag via Claude Code Routines, ADR 0053).
@@ -216,7 +242,8 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         (append-only audit-loggen via `loadAuditEntriesForCandidate`, nyeste først: hvem/når/hva, Lagret/
         Angret) + bekreftelses-dialog (`ConfirmSubmitButton`) på begge angre-handlingene. **Audit/
         provenans-arven (ADR 0122) er nå komplett ende-til-ende: angre er ikke lenger sporløst.**
-  - [~] **Egen redigeringsflate for publiserte oppskrifter (ADR 0132, repo-eier-spec 2026-06-29):** admin
+  - [x] **Egen redigeringsflate for publiserte oppskrifter (ADR 0132, repo-eier-spec 2026-06-29; flyttet
+        til selve oppskriftssiden i ADR 0152 – `/admin/recipes/[slug]/edit` er fjernet):** admin
         kan slette/legge til ingredienser, endre mengder/visningsenhet, slette/legge til utstyr og redigere
         stegtekst – men ALDRI overstyre skår (formlene regner alltid på nytt). To spor: ⚡ umiddelbart/
         deterministisk (mengde/enhet, slett ingrediens, legg til ingrediens som finnes i DB → recompute +
@@ -237,7 +264,7 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           aldri skår); beholder strukturerte steg KUN når posisjonene er bevart (mengde/enhet/tillegg),
           slipper dem ved fjerning/omrokering så posisjonsbaserte steg-refs ikke peker feil. Server-only
           loader `loadActiveRecipeOverrides` (request-cached, tom map uten Supabase). Tester.
-    - [~] **Slice 4a:** admin-redigeringsflate `/admin/recipes/[slug]/edit` – interaktiv editor for
+    - [x] **Slice 4a (erstattet av ADR 0152):** admin-redigeringsflate `/admin/recipes/[slug]/edit` – interaktiv editor for
           MENGDE/ENHET + linjefjerning, med live-klassifisering (feedback + to-modus bekreft-knapp fra
           `recipeEditFeedback`) og «umiddelbar»-lagring til `recipe_overrides` (skår regnes på nytt).
           Ren, testet `buildOverrideIngredients`/`buildEditedIngredientLine` (kanonisk re-regnet via
