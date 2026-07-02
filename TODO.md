@@ -194,9 +194,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > dokumenterte falske positivene + ny blokkerende `missing_equipment` ved R8-brudd), prompt R13
 > (`guided-step-generation@0.6.0`) – merget (#462). **Fase 2 bygd (2026-07-02):** guardet, idempotent
 > `reset:recipe-catalog` (sletter KUN oppskrifts-siden; ingredienser + Matvaretabellen-korpuset
-> beholdes) + integrasjonstest mot ephemeral Postgres + manuell workflow `reset-recipe-catalog.yml`;
-> kjøres mot live (dry-run → write) etter merge. Neste: øvrige Fase A-funn (#3/#4/#6), Fase 4/5,
-> e2e-testbatteri.
+> beholdes) + integrasjonstest mot ephemeral Postgres + manuell workflow `reset-recipe-catalog.yml` –
+> merget (#463). **Fase 4 kodeside bygd (2026-07-02, ADR 0155):** admin-innsending varsler Routinens
+> API-trigger best-effort (`pipeline-trigger.ts` + runbook `hendelse-trigget-agentkjoring.md`);
+> gjenstår kun repo-eiers to manuelle steg (API-trigger + Vercel-envs). Neste: kjør oppskrifts-
+> nullstillingen mot live, øvrige Fase A-funn (#3/#4/#6), Fase 5-crawl, e2e-testbatteri.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:
