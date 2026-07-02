@@ -9,6 +9,9 @@ import { entityImagePublicUrl, loadAllEntityImages } from "@/lib/supabase/entity
 import { IngredientsBrowser } from "@/components/IngredientsBrowser";
 import type { BrowsableIngredient, IngredientGroup } from "@/components/IngredientsBrowser";
 import type { StoredEntityImage } from "@etisk-mat/domain";
+import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
+import { ingredientUsageByStorage } from "@/lib/ingredient-admin-data";
+import { resolveIngredientStorageId } from "@/data/ingredient-registry";
 
 export const metadata: Metadata = {
   title: "Ingredienser – Etisk mat",
@@ -20,6 +23,7 @@ export const dynamic = "force-dynamic";
 function toBrowsable(
   ingredient: Ingredient,
   images: ReadonlyMap<string, StoredEntityImage>,
+  unused: boolean,
 ): BrowsableIngredient {
   const aliases = aliasesFor(ingredient.id).map((alias) => alias.alias);
   const categoryLabel = INGREDIENT_CATEGORY_LABELS_NB[ingredient.category];
@@ -34,17 +38,19 @@ function toBrowsable(
     ...(imageUrl ? { imageUrl } : {}),
     // Kategorien beholdes i søketeksten (skjult) så man fortsatt kan søke på f.eks. «korn».
     searchText: [ingredient.canonicalName, ...aliases, categoryLabel].join(" ").toLowerCase(),
+    ...(unused ? { unused: true } : {}),
   };
 }
 
 function groupByCategory(
   list: Ingredient[],
   images: ReadonlyMap<string, StoredEntityImage>,
+  isUnused: (ingredient: Ingredient) => boolean,
 ): IngredientGroup[] {
   const byCategory = new Map<IngredientCategory, BrowsableIngredient[]>();
   for (const ingredient of list) {
     const items = byCategory.get(ingredient.category) ?? [];
-    items.push(toBrowsable(ingredient, images));
+    items.push(toBrowsable(ingredient, images, isUnused(ingredient)));
     byCategory.set(ingredient.category, items);
   }
   // Fast kategorirekkefølge (domene-rekkefølge), ikke tilfeldig innsettingsrekkefølge. Navn-sortert
@@ -76,8 +82,20 @@ export default async function IngredientsPage() {
           .filter((ingredient) => !publishedSlugs.has(ingredient.slug))
       : [];
 
+  // «Ikke i bruk»-merking (ADR 0152): kun for admin. Katalog-id-er broes til lagrings-id før
+  // oppslag; live-rader bruker sin egen id. Vanlige besøkende får aldri merkingen i markup-en.
+  const isAdmin = await isCurrentUserAdmin();
+  const usage = isAdmin ? await ingredientUsageByStorage() : null;
+  const isUnused = (ingredient: Ingredient): boolean => {
+    if (!usage) return false;
+    const storageId = publishedSlugs.has(ingredient.slug)
+      ? resolveIngredientStorageId(ingredient.id)
+      : ingredient.id;
+    return (usage.get(storageId) ?? 0) === 0;
+  };
+
   const images = await loadAllEntityImages();
-  const groups = groupByCategory([...published, ...liveOnly], images);
+  const groups = groupByCategory([...published, ...liveOnly], images, isUnused);
 
   return (
     <div className="emd-page">
