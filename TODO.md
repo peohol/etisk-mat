@@ -133,8 +133,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
 - Agent-kjøring i drift via direkte modell-tilkobling (kjøres i dag via Claude Code Routines, ADR 0053).
-- Produksjons-deploy (Vercel preview er koblet til, prod-config gjenstår). (Søk + «Hva kan jeg
-  lage?» er nå bygd – se over.)
+- **Produksjons-deploy (Vercel) – kodesiden er nå klargjort, gjenstår kun manuelle dashbord-steg
+  (2026-07-02):** revidert produksjonsklarhet (build/lint/typecheck/test grønt; alle Supabase-
+  miljøoppslag degraderer trygt uten å krasje bygg/runtime; ingen `NEXT_PUBLIC_*`-lekkasje av
+  `SUPABASE_SERVICE_ROLE_KEY`/`ADMIN_EMAILS`; ingen hardkodet `localhost` i produksjonskode). Lagt til:
+  `metadataBase` (SEO/deling) + `robots.txt`/`sitemap.xml` (`app/robots.ts`/`app/sitemap.ts`), som løser
+  domenet automatisk fra Vercels `VERCEL_PROJECT_PRODUCTION_URL`/`VERCEL_URL` – ingen manuell domene-
+  konfigurasjon i repoet. Ny runbook [`docs/runbooks/produksjons-deploy.md`](docs/runbooks/produksjons-deploy.md)
+  spesifiserer de resterende STEG-FOR-STEG manuelle handlingene i Vercel-dashbordet (domenevalg,
+  miljøvariabler/secrets for produksjons-Supabase, trigge deploy, verifisere) – ingen agent har tilgang
+  til Vercel-kontoen, så dette må repo-eier gjøre selv. (Søk + «Hva kan jeg lage?» er nå bygd – se over.)
 - KI-generering av bilder (arkitekturen er bygd og sovende, ADR 0150 – venter på at repo-eier ev. tar
   OpenAI Image API i bruk med `OPENAI_API_KEY`).
 
@@ -1072,9 +1080,13 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
 - [ ] Sett opp Inngest-trigger i `apps/worker` (kobler arrangementer til `standardizeRecipe` m.fl.).
 - [x] Legg til `.env.example` når miljøvariabler trengs (finnes i repo-rota).
 - [~] Deploy-oppsett (Vercel): Vercel-prosjektet `etisk-mat-web` (root `apps/web`) er koblet til og
-      bygger **preview-deployments** på PR-er automatisk (bekreftet 2026-07-01). Gjenstår: bekreft/sett opp
-      produksjons-deploy (domene, miljøvariabler/secrets i Vercel, evt. `vercel.json`) og verifiser at
-      live-DB-lesingen fungerer i prod-miljøet.
+      bygger **preview-deployments** på PR-er automatisk (bekreftet 2026-07-01). **Kodesiden er nå
+      produksjonsklargjort (2026-07-02):** SEO/domene-håndtering (`metadataBase`, `robots.txt`,
+      `sitemap.xml`) løses automatisk fra Vercels egne miljøvariabler; full audit av miljøoppslag,
+      secret-lekkasje og feilhåndtering funnet ren; `next build` verifisert grønn. Gjenstår (MANUELT, kun
+      repo-eier har Vercel-dashbord-tilgang): domenevalg, sette miljøvariabler/secrets for produksjons-
+      Supabase, trigge og verifisere selve deployen – full steg-for-steg-guide i
+      [`docs/runbooks/produksjons-deploy.md`](docs/runbooks/produksjons-deploy.md).
 
 ### Verktøy/CI
 - [x] ~~Vurder `eslint-config-next`~~ – dekket: `@next/eslint-plugin-next` (både `recommended` og

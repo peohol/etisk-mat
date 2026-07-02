@@ -5,7 +5,14 @@ import { AppShell } from "@/components/AppShell";
 import { NavigationLoader } from "@/components/NavigationLoader";
 import { StartGate } from "@/components/StartGate";
 
+// Vercel setter `VERCEL_PROJECT_PRODUCTION_URL` til prod-domenet (custom eller *.vercel.app) og
+// `VERCEL_URL` til gjeldende deployment – ingen manuell miljøvariabel trengs. Lokalt uten Vercel
+// faller vi tilbake til localhost (kun brukt til å løse relative OG/Twitter-bilde-URL-er).
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+const siteUrl = vercelHost ? `https://${vercelHost}` : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Etisk mat",
   description:
     "Kildebelagte oppskrifter standardisert til norsk bokmål, med forklarbare skårer (under utvikling).",
