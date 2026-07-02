@@ -253,17 +253,19 @@ describe("planReviewResolutions", () => {
         canonicalUnit: "g",
       }),
     ]);
-    // Utstyr som ikke nevnes i stegene ⇒ unused_equipment. «Kjele» nevnes ikke i «Kok alt.».
+    // Utstyr som verken nevnes eller impliseres av stegene ⇒ unused_equipment. «Stekepanne» har
+    // ingen dekning i «Kok alt.» (kjele er derimot IMPLISERT av «kok», ADR 0154, og flagges ikke).
     const recipe = Recipe.parse({ ...base, equipment: ["Kjele", "Stekepanne"] });
     const issues = detectEquipmentReviewIssues("cand-1", recipe.equipment, recipe.steps, TS);
-    const kjeleIssue = issues.find((i) => i.equipmentName === "Kjele")!;
-    expect(kjeleIssue.kind).toBe("unused_equipment");
-    const plan = planReviewResolutions(recipe, issues, [resolution(kjeleIssue.id, "remove")], NOW);
+    expect(issues.find((i) => i.equipmentName === "Kjele")).toBeUndefined();
+    const panneIssue = issues.find((i) => i.equipmentName === "Stekepanne")!;
+    expect(panneIssue.kind).toBe("unused_equipment");
+    const plan = planReviewResolutions(recipe, issues, [resolution(panneIssue.id, "remove")], NOW);
 
-    expect(plan.recipe.equipment).toEqual(["Stekepanne"]);
+    expect(plan.recipe.equipment).toEqual(["Kjele"]);
     expect(plan.recipe.ingredients).toHaveLength(1);
     expect(plan.recipe.updatedAt).toBe(NOW);
-    expect(plan.resolvedIssueIds).toEqual([kjeleIssue.id]);
+    expect(plan.resolvedIssueIds).toEqual([panneIssue.id]);
     expect(plan.outcomes[0]?.applied).toBe(true);
   });
 
@@ -279,15 +281,16 @@ describe("planReviewResolutions", () => {
     ]);
     const recipe = Recipe.parse({
       ...base,
-      equipment: ["Kjele"],
+      // «Rivjern» impliseres ikke av «Kok alt.» ⇒ unused (kjele ville vært implisert av «kok»).
+      equipment: ["Rivjern"],
       structuredSteps: [
-        // gather_equipment-steget + per-steg `equipment` ville ellers fortsatt vist «Kjele».
+        // gather_equipment-steget + per-steg `equipment` ville ellers fortsatt vist «Rivjern».
         {
           id: "s-eq",
           order: 0,
           kind: "gather_equipment",
-          text: "Finn utstyr: Kjele.",
-          equipment: ["Kjele"],
+          text: "Finn utstyr: Rivjern.",
+          equipment: ["Rivjern"],
         },
         {
           id: "s-0",
@@ -295,7 +298,7 @@ describe("planReviewResolutions", () => {
           kind: "cook",
           text: "Salt.",
           ingredientRefs: [{ recipeIngredientPosition: 0 }],
-          equipment: ["Kjele"],
+          equipment: ["Rivjern"],
         },
       ],
     });

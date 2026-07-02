@@ -1799,9 +1799,18 @@ export async function runReviewStep(
     unresolvedMassLines: nutrients.unresolvedMassLines.length,
   };
 
+  // Utstyrsdeteksjonen (ADR 0154) skal se TILBEREDINGS-/forberedelsestrinnene: «finn frem»-stegene
+  // lister alt utstyr og ville maskert både «ubrukt» og «mangler på lista». Strukturerte steg (ADR
+  // 0104) er autoritative når de finnes; ellers den flate steg-lista.
+  const equipmentStepTexts =
+    recipe.structuredSteps !== undefined && recipe.structuredSteps.length > 0
+      ? recipe.structuredSteps
+          .filter((step) => step.kind !== "gather_ingredients" && step.kind !== "gather_equipment")
+          .map((step) => step.text)
+      : recipe.steps;
   const reviewIssues = [
     ...detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt),
-    ...detectEquipmentReviewIssues(candidate.id, recipe.equipment, recipe.steps, detectedAt),
+    ...detectEquipmentReviewIssues(candidate.id, recipe.equipment, equipmentStepTexts, detectedAt),
     ...detectUnusedIngredientReviewIssues(
       candidate.id,
       recipe.ingredients,

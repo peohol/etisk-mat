@@ -189,8 +189,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > verifisert over PostgREST (0 gamle rader igjen). **Fase 3, del 1 (2026-07-02, ADR 0153):**
 > ingrediens-matcheren har fått token-/form-lag (Fase A-funn #2: «koriander malt»/«kajennepepper»/
 > «laurbærblad» auto-matcher nå) + slug-disambiguering ved variant-kollisjon (funn #5,
-> `pepper-cayenne`). Neste: utstyrslaget (Fase 3), Fase 2 (guardet oppskrifts-nullstilling),
-> Fase 4/5, e2e-testbatteri.
+> `pepper-cayenne`) – merget (#461). **Fase 3, del 2 (2026-07-02, ADR 0154):** utstyrslaget er bygd –
+> kanonisk utstyrsvokabular i domenet, toveis review-deteksjon (`unused_equipment` uten de
+> dokumenterte falske positivene + ny blokkerende `missing_equipment` ved R8-brudd), prompt R13
+> (`guided-step-generation@0.6.0`). Neste: øvrige Fase A-funn (#3/#4/#6), Fase 2 (guardet
+> oppskrifts-nullstilling), Fase 4/5, e2e-testbatteri.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:
