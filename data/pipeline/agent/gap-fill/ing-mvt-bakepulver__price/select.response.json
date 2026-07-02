@@ -1,0 +1,10 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-mvt-bakepulver",
+    "dimension": "price",
+    "lookupKey": "bakepulver",
+    "rationale": "Admins hint peker på vanlige bakepulver-produkter i dagligvare (Freia, Helios m.fl.). Det generiske norske varenavnet «bakepulver» er riktig søkenavn i Kassalapp.",
+    "confidence": 0.9
+  },
+  "status": "needs_review"
+}

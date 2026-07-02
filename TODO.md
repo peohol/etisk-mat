@@ -258,9 +258,9 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           mot server-action `previewIssueResolution`; delt `parseResolutionForm` så preview = lagring)
           persisterer INGENTING. «Din vurdering» gjør nå eksplisitt hva godkjenning faktisk publiserer.
           Tester for preview-kjernen; planleggerens tester flyttet med til domenet.
-- [~] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
-      → agent-innboks. Korpus-uavhengig visning + «fyll hull»-flyten er ferdig; gjenstår bevisst kun
-      selve agent-KJØRINGEN som konsumerer hint-køen.
+- [x] **Fase 5 – Ingrediensside:** vis pris/miljø/dyrevelferd uavhengig av korpus-medlemskap; mangler
+      → agent-innboks. Korpus-uavhengig visning + «fyll hull»-flyten er ferdig, og agent-KJØRINGEN som
+      konsumerer hint-køen er nå BEVIST i drift (første ekte runde 2026-07-02, se under).
   - [x] **Slice 1 (#330):** miljø/dyrevelferd vises nå korpus-uavhengig. Ny ren `ingredientImpactScores`
         (`@/data/ingredient-impact`) henter miljø-/velferdsskår fra `@etisk-mat/impact`-datasettene nøklet
         på ingrediens-id; `publishedIngredientNutrition` delegerer (ingen endring for korpus-stien), og
@@ -297,7 +297,7 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
         (c) pris-kortet vises nå ALLTID, med «mangler pris»-melding for ALLE brukere når pris mangler.
         Domene `IngredientGapHint` + tabell/RPC-er (kjørt mot DEV) + repository + ren deteksjonskjerne
         `missingGapDimensions`. «Ikke vurdert» vs. «ikke relevant» bevart (velferd kun når relevant).
-  - [~] **Gjenstår – AGENT-KJØRING som konsumerer hint-køen (ADR 0147, egen arv, bygger på PR #437):**
+  - [x] **AGENT-KJØRING som konsumerer hint-køen (ADR 0147, egen arv, bygger på PR #437):**
         agenten leser et hint fra `ingredient_gap_hints`, tolker admins hint til en oppslagsnøkkel
         (LLM = kun tekst, prinsipp 9), og henter det manglende tallet DETERMINISTISK fra en godkjent
         kilde; forslag → review før det teller (ADR 0113). Admins kilde-lenke crawles aldri (ADR 0051).
@@ -350,6 +350,20 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           lista når hullet er løst (velferd: DB-kildedyr finnes; næring: næringslån finnes). Rene, testede
           kjerner (`buildGapFillReviewItems` utvidet + ny `buildNutritionGapPointers`); `approveGapFill`
           ruter velferd til kildedyr-registeret. **«Fyll hull»-godkjenningen dekker nå alle dimensjoner.**
+    - [x] **FØRSTE EKTE «fyll hull»-runde kjørt ende-til-ende (2026-07-02):** tre reelle hull fra
+          hint-køen (`ingredient_gap_hints`) gjennom hele håndtrykket (`pnpm agent gap-fill
+          list/start/submit`): **bakepulver/pris** (admins eget hint med kassal.app-lenke → oppslag
+          «bakepulver», kandidat 82,22 kr/kg, Coop Bakepulver 225 g), **limesaft/miljø** (oppslag «lime»
+          → P&N «Citrus Fruit») og **tomat/pris** (oppslag «tomater norge» → 38,60 kr/kg, Tomater Vår
+          Laveste Pris 1 kg, Oda). Tekst-tolkningen valgte bevisst et PRESIST søkenavn for tomat: det
+          generiske «tomat» ga feil vare (Makrellfilet i Tomat, 0,16 kr/kg) fordi pris-innhentingen
+          deterministisk velger laveste kr/kg blant ALLE navnetreff – et kjent svakt punkt ved frie
+          navnesøk (kandidaten går uansett til admin-review, som designet). Bakepulver-kandidaten viste
+          seg ALLEREDE dekket (`already_present`: prisraden kom i #440) – hintet ble lukket, og både
+          synk-skriptet og visningslaget hopper nå over `already_present`-forslag så admin aldri ser et
+          falskt «mangler …» (Codex P2 på #454). Forslagene for limesaft + tomat er bakt inn
+          (`sync:gap-fill-suggestions` → 2 innslag) og vises på `/admin/gap-fill`; venter på admins
+          godkjenning (ett klikk) der. Flyten er dermed BEVIST i drift; Fase 5 er komplett.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

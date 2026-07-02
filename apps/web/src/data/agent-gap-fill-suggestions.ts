@@ -108,6 +108,23 @@ export function gapKey(ingredientId: string, dimension: string): string {
 }
 
 /**
+ * Var verdien ALLEREDE på plass i det committede snapshotet da forslaget ble hentet
+ * (`already_present`)? Da finnes det ikke noe hull å fylle: web leser de samme fixturene
+ * (Kassalapp-pris/impact-miljø/korpus-næring) direkte, så et slikt forslag ville vist admin et falskt
+ * «mangler …» – og en godkjenning ville bare lagret redundante bevis som prisvisningen aldri trenger
+ * (Codex P2 på #454). Synk-skriptet filtrerer dette ved bundling; vakten her er defense-in-depth for
+ * allerede-committede bundles. Nærings-nyanse: `already_present` dekker hullet kun når den matchede
+ * ingrediensen ER hullets ingrediens (pris/miljø nøkler alltid på hullets ingrediens).
+ */
+function isAlreadyCovered(entry: AgentGapFillEntry): boolean {
+  if (entry.acquisition?.status !== "already_present") return false;
+  if (entry.dimension === "nutrition") {
+    return entry.acquisition.match?.ingredientId === entry.ingredientId;
+  }
+  return true;
+}
+
+/**
  * Bygger den ENKLE review-lista: kun forslag admin kan godkjenne herfra (pris/miljø), som ikke allerede
  * er lagt inn (`approvedKeys`) eller skjult (`dismissedKeys`). Ren funksjon – testbar uten I/O.
  */
@@ -126,6 +143,7 @@ export function buildGapFillReviewItems(
   for (const entry of entries) {
     const key = gapKey(entry.ingredientId, entry.dimension);
     if (approvedKeys.has(key) || dismissedKeys.has(key)) continue;
+    if (isAlreadyCovered(entry)) continue;
 
     if (entry.dimension === "price") {
       const nokPerKg = entry.acquisition?.nokPerKg;
@@ -194,6 +212,7 @@ export function buildNutritionGapPointers(
     if (entry.dimension !== "nutrition") continue;
     const key = gapKey(entry.ingredientId, entry.dimension);
     if (approvedKeys.has(key) || dismissedKeys.has(key)) continue;
+    if (isAlreadyCovered(entry)) continue;
     // Navnet på matvaren systemet fant som ligner – kun et hint (admin velger selv utlåner på datalån-
     // flaten). Vises bare når det finnes; aldri en rå id.
     const similar = entry.acquisition?.match?.foodName;

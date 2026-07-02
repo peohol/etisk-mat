@@ -1,3 +1,46 @@
 {
-  "entries": []
+  "entries": [
+    {
+      "key": "ing-limesaft__environment",
+      "ingredientId": "ing-limesaft",
+      "ingredientName": "Limesaft",
+      "dimension": "environment",
+      "lookupKey": "lime",
+      "confidence": 0.85,
+      "rationale": "Admins hint sier at limesaft er presset saft av lime, en sitrusfrukt. Råvarenavnet «lime» er riktig oppslag mot miljøkildens sitrus-kategori.",
+      "provenanceRunId": "1174eb7b-4878-4cc7-be9c-9bf2df1061b7",
+      "acquisition": {
+        "dimension": "environment",
+        "source": "poore-nemecek",
+        "status": "acquired",
+        "lookupKey": "lime",
+        "product": "Citrus Fruit",
+        "message": "Miljø (P&N): ing-limesaft → «Citrus Fruit»."
+      },
+      "category": "frukt",
+      "adminComment": "Limesaft er presset saft av lime (sitrusfrukt). Klima- og miljøtall bør følge lime/sitrus."
+    },
+    {
+      "key": "ing-mvt-tomat__price",
+      "ingredientId": "ing-mvt-tomat",
+      "ingredientName": "Tomat",
+      "dimension": "price",
+      "lookupKey": "tomater norge",
+      "confidence": 0.85,
+      "rationale": "Admins hint peker på vanlige friske tomater fra dagligvare. Søkenavnet «tomater norge» treffer friske tomater solgt per kilo i norske butikker; det generiske «tomat» treffer også hermetiske varer (f.eks. makrell i tomat) og gir feil vare.",
+      "provenanceRunId": "140c98f2-fabf-4ea2-ae73-1007135ceef7",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "acquired",
+        "lookupKey": "tomater norge",
+        "nokPerKg": 38.6,
+        "productName": "Tomater Vår Laveste Pris, Norge, 1 kg",
+        "store": "Oda",
+        "message": "Pris: ing-mvt-tomat → 38.6 kr/kg (Oda; Tomater Vår Laveste Pris, Norge, 1 kg)."
+      },
+      "category": "grønnsak",
+      "adminComment": "Vanlige friske tomater i løsvekt eller beger fra dagligvare, f.eks. «Tomater 500g First Price» eller løsvekt-tomat."
+    }
+  ]
 }
