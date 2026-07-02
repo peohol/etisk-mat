@@ -1,0 +1,9 @@
+{
+  "ingredientId": "ing-mvt-bakepulver",
+  "ingredientName": "Bakepulver",
+  "dimension": "price",
+  "category": "tørrvarer_bakevarer",
+  "adminComment": "Kasalapp har mange priser på bakepulver, f.eks. \"Bakepulver 250g Freia\", \"Helios Bakepulver Økologisk 110g\", \"Bakepulver 225g\", \"Bakepulver 140 g\" m.m. Det er mange kandidater.",
+  "adminSourceUrl": "https://kassal.app/varer?sok=bakepulver",
+  "adminSourceApproved": true
+}

@@ -1,0 +1,18 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-limesaft",
+    "dimension": "environment",
+    "lookupKey": "lime",
+    "rationale": "Admins hint sier at limesaft er presset saft av lime, en sitrusfrukt. Råvarenavnet «lime» er riktig oppslag mot miljøkildens sitrus-kategori.",
+    "confidence": 0.85
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "environment",
+    "source": "poore-nemecek",
+    "status": "acquired",
+    "lookupKey": "lime",
+    "product": "Citrus Fruit",
+    "message": "Miljø (P&N): ing-limesaft → «Citrus Fruit»."
+  }
+}

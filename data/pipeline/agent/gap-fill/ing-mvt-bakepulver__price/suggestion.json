@@ -1,0 +1,20 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-mvt-bakepulver",
+    "dimension": "price",
+    "lookupKey": "bakepulver",
+    "rationale": "Admins hint peker på vanlige bakepulver-produkter i dagligvare (Freia, Helios m.fl.). Det generiske norske varenavnet «bakepulver» er riktig søkenavn i Kassalapp.",
+    "confidence": 0.9
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "price",
+    "source": "kassalapp",
+    "status": "already_present",
+    "lookupKey": "bakepulver",
+    "nokPerKg": 82.22,
+    "productName": "Coop Bakepulver 225g",
+    "store": "Coop",
+    "message": "ing-mvt-bakepulver har allerede en prisrad (82.22 kr/kg)."
+  }
+}

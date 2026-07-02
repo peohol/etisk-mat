@@ -1,0 +1,10 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-mvt-tomat",
+    "dimension": "price",
+    "lookupKey": "tomater norge",
+    "rationale": "Admins hint peker på vanlige friske tomater fra dagligvare. Søkenavnet «tomater norge» treffer friske tomater solgt per kilo i norske butikker; det generiske «tomat» treffer også hermetiske varer (f.eks. makrell i tomat) og gir feil vare.",
+    "confidence": 0.85
+  },
+  "status": "needs_review"
+}
