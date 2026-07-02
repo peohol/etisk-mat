@@ -72,8 +72,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   (gpt-image-1, nøkkel kun fra `OPENAI_API_KEY` i miljøet) + versjonert prompt `image-generation@0.1.0`
   (faste stilregler for konsistent uttrykk; 1536×1024 er native for modellen = samme format som
   opplastede bilder) + workflow `suggestEntityImage` (ny run-type `image_generation`, ALLTID
-  needs_review – admin godkjenner før visning). Gjenstår (senere, egne PR-er): thumbnails på
-  oppskriftskort/lister/cook-modus, og en godkjenningsflate i admin når KI-generering tas i bruk.
+  needs_review – admin godkjenner før visning). **UI-runde (repo-eier-tilbakemelding):** modulen
+  heter «Bilde» med kamera-ikon (ny `camera` i UI-ikonsettet) og klarere tekst, og oppskriftskortene
+  på `/oppskrifter` viser nå miniatyrbildet nederst – kant til kant uten margin, pinnet til bunnen og
+  klippet av kortets avrundede hjørner. Gjenstår (senere, egne PR-er): ev. miniatyrer på
+  forside/søk/cook-modus, og en godkjenningsflate i admin når KI-generering tas i bruk.
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).

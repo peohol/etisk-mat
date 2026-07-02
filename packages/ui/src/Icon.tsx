@@ -49,7 +49,8 @@ export type IconName =
   | "star"
   | "ban"
   | "help"
-  | "gear";
+  | "gear"
+  | "camera";
 
 const PATHS: Record<IconName, ReactNode> = {
   health: (
@@ -255,6 +256,13 @@ const PATHS: Record<IconName, ReactNode> = {
       <circle cx="12" cy="12" r="8.5" />
       <path d="M9.6 9.2a2.4 2.4 0 014.7.6c0 1.6-2.3 2-2.3 3.6" />
       <circle cx="12" cy="16.6" r="0.4" fill="currentColor" />
+    </g>
+  ),
+  // Kamera – bilder (admin-bildemodulen). Kamerahus med utstikkende søker og linse.
+  camera: (
+    <g>
+      <path d="M3.5 8.5a2 2 0 012-2h2.2l1.4-2h5.8l1.4 2h2.2a2 2 0 012 2v8a2 2 0 01-2 2h-13a2 2 0 01-2-2z" />
+      <circle cx="12" cy="12.3" r="3.2" />
     </g>
   ),
   // Tannhjul – admin/innstillinger. Åtte tenner (flate topper) rundt et nav med senterhull.

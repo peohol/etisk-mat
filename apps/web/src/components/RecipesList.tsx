@@ -42,6 +42,8 @@ export interface RecipeListItem {
   ingredientIds: string[];
   /** Allergener retten inneholder (union av ingrediensenes allergener). */
   allergens: Allergen[];
+  /** Miniatyrbilde (ADR 0150) – vises nederst på kortet når det finnes. */
+  imageUrl?: string;
 }
 
 function metaFor(item: RecipeListItem, scale = 1): { icon: "clock" | "price"; label: string }[] {
@@ -484,7 +486,10 @@ export function RecipesList({
   // et raskt klikk på et oppskriftskort rekke å lande før debounce-lagringen, og standarden ignoreres.
   const applyKcalAsDefault = prefs.recipeFilters.applyTargetKcalAsDefault;
   const setApplyKcalAsDefault = (value: boolean) =>
-    updatePrefs({ recipeFilters: { ...prefs.recipeFilters, applyTargetKcalAsDefault: value } }, true);
+    updatePrefs(
+      { recipeFilters: { ...prefs.recipeFilters, applyTargetKcalAsDefault: value } },
+      true,
+    );
   const allResults = useMemo(
     () => applySort(applyFilters(items, q, filters), sortKey, sortDir, targetKcal),
     [items, q, filters, sortKey, sortDir, targetKcal],
@@ -656,6 +661,7 @@ export function RecipesList({
                   scores={recipe.scores}
                   allergens={recipe.allergens}
                   showAllergens={showAllergenInfo}
+                  imageUrl={recipe.imageUrl}
                 />
               ))}
             </div>

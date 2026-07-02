@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CaveatBox } from "@etisk-mat/ui";
+import { CaveatBox, Icon } from "@etisk-mat/ui";
 import { centerCropRect, scaledTargetSize } from "@/lib/image-format";
 import { removeEntityImage, saveEntityImage } from "./actions";
 
@@ -51,7 +51,12 @@ async function processImageFile(file: File): Promise<PickedImage | { error: stri
     if (!blob) {
       return { error: "Klarte ikke å behandle bildet. Prøv et annet bilde." };
     }
-    return { blob, width: target.width, height: target.height, previewUrl: URL.createObjectURL(blob) };
+    return {
+      blob,
+      width: target.width,
+      height: target.height,
+      previewUrl: URL.createObjectURL(blob),
+    };
   } catch {
     return {
       error: "Klarte ikke å lese bildefilen. Prøv et vanlig bildeformat (JPEG, PNG eller WebP).",
@@ -151,7 +156,9 @@ export function EntityImageAdmin({
         maxWidth: 760,
       }}
     >
-      <div className="em-eyebrow">Admin: bilde</div>
+      <div className="em-eyebrow" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+        <Icon name="camera" size={15} /> Bilde
+      </div>
 
       <input
         ref={fileInputRef}
@@ -204,8 +211,8 @@ export function EntityImageAdmin({
         <>
           {!hasImage ? (
             <p style={{ fontSize: 13.5, margin: 0 }}>
-              «{entityName}» har ikke noe bilde ennå. Velg et bilde fra maskinen din, så ordner
-              systemet resten (utsnitt og størrelse).
+              {entityType === "recipe" ? "Oppskriften" : "Ingrediensen"} har ikke noe bilde ennå.
+              Last opp et bilde nå.
             </p>
           ) : null}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
