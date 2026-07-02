@@ -1,12 +1,12 @@
 {
   "id": "ing-yoghurt",
   "canonicalName": "Yoghurt naturell",
-  "slug": "yoghurt",
+  "slug": "yoghurt-naturell",
   "category": "meieri",
   "description": "Kanoniseringsforbehold: variant_uncertain.",
   "evidenceIds": [],
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-07-02T21:17:26.214Z",
-  "updatedAt": "2026-07-02T21:17:26.214Z"
+  "updatedAt": "2026-07-02T21:40:00.000Z"
 }
