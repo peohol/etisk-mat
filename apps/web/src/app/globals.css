@@ -1594,6 +1594,63 @@ a.em-srctag:hover {
   color: var(--em-accent-ink);
 }
 
+/* ── Hero-bilde med glass-overlegg (ADR 0150) ────────────────────────────────
+   Bilde for oppskrift/ingrediens der tittel og meta legges OPPÅ bildet i delvis
+   gjennomsiktige, blur-bakgrunnede beholdere (glass). overflow: hidden + radius lar
+   overleggene og bildet følge de avrundede hjørnene. Ingen bokskygge (bevisst). */
+.emd-photo {
+  position: relative;
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.emd-photo__img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.emd-photo__overlay {
+  position: absolute;
+  left: 14px;
+  width: fit-content;
+  max-width: calc(100% - 28px);
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+.emd-photo__overlay--top {
+  top: 14px;
+}
+/* Tittelen i topp-overlegget arver terrakotta-fargen; ingen egne marger her. */
+.emd-photo__overlay--top .emd-h1 {
+  margin: 0;
+  font-size: 30px;
+}
+.emd-photo__overlay--bottom {
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .emd-photo__overlay {
+    left: 8px;
+    max-width: calc(100% - 16px);
+    padding: 7px 10px;
+  }
+  .emd-photo__overlay--top {
+    top: 8px;
+  }
+  .emd-photo__overlay--bottom {
+    bottom: 8px;
+  }
+  .emd-photo__overlay--top .emd-h1 {
+    font-size: 23px;
+  }
+}
+
 /* ── Forside ───────────────────────────────────────────────────────────────── */
 .emd-hero {
   display: grid;

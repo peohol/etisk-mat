@@ -2,7 +2,6 @@
 
 import { Fragment, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
 import { STEP_PHASES, stepKindPhaseTitle } from "@etisk-mat/domain";
@@ -40,6 +39,7 @@ import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
 import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
 import type { EntityImageView } from "@/lib/image-format";
+import { HeroImageOverlay } from "@/components/entity-image/HeroImageOverlay";
 import {
   buildLineUnitCycle,
   lineComplementaryAside,
@@ -473,6 +473,70 @@ export function RecipeDetail({
       subjectTitle: recipe.title,
     });
 
+  // Header-delene defineres én gang og gjenbrukes i begge oppsettene (med/uten bilde). Uten marger her:
+  // glass-overlegget (med bilde) bruker gap, det stablede oppsettet (uten bilde) legger på marger.
+  const metaRow = (
+    <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+      {recipe.totalTimeMinutes != null ? (
+        <span
+          className="em-faint"
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
+        >
+          <Icon name="clock" size={15} />
+          {recipe.totalTimeMinutes} min
+        </span>
+      ) : null}
+      <span
+        className="em-faint"
+        style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
+      >
+        <Icon name="portions" size={15} />
+        {recipe.servings} {porsjonWord(recipe.servings)} (oppskrift)
+      </span>
+      <span
+        className="em-faint"
+        style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
+      >
+        <Icon name="price" size={15} />
+        {priceLabel != null ? `${priceLabel} per porsjon` : "pris mangler"}
+      </span>
+    </div>
+  );
+  const chipsRow =
+    chips.length > 0 || recipe.dietChips.length > 0 ? (
+      <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+        {recipe.dietChips.map((chip, index) => (
+          <Chip key={`diet-${index}`} kind={chip.kind} icon={chip.icon}>
+            {chip.label}
+          </Chip>
+        ))}
+        {chips.map((chip, index) => (
+          <Chip key={index} kind={chip.kind} icon={chip.icon}>
+            {chip.label}
+          </Chip>
+        ))}
+      </div>
+    ) : null;
+  const ratingRow =
+    recipe.rating && recipe.rating.count > 0 ? (
+      <RatingStars average={recipe.rating.average} count={recipe.rating.count} size={16} />
+    ) : null;
+  const actionsRow = (
+    <div
+      style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20, alignItems: "center" }}
+    >
+      <Link href={`/oppskrifter/${recipe.slug}/cook`} className="em-btn em-btn--primary">
+        <Icon name="play" size={15} /> Start veiledning
+      </Link>
+      {favorite ? (
+        <FavoriteButton kind="recipe" slug={recipe.slug} active={favorite.active} />
+      ) : null}
+      <span className="em-faint" style={{ fontSize: 12.5, maxWidth: 320, lineHeight: 1.4 }}>
+        Steg for steg, håndfri — med avkryssing, timere og opplesing.
+      </span>
+    </div>
+  );
+
   return (
     <div className="emd-page">
       <Link href="/oppskrifter" className="emd-back">
@@ -480,91 +544,58 @@ export function RecipeDetail({
       </Link>
 
       <header style={{ marginBottom: 26, maxWidth: 760 }}>
-        <h1 className="emd-h1" style={{ fontSize: 36 }}>
-          {recipe.title}
-        </h1>
-        {recipe.description ? (
-          <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.5, marginTop: 10 }}>
-            {recipe.description}
-          </p>
-        ) : null}
         {image ? (
-          <figure style={{ margin: "16px 0 0" }}>
-            <Image
-              src={image.url}
-              alt={image.alt ?? `Bilde av ${recipe.title}`}
-              width={image.width}
-              height={image.height}
-              priority
-              sizes="(max-width: 800px) 100vw, 760px"
-              style={{ width: "100%", height: "auto", borderRadius: 14, display: "block" }}
+          <>
+            {/* Med bilde: tittel + meta/merkelapper/vurdering legges OPPÅ bildet i glass-overlegg
+                (ADR 0150-layout), så bildet dominerer og siden sparer høyde. */}
+            <HeroImageOverlay
+              image={image}
+              altFallback={`Bilde av ${recipe.title}`}
+              top={<h1 className="emd-h1">{recipe.title}</h1>}
+              bottom={
+                <>
+                  {metaRow}
+                  {chipsRow}
+                  {ratingRow}
+                </>
+              }
             />
-          </figure>
-        ) : null}
-        {imageEditor}
-        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 14 }}>
-          {recipe.totalTimeMinutes != null ? (
-            <span
-              className="em-faint"
-              style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
+            {recipe.description ? (
+              <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.5, marginTop: 16 }}>
+                {recipe.description}
+              </p>
+            ) : null}
+            {imageEditor}
+            {actionsRow}
+          </>
+        ) : (
+          <>
+            {/* Uten bilde: klassisk stablet layout. */}
+            <h1 className="emd-h1" style={{ fontSize: 36 }}>
+              {recipe.title}
+            </h1>
+            {recipe.description ? (
+              <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.5, marginTop: 10 }}>
+                {recipe.description}
+              </p>
+            ) : null}
+            {imageEditor}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 14,
+                marginTop: 14,
+                alignItems: "flex-start",
+              }}
             >
-              <Icon name="clock" size={15} />
-              {recipe.totalTimeMinutes} min
-            </span>
-          ) : null}
-          <span
-            className="em-faint"
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
-          >
-            <Icon name="portions" size={15} />
-            {recipe.servings} {porsjonWord(recipe.servings)} (oppskrift)
-          </span>
-          <span
-            className="em-faint"
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
-          >
-            <Icon name="price" size={15} />
-            {priceLabel != null ? `${priceLabel} per porsjon` : "pris mangler"}
-          </span>
-        </div>
-        {chips.length > 0 || recipe.dietChips.length > 0 ? (
-          <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 14 }}>
-            {recipe.dietChips.map((chip, index) => (
-              <Chip key={`diet-${index}`} kind={chip.kind} icon={chip.icon}>
-                {chip.label}
-              </Chip>
-            ))}
-            {chips.map((chip, index) => (
-              <Chip key={index} kind={chip.kind} icon={chip.icon}>
-                {chip.label}
-              </Chip>
-            ))}
-          </div>
-        ) : null}
-        {recipe.rating && recipe.rating.count > 0 ? (
-          <div style={{ marginTop: 14 }}>
-            <RatingStars average={recipe.rating.average} count={recipe.rating.count} size={16} />
-          </div>
-        ) : null}
-        <div
-          style={{
-            display: "flex",
-            gap: 10,
-            flexWrap: "wrap",
-            marginTop: 20,
-            alignItems: "center",
-          }}
-        >
-          <Link href={`/oppskrifter/${recipe.slug}/cook`} className="em-btn em-btn--primary">
-            <Icon name="play" size={15} /> Start veiledning
-          </Link>
-          {favorite ? (
-            <FavoriteButton kind="recipe" slug={recipe.slug} active={favorite.active} />
-          ) : null}
-          <span className="em-faint" style={{ fontSize: 12.5, maxWidth: 320, lineHeight: 1.4 }}>
-            Steg for steg, håndfri — med avkryssing, timere og opplesing.
-          </span>
-        </div>
+              {metaRow}
+              {chipsRow}
+              {ratingRow}
+            </div>
+            {actionsRow}
+          </>
+        )}
       </header>
 
       <div className="emd-detail">

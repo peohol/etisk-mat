@@ -75,8 +75,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   needs_review – admin godkjenner før visning). **UI-runde (repo-eier-tilbakemelding):** modulen
   heter «Bilde» med kamera-ikon (ny `camera` i UI-ikonsettet) og klarere tekst, og oppskriftskortene
   på `/oppskrifter` viser nå miniatyrbildet nederst – kant til kant uten margin, pinnet til bunnen og
-  klippet av kortets avrundede hjørner. Gjenstår (senere, egne PR-er): ev. miniatyrer på
-  forside/søk/cook-modus, og en godkjenningsflate i admin når KI-generering tas i bruk.
+  klippet av kortets avrundede hjørner. **Hero-overlegg-layout (repo-eier-spec 2026-07-02):** når en
+  oppskrift/ingrediens HAR bilde, legges tittelen oppå bildet øverst til venstre og meta/merkelapper/
+  vurdering nederst til venstre, i delvis gjennomsiktige glass-beholdere (backdrop-blur, avrundede
+  hjørner, ingen bokskygge) – delt `HeroImageOverlay`-komponent + `.emd-photo*`-stiler; «Start
+  veiledning» + beskrivelse blir under bildet, og sidene uten bilde beholder klassisk stablet layout.
+  Gjenstår (senere, egne PR-er): ev. miniatyrer på forside/søk/cook-modus, og en godkjenningsflate i
+  admin når KI-generering tas i bruk.
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
