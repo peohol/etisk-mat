@@ -52,22 +52,23 @@ Kort, kodeforankret nåtilstand som planen bygger på:
 
 ---
 
-## Åpne beslutninger (repo-eier)
+## Beslutninger (repo-eier)
 
-Disse styrer rekkefølge og risiko. Anbefaling gitt for hver; ingen destruktiv handling gjøres før B0 er
-avklart.
+Disse styrer rekkefølge og risiko.
 
-- **B0 – Miljøseparasjon før vi rører oppskriftsdata (Fase 0).** Produksjon = dev-databasen i dag. Å
-  slette oppskrifter og kjøre kalibreringsløp direkte her tømmer/roter live-katalogen mens vi jobber.
-  **Anbefaling:** opprett et eget produksjons-Supabase-prosjekt og la `etisk-mat-dev` være
-  arbeids-/kalibreringsmiljø, ELLER (raskere) godta at v1 eksperimenterer på live siden alt er
-  eksempeldata og få besøkende – men da med «vedlikeholdspreg» og bevisst risiko. Se Fase 0.
-- **B1 – Er skårene fortsatt eksempeldata?** Faktatall (næring/pris) er reelle; de sammensatte skårene er
-  kalibrerte, men merket eksempeldata per prinsipp. Vi kan trygt fjerne «test/beta»-preg og
-  «testimport»-støy **uten** å fjerne den ærlige merkingen av at skårene er illustrative. Å *love* at
-  skårene er validerte krever en egen metodikk-beslutning. **Anbefaling:** fjern test-/beta-preg nå;
-  behold en kort, ryddig «slik leser du skårene / foreløpig kalibrering»-merking til metodikken er
-  formelt velsignet (bevarer integritetsprinsippet). Avklares i Fase 1.
+- **B0 – Miljø: AVGJORT 2026-07-02 → «ett miljø (dev=prod)».** Vi beholder ett Supabase-prosjekt for v1.
+  Fase 2 (sletting) og kalibreringen (Fase 3/5) skjer på live-databasen; bevisst akseptert risiko fordi
+  alt er eksempeldata og trafikken er lav. Konsekvens loggført: gjør slettingen/kalibreringen i en rolig
+  periode, og vurder en kort «vi fyller på med oppskrifter»-melding mens katalogen er tynn. (Et eget
+  prod-prosjekt kan skilles ut senere når reelle brukerdata begynner å samle seg – da via
+  `docs/runbooks/produksjons-deploy.md`.)
+- **B1 – Skår-merking: AVGJORT 2026-07-02 → «anse skårene som validerte».** Vi fjerner eksempeldata-/
+  test-preget og presenterer skårene som appens reelle, kildeforankrede vurderinger. **Integritets-nyanse
+  (bevarer kildeprinsippet):** dette gjelder skårer som faktisk har ekte, kildebelagt underliggende data.
+  Enheter som fortsatt mangler ekte data (internt `isExampleData`/placeholder) skal IKKE vises som en
+  falsk «validert» skår – de holdes ute av `published` (som i dag) eller vises som «ikke vurdert ennå»
+  (en ærlig datakomplett­hets-tilstand, ikke «eksempeldata»-preg). Slik forsvinner test-preget uten at vi
+  presenterer uvaliderte tall som fasit. Se Fase 1.
 - **B2 – Ambisjonsnivå for hendelse-trigging (Fase 4).** «God nok» i dag = webhook som treffer Routinens
   eksisterende API-trigger (innenfor 1-times-taket). «Ekte» lav-latens krever Inngest-serve-laget +
   betalt modell-tilkobling (ADR 0050). **Anbefaling:** start med webhook→API-trigger; utsett Inngest til
@@ -75,31 +76,26 @@ avklart.
 
 ---
 
-## Fase 0 – Miljø: skille kalibrering fra live (avklaring før alt annet)
+## Fase 0 – Miljø (AVGJORT: ett miljø)
 
-**Mål:** at kalibreringsarbeidet (sletting, manuelt testløp, crawl) ikke ødelegger det som vises på
-`www.etiskmat.no`.
+**Beslutning (B0):** Vi kjører på ett Supabase-prosjekt (dev=prod) for v1. Ingen egen miljøseparasjon nå.
 
-**Konkrete oppgaver (avhenger av B0):**
-- *Alternativ A (anbefalt): eget prod-prosjekt.* Opprett et nytt Supabase-prosjekt for produksjon, kjør
-  `supabase/migrations/*.sql` mot det (runbook `docs/runbooks/migrate-supabase-development.md`, men mot
-  prod-prosjektet), seed korpuset (`pnpm seed:published-corpus`), og pek Vercels **Production**-miljø-
-  variabler dit (`docs/runbooks/produksjons-deploy.md`). `etisk-mat-dev` blir da kalibreringsmiljø.
-- *Alternativ B: behold ett miljø.* Aksepter at Fase 2–5 skjer på live-databasen. Da bør vi vurdere en
-  midlertidig «vi fyller på med oppskrifter»-melding og gjøre kalibreringen i en rolig periode.
+**Konsekvenser som styrer resten:**
+- Fase 2 (sletting) og Fase 3/5 (kalibrering/crawl) skjer på live-databasen. Gjør dem i en rolig periode.
+- Vurder en kort, vennlig «vi fyller på med nye oppskrifter»-tomtilstand mens katalogen er tynn etter
+  slettingen, så siden ikke ser «ødelagt» ut for en tilfeldig besøkende.
+- Slette-skriptet (Fase 2) må uansett være guardet og idempotent; «ett miljø» hever ikke terskelen for å
+  være forsiktig med selve slettingen.
 
-**Akseptansekriterier:** Det finnes et miljø der vi kan slette/legge inn oppskrifter uten å ta ned det
-publikum ser – eller en bevisst, loggført beslutning om å kjøre på ett miljø.
-
-**Status:** [ ] Ikke startet — venter på B0.
+**Status:** [x] Avgjort 2026-07-02. Ingen ytterligere handling i denne fasen.
 
 ---
 
 ## Fase 1 – Fjern test-/beta-preg og legg siste hånd på UX
 
-**Mål:** ingen tekst i den offentlige flaten antyder at appen er en test-/utviklingsversjon, og ingrediens-
-beskrivelsene leser som ferdig produkt – uten å bryte integritetsprinsippet om ærlig merking av
-usikre/eksempel-skår (B1).
+**Mål:** ingen tekst i den offentlige flaten antyder at appen er en test-/utviklingsversjon, ingrediens-
+beskrivelsene leser som ferdig produkt, og skårene presenteres som appens reelle vurderinger (B1) – uten
+å presentere enheter som mangler ekte data som falske «validerte» skår.
 
 **Konkrete oppgaver:**
 1. **Av-monter «under utvikling»-porten** `StartGate` (`apps/web/src/components/StartGate.tsx`,
@@ -115,22 +111,29 @@ usikre/eksempel-skår (B1).
    `apps/web/src/components/RecipesList.tsx:544-545` («alt er eksempeldata»),
    `apps/web/src/app/layout.tsx` sidebeskrivelse «(under utvikling)»,
    `apps/web/src/app/about/page.tsx:28,58-61`.
-5. **Behold, men rydd, den ærlige skår-merkingen** (B1): `packages/ui/src/ExplanationPanel.tsx:174-176`
-   («Alle tall her er eksempeldata») og `RecipeDetail.tsx:970-974` («Eksempel-stemmer») bør omformuleres
-   til en kort, ikke-«test»-preget forklaring av at skårene er illustrative/foreløpig kalibrert (ikke
-   fjernes helt før B1 sier skårene er validerte). Behold usikkerhetsmerking som «Foreløpig»/«Ikke
-   vurdert ennå» (`packages/ui/src/score-logic.ts`) – det er legitim datakvalitet, ikke beta-preg.
-6. **UX-finpuss** (samle løse tråder): gå gjennom forside, oppskriftsliste/-side, ingrediensliste/-side og
+5. **Fjern eksempeldata-preget på skårene** (B1 = validerte): `packages/ui/src/ExplanationPanel.tsx:174-176`
+   («Alle tall her er eksempeldata») og `RecipeDetail.tsx:970-974` («Eksempel-stemmer») fjernes/omskrives
+   så skårene presenteres som appens reelle, kildeforankrede vurderinger. **Men:** behold
+   usikkerhets-/datakomplett­hets-merking som «Foreløpig»/«Ikke vurdert ennå»
+   (`packages/ui/src/score-logic.ts`, `ExplanationPanel.tsx:132`) – det er legitim datakvalitet, ikke
+   beta-preg, og er nettopp mekanismen som holder enheter uten ekte data fra å vises som falske validerte
+   skår. Kontroller at ingen enhet med internt `isExampleData: true` (placeholder) faktisk er `published`
+   med en skår som nå fremstår som validert; slike ruter til «ikke vurdert»/review i stedet.
+6. **Verifiser publiseringsgaten** holder linja: `published` krever fortsatt kilde + ekte data (ikke
+   placeholder). B1 endrer presentasjonen av validerte skår, ikke kravet om at publiserte tall er
+   kildebelagte.
+7. **UX-finpuss** (samle løse tråder): gå gjennom forside, oppskriftsliste/-side, ingrediensliste/-side og
    metode/kilder for konsistens, tomtilstander og språk. `/metode` og `/kilder` er allerede formulert som
    drift og trenger ikke test-opprydding.
 
 **Akseptansekriterier:** En vanlig besøkende møter ingen port, ingen «testimport», ingen «under
-utvikling»/«tidlig versjon». Ingredienssider viser rene, kildebelagte beskrivelser. Skår-merking er
-ærlig, men uten beta-preg. Provenance/kilder er urørt.
+utvikling»/«tidlig versjon», og skårene fremstår som reelle vurderinger. Ingredienssider viser rene,
+kildebelagte beskrivelser. Enheter uten ekte data vises ærlig som «ikke vurdert», aldri som falsk validert
+skår. Provenance/kilder er urørt.
 
-**Avhengigheter:** B1. Bør skje før Fase 5 (crawl), helst før bredere lansering.
+**Avhengigheter:** Ingen harde. Kan starte umiddelbart (lav risiko, høy synlig verdi).
 
-**Status:** [ ] Ikke startet.
+**Status:** [ ] Ikke startet – klar til å starte.
 
 ---
 
@@ -162,7 +165,8 @@ grunnlag for det manuelle kalibreringsløpet.
 **Akseptansekriterier:** Null oppskrifter, alle ingredienser + faktatall + Matvaretabellen-korpuset
 beholdt. Ingen foreldreløse rader. Skriptet er idempotent, guardet og testet.
 
-**Avhengigheter:** Fase 0 (ellers tømmes live-katalogen).
+**Avhengigheter:** B0 avgjort (ett miljø) → slettingen tømmer live-katalogen; gjør den bevisst i en rolig
+periode og vurder en «vi fyller på»-tomtilstand (Fase 0).
 
 **Status:** [ ] Ikke startet.
 
@@ -323,4 +327,9 @@ sjekkliste-variant i mellomtiden (denne tabellen), til e2e-laget er bygd.
 
 - **2026-07-02:** Dokument opprettet. Kartlegging av fire områder (test-/provenance-tekster, agent-
   pipeline inkl. utstyr, Routines/event-trigging, sletting + test-infrastruktur) fullført og oppsummert
-  over. Venter på beslutning B0 før destruktivt arbeid (Fase 2+). Fase 1 kan starte uavhengig.
+  over.
+- **2026-07-02:** Beslutninger tatt. **B0 = ett miljø (dev=prod)** – kalibrering/sletting skjer på live,
+  bevisst risiko. **B1 = anse skårene som validerte** – fjern eksempeldata-preg, men behold ærlig «ikke
+  vurdert»-tilstand for enheter uten ekte data (bevarer kildeprinsippet). Fase 0 lukket. Fase 1 er klar
+  til å starte og har ingen harde avhengigheter. Neste steg: implementer Fase 1 (fjern StartGate +
+  testimport-tekst i kode og DB-data + eksempeldata-preg på skår), i egen PR.
