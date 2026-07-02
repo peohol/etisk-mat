@@ -1,3 +1,4 @@
+import { WelfareSourceAnimal } from "@etisk-mat/domain";
 import generated from "./agent-gap-fill-suggestions.generated.json";
 
 /**
@@ -16,6 +17,8 @@ export interface GapFillAcquisitionView {
   nokPerKg?: number;
   productName?: string;
   product?: string;
+  /** Nærings-kilde-treffet (kun et hint for datalån – aldri et tall). */
+  match?: { ingredientId?: string; foodId?: string; foodName?: string; category?: string };
 }
 
 /** Ett bundlet gap-fill-forslag, slik det ble bakt inn fra agent-kjøringen. */
@@ -39,9 +42,9 @@ export interface AgentGapFillEntry {
 export interface GapFillReviewItem {
   ingredientId: string;
   ingredientName: string;
-  /** Kun dimensjoner admin faktisk kan godkjenne herfra (pris/miljø). */
-  dimension: "price" | "environment";
-  /** «Pris» / «Klima- og miljøtall» – dagligdags etikett. */
+  /** Dimensjoner admin kan godkjenne med ett klikk herfra (pris/miljø/dyrevelferd). */
+  dimension: "price" | "environment" | "welfare";
+  /** «Pris» / «Klima- og miljøtall» / «Dyrevelferd» – dagligdags etikett. */
   what: string;
   /** «‹Ingefær› mangler pris.» */
   problem: string;
@@ -49,6 +52,48 @@ export interface GapFillReviewItem {
   found: string;
   /** Admins egen notat, om noe (vises som «Din merknad»). */
   adminNote?: string;
+}
+
+/**
+ * Ett nærings-hull vist som en PEKER (ikke ett-klikks godkjenning). Næringsinnhold fylles ikke ved å
+ * skrive et nytt tall her: en eksisterende ingrediens får næring ved å «låne» fra en svært lik ingrediens
+ * (ADR 0130), og HVILKEN ingrediens som er lik nok er en menneskelig vurdering – ikke noe et maskin-treff
+ * kan avgjøre. Derfor peker vi admin til datalån-flaten i stedet, i klartekst.
+ */
+export interface NutritionGapPointer {
+  ingredientId: string;
+  ingredientName: string;
+  /** «‹Kesam› mangler næringsinnhold.» */
+  problem: string;
+  /** Dagligdags forklaring av at næring fylles via lån fra en lignende ingrediens. */
+  explanation: string;
+  /** Navnet systemet fant som ligner (kun et hint – admin velger selv på datalån-flaten). */
+  suggestedSimilar?: string;
+  /** Admins egen notat, om noe. */
+  adminNote?: string;
+}
+
+/**
+ * Dagligdagse etiketter for kildedyr (ADR 0136/0137/0141), keyet på hele `WelfareSourceAnimal`-
+ * vokabularet så en ny enum-verdi tvinger en oppdatering her (kompilerings-feil), aldri en stille tom
+ * etikett. Ingen sjargong: admin ser dyret på vanlig norsk.
+ */
+const WELFARE_ANIMAL_LABELS: Record<WelfareSourceAnimal, string> = {
+  melkeku: "ku (kumelk)",
+  verpehøne: "høne (egg)",
+  oppdrettslaks: "oppdrettslaks",
+  sau: "sau",
+  lam: "lam",
+  geit: "geit",
+  gris: "gris",
+  slaktekylling: "kylling",
+};
+
+/** Er oppslagsnøkkelen et kjent kildedyr vi kan vise/godkjenne? (Filtrerer bort «usikker»/ugyldig.) */
+function welfareAnimalLabel(lookupKey: string): string | undefined {
+  return WelfareSourceAnimal.safeParse(lookupKey).success
+    ? WELFARE_ANIMAL_LABELS[lookupKey as WelfareSourceAnimal]
+    : undefined;
 }
 
 /** Returnerer de rå, innebakte forslagene. */
@@ -70,6 +115,12 @@ export function buildGapFillReviewItems(
   entries: readonly AgentGapFillEntry[],
   approvedKeys: ReadonlySet<string> = new Set(),
   dismissedKeys: ReadonlySet<string> = new Set(),
+  /**
+   * Id-ene til ingredienser som trygt kan få et kildedyr (animalsk, ikke utenlandsk meieri). Når satt,
+   * filtreres velferds-forslag for ikke-kvalifiserte ingredienser BORT – så admin aldri ser en «Godkjenn
+   * og legg inn»-knapp som ville feilet på klikk (samme vakter som `saveWelfareSource`). Utelatt i tester.
+   */
+  welfareEligibleIds?: ReadonlySet<string>,
 ): GapFillReviewItem[] {
   const items: GapFillReviewItem[] = [];
   for (const entry of entries) {
@@ -99,8 +150,64 @@ export function buildGapFillReviewItems(
         found: "Foreslåtte klima- og miljøtall for denne råvaren (utslipp, arealbruk og vannbruk).",
         ...(entry.adminComment ? { adminNote: entry.adminComment } : {}),
       });
+    } else if (entry.dimension === "welfare") {
+      // Dyrevelferd følger DYRET ingrediensen kommer fra (ADR 0136). Agentens oppslagsnøkkel ER
+      // kildedyret; godkjenning legger det i kildedyr-registeret (ikke som `enter_data`-bevis), der
+      // velferds-skåren beregnes deterministisk fra dyrets rubrikk (prinsipp 9). Vis kun når nøkkelen
+      // er et kjent kildedyr – «usikker»/ugyldig kan ikke godkjennes trygt.
+      const label = welfareAnimalLabel(entry.lookupKey);
+      if (!label) continue;
+      // Vis kun forslag for ingredienser som faktisk KAN klassifiseres (samme vakter som godkjenningen):
+      // en ikke-kvalifisert ingrediens (utenlandsk meieri, ikke-animalsk, ukjent id) ville ellers gitt et
+      // kort som dead-ender med en feilmelding når admin trykker «Godkjenn og legg inn».
+      if (welfareEligibleIds && !welfareEligibleIds.has(entry.ingredientId)) continue;
+      items.push({
+        ingredientId: entry.ingredientId,
+        ingredientName: entry.ingredientName,
+        dimension: "welfare",
+        what: "Dyrevelferd",
+        problem: `«${entry.ingredientName}» mangler dyrevelferd.`,
+        found: `Dyrevelferd følger dyret ingrediensen kommer fra. Systemet foreslår: ${label}.`,
+        ...(entry.adminComment ? { adminNote: entry.adminComment } : {}),
+      });
     }
-    // Andre dimensjoner (næring/dyrevelferd) håndteres i egne flater – ikke vist her.
+    // Næring håndteres ikke som ett-klikks godkjenning her (se buildNutritionGapPointers).
   }
   return items.sort((a, b) => a.ingredientName.localeCompare(b.ingredientName, "nb"));
+}
+
+/**
+ * Bygger de ENKLE nærings-pekerne: hvert nærings-hull vises i klartekst med en henvisning til datalån-
+ * flaten (ADR 0130), der admin velger hvilken lignende ingrediens den skal låne næring fra. Vi legger
+ * IKKE inn et tall automatisk her: næring for en eksisterende ingrediens krever en likhets-vurdering
+ * (er de to ingrediensene like nok?) som bare et menneske kan gjøre – et maskin-treff er ikke bevis nok.
+ * Ren funksjon – testbar uten I/O. Skjuler hull som allerede er løst (`approvedKeys`, dvs. et næringslån
+ * finnes) eller valgt bort (`dismissedKeys`).
+ */
+export function buildNutritionGapPointers(
+  entries: readonly AgentGapFillEntry[],
+  approvedKeys: ReadonlySet<string> = new Set(),
+  dismissedKeys: ReadonlySet<string> = new Set(),
+): NutritionGapPointer[] {
+  const pointers: NutritionGapPointer[] = [];
+  for (const entry of entries) {
+    if (entry.dimension !== "nutrition") continue;
+    const key = gapKey(entry.ingredientId, entry.dimension);
+    if (approvedKeys.has(key) || dismissedKeys.has(key)) continue;
+    // Navnet på matvaren systemet fant som ligner – kun et hint (admin velger selv utlåner på datalån-
+    // flaten). Vises bare når det finnes; aldri en rå id.
+    const similar = entry.acquisition?.match?.foodName;
+    pointers.push({
+      ingredientId: entry.ingredientId,
+      ingredientName: entry.ingredientName,
+      problem: `«${entry.ingredientName}» mangler næringsinnhold.`,
+      explanation:
+        "Næringsinnhold fylles ved å la ingrediensen «låne» næring fra en svært lik ingrediens som " +
+        "allerede har tall. Du velger selv hvilken ingrediens som er lik nok, på siden «Datalån mellom " +
+        "ingredienser».",
+      ...(similar ? { suggestedSimilar: similar } : {}),
+      ...(entry.adminComment ? { adminNote: entry.adminComment } : {}),
+    });
+  }
+  return pointers.sort((a, b) => a.ingredientName.localeCompare(b.ingredientName, "nb"));
 }

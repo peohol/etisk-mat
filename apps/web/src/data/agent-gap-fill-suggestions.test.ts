@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildGapFillReviewItems,
+  buildNutritionGapPointers,
   gapKey,
   type AgentGapFillEntry,
 } from "./agent-gap-fill-suggestions";
@@ -63,14 +64,119 @@ describe("buildGapFillReviewItems", () => {
     expect(items.map((i) => i.dimension)).toEqual(["price"]);
   });
 
-  it("hopper over dimensjoner som ikke kan godkjennes herfra (velferd/næring)", () => {
-    const welfare = priceEntry({ dimension: "welfare", key: "x__welfare" });
+  it("viser dyrevelferd i klartekst når kildedyret er kjent", () => {
+    const welfare = priceEntry({
+      dimension: "welfare",
+      key: "ing-kjernemelk__welfare",
+      ingredientId: "ing-kjernemelk",
+      ingredientName: "Kjernemelk",
+      lookupKey: "melkeku",
+      acquisition: { dimension: "welfare" },
+    });
+    const items = buildGapFillReviewItems([welfare]);
+    expect(items).toHaveLength(1);
+    expect(items[0]!.dimension).toBe("welfare");
+    expect(items[0]!.what).toBe("Dyrevelferd");
+    expect(items[0]!.problem).toBe("«Kjernemelk» mangler dyrevelferd.");
+    expect(items[0]!.found).toContain("ku");
+    // Ingen rå kildedyr-kode i klartekst.
+    expect(JSON.stringify(items)).not.toContain("melkeku");
+  });
+
+  it("skjuler et velferdsforslag for en ikke-kvalifisert ingrediens (samme vakter som godkjenningen)", () => {
+    const welfare = priceEntry({
+      dimension: "welfare",
+      key: "ing-mvt-parmesan__welfare",
+      ingredientId: "ing-mvt-parmesan",
+      ingredientName: "Parmesan",
+      lookupKey: "melkeku",
+      acquisition: { dimension: "welfare" },
+    });
+    // Kildedyret er gyldig (melkeku), men ingrediensen er ikke i det kvalifiserte settet → skjules.
+    const eligible = new Set(["ing-kjernemelk"]);
+    expect(buildGapFillReviewItems([welfare], new Set(), new Set(), eligible)).toHaveLength(0);
+    // Uten et eligible-sett (tester/statisk) filtreres det ikke bort.
+    expect(buildGapFillReviewItems([welfare])).toHaveLength(1);
+  });
+
+  it("hopper over et velferdsforslag med ukjent/usikkert kildedyr", () => {
+    const bad = priceEntry({
+      dimension: "welfare",
+      key: "x__welfare",
+      lookupKey: "kalkun",
+      acquisition: { dimension: "welfare" },
+    });
+    expect(buildGapFillReviewItems([bad])).toHaveLength(0);
+  });
+
+  it("holder næring UTE av ett-klikks-lista (håndteres via datalån)", () => {
     const nutrition = priceEntry({ dimension: "nutrition", key: "x__nutrition" });
-    expect(buildGapFillReviewItems([welfare, nutrition])).toHaveLength(0);
+    expect(buildGapFillReviewItems([nutrition])).toHaveLength(0);
+  });
+
+  it("skjuler et godkjent kildedyr (dyrevelferd finnes live)", () => {
+    const welfare = priceEntry({
+      dimension: "welfare",
+      key: "ing-kjernemelk__welfare",
+      ingredientId: "ing-kjernemelk",
+      lookupKey: "melkeku",
+      acquisition: { dimension: "welfare" },
+    });
+    const approved = new Set([gapKey("ing-kjernemelk", "welfare")]);
+    expect(buildGapFillReviewItems([welfare], approved)).toHaveLength(0);
   });
 
   it("hopper over et prisforslag uten et kr/kg-tall", () => {
     const noPrice = priceEntry({ acquisition: { dimension: "price", status: "no_match" } });
     expect(buildGapFillReviewItems([noPrice])).toHaveLength(0);
+  });
+});
+
+function nutritionEntry(overrides: Partial<AgentGapFillEntry> = {}): AgentGapFillEntry {
+  return {
+    key: "ing-kesam__nutrition",
+    ingredientId: "ing-kesam",
+    ingredientName: "Kesam",
+    dimension: "nutrition",
+    lookupKey: "kesam",
+    confidence: 0.6,
+    rationale: "…",
+    provenanceRunId: "run-3",
+    acquisition: {
+      dimension: "nutrition",
+      status: "acquired",
+      match: { ingredientId: "ing-mvt-kvarg", foodName: "Kvarg, mager" },
+    },
+    ...overrides,
+  };
+}
+
+describe("buildNutritionGapPointers", () => {
+  it("peker nærings-hull til datalån i klartekst, med et lignende-hint", () => {
+    const pointers = buildNutritionGapPointers([nutritionEntry(), priceEntry()]);
+    expect(pointers).toHaveLength(1);
+    expect(pointers[0]!.problem).toBe("«Kesam» mangler næringsinnhold.");
+    expect(pointers[0]!.explanation).toContain("låne");
+    expect(pointers[0]!.suggestedSimilar).toBe("Kvarg, mager");
+    // Ingen sjargong/id-er/kommandoer.
+    const blob = JSON.stringify(pointers);
+    for (const jargon of ["ing-mvt", "lookupKey", "acquire", "pnpm", "borrow", "enter_data"]) {
+      expect(blob).not.toContain(jargon);
+    }
+  });
+
+  it("skjuler et nærings-hull som allerede er løst (næringslån finnes) eller valgt bort", () => {
+    const approved = new Set([gapKey("ing-kesam", "nutrition")]);
+    expect(buildNutritionGapPointers([nutritionEntry()], approved)).toHaveLength(0);
+    const dismissed = new Set([gapKey("ing-kesam", "nutrition")]);
+    expect(buildNutritionGapPointers([nutritionEntry()], new Set(), dismissed)).toHaveLength(0);
+  });
+
+  it("utelater lignende-hintet når systemet ikke fant et treff", () => {
+    const pointers = buildNutritionGapPointers([
+      nutritionEntry({ acquisition: { dimension: "nutrition", status: "no_match" } }),
+    ]);
+    expect(pointers).toHaveLength(1);
+    expect(pointers[0]!.suggestedSimilar).toBeUndefined();
   });
 });
