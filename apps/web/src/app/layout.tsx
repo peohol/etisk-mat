@@ -3,7 +3,6 @@ import { Suspense, type ReactNode } from "react";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { NavigationLoader } from "@/components/NavigationLoader";
-import { StartGate } from "@/components/StartGate";
 import { resolveSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
@@ -11,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(resolveSiteUrl()),
   title: "Etisk mat",
   description:
-    "Kildebelagte oppskrifter standardisert til norsk bokmål, med forklarbare skårer (under utvikling).",
+    "Kildebelagte oppskrifter standardisert til norsk bokmål, med forklarbare skårer for helse, miljø, dyrevelferd, etikk og pris.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -23,8 +22,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <NavigationLoader />
         </Suspense>
         <AppShell>{children}</AppShell>
-        {/* Startside-gate: ligger sist/øverst og dekker siden til man har passert (trippelklikk). */}
-        <StartGate />
       </body>
     </html>
   );

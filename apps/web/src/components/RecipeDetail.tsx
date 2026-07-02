@@ -12,14 +12,12 @@ import {
 } from "@etisk-mat/scoring";
 import {
   BandLegend,
-  CaveatBox,
   Chip,
   DETAIL_DIMENSIONS,
   EmptyInline,
   ExplanationPanel,
   Icon,
   NutritionPanel,
-  RatingHistogram,
   RatingStars,
   ScoreRow,
   scoreState,
@@ -981,24 +979,6 @@ export function RecipeDetail({
               }
             >
               <RecipeUserRatings {...userRatings} />
-            </Section>
-          ) : recipe.rating && recipe.rating.count > 0 ? (
-            <Section
-              title="Brukervurderinger"
-              right={
-                <RatingStars
-                  average={recipe.rating.average}
-                  count={recipe.rating.count}
-                  size={15}
-                />
-              }
-            >
-              <RatingHistogram distribution={recipe.rating.distribution} />
-              <CaveatBox icon="info">
-                Eksempel-stemmer. Når innlogging og lagring er på plass, kan brukere selv gi
-                terningkast fra 1 til 5. Søylene er normalisert, så høyden viser fordeling – ikke
-                antall stemmer.
-              </CaveatBox>
             </Section>
           ) : null}
         </div>

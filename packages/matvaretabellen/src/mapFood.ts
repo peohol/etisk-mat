@@ -777,9 +777,12 @@ function mapRow(row: SnapshotRow): RowImport {
     canonicalName: selection.canonicalName,
     slug: selection.slug,
     category: selection.category,
+    // Brukerrettet beskrivelse: ren kildehenvisning uten interne utvalgs-/reviewnotater.
+    // Utvalgs-begrunnelsen (`selection.rationale`) er intern og holdes utenfor description;
+    // den er fortsatt tilgjengelig via selection-fixturene for admin-/dev-flater.
     description:
-      `Kildebasert testimport fra ${MATVARETABELLEN_TITLE} (matvarekode ${raw.foodId}: ` +
-      `«${raw.foodName}»). Næringsverdier per 100 g. ${selection.rationale}`,
+      `Næringsverdier fra ${MATVARETABELLEN_TITLE} (matvarekode ${raw.foodId}: ` +
+      `«${raw.foodName}»), oppgitt per 100 g.`,
     ...portionMeasures,
     evidenceIds,
     status: "needs_review",
