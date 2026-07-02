@@ -366,6 +366,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           godkjenning (ett klikk) der. Flyten er dermed BEVIST i drift; Fase 5 er komplett.
           **Oppfølging (repo-eier-tilbakemelding etter #454):** `/admin/gap-fill` manglet en egen knapp
           i admin-menyen – «Forslag» er lagt til i `AdminNav` (ved siden av «Mangler»).
+    - [x] **Slice 4c-oppfølging – lukk nærings-hint når næringslån opprettes (ADR 0150):** `saveDataBorrow`
+          (`/admin/data-borrow`) lukker nå nærings-hintet best-effort etter et vellykket næringslån (speiler
+          `approveGapFill`), og revaliderer `/admin/gap-fill` + `/admin/gaps` så «fyll hull»-køen oppdateres
+          umiddelbart. Blokkerer aldri lagringen om lukkingen feiler. Lukker det kjente hullet fra ADR 0150
+          («Sendt til agentene»-markøren blir ikke lenger hengende). Ny test på server-handlingen.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

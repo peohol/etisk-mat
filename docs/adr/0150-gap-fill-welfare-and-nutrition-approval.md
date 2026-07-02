@@ -83,6 +83,9 @@ Skjuling («Ikke nå») bruker samme `dismissGapFill` (hint → `dismissed`) for
   bygger nærings-pekerne. Begge er rene og testet.
 - `approveGapFill` ruter velferd til `saveWelfareSource` (gjenbruk av vaktene), pris/miljø
   materialiserer som før (ADR 0149).
-- Næring lukkes ikke automatisk fra hint-køen når et lån opprettes (det håndteres ikke av datalån-
-  flaten). Hint-raden er da kun kosmetisk; selve hullet forsvinner uansett når lånet finnes. Kan
-  strammes senere om ønskelig.
+- Næring lukkes nå automatisk fra hint-køen når et NÆRINGSLÅN opprettes: `saveDataBorrow`
+  (`/admin/data-borrow`) lukker nærings-hintet best-effort etter vellykket lagring – speiler
+  mønsteret i `approveGapFill`. Lukkingen blokkerer aldri lagringen (lånet er allerede lagret; en
+  gjenliggende hint-rad er kun kosmetikk), og `saveDataBorrow` revaliderer nå også `/admin/gap-fill`
+  og `/admin/gaps` slik at «fyll hull»-køen oppdateres umiddelbart. (Historisk: dette ble tidligere
+  bevisst utelatt fordi datalån-flaten ikke eier hint-køen; det er nå strammet.)
