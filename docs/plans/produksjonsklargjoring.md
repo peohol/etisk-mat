@@ -208,7 +208,9 @@ Endringer er versjonerte og testdekket.
 
 **Avhengigheter:** Fase 2 (ren tavle). Gjenbruker eksisterende review-/apply-lag.
 
-**Status:** [ ] Ikke startet.
+**Status:** [~] Påbegynt 2026-07-02: oppgave 2 (ingrediens-matcheren, funn #2 + #5) er løst og
+testdekket (ADR 0153). Gjenstår: utstyrslaget (oppgave 3), øvrige Fase A-funn (oppgave 4) og
+iterasjonsløpet (oppgave 1/5).
 
 ---
 
@@ -353,3 +355,16 @@ sjekkliste-variant i mellomtiden (denne tabellen), til e2e-laget er bygd.
     «(eksempel)»-merket på eksempel-substitusjoner (ærlig datamerking på ikke-publisert innhold).
   - Verifisert: `pnpm lint` + `typecheck` + `test` (2296 grønne) + `next build`. Datamigrasjonen
     kjøres mot DEV via `migrate-supabase-development.yml` når PR-en er merget (logg under).
+- **2026-07-02 (Fase 1 datamigrasjon KJØRT og verifisert):** PR #460 merget; workflowen
+  `migrate-supabase-development.yml` trigget autonomt (run 28617578700) – 60/60 migrasjoner OK.
+  Verifisert over PostgREST: 0 rader igjen med «Kildebasert testimport…», eksisterende rader har den
+  nye malen («Næringsverdier fra Matvaretabellen (matvarekode …), oppgitt per 100 g.»). **Fase 1 er
+  dermed komplett (kode + data).**
+- **2026-07-02 (Fase 3, del 1 – ingrediens-matcheren, ADR 0153):** token-/form-lag i
+  `matchFood.ts` (ordrekkefølge-uavhengig kjerne-token-match, hylleform-kompatibilitet
+  malt↔tørket↔frø med form-konflikt mot ferskvare, sammensatt-ords-ekvivalens med genitiv-s-fuge,
+  alias «kajenne»→«cayenne», hylleform-unntak i bearbeidings-straffen) + slug-disambiguering ved
+  variant-kollisjon i `runNutritionAcquire`/`proposeSelection` («Pepper, cayenne, rød» →
+  `pepper-cayenne`, funn #5). Alle tre Fase A-bommene (funn #2: «koriander malt», «kajennepepper»,
+  «laurbærblad») er nå testdekket og auto-matcher trygt; to likeverdige hylleformer gir fortsatt
+  ærlig `ambiguous` → review. 14 nye tester (matchFood/acquireFood/acquireRunner).

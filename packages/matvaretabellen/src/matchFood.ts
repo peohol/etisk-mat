@@ -1,11 +1,24 @@
 /**
- * Matching av et ingrediensnavn (norsk bokmål) mot en Matvaretabellen-matvare (ADR 0073).
+ * Matching av et ingrediensnavn (norsk bokmål) mot en Matvaretabellen-matvare (ADR 0073/0153).
  *
  * REN logikk – ingen nettverk. Heuristikken foretrekker basis-/råvaren: eksakt navn, så basisnavnet
  * (delen før komma, f.eks. «Gulrot» i «Gulrot, norsk, rå»), så «rå», og straffer sammensatte/bearbeidede
  * navn (barnemat, kokt, saus, «… og …»). Kortere navn vinner ved likhet. Et substring-treff alene gir
  * IKKE auto-match (ellers ville «gulrot» matchet «Barnemat … gulrot og potet»). Usikre treff skal til
  * menneskelig review – mappingen (matvarekode → ingrediens) er kvalitetsgaten (jf. INGREDIENT_SELECTION).
+ *
+ * Token-laget (ADR 0153, Fase A-funn #2): i tillegg til navne-/basisnavn-tierne matches ord-tokens
+ * ordrekkefølge-uavhengig, med
+ *   - FORM-tokens («malt», «tørket», «frø», «pulver» …) som behandles som innbyrdes kompatible
+ *     hylleformer: «koriander malt» treffer «Korianderfrø» og «Koriander, tørket», men IKKE
+ *     «Koriander, rå» (form-konflikt).
+ *   - sammensatt-ords-ekvivalens for ett-ords-spørringer: «cayennepepper» treffer «Pepper, cayenne, rød»
+ *     (kjerne-tokens konkatenert, begge rekkefølger, med genitiv-s-toleranse).
+ *   - en liten alias-tabell for norske stavevarianter («kajenne» → «cayenne»).
+ *   - tørket-/hylleform-unntak i straffen: når basisnavnet er et eksakt treff og matvarens eneste
+ *     bearbeidings-markør er en hylleform («Laurbærblad, tørket», «Erter, tørre»), straffes den ikke –
+ *     for slike varer ER hylleformen basisvaren. En rå variant vinner fortsatt når den finnes
+ *     (rå-bonusen består).
  */
 
 /** Den delen av en API-matvare matchingen trenger. */
@@ -32,13 +45,125 @@ function normalize(value: string): string {
 // katalognavnene. Vi folder KUN i likhets-/prefiks-/substring-testene; «rå»/«norsk»-bonusene beholdes
 // på de UFOLDEDE tokenene (ellers ville «rå»→«ra» mistet råvare-bonusen).
 
+/**
+ * Norske stavevarianter → katalogets skrivemåte (brukes på FOLDEDE verdier). Bevisst liten og
+ * kuratert: kun varianter vi har sett bomme i praksis (Fase A-funn #2). Substring-erstatning slik
+ * at også sammensetninger dekkes («kajennepepper» → «cayennepepper»).
+ */
+const FOLDED_ALIASES: readonly (readonly [string, string])[] = [["kajenne", "cayenne"]];
+
+/** Folder diakritikk OG normaliserer kjente stavevarianter (kun til sammenligning, aldri visning). */
+function foldAlias(value: string): string {
+  let folded = fold(value);
+  for (const [variant, canonical] of FOLDED_ALIASES) {
+    folded = folded.replaceAll(variant, canonical);
+  }
+  return folded;
+}
+
 /** Bearbeidings-/sammensetnings-markører som gjør en matvare til et dårligere basisvare-treff. */
 const PROCESSED_MARKERS =
   /(barnemat|baby|tilberedt|kokt|stekt|bakt|grillet|fryst|frossen|hermetis|soltørk|tørket|tørr\b|innlag|marinert|lake|avrent|konsentr|gratin|puré|pure\b|pulver|saus|gryte|suppe|paté|røkt|salt(et)?|panert| og )/;
 
+/**
+ * Hylleform-tokens (FOLDEDE): måter en vare selges/lagres på der formen fortsatt ER basisvaren
+ * (krydder males/tørkes, belgfrukter tørkes). Innbyrdes kompatible i token-matchingen: en spørring
+ * som ber om «malt» godtar «tørket»/«frø»-varianten. Bevisst ULIKT prep-ord som «hakket»/«revet»
+ * (tilberedning av FERSK vare – de skal fortsatt matche råvaren) – de er ikke tokens i spørringen
+ * etter parseIngredientName (kuttes ved komma), og behandles ikke her.
+ */
+const SHELF_FORM_TOKENS = new Set(["malt", "torket", "torr", "torre", "pulver", "fro", "knust"]);
+
+/** Fersk-markører (FOLDEDE): står i motsetning til en etterspurt hylleform. */
+const FRESH_TOKENS = new Set(["ra", "fersk", "frisk"]);
+
+/**
+ * Hylleform-markører som IKKE skal straffe et eksakt basisnavn-treff (UFOLDEDE ord-tokens fra
+ * matvarenavnet): for varer som kun finnes tørket/malt («Laurbærblad, tørket», «Erter, tørre») er
+ * hylleformen basisvaren. Rå-bonusen gjør at en rå variant fortsatt vinner der begge finnes.
+ * «pulver» er BEVISST utelatt (pulver er en større transformasjon enn tørking/maling).
+ */
+const UNPENALIZED_SHELF_TOKENS = new Set(["tørket", "tørr", "tørre", "malt", "frø", "knust"]);
+
 /** Ord-tokens i et matvarenavn (norsk-bevisst: æ/ø/å teller som bokstaver). */
 function words(value: string): Set<string> {
   return new Set(value.split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+}
+
+/** Kompound-suffikser som skilles ut som hylleform når de avslutter et token («korianderfrø»). */
+const COMPOUND_FORM_SUFFIXES = ["fro", "pulver"] as const;
+
+interface TokenParts {
+  /** Kjerne-tokens (FOLDEDE, alias-normaliserte), uten form-/fersk-tokens. */
+  cores: string[];
+  /** Hylleform-tokens (FOLDEDE) funnet som egne ord eller kompound-suffiks. */
+  forms: string[];
+  /** Har navnet en fersk-markør («rå»/«fersk»/«frisk»)? */
+  fresh: boolean;
+}
+
+/**
+ * Dekomponerer et navn i kjerne- og form-tokens (på FOLDEDE, alias-normaliserte tokens).
+ * Kompound-suffiks skilles ut: «korianderfrø» → kjerne «koriander» + form «frø»;
+ * «hvitløkspulver» → kjerne «hvitløk(s)» + form «pulver» (genitiv-s håndteres i tokenEquals).
+ */
+function decompose(value: string): TokenParts {
+  const cores: string[] = [];
+  const forms: string[] = [];
+  let fresh = false;
+  for (const raw of words(value)) {
+    const token = foldAlias(raw);
+    if (FRESH_TOKENS.has(token)) {
+      fresh = true;
+      continue;
+    }
+    if (SHELF_FORM_TOKENS.has(token)) {
+      forms.push(token);
+      continue;
+    }
+    const suffix = COMPOUND_FORM_SUFFIXES.find(
+      (s) => token.endsWith(s) && token.length > s.length + 2,
+    );
+    if (suffix) {
+      cores.push(token.slice(0, -suffix.length));
+      forms.push(suffix);
+      continue;
+    }
+    cores.push(token);
+  }
+  return { cores, forms, fresh };
+}
+
+/** Token-likhet med genitiv-s-toleranse («senneps» ↔ «sennep» i «sennepsfrø»). */
+function tokenEquals(a: string, b: string): boolean {
+  return a === b || a === `${b}s` || `${a}s` === b;
+}
+
+/** Mengde-likhet av kjerne-tokens (rekkefølge-uavhengig, s-toleranse; små mengder → grådig OK). */
+function coresEqual(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length || a.length === 0) return false;
+  const remaining = [...b];
+  for (const token of a) {
+    const index = remaining.findIndex((candidate) => tokenEquals(token, candidate));
+    if (index === -1) return false;
+    remaining.splice(index, 1);
+  }
+  return true;
+}
+
+/**
+ * Ett-ords-spørring mot et flerords-katalognavn: matcher når spørringen er konkatenasjonen av to av
+ * matvarens kjerne-tokens (begge rekkefølger, med/uten genitiv-s-fuge): «cayennepepper» ↔
+ * «Pepper, cayenne, rød». Fanger norske sammensatte ord som katalogen skriver komma-delt.
+ */
+function compoundEqualsCores(query: string, cores: readonly string[]): boolean {
+  for (const first of cores) {
+    for (const second of cores) {
+      if (first === second) continue;
+      if (query === `${first}${second}` || query === `${first}s${second}`) return true;
+    }
+  }
+  return false;
 }
 
 /** Scorer én matvare mot et normalisert navn. 0 = ingen relevans. */
@@ -48,14 +173,30 @@ function scoreFood(food: MatchableFood, normalizedName: string): number {
   const keywords = (food.searchKeywords ?? []).map(normalize);
 
   // Diakritikk-uavhengig sammenligning (slug-utledede ASCII-navn ↔ aksentuerte katalognavn).
-  const foldedName = fold(normalizedName);
-  const foldedFoodName = fold(foodName);
-  const foldedBase = fold(base);
-  const foldedKeywords = keywords.map(fold);
+  const foldedName = foldAlias(normalizedName);
+  const foldedFoodName = foldAlias(foodName);
+  const foldedBase = foldAlias(base);
+  const foldedKeywords = keywords.map(foldAlias);
+
+  const query = decompose(normalizedName);
+  const foodParts = decompose(foodName);
+  const queryWantsForm = query.forms.length > 0;
+  // Token-lag: kjerne-tokens like (rekkefølge-uavhengig) → basisnavn-aktig treff.
+  const tokenMatch = coresEqual(query.cores, foodParts.cores);
+  // Form-kompatibelt token-treff: spørringen ber om en hylleform og matvaren HAR en (malt↔tørket↔frø).
+  const formCompatible = queryWantsForm && tokenMatch && foodParts.forms.length > 0;
+  // Sammensatt-ord: «cayennepepper» ↔ kjerne-tokens {pepper, cayenne}.
+  const compoundMatch =
+    query.cores.length === 1 &&
+    !queryWantsForm &&
+    compoundEqualsCores(foldedName, foodParts.cores);
 
   let score = 0;
   if (foldedFoodName === foldedName) score += 100;
   else if (foldedBase === foldedName) score += 80;
+  else if (compoundMatch) score += 80;
+  else if (formCompatible) score += 90;
+  else if (tokenMatch) score += 72;
   else if (foldedBase.startsWith(`${foldedName} `)) score += 35;
   else if (foldedKeywords.includes(foldedName)) score += 30;
   else if (foldedFoodName.includes(foldedName)) score += 8;
@@ -63,12 +204,31 @@ function scoreFood(food: MatchableFood, normalizedName: string): number {
 
   // VIKTIG: token-sjekk, IKKE /\brå\b/ – «å» er ikke et \w-tegn, så ordgrense-regexen bommer på «rå».
   const tokens = words(foodName);
-  if (tokens.has("rå")) score += 25; // foretrekk råvaren
+  // Rå-bonusen gjelder kun når spørringen IKKE ber om en hylleform («koriander malt» skal ikke løfte
+  // «Koriander, rå»); en fersk vare er tvert imot en form-KONFLIKT da (straffes under).
+  if (tokens.has("rå") && !queryWantsForm) score += 25; // foretrekk råvaren
   if (tokens.has("norsk")) score += 4; // norsk kontekst, lett vekt
+  if (queryWantsForm && foodParts.fresh) score -= 22; // form-konflikt: bedt om malt/tørket, varen er rå
+
   // Ikke straff bearbeidings-markøren når SELVE søkeordet er en slik vare (chilisaus, bakepulver):
   // straffen finnes for å hindre at en RÅVARE-spørring matcher et bearbeidet produkt («gulrot» →
   // «gulrotsuppe»), ikke for å utelukke produktet når det er nettopp det man søker etter.
-  if (PROCESSED_MARKERS.test(foodName) && !PROCESSED_MARKERS.test(normalizedName)) score -= 22;
+  // Unntak i tillegg (ADR 0153): form-kompatible token-treff («koriander malt» → «Koriander, tørket»)
+  // og eksakte basisnavn-treff der matvarens ENESTE markør-tokens er hylleformer
+  // («Laurbærblad, tørket») – der ER hylleformen basisvaren.
+  const shelfOnlyBaseMatch =
+    foldedBase === foldedName &&
+    [...tokens].every(
+      (token) => !PROCESSED_MARKERS.test(token) || UNPENALIZED_SHELF_TOKENS.has(token),
+    );
+  if (
+    PROCESSED_MARKERS.test(foodName) &&
+    !PROCESSED_MARKERS.test(normalizedName) &&
+    !formCompatible &&
+    !shelfOnlyBaseMatch
+  ) {
+    score -= 22;
+  }
   return score;
 }
 
@@ -105,7 +265,8 @@ export interface AutoMatchResult {
 
 /**
  * Avgjør om vi trygt kan auto-hente: topptreffet må være et tydelig basisvare-treff (score ≥ 80,
- * dvs. eksakt navn eller basisnavn) OG ha klar margin (≥ 15) til nest beste. Ellers → review.
+ * dvs. eksakt navn, basisnavn, sammensatt-ord eller form-kompatibelt token-treff) OG ha klar margin
+ * (≥ 15) til nest beste. Ellers → review.
  */
 export function bestAutoMatch(foods: readonly MatchableFood[], name: string): AutoMatchResult {
   const candidates = rankFoodMatches(foods, name);

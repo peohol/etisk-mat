@@ -283,4 +283,22 @@ describe("proposeSelection", () => {
   it("kaster hvis navnet ikke gir en brukbar slug", () => {
     expect(() => proposeSelection(buildApiFood({ foodName: "—" }))).toThrow();
   });
+
+  it("disambiguate bruker de to første komma-segmentene (ADR 0153, funn #5: cayenne↔pepper)", () => {
+    const selection = proposeSelection(
+      buildApiFood({ foodId: "06.165", foodName: "Pepper, cayenne, rød", foodGroupId: "06.0" }),
+      { disambiguate: true },
+    );
+    expect(selection.slug).toBe("pepper-cayenne");
+    expect(selection.ingredientId).toBe("ing-mvt-pepper-cayenne");
+    expect(selection.canonicalName).toBe("Pepper, cayenne");
+  });
+
+  it("disambiguate uten variant-segment gir samme slug som basisnavnet (fanges som kollisjon)", () => {
+    const plain = proposeSelection(buildApiFood({ foodName: "Bakepulver" }));
+    const disambiguated = proposeSelection(buildApiFood({ foodName: "Bakepulver" }), {
+      disambiguate: true,
+    });
+    expect(disambiguated.slug).toBe(plain.slug);
+  });
 });
