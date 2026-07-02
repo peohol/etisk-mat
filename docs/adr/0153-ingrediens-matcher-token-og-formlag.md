@@ -46,7 +46,12 @@ beholdes):
 6. **Slug-disambiguering ved kollisjon (funn #5):** når `proposeSelection`-basisnavnet kolliderer med
    en eksisterende mapping, prøver `runNutritionAcquire` ett nytt forslag med de TO første
    komma-segmentene («Pepper, cayenne, rød» → slug «pepper-cayenne», navn «Pepper, cayenne»). Først
-   når også dette kolliderer, rapporteres kollisjon.
+   når også dette kolliderer, rapporteres kollisjon. **Avgrensning (Codex P2):** disambiguering skjer
+   KUN når andre-segmentet er et ekte variant-/sortsnavn – tilstands-/opprinnelses-deskriptorer
+   («importert», «norsk», «rå», «kokt», «økologisk» …, se `NON_DISTINCT_VARIANT_SEGMENTS`) gjør ikke
+   varen til en egen ingrediens, så «Gulrot, importert, rå» mot eksisterende `ing-mvt-gulrot` forblir
+   en kollisjon på review-stien. Kollisjonsvernet mot at to Matvaretabellen-varianter av samme
+   basisvare blir to ingredienser består dermed.
 
 Auto-match-terskelen (score ≥ 80 og margin ≥ 15) er uendret. To kompatible hylleformer i katalogen
 («Korianderfrø» OG «Koriander, tørket») gir bevisst `ambiguous` → menneskelig review med kandidatliste

@@ -18,6 +18,7 @@ import { bestAutoMatch, type FoodMatch } from "./matchFood";
 import {
   buildAcquiredRow,
   findSelectionCollision,
+  isDistinctVariantSegment,
   mergeSourceCodes,
   proposeSelection,
   rowSourceIds,
@@ -112,16 +113,22 @@ export async function runNutritionAcquire(
   if (collision) {
     // Andre forsøk (ADR 0153, Fase A-funn #5): utvid basisnavnet med variant-segmentet
     // («Pepper, cayenne, rød» → «pepper-cayenne») så varianten kan hentes som egen ingrediens
-    // i stedet for å avvises fordi den rene basisvaren allerede finnes.
-    const disambiguated = proposeSelection(food, {
-      ...(opts.category ? { category: opts.category } : {}),
-      ...(opts.categoryFallback ? { categoryFallback: opts.categoryFallback } : {}),
-      disambiguate: true,
-    });
-    const stillColliding = findSelectionCollision(disambiguated, combined);
-    if (disambiguated.slug !== selection.slug && !stillColliding) {
-      selection = disambiguated;
-      collision = undefined;
+    // i stedet for å avvises fordi den rene basisvaren allerede finnes. KUN når segmentet er et
+    // ekte variant-/sortsnavn (Codex P2): tilstands-/opprinnelses-deskriptorer («importert»,
+    // «rå», «norsk» …) gjør IKKE varen til en egen ingrediens – slike kollisjoner beholdes på
+    // review-stien, så to Matvaretabellen-varianter av samme basisvare aldri blir to ingredienser.
+    const variantSegment = food.foodName.split(",")[1]?.trim();
+    if (isDistinctVariantSegment(variantSegment)) {
+      const disambiguated = proposeSelection(food, {
+        ...(opts.category ? { category: opts.category } : {}),
+        ...(opts.categoryFallback ? { categoryFallback: opts.categoryFallback } : {}),
+        disambiguate: true,
+      });
+      const stillColliding = findSelectionCollision(disambiguated, combined);
+      if (disambiguated.slug !== selection.slug && !stillColliding) {
+        selection = disambiguated;
+        collision = undefined;
+      }
     }
   }
   if (collision) {

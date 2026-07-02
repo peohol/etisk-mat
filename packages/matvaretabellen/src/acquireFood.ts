@@ -153,6 +153,47 @@ export function mergeSourceCodes(
   return merged;
 }
 
+/**
+ * Tilstands-/opprinnelses-deskriptorer som IKKE gjør en matvare til en egen ingrediens (Codex P2 på
+ * ADR 0153): «Gulrot, importert, rå» er fortsatt gulrot – kolliderer den med `ing-mvt-gulrot`, skal
+ * den til review, ikke bli en egen `ing-mvt-gulrot-importert`. Kun segmenter utenfor denne lista
+ * (ekte varietet-/sortsnavn som «cayenne») kvalifiserer for slug-disambiguering.
+ */
+const NON_DISTINCT_VARIANT_SEGMENTS = new Set([
+  "norsk",
+  "importert",
+  "utenlandsk",
+  "rå",
+  "kokt",
+  "stekt",
+  "bakt",
+  "grillet",
+  "fersk",
+  "frisk",
+  "fryst",
+  "frossen",
+  "tørket",
+  "tørr",
+  "tørre",
+  "hermetisk",
+  "økologisk",
+  "saltet",
+  "røkt",
+  "uspesifisert",
+  "pasteurisert",
+  "upasteurisert",
+]);
+
+/**
+ * Er matvarens andre komma-segment et ekte variant-/sortsnavn (→ kandidat for disambiguering), og
+ * ikke bare en tilstands-/opprinnelses-deskriptor? Ren funksjon; `undefined`-segment gir `false`.
+ */
+export function isDistinctVariantSegment(segment: string | undefined): boolean {
+  if (segment === undefined) return false;
+  const normalized = segment.trim().toLowerCase();
+  return normalized.length > 0 && !NON_DISTINCT_VARIANT_SEGMENTS.has(normalized);
+}
+
 export interface ProposeSelectionOptions {
   /** Overstyr utledet kategori (review). */
   category?: IngredientCategory;

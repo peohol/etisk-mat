@@ -82,6 +82,32 @@ describe("runNutritionAcquire – slug-kollisjon og disambiguering (ADR 0153, Fa
     expect(result.status).toBe("collision");
   });
 
+  it("disambiguerer IKKE tilstands-/opprinnelses-varianter (Codex P2: «Gulrot, importert, rå»)", async () => {
+    // ing-mvt-gulrot representerer det reviewede gulrot-valget; en annen Matvaretabellen-variant av
+    // samme basisvare skal til review (collision), ikke bli en egen ing-mvt-gulrot-importert.
+    await writeFile(
+      path.join(fixturesDir, "acquired-selection.json"),
+      `${JSON.stringify([
+        {
+          foodId: "06.036",
+          ingredientId: "ing-mvt-gulrot",
+          slug: "gulrot",
+          canonicalName: "Gulrot",
+          category: "grønnsak",
+          rationale: "test",
+        },
+      ])}\n`,
+    );
+    const result = await runNutritionAcquire({
+      foods: [food("06.037", "06.1", "Gulrot, importert, rå")],
+      foodId: "06.037",
+      category: "grønnsak",
+      dryRun: true,
+      fixturesDir,
+    });
+    expect(result.status).toBe("collision");
+  });
+
   it("disambiguerer IKKE en vare uten variant-segment (ren kollisjon rapporteres)", async () => {
     await writeFile(
       path.join(fixturesDir, "acquired-selection.json"),
