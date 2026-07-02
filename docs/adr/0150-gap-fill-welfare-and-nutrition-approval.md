@@ -38,8 +38,12 @@ speil), som lagrer klassifiseringen i `ingredient_welfare_sources` – IKKE som 
 
 Alle de eksisterende vaktene gjenbrukes uendret: kun kvalifiserte animalske ingredienser, ikke-
 norske meieriprodukter (f.eks. parmesan) avvises, og oppslagsnøkkelen må være et gyldig kildedyr
-(`WelfareSourceAnimal`). «Usikker»/ugyldig kildedyr filtreres allerede bort i review-lista
-(vises aldri). Skåringen plukker opp den nye DB-raden LIVE via `loadActiveWelfareExpansion`
+(`WelfareSourceAnimal`). For at admin ALDRI skal se en «Godkjenn og legg inn»-knapp som ville feilet
+på klikk, filtreres review-lista med SAMME kvalifiserings-regel som godkjenningen: en ny, delt
+`isEligibleWelfareIngredient`/`eligibleWelfareIngredientIds` (`data/welfare-source-eligibility.ts`,
+gjenbrukt av kildedyr-admin OG gap-fill-lista) fjerner forslag for ikke-animalske ingredienser,
+utenlandsk meieri og ukjente id-er før de rendres. «Usikker»/ugyldig kildedyr filtreres også bort.
+Skåringen plukker opp den nye DB-raden LIVE via `loadActiveWelfareExpansion`
 (DB∪seed per forespørsel), så hullet forsvinner umiddelbart – uten deploy. Prinsipp 9 er bevart:
 velferdstallet er deterministisk fra rubrikken; admin velger kun å bekrefte dyret.
 

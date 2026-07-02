@@ -83,6 +83,22 @@ describe("buildGapFillReviewItems", () => {
     expect(JSON.stringify(items)).not.toContain("melkeku");
   });
 
+  it("skjuler et velferdsforslag for en ikke-kvalifisert ingrediens (samme vakter som godkjenningen)", () => {
+    const welfare = priceEntry({
+      dimension: "welfare",
+      key: "ing-mvt-parmesan__welfare",
+      ingredientId: "ing-mvt-parmesan",
+      ingredientName: "Parmesan",
+      lookupKey: "melkeku",
+      acquisition: { dimension: "welfare" },
+    });
+    // Kildedyret er gyldig (melkeku), men ingrediensen er ikke i det kvalifiserte settet → skjules.
+    const eligible = new Set(["ing-kjernemelk"]);
+    expect(buildGapFillReviewItems([welfare], new Set(), new Set(), eligible)).toHaveLength(0);
+    // Uten et eligible-sett (tester/statisk) filtreres det ikke bort.
+    expect(buildGapFillReviewItems([welfare])).toHaveLength(1);
+  });
+
   it("hopper over et velferdsforslag med ukjent/usikkert kildedyr", () => {
     const bad = priceEntry({
       dimension: "welfare",

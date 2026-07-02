@@ -115,6 +115,12 @@ export function buildGapFillReviewItems(
   entries: readonly AgentGapFillEntry[],
   approvedKeys: ReadonlySet<string> = new Set(),
   dismissedKeys: ReadonlySet<string> = new Set(),
+  /**
+   * Id-ene til ingredienser som trygt kan få et kildedyr (animalsk, ikke utenlandsk meieri). Når satt,
+   * filtreres velferds-forslag for ikke-kvalifiserte ingredienser BORT – så admin aldri ser en «Godkjenn
+   * og legg inn»-knapp som ville feilet på klikk (samme vakter som `saveWelfareSource`). Utelatt i tester.
+   */
+  welfareEligibleIds?: ReadonlySet<string>,
 ): GapFillReviewItem[] {
   const items: GapFillReviewItem[] = [];
   for (const entry of entries) {
@@ -151,6 +157,10 @@ export function buildGapFillReviewItems(
       // er et kjent kildedyr – «usikker»/ugyldig kan ikke godkjennes trygt.
       const label = welfareAnimalLabel(entry.lookupKey);
       if (!label) continue;
+      // Vis kun forslag for ingredienser som faktisk KAN klassifiseres (samme vakter som godkjenningen):
+      // en ikke-kvalifisert ingrediens (utenlandsk meieri, ikke-animalsk, ukjent id) ville ellers gitt et
+      // kort som dead-ender med en feilmelding når admin trykker «Godkjenn og legg inn».
+      if (welfareEligibleIds && !welfareEligibleIds.has(entry.ingredientId)) continue;
       items.push({
         ingredientId: entry.ingredientId,
         ingredientName: entry.ingredientName,

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import type { Ingredient } from "@etisk-mat/domain";
 import { WelfareSourceAnimal } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { loadIngredientWelfareSources } from "@/lib/supabase/ingredient-welfare-source";
 import { loadPipelineReference } from "@/data/published-recipes";
+import { isEligibleWelfareIngredient } from "@/data/welfare-source-eligibility";
 import { EmptyState, PageHeader } from "../_components/admin-ui";
 import {
   WelfareSourceAdmin,
@@ -20,15 +20,6 @@ export const metadata: Metadata = {
 
 // Leser lagrede kildedyr-klassifiseringer per forespørsel – kan ikke være statisk.
 export const dynamic = "force-dynamic";
-
-// Kildedyr-klassifisering gjelder KUN animalske ingredienser (speiler `ANIMAL_CATEGORIES` i
-// `welfareScoreV1` og server-actionen). En plante ville uansett ikke fått velferdsskår.
-const ANIMAL_CATEGORIES: ReadonlySet<Ingredient["category"]> = new Set([
-  "kjøtt",
-  "fisk_skalldyr",
-  "egg",
-  "meieri",
-]);
 
 // Menneskelige etiketter for kildedyr-vokabularet (ADR 0136/0137/0141). Bygges fra `WelfareSourceAnimal`
 // så en ny enum-verdi aldri stilltiende faller ut – den vil vises med sin rå verdi til en etikett legges til.
@@ -58,10 +49,7 @@ const animalOptions: AnimalOption[] = WelfareSourceAnimal.options.map((value) =>
 const animalIngredients: Ingredient[] = [
   ...matvaretabellenImport.ingredients,
   ...loadPipelineReference().ingredientDrafts,
-].filter(
-  (ingredient) =>
-    ANIMAL_CATEGORIES.has(ingredient.category) && !NON_NORWEGIAN_DAIRY_IDS.has(ingredient.id),
-);
+].filter(isEligibleWelfareIngredient);
 
 const nameById = new Map<string, string>(
   animalIngredients.map((ingredient) => [ingredient.id, ingredient.canonicalName] as const),

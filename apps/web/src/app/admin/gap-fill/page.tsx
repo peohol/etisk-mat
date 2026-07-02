@@ -10,6 +10,7 @@ import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient
 import { loadIngredientGapHints } from "@/lib/supabase/ingredient-gap-hint";
 import { loadIngredientWelfareSources } from "@/lib/supabase/ingredient-welfare-source";
 import { loadIngredientDataBorrows } from "@/lib/supabase/ingredient-data-borrow";
+import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
 import { PageHeader, Section } from "../_components/admin-ui";
 import { GapFillReview } from "./GapFillReview";
 import { NutritionGapNotice } from "./NutritionGapNotice";
@@ -59,7 +60,12 @@ export default async function AdminGapFillPage() {
   }
 
   const entries = loadAgentGapFillEntries();
-  const items = buildGapFillReviewItems(entries, approvedKeys, dismissedKeys);
+  const items = buildGapFillReviewItems(
+    entries,
+    approvedKeys,
+    dismissedKeys,
+    eligibleWelfareIngredientIds(),
+  );
   const nutritionPointers = buildNutritionGapPointers(entries, approvedKeys, dismissedKeys);
 
   return (
