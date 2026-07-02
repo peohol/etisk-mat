@@ -178,5 +178,17 @@
     "product": "Wheat & Rye (Bread)",
     "label": "pitabrod (Wheat & Rye (Bread))",
     "rationale": "Auto-mappet til P&N-kategori «Wheat & Rye (Bread)» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-erter",
+    "product": "Peas",
+    "label": "erter (Peas)",
+    "rationale": "Auto-mappet til P&N-kategori «Peas» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-reker",
+    "product": "Crustaceans (farmed)",
+    "label": "reker (Crustaceans (farmed))",
+    "rationale": "Auto-mappet til P&N-kategori «Crustaceans (farmed)» (globalt snitt). Grov kategori – bør reviewes."
   }
 ]

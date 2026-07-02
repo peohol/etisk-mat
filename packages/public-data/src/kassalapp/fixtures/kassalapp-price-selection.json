@@ -30,6 +30,21 @@
     "retrievedAt": "2026-07-01T12:15:58.062Z"
   },
   {
+    "ingredientId": "ing-mvt-balsamicoeddik",
+    "ean": null,
+    "productName": "Emilio Aceto Balsamicoeddik 250 ml",
+    "store": "Oda",
+    "nokPerKg": 750.8,
+    "currency": "NOK",
+    "sourcePrice": 187.7,
+    "packageWeight": 250,
+    "packageUnit": "ml",
+    "weightSource": "name",
+    "basis": "volume",
+    "url": "https://oda.com/no/products/29208-il-torrione-emilio-aceto-balsamicoeddik/",
+    "retrievedAt": "2026-07-02T12:43:33.748Z"
+  },
+  {
     "ingredientId": "ing-mvt-banan",
     "ean": "2000401100000",
     "productName": "Bananer Kg",
@@ -64,6 +79,21 @@
     "basis": "weight",
     "url": "https://meny.no/Varer/frukt-gront/krydderurter/basilikum/basilikum-7027620012001",
     "retrievedAt": "2026-06-25T19:06:43.891Z"
+  },
+  {
+    "ingredientId": "ing-mvt-erter",
+    "ean": "7035620047343",
+    "productName": "Erter Gule Tørrede 500g Eldorado",
+    "store": "Joker",
+    "nokPerKg": 35.8,
+    "currency": "NOK",
+    "sourcePrice": 17.9,
+    "packageWeight": 500,
+    "packageUnit": "g",
+    "weightSource": "field",
+    "basis": "weight",
+    "url": "https://joker.no/nettbutikk/varer/middagstilbehor/hermetisk-gront/hermetiske-erter/erter-gule-7035620047343",
+    "retrievedAt": "2026-07-02T13:07:56.181Z"
   },
   {
     "ingredientId": "ing-mvt-gulost",
@@ -273,6 +303,21 @@
     "retrievedAt": "2026-06-25T19:07:07.758Z"
   },
   {
+    "ingredientId": "ing-mvt-mais",
+    "ean": "7311041000663",
+    "productName": "Maiskorn 3x198g Eldorado",
+    "store": "Joker",
+    "nokPerKg": 67.17,
+    "currency": "NOK",
+    "sourcePrice": 39.9,
+    "packageWeight": 594,
+    "packageUnit": "g",
+    "weightSource": "field",
+    "basis": "weight",
+    "url": "https://joker.no/nettbutikk/varer/middagstilbehor/hermetisk-gront/hermetisk-mais/hermetiske-maiskorn/maiskorn-7311041000663",
+    "retrievedAt": "2026-07-02T12:43:25.844Z"
+  },
+  {
     "ingredientId": "ing-mvt-melk",
     "ean": "7038010001918",
     "productName": "Lettmelk 0,5% 1l Tine",
@@ -471,6 +516,21 @@
     "retrievedAt": "2026-06-25T19:07:32.628Z"
   },
   {
+    "ingredientId": "ing-mvt-reker",
+    "ean": "7035620087301",
+    "productName": "Reker i Lake Msc 840g First Price",
+    "store": "Joker",
+    "nokPerKg": 107.02,
+    "currency": "NOK",
+    "sourcePrice": 89.9,
+    "packageWeight": 840,
+    "packageUnit": "g",
+    "weightSource": "field",
+    "basis": "weight",
+    "url": "https://joker.no/nettbutikk/varer/fisk-skalldyr/skalldyr/reker-i-lake/reker-i-lake-7035620087301",
+    "retrievedAt": "2026-07-02T12:43:26.404Z"
+  },
+  {
     "ingredientId": "ing-mvt-rode-linser",
     "ean": "7072620000404",
     "productName": "Hasat Røde Linser 1kg",
@@ -556,6 +616,21 @@
     "basis": "volume",
     "url": "https://kiwi.no/aktuelt/dagligvarer/#7035620049439",
     "retrievedAt": "2026-07-01T12:15:58.426Z"
+  },
+  {
+    "ingredientId": "ing-mvt-soyasaus",
+    "ean": "8715035110502",
+    "productName": "Kikkoman Soyasaus 500ml",
+    "store": "Coop",
+    "nokPerKg": 154.61,
+    "currency": "NOK",
+    "sourcePrice": 88.9,
+    "packageWeight": 500,
+    "packageUnit": "ml",
+    "weightSource": "name",
+    "basis": "volume",
+    "url": "https://matlevering.coop.no/middag-og-tilbehor/asiatisk/wok/kikkoman-soyasaus-500ml",
+    "retrievedAt": "2026-07-02T12:43:23.868Z"
   },
   {
     "ingredientId": "ing-mvt-spisskummen",

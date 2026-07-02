@@ -278,5 +278,53 @@
     "canonicalName": "Laurbærblad",
     "category": "krydder_urter",
     "rationale": "Auto-hentet fra Matvaretabellen («Laurbærblad, tørket», matvarekode 06.177). Kategori valgt manuelt – mapping bør reviewes."
+  },
+  {
+    "foodId": "10.126",
+    "ingredientId": "ing-mvt-soyasaus",
+    "slug": "soyasaus",
+    "canonicalName": "Soyasaus",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Soyasaus», matvarekode 10.126). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.029",
+    "ingredientId": "ing-mvt-erter",
+    "slug": "erter",
+    "canonicalName": "Erter",
+    "category": "belgfrukt",
+    "rationale": "Auto-hentet fra Matvaretabellen («Erter, tørre», matvarekode 06.029). Kategori avledet av P&N-produktkategori – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.090",
+    "ingredientId": "ing-mvt-kidneybonner",
+    "slug": "kidneybonner",
+    "canonicalName": "Kidneybønner",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Kidneybønner, røde, tørre», matvarekode 06.090). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.044",
+    "ingredientId": "ing-mvt-mais",
+    "slug": "mais",
+    "canonicalName": "Mais",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Mais, norsk, rå», matvarekode 06.044). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "04.387",
+    "ingredientId": "ing-mvt-reker",
+    "slug": "reker",
+    "canonicalName": "Reker",
+    "category": "fisk_skalldyr",
+    "rationale": "Auto-hentet fra Matvaretabellen («Reker, rå», matvarekode 04.387). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "10.129",
+    "ingredientId": "ing-mvt-balsamicoeddik",
+    "slug": "balsamicoeddik",
+    "canonicalName": "Balsamicoeddik",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Balsamicoeddik», matvarekode 10.129). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

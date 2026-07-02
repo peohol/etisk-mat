@@ -122,6 +122,38 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   og mobil). **Kilder-siden** totalt omskrevet for ikke-teknisk admin: gruppert på «I bruk/Begrenset
   bruk/Under vurdering/Ikke godkjent», søk, dagligdagse bruksområde-etiketter, «Mer om denne kilden»;
   testkilder skjult. Migrasjonen må kjøres mot DEV før presentasjonsredigering virker deployert.
+- ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
+  igjen i `extracted`-status fra en tidligere kjøring. **Caprese-salat** kjørt HELT gjennom
+  standardisering → dedup → kanonisering → bevis → skåring → forklaring → veiledede steg → skeptiker,
+  og landet på `needs_review` (publiseringsgaten ruter lav massedekning – kun tomaten har oppgitt
+  mengde, resten er «etter smak»/«til dryssing» – til review, som designet). **Stekt ris** (en
+  «komponer selv»-oppskrift med mange valgfrie tilbehør/kjøttalternativer) kjørt til kanonisering
+  (13 nye ingrediensutkast, bl.a. ris, chilipepper, kylling, char siu, sjømat), men endte
+  `blocked_on_ingredients` i bevissteget: for få av de nye utkastene har kildebelagt næringsdata til
+  at noen skår kan beregnes. Dette er en bevisst stoppetilstand (IKKE en feil eller manuell review) –
+  krever admin-utfylling (ADR 0095, `pnpm pipeline fill-in`) eller kuratering, utenfor denne Routinens
+  mandat (kan bare kjøre `submit`/`acquire-gaps`/`apply-review-issues`/`apply-recipe-reviews`/
+  `intake-submissions`). Ingen admin-innsendinger eller per-problem-/sluttvurderinger ventet i Supabase
+  ved denne kjøringen. **Codex-review på PR #457 avdekket + fikset to reelle feil:** (1) `needs_review`-
+  kandidaten manglet i `apps/web/src/data/pipeline-reference.generated.json` (`sync:reference` var ikke
+  kjørt for den nye reviewable-kandidaten – kun kjørt etter `apply-recipe-reviews`, men trengs også når
+  en NY kandidat blir `needs_review`, ellers ser ikke admin den i UI-et før neste publisering); kjørt nå.
+  (2) Kassalapp-navnesøket for `ing-mvt-erter` (ingen kuratert mapping) traff «Kikerter 380g» (kikertpris
+  feilaktig brukt for erter) fordi "erter" er en substring i "Kikerter" – og det ukuraterte søket har
+  INGEN navnefiltrering i det hele tatt. Vurderte en generell ordgrense-filter-fiks i `acquireRunner.ts`,
+  men reverterte den: den samme substring-matchingen er BEVISST brukt for lovlige norske sammensetninger
+  («melk» → «Lettmelk») både i batch-innhentingen og agent-gap-fill-flyten (ADR 0147) – en ordgrense-
+  sjekk hadde brutt et eksisterende, testet scenario der søkeordet er hodeordet i en sammensetning.
+  Fikset i stedet med den ETABLERTE mekanismen for nettopp denne klassen feil: la til `ing-mvt-erter` i
+  den kuraterte `KASSALAPP_INGREDIENT_MAP` med et pinnet EAN (Erter Gule Tørrede 500 g, Eldorado),
+  samme mønster som `ing-mvt-natron` (`exclude: ["rengjøring"]`) bruker for et lignende problem. Korrigert
+  `ing-mvt-erter`-prisraden til reelt Kassalapp-oppslag (35,80 kr/kg). **Gjenstår (generelt, ikke
+  spesifikt for erter):** det ukuraterte navnesøket er fortsatt helt ufiltrert for ENHVER fremtidig
+  ny, ikke-kuratert ingrediens – kun risikoen for AKKURAT «erter»/«kikerter» er fjernet. En fullverdig
+  fiks (uten å ofre sammensetnings-matching) krever trolig en kuratert unntaksliste (jf.
+  `GLOBAL_BAND_EXCLUDE`/`PROCESSED_MARKERS`-mønsteret) heller enn en generell strengalgoritme. Et tredje
+  funn (fill-in gir tom mal for en 100 %-uspesifisert-mengde-oppskrift som «Stekt ris») er arkitektonisk
+  og IKKE fikset her – se skjerpet punkt under «Oppfølging fra Fase A-kjøringen».
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
@@ -1007,6 +1039,14 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
   - [ ] **Ekstraksjon aksepterer under-spesifiserte «maler»:** Fried Rice er en teknikk-mal (ingen
         mengder, stor valgfri seksjon), men godtas fordi den har liste + trinn. Vurder en heuristikk som
         flagger oppskrifter der en stor andel linjer mangler mengde, som «mal – ikke publiserbar».
+        **Skjerpet (Codex, PR #457):** når ALLE linjer er `unspecifiedQuantity`, teller
+        `assessIngredientReadiness` ingen av dem som «substansielle», så `gaps`/`incompleteIngredients`
+        blir tomme selv om retten er `blocked_on_ingredients` (ingen linje har løst masse). Den anbefalte
+        utveien i feilmeldingen (`pnpm pipeline fill-in`) skriver da en TOM utfyllingsmal og kan ikke
+        løse blokkeringen – en blindvei for admin. Krever en arkitekturbeslutning (repo-eier): avvis
+        slike maler tidligere (ekstraksjon/standardisering), la fill-in tilby mengde-utfylling også for
+        `unspecifiedQuantity`-linjer, eller gi «ingen gap men ikke levedyktig» en egen, forklarende
+        terminaltilstand. Ikke fikset i #457 (arkitektonisk, ikke en liten/trygg endring).
 
 ### Plattform
 - [x] **Koble til Supabase/Postgres** (env via `.env`, aldri i repo): koblet til og i aktiv bruk – 52

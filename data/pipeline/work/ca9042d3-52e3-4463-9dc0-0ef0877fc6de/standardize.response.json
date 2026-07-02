@@ -1,0 +1,32 @@
+{
+  "id": "recipe-caprese-salat",
+  "title": "Caprese-salat",
+  "slug": "caprese-salat",
+  "description": "Enkel italiensk salat av tomat, mozzarella og basilikum, dryppet med olivenolje og balsamico.",
+  "servings": 2,
+  "ingredients": [
+    { "ingredientId": "ing-tomat", "displayQuantity": 1, "displayUnit": "stk", "note": "middels stor" },
+    { "ingredientId": "ing-basilikum", "unspecifiedQuantity": true, "note": "noen blader" },
+    { "ingredientId": "ing-mozzarella", "unspecifiedQuantity": true, "form": "i skiver", "note": "ca. ¾ av tomatens vekt" },
+    { "ingredientId": "ing-olivenolje", "unspecifiedQuantity": true, "note": "til dryssing" },
+    { "ingredientId": "ing-balsamicoeddik", "unspecifiedQuantity": true, "note": "til dryssing" },
+    { "ingredientId": "ing-italiensk-krydder", "unspecifiedQuantity": true, "optional": true, "note": "eller oregano og pepper" }
+  ],
+  "preparationSteps": [
+    "Skjær tomaten i ca. 5 skiver."
+  ],
+  "cookingSteps": [
+    "Legg en skive mozzarella oppå hver tomatskive.",
+    "Skjær et vannrett snitt halvveis inn i hver skive.",
+    "Legg et basilikumblad oppå hver skive.",
+    "Dryss urter over hver skive.",
+    "Drypp litt balsamicoeddik og olivenolje på toppen, uten å blande dem sammen.",
+    "Server fersk."
+  ],
+  "steps": [
+    "Skjær tomaten i ca. 5 skiver, og legg en skive mozzarella oppå hver.",
+    "Skjær et vannrett snitt halvveis inn i hver skive, og legg et basilikumblad oppå.",
+    "Dryss urter over hver skive.",
+    "Drypp litt balsamicoeddik og olivenolje på toppen, uten å blande dem sammen, og server fersk."
+  ]
+}

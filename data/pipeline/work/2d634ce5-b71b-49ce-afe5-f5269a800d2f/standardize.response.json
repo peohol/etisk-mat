@@ -1,0 +1,57 @@
+{
+  "id": "recipe-stekt-ris",
+  "title": "Stekt ris",
+  "slug": "stekt-ris",
+  "description": "Fleksibel stekt ris med grønnsaker, egg og valgfritt kjøtt eller sjømat – god måte å bruke opp rester på.",
+  "servings": 4,
+  "totalTimeMinutes": 20,
+  "ingredients": [
+    { "ingredientId": "ing-kokt-ris", "unspecifiedQuantity": true, "note": "helst kald, tidligere kokt ris" },
+    { "ingredientId": "ing-soyasaus", "unspecifiedQuantity": true, "note": "etter smak" },
+    { "ingredientId": "ing-matolje", "unspecifiedQuantity": true, "note": "til steking" },
+    { "ingredientId": "ing-erter", "unspecifiedQuantity": true, "optional": true, "note": "etter ønske" },
+    { "ingredientId": "ing-bonnespirer", "unspecifiedQuantity": true, "optional": true, "note": "etter ønske" },
+    { "ingredientId": "ing-pak-choi", "unspecifiedQuantity": true, "optional": true, "note": "etter ønske" },
+    { "ingredientId": "ing-kidneybonner", "unspecifiedQuantity": true, "optional": true, "note": "etter ønske" },
+    { "ingredientId": "ing-sopp", "unspecifiedQuantity": true, "optional": true, "note": "etter ønske" },
+    { "ingredientId": "ing-gulrot", "unspecifiedQuantity": true, "optional": true, "note": "etter ønske" },
+    { "ingredientId": "ing-mais", "unspecifiedQuantity": true, "optional": true, "note": "hermetisk eller frossen, etter ønske" },
+    { "ingredientId": "ing-stekt-tofu", "unspecifiedQuantity": true, "optional": true, "note": "etter ønske" },
+    { "ingredientId": "ing-egg", "unspecifiedQuantity": true },
+    { "ingredientId": "ing-lok", "unspecifiedQuantity": true, "form": "finhakket", "note": "eller sjalottløk, vårløk eller hvitløk" },
+    { "ingredientId": "ing-sort-pepper", "unspecifiedQuantity": true, "section": "Krydder" },
+    { "ingredientId": "ing-sukker", "unspecifiedQuantity": true, "note": "en klype eller to", "section": "Krydder" },
+    { "ingredientId": "ing-salt", "unspecifiedQuantity": true, "optional": true, "note": "etter smak", "section": "Krydder" },
+    { "ingredientId": "ing-chili", "unspecifiedQuantity": true, "optional": true, "note": "etter ønske", "section": "Krydder" },
+    { "ingredientId": "ing-krydder-til-stekt-ris", "unspecifiedQuantity": true, "optional": true, "note": "ferdig krydderblanding til stekt ris, etter ønske", "section": "Krydder" },
+    { "ingredientId": "ing-kylling", "unspecifiedQuantity": true, "optional": true, "section": "Kjøtt (valgfritt)" },
+    { "ingredientId": "ing-svin-char-siu", "unspecifiedQuantity": true, "optional": true, "note": "kinesisk bbq-svin", "section": "Kjøtt (valgfritt)" },
+    { "ingredientId": "ing-oksekjott", "unspecifiedQuantity": true, "optional": true, "form": "marinert", "section": "Kjøtt (valgfritt)" },
+    { "ingredientId": "ing-svinekjott", "unspecifiedQuantity": true, "optional": true, "section": "Kjøtt (valgfritt)" },
+    { "ingredientId": "ing-sjomat", "unspecifiedQuantity": true, "optional": true, "note": "tilsett karripulver for karrismak", "section": "Kjøtt (valgfritt)" },
+    { "ingredientId": "ing-reker", "unspecifiedQuantity": true, "optional": true, "section": "Kjøtt (valgfritt)" }
+  ],
+  "preparationSteps": [
+    "Skjær tofuen i biter og stek den, hvis du bruker den.",
+    "Finhakk løk (eller sjalottløk, vårløk eller hvitløk) i ønsket størrelse.",
+    "Del pak choi i stilk og blad. Skjær bladene i strimler på ca. 2 cm, og behandle stilken som selleri.",
+    "Skyll bønnespirene og fjern eventuelle som ikke er hvite og sprø.",
+    "Skjær kjøttet du bruker i biter og stek det ferdig."
+  ],
+  "cookingSteps": [
+    "Ha rikelig med olje i en stor stekepanne, gjerne mer enn du tror du trenger, så risen ikke setter seg fast.",
+    "Ha i risen og stek på middels høy varme.",
+    "Tilsett soyasaus, kjøtt, egg og alle grønnsaker unntatt løk og bønnespirer.",
+    "Tilsett pepper, litt sukker og eventuelt salt.",
+    "Tilsett tofu, bønnespirer og løk mot slutten, når risen nesten er ferdig, uten å overkoke dem."
+  ],
+  "steps": [
+    "Skjær tofuen i biter og stek den, hvis du bruker den.",
+    "Finhakk løk (eller sjalottløk, vårløk eller hvitløk), og del eventuell pak choi i stilk og strimlede blader.",
+    "Skyll bønnespirene og fjern eventuelle som ikke er hvite og sprø. Skjær kjøttet du bruker i biter og stek det ferdig.",
+    "Ha rikelig med olje i en stor stekepanne, ha i risen, og stek på middels høy varme.",
+    "Tilsett soyasaus, kjøtt, egg og alle grønnsaker unntatt løk og bønnespirer.",
+    "Tilsett pepper, litt sukker og eventuelt salt.",
+    "Tilsett tofu, bønnespirer og løk mot slutten, når risen nesten er ferdig, uten å overkoke dem."
+  ]
+}

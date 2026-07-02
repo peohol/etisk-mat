@@ -1,0 +1,240 @@
+{
+  "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+  "scores": [
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-caprese-salat",
+      "dimension": "health",
+      "basis": "per_100g",
+      "value": 75.89935897435898,
+      "confidence": 0.14270833333333333,
+      "formulaVersion": "health-recipe@1.3.0",
+      "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+      "computedAt": "2026-07-02T12:49:06.888Z",
+      "explanation": {
+        "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Gunstig næringstetthet",
+            "contribution": 22.09935897435897,
+            "value": 63.141025641025635,
+            "weight": 0.35,
+            "evidenceIds": [
+              "ev-mvt-06-754-g-fiber",
+              "ev-mvt-06-754-kcal",
+              "ev-mvt-06-754-g-protein",
+              "ev-mvt-06-754-mg-iron",
+              "ev-mvt-06-754-mg-zinc",
+              "ev-mvt-06-754-mg-calcium",
+              "ev-mvt-06-754-mg-magnesium",
+              "ev-mvt-06-754-mg-potassium",
+              "ev-mvt-06-754-µg-folate",
+              "ev-mvt-06-754-µg-b12",
+              "ev-mvt-06-754-µg-vitamin-d",
+              "ev-mvt-06-754-mg-vitamin-c",
+              "ev-mvt-06-754-mg-vitamin-e",
+              "ev-mvt-06-754-µg-vitamin-a-rae",
+              "ev-mvt-06-754-µg-iodine",
+              "ev-mvt-06-754-µg-selenium"
+            ],
+            "note": "Delskår 63.1/100 (rettens profil per 100 g: fiber 1 g/100 g → 16.7/100; fiber 8.33 g/100 kcal → 100.0/100; protein 3.33 g/100 kcal → 66.7/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 69.2/100); renormalisert andel 35 %"
+          },
+          {
+            "label": "Uheldig næringsbelastning",
+            "contribution": 35,
+            "value": 100,
+            "weight": 0.35,
+            "evidenceIds": [
+              "ev-mvt-06-754-g-salt",
+              "ev-mvt-06-754-g-saturated-fat",
+              "ev-mvt-06-754-g-added-sugar",
+              "ev-mvt-06-754-kcal"
+            ],
+            "note": "Delskår 100.0/100 (rettens profil per 100 g: salt 0 g/100 g → −0.0, salt 0.00 g/porsjon → −0.0; mettet fett 0 g/100 g → −0.0; tilsatt sukker 0 g/100 g → −0.0; energitetthet 11.999999999999998 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+          },
+          {
+            "label": "Makroprofil/forholdstall",
+            "contribution": 10,
+            "value": 50,
+            "weight": 0.2,
+            "evidenceIds": [
+              "ev-mvt-06-754-g-carbohydrate",
+              "ev-mvt-06-754-g-fiber",
+              "ev-mvt-06-754-g-total-sugar"
+            ],
+            "note": "Delskår 50.0/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 47.6 % → 100.0; sukker/karbo 100.0 % → 0.0)); renormalisert andel 20 %"
+          },
+          {
+            "label": "Kostråd-samsvar (matgruppe)",
+            "contribution": 8.8,
+            "value": 88,
+            "weight": 0.1,
+            "evidenceIds": [],
+            "note": "Delskår 88.0/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 88.0/100 (massedekning 100 %)); renormalisert andel 10 %"
+          }
+        ],
+        "evidenceIds": [
+          "ev-mvt-06-754-g-fiber",
+          "ev-mvt-06-754-kcal",
+          "ev-mvt-06-754-g-protein",
+          "ev-mvt-06-754-mg-iron",
+          "ev-mvt-06-754-mg-zinc",
+          "ev-mvt-06-754-mg-calcium",
+          "ev-mvt-06-754-mg-magnesium",
+          "ev-mvt-06-754-mg-potassium",
+          "ev-mvt-06-754-µg-folate",
+          "ev-mvt-06-754-µg-b12",
+          "ev-mvt-06-754-µg-vitamin-d",
+          "ev-mvt-06-754-mg-vitamin-c",
+          "ev-mvt-06-754-mg-vitamin-e",
+          "ev-mvt-06-754-µg-vitamin-a-rae",
+          "ev-mvt-06-754-µg-iodine",
+          "ev-mvt-06-754-µg-selenium",
+          "ev-mvt-06-754-g-salt",
+          "ev-mvt-06-754-g-saturated-fat",
+          "ev-mvt-06-754-g-added-sugar",
+          "ev-mvt-06-754-kcal",
+          "ev-mvt-06-754-g-carbohydrate",
+          "ev-mvt-06-754-g-fiber",
+          "ev-mvt-06-754-g-total-sugar"
+        ],
+        "caveats": [
+          "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 1 av 6 linjer fikk masse; uløste linjer inngår ikke.",
+          "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+          "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+          "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-caprese-salat",
+      "dimension": "environment",
+      "basis": "per_100g",
+      "value": 73.12654960724825,
+      "confidence": 0.5333333333333333,
+      "formulaVersion": "environment-recipe@1.1.0",
+      "dataVersion": "environment-recipe-intensity@1.1.0",
+      "computedAt": "2026-07-02T12:49:06.888Z",
+      "explanation": {
+        "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (60 av 90 vektpoeng dekket).",
+        "factors": [
+          {
+            "label": "Klimagassutslipp",
+            "contribution": 28.103276348919586,
+            "value": 67.447863237407,
+            "weight": 0.2777777777777778,
+            "evidenceIds": [
+              "ev-pn-co2e-ing-mvt-tomat"
+            ],
+            "note": "Delskår 67.4/100 (rettens massevektede intensitet: 2.09 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 42 %"
+          },
+          {
+            "label": "Arealbeslag",
+            "contribution": 21.6080123737802,
+            "value": 86.4320494951208,
+            "weight": 0.16666666666666666,
+            "evidenceIds": [
+              "ev-pn-land-ing-mvt-tomat"
+            ],
+            "note": "Delskår 86.4/100 (rettens massevektede intensitet: 0.8 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 25 %"
+          },
+          {
+            "label": "Vannbruk",
+            "contribution": 9.56398926833063,
+            "value": 57.38393560998379,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-watersc-ing-mvt-tomat"
+            ],
+            "note": "Delskår 57.4/100 (rettens massevektede intensitet: 5335.7 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 17 %"
+          },
+          {
+            "label": "Eutrofiering og forsuring",
+            "contribution": 13.851271616217838,
+            "value": 83.10762969730703,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [
+              "ev-pn-so2e-ing-mvt-tomat",
+              "ev-pn-po4e-ing-mvt-tomat"
+            ],
+            "note": "Delskår 83.1/100 (rettens massevektede intensitet: snitt av 17.21 g SO2e/kg → 100 − 15·log2(1 + v/10) og 7.51 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 17 %"
+          },
+          {
+            "label": "Pesticid- og økotoksisk belastning",
+            "contribution": 0,
+            "weight": 0.1111111111111111,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever økotoksisitetsbevis (CTUe) for retten."
+          },
+          {
+            "label": "Biodiversitet og avskoging",
+            "contribution": 0,
+            "weight": 0.2222222222222222,
+            "evidenceIds": [],
+            "note": "Ikke tilgjengelig: Krever avskogings-/biodiversitetsbevis – ikke tilgjengelig ennå."
+          }
+        ],
+        "evidenceIds": [
+          "ev-pn-co2e-ing-mvt-tomat",
+          "ev-pn-land-ing-mvt-tomat",
+          "ev-pn-watersc-ing-mvt-tomat",
+          "ev-pn-so2e-ing-mvt-tomat",
+          "ev-pn-po4e-ing-mvt-tomat"
+        ],
+        "caveats": [
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 1 av 6 linjer fikk masse; uløste linjer inngår ikke.",
+          "Pesticid- og økotoksisk belastning: Krever økotoksisitetsbevis (CTUe) for retten.",
+          "Biodiversitet og avskoging: Krever avskogings-/biodiversitetsbevis – ikke tilgjengelig ennå.",
+          "Vi har data for bare deler av dette, så vurderingen er ufullstendig.",
+          "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+        ]
+      },
+      "isExampleData": false
+    },
+    {
+      "subjectType": "recipe",
+      "subjectId": "recipe-caprese-salat",
+      "dimension": "ethics",
+      "basis": "unspecified",
+      "value": 74.50005529660233,
+      "confidence": 0.2758824226207808,
+      "formulaVersion": "ethics-recipe@1.1.0",
+      "dataVersion": "ethics-recipe-composition@1.1.0",
+      "computedAt": "2026-07-02T12:49:06.888Z",
+      "explanation": {
+        "summary": "Rettens etikkskår (ethics-recipe@1.1.0): geometrisk middel av rettens delskårer.",
+        "factors": [
+          {
+            "label": "Helse (rett)",
+            "contribution": 75.89935897435898,
+            "value": 75.89935897435898,
+            "weight": 0.5,
+            "evidenceIds": [],
+            "note": "75.9/100 (health-recipe@1.3.0)"
+          },
+          {
+            "label": "Miljø (rett)",
+            "contribution": 73.12654960724825,
+            "value": 73.12654960724825,
+            "weight": 0.5,
+            "evidenceIds": [],
+            "note": "73.1/100 (environment-recipe@1.1.0)"
+          }
+        ],
+        "evidenceIds": [],
+        "caveats": [
+          "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50.",
+          "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+          "Ufullstendig masse: 1 av 6 linjer fikk masse; uløste linjer inngår ikke.",
+          "Dyrevelferd ikke aktuelt: Retten har ingen animalske ingredienser (med løst masse); dyrevelferd er ikke aktuelt."
+        ]
+      },
+      "isExampleData": false
+    }
+  ]
+}

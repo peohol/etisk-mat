@@ -1,0 +1,11 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Caprese-salat får en helseskår på 76/100, en miljøskår på 73/100 og en samlet etikkskår på 75/100. Det er en enkel, plantebasert salat av tomat, mozzarella og basilikum. Kun tomaten har en oppgitt mengde – resten av ingrediensene («noen blader», «etter smak», «til dryssing») mangler mengde i kilden, så massedekningen er lav (17 %) og sikkerheten på skårene er derfor moderat til lav.",
+  "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0 og ethics-recipe@1.1.0 over rettens masse-løste ingredienser (massedekning 17 %: kun tomaten bærer masse, øvrige 5 linjer har unspecifiedQuantity og inngår ikke). Helse (75,9; konfidens 14 %) er nutrient profiling per 100 g; alle 6 ingredienser har næringskilde, men lav massedekning gir lav confidence. Miljø (73,1; konfidens 53 %) er massevektet intensitet; 60 av 90 vektpoeng dekket (klima, areal, vann, eutrofiering/forsuring dekket; pesticid/økotoksisitet og biodiversitet mangler bevis). Etikk (74,5; konfidens 28 %) er det geometriske middelet 100 × (Helse/100)^0,50 × (Miljø/100)^0,50; dyrevelferd er ikke aktuelt (ingen animalsk råvare med løst masse – mozzarella er meieri, men uten løst mengde).",
+  "caveats": [
+    "Massedekning kun 17 %: basilikum, mozzarella, olivenolje, balsamicoeddik og italiensk krydder er oppgitt uten mengde («noen blader», «etter smak», «til dryssing») og inngår ikke i massen. Tomaten (1 stk) dominerer derfor skåren.",
+    "Mozzarella og italiensk krydder mangler ernæringskilde (nye ingrediensutkast uten Matvaretabellen-treff) – dekker 4 av 6 ingredienser på næring.",
+    "Pesticid-/økotoksisitetsbevis og biodiversitetsbevis for miljøskåren mangler ennå for flere av ingrediensene.",
+    "Skårene er beregnet fra rå råvarer; retten spises rå/urørt, så tilberedning påvirker ikke profilen nevneverdig."
+  ]
+}

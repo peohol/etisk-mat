@@ -1,0 +1,224 @@
+{
+  "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+  "issues": [
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-ill_defined_quantity-line1",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-mvt-basilikum",
+      "linePosition": 1,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-ill_defined_quantity-line2",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-mozzarella",
+      "linePosition": 2,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-quantity_in_note-line2",
+      "kind": "quantity_in_note",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-mozzarella",
+      "linePosition": 2,
+      "explanation": "Notatet inneholder mengde/volum/vekt. Flytt mengden til de strukturerte mengdefeltene.",
+      "context": {
+        "note": "ca. ¾ av tomatens vekt"
+      },
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-ill_defined_quantity-line3",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-mvt-olivenolje",
+      "linePosition": 3,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-ill_defined_quantity-line4",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-mvt-balsamicoeddik",
+      "linePosition": 4,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-optional_ingredient-line5",
+      "kind": "optional_ingredient",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-italiensk-krydder",
+      "linePosition": 5,
+      "explanation": "Valgfrie ingredienser er ikke tillatt i publiserte oppskrifter. Sett en tydelig mengde, eller fjern linjen.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-ill_defined_quantity-line5",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-italiensk-krydder",
+      "linePosition": 5,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-unused_equipment-kniv",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "equipmentName": "Kniv",
+      "explanation": "Utstyret «Kniv» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-unused_equipment-skjaerefjol",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "equipmentName": "Skjærefjøl",
+      "explanation": "Utstyret «Skjærefjøl» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-unused_equipment-serveringsfat",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "equipmentName": "Serveringsfat",
+      "explanation": "Utstyret «Serveringsfat» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_welfare-line2",
+      "kind": "missing_welfare",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-mozzarella",
+      "linePosition": 2,
+      "explanation": "Ingrediensen på linje 3 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_nutrition-line2",
+      "kind": "missing_nutrition",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-mozzarella",
+      "linePosition": 2,
+      "explanation": "Ingrediensen på linje 3 mangler næringsdata. Legg inn kildebelagt næring, eller lån fra en lignende ingrediens (lavere confidence).",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_nutrition-line5",
+      "kind": "missing_nutrition",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-italiensk-krydder",
+      "linePosition": 5,
+      "explanation": "Ingrediensen på linje 6 mangler næringsdata. Legg inn kildebelagt næring, eller lån fra en lignende ingrediens (lavere confidence).",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_environment-line1",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-mvt-basilikum",
+      "linePosition": 1,
+      "explanation": "Ingrediensen på linje 2 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_environment-line2",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-mozzarella",
+      "linePosition": 2,
+      "explanation": "Ingrediensen på linje 3 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_environment-line4",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-mvt-balsamicoeddik",
+      "linePosition": 4,
+      "explanation": "Ingrediensen på linje 5 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_environment-line5",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "ingredientId": "ing-italiensk-krydder",
+      "linePosition": 5,
+      "explanation": "Ingrediensen på linje 6 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    },
+    {
+      "id": "issue-ca9042d3-52e3-4463-9dc0-0ef0877fc6de-missing_kcal_scaling",
+      "kind": "missing_kcal_scaling",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 5 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "context": {
+        "contributingLines": 1,
+        "resolvedLines": 1,
+        "unresolvedMassLines": 5
+      },
+      "status": "open",
+      "detectedAt": "2026-07-02T12:51:29.576Z"
+    }
+  ]
+}
