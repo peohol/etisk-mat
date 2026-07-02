@@ -209,8 +209,10 @@ Endringer er versjonerte og testdekket.
 **Avhengigheter:** Fase 2 (ren tavle). Gjenbruker eksisterende review-/apply-lag.
 
 **Status:** [~] Påbegynt 2026-07-02: oppgave 2 (ingrediens-matcheren, funn #2 + #5) er løst og
-testdekket (ADR 0153). Gjenstår: utstyrslaget (oppgave 3), øvrige Fase A-funn (oppgave 4) og
-iterasjonsløpet (oppgave 1/5).
+testdekket (ADR 0153). Oppgave 3 (utstyrslaget) er bygd og testdekket (ADR 0154): kanonisk
+utstyrsvokabular i domenet, toveis deteksjon (`unused_equipment` uten falske positive +
+ny blokkerende `missing_equipment`), prompt R13 (`guided-step-generation@0.6.0`). Gjenstår:
+øvrige Fase A-funn (oppgave 4) og iterasjonsløpet med ekte oppskrifter (oppgave 1/5).
 
 ---
 
@@ -367,4 +369,16 @@ sjekkliste-variant i mellomtiden (denne tabellen), til e2e-laget er bygd.
   variant-kollisjon i `runNutritionAcquire`/`proposeSelection` («Pepper, cayenne, rød» →
   `pepper-cayenne`, funn #5). Alle tre Fase A-bommene (funn #2: «koriander malt», «kajennepepper»,
   «laurbærblad») er nå testdekket og auto-matcher trygt; to likeverdige hylleformer gir fortsatt
-  ærlig `ambiguous` → review. 14 nye tester (matchFood/acquireFood/acquireRunner).
+  ærlig `ambiguous` → review. 14 nye tester (matchFood/acquireFood/acquireRunner). Codex-review
+  adressert (deskriptor-denyliste: «Gulrot, importert, rå» disambigueres ALDRI forbi
+  kollisjonsvernet). Merget som PR #461.
+- **2026-07-02 (Fase 3, del 2 – utstyrslaget, ADR 0154):** kanonisk utstyrsvokabular i
+  `packages/domain/src/equipment.ts` (bøyningstolerant, unicode-ordgrenser, formålshale-stripping:
+  «1 stor bolle til gulrøtter» → `bolle`), toveis review-deteksjon i `detectEquipmentReviewIssues`:
+  (a) `unused_equipment` flagger ikke lenger R10-impliserte standardredskap (kniv/skjærefjøl/vekt av
+  «hakk»/«vei» – de dokumenterte falske positivene fra ekte kjøringer), (b) NY blokkerende
+  `missing_equipment` når kjerneutstyr brukes i et trinn men mangler på lista (R8-kompletthet;
+  løses med edit_steps/dismiss/requeue gjennom eksisterende apply-lag). Pipelinen mater detektoren
+  med tilberedingstrinnene (uten «finn frem»-stegene). Prompt-regel R13 (konsistente utstyrsnavn +
+  komplett liste), `guided-step-generation@0.6.0`. Testdekket (equipment.test.ts + oppdaterte
+  detektor-/plan-tester).

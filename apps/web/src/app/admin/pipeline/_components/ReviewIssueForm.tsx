@@ -286,6 +286,19 @@ export function ReviewIssueForm({
             Hele fremgangsmåten skrives på nytt (ett steg per linje). Forberedelser/tilbereding og de
             strukturerte stegene re-genereres ved neste pipeline-kjøring.
           </p>
+          <label className="mt-2 block text-xs font-medium text-gray-700">
+            Utstyrsliste (valgfritt – ett utstyr per linje)
+          </label>
+          <textarea
+            name="equipment"
+            rows={3}
+            placeholder={"La stå tomt for å beholde dagens utstyrsliste.\nkjele\nbolle"}
+            className="mt-1 w-full rounded border border-gray-300 px-2 py-1 font-mono text-sm"
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            Fylles ut hvis utstyrslista skal endres – f.eks. for å legge til utstyr som brukes i et
+            steg men mangler på lista. Tomt felt = uendret liste.
+          </p>
         </fieldset>
       ) : null}
 

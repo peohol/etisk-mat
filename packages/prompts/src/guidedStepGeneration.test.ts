@@ -40,8 +40,8 @@ describe("guidedStepGenerationPrompt", () => {
     expect(prompt).toContain("mellomlagringsbeholdere");
   });
 
-  it("koder inn beholder-reglene R1–R12 (ADR 0052/0145)", () => {
-    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.5.0");
+  it("koder inn beholder-/utstyrsreglene R1–R13 (ADR 0052/0145/0154)", () => {
+    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.6.0");
     for (const rule of [
       "R1:",
       "R2:",
@@ -55,6 +55,7 @@ describe("guidedStepGenerationPrompt", () => {
       "R10:",
       "R11:",
       "R12:",
+      "R13:",
     ]) {
       expect(prompt).toContain(rule);
     }
@@ -91,6 +92,13 @@ describe("guidedStepGenerationPrompt", () => {
     // Stabil id + etikett der beholderen innføres; kun id-en gjenbrukes ved henting.
     expect(prompt).toContain("MASKINLESBART");
     expect(prompt).toContain("NØYAKTIG ÉN gang");
+  });
+
+  it("krever konsistente utstyrsnavn og komplett utstyrsliste (R13, ADR 0154)", () => {
+    expect(prompt).toContain("R13:");
+    expect(prompt).toContain("KONSISTENTE UTSTYRSNAVN");
+    // Kokekar/beholdere som brukes i et trinn SKAL stå på utstyrslisten (R8-kompletthet).
+    expect(prompt).toContain("SKAL stå på utstyrslisten");
   });
 
   it("ber agenten referere ingredienslinjer på posisjon, ikke ingrediens-id", () => {

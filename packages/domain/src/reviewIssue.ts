@@ -34,6 +34,7 @@ export const ReviewIssueKind = z.enum([
   "missing_welfare", // dyrevelferdsdata mangler der velferd er relevant
   "missing_price", // prisdata mangler for ingrediensen
   "unused_equipment", // utstyr/beholder i utstyrslista brukes ikke i stegene
+  "missing_equipment", // utstyr brukes i et tilberedingstrinn, men mangler på utstyrslista (R8)
   "unused_ingredient", // ingrediens er oppført, men brukes ikke i noe tilberedningssteg
   "prep_cook_inconsistency", // steg er feilplassert mellom Forberedelser og Tilbereding
   "container_inconsistency", // navngitt mellomlagringsbeholder henger ikke sammen på tvers av stegene
@@ -319,6 +320,10 @@ export function resolutionActionsForIssueKind(kind: ReviewIssueKind): ReviewReso
       return ["edit_steps", "dismiss", "requeue"];
     case "unused_equipment":
       return ["edit_steps", "remove", "dismiss", "requeue"];
+    case "missing_equipment":
+      // Utstyret brukes i et trinn men mangler på lista (R8): rett steg/utstyrsliste (primær),
+      // avvis, eller kjør på nytt (stegene re-genereres med komplett utstyrsliste).
+      return ["edit_steps", "dismiss", "requeue"];
     case "unused_ingredient":
       return ["remove", "dismiss", "requeue"];
     case "missing_environment":

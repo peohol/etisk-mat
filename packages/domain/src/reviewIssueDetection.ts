@@ -1,4 +1,10 @@
 import { foldDiacritics } from "./common";
+import {
+  canonicalizeEquipmentName,
+  equipmentHeadPhrase,
+  equipmentMentionedInText,
+  isEquipmentMentioned,
+} from "./equipment";
 import type { RecipeIngredient } from "./recipe";
 import { stepKindPhaseRank, stepKindPhaseTitle, type RecipeStep } from "./recipeStep";
 import {
@@ -49,6 +55,7 @@ const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   missing_welfare: "Mangler dyrevelferdsdata",
   missing_price: "Mangler prisdata",
   unused_equipment: "Ubrukt utstyr/beholder",
+  missing_equipment: "Utstyr brukt i steg mangler på utstyrslista",
   unused_ingredient: "Ubrukt ingrediens",
   prep_cook_inconsistency: "Feil i forberedelser/tilbereding",
   container_inconsistency: "Uklar beholder mellom stegene",
@@ -149,21 +156,34 @@ export function detectRecipeShapeReviewIssues(
   return issues;
 }
 
-/** Heuristikk: nevnes utstyret i fremgangsmåten? Matcher hele navnet eller hovednavnet (siste ord). */
+/**
+ * Heuristikk: nevnes utstyret i fremgangsmåten? Matcher hele navnet eller GJENSTANDS-frasens hovedord
+ * (formålshale «… til krydder» strippet først – ellers ble «gulrøtter» hovedordet i «bolle til
+ * gulrøtter»). Substring (ikke ordgrense): «bolle» skal matche «bollen»/«krydderbollen».
+ */
 function equipmentMentioned(equipmentName: string, foldedStepsText: string): boolean {
   const folded = foldDiacritics(equipmentName.toLowerCase()).trim();
   if (folded.length === 0) return true; // tomt navn – ikke flagg
   if (foldedStepsText.includes(folded)) return true;
-  const words = folded.split(/[^a-z0-9]+/).filter((word) => word.length >= 3);
+  const headPhrase = foldDiacritics(equipmentHeadPhrase(equipmentName));
+  const words = headPhrase.split(/[^a-z0-9]+/).filter((word) => word.length >= 3);
   const headNoun = words[words.length - 1];
-  // Substring (ikke ordgrense): «bolle» skal matche «bollen», «kjele» skal matche «kjelen».
   return headNoun !== undefined && foldedStepsText.includes(headNoun);
 }
 
 /**
- * Utstyr/beholdere som er oppført men IKKE nevnes i fremgangsmåten (ADR 0102, problem 2). `warning` –
- * holder ikke publisering alene, men løftes for admin (fjern fra lista eller beskriv bruken i et steg).
- * Ren funksjon; heuristikken er bevisst lempelig (matcher hovednavnet) for å unngå falske «ubrukt».
+ * Utstyrsdeteksjon BEGGE veier (ADR 0102 problem 2 + ADR 0154):
+ *
+ *  1. `unused_equipment` (`warning`): utstyr på lista som verken nevnes i fremgangsmåten, er
+ *     implisert av handlingene (R10: kniv av «hakk», kjøkkenvekt av «vei» – prompt-reglene holder
+ *     bevisst slike redskap UTE av trinnteksten, R11), eller kanonisk omtales via vokabularet.
+ *     Holder ikke publisering alene – admin fjerner det eller beskriver bruken.
+ *  2. `missing_equipment` (`blocker`, R8-kompletthet): et kjerneutstyr (kokekar/beholder/ovn,
+ *     `requireListed` i vokabularet) omtales i et trinn, men ingenting på utstyrslista kanoniserer
+ *     til samme utstyr. Presis (ordgrense + kuratert vokabular) – derfor blokkerende.
+ *
+ * `steps` skal være TILBEREDINGS-/forberedelsestrinnene (uten «finn frem»-stegene, som lister alt
+ * utstyr og ville maskert begge retninger). Ren funksjon.
  */
 export function detectEquipmentReviewIssues(
   candidateId: string,
@@ -171,10 +191,26 @@ export function detectEquipmentReviewIssues(
   steps: readonly string[],
   detectedAt: string,
 ): ReviewIssue[] {
-  const foldedStepsText = foldDiacritics(steps.join(" \n ").toLowerCase());
+  const stepsText = steps.join(" \n ").toLowerCase().normalize("NFC");
+  const foldedStepsText = foldDiacritics(stepsText);
   const issues: ReviewIssue[] = [];
+
+  // Kanoniske id-er som ER dekket av utstyrslista (for retning 2).
+  const listedCanonicalIds = new Set<string>();
   for (const equipmentName of equipment) {
-    if (equipmentMentioned(equipmentName, foldedStepsText)) continue;
+    const canonical = canonicalizeEquipmentName(equipmentName);
+    if (canonical) listedCanonicalIds.add(canonical.id);
+  }
+
+  // Retning 1: oppført, men ikke brukt/implisert.
+  for (const equipmentName of equipment) {
+    const canonical = canonicalizeEquipmentName(equipmentName);
+    const mentioned =
+      equipmentMentioned(equipmentName, foldedStepsText) ||
+      (canonical !== undefined &&
+        (isEquipmentMentioned(canonical, stepsText) ||
+          (canonical.impliedByActions?.test(stepsText) ?? false)));
+    if (mentioned) continue;
     issues.push(
       ReviewIssue.parse({
         id: deriveReviewIssueId({ kind: "unused_equipment", candidateId, equipmentName }),
@@ -186,6 +222,25 @@ export function detectEquipmentReviewIssues(
         explanation:
           `Utstyret «${equipmentName}» er oppført, men nevnes ikke i fremgangsmåten. ` +
           "Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+        detectedAt,
+      }),
+    );
+  }
+
+  // Retning 2 (R8-kompletthet): brukt i et trinn, men mangler på lista.
+  for (const entry of equipmentMentionedInText(stepsText)) {
+    if (!entry.requireListed || listedCanonicalIds.has(entry.id)) continue;
+    issues.push(
+      ReviewIssue.parse({
+        id: deriveReviewIssueId({ kind: "missing_equipment", candidateId, equipmentName: entry.label }),
+        kind: "missing_equipment",
+        severity: "blocker",
+        subjectType: "equipment",
+        candidateId,
+        equipmentName: entry.label,
+        explanation:
+          `Fremgangsmåten bruker «${entry.label}», men det står ikke på utstyrslista. ` +
+          "Utstyrslista skal være komplett: legg det til (rett steg/utstyr), eller kjør stegene på nytt.",
         detectedAt,
       }),
     );

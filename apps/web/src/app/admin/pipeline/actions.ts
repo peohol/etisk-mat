@@ -191,7 +191,14 @@ function parseResolutionForm(formData: FormData): ParsedResolutionForm {
       .map((step) => step.trim())
       .filter((step) => step.length > 0);
     if (steps.length === 0) return { ok: false };
-    structuredPayload = { steps };
+    // Valgfri korrigert utstyrsliste (ett utstyr per linje) – trengs for å faktisk REPARERE et
+    // `missing_equipment`-issue (Codex P2, ADR 0154): uten payloaden lar apply-laget
+    // `recipe.equipment` stå urørt, og blockeren ville gjenoppstått ved neste kjøring.
+    const equipment = String(formData.get("equipment") ?? "")
+      .split("\n")
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+    structuredPayload = { steps, ...(equipment.length > 0 ? { equipment } : {}) };
   } else if (action.data === "enter_data") {
     // Manglende data: admin legger inn et kildebelagt tall. `freeText` (kildeutdraget) kryssjekkes
     // deterministisk mot `value` i apply-laget (ADR 0101/0113).
