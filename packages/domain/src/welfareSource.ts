@@ -26,6 +26,7 @@ import { Id } from "./common";
  * ungdyr), men holdes som distinkte klassifiseringer fordi de er ulike INGREDIENSER (lammekjøtt vs.
  * fårekjøtt/sauekjøtt). `geit` bruker `welfare-rubric-goat@0.1.0`. Se ADR 0137. `gris` bruker
  * `welfare-rubric-pig@0.1.0` og `slaktekylling` bruker `welfare-rubric-broiler@0.1.0`. Se ADR 0141.
+ * `kalkun` bruker `welfare-rubric-turkey@0.1.0` og `and` bruker `welfare-rubric-duck@0.1.0`. Se ADR 0151.
  */
 export const WelfareSourceAnimal = z.enum([
   "melkeku",
@@ -36,6 +37,8 @@ export const WelfareSourceAnimal = z.enum([
   "geit",
   "gris",
   "slaktekylling",
+  "kalkun",
+  "and",
 ]);
 export type WelfareSourceAnimal = z.infer<typeof WelfareSourceAnimal>;
 

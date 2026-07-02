@@ -87,6 +87,8 @@ const WELFARE_ANIMAL_LABELS: Record<WelfareSourceAnimal, string> = {
   geit: "geit",
   gris: "gris",
   slaktekylling: "kylling",
+  kalkun: "kalkun",
+  and: "and",
 };
 
 /** Er oppslagsnøkkelen et kjent kildedyr vi kan vise/godkjenne? (Filtrerer bort «usikker»/ugyldig.) */

@@ -4,12 +4,14 @@ import type { IngredientWelfareSource, SourceMetadata } from "@etisk-mat/domain"
 import {
   mapBroilerWelfareRubric,
   mapDairyCattleWelfareRubric,
+  mapDuckWelfareRubric,
   mapDeforestationRisk,
   mapFishWelfareRubric,
   mapGoatWelfareRubric,
   mapHenWelfareRubric,
   mapPigWelfareRubric,
   mapSheepWelfareRubric,
+  mapTurkeyWelfareRubric,
   type DeforestationRisk,
 } from "@etisk-mat/scoring";
 import acquiredWelfareJson from "./fixtures/acquired-welfare-selection.json";
@@ -730,6 +732,74 @@ function buildBroilerWelfareEvidence(ingredientId: string): EvidenceItem[] {
   );
 }
 
+// --- Kalkun/slaktekalkun-velferd via welfare-rubric-turkey@0.1.0 (ADR 0151) ---
+// Animalia «Kjøttets tilstand» dekker slaktekalkun; rubrikken avbilder norske velferdsfakta (eget
+// dyrevelferdsprogram for slaktekalkun, daglig dødelighets-/tråputehelse-registrering, lavt antibiotika)
+// til wq_*. Kvalitativt forankret/konservativ; lav confidence. Høyere dødelighet (~5 %), hurtigvoksende
+// og svært store fugler (beinhelse), høy tetthet og gassbedøving trekker ned.
+const turkeyWelfareRubric = mapTurkeyWelfareRubric({ dvpEnrolled: true });
+const TURKEY_WELFARE_NOTE =
+  `Avbildet med ${turkeyWelfareRubric.formulaVersion} fra Animalia «Kjøttets tilstand 2025» + norsk ` +
+  "regelverk (dyrevelferdsprogram slaktekalkun, tråputehelse-registrering, lavt antibiotika). " +
+  "Kvalitativt forankret/konservativ; tidlig rubrikk. Høyere dødelighet (~5 %), hurtigvoksende stor " +
+  "fugl og gassbedøving trekker ned.";
+
+function buildTurkeyWelfareEvidence(ingredientId: string): EvidenceItem[] {
+  return turkeyWelfareRubric.subscores.map((row) =>
+    EvidenceItem.parse({
+      id: `ev-animalia-turkey-${ingredientId}-${row.unit}`,
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      claim: `Kalkun ${row.unit} = ${row.value}/100: ${row.rationale} (Animalia 2025 + norsk regelverk)`,
+      dimension: "welfare",
+      value: row.value,
+      valueUnit: row.unit,
+      valueBasis: "absolute",
+      source: animaliaSource(
+        `srcm-animalia-turkey-${ingredientId}-${row.unit}`,
+        "Kjøttets tilstand 2025 (slaktekalkun) + norsk regelverk: dyrevelferdsprogram slaktekalkun, tråputehelse, lavt antibiotika",
+      ),
+      confidence: 0.3,
+      retrievedAt: TS,
+      notes: TURKEY_WELFARE_NOTE,
+    }),
+  );
+}
+
+// --- And-velferd via welfare-rubric-duck@0.1.0 (ADR 0151) ---
+// Rubrikken avbilder norske velferdsfakta til wq_*. Kvalitativt forankret/konservativ; lav confidence.
+// And ligger bevisst LAVEST av fjørferubrikkene: INGEN artsspesifikk forskrift og INGET dyrevelferds-
+// program (kun generell dyrevelferdslov + produksjonsdyrforskrift), ingen krav om vann å svømme/bade i
+// (vannfugl nektes naturlig atferd), ingen tetthetskrav, kort liv (~7 uker) og ingen utegang.
+const duckWelfareRubric = mapDuckWelfareRubric({ waterAccess: false });
+const DUCK_WELFARE_NOTE =
+  `Avbildet med ${duckWelfareRubric.formulaVersion} fra norsk regelverk + Animalia/fjørfe. Kvalitativt ` +
+  "forankret/konservativ; tidlig rubrikk. Ingen artsspesifikk forskrift/dyrevelferdsprogram for and, " +
+  "ingen krav om badevann (vannfugl uten svømme-/badevann) og ingen utegang trekker ned – ligger " +
+  "lavest av fjørferubrikkene.";
+
+function buildDuckWelfareEvidence(ingredientId: string): EvidenceItem[] {
+  return duckWelfareRubric.subscores.map((row) =>
+    EvidenceItem.parse({
+      id: `ev-animalia-duck-${ingredientId}-${row.unit}`,
+      subjectType: "ingredient",
+      subjectId: ingredientId,
+      claim: `And ${row.unit} = ${row.value}/100: ${row.rationale} (norsk regelverk)`,
+      dimension: "welfare",
+      value: row.value,
+      valueUnit: row.unit,
+      valueBasis: "absolute",
+      source: animaliaSource(
+        `srcm-animalia-duck-${ingredientId}-${row.unit}`,
+        "Norsk regelverk + Animalia/fjørfe: ingen artsspesifikk forskrift/dyrevelferdsprogram for and, ingen krav om badevann",
+      ),
+      confidence: 0.3,
+      retrievedAt: TS,
+      notes: DUCK_WELFARE_NOTE,
+    }),
+  );
+}
+
 /**
  * Bygger kildebelagt velferdsbevis for en ingrediens GITT kildedyret (ADR 0136/0137). Velferd følger
  * KILDEDYRET, ikke prosesseringen – så alle kumelkprodukter får melkeku-rubrikken, all egg-variant
@@ -758,6 +828,10 @@ export function welfareEvidenceForSource(
       return buildPigWelfareEvidence(ingredientId);
     case "slaktekylling":
       return buildBroilerWelfareEvidence(ingredientId);
+    case "kalkun":
+      return buildTurkeyWelfareEvidence(ingredientId);
+    case "and":
+      return buildDuckWelfareEvidence(ingredientId);
   }
 }
 
