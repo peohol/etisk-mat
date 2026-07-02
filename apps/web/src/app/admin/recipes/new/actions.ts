@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { buildRecipeSubmission, type RecipeSubmission } from "@etisk-mat/domain";
 import { triggerPipelineRun } from "@/lib/pipeline-trigger";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
@@ -51,8 +52,9 @@ export async function createRecipeSubmission(formData: FormData): Promise<void> 
     finish("error");
   }
   // Hendelse-trigging (ADR 0155): varsle Routinens «kjør nå»-API så kjøringen starter uten manuell
-  // hånd. Best-effort ETTER at innsendingen er trygt lagret – kaster aldri, blokkerer aldri admin,
-  // og tidsplan-triggeren er fallback hvis varselet ikke er konfigurert/når frem.
-  await triggerPipelineRun(`Ny oppskrift i innboksen (${submission.id})`);
+  // hånd. Best-effort ETTER at innsendingen er trygt lagret, og UTENFOR svar-stien (`after()`
+  // kjører etter at responsen er sendt, Codex P2): et tregt/nede trigger-endepunkt skal aldri
+  // forsinke admin. Helperen kaster aldri; tidsplan-triggeren er fallback.
+  after(() => triggerPipelineRun(`Ny oppskrift i innboksen (${submission.id})`));
   finish("ok");
 }
