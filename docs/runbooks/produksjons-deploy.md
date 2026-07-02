@@ -29,9 +29,15 @@ Gå til <https://vercel.com>, logg inn med kontoen som eier prosjektet, og åpne
      instruksjoner for å peke domenets DNS til Vercel (enten ved å endre nameservere hos
      domeneregistraren, eller legge til en `A`/`CNAME`-post Vercel oppgir). Dette krever at du eier
      domenet fra før.
-3. Uansett hvilket du velger: merk deg URL-en. Den trengs IKKE noe sted i repoet – appen leser den
-   automatisk fra Vercels egen miljøvariabel `VERCEL_PROJECT_PRODUCTION_URL` i runtime (brukes til
-   SEO-metadata, `robots.txt` og sitemap).
+3. Uansett hvilket du velger: merk deg URL-en. Appen leser produksjonsdomenet automatisk fra Vercels
+   egen miljøvariabel `VERCEL_PROJECT_PRODUCTION_URL` i runtime (brukes til SEO-metadata, `robots.txt`
+   og sitemap) – ingen manuell konfigurasjon trengs for et *.vercel.app-domene.
+4. **Har du et eget domene** (f.eks. `www.etiskmat.no`): sett i tillegg miljøvariabelen `SITE_URL` (se
+   del 3) til nøyaktig den kanoniske adressen du vil bruke, `https://www.etiskmat.no`. Da peker
+   metadata/`robots.txt`/`sitemap.xml` alltid på akkurat det domenet, uavhengig av om Vercel ellers
+   ville valgt apex (`etiskmat.no`) framfor `www`. Sørg også for at det ene domenet **omdirigerer** til
+   det andre i Vercel (Settings → Domains → velg primærdomene) så all trafikk havner på samme kanoniske
+   adresse.
 
 ## 3. Sett miljøvariabler for Production
 
@@ -58,6 +64,7 @@ Supabase-dashbord → prosjektet → **Project Settings → API**:
 | `SUPABASE_SERVICE_ROLE_KEY` | Project Settings → API → **service_role** (secret) | Omgår RLS – ALDRI i klientkode, kun server-side. Vercel krypterer den. |
 | `SUPABASE_ANON_KEY` | Project Settings → API → **anon/public** | Brukes til innlogging (auth), designet for å kunne være offentlig. |
 | `ADMIN_EMAILS` | (du bestemmer selv) | Komma-/mellomromseparerte e-postadresser som skal ha admin-tilgang på `/admin`. **Uten denne har INGEN admin-tilgang i produksjon** – appen feiler trygt lukket, men ingen kan da bruke admin-flaten. |
+| `SITE_URL` | (kun ved eget domene) | Kanonisk adresse for metadata/`robots.txt`/`sitemap.xml`, f.eks. `https://www.etiskmat.no`. Kan stå tom på et *.vercel.app-domene (utledes automatisk). |
 
 Valgfrie (sett kun de du faktisk skal bruke i produksjon – uten dem er den tilhørende funksjonen
 avslått, ikke krasjende):

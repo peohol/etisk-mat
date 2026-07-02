@@ -1,10 +1,7 @@
 import type { MetadataRoute } from "next";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
-
-// Vercel setter `VERCEL_PROJECT_PRODUCTION_URL` til prod-domenet automatisk (speiler layout.tsx).
-const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
-const siteUrl = vercelHost ? `https://${vercelHost}` : "http://localhost:3000";
+import { resolveSiteUrl } from "@/lib/site-url";
 
 // Leser live fra Supabase (publiserte/synlige oppskrifter + ingredienser, admin-overlegg) – uten
 // dette caches ruten statisk ved bygg, og en nylig godkjent/skjult/slettet oppskrift ville ikke
@@ -24,6 +21,7 @@ const STATIC_ROUTES = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const siteUrl = resolveSiteUrl();
   // Begge kildene degraderer til tomme lister uten Supabase (fail-open, se recipe-visibility.ts/
   // published-ingredients.ts) – sitemapet inneholder da bare de statiske sidene.
   const [recipes, ingredients] = await Promise.all([
