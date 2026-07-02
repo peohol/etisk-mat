@@ -49,6 +49,13 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          # Innloggede flyter (U9/U10, A1): testene gates på disse og hopper ærlig over når de
+          # mangler. ADMIN_EMAILS er appens admin-allowlist – uten den avvises admin-testbrukeren.
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
+          E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
         run: pnpm --filter @etisk-mat/web test:e2e
       - name: Last opp rapport ved feil
         if: failure()
