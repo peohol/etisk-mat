@@ -1,0 +1,60 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«onion» er løk; eksakt kanonisk motpart."
+    },
+    {
+      "recipeIngredientId": "ing-nepe",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-nepe",
+      "mergeConfidence": 0.97,
+      "mergeReason": "«turnip» er nepe; nettopp auto-hentet fra Matvaretabellen som ing-mvt-nepe."
+    },
+    {
+      "recipeIngredientId": "ing-potet",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-potet",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«potato» er potet; eksakt kanonisk motpart i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-gulrot",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-gulrot",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«carrot» er gulrot; eksakt kanonisk motpart."
+    },
+    {
+      "recipeIngredientId": "ing-stangselleri",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-stangselleri",
+      "mergeConfidence": 0.96,
+      "mergeReason": "«celery» (helt hode) er stangselleri; hentet målrettet fra Matvaretabellen (06.068, norsk, rå)."
+    },
+    {
+      "recipeIngredientId": "ing-vann",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«water» er vann; eksakt kanonisk motpart."
+    },
+    {
+      "recipeIngredientId": "ing-loff",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-loff",
+      "mergeConfidence": 0.9,
+      "mergeReason": "«a slice of bread, toasted» matches loff (fint brød) i korpuset – nærmeste kanoniske brødtype."
+    },
+    {
+      "recipeIngredientId": "ing-smor",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-smor",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«buttered» refererer smør; eksakt kanonisk motpart."
+    }
+  ]
+}

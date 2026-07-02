@@ -26,6 +26,23 @@ export const INGREDIENT_DATA_BORROWS: readonly IngredientDataBorrow[] = [
       "Kajennepepper har ingen egen oppføring i Matvaretabellen; chilipulver er ernæringsmessig nær " +
       "identisk (repo-eier-beslutning).",
   },
+  {
+    ingredientId: "ing-yoghurt",
+    nutritionFromId: "ing-mvt-yoghurt",
+    densityFromId: "ing-mvt-yoghurt",
+    rationale:
+      "Pipeline-utkastet «yoghurt naturell» oppsto fordi navnematchen mot Matvaretabellen var " +
+      "tvetydig (mange yoghurt-varianter); ing-mvt-yoghurt ER samme vare («Yoghurt, naturell», " +
+      "matvarekode 01.011) hentet målrettet etterpå – lånet gir utkastet nøyaktig samme kildedata.",
+  },
+  {
+    ingredientId: "ing-vineddik",
+    nutritionFromId: "ing-mvt-eplecidereddik",
+    densityFromId: "ing-mvt-eplecidereddik",
+    rationale:
+      "Vineddik har ingen egen oppføring i Matvaretabellen; eplecidereddik er en ernæringsmessig " +
+      "nær identisk eddik (~5 % eddiksyre, ubetydelig næringsinnhold) med samme tetthet.",
+  },
 ].map((borrow) => IngredientDataBorrow.parse(borrow));
 
 // Håndhev at hver utlåner finnes i Matvaretabellen-korpuset. Et lån som peker på en ukjent utlåner

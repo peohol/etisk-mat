@@ -190,5 +190,23 @@
     "product": "Crustaceans (farmed)",
     "label": "reker (Crustaceans (farmed))",
     "rationale": "Auto-mappet til P&N-kategori «Crustaceans (farmed)» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-agurk",
+    "product": "Other Vegetables",
+    "label": "agurk (Other Vegetables)",
+    "rationale": "Auto-mappet til P&N-kategori «Other Vegetables» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-mvt-paprika-gronn",
+    "product": "Other Vegetables",
+    "label": "gronn paprika (Other Vegetables)",
+    "rationale": "Auto-mappet til P&N-kategori «Other Vegetables» (globalt snitt). Grov kategori – bør reviewes."
+  },
+  {
+    "ingredientId": "ing-yoghurt",
+    "product": "Milk",
+    "label": "Yoghurt naturell (Milk)",
+    "rationale": "Admin-utfylling (ADR 0095): Yoghurt naturell er syrnet kumelk; Poore & Nemecek-produktet «Milk» er riktig miljøkategori. Næring dekkes av deklarativt datalån fra ing-mvt-yoghurt (Matvaretabellen 01.011, samme vare)."
   }
 ]

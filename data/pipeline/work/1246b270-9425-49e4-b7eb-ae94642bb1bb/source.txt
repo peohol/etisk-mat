@@ -1,0 +1,34 @@
+{{recipesummary|category=Soup recipes|servings=6–8|time=10–15 minutes|difficulty=1}}
+
+{{recipe}} | [[Cookbook:Soups|Soups]]
+
+'''Vegetable soup''' is a [[Cookbook:soup|soup]] made from [[Cookbook:vegetable|vegetable]]s. Many different recipes and variations are possible.
+
+{{1881}}
+
+==Ingredients==
+* 1 [[Cookbook:onion|onion]]
+* 1 [[Cookbook:turnip|turnip]]
+* 1 [[Cookbook:potato|potato]]es, pared
+* 1 [[Cookbook:carrot|carrot]]
+* 1 head of [[Cookbook:celery|celery]]
+* 3 [[Cookbook:pint|pint]]s water
+* 1 slice of [[Cookbook:bread|bread]], toasted and buttered
+
+==Procedure==
+#Boil the onion, turnip, potatoes, carrot, and celery in the water until the vegetables are cooked.
+#Insert the bread into a bowl. Pour the soup over it.
+
+==Notes, tips, and variations==
+* [[Cookbook:Tomato|Tomatoes]] also make a welcome addition to the soup. 
+
+[[Category:Soup recipes]]
+
+[[sr:Кувар:Чорба од поврћа]]
+[[Category:Recipes using onion]]
+[[Category:Recipes using turnip]]
+[[Category:Recipes using potato]]
+[[Category:Recipes using carrot]]
+[[Category:Recipes using celery]]
+[[Category:Recipes using bread]]
+[[Category:Recipes using butter]]

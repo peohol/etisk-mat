@@ -85,6 +85,22 @@ export const WIKIBOOKS_COOKBOOK_SEED: readonly CookbookSeed[] = [
     title: "Cookbook:Oat Porridge",
     note: "Havregrøt (korn + melk) – tester korn-næring og meieri-velferd.",
   },
+  // Batch 3 (2026-07-02, produksjonsklargjøring Fase 3/5 – kalibreringsbevis etter matcher-/
+  // utstyrslaget, ADR 0153/0154). Alle VERIFISERT som faktiske oppskriftssider (ingrediensliste +
+  // fremgangsmåte) mot en.wikibooks.org sitt API 2026-07-02. Variert: meieri (velferd), kokt
+  // grønnsaksuppe (kjele/utstyr) og rå grønnsaksrett (mengder + krydder).
+  {
+    title: "Cookbook:Tzatziki",
+    note: "Yoghurt/agurk/hvitløk – tester meieri-velferd og rå tilbereding.",
+  },
+  {
+    title: "Cookbook:Vegetable Soup",
+    note: "Kokt grønnsaksuppe – tester kjele/utstyrslaget og suppe-aggregering.",
+  },
+  {
+    title: "Cookbook:Gazpacho",
+    note: "Rå spansk tomatsuppe – tester mange grønnsaker, blender/utstyr og krydder-matching.",
+  },
 ] as const;
 
 /** Bygger den kanoniske leservennlige side-URL-en fra en MediaWiki-tittel (mellomrom → understrek). */

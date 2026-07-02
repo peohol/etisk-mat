@@ -5,7 +5,7 @@ describe("Wikibooks Cookbook-frøliste (ADR 0086)", () => {
   it("er et lite, kuratert utvalg på «Cookbook:»-navnerommet", () => {
     expect(WIKIBOOKS_COOKBOOK_SEED.length).toBeGreaterThanOrEqual(3);
     // Fortsatt et kuratert, lite utvalg – ikke hele Cookbook (databasevern, ADR 0051).
-    expect(WIKIBOOKS_COOKBOOK_SEED.length).toBeLessThanOrEqual(20);
+    expect(WIKIBOOKS_COOKBOOK_SEED.length).toBeLessThanOrEqual(25);
     for (const seed of WIKIBOOKS_COOKBOOK_SEED) {
       expect(seed.title.startsWith("Cookbook:")).toBe(true);
       expect(seed.note.length).toBeGreaterThan(0);

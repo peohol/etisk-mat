@@ -326,5 +326,53 @@
     "canonicalName": "Balsamicoeddik",
     "category": "annet",
     "rationale": "Auto-hentet fra Matvaretabellen («Balsamicoeddik», matvarekode 10.129). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.120",
+    "ingredientId": "ing-mvt-dill",
+    "slug": "dill",
+    "canonicalName": "Dill",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Dill, rå», matvarekode 06.120). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.010",
+    "ingredientId": "ing-mvt-agurk",
+    "slug": "agurk",
+    "canonicalName": "Agurk",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Agurk, norsk, rå», matvarekode 06.010). Kategori avledet av P&N-produktkategori – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.046",
+    "ingredientId": "ing-mvt-nepe",
+    "slug": "nepe",
+    "canonicalName": "Nepe",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Nepe, norsk, rå», matvarekode 06.046). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.047",
+    "ingredientId": "ing-mvt-paprika-gronn",
+    "slug": "paprika-gronn",
+    "canonicalName": "Paprika, grønn",
+    "category": "grønnsak",
+    "rationale": "Auto-hentet fra Matvaretabellen («Paprika, grønn, rå», matvarekode 06.047). Kategori avledet av P&N-produktkategori – mapping bør reviewes."
+  },
+  {
+    "foodId": "01.011",
+    "ingredientId": "ing-mvt-yoghurt",
+    "slug": "yoghurt",
+    "canonicalName": "Yoghurt",
+    "category": "meieri",
+    "rationale": "Auto-hentet fra Matvaretabellen («Yoghurt, naturell», matvarekode 01.011). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.068",
+    "ingredientId": "ing-mvt-stangselleri",
+    "slug": "stangselleri",
+    "canonicalName": "Stangselleri",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Stangselleri, norsk, rå», matvarekode 06.068). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

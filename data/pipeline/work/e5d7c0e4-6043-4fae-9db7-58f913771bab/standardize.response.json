@@ -1,0 +1,86 @@
+{
+  "id": "recipe-tzatziki",
+  "title": "Tzatziki",
+  "slug": "tzatziki",
+  "description": "Gresk yoghurtsaus med agurk, hvitløk og dill. God som dip, til pita eller som tilbehør til grillmat.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-yoghurt",
+      "displayQuantity": 360,
+      "displayUnit": "ml",
+      "canonicalQuantity": 360,
+      "canonicalUnit": "ml",
+      "condition": "naturell"
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 4,
+      "displayUnit": "stk",
+      "countedUnit": "fedd",
+      "canonicalQuantity": 12,
+      "canonicalUnit": "g",
+      "form": "finhakket"
+    },
+    {
+      "ingredientId": "ing-dill",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "note": "kan byttes med ¼ ss estragon"
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml"
+    },
+    {
+      "ingredientId": "ing-sitronsaft",
+      "displayQuantity": 4,
+      "displayUnit": "ss",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "ml",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-agurk",
+      "displayQuantity": 2,
+      "displayUnit": "stk",
+      "form": "i terninger",
+      "note": "små"
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak"
+    },
+    {
+      "ingredientId": "ing-hvit-pepper",
+      "unspecifiedQuantity": true,
+      "optional": true,
+      "note": "etter smak"
+    }
+  ],
+  "preparationSteps": [
+    "La yoghurten renne av i en sil eller et klede i cirka 3 timer.",
+    "Skjær agurken i terninger, la den renne av og salte den lett så mer væske trekkes ut.",
+    "Finhakk hvitløken."
+  ],
+  "cookingSteps": [
+    "Bland yoghurt, hvitløk, olivenolje og sitronsaft i en bolle.",
+    "Dekk til bollen og sett den kaldt i minst 1 time.",
+    "Vend inn dill og agurk, og visp blandingen jevn.",
+    "Smak til med salt og pepper."
+  ],
+  "steps": [
+    "La yoghurten renne av i en sil eller et klede i cirka 3 timer.",
+    "Skjær agurken i terninger, la den renne av og salte den lett.",
+    "Bland yoghurt, finhakket hvitløk, olivenolje og sitronsaft i en bolle, dekk til og sett kaldt i minst 1 time.",
+    "Vend inn dill og agurk, visp jevn, og smak til med salt og pepper."
+  ],
+  "totalTimeMinutes": 250,
+  "tags": ["saus", "gresk", "dip"]
+}

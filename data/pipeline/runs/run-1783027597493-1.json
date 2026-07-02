@@ -1,0 +1,56 @@
+{
+  "id": "run-1783027597493-1",
+  "runType": "evidence_review",
+  "status": "needs_review",
+  "createdBy": "agent",
+  "startedAt": "2026-07-02T21:26:37.492Z",
+  "completedAt": "2026-07-02T21:26:37.493Z",
+  "promptVersion": {
+    "promptKey": "skeptic-review",
+    "version": "0.1.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-5501d17d",
+  "steps": [
+    {
+      "id": "run-1783027597493-2",
+      "stepType": "critique",
+      "status": "needs_review",
+      "startedAt": "2026-07-02T21:26:37.492Z",
+      "completedAt": "2026-07-02T21:26:37.493Z",
+      "output": {
+        "schemaName": "SkepticReview",
+        "schemaVersion": "0.1.0",
+        "validated": false,
+        "validationErrors": [
+          "noncriticalFindings.1.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'skåringssammenslåing'"
+        ],
+        "storedEntityIds": []
+      },
+      "errors": [
+        "noncriticalFindings.1.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'skåringssammenslåing'"
+      ],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "SkepticReview",
+      "schemaVersion": "0.1.0",
+      "validated": false,
+      "validationErrors": [
+        "noncriticalFindings.1.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'skåringssammenslåing'"
+      ],
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [
+    "Output ble ikke validert; krever gjennomgang."
+  ],
+  "warnings": []
+}

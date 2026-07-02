@@ -1,0 +1,21 @@
+{
+  "title": "Vegetable soup",
+  "language": "en",
+  "ingredientLines": [
+    "1 onion",
+    "1 turnip",
+    "1 potatoes, pared",
+    "1 carrot",
+    "1 head of celery",
+    "3 pints water",
+    "1 slice of bread, toasted and buttered"
+  ],
+  "steps": [
+    "Boil the onion, turnip, potatoes, carrot, and celery in the water until the vegetables are cooked.",
+    "Insert the bread into a bowl. Pour the soup over it."
+  ],
+  "servings": 6,
+  "totalTimeMinutes": 15,
+  "category": "Soup recipes",
+  "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Vegetable_Soup"
+}

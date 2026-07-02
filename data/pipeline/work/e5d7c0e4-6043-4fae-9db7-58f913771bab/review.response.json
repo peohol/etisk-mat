@@ -1,0 +1,11 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    { "category": "skjult_usikkerhet", "detail": "Dyrevelferd er ikke vurdert (yoghurt-utkastet mangler registrert kildedyr), og etikkskåren (71,1) er derfor beregnet uten velferdsdimensjonen med kun 24 % konfidens. Dette er ærlig fremstilt i forklaring og forbehold, men velferden bør registreres (melkeku) så etikken re-beregnes." },
+    { "category": "kildevalg", "detail": "Yoghurtens næring er et deklarativt datalån fra «Yoghurt, naturell» (matvarekode 01.011) – samme vare hentet målrettet fra Matvaretabellen. Lånet er sporbart og legitimt, men yoghurt-utkastet bør på sikt kanoniseres til ing-mvt-yoghurt så lånet kan avvikles." },
+    { "category": "enhetskonvertering", "detail": "1½ cups yoghurt er omregnet til 360 ml (1 cup = 240 ml) og 4 hvitløksfedd til 12 g (3 g/fedd) – begge standard, sporbare omregninger. Agurk (2 stk) løses via standardvekt fra Matvaretabellens porsjonsdata; massedekningen (75 %) er ærlig oppgitt." }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}
