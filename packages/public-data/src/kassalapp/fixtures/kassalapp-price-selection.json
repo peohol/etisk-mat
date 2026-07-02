@@ -82,18 +82,18 @@
   },
   {
     "ingredientId": "ing-mvt-erter",
-    "ean": "7035620004391",
-    "productName": "Kikerter 380g Eldorado",
+    "ean": "7035620047343",
+    "productName": "Erter Gule Tørrede 500g Eldorado",
     "store": "Joker",
-    "nokPerKg": 31.32,
+    "nokPerKg": 35.8,
     "currency": "NOK",
-    "sourcePrice": 11.9,
-    "packageWeight": 380,
+    "sourcePrice": 17.9,
+    "packageWeight": 500,
     "packageUnit": "g",
-    "weightSource": "name",
+    "weightSource": "field",
     "basis": "weight",
-    "url": "https://joker.no/nettbutikk/varer/middagstilbehor/hermetisk-gront/hermetiske-erter/kikerter/kikerter-7035620004391",
-    "retrievedAt": "2026-07-02T12:43:24.860Z"
+    "url": "https://joker.no/nettbutikk/varer/middagstilbehor/hermetisk-gront/hermetiske-erter/erter-gule-7035620047343",
+    "retrievedAt": "2026-07-02T13:07:56.181Z"
   },
   {
     "ingredientId": "ing-mvt-gulost",

@@ -247,4 +247,13 @@ export const KASSALAPP_INGREDIENT_MAP: readonly KassalappIngredientMapping[] = [
     exclude: ["realemon"],
     note: "Sitronsaft 115 ml (Sicilia) – standard konsentrert sitronsaft med ren volumvekt.",
   },
+  {
+    ingredientId: "ing-mvt-erter",
+    ean: "7035620047343",
+    search: "erter gule tørrede",
+    match: "erter",
+    note:
+      "Tørkede gule erter 500 g (Eldorado). Pinnet EAN for å unngå at det ukuraterte navnesøket " +
+      "«erter» treffer «Kikerter» (kikertpris feilaktig brukt på erter, Codex-funn på PR #457).",
+  },
 ];
