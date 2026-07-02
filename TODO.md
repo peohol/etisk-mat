@@ -185,8 +185,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > brukerrettede ingrediensbeskrivelser (ny mal i `mapFood.ts` + idempotent datamigrasjon
 > `20260702160000_clean_ingredient_descriptions.sql`), «under utvikling»/«eksempeldata»/«Eksempel-
 > stemmer»-tekster fjernet fra layout/om-siden/oppskriftsliste/skår-panelet. «Ikke vurdert ennå»-
-> tilstanden er bevart (ærlig datakompletthet, ikke beta-preg). Neste: Fase 3-kalibrering
-> (ingrediens-matcher + utstyrslag), Fase 2 (guardet oppskrifts-nullstilling), Fase 4/5, e2e-testbatteri.
+> tilstanden er bevart (ærlig datakompletthet, ikke beta-preg). Datamigrasjonen er KJØRT mot DEV og
+> verifisert over PostgREST (0 gamle rader igjen). **Fase 3, del 1 (2026-07-02, ADR 0153):**
+> ingrediens-matcheren har fått token-/form-lag (Fase A-funn #2: «koriander malt»/«kajennepepper»/
+> «laurbærblad» auto-matcher nå) + slug-disambiguering ved variant-kollisjon (funn #5,
+> `pepper-cayenne`). Neste: utstyrslaget (Fase 3), Fase 2 (guardet oppskrifts-nullstilling),
+> Fase 4/5, e2e-testbatteri.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

@@ -1,0 +1,107 @@
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { beforeEach, describe, expect, it } from "vitest";
+import type { ApiFood } from "./api";
+import { runNutritionAcquire } from "./acquireRunner";
+
+/** Minimal gyldig ApiFood (konstituenter trengs ikke i dry-run – buildAcquiredRow hoppes over). */
+function food(foodId: string, foodGroupId: string, foodName: string): ApiFood {
+  return {
+    foodId,
+    foodGroupId,
+    foodName,
+    energy: { sourceId: "S1", quantity: 100, unit: "kJ" },
+    calories: { sourceId: "S1", quantity: 24, unit: "kcal" },
+    constituents: [],
+  };
+}
+
+describe("runNutritionAcquire – slug-kollisjon og disambiguering (ADR 0153, Fase A-funn #5)", () => {
+  let fixturesDir: string;
+
+  beforeEach(async () => {
+    fixturesDir = await mkdtemp(path.join(tmpdir(), "acq-runner-"));
+  });
+
+  it("disambiguerer med variant-segmentet når basisnavn-sluggen kolliderer (cayenne ↔ pepper)", async () => {
+    // «Pepper, svart» eier allerede slug «pepper» (som i det ekte korpuset, INGREDIENT_SELECTION).
+    await writeFile(
+      path.join(fixturesDir, "acquired-selection.json"),
+      `${JSON.stringify([
+        {
+          foodId: "06.160",
+          ingredientId: "ing-mvt-pepper",
+          slug: "pepper",
+          canonicalName: "Pepper",
+          category: "krydder_urter",
+          rationale: "test",
+        },
+      ])}\n`,
+    );
+    const result = await runNutritionAcquire({
+      foods: [food("06.165", "06.2", "Pepper, cayenne, rød")],
+      foodId: "06.165",
+      category: "krydder_urter",
+      dryRun: true,
+      fixturesDir,
+    });
+    expect(result.status).toBe("acquired");
+    expect(result.ingredientId).toBe("ing-mvt-pepper-cayenne");
+  });
+
+  it("rapporterer fortsatt kollisjon når også det disambiguerte navnet er tatt", async () => {
+    await writeFile(
+      path.join(fixturesDir, "acquired-selection.json"),
+      `${JSON.stringify([
+        {
+          foodId: "06.160",
+          ingredientId: "ing-mvt-pepper",
+          slug: "pepper",
+          canonicalName: "Pepper",
+          category: "krydder_urter",
+          rationale: "test",
+        },
+        {
+          foodId: "06.166",
+          ingredientId: "ing-mvt-pepper-cayenne",
+          slug: "pepper-cayenne",
+          canonicalName: "Pepper, cayenne",
+          category: "krydder_urter",
+          rationale: "test",
+        },
+      ])}\n`,
+    );
+    const result = await runNutritionAcquire({
+      foods: [food("06.165", "06.2", "Pepper, cayenne, rød")],
+      foodId: "06.165",
+      category: "krydder_urter",
+      dryRun: true,
+      fixturesDir,
+    });
+    expect(result.status).toBe("collision");
+  });
+
+  it("disambiguerer IKKE en vare uten variant-segment (ren kollisjon rapporteres)", async () => {
+    await writeFile(
+      path.join(fixturesDir, "acquired-selection.json"),
+      `${JSON.stringify([
+        {
+          foodId: "12.017",
+          ingredientId: "ing-mvt-bakepulver",
+          slug: "bakepulver",
+          canonicalName: "Bakepulver",
+          category: "annet",
+          rationale: "test",
+        },
+      ])}\n`,
+    );
+    const result = await runNutritionAcquire({
+      foods: [food("12.018", "12.0", "Bakepulver")],
+      foodId: "12.018",
+      dryRun: true,
+      fixturesDir,
+    });
+    expect(result.status).toBe("collision");
+  });
+});

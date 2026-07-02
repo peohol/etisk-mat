@@ -162,6 +162,13 @@ export interface ProposeSelectionOptions {
    * P&N-produktet uten å overstyre en sikker matvaregruppe-utledning (01–08). ADR 0076.
    */
   categoryFallback?: IngredientCategory;
+  /**
+   * Bruk de TO første komma-segmentene som basisnavn (ADR 0153, Fase A-funn #5): «Pepper, cayenne,
+   * rød» → slug «pepper-cayenne»/navn «Pepper, cayenne». Brukes som andre forsøk når det rene
+   * basisnavnet kolliderer med en eksisterende mapping (f.eks. «pepper»), slik at varianten kan
+   * hentes som egen ingrediens i stedet for å avvises.
+   */
+  disambiguate?: boolean;
 }
 
 /**
@@ -192,7 +199,10 @@ export function proposeSelection(
   food: ApiFood,
   options: ProposeSelectionOptions = {},
 ): IngredientSelection {
-  const baseName = (food.foodName.split(",")[0] ?? food.foodName).trim();
+  const segments = food.foodName.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
+  const baseName = options.disambiguate
+    ? segments.slice(0, 2).join(", ")
+    : (segments[0] ?? food.foodName.trim());
   const slug = slugify(baseName);
   if (slug.length === 0) {
     throw new Error(`Kan ikke utlede slug fra matvarenavn «${food.foodName}».`);

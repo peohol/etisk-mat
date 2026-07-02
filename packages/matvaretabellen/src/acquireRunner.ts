@@ -104,11 +104,26 @@ export async function runNutritionAcquire(
     };
   }
 
-  const selection = proposeSelection(food, {
+  let selection = proposeSelection(food, {
     ...(opts.category ? { category: opts.category } : {}),
     ...(opts.categoryFallback ? { categoryFallback: opts.categoryFallback } : {}),
   });
-  const collision = findSelectionCollision(selection, combined);
+  let collision = findSelectionCollision(selection, combined);
+  if (collision) {
+    // Andre forsøk (ADR 0153, Fase A-funn #5): utvid basisnavnet med variant-segmentet
+    // («Pepper, cayenne, rød» → «pepper-cayenne») så varianten kan hentes som egen ingrediens
+    // i stedet for å avvises fordi den rene basisvaren allerede finnes.
+    const disambiguated = proposeSelection(food, {
+      ...(opts.category ? { category: opts.category } : {}),
+      ...(opts.categoryFallback ? { categoryFallback: opts.categoryFallback } : {}),
+      disambiguate: true,
+    });
+    const stillColliding = findSelectionCollision(disambiguated, combined);
+    if (disambiguated.slug !== selection.slug && !stillColliding) {
+      selection = disambiguated;
+      collision = undefined;
+    }
+  }
   if (collision) {
     return {
       status: "collision",

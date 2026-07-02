@@ -108,4 +108,87 @@ describe("bestAutoMatch", () => {
     ];
     expect(bestAutoMatch(foods, "gulrot").best?.foodId).toBe("06.036");
   });
+
+  // --- Fase A-funn #2 (ADR 0153): norske variantnavn som tidligere bommet ---
+
+  it("«koriander malt» treffer Korianderfrø (form-kompatibelt token-treff), ikke fersk koriander", () => {
+    const foods: MatchableFood[] = [
+      { foodId: "06.194", foodName: "Korianderfrø" },
+      { foodId: "06.121", foodName: "Koriander, rå" },
+    ];
+    const result = bestAutoMatch(foods, "koriander malt");
+    expect(result.best?.foodId).toBe("06.194");
+    expect(result.confident).toBe(true);
+  });
+
+  it("«koriander» (uten form) treffer fortsatt den ferske råvaren, ikke frøene", () => {
+    const foods: MatchableFood[] = [
+      { foodId: "06.194", foodName: "Korianderfrø" },
+      { foodId: "06.121", foodName: "Koriander, rå" },
+    ];
+    const result = bestAutoMatch(foods, "koriander");
+    expect(result.best?.foodId).toBe("06.121");
+    expect(result.confident).toBe(true);
+  });
+
+  it("er ærlig usikker når to kompatible hylleformer konkurrerer (malt → frø ELLER tørket)", () => {
+    const foods: MatchableFood[] = [
+      { foodId: "06.194", foodName: "Korianderfrø" },
+      { foodId: "X.7", foodName: "Koriander, tørket" },
+    ];
+    const result = bestAutoMatch(foods, "koriander malt");
+    expect(result.confident).toBe(false);
+    expect(result.candidates.map((c) => c.foodId)).toContain("06.194");
+    expect(result.candidates.map((c) => c.foodId)).toContain("X.7");
+  });
+
+  it("«kajennepepper» treffer «Pepper, cayenne, rød» (alias + sammensatt ord)", () => {
+    const foods: MatchableFood[] = [
+      { foodId: "06.165", foodName: "Pepper, cayenne, rød" },
+      { foodId: "06.160", foodName: "Pepper, svart" },
+    ];
+    const result = bestAutoMatch(foods, "kajennepepper");
+    expect(result.best?.foodId).toBe("06.165");
+    expect(result.confident).toBe(true);
+  });
+
+  it("«laurbærblad» treffer «Laurbærblad, tørket» (hylleformen ER basisvaren)", () => {
+    const foods: MatchableFood[] = [{ foodId: "06.177", foodName: "Laurbærblad, tørket" }];
+    const result = bestAutoMatch(foods, "laurbærblad");
+    expect(result.best?.foodId).toBe("06.177");
+    expect(result.confident).toBe(true);
+  });
+
+  it("«laurbaerblad» (ASCII-slug) treffer også «Laurbærblad, tørket» (æ-folding)", () => {
+    const foods: MatchableFood[] = [{ foodId: "06.177", foodName: "Laurbærblad, tørket" }];
+    const result = bestAutoMatch(foods, "laurbaerblad");
+    expect(result.best?.foodId).toBe("06.177");
+    expect(result.confident).toBe(true);
+  });
+
+  it("tørkede belgfrukter auto-matches, men råvarianten vinner fortsatt når begge finnes", () => {
+    const dried = bestAutoMatch([{ foodId: "06.029", foodName: "Erter, tørre" }], "erter");
+    expect(dried.best?.foodId).toBe("06.029");
+    expect(dried.confident).toBe(true);
+
+    const both = bestAutoMatch(
+      [
+        { foodId: "06.029", foodName: "Erter, tørre" },
+        { foodId: "06.028", foodName: "Erter, rå" },
+      ],
+      "erter",
+    );
+    expect(both.best?.foodId).toBe("06.028");
+    expect(both.confident).toBe(true);
+  });
+
+  it("«hvitløkspulver»-spørring matcher ikke rå hvitløk (form-konflikt → review)", () => {
+    const result = bestAutoMatch([{ foodId: "A.2", foodName: "Hvitløk, rå" }], "hvitløkspulver");
+    expect(result.confident).toBe(false);
+  });
+
+  it("kokte/bearbeidede varianter auto-matches fortsatt IKKE uten råvare (gulrot → kokt = review)", () => {
+    const result = bestAutoMatch([{ foodId: "06.718", foodName: "Gulrot, kokt" }], "gulrot");
+    expect(result.confident).toBe(false);
+  });
 });
