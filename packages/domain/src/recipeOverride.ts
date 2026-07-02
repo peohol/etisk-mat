@@ -28,7 +28,8 @@ export const RecipeDetailsOverride = z.object({
   /** Tom streng = fjern beskrivelsen (vis ingen); utelatt = behold buntens beskrivelse. */
   description: z.string().optional(),
   servings: z.number().int().positive().optional(),
-  totalTimeMinutes: z.number().int().positive().optional(),
+  /** `null` = fjern tiden (vis ingen, også når bunten har en); utelatt = behold buntens tid. */
+  totalTimeMinutes: z.number().int().positive().nullable().optional(),
 });
 export type RecipeDetailsOverride = z.infer<typeof RecipeDetailsOverride>;
 

@@ -67,8 +67,9 @@ export function applyRecipeOverride(recipe: Recipe, override: RecipeOverride): R
       ? { description: details.description === "" ? undefined : details.description }
       : {}),
     ...(details?.servings !== undefined ? { servings: details.servings } : {}),
+    // `null` = eksplisitt fjernet tid (Codex P2 på #456): overstyr buntens tid med «ingen».
     ...(details?.totalTimeMinutes !== undefined
-      ? { totalTimeMinutes: details.totalTimeMinutes }
+      ? { totalTimeMinutes: details.totalTimeMinutes ?? undefined }
       : {}),
   });
 }

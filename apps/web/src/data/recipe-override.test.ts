@@ -112,6 +112,24 @@ describe("applyRecipeOverride (mot en ekte bunt-oppskrift)", () => {
     });
     expect(applied.description).toBeUndefined();
   });
+
+  it("totalTimeMinutes: null fjerner buntens tid; utelatt beholder den (Codex P2 på #456)", () => {
+    const withTime = loadFallbackRecipes().find((r) => r.totalTimeMinutes !== undefined);
+    expect(withTime).toBeDefined();
+    if (!withTime) return;
+    const cleared = applyRecipeOverride(withTime, {
+      recipeId: withTime.id,
+      ingredients: withTime.ingredients,
+      presentation: { details: { totalTimeMinutes: null } },
+    });
+    expect(cleared.totalTimeMinutes).toBeUndefined();
+    const untouched = applyRecipeOverride(withTime, {
+      recipeId: withTime.id,
+      ingredients: withTime.ingredients,
+      presentation: { details: { title: "Ny tittel" } },
+    });
+    expect(untouched.totalTimeMinutes).toBe(withTime.totalTimeMinutes);
+  });
 });
 
 describe("applyRecipeOverrideIfAny", () => {

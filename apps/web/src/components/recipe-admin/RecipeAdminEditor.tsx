@@ -486,6 +486,8 @@ export default function RecipeAdminEditor({
             ? "Endringene er sendt til systemet, som henter inn data for den nye ingrediensen. Oppskriften er midlertidig skjult for besøkende – du kan vise den igjen fra oppskriftssiden når du mener den er klar."
             : "Endringene er sendt til systemet, som henter inn data for den nye ingrediensen.",
         );
+      } else if (result.warning) {
+        window.alert(`Endringene er lagret. Men merk: ${result.warning}`);
       }
       onClose();
       router.refresh();

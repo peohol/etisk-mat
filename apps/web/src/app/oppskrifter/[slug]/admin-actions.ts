@@ -63,7 +63,7 @@ import {
 const DISPLAY_UNITS: ReadonlySet<DisplayUnit> = new Set(["g", "ml", "ts", "ss", "stk"]);
 
 export type AdminEditResult =
-  | { ok: true; outcome: "saved" }
+  | { ok: true; outcome: "saved"; warning?: string }
   | { ok: true; outcome: "queued"; hidden: boolean }
   | { ok: false; error: string };
 
@@ -475,7 +475,9 @@ export async function saveRecipeAdminEdits(
       details.servings = d.servings;
     }
     if (d.totalTimeMinutes !== undefined) {
-      if (d.totalTimeMinutes === null) delete details.totalTimeMinutes;
+      // `null` persisteres eksplisitt: «fjern tiden» må overstyre en tid som finnes i bunten
+      // (Codex P2 på #456) – å bare utelate feltet ville latt buntens tid skinne gjennom igjen.
+      if (d.totalTimeMinutes === null) details.totalTimeMinutes = null;
       else if (Number.isInteger(d.totalTimeMinutes) && d.totalTimeMinutes > 0) {
         details.totalTimeMinutes = d.totalTimeMinutes;
       }
@@ -514,34 +516,57 @@ export async function saveRecipeAdminEdits(
       : null,
   );
 
-  // Lagrede byttealternativer er nøklet på LINJEPOSISJON. Når posisjonene endres (fjerning), remappes
-  // de – ellers ville et alternativ plutselig stått på feil ingrediens. Best-effort: overlegget er
-  // fasit og allerede lagret; en feilet remap etterlater i verste fall et alternativ på feil linje,
-  // som admin kan fjerne manuelt fra oppskriftssiden.
+  // Lagrede byttealternativer er nøklet på LINJEPOSISJON og må følge med når posisjonene endres –
+  // ellers ville et alternativ plutselig stått under feil ingrediens. To spor (Codex P2 på #456):
+  //  1. Alternativer for FJERNEDE linjer slettes radvis (deleteForRecipe har ingen posisjonssjekk
+  //     og er alltid trygg).
+  //  2. Alternativer som FLYTTER posisjon byttes atomisk via replaceForRecipe. Den validerer
+  //     posisjonene mot databasens oppskriftsrader; for viste oppskrifter uten slike rader kaster
+  //     den (alt-eller-ingenting – ingenting endres). Da varsler vi admin ÆRLIG i svaret i stedet
+  //     for å svelge feilen stille, så alternativene kan rettes manuelt på linjene.
+  let warning: string | undefined;
   if (positionsChanged) {
     try {
       const substitutionRepo = getIngredientSubstitutionRepository();
       if (substitutionRepo) {
         const storageId = mapRecipeId(payload.recipeId);
         const stored = await loadSubstitutionsForRecipe(storageId);
-        if (stored.length > 0) {
-          const remapped = stored.flatMap((substitution) => {
-            const next = positionMap.get(substitution.recipeIngredientPosition);
-            // Linjen er fjernet → alternativene gjelder ingenting lenger og droppes.
-            return next === undefined
-              ? []
-              : [{ ...substitution, recipeIngredientPosition: next }];
-          });
-          await substitutionRepo.replaceForRecipe(storageId, remapped);
+        const dropped = stored.filter(
+          (substitution) => !positionMap.has(substitution.recipeIngredientPosition),
+        );
+        for (const substitution of dropped) {
+          await substitutionRepo.deleteForRecipe(storageId, substitution.id);
+        }
+        const kept = stored.filter((substitution) =>
+          positionMap.has(substitution.recipeIngredientPosition),
+        );
+        const needsMove = kept.some(
+          (substitution) =>
+            positionMap.get(substitution.recipeIngredientPosition) !==
+            substitution.recipeIngredientPosition,
+        );
+        if (needsMove) {
+          const remapped = kept.map((substitution) => ({
+            ...substitution,
+            recipeIngredientPosition: positionMap.get(substitution.recipeIngredientPosition)!,
+          }));
+          try {
+            await substitutionRepo.replaceForRecipe(storageId, remapped);
+          } catch {
+            warning =
+              "Byttealternativene på linjene kunne ikke flyttes automatisk. Åpne «Byttealternativer» på linjene det gjelder og legg dem inn på nytt.";
+          }
         }
       }
     } catch {
-      // Bevisst svelget – se kommentaren over.
+      // Opplasting/lesing feilet helt – overlegget er fasit og allerede lagret; varsle ærlig.
+      warning =
+        "Byttealternativene på linjene kunne ikke oppdateres automatisk. Sjekk dem på linjene det gjelder.";
     }
   }
 
   revalidateRecipe(payload.slug);
-  return { ok: true, outcome: "saved" };
+  return { ok: true, outcome: "saved", ...(warning ? { warning } : {}) };
 }
 
 /** Angre den siste lagrede redigeringen (gjenopprett forrige tilstand, eller tilbake til originalen). */
