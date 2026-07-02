@@ -1,0 +1,308 @@
+{
+  "id": "recipe-gronnsaksuppe",
+  "title": "Grønnsaksuppe",
+  "slug": "gronnsaksuppe",
+  "description": "Enkel, klassisk grønnsaksuppe med løk, rotgrønnsaker og selleri, servert over ristet brød.",
+  "servings": 6,
+  "totalTimeMinutes": 15,
+  "ingredients": [
+    {
+      "ingredientId": "ing-mvt-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-nepe",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-potet",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "optional": false,
+      "form": "skrelt"
+    },
+    {
+      "ingredientId": "ing-mvt-gulrot",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-stangselleri",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "note": "helt hode",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-vann",
+      "displayQuantity": 1700,
+      "displayUnit": "ml",
+      "canonicalQuantity": 1700,
+      "canonicalUnit": "ml",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-loff",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "g",
+      "countedUnit": "skive",
+      "optional": false,
+      "form": "ristet og smurt med smør"
+    },
+    {
+      "ingredientId": "ing-mvt-smor",
+      "unspecifiedQuantity": true,
+      "note": "til brødskiven",
+      "optional": false
+    }
+  ],
+  "equipment": [
+    "stor kjele",
+    "stor bolle",
+    "målebeger",
+    "kniv",
+    "skjærefjøl",
+    "potetskreller",
+    "brødrister",
+    "suppeboller"
+  ],
+  "preparationSteps": [
+    "Skrell poteten, og rens løk, nepe, gulrot og selleri.",
+    "Rist brødskiven og smør den med smør."
+  ],
+  "cookingSteps": [
+    "Kok løk, nepe, potet, gulrot og selleri i vannet til grønnsakene er møre.",
+    "Legg brødskiven i en bolle og hell suppen over."
+  ],
+  "steps": [
+    "Skrell poteten, og rens løk, nepe, gulrot og selleri.",
+    "Kok grønnsakene i vannet til de er møre.",
+    "Rist brødskiven, smør den med smør og legg den i en bolle.",
+    "Hell suppen over brødskiven og server."
+  ],
+  "structuredSteps": [
+    {
+      "id": "s-ingredienser",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem alt du trenger: grønnsaker (løk, nepe, potet, gulrot, stangselleri), vann, en brødskive og smør.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        },
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-utstyr",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyret: en stor kjele, en stor bolle til de rensede grønnsakene, et målebeger, kniv, skjærefjøl, en potetskreller, en brødrister og suppeboller til servering.",
+      "ingredientRefs": [],
+      "equipment": [
+        "stor kjele",
+        "stor bolle",
+        "målebeger",
+        "kniv",
+        "skjærefjøl",
+        "potetskreller",
+        "brødrister",
+        "suppeboller"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-grontprep",
+      "order": 2,
+      "kind": "prep",
+      "text": "Skrell poteten, og rens og del løk, nepe, gulrot og stangselleri i grove biter. Ha alt i en stor bolle (grønnsaksbollen).",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        }
+      ],
+      "equipment": [
+        "potetskreller"
+      ],
+      "introducesContainers": [
+        {
+          "id": "gronnsaksbolle",
+          "label": "grønnsaksbollen"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-vann",
+      "order": 3,
+      "kind": "measure",
+      "text": "Mål opp vannet i målebegeret og hell det i den store kjelen.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 5,
+          "displayQuantity": 1700,
+          "displayUnit": "ml"
+        }
+      ],
+      "equipment": [
+        "målebeger",
+        "stor kjele"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-kok",
+      "order": 4,
+      "kind": "cook",
+      "text": "Ha innholdet i grønnsaksbollen i kjelen, og kok grønnsakene i vannet til de er møre.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
+        },
+        {
+          "recipeIngredientPosition": 2
+        },
+        {
+          "recipeIngredientPosition": 3
+        },
+        {
+          "recipeIngredientPosition": 4
+        },
+        {
+          "recipeIngredientPosition": 5
+        }
+      ],
+      "equipment": [
+        "stor kjele"
+      ],
+      "timer": {
+        "durationSeconds": 900,
+        "label": "Koking av grønnsaker",
+        "optional": true
+      },
+      "introducesContainers": [],
+      "usesContainerIds": [
+        "gronnsaksbolle"
+      ],
+      "dependsOn": [
+        "s-grontprep",
+        "s-vann"
+      ],
+      "sensoryCue": "Grønnsakene skal være møre når du stikker en gaffel i dem."
+    },
+    {
+      "id": "s-brod",
+      "order": 5,
+      "kind": "prep",
+      "text": "Rist brødskiven i brødristeren mens suppen koker, og smør den med smør.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        },
+        {
+          "recipeIngredientPosition": 7
+        }
+      ],
+      "equipment": [
+        "brødrister"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "s-kok"
+      ]
+    },
+    {
+      "id": "s-server",
+      "order": 6,
+      "kind": "serve",
+      "text": "Legg den smurte brødskiven i en suppebolle, og øs suppen fra kjelen over brødet.",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 6
+        }
+      ],
+      "equipment": [
+        "suppeboller",
+        "stor kjele"
+      ],
+      "introducesContainers": [],
+      "usesContainerIds": [],
+      "dependsOn": [
+        "s-brod"
+      ]
+    }
+  ],
+  "source": {
+    "id": "srcmeta-gronnsaksuppe",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Vegetable Soup",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Vegetable_Soup",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2026-07-02T21:09:53.215Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [
+    "suppe",
+    "grønnsaker"
+  ],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-07-02T21:13:31.305Z",
+  "updatedAt": "2026-07-02T21:26:19.828Z"
+}

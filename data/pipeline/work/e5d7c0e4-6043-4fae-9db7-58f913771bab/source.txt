@@ -1,0 +1,36 @@
+{{Recipe summary
+| Category = Sauce recipes
+| Difficulty = 2
+| Image = [[File:Tzatziki01.jpg|300px]]
+}}
+
+{{recipe}} | [[Cookbook:Cuisine of Greece|Cuisine of Greece]]
+
+'''Tzatziki''' is a yogurt sauce that's great over gyros, pitas, salads, lamb, as a dip, or for anything you'd like a cool tasty sauce on.
+== Ingredients ==
+* 1½ [[Cookbook:Cup|cups]] [[Cookbook:Yogurt|yogurt]]
+* 4 cloves [[Cookbook:Garlic|garlic]], [[Cookbook:Mincing|minced]]
+* 1 [[Cookbook:tablespoon|tablespoon]] [[Cookbook:Dill|dill]] (sub. ¼ tablespoon of [[Cookbook:Tarragon|tarragon]] if no dill is available)
+* 2 tablespoons [[Cookbook:Olive Oil|olive oil]]
+* 4 tablespoons [[Cookbook:Lemon Juice|lemon juice]] (optional)
+* 2 small [[Cookbook:Cucumber|cucumbers]], [[Cookbook:Dice|diced]]
+* [[Cookbook:Salt|Salt]]
+* [[Cookbook:Pepper|White pepper]], to taste (optional)
+
+==Procedure==
+# Drain yogurt in a [[Cookbook:Sieve|sieve]] or a [[Cookbook:Cheesecloth|cheesecloth]] for about 3 hours prior to using it. 
+# Drain the cucumber and salt it to further remove moisture.
+# Combine yogurt, garlic, olive oil, and lemon juice in a bowl and cover and refrigerate for 1 hour or more.
+# After refrigerating, add dill and cucumber into bowl and mix with a [[Cookbook:Whisk|whisk]] until smooth.
+# Add pepper and salt to taste.
+
+[[Category:Greek recipes]]
+[[Category:Recipes for sauces and condiments]]
+[[Category:Recipes using yogurt]]
+[[Category:Recipes using garlic]]
+[[Category:Recipes using cucumber]]
+[[Category:Recipes using dill]]
+[[Category:Appetizer recipes]]
+[[Category:Refrigerated recipes]]
+[[Category:Recipes with images]]
+[[Category:Recipes using lemon juice]]

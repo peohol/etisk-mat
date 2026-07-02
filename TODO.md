@@ -201,8 +201,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > **Fase 2 KJØRT mot live (2026-07-02):** oppskrifts-katalogen nullstilt via workflowen (17 → 0
 > oppskrifter; alle 56 ingredienser + 1277 bevis + 68 snapshots urørt, verifisert over PostgREST).
 > **E2E-lag bygd (2026-07-02):** Playwright-testbatteri for U1–U10/A10+A1 (`apps/web/e2e/`,
-> `e2e.yml` manuell + nattlig); kjørt grønt lokalt mot live. Neste: Fase 3-iterasjon med ekte
-> oppskrifter + Fase 5-crawl (Fase A-funn #3/#4/#6 underveis), A2–A9-dekning.
+> `e2e.yml` manuell + nattlig); kjørt grønt lokalt mot live – merget (#465).
+> **Fase 3-iterasjon + Fase 5-kalibreringsbevis KJØRT (2026-07-02):** tre nye Wikibooks-oppskrifter
+> gjennom hele pipelinen etter ADR 0153/0154 – matcher-bommene borte, utstyrs-støy fra ~10 falske
+> til ≤1 grensesak per oppskrift, alle tre i `needs_review` med kun formbaserte blokkere (ekte
+> A3-testmateriale i `/admin/pipeline`). Rapport: `docs/reports/fase-b-kalibreringsbevis-2026-07-02.md`.
+> Neste: admin løser review-køen + publiserer (fyller katalogen), småfunnene fra rapporten,
+> Fase A-funn #3/#6, A2–A9-dekning.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

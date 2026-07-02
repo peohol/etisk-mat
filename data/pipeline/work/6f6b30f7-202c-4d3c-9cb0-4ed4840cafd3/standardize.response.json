@@ -1,0 +1,177 @@
+{
+  "id": "recipe-gazpacho",
+  "title": "Gazpacho",
+  "slug": "gazpacho",
+  "description": "Kald spansk grønnsakssuppe av tomat, paprika og agurk, kjørt grov i blender og servert iskald med sprøtt brød og finhakket grønnsaksgarnityr.",
+  "servings": 4,
+  "ingredients": [
+    {
+      "ingredientId": "ing-loff",
+      "displayQuantity": 50,
+      "displayUnit": "g",
+      "canonicalQuantity": 50,
+      "canonicalUnit": "g",
+      "section": "Suppe",
+      "optional": true,
+      "condition": "et par dager gammelt",
+      "note": "sløyfes for en tynnere suppe"
+    },
+    {
+      "ingredientId": "ing-tomat",
+      "displayQuantity": 450,
+      "displayUnit": "g",
+      "canonicalQuantity": 450,
+      "canonicalUnit": "g",
+      "section": "Suppe",
+      "form": "flådd og delt i båter"
+    },
+    {
+      "ingredientId": "ing-gronn-paprika",
+      "displayQuantity": 225,
+      "displayUnit": "g",
+      "canonicalQuantity": 225,
+      "canonicalUnit": "g",
+      "section": "Suppe",
+      "form": "renset for frø og stilk"
+    },
+    {
+      "ingredientId": "ing-agurk",
+      "displayQuantity": 150,
+      "displayUnit": "g",
+      "canonicalQuantity": 150,
+      "canonicalUnit": "g",
+      "section": "Suppe",
+      "form": "skrelt og i biter",
+      "note": "½ agurk"
+    },
+    {
+      "ingredientId": "ing-hvitlok",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "fedd",
+      "canonicalQuantity": 3,
+      "canonicalUnit": "g",
+      "section": "Suppe"
+    },
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 60,
+      "displayUnit": "g",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "g",
+      "section": "Suppe",
+      "form": "hakket",
+      "note": "½ mild løk"
+    },
+    {
+      "ingredientId": "ing-vineddik",
+      "displayQuantity": 1,
+      "displayUnit": "ss",
+      "canonicalQuantity": 15,
+      "canonicalUnit": "ml",
+      "section": "Suppe",
+      "note": "hvit eller rød"
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 2,
+      "displayUnit": "ss",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "ml",
+      "section": "Suppe"
+    },
+    {
+      "ingredientId": "ing-chili",
+      "unspecifiedQuantity": true,
+      "section": "Suppe",
+      "optional": true,
+      "form": "renset for frø",
+      "note": "¼ chili"
+    },
+    {
+      "ingredientId": "ing-koriander",
+      "unspecifiedQuantity": true,
+      "section": "Suppe",
+      "optional": true,
+      "condition": "fersk"
+    },
+    {
+      "ingredientId": "ing-vann",
+      "displayQuantity": 240,
+      "displayUnit": "ml",
+      "canonicalQuantity": 240,
+      "canonicalUnit": "ml",
+      "section": "Suppe",
+      "condition": "iskaldt"
+    },
+    {
+      "ingredientId": "ing-salt",
+      "unspecifiedQuantity": true,
+      "section": "Suppe",
+      "note": "havsalt, etter smak"
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "unspecifiedQuantity": true,
+      "section": "Suppe",
+      "note": "sort, etter smak"
+    },
+    {
+      "ingredientId": "ing-tomat",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "section": "Garnityr",
+      "form": "flådd og i fine terninger",
+      "isGarnish": true
+    },
+    {
+      "ingredientId": "ing-gronn-paprika",
+      "displayQuantity": 60,
+      "displayUnit": "g",
+      "canonicalQuantity": 60,
+      "canonicalUnit": "g",
+      "section": "Garnityr",
+      "form": "i fine terninger",
+      "isGarnish": true,
+      "note": "½ paprika"
+    },
+    {
+      "ingredientId": "ing-agurk",
+      "displayQuantity": 75,
+      "displayUnit": "g",
+      "canonicalQuantity": 75,
+      "canonicalUnit": "g",
+      "section": "Garnityr",
+      "form": "skrelt og i fine terninger",
+      "isGarnish": true,
+      "note": "¼ agurk"
+    },
+    {
+      "ingredientId": "ing-loff",
+      "unspecifiedQuantity": true,
+      "section": "Garnityr",
+      "form": "i terninger, stekt sprø",
+      "isGarnish": true
+    }
+  ],
+  "preparationSteps": [
+    "Riv brødet i biter, bløtlegg det i vann i 30 minutter og klem det tørt (kan sløyfes for en tynnere suppe).",
+    "Flå tomatene og del dem i båter.",
+    "Rens paprikaen, skrell agurken og hakk løken."
+  ],
+  "cookingSteps": [
+    "Kjør brød, tomat, paprika, agurk, hvitløk, løk, eddik, olivenolje, chili, koriander og vann grovt i en blender – suppen skal ha tydelige grønnsaksbiter.",
+    "Hell suppen i en stor bolle med litt is, og smak til med salt og pepper.",
+    "Skjær brød til garnityr i terninger og stek dem sprø i litt olivenolje.",
+    "Finhakk grønnsakene til garnityr, og sett alt i små skåler på bordet.",
+    "Server suppen iskald, og la hver enkelt strø over sitt eget garnityr."
+  ],
+  "steps": [
+    "Bløtlegg brødet i vann i 30 minutter og klem det tørt.",
+    "Kjør brød, tomat, paprika, agurk, hvitløk, løk, eddik, olivenolje, chili, koriander og vann grovt i en blender.",
+    "Hell suppen i en stor bolle med litt is, og smak til med salt og pepper.",
+    "Stek brødterninger sprø, finhakk garnityr-grønnsakene og server alt i små skåler ved siden av den iskalde suppen."
+  ],
+  "totalTimeMinutes": 45,
+  "tags": ["suppe", "spansk", "kald", "vegansk"]
+}

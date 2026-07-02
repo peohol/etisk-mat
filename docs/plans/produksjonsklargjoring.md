@@ -421,6 +421,18 @@ katalogen er fylt igjen (Fase 3/5).
   recipes 17 → 0, recipe_submissions 1 → 0, recipe_overrides/user_ratings 0; ingredients 56 → 56,
   evidence_items 1277 → 1277, source_snapshots 68 → 68. **Ren tavle for oppskrifter med hele
   ingrediens-korpuset intakt – Fase 2 komplett.**
+- **2026-07-02 (Fase 3-iterasjon + Fase 5-kalibreringsbevis KJØRT):** tre nye Wikibooks-oppskrifter
+  (Tzatziki, Grønnsaksuppe, Gazpacho – batch 3 i frølisten, API-verifiserte) crawlet og kjørt
+  gjennom HELE pipelinen via fil-håndtrykket, som første måling etter ADR 0153/0154. Resultat
+  (full rapport: `docs/reports/fase-b-kalibreringsbevis-2026-07-02.md`): alle tre til
+  `needs_review` med KUN formbaserte blokkere (valgfrie/uspesifiserte linjer fra kilden);
+  matcher-bommene fra Fase A er borte (agurk/dill/nepe/grønn paprika auto-hentet;
+  paprika-gronn = slug-disambiguering i live drift); utstyrs-støyen ned fra ~10 falske
+  advarsler per oppskrift til ≤1 grensesak; ingen falske `missing_equipment`. To målrettede
+  `acquire --food-id` (yoghurt, stangselleri) + to deklarative datalån (yoghurt→ing-mvt-yoghurt,
+  vineddik→eplecidereddik). Fire nye småfunn loggført i rapporten (garnityr-steg vs
+  prep_cook-detektoren, «mål opp»-implikasjon, entall/flertall i reservestien, servings-anslag).
+  Review-køen ligger klar i `/admin/pipeline` som EKTE A3-testmateriale for repo-eier.
 - **2026-07-02 (Testbatteri, e2e-lag bygd):** `@playwright/test` + `playwright.config.ts` i
   `apps/web` (starter appen selv via webServer; `E2E_CHROMIUM_PATH` for forhåndsinstallert
   nettleser i agent-miljøer), spec-er for U1–U8 + offentlige sider (inkl. Fase 1-regresjoner:

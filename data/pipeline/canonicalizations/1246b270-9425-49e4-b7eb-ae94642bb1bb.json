@@ -1,0 +1,69 @@
+{
+  "candidateId": "1246b270-9425-49e4-b7eb-ae94642bb1bb",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-mvt-lok",
+      "decision": "match_existing",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«onion» er løk; eksakt kanonisk motpart.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-mvt-nepe",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "«turnip» er nepe; nettopp auto-hentet fra Matvaretabellen som ing-mvt-nepe.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-mvt-potet",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«potato» er potet; eksakt kanonisk motpart i korpuset.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-mvt-gulrot",
+      "decision": "match_existing",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«carrot» er gulrot; eksakt kanonisk motpart.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-mvt-stangselleri",
+      "decision": "match_existing",
+      "mergeConfidence": 0.96,
+      "mergeReason": "«celery» (helt hode) er stangselleri; hentet målrettet fra Matvaretabellen (06.068, norsk, rå).",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-vann",
+      "decision": "match_existing",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«water» er vann; eksakt kanonisk motpart.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-mvt-loff",
+      "decision": "match_existing",
+      "mergeConfidence": 0.9,
+      "mergeReason": "«a slice of bread, toasted» matches loff (fint brød) i korpuset – nærmeste kanoniske brødtype.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 7,
+      "ingredientId": "ing-mvt-smor",
+      "decision": "match_existing",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«buttered» refererer smør; eksakt kanonisk motpart.",
+      "reviewFlags": []
+    }
+  ]
+}

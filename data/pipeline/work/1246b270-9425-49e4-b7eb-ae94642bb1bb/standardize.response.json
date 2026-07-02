@@ -1,0 +1,73 @@
+{
+  "id": "recipe-gronnsaksuppe",
+  "title": "Grønnsaksuppe",
+  "slug": "gronnsaksuppe",
+  "description": "Enkel, klassisk grønnsaksuppe med løk, rotgrønnsaker og selleri, servert over ristet brød.",
+  "servings": 6,
+  "ingredients": [
+    {
+      "ingredientId": "ing-lok",
+      "displayQuantity": 1,
+      "displayUnit": "stk"
+    },
+    {
+      "ingredientId": "ing-nepe",
+      "displayQuantity": 1,
+      "displayUnit": "stk"
+    },
+    {
+      "ingredientId": "ing-potet",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "form": "skrelt"
+    },
+    {
+      "ingredientId": "ing-gulrot",
+      "displayQuantity": 1,
+      "displayUnit": "stk"
+    },
+    {
+      "ingredientId": "ing-stangselleri",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "note": "helt hode"
+    },
+    {
+      "ingredientId": "ing-vann",
+      "displayQuantity": 1700,
+      "displayUnit": "ml",
+      "canonicalQuantity": 1700,
+      "canonicalUnit": "ml"
+    },
+    {
+      "ingredientId": "ing-loff",
+      "displayQuantity": 1,
+      "displayUnit": "stk",
+      "countedUnit": "skive",
+      "canonicalQuantity": 30,
+      "canonicalUnit": "g",
+      "form": "ristet og smurt med smør"
+    },
+    {
+      "ingredientId": "ing-smor",
+      "unspecifiedQuantity": true,
+      "note": "til brødskiven"
+    }
+  ],
+  "preparationSteps": [
+    "Skrell poteten, og rens løk, nepe, gulrot og selleri.",
+    "Rist brødskiven og smør den med smør."
+  ],
+  "cookingSteps": [
+    "Kok løk, nepe, potet, gulrot og selleri i vannet til grønnsakene er møre.",
+    "Legg brødskiven i en bolle og hell suppen over."
+  ],
+  "steps": [
+    "Skrell poteten, og rens løk, nepe, gulrot og selleri.",
+    "Kok grønnsakene i vannet til de er møre.",
+    "Rist brødskiven, smør den med smør og legg den i en bolle.",
+    "Hell suppen over brødskiven og server."
+  ],
+  "totalTimeMinutes": 15,
+  "tags": ["suppe", "grønnsaker"]
+}

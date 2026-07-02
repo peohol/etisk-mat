@@ -53,5 +53,20 @@
     "ingredientId": "ing-mvt-reker",
     "risk": "moderate",
     "commodity": "oppdrett (fôr, indirekte)"
+  },
+  {
+    "ingredientId": "ing-mvt-sitronsaft",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-agurk",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-paprika-gronn",
+    "risk": "low",
+    "commodity": "temperert/lav-risiko plantevekst"
   }
 ]

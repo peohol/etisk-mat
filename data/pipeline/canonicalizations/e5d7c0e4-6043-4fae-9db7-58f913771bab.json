@@ -1,0 +1,73 @@
+{
+  "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-yoghurt",
+      "decision": "create_new",
+      "mergeConfidence": 0.85,
+      "mergeReason": "Ingen yoghurt i korpuset; Matvaretabellen har flere varianter (tvetydig auto-hent), så det opprettes et utkast for naturell yoghurt.",
+      "reviewFlags": [
+        "variant_uncertain"
+      ]
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-mvt-hvitlok",
+      "decision": "match_existing",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«garlic» er hvitløk; eksakt kanonisk motpart.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-mvt-dill",
+      "decision": "match_existing",
+      "mergeConfidence": 0.97,
+      "mergeReason": "«dill» ble nettopp auto-hentet fra Matvaretabellen som ing-mvt-dill.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-mvt-olivenolje",
+      "decision": "match_existing",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«olive oil» er olivenolje; eksakt kanonisk motpart.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-mvt-sitronsaft",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«lemon juice» er sitronsaft; eksakt kanonisk motpart.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-agurk",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«cucumber» ble nettopp auto-hentet fra Matvaretabellen som ing-mvt-agurk.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-mvt-salt",
+      "decision": "match_existing",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«Salt» er salt; eksakt kanonisk motpart i korpuset.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 7,
+      "ingredientId": "ing-mvt-pepper",
+      "decision": "match_existing",
+      "mergeConfidence": 0.8,
+      "mergeReason": "Hvit pepper er en variant av pepper; korpuset har én kanonisk pepper. Funksjonelt og ernæringsmessig likeverdig i denne sausen.",
+      "reviewFlags": [
+        "variant_normalized"
+      ]
+    }
+  ]
+}

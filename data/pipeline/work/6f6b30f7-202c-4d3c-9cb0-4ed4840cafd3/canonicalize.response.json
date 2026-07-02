@@ -1,0 +1,98 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-loff",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-loff",
+      "mergeConfidence": 0.9,
+      "mergeReason": "«white bread» er loff (fint hvitt brød); kanonisk motpart i korpuset."
+    },
+    {
+      "recipeIngredientId": "ing-tomat",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-tomat",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«tomatoes» er tomat; eksakt kanonisk motpart."
+    },
+    {
+      "recipeIngredientId": "ing-gronn-paprika",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-paprika-gronn",
+      "mergeConfidence": 0.97,
+      "mergeReason": "«green bell peppers» er grønn paprika; nettopp auto-hentet som egen variant (ing-mvt-paprika-gronn, disambiguert fra rød paprika)."
+    },
+    {
+      "recipeIngredientId": "ing-agurk",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-agurk",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«cucumber» er agurk; kanonisk motpart hentet i denne kjøringen."
+    },
+    {
+      "recipeIngredientId": "ing-hvitlok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-hvitlok",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«garlic» er hvitløk; eksakt kanonisk motpart."
+    },
+    {
+      "recipeIngredientId": "ing-lok",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-lok",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«Spanish onion» er (mild) løk; kanonisk løk med notat om mildhet på linjen."
+    },
+    {
+      "recipeIngredientId": "ing-vineddik",
+      "decision": "create_new",
+      "proposedNameNb": "vineddik",
+      "categories": ["annet"],
+      "aliasesToAdd": ["hvitvinseddik", "rødvinseddik", "wine vinegar"],
+      "mergeConfidence": 0.85,
+      "mergeReason": "Vineddik finnes ikke i korpuset og har ingen egen Matvaretabellen-oppføring; opprettes som utkast med deklarativt datalån fra eplecidereddik (ernæringsmessig nær identisk eddik).",
+      "reviewFlags": ["no_source_entry"]
+    },
+    {
+      "recipeIngredientId": "ing-olivenolje",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-olivenolje",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«olive oil» er olivenolje; eksakt kanonisk motpart."
+    },
+    {
+      "recipeIngredientId": "ing-chili",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-chili",
+      "mergeConfidence": 0.95,
+      "mergeReason": "«chile pepper» er chilipepper; korpuset har allerede utkastet ing-chili (Chilipepper) fra tidligere kjøring."
+    },
+    {
+      "recipeIngredientId": "ing-koriander",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-koriander",
+      "mergeConfidence": 0.95,
+      "mergeReason": "«Cilantro» er fersk koriander(blad) – samme urt som ing-mvt-koriander (rå), ikke korianderfrø."
+    },
+    {
+      "recipeIngredientId": "ing-vann",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-vann",
+      "mergeConfidence": 0.99,
+      "mergeReason": "«iced water» er vann; eksakt kanonisk motpart."
+    },
+    {
+      "recipeIngredientId": "ing-salt",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-salt",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«Sea salt» er salt; korpusets kanoniske salt (havsalt-noten står på linjen)."
+    },
+    {
+      "recipeIngredientId": "ing-pepper",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-pepper",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«Black pepper» er sort pepper; korpusets kanoniske pepper."
+    }
+  ]
+}

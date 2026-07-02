@@ -1,0 +1,151 @@
+{
+  "steps": [
+    {
+      "id": "s-ingredienser",
+      "order": 0,
+      "kind": "gather_ingredients",
+      "text": "Finn frem alt du trenger: meieri (yoghurt naturell), grønnsaker (agurk, hvitløk), urter og krydder (dill, salt, hvit pepper), og væsker (olivenolje, sitronsaft).",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0 },
+        { "recipeIngredientPosition": 1 },
+        { "recipeIngredientPosition": 2 },
+        { "recipeIngredientPosition": 3 },
+        { "recipeIngredientPosition": 4 },
+        { "recipeIngredientPosition": 5 },
+        { "recipeIngredientPosition": 6 },
+        { "recipeIngredientPosition": 7 }
+      ],
+      "equipment": []
+    },
+    {
+      "id": "s-utstyr",
+      "order": 1,
+      "kind": "gather_equipment",
+      "text": "Finn frem utstyret: en sil, en stor bolle til yoghurten, en liten skål til agurk og dill, en liten skål til hvitløk, et målebeger, måleskjeer, kniv, skjærefjøl, en visp og plastfolie.",
+      "ingredientRefs": [],
+      "equipment": [
+        "sil",
+        "stor bolle",
+        "2 små skåler",
+        "målebeger",
+        "måleskjeer",
+        "kniv",
+        "skjærefjøl",
+        "visp",
+        "plastfolie"
+      ]
+    },
+    {
+      "id": "s-yoghurt",
+      "order": 2,
+      "kind": "prep",
+      "text": "Mål opp yoghurten og la den renne av i silen i cirka 3 timer. Ha den avrente yoghurten i den store bollen (yoghurtbollen).",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 360, "displayUnit": "ml" }
+      ],
+      "equipment": ["sil", "målebeger", "stor bolle"],
+      "introducesContainers": [{ "id": "yoghurtbolle", "label": "yoghurtbolle" }],
+      "timer": { "durationSeconds": 10800, "label": "Avrenning av yoghurt", "optional": false }
+    },
+    {
+      "id": "s-agurk",
+      "order": 3,
+      "kind": "prep",
+      "text": "Skjær agurkene i små terninger, salte dem lett og la dem renne av i silen. Ha terningene i en liten skål (agurkskålen).",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 5, "displayQuantity": 2, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 6 }
+      ],
+      "equipment": ["sil"],
+      "introducesContainers": [{ "id": "agurkskal", "label": "agurkskålen" }],
+      "sensoryCue": "Agurken skal kjennes tørrere og slippe mindre væske."
+    },
+    {
+      "id": "s-dill",
+      "order": 4,
+      "kind": "measure",
+      "text": "Mål opp dillen og ha den i agurkskålen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 2, "displayQuantity": 1, "displayUnit": "ss" }
+      ],
+      "equipment": [],
+      "usesContainerIds": ["agurkskal"]
+    },
+    {
+      "id": "s-hvitlok",
+      "order": 5,
+      "kind": "prep",
+      "text": "Finhakk hvitløken og ha den i en egen liten skål (hvitløkskålen).",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 1, "displayQuantity": 4, "displayUnit": "stk" }
+      ],
+      "equipment": [],
+      "introducesContainers": [{ "id": "hvitlokskal", "label": "hvitløkskålen" }]
+    },
+    {
+      "id": "s-vaesker",
+      "order": 6,
+      "kind": "measure",
+      "text": "Mål opp olivenolje og eventuelt sitronsaft i målebegeret (oljemålet).",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 3, "displayQuantity": 2, "displayUnit": "ss" },
+        { "recipeIngredientPosition": 4, "displayQuantity": 4, "displayUnit": "ss" }
+      ],
+      "equipment": ["målebeger"],
+      "introducesContainers": [{ "id": "oljemal", "label": "oljemålet" }]
+    },
+    {
+      "id": "s-bland",
+      "order": 7,
+      "kind": "combine",
+      "text": "Bland den avrente yoghurten med innholdet i hvitløkskålen og oljemålet, rett i yoghurtbollen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0 },
+        { "recipeIngredientPosition": 1 },
+        { "recipeIngredientPosition": 3 },
+        { "recipeIngredientPosition": 4 }
+      ],
+      "equipment": [],
+      "usesContainerIds": ["yoghurtbolle", "hvitlokskal", "oljemal"],
+      "dependsOn": ["s-yoghurt", "s-hvitlok", "s-vaesker"]
+    },
+    {
+      "id": "s-kjol",
+      "order": 8,
+      "kind": "rest",
+      "text": "Dekk yoghurtbollen med plastfolie og sett den i kjøleskapet i minst 1 time.",
+      "ingredientRefs": [],
+      "equipment": ["plastfolie"],
+      "usesContainerIds": ["yoghurtbolle"],
+      "timer": { "durationSeconds": 3600, "label": "Kjøling", "optional": false }
+    },
+    {
+      "id": "s-vend-inn",
+      "order": 9,
+      "kind": "combine",
+      "text": "Vend innholdet i agurkskålen inn i yoghurtbollen, og visp til sausen er jevn.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 2 },
+        { "recipeIngredientPosition": 5 }
+      ],
+      "equipment": ["visp"],
+      "usesContainerIds": ["agurkskal", "yoghurtbolle"],
+      "dependsOn": ["s-kjol", "s-agurk", "s-dill"],
+      "sensoryCue": "Sausen skal være jevn og kremet, med tydelige agurkbiter."
+    },
+    {
+      "id": "s-smak-til",
+      "order": 10,
+      "kind": "serve",
+      "text": "Smak til med salt og hvit pepper, og server tzatzikien kald.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 6 },
+        { "recipeIngredientPosition": 7 }
+      ],
+      "equipment": [],
+      "usesContainerIds": ["yoghurtbolle"]
+    }
+  ],
+  "confidence": 0.9,
+  "status": "needs_review"
+}

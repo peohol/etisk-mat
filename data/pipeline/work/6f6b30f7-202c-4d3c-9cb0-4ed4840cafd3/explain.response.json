@@ -1,0 +1,11 @@
+{
+  "subjectType": "recipe",
+  "shortText": "Gazpacho er en kald, rå spansk grønnsakssuppe av tomat, paprika og agurk. Den får en helseskår på 78/100, en miljøskår på 74/100 og en samlet etikkskår på 76/100. Retten er helt plantebasert, så dyrevelferd er ikke relevant. Næringstallene er kildebelagte for nesten alle ingrediensene (chilipepperen mangler egen næringskilde), og tallene har middels sikkerhet.",
+  "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0 og ethics-recipe@1.1.0 over rettens masse-løste ingredienser. Helse (78,2; konfidens 57 %) bygger på massevektet næringsprofil per 100 g fra Matvaretabellen; grønn paprika ble hentet inn som egen variant (ing-mvt-paprika-gronn) i denne kjøringen, og vineddik-utkastet låner næring deklarativt fra eplecidereddik (ADR 0130). Miljø (74,4; konfidens 46 %) er massevektet intensitet fra Poore & Nemecek. Etikk (76,3; konfidens 52 %) er geometrisk middel av helse og miljø; retten har ingen animalske ingredienser, så dyrevelferd inngår ikke.",
+  "caveats": [
+    "Chilipepperen (valgfri, uspesifisert mengde) mangler egen næringskilde og bidrar ikke i beregningen.",
+    "Vineddikens næringsdata er et deklarativt lån fra eplecidereddik – ernæringsmessig nær identisk eddik, merket med egen sporbarhet.",
+    "Koriander, salt, pepper og brød til garnityr doseres etter smak og er ikke med i masseberegningen.",
+    "Skårene er beregnet fra rå råvarer – for denne retten er det også slik den spises (kald og rå)."
+  ]
+}

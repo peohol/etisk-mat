@@ -1,0 +1,154 @@
+{
+  "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+  "issues": [
+    {
+      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-quantity_in_note-line2",
+      "kind": "quantity_in_note",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+      "ingredientId": "ing-mvt-dill",
+      "linePosition": 2,
+      "explanation": "Notatet inneholder mengde/volum/vekt. Flytt mengden til de strukturerte mengdefeltene.",
+      "context": {
+        "note": "kan byttes med ¼ ss estragon"
+      },
+      "status": "open",
+      "detectedAt": "2026-07-02T21:23:22.172Z"
+    },
+    {
+      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-optional_ingredient-line4",
+      "kind": "optional_ingredient",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+      "ingredientId": "ing-mvt-sitronsaft",
+      "linePosition": 4,
+      "explanation": "Valgfrie ingredienser er ikke tillatt i publiserte oppskrifter. Sett en tydelig mengde, eller fjern linjen.",
+      "status": "open",
+      "detectedAt": "2026-07-02T21:23:22.172Z"
+    },
+    {
+      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-ill_defined_quantity-line6",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 6,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-07-02T21:23:22.172Z"
+    },
+    {
+      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-optional_ingredient-line7",
+      "kind": "optional_ingredient",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 7,
+      "explanation": "Valgfrie ingredienser er ikke tillatt i publiserte oppskrifter. Sett en tydelig mengde, eller fjern linjen.",
+      "status": "open",
+      "detectedAt": "2026-07-02T21:23:22.172Z"
+    },
+    {
+      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-ill_defined_quantity-line7",
+      "kind": "ill_defined_quantity",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 7,
+      "explanation": "Mengden er uspesifisert og må defineres tydelig før publisering.",
+      "status": "open",
+      "detectedAt": "2026-07-02T21:23:22.172Z"
+    },
+    {
+      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-unused_equipment-maleskjeer",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+      "equipmentName": "måleskjeer",
+      "explanation": "Utstyret «måleskjeer» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-07-02T21:23:22.172Z"
+    },
+    {
+      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_welfare-line0",
+      "kind": "missing_welfare",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+      "ingredientId": "ing-yoghurt",
+      "linePosition": 0,
+      "explanation": "Ingrediensen på linje 1 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
+      "status": "open",
+      "detectedAt": "2026-07-02T21:23:22.172Z"
+    },
+    {
+      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_environment-line0",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+      "ingredientId": "ing-yoghurt",
+      "linePosition": 0,
+      "explanation": "Ingrediensen på linje 1 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-02T21:23:22.172Z"
+    },
+    {
+      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_environment-line2",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+      "ingredientId": "ing-mvt-dill",
+      "linePosition": 2,
+      "explanation": "Ingrediensen på linje 3 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-02T21:23:22.172Z"
+    },
+    {
+      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_environment-line6",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+      "ingredientId": "ing-mvt-salt",
+      "linePosition": 6,
+      "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-02T21:23:22.172Z"
+    },
+    {
+      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_environment-line7",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 7,
+      "explanation": "Ingrediensen på linje 8 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-02T21:23:22.172Z"
+    },
+    {
+      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_kcal_scaling",
+      "kind": "missing_kcal_scaling",
+      "severity": "warning",
+      "subjectType": "recipe_candidate",
+      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+      "explanation": "Energidata finnes, men kcal per porsjon kan ikke skaleres pålitelig: 3 linjer mangler masse. Fyll inn manglende masse/energibevis, eller vis energien som et tydelig merket delsum-estimat.",
+      "context": {
+        "contributingLines": 5,
+        "resolvedLines": 5,
+        "unresolvedMassLines": 3
+      },
+      "status": "open",
+      "detectedAt": "2026-07-02T21:23:22.172Z"
+    }
+  ]
+}

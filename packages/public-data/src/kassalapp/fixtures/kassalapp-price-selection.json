@@ -81,6 +81,21 @@
     "retrievedAt": "2026-06-25T19:06:43.891Z"
   },
   {
+    "ingredientId": "ing-mvt-dill",
+    "ean": "7031540000314",
+    "productName": "Dill 6,5cm Potte Gartner",
+    "store": "Joker",
+    "nokPerKg": 114.5,
+    "currency": "NOK",
+    "sourcePrice": 22.9,
+    "packageWeight": 200,
+    "packageUnit": "g",
+    "weightSource": "field",
+    "basis": "weight",
+    "url": "https://joker.no/nettbutikk/varer/frukt-gront/krydderurter/dill/dill-7031540000314",
+    "retrievedAt": "2026-07-02T21:15:36.412Z"
+  },
+  {
     "ingredientId": "ing-mvt-erter",
     "ean": "7035620047343",
     "productName": "Erter Gule Tørrede 500g Eldorado",

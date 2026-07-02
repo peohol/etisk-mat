@@ -222,6 +222,30 @@
       "isExampleData": false,
       "createdAt": "2026-06-17T08:39:59.304Z",
       "updatedAt": "2026-06-17T08:39:59.304Z"
+    },
+    {
+      "id": "ing-vineddik",
+      "canonicalName": "Vineddik",
+      "slug": "vineddik",
+      "category": "annet",
+      "description": "Kanoniseringsforbehold: no_source_entry.",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-07-02T21:28:12.435Z",
+      "updatedAt": "2026-07-02T21:28:12.435Z"
+    },
+    {
+      "id": "ing-yoghurt",
+      "canonicalName": "Yoghurt naturell",
+      "slug": "yoghurt-naturell",
+      "category": "meieri",
+      "description": "Kanoniseringsforbehold: variant_uncertain.",
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-07-02T21:17:26.214Z",
+      "updatedAt": "2026-07-02T21:40:00.000Z"
     }
   ],
   "adminEvidence": [],
@@ -945,6 +969,565 @@
       }
     },
     {
+      "candidateId": "6f6b30f7-202c-4d3c-9cb0-4ed4840cafd3",
+      "recipe": {
+        "id": "recipe-gazpacho",
+        "title": "Gazpacho",
+        "slug": "gazpacho",
+        "description": "Kald spansk grønnsakssuppe av tomat, paprika og agurk, kjørt grov i blender og servert iskald med sprøtt brød og finhakket grønnsaksgarnityr.",
+        "servings": 4,
+        "totalTimeMinutes": 45,
+        "ingredients": [
+          {
+            "ingredientId": "ing-mvt-loff",
+            "displayQuantity": 50,
+            "displayUnit": "g",
+            "canonicalQuantity": 50,
+            "canonicalUnit": "g",
+            "note": "sløyfes for en tynnere suppe",
+            "section": "Suppe",
+            "optional": true,
+            "condition": "et par dager gammelt"
+          },
+          {
+            "ingredientId": "ing-mvt-tomat",
+            "displayQuantity": 450,
+            "displayUnit": "g",
+            "canonicalQuantity": 450,
+            "canonicalUnit": "g",
+            "section": "Suppe",
+            "optional": false,
+            "form": "flådd og delt i båter"
+          },
+          {
+            "ingredientId": "ing-mvt-paprika-gronn",
+            "displayQuantity": 225,
+            "displayUnit": "g",
+            "canonicalQuantity": 225,
+            "canonicalUnit": "g",
+            "section": "Suppe",
+            "optional": false,
+            "form": "renset for frø og stilk"
+          },
+          {
+            "ingredientId": "ing-mvt-agurk",
+            "displayQuantity": 150,
+            "displayUnit": "g",
+            "canonicalQuantity": 150,
+            "canonicalUnit": "g",
+            "note": "½ agurk",
+            "section": "Suppe",
+            "optional": false,
+            "form": "skrelt og i biter"
+          },
+          {
+            "ingredientId": "ing-mvt-hvitlok",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
+            "canonicalQuantity": 3,
+            "canonicalUnit": "g",
+            "countedUnit": "fedd",
+            "section": "Suppe",
+            "optional": false
+          },
+          {
+            "ingredientId": "ing-mvt-lok",
+            "displayQuantity": 60,
+            "displayUnit": "g",
+            "canonicalQuantity": 60,
+            "canonicalUnit": "g",
+            "note": "½ mild løk",
+            "section": "Suppe",
+            "optional": false,
+            "form": "hakket"
+          },
+          {
+            "ingredientId": "ing-vineddik",
+            "displayQuantity": 1,
+            "displayUnit": "ss",
+            "canonicalQuantity": 15,
+            "canonicalUnit": "ml",
+            "note": "hvit eller rød",
+            "section": "Suppe",
+            "optional": false
+          },
+          {
+            "ingredientId": "ing-mvt-olivenolje",
+            "displayQuantity": 2,
+            "displayUnit": "ss",
+            "canonicalQuantity": 30,
+            "canonicalUnit": "ml",
+            "section": "Suppe",
+            "optional": false
+          },
+          {
+            "ingredientId": "ing-chili",
+            "unspecifiedQuantity": true,
+            "note": "¼ chili",
+            "section": "Suppe",
+            "optional": true,
+            "form": "renset for frø"
+          },
+          {
+            "ingredientId": "ing-mvt-koriander",
+            "unspecifiedQuantity": true,
+            "section": "Suppe",
+            "optional": true,
+            "condition": "fersk"
+          },
+          {
+            "ingredientId": "ing-mvt-vann",
+            "displayQuantity": 240,
+            "displayUnit": "ml",
+            "canonicalQuantity": 240,
+            "canonicalUnit": "ml",
+            "section": "Suppe",
+            "optional": false,
+            "condition": "iskaldt"
+          },
+          {
+            "ingredientId": "ing-mvt-salt",
+            "unspecifiedQuantity": true,
+            "note": "havsalt, etter smak",
+            "section": "Suppe",
+            "optional": false
+          },
+          {
+            "ingredientId": "ing-mvt-pepper",
+            "unspecifiedQuantity": true,
+            "note": "sort, etter smak",
+            "section": "Suppe",
+            "optional": false
+          },
+          {
+            "ingredientId": "ing-mvt-tomat",
+            "displayQuantity": 1,
+            "displayUnit": "stk",
+            "section": "Garnityr",
+            "optional": false,
+            "form": "flådd og i fine terninger",
+            "isGarnish": true
+          },
+          {
+            "ingredientId": "ing-mvt-paprika-gronn",
+            "displayQuantity": 60,
+            "displayUnit": "g",
+            "canonicalQuantity": 60,
+            "canonicalUnit": "g",
+            "note": "½ paprika",
+            "section": "Garnityr",
+            "optional": false,
+            "form": "i fine terninger",
+            "isGarnish": true
+          },
+          {
+            "ingredientId": "ing-mvt-agurk",
+            "displayQuantity": 75,
+            "displayUnit": "g",
+            "canonicalQuantity": 75,
+            "canonicalUnit": "g",
+            "note": "¼ agurk",
+            "section": "Garnityr",
+            "optional": false,
+            "form": "skrelt og i fine terninger",
+            "isGarnish": true
+          },
+          {
+            "ingredientId": "ing-mvt-loff",
+            "unspecifiedQuantity": true,
+            "section": "Garnityr",
+            "optional": false,
+            "form": "i terninger, stekt sprø",
+            "isGarnish": true
+          }
+        ],
+        "equipment": [
+          "blender",
+          "stor bolle",
+          "bolle til bløtlegging",
+          "bolle til grønnsaker",
+          "små skåler",
+          "stekepanne",
+          "målebeger",
+          "måleskjeer",
+          "kjøkkenvekt",
+          "kniv",
+          "skjærefjøl"
+        ],
+        "preparationSteps": [
+          "Riv brødet i biter, bløtlegg det i vann i 30 minutter og klem det tørt (kan sløyfes for en tynnere suppe).",
+          "Flå tomatene og del dem i båter.",
+          "Rens paprikaen, skrell agurken og hakk løken."
+        ],
+        "cookingSteps": [
+          "Kjør brød, tomat, paprika, agurk, hvitløk, løk, eddik, olivenolje, chili, koriander og vann grovt i en blender – suppen skal ha tydelige grønnsaksbiter.",
+          "Hell suppen i en stor bolle med litt is, og smak til med salt og pepper.",
+          "Skjær brød til garnityr i terninger og stek dem sprø i litt olivenolje.",
+          "Finhakk grønnsakene til garnityr, og sett alt i små skåler på bordet.",
+          "Server suppen iskald, og la hver enkelt strø over sitt eget garnityr."
+        ],
+        "steps": [
+          "Bløtlegg brødet i vann i 30 minutter og klem det tørt.",
+          "Kjør brød, tomat, paprika, agurk, hvitløk, løk, eddik, olivenolje, chili, koriander og vann grovt i en blender.",
+          "Hell suppen i en stor bolle med litt is, og smak til med salt og pepper.",
+          "Stek brødterninger sprø, finhakk garnityr-grønnsakene og server alt i små skåler ved siden av den iskalde suppen."
+        ],
+        "structuredSteps": [
+          {
+            "id": "s-ingredienser",
+            "order": 0,
+            "kind": "gather_ingredients",
+            "text": "Finn frem alt du trenger: grønnsaker (tomat, grønn paprika, agurk, hvitløk, løk, chili), brød, væsker (vineddik, olivenolje, iskaldt vann), fersk koriander, salt, pepper og isbiter.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              },
+              {
+                "recipeIngredientPosition": 1
+              },
+              {
+                "recipeIngredientPosition": 2
+              },
+              {
+                "recipeIngredientPosition": 3
+              },
+              {
+                "recipeIngredientPosition": 4
+              },
+              {
+                "recipeIngredientPosition": 5
+              },
+              {
+                "recipeIngredientPosition": 6
+              },
+              {
+                "recipeIngredientPosition": 7
+              },
+              {
+                "recipeIngredientPosition": 8
+              },
+              {
+                "recipeIngredientPosition": 9
+              },
+              {
+                "recipeIngredientPosition": 10
+              },
+              {
+                "recipeIngredientPosition": 11
+              },
+              {
+                "recipeIngredientPosition": 12
+              },
+              {
+                "recipeIngredientPosition": 13
+              },
+              {
+                "recipeIngredientPosition": 14
+              },
+              {
+                "recipeIngredientPosition": 15
+              },
+              {
+                "recipeIngredientPosition": 16
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-utstyr",
+            "order": 1,
+            "kind": "gather_equipment",
+            "text": "Finn frem utstyret: en blender, en stor bolle til suppen, en bolle til bløtlegging av brødet, en stor bolle til de rensede grønnsakene, små skåler til garnityret, en stekepanne, et målebeger, måleskjeer, kjøkkenvekt, kniv og skjærefjøl.",
+            "ingredientRefs": [],
+            "equipment": [
+              "blender",
+              "stor bolle",
+              "bolle til bløtlegging",
+              "bolle til grønnsaker",
+              "små skåler",
+              "stekepanne",
+              "målebeger",
+              "måleskjeer",
+              "kjøkkenvekt",
+              "kniv",
+              "skjærefjøl"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-brod",
+            "order": 2,
+            "kind": "prep",
+            "text": "Riv brødet i biter, legg det i bløtleggingsbollen med vann i 30 minutter, og klem det tørt.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0,
+                "displayQuantity": 50,
+                "displayUnit": "g"
+              }
+            ],
+            "equipment": [],
+            "timer": {
+              "durationSeconds": 1800,
+              "label": "Bløtlegging av brød",
+              "optional": true
+            },
+            "introducesContainers": [
+              {
+                "id": "blotebolle",
+                "label": "bløtleggingsbollen"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-gront",
+            "order": 3,
+            "kind": "prep",
+            "text": "Vei opp og gjør klar grønnsakene: flå tomatene og del dem i båter, rens paprikaen, skrell agurken og del den i biter, og hakk løken. Ha alt i grønnsaksbollen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 1,
+                "displayQuantity": 450,
+                "displayUnit": "g"
+              },
+              {
+                "recipeIngredientPosition": 2,
+                "displayQuantity": 225,
+                "displayUnit": "g"
+              },
+              {
+                "recipeIngredientPosition": 3,
+                "displayQuantity": 150,
+                "displayUnit": "g"
+              },
+              {
+                "recipeIngredientPosition": 5,
+                "displayQuantity": 60,
+                "displayUnit": "g"
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [
+              {
+                "id": "gronnsaksbolle",
+                "label": "grønnsaksbollen"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-vaesker",
+            "order": 4,
+            "kind": "measure",
+            "text": "Mål opp vineddik og olivenolje med måleskjeene, og det iskalde vannet i målebegeret.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 6,
+                "displayQuantity": 1,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 7,
+                "displayQuantity": 2,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 10,
+                "displayQuantity": 240,
+                "displayUnit": "ml"
+              }
+            ],
+            "equipment": [
+              "målebeger",
+              "måleskjeer"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-blend",
+            "order": 5,
+            "kind": "combine",
+            "text": "Kjør brødet fra bløtleggingsbollen, innholdet i grønnsaksbollen, hvitløk, eventuell chili og koriander, eddiken, oljen og vannet grovt i blenderen – suppen skal ha tydelige grønnsaksbiter.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              },
+              {
+                "recipeIngredientPosition": 1
+              },
+              {
+                "recipeIngredientPosition": 2
+              },
+              {
+                "recipeIngredientPosition": 3
+              },
+              {
+                "recipeIngredientPosition": 4
+              },
+              {
+                "recipeIngredientPosition": 5
+              },
+              {
+                "recipeIngredientPosition": 6
+              },
+              {
+                "recipeIngredientPosition": 7
+              },
+              {
+                "recipeIngredientPosition": 8
+              },
+              {
+                "recipeIngredientPosition": 9
+              },
+              {
+                "recipeIngredientPosition": 10
+              }
+            ],
+            "equipment": [
+              "blender"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "blotebolle",
+              "gronnsaksbolle"
+            ],
+            "dependsOn": [
+              "s-brod",
+              "s-gront",
+              "s-vaesker"
+            ],
+            "sensoryCue": "Suppen skal være grovkornet med synlige grønnsaksbiter – ikke helt glatt."
+          },
+          {
+            "id": "s-avkjol",
+            "order": 6,
+            "kind": "combine",
+            "text": "Hell suppen fra blenderen over i den store bollen (suppebollen) sammen med isbitene, og smak til med salt og pepper.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 11
+              },
+              {
+                "recipeIngredientPosition": 12
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [
+              {
+                "id": "suppebolle",
+                "label": "suppebollen"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": [
+              "s-blend"
+            ]
+          },
+          {
+            "id": "s-garnityr-brod",
+            "order": 7,
+            "kind": "cook",
+            "text": "Skjær garnityr-brødet i terninger og stek dem sprø i litt olivenolje i stekepannen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 16
+              }
+            ],
+            "equipment": [
+              "stekepanne"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": [],
+            "sensoryCue": "Brødterningene skal være gyllne og sprø."
+          },
+          {
+            "id": "s-garnityr-gront",
+            "order": 8,
+            "kind": "prep",
+            "text": "Finhakk garnityr-grønnsakene (tomat, grønn paprika og agurk), og fordel alt garnityret i små skåler på bordet.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 13,
+                "displayQuantity": 1,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 14,
+                "displayQuantity": 60,
+                "displayUnit": "g"
+              },
+              {
+                "recipeIngredientPosition": 15,
+                "displayQuantity": 75,
+                "displayUnit": "g"
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [
+              {
+                "id": "garnityrskaler",
+                "label": "garnityrskålene"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-server",
+            "order": 9,
+            "kind": "serve",
+            "text": "Server gazpachoen iskald fra suppebollen, og la hver enkelt strø over sitt eget garnityr fra garnityrskålene.",
+            "ingredientRefs": [],
+            "equipment": [],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "suppebolle",
+              "garnityrskaler"
+            ],
+            "dependsOn": [
+              "s-avkjol",
+              "s-garnityr-brod",
+              "s-garnityr-gront"
+            ]
+          }
+        ],
+        "source": {
+          "id": "srcmeta-gazpacho",
+          "sourceRecordId": "src-wikibooks-cookbook",
+          "sourceType": "other",
+          "title": "Cookbook:Gazpacho",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Gazpacho",
+          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+          "retrievedAt": "2026-07-02T21:09:53.193Z",
+          "retrievalMethod": "manual",
+          "reliabilityTier": "medium",
+          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+        },
+        "scores": [],
+        "tags": [
+          "suppe",
+          "spansk",
+          "kald",
+          "vegansk"
+        ],
+        "status": "draft",
+        "isExampleData": false,
+        "createdAt": "2026-07-02T21:13:32.808Z",
+        "updatedAt": "2026-07-02T21:29:48.727Z"
+      }
+    },
+    {
       "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
       "recipe": {
         "id": "recipe-rod-linsesuppe",
@@ -1292,6 +1875,421 @@
         "createdAt": "2026-07-01T12:13:43.623Z",
         "updatedAt": "2026-07-01T12:39:43.609Z"
       }
+    },
+    {
+      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+      "recipe": {
+        "id": "recipe-tzatziki",
+        "title": "Tzatziki",
+        "slug": "tzatziki",
+        "description": "Gresk yoghurtsaus med agurk, hvitløk og dill. God som dip, til pita eller som tilbehør til grillmat.",
+        "servings": 4,
+        "totalTimeMinutes": 250,
+        "ingredients": [
+          {
+            "ingredientId": "ing-yoghurt",
+            "displayQuantity": 360,
+            "displayUnit": "ml",
+            "canonicalQuantity": 360,
+            "canonicalUnit": "ml",
+            "optional": false,
+            "condition": "naturell"
+          },
+          {
+            "ingredientId": "ing-mvt-hvitlok",
+            "displayQuantity": 4,
+            "displayUnit": "stk",
+            "canonicalQuantity": 12,
+            "canonicalUnit": "g",
+            "countedUnit": "fedd",
+            "optional": false,
+            "form": "finhakket"
+          },
+          {
+            "ingredientId": "ing-mvt-dill",
+            "displayQuantity": 1,
+            "displayUnit": "ss",
+            "canonicalQuantity": 15,
+            "canonicalUnit": "ml",
+            "note": "kan byttes med ¼ ss estragon",
+            "optional": false
+          },
+          {
+            "ingredientId": "ing-mvt-olivenolje",
+            "displayQuantity": 2,
+            "displayUnit": "ss",
+            "canonicalQuantity": 30,
+            "canonicalUnit": "ml",
+            "optional": false
+          },
+          {
+            "ingredientId": "ing-mvt-sitronsaft",
+            "displayQuantity": 4,
+            "displayUnit": "ss",
+            "canonicalQuantity": 60,
+            "canonicalUnit": "ml",
+            "optional": true
+          },
+          {
+            "ingredientId": "ing-mvt-agurk",
+            "displayQuantity": 2,
+            "displayUnit": "stk",
+            "note": "små",
+            "optional": false,
+            "form": "i terninger"
+          },
+          {
+            "ingredientId": "ing-mvt-salt",
+            "unspecifiedQuantity": true,
+            "note": "etter smak",
+            "optional": false
+          },
+          {
+            "ingredientId": "ing-mvt-pepper",
+            "unspecifiedQuantity": true,
+            "note": "etter smak",
+            "optional": true
+          }
+        ],
+        "equipment": [
+          "sil",
+          "stor bolle",
+          "2 små skåler",
+          "målebeger",
+          "måleskjeer",
+          "kniv",
+          "skjærefjøl",
+          "visp",
+          "plastfolie"
+        ],
+        "preparationSteps": [
+          "La yoghurten renne av i en sil eller et klede i cirka 3 timer.",
+          "Skjær agurken i terninger, la den renne av og salte den lett så mer væske trekkes ut.",
+          "Finhakk hvitløken."
+        ],
+        "cookingSteps": [
+          "Bland yoghurt, hvitløk, olivenolje og sitronsaft i en bolle.",
+          "Dekk til bollen og sett den kaldt i minst 1 time.",
+          "Vend inn dill og agurk, og visp blandingen jevn.",
+          "Smak til med salt og pepper."
+        ],
+        "steps": [
+          "La yoghurten renne av i en sil eller et klede i cirka 3 timer.",
+          "Skjær agurken i terninger, la den renne av og salte den lett.",
+          "Bland yoghurt, finhakket hvitløk, olivenolje og sitronsaft i en bolle, dekk til og sett kaldt i minst 1 time.",
+          "Vend inn dill og agurk, visp jevn, og smak til med salt og pepper."
+        ],
+        "structuredSteps": [
+          {
+            "id": "s-ingredienser",
+            "order": 0,
+            "kind": "gather_ingredients",
+            "text": "Finn frem alt du trenger: meieri (yoghurt naturell), grønnsaker (agurk, hvitløk), urter og krydder (dill, salt, hvit pepper), og væsker (olivenolje, sitronsaft).",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              },
+              {
+                "recipeIngredientPosition": 1
+              },
+              {
+                "recipeIngredientPosition": 2
+              },
+              {
+                "recipeIngredientPosition": 3
+              },
+              {
+                "recipeIngredientPosition": 4
+              },
+              {
+                "recipeIngredientPosition": 5
+              },
+              {
+                "recipeIngredientPosition": 6
+              },
+              {
+                "recipeIngredientPosition": 7
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-utstyr",
+            "order": 1,
+            "kind": "gather_equipment",
+            "text": "Finn frem utstyret: en sil, en stor bolle til yoghurten, en liten skål til agurk og dill, en liten skål til hvitløk, et målebeger, måleskjeer, kniv, skjærefjøl, en visp og plastfolie.",
+            "ingredientRefs": [],
+            "equipment": [
+              "sil",
+              "stor bolle",
+              "2 små skåler",
+              "målebeger",
+              "måleskjeer",
+              "kniv",
+              "skjærefjøl",
+              "visp",
+              "plastfolie"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-yoghurt",
+            "order": 2,
+            "kind": "prep",
+            "text": "Mål opp yoghurten og la den renne av i silen i cirka 3 timer. Ha den avrente yoghurten i den store bollen (yoghurtbollen).",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0,
+                "displayQuantity": 360,
+                "displayUnit": "ml"
+              }
+            ],
+            "equipment": [
+              "sil",
+              "målebeger",
+              "stor bolle"
+            ],
+            "timer": {
+              "durationSeconds": 10800,
+              "label": "Avrenning av yoghurt",
+              "optional": false
+            },
+            "introducesContainers": [
+              {
+                "id": "yoghurtbolle",
+                "label": "yoghurtbolle"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-agurk",
+            "order": 3,
+            "kind": "prep",
+            "text": "Skjær agurkene i små terninger, salte dem lett og la dem renne av i silen. Ha terningene i en liten skål (agurkskålen).",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 5,
+                "displayQuantity": 2,
+                "displayUnit": "stk"
+              },
+              {
+                "recipeIngredientPosition": 6
+              }
+            ],
+            "equipment": [
+              "sil"
+            ],
+            "introducesContainers": [
+              {
+                "id": "agurkskal",
+                "label": "agurkskålen"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": [],
+            "sensoryCue": "Agurken skal kjennes tørrere og slippe mindre væske."
+          },
+          {
+            "id": "s-dill",
+            "order": 4,
+            "kind": "measure",
+            "text": "Mål opp dillen og ha den i agurkskålen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 2,
+                "displayQuantity": 1,
+                "displayUnit": "ss"
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "agurkskal"
+            ],
+            "dependsOn": []
+          },
+          {
+            "id": "s-hvitlok",
+            "order": 5,
+            "kind": "prep",
+            "text": "Finhakk hvitløken og ha den i en egen liten skål (hvitløkskålen).",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 1,
+                "displayQuantity": 4,
+                "displayUnit": "stk"
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [
+              {
+                "id": "hvitlokskal",
+                "label": "hvitløkskålen"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-vaesker",
+            "order": 6,
+            "kind": "measure",
+            "text": "Mål opp olivenolje og eventuelt sitronsaft i målebegeret (oljemålet).",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 3,
+                "displayQuantity": 2,
+                "displayUnit": "ss"
+              },
+              {
+                "recipeIngredientPosition": 4,
+                "displayQuantity": 4,
+                "displayUnit": "ss"
+              }
+            ],
+            "equipment": [
+              "målebeger"
+            ],
+            "introducesContainers": [
+              {
+                "id": "oljemal",
+                "label": "oljemålet"
+              }
+            ],
+            "usesContainerIds": [],
+            "dependsOn": []
+          },
+          {
+            "id": "s-bland",
+            "order": 7,
+            "kind": "combine",
+            "text": "Bland den avrente yoghurten med innholdet i hvitløkskålen og oljemålet, rett i yoghurtbollen.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 0
+              },
+              {
+                "recipeIngredientPosition": 1
+              },
+              {
+                "recipeIngredientPosition": 3
+              },
+              {
+                "recipeIngredientPosition": 4
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "yoghurtbolle",
+              "hvitlokskal",
+              "oljemal"
+            ],
+            "dependsOn": [
+              "s-yoghurt",
+              "s-hvitlok",
+              "s-vaesker"
+            ]
+          },
+          {
+            "id": "s-kjol",
+            "order": 8,
+            "kind": "rest",
+            "text": "Dekk yoghurtbollen med plastfolie og sett den i kjøleskapet i minst 1 time.",
+            "ingredientRefs": [],
+            "equipment": [
+              "plastfolie"
+            ],
+            "timer": {
+              "durationSeconds": 3600,
+              "label": "Kjøling",
+              "optional": false
+            },
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "yoghurtbolle"
+            ],
+            "dependsOn": []
+          },
+          {
+            "id": "s-vend-inn",
+            "order": 9,
+            "kind": "combine",
+            "text": "Vend innholdet i agurkskålen inn i yoghurtbollen, og visp til sausen er jevn.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 2
+              },
+              {
+                "recipeIngredientPosition": 5
+              }
+            ],
+            "equipment": [
+              "visp"
+            ],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "agurkskal",
+              "yoghurtbolle"
+            ],
+            "dependsOn": [
+              "s-kjol",
+              "s-agurk",
+              "s-dill"
+            ],
+            "sensoryCue": "Sausen skal være jevn og kremet, med tydelige agurkbiter."
+          },
+          {
+            "id": "s-smak-til",
+            "order": 10,
+            "kind": "serve",
+            "text": "Smak til med salt og hvit pepper, og server tzatzikien kald.",
+            "ingredientRefs": [
+              {
+                "recipeIngredientPosition": 6
+              },
+              {
+                "recipeIngredientPosition": 7
+              }
+            ],
+            "equipment": [],
+            "introducesContainers": [],
+            "usesContainerIds": [
+              "yoghurtbolle"
+            ],
+            "dependsOn": []
+          }
+        ],
+        "source": {
+          "id": "srcmeta-tzatziki",
+          "sourceRecordId": "src-wikibooks-cookbook",
+          "sourceType": "other",
+          "title": "Cookbook:Tzatziki",
+          "url": "https://en.wikibooks.org/wiki/Cookbook:Tzatziki",
+          "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+          "retrievedAt": "2026-07-02T21:09:53.206Z",
+          "retrievalMethod": "manual",
+          "reliabilityTier": "medium",
+          "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+        },
+        "scores": [],
+        "tags": [
+          "saus",
+          "gresk",
+          "dip"
+        ],
+        "status": "draft",
+        "isExampleData": false,
+        "createdAt": "2026-07-02T21:11:54.517Z",
+        "updatedAt": "2026-07-02T21:22:57.360Z"
+      }
     }
   ],
   "recipeIngredientIds": [
@@ -1327,6 +2325,7 @@
     "ing-mvt-miso",
     "ing-mvt-muskatnott",
     "ing-mvt-natron",
+    "ing-mvt-nepe",
     "ing-mvt-oliven",
     "ing-mvt-olivenolje",
     "ing-mvt-paprika",
@@ -1341,6 +2340,7 @@
     "ing-mvt-salt",
     "ing-mvt-sitronsaft",
     "ing-mvt-smor",
+    "ing-mvt-stangselleri",
     "ing-mvt-sukker",
     "ing-mvt-tomat",
     "ing-mvt-tomatpure",

@@ -1,0 +1,20 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Miljøskåren (83,0) har bare 9 % konfidens: nepe og vann mangler P&N-/biodiversitetsmapping og bidrar ikke i intensiteten. Tallet bør vises som «Foreløpig», og nepe bør få miljømapping ved neste datautfylling."
+    },
+    {
+      "category": "annet",
+      "detail": "Etikk (80,3; 26 % konfidens) er beregnet uten dyrevelferd (smør er uspesifisert og uten velferdsbidrag). Ærlig fremstilt i forklaringen, men konfidensen er lav."
+    },
+    {
+      "category": "enhetskonvertering",
+      "detail": "3 pints er omregnet til 1700 ml (1 imp. pint ≈ 568 ml) – rimelig og sporbar omregning. Stk-linjene (løk/nepe/potet/gulrot/stangselleri) løses via standardvekter fra Matvaretabellens porsjonsdata; full massedekning."
+    }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

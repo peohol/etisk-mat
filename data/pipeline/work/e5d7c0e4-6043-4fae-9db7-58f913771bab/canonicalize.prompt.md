@@ -1,0 +1,128 @@
+# Oppgave (versjon recipe-canonicalization@0.1.0)
+Kanonisér ALLE ingrediensreferansene i en oppskrift: knytt hver referanse til en eksisterende
+kanonisk ingrediens (match_existing), foreslå en ny (create_new), eller be om manuell review
+(needs_review). Produser JSON som validerer mot RecipeCanonicalizationResult-skjemaet i
+@etisk-mat/domain.
+
+## Regler
+- All brukerrettet tekst skal være på norsk bokmål.
+- Tillatte visningsenheter er: g, ml, ts, ss, stk. Intern beregning skjer i gram/ml. For stk må kanonisk mengde (g/ml) være sporbar (standardvekt per stykk eller eksplisitt oppgitt).
+- Oppgi alltid kilde/provenance. Ikke finn på fakta eller kilder.
+- Marker usikkerhet eksplisitt med et confidence-tall mellom 0 og 1.
+- Utdata SKAL være gyldig JSON som validerer mot det oppgitte skjemaet.
+- Ikke hent data ved fri crawling av tilfeldige nettsider.
+- Skill mellom råvare, bearbeidet variant og produktform, og mellom art og tilberedningstilstand når det er ernæringsmessig/funksjonelt viktig.
+- Opprett aliaser kun for reelle stavemåter, språkvarianter og synonymer – ikke gjetting.
+- Foreta ALDRI aggressiv merge: 'match_existing' krever mergeConfidence >= 0.7 og at canonicalIngredientId er en av kandidat-id-ene under. Under terskelen: bruk 'needs_review'.
+- Eksempler som normalt slås sammen: vårløk/spring onion/scallion, korianderblad/cilantro, aubergine/eggplant. Eksempler som IKKE skal slås sammen: chiliflak vs. chilipulver.
+- Ved 'create_new': oppgi proposedNameNb (kanonisk navn på bokmål, liten forbokstav er greit) og minst én kategori.
+- Begrunn hver avgjørelse kort i mergeReason, og sett reviewFlags ved tvil om identitet.
+
+## Utdata
+Returner KUN ett JSON-objekt: {"decisions": [...]} med NØYAKTIG én avgjørelse per referanse
+under (samme recipeIngredientId, ingen utelatt, ingen ekstra). Hver avgjørelse har feltene:
+  "recipeIngredientId", "decision" ("match_existing" | "create_new" | "needs_review"),
+  "canonicalIngredientId" (påkrevd ved match_existing; en kandidat-id fra listen under),
+  "proposedNameNb" (påkrevd ved create_new), "categories" (minst én ved create_new; tillatte:
+  korn, grønnsak, frukt, belgfrukt, nøtter_frø, meieri, kjøtt, fisk_skalldyr, egg, fett_olje,
+  krydder_urter, annet), "aliasesToAdd" (valgfri), "stateNormalization" (valgfri),
+  "mergeConfidence" (tall i [0, 1]), "mergeReason" (kort, bokmål), "reviewFlags" (valgfri).
+
+## Ingrediensreferanser som skal kanoniseres
+- ing-yoghurt — kildelinjer: «1½ cups yogurt»
+- ing-hvitlok — kildelinjer: «4 cloves garlic, minced»
+- ing-dill — kildelinjer: «1 tablespoon dill (sub. ¼ tablespoon of tarragon if no dill is available)»
+- ing-olivenolje — kildelinjer: «2 tablespoons olive oil»
+- ing-sitronsaft — kildelinjer: «4 tablespoons lemon juice (optional)»
+- ing-agurk — kildelinjer: «2 small cucumbers, diced»
+- ing-salt — kildelinjer: «Salt»
+- ing-hvit-pepper — kildelinjer: «White pepper, to taste (optional)»
+
+## Eksisterende kanoniske kandidater
+- ing-mvt-havregryn: Havregryn
+- ing-mvt-gulrot: Gulrot
+- ing-mvt-rode-linser: Røde linser
+- ing-mvt-tofu: Tofu
+- ing-mvt-rapsolje: Rapsolje
+- ing-mvt-lok: Løk
+- ing-mvt-hvitlok: Hvitløk
+- ing-mvt-hermetiske-tomater: Hermetiske tomater
+- ing-mvt-tomatpure: Tomatpuré
+- ing-mvt-basilikum: Basilikum
+- ing-mvt-salt: Salt
+- ing-mvt-pepper: Pepper
+- ing-mvt-olivenolje: Olivenolje
+- ing-mvt-smor: Smør
+- ing-mvt-hvetemel: Hvetemel
+- ing-mvt-melk: Melk
+- ing-mvt-parmesan: Parmesan
+- ing-mvt-muskatnott: Muskatnøtt
+- ing-mvt-lasagneplater: Lasagneplater
+- ing-mvt-gulost: Gulost
+- ing-mvt-plantebasert-middagsdeig: Plantebasert middagsdeig
+- ing-mvt-miso: Miso
+- ing-mvt-squash: Squash
+- ing-mvt-potet: Potet
+- ing-mvt-pastinakk: Pastinakk
+- ing-mvt-kalrot: Kålrot
+- ing-mvt-avokado: Avokado
+- ing-mvt-jalape-o: Jalapeño
+- ing-mvt-koriander: Koriander
+- ing-mvt-banan: Banan
+- ing-mvt-natron: Natron
+- ing-mvt-egg: Egg
+- ing-mvt-sukker: Sukker
+- ing-mvt-tomat: Tomat
+- ing-mvt-hodekal: Hodekål
+- ing-mvt-kremflote: Kremfløte
+- ing-mvt-loff: Loff
+- ing-mvt-sitronsaft: Sitronsaft
+- ing-mvt-persille: Persille
+- ing-mvt-bulgurgryn: Bulgurgryn
+- ing-mvt-majones: Majones
+- ing-mvt-eplecidereddik: Eplecidereddik
+- ing-mvt-chilisaus: Chilisaus
+- ing-mvt-bakepulver: Bakepulver
+- ing-mvt-oliven: Oliven
+- ing-mvt-hvitlokspulver: Hvitløkspulver
+- ing-mvt-paprika: Paprika
+- ing-mvt-cheddar: Cheddar
+- ing-mvt-vann: Vann
+- ing-mvt-chilipulver: Chilipulver
+- ing-mvt-matflote: Matfløte
+- ing-mvt-kikerter: Kikerter
+- ing-mvt-spisskummen: Spisskummen
+- ing-mvt-solsikkeolje: Solsikkeolje
+- ing-mvt-pitabrod: Pitabrød
+- ing-mvt-korianderfro: Korianderfrø
+- ing-mvt-laurbaerblad: Laurbærblad
+- ing-mvt-soyasaus: Soyasaus
+- ing-mvt-erter: Erter
+- ing-mvt-kidneybonner: Kidneybønner
+- ing-mvt-mais: Mais
+- ing-mvt-reker: Reker
+- ing-mvt-balsamicoeddik: Balsamicoeddik
+- ing-mvt-dill: Dill
+- ing-mvt-agurk: Agurk
+- ing-mvt-nepe: Nepe
+- ing-mvt-paprika-gronn: Paprika, grønn
+- ing-bonnespirer: Bønnespirer
+- ing-chili: Chilipepper
+- ing-italiensk-krydder: Italiensk krydder
+- ing-kajennepepper: Kajennepepper
+- ing-kjernemelk: Kjernemelk
+- ing-kokt-ris: Ris
+- ing-krydder-til-stekt-ris: Krydderblanding til stekt ris
+- ing-kylling: Kylling
+- ing-limesaft: Limesaft
+- ing-matolje: Nøytral matolje
+- ing-mozzarella: Mozzarella
+- ing-oksekjott: Oksekjøtt
+- ing-pak-choi: Pak choi
+- ing-pico-de-gallo: Pico de gallo
+- ing-sjomat: Sjømat (blandet)
+- ing-sopp: Sopp
+- ing-stekt-tofu: Stekt tofu
+- ing-svin-char-siu: Char siu (kinesisk bbq-svin)
+- ing-svinekjott: Svinekjøtt
+- ing-vaniljeekstrakt: Vaniljeekstrakt
