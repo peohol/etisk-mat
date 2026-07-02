@@ -1,0 +1,11 @@
+{
+  "status": "pass_with_warnings",
+  "criticalFindings": [],
+  "noncriticalFindings": [
+    { "category": "skjult_usikkerhet", "detail": "Massedekning kun 17 % (bare tomaten har oppgitt mengde). Confidence-tallene (14–53 %) reflekterer dette ærlig og er ikke satt kunstig høyt." },
+    { "category": "kildevalg", "detail": "Mozzarella og italiensk krydder er nye ingrediensutkast uten Matvaretabellen-treff ennå, så helseskåren for retten hviler på 4 av 6 ingredienser. Dette er tydelig oppgitt i forbeholdene." },
+    { "category": "annet", "detail": "Miljøskåren mangler pesticid-/økotoksisitetsbevis og biodiversitetsbevis for flere ingredienser (30 av 90 vektpoeng udekket); bidraget er satt til 0 i stedet for gjettet, og confidence er redusert tilsvarende." }
+  ],
+  "requiredActions": [],
+  "publishBlockers": []
+}

@@ -1,14 +1,19 @@
 {
   "id": "2d634ce5-b71b-49ce-afe5-f5269a800d2f",
-  "status": "extracted",
+  "status": "blocked_on_ingredients",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Fried_Rice",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:fried_rice",
+  "recipeId": "recipe-stekt-ris",
   "sourceTitle": "Cookbook:Fried Rice",
   "sourceLanguage": "en",
   "provenanceRunIds": [
-    "run-1782907762198-1"
+    "run-1782907762198-1",
+    "run-1782996122715-1",
+    "run-1782996153766-1",
+    "run-1782996421030-1"
   ],
+  "lastError": "HOLDT TILBAKE (for lite kildebelagt data til å beregne noen skår). Fyll inn manglende data (admin-utfylling / acquire-gaps) og kjør på nytt.",
   "discoveredAt": "2026-07-01T12:06:07.972Z",
-  "statusChangedAt": "2026-07-01T12:09:22.198Z"
+  "statusChangedAt": "2026-07-02T12:47:58.981Z"
 }

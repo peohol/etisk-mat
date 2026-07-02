@@ -1,0 +1,10 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-tomat", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-tomat", "mergeConfidence": 0.95, "mergeReason": "Samme råvare (tomat)." },
+    { "recipeIngredientId": "ing-basilikum", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-basilikum", "mergeConfidence": 0.95, "mergeReason": "Samme råvare (basilikum)." },
+    { "recipeIngredientId": "ing-mozzarella", "decision": "create_new", "proposedNameNb": "mozzarella", "categories": ["meieri"], "mergeConfidence": 0.7, "mergeReason": "Mozzarella; ingen treff i korpuset." },
+    { "recipeIngredientId": "ing-olivenolje", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-olivenolje", "mergeConfidence": 0.96, "mergeReason": "Samme råvare (olivenolje)." },
+    { "recipeIngredientId": "ing-balsamicoeddik", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-balsamicoeddik", "mergeConfidence": 0.93, "mergeReason": "Samme råvare (balsamicoeddik)." },
+    { "recipeIngredientId": "ing-italiensk-krydder", "decision": "create_new", "proposedNameNb": "italiensk krydder", "categories": ["krydder_urter"], "mergeConfidence": 0.7, "mergeReason": "Ferdig italiensk krydderblanding (eller oregano og pepper); ingen tilsvarende produkt i korpuset." }
+  ]
+}

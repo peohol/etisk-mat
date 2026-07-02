@@ -1,0 +1,203 @@
+{
+  "id": "recipe-stekt-ris",
+  "title": "Stekt ris",
+  "slug": "stekt-ris",
+  "description": "Fleksibel stekt ris med grønnsaker, egg og valgfritt kjøtt eller sjømat – god måte å bruke opp rester på.",
+  "servings": 4,
+  "totalTimeMinutes": 20,
+  "ingredients": [
+    {
+      "ingredientId": "ing-kokt-ris",
+      "unspecifiedQuantity": true,
+      "note": "helst kald, tidligere kokt ris",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-soyasaus",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-matolje",
+      "unspecifiedQuantity": true,
+      "note": "til steking",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-erter",
+      "unspecifiedQuantity": true,
+      "note": "etter ønske",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-bonnespirer",
+      "unspecifiedQuantity": true,
+      "note": "etter ønske",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-pak-choi",
+      "unspecifiedQuantity": true,
+      "note": "etter ønske",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-mvt-kidneybonner",
+      "unspecifiedQuantity": true,
+      "note": "etter ønske",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-sopp",
+      "unspecifiedQuantity": true,
+      "note": "etter ønske",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-mvt-gulrot",
+      "unspecifiedQuantity": true,
+      "note": "etter ønske",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-mvt-mais",
+      "unspecifiedQuantity": true,
+      "note": "hermetisk eller frossen, etter ønske",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-stekt-tofu",
+      "unspecifiedQuantity": true,
+      "note": "etter ønske",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-mvt-egg",
+      "unspecifiedQuantity": true,
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-lok",
+      "unspecifiedQuantity": true,
+      "note": "eller sjalottløk, vårløk eller hvitløk",
+      "optional": false,
+      "form": "finhakket"
+    },
+    {
+      "ingredientId": "ing-mvt-pepper",
+      "unspecifiedQuantity": true,
+      "section": "Krydder",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-sukker",
+      "unspecifiedQuantity": true,
+      "note": "en klype eller to",
+      "section": "Krydder",
+      "optional": false
+    },
+    {
+      "ingredientId": "ing-mvt-salt",
+      "unspecifiedQuantity": true,
+      "note": "etter smak",
+      "section": "Krydder",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-chili",
+      "unspecifiedQuantity": true,
+      "note": "etter ønske",
+      "section": "Krydder",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-krydder-til-stekt-ris",
+      "unspecifiedQuantity": true,
+      "note": "ferdig krydderblanding til stekt ris, etter ønske",
+      "section": "Krydder",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-kylling",
+      "unspecifiedQuantity": true,
+      "section": "Kjøtt (valgfritt)",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-svin-char-siu",
+      "unspecifiedQuantity": true,
+      "note": "kinesisk bbq-svin",
+      "section": "Kjøtt (valgfritt)",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-oksekjott",
+      "unspecifiedQuantity": true,
+      "section": "Kjøtt (valgfritt)",
+      "optional": true,
+      "form": "marinert"
+    },
+    {
+      "ingredientId": "ing-svinekjott",
+      "unspecifiedQuantity": true,
+      "section": "Kjøtt (valgfritt)",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-sjomat",
+      "unspecifiedQuantity": true,
+      "note": "tilsett karripulver for karrismak",
+      "section": "Kjøtt (valgfritt)",
+      "optional": true
+    },
+    {
+      "ingredientId": "ing-mvt-reker",
+      "unspecifiedQuantity": true,
+      "section": "Kjøtt (valgfritt)",
+      "optional": true
+    }
+  ],
+  "equipment": [],
+  "preparationSteps": [
+    "Skjær tofuen i biter og stek den, hvis du bruker den.",
+    "Finhakk løk (eller sjalottløk, vårløk eller hvitløk) i ønsket størrelse.",
+    "Del pak choi i stilk og blad. Skjær bladene i strimler på ca. 2 cm, og behandle stilken som selleri.",
+    "Skyll bønnespirene og fjern eventuelle som ikke er hvite og sprø.",
+    "Skjær kjøttet du bruker i biter og stek det ferdig."
+  ],
+  "cookingSteps": [
+    "Ha rikelig med olje i en stor stekepanne, gjerne mer enn du tror du trenger, så risen ikke setter seg fast.",
+    "Ha i risen og stek på middels høy varme.",
+    "Tilsett soyasaus, kjøtt, egg og alle grønnsaker unntatt løk og bønnespirer.",
+    "Tilsett pepper, litt sukker og eventuelt salt.",
+    "Tilsett tofu, bønnespirer og løk mot slutten, når risen nesten er ferdig, uten å overkoke dem."
+  ],
+  "steps": [
+    "Skjær tofuen i biter og stek den, hvis du bruker den.",
+    "Finhakk løk (eller sjalottløk, vårløk eller hvitløk), og del eventuell pak choi i stilk og strimlede blader.",
+    "Skyll bønnespirene og fjern eventuelle som ikke er hvite og sprø. Skjær kjøttet du bruker i biter og stek det ferdig.",
+    "Ha rikelig med olje i en stor stekepanne, ha i risen, og stek på middels høy varme.",
+    "Tilsett soyasaus, kjøtt, egg og alle grønnsaker unntatt løk og bønnespirer.",
+    "Tilsett pepper, litt sukker og eventuelt salt.",
+    "Tilsett tofu, bønnespirer og løk mot slutten, når risen nesten er ferdig, uten å overkoke dem."
+  ],
+  "source": {
+    "id": "srcmeta-stekt-ris",
+    "sourceRecordId": "src-wikibooks-cookbook",
+    "sourceType": "other",
+    "title": "Cookbook:Fried Rice",
+    "url": "https://en.wikibooks.org/wiki/Cookbook:Fried_Rice",
+    "publisher": "Wikimedia Foundation / Wikibooks-bidragsytere",
+    "retrievedAt": "2026-07-01T12:06:07.972Z",
+    "retrievalMethod": "manual",
+    "reliabilityTier": "medium",
+    "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
+  },
+  "scores": [],
+  "tags": [],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-07-02T12:42:02.714Z",
+  "updatedAt": "2026-07-02T12:47:01.030Z"
+}

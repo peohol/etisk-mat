@@ -1,0 +1,53 @@
+{
+  "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-mvt-tomat",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme råvare (tomat).",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-mvt-basilikum",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "Samme råvare (basilikum).",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-mozzarella",
+      "decision": "create_new",
+      "mergeConfidence": 0.7,
+      "mergeReason": "Mozzarella; ingen treff i korpuset.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-mvt-olivenolje",
+      "decision": "match_existing",
+      "mergeConfidence": 0.96,
+      "mergeReason": "Samme råvare (olivenolje).",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-mvt-balsamicoeddik",
+      "decision": "match_existing",
+      "mergeConfidence": 0.93,
+      "mergeReason": "Samme råvare (balsamicoeddik).",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-italiensk-krydder",
+      "decision": "create_new",
+      "mergeConfidence": 0.7,
+      "mergeReason": "Ferdig italiensk krydderblanding (eller oregano og pepper); ingen tilsvarende produkt i korpuset.",
+      "reviewFlags": []
+    }
+  ]
+}
