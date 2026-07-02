@@ -1,0 +1,28 @@
+{
+  "decisions": [
+    { "recipeIngredientId": "ing-kokt-ris", "decision": "create_new", "proposedNameNb": "ris", "categories": ["korn"], "mergeConfidence": 0.7, "mergeReason": "Kokt ris; ingen råvare for ris i korpuset." },
+    { "recipeIngredientId": "ing-soyasaus", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-soyasaus", "mergeConfidence": 0.95, "mergeReason": "Samme råvare (soyasaus)." },
+    { "recipeIngredientId": "ing-matolje", "decision": "create_new", "proposedNameNb": "nøytral matolje", "categories": ["fett_olje"], "mergeConfidence": 0.7, "mergeReason": "Uspesifisert matolje; korpuset har kun spesifikke oljer (raps/oliven/solsikke), ingen generisk «matolje»." },
+    { "recipeIngredientId": "ing-erter", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-erter", "mergeConfidence": 0.93, "mergeReason": "Samme råvare (erter)." },
+    { "recipeIngredientId": "ing-bonnespirer", "decision": "create_new", "proposedNameNb": "bønnespirer", "categories": ["grønnsak"], "mergeConfidence": 0.7, "mergeReason": "Bønnespirer; ingen treff i korpuset.", "aliasesToAdd": ["bean sprouts", "mungbønnespirer"] },
+    { "recipeIngredientId": "ing-pak-choi", "decision": "create_new", "proposedNameNb": "pak choi", "categories": ["grønnsak"], "mergeConfidence": 0.7, "mergeReason": "Pak choi; ingen treff i korpuset.", "aliasesToAdd": ["bok choy"] },
+    { "recipeIngredientId": "ing-kidneybonner", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-kidneybonner", "mergeConfidence": 0.93, "mergeReason": "Samme råvare (kidneybønner)." },
+    { "recipeIngredientId": "ing-sopp", "decision": "create_new", "proposedNameNb": "sopp", "categories": ["grønnsak"], "mergeConfidence": 0.7, "mergeReason": "Uspesifisert sopp (mushroom); ingen treff i korpuset." },
+    { "recipeIngredientId": "ing-gulrot", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-gulrot", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (gulrot)." },
+    { "recipeIngredientId": "ing-mais", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-mais", "mergeConfidence": 0.93, "mergeReason": "Samme råvare (mais/sweet corn)." },
+    { "recipeIngredientId": "ing-stekt-tofu", "decision": "create_new", "proposedNameNb": "stekt tofu", "categories": ["belgfrukt"], "mergeConfidence": 0.7, "mergeReason": "Stekt/frityrstekt tofu skiller seg ernæringsmessig fra vanlig tofu (høyere fettinnhold) – eget produktutkast, ikke sammenslått med korpusets tofu.", "aliasesToAdd": ["frityrstekt tofu", "fried tofu"] },
+    { "recipeIngredientId": "ing-egg", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-egg", "mergeConfidence": 0.96, "mergeReason": "Samme råvare (egg)." },
+    { "recipeIngredientId": "ing-lok", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-lok", "mergeConfidence": 0.9, "mergeReason": "Løk representerer aromatgruppen (løk/sjalottløk/vårløk/hvitløk) fra kilden.", "reviewFlags": ["kilden tillater sjalottløk, vårløk eller hvitløk som alternativ til løk"] },
+    { "recipeIngredientId": "ing-sort-pepper", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-pepper", "mergeConfidence": 0.85, "mergeReason": "Svart pepper tilsvarer korpusets generiske pepper." },
+    { "recipeIngredientId": "ing-sukker", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-sukker", "mergeConfidence": 0.96, "mergeReason": "Samme råvare (sukker)." },
+    { "recipeIngredientId": "ing-salt", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-salt", "mergeConfidence": 0.97, "mergeReason": "Samme råvare (salt)." },
+    { "recipeIngredientId": "ing-chili", "decision": "create_new", "proposedNameNb": "chilipepper", "categories": ["grønnsak"], "mergeConfidence": 0.7, "mergeReason": "Fersk/tørket chilipepper skiller seg fra chilipulver og chilisaus i korpuset – ikke samme produktform.", "aliasesToAdd": ["chili"] },
+    { "recipeIngredientId": "ing-krydder-til-stekt-ris", "decision": "create_new", "proposedNameNb": "krydderblanding til stekt ris", "categories": ["krydder_urter"], "mergeConfidence": 0.7, "mergeReason": "Ferdig krydderblanding for stekt ris; ingen tilsvarende produkt i korpuset." },
+    { "recipeIngredientId": "ing-kylling", "decision": "create_new", "proposedNameNb": "kylling", "categories": ["kjøtt"], "mergeConfidence": 0.7, "mergeReason": "Kylling; ingen treff i korpuset." },
+    { "recipeIngredientId": "ing-svin-char-siu", "decision": "create_new", "proposedNameNb": "char siu (kinesisk bbq-svin)", "categories": ["kjøtt"], "mergeConfidence": 0.7, "mergeReason": "Marinert og glasert svin (char siu) er et eget produkt, skiller seg fra vanlig svinekjøtt." },
+    { "recipeIngredientId": "ing-oksekjott", "decision": "create_new", "proposedNameNb": "oksekjøtt", "categories": ["kjøtt"], "mergeConfidence": 0.7, "mergeReason": "Marinert oksekjøtt; ingen treff i korpuset.", "stateNormalization": "marinert" },
+    { "recipeIngredientId": "ing-svinekjott", "decision": "create_new", "proposedNameNb": "svinekjøtt", "categories": ["kjøtt"], "mergeConfidence": 0.7, "mergeReason": "Svinekjøtt; ingen treff i korpuset." },
+    { "recipeIngredientId": "ing-sjomat", "decision": "create_new", "proposedNameNb": "sjømat (blandet)", "categories": ["fisk_skalldyr"], "mergeConfidence": 0.6, "mergeReason": "Uspesifisert sjømat; kilden nevner ingen bestemt art, ingen treff i korpuset.", "reviewFlags": ["vag artstilhørighet – kan være fisk eller skalldyr"] },
+    { "recipeIngredientId": "ing-reker", "decision": "match_existing", "canonicalIngredientId": "ing-mvt-reker", "mergeConfidence": 0.9, "mergeReason": "Samme råvare (reker/prawns/shrimps)." }
+  ]
+}

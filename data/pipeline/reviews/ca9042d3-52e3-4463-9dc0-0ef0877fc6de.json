@@ -1,0 +1,39 @@
+{
+  "candidateId": "ca9042d3-52e3-4463-9dc0-0ef0877fc6de",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Massedekning kun 17 % (bare tomaten har oppgitt mengde). Confidence-tallene (14–53 %) reflekterer dette ærlig og er ikke satt kunstig høyt."
+      },
+      {
+        "category": "kildevalg",
+        "detail": "Mozzarella og italiensk krydder er nye ingrediensutkast uten Matvaretabellen-treff ennå, så helseskåren for retten hviler på 4 av 6 ingredienser. Dette er tydelig oppgitt i forbeholdene."
+      },
+      {
+        "category": "annet",
+        "detail": "Miljøskåren mangler pesticid-/økotoksisitetsbevis og biodiversitetsbevis for flere ingredienser (30 av 90 vektpoeng udekket); bidraget er satt til 0 i stedet for gjettet, og confidence er redusert tilsvarende."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "hold",
+    "blockers": [
+      "Uklar/uspesifisert mengde (linje 2)",
+      "Uklar/uspesifisert mengde (linje 3)",
+      "Mengde i fritekstnotat (linje 3)",
+      "Uklar/uspesifisert mengde (linje 4)",
+      "Uklar/uspesifisert mengde (linje 5)",
+      "Valgfri ingrediens (linje 6)",
+      "Uklar/uspesifisert mengde (linje 6)"
+    ],
+    "notes": [
+      "Lav samlet confidence (0.14270833333333333 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

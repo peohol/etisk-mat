@@ -97,6 +97,20 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   bedre separasjon. Gjenstår (senere, egne PR-er): ev. miniatyrer på forside/søk/cook-modus, og en
   godkjenningsflate i admin når KI-generering tas i bruk.
 
+- ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
+  igjen i `extracted`-status fra en tidligere kjøring. **Caprese-salat** kjørt HELT gjennom
+  standardisering → dedup → kanonisering → bevis → skåring → forklaring → veiledede steg → skeptiker,
+  og landet på `needs_review` (publiseringsgaten ruter lav massedekning – kun tomaten har oppgitt
+  mengde, resten er «etter smak»/«til dryssing» – til review, som designet). **Stekt ris** (en
+  «komponer selv»-oppskrift med mange valgfrie tilbehør/kjøttalternativer) kjørt til kanonisering
+  (13 nye ingrediensutkast, bl.a. ris, chilipepper, kylling, char siu, sjømat), men endte
+  `blocked_on_ingredients` i bevissteget: for få av de nye utkastene har kildebelagt næringsdata til
+  at noen skår kan beregnes. Dette er en bevisst stoppetilstand (IKKE en feil eller manuell review) –
+  krever admin-utfylling (ADR 0095, `pnpm pipeline fill-in`) eller kuratering, utenfor denne Routinens
+  mandat (kan bare kjøre `submit`/`acquire-gaps`/`apply-review-issues`/`apply-recipe-reviews`/
+  `intake-submissions`). Ingen admin-innsendinger eller per-problem-/sluttvurderinger ventet i Supabase
+  ved denne kjøringen.
+
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
 - Agent-kjøring i drift via direkte modell-tilkobling (kjøres i dag via Claude Code Routines, ADR 0053).
