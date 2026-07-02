@@ -364,6 +364,8 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           falskt «mangler …» (Codex P2 på #454). Forslagene for limesaft + tomat er bakt inn
           (`sync:gap-fill-suggestions` → 2 innslag) og vises på `/admin/gap-fill`; venter på admins
           godkjenning (ett klikk) der. Flyten er dermed BEVIST i drift; Fase 5 er komplett.
+          **Oppfølging (repo-eier-tilbakemelding etter #454):** `/admin/gap-fill` manglet en egen knapp
+          i admin-menyen – «Forslag» er lagt til i `AdminNav` (ved siden av «Mangler»).
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige
