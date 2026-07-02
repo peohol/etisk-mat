@@ -6,6 +6,11 @@ import { loadPublishedIngredients } from "@/data/published-ingredients";
 const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
 const siteUrl = vercelHost ? `https://${vercelHost}` : "http://localhost:3000";
 
+// Leser live fra Supabase (publiserte/synlige oppskrifter + ingredienser, admin-overlegg) – uten
+// dette caches ruten statisk ved bygg, og en nylig godkjent/skjult/slettet oppskrift ville ikke
+// reflekteres i sitemapet før neste deploy (Codex-P2 på #458).
+export const dynamic = "force-dynamic";
+
 const STATIC_ROUTES = [
   "",
   "/oppskrifter",
