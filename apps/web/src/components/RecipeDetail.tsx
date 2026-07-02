@@ -41,6 +41,12 @@ import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib
 import type { EntityImageView } from "@/lib/image-format";
 import { HeroImageOverlay } from "@/components/entity-image/HeroImageOverlay";
 import {
+  RecipeAdminBar,
+  RecipeAdminEditorHost,
+  RecipeAdminFooter,
+} from "@/components/recipe-admin/RecipeAdminTools";
+import type { RecipeAdminData } from "@/components/recipe-admin/types";
+import {
   buildLineUnitCycle,
   lineComplementaryAside,
   lineUnitKey,
@@ -277,6 +283,7 @@ export function RecipeDetail({
   serverInitial = null,
   image = null,
   imageEditor = null,
+  admin = null,
 }: {
   recipe: RecipeView;
   chips: RecipeCardChip[];
@@ -297,8 +304,12 @@ export function RecipeDetail({
   image?: EntityImageView | null;
   /** Admin-modul for å legge inn/bytte bildet – rendres rett under bildet. Kalleren gater på admin. */
   imageEditor?: ReactNode;
+  /** Admin-verktøy (ADR 0152): redigering, skjul/vis/slett, angre. Kalleren gater på admin. */
+  admin?: RecipeAdminData | null;
 }) {
   const [servings, setServings] = useState(recipe.servings);
+  // Admin-redigering (ADR 0152): når den er PÅ, erstattes hele innholdet av redigeringsflaten.
+  const [adminEditing, setAdminEditing] = useState(false);
   // Per linje (indeks): brukerens valgte visning i vekslesekvensen, som NØKKEL (enhet + ev. delenhet,
   // f.eks. «stk:fedd») – ikke bare `DisplayUnit` – så en linje med både hel-vare- og delenhet-vekt kan
   // skille de to strukturelt-`stk`-alternativene (ADR 0123). Utelatt ⇒ linjens egen, oppgitte visning.
@@ -537,11 +548,27 @@ export function RecipeDetail({
     </div>
   );
 
+  if (admin && adminEditing) {
+    return (
+      <div className="emd-page">
+        <Link href="/oppskrifter" className="emd-back">
+          <Icon name="back" size={15} /> Oppskrifter
+        </Link>
+        <RecipeAdminBar data={admin} editing onToggleEditing={setAdminEditing} />
+        <RecipeAdminEditorHost data={admin} onClose={() => setAdminEditing(false)} />
+      </div>
+    );
+  }
+
   return (
     <div className="emd-page">
       <Link href="/oppskrifter" className="emd-back">
         <Icon name="back" size={15} /> Oppskrifter
       </Link>
+
+      {admin ? (
+        <RecipeAdminBar data={admin} editing={false} onToggleEditing={setAdminEditing} />
+      ) : null}
 
       <header style={{ marginBottom: 26, maxWidth: 760 }}>
         {image ? (
@@ -1222,6 +1249,12 @@ export function RecipeDetail({
         <p className="em-faint" style={{ fontSize: 11.5, textAlign: "center", marginTop: 10 }}>
           Sist oppdatert {formatUpdatedAt(recipe.updatedAt)}
         </p>
+      ) : null}
+
+      {admin ? (
+        <div style={{ marginTop: 28 }}>
+          <RecipeAdminFooter data={admin} />
+        </div>
       ) : null}
 
       {why ? <ExplanationPanel subject={why} centered onClose={() => setWhy(null)} /> : null}

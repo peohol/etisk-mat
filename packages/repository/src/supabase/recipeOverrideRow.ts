@@ -8,6 +8,8 @@ import { RecipeOverride } from "@etisk-mat/domain";
 export interface RecipeOverrideRow {
   recipe_id: string;
   ingredients: unknown;
+  /** Valgfri presentasjonsoverstyring (steg/utstyr/detaljer, ADR 0152). Nullable jsonb. */
+  presentation: unknown;
   updated_by: string | null;
   created_at: string;
   updated_at: string;
@@ -34,6 +36,9 @@ export function fromRecipeOverrideRow(row: RecipeOverrideRow): RecipeOverride {
   return RecipeOverride.parse({
     recipeId: row.recipe_id,
     ingredients: row.ingredients,
+    ...(row.presentation !== null && row.presentation !== undefined
+      ? { presentation: row.presentation }
+      : {}),
     ...(row.updated_by !== null ? { updatedBy: row.updated_by } : {}),
   });
 }

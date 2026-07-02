@@ -14,6 +14,7 @@ import {
 import { ingredientSearchItems } from "@/lib/search-data";
 import { RecipeDetail } from "@/components/RecipeDetail";
 import { EntityImageAdmin } from "@/components/entity-image/EntityImageAdmin";
+import { buildRecipeAdminData } from "@/lib/recipe-admin-data";
 import { loadEntityImageView } from "@/lib/supabase/entity-image";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { loadPreferences } from "@/app/konto/preferences-actions";
@@ -41,7 +42,12 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
   if (!recipe) notFound();
 
   // Skjulte/slettede oppskrifter (admin-overlegg, ADR 0085) er ikke offentlig tilgjengelige.
-  if (!isRecipeSlugVisible(slug, await loadRecipeVisibility())) notFound();
+  // Admin slipper gjennom for SKJULTE oppskrifter (ADR 0152) – for å kunne se, redigere og vise dem
+  // igjen direkte fra siden. Permanent slettede er borte for alle.
+  const isAdmin = await isCurrentUserAdmin();
+  const visibility = await loadRecipeVisibility();
+  if (visibility.deleted.has(slug)) notFound();
+  if (!isRecipeSlugVisible(slug, visibility) && !isAdmin) notFound();
 
   // Strukturerte steg (ADR 0026/0104): autoritative lagrede steg når de finnes, ellers deterministisk
   // utledet – så visningen kan gruppere Forberedelser/Tilbereding og vise utstyr per steg.
@@ -104,7 +110,6 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
   // Oppskriftens bilde (ADR 0150) + admin-modul for å legge inn/bytte/fjerne det direkte på siden
   // (samme embedded mønster som «fyll hull»-modulen på ingredienssiden). Kun admin ser modulen.
   const image = await loadEntityImageView("recipe", recipe.id);
-  const isAdmin = await isCurrentUserAdmin();
   const imageEditor = isAdmin ? (
     <EntityImageAdmin
       entityType="recipe"
@@ -114,6 +119,9 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
       hasImage={image !== null}
     />
   ) : null;
+
+  // Admin-verktøyene (ADR 0152): redigering av alt innhold + skjul/vis/slett, direkte på siden.
+  const admin = isAdmin && rawRecipe ? await buildRecipeAdminData(rawRecipe) : null;
 
   return (
     <RecipeDetail
@@ -126,6 +134,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
       serverInitial={serverInitial}
       image={image}
       imageEditor={imageEditor}
+      admin={admin}
     />
   );
 }

@@ -1,0 +1,140 @@
+import "server-only";
+import type { DisplayUnit, Recipe } from "@etisk-mat/domain";
+import { planOverrideUndo } from "@etisk-mat/domain";
+import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
+import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
+import { loadPipelineReference } from "@/data/published-recipes";
+import {
+  isUnitUsableForLine,
+  resolvableUnitsForLine,
+  resolvableUnitsForNewLine,
+} from "@/data/recipe-edit-apply";
+import { editFactsByIngredientId, nameByIngredientId } from "@/data/recipe-edit-facts";
+import { resolveGuidedSteps } from "@/lib/guided-steps";
+import { getRecipeOverrideRepository } from "@/lib/supabase/recipe-override";
+import { loadOverrideAuditForRecipe } from "@/lib/supabase/recipe-override-audit";
+import { loadRecipeAdminStates } from "@/lib/supabase/recipe-admin-state";
+import { loadSubstitutionsForRecipe } from "@/lib/supabase/ingredient-substitution";
+import type {
+  AdminCorpusItem,
+  AdminSubstitutionView,
+  RecipeAdminData,
+} from "@/components/recipe-admin/types";
+
+/*
+ * Bygger admin-dataene for redigeringsflaten på oppskriftssiden (ADR 0152). Kalles KUN når
+ * betrakteren er admin – vanlige besøkende får aldri disse dataene i sidesvaret.
+ */
+
+/** Søkbart korpus (Matvaretabellen + pipeline-utkast), deduplisert på navn, norsk-sortert. */
+const adminCorpus: AdminCorpusItem[] = (() => {
+  const byName = new Map<string, AdminCorpusItem>();
+  for (const ingredient of [
+    ...matvaretabellenImport.ingredients,
+    ...loadPipelineReference().ingredientDrafts,
+  ]) {
+    if (byName.has(ingredient.canonicalName)) continue;
+    const units = resolvableUnitsForNewLine(editFactsByIngredientId.get(ingredient.id) ?? {});
+    if (units.length === 0) continue;
+    byName.set(ingredient.canonicalName, {
+      id: ingredient.id,
+      name: ingredient.canonicalName,
+      units,
+    });
+  }
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, "nb"));
+})();
+
+const mapRecipeId = createFixtureIdToUuidMapper();
+
+/** Lagrede byttealternativer for oppskriften, med oppslåtte navn. Tom liste ved feil/uten DB. */
+async function loadAdminSubstitutionViews(recipeId: string): Promise<AdminSubstitutionView[]> {
+  try {
+    const substitutions = await loadSubstitutionsForRecipe(mapRecipeId(recipeId));
+    return substitutions.map((substitution) => ({
+      id: substitution.id,
+      position: substitution.recipeIngredientPosition,
+      alternatives: substitution.alternatives.map((alternative) => ({
+        ingredientId: alternative.ingredientId,
+        name: nameByIngredientId.get(alternative.ingredientId) ?? alternative.ingredientId,
+        ...(alternative.ratio !== undefined ? { ratio: alternative.ratio } : {}),
+        ...(alternative.note !== undefined ? { note: alternative.note } : {}),
+      })),
+      ...(substitution.rationale !== undefined ? { rationale: substitution.rationale } : {}),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Admin-dataene for én oppskrift (den GJELDENDE tilstanden – overlegg er allerede anvendt i
+ * `publishedRecipes()`). `recipe` er den rå oppskriften siden allerede har hentet.
+ */
+export async function buildRecipeAdminData(recipe: Recipe): Promise<RecipeAdminData> {
+  const [substitutions, adminStates, auditEntries] = await Promise.all([
+    loadAdminSubstitutionViews(recipe.id),
+    loadRecipeAdminStates(),
+    loadOverrideAuditForRecipe(recipe.id),
+  ]);
+
+  const adminState = adminStates.find((state) => state.recipeSlug === recipe.slug);
+  const overrideRepo = getRecipeOverrideRepository();
+  const existingOverride = overrideRepo
+    ? await overrideRepo.findByRecipeId(recipe.id).catch(() => null)
+    : null;
+  const canUndo =
+    planOverrideUndo(
+      auditEntries,
+      existingOverride
+        ? {
+            ingredients: existingOverride.ingredients,
+            ...(existingOverride.presentation
+              ? { presentation: existingOverride.presentation }
+              : {}),
+          }
+        : null,
+    ) !== null;
+
+  return {
+    recipeId: recipe.id,
+    slug: recipe.slug,
+    title: recipe.title,
+    description: recipe.description ?? "",
+    servings: recipe.servings,
+    totalTimeMinutes: recipe.totalTimeMinutes ?? null,
+    lines: recipe.ingredients.map((line, position) => {
+      const facts = editFactsByIngredientId.get(line.ingredientId) ?? {};
+      const units: DisplayUnit[] =
+        line.countedUnit !== undefined
+          ? isUnitUsableForLine("stk", facts, line)
+            ? ["stk"]
+            : []
+          : resolvableUnitsForLine(facts, line);
+      return {
+        position,
+        ingredientId: line.ingredientId,
+        name: nameByIngredientId.get(line.ingredientId) ?? line.ingredientId,
+        ...(line.displayQuantity !== undefined ? { displayQuantity: line.displayQuantity } : {}),
+        ...(line.displayUnit !== undefined ? { displayUnit: line.displayUnit } : {}),
+        ...(line.countedUnit !== undefined ? { countedUnit: line.countedUnit } : {}),
+        unspecified: line.unspecifiedQuantity === true,
+        ...(line.note !== undefined ? { note: line.note } : {}),
+        ...(line.section !== undefined ? { section: line.section } : {}),
+        units,
+      };
+    }),
+    steps: resolveGuidedSteps(recipe),
+    equipment: [...recipe.equipment],
+    corpus: adminCorpus,
+    substitutions,
+    visibility:
+      adminState?.state === "deleted"
+        ? "deleted"
+        : adminState?.state === "hidden"
+          ? "hidden"
+          : "visible",
+    ...(adminState?.state === "hidden" && adminState.note ? { hiddenNote: adminState.note } : {}),
+    canUndo,
+  };
+}

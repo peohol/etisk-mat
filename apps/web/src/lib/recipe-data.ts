@@ -1220,11 +1220,16 @@ export async function publishedRecipeViewBySlug(slug: string): Promise<RecipeVie
  * Effektivt publiserte RÅ oppskrifter (`Recipe`) per forespørsel: innbakte publiserte + godkjente
  * needs_review-oppskrifter (ADR 0082). For konsumenter som trenger selve oppskriften, ikke visnings-
  * modellen (f.eks. veiledet matlaging). Deduplisert på id (innbakt vinner).
+ *
+ * Admin-overlegg (ADR 0132/0152) anvendes også her, slik at redigerte ingredienser, steg, utstyr og
+ * detaljer er visningssannheten i ALLE flater (veiledet matlaging, steg-utledning, søk, bruk-telling)
+ * – ikke bare i visningsmodellene.
  */
 export async function publishedRecipes(): Promise<Recipe[]> {
-  const [data, approved] = await Promise.all([
+  const [data, approved, overrides] = await Promise.all([
     loadPublishedPipelineData(),
     approvedCandidateIds(),
+    loadActiveRecipeOverrides(),
   ]);
   const byId = new Map(data.recipes.map((recipe) => [recipe.id, recipe]));
   if (approved.size > 0) {
@@ -1237,5 +1242,8 @@ export async function publishedRecipes(): Promise<Recipe[]> {
       }
     }
   }
-  return [...byId.values()];
+  const recipes = [...byId.values()];
+  return overrides.size > 0
+    ? recipes.map((recipe) => applyRecipeOverrideIfAny(recipe, overrides))
+    : recipes;
 }

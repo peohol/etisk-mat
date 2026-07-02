@@ -19,6 +19,7 @@ import { publishedRecipes } from "@/lib/recipe-data";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { containerLabelsById, missingContainerLabels } from "@/lib/step-containers";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
+import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { CookingMode } from "./CookingMode";
 import type { GatherGroup } from "./CookingMode";
 
@@ -89,7 +90,11 @@ export default async function CookPage({ params }: { params: Promise<{ slug: str
   }
 
   // Skjulte/slettede oppskrifter (admin-overlegg, ADR 0085) er ikke offentlig tilgjengelige.
-  if (!isRecipeSlugVisible(slug, await loadRecipeVisibility())) {
+  // Admin slipper gjennom for SKJULTE (ADR 0152) – de kan prøve veiledningen mens oppskriften er
+  // skjult. Permanent slettede er borte for alle.
+  const visibility = await loadRecipeVisibility();
+  if (visibility.deleted.has(slug)) notFound();
+  if (!isRecipeSlugVisible(slug, visibility) && !(await isCurrentUserAdmin())) {
     notFound();
   }
 

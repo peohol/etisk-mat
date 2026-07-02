@@ -95,22 +95,46 @@ describe("planOverrideUndo", () => {
 
   it("gjenoppretter forrige liste når nyeste applied matcher gjeldende overlegg", () => {
     // Gjeldende overlegg = samme (parsede) liste som audit-snapshoten.
-    const plan = planOverrideUndo([applied], applied.ingredients);
-    expect(plan?.restoreTo?.[0]?.displayQuantity).toBe(100);
+    const plan = planOverrideUndo([applied], { ingredients: applied.ingredients });
+    expect(plan?.restoreTo?.ingredients[0]?.displayQuantity).toBe(100);
     expect(plan?.undone.id).toBe("b");
   });
 
   it("restoreTo = null (slett overlegget) når den angrede redigeringen var den første", () => {
     const first = entry({ id: "b", event: "applied", ingredients: [gLine("ing-a", 150)] });
-    const plan = planOverrideUndo([first], first.ingredients);
+    const plan = planOverrideUndo([first], { ingredients: first.ingredients });
     expect(plan?.restoreTo).toBeNull();
   });
 
   it("null (staleness-vakt) når nyeste applied ikke matcher gjeldende overlegg (Codex P2)", () => {
     // Overlegget er 200 g, men nyeste audit-snapshot sier 150 g ⇒ loggen er ute av synk ⇒ nekt.
     const overlaid200 = entry({ ingredients: [gLine("ing-a", 200)] }).ingredients;
-    expect(planOverrideUndo([applied], overlaid200)).toBeNull();
+    expect(planOverrideUndo([applied], { ingredients: overlaid200 })).toBeNull();
     // Intet overlegg, men audit sier det finnes en applied ⇒ også stale.
     expect(planOverrideUndo([applied], null)).toBeNull();
+  });
+
+  it("staleness-vakt gjelder også presentasjonen (ADR 0152)", () => {
+    const presentation = { equipment: ["stekepanne"] };
+    const appliedWithPresentation = entry({
+      id: "p",
+      event: "applied",
+      ingredients: [gLine("ing-a", 150)],
+      previousIngredients: [gLine("ing-a", 100)],
+      presentation,
+      previousPresentation: { equipment: ["kjele"] },
+    });
+    // Gjeldende overlegg mangler presentasjonen audit-snapshoten beskriver ⇒ stale.
+    expect(
+      planOverrideUndo([appliedWithPresentation], {
+        ingredients: appliedWithPresentation.ingredients,
+      }),
+    ).toBeNull();
+    // Match på både liste og presentasjon ⇒ angre gjenoppretter forrige presentasjon.
+    const plan = planOverrideUndo([appliedWithPresentation], {
+      ingredients: appliedWithPresentation.ingredients,
+      presentation,
+    });
+    expect(plan?.restoreTo?.presentation?.equipment).toEqual(["kjele"]);
   });
 });

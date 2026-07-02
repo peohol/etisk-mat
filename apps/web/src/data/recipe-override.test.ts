@@ -65,6 +65,53 @@ describe("applyRecipeOverride (mot en ekte bunt-oppskrift)", () => {
     expect(applied.ingredients).toHaveLength(recipe.ingredients.length - 1);
     expect(applied.structuredSteps).toBeUndefined();
   });
+
+  it("bruker OVERSTYRTE steg (ADR 0152) og regenererer den flate fallback-listen", () => {
+    if (!recipe) return;
+    const override: RecipeOverride = {
+      recipeId: recipe.id,
+      // Kortere liste (posisjoner ikke bevart) – men overstyrte steg gjelder likevel, siden de er
+      // validert mot overleggets egen liste.
+      ingredients: recipe.ingredients.slice(0, 1),
+      presentation: {
+        structuredSteps: [
+          {
+            id: "step-admin-1",
+            order: 0,
+            kind: "cook",
+            text: "Stek alt i panna.",
+            ingredientRefs: [{ recipeIngredientPosition: 0 }],
+            equipment: ["stekepanne"],
+            introducesContainers: [],
+            usesContainerIds: [],
+            dependsOn: [],
+          },
+        ],
+        equipment: ["stekepanne"],
+        details: { title: "Redigert tittel", servings: 6 },
+      },
+    };
+    const applied = applyRecipeOverride(recipe, override);
+    expect(applied.structuredSteps).toHaveLength(1);
+    expect(applied.steps).toEqual(["Stek alt i panna."]);
+    expect(applied.preparationSteps).toEqual([]);
+    expect(applied.cookingSteps).toEqual([]);
+    expect(applied.equipment).toEqual(["stekepanne"]);
+    expect(applied.title).toBe("Redigert tittel");
+    expect(applied.servings).toBe(6);
+  });
+
+  it("tom beskrivelse i detaljene fjerner buntens beskrivelse", () => {
+    const withDescription = loadFallbackRecipes().find((r) => r.description);
+    expect(withDescription).toBeDefined();
+    if (!withDescription) return;
+    const applied = applyRecipeOverride(withDescription, {
+      recipeId: withDescription.id,
+      ingredients: withDescription.ingredients,
+      presentation: { details: { description: "" } },
+    });
+    expect(applied.description).toBeUndefined();
+  });
 });
 
 describe("applyRecipeOverrideIfAny", () => {

@@ -1,27 +1,28 @@
 import { z } from "zod";
 import { Id, IsoDateTime } from "./common";
 import { RecipeIngredient } from "./recipe";
+import { RecipePresentationOverride } from "./recipeOverride";
 
 /**
  * Append-only audit-logg for admin-redigeringer av publiserte oppskrifter (ADR 0132, slice 6 – speiler
- * audit-mønsteret i ADR 0122).
+ * audit-mønsteret i ADR 0122; utvidet med presentasjon i ADR 0152).
  *
- * «Umiddelbar»-sporet i redigeringsflaten lagrer den redigerte ingredienslista i `recipe_overrides` (ÉN
+ * «Umiddelbar»-sporet i redigeringsflaten lagrer den redigerte oppskriften i `recipe_overrides` (ÉN
  * rad per oppskrift, siste vinner). To hull mot visjonens «audit/provenans + angre»:
  *  1. Angre fantes ikke – admin kunne ikke rulle tilbake en redigering.
- *  2. Overskriving mistet historikk – forrige ingrediensliste var borte.
+ *  2. Overskriving mistet historikk – forrige tilstand var borte.
  *
  * Denne loggen er det fullstendige hendelses-sporet ved siden av `recipe_overrides` (som forblir fasit
- * for «hva er den gjeldende lista»). Hver rad bærer et SNAPSHOT av ingredienslista hendelsen gjelder,
- * pluss den FORRIGE lista (for sporbar angre), slik at loggen er lesbar og angre er reversibelt uten å
- * slå opp den (kanskje slettede) overlegg-raden.
+ * for «hva er den gjeldende redigeringen»). Hver rad bærer et SNAPSHOT av tilstanden hendelsen gjelder
+ * (ingrediensliste + ev. presentasjon), pluss den FORRIGE tilstanden (for sporbar angre), slik at loggen
+ * er lesbar og angre er reversibelt uten å slå opp den (kanskje slettede) overlegg-raden.
  */
 
 /** `applied` = en redigering ble lagret/erstattet; `undone` = en redigering ble angret. */
 export const RecipeOverrideAuditEvent = z.enum(["applied", "undone"]);
 export type RecipeOverrideAuditEvent = z.infer<typeof RecipeOverrideAuditEvent>;
 
-/** En uforanderlig audit-hendelse for et oppskrifts-overlegg (ADR 0132/0122). */
+/** En uforanderlig audit-hendelse for et oppskrifts-overlegg (ADR 0132/0122/0152). */
 export const RecipeOverrideAuditEntry = z.object({
   /** Audit-radens egen id (UUID i produksjon). */
   id: Id,
@@ -35,6 +36,10 @@ export const RecipeOverrideAuditEntry = z.object({
    * (undone). Utelatt betyr «ingen overlegg fra før» – dvs. bunt-versjonen (angre ⇒ slett overlegget).
    */
   previousIngredients: z.array(RecipeIngredient).min(1).optional(),
+  /** Snapshot: presentasjonen hendelsen resulterte i (ADR 0152). Utelatt = ingen presentasjonsoverstyring. */
+  presentation: RecipePresentationOverride.optional(),
+  /** Snapshot: presentasjonen før hendelsen (samme semantikk som `previousIngredients`). */
+  previousPresentation: RecipePresentationOverride.optional(),
   /** Best-effort aktør (innlogget admin-e-post), for provenans. */
   updatedBy: z.string().min(1).optional(),
   /** Når hendelsen ble registrert. */
@@ -47,6 +52,8 @@ export interface RecipeOverrideAuditSnapshot {
   recipeId: string;
   ingredients: RecipeIngredient[];
   previousIngredients?: RecipeIngredient[];
+  presentation?: RecipePresentationOverride;
+  previousPresentation?: RecipePresentationOverride;
   updatedBy?: string;
 }
 
@@ -68,6 +75,8 @@ export function buildRecipeOverrideAuditEntry(
     ...(snapshot.previousIngredients && snapshot.previousIngredients.length > 0
       ? { previousIngredients: snapshot.previousIngredients }
       : {}),
+    ...(snapshot.presentation ? { presentation: snapshot.presentation } : {}),
+    ...(snapshot.previousPresentation ? { previousPresentation: snapshot.previousPresentation } : {}),
     ...(updatedBy ? { updatedBy } : {}),
     recordedAt: opts.now,
   });
@@ -110,9 +119,23 @@ export function recipeIngredientListsEqual(
   return stableStringify(a) === stableStringify(b);
 }
 
+/** Er to (valgfrie) presentasjonsoverlegg verdilik? Ren funksjon. */
+export function presentationOverridesEqual(
+  a: RecipePresentationOverride | undefined,
+  b: RecipePresentationOverride | undefined,
+): boolean {
+  return stableStringify(a ?? null) === stableStringify(b ?? null);
+}
+
+/** Tilstanden angre gjenoppretter til: ingrediensliste + ev. presentasjon (`null` = slett overlegget). */
+export interface OverrideRestoreState {
+  ingredients: RecipeIngredient[];
+  presentation?: RecipePresentationOverride;
+}
+
 /**
  * Avgjør DETERMINISTISK hva et «angre siste endring» skal gjøre, gitt audit-historikken (nyeste først)
- * og den GJELDENDE overlegg-lista (`null` = intet overlegg). Ren funksjon.
+ * og det GJELDENDE overlegget (`null` = intet overlegg). Ren funksjon.
  *
  * Angre er tilgjengelig KUN når:
  *  1. den nyeste hendelsen er en `applied`-redigering (ellers ingenting å angre – tom/allerede angret), OG
@@ -121,15 +144,27 @@ export function recipeIngredientListsEqual(
  *     nyeste audit-rad kan beskrive en ELDRE redigering. Da ville angre rullet tilbake feil redigering –
  *     vi nekter i stedet (Codex P2 på #431).
  *
- * Returnerer `{ restoreTo }` der `restoreTo` er lista å gjenopprette til, eller `null` for «slett
+ * Returnerer `{ restoreTo }` der `restoreTo` er tilstanden å gjenopprette til, eller `null` for «slett
  * overlegget» (tilbake til bunt-versjonen). `null`-retur (ikke objekt) betyr «ingenting trygt å angre».
  */
 export function planOverrideUndo(
   entriesNewestFirst: readonly RecipeOverrideAuditEntry[],
-  currentOverrideIngredients: readonly RecipeIngredient[] | null,
-): { restoreTo: RecipeIngredient[] | null; undone: RecipeOverrideAuditEntry } | null {
+  currentOverride: {
+    ingredients: readonly RecipeIngredient[];
+    presentation?: RecipePresentationOverride;
+  } | null,
+): { restoreTo: OverrideRestoreState | null; undone: RecipeOverrideAuditEntry } | null {
   const latest = entriesNewestFirst[0];
   if (!latest || latest.event !== "applied") return null;
-  if (!recipeIngredientListsEqual(currentOverrideIngredients ?? [], latest.ingredients)) return null;
-  return { restoreTo: latest.previousIngredients ?? null, undone: latest };
+  if (!recipeIngredientListsEqual(currentOverride?.ingredients ?? [], latest.ingredients)) {
+    return null;
+  }
+  if (!presentationOverridesEqual(currentOverride?.presentation, latest.presentation)) return null;
+  const restoreTo: OverrideRestoreState | null = latest.previousIngredients
+    ? {
+        ingredients: latest.previousIngredients,
+        ...(latest.previousPresentation ? { presentation: latest.previousPresentation } : {}),
+      }
+    : null;
+  return { restoreTo, undone: latest };
 }
