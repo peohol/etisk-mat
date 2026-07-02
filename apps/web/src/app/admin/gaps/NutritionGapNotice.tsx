@@ -4,15 +4,19 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { NutritionGapPointer } from "@/data/agent-gap-fill-suggestions";
-import { dismissGapFill } from "./actions";
+import { dismissGapFill } from "./gap-fill-actions";
+
+/** Peker med ingredienssidens slug, så «Lån fra en lignende ingrediens» går RETT til riktig kort. */
+export type NutritionGapPointerWithSlug = NutritionGapPointer & { slug?: string };
 
 /**
  * Nærings-hull vist som PEKERE (CLAUDE.md: ikke-teknisk admin). Næringsinnhold legges ikke inn med ett
  * klikk her: en eksisterende ingrediens får næring ved å «låne» fra en svært lik ingrediens (ADR 0130),
  * og HVILKEN ingrediens som er lik nok er en menneskelig vurdering. Derfor forklarer hvert kort dette i
- * klartekst og sender admin videre til datalån-flaten, der valget tas. «Ikke nå» skjuler hullet.
+ * klartekst og sender admin RETT til ingredienssiden, der lånet settes opp (ADR 0152). «Ikke nå»
+ * skjuler hullet.
  */
-export function NutritionGapNotice({ pointers }: { pointers: NutritionGapPointer[] }) {
+export function NutritionGapNotice({ pointers }: { pointers: NutritionGapPointerWithSlug[] }) {
   const router = useRouter();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState<Record<string, true>>({});
@@ -69,10 +73,10 @@ export function NutritionGapNotice({ pointers }: { pointers: NutritionGapPointer
 
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
-                  href="/admin/data-borrow"
+                  href={pointer.slug ? `/ingredienser/${pointer.slug}#laan` : "/ingredienser"}
                   className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-700"
                 >
-                  Sett opp næringslån
+                  Lån fra en lignende ingrediens
                 </Link>
                 <button
                   type="button"

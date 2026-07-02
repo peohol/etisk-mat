@@ -1545,6 +1545,52 @@ a.em-srctag:hover {
   width: 100%;
 }
 
+/* ── Admin-navigasjon + oppgave-indikatorer (ADR 0152) ─────────────────────── */
+/* Admin-menyen ligger fast under hovedmenyen når man scroller. Desktop-topbaren er 66px høy og
+   sticky (z-30); admin-menyen legger seg rett under med lavere z, så nedtrekkene vinner. */
+.emd-adminnav {
+  position: sticky;
+  top: 66px;
+  z-index: 25;
+}
+@media (max-width: 860px) {
+  /* Mobil-topbaren er sticky med safe-area-inset; innholdet er ~54px høyt (12+30+12). */
+  .emd-adminnav {
+    top: calc(env(safe-area-inset-top) + 54px);
+  }
+}
+
+/* Liten, rød tall-sirkel («badge») for ventende admin-oppgaver. Standard: forankret i øvre høyre
+   hjørne av knappen/lenken (som må ha position: relative). */
+.em-navbadge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+  letter-spacing: 0;
+  pointer-events: none;
+}
+/* Inline-varianten står i tekstflyten (nedtrekks-/oppsprett-punkter), på slutten av raden. */
+.em-navbadge--inline {
+  position: static;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+/* Fane-varianten (mobil-bunnfane): forankres mot ikonet midt i fanen. */
+.em-navbadge--tab {
+  top: 0;
+  right: calc(50% - 22px);
+}
+
 /* ── Side ──────────────────────────────────────────────────────────────────── */
 .emd-page {
   max-width: 1180px;

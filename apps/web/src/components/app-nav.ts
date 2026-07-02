@@ -26,8 +26,46 @@ export type NavGroup = {
 };
 export type NavItem = NavLink | NavGroup;
 
-/** Etiketten på «Mine sider»-gruppa – Admin-lenken henges under denne for innloggede admins. */
+/** Etiketten på «Mine sider»-gruppa. */
 export const MY_PAGES_LABEL = "Mine sider";
+
+/** Etiketten på admin-gruppa (egen nedtrekksmeny, kun for innloggede admins). */
+export const ADMIN_LABEL = "Admin";
+
+/**
+ * Admin-flatens seksjoner (ADR 0152) – ÉN kilde delt av admin-menyen (AdminNav) og «Admin»-
+ * nedtrekket i hovedmenyen, så de aldri spriker. `badge` sier hvilket oppgavetall (fra
+ * /api/admin/oppgaver) som ev. vises som rød indikator på punktet.
+ */
+export const ADMIN_NAV_ITEMS: readonly (NavLeaf & {
+  badge?: "ingredientReview" | "gaps";
+})[] = [
+  { href: "/admin", label: "Oversikt", icon: "gear" },
+  { href: "/admin/recipes/new", label: "Ny oppskrift", icon: "plus" },
+  { href: "/admin/ingredients", label: "Ingrediens-review", icon: "ingredient", badge: "ingredientReview" },
+  { href: "/admin/gaps", label: "Mangler og forslag", icon: "missing", badge: "gaps" },
+  { href: "/admin/sources", label: "Kilder", icon: "sourced" },
+];
+
+/** Oppgavetallene slik API-et leverer dem (speiler `AdminTaskCounts` i datalaget). */
+export interface AdminTaskCountsView {
+  ingredientReview: number;
+  gaps: number;
+  total: number;
+}
+
+export const EMPTY_ADMIN_TASK_COUNTS: AdminTaskCountsView = {
+  ingredientReview: 0,
+  gaps: 0,
+  total: 0,
+};
+
+/** Tallindikatoren for et admin-menypunkt (0 = ingen indikator). Ren funksjon. */
+export function badgeCountForHref(href: string, counts: AdminTaskCountsView): number {
+  const item = ADMIN_NAV_ITEMS.find((candidate) => candidate.href === href);
+  if (!item?.badge) return 0;
+  return counts[item.badge] ?? 0;
+}
 
 /** Grunnnavet (likt for alle). Admin-punktet legges på i `buildNav` når brukeren er admin. */
 export const BASE_NAV: NavItem[] = [
@@ -77,33 +115,27 @@ export const BASE_NAV: NavItem[] = [
   },
 ];
 
-/** «Admin»-undersiden som legges nærmest menyknappen under «Mine sider» – kun for innloggede admins. */
-export const ADMIN_LEAF: NavLeaf = { href: "/admin", label: "Admin", icon: "gear" };
-
 /**
- * Bygger navet ut fra om den innloggede brukeren er admin. For admins legges «Admin» (tannhjul)
- * nærmest menyknappen under «Mine sider», og gruppa framstår som aktiv også på /admin-sider. For alle
- * andre returneres grunnnavet uendret (Admin-punktet finnes ikke i markup-en de får).
- *
- * Plassering: «Admin» legges FØRST i DOM-rekkefølgen. Menyene følger konvensjonen «viktigst først» –
- * på desktop ligger nedtrekket under knappen, så først = øverst (nærmest knappen); på mobil ligger
- * oppsprett-menyen over fanen med `column-reverse`, så først = nederst (nærmest knappen). Slik havner
- * «Admin» nærmest menyknappen i begge layout.
+ * Bygger navet ut fra om den innloggede brukeren er admin. For admins legges en EGEN «Admin»-gruppe
+ * (tannhjul) til på slutten, med de samme punktene som admin-menyen (ADR 0152) – og et samlet
+ * oppgavetall som rød indikator på selve knappen (rendres av AppShell). For alle andre returneres
+ * grunnnavet uendret (Admin-gruppen finnes ikke i markup-en de får).
  *
  * Selve /admin-flaten er uansett gjerdet inn server-side (middleware + layout-vakt + action-vakt),
  * så dette punktet er ren navigasjonsbekvemmelighet – ikke en sikkerhetsmekanisme.
  */
 export function buildNav(isAdmin: boolean): NavItem[] {
   if (!isAdmin) return BASE_NAV;
-  return BASE_NAV.map((item) => {
-    if (item.kind !== "group" || item.label !== MY_PAGES_LABEL) return item;
-    const baseMatch = item.match;
-    return {
-      ...item,
-      match: (p: string) => baseMatch(p) || p.startsWith("/admin"),
-      items: [ADMIN_LEAF, ...item.items],
-    };
-  });
+  return [
+    ...BASE_NAV,
+    {
+      kind: "group",
+      label: ADMIN_LABEL,
+      icon: "gear",
+      match: (p) => p.startsWith("/admin"),
+      items: ADMIN_NAV_ITEMS.map(({ href, label, icon }) => ({ href, label, icon })),
+    },
+  ];
 }
 
 /** Er denne stien akkurat denne undersiden (eller en underside av den)? */

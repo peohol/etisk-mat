@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { GapFillReviewItem } from "@/data/agent-gap-fill-suggestions";
-import { approveGapFill, dismissGapFill } from "./actions";
+import { approveGapFill, dismissGapFill } from "./gap-fill-actions";
 
 /**
  * Admin-review av «fyll hull»-forslag i KLARTEKST (CLAUDE.md: ikke-teknisk admin). Hvert kort sier hva

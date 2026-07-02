@@ -69,10 +69,7 @@ function ToolLink({
 }) {
   return (
     <li>
-      <Link
-        href={href}
-        className="block em-card p-4 transition hover:shadow-md"
-      >
+      <Link href={href} className="block em-card p-4 transition hover:shadow-md">
         <span className="font-medium text-gray-900">{title}</span>
         <span className="mt-1 block text-sm text-gray-600">{description}</span>
       </Link>
@@ -89,6 +86,11 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/**
+ * Admin-forsiden (ADR 0152): hva som venter, litt statistikk, og veien inn. Selve endringene gjøres
+ * ikke lenger i admin-flaten – de gjøres direkte på oppskrifts- og ingredienssidene; admin-flaten
+ * holder oversikten og sender deg dit.
+ */
 export default async function AdminLandingPage() {
   const d = await loadAdminDashboard();
   const nothingWaiting =
@@ -101,14 +103,14 @@ export default async function AdminLandingPage() {
     <main className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-2xl font-semibold text-gray-900">Admin</h1>
       <p className="mt-2 text-sm text-gray-600">
-        Her styrer du innholdet på plattformen. Øverst ser du hva som venter på deg; under finner du
-        en oversikt og verktøyene. Ikke lenket fra appen – nås kun via adressen.
+        Her ser du hva som venter på deg. Selve endringene gjør du direkte på oppskrifts- og
+        ingredienssidene – som administrator får du egne redigeringsknapper der.
       </p>
 
       <Section title="Trenger oppmerksomhet">
         {!d.available ? (
           <p className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
-            Fant ikke pipeline-køen i dette miljøet, så det er ingenting å vise her ennå.
+            Fant ikke oppgavekøen i dette miljøet, så det er ingenting å vise her ennå.
           </p>
         ) : nothingWaiting ? (
           <p className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
@@ -121,7 +123,7 @@ export default async function AdminLandingPage() {
                 tone="action"
                 count={d.pendingIngredientReviews}
                 title="Ingredienser til review"
-                description="Nye ingredienser pipelinen har funnet. Godkjenn som ny, slå sammen med en eksisterende, eller avvis."
+                description="Nye ingredienser systemet har funnet. Godkjenn som ny, slå sammen med en eksisterende, eller avvis."
                 href="/admin/ingredients"
                 cta="Gå til reviewkøen"
               />
@@ -131,8 +133,8 @@ export default async function AdminLandingPage() {
                 tone="review"
                 count={d.needsReviewRecipes}
                 title="Oppskrifter til vurdering"
-                description="Holdt tilbake av publiseringsgaten – som regel for tynt datagrunnlag (lav sikkerhet eller manglende kilder). Godkjenn for publisering eller forkast."
-                href="/admin/pipeline"
+                description="Nye oppskrifter som er ferdig behandlet og venter på et ja eller nei fra deg."
+                href="/admin/gaps"
                 cta="Vurder dem"
               />
             ) : null}
@@ -140,9 +142,9 @@ export default async function AdminLandingPage() {
               <AttentionCard
                 tone="action"
                 count={d.openReviewIssues}
-                title="Problemer til avgjørelse"
-                description="Konkrete problemer pipelinen fant i oppskriftene (uklar mengde, mengde i notat, ubrukt utstyr, feilplassert steg …) som venter på en beslutning."
-                href="/admin/pipeline"
+                title="Spørsmål til avgjørelse"
+                description="Konkrete spørsmål systemet fant i oppskriftene (uklar mengde, ubrukt utstyr, feilplassert steg …) som venter på svar fra deg."
+                href="/admin/gaps"
                 cta="Se oppskriftene"
               />
             ) : null}
@@ -151,8 +153,8 @@ export default async function AdminLandingPage() {
                 tone="review"
                 count={d.inboxItems}
                 title="Innboks – ikke startet"
-                description="Råkilder som er lagt i innboksen, men ennå ikke kjørt gjennom pipelinen."
-                href="/admin/pipeline"
+                description="Oppskrifter du har lagt inn, som venter på å bli behandlet av systemet. Du trenger ikke gjøre noe."
+                href="/admin/recipes/new"
                 cta="Se innboksen"
               />
             ) : null}
@@ -182,46 +184,27 @@ export default async function AdminLandingPage() {
             description="Godkjenn nye ingredienser, slå dem sammen med eksisterende, eller avvis dem."
           />
           <ToolLink
-            href="/admin/ingredient-registry"
-            title="Ingrediensregister"
-            description="Alle ingrediensene i databasen. Slett ingredienser som ikke er i bruk i noen oppskrift."
-          />
-          <ToolLink
-            href="/admin/pipeline"
-            title="Oppskriftspipeline"
-            description="Full status for alle oppskrifter i innboksen og under prosessering – og vurdér dem som venter på review."
-          />
-          <ToolLink
-            href="/admin/recipes"
-            title="Oppskrifter"
-            description="Skjul oppskrifter (reversibelt) eller slett dem permanent fra appen."
-          />
-          <ToolLink
-            href="/admin/substitutions"
-            title="Substitusjoner"
-            description="Legg inn hva en ingrediens kan byttes ut med. Vises på oppskriftssiden og i matlagingsmodus."
-          />
-          <ToolLink
-            href="/admin/gap-fill"
-            title="Forslag til manglende data"
-            description="Ingredienser som mangler pris eller klima- og miljøtall. Systemet foreslår en verdi fra en godkjent kilde – godkjenn med ett klikk, så legges den inn."
-          />
-          <ToolLink
-            href="/admin/data-borrow"
-            title="Datalån"
-            description="La en ingrediens som mangler egne tall låne næring/vekt fra en svært lik ingrediens (f.eks. limesaft fra sitronsaft)."
+            href="/admin/gaps"
+            title="Mangler og forslag"
+            description="Alt som venter på deg: oppskrifter til vurdering, forslag du kan godkjenne med ett klikk, og data som mangler – med lenker rett dit endringen gjøres."
           />
           <ToolLink
             href="/admin/sources"
-            title="Kilderegister"
-            description="Vurderte kilder med godkjenningsstatus og tillatt bruk (referanse)."
-          />
-          <ToolLink
-            href="/admin/matvaretabellen-import"
-            title="Matvaretabellen-import"
-            description="Kontrollert nærings­korpus: importerte ingredienser, bevis og publiseringsgater (dev)."
+            title="Kilder"
+            description="Kildene vi henter tall og fakta fra, med status og hva hver kilde kan brukes til."
           />
         </ul>
+        <p className="mt-4 text-sm text-gray-600">
+          Vil du endre en oppskrift eller ingrediens? Gå til{" "}
+          <Link href="/oppskrifter" className="font-medium text-gray-900 underline">
+            oppskriften
+          </Link>{" "}
+          eller{" "}
+          <Link href="/ingredienser" className="font-medium text-gray-900 underline">
+            ingrediensen
+          </Link>{" "}
+          det gjelder – som administrator kan du redigere alt direkte på siden.
+        </p>
       </Section>
     </main>
   );

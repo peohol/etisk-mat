@@ -72,7 +72,13 @@ export default async function AdminIngredientReviewPage({
   const { available, ingredientDrafts } = loadPipelineAdminData();
   const decisions = await loadIngredientReviewDecisions();
   const groups = canonicalIngredientsByCategory();
-  const { pending, decided } = splitReviewQueue(ingredientDrafts, decisions);
+  // Angrefrist (ADR 0152): ferdig vurderte vises i 24 timer (kan angres/justeres), deretter anses
+  // vurderingen som konklusiv og raden forsvinner – ellers ville listen vokst uten grense.
+  const { pending, decided } = splitReviewQueue(
+    ingredientDrafts,
+    decisions,
+    new Date().toISOString(),
+  );
 
   const nameById = new Map(
     groups.flatMap((group) => group.ingredients.map((i) => [i.id, i.canonicalName] as const)),
@@ -148,9 +154,13 @@ export default async function AdminIngredientReviewPage({
             )}
           </Section>
 
-          <Section title="Ferdig vurdert" count={decided.length}>
+          <Section
+            title="Ferdig vurdert"
+            count={decided.length}
+            description="Vurderinger du har gjort det siste døgnet. I denne perioden kan du angre; etterpå regnes vurderingen som endelig, og raden forsvinner herfra."
+          >
             {decided.length === 0 ? (
-              <EmptyState>Ingen beslutninger ennå.</EmptyState>
+              <EmptyState>Ingen vurderinger det siste døgnet.</EmptyState>
             ) : (
               <ul className="em-card divide-y divide-gray-100">
                 {decided.map((draft: ReviewedDraftView) => (

@@ -41,7 +41,7 @@ export interface PreviewActionState {
 
 /** Felles avslutning: revalidér køen + detaljsiden og hopp tilbake til kandidaten med status-flagg. */
 function finish(candidateId: string, status: string): never {
-  revalidatePath("/admin/pipeline");
+  revalidatePath("/admin/gaps");
   revalidatePath(`/admin/pipeline/${candidateId}`);
   // Forsiden er ISR-bufret (revalidate=300); de øvrige oppskriftsflatene er force-dynamic. Tøm
   // forsidebufferen så en godkjent/forkastet oppskrift slår igjennom uten å vente på ny deploy (ADR 0082).

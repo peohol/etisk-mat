@@ -58,18 +58,38 @@ export interface ReviewedDraftView extends PipelineIngredientDraftView {
   decision: IngredientReviewDecision;
 }
 
-/** Deler utkastene i «venter på review» og «vurdert» basert på beslutningene – ren funksjon. */
+/** Hvor lenge en ferdig vurdering vises i «Ferdig vurdert» (angrefristen) før den anses konklusiv. */
+export const DECIDED_VISIBLE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Deler utkastene i «venter på review» og «vurdert» basert på beslutningene – ren funksjon.
+ *
+ * Angrefrist (ADR 0152): når `now` oppgis, vises en ferdig vurdering i `decided` KUN i 24 timer etter
+ * beslutningen (`updatedAt`). Da kan admin angre eller justere; etterpå anses vurderingen som
+ * konklusiv og forsvinner fra listen (uten dette ville «Ferdig vurdert» vokst uten grense).
+ * Beslutningen selv består – utkastet blir ALDRI pending igjen av at fristen løper ut.
+ */
 export function splitReviewQueue(
   drafts: readonly PipelineIngredientDraftView[],
   decisions: readonly IngredientReviewDecision[],
+  now?: string,
 ): { pending: PipelineIngredientDraftView[]; decided: ReviewedDraftView[] } {
   const byIngredient = new Map(decisions.map((decision) => [decision.ingredientId, decision]));
+  const cutoff = now !== undefined ? Date.parse(now) - DECIDED_VISIBLE_MS : undefined;
   const pending: PipelineIngredientDraftView[] = [];
   const decided: ReviewedDraftView[] = [];
   for (const draft of drafts) {
     const decision = byIngredient.get(draft.id);
-    if (decision) decided.push({ ...draft, decision });
-    else pending.push(draft);
+    if (!decision) {
+      pending.push(draft);
+      continue;
+    }
+    if (cutoff !== undefined) {
+      const decidedAt = Date.parse(decision.updatedAt);
+      // Uparsbar dato behandles som fersk (vis den – ærligst når klokken ikke kan avgjøre).
+      if (Number.isFinite(decidedAt) && decidedAt < cutoff) continue;
+    }
+    decided.push({ ...draft, decision });
   }
   return { pending, decided };
 }

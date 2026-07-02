@@ -56,6 +56,39 @@ describe("splitReviewQueue", () => {
     expect(decided.map((d) => d.id)).toEqual(["ing-2"]);
     expect(decided[0]?.decision.decision).toBe("approved_new");
   });
+
+  it("angrefrist (ADR 0152): ferdig vurdert vises i 24 t, deretter forsvinner raden (aldri pending)", () => {
+    const drafts = [draft("ing-fersk", "Fersk"), draft("ing-gammel", "Gammel")];
+    const decisionAt = (ingredientId: string, at: string) =>
+      IngredientReviewDecision.parse({
+        id: "11111111-1111-4111-8111-111111111111",
+        ingredientId,
+        decision: "approved_new",
+        createdAt: at,
+        updatedAt: at,
+      });
+    const now = "2026-07-02T12:00:00.000Z";
+    const decisions = [
+      decisionAt("ing-fersk", "2026-07-02T00:00:00.000Z"), // 12 t gammel → vises
+      decisionAt("ing-gammel", "2026-06-30T12:00:00.000Z"), // 48 t gammel → skjules
+    ];
+    const { pending, decided } = splitReviewQueue(drafts, decisions, now);
+    expect(decided.map((d) => d.id)).toEqual(["ing-fersk"]);
+    // Den utløpte vurderingen er KONKLUSIV – utkastet dukker ikke opp som ventende igjen.
+    expect(pending).toEqual([]);
+  });
+
+  it("uten now-parameter beholdes all historikk (bakoverkompatibelt)", () => {
+    const drafts = [draft("ing-gammel", "Gammel")];
+    const decision = IngredientReviewDecision.parse({
+      id: "11111111-1111-4111-8111-111111111111",
+      ingredientId: "ing-gammel",
+      decision: "rejected",
+      createdAt: "2020-01-01T00:00:00.000Z",
+      updatedAt: "2020-01-01T00:00:00.000Z",
+    });
+    expect(splitReviewQueue(drafts, [decision]).decided).toHaveLength(1);
+  });
 });
 
 describe("matchIdForDecision (Codex P2: ignorer stale match-valg)", () => {

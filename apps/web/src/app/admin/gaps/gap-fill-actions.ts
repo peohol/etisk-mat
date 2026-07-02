@@ -10,7 +10,7 @@ import {
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
 import { loadAgentGapFillEntries } from "@/data/agent-gap-fill-suggestions";
 import { buildGapFillEvidence } from "@/data/gap-fill-evidence";
-import { saveWelfareSource } from "../welfare-source/actions";
+import { saveIngredientWelfareSource } from "@/app/ingredienser/[slug]/admin-data-actions";
 
 /**
  * Admin-handlinger for «fyll hull»-forslag (ADR 0113/0147). Godkjenning MATERIALISERER den
@@ -22,7 +22,6 @@ import { saveWelfareSource } from "../welfare-source/actions";
 export type GapFillActionResult = { ok: true } | { ok: false; error: string };
 
 function revalidate(slug?: string): void {
-  revalidatePath("/admin/gap-fill");
   revalidatePath("/admin/gaps");
   if (slug) revalidatePath(`/ingredienser/${slug}`);
 }
@@ -49,8 +48,9 @@ export async function approveGapFill(input: {
   // `enter_data`-bevis. Alle vaktene (animalsk ingrediens, ikke-norsk meieri, gyldig dyr) gjenbrukes.
   if (dimension.data === "welfare") {
     const rationale = entry.rationale.trim();
-    const result = await saveWelfareSource({
+    const result = await saveIngredientWelfareSource({
       ingredientId: entry.ingredientId,
+      slug: input.slug ?? "",
       sourceAnimal: entry.lookupKey,
       rationale: rationale.length > 0 ? rationale : `Kildedyr for «${entry.ingredientName}».`,
     });

@@ -25,9 +25,9 @@ import { publishedRecipes } from "@/lib/recipe-data";
 
 export type IngredientAdminActionResult = { ok: true } | { ok: false; error: string };
 
-/** Revalider flatene som viser ingrediensdata. */
+/** Revalider flatene som viser ingrediensdata. Tåler tom slug (kall fra andre flater). */
 function revalidateIngredient(slug: string): void {
-  revalidatePath(`/ingredienser/${encodeURIComponent(slug)}`);
+  if (slug) revalidatePath(`/ingredienser/${encodeURIComponent(slug)}`);
   revalidatePath("/ingredienser");
   revalidatePath("/admin/gaps");
 }
