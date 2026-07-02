@@ -25,11 +25,10 @@ export default function AboutPage() {
             Om prosjektet
           </h1>
           <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.55, marginTop: 10 }}>
-            Etisk mat er en oppskriftsplattform under utvikling. Målet er å samle matoppskrifter,
-            standardisere dem til norsk bokmål og norske enheter, bygge en ingrediensdatabase, og
-            etter hvert beregne forklarbare skårer for helse, miljø, dyrevelferd, etikk og pris.
-            Hvor god maten smaker, overlater vi til brukerne: vurderinger fra ekte mennesker, ikke
-            en beregnet «nytelsesskår».
+            Etisk mat er en oppskriftsplattform som samler matoppskrifter, standardiserer dem til
+            norsk bokmål og norske enheter, bygger en ingrediensdatabase, og beregner forklarbare
+            skårer for helse, miljø, dyrevelferd, etikk og pris. Hvor god maten smaker, overlater
+            vi til brukerne: vurderinger fra ekte mennesker, ikke en beregnet «nytelsesskår».
           </p>
         </header>
 
@@ -55,9 +54,10 @@ export default function AboutPage() {
           </ul>
         </section>
 
-        <CaveatBox warn title="Status. ">
-          Dette er en tidlig versjon. Skårene som vises er eksempeldata og representerer ingen
-          reelle vurderinger.
+        <CaveatBox icon="info" title="Om skårene. ">
+          Skårene bygger på dokumenterte kilder og versjonerte formler. Der vi ennå mangler gode
+          nok data, viser vi «ikke vurdert» i stedet for å gjette – du skal alltid kunne se hva en
+          vurdering bygger på.
         </CaveatBox>
 
         <Link

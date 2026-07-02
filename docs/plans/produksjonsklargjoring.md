@@ -133,7 +133,7 @@ skår. Provenance/kilder er urørt.
 
 **Avhengigheter:** Ingen harde. Kan starte umiddelbart (lav risiko, høy synlig verdi).
 
-**Status:** [ ] Ikke startet – klar til å starte.
+**Status:** [x] Gjennomført 2026-07-02 (kode + datamigrasjon). Se logg.
 
 ---
 
@@ -333,3 +333,23 @@ sjekkliste-variant i mellomtiden (denne tabellen), til e2e-laget er bygd.
   vurdert»-tilstand for enheter uten ekte data (bevarer kildeprinsippet). Fase 0 lukket. Fase 1 er klar
   til å starte og har ingen harde avhengigheter. Neste steg: implementer Fase 1 (fjern StartGate +
   testimport-tekst i kode og DB-data + eksempeldata-preg på skår), i egen PR.
+- **2026-07-02 (Fase 1 gjennomført):**
+  - `StartGate` av-montert fra `apps/web/src/app/layout.tsx` (komponenten beholdt i repoet), og
+    metadata-beskrivelsen mistet «(under utvikling)».
+  - Ny brukerrettet beskrivelsesmal i `packages/matvaretabellen/src/mapFood.ts`: «Næringsverdier fra
+    Matvaretabellen (matvarekode X: «Y»), oppgitt per 100 g.» – uten «testimport» og uten det interne
+    utvalgs-`rationale` (som fortsatt ligger i selection-fixturene for admin/dev).
+  - Datamigrasjon `supabase/migrations/20260702160000_clean_ingredient_descriptions.sql`: idempotent
+    `regexp_replace` som renser allerede-lagrede `ingredients.description` med den gamle malen.
+    Regex + idempotens verifisert mot lokal Postgres 16 (gamle rader transformeres, nye/urelaterte
+    røres ikke).
+  - «alt er eksempeldata» fjernet fra `RecipesList.tsx`; om-siden omskrevet (drift, ikke «under
+    utvikling»/«tidlig versjon», ny «Om skårene»-boks som forklarer kildeprinsippet); «Alle tall her
+    er eksempeldata»-foten fjernet fra `ExplanationPanel.tsx`; «Eksempel-stemmer»-seksjonen fjernet
+    fra `RecipeDetail.tsx` (live-oppskrifter fikk aldri eksempel-stemmer – `rating: undefined` i
+    `recipe-data.ts` – så hele fallback-grenen var død kode på live og er tatt bort).
+  - Bevart (B1-integritet): «Ikke vurdert ennå»/«Foreløpig»-tilstandene i `score-logic.ts`/
+    `ExplanationPanel.tsx`, publiseringsgaten (`published` krever kilde, aldri `isExampleData`) og
+    «(eksempel)»-merket på eksempel-substitusjoner (ærlig datamerking på ikke-publisert innhold).
+  - Verifisert: `pnpm lint` + `typecheck` + `test` (2296 grønne) + `next build`. Datamigrasjonen
+    kjøres mot DEV via `migrate-supabase-development.yml` når PR-en er merget (logg under).

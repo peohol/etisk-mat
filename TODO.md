@@ -179,8 +179,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > **Siste etappe mot produksjon (opprettet 2026-07-02):** gjennomførings- og testplanen for å fjerne
 > test-/beta-preg, kalibrere agent-pipelinen (særlig utstyr + ingrediens-matching), koble agentene på
 > hendelser, og bevise robusthet med et kontrollert crawl – med testbatteri (bruker + admin) – ligger i
-> [`docs/plans/produksjonsklargjoring.md`](docs/plans/produksjonsklargjoring.md). Levende loggdokument;
-> venter på beslutning B0 (miljøseparasjon) før destruktivt arbeid.
+> [`docs/plans/produksjonsklargjoring.md`](docs/plans/produksjonsklargjoring.md). Levende loggdokument.
+> B0 (ett miljø, dev=prod) og B1 (skårene presenteres som reelle vurderinger) er avgjort 2026-07-02.
+> **Fase 1 er gjennomført (2026-07-02):** StartGate av-montert, «testimport»/reviewnotater ute av
+> brukerrettede ingrediensbeskrivelser (ny mal i `mapFood.ts` + idempotent datamigrasjon
+> `20260702160000_clean_ingredient_descriptions.sql`), «under utvikling»/«eksempeldata»/«Eksempel-
+> stemmer»-tekster fjernet fra layout/om-siden/oppskriftsliste/skår-panelet. «Ikke vurdert ennå»-
+> tilstanden er bevart (ærlig datakompletthet, ikke beta-preg). Neste: Fase 3-kalibrering
+> (ingrediens-matcher + utstyrslag), Fase 2 (guardet oppskrifts-nullstilling), Fase 4/5, e2e-testbatteri.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

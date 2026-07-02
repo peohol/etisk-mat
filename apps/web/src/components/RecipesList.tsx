@@ -541,8 +541,7 @@ export function RecipesList({
             Oppskrifter
           </h1>
           <p className="em-muted" style={{ fontSize: 14, marginTop: 6 }}>
-            {results.length} {results.length === 1 ? "oppskrift" : "oppskrifter"} · alt er
-            eksempeldata
+            {results.length} {results.length === 1 ? "oppskrift" : "oppskrifter"}
           </p>
         </div>
       </div>

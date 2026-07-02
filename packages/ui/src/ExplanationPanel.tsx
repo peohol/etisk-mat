@@ -170,10 +170,6 @@ export function ExplanationPanel({
       <a className="em-linkbtn" href="/metode" style={{ alignSelf: "flex-start" }}>
         Slik vurderer vi maten <Icon name="chevron" size={12} />
       </a>
-
-      <p className="em-faint" style={{ fontSize: 11, textAlign: "center", marginTop: 4 }}>
-        Alle tall her er eksempeldata.
-      </p>
     </Sheet>
   );
 }
