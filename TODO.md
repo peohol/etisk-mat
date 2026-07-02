@@ -358,8 +358,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           Laveste Pris 1 kg, Oda). Tekst-tolkningen valgte bevisst et PRESIST søkenavn for tomat: det
           generiske «tomat» ga feil vare (Makrellfilet i Tomat, 0,16 kr/kg) fordi pris-innhentingen
           deterministisk velger laveste kr/kg blant ALLE navnetreff – et kjent svakt punkt ved frie
-          navnesøk (kandidaten går uansett til admin-review, som designet). Forslagene er bakt inn
-          (`sync:gap-fill-suggestions` → 3 innslag) og vises på `/admin/gap-fill`; venter på admins
+          navnesøk (kandidaten går uansett til admin-review, som designet). Bakepulver-kandidaten viste
+          seg ALLEREDE dekket (`already_present`: prisraden kom i #440) – hintet ble lukket, og både
+          synk-skriptet og visningslaget hopper nå over `already_present`-forslag så admin aldri ser et
+          falskt «mangler …» (Codex P2 på #454). Forslagene for limesaft + tomat er bakt inn
+          (`sync:gap-fill-suggestions` → 2 innslag) og vises på `/admin/gap-fill`; venter på admins
           godkjenning (ett klikk) der. Flyten er dermed BEVIST i drift; Fase 5 er komplett.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.

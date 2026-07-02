@@ -1,0 +1,15 @@
+{
+  "ingredientId": "ing-mvt-bakepulver",
+  "dimension": "price",
+  "lookupKey": "bakepulver",
+  "acquisition": {
+    "dimension": "price",
+    "source": "kassalapp",
+    "status": "already_present",
+    "lookupKey": "bakepulver",
+    "nokPerKg": 82.22,
+    "productName": "Coop Bakepulver 225g",
+    "store": "Coop",
+    "message": "ing-mvt-bakepulver har allerede en prisrad (82.22 kr/kg)."
+  }
+}

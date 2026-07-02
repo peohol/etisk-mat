@@ -44,6 +44,24 @@ function isMaterialized(approval) {
   return true; // miljø/pris nøkler på hullets ingrediens; velferd skriver aldri approval.json
 }
 
+/**
+ * Var verdien ALLEREDE på plass i det committede snapshotet da submit tørrkjørte innhentingen
+ * (`already_present`)? Da finnes det ikke noe hull å fylle – web leser de samme fixturene
+ * (Kassalapp-pris/impact-miljø/korpus-næring) direkte, så et slikt forslag ville vist admin et falskt
+ * «mangler …» og en godkjenning ville bare lagret redundante bevis (Codex P2 på #454). Samme
+ * nærings-nyanse som isMaterialized: `already_present` dekker hullet kun når den matchede
+ * ingrediensen ER hullets ingrediens; pris/miljø nøkler alltid på hullets ingrediens.
+ */
+function isAlreadyCovered(suggestion, acquisition) {
+  if (!acquisition || acquisition.status !== "already_present") return false;
+  if (acquisition.dimension === "nutrition") {
+    return Boolean(
+      acquisition.match && acquisition.match.ingredientId === suggestion.ingredientId,
+    );
+  }
+  return true;
+}
+
 const entries = [];
 if (existsSync(suggestionsDir)) {
   for (const key of readdirSync(suggestionsDir).sort()) {
@@ -57,6 +75,10 @@ if (existsSync(suggestionsDir)) {
     const succeeded = run && run.status === "succeeded";
     // Allerede materialisert (godkjent) → ut av review-lista.
     if (isMaterialized(approval)) {
+      continue;
+    }
+    // Verdien fantes allerede i det committede snapshotet ved submit → intet hull, ut av lista.
+    if (suggestion && isAlreadyCovered(suggestion, stored.acquisition)) {
       continue;
     }
     // Kun et VALIDERT forslag med en valgt oppslagsnøkkel kan godkjennes – «usikker»/feilet hoppes over.

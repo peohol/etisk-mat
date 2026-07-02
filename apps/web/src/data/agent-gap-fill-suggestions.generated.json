@@ -21,30 +21,6 @@
       "adminComment": "Limesaft er presset saft av lime (sitrusfrukt). Klima- og miljøtall bør følge lime/sitrus."
     },
     {
-      "key": "ing-mvt-bakepulver__price",
-      "ingredientId": "ing-mvt-bakepulver",
-      "ingredientName": "Bakepulver",
-      "dimension": "price",
-      "lookupKey": "bakepulver",
-      "confidence": 0.9,
-      "rationale": "Admins hint peker på vanlige bakepulver-produkter i dagligvare (Freia, Helios m.fl.). Det generiske norske varenavnet «bakepulver» er riktig søkenavn i Kassalapp.",
-      "provenanceRunId": "523f9695-8f42-4bae-8571-0219a3a2e60a",
-      "acquisition": {
-        "dimension": "price",
-        "source": "kassalapp",
-        "status": "already_present",
-        "lookupKey": "bakepulver",
-        "nokPerKg": 82.22,
-        "productName": "Coop Bakepulver 225g",
-        "store": "Coop",
-        "message": "ing-mvt-bakepulver har allerede en prisrad (82.22 kr/kg)."
-      },
-      "category": "tørrvarer_bakevarer",
-      "adminComment": "Kasalapp har mange priser på bakepulver, f.eks. \"Bakepulver 250g Freia\", \"Helios Bakepulver Økologisk 110g\", \"Bakepulver 225g\", \"Bakepulver 140 g\" m.m. Det er mange kandidater.",
-      "adminSourceUrl": "https://kassal.app/varer?sok=bakepulver",
-      "adminSourceApproved": true
-    },
-    {
       "key": "ing-mvt-tomat__price",
       "ingredientId": "ing-mvt-tomat",
       "ingredientName": "Tomat",

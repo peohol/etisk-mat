@@ -130,6 +130,18 @@ describe("buildGapFillReviewItems", () => {
     const noPrice = priceEntry({ acquisition: { dimension: "price", status: "no_match" } });
     expect(buildGapFillReviewItems([noPrice])).toHaveLength(0);
   });
+
+  it("skjuler et forslag der verdien allerede fantes i snapshotet (already_present)", () => {
+    // Verdien finnes i det committede snapshotet → intet hull; å vise «mangler pris» ville vært falskt.
+    const covered = priceEntry({
+      acquisition: { dimension: "price", status: "already_present", nokPerKg: 82.22 },
+    });
+    expect(buildGapFillReviewItems([covered])).toHaveLength(0);
+    const coveredEnv = envEntry({
+      acquisition: { dimension: "environment", status: "already_present", product: "Other Pulses" },
+    });
+    expect(buildGapFillReviewItems([coveredEnv])).toHaveLength(0);
+  });
 });
 
 function nutritionEntry(overrides: Partial<AgentGapFillEntry> = {}): AgentGapFillEntry {
@@ -170,6 +182,26 @@ describe("buildNutritionGapPointers", () => {
     expect(buildNutritionGapPointers([nutritionEntry()], approved)).toHaveLength(0);
     const dismissed = new Set([gapKey("ing-kesam", "nutrition")]);
     expect(buildNutritionGapPointers([nutritionEntry()], new Set(), dismissed)).toHaveLength(0);
+  });
+
+  it("skjuler et nærings-hull der ingrediensen allerede var i korpuset (already_present, id-treff)", () => {
+    const covered = nutritionEntry({
+      acquisition: {
+        dimension: "nutrition",
+        status: "already_present",
+        match: { ingredientId: "ing-kesam", foodName: "Kesam" },
+      },
+    });
+    expect(buildNutritionGapPointers([covered])).toHaveLength(0);
+    // already_present for en ANNEN ingrediens dekker IKKE hullet – forslaget vises fortsatt.
+    const otherId = nutritionEntry({
+      acquisition: {
+        dimension: "nutrition",
+        status: "already_present",
+        match: { ingredientId: "ing-mvt-kvarg", foodName: "Kvarg, mager" },
+      },
+    });
+    expect(buildNutritionGapPointers([otherId])).toHaveLength(1);
   });
 
   it("utelater lignende-hintet når systemet ikke fant et treff", () => {
