@@ -1,0 +1,59 @@
+name: E2E-testbatteri (Playwright)
+
+# Ende-til-ende-testbatteriet (U1–U10/A1–A10, docs/plans/produksjonsklargjoring.md): bygger appen,
+# starter den lokalt på runneren og kjører Playwright mot den. Appen leser publiserte data LIVE fra
+# Supabase (ADR 0141–0144) med dev-miljøets secrets – testene er LESE-orienterte og robuste mot
+# katalogstørrelsen (tom katalog gir ærlige hopp, ikke rødt).
+#
+# Kjøres manuelt (workflow_dispatch) og hver natt (schedule) – BEVISST ikke på hver PR: e2e mot en
+# levende database er tregere og mer miljøavhengig enn enhetstestene, og skal ikke blokkere vanlige
+# PR-er. Innloggings-/admin-flytene (U9/U10, A1–A9) hopper over seg selv uten E2E_*-legitimasjon.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 3 * * *" # hver natt 03:30 UTC
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Playwright (chromium)
+    runs-on: ubuntu-latest
+    environment: development
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Installer Playwright-nettleser
+        run: pnpm --filter @etisk-mat/web exec playwright install --with-deps chromium
+      - name: Bygg appen
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: pnpm --filter @etisk-mat/web build
+      - name: Kjør e2e-testene
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: pnpm --filter @etisk-mat/web test:e2e
+      - name: Last opp rapport ved feil
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/test-results/
+          retention-days: 7

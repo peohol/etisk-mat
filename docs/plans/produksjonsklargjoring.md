@@ -317,7 +317,13 @@ ende-til-ende-lag kan bygges.
 **Akseptansekriterier:** Et kjørbart testbatteri (helst i CI) som dekker U1–U10 og A1–A10. Manuell
 sjekkliste-variant i mellomtiden (denne tabellen), til e2e-laget er bygd.
 
-**Status:** [ ] Ikke startet (manuell sjekkliste kan brukes umiddelbart; e2e-lag gjenstår).
+**Status:** [~] E2E-laget bygd 2026-07-02: `@playwright/test` + `apps/web/playwright.config.ts`
+(bygger/starter appen selv) + spec-ene `e2e/bruker.spec.ts` (U1–U8 + offentlige sider),
+`e2e/konto.spec.ts` (U9/U10, gated på `E2E_USER_EMAIL/-PASSWORD`) og `e2e/admin.spec.ts` (A10
+fail-closed + A1 gated på `E2E_ADMIN_EMAIL/-PASSWORD`). Robust mot tom katalog (ærlige hopp).
+Kjørt grønt lokalt mot live-data (14 passerte / 3 ærlige hopp). Ny workflow `e2e.yml`
+(manuell + nattlig). Gjenstår: A2–A9 (krever admin-legitimasjon i miljøet) og U4/U5-dybde når
+katalogen er fylt igjen (Fase 3/5).
 
 ---
 
@@ -408,4 +414,17 @@ sjekkliste-variant i mellomtiden (denne tabellen), til e2e-laget er bygd.
   (`ROUTINE_TRIGGER_URL`/`_TOKEN` fra miljøet; stille no-op uten konfig, kaster aldri, 5 s timeout)
   kalt fra `createRecipeSubmission` ETTER trygg lagring. Runbook med klikk-for-klikk for de to
   manuelle stegene (API-trigger på Routinen + Vercel-envs):
-  `docs/runbooks/hendelse-trigget-agentkjoring.md`. Testdekket (4 tester).
+  `docs/runbooks/hendelse-trigget-agentkjoring.md`. Testdekket (4 tester). Merget som PR #464
+  (Codex-review adressert: varselet kjøres via `after()` utenfor svar-stien).
+- **2026-07-02 (Fase 2 KJØRT mot live og verifisert):** workflow `reset-recipe-catalog.yml` kjørt
+  dry-run (grønn) og deretter write (run 28620997749, grønn). Verifisert over PostgREST før/etter:
+  recipes 17 → 0, recipe_submissions 1 → 0, recipe_overrides/user_ratings 0; ingredients 56 → 56,
+  evidence_items 1277 → 1277, source_snapshots 68 → 68. **Ren tavle for oppskrifter med hele
+  ingrediens-korpuset intakt – Fase 2 komplett.**
+- **2026-07-02 (Testbatteri, e2e-lag bygd):** `@playwright/test` + `playwright.config.ts` i
+  `apps/web` (starter appen selv via webServer; `E2E_CHROMIUM_PATH` for forhåndsinstallert
+  nettleser i agent-miljøer), spec-er for U1–U8 + offentlige sider (inkl. Fase 1-regresjoner:
+  ingen «under utvikling»/«eksempeldata»/«testimport» i flaten), U9/U10 og A10/A1 (auth-flyter
+  gated på E2E_*-legitimasjon; aldri falske rødt uten oppsett). Robust mot tom katalog. Kjørt
+  grønt lokalt mot live-data ETTER nullstillingen (14 passerte / 3 ærlige hopp – tom katalog).
+  Ny workflow `e2e.yml` (manuell + nattlig 03:30; laster opp rapport ved feil).

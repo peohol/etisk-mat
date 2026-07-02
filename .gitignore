@@ -141,3 +141,7 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Playwright (e2e-testbatteriet)
+apps/web/test-results/
+apps/web/playwright-report/
