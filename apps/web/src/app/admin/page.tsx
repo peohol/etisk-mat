@@ -122,10 +122,10 @@ export default async function AdminLandingPage() {
               <AttentionCard
                 tone="action"
                 count={d.pendingIngredientReviews}
-                title="Ingredienser til review"
+                title="Nye ingredienser"
                 description="Nye ingredienser systemet har funnet. Godkjenn som ny, slå sammen med en eksisterende, eller avvis."
                 href="/admin/ingredients"
-                cta="Gå til reviewkøen"
+                cta="Ta stilling til dem"
               />
             ) : null}
             {d.needsReviewRecipes > 0 ? (
@@ -180,7 +180,7 @@ export default async function AdminLandingPage() {
           />
           <ToolLink
             href="/admin/ingredients"
-            title="Ingrediens-review"
+            title="Nye ingredienser"
             description="Godkjenn nye ingredienser, slå dem sammen med eksisterende, eller avvis dem."
           />
           <ToolLink

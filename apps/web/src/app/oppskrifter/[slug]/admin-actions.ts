@@ -369,9 +369,10 @@ export async function saveRecipeAdminEdits(
     if (!submissionRepo) {
       return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
     }
-    const desiredSteps =
-      payload.steps?.map((step) => step.text.trim()).filter((text) => text.length > 0) ??
-      recipe.steps;
+    const editedStepTexts = payload.steps
+      ?.map((step) => step.text.trim())
+      .filter((text) => text.length > 0);
+    const desiredSteps = editedStepTexts?.length ? editedStepTexts : recipe.steps;
     const rawText = buildRecipeEditSubmissionText({
       title: payload.details?.title?.trim() || recipe.title,
       slug: payload.slug,

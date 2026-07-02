@@ -42,7 +42,7 @@ export const ADMIN_NAV_ITEMS: readonly (NavLeaf & {
 })[] = [
   { href: "/admin", label: "Oversikt", icon: "gear" },
   { href: "/admin/recipes/new", label: "Ny oppskrift", icon: "plus" },
-  { href: "/admin/ingredients", label: "Ingrediens-review", icon: "ingredient", badge: "ingredientReview" },
+  { href: "/admin/ingredients", label: "Nye ingredienser", icon: "ingredient", badge: "ingredientReview" },
   { href: "/admin/gaps", label: "Mangler og forslag", icon: "missing", badge: "gaps" },
   { href: "/admin/sources", label: "Kilder", icon: "sourced" },
 ];

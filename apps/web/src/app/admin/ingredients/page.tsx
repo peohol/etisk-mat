@@ -13,7 +13,7 @@ import type { PillTone } from "../_components/labels";
 import { decideIngredient, undoDecision } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Ingrediens-review (admin) – Etisk mat",
+  title: "Nye ingredienser (admin) – Etisk mat",
   robots: { index: false, follow: false },
 };
 
@@ -88,21 +88,21 @@ export default async function AdminIngredientReviewPage({
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
       <PageHeader
-        title="Ingrediens-review"
-        lede="Nye ingredienser behandlingen har funnet, men ikke kjente igjen fra før. For hver av dem: godkjenn den som en ny ingrediens, slå den sammen med en du allerede har, eller avvis den."
+        title="Nye ingredienser"
+        lede="Nye ingredienser systemet har funnet, men ikke kjente igjen fra før. For hver av dem: godkjenn den som en ny ingrediens, slå den sammen med en du allerede har, eller avvis den."
       />
 
       {banner ? <Banner tone={banner.tone}>{banner.text}</Banner> : null}
 
       {!available ? (
         <Banner tone="neutral">
-          Fant ikke pipeline-køen i dette miljøet, så det er ingenting å vise her ennå.
+          Fant ikke oppgavekøen i dette miljøet, så det er ingenting å vise her ennå.
         </Banner>
       ) : (
         <>
           <Section title="Venter på deg" count={pending.length}>
             {pending.length === 0 ? (
-              <EmptyState>Ingen ingredienser venter på review. 🎉</EmptyState>
+              <EmptyState>Ingen ingredienser venter på deg. 🎉</EmptyState>
             ) : (
               <ul className="space-y-4">
                 {pending.map((draft) => (
