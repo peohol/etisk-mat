@@ -1,4 +1,5 @@
 import { memo } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ALLERGEN_LABELS_NB } from "@etisk-mat/domain";
 import type { Allergen, Score } from "@etisk-mat/domain";
@@ -27,6 +28,7 @@ function RecipeCardInner({
   scores,
   allergens = [],
   showAllergens = false,
+  imageUrl,
 }: {
   href: string;
   title: string;
@@ -39,6 +41,8 @@ function RecipeCardInner({
   allergens?: readonly Allergen[];
   /** «Vis allergeninfo» fra oppskriftsfilteret: når true vises allergen-pillene på kortet. */
   showAllergens?: boolean;
+  /** Miniatyrbilde (ADR 0150): fyller bunnen av kortet kant til kant, under alt annet innhold. */
+  imageUrl?: string;
 }) {
   const allUnscored = CARD_SCORE_DIMS.every(
     (dimension) => scoreState(scores.find((s) => s.dimension === dimension)).kind === "unscored",
@@ -47,7 +51,9 @@ function RecipeCardInner({
     <Link
       href={href}
       className="em-card"
-      style={{ textDecoration: "none", color: "inherit", display: "block" }}
+      // Flex-kolonne (ikke block) så miniatyrbildet kan pinnes til bunnen (marginTop: auto) også
+      // når grid-et strekker kortene i samme rad til lik høyde.
+      style={{ textDecoration: "none", color: "inherit", display: "flex", flexDirection: "column" }}
     >
       <div className="em-card__body">
         <div>
@@ -134,6 +140,20 @@ function RecipeCardInner({
           </div>
         ) : null}
       </div>
+      {/* Miniatyrbildet ligger UTENFOR .em-card__body: kant til kant uten margin, og kortets
+          overflow:hidden + border-radius lar bildet følge de avrundede hjørnene. Dekorativt
+          (alt="") – tittelen står rett over. */}
+      {imageUrl ? (
+        <div style={{ position: "relative", aspectRatio: "3 / 2", marginTop: "auto" }}>
+          <Image
+            src={imageUrl}
+            alt=""
+            fill
+            sizes="(max-width: 700px) 100vw, 400px"
+            style={{ objectFit: "cover" }}
+          />
+        </div>
+      ) : null}
     </Link>
   );
 }

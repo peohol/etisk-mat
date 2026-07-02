@@ -38,6 +38,9 @@ import { publishedRecipeViews, recipesUsingIngredient } from "@/lib/recipe-data"
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { loadGapHintsForIngredient } from "@/lib/supabase/ingredient-gap-hint";
+import { loadEntityImageView } from "@/lib/supabase/entity-image";
+import { EntityImageAdmin } from "@/components/entity-image/EntityImageAdmin";
+import { HeroImageOverlay } from "@/components/entity-image/HeroImageOverlay";
 import { GapFillModule, type GapHintView } from "./GapFillModule";
 
 export const metadata: Metadata = {
@@ -449,6 +452,8 @@ export default async function IngredientDetailPage({
   // bygger en liten «fyll hull»-modul per dimensjon som faktisk mangler (samme signaler som kortene),
   // embeddet nederst i kortet. En ev. lagret hint pre-fyller modulen. Kun for admin.
   const isAdmin = await isCurrentUserAdmin();
+  // Ingrediensens bilde (ADR 0150) – admin legger inn/bytter/fjerner det direkte i headeren.
+  const image = await loadEntityImageView("ingredient", ingredient.id);
   const gapHints = isAdmin
     ? await loadGapHintsForIngredient(ingredient.id)
     : new Map<string, never>();
@@ -475,49 +480,105 @@ export default async function IngredientDetailPage({
     );
   };
 
+  // Meta-raden (dekning + tetthet + favoritt) gjenbrukes i begge oppsettene (med/uten bilde).
+  const metaChips = (
+    <div style={{ display: "flex", gap: 7, flexWrap: "wrap", alignItems: "center" }}>
+      <Chip
+        kind={evidence.length > 0 ? "good" : "missing"}
+        icon={evidence.length > 0 ? "check" : "missing"}
+      >
+        {evidence.length > 0 ? "God dekning" : "Mangler næringsdata"}
+      </Chip>
+      {ingredient.densityGramPerMl ? (
+        <Chip kind="neutral" icon="info">
+          {String(ingredient.densityGramPerMl).replace(".", ",")} g/ml
+        </Chip>
+      ) : null}
+      {favorite ? (
+        <FavoriteButton kind="ingredient" slug={slug} active={favorite.active} />
+      ) : null}
+    </div>
+  );
+
   return (
     <div className="emd-page">
       <Link href="/ingredienser" className="emd-back">
         <Icon name="back" size={15} /> Ingredienser
       </Link>
 
+      {/* Den statiske beskrivelsen til en låntaker-ingrediens (limesaft/kajennepepper) er bakt ved
+          generering og hardkoder seed-utlåneren. Når et aktivt lån finnes (seed ELLER en DB-overstyring),
+          er den dynamiske «lånt fra X»-forklaringen under fasiten – så vi skjuler den statiske teksten
+          for å unngå motstridende utlåner-info etter en admin-endring (ADR 0131, Codex P2). */}
       <header style={{ marginBottom: 26, maxWidth: 760 }}>
-        <span className="em-eyebrow">{INGREDIENT_CATEGORY_LABELS_NB[ingredient.category]}</span>
-        <h1 className="emd-h1" style={{ fontSize: 36, marginTop: 6 }}>
-          {ingredient.canonicalName}
-        </h1>
-        {aliases.length > 0 ? (
-          <p className="em-faint" style={{ fontSize: 13, marginTop: 6 }}>
-            Også kjent som: {aliases.join(", ")}
-          </p>
-        ) : null}
-        {/* Den statiske beskrivelsen til en låntaker-ingrediens (limesaft/kajennepepper) er bakt ved
-            generering og hardkoder seed-utlåneren. Når et aktivt lån finnes (seed ELLER en DB-overstyring),
-            er den dynamiske «lånt fra X»-forklaringen under fasiten – så vi skjuler den statiske teksten
-            for å unngå motstridende utlåner-info etter en admin-endring (ADR 0131, Codex P2). */}
-        {ingredient.description && !borrow ? (
-          <p className="em-muted" style={{ fontSize: 15.5, lineHeight: 1.5, marginTop: 10 }}>
-            {ingredient.description}
-          </p>
-        ) : null}
-        <div
-          style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 14, alignItems: "center" }}
-        >
-          <Chip
-            kind={evidence.length > 0 ? "good" : "missing"}
-            icon={evidence.length > 0 ? "check" : "missing"}
-          >
-            {evidence.length > 0 ? "God dekning" : "Mangler næringsdata"}
-          </Chip>
-          {ingredient.densityGramPerMl ? (
-            <Chip kind="neutral" icon="info">
-              {String(ingredient.densityGramPerMl).replace(".", ",")} g/ml
-            </Chip>
-          ) : null}
-          {favorite ? (
-            <FavoriteButton kind="ingredient" slug={slug} active={favorite.active} />
-          ) : null}
-        </div>
+        {image ? (
+          <>
+            {/* Med bilde: kategori + navn oppå bildet (øverst venstre), meta nederst venstre
+                i glass-overlegg (ADR 0150-layout). */}
+            <HeroImageOverlay
+              image={image}
+              altFallback={`Bilde av ${ingredient.canonicalName}`}
+              top={
+                <div>
+                  <span className="em-eyebrow">
+                    {INGREDIENT_CATEGORY_LABELS_NB[ingredient.category]}
+                  </span>
+                  <h1 className="emd-h1" style={{ marginTop: 4 }}>
+                    {ingredient.canonicalName}
+                  </h1>
+                </div>
+              }
+              bottom={metaChips}
+            />
+            {aliases.length > 0 ? (
+              <p className="em-faint" style={{ fontSize: 13, marginTop: 12 }}>
+                Også kjent som: {aliases.join(", ")}
+              </p>
+            ) : null}
+            {ingredient.description && !borrow ? (
+              <p className="em-muted" style={{ fontSize: 15.5, lineHeight: 1.5, marginTop: 10 }}>
+                {ingredient.description}
+              </p>
+            ) : null}
+            {isAdmin ? (
+              <EntityImageAdmin
+                entityType="ingredient"
+                entityId={ingredient.id}
+                slug={slug}
+                entityName={ingredient.canonicalName}
+                hasImage={image !== null}
+              />
+            ) : null}
+          </>
+        ) : (
+          <>
+            {/* Uten bilde: klassisk stablet layout. */}
+            <span className="em-eyebrow">{INGREDIENT_CATEGORY_LABELS_NB[ingredient.category]}</span>
+            <h1 className="emd-h1" style={{ fontSize: 36, marginTop: 6 }}>
+              {ingredient.canonicalName}
+            </h1>
+            {aliases.length > 0 ? (
+              <p className="em-faint" style={{ fontSize: 13, marginTop: 6 }}>
+                Også kjent som: {aliases.join(", ")}
+              </p>
+            ) : null}
+            {ingredient.description && !borrow ? (
+              <p className="em-muted" style={{ fontSize: 15.5, lineHeight: 1.5, marginTop: 10 }}>
+                {ingredient.description}
+              </p>
+            ) : null}
+            {isAdmin ? (
+              <EntityImageAdmin
+                entityType="ingredient"
+                entityId={ingredient.id}
+                slug={slug}
+                entityName={ingredient.canonicalName}
+                hasImage={image !== null}
+              />
+            ) : null}
+            <div style={{ marginTop: 14 }}>{metaChips}</div>
+          </>
+        )}
       </header>
 
       {borrowSentences.length > 0 ? (

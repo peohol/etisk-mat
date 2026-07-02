@@ -6,6 +6,25 @@ const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Entitetsbilder (ADR 0150) serveres fra Supabase Storage (offentlig bucket). `next/image`
+  // optimaliserer (nedskalering + WebP) kun for eksplisitt tillatte verter – vi låser til
+  // Storage-stien for offentlige objekter på *.supabase.co.
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "*.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
+    ],
+  },
+  experimental: {
+    serverActions: {
+      // Bildeopplasting (ADR 0150): klienten nedskalerer til maks 1536×1024 JPEG (typisk < 1 MB),
+      // men grensen settes romslig så også store kamerabilder går gjennom før ev. klient-feil.
+      bodySizeLimit: "8mb",
+    },
+  },
   // MERK: `optimizePackageImports: ["@etisk-mat/ui"]` er bevisst FJERNET. Optimalisereren cacher en
   // navn→modul-tabell for barrelen i `.next/cache`. Når en eksport flyttes mellom moduler (f.eks.
   // `Sheet` fra `./design` til `./Sheet`), oppdaterer ikke den persisterte cachen seg på Vercel

@@ -70,11 +70,40 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   kildebelagte Matvaretabellen-ingredienser (kikerter, pitabrød, solsikkeolje, spisskummen, korianderfrø,
   laurbærblad). Ærlig kvalitetsrapport + sju funn i `docs/reports/fase-a-oppskrifts-pipeline-2026-07-01.md`.
 
+- ✅ **Bilder – manuell admin-opplasting + sovende KI-generering (2026-07-02, ADR 0150):** admin kan
+  legge inn/bytte/fjerne ETT bilde per oppskrift/ingrediens DIREKTE på den offentlige siden (embedded
+  modul, gap-hint-mønsteret): velg fil → automatisk senter-beskjæring til 3:2 + nedskalering til maks
+  1536×1024 JPEG i nettleseren → forhåndsvisning → «Bruk dette bildet»; valgfri alt-tekst (skjermlesere).
+  Lagring: Supabase Storage (offentlig bucket `entity-images`, skriving kun service_role) + metadata-
+  tabell `entity_images` (fixture-id-nøkkel, atomiske RPC-er, RLS uten policyer) + `EntityImage`-domene
+  + repository + per-forespørsel-loader (degraderer uten Supabase) + `next/image`-visning. Serveren
+  re-sjekker defensivt (admin-vakt, størrelsesgrense, magiske byte – SVG avvises). **Sovende agent-
+  spor:** `ImageModelClient`-port (`@etisk-mat/agents`) + OpenAI-adapter `createOpenAiImageClient`
+  (gpt-image-1, nøkkel kun fra `OPENAI_API_KEY` i miljøet) + versjonert prompt `image-generation@0.1.0`
+  (faste stilregler for konsistent uttrykk; 1536×1024 er native for modellen = samme format som
+  opplastede bilder) + workflow `suggestEntityImage` (ny run-type `image_generation`, ALLTID
+  needs_review – admin godkjenner før visning). **UI-runde (repo-eier-tilbakemelding):** modulen
+  heter «Bilde» med kamera-ikon (ny `camera` i UI-ikonsettet) og klarere tekst, og oppskriftskortene
+  på `/oppskrifter` viser nå miniatyrbildet nederst – kant til kant uten margin, pinnet til bunnen og
+  klippet av kortets avrundede hjørner. **Hero-overlegg-layout (repo-eier-spec 2026-07-02):** når en
+  oppskrift/ingrediens HAR bilde, legges tittelen oppå bildet øverst til venstre og meta/merkelapper/
+  vurdering nederst til venstre, i delvis gjennomsiktige glass-beholdere (backdrop-blur, avrundede
+  hjørner, ingen bokskygge) – delt `HeroImageOverlay`-komponent + `.emd-photo*`-stiler; «Start
+  veiledning» + beskrivelse blir under bildet, og sidene uten bilde beholder klassisk stablet layout.
+  **Ingrediensliste-kort (repo-eier-spec 2026-07-02):** kortene på `/ingredienser` viser nå bilde-
+  thumbnail (placeholder-ikon når bildet mangler), navn og ev. alias (f.eks. havregryn = havreflak);
+  dekningsprikken og den gjentatte kategorien er fjernet (kategorien står allerede som seksjons-
+  overskrift, men beholdes i skjult søketekst), og kategorioverskriftene er større (display-font) for
+  bedre separasjon. Gjenstår (senere, egne PR-er): ev. miniatyrer på forside/søk/cook-modus, og en
+  godkjenningsflate i admin når KI-generering tas i bruk.
+
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
 - Agent-kjøring i drift via direkte modell-tilkobling (kjøres i dag via Claude Code Routines, ADR 0053).
-- Bilder; produksjons-deploy (Vercel preview er koblet til, prod-config gjenstår). (Søk + «Hva kan jeg
+- Produksjons-deploy (Vercel preview er koblet til, prod-config gjenstår). (Søk + «Hva kan jeg
   lage?» er nå bygd – se over.)
+- KI-generering av bilder (arkitekturen er bygd og sovende, ADR 0150 – venter på at repo-eier ev. tar
+  OpenAI Image API i bruk med `OPENAI_API_KEY`).
 
 ## Aktivt veikart: robust pipeline + produksjonsklart admin
 

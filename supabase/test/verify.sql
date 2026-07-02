@@ -24,7 +24,7 @@ declare
     'ingredient_review_decisions', 'recipe_review_decisions', 'review_resolutions',
     'review_resolution_audit', 'ingredient_substitutions', 'ingredient_data_borrows',
     'recipe_overrides', 'ingredient_welfare_sources', 'recipe_override_audit',
-    'ingredient_gap_hints'
+    'ingredient_gap_hints', 'ingredient_admin_evidence', 'entity_images'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.
@@ -40,6 +40,9 @@ declare
     'delete_ingredient_data_borrow(text)',
     'upsert_ingredient_gap_hint(jsonb)',
     'delete_ingredient_gap_hint(text, text)',
+    'replace_ingredient_admin_evidence(text, text, jsonb)',
+    'upsert_entity_image(jsonb)',
+    'delete_entity_image(text, text)',
     'upsert_ingredient_welfare_source(jsonb)',
     'delete_ingredient_welfare_source(text)',
     'upsert_recipe_override(jsonb)',
@@ -156,6 +159,18 @@ begin
   end if;
   if position('substitution_suggestion' in v_run_type_check) = 0 then
     raise exception 'provenance_runs.run_type CHECK mangler substitution_suggestion';
+  end if;
+  if position('image_generation' in v_run_type_check) = 0 then
+    raise exception 'provenance_runs.run_type CHECK mangler image_generation (ADR 0150)';
+  end if;
+
+  -- (7b) ADR 0150: entity_images – KI-genererte bilder må være sporbare til en agent-kjøring.
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'entity_images'::regclass
+      and conname = 'entity_images_ai_has_provenance'
+  ) then
+    raise exception 'entity_images mangler CHECK entity_images_ai_has_provenance (ADR 0150)';
   end if;
 
   -- (8) ADR 0029 + 0054: recipe_ingredients' mengdefelter skal være nullable, med samlet

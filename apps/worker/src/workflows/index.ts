@@ -13,6 +13,7 @@ import { generateGuidedStepsWorkflow } from "./generateGuidedSteps";
 import { suggestSubstitutionsWorkflow } from "./suggestSubstitutions";
 import { suggestWelfareSourceWorkflow } from "./suggestWelfareSource";
 import { suggestGapFillWorkflow } from "./suggestGapFill";
+import { suggestEntityImageWorkflow } from "./suggestEntityImage";
 import { monitorReviewWorkflow } from "./monitorReview";
 import { scoreRecipeWorkflow } from "./scoreRecipe";
 
@@ -76,6 +77,17 @@ export type {
 export { suggestGapFill } from "./suggestGapFill";
 export type { SuggestGapFillInput, SuggestGapFillOptions } from "./suggestGapFill";
 
+export {
+  suggestEntityImage,
+  ENTITY_IMAGE_GENERATION_WIDTH,
+  ENTITY_IMAGE_GENERATION_HEIGHT,
+} from "./suggestEntityImage";
+export type {
+  SuggestEntityImageInput,
+  SuggestEntityImageOptions,
+  SuggestEntityImageResult,
+} from "./suggestEntityImage";
+
 export { runMonitorReview } from "./monitorReview";
 export type { MonitorReviewInput, MonitorReviewOptions } from "./monitorReview";
 
@@ -94,6 +106,7 @@ export const workflows: PlannedWorkflow[] = [
   suggestSubstitutionsWorkflow,
   suggestWelfareSourceWorkflow,
   suggestGapFillWorkflow,
+  suggestEntityImageWorkflow,
   monitorReviewWorkflow,
   scoreRecipeWorkflow,
 ];

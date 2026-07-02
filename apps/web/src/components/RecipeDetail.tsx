@@ -38,6 +38,8 @@ import { fmtQty } from "@/lib/format-quantity";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
 import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
+import type { EntityImageView } from "@/lib/image-format";
+import { HeroImageOverlay } from "@/components/entity-image/HeroImageOverlay";
 import {
   buildLineUnitCycle,
   lineComplementaryAside,
@@ -273,6 +275,8 @@ export function RecipeDetail({
   guidedSteps,
   isLoggedIn = false,
   serverInitial = null,
+  image = null,
+  imageEditor = null,
 }: {
   recipe: RecipeView;
   chips: RecipeCardChip[];
@@ -289,6 +293,10 @@ export function RecipeDetail({
   isLoggedIn?: boolean;
   /** Innlogget brukers serverlagrede preferanser (kun for å lese standard kcal-mål). */
   serverInitial?: PersistedPreferences | null;
+  /** Oppskriftens bilde (ADR 0150). Null/utelatt → ingen bildeplass vises. */
+  image?: EntityImageView | null;
+  /** Admin-modul for å legge inn/bytte bildet – rendres rett under bildet. Kalleren gater på admin. */
+  imageEditor?: ReactNode;
 }) {
   const [servings, setServings] = useState(recipe.servings);
   // Per linje (indeks): brukerens valgte visning i vekslesekvensen, som NØKKEL (enhet + ev. delenhet,
@@ -465,6 +473,70 @@ export function RecipeDetail({
       subjectTitle: recipe.title,
     });
 
+  // Header-delene defineres én gang og gjenbrukes i begge oppsettene (med/uten bilde). Uten marger her:
+  // glass-overlegget (med bilde) bruker gap, det stablede oppsettet (uten bilde) legger på marger.
+  const metaRow = (
+    <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+      {recipe.totalTimeMinutes != null ? (
+        <span
+          className="em-faint"
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
+        >
+          <Icon name="clock" size={15} />
+          {recipe.totalTimeMinutes} min
+        </span>
+      ) : null}
+      <span
+        className="em-faint"
+        style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
+      >
+        <Icon name="portions" size={15} />
+        {recipe.servings} {porsjonWord(recipe.servings)} (oppskrift)
+      </span>
+      <span
+        className="em-faint"
+        style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
+      >
+        <Icon name="price" size={15} />
+        {priceLabel != null ? `${priceLabel} per porsjon` : "pris mangler"}
+      </span>
+    </div>
+  );
+  const chipsRow =
+    chips.length > 0 || recipe.dietChips.length > 0 ? (
+      <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+        {recipe.dietChips.map((chip, index) => (
+          <Chip key={`diet-${index}`} kind={chip.kind} icon={chip.icon}>
+            {chip.label}
+          </Chip>
+        ))}
+        {chips.map((chip, index) => (
+          <Chip key={index} kind={chip.kind} icon={chip.icon}>
+            {chip.label}
+          </Chip>
+        ))}
+      </div>
+    ) : null;
+  const ratingRow =
+    recipe.rating && recipe.rating.count > 0 ? (
+      <RatingStars average={recipe.rating.average} count={recipe.rating.count} size={16} />
+    ) : null;
+  const actionsRow = (
+    <div
+      style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20, alignItems: "center" }}
+    >
+      <Link href={`/oppskrifter/${recipe.slug}/cook`} className="em-btn em-btn--primary">
+        <Icon name="play" size={15} /> Start veiledning
+      </Link>
+      {favorite ? (
+        <FavoriteButton kind="recipe" slug={recipe.slug} active={favorite.active} />
+      ) : null}
+      <span className="em-faint" style={{ fontSize: 12.5, maxWidth: 320, lineHeight: 1.4 }}>
+        Steg for steg, håndfri — med avkryssing, timere og opplesing.
+      </span>
+    </div>
+  );
+
   return (
     <div className="emd-page">
       <Link href="/oppskrifter" className="emd-back">
@@ -472,77 +544,58 @@ export function RecipeDetail({
       </Link>
 
       <header style={{ marginBottom: 26, maxWidth: 760 }}>
-        <h1 className="emd-h1" style={{ fontSize: 36 }}>
-          {recipe.title}
-        </h1>
-        {recipe.description ? (
-          <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.5, marginTop: 10 }}>
-            {recipe.description}
-          </p>
-        ) : null}
-        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 14 }}>
-          {recipe.totalTimeMinutes != null ? (
-            <span
-              className="em-faint"
-              style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
+        {image ? (
+          <>
+            {/* Med bilde: tittel + meta/merkelapper/vurdering legges OPPÅ bildet i glass-overlegg
+                (ADR 0150-layout), så bildet dominerer og siden sparer høyde. */}
+            <HeroImageOverlay
+              image={image}
+              altFallback={`Bilde av ${recipe.title}`}
+              top={<h1 className="emd-h1">{recipe.title}</h1>}
+              bottom={
+                <>
+                  {metaRow}
+                  {chipsRow}
+                  {ratingRow}
+                </>
+              }
+            />
+            {recipe.description ? (
+              <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.5, marginTop: 16 }}>
+                {recipe.description}
+              </p>
+            ) : null}
+            {imageEditor}
+            {actionsRow}
+          </>
+        ) : (
+          <>
+            {/* Uten bilde: klassisk stablet layout. */}
+            <h1 className="emd-h1" style={{ fontSize: 36 }}>
+              {recipe.title}
+            </h1>
+            {recipe.description ? (
+              <p className="em-muted" style={{ fontSize: 16, lineHeight: 1.5, marginTop: 10 }}>
+                {recipe.description}
+              </p>
+            ) : null}
+            {imageEditor}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 14,
+                marginTop: 14,
+                alignItems: "flex-start",
+              }}
             >
-              <Icon name="clock" size={15} />
-              {recipe.totalTimeMinutes} min
-            </span>
-          ) : null}
-          <span
-            className="em-faint"
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
-          >
-            <Icon name="portions" size={15} />
-            {recipe.servings} {porsjonWord(recipe.servings)} (oppskrift)
-          </span>
-          <span
-            className="em-faint"
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}
-          >
-            <Icon name="price" size={15} />
-            {priceLabel != null ? `${priceLabel} per porsjon` : "pris mangler"}
-          </span>
-        </div>
-        {chips.length > 0 || recipe.dietChips.length > 0 ? (
-          <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 14 }}>
-            {recipe.dietChips.map((chip, index) => (
-              <Chip key={`diet-${index}`} kind={chip.kind} icon={chip.icon}>
-                {chip.label}
-              </Chip>
-            ))}
-            {chips.map((chip, index) => (
-              <Chip key={index} kind={chip.kind} icon={chip.icon}>
-                {chip.label}
-              </Chip>
-            ))}
-          </div>
-        ) : null}
-        {recipe.rating && recipe.rating.count > 0 ? (
-          <div style={{ marginTop: 14 }}>
-            <RatingStars average={recipe.rating.average} count={recipe.rating.count} size={16} />
-          </div>
-        ) : null}
-        <div
-          style={{
-            display: "flex",
-            gap: 10,
-            flexWrap: "wrap",
-            marginTop: 20,
-            alignItems: "center",
-          }}
-        >
-          <Link href={`/oppskrifter/${recipe.slug}/cook`} className="em-btn em-btn--primary">
-            <Icon name="play" size={15} /> Start veiledning
-          </Link>
-          {favorite ? (
-            <FavoriteButton kind="recipe" slug={recipe.slug} active={favorite.active} />
-          ) : null}
-          <span className="em-faint" style={{ fontSize: 12.5, maxWidth: 320, lineHeight: 1.4 }}>
-            Steg for steg, håndfri — med avkryssing, timere og opplesing.
-          </span>
-        </div>
+              {metaRow}
+              {chipsRow}
+              {ratingRow}
+            </div>
+            {actionsRow}
+          </>
+        )}
       </header>
 
       <div className="emd-detail">
@@ -718,7 +771,9 @@ export function RecipeDetail({
                               <SubstitutionNote substitutions={line.substitutions} />
                             ) : null}
                             {line.globalSubstitution ? (
-                              <GlobalSubstitutionNote globalSubstitution={line.globalSubstitution} />
+                              <GlobalSubstitutionNote
+                                globalSubstitution={line.globalSubstitution}
+                              />
                             ) : null}
                           </span>
                         </div>
@@ -976,9 +1031,9 @@ export function RecipeDetail({
                   />
                   {baseKcalIsEstimate ? (
                     <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
-                      ~ Energien er ikke fullt kildebelagt for denne oppskriften, så kcal-tallet er et
-                      anslag (justert opp for den manglende dekningen). Bruk det som en pekepinn, ikke
-                      et eksakt tall.
+                      ~ Energien er ikke fullt kildebelagt for denne oppskriften, så kcal-tallet er
+                      et anslag (justert opp for den manglende dekningen). Bruk det som en pekepinn,
+                      ikke et eksakt tall.
                     </p>
                   ) : null}
                   {nutritionMode === "perServing" && showKcalRoundingNote ? (
