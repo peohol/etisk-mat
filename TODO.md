@@ -175,6 +175,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 
 > Kanonisk visjon: `docs/architecture/pipeline-admin-vision.md`. Kartlegging + faseplan:
 > `docs/architecture/pipeline-admin-kartlegging.md`. **Oppdater status her ved hver merge.**
+>
+> **Siste etappe mot produksjon (opprettet 2026-07-02):** gjennomførings- og testplanen for å fjerne
+> test-/beta-preg, kalibrere agent-pipelinen (særlig utstyr + ingrediens-matching), koble agentene på
+> hendelser, og bevise robusthet med et kontrollert crawl – med testbatteri (bruker + admin) – ligger i
+> [`docs/plans/produksjonsklargjoring.md`](docs/plans/produksjonsklargjoring.md). Levende loggdokument;
+> venter på beslutning B0 (miljøseparasjon) før destruktivt arbeid.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:
