@@ -48,7 +48,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   klassifiserings-prompten bumpet til `welfare-source-classification@0.2.0` (utvidet vokabular);
   admin-etiketter på `/admin/welfare-source`; DB-migrasjon utvider `source_animal`-CHECK-en (kjørt mot DEV).
   Alle rubrikk-dekte norske landdyr (melkeku, verpehøne, sau/lam, geit, gris, slaktekylling) + fisk har nå
-  rubrikk; øvrige dyr (f.eks. kalkun/and) forblir «Ikke vurdert» til egne rubrikker lages.
+  rubrikk.
+- ✅ **Velferdsrubrikker for kalkun og and (2026-07-02, ADR 0151):** kjøttprodukter fra kalkun
+  (`welfare-rubric-turkey@0.1.0`) og and (`welfare-rubric-duck@0.1.0`) slutter å vise «Ikke vurdert» og
+  får en deterministisk, kildeforankret velferdsskår, etter nøyaktig samme mønster som gris/slaktekylling
+  (ADR 0141). Kildegrunnlag: Animalia «Kjøttets tilstand» + norsk regelverk, konservative sjablonger
+  godkjent av repo-eier (kalkun: helse 50 pga. ~5 % dødelighet; and: bevisst lavest av fjørferubrikkene –
+  ingen artsspesifikk forskrift/dyrevelferdsprogram og nektes badevann, atferd 22). `WelfareSourceAnimal`
+  utvidet med `kalkun`/`and`; impact-bevis + dispatch; klassifiserings-prompten bumpet til
+  `welfare-source-classification@0.3.0` (utvidet vokabular); admin-etiketter på `/admin/welfare-source` +
+  `WELFARE_ANIMAL_LABELS`; DB-migrasjon utvider `source_animal`-CHECK-en (kjørt mot DEV). Nå har alle
+  rubrikk-dekte norske fjørfe/landdyr + fisk rubrikk; øvrige dyr (f.eks. gås/vilt) forblir «Ikke vurdert».
 - ✅ **Fase A – agentene lager gode oppskrifter ende-til-ende, bevist (2026-07-01, #440):** kjørte
   pipelinen på fem NYE Wikibooks Cookbook-oppskrifter via Routine-fil-håndtrykket (uten API-nøkkel).
   **Havregrøt** kjørt HELT til `published`; **Falafel** + **Rød linsesuppe** til `needs_review`
@@ -366,6 +376,11 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           godkjenning (ett klikk) der. Flyten er dermed BEVIST i drift; Fase 5 er komplett.
           **Oppfølging (repo-eier-tilbakemelding etter #454):** `/admin/gap-fill` manglet en egen knapp
           i admin-menyen – «Forslag» er lagt til i `AdminNav` (ved siden av «Mangler»).
+    - [x] **Slice 4c-oppfølging – lukk nærings-hint når næringslån opprettes (ADR 0150):** `saveDataBorrow`
+          (`/admin/data-borrow`) lukker nå nærings-hintet best-effort etter et vellykket næringslån (speiler
+          `approveGapFill`), og revaliderer `/admin/gap-fill` + `/admin/gaps` så «fyll hull»-køen oppdateres
+          umiddelbart. Blokkerer aldri lagringen om lukkingen feiler. Lukker det kjente hullet fra ADR 0150
+          («Sendt til agentene»-markøren blir ikke lenger hengende). Ny test på server-handlingen.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

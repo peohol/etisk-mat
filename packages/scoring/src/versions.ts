@@ -146,6 +146,26 @@ export const FORMULA_VERSIONS = {
    */
   welfareRubricBroiler: "welfare-rubric-broiler@0.1.0",
   /**
+   * Velferdsrubrikk for kalkun/slaktekalkun (kjøtt): avbilder norske, kildebelagte velferdsfakta til
+   * wq_*-delskårene. Anker: eget dyrevelferdsprogram for slaktekalkun (obligatorisk >200 dyr siden 2017,
+   * forskrift om hold av høns og kalkun), daglig dødelighets-/tråputehelse-registrering, min. to
+   * veterinærbesøk/år, lavt antibiotikaforbruk. Forbehold som trekker ned: høyere dødelighet (~5 %) enn
+   * slaktekylling, hurtigvoksende og svært store fugler (beinhelse-belastning), høy dyretetthet innendørs,
+   * ingen utegang og gassbedøving ved slakt. Kvalitativt forankret/konservativ; ligger som slaktekylling,
+   * men lavere på helse pga. høyere dødelighet. Se ADR 0151. Mater `welfare@1.0.0`.
+   */
+  welfareRubricTurkey: "welfare-rubric-turkey@0.1.0",
+  /**
+   * Velferdsrubrikk for and (andekjøtt): avbilder norske, kildebelagte velferdsfakta til wq_*-
+   * delskårene. Anker: generelt god norsk fjørfehelse/lavt antibiotikaforbruk. VIKTIGE forbehold som
+   * trekker ned: INGEN artsspesifikk forskrift og INGET dyrevelferdsprogram (kun generell dyrevelferdslov
+   * + produksjonsdyrforskrift), ingen krav om vann å svømme/bade i (en vannfugl nektes en fundamental
+   * naturlig atferd), ingen tetthetskrav, kort liv (slakt ~7 uker) og ingen utegang. Kvalitativt
+   * forankret/konservativ; ligger bevisst LAVEST av fjørferubrikkene (ingen program-bonus). En valgfri
+   * badevann/utegang-bryter løfter miljø/atferd der det er dokumentert. Se ADR 0151. Mater `welfare@1.0.0`.
+   */
+  welfareRubricDuck: "welfare-rubric-duck@0.1.0",
+  /**
    * Avskogings-/biodiversitetsrubrikk: avbilder en råvares DeDuCE-dokumenterte avskogingsrisiko til en
    * biodiversitets-delskårverdi [0,100]. Risikoflagg, ikke per-kg-mål. Se ADR 0044. Mater
    * `environment@1.0.0`.

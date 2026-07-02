@@ -103,7 +103,7 @@ describe("buildGapFillReviewItems", () => {
     const bad = priceEntry({
       dimension: "welfare",
       key: "x__welfare",
-      lookupKey: "kalkun",
+      lookupKey: "struts",
       acquisition: { dimension: "welfare" },
     });
     expect(buildGapFillReviewItems([bad])).toHaveLength(0);

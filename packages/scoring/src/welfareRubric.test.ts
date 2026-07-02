@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   mapBroilerWelfareRubric,
   mapDairyCattleWelfareRubric,
+  mapDuckWelfareRubric,
   mapFishWelfareRubric,
   mapGoatWelfareRubric,
   mapHenWelfareRubric,
   mapPigWelfareRubric,
   mapSheepWelfareRubric,
+  mapTurkeyWelfareRubric,
   mortalityToHealthSubscore,
 } from "./welfareRubric";
 
@@ -334,6 +336,118 @@ describe("mapBroilerWelfareRubric (welfare-rubric-broiler@0.1.0)", () => {
 
   it("er konservativ: ingen delskår over 70 (foreløpig/forsiktig rubrikk)", () => {
     for (const s of mapBroilerWelfareRubric().subscores) {
+      expect(s.value).toBeLessThanOrEqual(70);
+    }
+  });
+});
+
+describe("mapTurkeyWelfareRubric (welfare-rubric-turkey@0.1.0)", () => {
+  const sub = (r: ReturnType<typeof mapTurkeyWelfareRubric>, unit: string) =>
+    r.subscores.find((s) => s.unit === unit)!.value;
+
+  it("produserer fem wq_*-delskårer i [0,100] med versjon og begrunnelser", () => {
+    const result = mapTurkeyWelfareRubric();
+    expect(result.formulaVersion).toBe("welfare-rubric-turkey@0.1.0");
+    expect(result.subscores).toHaveLength(5);
+    const units = result.subscores.map((s) => s.unit).sort();
+    expect(units).toEqual([
+      "wq_behaviour",
+      "wq_environment",
+      "wq_feeding",
+      "wq_health",
+      "wq_slaughter",
+    ]);
+    for (const s of result.subscores) {
+      expect(s.value).toBeGreaterThanOrEqual(0);
+      expect(s.value).toBeLessThanOrEqual(100);
+      expect(s.rationale.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("treffer de godkjente default-delskårene (med dyrevelferdsprogram)", () => {
+    const r = mapTurkeyWelfareRubric();
+    expect(sub(r, "wq_environment")).toBe(40);
+    expect(sub(r, "wq_health")).toBe(50);
+    expect(sub(r, "wq_behaviour")).toBe(35);
+    expect(sub(r, "wq_slaughter")).toBe(45);
+    expect(sub(r, "wq_feeding")).toBe(55);
+  });
+
+  it("ligger lavere enn slaktekylling på helse (høyere dødelighet)", () => {
+    expect(sub(mapTurkeyWelfareRubric(), "wq_health")).toBeLessThan(
+      mapBroilerWelfareRubric().subscores.find((s) => s.unit === "wq_health")!.value,
+    );
+  });
+
+  it("uten dyrevelferdsprogram faller delskårene med DVP-bonusen", () => {
+    const withDvp = mapTurkeyWelfareRubric({ dvpEnrolled: true });
+    const without = mapTurkeyWelfareRubric({ dvpEnrolled: false });
+    expect(sub(without, "wq_health")).toBeLessThan(sub(withDvp, "wq_health"));
+    expect(sub(without, "wq_environment")).toBeLessThan(sub(withDvp, "wq_environment"));
+  });
+
+  it("er konservativ: ingen delskår over 70 (foreløpig/forsiktig rubrikk)", () => {
+    for (const s of mapTurkeyWelfareRubric().subscores) {
+      expect(s.value).toBeLessThanOrEqual(70);
+    }
+  });
+});
+
+describe("mapDuckWelfareRubric (welfare-rubric-duck@0.1.0)", () => {
+  const sub = (r: ReturnType<typeof mapDuckWelfareRubric>, unit: string) =>
+    r.subscores.find((s) => s.unit === unit)!.value;
+
+  it("produserer fem wq_*-delskårer i [0,100] med versjon og begrunnelser", () => {
+    const result = mapDuckWelfareRubric();
+    expect(result.formulaVersion).toBe("welfare-rubric-duck@0.1.0");
+    expect(result.subscores).toHaveLength(5);
+    const units = result.subscores.map((s) => s.unit).sort();
+    expect(units).toEqual([
+      "wq_behaviour",
+      "wq_environment",
+      "wq_feeding",
+      "wq_health",
+      "wq_slaughter",
+    ]);
+    for (const s of result.subscores) {
+      expect(s.value).toBeGreaterThanOrEqual(0);
+      expect(s.value).toBeLessThanOrEqual(100);
+      expect(s.rationale.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("treffer de godkjente default-delskårene (uten badevann/utegang)", () => {
+    const r = mapDuckWelfareRubric();
+    expect(sub(r, "wq_environment")).toBe(28);
+    expect(sub(r, "wq_health")).toBe(40);
+    expect(sub(r, "wq_behaviour")).toBe(22);
+    expect(sub(r, "wq_slaughter")).toBe(45);
+    expect(sub(r, "wq_feeding")).toBe(52);
+  });
+
+  it("wq_behaviour er lavest (vannfugl uten vann å svømme/bade i)", () => {
+    const r = mapDuckWelfareRubric();
+    const behaviour = sub(r, "wq_behaviour");
+    for (const s of r.subscores) {
+      if (s.unit !== "wq_behaviour") expect(behaviour).toBeLessThanOrEqual(s.value);
+    }
+  });
+
+  it("ligger bevisst under slaktekylling på atferd (ingen program, nektes vann)", () => {
+    expect(sub(mapDuckWelfareRubric(), "wq_behaviour")).toBeLessThan(
+      mapBroilerWelfareRubric().subscores.find((s) => s.unit === "wq_behaviour")!.value,
+    );
+  });
+
+  it("badevann/utegang løfter miljø og atferd", () => {
+    const withWater = mapDuckWelfareRubric({ waterAccess: true });
+    const without = mapDuckWelfareRubric({ waterAccess: false });
+    expect(sub(withWater, "wq_environment")).toBeGreaterThan(sub(without, "wq_environment"));
+    expect(sub(withWater, "wq_behaviour")).toBeGreaterThan(sub(without, "wq_behaviour"));
+  });
+
+  it("er konservativ: ingen delskår over 70 (foreløpig/forsiktig rubrikk)", () => {
+    for (const s of mapDuckWelfareRubric().subscores) {
       expect(s.value).toBeLessThanOrEqual(70);
     }
   });

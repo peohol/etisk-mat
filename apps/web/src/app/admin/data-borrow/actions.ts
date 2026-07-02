@@ -5,6 +5,7 @@ import type { EvidenceItem } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { getIngredientDataBorrowRepository } from "@/lib/supabase/ingredient-data-borrow";
+import { getIngredientGapHintRepository } from "@/lib/supabase/ingredient-gap-hint";
 import { loadPipelineReference } from "@/data/published-recipes";
 
 // Utlånerne MÅ være ekte korpus-ingredienser (Matvaretabellen) – de har kildebelagt næring/tetthet og
@@ -115,7 +116,21 @@ export async function saveDataBorrow(input: {
     return { ok: false, error: "Klarte ikke å lagre datalånet." };
   }
 
+  // Et næringslån fyller nærings-hullet, så «fyll hull»-forslaget for næring skal forsvinne fra køen.
+  // Datalån-flaten eier ikke hint-køen (ADR 0150), så vi lukker hintet best-effort her – speiler
+  // mønsteret i approveGapFill. Blokkerer ALDRI lagringen: lånet er allerede lagret, og en
+  // gjenliggende hint-rad er kun kosmetikk (selve hullet forsvinner uansett når lånet finnes).
+  if (input.borrowNutrition) {
+    try {
+      await getIngredientGapHintRepository()?.delete(ingredientId, "nutrition");
+    } catch {
+      // Ignorer: lånet er lagret; en gjenliggende nærings-hint-rad er kun kosmetikk.
+    }
+  }
+
   revalidatePath("/admin/data-borrow");
+  revalidatePath("/admin/gap-fill");
+  revalidatePath("/admin/gaps");
   return { ok: true };
 }
 

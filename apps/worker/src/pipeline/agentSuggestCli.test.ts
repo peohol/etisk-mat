@@ -127,12 +127,12 @@ describe("welfare-source handshake", () => {
   });
 
   it("ugyldig dyr (utenfor vokabularet) stopper kjøringen", async () => {
-    await handleWelfareSourceStart(ING, baseDir, { name: "kalkunfilet", category: "kjøtt" }, IO);
+    await handleWelfareSourceStart(ING, baseDir, { name: "strutsefilet", category: "kjøtt" }, IO);
     await writeResponse(ING, {
       suggestion: {
         ingredientId: ING,
-        sourceAnimal: "kalkun",
-        rationale: "kalkun har ingen velferdsrubrikk ennå",
+        sourceAnimal: "struts",
+        rationale: "struts har ingen velferdsrubrikk ennå",
         confidence: 0.9,
       },
       status: "needs_review",

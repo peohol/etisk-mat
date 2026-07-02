@@ -187,3 +187,47 @@ describe("Gris/slaktekylling-velferd (welfare-rubric-pig/broiler@0.1.0, ADR 0141
     expect(value("wq_health")).toBe(55);
   });
 });
+
+describe("Kalkun/and-velferd (welfare-rubric-turkey/duck@0.1.0, ADR 0151)", () => {
+  it("kalkun og and gir fem gyldige wq_*-bevis med riktig kilde og subjectId", () => {
+    for (const animal of ["kalkun", "and"] as const) {
+      const evidence = welfareEvidenceForSource("ing-mvt-test", animal);
+      expect(evidence).toHaveLength(5);
+      for (const ev of evidence) {
+        expect(() => EvidenceItem.parse(ev)).not.toThrow();
+        expect(ev.dimension).toBe("welfare");
+        expect(ev.valueBasis).toBe("absolute");
+        expect(ev.subjectId).toBe("ing-mvt-test");
+        expect(ev.source.sourceRecordId).toBe("src-animalia-kjottets-tilstand");
+        expect(ev.confidence).toBeGreaterThan(0);
+        expect(ev.confidence).toBeLessThan(1);
+      }
+      expect(evidence.map((e) => e.valueUnit).sort()).toEqual(WQ_UNITS);
+    }
+  });
+
+  it("kalkun-velferd siterer slaktekalkun-seksjonen med godkjente delskårer", () => {
+    const evidence = welfareEvidenceForSource("ing-mvt-kalkunfilet", "kalkun");
+    for (const ev of evidence) {
+      expect(ev.claim.startsWith("Kalkun ")).toBe(true);
+      expect(ev.source.sourceVersion ?? "").toContain("slaktekalkun");
+      expect(ev.source.sourceVersion ?? "").not.toContain("svin");
+    }
+    const value = (unit: string) => evidence.find((e) => e.valueUnit === unit)!.value;
+    // Lavere helse enn slaktekylling (55) pga. høyere dødelighet.
+    expect(value("wq_health")).toBe(50);
+    expect(value("wq_environment")).toBe(40);
+  });
+
+  it("and-velferd er lavest på atferd og siterer and-kilden (ingen program/badevann)", () => {
+    const evidence = welfareEvidenceForSource("ing-mvt-andebryst", "and");
+    for (const ev of evidence) {
+      expect(ev.claim.startsWith("And ")).toBe(true);
+      expect(ev.source.sourceVersion ?? "").toContain("and");
+    }
+    const value = (unit: string) => evidence.find((e) => e.valueUnit === unit)!.value;
+    // Vannfugl uten badevann: atferd lavest, og under slaktekyllings atferd (35).
+    expect(value("wq_behaviour")).toBe(22);
+    expect(value("wq_health")).toBe(40);
+  });
+});

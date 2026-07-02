@@ -49,9 +49,9 @@ describe("suggestWelfareSource (frakoblet)", () => {
     expect(result.data?.suggestion.sourceAnimal).toBeNull();
   });
 
-  it("oppdiktet/ikke-rubrikk-dekt dyr (kalkun) → needs_review (avvist av vokabularet)", async () => {
+  it("oppdiktet/ikke-rubrikk-dekt dyr (struts) → needs_review (avvist av vokabularet)", async () => {
     const response = validResponse();
-    response.suggestion.sourceAnimal = "kalkun";
+    response.suggestion.sourceAnimal = "struts";
     const client = createStubModelClient(() => JSON.stringify(response));
     const result = await suggestWelfareSource(input, client, { now: fixedNow, createId: seqId });
 

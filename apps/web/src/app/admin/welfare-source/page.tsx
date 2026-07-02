@@ -32,6 +32,8 @@ const ANIMAL_LABELS: Record<WelfareSourceAnimal, string> = {
   geit: "Geit",
   gris: "Gris (svin)",
   slaktekylling: "Slaktekylling",
+  kalkun: "Kalkun",
+  and: "And",
 };
 
 function animalLabel(animal: string): string {

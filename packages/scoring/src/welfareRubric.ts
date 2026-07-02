@@ -588,3 +588,143 @@ export function mapBroilerWelfareRubric(
 
   return { formulaVersion: FORMULA_VERSIONS.welfareRubricBroiler, subscores };
 }
+
+/**
+ * Velferdsrubrikk `welfare-rubric-turkey@0.1.0` (kalkun/slaktekalkun) – forslag, ADR 0151.
+ *
+ * Som de andre fjørfe-/landdyr-rubrikkene er den kvalitativt forankret på verifiserbare norske
+ * velferdsfakta (Animalia «Kjøttets tilstand», norsk dyrevelferdsregelverk):
+ *   - Eget dyrevelferdsprogram for slaktekalkun (obligatorisk for >200 dyr siden 2017, forskrift om hold
+ *     av høns og kalkun): daglig dødelighets-/tråputehelse-registrering, min. to veterinærbesøk/år.
+ *   - Tråputehelse-scoring med tetthetskonsekvens (som slaktekylling) og lavt antibiotikaforbruk.
+ * VIKTIGE forbehold som trekker ned: høyere dødelighet (~5 %) enn slaktekylling (~2,6–3,5 %),
+ * hurtigvoksende og svært store fugler (beinhelse-belastning), høy dyretetthet innendørs, store flokker,
+ * ingen utegang og gassbedøving ved slakt. Verdiene er konservative sjablonger (som de andre 0.1.0-
+ * rubrikkene) og kalibreres i review uten å endre `welfare@1.0.0`. Ligger som slaktekylling, men lavere
+ * på helse pga. høyere dødelighet.
+ */
+export interface TurkeyWelfareRubricInput {
+  /** Med i dyrevelferdsprogram for slaktekalkun. Default `true` (obligatorisk >200 dyr siden 2017). */
+  dvpEnrolled?: boolean;
+}
+
+/** Sjablonger for norsk slaktekalkunproduksjon (vedtas/kalibreres i review; ADR 0151). */
+const TURKEY_ENVIRONMENT = 35; // høy dyretetthet innendørs; tetthetskrav knyttet til tråputehelse
+const TURKEY_HEALTH = 45; // dyrevelferdsprogram + lavt antibiotika, men ~5 % dødelighet + stor hurtigvoksende fugl trekker ned
+const TURKEY_BEHAVIOUR = 30; // store flokker + hurtigvoksende hybrid; miljøberikelse gir noe støvbad/utforsking; ingen utegang
+const TURKEY_SLAUGHTER = 45; // transport + gassbedøving ved slakt
+const TURKEY_FEEDING = 55; // fôring i hovedsak ivaretatt
+const TURKEY_DVP_BONUS = 5; // systematisk velferdsarbeid via DVP
+
+/** Beregner de fem `wq_*`-delskårene for kalkun fra norske velferdsfakta. Ren funksjon. */
+export function mapTurkeyWelfareRubric(
+  input: TurkeyWelfareRubricInput = {},
+): FishWelfareRubricResult {
+  const dvpEnrolled = input.dvpEnrolled ?? true;
+  const dvp = dvpEnrolled ? TURKEY_DVP_BONUS : 0;
+
+  const subscores: FishWelfareRubricSubscore[] = [
+    {
+      unit: "wq_environment",
+      value: clamp(TURKEY_ENVIRONMENT + dvp, 0, 100),
+      rationale:
+        "Høy dyretetthet innendørs; tetthetskrav knyttet til tråputehelse trekker opp (sjablong)",
+    },
+    {
+      unit: "wq_health",
+      value: clamp(TURKEY_HEALTH + dvp, 0, 100),
+      rationale:
+        "Dyrevelferdsprogram + lavt antibiotikaforbruk, men høyere dødelighet (~5 %) + hurtigvoksende stor fugl (beinhelse) trekker ned (sjablong)",
+    },
+    {
+      unit: "wq_behaviour",
+      value: clamp(TURKEY_BEHAVIOUR + dvp, 0, 100),
+      rationale:
+        "Store flokker + hurtigvoksende hybrider begrenser naturlig atferd; miljøberikelse gir noe støvbad/utforsking; ingen utegang (sjablong)",
+    },
+    {
+      unit: "wq_slaughter",
+      value: clamp(TURKEY_SLAUGHTER, 0, 100),
+      rationale: "Transport + gassbedøving ved slakt (sjablong)",
+    },
+    {
+      unit: "wq_feeding",
+      value: clamp(TURKEY_FEEDING, 0, 100),
+      rationale: "Fôring i hovedsak ivaretatt (sjablong)",
+    },
+  ];
+
+  return { formulaVersion: FORMULA_VERSIONS.welfareRubricTurkey, subscores };
+}
+
+/**
+ * Velferdsrubrikk `welfare-rubric-duck@0.1.0` (and/andekjøtt) – forslag, ADR 0151.
+ *
+ * Som de andre fjørfe-/landdyr-rubrikkene er den kvalitativt forankret på verifiserbare norske
+ * velferdsfakta (norsk dyrevelferdsregelverk, Animalia/fjørfe):
+ *   - Generelt god norsk fjørfehelse og lavt antibiotikaforbruk.
+ * VIKTIGE forbehold som trekker den bevisst LAVEST av fjørferubrikkene:
+ *   - INGEN artsspesifikk forskrift og INGET dyrevelferdsprogram for and – kun den generelle
+ *     dyrevelferdsloven + produksjonsdyrforskriften (ingen systematisk velferdsovervåking).
+ *   - Ingen krav om vann å svømme/bade i: en vannfugl nektes en fundamental naturlig atferd.
+ *   - Ingen tetthetskrav, kort liv (slakt ~7 uker) og ingen utegang.
+ * Ingen DVP-bonus (det finnes ikke noe program). En valgfri badevann/utegang-bryter løfter miljø/atferd
+ * der det er dokumentert. Verdiene er konservative sjablonger og kalibreres i review uten å endre
+ * `welfare@1.0.0`.
+ */
+export interface DuckWelfareRubricInput {
+  /**
+   * Dokumentert tilgang til badevann/utegang. Default `false`: norsk andehold gir i hovedsak ikke
+   * svømme-/badevann eller utegang. `true` løfter miljø/atferd (dokumentert velferdsløft for en vannfugl).
+   */
+  waterAccess?: boolean;
+}
+
+/** Sjablonger for norsk andeproduksjon (vedtas/kalibreres i review; ADR 0151). */
+const DUCK_ENVIRONMENT_NOWATER = 28; // ingen tetthets-/artskrav; intensiv innendørs uten badevann
+const DUCK_ENVIRONMENT_WATER = 42; // dokumentert badevann/utegang
+const DUCK_HEALTH = 40; // generelt god norsk fjørfehelse/lavt antibiotika, men ingen velferdsprogram-overvåking
+const DUCK_BEHAVIOUR_NOWATER = 22; // LAVEST: vannfugl uten vann å svømme/bade i; ingen utegang
+const DUCK_BEHAVIOUR_WATER = 40; // badevann/utegang gir vesentlig mer naturlig atferd
+const DUCK_SLAUGHTER = 45; // transport + bedøving under generelt regelverk
+const DUCK_FEEDING = 52; // fôring i hovedsak ivaretatt
+
+/** Beregner de fem `wq_*`-delskårene for and fra norske velferdsfakta. Ren funksjon. */
+export function mapDuckWelfareRubric(input: DuckWelfareRubricInput = {}): FishWelfareRubricResult {
+  const waterAccess = input.waterAccess ?? false;
+
+  const subscores: FishWelfareRubricSubscore[] = [
+    {
+      unit: "wq_environment",
+      value: clamp(waterAccess ? DUCK_ENVIRONMENT_WATER : DUCK_ENVIRONMENT_NOWATER, 0, 100),
+      rationale: waterAccess
+        ? "Dokumentert badevann/utegang (sjablong)"
+        : "Ingen tetthets-/artsspesifikke krav; intensiv innendørs uten badevann (sjablong)",
+    },
+    {
+      unit: "wq_health",
+      value: clamp(DUCK_HEALTH, 0, 100),
+      rationale:
+        "Generelt god norsk fjørfehelse/lavt antibiotikaforbruk, men intet dyrevelferdsprogram/overvåking for and (sjablong)",
+    },
+    {
+      unit: "wq_behaviour",
+      value: clamp(waterAccess ? DUCK_BEHAVIOUR_WATER : DUCK_BEHAVIOUR_NOWATER, 0, 100),
+      rationale: waterAccess
+        ? "Badevann/utegang gir vesentlig mer naturlig atferd (svømming/bading) (sjablong)"
+        : "Vannfugl uten vann å svømme/bade i (fundamental naturlig atferd nektet); ingen utegang (sjablong)",
+    },
+    {
+      unit: "wq_slaughter",
+      value: clamp(DUCK_SLAUGHTER, 0, 100),
+      rationale: "Transport + bedøving under generelt regelverk (sjablong)",
+    },
+    {
+      unit: "wq_feeding",
+      value: clamp(DUCK_FEEDING, 0, 100),
+      rationale: "Fôring i hovedsak ivaretatt (sjablong)",
+    },
+  ];
+
+  return { formulaVersion: FORMULA_VERSIONS.welfareRubricDuck, subscores };
+}
