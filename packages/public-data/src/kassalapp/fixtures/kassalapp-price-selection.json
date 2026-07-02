@@ -1,20 +1,5 @@
 [
   {
-    "ingredientId": "ing-mvt-agurk",
-    "ean": null,
-    "productName": "Nora Skivede Agurker 580 g",
-    "store": "Oda",
-    "nokPerKg": 47.24,
-    "currency": "NOK",
-    "sourcePrice": 27.4,
-    "packageWeight": 580,
-    "packageUnit": "g",
-    "weightSource": "name",
-    "basis": "weight",
-    "url": "https://oda.com/no/products/37128-nora-nora-skivede-agurker-580g/",
-    "retrievedAt": "2026-07-02T21:15:37.874Z"
-  },
-  {
     "ingredientId": "ing-mvt-avokado",
     "ean": "7035620041143",
     "productName": "Avokado i skiver 300g Eldorado",
@@ -400,21 +385,6 @@
     "basis": "weight",
     "url": "https://kiwi.no/aktuelt/dagligvarer/#5701073066225",
     "retrievedAt": "2026-06-25T19:07:58.112Z"
-  },
-  {
-    "ingredientId": "ing-mvt-nepe",
-    "ean": null,
-    "productName": "Suppe med blomkål, nepe og persillerot 530 g",
-    "store": "Oda",
-    "nokPerKg": 104.75,
-    "currency": "NOK",
-    "sourcePrice": 55.52,
-    "packageWeight": 530,
-    "packageUnit": "g",
-    "weightSource": "name",
-    "basis": "weight",
-    "url": "https://oda.com/no/products/15106-mere-mat-suppe-med-blomkal-nepe-og-persillerot/",
-    "retrievedAt": "2026-07-02T21:15:57.305Z"
   },
   {
     "ingredientId": "ing-mvt-olivenolje",

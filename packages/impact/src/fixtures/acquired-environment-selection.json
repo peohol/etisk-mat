@@ -208,5 +208,17 @@
     "product": "Milk",
     "label": "Yoghurt naturell (Milk)",
     "rationale": "Admin-utfylling (ADR 0095): Yoghurt naturell er syrnet kumelk; Poore & Nemecek-produktet «Milk» er riktig miljøkategori. Næring dekkes av deklarativt datalån fra ing-mvt-yoghurt (Matvaretabellen 01.011, samme vare)."
+  },
+  {
+    "ingredientId": "ing-mvt-nepe",
+    "product": "Root Vegetables",
+    "label": "Nepe (Root Vegetables)",
+    "rationale": "Admin-utfylling (produksjonsklargjøring Fase 3): nepe er en rotgrønnsak; Poore & Nemecek-produktet «Root Vegetables» er riktig miljøkategori."
+  },
+  {
+    "ingredientId": "ing-mvt-stangselleri",
+    "product": "Other Vegetables",
+    "label": "Stangselleri (Other Vegetables)",
+    "rationale": "Admin-utfylling (produksjonsklargjøring Fase 3): stangselleri er en grønnsak uten egen P&N-kategori; «Other Vegetables» er riktig samlekategori."
   }
 ]
