@@ -292,10 +292,10 @@ ende-til-ende-lag kan bygges.
 | A1 | Logg inn som admin, åpne `/admin` | Dashbord «Trenger oppmerksomhet» + telletall |
 | A2 | «Ny oppskrift» (fritekst) | Havner i innboks (`recipe_submissions`) med provenance |
 | A3 | Løs et review-problem (mengde/utstyr/match/enter_data) | Forhåndsvis effekt → lagre → re-skåring |
-| A4 | Rediger publisert oppskrift `/admin/recipes/[slug]/edit` | Umiddelbar vs. agent-spor, angre |
-| A5 | «Mangler»/«Forslag» (`/admin/gaps`, `/admin/gap-fill`) | Fyll hull, godkjenn i klartekst (ett klikk) |
-| A6 | Kildedyr/dyrevelferd (`/admin/welfare-source`) | Legg inn/endre, skår re-beregnes |
-| A7 | Datalån (`/admin/data-borrow`) | Lån næring, merket som lånt, lukker hint |
+| A4 | Rediger publisert oppskrift – innebygd admin-redigering på `/oppskrifter/[slug]` (ADR 0152) | Umiddelbar vs. agent-spor, angre |
+| A5 | «Mangler» (`/admin/gaps`) + gap-fyll-modul innebygd på `/ingredienser/[slug]` | Fyll hull, godkjenn i klartekst (ett klikk) |
+| A6 | Kildedyr/dyrevelferd – admin-modul innebygd på `/ingredienser/[slug]` (ADR 0152) | Legg inn/endre, skår re-beregnes |
+| A7 | Datalån – admin-modul innebygd på `/ingredienser/[slug]` (ADR 0152) | Lån næring, merket som lånt, lukker hint |
 | A8 | Bilde: last opp på oppskrift/ingrediens | Beskjæring 3:2, lagres, vises |
 | A9 | Publiseringsgate / «Overstyr og publiser likevel» | Blokkere listes, bekreftet overstyring, audit |
 | A10 | Ikke-listet e-post mot `/admin` | Avvises (fail-closed) |
