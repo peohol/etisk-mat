@@ -10,6 +10,7 @@ import {
 import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
 import { loadAgentGapFillEntries } from "@/data/agent-gap-fill-suggestions";
 import { buildGapFillEvidence } from "@/data/gap-fill-evidence";
+import { saveWelfareSource } from "../welfare-source/actions";
 
 /**
  * Admin-handlinger for «fyll hull»-forslag (ADR 0113/0147). Godkjenning MATERIALISERER den
@@ -41,6 +42,28 @@ export async function approveGapFill(input: {
       candidate.ingredientId === input.ingredientId && candidate.dimension === dimension.data,
   );
   if (!entry) return { ok: false, error: "Fant ikke forslaget lenger. Last siden på nytt." };
+
+  // Dyrevelferd har sitt eget spor (ADR 0136/0138): agentens oppslagsnøkkel ER kildedyret, og velferds-
+  // skåren beregnes deterministisk fra dyrets rubrikk. Godkjenning legger kildedyret i registeret
+  // (`ingredient_welfare_sources`) via den eksisterende, vakt-sikrede handlingen – IKKE som et
+  // `enter_data`-bevis. Alle vaktene (animalsk ingrediens, ikke-norsk meieri, gyldig dyr) gjenbrukes.
+  if (dimension.data === "welfare") {
+    const rationale = entry.rationale.trim();
+    const result = await saveWelfareSource({
+      ingredientId: entry.ingredientId,
+      sourceAnimal: entry.lookupKey,
+      rationale: rationale.length > 0 ? rationale : `Kildedyr for «${entry.ingredientName}».`,
+    });
+    if (!result.ok) return result;
+    // Lukk hintet (velferd finnes nå, så hullet forsvinner av seg selv). Best-effort – blokkerer ikke.
+    try {
+      await getIngredientGapHintRepository()?.delete(entry.ingredientId, dimension.data);
+    } catch {
+      // Ignorer: kildedyret er lagret; en gjenliggende hint-rad er kun kosmetikk.
+    }
+    revalidate(input.slug);
+    return { ok: true };
+  }
 
   let items;
   try {

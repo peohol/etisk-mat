@@ -337,6 +337,19 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           Nutrition` + hull-detektoren) – så verdien vises umiddelbart, uten deploy/terminal. «Ikke nå»
           skjuler hullet. Allerede godkjente/skjulte faller av lista. Worker-steget `gap-fill approve`
           (4a) består som utviklerverktøy. Næring/velferd har egne spor (ADR 0130/0138), ikke her.
+    - [x] **Slice 4c – dyrevelferd + næring i samme godkjenning (ADR 0150):** `/admin/gap-fill` dekker nå
+          ALLE fire dimensjonene. **Dyrevelferd:** et velferds-forslag vises i klartekst («‹X› mangler
+          dyrevelferd. Systemet foreslår: ku (kumelk).») og «Godkjenn og legg inn» skriver kildedyret til
+          det eksisterende registeret (`ingredient_welfare_sources`) via den vakt-sikrede `saveWelfareSource`
+          (gjenbruk, IKKE `ingredient_admin_evidence`); velferds-skåren beregnes deterministisk fra dyrets
+          rubrikk og plukkes opp live (`loadActiveWelfareExpansion`). Alle vaktene (animalsk ingrediens,
+          ikke-norsk meieri, gyldig/kjent kildedyr) gjenbrukes; «usikker»/ugyldig vises aldri. **Næring:** en
+          egen seksjon «Mangler næringsinnhold» peker hvert nærings-hull i klartekst til datalån-flaten
+          (`/admin/data-borrow`) med «Sett opp næringslån» + et lignende-hint – IKKE ett-klikks auto-fyll,
+          fordi likhets-vurderingen (ADR 0130) er menneskelig, ikke et maskin-treff. Et forslag faller av
+          lista når hullet er løst (velferd: DB-kildedyr finnes; næring: næringslån finnes). Rene, testede
+          kjerner (`buildGapFillReviewItems` utvidet + ny `buildNutritionGapPointers`); `approveGapFill`
+          ruter velferd til kildedyr-registeret. **«Fyll hull»-godkjenningen dekker nå alle dimensjoner.**
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

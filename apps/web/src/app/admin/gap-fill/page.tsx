@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   buildGapFillReviewItems,
+  buildNutritionGapPointers,
   gapKey,
   loadAgentGapFillEntries,
 } from "@/data/agent-gap-fill-suggestions";
 import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
 import { loadIngredientGapHints } from "@/lib/supabase/ingredient-gap-hint";
+import { loadIngredientWelfareSources } from "@/lib/supabase/ingredient-welfare-source";
+import { loadIngredientDataBorrows } from "@/lib/supabase/ingredient-data-borrow";
 import { PageHeader, Section } from "../_components/admin-ui";
 import { GapFillReview } from "./GapFillReview";
+import { NutritionGapNotice } from "./NutritionGapNotice";
 
 export const metadata: Metadata = {
   title: "Forslag til manglende data (admin) – Etisk mat",
@@ -26,17 +30,27 @@ export const dynamic = "force-dynamic";
  * Allerede godkjente (verdien finnes live) eller skjulte forslag faller av lista automatisk.
  */
 export default async function AdminGapFillPage() {
-  const [adminEvidence, hints] = await Promise.all([
+  const [adminEvidence, hints, welfareSources, borrows] = await Promise.all([
     loadActiveAdminEvidenceByIngredientId(),
     loadIngredientGapHints(),
+    loadIngredientWelfareSources(),
+    loadIngredientDataBorrows(),
   ]);
 
-  // Allerede lagt inn: det finnes et admin-bevis for ingrediensen i den dimensjonen.
+  // Allerede lagt inn: det finnes et admin-bevis for ingrediensen i den dimensjonen …
   const approvedKeys = new Set<string>();
   for (const [ingredientId, evidence] of adminEvidence) {
     for (const item of evidence) {
       if (item.dimension) approvedKeys.add(gapKey(ingredientId, item.dimension));
     }
+  }
+  // … et kildedyr er lagt inn (dyrevelferd) …
+  for (const source of welfareSources) {
+    approvedKeys.add(gapKey(source.ingredientId, "welfare"));
+  }
+  // … eller et næringslån er satt opp (næring). Da har hullet en verdi og faller av lista.
+  for (const borrow of borrows) {
+    if (borrow.nutritionFromId) approvedKeys.add(gapKey(borrow.ingredientId, "nutrition"));
   }
   // Skjult: hint markert «dismissed».
   const dismissedKeys = new Set<string>();
@@ -44,13 +58,15 @@ export default async function AdminGapFillPage() {
     if (hint.status === "dismissed") dismissedKeys.add(gapKey(hint.ingredientId, hint.dimension));
   }
 
-  const items = buildGapFillReviewItems(loadAgentGapFillEntries(), approvedKeys, dismissedKeys);
+  const entries = loadAgentGapFillEntries();
+  const items = buildGapFillReviewItems(entries, approvedKeys, dismissedKeys);
+  const nutritionPointers = buildNutritionGapPointers(entries, approvedKeys, dismissedKeys);
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
       <PageHeader
         title="Forslag til manglende data"
-        lede="Noen ingredienser mangler pris eller klima- og miljøtall. Systemet har lett i godkjente kilder og funnet et forslag. Se over hvert forslag og trykk «Godkjenn og legg inn» hvis det ser riktig ut – da vises verdien for ingrediensen med en gang. Du trenger ikke gjøre noe teknisk."
+        lede="Noen ingredienser mangler pris, klima- og miljøtall eller dyrevelferd. Systemet har lett i godkjente kilder og funnet et forslag. Se over hvert forslag og trykk «Godkjenn og legg inn» hvis det ser riktig ut – da vises verdien for ingrediensen med en gang. Du trenger ikke gjøre noe teknisk."
       />
 
       <Section
@@ -65,6 +81,16 @@ export default async function AdminGapFillPage() {
       >
         <GapFillReview items={items} />
       </Section>
+
+      {nutritionPointers.length > 0 ? (
+        <Section
+          title="Mangler næringsinnhold"
+          count={nutritionPointers.length}
+          description="Næringsinnhold fylles på en egen måte – ved å låne fra en lignende ingrediens."
+        >
+          <NutritionGapNotice pointers={nutritionPointers} />
+        </Section>
+      ) : null}
     </main>
   );
 }
