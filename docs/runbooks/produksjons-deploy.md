@@ -35,11 +35,21 @@ Gå til <https://vercel.com>, logg inn med kontoen som eier prosjektet, og åpne
 
 ## 3. Sett miljøvariabler for Production
 
+> **Hvilket Supabase-prosjekt?** For **v1-lansering** (alt innhold er eksempeldata, ADR-merket) er
+> beslutningen (repo-eier, 2026-07-02) å bruke det **eksisterende `etisk-mat-dev`-prosjektet** også som
+> produksjonsdatabase. Grunnen: dev-prosjektet har allerede kjørt alle migrasjonene OG seedet hele
+> korpuset, så live-sidene viser ekte data umiddelbart – ingen ny migrering/seeding trengs. **Konsekvens:**
+> ikke kjør destruktive dev-verktøy (`pnpm reset:dev-corpus`, re-seed) mot prosjektet så lenge det
+> betjener produksjon. Et **eget, adskilt produksjonsprosjekt** bør opprettes før det samler seg reelle
+> brukerdata – da kjøres `supabase/migrations/*.sql` + `pnpm seed:published-corpus` mot det nye prosjektet
+> først (se `migrate-supabase-development.md`/`seed-published-corpus-dev.md`), og miljøvariablene under
+> peker dit i stedet.
+
 Gå til **Settings → Environment Variables**. For hver variabel: lim inn navn + verdi, og huk av
 **kun** «Production» i miljø-nedtrekket (IKKE «Preview»/«Development» – prod-hemmeligheter skal ikke
 lekke til preview-deploys på åpne PR-er).
 
-Hent verdiene fra **produksjons-Supabase-prosjektet** (ikke DEV-prosjektet migreringene kjøres mot) –
+Hent verdiene fra Supabase-prosjektet du bruker som produksjonsdatabase (v1: `etisk-mat-dev`) –
 Supabase-dashbord → prosjektet → **Project Settings → API**:
 
 | Variabel | Hvor du finner verdien | Kommentar |
@@ -59,15 +69,19 @@ avslått, ikke krasjende):
 | `HELSEDIR_SUBSCRIPTION_KEY` | Helsedirektoratets Innholdstjeneste-API (kun brukt i innhentingsskript, ikke web-runtime). |
 | `KASSALAPP_API_TOKEN` | Kassalapp-priser (kun innhentingsskript, ikke web-runtime). |
 
-> **Viktig:** dette skal være et **eget** produksjons-Supabase-prosjekt (eller minst en bevisst
-> beslutning om å bruke samme DEV-prosjekt for v1) – ikke bland sammen med prosjektet migrasjonene
-> testes mot i CI. Kjør `supabase/migrations/*.sql` mot produksjons-prosjektet først (samme
-> fremgangsmåte som `docs/runbooks/migrate-supabase-development.md`, men mot prod-prosjektets
-> connection-string) og seed korpuset (`pnpm seed:published-corpus`, se
-> `docs/runbooks/seed-published-corpus-dev.md`) før du peker produksjons-URL-en dit – ellers viser
-> live-sidene en tom katalog.
+## 4. Tillat innlogging fra produksjons-domenet (Supabase Auth)
 
-## 4. Trigge en produksjons-deploy
+Uten dette feiler innlogging/registrering på det nye domenet (Supabase avviser redirect-URL-er den ikke
+kjenner). I appen bygges auth-redirects fra forespørselens eget domene (`origin`), så produksjons-domenet
+må stå på Supabase sin allowlist.
+
+1. Noter produksjons-URL-en fra **Vercel → Settings → Domains** (f.eks. `https://etisk-mat-web.vercel.app`).
+2. Supabase-dashbord → prosjektet → **Authentication → URL Configuration**.
+3. Sett **Site URL** til produksjons-URL-en (med `https://`).
+4. Under **Redirect URLs**, legg til produksjons-URL-en med `/**` på slutten
+   (f.eks. `https://etisk-mat-web.vercel.app/**`) og lagre.
+
+## 5. Trigge en produksjons-deploy
 
 Etter at miljøvariablene er lagret:
 
@@ -75,13 +89,13 @@ Etter at miljøvariablene er lagret:
 2. Enten: push/merge til `main` (Vercel deployer `main` til produksjon automatisk som standard), eller
 3. Klikk **⋯** på en eksisterende deployment → **Promote to Production**.
 
-## 5. Verifiser at det faktisk virker
+## 6. Verifiser at det faktisk virker
 
 Åpne produksjons-URL-en i nettleseren og sjekk:
 
 - [ ] Forsiden laster uten feil.
-- [ ] `/oppskrifter` og `/ingredienser` viser ekte data (bekrefter at live-DB-lesingen mot
-      **produksjons**-Supabase fungerer – ikke bare mot dev slik preview-deploys har testet).
+- [ ] `/oppskrifter` og `/ingredienser` viser ekte data (bekrefter at live-DB-lesingen fungerer i
+      prod-miljøet).
 - [ ] `<domene>/robots.txt` viser reglene og en `sitemap`-linje som peker til riktig domene.
 - [ ] `<domene>/sitemap.xml` viser en liste med URL-er (statiske sider + oppskrifter/ingredienser).
 - [ ] Logg inn som en av e-postadressene i `ADMIN_EMAILS` og bekreft at `/admin` er tilgjengelig – og
