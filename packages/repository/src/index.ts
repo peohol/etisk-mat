@@ -125,6 +125,12 @@ export type {
   IngredientGapHintRowStore,
 } from "./supabase/ingredientGapHintRow";
 
+// Supabase-backet EntityImage-repository (bilder for oppskrifter/ingredienser; ADR 0150).
+export { SupabaseEntityImageRepository } from "./supabase/entityImageRepository";
+export { createSupabaseEntityImageStore } from "./supabase/entityImageStore";
+export { fromEntityImageRow, toEntityImageRpcPayload } from "./supabase/entityImageRow";
+export type { EntityImageRow, EntityImageRowStore } from "./supabase/entityImageRow";
+
 // Supabase-backet IngredientWelfareSource-repository (redigerbar kildedyr-klassifisering; ADR 0131-speil).
 export { SupabaseIngredientWelfareSourceRepository } from "./supabase/ingredientWelfareSourceRepository";
 export { createSupabaseIngredientWelfareSourceStore } from "./supabase/ingredientWelfareSourceStore";

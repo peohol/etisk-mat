@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
@@ -38,6 +39,8 @@ import { publishedRecipeViews, recipesUsingIngredient } from "@/lib/recipe-data"
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { loadGapHintsForIngredient } from "@/lib/supabase/ingredient-gap-hint";
+import { loadEntityImageView } from "@/lib/supabase/entity-image";
+import { EntityImageAdmin } from "@/components/entity-image/EntityImageAdmin";
 import { GapFillModule, type GapHintView } from "./GapFillModule";
 
 export const metadata: Metadata = {
@@ -449,6 +452,8 @@ export default async function IngredientDetailPage({
   // bygger en liten «fyll hull»-modul per dimensjon som faktisk mangler (samme signaler som kortene),
   // embeddet nederst i kortet. En ev. lagret hint pre-fyller modulen. Kun for admin.
   const isAdmin = await isCurrentUserAdmin();
+  // Ingrediensens bilde (ADR 0150) – admin legger inn/bytter/fjerner det direkte i headeren.
+  const image = await loadEntityImageView("ingredient", ingredient.id);
   const gapHints = isAdmin
     ? await loadGapHintsForIngredient(ingredient.id)
     : new Map<string, never>();
@@ -499,6 +504,28 @@ export default async function IngredientDetailPage({
           <p className="em-muted" style={{ fontSize: 15.5, lineHeight: 1.5, marginTop: 10 }}>
             {ingredient.description}
           </p>
+        ) : null}
+        {image ? (
+          <figure style={{ margin: "16px 0 0" }}>
+            <Image
+              src={image.url}
+              alt={image.alt ?? `Bilde av ${ingredient.canonicalName}`}
+              width={image.width}
+              height={image.height}
+              priority
+              sizes="(max-width: 800px) 100vw, 760px"
+              style={{ width: "100%", height: "auto", borderRadius: 14, display: "block" }}
+            />
+          </figure>
+        ) : null}
+        {isAdmin ? (
+          <EntityImageAdmin
+            entityType="ingredient"
+            entityId={ingredient.id}
+            slug={slug}
+            entityName={ingredient.canonicalName}
+            hasImage={image !== null}
+          />
         ) : null}
         <div
           style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 14, alignItems: "center" }}

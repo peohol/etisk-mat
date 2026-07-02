@@ -8,6 +8,8 @@
 
 export type { ModelClient, ModelRequest, ModelResponse } from "./modelClient";
 export { createStubModelClient } from "./stubModelClient";
+export type { ImageModelClient, ImageModelRequest, ImageModelResponse } from "./imageClient";
+export { createStubImageModelClient, STUB_IMAGE_BASE64 } from "./stubImageClient";
 export { contentHash } from "./hash";
 export { runAgent } from "./runAgent";
 export type { RunAgentOptions, RunAgentResult } from "./runAgent";

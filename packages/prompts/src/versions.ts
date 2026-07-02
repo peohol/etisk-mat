@@ -18,6 +18,7 @@ export const PROMPT_VERSIONS = {
   substitutionSuggestion: "substitution-suggestion@0.1.0",
   welfareSourceClassification: "welfare-source-classification@0.2.0",
   gapFillSourceSelection: "gap-fill-source-selection@0.1.0",
+  imageGeneration: "image-generation@0.1.0",
 } as const;
 
 export type PromptKey = keyof typeof PROMPT_VERSIONS;

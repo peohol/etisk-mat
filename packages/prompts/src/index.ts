@@ -72,11 +72,11 @@ export type {
   WelfareSourceAnimalOption,
 } from "./welfareSourceClassification";
 
-export {
-  gapFillSourceSelectionPrompt,
-  GAP_FILL_DIMENSION_GUIDES,
-} from "./gapFillSourceSelection";
+export { gapFillSourceSelectionPrompt, GAP_FILL_DIMENSION_GUIDES } from "./gapFillSourceSelection";
 export type {
   GapFillSourceSelectionContext,
   GapFillDimensionGuide,
 } from "./gapFillSourceSelection";
+
+export { imageGenerationPrompt } from "./imageGeneration";
+export type { ImageGenerationContext } from "./imageGeneration";

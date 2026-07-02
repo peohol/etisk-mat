@@ -13,6 +13,9 @@ import {
 } from "@/lib/preferences/global-substitutions";
 import { ingredientSearchItems } from "@/lib/search-data";
 import { RecipeDetail } from "@/components/RecipeDetail";
+import { EntityImageAdmin } from "@/components/entity-image/EntityImageAdmin";
+import { loadEntityImageView } from "@/lib/supabase/entity-image";
+import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 
@@ -98,6 +101,20 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
       ? { ...view, ingredients: withGlobalSubstitutions(view.ingredients, globalByLine) }
       : view;
 
+  // Oppskriftens bilde (ADR 0150) + admin-modul for å legge inn/bytte/fjerne det direkte på siden
+  // (samme embedded mønster som «fyll hull»-modulen på ingredienssiden). Kun admin ser modulen.
+  const image = await loadEntityImageView("recipe", recipe.id);
+  const isAdmin = await isCurrentUserAdmin();
+  const imageEditor = isAdmin ? (
+    <EntityImageAdmin
+      entityType="recipe"
+      entityId={recipe.id}
+      slug={slug}
+      entityName={recipe.title}
+      hasImage={image !== null}
+    />
+  ) : null;
+
   return (
     <RecipeDetail
       recipe={viewWithGlobal}
@@ -107,6 +124,8 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ s
       guidedSteps={guidedSteps}
       isLoggedIn={isLoggedIn}
       serverInitial={serverInitial}
+      image={image}
+      imageEditor={imageEditor}
     />
   );
 }

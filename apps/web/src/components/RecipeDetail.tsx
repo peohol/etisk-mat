@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type { RecipeStep, ScoreDimension } from "@etisk-mat/domain";
 import { STEP_PHASES, stepKindPhaseTitle } from "@etisk-mat/domain";
@@ -38,6 +39,7 @@ import { fmtQty } from "@/lib/format-quantity";
 import { groupIngredientsBySection } from "@/lib/ingredient-sections";
 import { correctedPerServing, roundingRatio } from "@/lib/rounded-portion";
 import type { EnvironmentAmountRow, NutritionAmountRow, RecipeView } from "@/lib/recipe-data";
+import type { EntityImageView } from "@/lib/image-format";
 import {
   buildLineUnitCycle,
   lineComplementaryAside,
@@ -273,6 +275,8 @@ export function RecipeDetail({
   guidedSteps,
   isLoggedIn = false,
   serverInitial = null,
+  image = null,
+  imageEditor = null,
 }: {
   recipe: RecipeView;
   chips: RecipeCardChip[];
@@ -289,6 +293,10 @@ export function RecipeDetail({
   isLoggedIn?: boolean;
   /** Innlogget brukers serverlagrede preferanser (kun for å lese standard kcal-mål). */
   serverInitial?: PersistedPreferences | null;
+  /** Oppskriftens bilde (ADR 0150). Null/utelatt → ingen bildeplass vises. */
+  image?: EntityImageView | null;
+  /** Admin-modul for å legge inn/bytte bildet – rendres rett under bildet. Kalleren gater på admin. */
+  imageEditor?: ReactNode;
 }) {
   const [servings, setServings] = useState(recipe.servings);
   // Per linje (indeks): brukerens valgte visning i vekslesekvensen, som NØKKEL (enhet + ev. delenhet,
@@ -480,6 +488,20 @@ export function RecipeDetail({
             {recipe.description}
           </p>
         ) : null}
+        {image ? (
+          <figure style={{ margin: "16px 0 0" }}>
+            <Image
+              src={image.url}
+              alt={image.alt ?? `Bilde av ${recipe.title}`}
+              width={image.width}
+              height={image.height}
+              priority
+              sizes="(max-width: 800px) 100vw, 760px"
+              style={{ width: "100%", height: "auto", borderRadius: 14, display: "block" }}
+            />
+          </figure>
+        ) : null}
+        {imageEditor}
         <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 14 }}>
           {recipe.totalTimeMinutes != null ? (
             <span
@@ -718,7 +740,9 @@ export function RecipeDetail({
                               <SubstitutionNote substitutions={line.substitutions} />
                             ) : null}
                             {line.globalSubstitution ? (
-                              <GlobalSubstitutionNote globalSubstitution={line.globalSubstitution} />
+                              <GlobalSubstitutionNote
+                                globalSubstitution={line.globalSubstitution}
+                              />
                             ) : null}
                           </span>
                         </div>
@@ -976,9 +1000,9 @@ export function RecipeDetail({
                   />
                   {baseKcalIsEstimate ? (
                     <p className="em-faint" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>
-                      ~ Energien er ikke fullt kildebelagt for denne oppskriften, så kcal-tallet er et
-                      anslag (justert opp for den manglende dekningen). Bruk det som en pekepinn, ikke
-                      et eksakt tall.
+                      ~ Energien er ikke fullt kildebelagt for denne oppskriften, så kcal-tallet er
+                      et anslag (justert opp for den manglende dekningen). Bruk det som en pekepinn,
+                      ikke et eksakt tall.
                     </p>
                   ) : null}
                   {nutritionMode === "perServing" && showKcalRoundingNote ? (

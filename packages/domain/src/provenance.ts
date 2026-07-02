@@ -35,6 +35,9 @@ export const ProvenanceRunType = z.enum([
   // hvilken vare/hvilket kildedyr admins hint peker på). Selve tallet hentes deterministisk fra den
   // godkjente kilden (prinsipp 9) – agenten velger bare oppslaget. Se ADR 0147.
   "gap_fill_suggestion",
+  // Agent-generering av et bilde for en oppskrift/ingrediens via bildemodell (f.eks. OpenAI
+  // gpt-image-1). Bildet publiseres ALDRI direkte – admin godkjenner før det vises. Se ADR 0150.
+  "image_generation",
 ]);
 export type ProvenanceRunType = z.infer<typeof ProvenanceRunType>;
 

@@ -1,0 +1,68 @@
+import { cache } from "react";
+import type { StoredEntityImage, EntityImageType } from "@etisk-mat/domain";
+import { SupabaseEntityImageRepository } from "@etisk-mat/repository";
+import type { EntityImageView } from "@/lib/image-format";
+import { createSupabaseAdminClient } from "./admin";
+
+/**
+ * Factory + lesehjelpere for entitetsbilder (`EntityImage`, ADR 0150), backet av Supabase via
+ * service-role. Metadata bor i `entity_images`; selve filene i Storage-bucketen `entity-images`
+ * (offentlig lesing). Returnerer `null`/tom map når Supabase ikke er konfigurert (lokal dev/CI),
+ * så sidene degraderer pent til visning uten bilder. Samme mønster som `recipe-override.ts`.
+ */
+export function getEntityImageRepository(): SupabaseEntityImageRepository | null {
+  const client = createSupabaseAdminClient();
+  return client ? SupabaseEntityImageRepository.fromSupabaseClient(client) : null;
+}
+
+/** Storage-bucketen bildefilene bor i (opprettes av migrasjonen, ADR 0150). */
+export const ENTITY_IMAGE_BUCKET = "entity-images";
+
+/**
+ * Offentlig URL til en bildefil i bucketen. Bygges fra `SUPABASE_URL` uten nettverkskall
+ * (Storage sitt faste sti-mønster for offentlige buckets). Null uten Supabase-konfigurasjon.
+ */
+export function entityImagePublicUrl(storagePath: string): string | null {
+  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!url) return null;
+  return `${url.replace(/\/+$/, "")}/storage/v1/object/public/${ENTITY_IMAGE_BUCKET}/${storagePath}`;
+}
+
+/**
+ * Alle bilderader for én forespørsel, nøklet `entityType:entityId`. Tom map når Supabase mangler
+ * eller kallet feiler – kaster aldri. Request-memoisert (`react`-cache): oppskriftssiden og
+ * ingredienssiden gjør maks ett DB-kall hver forespørsel.
+ */
+export const loadAllEntityImages = cache(
+  async (): Promise<ReadonlyMap<string, StoredEntityImage>> => {
+    const repo = getEntityImageRepository();
+    if (!repo) return new Map();
+    try {
+      const images = await repo.list();
+      return new Map(images.map((image) => [`${image.entityType}:${image.entityId}`, image]));
+    } catch {
+      return new Map();
+    }
+  },
+);
+
+/** Den lagrede bilderaden for én entitet (null uten bilde/Supabase). Brukes av admin-handlingene. */
+export async function loadStoredEntityImage(
+  entityType: EntityImageType,
+  entityId: string,
+): Promise<StoredEntityImage | null> {
+  const images = await loadAllEntityImages();
+  return images.get(`${entityType}:${entityId}`) ?? null;
+}
+
+/** Visningsklar bildemodell for én entitet (ferdig URL), eller null uten bilde. */
+export async function loadEntityImageView(
+  entityType: EntityImageType,
+  entityId: string,
+): Promise<EntityImageView | null> {
+  const image = await loadStoredEntityImage(entityType, entityId);
+  if (!image) return null;
+  const url = entityImagePublicUrl(image.storagePath);
+  if (!url) return null;
+  return { url, alt: image.altText ?? null, width: image.width, height: image.height };
+}
