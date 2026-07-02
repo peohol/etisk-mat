@@ -196,9 +196,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > `reset:recipe-catalog` (sletter KUN oppskrifts-siden; ingredienser + Matvaretabellen-korpuset
 > beholdes) + integrasjonstest mot ephemeral Postgres + manuell workflow `reset-recipe-catalog.yml` –
 > merget (#463). **Fase 4 kodeside bygd (2026-07-02, ADR 0155):** admin-innsending varsler Routinens
-> API-trigger best-effort (`pipeline-trigger.ts` + runbook `hendelse-trigget-agentkjoring.md`);
-> gjenstår kun repo-eiers to manuelle steg (API-trigger + Vercel-envs). Neste: kjør oppskrifts-
-> nullstillingen mot live, øvrige Fase A-funn (#3/#4/#6), Fase 5-crawl, e2e-testbatteri.
+> API-trigger best-effort (`pipeline-trigger.ts` + runbook `hendelse-trigget-agentkjoring.md`) –
+> merget (#464); gjenstår kun repo-eiers to manuelle steg (API-trigger + Vercel-envs).
+> **Fase 2 KJØRT mot live (2026-07-02):** oppskrifts-katalogen nullstilt via workflowen (17 → 0
+> oppskrifter; alle 56 ingredienser + 1277 bevis + 68 snapshots urørt, verifisert over PostgREST).
+> **E2E-lag bygd (2026-07-02):** Playwright-testbatteri for U1–U10/A10+A1 (`apps/web/e2e/`,
+> `e2e.yml` manuell + nattlig); kjørt grønt lokalt mot live. Neste: Fase 3-iterasjon med ekte
+> oppskrifter + Fase 5-crawl (Fase A-funn #3/#4/#6 underveis), A2–A9-dekning.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

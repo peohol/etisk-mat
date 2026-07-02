@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
     "sync:reference": "node scripts/sync-pipeline-reference.mjs",
     "sync:substitution-suggestions": "node scripts/sync-substitution-suggestions.mjs",
     "sync:gap-fill-suggestions": "node scripts/sync-gap-fill-suggestions.mjs"
@@ -29,6 +30,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.1",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
