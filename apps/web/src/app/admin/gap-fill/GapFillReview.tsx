@@ -46,7 +46,7 @@ export function GapFillReview({ items }: { items: GapFillReviewItem[] }) {
     return (
       <p className="rounded-lg border border-dashed border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
         Ingenting å gå gjennom akkurat nå. Nye forslag dukker opp her når systemet har funnet manglende
-        pris eller klima- og miljøtall for en ingrediens.
+        pris, klima- og miljøtall eller dyrevelferd for en ingrediens.
       </p>
     );
   }
