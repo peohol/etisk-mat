@@ -239,7 +239,11 @@ kjøring uten at noen manuelt starter den. Mekanismen er dokumentert i en runboo
 
 **Avhengigheter:** Ingen harde mot Fase 1–3, men mest nyttig når pipelinen (Fase 3) er kalibrert.
 
-**Status:** [ ] Ikke startet.
+**Status:** [~] Kodesiden bygd 2026-07-02 (ADR 0155): `triggerPipelineRun` (best-effort varsel av
+Routinens API-trigger) kalles fra admin-innsendingen; runbook
+`docs/runbooks/hendelse-trigget-agentkjoring.md`. Gjenstår manuelt (repo-eier): opprette
+API-triggeren på Routinen + legge `ROUTINE_TRIGGER_URL`(/`_TOKEN`) i Vercel (klikk-for-klikk i
+runbooken).
 
 ---
 
@@ -398,4 +402,10 @@ sjekkliste-variant i mellomtiden (denne tabellen), til e2e-laget er bygd.
   attributt-provenans/ingrediens-skårer/-bilder/-favoritter står NØYAKTIG som før, andre kjøring er
   no-op. Ny manuell workflow `reset-recipe-catalog.yml` (dry-run som standard, write krever
   dry_run=false + allow_write=true + confirm_target=DEV). Selve kjøringen mot live gjøres etter
-  merge (dry-run → write), autorisert av repo-eier i oppdragsbeskrivelsen.
+  merge (dry-run → write), autorisert av repo-eier i oppdragsbeskrivelsen. Merget som PR #463.
+- **2026-07-02 (Fase 4 kodeside bygd, ADR 0155):** admin-innsending varsler nå Routinens
+  «kjør nå»-API-trigger: ny best-effort-helper `apps/web/src/lib/pipeline-trigger.ts`
+  (`ROUTINE_TRIGGER_URL`/`_TOKEN` fra miljøet; stille no-op uten konfig, kaster aldri, 5 s timeout)
+  kalt fra `createRecipeSubmission` ETTER trygg lagring. Runbook med klikk-for-klikk for de to
+  manuelle stegene (API-trigger på Routinen + Vercel-envs):
+  `docs/runbooks/hendelse-trigget-agentkjoring.md`. Testdekket (4 tester).
