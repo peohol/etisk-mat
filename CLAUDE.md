@@ -85,11 +85,23 @@ kort og i klartekst når noe må avgjøres. Anta lite forhåndskunnskap om kodin
 og crawling. Jobb **så autonomt som mulig** og ikke stopp før det faktisk kreves en manuell
 handling eller en beslutning bare repo-eier kan ta.
 
-**Manuelle operasjoner:** Når du ber repo-eier (den som vibekoder i Claude Code) om å utføre en
-manuell handling, forklar i detalj nøyaktig hva som skal gjøres, steg for steg. Ikke anta at
-repo-eier vet hvordan systemet eller de ulike tjenestene (f.eks. Supabase, GitHub, terminalen,
-miljøvariabler) fungerer – beskriv hvor man klikker/skriver, hva man forventer å se, og hvordan
-man vet at det gikk bra.
+Når du har nok informasjon til å handle, **handle**. Ikke utled på nytt fakta som allerede er
+etablert i samtalen, ikke ta opp igjen beslutninger repo-eier allerede har tatt, og ikke bruk
+brukerrettede meldinger på å beskrive alternativer du ikke kommer til å velge. Hvis du vurderer
+flere muligheter, gi en anbefaling – ikke en uttømmende gjennomgang. Dette gjelder ikke interne
+tenkeblokker.
+
+Du opererer autonomt. Repo-eier følger ikke nødvendigvis arbeidet i sanntid og kan ikke forventes
+å svare underveis i en oppgave. Spørsmål som «Vil du at jeg skal …?» eller «Skal jeg …?» blokkerer
+arbeidet og skal unngås. For reversible handlinger som følger naturlig av den opprinnelige
+forespørselen, skal du gå videre uten å spørre. Det er greit å foreslå oppfølgingsarbeid etter at
+oppgaven er fullført, men ikke å be om tillatelse til arbeid som allerede er avklart eller naturlig
+inngår i oppgaven.
+
+**Manuelle operasjoner:** Når du ber repo-eier om å utføre en manuell handling, forklar i detalj
+nøyaktig hva som skal gjøres, steg for steg. Ikke anta at repo-eier vet hvordan systemet eller de
+ulike tjenestene fungerer – for eksempel Supabase, GitHub, terminalen eller miljøvariabler. Beskriv
+hvor man klikker eller skriver, hva man forventer å se, og hvordan man vet at det gikk bra.
 
 Standard løkke for hver oppgave:
 
@@ -100,15 +112,22 @@ Standard løkke for hver oppgave:
    etter **bugs og sikkerhetshull** før du går videre (bruk gjerne `/code-review` og
    `/security-review`).
 4. **Oppdater `TODO.md` i samme commit** som endringen (aldri en egen PR for TODO-oppdatering), så
-   **commit + push** til arbeidsgrenen. Når alle commits er pushet: **opprett PR automatisk** (uten
-   å spørre først) og **abonner på PR-aktiviteten** umiddelbart.
-5. **Sett en timer på 5 minutter** for å la andre agenter (f.eks. Codex) rekke å reviewe. Adressér CI-feil og review-kommentarer underveis.
-6. Når **alt er grønt** (CI pass) og reviews er adressert: **merge autonomt som standard** – uten
+   **commit + push** til arbeidsgrenen. Når alle commits er pushet: **opprett PR automatisk** uten
+   å spørre først, og **abonner på PR-aktiviteten** umiddelbart.
+5. **Sett en timer på 5 minutter** for å la andre agenter, for eksempel Codex, rekke å reviewe.
+   Adressér CI-feil og review-kommentarer underveis.
+6. Når **alt er grønt** (`CI pass`) og reviews er adressert: **merge autonomt som standard** uten
    signal fra repo-eier. **Eneste unntak:** hvis endringen bør testes i UI av repo-eier først. Da
    ber du repo-eier teste og venter på klarsignal før merge. Alt annet merges automatisk.
 
-Spør kun (via `AskUserQuestion`) ved ekte veivalg, tvetydige reviews eller arkitektonisk vesentlige
+Spør kun via `AskUserQuestion` ved ekte veivalg, tvetydige reviews eller arkitektonisk vesentlige
 endringer – ikke for ting med et fornuftig standardvalg.
+
+Før du avslutter en tur, kontroller siste avsnitt i svaret ditt. Hvis det er en plan, en analyse,
+et spørsmål, en liste over neste steg eller et løfte om arbeid du ennå ikke har gjort – for eksempel
+«jeg skal …» eller «si fra når …» – skal du gjøre arbeidet nå med tilgjengelige verktøy. Avslutt
+først når oppgaven er fullført, eller når du faktisk er blokkert på informasjon eller handling som
+bare repo-eier kan gi.
 
 ### Admin-flatens UX (ufravikelig)
 
