@@ -192,8 +192,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > `pepper-cayenne`) – merget (#461). **Fase 3, del 2 (2026-07-02, ADR 0154):** utstyrslaget er bygd –
 > kanonisk utstyrsvokabular i domenet, toveis review-deteksjon (`unused_equipment` uten de
 > dokumenterte falske positivene + ny blokkerende `missing_equipment` ved R8-brudd), prompt R13
-> (`guided-step-generation@0.6.0`). Neste: øvrige Fase A-funn (#3/#4/#6), Fase 2 (guardet
-> oppskrifts-nullstilling), Fase 4/5, e2e-testbatteri.
+> (`guided-step-generation@0.6.0`) – merget (#462). **Fase 2 bygd (2026-07-02):** guardet, idempotent
+> `reset:recipe-catalog` (sletter KUN oppskrifts-siden; ingredienser + Matvaretabellen-korpuset
+> beholdes) + integrasjonstest mot ephemeral Postgres + manuell workflow `reset-recipe-catalog.yml`;
+> kjøres mot live (dry-run → write) etter merge. Neste: øvrige Fase A-funn (#3/#4/#6), Fase 4/5,
+> e2e-testbatteri.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

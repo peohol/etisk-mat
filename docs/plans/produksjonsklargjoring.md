@@ -168,7 +168,9 @@ beholdt. Ingen foreldreløse rader. Skriptet er idempotent, guardet og testet.
 **Avhengigheter:** B0 avgjort (ett miljø) → slettingen tømmer live-katalogen; gjør den bevisst i en rolig
 periode og vurder en «vi fyller på»-tomtilstand (Fase 0).
 
-**Status:** [ ] Ikke startet.
+**Status:** [~] Skript + test + workflow bygd 2026-07-02 (`reset:recipe-catalog`,
+`resetRecipeCatalog.pg.test.ts` grønn mot ephemeral Postgres, workflow
+`reset-recipe-catalog.yml`). Gjenstår: kjøre workflowen mot live (dry-run → write) etter merge.
 
 ---
 
@@ -381,4 +383,19 @@ sjekkliste-variant i mellomtiden (denne tabellen), til e2e-laget er bygd.
   løses med edit_steps/dismiss/requeue gjennom eksisterende apply-lag). Pipelinen mater detektoren
   med tilberedingstrinnene (uten «finn frem»-stegene). Prompt-regel R13 (konsistente utstyrsnavn +
   komplett liste), `guided-step-generation@0.6.0`. Testdekket (equipment.test.ts + oppdaterte
-  detektor-/plan-tester).
+  detektor-/plan-tester). Codex-review adressert: «Rett steg»-skjemaet i admin fikk et valgfritt
+  utstyrsliste-felt, så en `missing_equipment`-blocker faktisk kan repareres (equipment-payload til
+  apply-laget).
+- **2026-07-02 (Fase 2 bygd – guardet oppskrifts-nullstilling):** nytt kirurgisk skript
+  `reset:recipe-catalog` (`packages/repository/src/scripts/resetRecipeCatalog.ts`): sletter KUN
+  oppskrifts-siden (recipes + cascade recipe_ingredients/recipe_steps, oppskrifts-skårer/-bilder/
+  -favoritter, user_ratings (FK-en er bevisst droppet – slettes eksplisitt), admin-/pipeline-
+  overleggene, review-resolusjoner + audit; handlelistenes planlagte retter nullstilles men
+  avkryssede ingredienser beholdes). Alt i ÉN transaksjon, idempotent, bak samme guard-barriere som
+  dev-migreringen + prosjekt-krysssjekk. Integrasjonstestet mot ephemeral Postgres med det EKTE
+  skjemaet og det EKTE publiserte korpuset (`resetRecipeCatalog.pg.test.ts`, lagt i
+  `test:supabase-import`-suiten): oppskrifts-siden tømmes, ingredienser/bevis/snapshots/
+  attributt-provenans/ingrediens-skårer/-bilder/-favoritter står NØYAKTIG som før, andre kjøring er
+  no-op. Ny manuell workflow `reset-recipe-catalog.yml` (dry-run som standard, write krever
+  dry_run=false + allow_write=true + confirm_target=DEV). Selve kjøringen mot live gjøres etter
+  merge (dry-run → write), autorisert av repo-eier i oppdragsbeskrivelsen.
