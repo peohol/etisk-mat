@@ -50,6 +50,7 @@ export * from "./userAccount";
 export * from "./shoppingList";
 export * from "./recipeStep";
 export * from "./recipeStepContainers";
+export * from "./recipeStepEditing";
 export * from "./recipeStepGeneration";
 export * from "./provenance";
 export * from "./attributeProvenance";

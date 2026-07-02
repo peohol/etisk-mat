@@ -13,7 +13,7 @@ import type { PillTone } from "../_components/labels";
 import { decideIngredient, undoDecision } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Ingrediens-review (admin) – Etisk mat",
+  title: "Nye ingredienser (admin) – Etisk mat",
   robots: { index: false, follow: false },
 };
 
@@ -72,7 +72,13 @@ export default async function AdminIngredientReviewPage({
   const { available, ingredientDrafts } = loadPipelineAdminData();
   const decisions = await loadIngredientReviewDecisions();
   const groups = canonicalIngredientsByCategory();
-  const { pending, decided } = splitReviewQueue(ingredientDrafts, decisions);
+  // Angrefrist (ADR 0152): ferdig vurderte vises i 24 timer (kan angres/justeres), deretter anses
+  // vurderingen som konklusiv og raden forsvinner – ellers ville listen vokst uten grense.
+  const { pending, decided } = splitReviewQueue(
+    ingredientDrafts,
+    decisions,
+    new Date().toISOString(),
+  );
 
   const nameById = new Map(
     groups.flatMap((group) => group.ingredients.map((i) => [i.id, i.canonicalName] as const)),
@@ -82,21 +88,21 @@ export default async function AdminIngredientReviewPage({
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
       <PageHeader
-        title="Ingrediens-review"
-        lede="Nye ingredienser behandlingen har funnet, men ikke kjente igjen fra før. For hver av dem: godkjenn den som en ny ingrediens, slå den sammen med en du allerede har, eller avvis den."
+        title="Nye ingredienser"
+        lede="Nye ingredienser systemet har funnet, men ikke kjente igjen fra før. For hver av dem: godkjenn den som en ny ingrediens, slå den sammen med en du allerede har, eller avvis den."
       />
 
       {banner ? <Banner tone={banner.tone}>{banner.text}</Banner> : null}
 
       {!available ? (
         <Banner tone="neutral">
-          Fant ikke pipeline-køen i dette miljøet, så det er ingenting å vise her ennå.
+          Fant ikke oppgavekøen i dette miljøet, så det er ingenting å vise her ennå.
         </Banner>
       ) : (
         <>
           <Section title="Venter på deg" count={pending.length}>
             {pending.length === 0 ? (
-              <EmptyState>Ingen ingredienser venter på review. 🎉</EmptyState>
+              <EmptyState>Ingen ingredienser venter på deg. 🎉</EmptyState>
             ) : (
               <ul className="space-y-4">
                 {pending.map((draft) => (
@@ -148,9 +154,13 @@ export default async function AdminIngredientReviewPage({
             )}
           </Section>
 
-          <Section title="Ferdig vurdert" count={decided.length}>
+          <Section
+            title="Ferdig vurdert"
+            count={decided.length}
+            description="Vurderinger du har gjort det siste døgnet. I denne perioden kan du angre; etterpå regnes vurderingen som endelig, og raden forsvinner herfra."
+          >
             {decided.length === 0 ? (
-              <EmptyState>Ingen beslutninger ennå.</EmptyState>
+              <EmptyState>Ingen vurderinger det siste døgnet.</EmptyState>
             ) : (
               <ul className="em-card divide-y divide-gray-100">
                 {decided.map((draft: ReviewedDraftView) => (

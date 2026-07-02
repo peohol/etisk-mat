@@ -1,0 +1,596 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import type { WelfareSourceAnimal } from "@etisk-mat/domain";
+import { Icon } from "@etisk-mat/ui";
+import {
+  deleteIngredientDataBorrow,
+  deleteIngredientWelfareSource,
+  deleteUnusedIngredient,
+  saveIngredientDataBorrow,
+  saveIngredientWelfareSource,
+} from "./admin-data-actions";
+
+/*
+ * Admin-moduler EMBEDDET på ingredienssiden (ADR 0152) – samme mønster som «fyll hull»-modulen:
+ *  - Datalån: lån næringsinnhold/vekt fra en lignende ingrediens (anker #laan).
+ *  - Kildedyr: velg hvilket dyr en animalsk ingrediens kommer fra (anker #kildedyr).
+ *  - Ubrukt ingrediens: melding nederst + mulighet for å slette (kun databasens egne ingredienser).
+ * Alle vises kun for admin (kalleren gater) og snakker dagligdags norsk.
+ */
+
+/** Dyre-etiketter på vanlig norsk (samme vokabular som dyrevelferdsvurderingene). */
+export const ANIMAL_LABELS: Record<WelfareSourceAnimal, string> = {
+  melkeku: "Melkeku (kumelk)",
+  verpehøne: "Verpehøne (egg)",
+  oppdrettslaks: "Oppdrettslaks",
+  sau: "Sau",
+  lam: "Lam",
+  geit: "Geit",
+  gris: "Gris (svin)",
+  slaktekylling: "Slaktekylling",
+  kalkun: "Kalkun",
+  and: "And",
+};
+
+export interface LenderOption {
+  id: string;
+  name: string;
+  hasNutrition: boolean;
+  hasDensity: boolean;
+}
+
+export interface CurrentBorrowView {
+  lenderName: string;
+  borrowsNutrition: boolean;
+  borrowsDensity: boolean;
+  rationale?: string;
+  /** Kommer lånet fra databasen (kan fjernes) eller er det innebygd (kan bare overstyres)? */
+  fromDb: boolean;
+}
+
+const moduleStyle = {
+  marginTop: 12,
+  paddingTop: 12,
+  borderTop: "1px solid var(--em-line)",
+  display: "flex",
+  flexDirection: "column" as const,
+  gap: 8,
+  scrollMarginTop: 90,
+};
+
+const inputStyle = {
+  padding: "6px 9px",
+  fontSize: 13.5,
+  borderRadius: 8,
+  border: "1px solid var(--em-line-strong)",
+  background: "var(--em-bg, #fff)",
+  color: "inherit",
+};
+
+/** Datalån-modulen: vises i kortene der data mangler ELLER der et lån allerede er aktivt. */
+export function DataBorrowAdminModule({
+  ingredientId,
+  slug,
+  lenders,
+  current,
+  missingNutrition,
+  missingDensity,
+}: {
+  ingredientId: string;
+  slug: string;
+  lenders: LenderOption[];
+  current: CurrentBorrowView | null;
+  missingNutrition: boolean;
+  missingDensity: boolean;
+}) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [editing, setEditing] = useState(false);
+  const [query, setQuery] = useState("");
+  const [lender, setLender] = useState<LenderOption | null>(null);
+  const [borrowNutrition, setBorrowNutrition] = useState(missingNutrition);
+  const [borrowDensity, setBorrowDensity] = useState(missingDensity);
+  const [rationale, setRationale] = useState(current?.rationale ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const hits = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q.length < 2) return [];
+    return lenders
+      .filter(
+        (candidate) =>
+          candidate.id !== ingredientId && candidate.name.toLowerCase().includes(q),
+      )
+      .slice(0, 8);
+  }, [lenders, query, ingredientId]);
+
+  const run = (fn: () => Promise<{ ok: boolean; error?: string }>, done: string) => {
+    setError(null);
+    setMessage(null);
+    startTransition(async () => {
+      const result = await fn();
+      if (!result.ok) {
+        setError(result.error ?? "Noe gikk galt.");
+        return;
+      }
+      setMessage(done);
+      setEditing(false);
+      router.refresh();
+    });
+  };
+
+  return (
+    <div id="laan" style={moduleStyle}>
+      <div className="em-eyebrow">Admin: lån data fra en lignende ingrediens</div>
+
+      {current && !editing ? (
+        <>
+          <p style={{ fontSize: 13.5, margin: 0 }}>
+            Denne ingrediensen låner{" "}
+            <strong>
+              {[
+                current.borrowsNutrition ? "næringsinnhold" : null,
+                current.borrowsDensity ? "vekt (tetthet)" : null,
+              ]
+                .filter(Boolean)
+                .join(" og ")}
+            </strong>{" "}
+            fra <strong>{current.lenderName}</strong>.
+            {current.rationale ? ` Begrunnelse: «${current.rationale}»` : ""}
+          </p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="em-btn em-btn--ghost em-btn--sm"
+              disabled={pending}
+              onClick={() => setEditing(true)}
+            >
+              Endre lånet
+            </button>
+            {current.fromDb ? (
+              <button
+                type="button"
+                className="em-btn em-btn--ghost em-btn--sm"
+                style={{ color: "#9a3b2e" }}
+                disabled={pending}
+                onClick={() =>
+                  run(
+                    () => deleteIngredientDataBorrow({ ingredientId, slug }),
+                    "Lånet er fjernet.",
+                  )
+                }
+              >
+                Fjern lånet
+              </button>
+            ) : null}
+          </div>
+        </>
+      ) : !editing ? (
+        <>
+          <p style={{ fontSize: 13.5, margin: 0 }}>
+            {missingNutrition && missingDensity
+              ? "Vi mangler både næringsinnhold og vektdata her."
+              : missingNutrition
+                ? "Vi mangler næringsinnhold her."
+                : "Vi mangler vektdata (tetthet) her."}{" "}
+            Du kan låne tallene fra en ingrediens som ligner (f.eks. limesaft ← sitronsaft). Lånet
+            vises åpent på siden, med begrunnelsen din.
+          </p>
+          <button
+            type="button"
+            className="em-btn em-btn--primary em-btn--sm"
+            style={{ alignSelf: "flex-start" }}
+            onClick={() => setEditing(true)}
+          >
+            Velg ingrediens å låne fra
+          </button>
+        </>
+      ) : null}
+
+      {editing ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {lender ? (
+            <p style={{ fontSize: 13.5, margin: 0 }}>
+              Låner fra <strong>{lender.name}</strong>{" "}
+              <button
+                type="button"
+                className="em-btn em-btn--ghost em-btn--sm"
+                style={{ fontSize: 11.5 }}
+                onClick={() => setLender(null)}
+              >
+                Velg en annen
+              </button>
+            </p>
+          ) : (
+            <div style={{ position: "relative", maxWidth: 320 }}>
+              <input
+                type="text"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Søk etter ingrediens å låne fra …"
+                style={{ ...inputStyle, width: "100%" }}
+              />
+              {hits.length > 0 ? (
+                <div
+                  style={{
+                    position: "absolute",
+                    zIndex: 20,
+                    top: "100%",
+                    left: 0,
+                    right: 0,
+                    marginTop: 3,
+                    border: "1px solid var(--em-line-strong)",
+                    borderRadius: 8,
+                    background: "var(--em-bg, #fff)",
+                    boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
+                    overflow: "hidden",
+                  }}
+                >
+                  {hits.map((candidate) => (
+                    <button
+                      key={candidate.id}
+                      type="button"
+                      onClick={() => {
+                        setLender(candidate);
+                        setQuery("");
+                        setBorrowNutrition(missingNutrition && candidate.hasNutrition);
+                        setBorrowDensity(missingDensity && candidate.hasDensity);
+                      }}
+                      style={{
+                        display: "block",
+                        width: "100%",
+                        textAlign: "left",
+                        padding: "6px 9px",
+                        fontSize: 13,
+                        background: "none",
+                        border: "none",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {candidate.name}
+                      <span className="em-faint" style={{ fontSize: 11 }}>
+                        {" "}
+                        {candidate.hasNutrition && candidate.hasDensity
+                          ? "(har næring og vekt)"
+                          : candidate.hasNutrition
+                            ? "(har næring)"
+                            : candidate.hasDensity
+                              ? "(har vekt)"
+                              : ""}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          )}
+          {lender ? (
+            <>
+              <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+                <label style={{ fontSize: 13, display: "inline-flex", gap: 6, alignItems: "center" }}>
+                  <input
+                    type="checkbox"
+                    checked={borrowNutrition}
+                    disabled={!lender.hasNutrition}
+                    onChange={(event) => setBorrowNutrition(event.target.checked)}
+                  />
+                  Lån næringsinnhold
+                  {!lender.hasNutrition ? (
+                    <span className="em-faint">(har ikke næringsdata)</span>
+                  ) : null}
+                </label>
+                <label style={{ fontSize: 13, display: "inline-flex", gap: 6, alignItems: "center" }}>
+                  <input
+                    type="checkbox"
+                    checked={borrowDensity}
+                    disabled={!lender.hasDensity}
+                    onChange={(event) => setBorrowDensity(event.target.checked)}
+                  />
+                  Lån vekt (tetthet)
+                  {!lender.hasDensity ? <span className="em-faint">(har ikke vektdata)</span> : null}
+                </label>
+              </div>
+              <textarea
+                value={rationale}
+                onChange={(event) => setRationale(event.target.value)}
+                rows={2}
+                placeholder="Hvorfor er de to ingrediensene like nok? (kort begrunnelse)"
+                style={{ ...inputStyle, resize: "vertical", maxWidth: 520 }}
+              />
+            </>
+          ) : null}
+          <div style={{ display: "flex", gap: 8 }}>
+            <button
+              type="button"
+              className="em-btn em-btn--primary em-btn--sm"
+              disabled={pending || !lender || (!borrowNutrition && !borrowDensity)}
+              onClick={() =>
+                lender &&
+                run(
+                  () =>
+                    saveIngredientDataBorrow({
+                      ingredientId,
+                      slug,
+                      lenderId: lender.id,
+                      borrowNutrition,
+                      borrowDensity,
+                      rationale,
+                    }),
+                  "Lånet er lagret – tallene vises på siden med en gang.",
+                )
+              }
+            >
+              {pending ? "Lagrer …" : "Lagre lånet"}
+            </button>
+            <button
+              type="button"
+              className="em-btn em-btn--ghost em-btn--sm"
+              disabled={pending}
+              onClick={() => setEditing(false)}
+            >
+              Avbryt
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {error ? (
+        <p role="alert" style={{ color: "#9a3b2e", fontSize: 12.5, margin: 0 }}>
+          {error}
+        </p>
+      ) : null}
+      {message ? (
+        <p style={{ color: "var(--em-good-ink, #166534)", fontSize: 12.5, margin: 0 }}>{message}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Kildedyr-modulen: vises i dyrevelferds-kortet for animalske ingredienser. */
+export function WelfareSourceAdminModule({
+  ingredientId,
+  slug,
+  current,
+  eligible,
+  ineligibleReason,
+}: {
+  ingredientId: string;
+  slug: string;
+  current: { sourceAnimal: WelfareSourceAnimal; rationale: string; fromDb: boolean } | null;
+  eligible: boolean;
+  ineligibleReason?: string;
+}) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [editing, setEditing] = useState(false);
+  const [animal, setAnimal] = useState<string>(current?.sourceAnimal ?? "");
+  const [rationale, setRationale] = useState(current?.rationale ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const run = (fn: () => Promise<{ ok: boolean; error?: string }>, done: string) => {
+    setError(null);
+    setMessage(null);
+    startTransition(async () => {
+      const result = await fn();
+      if (!result.ok) {
+        setError(result.error ?? "Noe gikk galt.");
+        return;
+      }
+      setMessage(done);
+      setEditing(false);
+      router.refresh();
+    });
+  };
+
+  return (
+    <div id="kildedyr" style={moduleStyle}>
+      <div className="em-eyebrow">Admin: hvilket dyr kommer ingrediensen fra?</div>
+
+      {!eligible ? (
+        <p className="em-faint" style={{ fontSize: 12.5, margin: 0 }}>
+          {ineligibleReason ??
+            "Denne ingrediensen kan ikke få en dyrevelferdsvurdering her."}
+        </p>
+      ) : current && !editing ? (
+        <>
+          <p style={{ fontSize: 13.5, margin: 0 }}>
+            Registrert som <strong>{ANIMAL_LABELS[current.sourceAnimal]}</strong>.
+            {current.rationale ? ` Begrunnelse: «${current.rationale}»` : ""}
+          </p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="em-btn em-btn--ghost em-btn--sm"
+              disabled={pending}
+              onClick={() => setEditing(true)}
+            >
+              Endre
+            </button>
+            {current.fromDb ? (
+              <button
+                type="button"
+                className="em-btn em-btn--ghost em-btn--sm"
+                style={{ color: "#9a3b2e" }}
+                disabled={pending}
+                onClick={() =>
+                  run(
+                    () => deleteIngredientWelfareSource({ ingredientId, slug }),
+                    "Valget er fjernet.",
+                  )
+                }
+              >
+                Fjern
+              </button>
+            ) : null}
+          </div>
+        </>
+      ) : !editing ? (
+        <>
+          <p style={{ fontSize: 13.5, margin: 0 }}>
+            Når du velger hvilket dyr ingrediensen kommer fra, får den automatisk riktig
+            dyrevelferdsvurdering.
+          </p>
+          <button
+            type="button"
+            className="em-btn em-btn--primary em-btn--sm"
+            style={{ alignSelf: "flex-start" }}
+            onClick={() => setEditing(true)}
+          >
+            Velg dyr
+          </button>
+        </>
+      ) : null}
+
+      {editing && eligible ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <select
+            value={animal}
+            onChange={(event) => setAnimal(event.target.value)}
+            style={{ ...inputStyle, maxWidth: 280 }}
+            aria-label="Velg dyr"
+          >
+            <option value="">Velg dyr …</option>
+            {(Object.keys(ANIMAL_LABELS) as WelfareSourceAnimal[]).map((value) => (
+              <option key={value} value={value}>
+                {ANIMAL_LABELS[value]}
+              </option>
+            ))}
+          </select>
+          <textarea
+            value={rationale}
+            onChange={(event) => setRationale(event.target.value)}
+            rows={2}
+            placeholder="Kort begrunnelse (f.eks. «matfløte lages av kumelk»)"
+            style={{ ...inputStyle, resize: "vertical", maxWidth: 520 }}
+          />
+          <div style={{ display: "flex", gap: 8 }}>
+            <button
+              type="button"
+              className="em-btn em-btn--primary em-btn--sm"
+              disabled={pending || !animal}
+              onClick={() =>
+                run(
+                  () =>
+                    saveIngredientWelfareSource({
+                      ingredientId,
+                      slug,
+                      sourceAnimal: animal,
+                      rationale,
+                    }),
+                  "Valget er lagret – dyrevelferdsvurderingen oppdateres med en gang.",
+                )
+              }
+            >
+              {pending ? "Lagrer …" : "Lagre"}
+            </button>
+            <button
+              type="button"
+              className="em-btn em-btn--ghost em-btn--sm"
+              disabled={pending}
+              onClick={() => setEditing(false)}
+            >
+              Avbryt
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {error ? (
+        <p role="alert" style={{ color: "#9a3b2e", fontSize: 12.5, margin: 0 }}>
+          {error}
+        </p>
+      ) : null}
+      {message ? (
+        <p style={{ color: "var(--em-good-ink, #166534)", fontSize: 12.5, margin: 0 }}>{message}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** «Ikke i bruk»-melding nederst på siden, med sletting for databasens egne ingredienser. */
+export function UnusedIngredientAdminModule({
+  ingredientId,
+  name,
+  deletable,
+}: {
+  ingredientId: string;
+  name: string;
+  deletable: boolean;
+}) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  return (
+    <section
+      className="em-card em-card--pad"
+      style={{ marginTop: 28, borderColor: "#f3c1b4", background: "#fef5f2" }}
+    >
+      <div className="em-eyebrow" style={{ color: "#9a3b2e" }}>
+        Admin: ikke i bruk
+      </div>
+      <p style={{ fontSize: 13.5, margin: "6px 0 10px" }}>
+        <strong style={{ color: "#9a3b2e" }}>{name} brukes ikke i noen oppskrifter.</strong>{" "}
+        {deletable
+          ? "Du kan slette den hvis den ikke skal brukes fremover."
+          : "Den er en del av det innebygde ingredienssettet og kan ikke slettes herfra – men den er ikke synlig i noen oppskrift."}
+      </p>
+      {deletable ? (
+        confirming ? (
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <span style={{ fontSize: 12.5, color: "#9a3b2e", fontWeight: 600 }}>
+              Slette «{name}» for godt?
+            </span>
+            <button
+              type="button"
+              className="em-btn em-btn--sm"
+              style={{ background: "#9a3b2e", color: "#fff", border: "none" }}
+              disabled={pending}
+              onClick={() =>
+                startTransition(async () => {
+                  const result = await deleteUnusedIngredient({ ingredientId });
+                  if (!result.ok) {
+                    setError(result.error);
+                    setConfirming(false);
+                    return;
+                  }
+                  router.push("/ingredienser");
+                  router.refresh();
+                })
+              }
+            >
+              {pending ? "Sletter …" : "Ja, slett"}
+            </button>
+            <button
+              type="button"
+              className="em-btn em-btn--ghost em-btn--sm"
+              disabled={pending}
+              onClick={() => setConfirming(false)}
+            >
+              Avbryt
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="em-btn em-btn--ghost em-btn--sm"
+            style={{ color: "#9a3b2e" }}
+            onClick={() => setConfirming(true)}
+          >
+            <Icon name="close" size={12} /> Slett ingrediensen
+          </button>
+        )
+      ) : null}
+      {error ? (
+        <p role="alert" style={{ color: "#9a3b2e", fontSize: 12.5, marginBottom: 0 }}>
+          {error}
+        </p>
+      ) : null}
+    </section>
+  );
+}

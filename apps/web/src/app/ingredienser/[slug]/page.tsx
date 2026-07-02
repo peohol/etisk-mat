@@ -40,6 +40,12 @@ import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { loadGapHintsForIngredient } from "@/lib/supabase/ingredient-gap-hint";
 import { loadEntityImageView } from "@/lib/supabase/entity-image";
 import { EntityImageAdmin } from "@/components/entity-image/EntityImageAdmin";
+import { buildIngredientAdminExtras } from "@/lib/ingredient-admin-data";
+import {
+  DataBorrowAdminModule,
+  UnusedIngredientAdminModule,
+  WelfareSourceAdminModule,
+} from "./IngredientAdminModules";
 import { HeroImageOverlay } from "@/components/entity-image/HeroImageOverlay";
 import { GapFillModule, type GapHintView } from "./GapFillModule";
 
@@ -457,6 +463,13 @@ export default async function IngredientDetailPage({
   const gapHints = isAdmin
     ? await loadGapHintsForIngredient(ingredient.id)
     : new Map<string, never>();
+  // Admin-tilleggene (ADR 0152): datalån, kildedyr og «ikke i bruk» redigeres direkte på siden.
+  const adminExtras = isAdmin
+    ? await buildIngredientAdminExtras({
+        ingredientId: ingredient.id,
+        isCatalog: Boolean(published),
+      })
+    : null;
   const gapModuleFor = (
     dimension: "nutrition" | "environment" | "welfare" | "price",
     missing: boolean,
@@ -623,6 +636,21 @@ export default async function IngredientDetailPage({
                 ) : null}
               </div>
             ) : null}
+            {/* Admin (ADR 0152): lån data fra en lignende ingrediens – direkte i kortet. Vises når
+                næring/vekt mangler, eller når et lån allerede er aktivt (for å endre/fjerne det). */}
+            {adminExtras &&
+            (adminExtras.borrow ||
+              evidence.length === 0 ||
+              ingredient.densityGramPerMl === undefined) ? (
+              <DataBorrowAdminModule
+                ingredientId={ingredient.id}
+                slug={slug}
+                lenders={adminExtras.lenders}
+                current={adminExtras.borrow}
+                missingNutrition={evidence.length === 0}
+                missingDensity={ingredient.densityGramPerMl === undefined}
+              />
+            ) : null}
             {gapModuleFor("nutrition", evidence.length === 0)}
           </Section>
 
@@ -642,7 +670,9 @@ export default async function IngredientDetailPage({
             footer={gapModuleFor("environment", environmentScore === null)}
           />
 
-          {/* Velferd kun for animalske ingredienser (relevant); plante → ingen boks. */}
+          {/* Velferd kun for animalske ingredienser (relevant); plante → ingen boks. Admin får
+              kildedyr-valget direkte i kortet (ADR 0152); «fyll hull»-modulen dekker tilfellene
+              kildedyr-valget ikke løser (f.eks. utenlandske meieriprodukter). */}
           {welfareApplicable ? (
             <DimensionScoreSection
               title="Dyrevelferdsskår (beregnet)"
@@ -651,7 +681,23 @@ export default async function IngredientDetailPage({
               sources={welfareSources}
               footerText="Vurdert etter Welfare Quality-prinsippene"
               missingText="Vi mangler gode nok dyrevelferdsdata for denne ingrediensen ennå. Vi jobber med saken."
-              footer={gapModuleFor("welfare", welfareScore === null)}
+              footer={
+                <>
+                  {adminExtras && (adminExtras.welfareEligible || adminExtras.welfare) ? (
+                    <WelfareSourceAdminModule
+                      ingredientId={ingredient.id}
+                      slug={slug}
+                      current={adminExtras.welfare}
+                      eligible={adminExtras.welfareEligible}
+                      {...(adminExtras.welfareIneligibleReason
+                        ? { ineligibleReason: adminExtras.welfareIneligibleReason }
+                        : {})}
+                    />
+                  ) : (
+                    gapModuleFor("welfare", welfareScore === null)
+                  )}
+                </>
+              }
             />
           ) : null}
 
@@ -720,6 +766,9 @@ export default async function IngredientDetailPage({
             {gapModuleFor("price", price == null)}
           </Section>
 
+          {/* Admin (ADR 0152): når vekt-/tetthetsdata mangler helt, finnes ikke «Volum og vekt»-
+              kortet – da ligger lånemuligheten i næringskortet (samme modul dekker begge). */}
+
           {conversions.length > 0 ? (
             <Section title="Volum og vekt">
               <div className="em-nutri">
@@ -761,6 +810,15 @@ export default async function IngredientDetailPage({
           ) : null}
         </aside>
       </div>
+
+      {/* Admin (ADR 0152): «ikke i bruk»-melding nederst, med sletting for databasens egne rader. */}
+      {adminExtras?.unused ? (
+        <UnusedIngredientAdminModule
+          ingredientId={ingredient.id}
+          name={ingredient.canonicalName}
+          deletable={adminExtras.deletable}
+        />
+      ) : null}
     </div>
   );
 }

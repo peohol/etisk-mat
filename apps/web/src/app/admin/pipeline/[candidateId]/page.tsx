@@ -241,7 +241,7 @@ export default async function AdminRecipeReviewPage({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <BackLink href="/admin/pipeline">Pipeline</BackLink>
+      <BackLink href="/admin/gaps">Mangler og forslag</BackLink>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold text-gray-900">{title}</h1>
         {(() => {

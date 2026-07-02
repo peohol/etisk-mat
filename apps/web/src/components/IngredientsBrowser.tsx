@@ -15,6 +15,8 @@ export interface BrowsableIngredient {
   /** Bilde av ingrediensen (ADR 0150); placeholder når det mangler. */
   imageUrl?: string;
   searchText: string;
+  /** «Ikke i bruk»-merking (ADR 0152). Settes KUN når betrakteren er admin. */
+  unused?: boolean;
 }
 
 export interface IngredientGroup {
@@ -62,7 +64,14 @@ function IngredientCardLink({ ingredient }: { ingredient: BrowsableIngredient })
         </span>
       )}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 600, fontSize: 15 }}>{ingredient.name}</div>
+        <div style={{ fontWeight: 600, fontSize: 15 }}>
+          {ingredient.name}
+          {ingredient.unused ? (
+            <span style={{ color: "#b91c1c", fontSize: 12, fontWeight: 700, marginLeft: 8 }}>
+              Ikke i bruk
+            </span>
+          ) : null}
+        </div>
         {ingredient.alias ? (
           <div className="em-faint" style={{ fontSize: 12 }}>
             {ingredient.alias}

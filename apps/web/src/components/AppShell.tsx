@@ -14,7 +14,16 @@ import { AUTH_CHANGED_EVENT } from "@/lib/auth-events";
 import { BreathingLogo } from "./BreathingLogo";
 import { SuggestionGroup, SuggestionRow } from "./SearchSuggestion";
 import { startNavigationLoading } from "./NavigationLoader";
-import { buildNav, leafActive, type NavGroup } from "./app-nav";
+import {
+  ADMIN_LABEL,
+  badgeCountForHref,
+  buildNav,
+  EMPTY_ADMIN_TASK_COUNTS,
+  leafActive,
+  type AdminTaskCountsView,
+  type NavGroup,
+} from "./app-nav";
+import { fetchAdminTaskCounts } from "@/lib/admin-task-counts";
 
 /* Selve navigasjonsdataene (toppnav/bunnfaner) bor i ./app-nav, så de kan enhetstestes uten React
    og utvides ett sted. AppShell står for oppførselen rundt dem (nedtrekk, oppsprett, søk). */
@@ -266,12 +275,18 @@ function DesktopNavGroup({
   open,
   onOpen,
   onClose,
+  triggerBadge = 0,
+  badgeForHref,
 }: {
   item: NavGroup;
   pathname: string;
   open: boolean;
   onOpen: () => void;
   onClose: () => void;
+  /** Samlet tallindikator på selve gruppeknappen (0 = ingen). Brukes av «Admin»-gruppa. */
+  triggerBadge?: number;
+  /** Tallindikator per underside (0 = ingen). Brukes av «Admin»-gruppa. */
+  badgeForHref?: (href: string) => number;
 }) {
   return (
     <div
@@ -293,24 +308,41 @@ function DesktopNavGroup({
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => (open ? onClose() : onOpen())}
+        style={{ position: "relative" }}
       >
         <Icon name={item.icon} size={15} />
         <span className="emd-nav__label">{item.label}</span>
         <Icon name="chevronDown" size={13} />
+        {triggerBadge > 0 ? (
+          <span
+            className="em-navbadge"
+            aria-label={`${triggerBadge} oppgave${triggerBadge === 1 ? "" : "r"} venter`}
+          >
+            {triggerBadge > 99 ? "99+" : triggerBadge}
+          </span>
+        ) : null}
       </button>
       <div className={`emd-navmenu${open ? " is-open" : ""}`} role="menu">
-        {item.items.map((leaf) => (
-          <Link
-            key={leaf.href}
-            href={leaf.href}
-            role="menuitem"
-            data-active={leafActive(pathname, leaf.href)}
-            onClick={onClose}
-          >
-            <Icon name={leaf.icon} size={16} />
-            <span>{leaf.label}</span>
-          </Link>
-        ))}
+        {item.items.map((leaf) => {
+          const badge = badgeForHref?.(leaf.href) ?? 0;
+          return (
+            <Link
+              key={leaf.href}
+              href={leaf.href}
+              role="menuitem"
+              data-active={leafActive(pathname, leaf.href)}
+              onClick={onClose}
+            >
+              <Icon name={leaf.icon} size={16} />
+              <span>{leaf.label}</span>
+              {badge > 0 ? (
+                <span className="em-navbadge em-navbadge--inline" aria-hidden="true">
+                  {badge > 99 ? "99+" : badge}
+                </span>
+              ) : null}
+            </Link>
+          );
+        })}
       </div>
     </div>
   );
@@ -323,9 +355,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   // lukkes deterministisk når man velger en underside (ingen CSS-hover som «henger» etterpå).
   const [openGroup, setOpenGroup] = useState<string | null>(null);
 
-  // For admins henges «Admin» (tannhjul) under «Mine sider»; for alle andre finnes punktet ikke.
+  // For admins vises en egen «Admin»-gruppe (tannhjul); for alle andre finnes den ikke.
   const [isAdmin, setIsAdmin] = useState(false);
   const nav = useMemo(() => buildNav(isAdmin), [isAdmin]);
+  // Ventende admin-oppgaver (ADR 0152): rød tallindikator på Admin-knappen (totalen) og på
+  // undersidene i nedtrekket. Hentes kun for admins.
+  const [adminCounts, setAdminCounts] = useState<AdminTaskCountsView>(EMPTY_ADMIN_TASK_COUNTS);
 
   // Admin-status hentes KLIENT-side (ikke i rot-layouten), så de offentlige sidene forblir statiske –
   // auth-sjekken holdes utenfor sidegjengivelsen (Codex P2, PR #267). Oppdaterer KUN ved svar (aldri
@@ -336,6 +371,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       .then((res) => (res.ok ? (res.json() as Promise<{ isAdmin: boolean }>) : null))
       .then((json) => {
         if (json) setIsAdmin(json.isAdmin);
+        if (json?.isAdmin) {
+          // Oppgavetallene hentes separat (tyngre kall, delt kortlevd cache med admin-menyen) og
+          // feiler stille – de er pynt.
+          fetchAdminTaskCounts().then((counts) => {
+            if (counts) setAdminCounts(counts);
+          });
+        }
       })
       .catch(() => {
         /* avbrutt eller feilet – admin-lenke er valgfri */
@@ -404,6 +446,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                   open={openGroup === item.label}
                   onOpen={() => setOpenGroup(item.label)}
                   onClose={() => setOpenGroup(null)}
+                  triggerBadge={item.label === ADMIN_LABEL ? adminCounts.total : 0}
+                  badgeForHref={
+                    item.label === ADMIN_LABEL
+                      ? (href) => badgeCountForHref(href, adminCounts)
+                      : undefined
+                  }
                 />
               ),
             )}
@@ -434,18 +482,27 @@ export function AppShell({ children }: { children: ReactNode }) {
       <nav className="em-tabbar">
         {openItems ? (
           <div className="em-tabmenu" role="menu">
-            {openItems.items.map((leaf) => (
-              <Link
-                key={leaf.href}
-                href={leaf.href}
-                role="menuitem"
-                data-active={leafActive(pathname, leaf.href)}
-                onClick={() => setOpenGroup(null)}
-              >
-                <Icon name={leaf.icon} size={18} />
-                <span>{leaf.label}</span>
-              </Link>
-            ))}
+            {openItems.items.map((leaf) => {
+              const badge =
+                openItems.label === ADMIN_LABEL ? badgeCountForHref(leaf.href, adminCounts) : 0;
+              return (
+                <Link
+                  key={leaf.href}
+                  href={leaf.href}
+                  role="menuitem"
+                  data-active={leafActive(pathname, leaf.href)}
+                  onClick={() => setOpenGroup(null)}
+                >
+                  <Icon name={leaf.icon} size={18} />
+                  <span>{leaf.label}</span>
+                  {badge > 0 ? (
+                    <span className="em-navbadge em-navbadge--inline" aria-hidden="true">
+                      {badge > 99 ? "99+" : badge}
+                    </span>
+                  ) : null}
+                </Link>
+              );
+            })}
           </div>
         ) : null}
         {nav.map((item) =>
@@ -468,9 +525,18 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-haspopup="true"
               aria-expanded={openGroup === item.label}
               onClick={() => setOpenGroup(openGroup === item.label ? null : item.label)}
+              style={{ position: "relative" }}
             >
               <Icon name={item.icon} size={21} strokeWidth={item.match(pathname) ? 2 : 1.7} />
               <span>{item.mobileLabel ?? item.label}</span>
+              {item.label === ADMIN_LABEL && adminCounts.total > 0 ? (
+                <span
+                  className="em-navbadge em-navbadge--tab"
+                  aria-label={`${adminCounts.total} oppgaver venter`}
+                >
+                  {adminCounts.total > 99 ? "99+" : adminCounts.total}
+                </span>
+              ) : null}
             </button>
           ),
         )}

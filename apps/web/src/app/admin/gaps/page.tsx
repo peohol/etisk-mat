@@ -1,16 +1,46 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { IngredientGapDimension } from "@etisk-mat/domain";
+import { pendingReviewCandidateIds } from "@etisk-mat/domain";
+import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { computeIngredientGaps } from "@/data/ingredient-gaps";
 import { loadIngredientGapHints } from "@/lib/supabase/ingredient-gap-hint";
-import { EmptyState, PageHeader, Pill } from "../_components/admin-ui";
+import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
+import { loadIngredientWelfareSources } from "@/lib/supabase/ingredient-welfare-source";
+import { loadIngredientDataBorrows } from "@/lib/supabase/ingredient-data-borrow";
+import { loadSubstitutionsForRecipe } from "@/lib/supabase/ingredient-substitution";
+import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
+import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
+import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
+import { loadPublishedIngredients } from "@/data/published-ingredients";
+import { loadPipelineAdminData } from "@/data/pipeline-admin";
+import { loadAllReviewIssues, openIssueCountByCandidate } from "@/data/review-issue";
+import {
+  buildGapFillReviewItems,
+  buildNutritionGapPointers,
+  gapKey,
+  loadAgentGapFillEntries,
+} from "@/data/agent-gap-fill-suggestions";
+import {
+  appliedSuggestionKey,
+  loadAgentSubstitutionEntries,
+  resolveAgentSuggestions,
+  type DisplayRecipeLines,
+} from "@/data/agent-substitution-suggestions";
+import { publishedRecipeViews } from "@/lib/recipe-data";
+import { nameByIngredientId } from "@/data/recipe-edit-facts";
+import { candidateStatusLabel } from "../_components/labels";
+import { EmptyState, PageHeader, Pill, Section } from "../_components/admin-ui";
+import { GapFillReview } from "./GapFillReview";
+import { NutritionGapNotice, type NutritionGapPointerWithSlug } from "./NutritionGapNotice";
+import { AgentSuggestionsReview } from "./AgentSuggestionsReview";
 
 export const metadata: Metadata = {
   title: "Mangler (admin) – Etisk mat",
   robots: { index: false, follow: false },
 };
 
-// Beregner hull + leser hint per forespørsel – kan ikke være statisk.
+// Beregner hull + leser forslag/beslutninger per forespørsel – kan ikke være statisk.
 export const dynamic = "force-dynamic";
 
 const DIMENSION_LABELS: Record<IngredientGapDimension, string> = {
@@ -24,12 +54,131 @@ function hintKey(ingredientId: string, dimension: string): string {
   return `${ingredientId}::${dimension}`;
 }
 
-export default async function AdminGapsPage() {
-  const [gaps, hints] = await Promise.all([computeIngredientGaps(), loadIngredientGapHints()]);
-  const hintByKey = new Map(hints.map((hint) => [hintKey(hint.ingredientId, hint.dimension), hint]));
+const mapRecipeId = createFixtureIdToUuidMapper();
 
-  // Per ingrediens: de manglende dimensjonene som IKKE er skjult (dismissed). Dekkede dimensjoner er
-  // allerede utenfor `gaps`; håndterte faller av av seg selv.
+/**
+ * «Mangler» er admin-flatens samlede oppgaveliste (ADR 0152): alt som venter på en avgjørelse eller
+ * mangler data, med lenker RETT til siden og kortet der endringen faktisk gjøres. Slår sammen den
+ * tidligere Forslag-siden (gap-fill), byttealternativ-forslagene og oppskrifter til vurdering.
+ */
+export default async function AdminGapsPage() {
+  const [
+    gaps,
+    hints,
+    adminEvidence,
+    welfareSources,
+    borrows,
+    recipeDecisions,
+    reviewResolutions,
+    publishedIngredients,
+    views,
+  ] = await Promise.all([
+    computeIngredientGaps(),
+    loadIngredientGapHints(),
+    loadActiveAdminEvidenceByIngredientId(),
+    loadIngredientWelfareSources(),
+    loadIngredientDataBorrows(),
+    loadRecipeReviewDecisions(),
+    loadReviewResolutions(),
+    loadPublishedIngredients(),
+    publishedRecipeViews(),
+  ]);
+
+  // ── 1) Oppskrifter som venter på vurdering (fra pipelinen) ────────────────────────────────────
+  const pipeline = loadPipelineAdminData();
+  const decidedCandidateIds = new Set(recipeDecisions.map((decision) => decision.candidateId));
+  const pendingCandidateIds = new Set(
+    pendingReviewCandidateIds(
+      pipeline.candidates
+        .filter((candidate) => candidate.status === "needs_review")
+        .map((candidate) => candidate.id),
+      recipeDecisions,
+    ),
+  );
+  const openIssues = openIssueCountByCandidate(loadAllReviewIssues(), reviewResolutions);
+  const candidateRows = pipeline.candidates
+    .filter(
+      (candidate) =>
+        candidate.status !== "rejected" &&
+        ((candidate.status === "needs_review" && pendingCandidateIds.has(candidate.id)) ||
+          (openIssues.get(candidate.id) ?? 0) > 0),
+    )
+    .map((candidate) => ({
+      id: candidate.id,
+      title: candidate.sourceTitle ?? candidate.recipeId ?? "Uten tittel",
+      status: candidateStatusLabel(candidate.status),
+      needsDecision:
+        candidate.status === "needs_review" && !decidedCandidateIds.has(candidate.id),
+      openIssues: openIssues.get(candidate.id) ?? 0,
+    }));
+
+  // ── 2) Forslag til gjennomgang (gap-fill, ADR 0147) ──────────────────────────────────────────
+  const approvedKeys = new Set<string>();
+  for (const [ingredientId, evidence] of adminEvidence) {
+    for (const item of evidence) {
+      if (item.dimension) approvedKeys.add(gapKey(ingredientId, item.dimension));
+    }
+  }
+  for (const source of welfareSources) {
+    approvedKeys.add(gapKey(source.ingredientId, "welfare"));
+  }
+  for (const borrow of borrows) {
+    if (borrow.nutritionFromId) approvedKeys.add(gapKey(borrow.ingredientId, "nutrition"));
+  }
+  const dismissedKeys = new Set<string>();
+  for (const hint of hints) {
+    if (hint.status === "dismissed") dismissedKeys.add(gapKey(hint.ingredientId, hint.dimension));
+  }
+  const entries = loadAgentGapFillEntries();
+  const gapFillItems = buildGapFillReviewItems(
+    entries,
+    approvedKeys,
+    dismissedKeys,
+    eligibleWelfareIngredientIds(),
+  );
+  const slugByIngredientId = new Map(
+    publishedIngredients.map((ingredient) => [ingredient.id, ingredient.slug] as const),
+  );
+  const nutritionPointers: NutritionGapPointerWithSlug[] = buildNutritionGapPointers(
+    entries,
+    approvedKeys,
+    dismissedKeys,
+  ).map((pointer) => {
+    const slug = slugByIngredientId.get(pointer.ingredientId);
+    return slug ? { ...pointer, slug } : pointer;
+  });
+
+  // ── 3) KI-foreslåtte byttealternativer (ADR 0124/0140) ───────────────────────────────────────
+  const suggestionEntries = loadAgentSubstitutionEntries();
+  const suggestionRecipeIds = new Set(suggestionEntries.map((entry) => entry.recipeId));
+  const appliedKeys = new Set<string>();
+  for (const view of views) {
+    if (!suggestionRecipeIds.has(view.id)) continue;
+    const stored = await loadSubstitutionsForRecipe(mapRecipeId(view.id));
+    for (const sub of stored) {
+      if (sub.provenanceRunId !== undefined) {
+        appliedKeys.add(
+          appliedSuggestionKey(view.id, sub.recipeIngredientPosition, sub.provenanceRunId),
+        );
+      }
+    }
+  }
+  const displayRecipesById = new Map<string, DisplayRecipeLines>(
+    views.map((view) => [
+      view.id,
+      { lineNames: view.ingredients.map((line) => line.name) },
+    ]),
+  );
+  const agentSuggestions = resolveAgentSuggestions(
+    suggestionEntries,
+    displayRecipesById,
+    new Map(nameByIngredientId),
+    appliedKeys,
+  );
+
+  // ── 4) Manglende data per ingrediens (med lenker rett til riktig kort) ───────────────────────
+  const hintByKey = new Map(hints.map((hint) => [hintKey(hint.ingredientId, hint.dimension), hint]));
+  const welfareEligible = eligibleWelfareIngredientIds();
   const rows = gaps
     .map((gap) => ({
       ...gap,
@@ -41,70 +190,166 @@ export default async function AdminGapsPage() {
         .filter((entry) => entry.hint?.status !== "dismissed"),
     }))
     .filter((gap) => gap.dimensions.length > 0);
-
   const totalGaps = rows.reduce((sum, row) => sum + row.dimensions.length, 0);
   const awaitingAgent = rows.reduce(
     (sum, row) => sum + row.dimensions.filter((d) => d.hint?.status === "submitted").length,
     0,
   );
 
+  /** Anker på ingredienssiden der mangelen faktisk fikses (ADR 0152). */
+  const anchorFor = (ingredientId: string, dimension: IngredientGapDimension): string => {
+    if (dimension === "nutrition") return "laan";
+    if (dimension === "welfare" && welfareEligible.has(ingredientId)) return "kildedyr";
+    return `gap-${dimension}`;
+  };
+
+  const nothingToDo =
+    candidateRows.length === 0 &&
+    gapFillItems.length === 0 &&
+    agentSuggestions.length === 0 &&
+    nutritionPointers.length === 0 &&
+    rows.length === 0;
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
       <PageHeader
-        title="Mangler"
-        lede="Ingrediensene under mangler data på én eller flere dimensjoner (næring, miljø, dyrevelferd eller pris). Lista oppdaterer seg selv – så snart dataen finnes, faller ingrediensen av. Trykk på en dimensjon for å gå til ingrediensen og legge inn en kommentar eller kilde som sendes til agentene."
+        title="Mangler og forslag"
+        lede="Alt som venter på deg, samlet på ett sted: oppskrifter som må vurderes, forslag du kan godkjenne med ett klikk, og data som mangler. Hver lenke tar deg rett til siden og kortet der endringen gjøres."
       />
 
-      {rows.length === 0 ? (
+      {nothingToDo ? (
         <div className="mt-8">
-          <EmptyState>Ingen kjente mangler akkurat nå.</EmptyState>
+          <EmptyState>🎉 Ingenting venter på deg akkurat nå.</EmptyState>
         </div>
-      ) : (
-        <div className="mt-6">
-          <p className="text-sm text-gray-600">
-            {totalGaps} mangel(er) på {rows.length} ingrediens(er)
-            {awaitingAgent > 0 ? ` · ${awaitingAgent} sendt til agent` : ""}.
-          </p>
-          <div className="mt-4 flex flex-col gap-3">
-            {rows.map((row) => (
-              <div key={row.ingredientId} className="em-card em-card--pad">
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      ) : null}
+
+      {candidateRows.length > 0 ? (
+        <Section
+          title="Oppskrifter som venter på deg"
+          count={candidateRows.length}
+          description="Nye oppskrifter som er ferdig behandlet av systemet og trenger et ja eller nei fra deg – eller har spørsmål du må svare på."
+        >
+          <ul className="space-y-2">
+            {candidateRows.map((candidate) => (
+              <li key={candidate.id} className="em-card p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium text-gray-900">{candidate.title}</span>
+                  <Pill tone={candidate.status.tone}>{candidate.status.label}</Pill>
+                </div>
+                <p className="mt-2 text-sm">
                   <Link
-                    href={`/ingredienser/${row.slug}`}
-                    style={{ fontWeight: 600, fontSize: 15, textDecoration: "none", color: "inherit" }}
+                    href={`/admin/pipeline/${candidate.id}`}
+                    className="font-medium text-amber-800 hover:underline"
                   >
-                    {row.name}
+                    {candidate.needsDecision
+                      ? "Vurder oppskriften →"
+                      : candidate.openIssues === 1
+                        ? "1 spørsmål å svare på →"
+                        : `${candidate.openIssues} spørsmål å svare på →`}
                   </Link>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    {row.dimensions.map(({ dimension, hint }) => (
-                      <Link
-                        key={dimension}
-                        href={`/ingredienser/${row.slug}#gap-${dimension}`}
-                        className="em-chip em-chip--neutral"
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 6,
-                          textDecoration: "none",
-                          color: "inherit",
-                        }}
-                        title="Åpne ingrediensen og legg inn kommentar/kilde"
-                      >
-                        {DIMENSION_LABELS[dimension]}
-                        {hint?.status === "submitted" ? (
-                          <Pill tone="info">Sendt til agent</Pill>
-                        ) : (
-                          <Pill tone="warning">Mangler</Pill>
-                        )}
-                      </Link>
-                    ))}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
+      {pipeline.inbox.length > 0 ? (
+        <p className="mt-4 text-sm text-gray-600">
+          {pipeline.inbox.length === 1
+            ? "1 ny oppskrift ligger i innboksen og venter på å bli behandlet av systemet."
+            : `${pipeline.inbox.length} nye oppskrifter ligger i innboksen og venter på å bli behandlet av systemet.`}{" "}
+          Du trenger ikke gjøre noe med dem ennå.
+        </p>
+      ) : null}
+
+      <Section
+        title="Forslag du kan godkjenne"
+        count={gapFillItems.length}
+        description="Systemet har lett i godkjente kilder og funnet verdier for ingredienser som mangler pris, klima- og miljøtall eller dyrevelferd. Godkjenn med ett klikk – verdien vises umiddelbart."
+      >
+        <GapFillReview items={gapFillItems} />
+      </Section>
+
+      {agentSuggestions.length > 0 ? (
+        <Section
+          title="Foreslåtte byttealternativer"
+          count={agentSuggestions.length}
+          description="Forslag til hva en ingrediens i en oppskrift kan byttes med. Godkjenn dem du vil ta i bruk – de vises på oppskriftssiden."
+        >
+          <AgentSuggestionsReview suggestions={agentSuggestions} />
+        </Section>
+      ) : null}
+
+      {nutritionPointers.length > 0 ? (
+        <Section
+          title="Mangler næringsinnhold"
+          count={nutritionPointers.length}
+          description="Næringsinnhold fylles ved å låne fra en lignende ingrediens – det gjør du direkte på ingredienssiden."
+        >
+          <NutritionGapNotice pointers={nutritionPointers} />
+        </Section>
+      ) : null}
+
+      <Section
+        title="Mangler data"
+        count={totalGaps}
+        description="Ingrediensene under mangler data på én eller flere områder. Lista oppdaterer seg selv – så snart dataen finnes, faller ingrediensen av. Trykk på et område for å gå rett til kortet på ingredienssiden der du kan fikse det."
+      >
+        {rows.length === 0 ? (
+          <EmptyState>Ingen kjente datamangler akkurat nå.</EmptyState>
+        ) : (
+          <>
+            <p className="text-sm text-gray-600">
+              {totalGaps} mangel(er) på {rows.length} ingrediens(er)
+              {awaitingAgent > 0 ? ` · ${awaitingAgent} sendt til systemet` : ""}.
+            </p>
+            <div className="mt-4 flex flex-col gap-3">
+              {rows.map((row) => (
+                <div key={row.ingredientId} className="em-card em-card--pad">
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    <Link
+                      href={`/ingredienser/${row.slug}`}
+                      style={{
+                        fontWeight: 600,
+                        fontSize: 15,
+                        textDecoration: "none",
+                        color: "inherit",
+                      }}
+                    >
+                      {row.name}
+                    </Link>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                      {row.dimensions.map(({ dimension, hint }) => (
+                        <Link
+                          key={dimension}
+                          href={`/ingredienser/${row.slug}#${anchorFor(row.ingredientId, dimension)}`}
+                          className="em-chip em-chip--neutral"
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 6,
+                            textDecoration: "none",
+                            color: "inherit",
+                          }}
+                          title="Åpne ingredienssiden der dette kan fikses"
+                        >
+                          {DIMENSION_LABELS[dimension]}
+                          {hint?.status === "submitted" ? (
+                            <Pill tone="info">Sendt til systemet</Pill>
+                          ) : (
+                            <Pill tone="warning">Mangler</Pill>
+                          )}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+              ))}
+            </div>
+          </>
+        )}
+      </Section>
     </main>
   );
 }

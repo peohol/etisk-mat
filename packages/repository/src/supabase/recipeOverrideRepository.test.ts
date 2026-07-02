@@ -92,6 +92,7 @@ describe("SupabaseRecipeOverrideRepository", () => {
       {
         recipe_id: "recipe-eggerore",
         ingredients: [line("ing-egg", 150)],
+        presentation: null,
         updated_by: "admin@etiskmat.no",
         created_at: "2026-06-29T00:00:00Z",
         updated_at: "2026-06-29T00:00:00Z",
@@ -101,6 +102,8 @@ describe("SupabaseRecipeOverrideRepository", () => {
     expect(all).toHaveLength(1);
     expect(all[0]?.recipeId).toBe("recipe-eggerore");
     expect(all[0]?.updatedBy).toBe("admin@etiskmat.no");
+    // presentation null → utelatt i domeneobjektet.
+    expect(all[0]?.presentation).toBeUndefined();
   });
 
   it("findByRecipeId returnerer overlegget, eller null", async () => {
@@ -109,14 +112,18 @@ describe("SupabaseRecipeOverrideRepository", () => {
       {
         recipe_id: "recipe-eggerore",
         ingredients: [line("ing-egg", 150)],
+        presentation: { equipment: ["stekepanne"] },
         updated_by: null,
         created_at: "2026-06-29T00:00:00Z",
         updated_at: "2026-06-29T00:00:00Z",
       },
     ]);
     expect((await repo(store).findByRecipeId("recipe-eggerore"))?.recipeId).toBe("recipe-eggerore");
-    // updated_by null → utelatt i domeneobjektet.
+    // updated_by null → utelatt i domeneobjektet; presentasjonen (ADR 0152) mappes med.
     expect((await repo(store).findByRecipeId("recipe-eggerore"))?.updatedBy).toBeUndefined();
+    expect(
+      (await repo(store).findByRecipeId("recipe-eggerore"))?.presentation?.equipment,
+    ).toEqual(["stekepanne"]);
     expect(await repo(store).findByRecipeId("recipe-finnes-ikke")).toBeNull();
   });
 });

@@ -7,7 +7,7 @@ import generated from "./agent-gap-fill-suggestions.generated.json";
  * begreper lekker ut i UI-et – kun «pris», «klima- og miljøtall», ingrediensnavn og en tydelig verdi.
  *
  * Selve tallet i et forslag er alltid deterministisk hentet av kode mot en godkjent kilde (prinsipp 9);
- * admin gjør bare selve godkjenningen (som materialiserer verdien live, se `admin/gap-fill/actions.ts`).
+ * admin gjør bare selve godkjenningen (som materialiserer verdien live, se `admin/gaps/gap-fill-actions.ts`).
  */
 
 /** Den deterministiske kandidaten et forslag hentet (formen varierer per dimensjon). */

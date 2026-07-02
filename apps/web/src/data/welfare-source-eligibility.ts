@@ -7,7 +7,7 @@ import { loadPipelineReference } from "@/data/published-recipes";
  * Delt regel for HVILKE ingredienser som kan få et kildedyr (ADR 0136). Kildedyr-klassifisering gjelder
  * KUN animalske ingredienser (speiler `ANIMAL_CATEGORIES` i `welfareScoreV1`), og utenlandske
  * meieriprodukter (f.eks. parmesan) holdes bevisst ute – de norske velferdsrubrikkene gjelder ikke for
- * dem (Codex P2). Én kilde til denne regelen, delt av kildedyr-admin (`/admin/welfare-source`) og
+ * dem (Codex P2). Én kilde til denne regelen, delt av kildedyr-modulen på ingredienssiden og
  * «fyll hull»-godkjenningen, så de tre stedene aldri kan divergere.
  */
 const ANIMAL_CATEGORIES: ReadonlySet<Ingredient["category"]> = new Set([

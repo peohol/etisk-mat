@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { ResolvedAgentSuggestion } from "@/data/agent-substitution-suggestions";
-import { approveSuggestion } from "./actions";
+import { approveSuggestion } from "./substitution-suggestion-actions";
 
 /**
  * Admin-review av KI-foreslåtte substitusjoner (ADR 0124/0140, spor A). Hvert forslag vises med
@@ -43,14 +43,9 @@ export function AgentSuggestionsReview({
   }
 
   return (
-    <section className="mt-10">
-      <h2 className="text-lg font-semibold">KI-forslag til vurdering</h2>
-      <p className="mt-1 text-sm opacity-80">
-        Forslag fra agenten. Godkjenn dem du vil ta i bruk – de lagres som vanlige substitusjoner med
-        kilde «agent-forslag, godkjent av admin».
-      </p>
-      {error ? <p className="mt-3 text-sm text-red-700">{error}</p> : null}
-      <ul className="mt-4 space-y-3">
+    <div>
+      {error ? <p className="mb-3 text-sm text-red-700">{error}</p> : null}
+      <ul className="space-y-3">
         {suggestions.map((s) => {
           const done = approved.has(keyOf(s));
           return (
@@ -89,6 +84,6 @@ export function AgentSuggestionsReview({
           );
         })}
       </ul>
-    </section>
+    </div>
   );
 }
