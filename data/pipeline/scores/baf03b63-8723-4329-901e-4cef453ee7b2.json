@@ -10,7 +10,7 @@
       "confidence": 0.8430361309365831,
       "formulaVersion": "health-recipe@1.3.0",
       "dataVersion": "health-recipe-nutrient-profile@1.3.0",
-      "computedAt": "2026-07-03T07:20:56.906Z",
+      "computedAt": "2026-07-03T19:09:13.931Z",
       "explanation": {
         "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
         "factors": [
@@ -413,37 +413,37 @@
       "subjectId": "recipe-gresk-salat",
       "dimension": "environment",
       "basis": "per_100g",
-      "value": 55.77278845131715,
+      "value": 34.275105601193495,
       "confidence": 0.3581174438687394,
       "formulaVersion": "environment-recipe@1.1.0",
       "dataVersion": "environment-recipe-intensity@1.1.0",
-      "computedAt": "2026-07-03T07:20:56.906Z",
+      "computedAt": "2026-07-03T19:09:13.931Z",
       "explanation": {
         "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
         "factors": [
           {
             "label": "Klimagassutslipp",
-            "contribution": 16.70510431977125,
-            "value": 60.13837555117651,
+            "contribution": 5.599860822402154,
+            "value": 20.159498960647753,
             "weight": 0.2777777777777778,
             "evidenceIds": [
               "ev-pn-co2e-ing-mvt-feta",
               "ev-pn-co2e-ing-mvt-lok",
               "ev-pn-co2e-ing-mvt-olivenolje"
             ],
-            "note": "Delskår 60.1/100 (rettens massevektede intensitet: 2.980863 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            "note": "Delskår 20.2/100 (rettens massevektede intensitet: 14.911799 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
           },
           {
             "label": "Arealbeslag",
-            "contribution": 7.3205245555710015,
-            "value": 43.92314733342601,
+            "contribution": 1.1307650542269365,
+            "value": 6.78459032536162,
             "weight": 0.16666666666666666,
             "evidenceIds": [
               "ev-pn-land-ing-mvt-feta",
               "ev-pn-land-ing-mvt-lok",
               "ev-pn-land-ing-mvt-olivenolje"
             ],
-            "note": "Delskår 43.9/100 (rettens massevektede intensitet: 10.351439 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            "note": "Delskår 6.8/100 (rettens massevektede intensitet: 55.726978 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
           },
           {
             "label": "Pesticid- og økotoksisk belastning",
@@ -458,15 +458,15 @@
           },
           {
             "label": "Vannbruk",
-            "contribution": 1.232091794904709,
-            "value": 11.088826154142382,
+            "contribution": 0,
+            "value": 0,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-watersc-ing-mvt-feta",
               "ev-pn-watersc-ing-mvt-lok",
               "ev-pn-watersc-ing-mvt-olivenolje"
             ],
-            "note": "Delskår 11.1/100 (rettens massevektede intensitet: 46076.930935 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            "note": "Delskår 0.0/100 (rettens massevektede intensitet: 138775.808633 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
           },
           {
             "label": "Biodiversitet og avskoging",
@@ -482,8 +482,8 @@
           },
           {
             "label": "Eutrofiering og forsuring",
-            "contribution": 8.746165480360988,
-            "value": 78.71548932324889,
+            "contribution": 5.7755774238552045,
+            "value": 51.98019681469684,
             "weight": 0.1111111111111111,
             "evidenceIds": [
               "ev-pn-so2e-ing-mvt-feta",
@@ -493,7 +493,7 @@
               "ev-pn-po4e-ing-mvt-lok",
               "ev-pn-po4e-ing-mvt-olivenolje"
             ],
-            "note": "Delskår 78.7/100 (rettens massevektede intensitet: snitt av 19.651942 g SO2e/kg → 100 − 15·log2(1 + v/10) og 14.11295 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            "note": "Delskår 52.0/100 (rettens massevektede intensitet: snitt av 103.410216 g SO2e/kg → 100 − 15·log2(1 + v/10) og 64.599281 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
           }
         ],
         "evidenceIds": [
@@ -530,11 +530,11 @@
       "subjectId": "recipe-gresk-salat",
       "dimension": "ethics",
       "basis": "unspecified",
-      "value": 53.72097689737353,
+      "value": 42.113576275459515,
       "confidence": 0.27472984198117295,
       "formulaVersion": "ethics-recipe@1.1.0",
       "dataVersion": "ethics-recipe-composition@1.1.0",
-      "computedAt": "2026-07-03T07:20:56.906Z",
+      "computedAt": "2026-07-03T19:09:13.931Z",
       "explanation": {
         "summary": "Rettens etikkskår (ethics-recipe@1.1.0): geometrisk middel av rettens delskårer (dyrevelferd ikke vurdert).",
         "factors": [
@@ -548,11 +548,11 @@
           },
           {
             "label": "Miljø (rett)",
-            "contribution": 55.77278845131715,
-            "value": 55.77278845131715,
+            "contribution": 34.275105601193495,
+            "value": 34.275105601193495,
             "weight": 0.5,
             "evidenceIds": [],
-            "note": "55.8/100 (environment-recipe@1.1.0)"
+            "note": "34.3/100 (environment-recipe@1.1.0)"
           }
         ],
         "evidenceIds": [],

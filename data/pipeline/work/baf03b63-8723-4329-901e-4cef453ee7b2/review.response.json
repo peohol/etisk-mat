@@ -3,20 +3,20 @@
   "criticalFindings": [],
   "noncriticalFindings": [
     {
-      "category": "merge_identitet",
-      "detail": "Rødløk er kanonisert til «løk» (ing-mvt-lok) med alias «rødløk», i tråd med etablert praksis (coleslaw). Ernærings- og miljømessig er dette forsvarlig, men rødløk er strengt tatt en egen løksort; merk hvis en egen datapost for rødløk senere blir aktuell."
-    },
-    {
       "category": "skjult_usikkerhet",
-      "detail": "Miljøskåren (55,8) har full vektdekning (90/90), men lav konfidens (36 %) fordi flere ingredienser har delvis eller avledet miljødata. Bør vises som foreløpig."
+      "detail": "Etikk (42,1) og miljø (34,3) har lav konfidens (27 % / 36 %). Ærlig fremstilt i forklaring og forbehold; bør vises som «Foreløpig»."
     },
     {
       "category": "annet",
-      "detail": "Dyrevelferd er ikke vurdert: fetaost (meieri) mangler kildebelagt velferdsdata, så etikkskåren (53,7; 27 % konfidens) er beregnet uten dyrevelferd og er mer usikker. Ærlig fremstilt i forklaringen."
+      "detail": "Dyrevelferd er ikke vurdert – feta mangler kildebelagt velferdsdata, så etikk er beregnet kun av helse og miljø. Redaksjonens beskjed ba om å bruke verst stilte kildedyr, men uten kildebelagt velferdsdata dikter pipelinen ikke opp en verdi; dette er korrekt håndtert som «ikke vurdert»."
+    },
+    {
+      "category": "skjult_usikkerhet",
+      "detail": "Vannbruk-delskåren bidrar 0,0 selv om vannmelon er vannrik; dette gjenspeiler manglende vannbruksmapping på råvarenivå, ikke null vannbruk. Trekker allerede ned miljøkonfidensen."
     },
     {
       "category": "enhetskonvertering",
-      "detail": "ts-linjene (havsalt/pepper, 0,5 ts) er omregnet deterministisk til 2,5 ml (1 ts = 5 ml); væske- og gram-linjene er sporbare. Full massedekning (100 %)."
+      "detail": "Full massedekning (100 %). Løk (0,5 stk) løses via standardvekt; ml- og ts-linjer er sporbare. Ingen ugyldige omregninger funnet."
     }
   ],
   "requiredActions": [],

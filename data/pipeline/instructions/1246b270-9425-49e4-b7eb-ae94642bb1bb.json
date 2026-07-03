@@ -1,0 +1,12 @@
+{
+  "candidateId": "1246b270-9425-49e4-b7eb-ae94642bb1bb",
+  "instructions": [
+    {
+      "issueId": "issue-1246b270-9425-49e4-b7eb-ae94642bb1bb-ill_defined_quantity-line7",
+      "action": "set_quantity",
+      "instruction": "Kilden sier «toasted and buttered» uten mengde; 10 g er en normal mengde smør til én brødskive.",
+      "context": "Uklar/uspesifisert mengde (linje 8)",
+      "recordedAt": "2026-07-02T21:37:13.530162+00:00"
+    }
+  ]
+}

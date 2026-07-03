@@ -3,45 +3,31 @@
   "result": {
     "steps": [
       {
-        "id": "g-0",
+        "id": "s-ingredienser",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt: vannmelon, fetaost, rødløk, olivenolje, balsamicoeddik, havsalt og pepper.",
+        "text": "Finn frem alt du trenger: vannmelon, feta, en halv løk, olivenolje, balsamicoeddik, havsalt og pepper.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 0,
-            "displayQuantity": 200,
-            "displayUnit": "g"
+            "recipeIngredientPosition": 0
           },
           {
-            "recipeIngredientPosition": 1,
-            "displayQuantity": 200,
-            "displayUnit": "g"
+            "recipeIngredientPosition": 1
           },
           {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 0.5,
-            "displayUnit": "stk"
+            "recipeIngredientPosition": 2
           },
           {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 75,
-            "displayUnit": "ml"
+            "recipeIngredientPosition": 3
           },
           {
-            "recipeIngredientPosition": 4,
-            "displayQuantity": 75,
-            "displayUnit": "ml"
+            "recipeIngredientPosition": 4
           },
           {
-            "recipeIngredientPosition": 5,
-            "displayQuantity": 0.5,
-            "displayUnit": "ts"
+            "recipeIngredientPosition": 5
           },
           {
-            "recipeIngredientPosition": 6,
-            "displayQuantity": 0.5,
-            "displayUnit": "ts"
+            "recipeIngredientPosition": 6
           }
         ],
         "equipment": [],
@@ -50,63 +36,58 @@
         "dependsOn": []
       },
       {
-        "id": "g-1",
+        "id": "s-utstyr",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyr: en stor serveringsbolle, to små boller, et målebeger, en liten skål, et dørslag, kniv, skjærefjøl og måleskjeer.",
+        "text": "Finn frem utstyret: en stor salatbolle, to små boller (én til løken, én til fetaosten), et lite glass til dressingen, en liten skål til krydderet, et dørslag, et målebeger, måleskjeer, kniv og skjærefjøl.",
         "ingredientRefs": [],
         "equipment": [
-          "Serveringsbolle",
-          "Liten bolle (2 stk)",
-          "Målebeger",
-          "Liten skål",
-          "Dørslag",
-          "Kniv",
-          "Skjærefjøl",
-          "Måleskjeer"
+          "stor salatbolle",
+          "liten bolle",
+          "lite glass",
+          "liten skål",
+          "dørslag",
+          "målebeger",
+          "måleskjeer",
+          "kniv",
+          "skjærefjøl"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-2",
+        "id": "s-melon",
         "order": 2,
         "kind": "prep",
-        "text": "Del vannmelonen i passe biter og ha dem i serveringsbollen.",
+        "text": "Del vannmelonen i passe biter og ha dem i den store salatbollen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
           }
         ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Serveringsbolle"
-        ],
+        "equipment": [],
         "introducesContainers": [
           {
-            "id": "serveringsbolle",
-            "label": "serveringsbolle"
+            "id": "salatbolle",
+            "label": "salatbollen"
           }
         ],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-3",
+        "id": "s-lok",
         "order": 3,
         "kind": "prep",
-        "text": "Skjær rødløken i tynne skiver, skyll den i kaldt vann i dørslaget og ha den i en liten bolle (løkbollen).",
+        "text": "Skjær løken i tynne skiver og skyll dem i kaldt vann i dørslaget. Ha løken i en liten bolle (løkbollen).",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 2
           }
         ],
         "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Dørslag"
+          "dørslag"
         ],
         "introducesContainers": [
           {
@@ -118,10 +99,10 @@
         "dependsOn": []
       },
       {
-        "id": "g-4",
+        "id": "s-feta",
         "order": 4,
         "kind": "prep",
-        "text": "Bryt fetaosten i biter med hendene og ha dem i en liten bolle (fetabollen).",
+        "text": "Skjær eller smuldre fetaosten i biter og ha den i en liten bolle (fetabollen).",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 1
@@ -138,10 +119,10 @@
         "dependsOn": []
       },
       {
-        "id": "g-5",
+        "id": "s-dressing",
         "order": 5,
         "kind": "measure",
-        "text": "Mål opp olivenolje og balsamicoeddik i målebegeret (dressingbegeret).",
+        "text": "Mål opp olivenolje og balsamicoeddik i målebegeret og hell dem i et lite glass (dressingglasset).",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3,
@@ -155,19 +136,19 @@
           }
         ],
         "equipment": [
-          "Målebeger"
+          "målebeger"
         ],
         "introducesContainers": [
           {
-            "id": "dressingbeger",
-            "label": "dressingbegeret"
+            "id": "dressingglass",
+            "label": "dressingglasset"
           }
         ],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "g-6",
+        "id": "s-krydder",
         "order": 6,
         "kind": "measure",
         "text": "Mål opp havsalt og pepper i en liten skål (krydderskålen).",
@@ -183,13 +164,10 @@
             "displayUnit": "ts"
           }
         ],
-        "equipment": [
-          "Måleskjeer",
-          "Liten skål"
-        ],
+        "equipment": [],
         "introducesContainers": [
           {
-            "id": "krydderskal",
+            "id": "krydderskaal",
             "label": "krydderskålen"
           }
         ],
@@ -197,10 +175,10 @@
         "dependsOn": []
       },
       {
-        "id": "g-7",
+        "id": "s-bland",
         "order": 7,
         "kind": "combine",
-        "text": "Ha rødløken fra løkbollen og fetaosten fra fetabollen over vannmelonen i serveringsbollen, og bland alt forsiktig sammen.",
+        "text": "Ha løken fra løkbollen og fetaosten fra fetabollen over vannmelonen i salatbollen, og bland forsiktig sammen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -212,22 +190,24 @@
             "recipeIngredientPosition": 2
           }
         ],
-        "equipment": [
-          "Serveringsbolle"
-        ],
+        "equipment": [],
         "introducesContainers": [],
         "usesContainerIds": [
-          "serveringsbolle",
+          "salatbolle",
           "lokbolle",
           "fetabolle"
         ],
-        "dependsOn": []
+        "dependsOn": [
+          "s-melon",
+          "s-lok",
+          "s-feta"
+        ]
       },
       {
-        "id": "g-8",
+        "id": "s-server",
         "order": 8,
         "kind": "serve",
-        "text": "Hell dressingen fra dressingbegeret over salaten i serveringsbollen og dryss over krydderet fra krydderskålen før servering.",
+        "text": "Hell dressingen fra dressingglasset over salaten i salatbollen, dryss krydderet fra krydderskålen over, og server.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3
@@ -242,19 +222,21 @@
             "recipeIngredientPosition": 6
           }
         ],
-        "equipment": [
-          "Serveringsbolle"
-        ],
+        "equipment": [],
         "introducesContainers": [],
         "usesContainerIds": [
-          "serveringsbolle",
-          "dressingbeger",
-          "krydderskal"
+          "salatbolle",
+          "dressingglass",
+          "krydderskaal"
         ],
-        "dependsOn": []
+        "dependsOn": [
+          "s-bland",
+          "s-dressing",
+          "s-krydder"
+        ]
       }
     ],
-    "confidence": 0.7,
+    "confidence": 0.9,
     "status": "needs_review"
   }
 }
