@@ -223,8 +223,8 @@
   },
   {
     "ingredientId": "ing-mvt-feta",
-    "product": "Milk",
-    "label": "fetaost (Milk)",
-    "rationale": "Auto-mappet til P&N-kategori «Milk» (globalt snitt). Grov kategori – bør reviewes."
+    "product": "Cheese",
+    "label": "fetaost (Cheese)",
+    "rationale": "Feta er en ost; mappet til P&N «Cheese» (globalt ostesnitt). Rettet fra feilaktig «Milk» – en ost uten «ost»-stamme i navnet falt før tilbake på meieri→«Milk» og fikk melkas (for gunstige) miljøavtrykk (ADR 0159)."
   }
 ]
