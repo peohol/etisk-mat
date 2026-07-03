@@ -63,6 +63,14 @@ function stemPattern(stems: readonly string[]): RegExp {
 const CUTTING_ACTIONS = /(?<![\p{L}])(hakk|finhakk|grovhakk|kutt|skjær|del|snitt|skiv|tern|strimle)/iu;
 /** Røre-/blandehandlinger → sleiv/slikkepott. */
 const STIRRING_ACTIONS = /(?<![\p{L}])(rør|bland|vend)/iu;
+/**
+ * «Mål opp …»-fraser UTEN eksplisitt tall rett etter impliserer et måleredskap (Fase B-funn 2):
+ * mengden ligger da i `ingredientRefs`, ikke i trinnteksten. Står det et tall etter («mål opp
+ * 200 g» / «mål opp 2 dl»), avgjør enhets-grenene i stedet HVILKET redskap som impliseres – da
+ * skal ikke frasen alene dekke f.eks. et målebeger ved ren veiing. Tolererer presens/preteritum
+ * («måler/målte opp»).
+ */
+const MEASURE_UP_PHRASE = String.raw`(?<![\p{L}])mål(?:e|er|te)?\s+opp(?!\s*\d)(?![\p{L}])`;
 
 /**
  * Det kuraterte utstyrsvokabularet. Bevisst avgrenset til det R10 nevner + det som faktisk har
@@ -131,19 +139,27 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     label: "målebeger",
     kind: "container",
     stems: ["målebeger", "målebegre", "litermål"],
-    // Volumtall i teksten ELLER en «mål opp»-frase uten eksplisitt tall (mengden ligger da i
-    // ingredientRefs, ikke i trinnteksten – Fase B-funn 2).
-    impliedByActions:
-      /(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:dl|ml|cl|liter)(?![\p{L}])|(?<![\p{L}])mål(?:e)?\s+opp(?![\p{L}])/iu,
+    // Volumtall i teksten ELLER en tallfri «mål opp»-frase (se MEASURE_UP_PHRASE).
+    impliedByActions: new RegExp(
+      String.raw`(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:dl|ml|cl|liter)(?![\p{L}])|` +
+        MEASURE_UP_PHRASE,
+      "iu",
+    ),
   },
   {
     id: "maleskjeer",
     label: "måleskjeer",
     kind: "tool",
     stems: ["måleskje"],
-    // Skjemåltall i teksten ELLER en «mål opp»-frase uten eksplisitt tall (Fase B-funn 2).
-    impliedByActions:
-      /(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:ts|ss|teskje|spiseskje)(?![\p{L}])|(?<![\p{L}])mål(?:e)?\s+opp(?![\p{L}])/iu,
+    // Skjemåltall i teksten ELLER en tallfri «mål opp»-frase (se MEASURE_UP_PHRASE). Merk:
+    // måleskjeer er et standard håndredskap (tool + impliedByActions uten requireListed) og flagges
+    // i dag ALDRI som ubrukt av detektoren – frasen her er belte-og-bukser som holder vokabularets
+    // semantikk riktig hvis den skjermingen senere snevres inn.
+    impliedByActions: new RegExp(
+      String.raw`(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:ts|ss|teskje|spiseskje)(?![\p{L}])|` +
+        MEASURE_UP_PHRASE,
+      "iu",
+    ),
   },
   {
     id: "kjokkenvekt",

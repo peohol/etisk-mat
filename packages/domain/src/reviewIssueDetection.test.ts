@@ -181,7 +181,24 @@ describe("detectEquipmentReviewIssues", () => {
       TS,
     );
     expect(withPhrase).toEqual([]);
-    // Kontroll: uten måle-handling i det hele tatt er målebegeret ekte ubrukt.
+    // Presens tolereres også («måler opp»).
+    const presens = detectEquipmentReviewIssues(
+      "cand-1",
+      ["Målebeger"],
+      ["Du måler opp buljongen i neste steg."],
+      TS,
+    );
+    expect(presens).toEqual([]);
+    // Kontroll 1: «mål opp» MED tall etter er ren veiing/volum – da avgjør enhets-grenene, og et
+    // målebeger som aldri brukes til volum er fortsatt ekte ubrukt.
+    const weighing = detectEquipmentReviewIssues(
+      "cand-1",
+      ["Målebeger"],
+      ["Mål opp 200 g mel og bland med sukkeret."],
+      TS,
+    );
+    expect(weighing.map((i) => i.kind)).toEqual(["unused_equipment"]);
+    // Kontroll 2: uten måle-handling i det hele tatt er målebegeret ekte ubrukt.
     const without = detectEquipmentReviewIssues("cand-1", ["Målebeger"], ["Server salaten."], TS);
     expect(without.map((i) => i.kind)).toEqual(["unused_equipment"]);
   });
@@ -204,9 +221,18 @@ describe("detectEquipmentReviewIssues", () => {
       TS,
     );
     expect(definite).toEqual([]);
-    // Kontroll: nevnes de ikke i det hele tatt, flagges de fortsatt.
+    // Kontroll 1: nevnes de ikke i det hele tatt, flagges de fortsatt.
     const unused = detectEquipmentReviewIssues("cand-1", ["Suppeboller"], ["Kok suppen."], TS);
     expect(unused.map((i) => i.kind)).toEqual(["unused_equipment"]);
+    // Kontroll 2: korte stammer trimmes IKKE («former» ↔ verbet «form» er en kollisjon, ikke bruk) –
+    // ubrukte former flagges fortsatt selv om deigen formes for hånd.
+    const shortStem = detectEquipmentReviewIssues(
+      "cand-1",
+      ["Former"],
+      ["Form deigen for hånd og la den heve."],
+      TS,
+    );
+    expect(shortStem.map((i) => i.kind)).toEqual(["unused_equipment"]);
   });
 });
 
@@ -353,6 +379,13 @@ describe("detectPrepCookInconsistencyReviewIssues", () => {
       step(2, "serve", "Server."),
     ];
     expect(detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS)).toEqual([]);
+    // Kontroll: «mens» uten en pågående handling er ingen parallellmarkør – steget flagges fortsatt.
+    const nonParallel = [
+      step(0, "cook", "Kok suppen."),
+      step(1, "prep", "Skjær agurken mens den fortsatt er kald."),
+    ];
+    const flagged = detectPrepCookInconsistencyReviewIssues("cand-1", nonParallel, TS);
+    expect(flagged.map((i) => i.stepOrder)).toEqual([1]);
   });
 
   it("unntar garnityr-steg (alle ingredientRefs peker på isGarnish-linjer, Fase B-funn 1)", () => {
@@ -385,6 +418,19 @@ describe("detectPrepCookInconsistencyReviewIssues", () => {
       TS,
     );
     expect(withoutIngredients.map((i) => i.stepOrder)).toEqual([1]);
+    // Kontroll 3: unntaket gjelder KUN forberedelses-steg – et tilberedingssteg etter servering er
+    // feilplassert også når det bare gjelder garnityr.
+    const cookAfterServe: RecipeStep = {
+      ...step(2, "cook", "Stek baconbitene til pynt."),
+      ingredientRefs: [{ recipeIngredientPosition: 1 }],
+    };
+    const lateCook = detectPrepCookInconsistencyReviewIssues(
+      "cand-1",
+      [step(0, "cook", "Kok suppen."), step(1, "serve", "Server suppen."), cookAfterServe],
+      TS,
+      ingredients,
+    );
+    expect(lateCook.map((i) => i.stepOrder)).toEqual([2]);
   });
 
   it("er deterministisk (id uavhengig av detectedAt)", () => {
