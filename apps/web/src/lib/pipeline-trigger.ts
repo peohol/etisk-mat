@@ -33,7 +33,15 @@ export async function triggerPipelineRun(
 ): Promise<TriggerPipelineResult> {
   const env = options.env ?? process.env;
   const url = env.ROUTINE_TRIGGER_URL?.trim();
-  if (!url) return { outcome: "skipped" };
+  if (!url) {
+    // Diagnostikk-hjelp under oppsett (Vercel-funksjonsloggen): gjør «skjer ingenting» synlig, uten
+    // å blokkere admin. Steady-state med URL satt logger «sent», så dette er lav-volum.
+    console.info(
+      `[pipeline-trigger] hoppet over «${reason}»: ROUTINE_TRIGGER_URL er ikke satt (best-effort). ` +
+        "Sett den i Vercel og REDEPLOY for å utløse Routinen automatisk.",
+    );
+    return { outcome: "skipped" };
+  }
   const token = env.ROUTINE_TRIGGER_TOKEN?.trim();
   const fetchImpl = options.fetchImpl ?? fetch;
   try {
@@ -47,8 +55,20 @@ export async function triggerPipelineRun(
       body: JSON.stringify({ reason }),
       signal: AbortSignal.timeout(5_000),
     });
-    return { outcome: response.ok ? "sent" : "failed" };
-  } catch {
+    if (response.ok) {
+      console.info(`[pipeline-trigger] utløste Routinen for «${reason}» (HTTP ${response.status}).`);
+      return { outcome: "sent" };
+    }
+    console.warn(
+      `[pipeline-trigger] trigger-URL svarte HTTP ${response.status} for «${reason}» ` +
+        "(best-effort; tidsplanen tar den). Sjekk URL/token i Vercel.",
+    );
+    return { outcome: "failed" };
+  } catch (error) {
+    console.warn(
+      `[pipeline-trigger] nådde ikke trigger-URL for «${reason}»: ` +
+        `${error instanceof Error ? error.message : String(error)} (best-effort; tidsplanen tar den).`,
+    );
     return { outcome: "failed" };
   }
 }
