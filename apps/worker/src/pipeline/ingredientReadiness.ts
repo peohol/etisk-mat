@@ -48,6 +48,14 @@ export interface ReadinessAssessment {
    * fylle ut» (admin-kø), SELV om retten ellers er levedyktig. Delmengde av `gaps` (de med «ernæring»).
    */
   incompleteIngredients: IngredientGap[];
+  /** Antall linjer som teller i vurderingen (ikke uspesifisert mengde/garnityr). */
+  substantialLines: number;
+  /**
+   * Antall linjer unntatt fordi mengden er uspesifisert («etter smak»). Når ALLE linjer er slik
+   * (`substantialLines === 0`), er retten en mal/komponer-selv-oppskrift uten fyllbare hull –
+   * utfyllingsmalen kan ikke løse den (Fase A-funn #3, ADR 0163).
+   */
+  unspecifiedLines: number;
 }
 
 /**
@@ -108,11 +116,17 @@ export async function assessIngredientReadiness(
 ): Promise<ReadinessAssessment> {
   const gaps: IngredientGap[] = [];
   let viable = false;
+  let substantialLines = 0;
+  let unspecifiedLines = 0;
   const nutritionFromBorrow = options.nutritionFromBorrow ?? new Set<string>();
 
   for (const line of recipe.ingredients) {
     // Unntatte linjer (spor/garnityr) teller verken i viable eller gaps.
-    if (line.unspecifiedQuantity === true || line.isGarnish === true) continue;
+    if (line.unspecifiedQuantity === true || line.isGarnish === true) {
+      if (line.unspecifiedQuantity === true) unspecifiedLines += 1;
+      continue;
+    }
+    substantialLines += 1;
 
     // Underoppskrift-linje (ADR 0120): dataene kommer fra underoppskriftens egne råvarer (flatet ut i
     // skåringen), ikke fra plassholderingrediensen. En `subRecipeId` settes kun mot en PUBLISERT
@@ -154,20 +168,32 @@ export async function assessIngredientReadiness(
   // MILJØ eller uløst masse, som fortsatt publiseres som «Ikke vurdert» (ADR 0093/0094).
   const incompleteIngredients = gaps.filter((gap) => gap.missing.includes("ernæring"));
 
-  return { viable, gaps, incompleteIngredients };
+  return { viable, gaps, incompleteIngredients, substantialLines, unspecifiedLines };
 }
 
 /**
  * Bygger den menneskelesbare HOLD-TILBAKE-meldingen (norsk bokmål) for en oppskrift som holdes
- * tilbake (`blocked_on_ingredients`). To grunner, i prioritert rekkefølge:
- *   1. **Ufullstendige ingredienser** (ADR 0098): én eller flere substansielle ingredienser har en
+ * tilbake (`blocked_on_ingredients`). Tre grunner, i prioritert rekkefølge:
+ *   1. **Mal uten mengder** (Fase A-funn #3, ADR 0163): ALLE linjer er uspesifiserte («etter smak»)
+ *      – ingen fyllbare hull finnes, så datautfylling (fill-in) kan ikke løse den. Sies eksplisitt,
+ *      ellers ender admin i en blindvei med en tom utfyllingsmal.
+ *   2. **Ufullstendige ingredienser** (ADR 0098): én eller flere substansielle ingredienser har en
  *      tom side (mangler all næringsdata). Disse må fylles – eller merkes «ikke mulig å fylle ut» i
  *      admin-køen (fase 3) – før retten publiseres.
- *   2. **For tynn til en skår** (ADR 0093): retten er ikke levedyktig (ingen delskår mulig).
+ *   3. **For tynn til en skår** (ADR 0093): retten er ikke levedyktig (ingen delskår mulig).
  * Brukes som kandidatens `lastError`, slik at admin ser nøyaktig hva som mangler.
  */
 export function describeHeldBack(assessment: ReadinessAssessment): string {
   const { gaps, incompleteIngredients } = assessment;
+  if (!assessment.viable && assessment.substantialLines === 0 && assessment.unspecifiedLines > 0) {
+    return (
+      "HOLDT TILBAKE (mal uten mengder): ingen ingredienslinje har en spesifisert mengde – alle er " +
+      "«etter smak» eller garnityr – så ingen skår kan beregnes og datautfyllingen (fill-in) har " +
+      "ingenting å fylle. Dette er i praksis en komponer-selv-/teknikk-mal, ikke en publiserbar " +
+      "oppskrift. Se ADR 0163 for anbefalt håndtering (mengder settes i vurderingsflaten, eller " +
+      "kandidaten avvises)."
+    );
+  }
   if (incompleteIngredients.length > 0) {
     const names = incompleteIngredients.map((gap) => gap.name).join(", ");
     return (
@@ -180,9 +206,11 @@ export function describeHeldBack(assessment: ReadinessAssessment): string {
     .map((gap) => `${gap.name} mangler ${gap.missing.join(", ")}`)
     .join("; ");
   const detail = perIngredient.length > 0 ? ` Mangler: ${perIngredient}.` : "";
-  return (
-    "HOLDT TILBAKE (for lite kildebelagt data til å beregne noen skår)." +
-    detail +
-    " Fyll inn manglende data (admin-utfylling / acquire-gaps) og kjør på nytt."
-  );
+  // Med tom arbeidsliste er «fyll inn data»-rådet en blindvei (ingenting å fylle) – f.eks. en rett
+  // med kun vann (unntatt fra både ernærings- og miljøkravet) eller kun garnityr. Si det ærlig.
+  const advice =
+    gaps.length > 0
+      ? " Fyll inn manglende data (admin-utfylling / acquire-gaps) og kjør på nytt."
+      : " Arbeidslista er tom – ingen datautfylling kan løse dette (se ADR 0163 for håndtering).";
+  return "HOLDT TILBAKE (for lite kildebelagt data til å beregne noen skår)." + detail + advice;
 }
