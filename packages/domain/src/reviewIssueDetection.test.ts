@@ -171,6 +171,43 @@ describe("detectEquipmentReviewIssues", () => {
   it("tom utstyrsliste gir ingen issues", () => {
     expect(detectEquipmentReviewIssues("cand-1", [], ["Kok alt."], TS)).toEqual([]);
   });
+
+  it("«mål opp» uten eksplisitt tall impliserer målebeger (Fase B-funn 2)", () => {
+    // Mengden ligger i ingredientRefs, ikke i trinnteksten – «mål opp» skal likevel dekke redskapet.
+    const withPhrase = detectEquipmentReviewIssues(
+      "cand-1",
+      ["Målebeger"],
+      ["Mål opp buljongen og sett den til side."],
+      TS,
+    );
+    expect(withPhrase).toEqual([]);
+    // Kontroll: uten måle-handling i det hele tatt er målebegeret ekte ubrukt.
+    const without = detectEquipmentReviewIssues("cand-1", ["Målebeger"], ["Server salaten."], TS);
+    expect(without.map((i) => i.kind)).toEqual(["unused_equipment"]);
+  });
+
+  it("entall/flertall-stammetrim i reservestien: «suppeboller» matcher «suppebolle» (Fase B-funn 3)", () => {
+    // «Suppeboller» er utenfor vokabularet (sammensetning – «bolle» krever ordgrense) og går via
+    // substring-reservestien. Flertall på lista skal matche entall i steget.
+    const matched = detectEquipmentReviewIssues(
+      "cand-1",
+      ["Suppeboller"],
+      ["Hell suppen i hver suppebolle og server."],
+      TS,
+    );
+    expect(matched).toEqual([]);
+    // Bestemt flertall («suppebollene») matcher også entall i steget.
+    const definite = detectEquipmentReviewIssues(
+      "cand-1",
+      ["Suppebollene"],
+      ["Hell suppen i hver suppebolle og server."],
+      TS,
+    );
+    expect(definite).toEqual([]);
+    // Kontroll: nevnes de ikke i det hele tatt, flagges de fortsatt.
+    const unused = detectEquipmentReviewIssues("cand-1", ["Suppeboller"], ["Kok suppen."], TS);
+    expect(unused.map((i) => i.kind)).toEqual(["unused_equipment"]);
+  });
 });
 
 describe("detectUnusedIngredientReviewIssues", () => {
@@ -307,6 +344,47 @@ describe("detectPrepCookInconsistencyReviewIssues", () => {
   it("gir ingen issues uten strukturerte steg", () => {
     expect(detectPrepCookInconsistencyReviewIssues("cand-1", undefined, TS)).toEqual([]);
     expect(detectPrepCookInconsistencyReviewIssues("cand-1", [], TS)).toEqual([]);
+  });
+
+  it("unntar eksplisitte parallellsteg («… mens suppen koker», Fase B-funn 1)", () => {
+    const steps = [
+      step(0, "cook", "Kok suppen."),
+      step(1, "prep", "Rist brødet mens suppen koker."), // bevisst parallelt – ikke feilplassert
+      step(2, "serve", "Server."),
+    ];
+    expect(detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS)).toEqual([]);
+  });
+
+  it("unntar garnityr-steg (alle ingredientRefs peker på isGarnish-linjer, Fase B-funn 1)", () => {
+    const ingredients = [
+      line({ ingredientId: "ing-tomat" }),
+      line({ ingredientId: "ing-persille", isGarnish: true }),
+    ];
+    const garnishStep: RecipeStep = {
+      ...step(1, "prep", "Hakk persillen til pynt."),
+      ingredientRefs: [{ recipeIngredientPosition: 1 }],
+    };
+    const steps = [step(0, "cook", "Kjør suppen i blenderen."), garnishStep];
+    expect(detectPrepCookInconsistencyReviewIssues("cand-1", steps, TS, ingredients)).toEqual([]);
+    // Kontroll 1: peker steget på en IKKE-garnityr-linje, flagges det fortsatt.
+    const nonGarnishStep: RecipeStep = {
+      ...step(1, "prep", "Hakk tomaten."),
+      ingredientRefs: [{ recipeIngredientPosition: 0 }],
+    };
+    const flagged = detectPrepCookInconsistencyReviewIssues(
+      "cand-1",
+      [step(0, "cook", "Kjør suppen i blenderen."), nonGarnishStep],
+      TS,
+      ingredients,
+    );
+    expect(flagged.map((i) => i.stepOrder)).toEqual([1]);
+    // Kontroll 2: uten ingredienser (kalleren sendte ikke lista) gjelder ikke garnityr-unntaket.
+    const withoutIngredients = detectPrepCookInconsistencyReviewIssues(
+      "cand-1",
+      [step(0, "cook", "Kjør suppen i blenderen."), garnishStep],
+      TS,
+    );
+    expect(withoutIngredients.map((i) => i.stepOrder)).toEqual([1]);
   });
 
   it("er deterministisk (id uavhengig av detectedAt)", () => {

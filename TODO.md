@@ -268,10 +268,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > steg 5 → 6-rekkefølge; gjelder også `--approve`-overstyringen (ADR 0097; nytt `--resolutions-file`
 > på `apply-recipe-reviews` for det Supabase-frie løpet). Fail closed i standardløpet (henting som
 > feiler stopper kommandoen); degradering til advarsel KUN i det nøkkelfrie lokale håndtrykket.
-> Gjenstår fra samme fiks-runde: Fase B-rapportens tre kalibreringsjusteringer (garnityr-steg vs
-> `prep_cook_inconsistency`, «mål opp»-implikasjon for måleredskap, entall/flertall i utstyrs-
-> reservestien), kuratert unntaksliste for det ukuraterte Kassalapp-navnesøket (Fase A-funn #6) og
-> fill-in-blindveien for 100 %-uspesifiserte oppskrifter (Fase A-funn #3).
+> **Fase B-rapportens tre kalibreringsjusteringer (2026-07-03 – rene detektor-endringer, ingen
+> prompt-bump):** (1) `prep_cook_inconsistency` unntar nå garnityr-steg (alle `ingredientRefs` peker
+> på `isGarnish`-linjer; detektoren tar imot ingredienslista) og eksplisitte parallellsteg («rist
+> brødet mens suppen koker»); (2) `impliedByActions` for målebeger/måleskjeer dekker nå «mål opp»-
+> fraser uten eksplisitt tall i teksten (mengden ligger i `ingredientRefs`); (3) utstyrs-reservestien
+> (ord utenfor vokabularet) har fått enkel entall/flertall-stammetrim (-er/-ene), så «suppeboller» på
+> lista matcher «suppebolle» i steget. Testdekket i `reviewIssueDetection.test.ts`.
+> Gjenstår fra samme fiks-runde: kuratert unntaksliste for det ukuraterte Kassalapp-navnesøket
+> (Fase A-funn #6) og fill-in-blindveien for 100 %-uspesifiserte oppskrifter (Fase A-funn #3).
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

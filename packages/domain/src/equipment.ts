@@ -131,14 +131,19 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     label: "målebeger",
     kind: "container",
     stems: ["målebeger", "målebegre", "litermål"],
-    impliedByActions: /(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:dl|ml|cl|liter)(?![\p{L}])/iu,
+    // Volumtall i teksten ELLER en «mål opp»-frase uten eksplisitt tall (mengden ligger da i
+    // ingredientRefs, ikke i trinnteksten – Fase B-funn 2).
+    impliedByActions:
+      /(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:dl|ml|cl|liter)(?![\p{L}])|(?<![\p{L}])mål(?:e)?\s+opp(?![\p{L}])/iu,
   },
   {
     id: "maleskjeer",
     label: "måleskjeer",
     kind: "tool",
     stems: ["måleskje"],
-    impliedByActions: /(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:ts|ss|teskje|spiseskje)(?![\p{L}])/iu,
+    // Skjemåltall i teksten ELLER en «mål opp»-frase uten eksplisitt tall (Fase B-funn 2).
+    impliedByActions:
+      /(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:ts|ss|teskje|spiseskje)(?![\p{L}])|(?<![\p{L}])mål(?:e)?\s+opp(?![\p{L}])/iu,
   },
   {
     id: "kjokkenvekt",

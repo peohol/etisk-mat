@@ -159,7 +159,9 @@ export function detectRecipeShapeReviewIssues(
 /**
  * Heuristikk: nevnes utstyret i fremgangsmåten? Matcher hele navnet eller GJENSTANDS-frasens hovedord
  * (formålshale «… til krydder» strippet først – ellers ble «gulrøtter» hovedordet i «bolle til
- * gulrøtter»). Substring (ikke ordgrense): «bolle» skal matche «bollen»/«krydderbollen».
+ * gulrøtter»). Substring (ikke ordgrense): «bolle» skal matche «bollen»/«krydderbollen». For ord
+ * utenfor vokabularet prøves i tillegg en enkel entall/flertall-stammetrim (-er/-ene), så
+ * «suppeboller» på lista matcher «suppebolle» i steget (Fase B-funn 3).
  */
 function equipmentMentioned(equipmentName: string, foldedStepsText: string): boolean {
   const folded = foldDiacritics(equipmentName.toLowerCase()).trim();
@@ -168,7 +170,16 @@ function equipmentMentioned(equipmentName: string, foldedStepsText: string): boo
   const headPhrase = foldDiacritics(equipmentHeadPhrase(equipmentName));
   const words = headPhrase.split(/[^a-z0-9]+/).filter((word) => word.length >= 3);
   const headNoun = words[words.length - 1];
-  return headNoun !== undefined && foldedStepsText.includes(headNoun);
+  if (headNoun === undefined) return false;
+  if (foldedStepsText.includes(headNoun)) return true;
+  // Entall/flertall-gap: «suppeboller»/«suppebollene» ↔ «suppebolle». Trim kun de to vanlige
+  // flertallsendelsene, og krev en stamme lang nok til at substring-treffet forblir meningsfullt.
+  for (const suffix of ["ene", "er"]) {
+    if (!headNoun.endsWith(suffix)) continue;
+    const stem = headNoun.slice(0, -suffix.length);
+    if (stem.length >= 4 && foldedStepsText.includes(stem)) return true;
+  }
+  return false;
 }
 
 /**
@@ -308,12 +319,24 @@ export function detectUnusedIngredientReviewIssues(
 }
 
 /**
+ * Eksplisitt parallellmarkør i en stegtekst: steget sier selv at det skjer MENS noe annet pågår
+ * («rist brødet mens suppen koker»). Slike steg er bevisst plassert i sekvensen og skal ikke
+ * flagges som feilplasserte (Fase B-funn 1).
+ */
+const PARALLEL_STEP_MARKER = /(?<![\p{L}])mens(?![\p{L}])/iu;
+
+/**
  * Steg som står FEIL i fase-rekkefølgen (ADR 0102/0104): et forberedelsessteg (kutting/oppmåling) som
  * dukker opp ETTER at tilberedingen allerede har begynt, eller et tilberedingssteg etter servering.
  * Den faseinndelte visningen (RecipeDetail, `STEP_PHASES`) grupperer steg etter `kind`, så et slikt
  * feilplassert steg ville bli RYKKET ut av sin egen sekvens i visningen (mise en place hører hjemme
  * FØR tilberedingen). Vi sammenligner derfor hvert stegs fase-rang mot den HØYESTE fasen vi har passert
  * i `order`-sekvensen: en lavere rang enn det betyr at steget står for sent.
+ *
+ * To naturlige prep-etter-cook-mønstre unntas (Fase B-funn 1, kalibrert mot ekte kjøringer):
+ *  - GARNITYR-steg: alle stegets `ingredientRefs` peker på `isGarnish`-linjer (garnityr klargjøres
+ *    gjerne mens retten koker/etter blending). Krever at kalleren sender `ingredients`.
+ *  - PARALLELL-steg: teksten markerer selv samtidighet («… mens suppen koker»).
  *
  * `warning` (holder ikke publisering alene): heuristikken bygger på den agent-utledede `kind`-en, som i
  * sjeldne tilfeller kan bomme – funnet løftes for admin (flytt steget, eller bekreft rekkefølgen) framfor
@@ -324,8 +347,13 @@ export function detectPrepCookInconsistencyReviewIssues(
   candidateId: string,
   structuredSteps: readonly RecipeStep[] | undefined,
   detectedAt: string,
+  ingredients?: readonly RecipeIngredient[],
 ): ReviewIssue[] {
   if (structuredSteps === undefined || structuredSteps.length === 0) return [];
+  const garnishPositions = new Set<number>();
+  ingredients?.forEach((line, position) => {
+    if (line.isGarnish) garnishPositions.add(position);
+  });
   const ordered = [...structuredSteps].sort((a, b) => a.order - b.order);
   const issues: ReviewIssue[] = [];
   let maxRankSoFar = -1;
@@ -334,6 +362,11 @@ export function detectPrepCookInconsistencyReviewIssues(
     const rank = stepKindPhaseRank(step.kind);
     if (rank === undefined) continue; // «finn fram»-steg – ingen fase.
     if (rank < maxRankSoFar) {
+      // Garnityr-steg: klargjøring av pynt hører naturlig hjemme underveis/etter tilberedingen.
+      const isGarnishStep =
+        step.ingredientRefs.length > 0 &&
+        step.ingredientRefs.every((ref) => garnishPositions.has(ref.recipeIngredientPosition));
+      if (isGarnishStep || PARALLEL_STEP_MARKER.test(step.text)) continue;
       const stepPhase = stepKindPhaseTitle(step.kind);
       issues.push(
         ReviewIssue.parse({
