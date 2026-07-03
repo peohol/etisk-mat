@@ -468,4 +468,16 @@ katalogen er fylt igjen (Fase 3/5).
   Reader i `publishedCorpusSeed.ts` (`loadLiveCatalogAllowlist` + `allowlist`-parameter), writer i
   workerens `fileStores.ts` (`appendToLiveCatalogAllowlist`), `inspect-dev-corpus` + seed-loggen speiler
   lista. Testdekket (reader/filter/writer/idempotens). lint + typecheck + repository/worker-testene grønt.
+  **Codex-review (PR #468) avdekket + fikset:** allowlisten filtrerte bare upsert-fasen – seeden
+  avstemmer nå OG sletter DB-oppskrifter som ikke lenger står på lista (nytt `recipesRemoved`), så
+  fail-closed-garantien holder mot ENHVER DB-tilstand (standalone seed uten reset / id fjernet), ikke
+  bare rett etter nullstilling.
+- **2026-07-03 (Fiks – agent-varsling ble aldri sendt, ADR 0158):** repo-eier satte opp API-trigger +
+  Vercel-envs + redeploy, men Routinen ble aldri trigget ved innsending (heller ikke etter hard
+  refresh). Årsak: varselet lå i `after()` (post-respons), som Vercel kan fryse/forkaste når
+  serverless-funksjonen avsluttes etter `redirect` – varselet ble aldri utført. `createRecipeSubmission`
+  **avventer** nå `triggerPipelineRun` (5 s timeout, kaster aldri) i stedet for `after()`, og viser
+  utfallet i klartekst på «Ny oppskrift»-siden («agenten er varslet» / «ikke slått på i dette miljøet» /
+  «varselet kom ikke fram»), så admin ser umiddelbart om oppsettet virker uten å lese serverlogger.
+  Innsendingen ligger trygt lagret uansett; tidsplan-triggeren er fallback. `next build` + typecheck grønt.
 
