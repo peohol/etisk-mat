@@ -1,0 +1,14 @@
+{
+  "candidateId": "baf03b63-8723-4329-901e-4cef453ee7b2",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Gresk salat med vannmelon og feta er en frisk salat av vannmelon, fetaost og rødløk, vendt i olivenolje og balsamico. Retten får en helseskår på 52/100, en miljøskår på 56/100 og en samlet etikkskår på 54/100. Næringstallene er kildebelagte for alle ingrediensene, så helsetallet er ganske sikkert. Miljø- og etikktallene har lav sikkerhet, blant annet fordi dyrevelferd ikke er vurdert – fetaosten mangler foreløpig registrert velferdsdata.",
+    "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0 og ethics-recipe@1.1.0 over rettens masse-løste ingredienser (100 % massedekning). Helse (51,7; konfidens 84 %) bygger på massevektet næringsprofil per 100 g fra Matvaretabellen; vannmelon, feta og havsalt ble hentet inn fra Matvaretabellen i denne kjøringen. Miljø (55,8; konfidens 36 %) er massevektet intensitet fra Poore & Nemecek med full vektdekning (90 av 90), men lav konfidens fordi flere ingredienser har delvis/avledet miljødata. Etikk (53,7; konfidens 27 %) er geometrisk middel av helse og miljø: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50; dyrevelferd er ikke vurdert.",
+    "caveats": [
+      "Dyrevelferd er ikke vurdert: fetaost (meieri) mangler kildebelagt velferdsdata, så etikkskåren er beregnet uten dyrevelferd og er mer usikker.",
+      "Miljøskåren har lav konfidens (36 %) fordi flere ingredienser bare har delvis eller avledet miljødata.",
+      "Rødløk behandles som løk i beregningen (ingen egen datapost for rødløk).",
+      "Skårene er beregnet fra rå råvarer."
+    ]
+  }
+}

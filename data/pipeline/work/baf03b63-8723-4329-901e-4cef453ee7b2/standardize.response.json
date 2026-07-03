@@ -1,0 +1,74 @@
+{
+  "id": "recipe-gresk-salat",
+  "title": "Gresk salat med vannmelon og feta",
+  "slug": "gresk-salat-med-vannmelon-og-feta",
+  "description": "Frisk salat med vannmelon, fetaost og rødløk, vendt i olivenolje og balsamico.",
+  "servings": 2,
+  "ingredients": [
+    {
+      "ingredientId": "ing-vannmelon",
+      "displayQuantity": 200,
+      "displayUnit": "g",
+      "canonicalQuantity": 200,
+      "canonicalUnit": "g",
+      "form": "i biter"
+    },
+    {
+      "ingredientId": "ing-fetaost",
+      "displayQuantity": 200,
+      "displayUnit": "g",
+      "canonicalQuantity": 200,
+      "canonicalUnit": "g"
+    },
+    {
+      "ingredientId": "ing-rodlok",
+      "displayQuantity": 0.5,
+      "displayUnit": "stk",
+      "form": "i tynne skiver"
+    },
+    {
+      "ingredientId": "ing-olivenolje",
+      "displayQuantity": 75,
+      "displayUnit": "ml",
+      "canonicalQuantity": 75,
+      "canonicalUnit": "ml"
+    },
+    {
+      "ingredientId": "ing-balsamicoeddik",
+      "displayQuantity": 75,
+      "displayUnit": "ml",
+      "canonicalQuantity": 75,
+      "canonicalUnit": "ml"
+    },
+    {
+      "ingredientId": "ing-havsalt",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml"
+    },
+    {
+      "ingredientId": "ing-pepper",
+      "displayQuantity": 0.5,
+      "displayUnit": "ts",
+      "canonicalQuantity": 2.5,
+      "canonicalUnit": "ml"
+    }
+  ],
+  "preparationSteps": [
+    "Del vannmelonen i passe biter og ha dem i en bolle.",
+    "Skjær rødløken i tynne skiver og skyll den i kaldt vann."
+  ],
+  "cookingSteps": [
+    "Bland vannmelon, rødløk og fetaost forsiktig sammen i bollen.",
+    "Hell over olivenolje og balsamicoeddik, og dryss over havsalt og pepper før servering."
+  ],
+  "steps": [
+    "Del vannmelonen i passe biter og ha dem i en bolle.",
+    "Skjær rødløken i tynne skiver, skyll den i kaldt vann og ha den i bollen.",
+    "Bryt fetaosten i biter med hendene og dryss den over.",
+    "Bland alt forsiktig sammen.",
+    "Hell over olivenolje og balsamicoeddik, og dryss over havsalt og pepper før servering."
+  ],
+  "tags": ["salat", "vegetar"]
+}

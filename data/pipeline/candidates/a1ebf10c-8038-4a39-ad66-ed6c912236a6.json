@@ -1,0 +1,23 @@
+{
+  "id": "a1ebf10c-8038-4a39-ad66-ed6c912236a6",
+  "status": "published",
+  "sourceRecordId": "src-admin-manual-entry",
+  "sourceUrl": "https://www.etiskmat.no/admin/innsendinger/9fe5bdda-7e36-40af-9c98-73a8f7d9d452",
+  "fingerprint": "url:etiskmat.no/admin/innsendinger/9fe5bdda-7e36-40af-9c98-73a8f7d9d452",
+  "recipeId": "recipe-speilegg",
+  "sourceTitle": "Speilegg",
+  "sourceLanguage": "nb",
+  "provenanceRunIds": [
+    "run-1783062911798-1",
+    "run-1783062988892-1",
+    "run-1783063013989-1",
+    "run-1783063236514-1",
+    "1258fed0-3002-452e-8301-a9aa1165d960",
+    "d22dfbf1-ae21-4dd2-83c2-d0da1972a770",
+    "run-1783063314511-1",
+    "run-1783063415973-1",
+    "run-1783063464628-1"
+  ],
+  "discoveredAt": "2026-07-03T07:14:34.276Z",
+  "statusChangedAt": "2026-07-03T07:24:24.709Z"
+}

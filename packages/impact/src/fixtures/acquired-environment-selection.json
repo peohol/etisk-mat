@@ -220,5 +220,11 @@
     "product": "Other Vegetables",
     "label": "Stangselleri (Other Vegetables)",
     "rationale": "Admin-utfylling (produksjonsklargjøring Fase 3): stangselleri er en grønnsak uten egen P&N-kategori; «Other Vegetables» er riktig samlekategori."
+  },
+  {
+    "ingredientId": "ing-mvt-feta",
+    "product": "Cheese",
+    "label": "fetaost (Cheese)",
+    "rationale": "Feta er en ost; mappet til P&N «Cheese» (globalt ostesnitt). Rettet fra feilaktig «Milk» – en ost uten «ost»-stamme i navnet falt før tilbake på meieri→«Milk» og fikk melkas (for gunstige) miljøavtrykk (ADR 0159)."
   }
 ]

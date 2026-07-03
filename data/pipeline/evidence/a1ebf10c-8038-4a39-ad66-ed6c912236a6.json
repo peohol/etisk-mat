@@ -1,0 +1,41 @@
+{
+  "recipeId": "recipe-speilegg",
+  "dimension": "health",
+  "coverage": [
+    {
+      "ingredientId": "ing-mvt-egg",
+      "ingredientName": "Egg",
+      "dimension": "health",
+      "covered": true,
+      "evidenceIds": [
+        "ev-mvt-02-001-kcal",
+        "ev-mvt-02-001-kj",
+        "ev-mvt-02-001-g-protein",
+        "ev-mvt-02-001-g-fat",
+        "ev-mvt-02-001-g-carbohydrate",
+        "ev-mvt-02-001-g-fiber",
+        "ev-mvt-02-001-g-total-sugar",
+        "ev-mvt-02-001-g-sugar",
+        "ev-mvt-02-001-g-saturated-fat",
+        "ev-mvt-02-001-g-salt",
+        "ev-mvt-02-001-g-added-sugar",
+        "ev-mvt-02-001-mg-iron",
+        "ev-mvt-02-001-mg-zinc",
+        "ev-mvt-02-001-mg-calcium",
+        "ev-mvt-02-001-mg-magnesium",
+        "ev-mvt-02-001-mg-potassium",
+        "ev-mvt-02-001-µg-folate",
+        "ev-mvt-02-001-µg-b12",
+        "ev-mvt-02-001-µg-vitamin-d",
+        "ev-mvt-02-001-mg-vitamin-c",
+        "ev-mvt-02-001-mg-vitamin-e",
+        "ev-mvt-02-001-µg-vitamin-a-rae",
+        "ev-mvt-02-001-µg-iodine",
+        "ev-mvt-02-001-µg-selenium"
+      ],
+      "sourceRecordId": "src-matvaretabellen"
+    }
+  ],
+  "coveredCount": 1,
+  "gapCount": 0
+}

@@ -1,0 +1,94 @@
+{
+  "candidateId": "baf03b63-8723-4329-901e-4cef453ee7b2",
+  "issues": [
+    {
+      "id": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-unused_equipment-maleskjeer",
+      "kind": "unused_equipment",
+      "severity": "warning",
+      "subjectType": "equipment",
+      "candidateId": "baf03b63-8723-4329-901e-4cef453ee7b2",
+      "equipmentName": "Måleskjeer",
+      "explanation": "Utstyret «Måleskjeer» er oppført, men nevnes ikke i fremgangsmåten. Fjern det fra utstyrslista, eller beskriv bruken i et steg.",
+      "status": "open",
+      "detectedAt": "2026-07-03T07:24:26.758Z"
+    },
+    {
+      "id": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-missing_welfare-line1",
+      "kind": "missing_welfare",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "baf03b63-8723-4329-901e-4cef453ee7b2",
+      "ingredientId": "ing-mvt-feta",
+      "linePosition": 1,
+      "explanation": "Ingrediensen på linje 2 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
+      "status": "open",
+      "detectedAt": "2026-07-03T07:24:26.758Z"
+    },
+    {
+      "id": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-missing_environment-line0",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "baf03b63-8723-4329-901e-4cef453ee7b2",
+      "ingredientId": "ing-mvt-vannmelon",
+      "linePosition": 0,
+      "explanation": "Ingrediensen på linje 1 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-03T07:24:26.758Z"
+    },
+    {
+      "id": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-missing_environment-line4",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "baf03b63-8723-4329-901e-4cef453ee7b2",
+      "ingredientId": "ing-mvt-balsamicoeddik",
+      "linePosition": 4,
+      "explanation": "Ingrediensen på linje 5 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-03T07:24:26.758Z"
+    },
+    {
+      "id": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-missing_environment-line5",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "baf03b63-8723-4329-901e-4cef453ee7b2",
+      "ingredientId": "ing-mvt-havsalt",
+      "linePosition": 5,
+      "explanation": "Ingrediensen på linje 6 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-03T07:24:26.758Z"
+    },
+    {
+      "id": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-missing_environment-line6",
+      "kind": "missing_environment",
+      "severity": "warning",
+      "subjectType": "recipe_line",
+      "candidateId": "baf03b63-8723-4329-901e-4cef453ee7b2",
+      "ingredientId": "ing-mvt-pepper",
+      "linePosition": 6,
+      "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
+      "status": "open",
+      "detectedAt": "2026-07-03T07:24:26.758Z"
+    },
+    {
+      "id": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-uncertain_ingredient_match-line2",
+      "kind": "uncertain_ingredient_match",
+      "severity": "blocker",
+      "subjectType": "recipe_line",
+      "candidateId": "baf03b63-8723-4329-901e-4cef453ee7b2",
+      "ingredientId": "ing-mvt-lok",
+      "linePosition": 2,
+      "explanation": "Linjen ble matchet til «Løk» med lav sikkerhet (75 %). Rødløk er en løksort; ernærings- og miljømessig behandles den som løk, i tråd med etablert praksis (coleslaw). Velg riktig kanonisk ingrediens, eller avvis hvis matchen likevel er rett.",
+      "context": {
+        "matchedIngredientId": "ing-mvt-lok",
+        "matchedIngredientName": "Løk",
+        "mergeConfidence": 0.75,
+        "mergeReason": "Rødløk er en løksort; ernærings- og miljømessig behandles den som løk, i tråd med etablert praksis (coleslaw)."
+      },
+      "status": "open",
+      "detectedAt": "2026-07-03T07:24:26.758Z"
+    }
+  ]
+}

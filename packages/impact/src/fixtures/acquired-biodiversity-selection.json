@@ -68,5 +68,10 @@
     "ingredientId": "ing-mvt-paprika-gronn",
     "risk": "low",
     "commodity": "temperert/lav-risiko plantevekst"
+  },
+  {
+    "ingredientId": "ing-mvt-feta",
+    "risk": "moderate",
+    "commodity": "ost (storfe, soyafôr indirekte)"
   }
 ]

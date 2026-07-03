@@ -1,0 +1,31 @@
+{
+  "candidateId": "a1ebf10c-8038-4a39-ad66-ed6c912236a6",
+  "skepticReview": {
+    "status": "pass_with_warnings",
+    "criticalFindings": [],
+    "noncriticalFindings": [
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Miljøskåren (50,9) dekker bare 60 av 90 vektpoeng: pesticid-/økotoksisk belastning (11 %) og biodiversitet/avskoging (22 %) mangler bevis og bidrar 0. Konfidensen (53 %) reflekterer dette, og forklaringen er ærlig om hullene."
+      },
+      {
+        "category": "skjult_usikkerhet",
+        "detail": "Dyrevelferdsskåren (62,0) har lav konfidens (35 %) og bygger på et grovt anslag for egg fra intensivt hold. Bør vises som foreløpig og forbedres når norsk-spesifikk velferdsdata for egg foreligger."
+      },
+      {
+        "category": "annet",
+        "detail": "Skårene er beregnet fra rått egg; steking endrer nærings- og miljøprofilen noe. Dette er et generelt forbehold som gjelder alle oppskrifter likt."
+      }
+    ],
+    "requiredActions": [],
+    "publishBlockers": []
+  },
+  "decision": {
+    "status": "publish",
+    "blockers": [],
+    "notes": [
+      "Lav samlet confidence (0.35 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Skeptiker-agenten ga 'pass_with_warnings'."
+    ]
+  }
+}

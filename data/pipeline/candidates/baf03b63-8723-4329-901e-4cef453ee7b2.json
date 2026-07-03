@@ -1,0 +1,23 @@
+{
+  "id": "baf03b63-8723-4329-901e-4cef453ee7b2",
+  "status": "needs_review",
+  "sourceRecordId": "src-admin-manual-entry",
+  "sourceUrl": "https://www.etiskmat.no/admin/innsendinger/120d6f13-527d-4506-98d8-cef208b1a198",
+  "fingerprint": "url:etiskmat.no/admin/innsendinger/120d6f13-527d-4506-98d8-cef208b1a198",
+  "recipeId": "recipe-gresk-salat",
+  "sourceTitle": "Gresk salat",
+  "sourceLanguage": "nb",
+  "provenanceRunIds": [
+    "run-1783062913877-1",
+    "run-1783062990930-1",
+    "run-1783063045859-1",
+    "run-1783063238523-1",
+    "479be059-fcb9-47c8-862b-46985c7a4f60",
+    "76d44a57-d245-4fe4-92a6-80b8bc6ed5cd",
+    "run-1783063316558-1",
+    "run-1783063417930-1",
+    "run-1783063466758-1"
+  ],
+  "discoveredAt": "2026-07-03T07:14:36.364Z",
+  "statusChangedAt": "2026-07-03T07:24:26.844Z"
+}

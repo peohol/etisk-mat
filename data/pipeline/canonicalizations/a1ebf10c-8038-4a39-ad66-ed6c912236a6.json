@@ -1,0 +1,13 @@
+{
+  "candidateId": "a1ebf10c-8038-4a39-ad66-ed6c912236a6",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-mvt-egg",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«1 egg» er den kanoniske råvaren egg.",
+      "reviewFlags": []
+    }
+  ]
+}

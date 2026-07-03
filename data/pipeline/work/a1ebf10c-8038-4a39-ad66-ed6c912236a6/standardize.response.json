@@ -1,0 +1,24 @@
+{
+  "id": "recipe-speilegg",
+  "title": "Speilegg",
+  "slug": "speilegg",
+  "description": "Enkelt speilegg stekt i panne.",
+  "servings": 1,
+  "ingredients": [
+    {
+      "ingredientId": "ing-egg",
+      "displayQuantity": 1,
+      "displayUnit": "stk"
+    }
+  ],
+  "preparationSteps": [],
+  "cookingSteps": [
+    "Knekk egget rett i en varm stekepanne.",
+    "Stek til egget har ønsket fasthet."
+  ],
+  "steps": [
+    "Knekk egget rett i en varm stekepanne.",
+    "Stek til egget har ønsket fasthet."
+  ],
+  "tags": ["egg", "frokost"]
+}

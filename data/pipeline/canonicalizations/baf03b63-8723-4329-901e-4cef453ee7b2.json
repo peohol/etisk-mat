@@ -1,0 +1,61 @@
+{
+  "candidateId": "baf03b63-8723-4329-901e-4cef453ee7b2",
+  "lineMatches": [
+    {
+      "linePosition": 0,
+      "ingredientId": "ing-mvt-vannmelon",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "«vannmelon» er den kanoniske råvaren vannmelon.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 1,
+      "ingredientId": "ing-mvt-feta",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "«fetaost» er den kanoniske råvaren feta.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 2,
+      "ingredientId": "ing-mvt-lok",
+      "decision": "match_existing",
+      "mergeConfidence": 0.75,
+      "mergeReason": "Rødløk er en løksort; ernærings- og miljømessig behandles den som løk, i tråd med etablert praksis (coleslaw).",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 3,
+      "ingredientId": "ing-mvt-olivenolje",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«olivenolje» er den kanoniske råvaren olivenolje.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 4,
+      "ingredientId": "ing-mvt-balsamicoeddik",
+      "decision": "match_existing",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«balsamicoeddik» er den kanoniske råvaren balsamicoeddik.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 5,
+      "ingredientId": "ing-mvt-havsalt",
+      "decision": "match_existing",
+      "mergeConfidence": 0.9,
+      "mergeReason": "«havsalt» er den kanoniske råvaren havsalt.",
+      "reviewFlags": []
+    },
+    {
+      "linePosition": 6,
+      "ingredientId": "ing-mvt-pepper",
+      "decision": "match_existing",
+      "mergeConfidence": 0.95,
+      "mergeReason": "«pepper» er den kanoniske råvaren pepper.",
+      "reviewFlags": []
+    }
+  ]
+}
