@@ -42,8 +42,20 @@ stedet. Ingenting går tapt – innsendingen ligger trygt i databasen uansett.
 
 ## Feilsøking
 
+**Slik ser du hva som faktisk skjedde (Vercel-funksjonsloggen):** hvert innsendingsforsøk logger én
+linje som starter med `[pipeline-trigger]`. Finn den i Vercel → prosjektet **etisk-mat-web** →
+**Logs** (filtrer på `pipeline-trigger`):
+
+- `hoppet over … ROUTINE_TRIGGER_URL er ikke satt` → miljøvariabelen mangler (eller appen ble ikke
+  redeployet etter at du la den inn). Legg den inn i Vercel og **Redeploy**.
+- `utløste Routinen … (HTTP 2xx)` → varselet gikk fram. Ser du likevel ingen kjøring, er det
+  Routine-taket (se nederste rad) – den kommer «snart», ikke på sekundet.
+- `trigger-URL svarte HTTP 4xx/5xx` eller `nådde ikke trigger-URL` → feil URL/token, eller triggeren
+  krever en annen form. Dobbeltsjekk URL + token fra Routinens API-trigger.
+
 | Symptom | Årsak | Fiks |
 | --- | --- | --- |
-| Ingen kjøring startes ved innsending | `ROUTINE_TRIGGER_URL` ikke satt / ikke redeployet | Sjekk Vercel-envs, redeploy. Varselet er en stille no-op uten konfig. |
+| Ingen kjøring startes ved innsending | `ROUTINE_TRIGGER_URL` ikke satt / ikke redeployet | Sjekk `[pipeline-trigger]`-linja i Vercel-loggen (over). Miljøvariabel-endringer krever **redeploy**. Varselet er en stille no-op uten konfig. |
+| Loggen sier «utløste», men ingen kjøring | Routine-tak (min. 1 t intervall / daglig tak) | Forventet (B2) – «reager snart», ikke «på sekundet». Innsendingen ligger trygt i innboksen til neste kjøring. |
 | Kjøring starter, men gjør ingenting | Innboksen var alt tømt av forrige kjøring | Forventet – kjøringen avslutter uten PR når det ikke er noe å gjøre. |
 | Mange innsendinger, få kjøringer | Routine-tak (min. 1 t intervall / daglig tak) | Forventet (B2). Alle innsendinger tas av neste kjøring (intake er idempotent). |
