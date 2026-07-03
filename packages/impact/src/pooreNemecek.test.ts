@@ -156,6 +156,34 @@ describe("suggestPooreNemecekProduct", () => {
     expect(suggestPooreNemecekProduct("oster")).toBe("Cheese");
   });
 
+  it("fanger ENHVER «-ost»-sammensetning – også låneost-kompound uten egen stamme (ADR 0159)", () => {
+    // Codex P2: låneord-stammene (brie/camembert/…) har et avsluttende `\b`, så «brieost»/«camembertost»
+    // traff dem ikke og falt tilbake på meieri→«Milk». Den generelle «-ost»-suffiksregelen fanger dem.
+    for (const cheese of [
+      "brieost",
+      "camembertost",
+      "halloumiost",
+      "goudaost",
+      "gammelost",
+      "nøkkelost",
+      "mysost",
+      "pultost",
+    ]) {
+      expect(suggestPooreNemecekProduct(cheese, "meieri")).toBe("Cheese");
+    }
+  });
+
+  it("«-most»-juice (eplemost/druemost) klassifiseres ALDRI som ost (ADR 0159)", () => {
+    // Kritisk vakt mot den generelle «-ost»-regelen: fruktjuice ender også på «ost». «m»-unntaket i
+    // CHEESE_OST_SUFFIX sørger for at «-most» aldri blir «Cheese» – det ville gitt juice ostens
+    // (helt feil) miljøavtrykk. De faller trygt til undefined (→ review), ikke ost.
+    expect(suggestPooreNemecekProduct("eplemost")).not.toBe("Cheese");
+    expect(suggestPooreNemecekProduct("druemost")).not.toBe("Cheese");
+    expect(suggestPooreNemecekProduct("eplemost", "meieri")).not.toBe("Cheese");
+    expect(suggestPooreNemecekProduct("eplemost")).toBeUndefined();
+    expect(suggestPooreNemecekProduct("druemost")).toBeUndefined();
+  });
+
   it("holder flytende meieri (melk/fløte/rømme/yoghurt/kefir) på «Milk», ikke «Cheese» (ADR 0159)", () => {
     // Motstykket til ost-fiksen: de flytende meieriproduktene MÅ fortsatt til «Milk» (via melk-
     // nøkkelordet eller meieri-fallbacken) – ellers ville en for vid ost-regel feilklassifisert dem.
