@@ -35,10 +35,18 @@ stedet. Ingenting går tapt – innsendingen ligger trygt i databasen uansett.
 
 ### 3. Verifiser
 
-1. Gå til `www.etiskmat.no/admin/recipes/new`, lim inn en testoppskrift og lagre.
-2. Åpne Routinen på claude.ai → **Runs**: en ny kjøring skal dukke opp i løpet av kort tid (innenfor
-   Routine-taket). Gjør den ikke det, sjekk at URL-en er riktig limt inn i Vercel og at appen er
-   redeployet – og husk at tidsplanen uansett tar innsendingen ved neste planlagte kjøring.
+1. Gå til `www.etiskmat.no/admin/recipes/new`, lim inn en testoppskrift og trykk **Legg i innboks**.
+2. **Les den grønne/gule meldingen øverst med en gang** (ADR 0158 – du trenger IKKE serverloggen):
+   - «… **agenten er varslet** om å starte snart» → varslingen gikk fram. ✅ Ser du likevel ingen
+     kjøring, er det Routine-taket (kommer «snart», ikke på sekundet).
+   - «… **ikke slått på i dette miljøet** ennå» → `ROUTINE_TRIGGER_URL` når ikke appen. Vanligste
+     årsak: variabelen ble lagt inn i feil miljø (må minst gjelde **Production**), eller appen ble
+     ikke **redeployet** etterpå. Fiks i Vercel og redeploy.
+   - «… varselet **kom ikke fram** (feil adresse eller tilgang)» → URL-en eller tokenet er feil, eller
+     Routine-triggeren forventer en annen form. Dobbeltsjekk URL + token fra Routinens API-trigger.
+3. Åpne Routinen på claude.ai → **Runs**: ved «agenten er varslet» skal en ny kjøring dukke opp innen
+   kort tid (innenfor Routine-taket). Uansett utfall er innsendingen trygt lagret – tidsplanen tar den
+   ved neste planlagte kjøring.
 
 ## Feilsøking
 
