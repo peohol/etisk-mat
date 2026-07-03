@@ -128,6 +128,49 @@ describe("suggestPooreNemecekProduct", () => {
     expect(suggestPooreNemecekProduct("tomaten")).toBe("Tomatoes");
   });
 
+  it("klassifiserer oster som «Cheese» – også de uten «ost»-stamme i navnet (ADR 0159)", () => {
+    // Bugen: nøkkelord-matcheren traff bare «ost|parmesan|gulost», så oster uten «ost» i navnet
+    // (feta, mozzarella, brie …) bommet og falt tilbake på meieri→«Milk». Da fikk de melkas
+    // (for gunstige) miljøavtrykk i stedet for ostens. Lås at de nå ruter til «Cheese».
+    for (const cheese of [
+      "feta",
+      "fetaost",
+      "mozzarella",
+      "brie",
+      "ricotta",
+      "halloumi",
+      "cheddar",
+      "camembert",
+      "parmesan",
+      "gulost",
+      "chevre",
+      "chèvre",
+      "cottage cheese",
+      "geitost",
+      "blåmuggost",
+      "kremost",
+    ]) {
+      expect(suggestPooreNemecekProduct(cheese, "meieri")).toBe("Cheese");
+    }
+    // Bøyninger/flertall skal også treffe.
+    expect(suggestPooreNemecekProduct("oster")).toBe("Cheese");
+  });
+
+  it("holder flytende meieri (melk/fløte/rømme/yoghurt/kefir) på «Milk», ikke «Cheese» (ADR 0159)", () => {
+    // Motstykket til ost-fiksen: de flytende meieriproduktene MÅ fortsatt til «Milk» (via melk-
+    // nøkkelordet eller meieri-fallbacken) – ellers ville en for vid ost-regel feilklassifisert dem.
+    expect(suggestPooreNemecekProduct("melk")).toBe("Milk");
+    expect(suggestPooreNemecekProduct("lettmelk", "meieri")).toBe("Milk");
+    expect(suggestPooreNemecekProduct("helmelk", "meieri")).toBe("Milk");
+    expect(suggestPooreNemecekProduct("fløte", "meieri")).toBe("Milk");
+    expect(suggestPooreNemecekProduct("kremfløte", "meieri")).toBe("Milk");
+    expect(suggestPooreNemecekProduct("rømme", "meieri")).toBe("Milk");
+    expect(suggestPooreNemecekProduct("yoghurt", "meieri")).toBe("Milk");
+    expect(suggestPooreNemecekProduct("kefir", "meieri")).toBe("Milk");
+    // Smør er et dokumentert hull (meierifett) – verken «Milk» eller «Cheese».
+    expect(suggestPooreNemecekProduct("smør", "meieri")).toBeUndefined();
+  });
+
   it("bevarer spesifikk→generell-ruting (rekkefølge): bøyning sluker ikke en ny ordstamme (ADR 0091)", () => {
     // KRITISK: en for vid suffiks (f.eks. [a-z]*) ville latt «kål» (Brassicas, tidligere i lista)
     // sluke «kålrot» og feilrute den vekk fra Root Vegetables. De avgrensede bøyningssuffiksene

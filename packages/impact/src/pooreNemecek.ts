@@ -202,7 +202,18 @@ const KEYWORD_PRODUCT: ReadonlyArray<readonly [string, string]> = [
   ["kaffe", "Coffee"],
   ["sjokolade|kakao", "Dark Chocolate"],
   ["melk", "Milk"],
-  ["ost|parmesan|gulost", "Cheese"],
+  // Ost: nøkkelordet MÅ liste de vanlige ostenavnene EKSPLISITT. Den bøynings-tolerante matchingen er
+  // avgrenset av `\b`-anker i begge ender (ADR 0091), så en bar «ost»-stamme fanger IKKE sammensatte
+  // ord der «ost» ikke står på en ordgrense («fetaost», «geitost», «blåmuggost»), og oster uten «ost» i
+  // navnet (feta, mozzarella, brie …) traff ingenting og falt tilbake på meieri→«Milk» – de fikk da
+  // melkas (for gunstige) miljøavtrykk i stedet for ostens (ADR 0159). Derfor: både lø-formene og de
+  // norske «-ost»-sammensetningene. Melk/fløte/rømme/yoghurt/kefir står IKKE her – de skal fortsatt til
+  // «Milk» (melk-nøkkelordet over + meieri-fallbacken under). Stammene foldes (blåmuggost→blamuggost,
+  // chèvre→chevre) i FOLDED_KEYWORD_PRODUCT.
+  [
+    "ost|feta|fetaost|mozzarella|mozzarellaost|brie|ricotta|halloumi|cheddar|cheddarost|camembert|parmesan|parmesanost|gulost|brunost|geitost|blåmuggost|kremost|pultost|cottage|chevre|gouda|gauda",
+    "Cheese",
+  ],
   ["egg", "Eggs"],
   ["laks|ørret|oppdrett|fisk", "Fish (farmed)"],
   ["reke|skalldyr|krabbe", "Crustaceans (farmed)"],
