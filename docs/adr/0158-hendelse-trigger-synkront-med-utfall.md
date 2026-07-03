@@ -34,6 +34,19 @@ Utfallet vises til admin i klartekst på «Ny oppskrift»-siden:
 - `failed` (endepunkt svarte feil / uåtbart) → «… varselet kom ikke fram (feil adresse eller tilgang)
   … behandles uansett ved neste planlagte kjøring.»
 
+## Riktig request-kontrakt mot `/fire` (samme runde)
+
+Diagnosen via `[pipeline-trigger]`-loggen viste at `ROUTINE_TRIGGER_URL` var riktig satt, men
+endepunktet svarte **HTTP 400**. Årsak: forespørselen manglet det eksperimentelle
+`/fire`-endepunktets påkrevde headere, og brukte feil body-felt. Rettet mot den dokumenterte
+kontrakten (Claude Code Routines `/fire`, forskningsforhåndsvisning):
+
+- La til `anthropic-beta: experimental-cc-routine-2026-04-01` (overstyrbar via `ROUTINE_TRIGGER_BETA`)
+  og `anthropic-version: 2023-06-01`. Uten beta-headeren svarer endepunktet 400.
+- Body sender nå `{"text": <begrunnelse>}` (feltet `/fire` faktisk leser, gis til Routinen ved siden av
+  prompten) i stedet for `{"reason": …}`.
+- `Authorization: Bearer <token>` (token `sk-ant-oat01-…`) beholdt; tokenet er nå påkrevd, ikke valgfritt.
+
 ## Konsekvenser
 
 - **Varselet utføres faktisk** (ikke lenger avhengig av at `after()` overlever funksjonsavslutning).
