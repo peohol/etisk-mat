@@ -1,4 +1,4 @@
-# ADR 0159: Vurderingssiden som ferdig oppskrift, trekkspill-beslutningskort og beskjeder til agentene
+# ADR 0160: Vurderingssiden som ferdig oppskrift, trekkspill-beslutningskort og beskjeder til agentene
 
 - Status: Vedtatt
 - Dato: 2026-07-03

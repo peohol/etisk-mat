@@ -219,6 +219,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > den publiseres (auto-publiseringssteg + `apply-recipe-reviews`). Dermed kan de ~17 gamle
 > spøkelses-oppskriftene i køen ALDRI gjenoppstå ved en seed, mens hver ny kalibrert publisering
 > flyter til live automatisk. Startverdi: tom (katalogen er tom etter Fase 2-nullstillingen).
+> **Fiks: miljø-feilklassifisering av ost (2026-07-03, ADR 0159):** P&N-nøkkelordet for ost traff bare
+> «ost|parmesan|gulost» og bommet på oster uten «ost»-stamme (feta, mozzarella, brie …) og på
+> «-ost»-sammensetninger («fetaost», «geitost») – de falt tilbake på meieri→«Milk» og fikk melkas (for
+> gunstige) miljøavtrykk i stedet for ostens. Fikset i to lag: eksplisitt navneliste for oste-låneord
+> uten «ost»-suffiks (feta/mozzarella/brie …) + en generell `CHEESE_OST_SUFFIX`-regel som fanger enhver
+> «-ost»-sammensetning (brieost/gammelost/mysost …), med et «m»-unntak så «-most»-juice (eplemost)
+> aldri blir ost. Melk/fløte/rømme/yoghurt/kefir står bevisst utenfor (fortsatt «Milk»), smør forblir
+> dokumentert hull. Regresjonstester i
+> `pooreNemecek.test.ts` låser feta/mozzarella/… → «Cheese» og de flytende meieriproduktene → «Milk».
+> Feta (importert i PR #469) får miljøraden regenerert deterministisk til «Cheese» (ingen LLM). På
+> `main` var kun parmesan/gulost mappet fra før, begge allerede korrekt.
 > **Klarere review-flate (2026-07-03, repo-eier-tilbakemelding):** (1) **Utstyr:** presisert regelen
 > (prompt R8 + detektor) – implisitt standardredskap (kniv, fjøl, rivjern, måleskjeer, kjøkkenvekt,
 > stekepanne, stekespade) flagges nå ALDRI som «ubrukt utstyr» (hører kun på lista, aldri i stegteksten);
@@ -226,7 +237,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > stegene. Løser den selvmotsigende regelen som ga for mange utstyrs-problemer. (2) **Navngitte
 > review-problemer:** admin-review-siden skriver nå «Fetaost – mangler dyrevelferdsdata» / «Fetaost er
 > animalsk» i stedet for «(linje 2)» / «Ingrediensen på linje 2 …».
-> **Vurderingssiden redesignet (2026-07-03, ADR 0159 – repo-eier-spec):** `/admin/pipeline/[candidateId]`
+> **Vurderingssiden redesignet (2026-07-03, ADR 0160 – repo-eier-spec):** `/admin/pipeline/[candidateId]`
 > viser nå kandidaten øverst NØYAKTIG som den ferdige oppskriftssiden (`pipelineRecipeView` +
 > `RecipeDetail` i `adminPreview`-modus), med lagrede beslutninger deterministisk regnet inn
 > (`planReviewResolutions`, ADR 0149-paritet) og admin-overlegget anvendt sist – og med ADR

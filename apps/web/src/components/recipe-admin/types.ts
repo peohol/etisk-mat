@@ -6,7 +6,7 @@ import type { DisplayUnit, RecipeStep } from "@etisk-mat/domain";
  */
 
 /**
- * Hva redigeringsflaten redigerer (ADR 0159): en PUBLISERT oppskrift (som før), eller en KANDIDAT
+ * Hva redigeringsflaten redigerer (ADR 0160): en PUBLISERT oppskrift (som før), eller en KANDIDAT
  * under vurdering i pipeline-køen. Kandidater lagres på samme overlegg-mekanisme (`recipe_overrides`,
  * lest ved visning både før og etter publisering), men uten funksjonene som forutsetter en publisert
  * DB-oppskrift: byttealternativer, skjul/vis/slett og «ny ingrediens»-agentsporet.
@@ -50,7 +50,7 @@ export interface AdminSubstitutionView {
 
 /** Alt redigeringsflaten trenger, bygget server-side kun når betrakteren er admin. */
 export interface RecipeAdminData {
-  /** Hva som redigeres: publisert oppskrift (default) eller pipeline-kandidat (ADR 0159). */
+  /** Hva som redigeres: publisert oppskrift (default) eller pipeline-kandidat (ADR 0160). */
   target: RecipeAdminTarget;
   recipeId: string;
   slug: string;

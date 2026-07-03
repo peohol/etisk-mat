@@ -306,7 +306,7 @@ export function RecipeDetail({
   /** Admin-verktøy (ADR 0152): redigering, skjul/vis/slett, angre. Kalleren gater på admin. */
   admin?: RecipeAdminData | null;
   /**
-   * Innbygd forhåndsvisning på admin-vurderingssiden (ADR 0159): siden rendres NØYAKTIG som den
+   * Innbygd forhåndsvisning på admin-vurderingssiden (ADR 0160): siden rendres NØYAKTIG som den
    * ferdige oppskriftssiden, men uten navigasjonen ut av vurderingen (tilbakelenke og
    * «Start veiledning» – veiledningssiden finnes først når oppskriften er publisert).
    */

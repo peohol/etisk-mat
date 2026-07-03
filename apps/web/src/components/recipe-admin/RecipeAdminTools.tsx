@@ -131,7 +131,7 @@ export function RecipeAdminFooter({ data }: { data: RecipeAdminData }) {
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  // Kandidat-modus (ADR 0159): skjul/vis/slett gjelder publiserte oppskrifter – for en kandidat er
+  // Kandidat-modus (ADR 0160): skjul/vis/slett gjelder publiserte oppskrifter – for en kandidat er
   // det bare «angre siste endring» som gir mening her (avgjørelsen om oppskriften tas på
   // vurderingssiden). Uten noe å angre er hele seksjonen overflødig.
   const isCandidate = data.target.kind === "candidate";

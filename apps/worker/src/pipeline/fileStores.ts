@@ -241,7 +241,7 @@ export async function loadReviewIssues(
 }
 
 /**
- * Lagrer admin-beskjedene til neste kjøring (ADR 0159) for en kandidat, nøklet på kandidat-id.
+ * Lagrer admin-beskjedene til neste kjøring (ADR 0160) for en kandidat, nøklet på kandidat-id.
  * Materialiseres av `apply-review-issues` fra resolusjonenes `notes`; KI-stegene (utstyr/veiledede
  * steg + skeptiker) leser dem og fletter dem inn i promptene. En TOM liste SLETTER artefaktet, slik
  * at utdaterte beskjeder ikke blir hengende igjen når nyere resolusjoner ikke lenger har notater.
@@ -261,7 +261,7 @@ export async function saveAdminInstructions(
   await writeJson(file, { candidateId, instructions });
 }
 
-/** Leser admin-beskjedene til neste kjøring (ADR 0159) for en kandidat (tom liste uten artefakt). */
+/** Leser admin-beskjedene til neste kjøring (ADR 0160) for en kandidat (tom liste uten artefakt). */
 export async function loadAdminInstructions(
   baseDir: string,
   candidateId: string,

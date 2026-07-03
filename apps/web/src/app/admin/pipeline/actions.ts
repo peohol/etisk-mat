@@ -42,7 +42,7 @@ export interface PreviewActionState {
 
 /**
  * Felles avslutning: revalidér køen + detaljsiden og hopp tilbake til kandidaten med status-flagg.
- * `opts.openIssueId` ber siden åpne akkurat det problemkortet (gjenåpning, ADR 0159); `opts.anchor`
+ * `opts.openIssueId` ber siden åpne akkurat det problemkortet (gjenåpning, ADR 0160); `opts.anchor`
  * scroller til riktig seksjon så tilbakemeldingen vises der handlingen skjedde.
  */
 function finish(
@@ -341,7 +341,7 @@ async function actorFields(): Promise<{ reviewedBy?: string }> {
 }
 
 /**
- * Gjenåpne et avgjort problem for redigering (ADR 0159): sletter Supabase-resolusjonen (issuet er
+ * Gjenåpne et avgjort problem for redigering (ADR 0160): sletter Supabase-resolusjonen (issuet er
  * igjen åpent/uavklart – samme mekanikk som angre, ADR 0122), og sender admin tilbake til akkurat
  * det kortet med forrige beslutning forhåndsutfylt fra audit-loggen. Presenteres i UI-et som
  * «gjenåpne og rediger», ikke som en nullstillende angre-knapp.

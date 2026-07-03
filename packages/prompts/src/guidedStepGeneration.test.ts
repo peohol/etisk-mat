@@ -128,7 +128,7 @@ describe("guidedStepGenerationPrompt", () => {
     expect(prompt).toContain("Stek i 3 minutter.");
   });
 
-  it("fletter inn beskjeder fra redaksjonen som egen seksjon (ADR 0159), og utelater den ellers", () => {
+  it("fletter inn beskjeder fra redaksjonen som egen seksjon (ADR 0160), og utelater den ellers", () => {
     const withInstructions = guidedStepGenerationPrompt({
       ...ctx,
       adminInstructions: ["Ubrukt utstyr: «bolle»: Beskriv når bollen brukes i steg 2."],

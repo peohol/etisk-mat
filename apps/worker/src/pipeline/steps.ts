@@ -210,7 +210,7 @@ export interface WelfareSourceStorePort {
 }
 
 /**
- * Port for å LESE admin-beskjedene til neste kjøring (ADR 0159): fritekst-veiledning admin la igjen
+ * Port for å LESE admin-beskjedene til neste kjøring (ADR 0160): fritekst-veiledning admin la igjen
  * på review-beslutningene, materialisert av `apply-review-issues` som `instructions/<candidateId>.json`.
  * Valgfri: smale tester kan utelate den (da flettes ingen beskjeder inn i promptene).
  */
@@ -246,7 +246,7 @@ export interface PipelineStores {
    * Velferdstallene er fortsatt deterministiske (prinsipp 9); kildedyret velger kun rubrikk.
    */
   welfareSources?: WelfareSourceStorePort;
-  /** Lesing av admin-beskjeder til neste kjøring (ADR 0159; valgfri – settes av fil-storen). */
+  /** Lesing av admin-beskjeder til neste kjøring (ADR 0160; valgfri – settes av fil-storen). */
   adminInstructions?: AdminInstructionsStorePort;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
    *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
@@ -1458,7 +1458,7 @@ export async function runExplainStep(
  * ingredienslinjene med posisjon/navn/kategori/mengde og fritekst-fremgangsmåten. Navn og kategori
  * hentes fra ingredienskorpuset (Matvaretabellen + pipeline-utkast); ukjente faller tilbake på id-en.
  * Strukturerte forberedelser/tilbereding brukes når de finnes, ellers den flate `steps`-lista.
- * `candidateId` (valgfri) henter i tillegg admin-beskjedene fra forrige vurderingsrunde (ADR 0159)
+ * `candidateId` (valgfri) henter i tillegg admin-beskjedene fra forrige vurderingsrunde (ADR 0160)
  * via `stores.adminInstructions`, så de flettes inn i prompten ved re-kjøring.
  */
 export async function recipeGuidedStepContext(
@@ -1493,7 +1493,7 @@ export async function recipeGuidedStepContext(
 }
 
 /**
- * Admin-beskjedene for en kandidat som ferdig formaterte prompt-linjer (ADR 0159). Tom liste uten
+ * Admin-beskjedene for en kandidat som ferdig formaterte prompt-linjer (ADR 0160). Tom liste uten
  * port/kandidat-id, og ved lesefeil: beskjedene er VEILEDNING – de skal aldri velte selve steget.
  */
 async function loadAdminInstructionLines(
@@ -1594,7 +1594,7 @@ export function recipeOverallConfidence(scores: readonly Score[]): number {
  * Bygger evidenspakke-oppsummeringen skeptikeren (ADR 0030) skal angripe: kilde, skårer (med
  * confidence, delskårer og forbehold) og begge forklaringene. Bygges deterministisk fra foreliggende
  * artefakter – skeptikeren henter ingen nye kilder, kun vurderer det som ligger her.
- * `adminInstructions` (ADR 0159, valgfri) legger til admins beskjeder fra forrige vurderingsrunde,
+ * `adminInstructions` (ADR 0160, valgfri) legger til admins beskjeder fra forrige vurderingsrunde,
  * så skeptikeren kan kontrollere at de faktisk er fulgt i denne kjøringen.
  */
 export function recipeSkepticEvidenceSummary(

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
 /*
- * Trekkspillet for problemkortene på vurderingssiden (ADR 0159).
+ * Trekkspillet for problemkortene på vurderingssiden (ADR 0160).
  *
  * Hvert kort er et native <details> med samme grid-animasjon som <AnimatedDetails>
  * (`.em-details-body` / `.em-details-inner` i globals.css), men koordinert: KUN ETT kort er åpent

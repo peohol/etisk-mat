@@ -68,7 +68,7 @@ const INITIAL_PREVIEW: PreviewActionState = { ok: false };
 
 /**
  * Forrige beslutning for problemet (fra audit-loggen, ADR 0122) – brukes til å forhåndsutfylle
- * skjemaet når admin GJENÅPNER et avgjort kort, så hun slipper å starte på nytt (ADR 0159).
+ * skjemaet når admin GJENÅPNER et avgjort kort, så hun slipper å starte på nytt (ADR 0160).
  */
 export interface PreviousResolutionInput {
   action: ReviewResolutionAction;
@@ -209,9 +209,9 @@ function PreviewPanel({ state, pending }: { state: PreviewActionState; pending: 
 }
 
 /**
- * Innmaten i et ÅPENT problemkort (ADR 0159): forklaringen på problemet + skjemaet for å avgi en
+ * Innmaten i et ÅPENT problemkort (ADR 0160): forklaringen på problemet + skjemaet for å avgi en
  * beslutning. Kun feltene for den valgte handlingen vises, og et tydelig «beskjed til systemet»-felt
- * følger alle handlinger (beskjeden når agentene ved neste kjøring, ADR 0159). Gjenåpnede kort
+ * følger alle handlinger (beskjeden når agentene ved neste kjøring, ADR 0160). Gjenåpnede kort
  * forhåndsutfylles fra forrige beslutning (`previous`), så admin slipper å starte på nytt.
  */
 export function ReviewIssueForm({
@@ -512,7 +512,7 @@ export function ReviewIssueForm({
         </fieldset>
       ) : null}
 
-      {/* Beskjed til agentene ved neste kjøring (ADR 0159): følger ALLE handlinger, og kan stå alene
+      {/* Beskjed til agentene ved neste kjøring (ADR 0160): følger ALLE handlinger, og kan stå alene
           sammen med «La systemet ordne det». Lagres på beslutningen og flettes inn i promptene. */}
       <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50/60 p-3">
         <label htmlFor={`notes-${issue.id}`} className="block text-sm font-medium text-gray-900">

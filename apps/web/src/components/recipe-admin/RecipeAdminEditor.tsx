@@ -207,7 +207,7 @@ export default function RecipeAdminEditor({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  // Kandidat-modus (ADR 0159): samme flate på vurderingssiden, men uten de publisert-avhengige
+  // Kandidat-modus (ADR 0160): samme flate på vurderingssiden, men uten de publisert-avhengige
   // delene (byttealternativer + «helt ny ingrediens»-agentsporet – de håndteres av problemkortene).
   const isCandidate = data.target.kind === "candidate";
 

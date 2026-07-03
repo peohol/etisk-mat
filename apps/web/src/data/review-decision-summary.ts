@@ -1,7 +1,7 @@
 import type { ReviewIssue, ReviewResolutionAction } from "@etisk-mat/domain";
 
 /**
- * Klartekst-oppsummering av en lagret review-beslutning for de grønne problemkortene (ADR 0159):
+ * Klartekst-oppsummering av en lagret review-beslutning for de grønne problemkortene (ADR 0160):
  * hva admin la inn, og hva som skjer videre. Rene funksjoner uten I/O – navneoppslag injiseres.
  */
 

@@ -30,7 +30,7 @@ const issue: ReviewIssue = {
   detectedAt: NOW,
 };
 
-describe("agentInstructionsFromResolutions (ADR 0159)", () => {
+describe("agentInstructionsFromResolutions (ADR 0160)", () => {
   it("bygger én beskjed per resolusjon med notes, med issue-etikett som kontekst", () => {
     const instructions = agentInstructionsFromResolutions(
       [

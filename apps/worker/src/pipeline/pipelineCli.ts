@@ -234,7 +234,7 @@ async function writeExplainPrompt(
 
 /**
  * Skriver utstyrs-/veiledede-steg-prompten fra oppskriften (tittel, ingredienslinjer med navn/kategori,
- * fritekst-fremgangsmåte) + ev. admin-beskjeder fra forrige vurderingsrunde (ADR 0159). Genereres ved
+ * fritekst-fremgangsmåte) + ev. admin-beskjeder fra forrige vurderingsrunde (ADR 0160). Genereres ved
  * forklarings-suksess og (re)genereres ved første equip-submit hvis svar-filen mangler (samme
  * robusthet som kanonisering/forklaring).
  */
@@ -252,7 +252,7 @@ async function writeEquipPrompt(
 
 /**
  * Skriver skeptiker-prompten fra evidenspakken (kilde, skårer, forklaringer) + ev. admin-beskjeder
- * fra forrige vurderingsrunde (ADR 0159, så skeptikeren kontrollerer at de er fulgt). Genereres ved
+ * fra forrige vurderingsrunde (ADR 0160, så skeptikeren kontrollerer at de er fulgt). Genereres ved
  * utstyrs-suksess og (re)genereres ved første review-submit hvis svar-filen mangler.
  */
 async function writeReviewPrompt(

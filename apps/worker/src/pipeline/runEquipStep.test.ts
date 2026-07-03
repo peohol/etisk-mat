@@ -200,7 +200,7 @@ describe("runEquipStep", () => {
   });
 });
 
-describe("recipeGuidedStepContext – admin-beskjeder (ADR 0159)", () => {
+describe("recipeGuidedStepContext – admin-beskjeder (ADR 0160)", () => {
   it("henter beskjedene for kandidaten via porten og formaterer «kontekst: beskjed»", async () => {
     const withInstructions: PipelineStores = {
       ...stores({ candidates: [] }),

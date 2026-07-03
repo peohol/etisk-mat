@@ -72,7 +72,7 @@ async function loadAdminSubstitutionViews(recipeId: string): Promise<AdminSubsti
  * Admin-dataene for én oppskrift (den GJELDENDE tilstanden – overlegg er allerede anvendt i
  * `publishedRecipes()`). `recipe` er den rå oppskriften siden allerede har hentet.
  *
- * `target` (ADR 0159): for en pipeline-KANDIDAT bygges de samme dataene fra kandidatens
+ * `target` (ADR 0160): for en pipeline-KANDIDAT bygges de samme dataene fra kandidatens
  * (overlegg-anvendte) oppskrift, men uten de publisert-avhengige delene: byttealternativer og
  * skjul/vis-tilstand hopper vi over (de forutsetter en publisert DB-oppskrift).
  */

@@ -237,7 +237,7 @@ export async function handleApplyReviewIssues(
       }
     }
 
-    // Admin-beskjeder til neste kjøring (ADR 0159): resolusjonenes `notes` materialiseres som
+    // Admin-beskjeder til neste kjøring (ADR 0160): resolusjonenes `notes` materialiseres som
     // instructions-artefakt, som KI-stegene (utstyr/veiledede steg + skeptiker) fletter inn i
     // promptene. Skrives ALLTID for kandidater med resolusjoner (også tom liste – da SLETTES et
     // ev. utdatert artefakt), så beskjedene alltid speiler gjeldende resolusjoner.

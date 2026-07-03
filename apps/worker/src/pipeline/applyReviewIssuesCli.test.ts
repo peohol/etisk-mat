@@ -204,7 +204,7 @@ describe("handleApplyReviewIssues", () => {
     expect(await readCandidateStatus()).toBe("evidence_gathered");
   });
 
-  it("materialiserer resolusjonenes notes som agent-beskjeder, og sletter dem når notatene forsvinner (ADR 0159)", async () => {
+  it("materialiserer resolusjonenes notes som agent-beskjeder, og sletter dem når notatene forsvinner (ADR 0160)", async () => {
     await seed();
     const [illDefined] = ISSUES;
     const result = await handleApplyReviewIssues(baseDir, {

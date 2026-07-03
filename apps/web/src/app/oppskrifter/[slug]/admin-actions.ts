@@ -107,7 +107,7 @@ export interface RecipeAdminEditPayload {
   recipeId: string;
   slug: string;
   /**
-   * Satt når det som redigeres er en pipeline-KANDIDAT (ADR 0159): basisoppskriften leses da fra
+   * Satt når det som redigeres er en pipeline-KANDIDAT (ADR 0160): basisoppskriften leses da fra
    * fil-køen (ikke `publishedRecipes()`), og overlegget lagres på samme `recipe_overrides`-mekanisme –
    * det anvendes ved visning både på vurderingssiden nå og på oppskriftssiden etter publisering.
    */
@@ -152,7 +152,7 @@ async function currentRecipeState(recipeId: string): Promise<{
 }
 
 /**
- * Samme gjeldende tilstand for en pipeline-KANDIDAT (ADR 0159): basisoppskriften leses fra fil-køen
+ * Samme gjeldende tilstand for en pipeline-KANDIDAT (ADR 0160): basisoppskriften leses fra fil-køen
  * og et ev. eksisterende overlegg anvendes, slik at redigeringen alltid starter fra nøyaktig det
  * vurderingssiden viser. `null` når kandidaten/oppskriften mangler eller id-ene ikke stemmer overens.
  */
@@ -368,7 +368,7 @@ export async function saveRecipeAdminEdits(
 ): Promise<AdminEditResult> {
   await assertAdminAction();
 
-  // Kandidat-redigering (ADR 0159): samme flate og samme overlegg-lagring, men basisoppskriften
+  // Kandidat-redigering (ADR 0160): samme flate og samme overlegg-lagring, men basisoppskriften
   // leses fra fil-køen. «Ny ingrediens»-agentsporet er ikke tilgjengelig her – ukjente ingredienser
   // på en kandidat håndteres via problemkortene på vurderingssiden (velg match / legg inn data).
   const candidateId = payload.candidateId?.trim();

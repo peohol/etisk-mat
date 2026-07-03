@@ -8,13 +8,13 @@ import {
 import { reviewIssueGateLabel } from "./reviewIssueDetection";
 
 /**
- * Admin-beskjeder til NESTE pipeline-kjøring (ADR 0159).
+ * Admin-beskjeder til NESTE pipeline-kjøring (ADR 0160).
  *
  * Når admin avgjør et review-problem kan hun skrive en fritekst-beskjed («del løken i tynnere
  * skiver», «ikke bruk stavmikser her»). Beskjeden lagres på resolusjonen (`notes`) i Supabase, og
  * `apply-review-issues` materialiserer den som et fil-artefakt (`instructions/<candidateId>.json`)
  * som KI-stegene (veiledede steg/utstyr + skeptiker) leser og fletter inn i promptene ved neste
- * kjøring. Slik når admins veiledning faktisk agentene – før ADR 0159 ble `notes` aldri konsumert.
+ * kjøring. Slik når admins veiledning faktisk agentene – før ADR 0160 ble `notes` aldri konsumert.
  *
  * Beskjedene er VEILEDNING til tolkningsstegene, aldri fakta: numeriske verdier hentes fortsatt
  * kun fra deterministiske kilder (CLAUDE.md prinsipp 9).

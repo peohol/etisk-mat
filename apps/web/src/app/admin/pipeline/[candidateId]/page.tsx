@@ -270,11 +270,11 @@ export default async function AdminRecipeReviewPage({
   const openBlockers = openBlockerIssues(issues);
 
   // Audit-loggen (ADR 0122) brukes nå til å forhåndsutfylle gjenåpnede kort (siste lagrede input) –
-  // tilbakemeldingen bor på selve kortene, ikke i en egen historikk-seksjon (ADR 0159).
+  // tilbakemeldingen bor på selve kortene, ikke i en egen historikk-seksjon (ADR 0160).
   const auditEntries = await loadAuditEntriesForCandidate(candidateId);
   const ingredientNames: CandidateIngredientNames = loadCandidateIngredientNames(candidateId);
 
-  // ── Oppskriften «slik den blir» (ADR 0159): fil-oppskriften + lagrede beslutninger + admin-overlegg ──
+  // ── Oppskriften «slik den blir» (ADR 0160): fil-oppskriften + lagrede beslutninger + admin-overlegg ──
   // Beslutningene overlegges DETERMINISTISK med samme planlegger som worker-apply (ADR 0149), slik at
   // lagrede beslutninger («sett mengde», «fjern» …) vises umiddelbart i oppskriften øverst – selv om
   // selve fila først endres ved neste pipeline-kjøring. `enter_data`-bevis injiseres i skåringen på
@@ -460,7 +460,7 @@ export default async function AdminRecipeReviewPage({
         ) : null}
       </Section>
 
-      {/* Problemkortene (ADR 0159): trekkspill der ett kort er åpent om gangen. Røde kort må løses
+      {/* Problemkortene (ADR 0160): trekkspill der ett kort er åpent om gangen. Røde kort må løses
           før publisering, gule bør sjekkes, grønne er avgjort. */}
       {cardIssues.length > 0 ? (
         <Section
@@ -586,6 +586,13 @@ export default async function AdminRecipeReviewPage({
                 ) : (
                   " (ingen skårer beregnet ennå)."
                 )}
+                {/* Ærlig om rekkefølgen (Codex P2): godkjenning publiserer ikke i sanntid – selve
+                    publiseringen skjer i neste kjøring, som legger inn beslutningene FØR den
+                    publiserer (runbook-steg 5→6). Visningen over og det som publiseres er dermed
+                    det samme, men si det eksplisitt når det finnes lagrede beslutninger. */}
+                {resolutions.length > 0
+                  ? " Publiseringen skjer ved neste kjøring, som først legger beslutningene dine inn i oppskriften – det som publiseres er altså det du ser over."
+                  : ""}
               </p>
             </div>
             {/* Åpne blokkere (ADR 0148): godkjenning omgår gaten, så publisering ville tatt med manglene. */}
