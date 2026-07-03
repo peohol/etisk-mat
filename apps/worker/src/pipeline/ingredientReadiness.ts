@@ -187,10 +187,11 @@ export function describeHeldBack(assessment: ReadinessAssessment): string {
   const { gaps, incompleteIngredients } = assessment;
   if (!assessment.viable && assessment.substantialLines === 0 && assessment.unspecifiedLines > 0) {
     return (
-      "HOLDT TILBAKE (mal uten mengder): ALLE ingredienslinjene har uspesifisert mengde " +
-      "(«etter smak»), så ingen skår kan beregnes og datautfyllingen (fill-in) har ingenting å " +
-      "fylle. Dette er i praksis en komponer-selv-/teknikk-mal, ikke en publiserbar oppskrift. " +
-      "Se ADR 0163 for anbefalt håndtering (mengder settes i vurderingsflaten, eller kandidaten avvises)."
+      "HOLDT TILBAKE (mal uten mengder): ingen ingredienslinje har en spesifisert mengde – alle er " +
+      "«etter smak» eller garnityr – så ingen skår kan beregnes og datautfyllingen (fill-in) har " +
+      "ingenting å fylle. Dette er i praksis en komponer-selv-/teknikk-mal, ikke en publiserbar " +
+      "oppskrift. Se ADR 0163 for anbefalt håndtering (mengder settes i vurderingsflaten, eller " +
+      "kandidaten avvises)."
     );
   }
   if (incompleteIngredients.length > 0) {
@@ -205,9 +206,11 @@ export function describeHeldBack(assessment: ReadinessAssessment): string {
     .map((gap) => `${gap.name} mangler ${gap.missing.join(", ")}`)
     .join("; ");
   const detail = perIngredient.length > 0 ? ` Mangler: ${perIngredient}.` : "";
-  return (
-    "HOLDT TILBAKE (for lite kildebelagt data til å beregne noen skår)." +
-    detail +
-    " Fyll inn manglende data (admin-utfylling / acquire-gaps) og kjør på nytt."
-  );
+  // Med tom arbeidsliste er «fyll inn data»-rådet en blindvei (ingenting å fylle) – f.eks. en rett
+  // med kun vann (unntatt fra både ernærings- og miljøkravet) eller kun garnityr. Si det ærlig.
+  const advice =
+    gaps.length > 0
+      ? " Fyll inn manglende data (admin-utfylling / acquire-gaps) og kjør på nytt."
+      : " Arbeidslista er tom – ingen datautfylling kan løse dette (se ADR 0163 for håndtering).";
+  return "HOLDT TILBAKE (for lite kildebelagt data til å beregne noen skår)." + detail + advice;
 }
