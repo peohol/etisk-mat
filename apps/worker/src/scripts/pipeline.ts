@@ -27,8 +27,9 @@ import { handleFillIn } from "../pipeline/fillInCli";
  *   pnpm pipeline submit --candidate <id> --step <extract|standardize|dedup|canonicalize|evidence|score|explain|equip|review>
  *   pnpm pipeline acquire-gaps --candidate <id> [--dry-run]   (auto-innhent nye ingredienser før kanonisering, ADR 0076)
  *   pnpm pipeline apply-reviews [--dry-run]   (realiser admins ingrediens-review-beslutninger fra Supabase)
- *   pnpm pipeline apply-recipe-reviews [--approve <id[,id]>] [--reject <id[,id]>] [--note <tekst>] [--dry-run]
- *       (publiser/forkast oppskrifter admin har vurdert; --approve/--reject = lokal beslutning uten Supabase, ADR 0082/0097)
+ *   pnpm pipeline apply-recipe-reviews [--approve <id[,id]>] [--reject <id[,id]>] [--note <tekst>] [--resolutions-file <sti>] [--dry-run]
+ *       (publiser/forkast oppskrifter admin har vurdert; --approve/--reject = lokal beslutning uten Supabase, ADR 0082/0097;
+ *        publisering nektes for kandidater med lagrede, ennå ikke anvendte resolusjoner – kjør apply-review-issues først, ADR 0161)
  *   pnpm pipeline apply-review-issues [--resolutions-file <sti>] [--dry-run]
  *       (effektuer admins review-resolusjoner: rett mengde/fjern linje osv.; Supabase eller lokal JSON-fil, ADR 0102/0103)
  *   pnpm pipeline intake-submissions [--dry-run]   (broer admin-innboksen recipe_submissions → fil-pipelinen, ADR 0116)
@@ -55,6 +56,17 @@ function findRepoRoot(startDir: string): string {
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
   return index === -1 ? undefined : process.argv[index + 1];
+}
+
+/** Leser en lokal resolusjonsfil (ADR 0097): JSON-array av ReviewResolution → statisk port. */
+async function loadResolutionsFilePort(
+  file: string,
+): Promise<ReturnType<typeof staticResolutionsPort>> {
+  const raw = JSON.parse(await readFile(path.resolve(file), "utf8")) as unknown;
+  const list = Array.isArray(raw) ? raw : [];
+  return staticResolutionsPort(
+    list.map((item) => validateOrThrow(ReviewResolution, item, "ReviewResolution")),
+  );
 }
 
 async function main(): Promise<number> {
@@ -158,6 +170,20 @@ async function main(): Promise<number> {
             .filter(Boolean)
         : [];
     const useLocal = approve !== undefined || reject !== undefined;
+    // Publiserings-guarden (ADR 0161) sjekker lagrede resolusjoner mot åpne issues. I det
+    // Supabase-frie håndtrykket (ADR 0097) kan resolusjonene oppgis lokalt: --resolutions-file.
+    const resolutionsFile = arg("resolutions-file");
+    let guardResolutionsPort;
+    if (resolutionsFile !== undefined) {
+      try {
+        guardResolutionsPort = await loadResolutionsFilePort(resolutionsFile);
+      } catch (error) {
+        console.error(
+          `Kunne ikke lese --resolutions-file: ${error instanceof Error ? error.message : String(error)}`,
+        );
+        return 1;
+      }
+    }
     const result = await handleApplyRecipeReviews(baseDir, {
       dryRun: process.argv.includes("--dry-run"),
       ...(useLocal
@@ -172,6 +198,7 @@ async function main(): Promise<number> {
             ),
           }
         : {}),
+      ...(guardResolutionsPort ? { resolutions: guardResolutionsPort } : {}),
     });
     console.log(result.message);
     return result.ok ? 0 : 1;
@@ -184,11 +211,7 @@ async function main(): Promise<number> {
     let resolutionsPort;
     if (file !== undefined) {
       try {
-        const raw = JSON.parse(await readFile(path.resolve(file), "utf8")) as unknown;
-        const list = Array.isArray(raw) ? raw : [];
-        resolutionsPort = staticResolutionsPort(
-          list.map((item) => validateOrThrow(ReviewResolution, item, "ReviewResolution")),
-        );
+        resolutionsPort = await loadResolutionsFilePort(file);
       } catch (error) {
         console.error(
           `Kunne ikke lese --resolutions-file: ${error instanceof Error ? error.message : String(error)}`,

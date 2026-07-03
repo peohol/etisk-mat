@@ -14,6 +14,7 @@ import {
   planRecipeReviewApplication,
   type RecipeReviewApplicationPlan,
 } from "./applyRecipeReviews";
+import { supabaseResolutionsPort, type ReviewResolutionsPort } from "./applyReviewIssuesCli";
 import { advanceCandidate } from "./steps";
 import {
   appendToLiveCatalogAllowlist,
@@ -21,6 +22,7 @@ import {
   ensurePipelineDirs,
   listCandidates,
   listImportedRecipes,
+  loadReviewIssues,
   loadScores,
   updateImportedRecipe,
 } from "./fileStores";
@@ -41,6 +43,11 @@ import {
  * Beslutningene SLETTES bevisst IKKE: kandidat-id-ene er tilfeldige UUID-er (ingen gjenbruk slik som
  * ingrediensenes deterministiske `ing-<slug>`), så statussjekken alene gjør jobben idempotent, og raden
  * blir et varig revisjonsspor av admins verdikt.
+ *
+ * Publiserings-guard (ADR 0161): runbooken kjører `apply-review-issues` FØR dette steget, men som
+ * belte-og-bukser nektes godkjenning av en kandidat som har lagrede resolusjoner for issues som
+ * fortsatt står `open` i fil-køen (beslutninger som ennå ikke er lagt inn i oppskriften). Gjelder
+ * også `--approve`-overstyringen.
  */
 
 export interface ApplyRecipeReviewsResult {
@@ -58,6 +65,11 @@ export interface ApplyRecipeReviewsOptions {
   dryRun?: boolean;
   /** Overstyrbar beslutningskilde (test). Default: Supabase via service-role. */
   decisions?: RecipeReviewDecisionsPort;
+  /**
+   * Kilde for admins per-problem-resolusjoner, brukt av publiserings-guarden (ADR 0161).
+   * Default: Supabase via service-role. Lokalt håndtrykk (ADR 0097): `--resolutions-file`.
+   */
+  resolutions?: ReviewResolutionsPort;
   /** Klokke (test). Default: systemtid. */
   now?: () => Date;
 }
@@ -166,6 +178,40 @@ export async function handleApplyRecipeReviews(
   const candidates = await listCandidates(baseDir);
   const candidateById = new Map<string, RecipeCandidate>(candidates.map((c) => [c.id, c]));
 
+  // Publiserings-guard (ADR 0161, belte-og-bukser til runbookens steg 5 → 6): finn issues som
+  // fortsatt står `open` i fil-køen, men har en lagret resolusjon – dvs. admin-beslutninger som
+  // `apply-review-issues` ennå ikke har lagt inn i oppskriften. Godkjenning av slike kandidater
+  // nektes av planleggeren, ellers publiseres utdatert oppskrifts-JSON.
+  const unappliedResolutionIssueIds = new Map<string, string[]>();
+  let guardWarning: string | undefined;
+  if (decisions.length > 0) {
+    try {
+      const resolutions = await (options.resolutions ?? supabaseResolutionsPort()).list();
+      if (resolutions.length > 0) {
+        const candidateByOpenIssueId = new Map<string, string>();
+        for (const candidate of candidates) {
+          for (const issue of await loadReviewIssues(baseDir, candidate.id)) {
+            if (issue.status === "open") candidateByOpenIssueId.set(issue.id, candidate.id);
+          }
+        }
+        for (const resolution of resolutions) {
+          const candidateId = candidateByOpenIssueId.get(resolution.issueId);
+          if (candidateId === undefined) continue;
+          const ids = unappliedResolutionIssueIds.get(candidateId) ?? [];
+          if (!ids.includes(resolution.issueId)) ids.push(resolution.issueId);
+          unappliedResolutionIssueIds.set(candidateId, ids);
+        }
+      }
+    } catch (error) {
+      // Uten Supabase (det lokale håndtrykket, ADR 0097) kan guarden ikke sjekke noe – degradér med
+      // en tydelig advarsel i stedet for å blokkere hele det Supabase-frie løpet.
+      guardWarning =
+        `Publiserings-guarden fikk ikke sjekket lagrede review-beslutninger ` +
+        `(${error instanceof Error ? error.message : String(error)}). ` +
+        `Har admin lagret beslutninger på problemer, kjør «pnpm pipeline apply-review-issues» FØR publisering.`;
+    }
+  }
+
   const plan = planRecipeReviewApplication({
     candidates: candidates.map((c) => ({
       id: c.id,
@@ -173,7 +219,9 @@ export async function handleApplyRecipeReviews(
       ...(c.recipeId ? { recipeId: c.recipeId } : {}),
     })),
     decisions,
+    unappliedResolutionIssueIds,
   });
+  if (guardWarning !== undefined) plan.warnings.push(guardWarning);
 
   if (options.dryRun) {
     return { ok: true, message: formatPlan(plan, true) };

@@ -261,6 +261,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > `recipe-speilegg` er lagt i `data/pipeline/live-catalog-allowlist.json` i egen PR (auto-innmeldingen
 > fantes ikke da #469-kjøringen publiserte den). Første oppskrift i den kuraterte live-katalogen;
 > projiseres av neste `seed:published-corpus`-kjøring.
+> **Publiserings-guard i apply-recipe-reviews (2026-07-03, ADR 0161 – Codex-oppfølging fra PR #472):**
+> godkjenning av en kandidat nektes nå når den har lagrede per-problem-resolusjoner i Supabase for
+> issues som fortsatt står `open` i fil-køen (beslutninger `apply-review-issues` ennå ikke har lagt
+> inn) – med klar beskjed om å kjøre `apply-review-issues` først. Belte-og-bukser for runbookens
+> steg 5 → 6-rekkefølge; gjelder også `--approve`-overstyringen (ADR 0097; nytt `--resolutions-file`
+> på `apply-recipe-reviews` for det Supabase-frie løpet, ellers degraderer guarden til advarsel).
+> Gjenstår fra samme fiks-runde: Fase B-rapportens tre kalibreringsjusteringer (garnityr-steg vs
+> `prep_cook_inconsistency`, «mål opp»-implikasjon for måleredskap, entall/flertall i utstyrs-
+> reservestien), kuratert unntaksliste for det ukuraterte Kassalapp-navnesøket (Fase A-funn #6) og
+> fill-in-blindveien for 100 %-uspesifiserte oppskrifter (Fase A-funn #3).
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

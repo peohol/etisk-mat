@@ -38,6 +38,13 @@ export interface PlanRecipeReviewApplicationInput {
   candidates: readonly RecipeCandidateRef[];
   /** Admins beslutninger (Supabase). */
   decisions: readonly RecipeReviewDecision[];
+  /**
+   * Publiserings-guard (ADR 0161): per kandidat, id-ene til issues som fortsatt står `open` i
+   * fil-køen MEN har en lagret resolusjon i Supabase – altså admin-beslutninger som ennå ikke er
+   * lagt inn i oppskriften av `apply-review-issues`. En godkjenning av en slik kandidat ville
+   * publisert fra utdatert oppskrifts-JSON, så den nektes (gjelder også `--approve`-overstyringen).
+   */
+  unappliedResolutionIssueIds?: ReadonlyMap<string, readonly string[]>;
 }
 
 export function planRecipeReviewApplication(
@@ -66,6 +73,19 @@ export function planRecipeReviewApplication(
       continue;
     }
     if (decision.decision === "approved") {
+      const unapplied = input.unappliedResolutionIssueIds?.get(candidate.id) ?? [];
+      if (unapplied.length > 0) {
+        skipped.push({
+          candidateId: decision.candidateId,
+          reason: `har ${unapplied.length} lagret(e) beslutning(er) som ennå ikke er lagt inn i oppskriften – kjør «apply-review-issues» først`,
+        });
+        warnings.push(
+          `Publisering av ${decision.candidateId} nektet: ${unapplied.length} lagret(e) review-beslutning(er) ` +
+            `(issue ${unapplied.join(", ")}) er ennå ikke lagt inn i oppskriften. ` +
+            `Kjør «pnpm pipeline apply-review-issues» først, så denne kommandoen på nytt (runbook steg 5 → 6).`,
+        );
+        continue;
+      }
       if (!candidate.recipeId) {
         skipped.push({ candidateId: decision.candidateId, reason: "kandidaten mangler recipeId" });
         warnings.push(

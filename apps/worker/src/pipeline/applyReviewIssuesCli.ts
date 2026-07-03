@@ -78,7 +78,7 @@ export function staticResolutionsPort(
 }
 
 /** Default-port: SupabaseReviewResolutionRepository (kobles til lat, kun ved bruk). */
-function supabaseResolutionsPort(): ReviewResolutionsPort {
+export function supabaseResolutionsPort(): ReviewResolutionsPort {
   let repo: SupabaseReviewResolutionRepository | undefined;
   const get = (): SupabaseReviewResolutionRepository =>
     (repo ??= SupabaseReviewResolutionRepository.fromSupabaseClient(createSupabaseServerClient()));

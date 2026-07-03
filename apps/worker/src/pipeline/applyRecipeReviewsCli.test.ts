@@ -2,13 +2,14 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { RecipeReviewDecision } from "@etisk-mat/domain";
+import { RecipeReviewDecision, ReviewResolution } from "@etisk-mat/domain";
 import {
   buildLocalRecipeReviewDecisions,
   handleApplyRecipeReviews,
   staticDecisionsPort,
   type RecipeReviewDecisionsPort,
 } from "./applyRecipeReviewsCli";
+import { staticResolutionsPort } from "./applyReviewIssuesCli";
 
 const TS = "2026-06-15T00:00:00.000Z";
 
@@ -86,6 +87,29 @@ const SCORES = {
     },
   ],
 };
+
+/** Et åpent review-issue i fil-køen (publiserings-guarden, ADR 0161). */
+const OPEN_ISSUE = {
+  id: "issue-uspesifisert-mengde",
+  kind: "ill_defined_quantity",
+  severity: "blocker",
+  subjectType: "recipe_line",
+  candidateId: CANDIDATE_ID,
+  linePosition: 0,
+  explanation: "Mengden er uspesifisert.",
+  status: "open",
+  detectedAt: TS,
+};
+
+/** En lagret admin-resolusjon for issuet over – ennå ikke lagt inn av apply-review-issues. */
+const STORED_RESOLUTION = ReviewResolution.parse({
+  id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+  issueId: "issue-uspesifisert-mengde",
+  action: "set_quantity",
+  structuredPayload: { displayQuantity: 1, displayUnit: "ts" },
+  createdAt: TS,
+  updatedAt: TS,
+});
 
 function reviewDecision(d: "approved" | "rejected"): RecipeReviewDecision {
   return RecipeReviewDecision.parse({
@@ -210,6 +234,80 @@ describe("handleApplyRecipeReviews", () => {
     });
     expect(result.ok).toBe(true);
     expect(result.message).toContain("Publisert: 1");
+    expect(await readCandidateStatus()).toBe("published");
+  });
+
+  it("publiserings-guard (ADR 0161): nekter publisering når lagrede beslutninger ikke er lagt inn", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
+    await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
+    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: [OPEN_ISSUE] });
+
+    const result = await handleApplyRecipeReviews(baseDir, {
+      decisions: fakePort([reviewDecision("approved")]),
+      resolutions: staticResolutionsPort([STORED_RESOLUTION]),
+      now: () => new Date(TS),
+    });
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("Publisert: 0");
+    expect(result.message).toContain("apply-review-issues");
+    expect((await readRecipeFile()).recipe.status).toBe("draft");
+    expect(await readCandidateStatus()).toBe("needs_review");
+  });
+
+  it("publiserings-guard gjelder også --approve-overstyringen (lokal beslutning)", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
+    await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
+    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: [OPEN_ISSUE] });
+
+    const result = await handleApplyRecipeReviews(baseDir, {
+      decisions: staticDecisionsPort(
+        buildLocalRecipeReviewDecisions({ approve: [CANDIDATE_ID], now: () => new Date(TS) }),
+      ),
+      resolutions: staticResolutionsPort([STORED_RESOLUTION]),
+      now: () => new Date(TS),
+    });
+    expect(result.message).toContain("Publisert: 0");
+    expect(result.message).toContain("apply-review-issues");
+    expect(await readCandidateStatus()).toBe("needs_review");
+  });
+
+  it("publiserings-guard slipper gjennom når beslutningen er lagt inn (issuet er resolved)", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
+    await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
+    await writeJson(`issues/${CANDIDATE_ID}.json`, {
+      candidateId: CANDIDATE_ID,
+      issues: [{ ...OPEN_ISSUE, status: "resolved" }],
+    });
+
+    const result = await handleApplyRecipeReviews(baseDir, {
+      decisions: fakePort([reviewDecision("approved")]),
+      resolutions: staticResolutionsPort([STORED_RESOLUTION]),
+      now: () => new Date(TS),
+    });
+    expect(result.message).toContain("Publisert: 1");
+    expect(await readCandidateStatus()).toBe("published");
+  });
+
+  it("publiserings-guard degraderer med advarsel når resolusjonene ikke kan hentes (ADR 0097)", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
+    await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
+
+    const result = await handleApplyRecipeReviews(baseDir, {
+      decisions: fakePort([reviewDecision("approved")]),
+      resolutions: {
+        list: async () => {
+          throw new Error("mangler nøkkel");
+        },
+      },
+      now: () => new Date(TS),
+    });
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("Publisert: 1");
+    expect(result.message).toContain("fikk ikke sjekket");
     expect(await readCandidateStatus()).toBe("published");
   });
 
