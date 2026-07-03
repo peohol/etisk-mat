@@ -147,13 +147,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   Fikset i stedet med den ETABLERTE mekanismen for nettopp denne klassen feil: la til `ing-mvt-erter` i
   den kuraterte `KASSALAPP_INGREDIENT_MAP` med et pinnet EAN (Erter Gule Tørrede 500 g, Eldorado),
   samme mønster som `ing-mvt-natron` (`exclude: ["rengjøring"]`) bruker for et lignende problem. Korrigert
-  `ing-mvt-erter`-prisraden til reelt Kassalapp-oppslag (35,80 kr/kg). **Gjenstår (generelt, ikke
-  spesifikt for erter):** det ukuraterte navnesøket er fortsatt helt ufiltrert for ENHVER fremtidig
-  ny, ikke-kuratert ingrediens – kun risikoen for AKKURAT «erter»/«kikerter» er fjernet. En fullverdig
-  fiks (uten å ofre sammensetnings-matching) krever trolig en kuratert unntaksliste (jf.
-  `GLOBAL_BAND_EXCLUDE`/`PROCESSED_MARKERS`-mønsteret) heller enn en generell strengalgoritme. Et tredje
-  funn (fill-in gir tom mal for en 100 %-uspesifisert-mengde-oppskrift som «Stekt ris») er arkitektonisk
-  og IKKE fikset her – se skjerpet punkt under «Oppfølging fra Fase A-kjøringen».
+  `ing-mvt-erter`-prisraden til reelt Kassalapp-oppslag (35,80 kr/kg). **Det generelle hullet er nå
+  lukket (2026-07-03, ADR 0162):** det ukuraterte navnesøket filtreres av kuraterte unntakslister
+  (`nameSearchExclusions.ts`) – delte ikke-representativ-markører (bearbeidet/premium/barnemat, tidl.
+  `GLOBAL_BAND_EXCLUDE`) + falske sammensetninger per søkeord («erter» → utelukk «kikert») – uten å
+  røre lovlig sammensetnings-matching («melk» → «Lettmelk»). Heller ærlig `no_match` enn feil pris.
+  Et tredje funn (fill-in gir tom mal for en 100 %-uspesifisert-mengde-oppskrift som «Stekt ris») er
+  arkitektonisk og IKKE fikset her – se skjerpet punkt under «Oppfølging fra Fase A-kjøringen».
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).
@@ -275,8 +275,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > fraser uten eksplisitt tall i teksten (mengden ligger i `ingredientRefs`); (3) utstyrs-reservestien
 > (ord utenfor vokabularet) har fått enkel entall/flertall-stammetrim (-er/-ene), så «suppeboller» på
 > lista matcher «suppebolle» i steget. Testdekket i `reviewIssueDetection.test.ts`.
-> Gjenstår fra samme fiks-runde: kuratert unntaksliste for det ukuraterte Kassalapp-navnesøket
-> (Fase A-funn #6) og fill-in-blindveien for 100 %-uspesifiserte oppskrifter (Fase A-funn #3).
+> **Kuratert unntaksliste for det ukuraterte Kassalapp-navnesøket (2026-07-03, ADR 0162 – Fase
+> A-funn #6):** navne-søket for ikke-kuraterte ingredienser filtreres nå av kuraterte unntakslister
+> i `nameSearchExclusions.ts` – delte ikke-representativ-markører (bearbeidet/premium/barnemat;
+> samme liste som prisbåndet, ingen drift) + falske sammensetninger per søkeord («erter» → utelukk
+> «kikert»). Lovlig sammensetnings-matching («melk» → «Lettmelk») er urørt og testlåst; kun falske
+> treff gir ærlig `no_match` i stedet for feil pris (prinsipp 9).
+> Gjenstår fra samme fiks-runde: fill-in-blindveien for 100 %-uspesifiserte oppskrifter
+> (Fase A-funn #3 – arkitektonisk; kort ADR med anbefalt retning hvis løsningen blir stor).
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

@@ -28,6 +28,7 @@ import { productToPricePerKg, resolveProductWeight, type PricePerKgContext } fro
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "./ingredientMap";
 import { KassalappPriceSelection, type KassalappPriceSelectionRow } from "./priceList";
 import { KASSALAPP_PRICE_DENYLIST } from "./priceDenylist";
+import { uncuratedNameSearchExcludes } from "./nameSearchExclusions";
 
 const DEFAULT_FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const SELECTION_FILE = "kassalapp-price-selection.json";
@@ -215,8 +216,15 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
         }
       }
     } else if (opts.name && opts.name.trim().length > 0) {
-      // Ukjent ingrediens (ikke i mappingen): rent navne-søk, ingen EAN.
+      // Ukjent ingrediens (ikke i mappingen): rent navne-søk, ingen EAN. Søket er ufiltrert av
+      // natur, så de kuraterte unntakene (Fase A-funn #6) luker falske sammensetninger («erter» ⊂
+      // «Kikerter») og ikke-representative produkter (bearbeidet/premium/barnemat) FØR prisvalget –
+      // uten å røre lovlig sammensetnings-matching («melk» → «Lettmelk»). Heller ærlig `no_match`
+      // enn en feil pris (prinsipp 9).
+      const excludes = uncuratedNameSearchExcludes(opts.name);
       for (const product of await searchProducts(opts.name, client)) {
+        const productName = product.name.toLowerCase();
+        if (excludes.some((marker) => productName.includes(marker))) continue;
         const row = toRow(ingredientId, undefined, product, ctx, retrievedAt);
         if (row) candidates.push(row);
       }
