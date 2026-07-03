@@ -121,6 +121,13 @@ pnpm pipeline apply-recipe-reviews --reject <kandidat-id> --note "grunn"     # f
 # Vil du ha ferske skårer på en tilbakeholdt oppskrift: --approve, så «pnpm pipeline reassess».
 ```
 
+**Publiserings-guard (ADR 0161):** har kandidaten lagrede per-problem-beslutninger i Supabase for
+issues som fortsatt står åpne i fil-køen, nektes publiseringen (også med `--approve`) med beskjed om
+å kjøre `apply-review-issues` først – belte-og-bukser for steg 5 → 6-rekkefølgen over. Feiler selve
+hentingen av beslutningene i standardløpet, stopper kommandoen uten å publisere (fail closed). I det
+Supabase-frie løpet kan resolusjonene oppgis med `--resolutions-file <sti>` (JSON-array); uten det
+degraderer guarden til en advarsel der.
+
 Commit de endrede filene (`data/pipeline/` + `published-recipes.generated.json`) – da blir oppskriften
 synlig i appen ved neste deploy. Krever `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (leser
 beslutningene). Idempotent: kandidater som ikke står til vurdering hoppes over.

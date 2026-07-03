@@ -66,4 +66,28 @@ describe("planRecipeReviewApplication", () => {
     expect(plan.warnings.length).toBe(1);
     expect(plan.skipped[0]?.reason).toContain("recipeId");
   });
+
+  it("publiserings-guard (ADR 0161): godkjenning nektes når kandidaten har uanvendte resolusjoner", () => {
+    const plan = planRecipeReviewApplication({
+      candidates: [NEEDS_REVIEW],
+      decisions: [decision("c1", "approved")],
+      unappliedResolutionIssueIds: new Map([["c1", ["issue-a", "issue-b"]]]),
+    });
+    expect(plan.publish).toEqual([]);
+    expect(plan.skipped[0]?.reason).toContain("apply-review-issues");
+    expect(plan.warnings[0]).toContain("issue-a, issue-b");
+  });
+
+  it("publiserings-guard rører ikke forkasting eller andre kandidater", () => {
+    const plan = planRecipeReviewApplication({
+      candidates: [NEEDS_REVIEW, { id: "c2", status: "needs_review", recipeId: "recipe-2" }],
+      decisions: [decision("c1", "rejected"), decision("c2", "approved")],
+      unappliedResolutionIssueIds: new Map([["c1", ["issue-a"]]]),
+    });
+    // c1 forkastes selv med uanvendte resolusjoner (forkasting publiserer ingenting utdatert),
+    // og c2 (uten uanvendte resolusjoner) publiseres som normalt.
+    expect(plan.reject).toEqual([{ candidateId: "c1" }]);
+    expect(plan.publish).toEqual([{ candidateId: "c2", recipeId: "recipe-2" }]);
+    expect(plan.skipped).toEqual([]);
+  });
 });
