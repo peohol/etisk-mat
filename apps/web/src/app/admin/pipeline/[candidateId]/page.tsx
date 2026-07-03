@@ -419,10 +419,16 @@ export default async function AdminRecipeReviewPage({
               </div>
             </>
           ) : null}
-          <p className="mt-4 text-xs text-gray-500">
-            Beslutningene lagres med en gang. De tas i bruk på oppskriften ved neste
-            pipeline-kjøring (som kjøres for seg).
-          </p>
+          <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-600">
+            <p className="font-medium text-gray-800">Hva skjer videre?</p>
+            <p className="mt-1">
+              Beslutningene dine lagres med en gang, men oppskriften endres ikke i samme øyeblikk. Den
+              blir liggende her til vurdering og kjøres gjennom pipelinen på nytt ved neste
+              agent-kjøring – det er DA endringene dine tas i bruk og oppskriften kan bli publisert.
+              Bare handlinger som «Sett mengde», «Legg inn data», «Velg match» osv. endrer noe; et
+              notat alene gjør ingenting.
+            </p>
+          </div>
         </Section>
       ) : null}
 

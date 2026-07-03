@@ -205,16 +205,24 @@ export function detectEquipmentReviewIssues(
   // Retning 1: oppført, men ikke brukt/implisert.
   for (const equipmentName of equipment) {
     const canonical = canonicalizeEquipmentName(equipmentName);
-    // Implisitt utstyr (standardredskap/kokekar hvis bruk er gitt av en handling, R10/R11 – kniv,
-    // skjærefjøl, rivjern, måleskjeer, kjøkkenvekt, stekepanne, stekespade osv.) hører KUN hjemme på
-    // utstyrslista og skrives bevisst ALDRI inn i trinnteksten. «Nevnes ikke i stegene» er derfor
-    // ikke et ekte «ubrukt»-funn for dem – de skal aldri gi støy her. Kun IKKE-implisitt utstyr
-    // (mellomlagringsbeholdere og spesialutstyr som blender/mandolin) MÅ omtales (R1/R11), så det er
-    // bare de som eventuelt flagges som ubrukt. (Repo-eier-tilbakemelding, presisert regel.)
-    if (canonical?.impliedByActions !== undefined) continue;
+    // Standardredskap (håndredskap som impliseres av en handling, R10/R11 – kniv, skjærefjøl, rivjern,
+    // måleskjeer, kjøkkenvekt, sleiv, stekespade …) hører KUN hjemme på utstyrslista og skrives bevisst
+    // ALDRI inn i trinnteksten. Handlings-heuristikken deres er dessuten bevisst løs (måling/veiing/
+    // røring), så «nevnes ikke i stegene» er ikke et ekte «ubrukt»-funn – de skal aldri gi støy her
+    // (repo-eier-tilbakemelding). Avgrenset til `tool` UTEN `requireListed`: vesentlig utstyr med
+    // impliedByActions (ovn, kjele, gryte, stekepanne, dørslag, målebeger, blender …) sjekkes fortsatt
+    // – står det på lista uten at verken handlingen eller navnet finnes i stegene, er det ekte ubrukt
+    // (Codex-review PR #470: en ovn på en komfyr-oppskrift skal fortsatt varsles).
+    const isStandardHandTool =
+      canonical?.impliedByActions !== undefined &&
+      canonical.kind === "tool" &&
+      canonical.requireListed !== true;
+    if (isStandardHandTool) continue;
     const mentioned =
       equipmentMentioned(equipmentName, foldedStepsText) ||
-      (canonical !== undefined && isEquipmentMentioned(canonical, stepsText));
+      (canonical !== undefined &&
+        (isEquipmentMentioned(canonical, stepsText) ||
+          (canonical.impliedByActions?.test(stepsText) ?? false)));
     if (mentioned) continue;
     issues.push(
       ReviewIssue.parse({

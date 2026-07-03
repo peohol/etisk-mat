@@ -36,6 +36,24 @@ const RESOLUTION_ACTION_OPTION_LABEL: Record<ReviewResolutionAction, string> = {
   edit_steps: "Rett steg",
 };
 
+/**
+ * Endrer handlingen faktisk oppskriften ved neste kjøring? «Avvis» gjør det ikke (den bekrefter bare at
+ * problemet er vurdert), og et notat alene endrer aldri noe. Brukes til en ærlig «vil dette gi endring?»-
+ * hint (repo-eier-tilbakemelding), så admin ikke tror at et notat er nok.
+ */
+const ACTION_CHANGES_RECIPE: Record<ReviewResolutionAction, boolean> = {
+  set_quantity: true,
+  remove: true,
+  dismiss: false,
+  requeue: true,
+  choose_match: true,
+  enter_data: true,
+  borrow_data: true,
+  incorporate_subrecipe: true,
+  link_subrecipe: true,
+  edit_steps: true,
+};
+
 /** Skåringsdimensjonen et «mangler data»-issue gjelder (styrer enhets-/grunnlagsvalgene for enter_data). */
 const DIMENSION_BY_MISSING_KIND: Partial<Record<ReviewIssueKind, ScoreDimension>> = {
   missing_environment: "environment",
@@ -191,6 +209,7 @@ export function ReviewIssueForm({
   // den nye – da må preview-panelet skjules til admin forhåndsviser på nytt (Codex P2). `stale` settes ved
   // enhver feltendring i skjemaet og nullstilles idet en ny forhåndsvisning startes.
   const [stale, setStale] = useState(false);
+  const [selectedAction, setSelectedAction] = useState<ReviewResolutionAction>(actions[0]!);
   const hadResult = previewState.ok || previewState.error !== undefined;
   const allowsSetQuantity = actions.includes("set_quantity");
   const allowsEditSteps = actions.includes("edit_steps");
@@ -235,6 +254,7 @@ export function ReviewIssueForm({
       <select
         name="action"
         defaultValue={actions[0]}
+        onChange={(event) => setSelectedAction(event.target.value as ReviewResolutionAction)}
         className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
       >
         {actions.map((action) => (
@@ -243,6 +263,12 @@ export function ReviewIssueForm({
           </option>
         ))}
       </select>
+      {/* Ærlig «vil dette gi endring?»-hint (repo-eier-tilbakemelding): et notat alene endrer aldri noe. */}
+      <p className="mt-1 text-xs text-gray-500">
+        {ACTION_CHANGES_RECIPE[selectedAction]
+          ? "Denne handlingen endrer oppskriften når den kjøres gjennom pipelinen på nytt. Notatet er bare til dokumentasjon."
+          : "Denne handlingen endrer ikke oppskriften – den bekrefter bare at problemet er vurdert. Et notat alene gir ingen endring."}
+      </p>
 
       {allowsSetQuantity ? (
         <fieldset className="mt-3 rounded border border-gray-200 p-3">

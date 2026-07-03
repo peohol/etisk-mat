@@ -82,17 +82,31 @@ describe("detectEquipmentReviewIssues (ADR 0154: begge retninger)", () => {
     expect(issues).toEqual([]);
   });
 
-  it("flagger ALDRI implisitt utstyr som ubrukt – selv når handlingsverbet ikke står i stegene", () => {
-    // Repo-eier-presisering: implisitt standardredskap/kokekar (kniv, stekepanne, kjøkkenvekt …) hører
+  it("flagger ALDRI standardhåndredskap som ubrukt – selv når handlingsverbet ikke står i stegene", () => {
+    // Repo-eier-presisering: implisitt standardhåndredskap (kniv, kjøkkenvekt, rivjern, sleiv …) hører
     // KUN på lista og skrives aldri inn i trinnteksten. Da skal «nevnes ikke i stegene» aldri gi støy –
-    // heller ikke når vårt regex for handlingen (stek/vei) ikke tilfeldigvis treffer teksten.
+    // heller ikke når vårt regex for handlingen (vei/riv) ikke tilfeldigvis treffer teksten.
     const issues = detectEquipmentReviewIssues(
       "cand-1",
-      ["kniv", "stekepanne", "kjøkkenvekt", "rivjern"],
+      ["kniv", "kjøkkenvekt", "rivjern", "sleiv", "måleskjeer"],
       ["Bland alt godt sammen og server."],
       TS,
     );
     expect(issues.filter((i) => i.kind === "unused_equipment")).toEqual([]);
+  });
+
+  it("flagger vesentlig utstyr med impliedByActions som ubrukt når verken handling eller navn finnes (Codex PR #470)", () => {
+    // En ovn på en komfyr-only-oppskrift: impliedByActions (forvarm/grader/°) finnes ikke, og «ovn»
+    // nevnes ikke → ekte ubrukt. Skal fortsatt varsles selv om ovn har impliedByActions.
+    const issues = detectEquipmentReviewIssues(
+      "cand-1",
+      ["stekeovn"],
+      ["Kok suppen i kjelen og server."],
+      TS,
+    );
+    const unused = issues.filter((i) => i.kind === "unused_equipment");
+    expect(unused).toHaveLength(1);
+    expect(unused[0]?.equipmentName).toBe("stekeovn");
   });
 
   it("flagger ikke-implisitt spesialutstyr (mandolin) som ubrukt når det ikke omtales", () => {
