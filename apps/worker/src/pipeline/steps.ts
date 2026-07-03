@@ -1871,7 +1871,12 @@ export async function runReviewStep(
       recipe.structuredSteps,
       detectedAt,
     ),
-    ...detectPrepCookInconsistencyReviewIssues(candidate.id, recipe.structuredSteps, detectedAt),
+    ...detectPrepCookInconsistencyReviewIssues(
+      candidate.id,
+      recipe.structuredSteps,
+      detectedAt,
+      recipe.ingredients,
+    ),
     ...detectContainerInconsistencyReviewIssues(candidate.id, recipe.structuredSteps, detectedAt),
     ...detectMissingWelfareReviewIssues(candidate.id, welfareLines, detectedAt),
     ...detectMissingNutritionReviewIssues(candidate.id, gatedNutritionLines, detectedAt),

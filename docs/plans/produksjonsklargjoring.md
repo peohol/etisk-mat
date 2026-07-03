@@ -472,6 +472,12 @@ katalogen er fylt igjen (Fase 3/5).
   avstemmer nå OG sletter DB-oppskrifter som ikke lenger står på lista (nytt `recipesRemoved`), så
   fail-closed-garantien holder mot ENHVER DB-tilstand (standalone seed uten reset / id fjernet), ikke
   bare rett etter nullstilling.
+- **2026-07-03 (Fase B-funn 1–3 kalibrert – rene detektor-endringer):** de tre småfunnene fra
+  kalibreringsbeviset (`fase-b-kalibreringsbevis-2026-07-02.md`, «Gjenstående funn» 1–3) er lukket:
+  garnityr-/parallellsteg-unntak i `prep_cook_inconsistency`-detektoren, «mål opp»-implikasjon for
+  målebeger/måleskjeer, og entall/flertall-stammetrim i utstyrs-reservestien («suppeboller» ↔
+  «suppebolle»). Ingen prompt-endring (ingen versjonsbump). Funn 4 (`servings` uten kilde) står igjen
+  som del av Fase A-funn #3-oppfølgingen.
 - **2026-07-03 (Fiks – agent-varsling ble aldri sendt, ADR 0158):** repo-eier satte opp API-trigger +
   Vercel-envs + redeploy, men Routinen ble aldri trigget ved innsending (heller ikke etter hard
   refresh). Årsak: varselet lå i `after()` (post-respons), som Vercel kan fryse/forkaste når
