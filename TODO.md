@@ -254,8 +254,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > ærlig utfall (varslet / ikke slått på / kom ikke fram). Beslutningshistorikk-seksjonen er fjernet
 > fra siden (loggen består og driver forhåndsutfyllingen). Dekker punktene (a)+(b) fra
 > tilbakemeldingen over (handlingshint per valg + eksplisitt re-kjøring med feedback).
-> **Gjenstår fra tilbakemeldingen:** undersøke agent-feilene fra PR #469 (venter på detaljer fra
-> repo-eier – de lå i agentens økt, ikke i PR-en).
+> ~~Gjenstår fra tilbakemeldingen: undersøke agent-feilene fra PR #469~~ – avklart: feilene var
+> P&N-ost-klassifiseringen, håndtert av en annen agent i #471 (repo-eier-bekreftet).
+> **#469 landet + Speilegg allowlistet (2026-07-03):** #469 (Speilegg published + Gresk salat
+> needs_review) sto grønn men umerget med base fra FØR ADR 0157 – landet av oppfølgingsøkten, og
+> `recipe-speilegg` er lagt i `data/pipeline/live-catalog-allowlist.json` i egen PR (auto-innmeldingen
+> fantes ikke da #469-kjøringen publiserte den). Første oppskrift i den kuraterte live-katalogen;
+> projiseres av neste `seed:published-corpus`-kjøring.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:
