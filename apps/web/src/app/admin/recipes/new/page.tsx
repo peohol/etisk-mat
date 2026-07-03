@@ -18,6 +18,18 @@ const STATUS_BANNER: Record<string, { tone: PillTone; text: string }> = {
     tone: "success",
     text: "Oppskriften er lagt i innboksen. Den blir behandlet automatisk i et senere steg.",
   },
+  ok_sent: {
+    tone: "success",
+    text: "Oppskriften er lagt i innboksen, og agenten er varslet om å starte snart. Resultatet dukker opp under Pipeline når den er ferdig.",
+  },
+  ok_unconfigured: {
+    tone: "warning",
+    text: "Oppskriften er lagt i innboksen og blir behandlet ved neste planlagte agent-kjøring. (Automatisk «start nå»-varsling er ikke slått på i dette miljøet ennå – den er valgfri; oppskriften går ikke tapt.)",
+  },
+  ok_failed: {
+    tone: "warning",
+    text: "Oppskriften er lagt i innboksen, men «start nå»-varselet til agenten kom ikke fram (feil adresse eller tilgang i oppsettet). Oppskriften behandles uansett ved neste planlagte kjøring.",
+  },
   empty: {
     tone: "warning",
     text: "Oppskriftsteksten var tom – ingenting ble lagret.",

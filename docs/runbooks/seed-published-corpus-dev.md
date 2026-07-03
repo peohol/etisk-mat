@@ -18,9 +18,24 @@ domeneobjekter fra pipeline-køen), så DB og app ikke kan drifte fra hverandre.
 | Kilde-records | 2 (`src-wikibooks-cookbook`, `src-etisk-mat-egne-oppskrifter` – fra kilderegisteret, FK-mål for snapshotene). |
 | Kilde-snapshots | 16 (én per publisert oppskrift; provenance-kravet). |
 | Ingrediens-utkast | 5 (pipeline-kanoniseringen: `ing-limesaft`, `ing-kajennepepper`, `ing-kjernemelk`, `ing-pico-de-gallo`, `ing-vaniljeekstrakt` – status `draft`). |
-| Oppskrifter | Alle publiserte (per nå **16**, med **117** `recipe_ingredients`-linjer). |
+| Oppskrifter | Kun oppskrifter på **live-katalog-allowlisten** (`data/pipeline/live-catalog-allowlist.json`, ADR 0157). Tom liste → 0 oppskrifter projiseres. |
 
-Kjør dry-run for de gjeldende, nøyaktige tallene (de vokser når korpuset vokser).
+Kjør dry-run for de gjeldende, nøyaktige tallene (de vokser når allowlisten fylles).
+
+## Live-katalog-allowlist (ADR 0157)
+
+Seeden projiserer **kun** oppskrifter oppført i `data/pipeline/live-catalog-allowlist.json`. Den
+committede pipeline-køen er permanent (test-fixtures + kilde + provenans), så denne listen – ikke
+køen – bestemmer hva som faktisk er live. Pipelinen legger selv til en oppskrift her når den
+publiseres (automatisk publiseringssteg eller admins review-godkjenning), så den normale flyten
+(import → review → publiser) når live uten manuelle steg. Mangler/tom liste er **fail-closed**: da
+projiseres ingen oppskrifter (aldri «alle»), slik at gamle spøkelses-oppskrifter i køen ikke kan
+gjenoppstå ved en seed-kjøring.
+
+Listen er **autoritativ**: fjernes en id fra listen (eller kjøres seeden mot en database som alt har
+oppskrifter, uten forutgående reset), **sletter** seeden de oppskriftene fra databasen som ikke lenger
+står på listen. Slik gjelder «kun godkjente er live» uansett databasens utgangstilstand, ikke bare rett
+etter en nullstilling.
 
 ## Hva seeden IKKE skriver (bevisst)
 

@@ -75,6 +75,9 @@ function loadRaw(): RawPipelineCorpus {
   return { recipes: [RECIPE_FIXTURE], ingredientDrafts: [DRAFT_FIXTURE] };
 }
 
+// ADR 0157: live-katalog-allowlisten som godkjenner demo-oppskriften for projisering.
+const loadAllowlist = (): ReadonlySet<string> => new Set(["recipe-demo"]);
+
 function makeInMemoryRepos(): PublishedCorpusSeedRepositories {
   return {
     ingredients: new InMemoryRepository(Ingredient, { name: "Ingredient" }),
@@ -103,6 +106,7 @@ describe("runPublishedCorpusDevSeed", () => {
       logger: { log: () => {} },
       buildRepositories: throwingBuilder,
       loadRaw,
+      loadAllowlist,
     });
     expect(result.mode).toBe("dry-run");
     expect(result.wrote).toBe(false);
@@ -118,6 +122,7 @@ describe("runPublishedCorpusDevSeed", () => {
       logger: { log: () => {} },
       buildRepositories: throwingBuilder,
       loadRaw,
+      loadAllowlist,
     });
     expect(result.mode).toBe("blocked");
     expect(result.wrote).toBe(false);
@@ -130,6 +135,7 @@ describe("runPublishedCorpusDevSeed", () => {
       logger: { log: () => {} },
       buildRepositories: () => repos,
       loadRaw,
+      loadAllowlist,
     });
 
     expect(result.mode).toBe("write");
@@ -146,6 +152,52 @@ describe("runPublishedCorpusDevSeed", () => {
     }
   });
 
+  it("ADR 0157: tom allowlist projiserer INGEN oppskrifter (spøkelser gjenoppstår ikke)", async () => {
+    const repos = makeInMemoryRepos();
+    const result = await runPublishedCorpusDevSeed({
+      env: WRITE_ENV,
+      logger: { log: () => {} },
+      buildRepositories: () => repos,
+      loadRaw,
+      loadAllowlist: () => new Set<string>(),
+    });
+
+    expect(result.mode).toBe("write");
+    expect(result.plan.recipes).toBe(0);
+    // Ingrediens-korpuset (FK-grunnlaget) skrives fortsatt; kun oppskriftene holdes ute.
+    expect(await repos.recipes.list()).toHaveLength(0);
+    expect(await repos.ingredients.list()).toHaveLength(EXPECTED_TOTAL_INGREDIENTS);
+  });
+
+  it("ADR 0157: avstemmer mot en ikke-tom DB – sletter oppskrift som falt av allowlisten", async () => {
+    const repos = makeInMemoryRepos();
+    // En oppskrift ligger alt i DB fra en tidligere seed (standalone seed uten forutgående reset).
+    await repos.recipes.upsert({ ...RECIPE_FIXTURE, id: "recipe-ghost", slug: "ghost" });
+
+    const result = await runPublishedCorpusDevSeed({
+      env: WRITE_ENV,
+      logger: { log: () => {} },
+      buildRepositories: () => repos,
+      loadRaw: () => ({ recipes: [], ingredientDrafts: [DRAFT_FIXTURE] }),
+      loadAllowlist: () => new Set<string>(), // tom allowlist → ingen oppskrifter skal være live
+    });
+
+    expect(result.mode).toBe("write");
+    expect(result.seed?.recipesRemoved).toBe(1);
+    expect(await repos.recipes.list()).toHaveLength(0); // spøkelset er faktisk fjernet fra live
+  });
+
+  it("ADR 0157: allowlist som ikke matcher, holder oppskriften ute", async () => {
+    const result = await runPublishedCorpusDevSeed({
+      env: {},
+      logger: { log: () => {} },
+      buildRepositories: throwingBuilder,
+      loadRaw,
+      loadAllowlist: () => new Set(["en-annen-oppskrift"]),
+    });
+    expect(result.plan.recipes).toBe(0);
+  });
+
   it("gir den guardede env-en videre til repo-byggeren (ikke process.env)", async () => {
     const repos = makeInMemoryRepos();
     let receivedEnv: DevSeedEnv | undefined;
@@ -157,6 +209,7 @@ describe("runPublishedCorpusDevSeed", () => {
         return repos;
       },
       loadRaw,
+      loadAllowlist,
     });
     expect(receivedEnv).toBe(WRITE_ENV);
   });
@@ -169,6 +222,7 @@ describe("formatPublishedCorpusDevSeedStepSummary", () => {
       logger: { log: () => {} },
       buildRepositories: throwingBuilder,
       loadRaw,
+      loadAllowlist,
     });
     const summary = formatPublishedCorpusDevSeedStepSummary(result);
     expect(summary).toContain("## Publisert korpus dev-seed");
@@ -184,6 +238,7 @@ describe("formatPublishedCorpusDevSeedStepSummary", () => {
       logger: { log: () => {} },
       buildRepositories: () => repos,
       loadRaw,
+      loadAllowlist,
     });
     const summary = formatPublishedCorpusDevSeedStepSummary(result);
     expect(summary).toContain("`write`");

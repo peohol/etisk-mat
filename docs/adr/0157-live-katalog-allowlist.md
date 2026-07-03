@@ -1,0 +1,77 @@
+# ADR 0157: Live-katalog-allowlist – kun kalibrerte oppskrifter projiseres
+
+- Status: Vedtatt
+- Dato: 2026-07-03
+- Kontekst-arv: ADR 0133 (dev-seed av publisert korpus), ADR 0141–0143 (web leser live fra DB),
+  ADR 0156 (publisert-kilde vs. projeksjon + katalognullstilling).
+
+## Kontekst
+
+ADR 0156 kartla to-kilde-modellen: den committede pipeline-køen (`data/pipeline/`) er KILDEN for
+«publisert» (og samtidig integrasjonstest-fixtures + seed-kilde + provenans, altså **permanent**),
+mens Supabase-tabellen `recipes` er en **projeksjon** bygd av `seed:published-corpus`. Fase 2-
+nullstillingen (2026-07-02) tømte kun projeksjonen (DB) – ikke kilden. Derfor lå det fortsatt ~17
+oppskrifter med `status: "published"` igjen i fil-køen fra før kalibreringen.
+
+Problemet: `seed:published-corpus` projiserer **alle** publiserte oppskrifter fra køen. En hvilken
+som helst framtidig seed-kjøring ville dermed gjenopplive de 17 gamle «spøkelses»-oppskriftene i
+live-katalogen – stikk i strid med målet «bygg katalogen på nytt med kun kalibrert kvalitet». Vi
+kan ikke bare slette fil-køens oppskrifter: de er load-bearing integrasjonstest-fixtures + seed-
+kilde + provenans (ADR 0156 forkastet fysisk arkivering fordi det brøt 17 tester).
+
+Vi trengte derfor en **durabel** mekanisme som styrer HVA som er live, uten å røre kilden.
+
+## Beslutning
+
+En versjonert **live-katalog-allowlist**: `data/pipeline/live-catalog-allowlist.json`.
+
+```json
+{ "description": "…", "recipeIds": ["recipe-…", "…"] }
+```
+
+- **Leseren** (`seed:published-corpus`): `seedPublishedCorpus`/`preparePublishedCorpusSeed` tar nå en
+  valgfri `allowlist`. `runPublishedCorpusDevSeed` laster den fra disk
+  (`loadLiveCatalogAllowlist`) og projiserer **kun** oppskrifter hvis (opprinnelige) id står på
+  listen. Mangler fila, er den **fail-closed**: tomt sett → ingen oppskrifter projiseres (aldri
+  «alle»), slik at et stray seed-kjør ikke kan gjenopplive spøkelser.
+- **Avstemming (allowlisten er AUTORITATIV, ikke bare et upsert-filter):** når en allowlist er i bruk,
+  **sletter** seeden i tillegg oppskrifter som ligger i databasen men ikke lenger står på listen. Uten
+  dette holdt fail-closed-garantien kun mot en nettopp tømt database – en standalone seed uten
+  forutgående reset (`seed-published-corpus-dev.yml`), eller en id fjernet fra listen, ville etterlatt
+  spøkelses-oppskrifter live (Codex-review, PR #468). Sletting cascader til
+  `recipe_ingredients`/`-steps`/`scores` (samme FK-er som reset-skriptet). Uten allowlist (`undefined`)
+  rører seeden ikke eksisterende rader – da er den bevisst additiv (tester/verktøy som seeder hele køen).
+- **Skriveren** (pipelinen): når en oppskrift faktisk **publiseres** – enten automatisk i
+  publiseringssteget (`pipeline` review-steg) eller når admin godkjenner en `needs_review`-kandidat
+  (`apply-recipe-reviews`) – legger workeren id-en til allowlisten
+  (`appendToLiveCatalogAllowlist`, idempotent, sortert). Dermed flyter hver NY kalibrert publisering
+  automatisk til live, mens de gamle spøkelsene forblir utenfor (de går aldri gjennom
+  publiseringssteget på nytt).
+- **Ingrediens-korpuset** (FK-grunnlaget, Matvaretabellen + utkast) filtreres IKKE – kun oppskrifter
+  gates. Ingredienssidene er korpus-uavhengige (ADR 0133-arv) og skal fortsatt vise data.
+
+Startverdi: **tom liste** – live-katalogen er bevisst tom etter Fase 2-nullstillingen, og fylles
+etter hvert som repo-eier løser review-køen og publiserer kalibrerte oppskrifter.
+
+## Konsekvenser
+
+- **Durabelt og versjonert:** «Hva er live» er nå en eksplisitt, sporbar avgjørelse i git, ikke en
+  operativ disiplin («ikke kjør full seed»). En seed kan kjøres når som helst uten å dra spøkelser
+  med seg.
+- **Ingen sletting av kilde/fixtures:** fil-køen (tester + provenans) er urørt; allowlisten er et
+  rent projeksjonsfilter (samme ånd som ADR 0156s admin-visningsfiks).
+- **Selvvedlikeholdende:** publiseringsstegene fyller allowlisten, så den normale flyten
+  (import → review → publiser) når live uten manuelle steg.
+- **Fail-closed:** en manglende/ødelagt allowlist gir tom katalog, ikke en resurrektion av alt
+  publisert – tryggeste feilmodus.
+- Verktøyene `inspect-dev-corpus` og seed-loggen speiler nå allowlisten, så det er synlig hvor mange
+  oppskrifter som faktisk projiseres.
+
+## Alternativer vurdert
+
+- **Fysisk arkivering av fil-køen** (flytte gamle oppskrifter ut): forkastet i ADR 0156 (brøt 17
+  load-bearing tester).
+- **Løpende GC/auto-opprydding** av projeksjonen: forkastet i ADR 0156 (spøkelsene var et
+  engangsartefakt av den manuelle nullstillingen, ikke en drifts-tilbakevendende feil).
+- **«Ikke kjør full seed» som operativ regel:** for skjør – én glemt seed-kjøring gjenoppliver alt.
+  Allowlisten gjør garantien durabel i stedet for avhengig av disiplin.

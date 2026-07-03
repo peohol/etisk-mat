@@ -32,6 +32,7 @@ import {
   scoresArtifactExists,
   saveCanonicalizations,
   saveEvidenceReport,
+  appendToLiveCatalogAllowlist,
   saveExplanation,
   saveGuidedSteps,
   saveImportedRecipe,
@@ -728,6 +729,8 @@ export async function handleSubmit(
         JSON.stringify(result.data.recipe, null, 2),
       );
       await updateImportedRecipe(baseDir, result.data.recipe);
+      // ADR 0157: godkjenn oppskriften for den offentlige live-katalogen (seed projiserer kun disse).
+      await appendToLiveCatalogAllowlist(baseDir, result.data.recipe.id);
       return {
         ok: true,
         message:

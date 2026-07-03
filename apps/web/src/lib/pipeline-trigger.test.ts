@@ -23,8 +23,28 @@ describe("triggerPipelineRun (ADR 0155: hendelse-trigget agent-kjøring, best-ef
     const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("https://example.com/routine/trigger");
     expect(init.method).toBe("POST");
-    expect((init.headers as Record<string, string>).authorization).toBe("Bearer hemmelig");
-    expect(String(init.body)).toContain("Ny oppskrift i innboksen (sub-1)");
+    const headers = init.headers as Record<string, string>;
+    expect(headers.authorization).toBe("Bearer hemmelig");
+    // Påkrevde headere for det eksperimentelle Routine-`/fire`-endepunktet (ellers HTTP 400).
+    expect(headers["anthropic-beta"]).toBe("experimental-cc-routine-2026-04-01");
+    expect(headers["anthropic-version"]).toBe("2023-06-01");
+    // Begrunnelsen sendes som `text` (feltet `/fire` faktisk leser), ikke `reason`.
+    expect(JSON.parse(String(init.body))).toEqual({ text: "Ny oppskrift i innboksen (sub-1)" });
+  });
+
+  it("lar anthropic-beta-headeren overstyres via miljøet (framtidssikring)", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue({ ok: true });
+    await triggerPipelineRun("test", {
+      env: {
+        ROUTINE_TRIGGER_URL: "https://example.com/t",
+        ROUTINE_TRIGGER_BETA: "experimental-cc-routine-2027-01-01",
+      },
+      fetchImpl,
+    });
+    const [, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
+    expect((init.headers as Record<string, string>)["anthropic-beta"]).toBe(
+      "experimental-cc-routine-2027-01-01",
+    );
   });
 
   it("utelater authorization-headeren når token ikke er satt", async () => {

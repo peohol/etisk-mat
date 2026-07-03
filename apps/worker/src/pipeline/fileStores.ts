@@ -378,6 +378,53 @@ export async function updateImportedRecipe(baseDir: string, recipe: Recipe): Pro
   });
 }
 
+/**
+ * Filnavnet for live-katalog-allowlisten (ADR 0157). Speilet i repository-seeden
+ * (`publishedCorpusSeed.ts`, `LIVE_CATALOG_ALLOWLIST_FILE`) som LESER den.
+ */
+export const LIVE_CATALOG_ALLOWLIST_FILE = "live-catalog-allowlist.json";
+
+interface LiveCatalogAllowlistFile {
+  description?: string;
+  recipeIds: string[];
+}
+
+const DEFAULT_ALLOWLIST_DESCRIPTION =
+  "Oppskrifter godkjent for den OFFENTLIGE katalogen (live). Kun oppskrifter oppført her " +
+  "projiseres til databasen av seed:published-corpus (ADR 0157). Pipelinen legger til en oppskrift " +
+  "her når den publiseres. Tom liste = tom offentlig katalog.";
+
+/**
+ * Legger en NYPUBLISERT oppskrift til live-katalog-allowlisten (ADR 0157), slik at
+ * `seed:published-corpus` projiserer den til den offentlige katalogen. Idempotent: er id-en alt der,
+ * skrives ingenting. Bevarer eksisterende beskrivelse; listen holdes sortert og deduplisert.
+ *
+ * Merk: eldre, pre-nullstillings-oppskrifter i køen kommer ALDRI hit av seg selv – kun oppskrifter
+ * som faktisk går gjennom publiseringssteget legges til. Det er nettopp dette som hindrer at
+ * spøkelses-oppskrifter (publisert før 2026-07-03) gjenoppstår ved en seed-kjøring.
+ */
+export async function appendToLiveCatalogAllowlist(
+  baseDir: string,
+  recipeId: string,
+): Promise<void> {
+  const file = path.join(baseDir, LIVE_CATALOG_ALLOWLIST_FILE);
+  let description = DEFAULT_ALLOWLIST_DESCRIPTION;
+  const ids = new Set<string>();
+  if (existsSync(file)) {
+    const raw = (await readJson(file)) as Partial<LiveCatalogAllowlistFile>;
+    if (typeof raw.description === "string") description = raw.description;
+    if (Array.isArray(raw.recipeIds)) {
+      for (const id of raw.recipeIds) if (typeof id === "string") ids.add(id);
+    }
+  }
+  if (ids.has(recipeId)) return;
+  ids.add(recipeId);
+  await writeJson(file, {
+    description,
+    recipeIds: [...ids].sort(),
+  } satisfies LiveCatalogAllowlistFile);
+}
+
 /** Alle ingrediens-utkast i fil-køen (ingredients/) som fulle, validerte Ingredient-objekter. */
 export async function listIngredientDrafts(baseDir: string): Promise<Ingredient[]> {
   const drafts: Ingredient[] = [];

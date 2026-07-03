@@ -456,4 +456,28 @@ katalogen er fylt igjen (Fase 3/5).
   Ingen reell kodefeil (`after()` er en gyldig eksport i Next 15.5). La til feilgrenser
   (`app/global-error.tsx` + `app/admin/error.tsx`) som fanger utdatert-handling og andre klientfeil og
   viser en vennlig «Siden ble oppdatert – last inn på nytt» i stedet for hvitskjerm (admin er ikke-teknisk).
+- **2026-07-03 (Durabel live-katalog-kuratering, ADR 0157):** løser den åpne repo-eier-beslutningen fra
+  ADR 0156 («kun kalibrert i live-katalogen»). Ny versjonert allowlist
+  `data/pipeline/live-catalog-allowlist.json`: `seed:published-corpus` projiserer nå KUN publiserte
+  oppskrifter som står på lista (fail-closed – tom/manglende liste gir 0 oppskrifter, aldri «alle»), og
+  pipelinen legger selv til en oppskrift når den faktisk publiseres (det automatiske publiseringssteget
+  i `pipeline` + admins `apply-recipe-reviews`-godkjenning). Dermed kan de ~17 gamle spøkelses-
+  oppskriftene som lå igjen i fil-køen etter Fase 2-nullstillingen ALDRI gjenoppstå ved en seed-kjøring,
+  mens hver ny kalibrert publisering flyter til live uten manuelle steg. Fil-køen (permanent: test-
+  fixtures + kilde + provenans) er urørt – allowlisten er et rent projeksjonsfilter. Startverdi: tom.
+  Reader i `publishedCorpusSeed.ts` (`loadLiveCatalogAllowlist` + `allowlist`-parameter), writer i
+  workerens `fileStores.ts` (`appendToLiveCatalogAllowlist`), `inspect-dev-corpus` + seed-loggen speiler
+  lista. Testdekket (reader/filter/writer/idempotens). lint + typecheck + repository/worker-testene grønt.
+  **Codex-review (PR #468) avdekket + fikset:** allowlisten filtrerte bare upsert-fasen – seeden
+  avstemmer nå OG sletter DB-oppskrifter som ikke lenger står på lista (nytt `recipesRemoved`), så
+  fail-closed-garantien holder mot ENHVER DB-tilstand (standalone seed uten reset / id fjernet), ikke
+  bare rett etter nullstilling.
+- **2026-07-03 (Fiks – agent-varsling ble aldri sendt, ADR 0158):** repo-eier satte opp API-trigger +
+  Vercel-envs + redeploy, men Routinen ble aldri trigget ved innsending (heller ikke etter hard
+  refresh). Årsak: varselet lå i `after()` (post-respons), som Vercel kan fryse/forkaste når
+  serverless-funksjonen avsluttes etter `redirect` – varselet ble aldri utført. `createRecipeSubmission`
+  **avventer** nå `triggerPipelineRun` (5 s timeout, kaster aldri) i stedet for `after()`, og viser
+  utfallet i klartekst på «Ny oppskrift»-siden («agenten er varslet» / «ikke slått på i dette miljøet» /
+  «varselet kom ikke fram»), så admin ser umiddelbart om oppsettet virker uten å lese serverlogger.
+  Innsendingen ligger trygt lagret uansett; tidsplan-triggeren er fallback. `next build` + typecheck grønt.
 

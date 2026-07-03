@@ -208,6 +208,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > A3-testmateriale i `/admin/pipeline`). Rapport: `docs/reports/fase-b-kalibreringsbevis-2026-07-02.md`.
 > Neste: admin løser review-køen + publiserer (fyller katalogen), småfunnene fra rapporten,
 > Fase A-funn #3/#6, A2–A9-dekning.
+> **Admin-robusthet + ærlig «publisert»-visning (2026-07-03, ADR 0156):** `/admin/gaps` viser nå bare
+> publiserte kandidater som FAKTISK er live i DB; feilgrenser (`global-error.tsx` + `admin/error.tsx`)
+> fanger «utdatert server-handling» etter deploy og viser «Siden ble oppdatert – last inn på nytt».
+> pipeline-trigger logger nå utfallet i Vercel-funksjonsloggen for diagnostikk. Merget (#467).
+> **Durabel live-katalog-kuratering (2026-07-03, ADR 0157):** ny versjonert allowlist
+> `data/pipeline/live-catalog-allowlist.json` styrer HVILKE publiserte oppskrifter som projiseres til
+> den offentlige katalogen. `seed:published-corpus` projiserer kun oppskrifter på lista (fail-closed:
+> tom/manglende liste → 0 oppskrifter, aldri «alle»), og pipelinen legger selv til en oppskrift når
+> den publiseres (auto-publiseringssteg + `apply-recipe-reviews`). Dermed kan de ~17 gamle
+> spøkelses-oppskriftene i køen ALDRI gjenoppstå ved en seed, mens hver ny kalibrert publisering
+> flyter til live automatisk. Startverdi: tom (katalogen er tom etter Fase 2-nullstillingen).
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

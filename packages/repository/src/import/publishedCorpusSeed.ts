@@ -41,6 +41,37 @@ export function defaultPipelineDir(): string {
   return path.join(REPO_ROOT, "data", "pipeline");
 }
 
+/**
+ * Filnavnet for allowlisten som styrer HVILKE publiserte oppskrifter som projiseres til den
+ * offentlige live-katalogen (ADR 0157). Speilet i workeren (`fileStores.ts`, `appendToLiveCatalogAllowlist`).
+ */
+export const LIVE_CATALOG_ALLOWLIST_FILE = "live-catalog-allowlist.json";
+
+/**
+ * Leser live-katalog-allowlisten (ADR 0157): settet med oppskrifts-id-er som er godkjent for den
+ * offentlige katalogen. Kun disse projiseres av `seed:published-corpus`. Filen er permanent versjonert
+ * (`data/pipeline/live-catalog-allowlist.json`) og fylles av pipelinen når en oppskrift publiseres.
+ *
+ * Fail-closed: mangler filen eller er den ugyldig, returneres et TOMT sett (ingenting projiseres) –
+ * aldri «alle», slik at et stray seed-kjør ikke kan gjenopplive spøkelses-oppskrifter. Ren mht.
+ * nettverk (kun filsystem).
+ */
+export function loadLiveCatalogAllowlist(pipelineDir: string = defaultPipelineDir()): Set<string> {
+  const file = path.join(pipelineDir, LIVE_CATALOG_ALLOWLIST_FILE);
+  if (!existsSync(file)) return new Set();
+  try {
+    const parsed = JSON.parse(readFileSync(file, "utf8")) as unknown;
+    const ids =
+      parsed !== null && typeof parsed === "object" && "recipeIds" in parsed
+        ? (parsed as { recipeIds: unknown }).recipeIds
+        : undefined;
+    if (!Array.isArray(ids)) return new Set();
+    return new Set(ids.filter((id): id is string => typeof id === "string"));
+  } catch {
+    return new Set();
+  }
+}
+
 // --- Innlesing fra disk (eneste I/O; injiserbar i test) ---
 
 /** Rådata fra pipeline-køen, før validering/remapping. */
@@ -98,6 +129,12 @@ export interface PreparedPublishedCorpusSeed {
 export interface PreparePublishedCorpusOptions {
   /** Map hver fixture-id (entitets-id-er + referanser) til en lagrings-id. Standard: identitet. */
   mapId?: IdMapper;
+  /**
+   * Live-katalog-allowlist (ADR 0157): når satt, tas KUN publiserte oppskrifter hvis (opprinnelige)
+   * id er i settet med – resten hoppes over (de blir ikke projisert til den offentlige katalogen).
+   * `undefined` = ingen filtrering (alle publiserte tas med) – for tester og verktøy som vil se hele køen.
+   */
+  allowlist?: ReadonlySet<string>;
 }
 
 function remapSnapshot(meta: SourceMetadata, mapId: IdMapper): SourceMetadata {
@@ -131,9 +168,14 @@ export function preparePublishedCorpusSeed(
 
   // Kun PUBLISERTE oppskrifter. Ugyldige/ikke-publiserte filer hoppes stille over (de hører ikke
   // hjemme i det publiserte korpuset); invariantsjekken fanger ev. dangling referanser senere.
+  // ADR 0157: er en allowlist gitt, tas kun oppskrifter hvis (opprinnelige) id er godkjent for
+  // live-katalogen med – slik at spøkelses-oppskrifter i køen ikke projiseres.
+  const allowlist = options.allowlist;
   const publishedRaw = raw.recipes.flatMap((value) => {
     const parsed = Recipe.safeParse(value);
-    return parsed.success && parsed.data.status === "published" ? [parsed.data] : [];
+    if (!parsed.success || parsed.data.status !== "published") return [];
+    if (allowlist !== undefined && !allowlist.has(parsed.data.id)) return [];
+    return [parsed.data];
   });
 
   const recipes = publishedRaw.map((recipe) =>
@@ -192,6 +234,11 @@ export interface SeedPublishedCorpusResult {
   matvaretabellen?: SeedMatvaretabellenResult;
   /** Fasene i skriverekkefølge (kilde-records → snapshots → utkast → oppskrifter). */
   phases: SeedPhaseResult<PublishedCorpusEntityKind>[];
+  /**
+   * Antall oppskrifter som ble SLETTET fra databasen fordi de ikke lenger står på allowlisten
+   * (ADR 0157-avstemming). Kun >0 når en allowlist er i bruk og DB hadde overflødige oppskrifter.
+   */
+  recipesRemoved: number;
   /** Invariant-/importfeil (tom = alt OK). Ved feil skrives ingen oppskrifter/utkast. */
   errors: string[];
   /** True bare hvis korpus-fasene faktisk ble skrevet uten feil. */
@@ -262,6 +309,8 @@ export interface SeedPublishedCorpusOptions extends PreparePublishedCorpusOption
   raw?: RawPipelineCorpus;
 }
 
+// (allowlist arves fra PreparePublishedCorpusOptions og videreføres til preparePublishedCorpusSeed.)
+
 /**
  * Seeder det publiserte korpuset: kjører Matvaretabellen-testimporten først (FK-grunnlag for
  * `ing-mvt-*`-linjene; idempotent), og skriver deretter kilde-records → kilde-snapshots →
@@ -274,7 +323,7 @@ export async function seedPublishedCorpus(
 ): Promise<SeedPublishedCorpusResult> {
   const mapId = options.mapId ?? identityIdMapper;
   const raw = options.raw ?? loadPipelineCorpus();
-  const prepared = preparePublishedCorpusSeed(raw, { mapId });
+  const prepared = preparePublishedCorpusSeed(raw, { mapId, allowlist: options.allowlist });
 
   // 1) Matvaretabellen-korpuset (idempotent). Oppskriftenes `ing-mvt-*`-linjer refererer disse.
   const matvaretabellen = await seedMatvaretabellenTestImport(repositories, { mapId });
@@ -287,7 +336,7 @@ export async function seedPublishedCorpus(
     ...collectInvariantErrors(prepared, matvaretabellenIngredientIds),
   ];
   if (errors.length > 0) {
-    return { prepared, matvaretabellen, phases: [], errors, wrote: false };
+    return { prepared, matvaretabellen, phases: [], recipesRemoved: 0, errors, wrote: false };
   }
 
   // 2) Korpus-fasene i FK-trygg rekkefølge.
@@ -308,5 +357,25 @@ export async function seedPublishedCorpus(
     await persistPhase("recipe", prepared.recipes, repositories.recipes, true),
   ];
 
-  return { prepared, matvaretabellen, phases, errors: [], wrote: true };
+  // 3) Avstemming (ADR 0157): når en allowlist er i bruk, er den AUTORITATIV for den offentlige
+  //    katalogen – ikke bare et upsert-filter. Slett oppskrifter som ligger i databasen men IKKE på
+  //    allowlisten, slik at en tom/mindre allowlist faktisk tømmer/krymper live-katalogen og ikke bare
+  //    hindrer nye rader. Uten dette holdt fail-closed-garantien kun mot en nettopp tømt database
+  //    (Codex-review PR #468): en standalone seed uten forutgående reset, eller en id fjernet fra
+  //    listen, ville etterlatt spøkelses-oppskrifter live. Uten allowlist (undefined) rører vi ikke
+  //    eksisterende rader – da er seeden bevisst additiv (tester/verktøy som seeder hele køen).
+  //    FK-ene til recipe_ingredients/-steps/scores cascader ved sletting (samme som reset-skriptet).
+  let recipesRemoved = 0;
+  if (options.allowlist !== undefined) {
+    const keepIds = new Set(prepared.recipes.map((recipe) => recipe.id));
+    const existingRecipes = await repositories.recipes.list();
+    for (const existing of existingRecipes) {
+      if (!keepIds.has(existing.id)) {
+        await repositories.recipes.delete(existing.id);
+        recipesRemoved += 1;
+      }
+    }
+  }
+
+  return { prepared, matvaretabellen, phases, recipesRemoved, errors: [], wrote: true };
 }

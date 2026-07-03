@@ -10,9 +10,22 @@
  * stille no-op, nettverksfeil svelges (kort timeout), og ingen feil når admin-flaten.
  *
  * Konfigurasjon (settes i kjøremiljøet, f.eks. Vercel):
- *  - `ROUTINE_TRIGGER_URL`   – API-trigger-URL-en fra Routinen (claude.ai/code/routines → API trigger).
- *  - `ROUTINE_TRIGGER_TOKEN` – valgfri bearer-token hvis triggeren krever det.
+ *  - `ROUTINE_TRIGGER_URL`   – API-trigger-URL-en (`/fire`-endepunktet) fra Routinen
+ *                             (claude.ai/code/routines → API trigger).
+ *  - `ROUTINE_TRIGGER_TOKEN` – bearer-token (`sk-ant-oat01-…`) som Routinen genererer for triggeren.
+ *  - `ROUTINE_TRIGGER_BETA`  – valgfri overstyring av `anthropic-beta`-headeren (default under). Endepunktet
+ *                             er eksperimentelt og krever denne headeren; verdien kan endres av Anthropic,
+ *                             så den kan settes i miljøet uten kodeendring hvis den bumpes.
+ *
+ * Endepunktets kontrakt (Claude Code Routines `/fire`, forskningsforhåndsvisning): POST med
+ * `Authorization: Bearer <token>` + `anthropic-beta` + `anthropic-version`, og en valgfri `text`-streng
+ * i body som gis til Routinen sammen med den lagrede prompten. Manglende beta-header ⇒ HTTP 400.
  */
+
+/** Default `anthropic-beta`-header for det eksperimentelle Routine-`/fire`-endepunktet (docs, 2026-04). */
+const DEFAULT_ROUTINE_BETA = "experimental-cc-routine-2026-04-01";
+/** Anthropic API-versjon som `/fire`-endepunktet forventer. */
+const ANTHROPIC_VERSION = "2023-06-01";
 
 export interface TriggerPipelineOptions {
   /** Injiserbar fetch (test). Default: global fetch. */
@@ -43,16 +56,20 @@ export async function triggerPipelineRun(
     return { outcome: "skipped" };
   }
   const token = env.ROUTINE_TRIGGER_TOKEN?.trim();
+  const beta = env.ROUTINE_TRIGGER_BETA?.trim() || DEFAULT_ROUTINE_BETA;
   const fetchImpl = options.fetchImpl ?? fetch;
   try {
     const response = await fetchImpl(url, {
       method: "POST",
       headers: {
         "content-type": "application/json",
+        // Påkrevd av det eksperimentelle Routine-`/fire`-endepunktet – uten disse svarer det HTTP 400.
+        "anthropic-beta": beta,
+        "anthropic-version": ANTHROPIC_VERSION,
         ...(token ? { authorization: `Bearer ${token}` } : {}),
       },
-      // Kort begrunnelse for kjøringen (ignoreres trygt hvis triggeren ikke leser body).
-      body: JSON.stringify({ reason }),
+      // `/fire` tar en valgfri `text`-streng (frifelt) som gis til Routinen ved siden av prompten.
+      body: JSON.stringify({ text: reason }),
       signal: AbortSignal.timeout(5_000),
     });
     if (response.ok) {
