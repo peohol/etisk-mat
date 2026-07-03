@@ -28,14 +28,19 @@ prisbånd-eksklusjonen og `exclude`-feltet i mappingen – manuelt vedlikeholdt,
 dokumenterte feiltreff, aldri en generell algoritme:
 
 1. **`KASSALAPP_NONREPRESENTATIVE_MARKERS`** (tidligere `GLOBAL_BAND_EXCLUDE`, nå delt): markører
-   for produkter som aldri er en representativ råvarepris (økologisk/premium-ytterpunkter,
+   for produkter som ikke er en representativ råvarepris (økologisk/premium-ytterpunkter,
    bearbeidede/sammensatte former som suppe/mos/stappe, barnemat/snacks). Uten dette kunne en
-   billig tomatsuppe vinne prisvalget for «tomat».
+   billig tomatsuppe vinne prisvalget for «tomat». **Hard vs. myk bruk:** bånd-utvalget er MYKT
+   (overekskludering snevrer bare inn grunnlaget), men navne-søkets prisvalg er en HARD port.
+   Derfor bruker navne-søket en beskåret variant (`KASSALAPP_UNCURATED_SEARCH_MARKERS`) uten
+   `baby`/`snack`, som også forekommer i legitime råvarenavn (babyspinat, snackstomater) –
+   barnemat fanges fortsatt av merkenavnene og formene (smoothie/puffs/grøt).
 2. **`KASSALAPP_FALSE_COMPOUND_EXCLUDES`**: falske sammensetninger per søkeord – produktnavn der
    søkeordet inngår som hale i et ANNET produkt (`erter` → utelukk `kikert`; `mel` → utelukk
    `melk`/`mandel`/`karamell`). En oppføring gjelder når søkenavnet inneholder nøkkelordet, men
    hoppes over hvis søkenavnet selv inneholder markøren (søk på «kikerter» treffer selvsagt
-   kikerter).
+   kikerter). Samme vern gjelder søkemarkørene i punkt 1: et søkenavn som selv bærer en markør
+   («grøtris», «kremost») ville ellers gitt garantert null treff.
 
 Heller ærlig `no_match` enn en feil pris (prinsipp 9): luker unntakene bort alle treff, hentes
 ingen pris – manglende pris er synlig og reparerbar (kuratert mapping/`enter_data`), en feil pris

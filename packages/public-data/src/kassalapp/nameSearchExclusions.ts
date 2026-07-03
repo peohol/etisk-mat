@@ -14,11 +14,12 @@
  */
 
 /**
- * Markører (lowercase delstrenger) for produkter som ALDRI er en representativ råvarepris:
+ * Markører (lowercase delstrenger) for produkter som ikke er en representativ råvarepris:
  * økologisk/premium-ytterpunkter (repo-eier-valg), tydelig bearbeidede/sammensatte former, og
- * barnemat/snacks som ofte sniker seg inn på et råvare-søk og forvrenger kr/kg. Brukes både av
- * «typisk spenn»-grunnlaget i batch-innhentingen (tidligere `GLOBAL_BAND_EXCLUDE`) og av det
- * ukuraterte navne-søket i `runPriceAcquire`.
+ * barnemat/snacks som ofte sniker seg inn på et råvare-søk og forvrenger kr/kg. Dette er den FULLE
+ * lista for «typisk spenn»-grunnlaget i batch-innhentingen (tidligere `GLOBAL_BAND_EXCLUDE`, mykt
+ * utvalg); det ukuraterte navne-søket bruker den beskårne `KASSALAPP_UNCURATED_SEARCH_MARKERS`
+ * under (hard port).
  */
 export const KASSALAPP_NONREPRESENTATIVE_MARKERS: readonly string[] = [
   "økologisk",
@@ -47,6 +48,19 @@ export const KASSALAPP_NONREPRESENTATIVE_MARKERS: readonly string[] = [
 ];
 
 /**
+ * Markører fra lista over som OGSÅ forekommer i legitime råvarenavn (babyspinat/baby leaf,
+ * snackstomater/snacksgulrøtter). For det MYKE bånd-utvalget er overekskludering harmløs (utvalget
+ * snevres bare inn); for det HARDE prisvalget i det ukuraterte navne-søket ville de luket bort
+ * nettopp den representative ferskvaren. Barnemat fanges fortsatt av merkenavnene
+ * (ellas/semper/…) og formene (smoothie/puffs/grøt).
+ */
+const LEGIT_PRODUCE_MARKERS: ReadonlySet<string> = new Set(["baby", "snack"]);
+
+/** Markørene som gjelder for det HARDE prisvalget i det ukuraterte navne-søket. */
+export const KASSALAPP_UNCURATED_SEARCH_MARKERS: readonly string[] =
+  KASSALAPP_NONREPRESENTATIVE_MARKERS.filter((marker) => !LEGIT_PRODUCE_MARKERS.has(marker));
+
+/**
  * FALSKE sammensetninger per søkeord: produktnavn-delstrenger der søkeordet inngår som hale i et
  * ANNET produkt («erter» ⊂ «kikerter» – kikerter er ikke erter, mens «lettmelk» faktisk ER melk).
  * En oppføring gjelder når søkenavnet inneholder nøkkelordet, MEN hoppes over hvis søkenavnet selv
@@ -63,13 +77,15 @@ export const KASSALAPP_FALSE_COMPOUND_EXCLUDES: Readonly<Record<string, readonly
 };
 
 /**
- * De kuraterte unntakene som gjelder for ETT ukuratert navne-søk: de globale markørene + falske
- * sammensetninger for søkeord som inngår i navnet. Ren funksjon; returnerer lowercase delstrenger
- * som skal EKSKLUDERE et produktnavn fra prisvalget.
+ * De kuraterte unntakene som gjelder for ETT ukuratert navne-søk: de harde søkemarkørene + falske
+ * sammensetninger for søkeord som inngår i navnet. Markører som inngår i selve søkenavnet hoppes
+ * over («grøtris» skal treffe grøtris, «kremost» skal treffe kremost) – uten det ville et søkenavn
+ * som selv bærer en markør gitt garantert null treff. Ren funksjon; returnerer lowercase
+ * delstrenger som skal EKSKLUDERE et produktnavn fra prisvalget.
  */
 export function uncuratedNameSearchExcludes(searchName: string): string[] {
   const name = searchName.trim().toLowerCase();
-  const excludes = [...KASSALAPP_NONREPRESENTATIVE_MARKERS];
+  const excludes = KASSALAPP_UNCURATED_SEARCH_MARKERS.filter((marker) => !name.includes(marker));
   for (const [term, falseCompounds] of Object.entries(KASSALAPP_FALSE_COMPOUND_EXCLUDES)) {
     if (!name.includes(term)) continue;
     for (const marker of falseCompounds) {
