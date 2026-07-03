@@ -235,6 +235,131 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
     expect(readRows()).toHaveLength(0);
   });
 
+  it("ukuratert navne-søk luker falske sammensetninger: «erter» velger aldri kikertprisen (Fase A-funn #6)", async () => {
+    // Kikertene er BILLIGST per kg – uten unntakslisten hadde de vunnet det deterministiske prisvalget.
+    const fetchImpl = vi.fn().mockResolvedValue(
+      searchResponse([
+        {
+          name: "Kikerter 380g",
+          ean: "222",
+          current_price: 10,
+          weight: 380,
+          weight_unit: "g",
+          store: { name: "KIWI" },
+        },
+        {
+          name: "Erter Gule Tørrede 500g",
+          ean: "333",
+          current_price: 17.9,
+          weight: 500,
+          weight_unit: "g",
+          store: { name: "MENY" },
+        },
+      ]),
+    ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-erter",
+      name: "erter",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: [],
+      retrievedAt: "2026-07-03T00:00:00.000Z",
+    });
+    expect(result.status).toBe("acquired");
+    expect(result.productName).toBe("Erter Gule Tørrede 500g");
+    expect(result.nokPerKg).toBeCloseTo(35.8, 5);
+  });
+
+  it("ukuratert navne-søk: KUN falske sammensetninger gir ærlig no_match – aldri feil pris", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(
+        searchResponse([
+          {
+            name: "Kikerter 380g",
+            ean: "222",
+            current_price: 10,
+            weight: 380,
+            weight_unit: "g",
+            store: { name: "KIWI" },
+          },
+        ]),
+      ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-erter",
+      name: "erter",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: [],
+    });
+    expect(result.status).toBe("no_match");
+    expect(readRows()).toHaveLength(0);
+  });
+
+  it("ukuratert navne-søk luker ikke-representative produkter (bearbeidet/barnemat)", async () => {
+    // Tomatsuppen er billigst per kg, men er ikke en råvarepris – tomatene velges.
+    const fetchImpl = vi.fn().mockResolvedValue(
+      searchResponse([
+        {
+          name: "Tomatsuppe 500g",
+          ean: "444",
+          current_price: 12,
+          weight: 500,
+          weight_unit: "g",
+          store: { name: "KIWI" },
+        },
+        {
+          name: "Tomater 400g",
+          ean: "555",
+          current_price: 22,
+          weight: 400,
+          weight_unit: "g",
+          store: { name: "MENY" },
+        },
+      ]),
+    ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-tomat",
+      name: "tomat",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: [],
+    });
+    expect(result.status).toBe("acquired");
+    expect(result.productName).toBe("Tomater 400g");
+  });
+
+  it("ukuratert navne-søk bevarer lovlig sammensetnings-matching («melk» → «Lettmelk»)", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(
+        searchResponse([
+          {
+            name: "Tine Lettmelk 1 l",
+            ean: "666",
+            current_price: 20.6,
+            weight: 1,
+            weight_unit: "l",
+            store: { name: "KIWI" },
+          },
+        ]),
+      ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-melk",
+      name: "melk",
+      densityGramPerMl: 1.03,
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: [],
+    });
+    expect(result.status).toBe("acquired");
+    expect(result.productName).toBe("Tine Lettmelk 1 l");
+  });
+
   it("nettverks-/API-feil → status error (kaster ALDRI), ingenting skrevet", async () => {
     const fetchImpl = vi
       .fn()

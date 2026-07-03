@@ -27,6 +27,7 @@ import {
 } from "../api";
 import { productToPricePerKg, resolveProductWeight } from "../price";
 import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "../ingredientMap";
+import { KASSALAPP_NONREPRESENTATIVE_MARKERS } from "../nameSearchExclusions";
 import { computePriceBand, type PriceBand } from "../priceBand";
 import type { KassalappPriceSelectionRow } from "../priceList";
 
@@ -34,32 +35,10 @@ import type { KassalappPriceSelectionRow } from "../priceList";
  * Global eksklusjon fra «typisk spenn»-grunnlaget. Økologisk/premium holdes utenfor (repo-eier-valg).
  * I tillegg utelukker vi tydelig bearbeidede former/sammensatte produkter og barnemat/snacks som ofte
  * sniker seg inn på et råvare-søk og forvrenger kr/kg (f.eks. «stappe», «6mnd», kjente barnemat-merker).
+ * Selve lista bor nå i `nameSearchExclusions.ts` (delt med det ukuraterte navne-søket i
+ * `runPriceAcquire`, Fase A-funn #6).
  */
-const GLOBAL_BAND_EXCLUDE = [
-  "økologisk",
-  "organic",
-  "øko ",
-  "demeter",
-  "biodynamisk",
-  "premium",
-  "luksus",
-  "gourmet",
-  "stappe",
-  "mos",
-  "puré av",
-  "suppe",
-  "grøt",
-  "smoothie",
-  "puffs",
-  "puffer",
-  "snack",
-  "baby",
-  "ellas",
-  "semper",
-  "nestle",
-  "nestlé",
-  "lillego",
-];
+const GLOBAL_BAND_EXCLUDE = KASSALAPP_NONREPRESENTATIVE_MARKERS;
 
 /** Bredere navnefilter for båndet: `match` uten størrelses-token (beholder form-ord som «siktet»/«knuste»). */
 function bandMatchOf(match: string): string {
