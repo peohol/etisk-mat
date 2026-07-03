@@ -205,11 +205,16 @@ export function detectEquipmentReviewIssues(
   // Retning 1: oppført, men ikke brukt/implisert.
   for (const equipmentName of equipment) {
     const canonical = canonicalizeEquipmentName(equipmentName);
+    // Implisitt utstyr (standardredskap/kokekar hvis bruk er gitt av en handling, R10/R11 – kniv,
+    // skjærefjøl, rivjern, måleskjeer, kjøkkenvekt, stekepanne, stekespade osv.) hører KUN hjemme på
+    // utstyrslista og skrives bevisst ALDRI inn i trinnteksten. «Nevnes ikke i stegene» er derfor
+    // ikke et ekte «ubrukt»-funn for dem – de skal aldri gi støy her. Kun IKKE-implisitt utstyr
+    // (mellomlagringsbeholdere og spesialutstyr som blender/mandolin) MÅ omtales (R1/R11), så det er
+    // bare de som eventuelt flagges som ubrukt. (Repo-eier-tilbakemelding, presisert regel.)
+    if (canonical?.impliedByActions !== undefined) continue;
     const mentioned =
       equipmentMentioned(equipmentName, foldedStepsText) ||
-      (canonical !== undefined &&
-        (isEquipmentMentioned(canonical, stepsText) ||
-          (canonical.impliedByActions?.test(stepsText) ?? false)));
+      (canonical !== undefined && isEquipmentMentioned(canonical, stepsText));
     if (mentioned) continue;
     issues.push(
       ReviewIssue.parse({

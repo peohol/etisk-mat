@@ -4,13 +4,17 @@ import { notFound } from "next/navigation";
 import {
   openBlockerIssues,
   pendingReviewIssues,
-  reviewIssueGateLabel,
   type ReviewIssue,
   type ReviewResolution,
   type ReviewResolutionAuditEntry,
 } from "@etisk-mat/domain";
 import { AnimatedDetails } from "@/components/AnimatedDetails";
-import { loadRecipeReviewDetail } from "@/data/recipe-review";
+import {
+  loadCandidateIngredientNames,
+  loadRecipeReviewDetail,
+  type CandidateIngredientNames,
+} from "@/data/recipe-review";
+import { resolveIssueIngredientName, reviewIssueHeadline } from "@/data/review-issue-name";
 import { availableResolutionActions, loadReviewIssuesForCandidate } from "@/data/review-issue";
 import { canonicalIngredientOptions } from "@/data/published-ingredients";
 import { ReviewIssueForm } from "../_components/ReviewIssueForm";
@@ -169,15 +173,17 @@ function ResolvedIssueRow({
   candidateId,
   issue,
   resolution,
+  ingredientName,
 }: {
   candidateId: string;
   issue: ReviewIssue;
   resolution: ReviewResolution;
+  ingredientName?: string;
 }) {
   return (
     <div className="em-card p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm text-gray-900">{reviewIssueGateLabel(issue)}</span>
+        <span className="text-sm text-gray-900">{reviewIssueHeadline(issue, ingredientName)}</span>
         <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
           {RESOLUTION_ACTION_LABEL[resolution.action] ?? resolution.action}
         </span>
@@ -237,7 +243,14 @@ export default async function AdminRecipeReviewPage({
   // Beslutningshistorikk (ADR 0122): den append-only audit-loggen for kandidaten, nyeste først. Tom
   // uten Supabase. Etikett-kart issueId → gate-label gir kontekst per rad.
   const auditEntries = await loadAuditEntriesForCandidate(candidateId);
-  const issueLabels = new Map(issues.map((issue) => [issue.id, reviewIssueGateLabel(issue)]));
+  // Navn-oppslag (repo-eier-tilbakemelding): «Fetaost mangler dyrevelferdsdata» i stedet for «(linje 2)».
+  const ingredientNames: CandidateIngredientNames = loadCandidateIngredientNames(candidateId);
+  const issueLabels = new Map(
+    issues.map((issue) => [
+      issue.id,
+      reviewIssueHeadline(issue, resolveIssueIngredientName(issue, ingredientNames)),
+    ]),
+  );
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
@@ -382,6 +395,7 @@ export default async function AdminRecipeReviewPage({
                     detail.candidate.status === "needs_review",
                   )}
                   ingredientOptions={canonicalIngredientOptions}
+                  ingredientName={resolveIssueIngredientName(issue, ingredientNames)}
                 />
               ))}
             </div>
@@ -398,6 +412,7 @@ export default async function AdminRecipeReviewPage({
                       candidateId={candidateId}
                       issue={issue}
                       resolution={resolution}
+                      ingredientName={resolveIssueIngredientName(issue, ingredientNames)}
                     />
                   ) : null;
                 })}
@@ -476,7 +491,9 @@ export default async function AdminRecipeReviewPage({
                 </p>
                 <ul className="mt-1 list-disc space-y-0.5 pl-5">
                   {openBlockers.map((issue) => (
-                    <li key={issue.id}>{reviewIssueGateLabel(issue)}</li>
+                    <li key={issue.id}>
+                      {reviewIssueHeadline(issue, resolveIssueIngredientName(issue, ingredientNames))}
+                    </li>
                   ))}
                 </ul>
                 <p className="mt-2">

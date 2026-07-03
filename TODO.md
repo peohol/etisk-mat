@@ -219,6 +219,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > den publiseres (auto-publiseringssteg + `apply-recipe-reviews`). Dermed kan de ~17 gamle
 > spøkelses-oppskriftene i køen ALDRI gjenoppstå ved en seed, mens hver ny kalibrert publisering
 > flyter til live automatisk. Startverdi: tom (katalogen er tom etter Fase 2-nullstillingen).
+> **Klarere review-flate (2026-07-03, repo-eier-tilbakemelding):** (1) **Utstyr:** presisert regelen
+> (prompt R8 + detektor) – implisitt standardredskap (kniv, fjøl, rivjern, måleskjeer, kjøkkenvekt,
+> stekepanne, stekespade) flagges nå ALDRI som «ubrukt utstyr» (hører kun på lista, aldri i stegteksten);
+> kun ikke-implisitt utstyr (mellomlagringsbeholdere + spesialutstyr som blender/mandolin) må omtales i
+> stegene. Løser den selvmotsigende regelen som ga for mange utstyrs-problemer. (2) **Navngitte
+> review-problemer:** admin-review-siden skriver nå «Fetaost – mangler dyrevelferdsdata» / «Fetaost er
+> animalsk» i stedet for «(linje 2)» / «Ingrediensen på linje 2 …».
+> **Gjenstår fra samme tilbakemelding (neste PR):** (a) tydeligere UI-feedback om at en beslutning legger
+> oppskriften tilbake i innboksen for ny kjøring, og om skjemaene faktisk vil gi endring; (b) eksplisitt
+> bekreftelse før re-innboksing i stedet for automatikk. (Angre finnes allerede: «Angre»-knapper +
+> beslutningshistorikk, ADR 0122.) Dessuten: undersøke agent-feilene fra PR #469 (venter på detaljer).
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

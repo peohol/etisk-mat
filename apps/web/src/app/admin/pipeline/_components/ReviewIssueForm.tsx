@@ -2,7 +2,6 @@
 
 import { useActionState, useState } from "react";
 import {
-  reviewIssueGateLabel,
   valueBasesForDimension,
   valueUnitsForDimension,
   type ReviewIssue,
@@ -11,6 +10,7 @@ import {
   type ScoreDimension,
 } from "@etisk-mat/domain";
 import type { CanonicalIngredientOption } from "@/data/published-ingredients";
+import { reviewIssueHeadline, reviewIssueExplanationText } from "@/data/review-issue-name";
 import type { ScoreChange } from "@/data/review-preview";
 import { previewIssueResolution, resolveIssue, type PreviewActionState } from "../actions";
 
@@ -171,6 +171,7 @@ export function ReviewIssueForm({
   issue,
   actions,
   ingredientOptions,
+  ingredientName,
 }: {
   candidateId: string;
   issue: ReviewIssue;
@@ -178,6 +179,8 @@ export function ReviewIssueForm({
   actions: ReviewResolutionAction[];
   /** Kanonisk ingrediens-korpus (id/navn) for `choose_match`-autocomplete. */
   ingredientOptions: CanonicalIngredientOption[];
+  /** Ingrediensnavn (om linjen kan navngis) – gjør overskrift/forklaring navngitt i stedet for «linje N». */
+  ingredientName?: string;
 }) {
   const [previewState, previewAction, previewPending] = useActionState(
     previewIssueResolution,
@@ -217,9 +220,13 @@ export function ReviewIssueForm({
         >
           {issue.severity === "blocker" ? "Blocker" : "Advarsel"}
         </span>
-        <span className="text-sm font-medium text-gray-900">{reviewIssueGateLabel(issue)}</span>
+        <span className="text-sm font-medium text-gray-900">
+          {reviewIssueHeadline(issue, ingredientName)}
+        </span>
       </div>
-      <p className="mt-2 text-sm text-gray-700">{issue.explanation}</p>
+      <p className="mt-2 text-sm text-gray-700">
+        {reviewIssueExplanationText(issue, ingredientName)}
+      </p>
       {issue.agentSuggestion ? (
         <p className="mt-1 text-xs text-gray-500">Forslag: {issue.agentSuggestion}</p>
       ) : null}

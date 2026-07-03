@@ -82,6 +82,31 @@ describe("detectEquipmentReviewIssues (ADR 0154: begge retninger)", () => {
     expect(issues).toEqual([]);
   });
 
+  it("flagger ALDRI implisitt utstyr som ubrukt – selv når handlingsverbet ikke står i stegene", () => {
+    // Repo-eier-presisering: implisitt standardredskap/kokekar (kniv, stekepanne, kjøkkenvekt …) hører
+    // KUN på lista og skrives aldri inn i trinnteksten. Da skal «nevnes ikke i stegene» aldri gi støy –
+    // heller ikke når vårt regex for handlingen (stek/vei) ikke tilfeldigvis treffer teksten.
+    const issues = detectEquipmentReviewIssues(
+      "cand-1",
+      ["kniv", "stekepanne", "kjøkkenvekt", "rivjern"],
+      ["Bland alt godt sammen og server."],
+      TS,
+    );
+    expect(issues.filter((i) => i.kind === "unused_equipment")).toEqual([]);
+  });
+
+  it("flagger ikke-implisitt spesialutstyr (mandolin) som ubrukt når det ikke omtales", () => {
+    const issues = detectEquipmentReviewIssues(
+      "cand-1",
+      ["mandolin"],
+      ["Skjær agurken i tynne skiver og legg dem i en bolle."],
+      TS,
+    );
+    const unused = issues.filter((i) => i.kind === "unused_equipment");
+    expect(unused).toHaveLength(1);
+    expect(unused[0]?.equipmentName).toBe("mandolin");
+  });
+
   it("flagger fortsatt genuint ubrukt utstyr som warning", () => {
     const issues = detectEquipmentReviewIssues(
       "cand-1",

@@ -65,6 +65,14 @@ describe("guidedStepGenerationPrompt", () => {
     expect(prompt).toContain("standard kjøkkenutstyr");
   });
 
+  it("skiller implisitt fra ikke-implisitt utstyr i R8 (repo-eier-presisering)", () => {
+    // Kun ikke-implisitt utstyr (beholdere/spesialutstyr) skal omtales i trinnene; implisitt
+    // standardredskap står kun på lista. Skal ikke motsi R11/R13.
+    expect(prompt).toContain("IKKE-IMPLISITT utstyr");
+    expect(prompt).toContain("mandolin");
+    expect(prompt).toContain("Dette motsier ikke R11/R13.");
+  });
+
   it("koder inn implisitt utstyr (R10, repo-eier-tillegg)", () => {
     expect(prompt).toContain("R10:");
     expect(prompt).toContain("kniv + skjærefjøl");
