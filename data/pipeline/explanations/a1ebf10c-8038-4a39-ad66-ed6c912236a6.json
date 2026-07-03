@@ -1,0 +1,13 @@
+{
+  "candidateId": "a1ebf10c-8038-4a39-ad66-ed6c912236a6",
+  "explanation": {
+    "subjectType": "recipe",
+    "shortText": "Speilegg er ett egg stekt i panne. Retten får en helseskår på 60/100, en miljøskår på 51/100, en dyrevelferdsskår på 62/100 og en samlet etikkskår på 57/100. Næringstallet er kildebelagt for egget, så helsetallet er ganske sikkert. Miljø- og etikktallene har lavere sikkerhet fordi egget mangler enkelte miljødata, og dyrevelferdstallet bygger på et grovt anslag for egg fra intensivt hold.",
+    "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0, welfare-recipe@1.1.0 og ethics-recipe@1.1.0 over rettens masse-løste ingredienser (100 % massedekning; ett egg). Helse (59,5; konfidens 86 %) bygger på massevektet næringsprofil per 100 g fra Matvaretabellen. Miljø (50,9; konfidens 53 %) er massevektet intensitet fra Poore & Nemecek; pesticid-/økotoksisk belastning (vekt 11 %) og biodiversitet/avskoging (vekt 22 %) mangler bevis og bidrar 0. Dyrevelferd (62,0; konfidens 35 %) er welfare@1.0.0 for egg (intensiv størrelse), eneste animalske ingrediens. Etikk (57,2; konfidens 53 %) er geometrisk middel: 100 × (Helse/100)^0,30 × (Miljø/100)^0,35 × (Dyrevelferd/100)^0,35.",
+    "caveats": [
+      "Miljøskåren mangler bevis for økotoksisitet og biodiversitet/avskoging; disse delene teller 0 og trekker sikkerheten ned.",
+      "Dyrevelferdsskåren har lav konfidens (35 %) og bygger på en grov størrelse for egg fra intensivt hold.",
+      "Skårene er beregnet fra rått egg; steking endrer nærings- og miljøprofilen noe."
+    ]
+  }
+}

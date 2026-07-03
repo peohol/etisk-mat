@@ -374,5 +374,29 @@
     "canonicalName": "Stangselleri",
     "category": "annet",
     "rationale": "Auto-hentet fra Matvaretabellen («Stangselleri, norsk, rå», matvarekode 06.068). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "06.543",
+    "ingredientId": "ing-mvt-vannmelon",
+    "slug": "vannmelon",
+    "canonicalName": "Vannmelon",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Vannmelon, rå», matvarekode 06.543). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "01.188",
+    "ingredientId": "ing-mvt-feta",
+    "slug": "feta",
+    "canonicalName": "Feta",
+    "category": "meieri",
+    "rationale": "Auto-hentet fra Matvaretabellen («Feta, ost med geitmelk», matvarekode 01.188). Kategori utledet av matvaregruppe – mapping bør reviewes."
+  },
+  {
+    "foodId": "12.026",
+    "ingredientId": "ing-mvt-havsalt",
+    "slug": "havsalt",
+    "canonicalName": "Havsalt",
+    "category": "annet",
+    "rationale": "Auto-hentet fra Matvaretabellen («Havsalt», matvarekode 12.026). Kategori utledet av matvaregruppe – mapping bør reviewes."
   }
 ]

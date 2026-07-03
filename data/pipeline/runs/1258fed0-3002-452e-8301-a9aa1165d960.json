@@ -1,0 +1,54 @@
+{
+  "id": "1258fed0-3002-452e-8301-a9aa1165d960",
+  "runType": "source_import",
+  "status": "succeeded",
+  "createdBy": "system",
+  "startedAt": "2026-07-03T07:20:46.387Z",
+  "completedAt": "2026-07-03T07:20:46.400Z",
+  "inputHash": "fnv1a-07d1b72d",
+  "outputHash": "fnv1a-4c39132c",
+  "steps": [
+    {
+      "id": "6be6b5d1-9bc5-409a-a0a5-77ab54683f04",
+      "stepType": "validation",
+      "status": "succeeded",
+      "startedAt": "2026-07-03T07:20:46.387Z",
+      "completedAt": "2026-07-03T07:20:46.400Z",
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "outputs": [],
+  "sourceIds": [
+    "src-matvaretabellen"
+  ],
+  "evidenceIds": [
+    "ev-mvt-02-001-kcal",
+    "ev-mvt-02-001-kj",
+    "ev-mvt-02-001-g-protein",
+    "ev-mvt-02-001-g-fat",
+    "ev-mvt-02-001-g-carbohydrate",
+    "ev-mvt-02-001-g-fiber",
+    "ev-mvt-02-001-g-total-sugar",
+    "ev-mvt-02-001-g-sugar",
+    "ev-mvt-02-001-g-saturated-fat",
+    "ev-mvt-02-001-g-salt",
+    "ev-mvt-02-001-g-added-sugar",
+    "ev-mvt-02-001-mg-iron",
+    "ev-mvt-02-001-mg-zinc",
+    "ev-mvt-02-001-mg-calcium",
+    "ev-mvt-02-001-mg-magnesium",
+    "ev-mvt-02-001-mg-potassium",
+    "ev-mvt-02-001-µg-folate",
+    "ev-mvt-02-001-µg-b12",
+    "ev-mvt-02-001-µg-vitamin-d",
+    "ev-mvt-02-001-mg-vitamin-c",
+    "ev-mvt-02-001-mg-vitamin-e",
+    "ev-mvt-02-001-µg-vitamin-a-rae",
+    "ev-mvt-02-001-µg-iodine",
+    "ev-mvt-02-001-µg-selenium"
+  ],
+  "errors": [],
+  "warnings": [],
+  "notes": "Deterministisk ernæringsbevis (health): 1/1 ingredienser dekket."
+}

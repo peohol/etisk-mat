@@ -1,0 +1,93 @@
+{
+  "candidateId": "a1ebf10c-8038-4a39-ad66-ed6c912236a6",
+  "result": {
+    "steps": [
+      {
+        "id": "g-0",
+        "order": 0,
+        "kind": "gather_ingredients",
+        "text": "Finn frem egget.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 1,
+            "displayUnit": "stk"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "g-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyr: stekepanne og stekespade.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Stekepanne",
+          "Stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "g-2",
+        "order": 2,
+        "kind": "cook",
+        "text": "Varm stekepannen på middels varme og knekk egget rett i pannen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "Stekepanne"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "g-3",
+        "order": 3,
+        "kind": "cook",
+        "text": "Stek egget til det har ønsket fasthet.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "Stekepanne",
+          "Stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": [],
+        "sensoryCue": "til eggehviten har stivnet og plommen har ønsket fasthet"
+      },
+      {
+        "id": "g-4",
+        "order": 4,
+        "kind": "serve",
+        "text": "Ta egget ut av pannen med stekespaden og anrett speilegget på en tallerken.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          }
+        ],
+        "equipment": [
+          "Stekespade"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      }
+    ],
+    "confidence": 0.75,
+    "status": "needs_review"
+  }
+}

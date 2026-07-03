@@ -111,6 +111,21 @@
     "retrievedAt": "2026-07-02T13:07:56.181Z"
   },
   {
+    "ingredientId": "ing-mvt-feta",
+    "ean": null,
+    "productName": "Fetaost Blokk I Sylinder Ca 800g",
+    "store": "Engrosnett",
+    "nokPerKg": 137.5,
+    "currency": "NOK",
+    "sourcePrice": 110,
+    "packageWeight": 800,
+    "packageUnit": "g",
+    "weightSource": "name",
+    "basis": "weight",
+    "url": "https://engrosnett.no/meieri-egg-margarin/oster/fetaost-blokk-i-sylinder-ca-800g",
+    "retrievedAt": "2026-07-03T07:17:46.867Z"
+  },
+  {
     "ingredientId": "ing-mvt-gulost",
     "ean": "2382663900001",
     "productName": "Gulost Original Ca1kg Synnøve",
@@ -160,6 +175,21 @@
     "basis": "weight",
     "url": "https://spar.no/nettbutikk/varer/palegg-og-frokost/frokostblandinger-og-musli/havregryn/havregryn-7020655841165",
     "retrievedAt": "2026-07-01T12:16:00.734Z"
+  },
+  {
+    "ingredientId": "ing-mvt-havsalt",
+    "ean": "7038490004010",
+    "productName": "Havsalt Grovt 4kg Jozo",
+    "store": "Joker",
+    "nokPerKg": 9.98,
+    "currency": "NOK",
+    "sourcePrice": 39.9,
+    "packageWeight": 4000,
+    "packageUnit": "g",
+    "weightSource": "field",
+    "basis": "weight",
+    "url": "https://joker.no/nettbutikk/varer/middagstilbehor/salt-og-pepper/salt/havsalt-grovt-7038490004010",
+    "retrievedAt": "2026-07-03T07:17:47.689Z"
   },
   {
     "ingredientId": "ing-mvt-hermetiske-tomater",
@@ -679,5 +709,20 @@
     "basis": "weight",
     "url": "https://matlevering.coop.no/frukt-og-gront/hermetiske-gronnsaker/coop-tomatpure-140g",
     "retrievedAt": "2026-06-25T19:07:43.597Z"
+  },
+  {
+    "ingredientId": "ing-mvt-vannmelon",
+    "ean": "2000403200005",
+    "productName": "Hel vannmelon ca. 4kg",
+    "store": "Meny",
+    "nokPerKg": 19.9,
+    "currency": "NOK",
+    "sourcePrice": 79.6,
+    "packageWeight": 4000,
+    "packageUnit": "g",
+    "weightSource": "field",
+    "basis": "weight",
+    "url": "https://meny.no/Varer/frukt-gront/frukt/melon/hel-vannmelon-2000403200005",
+    "retrievedAt": "2026-07-03T07:17:43.473Z"
   }
 ]

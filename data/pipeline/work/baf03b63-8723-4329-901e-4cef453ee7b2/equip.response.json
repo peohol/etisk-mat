@@ -1,0 +1,60 @@
+{
+  "steps": [
+    { "id": "g-0", "order": 0, "kind": "gather_ingredients", "text": "Finn frem alt: vannmelon, fetaost, rødløk, olivenolje, balsamicoeddik, havsalt og pepper.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0, "displayQuantity": 200, "displayUnit": "g" },
+        { "recipeIngredientPosition": 1, "displayQuantity": 200, "displayUnit": "g" },
+        { "recipeIngredientPosition": 2, "displayQuantity": 0.5, "displayUnit": "stk" },
+        { "recipeIngredientPosition": 3, "displayQuantity": 75, "displayUnit": "ml" },
+        { "recipeIngredientPosition": 4, "displayQuantity": 75, "displayUnit": "ml" },
+        { "recipeIngredientPosition": 5, "displayQuantity": 0.5, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 6, "displayQuantity": 0.5, "displayUnit": "ts" }
+      ] },
+    { "id": "g-1", "order": 1, "kind": "gather_equipment", "text": "Finn frem utstyr: en stor serveringsbolle, to små boller, et målebeger, en liten skål, et dørslag, kniv, skjærefjøl og måleskjeer.",
+      "equipment": ["Serveringsbolle", "Liten bolle (2 stk)", "Målebeger", "Liten skål", "Dørslag", "Kniv", "Skjærefjøl", "Måleskjeer"] },
+    { "id": "g-2", "order": 2, "kind": "prep", "text": "Del vannmelonen i passe biter og ha dem i serveringsbollen.",
+      "ingredientRefs": [{ "recipeIngredientPosition": 0 }],
+      "equipment": ["Kniv", "Skjærefjøl", "Serveringsbolle"],
+      "introducesContainers": [{ "id": "serveringsbolle", "label": "serveringsbolle" }] },
+    { "id": "g-3", "order": 3, "kind": "prep", "text": "Skjær rødløken i tynne skiver, skyll den i kaldt vann i dørslaget og ha den i en liten bolle (løkbollen).",
+      "ingredientRefs": [{ "recipeIngredientPosition": 2 }],
+      "equipment": ["Kniv", "Skjærefjøl", "Dørslag"],
+      "introducesContainers": [{ "id": "lokbolle", "label": "løkbollen" }] },
+    { "id": "g-4", "order": 4, "kind": "prep", "text": "Bryt fetaosten i biter med hendene og ha dem i en liten bolle (fetabollen).",
+      "ingredientRefs": [{ "recipeIngredientPosition": 1 }],
+      "introducesContainers": [{ "id": "fetabolle", "label": "fetabollen" }] },
+    { "id": "g-5", "order": 5, "kind": "measure", "text": "Mål opp olivenolje og balsamicoeddik i målebegeret (dressingbegeret).",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 3, "displayQuantity": 75, "displayUnit": "ml" },
+        { "recipeIngredientPosition": 4, "displayQuantity": 75, "displayUnit": "ml" }
+      ],
+      "equipment": ["Målebeger"],
+      "introducesContainers": [{ "id": "dressingbeger", "label": "dressingbegeret" }] },
+    { "id": "g-6", "order": 6, "kind": "measure", "text": "Mål opp havsalt og pepper i en liten skål (krydderskålen).",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 5, "displayQuantity": 0.5, "displayUnit": "ts" },
+        { "recipeIngredientPosition": 6, "displayQuantity": 0.5, "displayUnit": "ts" }
+      ],
+      "equipment": ["Måleskjeer", "Liten skål"],
+      "introducesContainers": [{ "id": "krydderskal", "label": "krydderskålen" }] },
+    { "id": "g-7", "order": 7, "kind": "combine", "text": "Ha rødløken fra løkbollen og fetaosten fra fetabollen over vannmelonen i serveringsbollen, og bland alt forsiktig sammen.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 0 },
+        { "recipeIngredientPosition": 1 },
+        { "recipeIngredientPosition": 2 }
+      ],
+      "equipment": ["Serveringsbolle"],
+      "usesContainerIds": ["serveringsbolle", "lokbolle", "fetabolle"] },
+    { "id": "g-8", "order": 8, "kind": "serve", "text": "Hell dressingen fra dressingbegeret over salaten i serveringsbollen og dryss over krydderet fra krydderskålen før servering.",
+      "ingredientRefs": [
+        { "recipeIngredientPosition": 3 },
+        { "recipeIngredientPosition": 4 },
+        { "recipeIngredientPosition": 5 },
+        { "recipeIngredientPosition": 6 }
+      ],
+      "equipment": ["Serveringsbolle"],
+      "usesContainerIds": ["serveringsbolle", "dressingbeger", "krydderskal"] }
+  ],
+  "confidence": 0.7,
+  "status": "needs_review"
+}

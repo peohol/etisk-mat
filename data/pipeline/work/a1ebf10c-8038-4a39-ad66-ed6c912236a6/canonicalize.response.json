@@ -1,0 +1,11 @@
+{
+  "decisions": [
+    {
+      "recipeIngredientId": "ing-egg",
+      "decision": "match_existing",
+      "canonicalIngredientId": "ing-mvt-egg",
+      "mergeConfidence": 0.98,
+      "mergeReason": "«1 egg» er den kanoniske råvaren egg."
+    }
+  ]
+}
