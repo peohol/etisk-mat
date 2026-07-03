@@ -1,0 +1,12 @@
+{
+  "candidateId": "baf03b63-8723-4329-901e-4cef453ee7b2",
+  "instructions": [
+    {
+      "issueId": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-missing_welfare-line1",
+      "action": "requeue",
+      "instruction": "Feta er laget av saue- og geitemelk. Bruk det kildedyret som har verst velferd for å inne underdrive.",
+      "context": "Mangler dyrevelferdsdata (linje 2)",
+      "recordedAt": "2026-07-03T08:05:05.804+00:00"
+    }
+  ]
+}
