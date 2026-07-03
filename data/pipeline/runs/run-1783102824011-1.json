@@ -1,0 +1,56 @@
+{
+  "id": "run-1783102824011-1",
+  "runType": "evidence_review",
+  "status": "needs_review",
+  "createdBy": "agent",
+  "startedAt": "2026-07-03T18:20:24.009Z",
+  "completedAt": "2026-07-03T18:20:24.011Z",
+  "promptVersion": {
+    "promptKey": "skeptic-review",
+    "version": "0.1.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-5dbd86f7",
+  "steps": [
+    {
+      "id": "run-1783102824011-2",
+      "stepType": "critique",
+      "status": "needs_review",
+      "startedAt": "2026-07-03T18:20:24.009Z",
+      "completedAt": "2026-07-03T18:20:24.011Z",
+      "output": {
+        "schemaName": "SkepticReview",
+        "schemaVersion": "0.1.0",
+        "validated": false,
+        "validationErrors": [
+          "criticalFindings.0.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'oversettelsesfeil'"
+        ],
+        "storedEntityIds": []
+      },
+      "errors": [
+        "criticalFindings.0.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'oversettelsesfeil'"
+      ],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "SkepticReview",
+      "schemaVersion": "0.1.0",
+      "validated": false,
+      "validationErrors": [
+        "criticalFindings.0.category: Invalid enum value. Expected 'kildevalg' | 'oversettelse' | 'enhetskonvertering' | 'overtolkning' | 'merge_identitet' | 'konflikt_mellom_kilder' | 'skjult_usikkerhet' | 'formell_inkonsistens' | 'annet', received 'oversettelsesfeil'"
+      ],
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [
+    "Output ble ikke validert; krever gjennomgang."
+  ],
+  "warnings": []
+}
