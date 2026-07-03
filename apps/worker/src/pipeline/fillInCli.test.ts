@@ -238,6 +238,52 @@ describe("handleFillIn (ende-til-ende)", () => {
     ).toBe(true);
   });
 
+  it("--candidate nekter å skrive en TOM mal for en 100 %-uspesifisert oppskrift (ADR 0163)", async () => {
+    // «Stekt ris»-klassen (Fase A-funn #3): alle linjer «etter smak» ⇒ tom arbeidsliste. Før skrev
+    // vi en tom mal (blindvei for admin) – nå forklares situasjonen i stedet.
+    const stores = createFilePipelineStores(baseDir, { now: () => new Date(TS) });
+    const candidate = RecipeCandidate.parse({
+      id: "cand-stekt-ris",
+      status: "blocked_on_ingredients",
+      sourceRecordId: "src-test",
+      sourceUrl: "https://www.example.com/r",
+      fingerprint: "url:example.com/r",
+      recipeId: "recipe-stekt-ris",
+      provenanceRunIds: ["a", "b", "c", "d"],
+      discoveredAt: TS,
+      statusChangedAt: TS,
+    });
+    await stores.candidates.save(candidate);
+    await mkdir(path.join(baseDir, "work", "cand-stekt-ris"), { recursive: true });
+    const recipe = Recipe.parse({
+      id: "recipe-stekt-ris",
+      title: "Stekt ris",
+      slug: "stekt-ris",
+      servings: 2,
+      ingredients: [
+        { ingredientId: "ing-ris", unspecifiedQuantity: true, note: "etter behov" },
+        { ingredientId: "ing-egg", unspecifiedQuantity: true, note: "etter smak" },
+      ],
+      steps: ["Stek risen med egg."],
+      source: { id: "srcm-x", sourceType: "database", title: "Testkilde", retrievedAt: TS },
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    await writeFile(
+      path.join(baseDir, "work", "cand-stekt-ris", "recipe.json"),
+      JSON.stringify(recipe, null, 2),
+      "utf8",
+    );
+
+    const result = await handleFillIn(baseDir, { candidateId: "cand-stekt-ris" });
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("ingen fyllbare hull");
+    expect(result.message).toContain("mal uten mengder");
+    // Ingen tom mal skrevet.
+    const { existsSync } = await import("node:fs");
+    expect(existsSync(path.join(baseDir, "work", "cand-stekt-ris", "fill-in.json"))).toBe(false);
+  });
+
   it("--apply setter masse og re-innta kandidaten (→ canonicalized)", async () => {
     await seedParked();
     // Admin fyller mala.

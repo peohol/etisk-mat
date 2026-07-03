@@ -9,7 +9,11 @@ import {
   pooreNemecekProductByIngredientId,
   runEnvironmentAcquire,
 } from "@etisk-mat/impact";
-import { assessIngredientReadiness, type IngredientGap } from "./ingredientReadiness";
+import {
+  assessIngredientReadiness,
+  describeHeldBack,
+  type IngredientGap,
+} from "./ingredientReadiness";
 import { advanceCandidate, type PipelineStores } from "./steps";
 import {
   createFilePipelineStores,
@@ -308,6 +312,16 @@ export async function handleFillIn(
   // MAL-SKRIVING: skriv en utfyllingsmal fra arbeidslista.
   if (!options.apply) {
     const readiness = await assessIngredientReadiness(recipe, stores);
+    // Blindvei-vakt (Fase A-funn #3, ADR 0163): uten fyllbare hull ville mala vært TOM og --apply
+    // umulig – forklar situasjonen i stedet for å skrive en mal som ikke kan løse noe.
+    if (readiness.gaps.length === 0) {
+      return {
+        ok: false,
+        message:
+          `Ingen utfyllingsmal skrevet for ${candidateId}: arbeidslista er tom (ingen fyllbare hull).\n` +
+          `  ${describeHeldBack(readiness)}`,
+      };
+    }
     const template = buildFillInTemplate(candidateId, recipe.title, readiness.gaps);
     await writeFile(templatePath, `${JSON.stringify(template, null, 2)}\n`, "utf8");
     const massGaps = readiness.gaps.filter((g) => g.missing.includes("masse")).length;

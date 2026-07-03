@@ -6,7 +6,7 @@ import {
   RecipeCandidate,
   type RejectedCandidate,
 } from "@etisk-mat/domain";
-import { assessIngredientReadiness } from "./ingredientReadiness";
+import { assessIngredientReadiness, describeHeldBack } from "./ingredientReadiness";
 import { runGatherEvidenceStep } from "./steps";
 import type { PipelineStores } from "./steps";
 
@@ -181,6 +181,37 @@ describe("assessIngredientReadiness (ADR 0093)", () => {
     expect(assessment.gaps[0]?.missing).toEqual(["ernæring", "miljø"]);
     // Avokado mangler all næringsdata ⇒ tom ingrediensside ⇒ holder tilbake (ADR 0098).
     expect(assessment.incompleteIngredients.map((g) => g.ingredientId)).toEqual(["ing-avokado"]);
+  });
+
+  it("mal uten mengder (alle linjer «etter smak») → egen ærlig forklaring, ikke tom mangelliste (ADR 0163)", async () => {
+    // «Stekt ris»-klassen (Fase A-funn #3): ALLE linjer er uspesifiserte. Retten er ikke levedyktig,
+    // men arbeidslista er TOM – fill-in har ingenting å fylle. describeHeldBack skal si det eksplisitt.
+    const ingredients = [
+      ingredient("ing-ris", "ris", "korn"),
+      ingredient("ing-egg", "egg", "egg"),
+    ];
+    const recipe = Recipe.parse({
+      id: "recipe-stekt-ris",
+      title: "Stekt ris",
+      slug: "stekt-ris",
+      servings: 2,
+      ingredients: [
+        { ingredientId: "ing-ris", unspecifiedQuantity: true, note: "etter behov" },
+        { ingredientId: "ing-egg", unspecifiedQuantity: true, note: "etter smak" },
+      ],
+      steps: ["Stek risen med egg."],
+      source: { id: "srcm-x", sourceType: "database", title: "Testkilde", retrievedAt: TS },
+      createdAt: TS,
+      updatedAt: TS,
+    });
+    const assessment = await assessIngredientReadiness(recipe, stores(ingredients, [], []));
+    expect(assessment.viable).toBe(false);
+    expect(assessment.gaps).toHaveLength(0);
+    expect(assessment.substantialLines).toBe(0);
+    expect(assessment.unspecifiedLines).toBe(2);
+    const message = describeHeldBack(assessment);
+    expect(message).toContain("mal uten mengder");
+    expect(message).toContain("ADR 0163");
   });
 
   it("underoppskrift-linje (subRecipeId) er levedyktig og gates ikke mot plassholderen (ADR 0120)", async () => {

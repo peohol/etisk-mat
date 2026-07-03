@@ -281,8 +281,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > samme liste som prisbåndet, ingen drift) + falske sammensetninger per søkeord («erter» → utelukk
 > «kikert»). Lovlig sammensetnings-matching («melk» → «Lettmelk») er urørt og testlåst; kun falske
 > treff gir ærlig `no_match` i stedet for feil pris (prinsipp 9).
-> Gjenstår fra samme fiks-runde: fill-in-blindveien for 100 %-uspesifiserte oppskrifter
-> (Fase A-funn #3 – arkitektonisk; kort ADR med anbefalt retning hvis løsningen blir stor).
+> **Fill-in-blindveien for 100 %-uspesifiserte oppskrifter (2026-07-03, ADR 0163 – Fase A-funn #3):**
+> strakstiltak gjennomført (ærlig «mal uten mengder»-forklaring i hold-tilbake-meldingen; `fill-in`
+> nekter å skrive en tom mal) + anbefalt retning dokumentert i ADR 0163: rut slike kandidater til
+> `needs_review` med `ill_defined_quantity`-blockere så admin bruker `set_quantity`/forkast i
+> vurderingsflaten – implementeres som egen PR (statusmaskin-/gate-endring).
+> **Fiks-runden fra hand-off-en (publiserings-guard ADR 0161 → kalibrering Fase B-funn 1–3 →
+> Kassalapp-unntaksliste ADR 0162 → mal-blindvei ADR 0163) er dermed komplett.**
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:
@@ -1152,17 +1157,17 @@ ikke-fase-spesifikke oppgaver står under «Neste anbefalte oppgaver». Én beti
   - [ ] **Cayenne kolliderer med «pepper»-sluggen:** `acquire --food-id 06.165` gir slug «pepper» →
         kolliderer med `ing-mvt-pepper`. Egen kildebelagt cayenne krever en slug-strategi som skiller
         den; dekkes i dag av datalånet fra chilipulver (ADR 0130).
-  - [ ] **Ekstraksjon aksepterer under-spesifiserte «maler»:** Fried Rice er en teknikk-mal (ingen
-        mengder, stor valgfri seksjon), men godtas fordi den har liste + trinn. Vurder en heuristikk som
-        flagger oppskrifter der en stor andel linjer mangler mengde, som «mal – ikke publiserbar».
-        **Skjerpet (Codex, PR #457):** når ALLE linjer er `unspecifiedQuantity`, teller
-        `assessIngredientReadiness` ingen av dem som «substansielle», så `gaps`/`incompleteIngredients`
-        blir tomme selv om retten er `blocked_on_ingredients` (ingen linje har løst masse). Den anbefalte
-        utveien i feilmeldingen (`pnpm pipeline fill-in`) skriver da en TOM utfyllingsmal og kan ikke
-        løse blokkeringen – en blindvei for admin. Krever en arkitekturbeslutning (repo-eier): avvis
-        slike maler tidligere (ekstraksjon/standardisering), la fill-in tilby mengde-utfylling også for
-        `unspecifiedQuantity`-linjer, eller gi «ingen gap men ikke levedyktig» en egen, forklarende
-        terminaltilstand. Ikke fikset i #457 (arkitektonisk, ikke en liten/trygg endring).
+  - [~] **Ekstraksjon aksepterer under-spesifiserte «maler» (Fase A-funn #3/#6-mal-klassen):**
+        Fried Rice er en teknikk-mal (ingen mengder, stor valgfri seksjon), men godtas fordi den har
+        liste + trinn. **Skjerpet (Codex, PR #457):** når ALLE linjer er `unspecifiedQuantity`, blir
+        `gaps` tomme selv om retten er `blocked_on_ingredients`, og `fill-in` skrev en TOM
+        utfyllingsmal – en blindvei for admin. **Strakstiltak gjennomført + retning besluttet
+        (2026-07-03, ADR 0163):** `assessIngredientReadiness` teller nå substansielle/uspesifiserte
+        linjer, `describeHeldBack` forklarer mal-tilfellet ærlig («mal uten mengder»), og `fill-in`
+        nekter å skrive en tom mal (forklarer i stedet). **Gjenstår (egen PR, ADR 0163 alternativ 3):**
+        rut 100 %-uspesifiserte kandidater til `needs_review` med `ill_defined_quantity`-blockere i
+        stedet for `blocked_on_ingredients`, så admin løser dem med `set_quantity`/forkast i
+        vurderingsflaten (ADR 0160) – statusmaskin-/gate-endring med følgekonsekvenser.
 
 ### Plattform
 - [x] **Koble til Supabase/Postgres** (env via `.env`, aldri i repo): koblet til og i aktiv bruk – 52
