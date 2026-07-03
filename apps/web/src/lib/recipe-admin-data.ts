@@ -19,6 +19,7 @@ import type {
   AdminCorpusItem,
   AdminSubstitutionView,
   RecipeAdminData,
+  RecipeAdminTarget,
 } from "@/components/recipe-admin/types";
 
 /*
@@ -70,11 +71,19 @@ async function loadAdminSubstitutionViews(recipeId: string): Promise<AdminSubsti
 /**
  * Admin-dataene for én oppskrift (den GJELDENDE tilstanden – overlegg er allerede anvendt i
  * `publishedRecipes()`). `recipe` er den rå oppskriften siden allerede har hentet.
+ *
+ * `target` (ADR 0159): for en pipeline-KANDIDAT bygges de samme dataene fra kandidatens
+ * (overlegg-anvendte) oppskrift, men uten de publisert-avhengige delene: byttealternativer og
+ * skjul/vis-tilstand hopper vi over (de forutsetter en publisert DB-oppskrift).
  */
-export async function buildRecipeAdminData(recipe: Recipe): Promise<RecipeAdminData> {
+export async function buildRecipeAdminData(
+  recipe: Recipe,
+  target: RecipeAdminTarget = { kind: "published" },
+): Promise<RecipeAdminData> {
+  const isCandidate = target.kind === "candidate";
   const [substitutions, adminStates, auditEntries] = await Promise.all([
-    loadAdminSubstitutionViews(recipe.id),
-    loadRecipeAdminStates(),
+    isCandidate ? Promise.resolve([]) : loadAdminSubstitutionViews(recipe.id),
+    isCandidate ? Promise.resolve([]) : loadRecipeAdminStates(),
     loadOverrideAuditForRecipe(recipe.id),
   ]);
 
@@ -97,6 +106,7 @@ export async function buildRecipeAdminData(recipe: Recipe): Promise<RecipeAdminD
     ) !== null;
 
   return {
+    target,
     recipeId: recipe.id,
     slug: recipe.slug,
     title: recipe.title,

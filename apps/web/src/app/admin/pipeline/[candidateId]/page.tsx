@@ -2,28 +2,52 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import {
+  auditEntriesForIssue,
   openBlockerIssues,
   pendingReviewIssues,
+  planReviewResolutions,
+  type EvidenceItem,
   type ReviewIssue,
   type ReviewResolution,
   type ReviewResolutionAuditEntry,
 } from "@etisk-mat/domain";
+import { Icon } from "@etisk-mat/ui";
 import { AnimatedDetails } from "@/components/AnimatedDetails";
+import { RecipeDetail } from "@/components/RecipeDetail";
 import {
   loadCandidateIngredientNames,
+  loadCandidateRecipe,
   loadRecipeReviewDetail,
   type CandidateIngredientNames,
 } from "@/data/recipe-review";
 import { resolveIssueIngredientName, reviewIssueHeadline } from "@/data/review-issue-name";
+import {
+  DECISION_ACTION_LABEL,
+  decisionNextStepText,
+  describeDecisionInput,
+  sortIssuesForCards,
+} from "@/data/review-decision-summary";
 import { availableResolutionActions, loadReviewIssuesForCandidate } from "@/data/review-issue";
 import { canonicalIngredientOptions } from "@/data/published-ingredients";
-import { ReviewIssueForm } from "../_components/ReviewIssueForm";
+import { applyRecipeOverride } from "@/data/recipe-override";
+import { ReviewIssueForm, type PreviousResolutionInput } from "../_components/ReviewIssueForm";
+import { IssueAccordion, type IssueAccordionCard } from "../_components/IssueAccordion";
+import { ScrollToSection } from "../_components/ScrollToSection";
+import { buildRecipeAdminData } from "@/lib/recipe-admin-data";
+import { deriveLabels, ingredientNameById, pipelineRecipeView } from "@/lib/recipe-data";
+import { resolveGuidedSteps } from "@/lib/guided-steps";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
+import { loadActiveRecipeOverrides } from "@/lib/supabase/recipe-override";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { loadAuditEntriesForCandidate } from "@/lib/supabase/review-resolution-audit";
 import { BackLink, Pill } from "../../_components/admin-ui";
 import { candidateStatusLabel } from "../../_components/labels";
-import { decideRecipe, undoIssueResolution, undoRecipeDecision } from "../actions";
+import {
+  decideRecipe,
+  requestPipelineRun,
+  undoIssueResolution,
+  undoRecipeDecision,
+} from "../actions";
 import { ConfirmSubmitButton } from "../../_components/ConfirmSubmitButton";
 
 export const metadata: Metadata = {
@@ -39,45 +63,78 @@ const DECISION_LABEL: Record<string, string> = {
   rejected: "Forkastet",
 };
 
-const STATUS_BANNER: Record<string, { tone: string; text: string }> = {
-  ok: { tone: "bg-green-50 text-green-800 border-green-200", text: "Beslutningen er lagret." },
+/** Status-tilbakemeldinger, med hvilken seksjon de hører hjemme i (vises der handlingen skjedde). */
+const STATUS_BANNER: Record<
+  string,
+  { tone: string; text: string; section: "top" | "issues" | "run" }
+> = {
+  ok: {
+    tone: "bg-green-50 text-green-800 border-green-200",
+    text: "Beslutningen er lagret.",
+    section: "top",
+  },
   undone: {
     tone: "bg-gray-50 text-gray-700 border-gray-200",
     text: "Beslutningen er angret – oppskriften er tilbake i køen.",
+    section: "top",
   },
   nostore: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
     text: "Databasen er ikke tilgjengelig i dette miljøet – beslutningen ble ikke lagret.",
+    section: "top",
   },
   stale: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
     text: "Kandidaten står ikke lenger til vurdering (pipelinen har flyttet den) – beslutningen ble ikke lagret.",
+    section: "top",
   },
   blockers_open: {
     tone: "bg-amber-50 text-amber-800 border-amber-200",
-    text: "Oppskriften har fortsatt uløste blokkere. Løs dem under «Problemer som krever vurdering», eller bruk «Overstyr og publiser likevel» for å publisere med manglene.",
+    text: "Oppskriften har fortsatt uløste problemer som stopper publisering. Løs de røde kortene under, eller bruk «Overstyr og publiser likevel».",
+    section: "top",
   },
   error: {
     tone: "bg-red-50 text-red-800 border-red-200",
     text: "Klarte ikke å lagre beslutningen. Prøv igjen.",
+    section: "top",
   },
   issue_ok: {
     tone: "bg-green-50 text-green-800 border-green-200",
-    text: "Beslutningen for problemet er lagret.",
+    text: "Beslutningen er lagret – kortet er grønt og viser hva som skjer videre.",
+    section: "issues",
   },
-  issue_undone: {
-    tone: "bg-gray-50 text-gray-700 border-gray-200",
-    text: "Beslutningen for problemet er angret – problemet er åpent igjen.",
+  issue_reopened: {
+    tone: "bg-blue-50 text-blue-800 border-blue-200",
+    text: "Problemet er gjenåpnet for redigering – det du la inn sist er fylt inn i skjemaet.",
+    section: "issues",
   },
   issue_error: {
     tone: "bg-red-50 text-red-800 border-red-200",
     text: "Klarte ikke å lagre beslutningen for problemet. Sjekk feltene og prøv igjen.",
+    section: "issues",
+  },
+  run_sent: {
+    tone: "bg-green-50 text-green-800 border-green-200",
+    text: "Systemet er varslet og setter oppskriften opp på nytt ved neste kjøring (starter normalt innen kort tid).",
+    section: "run",
+  },
+  run_skipped: {
+    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    text: "Automatisk varsling er ikke slått på i dette miljøet. Beslutningene er trygt lagret, og oppskriften tas ved neste planlagte kjøring.",
+    section: "run",
+  },
+  run_failed: {
+    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    text: "Varselet kom ikke fram til systemet. Beslutningene er trygt lagret, og oppskriften tas uansett ved neste planlagte kjøring.",
+    section: "run",
   },
 };
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
+  // `scroll-mt-28`: ved auto-scroll til seksjonen (ScrollToSection) skal overskrift + banner ikke
+  // legge seg bak den klebrige toppmenyen.
   return (
-    <section className="mt-8">
+    <section className="mt-8 scroll-mt-28" {...(id ? { id } : {})}>
       <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
@@ -88,119 +145,93 @@ function formatScore(value: number): string {
   return value.toLocaleString("nb-NO", { maximumFractionDigits: 1 });
 }
 
-function formatPercent(value: number): string {
-  return `${Math.round(value * 100)} %`;
+function StatusBanner({ status }: { status?: string }) {
+  const banner = status ? STATUS_BANNER[status] : undefined;
+  if (!banner) return null;
+  return <p className={`mt-4 rounded-lg border p-3 text-sm ${banner.tone}`}>{banner.text}</p>;
 }
 
-const RESOLUTION_ACTION_LABEL: Record<string, string> = {
-  set_quantity: "Mengde satt",
-  remove: "Linje fjernet",
-  dismiss: "Avvist",
-  requeue: "Sendt til ny kjøring",
-  choose_match: "Match valgt",
-  enter_data: "Data lagt inn",
-  borrow_data: "Data lånt",
-  incorporate_subrecipe: "Underoppskrift flettet",
-  link_subrecipe: "Underoppskrift koblet",
-  edit_steps: "Steg rettet",
-};
-
-/** Audit-hendelsestype → etikett + tone (ADR 0122). */
-const AUDIT_EVENT_BADGE: Record<string, { label: string; tone: string }> = {
-  applied: { label: "Lagret", tone: "bg-green-100 text-green-800" },
-  undone: { label: "Angret", tone: "bg-gray-200 text-gray-700" },
-};
-
-/** Formaterer et audit-tidspunkt til norsk dato/klokkeslett. Faller tilbake til rå streng ved ugyldig dato. */
-function formatAuditTimestamp(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString("nb-NO", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-/**
- * Beslutningshistorikk for kandidaten (ADR 0122): den append-only audit-loggen, nyeste først. Viser
- * hvem (best-effort), når og hva for hver `applied`/`undone`-hendelse – så angre ikke er sporløst.
- */
-function DecisionHistory({
-  entries,
-  issueLabels,
-}: {
-  entries: ReviewResolutionAuditEntry[];
-  /** issueId → brukerrettet etikett (fra fil-issuene), for kontekst per rad. */
-  issueLabels: Map<string, string>;
-}) {
-  return (
-    <ol className="space-y-2">
-      {entries.map((entry) => {
-        const badge = AUDIT_EVENT_BADGE[entry.event] ?? {
-          label: entry.event,
-          tone: "bg-gray-100 text-gray-700",
-        };
-        return (
-          <li key={entry.id} className="em-card p-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`rounded px-2 py-0.5 text-xs font-medium ${badge.tone}`}>
-                {badge.label}
-              </span>
-              <span className="text-sm text-gray-900">
-                {RESOLUTION_ACTION_LABEL[entry.action] ?? entry.action}
-              </span>
-              <span className="ml-auto text-xs text-gray-500">
-                {formatAuditTimestamp(entry.recordedAt)}
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-gray-500">
-              {issueLabels.get(entry.issueId) ?? entry.issueId}
-              {entry.reviewedBy ? ` · ${entry.reviewedBy}` : " · ukjent admin"}
-            </p>
-            {entry.notes ? <p className="mt-1 text-xs text-gray-600">{entry.notes}</p> : null}
-          </li>
-        );
-      })}
-    </ol>
+/** Chip i kort-overskriften: rød «Må løses», gul «Bør sjekkes», grønn «Avgjort». */
+function severityChip(issue: ReviewIssue, decided: boolean): ReactNode {
+  if (decided) {
+    return (
+      <span className="inline-flex shrink-0 items-center gap-1 rounded bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
+        <Icon name="check" size={11} /> Avgjort
+      </span>
+    );
+  }
+  return issue.severity === "blocker" ? (
+    <span className="shrink-0 rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">
+      Må løses
+    </span>
+  ) : (
+    <span className="shrink-0 rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+      Bør sjekkes
+    </span>
   );
 }
 
-/** Kompakt visning av et allerede avgjort problem, med angre-knapp. */
-function ResolvedIssueRow({
+/** Innholdet i et AVGJORT (grønt) kort: hva som ble besluttet, hva som skjer videre, og gjenåpning. */
+function DecidedIssueBody({
   candidateId,
   issue,
   resolution,
-  ingredientName,
 }: {
   candidateId: string;
   issue: ReviewIssue;
   resolution: ReviewResolution;
-  ingredientName?: string;
 }) {
+  const inputLines = describeDecisionInput(resolution, ingredientNameById);
   return (
-    <div className="em-card p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm text-gray-900">{reviewIssueHeadline(issue, ingredientName)}</span>
-        <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
-          {RESOLUTION_ACTION_LABEL[resolution.action] ?? resolution.action}
-        </span>
+    <div className="text-sm text-gray-800">
+      <p className="font-medium text-green-900">
+        Din beslutning: {DECISION_ACTION_LABEL[resolution.action] ?? resolution.action}
+      </p>
+      {inputLines.length > 0 ? (
+        <ul className="mt-1 list-disc space-y-0.5 pl-5 text-gray-700">
+          {inputLines.map((line, i) => (
+            <li key={i}>{line}</li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="mt-2 rounded border border-green-200 bg-white/70 p-2 text-xs text-gray-700">
+        <span className="font-medium text-gray-900">Hva skjer videre: </span>
+        {decisionNextStepText(resolution)}
       </div>
-      {resolution.notes ? <p className="mt-1 text-xs text-gray-600">{resolution.notes}</p> : null}
-      <form action={undoIssueResolution} className="mt-2">
+      <form action={undoIssueResolution} className="mt-3">
         <input type="hidden" name="candidateId" value={candidateId} />
         <input type="hidden" name="issueId" value={issue.id} />
-        <ConfirmSubmitButton
-          confirmText="Angre denne beslutningen? Problemet blir åpent igjen. Hendelsen føres i beslutningshistorikken."
-          className="text-xs text-gray-500 hover:text-gray-800 hover:underline"
+        <button
+          type="submit"
+          className="inline-flex items-center gap-1.5 rounded border border-green-300 bg-white px-2.5 py-1 text-xs font-medium text-green-900 hover:bg-green-100"
         >
-          Angre
-        </ConfirmSubmitButton>
+          <Icon name="swap" size={12} /> Gjenåpne og rediger
+        </button>
+        <span className="ml-2 text-xs text-gray-500">
+          Åpner kortet igjen med det du la inn sist ferdig utfylt.
+        </span>
       </form>
     </div>
   );
+}
+
+/** Siste lagrede input for et issue fra audit-loggen (til forhåndsutfylling ved gjenåpning). */
+function previousInputFromAudit(
+  auditEntries: readonly ReviewResolutionAuditEntry[],
+  issueId: string,
+): PreviousResolutionInput | undefined {
+  const lastApplied = auditEntriesForIssue(auditEntries, issueId).find(
+    (entry) => entry.event === "applied",
+  );
+  if (!lastApplied) return undefined;
+  return {
+    action: lastApplied.action,
+    ...(lastApplied.freeText !== undefined ? { freeText: lastApplied.freeText } : {}),
+    ...(lastApplied.structuredPayload !== undefined
+      ? { structuredPayload: lastApplied.structuredPayload }
+      : {}),
+    ...(lastApplied.notes !== undefined ? { notes: lastApplied.notes } : {}),
+  };
 }
 
 export default async function AdminRecipeReviewPage({
@@ -208,20 +239,20 @@ export default async function AdminRecipeReviewPage({
   searchParams,
 }: {
   params: Promise<{ candidateId: string }>;
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; open?: string }>;
 }) {
   const { candidateId } = await params;
-  const { status } = await searchParams;
+  const { status, open } = await searchParams;
   const detail = loadRecipeReviewDetail(candidateId);
   if (!detail) notFound();
 
   const repo = getRecipeReviewRepository();
   const decision = repo ? await repo.findByCandidate(candidateId).catch(() => null) : null;
-  const banner = status ? STATUS_BANNER[status] : undefined;
   const title = detail.recipe?.title ?? detail.candidate.sourceTitle ?? candidateId;
+  const bannerSection = status ? STATUS_BANNER[status]?.section : undefined;
 
-  // Review-issues (ADR 0102/0103): fil-artefaktene + admins resolusjoner (Supabase). Åpne = uten
-  // beslutning ennå; avgjorte vises kompakt med angre-mulighet.
+  // Review-issues (ADR 0102/0103): fil-artefaktene + admins resolusjoner (Supabase). Kortene viser
+  // åpne problemer (rød/gul) og avgjorte (grønn – har en lagret resolusjon).
   const issues = loadReviewIssuesForCandidate(candidateId);
   const issueIds = new Set(issues.map((issue) => issue.id));
   const resolutions =
@@ -232,220 +263,290 @@ export default async function AdminRecipeReviewPage({
     resolutions.map((resolution) => [resolution.issueId, resolution]),
   );
   const openIssues = pendingReviewIssues(issues, resolutions);
-  const decidedIssues = issues.filter((issue) => resolutionByIssue.has(issue.id));
   // Åpne blokkere (ADR 0148): godkjenning omgår publiseringsgaten (ADR 0082) og publiserer oppskriftsfila
   // som den er, så disse manglene ville fulgt med. Signalet leses fra selve issue-artefaktet, ikke fra
   // Supabase-resolusjonene: en lagret, men ikke-anvendt resolusjon endrer ikke fila før pipelinen kjører
-  // på nytt, og skal derfor ikke skjule advarselen (Codex P1). Gjør godkjenning med åpne blokkere til en
-  // eksplisitt, bekreftet overstyring i stedet for en skjult felle.
+  // på nytt, og skal derfor ikke skjule advarselen (Codex P1).
   const openBlockers = openBlockerIssues(issues);
 
-  // Beslutningshistorikk (ADR 0122): den append-only audit-loggen for kandidaten, nyeste først. Tom
-  // uten Supabase. Etikett-kart issueId → gate-label gir kontekst per rad.
+  // Audit-loggen (ADR 0122) brukes nå til å forhåndsutfylle gjenåpnede kort (siste lagrede input) –
+  // tilbakemeldingen bor på selve kortene, ikke i en egen historikk-seksjon (ADR 0159).
   const auditEntries = await loadAuditEntriesForCandidate(candidateId);
-  // Navn-oppslag (repo-eier-tilbakemelding): «Fetaost mangler dyrevelferdsdata» i stedet for «(linje 2)».
   const ingredientNames: CandidateIngredientNames = loadCandidateIngredientNames(candidateId);
-  const issueLabels = new Map(
-    issues.map((issue) => [
-      issue.id,
-      reviewIssueHeadline(issue, resolveIssueIngredientName(issue, ingredientNames)),
-    ]),
+
+  // ── Oppskriften «slik den blir» (ADR 0159): fil-oppskriften + lagrede beslutninger + admin-overlegg ──
+  // Beslutningene overlegges DETERMINISTISK med samme planlegger som worker-apply (ADR 0149), slik at
+  // lagrede beslutninger («sett mengde», «fjern» …) vises umiddelbart i oppskriften øverst – selv om
+  // selve fila først endres ved neste pipeline-kjøring. `enter_data`-bevis injiseres i skåringen på
+  // samme måte som effekt-forhåndsvisningen gjør det.
+  const fileRecipe = loadCandidateRecipe(candidateId);
+  let effectiveRecipe = fileRecipe;
+  const extraEvidence = new Map<string, EvidenceItem[]>();
+  let requeuePending = false;
+  if (fileRecipe && resolutions.length > 0) {
+    try {
+      const plan = planReviewResolutions(fileRecipe, issues, resolutions, new Date().toISOString());
+      effectiveRecipe = plan.recipe;
+      requeuePending = plan.requeue;
+      for (const evidence of plan.evidenceToWrite) {
+        if (evidence.subjectType !== "ingredient" || evidence.subjectId === undefined) continue;
+        const list = extraEvidence.get(evidence.subjectId) ?? [];
+        list.push(evidence);
+        extraEvidence.set(evidence.subjectId, list);
+      }
+    } catch {
+      // En malformet lagret beslutning skal aldri velte vurderingssiden – vis fil-oppskriften uten
+      // beslutnings-overlegget (apply-laget håndhever uansett de samme kravene ved neste kjøring).
+      effectiveRecipe = fileRecipe;
+    }
+  }
+  // Admin-overlegget (ADR 0152/0159) anvendes SIST: det er admins direkte redigering, lagret fra
+  // nøyaktig denne visningen, og samme overlegg følger oppskriften etter publisering.
+  const overrides = await loadActiveRecipeOverrides();
+  const override = fileRecipe ? overrides.get(fileRecipe.id) : undefined;
+  if (effectiveRecipe && override) {
+    try {
+      effectiveRecipe = applyRecipeOverride(effectiveRecipe, override);
+    } catch {
+      // Et ugyldig overlegg skal aldri velte vurderingssiden – vis oppskriften uten det.
+    }
+  }
+
+  // Full visningsmodell (samme som den ferdige oppskriftssiden). Kan feile for utkast med ingredienser
+  // utenfor referansekorpuset – da degraderer vi ærlig til den enkle tekstvisningen under.
+  const canEditCandidate = detail.candidate.status === "needs_review";
+  let recipePreview: ReactNode = null;
+  if (effectiveRecipe) {
+    try {
+      const view = pipelineRecipeView(
+        effectiveRecipe,
+        undefined,
+        undefined,
+        undefined,
+        extraEvidence,
+      );
+      const adminData = canEditCandidate
+        ? await buildRecipeAdminData(effectiveRecipe, { kind: "candidate", candidateId })
+        : null;
+      recipePreview = (
+        <RecipeDetail
+          recipe={view}
+          chips={deriveLabels(view)}
+          guidedSteps={resolveGuidedSteps(effectiveRecipe)}
+          admin={adminData}
+          adminPreview
+        />
+      );
+    } catch {
+      recipePreview = null;
+    }
+  }
+
+  // ── Problemkortene (trekkspill): blokkere øverst; avgjorte kort blir grønne på plass ──
+  const cardIssues = sortIssuesForCards(
+    issues.filter((issue) => issue.status === "open" || resolutionByIssue.has(issue.id)),
   );
+  const isUndecided = (issue: ReviewIssue) =>
+    issue.status === "open" && !resolutionByIssue.has(issue.id);
+  const openParamValid = typeof open === "string" && cardIssues.some((issue) => issue.id === open);
+  const initialOpenId = openParamValid ? open! : (cardIssues.find(isUndecided)?.id ?? null);
+
+  const cards: IssueAccordionCard[] = cardIssues.map((issue) => {
+    const resolution = resolutionByIssue.get(issue.id);
+    const ingredientName = resolveIssueIngredientName(issue, ingredientNames);
+    const headline = reviewIssueHeadline(issue, ingredientName);
+    return {
+      id: issue.id,
+      tone: resolution ? "decided" : issue.severity === "blocker" ? "blocker" : "warning",
+      summary: (
+        <>
+          {severityChip(issue, resolution !== undefined)}
+          <span className="text-sm font-medium text-gray-900">{headline}</span>
+          {resolution ? (
+            <span className="hidden text-xs text-green-800 sm:inline">
+              {DECISION_ACTION_LABEL[resolution.action] ?? resolution.action}
+            </span>
+          ) : null}
+        </>
+      ),
+      children: resolution ? (
+        <DecidedIssueBody candidateId={candidateId} issue={issue} resolution={resolution} />
+      ) : (
+        <ReviewIssueForm
+          candidateId={candidateId}
+          issue={issue}
+          actions={availableResolutionActions(issue.kind, canEditCandidate)}
+          ingredientOptions={canonicalIngredientOptions}
+          ingredientName={ingredientName}
+          previous={previousInputFromAudit(auditEntries, issue.id)}
+        />
+      ),
+    };
+  });
+  const decidedCount = cardIssues.length - cardIssues.filter(isUndecided).length;
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <main className="mx-auto max-w-5xl px-4 py-10">
       <BackLink href="/admin/gaps">Mangler og forslag</BackLink>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold text-gray-900">{title}</h1>
         {(() => {
-          const status = candidateStatusLabel(detail.candidate.status);
-          return <Pill tone={status.tone}>{status.label}</Pill>;
+          const statusView = candidateStatusLabel(detail.candidate.status);
+          return <Pill tone={statusView.tone}>{statusView.label}</Pill>;
         })()}
       </div>
       <p className="mt-1 break-all text-xs text-gray-500">{detail.candidate.sourceUrl}</p>
 
-      {banner ? (
-        <p className={`mt-4 rounded-lg border p-3 text-sm ${banner.tone}`}>{banner.text}</p>
+      {bannerSection === "top" ? <StatusBanner status={status} /> : null}
+      {/* Next dropper #anker ved server-action-redirect – rull klient-side til seksjonen med banneret. */}
+      {bannerSection === "issues" || bannerSection === "run" ? (
+        <ScrollToSection
+          targetId={bannerSection === "issues" ? "problemer" : "ny-kjoring"}
+          nonce={Date.now()}
+        />
       ) : null}
 
-      {/* Hvorfor holdt tilbake – det viktigste for vurderingen. */}
-      <Section title="Hvorfor holdt tilbake">
-        {detail.blockers.length === 0 ? (
-          <p className="text-sm text-gray-600">
-            Ingen registrerte blokkere – kandidaten står til manuell vurdering.
-          </p>
+      {/* Oppskriften slik den blir seende ut – samme visning som den ferdige oppskriftssiden, med
+          innebygd redigering (ADR 0152/0159). */}
+      <Section id="oppskrift" title="Slik blir oppskriften">
+        <p className="text-sm text-gray-600">
+          Dette er oppskriften slik den vil se ut for besøkende, med beslutningene dine regnet inn.
+          {canEditCandidate
+            ? " Du kan endre steg, ingredienser og detaljer direkte med «Rediger oppskriften»."
+            : ""}
+        </p>
+        {recipePreview ? (
+          <div className="mt-3 rounded-2xl border border-gray-200 bg-white px-3 py-2 sm:px-5">
+            {recipePreview}
+          </div>
+        ) : detail.recipe ? (
+          <div className="mt-3 rounded-2xl border border-gray-200 bg-white p-4">
+            <p className="text-sm text-amber-800">
+              Full forhåndsvisning er ikke tilgjengelig for denne kandidaten ennå (en eller flere
+              ingredienser mangler i registeret) – her er en forenklet visning.
+            </p>
+            <p className="mt-3 text-sm text-gray-600">{detail.recipe.servings} porsjoner</p>
+            {detail.recipe.ingredientLines.length > 0 ? (
+              <>
+                <p className="mt-3 text-sm font-medium text-gray-900">Ingredienser</p>
+                <ul className="mt-1 list-disc space-y-0.5 pl-6 text-sm text-gray-700">
+                  {detail.recipe.ingredientLines.map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+            {detail.recipe.steps.length > 0 ? (
+              <>
+                <p className="mt-4 text-sm font-medium text-gray-900">Fremgangsmåte</p>
+                <ol className="mt-1 list-decimal space-y-0.5 pl-6 text-sm text-gray-700">
+                  {detail.recipe.steps.map((step, i) => (
+                    <li key={i}>{step}</li>
+                  ))}
+                </ol>
+              </>
+            ) : null}
+          </div>
         ) : (
+          <p className="mt-3 rounded-lg border border-dashed border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
+            Fant ikke oppskriftsutkastet i køen for denne kandidaten.
+          </p>
+        )}
+        {detail.recipe?.sourcePublisher || detail.recipe?.sourceLicense ? (
+          <p className="mt-2 text-xs text-gray-500">
+            Kilde: {detail.recipe.sourcePublisher}
+            {detail.recipe.sourceLicense ? ` – ${detail.recipe.sourceLicense}` : ""}
+          </p>
+        ) : null}
+      </Section>
+
+      {/* Problemkortene (ADR 0159): trekkspill der ett kort er åpent om gangen. Røde kort må løses
+          før publisering, gule bør sjekkes, grønne er avgjort. */}
+      {cardIssues.length > 0 ? (
+        <Section
+          id="problemer"
+          title={`Problemer som krever vurdering (${openIssues.length} åpne${decidedCount > 0 ? `, ${decidedCount} avgjort` : ""})`}
+        >
+          {bannerSection === "issues" ? <StatusBanner status={status} /> : null}
+          <p className="mb-3 mt-1 text-sm text-gray-600">
+            Ta ett kort om gangen: rødt må løses før publisering, gult bør sjekkes. Når du lagrer en
+            beslutning blir kortet grønt og viser hva som skjer videre.
+          </p>
+          <IssueAccordion cards={cards} initialOpenId={initialOpenId} />
+          {detail.explanationShort || detail.requiredActions.length > 0 ? (
+            <AnimatedDetails
+              className="mt-4 text-sm text-gray-600"
+              summaryClassName="cursor-pointer text-gray-700"
+              summary="Systemets samlede vurdering (bakgrunn)"
+            >
+              {detail.explanationShort ? (
+                <p className="text-sm text-gray-700">{detail.explanationShort}</p>
+              ) : null}
+              {detail.requiredActions.length > 0 ? (
+                <>
+                  <p className="mt-2 text-sm font-medium text-gray-900">
+                    Systemet mener dette må på plass:
+                  </p>
+                  <ul className="mt-1 list-disc space-y-1 pl-6 text-sm text-gray-700">
+                    {detail.requiredActions.map((action, i) => (
+                      <li key={i}>{action}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              {detail.explanationCaveats.length > 0 ? (
+                <ul className="mt-2 list-disc space-y-1 pl-6 text-xs text-gray-500">
+                  {detail.explanationCaveats.map((caveat, i) => (
+                    <li key={i}>{caveat}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </AnimatedDetails>
+          ) : null}
+        </Section>
+      ) : detail.blockers.length > 0 ? (
+        // Ingen problemkort, men gaten holdt kandidaten tilbake av andre grunner – vis dem.
+        <Section id="problemer" title="Hvorfor holdt tilbake">
           <ul className="list-disc space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-4 pl-8 text-sm text-amber-900">
             {detail.blockers.map((blocker, i) => (
               <li key={i}>{blocker}</li>
             ))}
           </ul>
-        )}
-        {detail.requiredActions.length > 0 ? (
-          <>
-            <p className="mt-4 text-sm font-medium text-gray-900">Hva som skal til:</p>
-            <ul className="mt-1 list-disc space-y-1 pl-6 text-sm text-gray-700">
-              {detail.requiredActions.map((action, i) => (
-                <li key={i}>{action}</li>
-              ))}
-            </ul>
-          </>
-        ) : null}
-      </Section>
+        </Section>
+      ) : null}
 
-      {/* Skårer (grovt estimat, eksempel-/utkastdata). */}
-      {detail.scores.length > 0 ? (
-        <Section title="Skårer (grovt estimat)">
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {detail.scores.map((score) => (
-              <li
-                key={score.dimension}
-                className="flex items-baseline justify-between em-card p-3"
+      {/* «Send til ny kjøring» (ADR 0158/0159): eksplisitt bekreftelse med ærlig utfall – aldri
+          stille automatikk. Beslutningene er lagret uansett; tidsplan-kjøringen er fallback. */}
+      {canEditCandidate ? (
+        <Section id="ny-kjoring" title="Send til ny kjøring">
+          {bannerSection === "run" ? <StatusBanner status={status} /> : null}
+          <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 p-4">
+            <p className="text-sm text-gray-700">
+              {resolutions.length === 0
+                ? "Når du har lagret beslutninger på kortene over, legges de inn i oppskriften ved neste kjøring. Du kan be systemet ta oppskriften nå."
+                : requeuePending
+                  ? `${resolutions.length === 1 ? "Beslutningen din er lagret og ber" : `${resolutions.length} beslutninger er lagret, og minst én ber`} om at oppskriften settes opp på nytt. Systemet tar den ved neste kjøring – eller du kan be om at den tas nå.`
+                  : `${resolutions.length === 1 ? "Beslutningen din er lagret og legges" : `${resolutions.length} beslutninger er lagret og legges`} inn ved neste kjøring. Du kan be systemet ta oppskriften nå.`}
+            </p>
+            <form action={requestPipelineRun} className="mt-3">
+              <input type="hidden" name="candidateId" value={candidateId} />
+              <input type="hidden" name="recipeTitle" value={title} />
+              <button
+                type="submit"
+                className="rounded bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700"
               >
-                <span className="text-sm text-gray-700">{score.label}</span>
-                <span className="text-sm text-gray-900">
-                  <span className="font-semibold">{formatScore(score.value)}</span>
-                  <span className="text-gray-400">/100</span>
-                  <span className="ml-2 text-xs text-gray-500">
-                    sikkerhet {formatPercent(score.confidence)}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
-
-      {/* Forklaring i klart språk. */}
-      {detail.explanationShort ? (
-        <Section title="Forklaring">
-          <p className="text-sm text-gray-700">{detail.explanationShort}</p>
-          {detail.explanationCaveats.length > 0 ? (
-            <ul className="mt-2 list-disc space-y-1 pl-6 text-xs text-gray-500">
-              {detail.explanationCaveats.map((caveat, i) => (
-                <li key={i}>{caveat}</li>
-              ))}
-            </ul>
-          ) : null}
-          {detail.explanationTechnical ? (
-            <AnimatedDetails
-              className="mt-3 text-sm text-gray-600"
-              summaryClassName="cursor-pointer text-gray-700"
-              summary="Teknisk forklaring"
-            >
-              <p className="whitespace-pre-line">{detail.explanationTechnical}</p>
-            </AnimatedDetails>
-          ) : null}
-        </Section>
-      ) : null}
-
-      {/* Selve oppskriften. */}
-      {detail.recipe ? (
-        <Section title="Oppskriften">
-          <p className="text-sm text-gray-600">{detail.recipe.servings} porsjoner</p>
-          {detail.recipe.ingredientLines.length > 0 ? (
-            <>
-              <p className="mt-3 text-sm font-medium text-gray-900">Ingredienser</p>
-              <ul className="mt-1 list-disc space-y-0.5 pl-6 text-sm text-gray-700">
-                {detail.recipe.ingredientLines.map((line, i) => (
-                  <li key={i}>{line}</li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-          {detail.recipe.steps.length > 0 ? (
-            <>
-              <p className="mt-4 text-sm font-medium text-gray-900">Fremgangsmåte</p>
-              <ol className="mt-1 list-decimal space-y-0.5 pl-6 text-sm text-gray-700">
-                {detail.recipe.steps.map((step, i) => (
-                  <li key={i}>{step}</li>
-                ))}
-              </ol>
-            </>
-          ) : null}
-          {detail.recipe.sourcePublisher || detail.recipe.sourceLicense ? (
-            <p className="mt-4 text-xs text-gray-500">
-              Kilde: {detail.recipe.sourcePublisher}
-              {detail.recipe.sourceLicense ? ` – ${detail.recipe.sourceLicense}` : ""}
-            </p>
-          ) : null}
-        </Section>
-      ) : (
-        <Section title="Oppskriften">
-          <p className="text-sm text-gray-600">
-            Fant ikke oppskriftsutkastet i fil-køen for denne kandidaten.
-          </p>
-        </Section>
-      )}
-
-      {/* Review-problemer som krever korrigering (ADR 0102/0103). */}
-      {issues.length > 0 ? (
-        <Section title={`Problemer som krever vurdering (${openIssues.length} åpne)`}>
-          {openIssues.length === 0 ? (
-            <p className="text-sm text-gray-600">Alle registrerte problemer er avgjort.</p>
-          ) : (
-            <div className="space-y-4">
-              {openIssues.map((issue) => (
-                <ReviewIssueForm
-                  key={issue.id}
-                  candidateId={candidateId}
-                  issue={issue}
-                  actions={availableResolutionActions(
-                    issue.kind,
-                    detail.candidate.status === "needs_review",
-                  )}
-                  ingredientOptions={canonicalIngredientOptions}
-                  ingredientName={resolveIssueIngredientName(issue, ingredientNames)}
-                />
-              ))}
-            </div>
-          )}
-          {decidedIssues.length > 0 ? (
-            <>
-              <p className="mt-5 text-sm font-medium text-gray-900">Avgjorte problemer</p>
-              <div className="mt-2 space-y-2">
-                {decidedIssues.map((issue) => {
-                  const resolution = resolutionByIssue.get(issue.id);
-                  return resolution ? (
-                    <ResolvedIssueRow
-                      key={issue.id}
-                      candidateId={candidateId}
-                      issue={issue}
-                      resolution={resolution}
-                      ingredientName={resolveIssueIngredientName(issue, ingredientNames)}
-                    />
-                  ) : null;
-                })}
-              </div>
-            </>
-          ) : null}
-          <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-600">
-            <p className="font-medium text-gray-800">Hva skjer videre?</p>
-            <p className="mt-1">
-              Beslutningene dine lagres med en gang, men oppskriften endres ikke i samme øyeblikk. Den
-              blir liggende her til vurdering og kjøres gjennom pipelinen på nytt ved neste
-              agent-kjøring – det er DA endringene dine tas i bruk og oppskriften kan bli publisert.
-              Bare handlinger som «Sett mengde», «Legg inn data», «Velg match» osv. endrer noe; et
-              notat alene gjør ingenting.
-            </p>
+                Send til ny kjøring nå
+              </button>
+              <span className="ml-2 align-middle text-xs text-gray-500">
+                Du får beskjed her om varselet kom fram.
+              </span>
+            </form>
           </div>
         </Section>
       ) : null}
 
-      {/* Beslutningshistorikk – append-only audit-logg (ADR 0122): hvem/når/hva, inkl. angre. */}
-      {auditEntries.length > 0 ? (
-        <Section title="Beslutningshistorikk">
-          <DecisionHistory entries={auditEntries} issueLabels={issueLabels} />
-          <p className="mt-3 text-xs text-gray-500">
-            Uforanderlig logg over alle review-beslutninger og angringer for denne kandidaten –
-            nyeste først. «Lagret» = en beslutning ble avgitt/erstattet, «Angret» = en beslutning
-            ble trukket.
-          </p>
-        </Section>
-      ) : null}
-
-      {/* Beslutning. */}
-      <Section title="Din vurdering">
+      {/* Beslutning (ADR 0082/0148/0149). */}
+      <Section id="beslutning" title="Din vurdering">
         {decision ? (
           <div className="em-card p-4">
             <p className="text-sm text-gray-900">
@@ -473,7 +574,7 @@ export default async function AdminRecipeReviewPage({
             <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
               <p className="font-medium text-gray-900">Ved publisering</p>
               <p className="mt-1">
-                Oppskriften over publiseres nøyaktig slik den vises
+                Oppskriften over publiseres slik den vises
                 {detail.scores.length > 0 ? (
                   <>
                     , med disse skårene:{" "}
@@ -492,21 +593,24 @@ export default async function AdminRecipeReviewPage({
               <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                 <p className="font-medium">
                   {openBlockers.length === 1
-                    ? "Denne oppskriften har 1 uløst blokker som stopper publisering:"
-                    : `Denne oppskriften har ${openBlockers.length} uløste blokkere som stopper publisering:`}
+                    ? "Denne oppskriften har 1 uløst rødt kort som stopper publisering:"
+                    : `Denne oppskriften har ${openBlockers.length} uløste røde kort som stopper publisering:`}
                 </p>
                 <ul className="mt-1 list-disc space-y-0.5 pl-5">
                   {openBlockers.map((issue) => (
                     <li key={issue.id}>
-                      {reviewIssueHeadline(issue, resolveIssueIngredientName(issue, ingredientNames))}
+                      {reviewIssueHeadline(
+                        issue,
+                        resolveIssueIngredientName(issue, ingredientNames),
+                      )}
                     </li>
                   ))}
                 </ul>
                 <p className="mt-2">
-                  Anbefalt: løs blokkerne over og kjør oppskriften gjennom pipelinen på nytt, så
-                  publiseres den uten mangler. Merk: en løsning du lagrer her tas først i bruk i selve
-                  oppskriften ved neste pipeline-kjøring – helt til da står blokkeren igjen. Publiserer
-                  du nå, overstyrer du kontrollen og oppskriften publiseres{" "}
+                  Anbefalt: løs kortene over og send oppskriften til ny kjøring, så publiseres den
+                  uten mangler. Merk: en beslutning du lagrer tas først i bruk i selve oppskriften
+                  ved neste kjøring – helt til da står problemet formelt igjen. Publiserer du nå,
+                  overstyrer du kontrollen og oppskriften publiseres{" "}
                   <span className="font-medium">med</span> disse manglene.
                 </p>
               </div>
@@ -529,15 +633,15 @@ export default async function AdminRecipeReviewPage({
             />
             <p className="mt-3 text-xs text-gray-500">
               {openBlockers.length > 0
-                ? "«Overstyr og publiser likevel» publiserer oppskriften tross blokkerne, «Forkast» arkiverer den. Valget tas i bruk ved neste pipeline-kjøring."
-                : "«Godkjenn» merker oppskriften for publisering, «Forkast» arkiverer den. Valget tas i bruk ved neste pipeline-kjøring."}
+                ? "«Overstyr og publiser likevel» publiserer oppskriften tross de røde kortene, «Forkast» arkiverer den. Valget tas i bruk ved neste kjøring."
+                : "«Godkjenn» merker oppskriften for publisering, «Forkast» arkiverer den. Valget tas i bruk ved neste kjøring."}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {openBlockers.length > 0 ? (
                 <ConfirmSubmitButton
                   name="decision"
                   value="approved"
-                  confirmText={`Publisere tross ${openBlockers.length} uløst${openBlockers.length === 1 ? " blokker" : "e blokkere"}? Oppskriften publiseres med disse manglene. Overstyringen føres i beslutningen og beslutningshistorikken.`}
+                  confirmText={`Publisere tross ${openBlockers.length} uløst${openBlockers.length === 1 ? " rødt kort" : "e røde kort"}? Oppskriften publiseres med disse manglene. Overstyringen føres i beslutningen.`}
                   className="rounded bg-amber-600 px-3 py-1 text-sm font-medium text-white hover:bg-amber-700"
                 >
                   Overstyr og publiser likevel

@@ -5,6 +5,7 @@ import {
   ExtractedRecipe,
   MIN_MERGE_CONFIDENCE,
   Recipe,
+  formatAgentInstructionLines,
   normalizeTitleKey,
   type EvidenceItem,
   type SourceRecord,
@@ -27,6 +28,7 @@ import {
   listCandidates,
   loadCandidate,
   explanationArtifactExists,
+  loadAdminInstructions,
   loadExplanation,
   loadScores,
   scoresArtifactExists,
@@ -232,8 +234,9 @@ async function writeExplainPrompt(
 
 /**
  * Skriver utstyrs-/veiledede-steg-prompten fra oppskriften (tittel, ingredienslinjer med navn/kategori,
- * fritekst-fremgangsmåte). Genereres ved forklarings-suksess og (re)genereres ved første equip-submit
- * hvis svar-filen mangler (samme robusthet som kanonisering/forklaring).
+ * fritekst-fremgangsmåte) + ev. admin-beskjeder fra forrige vurderingsrunde (ADR 0159). Genereres ved
+ * forklarings-suksess og (re)genereres ved første equip-submit hvis svar-filen mangler (samme
+ * robusthet som kanonisering/forklaring).
  */
 async function writeEquipPrompt(
   baseDir: string,
@@ -243,12 +246,13 @@ async function writeEquipPrompt(
 ): Promise<void> {
   await writeText(
     workPath(baseDir, candidateId, "equip.prompt.md"),
-    guidedStepGenerationPrompt(await recipeGuidedStepContext(recipe, stores)),
+    guidedStepGenerationPrompt(await recipeGuidedStepContext(recipe, stores, candidateId)),
   );
 }
 
 /**
- * Skriver skeptiker-prompten fra evidenspakken (kilde, skårer, forklaringer). Genereres ved
+ * Skriver skeptiker-prompten fra evidenspakken (kilde, skårer, forklaringer) + ev. admin-beskjeder
+ * fra forrige vurderingsrunde (ADR 0159, så skeptikeren kontrollerer at de er fulgt). Genereres ved
  * utstyrs-suksess og (re)genereres ved første review-submit hvis svar-filen mangler.
  */
 async function writeReviewPrompt(
@@ -263,7 +267,12 @@ async function writeReviewPrompt(
     skepticReviewPrompt({
       subjectType: "recipe",
       subjectDescription: recipeSubjectDescription(recipe),
-      evidenceSummary: recipeSkepticEvidenceSummary(recipe, scores, explanation),
+      evidenceSummary: recipeSkepticEvidenceSummary(
+        recipe,
+        scores,
+        explanation,
+        formatAgentInstructionLines(await loadAdminInstructions(baseDir, candidateId)),
+      ),
     }),
   );
 }

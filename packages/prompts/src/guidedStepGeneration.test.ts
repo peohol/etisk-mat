@@ -41,7 +41,7 @@ describe("guidedStepGenerationPrompt", () => {
   });
 
   it("koder inn beholder-/utstyrsreglene R1–R13 (ADR 0052/0145/0154)", () => {
-    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.6.0");
+    expect(PROMPT_VERSIONS.guidedStepGeneration).toContain("0.7.0");
     for (const rule of [
       "R1:",
       "R2:",
@@ -126,5 +126,19 @@ describe("guidedStepGenerationPrompt", () => {
     expect(prompt).toContain("[1] 1 ts Salt");
     expect(prompt).toContain("Hakk løken.");
     expect(prompt).toContain("Stek i 3 minutter.");
+  });
+
+  it("fletter inn beskjeder fra redaksjonen som egen seksjon (ADR 0159), og utelater den ellers", () => {
+    const withInstructions = guidedStepGenerationPrompt({
+      ...ctx,
+      adminInstructions: ["Ubrukt utstyr: «bolle»: Beskriv når bollen brukes i steg 2."],
+    });
+    expect(withInstructions).toContain("Beskjeder fra redaksjonen (FØLG DISSE)");
+    expect(withInstructions).toContain("- Ubrukt utstyr: «bolle»: Beskriv når bollen brukes i steg 2.");
+    // Uten beskjeder skal seksjonen ikke finnes i det hele tatt (uendret prompt).
+    expect(prompt).not.toContain("Beskjeder fra redaksjonen");
+    expect(guidedStepGenerationPrompt({ ...ctx, adminInstructions: [] })).not.toContain(
+      "Beskjeder fra redaksjonen",
+    );
   });
 });

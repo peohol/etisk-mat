@@ -10,48 +10,50 @@ import {
   type ScoreDimension,
 } from "@etisk-mat/domain";
 import type { CanonicalIngredientOption } from "@/data/published-ingredients";
-import { reviewIssueHeadline, reviewIssueExplanationText } from "@/data/review-issue-name";
+import { reviewIssueExplanationText } from "@/data/review-issue-name";
 import type { ScoreChange } from "@/data/review-preview";
 import { previewIssueResolution, resolveIssue, type PreviewActionState } from "../actions";
 
 /** Visningsenheter admin kan velge ved «sett mengde» (CLAUDE.md: tillatte enheter). */
 const DISPLAY_UNITS = ["g", "ml", "ts", "ss", "stk"] as const;
 
-const ISSUE_SEVERITY_TONE: Record<string, string> = {
-  blocker: "bg-red-100 text-red-800",
-  warning: "bg-amber-100 text-amber-800",
-};
-
-/** Brukerrettede etiketter for resolusjons-handlingene admin kan velge (norsk bokmål). */
+/** Brukerrettede etiketter for handlingene admin kan velge (dagligdags norsk, ingen sjargong). */
 const RESOLUTION_ACTION_OPTION_LABEL: Record<ReviewResolutionAction, string> = {
-  set_quantity: "Sett mengde",
-  remove: "Fjern (linjen/utstyret)",
-  dismiss: "Avvis (ingen endring)",
-  requeue: "Kjør gjennom pipelinen på nytt",
-  choose_match: "Velg match",
-  enter_data: "Legg inn data",
-  borrow_data: "Lån data",
-  incorporate_subrecipe: "Flett inn underoppskrift",
-  link_subrecipe: "Koble til underoppskrift",
-  edit_steps: "Rett steg",
+  set_quantity: "Sett riktig mengde",
+  remove: "Fjern den fra oppskriften",
+  dismiss: "Ikke et problem – avvis",
+  requeue: "La systemet ordne det (settes opp på nytt)",
+  choose_match: "Velg riktig ingrediens",
+  enter_data: "Legg inn tallet selv (med kilde)",
+  borrow_data: "Lån næring fra en lignende ingrediens",
+  incorporate_subrecipe: "Send inn underoppskriften",
+  link_subrecipe: "Koble til en eksisterende oppskrift",
+  edit_steps: "Skriv om fremgangsmåten selv",
 };
 
 /**
- * Endrer handlingen faktisk oppskriften ved neste kjøring? «Avvis» gjør det ikke (den bekrefter bare at
- * problemet er vurdert), og et notat alene endrer aldri noe. Brukes til en ærlig «vil dette gi endring?»-
- * hint (repo-eier-tilbakemelding), så admin ikke tror at et notat er nok.
+ * Ærlig «hva gjør dette?»-hint per handling (repo-eier-tilbakemelding): hva som skjer når
+ * beslutningen lagres, i klartekst – så admin aldri tror et notat alene endrer oppskriften.
  */
-const ACTION_CHANGES_RECIPE: Record<ReviewResolutionAction, boolean> = {
-  set_quantity: true,
-  remove: true,
-  dismiss: false,
-  requeue: true,
-  choose_match: true,
-  enter_data: true,
-  borrow_data: true,
-  incorporate_subrecipe: true,
-  link_subrecipe: true,
-  edit_steps: true,
+const ACTION_EFFECT_HINT: Record<ReviewResolutionAction, string> = {
+  set_quantity:
+    "Mengden legges inn i oppskriften ved neste gjennomkjøring – visningen øverst oppdateres med en gang du lagrer.",
+  remove:
+    "Dette fjernes fra oppskriften ved neste gjennomkjøring – visningen øverst oppdateres med en gang du lagrer.",
+  dismiss: "Endrer ikke oppskriften – bekrefter bare at punktet er vurdert og ikke er et problem.",
+  requeue:
+    "Systemet setter opp oppskriften på nytt ved neste gjennomkjøring. Skriv gjerne en beskjed under om hva som bør bli bedre.",
+  choose_match:
+    "Linjen kobles til ingrediensen du velger, og næring/pris/skårer beregnes på nytt ved neste gjennomkjøring.",
+  enter_data:
+    "Tallet lagres som kildebelagt data, og skårene beregnes på nytt ved neste gjennomkjøring.",
+  borrow_data:
+    "Næringen lånes inn tydelig merket (med lavere sikkerhet), og skårene beregnes på nytt ved neste gjennomkjøring.",
+  incorporate_subrecipe: "Underoppskriften legges i innboksen og tas inn som en egen rett.",
+  link_subrecipe:
+    "Linjen kobles til underoppskriften, og skårene beregnes fra dens råvarer ved neste gjennomkjøring.",
+  edit_steps:
+    "Fremgangsmåten din tas i bruk ved neste gjennomkjøring – visningen øverst oppdateres med en gang du lagrer.",
 };
 
 /** Skåringsdimensjonen et «mangler data»-issue gjelder (styrer enhets-/grunnlagsvalgene for enter_data). */
@@ -63,6 +65,29 @@ const DIMENSION_BY_MISSING_KIND: Partial<Record<ReviewIssueKind, ScoreDimension>
 };
 
 const INITIAL_PREVIEW: PreviewActionState = { ok: false };
+
+/**
+ * Forrige beslutning for problemet (fra audit-loggen, ADR 0122) – brukes til å forhåndsutfylle
+ * skjemaet når admin GJENÅPNER et avgjort kort, så hun slipper å starte på nytt (ADR 0159).
+ */
+export interface PreviousResolutionInput {
+  action: ReviewResolutionAction;
+  freeText?: string;
+  structuredPayload?: Record<string, unknown>;
+  notes?: string;
+}
+
+function previousString(previous: PreviousResolutionInput | undefined, key: string): string {
+  const value = previous?.structuredPayload?.[key];
+  return typeof value === "string" ? value : typeof value === "number" ? String(value) : "";
+}
+
+function previousList(previous: PreviousResolutionInput | undefined, key: string): string {
+  const value = previous?.structuredPayload?.[key];
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string").join("\n")
+    : "";
+}
 
 /** Formaterer en skårverdi (én desimal) eller «–» når dimensjonen ikke er vurdert. */
 function formatScoreValue(value: number | null): string {
@@ -183,13 +208,19 @@ function PreviewPanel({ state, pending }: { state: PreviewActionState; pending: 
   );
 }
 
-/** Skjema for å avgi en beslutning om ett åpent review-problem, med en «Forhåndsvis effekt»-knapp. */
+/**
+ * Innmaten i et ÅPENT problemkort (ADR 0159): forklaringen på problemet + skjemaet for å avgi en
+ * beslutning. Kun feltene for den valgte handlingen vises, og et tydelig «beskjed til systemet»-felt
+ * følger alle handlinger (beskjeden når agentene ved neste kjøring, ADR 0159). Gjenåpnede kort
+ * forhåndsutfylles fra forrige beslutning (`previous`), så admin slipper å starte på nytt.
+ */
 export function ReviewIssueForm({
   candidateId,
   issue,
   actions,
   ingredientOptions,
   ingredientName,
+  previous,
 }: {
   candidateId: string;
   issue: ReviewIssue;
@@ -197,8 +228,10 @@ export function ReviewIssueForm({
   actions: ReviewResolutionAction[];
   /** Kanonisk ingrediens-korpus (id/navn) for `choose_match`-autocomplete. */
   ingredientOptions: CanonicalIngredientOption[];
-  /** Ingrediensnavn (om linjen kan navngis) – gjør overskrift/forklaring navngitt i stedet for «linje N». */
+  /** Ingrediensnavn (om linjen kan navngis) – gjør forklaringen navngitt i stedet for «linje N». */
   ingredientName?: string;
+  /** Forrige beslutning (fra audit-loggen) – forhåndsutfyller skjemaet ved gjenåpning. */
+  previous?: PreviousResolutionInput;
 }) {
   const [previewState, previewAction, previewPending] = useActionState(
     previewIssueResolution,
@@ -209,51 +242,39 @@ export function ReviewIssueForm({
   // den nye – da må preview-panelet skjules til admin forhåndsviser på nytt (Codex P2). `stale` settes ved
   // enhver feltendring i skjemaet og nullstilles idet en ny forhåndsvisning startes.
   const [stale, setStale] = useState(false);
-  const [selectedAction, setSelectedAction] = useState<ReviewResolutionAction>(actions[0]!);
+  // Forhåndsvalgt handling: forrige beslutning (ved gjenåpning) når den fortsatt er tilgjengelig.
+  const defaultAction =
+    previous && actions.includes(previous.action) ? previous.action : actions[0]!;
+  const [selectedAction, setSelectedAction] = useState<ReviewResolutionAction>(defaultAction);
   const hadResult = previewState.ok || previewState.error !== undefined;
-  const allowsSetQuantity = actions.includes("set_quantity");
-  const allowsEditSteps = actions.includes("edit_steps");
-  const allowsEnterData = actions.includes("enter_data");
-  const allowsBorrowData = actions.includes("borrow_data");
-  const allowsChooseMatch = actions.includes("choose_match");
-  const allowsIncorporateSubrecipe = actions.includes("incorporate_subrecipe");
-  const allowsLinkSubrecipe = actions.includes("link_subrecipe");
   // Forhåndsfylt underoppskrift-id fra detektorens tittelmatch (ADR 0121), om noen.
   const matchedRecipeId =
     typeof issue.context?.["matchedRecipeId"] === "string" ? issue.context["matchedRecipeId"] : "";
   // Hvilken dimensjon hullet gjelder (avgjør hvilke enheter/grunnlag admin kan velge).
   const enterDataDimension = DIMENSION_BY_MISSING_KIND[issue.kind];
+  // Forhåndsutfylling gjelder kun feltene til handlingen den forrige beslutningen hadde – ellers
+  // ville f.eks. et borrow_data-freeText lekke inn i enter_data-kildeutdraget.
+  const prefillFor = (action: ReviewResolutionAction): PreviousResolutionInput | undefined =>
+    previous?.action === action ? previous : undefined;
+
   return (
     <form
       action={resolveIssue}
-      className="em-card p-4"
       onChange={() => {
         if (!stale) setStale(true);
       }}
     >
       <input type="hidden" name="candidateId" value={candidateId} />
       <input type="hidden" name="issueId" value={issue.id} />
-      <div className="flex flex-wrap items-center gap-2">
-        <span
-          className={`rounded px-2 py-0.5 text-xs font-medium ${ISSUE_SEVERITY_TONE[issue.severity] ?? "bg-gray-100 text-gray-700"}`}
-        >
-          {issue.severity === "blocker" ? "Blocker" : "Advarsel"}
-        </span>
-        <span className="text-sm font-medium text-gray-900">
-          {reviewIssueHeadline(issue, ingredientName)}
-        </span>
-      </div>
-      <p className="mt-2 text-sm text-gray-700">
-        {reviewIssueExplanationText(issue, ingredientName)}
-      </p>
+      <p className="text-sm text-gray-700">{reviewIssueExplanationText(issue, ingredientName)}</p>
       {issue.agentSuggestion ? (
         <p className="mt-1 text-xs text-gray-500">Forslag: {issue.agentSuggestion}</p>
       ) : null}
 
-      <label className="mt-3 block text-sm font-medium text-gray-900">Handling</label>
+      <label className="mt-3 block text-sm font-medium text-gray-900">Hva vil du gjøre?</label>
       <select
         name="action"
-        defaultValue={actions[0]}
+        defaultValue={defaultAction}
         onChange={(event) => setSelectedAction(event.target.value as ReviewResolutionAction)}
         className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
       >
@@ -263,16 +284,12 @@ export function ReviewIssueForm({
           </option>
         ))}
       </select>
-      {/* Ærlig «vil dette gi endring?»-hint (repo-eier-tilbakemelding): et notat alene endrer aldri noe. */}
-      <p className="mt-1 text-xs text-gray-500">
-        {ACTION_CHANGES_RECIPE[selectedAction]
-          ? "Denne handlingen endrer oppskriften når den kjøres gjennom pipelinen på nytt. Notatet er bare til dokumentasjon."
-          : "Denne handlingen endrer ikke oppskriften – den bekrefter bare at problemet er vurdert. Et notat alene gir ingen endring."}
-      </p>
+      {/* Ærlig «hva gjør dette?»-hint (repo-eier-tilbakemelding): et notat alene endrer aldri noe. */}
+      <p className="mt-1 text-xs text-gray-500">{ACTION_EFFECT_HINT[selectedAction]}</p>
 
-      {allowsSetQuantity ? (
-        <fieldset className="mt-3 rounded border border-gray-200 p-3">
-          <legend className="px-1 text-xs text-gray-500">Kun for «Sett mengde»</legend>
+      {selectedAction === "set_quantity" ? (
+        <fieldset className="mt-3 rounded border border-gray-200 bg-white/60 p-3">
+          <legend className="px-1 text-xs text-gray-500">Riktig mengde</legend>
           <div className="flex flex-wrap gap-2">
             <input
               type="number"
@@ -280,11 +297,12 @@ export function ReviewIssueForm({
               step="any"
               min="0"
               placeholder="Mengde"
+              defaultValue={previousString(prefillFor("set_quantity"), "displayQuantity")}
               className="w-28 rounded border border-gray-300 px-2 py-1 text-sm"
             />
             <select
               name="displayUnit"
-              defaultValue="g"
+              defaultValue={previousString(prefillFor("set_quantity"), "displayUnit") || "g"}
               className="rounded border border-gray-300 px-2 py-1 text-sm"
             >
               {DISPLAY_UNITS.map((unit) => (
@@ -297,6 +315,7 @@ export function ReviewIssueForm({
               type="text"
               name="note"
               placeholder="Notat (valgfritt, f.eks. «finhakket»)"
+              defaultValue={previousString(prefillFor("set_quantity"), "note")}
               className="min-w-[12rem] flex-1 rounded border border-gray-300 px-2 py-1 text-sm"
             />
           </div>
@@ -306,18 +325,19 @@ export function ReviewIssueForm({
         </fieldset>
       ) : null}
 
-      {allowsEditSteps ? (
-        <fieldset className="mt-3 rounded border border-gray-200 p-3">
-          <legend className="px-1 text-xs text-gray-500">Kun for «Rett steg»</legend>
+      {selectedAction === "edit_steps" ? (
+        <fieldset className="mt-3 rounded border border-gray-200 bg-white/60 p-3">
+          <legend className="px-1 text-xs text-gray-500">Ny fremgangsmåte</legend>
           <textarea
             name="steps"
             rows={6}
             placeholder={"Ett steg per linje, i riktig rekkefølge:\n1. …\n2. …"}
+            defaultValue={previousList(prefillFor("edit_steps"), "steps")}
             className="w-full rounded border border-gray-300 px-2 py-1 font-mono text-sm"
           />
           <p className="mt-1 text-xs text-gray-500">
-            Hele fremgangsmåten skrives på nytt (ett steg per linje). Forberedelser/tilbereding og de
-            strukturerte stegene re-genereres ved neste pipeline-kjøring.
+            Hele fremgangsmåten skrives på nytt (ett steg per linje). De veiledede stegene lages på
+            nytt fra denne ved neste gjennomkjøring.
           </p>
           <label className="mt-2 block text-xs font-medium text-gray-700">
             Utstyrsliste (valgfritt – ett utstyr per linje)
@@ -326,6 +346,7 @@ export function ReviewIssueForm({
             name="equipment"
             rows={3}
             placeholder={"La stå tomt for å beholde dagens utstyrsliste.\nkjele\nbolle"}
+            defaultValue={previousList(prefillFor("edit_steps"), "equipment")}
             className="mt-1 w-full rounded border border-gray-300 px-2 py-1 font-mono text-sm"
           />
           <p className="mt-1 text-xs text-gray-500">
@@ -335,9 +356,9 @@ export function ReviewIssueForm({
         </fieldset>
       ) : null}
 
-      {allowsEnterData && enterDataDimension ? (
-        <fieldset className="mt-3 space-y-2 rounded border border-gray-200 p-3">
-          <legend className="px-1 text-xs text-gray-500">Kun for «Legg inn data»</legend>
+      {selectedAction === "enter_data" && enterDataDimension ? (
+        <fieldset className="mt-3 space-y-2 rounded border border-gray-200 bg-white/60 p-3">
+          <legend className="px-1 text-xs text-gray-500">Tallet og kilden</legend>
           <div>
             <label className="block text-xs font-medium text-gray-700">
               Kildeutdrag (rå tekst med tallet) <span className="text-red-600">*</span>
@@ -346,6 +367,7 @@ export function ReviewIssueForm({
               name="freeText"
               rows={2}
               placeholder="Lim inn setningen fra kilden, f.eks. «Klimaavtrykk: 2,5 kg CO₂e per kg»"
+              defaultValue={prefillFor("enter_data")?.freeText ?? ""}
               className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
             />
           </div>
@@ -355,11 +377,15 @@ export function ReviewIssueForm({
               name="value"
               step="any"
               placeholder="Tallverdi"
+              defaultValue={previousString(prefillFor("enter_data"), "value")}
               className="w-28 rounded border border-gray-300 px-2 py-1 text-sm"
             />
             <select
               name="valueUnit"
-              defaultValue={valueUnitsForDimension(enterDataDimension)[0]}
+              defaultValue={
+                previousString(prefillFor("enter_data"), "valueUnit") ||
+                valueUnitsForDimension(enterDataDimension)[0]
+              }
               className="rounded border border-gray-300 px-2 py-1 text-sm"
             >
               {valueUnitsForDimension(enterDataDimension).map((unit) => (
@@ -370,7 +396,10 @@ export function ReviewIssueForm({
             </select>
             <select
               name="valueBasis"
-              defaultValue={valueBasesForDimension(enterDataDimension)[0]}
+              defaultValue={
+                previousString(prefillFor("enter_data"), "valueBasis") ||
+                valueBasesForDimension(enterDataDimension)[0]
+              }
               className="rounded border border-gray-300 px-2 py-1 text-sm"
             >
               {valueBasesForDimension(enterDataDimension).map((basis) => (
@@ -385,12 +414,14 @@ export function ReviewIssueForm({
               type="text"
               name="sourceTitle"
               placeholder="Kildetittel *"
+              defaultValue={previousString(prefillFor("enter_data"), "sourceTitle")}
               className="min-w-[12rem] flex-1 rounded border border-gray-300 px-2 py-1 text-sm"
             />
             <input
               type="url"
               name="sourceUrl"
               placeholder="Kilde-URL (valgfri, https://…)"
+              defaultValue={previousString(prefillFor("enter_data"), "sourceUrl")}
               className="min-w-[12rem] flex-1 rounded border border-gray-300 px-2 py-1 text-sm"
             />
           </div>
@@ -400,13 +431,14 @@ export function ReviewIssueForm({
         </fieldset>
       ) : null}
 
-      {allowsBorrowData ? (
-        <fieldset className="mt-3 rounded border border-gray-200 p-3">
-          <legend className="px-1 text-xs text-gray-500">Kun for «Lån data»</legend>
+      {selectedAction === "borrow_data" ? (
+        <fieldset className="mt-3 rounded border border-gray-200 bg-white/60 p-3">
+          <legend className="px-1 text-xs text-gray-500">Hvem skal det lånes fra?</legend>
           <input
             type="text"
             name="borrowSourceId"
             placeholder="Ingrediens-id å låne næring fra (f.eks. «ing-storfe»)"
+            defaultValue={prefillFor("borrow_data")?.freeText ?? ""}
             className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
           />
           <p className="mt-1 text-xs text-gray-500">
@@ -415,14 +447,15 @@ export function ReviewIssueForm({
         </fieldset>
       ) : null}
 
-      {allowsChooseMatch ? (
-        <fieldset className="mt-3 rounded border border-gray-200 p-3">
-          <legend className="px-1 text-xs text-gray-500">Kun for «Velg match»</legend>
+      {selectedAction === "choose_match" ? (
+        <fieldset className="mt-3 rounded border border-gray-200 bg-white/60 p-3">
+          <legend className="px-1 text-xs text-gray-500">Riktig ingrediens</legend>
           <input
             type="text"
             name="matchedIngredientId"
             list={`canon-ingredients-${issue.id}`}
             placeholder="Søk på navn eller id (f.eks. «Løk» / «ing-mvt-lok»)"
+            defaultValue={previousString(prefillFor("choose_match"), "matchedIngredientId")}
             className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
           />
           <datalist id={`canon-ingredients-${issue.id}`}>
@@ -440,13 +473,14 @@ export function ReviewIssueForm({
         </fieldset>
       ) : null}
 
-      {allowsIncorporateSubrecipe ? (
-        <fieldset className="mt-3 rounded border border-gray-200 p-3">
-          <legend className="px-1 text-xs text-gray-500">Kun for «Flett inn underoppskrift»</legend>
+      {selectedAction === "incorporate_subrecipe" ? (
+        <fieldset className="mt-3 rounded border border-gray-200 bg-white/60 p-3">
+          <legend className="px-1 text-xs text-gray-500">Underoppskriften</legend>
           <textarea
             name="freeText"
             rows={6}
             placeholder={"Lim inn underoppskriften (tittel + ingredienser + fremgangsmåte)…"}
+            defaultValue={prefillFor("incorporate_subrecipe")?.freeText ?? ""}
             className="w-full rounded border border-gray-300 px-2 py-1 font-mono text-sm"
           />
           <p className="mt-1 text-xs text-gray-500">
@@ -456,13 +490,15 @@ export function ReviewIssueForm({
         </fieldset>
       ) : null}
 
-      {allowsLinkSubrecipe ? (
-        <fieldset className="mt-3 rounded border border-gray-200 p-3">
-          <legend className="px-1 text-xs text-gray-500">Kun for «Koble til underoppskrift»</legend>
+      {selectedAction === "link_subrecipe" ? (
+        <fieldset className="mt-3 rounded border border-gray-200 bg-white/60 p-3">
+          <legend className="px-1 text-xs text-gray-500">Hvilken oppskrift?</legend>
           <input
             type="text"
             name="subRecipeId"
-            defaultValue={matchedRecipeId}
+            defaultValue={
+              previousString(prefillFor("link_subrecipe"), "subRecipeId") || matchedRecipeId
+            }
             placeholder="Oppskrifts-id for underoppskriften (f.eks. «recipe-pesto»)"
             className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
           />
@@ -476,16 +512,25 @@ export function ReviewIssueForm({
         </fieldset>
       ) : null}
 
-      <label htmlFor={`notes-${issue.id}`} className="mt-3 block text-sm font-medium text-gray-900">
-        Notat til beslutningen (valgfritt)
-      </label>
-      <textarea
-        id={`notes-${issue.id}`}
-        name="notes"
-        rows={2}
-        className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
-        placeholder="Begrunnelse …"
-      />
+      {/* Beskjed til agentene ved neste kjøring (ADR 0159): følger ALLE handlinger, og kan stå alene
+          sammen med «La systemet ordne det». Lagres på beslutningen og flettes inn i promptene. */}
+      <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50/60 p-3">
+        <label htmlFor={`notes-${issue.id}`} className="block text-sm font-medium text-gray-900">
+          Beskjed til systemet (valgfritt)
+        </label>
+        <textarea
+          id={`notes-${issue.id}`}
+          name="notes"
+          rows={2}
+          defaultValue={previous?.notes ?? ""}
+          className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm"
+          placeholder="Skriv med egne ord hva som bør bli bedre, f.eks. «Del løken i tynnere skiver og nevn bollen i steg 2» …"
+        />
+        <p className="mt-1 text-xs text-gray-600">
+          Beskjeden følger med når oppskriften settes opp på nytt, og systemet tar hensyn til den.
+          Vil du BARE gi en beskjed, velger du «La systemet ordne det» over og lagrer.
+        </p>
+      </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
         <button

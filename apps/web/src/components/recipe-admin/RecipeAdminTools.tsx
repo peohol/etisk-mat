@@ -131,6 +131,12 @@ export function RecipeAdminFooter({ data }: { data: RecipeAdminData }) {
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  // Kandidat-modus (ADR 0159): skjul/vis/slett gjelder publiserte oppskrifter – for en kandidat er
+  // det bare «angre siste endring» som gir mening her (avgjørelsen om oppskriften tas på
+  // vurderingssiden). Uten noe å angre er hele seksjonen overflødig.
+  const isCandidate = data.target.kind === "candidate";
+  if (isCandidate && !data.canUndo) return null;
+
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, doneMessage: string) => {
     setError(null);
     setMessage(null);
@@ -159,7 +165,7 @@ export function RecipeAdminFooter({ data }: { data: RecipeAdminData }) {
         Disse valgene gjelder bare for administratorer og vises ikke for besøkende.
       </p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-        {data.visibility === "hidden" ? (
+        {isCandidate ? null : data.visibility === "hidden" ? (
           <button
             type="button"
             className="em-btn em-btn--ghost em-btn--sm"
@@ -203,7 +209,7 @@ export function RecipeAdminFooter({ data }: { data: RecipeAdminData }) {
             Angre siste endring
           </button>
         ) : null}
-        {confirmDelete ? (
+        {isCandidate ? null : confirmDelete ? (
           <span style={{ display: "inline-flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <span style={{ fontSize: 12.5, color: "#9a3b2e", fontWeight: 600 }}>
               Slette permanent? Dette kan ikke angres.

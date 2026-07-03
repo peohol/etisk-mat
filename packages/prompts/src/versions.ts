@@ -14,7 +14,7 @@ export const PROMPT_VERSIONS = {
   skepticReview: "skeptic-review@0.1.0",
   explanationGeneration: "explanation-generation@0.1.0",
   monitorReview: "monitor-review@0.1.0",
-  guidedStepGeneration: "guided-step-generation@0.6.0",
+  guidedStepGeneration: "guided-step-generation@0.7.0",
   substitutionSuggestion: "substitution-suggestion@0.1.0",
   welfareSourceClassification: "welfare-source-classification@0.3.0",
   gapFillSourceSelection: "gap-fill-source-selection@0.1.0",

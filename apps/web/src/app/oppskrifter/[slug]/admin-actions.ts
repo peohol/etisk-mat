@@ -35,6 +35,8 @@ import {
   loadSubstitutionsForRecipe,
 } from "@/lib/supabase/ingredient-substitution";
 import { publishedRecipes } from "@/lib/recipe-data";
+import { applyRecipeOverride } from "@/data/recipe-override";
+import { loadCandidateRecipe } from "@/data/recipe-review";
 import { resolveGuidedSteps } from "@/lib/guided-steps";
 import {
   buildAddedIngredientLine,
@@ -104,6 +106,12 @@ export interface EditedStepPayload {
 export interface RecipeAdminEditPayload {
   recipeId: string;
   slug: string;
+  /**
+   * Satt når det som redigeres er en pipeline-KANDIDAT (ADR 0159): basisoppskriften leses da fra
+   * fil-køen (ikke `publishedRecipes()`), og overlegget lagres på samme `recipe_overrides`-mekanisme –
+   * det anvendes ved visning både på vurderingssiden nå og på oppskriftssiden etter publisering.
+   */
+  candidateId?: string;
   /** Alle eksisterende linjer (i original rekkefølge) med ev. endringer/fjerning. */
   lines: EditedLinePayload[];
   /** Nye linjer med KJENTE ingredienser (legges til på slutten). */
@@ -141,6 +149,22 @@ async function currentRecipeState(recipeId: string): Promise<{
   const repo = getRecipeOverrideRepository();
   const existing = repo ? await repo.findByRecipeId(recipeId).catch(() => null) : null;
   return { recipe, existing };
+}
+
+/**
+ * Samme gjeldende tilstand for en pipeline-KANDIDAT (ADR 0159): basisoppskriften leses fra fil-køen
+ * og et ev. eksisterende overlegg anvendes, slik at redigeringen alltid starter fra nøyaktig det
+ * vurderingssiden viser. `null` når kandidaten/oppskriften mangler eller id-ene ikke stemmer overens.
+ */
+async function currentCandidateRecipeState(
+  candidateId: string,
+  recipeId: string,
+): Promise<{ recipe: Recipe; existing: RecipeOverride | null } | null> {
+  const fileRecipe = loadCandidateRecipe(candidateId);
+  if (!fileRecipe || fileRecipe.id !== recipeId) return null;
+  const repo = getRecipeOverrideRepository();
+  const existing = repo ? await repo.findByRecipeId(recipeId).catch(() => null) : null;
+  return { recipe: existing ? applyRecipeOverride(fileRecipe, existing) : fileRecipe, existing };
 }
 
 /** Best-effort audit-logg for en overlegg-hendelse. Feiler ALDRI redigeringen. */
@@ -344,7 +368,20 @@ export async function saveRecipeAdminEdits(
 ): Promise<AdminEditResult> {
   await assertAdminAction();
 
-  const state = await currentRecipeState(payload.recipeId);
+  // Kandidat-redigering (ADR 0159): samme flate og samme overlegg-lagring, men basisoppskriften
+  // leses fra fil-køen. «Ny ingrediens»-agentsporet er ikke tilgjengelig her – ukjente ingredienser
+  // på en kandidat håndteres via problemkortene på vurderingssiden (velg match / legg inn data).
+  const candidateId = payload.candidateId?.trim();
+  if (candidateId && payload.newIngredients.length > 0) {
+    return {
+      ok: false,
+      error:
+        "Nye ingredienser som ikke finnes i registeret kan ikke legges til her mens oppskriften er til vurdering. Bruk problemkortene under oppskriften.",
+    };
+  }
+  const state = candidateId
+    ? await currentCandidateRecipeState(candidateId, payload.recipeId)
+    : await currentRecipeState(payload.recipeId);
   if (!state) return { ok: false, error: "Fant ikke oppskriften." };
   const { recipe, existing } = state;
 
@@ -525,7 +562,9 @@ export async function saveRecipeAdminEdits(
   //     den (alt-eller-ingenting – ingenting endres). Da varsler vi admin ÆRLIG i svaret i stedet
   //     for å svelge feilen stille, så alternativene kan rettes manuelt på linjene.
   let warning: string | undefined;
-  if (positionsChanged) {
+  // Kandidater har ingen lagrede byttealternativer (posisjonene valideres mot publiserte DB-rader),
+  // så remappingen gjelder kun publiserte oppskrifter.
+  if (positionsChanged && !candidateId) {
     try {
       const substitutionRepo = getIngredientSubstitutionRepository();
       if (substitutionRepo) {
@@ -565,7 +604,8 @@ export async function saveRecipeAdminEdits(
     }
   }
 
-  revalidateRecipe(payload.slug);
+  if (candidateId) revalidatePath(`/admin/pipeline/${candidateId}`);
+  else revalidateRecipe(payload.slug);
   return { ok: true, outcome: "saved", ...(warning ? { warning } : {}) };
 }
 

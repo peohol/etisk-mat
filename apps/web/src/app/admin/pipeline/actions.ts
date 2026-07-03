@@ -27,6 +27,7 @@ import {
 import { buildResolutionPreview, type ResolutionPreview } from "@/data/review-preview";
 import { resolveCanonicalIngredientId } from "@/data/published-ingredients";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
+import { triggerPipelineRun } from "@/lib/pipeline-trigger";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 import { getRecipeReviewRepository } from "@/lib/supabase/recipe-review";
 import { getReviewResolutionRepository } from "@/lib/supabase/review-resolution";
@@ -39,14 +40,24 @@ export interface PreviewActionState {
   preview?: ResolutionPreview;
 }
 
-/** Felles avslutning: revalidér køen + detaljsiden og hopp tilbake til kandidaten med status-flagg. */
-function finish(candidateId: string, status: string): never {
+/**
+ * Felles avslutning: revalidér køen + detaljsiden og hopp tilbake til kandidaten med status-flagg.
+ * `opts.openIssueId` ber siden åpne akkurat det problemkortet (gjenåpning, ADR 0159); `opts.anchor`
+ * scroller til riktig seksjon så tilbakemeldingen vises der handlingen skjedde.
+ */
+function finish(
+  candidateId: string,
+  status: string,
+  opts: { openIssueId?: string; anchor?: string } = {},
+): never {
   revalidatePath("/admin/gaps");
   revalidatePath(`/admin/pipeline/${candidateId}`);
   // Forsiden er ISR-bufret (revalidate=300); de øvrige oppskriftsflatene er force-dynamic. Tøm
   // forsidebufferen så en godkjent/forkastet oppskrift slår igjennom uten å vente på ny deploy (ADR 0082).
   revalidatePath("/");
-  redirect(`/admin/pipeline/${candidateId}?status=${status}`);
+  const open = opts.openIssueId ? `&open=${encodeURIComponent(opts.openIssueId)}` : "";
+  const anchor = opts.anchor ? `#${opts.anchor}` : "";
+  redirect(`/admin/pipeline/${candidateId}?status=${status}${open}${anchor}`);
 }
 
 /**
@@ -115,11 +126,11 @@ export async function resolveIssue(formData: FormData): Promise<void> {
   await assertAdminAction();
   const candidateId = String(formData.get("candidateId") ?? "").trim();
   const parsed = parseResolutionForm(formData);
-  if (!candidateId || !parsed.ok) finish(candidateId, "issue_error");
+  if (!candidateId || !parsed.ok) finish(candidateId, "issue_error", { anchor: "problemer" });
   const { issueId, action, freeText, structuredPayload, notes } = parsed;
 
   const repo = getReviewResolutionRepository();
-  if (!repo) finish(candidateId, "nostore");
+  if (!repo) finish(candidateId, "nostore", { anchor: "problemer" });
 
   let outcome = "issue_ok";
   let auditSnapshot: ReviewResolutionSnapshot | undefined;
@@ -144,7 +155,7 @@ export async function resolveIssue(formData: FormData): Promise<void> {
   if (auditSnapshot) {
     await recordReviewAuditEvent({ ...auditSnapshot, ...(await actorFields()) }, "applied");
   }
-  finish(candidateId, outcome);
+  finish(candidateId, outcome, { anchor: "problemer" });
 }
 
 /** Resultatet av å parse review-skjemaet: enten et validert resolusjons-input eller en feil. */
@@ -329,15 +340,20 @@ async function actorFields(): Promise<{ reviewedBy?: string }> {
   }
 }
 
-/** Angre en issue-resolusjon: sletter Supabase-raden for issuet (issuet er igjen åpent/uavklart). */
+/**
+ * Gjenåpne et avgjort problem for redigering (ADR 0159): sletter Supabase-resolusjonen (issuet er
+ * igjen åpent/uavklart – samme mekanikk som angre, ADR 0122), og sender admin tilbake til akkurat
+ * det kortet med forrige beslutning forhåndsutfylt fra audit-loggen. Presenteres i UI-et som
+ * «gjenåpne og rediger», ikke som en nullstillende angre-knapp.
+ */
 export async function undoIssueResolution(formData: FormData): Promise<void> {
   await assertAdminAction();
   const candidateId = String(formData.get("candidateId") ?? "").trim();
   const issueId = String(formData.get("issueId") ?? "").trim();
   const repo = getReviewResolutionRepository();
-  if (!candidateId || !issueId || !repo) finish(candidateId, "issue_error");
+  if (!candidateId || !issueId || !repo) finish(candidateId, "issue_error", { anchor: "problemer" });
 
-  let outcome = "issue_undone";
+  let outcome = "issue_reopened";
   let undoneSnapshot: ReviewResolutionSnapshot | undefined;
   try {
     // Les den eksisterende resolusjonen FØR sletting, slik at audit-loggen kan bevare hva som ble
@@ -350,7 +366,7 @@ export async function undoIssueResolution(formData: FormData): Promise<void> {
     } catch {
       existing = null;
     }
-    // Slettingen av fasit-raden er den faktiske angre-operasjonen (issuet blir åpent igjen).
+    // Slettingen av fasit-raden er den faktiske gjenåpningen (issuet blir åpent igjen).
     await repo.deleteByIssue(issueId);
     if (existing) {
       undoneSnapshot = reviewResolutionSnapshot(existing, candidateId);
@@ -361,7 +377,30 @@ export async function undoIssueResolution(formData: FormData): Promise<void> {
   if (undoneSnapshot) {
     await recordReviewAuditEvent({ ...undoneSnapshot, ...(await actorFields()) }, "undone");
   }
-  finish(candidateId, outcome);
+  finish(candidateId, outcome, {
+    anchor: "problemer",
+    ...(outcome === "issue_reopened" ? { openIssueId: issueId } : {}),
+  });
+}
+
+/**
+ * «Send til ny kjøring» (ADR 0158/0159): admin bekrefter eksplisitt at oppskriften skal gjennom en
+ * ny kjøring NÅ, og systemet varsler Routinens API-trigger (`triggerPipelineRun` – best-effort,
+ * kaster aldri). Utfallet vises ærlig på siden: varslet / ikke slått på i miljøet / kom ikke fram.
+ * Beslutningene er allerede trygt lagret uansett – tidsplan-kjøringen er alltid fallback.
+ */
+export async function requestPipelineRun(formData: FormData): Promise<void> {
+  await assertAdminAction();
+  const candidateId = String(formData.get("candidateId") ?? "").trim();
+  if (!candidateId) finish(candidateId, "run_failed", { anchor: "ny-kjoring" });
+  const title = String(formData.get("recipeTitle") ?? "").trim();
+  const label = title ? `«${title}» (${candidateId})` : candidateId;
+  const result = await triggerPipelineRun(
+    `Admin har vurdert oppskriften ${label} og ber om ny kjøring: kjør «pnpm pipeline apply-review-issues» og deretter pipelinen for kandidaten.`,
+  );
+  const status =
+    result.outcome === "sent" ? "run_sent" : result.outcome === "skipped" ? "run_skipped" : "run_failed";
+  finish(candidateId, status, { anchor: "ny-kjoring" });
 }
 
 /** Angre en beslutning: legg kandidaten tilbake i køen (sletter Supabase-raden for kandidaten). */

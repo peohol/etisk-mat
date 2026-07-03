@@ -17,6 +17,7 @@ export * from "./equipment";
 export * from "./reviewIssue";
 export * from "./reviewIssueDetection";
 export * from "./reviewResolutionPlan";
+export * from "./reviewInstruction";
 export * from "./enteredEvidence";
 export * from "./ingredientDataBorrow";
 export * from "./welfareSource";

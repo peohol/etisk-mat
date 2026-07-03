@@ -11,6 +11,7 @@ import {
   RecipeEvidenceGatheringResult,
   RecipeStepGenerationResult,
   RejectedCandidate,
+  ReviewAgentInstruction,
   ReviewIssue,
   Score,
   SkepticReview,
@@ -59,6 +60,7 @@ export const PIPELINE_SUBDIRS = [
   "steps",
   "reviews",
   "issues",
+  "instructions",
   "canonicalizations",
 ] as const;
 
@@ -236,6 +238,39 @@ export async function loadReviewIssues(
   const raw = (await readJson(file)) as { issues?: unknown };
   const list = Array.isArray(raw.issues) ? raw.issues : [];
   return list.map((issue) => validateOrThrow(ReviewIssue, issue, "ReviewIssue"));
+}
+
+/**
+ * Lagrer admin-beskjedene til neste kjøring (ADR 0159) for en kandidat, nøklet på kandidat-id.
+ * Materialiseres av `apply-review-issues` fra resolusjonenes `notes`; KI-stegene (utstyr/veiledede
+ * steg + skeptiker) leser dem og fletter dem inn i promptene. En TOM liste SLETTER artefaktet, slik
+ * at utdaterte beskjeder ikke blir hengende igjen når nyere resolusjoner ikke lenger har notater.
+ */
+export async function saveAdminInstructions(
+  baseDir: string,
+  candidateId: string,
+  instructions: ReviewAgentInstruction[],
+): Promise<void> {
+  const file = path.join(baseDir, "instructions", `${candidateId}.json`);
+  if (instructions.length === 0) {
+    if (existsSync(file)) await rm(file);
+    return;
+  }
+  for (const item of instructions)
+    validateOrThrow(ReviewAgentInstruction, item, "ReviewAgentInstruction");
+  await writeJson(file, { candidateId, instructions });
+}
+
+/** Leser admin-beskjedene til neste kjøring (ADR 0159) for en kandidat (tom liste uten artefakt). */
+export async function loadAdminInstructions(
+  baseDir: string,
+  candidateId: string,
+): Promise<ReviewAgentInstruction[]> {
+  const file = path.join(baseDir, "instructions", `${candidateId}.json`);
+  if (!existsSync(file)) return [];
+  const raw = (await readJson(file)) as { instructions?: unknown };
+  const list = Array.isArray(raw.instructions) ? raw.instructions : [];
+  return list.map((item) => validateOrThrow(ReviewAgentInstruction, item, "ReviewAgentInstruction"));
 }
 
 /**
@@ -701,6 +736,9 @@ export function createFilePipelineStores(
         await saveReviewIssues(baseDir, candidateId, issues);
       },
       listFor: async (candidateId) => loadReviewIssues(baseDir, candidateId),
+    },
+    adminInstructions: {
+      listFor: async (candidateId) => loadAdminInstructions(baseDir, candidateId),
     },
     canonicalizations: {
       listFor: async (candidateId) => loadCanonicalizations(baseDir, candidateId),

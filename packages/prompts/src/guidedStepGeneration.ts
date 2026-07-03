@@ -19,6 +19,12 @@ export interface GuidedStepGenerationContext {
   ingredients: GuidedStepIngredientContext[];
   /** Fritekst-fremgangsmåten fra oppskriften (ett steg per element). */
   freeformSteps: string[];
+  /**
+   * Beskjeder fra redaksjonen (admin) fra forrige vurderingsrunde (ADR 0159), ferdig formatert som
+   * «kontekst: beskjed»-linjer. Flettes inn som en egen, tydelig seksjon i prompten så agenten
+   * faktisk tar hensyn til dem ved re-kjøring. Utelatt/tom ⇒ ingen seksjon (uendret prompt).
+   */
+  adminInstructions?: string[];
 }
 
 /** Formaterer én ingredienslinje for prompten. Uspesifiserte mengder (ADR 0054) har ingen mengde. */
@@ -148,6 +154,18 @@ export function guidedStepGenerationPrompt(ctx: GuidedStepGenerationContext): st
     "- Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.",
     '- Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.',
     "",
+    // Beskjeder fra redaksjonen (ADR 0159): admins veiledning fra forrige vurderingsrunde. Legges
+    // rett før oppskriften så de leses i kontekst av den. Kun veiledning for tolkningen – aldri
+    // kildefakta (tall hentes fortsatt deterministisk, prinsipp 9).
+    ...(ctx.adminInstructions !== undefined && ctx.adminInstructions.length > 0
+      ? [
+          "## Beskjeder fra redaksjonen (FØLG DISSE)",
+          "Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne",
+          "kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):",
+          ...ctx.adminInstructions.map((instruction) => `- ${instruction}`),
+          "",
+        ]
+      : []),
     `## Oppskrift: ${ctx.recipeTitle}`,
     "Ingredienser (posisjon i klammer):",
     ...ctx.ingredients.map(formatIngredient),
