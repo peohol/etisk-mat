@@ -189,6 +189,12 @@ export async function runPublishedCorpusDevSeed(
       `  - ${phase.entity}: ${phase.created}/${phase.updated}/${phase.skipped} av ${phase.total}`,
     );
   }
+  if (seed.recipesRemoved > 0) {
+    logger.log(
+      `Avstemming (ADR 0157): slettet ${seed.recipesRemoved} oppskrift(er) som ikke lenger står ` +
+        "på live-katalog-allowlisten.",
+    );
+  }
   logger.log(`Skrevet=${seed.wrote}.`);
   for (const error of seed.errors) logger.log(`  FEIL: ${error}`);
 

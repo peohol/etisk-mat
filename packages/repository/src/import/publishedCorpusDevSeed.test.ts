@@ -169,6 +169,24 @@ describe("runPublishedCorpusDevSeed", () => {
     expect(await repos.ingredients.list()).toHaveLength(EXPECTED_TOTAL_INGREDIENTS);
   });
 
+  it("ADR 0157: avstemmer mot en ikke-tom DB – sletter oppskrift som falt av allowlisten", async () => {
+    const repos = makeInMemoryRepos();
+    // En oppskrift ligger alt i DB fra en tidligere seed (standalone seed uten forutgående reset).
+    await repos.recipes.upsert({ ...RECIPE_FIXTURE, id: "recipe-ghost", slug: "ghost" });
+
+    const result = await runPublishedCorpusDevSeed({
+      env: WRITE_ENV,
+      logger: { log: () => {} },
+      buildRepositories: () => repos,
+      loadRaw: () => ({ recipes: [], ingredientDrafts: [DRAFT_FIXTURE] }),
+      loadAllowlist: () => new Set<string>(), // tom allowlist → ingen oppskrifter skal være live
+    });
+
+    expect(result.mode).toBe("write");
+    expect(result.seed?.recipesRemoved).toBe(1);
+    expect(await repos.recipes.list()).toHaveLength(0); // spøkelset er faktisk fjernet fra live
+  });
+
   it("ADR 0157: allowlist som ikke matcher, holder oppskriften ute", async () => {
     const result = await runPublishedCorpusDevSeed({
       env: {},

@@ -34,6 +34,13 @@ En versjonert **live-katalog-allowlist**: `data/pipeline/live-catalog-allowlist.
   (`loadLiveCatalogAllowlist`) og projiserer **kun** oppskrifter hvis (opprinnelige) id står på
   listen. Mangler fila, er den **fail-closed**: tomt sett → ingen oppskrifter projiseres (aldri
   «alle»), slik at et stray seed-kjør ikke kan gjenopplive spøkelser.
+- **Avstemming (allowlisten er AUTORITATIV, ikke bare et upsert-filter):** når en allowlist er i bruk,
+  **sletter** seeden i tillegg oppskrifter som ligger i databasen men ikke lenger står på listen. Uten
+  dette holdt fail-closed-garantien kun mot en nettopp tømt database – en standalone seed uten
+  forutgående reset (`seed-published-corpus-dev.yml`), eller en id fjernet fra listen, ville etterlatt
+  spøkelses-oppskrifter live (Codex-review, PR #468). Sletting cascader til
+  `recipe_ingredients`/`-steps`/`scores` (samme FK-er som reset-skriptet). Uten allowlist (`undefined`)
+  rører seeden ikke eksisterende rader – da er den bevisst additiv (tester/verktøy som seeder hele køen).
 - **Skriveren** (pipelinen): når en oppskrift faktisk **publiseres** – enten automatisk i
   publiseringssteget (`pipeline` review-steg) eller når admin godkjenner en `needs_review`-kandidat
   (`apply-recipe-reviews`) – legger workeren id-en til allowlisten

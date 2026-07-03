@@ -32,6 +32,11 @@ publiseres (automatisk publiseringssteg eller admins review-godkjenning), så de
 projiseres ingen oppskrifter (aldri «alle»), slik at gamle spøkelses-oppskrifter i køen ikke kan
 gjenoppstå ved en seed-kjøring.
 
+Listen er **autoritativ**: fjernes en id fra listen (eller kjøres seeden mot en database som alt har
+oppskrifter, uten forutgående reset), **sletter** seeden de oppskriftene fra databasen som ikke lenger
+står på listen. Slik gjelder «kun godkjente er live» uansett databasens utgangstilstand, ikke bare rett
+etter en nullstilling.
+
 ## Hva seeden IKKE skriver (bevisst)
 
 - **Oppskriftsskår** persisteres ikke (`recipes.scores` settes til `[]`). Skårene re-beregnes

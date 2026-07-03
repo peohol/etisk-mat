@@ -234,6 +234,11 @@ export interface SeedPublishedCorpusResult {
   matvaretabellen?: SeedMatvaretabellenResult;
   /** Fasene i skriverekkefølge (kilde-records → snapshots → utkast → oppskrifter). */
   phases: SeedPhaseResult<PublishedCorpusEntityKind>[];
+  /**
+   * Antall oppskrifter som ble SLETTET fra databasen fordi de ikke lenger står på allowlisten
+   * (ADR 0157-avstemming). Kun >0 når en allowlist er i bruk og DB hadde overflødige oppskrifter.
+   */
+  recipesRemoved: number;
   /** Invariant-/importfeil (tom = alt OK). Ved feil skrives ingen oppskrifter/utkast. */
   errors: string[];
   /** True bare hvis korpus-fasene faktisk ble skrevet uten feil. */
@@ -331,7 +336,7 @@ export async function seedPublishedCorpus(
     ...collectInvariantErrors(prepared, matvaretabellenIngredientIds),
   ];
   if (errors.length > 0) {
-    return { prepared, matvaretabellen, phases: [], errors, wrote: false };
+    return { prepared, matvaretabellen, phases: [], recipesRemoved: 0, errors, wrote: false };
   }
 
   // 2) Korpus-fasene i FK-trygg rekkefølge.
@@ -352,5 +357,25 @@ export async function seedPublishedCorpus(
     await persistPhase("recipe", prepared.recipes, repositories.recipes, true),
   ];
 
-  return { prepared, matvaretabellen, phases, errors: [], wrote: true };
+  // 3) Avstemming (ADR 0157): når en allowlist er i bruk, er den AUTORITATIV for den offentlige
+  //    katalogen – ikke bare et upsert-filter. Slett oppskrifter som ligger i databasen men IKKE på
+  //    allowlisten, slik at en tom/mindre allowlist faktisk tømmer/krymper live-katalogen og ikke bare
+  //    hindrer nye rader. Uten dette holdt fail-closed-garantien kun mot en nettopp tømt database
+  //    (Codex-review PR #468): en standalone seed uten forutgående reset, eller en id fjernet fra
+  //    listen, ville etterlatt spøkelses-oppskrifter live. Uten allowlist (undefined) rører vi ikke
+  //    eksisterende rader – da er seeden bevisst additiv (tester/verktøy som seeder hele køen).
+  //    FK-ene til recipe_ingredients/-steps/scores cascader ved sletting (samme som reset-skriptet).
+  let recipesRemoved = 0;
+  if (options.allowlist !== undefined) {
+    const keepIds = new Set(prepared.recipes.map((recipe) => recipe.id));
+    const existingRecipes = await repositories.recipes.list();
+    for (const existing of existingRecipes) {
+      if (!keepIds.has(existing.id)) {
+        await repositories.recipes.delete(existing.id);
+        recipesRemoved += 1;
+      }
+    }
+  }
+
+  return { prepared, matvaretabellen, phases, recipesRemoved, errors: [], wrote: true };
 }

@@ -259,6 +259,40 @@ describe("seedPublishedCorpus (in-memory)", () => {
     expect(await repos.ingredients.list()).toHaveLength(EXPECTED_MVT_INGREDIENTS + 1);
   });
 
+  it("ADR 0157: avstemmer – sletter DB-oppskrifter som ikke er på allowlisten", async () => {
+    const repos = makeRepos();
+    const mapId = createFixtureIdToUuidMapper();
+    // En «spøkelses»-oppskrift ligger alt i databasen (fra en tidligere seed).
+    await repos.recipes.upsert(
+      publishedRecipeFixture({ id: mapId("recipe-ghost"), slug: "ghost", externalId: "recipe-ghost" }),
+    );
+
+    const result = await seedPublishedCorpus(repos, {
+      raw: rawCorpus(),
+      mapId,
+      allowlist: new Set(["recipe-demo"]),
+    });
+
+    expect(result.wrote).toBe(true);
+    expect(result.recipesRemoved).toBe(1);
+    const remaining = (await repos.recipes.list()).map((recipe) => recipe.externalId);
+    expect(remaining).toEqual(["recipe-demo"]); // spøkelset er borte, kun godkjent oppskrift igjen
+  });
+
+  it("ADR 0157: uten allowlist rører seeden ikke eksisterende rader (additiv)", async () => {
+    const repos = makeRepos();
+    const mapId = createFixtureIdToUuidMapper();
+    await repos.recipes.upsert(
+      publishedRecipeFixture({ id: mapId("recipe-ghost"), slug: "ghost", externalId: "recipe-ghost" }),
+    );
+
+    const result = await seedPublishedCorpus(repos, { raw: rawCorpus(), mapId });
+
+    expect(result.recipesRemoved).toBe(0);
+    const remaining = (await repos.recipes.list()).map((recipe) => recipe.externalId).sort();
+    expect(remaining).toEqual(["recipe-demo", "recipe-ghost"]); // begge beholdt
+  });
+
   it("rapporterer dangling FK som invariantfeil og skriver ingen oppskrifter", async () => {
     const repos = makeRepos();
     const raw: RawPipelineCorpus = {
