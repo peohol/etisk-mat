@@ -129,6 +129,12 @@ describe("handleApplyRecipeReviews", () => {
     expect(saved.recipe.scores).toHaveLength(1);
     expect(saved.sourceIngredientLines).toEqual(["1 løk"]); // kilde-linjene bevart
     expect(await readCandidateStatus()).toBe("published");
+
+    // ADR 0157: publisering godkjenner oppskriften for den offentlige live-katalogen.
+    const allowlist = JSON.parse(
+      await readFile(path.join(baseDir, "live-catalog-allowlist.json"), "utf8"),
+    );
+    expect(allowlist.recipeIds).toEqual(["recipe-lasagne"]);
   });
 
   it("rejected: forkaster kandidaten og arkiverer den", async () => {

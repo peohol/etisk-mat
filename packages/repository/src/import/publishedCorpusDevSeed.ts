@@ -25,6 +25,7 @@ import {
 } from "./exampleRecipesDevSeed";
 import { createFixtureIdToUuidMapper } from "./idMapping";
 import {
+  loadLiveCatalogAllowlist,
   loadPipelineCorpus,
   preparePublishedCorpusSeed,
   seedPublishedCorpus,
@@ -53,6 +54,11 @@ export interface RunPublishedCorpusDevSeedOptions {
   buildRepositories?: RunExampleRecipesDevSeedOptions["buildRepositories"];
   /** Injiserbar for test (default: les pipeline-køen fra disk). */
   loadRaw?: () => RawPipelineCorpus;
+  /**
+   * Injiserbar for test (default: les live-katalog-allowlisten fra disk, ADR 0157). Styrer HVILKE
+   * publiserte oppskrifter som faktisk projiseres til den offentlige katalogen.
+   */
+  loadAllowlist?: () => ReadonlySet<string>;
 }
 
 export interface PublishedCorpusDevSeedRunResult {
@@ -79,9 +85,11 @@ export async function runPublishedCorpusDevSeed(
   const logger = options.logger ?? consoleLogger;
   const mapId = createFixtureIdToUuidMapper();
   const loadRaw = options.loadRaw ?? (() => loadPipelineCorpus());
+  const loadAllowlist = options.loadAllowlist ?? (() => loadLiveCatalogAllowlist());
 
   const raw = loadRaw();
-  const prepared = preparePublishedCorpusSeed(raw, { mapId });
+  const allowlist = loadAllowlist();
+  const prepared = preparePublishedCorpusSeed(raw, { mapId, allowlist });
   const plan: PublishedCorpusPlanCounts = {
     sourceRecords: prepared.sourceRecords.length,
     sourceSnapshots: prepared.sourceSnapshots.length,
@@ -123,6 +131,11 @@ export async function runPublishedCorpusDevSeed(
       `SourceSnapshots ${matvaretabellenPlan.sourceSnapshots}.`,
   );
   logger.log(
+    `Live-katalog-allowlist (ADR 0157): ${allowlist.size} godkjente oppskrift-id-er → ` +
+      `${plan.recipes} oppskrifter projiseres til den offentlige katalogen ` +
+      "(publiserte oppskrifter i køen uten godkjenning hoppes over).",
+  );
+  logger.log(
     "Invarianter: oppskrifter er published + isExampleData=false + har kilde-snapshot; " +
       "hver linje peker på en seedet ingrediens (Matvaretabellen-korpus eller pipeline-utkast).",
   );
@@ -160,7 +173,7 @@ export async function runPublishedCorpusDevSeed(
   const repositories = (options.buildRepositories ?? buildSupabaseExampleSeedRepositories)(
     options.env,
   ) as PublishedCorpusSeedRepositories;
-  const seed = await seedPublishedCorpus(repositories, { mapId, raw });
+  const seed = await seedPublishedCorpus(repositories, { mapId, raw, allowlist });
 
   if (seed.matvaretabellen !== undefined) {
     logger.log("Matvaretabellen-import per fase (entitet: created/updated/skipped av total):");

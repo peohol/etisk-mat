@@ -16,6 +16,7 @@ import {
 } from "./applyRecipeReviews";
 import { advanceCandidate } from "./steps";
 import {
+  appendToLiveCatalogAllowlist,
   createFilePipelineStores,
   ensurePipelineDirs,
   listCandidates,
@@ -209,6 +210,8 @@ export async function handleApplyRecipeReviews(
     // needs_review og en ny kjøring prøver på nytt. Motsatt rekkefølge ville etterlatt en publisert
     // kandidat med et upublisert oppskriftsutkast (planleggeren ville da hoppet over den for alltid).
     await updateImportedRecipe(baseDir, publishedRecipe);
+    // ADR 0157: godkjenn oppskriften for den offentlige live-katalogen (seed projiserer kun disse).
+    await appendToLiveCatalogAllowlist(baseDir, publishedRecipe.id);
     const reviewed = await advanceCandidate(candidate, "reviewed", {}, stores);
     await advanceCandidate(reviewed, "published", {}, stores);
   }

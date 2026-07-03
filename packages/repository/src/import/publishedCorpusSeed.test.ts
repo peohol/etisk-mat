@@ -13,6 +13,8 @@ import { matvaretabellenImport, matvaretabellenTestSnapshot } from "@etisk-mat/m
 import { InMemoryRepository } from "../inMemory";
 import { createFixtureIdToUuidMapper } from "./idMapping";
 import {
+  defaultPipelineDir,
+  loadLiveCatalogAllowlist,
   loadPipelineCorpus,
   preparePublishedCorpusSeed,
   seedPublishedCorpus,
@@ -56,6 +58,19 @@ describe("loadPipelineCorpus (disk)", () => {
     expect(result.errors).toEqual([]);
     expect(result.wrote).toBe(true);
     expect(result.prepared.recipes.length).toBeGreaterThan(0);
+  });
+});
+
+describe("loadLiveCatalogAllowlist (ADR 0157)", () => {
+  it("leser den versjonerte allowlist-fila (recipeIds → Set)", () => {
+    const allowlist = loadLiveCatalogAllowlist(defaultPipelineDir());
+    // Kontraktstest: fila finnes og gir et Set (kan være tomt når katalogen er tom).
+    expect(allowlist).toBeInstanceOf(Set);
+  });
+
+  it("mangler fila → tomt sett (fail-closed, ingen projisering)", () => {
+    const allowlist = loadLiveCatalogAllowlist("/finnes/ikke/pipeline");
+    expect(allowlist.size).toBe(0);
   });
 });
 
@@ -125,6 +140,25 @@ describe("preparePublishedCorpusSeed", () => {
     };
     const prepared = preparePublishedCorpusSeed(raw);
     expect(prepared.recipes.map((recipe) => recipe.id)).toEqual(["recipe-demo"]);
+  });
+
+  it("ADR 0157: allowlist begrenser til godkjente oppskrifter", () => {
+    const raw: RawPipelineCorpus = {
+      recipes: [
+        publishedRecipeFixture(),
+        publishedRecipeFixture({ id: "recipe-annen", slug: "annen" }),
+      ],
+      ingredientDrafts: [DRAFT_FIXTURE],
+    };
+    const onlyDemo = preparePublishedCorpusSeed(raw, { allowlist: new Set(["recipe-demo"]) });
+    expect(onlyDemo.recipes.map((recipe) => recipe.id)).toEqual(["recipe-demo"]);
+
+    const none = preparePublishedCorpusSeed(raw, { allowlist: new Set<string>() });
+    expect(none.recipes).toEqual([]);
+
+    // Uten allowlist (undefined): ingen filtrering – begge tas med.
+    const all = preparePublishedCorpusSeed(raw);
+    expect(all.recipes.map((recipe) => recipe.id).sort()).toEqual(["recipe-annen", "recipe-demo"]);
   });
 
   it("dropper innebakte skår (re-beregnes deterministisk)", () => {

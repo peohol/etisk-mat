@@ -18,7 +18,11 @@ import { SupabaseIngredientRepository } from "../supabase/ingredientRepository";
 import { SupabaseRecipeRepository } from "../supabase/recipeRepository";
 import { createFixtureIdToUuidMapper } from "../import/idMapping";
 import { prepareMatvaretabellenTestImport } from "../import/seedMatvaretabellenTestImport";
-import { loadPipelineCorpus, preparePublishedCorpusSeed } from "../import/publishedCorpusSeed";
+import {
+  loadLiveCatalogAllowlist,
+  loadPipelineCorpus,
+  preparePublishedCorpusSeed,
+} from "../import/publishedCorpusSeed";
 
 interface IdSlug {
   id: string;
@@ -35,10 +39,14 @@ function intendedIngredients(): IdSlug[] {
 
 function intendedRecipes(): IdSlug[] {
   const mapId = createFixtureIdToUuidMapper();
-  return preparePublishedCorpusSeed(loadPipelineCorpus(), { mapId }).recipes.map((recipe) => ({
-    id: recipe.id,
-    slug: recipe.slug,
-  }));
+  // ADR 0157: kun oppskrifter på live-katalog-allowlisten projiseres – speil det seeden faktisk gjør.
+  const allowlist = loadLiveCatalogAllowlist();
+  return preparePublishedCorpusSeed(loadPipelineCorpus(), { mapId, allowlist }).recipes.map(
+    (recipe) => ({
+      id: recipe.id,
+      slug: recipe.slug,
+    }),
+  );
 }
 
 /** Kollisjoner: en eksisterende rad deler slug med en planlagt rad, men har en ANNEN id. */

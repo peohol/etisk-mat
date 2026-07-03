@@ -41,6 +41,37 @@ export function defaultPipelineDir(): string {
   return path.join(REPO_ROOT, "data", "pipeline");
 }
 
+/**
+ * Filnavnet for allowlisten som styrer HVILKE publiserte oppskrifter som projiseres til den
+ * offentlige live-katalogen (ADR 0157). Speilet i workeren (`fileStores.ts`, `appendToLiveCatalogAllowlist`).
+ */
+export const LIVE_CATALOG_ALLOWLIST_FILE = "live-catalog-allowlist.json";
+
+/**
+ * Leser live-katalog-allowlisten (ADR 0157): settet med oppskrifts-id-er som er godkjent for den
+ * offentlige katalogen. Kun disse projiseres av `seed:published-corpus`. Filen er permanent versjonert
+ * (`data/pipeline/live-catalog-allowlist.json`) og fylles av pipelinen når en oppskrift publiseres.
+ *
+ * Fail-closed: mangler filen eller er den ugyldig, returneres et TOMT sett (ingenting projiseres) –
+ * aldri «alle», slik at et stray seed-kjør ikke kan gjenopplive spøkelses-oppskrifter. Ren mht.
+ * nettverk (kun filsystem).
+ */
+export function loadLiveCatalogAllowlist(pipelineDir: string = defaultPipelineDir()): Set<string> {
+  const file = path.join(pipelineDir, LIVE_CATALOG_ALLOWLIST_FILE);
+  if (!existsSync(file)) return new Set();
+  try {
+    const parsed = JSON.parse(readFileSync(file, "utf8")) as unknown;
+    const ids =
+      parsed !== null && typeof parsed === "object" && "recipeIds" in parsed
+        ? (parsed as { recipeIds: unknown }).recipeIds
+        : undefined;
+    if (!Array.isArray(ids)) return new Set();
+    return new Set(ids.filter((id): id is string => typeof id === "string"));
+  } catch {
+    return new Set();
+  }
+}
+
 // --- Innlesing fra disk (eneste I/O; injiserbar i test) ---
 
 /** Rådata fra pipeline-køen, før validering/remapping. */
@@ -98,6 +129,12 @@ export interface PreparedPublishedCorpusSeed {
 export interface PreparePublishedCorpusOptions {
   /** Map hver fixture-id (entitets-id-er + referanser) til en lagrings-id. Standard: identitet. */
   mapId?: IdMapper;
+  /**
+   * Live-katalog-allowlist (ADR 0157): når satt, tas KUN publiserte oppskrifter hvis (opprinnelige)
+   * id er i settet med – resten hoppes over (de blir ikke projisert til den offentlige katalogen).
+   * `undefined` = ingen filtrering (alle publiserte tas med) – for tester og verktøy som vil se hele køen.
+   */
+  allowlist?: ReadonlySet<string>;
 }
 
 function remapSnapshot(meta: SourceMetadata, mapId: IdMapper): SourceMetadata {
@@ -131,9 +168,14 @@ export function preparePublishedCorpusSeed(
 
   // Kun PUBLISERTE oppskrifter. Ugyldige/ikke-publiserte filer hoppes stille over (de hører ikke
   // hjemme i det publiserte korpuset); invariantsjekken fanger ev. dangling referanser senere.
+  // ADR 0157: er en allowlist gitt, tas kun oppskrifter hvis (opprinnelige) id er godkjent for
+  // live-katalogen med – slik at spøkelses-oppskrifter i køen ikke projiseres.
+  const allowlist = options.allowlist;
   const publishedRaw = raw.recipes.flatMap((value) => {
     const parsed = Recipe.safeParse(value);
-    return parsed.success && parsed.data.status === "published" ? [parsed.data] : [];
+    if (!parsed.success || parsed.data.status !== "published") return [];
+    if (allowlist !== undefined && !allowlist.has(parsed.data.id)) return [];
+    return [parsed.data];
   });
 
   const recipes = publishedRaw.map((recipe) =>
@@ -262,6 +304,8 @@ export interface SeedPublishedCorpusOptions extends PreparePublishedCorpusOption
   raw?: RawPipelineCorpus;
 }
 
+// (allowlist arves fra PreparePublishedCorpusOptions og videreføres til preparePublishedCorpusSeed.)
+
 /**
  * Seeder det publiserte korpuset: kjører Matvaretabellen-testimporten først (FK-grunnlag for
  * `ing-mvt-*`-linjene; idempotent), og skriver deretter kilde-records → kilde-snapshots →
@@ -274,7 +318,7 @@ export async function seedPublishedCorpus(
 ): Promise<SeedPublishedCorpusResult> {
   const mapId = options.mapId ?? identityIdMapper;
   const raw = options.raw ?? loadPipelineCorpus();
-  const prepared = preparePublishedCorpusSeed(raw, { mapId });
+  const prepared = preparePublishedCorpusSeed(raw, { mapId, allowlist: options.allowlist });
 
   // 1) Matvaretabellen-korpuset (idempotent). Oppskriftenes `ing-mvt-*`-linjer refererer disse.
   const matvaretabellen = await seedMatvaretabellenTestImport(repositories, { mapId });

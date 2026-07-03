@@ -456,4 +456,16 @@ katalogen er fylt igjen (Fase 3/5).
   Ingen reell kodefeil (`after()` er en gyldig eksport i Next 15.5). La til feilgrenser
   (`app/global-error.tsx` + `app/admin/error.tsx`) som fanger utdatert-handling og andre klientfeil og
   viser en vennlig «Siden ble oppdatert – last inn på nytt» i stedet for hvitskjerm (admin er ikke-teknisk).
+- **2026-07-03 (Durabel live-katalog-kuratering, ADR 0157):** løser den åpne repo-eier-beslutningen fra
+  ADR 0156 («kun kalibrert i live-katalogen»). Ny versjonert allowlist
+  `data/pipeline/live-catalog-allowlist.json`: `seed:published-corpus` projiserer nå KUN publiserte
+  oppskrifter som står på lista (fail-closed – tom/manglende liste gir 0 oppskrifter, aldri «alle»), og
+  pipelinen legger selv til en oppskrift når den faktisk publiseres (det automatiske publiseringssteget
+  i `pipeline` + admins `apply-recipe-reviews`-godkjenning). Dermed kan de ~17 gamle spøkelses-
+  oppskriftene som lå igjen i fil-køen etter Fase 2-nullstillingen ALDRI gjenoppstå ved en seed-kjøring,
+  mens hver ny kalibrert publisering flyter til live uten manuelle steg. Fil-køen (permanent: test-
+  fixtures + kilde + provenans) er urørt – allowlisten er et rent projeksjonsfilter. Startverdi: tom.
+  Reader i `publishedCorpusSeed.ts` (`loadLiveCatalogAllowlist` + `allowlist`-parameter), writer i
+  workerens `fileStores.ts` (`appendToLiveCatalogAllowlist`), `inspect-dev-corpus` + seed-loggen speiler
+  lista. Testdekket (reader/filter/writer/idempotens). lint + typecheck + repository/worker-testene grønt.
 
