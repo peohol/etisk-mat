@@ -440,3 +440,20 @@ katalogen er fylt igjen (Fase 3/5).
   gated på E2E_*-legitimasjon; aldri falske rødt uten oppsett). Robust mot tom katalog. Kjørt
   grønt lokalt mot live-data ETTER nullstillingen (14 passerte / 3 ærlige hopp – tom katalog).
   Ny workflow `e2e.yml` (manuell + nattlig 03:30; laster opp rapport ved feil).
+
+- **2026-07-03 (Publisert-kilde vs. projeksjon, ADR 0156):** Repo-eier oppdaget at `/admin/gaps` viste
+  4 oppskrifter som «Publisert» selv om appen var tom. Kartlagt: den committede fil-køen
+  (`data/pipeline/`) er KILDEN for «publisert» (og samtidig integrasjonstest-fixtures + seed-kilde +
+  provenans, altså permanent); Supabase `recipes` er en PROJEKSJON bygd av `seed:published-corpus`.
+  Fase 2-nullstillingen tømte kun projeksjonen (DB), ikke kilden. **Konklusjon: engangsartefakt av den
+  manuelle nullstillingen, IKKE en drifts-tilbakevendende feil; ingen løpende GC.** En fysisk arkivering
+  av fil-køen ble prøvd og FORKASTET (brøt 17 load-bearing integrasjonstester). I stedet: `/admin/gaps`
+  surfacer nå bare publiserte kandidater som FAKTISK er live i DB. Durable «kun kalibrert i live-
+  katalogen» (allowlist vs. delvis publisering) er en åpen repo-eier-beslutning.
+- **2026-07-03 (Robusthet – utdatert server-handling):** Repo-eier fikk «Application error» ved
+  innsending av oppskrift: `UnrecognizedActionError: Server Action … was not found on the server` –
+  en utdatert nettleser-bundle (siden lastet før en ny deploy, action-ID-hash endret av Fase 4-endringen).
+  Ingen reell kodefeil (`after()` er en gyldig eksport i Next 15.5). La til feilgrenser
+  (`app/global-error.tsx` + `app/admin/error.tsx`) som fanger utdatert-handling og andre klientfeil og
+  viser en vennlig «Siden ble oppdatert – last inn på nytt» i stedet for hvitskjerm (admin er ikke-teknisk).
+

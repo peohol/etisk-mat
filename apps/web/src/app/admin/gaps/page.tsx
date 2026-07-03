@@ -96,10 +96,18 @@ export default async function AdminGapsPage() {
     ),
   );
   const openIssues = openIssueCountByCandidate(loadAllReviewIssues(), reviewResolutions);
+  // «Publisert» er en fil-kø-status; SYNLIG i appen er et Supabase-faktum (ADR 0156). Etter en
+  // katalog-nullstilling (Fase 2) er DB tømt, men fil-køens `published`-kandidater ligger igjen
+  // committet. Vi surfacer derfor bare en `published`-kandidat i «venter på deg» når oppskriften
+  // FAKTISK er live i DB (finnes blant `views`) – ellers er den et spøkelse admin ikke kan handle på.
+  // needs_review-kandidater (i køen, ikke live ennå) er upåvirket. I normal drift er publisert == live.
+  const liveRecipeIds = new Set(views.map((view) => view.id));
   const candidateRows = pipeline.candidates
     .filter(
       (candidate) =>
         candidate.status !== "rejected" &&
+        (candidate.status !== "published" ||
+          (candidate.recipeId !== undefined && liveRecipeIds.has(candidate.recipeId))) &&
         ((candidate.status === "needs_review" && pendingCandidateIds.has(candidate.id)) ||
           (openIssues.get(candidate.id) ?? 0) > 0),
     )
