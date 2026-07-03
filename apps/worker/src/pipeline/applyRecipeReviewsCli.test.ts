@@ -143,6 +143,7 @@ describe("handleApplyRecipeReviews", () => {
 
     const result = await handleApplyRecipeReviews(baseDir, {
       decisions: fakePort([reviewDecision("approved")]),
+      resolutions: staticResolutionsPort([]),
       now: () => new Date(TS),
     });
     expect(result.ok).toBe(true);
@@ -184,6 +185,7 @@ describe("handleApplyRecipeReviews", () => {
     const result = await handleApplyRecipeReviews(baseDir, {
       dryRun: true,
       decisions: fakePort([reviewDecision("approved")]),
+      resolutions: staticResolutionsPort([]),
     });
     expect(result.message).toContain("TØRRKJØRING");
     expect((await readRecipeFile()).recipe.status).toBe("draft");
@@ -230,6 +232,8 @@ describe("handleApplyRecipeReviews", () => {
 
     const result = await handleApplyRecipeReviews(baseDir, {
       decisions: staticDecisionsPort(decisions),
+      // Speiler CLI-en: i det nøkkelfrie løpet degraderer guarden til advarsel (ADR 0161).
+      onGuardCheckFailure: "warn",
       now: () => new Date(TS),
     });
     expect(result.ok).toBe(true);
@@ -291,7 +295,27 @@ describe("handleApplyRecipeReviews", () => {
     expect(await readCandidateStatus()).toBe("published");
   });
 
-  it("publiserings-guard degraderer med advarsel når resolusjonene ikke kan hentes (ADR 0097)", async () => {
+  it("publiserings-guard: henting som feiler stopper kommandoen i standardløpet (fail closed)", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
+    await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
+
+    const result = await handleApplyRecipeReviews(baseDir, {
+      decisions: fakePort([reviewDecision("approved")]),
+      resolutions: {
+        list: async () => {
+          throw new Error("RLS-feil på review_resolutions");
+        },
+      },
+      now: () => new Date(TS),
+    });
+    expect(result.ok).toBe(false);
+    expect(result.message).toContain("Ingenting er publisert");
+    expect((await readRecipeFile()).recipe.status).toBe("draft");
+    expect(await readCandidateStatus()).toBe("needs_review");
+  });
+
+  it("publiserings-guard degraderer med advarsel i det nøkkelfrie løpet (onGuardCheckFailure: warn, ADR 0097)", async () => {
     await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
     await writeJson("recipes/recipe-lasagne.json", IMPORTED_RECIPE);
     await writeJson(`scores/${CANDIDATE_ID}.json`, SCORES);
@@ -303,6 +327,7 @@ describe("handleApplyRecipeReviews", () => {
           throw new Error("mangler nøkkel");
         },
       },
+      onGuardCheckFailure: "warn",
       now: () => new Date(TS),
     });
     expect(result.ok).toBe(true);

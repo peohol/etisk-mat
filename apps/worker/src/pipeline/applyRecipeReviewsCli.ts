@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import {
+  openReviewIssues,
   Recipe,
   RecipeReviewDecision,
   RejectedCandidate,
   type RecipeCandidate,
+  type ReviewResolution,
 } from "@etisk-mat/domain";
 import { validateOrThrow } from "@etisk-mat/validation";
 import {
@@ -70,6 +72,13 @@ export interface ApplyRecipeReviewsOptions {
    * Default: Supabase via service-role. Lokalt håndtrykk (ADR 0097): `--resolutions-file`.
    */
   resolutions?: ReviewResolutionsPort;
+  /**
+   * Hva som skjer når guarden ikke får hentet resolusjonene (ADR 0161): `abort` (default) stopper
+   * kommandoen uten å skrive noe – fail closed, riktig i standardløpet der beslutningene uansett
+   * kommer fra samme Supabase. CLI-en setter `warn` KUN for det Supabase-frie lokale håndtrykket
+   * (`--approve`/`--reject`, ADR 0097), der guarden ikke kan se noe å sjekke.
+   */
+  onGuardCheckFailure?: "abort" | "warn";
   /** Klokke (test). Default: systemtid. */
   now?: () => Date;
 }
@@ -178,37 +187,48 @@ export async function handleApplyRecipeReviews(
   const candidates = await listCandidates(baseDir);
   const candidateById = new Map<string, RecipeCandidate>(candidates.map((c) => [c.id, c]));
 
-  // Publiserings-guard (ADR 0161, belte-og-bukser til runbookens steg 5 → 6): finn issues som
-  // fortsatt står `open` i fil-køen, men har en lagret resolusjon – dvs. admin-beslutninger som
-  // `apply-review-issues` ennå ikke har lagt inn i oppskriften. Godkjenning av slike kandidater
-  // nektes av planleggeren, ellers publiseres utdatert oppskrifts-JSON.
+  // Publiserings-guard (ADR 0161, belte-og-bukser til runbookens steg 5 → 6): en godkjent kandidat
+  // med lagrede resolusjoner for issues som fortsatt står `open` i fil-køen har admin-beslutninger
+  // `apply-review-issues` ennå ikke har lagt inn – publisering ville skjedd fra utdatert
+  // oppskrifts-JSON, så planleggeren nekter den. Kun kandidater som faktisk kan publiseres
+  // (godkjent + needs_review) sjekkes; issue-lasting ligger BEVISST utenfor catch-en, så en korrupt
+  // issue-fil stopper kommandoen (fail closed) i stedet for å avvæpne guarden.
+  const approvedCandidateIds = [
+    ...new Set(decisions.filter((d) => d.decision === "approved").map((d) => d.candidateId)),
+  ].filter((id) => candidateById.get(id)?.status === "needs_review");
   const unappliedResolutionIssueIds = new Map<string, string[]>();
   let guardWarning: string | undefined;
-  if (decisions.length > 0) {
+  if (approvedCandidateIds.length > 0) {
+    let resolutions: ReviewResolution[] | undefined;
     try {
-      const resolutions = await (options.resolutions ?? supabaseResolutionsPort()).list();
-      if (resolutions.length > 0) {
-        const candidateByOpenIssueId = new Map<string, string>();
-        for (const candidate of candidates) {
-          for (const issue of await loadReviewIssues(baseDir, candidate.id)) {
-            if (issue.status === "open") candidateByOpenIssueId.set(issue.id, candidate.id);
-          }
-        }
-        for (const resolution of resolutions) {
-          const candidateId = candidateByOpenIssueId.get(resolution.issueId);
-          if (candidateId === undefined) continue;
-          const ids = unappliedResolutionIssueIds.get(candidateId) ?? [];
-          if (!ids.includes(resolution.issueId)) ids.push(resolution.issueId);
-          unappliedResolutionIssueIds.set(candidateId, ids);
-        }
-      }
+      resolutions = await (options.resolutions ?? supabaseResolutionsPort()).list();
     } catch (error) {
-      // Uten Supabase (det lokale håndtrykket, ADR 0097) kan guarden ikke sjekke noe – degradér med
-      // en tydelig advarsel i stedet for å blokkere hele det Supabase-frie løpet.
+      const detail = error instanceof Error ? error.message : String(error);
+      if ((options.onGuardCheckFailure ?? "abort") === "abort") {
+        // Standardløpet: fail closed. Beslutningene kom fra Supabase, så resolusjonene skal også
+        // være tilgjengelige – en feil her er reell (tilgang/skjema/nett) og må rettes, ikke omgås.
+        return {
+          ok: false,
+          message:
+            `Publiserings-guarden (ADR 0161) fikk ikke hentet lagrede review-beslutninger: ${detail}\n` +
+            `  Ingenting er publisert. Rett tilgangen til review-resolusjonene (eller oppgi ` +
+            `--resolutions-file) og prøv igjen.`,
+        };
+      }
+      // Det Supabase-frie lokale håndtrykket (ADR 0097): guarden kan ikke se noe å sjekke –
+      // degradér med en tydelig advarsel i stedet for å blokkere hele det nøkkelfrie løpet.
       guardWarning =
-        `Publiserings-guarden fikk ikke sjekket lagrede review-beslutninger ` +
-        `(${error instanceof Error ? error.message : String(error)}). ` +
+        `Publiserings-guarden fikk ikke sjekket lagrede review-beslutninger (${detail}). ` +
         `Har admin lagret beslutninger på problemer, kjør «pnpm pipeline apply-review-issues» FØR publisering.`;
+    }
+    if (resolutions !== undefined && resolutions.length > 0) {
+      const storedResolutionIssueIds = new Set(resolutions.map((r) => r.issueId));
+      for (const candidateId of approvedCandidateIds) {
+        const unapplied = openReviewIssues(await loadReviewIssues(baseDir, candidateId))
+          .map((issue) => issue.id)
+          .filter((issueId) => storedResolutionIssueIds.has(issueId));
+        if (unapplied.length > 0) unappliedResolutionIssueIds.set(candidateId, unapplied);
+      }
     }
   }
 

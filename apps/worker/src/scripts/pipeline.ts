@@ -63,9 +63,12 @@ async function loadResolutionsFilePort(
   file: string,
 ): Promise<ReturnType<typeof staticResolutionsPort>> {
   const raw = JSON.parse(await readFile(path.resolve(file), "utf8")) as unknown;
-  const list = Array.isArray(raw) ? raw : [];
+  if (!Array.isArray(raw)) {
+    // Stille tom liste ville avvæpnet publiserings-guarden (ADR 0161) – feil høyt i stedet.
+    throw new Error("filen må være en JSON-array av ReviewResolution-objekter");
+  }
   return staticResolutionsPort(
-    list.map((item) => validateOrThrow(ReviewResolution, item, "ReviewResolution")),
+    raw.map((item) => validateOrThrow(ReviewResolution, item, "ReviewResolution")),
   );
 }
 
@@ -173,7 +176,7 @@ async function main(): Promise<number> {
     // Publiserings-guarden (ADR 0161) sjekker lagrede resolusjoner mot åpne issues. I det
     // Supabase-frie håndtrykket (ADR 0097) kan resolusjonene oppgis lokalt: --resolutions-file.
     const resolutionsFile = arg("resolutions-file");
-    let guardResolutionsPort;
+    let guardResolutionsPort: ReturnType<typeof staticResolutionsPort> | undefined;
     if (resolutionsFile !== undefined) {
       try {
         guardResolutionsPort = await loadResolutionsFilePort(resolutionsFile);
@@ -196,6 +199,9 @@ async function main(): Promise<number> {
                 notes: arg("note"),
               }),
             ),
+            // Nøkkelfritt håndtrykk (ADR 0097): uten --resolutions-file kan guarden ikke se noe å
+            // sjekke – degradér til advarsel i stedet for å blokkere hele det Supabase-frie løpet.
+            onGuardCheckFailure: "warn" as const,
           }
         : {}),
       ...(guardResolutionsPort ? { resolutions: guardResolutionsPort } : {}),

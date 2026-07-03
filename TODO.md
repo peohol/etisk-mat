@@ -266,7 +266,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > issues som fortsatt står `open` i fil-køen (beslutninger `apply-review-issues` ennå ikke har lagt
 > inn) – med klar beskjed om å kjøre `apply-review-issues` først. Belte-og-bukser for runbookens
 > steg 5 → 6-rekkefølge; gjelder også `--approve`-overstyringen (ADR 0097; nytt `--resolutions-file`
-> på `apply-recipe-reviews` for det Supabase-frie løpet, ellers degraderer guarden til advarsel).
+> på `apply-recipe-reviews` for det Supabase-frie løpet). Fail closed i standardløpet (henting som
+> feiler stopper kommandoen); degradering til advarsel KUN i det nøkkelfrie lokale håndtrykket.
 > Gjenstår fra samme fiks-runde: Fase B-rapportens tre kalibreringsjusteringer (garnityr-steg vs
 > `prep_cook_inconsistency`, «mål opp»-implikasjon for måleredskap, entall/flertall i utstyrs-
 > reservestien), kuratert unntaksliste for det ukuraterte Kassalapp-navnesøket (Fase A-funn #6) og

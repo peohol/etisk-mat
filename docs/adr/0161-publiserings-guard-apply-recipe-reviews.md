@@ -31,16 +31,21 @@ Detaljer:
 - **Ren planlegger-logikk:** guarden bor i `planRecipeReviewApplication`
   (`apps/worker/src/pipeline/applyRecipeReviews.ts`) via ny valgfri input
   `unappliedResolutionIssueIds` (kandidat → åpne issue-ids med lagret resolusjon). CLI-laget
-  (`applyRecipeReviewsCli.ts`) beregner mappingen: hent resolusjonene, les fil-issuene, match
-  `issueId` mot åpne issues. Dermed vises guarden også i `--dry-run`.
+  (`applyRecipeReviewsCli.ts`) beregner mappingen: hent resolusjonene, les fil-issuene for
+  kandidatene som faktisk kan publiseres (godkjent + `needs_review`), og match `issueId` mot åpne
+  issues (`openReviewIssues`). Dermed vises guarden også i `--dry-run`.
 - **Gjelder også `--approve`:** den lokale beslutningsstien (ADR 0097) går gjennom samme
   planlegger, så overstyringen er like guardet. I det Supabase-frie håndtrykket kan resolusjonene
-  oppgis lokalt med `--resolutions-file <sti>` (samme flagg og format som `apply-review-issues`).
-- **Degradering, ikke blokkering, uten Supabase:** kan resolusjonene ikke hentes (ingen nøkler i
-  kjøremiljøet og ingen `--resolutions-file`), fortsetter publiseringen med en tydelig advarsel om
-  at guarden ikke fikk sjekket noe. Å feile hardt her ville brutt hele det Supabase-frie løpet
-  (ADR 0097) – og i standardløpet kommer beslutningene uansett fra samme Supabase, så en reell
-  tilkoblingsfeil stopper kommandoen allerede ved beslutnings-hentingen.
+  oppgis lokalt med `--resolutions-file <sti>` (samme flagg og format som `apply-review-issues`;
+  filen MÅ være en JSON-array – alt annet avvises høyt, aldri stille tom liste).
+- **Fail closed i standardløpet, degradering kun i det nøkkelfrie:** kan resolusjonene ikke
+  hentes, stopper kommandoen uten å skrive noe (`onGuardCheckFailure: "abort"`, default) – i
+  standardløpet kommer beslutningene fra samme Supabase, så en resolusjons-spesifikk feil
+  (RLS/skjema/nett) er reell og må rettes, ikke omgås. KUN i det Supabase-frie lokale håndtrykket
+  (`--approve`/`--reject` uten nøkler, ADR 0097) setter CLI-en `"warn"`: der kan guarden ikke se
+  noe å sjekke, og publiseringen fortsetter med en tydelig advarsel i stedet for å blokkere hele
+  det nøkkelfrie løpet. Feil ved lesing av selve issue-filene fanges IKKE – en korrupt issue-fil
+  stopper kommandoen (fail closed) i stedet for å avvæpne guarden.
 - **Kun publisering guardes.** Forkasting (`rejected`) publiserer ingenting utdatert og går som
   før. Guarden løsner av seg selv: når `apply-review-issues` har kjørt, står issuene som
   `resolved`/`dismissed` i fila, og neste `apply-recipe-reviews` publiserer normalt (idempotens
