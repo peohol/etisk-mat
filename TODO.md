@@ -219,6 +219,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > den publiseres (auto-publiseringssteg + `apply-recipe-reviews`). Dermed kan de ~17 gamle
 > spøkelses-oppskriftene i køen ALDRI gjenoppstå ved en seed, mens hver ny kalibrert publisering
 > flyter til live automatisk. Startverdi: tom (katalogen er tom etter Fase 2-nullstillingen).
+> **Fiks: miljø-feilklassifisering av ost (2026-07-03, ADR 0159):** P&N-nøkkelordet for ost traff bare
+> «ost|parmesan|gulost» og bommet på oster uten «ost»-stamme (feta, mozzarella, brie …) og på
+> «-ost»-sammensetninger («fetaost», «geitost») – de falt tilbake på meieri→«Milk» og fikk melkas (for
+> gunstige) miljøavtrykk i stedet for ostens. Fikset i to lag: eksplisitt navneliste for oste-låneord
+> uten «ost»-suffiks (feta/mozzarella/brie …) + en generell `CHEESE_OST_SUFFIX`-regel som fanger enhver
+> «-ost»-sammensetning (brieost/gammelost/mysost …), med et «m»-unntak så «-most»-juice (eplemost)
+> aldri blir ost. Melk/fløte/rømme/yoghurt/kefir står bevisst utenfor (fortsatt «Milk»), smør forblir
+> dokumentert hull. Regresjonstester i
+> `pooreNemecek.test.ts` låser feta/mozzarella/… → «Cheese» og de flytende meieriproduktene → «Milk».
+> Feta (importert i PR #469) får miljøraden regenerert deterministisk til «Cheese» (ingen LLM). På
+> `main` var kun parmesan/gulost mappet fra før, begge allerede korrekt.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

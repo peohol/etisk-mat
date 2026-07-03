@@ -202,7 +202,17 @@ const KEYWORD_PRODUCT: ReadonlyArray<readonly [string, string]> = [
   ["kaffe", "Coffee"],
   ["sjokolade|kakao", "Dark Chocolate"],
   ["melk", "Milk"],
-  ["ost|parmesan|gulost", "Cheese"],
+  // Ost: bare-ordet «ost» + de vanlige oste-LÅNEORDENE uten «ost»-suffiks (feta, mozzarella, brie …).
+  // Disse traff ingenting før og falt tilbake på meieri→«Milk», så de fikk melkas (for gunstige)
+  // miljøavtrykk i stedet for ostens (ADR 0159). Sammensatte «-ost»-navn (fetaost, geitost, brieost,
+  // gammelost …) dekkes IKKE her – det avsluttende `\b` (ADR 0091) hindrer at f.eks. «brie» matcher
+  // «brieost» – de fanges i stedet av den generelle CHEESE_OST_SUFFIX-regelen under. Melk/fløte/rømme/
+  // yoghurt/kefir står IKKE her – de skal til «Milk» (melk-nøkkelordet over + meieri-fallbacken).
+  // Stammene foldes (chèvre→chevre) i FOLDED_KEYWORD_PRODUCT.
+  [
+    "ost|feta|mozzarella|brie|ricotta|halloumi|cheddar|camembert|parmesan|gulost|cottage|chevre|gouda|gauda|kremost",
+    "Cheese",
+  ],
   ["egg", "Eggs"],
   ["laks|ørret|oppdrett|fisk", "Fish (farmed)"],
   ["reke|skalldyr|krabbe", "Crustaceans (farmed)"],
@@ -256,6 +266,17 @@ const FOLDED_KEYWORD_PRODUCT: ReadonlyArray<readonly [RegExp, string]> = KEYWORD
 );
 const FOLDED_NO_MATCH = foldedInflectedPattern(NO_POORE_NEMECEK_MATCH_STEMS);
 
+// Generell «-ost»-sammensetning → «Cheese» (ADR 0159). Den eksplisitte navnelista over dekker de
+// vanlige ostene, men ikke ETHVERT sammensatt ostenavn: en låneost som «brieost»/«camembertost», eller
+// en norsk ost som «gammelost»/«nøkkelost», treffer ikke de bar-formede stammene (det avsluttende
+// `\b` i foldedInflectedPattern hindrer at «brie» matcher «brieost»). Denne regelen fanger alle ord
+// som ENDER på «ost» (m/bøyning), med ETT bevisst unntak: en «m» rett foran «ost» ekskluderes, slik at
+// «-most» (eplemost/druemost/pæremost = juice) IKKE feilklassifiseres som ost. Nesten ingen norsk ost
+// har «m» rett foran «ost» (gammelost/mysost/pultost har l/s/t foran) – unntaket «kremost» står derfor
+// eksplisitt i navnelista over (fanges før denne regelen). Bare-ordet «ost» og navn UTEN «ost»-suffiks
+// (feta/mozzarella/brie …) dekkes også av navnelista. Foldes → ASCII.
+const CHEESE_OST_SUFFIX = new RegExp(`[a-ln-z]ost${NORWEGIAN_INFLECTION_SUFFIX}`);
+
 /**
  * Er ingrediensnavnet et DOKUMENTERT miljø-hull (ADR 0074/0091)? Sant for salt/pepper/krydder/urter,
  * smør/margarin og vann (og deres norske bøyninger) – varer P&N bevisst IKKE har en forsvarlig
@@ -277,6 +298,9 @@ export function suggestPooreNemecekProduct(
   for (const [pattern, product] of FOLDED_KEYWORD_PRODUCT) {
     if (pattern.test(normalized) && PRODUCT_BY_NAME.has(product)) return product;
   }
+  // Enhver «-ost»-sammensetning som ikke alt traff et navn over (og ikke er en «-most»-juice, som
+  // fanges av frukt-nøkkelordene før dette punktet) er en ost (ADR 0159).
+  if (CHEESE_OST_SUFFIX.test(normalized) && PRODUCT_BY_NAME.has("Cheese")) return "Cheese";
   if (category) {
     const fallback = CATEGORY_FALLBACK[category];
     if (fallback && PRODUCT_BY_NAME.has(fallback)) return fallback;
