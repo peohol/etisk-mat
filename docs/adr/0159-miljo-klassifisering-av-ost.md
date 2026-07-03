@@ -28,26 +28,36 @@ auto-mappet til «Milk».
 
 ## Beslutning
 
-Utvid ost-nøkkelordet i `KEYWORD_PRODUCT` til en **eksplisitt liste** med de vanlige ostenavnene, i
-både låneord-form og norsk «-ost»-sammensetning:
+To lag:
+
+**1. Eksplisitt navneliste** i `KEYWORD_PRODUCT` for bare-ordet «ost» + oste-LÅNEORDENE uten
+«ost»-suffiks (som en ren suffiks-regel aldri kan fange):
 
 ```
-ost|feta|fetaost|mozzarella|mozzarellaost|brie|ricotta|halloumi|cheddar|cheddarost|camembert|
-parmesan|parmesanost|gulost|brunost|geitost|blåmuggost|kremost|pultost|cottage|chevre|gouda|gauda
+ost|feta|mozzarella|brie|ricotta|halloumi|cheddar|camembert|parmesan|gulost|cottage|chevre|gouda|
+gauda|kremost
 ```
 
-Stammene foldes (blåmuggost→blamuggost, chèvre→chevre) på lik linje med resten av lista (ADR 0086),
-og matchingen forblir bøynings-tolerant (ADR 0091).
+**2. Generell «-ost»-suffiksregel** (`CHEESE_OST_SUFFIX`) for ENHVER «-ost»-sammensetning – også
+ukjente/låneord-kompound som «brieost», «camembertost», «gammelost», «nøkkelost», «mysost». Disse
+bommer på de bar-formede stammene fordi det avsluttende `\b` (ADR 0091) hindrer at f.eks. «brie»
+matcher prefikset i «brieost». Regelen: ethvert ord som ENDER på «ost» (med norsk bøyning) → «Cheese».
 
-**Hvorfor en eksplisitt navneliste og ikke en generell «alt meieri som ikke er flytende → ost»-regel?**
-En generell «-ost»-suffiksregel ville truffet falske positive som «most» (eplemost/juice) og «kost»,
-og en «meieri minus melk/fløte/…»-regel gjør fallbacken mer skjør og vanskeligere å resonnere om. Den
-eksplisitte lista er trygg og forutsigbar: den fanger de reelle ostene, mens **melk, fløte, rømme,
-yoghurt og kefir bevisst IKKE står i lista** – de skal fortsatt til «Milk» (via melk-nøkkelordet og
-`meieri`-fallbacken). Smør/margarin forblir et dokumentert miljø-hull (ADR 0074), ikke meieri.
+Regelen har **ett bevisst unntak**: en «m» rett foran «ost» ekskluderes, slik at «-most»
+(eplemost/druemost/pæremost = juice) ALDRI feilklassifiseres som ost – det ville gitt juice ostens,
+helt gale, miljøavtrykk. Nesten ingen norsk ost har «m» rett foran «ost» (gammelost/mysost/pultost har
+l/s/t foran); det ene unntaket, **«kremost»**, står eksplisitt i navnelista (lag 1) og fanges før
+suffiks-regelen. Stammene foldes (chèvre→chevre) på lik linje med resten av lista (ADR 0086).
 
-Ukjente/uventede ostenavn som ikke står i lista faller fortsatt trygt tilbake på `meieri → "Milk"` med
-«bør reviewes»-begrunnelse – samme konservative oppførsel som før, og fanges av menneskelig review.
+**Hvorfor ikke en «alt meieri som ikke er flytende → ost»-regel?** En slik kategori-basert regel gjør
+`meieri`-fallbacken skjør og vanskeligere å resonnere om. Den navn-/suffiks-baserte tilnærmingen er
+forutsigbar: den fanger de reelle ostene, mens **melk, fløte, rømme, yoghurt og kefir bevisst IKKE
+matcher** (de ender ikke på «ost» og står ikke i lista) – de skal fortsatt til «Milk» (via
+melk-nøkkelordet og `meieri`-fallbacken). Smør/margarin forblir et dokumentert miljø-hull (ADR 0074).
+
+Ukjente ostenavn uten «ost»-suffiks som ikke står i lista faller fortsatt trygt tilbake på
+`meieri → "Milk"` med «bør reviewes»-begrunnelse – samme konservative oppførsel som før, fanget av
+menneskelig review.
 
 Tallet produseres fortsatt utelukkende deterministisk fra P&N-koden (prinsipp 9); dette er kun en
 retting av hvilken **kategori** en ost mappes til, ikke av selve miljøtallene.
