@@ -21,6 +21,7 @@ import {
   detectUncertainIngredientMatchReviewIssues,
   detectUnusedIngredientReviewIssues,
   evaluatePublication,
+  formatAgentInstructionLines,
   type CompositeIngredientLine,
   type DataCoverageLine,
   type KcalScalingFacts,
@@ -41,6 +42,7 @@ import {
   type RecipeDedupDecision,
   type RecipeStep,
   type RecipeStepGenerationResult,
+  type ReviewAgentInstruction,
   type ReviewIssue,
   type Score,
   type SkepticReview,
@@ -207,6 +209,16 @@ export interface WelfareSourceStorePort {
   list(): Promise<IngredientWelfareSource[]>;
 }
 
+/**
+ * Port for å LESE admin-beskjedene til neste kjøring (ADR 0160): fritekst-veiledning admin la igjen
+ * på review-beslutningene, materialisert av `apply-review-issues` som `instructions/<candidateId>.json`.
+ * Valgfri: smale tester kan utelate den (da flettes ingen beskjeder inn i promptene).
+ */
+export interface AdminInstructionsStorePort {
+  /** Beskjedene for en kandidat (tom liste hvis ingen artefakt). */
+  listFor(candidateId: string): Promise<ReviewAgentInstruction[]>;
+}
+
 /** Portene + injiserbar klokke/id-generator (modellklienten holdes utenfor – den er per steg). */
 export interface PipelineStores {
   candidates: CandidateStorePort;
@@ -234,6 +246,8 @@ export interface PipelineStores {
    * Velferdstallene er fortsatt deterministiske (prinsipp 9); kildedyret velger kun rubrikk.
    */
   welfareSources?: WelfareSourceStorePort;
+  /** Lesing av admin-beskjeder til neste kjøring (ADR 0160; valgfri – settes av fil-storen). */
+  adminInstructions?: AdminInstructionsStorePort;
   /** Kilderegisteret stegene slår opp i. Default: det delte registeret (@etisk-mat/sources);
    *  overstyres kun i tester (fixtures skal ikke inn i det reelle registeret). */
   sourceRecords?: SourceRecord[];
@@ -1444,10 +1458,13 @@ export async function runExplainStep(
  * ingredienslinjene med posisjon/navn/kategori/mengde og fritekst-fremgangsmåten. Navn og kategori
  * hentes fra ingredienskorpuset (Matvaretabellen + pipeline-utkast); ukjente faller tilbake på id-en.
  * Strukturerte forberedelser/tilbereding brukes når de finnes, ellers den flate `steps`-lista.
+ * `candidateId` (valgfri) henter i tillegg admin-beskjedene fra forrige vurderingsrunde (ADR 0160)
+ * via `stores.adminInstructions`, så de flettes inn i prompten ved re-kjøring.
  */
 export async function recipeGuidedStepContext(
   recipe: Pick<Recipe, "title" | "ingredients" | "preparationSteps" | "cookingSteps" | "steps">,
-  stores: Pick<PipelineStores, "ingredients">,
+  stores: Pick<PipelineStores, "ingredients" | "adminInstructions">,
+  candidateId?: string,
 ): Promise<GuidedStepGenerationContext> {
   const ingredients: GuidedStepGenerationContext["ingredients"] = [];
   for (const [position, line] of recipe.ingredients.entries()) {
@@ -1466,7 +1483,29 @@ export async function recipeGuidedStepContext(
     recipe.preparationSteps.length > 0 || recipe.cookingSteps.length > 0
       ? [...recipe.preparationSteps, ...recipe.cookingSteps]
       : recipe.steps;
-  return { recipeTitle: recipe.title, ingredients, freeformSteps };
+  const adminInstructions = await loadAdminInstructionLines(stores, candidateId);
+  return {
+    recipeTitle: recipe.title,
+    ingredients,
+    freeformSteps,
+    ...(adminInstructions.length > 0 ? { adminInstructions } : {}),
+  };
+}
+
+/**
+ * Admin-beskjedene for en kandidat som ferdig formaterte prompt-linjer (ADR 0160). Tom liste uten
+ * port/kandidat-id, og ved lesefeil: beskjedene er VEILEDNING – de skal aldri velte selve steget.
+ */
+async function loadAdminInstructionLines(
+  stores: Pick<PipelineStores, "adminInstructions">,
+  candidateId: string | undefined,
+): Promise<string[]> {
+  if (stores.adminInstructions === undefined || candidateId === undefined) return [];
+  try {
+    return formatAgentInstructionLines(await stores.adminInstructions.listFor(candidateId));
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -1503,7 +1542,7 @@ export async function runEquipStep(
   client: ModelClient,
   stores: PipelineStores,
 ): Promise<StepResult<{ recipe: Recipe; result: RecipeStepGenerationResult }>> {
-  const context = await recipeGuidedStepContext(recipe, stores);
+  const context = await recipeGuidedStepContext(recipe, stores, candidate.id);
   const generation = await generateGuidedSteps(context, client);
   if (!generation.data) {
     const halted = await haltCandidate(
@@ -1555,11 +1594,14 @@ export function recipeOverallConfidence(scores: readonly Score[]): number {
  * Bygger evidenspakke-oppsummeringen skeptikeren (ADR 0030) skal angripe: kilde, skårer (med
  * confidence, delskårer og forbehold) og begge forklaringene. Bygges deterministisk fra foreliggende
  * artefakter – skeptikeren henter ingen nye kilder, kun vurderer det som ligger her.
+ * `adminInstructions` (ADR 0160, valgfri) legger til admins beskjeder fra forrige vurderingsrunde,
+ * så skeptikeren kan kontrollere at de faktisk er fulgt i denne kjøringen.
  */
 export function recipeSkepticEvidenceSummary(
   recipe: Pick<Recipe, "source">,
   scores: readonly Score[],
   explanation: Explanation,
+  adminInstructions: readonly string[] = [],
 ): string {
   const lines = [
     `Kilde: ${recipe.source.title}${recipe.source.sourceRecordId ? ` (${recipe.source.sourceRecordId})` : ""}.`,
@@ -1572,6 +1614,13 @@ export function recipeSkepticEvidenceSummary(
   ];
   if (explanation.caveats.length > 0) {
     lines.push(`Forbehold: ${explanation.caveats.join(" | ")}`);
+  }
+  if (adminInstructions.length > 0) {
+    lines.push(
+      "",
+      "Beskjeder fra redaksjonen (forrige vurderingsrunde) – kontroller at de er fulgt:",
+      ...adminInstructions.map((instruction) => `- ${instruction}`),
+    );
   }
   return lines.join("\n");
 }
@@ -1613,7 +1662,12 @@ export async function runReviewStep(
     {
       subjectType: "recipe",
       subjectDescription: recipeSubjectDescription(recipe),
-      evidenceSummary: recipeSkepticEvidenceSummary(recipe, scores, explanation),
+      evidenceSummary: recipeSkepticEvidenceSummary(
+        recipe,
+        scores,
+        explanation,
+        await loadAdminInstructionLines(stores, candidate.id),
+      ),
     },
     client,
   );

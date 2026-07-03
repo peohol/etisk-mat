@@ -11,10 +11,13 @@ import {
   type RecipeReviewDecisionType,
   type ScoreDimension,
 } from "@etisk-mat/domain";
+import { Ingredient } from "@etisk-mat/domain";
+import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import {
   findPipelineDir,
   loadPipelineAdminData,
   readJsonFile,
+  readJsonFiles,
   type PipelineCandidateView,
 } from "./pipeline-admin";
 
@@ -190,6 +193,50 @@ export function loadCandidateRecipe(
   if (!recipeRaw || typeof recipeRaw !== "object") return undefined;
   const parsed = Recipe.safeParse((recipeRaw as { recipe?: unknown }).recipe);
   return parsed.success ? parsed.data : undefined;
+}
+
+/**
+ * Navn-oppslag for review-problemene: `linePosition` → ingrediensnavn og `ingredientId` → navn.
+ * Lar review-flaten skrive «Fetaost mangler dyrevelferdsdata» i stedet for «… (linje 2)» / «Ingrediensen
+ * på linje 2 …» (repo-eier-tilbakemelding). Navnene hentes fra kandidatens egne ingrediens-utkast på disk
+ * (autoritativt for akkurat denne oppskriften) unionert med Matvaretabellen-korpuset. Best-effort:
+ * ukjente id-er utelates, og visningen faller da tilbake til linjenummeret.
+ */
+export interface CandidateIngredientNames {
+  byLinePosition: Map<number, string>;
+  byIngredientId: Map<string, string>;
+}
+
+/** Bygger navn-oppslaget for en kandidat (ren I/O mot fil-køen + korpuset). Tomt ved manglende data. */
+export function loadCandidateIngredientNames(
+  candidateId: string,
+  baseDir = findPipelineDir(),
+): CandidateIngredientNames {
+  const empty: CandidateIngredientNames = {
+    byLinePosition: new Map(),
+    byIngredientId: new Map(),
+  };
+  if (!baseDir) return empty;
+
+  // id → kanonisk navn: Matvaretabellen-korpuset + kandidatens egne utkast (utkast vinner ved kollisjon).
+  const nameById = new Map<string, string>();
+  for (const ingredient of matvaretabellenImport.ingredients) {
+    nameById.set(ingredient.id, ingredient.canonicalName);
+  }
+  for (const { value } of readJsonFiles(path.join(baseDir, "ingredients"))) {
+    const parsed = Ingredient.safeParse(value);
+    if (parsed.success) nameById.set(parsed.data.id, parsed.data.canonicalName);
+  }
+
+  const recipe = loadCandidateRecipe(candidateId, baseDir);
+  const byLinePosition = new Map<number, string>();
+  if (recipe) {
+    recipe.ingredients.forEach((line, linePosition) => {
+      const name = nameById.get(line.ingredientId);
+      if (name) byLinePosition.set(linePosition, name);
+    });
+  }
+  return { byLinePosition, byIngredientId: nameById };
 }
 
 /** En kandidat i reviewkøen, eventuelt med admins beslutning. */

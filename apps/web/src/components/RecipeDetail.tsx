@@ -282,6 +282,7 @@ export function RecipeDetail({
   image = null,
   imageEditor = null,
   admin = null,
+  adminPreview = false,
 }: {
   recipe: RecipeView;
   chips: RecipeCardChip[];
@@ -304,6 +305,12 @@ export function RecipeDetail({
   imageEditor?: ReactNode;
   /** Admin-verktøy (ADR 0152): redigering, skjul/vis/slett, angre. Kalleren gater på admin. */
   admin?: RecipeAdminData | null;
+  /**
+   * Innbygd forhåndsvisning på admin-vurderingssiden (ADR 0160): siden rendres NØYAKTIG som den
+   * ferdige oppskriftssiden, men uten navigasjonen ut av vurderingen (tilbakelenke og
+   * «Start veiledning» – veiledningssiden finnes først når oppskriften er publisert).
+   */
+  adminPreview?: boolean;
 }) {
   const [servings, setServings] = useState(recipe.servings);
   // Admin-redigering (ADR 0152): når den er PÅ, erstattes hele innholdet av redigeringsflaten.
@@ -530,7 +537,9 @@ export function RecipeDetail({
     recipe.rating && recipe.rating.count > 0 ? (
       <RatingStars average={recipe.rating.average} count={recipe.rating.count} size={16} />
     ) : null;
-  const actionsRow = (
+  // I forhåndsvisningen på vurderingssiden finnes ikke veiledningssiden ennå (krever publisert
+  // oppskrift), så handlingsraden utelates der.
+  const actionsRow = adminPreview ? null : (
     <div
       style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20, alignItems: "center" }}
     >
@@ -546,12 +555,18 @@ export function RecipeDetail({
     </div>
   );
 
+  const backLink = adminPreview ? null : (
+    <Link href="/oppskrifter" className="emd-back">
+      <Icon name="back" size={15} /> Oppskrifter
+    </Link>
+  );
+
+  const pageClassName = adminPreview ? "emd-page emd-page--embed" : "emd-page";
+
   if (admin && adminEditing) {
     return (
-      <div className="emd-page">
-        <Link href="/oppskrifter" className="emd-back">
-          <Icon name="back" size={15} /> Oppskrifter
-        </Link>
+      <div className={pageClassName}>
+        {backLink}
         <RecipeAdminBar data={admin} editing onToggleEditing={setAdminEditing} />
         <RecipeAdminEditorHost data={admin} onClose={() => setAdminEditing(false)} />
       </div>
@@ -559,10 +574,8 @@ export function RecipeDetail({
   }
 
   return (
-    <div className="emd-page">
-      <Link href="/oppskrifter" className="emd-back">
-        <Icon name="back" size={15} /> Oppskrifter
-      </Link>
+    <div className={pageClassName}>
+      {backLink}
 
       {admin ? (
         <RecipeAdminBar data={admin} editing={false} onToggleEditing={setAdminEditing} />

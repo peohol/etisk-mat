@@ -253,12 +253,13 @@ describe("planReviewResolutions", () => {
         canonicalUnit: "g",
       }),
     ]);
-    // Utstyr som verken nevnes eller impliseres av stegene ⇒ unused_equipment. «Stekepanne» har
-    // ingen dekning i «Kok alt.» (kjele er derimot IMPLISERT av «kok», ADR 0154, og flagges ikke).
-    const recipe = Recipe.parse({ ...base, equipment: ["Kjele", "Stekepanne"] });
+    // Ikke-implisitt utstyr som verken nevnes eller impliseres av stegene ⇒ unused_equipment.
+    // «Vaffeljern» har ingen dekning i «Kok alt.» (kjele er derimot IMPLISERT av «kok», ADR 0154, og
+    // flagges ikke; implisitt standardredskap flagges nå aldri som ubrukt – repo-eier-presisering).
+    const recipe = Recipe.parse({ ...base, equipment: ["Kjele", "Vaffeljern"] });
     const issues = detectEquipmentReviewIssues("cand-1", recipe.equipment, recipe.steps, TS);
     expect(issues.find((i) => i.equipmentName === "Kjele")).toBeUndefined();
-    const panneIssue = issues.find((i) => i.equipmentName === "Stekepanne")!;
+    const panneIssue = issues.find((i) => i.equipmentName === "Vaffeljern")!;
     expect(panneIssue.kind).toBe("unused_equipment");
     const plan = planReviewResolutions(recipe, issues, [resolution(panneIssue.id, "remove")], NOW);
 
@@ -281,16 +282,17 @@ describe("planReviewResolutions", () => {
     ]);
     const recipe = Recipe.parse({
       ...base,
-      // «Rivjern» impliseres ikke av «Kok alt.» ⇒ unused (kjele ville vært implisert av «kok»).
-      equipment: ["Rivjern"],
+      // «Vaffeljern» (ikke-implisitt) impliseres ikke av «Kok alt.» ⇒ unused. (Implisitt redskap som
+      // rivjern flagges nå aldri – repo-eier-presisering –, så vi bruker et ekte spesialutstyr her.)
+      equipment: ["Vaffeljern"],
       structuredSteps: [
-        // gather_equipment-steget + per-steg `equipment` ville ellers fortsatt vist «Rivjern».
+        // gather_equipment-steget + per-steg `equipment` ville ellers fortsatt vist «Vaffeljern».
         {
           id: "s-eq",
           order: 0,
           kind: "gather_equipment",
-          text: "Finn utstyr: Rivjern.",
-          equipment: ["Rivjern"],
+          text: "Finn utstyr: Vaffeljern.",
+          equipment: ["Vaffeljern"],
         },
         {
           id: "s-0",
@@ -298,7 +300,7 @@ describe("planReviewResolutions", () => {
           kind: "cook",
           text: "Salt.",
           ingredientRefs: [{ recipeIngredientPosition: 0 }],
-          equipment: ["Rivjern"],
+          equipment: ["Vaffeljern"],
         },
       ],
     });

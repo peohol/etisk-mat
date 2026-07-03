@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  agentInstructionsFromResolutions,
   buildBorrowedNutritionEvidence,
   buildRecipeSubmission,
   planReviewResolutions,
@@ -22,6 +23,7 @@ import {
   loadCandidate,
   loadReviewIssues,
   saveAdminEvidence,
+  saveAdminInstructions,
   saveReviewIssues,
   updateImportedRecipe,
 } from "./fileStores";
@@ -235,7 +237,17 @@ export async function handleApplyReviewIssues(
       }
     }
 
+    // Admin-beskjeder til neste kjøring (ADR 0160): resolusjonenes `notes` materialiseres som
+    // instructions-artefakt, som KI-stegene (utstyr/veiledede steg + skeptiker) fletter inn i
+    // promptene. Skrives ALLTID for kandidater med resolusjoner (også tom liste – da SLETTES et
+    // ev. utdatert artefakt), så beskjedene alltid speiler gjeldende resolusjoner.
+    const instructions = agentInstructionsFromResolutions(candidateResolutions, issues);
+    if (instructions.length > 0) {
+      lines.push(`      ${instructions.length} beskjed(er) til agentene ved neste kjøring.`);
+    }
+
     if (!dryRun) {
+      await saveAdminInstructions(baseDir, candidateId, instructions);
       if (recipeUpdated) await updateImportedRecipe(baseDir, plan.recipe);
       if (evidenceCount > 0) await saveAdminEvidence(baseDir, plan.evidenceToWrite);
       // Underoppskrifter (incorporate_subrecipe): id/tidsstempel settes her, deretter inn i innboksen.

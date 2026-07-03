@@ -19,6 +19,12 @@ export interface GuidedStepGenerationContext {
   ingredients: GuidedStepIngredientContext[];
   /** Fritekst-fremgangsmåten fra oppskriften (ett steg per element). */
   freeformSteps: string[];
+  /**
+   * Beskjeder fra redaksjonen (admin) fra forrige vurderingsrunde (ADR 0160), ferdig formatert som
+   * «kontekst: beskjed»-linjer. Flettes inn som en egen, tydelig seksjon i prompten så agenten
+   * faktisk tar hensyn til dem ved re-kjøring. Utelatt/tom ⇒ ingen seksjon (uendret prompt).
+   */
+  adminInstructions?: string[];
 }
 
 /** Formaterer én ingredienslinje for prompten. Uspesifiserte mengder (ADR 0054) har ingen mengde. */
@@ -78,8 +84,13 @@ export function guidedStepGenerationPrompt(ctx: GuidedStepGenerationContext): st
     "- R6: Krydder kan kun deles med annet krydder som tilsettes samtidig; aldri i samme beholder",
     "  som ikke-krydderingredienser.",
     "- R7: Væsker kan kun deles med andre væsker som tilsettes samtidig.",
-    "- R8: Utstyrslisten skal være komplett (inkludert alle beholderne fra R1–R7), og",
-    "  tilberedingstrinnene skal referere utstyret slik at brukeren vet hva som brukes når.",
+    "- R8: Utstyrslisten skal være komplett (inkludert alle beholderne fra R1–R7). Trinnene skal",
+    "  referere IKKE-IMPLISITT utstyr (mellomlagringsbeholdere, kokekar, ovn og spesialutstyr som",
+    "  blender, mandolin, foodprosessor) slik at brukeren vet hva som brukes når. Selvforklarende",
+    "  standardredskap (kniv, skjærefjøl, rivjern, måleskjeer, kjøkkenvekt, stekepanne, stekespade)",
+    "  skrives derimot IKKE inn i trinnteksten – de står KUN på lista (R11/R13). Skillet: er bruken",
+    "  gitt av selve handlingen? → implisitt, kun på lista. Krever den en forklaring (en beholder å",
+    "  fylle, et apparat å slå på)? → skriv den inn i trinnet OG på lista. Dette motsier ikke R11/R13.",
     "- R9: Anta standard kjøkkenutstyr; ikke innfør spesialutstyr uten grunnlag i trinnene.",
     "- R10: UTLED IMPLISITT UTSTYR fra handlingene, selv når oppskriften ikke nevner det:",
     "  kutting/hakking/deling → kniv + skjærefjøl; koking → kjele/gryte; steking → stekepanne",
@@ -143,6 +154,18 @@ export function guidedStepGenerationPrompt(ctx: GuidedStepGenerationContext): st
     "- Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.",
     '- Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.',
     "",
+    // Beskjeder fra redaksjonen (ADR 0160): admins veiledning fra forrige vurderingsrunde. Legges
+    // rett før oppskriften så de leses i kontekst av den. Kun veiledning for tolkningen – aldri
+    // kildefakta (tall hentes fortsatt deterministisk, prinsipp 9).
+    ...(ctx.adminInstructions !== undefined && ctx.adminInstructions.length > 0
+      ? [
+          "## Beskjeder fra redaksjonen (FØLG DISSE)",
+          "Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne",
+          "kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):",
+          ...ctx.adminInstructions.map((instruction) => `- ${instruction}`),
+          "",
+        ]
+      : []),
     `## Oppskrift: ${ctx.recipeTitle}`,
     "Ingredienser (posisjon i klammer):",
     ...ctx.ingredients.map(formatIngredient),

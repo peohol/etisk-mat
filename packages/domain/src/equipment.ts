@@ -195,6 +195,16 @@ export const EQUIPMENT_VOCABULARY: readonly CanonicalEquipment[] = [
     stems: ["blender", "stavmikser", "foodprosessor", "kjøkkenmaskin", "hurtigmikser"],
     requireListed: true,
   },
+  {
+    // Spesialutstyr: bruken er IKKE implisitt (ingen `impliedByActions`), så den MÅ omtales i et
+    // trinn og stå på lista (R8/R11). Uten mandolin gjøres finsnitting for hånd, så den skal ikke
+    // antas stilltiende.
+    id: "mandolin",
+    label: "mandolin",
+    kind: "appliance",
+    stems: ["mandolin", "mandolinjern"],
+    requireListed: true,
+  },
   { id: "kjevle", label: "kjevle", kind: "tool", stems: ["kjevle"], impliedByActions: /(?<![\p{L}])kjevl/iu },
   {
     id: "serveringsfat",

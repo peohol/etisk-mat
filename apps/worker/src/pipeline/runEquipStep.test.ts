@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Ingredient, Recipe, RecipeCandidate } from "@etisk-mat/domain";
 import { createStubModelClient, type ModelClient } from "@etisk-mat/agents";
-import { deriveRecipeEquipment, runEquipStep } from "./steps";
+import { deriveRecipeEquipment, recipeGuidedStepContext, runEquipStep } from "./steps";
 import type { PipelineStores } from "./steps";
 
 const TS = "2026-06-13T00:00:00.000Z";
@@ -197,5 +197,47 @@ describe("runEquipStep", () => {
     expect(result.outcome).toBe("halted");
     expect(result.candidate.status).toBe("explained");
     expect(result.data).toBeUndefined();
+  });
+});
+
+describe("recipeGuidedStepContext – admin-beskjeder (ADR 0160)", () => {
+  it("henter beskjedene for kandidaten via porten og formaterer «kontekst: beskjed»", async () => {
+    const withInstructions: PipelineStores = {
+      ...stores({ candidates: [] }),
+      adminInstructions: {
+        listFor: (candidateId) =>
+          Promise.resolve(
+            candidateId === "cand-1"
+              ? [
+                  {
+                    issueId: "issue-1",
+                    action: "requeue" as const,
+                    instruction: "Del løken i tynnere skiver.",
+                    context: "Ubrukt utstyr: «bolle»",
+                    recordedAt: TS,
+                  },
+                ]
+              : [],
+          ),
+      },
+    };
+    const context = await recipeGuidedStepContext(recipe(), withInstructions, "cand-1");
+    expect(context.adminInstructions).toEqual([
+      "Ubrukt utstyr: «bolle»: Del løken i tynnere skiver.",
+    ]);
+    // Uten kandidat-id (eller uten port) utelates feltet helt.
+    const withoutId = await recipeGuidedStepContext(recipe(), withInstructions);
+    expect(withoutId.adminInstructions).toBeUndefined();
+    const withoutPort = await recipeGuidedStepContext(recipe(), stores({ candidates: [] }), "cand-1");
+    expect(withoutPort.adminInstructions).toBeUndefined();
+  });
+
+  it("svelger lesefeil fra porten (beskjeder er veiledning, aldri blokkerende)", async () => {
+    const failing: PipelineStores = {
+      ...stores({ candidates: [] }),
+      adminInstructions: { listFor: () => Promise.reject(new Error("boom")) },
+    };
+    const context = await recipeGuidedStepContext(recipe(), failing, "cand-1");
+    expect(context.adminInstructions).toBeUndefined();
   });
 });

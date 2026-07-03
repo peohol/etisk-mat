@@ -1597,6 +1597,12 @@ a.em-srctag:hover {
   margin: 0 auto;
   padding: 36px 28px 80px;
 }
+/* Innbygd forhåndsvisning av oppskriftssiden på admin-vurderingssiden (ADR 0160): samme innhold,
+   men uten egen sidebredde/-luft – rammen eies av vurderingssiden. */
+.em-app .emd-page--embed {
+  max-width: none;
+  padding: 4px 2px 20px;
+}
 .emd-pagehead {
   display: flex;
   align-items: flex-end;

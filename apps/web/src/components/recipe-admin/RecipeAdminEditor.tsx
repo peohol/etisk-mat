@@ -207,6 +207,9 @@ export default function RecipeAdminEditor({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // Kandidat-modus (ADR 0160): samme flate på vurderingssiden, men uten de publisert-avhengige
+  // delene (byttealternativer + «helt ny ingrediens»-agentsporet – de håndteres av problemkortene).
+  const isCandidate = data.target.kind === "candidate";
 
   // ── Detaljer ────────────────────────────────────────────────────────────────
   const [title, setTitle] = useState(data.title);
@@ -432,6 +435,7 @@ export default function RecipeAdminEditor({
     const payload: RecipeAdminEditPayload = {
       recipeId: data.recipeId,
       slug: data.slug,
+      ...(data.target.kind === "candidate" ? { candidateId: data.target.candidateId } : {}),
       lines: lines.map((line) => ({
         position: line.position,
         ...(line.removed ? { removed: true } : {}),
@@ -707,7 +711,7 @@ export default function RecipeAdminEditor({
                   style={{ ...inputStyle, fontSize: 12.5, width: "100%", maxWidth: 420 }}
                 />
               ) : null}
-              {!line.removed ? (
+              {!line.removed && !isCandidate ? (
                 <SubstitutionEditor
                   recipeId={data.recipeId}
                   slug={data.slug}
@@ -797,7 +801,7 @@ export default function RecipeAdminEditor({
                 ])
               }
             />
-            {!showNewIngredient ? (
+            {isCandidate ? null : !showNewIngredient ? (
               <button
                 type="button"
                 className="em-btn em-btn--ghost em-btn--sm"

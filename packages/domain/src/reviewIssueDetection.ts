@@ -205,6 +205,19 @@ export function detectEquipmentReviewIssues(
   // Retning 1: oppført, men ikke brukt/implisert.
   for (const equipmentName of equipment) {
     const canonical = canonicalizeEquipmentName(equipmentName);
+    // Standardredskap (håndredskap som impliseres av en handling, R10/R11 – kniv, skjærefjøl, rivjern,
+    // måleskjeer, kjøkkenvekt, sleiv, stekespade …) hører KUN hjemme på utstyrslista og skrives bevisst
+    // ALDRI inn i trinnteksten. Handlings-heuristikken deres er dessuten bevisst løs (måling/veiing/
+    // røring), så «nevnes ikke i stegene» er ikke et ekte «ubrukt»-funn – de skal aldri gi støy her
+    // (repo-eier-tilbakemelding). Avgrenset til `tool` UTEN `requireListed`: vesentlig utstyr med
+    // impliedByActions (ovn, kjele, gryte, stekepanne, dørslag, målebeger, blender …) sjekkes fortsatt
+    // – står det på lista uten at verken handlingen eller navnet finnes i stegene, er det ekte ubrukt
+    // (Codex-review PR #470: en ovn på en komfyr-oppskrift skal fortsatt varsles).
+    const isStandardHandTool =
+      canonical?.impliedByActions !== undefined &&
+      canonical.kind === "tool" &&
+      canonical.requireListed !== true;
+    if (isStandardHandTool) continue;
     const mentioned =
       equipmentMentioned(equipmentName, foldedStepsText) ||
       (canonical !== undefined &&

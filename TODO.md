@@ -230,6 +230,32 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > `pooreNemecek.test.ts` låser feta/mozzarella/… → «Cheese» og de flytende meieriproduktene → «Milk».
 > Feta (importert i PR #469) får miljøraden regenerert deterministisk til «Cheese» (ingen LLM). På
 > `main` var kun parmesan/gulost mappet fra før, begge allerede korrekt.
+> **Klarere review-flate (2026-07-03, repo-eier-tilbakemelding):** (1) **Utstyr:** presisert regelen
+> (prompt R8 + detektor) – implisitt standardredskap (kniv, fjøl, rivjern, måleskjeer, kjøkkenvekt,
+> stekepanne, stekespade) flagges nå ALDRI som «ubrukt utstyr» (hører kun på lista, aldri i stegteksten);
+> kun ikke-implisitt utstyr (mellomlagringsbeholdere + spesialutstyr som blender/mandolin) må omtales i
+> stegene. Løser den selvmotsigende regelen som ga for mange utstyrs-problemer. (2) **Navngitte
+> review-problemer:** admin-review-siden skriver nå «Fetaost – mangler dyrevelferdsdata» / «Fetaost er
+> animalsk» i stedet for «(linje 2)» / «Ingrediensen på linje 2 …».
+> **Vurderingssiden redesignet (2026-07-03, ADR 0160 – repo-eier-spec):** `/admin/pipeline/[candidateId]`
+> viser nå kandidaten øverst NØYAKTIG som den ferdige oppskriftssiden (`pipelineRecipeView` +
+> `RecipeDetail` i `adminPreview`-modus), med lagrede beslutninger deterministisk regnet inn
+> (`planReviewResolutions`, ADR 0149-paritet) og admin-overlegget anvendt sist – og med ADR
+> 0152-redigeringen GJENBRUKT for kandidater (`RecipeAdminTarget`; overlegget følger med til
+> publisering; byttealternativer/«ny ingrediens»/skjul-slett er av i kandidat-modus). Problemene er
+> trekkspill-kort (ett åpent, åpnet kort scrolles til midten, røde blokkere øverst, første uavgjorte
+> åpent): lagret kort lukkes og blir GRØNT med «hva skjer videre»-forklaring, og «Gjenåpne og
+> rediger» forhåndsutfyller forrige input fra audit-loggen (ADR 0122) i stedet for å nullstille.
+> NYTT: «Beskjed til systemet»-feltet på hvert kort når nå faktisk agentene – `apply-review-issues`
+> materialiserer resolusjonenes `notes` som `data/pipeline/instructions/<candidateId>.json`, som
+> flettes inn i utstyrs-/steg-prompten (`guided-step-generation@0.7.0`, egen «Beskjeder fra
+> redaksjonen»-seksjon) og skeptiker-evidenspakken; «kun beskjed» = «La systemet ordne det» + tekst
+> gir grønt kort. Egen «Send til ny kjøring»-seksjon med eksplisitt knapp (ADR 0158-kontrakten) og
+> ærlig utfall (varslet / ikke slått på / kom ikke fram). Beslutningshistorikk-seksjonen er fjernet
+> fra siden (loggen består og driver forhåndsutfyllingen). Dekker punktene (a)+(b) fra
+> tilbakemeldingen over (handlingshint per valg + eksplisitt re-kjøring med feedback).
+> **Gjenstår fra tilbakemeldingen:** undersøke agent-feilene fra PR #469 (venter på detaljer fra
+> repo-eier – de lå i agentens økt, ikke i PR-en).
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

@@ -13,7 +13,7 @@ import {
   handleApplyReviewIssues,
   staticResolutionsPort,
 } from "./applyReviewIssuesCli";
-import { loadAdminEvidence, saveAdminEvidence } from "./fileStores";
+import { loadAdminEvidence, loadAdminInstructions, saveAdminEvidence } from "./fileStores";
 import { EvidenceItem } from "@etisk-mat/domain";
 import { existsSync } from "node:fs";
 
@@ -202,6 +202,55 @@ describe("handleApplyReviewIssues", () => {
     // Codex P2: requeue ble før bare bedt om å «kjøre reassess» (som kun tar publiserte) – nå
     // re-inntas den korrigerte kandidaten faktisk slik at skåring → … → review kjøres på nytt.
     expect(await readCandidateStatus()).toBe("evidence_gathered");
+  });
+
+  it("materialiserer resolusjonenes notes som agent-beskjeder, og sletter dem når notatene forsvinner (ADR 0160)", async () => {
+    await seed();
+    const [illDefined] = ISSUES;
+    const result = await handleApplyReviewIssues(baseDir, {
+      now: () => new Date(NOW),
+      createId: () => "99999999-9999-4999-8999-999999999999",
+      resolutions: staticResolutionsPort([
+        resolution(illDefined!.id, "requeue", { notes: "Bruk 2 ss olje, ikke «litt»." }),
+      ]),
+    });
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("1 beskjed(er) til agentene ved neste kjøring");
+
+    const instructions = await loadAdminInstructions(baseDir, CANDIDATE_ID);
+    expect(instructions).toHaveLength(1);
+    expect(instructions[0]).toMatchObject({
+      issueId: illDefined!.id,
+      action: "requeue",
+      instruction: "Bruk 2 ss olje, ikke «litt».",
+    });
+    // Konteksten er issue-etiketten, så agenten vet hva beskjeden gjelder.
+    expect(instructions[0]?.context).toBeTruthy();
+
+    // Neste apply for samme kandidat uten notater ⇒ artefaktet slettes (ingen utdaterte beskjeder).
+    // (Issuet ble re-inntatt over; re-seed issuene som åpne så resolusjonen fortsatt kobles.)
+    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: ISSUES });
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, CANDIDATE);
+    await handleApplyReviewIssues(baseDir, {
+      now: () => new Date(NOW),
+      createId: () => "99999999-9999-4999-8999-999999999998",
+      resolutions: staticResolutionsPort([resolution(illDefined!.id, "dismiss")]),
+    });
+    expect(await loadAdminInstructions(baseDir, CANDIDATE_ID)).toHaveLength(0);
+    expect(existsSync(path.join(baseDir, "instructions", `${CANDIDATE_ID}.json`))).toBe(false);
+  });
+
+  it("dry-run skriver INGEN agent-beskjeder", async () => {
+    await seed();
+    const [illDefined] = ISSUES;
+    await handleApplyReviewIssues(baseDir, {
+      dryRun: true,
+      now: () => new Date(NOW),
+      resolutions: staticResolutionsPort([
+        resolution(illDefined!.id, "requeue", { notes: "Bruk 2 ss olje." }),
+      ]),
+    });
+    expect(existsSync(path.join(baseDir, "instructions", `${CANDIDATE_ID}.json`))).toBe(false);
   });
 
   it("enter_data skriver et kildebelagt admin-bevis (lesbart av bevis-oppslagene) og løser issuet", async () => {

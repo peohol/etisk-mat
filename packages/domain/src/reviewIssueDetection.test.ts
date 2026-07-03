@@ -151,20 +151,21 @@ describe("detectRecipeShapeReviewIssues", () => {
 });
 
 describe("detectEquipmentReviewIssues", () => {
-  it("flagger utstyr som ikke nevnes i stegene, men ikke det som brukes", () => {
+  it("flagger ikke-implisitt utstyr som ikke nevnes i stegene, men ikke det som brukes", () => {
     const issues = detectEquipmentReviewIssues(
       "cand-1",
-      ["Kjele", "Stor bolle", "Stekepanne"],
+      ["Kjele", "Stor bolle", "Vaffeljern"],
       ["Kok pastaen i kjelen.", "Visp sausen i bollen."],
       TS,
     );
-    // Kjele → «kjelen», Stor bolle → «bollen» (hovednavn); Stekepanne nevnes ikke.
-    expect(issues.map((i) => i.equipmentName)).toEqual(["Stekepanne"]);
+    // Kjele → «kjelen» (implisitt, aldri flagget), Stor bolle → «bollen» (nevnt); Vaffeljern (ikke-
+    // implisitt spesialutstyr) nevnes ikke og flagges. Implisitt redskap gir aldri støy (repo-eier).
+    expect(issues.map((i) => i.equipmentName)).toEqual(["Vaffeljern"]);
     const [issue] = issues;
     expect(issue?.kind).toBe("unused_equipment");
     expect(issue?.severity).toBe("warning");
     expect(issue?.subjectType).toBe("equipment");
-    expect(issue?.id).toBe("issue-cand-1-unused_equipment-stekepanne");
+    expect(issue?.id).toBe("issue-cand-1-unused_equipment-vaffeljern");
   });
 
   it("tom utstyrsliste gir ingen issues", () => {
