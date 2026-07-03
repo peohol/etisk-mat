@@ -414,6 +414,24 @@ export async function updateImportedRecipe(baseDir: string, recipe: Recipe): Pro
 }
 
 /**
+ * Skriver kandidatens ARBEIDSKOPI av oppskriften (`work/<id>/recipe.json`) – den UVALGTE (rå) `Recipe`
+ * pipeline-stegene (bevis/skåring/forklaring/utstyr/review) faktisk leser. Det importerte utkastet
+ * (`recipes/<recipeId>.json`) er fasiten som publiseres, men stegene arbeider på arbeidskopien, så de
+ * to MÅ holdes i takt når oppskriften endres utenfor et vanlig steg (f.eks. `apply-review-issues` som
+ * legger inn admins `set_quantity`/`choose_match`/`link_subrecipe`): uten dette ville en requeue re-
+ * skåret den UTDATERTE arbeidskopien. Skrives KUN når arbeidsmappa finnes (kandidaten er reell).
+ */
+export async function saveWorkRecipe(
+  baseDir: string,
+  candidateId: string,
+  recipe: Recipe,
+): Promise<void> {
+  const dir = path.join(baseDir, "work", candidateId);
+  if (!existsSync(dir)) return;
+  await writeJson(path.join(dir, "recipe.json"), validateOrThrow(Recipe, recipe, "Recipe"));
+}
+
+/**
  * Filnavnet for live-katalog-allowlisten (ADR 0157). Speilet i repository-seeden
  * (`publishedCorpusSeed.ts`, `LIVE_CATALOG_ALLOWLIST_FILE`) som LESER den.
  */

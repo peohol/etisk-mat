@@ -23,7 +23,8 @@ import type {
  * Idempotent og trygt: hver beslutning valideres mot domeneskjemaet før den anvendes; en ugyldig
  * beslutning hoppes over med en grunn (korrumperer aldri oppskriften), og en beslutning på et issue som
  * ikke er åpent ignoreres. Foreløpig effektueres de handlingene som lukker loopen for de formbaserte
- * issuene: `set_quantity` (recipe_line), `remove` (recipe_line → fjern ingredienslinjen, ELLER equipment
+ * issuene: `set_quantity` (recipe_line → ny mengde + `requeue` for re-skåring mot den nye massen),
+ * `remove` (recipe_line → fjern ingredienslinjen, ELLER equipment
  * → fjern utstyret fra `recipe.equipment`, f.eks. unused_equipment), `dismiss` og `requeue`. Øvrige
  * handlinger rapporteres som «ikke effektuert ennå» til de respektive issue-typene kobles på.
  */
@@ -302,6 +303,13 @@ export function planReviewResolutions(
         }
         nextIngredients[linePosition] = built.line;
         recipeChanged = true;
+        // En ny mengde endrer linjens MASSE, som alle masse-vektede skårer bygger på (næring/miljø/pris).
+        // Be derfor om re-kjøring så retten re-skåres mot den nye mengden FØR den kan publiseres – ellers
+        // ville `apply-recipe-reviews` publisert skårer beregnet uten (eller med feil) masse for linjen.
+        // Kritisk for mal-uten-mengder-ruten (ADR 0163/0164): der har kandidaten ingen skårer i det hele
+        // tatt (den gikk canonicalized → needs_review), så set_quantity + requeue er nettopp det som tar
+        // den gjennom bevis → skåring → review for første gang.
+        requeue = true;
         resolvedIssueIds.push(issueId);
         outcomes.push({ issueId, action, applied: true });
         break;

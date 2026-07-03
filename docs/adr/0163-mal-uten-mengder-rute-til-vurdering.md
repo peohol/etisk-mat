@@ -1,6 +1,7 @@
 # ADR 0163: Oppskrifter der alle mengder er uspesifiserte – rute til vurdering, ikke datautfylling
 
-- Status: Foreslått retning (strakstiltak gjennomført; hovedimplementasjonen tas som egen PR)
+- Status: Vedtatt (retningsvalg). Strakstiltak gjennomført her; hovedimplementasjonen (alternativ 3)
+  er nå gjennomført og dokumentert i ADR 0164.
 - Dato: 2026-07-03
 - Bakgrunn: Fase A-funn #3 («Stekt ris», skjerpet av Codex på PR #457); ADR 0093/0095/0098 (gate og
   fill-in), ADR 0160 (vurderingssiden).

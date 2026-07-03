@@ -2,9 +2,10 @@ import { mkdtemp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { Recipe, SourceRecord } from "@etisk-mat/domain";
+import { Recipe, ReviewResolution, SourceRecord } from "@etisk-mat/domain";
 import { handleStart, handleStatus, handleSubmit } from "./pipelineCli";
-import { listCandidates, loadCandidate } from "./fileStores";
+import { handleApplyReviewIssues, staticResolutionsPort } from "./applyReviewIssuesCli";
+import { listCandidates, loadCandidate, loadReviewIssues } from "./fileStores";
 
 const TS = "2026-06-12T12:00:00.000Z";
 
@@ -340,6 +341,172 @@ describe("pipeline-CLI (fil-håndtrykket, ADR 0053)", () => {
     const wrong = await handleSubmit(candidateId, "evidence", baseDir, testIo);
     expect(wrong.ok).toBe(false);
     expect(wrong.message).toContain("krever «canonicalized»");
+  });
+
+  it("mal uten mengder: canonicalized → needs_review → set_quantity → requeue → skår → normalt utfall (ADR 0163/0164)", async () => {
+    // En 100 %-uspesifisert «komponer selv»-mal (jf. «Stekt ris», Fase A-funn #3): begge linjene er
+    // «etter smak». Bevissteget skal rute den til INNHOLDS-review (needs_review) med «uklar mengde»-
+    // blockere – IKKE til datautfyllings-køen (blocked_on_ingredients), som fill-in aldri kan tømme.
+    const testIo = { ...io(), nutritionEvidence: undefined }; // ekte Matvaretabellen-bevis ⇒ skår finnes
+    const templateExtract = {
+      title: "Linsestuing (komponer selv)",
+      language: "nb",
+      ingredientLines: ["røde linser etter smak", "salt etter smak"],
+      steps: ["Kok linsene møre.", "Smak til med salt."],
+      servings: 2,
+      sourceUrl: INBOX_ITEM.sourceUrl,
+    };
+    const templateRecipe = {
+      id: "recipe-linsestuing-mal",
+      title: "Linsestuing",
+      slug: "linsestuing-mal",
+      servings: 2,
+      ingredients: [
+        { ingredientId: "ing-rode-linser", unspecifiedQuantity: true, note: "etter smak" },
+        { ingredientId: "ing-salt", unspecifiedQuantity: true, note: "etter smak" },
+      ],
+      steps: ["Kok linsene møre.", "Smak til med salt."],
+      source: {
+        id: "src-meta-mal",
+        sourceType: "manual_entry",
+        title: "Godkjent kilde",
+        url: INBOX_ITEM.sourceUrl,
+        retrievedAt: TS,
+      },
+      createdAt: TS,
+      updatedAt: TS,
+    };
+    const templateCanonicalization = {
+      decisions: [
+        {
+          recipeIngredientId: "ing-rode-linser",
+          decision: "match_existing",
+          canonicalIngredientId: "ing-mvt-rode-linser",
+          mergeConfidence: 0.95,
+          mergeReason: "Samme råvare (røde linser).",
+        },
+        {
+          recipeIngredientId: "ing-salt",
+          decision: "create_new",
+          proposedNameNb: "salt",
+          categories: ["krydder_urter"],
+          mergeConfidence: 0.9,
+          mergeReason: "Ingen eksisterende kandidat dekker salt.",
+        },
+      ],
+    };
+    const templateGuidedSteps = {
+      steps: [
+        {
+          id: "g-0",
+          order: 0,
+          kind: "gather_ingredients",
+          text: "Finn frem røde linser og salt.",
+          ingredientRefs: [{ recipeIngredientPosition: 0 }, { recipeIngredientPosition: 1 }],
+        },
+        {
+          id: "g-1",
+          order: 1,
+          kind: "gather_equipment",
+          text: "Finn frem utstyr: kjele og sleiv.",
+          equipment: ["Kjele", "Sleiv"],
+        },
+        {
+          id: "g-2",
+          order: 2,
+          kind: "cook",
+          text: "Kok linsene møre i kjelen, og smak til med salt.",
+          equipment: ["Kjele"],
+          ingredientRefs: [{ recipeIngredientPosition: 0 }, { recipeIngredientPosition: 1 }],
+        },
+      ],
+      confidence: 0.5,
+      status: "needs_review",
+    };
+
+    await putInbox("mal.json", INBOX_ITEM);
+    await handleStart("mal.json", baseDir, testIo);
+    const candidateId = (await listCandidates(baseDir))[0]!.id;
+    await putResponse(candidateId, "extract", templateExtract);
+    await handleSubmit(candidateId, "extract", baseDir, testIo);
+    await putResponse(candidateId, "standardize", templateRecipe);
+    await handleSubmit(candidateId, "standardize", baseDir, testIo);
+    await putResponse(candidateId, "dedup", UNIQUE_DECISION);
+    await handleSubmit(candidateId, "dedup", baseDir, testIo);
+    await putResponse(candidateId, "canonicalize", templateCanonicalization);
+    await handleSubmit(candidateId, "canonicalize", baseDir, testIo);
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("canonicalized");
+
+    // Bevissteget RUTER mala til needs_review (ikke blocked_on_ingredients) – forventet, gyldig utfall.
+    const evidence = await handleSubmit(candidateId, "evidence", baseDir, testIo);
+    expect(evidence.ok).toBe(true);
+    expect(evidence.message).toContain("TIL MANUELL VURDERING (needs_review)");
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("needs_review");
+    // Ingen dekningsrapport/skårer ennå – bevis/skåring er aldri kjørt.
+    const { existsSync } = await import("node:fs");
+    expect(existsSync(path.join(baseDir, "evidence", `${candidateId}.json`))).toBe(false);
+    expect(existsSync(path.join(baseDir, "scores", `${candidateId}.json`))).toBe(false);
+
+    // Issue-artefaktet: én «uklar mengde»-blocker per uspesifisert linje.
+    const issues = await loadReviewIssues(baseDir, candidateId);
+    const illDefined = issues.filter((i) => i.kind === "ill_defined_quantity");
+    expect(illDefined).toHaveLength(2);
+    expect(illDefined.every((i) => i.severity === "blocker")).toBe(true);
+
+    // Admin setter mengder på BEGGE linjer (set_quantity ⇒ requeue for re-skåring).
+    const resolutions = illDefined.map((issue, i) =>
+      ReviewResolution.parse({
+        id: `res-${issue.id}`,
+        issueId: issue.id,
+        action: "set_quantity",
+        structuredPayload: { displayQuantity: i === 0 ? 200 : 5, displayUnit: "g" },
+        createdAt: TS,
+        updatedAt: TS,
+      }),
+    );
+    const applied = await handleApplyReviewIssues(baseDir, {
+      now: () => new Date(TS),
+      resolutions: staticResolutionsPort(resolutions),
+    });
+    expect(applied.ok).toBe(true);
+    expect(applied.message).toContain("Re-inntatt for ny kjøring (requeue)");
+    // Re-inntatt: needs_review → evidence_gathered, klar for skåring for FØRSTE gang.
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("evidence_gathered");
+    // Arbeidskopien er synket med de nye mengdene (ellers ville skåringen brukt den utdaterte mala).
+    const workRecipe = Recipe.parse(
+      JSON.parse(await readFile(path.join(baseDir, "work", candidateId, "recipe.json"), "utf8")),
+    );
+    expect(workRecipe.ingredients[0]?.unspecifiedQuantity).toBeUndefined();
+    expect(workRecipe.ingredients[0]?.canonicalQuantity).toBe(200);
+
+    // Skåring gir nå minst én kildebelagt delskår.
+    const scored = await handleSubmit(candidateId, "score", baseDir, testIo);
+    expect(scored.ok).toBe(true);
+    expect((await loadCandidate(baseDir, candidateId)).status).toBe("scored");
+    const savedScores = JSON.parse(
+      await readFile(path.join(baseDir, "scores", `${candidateId}.json`), "utf8"),
+    ) as { scores: { dimension: string }[] };
+    expect(savedScores.scores.length).toBeGreaterThan(0);
+
+    // Resten av løypa kjører som normalt til et vanlig review-utfall (aldri «stuck»).
+    await putResponse(candidateId, "explain", {
+      subjectType: "recipe",
+      shortText: "Grovt anslag.",
+      technicalText: "Lav confidence; flere delskårer mangler bevis.",
+    });
+    await handleSubmit(candidateId, "explain", baseDir, testIo);
+    await putResponse(candidateId, "equip", templateGuidedSteps);
+    await handleSubmit(candidateId, "equip", baseDir, testIo);
+    await putResponse(candidateId, "review", {
+      status: "pass_with_warnings",
+      noncriticalFindings: [
+        { category: "skjult_usikkerhet", detail: "Helse dekker få delskårer; ærlig oppgitt." },
+      ],
+    });
+    const reviewed = await handleSubmit(candidateId, "review", baseDir, testIo);
+    expect(reviewed.ok).toBe(true);
+    const finalStatus = (await loadCandidate(baseDir, candidateId)).status;
+    expect(["published", "needs_review"]).toContain(finalStatus);
   });
 
   it("score: deterministisk skåring gir en kildebelagt helseskår (ADR 0061)", async () => {

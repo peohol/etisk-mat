@@ -92,6 +92,14 @@ describe("statusmaskinen (ADR 0052)", () => {
     expect(canTransitionCandidate("blocked_on_ingredients", "evidence_gathered")).toBe(false);
   });
 
+  it("mal-uten-mengder-ruten (ADR 0163/0164): canonicalized kan gå DIREKTE til needs_review", () => {
+    // En rendyrket mal (alle linjer uspesifiserte) rutes til innholds-review uten skårer.
+    expect(canTransitionCandidate("canonicalized", "needs_review")).toBe(true);
+    // Derfra går den vanlige vurderingsløypa: requeue (set_quantity ⇒ bevis/skåring) eller forkast.
+    expect(canTransitionCandidate("needs_review", "evidence_gathered")).toBe(true);
+    expect(canTransitionCandidate("needs_review", "rejected")).toBe(true);
+  });
+
   it("rejected er eneste terminale status (parkert er IKKE terminal)", () => {
     const terminal = RecipeCandidateStatus.options.filter(isTerminalCandidateStatus);
     expect(terminal).toEqual(["rejected"]);

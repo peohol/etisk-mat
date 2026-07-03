@@ -999,6 +999,36 @@ export async function runGatherEvidenceStep(
   const borrowedNutrition = await recipeBorrowedNutrition(recipe, stores);
   const nutritionFromBorrow = new Set(borrowedNutrition.keys());
   const readiness = await assessIngredientReadiness(recipe, stores, { nutritionFromBorrow });
+
+  // MAL-UTEN-MENGDER-RUTEN (ADR 0163/0164, Fase A-funn #3): en rendyrket «komponer selv»-/teknikk-mal
+  // har NULL substansielle linjer og minst én uspesifisert – ALLE linjer er «etter smak»/garnityr. Det
+  // er et INNHOLDS-problem (mengdene finnes ikke i kilden), ikke et datautfyllings-problem:
+  // datautfyllings-køen (blocked_on_ingredients) kan aldri tømme den – fill-in har ingenting å fylle, og
+  // `--apply` rører uansett aldri uspesifiserte linjer. Rut den derfor DIREKTE til innholds-review
+  // (canonicalized → needs_review) med de deterministiske ill_defined_quantity-blockerne
+  // (`detectRecipeShapeReviewIssues` flagger hver uspesifiserte linje), så admin setter mengder
+  // (set_quantity ⇒ requeue ⇒ bevis/skåring for første gang) eller forkaster i vurderingsflaten (ADR
+  // 0160). Kandidaten har med vilje INGEN skårer her (bevis/skåring er aldri kjørt); vurderingssiden
+  // re-beregner deterministisk fra fil + resolusjoner og tåler manglende skår. Ruten krever at
+  // issue-artefaktet KAN persisteres – uten en `reviewIssues`-store ville needs_review-kandidaten stått
+  // uten noe å løse, så da faller vi trygt tilbake til den ærlige hold-tilbake-køen under.
+  const isUnspecifiedTemplate =
+    !readiness.viable && readiness.substantialLines === 0 && readiness.unspecifiedLines > 0;
+  if (isUnspecifiedTemplate && stores.reviewIssues) {
+    const detectedAt = nowOf(stores)().toISOString();
+    const shapeIssues = detectRecipeShapeReviewIssues(candidate.id, recipe.ingredients, detectedAt);
+    await stores.reviewIssues.save(candidate.id, shapeIssues);
+    // Ingen `lastError`: dette er en normal ruting til vurdering, ikke et stoppet forsøk – forklaringen
+    // ligger i review-issuene admin faktisk løser, ikke i en feiltekst.
+    const routed = await advanceCandidate(
+      candidate,
+      "needs_review",
+      { provenanceRunIds: [...candidate.provenanceRunIds] },
+      stores,
+    );
+    return { candidate: routed, outcome: "advanced" };
+  }
+
   // HOLD TILBAKE når retten enten er for tynn til en skår (ADR 0093) ELLER har en ingrediens med tom
   // side – mangler all næringsdata (ADR 0098 / tilbakemelding #2b) – sistnevnte selv om retten ellers
   // er levedyktig. Begge går til den re-inntakbare admin-køen (blocked_on_ingredients).
