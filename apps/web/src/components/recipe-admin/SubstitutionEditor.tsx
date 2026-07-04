@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@etisk-mat/ui";
 import {
@@ -8,6 +8,7 @@ import {
   saveLineSubstitution,
 } from "@/app/oppskrifter/[slug]/admin-actions";
 import { lowerFirst } from "@/lib/text";
+import { AnchoredDropdown } from "@/components/AnchoredDropdown";
 import type { AdminCorpusItem, AdminSubstitutionView } from "./types";
 
 /*
@@ -36,6 +37,7 @@ export function SubstitutionEditor({
   const [picked, setPicked] = useState<AdminCorpusItem[]>([]);
   const [rationale, setRationale] = useState("");
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -112,11 +114,26 @@ export function SubstitutionEditor({
       </div>
 
       {substitutions.length > 0 ? (
-        <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 4 }}>
+        <ul
+          style={{
+            margin: 0,
+            padding: 0,
+            listStyle: "none",
+            display: "flex",
+            flexDirection: "column",
+            gap: 4,
+          }}
+        >
           {substitutions.map((sub) => (
             <li
               key={sub.id}
-              style={{ display: "flex", alignItems: "baseline", gap: 8, fontSize: 12.5, flexWrap: "wrap" }}
+              style={{
+                display: "flex",
+                alignItems: "baseline",
+                gap: 8,
+                fontSize: 12.5,
+                flexWrap: "wrap",
+              }}
             >
               <span>
                 {sub.alternatives.map((alternative, i) => (
@@ -167,7 +184,13 @@ export function SubstitutionEditor({
                   type="button"
                   onClick={() => setPicked((prev) => prev.filter((p) => p.id !== item.id))}
                   aria-label={`Fjern ${item.name}`}
-                  style={{ background: "none", border: "none", cursor: "pointer", padding: 0, color: "inherit" }}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    padding: 0,
+                    color: "inherit",
+                  }}
                 >
                   <Icon name="close" size={10} />
                 </button>
@@ -177,6 +200,7 @@ export function SubstitutionEditor({
         ) : null}
         <div style={{ position: "relative", maxWidth: 320 }}>
           <input
+            ref={searchRef}
             type="text"
             value={query}
             onChange={(event) => {
@@ -194,46 +218,32 @@ export function SubstitutionEditor({
               width: "100%",
             }}
           />
-          {hits.length > 0 ? (
-            <div
-              style={{
-                position: "absolute",
-                zIndex: 20,
-                top: "100%",
-                left: 0,
-                right: 0,
-                marginTop: 3,
-                border: "1px solid var(--em-line-strong)",
-                borderRadius: 8,
-                background: "var(--em-bg, #fff)",
-                boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
-                overflow: "hidden",
-              }}
-            >
-              {hits.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setPicked((prev) => [...prev, item]);
-                    setQuery("");
-                  }}
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    textAlign: "left",
-                    padding: "6px 9px",
-                    fontSize: 12.5,
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                  }}
-                >
-                  {lowerFirst(item.name)}
-                </button>
-              ))}
-            </div>
-          ) : null}
+          {/* Portal-forankret liste: unngår at treffene klippes av `.em-card` (overflow: hidden). */}
+          <AnchoredDropdown anchorRef={searchRef} open={hits.length > 0}>
+            {hits.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  setPicked((prev) => [...prev, item]);
+                  setQuery("");
+                }}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  textAlign: "left",
+                  padding: "6px 9px",
+                  fontSize: 12.5,
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                }}
+              >
+                {lowerFirst(item.name)}
+              </button>
+            ))}
+          </AnchoredDropdown>
         </div>
         {picked.length > 0 ? (
           <>

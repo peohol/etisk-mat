@@ -12,6 +12,8 @@ import {
   type RecipeAdminEditPayload,
 } from "@/app/oppskrifter/[slug]/admin-actions";
 import { lowerFirst } from "@/lib/text";
+import { AnchoredDropdown } from "@/components/AnchoredDropdown";
+import { useDragReorder } from "@/components/dnd/useDragReorder";
 import type { AdminCorpusItem, RecipeAdminData } from "./types";
 import { SubstitutionEditor } from "./SubstitutionEditor";
 
@@ -23,6 +25,10 @@ import { SubstitutionEditor } from "./SubstitutionEditor";
  */
 
 const PHASES = PHASE_TITLES as readonly string[];
+
+// Ingredienslista er én enkelt dra-og-slipp-bane (til forskjell fra stegene som har én per fase).
+const INGREDIENT_LANE = "ingredients";
+const INGREDIENT_LANES = [INGREDIENT_LANE] as const;
 
 interface EditableStep {
   id: string;
@@ -106,7 +112,15 @@ const inputStyle: CSSProperties = {
   color: "inherit",
 };
 
-function SectionCard({ title, children, lede }: { title: string; lede?: string; children: ReactNode }) {
+function SectionCard({
+  title,
+  children,
+  lede,
+}: {
+  title: string;
+  lede?: string;
+  children: ReactNode;
+}) {
   return (
     <section className="em-card em-card--pad emd-section">
       <div className="em-sechead">
@@ -135,6 +149,7 @@ function CorpusSearch({
   onPick: (item: AdminCorpusItem) => void;
 }) {
   const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
   const hits = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (q.length < 2) return [];
@@ -143,6 +158,7 @@ function CorpusSearch({
   return (
     <div style={{ position: "relative", maxWidth: 340 }}>
       <input
+        ref={inputRef}
         type="text"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
@@ -150,49 +166,34 @@ function CorpusSearch({
         style={{ ...inputStyle, width: "100%" }}
         aria-label={placeholder}
       />
-      {hits.length > 0 ? (
-        <div
-          style={{
-            position: "absolute",
-            zIndex: 20,
-            top: "100%",
-            left: 0,
-            right: 0,
-            marginTop: 4,
-            border: "1px solid var(--em-line-strong)",
-            borderRadius: 10,
-            background: "var(--em-bg, #fff)",
-            boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
-            overflow: "hidden",
-          }}
-          role="listbox"
-        >
-          {hits.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="option"
-              aria-selected={false}
-              onClick={() => {
-                onPick(item);
-                setQuery("");
-              }}
-              style={{
-                display: "block",
-                width: "100%",
-                textAlign: "left",
-                padding: "7px 10px",
-                fontSize: 14,
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-              }}
-            >
-              {lowerFirst(item.name)}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      {/* Portal-forankret liste (ADR-fri UI-fiks): unngår at treffene klippes av `.em-card`. */}
+      <AnchoredDropdown anchorRef={inputRef} open={hits.length > 0}>
+        {hits.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="option"
+            aria-selected={false}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              onPick(item);
+              setQuery("");
+            }}
+            style={{
+              display: "block",
+              width: "100%",
+              textAlign: "left",
+              padding: "7px 10px",
+              fontSize: 14,
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            {lowerFirst(item.name)}
+          </button>
+        ))}
+      </AnchoredDropdown>
     </div>
   );
 }
@@ -243,6 +244,9 @@ export default function RecipeAdminEditor({
   const [showNewIngredient, setShowNewIngredient] = useState(false);
   const keyRef = useRef(0);
   const nextKey = () => ++keyRef.current;
+  // Utgangsrekkefølgen på ingredienslinjene, for å oppdage om admin har dratt om på dem.
+  const originalLineOrder = useRef(data.lines.map((line) => line.position).join(","));
+  const linesReordered = lines.map((line) => line.position).join(",") !== originalLineOrder.current;
 
   // ── Utstyr ──────────────────────────────────────────────────────────────────
   const [equipment, setEquipment] = useState<string[]>([...data.equipment]);
@@ -260,16 +264,39 @@ export default function RecipeAdminEditor({
 
   // Dra-og-slipp: hva dras nå? (steg eller utstyr fra utstyrslisten)
   const [dragging, setDragging] = useState<
-    | { type: "step"; phase: string; index: number }
-    | { type: "equipment"; index: number }
-    | null
+    { type: "step"; phase: string; index: number } | { type: "equipment"; index: number } | null
   >(null);
   const [dropTarget, setDropTarget] = useState<{ phase: string; index: number } | null>(null);
 
-  const mutateSteps = (fn: (prev: Record<string, EditableStep[]>) => Record<string, EditableStep[]>) => {
+  const mutateSteps = (
+    fn: (prev: Record<string, EditableStep[]>) => Record<string, EditableStep[]>,
+  ) => {
     setStepsDirty(true);
     setStepsByPhase(fn);
   };
+
+  // Pekerbasert dra-og-slipp for steg (ADR 0152), nå på den generaliserte `useDragReorder`: feltet
+  // som dras løftes ut og henger med pekeren (boks-skygge), en placeholder viser hvor det lå, og
+  // nabofelter smetter automatisk på plass (FLIP-animasjon) ved den kant-baserte 1/3-terskelen –
+  // også mellom fasene og inn i tomme faser. Utstyrs-draget beholder nettleserens innebygde DnD.
+  const stepsDnd = useDragReorder<EditableStep>({
+    lanes: PHASES,
+    items: stepsByPhase,
+    getId: (step) => step.id,
+    onReorder: (next) => setStepsByPhase(next),
+    onDrop: (changed) => {
+      if (changed) setStepsDirty(true);
+    },
+  });
+
+  // Samme dra-og-slipp for ingredienslinjene (én bane). «Endret»-flagget utledes av rekkefølgen
+  // (`linesReordered`), så vi trenger ikke onDrop her.
+  const ingredientsDnd = useDragReorder<LineState>({
+    lanes: INGREDIENT_LANES,
+    items: { [INGREDIENT_LANE]: lines },
+    getId: (line) => String(line.position),
+    onReorder: (next) => setLines(next[INGREDIENT_LANE] ?? lines),
+  });
 
   const updateStep = (phase: string, index: number, patch: Partial<EditableStep>) => {
     mutateSteps((prev) => ({
@@ -301,7 +328,10 @@ export default function RecipeAdminEditor({
   };
 
   /** Flytt et steg til (phase, index) – brukt av både dra-og-slipp og pilknappene. */
-  const moveStep = (from: { phase: string; index: number }, to: { phase: string; index: number }) => {
+  const moveStep = (
+    from: { phase: string; index: number },
+    to: { phase: string; index: number },
+  ) => {
     mutateSteps((prev) => {
       const source = [...(prev[from.phase] ?? [])];
       const [step] = source.splice(from.index, 1);
@@ -352,6 +382,7 @@ export default function RecipeAdminEditor({
   // ── Lagring ─────────────────────────────────────────────────────────────────
   const ingredientsDirty =
     additions.length > 0 ||
+    linesReordered ||
     newIngredients.some((draft) => draft.name.trim().length > 0) ||
     lines.some(
       (line) =>
@@ -370,6 +401,16 @@ export default function RecipeAdminEditor({
   const hasNewIngredients = newIngredients.some((draft) => draft.name.trim().length > 0);
   const remainingLineCount =
     lines.filter((line) => !line.removed).length + additions.length + newIngredients.length;
+
+  // Feltet som løftes ut og henger med pekeren (for den flytende «klonen» under render).
+  const draggedStep = stepsDnd.dragId
+    ? PHASES.flatMap((phase) => stepsByPhase[phase] ?? []).find(
+        (step) => step.id === stepsDnd.dragId,
+      )
+    : undefined;
+  const draggedLine = ingredientsDnd.dragId
+    ? lines.find((line) => String(line.position) === ingredientsDnd.dragId)
+    : undefined;
 
   const save = () => {
     setError(null);
@@ -470,7 +511,8 @@ export default function RecipeAdminEditor({
               ...(title !== data.title ? { title } : {}),
               ...(description !== data.description ? { description } : {}),
               ...(servings !== String(data.servings) ? { servings: servingsNumber } : {}),
-              ...(totalTime !== (data.totalTimeMinutes === null ? "" : String(data.totalTimeMinutes))
+              ...(totalTime !==
+              (data.totalTimeMinutes === null ? "" : String(data.totalTimeMinutes))
                 ? { totalTimeMinutes: totalTime.trim() === "" ? null : Number(totalTime) }
                 : {}),
             },
@@ -616,118 +658,171 @@ export default function RecipeAdminEditor({
 
       <SectionCard
         title="Ingredienser"
-        lede="Endre mengder, fjern linjer eller legg til ingredienser. Skår, næring og pris beregnes automatisk på nytt – de kan ikke overstyres."
+        lede="Endre mengder, fjern linjer eller legg til ingredienser. Dra i håndtaket for å endre rekkefølgen. Skår, næring og pris beregnes automatisk på nytt – de kan ikke overstyres."
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {lines.map((line, index) => (
-            <div
-              key={line.position}
-              style={{
-                ...cardStyle,
-                opacity: line.removed ? 0.45 : 1,
-                display: "flex",
-                flexDirection: "column",
-                gap: 6,
-              }}
-            >
-              {line.section && (index === 0 || lines[index - 1]?.section !== line.section) ? (
-                <div className="em-eyebrow">{line.section}</div>
-              ) : null}
-              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span style={{ fontWeight: 600, fontSize: 14.5, flex: "1 1 160px" }}>
-                  {lowerFirst(line.name)}
-                  {line.removed ? (
-                    <span className="em-faint" style={{ fontSize: 12 }}>
-                      {" "}
-                      · fjernes ved lagring
-                    </span>
-                  ) : null}
-                </span>
-                {!line.unspecified && !line.removed ? (
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={line.qty}
-                      onChange={(event) =>
-                        setLines((prev) =>
-                          prev.map((l, i) => (i === index ? { ...l, qty: event.target.value } : l)),
-                        )
+          {lines.map((line, index) => {
+            const dragged = ingredientsDnd.dragId === String(line.position);
+            const handle = ingredientsDnd.handleProps(String(line.position));
+            return (
+              <div
+                key={line.position}
+                ref={ingredientsDnd.registerItem(String(line.position))}
+                style={
+                  dragged
+                    ? {
+                        // Placeholderen der ingrediensen lå (og der den lander om man slipper her).
+                        height: ingredientsDnd.clone?.height,
+                        borderRadius: 12,
+                        border: "2px dashed var(--em-accent, #c26b4d)",
+                        background: "var(--em-data-bg, rgba(194,107,77,0.07))",
                       }
-                      aria-label={`Mengde for ${line.name}`}
-                      style={{ ...inputStyle, width: 74, textAlign: "right" }}
-                    />
-                    <select
-                      value={line.unit}
-                      onChange={(event) =>
-                        setLines((prev) =>
-                          prev.map((l, i) =>
-                            i === index ? { ...l, unit: event.target.value as DisplayUnit } : l,
-                          ),
-                        )
+                    : {
+                        ...cardStyle,
+                        opacity: line.removed ? 0.45 : 1,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 6,
                       }
-                      aria-label={`Enhet for ${line.name}`}
-                      style={{ ...inputStyle, width: "auto" }}
-                      disabled={line.units.length <= 1}
+                }
+              >
+                {dragged ? null : (
+                  <>
+                    {line.section && (index === 0 || lines[index - 1]?.section !== line.section) ? (
+                      <div className="em-eyebrow">{line.section}</div>
+                    ) : null}
+                    <div
+                      style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}
                     >
-                      {(line.units.length > 0 ? line.units : line.unit ? [line.unit] : []).map(
-                        (unit) => (
-                          <option key={unit} value={unit}>
-                            {unitLabel(line, unit)}
-                          </option>
-                        ),
-                      )}
-                    </select>
-                  </span>
-                ) : null}
-                {line.unspecified && !line.removed ? (
-                  <span className="em-faint" style={{ fontSize: 12 }}>
-                    mengde etter behov
-                  </span>
-                ) : null}
-                <button
-                  type="button"
-                  className="em-btn em-btn--ghost em-btn--sm"
-                  onClick={() =>
-                    setLines((prev) =>
-                      prev.map((l, i) => (i === index ? { ...l, removed: !l.removed } : l)),
-                    )
-                  }
-                >
-                  {line.removed ? "Angre" : "Fjern"}
-                </button>
+                      <span
+                        {...handle}
+                        title="Dra for å endre rekkefølgen"
+                        aria-label={`Dra for å endre rekkefølgen på ${line.name}`}
+                        style={{
+                          ...handle.style,
+                          alignSelf: "flex-start",
+                          color: "var(--em-ink-3)",
+                          fontSize: 15,
+                          lineHeight: 1,
+                          padding: "3px 2px",
+                        }}
+                      >
+                        ⠿
+                      </span>
+                      <span style={{ fontWeight: 600, fontSize: 14.5, flex: "1 1 160px" }}>
+                        {lowerFirst(line.name)}
+                        {line.removed ? (
+                          <span className="em-faint" style={{ fontSize: 12 }}>
+                            {" "}
+                            · fjernes ved lagring
+                          </span>
+                        ) : null}
+                      </span>
+                      {!line.unspecified && !line.removed ? (
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            value={line.qty}
+                            onChange={(event) =>
+                              setLines((prev) =>
+                                prev.map((l, i) =>
+                                  i === index ? { ...l, qty: event.target.value } : l,
+                                ),
+                              )
+                            }
+                            aria-label={`Mengde for ${line.name}`}
+                            style={{ ...inputStyle, width: 74, textAlign: "right" }}
+                          />
+                          <select
+                            value={line.unit}
+                            onChange={(event) =>
+                              setLines((prev) =>
+                                prev.map((l, i) =>
+                                  i === index
+                                    ? { ...l, unit: event.target.value as DisplayUnit }
+                                    : l,
+                                ),
+                              )
+                            }
+                            aria-label={`Enhet for ${line.name}`}
+                            style={{ ...inputStyle, width: "auto" }}
+                            disabled={line.units.length <= 1}
+                          >
+                            {(line.units.length > 0
+                              ? line.units
+                              : line.unit
+                                ? [line.unit]
+                                : []
+                            ).map((unit) => (
+                              <option key={unit} value={unit}>
+                                {unitLabel(line, unit)}
+                              </option>
+                            ))}
+                          </select>
+                        </span>
+                      ) : null}
+                      {line.unspecified && !line.removed ? (
+                        <span className="em-faint" style={{ fontSize: 12 }}>
+                          mengde etter behov
+                        </span>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="em-btn em-btn--ghost em-btn--sm"
+                        onClick={() =>
+                          setLines((prev) =>
+                            prev.map((l, i) => (i === index ? { ...l, removed: !l.removed } : l)),
+                          )
+                        }
+                      >
+                        {line.removed ? "Angre" : "Fjern"}
+                      </button>
+                    </div>
+                    {!line.removed ? (
+                      <input
+                        type="text"
+                        value={line.note}
+                        onChange={(event) =>
+                          setLines((prev) =>
+                            prev.map((l, i) =>
+                              i === index ? { ...l, note: event.target.value } : l,
+                            ),
+                          )
+                        }
+                        placeholder="Notat (f.eks. «finhakket») – valgfritt"
+                        aria-label={`Notat for ${line.name}`}
+                        style={{ ...inputStyle, fontSize: 12.5, width: "100%", maxWidth: 420 }}
+                      />
+                    ) : null}
+                    {!line.removed && !isCandidate ? (
+                      <SubstitutionEditor
+                        recipeId={data.recipeId}
+                        slug={data.slug}
+                        position={line.position}
+                        lineName={line.name}
+                        corpus={data.corpus}
+                        substitutions={data.substitutions.filter(
+                          (sub) => sub.position === line.position,
+                        )}
+                      />
+                    ) : null}
+                  </>
+                )}
               </div>
-              {!line.removed ? (
-                <input
-                  type="text"
-                  value={line.note}
-                  onChange={(event) =>
-                    setLines((prev) =>
-                      prev.map((l, i) => (i === index ? { ...l, note: event.target.value } : l)),
-                    )
-                  }
-                  placeholder="Notat (f.eks. «finhakket») – valgfritt"
-                  aria-label={`Notat for ${line.name}`}
-                  style={{ ...inputStyle, fontSize: 12.5, width: "100%", maxWidth: 420 }}
-                />
-              ) : null}
-              {!line.removed && !isCandidate ? (
-                <SubstitutionEditor
-                  recipeId={data.recipeId}
-                  slug={data.slug}
-                  position={line.position}
-                  lineName={line.name}
-                  corpus={data.corpus}
-                  substitutions={data.substitutions.filter((sub) => sub.position === line.position)}
-                />
-              ) : null}
-            </div>
-          ))}
+            );
+          })}
 
           {additions.map((add, index) => (
             <div
               key={add.key}
-              style={{ ...cardStyle, borderStyle: "dashed", display: "flex", flexDirection: "column", gap: 6 }}
+              style={{
+                ...cardStyle,
+                borderStyle: "dashed",
+                display: "flex",
+                flexDirection: "column",
+                gap: 6,
+              }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 <span style={{ fontWeight: 600, fontSize: 14.5, flex: "1 1 160px" }}>
@@ -840,7 +935,9 @@ export default function RecipeAdminEditor({
                       value={draft.name}
                       onChange={(event) =>
                         setNewIngredients((prev) =>
-                          prev.map((d, i) => (i === index ? { ...d, name: event.target.value } : d)),
+                          prev.map((d, i) =>
+                            i === index ? { ...d, name: event.target.value } : d,
+                          ),
                         )
                       }
                       placeholder="Navn på den nye ingrediensen"
@@ -946,241 +1043,269 @@ export default function RecipeAdminEditor({
             }
           >
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {steps.map((step, index) => (
-                <div
-                  key={step.id}
-                  onDragOver={(event) => {
-                    if (!dragging) return;
-                    event.preventDefault();
-                    setDropTarget({ phase, index });
-                  }}
-                  onDragLeave={() =>
-                    setDropTarget((current) =>
-                      current?.phase === phase && current.index === index ? null : current,
-                    )
-                  }
-                  onDrop={(event) => onStepDrop(event, phase, index)}
-                  style={{
-                    ...cardStyle,
-                    display: "flex",
-                    gap: 10,
-                    borderTop:
-                      dropTarget?.phase === phase &&
-                      dropTarget.index === index &&
-                      dragging?.type === "step"
-                        ? "3px solid var(--em-accent, #c26b4d)"
-                        : cardStyle.border,
-                    outline:
-                      dropTarget?.phase === phase &&
-                      dropTarget.index === index &&
-                      dragging?.type === "equipment"
-                        ? "2px dashed var(--em-accent, #c26b4d)"
-                        : "none",
-                  }}
-                >
-                  <span
-                    draggable
-                    onDragStart={(event) => {
-                      setDragging({ type: "step", phase, index });
-                      event.dataTransfer.setData("text/plain", step.id);
-                      event.dataTransfer.effectAllowed = "move";
+              {steps.map((step, index) => {
+                const dragged = stepsDnd.dragId === step.id;
+                const handle = stepsDnd.handleProps(step.id);
+                return (
+                  <div
+                    key={step.id}
+                    ref={stepsDnd.registerItem(step.id)}
+                    onDragOver={(event) => {
+                      if (dragging?.type !== "equipment") return;
+                      event.preventDefault();
+                      setDropTarget({ phase, index });
                     }}
-                    onDragEnd={() => {
-                      setDragging(null);
-                      setDropTarget(null);
-                    }}
-                    title="Dra for å flytte steget"
-                    aria-label="Dra for å flytte steget"
-                    style={{
-                      cursor: "grab",
-                      alignSelf: "flex-start",
-                      padding: "4px 2px",
-                      color: "var(--em-ink-3)",
-                      fontSize: 15,
-                      lineHeight: 1,
-                      userSelect: "none",
-                    }}
+                    onDragLeave={() =>
+                      setDropTarget((current) =>
+                        current?.phase === phase && current.index === index ? null : current,
+                      )
+                    }
+                    onDrop={(event) => onStepDrop(event, phase, index)}
+                    style={
+                      dragged
+                        ? {
+                            // Placeholderen: der feltet lå, og der det lander om man slipper her.
+                            height: stepsDnd.clone?.height,
+                            borderRadius: 12,
+                            border: "2px dashed var(--em-accent, #c26b4d)",
+                            background: "var(--em-data-bg, rgba(194,107,77,0.07))",
+                          }
+                        : {
+                            ...cardStyle,
+                            display: "flex",
+                            gap: 10,
+                            outline:
+                              dropTarget?.phase === phase &&
+                              dropTarget.index === index &&
+                              dragging?.type === "equipment"
+                                ? "2px dashed var(--em-accent, #c26b4d)"
+                                : "none",
+                          }
+                    }
                   >
-                    ⠿
-                  </span>
-                  <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
-                    <textarea
-                      value={step.text}
-                      onChange={(event) => updateStep(phase, index, { text: event.target.value })}
-                      rows={2}
-                      placeholder="Hva skal gjøres i dette steget?"
-                      aria-label={`Steg ${index + 1} i ${phase}`}
-                      style={{ ...inputStyle, width: "100%", resize: "vertical" }}
-                    />
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                      {step.equipment.map((name, equipmentIndex) => (
+                    {dragged ? null : (
+                      <>
                         <span
-                          key={`${name}-${equipmentIndex}`}
-                          className="em-chip"
-                          style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+                          {...handle}
+                          title="Dra for å flytte steget"
+                          aria-label="Dra for å flytte steget"
+                          style={{
+                            ...handle.style,
+                            alignSelf: "flex-start",
+                            padding: "4px 2px",
+                            color: "var(--em-ink-3)",
+                            fontSize: 15,
+                            lineHeight: 1,
+                          }}
                         >
-                          <Icon name="flask" size={11} />
-                          {name}
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateStep(phase, index, {
-                                equipment: step.equipment.filter((_, i) => i !== equipmentIndex),
-                              })
+                          ⠿
+                        </span>
+                        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
+                          <textarea
+                            value={step.text}
+                            onChange={(event) =>
+                              updateStep(phase, index, { text: event.target.value })
                             }
-                            aria-label={`Fjern ${name} fra steget`}
+                            rows={2}
+                            placeholder="Hva skal gjøres i dette steget?"
+                            aria-label={`Steg ${index + 1} i ${phase}`}
+                            style={{ ...inputStyle, width: "100%", resize: "vertical" }}
+                          />
+                          <div
                             style={{
-                              background: "none",
-                              border: "none",
-                              cursor: "pointer",
-                              padding: 0,
-                              display: "inline-flex",
-                              color: "inherit",
+                              display: "flex",
+                              gap: 6,
+                              flexWrap: "wrap",
+                              alignItems: "center",
                             }}
                           >
-                            <Icon name="close" size={10} />
-                          </button>
-                        </span>
-                      ))}
-                      {equipment.filter((name) => !step.equipment.includes(name)).length > 0 ? (
-                        <select
-                          value=""
-                          onChange={(event) => {
-                            const name = event.target.value;
-                            if (name) {
-                              updateStep(phase, index, { equipment: [...step.equipment, name] });
-                            }
-                          }}
-                          aria-label="Knytt utstyr til steget"
-                          style={{ ...inputStyle, fontSize: 12, padding: "3px 6px", width: "auto" }}
-                        >
-                          <option value="">+ utstyr</option>
-                          {equipment
-                            .filter((name) => !step.equipment.includes(name))
-                            .map((name) => (
-                              <option key={name} value={name}>
+                            {step.equipment.map((name, equipmentIndex) => (
+                              <span
+                                key={`${name}-${equipmentIndex}`}
+                                className="em-chip"
+                                style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+                              >
+                                <Icon name="flask" size={11} />
                                 {name}
-                              </option>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateStep(phase, index, {
+                                      equipment: step.equipment.filter(
+                                        (_, i) => i !== equipmentIndex,
+                                      ),
+                                    })
+                                  }
+                                  aria-label={`Fjern ${name} fra steget`}
+                                  style={{
+                                    background: "none",
+                                    border: "none",
+                                    cursor: "pointer",
+                                    padding: 0,
+                                    display: "inline-flex",
+                                    color: "inherit",
+                                  }}
+                                >
+                                  <Icon name="close" size={10} />
+                                </button>
+                              </span>
                             ))}
-                        </select>
-                      ) : null}
-                    </div>
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                      {step.hasTimer ? (
-                        <span
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 6,
-                            flexWrap: "wrap",
-                          }}
-                        >
-                          <Icon name="clock" size={13} />
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            value={step.timerMinutes}
-                            onChange={(event) =>
-                              updateStep(phase, index, { timerMinutes: event.target.value })
-                            }
-                            aria-label="Timer i minutter"
-                            style={{ ...inputStyle, width: 60, textAlign: "right", fontSize: 12.5 }}
-                          />
-                          <span style={{ fontSize: 12.5 }}>min</span>
-                          <input
-                            type="text"
-                            value={step.timerLabel}
-                            onChange={(event) =>
-                              updateStep(phase, index, { timerLabel: event.target.value })
-                            }
-                            placeholder="Hva gjelder timeren? (f.eks. «Løk – steking»)"
-                            aria-label="Timer-etikett"
-                            style={{ ...inputStyle, fontSize: 12.5, width: 220 }}
-                          />
+                            {equipment.filter((name) => !step.equipment.includes(name)).length >
+                            0 ? (
+                              <select
+                                value=""
+                                onChange={(event) => {
+                                  const name = event.target.value;
+                                  if (name) {
+                                    updateStep(phase, index, {
+                                      equipment: [...step.equipment, name],
+                                    });
+                                  }
+                                }}
+                                aria-label="Knytt utstyr til steget"
+                                style={{
+                                  ...inputStyle,
+                                  fontSize: 12,
+                                  padding: "3px 6px",
+                                  width: "auto",
+                                }}
+                              >
+                                <option value="">+ utstyr</option>
+                                {equipment
+                                  .filter((name) => !step.equipment.includes(name))
+                                  .map((name) => (
+                                    <option key={name} value={name}>
+                                      {name}
+                                    </option>
+                                  ))}
+                              </select>
+                            ) : null}
+                          </div>
+                          <div
+                            style={{
+                              display: "flex",
+                              gap: 8,
+                              flexWrap: "wrap",
+                              alignItems: "center",
+                            }}
+                          >
+                            {step.hasTimer ? (
+                              <span
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 6,
+                                  flexWrap: "wrap",
+                                }}
+                              >
+                                <Icon name="clock" size={13} />
+                                <input
+                                  type="text"
+                                  inputMode="decimal"
+                                  value={step.timerMinutes}
+                                  onChange={(event) =>
+                                    updateStep(phase, index, { timerMinutes: event.target.value })
+                                  }
+                                  aria-label="Timer i minutter"
+                                  style={{
+                                    ...inputStyle,
+                                    width: 60,
+                                    textAlign: "right",
+                                    fontSize: 12.5,
+                                  }}
+                                />
+                                <span style={{ fontSize: 12.5 }}>min</span>
+                                <input
+                                  type="text"
+                                  value={step.timerLabel}
+                                  onChange={(event) =>
+                                    updateStep(phase, index, { timerLabel: event.target.value })
+                                  }
+                                  placeholder="Hva gjelder timeren? (f.eks. «Løk – steking»)"
+                                  aria-label="Timer-etikett"
+                                  style={{ ...inputStyle, fontSize: 12.5, width: 220 }}
+                                />
+                                <button
+                                  type="button"
+                                  className="em-btn em-btn--ghost em-btn--sm"
+                                  onClick={() =>
+                                    updateStep(phase, index, {
+                                      hasTimer: false,
+                                      timerMinutes: "",
+                                      timerLabel: "",
+                                    })
+                                  }
+                                >
+                                  Fjern timer
+                                </button>
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="em-btn em-btn--ghost em-btn--sm"
+                                onClick={() => updateStep(phase, index, { hasTimer: true })}
+                              >
+                                <Icon name="clock" size={12} /> Legg til timer
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                           <button
                             type="button"
+                            onClick={() => nudgeStep(phase, index, -1)}
+                            disabled={phase === PHASES[0] && index === 0}
+                            aria-label="Flytt steget opp"
                             className="em-btn em-btn--ghost em-btn--sm"
-                            onClick={() =>
-                              updateStep(phase, index, {
-                                hasTimer: false,
-                                timerMinutes: "",
-                                timerLabel: "",
-                              })
-                            }
+                            style={{ padding: "2px 7px" }}
                           >
-                            Fjern timer
+                            ↑
                           </button>
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          className="em-btn em-btn--ghost em-btn--sm"
-                          onClick={() => updateStep(phase, index, { hasTimer: true })}
-                        >
-                          <Icon name="clock" size={12} /> Legg til timer
-                        </button>
-                      )}
-                    </div>
+                          <button
+                            type="button"
+                            onClick={() => nudgeStep(phase, index, 1)}
+                            disabled={
+                              phase === PHASES[PHASES.length - 1] && index === steps.length - 1
+                            }
+                            aria-label="Flytt steget ned"
+                            className="em-btn em-btn--ghost em-btn--sm"
+                            style={{ padding: "2px 7px" }}
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeStep(phase, index)}
+                            aria-label="Slett steget"
+                            className="em-btn em-btn--ghost em-btn--sm"
+                            style={{ padding: "2px 7px", color: "#9a3b2e" }}
+                          >
+                            <Icon name="close" size={12} />
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                    <button
-                      type="button"
-                      onClick={() => nudgeStep(phase, index, -1)}
-                      disabled={phase === PHASES[0] && index === 0}
-                      aria-label="Flytt steget opp"
-                      className="em-btn em-btn--ghost em-btn--sm"
-                      style={{ padding: "2px 7px" }}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => nudgeStep(phase, index, 1)}
-                      disabled={phase === PHASES[PHASES.length - 1] && index === steps.length - 1}
-                      aria-label="Flytt steget ned"
-                      className="em-btn em-btn--ghost em-btn--sm"
-                      style={{ padding: "2px 7px" }}
-                    >
-                      ↓
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeStep(phase, index)}
-                      aria-label="Slett steget"
-                      className="em-btn em-btn--ghost em-btn--sm"
-                      style={{ padding: "2px 7px", color: "#9a3b2e" }}
-                    >
-                      <Icon name="close" size={12} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-              {/* Slippsone i enden av fasen (også når fasen er tom). */}
+                );
+              })}
+              {/* Slippsone i enden av fasen – gjør det mulig å slippe et steg i en tom fase. */}
               <div
-                onDragOver={(event) => {
-                  if (dragging?.type !== "step") return;
-                  event.preventDefault();
-                  setDropTarget({ phase, index: steps.length });
-                }}
-                onDragLeave={() =>
-                  setDropTarget((current) =>
-                    current?.phase === phase && current.index === steps.length ? null : current,
-                  )
-                }
-                onDrop={(event) => onStepDrop(event, phase, steps.length)}
+                ref={stepsDnd.registerLaneEnd(phase)}
                 style={{
-                  minHeight: dragging?.type === "step" ? 34 : 0,
+                  minHeight: stepsDnd.isEmptyLaneActive(phase) ? 44 : 0,
                   borderRadius: 10,
-                  border:
-                    dragging?.type === "step"
-                      ? dropTarget?.phase === phase && dropTarget.index === steps.length
-                        ? "2px dashed var(--em-accent, #c26b4d)"
-                        : "2px dashed var(--em-line)"
-                      : "none",
+                  border: stepsDnd.isEmptyLaneActive(phase) ? "2px dashed var(--em-line)" : "none",
+                  display: stepsDnd.isEmptyLaneActive(phase) ? "flex" : "block",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 12.5,
+                  color: "var(--em-ink-3)",
                   transition: "min-height 120ms",
                 }}
                 aria-hidden="true"
-              />
+              >
+                {stepsDnd.isEmptyLaneActive(phase) ? "Slipp her" : null}
+              </div>
               <button
                 type="button"
                 className="em-btn em-btn--ghost em-btn--sm"
@@ -1245,10 +1370,125 @@ export default function RecipeAdminEditor({
             disabled={pending || !dirty}
             onClick={save}
           >
-            {pending ? "Lagrer …" : hasNewIngredients ? "Lagre og send til systemet" : "Lagre endringene"}
+            {pending
+              ? "Lagrer …"
+              : hasNewIngredients
+                ? "Lagre og send til systemet"
+                : "Lagre endringene"}
           </button>
         </span>
       </div>
+
+      {/* Det løftede steget som henger med pekeren mens man drar (boks-skygge signaliserer løftet). */}
+      {stepsDnd.clone && draggedStep ? (
+        <DragClone clone={stepsDnd.clone}>
+          <span
+            style={{
+              alignSelf: "flex-start",
+              padding: "4px 2px",
+              color: "var(--em-ink-3)",
+              fontSize: 15,
+              lineHeight: 1,
+            }}
+          >
+            ⠿
+          </span>
+          <div
+            style={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              gap: 6,
+              overflow: "hidden",
+            }}
+          >
+            <div style={{ fontSize: 14, whiteSpace: "pre-wrap", overflow: "hidden" }}>
+              {draggedStep.text.trim() || "Nytt steg"}
+            </div>
+            {draggedStep.equipment.length > 0 ? (
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {draggedStep.equipment.map((name, i) => (
+                  <span
+                    key={`${name}-${i}`}
+                    className="em-chip"
+                    style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+                  >
+                    <Icon name="flask" size={11} />
+                    {name}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+            {draggedStep.hasTimer ? (
+              <div style={{ fontSize: 12.5, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Icon name="clock" size={13} />
+                {draggedStep.timerMinutes || "?"} min
+              </div>
+            ) : null}
+          </div>
+        </DragClone>
+      ) : null}
+
+      {/* Den løftede ingredienslinjen som henger med pekeren mens man drar. */}
+      {ingredientsDnd.clone && draggedLine ? (
+        <DragClone clone={ingredientsDnd.clone}>
+          <span
+            style={{
+              alignSelf: "flex-start",
+              padding: "2px 2px",
+              color: "var(--em-ink-3)",
+              fontSize: 15,
+              lineHeight: 1,
+            }}
+          >
+            ⠿
+          </span>
+          <div style={{ flex: 1, overflow: "hidden" }}>
+            <span style={{ fontWeight: 600, fontSize: 14.5 }}>{lowerFirst(draggedLine.name)}</span>
+            {!draggedLine.unspecified && draggedLine.qty ? (
+              <span className="em-faint" style={{ fontSize: 12.5 }}>
+                {" "}
+                · {draggedLine.qty}{" "}
+                {draggedLine.unit ? unitLabel(draggedLine, draggedLine.unit) : ""}
+              </span>
+            ) : null}
+          </div>
+        </DragClone>
+      ) : null}
+    </div>
+  );
+}
+
+/** Den flytende «klonen» som henger med pekeren under et drag (felles for steg og ingredienser). */
+function DragClone({
+  clone,
+  children,
+}: {
+  clone: { left: number; top: number; width: number; height: number };
+  children: ReactNode;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: "fixed",
+        left: clone.left,
+        top: clone.top,
+        width: clone.width,
+        height: clone.height,
+        zIndex: 60,
+        pointerEvents: "none",
+        overflow: "hidden",
+        ...cardStyle,
+        display: "flex",
+        gap: 10,
+        boxShadow: "0 18px 42px rgba(0, 0, 0, 0.28)",
+        transform: "scale(1.015)",
+        opacity: 0.97,
+        cursor: "grabbing",
+      }}
+    >
+      {children}
     </div>
   );
 }

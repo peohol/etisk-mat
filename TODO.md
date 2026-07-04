@@ -109,6 +109,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   redigering er nå DETERMINISTISK (før: agent-sporet), ingrediensfjerning remapper steg-refs i stedet
   for å droppe stegsettet; kun NY ingrediens går til agentene – og da SKJULES oppskriften midlertidig
   (ADR 0085-overlegg med notat). `publishedRecipes()` anvender overlegg (cook-modus ser redigerte steg).
+  - ✅ **Dra-og-slipp direkte-manipulert + generalisert (2026-07-04):** både steg OG ingredienslinjer
+    kan nå dras om med pekere: feltet løftes ut og henger med pekeren (boks-skygge), en placeholder
+    viser hvor det lå, og nabofelter SMETTER på plass med FLIP-animasjon (~200 ms) ved en kant-basert
+    1/3-terskel (dras et felt nedover byttes det når dets nedre kant passerer øvre 1/3 av feltet under;
+    oppover når øvre kant passerer nedre 1/3 av feltet over). Gjenbrukbar `useDragReorder` +
+    ren/testet geometri i `components/dnd/` (baner: steg har én per fase, ingredienser én). Ingrediens-
+    rekkefølgen honoreres nå server-side (`buildEditedIngredients` itererer editorens rekkefølge; steg-
+    refs og byttealternativer remappes via posisjonskartet). Utstyrs-draget beholder innebygd DnD.
+  - ✅ **Klippede søketreff fikset (2026-07-04):** ingrediens-/byttealternativ-søkets treffliste
+    rendres nå i en portal forankret til input-feltet (`AnchoredDropdown`), så den ikke klippes av
+    `.em-card { overflow: hidden }`.
   **Ingredienssiden:** datalån-modul (`#laan`, lån næring/vekt med begrunnelse; endre/fjerne),
   kildedyr-modul (`#kildedyr`, velg dyr + begrunnelse), «ikke i bruk»-melding nederst med sletting
   (kun DB-rader); rød «Ikke i bruk»-merking i ingredienslisten (kun admin). **Admin-flaten:**
