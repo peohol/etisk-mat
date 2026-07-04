@@ -1,0 +1,10 @@
+{
+  "suggestion": {
+    "ingredientId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+    "dimension": "nutrition",
+    "lookupKey": "Mungbønnespirer, rå",
+    "rationale": "Admin peker eksplisitt på matvaren «Mungbønnespirer, rå» i Matvaretabellen; bønnespirer lages av mungbønner.",
+    "confidence": 0.9
+  },
+  "status": "needs_review"
+}

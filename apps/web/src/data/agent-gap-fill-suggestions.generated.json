@@ -1,6 +1,71 @@
 {
   "entries": [
     {
+      "key": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f__environment",
+      "ingredientId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+      "ingredientName": "e13bf2bf 0389 59dd 9087 9a8fa7669b6f",
+      "dimension": "environment",
+      "lookupKey": "mungbønner",
+      "confidence": 0.7,
+      "rationale": "Ingrediensen er bønnespirer, som lages av mungbønner. Admin ber om miljødata på mungbønner, så P&N-oppslaget skal matche råvaren «mungbønner» (belgvekst).",
+      "provenanceRunId": "7618ec64-bdf6-497c-b568-12cf9a3a032c",
+      "acquisition": {
+        "dimension": "environment",
+        "source": "poore-nemecek",
+        "status": "no_suggestion",
+        "lookupKey": "mungbønner",
+        "message": "Fant ingen trygg P&N-kategori for «mungbønner» – til review."
+      },
+      "adminComment": "Se om du finner miljødata på mungbønner i primærkilden.\n\nSe deretter om du finner tallene her:\nhttps://www.nature.com/articles/s41597-025-05016-6\n\nhttps://www.sciencedirect.com/science/article/pii/S2772427125000385\n\nhttps://www.sciencedirect.com/science/article/pii/S1470160X23015844",
+      "adminSourceUrl": "https://www.nature.com/articles/s41597-025-05016-6",
+      "adminSourceApproved": false
+    },
+    {
+      "key": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f__nutrition",
+      "ingredientId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+      "ingredientName": "e13bf2bf 0389 59dd 9087 9a8fa7669b6f",
+      "dimension": "nutrition",
+      "lookupKey": "Mungbønnespirer, rå",
+      "confidence": 0.9,
+      "rationale": "Admin peker eksplisitt på matvaren «Mungbønnespirer, rå» i Matvaretabellen; bønnespirer lages av mungbønner.",
+      "provenanceRunId": "bb8204d8-2bb6-4f4a-b5c4-63fbc20b6a22",
+      "acquisition": {
+        "dimension": "nutrition",
+        "source": "matvaretabellen",
+        "status": "acquired",
+        "lookupKey": "Mungbønnespirer, rå",
+        "match": {
+          "ingredientId": "ing-mvt-mungbonnespirer",
+          "foodId": "06.145",
+          "foodName": "Mungbønnespirer, rå",
+          "category": "annet"
+        },
+        "message": "Ny ingrediens ing-mvt-mungbonnespirer («Mungbønnespirer», annet) fra matvare 06.145."
+      },
+      "adminComment": "Bruk \"Mungbønnespirer, rå\" fra Matvaretabellen. Bønnespirer lages fra nettopp mungbønner."
+    },
+    {
+      "key": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f__price",
+      "ingredientId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+      "ingredientName": "e13bf2bf 0389 59dd 9087 9a8fa7669b6f",
+      "dimension": "price",
+      "lookupKey": "Bønnespirer",
+      "confidence": 0.85,
+      "rationale": "Admin peker på at Kassalapp har priser for «Bønnespirer», som er samme vare som ingrediensen (mungbønnespirer).",
+      "provenanceRunId": "30e5be55-f0cc-42f4-8206-e7b34c7a8aa2",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "acquired",
+        "lookupKey": "Bønnespirer",
+        "nokPerKg": 32.24,
+        "productName": "Bønnespirer 425 g",
+        "store": "Oda",
+        "message": "Pris: e13bf2bf-0389-59dd-9087-9a8fa7669b6f → 32.24 kr/kg (Oda; Bønnespirer 425 g)."
+      },
+      "adminComment": "Kassalapp har priser for \"Bønnespirer\"."
+    },
+    {
       "key": "ing-limesaft__environment",
       "ingredientId": "ing-limesaft",
       "ingredientName": "Limesaft",
@@ -19,6 +84,52 @@
       },
       "category": "frukt",
       "adminComment": "Limesaft er presset saft av lime (sitrusfrukt). Klima- og miljøtall bør følge lime/sitrus."
+    },
+    {
+      "key": "ing-mvt-bulgurgryn__price",
+      "ingredientId": "ing-mvt-bulgurgryn",
+      "ingredientName": "Bulgurgryn",
+      "dimension": "price",
+      "lookupKey": "bulgur",
+      "confidence": 0.9,
+      "rationale": "Admin peker på at Kassalapp har flere priser for «bulgur». Ingrediensen er bulgurgryn, så søkeordet «bulgur» treffer varen.",
+      "provenanceRunId": "df3799b7-9f95-460a-a57f-2f036e17cc0f",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "acquired",
+        "lookupKey": "bulgur",
+        "nokPerKg": 21.9,
+        "productName": "Hasat Bulgur 1kg",
+        "store": "Coop",
+        "message": "Pris: ing-mvt-bulgurgryn → 21.9 kr/kg (Coop; Hasat Bulgur 1kg)."
+      },
+      "category": "korn",
+      "adminComment": "Kasalapp har flere priser for \"bulgur\". Se bl.a. Bulgur 500g Jasmin, Hasat bulgur, \nSunrise food - sunrise bulgur grov og Hasat bulgur fin.",
+      "adminSourceUrl": "https://kassal.app/varer?sok=bulgur",
+      "adminSourceApproved": true
+    },
+    {
+      "key": "ing-mvt-egg__price",
+      "ingredientId": "ing-mvt-egg",
+      "ingredientName": "Egg",
+      "dimension": "price",
+      "lookupKey": "egg 12 stk",
+      "confidence": 0.85,
+      "rationale": "Admin peker på at Kassalapp har egg-priser. Ingrediensen er egg; «egg 12 stk» sikter mot en vanlig eggkartong slik at oppslaget ikke treffer eggeholdige produkter (f.eks. eggelikør-iskrem).",
+      "provenanceRunId": "0b15e4b9-9a83-4469-a5f4-e1444864abe0",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "acquired",
+        "lookupKey": "egg 12 stk",
+        "nokPerKg": 98.33,
+        "productName": "Frokostegg Frittgående L 12stk Prior",
+        "store": "Meny",
+        "message": "Pris: ing-mvt-egg → 98.33 kr/kg (Meny; Frokostegg Frittgående L 12stk Prior)."
+      },
+      "category": "egg",
+      "adminComment": "Det finnes egg-priser på Kasalapp. Bruk dem."
     },
     {
       "key": "ing-mvt-tomat__price",

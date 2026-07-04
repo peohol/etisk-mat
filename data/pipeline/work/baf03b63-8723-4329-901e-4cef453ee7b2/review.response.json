@@ -4,15 +4,15 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Miljøskåren (34,3) har bare 36 % konfidens og etikk (42,1) bare 27 %. Norsk logistikk/sesong/kjølekjede er ikke vurdert (gjelder likt for alle oppskrifter), og dyrevelferd for fetaen mangler kildebelagt data. Ærlig fremstilt i forbeholdene, men tallene bør vises som foreløpige."
+      "detail": "Miljøskåren (34,3) har bare 36 % konfidens. Vannbruk bidrar 0,0 (mangler mapping), og flere ingredienser har delvis miljødata. Tallet bør vises som foreløpig og suppleres ved neste datautfylling."
     },
     {
       "category": "annet",
-      "detail": "Dyrevelferd er ikke vurdert selv om retten har en velferdsrelevant råvare (feta av saue-/geitemelk). Korrekt håndtert som «ikke vurdert» (ikke en dårlig skår); etikk er beregnet uten velferdsdimensjonen og med lav konfidens."
+      "detail": "Dyrevelferd er ikke vurdert selv om retten har en velferdsrelevant ingrediens (feta av saue-/geitemelk). Redaksjonens beskjed om å bruke kildedyret med verst velferd kan ikke effektueres uten kildebelagt velferdsdata i korpuset; etikk (42,1; 27 %) er derfor beregnet uten velferd og er ærlig merket som mer usikker."
     },
     {
       "category": "enhetskonvertering",
-      "detail": "Massedekning 100 %: alle sju linjene bærer masse (løk 0,5 stk løses via standardvekt). Næringsdata er hentet fra Matvaretabellen for alle sju ingrediensene – ingen fabrikerte tall."
+      "detail": "Løk oppgitt som 0,5 stk løses via standardvekt; olivenolje/balsamico (75 ml hver) og krydder (0,5 ts hver) er innenfor tillatte visningsenheter med sporbar kanonisk mengde. Full massedekning (100 %)."
     }
   ],
   "requiredActions": [],

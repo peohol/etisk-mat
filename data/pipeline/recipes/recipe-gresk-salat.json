@@ -64,15 +64,15 @@
       }
     ],
     "equipment": [
-      "Kniv",
-      "Skjærefjøl",
-      "Salatbolle",
-      "Løkbolle",
-      "Fetabolle",
-      "Sil",
-      "Målebeger",
-      "Krydderskål",
-      "Sleiv"
+      "stor salatbolle",
+      "dørslag",
+      "liten bolle",
+      "målebeger",
+      "liten skål",
+      "kniv",
+      "skjærefjøl",
+      "måleskjeer",
+      "serveringsskål"
     ],
     "preparationSteps": [
       "Del vannmelonen i passe biter og ha dem i en bolle.",
@@ -91,215 +91,10 @@
     ],
     "structuredSteps": [
       {
-        "id": "s-0",
+        "id": "s-ingredienser",
         "order": 0,
         "kind": "gather_ingredients",
         "text": "Finn frem alt du trenger: vannmelon, feta, løk, olivenolje, balsamicoeddik, havsalt og pepper.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 0,
-            "displayQuantity": 200,
-            "displayUnit": "g"
-          },
-          {
-            "recipeIngredientPosition": 1,
-            "displayQuantity": 200,
-            "displayUnit": "g"
-          },
-          {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 0.5,
-            "displayUnit": "stk"
-          },
-          {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 75,
-            "displayUnit": "ml"
-          },
-          {
-            "recipeIngredientPosition": 4,
-            "displayQuantity": 75,
-            "displayUnit": "ml"
-          },
-          {
-            "recipeIngredientPosition": 5,
-            "displayQuantity": 0.5,
-            "displayUnit": "ts"
-          },
-          {
-            "recipeIngredientPosition": 6,
-            "displayQuantity": 0.5,
-            "displayUnit": "ts"
-          }
-        ],
-        "equipment": [],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-1",
-        "order": 1,
-        "kind": "gather_equipment",
-        "text": "Finn frem utstyret: en stor salatbolle, en løkbolle og en fetabolle, en sil til å skylle løken, et målebeger til dressingen og en liten krydderskål til salt og pepper.",
-        "ingredientRefs": [],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Salatbolle",
-          "Løkbolle",
-          "Fetabolle",
-          "Sil",
-          "Målebeger",
-          "Krydderskål",
-          "Sleiv"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-2",
-        "order": 2,
-        "kind": "prep",
-        "text": "Del vannmelonen i passe biter og ha dem i salatbollen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 0,
-            "displayQuantity": 200,
-            "displayUnit": "g",
-            "note": "i biter"
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl"
-        ],
-        "introducesContainers": [
-          {
-            "id": "salatbolle",
-            "label": "salatbolle"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-3",
-        "order": 3,
-        "kind": "prep",
-        "text": "Skjær løken i tynne skiver, skyll skivene i kaldt vann i silen, og ha dem i løkbollen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 0.5,
-            "displayUnit": "stk",
-            "note": "i tynne skiver"
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Sil"
-        ],
-        "introducesContainers": [
-          {
-            "id": "lokbolle",
-            "label": "løkbolle"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-4",
-        "order": 4,
-        "kind": "prep",
-        "text": "Skjær fetaosten i terninger og ha dem i fetabollen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 1,
-            "displayQuantity": 200,
-            "displayUnit": "g",
-            "note": "i terninger"
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl"
-        ],
-        "introducesContainers": [
-          {
-            "id": "fetabolle",
-            "label": "fetabolle"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-5",
-        "order": 5,
-        "kind": "measure",
-        "text": "Mål opp olivenolje og balsamicoeddik i målebegeret.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 3,
-            "displayQuantity": 75,
-            "displayUnit": "ml"
-          },
-          {
-            "recipeIngredientPosition": 4,
-            "displayQuantity": 75,
-            "displayUnit": "ml"
-          }
-        ],
-        "equipment": [
-          "Målebeger"
-        ],
-        "introducesContainers": [
-          {
-            "id": "dressingbeger",
-            "label": "målebeger med dressing"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-6",
-        "order": 6,
-        "kind": "measure",
-        "text": "Mål opp havsalt og pepper i krydderskålen.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 5,
-            "displayQuantity": 0.5,
-            "displayUnit": "ts"
-          },
-          {
-            "recipeIngredientPosition": 6,
-            "displayQuantity": 0.5,
-            "displayUnit": "ts"
-          }
-        ],
-        "equipment": [
-          "Krydderskål"
-        ],
-        "introducesContainers": [
-          {
-            "id": "krydderskaal",
-            "label": "krydderskål"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-7",
-        "order": 7,
-        "kind": "combine",
-        "text": "Ha innholdet i løkbollen og fetabollen over i salatbollen til vannmelonen, og bland forsiktig.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -309,23 +104,7 @@
           },
           {
             "recipeIngredientPosition": 2
-          }
-        ],
-        "equipment": [],
-        "introducesContainers": [],
-        "usesContainerIds": [
-          "salatbolle",
-          "lokbolle",
-          "fetabolle"
-        ],
-        "dependsOn": []
-      },
-      {
-        "id": "s-8",
-        "order": 8,
-        "kind": "serve",
-        "text": "Hell innholdet i målebegeret over salaten, dryss over innholdet i krydderskålen, og server med en gang.",
-        "ingredientRefs": [
+          },
           {
             "recipeIngredientPosition": 3
           },
@@ -341,12 +120,192 @@
         ],
         "equipment": [],
         "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-utstyr",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret: en stor salatbolle, et dørslag til å skylle løken, en liten bolle til den skylte løken, et målebeger til dressingen, en liten skål til krydderet, kniv, skjærefjøl, måleskjeer og en serveringsskål.",
+        "ingredientRefs": [],
+        "equipment": [
+          "stor salatbolle",
+          "dørslag",
+          "liten bolle",
+          "målebeger",
+          "liten skål",
+          "kniv",
+          "skjærefjøl",
+          "måleskjeer",
+          "serveringsskål"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-melonprep",
+        "order": 2,
+        "kind": "prep",
+        "text": "Del vannmelonen i passe biter og ha dem i den store salatbollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 200,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [
+          {
+            "id": "salatbolle",
+            "label": "salatbollen"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-lokprep",
+        "order": 3,
+        "kind": "prep",
+        "text": "Skjær løken i tynne skiver og skyll dem i kaldt vann i dørslaget. La vannet renne av, og ha løken i en liten bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [
+          "dørslag"
+        ],
+        "introducesContainers": [
+          {
+            "id": "lokbolle",
+            "label": "løkbollen"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-dressing",
+        "order": 4,
+        "kind": "measure",
+        "text": "Mål opp olivenoljen og balsamicoeddiken i målebegeret.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 75,
+            "displayUnit": "ml"
+          },
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 75,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "målebeger"
+        ],
+        "introducesContainers": [
+          {
+            "id": "dressingbeger",
+            "label": "målebegeret"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-krydder",
+        "order": 5,
+        "kind": "measure",
+        "text": "Mål opp havsaltet og pepperet i en liten skål (krydderskålen).",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          }
+        ],
+        "equipment": [
+          "liten skål",
+          "måleskjeer"
+        ],
+        "introducesContainers": [
+          {
+            "id": "krydderskal",
+            "label": "krydderskålen"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-bland",
+        "order": 6,
+        "kind": "combine",
+        "text": "Ha løken fra løkbollen og fetaosten i salatbollen sammen med vannmelonen, og bland alt forsiktig.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 200,
+            "displayUnit": "g"
+          },
+          {
+            "recipeIngredientPosition": 2
+          }
+        ],
+        "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [
+          "salatbolle",
+          "lokbolle"
+        ],
+        "dependsOn": [
+          "s-melonprep",
+          "s-lokprep"
+        ]
+      },
+      {
+        "id": "s-server",
+        "order": 7,
+        "kind": "serve",
+        "text": "Hell dressingen fra målebegeret over salaten, dryss krydderet fra krydderskålen over, og bland forsiktig igjen før du legger salaten over i serveringsskålen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          },
+          {
+            "recipeIngredientPosition": 5
+          },
+          {
+            "recipeIngredientPosition": 6
+          }
+        ],
+        "equipment": [
+          "serveringsskål"
+        ],
+        "introducesContainers": [],
         "usesContainerIds": [
           "salatbolle",
           "dressingbeger",
-          "krydderskaal"
+          "krydderskal"
         ],
-        "dependsOn": []
+        "dependsOn": [
+          "s-bland",
+          "s-dressing",
+          "s-krydder"
+        ]
       }
     ],
     "source": {
@@ -369,7 +328,7 @@
     "status": "draft",
     "isExampleData": false,
     "createdAt": "2026-07-03T07:16:30.929Z",
-    "updatedAt": "2026-07-03T18:22:49.553Z"
+    "updatedAt": "2026-07-04T04:02:57.288Z"
   },
   "sourceIngredientLines": [
     "200 g vannmelon",

@@ -1,0 +1,10 @@
+{
+  "suggestion": {
+    "ingredientId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+    "dimension": "price",
+    "lookupKey": "Bønnespirer",
+    "rationale": "Admin peker på at Kassalapp har priser for «Bønnespirer», som er samme vare som ingrediensen (mungbønnespirer).",
+    "confidence": 0.85
+  },
+  "status": "needs_review"
+}
