@@ -170,6 +170,46 @@ describe("buildEnteredEvidence", () => {
     expect(ev.confidence).toBe(0.8);
   });
 
+  it("tar med et «typisk spenn» (valueLow/valueHigh/valueSampleSize) når det er konsistent med hovedtallet", () => {
+    const ev = buildEnteredEvidence(
+      {
+        ingredientId: "ing-mvt-bulgurgryn",
+        value: 21.9,
+        valueLow: 21.9,
+        valueHigh: 30,
+        valueSampleSize: 4,
+        valueUnit: "nok",
+        valueBasis: "per_kg",
+        freeText: "21,9 kr/kg (Kassalapp)",
+        sourceTitle: "Kassalapp",
+      },
+      { now: NOW, crossCheckMatched: true },
+    );
+    expect(ev.value).toBe(21.9);
+    expect(ev.valueLow).toBe(21.9);
+    expect(ev.valueHigh).toBe(30);
+    expect(ev.valueSampleSize).toBe(4);
+  });
+
+  it("utelater et inkonsistent spenn (value utenfor [low, high]) i stedet for å kaste", () => {
+    const ev = buildEnteredEvidence(
+      {
+        ingredientId: "ing-mvt-bulgurgryn",
+        value: 40,
+        valueLow: 10,
+        valueHigh: 30,
+        valueUnit: "nok",
+        valueBasis: "per_kg",
+        freeText: "40 kr/kg (Kassalapp)",
+        sourceTitle: "Kassalapp",
+      },
+      { now: NOW, crossCheckMatched: true },
+    );
+    expect(ev.value).toBe(40);
+    expect(ev.valueLow).toBeUndefined();
+    expect(ev.valueHigh).toBeUndefined();
+  });
+
   it("kaster når enheten ikke har en skåringsdimensjon", () => {
     expect(() =>
       buildEnteredEvidence(

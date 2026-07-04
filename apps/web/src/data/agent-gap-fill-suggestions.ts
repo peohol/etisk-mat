@@ -15,6 +15,10 @@ export interface GapFillAcquisitionView {
   dimension: string;
   status?: string;
   nokPerKg?: number;
+  /** «Typisk spenn» (kr/kg) fra sammenlignbare hverdagsvarer (ADR 0080), når et bånd finnes. */
+  nokPerKgLow?: number;
+  nokPerKgHigh?: number;
+  bandSampleSize?: number;
   productName?: string;
   product?: string;
   /** Nærings-kilde-treffet (kun et hint for datalån – aldri et tall). */
@@ -148,15 +152,20 @@ export function buildGapFillReviewItems(
     if (isAlreadyCovered(entry)) continue;
 
     if (entry.dimension === "price") {
-      const nokPerKg = entry.acquisition?.nokPerKg;
+      const acq = entry.acquisition;
+      const nokPerKg = acq?.nokPerKg;
       if (nokPerKg === undefined) continue;
+      const hasBand = acq?.nokPerKgLow !== undefined && acq?.nokPerKgHigh !== undefined;
+      const found = hasBand
+        ? `Foreslått pris fra butikkdata: ${nokPerKg} kr/kg (typisk ${acq!.nokPerKgLow}–${acq!.nokPerKgHigh} kr/kg).`
+        : `Foreslått pris fra butikkdata: ${nokPerKg} kr/kg.`;
       items.push({
         ingredientId: entry.ingredientId,
         ingredientName: entry.ingredientName,
         dimension: "price",
         what: "Pris",
         problem: `«${entry.ingredientName}» mangler pris.`,
-        found: `Foreslått pris fra butikkdata: ${nokPerKg} kr/kg.`,
+        found,
         ...(entry.adminComment ? { adminNote: entry.adminComment } : {}),
       });
     } else if (entry.dimension === "environment") {

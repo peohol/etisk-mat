@@ -29,6 +29,7 @@ import { KASSALAPP_INGREDIENT_MAP, type KassalappIngredientMapping } from "./ing
 import { KassalappPriceSelection, type KassalappPriceSelectionRow } from "./priceList";
 import { KASSALAPP_PRICE_DENYLIST } from "./priceDenylist";
 import { uncuratedNameSearchExcludes } from "./nameSearchExclusions";
+import { computePriceBand } from "./priceBand";
 
 const DEFAULT_FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const SELECTION_FILE = "kassalapp-price-selection.json";
@@ -57,8 +58,14 @@ export type PriceAcquireStatus =
 export interface PriceAcquireResult {
   status: PriceAcquireStatus;
   ingredientId: string;
-  /** NOK/kg ved `acquired`/`already_present`. */
+  /** NOK/kg ved `acquired`/`already_present` (hovedtallet – laveste representative hverdagsvare). */
   nokPerKg?: number;
+  /** Nedre «typisk» kr/kg (trimmet bånd fra sammenlignbare hverdagsvarer), når et bånd finnes. */
+  nokPerKgLow?: number;
+  /** Øvre «typisk» kr/kg, når et bånd finnes. */
+  nokPerKgHigh?: number;
+  /** Antall sammenlignbare varer båndet bygger på, når et bånd finnes. */
+  bandSampleSize?: number;
   /** Det valgte produktets navn (for rapporten), ved treff. */
   productName?: string;
   /** Butikk (for rapporten), ved treff. */
@@ -147,7 +154,15 @@ function toRow(
  * mangel/feil returneres som en status (best-effort, ADR 0090/0089). Strategi (samme som batch-
  * skriptet): finnes ingrediensen i den kuraterte mappingen brukes det pinnede EAN-oppslaget (med
  * navne-søk som reserve); ellers et rent navne-søk. Av de konverterbare treffene velges
- * DETERMINISTISK den laveste gyldige NOK/kg (beste tilgjengelige pris).
+ * DETERMINISTISK den laveste gyldige NOK/kg som hovedtall (beste tilgjengelige pris).
+ *
+ * «Typisk spenn» (ADR 0080): for det ukuraterte navne-søket – der treffene ER sammenlignbare
+ * HVERDAGSvarer (samme brede søk, økologisk/premium/bearbeidet allerede luket av
+ * `uncuratedNameSearchExcludes`) – bygges i tillegg et trimmet kr/kg-bånd fra NETTOPP DE PRODUKTENE
+ * vi allerede hentet (`computePriceBand`, forankret i hovedtallet). Ingen ekstra nettverkskall. Slik
+ * refererer også gap-fyll-/auto-innhentingen (ADR 0090/0147) et spenn med Kassalapp som kilde – ikke
+ * bare ett enkeltprodukt. Den kuraterte mappingens EAN-oppslag gir bare samme produkt per butikk (ikke
+ * et vareutvalg), så der overlates det rikere båndet fortsatt til batch-skriptet.
  */
 export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceAcquireResult> {
   const { ingredientId } = opts;
@@ -199,6 +214,9 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
   };
 
   const candidates: KassalappPriceSelectionRow[] = [];
+  // kr/kg for de sammenlignbare hverdagsvarene «typisk spenn» skal bygge på. Settes KUN for det
+  // ukuraterte navne-søket, der treffene faktisk er ulike varer (ikke samme EAN per butikk).
+  let bandValues: number[] | undefined;
   try {
     if (mapping) {
       // 1) Pinnet EAN – stabil produktidentitet, flere butikker.
@@ -228,6 +246,8 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
         const row = toRow(ingredientId, undefined, product, ctx, retrievedAt);
         if (row) candidates.push(row);
       }
+      // Alle de konverterbare, hverdagsvare-filtrerte treffene er grunnlaget for «typisk spenn».
+      bandValues = candidates.map((row) => row.nokPerKg);
     }
   } catch (error) {
     // Nettverks-/API-feil (401, 429, host not in allowlist, …): skadefritt hopp.
@@ -248,9 +268,21 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
     };
   }
 
-  // Deterministisk: laveste gyldige NOK/kg (beste tilgjengelige pris).
+  // Deterministisk: laveste gyldige NOK/kg (beste tilgjengelige pris) som hovedtall. Kloner raden så en
+  // ev. bånd-berikelse under ikke muterer et delt objekt.
   candidates.sort((a, b) => a.nokPerKg - b.nokPerKg);
-  const best = candidates[0]!;
+  const best: KassalappPriceSelectionRow = { ...candidates[0]! };
+
+  // «Typisk spenn» (ADR 0080): trimmet bånd fra de sammenlignbare hverdagsvarene vi allerede hentet
+  // (kun det ukuraterte navne-søket). Forankret i hovedtallet; for tynt grunnlag ⇒ intet bånd.
+  if (bandValues && bandValues.length > 0) {
+    const band = computePriceBand(bandValues, best.nokPerKg);
+    if (band) {
+      best.nokPerKgLow = band.low;
+      best.nokPerKgHigh = band.high;
+      best.bandSampleSize = band.sampleSize;
+    }
+  }
 
   if (!opts.dryRun) {
     const next = existing.filter((r) => r.ingredientId !== ingredientId);
@@ -261,12 +293,19 @@ export async function runPriceAcquire(opts: PriceAcquireOptions): Promise<PriceA
     writeFileSync(path, `${JSON.stringify(next, null, 2)}\n`, "utf8");
   }
 
+  const bandNote =
+    best.nokPerKgLow !== undefined && best.nokPerKgHigh !== undefined
+      ? ` (typisk ${best.nokPerKgLow}–${best.nokPerKgHigh} kr/kg, n=${best.bandSampleSize})`
+      : "";
   return {
     status: "acquired",
     ingredientId,
     nokPerKg: best.nokPerKg,
+    ...(best.nokPerKgLow !== undefined ? { nokPerKgLow: best.nokPerKgLow } : {}),
+    ...(best.nokPerKgHigh !== undefined ? { nokPerKgHigh: best.nokPerKgHigh } : {}),
+    ...(best.bandSampleSize !== undefined ? { bandSampleSize: best.bandSampleSize } : {}),
     productName: best.productName,
     store: best.store ?? undefined,
-    message: `Pris: ${ingredientId} → ${best.nokPerKg} kr/kg (${best.store ?? "?"}; ${best.productName}).`,
+    message: `Pris: ${ingredientId} → ${best.nokPerKg} kr/kg${bandNote} (${best.store ?? "?"}; ${best.productName}).`,
   };
 }

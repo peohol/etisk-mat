@@ -1,7 +1,12 @@
 # ADR 0090: Kassalapp-prisinnhenting i acquire-gaps (best-effort, blokkerer ikke)
 
-Status: akseptert
+Status: akseptert (delvis revidert av ADR 0165)
 Dato: 2026-06-16
+
+> **Revidert av ADR 0165 (2026-07-04):** designvalget «Typisk spenn beregnes IKKE her» gjelder nå kun
+> det kuraterte EAN-sporet. For det UKURATERTE navne-søket bygger `runPriceAcquire` båndet fra
+> treffene den allerede har hentet (uten ekstra kall), så gap-fyll-/auto-pris får et «typisk spenn»
+> med Kassalapp som kilde.
 
 Relatert: ADR 0078 (kr/porsjon-estimat fra Kassalapp – pris som faktatall, ikke skår), ADR 0079/0080
 (live prisinnhenting + kuratert mapping/typisk spenn), ADR 0076 (acquire-gaps før kanonisering),

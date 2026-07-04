@@ -292,6 +292,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > setter mengder (eller forkaster) i vurderingsflaten; bevis → skåring → review kjører for første gang.
 > **Fiks-runden fra hand-off-en (publiserings-guard ADR 0161 → kalibrering Fase B-funn 1–3 →
 > Kassalapp-unntaksliste ADR 0162 → mal-blindvei ADR 0163/0164) er dermed komplett.**
+> **Gap-fyll-/auto-pris henter nå «typisk spenn» og refererer Kassalapp (2026-07-04, ADR 0165):**
+> pris for bulgurgryn/egg kom ut som ETT enkeltprodukt («Kassalapp – Hasat Bulgur 1kg») uten spenn,
+> fordi `runPriceAcquire` bevisst hoppet over båndet (ADR 0090). Nå bygger det ukuraterte navne-søket
+> et trimmet «typisk spenn» (ADR 0080) fra treffene det ALLEREDE har hentet – uten ekstra kall – og
+> kilden er «Kassalapp» (et vareutvalg), ikke ett produkt. Nye valgfrie `valueLow`/`valueHigh`/
+> `valueSampleSize` på `EvidenceItem` bærer spennet gjennom `enter_data`, så ingredienssiden viser
+> «typisk X–Y kr/kg» også for gap-fylt pris. Bulgurgryn/egg får spenn + korrekt kilde ved neste
+> gap-fyll-kjøring (ingen retroaktiv DB-endring).
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

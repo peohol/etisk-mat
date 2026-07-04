@@ -43,6 +43,7 @@ describe("buildGapFillReviewItems", () => {
     const price = items.find((i) => i.dimension === "price")!;
     expect(price.problem).toBe("«Ingefær» mangler pris.");
     expect(price.found).toContain("89 kr/kg");
+    expect(price.found).not.toContain("typisk"); // uten bånd: bare hovedtallet
     const env = items.find((i) => i.dimension === "environment")!;
     expect(env.problem).toBe("«Kikerter» mangler klima- og miljøtall.");
     // Ingen interne begreper i klartekst-visningen.
@@ -50,6 +51,25 @@ describe("buildGapFillReviewItems", () => {
     for (const jargon of ["Other Pulses", "P&N", "lookupKey", "acquire", "pnpm", "fixture"]) {
       expect(blob).not.toContain(jargon);
     }
+  });
+
+  it("viser «typisk spenn» i klartekst når prisforslaget har et bånd (ADR 0080)", () => {
+    const items = buildGapFillReviewItems([
+      priceEntry({
+        acquisition: {
+          dimension: "price",
+          status: "acquired",
+          nokPerKg: 21.9,
+          nokPerKgLow: 21.9,
+          nokPerKgHigh: 30,
+          bandSampleSize: 4,
+          productName: "Hasat Bulgur 1kg",
+        },
+      }),
+    ]);
+    const price = items.find((i) => i.dimension === "price")!;
+    expect(price.found).toContain("21.9 kr/kg");
+    expect(price.found).toContain("typisk 21.9–30 kr/kg");
   });
 
   it("skjuler forslag som allerede er lagt inn (godkjent)", () => {

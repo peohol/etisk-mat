@@ -332,6 +332,90 @@ describe("runPriceAcquire (ADR 0090, best-effort)", () => {
     expect(result.productName).toBe("Tomater 400g");
   });
 
+  it("ukuratert navne-søk bygger «typisk spenn» fra ALLE sammenlignbare hverdagsvarer (ADR 0080)", async () => {
+    // Admin pekte på flere bulgur-varer; agenten skal bruke ALLE til et prisspenn, ikke bare den ene.
+    const fetchImpl = vi.fn().mockResolvedValue(
+      searchResponse([
+        { name: "Bulgur 500g Jasmin", ean: "1", current_price: 15, weight: 500, weight_unit: "g", store: { name: "KIWI" } },
+        { name: "Hasat Bulgur 1kg", ean: "2", current_price: 21.9, weight: 1, weight_unit: "kg", store: { name: "Coop" } },
+        { name: "Sunrise Bulgur Grov 1kg", ean: "3", current_price: 28, weight: 1, weight_unit: "kg", store: { name: "MENY" } },
+        { name: "Hasat Bulgur Fin 1kg", ean: "4", current_price: 25, weight: 1, weight_unit: "kg", store: { name: "Coop" } },
+      ]),
+    ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-bulgurgryn",
+      name: "bulgur",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: [],
+      retrievedAt: "2026-07-04T00:00:00.000Z",
+    });
+    expect(result.status).toBe("acquired");
+    // Hovedtall = laveste (21,9); båndet spenner fra hovedtallet opp til dyreste hverdagsvare (30).
+    expect(result.nokPerKg).toBe(21.9);
+    expect(result.nokPerKgLow).toBe(21.9);
+    expect(result.nokPerKgHigh).toBe(30);
+    expect(result.bandSampleSize).toBe(4);
+    const row = readRows()[0]!;
+    expect(row.nokPerKgLow).toBe(21.9);
+    expect(row.nokPerKgHigh).toBe(30);
+    expect(row.bandSampleSize).toBe(4);
+    expect(result.message).toContain("typisk 21.9–30");
+  });
+
+  it("kuratert EAN-oppslag setter IKKE et bånd (samme produkt per butikk – overlates til batch-skriptet)", async () => {
+    // Flere butikk-rader for SAMME EAN er ikke et vareutvalg; runneren skal da la båndet stå tomt.
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: {
+            ean: "111",
+            products: [
+              { name: "Møllerens Hvetemel 1kg", ean: "111", current_price: 20, weight: 1, weight_unit: "kg", store: { name: "KIWI" } },
+              { name: "Møllerens Hvetemel 1kg", ean: "111", current_price: 24, weight: 1, weight_unit: "kg", store: { name: "MENY" } },
+            ],
+          },
+        }),
+        { status: 200 },
+      ),
+    ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-hvetemel",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: MAP,
+    });
+    expect(result.status).toBe("acquired");
+    expect(result.nokPerKg).toBe(20);
+    expect(result.nokPerKgLow).toBeUndefined();
+    expect(result.nokPerKgHigh).toBeUndefined();
+    expect(readRows()[0]?.nokPerKgLow).toBeUndefined();
+  });
+
+  it("ukuratert navne-søk med kun ÉN sammenlignbar vare → intet bånd (for tynt grunnlag)", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(
+        searchResponse([
+          { name: "Hasat Bulgur 1kg", ean: "2", current_price: 21.9, weight: 1, weight_unit: "kg", store: { name: "Coop" } },
+        ]),
+      ) as unknown as typeof fetch;
+    const result = await runPriceAcquire({
+      ingredientId: "ing-mvt-bulgurgryn",
+      name: "bulgur",
+      apiToken: "tok",
+      fetchImpl,
+      fixturesDir,
+      mapping: [],
+    });
+    expect(result.status).toBe("acquired");
+    expect(result.nokPerKg).toBe(21.9);
+    expect(result.nokPerKgLow).toBeUndefined();
+    expect(result.bandSampleSize).toBeUndefined();
+  });
+
   it("ukuratert navne-søk bevarer lovlig sammensetnings-matching («melk» → «Lettmelk»)", async () => {
     const fetchImpl = vi
       .fn()
