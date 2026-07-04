@@ -626,6 +626,20 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           oppdaterte Routine-prompten på nytt i claude.ai/code-routinen, og legg til `kassal.app` +
           `KASSALAPP_API_TOKEN` i Routine-miljøet – deretter fanges pris-hint (Bulgurgryn/Egg m.fl.)
           automatisk ved neste kjøring.
+    - [x] **Gjenåpne en dekket dimensjon for ny agent-kjøring + fiks UUID-navn (repo-eier-tilbakemelding
+          2026-07-04):** to feil da Bulgurgryn/Egg ikke lot seg re-kjøre via UI. (1) «Send til agentene»-
+          modulen (`GapFillModule`) viste seg KUN når en dimensjon manglet data – når alt var «godkjent» var
+          det ingen vei til en ny kjøring. Nå vises modulen for admin uansett (`gapModuleFor` gate lempet i
+          `ingredienser/[slug]/page.tsx`), med egen «hent på nytt»-ordlyd og sammenslått start når dataen
+          finnes (`covered`-prop). `/admin/gaps` behandler et aktivt innsendt hint på et dekket hull som en
+          gjenåpning (`reopenedKeys` → `effectiveApprovedKeys`), så re-kjørings-forslaget faktisk vises selv
+          om det finnes data fra før. (2) Et nærings-/prishull for en LIVE (admin-opprettet, UUID-id)
+          ingrediens fikk tittelen «‹e13bf2bf-0389-…› mangler …» fordi `gap-fill start` bare slo opp
+          fil-korpuset og falt tilbake på et id-utledet «navn». Nå slår `handleGapFillStart` opp det ekte
+          navnet fra Supabase (`resolveLiveIngredientName`, injiserbar i test) før fallback – og `/admin/gaps`
+          overstyrer i tillegg det bakte navnet fra den levende katalogen (`getLiveIngredients`) + tar med
+          live-slug så «Lån»-lenken virker. Ny worker-test (live-navn + trygg fallback). Rene bygg/typecheck/
+          lint/2397 tester grønt.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige
