@@ -11,7 +11,7 @@
       "linePosition": 1,
       "explanation": "Ingrediensen på linje 2 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2026-07-04T04:03:35.702Z"
+      "detectedAt": "2026-07-04T12:17:33.556Z"
     },
     {
       "id": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-missing_environment-line0",
@@ -23,7 +23,7 @@
       "linePosition": 0,
       "explanation": "Ingrediensen på linje 1 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-04T04:03:35.702Z"
+      "detectedAt": "2026-07-04T12:17:33.556Z"
     },
     {
       "id": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-missing_environment-line4",
@@ -35,7 +35,7 @@
       "linePosition": 4,
       "explanation": "Ingrediensen på linje 5 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-04T04:03:35.702Z"
+      "detectedAt": "2026-07-04T12:17:33.556Z"
     },
     {
       "id": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-missing_environment-line5",
@@ -47,7 +47,7 @@
       "linePosition": 5,
       "explanation": "Ingrediensen på linje 6 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-04T04:03:35.702Z"
+      "detectedAt": "2026-07-04T12:17:33.556Z"
     },
     {
       "id": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-missing_environment-line6",
@@ -59,7 +59,7 @@
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-04T04:03:35.702Z"
+      "detectedAt": "2026-07-04T12:17:33.556Z"
     },
     {
       "id": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-uncertain_ingredient_match-line2",
@@ -77,7 +77,7 @@
         "mergeReason": "Rødløk er en løksort; ernærings- og miljømessig behandles den som løk, i tråd med etablert praksis (coleslaw)."
       },
       "status": "open",
-      "detectedAt": "2026-07-04T04:03:35.702Z"
+      "detectedAt": "2026-07-04T12:17:33.556Z"
     }
   ]
 }

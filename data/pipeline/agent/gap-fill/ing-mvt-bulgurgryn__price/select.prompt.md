@@ -42,6 +42,4 @@ Returner ETT JSON-objekt:
 - id: ing-mvt-bulgurgryn
 - Navn: Bulgurgryn
 - Kategori: korn
-- Admins hint (pekepinn): Kasalapp har flere priser for "bulgur". Se bl.a. Bulgur 500g Jasmin, Hasat bulgur, 
-Sunrise food - sunrise bulgur grov og Hasat bulgur fin.
-- Admins kilde-lenke: https://kassal.app/varer?sok=bulgur (på et GODKJENT domene – kun en pekepinn, ikke bruk den som faktakilde her)
+- Admins hint (pekepinn): Bruk alle tilgjengelige priser for bulgur i Kassalapp.

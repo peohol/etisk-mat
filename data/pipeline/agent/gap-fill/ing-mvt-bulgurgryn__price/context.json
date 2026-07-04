@@ -3,7 +3,5 @@
   "ingredientName": "Bulgurgryn",
   "dimension": "price",
   "category": "korn",
-  "adminComment": "Kasalapp har flere priser for \"bulgur\". Se bl.a. Bulgur 500g Jasmin, Hasat bulgur, \nSunrise food - sunrise bulgur grov og Hasat bulgur fin.",
-  "adminSourceUrl": "https://kassal.app/varer?sok=bulgur",
-  "adminSourceApproved": true
+  "adminComment": "Bruk alle tilgjengelige priser for bulgur i Kassalapp."
 }

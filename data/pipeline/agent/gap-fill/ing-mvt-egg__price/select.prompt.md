@@ -42,4 +42,4 @@ Returner ETT JSON-objekt:
 - id: ing-mvt-egg
 - Navn: Egg
 - Kategori: egg
-- Admins hint (pekepinn): Det finnes egg-priser på Kasalapp. Bruk dem.
+- Admins hint (pekepinn): Bruk alle tilgjengelige alternativer for egg i Kasalapp.
