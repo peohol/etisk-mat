@@ -35,10 +35,22 @@ describe("priceEstimateLabel", () => {
     expect(priceEstimateLabel({ pricePerServingNok: 6 })).toBe("ca. 6 kr");
   });
 
-  it("kollapser til ett tall når båndet runder likt", () => {
+  it("kollapser til ett tall når båndet er genuint smalere enn presisjonen", () => {
     expect(
       priceEstimateLabel({ pricePerServingNok: 6, priceRangeLowNok: 5.9, priceRangeHighNok: 6.1 }),
     ).toBe("ca. 6 kr");
+  });
+
+  it("bevarer et reelt spenn som krysser en tier-grense (98–106 → 100—105, ikke kollaps)", () => {
+    // Uten den finere felles skalaen ville 98,33 og 105,91 begge rundet til 100 og kollapset til
+    // «ca. 100 kr» – da ser en godkjent egg-prisspenn ut som en enkeltverdi (repo-eier-rapport).
+    expect(
+      priceEstimateLabel({
+        pricePerServingNok: 98.33,
+        priceRangeLowNok: 98.33,
+        priceRangeHighNok: 105.91,
+      }),
+    ).toBe("ca. 100—105 kr");
   });
 
   it("skalerer (kalori-mål) før avrunding", () => {
