@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition } from "react";
-import type { CSSProperties, DragEvent, ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import type { CSSProperties, DragEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { DisplayUnit, RecipeStep } from "@etisk-mat/domain";
 import { groupStepsByPhase, isGatherStep, PHASE_TITLES } from "@etisk-mat/domain";
@@ -14,6 +14,12 @@ import {
 import { lowerFirst } from "@/lib/text";
 import type { AdminCorpusItem, RecipeAdminData } from "./types";
 import { SubstitutionEditor } from "./SubstitutionEditor";
+import {
+  arrangementsEqual,
+  buildStepArrangement,
+  computeStepTarget,
+  type StepFrameEntry,
+} from "./stepDragReorder";
 
 /*
  * Redigeringsflaten admin får DIREKTE på oppskriftssiden (ADR 0152): detaljer, ingredienser (med
@@ -106,7 +112,15 @@ const inputStyle: CSSProperties = {
   color: "inherit",
 };
 
-function SectionCard({ title, children, lede }: { title: string; lede?: string; children: ReactNode }) {
+function SectionCard({
+  title,
+  children,
+  lede,
+}: {
+  title: string;
+  lede?: string;
+  children: ReactNode;
+}) {
   return (
     <section className="em-card em-card--pad emd-section">
       <div className="em-sechead">
@@ -260,15 +274,133 @@ export default function RecipeAdminEditor({
 
   // Dra-og-slipp: hva dras nå? (steg eller utstyr fra utstyrslisten)
   const [dragging, setDragging] = useState<
-    | { type: "step"; phase: string; index: number }
-    | { type: "equipment"; index: number }
-    | null
+    { type: "step"; phase: string; index: number } | { type: "equipment"; index: number } | null
   >(null);
   const [dropTarget, setDropTarget] = useState<{ phase: string; index: number } | null>(null);
 
-  const mutateSteps = (fn: (prev: Record<string, EditableStep[]>) => Record<string, EditableStep[]>) => {
+  // Pekerbasert dra-og-slipp for steg (ADR 0152, revidert): feltet som dras løftes ut og henger
+  // med pekeren (boks-skygge), en placeholder viser hvor det lå, og nabofelter smetter automatisk
+  // forbi når man har dratt over 1/3 av høyden deres. Egen mekanisme fra utstyrs-draget (som
+  // fortsatt bruker nettleserens innebygde dra-og-slipp for å slippe utstyr på et steg).
+  const [stepDrag, setStepDrag] = useState<{
+    id: string;
+    width: number;
+    height: number;
+    grabDX: number;
+    grabDY: number;
+    pointerX: number;
+    pointerY: number;
+  } | null>(null);
+  // Kort/slippsoner måles ved drag-start; håndteringen leser dem via refs (utenom render-syklusen).
+  const stepCardRefs = useRef(new Map<string, HTMLDivElement>());
+  const phaseEndRefs = useRef(new Map<string, HTMLDivElement>());
+  const stepDragCleanup = useRef<(() => void) | null>(null);
+
+  // Rydd opp hvis komponenten forsvinner midt i et drag (lyttere på window).
+  useEffect(() => () => stepDragCleanup.current?.(), []);
+
+  const mutateSteps = (
+    fn: (prev: Record<string, EditableStep[]>) => Record<string, EditableStep[]>,
+  ) => {
     setStepsDirty(true);
     setStepsByPhase(fn);
+  };
+
+  /** Start et pekerbasert steg-drag fra håndtaket. Fanger layouten og lytter på window til slipp. */
+  const startStepDrag = (phase: string, index: number, event: ReactPointerEvent) => {
+    if (event.button !== 0 && event.pointerType === "mouse") return;
+    if (stepDragCleanup.current) return; // Alt et drag i gang (f.eks. andre finger) – ignorer.
+    const step = stepsByPhase[phase]?.[index];
+    if (!step) return;
+    const card = stepCardRefs.current.get(step.id);
+    if (!card) return;
+    event.preventDefault();
+
+    const rect = card.getBoundingClientRect();
+    const grabDX = event.clientX - rect.left;
+    const grabDY = event.clientY - rect.top;
+
+    // Frys layouten (side-rom, inkl. scroll) så beslutningene ikke får tilbakekobling fra reflow.
+    const scrollY = window.scrollY;
+    const frame: StepFrameEntry[] = [];
+    for (const p of PHASES) {
+      (stepsByPhase[p] ?? []).forEach((s) => {
+        const el = stepCardRefs.current.get(s.id);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        frame.push({
+          id: s.id,
+          phase: p,
+          top: r.top + scrollY,
+          bottom: r.bottom + scrollY,
+          height: r.height,
+        });
+      });
+    }
+    const snapshot: Record<string, EditableStep[]> = Object.fromEntries(
+      PHASES.map((p) => [p, [...(stepsByPhase[p] ?? [])]]),
+    );
+
+    setStepDrag({
+      id: step.id,
+      width: rect.width,
+      height: rect.height,
+      grabDX,
+      grabDY,
+      pointerX: event.clientX,
+      pointerY: event.clientY,
+    });
+
+    let changed = false;
+
+    const onMove = (moveEvent: PointerEvent) => {
+      moveEvent.preventDefault();
+      // Autoscroll når man drar mot topp/bunn av vinduet.
+      const margin = 90;
+      if (moveEvent.clientY < margin) {
+        window.scrollBy(0, -Math.ceil((margin - moveEvent.clientY) / 5));
+      } else if (moveEvent.clientY > window.innerHeight - margin) {
+        window.scrollBy(0, Math.ceil((moveEvent.clientY - (window.innerHeight - margin)) / 5));
+      }
+
+      const pointerY = moveEvent.clientY + window.scrollY;
+
+      // Tom fase har ingen kort å måle mot – slipp den inn dersom pekeren er over slippsonen.
+      let target: { phase: string; index: number } | null = null;
+      for (const p of PHASES) {
+        if ((snapshot[p]?.length ?? 0) > 0) continue;
+        const el = phaseEndRefs.current.get(p);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (moveEvent.clientY >= r.top && moveEvent.clientY <= r.bottom) {
+          target = { phase: p, index: 0 };
+          break;
+        }
+      }
+      if (!target) target = computeStepTarget(frame, step.id, pointerY);
+
+      const next = buildStepArrangement(snapshot, PHASES, step.id, target);
+      // Reflekterer siste tilstand: drar man tilbake til utgangspunktet, regnes det ikke som endret.
+      changed = !arrangementsEqual(next, snapshot, PHASES);
+      setStepsByPhase(next);
+      setStepDrag((prev) =>
+        prev ? { ...prev, pointerX: moveEvent.clientX, pointerY: moveEvent.clientY } : prev,
+      );
+    };
+
+    const finish = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+      stepDragCleanup.current = null;
+      if (changed) setStepsDirty(true);
+      setStepDrag(null);
+    };
+
+    stepDragCleanup.current = finish;
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
   };
 
   const updateStep = (phase: string, index: number, patch: Partial<EditableStep>) => {
@@ -301,7 +433,10 @@ export default function RecipeAdminEditor({
   };
 
   /** Flytt et steg til (phase, index) – brukt av både dra-og-slipp og pilknappene. */
-  const moveStep = (from: { phase: string; index: number }, to: { phase: string; index: number }) => {
+  const moveStep = (
+    from: { phase: string; index: number },
+    to: { phase: string; index: number },
+  ) => {
     mutateSteps((prev) => {
       const source = [...(prev[from.phase] ?? [])];
       const [step] = source.splice(from.index, 1);
@@ -370,6 +505,11 @@ export default function RecipeAdminEditor({
   const hasNewIngredients = newIngredients.some((draft) => draft.name.trim().length > 0);
   const remainingLineCount =
     lines.filter((line) => !line.removed).length + additions.length + newIngredients.length;
+
+  // Steget som løftes ut og henger med pekeren (for den flytende «klonen» under render).
+  const draggedStep = stepDrag
+    ? PHASES.flatMap((phase) => stepsByPhase[phase] ?? []).find((step) => step.id === stepDrag.id)
+    : undefined;
 
   const save = () => {
     setError(null);
@@ -470,7 +610,8 @@ export default function RecipeAdminEditor({
               ...(title !== data.title ? { title } : {}),
               ...(description !== data.description ? { description } : {}),
               ...(servings !== String(data.servings) ? { servings: servingsNumber } : {}),
-              ...(totalTime !== (data.totalTimeMinutes === null ? "" : String(data.totalTimeMinutes))
+              ...(totalTime !==
+              (data.totalTimeMinutes === null ? "" : String(data.totalTimeMinutes))
                 ? { totalTimeMinutes: totalTime.trim() === "" ? null : Number(totalTime) }
                 : {}),
             },
@@ -727,7 +868,13 @@ export default function RecipeAdminEditor({
           {additions.map((add, index) => (
             <div
               key={add.key}
-              style={{ ...cardStyle, borderStyle: "dashed", display: "flex", flexDirection: "column", gap: 6 }}
+              style={{
+                ...cardStyle,
+                borderStyle: "dashed",
+                display: "flex",
+                flexDirection: "column",
+                gap: 6,
+              }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 <span style={{ fontWeight: 600, fontSize: 14.5, flex: "1 1 160px" }}>
@@ -840,7 +987,9 @@ export default function RecipeAdminEditor({
                       value={draft.name}
                       onChange={(event) =>
                         setNewIngredients((prev) =>
-                          prev.map((d, i) => (i === index ? { ...d, name: event.target.value } : d)),
+                          prev.map((d, i) =>
+                            i === index ? { ...d, name: event.target.value } : d,
+                          ),
                         )
                       }
                       placeholder="Navn på den nye ingrediensen"
@@ -946,241 +1095,276 @@ export default function RecipeAdminEditor({
             }
           >
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {steps.map((step, index) => (
-                <div
-                  key={step.id}
-                  onDragOver={(event) => {
-                    if (!dragging) return;
-                    event.preventDefault();
-                    setDropTarget({ phase, index });
-                  }}
-                  onDragLeave={() =>
-                    setDropTarget((current) =>
-                      current?.phase === phase && current.index === index ? null : current,
-                    )
-                  }
-                  onDrop={(event) => onStepDrop(event, phase, index)}
-                  style={{
-                    ...cardStyle,
-                    display: "flex",
-                    gap: 10,
-                    borderTop:
-                      dropTarget?.phase === phase &&
-                      dropTarget.index === index &&
-                      dragging?.type === "step"
-                        ? "3px solid var(--em-accent, #c26b4d)"
-                        : cardStyle.border,
-                    outline:
-                      dropTarget?.phase === phase &&
-                      dropTarget.index === index &&
-                      dragging?.type === "equipment"
-                        ? "2px dashed var(--em-accent, #c26b4d)"
-                        : "none",
-                  }}
-                >
-                  <span
-                    draggable
-                    onDragStart={(event) => {
-                      setDragging({ type: "step", phase, index });
-                      event.dataTransfer.setData("text/plain", step.id);
-                      event.dataTransfer.effectAllowed = "move";
+              {steps.map((step, index) => {
+                const dragged = stepDrag?.id === step.id;
+                return (
+                  <div
+                    key={step.id}
+                    ref={(el) => {
+                      if (el) stepCardRefs.current.set(step.id, el);
+                      else stepCardRefs.current.delete(step.id);
                     }}
-                    onDragEnd={() => {
-                      setDragging(null);
-                      setDropTarget(null);
+                    onDragOver={(event) => {
+                      if (dragging?.type !== "equipment") return;
+                      event.preventDefault();
+                      setDropTarget({ phase, index });
                     }}
-                    title="Dra for å flytte steget"
-                    aria-label="Dra for å flytte steget"
-                    style={{
-                      cursor: "grab",
-                      alignSelf: "flex-start",
-                      padding: "4px 2px",
-                      color: "var(--em-ink-3)",
-                      fontSize: 15,
-                      lineHeight: 1,
-                      userSelect: "none",
-                    }}
+                    onDragLeave={() =>
+                      setDropTarget((current) =>
+                        current?.phase === phase && current.index === index ? null : current,
+                      )
+                    }
+                    onDrop={(event) => onStepDrop(event, phase, index)}
+                    style={
+                      dragged
+                        ? {
+                            // Placeholderen: der feltet lå, og der det lander om man slipper her.
+                            height: stepDrag!.height,
+                            borderRadius: 12,
+                            border: "2px dashed var(--em-accent, #c26b4d)",
+                            background: "var(--em-data-bg, rgba(194,107,77,0.07))",
+                          }
+                        : {
+                            ...cardStyle,
+                            display: "flex",
+                            gap: 10,
+                            outline:
+                              dropTarget?.phase === phase &&
+                              dropTarget.index === index &&
+                              dragging?.type === "equipment"
+                                ? "2px dashed var(--em-accent, #c26b4d)"
+                                : "none",
+                          }
+                    }
                   >
-                    ⠿
-                  </span>
-                  <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
-                    <textarea
-                      value={step.text}
-                      onChange={(event) => updateStep(phase, index, { text: event.target.value })}
-                      rows={2}
-                      placeholder="Hva skal gjøres i dette steget?"
-                      aria-label={`Steg ${index + 1} i ${phase}`}
-                      style={{ ...inputStyle, width: "100%", resize: "vertical" }}
-                    />
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                      {step.equipment.map((name, equipmentIndex) => (
+                    {dragged ? null : (
+                      <>
                         <span
-                          key={`${name}-${equipmentIndex}`}
-                          className="em-chip"
-                          style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+                          onPointerDown={(event) => startStepDrag(phase, index, event)}
+                          title="Dra for å flytte steget"
+                          aria-label="Dra for å flytte steget"
+                          style={{
+                            cursor: "grab",
+                            alignSelf: "flex-start",
+                            padding: "4px 2px",
+                            color: "var(--em-ink-3)",
+                            fontSize: 15,
+                            lineHeight: 1,
+                            userSelect: "none",
+                            touchAction: "none",
+                          }}
                         >
-                          <Icon name="flask" size={11} />
-                          {name}
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateStep(phase, index, {
-                                equipment: step.equipment.filter((_, i) => i !== equipmentIndex),
-                              })
+                          ⠿
+                        </span>
+                        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
+                          <textarea
+                            value={step.text}
+                            onChange={(event) =>
+                              updateStep(phase, index, { text: event.target.value })
                             }
-                            aria-label={`Fjern ${name} fra steget`}
+                            rows={2}
+                            placeholder="Hva skal gjøres i dette steget?"
+                            aria-label={`Steg ${index + 1} i ${phase}`}
+                            style={{ ...inputStyle, width: "100%", resize: "vertical" }}
+                          />
+                          <div
                             style={{
-                              background: "none",
-                              border: "none",
-                              cursor: "pointer",
-                              padding: 0,
-                              display: "inline-flex",
-                              color: "inherit",
+                              display: "flex",
+                              gap: 6,
+                              flexWrap: "wrap",
+                              alignItems: "center",
                             }}
                           >
-                            <Icon name="close" size={10} />
-                          </button>
-                        </span>
-                      ))}
-                      {equipment.filter((name) => !step.equipment.includes(name)).length > 0 ? (
-                        <select
-                          value=""
-                          onChange={(event) => {
-                            const name = event.target.value;
-                            if (name) {
-                              updateStep(phase, index, { equipment: [...step.equipment, name] });
-                            }
-                          }}
-                          aria-label="Knytt utstyr til steget"
-                          style={{ ...inputStyle, fontSize: 12, padding: "3px 6px", width: "auto" }}
-                        >
-                          <option value="">+ utstyr</option>
-                          {equipment
-                            .filter((name) => !step.equipment.includes(name))
-                            .map((name) => (
-                              <option key={name} value={name}>
+                            {step.equipment.map((name, equipmentIndex) => (
+                              <span
+                                key={`${name}-${equipmentIndex}`}
+                                className="em-chip"
+                                style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+                              >
+                                <Icon name="flask" size={11} />
                                 {name}
-                              </option>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateStep(phase, index, {
+                                      equipment: step.equipment.filter(
+                                        (_, i) => i !== equipmentIndex,
+                                      ),
+                                    })
+                                  }
+                                  aria-label={`Fjern ${name} fra steget`}
+                                  style={{
+                                    background: "none",
+                                    border: "none",
+                                    cursor: "pointer",
+                                    padding: 0,
+                                    display: "inline-flex",
+                                    color: "inherit",
+                                  }}
+                                >
+                                  <Icon name="close" size={10} />
+                                </button>
+                              </span>
                             ))}
-                        </select>
-                      ) : null}
-                    </div>
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                      {step.hasTimer ? (
-                        <span
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 6,
-                            flexWrap: "wrap",
-                          }}
-                        >
-                          <Icon name="clock" size={13} />
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            value={step.timerMinutes}
-                            onChange={(event) =>
-                              updateStep(phase, index, { timerMinutes: event.target.value })
-                            }
-                            aria-label="Timer i minutter"
-                            style={{ ...inputStyle, width: 60, textAlign: "right", fontSize: 12.5 }}
-                          />
-                          <span style={{ fontSize: 12.5 }}>min</span>
-                          <input
-                            type="text"
-                            value={step.timerLabel}
-                            onChange={(event) =>
-                              updateStep(phase, index, { timerLabel: event.target.value })
-                            }
-                            placeholder="Hva gjelder timeren? (f.eks. «Løk – steking»)"
-                            aria-label="Timer-etikett"
-                            style={{ ...inputStyle, fontSize: 12.5, width: 220 }}
-                          />
+                            {equipment.filter((name) => !step.equipment.includes(name)).length >
+                            0 ? (
+                              <select
+                                value=""
+                                onChange={(event) => {
+                                  const name = event.target.value;
+                                  if (name) {
+                                    updateStep(phase, index, {
+                                      equipment: [...step.equipment, name],
+                                    });
+                                  }
+                                }}
+                                aria-label="Knytt utstyr til steget"
+                                style={{
+                                  ...inputStyle,
+                                  fontSize: 12,
+                                  padding: "3px 6px",
+                                  width: "auto",
+                                }}
+                              >
+                                <option value="">+ utstyr</option>
+                                {equipment
+                                  .filter((name) => !step.equipment.includes(name))
+                                  .map((name) => (
+                                    <option key={name} value={name}>
+                                      {name}
+                                    </option>
+                                  ))}
+                              </select>
+                            ) : null}
+                          </div>
+                          <div
+                            style={{
+                              display: "flex",
+                              gap: 8,
+                              flexWrap: "wrap",
+                              alignItems: "center",
+                            }}
+                          >
+                            {step.hasTimer ? (
+                              <span
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 6,
+                                  flexWrap: "wrap",
+                                }}
+                              >
+                                <Icon name="clock" size={13} />
+                                <input
+                                  type="text"
+                                  inputMode="decimal"
+                                  value={step.timerMinutes}
+                                  onChange={(event) =>
+                                    updateStep(phase, index, { timerMinutes: event.target.value })
+                                  }
+                                  aria-label="Timer i minutter"
+                                  style={{
+                                    ...inputStyle,
+                                    width: 60,
+                                    textAlign: "right",
+                                    fontSize: 12.5,
+                                  }}
+                                />
+                                <span style={{ fontSize: 12.5 }}>min</span>
+                                <input
+                                  type="text"
+                                  value={step.timerLabel}
+                                  onChange={(event) =>
+                                    updateStep(phase, index, { timerLabel: event.target.value })
+                                  }
+                                  placeholder="Hva gjelder timeren? (f.eks. «Løk – steking»)"
+                                  aria-label="Timer-etikett"
+                                  style={{ ...inputStyle, fontSize: 12.5, width: 220 }}
+                                />
+                                <button
+                                  type="button"
+                                  className="em-btn em-btn--ghost em-btn--sm"
+                                  onClick={() =>
+                                    updateStep(phase, index, {
+                                      hasTimer: false,
+                                      timerMinutes: "",
+                                      timerLabel: "",
+                                    })
+                                  }
+                                >
+                                  Fjern timer
+                                </button>
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="em-btn em-btn--ghost em-btn--sm"
+                                onClick={() => updateStep(phase, index, { hasTimer: true })}
+                              >
+                                <Icon name="clock" size={12} /> Legg til timer
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                           <button
                             type="button"
+                            onClick={() => nudgeStep(phase, index, -1)}
+                            disabled={phase === PHASES[0] && index === 0}
+                            aria-label="Flytt steget opp"
                             className="em-btn em-btn--ghost em-btn--sm"
-                            onClick={() =>
-                              updateStep(phase, index, {
-                                hasTimer: false,
-                                timerMinutes: "",
-                                timerLabel: "",
-                              })
-                            }
+                            style={{ padding: "2px 7px" }}
                           >
-                            Fjern timer
+                            ↑
                           </button>
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          className="em-btn em-btn--ghost em-btn--sm"
-                          onClick={() => updateStep(phase, index, { hasTimer: true })}
-                        >
-                          <Icon name="clock" size={12} /> Legg til timer
-                        </button>
-                      )}
-                    </div>
+                          <button
+                            type="button"
+                            onClick={() => nudgeStep(phase, index, 1)}
+                            disabled={
+                              phase === PHASES[PHASES.length - 1] && index === steps.length - 1
+                            }
+                            aria-label="Flytt steget ned"
+                            className="em-btn em-btn--ghost em-btn--sm"
+                            style={{ padding: "2px 7px" }}
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeStep(phase, index)}
+                            aria-label="Slett steget"
+                            className="em-btn em-btn--ghost em-btn--sm"
+                            style={{ padding: "2px 7px", color: "#9a3b2e" }}
+                          >
+                            <Icon name="close" size={12} />
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                    <button
-                      type="button"
-                      onClick={() => nudgeStep(phase, index, -1)}
-                      disabled={phase === PHASES[0] && index === 0}
-                      aria-label="Flytt steget opp"
-                      className="em-btn em-btn--ghost em-btn--sm"
-                      style={{ padding: "2px 7px" }}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => nudgeStep(phase, index, 1)}
-                      disabled={phase === PHASES[PHASES.length - 1] && index === steps.length - 1}
-                      aria-label="Flytt steget ned"
-                      className="em-btn em-btn--ghost em-btn--sm"
-                      style={{ padding: "2px 7px" }}
-                    >
-                      ↓
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeStep(phase, index)}
-                      aria-label="Slett steget"
-                      className="em-btn em-btn--ghost em-btn--sm"
-                      style={{ padding: "2px 7px", color: "#9a3b2e" }}
-                    >
-                      <Icon name="close" size={12} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-              {/* Slippsone i enden av fasen (også når fasen er tom). */}
+                );
+              })}
+              {/* Slippsone i enden av fasen – gjør det mulig å slippe et steg i en tom fase. */}
               <div
-                onDragOver={(event) => {
-                  if (dragging?.type !== "step") return;
-                  event.preventDefault();
-                  setDropTarget({ phase, index: steps.length });
+                ref={(el) => {
+                  if (el) phaseEndRefs.current.set(phase, el);
+                  else phaseEndRefs.current.delete(phase);
                 }}
-                onDragLeave={() =>
-                  setDropTarget((current) =>
-                    current?.phase === phase && current.index === steps.length ? null : current,
-                  )
-                }
-                onDrop={(event) => onStepDrop(event, phase, steps.length)}
                 style={{
-                  minHeight: dragging?.type === "step" ? 34 : 0,
+                  minHeight: stepDrag && steps.length === 0 ? 44 : 0,
                   borderRadius: 10,
-                  border:
-                    dragging?.type === "step"
-                      ? dropTarget?.phase === phase && dropTarget.index === steps.length
-                        ? "2px dashed var(--em-accent, #c26b4d)"
-                        : "2px dashed var(--em-line)"
-                      : "none",
+                  border: stepDrag && steps.length === 0 ? "2px dashed var(--em-line)" : "none",
+                  display: stepDrag && steps.length === 0 ? "flex" : "block",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 12.5,
+                  color: "var(--em-ink-3)",
                   transition: "min-height 120ms",
                 }}
                 aria-hidden="true"
-              />
+              >
+                {stepDrag && steps.length === 0 ? "Slipp her" : null}
+              </div>
               <button
                 type="button"
                 className="em-btn em-btn--ghost em-btn--sm"
@@ -1245,10 +1429,83 @@ export default function RecipeAdminEditor({
             disabled={pending || !dirty}
             onClick={save}
           >
-            {pending ? "Lagrer …" : hasNewIngredients ? "Lagre og send til systemet" : "Lagre endringene"}
+            {pending
+              ? "Lagrer …"
+              : hasNewIngredients
+                ? "Lagre og send til systemet"
+                : "Lagre endringene"}
           </button>
         </span>
       </div>
+
+      {/* Det løftede feltet som henger med pekeren mens man drar (boks-skygge signaliserer løftet). */}
+      {stepDrag && draggedStep ? (
+        <div
+          aria-hidden="true"
+          style={{
+            position: "fixed",
+            left: stepDrag.pointerX - stepDrag.grabDX,
+            top: stepDrag.pointerY - stepDrag.grabDY,
+            width: stepDrag.width,
+            height: stepDrag.height,
+            zIndex: 60,
+            pointerEvents: "none",
+            overflow: "hidden",
+            ...cardStyle,
+            display: "flex",
+            gap: 10,
+            boxShadow: "0 18px 42px rgba(0, 0, 0, 0.28)",
+            transform: "scale(1.015)",
+            opacity: 0.97,
+            cursor: "grabbing",
+          }}
+        >
+          <span
+            style={{
+              alignSelf: "flex-start",
+              padding: "4px 2px",
+              color: "var(--em-ink-3)",
+              fontSize: 15,
+              lineHeight: 1,
+            }}
+          >
+            ⠿
+          </span>
+          <div
+            style={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              gap: 6,
+              overflow: "hidden",
+            }}
+          >
+            <div style={{ fontSize: 14, whiteSpace: "pre-wrap", overflow: "hidden" }}>
+              {draggedStep.text.trim() || "Nytt steg"}
+            </div>
+            {draggedStep.equipment.length > 0 ? (
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {draggedStep.equipment.map((name, i) => (
+                  <span
+                    key={`${name}-${i}`}
+                    className="em-chip"
+                    style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+                  >
+                    <Icon name="flask" size={11} />
+                    {name}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+            {draggedStep.hasTimer ? (
+              <div style={{ fontSize: 12.5, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Icon name="clock" size={13} />
+                {draggedStep.timerMinutes || "?"} min
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

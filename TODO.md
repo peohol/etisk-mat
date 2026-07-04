@@ -109,6 +109,11 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   redigering er nå DETERMINISTISK (før: agent-sporet), ingrediensfjerning remapper steg-refs i stedet
   for å droppe stegsettet; kun NY ingrediens går til agentene – og da SKJULES oppskriften midlertidig
   (ADR 0085-overlegg med notat). `publishedRecipes()` anvender overlegg (cook-modus ser redigerte steg).
+  - ✅ **Dra-og-slipp av steg gjort direkte-manipulert (2026-07-04):** steg-draget bruker nå pekere i
+    stedet for nettleserens innebygde dra-og-slipp – feltet man drar løftes ut og henger med pekeren
+    (boks-skygge), en placeholder viser hvor det lå, og nabofelter smetter automatisk forbi når man har
+    dratt over 1/3 av høyden deres (også mellom fasene og inn i tomme faser). Ren, testet geometri i
+    `stepDragReorder.ts` (+ `stepDragReorder.test.ts`); utstyrs-draget beholder innebygd dra-og-slipp.
   **Ingredienssiden:** datalån-modul (`#laan`, lån næring/vekt med begrunnelse; endre/fjerne),
   kildedyr-modul (`#kildedyr`, velg dyr + begrunnelse), «ikke i bruk»-melding nederst med sletting
   (kun DB-rader); rød «Ikke i bruk»-merking i ingredienslisten (kun admin). **Admin-flaten:**
