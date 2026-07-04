@@ -478,6 +478,33 @@ describe("gap-fill handshake (ADR 0147)", () => {
     expect(context.adminSourceApproved).toBe(true);
   });
 
+  it("start slår opp navnet på en live ingrediens (UUID) via resolveLiveIngredientName", async () => {
+    const uuid = "e13bf2bf-0389-59dd-9087-9a8fa7669b6f";
+    const io = {
+      ...IO,
+      loadGapHints: async () => [hint({ ingredientId: uuid, dimension: "nutrition" })],
+      resolveLiveIngredientName: async (id: string) => (id === uuid ? "Bulgurgryn" : undefined),
+    };
+    const result = await handleGapFillStart(uuid, "nutrition", baseDir, io);
+    expect(result.ok).toBe(true);
+    const context = JSON.parse(await readFile(gapPath(uuid, "nutrition", "context.json"), "utf8"));
+    expect(context.ingredientName).toBe("Bulgurgryn");
+  });
+
+  it("start faller tilbake på id-utledet navn når live-oppslaget ikke finner ingrediensen", async () => {
+    const uuid = "e13bf2bf-0389-59dd-9087-9a8fa7669b6f";
+    const io = {
+      ...IO,
+      loadGapHints: async () => [hint({ ingredientId: uuid, dimension: "nutrition" })],
+      resolveLiveIngredientName: async () => undefined,
+    };
+    const result = await handleGapFillStart(uuid, "nutrition", baseDir, io);
+    expect(result.ok).toBe(true);
+    const context = JSON.parse(await readFile(gapPath(uuid, "nutrition", "context.json"), "utf8"));
+    // Uten treff brukes det id-utledede navnet – men start kaster ALDRI.
+    expect(context.ingredientName).toBe("e13bf2bf 0389 59dd 9087 9a8fa7669b6f");
+  });
+
   it("start uten et innsendt hint stopper med veiledning", async () => {
     const result = await handleGapFillStart(ING, "price", baseDir, IO_GAP);
     expect(result.ok).toBe(false);

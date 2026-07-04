@@ -470,11 +470,15 @@ export default async function IngredientDetailPage({
         isCatalog: Boolean(published),
       })
     : null;
+  // Fase 5 opprinnelig: modulen viste seg KUN når dimensjonen manglet data. Admin trenger også å kunne
+  // be agentene HENTE PÅ NYTT når dataen finnes (f.eks. oppdatert pris) – ellers er det ingen vei til en
+  // ny agent-kjøring via UI når alt er «godkjent». Vi viser derfor modulen for admin uansett, men lar
+  // den vite om hullet er dekket (`covered`) så den bruker riktig ordlyd og starter sammenslått.
   const gapModuleFor = (
     dimension: "nutrition" | "environment" | "welfare" | "price",
     missing: boolean,
   ): ReactNode => {
-    if (!isAdmin || !missing) return null;
+    if (!isAdmin) return null;
     const stored = gapHints.get(dimension);
     const hint: GapHintView | undefined = stored
       ? {
@@ -488,6 +492,7 @@ export default async function IngredientDetailPage({
         ingredientId={ingredient.id}
         slug={slug}
         dimension={dimension}
+        covered={!missing}
         {...(hint ? { hint } : {})}
       />
     );

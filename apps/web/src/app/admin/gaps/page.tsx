@@ -13,6 +13,7 @@ import { loadRecipeReviewDecisions } from "@/lib/supabase/recipe-review";
 import { loadReviewResolutions } from "@/lib/supabase/review-resolution";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
+import { getLiveIngredients } from "@/data/live-ingredients";
 import { loadPipelineAdminData } from "@/data/pipeline-admin";
 import { loadAllReviewIssues, openIssueCountByCandidate } from "@/data/review-issue";
 import {
@@ -71,6 +72,7 @@ export default async function AdminGapsPage() {
     recipeDecisions,
     reviewResolutions,
     publishedIngredients,
+    liveIngredients,
     views,
   ] = await Promise.all([
     computeIngredientGaps(),
@@ -81,8 +83,22 @@ export default async function AdminGapsPage() {
     loadRecipeReviewDecisions(),
     loadReviewResolutions(),
     loadPublishedIngredients(),
+    getLiveIngredients(),
     publishedRecipeViews(),
   ]);
+
+  // LIVE, admin-opprettede ingredienser (UUID-id) ligger kun i Supabase, ikke i det publiserte
+  // korpuset. Fyll-hull-forslagene ble bakt med et id-utledet «navn» da agent-steget kjørte uten
+  // Supabase-oppslag – for en UUID ble det en meningsløs streng. Bygg et navn/slug-oppslag fra den
+  // levende katalogen så vi kan vise et menneskelig navn (og en fungerende lenke) i stedet.
+  const liveNameById = new Map<string, string>();
+  const liveSlugById = new Map<string, string>();
+  if (liveIngredients.status === "ok") {
+    for (const { ingredient } of liveIngredients.items) {
+      liveNameById.set(ingredient.id, ingredient.canonicalName);
+      liveSlugById.set(ingredient.id, ingredient.slug);
+    }
+  }
 
   // ── 1) Oppskrifter som venter på vurdering (fra pipelinen) ────────────────────────────────────
   const pipeline = loadPipelineAdminData();
@@ -134,22 +150,42 @@ export default async function AdminGapsPage() {
     if (borrow.nutritionFromId) approvedKeys.add(gapKey(borrow.ingredientId, "nutrition"));
   }
   const dismissedKeys = new Set<string>();
+  // Et AKTIVT «sendt til agentene»-hint på en dimensjon som ALLEREDE er dekket = admin har bedt om en NY
+  // kjøring (ADR 0152-oppfølging). Normalt lukkes hintet ved godkjenning, så et gjenværende innsendt hint
+  // betyr en bevisst gjen-innsending – da skal det nye forslaget vises selv om det finnes data fra før.
+  const reopenedKeys = new Set<string>();
   for (const hint of hints) {
     if (hint.status === "dismissed") dismissedKeys.add(gapKey(hint.ingredientId, hint.dimension));
+    if (hint.status === "submitted") reopenedKeys.add(gapKey(hint.ingredientId, hint.dimension));
   }
-  const entries = loadAgentGapFillEntries();
+  // Et gjenåpnet hull regnes ikke som «allerede godkjent» – ellers ville re-kjørings-forslaget blitt
+  // filtrert bort av den eksisterende dataen, og admin ville aldri sett resultatet av den nye kjøringen.
+  const effectiveApprovedKeys = new Set(
+    [...approvedKeys].filter((key) => !reopenedKeys.has(key)),
+  );
+  // Overstyr det bakte navnet med det ekte navnet fra den levende katalogen der vi har det (retter
+  // rå UUID-«navn» for live ingredienser; korpus-ingrediensenes bakte navn er allerede korrekte).
+  const entries = loadAgentGapFillEntries().map((entry) => {
+    const liveName = liveNameById.get(entry.ingredientId);
+    return liveName ? { ...entry, ingredientName: liveName } : entry;
+  });
   const gapFillItems = buildGapFillReviewItems(
     entries,
-    approvedKeys,
+    effectiveApprovedKeys,
     dismissedKeys,
     eligibleWelfareIngredientIds(),
   );
   const slugByIngredientId = new Map(
     publishedIngredients.map((ingredient) => [ingredient.id, ingredient.slug] as const),
   );
+  // Live ingredienser er ikke i det publiserte korpuset – ta med slug-en deres så «Lån»-lenken peker
+  // til riktig ingrediensside i stedet for å falle tilbake til oversikten.
+  for (const [id, slug] of liveSlugById) {
+    if (!slugByIngredientId.has(id)) slugByIngredientId.set(id, slug);
+  }
   const nutritionPointers: NutritionGapPointerWithSlug[] = buildNutritionGapPointers(
     entries,
-    approvedKeys,
+    effectiveApprovedKeys,
     dismissedKeys,
   ).map((pointer) => {
     const slug = slugByIngredientId.get(pointer.ingredientId);

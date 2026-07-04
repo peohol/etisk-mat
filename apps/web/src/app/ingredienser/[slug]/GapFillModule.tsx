@@ -20,14 +20,21 @@ export function GapFillModule({
   slug,
   dimension,
   hint,
+  covered = false,
 }: {
   ingredientId: string;
   slug: string;
   dimension: "environment" | "welfare" | "price" | "nutrition";
   hint?: GapHintView;
+  /**
+   * Er dimensjonen allerede dekket (data finnes)? Da er dette ikke et hull, men en mulighet til å be
+   * agentene HENTE PÅ NYTT (f.eks. oppdatert pris). Modulen starter da sammenslått, med en egen tekst.
+   */
+  covered?: boolean;
 }) {
   const submitted = hint?.status === "submitted";
-  const [editing, setEditing] = useState(!submitted);
+  // Mangler data: åpne skjemaet med en gang. Dekket: start sammenslått bak en «sjekk på nytt»-knapp.
+  const [editing, setEditing] = useState(!submitted && !covered);
   const [comment, setComment] = useState(hint?.comment ?? "");
   const [sourceUrl, setSourceUrl] = useState(hint?.sourceUrl ?? "");
   const [pending, setPending] = useState(false);
@@ -55,7 +62,9 @@ export function GapFillModule({
         scrollMarginTop: 90,
       }}
     >
-      <div className="em-eyebrow">Admin: fyll dette hullet</div>
+      <div className="em-eyebrow">
+        {covered ? "Admin: be agentene hente på nytt" : "Admin: fyll dette hullet"}
+      </div>
 
       {submitted && !editing ? (
         <>
@@ -105,13 +114,33 @@ export function GapFillModule({
             </button>
           </div>
         </>
+      ) : !editing && covered ? (
+        <>
+          <p className="em-faint" style={{ fontSize: 12.5, margin: 0 }}>
+            Denne dataen finnes allerede. Du kan be agentene hente den på nytt – f.eks. for en oppdatert
+            verdi. Et nytt forslag går alltid til godkjenning før noe endres.
+          </p>
+          <button
+            type="button"
+            className="em-btn em-btn--ghost em-btn--sm"
+            style={{ alignSelf: "flex-start" }}
+            disabled={pending}
+            onClick={() => setEditing(true)}
+          >
+            Be agentene hente på nytt
+          </button>
+        </>
       ) : (
         <>
           <textarea
             value={comment}
             onChange={(event) => setComment(event.target.value)}
             rows={2}
-            placeholder="Kommentar til agentene (f.eks. hva du vet, eller hvor de bør lete)."
+            placeholder={
+              covered
+                ? "Kommentar til agentene (f.eks. hva som bør sjekkes på nytt)."
+                : "Kommentar til agentene (f.eks. hva du vet, eller hvor de bør lete)."
+            }
             className="em-input"
             style={{ resize: "vertical" }}
           />
@@ -141,7 +170,7 @@ export function GapFillModule({
             >
               Send til agentene
             </button>
-            {submitted ? (
+            {submitted || covered ? (
               <button
                 type="button"
                 className="em-btn em-btn--ghost em-btn--sm"

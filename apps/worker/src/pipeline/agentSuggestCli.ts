@@ -43,6 +43,7 @@ import {
 import {
   createSupabaseServerClient,
   SupabaseIngredientGapHintRepository,
+  SupabaseIngredientRepository,
 } from "@etisk-mat/repository";
 import { isApprovedSourceUrl } from "@etisk-mat/sources";
 import { ANIMAL_WELFARE_CATEGORIES } from "./acquireGapsCli";
@@ -118,6 +119,13 @@ export interface AgentCliIo {
    * lukke hintet fjerner bare den nå-utdaterte «sendt til agentene»-markøren.
    */
   closeGapHint?: (ingredientId: string, dimension: string) => Promise<void>;
+  /**
+   * Slår opp navnet på en LIVE ingrediens (admin-opprettet, UUID-id) som ikke finnes i fil-korpuset –
+   * så «fyll hull»-prompten og det bakte forslaget viser et menneskelig navn, ikke en rå UUID. Default:
+   * `SupabaseIngredientRepository.findById` via service-role. Injiseres i tester så CLI-en kjøres uten
+   * Supabase; feiler oppslaget (ingen tilkobling) faller `start` trygt tilbake på det id-utledede navnet.
+   */
+  resolveLiveIngredientName?: (ingredientId: string) => Promise<string | undefined>;
 }
 
 /** Ekko-klient: «modellen» er svar-filen Routinen skrev. Spores ærlig i provenance (ADR 0053). */
@@ -454,6 +462,29 @@ function ingredientNameFromId(id: string): string {
     .trim();
 }
 
+/**
+ * Navnet på en LIVE ingrediens (Supabase, UUID-id) som ikke finnes i fil-korpuset. Default: service-
+ * role-oppslag mot `SupabaseIngredientRepository`. Kaster aldri: uten Supabase (lokal dev/CI/test)
+ * returneres `undefined`, og kalleren faller trygt tilbake på det id-utledede navnet.
+ */
+async function resolveLiveIngredientName(
+  io: AgentCliIo,
+  ingredientId: string,
+): Promise<string | undefined> {
+  if (io.resolveLiveIngredientName) return io.resolveLiveIngredientName(ingredientId);
+  // Uten Supabase-konfig (lokal dev/CI/test) gjør vi ingen tilkobling – kalleren faller tilbake på det
+  // id-utledede navnet. Samme env-gate som web-lesingen (getLiveIngredients).
+  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!url || !process.env.SUPABASE_SERVICE_ROLE_KEY) return undefined;
+  try {
+    const repo = SupabaseIngredientRepository.fromSupabaseClient(createSupabaseServerClient());
+    const found = await repo.findById(ingredientId);
+    return found?.canonicalName ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Oppslag konteksten trenger: ingrediensnavn/-kategori per id, og korpus-kandidatene som erstatninger. */
 export interface SubstitutionContextLookups {
   getIngredient(id: string): Promise<{ canonicalName: string; category?: string } | undefined>;
@@ -783,7 +814,13 @@ export async function handleGapFillStart(
   } catch {
     ingredient = undefined;
   }
-  const ingredientName = ingredient?.canonicalName ?? ingredientNameFromId(ingredientId);
+  // Fil-korpuset dekker bare `ing-mvt-*`/pipeline-utkast. En LIVE, admin-opprettet ingrediens har en
+  // UUID-id og ligger kun i Supabase – der ville `ingredientNameFromId` gjort UUID-en om til et
+  // meningsløst «navn» (både i prompten agenten leser OG i det bakte forslaget admin ser). Slå derfor
+  // opp det ekte navnet fra databasen før vi faller tilbake på det id-utledede navnet.
+  const liveName = ingredient ? undefined : await resolveLiveIngredientName(io, ingredientId);
+  const ingredientName =
+    ingredient?.canonicalName ?? liveName ?? ingredientNameFromId(ingredientId);
 
   // Godkjent-domene-sjekk (ADR 0051): admins URL er kun en pekepinn – vi crawler den aldri, men merker
   // om den er på et godkjent kildedomene så prompten (og admin) vet om den er en kilde-KANDIDAT.
