@@ -1,0 +1,20 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-mvt-bulgurgryn",
+    "dimension": "price",
+    "lookupKey": "bulgur",
+    "rationale": "Admin peker på at Kassalapp har flere priser for «bulgur». Ingrediensen er bulgurgryn, så søkeordet «bulgur» treffer varen.",
+    "confidence": 0.9
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "price",
+    "source": "kassalapp",
+    "status": "acquired",
+    "lookupKey": "bulgur",
+    "nokPerKg": 21.9,
+    "productName": "Hasat Bulgur 1kg",
+    "store": "Coop",
+    "message": "Pris: ing-mvt-bulgurgryn → 21.9 kr/kg (Coop; Hasat Bulgur 1kg)."
+  }
+}

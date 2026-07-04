@@ -1,0 +1,8 @@
+{
+  "ingredientId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+  "ingredientName": "e13bf2bf 0389 59dd 9087 9a8fa7669b6f",
+  "dimension": "environment",
+  "adminComment": "Se om du finner miljødata på mungbønner i primærkilden.\n\nSe deretter om du finner tallene her:\nhttps://www.nature.com/articles/s41597-025-05016-6\n\nhttps://www.sciencedirect.com/science/article/pii/S2772427125000385\n\nhttps://www.sciencedirect.com/science/article/pii/S1470160X23015844",
+  "adminSourceUrl": "https://www.nature.com/articles/s41597-025-05016-6",
+  "adminSourceApproved": false
+}

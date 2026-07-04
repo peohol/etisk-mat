@@ -1,0 +1,10 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-mvt-egg",
+    "dimension": "price",
+    "lookupKey": "egg 12 stk",
+    "rationale": "Admin peker på at Kassalapp har egg-priser. Ingrediensen er egg; «egg 12 stk» sikter mot en vanlig eggkartong slik at oppslaget ikke treffer eggeholdige produkter (f.eks. eggelikør-iskrem).",
+    "confidence": 0.85
+  },
+  "status": "needs_review"
+}

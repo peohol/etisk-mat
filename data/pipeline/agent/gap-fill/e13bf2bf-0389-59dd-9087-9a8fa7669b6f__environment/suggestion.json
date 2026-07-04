@@ -1,0 +1,17 @@
+{
+  "suggestion": {
+    "ingredientId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+    "dimension": "environment",
+    "lookupKey": "mungbønner",
+    "rationale": "Ingrediensen er bønnespirer, som lages av mungbønner. Admin ber om miljødata på mungbønner, så P&N-oppslaget skal matche råvaren «mungbønner» (belgvekst).",
+    "confidence": 0.7
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "environment",
+    "source": "poore-nemecek",
+    "status": "no_suggestion",
+    "lookupKey": "mungbønner",
+    "message": "Fant ingen trygg P&N-kategori for «mungbønner» – til review."
+  }
+}

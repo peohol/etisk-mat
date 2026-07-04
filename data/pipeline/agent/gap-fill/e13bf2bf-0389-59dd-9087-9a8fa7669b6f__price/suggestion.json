@@ -1,0 +1,20 @@
+{
+  "suggestion": {
+    "ingredientId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
+    "dimension": "price",
+    "lookupKey": "Bønnespirer",
+    "rationale": "Admin peker på at Kassalapp har priser for «Bønnespirer», som er samme vare som ingrediensen (mungbønnespirer).",
+    "confidence": 0.85
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "price",
+    "source": "kassalapp",
+    "status": "acquired",
+    "lookupKey": "Bønnespirer",
+    "nokPerKg": 32.24,
+    "productName": "Bønnespirer 425 g",
+    "store": "Oda",
+    "message": "Pris: e13bf2bf-0389-59dd-9087-9a8fa7669b6f → 32.24 kr/kg (Oda; Bønnespirer 425 g)."
+  }
+}
