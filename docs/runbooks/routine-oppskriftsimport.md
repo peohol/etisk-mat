@@ -132,6 +132,33 @@ Commit de endrede filene (`data/pipeline/` + `published-recipes.generated.json`)
 synlig i appen ved neste deploy. Krever `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (leser
 beslutningene). Idempotent: kandidater som ikke står til vurdering hoppes over.
 
+## Fylle hull admin har sendt til agentene (ADR 0147)
+
+Når admin trykker «Send til agentene» på et manglende dimensjons-kort (pris/klima/næring/dyrevelferd) på
+en ingrediensside, lagres et hint i databasen (`ingredient_gap_hints`). Dette er en EGEN kø, atskilt fra
+oppskrifts-løypa over. Routinen tømmer den med det samme fil-håndtrykket som de andre agent-workflowene
+(ADR 0140) – samme mønster som `agent-suggestion-handshake.md`:
+
+```bash
+pnpm agent gap-fill list                                             # alle innsendte hint + en start-kommando per hull
+pnpm agent gap-fill start  --ingredient <id> --dimension <dim>      # skriver select.prompt.md
+# → Routinen leser prompten, velger en presis oppslagsnøkkel (ren tekst-tolkning), skriver select.response.json
+pnpm agent gap-fill submit --ingredient <id> --dimension <dim>      # KODEN henter kandidat-verdien deterministisk
+pnpm sync:gap-fill-suggestions                                       # bak forslagene inn → vises på /admin/gap-fill
+```
+
+`dimension` er `price` | `environment` | `nutrition` | `welfare`. `submit` henter selve tallet
+DETERMINISTISK (prinsipp 9): pris → Kassalapp (`kr/kg`), miljø → Poore-Nemecek-produkt, næring →
+Matvaretabellen-treff, velferd → peker til det eksisterende kildedyr-sporet (`agent welfare-source`).
+Ingenting publiseres – hvert forslag går til admin-godkjenning på `/admin/gap-fill` («Forslag»), som
+er ett klikk («Godkjenn og legg inn»). Er oppslagsnøkkelen usikker (`lookupKey: null`), innhentes
+ingenting – hullet forblir hos admin (bedre enn en gjetning).
+
+Artefaktene (`data/pipeline/agent/gap-fill/<id>__<dim>/`) og den genererte fila
+`apps/web/src/data/agent-gap-fill-suggestions.generated.json` SKAL committes – det er de admin ser i
+«Forslag». **Pris krever `KASSALAPP_API_TOKEN` + `kassal.app` i nettverks-allowlisten** (uten token
+degraderer pris til «best-effort» uten kandidat – hintet blir liggende til neste kjøring).
+
 ## Opprette Routinen (gjøres av repo-eier, én gang)
 
 Full steg-for-steg-oppsett av selve Routinen på Claude Code web (Connectors/Behaviour/Notifications/
@@ -145,8 +172,11 @@ Permissions, nettverks-allowlist og hemmeligheter) står i
    også alltid trykke **Run now** manuelt.
 4. **Miljø (hemmeligheter + nettverk):** legg `SUPABASE_URL` og `SUPABASE_SERVICE_ROLE_KEY` som
    environment-variabler (ingen anførselstegn), og sett **Network access → Custom** med
-   `www.matvaretabellen.no` + `*.supabase.co` (huk av «inkluder vanlige pakkeadministratorer»). Disse
-   trengs for `intake-submissions`/`apply-recipe-reviews` (Supabase) og `acquire-gaps` (Matvaretabellen).
+   `www.matvaretabellen.no` + `*.supabase.co` + `kassal.app` (huk av «inkluder vanlige
+   pakkeadministratorer»). Disse trengs for `intake-submissions`/`apply-recipe-reviews` (Supabase),
+   `acquire-gaps` (Matvaretabellen) og `gap-fill` sitt pris-oppslag (Kassalapp). For pris-hull legg
+   også `KASSALAPP_API_TOKEN` som environment-variabel; uten den degraderer pris-innhentingen til
+   best-effort uten kandidat (de andre dimensjonene fungerer uten).
 5. **Permissions:** la stå på standard (push kun til `claude/`-grener) – Routinen committer til en
    `claude/`-gren og åpner PR du reviewer.
 6. Lim inn prompten under, lagre.
@@ -192,26 +222,50 @@ GJØR DETTE:
    regenererer referansedataen + ingrediens-katalogens `recipeIngredientIds`-indeks, som også endrer seg
    når en nypublisert oppskrift er den FØRSTE som bruker en eksisterende Matvaretabellen-ingrediens
    (ellers mangler ingrediensen i søk/handleliste/ingredienssider). Idempotent (`git status` viser endring).
-7. Hvis NOE ble endret (ny import, auto-hentede ingredienser, eller en effektuert vurdering): kjør
-   `pnpm lint && pnpm typecheck && pnpm test` for å bekrefte at repoet er friskt. Commit endringene
-   under data/pipeline/, korpus-fixturene `acquire-gaps` skrev (`packages/*/src/fixtures/`) OG den
-   genererte web-bunten (`apps/web/src/data/published-recipes.generated.json`) til en gren med
-   prefiks claude/, push, og opprett en PR med tittel «Agent-kjøring (Routine): <kort sammendrag>»
-   og en kort norsk oppsummering (importert/forkastet/stoppet/publisert + hvorfor; nevn hvilke
-   ingredienser som ble auto-hentet).
+7. Tøm «fyll hull»-køen som admin har sendt til agentene (ADR 0147) – en EGEN kø, atskilt fra
+   oppskrifts-løypa over:
+   a. Kjør `pnpm agent gap-fill list`. Den lister alle innsendte hint (ingrediens + dimensjon:
+      price/environment/nutrition/welfare) fra `ingredient_gap_hints` i databasen. Er lista tom
+      («Ingen innsendte …»): hopp over resten av dette punktet.
+   b. For HVERT hint i lista, én om gangen:
+      - `pnpm agent gap-fill start --ingredient <id> --dimension <dim>`.
+      - Les HELE data/pipeline/agent/gap-fill/<id>__<dim>/select.prompt.md og følg den: velg en
+        presis oppslagsnøkkel (`lookupKey`) ut fra admins hint. Dette er REN tekst-tolkning – du
+        velger ALDRI et faktatall selv. Er du i tvil om nøkkelen, sett `lookupKey: null` (hullet går
+        trygt til admin i stedet for en gjetning). Skriv svaret som KUN JSON til
+        data/pipeline/agent/gap-fill/<id>__<dim>/select.response.json.
+      - `pnpm agent gap-fill submit --ingredient <id> --dimension <dim>`. KODEN (ikke du) henter
+        kandidat-verdien deterministisk fra en godkjent kilde (pris → Kassalapp, miljø → P&N,
+        næring → Matvaretabellen; velferd peker til kildedyr-sporet) og skriver et sporbart forslag.
+        Ingenting publiseres – forslaget går til admin-review.
+      - Melder submit valideringsfeil: rett svar-fila og kjør submit på nytt (maks 3 forsøk per hull).
+   c. Når alle hint er behandlet: `pnpm sync:gap-fill-suggestions` (baker forslagene inn så de vises
+      på /admin/gap-fill). Dette punktet skriver til data/pipeline/agent/gap-fill/ OG
+      apps/web/src/data/agent-gap-fill-suggestions.generated.json – begge skal committes i punkt 8.
+8. Hvis NOE ble endret (ny import, auto-hentede ingredienser, en effektuert vurdering, eller nye
+   «fyll hull»-forslag): kjør `pnpm lint && pnpm typecheck && pnpm test` for å bekrefte at repoet er
+   friskt. Commit endringene under data/pipeline/ (inkl. data/pipeline/agent/gap-fill/), korpus-
+   fixturene `acquire-gaps` skrev (`packages/*/src/fixtures/`), den genererte web-bunten
+   (`apps/web/src/data/published-recipes.generated.json`) OG «fyll hull»-forslagene
+   (`apps/web/src/data/agent-gap-fill-suggestions.generated.json`) til en gren med prefiks claude/,
+   push, og opprett en PR med tittel «Agent-kjøring (Routine): <kort sammendrag>» og en kort norsk
+   oppsummering (importert/forkastet/stoppet/publisert + hvorfor; nevn auto-hentede ingredienser og
+   hvilke hull som fikk forslag).
 
 REGLER (ufravikelige):
 - ALDRI hent oppskriftsinnhold fra nettet / fri crawling. Du jobber KUN med det som ligger i
-  data/pipeline/inbox/ (inkl. det `intake-submissions` la inn). UNNTAK: `acquire-gaps` henter
-  strukturerte fakta fra det GODKJENTE Matvaretabellen-API-et (ADR 0073) – sanksjonert, kun via CLI.
-- ALDRI rediger kode, prompter eller dokumentasjon. Du skriver KUN *.response.json-filer i work/<id>/.
+  data/pipeline/inbox/ (inkl. det `intake-submissions` la inn). UNNTAK: `acquire-gaps` og
+  `gap-fill submit` henter strukturerte fakta fra GODKJENTE kilder (Matvaretabellen ADR 0073,
+  Kassalapp) – sanksjonert, kun via CLI. Admins kilde-lenke i et hint crawles ALDRI (ADR 0051).
+- ALDRI rediger kode, prompter eller dokumentasjon. Du skriver KUN *.response.json-filer: i
+  work/<id>/ (oppskrifter) og i data/pipeline/agent/gap-fill/<id>__<dim>/ (fyll hull).
 - ALDRI rediger candidates/, rejected/, runs/, recipes/ eller korpus-fixturene for hånd – kun CLI-en
-  (`submit`, `acquire-gaps`, `apply-review-issues`, `apply-recipe-reviews`, `intake-submissions`)
-  skriver dit. `acquire-gaps`
-  utvider korpuset (ADR 0058); det er forventet.
+  (`submit`, `acquire-gaps`, `apply-review-issues`, `apply-recipe-reviews`, `intake-submissions`,
+  `agent gap-fill`, `sync:gap-fill-suggestions`) skriver dit. `acquire-gaps` utvider korpuset
+  (ADR 0058); det er forventet.
 - Svar-filene skal være KUN JSON som følger skjemaet prompt-filen beskriver.
-- Er det INGENTING å gjøre (tom innboks, ingen nye innsendinger, ingen ventende vurderinger): avslutt
-  uten å lage PR.
+- Er det INGENTING å gjøre (tom innboks, ingen nye innsendinger, ingen ventende vurderinger OG tom
+  «fyll hull»-kø): avslutt uten å lage PR.
 ```
 
 ## Hva skjer under panseret

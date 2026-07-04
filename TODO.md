@@ -594,6 +594,19 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           `approveGapFill`), og revaliderer `/admin/gap-fill` + `/admin/gaps` så «fyll hull»-køen oppdateres
           umiddelbart. Blokkerer aldri lagringen om lukkingen feiler. Lukker det kjente hullet fra ADR 0150
           («Sendt til agentene»-markøren blir ikke lenger hengende). Ny test på server-handlingen.
+    - [x] **«Fyll hull»-køen koblet inn i den daglige Routinen (repo-eier-spørsmål 2026-07-04):** hint
+          admin sender via «Send til agentene» ble ALDRI plukket opp automatisk – oppskrifts-Routinen
+          (`pnpm pipeline`) rører ikke hint-køen, og `pnpm agent gap-fill` var kun dokumentert som et
+          separat, manuelt håndtrykk. Routine-prompten (`docs/runbooks/routine-oppskriftsimport.md`)
+          tømmer nå køen som fast steg 7 hver kjøring: `gap-fill list` → per hull `start` → svar
+          (`select.response.json`) → `submit` → `sync:gap-fill-suggestions`, committer forslagene, og
+          reglene/commit-lista dekker `data/pipeline/agent/gap-fill/` + `agent-gap-fill-suggestions.generated.json`.
+          Oppsett-runbooken (`agent-routine-oppsett.md`) + hurtigoppsettet fikk `kassal.app` i nettverks-
+          allowlisten og `KASSALAPP_API_TOKEN` (pris-oppslag), og «fyll hull»-håndtrykket er dokumentert i
+          `agent-suggestion-handshake.md`. **Manuelt gjenstår for repo-eier (én gang):** lim inn den
+          oppdaterte Routine-prompten på nytt i claude.ai/code-routinen, og legg til `kassal.app` +
+          `KASSALAPP_API_TOKEN` i Routine-miljøet – deretter fanges pris-hint (Bulgurgryn/Egg m.fl.)
+          automatisk ved neste kjøring.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

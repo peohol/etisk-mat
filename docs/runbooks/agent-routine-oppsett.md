@@ -37,19 +37,25 @@ Supabase, ikke av git-aktivitet.
      ```
      www.matvaretabellen.no
      *.supabase.co
+     kassal.app
      ```
-     - `www.matvaretabellen.no` = `acquire-gaps` henter næringsdata herfra (ADR 0073).
-     - `*.supabase.co` = `intake-submissions` og `apply-recipe-reviews` snakker med databasen.
+     - `www.matvaretabellen.no` = `acquire-gaps` og `gap-fill` (næring) henter næringsdata herfra (ADR 0073).
+     - `*.supabase.co` = `intake-submissions`, `apply-recipe-reviews` og `gap-fill list` snakker med databasen.
+     - `kassal.app` = `gap-fill` sitt pris-oppslag henter kr/kg herfra (ADR 0147). Utelates den, får
+       pris-hull ingen kandidat (de andre dimensjonene virker likevel).
      - GitHub går alltid gjennom en egen sikker proxy – trenger ikke listes.
      - Valgfritt senere (pris/metodikk-oppdatering): `data.ssb.no`, `*.helsedirektoratet.no`.
    - **Environment variables** (`.env`-format, **ingen anførselstegn**):
      ```
      SUPABASE_URL=https://<ditt-prosjekt>.supabase.co
      SUPABASE_SERVICE_ROLE_KEY=<service_role-nøkkelen>
+     KASSALAPP_API_TOKEN=<kassalapp-token>
      ```
-     Nøkkelen finner du i Supabase-dashbordet → **Project Settings → API → `service_role`**.
-     ⚠️ Det finnes ennå ikke et eget «secrets»-lager – disse er synlige for alle som kan redigere
-     miljøet. Greit for dette dev-prosjektet; ikke gjenbruk nøkkelen mot noe produksjon.
+     `service_role`-nøkkelen finner du i Supabase-dashbordet → **Project Settings → API → `service_role`**.
+     `KASSALAPP_API_TOKEN` er gratis-tokenet fra <https://kassal.app> (kun for pris-hull; utelates den,
+     hoppes pris-innhentingen best-effort over). ⚠️ Det finnes ennå ikke et eget «secrets»-lager – disse
+     er synlige for alle som kan redigere miljøet. Greit for dette dev-prosjektet; ikke gjenbruk nøklene
+     mot noe produksjon.
    - **Setup script** (valgfritt): hvis en kjøring feiler på at `pnpm` mangler, legg inn
      `#!/bin/bash` + `corepack enable`. Prøv først uten.
 7. **Triggere:** legg til **Schedule** (daglig) og **API** (endepunkt + token genereres når routinen er
@@ -66,8 +72,9 @@ Supabase, ikke av git-aktivitet.
 `apply-review-issues` (effektuer admins per-problem-resolusjoner + re-kø) → `apply-recipe-reviews`
 (effektuer admins godkjenninger; web leser oppskrifter live fra DB, ADR 0141–0143 – kjør `sync:reference`
 etter publisering og commit hvis fila endret seg, den regenererer ingrediens-katalogens id-indeks +
-referansedata) → commit + PR. Detaljene og de ufravikelige reglene står i
-[`routine-oppskriftsimport.md`](routine-oppskriftsimport.md).
+referansedata) → `agent gap-fill` (tøm «fyll hull»-køen admin sendte til agentene: kilde-oppslag +
+deterministisk kandidat per manglende dimensjon, ADR 0147, → `sync:gap-fill-suggestions`) → commit + PR.
+Detaljene og de ufravikelige reglene står i [`routine-oppskriftsimport.md`](routine-oppskriftsimport.md).
 
 ## Desktop vs. web
 
