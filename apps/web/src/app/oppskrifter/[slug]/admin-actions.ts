@@ -170,7 +170,11 @@ async function currentCandidateRecipeState(
 /** Best-effort audit-logg for en overlegg-hendelse. Feiler ALDRI redigeringen. */
 async function appendOverrideAudit(
   event: "applied" | "undone",
-  next: { recipeId: string; ingredients: RecipeIngredient[]; presentation?: RecipePresentationOverride },
+  next: {
+    recipeId: string;
+    ingredients: RecipeIngredient[];
+    presentation?: RecipePresentationOverride;
+  },
   previous: { ingredients: RecipeIngredient[]; presentation?: RecipePresentationOverride } | null,
 ): Promise<void> {
   const auditRepo = getRecipeOverrideAuditRepository();
@@ -215,29 +219,39 @@ function renderIngredientLine(line: RecipeIngredient): string {
 /**
  * Bygger den nye ingredienslista + posisjonskartet (gammel → ny posisjon; fjernede mangler) fra
  * editorens linje-payload. Kaster ved ugyldige mengder/enheter (defensivt – UI-et gater allerede).
+ *
+ * REKKEFØLGE: editoren sender linjene i ØNSKET visningsrekkefølge (admin kan dra dem om), så vi
+ * itererer `lines` i den rekkefølgen – ikke `current`. Linjenes `position` er fortsatt posisjonen i
+ * den GJELDENDE oppskriften og brukes til oppslag mot `current` og til posisjonskartet, slik at
+ * steg-refs og byttealternativer remappes riktig når rekkefølgen endres.
  */
 function buildEditedIngredients(
   current: readonly RecipeIngredient[],
   lines: readonly EditedLinePayload[],
   additions: readonly AddedLinePayload[],
 ): { ingredients: RecipeIngredient[]; positionMap: Map<number, number> } {
-  const byPosition = new Map(lines.map((line) => [line.position, line]));
   const ingredients: RecipeIngredient[] = [];
   const positionMap = new Map<number, number>();
+  const seen = new Set<number>();
 
-  current.forEach((original, position) => {
-    const edit = byPosition.get(position);
-    if (edit?.removed) return;
+  for (const edit of lines) {
+    const position = edit.position;
+    const original = current[position];
+    // Ukjent/duplisert posisjon: hopp over defensivt (UI-et sender hver eksisterende linje én gang).
+    if (!original || seen.has(position)) continue;
+    seen.add(position);
+    if (edit.removed) continue;
 
     let line = original;
     const wantsQuantityChange =
-      edit?.displayQuantity !== undefined &&
+      edit.displayQuantity !== undefined &&
       edit.displayUnit !== undefined &&
       (edit.displayQuantity !== original.displayQuantity ||
         edit.displayUnit !== original.displayUnit);
-    const noteChanged = edit?.note !== undefined && (edit.note.trim() || undefined) !== original.note;
+    const noteChanged =
+      edit.note !== undefined && (edit.note.trim() || undefined) !== original.note;
 
-    if (edit && wantsQuantityChange) {
+    if (wantsQuantityChange) {
       const { displayQuantity, displayUnit } = edit;
       if (
         displayQuantity === undefined ||
@@ -260,7 +274,7 @@ function buildEditedIngredients(
         { displayQuantity, displayUnit, ...(note ? { note } : {}) },
         facts,
       );
-    } else if (edit && noteChanged) {
+    } else if (noteChanged) {
       const note = edit.note?.trim();
       const { note: _dropped, ...withoutNote } = line;
       line = { ...withoutNote, ...(note ? { note } : {}) } as RecipeIngredient;
@@ -268,6 +282,14 @@ function buildEditedIngredients(
 
     positionMap.set(position, ingredients.length);
     ingredients.push(line);
+  }
+
+  // Sikkerhetsnett: en gjeldende linje som editoren IKKE sendte (skal ikke skje) beholdes uendret på
+  // slutten, så en ingrediens aldri forsvinner stille om payloaden er ufullstendig.
+  current.forEach((original, position) => {
+    if (seen.has(position)) return;
+    positionMap.set(position, ingredients.length);
+    ingredients.push(original);
   });
 
   for (const add of additions) {
@@ -303,7 +325,10 @@ function buildEditedIngredients(
 }
 
 /** Remapper stegenes posisjonsbaserte ingredient-refs etter fjerninger (refs til fjernede droppes). */
-function remapStepRefs(steps: readonly RecipeStep[], positionMap: Map<number, number>): RecipeStep[] {
+function remapStepRefs(
+  steps: readonly RecipeStep[],
+  positionMap: Map<number, number>,
+): RecipeStep[] {
   return steps.map((step) => ({
     ...step,
     ingredientRefs: step.ingredientRefs.flatMap((ref) => {
@@ -781,4 +806,3 @@ export async function deleteLineSubstitution(input: {
   revalidateRecipe(input.slug);
   return { ok: true };
 }
-

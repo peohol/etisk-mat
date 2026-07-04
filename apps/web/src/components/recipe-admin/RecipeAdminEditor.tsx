@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import type { CSSProperties, DragEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
+import type { CSSProperties, DragEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { DisplayUnit, RecipeStep } from "@etisk-mat/domain";
 import { groupStepsByPhase, isGatherStep, PHASE_TITLES } from "@etisk-mat/domain";
@@ -12,14 +12,10 @@ import {
   type RecipeAdminEditPayload,
 } from "@/app/oppskrifter/[slug]/admin-actions";
 import { lowerFirst } from "@/lib/text";
+import { AnchoredDropdown } from "@/components/AnchoredDropdown";
+import { useDragReorder } from "@/components/dnd/useDragReorder";
 import type { AdminCorpusItem, RecipeAdminData } from "./types";
 import { SubstitutionEditor } from "./SubstitutionEditor";
-import {
-  arrangementsEqual,
-  buildStepArrangement,
-  computeStepTarget,
-  type StepFrameEntry,
-} from "./stepDragReorder";
 
 /*
  * Redigeringsflaten admin får DIREKTE på oppskriftssiden (ADR 0152): detaljer, ingredienser (med
@@ -29,6 +25,10 @@ import {
  */
 
 const PHASES = PHASE_TITLES as readonly string[];
+
+// Ingredienslista er én enkelt dra-og-slipp-bane (til forskjell fra stegene som har én per fase).
+const INGREDIENT_LANE = "ingredients";
+const INGREDIENT_LANES = [INGREDIENT_LANE] as const;
 
 interface EditableStep {
   id: string;
@@ -149,6 +149,7 @@ function CorpusSearch({
   onPick: (item: AdminCorpusItem) => void;
 }) {
   const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
   const hits = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (q.length < 2) return [];
@@ -157,6 +158,7 @@ function CorpusSearch({
   return (
     <div style={{ position: "relative", maxWidth: 340 }}>
       <input
+        ref={inputRef}
         type="text"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
@@ -164,49 +166,34 @@ function CorpusSearch({
         style={{ ...inputStyle, width: "100%" }}
         aria-label={placeholder}
       />
-      {hits.length > 0 ? (
-        <div
-          style={{
-            position: "absolute",
-            zIndex: 20,
-            top: "100%",
-            left: 0,
-            right: 0,
-            marginTop: 4,
-            border: "1px solid var(--em-line-strong)",
-            borderRadius: 10,
-            background: "var(--em-bg, #fff)",
-            boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
-            overflow: "hidden",
-          }}
-          role="listbox"
-        >
-          {hits.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="option"
-              aria-selected={false}
-              onClick={() => {
-                onPick(item);
-                setQuery("");
-              }}
-              style={{
-                display: "block",
-                width: "100%",
-                textAlign: "left",
-                padding: "7px 10px",
-                fontSize: 14,
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-              }}
-            >
-              {lowerFirst(item.name)}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      {/* Portal-forankret liste (ADR-fri UI-fiks): unngår at treffene klippes av `.em-card`. */}
+      <AnchoredDropdown anchorRef={inputRef} open={hits.length > 0}>
+        {hits.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="option"
+            aria-selected={false}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              onPick(item);
+              setQuery("");
+            }}
+            style={{
+              display: "block",
+              width: "100%",
+              textAlign: "left",
+              padding: "7px 10px",
+              fontSize: 14,
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            {lowerFirst(item.name)}
+          </button>
+        ))}
+      </AnchoredDropdown>
     </div>
   );
 }
@@ -257,6 +244,9 @@ export default function RecipeAdminEditor({
   const [showNewIngredient, setShowNewIngredient] = useState(false);
   const keyRef = useRef(0);
   const nextKey = () => ++keyRef.current;
+  // Utgangsrekkefølgen på ingredienslinjene, for å oppdage om admin har dratt om på dem.
+  const originalLineOrder = useRef(data.lines.map((line) => line.position).join(","));
+  const linesReordered = lines.map((line) => line.position).join(",") !== originalLineOrder.current;
 
   // ── Utstyr ──────────────────────────────────────────────────────────────────
   const [equipment, setEquipment] = useState<string[]>([...data.equipment]);
@@ -278,27 +268,6 @@ export default function RecipeAdminEditor({
   >(null);
   const [dropTarget, setDropTarget] = useState<{ phase: string; index: number } | null>(null);
 
-  // Pekerbasert dra-og-slipp for steg (ADR 0152, revidert): feltet som dras løftes ut og henger
-  // med pekeren (boks-skygge), en placeholder viser hvor det lå, og nabofelter smetter automatisk
-  // forbi når man har dratt over 1/3 av høyden deres. Egen mekanisme fra utstyrs-draget (som
-  // fortsatt bruker nettleserens innebygde dra-og-slipp for å slippe utstyr på et steg).
-  const [stepDrag, setStepDrag] = useState<{
-    id: string;
-    width: number;
-    height: number;
-    grabDX: number;
-    grabDY: number;
-    pointerX: number;
-    pointerY: number;
-  } | null>(null);
-  // Kort/slippsoner måles ved drag-start; håndteringen leser dem via refs (utenom render-syklusen).
-  const stepCardRefs = useRef(new Map<string, HTMLDivElement>());
-  const phaseEndRefs = useRef(new Map<string, HTMLDivElement>());
-  const stepDragCleanup = useRef<(() => void) | null>(null);
-
-  // Rydd opp hvis komponenten forsvinner midt i et drag (lyttere på window).
-  useEffect(() => () => stepDragCleanup.current?.(), []);
-
   const mutateSteps = (
     fn: (prev: Record<string, EditableStep[]>) => Record<string, EditableStep[]>,
   ) => {
@@ -306,102 +275,28 @@ export default function RecipeAdminEditor({
     setStepsByPhase(fn);
   };
 
-  /** Start et pekerbasert steg-drag fra håndtaket. Fanger layouten og lytter på window til slipp. */
-  const startStepDrag = (phase: string, index: number, event: ReactPointerEvent) => {
-    if (event.button !== 0 && event.pointerType === "mouse") return;
-    if (stepDragCleanup.current) return; // Alt et drag i gang (f.eks. andre finger) – ignorer.
-    const step = stepsByPhase[phase]?.[index];
-    if (!step) return;
-    const card = stepCardRefs.current.get(step.id);
-    if (!card) return;
-    event.preventDefault();
-
-    const rect = card.getBoundingClientRect();
-    const grabDX = event.clientX - rect.left;
-    const grabDY = event.clientY - rect.top;
-
-    // Frys layouten (side-rom, inkl. scroll) så beslutningene ikke får tilbakekobling fra reflow.
-    const scrollY = window.scrollY;
-    const frame: StepFrameEntry[] = [];
-    for (const p of PHASES) {
-      (stepsByPhase[p] ?? []).forEach((s) => {
-        const el = stepCardRefs.current.get(s.id);
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        frame.push({
-          id: s.id,
-          phase: p,
-          top: r.top + scrollY,
-          bottom: r.bottom + scrollY,
-          height: r.height,
-        });
-      });
-    }
-    const snapshot: Record<string, EditableStep[]> = Object.fromEntries(
-      PHASES.map((p) => [p, [...(stepsByPhase[p] ?? [])]]),
-    );
-
-    setStepDrag({
-      id: step.id,
-      width: rect.width,
-      height: rect.height,
-      grabDX,
-      grabDY,
-      pointerX: event.clientX,
-      pointerY: event.clientY,
-    });
-
-    let changed = false;
-
-    const onMove = (moveEvent: PointerEvent) => {
-      moveEvent.preventDefault();
-      // Autoscroll når man drar mot topp/bunn av vinduet.
-      const margin = 90;
-      if (moveEvent.clientY < margin) {
-        window.scrollBy(0, -Math.ceil((margin - moveEvent.clientY) / 5));
-      } else if (moveEvent.clientY > window.innerHeight - margin) {
-        window.scrollBy(0, Math.ceil((moveEvent.clientY - (window.innerHeight - margin)) / 5));
-      }
-
-      const pointerY = moveEvent.clientY + window.scrollY;
-
-      // Tom fase har ingen kort å måle mot – slipp den inn dersom pekeren er over slippsonen.
-      let target: { phase: string; index: number } | null = null;
-      for (const p of PHASES) {
-        if ((snapshot[p]?.length ?? 0) > 0) continue;
-        const el = phaseEndRefs.current.get(p);
-        if (!el) continue;
-        const r = el.getBoundingClientRect();
-        if (moveEvent.clientY >= r.top && moveEvent.clientY <= r.bottom) {
-          target = { phase: p, index: 0 };
-          break;
-        }
-      }
-      if (!target) target = computeStepTarget(frame, step.id, pointerY);
-
-      const next = buildStepArrangement(snapshot, PHASES, step.id, target);
-      // Reflekterer siste tilstand: drar man tilbake til utgangspunktet, regnes det ikke som endret.
-      changed = !arrangementsEqual(next, snapshot, PHASES);
-      setStepsByPhase(next);
-      setStepDrag((prev) =>
-        prev ? { ...prev, pointerX: moveEvent.clientX, pointerY: moveEvent.clientY } : prev,
-      );
-    };
-
-    const finish = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", finish);
-      window.removeEventListener("pointercancel", finish);
-      stepDragCleanup.current = null;
+  // Pekerbasert dra-og-slipp for steg (ADR 0152), nå på den generaliserte `useDragReorder`: feltet
+  // som dras løftes ut og henger med pekeren (boks-skygge), en placeholder viser hvor det lå, og
+  // nabofelter smetter automatisk på plass (FLIP-animasjon) ved den kant-baserte 1/3-terskelen –
+  // også mellom fasene og inn i tomme faser. Utstyrs-draget beholder nettleserens innebygde DnD.
+  const stepsDnd = useDragReorder<EditableStep>({
+    lanes: PHASES,
+    items: stepsByPhase,
+    getId: (step) => step.id,
+    onReorder: (next) => setStepsByPhase(next),
+    onDrop: (changed) => {
       if (changed) setStepsDirty(true);
-      setStepDrag(null);
-    };
+    },
+  });
 
-    stepDragCleanup.current = finish;
-    window.addEventListener("pointermove", onMove, { passive: false });
-    window.addEventListener("pointerup", finish);
-    window.addEventListener("pointercancel", finish);
-  };
+  // Samme dra-og-slipp for ingredienslinjene (én bane). «Endret»-flagget utledes av rekkefølgen
+  // (`linesReordered`), så vi trenger ikke onDrop her.
+  const ingredientsDnd = useDragReorder<LineState>({
+    lanes: INGREDIENT_LANES,
+    items: { [INGREDIENT_LANE]: lines },
+    getId: (line) => String(line.position),
+    onReorder: (next) => setLines(next[INGREDIENT_LANE] ?? lines),
+  });
 
   const updateStep = (phase: string, index: number, patch: Partial<EditableStep>) => {
     mutateSteps((prev) => ({
@@ -487,6 +382,7 @@ export default function RecipeAdminEditor({
   // ── Lagring ─────────────────────────────────────────────────────────────────
   const ingredientsDirty =
     additions.length > 0 ||
+    linesReordered ||
     newIngredients.some((draft) => draft.name.trim().length > 0) ||
     lines.some(
       (line) =>
@@ -506,9 +402,14 @@ export default function RecipeAdminEditor({
   const remainingLineCount =
     lines.filter((line) => !line.removed).length + additions.length + newIngredients.length;
 
-  // Steget som løftes ut og henger med pekeren (for den flytende «klonen» under render).
-  const draggedStep = stepDrag
-    ? PHASES.flatMap((phase) => stepsByPhase[phase] ?? []).find((step) => step.id === stepDrag.id)
+  // Feltet som løftes ut og henger med pekeren (for den flytende «klonen» under render).
+  const draggedStep = stepsDnd.dragId
+    ? PHASES.flatMap((phase) => stepsByPhase[phase] ?? []).find(
+        (step) => step.id === stepsDnd.dragId,
+      )
+    : undefined;
+  const draggedLine = ingredientsDnd.dragId
+    ? lines.find((line) => String(line.position) === ingredientsDnd.dragId)
     : undefined;
 
   const save = () => {
@@ -757,113 +658,160 @@ export default function RecipeAdminEditor({
 
       <SectionCard
         title="Ingredienser"
-        lede="Endre mengder, fjern linjer eller legg til ingredienser. Skår, næring og pris beregnes automatisk på nytt – de kan ikke overstyres."
+        lede="Endre mengder, fjern linjer eller legg til ingredienser. Dra i håndtaket for å endre rekkefølgen. Skår, næring og pris beregnes automatisk på nytt – de kan ikke overstyres."
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {lines.map((line, index) => (
-            <div
-              key={line.position}
-              style={{
-                ...cardStyle,
-                opacity: line.removed ? 0.45 : 1,
-                display: "flex",
-                flexDirection: "column",
-                gap: 6,
-              }}
-            >
-              {line.section && (index === 0 || lines[index - 1]?.section !== line.section) ? (
-                <div className="em-eyebrow">{line.section}</div>
-              ) : null}
-              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span style={{ fontWeight: 600, fontSize: 14.5, flex: "1 1 160px" }}>
-                  {lowerFirst(line.name)}
-                  {line.removed ? (
-                    <span className="em-faint" style={{ fontSize: 12 }}>
-                      {" "}
-                      · fjernes ved lagring
-                    </span>
-                  ) : null}
-                </span>
-                {!line.unspecified && !line.removed ? (
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={line.qty}
-                      onChange={(event) =>
-                        setLines((prev) =>
-                          prev.map((l, i) => (i === index ? { ...l, qty: event.target.value } : l)),
-                        )
+          {lines.map((line, index) => {
+            const dragged = ingredientsDnd.dragId === String(line.position);
+            const handle = ingredientsDnd.handleProps(String(line.position));
+            return (
+              <div
+                key={line.position}
+                ref={ingredientsDnd.registerItem(String(line.position))}
+                style={
+                  dragged
+                    ? {
+                        // Placeholderen der ingrediensen lå (og der den lander om man slipper her).
+                        height: ingredientsDnd.clone?.height,
+                        borderRadius: 12,
+                        border: "2px dashed var(--em-accent, #c26b4d)",
+                        background: "var(--em-data-bg, rgba(194,107,77,0.07))",
                       }
-                      aria-label={`Mengde for ${line.name}`}
-                      style={{ ...inputStyle, width: 74, textAlign: "right" }}
-                    />
-                    <select
-                      value={line.unit}
-                      onChange={(event) =>
-                        setLines((prev) =>
-                          prev.map((l, i) =>
-                            i === index ? { ...l, unit: event.target.value as DisplayUnit } : l,
-                          ),
-                        )
+                    : {
+                        ...cardStyle,
+                        opacity: line.removed ? 0.45 : 1,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 6,
                       }
-                      aria-label={`Enhet for ${line.name}`}
-                      style={{ ...inputStyle, width: "auto" }}
-                      disabled={line.units.length <= 1}
+                }
+              >
+                {dragged ? null : (
+                  <>
+                    {line.section && (index === 0 || lines[index - 1]?.section !== line.section) ? (
+                      <div className="em-eyebrow">{line.section}</div>
+                    ) : null}
+                    <div
+                      style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}
                     >
-                      {(line.units.length > 0 ? line.units : line.unit ? [line.unit] : []).map(
-                        (unit) => (
-                          <option key={unit} value={unit}>
-                            {unitLabel(line, unit)}
-                          </option>
-                        ),
-                      )}
-                    </select>
-                  </span>
-                ) : null}
-                {line.unspecified && !line.removed ? (
-                  <span className="em-faint" style={{ fontSize: 12 }}>
-                    mengde etter behov
-                  </span>
-                ) : null}
-                <button
-                  type="button"
-                  className="em-btn em-btn--ghost em-btn--sm"
-                  onClick={() =>
-                    setLines((prev) =>
-                      prev.map((l, i) => (i === index ? { ...l, removed: !l.removed } : l)),
-                    )
-                  }
-                >
-                  {line.removed ? "Angre" : "Fjern"}
-                </button>
+                      <span
+                        {...handle}
+                        title="Dra for å endre rekkefølgen"
+                        aria-label={`Dra for å endre rekkefølgen på ${line.name}`}
+                        style={{
+                          ...handle.style,
+                          alignSelf: "flex-start",
+                          color: "var(--em-ink-3)",
+                          fontSize: 15,
+                          lineHeight: 1,
+                          padding: "3px 2px",
+                        }}
+                      >
+                        ⠿
+                      </span>
+                      <span style={{ fontWeight: 600, fontSize: 14.5, flex: "1 1 160px" }}>
+                        {lowerFirst(line.name)}
+                        {line.removed ? (
+                          <span className="em-faint" style={{ fontSize: 12 }}>
+                            {" "}
+                            · fjernes ved lagring
+                          </span>
+                        ) : null}
+                      </span>
+                      {!line.unspecified && !line.removed ? (
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            value={line.qty}
+                            onChange={(event) =>
+                              setLines((prev) =>
+                                prev.map((l, i) =>
+                                  i === index ? { ...l, qty: event.target.value } : l,
+                                ),
+                              )
+                            }
+                            aria-label={`Mengde for ${line.name}`}
+                            style={{ ...inputStyle, width: 74, textAlign: "right" }}
+                          />
+                          <select
+                            value={line.unit}
+                            onChange={(event) =>
+                              setLines((prev) =>
+                                prev.map((l, i) =>
+                                  i === index
+                                    ? { ...l, unit: event.target.value as DisplayUnit }
+                                    : l,
+                                ),
+                              )
+                            }
+                            aria-label={`Enhet for ${line.name}`}
+                            style={{ ...inputStyle, width: "auto" }}
+                            disabled={line.units.length <= 1}
+                          >
+                            {(line.units.length > 0
+                              ? line.units
+                              : line.unit
+                                ? [line.unit]
+                                : []
+                            ).map((unit) => (
+                              <option key={unit} value={unit}>
+                                {unitLabel(line, unit)}
+                              </option>
+                            ))}
+                          </select>
+                        </span>
+                      ) : null}
+                      {line.unspecified && !line.removed ? (
+                        <span className="em-faint" style={{ fontSize: 12 }}>
+                          mengde etter behov
+                        </span>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="em-btn em-btn--ghost em-btn--sm"
+                        onClick={() =>
+                          setLines((prev) =>
+                            prev.map((l, i) => (i === index ? { ...l, removed: !l.removed } : l)),
+                          )
+                        }
+                      >
+                        {line.removed ? "Angre" : "Fjern"}
+                      </button>
+                    </div>
+                    {!line.removed ? (
+                      <input
+                        type="text"
+                        value={line.note}
+                        onChange={(event) =>
+                          setLines((prev) =>
+                            prev.map((l, i) =>
+                              i === index ? { ...l, note: event.target.value } : l,
+                            ),
+                          )
+                        }
+                        placeholder="Notat (f.eks. «finhakket») – valgfritt"
+                        aria-label={`Notat for ${line.name}`}
+                        style={{ ...inputStyle, fontSize: 12.5, width: "100%", maxWidth: 420 }}
+                      />
+                    ) : null}
+                    {!line.removed && !isCandidate ? (
+                      <SubstitutionEditor
+                        recipeId={data.recipeId}
+                        slug={data.slug}
+                        position={line.position}
+                        lineName={line.name}
+                        corpus={data.corpus}
+                        substitutions={data.substitutions.filter(
+                          (sub) => sub.position === line.position,
+                        )}
+                      />
+                    ) : null}
+                  </>
+                )}
               </div>
-              {!line.removed ? (
-                <input
-                  type="text"
-                  value={line.note}
-                  onChange={(event) =>
-                    setLines((prev) =>
-                      prev.map((l, i) => (i === index ? { ...l, note: event.target.value } : l)),
-                    )
-                  }
-                  placeholder="Notat (f.eks. «finhakket») – valgfritt"
-                  aria-label={`Notat for ${line.name}`}
-                  style={{ ...inputStyle, fontSize: 12.5, width: "100%", maxWidth: 420 }}
-                />
-              ) : null}
-              {!line.removed && !isCandidate ? (
-                <SubstitutionEditor
-                  recipeId={data.recipeId}
-                  slug={data.slug}
-                  position={line.position}
-                  lineName={line.name}
-                  corpus={data.corpus}
-                  substitutions={data.substitutions.filter((sub) => sub.position === line.position)}
-                />
-              ) : null}
-            </div>
-          ))}
+            );
+          })}
 
           {additions.map((add, index) => (
             <div
@@ -1096,14 +1044,12 @@ export default function RecipeAdminEditor({
           >
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {steps.map((step, index) => {
-                const dragged = stepDrag?.id === step.id;
+                const dragged = stepsDnd.dragId === step.id;
+                const handle = stepsDnd.handleProps(step.id);
                 return (
                   <div
                     key={step.id}
-                    ref={(el) => {
-                      if (el) stepCardRefs.current.set(step.id, el);
-                      else stepCardRefs.current.delete(step.id);
-                    }}
+                    ref={stepsDnd.registerItem(step.id)}
                     onDragOver={(event) => {
                       if (dragging?.type !== "equipment") return;
                       event.preventDefault();
@@ -1119,7 +1065,7 @@ export default function RecipeAdminEditor({
                       dragged
                         ? {
                             // Placeholderen: der feltet lå, og der det lander om man slipper her.
-                            height: stepDrag!.height,
+                            height: stepsDnd.clone?.height,
                             borderRadius: 12,
                             border: "2px dashed var(--em-accent, #c26b4d)",
                             background: "var(--em-data-bg, rgba(194,107,77,0.07))",
@@ -1140,18 +1086,16 @@ export default function RecipeAdminEditor({
                     {dragged ? null : (
                       <>
                         <span
-                          onPointerDown={(event) => startStepDrag(phase, index, event)}
+                          {...handle}
                           title="Dra for å flytte steget"
                           aria-label="Dra for å flytte steget"
                           style={{
-                            cursor: "grab",
+                            ...handle.style,
                             alignSelf: "flex-start",
                             padding: "4px 2px",
                             color: "var(--em-ink-3)",
                             fontSize: 15,
                             lineHeight: 1,
-                            userSelect: "none",
-                            touchAction: "none",
                           }}
                         >
                           ⠿
@@ -1346,15 +1290,12 @@ export default function RecipeAdminEditor({
               })}
               {/* Slippsone i enden av fasen – gjør det mulig å slippe et steg i en tom fase. */}
               <div
-                ref={(el) => {
-                  if (el) phaseEndRefs.current.set(phase, el);
-                  else phaseEndRefs.current.delete(phase);
-                }}
+                ref={stepsDnd.registerLaneEnd(phase)}
                 style={{
-                  minHeight: stepDrag && steps.length === 0 ? 44 : 0,
+                  minHeight: stepsDnd.isEmptyLaneActive(phase) ? 44 : 0,
                   borderRadius: 10,
-                  border: stepDrag && steps.length === 0 ? "2px dashed var(--em-line)" : "none",
-                  display: stepDrag && steps.length === 0 ? "flex" : "block",
+                  border: stepsDnd.isEmptyLaneActive(phase) ? "2px dashed var(--em-line)" : "none",
+                  display: stepsDnd.isEmptyLaneActive(phase) ? "flex" : "block",
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: 12.5,
@@ -1363,7 +1304,7 @@ export default function RecipeAdminEditor({
                 }}
                 aria-hidden="true"
               >
-                {stepDrag && steps.length === 0 ? "Slipp her" : null}
+                {stepsDnd.isEmptyLaneActive(phase) ? "Slipp her" : null}
               </div>
               <button
                 type="button"
@@ -1438,28 +1379,9 @@ export default function RecipeAdminEditor({
         </span>
       </div>
 
-      {/* Det løftede feltet som henger med pekeren mens man drar (boks-skygge signaliserer løftet). */}
-      {stepDrag && draggedStep ? (
-        <div
-          aria-hidden="true"
-          style={{
-            position: "fixed",
-            left: stepDrag.pointerX - stepDrag.grabDX,
-            top: stepDrag.pointerY - stepDrag.grabDY,
-            width: stepDrag.width,
-            height: stepDrag.height,
-            zIndex: 60,
-            pointerEvents: "none",
-            overflow: "hidden",
-            ...cardStyle,
-            display: "flex",
-            gap: 10,
-            boxShadow: "0 18px 42px rgba(0, 0, 0, 0.28)",
-            transform: "scale(1.015)",
-            opacity: 0.97,
-            cursor: "grabbing",
-          }}
-        >
+      {/* Det løftede steget som henger med pekeren mens man drar (boks-skygge signaliserer løftet). */}
+      {stepsDnd.clone && draggedStep ? (
+        <DragClone clone={stepsDnd.clone}>
           <span
             style={{
               alignSelf: "flex-start",
@@ -1504,8 +1426,69 @@ export default function RecipeAdminEditor({
               </div>
             ) : null}
           </div>
-        </div>
+        </DragClone>
       ) : null}
+
+      {/* Den løftede ingredienslinjen som henger med pekeren mens man drar. */}
+      {ingredientsDnd.clone && draggedLine ? (
+        <DragClone clone={ingredientsDnd.clone}>
+          <span
+            style={{
+              alignSelf: "flex-start",
+              padding: "2px 2px",
+              color: "var(--em-ink-3)",
+              fontSize: 15,
+              lineHeight: 1,
+            }}
+          >
+            ⠿
+          </span>
+          <div style={{ flex: 1, overflow: "hidden" }}>
+            <span style={{ fontWeight: 600, fontSize: 14.5 }}>{lowerFirst(draggedLine.name)}</span>
+            {!draggedLine.unspecified && draggedLine.qty ? (
+              <span className="em-faint" style={{ fontSize: 12.5 }}>
+                {" "}
+                · {draggedLine.qty}{" "}
+                {draggedLine.unit ? unitLabel(draggedLine, draggedLine.unit) : ""}
+              </span>
+            ) : null}
+          </div>
+        </DragClone>
+      ) : null}
+    </div>
+  );
+}
+
+/** Den flytende «klonen» som henger med pekeren under et drag (felles for steg og ingredienser). */
+function DragClone({
+  clone,
+  children,
+}: {
+  clone: { left: number; top: number; width: number; height: number };
+  children: ReactNode;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: "fixed",
+        left: clone.left,
+        top: clone.top,
+        width: clone.width,
+        height: clone.height,
+        zIndex: 60,
+        pointerEvents: "none",
+        overflow: "hidden",
+        ...cardStyle,
+        display: "flex",
+        gap: 10,
+        boxShadow: "0 18px 42px rgba(0, 0, 0, 0.28)",
+        transform: "scale(1.015)",
+        opacity: 0.97,
+        cursor: "grabbing",
+      }}
+    >
+      {children}
     </div>
   );
 }
