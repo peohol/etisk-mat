@@ -64,14 +64,13 @@
   ],
   "equipment": [
     "stor salatbolle",
+    "liten bolle til løk",
+    "liten bolle til feta",
     "dørslag",
-    "liten bolle",
     "målebeger",
     "liten skål",
     "kniv",
-    "skjærefjøl",
-    "måleskjeer",
-    "serveringsskål"
+    "skjærefjøl"
   ],
   "preparationSteps": [
     "Del vannmelonen i passe biter og ha dem i en bolle.",
@@ -126,36 +125,35 @@
       "id": "s-utstyr",
       "order": 1,
       "kind": "gather_equipment",
-      "text": "Finn frem utstyret: en stor salatbolle, et dørslag til å skylle løken, en liten bolle til den skylte løken, et målebeger til dressingen, en liten skål til krydderet, kniv, skjærefjøl, måleskjeer og en serveringsskål.",
+      "text": "Finn frem utstyret: en stor salatbolle, en liten bolle til løken, en liten bolle til fetaen, et dørslag, et målebeger til dressingen, en liten skål til krydderet, kniv og skjærefjøl.",
       "ingredientRefs": [],
       "equipment": [
         "stor salatbolle",
+        "liten bolle til løk",
+        "liten bolle til feta",
         "dørslag",
-        "liten bolle",
         "målebeger",
         "liten skål",
         "kniv",
-        "skjærefjøl",
-        "måleskjeer",
-        "serveringsskål"
+        "skjærefjøl"
       ],
       "introducesContainers": [],
       "usesContainerIds": [],
       "dependsOn": []
     },
     {
-      "id": "s-melonprep",
+      "id": "s-melon",
       "order": 2,
       "kind": "prep",
       "text": "Del vannmelonen i passe biter og ha dem i den store salatbollen.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 0,
-          "displayQuantity": 200,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 0
         }
       ],
-      "equipment": [],
+      "equipment": [
+        "stor salatbolle"
+      ],
       "introducesContainers": [
         {
           "id": "salatbolle",
@@ -166,17 +164,18 @@
       "dependsOn": []
     },
     {
-      "id": "s-lokprep",
+      "id": "s-lok",
       "order": 3,
       "kind": "prep",
-      "text": "Skjær løken i tynne skiver og skyll dem i kaldt vann i dørslaget. La vannet renne av, og ha løken i en liten bolle.",
+      "text": "Skjær løken i tynne skiver, skyll skivene i kaldt vann i dørslaget og ha dem i en liten bolle (løkbollen).",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 2
         }
       ],
       "equipment": [
-        "dørslag"
+        "dørslag",
+        "liten bolle til løk"
       ],
       "introducesContainers": [
         {
@@ -188,10 +187,32 @@
       "dependsOn": []
     },
     {
-      "id": "s-dressing",
+      "id": "s-feta",
       "order": 4,
+      "kind": "prep",
+      "text": "Del fetaen i terninger og ha dem i en liten bolle (fetabollen).",
+      "ingredientRefs": [
+        {
+          "recipeIngredientPosition": 1
+        }
+      ],
+      "equipment": [
+        "liten bolle til feta"
+      ],
+      "introducesContainers": [
+        {
+          "id": "fetabolle",
+          "label": "fetabollen"
+        }
+      ],
+      "usesContainerIds": [],
+      "dependsOn": []
+    },
+    {
+      "id": "s-dressing",
+      "order": 5,
       "kind": "measure",
-      "text": "Mål opp olivenoljen og balsamicoeddiken i målebegeret.",
+      "text": "Mål opp olivenolje og balsamicoeddik i målebegeret (dressingbegeret).",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 3,
@@ -210,7 +231,7 @@
       "introducesContainers": [
         {
           "id": "dressingbeger",
-          "label": "målebegeret"
+          "label": "dressingbegeret"
         }
       ],
       "usesContainerIds": [],
@@ -218,9 +239,9 @@
     },
     {
       "id": "s-krydder",
-      "order": 5,
+      "order": 6,
       "kind": "measure",
-      "text": "Mål opp havsaltet og pepperet i en liten skål (krydderskålen).",
+      "text": "Mål opp havsalt og pepper i en liten skål (krydderskålen).",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 5,
@@ -234,8 +255,7 @@
         }
       ],
       "equipment": [
-        "liten skål",
-        "måleskjeer"
+        "liten skål"
       ],
       "introducesContainers": [
         {
@@ -248,35 +268,40 @@
     },
     {
       "id": "s-bland",
-      "order": 6,
+      "order": 7,
       "kind": "combine",
-      "text": "Ha løken fra løkbollen og fetaosten i salatbollen sammen med vannmelonen, og bland alt forsiktig.",
+      "text": "Ha løken fra løkbollen og fetaen fra fetabollen over i salatbollen, og bland forsiktig sammen med vannmelonen.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 1,
-          "displayQuantity": 200,
-          "displayUnit": "g"
+          "recipeIngredientPosition": 0
+        },
+        {
+          "recipeIngredientPosition": 1
         },
         {
           "recipeIngredientPosition": 2
         }
       ],
-      "equipment": [],
+      "equipment": [
+        "stor salatbolle"
+      ],
       "introducesContainers": [],
       "usesContainerIds": [
         "salatbolle",
-        "lokbolle"
+        "lokbolle",
+        "fetabolle"
       ],
       "dependsOn": [
-        "s-melonprep",
-        "s-lokprep"
+        "s-melon",
+        "s-lok",
+        "s-feta"
       ]
     },
     {
       "id": "s-server",
-      "order": 7,
+      "order": 8,
       "kind": "serve",
-      "text": "Hell dressingen fra målebegeret over salaten, dryss krydderet fra krydderskålen over, og bland forsiktig igjen før du legger salaten over i serveringsskålen.",
+      "text": "Hell dressingen fra dressingbegeret over salaten i salatbollen, og dryss over saltet og pepperet fra krydderskålen før servering.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 3
@@ -292,7 +317,7 @@
         }
       ],
       "equipment": [
-        "serveringsskål"
+        "stor salatbolle"
       ],
       "introducesContainers": [],
       "usesContainerIds": [
@@ -327,5 +352,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-07-03T07:16:30.929Z",
-  "updatedAt": "2026-07-04T04:02:57.288Z"
+  "updatedAt": "2026-07-04T12:16:57.723Z"
 }

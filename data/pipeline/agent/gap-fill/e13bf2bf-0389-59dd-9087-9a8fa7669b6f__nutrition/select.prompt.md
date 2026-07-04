@@ -40,5 +40,5 @@ Returner ETT JSON-objekt:
 
 ## Ingrediens
 - id: e13bf2bf-0389-59dd-9087-9a8fa7669b6f
-- Navn: e13bf2bf 0389 59dd 9087 9a8fa7669b6f
+- Navn: Bønnespirer
 - Admins hint (pekepinn): Bruk "Mungbønnespirer, rå" fra Matvaretabellen. Bønnespirer lages fra nettopp mungbønner.

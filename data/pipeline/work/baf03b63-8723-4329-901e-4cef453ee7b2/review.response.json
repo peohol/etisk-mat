@@ -4,15 +4,19 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Miljøskåren (34,3) har bare 36 % konfidens. Vannbruk bidrar 0,0 (mangler mapping), og flere ingredienser har delvis miljødata. Tallet bør vises som foreløpig og suppleres ved neste datautfylling."
+      "detail": "Miljøskåren (34,3) har bare 36 % konfidens fordi flere ingredienser har delvis eller manglende miljødata (bl.a. vannbruk-bidrag 0,0). Tallet bør vises som foreløpig, og ingrediensene bør få mer komplett miljømapping ved neste datautfylling."
     },
     {
       "category": "annet",
-      "detail": "Dyrevelferd er ikke vurdert selv om retten har en velferdsrelevant ingrediens (feta av saue-/geitemelk). Redaksjonens beskjed om å bruke kildedyret med verst velferd kan ikke effektueres uten kildebelagt velferdsdata i korpuset; etikk (42,1; 27 %) er derfor beregnet uten velferd og er ærlig merket som mer usikker."
+      "detail": "Etikk (42,1; 27 % konfidens) er beregnet uten dyrevelferd fordi feta mangler kildebelagt velferdsdata. Dette er ærlig fremstilt i forklaringen som «ikke vurdert» (ikke en dårlig velferdsskår), men gjør etikktallet mer usikkert."
+    },
+    {
+      "category": "annet",
+      "detail": "Redaksjonens beskjed om at fetaens velferd bør vurderes ut fra det kildedyret (sau/geit) med verst velferd gjelder det separate velferdskilde-sporet; velferd inngår ikke i denne skåringen ennå, så beskjeden er ikke i konflikt med gjeldende evidens."
     },
     {
       "category": "enhetskonvertering",
-      "detail": "Løk oppgitt som 0,5 stk løses via standardvekt; olivenolje/balsamico (75 ml hver) og krydder (0,5 ts hver) er innenfor tillatte visningsenheter med sporbar kanonisk mengde. Full massedekning (100 %)."
+      "detail": "Mengdene er eksplisitt oppgitt (75 ml olivenolje, 75 ml balsamicoeddik, 0,5 ts salt/pepper, 200 g vannmelon og feta) og løken (0,5 stk) løses via standardvekt; full massedekning uten tvilsomme omregninger."
     }
   ],
   "requiredActions": [],

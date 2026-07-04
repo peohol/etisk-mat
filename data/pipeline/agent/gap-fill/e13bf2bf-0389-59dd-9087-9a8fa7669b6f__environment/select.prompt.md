@@ -40,7 +40,7 @@ Returner ETT JSON-objekt:
 
 ## Ingrediens
 - id: e13bf2bf-0389-59dd-9087-9a8fa7669b6f
-- Navn: e13bf2bf 0389 59dd 9087 9a8fa7669b6f
+- Navn: Bønnespirer
 - Admins hint (pekepinn): Se om du finner miljødata på mungbønner i primærkilden.
 
 Se deretter om du finner tallene her:

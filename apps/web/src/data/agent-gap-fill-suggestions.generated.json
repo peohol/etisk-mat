@@ -3,12 +3,12 @@
     {
       "key": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f__environment",
       "ingredientId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
-      "ingredientName": "e13bf2bf 0389 59dd 9087 9a8fa7669b6f",
+      "ingredientName": "Bønnespirer",
       "dimension": "environment",
       "lookupKey": "mungbønner",
       "confidence": 0.7,
       "rationale": "Ingrediensen er bønnespirer, som lages av mungbønner. Admin ber om miljødata på mungbønner, så P&N-oppslaget skal matche råvaren «mungbønner» (belgvekst).",
-      "provenanceRunId": "7618ec64-bdf6-497c-b568-12cf9a3a032c",
+      "provenanceRunId": "24bfc6ba-e627-48d5-a085-36d6f6f7a9b2",
       "acquisition": {
         "dimension": "environment",
         "source": "poore-nemecek",
@@ -23,12 +23,12 @@
     {
       "key": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f__nutrition",
       "ingredientId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
-      "ingredientName": "e13bf2bf 0389 59dd 9087 9a8fa7669b6f",
+      "ingredientName": "Bønnespirer",
       "dimension": "nutrition",
       "lookupKey": "Mungbønnespirer, rå",
       "confidence": 0.9,
       "rationale": "Admin peker eksplisitt på matvaren «Mungbønnespirer, rå» i Matvaretabellen; bønnespirer lages av mungbønner.",
-      "provenanceRunId": "bb8204d8-2bb6-4f4a-b5c4-63fbc20b6a22",
+      "provenanceRunId": "4f8bb85a-6377-4b3e-9025-9ef89a233ec3",
       "acquisition": {
         "dimension": "nutrition",
         "source": "matvaretabellen",
@@ -93,7 +93,7 @@
       "lookupKey": "bulgur",
       "confidence": 0.9,
       "rationale": "Admin peker på at Kassalapp har flere priser for «bulgur». Ingrediensen er bulgurgryn, så søkeordet «bulgur» treffer varen.",
-      "provenanceRunId": "df3799b7-9f95-460a-a57f-2f036e17cc0f",
+      "provenanceRunId": "f35ec862-68c4-4789-b5a7-ff4390835b40",
       "acquisition": {
         "dimension": "price",
         "source": "kassalapp",
@@ -105,9 +105,7 @@
         "message": "Pris: ing-mvt-bulgurgryn → 21.9 kr/kg (Coop; Hasat Bulgur 1kg)."
       },
       "category": "korn",
-      "adminComment": "Kasalapp har flere priser for \"bulgur\". Se bl.a. Bulgur 500g Jasmin, Hasat bulgur, \nSunrise food - sunrise bulgur grov og Hasat bulgur fin.",
-      "adminSourceUrl": "https://kassal.app/varer?sok=bulgur",
-      "adminSourceApproved": true
+      "adminComment": "Bruk alle tilgjengelige priser for bulgur i Kassalapp."
     },
     {
       "key": "ing-mvt-egg__price",
@@ -117,19 +115,22 @@
       "lookupKey": "egg 12 stk",
       "confidence": 0.85,
       "rationale": "Admin peker på at Kassalapp har egg-priser. Ingrediensen er egg; «egg 12 stk» sikter mot en vanlig eggkartong slik at oppslaget ikke treffer eggeholdige produkter (f.eks. eggelikør-iskrem).",
-      "provenanceRunId": "0b15e4b9-9a83-4469-a5f4-e1444864abe0",
+      "provenanceRunId": "0ec56197-5059-41dc-88d7-c6a48393ab2a",
       "acquisition": {
         "dimension": "price",
         "source": "kassalapp",
         "status": "acquired",
         "lookupKey": "egg 12 stk",
         "nokPerKg": 98.33,
+        "nokPerKgLow": 98.33,
+        "nokPerKgHigh": 105.91,
+        "bandSampleSize": 3,
         "productName": "Frokostegg Frittgående L 12stk Prior",
         "store": "Meny",
-        "message": "Pris: ing-mvt-egg → 98.33 kr/kg (Meny; Frokostegg Frittgående L 12stk Prior)."
+        "message": "Pris: ing-mvt-egg → 98.33 kr/kg (typisk 98.33–105.91 kr/kg, n=3) (Meny; Frokostegg Frittgående L 12stk Prior)."
       },
       "category": "egg",
-      "adminComment": "Det finnes egg-priser på Kasalapp. Bruk dem."
+      "adminComment": "Bruk alle tilgjengelige alternativer for egg i Kasalapp."
     },
     {
       "key": "ing-mvt-tomat__price",

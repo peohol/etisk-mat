@@ -13,8 +13,11 @@
     "status": "acquired",
     "lookupKey": "egg 12 stk",
     "nokPerKg": 98.33,
+    "nokPerKgLow": 98.33,
+    "nokPerKgHigh": 105.91,
+    "bandSampleSize": 3,
     "productName": "Frokostegg Frittgående L 12stk Prior",
     "store": "Meny",
-    "message": "Pris: ing-mvt-egg → 98.33 kr/kg (Meny; Frokostegg Frittgående L 12stk Prior)."
+    "message": "Pris: ing-mvt-egg → 98.33 kr/kg (typisk 98.33–105.91 kr/kg, n=3) (Meny; Frokostegg Frittgående L 12stk Prior)."
   }
 }
