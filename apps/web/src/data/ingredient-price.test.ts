@@ -62,6 +62,25 @@ describe("priceViewFromEvidence", () => {
     expect(view?.nokPerKg).toBe(50);
   });
 
+  it("viser «typisk spenn» når prisbeviset bærer valueLow/valueHigh (kr/kg, ADR 0080)", () => {
+    const view = priceViewFromEvidence([
+      priceEvidence({ value: 21.9, valueLow: 21.9, valueHigh: 30, valueSampleSize: 4 }),
+    ]);
+    expect(view?.nokPerKg).toBe(21.9);
+    expect(view?.nokPerKgLow).toBe(21.9);
+    expect(view?.nokPerKgHigh).toBe(30);
+    expect(view?.bandSampleSize).toBe(4);
+  });
+
+  it("konverterer også båndet fra per_100g til kr/kg (×10)", () => {
+    const view = priceViewFromEvidence([
+      priceEvidence({ value: 2.19, valueLow: 2.19, valueHigh: 3, valueBasis: "per_100g" }),
+    ]);
+    expect(view?.nokPerKg).toBe(21.9);
+    expect(view?.nokPerKgLow).toBeCloseTo(21.9, 5);
+    expect(view?.nokPerKgHigh).toBe(30);
+  });
+
   it("hopper over bevis som ikke er ingrediens-pris i NOK", () => {
     expect(priceViewFromEvidence([priceEvidence({ dimension: "health" })])).toBeNull();
     expect(priceViewFromEvidence([priceEvidence({ valueUnit: "g" })])).toBeNull();

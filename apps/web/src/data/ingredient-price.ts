@@ -58,12 +58,21 @@ export function priceViewFromEvidence(evidence: readonly EvidenceItem[]): Ingred
     if (ev.valueUnit !== "nok") continue;
     if (ev.value === undefined) continue;
     const value = Math.max(0, ev.value);
+    const toKg = (n: number): number =>
+      ev.valueBasis === "per_100g" ? n * 10 : n; // per_kg uendret; per_100g → per_kg
     let nokPerKg: number | undefined;
     if (ev.valueBasis === "per_kg") nokPerKg = value;
     else if (ev.valueBasis === "per_100g") nokPerKg = value * 10;
     if (nokPerKg === undefined) continue;
+    // «Typisk spenn» (ADR 0080) når beviset bærer det (f.eks. gap-fyll-pris fra Kassalapp) – vises da
+    // som spenn på ingredienssiden, samme som det committede snapshotet, i stedet for bare ett tall.
+    const hasBand = ev.valueLow !== undefined && ev.valueHigh !== undefined;
     return {
       nokPerKg,
+      ...(hasBand ? { nokPerKgLow: toKg(ev.valueLow!), nokPerKgHigh: toKg(ev.valueHigh!) } : {}),
+      ...(hasBand && ev.valueSampleSize !== undefined
+        ? { bandSampleSize: ev.valueSampleSize }
+        : {}),
       productName: ev.source.title,
       retrievedAt: ev.source.retrievedAt,
       // Admin-innlagt kilde har bare `source.id`/`title` (ennå ingen kilderegister-rad), jf. impact-

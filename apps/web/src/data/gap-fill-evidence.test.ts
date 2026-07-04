@@ -32,9 +32,33 @@ describe("buildGapFillEvidence", () => {
       valueBasis: "per_kg",
     });
     expect(ev!.source.sourceType).toBe("manual_entry");
-    expect(ev!.source.title).toContain("Kassalapp");
+    // KILDEN er «Kassalapp» (et vareutvalg) – IKKE «Kassalapp – <enkeltprodukt>». Det representative
+    // produktet nevnes kun som spor i claim/freeText.
+    expect(ev!.source.title).toBe("Kassalapp");
     // Deterministisk id → idempotent gjen-godkjenning.
     expect(ev!.id).toBe("ev-admin-ing-mvt-ingefar-nok-per_kg");
+  });
+
+  it("pris med «typisk spenn» → bærer valueLow/valueHigh, kilde forblir «Kassalapp»", () => {
+    const [ev] = buildGapFillEvidence(
+      entry({
+        ingredientId: "ing-mvt-bulgurgryn",
+        ingredientName: "Bulgurgryn",
+        acquisition: {
+          dimension: "price",
+          status: "acquired",
+          nokPerKg: 21.9,
+          nokPerKgLow: 21.9,
+          nokPerKgHigh: 30,
+          bandSampleSize: 4,
+          productName: "Hasat Bulgur 1kg",
+        },
+      }),
+      NOW,
+    );
+    expect(ev).toMatchObject({ value: 21.9, valueLow: 21.9, valueHigh: 30, valueSampleSize: 4 });
+    expect(ev!.source.title).toBe("Kassalapp");
+    expect(ev!.claim).not.toContain("Kassalapp – Hasat Bulgur");
   });
 
   it("miljø → de fem P&N-per-kg-bevisene (kg CO2e, areal, forsuring, eutrofiering, vann)", () => {

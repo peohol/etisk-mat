@@ -853,6 +853,10 @@ export type GapFillAcquisition =
       lookupKey: string;
       /** Kandidat kr/kg – et deterministisk tall fra Kassalapp (best-effort, kan mangle). */
       nokPerKg?: number;
+      /** «Typisk spenn» (kr/kg) fra sammenlignbare hverdagsvarer (ADR 0080), når et bånd finnes. */
+      nokPerKgLow?: number;
+      nokPerKgHigh?: number;
+      bandSampleSize?: number;
       productName?: string;
       store?: string;
       message: string;
@@ -1030,6 +1034,9 @@ async function acquireGapCandidate(
       status: price.status,
       lookupKey,
       ...(price.nokPerKg !== undefined ? { nokPerKg: price.nokPerKg } : {}),
+      ...(price.nokPerKgLow !== undefined ? { nokPerKgLow: price.nokPerKgLow } : {}),
+      ...(price.nokPerKgHigh !== undefined ? { nokPerKgHigh: price.nokPerKgHigh } : {}),
+      ...(price.bandSampleSize !== undefined ? { bandSampleSize: price.bandSampleSize } : {}),
       ...(price.productName ? { productName: price.productName } : {}),
       ...(price.store ? { store: price.store } : {}),
       message: price.message,
@@ -1065,7 +1072,12 @@ function describeAcquisition(acq: GapFillAcquisition): string {
     case "price":
       return acq.nokPerKg !== undefined
         ? `Kandidatpris: ${acq.nokPerKg} kr/kg` +
-            `${acq.productName ? ` (${acq.productName}${acq.store ? ` – ${acq.store}` : ""})` : ""} ` +
+            `${
+              acq.nokPerKgLow !== undefined && acq.nokPerKgHigh !== undefined
+                ? ` (typisk ${acq.nokPerKgLow}–${acq.nokPerKgHigh} kr/kg fra ${acq.bandSampleSize ?? "?"} varer)`
+                : ""
+            }` +
+            `${acq.productName ? ` [${acq.productName}${acq.store ? ` – ${acq.store}` : ""}]` : ""} ` +
             `(Kassalapp, best-effort).`
         : `Ingen kandidatpris (${acq.status}): ${acq.message}`;
     case "welfare":

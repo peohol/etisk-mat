@@ -167,6 +167,13 @@ export interface EnteredEvidenceInput {
   ingredientId: string;
   /** Tallverdien admin leste av/regnet ut. */
   value: number;
+  /**
+   * Valgfritt «typisk spenn» rundt `value` (samme enhet/grunnlag), f.eks. kr/kg-båndet fra sammenlignbare
+   * varer (ADR 0080). Rent beskrivende – kryssjekk/skåring bruker fortsatt `value`. Utelates om ukjent.
+   */
+  valueLow?: number;
+  valueHigh?: number;
+  valueSampleSize?: number;
   valueUnit: EvidenceValueUnit;
   valueBasis: EvidenceValueBasis;
   /** Rå kildeutdrag admin limte inn (kryssjekkes mot `value`). */
@@ -221,6 +228,13 @@ export function buildEnteredEvidence(
     ? "Admin-innlagt verdi; tallet ble gjenfunnet i kildeutdraget (ADR 0101-kryssjekk)."
     : `Admin-innlagt verdi. ADVARSEL: tallet ${input.value} ble IKKE gjenfunnet i kildeutdraget ` +
       "(ADR 0101-kryssjekk) – kontroller avlesning/omregning.";
+  // «Typisk spenn» tas kun med når det er konsistent med hovedtallet (valueLow ≤ value ≤ valueHigh);
+  // ellers utelates det (domeneskjemaet ville uansett avvist et inkonsistent bånd).
+  const hasBand =
+    input.valueLow !== undefined &&
+    input.valueHigh !== undefined &&
+    input.valueLow <= input.value &&
+    input.value <= input.valueHigh;
   return EvidenceItem.parse({
     id: `ev-admin-${idStem}`,
     subjectType: "ingredient",
@@ -228,6 +242,10 @@ export function buildEnteredEvidence(
     claim,
     dimension,
     value: input.value,
+    ...(hasBand ? { valueLow: input.valueLow, valueHigh: input.valueHigh } : {}),
+    ...(hasBand && input.valueSampleSize !== undefined
+      ? { valueSampleSize: input.valueSampleSize }
+      : {}),
     valueUnit: input.valueUnit,
     valueBasis: input.valueBasis,
     source: {

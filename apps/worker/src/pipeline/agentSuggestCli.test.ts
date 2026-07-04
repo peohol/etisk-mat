@@ -620,6 +620,52 @@ describe("gap-fill handshake (ADR 0147)", () => {
     });
   });
 
+  it("submit (pris) bygger «typisk spenn» fra ALLE sammenlignbare hverdagsvarer (ADR 0080)", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: [
+            { name: "Bulgur 500g Jasmin", current_price: 15, weight: 500, weight_unit: "g", store: { name: "KIWI" } },
+            { name: "Hasat Bulgur 1kg", current_price: 21.9, weight: 1, weight_unit: "kg", store: { name: "Coop" } },
+            { name: "Sunrise Bulgur Grov 1kg", current_price: 28, weight: 1, weight_unit: "kg", store: { name: "MENY" } },
+            { name: "Hasat Bulgur Fin 1kg", current_price: 25, weight: 1, weight_unit: "kg", store: { name: "Coop" } },
+          ],
+        }),
+        { status: 200 },
+      ),
+    ) as unknown as typeof fetch;
+    const io = acqIo({
+      ...IO,
+      loadGapHints: async () => [hint({ dimension: "price", comment: "flere bulgur-priser" })],
+      kassalappToken: "test-token",
+      kassalappFetch: fetchImpl,
+    });
+    await handleGapFillStart(ING, "price", baseDir, io);
+    await writeGapResponse(ING, "price", {
+      suggestion: {
+        ingredientId: ING,
+        dimension: "price",
+        lookupKey: "bulgur",
+        rationale: "Søkenavn i Kassalapp.",
+        confidence: 0.9,
+      },
+      status: "needs_review",
+    });
+    const result = await handleGapFillSubmit(ING, "price", baseDir, io);
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("typisk 21.9–30 kr/kg fra 4 varer");
+    const suggestion = JSON.parse(await readFile(gapPath(ING, "price", "suggestion.json"), "utf8"));
+    expect(suggestion.acquisition).toMatchObject({
+      dimension: "price",
+      source: "kassalapp",
+      status: "acquired",
+      nokPerKg: 21.9,
+      nokPerKgLow: 21.9,
+      nokPerKgHigh: 30,
+      bandSampleSize: 4,
+    });
+  });
+
   it("submit (pris) sender masse-fakta så volumvarer (ml/l) regnes om til kr/kg", async () => {
     // Draft-ingrediens med tetthet: uten den ville et literpris-produkt falt til no_match (Codex P2).
     const MELK = "ing-test-melk";

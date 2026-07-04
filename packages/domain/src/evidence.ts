@@ -106,6 +106,16 @@ export const EvidenceItem = z
     dimension: ScoreDimension.optional(),
     /** Strukturert tallverdi der det er relevant (f.eks. utslipp eller næringsinnhold). */
     value: z.number().optional(),
+    /**
+     * Valgfritt «typisk spenn» rundt `value` (samme enhet/grunnlag): nedre og øvre ende av et bånd fra
+     * sammenlignbare observasjoner. Brukes f.eks. for pris (kr/kg varierer mellom merker/varer, ADR 0080),
+     * så visningen kan vise «typisk X–Y» ved siden av hovedtallet. Rent beskrivende – skåringen bruker
+     * fortsatt `value` som hovedtall. Begge må følges av `value`, og `valueLow ≤ value ≤ valueHigh`.
+     */
+    valueLow: z.number().optional(),
+    valueHigh: z.number().optional(),
+    /** Antall observasjoner spennet (`valueLow`/`valueHigh`) bygger på. */
+    valueSampleSize: z.number().int().nonnegative().optional(),
     /** Enhet for `value` fra kontrollert vokabular. */
     valueUnit: EvidenceValueUnit.optional(),
     /** Fritekst-enhet kun for spesialtilfeller som ikke dekkes av `valueUnit`. */
@@ -126,5 +136,25 @@ export const EvidenceItem = z
   .refine((evidence) => evidence.value === undefined || evidence.valueBasis !== undefined, {
     message: "Bevis med en tallverdi (value) må ha valueBasis.",
     path: ["valueBasis"],
-  });
+  })
+  .refine(
+    (evidence) =>
+      (evidence.valueLow === undefined && evidence.valueHigh === undefined) ||
+      evidence.value !== undefined,
+    { message: "Et «typisk spenn» (valueLow/valueHigh) krever en hovedverdi (value).", path: ["value"] },
+  )
+  .refine(
+    (evidence) =>
+      evidence.valueLow === undefined ||
+      evidence.valueHigh === undefined ||
+      evidence.valueLow <= evidence.valueHigh,
+    { message: "valueLow kan ikke være større enn valueHigh.", path: ["valueLow"] },
+  )
+  .refine(
+    (evidence) =>
+      evidence.value === undefined ||
+      ((evidence.valueLow === undefined || evidence.valueLow <= evidence.value) &&
+        (evidence.valueHigh === undefined || evidence.value <= evidence.valueHigh)),
+    { message: "value må ligge innenfor spennet [valueLow, valueHigh].", path: ["value"] },
+  );
 export type EvidenceItem = z.infer<typeof EvidenceItem>;

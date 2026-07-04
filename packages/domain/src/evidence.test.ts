@@ -112,4 +112,54 @@ describe("EvidenceItem", () => {
     });
     expect(evidence.valueUnitText).toBe("porsjoner");
   });
+
+  it("godtar et «typisk spenn» (valueLow/valueHigh) rundt hovedtallet", () => {
+    const evidence = EvidenceItem.parse({
+      ...base,
+      dimension: "price",
+      value: 21.9,
+      valueLow: 21.9,
+      valueHigh: 30,
+      valueSampleSize: 4,
+      valueUnit: "nok",
+      valueBasis: "per_kg",
+    });
+    expect(evidence.valueLow).toBe(21.9);
+    expect(evidence.valueHigh).toBe(30);
+    expect(evidence.valueSampleSize).toBe(4);
+  });
+
+  it("avviser et spenn uten hovedverdi (value)", () => {
+    expect(() =>
+      EvidenceItem.parse({ ...base, valueLow: 10, valueHigh: 20 }),
+    ).toThrow();
+  });
+
+  it("avviser valueLow > valueHigh", () => {
+    expect(() =>
+      EvidenceItem.parse({
+        ...base,
+        dimension: "price",
+        value: 15,
+        valueLow: 20,
+        valueHigh: 10,
+        valueUnit: "nok",
+        valueBasis: "per_kg",
+      }),
+    ).toThrow();
+  });
+
+  it("avviser value utenfor spennet [valueLow, valueHigh]", () => {
+    expect(() =>
+      EvidenceItem.parse({
+        ...base,
+        dimension: "price",
+        value: 40,
+        valueLow: 10,
+        valueHigh: 30,
+        valueUnit: "nok",
+        valueBasis: "per_kg",
+      }),
+    ).toThrow();
+  });
 });
