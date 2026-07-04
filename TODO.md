@@ -640,6 +640,15 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           overstyrer i tillegg det bakte navnet fra den levende katalogen (`getLiveIngredients`) + tar med
           live-slug så «Lån»-lenken virker. Ny worker-test (live-navn + trygg fallback). Rene bygg/typecheck/
           lint/2397 tester grønt.
+    - [x] **Godkjent prisspenn kollapset til ett tall i visningen (repo-eier-rapport 2026-07-04, PR #486):**
+          agenten fant et reelt egg-prisspenn (98,33–105,91 kr/kg, n=3) og godkjenningen LAGRET det korrekt i
+          `ingredient_admin_evidence` (verifisert i DEV), men ingredienssiden viste «ca. 100 kr» – identisk med
+          den gamle enkeltverdien. Årsak: `roundPriceDisplay` (`format-price.ts`) valgte avrundingssteg fra
+          `floor(log10(verdi))`, så 98,33 rundet på nærmeste 5 (→100) mens 105,91 rundet på nærmeste 50 (→100);
+          `priceEstimateLabel` kollapset da 100–100 til ett tall. Fikset: krysser et bånd en tier-grense og
+          kollapser, rundes begge ender på den FINERE felles skalaen (→ «ca. 100—105 kr»); er de fortsatt like
+          er båndet genuint smalere enn presisjonen og vises som ett tall (uendret). Ny test dekker egg-caset;
+          eksisterende avrundings-/spenn-tester bevart. (Selve verdien var aldri feil – kun visningen.)
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige
