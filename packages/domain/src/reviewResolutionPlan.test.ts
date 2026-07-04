@@ -90,6 +90,9 @@ describe("planReviewResolutions", () => {
     expect(plan.resolvedIssueIds).toEqual([issue!.id]);
     expect(plan.recipe.updatedAt).toBe(NOW);
     expect(plan.outcomes[0]?.applied).toBe(true);
+    // En ny mengde endrer massen ⇒ retten må re-skåres (ADR 0164) – særlig for mal-uten-mengder-ruten
+    // der kandidaten ennå ikke har noen skårer.
+    expect(plan.requeue).toBe(true);
   });
 
   it("set_quantity fjerner mengde-i-notat og rydder notatet", () => {

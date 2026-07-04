@@ -176,7 +176,10 @@ export async function assessIngredientReadiness(
  * tilbake (`blocked_on_ingredients`). Tre grunner, i prioritert rekkefølge:
  *   1. **Mal uten mengder** (Fase A-funn #3, ADR 0163): ALLE linjer er uspesifiserte («etter smak»)
  *      – ingen fyllbare hull finnes, så datautfylling (fill-in) kan ikke løse den. Sies eksplisitt,
- *      ellers ender admin i en blindvei med en tom utfyllingsmal.
+ *      ellers ender admin i en blindvei med en tom utfyllingsmal. MERK: i normal drift rutes denne
+ *      klassen nå til `needs_review` FØR den når hold-tilbake-køen (ADR 0164, `runGatherEvidenceStep`);
+ *      denne grenen er da fallbacken når review-issue-artefaktet ikke kan persisteres (ingen
+ *      `reviewIssues`-store) – og forklaringen den gir er fortsatt ærlig og korrekt.
  *   2. **Ufullstendige ingredienser** (ADR 0098): én eller flere substansielle ingredienser har en
  *      tom side (mangler all næringsdata). Disse må fylles – eller merkes «ikke mulig å fylle ut» i
  *      admin-køen (fase 3) – før retten publiseres.

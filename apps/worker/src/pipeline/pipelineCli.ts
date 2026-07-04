@@ -448,6 +448,21 @@ export async function handleSubmit(
           `  re-innta kandidaten til «canonicalized» og kjør «submit --step evidence» på nytt.`,
       };
     }
+    // Mal-uten-mengder-ruten (ADR 0163/0164): ALLE ingredienslinjer er uspesifiserte («etter smak»)/
+    // garnityr, så ingen skår kan beregnes OG datautfyllingen har ingenting å fylle. Dette er en
+    // «komponer selv»-/teknikk-mal, ikke et datahull – rutet til INNHOLDS-review (needs_review) med de
+    // deterministiske «uklar mengde»-blockerne. Forventet, gyldig utfall (ikke en valideringsstopp).
+    if (result.candidate.status === "needs_review") {
+      return {
+        ok: true,
+        message:
+          `TIL MANUELL VURDERING (needs_review): oppskriften er en «komponer selv»-/teknikk-mal – ingen\n` +
+          `  ingredienslinje har en spesifisert mengde (alle er «etter smak»/garnityr), så ingen skår kan\n` +
+          `  beregnes og datautfyllingen har ingenting å fylle. Kandidat ${candidateId} er rutet til\n` +
+          `  vurderingsflaten med «uklar mengde»-problemer: sett mengder (set_quantity) og send til ny\n` +
+          `  kjøring, eller forkast. Se ADR 0163/0164. Issues: data/pipeline/issues/${candidateId}.json.`,
+      };
+    }
     if (result.outcome !== "advanced" || !result.data) {
       return { ok: false, message: describeHalt(result) };
     }

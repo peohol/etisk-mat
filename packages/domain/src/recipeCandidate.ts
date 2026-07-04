@@ -45,6 +45,15 @@ export type RecipeCandidateStatus = z.infer<typeof RecipeCandidateStatus>;
  * blocked_on_ingredients (holdt tilbake – retten er for tynn til å gi noen skår). En tilbakeholdt
  * kandidat kan re-inntas til canonicalized (ny sjekk etter at data er fylt) eller forkastes – den er
  * IKKE terminal og går ALDRI til admin-review.
+ *
+ * Mal-uten-mengder-ruten (ADR 0163/0164): canonicalized kan også gå DIREKTE til needs_review når
+ * retten er en rendyrket «komponer selv»-/teknikk-mal – ALLE ingredienslinjer er uspesifiserte
+ * («etter smak») eller garnityr, så ingen skår kan beregnes OG datautfylling har ingenting å fylle.
+ * Da er problemet INNHOLD (mengdene finnes ikke i kilden), ikke manglende data, og hører hjemme i
+ * innholds-review med de deterministiske ill_defined_quantity-blockerne (som admin løser med
+ * set_quantity eller forkaster). Dette er den ENESTE veien inn i needs_review uten skårer; alle andre
+ * needs_review-kandidater er skåret først (via reviewed). Overgangen er eksplisitt og ærlig – vi
+ * hopper IKKE gjennom mellomstatuser (evidence_gathered/scored/…) retten aldri faktisk passerte.
  */
 export const RECIPE_CANDIDATE_TRANSITIONS: Readonly<
   Record<RecipeCandidateStatus, readonly RecipeCandidateStatus[]>
@@ -59,7 +68,7 @@ export const RECIPE_CANDIDATE_TRANSITIONS: Readonly<
   standardized: ["parsed"],
   parsed: ["deduped", "rejected"],
   deduped: ["canonicalized"],
-  canonicalized: ["evidence_gathered", "blocked_on_ingredients"],
+  canonicalized: ["evidence_gathered", "blocked_on_ingredients", "needs_review"],
   blocked_on_ingredients: ["canonicalized", "rejected"],
   evidence_gathered: ["scored"],
   scored: ["explained", "rejected"],
