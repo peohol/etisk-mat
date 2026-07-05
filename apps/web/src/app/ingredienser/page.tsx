@@ -1,18 +1,26 @@
 import type { Metadata } from "next";
-import { applyIngredientDisplayOverride, INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
-import type { Ingredient, IngredientCategory } from "@etisk-mat/domain";
+import {
+  applyIngredientDisplayOverride,
+  INGREDIENT_CATEGORY_LABELS_NB,
+  resolveIngredientCategoryId,
+} from "@etisk-mat/domain";
+import type { Ingredient } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
-import { INGREDIENT_CATEGORY_ORDER, loadPublishedIngredients } from "@/data/published-ingredients";
+import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
 import { entityImagePublicUrl, loadAllEntityImages } from "@/lib/supabase/entity-image";
-import { IngredientsBrowser } from "@/components/IngredientsBrowser";
-import type { BrowsableIngredient, IngredientGroup } from "@/components/IngredientsBrowser";
+import { IngredientCategoryBrowser } from "@/components/IngredientCategoryBrowser";
+import type {
+  CategorizedIngredient,
+  EditableFoodCategory,
+} from "@/components/IngredientCategoryBrowser";
 import type { StoredEntityImage } from "@etisk-mat/domain";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { ingredientUsageByStorage } from "@/lib/ingredient-admin-data";
 import { resolveIngredientStorageId } from "@/data/ingredient-registry";
 import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
+import { loadCategoryPlacements, loadFoodCategories } from "@/lib/supabase/food-category";
 
 export const metadata: Metadata = {
   title: "Ingredienser – Etisk mat",
@@ -21,11 +29,12 @@ export const metadata: Metadata = {
 // Les fra databasen ved hver forespørsel (ikke ved bygg), slik at innholdet er ferskt.
 export const dynamic = "force-dynamic";
 
-function toBrowsable(
+function toCategorized(
   ingredient: Ingredient,
+  categoryId: string,
   images: ReadonlyMap<string, StoredEntityImage>,
   unused: boolean,
-): BrowsableIngredient {
+): CategorizedIngredient {
   const aliases = aliasesFor(ingredient.id).map((alias) => alias.alias);
   const categoryLabel = INGREDIENT_CATEGORY_LABELS_NB[ingredient.category];
   // Bilde (ADR 0150): nøklet på fixture-id, samme som detaljsiden. Kategori vises IKKE i kortet
@@ -33,35 +42,17 @@ function toBrowsable(
   const image = images.get(`ingredient:${ingredient.id}`);
   const imageUrl = image ? entityImagePublicUrl(image.storagePath) : null;
   return {
+    id: ingredient.id,
     slug: ingredient.slug,
     name: ingredient.canonicalName,
+    semanticCategory: ingredient.category,
+    categoryId,
     ...(aliases.length > 0 ? { alias: aliases.join(", ") } : {}),
     ...(imageUrl ? { imageUrl } : {}),
-    // Kategorien beholdes i søketeksten (skjult) så man fortsatt kan søke på f.eks. «korn».
+    // Den semantiske kategorien beholdes i søketeksten (skjult) så man fortsatt kan søke på f.eks. «korn».
     searchText: [ingredient.canonicalName, ...aliases, categoryLabel].join(" ").toLowerCase(),
     ...(unused ? { unused: true } : {}),
   };
-}
-
-function groupByCategory(
-  list: Ingredient[],
-  images: ReadonlyMap<string, StoredEntityImage>,
-  isUnused: (ingredient: Ingredient) => boolean,
-): IngredientGroup[] {
-  const byCategory = new Map<IngredientCategory, BrowsableIngredient[]>();
-  for (const ingredient of list) {
-    const items = byCategory.get(ingredient.category) ?? [];
-    items.push(toBrowsable(ingredient, images, isUnused(ingredient)));
-    byCategory.set(ingredient.category, items);
-  }
-  // Fast kategorirekkefølge (domene-rekkefølge), ikke tilfeldig innsettingsrekkefølge. Navn-sortert
-  // innad i hver kategori, så sammenslåtte katalog- og DB-ingredienser står i samsvarende rekkefølge.
-  return INGREDIENT_CATEGORY_ORDER.filter((category) => byCategory.has(category)).map(
-    (category) => ({
-      label: INGREDIENT_CATEGORY_LABELS_NB[category],
-      items: (byCategory.get(category) ?? []).sort((a, b) => a.name.localeCompare(b.name, "nb")),
-    }),
-  );
 }
 
 export default async function IngredientsPage() {
@@ -101,7 +92,34 @@ export default async function IngredientsPage() {
   };
 
   const images = await loadAllEntityImages();
-  const groups = groupByCategory([...published, ...liveOnly], images, isUnused);
+
+  // Admin-redigerbare matvarekategorier (rent presentasjonslag) + eksplisitte plasseringer. Hver
+  // ingrediens' effektive kategori oppløses deterministisk: eksplisitt plassering → standardplassering
+  // via semantisk grovkategori → «Annet». Rører aldri den semantiske kategorien eller skåringen.
+  const categories = await loadFoodCategories();
+  const placements = await loadCategoryPlacements();
+  const allIngredients = [...published, ...liveOnly];
+  const items: CategorizedIngredient[] = allIngredients.map((ingredient) =>
+    toCategorized(
+      ingredient,
+      resolveIngredientCategoryId(ingredient, placements, categories),
+      images,
+      isUnused(ingredient),
+    ),
+  );
+
+  // Agent-instruksene er kun for admin-flaten; ikke send dem til vanlige besøkeres HTML.
+  const editableCategories: EditableFoodCategory[] = categories
+    .slice()
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((category) => ({
+      id: category.id,
+      name: category.name,
+      isProtected: category.isProtected,
+      ...(isAdmin && category.agentInstructions !== undefined
+        ? { agentInstructions: category.agentInstructions }
+        : {}),
+    }));
 
   return (
     <div className="emd-page">
@@ -118,7 +136,11 @@ export default async function IngredientsPage() {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <IngredientsBrowser groups={groups} />
+        <IngredientCategoryBrowser
+          categories={editableCategories}
+          ingredients={items}
+          isAdmin={isAdmin}
+        />
       </div>
     </div>
   );

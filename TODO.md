@@ -147,6 +147,23 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   re-sorteres). Rører aldri `slug` (lenken holdes stabil) eller deterministiske tall (næring/pris/miljø).
   «Tilbakestill til original» fjerner overlegget. Migrasjonen må kjøres mot DEV før endringen virker
   deployert. (Kjent avgrensning: `/sok`/pantry/handleliste bruker fortsatt den statiske seed-katalogen.)
+- ✅ **Admin-redigerbare matvarekategorier på ingrediensoversikten (2026-07-05, ADR 0167):** `/ingredienser`
+  har nå en **innholdsfortegnelse** øverst (for alle – navigerer til hver kategori). For admin er den
+  redigerbar: **dra-og-slipp rekkefølge** (samme `useDragReorder` som oppskriftsredigeringen), **endre navn**,
+  **opprette** (knapp nederst) og **slette** kategorier (bekreftelse + «flyttes til Annet» når kategorien har
+  ingredienser; «Annet» kan ikke slettes og skjules for ikke-admin når den er tom). Under fortegnelsen er
+  kategoriene **åpne/lukke-bare** seksjoner (grid-animasjon som appens `<details>`, uten den vertikale linjen;
+  standard åpne). Admin kan **dra ingredienser mellom kategorier** (håndtak; kun kryss-kategori – rekkefølgen
+  innad er alltid alfabetisk) og skrive en **fritekst-instruks til agenter** per kategori (hvor nye
+  ingredienser hører hjemme). Eget PRESENTASJONSLAG oppå den semantiske `IngredientCategory` (som driver
+  skåring) – rører aldri skår/deterministiske tall (prinsipp 9): nytt domeneskjema `FoodCategory` +
+  `IngredientCategoryPlacement` (+ `resolveIngredientCategoryId`/`groupByFoodCategory`), tabellene
+  `food_categories`/`ingredient_category_placements` (migrasjon 20260705130000, RLS uten policyer + atomiske
+  RPC-er), repository `SupabaseFoodCategoryRepository`, request-cachede web-lag (fallback til de 14
+  standardkategoriene når DB mangler). Migrasjonen må kjøres mot DEV før endringen virker deployert.
+  **Gjenstår:** pipeline-agentene leser ennå ikke `agentInstructions` for å plassere nye ingredienser i en
+  matvarekategori (feltet lagres/vises nå; konsumeres i en senere slice – standardplassering via semantisk
+  grovkategori i mellomtiden).
 - ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
   igjen i `extracted`-status fra en tidligere kjøring. **Caprese-salat** kjørt HELT gjennom
   standardisering → dedup → kanonisering → bevis → skåring → forklaring → veiledede steg → skeptiker,
