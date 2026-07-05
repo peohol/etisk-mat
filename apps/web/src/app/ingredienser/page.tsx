@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
+import { applyIngredientDisplayOverride, INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { Ingredient, IngredientCategory } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
@@ -12,6 +12,7 @@ import type { StoredEntityImage } from "@etisk-mat/domain";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { ingredientUsageByStorage } from "@/lib/ingredient-admin-data";
 import { resolveIngredientStorageId } from "@/data/ingredient-registry";
+import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
 
 export const metadata: Metadata = {
   title: "Ingredienser – Etisk mat",
@@ -75,10 +76,15 @@ export default async function IngredientsPage() {
   // egen kategori – i stedet for å forsvinne fra ingredienssiden.
   const live = await getLiveIngredients();
   const publishedSlugs = new Set(published.map((ingredient) => ingredient.slug));
+  // Visningsoverlegg (ADR 0152): katalog-ingrediensene har allerede fått sitt (via loadPublishedIngredients);
+  // DB-egne ingredienser får det her, så et rettet navn/kategori også slår ut i oversikten.
+  const displayOverrides = await loadActiveDisplayOverrides();
   const liveOnly =
     live.status === "ok"
       ? live.items
-          .map(({ ingredient }) => ingredient)
+          .map(({ ingredient }) =>
+            applyIngredientDisplayOverride(ingredient, displayOverrides.get(ingredient.id)),
+          )
           .filter((ingredient) => !publishedSlugs.has(ingredient.slug))
       : [];
 

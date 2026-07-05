@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
+import { applyIngredientDisplayOverride, INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import type { EvidenceValueUnit, Ingredient, Score } from "@etisk-mat/domain";
 import {
   DEFAULT_REFERENCE_CATEGORY,
@@ -27,6 +27,7 @@ import { loadPublishedIngredientBySlug } from "@/data/published-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
+import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
 import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { massFactProvenanceFor } from "@/data/ingredient-mass-provenance";
@@ -43,6 +44,7 @@ import { EntityImageAdmin } from "@/components/entity-image/EntityImageAdmin";
 import { buildIngredientAdminExtras } from "@/lib/ingredient-admin-data";
 import {
   DataBorrowAdminModule,
+  IngredientDisplayAdminModule,
   UnusedIngredientAdminModule,
   WelfareSourceAdminModule,
 } from "./IngredientAdminModules";
@@ -328,16 +330,23 @@ export default async function IngredientDetailPage({
   // Aktive datalån (DB∪seed, ADR 0131): brukes både til lånt næring/«lånt fra X»-banner og til å sette
   // lånt tetthet på katalog-ingrediensen, så admin-innlagte lån slår ut her uten ny deploy.
   // Katalog-ingrediensen (DB∪seed: lånt tetthet satt + DB-utlånere har en side), ellers en live-rad.
-  const [borrowExpansion, welfareExpansion, adminEvidence, published, live] = await Promise.all([
-    loadActiveBorrowExpansion(),
-    loadActiveWelfareExpansion(),
-    loadActiveAdminEvidenceByIngredientId(),
-    loadPublishedIngredientBySlug(slug),
-    getLiveIngredientDetail(slug),
-  ]);
+  const [borrowExpansion, welfareExpansion, adminEvidence, published, live, displayOverrides] =
+    await Promise.all([
+      loadActiveBorrowExpansion(),
+      loadActiveWelfareExpansion(),
+      loadActiveAdminEvidenceByIngredientId(),
+      loadPublishedIngredientBySlug(slug),
+      getLiveIngredientDetail(slug),
+      loadActiveDisplayOverrides(),
+    ]);
 
   const liveIngredient = live.status === "ok" ? live.detail.ingredient : null;
-  const ingredient = published ?? liveIngredient;
+  // Visningsoverlegg (ADR 0152): admin-redigert navn/kategori legges oppå den valgte ingrediensen. For
+  // katalog-stien er det allerede anvendt (idempotent å gjenta); live-stien får det her.
+  const resolved = published ?? liveIngredient;
+  const ingredient = resolved
+    ? applyIngredientDisplayOverride(resolved, displayOverrides.get(resolved.id))
+    : null;
   if (!ingredient) {
     if (live.status === "not_found") notFound();
     if (live.status === "error") {
@@ -512,9 +521,7 @@ export default async function IngredientDetailPage({
           {String(ingredient.densityGramPerMl).replace(".", ",")} g/ml
         </Chip>
       ) : null}
-      {favorite ? (
-        <FavoriteButton kind="ingredient" slug={slug} active={favorite.active} />
-      ) : null}
+      {favorite ? <FavoriteButton kind="ingredient" slug={slug} active={favorite.active} /> : null}
     </div>
   );
 
@@ -598,6 +605,17 @@ export default async function IngredientDetailPage({
           </>
         )}
       </header>
+
+      {/* Admin (ADR 0152): endre visningsnavn og kategori direkte på siden. */}
+      {isAdmin ? (
+        <IngredientDisplayAdminModule
+          ingredientId={ingredient.id}
+          slug={slug}
+          currentName={ingredient.canonicalName}
+          currentCategory={ingredient.category}
+          hasOverride={displayOverrides.has(ingredient.id)}
+        />
+      ) : null}
 
       {borrowSentences.length > 0 ? (
         <div

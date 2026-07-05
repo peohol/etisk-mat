@@ -20,6 +20,7 @@ export * from "./reviewResolutionPlan";
 export * from "./reviewInstruction";
 export * from "./enteredEvidence";
 export * from "./ingredientDataBorrow";
+export * from "./ingredientDisplayOverride";
 export * from "./welfareSource";
 export * from "./welfareSourceSuggestion";
 export * from "./skepticReview";

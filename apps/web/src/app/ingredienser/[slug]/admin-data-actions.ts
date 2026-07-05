@@ -2,13 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import type { EvidenceItem } from "@etisk-mat/domain";
-import { WelfareSourceAnimal } from "@etisk-mat/domain";
+import { IngredientCategory, WelfareSourceAnimal } from "@etisk-mat/domain";
 import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { SupabaseIngredientRepository } from "@etisk-mat/repository";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getIngredientDataBorrowRepository } from "@/lib/supabase/ingredient-data-borrow";
+import { getIngredientDisplayOverrideRepository } from "@/lib/supabase/ingredient-display-override";
 import { getIngredientGapHintRepository } from "@/lib/supabase/ingredient-gap-hint";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { loadPipelineReference } from "@/data/published-recipes";
@@ -115,7 +116,10 @@ export async function saveIngredientDataBorrow(input: {
     };
   }
   if (rationale.length === 0) {
-    return { ok: false, error: "Skriv en kort begrunnelse for at de to ingrediensene er like nok." };
+    return {
+      ok: false,
+      error: "Skriv en kort begrunnelse for at de to ingrediensene er like nok.",
+    };
   }
 
   const repo = getIngredientDataBorrowRepository();
@@ -231,6 +235,65 @@ export async function deleteIngredientWelfareSource(input: {
     await repo.delete(input.ingredientId.trim());
   } catch {
     return { ok: false, error: "Klarte ikke å fjerne valget. Prøv igjen." };
+  }
+  revalidateIngredient(input.slug);
+  return { ok: true };
+}
+
+// ── Visningsnavn + kategori (ADR 0152) ────────────────────────────────────────
+
+/**
+ * Lagre (upsert) ÉT visningsoverlegg: nytt visningsnavn og kategori for én ingrediens. Overlegget
+ * legges oppå seed-ingrediensen per forespørsel («DB vinner, seed som fallback») og endrer BARE hvordan
+ * ingrediensen presenteres – aldri lenken (slug) eller deterministiske tall. Én per ingrediens.
+ */
+export async function saveIngredientDisplay(input: {
+  ingredientId: string;
+  slug: string;
+  displayName: string;
+  category: string;
+}): Promise<IngredientAdminActionResult> {
+  await assertAdminAction();
+
+  const ingredientId = input.ingredientId.trim();
+  const displayName = input.displayName.trim();
+
+  if (ingredientId.length === 0) {
+    return { ok: false, error: "Fant ikke ingrediensen." };
+  }
+  if (displayName.length === 0) {
+    return { ok: false, error: "Skriv et visningsnavn." };
+  }
+  const parsedCategory = IngredientCategory.safeParse(input.category);
+  if (!parsedCategory.success) {
+    return { ok: false, error: "Velg en gyldig kategori." };
+  }
+
+  const repo = getIngredientDisplayOverrideRepository();
+  if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
+
+  try {
+    await repo.upsert({ ingredientId, displayName, category: parsedCategory.data });
+  } catch {
+    return { ok: false, error: "Klarte ikke å lagre. Prøv igjen." };
+  }
+
+  revalidateIngredient(input.slug);
+  return { ok: true };
+}
+
+/** Fjern ÉT visningsoverlegg (tilbakestill til opprinnelig navn/kategori). Atomisk enkeltrad-sletting. */
+export async function resetIngredientDisplay(input: {
+  ingredientId: string;
+  slug: string;
+}): Promise<IngredientAdminActionResult> {
+  await assertAdminAction();
+  const repo = getIngredientDisplayOverrideRepository();
+  if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
+  try {
+    await repo.delete(input.ingredientId.trim());
+  } catch {
+    return { ok: false, error: "Klarte ikke å tilbakestille. Prøv igjen." };
   }
   revalidateIngredient(input.slug);
   return { ok: true };

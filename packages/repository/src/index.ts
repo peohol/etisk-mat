@@ -116,6 +116,15 @@ export type {
   IngredientDataBorrowRowStore,
 } from "./supabase/ingredientDataBorrowRow";
 
+// Supabase-backet IngredientDisplayOverride-repository (redigerbart visningsnavn/kategori; ADR 0152-mønster).
+export { SupabaseIngredientDisplayOverrideRepository } from "./supabase/ingredientDisplayOverrideRepository";
+export { createSupabaseIngredientDisplayOverrideStore } from "./supabase/ingredientDisplayOverrideStore";
+export { fromIngredientDisplayOverrideRow } from "./supabase/ingredientDisplayOverrideRow";
+export type {
+  IngredientDisplayOverrideRow,
+  IngredientDisplayOverrideRowStore,
+} from "./supabase/ingredientDisplayOverrideRow";
+
 // Supabase-backet IngredientGapHint-repository («fyll hull»-hint til agent-innboksen; Fase 5).
 export { SupabaseIngredientGapHintRepository } from "./supabase/ingredientGapHintRepository";
 export { createSupabaseIngredientGapHintStore } from "./supabase/ingredientGapHintStore";
