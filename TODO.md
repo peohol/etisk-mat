@@ -161,6 +161,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   `food_categories`/`ingredient_category_placements` (migrasjon 20260705130000, RLS uten policyer + atomiske
   RPC-er), repository `SupabaseFoodCategoryRepository`, request-cachede web-lag (fallback til de 14
   standardkategoriene når DB mangler). Migrasjonen må kjøres mot DEV før endringen virker deployert.
+  - ✅ **Repo-eier-testrunde (2026-07-05):** kategoriene er nå LUKKET som standard med «Vis alle»/«Skjul
+    alle»; innholdsfortegnelsen er skjult for ikke-admin (lukkede kategorier fungerer som fortegnelse); søk
+    åpner treffenes kategorier og tømming lukker alle; boks-skygge-klipp fikset. Ingrediens-draget er
+    spesialtilpasset (`useCategoryDrag`): løft lukker alle kategorier og gjør hver tittel til en slippsone,
+    slipp gjenoppretter tilstanden. **Feilplasserte bakenforliggende kategorier:** å dra inn i en
+    STANDARDkategori retter nå også den semantiske (skårings)kategorien via visningsoverlegget (ADR 0166);
+    custom-kategorier endrer kun visning.
   **Gjenstår:** pipeline-agentene leser ennå ikke `agentInstructions` for å plassere nye ingredienser i en
   matvarekategori (feltet lagres/vises nå; konsumeres i en senere slice – standardplassering via semantisk
   grovkategori i mellomtiden).

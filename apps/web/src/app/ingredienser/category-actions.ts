@@ -3,12 +3,15 @@
 import { revalidatePath } from "next/cache";
 import type { FoodCategory } from "@etisk-mat/domain";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
-import { getFoodCategoryRepository } from "@/lib/supabase/food-category";
+import { getFoodCategoryRepository, loadFoodCategories } from "@/lib/supabase/food-category";
+import { getIngredientDisplayOverrideRepository } from "@/lib/supabase/ingredient-display-override";
 
 /*
  * Server actions for admin-redigering av matvarekategoriene på ingrediensoversikten (innholdsfortegnelse
- * + gruppering). Rent presentasjonslag: rører ALDRI den semantiske `IngredientCategory`-enum-en eller
- * noe deterministisk tall (prinsipp 9). Alle actions krever admin og persisterer via de atomiske RPC-ene.
+ * + gruppering). Kategoriene er et presentasjonslag; endring av navn/rekkefølge/instruks rører ALDRI
+ * den semantiske `IngredientCategory` eller noe deterministisk tall. UNNTAK (ADR 0167, repo-eier-valg):
+ * å FLYTTE en ingrediens inn i en STANDARDkategori retter også den bakenforliggende (skårings)kategorien
+ * via visningsoverlegget (ADR 0166) – custom-kategorier endrer bare visningen. Alle actions krever admin.
  */
 
 export type CategoryActionResult = { ok: true } | { ok: false; error: string };
@@ -146,13 +149,18 @@ export async function deleteFoodCategory(input: { id: string }): Promise<Categor
 }
 
 /**
- * Flytt ÉN ingrediens til ÉN kategori (fra dra-og-slipp mellom seksjonene). Lagrer en eksplisitt
- * plassering som overstyrer standardplasseringen. Endrer BARE hvordan ingrediensen grupperes i
- * oversikten – aldri den semantiske kategorien eller skåringen.
+ * Flytt ÉN ingrediens til ÉN kategori (fra dra-og-slipp mellom seksjonene).
+ *
+ * - Mål er en STANDARDkategori (har `semanticKey`): rett også den bakenforliggende (skårings)kategorien
+ *   via visningsoverlegget (ADR 0166) – bevar et ev. rettet visningsnavn – og fjern en ev. eksplisitt
+ *   plassering, så ingrediensen følger den korrigerte standardplasseringen. Slik blir en feilplassert
+ *   ingrediens riktig i BÅDE visning og skåring.
+ * - Mål er en custom-kategori (ingen skåringsbetydning): lagre kun en eksplisitt visnings-plassering.
  */
 export async function moveIngredientToCategory(input: {
   ingredientId: string;
   foodCategoryId: string;
+  slug?: string;
 }): Promise<CategoryActionResult> {
   await assertAdminAction();
 
@@ -164,11 +172,35 @@ export async function moveIngredientToCategory(input: {
   const repo = getFoodCategoryRepository();
   if (!repo) return { ok: false, error: DB_UNAVAILABLE };
 
+  // Slå opp målkategorien (autoritativt) for å avgjøre om den er en standard- eller custom-kategori.
+  const target = (await loadFoodCategories()).find((category) => category.id === foodCategoryId);
+  if (!target) return { ok: false, error: "Fant ikke kategorien." };
+
   try {
-    await repo.setPlacement(ingredientId, foodCategoryId);
+    if (target.semanticKey !== undefined) {
+      const overrideRepo = getIngredientDisplayOverrideRepository();
+      if (overrideRepo) {
+        // Bevar et ev. eksisterende rettet visningsnavn når vi setter (retter) kategorien.
+        const existing = (await overrideRepo.list()).find(
+          (override) => override.ingredientId === ingredientId,
+        );
+        await overrideRepo.upsert({
+          ingredientId,
+          ...(existing?.displayName !== undefined ? { displayName: existing.displayName } : {}),
+          category: target.semanticKey,
+        });
+      }
+      await repo.deletePlacement(ingredientId);
+    } else {
+      await repo.setPlacement(ingredientId, foodCategoryId);
+    }
   } catch {
     return { ok: false, error: "Klarte ikke å flytte ingrediensen. Prøv igjen." };
   }
+
   revalidate();
+  if (input.slug && input.slug.trim().length > 0) {
+    revalidatePath(`/ingredienser/${encodeURIComponent(input.slug.trim())}`);
+  }
   return { ok: true };
 }

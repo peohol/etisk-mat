@@ -8,6 +8,7 @@ import { EmptyState, Icon } from "@etisk-mat/ui";
 import type { IngredientCategory } from "@etisk-mat/domain";
 import { useDragReorder } from "@/components/dnd/useDragReorder";
 import type { UseDragReorderResult } from "@/components/dnd/useDragReorder";
+import { useCategoryDrag } from "@/components/dnd/useCategoryDrag";
 import {
   createFoodCategory,
   deleteFoodCategory,
@@ -20,15 +21,19 @@ import {
 /*
  * Ingrediensoversikt med admin-redigerbare matvarekategorier.
  *
- *  - Øverst: en innholdsfortegnelse (for alle) som navigerer til hver kategori. For admin er den
- *    redigerbar: dra-og-slipp rekkefølge, endre navn, opprette og slette kategorier.
- *  - Under: ingrediensene gruppert i kategoriene (rekkefølge styrt av innholdsfortegnelsen). Hver
- *    kategori kan åpnes/lukkes (samme grid-animasjon som appens <details>, uten den vertikale linjen).
- *    For admin har hver kategori et fritekstfelt med instrukser til agenter, og ingrediensene har
- *    håndtak så de kan dras mellom kategoriene. Rekkefølgen INNAD i en kategori er alltid alfabetisk.
+ *  - For admin: en redigerbar innholdsfortegnelse øverst (dra-og-slipp rekkefølge, endre navn,
+ *    opprette og slette kategorier). Skjult for vanlige besøkende – de lukkede kategoriene fungerer
+ *    som innholdsfortegnelse.
+ *  - «Vis alle» / «Skjul alle» åpner/lukker alle kategoriene.
+ *  - Kategoriene er lukket som standard og kan åpnes/lukkes (grid-animasjon som appens <details>, uten
+ *    den vertikale linjen). Søk åpner kategoriene til treffene; å tømme søket lukker alle igjen.
+ *  - For admin har hver kategori et fritekstfelt med instrukser til agenter, og ingrediensene har
+ *    håndtak: idet man løfter en ingrediens lukkes alle kategorier og hver tittel får et mottakerfelt,
+ *    så man slipper ingrediensen på ønsket kategori (rekkefølgen innad er alltid alfabetisk).
  *
- * Kategoriene er et RENT presentasjonslag oppå den semantiske `IngredientCategory` (som driver
- * skåring) – endringene her rører aldri skår eller deterministiske tall.
+ * Kategoriene er et presentasjonslag oppå den semantiske `IngredientCategory` (som driver skåring).
+ * Å dra en ingrediens inn i en STANDARDkategori retter også den bakenforliggende kategorien
+ * (server-side, ADR 0166/0167); custom-kategorier endrer bare visningen.
  */
 
 /** Ingrediens slik den vises i oversikten (id-en er nøkkelen for plassering og dra-og-slipp). */
@@ -36,7 +41,6 @@ export interface CategorizedIngredient {
   id: string;
   slug: string;
   name: string;
-  /** Semantisk grovkategori (kun til referanse; styrer ikke visningsgrupperingen). */
   semanticCategory: IngredientCategory;
   /** Effektiv matvarekategori (oppløst på serveren) – startplasseringen i oversikten. */
   categoryId: string;
@@ -97,15 +101,6 @@ function groupIngredients(
   return grouped;
 }
 
-/** Bygger oppslaget ingrediens-id → kategori-id fra en gruppering. */
-function laneOfFromGrouped(grouped: Record<string, CategorizedIngredient[]>): Map<string, string> {
-  const laneOf = new Map<string, string>();
-  for (const [categoryId, items] of Object.entries(grouped)) {
-    for (const item of items) laneOf.set(item.id, categoryId);
-  }
-  return laneOf;
-}
-
 export function IngredientCategoryBrowser({
   categories,
   ingredients,
@@ -115,41 +110,42 @@ export function IngredientCategoryBrowser({
   const [grouped, setGrouped] = useState<Record<string, CategorizedIngredient[]>>(() =>
     groupIngredients(categories, ingredients),
   );
-  const [open, setOpen] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(categories.map((category) => [category.id, true])),
-  );
+  // Kategoriene er LUKKET som standard (tom = lukket via `?? false`).
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [editingNameId, setEditingNameId] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
-  // Ferske referanser for dra-og-slipp-slippet (unngår stale closures / rekkefølge-race).
-  const arrangementRef = useRef<Record<string, CategorizedIngredient[]>>(grouped);
-  arrangementRef.current = grouped;
-  const laneOfRef = useRef<Map<string, string>>(laneOfFromGrouped(grouped));
   const catsArrRef = useRef<EditableFoodCategory[]>(cats);
   catsArrRef.current = cats;
+  const groupedRef = useRef(grouped);
+  groupedRef.current = grouped;
 
   const q = query.trim().toLowerCase();
   const editable = isAdmin;
 
   const countOf = (categoryId: string): number => grouped[categoryId]?.length ?? 0;
-  const isOpen = (categoryId: string): boolean => open[categoryId] ?? true;
 
-  // ── Dra-og-slipp: ingredienser mellom kategoriene (flere baner – én per kategori) ────────────────
-  const ingredientDnd = useDragReorder<CategorizedIngredient>({
-    lanes: cats.map((category) => category.id),
-    items: grouped,
-    getId: (ingredient) => ingredient.id,
-    onReorder: (next) => {
-      arrangementRef.current = next;
-      setGrouped(next);
+  // ── Dra-og-slipp: ingrediens → kategori (spesialtilpasset, se useCategoryDrag) ────────────────────
+  const ingredientDrag = useCategoryDrag({
+    onStart: () => {
+      // Alle kategorier lukkes midlertidig mens man drar (tilstanden i `open` røres ikke, så den
+      // gjenopprettes automatisk når draget er ferdig).
     },
-    onDrop: (changed) => handleIngredientDrop(changed),
+    onDrop: (itemId, targetCategoryId) => handleIngredientDrop(itemId, targetCategoryId),
   });
+  const dragging = ingredientDrag.isDragging;
 
-  // ── Dra-og-slipp: kategori-rekkefølge i innholdsfortegnelsen (én bane) ────────────────────────────
+  // Effektiv åpen/lukket-tilstand: kollapset under et drag; alle treff åpne under søk; ellers `open`.
+  const isOpen = (categoryId: string): boolean => {
+    if (dragging) return false;
+    if (q) return true;
+    return open[categoryId] ?? false;
+  };
+
+  // ── Dra-og-slipp: kategori-rekkefølge i innholdsfortegnelsen (admin) ──────────────────────────────
   const tocDnd = useDragReorder<EditableFoodCategory>({
     lanes: [TOC_LANE],
     items: { [TOC_LANE]: cats },
@@ -169,45 +165,62 @@ export function IngredientCategoryBrowser({
     },
   });
 
-  function handleIngredientDrop(changed: boolean): void {
-    if (!changed) return;
-    const arrangement = arrangementRef.current;
-    const moves: Array<{ ingredientId: string; foodCategoryId: string }> = [];
-    const nextLaneOf = new Map<string, string>();
-    for (const category of cats) {
-      for (const item of arrangement[category.id] ?? []) {
-        nextLaneOf.set(item.id, category.id);
-        if (laneOfRef.current.get(item.id) !== category.id) {
-          moves.push({ ingredientId: item.id, foodCategoryId: category.id });
-        }
+  function handleIngredientDrop(itemId: string, targetCategoryId: string | null): void {
+    if (targetCategoryId === null) return; // sluppet utenfor alle kategorier
+    const current = groupedRef.current;
+    let sourceCategoryId: string | null = null;
+    let item: CategorizedIngredient | undefined;
+    for (const [categoryId, list] of Object.entries(current)) {
+      const found = list.find((candidate) => candidate.id === itemId);
+      if (found) {
+        sourceCategoryId = categoryId;
+        item = found;
+        break;
       }
     }
-    laneOfRef.current = nextLaneOf;
+    if (!item || sourceCategoryId === null || sourceCategoryId === targetCategoryId) return;
 
-    // Nullstill rekkefølgen innad i hver kategori til alfabetisk (rekkefølge der er ikke redigerbar).
-    const resorted: Record<string, CategorizedIngredient[]> = {};
-    for (const category of cats) resorted[category.id] = [...(arrangement[category.id] ?? [])].sort(byName);
-    arrangementRef.current = resorted;
-    setGrouped(resorted);
+    // Optimistisk: flytt ingrediensen til målkategorien (alfabetisk innsatt).
+    setGrouped((prev) => {
+      const next = { ...prev };
+      next[sourceCategoryId!] = (next[sourceCategoryId!] ?? []).filter(
+        (candidate) => candidate.id !== itemId,
+      );
+      next[targetCategoryId] = [...(next[targetCategoryId] ?? []), item!].sort(byName);
+      return next;
+    });
 
-    if (moves.length > 0) {
-      startTransition(async () => {
-        for (const move of moves) {
-          const result = await moveIngredientToCategory(move);
-          if (!result.ok) {
-            setError(result.error);
-            break;
-          }
-        }
+    startTransition(async () => {
+      const result = await moveIngredientToCategory({
+        ingredientId: itemId,
+        foodCategoryId: targetCategoryId,
+        slug: item!.slug,
       });
-    }
+      if (!result.ok) setError(result.error);
+    });
+  }
+
+  function setAll(openState: boolean): void {
+    setOpen(openState ? Object.fromEntries(cats.map((category) => [category.id, true])) : {});
+  }
+
+  function toggle(categoryId: string): void {
+    if (dragging || q) return; // ingen manuell toggling under drag/søk (tilstanden er overstyrt)
+    setOpen((prev) => ({ ...prev, [categoryId]: !(prev[categoryId] ?? false) }));
+  }
+
+  function changeQuery(value: string): void {
+    setQuery(value);
+    if (value.trim() === "") setOpen({}); // tømt søk → alle kategorier lukkes igjen
   }
 
   function handleRename(id: string, name: string): void {
     setEditingNameId(null);
     const trimmed = name.trim();
     if (trimmed.length === 0) return;
-    setCats((prev) => prev.map((category) => (category.id === id ? { ...category, name: trimmed } : category)));
+    setCats((prev) =>
+      prev.map((category) => (category.id === id ? { ...category, name: trimmed } : category)),
+    );
     startTransition(async () => {
       const result = await renameFoodCategory({ id, name: trimmed });
       if (!result.ok) setError(result.error);
@@ -234,7 +247,6 @@ export function IngredientCategoryBrowser({
       };
       setCats((prev) => [...prev, editableCategory]);
       setGrouped((prev) => ({ ...prev, [category.id]: [] }));
-      setOpen((prev) => ({ ...prev, [category.id]: true }));
     });
   }
 
@@ -249,10 +261,8 @@ export function IngredientCategoryBrowser({
       const moved = next[category.id] ?? [];
       delete next[category.id];
       next[annet.id] = [...(next[annet.id] ?? []), ...moved].sort(byName);
-      arrangementRef.current = next;
       return next;
     });
-    for (const item of grouped[category.id] ?? []) laneOfRef.current.set(item.id, annet.id);
     setCats((prev) => prev.filter((candidate) => candidate.id !== category.id));
 
     startTransition(async () => {
@@ -266,7 +276,12 @@ export function IngredientCategoryBrowser({
     setCats((prev) =>
       prev.map((category) =>
         category.id === id
-          ? { ...category, ...(value.length > 0 ? { agentInstructions: value } : { agentInstructions: undefined }) }
+          ? {
+              ...category,
+              ...(value.length > 0
+                ? { agentInstructions: value }
+                : { agentInstructions: undefined }),
+            }
           : category,
       ),
     );
@@ -299,16 +314,15 @@ export function IngredientCategoryBrowser({
   };
 
   const tocCategories = cats.filter((category) => isAdmin || countOf(category.id) > 0);
-
   const anyVisibleSection = cats.some(showSection);
-  const draggedIngredient = ingredientDnd.dragId
+  const draggedIngredient = ingredientDrag.dragId
     ? Object.values(grouped)
         .flat()
-        .find((item) => item.id === ingredientDnd.dragId)
+        .find((item) => item.id === ingredientDrag.dragId)
     : null;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       {error ? (
         <div className="em-card em-card--pad" role="alert" style={{ borderColor: "#b91c1c" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -331,7 +345,7 @@ export function IngredientCategoryBrowser({
         <Icon name="search" size={18} />
         <input
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => changeQuery(event.target.value)}
           placeholder="Søk etter ingrediens …"
           aria-label="Søk etter ingrediens"
         />
@@ -340,7 +354,7 @@ export function IngredientCategoryBrowser({
             type="button"
             className="em-sheet__close"
             style={{ width: 24, height: 24 }}
-            onClick={() => setQuery("")}
+            onClick={() => changeQuery("")}
             aria-label="Tøm søk"
           >
             <Icon name="close" size={13} />
@@ -348,23 +362,40 @@ export function IngredientCategoryBrowser({
         ) : null}
       </div>
 
-      {/* ── Innholdsfortegnelse ─────────────────────────────────────────────────────────────────── */}
-      <CategoryToc
-        categories={tocCategories}
-        editable={editable}
-        editingNameId={editingNameId}
-        confirmDeleteId={confirmDeleteId}
-        countOf={countOf}
-        dnd={tocDnd}
-        onNavigate={navigateTo}
-        onStartRename={setEditingNameId}
-        onRename={handleRename}
-        onCancelRename={() => setEditingNameId(null)}
-        onRequestDelete={setConfirmDeleteId}
-        onConfirmDelete={handleDelete}
-        onCancelDelete={() => setConfirmDeleteId(null)}
-        onAdd={handleAdd}
-      />
+      {/* ── Innholdsfortegnelse (kun admin) ─────────────────────────────────────────────────────── */}
+      {editable ? (
+        <CategoryToc
+          categories={tocCategories}
+          editingNameId={editingNameId}
+          confirmDeleteId={confirmDeleteId}
+          countOf={countOf}
+          dnd={tocDnd}
+          onNavigate={navigateTo}
+          onStartRename={setEditingNameId}
+          onRename={handleRename}
+          onCancelRename={() => setEditingNameId(null)}
+          onRequestDelete={setConfirmDeleteId}
+          onConfirmDelete={handleDelete}
+          onCancelDelete={() => setConfirmDeleteId(null)}
+          onAdd={handleAdd}
+        />
+      ) : null}
+
+      {/* ── Vis alle / Skjul alle ───────────────────────────────────────────────────────────────── */}
+      {anyVisibleSection && !q ? (
+        <div style={{ display: "flex", gap: 8 }}>
+          <button type="button" className="em-btn em-btn--ghost em-btn--sm" onClick={() => setAll(true)}>
+            Vis alle
+          </button>
+          <button
+            type="button"
+            className="em-btn em-btn--ghost em-btn--sm"
+            onClick={() => setAll(false)}
+          >
+            Skjul alle
+          </button>
+        </div>
+      ) : null}
 
       {/* ── Kategoriseksjonene ──────────────────────────────────────────────────────────────────── */}
       {!anyVisibleSection ? (
@@ -379,25 +410,34 @@ export function IngredientCategoryBrowser({
             if (!showSection(category)) return null;
             const items = visibleItems(category.id);
             const opened = isOpen(category.id);
-            const emptyLaneActive = ingredientDnd.isEmptyLaneActive(category.id);
+            const active = ingredientDrag.activeCategoryId === category.id;
             return (
               <section key={category.id} id={anchorId(category.id)}>
-                <button
-                  type="button"
-                  onClick={() => setOpen((prev) => ({ ...prev, [category.id]: !opened }))}
+                <div
+                  ref={ingredientDrag.registerCategory(category.id)}
+                  role="button"
+                  tabIndex={0}
                   aria-expanded={opened}
+                  onClick={() => toggle(category.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      toggle(category.id);
+                    }
+                  }}
                   className="em-cat-head"
                   style={{
                     display: "flex",
                     alignItems: "center",
                     gap: 10,
                     width: "100%",
-                    background: "none",
-                    border: "none",
-                    padding: "8px 0",
-                    cursor: "pointer",
-                    textAlign: "left",
-                    color: "inherit",
+                    padding: "8px 8px",
+                    cursor: dragging || q ? "default" : "pointer",
+                    borderRadius: 10,
+                    // Fremhev mottakerkategorien under et drag.
+                    background: active ? "var(--em-accent-soft, rgba(194,107,77,0.16))" : "transparent",
+                    outline: active ? "2px solid var(--em-accent, #c26b4d)" : "none",
+                    transition: "background 0.12s ease",
                   }}
                 >
                   <Icon
@@ -408,6 +448,7 @@ export function IngredientCategoryBrowser({
                       transform: opened ? "rotate(90deg)" : "none",
                       transition: "transform 0.2s ease",
                       flexShrink: 0,
+                      opacity: dragging ? 0.4 : 1,
                     }}
                   />
                   <h2
@@ -422,30 +463,26 @@ export function IngredientCategoryBrowser({
                   >
                     {category.name}
                   </h2>
-                  <span className="em-faint" style={{ fontSize: 13, marginTop: 4 }}>
-                    {countOf(category.id)}
-                  </span>
-                </button>
-
-                {/* Slippsone for tom kategori (vises kun mens man drar). */}
-                {emptyLaneActive ? (
-                  <div
-                    ref={ingredientDnd.registerLaneEnd(category.id)}
-                    style={{
-                      minHeight: 46,
-                      borderRadius: 12,
-                      border: "2px dashed var(--em-line)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "var(--em-ink-3)",
-                      fontSize: 13,
-                      margin: "4px 0",
-                    }}
-                  >
-                    Slipp her
-                  </div>
-                ) : null}
+                  {dragging ? (
+                    <span
+                      style={{
+                        marginLeft: "auto",
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: active ? "var(--em-accent, #c26b4d)" : "var(--em-ink-3)",
+                        border: `1.5px dashed ${active ? "var(--em-accent, #c26b4d)" : "var(--em-line-strong)"}`,
+                        borderRadius: 999,
+                        padding: "3px 12px",
+                      }}
+                    >
+                      Slipp her
+                    </span>
+                  ) : (
+                    <span className="em-faint" style={{ fontSize: 13, marginLeft: "auto" }}>
+                      {countOf(category.id)}
+                    </span>
+                  )}
+                </div>
 
                 <div
                   style={{
@@ -455,7 +492,8 @@ export function IngredientCategoryBrowser({
                   }}
                 >
                   <div style={{ overflow: "hidden", minHeight: 0 }}>
-                    <div style={{ padding: "6px 0 14px" }}>
+                    {/* Rikelig bunn-luft så kortenes boks-skygge (også ved hover) ikke klippes av overflow. */}
+                    <div style={{ padding: "6px 2px 28px" }}>
                       {editable ? (
                         <InstructionsEditor
                           key={category.id}
@@ -473,49 +511,31 @@ export function IngredientCategoryBrowser({
                       ) : (
                         <div className="emd-cards">
                           {items.map((ingredient) => {
-                            const dragged = ingredientDnd.dragId === ingredient.id;
-                            const handle = ingredientDnd.handleProps(ingredient.id);
                             const showHandle = editable && !q;
+                            const handle = ingredientDrag.handleProps(ingredient.id);
                             return (
                               <div
                                 key={ingredient.id}
-                                ref={opened ? ingredientDnd.registerItem(ingredient.id) : undefined}
-                                style={
-                                  dragged
-                                    ? {
-                                        height: ingredientDnd.clone?.height,
-                                        borderRadius: 12,
-                                        border: "2px dashed var(--em-accent, #c26b4d)",
-                                        background: "var(--em-data-bg, rgba(194,107,77,0.07))",
-                                      }
-                                    : {
-                                        display: "flex",
-                                        alignItems: "stretch",
-                                        gap: 4,
-                                      }
-                                }
+                                ref={ingredientDrag.registerItem(ingredient.id)}
+                                style={{ display: "flex", alignItems: "stretch", gap: 4 }}
                               >
-                                {dragged ? null : (
-                                  <>
-                                    {showHandle ? (
-                                      <span
-                                        {...handle}
-                                        title={HANDLE_TITLE}
-                                        aria-label={`Dra for å flytte ${ingredient.name} til en annen kategori`}
-                                        style={{
-                                          ...handle.style,
-                                          ...handleGripStyle,
-                                          display: "flex",
-                                          alignItems: "center",
-                                          alignSelf: "center",
-                                        }}
-                                      >
-                                        ⠿
-                                      </span>
-                                    ) : null}
-                                    <IngredientCard ingredient={ingredient} />
-                                  </>
-                                )}
+                                {showHandle ? (
+                                  <span
+                                    {...handle}
+                                    title="Dra for å flytte til en annen kategori"
+                                    aria-label={`Dra for å flytte ${ingredient.name} til en annen kategori`}
+                                    style={{
+                                      ...handle.style,
+                                      ...handleGripStyle,
+                                      display: "flex",
+                                      alignItems: "center",
+                                      alignSelf: "center",
+                                    }}
+                                  >
+                                    ⠿
+                                  </span>
+                                ) : null}
+                                <IngredientCard ingredient={ingredient} />
                               </div>
                             );
                           })}
@@ -531,8 +551,8 @@ export function IngredientCategoryBrowser({
       )}
 
       {/* Den løftede ingrediensen som henger med pekeren mens man drar. */}
-      {ingredientDnd.clone && draggedIngredient ? (
-        <DragClone clone={ingredientDnd.clone}>
+      {ingredientDrag.clone && draggedIngredient ? (
+        <DragClone clone={ingredientDrag.clone}>
           <span style={{ ...handleGripStyle, alignSelf: "center" }}>⠿</span>
           <span style={{ fontWeight: 600, fontSize: 15 }}>{draggedIngredient.name}</span>
         </DragClone>
@@ -551,11 +571,10 @@ export function IngredientCategoryBrowser({
   );
 }
 
-// ── Innholdsfortegnelse ────────────────────────────────────────────────────────────────────────────
+// ── Innholdsfortegnelse (kun admin) ──────────────────────────────────────────────────────────────
 
 interface CategoryTocProps {
   categories: EditableFoodCategory[];
-  editable: boolean;
   editingNameId: string | null;
   confirmDeleteId: string | null;
   countOf: (id: string) => number;
@@ -572,7 +591,6 @@ interface CategoryTocProps {
 
 function CategoryToc({
   categories,
-  editable,
   editingNameId,
   confirmDeleteId,
   countOf,
@@ -592,149 +610,150 @@ function CategoryToc({
         Innholdsfortegnelse
       </div>
 
-      {!editable ? (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {categories.map((category) => (
-            <button
+      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        {categories.map((category) => {
+          const dragged = dnd.dragId === category.id;
+          const handle = dnd.handleProps(category.id);
+          const editing = editingNameId === category.id;
+          const confirming = confirmDeleteId === category.id;
+          return (
+            <div
               key={category.id}
-              type="button"
-              onClick={() => onNavigate(category.id)}
-              className="em-chip"
-              style={{ cursor: "pointer" }}
+              ref={dnd.registerItem(category.id)}
+              style={
+                dragged
+                  ? {
+                      height: dnd.clone?.height,
+                      borderRadius: 8,
+                      border: "2px dashed var(--em-accent, #c26b4d)",
+                      background: "var(--em-data-bg, rgba(194,107,77,0.07))",
+                    }
+                  : {
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      padding: "4px 0",
+                      borderBottom: "1px solid var(--em-line)",
+                    }
+              }
             >
-              {category.name}
-            </button>
-          ))}
-        </div>
-      ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          {categories.map((category) => {
-            const dragged = dnd.dragId === category.id;
-            const handle = dnd.handleProps(category.id);
-            const editing = editingNameId === category.id;
-            const confirming = confirmDeleteId === category.id;
-            return (
-              <div
-                key={category.id}
-                ref={dnd.registerItem(category.id)}
-                style={
-                  dragged
-                    ? {
-                        height: dnd.clone?.height,
-                        borderRadius: 8,
-                        border: "2px dashed var(--em-accent, #c26b4d)",
-                        background: "var(--em-data-bg, rgba(194,107,77,0.07))",
-                      }
-                    : {
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 6,
-                        padding: "4px 0",
-                        borderBottom: "1px solid var(--em-line)",
-                      }
-                }
-              >
-                {dragged ? null : confirming ? (
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", width: "100%" }}>
-                    <span style={{ fontSize: 13.5 }}>
-                      {countOf(category.id) > 0 ? (
-                        <>
-                          «{category.name}» har {countOf(category.id)}{" "}
-                          {countOf(category.id) === 1 ? "ingrediens" : "ingredienser"} som blir flyttet
-                          til «Annet». Slette likevel?
-                        </>
-                      ) : (
-                        <>Slette «{category.name}»?</>
-                      )}
-                    </span>
-                    <span style={{ display: "inline-flex", gap: 6, marginLeft: "auto" }}>
+              {dragged ? null : confirming ? (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    flexWrap: "wrap",
+                    width: "100%",
+                  }}
+                >
+                  <span style={{ fontSize: 13.5 }}>
+                    {countOf(category.id) > 0 ? (
+                      <>
+                        «{category.name}» har {countOf(category.id)}{" "}
+                        {countOf(category.id) === 1 ? "ingrediens" : "ingredienser"} som blir flyttet
+                        til «Annet». Slette likevel?
+                      </>
+                    ) : (
+                      <>Slette «{category.name}»?</>
+                    )}
+                  </span>
+                  <span style={{ display: "inline-flex", gap: 6, marginLeft: "auto" }}>
+                    <button
+                      type="button"
+                      className="em-btn em-btn--sm"
+                      style={{ background: "var(--em-danger)", color: "#fff" }}
+                      onClick={() => onConfirmDelete(category)}
+                    >
+                      Slett
+                    </button>
+                    <button
+                      type="button"
+                      className="em-btn em-btn--ghost em-btn--sm"
+                      onClick={onCancelDelete}
+                    >
+                      Avbryt
+                    </button>
+                  </span>
+                </div>
+              ) : (
+                <>
+                  <span
+                    {...handle}
+                    title={HANDLE_TITLE}
+                    aria-label={`Dra for å endre rekkefølgen på ${category.name}`}
+                    style={{
+                      ...handle.style,
+                      ...handleGripStyle,
+                      display: "flex",
+                      alignItems: "center",
+                    }}
+                  >
+                    ⠿
+                  </span>
+                  {editing ? (
+                    <InlineName
+                      initial={category.name}
+                      onSave={(name) => onRename(category.id, name)}
+                      onCancel={onCancelRename}
+                    />
+                  ) : (
+                    <>
                       <button
                         type="button"
-                        className="em-btn em-btn--sm"
-                        style={{ background: "var(--em-danger)", color: "#fff" }}
-                        onClick={() => onConfirmDelete(category)}
+                        onClick={() => onNavigate(category.id)}
+                        style={{
+                          flex: 1,
+                          minWidth: 0,
+                          textAlign: "left",
+                          background: "none",
+                          border: "none",
+                          padding: "4px 2px",
+                          cursor: "pointer",
+                          color: "inherit",
+                          fontSize: 14.5,
+                          fontWeight: 500,
+                        }}
                       >
-                        Slett
+                        {category.name}
+                        <span className="em-faint" style={{ fontWeight: 400, marginLeft: 8 }}>
+                          {countOf(category.id)}
+                        </span>
                       </button>
-                      <button type="button" className="em-btn em-btn--ghost em-btn--sm" onClick={onCancelDelete}>
-                        Avbryt
+                      <button
+                        type="button"
+                        className="em-btn em-btn--ghost em-btn--sm"
+                        onClick={() => onStartRename(category.id)}
+                      >
+                        Endre navn
                       </button>
-                    </span>
-                  </div>
-                ) : (
-                  <>
-                    <span
-                      {...handle}
-                      title={HANDLE_TITLE}
-                      aria-label={`Dra for å endre rekkefølgen på ${category.name}`}
-                      style={{ ...handle.style, ...handleGripStyle, display: "flex", alignItems: "center" }}
-                    >
-                      ⠿
-                    </span>
-                    {editing ? (
-                      <InlineName
-                        initial={category.name}
-                        onSave={(name) => onRename(category.id, name)}
-                        onCancel={onCancelRename}
-                      />
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => onNavigate(category.id)}
-                          style={{
-                            flex: 1,
-                            minWidth: 0,
-                            textAlign: "left",
-                            background: "none",
-                            border: "none",
-                            padding: "4px 2px",
-                            cursor: "pointer",
-                            color: "inherit",
-                            fontSize: 14.5,
-                            fontWeight: 500,
-                          }}
+                      {category.isProtected ? (
+                        <span
+                          className="em-faint"
+                          title="«Annet» er samlekategorien og kan ikke slettes."
+                          style={{ fontSize: 12, padding: "0 6px" }}
                         >
-                          {category.name}
-                          <span className="em-faint" style={{ fontWeight: 400, marginLeft: 8 }}>
-                            {countOf(category.id)}
-                          </span>
-                        </button>
+                          Fast
+                        </span>
+                      ) : (
                         <button
                           type="button"
                           className="em-btn em-btn--ghost em-btn--sm"
-                          onClick={() => onStartRename(category.id)}
+                          onClick={() => onRequestDelete(category.id)}
                         >
-                          Endre navn
+                          Slett
                         </button>
-                        {category.isProtected ? (
-                          <span
-                            className="em-faint"
-                            title="«Annet» er samlekategorien og kan ikke slettes."
-                            style={{ fontSize: 12, padding: "0 6px" }}
-                          >
-                            Fast
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            className="em-btn em-btn--ghost em-btn--sm"
-                            onClick={() => onRequestDelete(category.id)}
-                          >
-                            Slett
-                          </button>
-                        )}
-                      </>
-                    )}
-                  </>
-                )}
-              </div>
-            );
-          })}
+                      )}
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })}
 
-          <AddCategory onAdd={onAdd} />
-        </div>
-      )}
+        <AddCategory onAdd={onAdd} />
+      </div>
     </nav>
   );
 }
@@ -841,24 +860,14 @@ function AddCategory({ onAdd }: { onAdd: (name: string) => void }) {
   );
 }
 
-function InstructionsEditor({
-  initial,
-  onSave,
-}: {
-  initial: string;
-  onSave: (text: string) => void;
-}) {
+function InstructionsEditor({ initial, onSave }: { initial: string; onSave: (text: string) => void }) {
   const [value, setValue] = useState(initial);
   const [saved, setSaved] = useState(false);
   const fieldId = useId();
   const dirty = value.trim() !== initial.trim();
   return (
     <div style={{ marginBottom: 10 }}>
-      <label
-        className="em-eyebrow"
-        style={{ display: "block", marginBottom: 4 }}
-        htmlFor={fieldId}
-      >
+      <label className="em-eyebrow" style={{ display: "block", marginBottom: 4 }} htmlFor={fieldId}>
         Instruks til agenter – hvilke ingredienser hører hjemme her?
       </label>
       <textarea

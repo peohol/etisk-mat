@@ -61,12 +61,18 @@ visningsoverlegg (ADR 0166).
   alltid rendrer.
 - `/ingredienser` (server) oppløser hver ingrediens' effektive kategori deterministisk og sender en flat
   liste + kategoriene til klienten. Agent-instruksene sendes kun til admin.
-- Klientkomponenten `IngredientCategoryBrowser`: innholdsfortegnelse (for alle – navigasjon; for admin
-  redigerbar via samme dra-og-slipp som oppskriftsredigeringen, `components/dnd`), åpne/lukke-bare
-  kategoriseksjoner (samme grid-animasjon som appens `<details>`, uten den vertikale linjen), dra-og-slipp
-  av ingredienser mellom kategoriene (kun kryss-kategori; rekkefølgen innad er alltid alfabetisk), og et
-  agent-instruks-felt per kategori for admin. Server actions (`category-actions.ts`) persisterer hver
-  endring; `assertAdminAction` vokter alle.
+- Klientkomponenten `IngredientCategoryBrowser`: innholdsfortegnelse (KUN admin – redigerbar via samme
+  dra-og-slipp som oppskriftsredigeringen, `components/dnd/useDragReorder`; vanlige besøkende bruker de
+  lukkede kategoriene som innholdsfortegnelse), «Vis alle»/«Skjul alle», åpne/lukke-bare kategoriseksjoner
+  (samme grid-animasjon som appens `<details>`, uten den vertikale linjen; LUKKET som standard), og et
+  agent-instruks-felt per kategori for admin. Søk åpner kategoriene til treffene; å tømme søket lukker
+  alle igjen. Server actions (`category-actions.ts`) persisterer hver endring; `assertAdminAction` vokter alle.
+- Ingrediens-dra-og-slipp er spesialtilpasset (`components/dnd/useCategoryDrag`): siden rekkefølgen innad er
+  alfabetisk finnes ingen omrokering – idet man løfter en ingrediens lukkes ALLE kategorier midlertidig og
+  hver tittel blir en slippsone («Slipp her»), man slipper på ønsket kategori, og kategoritilstandene
+  gjenopprettes (den lokale `open`-tilstanden røres ikke under draget). Å slippe i en STANDARDkategori
+  retter også den bakenforliggende kategorien (se under); en custom-kategori setter kun en eksplisitt
+  visnings-plassering.
 
 ## Konsekvenser
 
@@ -74,12 +80,14 @@ visningsoverlegg (ADR 0166).
   (og dermed dyrevelferd/etikk/helse) er urørt.
 - Standardplasseringen (`semanticKey`) gjør at nye ingredienser lander fornuftig uten manuell plassering;
   admin kan overstyre per ingrediens.
+- **Feilplasserte bakenforliggende kategorier (repo-eier-valg):** å dra en ingrediens inn i en av de 14
+  STANDARDkategoriene retter også den semantiske kategorien via visningsoverlegget (ADR 0166) og fjerner en
+  ev. eksplisitt plassering, så ingrediensen blir riktig i BÅDE visning og skåring (f.eks. «Pitabrød» ut av
+  Korn). Drar man inn i en custom-kategori (uten `semanticKey`), endres kun visningen. Et ev. rettet
+  visningsnavn bevares når kategorien rettes.
 - **Kjent avgrensning:** pipeline-agentene leser ennå ikke `agentInstructions` for å plassere
   nyopprettede ingredienser i en matvarekategori – feltet lagres og vises nå, men konsumeres av en senere
   slice. Standardplasseringen via `semanticKey` gjelder i mellomtiden.
-- **Kjent avgrensning:** en kollapset kategori med ingredienser er ikke en slippsone under et drag (det
-  ville krevd å måle skjulte elementer). Standard er at alle kategorier er åpne; admin åpner en kategori
-  for å slippe i den.
 - **Kjent avgrensning (optimistisk klient):** klienten holder redigeringstilstanden lokalt (samme mønster
   som oppskriftsredigeringen) og oppdaterer optimistisk. To følger av det: (1) hvis en server action feiler
   (f.eks. DB nede), rulles den optimistiske endringen ikke tilbake automatisk – en feilmelding vises, og en
@@ -89,6 +97,6 @@ visningsoverlegg (ADR 0166).
 - Migrasjonen må kjøres mot DEV (GitHub Actions `migrate-supabase-development.yml`) før endringen virker
   deployert. Uten tabellene degraderer oversikten til de 14 standardkategoriene (lesbar, men admin-lagring
   er inaktiv).
-- Merk: ingrediensdetaljsidens «kategori»-overlegg (ADR 0166) retter fortsatt den SEMANTISKE kategorien
-  (som påvirker standardplasseringen her); oversiktens dra-og-slipp setter en eksplisitt plassering som
-  vinner over standarden. De to er bevisst adskilte lag.
+- Merk: både ingrediensdetaljsidens «kategori»-overlegg (ADR 0166) og et drag inn i en standardkategori
+  her retter den SEMANTISKE kategorien via samme overleggstabell. For custom-kategorier brukes den
+  eksplisitte plasseringen (`ingredient_category_placements`), som vinner over standardplasseringen.
