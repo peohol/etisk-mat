@@ -24,7 +24,8 @@ declare
     'ingredient_review_decisions', 'recipe_review_decisions', 'review_resolutions',
     'review_resolution_audit', 'ingredient_substitutions', 'ingredient_data_borrows',
     'recipe_overrides', 'ingredient_welfare_sources', 'recipe_override_audit',
-    'ingredient_gap_hints', 'ingredient_admin_evidence', 'entity_images'
+    'ingredient_gap_hints', 'ingredient_admin_evidence', 'entity_images',
+    'recipe_submissions', 'recipe_admin_state'
   ];
   -- Server-only RPC-/hjelpefunksjoner (med signatur). Alle skal være revoket fra public og
   -- gitt til service_role.

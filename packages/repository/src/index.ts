@@ -254,6 +254,18 @@ export { createSupabaseRecipeAdminStateStore } from "./supabase/recipeAdminState
 export { toRecipeAdminStateRow, fromRecipeAdminStateRow } from "./supabase/recipeAdminStateRow";
 export type { RecipeAdminStateRow, RecipeAdminStateRowStore } from "./supabase/recipeAdminStateRow";
 
+// Supabase-backet IngredientAdminState-repository (ADR 0167): slett-overlegg for katalog-ingredienser.
+export { SupabaseIngredientAdminStateRepository } from "./supabase/ingredientAdminStateRepository";
+export { createSupabaseIngredientAdminStateStore } from "./supabase/ingredientAdminStateStore";
+export {
+  toIngredientAdminStateRow,
+  fromIngredientAdminStateRow,
+} from "./supabase/ingredientAdminStateRow";
+export type {
+  IngredientAdminStateRow,
+  IngredientAdminStateRowStore,
+} from "./supabase/ingredientAdminStateRow";
+
 // Supabase-backet admin-review-repository for oppskrifts-import-køen (ADR 0082). Server-side.
 export { SupabaseRecipeReviewDecisionRepository } from "./supabase/recipeReviewDecisionRepository";
 export { createSupabaseRecipeReviewDecisionStore } from "./supabase/recipeReviewDecisionStore";

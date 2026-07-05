@@ -668,7 +668,11 @@ export function WelfareSourceAdminModule({
   );
 }
 
-/** «Ikke i bruk»-melding nederst på siden, med sletting for databasens egne ingredienser. */
+/**
+ * «Ikke i bruk»-melding nederst på siden, med sletting. Ingen ingrediens er unntatt som «innebygd» –
+ * men en ingrediens som fortsatt trengs et annet sted (en annen ingrediens' kildedata, eller en
+ * oppskrift som venter på godkjenning) kan ikke slettes ennå (ADR 0167).
+ */
 export function UnusedIngredientAdminModule({
   ingredientId,
   name,
@@ -695,7 +699,7 @@ export function UnusedIngredientAdminModule({
         <strong style={{ color: "#9a3b2e" }}>{name} brukes ikke i noen oppskrifter.</strong>{" "}
         {deletable
           ? "Du kan slette den hvis den ikke skal brukes fremover."
-          : "Den er en del av det innebygde ingredienssettet og kan ikke slettes herfra – men den er ikke synlig i noen oppskrift."}
+          : "Den trengs likevel fortsatt et annet sted (som kilde for en annen ingrediens, eller i en oppskrift som venter på godkjenning), så den kan ikke slettes ennå."}
       </p>
       {deletable ? (
         confirming ? (
@@ -727,7 +731,10 @@ export function UnusedIngredientAdminModule({
               type="button"
               className="em-btn em-btn--ghost em-btn--sm"
               disabled={pending}
-              onClick={() => setConfirming(false)}
+              onClick={() => {
+                setConfirming(false);
+                setError(null);
+              }}
             >
               Avbryt
             </button>

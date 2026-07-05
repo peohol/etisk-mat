@@ -2,22 +2,9 @@
   "status": "pass_with_warnings",
   "criticalFindings": [],
   "noncriticalFindings": [
-    {
-      "category": "skjult_usikkerhet",
-      "detail": "Miljøskåren (34,3) har bare 36 % konfidens fordi flere ingredienser har delvis eller manglende miljødata (bl.a. vannbruk-bidrag 0,0). Tallet bør vises som foreløpig, og ingrediensene bør få mer komplett miljømapping ved neste datautfylling."
-    },
-    {
-      "category": "annet",
-      "detail": "Etikk (42,1; 27 % konfidens) er beregnet uten dyrevelferd fordi feta mangler kildebelagt velferdsdata. Dette er ærlig fremstilt i forklaringen som «ikke vurdert» (ikke en dårlig velferdsskår), men gjør etikktallet mer usikkert."
-    },
-    {
-      "category": "annet",
-      "detail": "Redaksjonens beskjed om at fetaens velferd bør vurderes ut fra det kildedyret (sau/geit) med verst velferd gjelder det separate velferdskilde-sporet; velferd inngår ikke i denne skåringen ennå, så beskjeden er ikke i konflikt med gjeldende evidens."
-    },
-    {
-      "category": "enhetskonvertering",
-      "detail": "Mengdene er eksplisitt oppgitt (75 ml olivenolje, 75 ml balsamicoeddik, 0,5 ts salt/pepper, 200 g vannmelon og feta) og løken (0,5 stk) løses via standardvekt; full massedekning uten tvilsomme omregninger."
-    }
+    { "category": "skjult_usikkerhet", "detail": "Miljøskåren har lav confidence (36 %) og etikkskåren enda lavere (27 %). Tallene er ikke satt kunstig høyt – de reflekterer at miljøgrunnlaget er ufullstendig og at etikk er beregnet uten dyrevelferd. Dette er ærlig oppgitt i forbeholdene." },
+    { "category": "annet", "detail": "Dyrevelferd er ikke vurdert: feta (saue-/geitemelk) mangler kildebelagt velferdsdata. Etikk er beregnet som geometrisk middel av kun helse og miljø, og confidence (27 %) reflekterer dette. Redaksjonens beskjed om å bruke kildedyret med verst velferd gjelder det separate velferdsbevis-sporet og er ikke en publiseringsblokker her – velferd utelates ærlig, ikke gjettet." },
+    { "category": "kildevalg", "detail": "Massedekningen er 100 % og alle databærende vektpoeng (helse 100/100, miljø 90/90) er dekket, men miljøets norske logistikk/sesong/kjølekjede er ikke vurdert – gjelder alle oppskrifter likt og trekker ikke ned confidence." }
   ],
   "requiredActions": [],
   "publishBlockers": []

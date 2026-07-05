@@ -125,7 +125,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
     `.em-card { overflow: hidden }`.
   **Ingredienssiden:** datalån-modul (`#laan`, lån næring/vekt med begrunnelse; endre/fjerne),
   kildedyr-modul (`#kildedyr`, velg dyr + begrunnelse), «ikke i bruk»-melding nederst med sletting
-  (kun DB-rader); rød «Ikke i bruk»-merking i ingredienslisten (kun admin). **Admin-flaten:**
+  (alle ingredienser kan slettes, ikke bare databaseradene – se ADR 0167 under); rød «Ikke i bruk»-
+  merking i ingredienslisten (kun admin). **Admin-flaten:**
   `/admin/gaps` («Mangler og forslag») er samlet oppgaveliste (oppskrifter til vurdering m/ lenker til
   vurderingssiden, ett-klikks-forslag, KI-byttealternativer, næringslån-pekere, datamangler med
   dyplenker `#laan`/`#kildedyr`/`#gap-…`); SLETTET: pipeline-listesiden, gap-fill, substitutions,
@@ -147,30 +148,45 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   re-sorteres). Rører aldri `slug` (lenken holdes stabil) eller deterministiske tall (næring/pris/miljø).
   «Tilbakestill til original» fjerner overlegget. Migrasjonen må kjøres mot DEV før endringen virker
   deployert. (Kjent avgrensning: `/sok`/pantry/handleliste bruker fortsatt den statiske seed-katalogen.)
-- ✅ **Admin-redigerbare matvarekategorier på ingrediensoversikten (2026-07-05, ADR 0167):** `/ingredienser`
-  har nå en **innholdsfortegnelse** øverst (for alle – navigerer til hver kategori). For admin er den
-  redigerbar: **dra-og-slipp rekkefølge** (samme `useDragReorder` som oppskriftsredigeringen), **endre navn**,
-  **opprette** (knapp nederst) og **slette** kategorier (bekreftelse + «flyttes til Annet» når kategorien har
-  ingredienser; «Annet» kan ikke slettes og skjules for ikke-admin når den er tom). Under fortegnelsen er
-  kategoriene **åpne/lukke-bare** seksjoner (grid-animasjon som appens `<details>`, uten den vertikale linjen;
-  standard åpne). Admin kan **dra ingredienser mellom kategorier** (håndtak; kun kryss-kategori – rekkefølgen
-  innad er alltid alfabetisk) og skrive en **fritekst-instruks til agenter** per kategori (hvor nye
+- ✅ **Admin-redigerbare matvarekategorier på ingrediensoversikten (2026-07-05, ADR 0168):** `/ingredienser`
+  har nå en **innholdsfortegnelse** øverst (kun admin – vanlige besøkende bruker de lukkede kategoriene som
+  fortegnelse). For admin er den redigerbar: **dra-og-slipp rekkefølge** (samme `useDragReorder` som
+  oppskriftsredigeringen), **endre navn**, **opprette** (knapp nederst) og **slette** kategorier (bekreftelse
+  + «flyttes til Annet» når kategorien har ingredienser; «Annet» kan ikke slettes og skjules for ikke-admin
+  når den er tom). Kategoriene er **åpne/lukke-bare** seksjoner (grid-animasjon som appens `<details>`, uten
+  den vertikale linjen; **LUKKET som standard**, med «Vis alle»/«Skjul alle»; søk åpner treffenes kategorier
+  og tømming lukker alle). Ingrediens-draget er spesialtilpasset (`useCategoryDrag`): løft lukker alle
+  kategorier og gjør hver tittel til en slippsone, slipp gjenoppretter tilstanden (kun kryss-kategori –
+  rekkefølgen innad er alltid alfabetisk). Per kategori en **fritekst-instruks til agenter** (hvor nye
   ingredienser hører hjemme). Eget PRESENTASJONSLAG oppå den semantiske `IngredientCategory` (som driver
-  skåring) – rører aldri skår/deterministiske tall (prinsipp 9): nytt domeneskjema `FoodCategory` +
-  `IngredientCategoryPlacement` (+ `resolveIngredientCategoryId`/`groupByFoodCategory`), tabellene
+  skåring): nytt domeneskjema `FoodCategory` + `IngredientCategoryPlacement`
+  (+ `resolveIngredientCategoryId`/`groupByFoodCategory`), tabellene
   `food_categories`/`ingredient_category_placements` (migrasjon 20260705130000, RLS uten policyer + atomiske
   RPC-er), repository `SupabaseFoodCategoryRepository`, request-cachede web-lag (fallback til de 14
-  standardkategoriene når DB mangler). Migrasjonen må kjøres mot DEV før endringen virker deployert.
-  - ✅ **Repo-eier-testrunde (2026-07-05):** kategoriene er nå LUKKET som standard med «Vis alle»/«Skjul
-    alle»; innholdsfortegnelsen er skjult for ikke-admin (lukkede kategorier fungerer som fortegnelse); søk
-    åpner treffenes kategorier og tømming lukker alle; boks-skygge-klipp fikset. Ingrediens-draget er
-    spesialtilpasset (`useCategoryDrag`): løft lukker alle kategorier og gjør hver tittel til en slippsone,
-    slipp gjenoppretter tilstanden. **Feilplasserte bakenforliggende kategorier:** å dra inn i en
-    STANDARDkategori retter nå også den semantiske (skårings)kategorien via visningsoverlegget (ADR 0166);
-    custom-kategorier endrer kun visning.
+  standardkategoriene når DB mangler). **Feilplasserte bakenforliggende kategorier:** å dra en ingrediens inn
+  i en STANDARDkategori retter også den semantiske (skårings)kategorien via visningsoverlegget (ADR 0166) og
+  fjerner en ev. eksplisitt plassering; custom-kategorier endrer kun visning. Migrasjonen er kjørt mot DEV.
   **Gjenstår:** pipeline-agentene leser ennå ikke `agentInstructions` for å plassere nye ingredienser i en
   matvarekategori (feltet lagres/vises nå; konsumeres i en senere slice – standardplassering via semantisk
   grovkategori i mellomtiden).
+- ✅ **Ingen ingrediens er «innebygd» lenger – sletting rettet for godt (2026-07-05, ADR 0167):**
+  repo-eier kunne ikke slette «Yoghurt» og «Pico de gallo» fra ingredienssiden – UI-et sa de var «en
+  del av det innebygde ingredienssettet». Undersøkelse viste at dette gjaldt **alle** 84 daværende
+  katalog-ingrediensene (Matvaretabellen-korpuset + pipeline-utkast), siden kun én oppskrift
+  («Speilegg») er live-allowlistet ennå. Rettet: sletting avhenger nå av to universelle, konkrete
+  kriterier – ikke i bruk i noen live oppskrift, OG ikke en aktiv datalån-utlåner for en annen
+  ingrediens, OG ikke i en oppskrift som ER ferdig kildebelagt i pipelinen men venter på
+  live-katalog-godkjenning (`ingredientDeletability`, delt/enhetstestet, server-autoritativ – stoler
+  ikke på UI-et). Katalog-ingredienser (uten nødvendigvis egen databaserad) får et permanent
+  slett-overlegg (`ingredient_admin_state`, speiler `recipe_admin_state`) som filtrerer dem bort fra
+  KATALOGEN, ingredienslisten OG live-ingrediens-lesingen (så en ev. fremtidig reseed ikke kan
+  gjenopplive en slettet ingrediens synlig). Yoghurt og Pico de gallo er slettet (repo-eiers valgte,
+  bevisst begrensede omfang – de øvrige ~82 katalog-ingrediensene, mange knyttet til oppskrifter
+  allerede i godkjenningskøen, er urørt men like slettbare). **Kjente, bevisst uløste kanter** (se
+  ADR 0167 for detaljer): søk/handleliste/pantry bruker fortsatt den statiske seed-katalogen og kan
+  vise en slettet ingrediens til koden der oppdateres; sletting rydder ikke opp tilhørende
+  admin-overlegg (datalån/kildedyr/visningsnavn/hull-hint) på andre tabeller; ingen UI-vei for å
+  angre en sletting (samme modenhet som oppskriftenes `deleted`-tilstand).
 - ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
   igjen i `extracted`-status fra en tidligere kjøring. **Caprese-salat** kjørt HELT gjennom
   standardisering → dedup → kanonisering → bevis → skåring → forklaring → veiledede steg → skeptiker,
@@ -204,6 +220,30 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   Et tredje funn (fill-in gir tom mal for en 100 %-uspesifisert-mengde-oppskrift som «Stekt ris») er
   nå LØST (2026-07-03, ADR 0163/0164): slike maler rutes til `needs_review` med «uklar mengde»-blockere
   i stedet for datautfyllings-køen – se «Oppfølging fra Fase A-kjøringen».
+- ✅ **Defensiv sikkerhetsgjennomgang av hele appen (2026-07-05):** grundig gjennomgang (auth/authz,
+  Supabase/RLS, secrets, API/server actions, klient/server-grense, XSS, SSRF, headers, avhengigheter,
+  logging). Ingen kritiske/høye funn – arkitekturen er solid (RLS på alle 36 tabeller, ingen
+  `SECURITY DEFINER`, tre-lags admin-vakt, alt brukerdata er øktforankret + RLS, ingen hardkodede
+  secrets, `next@15.5.19` patchet mot CVE-2025-29927, ingen `dangerouslySetInnerHTML`). Fikset:
+  (1) **Kryss-bruker-lekkasje** – `user_ratings`/`favorites` SELECT strammet fra `using (true)` til
+  `auth.uid() = user_id` (migrasjon `20260705120000`; aggregater leses uansett via service_role);
+  (2) **Sikkerhetsheadere** i `next.config.mjs` (HSTS, X-Frame-Options: DENY, nosniff, Referrer-Policy,
+  Permissions-Policy, en trygg CSP med base-uri/object-src/frame-ancestors/form-action, `poweredByHeader:
+  false`); (3) **Sti-traversering** – LLM-styrt `recipe.id`/`ingredient.id` som filnavn i pipelinen
+  vernes nå med `assertSafePathSegment` (fail-closed) i `fileStores.ts`, og web-pipeline-leserne med
+  `isSafePipelineSegment`; (4) **Reset-lenke-forgiftning** – passord-reset bygger nå `redirectTo` fra
+  kanonisk `resolveSiteUrl()`, ikke request-headere; (5) **Re-autentisering ved kontosletting** (krever
+  passord, som passordbytte); (6) **Lenke-injeksjon** – `Source`/`RecipeCandidate`/`ExtractedRecipe`
+  URL-skjemaer strammet til `isHttpUrl` (avviser `javascript:`/`data:`); (7) `.max()`-grenser på admin-
+  fritekst; (8) `auth/confirm` bruker nå delt `safeNextPath`; (9) **Funksjons-EXECUTE** revokes eksplisitt
+  fra `anon`/`authenticated` (migrasjon `20260705130000`, defense-in-depth før ev. `SECURITY DEFINER`) –
+  `prepare.sql` speiler nå Supabase-default-grantene så `verify.sql` faktisk håndhever det; (10) bilde-
+  verten i `next/image` snevret fra `*.supabase.co` til prosjektets vert. Nye regresjonstester dekker
+  URL-innstramming, sti-traversering og segment-vernet. **Gjenstår (manuelt/anbefalt):** i Supabase-
+  dashbordet – stram redirect-allowlist (Authentication → URL Configuration), skru på «leaked password
+  protection» + rimelig OTP-utløp; i repoet ved anledning – bump dev-avhengigheter (`vitest`→3.2.6+,
+  `postcss`→8.5.10+ via overrides) og SHA-pinn GitHub Actions, vurder Dependabot/CodeQL, og en full
+  script-CSP med nonce (krever UI-testing). Detaljer i sikkerhetsrapporten i PR-en.
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).

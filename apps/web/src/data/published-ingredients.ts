@@ -25,6 +25,7 @@ import { loadPipelineReference } from "@/data/published-recipes";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
 import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
+import { loadDeletedIngredientKeys } from "@/lib/supabase/ingredient-admin-state";
 
 /** Matvaretabellen-korpuset (id → ingrediens) – kildebelagte ingredienser med næringsdata. */
 const corpusIngredientById = new Map<string, Ingredient>(
@@ -109,18 +110,32 @@ const publishedIngredientsCache = new Map<string, Ingredient[]>();
 const PUBLISHED_INGREDIENTS_CACHE_MAX = 8;
 
 /**
+ * Fjerner ingredienser admin har slettet (ADR 0167) fra en katalog-liste. Ren funksjon (testbar uten
+ * Supabase). No-op (returnerer samme liste) når ingen er slettet – den raske stien.
+ */
+export function excludeDeletedIngredients(
+  ingredients: readonly Ingredient[],
+  deletedKeys: ReadonlySet<string>,
+): Ingredient[] {
+  if (deletedKeys.size === 0) return ingredients as Ingredient[];
+  return ingredients.filter((ingredient) => !deletedKeys.has(ingredient.id));
+}
+
+/**
  * Ingrediens-katalogen for én forespørsel med aktive datalån (DB∪seed): lånt tetthet på låntakere og
  * DB-utlånere tatt med (så «lånt fra X»-lenken alltid har en side). Rask sti (statisk seed-katalog) når
- * ingen DB-lån finnes.
+ * ingen DB-lån finnes. Ingredienser admin har slettet (ADR 0167) er alltid utelatt.
  */
 export async function loadPublishedIngredients(): Promise<Ingredient[]> {
-  const [base, overrides] = await Promise.all([
+  const [base, overrides, deletedKeys] = await Promise.all([
     loadBorrowExpandedIngredients(),
     loadActiveDisplayOverrides(),
+    loadDeletedIngredientKeys(),
   ]);
+  const visible = excludeDeletedIngredients(base, deletedKeys);
   // Visningsoverlegg (ADR 0152) legges oppå den (datalån-)cachede basen per forespørsel – de rører bare
   // navn/kategori, aldri tetthet/næring, så de påvirker ikke datalån-cachen. No-op uten overlegg.
-  return applyDisplayOverridesToCatalogue(base, overrides);
+  return applyDisplayOverridesToCatalogue(visible, overrides);
 }
 
 /** Katalogen med aktive datalån (DB∪seed), FØR visningsoverlegg. Cachet på datalån-signaturen. */

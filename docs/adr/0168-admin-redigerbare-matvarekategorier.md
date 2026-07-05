@@ -1,4 +1,4 @@
-# ADR 0167 – Admin-redigerbare matvarekategorier (presentasjonslag oppå den semantiske kategorien)
+# ADR 0168 – Admin-redigerbare matvarekategorier (presentasjonslag oppå den semantiske kategorien)
 
 - **Status:** vedtatt
 - **Dato:** 2026-07-05

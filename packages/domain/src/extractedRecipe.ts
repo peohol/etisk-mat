@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isHttpUrl } from "./common";
 
 /**
  * Output fra ekstraksjonsagenten (ADR 0052 steg 4): strukturerte FAKTA fra en råkilde,
@@ -41,7 +42,7 @@ export const ExtractedRecipe = z
     /** Kategori slik kilden oppgir den (fritekst, kildespråk). */
     category: z.string().min(1).optional(),
     /** URL-en innholdet ble hentet fra (provenance). */
-    sourceUrl: z.string().url(),
+    sourceUrl: z.string().url().refine(isHttpUrl, "sourceUrl må være en http(s)-adresse."),
   })
   .superRefine((extract, ctx) => {
     if (extract.ingredientSections === undefined) return;
