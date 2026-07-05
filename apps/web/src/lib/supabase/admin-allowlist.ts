@@ -20,3 +20,22 @@ export function isAdminEmail(email: string | null | undefined): boolean {
   if (!email) return false;
   return adminEmailAllowlist().includes(email.toLowerCase());
 }
+
+/**
+ * Hele siden er inntil videre stengt for visning: kun innlogget admin får se noe. Disse stiene må
+ * likevel forbli åpne for at innlogging skal virke i det hele tatt – ellers kunne ingen logge inn:
+ *   - `/konto`  : innloggings-/kontosiden (og server actions som poster tilbake til den)
+ *   - `/auth/*` : auth-flyten (bekreftelseslenke, tilbakekall, passord-reset)
+ *   - `/robots.txt` : så søkeroboter får et rent «ikke indekser» i stedet for en redirect
+ * Alt annet krever innlogget admin. Ren funksjon (ingen next/*-avhengigheter) så den kan brukes i
+ * Edge-middleware.
+ */
+export function isPublicWhenSiteClosed(pathname: string): boolean {
+  return (
+    pathname === "/konto" ||
+    pathname.startsWith("/konto/") ||
+    pathname === "/auth" ||
+    pathname.startsWith("/auth/") ||
+    pathname === "/robots.txt"
+  );
+}
