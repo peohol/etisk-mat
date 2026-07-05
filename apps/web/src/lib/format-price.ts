@@ -39,17 +39,18 @@ export function priceEstimateLabel(
   if (price.priceRangeLowNok != null && price.priceRangeHighNok != null) {
     const lowRaw = price.priceRangeLowNok * scale;
     const highRaw = price.priceRangeHighNok * scale;
-    let low = roundPriceDisplay(lowRaw);
-    let high = Math.max(low, roundPriceDisplay(highRaw));
-    // Et smalt bånd som krysser en tier-grense (f.eks. 98–106 kr) kan kollapse fordi endene rundes på
-    // ULIK skala: 98 → nærmeste 5 (100), men 106 → nærmeste 50 (100). Da forsvinner et reelt spenn og
-    // ser ut som ett tall. Når det skjer, rund begge ender på den FINERE felles skalaen så spennet vises.
-    // Er de fortsatt like, er båndet genuint smalere enn presisjonen – da vises ett tall (som før).
-    if (low === high && Number.isFinite(lowRaw) && lowRaw > 0 && highRaw > 0) {
-      const step = Math.min(priceStep(lowRaw), priceStep(highRaw));
-      low = Math.round(lowRaw / step) * step;
-      high = Math.max(low, Math.round(highRaw / step) * step);
-    }
+    // Generell spenn-regel: rund BEGGE ender etter avrundingsregelen til den MINSTE verdien (dens steg).
+    // Fordi steget vokser med størrelsen, er min sitt steg det fineste – så hele spennet rundes på samme,
+    // finere skala. Det hindrer at endene rundes ulikt (98 → nærmeste 5 = 100, men 106 → nærmeste 50 =
+    // 100) og kollapser et reelt spenn til ett tall. Sammenfaller de likevel etter dette, er spennet
+    // genuint smalere enn presisjonen – da vises den ene sammenfalte verdien.
+    const base = Math.min(lowRaw, highRaw);
+    const round =
+      Number.isFinite(base) && base > 0
+        ? (v: number): number => Math.round(v / priceStep(base)) * priceStep(base)
+        : roundPriceDisplay; // degenerert (0/negativ/ikke-endelig): fall tilbake til enkel avrunding
+    const low = round(lowRaw);
+    const high = Math.max(low, round(highRaw));
     if (low !== high) return `ca. ${formatRoundedNok(low)}—${formatRoundedNok(high)} kr`;
     return `ca. ${formatRoundedNok(low)} kr`;
   }
