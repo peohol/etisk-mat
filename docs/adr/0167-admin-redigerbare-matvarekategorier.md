@@ -80,6 +80,12 @@ visningsoverlegg (ADR 0166).
 - **Kjent avgrensning:** en kollapset kategori med ingredienser er ikke en slippsone under et drag (det
   ville krevd å måle skjulte elementer). Standard er at alle kategorier er åpne; admin åpner en kategori
   for å slippe i den.
+- **Kjent avgrensning (optimistisk klient):** klienten holder redigeringstilstanden lokalt (samme mønster
+  som oppskriftsredigeringen) og oppdaterer optimistisk. To følger av det: (1) hvis en server action feiler
+  (f.eks. DB nede), rulles den optimistiske endringen ikke tilbake automatisk – en feilmelding vises, og en
+  sideoppdatering gjenoppretter riktig tilstand; (2) endringer gjort samtidig i en annen fane eller av en
+  pipeline-agent plukkes først opp ved neste sidelast. Akseptabelt for én innholdsredaktør; kan gjøres til
+  full server-avstemming i en senere slice om behovet melder seg.
 - Migrasjonen må kjøres mot DEV (GitHub Actions `migrate-supabase-development.yml`) før endringen virker
   deployert. Uten tabellene degraderer oversikten til de 14 standardkategoriene (lesbar, men admin-lagring
   er inaktiv).

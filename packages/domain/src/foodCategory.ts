@@ -126,6 +126,7 @@ export function groupByFoodCategory<T>(
   compare: (a: T, b: T) => number,
 ): FoodCategoryGroup<T>[] {
   const ordered = [...categories].sort((a, b) => a.sortOrder - b.sortOrder);
+  const fallbackId = fallbackCategory(ordered)?.id;
   const byCategory = new Map<string, T[]>();
   for (const category of ordered) byCategory.set(category.id, []);
   for (const item of items) {
@@ -134,9 +135,10 @@ export function groupByFoodCategory<T>(
       placements,
       categories,
     );
-    const bucket = byCategory.get(categoryId);
+    // Alltid en bøtte som faktisk rendres: oppløst kategori, ellers fallback («Annet»). Aldri en
+    // fremmed id (som ville droppet elementet fra utdata). Tom `ordered` → ingenting å gruppere i.
+    const bucket = byCategory.get(categoryId) ?? (fallbackId ? byCategory.get(fallbackId) : undefined);
     if (bucket) bucket.push(item);
-    else byCategory.set(categoryId, [item]);
   }
   return ordered.map((category) => ({
     category,

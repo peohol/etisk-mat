@@ -82,13 +82,15 @@ function groupIngredients(
   ingredients: CategorizedIngredient[],
 ): Record<string, CategorizedIngredient[]> {
   const ids = new Set(categories.map((category) => category.id));
-  const annetId = categories.find((category) => category.isProtected)?.id;
+  // Fallback for en ingrediens hvis kategori-id ikke finnes: «Annet» hvis den finnes, ellers første
+  // kategori – ALDRI en fremmed id (som ville laget en bøtte ingen seksjon rendrer, så ingrediensen
+  // forsvant fra oversikten). «Annet» finnes normalt alltid (kan ikke slettes); dette er ren robusthet.
+  const fallbackId = categories.find((category) => category.isProtected)?.id ?? categories[0]?.id;
   const grouped: Record<string, CategorizedIngredient[]> = {};
   for (const category of categories) grouped[category.id] = [];
   for (const ingredient of ingredients) {
-    const target = ids.has(ingredient.categoryId)
-      ? ingredient.categoryId
-      : (annetId ?? ingredient.categoryId);
+    const target = ids.has(ingredient.categoryId) ? ingredient.categoryId : fallbackId;
+    if (target === undefined) continue; // ingen kategorier å vise i det hele tatt
     (grouped[target] ??= []).push(ingredient);
   }
   for (const id of Object.keys(grouped)) grouped[id]!.sort(byName);
