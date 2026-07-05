@@ -645,10 +645,12 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           `ingredient_admin_evidence` (verifisert i DEV), men ingredienssiden viste «ca. 100 kr» – identisk med
           den gamle enkeltverdien. Årsak: `roundPriceDisplay` (`format-price.ts`) valgte avrundingssteg fra
           `floor(log10(verdi))`, så 98,33 rundet på nærmeste 5 (→100) mens 105,91 rundet på nærmeste 50 (→100);
-          `priceEstimateLabel` kollapset da 100–100 til ett tall. Fikset: krysser et bånd en tier-grense og
-          kollapser, rundes begge ender på den FINERE felles skalaen (→ «ca. 100—105 kr»); er de fortsatt like
-          er båndet genuint smalere enn presisjonen og vises som ett tall (uendret). Ny test dekker egg-caset;
-          eksisterende avrundings-/spenn-tester bevart. (Selve verdien var aldri feil – kun visningen.)
+          `priceEstimateLabel` kollapset da 100–100 til ett tall. Fikset i #487; **generalisert i #488**
+          (repo-eier-regel): et spenn rundes ALLTID med avrundingsregelen til den MINSTE verdien (dens finere
+          steg brukes på begge ender), så hele spennet ligger på samme skala og et reelt spenn aldri kollapser
+          pga. ulik avrunding (→ «ca. 100—105 kr»). Sammenfaller de likevel etter det, vises den ene
+          sammenfalte verdien. Tester dekker egg-caset + skalering (8—16, ikke 8—15). (Verdien var aldri feil –
+          kun visningen.)
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

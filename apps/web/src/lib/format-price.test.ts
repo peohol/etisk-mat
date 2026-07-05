@@ -54,9 +54,11 @@ describe("priceEstimateLabel", () => {
   });
 
   it("skalerer (kalori-mål) før avrunding", () => {
+    // Begge ender rundes etter min-verdiens (8 → 0,5-steg) regel: 8 og 16, ikke 8 og 15 (der 16 ellers
+    // ville rundet på nærmeste 50). Konsekvent skala for hele spennet.
     expect(
       priceEstimateLabel({ pricePerServingNok: 6, priceRangeLowNok: 4, priceRangeHighNok: 8 }, 2),
-    ).toBe("ca. 8—15 kr");
+    ).toBe("ca. 8—16 kr");
   });
 
   it("returnerer null uten pris", () => {
