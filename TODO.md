@@ -136,6 +136,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   og mobil). **Kilder-siden** totalt omskrevet for ikke-teknisk admin: gruppert på «I bruk/Begrenset
   bruk/Under vurdering/Ikke godkjent», søk, dagligdagse bruksområde-etiketter, «Mer om denne kilden»;
   testkilder skjult. Migrasjonen må kjøres mot DEV før presentasjonsredigering virker deployert.
+- ✅ **Endre visningsnavn og kategori på ingredienser (2026-07-05, ADR 0166):** admin kan nå rette et
+  upresist visningsnavn (f.eks. «Melk, lettmelk 1,0 %» → «Lettmelk») eller en feil grovkategori DIREKTE
+  på ingredienssiden, i en ny «Visningsnavn og kategori»-modul under overskriften. Samme redigerbare
+  overlegg-mønster som datalån/kildedyr (ADR 0130/0131/0136): nytt domeneskjema `IngredientDisplayOverride`
+  (+ `applyIngredientDisplayOverride`), tabellen `ingredient_display_overrides` (migrasjon 20260705120000,
+  RLS uten policyer + atomiske RPC-er + CHECK mot IngredientCategory-vokabularet), repository, og et
+  request-cachet web-lag som legger overlegget «DB vinner, seed som fallback» oppå katalogen per
+  forespørsel. Slår ut med en gang på ingredienssiden OG i ingrediensoversikten (kategori-gruppering
+  re-sorteres). Rører aldri `slug` (lenken holdes stabil) eller deterministiske tall (næring/pris/miljø).
+  «Tilbakestill til original» fjerner overlegget. Migrasjonen må kjøres mot DEV før endringen virker
+  deployert. (Kjent avgrensning: `/sok`/pantry/handleliste bruker fortsatt den statiske seed-katalogen.)
 - ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
   igjen i `extracted`-status fra en tidligere kjøring. **Caprese-salat** kjørt HELT gjennom
   standardisering → dedup → kanonisering → bevis → skåring → forklaring → veiledede steg → skeptiker,

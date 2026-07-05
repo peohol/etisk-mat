@@ -15,12 +15,16 @@
 // oppskrifter ved modul-init. «Brukes i»-listen på ingredienssiden er derimot live
 // (`recipesUsingIngredient(await publishedRecipeViews())`).
 
-import type { Ingredient, IngredientCategory } from "@etisk-mat/domain";
-import { IngredientCategory as IngredientCategoryEnum } from "@etisk-mat/domain";
+import type { Ingredient, IngredientCategory, IngredientDisplayOverride } from "@etisk-mat/domain";
+import {
+  applyIngredientDisplayOverride,
+  IngredientCategory as IngredientCategoryEnum,
+} from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadPipelineReference } from "@/data/published-recipes";
 import { SEED_BORROW_EXPANSION, type BorrowExpansion } from "@/data/ingredient-data-borrow";
 import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow";
+import { loadActiveDisplayOverrides } from "@/lib/supabase/ingredient-display-override";
 
 /** Matvaretabellen-korpuset (id → ingrediens) – kildebelagte ingredienser med næringsdata. */
 const corpusIngredientById = new Map<string, Ingredient>(
@@ -63,10 +67,29 @@ export function buildPublishedIngredients(borrowExpansion: BorrowExpansion): Ing
     const lender = corpusIngredientById.get(lenderId);
     if (lender) byId.set(lenderId, lender);
   }
-  return [...byId.values()].sort((a, b) => {
-    const byCategory = categoryRank(a.category) - categoryRank(b.category);
-    return byCategory !== 0 ? byCategory : a.canonicalName.localeCompare(b.canonicalName, "nb");
-  });
+  return [...byId.values()].sort(compareIngredientsForCatalogue);
+}
+
+/** Katalog-sortering: kategori (domene-rekkefølge), deretter navn (norsk). Delt så en re-sortering
+ * etter et visningsoverlegg (endret navn/kategori) bruker nøyaktig samme rekkefølge. */
+function compareIngredientsForCatalogue(a: Ingredient, b: Ingredient): number {
+  const byCategory = categoryRank(a.category) - categoryRank(b.category);
+  return byCategory !== 0 ? byCategory : a.canonicalName.localeCompare(b.canonicalName, "nb");
+}
+
+/**
+ * Legger admin-redigerte visningsnavn/kategorier (ADR 0152) OPPÅ en katalog-liste og re-sorterer, så
+ * listen forblir kategori-ordnet også når et overlegg flyttet en ingrediens til en annen kategori.
+ * No-op (returnerer samme liste) når det ikke finnes overlegg – den raske stien.
+ */
+export function applyDisplayOverridesToCatalogue(
+  ingredients: readonly Ingredient[],
+  overrides: ReadonlyMap<string, IngredientDisplayOverride>,
+): Ingredient[] {
+  if (overrides.size === 0) return ingredients as Ingredient[];
+  return ingredients
+    .map((ingredient) => applyIngredientDisplayOverride(ingredient, overrides.get(ingredient.id)))
+    .sort(compareIngredientsForCatalogue);
 }
 
 /**
@@ -91,6 +114,17 @@ const PUBLISHED_INGREDIENTS_CACHE_MAX = 8;
  * ingen DB-lån finnes.
  */
 export async function loadPublishedIngredients(): Promise<Ingredient[]> {
+  const [base, overrides] = await Promise.all([
+    loadBorrowExpandedIngredients(),
+    loadActiveDisplayOverrides(),
+  ]);
+  // Visningsoverlegg (ADR 0152) legges oppå den (datalån-)cachede basen per forespørsel – de rører bare
+  // navn/kategori, aldri tetthet/næring, så de påvirker ikke datalån-cachen. No-op uten overlegg.
+  return applyDisplayOverridesToCatalogue(base, overrides);
+}
+
+/** Katalogen med aktive datalån (DB∪seed), FØR visningsoverlegg. Cachet på datalån-signaturen. */
+async function loadBorrowExpandedIngredients(): Promise<Ingredient[]> {
   const expansion = await loadActiveBorrowExpansion();
   if (expansion === SEED_BORROW_EXPANSION) return publishedIngredients;
   const cached = publishedIngredientsCache.get(expansion.signature);

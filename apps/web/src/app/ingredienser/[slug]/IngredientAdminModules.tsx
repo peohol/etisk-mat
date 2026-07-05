@@ -2,13 +2,16 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { WelfareSourceAnimal } from "@etisk-mat/domain";
+import type { IngredientCategory, WelfareSourceAnimal } from "@etisk-mat/domain";
+import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
 import {
   deleteIngredientDataBorrow,
   deleteIngredientWelfareSource,
   deleteUnusedIngredient,
+  resetIngredientDisplay,
   saveIngredientDataBorrow,
+  saveIngredientDisplay,
   saveIngredientWelfareSource,
 } from "./admin-data-actions";
 
@@ -69,6 +72,159 @@ const inputStyle = {
   color: "inherit",
 };
 
+/**
+ * Visningsnavn + kategori-modulen (ADR 0152): en innholdsredaktør retter et upresist navn (f.eks.
+ * «Melk, lettmelk 1,0 %» → «Lettmelk») eller en feil kategori direkte på siden. Endringen slår ut med
+ * en gang på ingredienssiden og i ingrediensoversikten. Rører aldri lenken (URL-en) til ingrediensen.
+ */
+export function IngredientDisplayAdminModule({
+  ingredientId,
+  slug,
+  currentName,
+  currentCategory,
+  hasOverride,
+}: {
+  ingredientId: string;
+  slug: string;
+  currentName: string;
+  currentCategory: IngredientCategory;
+  hasOverride: boolean;
+}) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(currentName);
+  const [category, setCategory] = useState<IngredientCategory>(currentCategory);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const run = (fn: () => Promise<{ ok: boolean; error?: string }>, done: string) => {
+    setError(null);
+    setMessage(null);
+    startTransition(async () => {
+      const result = await fn();
+      if (!result.ok) {
+        setError(result.error ?? "Noe gikk galt.");
+        return;
+      }
+      setMessage(done);
+      setEditing(false);
+      router.refresh();
+    });
+  };
+
+  return (
+    <section className="em-card em-card--pad" style={{ marginBottom: 22, maxWidth: 760 }}>
+      <div className="em-eyebrow">Admin: visningsnavn og kategori</div>
+
+      {!editing ? (
+        <>
+          <p style={{ fontSize: 13.5, margin: "6px 0 0" }}>
+            Navnet <strong>{currentName}</strong> vises i kategorien{" "}
+            <strong>{INGREDIENT_CATEGORY_LABELS_NB[currentCategory]}</strong>.
+            {hasOverride ? " (rettet av deg)" : ""}
+          </p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+            <button
+              type="button"
+              className="em-btn em-btn--primary em-btn--sm"
+              disabled={pending}
+              onClick={() => {
+                setName(currentName);
+                setCategory(currentCategory);
+                setEditing(true);
+              }}
+            >
+              Endre navn og kategori
+            </button>
+            {hasOverride ? (
+              <button
+                type="button"
+                className="em-btn em-btn--ghost em-btn--sm"
+                style={{ color: "#9a3b2e" }}
+                disabled={pending}
+                onClick={() =>
+                  run(
+                    () => resetIngredientDisplay({ ingredientId, slug }),
+                    "Tilbakestilt til det opprinnelige navnet og kategorien.",
+                  )
+                }
+              >
+                Tilbakestill til original
+              </button>
+            ) : null}
+          </div>
+        </>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>
+          <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12.5 }}>
+            Visningsnavn
+            <input
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="F.eks. «Lettmelk»"
+              style={{ ...inputStyle, maxWidth: 360 }}
+              aria-label="Visningsnavn"
+            />
+          </label>
+          <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12.5 }}>
+            Kategori
+            <select
+              value={category}
+              onChange={(event) => setCategory(event.target.value as IngredientCategory)}
+              style={{ ...inputStyle, maxWidth: 360 }}
+              aria-label="Kategori"
+            >
+              {(
+                Object.entries(INGREDIENT_CATEGORY_LABELS_NB) as [IngredientCategory, string][]
+              ).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button
+              type="button"
+              className="em-btn em-btn--primary em-btn--sm"
+              disabled={pending || name.trim().length === 0}
+              onClick={() =>
+                run(
+                  () => saveIngredientDisplay({ ingredientId, slug, displayName: name, category }),
+                  "Lagret – navnet og kategorien er oppdatert.",
+                )
+              }
+            >
+              {pending ? "Lagrer …" : "Lagre"}
+            </button>
+            <button
+              type="button"
+              className="em-btn em-btn--ghost em-btn--sm"
+              disabled={pending}
+              onClick={() => setEditing(false)}
+            >
+              Avbryt
+            </button>
+          </div>
+        </div>
+      )}
+
+      {error ? (
+        <p role="alert" style={{ color: "#9a3b2e", fontSize: 12.5, margin: "8px 0 0" }}>
+          {error}
+        </p>
+      ) : null}
+      {message ? (
+        <p style={{ color: "var(--em-good-ink, #166534)", fontSize: 12.5, margin: "8px 0 0" }}>
+          {message}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
 /** Datalån-modulen: vises i kortene der data mangler ELLER der et lån allerede er aktivt. */
 export function DataBorrowAdminModule({
   ingredientId,
@@ -101,8 +257,7 @@ export function DataBorrowAdminModule({
     if (q.length < 2) return [];
     return lenders
       .filter(
-        (candidate) =>
-          candidate.id !== ingredientId && candidate.name.toLowerCase().includes(q),
+        (candidate) => candidate.id !== ingredientId && candidate.name.toLowerCase().includes(q),
       )
       .slice(0, 8);
   }, [lenders, query, ingredientId]);
@@ -157,10 +312,7 @@ export function DataBorrowAdminModule({
                 style={{ color: "#9a3b2e" }}
                 disabled={pending}
                 onClick={() =>
-                  run(
-                    () => deleteIngredientDataBorrow({ ingredientId, slug }),
-                    "Lånet er fjernet.",
-                  )
+                  run(() => deleteIngredientDataBorrow({ ingredientId, slug }), "Lånet er fjernet.")
                 }
               >
                 Fjern lånet
@@ -270,7 +422,9 @@ export function DataBorrowAdminModule({
           {lender ? (
             <>
               <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-                <label style={{ fontSize: 13, display: "inline-flex", gap: 6, alignItems: "center" }}>
+                <label
+                  style={{ fontSize: 13, display: "inline-flex", gap: 6, alignItems: "center" }}
+                >
                   <input
                     type="checkbox"
                     checked={borrowNutrition}
@@ -282,7 +436,9 @@ export function DataBorrowAdminModule({
                     <span className="em-faint">(har ikke næringsdata)</span>
                   ) : null}
                 </label>
-                <label style={{ fontSize: 13, display: "inline-flex", gap: 6, alignItems: "center" }}>
+                <label
+                  style={{ fontSize: 13, display: "inline-flex", gap: 6, alignItems: "center" }}
+                >
                   <input
                     type="checkbox"
                     checked={borrowDensity}
@@ -290,7 +446,9 @@ export function DataBorrowAdminModule({
                     onChange={(event) => setBorrowDensity(event.target.checked)}
                   />
                   Lån vekt (tetthet)
-                  {!lender.hasDensity ? <span className="em-faint">(har ikke vektdata)</span> : null}
+                  {!lender.hasDensity ? (
+                    <span className="em-faint">(har ikke vektdata)</span>
+                  ) : null}
                 </label>
               </div>
               <textarea
@@ -392,8 +550,7 @@ export function WelfareSourceAdminModule({
 
       {!eligible ? (
         <p className="em-faint" style={{ fontSize: 12.5, margin: 0 }}>
-          {ineligibleReason ??
-            "Denne ingrediensen kan ikke få en dyrevelferdsvurdering her."}
+          {ineligibleReason ?? "Denne ingrediensen kan ikke få en dyrevelferdsvurdering her."}
         </p>
       ) : current && !editing ? (
         <>
