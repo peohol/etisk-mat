@@ -125,7 +125,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
     `.em-card { overflow: hidden }`.
   **Ingredienssiden:** datalån-modul (`#laan`, lån næring/vekt med begrunnelse; endre/fjerne),
   kildedyr-modul (`#kildedyr`, velg dyr + begrunnelse), «ikke i bruk»-melding nederst med sletting
-  (kun DB-rader); rød «Ikke i bruk»-merking i ingredienslisten (kun admin). **Admin-flaten:**
+  (alle ingredienser kan slettes, ikke bare databaseradene – se ADR 0167 under); rød «Ikke i bruk»-
+  merking i ingredienslisten (kun admin). **Admin-flaten:**
   `/admin/gaps` («Mangler og forslag») er samlet oppgaveliste (oppskrifter til vurdering m/ lenker til
   vurderingssiden, ett-klikks-forslag, KI-byttealternativer, næringslån-pekere, datamangler med
   dyplenker `#laan`/`#kildedyr`/`#gap-…`); SLETTET: pipeline-listesiden, gap-fill, substitutions,
@@ -147,6 +148,24 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   re-sorteres). Rører aldri `slug` (lenken holdes stabil) eller deterministiske tall (næring/pris/miljø).
   «Tilbakestill til original» fjerner overlegget. Migrasjonen må kjøres mot DEV før endringen virker
   deployert. (Kjent avgrensning: `/sok`/pantry/handleliste bruker fortsatt den statiske seed-katalogen.)
+- ✅ **Ingen ingrediens er «innebygd» lenger – sletting rettet for godt (2026-07-05, ADR 0167):**
+  repo-eier kunne ikke slette «Yoghurt» og «Pico de gallo» fra ingredienssiden – UI-et sa de var «en
+  del av det innebygde ingredienssettet». Undersøkelse viste at dette gjaldt **alle** 84 daværende
+  katalog-ingrediensene (Matvaretabellen-korpuset + pipeline-utkast), siden kun én oppskrift
+  («Speilegg») er live-allowlistet ennå. Rettet: sletting avhenger nå av to universelle, konkrete
+  kriterier – ikke i bruk i noen live oppskrift, OG ikke en aktiv datalån-utlåner for en annen
+  ingrediens, OG ikke i en oppskrift som ER ferdig kildebelagt i pipelinen men venter på
+  live-katalog-godkjenning (`ingredientDeletability`, delt/enhetstestet, server-autoritativ – stoler
+  ikke på UI-et). Katalog-ingredienser (uten nødvendigvis egen databaserad) får et permanent
+  slett-overlegg (`ingredient_admin_state`, speiler `recipe_admin_state`) som filtrerer dem bort fra
+  KATALOGEN, ingredienslisten OG live-ingrediens-lesingen (så en ev. fremtidig reseed ikke kan
+  gjenopplive en slettet ingrediens synlig). Yoghurt og Pico de gallo er slettet (repo-eiers valgte,
+  bevisst begrensede omfang – de øvrige ~82 katalog-ingrediensene, mange knyttet til oppskrifter
+  allerede i godkjenningskøen, er urørt men like slettbare). **Kjente, bevisst uløste kanter** (se
+  ADR 0167 for detaljer): søk/handleliste/pantry bruker fortsatt den statiske seed-katalogen og kan
+  vise en slettet ingrediens til koden der oppdateres; sletting rydder ikke opp tilhørende
+  admin-overlegg (datalån/kildedyr/visningsnavn/hull-hint) på andre tabeller; ingen UI-vei for å
+  angre en sletting (samme modenhet som oppskriftenes `deleted`-tilstand).
 - ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
   igjen i `extracted`-status fra en tidligere kjøring. **Caprese-salat** kjørt HELT gjennom
   standardisering → dedup → kanonisering → bevis → skåring → forklaring → veiledede steg → skeptiker,

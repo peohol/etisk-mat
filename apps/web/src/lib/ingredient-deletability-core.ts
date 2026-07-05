@@ -35,6 +35,12 @@ export function ingredientDeletability(input: {
   const storageId = resolveIngredientStorageId(input.ingredientId);
   const unused = (usage.get(storageId) ?? 0) === 0;
 
+  // Bevisst ULIKT id-rom her: datalån (`allBorrows`) og `recipeIngredientIds` er alltid nøklet på
+  // fixture-/korpus-id-en (aldri lagrings-uuid-en), så vi sjekker mot `input.ingredientId` direkte –
+  // ikke `storageId`. For en katalog-ingrediens ER `input.ingredientId` alt fixture-id-en (siden
+  // katalogen aldri remapper `.id`). For en ren live-ingrediens (allerede uuid) kan ingen av delene
+  // noensinne matche – en levende ingrediens uten fixture-motpart kan verken være en deklarert
+  // utlåner eller stå i `recipeIngredientIds`, så begge sjekkene faller trygt tilbake til `false`.
   const allBorrows = unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, input.dbBorrows);
   const isActiveLender = allBorrows.some(
     (borrow) =>
