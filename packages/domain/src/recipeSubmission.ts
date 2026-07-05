@@ -25,10 +25,13 @@ export type RecipeSubmissionStatus = z.infer<typeof RecipeSubmissionStatus>;
 export const RecipeSubmission = z.object({
   /** Intern id (UUID i produksjon). */
   id: Id,
-  /** Rå oppskriftstekst, gjengitt uendret. */
-  rawText: z.string().min(1, "Oppskriftsteksten kan ikke være tom."),
+  /** Rå oppskriftstekst, gjengitt uendret. Øvre grense hindrer utilsiktet enorme innsendinger. */
+  rawText: z
+    .string()
+    .min(1, "Oppskriftsteksten kan ikke være tom.")
+    .max(100_000, "Oppskriftsteksten er for lang."),
   /** Kilde-/oppskriftstittel hvis admin oppgir den. */
-  sourceTitle: z.string().min(1).optional(),
+  sourceTitle: z.string().min(1).max(500).optional(),
   /** Kilde-URL hvis admin oppgir den. KUN http(s) (ingen javascript:/data:-skjema – rendres som lenke). */
   sourceUrl: z
     .string()
@@ -36,9 +39,9 @@ export const RecipeSubmission = z.object({
     .refine((value) => isHttpUrl(value), "Kilde-URL må være en http(s)-adresse.")
     .optional(),
   /** Hvem som sendte inn (admin-id/e-post). Valgfri mens admin-auth ikke alltid er på. */
-  submittedBy: z.string().min(1).optional(),
+  submittedBy: z.string().min(1).max(320).optional(),
   /** Fritt admin-notat. */
-  note: z.string().min(1).optional(),
+  note: z.string().min(1).max(5_000).optional(),
   /** Innboks-status. */
   status: RecipeSubmissionStatus.default("inbox"),
   createdAt: IsoDateTime,

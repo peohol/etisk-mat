@@ -25,6 +25,15 @@ export function findPipelineDir(): string | undefined {
   return undefined;
 }
 
+/**
+ * Trygt fil-navnsegment for pipeline-artefakter? Avviser sti-separatorer/null-byte, så en `candidateId`
+ * (rutenavn e.l.) IKKE kan bygge en sti utenfor artefaktmappa. Next matcher riktignok `[candidateId]`
+ * som ett segment uten «/», men lesere kalles også fra andre steder – defensivt segment-vern uansett.
+ */
+export function isSafePipelineSegment(value: string): boolean {
+  return value.length > 0 && !/[/\\\0]/.test(value);
+}
+
 /** Leser én JSON-fil trygt; returnerer `undefined` ved manglende fil eller ugyldig JSON. */
 export function readJsonFile(file: string): unknown {
   if (!existsSync(file)) return undefined;

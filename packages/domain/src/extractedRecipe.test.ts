@@ -28,6 +28,15 @@ describe("ExtractedRecipe", () => {
     expect(ExtractedRecipe.safeParse(withoutUrl).success).toBe(false);
   });
 
+  it("avviser ikke-http(s)-skjemaer i sourceUrl (javascript:/data:) – lenke-injeksjon", () => {
+    expect(ExtractedRecipe.safeParse({ ...valid, sourceUrl: "javascript:alert(1)" }).success).toBe(
+      false,
+    );
+    expect(
+      ExtractedRecipe.safeParse({ ...valid, sourceUrl: "data:text/html,<script>" }).success,
+    ).toBe(false);
+  });
+
   it("godtar seksjonsinndelt ingrediensliste som flater ut til ingredientLines (ADR 0054)", () => {
     const parsed = ExtractedRecipe.parse({
       ...valid,

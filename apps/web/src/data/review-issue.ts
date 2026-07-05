@@ -8,7 +8,12 @@ import {
   type ReviewResolutionAction,
   type ReviewResolutionSnapshot,
 } from "@etisk-mat/domain";
-import { findPipelineDir, readJsonFile, readJsonFiles } from "./pipeline-admin";
+import {
+  findPipelineDir,
+  isSafePipelineSegment,
+  readJsonFile,
+  readJsonFiles,
+} from "./pipeline-admin";
 
 /**
  * Resolusjons-handlingene admin faktisk kan velge for ETT issue, gitt issue-typen OG om kandidaten kan
@@ -47,7 +52,7 @@ export function availableResolutionActions(
 /** Leser review-issuene for én kandidat fra fil-køen. Tom liste hvis ingen artefakt finnes. */
 export function loadReviewIssuesForCandidate(candidateId: string): ReviewIssue[] {
   const dir = findPipelineDir();
-  if (dir === undefined) return [];
+  if (dir === undefined || !isSafePipelineSegment(candidateId)) return [];
   return parseIssueArtifact(readJsonFile(path.join(dir, "issues", `${candidateId}.json`)));
 }
 
