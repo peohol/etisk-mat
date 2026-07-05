@@ -20,6 +20,21 @@ import {
   type IngredientImpactScores,
 } from "@/data/ingredient-impact";
 import { priceViewFromEvidence, type IngredientPriceView } from "@/data/ingredient-price";
+import { resolveIngredientStorageId } from "@/data/ingredient-registry";
+import { loadDeletedIngredientKeys } from "@/lib/supabase/ingredient-admin-state";
+
+/**
+ * Lagrings-id-ene (uuid) til admin-slettede katalog-ingredienser (ADR 0167) – utledet fra de slettede
+ * FIXTURE-id-ene. En katalog-ingrediens sin `ingredients`-rad kan i prinsippet gjenoppstå (f.eks. hvis
+ * dev-seed-verktøyene kjøres på nytt); denne filteret sørger for at den likevel forblir usynlig overalt
+ * som leser direkte fra `ingredients` (ikke bare i den fixture-drevne katalogen), så «slettet» faktisk
+ * betyr slettet.
+ */
+async function loadDeletedIngredientStorageIds(): Promise<ReadonlySet<string>> {
+  const deletedKeys = await loadDeletedIngredientKeys();
+  if (deletedKeys.size === 0) return deletedKeys;
+  return new Set([...deletedKeys].map(resolveIngredientStorageId));
+}
 
 /** Næringstall per 100 g for én ingrediens, nøklet på `EvidenceValueUnit` (f.eks. `g_protein`). */
 export type NutritionPer100g = Partial<Record<string, number>>;
@@ -50,10 +65,14 @@ export async function getLiveIngredients(): Promise<LiveIngredientsResult> {
 
   try {
     const client = createSupabaseServerClient();
-    const ingredients = await SupabaseIngredientRepository.fromSupabaseClient(client).list();
+    const [ingredients, deletedStorageIds] = await Promise.all([
+      SupabaseIngredientRepository.fromSupabaseClient(client).list(),
+      loadDeletedIngredientStorageIds(),
+    ]);
     const nutritionBySubject = await readNutritionPer100g(client);
 
     const items: LiveIngredientView[] = ingredients
+      .filter((ingredient) => !deletedStorageIds.has(ingredient.id))
       .map((ingredient) => ({
         ingredient,
         nutrition: nutritionBySubject.get(ingredient.id) ?? {},
@@ -215,8 +234,13 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
 
   try {
     const client = createSupabaseServerClient();
-    const ingredients = await SupabaseIngredientRepository.fromSupabaseClient(client).list();
-    const ingredient = ingredients.find((candidate) => candidate.slug === slug);
+    const [ingredients, deletedStorageIds] = await Promise.all([
+      SupabaseIngredientRepository.fromSupabaseClient(client).list(),
+      loadDeletedIngredientStorageIds(),
+    ]);
+    const ingredient = ingredients.find(
+      (candidate) => candidate.slug === slug && !deletedStorageIds.has(candidate.id),
+    );
     if (ingredient === undefined) {
       return { status: "not_found" };
     }

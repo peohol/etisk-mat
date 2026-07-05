@@ -668,13 +668,19 @@ export function WelfareSourceAdminModule({
   );
 }
 
-/** «Ikke i bruk»-melding nederst på siden, med sletting. Alle ubrukte ingredienser kan slettes (ADR 0167). */
+/**
+ * «Ikke i bruk»-melding nederst på siden, med sletting. Ingen ingrediens er unntatt som «innebygd» –
+ * men en ingrediens som fortsatt trengs et annet sted (en annen ingrediens' kildedata, eller en
+ * oppskrift som venter på godkjenning) kan ikke slettes ennå (ADR 0167).
+ */
 export function UnusedIngredientAdminModule({
   ingredientId,
   name,
+  deletable,
 }: {
   ingredientId: string;
   name: string;
+  deletable: boolean;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -691,52 +697,59 @@ export function UnusedIngredientAdminModule({
       </div>
       <p style={{ fontSize: 13.5, margin: "6px 0 10px" }}>
         <strong style={{ color: "#9a3b2e" }}>{name} brukes ikke i noen oppskrifter.</strong>{" "}
-        Du kan slette den hvis den ikke skal brukes fremover.
+        {deletable
+          ? "Du kan slette den hvis den ikke skal brukes fremover."
+          : "Den trengs likevel fortsatt et annet sted (som kilde for en annen ingrediens, eller i en oppskrift som venter på godkjenning), så den kan ikke slettes ennå."}
       </p>
-      {confirming ? (
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          <span style={{ fontSize: 12.5, color: "#9a3b2e", fontWeight: 600 }}>
-            Slette «{name}» for godt?
-          </span>
-          <button
-            type="button"
-            className="em-btn em-btn--sm"
-            style={{ background: "#9a3b2e", color: "#fff", border: "none" }}
-            disabled={pending}
-            onClick={() =>
-              startTransition(async () => {
-                const result = await deleteUnusedIngredient({ ingredientId });
-                if (!result.ok) {
-                  setError(result.error);
-                  setConfirming(false);
-                  return;
-                }
-                router.push("/ingredienser");
-                router.refresh();
-              })
-            }
-          >
-            {pending ? "Sletter …" : "Ja, slett"}
-          </button>
+      {deletable ? (
+        confirming ? (
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <span style={{ fontSize: 12.5, color: "#9a3b2e", fontWeight: 600 }}>
+              Slette «{name}» for godt?
+            </span>
+            <button
+              type="button"
+              className="em-btn em-btn--sm"
+              style={{ background: "#9a3b2e", color: "#fff", border: "none" }}
+              disabled={pending}
+              onClick={() =>
+                startTransition(async () => {
+                  const result = await deleteUnusedIngredient({ ingredientId });
+                  if (!result.ok) {
+                    setError(result.error);
+                    setConfirming(false);
+                    return;
+                  }
+                  router.push("/ingredienser");
+                  router.refresh();
+                })
+              }
+            >
+              {pending ? "Sletter …" : "Ja, slett"}
+            </button>
+            <button
+              type="button"
+              className="em-btn em-btn--ghost em-btn--sm"
+              disabled={pending}
+              onClick={() => {
+                setConfirming(false);
+                setError(null);
+              }}
+            >
+              Avbryt
+            </button>
+          </div>
+        ) : (
           <button
             type="button"
             className="em-btn em-btn--ghost em-btn--sm"
-            disabled={pending}
-            onClick={() => setConfirming(false)}
+            style={{ color: "#9a3b2e" }}
+            onClick={() => setConfirming(true)}
           >
-            Avbryt
+            <Icon name="close" size={12} /> Slett ingrediensen
           </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          className="em-btn em-btn--ghost em-btn--sm"
-          style={{ color: "#9a3b2e" }}
-          onClick={() => setConfirming(true)}
-        >
-          <Icon name="close" size={12} /> Slett ingrediensen
-        </button>
-      )}
+        )
+      ) : null}
       {error ? (
         <p role="alert" style={{ color: "#9a3b2e", fontSize: 12.5, marginBottom: 0 }}>
           {error}

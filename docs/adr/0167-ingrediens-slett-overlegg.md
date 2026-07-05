@@ -37,12 +37,22 @@ data over en ev. databaserad (`resolved = published ?? liveIngredient`) for at n
 velferds-/prisdata skal forbli deterministisk kildebelagt (prinsipp 9). Å slette KUN databaseraden
 ville derfor ikke fått ingrediensen til å forsvinne fra appen – katalogen ville fortsatt vist den.
 
+Og hvorfor holder det ikke å bare gjøre `deletable` = `unused`? To ting kan gjøre en «ikke i bruk»-
+ingrediens likevel nødvendig, uavhengig av opprinnelse: (1) den er en aktiv datalån-**utlåner** – en
+annen ingrediens sine nærings-/tetthetstall kommer herfra (ADR 0130/0131); (2) den brukes i en
+oppskrift som ER ferdig kildebelagt i pipelinen (PUBLISERT-status der) men som ennå ikke er lagt til
+live-katalog-allowlisten (ADR 0157) – f.eks. Avokado i guacamole. Uten disse sjekkene ville admin
+kunne slette noe en annen ingrediens/oppskrift stille avhenger av.
+
 ## Beslutning
 
-1. **`deletable` avhenger aldri av opprinnelse.** `buildIngredientAdminExtras` mister `isCatalog`-
-   parameteren; `unused` er nå eneste kriterium (identisk for alle ingredienser, uansett kilde).
-   `resolveIngredientStorageId` (allerede identitet for ekte uuid-er) brukes ubetinget til å bygge
-   bro mellom fixture-id og lagrings-id, i stedet for kun for katalog-ingredienser.
+1. **`deletable` avhenger aldri av opprinnelse, men av to universelle, konkrete kriterier.**
+   `buildIngredientAdminExtras` mister `isCatalog`-parameteren. Ny delt, ren funksjon
+   `ingredientDeletability` (i `apps/web/src/lib/ingredient-admin-data.ts`, brukt av BÅDE
+   admin-tilleggene og selve slett-handlingen – server-siden stoler ikke på en forhåndsberegnet
+   UI-verdi) regner ut: `unused` (ikke i noen live-oppskrift) OG ikke en aktiv datalån-utlåner OG
+   ikke i en pipeline-publisert-men-ikke-live-allowlistet oppskrift. `resolveIngredientStorageId`
+   (identitet for ekte uuid-er) brukes ubetinget til å bygge bro mellom fixture-id og lagrings-id.
 2. **Nytt permanent slett-overlegg for katalog-ingredienser**: `ingredient_admin_state`
    (`ingredient_key text primary key, created_at timestamptz`). Speiler `recipe_admin_state` (ADR
    0085): katalogen bygges fra committede fixtures den ikke kan redigere direkte, så sletting av en
@@ -50,38 +60,84 @@ ville derfor ikke fått ingrediensen til å forsvinne fra appen – katalogen vi
    eksistens betyr slettet – kun én tilstand finnes, så ingen egen `state`-kolonne. `ingredient_key`
    er ALLTID fixture-/korpus-id-en (f.eks. «ing-mvt-yoghurt»), samme id katalogen selv nøkler på.
    Overlegget er permanent (ingen gjenoppretting fra flaten), akkurat som oppskriftenes `deleted`.
+   Upsert bruker `ignoreDuplicates` – et nytt slettforsøk av en allerede slettet ingrediens skyver
+   ikke `created_at` fremover.
 3. **`loadPublishedIngredients()` filtrerer bort slettede id-er** (`excludeDeletedIngredients`, ren
-   funksjon) før visningsoverlegg. Both ingrediens-lista (`/ingredienser`) og detaljsiden bruker
+   funksjon) før visningsoverlegg. Både ingrediens-lista (`/ingredienser`) og detaljsiden bruker
    denne per-forespørsel-varianten, så en slettet katalog-ingrediens forsvinner umiddelbart fra
-   begge. Den synkrone seed-katalogen (`publishedIngredients`, brukt av søk/handleliste/«hva kan jeg
-   lage») leser ikke Supabase og kan derfor fortsatt vise en nylig slettet ingrediens til neste
-   deploy – akseptert, samme kompromiss som ADR 0142 gjorde bevisst for disse sekundære flatene.
-4. **`deleteUnusedIngredient`-handlingen** løser nå alltid opp `ingredientId` til lagrings-id før
-   bruks-sjekk og sletting. For katalog-opphav (id-en er ikke en uuid): slett databaseraden når
-   (hvis) den finnes – `EntityNotFoundError` er ikke en feil her, siden en katalog-ingrediens kan
-   mangle egen rad ennå – og skriv i tillegg overleggsposten. For rene live-ingredienser (allerede
-   uuid, aldri vist fra katalogen): kun radsletting, som før.
-5. **UI-teksten fjernes.** «Er en del av det innebygde ingredienssettet og kan ikke slettes herfra»
-   er borte. Enhver ubrukt ingrediens viser samme «du kan slette den»-melding og samme knapp.
+   begge. **`getLiveIngredients`/`getLiveIngredientDetail` (`apps/web/src/data/live-ingredients.ts`)
+   filtrerer NÅ OGSÅ bort slettede id-er** (slettede fixture-id-er mappet til lagrings-id): disse
+   leser `ingredients`-tabellen direkte og brukes av søk, ingrediens-listens «kun-live»-oppføringer og
+   detaljsidens live-fallback – uten dette filteret ville en katalog-ingrediens som får sin
+   databaserad gjenskapt (f.eks. av `seed:published-corpus`, som IKKE er allowlist-bevisst) vist seg
+   igjen via disse stiene selv om den fixture-drevne katalogen fortsatt korrekt utelot den. Den
+   synkrone seed-katalogen (`publishedIngredients`, brukt av søk sin fulltekstindeks, handleliste og
+   «hva kan jeg lage») leser IKKE Supabase og filtreres derfor ikke – se «Kjente begrensninger» under.
+4. **`deleteUnusedIngredient`-handlingen** løser alltid opp `ingredientId` til lagrings-id, bruker
+   `isFixtureId` (ikke en løsere `!isUuid`) til å avgjøre katalog-opphav, og kjører den samme
+   `ingredientDeletability`-sjekken server-autoritativt. For katalog-opphav skrives overlegget FØRST
+   (det er overlegget som faktisk skjuler ingrediensen) og radslettingen er deretter beste-innsats
+   (tolerant for alle feil – ingrediensen kan mangle egen rad, eller et tidligere forsøk kan alt ha
+   fjernet den) – slik kan en feilende radsletting aldri etterlate en «mislykket sletting» som likevel
+   er usynlig for brukeren. For rene live-ingredienser (allerede uuid, aldri vist fra katalogen): kun
+   radsletting, som før. Én Supabase-klient gjenbrukes for begge repositoryene i handlingen.
+5. **UI-teksten er ærlig, ikke unntaksbasert.** «Er en del av det innebygde ingredienssettet og kan
+   ikke slettes herfra» er borte for godt. En ubrukt ingrediens som IKKE kan slettes (utlåner/pipeline-
+   kø) får i stedet en konkret forklaring: «Den trengs likevel fortsatt et annet sted (...), så den kan
+   ikke slettes ennå» – aldri en påstand om at den er spesiell/innebygd.
 6. **Engangsopprydding (denne PR-en):** Yoghurt (`ing-mvt-yoghurt`) og Pico de gallo
-   (`ing-pico-de-gallo`) slettes via mekanismen over. De øvrige katalog-ingrediensene er urørt.
+   (`ing-pico-de-gallo`) er slettet via mekanismen over – utført som en manuell, éngangs skriveoperasjon
+   direkte mot dev-Supabase (samme repository-kode som handlingen bruker, kjørt via `tsx` fra
+   `packages/repository`), IKKE kodet inn som en migrasjon/seed. Verifisert over PostgREST (radene er
+   borte fra `ingredients`, til stede i `ingredient_admin_state`) og direkte mot de faktiske
+   produksjonsfunksjonene (`loadPublishedIngredientBySlug`/`loadPublishedIngredients` returnerer
+   ingen treff for dem; øvrige ingredienser, f.eks. «Egg», er upåvirket). De øvrige katalog-
+   ingrediensene er urørt.
 
 ## Konsekvenser
 
-- Ingen ingrediens kan noensinne igjen vises som «innebygd, kan ikke slettes» – sletting er nå ett
-  konsistent kriterium (i bruk / ikke i bruk) for alle ingredienser, uansett hvor de kom fra.
+- Ingen ingrediens kan noensinne igjen vises som «innebygd, kan ikke slettes» – sletting avhenger nå
+  av to konkrete, universelle kriterier (i bruk / aktiv utlåner / ventende publisering), ikke av
+  hvor ingrediensen kom fra.
 - Katalog-/korpus-mekanismen (Matvaretabellen + pipeline-utkast som deterministisk kilde for nærings-
   /miljø-/velferds-/prisdata, ADR 0133/0142/0157) er UENDRET – kun slettbarheten er rettet. Dette er
   bevisst: den mekanismen leverer prinsipp 9s krav om deterministiske, kildebelagte tall, og er ikke
   hva denne henvendelsen gjaldt.
-- En slettet katalog-ingrediens som en FRAMTIDIG oppskrift refererer (f.eks. hvis tzatziki
-  publiseres og trenger «Yoghurt naturell»/dens Matvaretabellen-lån) vil IKKE automatisk gjenoppstå –
+- En slettet katalog-ingrediens som en FRAMTIDIG oppskrift refererer, og som IKKE ble fanget av
+  `ingredientDeletability`-sjekkene over (f.eks. fordi den kun brukes i en oppskrift som ennå er i
+  `draft`/`needs_review`-status i pipelinen, ikke `published`), vil IKKE automatisk gjenoppstå –
   overlegget er permanent, akkurat som en slettet oppskrift. Pipelinen må da kildebelegge en ny
-  ingrediens (ny id) eller admin må bevisst fjerne overleggsraden i databasen. Ingen kode håndhever
-  dette ennå (samme modenhetsnivå som oppskriftenes `deleted`-tilstand); flagget som kjent
-  begrensning, ikke løst her.
-- Den synkrone seed-katalogen (søk/handleliste/pantry) kan vise en nylig slettet ingrediens til neste
-  deploy – et bevisst, lite avvik (samme som ADR 0142), ikke en feil.
+  ingrediens (ny id) eller admin må bevisst fjerne overleggsraden i databasen (et rått databasegrep –
+  ingen UI-vei ennå). Samme modenhetsnivå som oppskriftenes `deleted`-tilstand (som heller ikke kan
+  gjenopprettes fra flaten); flagget som kjent begrensning, ikke løst her.
+- **Yoghurt-tilfellet konkret:** «Yoghurt naturell» (`ing-yoghurt`, et pipeline-utkast for den ennå
+  upubliserte oppskriften tzatziki) har et deklarert datalån FRA «Yoghurt» (`ing-mvt-yoghurt`,
+  `packages/matvaretabellen/src/ingredientDataBorrows.ts`). Lånet er IKKE fjernet (å fjerne det ville
+  gjort «Yoghurt naturell» heilt uten nærings-/tetthetsdata i stedet for korrekte tall med en død
+  kildelenke – et bytte til noe verre). Selve næringstallene fortsetter å beregnes riktig (de hentes
+  fra den urørte Matvaretabellen-fixturen, ikke fra `ingredients`-raden), men «lånt fra Yoghurt»-
+  lenken på «Yoghurt naturell»s side vil 404 DERSOM tzatziki noensinne blir ferdig kildebelagt og
+  publisert. Siden tzatziki har flere blokkerende review-saker og ikke er i nærheten av publisering,
+  er dette en sovende, dokumentert kant – ikke en aktiv feil. Skulle det skje: gjenopprett Yoghurt,
+  eller kildebelegg «Yoghurt naturell» på nytt direkte mot Matvaretabellen.
+- **Kjente begrensninger (bevisst ikke løst i denne PR-en):**
+  - Den synkrone seed-katalogen (søk sin fulltekstindeks, handleliste, «hva kan jeg lage») leser ikke
+    Supabase og kan derfor fortsatt vise en slettet ingrediens permanent (ikke bare «til neste
+    deploy» – ingenting i en deploy endrer denne konstanten) inntil katalogen selv blir DB-drevet.
+    Samme kompromiss som ADR 0142 aksepterte bevisst for disse sekundære flatene.
+  - `seedPublishedCorpus`/`seedMatvaretabellenTestImport` (de manuelle, workflow-dispatch-only
+    dev-seed-skriptene) er ikke allowlist-/overlegg-bevisste: de skriver ubetinget ALLE korpus-/
+    utkast-ingredienser på hver kjøring. En framtidig manuell reseed KAN derfor gjenskape
+    `ingredients`-raden for en slettet ingrediens. Dette er nå ufarliggjort på LESESIDEN (både
+    `published-ingredients.ts` og `live-ingredients.ts` filtrerer den bort uansett), men selve
+    skriveoperasjonen er ikke gjort allowlist-bevisst i denne PR-en – en gjenskapt rad er en
+    forbigående, usynlig biprodukt, ikke et nytt sikkerhetsproblem.
+  - Sletting av en katalog-ingrediens rydder IKKE opp tilhørende admin-overlegg på andre tabeller
+    (datalån, kildedyr, visningsnavn, hull-hint, admin-bevis, bilder) – de blir stående, usynlige og
+    uskadelige (ingen fremmednøkkel), men ikke fjernet. Samme gjelder de øvrige admin-handlingene på
+    ingredienssiden (lagre datalån/kildedyr/visningsnavn/hull-hint): de sjekker ikke slett-overlegget
+    før de skriver, så et kappløp mellom to admin-faner kan skrive ny admin-metadata for en akkurat
+    slettet ingrediens.
 
 ## Alternativer vurdert
 
@@ -95,3 +151,12 @@ ville derfor ikke fått ingrediensen til å forsvinne fra appen – katalogen vi
   av «slett alle ingredienser dette gjelder»): forkastet etter avklaring med repo-eier. De fleste av
   disse er kildebelagt curatorarbeid knyttet til oppskrifter som allerede ligger i godkjenningskøen;
   repo-eier valgte å beholde dem og heller sikre at REGELEN (aldri «innebygd») er fikset for godt.
+- **`deletable` = kun `unused`** (uten utlåner-/pipeline-kø-sjekk): vurdert først, forkastet etter
+  gjennomgang – ville latt admin slette en aktiv datalån-utlåner eller en ingrediens en ferdig
+  kildebelagt (men ikke ennå live-allowlistet) oppskrift trenger, med en permanent, stille konsekvens.
+- **Gjøre `seedPublishedCorpus`/`seedMatvaretabellenTestImport` allowlist-/overlegg-bevisste** (så en
+  reseed aldri kan gjenskape en slettet rad i utgangspunktet): vurdert, utsatt. Leseside-filtreringen
+  (`published-ingredients.ts` + `live-ingredients.ts`) gir samme brukersynlige garanti med mindre
+  endring; å gjøre seed-skriptene selv bevisste er en større, uavhengig oppgave (samme type endring
+  som ADR 0157 gjorde for oppskrifter) som kan tas separat om/når reseed av ingredienskorpuset faktisk
+  blir en gjentakende operasjon.

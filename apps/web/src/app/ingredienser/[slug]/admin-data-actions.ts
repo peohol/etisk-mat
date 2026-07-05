@@ -2,21 +2,24 @@
 
 import { revalidatePath } from "next/cache";
 import type { EvidenceItem } from "@etisk-mat/domain";
-import { IngredientCategory, WelfareSourceAnimal, isUuid } from "@etisk-mat/domain";
+import { IngredientCategory, WelfareSourceAnimal, isFixtureId } from "@etisk-mat/domain";
 import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { EntityNotFoundError, SupabaseIngredientRepository } from "@etisk-mat/repository";
+import { SupabaseIngredientAdminStateRepository, SupabaseIngredientRepository } from "@etisk-mat/repository";
 import { assertAdminAction } from "@/lib/supabase/admin-auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { getIngredientDataBorrowRepository } from "@/lib/supabase/ingredient-data-borrow";
+import {
+  getIngredientDataBorrowRepository,
+  loadIngredientDataBorrows,
+} from "@/lib/supabase/ingredient-data-borrow";
 import { getIngredientDisplayOverrideRepository } from "@/lib/supabase/ingredient-display-override";
 import { getIngredientGapHintRepository } from "@/lib/supabase/ingredient-gap-hint";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
-import { getIngredientAdminStateRepository } from "@/lib/supabase/ingredient-admin-state";
 import { loadPipelineReference } from "@/data/published-recipes";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
-import { isIngredientUsed, resolveIngredientStorageId } from "@/data/ingredient-registry";
+import { resolveIngredientStorageId } from "@/data/ingredient-registry";
 import { publishedRecipes } from "@/lib/recipe-data";
+import { ingredientDeletability } from "@/lib/ingredient-deletability-core";
 
 /*
  * Server actions for admin-verktøyene DIREKTE på ingredienssiden (ADR 0152): datalån («lån data fra
@@ -303,15 +306,18 @@ export async function resetIngredientDisplay(input: {
 // ── Sletting av ubrukt ingrediens ─────────────────────────────────────────────
 
 /**
- * Slett en ingrediens som ikke brukes i noen oppskrift. Gjelder ALLE ingredienser, uansett opprinnelse
- * (ADR 0167) – ingen er unntatt som «innebygd». Bruk-vakt her + fremmednøkkel i databasen som
- * autoritativ stopper.
+ * Slett en ingrediens som ikke trengs lenger. Gjelder ALLE ingredienser, uansett opprinnelse (ADR
+ * 0167) – ingen er unntatt som «innebygd». `ingredientDeletability` (delt med admin-tilleggene på
+ * selve siden) er den autoritative vakten server-siden – vi stoler ikke på en forhåndsberegnet
+ * UI-verdi; fremmednøkkelen i databasen er et siste, uavhengig sikkerhetsnett for direkte oppskrifts-
+ * bruk.
  *
  * Katalog-/korpus-ingredienser (Matvaretabellen + pipeline-utkast) vises fra committede fixtures, ikke
- * fra en databaserad admin alene kan fjerne. For disse: slett databaseraden når (hvis) den finnes
- * (`EntityNotFoundError` er ikke en feil her – ingrediensen kan mangle en egen rad ennå), og lagre i
- * tillegg et permanent slett-overlegg (`ingredient_admin_state`) som filtrerer den bort fra katalogen
- * for godt.
+ * fra en databaserad admin alene kan fjerne. For disse skrives det permanente slett-overlegget
+ * (`ingredient_admin_state`) FØRST – det er overlegget som faktisk skjuler ingrediensen fra katalogen,
+ * så en feilende radsletting etterpå skal ikke kunne etterlate en «mislykket sletting» som likevel er
+ * usynlig. Selve radslettingen er derfor beste-innsats (ingrediensen kan mangle egen rad ennå, eller et
+ * tidligere forsøk kan alt ha fjernet den).
  */
 export async function deleteUnusedIngredient(input: {
   ingredientId: string;
@@ -321,38 +327,49 @@ export async function deleteUnusedIngredient(input: {
   const ingredientId = input.ingredientId.trim();
   if (!ingredientId) return { ok: false, error: "Fant ikke ingrediensen." };
 
-  const isCatalogOrigin = !isUuid(ingredientId);
-  const storageId = resolveIngredientStorageId(ingredientId);
-
-  if (isIngredientUsed(storageId, await publishedRecipes())) {
+  const isCatalogOrigin = isFixtureId(ingredientId);
+  const [dbBorrows, recipes] = await Promise.all([loadIngredientDataBorrows(), publishedRecipes()]);
+  const { deletable } = ingredientDeletability({
+    ingredientId,
+    dbBorrows,
+    recipes,
+    recipeIngredientIds: loadPipelineReference().recipeIngredientIds,
+  });
+  if (!deletable) {
     return {
       ok: false,
-      error: "Ingrediensen er i bruk i minst én oppskrift og kan ikke slettes.",
+      error: "Ingrediensen trengs fortsatt et annet sted og kan ikke slettes.",
     };
   }
 
   const client = createSupabaseAdminClient();
   if (!client) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
 
-  try {
-    await SupabaseIngredientRepository.fromSupabaseClient(client).delete(storageId);
-  } catch (error) {
-    if (!isCatalogOrigin || !(error instanceof EntityNotFoundError)) {
+  const storageId = resolveIngredientStorageId(ingredientId);
+
+  if (isCatalogOrigin) {
+    try {
+      await SupabaseIngredientAdminStateRepository.fromSupabaseClient(client).markDeleted({
+        ingredientKey: ingredientId,
+        createdAt: new Date().toISOString(),
+      });
+    } catch {
+      return { ok: false, error: "Klarte ikke å slette ingrediensen. Prøv igjen." };
+    }
+    try {
+      await SupabaseIngredientRepository.fromSupabaseClient(client).delete(storageId);
+    } catch {
+      // Beste innsats: katalog-ingrediensen kan mangle egen databaserad, eller raden kan alt være
+      // fjernet av et tidligere forsøk – overlegget over er alene det som avgjør synligheten nå.
+    }
+  } else {
+    try {
+      await SupabaseIngredientRepository.fromSupabaseClient(client).delete(storageId);
+    } catch {
       return {
         ok: false,
         error: "Klarte ikke å slette ingrediensen (den kan være i bruk et sted). Prøv igjen.",
       };
-    }
-    // Katalog-ingrediensen har ingen egen databaserad ennå – overlegget under er nok til å skjule den.
-  }
-
-  if (isCatalogOrigin) {
-    const overlayRepo = getIngredientAdminStateRepository();
-    if (!overlayRepo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
-    try {
-      await overlayRepo.markDeleted({ ingredientKey: ingredientId, createdAt: new Date().toISOString() });
-    } catch {
-      return { ok: false, error: "Klarte ikke å slette ingrediensen. Prøv igjen." };
     }
   }
 

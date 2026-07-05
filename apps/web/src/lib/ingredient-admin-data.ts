@@ -6,8 +6,10 @@ import { INGREDIENT_DATA_BORROWS, matvaretabellenImport } from "@etisk-mat/matva
 import { loadIngredientDataBorrows } from "@/lib/supabase/ingredient-data-borrow";
 import { loadIngredientWelfareSources } from "@/lib/supabase/ingredient-welfare-source";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
-import { recipeUsageByStorageId, resolveIngredientStorageId } from "@/data/ingredient-registry";
+import { recipeUsageByStorageId } from "@/data/ingredient-registry";
 import { publishedRecipes } from "@/lib/recipe-data";
+import { loadPipelineReference } from "@/data/published-recipes";
+import { ingredientDeletability } from "@/lib/ingredient-deletability-core";
 import type {
   CurrentBorrowView,
   LenderOption,
@@ -53,6 +55,8 @@ export interface IngredientAdminExtras {
   welfareEligible: boolean;
   welfareIneligibleReason?: string;
   unused: boolean;
+  /** Trygt å slette? `unused` er ikke nok alene – se under. */
+  deletable: boolean;
 }
 
 /** Admin-tilleggene for én ingrediensside. */
@@ -93,12 +97,12 @@ export async function buildIngredientAdminExtras(input: {
     ? "Dette er et utenlandsk meieriprodukt (f.eks. parmesan) – de norske dyrevelferdsvurderingene gjelder ikke for det."
     : undefined;
 
-  // Bruk: er ingrediensen referert av noen publisert oppskrift? `resolveIngredientStorageId` broer
-  // katalog-/korpus-id-er (fixture-id-er) til lagrings-id og er identitet for id-er som allerede er
-  // uuid-er, så broen kan brukes uansett hvor ingrediensen stammer fra.
-  const usage = recipeUsageByStorageId(recipes);
-  const storageId = resolveIngredientStorageId(input.ingredientId);
-  const unused = (usage.get(storageId) ?? 0) === 0;
+  const { unused, deletable } = ingredientDeletability({
+    ingredientId: input.ingredientId,
+    dbBorrows,
+    recipes,
+    recipeIngredientIds: loadPipelineReference().recipeIngredientIds,
+  });
 
   return {
     lenders: LENDERS,
@@ -112,8 +116,8 @@ export async function buildIngredientAdminExtras(input: {
       : null,
     welfareEligible,
     ...(welfareIneligibleReason ? { welfareIneligibleReason } : {}),
-    // Enhver ubrukt ingrediens kan slettes – ingen ingrediens er unntatt som «innebygd» (ADR 0167).
     unused,
+    deletable,
   };
 }
 

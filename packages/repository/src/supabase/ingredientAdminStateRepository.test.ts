@@ -8,10 +8,15 @@ import { RepositoryValidationError } from "../errors";
 
 const TS = "2026-07-05T00:00:00.000Z";
 
-/** Fake store som speiler DB-semantikken: PK på ingredient_key via upsert. */
+/**
+ * Fake store som speiler DB-semantikken: PK på ingredient_key via upsert med `ignoreDuplicates`
+ * (samme som `createSupabaseIngredientAdminStateStore`) – en rad som alt finnes IGNORERES, så
+ * `created_at` aldri skyves fremover av et nytt slett-forsøk.
+ */
 class FakeStore implements IngredientAdminStateRowStore {
   readonly rows = new Map<string, IngredientAdminStateRow>(); // nøkkel: ingredient_key
   async upsertByKey(row: IngredientAdminStateRow): Promise<void> {
+    if (this.rows.has(row.ingredient_key)) return;
     this.rows.set(row.ingredient_key, row);
   }
   async selectAll(): Promise<IngredientAdminStateRow[]> {
@@ -32,11 +37,15 @@ describe("SupabaseIngredientAdminStateRepository", () => {
     expect(await r.list()).toHaveLength(1);
   });
 
-  it("markDeleted er idempotent (samme nøkkel = samme rad)", async () => {
+  it("markDeleted er idempotent (samme nøkkel = samme rad, created_at skyves ikke fremover)", async () => {
     const { repo: r, store } = repo();
     await r.markDeleted({ ingredientKey: "ing-pico-de-gallo", createdAt: TS });
-    await r.markDeleted({ ingredientKey: "ing-pico-de-gallo", createdAt: TS });
+    await r.markDeleted({
+      ingredientKey: "ing-pico-de-gallo",
+      createdAt: "2026-07-06T00:00:00.000Z",
+    });
     expect(store.rows.size).toBe(1);
+    expect(store.rows.get("ing-pico-de-gallo")?.created_at).toBe(TS);
   });
 
   it("avviser ugyldig input", async () => {

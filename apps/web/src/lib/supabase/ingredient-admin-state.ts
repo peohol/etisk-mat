@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { deletedIngredientKeys } from "@etisk-mat/domain";
 import { SupabaseIngredientAdminStateRepository } from "@etisk-mat/repository";
 import { createSupabaseAdminClient } from "./admin";
 
@@ -15,14 +17,17 @@ export function getIngredientAdminStateRepository(): SupabaseIngredientAdminStat
   return client ? SupabaseIngredientAdminStateRepository.fromSupabaseClient(client) : null;
 }
 
-/** Fixture-id-ene til alle slettede katalog-ingredienser (tomt sett hvis Supabase ikke er tilgjengelig). */
-export async function loadDeletedIngredientKeys(): Promise<ReadonlySet<string>> {
+/**
+ * Fixture-id-ene til alle slettede katalog-ingredienser (tomt sett hvis Supabase ikke er
+ * tilgjengelig). Request-memoisert (`react`-cache, samme mønster som `loadActiveBorrowExpansion`):
+ * flere lesesteder i én forespørsel (katalogen, live-ingrediens-lesingen, søk) deler ett DB-kall.
+ */
+export const loadDeletedIngredientKeys = cache(async (): Promise<ReadonlySet<string>> => {
   const repo = getIngredientAdminStateRepository();
   if (!repo) return new Set();
   try {
-    const states = await repo.list();
-    return new Set(states.map((state) => state.ingredientKey));
+    return deletedIngredientKeys(await repo.list());
   } catch {
     return new Set();
   }
-}
+});

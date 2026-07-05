@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   INGREDIENT_CATEGORY_ORDER,
   canonicalIngredientOptions,
+  excludeDeletedIngredients,
   publishedIngredientBySlug,
   publishedIngredients,
   resolveCanonicalIngredientId,
@@ -95,6 +96,25 @@ describe("ingrediens-katalogen speiler de publiserte oppskriftene", () => {
     // Ingrediens uten registrert synonym gir tom liste (ingen feil).
     const salt = publishedIngredients.find((ingredient) => ingredient.slug === "salt");
     expect(aliasesFor(salt!.id)).toEqual([]);
+  });
+});
+
+describe("excludeDeletedIngredients (ADR 0167)", () => {
+  it("no-op når ingen er slettet (samme liste)", () => {
+    const list = publishedIngredients.slice(0, 3);
+    expect(excludeDeletedIngredients(list, new Set())).toBe(list);
+  });
+
+  it("fjerner ingrediensene i det slettede settet, beholder resten", () => {
+    const [first, second, third] = publishedIngredients;
+    const result = excludeDeletedIngredients([first!, second!, third!], new Set([first!.id]));
+    expect(result.map((i) => i.id)).toEqual([second!.id, third!.id]);
+  });
+
+  it("er en no-op når det slettede settet ikke treffer noen i listen", () => {
+    const list = publishedIngredients.slice(0, 2);
+    const result = excludeDeletedIngredients(list, new Set(["ing-finnes-ikke"]));
+    expect(result).toEqual(list);
   });
 });
 

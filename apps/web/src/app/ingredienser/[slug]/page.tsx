@@ -833,7 +833,11 @@ export default async function IngredientDetailPage({
 
       {/* Admin (ADR 0152): «ikke i bruk»-melding nederst, med sletting for databasens egne rader. */}
       {adminExtras?.unused ? (
-        <UnusedIngredientAdminModule ingredientId={ingredient.id} name={ingredient.canonicalName} />
+        <UnusedIngredientAdminModule
+          ingredientId={ingredient.id}
+          name={ingredient.canonicalName}
+          deletable={adminExtras.deletable}
+        />
       ) : null}
     </div>
   );
