@@ -53,16 +53,11 @@ export interface IngredientAdminExtras {
   welfareEligible: boolean;
   welfareIneligibleReason?: string;
   unused: boolean;
-  deletable: boolean;
 }
 
-/**
- * Admin-tilleggene for én ingrediensside. `isCatalog` = katalog-/korpusingrediens (fixture-id);
- * ellers en live databaserad (uuid).
- */
+/** Admin-tilleggene for én ingrediensside. */
 export async function buildIngredientAdminExtras(input: {
   ingredientId: string;
-  isCatalog: boolean;
 }): Promise<IngredientAdminExtras> {
   const [dbBorrows, dbWelfare, recipes] = await Promise.all([
     loadIngredientDataBorrows(),
@@ -98,11 +93,11 @@ export async function buildIngredientAdminExtras(input: {
     ? "Dette er et utenlandsk meieriprodukt (f.eks. parmesan) – de norske dyrevelferdsvurderingene gjelder ikke for det."
     : undefined;
 
-  // Bruk: er ingrediensen referert av noen publisert oppskrift? Katalog-id-er broes til lagrings-id.
+  // Bruk: er ingrediensen referert av noen publisert oppskrift? `resolveIngredientStorageId` broer
+  // katalog-/korpus-id-er (fixture-id-er) til lagrings-id og er identitet for id-er som allerede er
+  // uuid-er, så broen kan brukes uansett hvor ingrediensen stammer fra.
   const usage = recipeUsageByStorageId(recipes);
-  const storageId = input.isCatalog
-    ? resolveIngredientStorageId(input.ingredientId)
-    : input.ingredientId;
+  const storageId = resolveIngredientStorageId(input.ingredientId);
   const unused = (usage.get(storageId) ?? 0) === 0;
 
   return {
@@ -117,9 +112,8 @@ export async function buildIngredientAdminExtras(input: {
       : null,
     welfareEligible,
     ...(welfareIneligibleReason ? { welfareIneligibleReason } : {}),
+    // Enhver ubrukt ingrediens kan slettes – ingen ingrediens er unntatt som «innebygd» (ADR 0167).
     unused,
-    // Kun databasens egne (live) ingredienser kan slettes; katalogen er innebygd.
-    deletable: !input.isCatalog && unused,
   };
 }
 

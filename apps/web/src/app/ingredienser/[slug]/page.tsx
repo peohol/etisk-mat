@@ -474,10 +474,7 @@ export default async function IngredientDetailPage({
     : new Map<string, never>();
   // Admin-tilleggene (ADR 0152): datalån, kildedyr og «ikke i bruk» redigeres direkte på siden.
   const adminExtras = isAdmin
-    ? await buildIngredientAdminExtras({
-        ingredientId: ingredient.id,
-        isCatalog: Boolean(published),
-      })
+    ? await buildIngredientAdminExtras({ ingredientId: ingredient.id })
     : null;
   // Fase 5 opprinnelig: modulen viste seg KUN når dimensjonen manglet data. Admin trenger også å kunne
   // be agentene HENTE PÅ NYTT når dataen finnes (f.eks. oppdatert pris) – ellers er det ingen vei til en
@@ -836,11 +833,7 @@ export default async function IngredientDetailPage({
 
       {/* Admin (ADR 0152): «ikke i bruk»-melding nederst, med sletting for databasens egne rader. */}
       {adminExtras?.unused ? (
-        <UnusedIngredientAdminModule
-          ingredientId={ingredient.id}
-          name={ingredient.canonicalName}
-          deletable={adminExtras.deletable}
-        />
+        <UnusedIngredientAdminModule ingredientId={ingredient.id} name={ingredient.canonicalName} />
       ) : null}
     </div>
   );
