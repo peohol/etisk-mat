@@ -6,8 +6,10 @@ import { INGREDIENT_DATA_BORROWS, matvaretabellenImport } from "@etisk-mat/matva
 import { loadIngredientDataBorrows } from "@/lib/supabase/ingredient-data-borrow";
 import { loadIngredientWelfareSources } from "@/lib/supabase/ingredient-welfare-source";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
-import { recipeUsageByStorageId, resolveIngredientStorageId } from "@/data/ingredient-registry";
+import { recipeUsageByStorageId } from "@/data/ingredient-registry";
 import { publishedRecipes } from "@/lib/recipe-data";
+import { loadPipelineReference } from "@/data/published-recipes";
+import { ingredientDeletability } from "@/lib/ingredient-deletability-core";
 import type {
   CurrentBorrowView,
   LenderOption,
@@ -53,16 +55,13 @@ export interface IngredientAdminExtras {
   welfareEligible: boolean;
   welfareIneligibleReason?: string;
   unused: boolean;
+  /** Trygt å slette? `unused` er ikke nok alene – se under. */
   deletable: boolean;
 }
 
-/**
- * Admin-tilleggene for én ingrediensside. `isCatalog` = katalog-/korpusingrediens (fixture-id);
- * ellers en live databaserad (uuid).
- */
+/** Admin-tilleggene for én ingrediensside. */
 export async function buildIngredientAdminExtras(input: {
   ingredientId: string;
-  isCatalog: boolean;
 }): Promise<IngredientAdminExtras> {
   const [dbBorrows, dbWelfare, recipes] = await Promise.all([
     loadIngredientDataBorrows(),
@@ -98,12 +97,12 @@ export async function buildIngredientAdminExtras(input: {
     ? "Dette er et utenlandsk meieriprodukt (f.eks. parmesan) – de norske dyrevelferdsvurderingene gjelder ikke for det."
     : undefined;
 
-  // Bruk: er ingrediensen referert av noen publisert oppskrift? Katalog-id-er broes til lagrings-id.
-  const usage = recipeUsageByStorageId(recipes);
-  const storageId = input.isCatalog
-    ? resolveIngredientStorageId(input.ingredientId)
-    : input.ingredientId;
-  const unused = (usage.get(storageId) ?? 0) === 0;
+  const { unused, deletable } = ingredientDeletability({
+    ingredientId: input.ingredientId,
+    dbBorrows,
+    recipes,
+    recipeIngredientIds: loadPipelineReference().recipeIngredientIds,
+  });
 
   return {
     lenders: LENDERS,
@@ -118,8 +117,7 @@ export async function buildIngredientAdminExtras(input: {
     welfareEligible,
     ...(welfareIneligibleReason ? { welfareIneligibleReason } : {}),
     unused,
-    // Kun databasens egne (live) ingredienser kan slettes; katalogen er innebygd.
-    deletable: !input.isCatalog && unused,
+    deletable,
   };
 }
 
