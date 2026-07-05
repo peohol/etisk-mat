@@ -9,7 +9,7 @@ import { getIngredientDisplayOverrideRepository } from "@/lib/supabase/ingredien
 /*
  * Server actions for admin-redigering av matvarekategoriene på ingrediensoversikten (innholdsfortegnelse
  * + gruppering). Kategoriene er et presentasjonslag; endring av navn/rekkefølge/instruks rører ALDRI
- * den semantiske `IngredientCategory` eller noe deterministisk tall. UNNTAK (ADR 0167, repo-eier-valg):
+ * den semantiske `IngredientCategory` eller noe deterministisk tall. UNNTAK (ADR 0168, repo-eier-valg):
  * å FLYTTE en ingrediens inn i en STANDARDkategori retter også den bakenforliggende (skårings)kategorien
  * via visningsoverlegget (ADR 0166) – custom-kategorier endrer bare visningen. Alle actions krever admin.
  */

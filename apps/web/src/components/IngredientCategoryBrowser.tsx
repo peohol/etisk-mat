@@ -33,7 +33,7 @@ import {
  *
  * Kategoriene er et presentasjonslag oppå den semantiske `IngredientCategory` (som driver skåring).
  * Å dra en ingrediens inn i en STANDARDkategori retter også den bakenforliggende kategorien
- * (server-side, ADR 0166/0167); custom-kategorier endrer bare visningen.
+ * (server-side, ADR 0166/0168); custom-kategorier endrer bare visningen.
  */
 
 /** Ingrediens slik den vises i oversikten (id-en er nøkkelen for plassering og dra-og-slipp). */
