@@ -35,6 +35,15 @@ describe("RecipeCandidate", () => {
       false,
     );
   });
+
+  it("avviser ikke-http(s)-skjemaer i sourceUrl (javascript:/data:) – lenke-injeksjon", () => {
+    expect(
+      RecipeCandidate.safeParse({ ...validCandidate, sourceUrl: "javascript:alert(1)" }).success,
+    ).toBe(false);
+    expect(
+      RecipeCandidate.safeParse({ ...validCandidate, sourceUrl: "data:text/html,<script>" }).success,
+    ).toBe(false);
+  });
 });
 
 describe("statusmaskinen (ADR 0052)", () => {

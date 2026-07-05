@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Id, IsoDateTime } from "./common";
+import { Id, IsoDateTime, isHttpUrl } from "./common";
 
 /**
  * Kandidat-statusmaskinen for oppskriftspipelinen (ADR 0052).
@@ -104,7 +104,7 @@ export const RecipeCandidate = z.object({
   /** Godkjent kilde (SourceRecord) kandidaten kommer fra. Krav: approved + full + recipe (ADR 0051). */
   sourceRecordId: Id,
   /** Kandidatens kilde-URL. */
-  sourceUrl: z.string().url(),
+  sourceUrl: z.string().url().refine(isHttpUrl, "sourceUrl må være en http(s)-adresse."),
   /** Deterministisk fingeravtrykk (URL-/tittel-hash) for dedup-forfilteret og arkivoppslag. */
   fingerprint: z.string().min(1),
   /** Snapshot av råinnholdet (settes ved `fetched`). */
@@ -160,7 +160,7 @@ export const RejectedCandidate = z
     candidateId: Id.optional(),
     /** Fingeravtrykk (samme som RecipeCandidate.fingerprint) – oppslagsnøkkelen for crawleren. */
     fingerprint: z.string().min(1),
-    sourceUrl: z.string().url().optional(),
+    sourceUrl: z.string().url().refine(isHttpUrl, "sourceUrl må være en http(s)-adresse.").optional(),
     reason: RejectedCandidateReason,
     /** Etikk-skåren (0–100) som utløste forkastningen. */
     ethicsScore: z.number().min(0).max(100).optional(),

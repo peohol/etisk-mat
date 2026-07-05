@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { loadPipelineAdminData, statusNextAction } from "./pipeline-admin";
+import { isSafePipelineSegment, loadPipelineAdminData, statusNextAction } from "./pipeline-admin";
 
 const TS = "2026-06-13T00:00:00.000Z";
 
@@ -22,6 +22,20 @@ async function write(sub: string, name: string, value: unknown): Promise<void> {
 
 afterEach(() => {
   // mkdtemp-kataloger ryddes av OS-en; ingen eksplisitt opprydding nødvendig her.
+});
+
+describe("isSafePipelineSegment (sti-traverserings-vern for pipeline-lesere)", () => {
+  it("godtar vanlige kandidat-/oppskrifts-id-er", () => {
+    for (const ok of ["cand-1", "recipe-havregrot", "3f9a1c2e-0000-4000-8000-000000000000"]) {
+      expect(isSafePipelineSegment(ok)).toBe(true);
+    }
+  });
+
+  it("avviser sti-separatorer, null-byte og tom streng", () => {
+    for (const bad of ["", "../evil", "../../etc/passwd", "a/b", "foo\\bar", "with\0null"]) {
+      expect(isSafePipelineSegment(bad)).toBe(false);
+    }
+  });
 });
 
 describe("loadPipelineAdminData", () => {

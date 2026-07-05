@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { safeNextPath } from "@/lib/auth/safe-next";
+import { resolveSiteUrl } from "@/lib/site-url";
 
 export interface AuthFormState {
   error?: string;
@@ -69,20 +69,15 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
   redirect(safeNextPath(formData.get("neste")?.toString()));
 }
 
-/** Origin for denne forespørselen (for redirect-lenker i e-poster). Vercel setter x-forwarded-*. */
-async function requestOrigin(): Promise<string> {
-  const headerStore = await headers();
-  const origin = headerStore.get("origin");
-  if (origin) return origin;
-  const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host") ?? "";
-  const proto = headerStore.get("x-forwarded-proto") ?? "https";
-  return `${proto}://${host}`;
-}
-
 /**
  * «Glemt passord»: sender en e-post med lenke som til slutt lander på /auth/reset (der brukeren
  * setter nytt passord). Svarer ALLTID nøytralt («hvis adressen er registrert …») – uavhengig av om
  * e-posten finnes – så skjemaet ikke kan brukes til å sjekke hvem som har konto.
+ *
+ * `redirectTo` bygges fra den KANONISKE side-URL-en (resolveSiteUrl → SITE_URL/VERCEL_*), ALDRI fra
+ * request-headere (Origin/Host/X-Forwarded-*). Header-avledning ville latt en angriper forgifte
+ * reset-lenken (peke den mot eget domene) ved å sende offerets e-post med forfalsket Host. Kanonisk
+ * URL fjerner den avhengigheten helt; Supabase sin redirect-allowlist er uansett andre forsvarslinje.
  *
  * Lenkeflyt: «Reset password»-e-postmalen bør peke på token_hash-flyten
  * (`{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/auth/reset`) –
@@ -101,7 +96,7 @@ export async function requestPasswordReset(
   if (!email) return { error: "Oppgi e-postadressen din." };
 
   const { error } = await client.auth.resetPasswordForEmail(email, {
-    redirectTo: `${await requestOrigin()}/auth/callback?next=/auth/reset`,
+    redirectTo: `${resolveSiteUrl()}/auth/callback?next=/auth/reset`,
   });
   // Rate limit er verdt å vise; alt annet får det nøytrale svaret (ingen e-post-enumerering).
   if (error && error.message.toLowerCase().includes("rate limit")) {
@@ -166,10 +161,27 @@ const USER_OWNED_TABLES = [
 /**
  * Sletter brukerens konto OG alle data knyttet til den (vurderinger, favoritter, preferanser).
  * Krever service_role (auth.admin). Logger ut og sender til /konto etterpå.
+ *
+ * Handlingen er UGJENKALLELIG, så vi krever re-autentisering med nåværende passord (samme mønster
+ * som changePassword). Da holder det ikke med en kapret økt/CSRF alene for å slette kontoen; man må
+ * kjenne passordet. Passordet tas kun til verifisering og lagres/logges aldri.
  */
-export async function deleteAccount(): Promise<AuthFormState> {
+export async function deleteAccount(currentPassword: string): Promise<AuthFormState> {
   const user = await getAuthenticatedUser();
   if (!user) return { error: "Du er ikke logget inn." };
+
+  const password = typeof currentPassword === "string" ? currentPassword : "";
+  if (!password) return { error: "Skriv inn passordet ditt for å bekrefte slettingen." };
+
+  // Re-autentiser: feil passord → avbryt før noe slettes.
+  const authClientForCheck = await createSupabaseAuthClient();
+  if (!authClientForCheck) return NOT_CONFIGURED;
+  const { error: reauthError } = await authClientForCheck.auth.signInWithPassword({
+    email: user.email,
+    password,
+  });
+  if (reauthError) return { error: "Feil passord." };
+
   const admin = createSupabaseAdminClient();
   if (!admin) return NOT_CONFIGURED;
 

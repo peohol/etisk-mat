@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Id, IsoDate, IsoDateTime } from "./common";
+import { Id, IsoDate, IsoDateTime, isHttpUrl } from "./common";
 
 /** Type kilde en opplysning stammer fra. */
 export const SourceType = z.enum([
@@ -34,7 +34,7 @@ export const SourceMetadata = z.object({
   sourceRecordId: Id.optional(),
   sourceType: SourceType,
   title: z.string().min(1),
-  url: z.string().url().optional(),
+  url: z.string().url().refine(isHttpUrl, "URL må være en http(s)-adresse.").optional(),
   publisher: z.string().min(1).optional(),
   authors: z.array(z.string().min(1)).optional(),
   publishedAt: IsoDate.optional(),
@@ -98,7 +98,7 @@ export const SourceRecord = z
     title: z.string().min(1),
     sourceType: SourceType,
     publisher: z.string().min(1).optional(),
-    url: z.string().url().optional(),
+    url: z.string().url().refine(isHttpUrl, "URL må være en http(s)-adresse.").optional(),
     license: z.string().min(1).optional(),
     sourceVersion: z.string().min(1).optional(),
     reliabilityTier: SourceReliabilityTier.default("unknown"),

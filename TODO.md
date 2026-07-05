@@ -166,6 +166,30 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   Et tredje funn (fill-in gir tom mal for en 100 %-uspesifisert-mengde-oppskrift som «Stekt ris») er
   nå LØST (2026-07-03, ADR 0163/0164): slike maler rutes til `needs_review` med «uklar mengde»-blockere
   i stedet for datautfyllings-køen – se «Oppfølging fra Fase A-kjøringen».
+- ✅ **Defensiv sikkerhetsgjennomgang av hele appen (2026-07-05):** grundig gjennomgang (auth/authz,
+  Supabase/RLS, secrets, API/server actions, klient/server-grense, XSS, SSRF, headers, avhengigheter,
+  logging). Ingen kritiske/høye funn – arkitekturen er solid (RLS på alle 36 tabeller, ingen
+  `SECURITY DEFINER`, tre-lags admin-vakt, alt brukerdata er øktforankret + RLS, ingen hardkodede
+  secrets, `next@15.5.19` patchet mot CVE-2025-29927, ingen `dangerouslySetInnerHTML`). Fikset:
+  (1) **Kryss-bruker-lekkasje** – `user_ratings`/`favorites` SELECT strammet fra `using (true)` til
+  `auth.uid() = user_id` (migrasjon `20260705120000`; aggregater leses uansett via service_role);
+  (2) **Sikkerhetsheadere** i `next.config.mjs` (HSTS, X-Frame-Options: DENY, nosniff, Referrer-Policy,
+  Permissions-Policy, en trygg CSP med base-uri/object-src/frame-ancestors/form-action, `poweredByHeader:
+  false`); (3) **Sti-traversering** – LLM-styrt `recipe.id`/`ingredient.id` som filnavn i pipelinen
+  vernes nå med `assertSafePathSegment` (fail-closed) i `fileStores.ts`, og web-pipeline-leserne med
+  `isSafePipelineSegment`; (4) **Reset-lenke-forgiftning** – passord-reset bygger nå `redirectTo` fra
+  kanonisk `resolveSiteUrl()`, ikke request-headere; (5) **Re-autentisering ved kontosletting** (krever
+  passord, som passordbytte); (6) **Lenke-injeksjon** – `Source`/`RecipeCandidate`/`ExtractedRecipe`
+  URL-skjemaer strammet til `isHttpUrl` (avviser `javascript:`/`data:`); (7) `.max()`-grenser på admin-
+  fritekst; (8) `auth/confirm` bruker nå delt `safeNextPath`; (9) **Funksjons-EXECUTE** revokes eksplisitt
+  fra `anon`/`authenticated` (migrasjon `20260705130000`, defense-in-depth før ev. `SECURITY DEFINER`) –
+  `prepare.sql` speiler nå Supabase-default-grantene så `verify.sql` faktisk håndhever det; (10) bilde-
+  verten i `next/image` snevret fra `*.supabase.co` til prosjektets vert. Nye regresjonstester dekker
+  URL-innstramming, sti-traversering og segment-vernet. **Gjenstår (manuelt/anbefalt):** i Supabase-
+  dashbordet – stram redirect-allowlist (Authentication → URL Configuration), skru på «leaked password
+  protection» + rimelig OTP-utløp; i repoet ved anledning – bump dev-avhengigheter (`vitest`→3.2.6+,
+  `postcss`→8.5.10+ via overrides) og SHA-pinn GitHub Actions, vurder Dependabot/CodeQL, og en full
+  script-CSP med nonce (krever UI-testing). Detaljer i sikkerhetsrapporten i PR-en.
 
 **Fortsatt bevisst ikke i drift:**
 - Inngest-*kjøring* (workflow-definisjoner finnes i `apps/worker`, men ingen serve-/registrering ennå).

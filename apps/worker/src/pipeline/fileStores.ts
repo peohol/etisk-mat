@@ -138,6 +138,7 @@ export async function saveImportedRecipe(
   imported: ImportedRecipeFile,
 ): Promise<void> {
   validateOrThrow(Recipe, imported.recipe, "Recipe");
+  assertSafePathSegment(imported.recipe.id, "recipe.id");
   await writeJson(path.join(baseDir, "recipes", `${imported.recipe.id}.json`), imported);
 }
 
@@ -281,6 +282,18 @@ function isSafePathSegment(value: string): boolean {
   return value.length > 0 && !/[/\\\0]/.test(value);
 }
 
+/**
+ * Som {@link isSafePathSegment}, men KASTER for et utrygt segment – for SKRIVE-sinks der id-en kommer
+ * fra modell-/agent-output (f.eks. `recipe.id`/`ingredient.id`). `Id`-skjemaet er kun `string.min(1)`,
+ * så en prompt-injeksjon kan i prinsippet be modellen emittere `"id": "../../.."`; da skal pipeline
+ * feile høylytt (fail-closed) i stedet for å skrive filen utenfor artefaktmappa. Sikkerhetsgjennomgang.
+ */
+function assertSafePathSegment(value: string, label: string): void {
+  if (!isSafePathSegment(value)) {
+    throw new Error(`Utrygt ${label} som filnavn (mulig sti-traversering): ${JSON.stringify(value)}`);
+  }
+}
+
 /** Leser admin-innlagte bevis (enter_data, ADR 0113) for én ingrediens (tom liste hvis ingen artefakt). */
 export async function loadAdminEvidence(
   baseDir: string,
@@ -402,6 +415,7 @@ export async function saveGuidedSteps(
  * senere steg (dedup-grunnlag) og arkivet er avhengige av.
  */
 export async function updateImportedRecipe(baseDir: string, recipe: Recipe): Promise<void> {
+  assertSafePathSegment(recipe.id, "recipe.id");
   const file = path.join(baseDir, "recipes", `${recipe.id}.json`);
   const raw = (await readJson(file)) as ImportedRecipeFile;
   await writeJson(file, {
@@ -608,12 +622,14 @@ export function createFilePipelineStores(
       },
       saveDraft: async (ingredient) => {
         const validated = validateOrThrow(Ingredient, ingredient, "Ingredient");
+        assertSafePathSegment(validated.id, "ingredient.id");
         await writeJson(path.join(baseDir, "ingredients", `${validated.id}.json`), validated);
       },
       getById: async (ingredientId): Promise<Ingredient | undefined> => {
         // Plattformkorpus (Matvaretabellen-importen, med tetthet/gram-per-stykk) først, så utkast.
         const fromImport = matvaretabellenImport.ingredients.find((i) => i.id === ingredientId);
         if (fromImport) return fromImport;
+        if (!isSafePathSegment(ingredientId)) return undefined;
         const draftPath = path.join(baseDir, "ingredients", `${ingredientId}.json`);
         if (!existsSync(draftPath)) return undefined;
         return validateOrThrow(Ingredient, await readJson(draftPath), "Ingredient");
@@ -721,6 +737,7 @@ export function createFilePipelineStores(
         const ingredientId =
           bundle.attributeProvenance[0]?.subjectId ?? bundle.evidence[0]?.subjectId;
         if (ingredientId === undefined) return; // ingenting å lagre
+        assertSafePathSegment(ingredientId, "ingredient.id");
         const evidence = bundle.evidence.map((item) =>
           validateOrThrow(EvidenceItem, item, "EvidenceItem"),
         );
@@ -733,6 +750,7 @@ export function createFilePipelineStores(
         });
       },
       listFor: async (ingredientId) => {
+        if (!isSafePathSegment(ingredientId)) return { evidence: [], attributeProvenance: [] };
         const file = path.join(baseDir, "mass-facts", `${ingredientId}.json`);
         if (!existsSync(file)) return { evidence: [], attributeProvenance: [] };
         const raw = (await readJson(file)) as {

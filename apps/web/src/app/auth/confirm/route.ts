@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createSupabaseAuthClient } from "@/lib/supabase/server";
+import { safeNextPath } from "@/lib/auth/safe-next";
 
 /**
  * E-postbekreftelse via token_hash (anbefalt server-side OTP-flyt for @supabase/ssr). Brukes når
@@ -14,9 +15,8 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
-  // Tillat kun relative stier med ÉN ledende skråstrek («//evil.com» er protokoll-relativt).
-  const rawNext = searchParams.get("next") ?? "/konto";
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/konto";
+  // Kun interne stier som redirect-mål (hindrer åpen redirect); samme sanering som /auth/callback.
+  const next = safeNextPath(searchParams.get("next"));
 
   if (tokenHash && type) {
     const client = await createSupabaseAuthClient();

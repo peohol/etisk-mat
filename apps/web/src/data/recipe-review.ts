@@ -15,6 +15,7 @@ import { Ingredient } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import {
   findPipelineDir,
+  isSafePipelineSegment,
   loadPipelineAdminData,
   readJsonFile,
   readJsonFiles,
@@ -101,8 +102,9 @@ export function loadRecipeReviewDetail(
     explanationCaveats: [],
   };
 
-  // Oppskriften (med kilde-ingredienslinjene, som er lesbare for mennesker).
-  if (candidate.recipeId) {
+  // Oppskriften (med kilde-ingredienslinjene, som er lesbare for mennesker). recipeId er utledet av
+  // agent-output; segment-vern hindrer at en crafted id leser utenfor `recipes/` (sti-traversering).
+  if (candidate.recipeId && isSafePipelineSegment(candidate.recipeId)) {
     const recipeRaw = readJsonFile(path.join(baseDir, "recipes", `${candidate.recipeId}.json`));
     if (recipeRaw && typeof recipeRaw === "object") {
       const wrapper = recipeRaw as { recipe?: unknown; sourceIngredientLines?: unknown };
@@ -189,6 +191,7 @@ export function loadCandidateRecipe(
 ): Recipe | undefined {
   const candidate = candidateById(candidateId, baseDir);
   if (!candidate || !baseDir || !candidate.recipeId) return undefined;
+  if (!isSafePipelineSegment(candidate.recipeId)) return undefined;
   const recipeRaw = readJsonFile(path.join(baseDir, "recipes", `${candidate.recipeId}.json`));
   if (!recipeRaw || typeof recipeRaw !== "object") return undefined;
   const parsed = Recipe.safeParse((recipeRaw as { recipe?: unknown }).recipe);
