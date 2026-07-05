@@ -1,14 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { isAdminEmail } from "@/lib/supabase/admin-allowlist";
+import { isAdminEmail, isPublicWhenSiteClosed } from "@/lib/supabase/admin-allowlist";
 
 /**
  * Fornyer Supabase-økten (utløpte tokens) på hver forespørsel, slik @supabase/ssr anbefaler, og
- * gjerder inn /admin (lag 0): kun innloggede admins (e-post i `ADMIN_EMAILS`) slipper gjennom.
+ * gjerder inn HELE siden (lag 0): siden er inntil videre stengt for visning – kun innloggede admins
+ * (e-post i `ADMIN_EMAILS`) slipper gjennom. Alle andre sendes til innloggingssiden. Unntaket er
+ * selve innloggings-/auth-flyten (se `isPublicWhenSiteClosed`), ellers kunne ingen logge inn.
  *
- * No-op når Supabase ikke er konfigurert i miljøet (appen virker da som før, uten innlogging – og
- * /admin er åpen for lokal utvikling siden ingenting sensitivt er tilkoblet). Admin Server Actions
- * har i tillegg sin egen vakt (assertAdminAction), så middleware er ikke eneste forsvarslinje.
+ * No-op når Supabase ikke er konfigurert i miljøet (appen virker da som før, uten innlogging –
+ * åpen for lokal utvikling siden ingenting sensitivt er tilkoblet). Admin Server Actions har i
+ * tillegg sin egen vakt (assertAdminAction), så middleware er ikke eneste forsvarslinje.
  */
 export async function middleware(request: NextRequest) {
   const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -33,13 +35,14 @@ export async function middleware(request: NextRequest) {
   // getUser() validerer tokenet mot Supabase og utløser fornyelse ved behov.
   const { data } = await client.auth.getUser();
 
-  // Admin-gjerde: i et konfigurert Supabase-miljø kreves innlogget admin for /admin.
-  if (request.nextUrl.pathname.startsWith("/admin")) {
-    if (!isAdminEmail(data.user?.email)) {
-      const loginUrl = new URL("/konto", request.url);
-      loginUrl.searchParams.set("neste", request.nextUrl.pathname);
-      return NextResponse.redirect(loginUrl);
-    }
+  // Hele siden er inntil videre stengt: i et konfigurert Supabase-miljø kreves innlogget admin for
+  // alt utenom innloggings-/auth-flyten. Andre sendes til innloggingssiden med `neste` satt, så de
+  // kommer tilbake dit de var på vei etter innlogging.
+  const { pathname } = request.nextUrl;
+  if (!isPublicWhenSiteClosed(pathname) && !isAdminEmail(data.user?.email)) {
+    const loginUrl = new URL("/konto", request.url);
+    loginUrl.searchParams.set("neste", pathname);
+    return NextResponse.redirect(loginUrl);
   }
 
   return response;

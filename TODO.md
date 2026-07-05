@@ -7,6 +7,9 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 **Bygd siden første grunnmur:**
 - ✅ Database/persistens: Supabase/Postgres koblet til, 52 migrasjoner (ADR 0011–0018 m.fl.).
 - ✅ Autentisering og brukerkontoer: Supabase Auth (konto, favoritter, handleliste, admin). ADR 0047/0105.
+- 🔒 **Hele siden er inntil videre STENGT for visning (kun innlogget admin, ADR 0166).** Middleware
+  gjerder inn alt utenom innloggings-/auth-flyten (`isPublicWhenSiteClosed`); `robots.txt` disallow-alt.
+  Å gjenåpne for publikum senere = snevre inn `isPublicWhenSiteClosed` til det som skal være offentlig.
 - ✅ Versjonerte, kildeforankrede skåringsformler (helse `health@1.3.0` inkl. kostråd-matgruppe, miljø,
   dyrevelferd, etikk). Publiserte eksempel-/placeholderskår merkes `isExampleData` der det gjelder.
 - ✅ Kontrollert datainnhenting fra godkjente kilder (Matvaretabellen, SSB, Helsedirektoratet,

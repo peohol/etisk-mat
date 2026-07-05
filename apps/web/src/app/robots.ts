@@ -7,9 +7,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
-        // Admin-flaten er uansett auth-gatet, men skal ikke indekseres.
-        disallow: "/admin",
+        // Siden er inntil videre stengt for visning (kun innlogget admin). Ikke indekser noe.
+        disallow: "/",
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
