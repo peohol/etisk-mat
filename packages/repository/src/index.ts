@@ -125,6 +125,19 @@ export type {
   IngredientDisplayOverrideRowStore,
 } from "./supabase/ingredientDisplayOverrideRow";
 
+// Supabase-backet FoodCategory-repository (admin-redigerbare matvarekategorier + plasseringer).
+export { SupabaseFoodCategoryRepository } from "./supabase/foodCategoryRepository";
+export { createSupabaseFoodCategoryStore } from "./supabase/foodCategoryStore";
+export {
+  fromFoodCategoryRow,
+  fromIngredientCategoryPlacementRow,
+} from "./supabase/foodCategoryRow";
+export type {
+  FoodCategoryRow,
+  FoodCategoryRowStore,
+  IngredientCategoryPlacementRow,
+} from "./supabase/foodCategoryRow";
+
 // Supabase-backet IngredientGapHint-repository («fyll hull»-hint til agent-innboksen; Fase 5).
 export { SupabaseIngredientGapHintRepository } from "./supabase/ingredientGapHintRepository";
 export { createSupabaseIngredientGapHintStore } from "./supabase/ingredientGapHintStore";

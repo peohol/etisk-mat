@@ -22,6 +22,7 @@ export * from "./reviewInstruction";
 export * from "./enteredEvidence";
 export * from "./ingredientDataBorrow";
 export * from "./ingredientDisplayOverride";
+export * from "./foodCategory";
 export * from "./welfareSource";
 export * from "./welfareSourceSuggestion";
 export * from "./skepticReview";

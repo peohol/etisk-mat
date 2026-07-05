@@ -148,6 +148,27 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   re-sorteres). Rører aldri `slug` (lenken holdes stabil) eller deterministiske tall (næring/pris/miljø).
   «Tilbakestill til original» fjerner overlegget. Migrasjonen må kjøres mot DEV før endringen virker
   deployert. (Kjent avgrensning: `/sok`/pantry/handleliste bruker fortsatt den statiske seed-katalogen.)
+- ✅ **Admin-redigerbare matvarekategorier på ingrediensoversikten (2026-07-05, ADR 0168):** `/ingredienser`
+  har nå en **innholdsfortegnelse** øverst (kun admin – vanlige besøkende bruker de lukkede kategoriene som
+  fortegnelse). For admin er den redigerbar: **dra-og-slipp rekkefølge** (samme `useDragReorder` som
+  oppskriftsredigeringen), **endre navn**, **opprette** (knapp nederst) og **slette** kategorier (bekreftelse
+  + «flyttes til Annet» når kategorien har ingredienser; «Annet» kan ikke slettes og skjules for ikke-admin
+  når den er tom). Kategoriene er **åpne/lukke-bare** seksjoner (grid-animasjon som appens `<details>`, uten
+  den vertikale linjen; **LUKKET som standard**, med «Vis alle»/«Skjul alle»; søk åpner treffenes kategorier
+  og tømming lukker alle). Ingrediens-draget er spesialtilpasset (`useCategoryDrag`): løft lukker alle
+  kategorier og gjør hver tittel til en slippsone, slipp gjenoppretter tilstanden (kun kryss-kategori –
+  rekkefølgen innad er alltid alfabetisk). Per kategori en **fritekst-instruks til agenter** (hvor nye
+  ingredienser hører hjemme). Eget PRESENTASJONSLAG oppå den semantiske `IngredientCategory` (som driver
+  skåring): nytt domeneskjema `FoodCategory` + `IngredientCategoryPlacement`
+  (+ `resolveIngredientCategoryId`/`groupByFoodCategory`), tabellene
+  `food_categories`/`ingredient_category_placements` (migrasjon 20260705130000, RLS uten policyer + atomiske
+  RPC-er), repository `SupabaseFoodCategoryRepository`, request-cachede web-lag (fallback til de 14
+  standardkategoriene når DB mangler). **Feilplasserte bakenforliggende kategorier:** å dra en ingrediens inn
+  i en STANDARDkategori retter også den semantiske (skårings)kategorien via visningsoverlegget (ADR 0166) og
+  fjerner en ev. eksplisitt plassering; custom-kategorier endrer kun visning. Migrasjonen er kjørt mot DEV.
+  **Gjenstår:** pipeline-agentene leser ennå ikke `agentInstructions` for å plassere nye ingredienser i en
+  matvarekategori (feltet lagres/vises nå; konsumeres i en senere slice – standardplassering via semantisk
+  grovkategori i mellomtiden).
 - ✅ **Ingen ingrediens er «innebygd» lenger – sletting rettet for godt (2026-07-05, ADR 0167):**
   repo-eier kunne ikke slette «Yoghurt» og «Pico de gallo» fra ingredienssiden – UI-et sa de var «en
   del av det innebygde ingredienssettet». Undersøkelse viste at dette gjaldt **alle** 84 daværende
