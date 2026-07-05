@@ -2,16 +2,17 @@
   "suggestion": {
     "ingredientId": "e13bf2bf-0389-59dd-9087-9a8fa7669b6f",
     "dimension": "environment",
-    "lookupKey": "mungbønner",
-    "rationale": "Ingrediensen er bønnespirer, som lages av mungbønner. Admin ber om miljødata på mungbønner, så P&N-oppslaget skal matche råvaren «mungbønner» (belgvekst).",
-    "confidence": 0.7
+    "lookupKey": "mungbønner (belgvekst)",
+    "rationale": "Ingrediensen er bønnespirer, som lages av mungbønner. Admin ber uttrykkelig om miljødata på mungbønner. Mungbønner er en belgvekst, så oppslaget rutes til P&N-kategorien for belgvekster (Other Pulses) – det nærmeste kildebelagte miljøavtrykket for råvaren.",
+    "confidence": 0.75
   },
   "status": "needs_review",
   "acquisition": {
     "dimension": "environment",
     "source": "poore-nemecek",
-    "status": "no_suggestion",
-    "lookupKey": "mungbønner",
-    "message": "Fant ingen trygg P&N-kategori for «mungbønner» – til review."
+    "status": "acquired",
+    "lookupKey": "mungbønner (belgvekst)",
+    "product": "Other Pulses",
+    "message": "Miljø (P&N): e13bf2bf-0389-59dd-9087-9a8fa7669b6f → «Other Pulses»."
   }
 }
