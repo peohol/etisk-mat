@@ -29,7 +29,7 @@
       "lookupKey": "Mungbønnespirer, rå",
       "confidence": 0.9,
       "rationale": "Admin peker eksplisitt på matvaren «Mungbønnespirer, rå» i Matvaretabellen; bønnespirer lages av mungbønner.",
-      "provenanceRunId": "4f8bb85a-6377-4b3e-9025-9ef89a233ec3",
+      "provenanceRunId": "d5fbad54-c175-447b-8481-c7226403e753",
       "acquisition": {
         "dimension": "nutrition",
         "source": "matvaretabellen",

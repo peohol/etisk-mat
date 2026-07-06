@@ -1,10 +1,10 @@
 {
-  "id": "4f8bb85a-6377-4b3e-9025-9ef89a233ec3",
+  "id": "d5fbad54-c175-447b-8481-c7226403e753",
   "runType": "gap_fill_suggestion",
   "status": "succeeded",
   "createdBy": "agent",
-  "startedAt": "2026-07-04T12:19:22.982Z",
-  "completedAt": "2026-07-04T12:19:22.983Z",
+  "startedAt": "2026-07-06T06:06:15.422Z",
+  "completedAt": "2026-07-06T06:06:15.423Z",
   "promptVersion": {
     "promptKey": "gap-fill-source-selection",
     "version": "0.1.0"
@@ -17,11 +17,11 @@
   "outputHash": "fnv1a-2732bc4b",
   "steps": [
     {
-      "id": "53d23be2-6c4d-4208-83be-0e2193913362",
+      "id": "194c57ad-7b7d-4e1a-92c5-5663c5a93e7a",
       "stepType": "extraction",
       "status": "succeeded",
-      "startedAt": "2026-07-04T12:19:22.982Z",
-      "completedAt": "2026-07-04T12:19:22.983Z",
+      "startedAt": "2026-07-06T06:06:15.422Z",
+      "completedAt": "2026-07-06T06:06:15.423Z",
       "output": {
         "schemaName": "GapFillSuggestionResult",
         "schemaVersion": "0.1.0",
