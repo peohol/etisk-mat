@@ -22,6 +22,7 @@ import {
 import { priceViewFromEvidence, type IngredientPriceView } from "@/data/ingredient-price";
 import { resolveIngredientStorageId } from "@/data/ingredient-registry";
 import { loadDeletedIngredientKeys } from "@/lib/supabase/ingredient-admin-state";
+import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
 
 /**
  * Lagrings-id-ene (uuid) til admin-slettede katalog-ingredienser (ADR 0167) – utledet fra de slettede
@@ -234,9 +235,13 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
 
   try {
     const client = createSupabaseServerClient();
-    const [ingredients, deletedStorageIds] = await Promise.all([
+    const [ingredients, deletedStorageIds, adminEvidenceByIngredientId] = await Promise.all([
       SupabaseIngredientRepository.fromSupabaseClient(client).list(),
       loadDeletedIngredientStorageIds(),
+      // Admin-godkjente «fyll hull»-bevis (pris/miljø) ligger i en EGEN tabell (`ingredient_admin_evidence`),
+      // ikke i hoved-bevistabellen. Katalog-stien union-er dem inn; live-stien må gjøre det samme, ellers
+      // vises et godkjent forslag ALDRI for en live (UUID) ingrediens (repo-eiers «ingenting vises»-feil).
+      loadActiveAdminEvidenceByIngredientId(),
     ]);
     const ingredient = ingredients.find(
       (candidate) => candidate.slug === slug && !deletedStorageIds.has(candidate.id),
@@ -264,9 +269,15 @@ export async function getLiveIngredientDetail(slug: string): Promise<LiveIngredi
       });
     }
 
+    // Union inn de admin-godkjente bevisene for DENNE ingrediensen (dedupliser på id), så et godkjent
+    // «fyll hull»-forslag (miljø/pris) faktisk teller i skåren – nøyaktig som på katalog-stien.
+    const adminItems = adminEvidenceByIngredientId.get(ingredient.id) ?? [];
+    const seenIds = new Set(items.map((item) => item.id));
+    const mergedItems = [...items, ...adminItems.filter((item) => !seenIds.has(item.id))];
+
     const { evidence, healthScore, impact, priceView } = deriveLiveIngredientDimensions(
       ingredient,
-      items,
+      mergedItems,
     );
 
     return { status: "ok", detail: { ingredient, evidence, healthScore, impact, priceView } };

@@ -729,6 +729,19 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           pga. ulik avrunding (→ «ca. 100—105 kr»). Sammenfaller de likevel etter det, vises den ene
           sammenfalte verdien. Tester dekker egg-caset + skalering (8—16, ikke 8—15). (Verdien var aldri feil –
           kun visningen.)
+    - [x] **Godkjent «fyll hull»-forslag vistes ALDRI for en LIVE ingrediens + forhåndsvisning/tilbakemelding
+          ved godkjenning (repo-eier-rapport 2026-07-06, «Bønnespirer»-miljødata):** to ting. **(1) Ekte feil:**
+          en godkjenning materialiserer bevisene i en EGEN tabell (`ingredient_admin_evidence`). Katalog-stien
+          på ingredienssiden union-er dem inn, men LIVE-stien (`getLiveIngredientDetail`, admin-opprettede
+          UUID-ingredienser) leste kun hoved-bevistabellen – så et godkjent pris-/miljøforslag ble ALDRI synlig
+          for en live ingrediens («ingenting vises etter godkjenning»). Nå union-er live-stien inn de
+          admin-godkjente bevisene (dedup på id) før skåring, akkurat som katalog-stien. Regresjonsvakt på
+          derive-kjernen. **(2) Forhåndsvisning + ærlig tilbakemelding (repo-eier-ønske):** «Forslag du kan
+          godkjenne» viser nå FØR godkjenning nøyaktig hvilke verdier som legges inn (f.eks. de fem P&N-tallene
+          med enhet) og hva som fortsatt mangler etterpå – miljø-utfallet regnes med den EKTE
+          `environmentScoreV1`-formelen, så «gir en skår / mangler fortsatt naturmangfold + plantevernmidler»
+          alltid stemmer med ingredienssiden. Etter godkjenning gjenbrukes samme sannhet i bekreftelsen, og
+          hvis dataen IKKE er nok til en skår sies det tydelig fra. Ny ren `buildGapFillPreview` + tester.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

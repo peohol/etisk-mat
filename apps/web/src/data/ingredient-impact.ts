@@ -186,3 +186,17 @@ export function ingredientImpactScores(
 
 /** Delt tomt kart, så default-argumentet ikke lager et nytt objekt per kall. */
 const EMPTY_EVIDENCE_MAP: ReadonlyMap<string, EvidenceItem[]> = new Map();
+
+/**
+ * De miljøbevisene en ingrediens allerede har som OVERLEVER en ny admin-godkjenning: de kuraterte
+ * datasettene (P&N/AGRIBALYSE/DeDuCE) pluss de committede admin-bevisene. LIVE admin-bevis
+ * (`ingredient_admin_evidence`) er bevisst utelatt: en godkjenning ERSTATTER hele det live settet for
+ * (ingrediens, dimensjon), så de ville dobbelttelt i en forhåndsvisning av utfallet. Brukes av
+ * `gap-fill-preview` til å regne ut den faktiske skåren en godkjenning ville gitt.
+ */
+export function existingEnvironmentEvidence(ingredientId: string): EvidenceItem[] {
+  return [
+    ...(pipelineEnvironmentEvidenceByIngredientId.get(ingredientId) ?? []),
+    ...(adminEnvironmentEvidenceByIngredientId.get(ingredientId) ?? []),
+  ];
+}
