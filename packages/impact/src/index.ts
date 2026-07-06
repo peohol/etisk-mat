@@ -90,6 +90,12 @@ export const POORE_NEMECEK_SELECTION: readonly PooreNemecekSelection[] = [
     product: "Fish (farmed)",
     label: "Oppdrettsfisk (Fish, farmed)",
   },
+  // Rødløk (ing-rodlok, ADR 0130): egen ingrediens som deler løks miljøprofil – samme P&N-produkt
+  // «Onions & Leeks» som løk selv er mappet til (klima/areal/vann/forsuring/eutrofiering).
+  { ingredientId: "ing-rodlok", product: "Onions & Leeks", label: "Rødløk (Onions & Leeks)" },
+  // Vannmelon: P&N har ingen egen melon-kategori; «Other Fruit» er den forsvarlige samlekategorien
+  // for frukt uten egen rad (ADR 0074). Kreves for at «Gresk salat» skal ha full miljødekning.
+  { ingredientId: "ing-mvt-vannmelon", product: "Other Fruit", label: "Vannmelon (Other Fruit)" },
 ];
 
 /** Auto-hentede mappinger lagt til av miljø-innhentingsagenten (ADR 0074). Validert ved innlasting. */
@@ -209,6 +215,9 @@ const ECOTOX_ROWS: EcotoxRow[] = [
   // Verifisert mot AGRIBALYSE v3.2 «Synthese» (CTUe/kg, EF 3.1) – se scripts/verify-agribalyse-ecotox.py.
   { ingredientId: "ing-mvt-havregryn", ctuePerKg: 12.5, agbName: "Flocon d'avoine" },
   { ingredientId: "ing-mvt-lok", ctuePerKg: 5.57, agbName: "Oignon, cru" },
+  // Rødløk (ing-rodlok, ADR 0130-oppfølging): egen ingrediens som deler løks miljøprofil – samme
+  // AGRIBALYSE-rad («Oignon, cru»), da rødløk er samme tempererte løkkultur.
+  { ingredientId: "ing-rodlok", ctuePerKg: 5.57, agbName: "Oignon, cru" },
   { ingredientId: "ing-mvt-hvitlok", ctuePerKg: 5.05, agbName: "Ail, cru" },
   {
     ingredientId: "ing-mvt-hermetiske-tomater",
@@ -314,6 +323,8 @@ const BIO_ROWS: BioRow[] = [
   // Temperert plantedyrking → low; meieri (storfe m/ soyafôr, indirekte) → moderate; soya → very_high.
   { ingredientId: "ing-mvt-havregryn", risk: "low", commodity: "havre (temperert)" },
   { ingredientId: "ing-mvt-lok", risk: "low", commodity: "løk (temperert)" },
+  // Rødløk (ing-rodlok): samme tempererte løkkultur som løk → samme lave biodiversitetsrisiko.
+  { ingredientId: "ing-rodlok", risk: "low", commodity: "rødløk (temperert)" },
   { ingredientId: "ing-mvt-hvitlok", risk: "low", commodity: "hvitløk (temperert)" },
   { ingredientId: "ing-mvt-hermetiske-tomater", risk: "low", commodity: "tomat (temperert)" },
   { ingredientId: "ing-mvt-tomatpure", risk: "low", commodity: "tomat (temperert)" },
@@ -928,6 +939,14 @@ const AGRIBALYSE_FALLBACK_SELECTION: readonly AgribalyseFallbackSelection[] = [
   },
   { ingredientId: "ing-mvt-sukker", product: "Sucre blanc", label: "Sukker" },
   { ingredientId: "ing-mvt-eplecidereddik", product: "Vinaigre de cidre", label: "Eplesidereddik" },
+  {
+    ingredientId: "ing-mvt-balsamicoeddik",
+    product: "Vinaigre de cidre",
+    label: "Balsamicoeddik",
+    rationale:
+      "Proxy: AGRIBALYSE har ingen egen balsamico-rad; eddik-proxyen «Vinaigre de cidre» (samme som " +
+      "eplesidereddik) gir et kildebelagt, lavere-confidence miljøestimat for en eddik.",
+  },
   { ingredientId: "ing-mvt-hvitlokspulver", product: "Ail séché, poudre", label: "Hvitløkspulver" },
   {
     ingredientId: "ing-mvt-bakepulver",
@@ -989,15 +1008,24 @@ export const agribalyseFallbackEnvironmentEvidence: EvidenceItem[] =
   ALL_AGRIBALYSE_FALLBACK_SELECTION.flatMap(buildAgribalyseFallbackEvidence);
 
 /**
- * Alt kildebelagt MILJØbevis per Matvaretabellen-ingrediens-id (P&N + AGRIBALYSE-økotoks + DeDuCE +
- * AGRIBALYSE-fallback), for pipelinens skåringssteg (ADR 0069/0107). Kun `ing-mvt-*`-ids (korpuset
- * pipelinen bruker). Fallback gir miljøskår til varer P&N ikke dekker (avokado, oliven, paprika …).
+ * Ikke-Matvaretabellen-ingredienser (utenfor `ing-mvt-*`) som LIKEVEL skal ha kildebelagt miljøbevis i
+ * pipelinen. Egne kanoniske ingredienser (ADR 0130) som deler en Matvaretabellen-vares miljøprofil og er
+ * registrert eksplisitt i økotoks-/biodiversitetsradene over (f.eks. rødløk, som deler løks profil).
+ * Uten denne ville `ing-mvt-*`-porten filtrert dem bort, og linjen fått en falsk «mangler miljødata».
+ */
+const PIPELINE_NON_MVT_ENV_IDS: ReadonlySet<string> = new Set(["ing-rodlok"]);
+
+/**
+ * Alt kildebelagt MILJØbevis per ingrediens-id (P&N + AGRIBALYSE-økotoks + DeDuCE + AGRIBALYSE-fallback),
+ * for pipelinens skåringssteg (ADR 0069/0107). `ing-mvt-*`-ids (korpuset pipelinen bruker) pluss de
+ * eksplisitt tillatte ikke-mvt-ingrediensene i {@link PIPELINE_NON_MVT_ENV_IDS}. Fallback gir miljøskår til
+ * varer P&N ikke dekker (avokado, oliven, paprika …).
  */
 export const pipelineEnvironmentEvidenceByIngredientId: ReadonlyMap<string, EvidenceItem[]> =
   (() => {
     const map = new Map<string, EvidenceItem[]>();
     const add = (id: string, evidence: readonly EvidenceItem[]) => {
-      if (!id.startsWith("ing-mvt-")) return;
+      if (!id.startsWith("ing-mvt-") && !PIPELINE_NON_MVT_ENV_IDS.has(id)) return;
       map.set(id, [...(map.get(id) ?? []), ...evidence]);
     };
     for (const [id, evidence] of pooreNemecekEnvironmentEvidenceByIngredientId) add(id, evidence);

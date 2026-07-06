@@ -348,6 +348,24 @@
     "retrievedAt": "2026-06-25T19:07:07.758Z"
   },
   {
+    "ingredientId": "ing-rodlok",
+    "ean": "2000435800006",
+    "productName": "Løk Gul pr Kg First price",
+    "store": "SPAR",
+    "nokPerKg": 28.88,
+    "nokPerKgLow": 28.88,
+    "nokPerKgHigh": 61.5,
+    "bandSampleSize": 6,
+    "currency": "NOK",
+    "sourcePrice": 4.62,
+    "packageWeight": 160,
+    "packageUnit": "g",
+    "weightSource": "field",
+    "basis": "weight",
+    "url": "https://spar.no/nettbutikk/varer/frukt-og-gront/gronnsaker/lok/lok-gul/lok-gul-2000435800006",
+    "retrievedAt": "2026-06-25T19:07:07.758Z"
+  },
+  {
     "ingredientId": "ing-mvt-mais",
     "ean": "7311041000663",
     "productName": "Maiskorn 3x198g Eldorado",

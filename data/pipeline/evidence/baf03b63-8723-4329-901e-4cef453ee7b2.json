@@ -69,8 +69,8 @@
       "sourceRecordId": "src-matvaretabellen"
     },
     {
-      "ingredientId": "ing-mvt-lok",
-      "ingredientName": "Løk",
+      "ingredientId": "ing-rodlok",
+      "ingredientName": "Rødløk",
       "dimension": "health",
       "covered": true,
       "evidenceIds": [
@@ -99,7 +99,8 @@
         "ev-mvt-06-042-µg-iodine",
         "ev-mvt-06-042-µg-selenium"
       ],
-      "sourceRecordId": "src-matvaretabellen"
+      "sourceRecordId": "src-matvaretabellen",
+      "note": "Dekket via datalån (næring lånt fra ing-mvt-lok)."
     },
     {
       "ingredientId": "ing-mvt-olivenolje",

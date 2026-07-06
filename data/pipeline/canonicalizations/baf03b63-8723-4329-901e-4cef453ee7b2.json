@@ -19,10 +19,10 @@
     },
     {
       "linePosition": 2,
-      "ingredientId": "ing-mvt-lok",
-      "decision": "match_existing",
-      "mergeConfidence": 0.75,
-      "mergeReason": "Rødløk er en løksort; ernærings- og miljømessig behandles den som løk, i tråd med etablert praksis (coleslaw).",
+      "ingredientId": "ing-rodlok",
+      "decision": "create_new",
+      "mergeConfidence": 1,
+      "mergeReason": "Rødløk kanonisert som egen ingrediens (ing-rodlok) som låner data fra løk (ADR 0130).",
       "reviewFlags": []
     },
     {
