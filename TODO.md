@@ -187,6 +187,21 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   vise en slettet ingrediens til koden der oppdateres; sletting rydder ikke opp tilhørende
   admin-overlegg (datalån/kildedyr/visningsnavn/hull-hint) på andre tabeller; ingen UI-vei for å
   angre en sletting (samme modenhet som oppskriftenes `deleted`-tilstand).
+- ✅ **Rødløk som egen ingrediens som deler løks data (2026-07-06, ADR 0169):** «Gresk salat» satt fast
+  på et rødt kort fordi rødløk ble matchet til «Løk» med bare 75 % sikkerhet (under 80 %-terskelen,
+  ADR 0118), og kortet gjenoppsto ved hver kjøring. Løst ved å opprette **rødløk** (`ing-rodlok`) som
+  egen kanonisk ingrediens som henter løks data per dimensjon fra løks egne kilder: næring + tetthet
+  via datalån (ADR 0130), standardvekt per stk (160 g, føres på utkastet – kan ikke lånes), miljø via
+  samme P&N-produkt «Onions & Leeks» + økotoks + biodiversitet (ny allowlist `PIPELINE_NON_MVT_ENV_IDS`
+  slipper ikke-`ing-mvt-`-ingrediensen gjennom miljøporten), og pris fra samme Kassalapp-rad. Retten
+  skårer nå identisk med løk på verdi (helse 51,7 / miljø 34,3 / etikk 42,1); helse-/etikk-sikkerheten
+  er marginalt lavere fordi næringen er lånt (den ærlige kostnaden ved lån). Gresk salat er publisert.
+  Publiseringen krevde også miljødekning for tre andre ingredienser som aldri hadde vært i en publisert
+  oppskrift før (fremtidsvakt ADR 0107): vannmelon → P&N «Other Fruit», balsamicoeddik → AGRIBALYSE-
+  eddikproxy, havsalt → dokumentert miljø-hull (som salt/pepper).
+  **Neste (bevisst uløst, notert i ADR 0169):** `choose_match` oppdaterer ikke kanoniseringsartefaktet,
+  så et usikkert kort kan gjenoppstå ved re-kjøring selv etter at admin har valgt en match – en generell
+  fiks (menneskelig valg overstyrer maskinens sikkerhet) hører hjemme i et eget arbeid.
 - ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
   igjen i `extracted`-status fra en tidligere kjøring. **Caprese-salat** kjørt HELT gjennom
   standardisering → dedup → kanonisering → bevis → skåring → forklaring → veiledede steg → skeptiker,

@@ -1,0 +1,13 @@
+{
+  "id": "ing-rodlok",
+  "canonicalName": "Rødløk",
+  "slug": "rodlok",
+  "category": "grønnsak",
+  "description": "Rødløk (løksort) uten egen oppføring i Matvaretabellen. Næring og tetthet lånes fra Løk (ing-mvt-lok, ADR 0130); miljø, biodiversitetsrisiko og pris hentes fra de samme kildene som løk bruker. Standardvekt per stk (160 g) kan ikke lånes og er derfor ført her, hentet fra samme Matvaretabellen-rad som løk (06.042, «1 stk = 160 g»).",
+  "gramPerPiece": 160,
+  "evidenceIds": [],
+  "status": "draft",
+  "isExampleData": false,
+  "createdAt": "2026-07-06T00:00:00.000Z",
+  "updatedAt": "2026-07-06T00:00:00.000Z"
+}

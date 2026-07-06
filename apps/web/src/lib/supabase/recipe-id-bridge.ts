@@ -34,6 +34,7 @@ export const RECIPE_FIXTURE_ID_OVERRIDES: Readonly<Record<string, string>> = {
   lasagne: "recipe-lasagne-etisk-mat",
   "ovnsbakte-poteter-med-hvitlok": "recipe-ovnsbakte-poteter",
   "rod-linsegryte-med-gulrot": "recipe-rod-linsegryte",
+  "gresk-salat-med-vannmelon-og-feta": "recipe-gresk-salat",
 };
 
 /** Fallback-kandidat for en oppskrifts-slug uten external_id: unntakskartet, ellers `recipe-${slug}`. */

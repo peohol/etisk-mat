@@ -157,6 +157,19 @@
       "updatedAt": "2026-06-17T08:28:00.047Z"
     },
     {
+      "id": "ing-rodlok",
+      "canonicalName": "Rødløk",
+      "slug": "rodlok",
+      "category": "grønnsak",
+      "description": "Rødløk (løksort) uten egen oppføring i Matvaretabellen. Næring og tetthet lånes fra Løk (ing-mvt-lok, ADR 0130); miljø, biodiversitetsrisiko og pris hentes fra de samme kildene som løk bruker. Standardvekt per stk (160 g) kan ikke lånes og er derfor ført her, hentet fra samme Matvaretabellen-rad som løk (06.042, «1 stk = 160 g»).",
+      "gramPerPiece": 160,
+      "evidenceIds": [],
+      "status": "draft",
+      "isExampleData": false,
+      "createdAt": "2026-07-06T00:00:00.000Z",
+      "updatedAt": "2026-07-06T00:00:00.000Z"
+    },
+    {
       "id": "ing-sjomat",
       "canonicalName": "Sjømat (blandet)",
       "slug": "sjomat",
@@ -1528,406 +1541,6 @@
       }
     },
     {
-      "candidateId": "baf03b63-8723-4329-901e-4cef453ee7b2",
-      "recipe": {
-        "id": "recipe-gresk-salat",
-        "title": "Gresk salat med vannmelon og feta",
-        "slug": "gresk-salat-med-vannmelon-og-feta",
-        "description": "Frisk salat med vannmelon, fetaost og rødløk, vendt i olivenolje og balsamico.",
-        "servings": 2,
-        "ingredients": [
-          {
-            "ingredientId": "ing-mvt-vannmelon",
-            "displayQuantity": 200,
-            "displayUnit": "g",
-            "canonicalQuantity": 200,
-            "canonicalUnit": "g",
-            "optional": false,
-            "form": "i biter"
-          },
-          {
-            "ingredientId": "ing-mvt-feta",
-            "displayQuantity": 200,
-            "displayUnit": "g",
-            "canonicalQuantity": 200,
-            "canonicalUnit": "g",
-            "optional": false
-          },
-          {
-            "ingredientId": "ing-mvt-lok",
-            "displayQuantity": 0.5,
-            "displayUnit": "stk",
-            "optional": false,
-            "form": "i tynne skiver"
-          },
-          {
-            "ingredientId": "ing-mvt-olivenolje",
-            "displayQuantity": 75,
-            "displayUnit": "ml",
-            "canonicalQuantity": 75,
-            "canonicalUnit": "ml",
-            "optional": false
-          },
-          {
-            "ingredientId": "ing-mvt-balsamicoeddik",
-            "displayQuantity": 75,
-            "displayUnit": "ml",
-            "canonicalQuantity": 75,
-            "canonicalUnit": "ml",
-            "optional": false
-          },
-          {
-            "ingredientId": "ing-mvt-havsalt",
-            "displayQuantity": 0.5,
-            "displayUnit": "ts",
-            "canonicalQuantity": 2.5,
-            "canonicalUnit": "ml",
-            "optional": false
-          },
-          {
-            "ingredientId": "ing-mvt-pepper",
-            "displayQuantity": 0.5,
-            "displayUnit": "ts",
-            "canonicalQuantity": 2.5,
-            "canonicalUnit": "ml",
-            "optional": false
-          }
-        ],
-        "equipment": [
-          "Kniv",
-          "Skjærefjøl",
-          "Kjøkkenvekt",
-          "Måleskjeer",
-          "Målebeger",
-          "Dørslag",
-          "Stor salatbolle",
-          "Liten bolle til løk",
-          "Liten bolle til feta",
-          "Liten skål til krydder",
-          "Slikkepott"
-        ],
-        "preparationSteps": [
-          "Del vannmelonen i passe biter og ha dem i en bolle.",
-          "Skjær rødløken i tynne skiver og skyll den i kaldt vann."
-        ],
-        "cookingSteps": [
-          "Bland vannmelon, rødløk og fetaost forsiktig sammen i bollen.",
-          "Hell over olivenolje og balsamicoeddik, og dryss over havsalt og pepper før servering."
-        ],
-        "steps": [
-          "Del vannmelonen i passe biter og ha dem i en bolle.",
-          "Skjær rødløken i tynne skiver, skyll den i kaldt vann og ha den i bollen.",
-          "Bryt fetaosten i biter med hendene og dryss den over.",
-          "Bland alt forsiktig sammen.",
-          "Hell over olivenolje og balsamicoeddik, og dryss over havsalt og pepper før servering."
-        ],
-        "structuredSteps": [
-          {
-            "id": "s-0",
-            "order": 0,
-            "kind": "gather_ingredients",
-            "text": "Finn frem alt: vannmelon, feta, løk, olivenolje, balsamicoeddik, havsalt og pepper.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 200,
-                "displayUnit": "g"
-              },
-              {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 200,
-                "displayUnit": "g"
-              },
-              {
-                "recipeIngredientPosition": 2,
-                "displayQuantity": 0.5,
-                "displayUnit": "stk"
-              },
-              {
-                "recipeIngredientPosition": 3,
-                "displayQuantity": 75,
-                "displayUnit": "ml"
-              },
-              {
-                "recipeIngredientPosition": 4,
-                "displayQuantity": 75,
-                "displayUnit": "ml"
-              },
-              {
-                "recipeIngredientPosition": 5,
-                "displayQuantity": 0.5,
-                "displayUnit": "ts"
-              },
-              {
-                "recipeIngredientPosition": 6,
-                "displayQuantity": 0.5,
-                "displayUnit": "ts"
-              }
-            ],
-            "equipment": [],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-1",
-            "order": 1,
-            "kind": "gather_equipment",
-            "text": "Finn frem utstyret du trenger.",
-            "ingredientRefs": [],
-            "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Kjøkkenvekt",
-              "Måleskjeer",
-              "Målebeger",
-              "Dørslag",
-              "Stor salatbolle",
-              "Liten bolle til løk",
-              "Liten bolle til feta",
-              "Liten skål til krydder",
-              "Slikkepott"
-            ],
-            "introducesContainers": [],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-2",
-            "order": 2,
-            "kind": "prep",
-            "text": "Del vannmelonen (200 g) i passe biter og ha dem i den store salatbollen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 0,
-                "displayQuantity": 200,
-                "displayUnit": "g"
-              }
-            ],
-            "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Kjøkkenvekt"
-            ],
-            "introducesContainers": [
-              {
-                "id": "salatbolle",
-                "label": "salatbolle"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-3",
-            "order": 3,
-            "kind": "prep",
-            "text": "Skjær løken (0,5 stk) i tynne skiver, skyll skivene i kaldt vann i et dørslag, la dem renne av, og ha dem i en liten bolle.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 2,
-                "displayQuantity": 0.5,
-                "displayUnit": "stk",
-                "note": "i tynne skiver"
-              }
-            ],
-            "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Dørslag"
-            ],
-            "introducesContainers": [
-              {
-                "id": "lokbolle",
-                "label": "løkbolle"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-4",
-            "order": 4,
-            "kind": "prep",
-            "text": "Skjær fetaen (200 g) i terninger og ha dem i en egen liten bolle.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 1,
-                "displayQuantity": 200,
-                "displayUnit": "g",
-                "note": "i terninger"
-              }
-            ],
-            "equipment": [
-              "Kniv",
-              "Skjærefjøl",
-              "Kjøkkenvekt"
-            ],
-            "introducesContainers": [
-              {
-                "id": "fetabolle",
-                "label": "fetabolle"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-5",
-            "order": 5,
-            "kind": "measure",
-            "text": "Mål opp olivenoljen (75 ml) i et målebeger.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 3,
-                "displayQuantity": 75,
-                "displayUnit": "ml"
-              }
-            ],
-            "equipment": [
-              "Målebeger"
-            ],
-            "introducesContainers": [
-              {
-                "id": "oljebeger",
-                "label": "oljebeger"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-6",
-            "order": 6,
-            "kind": "measure",
-            "text": "Mål opp balsamicoeddiken (75 ml) i et eget målebeger.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 4,
-                "displayQuantity": 75,
-                "displayUnit": "ml"
-              }
-            ],
-            "equipment": [
-              "Målebeger"
-            ],
-            "introducesContainers": [
-              {
-                "id": "eddikbeger",
-                "label": "eddikbeger"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-7",
-            "order": 7,
-            "kind": "measure",
-            "text": "Mål opp havsalt (0,5 ts) og pepper (0,5 ts) i en egen liten skål.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 5,
-                "displayQuantity": 0.5,
-                "displayUnit": "ts"
-              },
-              {
-                "recipeIngredientPosition": 6,
-                "displayQuantity": 0.5,
-                "displayUnit": "ts"
-              }
-            ],
-            "equipment": [
-              "Måleskjeer"
-            ],
-            "introducesContainers": [
-              {
-                "id": "krydderskaal",
-                "label": "krydderskål"
-              }
-            ],
-            "usesContainerIds": [],
-            "dependsOn": []
-          },
-          {
-            "id": "s-8",
-            "order": 8,
-            "kind": "combine",
-            "text": "Ha løken fra løkbollen og fetaterningene fra fetabollen i salatbollen sammen med vannmelonen, og vend alt forsiktig sammen.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 2
-              },
-              {
-                "recipeIngredientPosition": 1
-              },
-              {
-                "recipeIngredientPosition": 0
-              }
-            ],
-            "equipment": [],
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "salatbolle",
-              "lokbolle",
-              "fetabolle"
-            ],
-            "dependsOn": []
-          },
-          {
-            "id": "s-9",
-            "order": 9,
-            "kind": "serve",
-            "text": "Hell olivenoljen fra oljebegeret og balsamicoeddiken fra eddikbegeret over salaten i salatbollen, dryss over krydderet fra krydderskålen, og server med en gang.",
-            "ingredientRefs": [
-              {
-                "recipeIngredientPosition": 3
-              },
-              {
-                "recipeIngredientPosition": 4
-              },
-              {
-                "recipeIngredientPosition": 5
-              },
-              {
-                "recipeIngredientPosition": 6
-              }
-            ],
-            "equipment": [],
-            "introducesContainers": [],
-            "usesContainerIds": [
-              "salatbolle",
-              "oljebeger",
-              "eddikbeger",
-              "krydderskaal"
-            ],
-            "dependsOn": []
-          }
-        ],
-        "source": {
-          "id": "srcmeta-gresk-salat",
-          "sourceRecordId": "src-admin-manual-entry",
-          "sourceType": "manual_entry",
-          "title": "Gresk salat",
-          "url": "https://www.etiskmat.no/admin/innsendinger/120d6f13-527d-4506-98d8-cef208b1a198",
-          "publisher": "Etisk Mat (repo-eier)",
-          "retrievedAt": "2026-07-03T07:14:36.364Z",
-          "retrievalMethod": "manual",
-          "reliabilityTier": "high",
-          "license": "Eget originalinnhold / manuell admin-registrering – full opphavs- og publiseringsrett."
-        },
-        "scores": [],
-        "tags": [
-          "salat",
-          "vegetar"
-        ],
-        "status": "draft",
-        "isExampleData": false,
-        "createdAt": "2026-07-03T07:16:30.929Z",
-        "updatedAt": "2026-07-05T11:39:02.983Z"
-      }
-    },
-    {
       "candidateId": "ca6fa3a9-3153-4d8a-85cc-59de252a39fb",
       "recipe": {
         "id": "recipe-rod-linsesuppe",
@@ -2698,15 +2311,18 @@
     "ing-limesaft",
     "ing-mvt-avokado",
     "ing-mvt-bakepulver",
+    "ing-mvt-balsamicoeddik",
     "ing-mvt-banan",
     "ing-mvt-basilikum",
     "ing-mvt-bulgurgryn",
     "ing-mvt-chilisaus",
     "ing-mvt-egg",
     "ing-mvt-eplecidereddik",
+    "ing-mvt-feta",
     "ing-mvt-gulost",
     "ing-mvt-gulrot",
     "ing-mvt-havregryn",
+    "ing-mvt-havsalt",
     "ing-mvt-hermetiske-tomater",
     "ing-mvt-hodekal",
     "ing-mvt-hvetemel",
@@ -2745,7 +2361,9 @@
     "ing-mvt-tomat",
     "ing-mvt-tomatpure",
     "ing-mvt-vann",
+    "ing-mvt-vannmelon",
     "ing-pico-de-gallo",
+    "ing-rodlok",
     "ing-vaniljeekstrakt"
   ]
 }
