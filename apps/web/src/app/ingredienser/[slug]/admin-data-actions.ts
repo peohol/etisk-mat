@@ -14,6 +14,12 @@ import {
 } from "@/lib/supabase/ingredient-data-borrow";
 import { getIngredientDisplayOverrideRepository } from "@/lib/supabase/ingredient-display-override";
 import { getIngredientGapHintRepository } from "@/lib/supabase/ingredient-gap-hint";
+import { getIngredientAdminEvidenceRepository } from "@/lib/supabase/ingredient-admin-evidence";
+import {
+  buildManualEnvironmentEvidence,
+  MANUAL_ENVIRONMENT_INDICATORS,
+  type EnvironmentIndicatorKey,
+} from "@/data/manual-environment-evidence";
 import { getIngredientWelfareSourceRepository } from "@/lib/supabase/ingredient-welfare-source";
 import { loadPipelineReference } from "@/data/published-recipes";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
@@ -239,6 +245,97 @@ export async function deleteIngredientWelfareSource(input: {
     await repo.delete(input.ingredientId.trim());
   } catch {
     return { ok: false, error: "Klarte ikke å fjerne valget. Prøv igjen." };
+  }
+  revalidateIngredient(input.slug);
+  return { ok: true };
+}
+
+// ── Egendefinert miljøkilde (ADR 0170) ────────────────────────────────────────
+
+/**
+ * Lagre (upsert) EGENDEFINERTE miljøtall for én ingrediens fra en oppgitt kilde. For ingredienser der
+ * standard-datasettet (P&N) ikke gir et forsvarlig avtrykk, kan admin legge inn tallene selv fra en
+ * vitenskapelig kilde – da får ingrediensen en miljøskår i stedet for «ikke vurdert». Tallet skrives av et
+ * menneske fra en navngitt kilde (ikke av en språkmodell), materialiseres som `EvidenceItem`-er i
+ * `ingredient_admin_evidence`, og overstyrer standard miljødata for ingrediensen (kilden mangler
+ * `sourceRecordId`, se `ingredient-impact.ts`). Erstatter en ev. tidligere egendefinert kilde/«fyll hull».
+ */
+export async function saveIngredientEnvironmentSource(input: {
+  ingredientId: string;
+  slug: string;
+  sourceTitle: string;
+  sourceUrl?: string;
+  values: Partial<Record<EnvironmentIndicatorKey, number>>;
+}): Promise<IngredientAdminActionResult> {
+  await assertAdminAction();
+
+  const ingredientId = input.ingredientId.trim();
+  const sourceTitle = input.sourceTitle.trim();
+  if (ingredientId.length === 0) return { ok: false, error: "Fant ikke ingrediensen." };
+  if (sourceTitle.length === 0) {
+    return { ok: false, error: "Skriv hva kilden heter (tittel eller referanse)." };
+  }
+  const sourceUrl = input.sourceUrl?.trim();
+  if (sourceUrl && !/^https?:\/\//i.test(sourceUrl)) {
+    return { ok: false, error: "Kilde-lenken må starte med http:// eller https://" };
+  }
+
+  // Behold kun gyldige tall (ikke-negative, endelige). Minst ett må være fylt inn.
+  const values: Partial<Record<EnvironmentIndicatorKey, number>> = {};
+  for (const spec of MANUAL_ENVIRONMENT_INDICATORS) {
+    const value = input.values[spec.key];
+    if (value === undefined || value === null) continue;
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+      return { ok: false, error: `«${spec.label}» må være et tall som ikke er negativt.` };
+    }
+    values[spec.key] = value;
+  }
+  if (Object.keys(values).length === 0) {
+    return { ok: false, error: "Fyll inn minst ett miljøtall fra kilden." };
+  }
+
+  let items;
+  try {
+    items = buildManualEnvironmentEvidence({
+      ingredientId,
+      source: { sourceTitle, ...(sourceUrl ? { sourceUrl } : {}), values },
+      now: new Date().toISOString(),
+    });
+  } catch {
+    return { ok: false, error: "Klarte ikke å bygge dataen. Sjekk tallene og prøv igjen." };
+  }
+
+  const repo = getIngredientAdminEvidenceRepository();
+  if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
+  try {
+    await repo.replaceFor(ingredientId, "environment", items);
+  } catch {
+    return { ok: false, error: "Klarte ikke å lagre. Prøv igjen." };
+  }
+
+  // Lukk et ev. miljø-hint (dataen finnes nå). Best-effort – blokkerer ikke.
+  try {
+    await getIngredientGapHintRepository()?.delete(ingredientId, "environment");
+  } catch {
+    // Ignorer: verdiene er lagret; en gjenliggende hint-rad er kun kosmetikk.
+  }
+
+  revalidateIngredient(input.slug);
+  return { ok: true };
+}
+
+/** Fjern den egendefinerte miljøkilden (tilbakestill til standard/«ikke vurdert»). */
+export async function deleteIngredientEnvironmentSource(input: {
+  ingredientId: string;
+  slug: string;
+}): Promise<IngredientAdminActionResult> {
+  await assertAdminAction();
+  const repo = getIngredientAdminEvidenceRepository();
+  if (!repo) return { ok: false, error: "Databasen er ikke tilgjengelig i dette miljøet." };
+  try {
+    await repo.deleteFor(input.ingredientId.trim(), "environment");
+  } catch {
+    return { ok: false, error: "Klarte ikke å fjerne. Prøv igjen." };
   }
   revalidateIngredient(input.slug);
   return { ok: true };

@@ -118,12 +118,18 @@ export function impactScoresFromEvidence(
 ): IngredientImpactScores {
   let environmentScore: Score | null = null;
   let environmentSources: SourceLike[] = [];
-  if (environmentEvidence.length > 0) {
-    const computed = environmentScoreV1({ ingredient, evidence: [...environmentEvidence] });
+  // En egendefinert admin-kilde (SourceMetadata UTEN `sourceRecordId` = ikke et kuratert datasett, ADR
+  // 0170) er et bevisst valg om at nettopp den kilden skal gjelde for ingrediensen: da skårer vi KUN på
+  // den, så den overstyrer standard P&N/kurert miljødata. Ellers brukes alle miljøbevisene som før.
+  const manualEnvidence = environmentEvidence.filter((ev) => ev.source.sourceRecordId === undefined);
+  const environmentForScoring =
+    manualEnvidence.length > 0 ? manualEnvidence : environmentEvidence;
+  if (environmentForScoring.length > 0) {
+    const computed = environmentScoreV1({ ingredient, evidence: [...environmentForScoring] });
     if (computed.explanation.evidenceIds.length > 0) {
       environmentScore = computed;
       environmentSources = distinctImpactSourceTags(
-        environmentEvidence,
+        environmentForScoring,
         computed.explanation.evidenceIds,
       );
     }

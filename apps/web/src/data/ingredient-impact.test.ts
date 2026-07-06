@@ -3,6 +3,7 @@ import { Ingredient } from "@etisk-mat/domain";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { pipelineEnvironmentEvidenceByIngredientId } from "@etisk-mat/impact";
 import { impactScoresFromEvidence, ingredientImpactScores } from "./ingredient-impact";
+import { buildManualEnvironmentEvidence } from "./manual-environment-evidence";
 
 const TS = "2026-06-01T00:00:00.000Z";
 
@@ -93,6 +94,27 @@ describe("impactScoresFromEvidence – union-mekanismen (admin-bevis, Fase 5 sli
     expect(result.environmentScore).toBeNull();
     expect(result.welfareScore).toBeNull();
     expect(result.welfareApplicable).toBe(false);
+  });
+
+  it("egendefinert kilde (uten sourceRecordId) OVERSTYRER kuratert miljødata (ADR 0170)", () => {
+    // Kuratert P&N-data (har sourceRecordId) + en egendefinert admin-kilde (uten) for SAMME ingrediens.
+    // Skåringen skal bruke KUN den egendefinerte kilden, så kildemerket viser bare den – ikke P&N.
+    const curated = (pipelineEnvironmentEvidenceByIngredientId.get("ing-mvt-gulrot") ?? []).map(
+      (item) => ({ ...item, subjectId: "ing-override" }),
+    );
+    expect(curated.some((item) => item.source.sourceRecordId !== undefined)).toBe(true);
+    const manual = buildManualEnvironmentEvidence({
+      ingredientId: "ing-override",
+      source: { sourceTitle: "Min egenkilde", values: { climate: 0.5, land: 0.3 } },
+      now: "2026-07-06T00:00:00.000Z",
+    });
+    const result = impactScoresFromEvidence(
+      syntheticIngredient({ id: "ing-override", category: "grønnsak" }),
+      [...curated, ...manual],
+      [],
+    );
+    expect(result.environmentScore?.dimension).toBe("environment");
+    expect(result.environmentSources.map((source) => source.title)).toEqual(["Min egenkilde"]);
   });
 
   it("bevarer kildemerket for admin-bevis uten sourceRecordId (provenans, Codex P2)", () => {

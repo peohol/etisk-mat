@@ -187,7 +187,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   vise en slettet ingrediens til koden der oppdateres; sletting rydder ikke opp tilhørende
   admin-overlegg (datalån/kildedyr/visningsnavn/hull-hint) på andre tabeller; ingen UI-vei for å
   angre en sletting (samme modenhet som oppskriftenes `deleted`-tilstand).
-- ✅ **Rødløk som egen ingrediens som deler løks data (2026-07-06, ADR 0169):** «Gresk salat» satt fast
+- ✅ **Rødløk som egen ingrediens som deler løks data (2026-07-06, ADR 0170):** «Gresk salat» satt fast
   på et rødt kort fordi rødløk ble matchet til «Løk» med bare 75 % sikkerhet (under 80 %-terskelen,
   ADR 0118), og kortet gjenoppsto ved hver kjøring. Løst ved å opprette **rødløk** (`ing-rodlok`) som
   egen kanonisk ingrediens som henter løks data per dimensjon fra løks egne kilder: næring + tetthet
@@ -199,7 +199,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   Publiseringen krevde også miljødekning for tre andre ingredienser som aldri hadde vært i en publisert
   oppskrift før (fremtidsvakt ADR 0107): vannmelon → P&N «Other Fruit», balsamicoeddik → AGRIBALYSE-
   eddikproxy, havsalt → dokumentert miljø-hull (som salt/pepper).
-  **Neste (bevisst uløst, notert i ADR 0169):** `choose_match` oppdaterer ikke kanoniseringsartefaktet,
+  **Neste (bevisst uløst, notert i ADR 0170):** `choose_match` oppdaterer ikke kanoniseringsartefaktet,
   så et usikkert kort kan gjenoppstå ved re-kjøring selv etter at admin har valgt en match – en generell
   fiks (menneskelig valg overstyrer maskinens sikkerhet) hører hjemme i et eget arbeid.
 - ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
@@ -757,6 +757,18 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           `environmentScoreV1`-formelen, så «gir en skår / mangler fortsatt naturmangfold + plantevernmidler»
           alltid stemmer med ingredienssiden. Etter godkjenning gjenbrukes samme sannhet i bekreftelsen, og
           hvis dataen IKKE er nok til en skår sies det tydelig fra. Ny ren `buildGapFillPreview` + tester.
+    - [x] **Egendefinert miljøkilde per ingrediens (ADR 0170, repo-eier-ønske 2026-07-06):** for råvarer der
+          P&N ikke gir et forsvarlig avtrykk (dårlig proxy eller ingen mapping) kan admin nå legge inn
+          miljøtall for hånd fra en oppgitt vitenskapelig kilde – direkte i miljø-kortet på ingrediens-siden
+          (`EnvironmentSourceForm`). Seks valgfrie indikatorer (klima/areal/vann/forsuring/overgjødsling/
+          økotoksisitet, per kg), tittel + valgfri lenke. Tallet skrives av et menneske fra en navngitt
+          kilde (ikke en språkmodell → prinsipp 9 bevart), materialiseres som `EvidenceItem` i
+          `ingredient_admin_evidence` (`buildManualEnvironmentEvidence`) og skåres live. En egendefinert
+          kilde (SourceMetadata uten `sourceRecordId`) OVERSTYRER standard P&N for ingrediensen
+          (`impactScoresFromEvidence` skårer da kun på den), så en dårlig proxy ikke skjuler admins valgte
+          kilde. Én kilde per ingrediens (`replaceFor`), «Fjern» tilbakestiller. Nye rene funksjoner +
+          tester (bygg/tur-retur/overstyring). **Oppfølging:** løfte egendefinerte miljøkilder inn i
+          kilderegisteret (`SourceRecord`) med full lisens-/bruksvurdering.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige

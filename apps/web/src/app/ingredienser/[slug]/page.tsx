@@ -50,6 +50,8 @@ import {
 } from "./IngredientAdminModules";
 import { HeroImageOverlay } from "@/components/entity-image/HeroImageOverlay";
 import { GapFillModule, type GapHintView } from "./GapFillModule";
+import { EnvironmentSourceForm } from "./EnvironmentSourceForm";
+import { currentManualEnvironmentSource } from "@/data/manual-environment-evidence";
 
 export const metadata: Metadata = {
   title: "Ingrediensdetalj – Etisk mat",
@@ -504,6 +506,26 @@ export default async function IngredientDetailPage({
     );
   };
 
+  // Egendefinert miljøkilde (ADR 0170): admin kan legge inn egne miljøtall fra en oppgitt kilde direkte i
+  // miljø-kortet, for ingredienser der standard-datasettet (P&N) ikke passer. Les en ev. lagret kilde
+  // tilbake for redigering. Miljø-kortets footer kombinerer «fyll hull»-modulen og dette skjemaet.
+  const manualEnvironmentSource = isAdmin
+    ? currentManualEnvironmentSource(adminEvidence.get(ingredient.id) ?? [])
+    : null;
+  const environmentFooter: ReactNode = (
+    <>
+      {gapModuleFor("environment", environmentScore === null)}
+      {isAdmin ? (
+        <EnvironmentSourceForm
+          ingredientId={ingredient.id}
+          slug={slug}
+          current={manualEnvironmentSource}
+          hasStandardData={environmentScore !== null && manualEnvironmentSource === null}
+        />
+      ) : null}
+    </>
+  );
+
   // Meta-raden (dekning + tetthet + favoritt) gjenbrukes i begge oppsettene (med/uten bilde).
   const metaChips = (
     <div style={{ display: "flex", gap: 7, flexWrap: "wrap", alignItems: "center" }}>
@@ -687,7 +709,7 @@ export default async function IngredientDetailPage({
             sources={environmentSources}
             footerText="Klimagass, arealbruk og biodiversitet fra livsløpsdata"
             missingText="Vi mangler gode nok miljødata for denne ingrediensen ennå. Vi jobber med saken."
-            footer={gapModuleFor("environment", environmentScore === null)}
+            footer={environmentFooter}
           />
 
           {/* Velferd kun for animalske ingredienser (relevant); plante → ingen boks. Admin får
