@@ -42,12 +42,13 @@
         "id": "step-gather-equipment",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyret du trenger: en sil og et klede, en bolle til å sette under silen, en agurkbolle, to små skåler (til hvitløk og til dill), et målebeger, en stor blandebolle, lokk eller plastfolie, en visp, en sleiv, en kniv med skjærefjøl og måleskjeer.",
+        "text": "Finn frem utstyret du trenger: en sil og et klede, en bolle til å sette under silen, et dørslag og en agurkbolle til agurken, to små skåler (til hvitløk og til dill), et målebeger, en stor blandebolle, lokk eller plastfolie, en visp, en sleiv, en kniv med skjærefjøl og måleskjeer.",
         "ingredientRefs": [],
         "equipment": [
           "sil",
           "klede",
           "bolle til silen",
+          "dørslag",
           "agurkbolle",
           "liten skål til hvitløk",
           "liten skål til dill",
@@ -100,7 +101,7 @@
         "id": "step-prep-cucumber",
         "order": 3,
         "kind": "prep",
-        "text": "Skjær de 2 agurkene i terninger og ha dem i agurkbollen. Dryss over litt av saltet og la agurken renne av en stund, så mest mulig væske trekkes ut.",
+        "text": "Skjær de 2 agurkene i terninger og ha dem i dørslaget. Dryss over litt av saltet og la agurken renne av en stund, så mest mulig væske trekkes ut. Ha deretter den avrente agurken i agurkbollen.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 5,
@@ -114,6 +115,7 @@
         "equipment": [
           "kniv",
           "skjærefjøl",
+          "dørslag",
           "agurkbolle"
         ],
         "introducesContainers": [
