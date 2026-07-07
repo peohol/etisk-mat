@@ -108,6 +108,11 @@ const STATUS_BANNER: Record<
     text: "Problemet er gjenåpnet for redigering – det du la inn sist er fylt inn i skjemaet.",
     section: "issues",
   },
+  issue_not_requeueable: {
+    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    text: "Denne beslutningen krever at retten settes opp på nytt, men retten er allerede publisert – den ble derfor ikke lagret, og problemet står fortsatt åpent. Manglende data på publiserte retter fylles inn automatisk når nye kilder kommer på plass.",
+    section: "issues",
+  },
   issue_error: {
     tone: "bg-red-50 text-red-800 border-red-200",
     text: "Klarte ikke å lagre beslutningen for problemet. Sjekk feltene og prøv igjen.",

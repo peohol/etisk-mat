@@ -52,6 +52,15 @@ re-inntas for re-skåring. Er kandidaten ikke re-inntakbar (f.eks. `published`),
   fordi retten er publisert/ikke re-inntakbar, at hullet fortsatt vises i admin-køen, og peker på
   riktig spor for en publisert rett: `reassess` (og for dyrevelferd: velferds-kildesporet
   `agent welfare-source` + `reassess`) – ikke requeue.
+- **Samme sett i admin-flaten (belte-og-bukser, Codex P1 på PR #501):** `availableResolutionActions`
+  (web) filtrerer nå bort HELE det requeue-drevne settet – ikke bare `requeue`/`choose_match`/
+  `link_subrecipe`, men også `set_quantity`/`enter_data`/`borrow_data` – når kandidaten ikke er
+  re-inntakbar, så admin ikke engang tilbys en handling som stille ville fail-closes. Uten dette
+  ville en lagret resolusjon skjult det åpne issuet fra køen (`pendingReviewIssues` returnerer bare
+  åpne issues UTEN lagret resolusjon), så hullet forsvant fra køen selv om apply-laget aldri
+  effektuerte det. `resolveIssue`-server-actionen håndhever det samme server-side
+  (`isRequeueDrivenAction(action) && !isCandidateAwaitingReview` ⇒ avvis lagring), på linje med den
+  eksisterende `decideRecipe`-guarden.
 
 Dette speiler «fail closed»-holdningen fra ADR 0161: heller stoppe med et tydelig signal enn å
 stille skjule at admins beslutning ikke lot seg effektuere.
@@ -67,6 +76,11 @@ stille skjule at admins beslutning ikke lot seg effektuere.
   rubrikker finnes for `sau`/`geit`, se `WelfareSourceAnimal`) + `reassess`, ikke requeue.
 - Riktig vei for å faktisk oppdatere en publisert rett er uendret: oppdateringsagentens re-inntak
   (`published → evidence_gathered`) eller `reassess`.
-- Web-ens effekt-forhåndsvisning (ADR 0149) bruker fortsatt default `canRequeue: true` (den er
-  rådgivende; den autoritative fail-closed-gaten ligger i apply-CLI-en). Å tråkle re-inntakbarhet
-  inn i forhåndsvisningen er mulig oppfølging.
+- Admin blir aldri tilbudt (eller får lagre) en requeue-drevet handling på en publisert rett, så
+  datahullet kan ikke lenger forsvinne fra køen den veien heller. For et publisert velferds-/
+  nærings-/miljøhull står da bare `dismiss` igjen i skjemaet; selve utfyllingen skjer via
+  gap-fyll-/reassess-sporet.
+- Web-ens effekt-forhåndsvisning (ADR 0149) er kun nåbar for handlinger som faktisk tilbys, så når
+  requeue-drevne handlinger filtreres bort på ikke-re-inntakbare kandidater, blir forhåndsvisningen
+  aldri bedt om å vise dem. Den underliggende `buildResolutionPreview` bruker fortsatt default
+  `canRequeue: true` (rådgivende; den autoritative gaten ligger i apply-CLI-en + save-guarden).

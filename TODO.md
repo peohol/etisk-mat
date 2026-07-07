@@ -414,8 +414,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > requeue-drevne beslutninger når kandidaten ikke er re-inntakbar: issuet forblir `open`, ingen
 > oppskrift-/bevis-endring skrives, og CLI-en peker på riktig vei (`reassess`; dyrevelferd:
 > velferds-kildesporet + `reassess`). Ikke-requeue-drevne handlinger (dismiss/remove/edit_steps/
-> incorporate_subrecipe) er uendret. Testdekket i `reviewResolutionPlan.test.ts` +
-> `applyReviewIssuesCli.test.ts`. Feta-hullet skal tettes via kildedyr-sporet (sau/geit), ikke requeue.
+> incorporate_subrecipe) er uendret. **Belte-og-bukser (Codex P1-oppfølging på #501):** admin-flaten
+> (`availableResolutionActions`) tilbyr ikke lenger `set_quantity`/`enter_data`/`borrow_data` på en
+> ikke-re-inntakbar kandidat (ellers ville en lagret resolusjon skjult det åpne issuet fra køen via
+> `pendingReviewIssues`), og `resolveIssue`-server-actionen avviser slike lagringer server-side.
+> Testdekket i `reviewResolutionPlan.test.ts` + `applyReviewIssuesCli.test.ts` + `review-issue.test.ts`.
+> Feta-hullet skal tettes via kildedyr-sporet (sau/geit), ikke requeue.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:
