@@ -246,7 +246,9 @@ describe("runReviewStep", () => {
       },
     };
     const client: ModelClient = createStubModelClient(() => PASS);
-    // Ellers publiserbar (pass + høy confidence) – det ENESTE som holder den igjen er den valgfrie linjen.
+    // Ellers publiserbar (pass + høy confidence). Den valgfrie linjen holder den igjen KUN fordi den
+    // også mangler en tydelig mengde (valgfri + uspesifisert): en valgfri linje MED en tydelig mengde
+    // er publiserbar og gir bare en warning (dekket av deteksjonens enhetstester).
     const recipeWithOptional = Recipe.parse({
       ...recipe(),
       ingredients: [
@@ -257,7 +259,7 @@ describe("runReviewStep", () => {
           canonicalQuantity: 100,
           canonicalUnit: "g",
         },
-        { ingredientId: "ing-y", displayQuantity: 1, displayUnit: "stk", optional: true },
+        { ingredientId: "ing-y", unspecifiedQuantity: true, optional: true },
       ],
     });
     const result = await runReviewStep(
