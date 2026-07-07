@@ -202,6 +202,25 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   **Neste (bevisst uløst, notert i ADR 0169):** `choose_match` oppdaterer ikke kanoniseringsartefaktet,
   så et usikkert kort kan gjenoppstå ved re-kjøring selv etter at admin har valgt en match – en generell
   fiks (menneskelig valg overstyrer maskinens sikkerhet) hører hjemme i et eget arbeid.
+- ✅ **Ett-klikks «gjør synlig i katalogen» for admin (2026-07-07, ADR 0170):** ~~En publisert oppskrift
+  sto strandet mellom vurderingskøen og katalogen – den forsvant fra `needs_review` uten å dukke opp i
+  `/oppskrifter` (katalogen leses live fra Supabase, som kun seedes av en manuell workflow; merge til
+  main seeder aldri). «Gresk salat» (ADR 0169/#496) måtte gjøres live manuelt via seed-workflowen.~~ **Løst:**
+  en admin-autentisert server-action `makeRecipeLive` projiserer ÉN publisert oppskrift til den live
+  katalogen umiddelbart med ett klikk, uten GitHub/terminal/Supabase. Knappen «Gjør synlig på nettstedet»
+  bor på vurderings-/detaljsiden (`/admin/pipeline/[candidateId]`, seksjonen «Synlighet i katalogen»), og
+  de som venter listes på `/admin/gaps` («Klar til å vises i katalogen»). Delt, ren projiseringsfunksjon
+  `projectPublishedRecipe` i `@etisk-mat/repository` GJENBRUKER seed-logikken (samme forberedelse,
+  Matvaretabellen-FK-grunnlag, FK-trygge skriverekkefølge via delt `persistPreparedCorpus`, og
+  invariantsjekker som `seedPublishedCorpus`) – men upserter KUN denne ene oppskriften (avstemmer/sletter
+  ikke andre). Krav: oppskriften må være `published` OG stå på den committede live-katalog-allowlisten
+  (ADR 0157), ellers forklarer UI-et hvorfor. Vakten `evaluateLiveProjectionGuard` arver dev-seed-vakten
+  (`evaluateDevSeedGuard`): opt-in `ALLOW_LIVE_PROJECTION` (repo-eier scoper til ikke-produksjon) + krav om
+  Supabase-URL/service-nøkkel; NODE_ENV utelates bevisst i web-runtime (Next tvinger `production` på alle
+  deploys – se ADR 0170). Deterministiske UUID-er + bevart `external_id`, ingen LLM-tall. Vitest-tester for
+  projiseringen + guarden + admin-oppgavelisten. Feil vises på menneskelig norsk, aldri en stacktrace.
+  **Repo-eier-oppsett (én gang):** sett `ALLOW_LIVE_PROJECTION=true` i Vercel Preview-miljøet for at knappen
+  skal skrive. **Bevisst uløst:** ingen «fjern fra katalogen/un-publish»-vei ennå (oppfølging).
 - ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
   igjen i `extracted`-status fra en tidligere kjøring. **Caprese-salat** kjørt HELT gjennom
   standardisering → dedup → kanonisering → bevis → skåring → forklaring → veiledede steg → skeptiker,
