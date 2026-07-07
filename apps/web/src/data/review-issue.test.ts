@@ -93,12 +93,35 @@ describe("availableResolutionActions", () => {
     ]);
   });
 
-  it("rører ikke recipe-redigerende handlinger (remove/set_quantity virker uansett status)", () => {
-    expect(availableResolutionActions("ill_defined_quantity", false)).toEqual([
+  it("utelater set_quantity (krever re-skåring) når kandidaten ikke kan re-inntas (ADR 0170)", () => {
+    // set_quantity endrer massen og setter alltid requeue=true; uten re-inntak fail-closer apply-laget
+    // den (ADR 0170). Den filtreres derfor bort sammen med requeue – kun remove/dismiss står igjen.
+    expect(availableResolutionActions("ill_defined_quantity", true)).toEqual([
       "set_quantity",
       "remove",
       "dismiss",
+      "requeue",
     ]);
+    expect(availableResolutionActions("ill_defined_quantity", false)).toEqual(["remove", "dismiss"]);
+  });
+
+  it("utelater data-utfyllende handlinger (enter_data/borrow_data) når kandidaten ikke kan re-inntas (ADR 0170)", () => {
+    // Kjernen i Codex-funnet på PR #500/501: en publisert rett med et velferds-/næringshull skal IKKE
+    // få tilbudt enter_data/borrow_data, for apply-laget fail-closer dem og pendingReviewIssues ville
+    // ellers skjult det åpne issuet fra køen (datahull maskert). Kun dismiss står igjen.
+    expect(availableResolutionActions("missing_welfare", true)).toEqual([
+      "enter_data",
+      "dismiss",
+      "requeue",
+    ]);
+    expect(availableResolutionActions("missing_welfare", false)).toEqual(["dismiss"]);
+    expect(availableResolutionActions("missing_nutrition", true)).toEqual([
+      "enter_data",
+      "borrow_data",
+      "dismiss",
+      "requeue",
+    ]);
+    expect(availableResolutionActions("missing_nutrition", false)).toEqual(["dismiss"]);
   });
 
   it("tilbyr choose_match for usikker match når kandidaten kan re-inntas", () => {

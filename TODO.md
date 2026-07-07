@@ -404,6 +404,22 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > `valueSampleSize` på `EvidenceItem` bærer spennet gjennom `enter_data`, så ingredienssiden viser
 > «typisk X–Y kr/kg» også for gap-fylt pris. Bulgurgryn/egg får spenn + korrekt kilde ved neste
 > gap-fyll-kjøring (ingen retroaktiv DB-endring).
+> **Requeue-resolusjon krever en re-inntakbar kandidat (2026-07-07, ADR 0170 – Codex-funn på PR
+> #500): LØST.** `apply-review-issues` flippet før et requeue-drevet issue (requeue/set_quantity/
+> choose_match/enter_data/borrow_data/link_subrecipe) til `resolved` UANSETT kandidatstatus, mens
+> selve re-inntaket (`needs_review → evidence_gathered`) bare skjer for `needs_review`-kandidater.
+> For en publisert rett ble requeue dermed en no-op mens issuet forsvant fra admin-køen – datahullet
+> maskert (konkret: feta-velferdshullet på Gresk salat). Nå fail-closer planleggeren
+> (`planReviewResolutions`, nytt `canRequeue`-valg + `REQUEUE_DRIVEN_ACTIONS`/`isRequeueDrivenAction`)
+> requeue-drevne beslutninger når kandidaten ikke er re-inntakbar: issuet forblir `open`, ingen
+> oppskrift-/bevis-endring skrives, og CLI-en peker på riktig vei (`reassess`; dyrevelferd:
+> velferds-kildesporet + `reassess`). Ikke-requeue-drevne handlinger (dismiss/remove/edit_steps/
+> incorporate_subrecipe) er uendret. **Belte-og-bukser (Codex P1-oppfølging på #501):** admin-flaten
+> (`availableResolutionActions`) tilbyr ikke lenger `set_quantity`/`enter_data`/`borrow_data` på en
+> ikke-re-inntakbar kandidat (ellers ville en lagret resolusjon skjult det åpne issuet fra køen via
+> `pendingReviewIssues`), og `resolveIssue`-server-actionen avviser slike lagringer server-side.
+> Testdekket i `reviewResolutionPlan.test.ts` + `applyReviewIssuesCli.test.ts` + `review-issue.test.ts`.
+> Feta-hullet skal tettes via kildedyr-sporet (sau/geit), ikke requeue.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

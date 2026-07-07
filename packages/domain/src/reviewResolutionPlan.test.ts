@@ -5,7 +5,7 @@ import {
   detectEquipmentReviewIssues,
   detectRecipeShapeReviewIssues,
 } from "./reviewIssueDetection";
-import { planReviewResolutions } from "./reviewResolutionPlan";
+import { isRequeueDrivenAction, planReviewResolutions } from "./reviewResolutionPlan";
 
 const TS = "2026-06-25T00:00:00.000Z";
 const NOW = "2026-06-26T12:00:00.000Z";
@@ -355,6 +355,102 @@ describe("planReviewResolutions", () => {
     const plan = planReviewResolutions(recipe, [issue!], [resolution(issue!.id, "requeue")], NOW);
     expect(plan.requeue).toBe(true);
     expect(plan.resolvedIssueIds).toEqual([issue!.id]);
+  });
+
+  // ── Fail-closed på ikke-re-inntakbare kandidater (ADR 0170, Codex PR #500) ──
+
+  it("isRequeueDrivenAction skiller requeue-drevne handlinger fra de andre", () => {
+    for (const action of [
+      "requeue",
+      "set_quantity",
+      "choose_match",
+      "enter_data",
+      "borrow_data",
+      "link_subrecipe",
+    ] as const) {
+      expect(isRequeueDrivenAction(action)).toBe(true);
+    }
+    for (const action of ["dismiss", "remove", "edit_steps", "incorporate_subrecipe"] as const) {
+      expect(isRequeueDrivenAction(action)).toBe(false);
+    }
+  });
+
+  it("canRequeue=false holder requeue igjen: issuet forblir uløst og flagget settes ikke", () => {
+    const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
+    const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
+    const plan = planReviewResolutions(recipe, [issue!], [resolution(issue!.id, "requeue")], NOW, {
+      canRequeue: false,
+    });
+    expect(plan.requeue).toBe(false);
+    expect(plan.resolvedIssueIds).toEqual([]);
+    expect(plan.outcomes[0]?.applied).toBe(false);
+    expect(plan.outcomes[0]?.reason).toContain("fail-closed");
+    expect(plan.recipe).toBe(recipe); // uendret referanse
+  });
+
+  it("canRequeue=false holder set_quantity igjen uten å røre oppskriften", () => {
+    const recipe = makeRecipe([line({ ingredientId: "ing-salt", unspecifiedQuantity: true })]);
+    const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
+    const plan = planReviewResolutions(
+      recipe,
+      [issue!],
+      [
+        resolution(issue!.id, "set_quantity", {
+          structuredPayload: { displayQuantity: 4, displayUnit: "g" },
+        }),
+      ],
+      NOW,
+      { canRequeue: false },
+    );
+    expect(plan.recipe).toBe(recipe); // uendret referanse – ingen re-skåring forutsettes skrevet
+    expect(plan.resolvedIssueIds).toEqual([]);
+    expect(plan.requeue).toBe(false);
+    expect(plan.outcomes[0]?.applied).toBe(false);
+  });
+
+  it("canRequeue=false holder enter_data igjen uten å bygge bevis", () => {
+    const recipe = recipeWithStorfe();
+    const issue = missingEnvironmentIssue();
+    const plan = planReviewResolutions(
+      recipe,
+      [issue],
+      [
+        resolution(issue.id, "enter_data", {
+          freeText: "Klimaavtrykk 2,5 kg CO2e per kg (kilde X).",
+          structuredPayload: {
+            value: 2.5,
+            valueUnit: "kg_co2e",
+            valueBasis: "per_kg",
+            sourceTitle: "Kilde X",
+          },
+        }),
+      ],
+      NOW,
+      { canRequeue: false },
+    );
+    expect(plan.evidenceToWrite).toEqual([]);
+    expect(plan.resolvedIssueIds).toEqual([]);
+    expect(plan.outcomes[0]?.applied).toBe(false);
+  });
+
+  it("canRequeue=false lar ikke-requeue-drevne handlinger (dismiss) gå som før", () => {
+    const recipe = makeRecipe([
+      line({
+        ingredientId: "ing-mel",
+        displayQuantity: 100,
+        displayUnit: "g",
+        canonicalQuantity: 100,
+        canonicalUnit: "g",
+      }),
+      line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true }),
+    ]);
+    const issues = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
+    const optionalIssue = issues.find((i) => i.kind === "optional_ingredient")!;
+    const plan = planReviewResolutions(recipe, issues, [resolution(optionalIssue.id, "dismiss")], NOW, {
+      canRequeue: false,
+    });
+    expect(plan.dismissedIssueIds).toEqual([optionalIssue.id]);
+    expect(plan.outcomes[0]?.applied).toBe(true);
   });
 
   it("edit_steps erstatter den flate fremgangsmåten, nullstiller fase-feltene og dropper structuredSteps", () => {

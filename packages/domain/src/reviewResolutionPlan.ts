@@ -65,6 +65,43 @@ export interface ReviewResolutionPlan {
   outcomes: ReviewResolutionOutcome[];
 }
 
+/**
+ * Handlingene som forutsetter at kandidaten kjøres gjennom pipelinen PÅ NYTT for å ha effekt: de setter
+ * `requeue = true` og/eller skriver oppskrift-/bevis-endringer som først blir korrekte ETTER en
+ * re-skåring. På en kandidat som IKKE er re-inntakbar (f.eks. allerede publisert) ville de ellers
+ * markert issuet `resolved` uten at re-inntaket faktisk skjedde – datahullet forsvinner da stille fra
+ * admin-køen mens skåren står uendret (Codex, PR #500). Da holdes de igjen (fail-closed, ADR 0170).
+ *
+ * `dismiss`, `remove`, `edit_steps` og `incorporate_subrecipe` er bevisst IKKE her: de krever ikke
+ * re-skåring for å ha sin effekt, og beholder uendret oppførsel uansett kandidatstatus.
+ */
+export const REQUEUE_DRIVEN_ACTIONS: ReadonlySet<ReviewResolutionAction> = new Set([
+  "requeue",
+  "set_quantity",
+  "choose_match",
+  "enter_data",
+  "borrow_data",
+  "link_subrecipe",
+]);
+
+/** Er handlingen avhengig av re-inntak/re-skåring for å ha effekt? Ren funksjon (jf. {@link REQUEUE_DRIVEN_ACTIONS}). */
+export function isRequeueDrivenAction(action: ReviewResolutionAction): boolean {
+  return REQUEUE_DRIVEN_ACTIONS.has(action);
+}
+
+/** Valg til {@link planReviewResolutions}. */
+export interface PlanReviewResolutionsOptions {
+  /**
+   * Er kandidaten re-inntakbar for en ny pipeline-kjøring (needs_review → evidence_gathered)?
+   * Requeue-drevne handlinger ({@link REQUEUE_DRIVEN_ACTIONS}) forutsetter re-skåring; er kandidaten
+   * IKKE re-inntakbar (f.eks. allerede publisert), holdes de igjen (fail-closed, ADR 0170): issuet
+   * forblir `open`, og ingen oppskrift-/bevis-endring som forutsetter re-skåring skrives. Ikke-
+   * requeue-drevne handlinger (dismiss/remove/edit_steps/incorporate_subrecipe) er upåvirket. Default
+   * `true` – uendret oppførsel for `needs_review`-kandidater og øvrige kallere.
+   */
+  canRequeue?: boolean;
+}
+
 function numberFrom(payload: Record<string, unknown> | undefined, key: string): number | undefined {
   const value = payload?.[key];
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
@@ -239,7 +276,9 @@ export function planReviewResolutions(
   issues: readonly ReviewIssue[],
   resolutions: readonly ReviewResolution[],
   now: string,
+  options: PlanReviewResolutionsOptions = {},
 ): ReviewResolutionPlan {
+  const canRequeue = options.canRequeue ?? true;
   const issueById = new Map(issues.map((issue) => [issue.id, issue]));
   const nextIngredients = [...recipe.ingredients];
   let nextEquipment = [...recipe.equipment];
@@ -274,6 +313,18 @@ export function planReviewResolutions(
     }
     if (issue.status !== "open") {
       skip(issueId, action, `Issuet er allerede ${issue.status}.`);
+      continue;
+    }
+    // Fail-closed (ADR 0170): en requeue-drevet beslutning kan bare markeres resolved dersom retten
+    // faktisk kan kjøres gjennom pipelinen på nytt. Er kandidaten ikke re-inntakbar (f.eks. publisert),
+    // holdes beslutningen igjen – ellers ville issuet forsvunnet fra admin-køen uten at re-inntaket
+    // skjedde (datahull maskert, Codex PR #500). Ikke-requeue-drevne handlinger går som før.
+    if (!canRequeue && isRequeueDrivenAction(action)) {
+      skip(
+        issueId,
+        action,
+        `Handlingen '${action}' krever at retten kjøres gjennom pipelinen på nytt, men kandidaten er ikke re-inntakbar nå. Beslutningen holdes igjen (fail-closed) så datahullet ikke skjules.`,
+      );
       continue;
     }
 
