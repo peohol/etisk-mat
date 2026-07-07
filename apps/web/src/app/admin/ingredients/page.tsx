@@ -8,6 +8,7 @@ import {
 } from "@/data/ingredient-review";
 import { loadIngredientReviewDecisions } from "@/lib/supabase/ingredient-review";
 import { Banner, EmptyState, Pill, PageHeader, Section } from "../_components/admin-ui";
+import { FormBusyIndicator } from "../_components/FormBusyIndicator";
 import { INGREDIENT_DECISION_LABEL } from "../_components/labels";
 import type { PillTone } from "../_components/labels";
 import { decideIngredient, undoDecision } from "./actions";
@@ -120,6 +121,7 @@ export default async function AdminIngredientReviewPage({
                       className="mt-3 flex flex-wrap items-center gap-2"
                     >
                       <input type="hidden" name="ingredientId" value={draft.id} />
+                      <FormBusyIndicator />
                       <button
                         type="submit"
                         name="decision"
@@ -182,6 +184,7 @@ export default async function AdminIngredientReviewPage({
                     ) : null}
                     <form action={undoDecision} className="ml-auto">
                       <input type="hidden" name="ingredientId" value={draft.id} />
+                      <FormBusyIndicator />
                       <button
                         type="submit"
                         className="text-xs text-gray-500 hover:text-gray-800 hover:underline"

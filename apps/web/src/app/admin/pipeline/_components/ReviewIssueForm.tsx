@@ -13,6 +13,7 @@ import type { CanonicalIngredientOption } from "@/data/published-ingredients";
 import { reviewIssueExplanationText } from "@/data/review-issue-name";
 import type { ScoreChange } from "@/data/review-preview";
 import { previewIssueResolution, resolveIssue, type PreviewActionState } from "../actions";
+import { FormBusyIndicator } from "../../_components/FormBusyIndicator";
 
 /** Visningsenheter admin kan velge ved «sett mengde» (CLAUDE.md: tillatte enheter). */
 const DISPLAY_UNITS = ["g", "ml", "ts", "ss", "stk"] as const;
@@ -266,6 +267,8 @@ export function ReviewIssueForm({
     >
       <input type="hidden" name="candidateId" value={candidateId} />
       <input type="hidden" name="issueId" value={issue.id} />
+      {/* Vis den delte lasteindikatoren mens beslutningen lagres / effekten forhåndsvises. */}
+      <FormBusyIndicator />
       <p className="text-sm text-gray-700">{reviewIssueExplanationText(issue, ingredientName)}</p>
       {issue.agentSuggestion ? (
         <p className="mt-1 text-xs text-gray-500">Forslag: {issue.agentSuggestion}</p>

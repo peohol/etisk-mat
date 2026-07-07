@@ -49,6 +49,7 @@ import {
   undoRecipeDecision,
 } from "../actions";
 import { ConfirmSubmitButton } from "../../_components/ConfirmSubmitButton";
+import { FormBusyIndicator } from "../../_components/FormBusyIndicator";
 
 export const metadata: Metadata = {
   title: "Vurder oppskrift (admin) – Etisk mat",
@@ -206,6 +207,7 @@ function DecidedIssueBody({
       <form action={undoIssueResolution} className="mt-3">
         <input type="hidden" name="candidateId" value={candidateId} />
         <input type="hidden" name="issueId" value={issue.id} />
+        <FormBusyIndicator />
         <button
           type="submit"
           className="inline-flex items-center gap-1.5 rounded border border-green-300 bg-white px-2.5 py-1 text-xs font-medium text-green-900 hover:bg-green-100"
@@ -536,6 +538,7 @@ export default async function AdminRecipeReviewPage({
             <form action={requestPipelineRun} className="mt-3">
               <input type="hidden" name="candidateId" value={candidateId} />
               <input type="hidden" name="recipeTitle" value={title} />
+              <FormBusyIndicator />
               <button
                 type="submit"
                 className="rounded bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700"
@@ -563,6 +566,7 @@ export default async function AdminRecipeReviewPage({
             {decision.notes ? <p className="mt-1 text-sm text-gray-600">{decision.notes}</p> : null}
             <form action={undoRecipeDecision} className="mt-3">
               <input type="hidden" name="candidateId" value={candidateId} />
+              <FormBusyIndicator />
               <ConfirmSubmitButton
                 confirmText="Angre beslutningen? Oppskriften legges tilbake i køen."
                 className="text-xs text-gray-500 hover:text-gray-800 hover:underline"
@@ -574,6 +578,7 @@ export default async function AdminRecipeReviewPage({
         ) : (
           <form action={decideRecipe} className="em-card p-4">
             <input type="hidden" name="candidateId" value={candidateId} />
+            <FormBusyIndicator />
             {/* Publiserings-preview (ADR 0149): gjør eksplisitt hva godkjenning FAKTISK publiserer –
                 oppskriften og skårene som allerede vises over. Ingen ny beregning; kun tydeliggjøring. */}
             <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">

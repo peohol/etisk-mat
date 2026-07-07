@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { CaveatBox, Icon } from "@etisk-mat/ui";
 import { centerCropRect, scaledTargetSize } from "@/lib/image-format";
+import { useActionLoading } from "@/components/NavigationLoader";
 import { removeEntityImage, saveEntityImage } from "./actions";
 
 /* Admin-modul for å legge inn/bytte/fjerne bildet til en oppskrift eller ingrediens (ADR 0150).
@@ -81,6 +82,8 @@ export function EntityImageAdmin({
   const [picked, setPicked] = useState<PickedImage | null>(null);
   const [altText, setAltText] = useState("");
   const [pending, setPending] = useState(false);
+  // Vis den delte lasteindikatoren mens bildet behandles og lagres/fjernes.
+  useActionLoading(pending);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
 

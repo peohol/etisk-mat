@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useActionLoading } from "@/components/NavigationLoader";
 import type { ResolvedAgentSuggestion } from "@/data/agent-substitution-suggestions";
 import { approveSuggestion } from "./substitution-suggestion-actions";
 
@@ -20,6 +21,8 @@ export function AgentSuggestionsReview({
   const [error, setError] = useState<string | null>(null);
   const [approved, setApproved] = useState<Set<string>>(new Set());
   const [isPending, startTransition] = useTransition();
+  // Vis den delte lasteindikatoren mens et forslag godkjennes (server-rundtur + refresh).
+  useActionLoading(isPending);
 
   function keyOf(s: ResolvedAgentSuggestion): string {
     return `${s.recipeId}:${s.position}:${s.provenanceRunId}`;

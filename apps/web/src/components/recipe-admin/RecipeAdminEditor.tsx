@@ -14,6 +14,7 @@ import {
 import { lowerFirst } from "@/lib/text";
 import { AnchoredDropdown } from "@/components/AnchoredDropdown";
 import { useDragReorder } from "@/components/dnd/useDragReorder";
+import { useActionLoading } from "@/components/NavigationLoader";
 import type { AdminCorpusItem, RecipeAdminData } from "./types";
 import { SubstitutionEditor } from "./SubstitutionEditor";
 
@@ -208,6 +209,8 @@ export default function RecipeAdminEditor({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // Vis den delte lasteindikatoren mens endringene lagres (server-rundtur + refresh).
+  useActionLoading(pending);
   // Kandidat-modus (ADR 0160): samme flate på vurderingssiden, men uten de publisert-avhengige
   // delene (byttealternativer + «helt ny ingrediens»-agentsporet – de håndteres av problemkortene).
   const isCandidate = data.target.kind === "candidate";

@@ -9,6 +9,7 @@ import {
 } from "@/app/oppskrifter/[slug]/admin-actions";
 import { lowerFirst } from "@/lib/text";
 import { AnchoredDropdown } from "@/components/AnchoredDropdown";
+import { useActionLoading } from "@/components/NavigationLoader";
 import type { AdminCorpusItem, AdminSubstitutionView } from "./types";
 
 /*
@@ -41,6 +42,8 @@ export function SubstitutionEditor({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  // Vis den delte lasteindikatoren mens byttealternativer lagres/fjernes (server-rundtur + refresh).
+  useActionLoading(pending);
 
   const count = substitutions.reduce((sum, sub) => sum + sub.alternatives.length, 0);
 

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useActionLoading } from "@/components/NavigationLoader";
 import type { GapFillReviewItem } from "@/data/agent-gap-fill-suggestions";
 import type { GapFillPreview } from "@/data/gap-fill-preview";
 import { approveGapFill, dismissGapFill } from "./gap-fill-actions";
@@ -27,6 +28,8 @@ export function GapFillReview({
   const [done, setDone] = useState<Record<string, "approved" | "dismissed">>({});
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+  // Vis den delte lasteindikatoren mens et forslag legges inn / skjules (server-rundtur + refresh).
+  useActionLoading(pendingKey !== null);
 
   function keyOf(item: GapFillReviewItem): string {
     return `${item.ingredientId}::${item.dimension}`;

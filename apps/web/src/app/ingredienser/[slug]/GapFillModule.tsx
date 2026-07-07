@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CaveatBox } from "@etisk-mat/ui";
+import { useActionLoading } from "@/components/NavigationLoader";
 import { dismissGap, submitGapHint, withdrawGapHint } from "./gap-actions";
 
 /* Admin-modul som EMBEDDES nederst i et dimensjons-kort på ingredienssiden (Fase 5): når kortet
@@ -38,6 +39,8 @@ export function GapFillModule({
   const [comment, setComment] = useState(hint?.comment ?? "");
   const [sourceUrl, setSourceUrl] = useState(hint?.sourceUrl ?? "");
   const [pending, setPending] = useState(false);
+  // Vis den delte lasteindikatoren mens forespørselen sendes til agentene / hullet skjules.
+  useActionLoading(pending);
   const [error, setError] = useState<string | null>(null);
 
   const run = async (fn: () => Promise<{ ok: boolean; error?: string }>) => {
