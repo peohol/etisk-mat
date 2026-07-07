@@ -769,6 +769,9 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           kilde. Én kilde per ingrediens (`replaceFor`), «Fjern» tilbakestiller. Nye rene funksjoner +
           tester (bygg/tur-retur/overstyring). **Oppfølging:** løfte egendefinerte miljøkilder inn i
           kilderegisteret (`SourceRecord`) med full lisens-/bruksvurdering.
+      - [ ] **Venter på repo-eiers UI-test (PR #498, Vercel-preview) før merge:** prøv «Legg inn egne
+            miljøtall» i miljø-kortet på en ingrediens – skjemaet, lagring, og at miljøskåren faktisk
+            oppdateres med den egendefinerte kilden. Fortsettes senere.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige
