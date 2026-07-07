@@ -1,0 +1,33 @@
+{
+  "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
+  "instructions": [
+    {
+      "issueId": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_welfare-line0",
+      "action": "requeue",
+      "instruction": "Bruk dyrevelferdsdata for melkeku.",
+      "context": "Mangler dyrevelferdsdata (linje 1)",
+      "recordedAt": "2026-07-07T09:54:59.673+00:00"
+    },
+    {
+      "issueId": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_environment-line0",
+      "action": "requeue",
+      "instruction": "Bruk miljødata for yoghurt.",
+      "context": "Mangler miljødata (linje 1)",
+      "recordedAt": "2026-07-07T09:55:29.399+00:00"
+    },
+    {
+      "issueId": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_environment-line2",
+      "action": "requeue",
+      "instruction": "Hvis P&N eller de andre kildene ikke har miljødata for dill spesifikt, se om de har noe for en mer overordnet kategori av urter.",
+      "context": "Mangler miljødata (linje 3)",
+      "recordedAt": "2026-07-07T09:56:12.698+00:00"
+    },
+    {
+      "issueId": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_kcal_scaling",
+      "action": "requeue",
+      "instruction": "Dette skal fungere nå som konkrete mengder er lagt inn for alle ingredienser.",
+      "context": "Manglende kcal-skalering",
+      "recordedAt": "2026-07-07T09:57:08.796+00:00"
+    }
+  ]
+}

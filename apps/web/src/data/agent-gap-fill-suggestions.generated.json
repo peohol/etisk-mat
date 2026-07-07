@@ -134,6 +134,25 @@
       "adminComment": "Bruk alle tilgjengelige alternativer for egg i Kasalapp."
     },
     {
+      "key": "ing-mvt-parmesan__welfare",
+      "ingredientId": "ing-mvt-parmesan",
+      "ingredientName": "Parmesan",
+      "dimension": "welfare",
+      "lookupKey": "melkeku",
+      "confidence": 0.95,
+      "rationale": "Admin peker på at parmesan er laget av kumelk. Parmesan er en ost av kumelk, så kildedyret er melkeku, og melkeku-rubrikken gir velferds-tallene.",
+      "provenanceRunId": "843327f0-5ed8-43de-b8a3-cb40b7d095ad",
+      "acquisition": {
+        "dimension": "welfare",
+        "source": "welfare-rubric",
+        "deferredTo": "welfare-source",
+        "lookupKey": "melkeku",
+        "message": "Velferd innhentes via det eksisterende kildedyr-sporet (ADR 0138). Kjør «pnpm agent welfare-source start --ingredient ing-mvt-parmesan» (kildedyr «melkeku»), svar, og «… submit» – der bygges velferds-skåren deterministisk fra rubrikken."
+      },
+      "category": "meieri",
+      "adminComment": "Parmesan er laget av kumelk."
+    },
+    {
       "key": "ing-mvt-tomat__price",
       "ingredientId": "ing-mvt-tomat",
       "ingredientName": "Tomat",

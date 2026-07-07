@@ -6,15 +6,15 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd er ikke vurdert (yoghurt-utkastet mangler registrert kildedyr), og etikkskåren (71,1) er derfor beregnet uten velferdsdimensjonen med kun 24 % konfidens. Dette er ærlig fremstilt i forklaring og forbehold, men velferden bør registreres (melkeku) så etikken re-beregnes."
+        "detail": "Etikkskåren (69,7) har bare 28 % konfidens fordi dyrevelferd ikke er vurdert. Redaksjonen ba om å bruke dyrevelferdsdata for melkeku på linje 1 (yoghurt), men velferd hentes ikke automatisk i denne løypa (norsk-spesifikk rubrikk, eget kildedyr-spor) og står fortsatt som ikke vurdert. Ærlig fremstilt i forklaringen, men admin bør fylle velferdsdata for melkeku før dette regnes som ferdig vurdert."
       },
       {
-        "category": "kildevalg",
-        "detail": "Yoghurtens næring er et deklarativt datalån fra «Yoghurt, naturell» (matvarekode 01.011) – samme vare hentet målrettet fra Matvaretabellen. Lånet er sporbart og legitimt, men yoghurt-utkastet bør på sikt kanoniseres til ing-mvt-yoghurt så lånet kan avvikles."
+        "category": "skjult_usikkerhet",
+        "detail": "Miljøskåren (76,0) har moderat konfidens (40 %). Full vektdekning (90/90) etter at yoghurt og urter (dill) fikk miljømapping som redaksjonen ba om, men norsk logistikk/sesong/kjølekjede er ikke vurdert. Tallet bør leses som et anslag."
       },
       {
         "category": "enhetskonvertering",
-        "detail": "1½ cups yoghurt er omregnet til 360 ml (1 cup = 240 ml) og 4 hvitløksfedd til 12 g (3 g/fedd) – begge standard, sporbare omregninger. Agurk (2 stk) løses via standardvekt fra Matvaretabellens porsjonsdata; massedekningen (75 %) er ærlig oppgitt."
+        "detail": "stk-linjene (hvitløk 4 stk, agurk 2 stk små) og ss/ts-mengdene løses via standardvekter/omregning; massedekning oppgis til 100 %, så kcal-skaleringen som redaksjonen etterspurte fungerer nå med konkrete mengder for alle ingredienser. Sitronsaft er merket valgfri og påvirker ikke masseberegningen vesentlig."
       }
     ],
     "requiredActions": [],
@@ -24,13 +24,10 @@
     "status": "hold",
     "blockers": [
       "Mengde i fritekstnotat (linje 3)",
-      "Valgfri ingrediens (linje 5)",
-      "Uklar/uspesifisert mengde (linje 7)",
-      "Valgfri ingrediens (linje 8)",
-      "Uklar/uspesifisert mengde (linje 8)"
+      "Valgfri ingrediens (linje 5)"
     ],
     "notes": [
-      "Lav samlet confidence (0.2431758201822421 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.2831597582435043 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }
