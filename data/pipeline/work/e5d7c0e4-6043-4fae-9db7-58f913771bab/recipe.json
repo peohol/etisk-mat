@@ -175,7 +175,7 @@
       "id": "s-yoghurt",
       "order": 2,
       "kind": "prep",
-      "text": "Kle silen med et klede, sett den over oppsamlingsbollen og hell yoghurten opp i silen. La yoghurten renne av i cirka 3 timer.",
+      "text": "Mål opp yoghurten, kle silen med et klede, sett den over oppsamlingsbollen og hell yoghurten opp i silen. La yoghurten renne av i cirka 3 timer.",
       "ingredientRefs": [
         {
           "recipeIngredientPosition": 0,
@@ -320,10 +320,12 @@
       "id": "s-vend",
       "order": 7,
       "kind": "combine",
-      "text": "Vend dillen og innholdet i agurkbollen inn i blandebollen, og visp blandingen jevn.",
+      "text": "Mål opp dillen, og vend den og innholdet i agurkbollen inn i blandebollen. Visp blandingen jevn.",
       "ingredientRefs": [
         {
-          "recipeIngredientPosition": 2
+          "recipeIngredientPosition": 2,
+          "displayQuantity": 1,
+          "displayUnit": "ss"
         },
         {
           "recipeIngredientPosition": 5
@@ -331,7 +333,8 @@
       ],
       "equipment": [
         "stor blandebolle",
-        "visp"
+        "visp",
+        "måleskjeer"
       ],
       "introducesContainers": [],
       "usesContainerIds": [
@@ -356,7 +359,8 @@
         }
       ],
       "equipment": [
-        "serveringsskål"
+        "serveringsskål",
+        "måleskjeer"
       ],
       "introducesContainers": [],
       "usesContainerIds": [
@@ -388,5 +392,5 @@
   "status": "draft",
   "isExampleData": false,
   "createdAt": "2026-07-02T21:11:54.517Z",
-  "updatedAt": "2026-07-07T10:00:29.735Z"
+  "updatedAt": "2026-07-07T10:11:59.522Z"
 }
