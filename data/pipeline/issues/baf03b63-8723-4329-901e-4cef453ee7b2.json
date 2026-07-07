@@ -22,7 +22,7 @@
       "ingredientId": "ing-mvt-havsalt",
       "linePosition": 5,
       "explanation": "Ingrediensen på linje 6 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
-      "status": "open",
+      "status": "dismissed",
       "detectedAt": "2026-07-06T05:48:51.484Z"
     },
     {

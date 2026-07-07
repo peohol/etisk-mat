@@ -1,6 +1,6 @@
 {
   "id": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-wikibooks-cookbook",
   "sourceUrl": "https://en.wikibooks.org/wiki/Cookbook:Tzatziki",
   "fingerprint": "url:en.wikibooks.org/wiki/cookbook:tzatziki",
@@ -24,8 +24,12 @@
     "90450348-4913-4a20-aabe-5a1f921cf684",
     "run-1783419040897-1",
     "run-1783419119522-1",
-    "run-1783419141551-1"
+    "run-1783419141551-1",
+    "650cf8d5-3f61-44cd-97ef-252437b89b15",
+    "run-1783448464340-1",
+    "run-1783448550958-1",
+    "run-1783448601518-1"
   ],
   "discoveredAt": "2026-07-02T21:09:53.206Z",
-  "statusChangedAt": "2026-07-07T10:12:21.654Z"
+  "statusChangedAt": "2026-07-07T18:23:21.613Z"
 }

@@ -81,17 +81,18 @@
     "equipment": [
       "sil",
       "klede",
-      "oppsamlingsbolle",
-      "dørslag",
-      "liten bolle",
-      "stor blandebolle",
-      "visp",
-      "plastfolie eller lokk",
+      "bolle til silen",
+      "agurkbolle",
+      "liten skål til hvitløk",
+      "liten skål til dill",
       "målebeger",
-      "måleskjeer",
+      "stor blandebolle",
+      "lokk eller plastfolie",
+      "visp",
+      "sleiv",
       "kniv",
       "skjærefjøl",
-      "serveringsskål"
+      "måleskjeer"
     ],
     "preparationSteps": [
       "La yoghurten renne av i en sil eller et klede i cirka 3 timer.",
@@ -112,10 +113,10 @@
     ],
     "structuredSteps": [
       {
-        "id": "s-ingredienser",
+        "id": "step-gather-ingredients",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt du trenger: yoghurt naturell, grønnsaker (hvitløk og agurk), dill, olivenolje, sitronsaft, salt og pepper.",
+        "text": "Finn frem alt du trenger. Meieri: 360 ml yoghurt naturell. Grønnsaker: 4 fedd hvitløk og 2 små agurker. Fett: 2 ss olivenolje. Frukt: 4 ss sitronsaft. Urter og krydder: 1 ss dill (kan byttes med ¼ ss estragon), 1 ts salt og ¼ ts pepper.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -148,35 +149,36 @@
         "dependsOn": []
       },
       {
-        "id": "s-utstyr",
+        "id": "step-gather-equipment",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyret: en sil med et klede og en bolle til å samle opp væsken fra yoghurten, et dørslag til agurken, en liten bolle til agurken, en liten bolle til hvitløken, en stor blandebolle, en visp, plastfolie eller et lokk til å dekke bollen, målebeger, måleskjeer, kniv, skjærefjøl og en serveringsskål.",
+        "text": "Finn frem utstyret du trenger: en sil og et klede, en bolle til å sette under silen, en agurkbolle, to små skåler (til hvitløk og til dill), et målebeger, en stor blandebolle, lokk eller plastfolie, en visp, en sleiv, en kniv med skjærefjøl og måleskjeer.",
         "ingredientRefs": [],
         "equipment": [
           "sil",
           "klede",
-          "oppsamlingsbolle",
-          "dørslag",
-          "liten bolle",
-          "stor blandebolle",
-          "visp",
-          "plastfolie eller lokk",
+          "bolle til silen",
+          "agurkbolle",
+          "liten skål til hvitløk",
+          "liten skål til dill",
           "målebeger",
-          "måleskjeer",
+          "stor blandebolle",
+          "lokk eller plastfolie",
+          "visp",
+          "sleiv",
           "kniv",
           "skjærefjøl",
-          "serveringsskål"
+          "måleskjeer"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-yoghurt",
+        "id": "step-drain-yoghurt",
         "order": 2,
         "kind": "prep",
-        "text": "Mål opp yoghurten, kle silen med et klede, sett den over oppsamlingsbollen og hell yoghurten opp i silen. La yoghurten renne av i cirka 3 timer.",
+        "text": "Mål opp 360 ml yoghurt og ha den i silen kledd med et klede, satt over en bolle. La yoghurten renne av i cirka 3 timer så den blir tykkere.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -187,83 +189,109 @@
         "equipment": [
           "sil",
           "klede",
-          "oppsamlingsbolle",
+          "bolle til silen",
           "målebeger"
         ],
         "timer": {
           "durationSeconds": 10800,
-          "label": "Avrenning av yoghurt",
+          "label": "La yoghurten renne av",
           "optional": false
         },
         "introducesContainers": [
           {
             "id": "yoghurtsil",
-            "label": "silen med yoghurt"
+            "label": "sil med klede"
           }
         ],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-agurk",
+        "id": "step-prep-cucumber",
         "order": 3,
         "kind": "prep",
-        "text": "Skjær agurken i terninger og ha den i dørslaget. Dryss litt av saltet over, og la agurken renne av så mer væske trekkes ut. Ha deretter den avrente agurken i en liten bolle (agurkbollen).",
+        "text": "Skjær de 2 agurkene i terninger og ha dem i agurkbollen. Dryss over litt av saltet og la agurken renne av en stund, så mest mulig væske trekkes ut.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 5
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 6
           }
         ],
         "equipment": [
-          "dørslag",
-          "liten bolle"
+          "kniv",
+          "skjærefjøl",
+          "agurkbolle"
         ],
         "introducesContainers": [
           {
             "id": "agurkbolle",
-            "label": "agurkbollen"
+            "label": "agurkbolle"
           }
         ],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-hvitlok",
+        "id": "step-prep-garlic",
         "order": 4,
         "kind": "prep",
-        "text": "Finhakk hvitløken og ha den i en liten bolle (hvitløksbollen).",
+        "text": "Finhakk de 4 hvitløksfeddene og ha dem i en liten skål.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 1
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 4,
+            "displayUnit": "stk"
           }
         ],
         "equipment": [
-          "liten bolle"
+          "kniv",
+          "skjærefjøl",
+          "liten skål til hvitløk"
         ],
         "introducesContainers": [
           {
-            "id": "hvitloksbolle",
-            "label": "hvitløksbollen"
+            "id": "hvitloksskal",
+            "label": "hvitløksskål"
           }
         ],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-bland",
+        "id": "step-measure-dill",
         "order": 5,
-        "kind": "combine",
-        "text": "Ha den avrente yoghurten fra silen i den store blandebollen. Tilsett innholdet i hvitløksbollen, mål opp olivenoljen og sitronsaften og rør alt sammen.",
+        "kind": "measure",
+        "text": "Mål opp 1 ss dill og ha den i en egen liten skål.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 0
-          },
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [
+          "måleskjeer",
+          "liten skål til dill"
+        ],
+        "introducesContainers": [
           {
-            "recipeIngredientPosition": 1
-          },
+            "id": "dillskal",
+            "label": "dillskål"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "step-measure-oil-lemon",
+        "order": 6,
+        "kind": "measure",
+        "text": "Mål opp 2 ss olivenolje og 4 ss sitronsaft i målebegeret.",
+        "ingredientRefs": [
           {
             "recipeIngredientPosition": 3,
             "displayQuantity": 2,
@@ -276,100 +304,129 @@
           }
         ],
         "equipment": [
+          "måleskjeer",
+          "målebeger"
+        ],
+        "introducesContainers": [
+          {
+            "id": "vaeskebeger",
+            "label": "målebeger med olje og sitron"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "step-combine-base",
+        "order": 7,
+        "kind": "combine",
+        "text": "Ha den avrente yoghurten fra silen over i den store blandebollen. Tilsett innholdet i hvitløksskålen og innholdet i målebegeret med olje og sitron, og rør alt sammen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
           "stor blandebolle",
-          "målebeger",
-          "måleskjeer"
+          "sleiv"
         ],
         "introducesContainers": [
           {
             "id": "blandebolle",
-            "label": "blandebollen"
+            "label": "blandebolle"
           }
         ],
         "usesContainerIds": [
           "yoghurtsil",
-          "hvitloksbolle"
+          "hvitloksskal",
+          "vaeskebeger"
         ],
         "dependsOn": [
-          "s-yoghurt",
-          "s-hvitlok"
+          "step-drain-yoghurt",
+          "step-prep-garlic",
+          "step-measure-oil-lemon"
         ]
       },
       {
-        "id": "s-kjol",
-        "order": 6,
+        "id": "step-rest-cold",
+        "order": 8,
         "kind": "rest",
-        "text": "Dekk blandebollen med plastfolie eller et lokk og sett den kaldt i minst 1 time.",
+        "text": "Dekk blandebollen til med lokk eller plastfolie og sett den kaldt i minst 1 time.",
         "ingredientRefs": [],
         "equipment": [
-          "plastfolie eller lokk"
+          "lokk eller plastfolie"
         ],
         "timer": {
           "durationSeconds": 3600,
-          "label": "Kjøling i kjøleskap",
+          "label": "Kjøling",
           "optional": false
         },
         "introducesContainers": [],
         "usesContainerIds": [
           "blandebolle"
         ],
-        "dependsOn": [
-          "s-bland"
-        ]
+        "dependsOn": []
       },
       {
-        "id": "s-vend",
-        "order": 7,
+        "id": "step-fold-in",
+        "order": 9,
         "kind": "combine",
-        "text": "Mål opp dillen, og vend den og innholdet i agurkbollen inn i blandebollen. Visp blandingen jevn.",
+        "text": "Vend innholdet i dillskålen og agurken fra agurkbollen inn i blandebollen, og visp blandingen jevn.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 1,
-            "displayUnit": "ss"
+            "recipeIngredientPosition": 2
           },
           {
             "recipeIngredientPosition": 5
           }
         ],
         "equipment": [
-          "stor blandebolle",
-          "visp",
-          "måleskjeer"
+          "visp"
         ],
         "introducesContainers": [],
         "usesContainerIds": [
           "blandebolle",
+          "dillskal",
           "agurkbolle"
         ],
         "dependsOn": [
-          "s-kjol"
+          "step-rest-cold",
+          "step-prep-cucumber",
+          "step-measure-dill"
         ]
       },
       {
-        "id": "s-server",
-        "order": 8,
+        "id": "step-season-serve",
+        "order": 10,
         "kind": "serve",
-        "text": "Smak til med salt og pepper, og øs tzatzikien over i serveringsskålen.",
+        "text": "Smak til med resten av saltet og pepperet, og server.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 6
           },
           {
-            "recipeIngredientPosition": 7
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 0.25,
+            "displayUnit": "ts"
           }
         ],
         "equipment": [
-          "serveringsskål",
           "måleskjeer"
         ],
         "introducesContainers": [],
         "usesContainerIds": [
           "blandebolle"
         ],
-        "dependsOn": [
-          "s-vend"
-        ]
+        "dependsOn": []
       }
     ],
     "source": {
@@ -384,16 +441,646 @@
       "reliabilityTier": "medium",
       "license": "CC BY-SA 3.0 (Wikibooks-innhold er dobbeltlisensiert CC BY-SA 3.0 + GFDL). Fri bruk, også kommersielt, MED kildeangivelse og share-alike. Vi gjengir kun strukturerte FAKTA (ingredienslinjer, trinn, tider, porsjoner – aldri prosa/bilder) og omskriver dem til plattformens stilguide; opprinnelig kilde oppgis. Godkjent for recipe-crawling av repo-eier 2026-06-15 (ADR 0086)."
     },
-    "scores": [],
+    "scores": [
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-tzatziki",
+        "dimension": "health",
+        "basis": "per_100g",
+        "value": 63.89372318165561,
+        "confidence": 0.7947761194029828,
+        "formulaVersion": "health-recipe@1.3.0",
+        "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+        "computedAt": "2026-07-07T18:20:28.650Z",
+        "explanation": {
+          "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Gunstig næringstetthet",
+              "contribution": 15.802933832942903,
+              "value": 45.15123952269401,
+              "weight": 0.35,
+              "evidenceIds": [
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_fiber-per_100g",
+                "ev-mvt-06-038-g-fiber",
+                "ev-mvt-06-120-g-fiber",
+                "ev-mvt-08-019-g-fiber",
+                "ev-mvt-06-729-g-fiber",
+                "ev-mvt-06-010-g-fiber",
+                "ev-mvt-12-022-g-fiber",
+                "ev-mvt-12-111-g-fiber",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-kcal-per_100g",
+                "ev-mvt-06-038-kcal",
+                "ev-mvt-06-120-kcal",
+                "ev-mvt-08-019-kcal",
+                "ev-mvt-06-729-kcal",
+                "ev-mvt-06-010-kcal",
+                "ev-mvt-12-022-kcal",
+                "ev-mvt-12-111-kcal",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_protein-per_100g",
+                "ev-mvt-06-038-g-protein",
+                "ev-mvt-06-120-g-protein",
+                "ev-mvt-08-019-g-protein",
+                "ev-mvt-06-729-g-protein",
+                "ev-mvt-06-010-g-protein",
+                "ev-mvt-12-022-g-protein",
+                "ev-mvt-12-111-g-protein",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_iron-per_100g",
+                "ev-mvt-06-038-mg-iron",
+                "ev-mvt-06-120-mg-iron",
+                "ev-mvt-08-019-mg-iron",
+                "ev-mvt-06-729-mg-iron",
+                "ev-mvt-06-010-mg-iron",
+                "ev-mvt-12-022-mg-iron",
+                "ev-mvt-12-111-mg-iron",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_zinc-per_100g",
+                "ev-mvt-06-038-mg-zinc",
+                "ev-mvt-06-120-mg-zinc",
+                "ev-mvt-08-019-mg-zinc",
+                "ev-mvt-06-729-mg-zinc",
+                "ev-mvt-06-010-mg-zinc",
+                "ev-mvt-12-022-mg-zinc",
+                "ev-mvt-12-111-mg-zinc",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_calcium-per_100g",
+                "ev-mvt-06-038-mg-calcium",
+                "ev-mvt-06-120-mg-calcium",
+                "ev-mvt-08-019-mg-calcium",
+                "ev-mvt-06-729-mg-calcium",
+                "ev-mvt-06-010-mg-calcium",
+                "ev-mvt-12-022-mg-calcium",
+                "ev-mvt-12-111-mg-calcium",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_magnesium-per_100g",
+                "ev-mvt-06-038-mg-magnesium",
+                "ev-mvt-06-120-mg-magnesium",
+                "ev-mvt-08-019-mg-magnesium",
+                "ev-mvt-06-729-mg-magnesium",
+                "ev-mvt-06-010-mg-magnesium",
+                "ev-mvt-12-022-mg-magnesium",
+                "ev-mvt-12-111-mg-magnesium",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_potassium-per_100g",
+                "ev-mvt-06-038-mg-potassium",
+                "ev-mvt-06-120-mg-potassium",
+                "ev-mvt-08-019-mg-potassium",
+                "ev-mvt-06-729-mg-potassium",
+                "ev-mvt-06-010-mg-potassium",
+                "ev-mvt-12-022-mg-potassium",
+                "ev-mvt-12-111-mg-potassium",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-µg_folate-per_100g",
+                "ev-mvt-06-038-µg-folate",
+                "ev-mvt-06-120-µg-folate",
+                "ev-mvt-08-019-µg-folate",
+                "ev-mvt-06-729-µg-folate",
+                "ev-mvt-06-010-µg-folate",
+                "ev-mvt-12-022-µg-folate",
+                "ev-mvt-12-111-µg-folate",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-µg_b12-per_100g",
+                "ev-mvt-06-038-µg-b12",
+                "ev-mvt-06-120-µg-b12",
+                "ev-mvt-08-019-µg-b12",
+                "ev-mvt-06-729-µg-b12",
+                "ev-mvt-06-010-µg-b12",
+                "ev-mvt-12-022-µg-b12",
+                "ev-mvt-12-111-µg-b12",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-µg_vitamin_d-per_100g",
+                "ev-mvt-06-038-µg-vitamin-d",
+                "ev-mvt-06-120-µg-vitamin-d",
+                "ev-mvt-08-019-µg-vitamin-d",
+                "ev-mvt-06-729-µg-vitamin-d",
+                "ev-mvt-06-010-µg-vitamin-d",
+                "ev-mvt-12-022-µg-vitamin-d",
+                "ev-mvt-12-111-µg-vitamin-d",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_vitamin_c-per_100g",
+                "ev-mvt-06-038-mg-vitamin-c",
+                "ev-mvt-06-120-mg-vitamin-c",
+                "ev-mvt-08-019-mg-vitamin-c",
+                "ev-mvt-06-729-mg-vitamin-c",
+                "ev-mvt-06-010-mg-vitamin-c",
+                "ev-mvt-12-022-mg-vitamin-c",
+                "ev-mvt-12-111-mg-vitamin-c",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_vitamin_e-per_100g",
+                "ev-mvt-06-038-mg-vitamin-e",
+                "ev-mvt-06-120-mg-vitamin-e",
+                "ev-mvt-08-019-mg-vitamin-e",
+                "ev-mvt-06-729-mg-vitamin-e",
+                "ev-mvt-06-010-mg-vitamin-e",
+                "ev-mvt-12-022-mg-vitamin-e",
+                "ev-mvt-12-111-mg-vitamin-e",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-µg_vitamin_a_rae-per_100g",
+                "ev-mvt-06-038-µg-vitamin-a-rae",
+                "ev-mvt-06-120-µg-vitamin-a-rae",
+                "ev-mvt-08-019-µg-vitamin-a-rae",
+                "ev-mvt-06-729-µg-vitamin-a-rae",
+                "ev-mvt-06-010-µg-vitamin-a-rae",
+                "ev-mvt-12-022-µg-vitamin-a-rae",
+                "ev-mvt-12-111-µg-vitamin-a-rae",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-µg_iodine-per_100g",
+                "ev-mvt-06-038-µg-iodine",
+                "ev-mvt-06-120-µg-iodine",
+                "ev-mvt-08-019-µg-iodine",
+                "ev-mvt-06-729-µg-iodine",
+                "ev-mvt-06-010-µg-iodine",
+                "ev-mvt-12-022-µg-iodine",
+                "ev-mvt-12-111-µg-iodine",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-µg_selenium-per_100g",
+                "ev-mvt-06-038-µg-selenium",
+                "ev-mvt-06-120-µg-selenium",
+                "ev-mvt-08-019-µg-selenium",
+                "ev-mvt-06-729-µg-selenium",
+                "ev-mvt-06-010-µg-selenium",
+                "ev-mvt-12-022-µg-selenium",
+                "ev-mvt-12-111-µg-selenium"
+              ],
+              "note": "Delskår 45.2/100 (rettens profil per 100 g: fiber 0.279370332274943 g/100 g → 4.7/100; fiber 0.55 g/100 kcal → 18.3/100; protein 3.68 g/100 kcal → 73.6/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 84.0/100); renormalisert andel 35 %"
+            },
+            {
+              "label": "Uheldig næringsbelastning",
+              "contribution": 30.867672869815333,
+              "value": 88.19335105661524,
+              "weight": 0.35,
+              "evidenceIds": [
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_salt-per_100g",
+                "ev-mvt-06-038-g-salt",
+                "ev-mvt-06-120-g-salt",
+                "ev-mvt-08-019-g-salt",
+                "ev-mvt-06-729-g-salt",
+                "ev-mvt-06-010-g-salt",
+                "ev-mvt-12-022-g-salt",
+                "ev-mvt-12-111-g-salt",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_saturated_fat-per_100g",
+                "ev-mvt-06-038-g-saturated-fat",
+                "ev-mvt-06-120-g-saturated-fat",
+                "ev-mvt-08-019-g-saturated-fat",
+                "ev-mvt-06-729-g-saturated-fat",
+                "ev-mvt-06-010-g-saturated-fat",
+                "ev-mvt-12-022-g-saturated-fat",
+                "ev-mvt-12-111-g-saturated-fat",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_added_sugar-per_100g",
+                "ev-mvt-06-038-g-added-sugar",
+                "ev-mvt-06-120-g-added-sugar",
+                "ev-mvt-08-019-g-added-sugar",
+                "ev-mvt-06-729-g-added-sugar",
+                "ev-mvt-06-010-g-added-sugar",
+                "ev-mvt-12-022-g-added-sugar",
+                "ev-mvt-12-111-g-added-sugar",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-kcal-per_100g",
+                "ev-mvt-06-038-kcal",
+                "ev-mvt-06-120-kcal",
+                "ev-mvt-08-019-kcal",
+                "ev-mvt-06-729-kcal",
+                "ev-mvt-06-010-kcal",
+                "ev-mvt-12-022-kcal",
+                "ev-mvt-12-111-kcal"
+              ],
+              "note": "Delskår 88.2/100 (rettens profil per 100 g: salt 0.6039130629220518 g/100 g → −18.1, salt 1.69 g/porsjon → −50.6; mettet fett 1.0486382541031263 g/100 g → −10.5; tilsatt sukker 0 g/100 g → −0.0; energitetthet 50.82075935781047 kcal/100 g → 100.0/100); renormalisert andel 35 %"
+            },
+            {
+              "label": "Makroprofil/forholdstall",
+              "contribution": 9.769201179939364,
+              "value": 48.84600589969681,
+              "weight": 0.2,
+              "evidenceIds": [
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_carbohydrate-per_100g",
+                "ev-mvt-06-038-g-carbohydrate",
+                "ev-mvt-06-120-g-carbohydrate",
+                "ev-mvt-08-019-g-carbohydrate",
+                "ev-mvt-06-729-g-carbohydrate",
+                "ev-mvt-06-010-g-carbohydrate",
+                "ev-mvt-12-022-g-carbohydrate",
+                "ev-mvt-12-111-g-carbohydrate",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_fiber-per_100g",
+                "ev-mvt-06-038-g-fiber",
+                "ev-mvt-06-120-g-fiber",
+                "ev-mvt-08-019-g-fiber",
+                "ev-mvt-06-729-g-fiber",
+                "ev-mvt-06-010-g-fiber",
+                "ev-mvt-12-022-g-fiber",
+                "ev-mvt-12-111-g-fiber",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_total_sugar-per_100g",
+                "ev-mvt-06-038-g-total-sugar",
+                "ev-mvt-06-120-g-total-sugar",
+                "ev-mvt-08-019-g-total-sugar",
+                "ev-mvt-06-729-g-total-sugar",
+                "ev-mvt-06-010-g-total-sugar",
+                "ev-mvt-12-022-g-total-sugar",
+                "ev-mvt-12-111-g-total-sugar",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_fat-per_100g",
+                "ev-mvt-06-038-g-fat",
+                "ev-mvt-06-120-g-fat",
+                "ev-mvt-08-019-g-fat",
+                "ev-mvt-06-729-g-fat",
+                "ev-mvt-06-010-g-fat",
+                "ev-mvt-12-022-g-fat",
+                "ev-mvt-12-111-g-fat",
+                "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_saturated_fat-per_100g",
+                "ev-mvt-06-038-g-saturated-fat",
+                "ev-mvt-06-120-g-saturated-fat",
+                "ev-mvt-08-019-g-saturated-fat",
+                "ev-mvt-06-729-g-saturated-fat",
+                "ev-mvt-06-010-g-saturated-fat",
+                "ev-mvt-12-022-g-saturated-fat",
+                "ev-mvt-12-111-g-saturated-fat"
+              ],
+              "note": "Delskår 48.8/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 9.8 % → 49.0; sukker/karbo 93.6 % → 6.4); fettkvalitet (mettet/totalt fett 30.0 % → 70.0/100)); renormalisert andel 20 %"
+            },
+            {
+              "label": "Kostråd-samsvar (matgruppe)",
+              "contribution": 7.453915298958008,
+              "value": 74.53915298958007,
+              "weight": 0.1,
+              "evidenceIds": [],
+              "note": "Delskår 74.5/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 74.5/100 (massedekning 100 %)); renormalisert andel 10 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_fiber-per_100g",
+            "ev-mvt-06-038-g-fiber",
+            "ev-mvt-06-120-g-fiber",
+            "ev-mvt-08-019-g-fiber",
+            "ev-mvt-06-729-g-fiber",
+            "ev-mvt-06-010-g-fiber",
+            "ev-mvt-12-022-g-fiber",
+            "ev-mvt-12-111-g-fiber",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-kcal-per_100g",
+            "ev-mvt-06-038-kcal",
+            "ev-mvt-06-120-kcal",
+            "ev-mvt-08-019-kcal",
+            "ev-mvt-06-729-kcal",
+            "ev-mvt-06-010-kcal",
+            "ev-mvt-12-022-kcal",
+            "ev-mvt-12-111-kcal",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_protein-per_100g",
+            "ev-mvt-06-038-g-protein",
+            "ev-mvt-06-120-g-protein",
+            "ev-mvt-08-019-g-protein",
+            "ev-mvt-06-729-g-protein",
+            "ev-mvt-06-010-g-protein",
+            "ev-mvt-12-022-g-protein",
+            "ev-mvt-12-111-g-protein",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_iron-per_100g",
+            "ev-mvt-06-038-mg-iron",
+            "ev-mvt-06-120-mg-iron",
+            "ev-mvt-08-019-mg-iron",
+            "ev-mvt-06-729-mg-iron",
+            "ev-mvt-06-010-mg-iron",
+            "ev-mvt-12-022-mg-iron",
+            "ev-mvt-12-111-mg-iron",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_zinc-per_100g",
+            "ev-mvt-06-038-mg-zinc",
+            "ev-mvt-06-120-mg-zinc",
+            "ev-mvt-08-019-mg-zinc",
+            "ev-mvt-06-729-mg-zinc",
+            "ev-mvt-06-010-mg-zinc",
+            "ev-mvt-12-022-mg-zinc",
+            "ev-mvt-12-111-mg-zinc",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_calcium-per_100g",
+            "ev-mvt-06-038-mg-calcium",
+            "ev-mvt-06-120-mg-calcium",
+            "ev-mvt-08-019-mg-calcium",
+            "ev-mvt-06-729-mg-calcium",
+            "ev-mvt-06-010-mg-calcium",
+            "ev-mvt-12-022-mg-calcium",
+            "ev-mvt-12-111-mg-calcium",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_magnesium-per_100g",
+            "ev-mvt-06-038-mg-magnesium",
+            "ev-mvt-06-120-mg-magnesium",
+            "ev-mvt-08-019-mg-magnesium",
+            "ev-mvt-06-729-mg-magnesium",
+            "ev-mvt-06-010-mg-magnesium",
+            "ev-mvt-12-022-mg-magnesium",
+            "ev-mvt-12-111-mg-magnesium",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_potassium-per_100g",
+            "ev-mvt-06-038-mg-potassium",
+            "ev-mvt-06-120-mg-potassium",
+            "ev-mvt-08-019-mg-potassium",
+            "ev-mvt-06-729-mg-potassium",
+            "ev-mvt-06-010-mg-potassium",
+            "ev-mvt-12-022-mg-potassium",
+            "ev-mvt-12-111-mg-potassium",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-µg_folate-per_100g",
+            "ev-mvt-06-038-µg-folate",
+            "ev-mvt-06-120-µg-folate",
+            "ev-mvt-08-019-µg-folate",
+            "ev-mvt-06-729-µg-folate",
+            "ev-mvt-06-010-µg-folate",
+            "ev-mvt-12-022-µg-folate",
+            "ev-mvt-12-111-µg-folate",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-µg_b12-per_100g",
+            "ev-mvt-06-038-µg-b12",
+            "ev-mvt-06-120-µg-b12",
+            "ev-mvt-08-019-µg-b12",
+            "ev-mvt-06-729-µg-b12",
+            "ev-mvt-06-010-µg-b12",
+            "ev-mvt-12-022-µg-b12",
+            "ev-mvt-12-111-µg-b12",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-µg_vitamin_d-per_100g",
+            "ev-mvt-06-038-µg-vitamin-d",
+            "ev-mvt-06-120-µg-vitamin-d",
+            "ev-mvt-08-019-µg-vitamin-d",
+            "ev-mvt-06-729-µg-vitamin-d",
+            "ev-mvt-06-010-µg-vitamin-d",
+            "ev-mvt-12-022-µg-vitamin-d",
+            "ev-mvt-12-111-µg-vitamin-d",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_vitamin_c-per_100g",
+            "ev-mvt-06-038-mg-vitamin-c",
+            "ev-mvt-06-120-mg-vitamin-c",
+            "ev-mvt-08-019-mg-vitamin-c",
+            "ev-mvt-06-729-mg-vitamin-c",
+            "ev-mvt-06-010-mg-vitamin-c",
+            "ev-mvt-12-022-mg-vitamin-c",
+            "ev-mvt-12-111-mg-vitamin-c",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-mg_vitamin_e-per_100g",
+            "ev-mvt-06-038-mg-vitamin-e",
+            "ev-mvt-06-120-mg-vitamin-e",
+            "ev-mvt-08-019-mg-vitamin-e",
+            "ev-mvt-06-729-mg-vitamin-e",
+            "ev-mvt-06-010-mg-vitamin-e",
+            "ev-mvt-12-022-mg-vitamin-e",
+            "ev-mvt-12-111-mg-vitamin-e",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-µg_vitamin_a_rae-per_100g",
+            "ev-mvt-06-038-µg-vitamin-a-rae",
+            "ev-mvt-06-120-µg-vitamin-a-rae",
+            "ev-mvt-08-019-µg-vitamin-a-rae",
+            "ev-mvt-06-729-µg-vitamin-a-rae",
+            "ev-mvt-06-010-µg-vitamin-a-rae",
+            "ev-mvt-12-022-µg-vitamin-a-rae",
+            "ev-mvt-12-111-µg-vitamin-a-rae",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-µg_iodine-per_100g",
+            "ev-mvt-06-038-µg-iodine",
+            "ev-mvt-06-120-µg-iodine",
+            "ev-mvt-08-019-µg-iodine",
+            "ev-mvt-06-729-µg-iodine",
+            "ev-mvt-06-010-µg-iodine",
+            "ev-mvt-12-022-µg-iodine",
+            "ev-mvt-12-111-µg-iodine",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-µg_selenium-per_100g",
+            "ev-mvt-06-038-µg-selenium",
+            "ev-mvt-06-120-µg-selenium",
+            "ev-mvt-08-019-µg-selenium",
+            "ev-mvt-06-729-µg-selenium",
+            "ev-mvt-06-010-µg-selenium",
+            "ev-mvt-12-022-µg-selenium",
+            "ev-mvt-12-111-µg-selenium",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_salt-per_100g",
+            "ev-mvt-06-038-g-salt",
+            "ev-mvt-06-120-g-salt",
+            "ev-mvt-08-019-g-salt",
+            "ev-mvt-06-729-g-salt",
+            "ev-mvt-06-010-g-salt",
+            "ev-mvt-12-022-g-salt",
+            "ev-mvt-12-111-g-salt",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_saturated_fat-per_100g",
+            "ev-mvt-06-038-g-saturated-fat",
+            "ev-mvt-06-120-g-saturated-fat",
+            "ev-mvt-08-019-g-saturated-fat",
+            "ev-mvt-06-729-g-saturated-fat",
+            "ev-mvt-06-010-g-saturated-fat",
+            "ev-mvt-12-022-g-saturated-fat",
+            "ev-mvt-12-111-g-saturated-fat",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_added_sugar-per_100g",
+            "ev-mvt-06-038-g-added-sugar",
+            "ev-mvt-06-120-g-added-sugar",
+            "ev-mvt-08-019-g-added-sugar",
+            "ev-mvt-06-729-g-added-sugar",
+            "ev-mvt-06-010-g-added-sugar",
+            "ev-mvt-12-022-g-added-sugar",
+            "ev-mvt-12-111-g-added-sugar",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-kcal-per_100g",
+            "ev-mvt-06-038-kcal",
+            "ev-mvt-06-120-kcal",
+            "ev-mvt-08-019-kcal",
+            "ev-mvt-06-729-kcal",
+            "ev-mvt-06-010-kcal",
+            "ev-mvt-12-022-kcal",
+            "ev-mvt-12-111-kcal",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_carbohydrate-per_100g",
+            "ev-mvt-06-038-g-carbohydrate",
+            "ev-mvt-06-120-g-carbohydrate",
+            "ev-mvt-08-019-g-carbohydrate",
+            "ev-mvt-06-729-g-carbohydrate",
+            "ev-mvt-06-010-g-carbohydrate",
+            "ev-mvt-12-022-g-carbohydrate",
+            "ev-mvt-12-111-g-carbohydrate",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_fiber-per_100g",
+            "ev-mvt-06-038-g-fiber",
+            "ev-mvt-06-120-g-fiber",
+            "ev-mvt-08-019-g-fiber",
+            "ev-mvt-06-729-g-fiber",
+            "ev-mvt-06-010-g-fiber",
+            "ev-mvt-12-022-g-fiber",
+            "ev-mvt-12-111-g-fiber",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_total_sugar-per_100g",
+            "ev-mvt-06-038-g-total-sugar",
+            "ev-mvt-06-120-g-total-sugar",
+            "ev-mvt-08-019-g-total-sugar",
+            "ev-mvt-06-729-g-total-sugar",
+            "ev-mvt-06-010-g-total-sugar",
+            "ev-mvt-12-022-g-total-sugar",
+            "ev-mvt-12-111-g-total-sugar",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_fat-per_100g",
+            "ev-mvt-06-038-g-fat",
+            "ev-mvt-06-120-g-fat",
+            "ev-mvt-08-019-g-fat",
+            "ev-mvt-06-729-g-fat",
+            "ev-mvt-06-010-g-fat",
+            "ev-mvt-12-022-g-fat",
+            "ev-mvt-12-111-g-fat",
+            "ev-borrow-ing-yoghurt-from-ing-mvt-yoghurt-g_saturated_fat-per_100g",
+            "ev-mvt-06-038-g-saturated-fat",
+            "ev-mvt-06-120-g-saturated-fat",
+            "ev-mvt-08-019-g-saturated-fat",
+            "ev-mvt-06-729-g-saturated-fat",
+            "ev-mvt-06-010-g-saturated-fat",
+            "ev-mvt-12-022-g-saturated-fat",
+            "ev-mvt-12-111-g-saturated-fat"
+          ],
+          "caveats": [
+            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+            "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+            "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-tzatziki",
+        "dimension": "environment",
+        "basis": "per_100g",
+        "value": 75.9621541460652,
+        "confidence": 0.40353224879856087,
+        "formulaVersion": "environment-recipe@1.1.0",
+        "dataVersion": "environment-recipe-intensity@1.1.0",
+        "computedAt": "2026-07-07T18:20:28.650Z",
+        "explanation": {
+          "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Klimagassutslipp",
+              "contribution": 23.550406134729208,
+              "value": 84.78146208502514,
+              "weight": 0.2777777777777778,
+              "evidenceIds": [
+                "ev-pn-co2e-ing-mvt-hvitlok",
+                "ev-pn-co2e-ing-mvt-olivenolje",
+                "ev-pn-co2e-ing-mvt-sitronsaft",
+                "ev-pn-co2e-ing-mvt-agurk"
+              ],
+              "note": "Delskår 84.8/100 (rettens massevektede intensitet: 0.694579 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            },
+            {
+              "label": "Arealbeslag",
+              "contribution": 13.374110550291158,
+              "value": 80.24466330174695,
+              "weight": 0.16666666666666666,
+              "evidenceIds": [
+                "ev-pn-land-ing-mvt-hvitlok",
+                "ev-pn-land-ing-mvt-olivenolje",
+                "ev-pn-land-ing-mvt-sitronsaft",
+                "ev-pn-land-ing-mvt-agurk"
+              ],
+              "note": "Delskår 80.2/100 (rettens massevektede intensitet: 1.353338 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            },
+            {
+              "label": "Pesticid- og økotoksisk belastning",
+              "contribution": 6.4449230356699845,
+              "value": 58.00430732102986,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-agb-ecotox-ing-mvt-hvitlok",
+                "ev-agb-ecotox-ing-mvt-olivenolje"
+              ],
+              "note": "Delskår 58.0/100 (rettens massevektede intensitet: 51.676923 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Vannbruk",
+              "contribution": 4.727500753323657,
+              "value": 42.547506779912915,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-watersc-ing-mvt-hvitlok",
+                "ev-pn-watersc-ing-mvt-olivenolje",
+                "ev-pn-watersc-ing-mvt-sitronsaft",
+                "ev-pn-watersc-ing-mvt-agurk"
+              ],
+              "note": "Delskår 42.5/100 (rettens massevektede intensitet: 11048.493191 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Biodiversitet og avskoging",
+              "contribution": 17.77777777777778,
+              "value": 80,
+              "weight": 0.2222222222222222,
+              "evidenceIds": [
+                "ev-deduce-bio-ing-mvt-hvitlok",
+                "ev-deduce-bio-ing-mvt-olivenolje",
+                "ev-deduce-bio-ing-mvt-sitronsaft",
+                "ev-deduce-bio-ing-mvt-agurk"
+              ],
+              "note": "Delskår 80.0/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 80.0/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            },
+            {
+              "label": "Eutrofiering og forsuring",
+              "contribution": 10.087435894273408,
+              "value": 90.78692304846068,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-so2e-ing-mvt-hvitlok",
+                "ev-pn-so2e-ing-mvt-olivenolje",
+                "ev-pn-so2e-ing-mvt-sitronsaft",
+                "ev-pn-so2e-ing-mvt-agurk",
+                "ev-pn-po4e-ing-mvt-hvitlok",
+                "ev-pn-po4e-ing-mvt-olivenolje",
+                "ev-pn-po4e-ing-mvt-sitronsaft",
+                "ev-pn-po4e-ing-mvt-agurk"
+              ],
+              "note": "Delskår 90.8/100 (rettens massevektede intensitet: snitt av 7.299226 g SO2e/kg → 100 − 15·log2(1 + v/10) og 3.544459 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-pn-co2e-ing-mvt-hvitlok",
+            "ev-pn-co2e-ing-mvt-olivenolje",
+            "ev-pn-co2e-ing-mvt-sitronsaft",
+            "ev-pn-co2e-ing-mvt-agurk",
+            "ev-pn-land-ing-mvt-hvitlok",
+            "ev-pn-land-ing-mvt-olivenolje",
+            "ev-pn-land-ing-mvt-sitronsaft",
+            "ev-pn-land-ing-mvt-agurk",
+            "ev-agb-ecotox-ing-mvt-hvitlok",
+            "ev-agb-ecotox-ing-mvt-olivenolje",
+            "ev-pn-watersc-ing-mvt-hvitlok",
+            "ev-pn-watersc-ing-mvt-olivenolje",
+            "ev-pn-watersc-ing-mvt-sitronsaft",
+            "ev-pn-watersc-ing-mvt-agurk",
+            "ev-deduce-bio-ing-mvt-hvitlok",
+            "ev-deduce-bio-ing-mvt-olivenolje",
+            "ev-deduce-bio-ing-mvt-sitronsaft",
+            "ev-deduce-bio-ing-mvt-agurk",
+            "ev-pn-so2e-ing-mvt-hvitlok",
+            "ev-pn-so2e-ing-mvt-olivenolje",
+            "ev-pn-so2e-ing-mvt-sitronsaft",
+            "ev-pn-so2e-ing-mvt-agurk",
+            "ev-pn-po4e-ing-mvt-hvitlok",
+            "ev-pn-po4e-ing-mvt-olivenolje",
+            "ev-pn-po4e-ing-mvt-sitronsaft",
+            "ev-pn-po4e-ing-mvt-agurk"
+          ],
+          "caveats": [
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-tzatziki",
+        "dimension": "ethics",
+        "basis": "unspecified",
+        "value": 69.66710019292422,
+        "confidence": 0.2831597582435043,
+        "formulaVersion": "ethics-recipe@1.1.0",
+        "dataVersion": "ethics-recipe-composition@1.1.0",
+        "computedAt": "2026-07-07T18:20:28.650Z",
+        "explanation": {
+          "summary": "Rettens etikkskår (ethics-recipe@1.1.0): geometrisk middel av rettens delskårer (dyrevelferd ikke vurdert).",
+          "factors": [
+            {
+              "label": "Helse (rett)",
+              "contribution": 63.89372318165561,
+              "value": 63.89372318165561,
+              "weight": 0.5,
+              "evidenceIds": [],
+              "note": "63.9/100 (health-recipe@1.3.0)"
+            },
+            {
+              "label": "Miljø (rett)",
+              "contribution": 75.9621541460652,
+              "value": 75.9621541460652,
+              "weight": 0.5,
+              "evidenceIds": [],
+              "note": "76.0/100 (environment-recipe@1.1.0)"
+            }
+          ],
+          "evidenceIds": [],
+          "caveats": [
+            "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50.",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Dyrevelferd ikke vurdert (mangler data): Retten har dyrevelferds-relevante ingredienser (Yoghurt naturell), men ingen har kildebelagt velferdsdata ennå – dyrevelferd er ikke vurdert (ikke en dårlig skår). Etikk er beregnet uten dyrevelferd og er derfor mer usikker."
+          ]
+        },
+        "isExampleData": false
+      }
+    ],
     "tags": [
       "saus",
       "gresk",
       "dip"
     ],
-    "status": "draft",
+    "status": "published",
     "isExampleData": false,
     "createdAt": "2026-07-02T21:11:54.517Z",
-    "updatedAt": "2026-07-07T10:11:59.522Z"
+    "updatedAt": "2026-07-07T18:23:21.612Z"
   },
   "sourceIngredientLines": [
     "1½ cups yogurt",
