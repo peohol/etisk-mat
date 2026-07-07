@@ -202,6 +202,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   **Neste (bevisst uløst, notert i ADR 0169):** `choose_match` oppdaterer ikke kanoniseringsartefaktet,
   så et usikkert kort kan gjenoppstå ved re-kjøring selv etter at admin har valgt en match – en generell
   fiks (menneskelig valg overstyrer maskinens sikkerhet) hører hjemme i et eget arbeid.
+- ✅ **«Valgfri ingrediens» og «mengde i notat» blokkerer kun uten mengde (2026-07-07, ADR 0171):**
+  «Tzatziki» sto med to røde kort repo-eier mente var feil (også etter nye kjøringer): **Dill** (`1 ss`,
+  notat «kan byttes med ¼ ss estragon») fikk `quantity_in_note` fordi token-regexen fanget «ss» i
+  BYTTEFORSLAGET, selv om dillens egen mengde alt lå strukturert; og **Sitronsaft** (`4 ss`, valgfri)
+  fikk `optional_ingredient` selv med tydelig mengde. Begge var deterministiske falske blokkere som
+  gjenoppsto hver kjøring – ingen beslutning kunne fjerne dem (nettopp diskrepansen mellom admins valg
+  og flatens klar-for-publisering-vurdering). Fikset i `detectRecipeShapeReviewIssues`: det er
+  mengde-tvetydighet som stopper publisering, så `optional_ingredient`/`quantity_in_note` er `blocker`
+  KUN når linjen mangler en tydelig strukturert mengde; MED en mengde nedgraderes de til en
+  ikke-blokkerende `warning` (gult «bør sjekkes»-kort, teller ikke i publiseringsgaten). `optional` er
+  rent visning – ingen skåringsendring. Enhetstester for både blocker- og warning-utfallet.
 - ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
   igjen i `extracted`-status fra en tidligere kjøring. **Caprese-salat** kjørt HELT gjennom
   standardisering → dedup → kanonisering → bevis → skåring → forklaring → veiledede steg → skeptiker,
