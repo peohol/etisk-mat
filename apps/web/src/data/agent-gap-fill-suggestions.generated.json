@@ -141,7 +141,7 @@
       "lookupKey": "melkeku",
       "confidence": 0.95,
       "rationale": "Admin peker på at parmesan er laget av kumelk. Parmesan er en ost av kumelk, så kildedyret er melkeku, og melkeku-rubrikken gir velferds-tallene.",
-      "provenanceRunId": "843327f0-5ed8-43de-b8a3-cb40b7d095ad",
+      "provenanceRunId": "c7bb6584-7d6e-4836-8061-88b278bc126b",
       "acquisition": {
         "dimension": "welfare",
         "source": "welfare-rubric",

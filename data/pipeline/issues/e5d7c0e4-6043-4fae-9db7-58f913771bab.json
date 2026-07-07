@@ -2,33 +2,6 @@
   "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
   "issues": [
     {
-      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-quantity_in_note-line2",
-      "kind": "quantity_in_note",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
-      "ingredientId": "ing-mvt-dill",
-      "linePosition": 2,
-      "explanation": "Notatet inneholder mengde/volum/vekt. Flytt mengden til de strukturerte mengdefeltene.",
-      "context": {
-        "note": "kan byttes med ¼ ss estragon"
-      },
-      "status": "open",
-      "detectedAt": "2026-07-07T10:12:21.551Z"
-    },
-    {
-      "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-optional_ingredient-line4",
-      "kind": "optional_ingredient",
-      "severity": "blocker",
-      "subjectType": "recipe_line",
-      "candidateId": "e5d7c0e4-6043-4fae-9db7-58f913771bab",
-      "ingredientId": "ing-mvt-sitronsaft",
-      "linePosition": 4,
-      "explanation": "Valgfrie ingredienser er ikke tillatt i publiserte oppskrifter. Sett en tydelig mengde, eller fjern linjen.",
-      "status": "open",
-      "detectedAt": "2026-07-07T10:12:21.551Z"
-    },
-    {
       "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_welfare-line0",
       "kind": "missing_welfare",
       "severity": "warning",
@@ -38,7 +11,7 @@
       "linePosition": 0,
       "explanation": "Ingrediensen på linje 1 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
       "status": "open",
-      "detectedAt": "2026-07-07T10:12:21.551Z"
+      "detectedAt": "2026-07-07T18:23:21.519Z"
     },
     {
       "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_environment-line0",
@@ -50,7 +23,7 @@
       "linePosition": 0,
       "explanation": "Ingrediensen på linje 1 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-07T10:12:21.551Z"
+      "detectedAt": "2026-07-07T18:23:21.519Z"
     },
     {
       "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_environment-line2",
@@ -62,7 +35,7 @@
       "linePosition": 2,
       "explanation": "Ingrediensen på linje 3 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-07T10:12:21.551Z"
+      "detectedAt": "2026-07-07T18:23:21.519Z"
     },
     {
       "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_environment-line6",
@@ -74,7 +47,7 @@
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-07T10:12:21.551Z"
+      "detectedAt": "2026-07-07T18:23:21.519Z"
     },
     {
       "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_environment-line7",
@@ -86,7 +59,7 @@
       "linePosition": 7,
       "explanation": "Ingrediensen på linje 8 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
       "status": "open",
-      "detectedAt": "2026-07-07T10:12:21.551Z"
+      "detectedAt": "2026-07-07T18:23:21.519Z"
     },
     {
       "id": "issue-e5d7c0e4-6043-4fae-9db7-58f913771bab-missing_kcal_scaling",
@@ -101,7 +74,7 @@
         "unresolvedMassLines": 1
       },
       "status": "open",
-      "detectedAt": "2026-07-07T10:12:21.551Z"
+      "detectedAt": "2026-07-07T18:23:21.519Z"
     }
   ]
 }

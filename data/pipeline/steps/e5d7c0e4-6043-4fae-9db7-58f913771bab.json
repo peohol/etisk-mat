@@ -3,10 +3,10 @@
   "result": {
     "steps": [
       {
-        "id": "s-ingredienser",
+        "id": "step-gather-ingredients",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt du trenger: yoghurt naturell, grønnsaker (hvitløk og agurk), dill, olivenolje, sitronsaft, salt og pepper.",
+        "text": "Finn frem alt du trenger. Meieri: 360 ml yoghurt naturell. Grønnsaker: 4 fedd hvitløk og 2 små agurker. Fett: 2 ss olivenolje. Frukt: 4 ss sitronsaft. Urter og krydder: 1 ss dill (kan byttes med ¼ ss estragon), 1 ts salt og ¼ ts pepper.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0
@@ -39,35 +39,36 @@
         "dependsOn": []
       },
       {
-        "id": "s-utstyr",
+        "id": "step-gather-equipment",
         "order": 1,
         "kind": "gather_equipment",
-        "text": "Finn frem utstyret: en sil med et klede og en bolle til å samle opp væsken fra yoghurten, et dørslag til agurken, en liten bolle til agurken, en liten bolle til hvitløken, en stor blandebolle, en visp, plastfolie eller et lokk til å dekke bollen, målebeger, måleskjeer, kniv, skjærefjøl og en serveringsskål.",
+        "text": "Finn frem utstyret du trenger: en sil og et klede, en bolle til å sette under silen, en agurkbolle, to små skåler (til hvitløk og til dill), et målebeger, en stor blandebolle, lokk eller plastfolie, en visp, en sleiv, en kniv med skjærefjøl og måleskjeer.",
         "ingredientRefs": [],
         "equipment": [
           "sil",
           "klede",
-          "oppsamlingsbolle",
-          "dørslag",
-          "liten bolle",
-          "stor blandebolle",
-          "visp",
-          "plastfolie eller lokk",
+          "bolle til silen",
+          "agurkbolle",
+          "liten skål til hvitløk",
+          "liten skål til dill",
           "målebeger",
-          "måleskjeer",
+          "stor blandebolle",
+          "lokk eller plastfolie",
+          "visp",
+          "sleiv",
           "kniv",
           "skjærefjøl",
-          "serveringsskål"
+          "måleskjeer"
         ],
         "introducesContainers": [],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-yoghurt",
+        "id": "step-drain-yoghurt",
         "order": 2,
         "kind": "prep",
-        "text": "Mål opp yoghurten, kle silen med et klede, sett den over oppsamlingsbollen og hell yoghurten opp i silen. La yoghurten renne av i cirka 3 timer.",
+        "text": "Mål opp 360 ml yoghurt og ha den i silen kledd med et klede, satt over en bolle. La yoghurten renne av i cirka 3 timer så den blir tykkere.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
@@ -78,83 +79,109 @@
         "equipment": [
           "sil",
           "klede",
-          "oppsamlingsbolle",
+          "bolle til silen",
           "målebeger"
         ],
         "timer": {
           "durationSeconds": 10800,
-          "label": "Avrenning av yoghurt",
+          "label": "La yoghurten renne av",
           "optional": false
         },
         "introducesContainers": [
           {
             "id": "yoghurtsil",
-            "label": "silen med yoghurt"
+            "label": "sil med klede"
           }
         ],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-agurk",
+        "id": "step-prep-cucumber",
         "order": 3,
         "kind": "prep",
-        "text": "Skjær agurken i terninger og ha den i dørslaget. Dryss litt av saltet over, og la agurken renne av så mer væske trekkes ut. Ha deretter den avrente agurken i en liten bolle (agurkbollen).",
+        "text": "Skjær de 2 agurkene i terninger og ha dem i agurkbollen. Dryss over litt av saltet og la agurken renne av en stund, så mest mulig væske trekkes ut.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 5
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 2,
+            "displayUnit": "stk"
           },
           {
             "recipeIngredientPosition": 6
           }
         ],
         "equipment": [
-          "dørslag",
-          "liten bolle"
+          "kniv",
+          "skjærefjøl",
+          "agurkbolle"
         ],
         "introducesContainers": [
           {
             "id": "agurkbolle",
-            "label": "agurkbollen"
+            "label": "agurkbolle"
           }
         ],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-hvitlok",
+        "id": "step-prep-garlic",
         "order": 4,
         "kind": "prep",
-        "text": "Finhakk hvitløken og ha den i en liten bolle (hvitløksbollen).",
+        "text": "Finhakk de 4 hvitløksfeddene og ha dem i en liten skål.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 1
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 4,
+            "displayUnit": "stk"
           }
         ],
         "equipment": [
-          "liten bolle"
+          "kniv",
+          "skjærefjøl",
+          "liten skål til hvitløk"
         ],
         "introducesContainers": [
           {
-            "id": "hvitloksbolle",
-            "label": "hvitløksbollen"
+            "id": "hvitloksskal",
+            "label": "hvitløksskål"
           }
         ],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-bland",
+        "id": "step-measure-dill",
         "order": 5,
-        "kind": "combine",
-        "text": "Ha den avrente yoghurten fra silen i den store blandebollen. Tilsett innholdet i hvitløksbollen, mål opp olivenoljen og sitronsaften og rør alt sammen.",
+        "kind": "measure",
+        "text": "Mål opp 1 ss dill og ha den i en egen liten skål.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 0
-          },
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 1,
+            "displayUnit": "ss"
+          }
+        ],
+        "equipment": [
+          "måleskjeer",
+          "liten skål til dill"
+        ],
+        "introducesContainers": [
           {
-            "recipeIngredientPosition": 1
-          },
+            "id": "dillskal",
+            "label": "dillskål"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "step-measure-oil-lemon",
+        "order": 6,
+        "kind": "measure",
+        "text": "Mål opp 2 ss olivenolje og 4 ss sitronsaft i målebegeret.",
+        "ingredientRefs": [
           {
             "recipeIngredientPosition": 3,
             "displayQuantity": 2,
@@ -167,103 +194,132 @@
           }
         ],
         "equipment": [
+          "måleskjeer",
+          "målebeger"
+        ],
+        "introducesContainers": [
+          {
+            "id": "vaeskebeger",
+            "label": "målebeger med olje og sitron"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "step-combine-base",
+        "order": 7,
+        "kind": "combine",
+        "text": "Ha den avrente yoghurten fra silen over i den store blandebollen. Tilsett innholdet i hvitløksskålen og innholdet i målebegeret med olje og sitron, og rør alt sammen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0
+          },
+          {
+            "recipeIngredientPosition": 1
+          },
+          {
+            "recipeIngredientPosition": 3
+          },
+          {
+            "recipeIngredientPosition": 4
+          }
+        ],
+        "equipment": [
           "stor blandebolle",
-          "målebeger",
-          "måleskjeer"
+          "sleiv"
         ],
         "introducesContainers": [
           {
             "id": "blandebolle",
-            "label": "blandebollen"
+            "label": "blandebolle"
           }
         ],
         "usesContainerIds": [
           "yoghurtsil",
-          "hvitloksbolle"
+          "hvitloksskal",
+          "vaeskebeger"
         ],
         "dependsOn": [
-          "s-yoghurt",
-          "s-hvitlok"
+          "step-drain-yoghurt",
+          "step-prep-garlic",
+          "step-measure-oil-lemon"
         ]
       },
       {
-        "id": "s-kjol",
-        "order": 6,
+        "id": "step-rest-cold",
+        "order": 8,
         "kind": "rest",
-        "text": "Dekk blandebollen med plastfolie eller et lokk og sett den kaldt i minst 1 time.",
+        "text": "Dekk blandebollen til med lokk eller plastfolie og sett den kaldt i minst 1 time.",
         "ingredientRefs": [],
         "equipment": [
-          "plastfolie eller lokk"
+          "lokk eller plastfolie"
         ],
         "timer": {
           "durationSeconds": 3600,
-          "label": "Kjøling i kjøleskap",
+          "label": "Kjøling",
           "optional": false
         },
         "introducesContainers": [],
         "usesContainerIds": [
           "blandebolle"
         ],
-        "dependsOn": [
-          "s-bland"
-        ]
+        "dependsOn": []
       },
       {
-        "id": "s-vend",
-        "order": 7,
+        "id": "step-fold-in",
+        "order": 9,
         "kind": "combine",
-        "text": "Mål opp dillen, og vend den og innholdet i agurkbollen inn i blandebollen. Visp blandingen jevn.",
+        "text": "Vend innholdet i dillskålen og agurken fra agurkbollen inn i blandebollen, og visp blandingen jevn.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 2,
-            "displayQuantity": 1,
-            "displayUnit": "ss"
+            "recipeIngredientPosition": 2
           },
           {
             "recipeIngredientPosition": 5
           }
         ],
         "equipment": [
-          "stor blandebolle",
-          "visp",
-          "måleskjeer"
+          "visp"
         ],
         "introducesContainers": [],
         "usesContainerIds": [
           "blandebolle",
+          "dillskal",
           "agurkbolle"
         ],
         "dependsOn": [
-          "s-kjol"
+          "step-rest-cold",
+          "step-prep-cucumber",
+          "step-measure-dill"
         ]
       },
       {
-        "id": "s-server",
-        "order": 8,
+        "id": "step-season-serve",
+        "order": 10,
         "kind": "serve",
-        "text": "Smak til med salt og pepper, og øs tzatzikien over i serveringsskålen.",
+        "text": "Smak til med resten av saltet og pepperet, og server.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 6
           },
           {
-            "recipeIngredientPosition": 7
+            "recipeIngredientPosition": 7,
+            "displayQuantity": 0.25,
+            "displayUnit": "ts"
           }
         ],
         "equipment": [
-          "serveringsskål",
           "måleskjeer"
         ],
         "introducesContainers": [],
         "usesContainerIds": [
           "blandebolle"
         ],
-        "dependsOn": [
-          "s-vend"
-        ]
+        "dependsOn": []
       }
     ],
-    "confidence": 0.9,
+    "confidence": 0.74,
     "status": "needs_review"
   }
 }

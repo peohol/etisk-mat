@@ -4,17 +4,19 @@
   "noncriticalFindings": [
     {
       "category": "skjult_usikkerhet",
-      "detail": "Etikkskåren (69,7) har bare 28 % konfidens fordi dyrevelferd ikke er vurdert. Redaksjonen ba om å bruke dyrevelferdsdata for melkeku på linje 1 (yoghurt), men velferd hentes ikke automatisk i denne løypa (norsk-spesifikk rubrikk, eget kildedyr-spor) og står fortsatt som ikke vurdert. Ærlig fremstilt i forklaringen, men admin bør fylle velferdsdata for melkeku før dette regnes som ferdig vurdert."
+      "detail": "Redaksjonens beskjed «Bruk dyrevelferdsdata for melkeku» for yoghurten (linje 1) er ikke effektuert i denne kjøringen – dyrevelferd står fortsatt som «ikke vurdert». Dette er transparent flagget (etikk-confidence 28 %, geometrisk middel av kun helse og miljø), så det overtolker ikke, men velferdsdimensjonen mangler fortsatt kilde og bør hentes via det egne velferds-kildesporet før etikkskåren kan regnes som komplett."
     },
     {
       "category": "skjult_usikkerhet",
-      "detail": "Miljøskåren (76,0) har moderat konfidens (40 %). Full vektdekning (90/90) etter at yoghurt og urter (dill) fikk miljømapping som redaksjonen ba om, men norsk logistikk/sesong/kjølekjede er ikke vurdert. Tallet bør leses som et anslag."
+      "detail": "Miljø (confidence 40 %) og etikk (confidence 28 %) er lave. Tallene 76,0 og 69,7 ser mer presise ut enn grunnlaget tilsier; forklaringen oppgir riktignok confidence eksplisitt, men leseren bør ikke lese én desimals presisjon som robusthet."
     },
     {
-      "category": "enhetskonvertering",
-      "detail": "stk-linjene (hvitløk 4 stk, agurk 2 stk små) og ss/ts-mengdene løses via standardvekter/omregning; massedekning oppgis til 100 %, så kcal-skaleringen som redaksjonen etterspurte fungerer nå med konkrete mengder for alle ingredienser. Sitronsaft er merket valgfri og påvirker ikke masseberegningen vesentlig."
+      "category": "annet",
+      "detail": "Skårene er beregnet fra rå råvarer inkludert 1 ts salt og lett salting av agurken. For en kald, rå rett som tzatziki er dette rimelig nær sluttproduktet, men saltbidraget til «uheldig næringsbelastning» (bidrag 30,9) avhenger av hvor mye av saltet som faktisk følger med etter at agurkvæsken er rennet av – et grovt estimat, ikke en presis verdi."
     }
   ],
-  "requiredActions": [],
+  "requiredActions": [
+    "Hent kildebelagt dyrevelferdsdata for yoghurt (melkeku) via velferds-kildesporet og reassess, slik at etikkskåren kan inkludere dyrevelferd."
+  ],
   "publishBlockers": []
 }
