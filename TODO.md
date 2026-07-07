@@ -420,6 +420,18 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > `pendingReviewIssues`), og `resolveIssue`-server-actionen avviser slike lagringer server-side.
 > Testdekket i `reviewResolutionPlan.test.ts` + `applyReviewIssuesCli.test.ts` + `review-issue.test.ts`.
 > Feta-hullet skal tettes via kildedyr-sporet (sau/geit), ikke requeue.
+> **Lasteindikator som klikk-tilbakemelding på admin-handlinger (2026-07-07):** knapper i admin-flaten
+> som setter i gang en prosess som tar litt tid (lagring, sending til databasen, igangsetting av en
+> Routine-kjøring) viser nå SAMME rolige lasteindikator som ved sidebytte, som umiddelbar bekreftelse på
+> at klikket er registrert og at systemet jobber. `NavigationLoader` fikk et delt handlings-API
+> (`useActionLoading`/`withActionLoading`/`startActionLoading`, ref-tellt så flere samtidige handlinger
+> holder indikatoren til den siste er ferdig) + en `<FormBusyIndicator>` (`useFormStatus`) for server-
+> action-skjemaene. Dekker gaps-review (godkjenn/skjul/forhåndsvis), pipeline-vurdering (godkjenn/
+> forkast/angre/gjenåpne/send til ny kjøring), ny-oppskrift-innsending, nye-ingredienser-beslutninger,
+> oppskrifts-redigering (lagre/skjul/vis/slett/angre + byttealternativer), ingrediens-adminmodulene
+> (navn/kategori, datalån, kildedyr, slett), bilde-opplasting, «fyll hull»-modulen og kategori-
+> redigering (navn/opprett/slett – dra-og-slipp beholder sin egen tilbakemelding). Indikatoren er en ren
+> visuell overlay (`pointer-events: none`), så den blokkerer aldri klikk.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

@@ -8,6 +8,7 @@ import {
   setRecipeVisibilityAction,
   undoLastRecipeEdit,
 } from "@/app/oppskrifter/[slug]/admin-actions";
+import { useActionLoading } from "@/components/NavigationLoader";
 import type { RecipeAdminData } from "./types";
 
 /*
@@ -37,6 +38,8 @@ export function RecipeAdminBar({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // Vis den delte lasteindikatoren mens oppskriften vises igjen (server-rundtur + refresh).
+  useActionLoading(pending);
 
   return (
     <div
@@ -130,6 +133,8 @@ export function RecipeAdminFooter({ data }: { data: RecipeAdminData }) {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Vis den delte lasteindikatoren mens et adminvalg utføres (skjul/vis/slett/angre – server + refresh).
+  useActionLoading(pending);
 
   // Kandidat-modus (ADR 0160): skjul/vis/slett gjelder publiserte oppskrifter – for en kandidat er
   // det bare «angre siste endring» som gir mening her (avgjørelsen om oppskriften tas på

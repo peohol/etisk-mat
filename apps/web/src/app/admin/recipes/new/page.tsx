@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { loadRecipeSubmissions } from "@/lib/supabase/recipe-submission";
 import { Banner, PageHeader } from "../../_components/admin-ui";
+import { FormBusyIndicator } from "../../_components/FormBusyIndicator";
 import { SUBMISSION_STATUS_LABEL } from "../../_components/labels";
 import type { PillTone } from "../../_components/labels";
 import { createRecipeSubmission } from "./actions";
@@ -74,6 +75,7 @@ export default async function NewRecipePage({
       {banner ? <Banner tone={banner.tone}>{banner.text}</Banner> : null}
 
       <form action={createRecipeSubmission} className="mt-6 space-y-4">
+        <FormBusyIndicator />
         <div>
           <label htmlFor="rawText" className="block text-sm font-medium text-gray-900">
             Oppskrift (fritekst) <span className="text-red-600">*</span>
