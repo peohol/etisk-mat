@@ -407,4 +407,99 @@ describe("handleApplyReviewIssues", () => {
     expect(result.message).toContain("Ville re-inntatt (requeue)");
     expect(await readCandidateStatus()).toBe("needs_review");
   });
+
+  // ── Fail-closed på publiserte (ikke-re-inntakbare) kandidater (ADR 0170, Codex PR #500) ──
+
+  /** Seeder en PUBLISERT kandidat med ett åpent velferds-hull (speiler Gresk salat / feta). */
+  async function seedPublishedWithWelfareGap(): Promise<{ issueId: string }> {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, { ...CANDIDATE, status: "published" });
+    await writeJson("recipes/recipe-test.json", IMPORTED_RECIPE);
+    const welfareIssue = {
+      id: "issue-welfare-feta",
+      kind: "missing_welfare",
+      severity: "warning",
+      subjectType: "recipe_line",
+      candidateId: CANDIDATE_ID,
+      ingredientId: "ing-salt",
+      linePosition: 0,
+      explanation: "Mangler dyrevelferdsdata.",
+      status: "open",
+      detectedAt: TS,
+    };
+    await writeJson(`issues/${CANDIDATE_ID}.json`, {
+      candidateId: CANDIDATE_ID,
+      issues: [welfareIssue],
+    });
+    return { issueId: welfareIssue.id };
+  }
+
+  it("publisert kandidat: requeue holdes igjen og issuet forblir open (bug-en Codex fant i #500)", async () => {
+    // Før fiksen ble issuet flippet open→resolved selv om re-inntaket (needs_review → evidence_gathered)
+    // aldri skjer for en publisert kandidat: hullet forsvant fra admin-køen mens skåren sto uendret.
+    const { issueId } = await seedPublishedWithWelfareGap();
+    const result = await handleApplyReviewIssues(baseDir, {
+      now: () => new Date(NOW),
+      resolutions: staticResolutionsPort([resolution(issueId, "requeue")]),
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("holdt igjen");
+    // Issuet forblir OPEN – kortet kommer fortsatt opp i admin-køen (pendingReviewIssues krever open).
+    expect((await readIssueStatuses())[issueId]).toBe("open");
+    // Kandidaten er urørt (ikke re-inntatt).
+    expect(await readCandidateStatus()).toBe("published");
+    // 0 anvendt: den requeue-drevne beslutningen ble holdt igjen, ikke effektuert.
+    expect(result.message).toContain("0 anvendt");
+  });
+
+  it("publisert kandidat: enter_data skriver IKKE bevis og lar issuet stå open", async () => {
+    await writeJson(`candidates/${CANDIDATE_ID}.json`, { ...CANDIDATE, status: "published" });
+    await writeJson("recipes/recipe-test.json", IMPORTED_RECIPE);
+    const envIssue = {
+      id: "issue-env-salt",
+      kind: "missing_environment",
+      severity: "warning",
+      subjectType: "recipe_line",
+      candidateId: CANDIDATE_ID,
+      ingredientId: "ing-salt",
+      linePosition: 0,
+      explanation: "Mangler miljødata.",
+      status: "open",
+      detectedAt: TS,
+    };
+    await writeJson(`issues/${CANDIDATE_ID}.json`, { candidateId: CANDIDATE_ID, issues: [envIssue] });
+
+    const result = await handleApplyReviewIssues(baseDir, {
+      now: () => new Date(NOW),
+      resolutions: staticResolutionsPort([
+        resolution("issue-env-salt", "enter_data", {
+          freeText: "Salt: klimaavtrykk 0,02 kg CO2e per kg.",
+          structuredPayload: {
+            value: 0.02,
+            valueUnit: "kg_co2e",
+            valueBasis: "per_kg",
+            sourceTitle: "Kilde",
+          },
+        }),
+      ]),
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("holdt igjen");
+    // Ingen bevisfil skrevet – beviset forutsatte en re-skåring som ikke kan skje på en publisert rett.
+    expect(existsSync(path.join(baseDir, "admin-evidence", "ing-salt.json"))).toBe(false);
+    expect((await readIssueStatuses())["issue-env-salt"]).toBe("open");
+  });
+
+  it("publisert kandidat: dismiss (ikke requeue-drevet) går som før", async () => {
+    const { issueId } = await seedPublishedWithWelfareGap();
+    const result = await handleApplyReviewIssues(baseDir, {
+      now: () => new Date(NOW),
+      resolutions: staticResolutionsPort([resolution(issueId, "dismiss")]),
+    });
+
+    expect(result.ok).toBe(true);
+    expect((await readIssueStatuses())[issueId]).toBe("dismissed");
+    expect(await readCandidateStatus()).toBe("published");
+  });
 });
