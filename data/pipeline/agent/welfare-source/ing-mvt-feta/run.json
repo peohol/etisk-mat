@@ -1,0 +1,51 @@
+{
+  "id": "8dd17515-3120-45f4-9563-a953862a4582",
+  "runType": "welfare_source_classification",
+  "status": "succeeded",
+  "createdBy": "agent",
+  "startedAt": "2026-07-07T11:21:49.013Z",
+  "completedAt": "2026-07-07T11:21:49.014Z",
+  "promptVersion": {
+    "promptKey": "welfare-source-classification",
+    "version": "0.3.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-25a74af0",
+  "outputHash": "fnv1a-6656431e",
+  "steps": [
+    {
+      "id": "ee61d07b-bf3a-496d-934f-7efdb43af097",
+      "stepType": "extraction",
+      "status": "succeeded",
+      "startedAt": "2026-07-07T11:21:49.013Z",
+      "completedAt": "2026-07-07T11:21:49.014Z",
+      "output": {
+        "schemaName": "WelfareSourceSuggestionResult",
+        "schemaVersion": "0.3.0",
+        "validated": true,
+        "validationErrors": [],
+        "outputHash": "fnv1a-6656431e",
+        "storedEntityIds": []
+      },
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "WelfareSourceSuggestionResult",
+      "schemaVersion": "0.3.0",
+      "validated": true,
+      "validationErrors": [],
+      "outputHash": "fnv1a-6656431e",
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [],
+  "warnings": []
+}
