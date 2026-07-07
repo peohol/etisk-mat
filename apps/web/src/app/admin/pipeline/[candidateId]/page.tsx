@@ -155,7 +155,7 @@ function StatusBanner({ status }: { status?: string }) {
 }
 
 /**
- * Tilbakemelding når «gjør synlig»-handlingen IKKE lyktes (ADR 0170). Suksess bekreftes av den grønne
+ * Tilbakemelding når «gjør synlig»-handlingen IKKE lyktes (ADR 0172). Suksess bekreftes av den grønne
  * steady-state-boksen i seksjonen (oppskriften er da faktisk synlig), så den har ingen `live_ok`-variant
  * her – det ville gitt to identiske grønne paneler. Menneskelig norsk, aldri en stacktrace.
  */
@@ -358,7 +358,7 @@ export default async function AdminRecipeReviewPage({
   // utenfor referansekorpuset – da degraderer vi ærlig til den enkle tekstvisningen under.
   const canEditCandidate = detail.candidate.status === "needs_review";
 
-  // Synlighet i katalogen (ADR 0170): en `published` oppskrift kan stå strandet mellom vurderingskøen
+  // Synlighet i katalogen (ADR 0172): en `published` oppskrift kan stå strandet mellom vurderingskøen
   // og katalogen (den leses live fra Supabase, som ikke seedes automatisk). Slå opp om den er
   // allowlistet + faktisk live, så vi kan tilby «gjør synlig»-knappen (eller bekrefte at den er synlig).
   const catalogVisibility =
@@ -514,7 +514,7 @@ export default async function AdminRecipeReviewPage({
         ) : null}
       </Section>
 
-      {/* Synlighet i katalogen (ADR 0170): ett-klikks «gjør synlig» for en ferdig publisert oppskrift
+      {/* Synlighet i katalogen (ADR 0172): ett-klikks «gjør synlig» for en ferdig publisert oppskrift
           som ennå ikke leses live fra databasen. Vises kun for publiserte kandidater. */}
       {detail.candidate.status === "published" ? (
         <Section id="synlighet" title="Synlighet i katalogen">

@@ -42,7 +42,7 @@ describe("evaluateLiveProjectionGuard", () => {
   it("arver dev-seed-vakten, men blokkeres IKKE av NODE_ENV=production i miljøet", () => {
     // Web-runtime (Next) tvinger NODE_ENV=production på alle deploys. Vakten skal likevel tillate
     // skriving når opt-in-en (scoped til ikke-produksjon av repo-eier) er satt – NODE_ENV sendes
-    // bevisst ikke inn (ADR 0170). Vi setter den i process.env for å bevise at den ignoreres.
+    // bevisst ikke inn (ADR 0172). Vi setter den i process.env for å bevise at den ignoreres.
     const original = process.env.NODE_ENV;
     try {
       (process.env as Record<string, string>).NODE_ENV = "production";

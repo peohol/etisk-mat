@@ -202,7 +202,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   **Neste (bevisst uløst, notert i ADR 0169):** `choose_match` oppdaterer ikke kanoniseringsartefaktet,
   så et usikkert kort kan gjenoppstå ved re-kjøring selv etter at admin har valgt en match – en generell
   fiks (menneskelig valg overstyrer maskinens sikkerhet) hører hjemme i et eget arbeid.
-- ✅ **Ett-klikks «gjør synlig i katalogen» for admin (2026-07-07, ADR 0170):** ~~En publisert oppskrift
+- ✅ **Ett-klikks «gjør synlig i katalogen» for admin (2026-07-07, ADR 0172):** ~~En publisert oppskrift
   sto strandet mellom vurderingskøen og katalogen – den forsvant fra `needs_review` uten å dukke opp i
   `/oppskrifter` (katalogen leses live fra Supabase, som kun seedes av en manuell workflow; merge til
   main seeder aldri). «Gresk salat» (ADR 0169/#496) måtte gjøres live manuelt via seed-workflowen.~~ **Løst:**
@@ -217,7 +217,7 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   (ADR 0157), ellers forklarer UI-et hvorfor. Vakten `evaluateLiveProjectionGuard` arver dev-seed-vakten
   (`evaluateDevSeedGuard`): opt-in `ALLOW_LIVE_PROJECTION` (repo-eier scoper til ikke-produksjon) + krav om
   Supabase-URL/service-nøkkel; NODE_ENV utelates bevisst i web-runtime (Next tvinger `production` på alle
-  deploys – se ADR 0170). Deterministiske UUID-er + bevart `external_id`, ingen LLM-tall. Vitest-tester for
+  deploys – se ADR 0172). Deterministiske UUID-er + bevart `external_id`, ingen LLM-tall. Vitest-tester for
   projiseringen + guarden + admin-oppgavelisten. Feil vises på menneskelig norsk, aldri en stacktrace.
   **Repo-eier-oppsett (én gang):** sett `ALLOW_LIVE_PROJECTION=true` i Vercel Preview-miljøet for at knappen
   skal skrive. **Bevisst uløst:** ingen «fjern fra katalogen/un-publish»-vei ennå (oppfølging).

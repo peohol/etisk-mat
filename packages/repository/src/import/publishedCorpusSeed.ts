@@ -383,7 +383,7 @@ async function persistPreparedCorpus(
   ];
 }
 
-// --- Projeksjon av ÉN publisert oppskrift (delt med admin «gjør synlig»-handlingen, ADR 0170) ---
+// --- Projeksjon av ÉN publisert oppskrift (delt med admin «gjør synlig»-handlingen, ADR 0172) ---
 
 /**
  * Utfallet av å slå opp én oppskrift for projisering. Skiller de menneskelig ulike situasjonene fra

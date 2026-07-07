@@ -1,4 +1,4 @@
-# ADR 0170: «Gjør synlig i katalogen» – ett-klikks projisering av én publisert oppskrift
+# ADR 0172: «Gjør synlig i katalogen» – ett-klikks projisering av én publisert oppskrift
 
 - Status: Vedtatt
 - Dato: 2026-07-07

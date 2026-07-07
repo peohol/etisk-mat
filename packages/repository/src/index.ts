@@ -344,7 +344,7 @@ export type {
   PersistPipelineMassFactsResult,
 } from "./import/pipelineMassFacts";
 
-// «Gjør synlig i katalogen» (ADR 0170): projiser ÉN publisert oppskrift til den live Supabase-
+// «Gjør synlig i katalogen» (ADR 0172): projiser ÉN publisert oppskrift til den live Supabase-
 // katalogen umiddelbart, ved å gjenbruke seed-logikken (delt med `seedPublishedCorpus`). Server-side.
 export {
   loadPipelineCorpus,

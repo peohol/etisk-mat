@@ -3,7 +3,7 @@ import { findPipelineDir, type PipelineCandidateView } from "./pipeline-admin";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 
 /**
- * «Synlighet i katalogen» for admin (ADR 0170). En oppskrift kan være `published` i pipeline-køen
+ * «Synlighet i katalogen» for admin (ADR 0172). En oppskrift kan være `published` i pipeline-køen
  * (committet) UTEN å være synlig i den live katalogen: katalogen leses live fra Supabase, og databasen
  * seedes i dag kun av en manuell workflow. Disse hjelperne finner den mellomtilstanden, så admin kan
  * gjøre oppskriften synlig med ett klikk.

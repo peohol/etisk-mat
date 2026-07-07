@@ -414,7 +414,7 @@ export async function requestPipelineRun(formData: FormData): Promise<void> {
 }
 
 /**
- * «Gjør synlig på nettstedet» (ADR 0170): projiser ÉN ferdig publisert oppskrift til den live
+ * «Gjør synlig på nettstedet» (ADR 0172): projiser ÉN ferdig publisert oppskrift til den live
  * katalogen (Supabase) med ett klikk, så en ikke-teknisk redaktør slipper den manuelle seed-workflowen.
  * Gjenbruker seed-logikken (`projectPublishedRecipe`), arver dev-seed-vaktene
  * (`evaluateLiveProjectionGuard`) og upserter KUN denne oppskriften – andre live oppskrifter er urørt.

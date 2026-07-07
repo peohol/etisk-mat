@@ -52,7 +52,7 @@ export function buildSupabaseExampleSeedRepositories(
     serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
   });
   // `PublishedCorpusSeedRepositories` og `ExampleRecipesSeedRepositories` er samme sett (Matvare-
-  // tabellen-portene + recipes), så vi deler den ene client-baserte byggeren (ADR 0170).
+  // tabellen-portene + recipes), så vi deler den ene client-baserte byggeren (ADR 0172).
   return buildPublishedCorpusRepositoriesFromClient(client);
 }
 

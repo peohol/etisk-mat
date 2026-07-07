@@ -122,7 +122,7 @@ export default async function AdminGapsPage() {
   // FAKTISK er live i DB (finnes blant `views`) – ellers er den et spøkelse admin ikke kan handle på.
   // needs_review-kandidater (i køen, ikke live ennå) er upåvirket. I normal drift er publisert == live.
   const liveRecipeIds = new Set(views.map((view) => view.id));
-  // Publiserte + allowlistede oppskrifter som ikke er synlige i katalogen ennå (ADR 0170).
+  // Publiserte + allowlistede oppskrifter som ikke er synlige i katalogen ennå (ADR 0172).
   // Gjenbruker `views`/`liveRecipeIds` her i stedet for å laste `publishedRecipeViews()` på nytt.
   const publishedNotLive = selectPublishedNotLive(
     pipeline.candidates,

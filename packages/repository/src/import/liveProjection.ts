@@ -1,5 +1,5 @@
 // Sikkerhetsvakt + repository-bygger for admin-handlingen «gjør en publisert oppskrift synlig i
-// katalogen» (ADR 0170).
+// katalogen» (ADR 0172).
 //
 // Handlingen projiserer ÉN publisert oppskrift til den live Supabase-katalogen (via
 // `projectPublishedRecipe`). Den ARVER de samme vaktene som dev-seedene (`evaluateDevSeedGuard`): den
@@ -55,7 +55,7 @@ export interface LiveProjectionDecision {
  * `next dev` – og den sier uansett ingenting om Supabase-MÅLET. Vi sender derfor bevisst IKKE Next sin
  * `NODE_ENV` inn i vakten. Produksjonsvernet er i stedet den eksplisitte opt-in-en, som repo-eier
  * scoper til ikke-produksjons-miljøer (det finnes i dag kun ett Supabase-dev/test-prosjekt, ADR 0047).
- * Se ADR 0170.
+ * Se ADR 0172.
  */
 export function evaluateLiveProjectionGuard(env: LiveProjectionEnv): LiveProjectionDecision {
   if (env.DISABLE_LIVE_PROJECTION === "true") {
