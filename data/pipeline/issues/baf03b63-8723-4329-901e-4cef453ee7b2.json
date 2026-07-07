@@ -10,7 +10,7 @@
       "ingredientId": "ing-mvt-feta",
       "linePosition": 1,
       "explanation": "Ingrediensen på linje 2 er animalsk, men mangler dyrevelferdsdata. Skaff velferdsbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for denne dyretypen.",
-      "status": "open",
+      "status": "resolved",
       "detectedAt": "2026-07-06T05:48:51.484Z"
     },
     {
