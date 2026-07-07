@@ -51,6 +51,29 @@ function resolution(
   });
 }
 
+/**
+ * Et åpent formbasert issue konstruert DIREKTE. `optional_ingredient`/`quantity_in_note` genereres
+ * ikke lenger av detektoren (ADR 0173), men resolusjonslaget håndterer dem fortsatt for eldre,
+ * committede artefakter – disse testene dekker nettopp den håndteringen.
+ */
+function shapeIssue(
+  kind: "optional_ingredient" | "quantity_in_note" | "ill_defined_quantity",
+  linePosition: number,
+  ingredientId: string,
+): ReviewIssue {
+  return ReviewIssue.parse({
+    id: `issue-cand-1-${kind}-line${linePosition}`,
+    kind,
+    severity: "blocker",
+    subjectType: "recipe_line",
+    candidateId: "cand-1",
+    ingredientId,
+    linePosition,
+    explanation: "Formbasert issue (testkonstruert).",
+    detectedAt: TS,
+  });
+}
+
 /** Et åpent `uncertain_ingredient_match`-issue på en gitt linje (ingen detektor finnes ennå). */
 function uncertainMatchIssue(linePosition: number, ingredientId: string): ReviewIssue {
   return ReviewIssue.parse({
@@ -104,13 +127,12 @@ describe("planReviewResolutions", () => {
         note: "ca. 2 kopper",
       }),
     ]);
-    const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
-    expect(issue?.kind).toBe("quantity_in_note");
+    const issue = shapeIssue("quantity_in_note", 0, "ing-tomat");
     const plan = planReviewResolutions(
       recipe,
-      [issue!],
+      [issue],
       [
-        resolution(issue!.id, "set_quantity", {
+        resolution(issue.id, "set_quantity", {
           structuredPayload: { displayQuantity: 200, displayUnit: "g" },
         }),
       ],
@@ -152,11 +174,10 @@ describe("planReviewResolutions", () => {
       }),
       line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true }),
     ]);
-    const issues = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
-    const optionalIssue = issues.find((i) => i.kind === "optional_ingredient")!;
+    const optionalIssue = shapeIssue("optional_ingredient", 1, "ing-lok");
     const plan = planReviewResolutions(
       recipe,
-      issues,
+      [optionalIssue],
       [resolution(optionalIssue.id, "remove")],
       NOW,
     );
@@ -190,11 +211,10 @@ describe("planReviewResolutions", () => {
       ],
     });
     expect(recipe.structuredSteps).toHaveLength(1);
-    const issues = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
-    const optionalIssue = issues.find((i) => i.kind === "optional_ingredient")!;
+    const optionalIssue = shapeIssue("optional_ingredient", 1, "ing-lok");
     const plan = planReviewResolutions(
       recipe,
-      issues,
+      [optionalIssue],
       [resolution(optionalIssue.id, "remove")],
       NOW,
     );
@@ -237,8 +257,8 @@ describe("planReviewResolutions", () => {
     const recipe = makeRecipe([
       line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true }),
     ]);
-    const [issue] = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
-    const plan = planReviewResolutions(recipe, [issue!], [resolution(issue!.id, "remove")], NOW);
+    const issue = shapeIssue("optional_ingredient", 0, "ing-lok");
+    const plan = planReviewResolutions(recipe, [issue], [resolution(issue.id, "remove")], NOW);
 
     expect(plan.recipe.ingredients).toHaveLength(1);
     expect(plan.resolvedIssueIds).toEqual([]);
@@ -444,9 +464,8 @@ describe("planReviewResolutions", () => {
       }),
       line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true }),
     ]);
-    const issues = detectRecipeShapeReviewIssues("cand-1", recipe.ingredients, TS);
-    const optionalIssue = issues.find((i) => i.kind === "optional_ingredient")!;
-    const plan = planReviewResolutions(recipe, issues, [resolution(optionalIssue.id, "dismiss")], NOW, {
+    const optionalIssue = shapeIssue("optional_ingredient", 1, "ing-lok");
+    const plan = planReviewResolutions(recipe, [optionalIssue], [resolution(optionalIssue.id, "dismiss")], NOW, {
       canRequeue: false,
     });
     expect(plan.dismissedIssueIds).toEqual([optionalIssue.id]);
