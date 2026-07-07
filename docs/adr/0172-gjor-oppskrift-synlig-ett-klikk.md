@@ -1,0 +1,97 @@
+# ADR 0172: «Gjør synlig i katalogen» – ett-klikks projisering av én publisert oppskrift
+
+- Status: Vedtatt
+- Dato: 2026-07-07
+- Kontekst-arv: ADR 0047 (Supabase dev-prosjekt), ADR 0133 (dev-seed av publisert korpus),
+  ADR 0141–0143 (web leser oppskrifter live fra DB), ADR 0156 (publisert-kilde vs. projeksjon),
+  ADR 0157 (live-katalog-allowlist), ADR 0166 (admin-allowlist), ADR 0169 (Gresk salat publisert).
+
+## Kontekst
+
+Når en oppskrift publiseres i pipelinen får den `status: "published"` og legges på live-katalog-
+allowlisten (ADR 0157). MEN den offentlige katalogen (`/oppskrifter`, `/sok`) leser oppskriftene
+**live fra Supabase**, ikke fra pipeline-filene (ADR 0141–0143). Databasen seedes i dag KUN av en
+manuell GitHub Actions-workflow (`seed-published-corpus-dev.yml`, `workflow_dispatch` med
+`dry_run=false` + `allow_write=true` + `confirm_target=DEV`). Merge til `main` seeder **aldri**
+databasen automatisk.
+
+Resultat: en nettopp publisert oppskrift forsvinner fra vurderingskøen (den er ikke lenger
+`needs_review`) uten å dukke opp i katalogen – den står **strandet** mellom de to. Dette rammet
+konkret «Gresk salat» (ADR 0169, PR #496), som måtte gjøres live manuelt via seed-workflowen. Det
+rammer alle nye publiseringer.
+
+Det er uakseptabelt for en ikke-teknisk innholdsredaktør (CLAUDE.md, admin-flatens UX): de skal
+aldri kjøre en workflow, en terminalkommando eller et Git-steg. En publisert oppskrift skal kunne
+gjøres synlig med **ett klikk**.
+
+## Beslutning
+
+En admin-autentisert server-action **`makeRecipeLive`** som projiserer ÉN publisert oppskrift til den
+live Supabase-katalogen umiddelbart, ved å **gjenbruke seed-logikken**. Knappen «Gjør synlig på
+nettstedet» ligger på vurderings-/detaljsiden (`/admin/pipeline/[candidateId]`) for en publisert
+oppskrift, og oppskriftene som venter listes på `/admin/gaps` («Klar til å vises i katalogen»).
+
+### Delt projiseringsfunksjon (ikke duplisert seed-logikk)
+
+Ny ren funksjon `projectPublishedRecipe` i `@etisk-mat/repository` (delt med `seedPublishedCorpus`):
+
+- `prepareSinglePublishedRecipeProjection` forbereder HELE korpuset (`preparePublishedCorpusSeed`,
+  med deterministiske UUID-er og bevart `external_id`, ADR 0144), og **smalner** til den ene
+  oppskriften + akkurat det den refererer (dens kilde-record/snapshot + de pipeline-ingrediens-
+  utkastene linjene peker på). Matvaretabellen-linjene FK-grunnlegges av den samme idempotente
+  testimporten som full-seeden.
+- Skriverekkefølgen (kilde-records → snapshots → utkast → oppskrift) er trukket ut i en delt
+  `persistPreparedCorpus` som BÅDE full-seeden og projiseringen bruker – ingen duplisert rekkefølge.
+- De samme invariantsjekkene (`collectInvariantErrors`) gjelder: dangling FK gir en feil og **ingen**
+  skriving.
+- Til forskjell fra full-seeden **avstemmer/sletter projiseringen ingenting** – den upserter kun denne
+  ene oppskriften, så andre live oppskrifter er urørt. Idempotent (upsert).
+- **Underoppskrifter (ADR 0120/0121):** siden `recipe_ingredients.sub_recipe_id` er en hard FK til
+  `recipes`, tar projiseringen med den TRANSITIVE lukningen av refererte (publiserte) underoppskrifter
+  + deres avhengigheter – ellers ville upserten feilet på FK-en (og admin fått en villedende «prøv
+  igjen»). Codex-review PR #499.
+
+**Krav for at en oppskrift kan gjøres synlig:** den må være `published` OG stå på den committede live-
+katalog-allowlisten (ADR 0157). Ellers ville en senere **avstemmende** full seed slettet den igjen –
+statusene `not_published` / `not_allowlisted` forklarer dette på menneskelig norsk i UI-et.
+
+### Sikkerhetsvakter (arver dev-seed-garantiene)
+
+`evaluateLiveProjectionGuard` **arver** dev-seed-vakten (`evaluateDevSeedGuard`, ADR 0133): vår opt-in
+`ALLOW_LIVE_PROJECTION` mappes til dens `ALLOW_DEV_SEED`, og de samme kravene til Supabase-URL +
+service-role-nøkkel gjelder. Handlingen er dessuten kun for admin (`assertAdminAction`, ADR 0166).
+
+**Produksjonsvern i web-runtime – hvorfor NODE_ENV ikke er porten her:** dev-seed-vakten blokkerer
+`NODE_ENV=production`. Det fungerer for CLI-seeden (kjøres i CI, der NODE_ENV ikke er production), men
+Next **tvinger** `NODE_ENV=production` på ALLE deploys (også Vercel Preview). En NODE_ENV-basert port
+ville derfor blokkert knappen overalt utenom lokal `next dev` – og NODE_ENV sier uansett ingenting om
+Supabase-MÅLET. Vi sender derfor bevisst IKKE Next sin NODE_ENV inn i vakten. Produksjonsvernet er i
+stedet den **eksplisitte opt-in-en**, som repo-eier scoper til ikke-produksjons-miljøer. Det finnes i
+dag kun ett Supabase-dev/test-prosjekt (ADR 0047), og det finnes bevisst INGEN produksjons-seedvei
+(prinsippet i CLAUDE.md står ved lag). En kill-switch `DISABLE_LIVE_PROJECTION=true` kan nødstoppe
+handlingen.
+
+Repo-eier aktiverer knappen ved å sette `ALLOW_LIVE_PROJECTION=true` i det (ikke-produksjons-)Vercel-
+miljøet der katalogen skal kunne fylles (typisk Preview). Uten den svarer knappen ærlig at funksjonen
+ikke er slått på i miljøet – ingen stille skriving.
+
+## Alternativer vurdert
+
+- **B – server-action dispatcher `seed-published-corpus-dev.yml` via GitHub-API:** gjenbruker eksakt
+  eksisterende vei og holder DB fullstendig avstemt mot allowlisten, men er treg (full
+  lint/typecheck/test-preflight), seeder HELE korpuset, og krever en GitHub-token i web-appen. Ikke
+  «umiddelbar». Forkastet til fordel for den scoped, direkte projiseringen (A).
+- **Automatisk synlig ved publisering (ingen knapp):** kunne latt review-flytens godkjenning gjøre
+  oppskriften live automatisk. Attraktivt, men (1) publisering skjer i en senere pipeline-kjøring
+  (ikke i web-runtime der service-role finnes), og (2) repo-eier ba eksplisitt om en **knapp**. En
+  senere iterasjon kan legge automatikk oppå den samme `projectPublishedRecipe`-funksjonen.
+
+## Konsekvenser
+
+- Nye publiseringer kan gjøres synlige umiddelbart uten GitHub/terminal/Supabase – friksjonen fra
+  ADR 0169/PR #496 er borte.
+- Provenans/prinsippene står ved lag: ingen LLM-genererte tall, deterministiske UUID-er, bevart
+  `external_id`. Projiseringen skriver kun rader seed-veien ellers ville skrevet.
+- **Bevisst ikke løst her:** en «fjern fra katalogen / un-publish»-vei (kan legges på samme lag
+  senere). Full avstemming mot allowlisten skjer fortsatt kun i full-seeden – projiseringen er additiv
+  per design (den fjerner aldri andre oppskrifter).

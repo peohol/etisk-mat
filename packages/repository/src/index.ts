@@ -344,6 +344,36 @@ export type {
   PersistPipelineMassFactsResult,
 } from "./import/pipelineMassFacts";
 
+// «Gjør synlig i katalogen» (ADR 0172): projiser ÉN publisert oppskrift til den live Supabase-
+// katalogen umiddelbart, ved å gjenbruke seed-logikken (delt med `seedPublishedCorpus`). Server-side.
+export {
+  loadPipelineCorpus,
+  loadLiveCatalogAllowlist,
+  defaultPipelineDir,
+  preparePublishedCorpusSeed,
+  prepareSinglePublishedRecipeProjection,
+  projectPublishedRecipe,
+  LIVE_CATALOG_ALLOWLIST_FILE,
+} from "./import/publishedCorpusSeed";
+export type {
+  RawPipelineCorpus,
+  PreparedPublishedCorpusSeed,
+  PublishedCorpusSeedRepositories,
+  ProjectPublishedRecipeStatus,
+  ProjectPublishedRecipeOptions,
+  ProjectPublishedRecipeResult,
+  PrepareSinglePublishedRecipeResult,
+} from "./import/publishedCorpusSeed";
+export {
+  evaluateLiveProjectionGuard,
+  buildPublishedCorpusRepositoriesFromClient,
+} from "./import/liveProjection";
+export type {
+  LiveProjectionEnv,
+  LiveProjectionMode,
+  LiveProjectionDecision,
+} from "./import/liveProjection";
+
 // Deterministisk fixture-id → UUID-mapping for dev-seedede data (ADR 0025/0049). App-laget bruker
 // denne for å finne lagrings-id-en til en seedet eksempeloppskrift/-ingrediens (f.eks. ved
 // vurderinger/favoritter) uten databaseoppslag. Bevisst uten seed-fixturene (devDependencies).

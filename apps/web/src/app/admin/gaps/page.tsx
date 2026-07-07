@@ -29,7 +29,10 @@ import {
   resolveAgentSuggestions,
   type DisplayRecipeLines,
 } from "@/data/agent-substitution-suggestions";
+import { loadLiveCatalogAllowlist } from "@etisk-mat/repository";
 import { publishedRecipeViews } from "@/lib/recipe-data";
+import { selectPublishedNotLive } from "@/data/live-catalog-status";
+import { findPipelineDir } from "@/data/pipeline-admin";
 import { nameByIngredientId } from "@/data/recipe-edit-facts";
 import { candidateStatusLabel } from "../_components/labels";
 import { EmptyState, PageHeader, Pill, Section } from "../_components/admin-ui";
@@ -119,6 +122,13 @@ export default async function AdminGapsPage() {
   // FAKTISK er live i DB (finnes blant `views`) – ellers er den et spøkelse admin ikke kan handle på.
   // needs_review-kandidater (i køen, ikke live ennå) er upåvirket. I normal drift er publisert == live.
   const liveRecipeIds = new Set(views.map((view) => view.id));
+  // Publiserte + allowlistede oppskrifter som ikke er synlige i katalogen ennå (ADR 0172).
+  // Gjenbruker `views`/`liveRecipeIds` her i stedet for å laste `publishedRecipeViews()` på nytt.
+  const publishedNotLive = selectPublishedNotLive(
+    pipeline.candidates,
+    loadLiveCatalogAllowlist(findPipelineDir()),
+    liveRecipeIds,
+  );
   const candidateRows = pipeline.candidates
     .filter(
       (candidate) =>
@@ -269,6 +279,7 @@ export default async function AdminGapsPage() {
 
   const nothingToDo =
     candidateRows.length === 0 &&
+    publishedNotLive.length === 0 &&
     gapFillItems.length === 0 &&
     agentSuggestions.length === 0 &&
     nutritionPointers.length === 0 &&
@@ -310,6 +321,33 @@ export default async function AdminGapsPage() {
                       : candidate.openIssues === 1
                         ? "1 spørsmål å svare på →"
                         : `${candidate.openIssues} spørsmål å svare på →`}
+                  </Link>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
+      {publishedNotLive.length > 0 ? (
+        <Section
+          title="Klar til å vises i katalogen"
+          count={publishedNotLive.length}
+          description="Disse oppskriftene er ferdige og godkjente, men er ikke synlige for besøkende ennå. Åpne oppskriften og gjør den synlig med ett klikk."
+        >
+          <ul className="space-y-2">
+            {publishedNotLive.map((recipe) => (
+              <li key={recipe.candidateId} className="em-card p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium text-gray-900">{recipe.title}</span>
+                  <Pill tone="info">Ikke synlig ennå</Pill>
+                </div>
+                <p className="mt-2 text-sm">
+                  <Link
+                    href={`/admin/pipeline/${recipe.candidateId}#synlighet`}
+                    className="font-medium text-green-800 hover:underline"
+                  >
+                    Gjør synlig på nettstedet →
                   </Link>
                 </p>
               </li>
