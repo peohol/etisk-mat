@@ -3,6 +3,7 @@ import {
   agentInstructionsFromResolutions,
   buildBorrowedNutritionEvidence,
   buildRecipeSubmission,
+  isRequeueDrivenAction,
   planReviewResolutions,
   type NewRecipeSubmissionInput,
   type ReviewIssue,
@@ -147,6 +148,9 @@ export async function handleApplyReviewIssues(
     issuesByCandidate.set(candidate.id, issues);
     for (const issue of issues) candidateByIssueId.set(issue.id, candidate.id);
   }
+  // Kandidatstatus er allerede lest av `listCandidates` – indekser den så vi kan avgjøre om requeue-
+  // drevne beslutninger faktisk lar seg effektuere FØR planleggeren kjøres (ADR 0170).
+  const candidateById = new Map(candidates.map((candidate) => [candidate.id, candidate]));
 
   const importedByCandidate = new Map(
     (await listImportedRecipes(baseDir)).map((entry) => [entry.candidateId, entry]),
@@ -190,11 +194,17 @@ export async function handleApplyReviewIssues(
       continue;
     }
 
+    // Requeue-drevne beslutninger kan bare effektueres hvis kandidaten faktisk kan re-inntas for
+    // re-skåring (needs_review → evidence_gathered). Er den ikke det (f.eks. publisert), fail-closer
+    // planleggeren dem (ADR 0170) så datahullet ikke stille forsvinner fra admin-køen (Codex PR #500).
+    const candidate = candidateById.get(candidateId);
+    const canRequeue = candidate?.status === "needs_review";
     const plan = planReviewResolutions(
       entry.recipe,
       issues,
       candidateResolutions,
       now().toISOString(),
+      { canRequeue },
     );
     const applied = plan.outcomes.filter((outcome) => outcome.applied).length;
     const skipped = plan.outcomes.filter((outcome) => !outcome.applied);
@@ -229,6 +239,20 @@ export async function handleApplyReviewIssues(
       lines.push(
         `      ⚠ ${outcome.issueId} (${outcome.action}): ${outcome.reason ?? "ukjent grunn"}`,
       );
+    }
+    // Fail-closed-oppsummering (ADR 0170): når kandidaten ikke er re-inntakbar, holdes requeue-drevne
+    // beslutninger igjen. Rapportér det tydelig og pek på riktig vei for en publisert rett, slik at
+    // hullet ikke bare stille forsvinner (Codex PR #500).
+    if (!canRequeue) {
+      const heldBack = skipped.filter((outcome) => isRequeueDrivenAction(outcome.action));
+      if (heldBack.length > 0) {
+        lines.push(
+          `      ⓘ ${heldBack.length} requeue-drevet beslutning holdt igjen (fail-closed): «${candidateId}» er ` +
+            `${candidate?.status ?? "ukjent status"} og kan ikke re-inntas for re-skåring, så datahullet vises ` +
+            `fortsatt i admin-køen. Rett vei for en publisert rett: kjør «reassess» (dyrevelferd: kjør velferds-` +
+            `kildesporet «agent welfare-source» + «reassess») – ikke requeue.`,
+        );
+      }
     }
     // Ikke-blokkerende advarsler (f.eks. ADR 0101-kryssjekk fant ikke tallet i kildeutdraget): beviset er
     // lagt inn, men løftes for admin.

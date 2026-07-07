@@ -1,0 +1,17 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-mvt-parmesan",
+    "dimension": "welfare",
+    "lookupKey": "melkeku",
+    "rationale": "Admin peker på at parmesan er laget av kumelk. Parmesan er en ost av kumelk, så kildedyret er melkeku, og melkeku-rubrikken gir velferds-tallene.",
+    "confidence": 0.95
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "welfare",
+    "source": "welfare-rubric",
+    "deferredTo": "welfare-source",
+    "lookupKey": "melkeku",
+    "message": "Velferd innhentes via det eksisterende kildedyr-sporet (ADR 0138). Kjør «pnpm agent welfare-source start --ingredient ing-mvt-parmesan» (kildedyr «melkeku»), svar, og «… submit» – der bygges velferds-skåren deterministisk fra rubrikken."
+  }
+}

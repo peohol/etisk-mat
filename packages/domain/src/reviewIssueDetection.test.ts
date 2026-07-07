@@ -148,6 +148,50 @@ describe("detectRecipeShapeReviewIssues", () => {
       ),
     ).toEqual([]);
   });
+
+  it("valgfri ingrediens MED tydelig mengde er warning, ikke blocker (Sitronsaft 4 ss, valgfritt)", () => {
+    // `optional` er rent visning; en valgfri linje med strukturert mengde er publiserbar → nedgraderes.
+    const withQty = detectRecipeShapeReviewIssues(
+      "cand-1",
+      [line({ ingredientId: "ing-sitronsaft", optional: true, displayQuantity: 4, displayUnit: "ss" })],
+      TS,
+    );
+    expect(withQty.map((i) => i.kind)).toEqual(["optional_ingredient"]);
+    expect(withQty[0]?.severity).toBe("warning");
+    // Valgfri UTEN mengde er fortsatt tvetydig → blokkerer.
+    const withoutQty = detectRecipeShapeReviewIssues(
+      "cand-1",
+      [line({ ingredientId: "ing-sitronsaft", optional: true })],
+      TS,
+    );
+    expect(withoutQty[0]?.severity).toBe("blocker");
+  });
+
+  it("mengde i notat er warning når linjen har en strukturert mengde (bytteforslag)", () => {
+    // Notatet beskriver et BYTTE («¼ ss estragon»), ikke linjens egen mengde – som alt er strukturert.
+    const withQty = detectRecipeShapeReviewIssues(
+      "cand-1",
+      [
+        line({
+          ingredientId: "ing-mvt-dill",
+          displayQuantity: 1,
+          displayUnit: "ss",
+          note: "kan byttes med ¼ ss estragon",
+        }),
+      ],
+      TS,
+    );
+    expect(withQty.map((i) => i.kind)).toEqual(["quantity_in_note"]);
+    expect(withQty[0]?.severity).toBe("warning");
+    // Uten strukturert mengde er mengden reelt gjemt i notatet → blokkerer fortsatt.
+    const noStructured = detectRecipeShapeReviewIssues(
+      "cand-1",
+      [line({ ingredientId: "ing-mvt-dill", unspecifiedQuantity: true, note: "ca. 1 ss" })],
+      TS,
+    );
+    const qin = noStructured.find((i) => i.kind === "quantity_in_note");
+    expect(qin?.severity).toBe("blocker");
+  });
 });
 
 describe("detectEquipmentReviewIssues", () => {

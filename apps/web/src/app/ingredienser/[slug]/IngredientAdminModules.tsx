@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { IngredientCategory, WelfareSourceAnimal } from "@etisk-mat/domain";
 import { INGREDIENT_CATEGORY_LABELS_NB } from "@etisk-mat/domain";
 import { Icon } from "@etisk-mat/ui";
+import { useActionLoading } from "@/components/NavigationLoader";
 import {
   deleteIngredientDataBorrow,
   deleteIngredientWelfareSource,
@@ -92,6 +93,8 @@ export function IngredientDisplayAdminModule({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  // Vis den delte lasteindikatoren mens navn/kategori lagres eller tilbakestilles (server + refresh).
+  useActionLoading(pending);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(currentName);
   const [category, setCategory] = useState<IngredientCategory>(currentCategory);
@@ -243,6 +246,8 @@ export function DataBorrowAdminModule({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  // Vis den delte lasteindikatoren mens datalånet lagres eller fjernes (server + refresh).
+  useActionLoading(pending);
   const [editing, setEditing] = useState(false);
   const [query, setQuery] = useState("");
   const [lender, setLender] = useState<LenderOption | null>(null);
@@ -523,6 +528,8 @@ export function WelfareSourceAdminModule({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  // Vis den delte lasteindikatoren mens kildedyret lagres eller fjernes (server + refresh).
+  useActionLoading(pending);
   const [editing, setEditing] = useState(false);
   const [animal, setAnimal] = useState<string>(current?.sourceAnimal ?? "");
   const [rationale, setRationale] = useState(current?.rationale ?? "");
@@ -684,6 +691,8 @@ export function UnusedIngredientAdminModule({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  // Vis den delte lasteindikatoren mens ingrediensen slettes (server + navigasjon).
+  useActionLoading(pending);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

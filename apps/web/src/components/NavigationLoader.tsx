@@ -5,13 +5,20 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { BreathingLogo } from "./BreathingLogo";
 
 /* Lasteindikator: en animert, hvit versjon av logoen i en pustende, frostet sirkel, midtstilt på
- * siden og foran alt annet innhold (se `BreathingLogo`). Den dukker opp idet en sidenavigasjon
- * starter (klikk på en intern lenke i menyen eller ellers, samt programmatisk navigasjon via
- * `startNavigationLoading`), og forsvinner når den nye siden faktisk har lastet (URL-en er oppdatert). */
+ * siden og foran alt annet innhold (se `BreathingLogo`). Den dukker opp i to tilfeller:
+ *   1. En sidenavigasjon starter (klikk på en intern lenke, eller programmatisk via
+ *      `startNavigationLoading`), og forsvinner når den nye siden faktisk har lastet.
+ *   2. En knapp setter i gang en handling som tar litt tid uten å bytte side (lagring, sending til
+ *      databasen, igangsetting av en jobb) – da vises SAMME indikator som umiddelbar tilbakemelding
+ *      på at klikket er registrert og at systemet jobber, og skjules når handlingen er ferdig. Bruk
+ *      `useActionLoading`, `withActionLoading`, `startActionLoading` eller `<FormBusyIndicator>`. */
 
 const NAV_START_EVENT = "etiskmat:navigation-start";
-const SHOW_DELAY_MS = 120; // liten forsinkelse så umiddelbar (cachet) navigasjon ikke gir blink
-const SAFETY_MS = 6000; // nødbrems: la aldri indikatoren henge igjen ved en mislykket navigasjon
+const BUSY_START_EVENT = "etiskmat:busy-start";
+const BUSY_END_EVENT = "etiskmat:busy-end";
+const SHOW_DELAY_MS = 120; // liten forsinkelse så umiddelbar (cachet) respons ikke gir blink
+const SAFETY_MS = 6000; // nødbrems: la aldri nav-indikatoren henge ved en mislykket navigasjon
+const ACTION_SAFETY_MS = 30000; // romslig nødbrems for en handling der `stop` aldri blir kalt
 const LOADER_SIZE = 180; // figurens boksstørrelse i px
 
 /**
@@ -24,32 +31,100 @@ export function startNavigationLoading(): void {
   }
 }
 
+/**
+ * Vis lasteindikatoren mens en handling pågår (lagring, sending til databasen, igangsetting av en
+ * jobb) – samme indikator som ved sidebytte, som umiddelbar tilbakemelding på at knappeklikket er
+ * registrert. Returnerer en funksjon som skjuler den igjen; kall den når handlingen er ferdig (helst
+ * i en `finally`). Foretrekk `withActionLoading`/`useActionLoading` som rydder opp for deg.
+ *
+ * Ref-tellt: flere samtidige handlinger holder indikatoren synlig til den siste er ferdig. Stopp-
+ * funksjonen er idempotent, så et dobbeltkall teller kun én gang.
+ */
+export function startActionLoading(): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.dispatchEvent(new Event(BUSY_START_EVENT));
+  // Idempotent avslutning: tell ned nøyaktig én gang, uansett hvor mange ganger den kalles.
+  let stopped = false;
+  const end = () => {
+    if (stopped) return;
+    stopped = true;
+    window.dispatchEvent(new Event(BUSY_END_EVENT));
+  };
+  // Nødbrems: skulle en kaller glemme å kalle stop (eller et løfte aldri fullføre), skjul likevel
+  // indikatoren etter en romslig grense i stedet for å la den henge.
+  const safety = window.setTimeout(end, ACTION_SAFETY_MS);
+  return () => {
+    window.clearTimeout(safety);
+    end();
+  };
+}
+
+/**
+ * Kjør en asynkron handling og vis lasteindikatoren så lenge den pågår. Rydder alltid opp – også om
+ * handlingen kaster.
+ */
+export async function withActionLoading<T>(action: () => Promise<T>): Promise<T> {
+  const stop = startActionLoading();
+  try {
+    return await action();
+  } finally {
+    stop();
+  }
+}
+
+/**
+ * Vis lasteindikatoren så lenge `active` er sann. Praktisk for knapper som allerede har en
+ * «pågår»-tilstand (`useTransition`s `isPending`, `useFormStatus`s `pending`, en egen lagrings-flagg).
+ * Rydder opp når `active` blir usann eller komponenten demonteres.
+ */
+export function useActionLoading(active: boolean): void {
+  useEffect(() => {
+    if (!active) return;
+    return startActionLoading();
+  }, [active]);
+}
+
 export function NavigationLoader() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const search = searchParams?.toString() ?? "";
-  const [active, setActive] = useState(false);
+
+  // To uavhengige kilder til «hold indikatoren synlig»: en pågående sidenavigasjon (`navPending`) og
+  // pågående handlinger som ikke bytter side (`busyCount`, ref-tellt). De slås sammen til én synlig
+  // indikator (`visible`) med samme lille vis-forsinkelse, så alt oppfører seg konsistent.
+  const [navPending, setNavPending] = useState(false);
+  const [busyCount, setBusyCount] = useState(0);
+  const [visible, setVisible] = useState(false);
   const showTimer = useRef<number | null>(null);
 
-  // Skjul når den nye ruta faktisk har lastet (pathname/søk er oppdatert). Kjører også på første
-  // render uten å gjøre noe synlig, siden indikatoren starter skjult.
-  useEffect(() => {
-    if (showTimer.current !== null) {
-      clearTimeout(showTimer.current);
-      showTimer.current = null;
-    }
-    setActive(false);
-  }, [pathname, search]);
+  const wantShow = navPending || busyCount > 0;
 
-  // Vis ved navigasjonsstart: interne lenkeklikk + programmatisk navigasjon (custom event).
+  // Vis etter en liten forsinkelse (unngå blink ved umiddelbar/cachet respons); skjul straks.
   useEffect(() => {
-    const requestShow = () => {
-      if (showTimer.current !== null) return;
+    if (wantShow) {
+      if (visible || showTimer.current !== null) return;
       showTimer.current = window.setTimeout(() => {
         showTimer.current = null;
-        setActive(true);
+        setVisible(true);
       }, SHOW_DELAY_MS);
-    };
+    } else {
+      if (showTimer.current !== null) {
+        window.clearTimeout(showTimer.current);
+        showTimer.current = null;
+      }
+      setVisible(false);
+    }
+  }, [wantShow, visible]);
+
+  // Skjul nav-indikatoren når den nye ruta faktisk har lastet (pathname/søk er oppdatert). Kjører også
+  // på første render uten synlig effekt, siden `navPending` starter usann.
+  useEffect(() => {
+    setNavPending(false);
+  }, [pathname, search]);
+
+  // Lyttere: interne lenkeklikk + programmatisk nav (event) → navPending; handlings-events → busyCount.
+  useEffect(() => {
+    const onNavStart = () => setNavPending(true);
 
     const onClick = (event: MouseEvent) => {
       // Bare rene venstreklikk uten modifikatorer fører til en SPA-navigasjon.
@@ -78,27 +153,37 @@ export function NavigationLoader() {
       if (url.pathname === window.location.pathname && url.search === window.location.search)
         return;
 
-      requestShow();
+      setNavPending(true);
     };
 
+    // Ref-telling for handlinger: flere samtidige (eller en handling under en navigasjon) skal ikke
+    // slukke indikatoren for tidlig.
+    const onBusyStart = () => setBusyCount((n) => n + 1);
+    const onBusyEnd = () => setBusyCount((n) => Math.max(0, n - 1));
+
     document.addEventListener("click", onClick, true); // fang før Next sin egen lenkehåndtering
-    window.addEventListener(NAV_START_EVENT, requestShow);
+    window.addEventListener(NAV_START_EVENT, onNavStart);
+    window.addEventListener(BUSY_START_EVENT, onBusyStart);
+    window.addEventListener(BUSY_END_EVENT, onBusyEnd);
     return () => {
       document.removeEventListener("click", onClick, true);
-      window.removeEventListener(NAV_START_EVENT, requestShow);
+      window.removeEventListener(NAV_START_EVENT, onNavStart);
+      window.removeEventListener(BUSY_START_EVENT, onBusyStart);
+      window.removeEventListener(BUSY_END_EVENT, onBusyEnd);
     };
   }, []);
 
-  // Nødbrems mot en indikator som blir hengende (f.eks. en navigasjon som aldri fullføres).
+  // Nødbrems mot en nav-indikator som blir hengende (f.eks. en navigasjon som aldri fullføres).
+  // Handlinger har sin egen (romsligere) nødbrems i `startActionLoading`.
   useEffect(() => {
-    if (!active) return;
-    const id = window.setTimeout(() => setActive(false), SAFETY_MS);
-    return () => clearTimeout(id);
-  }, [active]);
+    if (!navPending) return;
+    const id = window.setTimeout(() => setNavPending(false), SAFETY_MS);
+    return () => window.clearTimeout(id);
+  }, [navPending]);
 
-  if (!active) return null;
+  if (!visible) return null;
   return (
-    <div className="em-loader" role="status" aria-live="polite" aria-label="Laster siden …">
+    <div className="em-loader" role="status" aria-live="polite" aria-label="Laster …">
       <BreathingLogo circle tone="white" fadeIn size={LOADER_SIZE} />
     </div>
   );

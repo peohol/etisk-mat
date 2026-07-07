@@ -52,6 +52,7 @@ import {
 } from "../actions";
 import { loadCatalogVisibility } from "@/data/live-catalog-status";
 import { ConfirmSubmitButton } from "../../_components/ConfirmSubmitButton";
+import { FormBusyIndicator } from "../../_components/FormBusyIndicator";
 
 export const metadata: Metadata = {
   title: "Vurder oppskrift (admin) – Etisk mat",
@@ -109,6 +110,11 @@ const STATUS_BANNER: Record<
   issue_reopened: {
     tone: "bg-blue-50 text-blue-800 border-blue-200",
     text: "Problemet er gjenåpnet for redigering – det du la inn sist er fylt inn i skjemaet.",
+    section: "issues",
+  },
+  issue_not_requeueable: {
+    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    text: "Denne beslutningen krever at retten settes opp på nytt, men retten er allerede publisert – den ble derfor ikke lagret, og problemet står fortsatt åpent. Manglende data på publiserte retter fylles inn automatisk når nye kilder kommer på plass.",
     section: "issues",
   },
   issue_error: {
@@ -243,6 +249,7 @@ function DecidedIssueBody({
       <form action={undoIssueResolution} className="mt-3">
         <input type="hidden" name="candidateId" value={candidateId} />
         <input type="hidden" name="issueId" value={issue.id} />
+        <FormBusyIndicator />
         <button
           type="submit"
           className="inline-flex items-center gap-1.5 rounded border border-green-300 bg-white px-2.5 py-1 text-xs font-medium text-green-900 hover:bg-green-100"
@@ -638,6 +645,7 @@ export default async function AdminRecipeReviewPage({
             <form action={requestPipelineRun} className="mt-3">
               <input type="hidden" name="candidateId" value={candidateId} />
               <input type="hidden" name="recipeTitle" value={title} />
+              <FormBusyIndicator />
               <button
                 type="submit"
                 className="rounded bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700"
@@ -665,6 +673,7 @@ export default async function AdminRecipeReviewPage({
             {decision.notes ? <p className="mt-1 text-sm text-gray-600">{decision.notes}</p> : null}
             <form action={undoRecipeDecision} className="mt-3">
               <input type="hidden" name="candidateId" value={candidateId} />
+              <FormBusyIndicator />
               <ConfirmSubmitButton
                 confirmText="Angre beslutningen? Oppskriften legges tilbake i køen."
                 className="text-xs text-gray-500 hover:text-gray-800 hover:underline"
@@ -676,6 +685,7 @@ export default async function AdminRecipeReviewPage({
         ) : (
           <form action={decideRecipe} className="em-card p-4">
             <input type="hidden" name="candidateId" value={candidateId} />
+            <FormBusyIndicator />
             {/* Publiserings-preview (ADR 0149): gjør eksplisitt hva godkjenning FAKTISK publiserer –
                 oppskriften og skårene som allerede vises over. Ingen ny beregning; kun tydeliggjøring. */}
             <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">

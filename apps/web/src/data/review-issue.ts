@@ -2,6 +2,7 @@ import path from "node:path";
 import {
   ReviewIssue,
   ReviewResolution,
+  isRequeueDrivenAction,
   pendingReviewIssues,
   resolutionActionsForIssueKind,
   type ReviewIssueKind,
@@ -17,26 +18,26 @@ import {
 
 /**
  * Resolusjons-handlingene admin faktisk kan velge for ETT issue, gitt issue-typen OG om kandidaten kan
- * re-inntas. `requeue` («kjør gjennom pipelinen på nytt») effektueres bare for `needs_review`-kandidater
- * – apply-CLI-et nekter å re-innta andre statuser (applyReviewIssuesCli). Å tilby det for en `published`
- * kandidat ville lukket issuet uten en faktisk re-kjøring (Codex P2). `canRequeue` skal derfor være sann
- * KUN når kandidaten er `needs_review`. Recipe-redigerende handlinger (`remove`/`set_quantity`) og
- * `dismiss` virker uavhengig av status og filtreres ikke.
+ * re-inntas. `canRequeue` skal være sann KUN når kandidaten er `needs_review` (apply-CLI-et re-inntar
+ * ikke andre statuser).
  *
- * `choose_match` og `link_subrecipe` KREVER re-skåring: de endrer oppskriften (re-nøkler ingrediensen
- * hhv. setter `subRecipeId`), og apply-laget setter alltid `requeue = true` (skårene må regnes på nytt
- * mot den nye ingrediensen / underoppskriftens råvarer). Tilbys de på en kandidat som IKKE kan re-inntas,
- * ville admin lagret en endring som lukker issuet og endrer oppskriften, men re-skåringen nektes av
- * statusen – og etterlater stale skår-/review-artefakter (Codex P2). De filtreres derfor bort sammen med
- * `requeue` når `canRequeue` er usann. Ren funksjon.
+ * ALLE requeue-drevne handlinger (`requeue`, `set_quantity`, `choose_match`, `enter_data`, `borrow_data`,
+ * `link_subrecipe` – se `isRequeueDrivenAction`/ADR 0170) forutsetter en re-skåring: de setter
+ * `requeue = true` og/eller skriver oppskrift-/bevis-endringer som først blir korrekte etter at pipelinen
+ * kjører på nytt. Tilbys de på en kandidat som IKKE kan re-inntas (f.eks. publisert), ville admin lagret
+ * en resolusjon apply-laget fail-closer, mens `pendingReviewIssues` samtidig skjuler det åpne issuet (det
+ * har nå en lagret resolusjon) – datahullet forsvinner fra køen uten å bli tettet (Codex P1 på PR #500/501).
+ * Derfor filtreres HELE det requeue-drevne settet bort når `canRequeue` er usann.
+ *
+ * Handlinger som IKKE krever re-skåring (`dismiss`, `remove`, `edit_steps`, `incorporate_subrecipe`)
+ * virker uavhengig av status og filtreres ikke. Ren funksjon.
  */
 export function availableResolutionActions(
   kind: ReviewIssueKind,
   canRequeue: boolean,
 ): ReviewResolutionAction[] {
-  const requeueDependent: ReviewResolutionAction[] = ["requeue", "choose_match", "link_subrecipe"];
   return resolutionActionsForIssueKind(kind).filter(
-    (action) => !requeueDependent.includes(action) || canRequeue,
+    (action) => canRequeue || !isRequeueDrivenAction(action),
   );
 }
 

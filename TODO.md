@@ -221,6 +221,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   projiseringen + guarden + admin-oppgavelisten. Feil vises på menneskelig norsk, aldri en stacktrace.
   **Repo-eier-oppsett (én gang):** sett `ALLOW_LIVE_PROJECTION=true` i Vercel Preview-miljøet for at knappen
   skal skrive. **Bevisst uløst:** ingen «fjern fra katalogen/un-publish»-vei ennå (oppfølging).
+- ✅ **«Valgfri ingrediens» og «mengde i notat» blokkerer kun uten mengde (2026-07-07, ADR 0171):**
+  «Tzatziki» sto med to røde kort repo-eier mente var feil (også etter nye kjøringer): **Dill** (`1 ss`,
+  notat «kan byttes med ¼ ss estragon») fikk `quantity_in_note` fordi token-regexen fanget «ss» i
+  BYTTEFORSLAGET, selv om dillens egen mengde alt lå strukturert; og **Sitronsaft** (`4 ss`, valgfri)
+  fikk `optional_ingredient` selv med tydelig mengde. Begge var deterministiske falske blokkere som
+  gjenoppsto hver kjøring – ingen beslutning kunne fjerne dem (nettopp diskrepansen mellom admins valg
+  og flatens klar-for-publisering-vurdering). Fikset i `detectRecipeShapeReviewIssues`: det er
+  mengde-tvetydighet som stopper publisering, så `optional_ingredient`/`quantity_in_note` er `blocker`
+  KUN når linjen mangler en tydelig strukturert mengde; MED en mengde nedgraderes de til en
+  ikke-blokkerende `warning` (gult «bør sjekkes»-kort, teller ikke i publiseringsgaten). `optional` er
+  rent visning – ingen skåringsendring. Enhetstester for både blocker- og warning-utfallet.
 - ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
   igjen i `extracted`-status fra en tidligere kjøring. **Caprese-salat** kjørt HELT gjennom
   standardisering → dedup → kanonisering → bevis → skåring → forklaring → veiledede steg → skeptiker,
@@ -423,6 +434,34 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > `valueSampleSize` på `EvidenceItem` bærer spennet gjennom `enter_data`, så ingredienssiden viser
 > «typisk X–Y kr/kg» også for gap-fylt pris. Bulgurgryn/egg får spenn + korrekt kilde ved neste
 > gap-fyll-kjøring (ingen retroaktiv DB-endring).
+> **Requeue-resolusjon krever en re-inntakbar kandidat (2026-07-07, ADR 0170 – Codex-funn på PR
+> #500): LØST.** `apply-review-issues` flippet før et requeue-drevet issue (requeue/set_quantity/
+> choose_match/enter_data/borrow_data/link_subrecipe) til `resolved` UANSETT kandidatstatus, mens
+> selve re-inntaket (`needs_review → evidence_gathered`) bare skjer for `needs_review`-kandidater.
+> For en publisert rett ble requeue dermed en no-op mens issuet forsvant fra admin-køen – datahullet
+> maskert (konkret: feta-velferdshullet på Gresk salat). Nå fail-closer planleggeren
+> (`planReviewResolutions`, nytt `canRequeue`-valg + `REQUEUE_DRIVEN_ACTIONS`/`isRequeueDrivenAction`)
+> requeue-drevne beslutninger når kandidaten ikke er re-inntakbar: issuet forblir `open`, ingen
+> oppskrift-/bevis-endring skrives, og CLI-en peker på riktig vei (`reassess`; dyrevelferd:
+> velferds-kildesporet + `reassess`). Ikke-requeue-drevne handlinger (dismiss/remove/edit_steps/
+> incorporate_subrecipe) er uendret. **Belte-og-bukser (Codex P1-oppfølging på #501):** admin-flaten
+> (`availableResolutionActions`) tilbyr ikke lenger `set_quantity`/`enter_data`/`borrow_data` på en
+> ikke-re-inntakbar kandidat (ellers ville en lagret resolusjon skjult det åpne issuet fra køen via
+> `pendingReviewIssues`), og `resolveIssue`-server-actionen avviser slike lagringer server-side.
+> Testdekket i `reviewResolutionPlan.test.ts` + `applyReviewIssuesCli.test.ts` + `review-issue.test.ts`.
+> Feta-hullet skal tettes via kildedyr-sporet (sau/geit), ikke requeue.
+> **Lasteindikator som klikk-tilbakemelding på admin-handlinger (2026-07-07):** knapper i admin-flaten
+> som setter i gang en prosess som tar litt tid (lagring, sending til databasen, igangsetting av en
+> Routine-kjøring) viser nå SAMME rolige lasteindikator som ved sidebytte, som umiddelbar bekreftelse på
+> at klikket er registrert og at systemet jobber. `NavigationLoader` fikk et delt handlings-API
+> (`useActionLoading`/`withActionLoading`/`startActionLoading`, ref-tellt så flere samtidige handlinger
+> holder indikatoren til den siste er ferdig) + en `<FormBusyIndicator>` (`useFormStatus`) for server-
+> action-skjemaene. Dekker gaps-review (godkjenn/skjul/forhåndsvis), pipeline-vurdering (godkjenn/
+> forkast/angre/gjenåpne/send til ny kjøring), ny-oppskrift-innsending, nye-ingredienser-beslutninger,
+> oppskrifts-redigering (lagre/skjul/vis/slett/angre + byttealternativer), ingrediens-adminmodulene
+> (navn/kategori, datalån, kildedyr, slett), bilde-opplasting, «fyll hull»-modulen og kategori-
+> redigering (navn/opprett/slett – dra-og-slipp beholder sin egen tilbakemelding). Indikatoren er en ren
+> visuell overlay (`pointer-events: none`), så den blokkerer aldri klikk.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:

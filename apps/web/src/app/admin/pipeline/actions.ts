@@ -9,6 +9,7 @@ import {
   RecipeReviewDecisionType,
   ReviewResolutionAction,
   allowedBasesForValueUnit,
+  isRequeueDrivenAction,
   openBlockerIssues,
   type ReviewResolution,
   type ReviewResolutionAction as ReviewResolutionActionType,
@@ -138,6 +139,15 @@ export async function resolveIssue(formData: FormData): Promise<void> {
   const parsed = parseResolutionForm(formData);
   if (!candidateId || !parsed.ok) finish(candidateId, "issue_error", { anchor: "problemer" });
   const { issueId, action, freeText, structuredPayload, notes } = parsed;
+
+  // Fail-closed (ADR 0170): requeue-drevne handlinger (requeue/set_quantity/choose_match/enter_data/
+  // borrow_data/link_subrecipe) forutsetter en re-skåring som bare skjer for `needs_review`-kandidater.
+  // Er kandidaten flyttet videre (f.eks. publisert), ville en lagret resolusjon skjult det åpne issuet
+  // fra køen (`pendingReviewIssues`) mens apply-laget fail-closer den – datahullet maskert (Codex P1).
+  // Belte-og-bukser med UI-filteret (`availableResolutionActions`): avvis lagring også server-side.
+  if (isRequeueDrivenAction(action) && !isCandidateAwaitingReview(candidateId)) {
+    finish(candidateId, "issue_not_requeueable", { anchor: "problemer" });
+  }
 
   const repo = getReviewResolutionRepository();
   if (!repo) finish(candidateId, "nostore", { anchor: "problemer" });
