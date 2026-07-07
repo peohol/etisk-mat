@@ -1,10 +1,10 @@
 {
-  "id": "8dd17515-3120-45f4-9563-a953862a4582",
+  "id": "6a966b44-3a7e-4ae8-9841-1786f016d506",
   "runType": "welfare_source_classification",
   "status": "succeeded",
   "createdBy": "agent",
-  "startedAt": "2026-07-07T11:21:49.013Z",
-  "completedAt": "2026-07-07T11:21:49.014Z",
+  "startedAt": "2026-07-07T11:32:57.379Z",
+  "completedAt": "2026-07-07T11:32:57.379Z",
   "promptVersion": {
     "promptKey": "welfare-source-classification",
     "version": "0.3.0"
@@ -14,20 +14,20 @@
     "name": "claude-code-routine"
   },
   "inputHash": "fnv1a-25a74af0",
-  "outputHash": "fnv1a-6656431e",
+  "outputHash": "fnv1a-3c1e9fde",
   "steps": [
     {
-      "id": "ee61d07b-bf3a-496d-934f-7efdb43af097",
+      "id": "9af152ce-ecda-45e7-8c22-12ee317870b3",
       "stepType": "extraction",
       "status": "succeeded",
-      "startedAt": "2026-07-07T11:21:49.013Z",
-      "completedAt": "2026-07-07T11:21:49.014Z",
+      "startedAt": "2026-07-07T11:32:57.379Z",
+      "completedAt": "2026-07-07T11:32:57.379Z",
       "output": {
         "schemaName": "WelfareSourceSuggestionResult",
         "schemaVersion": "0.3.0",
         "validated": true,
         "validationErrors": [],
-        "outputHash": "fnv1a-6656431e",
+        "outputHash": "fnv1a-3c1e9fde",
         "storedEntityIds": []
       },
       "errors": [],
@@ -40,7 +40,7 @@
       "schemaVersion": "0.3.0",
       "validated": true,
       "validationErrors": [],
-      "outputHash": "fnv1a-6656431e",
+      "outputHash": "fnv1a-3c1e9fde",
       "storedEntityIds": []
     }
   ],

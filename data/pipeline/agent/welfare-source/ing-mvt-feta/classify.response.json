@@ -1,9 +1,9 @@
 {
   "suggestion": {
     "ingredientId": "ing-mvt-feta",
-    "sourceAnimal": "sau",
-    "rationale": "Feta er tradisjonelt en sauemelkost (gresk PDO-feta er hovedsakelig sauemelk, av og til blandet med geitemelk). Sauemelkprodukter hører under kildedyret sau, så sau-rubrikken gir velferdstallene.",
-    "confidence": 0.8
+    "sourceAnimal": "geit",
+    "rationale": "Matvaretabellen-varen bak denne ingrediensen er «Feta, ost med geitmelk» (matvarekode 01.188), altså en geitemelkost, så kildedyret er geit. Admins review-instruks ber dessuten om å bruke det kildedyret med verst velferd når feta er saue-/geitemelk – geit gir lavest samlet velferd – så geit er riktig på begge grunnlag.",
+    "confidence": 0.9
   },
   "status": "needs_review"
 }
