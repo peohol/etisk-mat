@@ -436,10 +436,33 @@ export function prepareSinglePublishedRecipeProjection(
   const recipe = prepared.recipes.find((candidate) => candidate.externalId === recipeId);
   if (!recipe) return { status: "not_found" }; // defensivt; skal ikke skje (published bekreftet over).
 
-  const ingredientIds = new Set(recipe.ingredients.map((line) => line.ingredientId));
+  // Ta med den TRANSITIVE lukningen av refererte underoppskrifter (ADR 0120/0121):
+  // `recipe_ingredients.sub_recipe_id` er en hard FK til `recipes`, så en referert underoppskrift som
+  // ikke alt er live MÅ projiseres sammen med foreldreretten – ellers ville upserten feilet på FK-en
+  // (og admin fått en villedende «prøv igjen»). Vi følger kun underoppskrifter som selv er publisert
+  // (finnes blant `prepared.recipes`); en referanse til en ikke-publisert oppskrift er en data-
+  // inkonsistens den delte invariant-/FK-sjekken uansett fanger, som i full-seeden.
+  const publishedById = new Map(prepared.recipes.map((candidate) => [candidate.id, candidate]));
+  const includedRecipes = new Map<string, Recipe>();
+  const queue: Recipe[] = [recipe];
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    if (includedRecipes.has(current.id)) continue;
+    includedRecipes.set(current.id, current);
+    for (const line of current.ingredients) {
+      if (line.subRecipeId !== undefined && !includedRecipes.has(line.subRecipeId)) {
+        const sub = publishedById.get(line.subRecipeId);
+        if (sub !== undefined) queue.push(sub);
+      }
+    }
+  }
+  const recipes = [...includedRecipes.values()];
+
+  const ingredientIds = new Set(recipes.flatMap((r) => r.ingredients.map((line) => line.ingredientId)));
   const ingredientDrafts = prepared.ingredientDrafts.filter((draft) => ingredientIds.has(draft.id));
-  const sourceSnapshots = prepared.sourceSnapshots.filter(
-    (snapshot) => snapshot.id === recipe.source.id,
+  const recipeSnapshotIds = new Set(recipes.map((r) => r.source.id));
+  const sourceSnapshots = prepared.sourceSnapshots.filter((snapshot) =>
+    recipeSnapshotIds.has(snapshot.id),
   );
   const snapshotRecordIds = new Set(
     sourceSnapshots
@@ -452,7 +475,7 @@ export function prepareSinglePublishedRecipeProjection(
 
   return {
     status: "ready",
-    projection: { sourceRecords, sourceSnapshots, ingredientDrafts, recipes: [recipe] },
+    projection: { sourceRecords, sourceSnapshots, ingredientDrafts, recipes },
   };
 }
 

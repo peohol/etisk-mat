@@ -46,6 +46,10 @@ Ny ren funksjon `projectPublishedRecipe` i `@etisk-mat/repository` (delt med `se
   skriving.
 - Til forskjell fra full-seeden **avstemmer/sletter projiseringen ingenting** – den upserter kun denne
   ene oppskriften, så andre live oppskrifter er urørt. Idempotent (upsert).
+- **Underoppskrifter (ADR 0120/0121):** siden `recipe_ingredients.sub_recipe_id` er en hard FK til
+  `recipes`, tar projiseringen med den TRANSITIVE lukningen av refererte (publiserte) underoppskrifter
+  + deres avhengigheter – ellers ville upserten feilet på FK-en (og admin fått en villedende «prøv
+  igjen»). Codex-review PR #499.
 
 **Krav for at en oppskrift kan gjøres synlig:** den må være `published` OG stå på den committede live-
 katalog-allowlisten (ADR 0157). Ellers ville en senere **avstemmende** full seed slettet den igjen –

@@ -107,7 +107,49 @@ function rawCorpus(): RawPipelineCorpus {
   };
 }
 
+/** En foreldrerett som refererer en publisert underoppskrift via `subRecipeId` (ADR 0120/0121). */
+function rawCorpusWithSubRecipe(): RawPipelineCorpus {
+  return {
+    recipes: [
+      publishedRecipeFixture({
+        id: "recipe-parent",
+        slug: "parent-rett",
+        ingredients: [
+          { ingredientId: "ing-mvt-gulrot", displayQuantity: 1, displayUnit: "stk", optional: false },
+          {
+            ingredientId: "ing-demo-utkast",
+            subRecipeId: "recipe-sub",
+            displayQuantity: 1,
+            displayUnit: "stk",
+            optional: false,
+          },
+        ],
+      }),
+      publishedRecipeFixture({
+        id: "recipe-sub",
+        slug: "sub-rett",
+        ingredients: [
+          { ingredientId: "ing-mvt-gulrot", displayQuantity: 3, displayUnit: "stk", optional: false },
+        ],
+      }),
+    ],
+    ingredientDrafts: [DRAFT_FIXTURE],
+  };
+}
+
 describe("prepareSinglePublishedRecipeProjection", () => {
+  it("tar med refererte underoppskrifter transitivt (FK sub_recipe_id)", () => {
+    const result = prepareSinglePublishedRecipeProjection(rawCorpusWithSubRecipe(), "recipe-parent", {
+      mapId: createFixtureIdToUuidMapper(),
+      allowlist: new Set(["recipe-parent", "recipe-sub"]),
+    });
+    expect(result.status).toBe("ready");
+    expect(result.projection!.recipes.map((r) => r.externalId).sort()).toEqual([
+      "recipe-parent",
+      "recipe-sub",
+    ]);
+  });
+
   it("not_found når oppskriften ikke finnes i køen", () => {
     const result = prepareSinglePublishedRecipeProjection(rawCorpus(), "recipe-finnes-ikke");
     expect(result.status).toBe("not_found");
@@ -209,6 +251,21 @@ describe("projectPublishedRecipe (in-memory)", () => {
       if (phase.entity === "recipe") expect(phase.updated).toBe(phase.total);
     }
     expect((await repos.recipes.list()).length).toBe(2); // ingen duplikater
+  });
+
+  it("skriver foreldrerett + referert underoppskrift sammen (FK sub_recipe_id)", async () => {
+    const repos = makeRepos();
+    const result = await projectPublishedRecipe(repos, {
+      raw: rawCorpusWithSubRecipe(),
+      recipeId: "recipe-parent",
+      mapId: createFixtureIdToUuidMapper(),
+      allowlist: new Set(["recipe-parent", "recipe-sub"]),
+    });
+    expect(result.status).toBe("ready");
+    expect(result.errors).toEqual([]);
+    expect(result.wrote).toBe(true);
+    const written = (await repos.recipes.list()).map((r) => r.externalId).sort();
+    expect(written).toEqual(["recipe-parent", "recipe-sub"]);
   });
 
   it("skriver ingenting når oppskriften ikke er allowlistet", async () => {
