@@ -26,20 +26,6 @@ import {
  * forblir koblet ved re-kjøring.
  */
 
-/**
- * Mengde-/volum-/vekt-tokens som IKKE hører hjemme i et fritekstnotat – mengde skal ligge i de
- * strukturerte feltene (`displayQuantity`/`displayUnit`/`canonicalQuantity`). Matches mot diakritikk-
- * foldet, små-bokstavert tekst, så `håndfull`→`handfull`, `dæsj`→`daesj`. Lovlige notater
- * («uten frø», «finhakket», «revet», «romtemperert», «avrent») inneholder ingen av disse.
- */
-const QUANTITY_IN_NOTE_TOKENS =
-  /\b(g|kg|hg|mg|ml|cl|dl|liter|ts|ss|teskje(?:er)?|spiseskje(?:er)?|kopp(?:er)?|cup|cups|gram|litt|rikelig|raust|slump|skvett|daesj|dryss|handfull|klype|neve|never|ca|cirka|omtrent)\b/;
-
-/** Inneholder notatet mengde/volum/vekt (ulovlig – skal ligge i strukturerte felt)? Ren funksjon. */
-export function noteContainsQuantity(note: string): boolean {
-  return QUANTITY_IN_NOTE_TOKENS.test(foldDiacritics(note.toLowerCase()));
-}
-
 /** Korte, brukerrettede etiketter per issue-type (til publiseringsgatens blocker-liste / admin-UI). */
 const REVIEW_ISSUE_KIND_LABELS: Record<ReviewIssueKind, string> = {
   uncertain_ingredient_match: "Usikker ingrediens-match",
@@ -100,26 +86,18 @@ function buildLineIssue(params: {
 }
 
 /**
- * Har linjen en tydelig, strukturert mengde (visnings- eller kanonisk mengde)? Uspesifiserte linjer
- * (`unspecifiedQuantity`) har ingen av delene. Ren funksjon.
- */
-export function lineHasSpecifiedQuantity(line: RecipeIngredient): boolean {
-  return line.displayQuantity !== undefined || line.canonicalQuantity !== undefined;
-}
-
-/**
- * Formbaserte review-issues for ingredienslinjene. Alvorlighetsgraden avhenger av om linjen har en
- * TYDELIG, strukturert mengde (`displayQuantity`/`canonicalQuantity`), fordi det er mengde-tvetydighet –
- * ikke `optional`/notat-teksten i seg selv – som faktisk stopper en pålitelig publisering:
- *  - `optional_ingredient`: `optional: true`. `blocker` KUN uten en tydelig mengde; MED en tydelig
- *    mengde («Sitronsaft (valgfritt) 4 ss») er linjen fullt publiserbar (`optional` er rent visning –
- *    skåringen teller linjen uansett), så den nedgraderes til en ikke-blokkerende `warning`.
- *  - `ill_defined_quantity`: `unspecifiedQuantity: true` – alltid `blocker` (mengden må defineres).
- *  - `quantity_in_note`: notatet bærer mengde/volum/vekt. `blocker` KUN når linjen mangler en
- *    strukturert mengde (mengden gjemmer seg da i notatet i STEDET for i feltene). Har linjen allerede
- *    en mengde, er et mengde-token i notatet noe annet – typisk et bytteforslag («kan byttes med ¼ ss
- *    estragon») eller et serveringshint – og nedgraderes til `warning` (ikke en feilplassert mengde).
- * `detectedAt` injiseres (ren funksjon, ingen klokke).
+ * Formbaserte review-issues for ingredienslinjene. Det ENESTE som holder en oppskrift tilbake her er en
+ * reelt UKLAR MENGDE: en publiserbar oppskrift trenger den faktiske ingrediensen + en tydelig mengde,
+ * og ingenting annet på linjenivå (repo-eier-beslutning, ADR 0173).
+ *
+ *  - `ill_defined_quantity`: `unspecifiedQuantity: true` – mengden er uspesifisert og MÅ defineres.
+ *
+ * Vi flagger bevisst IKKE lenger `optional` (en valgfri ingrediens med en tydelig mengde er fullt
+ * publiserbar; `optional` er rent visning og teller likt i skåringen) eller mengde-tokens i
+ * fritekstNOTATER (notatet er ren tilleggsinfo – f.eks. et bytteforslag «kan byttes med ¼ ss estragon»
+ * – og skal ikke påvirke vurderingen). Gjemmer mengden seg reelt i notatet, mangler linjen en
+ * strukturert mengde uansett, og fanges da av `ill_defined_quantity`. Kindene beholdes i vokabularet
+ * for eldre, committede artefakter, men genereres ikke. `detectedAt` injiseres (ren funksjon).
  */
 export function detectRecipeShapeReviewIssues(
   candidateId: string,
@@ -128,22 +106,6 @@ export function detectRecipeShapeReviewIssues(
 ): ReviewIssue[] {
   const issues: ReviewIssue[] = [];
   ingredients.forEach((line, linePosition) => {
-    const hasQuantity = lineHasSpecifiedQuantity(line);
-    if (line.optional) {
-      issues.push(
-        buildLineIssue({
-          candidateId,
-          ingredientId: line.ingredientId,
-          linePosition,
-          kind: "optional_ingredient",
-          severity: hasQuantity ? "warning" : "blocker",
-          explanation: hasQuantity
-            ? "Valgfri ingrediens med en tydelig mengde – fullt publiserbar. Fjern «valgfri» om den alltid skal med, eller fjern linjen om den ikke hører hjemme."
-            : "Valgfri ingrediens uten en tydelig mengde. Sett en tydelig mengde, eller fjern linjen.",
-          detectedAt,
-        }),
-      );
-    }
     if (line.unspecifiedQuantity) {
       issues.push(
         buildLineIssue({
@@ -153,22 +115,6 @@ export function detectRecipeShapeReviewIssues(
           kind: "ill_defined_quantity",
           explanation: "Mengden er uspesifisert og må defineres tydelig før publisering.",
           detectedAt,
-        }),
-      );
-    }
-    if (line.note !== undefined && noteContainsQuantity(line.note)) {
-      issues.push(
-        buildLineIssue({
-          candidateId,
-          ingredientId: line.ingredientId,
-          linePosition,
-          kind: "quantity_in_note",
-          severity: hasQuantity ? "warning" : "blocker",
-          explanation: hasQuantity
-            ? "Notatet nevner en mengde (typisk et bytteforslag eller serveringshint). Linjen har allerede en strukturert mengde, så dette stopper ikke publisering – sjekk bare at notatet er riktig."
-            : "Notatet inneholder mengde/volum/vekt, men linjen mangler en strukturert mengde. Flytt mengden til de strukturerte mengdefeltene.",
-          detectedAt,
-          context: { note: line.note },
         }),
       );
     }

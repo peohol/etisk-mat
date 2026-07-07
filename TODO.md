@@ -213,6 +213,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   KUN når linjen mangler en tydelig strukturert mengde; MED en mengde nedgraderes de til en
   ikke-blokkerende `warning` (gult «bør sjekkes»-kort, teller ikke i publiseringsgaten). `optional` er
   rent visning – ingen skåringsendring. Enhetstester for både blocker- og warning-utfallet.
+- ✅ **Kun uklar mengde gater review – notater og «valgfri» flagges ikke (2026-07-07, ADR 0173):**
+  oppfølging av ADR 0171 etter repo-eier-presisering: notater skal ikke spille NOEN rolle for
+  vurderingen (ren tilleggsinfo), og målet er så få røde/gule kort som mulig. `detectRecipeShapeReviewIssues`
+  genererer nå KUN `ill_defined_quantity`. `optional_ingredient` og `quantity_in_note` genereres ikke
+  lenger (verken rødt eller gult): `optional` er rent visning, og et mengde-token i et notat er
+  tilleggsinfo – gjemmer mengden seg reelt der, mangler linjen uansett en strukturert mengde og fanges
+  av `ill_defined_quantity`. Kindene beholdes i vokabularet for eldre committede artefakter (leses/løses
+  fortsatt), men regenereres ikke. `noteContainsQuantity`/token-regexen fjernet. Ingen skåringsendring.
+  Enhetstester + resolusjons-/CLI-tester (som konstruerer de pensjonerte kindene direkte).
 - ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
   igjen i `extracted`-status fra en tidligere kjøring. **Caprese-salat** kjørt HELT gjennom
   standardisering → dedup → kanonisering → bevis → skåring → forklaring → veiledede steg → skeptiker,

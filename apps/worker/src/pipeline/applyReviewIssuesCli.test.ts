@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  ReviewIssue,
   ReviewResolution,
   detectRecipeShapeReviewIssues,
   type RecipeIngredient,
@@ -25,7 +26,23 @@ const INGREDIENTS: RecipeIngredient[] = [
   { ingredientId: "ing-salt", unspecifiedQuantity: true, optional: false },
   { ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true },
 ];
-const ISSUES = detectRecipeShapeReviewIssues(CANDIDATE_ID, INGREDIENTS, TS);
+// `ill_defined_quantity` for salt genereres av detektoren; `optional_ingredient` for løk genereres
+// ikke lenger (ADR 0173), men CLI-håndteringen dekkes fortsatt for eldre artefakter – konstruér den
+// direkte, så settet matcher det tidligere detektor-resultatet.
+const ISSUES = [
+  ...detectRecipeShapeReviewIssues(CANDIDATE_ID, INGREDIENTS, TS),
+  ReviewIssue.parse({
+    id: `issue-${CANDIDATE_ID}-optional_ingredient-line1`,
+    kind: "optional_ingredient",
+    severity: "blocker",
+    subjectType: "recipe_line",
+    candidateId: CANDIDATE_ID,
+    ingredientId: "ing-lok",
+    linePosition: 1,
+    explanation: "Valgfri ingrediens (testkonstruert).",
+    detectedAt: TS,
+  }),
+];
 
 const CANDIDATE = {
   id: CANDIDATE_ID,

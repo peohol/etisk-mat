@@ -232,7 +232,7 @@ describe("runReviewStep", () => {
     expect(saved.candidates.some((c) => c.status === "rejected")).toBe(false);
   });
 
-  it("valgfri ingrediens ⇒ needs_review + review-issue persistert (ADR 0102/0103)", async () => {
+  it("uspesifisert mengde ⇒ needs_review + review-issue persistert (ADR 0102/0173)", async () => {
     const saved = { candidates: [] as RecipeCandidate[] };
     const issuesByCandidate = new Map<string, ReviewIssue[]>();
     const withIssues: PipelineStores = {
@@ -246,10 +246,9 @@ describe("runReviewStep", () => {
       },
     };
     const client: ModelClient = createStubModelClient(() => PASS);
-    // Ellers publiserbar (pass + høy confidence). Den valgfrie linjen holder den igjen KUN fordi den
-    // også mangler en tydelig mengde (valgfri + uspesifisert): en valgfri linje MED en tydelig mengde
-    // er publiserbar og gir bare en warning (dekket av deteksjonens enhetstester).
-    const recipeWithOptional = Recipe.parse({
+    // Ellers publiserbar (pass + høy confidence). Det ENESTE som holder den igjen er en uklar mengde:
+    // `optional` og notat-tekst flagges bevisst ikke lenger (ADR 0173) – kun uspesifisert mengde.
+    const recipeWithUnspecified = Recipe.parse({
       ...recipe(),
       ingredients: [
         {
@@ -259,12 +258,15 @@ describe("runReviewStep", () => {
           canonicalQuantity: 100,
           canonicalUnit: "g",
         },
-        { ingredientId: "ing-y", unspecifiedQuantity: true, optional: true },
+        // Valgfri MED tydelig mengde → skal IKKE holde retten igjen (ingen kort).
+        { ingredientId: "ing-y", displayQuantity: 1, displayUnit: "stk", optional: true },
+        // Uspesifisert mengde → holder retten til needs_review.
+        { ingredientId: "ing-z", unspecifiedQuantity: true },
       ],
     });
     const result = await runReviewStep(
       candidate(),
-      recipeWithOptional,
+      recipeWithUnspecified,
       [score(0.9)],
       explanation,
       client,
@@ -273,8 +275,11 @@ describe("runReviewStep", () => {
 
     expect(result.candidate.status).toBe("needs_review");
     expect(result.data?.decision.status).toBe("hold");
-    expect(result.data?.decision.blockers.join(" ")).toContain("Valgfri ingrediens");
-    expect(issuesByCandidate.get("cand-1")?.map((i) => i.kind)).toContain("optional_ingredient");
+    expect(result.data?.decision.blockers.join(" ")).toContain("Uklar/uspesifisert mengde");
+    const kinds = issuesByCandidate.get("cand-1")?.map((i) => i.kind) ?? [];
+    expect(kinds).toContain("ill_defined_quantity");
+    // Den valgfrie linjen med tydelig mengde skal IKKE gi et kort.
+    expect(kinds).not.toContain("optional_ingredient");
   });
 
   // ── Fase 2-deteksjoner (ADR 0111): miljø/pris-dekningshull + sammensatt rett ──
