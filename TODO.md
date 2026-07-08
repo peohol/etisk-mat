@@ -255,6 +255,23 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   på dagligdags norsk om hvor mange andre ingredienser som låner herfra før sletting. Enhetstester for
   beskjæringsfunksjonen + oppdatert slett-vakt-test. Dermed er en av de «bevisst uløste kantene» i ADR
   0167 (sletting ryddet ikke opp tilhørende datalån) håndtert for datalån-delen.
+- ✅ **Yoghurt naturell fikk egne Matvaretabellen-tall i stedet for datalån (2026-07-08, ADR 0174-oppfølging):**
+  Etter at datalånet fra den slettede «Yoghurt» ble beskåret bort (ADR 0174 over), sto «Yoghurt naturell»
+  (`ing-yoghurt`) igjen med hull. Repo-eier ba om å legge inn Matvaretabellen-dataene direkte. Løst ved å
+  «forfremme» pipeline-utkastet til en ekte Matvaretabellen-forankret korpus-ingrediens: acquired-selection
+  for matvarekode 01.011 («Yoghurt, naturell») ble re-mappet fra `ing-mvt-yoghurt` til `ing-yoghurt` (navn
+  «Yoghurt naturell», slug `yoghurt-naturell`), så importen nå materialiserer egne, kildebelagte nærings-
+  (24 bevis, 69 kcal osv.) og tetthetstall (1,0 g/ml, fra dl-porsjonen) med FULL confidence – ikke lånt.
+  `ing-mvt-yoghurt` er dermed pensjonert. Koordinerte følgeendringer: seed-datalånet `ing-yoghurt →
+  ing-mvt-yoghurt` fjernet (ellers kaster korpus-vakten på ukjent utlåner); `ing-yoghurt` lagt i
+  `PIPELINE_NON_MVT_ENV_IDS` (samme mønster som rødløk, ADR 0169, så miljøporten slipper den ikke-`ing-mvt-`-
+  id-en gjennom); pipeline-utkast-fila `data/pipeline/ingredients/ing-yoghurt.json` slettet og
+  `pipeline-reference.generated.json` re-generert (ellers ville DB-seedens utkast-upsert overskrevet
+  korpus-raden med det tomme utkastet); miljø-fixture-begrunnelsen oppdatert. Verifisert at Tzatziki-
+  visningen får samme næringsverdier som før (samme vare) men høyere sikkerhet (egne tall, ikke lånt).
+  De committede Tzatziki-skår-/issue-artefaktene beholder historiske `ev-borrow-*`-referanser (web-visningen
+  reberegner alltid fra korpus, så visningen er korrekt); de friskes opp neste gang oppskriften kjøres
+  gjennom pipelinen.
 - ✅ **«Valgfri ingrediens» og «mengde i notat» blokkerer kun uten mengde (2026-07-07, ADR 0171):**
   «Tzatziki» sto med to røde kort repo-eier mente var feil (også etter nye kjøringer): **Dill** (`1 ss`,
   notat «kan byttes med ¼ ss estragon») fikk `quantity_in_note` fordi token-regexen fanget «ss» i

@@ -361,11 +361,11 @@
   },
   {
     "foodId": "01.011",
-    "ingredientId": "ing-mvt-yoghurt",
-    "slug": "yoghurt",
-    "canonicalName": "Yoghurt",
+    "ingredientId": "ing-yoghurt",
+    "slug": "yoghurt-naturell",
+    "canonicalName": "Yoghurt naturell",
     "category": "meieri",
-    "rationale": "Auto-hentet fra Matvaretabellen («Yoghurt, naturell», matvarekode 01.011). Kategori utledet av matvaregruppe – mapping bør reviewes."
+    "rationale": "Auto-hentet fra Matvaretabellen («Yoghurt, naturell», matvarekode 01.011). Materialiserer pipeline-utkastet «Yoghurt naturell» (ing-yoghurt) med egne, kildebelagte nærings- og tetthetstall i stedet for et datalån (ADR 0174-oppfølging). Kategori utledet av matvaregruppe."
   },
   {
     "foodId": "06.068",

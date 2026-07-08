@@ -207,7 +207,7 @@
     "ingredientId": "ing-yoghurt",
     "product": "Milk",
     "label": "Yoghurt naturell (Milk)",
-    "rationale": "Admin-utfylling (ADR 0095): Yoghurt naturell er syrnet kumelk; Poore & Nemecek-produktet «Milk» er riktig miljøkategori. Næring dekkes av deklarativt datalån fra ing-mvt-yoghurt (Matvaretabellen 01.011, samme vare)."
+    "rationale": "Admin-utfylling (ADR 0095): Yoghurt naturell er syrnet kumelk; Poore & Nemecek-produktet «Milk» er riktig miljøkategori. Næring og tetthet kommer fra Matvaretabellen (01.011, «Yoghurt, naturell», egne kildebelagte tall – ADR 0174-oppfølging)."
   },
   {
     "ingredientId": "ing-mvt-nepe",

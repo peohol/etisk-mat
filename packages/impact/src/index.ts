@@ -1013,7 +1013,7 @@ export const agribalyseFallbackEnvironmentEvidence: EvidenceItem[] =
  * registrert eksplisitt i økotoks-/biodiversitetsradene over (f.eks. rødløk, som deler løks profil).
  * Uten denne ville `ing-mvt-*`-porten filtrert dem bort, og linjen fått en falsk «mangler miljødata».
  */
-const PIPELINE_NON_MVT_ENV_IDS: ReadonlySet<string> = new Set(["ing-rodlok"]);
+const PIPELINE_NON_MVT_ENV_IDS: ReadonlySet<string> = new Set(["ing-rodlok", "ing-yoghurt"]);
 
 /**
  * Alt kildebelagt MILJØbevis per ingrediens-id (P&N + AGRIBALYSE-økotoks + DeDuCE + AGRIBALYSE-fallback),

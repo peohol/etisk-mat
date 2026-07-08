@@ -27,15 +27,6 @@ export const INGREDIENT_DATA_BORROWS: readonly IngredientDataBorrow[] = [
       "identisk (repo-eier-beslutning).",
   },
   {
-    ingredientId: "ing-yoghurt",
-    nutritionFromId: "ing-mvt-yoghurt",
-    densityFromId: "ing-mvt-yoghurt",
-    rationale:
-      "Pipeline-utkastet «yoghurt naturell» oppsto fordi navnematchen mot Matvaretabellen var " +
-      "tvetydig (mange yoghurt-varianter); ing-mvt-yoghurt ER samme vare («Yoghurt, naturell», " +
-      "matvarekode 01.011) hentet målrettet etterpå – lånet gir utkastet nøyaktig samme kildedata.",
-  },
-  {
     ingredientId: "ing-vineddik",
     nutritionFromId: "ing-mvt-eplecidereddik",
     densityFromId: "ing-mvt-eplecidereddik",
