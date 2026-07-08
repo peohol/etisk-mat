@@ -95,3 +95,51 @@ ikke er slått på i miljøet – ingen stille skriving.
 - **Bevisst ikke løst her:** en «fjern fra katalogen / un-publish»-vei (kan legges på samme lag
   senere). Full avstemming mot allowlisten skjer fortsatt kun i full-seeden – projiseringen er additiv
   per design (den fjerner aldri andre oppskrifter).
+
+## Oppdatering (2026-07-08): lasteindikator + tidsgrense
+
+Etter at repo-eier slo på `ALLOW_LIVE_PROJECTION=true`, opplevdes knappen som «død»: intet skjedde
+synlig ved klikk, ingen lasteindikator og hverken bekreftelse eller feilmelding. To uavhengige
+årsaker:
+
+1. **Manglende umiddelbar tilbakemelding.** Skjemaet manglet `FormBusyIndicator` (ADR/PR #503), så
+   selve klikket ga ingen lasteindikator mens server-handlingen jobbet. Lagt til som barn inne i
+   skjemaet.
+2. **Serverless-timeout.** `makeRecipeLive` gjør en del sekvensielle databaseskrivinger (Matvare-
+   tabellen-FK-grunnlaget + oppskriften) som kunne overskride standard-timeouten (10 s) på en
+   serverless-funksjon. Da ble forespørselen drept før `finish()`/`redirect()` rakk å svare – derfor
+   ingen melding i det hele tatt. Ruta `/admin/pipeline/[candidateId]` (som server-handlingen kjøres
+   fra) får nå `export const maxDuration = 60`.
+3. **Lasteindikatorens nødbrems (Codex P2).** `NavigationLoader` har en nødbrems (`ACTION_SAFETY_MS`,
+   30 s) som skjuler indikatoren om en kaller glemmer å avslutte den. Med `maxDuration = 60` kunne en
+   projisering på 30–60 s treffe nødbremsen og miste indikatoren mens den fortsatt jobbet – samme
+   «ingen tilbakemelding»-hull på nytt. `startActionLoading`/`useActionLoading`/`FormBusyIndicator`
+   tar nå en valgfri `safetyMs`/`slowActionMs`, og «Gjør synlig»-skjemaet setter den til 65 s (over
+   rutas grense). Standardgrensen på 30 s er uendret for alle andre skjemaer.
+
+## Oppdatering (2026-07-08, del 2): projisering grunnla hele Matvaretabellen-korpuset
+
+Selv med `maxDuration = 60` traff en ekte projisering på previewen taket: knappen viste lasteindikatoren
+i ~1 minutt og endte i feilgrensesnittet («Noe gikk galt»). Årsaken var skrivevolumet:
+`projectPublishedRecipe` grunnla HELE Matvaretabellen-testkorpuset (~72 ingredienser + flere hundre
+bevis + flere hundre attributt-provenanser + snapshots) på HVERT klikk, og `persistPhase` gjør
+`findById` + `upsert` (to rundturer) per rad – tusenvis av sekvensielle Supabase-rundturer, som
+overskrider ~60 s.
+
+**Fikset (a):** projiseringen grunnlegger nå KUN de Matvaretabellen-ingrediensene oppskriften faktisk
+trenger – de oppskriftslinjene peker direkte på, pluss utlånerne (ADR 0130) for de projiserte
+datalån-utkastene – via en ny `retainIngredientIds`-smalning i `prepareMatvaretabellenTestImport`
+(bevis/attributt-provenans/snapshots følger FK-lukningen). Den lånte NÆRINGEN beregnes uansett i kode
+fra korpuset (ikke fra DB), så smalningen påvirker ikke skår eller visning; utlåneren grunnlegges kun så
+«lånt fra X»-lenken peker på en ingrediens som finnes. Full-seeden (`seedPublishedCorpus`) grunnlegger
+fortsatt hele korpuset (uendret; `retainIngredientIds` er da `undefined`).
+
+**Fikset (b):** smalningen alene holdt ikke – hver Matvaretabellen-ingrediens drar med seg bevis +
+attributt-provenans som Supabase-repoene validerer med FLERE ekstra rundturer per rad, så selv ~10
+ingredienser ble ~1 min. Korpuset er stabilt referansedata som normalt alt ligger i dev-databasen (full-
+seed-workflowen har kjørt), så projiseringen sjekker nå hvilke av de refererte ingrediensene som MANGLER
+(`findById`) og grunnlegger KUN dem. Når korpuset alt finnes (normaltilfellet) skrives ingen
+Matvaretabellen-rader – bare selve oppskriften + dens utkast/kilde – og projiseringen tar sekunder. Den
+delte invariantsjekken validerer mot ingrediensene som finnes ETTER grunnlegging (eksisterende ∪
+nyskrevne), så en linje som peker på en ingrediens som verken finnes eller lot seg grunnlegge fortsatt
+fanges (ingen villedende «prøv igjen»).

@@ -22,6 +22,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Ingredient, Recipe, SourceMetadata, SourceRecord } from "@etisk-mat/domain";
+import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 import { findSourceRecord } from "@etisk-mat/sources";
 import type { Repository } from "../types";
 import { identityIdMapper, type IdMapper } from "./idMapping";
@@ -486,6 +487,51 @@ export interface ProjectPublishedRecipeOptions extends PreparePublishedCorpusOpt
   raw?: RawPipelineCorpus;
 }
 
+/**
+ * Regner ut hvilke Matvaretabellen-ingredienser ÉN projisert oppskrift trenger FK-grunnlagt (i
+ * lagrings-/remappet form), slik at vi kan grunnlegge KUN dem i stedet for hele korpuset (ytelse, ADR
+ * 0172). Settet er:
+ *  1. Ingrediensene oppskriftslinjene peker direkte på og som IKKE er pipeline-utkast (dvs. korpus-
+ *     ingredienser – FK-mål for `recipe_ingredients.ingredient_id`).
+ *  2. Utlånerne (ADR 0130) for de projiserte utkastene som låner næring/tetthet fra korpuset – så
+ *     «lånt fra X»-lenken på ingredienssiden alltid peker på en ingrediens som finnes.
+ *
+ * Utlåner-oppslaget bruker kode-registeret `INGREDIENT_DATA_BORROWS` (fixture-id-er), remappet med
+ * samme `mapId`. Utkastenes fixture-id-er hentes fra rå-køen (de projiserte utkastene bærer kun
+ * remappede id-er). Selve den lånte NÆRINGEN beregnes i kode fra korpuset og krever ikke DB-grunnlag –
+ * dette er kun for sporbarhets-lenken.
+ */
+function collectMatvaretabellenGroundingIds(
+  prepared: PreparedPublishedCorpusSeed,
+  raw: RawPipelineCorpus,
+  mapId: IdMapper,
+): Set<string> {
+  const draftIds = new Set(prepared.ingredientDrafts.map((draft) => draft.id));
+  const retain = new Set<string>();
+  for (const recipe of prepared.recipes) {
+    for (const line of recipe.ingredients) {
+      if (!draftIds.has(line.ingredientId)) retain.add(line.ingredientId);
+    }
+  }
+
+  // Kart fra utkastets remappede id til dets fixture-id (utkastene i projeksjonen bærer ikke fixture-id).
+  const draftFixtureByRemappedId = new Map<string, string>();
+  for (const rawDraft of raw.ingredientDrafts) {
+    const parsed = Ingredient.safeParse(rawDraft);
+    if (parsed.success) draftFixtureByRemappedId.set(mapId(parsed.data.id), parsed.data.id);
+  }
+  const borrowsByBorrower = new Map(INGREDIENT_DATA_BORROWS.map((borrow) => [borrow.ingredientId, borrow]));
+  for (const draft of prepared.ingredientDrafts) {
+    const fixtureId = draftFixtureByRemappedId.get(draft.id);
+    if (fixtureId === undefined) continue;
+    const borrow = borrowsByBorrower.get(fixtureId);
+    if (borrow === undefined) continue;
+    if (borrow.nutritionFromId !== undefined) retain.add(mapId(borrow.nutritionFromId));
+    if (borrow.densityFromId !== undefined) retain.add(mapId(borrow.densityFromId));
+  }
+  return retain;
+}
+
 export interface ProjectPublishedRecipeResult {
   status: ProjectPublishedRecipeStatus;
   /** Det projiserte korpuset (kun ved `ready`). */
@@ -523,12 +569,32 @@ export async function projectPublishedRecipe(
   }
   const prepared = preparedResult.projection;
 
-  // FK-grunnlag: Matvaretabellen-korpuset (idempotent), samme som full-seeden. Oppskriftens
-  // `ing-mvt-*`-linjer refererer disse.
-  const matvaretabellen = await seedMatvaretabellenTestImport(repositories, { mapId });
-  const matvaretabellenIngredientIds = new Set(
-    matvaretabellen.prepared.importData.ingredients.map((ingredient) => ingredient.id),
+  // FK-grunnlag: Matvaretabellen-korpuset (idempotent), samme som full-seeden – men SMALNET til KUN
+  // ingrediensene DENNE oppskriften trenger (+ utlånere), og bare de som IKKE alt finnes i databasen.
+  // Full-seeden grunnlegger hele korpuset (~1500 rader), og hver ingrediens drar med seg bevis +
+  // attributt-provenans som Supabase-repoene validerer med ekstra rundturer – å reskrive alt på HVERT
+  // «gjør synlig»-klikk overskrider serverless-timeouten. Korpuset er stabilt referansedata som normalt
+  // alt ligger i dev-databasen (seedet av full-seed-workflowen), så vi sjekker hvilke av de refererte
+  // ingrediensene som mangler og grunnlegger KUN dem (ADR 0172). Den delte invariantsjekken validerer
+  // mot ingrediensene som faktisk finnes ETTER grunnlegging (eksisterende ∪ nyskrevne), så en linje som
+  // peker på en ingrediens som verken finnes eller lot seg grunnlegge, fortsatt fanges.
+  const retainIngredientIds = collectMatvaretabellenGroundingIds(prepared, raw, mapId);
+  const existingIngredientIds = new Set<string>();
+  for (const id of retainIngredientIds) {
+    if ((await repositories.ingredients.findById(id)) !== null) existingIngredientIds.add(id);
+  }
+  const missingIngredientIds = new Set(
+    [...retainIngredientIds].filter((id) => !existingIngredientIds.has(id)),
   );
+  const matvaretabellen = await seedMatvaretabellenTestImport(repositories, {
+    mapId,
+    retainIngredientIds: missingIngredientIds,
+  });
+  // Ingredienser som faktisk finnes etter grunnlegging: de som alt var der + de vi nettopp skrev.
+  const matvaretabellenIngredientIds = new Set([
+    ...existingIngredientIds,
+    ...matvaretabellen.prepared.importData.ingredients.map((ingredient) => ingredient.id),
+  ]);
   const errors = [
     ...matvaretabellen.persist.errors,
     ...collectInvariantErrors(prepared, matvaretabellenIngredientIds),
