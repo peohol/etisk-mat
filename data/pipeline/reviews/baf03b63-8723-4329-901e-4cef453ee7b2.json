@@ -6,15 +6,15 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Miljøskåren har lav confidence (36 %) og etikkskåren enda lavere (27 %). Tallene er ikke satt kunstig høyt – de reflekterer at miljøgrunnlaget er ufullstendig og at etikk er beregnet uten dyrevelferd. Dette er ærlig oppgitt i forbeholdene."
+        "detail": "Miljøskåren (34,3) har bare 36 % konfidens, og vannbruk bidrar 0,0 der mapping mangler. Tallet er ærlig fremstilt i forklaringen som usikkert, men bør vises som «Foreløpig» inntil manglende miljømapping fylles inn."
       },
       {
         "category": "annet",
-        "detail": "Dyrevelferd er ikke vurdert: feta (saue-/geitemelk) mangler kildebelagt velferdsdata. Etikk er beregnet som geometrisk middel av kun helse og miljø, og confidence (27 %) reflekterer dette. Redaksjonens beskjed om å bruke kildedyret med verst velferd gjelder det separate velferdsbevis-sporet og er ikke en publiseringsblokker her – velferd utelates ærlig, ikke gjettet."
+        "detail": "Dyrevelferd er ikke vurdert selv om retten inneholder feta (meieri). Redaksjonsbeskjeden ba om å bruke kildedyret med verst velferd (saue-/geitemelk) for ikke å underdrive, men det finnes ingen kildebelagt velferdsdata i pakken, så dyrevelferd er korrekt utelatt (ikke satt til et gjettet tall). Etikk (42,1; 27 % konfidens) er derfor beregnet uten dyrevelferd og er mer usikker – ærlig fremstilt i forklaringen."
       },
       {
-        "category": "kildevalg",
-        "detail": "Massedekningen er 100 % og alle databærende vektpoeng (helse 100/100, miljø 90/90) er dekket, men miljøets norske logistikk/sesong/kjølekjede er ikke vurdert – gjelder alle oppskrifter likt og trekker ikke ned confidence."
+        "category": "enhetskonvertering",
+        "detail": "Løk-linjen (0,5 stk) løses via standardvekt; olje/eddik (75 ml) og salt/pepper (0,5 ts) er innenfor tillatte visningsenheter. Full massedekning (100 %), men uspesifiserte/uløste mengder gir et grovt estimat – korrekt gjenspeilet i confidence."
       }
     ],
     "requiredActions": [],

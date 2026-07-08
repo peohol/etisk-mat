@@ -303,6 +303,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   Et tredje funn (fill-in gir tom mal for en 100 %-uspesifisert-mengde-oppskrift som «Stekt ris») er
   nå LØST (2026-07-03, ADR 0163/0164): slike maler rutes til `needs_review` med «uklar mengde»-blockere
   i stedet for datautfyllings-køen – se «Oppfølging fra Fase A-kjøringen».
+- ✅ **Agent-Routine-kjøring (2026-07-06):** ingen nye admin-innsendinger i innboksen. `apply-review-issues`
+  effektuerte admins per-problem-resolusjoner og re-køet **Gresk salat med vannmelon og feta**
+  (`baf03b63`, needs_review → evidence_gathered); kjørt gjennom skåring → forklaring → veiledede steg →
+  skeptiker på nytt og landet igjen på `needs_review` (publiseringsgaten holder tilbake på gjenstående
+  «usikker ingrediens-match» på linje 3 + lav samlet confidence 0,27 – som designet). Ingen ventende
+  sluttvurderinger å publisere/forkaste. **Fyll hull-køen:** tømte ett hint – næring for **Bønnespirer**
+  (`e13bf2bf`), oppslag «Mungbønnespirer, rå» i Matvaretabellen (treff `ing-mvt-mungbonnespirer`);
+  forslaget venter på admin-godkjenning på `/admin/gap-fill`. Ingen auto-hentede ingredienser i denne
+  kjøringen (acquire-gaps ikke utløst – ingen ny import).
 - ✅ **Defensiv sikkerhetsgjennomgang av hele appen (2026-07-05):** grundig gjennomgang (auth/authz,
   Supabase/RLS, secrets, API/server actions, klient/server-grense, XSS, SSRF, headers, avhengigheter,
   logging). Ingen kritiske/høye funn – arkitekturen er solid (RLS på alle 36 tabeller, ingen
