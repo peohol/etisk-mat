@@ -22,6 +22,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Ingredient, Recipe, SourceMetadata, SourceRecord } from "@etisk-mat/domain";
+import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 import { findSourceRecord } from "@etisk-mat/sources";
 import type { Repository } from "../types";
 import { identityIdMapper, type IdMapper } from "./idMapping";
@@ -339,23 +340,8 @@ export async function seedPublishedCorpus(
     return { prepared, matvaretabellen, phases: [], recipesRemoved: 0, errors, wrote: false };
   }
 
-  // 2) Korpus-fasene i FK-trygg rekkefølge.
-  const phases: SeedPhaseResult<PublishedCorpusEntityKind>[] = [
-    await persistPhase("sourceRecord", prepared.sourceRecords, repositories.sourceRecords, true),
-    await persistPhase(
-      "sourceSnapshot",
-      prepared.sourceSnapshots,
-      repositories.sourceSnapshots,
-      true,
-    ),
-    await persistPhase(
-      "ingredientDraft",
-      prepared.ingredientDrafts,
-      repositories.ingredients,
-      true,
-    ),
-    await persistPhase("recipe", prepared.recipes, repositories.recipes, true),
-  ];
+  // 2) Korpus-fasene i FK-trygg rekkefølge (delt med `projectPublishedRecipe`).
+  const phases = await persistPreparedCorpus(repositories, prepared);
 
   // 3) Avstemming (ADR 0157): når en allowlist er i bruk, er den AUTORITATIV for den offentlige
   //    katalogen – ikke bare et upsert-filter. Slett oppskrifter som ligger i databasen men IKKE på
@@ -378,4 +364,245 @@ export async function seedPublishedCorpus(
   }
 
   return { prepared, matvaretabellen, phases, recipesRemoved, errors: [], wrote: true };
+}
+
+/**
+ * Skriver et ferdig forberedt (og eventuelt smalnet) korpus i FK-trygg rekkefølge (kilde-records →
+ * snapshots → ingrediens-utkast → oppskrifter). Delt av `seedPublishedCorpus` (hele køen) og
+ * `projectPublishedRecipe` (én oppskrift), så skriverekkefølgen finnes kun ett sted. Avstemmer/sletter
+ * ingenting – kalleren avgjør om (og hvordan) DB skal avstemmes mot allowlisten.
+ */
+async function persistPreparedCorpus(
+  repositories: PublishedCorpusSeedRepositories,
+  prepared: PreparedPublishedCorpusSeed,
+): Promise<SeedPhaseResult<PublishedCorpusEntityKind>[]> {
+  return [
+    await persistPhase("sourceRecord", prepared.sourceRecords, repositories.sourceRecords, true),
+    await persistPhase("sourceSnapshot", prepared.sourceSnapshots, repositories.sourceSnapshots, true),
+    await persistPhase("ingredientDraft", prepared.ingredientDrafts, repositories.ingredients, true),
+    await persistPhase("recipe", prepared.recipes, repositories.recipes, true),
+  ];
+}
+
+// --- Projeksjon av ÉN publisert oppskrift (delt med admin «gjør synlig»-handlingen, ADR 0172) ---
+
+/**
+ * Utfallet av å slå opp én oppskrift for projisering. Skiller de menneskelig ulike situasjonene fra
+ * hverandre, slik at admin-flaten kan forklare hvorfor en oppskrift IKKE kan gjøres synlig ennå.
+ */
+export type ProjectPublishedRecipeStatus =
+  /** Fant ingen oppskrift med denne id-en i pipeline-køen. */
+  | "not_found"
+  /** Oppskriften finnes, men er ikke `published` (kan ikke vises i katalogen). */
+  | "not_published"
+  /** Oppskriften er publisert, men står ikke på den committede live-katalog-allowlisten (ADR 0157). */
+  | "not_allowlisted"
+  /** Klar til å projiseres. */
+  | "ready";
+
+export interface PrepareSinglePublishedRecipeResult {
+  status: ProjectPublishedRecipeStatus;
+  /** Det smalnede korpuset (kun ved `ready`): oppskriften + akkurat det den refererer. */
+  projection?: PreparedPublishedCorpusSeed;
+}
+
+/**
+ * Bygger og smalner det publiserte korpuset til ÉN oppskrift (nøkkel: den opprinnelige fixture-id-en)
+ * UTEN å skrive noe. Ren funksjon. Tar med akkurat det oppskriften refererer – dens kilde-record/
+ * snapshot og de pipeline-ingrediens-utkastene linjene peker på (Matvaretabellen-linjene FK-grunnlegges
+ * separat av `projectPublishedRecipe`). Krever at oppskriften er `published` OG (når en allowlist er
+ * gitt) står på den – ellers ville en senere avstemmende full seed (ADR 0157) slettet den igjen.
+ */
+export function prepareSinglePublishedRecipeProjection(
+  raw: RawPipelineCorpus,
+  recipeId: string,
+  options: PreparePublishedCorpusOptions = {},
+): PrepareSinglePublishedRecipeResult {
+  const mapId = options.mapId ?? identityIdMapper;
+
+  // Slå opp rå-oppskriften direkte for å skille not_found fra not_published (den fulle forberedelsen
+  // dropper ikke-publiserte stille, så den kan ikke gi den distinksjonen alene).
+  const rawMatch = raw.recipes
+    .map((value) => Recipe.safeParse(value))
+    .find((parsed) => parsed.success && parsed.data.id === recipeId);
+  if (!rawMatch?.success) return { status: "not_found" };
+  if (rawMatch.data.status !== "published") return { status: "not_published" };
+  if (options.allowlist !== undefined && !options.allowlist.has(recipeId)) {
+    return { status: "not_allowlisted" };
+  }
+
+  // Forbered HELE korpuset (allowlisten er alt sjekket eksplisitt over) og smalne til den ene
+  // oppskriften. `externalId` bærer den opprinnelige fixture-id-en (ADR 0144).
+  const prepared = preparePublishedCorpusSeed(raw, { mapId });
+  const recipe = prepared.recipes.find((candidate) => candidate.externalId === recipeId);
+  if (!recipe) return { status: "not_found" }; // defensivt; skal ikke skje (published bekreftet over).
+
+  // Ta med den TRANSITIVE lukningen av refererte underoppskrifter (ADR 0120/0121):
+  // `recipe_ingredients.sub_recipe_id` er en hard FK til `recipes`, så en referert underoppskrift som
+  // ikke alt er live MÅ projiseres sammen med foreldreretten – ellers ville upserten feilet på FK-en
+  // (og admin fått en villedende «prøv igjen»). Vi følger kun underoppskrifter som selv er publisert
+  // (finnes blant `prepared.recipes`); en referanse til en ikke-publisert oppskrift er en data-
+  // inkonsistens den delte invariant-/FK-sjekken uansett fanger, som i full-seeden.
+  const publishedById = new Map(prepared.recipes.map((candidate) => [candidate.id, candidate]));
+  const includedRecipes = new Map<string, Recipe>();
+  const queue: Recipe[] = [recipe];
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    if (includedRecipes.has(current.id)) continue;
+    includedRecipes.set(current.id, current);
+    for (const line of current.ingredients) {
+      if (line.subRecipeId !== undefined && !includedRecipes.has(line.subRecipeId)) {
+        const sub = publishedById.get(line.subRecipeId);
+        if (sub !== undefined) queue.push(sub);
+      }
+    }
+  }
+  const recipes = [...includedRecipes.values()];
+
+  const ingredientIds = new Set(recipes.flatMap((r) => r.ingredients.map((line) => line.ingredientId)));
+  const ingredientDrafts = prepared.ingredientDrafts.filter((draft) => ingredientIds.has(draft.id));
+  const recipeSnapshotIds = new Set(recipes.map((r) => r.source.id));
+  const sourceSnapshots = prepared.sourceSnapshots.filter((snapshot) =>
+    recipeSnapshotIds.has(snapshot.id),
+  );
+  const snapshotRecordIds = new Set(
+    sourceSnapshots
+      .map((snapshot) => snapshot.sourceRecordId)
+      .filter((id): id is string => id !== undefined),
+  );
+  const sourceRecords = prepared.sourceRecords.filter((record) =>
+    snapshotRecordIds.has(record.id),
+  );
+
+  return {
+    status: "ready",
+    projection: { sourceRecords, sourceSnapshots, ingredientDrafts, recipes },
+  };
+}
+
+export interface ProjectPublishedRecipeOptions extends PreparePublishedCorpusOptions {
+  /** Fixture-id-en til oppskriften som skal projiseres (f.eks. `recipe-gresk-salat`). */
+  recipeId: string;
+  /** Rådata fra pipeline-køen (injiserbar; default: les fra disk via `loadPipelineCorpus`). */
+  raw?: RawPipelineCorpus;
+}
+
+/**
+ * Regner ut hvilke Matvaretabellen-ingredienser ÉN projisert oppskrift trenger FK-grunnlagt (i
+ * lagrings-/remappet form), slik at vi kan grunnlegge KUN dem i stedet for hele korpuset (ytelse, ADR
+ * 0172). Settet er:
+ *  1. Ingrediensene oppskriftslinjene peker direkte på og som IKKE er pipeline-utkast (dvs. korpus-
+ *     ingredienser – FK-mål for `recipe_ingredients.ingredient_id`).
+ *  2. Utlånerne (ADR 0130) for de projiserte utkastene som låner næring/tetthet fra korpuset – så
+ *     «lånt fra X»-lenken på ingredienssiden alltid peker på en ingrediens som finnes.
+ *
+ * Utlåner-oppslaget bruker kode-registeret `INGREDIENT_DATA_BORROWS` (fixture-id-er), remappet med
+ * samme `mapId`. Utkastenes fixture-id-er hentes fra rå-køen (de projiserte utkastene bærer kun
+ * remappede id-er). Selve den lånte NÆRINGEN beregnes i kode fra korpuset og krever ikke DB-grunnlag –
+ * dette er kun for sporbarhets-lenken.
+ */
+function collectMatvaretabellenGroundingIds(
+  prepared: PreparedPublishedCorpusSeed,
+  raw: RawPipelineCorpus,
+  mapId: IdMapper,
+): Set<string> {
+  const draftIds = new Set(prepared.ingredientDrafts.map((draft) => draft.id));
+  const retain = new Set<string>();
+  for (const recipe of prepared.recipes) {
+    for (const line of recipe.ingredients) {
+      if (!draftIds.has(line.ingredientId)) retain.add(line.ingredientId);
+    }
+  }
+
+  // Kart fra utkastets remappede id til dets fixture-id (utkastene i projeksjonen bærer ikke fixture-id).
+  const draftFixtureByRemappedId = new Map<string, string>();
+  for (const rawDraft of raw.ingredientDrafts) {
+    const parsed = Ingredient.safeParse(rawDraft);
+    if (parsed.success) draftFixtureByRemappedId.set(mapId(parsed.data.id), parsed.data.id);
+  }
+  const borrowsByBorrower = new Map(INGREDIENT_DATA_BORROWS.map((borrow) => [borrow.ingredientId, borrow]));
+  for (const draft of prepared.ingredientDrafts) {
+    const fixtureId = draftFixtureByRemappedId.get(draft.id);
+    if (fixtureId === undefined) continue;
+    const borrow = borrowsByBorrower.get(fixtureId);
+    if (borrow === undefined) continue;
+    if (borrow.nutritionFromId !== undefined) retain.add(mapId(borrow.nutritionFromId));
+    if (borrow.densityFromId !== undefined) retain.add(mapId(borrow.densityFromId));
+  }
+  return retain;
+}
+
+export interface ProjectPublishedRecipeResult {
+  status: ProjectPublishedRecipeStatus;
+  /** Det projiserte korpuset (kun ved `ready`). */
+  projection?: PreparedPublishedCorpusSeed;
+  /** Resultatet av den forutgående Matvaretabellen-importen (FK-grunnlag for `ing-mvt-*`-linjene). */
+  matvaretabellen?: SeedMatvaretabellenResult;
+  /** Skrivefasene (tom hvis ikke `ready`, eller ved invariantfeil). */
+  phases: SeedPhaseResult<PublishedCorpusEntityKind>[];
+  /** Invariant-/importfeil (tom = alt OK). Ved feil skrives ingen oppskrift/utkast. */
+  errors: string[];
+  /** True bare hvis oppskriften faktisk ble skrevet. */
+  wrote: boolean;
+}
+
+/**
+ * Projiserer ÉN publisert oppskrift til den live katalogen (Supabase) UMIDDELBART, ved å GJENBRUKE
+ * seed-logikken (samme forberedelse, samme Matvaretabellen-FK-grunnlag, samme FK-trygge skriverekke-
+ * følge og de samme invariantsjekkene som `seedPublishedCorpus`). Til forskjell fra full-seeden
+ * avstemmer/sletter den INGENTING – den upserter kun denne ene oppskriften + akkurat det den refererer,
+ * så andre live oppskrifter er urørt. Idempotent (upsert). Skriver ingenting hvis oppskriften ikke er
+ * `ready` (se `ProjectPublishedRecipeStatus`) eller ved invariantfeil.
+ */
+export async function projectPublishedRecipe(
+  repositories: PublishedCorpusSeedRepositories,
+  options: ProjectPublishedRecipeOptions,
+): Promise<ProjectPublishedRecipeResult> {
+  const mapId = options.mapId ?? identityIdMapper;
+  const raw = options.raw ?? loadPipelineCorpus();
+  const preparedResult = prepareSinglePublishedRecipeProjection(raw, options.recipeId, {
+    mapId,
+    allowlist: options.allowlist,
+  });
+  if (preparedResult.status !== "ready" || !preparedResult.projection) {
+    return { status: preparedResult.status, phases: [], errors: [], wrote: false };
+  }
+  const prepared = preparedResult.projection;
+
+  // FK-grunnlag: Matvaretabellen-korpuset (idempotent), samme som full-seeden – men SMALNET til KUN
+  // ingrediensene DENNE oppskriften trenger (+ utlånere), og bare de som IKKE alt finnes i databasen.
+  // Full-seeden grunnlegger hele korpuset (~1500 rader), og hver ingrediens drar med seg bevis +
+  // attributt-provenans som Supabase-repoene validerer med ekstra rundturer – å reskrive alt på HVERT
+  // «gjør synlig»-klikk overskrider serverless-timeouten. Korpuset er stabilt referansedata som normalt
+  // alt ligger i dev-databasen (seedet av full-seed-workflowen), så vi sjekker hvilke av de refererte
+  // ingrediensene som mangler og grunnlegger KUN dem (ADR 0172). Den delte invariantsjekken validerer
+  // mot ingrediensene som faktisk finnes ETTER grunnlegging (eksisterende ∪ nyskrevne), så en linje som
+  // peker på en ingrediens som verken finnes eller lot seg grunnlegge, fortsatt fanges.
+  const retainIngredientIds = collectMatvaretabellenGroundingIds(prepared, raw, mapId);
+  const existingIngredientIds = new Set<string>();
+  for (const id of retainIngredientIds) {
+    if ((await repositories.ingredients.findById(id)) !== null) existingIngredientIds.add(id);
+  }
+  const missingIngredientIds = new Set(
+    [...retainIngredientIds].filter((id) => !existingIngredientIds.has(id)),
+  );
+  const matvaretabellen = await seedMatvaretabellenTestImport(repositories, {
+    mapId,
+    retainIngredientIds: missingIngredientIds,
+  });
+  // Ingredienser som faktisk finnes etter grunnlegging: de som alt var der + de vi nettopp skrev.
+  const matvaretabellenIngredientIds = new Set([
+    ...existingIngredientIds,
+    ...matvaretabellen.prepared.importData.ingredients.map((ingredient) => ingredient.id),
+  ]);
+  const errors = [
+    ...matvaretabellen.persist.errors,
+    ...collectInvariantErrors(prepared, matvaretabellenIngredientIds),
+  ];
+  if (errors.length > 0) {
+    return { status: "ready", projection: prepared, matvaretabellen, phases: [], errors, wrote: false };
+  }
+
+  const phases = await persistPreparedCorpus(repositories, prepared);
+  return { status: "ready", projection: prepared, matvaretabellen, phases, errors: [], wrote: true };
 }

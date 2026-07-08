@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useActionLoading } from "@/components/NavigationLoader";
 import type { NutritionGapPointer } from "@/data/agent-gap-fill-suggestions";
 import { dismissGapFill } from "./gap-fill-actions";
 
@@ -22,6 +23,8 @@ export function NutritionGapNotice({ pointers }: { pointers: NutritionGapPointer
   const [dismissed, setDismissed] = useState<Record<string, true>>({});
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+  // Vis den delte lasteindikatoren mens et hull skjules (server-rundtur + refresh).
+  useActionLoading(pendingId !== null);
 
   function dismiss(pointer: NutritionGapPointer): void {
     setError(null);

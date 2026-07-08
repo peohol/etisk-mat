@@ -1,6 +1,6 @@
 {
   "id": "baf03b63-8723-4329-901e-4cef453ee7b2",
-  "status": "needs_review",
+  "status": "published",
   "sourceRecordId": "src-admin-manual-entry",
   "sourceUrl": "https://www.etiskmat.no/admin/innsendinger/120d6f13-527d-4506-98d8-cef208b1a198",
   "fingerprint": "url:etiskmat.no/admin/innsendinger/120d6f13-527d-4506-98d8-cef208b1a198",
@@ -37,11 +37,28 @@
     "run-1783251467986-1",
     "run-1783251542983-1",
     "run-1783251587328-1",
-    "fe18ef36-c786-49eb-ab92-064ef644594d",
-    "run-1783317814292-1",
-    "run-1783317887993-1",
-    "run-1783317926947-1"
+    "411fa79c-abd1-449d-956e-b28eb891148a",
+    "a33e29e3-d328-4644-91ae-6f509c9c37a8",
+    "run-1783315299972-1",
+    "run-1783315301478-1",
+    "run-1783315302985-1",
+    "30d3e6b3-4a3e-4cee-bab6-40595350ce64",
+    "3827bc7e-424b-4d57-ab5b-0163566e8c46",
+    "4371a2f0-80f9-4ca7-b572-ca8e56742a33",
+    "9b95c348-c2f3-4ec2-ac59-39bdefa1b4d6",
+    "e8ec7d3b-c9cb-45bd-922d-9b106b82c0bf",
+    "5279f7ec-6627-420f-aa56-171be91138d1",
+    "a06523de-7e5c-406f-ba34-5741bca9749b",
+    "7f4a5097-6520-478f-8738-629dfb047071",
+    "run-1783315694001-1",
+    "run-1783315695494-1",
+    "run-1783315696983-1",
+    "6fff29e5-42a3-4736-ac24-a4b7ab1c4fbb",
+    "5b59cb20-1306-4a07-a3a7-b8e3ed705d33",
+    "run-1783316928360-1",
+    "run-1783316929898-1",
+    "run-1783316931484-1"
   ],
   "discoveredAt": "2026-07-03T07:14:36.364Z",
-  "statusChangedAt": "2026-07-06T06:05:27.016Z"
+  "statusChangedAt": "2026-07-06T05:48:51.540Z"
 }

@@ -132,4 +132,35 @@ describe("deriveLiveIngredientDimensions – routing per dimensjon (Fase 5)", ()
     // Gulrot er en plante → dyrevelferd er ikke relevant.
     expect(dims.impact.welfareApplicable).toBe(false);
   });
+
+  // Regresjonsvakt for «ingenting vises»-feilen: en live ingrediens skal få en miljøskår fra de
+  // admin-godkjente miljøbevisene (samme fem P&N-per-kg-enheter godkjenningen materialiserer). Selve
+  // union-en av `ingredient_admin_evidence` skjer i `getLiveIngredientDetail` (krever Supabase); her
+  // låser vi at derive-stien FAKTISK skårer miljø fra slike bevis når de først er med.
+  it("gir en miljøskår fra godkjente miljøbevis (P&N-per-kg)", () => {
+    const ing = ingredient("ing-mvt-gulrot");
+    const envUnits: ReadonlyArray<readonly [string, number]> = [
+      ["kg_co2e", 0.7],
+      ["m2_land", 0.5],
+      ["l_water_scarcity", 20],
+      ["g_so2e", 3],
+      ["g_po4e", 1.5],
+    ];
+    const items = envUnits.map(
+      ([valueUnit, value], index) =>
+        ({
+          ...evidence({
+            id: `ev-env-${index}`,
+            dimension: "environment",
+            valueUnit,
+            valueBasis: "per_kg",
+            value,
+          }),
+          subjectId: ing.id,
+        }) as EvidenceItem,
+    );
+    const dims = deriveLiveIngredientDimensions(ing, items);
+    expect(dims.impact.environmentScore).not.toBeNull();
+    expect(dims.impact.environmentScore?.dimension).toBe("environment");
+  });
 });

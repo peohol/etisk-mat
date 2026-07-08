@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   auditEntriesForIssue,
@@ -44,11 +45,14 @@ import { BackLink, Pill } from "../../_components/admin-ui";
 import { candidateStatusLabel } from "../../_components/labels";
 import {
   decideRecipe,
+  makeRecipeLive,
   requestPipelineRun,
   undoIssueResolution,
   undoRecipeDecision,
 } from "../actions";
+import { loadCatalogVisibility } from "@/data/live-catalog-status";
 import { ConfirmSubmitButton } from "../../_components/ConfirmSubmitButton";
+import { FormBusyIndicator } from "../../_components/FormBusyIndicator";
 
 export const metadata: Metadata = {
   title: "Vurder oppskrift (admin) – Etisk mat",
@@ -57,6 +61,12 @@ export const metadata: Metadata = {
 
 // Leser admins beslutning fra Supabase + kandidaten fra fil-køen per forespørsel – kan ikke være statisk.
 export const dynamic = "force-dynamic";
+
+// «Gjør synlig på nettstedet» (server-handlingen `makeRecipeLive`) kjøres fra denne ruten og gjør en del
+// sekvensielle databaseskrivinger (grunnlagsdata + oppskriften). Den kan ta lengre tid enn standard
+// serverless-timeout (10 s), som ellers ville drept forespørselen før den rakk å svare – da fikk admin
+// hverken bekreftelse eller feilmelding. Gi den opptil 60 s (ADR 0172).
+export const maxDuration = 60;
 
 const DECISION_LABEL: Record<string, string> = {
   approved: "Godkjent for publisering",
@@ -108,6 +118,11 @@ const STATUS_BANNER: Record<
     text: "Problemet er gjenåpnet for redigering – det du la inn sist er fylt inn i skjemaet.",
     section: "issues",
   },
+  issue_not_requeueable: {
+    tone: "bg-amber-50 text-amber-800 border-amber-200",
+    text: "Denne beslutningen krever at retten settes opp på nytt, men retten er allerede publisert – den ble derfor ikke lagret, og problemet står fortsatt åpent. Manglende data på publiserte retter fylles inn automatisk når nye kilder kommer på plass.",
+    section: "issues",
+  },
   issue_error: {
     tone: "bg-red-50 text-red-800 border-red-200",
     text: "Klarte ikke å lagre beslutningen for problemet. Sjekk feltene og prøv igjen.",
@@ -149,6 +164,45 @@ function StatusBanner({ status }: { status?: string }) {
   const banner = status ? STATUS_BANNER[status] : undefined;
   if (!banner) return null;
   return <p className={`mt-4 rounded-lg border p-3 text-sm ${banner.tone}`}>{banner.text}</p>;
+}
+
+/**
+ * Tilbakemelding når «gjør synlig»-handlingen IKKE lyktes (ADR 0172). Suksess bekreftes av den grønne
+ * steady-state-boksen i seksjonen (oppskriften er da faktisk synlig), så den har ingen `live_ok`-variant
+ * her – det ville gitt to identiske grønne paneler. Menneskelig norsk, aldri en stacktrace.
+ */
+function LiveStatusBanner({ status }: { status?: string }) {
+  if (!status?.startsWith("live_")) return null;
+  const amber = "bg-amber-50 text-amber-800 border-amber-200";
+  const map: Record<string, { tone: string; text: ReactNode }> = {
+    live_not_allowlisted: {
+      tone: amber,
+      text: "Oppskriften er publisert, men er ikke godkjent for den offentlige katalogen ennå. Dette ordnes automatisk av systemet.",
+    },
+    live_not_published: {
+      tone: amber,
+      text: "Oppskriften er ikke klar til å vises i katalogen ennå.",
+    },
+    live_disabled: {
+      tone: amber,
+      text: "Denne funksjonen er ikke slått på i dette miljøet ennå. Beskjed er sendt – prøv igjen senere.",
+    },
+    live_nostore: {
+      tone: amber,
+      text: "Databasen er ikke tilgjengelig i dette miljøet – oppskriften ble ikke gjort synlig.",
+    },
+    live_blocked_data: {
+      tone: amber,
+      text: "Oppskriften kunne ikke gjøres synlig automatisk – det ser ut til å mangle noe data. Systemet må se på den før den kan vises. Å prøve igjen hjelper ikke.",
+    },
+    live_error: {
+      tone: "bg-red-50 text-red-800 border-red-200",
+      text: "Noe gikk galt – prøv igjen.",
+    },
+  };
+  const banner = map[status];
+  if (!banner) return null;
+  return <p className={`mt-3 rounded-lg border p-3 text-sm ${banner.tone}`}>{banner.text}</p>;
 }
 
 /** Chip i kort-overskriften: rød «Må løses», gul «Bør sjekkes», grønn «Avgjort». */
@@ -201,6 +255,7 @@ function DecidedIssueBody({
       <form action={undoIssueResolution} className="mt-3">
         <input type="hidden" name="candidateId" value={candidateId} />
         <input type="hidden" name="issueId" value={issue.id} />
+        <FormBusyIndicator />
         <button
           type="submit"
           className="inline-flex items-center gap-1.5 rounded border border-green-300 bg-white px-2.5 py-1 text-xs font-medium text-green-900 hover:bg-green-100"
@@ -315,6 +370,15 @@ export default async function AdminRecipeReviewPage({
   // Full visningsmodell (samme som den ferdige oppskriftssiden). Kan feile for utkast med ingredienser
   // utenfor referansekorpuset – da degraderer vi ærlig til den enkle tekstvisningen under.
   const canEditCandidate = detail.candidate.status === "needs_review";
+
+  // Synlighet i katalogen (ADR 0172): en `published` oppskrift kan stå strandet mellom vurderingskøen
+  // og katalogen (den leses live fra Supabase, som ikke seedes automatisk). Slå opp om den er
+  // allowlistet + faktisk live, så vi kan tilby «gjør synlig»-knappen (eller bekrefte at den er synlig).
+  const catalogVisibility =
+    detail.candidate.status === "published" && fileRecipe
+      ? await loadCatalogVisibility(fileRecipe.id)
+      : null;
+
   let recipePreview: ReactNode = null;
   if (effectiveRecipe) {
     try {
@@ -405,6 +469,9 @@ export default async function AdminRecipeReviewPage({
           nonce={Date.now()}
         />
       ) : null}
+      {status?.startsWith("live_") ? (
+        <ScrollToSection targetId="synlighet" nonce={Date.now()} />
+      ) : null}
 
       {/* Oppskriften slik den blir seende ut – samme visning som den ferdige oppskriftssiden, med
           innebygd redigering (ADR 0152/0159). */}
@@ -459,6 +526,64 @@ export default async function AdminRecipeReviewPage({
           </p>
         ) : null}
       </Section>
+
+      {/* Synlighet i katalogen (ADR 0172): ett-klikks «gjør synlig» for en ferdig publisert oppskrift
+          som ennå ikke leses live fra databasen. Vises kun for publiserte kandidater. */}
+      {detail.candidate.status === "published" ? (
+        <Section id="synlighet" title="Synlighet i katalogen">
+          <LiveStatusBanner status={status} />
+          {catalogVisibility?.isLive ? (
+            <div className="mt-1 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-900">
+              <p className="font-medium">
+                {status === "live_ok"
+                  ? "Oppskriften er nå synlig i katalogen."
+                  : "Oppskriften er synlig i katalogen."}
+              </p>
+              <p className="mt-1">Besøkende finner den blant oppskriftene på nettstedet.</p>
+              {fileRecipe ? (
+                <Link
+                  href={`/oppskrifter/${fileRecipe.slug}`}
+                  className="mt-2 inline-block font-medium text-green-800 underline"
+                >
+                  Se oppskriften på nettstedet →
+                </Link>
+              ) : null}
+            </div>
+          ) : catalogVisibility?.isAllowlisted ? (
+            <div className="mt-1 rounded-lg border border-gray-200 bg-gray-50 p-4">
+              <p className="text-sm text-gray-700">
+                Denne oppskriften er ferdig og klar, men vises ikke i katalogen på nettstedet ennå.
+                Trykk på knappen, så blir den synlig for alle med det samme.
+              </p>
+              <form action={makeRecipeLive} className="mt-3">
+                <input type="hidden" name="candidateId" value={candidateId} />
+                {/* Samme lasteindikator som ved sidebytte: umiddelbar tilbakemelding på at klikket er
+                    registrert mens systemet gjør oppskriften synlig. Projiseringen kan ta titalls
+                    sekunder (ruta tillater opptil 60 s), så nødbremsen heves over det så indikatoren
+                    ikke slukner før handlingen faktisk er ferdig og siden svarer. */}
+                <FormBusyIndicator slowActionMs={65000} />
+                <button
+                  type="submit"
+                  className="rounded bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-700"
+                >
+                  Gjør synlig på nettstedet
+                </button>
+                <span className="ml-2 align-middle text-xs text-gray-500">
+                  Du får en bekreftelse her når den er synlig.
+                </span>
+              </form>
+            </div>
+          ) : (
+            <div className="mt-1 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              <p className="font-medium">Ikke klar for katalogen ennå.</p>
+              <p className="mt-1">
+                Oppskriften er publisert, men er ikke godkjent for den offentlige katalogen ennå. Dette
+                ordnes automatisk av systemet – du trenger ikke gjøre noe.
+              </p>
+            </div>
+          )}
+        </Section>
+      ) : null}
 
       {/* Problemkortene (ADR 0160): trekkspill der ett kort er åpent om gangen. Røde kort må løses
           før publisering, gule bør sjekkes, grønne er avgjort. */}
@@ -531,6 +656,7 @@ export default async function AdminRecipeReviewPage({
             <form action={requestPipelineRun} className="mt-3">
               <input type="hidden" name="candidateId" value={candidateId} />
               <input type="hidden" name="recipeTitle" value={title} />
+              <FormBusyIndicator />
               <button
                 type="submit"
                 className="rounded bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-700"
@@ -558,6 +684,7 @@ export default async function AdminRecipeReviewPage({
             {decision.notes ? <p className="mt-1 text-sm text-gray-600">{decision.notes}</p> : null}
             <form action={undoRecipeDecision} className="mt-3">
               <input type="hidden" name="candidateId" value={candidateId} />
+              <FormBusyIndicator />
               <ConfirmSubmitButton
                 confirmText="Angre beslutningen? Oppskriften legges tilbake i køen."
                 className="text-xs text-gray-500 hover:text-gray-800 hover:underline"
@@ -569,6 +696,7 @@ export default async function AdminRecipeReviewPage({
         ) : (
           <form action={decideRecipe} className="em-card p-4">
             <input type="hidden" name="candidateId" value={candidateId} />
+            <FormBusyIndicator />
             {/* Publiserings-preview (ADR 0149): gjør eksplisitt hva godkjenning FAKTISK publiserer –
                 oppskriften og skårene som allerede vises over. Ingen ny beregning; kun tydeliggjøring. */}
             <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">

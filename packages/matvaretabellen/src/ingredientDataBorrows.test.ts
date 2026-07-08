@@ -23,4 +23,10 @@ describe("INGREDIENT_DATA_BORROWS (ADR 0130)", () => {
     expect(byId.get("ing-kajennepepper")?.nutritionFromId).toBe("ing-mvt-chilipulver");
     expect(byId.get("ing-kajennepepper")?.densityFromId).toBe("ing-mvt-chilipulver");
   });
+
+  it("rødløk låner næring og tetthet fra løk (ADR 0130)", () => {
+    const byId = new Map(INGREDIENT_DATA_BORROWS.map((b) => [b.ingredientId, b] as const));
+    expect(byId.get("ing-rodlok")?.nutritionFromId).toBe("ing-mvt-lok");
+    expect(byId.get("ing-rodlok")?.densityFromId).toBe("ing-mvt-lok");
+  });
 });

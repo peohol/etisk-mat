@@ -2,21 +2,34 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useActionLoading } from "@/components/NavigationLoader";
 import type { GapFillReviewItem } from "@/data/agent-gap-fill-suggestions";
+import type { GapFillPreview } from "@/data/gap-fill-preview";
 import { approveGapFill, dismissGapFill } from "./gap-fill-actions";
 
 /**
  * Admin-review av «fyll hull»-forslag i KLARTEKST (CLAUDE.md: ikke-teknisk admin). Hvert kort sier hva
- * som mangler for hvilken ingrediens og hvilken verdi som er funnet, med to tydelige valg: «Godkjenn og
- * legg inn» (legger verdien inn – den vises umiddelbart for ingrediensen) eller «Ikke nå» (skjuler den).
- * Alt teknisk (henting, lagring, skåring) skjer i bakgrunnen; admin trenger aldri terminal eller kode.
+ * som mangler for hvilken ingrediens og hvilken verdi som er funnet, med en FORHÅNDSVISNING av nøyaktig
+ * hvilke data som legges inn og hva som fortsatt mangler etterpå, og to tydelige valg: «Godkjenn og legg
+ * inn» eller «Ikke nå». Etter godkjenning får admin beskjed om resultatet – om ingrediensen faktisk fikk
+ * en skår, eller om dataen ennå ikke er nok (samme sannhet som forhåndsvisningen). Alt teknisk (henting,
+ * lagring, skåring) skjer i bakgrunnen; admin trenger aldri terminal eller kode.
  */
-export function GapFillReview({ items }: { items: GapFillReviewItem[] }) {
+export function GapFillReview({
+  items,
+  previews,
+}: {
+  items: GapFillReviewItem[];
+  /** Forhåndsvisning per forslag, keyet på «ingredientId::dimension» (samme som `keyOf`). */
+  previews?: Record<string, GapFillPreview>;
+}) {
   const router = useRouter();
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [done, setDone] = useState<Record<string, "approved" | "dismissed">>({});
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+  // Vis den delte lasteindikatoren mens et forslag legges inn / skjules (server-rundtur + refresh).
+  useActionLoading(pendingKey !== null);
 
   function keyOf(item: GapFillReviewItem): string {
     return `${item.ingredientId}::${item.dimension}`;
@@ -63,6 +76,7 @@ export function GapFillReview({ items }: { items: GapFillReviewItem[] }) {
           const key = keyOf(item);
           const outcome = done[key];
           const busy = pendingKey === key;
+          const preview = previews?.[key];
           return (
             <li key={key} className="em-card p-5">
               <p className="text-base font-semibold text-gray-900">{item.problem}</p>
@@ -71,10 +85,13 @@ export function GapFillReview({ items }: { items: GapFillReviewItem[] }) {
                 <p className="mt-1 text-sm text-gray-500">Din merknad: «{item.adminNote}»</p>
               ) : null}
 
+              {/* Forhåndsvisning: nøyaktig hva som legges inn og hva som fortsatt mangler. */}
+              {preview && outcome === undefined ? (
+                <GapFillPreviewBlock preview={preview} />
+              ) : null}
+
               {outcome === "approved" ? (
-                <p className="mt-3 text-sm font-medium text-green-700">
-                  ✓ Lagt inn. {item.what} vises nå for ingrediensen.
-                </p>
+                <ApprovedNotice preview={preview} fallback={`${item.what} vises nå for ingrediensen.`} />
               ) : outcome === "dismissed" ? (
                 <p className="mt-3 text-sm font-medium text-gray-600">Skjult.</p>
               ) : (
@@ -102,5 +119,68 @@ export function GapFillReview({ items }: { items: GapFillReviewItem[] }) {
         })}
       </ul>
     </div>
+  );
+}
+
+/** Forhåndsvisnings-boks: verdiene som legges inn + hva som fortsatt mangler, i klartekst. */
+function GapFillPreviewBlock({ preview }: { preview: GapFillPreview }) {
+  return (
+    <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
+      {preview.willAdd.length > 0 ? (
+        <>
+          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Dette legges inn</p>
+          <ul className="mt-1 space-y-0.5 text-sm text-gray-800">
+            {preview.willAdd.map((line) => (
+              <li key={line}>• {line}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
+      {preview.resultText ? (
+        <p
+          className={`mt-2 text-sm ${
+            preview.willProduceResult ? "text-gray-700" : "font-medium text-amber-800"
+          }`}
+        >
+          {preview.willProduceResult ? "→ " : "⚠ "}
+          {preview.resultText}
+        </p>
+      ) : null}
+
+      {preview.stillMissing.length > 0 ? (
+        <p className="mt-2 text-sm text-gray-600">
+          Mangler fortsatt: {preview.stillMissing.join(", ")}. Disse tallene finnes ikke i kildene våre
+          ennå, så skåren dekker bare deler av bildet.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Bekreftelse etter godkjenning – gjenbruker forhåndsvisningens sannhet om resultatet. */
+function ApprovedNotice({ preview, fallback }: { preview?: GapFillPreview; fallback: string }) {
+  // Uten forhåndsvisning: behold den enkle «lagt inn»-bekreftelsen.
+  if (!preview) {
+    return <p className="mt-3 text-sm font-medium text-green-700">✓ Lagt inn. {fallback}</p>;
+  }
+  // Lagt inn, men ikke nok til en skår ennå: si det ærlig (repo-eiers ønske pkt. 2).
+  if (!preview.willProduceResult) {
+    return (
+      <p className="mt-3 text-sm font-medium text-amber-800">
+        ✓ Lagt inn, men dette er foreløpig ikke nok til en skår.
+        {preview.stillMissing.length > 0
+          ? ` Mangler fortsatt: ${preview.stillMissing.join(", ")}.`
+          : ""}
+      </p>
+    );
+  }
+  return (
+    <p className="mt-3 text-sm font-medium text-green-700">
+      ✓ Lagt inn. {preview.resultText}
+      {preview.stillMissing.length > 0
+        ? ` Mangler fortsatt: ${preview.stillMissing.join(", ")}.`
+        : ""}
+    </p>
   );
 }

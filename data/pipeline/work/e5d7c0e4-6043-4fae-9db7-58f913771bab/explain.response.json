@@ -1,11 +1,12 @@
 {
   "subjectType": "recipe",
-  "shortText": "Tzatziki er en gresk yoghurtsaus med agurk, hvitløk og dill. Den får en helseskår på 67/100, en miljøskår på 76/100 og en samlet etikkskår på 71/100. Næringstallene er kildebelagte for alle ingrediensene, så helsetallet er middels sikkert. Dyrevelferd er ikke vurdert ennå fordi yoghurtens kildedyr ikke er registrert, og det trekker sikkerheten i etikktallet ned.",
-  "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0 og ethics-recipe@1.1.0 over rettens masse-løste ingredienser (75 % massedekning; salt og pepper er uspesifiserte og bidrar ikke). Helse (66,6; konfidens 58 %) bygger på massevektet næringsprofil per 100 g fra Matvaretabellen; yoghurt-utkastet låner næring deklarativt fra «Yoghurt, naturell» (matvarekode 01.011, ADR 0130). Miljø (76,0; konfidens 41 %) er massevektet intensitet fra Poore & Nemecek, der yoghurten er mappet til produktet «Milk». Dyrevelferd er ikke beregnet (kildedyr ikke registrert for yoghurt-utkastet). Etikk (71,1; konfidens 24 %) aggregerer de tilgjengelige delskårene; den lave konfidensen reflekterer at velferdsdimensjonen mangler.",
+  "shortText": "Tzatziki er en gresk yoghurtdipp med agurk og hvitløk. Den får en helseskår på 64/100, en miljøskår på 76/100 og en samlet etikkskår på 70/100. Retten inneholder yoghurt, men vi har ennå ikke kildebelagt dyrevelferdsdata for den, så dyrevelferd er ikke vurdert (det er ikke en dårlig skår). Næringstallene er kildebelagte, mens miljø- og etikktallene har lavere sikkerhet.",
+  "technicalText": "Skårene er beregnet med health-recipe@1.3.0, environment-recipe@1.1.0 og ethics-recipe@1.1.0 over rettens masse-løste ingredienser (massedekning 100 %, grovt estimat der mengder er uspesifiserte). Helse (63,9; konfidens 79 %) bygger på massevektet næringsprofil per 100 g fra Matvaretabellen, med delskårer for gunstig næringstetthet (bidrag 15,8, vekt 35 %), uheldig næringsbelastning (bidrag 30,9, vekt 35 %), makroprofil (bidrag 9,8, vekt 20 %) og kostråd-samsvar (bidrag 7,5, vekt 10 %). Miljø (76,0; konfidens 40 %) er massevektet intensitet fra Poore & Nemecek med klima, areal, pesticid/økotoksisitet, vann, biodiversitet og eutrofiering/forsuring. Etikk (69,7; konfidens 28 %) er geometrisk middel av helse og miljø: 100 × (63,9/100)^0,50 × (76,0/100)^0,50; dyrevelferd inngår ikke fordi ingen velferdsrelevant ingrediens har kildebelagt velferdsdata ennå.",
   "caveats": [
-    "Dyrevelferd er ikke vurdert: yoghurt-utkastet mangler registrert kildedyr (melkeku); registreres det, re-beregnes etikkskåren.",
-    "Yoghurtens næringsdata er et deklarativt lån fra «Yoghurt, naturell» i Matvaretabellen – samme vare, men lånet er merket med egen sporbarhet.",
-    "Salt og hvit pepper doseres etter smak og er ikke med i masseberegningen (75 % massedekning).",
-    "Skårene er beregnet fra rå råvarer; avrenning av yoghurt og agurk endrer konsistens, ikke næringsprofilen vesentlig."
+    "Dyrevelferd er ikke vurdert: retten har en velferdsrelevant ingrediens (yoghurt naturell), men uten kildebelagt velferdsdata er dimensjonen utelatt. Det trekker ikke skåren ned, men gjør etikkskåren mer usikker (konfidens 28 %).",
+    "Skårene er beregnet fra rå råvarer. Den ferdige retten kan avvike noe, men tzatziki spises i praksis rå og kald.",
+    "Helseskåren er heuristisk nutrient profiling, ikke en validert medisinsk helsevurdering; tersklene er foreløpige.",
+    "Miljøskåren dekker ennå ikke norsk logistikk, sesong og kjølekjede.",
+    "Uspesifiserte/uløste mengder gir et grovt estimat i masseberegningen."
   ]
 }

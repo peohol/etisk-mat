@@ -11,13 +11,7 @@
 // docs/runbooks/seed-example-recipes-dev.md.
 
 import { createSupabaseServerClient } from "../supabase/client";
-import { SupabaseAttributeProvenanceRepository } from "../supabase/attributeProvenanceRepository";
-import { SupabaseEvidenceItemRepository } from "../supabase/evidenceItemRepository";
-import { SupabaseIngredientRepository } from "../supabase/ingredientRepository";
-import { SupabaseProvenanceRunRepository } from "../supabase/provenanceRunRepository";
-import { SupabaseRecipeRepository } from "../supabase/recipeRepository";
-import { SupabaseSourceRecordRepository } from "../supabase/sourceRecordRepository";
-import { SupabaseSourceSnapshotRepository } from "../supabase/sourceSnapshotRepository";
+import { buildPublishedCorpusRepositoriesFromClient } from "./liveProjection";
 import {
   describeMatvaretabellenSeedPlan,
   evaluateDevSeedGuard,
@@ -57,15 +51,9 @@ export function buildSupabaseExampleSeedRepositories(
     url: env.SUPABASE_URL ?? env.NEXT_PUBLIC_SUPABASE_URL,
     serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
   });
-  return {
-    sourceRecords: SupabaseSourceRecordRepository.fromSupabaseClient(client),
-    sourceSnapshots: SupabaseSourceSnapshotRepository.fromSupabaseClient(client),
-    evidence: SupabaseEvidenceItemRepository.fromSupabaseClient(client),
-    ingredients: SupabaseIngredientRepository.fromSupabaseClient(client),
-    attributeProvenance: SupabaseAttributeProvenanceRepository.fromSupabaseClient(client),
-    provenanceRuns: SupabaseProvenanceRunRepository.fromSupabaseClient(client),
-    recipes: SupabaseRecipeRepository.fromSupabaseClient(client),
-  };
+  // `PublishedCorpusSeedRepositories` og `ExampleRecipesSeedRepositories` er samme sett (Matvare-
+  // tabellen-portene + recipes), så vi deler den ene client-baserte byggeren (ADR 0172).
+  return buildPublishedCorpusRepositoriesFromClient(client);
 }
 
 export interface RunExampleRecipesDevSeedOptions {

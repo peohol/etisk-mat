@@ -118,7 +118,7 @@ kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går f
 Ingredienser (posisjon i klammer):
   [0] 200 g Vannmelon, kategori: annet
   [1] 200 g Feta, kategori: meieri
-  [2] 0.5 stk Løk, kategori: grønnsak
+  [2] 0.5 stk Rødløk, kategori: grønnsak
   [3] 75 ml Olivenolje, kategori: fett_olje
   [4] 75 ml Balsamicoeddik, kategori: annet
   [5] 0.5 ts Havsalt, kategori: annet

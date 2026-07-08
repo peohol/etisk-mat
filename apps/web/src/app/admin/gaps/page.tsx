@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { IngredientGapDimension } from "@etisk-mat/domain";
+import type { IngredientGapDimension, Ingredient } from "@etisk-mat/domain";
 import { pendingReviewCandidateIds } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
 import { computeIngredientGaps } from "@/data/ingredient-gaps";
@@ -22,13 +22,17 @@ import {
   gapKey,
   loadAgentGapFillEntries,
 } from "@/data/agent-gap-fill-suggestions";
+import { buildGapFillPreview, type GapFillPreview } from "@/data/gap-fill-preview";
 import {
   appliedSuggestionKey,
   loadAgentSubstitutionEntries,
   resolveAgentSuggestions,
   type DisplayRecipeLines,
 } from "@/data/agent-substitution-suggestions";
+import { loadLiveCatalogAllowlist } from "@etisk-mat/repository";
 import { publishedRecipeViews } from "@/lib/recipe-data";
+import { selectPublishedNotLive } from "@/data/live-catalog-status";
+import { findPipelineDir } from "@/data/pipeline-admin";
 import { nameByIngredientId } from "@/data/recipe-edit-facts";
 import { candidateStatusLabel } from "../_components/labels";
 import { EmptyState, PageHeader, Pill, Section } from "../_components/admin-ui";
@@ -118,6 +122,13 @@ export default async function AdminGapsPage() {
   // FAKTISK er live i DB (finnes blant `views`) – ellers er den et spøkelse admin ikke kan handle på.
   // needs_review-kandidater (i køen, ikke live ennå) er upåvirket. I normal drift er publisert == live.
   const liveRecipeIds = new Set(views.map((view) => view.id));
+  // Publiserte + allowlistede oppskrifter som ikke er synlige i katalogen ennå (ADR 0172).
+  // Gjenbruker `views`/`liveRecipeIds` her i stedet for å laste `publishedRecipeViews()` på nytt.
+  const publishedNotLive = selectPublishedNotLive(
+    pipeline.candidates,
+    loadLiveCatalogAllowlist(findPipelineDir()),
+    liveRecipeIds,
+  );
   const candidateRows = pipeline.candidates
     .filter(
       (candidate) =>
@@ -175,6 +186,25 @@ export default async function AdminGapsPage() {
     dismissedKeys,
     eligibleWelfareIngredientIds(),
   );
+  // Forhåndsvisning per forslag (ADR 0147-oppfølging): hvilke konkrete verdier godkjenningen legger inn,
+  // om det gir en skår, og hva som fortsatt mangler. Miljø-utfallet regnes med den ekte skåringsformelen,
+  // så vi trenger selve ingrediensen – slå opp fra både korpuset og den levende katalogen.
+  const ingredientById = new Map<string, Ingredient>();
+  for (const ingredient of publishedIngredients) ingredientById.set(ingredient.id, ingredient);
+  if (liveIngredients.status === "ok") {
+    for (const { ingredient } of liveIngredients.items) ingredientById.set(ingredient.id, ingredient);
+  }
+  const entryByKey = new Map(
+    entries.map((entry) => [gapKey(entry.ingredientId, entry.dimension), entry] as const),
+  );
+  const gapFillPreviews: Record<string, GapFillPreview> = {};
+  for (const item of gapFillItems) {
+    const key = gapKey(item.ingredientId, item.dimension);
+    const entry = entryByKey.get(key);
+    if (entry) {
+      gapFillPreviews[key] = buildGapFillPreview(entry, ingredientById.get(item.ingredientId) ?? null);
+    }
+  }
   const slugByIngredientId = new Map(
     publishedIngredients.map((ingredient) => [ingredient.id, ingredient.slug] as const),
   );
@@ -249,6 +279,7 @@ export default async function AdminGapsPage() {
 
   const nothingToDo =
     candidateRows.length === 0 &&
+    publishedNotLive.length === 0 &&
     gapFillItems.length === 0 &&
     agentSuggestions.length === 0 &&
     nutritionPointers.length === 0 &&
@@ -298,6 +329,33 @@ export default async function AdminGapsPage() {
         </Section>
       ) : null}
 
+      {publishedNotLive.length > 0 ? (
+        <Section
+          title="Klar til å vises i katalogen"
+          count={publishedNotLive.length}
+          description="Disse oppskriftene er ferdige og godkjente, men er ikke synlige for besøkende ennå. Åpne oppskriften og gjør den synlig med ett klikk."
+        >
+          <ul className="space-y-2">
+            {publishedNotLive.map((recipe) => (
+              <li key={recipe.candidateId} className="em-card p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium text-gray-900">{recipe.title}</span>
+                  <Pill tone="info">Ikke synlig ennå</Pill>
+                </div>
+                <p className="mt-2 text-sm">
+                  <Link
+                    href={`/admin/pipeline/${recipe.candidateId}#synlighet`}
+                    className="font-medium text-green-800 hover:underline"
+                  >
+                    Gjør synlig på nettstedet →
+                  </Link>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
       {pipeline.inbox.length > 0 ? (
         <p className="mt-4 text-sm text-gray-600">
           {pipeline.inbox.length === 1
@@ -312,7 +370,7 @@ export default async function AdminGapsPage() {
         count={gapFillItems.length}
         description="Systemet har lett i godkjente kilder og funnet verdier for ingredienser som mangler pris, klima- og miljøtall eller dyrevelferd. Godkjenn med ett klikk – verdien vises umiddelbart."
       >
-        <GapFillReview items={gapFillItems} />
+        <GapFillReview items={gapFillItems} previews={gapFillPreviews} />
       </Section>
 
       {agentSuggestions.length > 0 ? (

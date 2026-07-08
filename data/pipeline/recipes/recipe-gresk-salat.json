@@ -24,7 +24,7 @@
         "optional": false
       },
       {
-        "ingredientId": "ing-mvt-lok",
+        "ingredientId": "ing-rodlok",
         "displayQuantity": 0.5,
         "displayUnit": "stk",
         "optional": false,
@@ -64,15 +64,17 @@
       }
     ],
     "equipment": [
-      "stor salatbolle",
-      "liten bolle til løk",
-      "liten bolle til feta",
-      "dørslag",
-      "målebeger",
-      "liten skål til krydder",
-      "kniv",
-      "skjærefjøl",
-      "måleskjeer"
+      "Kniv",
+      "Skjærefjøl",
+      "Kjøkkenvekt",
+      "Måleskjeer",
+      "Målebeger",
+      "Dørslag",
+      "Stor salatbolle",
+      "Liten bolle til løk",
+      "Liten bolle til feta",
+      "Liten skål til krydder",
+      "Slikkepott"
     ],
     "preparationSteps": [
       "Del vannmelonen i passe biter og ha dem i en bolle.",
@@ -91,133 +93,26 @@
     ],
     "structuredSteps": [
       {
-        "id": "s-ingredienser",
+        "id": "s-0",
         "order": 0,
         "kind": "gather_ingredients",
-        "text": "Finn frem alt du trenger: vannmelon og feta, en halv løk (rødløk), olivenolje og balsamicoeddik, samt havsalt og pepper.",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 0
-          },
-          {
-            "recipeIngredientPosition": 1
-          },
-          {
-            "recipeIngredientPosition": 2
-          },
-          {
-            "recipeIngredientPosition": 3
-          },
-          {
-            "recipeIngredientPosition": 4
-          },
-          {
-            "recipeIngredientPosition": 5
-          },
-          {
-            "recipeIngredientPosition": 6
-          }
-        ],
-        "equipment": [],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-utstyr",
-        "order": 1,
-        "kind": "gather_equipment",
-        "text": "Finn frem utstyret: en stor salatbolle, to små boller (én til løken, én til fetaen), et dørslag til å skylle løken, et målebeger til dressingen og en liten skål til krydderet, i tillegg til kniv, skjærefjøl og måleskjeer.",
-        "ingredientRefs": [],
-        "equipment": [
-          "stor salatbolle",
-          "liten bolle til løk",
-          "liten bolle til feta",
-          "dørslag",
-          "målebeger",
-          "liten skål til krydder",
-          "kniv",
-          "skjærefjøl",
-          "måleskjeer"
-        ],
-        "introducesContainers": [],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-vannmelon",
-        "order": 2,
-        "kind": "prep",
-        "text": "Del vannmelonen i passe biter og ha dem i den store salatbollen.",
+        "text": "Finn frem alt: vannmelon, feta, løk, olivenolje, balsamicoeddik, havsalt og pepper.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 0,
             "displayQuantity": 200,
             "displayUnit": "g"
-          }
-        ],
-        "equipment": [
-          "stor salatbolle"
-        ],
-        "introducesContainers": [
-          {
-            "id": "salatbolle",
-            "label": "salatbollen"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-lok",
-        "order": 3,
-        "kind": "prep",
-        "text": "Skjær løken i tynne skiver, skyll skivene i kaldt vann i dørslaget, og ha dem i en liten bolle (løkbollen).",
-        "ingredientRefs": [
-          {
-            "recipeIngredientPosition": 2
-          }
-        ],
-        "equipment": [
-          "dørslag"
-        ],
-        "introducesContainers": [
-          {
-            "id": "lokbolle",
-            "label": "løkbollen"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-feta",
-        "order": 4,
-        "kind": "prep",
-        "text": "Del fetaen i terninger og ha dem i en liten bolle (fetabollen).",
-        "ingredientRefs": [
+          },
           {
             "recipeIngredientPosition": 1,
             "displayQuantity": 200,
             "displayUnit": "g"
-          }
-        ],
-        "equipment": [],
-        "introducesContainers": [
+          },
           {
-            "id": "fetabolle",
-            "label": "fetabollen"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-dressing",
-        "order": 5,
-        "kind": "measure",
-        "text": "Mål opp olivenolje og balsamicoeddik i målebegeret.",
-        "ingredientRefs": [
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 0.5,
+            "displayUnit": "stk"
+          },
           {
             "recipeIngredientPosition": 3,
             "displayQuantity": 75,
@@ -227,26 +122,7 @@
             "recipeIngredientPosition": 4,
             "displayQuantity": 75,
             "displayUnit": "ml"
-          }
-        ],
-        "equipment": [
-          "målebeger"
-        ],
-        "introducesContainers": [
-          {
-            "id": "dressingbeger",
-            "label": "dressingbegeret"
-          }
-        ],
-        "usesContainerIds": [],
-        "dependsOn": []
-      },
-      {
-        "id": "s-krydder",
-        "order": 6,
-        "kind": "measure",
-        "text": "Mål opp havsalt og pepper i en liten skål (krydderskålen).",
-        "ingredientRefs": [
+          },
           {
             "recipeIngredientPosition": 5,
             "displayQuantity": 0.5,
@@ -259,51 +135,220 @@
           }
         ],
         "equipment": [],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-1",
+        "order": 1,
+        "kind": "gather_equipment",
+        "text": "Finn frem utstyret du trenger.",
+        "ingredientRefs": [],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Kjøkkenvekt",
+          "Måleskjeer",
+          "Målebeger",
+          "Dørslag",
+          "Stor salatbolle",
+          "Liten bolle til løk",
+          "Liten bolle til feta",
+          "Liten skål til krydder",
+          "Slikkepott"
+        ],
+        "introducesContainers": [],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-2",
+        "order": 2,
+        "kind": "prep",
+        "text": "Del vannmelonen (200 g) i passe biter og ha dem i den store salatbollen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 0,
+            "displayQuantity": 200,
+            "displayUnit": "g"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Kjøkkenvekt"
+        ],
         "introducesContainers": [
           {
-            "id": "krydderskal",
-            "label": "krydderskålen"
+            "id": "salatbolle",
+            "label": "salatbolle"
           }
         ],
         "usesContainerIds": [],
         "dependsOn": []
       },
       {
-        "id": "s-bland",
-        "order": 7,
-        "kind": "combine",
-        "text": "Ha løken fra løkbollen og fetaen fra fetabollen over vannmelonen i salatbollen, og bland alt forsiktig sammen.",
+        "id": "s-3",
+        "order": 3,
+        "kind": "prep",
+        "text": "Skjær løken (0,5 stk) i tynne skiver, skyll skivene i kaldt vann i et dørslag, la dem renne av, og ha dem i en liten bolle.",
         "ingredientRefs": [
           {
-            "recipeIngredientPosition": 0
+            "recipeIngredientPosition": 2,
+            "displayQuantity": 0.5,
+            "displayUnit": "stk",
+            "note": "i tynne skiver"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Dørslag"
+        ],
+        "introducesContainers": [
+          {
+            "id": "lokbolle",
+            "label": "løkbolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-4",
+        "order": 4,
+        "kind": "prep",
+        "text": "Skjær fetaen (200 g) i terninger og ha dem i en egen liten bolle.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 1,
+            "displayQuantity": 200,
+            "displayUnit": "g",
+            "note": "i terninger"
+          }
+        ],
+        "equipment": [
+          "Kniv",
+          "Skjærefjøl",
+          "Kjøkkenvekt"
+        ],
+        "introducesContainers": [
+          {
+            "id": "fetabolle",
+            "label": "fetabolle"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-5",
+        "order": 5,
+        "kind": "measure",
+        "text": "Mål opp olivenoljen (75 ml) i et målebeger.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 3,
+            "displayQuantity": 75,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Målebeger"
+        ],
+        "introducesContainers": [
+          {
+            "id": "oljebeger",
+            "label": "oljebeger"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-6",
+        "order": 6,
+        "kind": "measure",
+        "text": "Mål opp balsamicoeddiken (75 ml) i et eget målebeger.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 4,
+            "displayQuantity": 75,
+            "displayUnit": "ml"
+          }
+        ],
+        "equipment": [
+          "Målebeger"
+        ],
+        "introducesContainers": [
+          {
+            "id": "eddikbeger",
+            "label": "eddikbeger"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-7",
+        "order": 7,
+        "kind": "measure",
+        "text": "Mål opp havsalt (0,5 ts) og pepper (0,5 ts) i en egen liten skål.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 5,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          },
+          {
+            "recipeIngredientPosition": 6,
+            "displayQuantity": 0.5,
+            "displayUnit": "ts"
+          }
+        ],
+        "equipment": [
+          "Måleskjeer"
+        ],
+        "introducesContainers": [
+          {
+            "id": "krydderskaal",
+            "label": "krydderskål"
+          }
+        ],
+        "usesContainerIds": [],
+        "dependsOn": []
+      },
+      {
+        "id": "s-8",
+        "order": 8,
+        "kind": "combine",
+        "text": "Ha løken fra løkbollen og fetaterningene fra fetabollen i salatbollen sammen med vannmelonen, og vend alt forsiktig sammen.",
+        "ingredientRefs": [
+          {
+            "recipeIngredientPosition": 2
           },
           {
             "recipeIngredientPosition": 1
           },
           {
-            "recipeIngredientPosition": 2
+            "recipeIngredientPosition": 0
           }
         ],
-        "equipment": [
-          "stor salatbolle"
-        ],
+        "equipment": [],
         "introducesContainers": [],
         "usesContainerIds": [
           "salatbolle",
           "lokbolle",
           "fetabolle"
         ],
-        "dependsOn": [
-          "s-vannmelon",
-          "s-lok",
-          "s-feta"
-        ]
+        "dependsOn": []
       },
       {
-        "id": "s-server",
-        "order": 8,
+        "id": "s-9",
+        "order": 9,
         "kind": "serve",
-        "text": "Hell dressingen fra dressingbegeret over salaten, dryss over krydderet fra krydderskålen, og server salaten fra salatbollen.",
+        "text": "Hell olivenoljen fra oljebegeret og balsamicoeddiken fra eddikbegeret over salaten i salatbollen, dryss over krydderet fra krydderskålen, og server med en gang.",
         "ingredientRefs": [
           {
             "recipeIngredientPosition": 3
@@ -318,18 +363,15 @@
             "recipeIngredientPosition": 6
           }
         ],
-        "equipment": [
-          "stor salatbolle"
-        ],
+        "equipment": [],
         "introducesContainers": [],
         "usesContainerIds": [
           "salatbolle",
-          "dressingbeger",
-          "krydderskal"
+          "oljebeger",
+          "eddikbeger",
+          "krydderskaal"
         ],
-        "dependsOn": [
-          "s-bland"
-        ]
+        "dependsOn": []
       }
     ],
     "source": {
@@ -344,15 +386,595 @@
       "reliabilityTier": "high",
       "license": "Eget originalinnhold / manuell admin-registrering – full opphavs- og publiseringsrett."
     },
-    "scores": [],
+    "scores": [
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-gresk-salat",
+        "dimension": "health",
+        "basis": "per_100g",
+        "value": 51.74464893981798,
+        "confidence": 0.778975634664807,
+        "formulaVersion": "health-recipe@1.3.0",
+        "dataVersion": "health-recipe-nutrient-profile@1.3.0",
+        "computedAt": "2026-07-06T05:48:46.773Z",
+        "explanation": {
+          "summary": "Rettens helseskår (health-recipe@1.3.0, nutrient profiling + kostråd-matgruppe) fra massevektet næringsprofil per 100 g (100 av 100 databærende vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Gunstig næringstetthet",
+              "contribution": 12.29199370647642,
+              "value": 35.11998201850406,
+              "weight": 0.35,
+              "evidenceIds": [
+                "ev-mvt-06-543-g-fiber",
+                "ev-mvt-01-188-g-fiber",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_fiber-per_100g",
+                "ev-mvt-08-019-g-fiber",
+                "ev-mvt-10-129-g-fiber",
+                "ev-mvt-12-026-g-fiber",
+                "ev-mvt-12-111-g-fiber",
+                "ev-mvt-06-543-kcal",
+                "ev-mvt-01-188-kcal",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-kcal-per_100g",
+                "ev-mvt-08-019-kcal",
+                "ev-mvt-10-129-kcal",
+                "ev-mvt-12-026-kcal",
+                "ev-mvt-12-111-kcal",
+                "ev-mvt-06-543-g-protein",
+                "ev-mvt-01-188-g-protein",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_protein-per_100g",
+                "ev-mvt-08-019-g-protein",
+                "ev-mvt-10-129-g-protein",
+                "ev-mvt-12-026-g-protein",
+                "ev-mvt-12-111-g-protein",
+                "ev-mvt-06-543-mg-iron",
+                "ev-mvt-01-188-mg-iron",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_iron-per_100g",
+                "ev-mvt-08-019-mg-iron",
+                "ev-mvt-10-129-mg-iron",
+                "ev-mvt-12-026-mg-iron",
+                "ev-mvt-12-111-mg-iron",
+                "ev-mvt-06-543-mg-zinc",
+                "ev-mvt-01-188-mg-zinc",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_zinc-per_100g",
+                "ev-mvt-08-019-mg-zinc",
+                "ev-mvt-10-129-mg-zinc",
+                "ev-mvt-12-026-mg-zinc",
+                "ev-mvt-12-111-mg-zinc",
+                "ev-mvt-06-543-mg-calcium",
+                "ev-mvt-01-188-mg-calcium",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_calcium-per_100g",
+                "ev-mvt-08-019-mg-calcium",
+                "ev-mvt-10-129-mg-calcium",
+                "ev-mvt-12-026-mg-calcium",
+                "ev-mvt-12-111-mg-calcium",
+                "ev-mvt-06-543-mg-magnesium",
+                "ev-mvt-01-188-mg-magnesium",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_magnesium-per_100g",
+                "ev-mvt-08-019-mg-magnesium",
+                "ev-mvt-10-129-mg-magnesium",
+                "ev-mvt-12-026-mg-magnesium",
+                "ev-mvt-12-111-mg-magnesium",
+                "ev-mvt-06-543-mg-potassium",
+                "ev-mvt-01-188-mg-potassium",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_potassium-per_100g",
+                "ev-mvt-08-019-mg-potassium",
+                "ev-mvt-10-129-mg-potassium",
+                "ev-mvt-12-026-mg-potassium",
+                "ev-mvt-12-111-mg-potassium",
+                "ev-mvt-06-543-µg-folate",
+                "ev-mvt-01-188-µg-folate",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-µg_folate-per_100g",
+                "ev-mvt-08-019-µg-folate",
+                "ev-mvt-10-129-µg-folate",
+                "ev-mvt-12-026-µg-folate",
+                "ev-mvt-12-111-µg-folate",
+                "ev-mvt-06-543-µg-b12",
+                "ev-mvt-01-188-µg-b12",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-µg_b12-per_100g",
+                "ev-mvt-08-019-µg-b12",
+                "ev-mvt-10-129-µg-b12",
+                "ev-mvt-12-026-µg-b12",
+                "ev-mvt-12-111-µg-b12",
+                "ev-mvt-06-543-µg-vitamin-d",
+                "ev-mvt-01-188-µg-vitamin-d",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-µg_vitamin_d-per_100g",
+                "ev-mvt-08-019-µg-vitamin-d",
+                "ev-mvt-10-129-µg-vitamin-d",
+                "ev-mvt-12-026-µg-vitamin-d",
+                "ev-mvt-12-111-µg-vitamin-d",
+                "ev-mvt-06-543-mg-vitamin-c",
+                "ev-mvt-01-188-mg-vitamin-c",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_vitamin_c-per_100g",
+                "ev-mvt-08-019-mg-vitamin-c",
+                "ev-mvt-10-129-mg-vitamin-c",
+                "ev-mvt-12-026-mg-vitamin-c",
+                "ev-mvt-12-111-mg-vitamin-c",
+                "ev-mvt-06-543-mg-vitamin-e",
+                "ev-mvt-01-188-mg-vitamin-e",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_vitamin_e-per_100g",
+                "ev-mvt-08-019-mg-vitamin-e",
+                "ev-mvt-10-129-mg-vitamin-e",
+                "ev-mvt-12-026-mg-vitamin-e",
+                "ev-mvt-12-111-mg-vitamin-e",
+                "ev-mvt-06-543-µg-vitamin-a-rae",
+                "ev-mvt-01-188-µg-vitamin-a-rae",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-µg_vitamin_a_rae-per_100g",
+                "ev-mvt-08-019-µg-vitamin-a-rae",
+                "ev-mvt-10-129-µg-vitamin-a-rae",
+                "ev-mvt-12-026-µg-vitamin-a-rae",
+                "ev-mvt-12-111-µg-vitamin-a-rae",
+                "ev-mvt-06-543-µg-iodine",
+                "ev-mvt-01-188-µg-iodine",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-µg_iodine-per_100g",
+                "ev-mvt-08-019-µg-iodine",
+                "ev-mvt-12-026-µg-iodine",
+                "ev-mvt-12-111-µg-iodine",
+                "ev-mvt-06-543-µg-selenium",
+                "ev-mvt-01-188-µg-selenium",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-µg_selenium-per_100g",
+                "ev-mvt-08-019-µg-selenium",
+                "ev-mvt-12-026-µg-selenium",
+                "ev-mvt-12-111-µg-selenium"
+              ],
+              "note": "Delskår 35.1/100 (rettens profil per 100 g: fiber 0.729374252690315 g/100 g → 12.2/100; fiber 0.36 g/100 kcal → 12.0/100; protein 3.09 g/100 kcal → 61.9/100; mikronæring (13 stoff: mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium) → 54.4/100); renormalisert andel 35 %"
+            },
+            {
+              "label": "Uheldig næringsbelastning",
+              "contribution": 23.499436187619303,
+              "value": 67.14124625034087,
+              "weight": 0.35,
+              "evidenceIds": [
+                "ev-mvt-06-543-g-salt",
+                "ev-mvt-01-188-g-salt",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_salt-per_100g",
+                "ev-mvt-08-019-g-salt",
+                "ev-mvt-10-129-g-salt",
+                "ev-mvt-12-026-g-salt",
+                "ev-mvt-12-111-g-salt",
+                "ev-mvt-06-543-g-saturated-fat",
+                "ev-mvt-01-188-g-saturated-fat",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_saturated_fat-per_100g",
+                "ev-mvt-08-019-g-saturated-fat",
+                "ev-mvt-10-129-g-saturated-fat",
+                "ev-mvt-12-026-g-saturated-fat",
+                "ev-mvt-12-111-g-saturated-fat",
+                "ev-mvt-06-543-g-added-sugar",
+                "ev-mvt-01-188-g-added-sugar",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_added_sugar-per_100g",
+                "ev-mvt-08-019-g-added-sugar",
+                "ev-mvt-10-129-g-added-sugar",
+                "ev-mvt-12-026-g-added-sugar",
+                "ev-mvt-12-111-g-added-sugar",
+                "ev-mvt-06-543-kcal",
+                "ev-mvt-01-188-kcal",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-kcal-per_100g",
+                "ev-mvt-08-019-kcal",
+                "ev-mvt-10-129-kcal",
+                "ev-mvt-12-026-kcal",
+                "ev-mvt-12-111-kcal"
+              ],
+              "note": "Delskår 67.1/100 (rettens profil per 100 g: salt 1.3601434834595458 g/100 g → −40.8, salt 4.27 g/porsjon → −80.0; mettet fett 5.750657632522918 g/100 g → −57.5; tilsatt sukker 0 g/100 g → −0.0; energitetthet 202.27261857313667 kcal/100 g → 88.4/100); renormalisert andel 35 %"
+            },
+            {
+              "label": "Makroprofil/forholdstall",
+              "contribution": 10.46856380459033,
+              "value": 52.342819022951645,
+              "weight": 0.2,
+              "evidenceIds": [
+                "ev-mvt-06-543-g-carbohydrate",
+                "ev-mvt-01-188-g-carbohydrate",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_carbohydrate-per_100g",
+                "ev-mvt-08-019-g-carbohydrate",
+                "ev-mvt-10-129-g-carbohydrate",
+                "ev-mvt-12-026-g-carbohydrate",
+                "ev-mvt-12-111-g-carbohydrate",
+                "ev-mvt-06-543-g-fiber",
+                "ev-mvt-01-188-g-fiber",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_fiber-per_100g",
+                "ev-mvt-08-019-g-fiber",
+                "ev-mvt-10-129-g-fiber",
+                "ev-mvt-12-026-g-fiber",
+                "ev-mvt-12-111-g-fiber",
+                "ev-mvt-06-543-g-total-sugar",
+                "ev-mvt-01-188-g-total-sugar",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_total_sugar-per_100g",
+                "ev-mvt-08-019-g-total-sugar",
+                "ev-mvt-10-129-g-total-sugar",
+                "ev-mvt-12-026-g-total-sugar",
+                "ev-mvt-12-111-g-total-sugar",
+                "ev-mvt-06-543-g-fat",
+                "ev-mvt-01-188-g-fat",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_fat-per_100g",
+                "ev-mvt-08-019-g-fat",
+                "ev-mvt-10-129-g-fat",
+                "ev-mvt-12-026-g-fat",
+                "ev-mvt-12-111-g-fat",
+                "ev-mvt-06-543-g-saturated-fat",
+                "ev-mvt-01-188-g-saturated-fat",
+                "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_saturated_fat-per_100g",
+                "ev-mvt-08-019-g-saturated-fat",
+                "ev-mvt-10-129-g-saturated-fat",
+                "ev-mvt-12-026-g-saturated-fat",
+                "ev-mvt-12-111-g-saturated-fat"
+              ],
+              "note": "Delskår 52.3/100 (rettens profil per 100 g: karbokvalitet (fiber/karbo 14.8 % → 73.9; sukker/karbo 98.2 % → 1.8); fettkvalitet (mettet/totalt fett 33.2 % → 66.8/100)); renormalisert andel 20 %"
+            },
+            {
+              "label": "Kostråd-samsvar (matgruppe)",
+              "contribution": 5.484655241131925,
+              "value": 54.84655241131925,
+              "weight": 0.1,
+              "evidenceIds": [],
+              "note": "Delskår 54.8/100 (rettens profil per 100 g: massevektet kostråd-matgruppe-samsvar 54.8/100 (massedekning 100 %)); renormalisert andel 10 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-mvt-06-543-g-fiber",
+            "ev-mvt-01-188-g-fiber",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_fiber-per_100g",
+            "ev-mvt-08-019-g-fiber",
+            "ev-mvt-10-129-g-fiber",
+            "ev-mvt-12-026-g-fiber",
+            "ev-mvt-12-111-g-fiber",
+            "ev-mvt-06-543-kcal",
+            "ev-mvt-01-188-kcal",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-kcal-per_100g",
+            "ev-mvt-08-019-kcal",
+            "ev-mvt-10-129-kcal",
+            "ev-mvt-12-026-kcal",
+            "ev-mvt-12-111-kcal",
+            "ev-mvt-06-543-g-protein",
+            "ev-mvt-01-188-g-protein",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_protein-per_100g",
+            "ev-mvt-08-019-g-protein",
+            "ev-mvt-10-129-g-protein",
+            "ev-mvt-12-026-g-protein",
+            "ev-mvt-12-111-g-protein",
+            "ev-mvt-06-543-mg-iron",
+            "ev-mvt-01-188-mg-iron",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_iron-per_100g",
+            "ev-mvt-08-019-mg-iron",
+            "ev-mvt-10-129-mg-iron",
+            "ev-mvt-12-026-mg-iron",
+            "ev-mvt-12-111-mg-iron",
+            "ev-mvt-06-543-mg-zinc",
+            "ev-mvt-01-188-mg-zinc",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_zinc-per_100g",
+            "ev-mvt-08-019-mg-zinc",
+            "ev-mvt-10-129-mg-zinc",
+            "ev-mvt-12-026-mg-zinc",
+            "ev-mvt-12-111-mg-zinc",
+            "ev-mvt-06-543-mg-calcium",
+            "ev-mvt-01-188-mg-calcium",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_calcium-per_100g",
+            "ev-mvt-08-019-mg-calcium",
+            "ev-mvt-10-129-mg-calcium",
+            "ev-mvt-12-026-mg-calcium",
+            "ev-mvt-12-111-mg-calcium",
+            "ev-mvt-06-543-mg-magnesium",
+            "ev-mvt-01-188-mg-magnesium",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_magnesium-per_100g",
+            "ev-mvt-08-019-mg-magnesium",
+            "ev-mvt-10-129-mg-magnesium",
+            "ev-mvt-12-026-mg-magnesium",
+            "ev-mvt-12-111-mg-magnesium",
+            "ev-mvt-06-543-mg-potassium",
+            "ev-mvt-01-188-mg-potassium",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_potassium-per_100g",
+            "ev-mvt-08-019-mg-potassium",
+            "ev-mvt-10-129-mg-potassium",
+            "ev-mvt-12-026-mg-potassium",
+            "ev-mvt-12-111-mg-potassium",
+            "ev-mvt-06-543-µg-folate",
+            "ev-mvt-01-188-µg-folate",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-µg_folate-per_100g",
+            "ev-mvt-08-019-µg-folate",
+            "ev-mvt-10-129-µg-folate",
+            "ev-mvt-12-026-µg-folate",
+            "ev-mvt-12-111-µg-folate",
+            "ev-mvt-06-543-µg-b12",
+            "ev-mvt-01-188-µg-b12",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-µg_b12-per_100g",
+            "ev-mvt-08-019-µg-b12",
+            "ev-mvt-10-129-µg-b12",
+            "ev-mvt-12-026-µg-b12",
+            "ev-mvt-12-111-µg-b12",
+            "ev-mvt-06-543-µg-vitamin-d",
+            "ev-mvt-01-188-µg-vitamin-d",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-µg_vitamin_d-per_100g",
+            "ev-mvt-08-019-µg-vitamin-d",
+            "ev-mvt-10-129-µg-vitamin-d",
+            "ev-mvt-12-026-µg-vitamin-d",
+            "ev-mvt-12-111-µg-vitamin-d",
+            "ev-mvt-06-543-mg-vitamin-c",
+            "ev-mvt-01-188-mg-vitamin-c",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_vitamin_c-per_100g",
+            "ev-mvt-08-019-mg-vitamin-c",
+            "ev-mvt-10-129-mg-vitamin-c",
+            "ev-mvt-12-026-mg-vitamin-c",
+            "ev-mvt-12-111-mg-vitamin-c",
+            "ev-mvt-06-543-mg-vitamin-e",
+            "ev-mvt-01-188-mg-vitamin-e",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-mg_vitamin_e-per_100g",
+            "ev-mvt-08-019-mg-vitamin-e",
+            "ev-mvt-10-129-mg-vitamin-e",
+            "ev-mvt-12-026-mg-vitamin-e",
+            "ev-mvt-12-111-mg-vitamin-e",
+            "ev-mvt-06-543-µg-vitamin-a-rae",
+            "ev-mvt-01-188-µg-vitamin-a-rae",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-µg_vitamin_a_rae-per_100g",
+            "ev-mvt-08-019-µg-vitamin-a-rae",
+            "ev-mvt-10-129-µg-vitamin-a-rae",
+            "ev-mvt-12-026-µg-vitamin-a-rae",
+            "ev-mvt-12-111-µg-vitamin-a-rae",
+            "ev-mvt-06-543-µg-iodine",
+            "ev-mvt-01-188-µg-iodine",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-µg_iodine-per_100g",
+            "ev-mvt-08-019-µg-iodine",
+            "ev-mvt-12-026-µg-iodine",
+            "ev-mvt-12-111-µg-iodine",
+            "ev-mvt-06-543-µg-selenium",
+            "ev-mvt-01-188-µg-selenium",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-µg_selenium-per_100g",
+            "ev-mvt-08-019-µg-selenium",
+            "ev-mvt-12-026-µg-selenium",
+            "ev-mvt-12-111-µg-selenium",
+            "ev-mvt-06-543-g-salt",
+            "ev-mvt-01-188-g-salt",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_salt-per_100g",
+            "ev-mvt-08-019-g-salt",
+            "ev-mvt-10-129-g-salt",
+            "ev-mvt-12-026-g-salt",
+            "ev-mvt-12-111-g-salt",
+            "ev-mvt-06-543-g-saturated-fat",
+            "ev-mvt-01-188-g-saturated-fat",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_saturated_fat-per_100g",
+            "ev-mvt-08-019-g-saturated-fat",
+            "ev-mvt-10-129-g-saturated-fat",
+            "ev-mvt-12-026-g-saturated-fat",
+            "ev-mvt-12-111-g-saturated-fat",
+            "ev-mvt-06-543-g-added-sugar",
+            "ev-mvt-01-188-g-added-sugar",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_added_sugar-per_100g",
+            "ev-mvt-08-019-g-added-sugar",
+            "ev-mvt-10-129-g-added-sugar",
+            "ev-mvt-12-026-g-added-sugar",
+            "ev-mvt-12-111-g-added-sugar",
+            "ev-mvt-06-543-kcal",
+            "ev-mvt-01-188-kcal",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-kcal-per_100g",
+            "ev-mvt-08-019-kcal",
+            "ev-mvt-10-129-kcal",
+            "ev-mvt-12-026-kcal",
+            "ev-mvt-12-111-kcal",
+            "ev-mvt-06-543-g-carbohydrate",
+            "ev-mvt-01-188-g-carbohydrate",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_carbohydrate-per_100g",
+            "ev-mvt-08-019-g-carbohydrate",
+            "ev-mvt-10-129-g-carbohydrate",
+            "ev-mvt-12-026-g-carbohydrate",
+            "ev-mvt-12-111-g-carbohydrate",
+            "ev-mvt-06-543-g-fiber",
+            "ev-mvt-01-188-g-fiber",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_fiber-per_100g",
+            "ev-mvt-08-019-g-fiber",
+            "ev-mvt-10-129-g-fiber",
+            "ev-mvt-12-026-g-fiber",
+            "ev-mvt-12-111-g-fiber",
+            "ev-mvt-06-543-g-total-sugar",
+            "ev-mvt-01-188-g-total-sugar",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_total_sugar-per_100g",
+            "ev-mvt-08-019-g-total-sugar",
+            "ev-mvt-10-129-g-total-sugar",
+            "ev-mvt-12-026-g-total-sugar",
+            "ev-mvt-12-111-g-total-sugar",
+            "ev-mvt-06-543-g-fat",
+            "ev-mvt-01-188-g-fat",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_fat-per_100g",
+            "ev-mvt-08-019-g-fat",
+            "ev-mvt-10-129-g-fat",
+            "ev-mvt-12-026-g-fat",
+            "ev-mvt-12-111-g-fat",
+            "ev-mvt-06-543-g-saturated-fat",
+            "ev-mvt-01-188-g-saturated-fat",
+            "ev-borrow-ing-rodlok-from-ing-mvt-lok-g_saturated_fat-per_100g",
+            "ev-mvt-08-019-g-saturated-fat",
+            "ev-mvt-10-129-g-saturated-fat",
+            "ev-mvt-12-026-g-saturated-fat",
+            "ev-mvt-12-111-g-saturated-fat"
+          ],
+          "caveats": [
+            "Beregnet fra rå råvarer. Den ferdig tilberedte retten kan være sunnere eller mindre sunn enn de uprosesserte råvarene (vanntap/fettopptak, proteinendringer, stoffer dannet ved steking/grilling).",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Næringsstoffer brukt: kcal, g_protein, g_fat, g_carbohydrate, g_fiber, g_saturated_fat, g_salt, g_total_sugar, g_sugar, g_added_sugar, mg_iron, mg_zinc, mg_calcium, mg_magnesium, mg_potassium, µg_folate, µg_b12, µg_vitamin_d, mg_vitamin_c, mg_vitamin_e, µg_vitamin_a_rae, µg_iodine, µg_selenium.",
+            "Ikke vurdert (heuristisk nutrient profiling, ikke en validert helsevurdering; gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): matrise og prosessering, biotilgjengelighet og interaksjoner, utfallsdata for matgruppen.",
+            "Heuristisk nutrient profiling – ikke en validert medisinsk helsevurdering. Terskler er foreløpige."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-gresk-salat",
+        "dimension": "environment",
+        "basis": "per_100g",
+        "value": 41.129831016221374,
+        "confidence": 0.546774469054262,
+        "formulaVersion": "environment-recipe@1.1.0",
+        "dataVersion": "environment-recipe-intensity@1.1.0",
+        "computedAt": "2026-07-06T05:48:46.773Z",
+        "explanation": {
+          "summary": "Rettens miljøskår (environment-recipe@1.1.0) fra massevektet intensitet (90 av 90 vektpoeng dekket).",
+          "factors": [
+            {
+              "label": "Klimagassutslipp",
+              "contribution": 9.514919541760314,
+              "value": 34.25371035033713,
+              "weight": 0.2777777777777778,
+              "evidenceIds": [
+                "ev-pn-co2e-ing-mvt-vannmelon",
+                "ev-pn-co2e-ing-mvt-feta",
+                "ev-pn-co2e-ing-rodlok",
+                "ev-pn-co2e-ing-mvt-olivenolje",
+                "ev-agb-fb-co2e-ing-mvt-balsamicoeddik"
+              ],
+              "note": "Delskår 34.3/100 (rettens massevektede intensitet: 8.762932 kg CO2e/kg → 100 − 20·log2(1 + v)); re-normalisert andel 28 %"
+            },
+            {
+              "label": "Arealbeslag",
+              "contribution": 2.8066142617761756,
+              "value": 16.839685570657053,
+              "weight": 0.16666666666666666,
+              "evidenceIds": [
+                "ev-pn-land-ing-mvt-vannmelon",
+                "ev-pn-land-ing-mvt-feta",
+                "ev-pn-land-ing-rodlok",
+                "ev-pn-land-ing-mvt-olivenolje"
+              ],
+              "note": "Delskår 16.8/100 (rettens massevektede intensitet: 35.695205 m²/kg → 100 − 16·log2(1 + v)); re-normalisert andel 17 %"
+            },
+            {
+              "label": "Pesticid- og økotoksisk belastning",
+              "contribution": 7.562018887280885,
+              "value": 68.05816998552797,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-agb-ecotox-ing-rodlok",
+                "ev-agb-ecotox-ing-mvt-olivenolje",
+                "ev-agb-fb-ecotox-ing-mvt-balsamicoeddik"
+              ],
+              "note": "Delskår 68.1/100 (rettens massevektede intensitet: 29.899326 CTUe/kg → 100 − 16·log2(1 + v/10)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Vannbruk",
+              "contribution": 0,
+              "value": 0,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-watersc-ing-mvt-vannmelon",
+                "ev-pn-watersc-ing-mvt-feta",
+                "ev-pn-watersc-ing-rodlok",
+                "ev-pn-watersc-ing-mvt-olivenolje",
+                "ev-agb-fb-watersc-ing-mvt-balsamicoeddik"
+              ],
+              "note": "Delskår 0.0/100 (rettens massevektede intensitet: 80615.20241 L-ekv/kg (knapphetsvektet) → 100 − 16·log2(1 + v/1000)); re-normalisert andel 11 %"
+            },
+            {
+              "label": "Biodiversitet og avskoging",
+              "contribution": 14.580335731414864,
+              "value": 65.6115107913669,
+              "weight": 0.2222222222222222,
+              "evidenceIds": [
+                "ev-deduce-bio-ing-mvt-feta",
+                "ev-deduce-bio-ing-rodlok",
+                "ev-deduce-bio-ing-mvt-olivenolje"
+              ],
+              "note": "Delskår 65.6/100 (rettens massevektede intensitet: massevektet avskogings-risikoflagg 65.6/100 (DeDuCE-tier; ikke per-kg)); re-normalisert andel 22 %"
+            },
+            {
+              "label": "Eutrofiering og forsuring",
+              "contribution": 6.665942593989134,
+              "value": 59.993483345902206,
+              "weight": 0.1111111111111111,
+              "evidenceIds": [
+                "ev-pn-so2e-ing-mvt-vannmelon",
+                "ev-pn-so2e-ing-mvt-feta",
+                "ev-pn-so2e-ing-rodlok",
+                "ev-pn-so2e-ing-mvt-olivenolje",
+                "ev-pn-po4e-ing-mvt-vannmelon",
+                "ev-pn-po4e-ing-mvt-feta",
+                "ev-pn-po4e-ing-rodlok",
+                "ev-pn-po4e-ing-mvt-olivenolje"
+              ],
+              "note": "Delskår 60.0/100 (rettens massevektede intensitet: snitt av 67.74621 g SO2e/kg → 100 − 15·log2(1 + v/10) og 41.889041 g PO4e/kg → 100 − 15·log2(1 + v/10)); re-normalisert andel 11 %"
+            }
+          ],
+          "evidenceIds": [
+            "ev-pn-co2e-ing-mvt-vannmelon",
+            "ev-pn-co2e-ing-mvt-feta",
+            "ev-pn-co2e-ing-rodlok",
+            "ev-pn-co2e-ing-mvt-olivenolje",
+            "ev-agb-fb-co2e-ing-mvt-balsamicoeddik",
+            "ev-pn-land-ing-mvt-vannmelon",
+            "ev-pn-land-ing-mvt-feta",
+            "ev-pn-land-ing-rodlok",
+            "ev-pn-land-ing-mvt-olivenolje",
+            "ev-agb-ecotox-ing-rodlok",
+            "ev-agb-ecotox-ing-mvt-olivenolje",
+            "ev-agb-fb-ecotox-ing-mvt-balsamicoeddik",
+            "ev-pn-watersc-ing-mvt-vannmelon",
+            "ev-pn-watersc-ing-mvt-feta",
+            "ev-pn-watersc-ing-rodlok",
+            "ev-pn-watersc-ing-mvt-olivenolje",
+            "ev-agb-fb-watersc-ing-mvt-balsamicoeddik",
+            "ev-deduce-bio-ing-mvt-feta",
+            "ev-deduce-bio-ing-rodlok",
+            "ev-deduce-bio-ing-mvt-olivenolje",
+            "ev-pn-so2e-ing-mvt-vannmelon",
+            "ev-pn-so2e-ing-mvt-feta",
+            "ev-pn-so2e-ing-rodlok",
+            "ev-pn-so2e-ing-mvt-olivenolje",
+            "ev-pn-po4e-ing-mvt-vannmelon",
+            "ev-pn-po4e-ing-mvt-feta",
+            "ev-pn-po4e-ing-rodlok",
+            "ev-pn-po4e-ing-mvt-olivenolje"
+          ],
+          "caveats": [
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Ikke vurdert ennå (gjelder alle oppskrifter likt, så det trekker ikke ned sikkerheten): norsk logistikk, sesong og kjølekjede."
+          ]
+        },
+        "isExampleData": false
+      },
+      {
+        "subjectType": "recipe",
+        "subjectId": "recipe-gresk-salat",
+        "dimension": "ethics",
+        "basis": "unspecified",
+        "value": 46.13294556917445,
+        "confidence": 0.3263142615064719,
+        "formulaVersion": "ethics-recipe@1.1.0",
+        "dataVersion": "ethics-recipe-composition@1.1.0",
+        "computedAt": "2026-07-06T05:48:46.773Z",
+        "explanation": {
+          "summary": "Rettens etikkskår (ethics-recipe@1.1.0): geometrisk middel av rettens delskårer (dyrevelferd ikke vurdert).",
+          "factors": [
+            {
+              "label": "Helse (rett)",
+              "contribution": 51.74464893981798,
+              "value": 51.74464893981798,
+              "weight": 0.5,
+              "evidenceIds": [],
+              "note": "51.7/100 (health-recipe@1.3.0)"
+            },
+            {
+              "label": "Miljø (rett)",
+              "contribution": 41.129831016221374,
+              "value": 41.129831016221374,
+              "weight": 0.5,
+              "evidenceIds": [],
+              "note": "41.1/100 (environment-recipe@1.1.0)"
+            }
+          ],
+          "evidenceIds": [],
+          "caveats": [
+            "Sammenstilling av rettens delskårer med vedtatt formel: 100 × (Helse/100)^0,50 × (Miljø/100)^0,50.",
+            "Manglende data holder ikke oppskriften tilbake: retten vises uansett, men skår/confidence reflekterer hvor mye som faktisk er kildebelagt.",
+            "Dyrevelferd ikke vurdert (mangler data): Retten har dyrevelferds-relevante ingredienser (Feta), men ingen har kildebelagt velferdsdata ennå – dyrevelferd er ikke vurdert (ikke en dårlig skår). Etikk er beregnet uten dyrevelferd og er derfor mer usikker."
+          ]
+        },
+        "isExampleData": false
+      }
+    ],
     "tags": [
       "salat",
       "vegetar"
     ],
-    "status": "draft",
+    "status": "published",
     "isExampleData": false,
     "createdAt": "2026-07-03T07:16:30.929Z",
-    "updatedAt": "2026-07-06T06:04:47.993Z"
+    "updatedAt": "2026-07-06T05:48:51.540Z"
   },
   "sourceIngredientLines": [
     "200 g vannmelon",

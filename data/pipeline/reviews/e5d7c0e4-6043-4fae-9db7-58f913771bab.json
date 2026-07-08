@@ -6,31 +6,27 @@
     "noncriticalFindings": [
       {
         "category": "skjult_usikkerhet",
-        "detail": "Dyrevelferd er ikke vurdert (yoghurt-utkastet mangler registrert kildedyr), og etikkskåren (71,1) er derfor beregnet uten velferdsdimensjonen med kun 24 % konfidens. Dette er ærlig fremstilt i forklaring og forbehold, men velferden bør registreres (melkeku) så etikken re-beregnes."
+        "detail": "Redaksjonens beskjed «Bruk dyrevelferdsdata for melkeku» for yoghurten (linje 1) er ikke effektuert i denne kjøringen – dyrevelferd står fortsatt som «ikke vurdert». Dette er transparent flagget (etikk-confidence 28 %, geometrisk middel av kun helse og miljø), så det overtolker ikke, men velferdsdimensjonen mangler fortsatt kilde og bør hentes via det egne velferds-kildesporet før etikkskåren kan regnes som komplett."
       },
       {
-        "category": "kildevalg",
-        "detail": "Yoghurtens næring er et deklarativt datalån fra «Yoghurt, naturell» (matvarekode 01.011) – samme vare hentet målrettet fra Matvaretabellen. Lånet er sporbart og legitimt, men yoghurt-utkastet bør på sikt kanoniseres til ing-mvt-yoghurt så lånet kan avvikles."
+        "category": "skjult_usikkerhet",
+        "detail": "Miljø (confidence 40 %) og etikk (confidence 28 %) er lave. Tallene 76,0 og 69,7 ser mer presise ut enn grunnlaget tilsier; forklaringen oppgir riktignok confidence eksplisitt, men leseren bør ikke lese én desimals presisjon som robusthet."
       },
       {
-        "category": "enhetskonvertering",
-        "detail": "1½ cups yoghurt er omregnet til 360 ml (1 cup = 240 ml) og 4 hvitløksfedd til 12 g (3 g/fedd) – begge standard, sporbare omregninger. Agurk (2 stk) løses via standardvekt fra Matvaretabellens porsjonsdata; massedekningen (75 %) er ærlig oppgitt."
+        "category": "annet",
+        "detail": "Skårene er beregnet fra rå råvarer inkludert 1 ts salt og lett salting av agurken. For en kald, rå rett som tzatziki er dette rimelig nær sluttproduktet, men saltbidraget til «uheldig næringsbelastning» (bidrag 30,9) avhenger av hvor mye av saltet som faktisk følger med etter at agurkvæsken er rennet av – et grovt estimat, ikke en presis verdi."
       }
     ],
-    "requiredActions": [],
+    "requiredActions": [
+      "Hent kildebelagt dyrevelferdsdata for yoghurt (melkeku) via velferds-kildesporet og reassess, slik at etikkskåren kan inkludere dyrevelferd."
+    ],
     "publishBlockers": []
   },
   "decision": {
-    "status": "hold",
-    "blockers": [
-      "Mengde i fritekstnotat (linje 3)",
-      "Valgfri ingrediens (linje 5)",
-      "Uklar/uspesifisert mengde (linje 7)",
-      "Valgfri ingrediens (linje 8)",
-      "Uklar/uspesifisert mengde (linje 8)"
-    ],
+    "status": "publish",
+    "blockers": [],
     "notes": [
-      "Lav samlet confidence (0.2431758201822421 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
+      "Lav samlet confidence (0.2831597582435043 < 0.4); publiseres med «Ikke vurdert»/«Foreløpig» på tynne dimensjoner og rangeres sist.",
       "Skeptiker-agenten ga 'pass_with_warnings'."
     ]
   }

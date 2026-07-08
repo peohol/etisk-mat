@@ -16,7 +16,6 @@ import {
   detectRecipeShapeReviewIssues,
   detectUncertainIngredientMatchReviewIssues,
   detectUnusedIngredientReviewIssues,
-  noteContainsQuantity,
   reviewIssueGateLabel,
   UNCERTAIN_MATCH_CONFIDENCE_THRESHOLD,
   type DataCoverageLine,
@@ -60,73 +59,65 @@ function gatherStep(positions: number[]): RecipeStep {
   };
 }
 
-describe("noteContainsQuantity", () => {
-  it("flagger ulovlige mengde-/volum-/vekt-notater", () => {
-    for (const note of [
-      "ca. 2 kopper",
-      "omtrent 100 g",
-      "1 håndfull",
-      "litt ekstra",
-      "en klype",
-      "rikelig",
-      "ca 5 dl",
-      "2 ss, smeltet",
-    ]) {
-      expect(noteContainsQuantity(note), note).toBe(true);
-    }
-  });
-
-  it("godtar lovlige forberedelses-notater", () => {
-    for (const note of [
-      "uten frø",
-      "finhakket",
-      "revet",
-      "romtemperert",
-      "avrent",
-      "delt i to",
-      "skåret i grove biter",
-      "i ingefær",
-    ]) {
-      expect(noteContainsQuantity(note), note).toBe(false);
-    }
-  });
-});
-
-describe("detectRecipeShapeReviewIssues", () => {
-  it("flagger optional, unspecifiedQuantity og mengde-i-note – men ikke rene notater", () => {
+describe("detectRecipeShapeReviewIssues (ADR 0173: kun uklar mengde)", () => {
+  it("flagger KUN uspesifisert mengde – ikke optional eller mengde-i-notat", () => {
     const issues = detectRecipeShapeReviewIssues(
       "cand-1",
       [
         line({ ingredientId: "ing-salt", unspecifiedQuantity: true }),
-        line({ ingredientId: "ing-lok", optional: true }),
-        line({ ingredientId: "ing-tomat", note: "ca. 2 kopper, uten frø" }),
-        line({ ingredientId: "ing-egg", note: "romtemperert" }),
+        // Valgfri MED tydelig mengde → ikke flagget (fullt publiserbar).
+        line({ ingredientId: "ing-lok", displayQuantity: 1, displayUnit: "stk", optional: true }),
+        // Notat med mengde-token, men linjen har en tydelig mengde → notat er ren info, ikke flagget.
+        line({ ingredientId: "ing-tomat", displayQuantity: 2, displayUnit: "stk", note: "ca. 2 kopper" }),
       ],
       TS,
     );
-    expect(issues.map((i) => i.kind)).toEqual([
-      "ill_defined_quantity",
-      "optional_ingredient",
-      "quantity_in_note",
-    ]);
-    expect(issues.every((i) => i.severity === "blocker")).toBe(true);
+    expect(issues.map((i) => i.kind)).toEqual(["ill_defined_quantity"]);
+    expect(issues[0]?.severity).toBe("blocker");
+  });
+
+  it("valgfri ingrediens med tydelig mengde gir INGEN kort (Sitronsaft 4 ss, valgfritt)", () => {
+    expect(
+      detectRecipeShapeReviewIssues(
+        "cand-1",
+        [line({ ingredientId: "ing-sitronsaft", optional: true, displayQuantity: 4, displayUnit: "ss" })],
+        TS,
+      ),
+    ).toEqual([]);
+  });
+
+  it("mengde i notat gir INGEN kort når linjen har en strukturert mengde (bytteforslag)", () => {
+    expect(
+      detectRecipeShapeReviewIssues(
+        "cand-1",
+        [
+          line({
+            ingredientId: "ing-mvt-dill",
+            displayQuantity: 1,
+            displayUnit: "ss",
+            note: "kan byttes med ¼ ss estragon",
+          }),
+        ],
+        TS,
+      ),
+    ).toEqual([]);
   });
 
   it("kobler issuet til riktig linje og ingrediens, med deterministisk id", () => {
     const [issue] = detectRecipeShapeReviewIssues(
       "cand-1",
-      [line({ ingredientId: "ing-lok", optional: true })],
+      [line({ ingredientId: "ing-salt", unspecifiedQuantity: true })],
       TS,
     );
     expect(issue?.subjectType).toBe("recipe_line");
     expect(issue?.candidateId).toBe("cand-1");
-    expect(issue?.ingredientId).toBe("ing-lok");
+    expect(issue?.ingredientId).toBe("ing-salt");
     expect(issue?.linePosition).toBe(0);
-    expect(issue?.id).toBe("issue-cand-1-optional_ingredient-line0");
+    expect(issue?.id).toBe("issue-cand-1-ill_defined_quantity-line0");
   });
 
   it("er deterministisk for samme inndata", () => {
-    const lines = [line({ ingredientId: "ing-lok", optional: true })];
+    const lines = [line({ ingredientId: "ing-salt", unspecifiedQuantity: true })];
     expect(detectRecipeShapeReviewIssues("cand-1", lines, TS)).toEqual(
       detectRecipeShapeReviewIssues("cand-1", lines, TS),
     );

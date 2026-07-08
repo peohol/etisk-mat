@@ -9,6 +9,7 @@ import type { IngredientCategory } from "@etisk-mat/domain";
 import { useDragReorder } from "@/components/dnd/useDragReorder";
 import type { UseDragReorderResult } from "@/components/dnd/useDragReorder";
 import { useCategoryDrag } from "@/components/dnd/useCategoryDrag";
+import { withActionLoading } from "@/components/NavigationLoader";
 import {
   createFoodCategory,
   deleteFoodCategory,
@@ -222,7 +223,8 @@ export function IngredientCategoryBrowser({
       prev.map((category) => (category.id === id ? { ...category, name: trimmed } : category)),
     );
     startTransition(async () => {
-      const result = await renameFoodCategory({ id, name: trimmed });
+      // Vis den delte lasteindikatoren mens navneendringen lagres (knappehandling, ikke dra-og-slipp).
+      const result = await withActionLoading(() => renameFoodCategory({ id, name: trimmed }));
       if (!result.ok) setError(result.error);
     });
   }
@@ -231,7 +233,8 @@ export function IngredientCategoryBrowser({
     const trimmed = name.trim();
     if (trimmed.length === 0) return;
     startTransition(async () => {
-      const result = await createFoodCategory(trimmed);
+      // Vis den delte lasteindikatoren mens den nye kategorien opprettes.
+      const result = await withActionLoading(() => createFoodCategory(trimmed));
       if (!result.ok) {
         setError(result.error);
         return;
@@ -266,7 +269,8 @@ export function IngredientCategoryBrowser({
     setCats((prev) => prev.filter((candidate) => candidate.id !== category.id));
 
     startTransition(async () => {
-      const result = await deleteFoodCategory({ id: category.id });
+      // Vis den delte lasteindikatoren mens kategorien slettes.
+      const result = await withActionLoading(() => deleteFoodCategory({ id: category.id }));
       if (!result.ok) setError(result.error);
     });
   }

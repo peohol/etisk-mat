@@ -9,16 +9,27 @@ import {
   RecipeReviewDecisionType,
   ReviewResolutionAction,
   allowedBasesForValueUnit,
+  isRequeueDrivenAction,
   openBlockerIssues,
   type ReviewResolution,
   type ReviewResolutionAction as ReviewResolutionActionType,
   type ReviewResolutionSnapshot,
 } from "@etisk-mat/domain";
 import {
+  buildPublishedCorpusRepositoriesFromClient,
+  createFixtureIdToUuidMapper,
+  evaluateLiveProjectionGuard,
+  loadLiveCatalogAllowlist,
+  loadPipelineCorpus,
+  projectPublishedRecipe,
+} from "@etisk-mat/repository";
+import {
   buildRecipeReviewDecision,
   isCandidateAwaitingReview,
   loadCandidateRecipe,
 } from "@/data/recipe-review";
+import { findPipelineDir } from "@/data/pipeline-admin";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   buildReviewResolution,
   loadReviewIssuesForCandidate,
@@ -128,6 +139,15 @@ export async function resolveIssue(formData: FormData): Promise<void> {
   const parsed = parseResolutionForm(formData);
   if (!candidateId || !parsed.ok) finish(candidateId, "issue_error", { anchor: "problemer" });
   const { issueId, action, freeText, structuredPayload, notes } = parsed;
+
+  // Fail-closed (ADR 0170): requeue-drevne handlinger (requeue/set_quantity/choose_match/enter_data/
+  // borrow_data/link_subrecipe) forutsetter en re-skåring som bare skjer for `needs_review`-kandidater.
+  // Er kandidaten flyttet videre (f.eks. publisert), ville en lagret resolusjon skjult det åpne issuet
+  // fra køen (`pendingReviewIssues`) mens apply-laget fail-closer den – datahullet maskert (Codex P1).
+  // Belte-og-bukser med UI-filteret (`availableResolutionActions`): avvis lagring også server-side.
+  if (isRequeueDrivenAction(action) && !isCandidateAwaitingReview(candidateId)) {
+    finish(candidateId, "issue_not_requeueable", { anchor: "problemer" });
+  }
 
   const repo = getReviewResolutionRepository();
   if (!repo) finish(candidateId, "nostore", { anchor: "problemer" });
@@ -401,6 +421,84 @@ export async function requestPipelineRun(formData: FormData): Promise<void> {
   const status =
     result.outcome === "sent" ? "run_sent" : result.outcome === "skipped" ? "run_skipped" : "run_failed";
   finish(candidateId, status, { anchor: "ny-kjoring" });
+}
+
+/**
+ * «Gjør synlig på nettstedet» (ADR 0172): projiser ÉN ferdig publisert oppskrift til den live
+ * katalogen (Supabase) med ett klikk, så en ikke-teknisk redaktør slipper den manuelle seed-workflowen.
+ * Gjenbruker seed-logikken (`projectPublishedRecipe`), arver dev-seed-vaktene
+ * (`evaluateLiveProjectionGuard`) og upserter KUN denne oppskriften – andre live oppskrifter er urørt.
+ * Krav: oppskriften må være `published` OG stå på den committede live-katalog-allowlisten (ADR 0157),
+ * ellers ville en senere avstemmende seed slettet den igjen. Utfallet vises på menneskelig norsk.
+ */
+export async function makeRecipeLive(formData: FormData): Promise<void> {
+  await assertAdminAction();
+  const candidateId = String(formData.get("candidateId") ?? "").trim();
+  // `finish` returnerer `never` (redirect), så disse tidlige utgangene narrower `recipe`/`client` under.
+  if (!candidateId) finish(candidateId, "live_error", { anchor: "synlighet" });
+
+  const recipe = loadCandidateRecipe(candidateId);
+  if (!recipe) finish(candidateId, "live_error", { anchor: "synlighet" });
+
+  const guard = evaluateLiveProjectionGuard({
+    SUPABASE_URL: process.env.SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    ALLOW_LIVE_PROJECTION: process.env.ALLOW_LIVE_PROJECTION,
+    DISABLE_LIVE_PROJECTION: process.env.DISABLE_LIVE_PROJECTION,
+  });
+  if (guard.mode !== "write") {
+    // Logg HVORFOR det ble blokkert (host + generiske grunner, aldri nøkkelen) for diagnostikk.
+    console.warn(
+      `makeRecipeLive blokkert (mål: ${guard.targetHost ?? "ukjent"}): ${guard.reasons.join("; ")}`,
+    );
+    finish(candidateId, "live_disabled", { anchor: "synlighet" });
+  }
+
+  const client = createSupabaseAdminClient();
+  if (!client) finish(candidateId, "live_nostore", { anchor: "synlighet" });
+
+  let status = "live_error";
+  let slug: string | undefined;
+  try {
+    const pipelineDir = findPipelineDir();
+    const result = await projectPublishedRecipe(
+      buildPublishedCorpusRepositoriesFromClient(client),
+      {
+        recipeId: recipe.id,
+        mapId: createFixtureIdToUuidMapper(),
+        raw: loadPipelineCorpus(pipelineDir),
+        allowlist: loadLiveCatalogAllowlist(pipelineDir),
+      },
+    );
+    if (result.status === "not_allowlisted") {
+      status = "live_not_allowlisted";
+    } else if (result.status === "not_published" || result.status === "not_found") {
+      status = "live_not_published";
+    } else if (result.wrote) {
+      status = "live_ok";
+      slug = recipe.slug;
+    } else {
+      // `ready` men ikke skrevet = en DETERMINISTISK datafeil (invariant/FK), ikke en forbigående
+      // feil. Skill den fra `live_error` («prøv igjen») så admin ikke klikker i evig sirkel, og logg
+      // hva som feilet for teknisk oppfølging.
+      console.warn(
+        `makeRecipeLive: kunne ikke gjøre "${recipe.id}" synlig (datafeil): ${result.errors.join("; ")}`,
+      );
+      status = "live_blocked_data";
+    }
+  } catch (error) {
+    console.error("makeRecipeLive: uventet feil ved projisering:", error);
+    status = "live_error";
+  }
+
+  if (status === "live_ok") {
+    // Tøm bufrene så oppskriften slår igjennom i katalogen umiddelbart (forsiden er ISR-bufret).
+    revalidatePath("/oppskrifter");
+    revalidatePath("/sok");
+    if (slug) revalidatePath(`/oppskrifter/${slug}`);
+  }
+  finish(candidateId, status, { anchor: "synlighet" });
 }
 
 /** Angre en beslutning: legg kandidaten tilbake i køen (sletter Supabase-raden for kandidaten). */

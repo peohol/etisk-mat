@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "ingredientId": "ing-mvt-feta",
+    "sourceAnimal": "geit",
+    "rationale": "Matvaretabellen-varen bak denne ingrediensen er «Feta, ost med geitmelk» (matvarekode 01.188), altså en geitemelkost, så kildedyret er geit. Admins review-instruks ber dessuten om å bruke det kildedyret med verst velferd når feta er saue-/geitemelk – geit gir lavest samlet velferd – så geit er riktig på begge grunnlag."
+  }
+]

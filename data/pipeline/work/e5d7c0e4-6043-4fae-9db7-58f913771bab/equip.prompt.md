@@ -1,4 +1,4 @@
-# Oppgave (versjon guided-step-generation@0.6.0)
+# Oppgave (versjon guided-step-generation@0.7.0)
 Gjør oppskriften under om til STRUKTURERTE steg for en veiledet matlagingsmodus. Produser ETT
 JSON-objekt med formen beskrevet under «Utdata-form», der `steps` er en ordnet liste der hvert
 element validerer mot RecipeStep-skjemaet i @etisk-mat/domain.
@@ -39,8 +39,13 @@ Bygg stegene i denne rekkefølgen, slik at brukeren klargjør alt før varmebeha
 - R6: Krydder kan kun deles med annet krydder som tilsettes samtidig; aldri i samme beholder
   som ikke-krydderingredienser.
 - R7: Væsker kan kun deles med andre væsker som tilsettes samtidig.
-- R8: Utstyrslisten skal være komplett (inkludert alle beholderne fra R1–R7), og
-  tilberedingstrinnene skal referere utstyret slik at brukeren vet hva som brukes når.
+- R8: Utstyrslisten skal være komplett (inkludert alle beholderne fra R1–R7). Trinnene skal
+  referere IKKE-IMPLISITT utstyr (mellomlagringsbeholdere, kokekar, ovn og spesialutstyr som
+  blender, mandolin, foodprosessor) slik at brukeren vet hva som brukes når. Selvforklarende
+  standardredskap (kniv, skjærefjøl, rivjern, måleskjeer, kjøkkenvekt, stekepanne, stekespade)
+  skrives derimot IKKE inn i trinnteksten – de står KUN på lista (R11/R13). Skillet: er bruken
+  gitt av selve handlingen? → implisitt, kun på lista. Krever den en forklaring (en beholder å
+  fylle, et apparat å slå på)? → skriv den inn i trinnet OG på lista. Dette motsier ikke R11/R13.
 - R9: Anta standard kjøkkenutstyr; ikke innfør spesialutstyr uten grunnlag i trinnene.
 - R10: UTLED IMPLISITT UTSTYR fra handlingene, selv når oppskriften ikke nevner det:
   kutting/hakking/deling → kniv + skjærefjøl; koking → kjele/gryte; steking → stekepanne
@@ -104,6 +109,14 @@ RecipeStep-skjemaet.
 - Ikke dikt opp ingredienser eller steg som ikke følger av oppskriften.
 - Tolkningen er en modell-vurdering: sett `confidence` og `status: "needs_review"` i konvolutten.
 
+## Beskjeder fra redaksjonen (FØLG DISSE)
+Oppskriften er vurdert manuelt, og redaksjonen har lagt igjen beskjeder til denne
+kjøringen. Følg dem så langt de er forenlige med reglene over (reglene går foran):
+- Mangler dyrevelferdsdata (linje 1): Bruk dyrevelferdsdata for melkeku.
+- Mangler miljødata (linje 1): Bruk miljødata for yoghurt.
+- Mangler miljødata (linje 3): Hvis P&N eller de andre kildene ikke har miljødata for dill spesifikt, se om de har noe for en mer overordnet kategori av urter.
+- Manglende kcal-skalering: Dette skal fungere nå som konkrete mengder er lagt inn for alle ingredienser.
+
 ## Oppskrift: Tzatziki
 Ingredienser (posisjon i klammer):
   [0] 360 ml Yoghurt naturell, kategori: meieri
@@ -112,8 +125,8 @@ Ingredienser (posisjon i klammer):
   [3] 2 ss Olivenolje, kategori: fett_olje
   [4] 4 ss Sitronsaft, kategori: frukt
   [5] 2 stk Agurk (små), kategori: grønnsak
-  [6] Salt (etter smak), kategori: krydder_urter
-  [7] Pepper (etter smak), kategori: krydder_urter
+  [6] 1 ts Salt (etter smak), kategori: krydder_urter
+  [7] 0.25 ts Pepper (etter smak), kategori: krydder_urter
 
 Fremgangsmåte (fritekst):
   1. La yoghurten renne av i en sil eller et klede i cirka 3 timer.

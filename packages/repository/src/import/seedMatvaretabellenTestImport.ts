@@ -141,11 +141,21 @@ export interface PreparedMatvaretabellenImport {
 export interface PrepareMatvaretabellenOptions {
   /** Map hver fixture-id (entitets-id-er + referanser) til en lagrings-id. Standard: identitet. */
   mapId?: IdMapper;
+  /**
+   * Begrens importsettet til KUN disse ingrediens-id-ene (i lagrings-/remappet form) + deres FK-lukning
+   * (bevis, attributt-provenance, kilde-snapshots). Brukes av `projectPublishedRecipe` (ADR 0172) til å
+   * FK-grunnlegge kun ingrediensene ÉN oppskrift faktisk trenger, i stedet for hele korpuset – da går
+   * en «gjør synlig»-projisering fra tusenvis av sekvensielle skrivinger (timeout-fare) til noen titalls.
+   * `undefined` = hele korpuset (full-seeden). Ukjente id-er ignoreres stille (den delte
+   * invariantsjekken fanger en oppskriftslinje som peker på en ingrediens som ikke ble grunnlagt).
+   */
+  retainIngredientIds?: ReadonlySet<string>;
 }
 
 /**
  * Bygger og (eventuelt) remapper hele importsettet UTEN å skrive noe. Kobler `provenanceRunId` på
- * alle entiteter. Ren funksjon – ingen nettverk, ingen DB.
+ * alle entiteter. Ren funksjon – ingen nettverk, ingen DB. Når `retainIngredientIds` er satt, smalnes
+ * settet til de oppgitte ingrediensene + FK-lukningen deres.
  */
 export function prepareMatvaretabellenTestImport(
   options: PrepareMatvaretabellenOptions = {},
@@ -171,13 +181,62 @@ export function prepareMatvaretabellenTestImport(
     ),
   };
 
+  const narrowed = narrowImportToIngredients(importData, sourceSnapshots, options.retainIngredientIds);
+
   return {
     sourceRecord,
-    sourceSnapshots,
+    sourceSnapshots: narrowed.sourceSnapshots,
     provenanceRun,
-    importData,
+    importData: narrowed.importData,
     expectedSourceRecordId: sourceRecord.id,
     runId,
+  };
+}
+
+/**
+ * Smalner et (remappet) importsett til KUN de oppgitte ingrediensene + FK-lukningen deres: bevisene
+ * ingrediensene/attributt-provenansen refererer, attributt-provenansen for ingrediensene, og kilde-
+ * snapshotene disse igjen peker på. Beholder invariantene `persistMatvaretabellenImport` håndhever
+ * (alle refererte `evidenceIds` finnes i settet). `retain === undefined` returnerer settet uendret.
+ */
+function narrowImportToIngredients(
+  importData: MatvaretabellenImportData,
+  sourceSnapshots: SourceMetadata[],
+  retain: ReadonlySet<string> | undefined,
+): { importData: MatvaretabellenImportData; sourceSnapshots: SourceMetadata[] } {
+  if (retain === undefined) return { importData, sourceSnapshots };
+
+  const keptIngredients = importData.ingredients.filter((ingredient) => retain.has(ingredient.id));
+  const keptAttributeProvenance = importData.attributeProvenance.filter((attribute) =>
+    retain.has(attribute.subjectId),
+  );
+
+  // Alle bevis ingrediensene ELLER attributt-provenansen viser til må være med (harde FK-er +
+  // invariantsjekken i persist). Mass-beviset ligger f.eks. utenfor ingrediensens nærings-`evidenceIds`,
+  // men refereres av attributt-provenansen – union-en fanger det.
+  const keptEvidenceIds = new Set<string>();
+  for (const ingredient of keptIngredients) {
+    for (const evidenceId of ingredient.evidenceIds) keptEvidenceIds.add(evidenceId);
+  }
+  for (const attribute of keptAttributeProvenance) {
+    for (const evidenceId of attribute.evidenceIds) keptEvidenceIds.add(evidenceId);
+  }
+  const keptEvidence = importData.evidence.filter((evidence) => keptEvidenceIds.has(evidence.id));
+
+  const keptSnapshotIds = new Set<string>();
+  for (const evidence of keptEvidence) keptSnapshotIds.add(evidence.source.id);
+  for (const attribute of keptAttributeProvenance) {
+    for (const sourceId of attribute.sourceIds) keptSnapshotIds.add(sourceId);
+  }
+  const keptSnapshots = sourceSnapshots.filter((snapshot) => keptSnapshotIds.has(snapshot.id));
+
+  return {
+    importData: {
+      ingredients: keptIngredients,
+      evidence: keptEvidence,
+      attributeProvenance: keptAttributeProvenance,
+    },
+    sourceSnapshots: keptSnapshots,
   };
 }
 
@@ -209,6 +268,7 @@ export async function seedMatvaretabellenTestImport(
   options: PrepareMatvaretabellenOptions = {},
 ): Promise<SeedMatvaretabellenResult> {
   const prepared = prepareMatvaretabellenTestImport(options);
+  // Ved et smalnet sett kan enkelte snapshots falle bort; vi skriver kun de gjenværende (under).
 
   await repositories.sourceRecords.upsert(prepared.sourceRecord);
   for (const snapshot of prepared.sourceSnapshots) {

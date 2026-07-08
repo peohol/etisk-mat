@@ -43,6 +43,14 @@ export const INGREDIENT_DATA_BORROWS: readonly IngredientDataBorrow[] = [
       "Vineddik har ingen egen oppføring i Matvaretabellen; eplecidereddik er en ernæringsmessig " +
       "nær identisk eddik (~5 % eddiksyre, ubetydelig næringsinnhold) med samme tetthet.",
   },
+  {
+    ingredientId: "ing-rodlok",
+    nutritionFromId: "ing-mvt-lok",
+    densityFromId: "ing-mvt-lok",
+    rationale:
+      "Rødløk er en løksort uten egen oppføring i Matvaretabellen; ernærings- og tetthetsmessig " +
+      "behandles den som løk (ing-mvt-lok), i tråd med etablert praksis (coleslaw).",
+  },
 ].map((borrow) => IngredientDataBorrow.parse(borrow));
 
 // Håndhev at hver utlåner finnes i Matvaretabellen-korpuset. Et lån som peker på en ukjent utlåner

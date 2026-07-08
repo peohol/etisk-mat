@@ -187,6 +187,89 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   vise en slettet ingrediens til koden der oppdateres; sletting rydder ikke opp tilhørende
   admin-overlegg (datalån/kildedyr/visningsnavn/hull-hint) på andre tabeller; ingen UI-vei for å
   angre en sletting (samme modenhet som oppskriftenes `deleted`-tilstand).
+- ✅ **Rødløk som egen ingrediens som deler løks data (2026-07-06, ADR 0169):** «Gresk salat» satt fast
+  på et rødt kort fordi rødløk ble matchet til «Løk» med bare 75 % sikkerhet (under 80 %-terskelen,
+  ADR 0118), og kortet gjenoppsto ved hver kjøring. Løst ved å opprette **rødløk** (`ing-rodlok`) som
+  egen kanonisk ingrediens som henter løks data per dimensjon fra løks egne kilder: næring + tetthet
+  via datalån (ADR 0130), standardvekt per stk (160 g, føres på utkastet – kan ikke lånes), miljø via
+  samme P&N-produkt «Onions & Leeks» + økotoks + biodiversitet (ny allowlist `PIPELINE_NON_MVT_ENV_IDS`
+  slipper ikke-`ing-mvt-`-ingrediensen gjennom miljøporten), og pris fra samme Kassalapp-rad. Retten
+  skårer nå identisk med løk på verdi (helse 51,7 / miljø 34,3 / etikk 42,1); helse-/etikk-sikkerheten
+  er marginalt lavere fordi næringen er lånt (den ærlige kostnaden ved lån). Gresk salat er publisert.
+  Publiseringen krevde også miljødekning for tre andre ingredienser som aldri hadde vært i en publisert
+  oppskrift før (fremtidsvakt ADR 0107): vannmelon → P&N «Other Fruit», balsamicoeddik → AGRIBALYSE-
+  eddikproxy, havsalt → dokumentert miljø-hull (som salt/pepper).
+  **Neste (bevisst uløst, notert i ADR 0169):** `choose_match` oppdaterer ikke kanoniseringsartefaktet,
+  så et usikkert kort kan gjenoppstå ved re-kjøring selv etter at admin har valgt en match – en generell
+  fiks (menneskelig valg overstyrer maskinens sikkerhet) hører hjemme i et eget arbeid.
+- ✅ **Ett-klikks «gjør synlig i katalogen» for admin (2026-07-07, ADR 0172):** ~~En publisert oppskrift
+  sto strandet mellom vurderingskøen og katalogen – den forsvant fra `needs_review` uten å dukke opp i
+  `/oppskrifter` (katalogen leses live fra Supabase, som kun seedes av en manuell workflow; merge til
+  main seeder aldri). «Gresk salat» (ADR 0169/#496) måtte gjøres live manuelt via seed-workflowen.~~ **Løst:**
+  en admin-autentisert server-action `makeRecipeLive` projiserer ÉN publisert oppskrift til den live
+  katalogen umiddelbart med ett klikk, uten GitHub/terminal/Supabase. Knappen «Gjør synlig på nettstedet»
+  bor på vurderings-/detaljsiden (`/admin/pipeline/[candidateId]`, seksjonen «Synlighet i katalogen»), og
+  de som venter listes på `/admin/gaps` («Klar til å vises i katalogen»). Delt, ren projiseringsfunksjon
+  `projectPublishedRecipe` i `@etisk-mat/repository` GJENBRUKER seed-logikken (samme forberedelse,
+  Matvaretabellen-FK-grunnlag, FK-trygge skriverekkefølge via delt `persistPreparedCorpus`, og
+  invariantsjekker som `seedPublishedCorpus`) – men upserter KUN denne ene oppskriften (avstemmer/sletter
+  ikke andre). Krav: oppskriften må være `published` OG stå på den committede live-katalog-allowlisten
+  (ADR 0157), ellers forklarer UI-et hvorfor. Vakten `evaluateLiveProjectionGuard` arver dev-seed-vakten
+  (`evaluateDevSeedGuard`): opt-in `ALLOW_LIVE_PROJECTION` (repo-eier scoper til ikke-produksjon) + krav om
+  Supabase-URL/service-nøkkel; NODE_ENV utelates bevisst i web-runtime (Next tvinger `production` på alle
+  deploys – se ADR 0172). Deterministiske UUID-er + bevart `external_id`, ingen LLM-tall. Vitest-tester for
+  projiseringen + guarden + admin-oppgavelisten. Feil vises på menneskelig norsk, aldri en stacktrace.
+  **Repo-eier-oppsett (én gang):** sett `ALLOW_LIVE_PROJECTION=true` i Vercel Preview-miljøet for at knappen
+  skal skrive. **Bevisst uløst:** ingen «fjern fra katalogen/un-publish»-vei ennå (oppfølging).
+- ✅ **«Gjør synlig»-knappen: lasteindikator + lengre tidsgrense (2026-07-08, ADR 0172):** Med
+  `ALLOW_LIVE_PROJECTION=true` skjedde det tilsynelatende ingenting ved klikk på «Gjør synlig på
+  nettstedet» – ingen lasteindikator og hverken bekreftelse eller feilmelding. To årsaker: (1)
+  skjemaet manglet `FormBusyIndicator` (ADR/#503), så knappeklikket ga ingen umiddelbar
+  tilbakemelding; (2) projiseringen gjør en del sekvensielle databaseskrivinger (Matvaretabellen-
+  FK-grunnlag + oppskriften) som kunne overskride standard serverless-timeout (10 s) og drepe
+  forespørselen før den rakk å svare (→ ingen redirect → ingen melding). Fikset: `FormBusyIndicator`
+  lagt inne i skjemaet, og `export const maxDuration = 60` på ruten
+  (`/admin/pipeline/[candidateId]`). Codex P2: nødbremsen i `NavigationLoader` (30 s) kunne skjule
+  indikatoren midt i en 30–60 s projisering – gjort konfigurerbar (`slowActionMs`, satt til 65 s for
+  denne knappen). **Del 2 (etter preview-test):** selv med 60 s traff en ekte projisering taket (~1
+  min → feilgrensesnitt) fordi den grunnla HELE Matvaretabellen-korpuset (~1500 rader × 2 rundturer)
+  hvert klikk. Rettet i to trinn: (a) projiseringen grunnlegger nå KUN ingrediensene oppskriften
+  trenger (refererte korpus-ingredienser + datalån-utlånere) via `retainIngredientIds`-smalning; (b)
+  siden hver ingrediens drar med seg bevis/attributt-provenans (flere ekstra Supabase-rundturer per
+  rad) holdt ikke smalningen alene, så projiseringen sjekker nå hvilke ingredienser som MANGLER og
+  grunnlegger KUN dem – korpuset er stabilt referansedata som normalt alt ligger i dev-DB-en, så
+  normaltilfellet skriver 0 Matvaretabellen-rader og tar sekunder. Full-seeden er uendret.
+- ✅ **«Valgfri ingrediens» og «mengde i notat» blokkerer kun uten mengde (2026-07-07, ADR 0171):**
+  «Tzatziki» sto med to røde kort repo-eier mente var feil (også etter nye kjøringer): **Dill** (`1 ss`,
+  notat «kan byttes med ¼ ss estragon») fikk `quantity_in_note` fordi token-regexen fanget «ss» i
+  BYTTEFORSLAGET, selv om dillens egen mengde alt lå strukturert; og **Sitronsaft** (`4 ss`, valgfri)
+  fikk `optional_ingredient` selv med tydelig mengde. Begge var deterministiske falske blokkere som
+  gjenoppsto hver kjøring – ingen beslutning kunne fjerne dem (nettopp diskrepansen mellom admins valg
+  og flatens klar-for-publisering-vurdering). Fikset i `detectRecipeShapeReviewIssues`: det er
+  mengde-tvetydighet som stopper publisering, så `optional_ingredient`/`quantity_in_note` er `blocker`
+  KUN når linjen mangler en tydelig strukturert mengde; MED en mengde nedgraderes de til en
+  ikke-blokkerende `warning` (gult «bør sjekkes»-kort, teller ikke i publiseringsgaten). `optional` er
+  rent visning – ingen skåringsendring. Enhetstester for både blocker- og warning-utfallet.
+- ✅ **Kun uklar mengde gater review – notater og «valgfri» flagges ikke (2026-07-07, ADR 0173):**
+  oppfølging av ADR 0171 etter repo-eier-presisering: notater skal ikke spille NOEN rolle for
+  vurderingen (ren tilleggsinfo), og målet er så få røde/gule kort som mulig. `detectRecipeShapeReviewIssues`
+  genererer nå KUN `ill_defined_quantity`. `optional_ingredient` og `quantity_in_note` genereres ikke
+  lenger (verken rødt eller gult): `optional` er rent visning, og et mengde-token i et notat er
+  tilleggsinfo – gjemmer mengden seg reelt der, mangler linjen uansett en strukturert mengde og fanges
+  av `ill_defined_quantity`. Kindene beholdes i vokabularet for eldre committede artefakter (leses/løses
+  fortsatt), men regenereres ikke. `noteContainsQuantity`/token-regexen fjernet. Ingen skåringsendring.
+  Enhetstester + resolusjons-/CLI-tester (som konstruerer de pensjonerte kindene direkte).
+- ✅ **Tzatziki-regresjon i veiledede steg rettet – dørslag gjeninnført (2026-07-07):** da `equip`-steget
+  ble kjørt på nytt etter admins per-problem-resolusjoner (PR #506), mistet agurk-steget dørslaget –
+  agurken ble lagt rett i agurkbollen og «rennet av» der. En bolle drenerer ikke, så saltvæsken ble
+  liggende igjen og retten kunne bli vannete (Codex-funn på PR #506). Rettet via den LEGITIME CLI-veien,
+  ikke håndredigering av `steps/`/`recipes/`: den re-inntakbare kandidaten sto fortsatt `needs_review` i
+  fil-køen (PR #506 var ikke merget), så `apply-review-issues` re-køet den (`needs_review →
+  evidence_gathered`) og `equip` ble kjørt på nytt med en korrigert respons som legger agurken i et
+  DØRSLAG for avrenning før den has i agurkbollen (R10: lake/kokevann helles av → dørslag). Alle øvrige
+  forbedringer fra nyeste kjøring beholdt (containere, R1–R13); skår og ingredienser er uendret. Den
+  live katalogen oppdateres ved neste `seed:published-corpus` (etter merge) eller ett-klikks «Gjør
+  synlig på nettstedet» (ADR 0172).
 - ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
   igjen i `extracted`-status fra en tidligere kjøring. **Caprese-salat** kjørt HELT gjennom
   standardisering → dedup → kanonisering → bevis → skåring → forklaring → veiledede steg → skeptiker,
@@ -398,6 +481,34 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 > `valueSampleSize` på `EvidenceItem` bærer spennet gjennom `enter_data`, så ingredienssiden viser
 > «typisk X–Y kr/kg» også for gap-fylt pris. Bulgurgryn/egg får spenn + korrekt kilde ved neste
 > gap-fyll-kjøring (ingen retroaktiv DB-endring).
+> **Requeue-resolusjon krever en re-inntakbar kandidat (2026-07-07, ADR 0170 – Codex-funn på PR
+> #500): LØST.** `apply-review-issues` flippet før et requeue-drevet issue (requeue/set_quantity/
+> choose_match/enter_data/borrow_data/link_subrecipe) til `resolved` UANSETT kandidatstatus, mens
+> selve re-inntaket (`needs_review → evidence_gathered`) bare skjer for `needs_review`-kandidater.
+> For en publisert rett ble requeue dermed en no-op mens issuet forsvant fra admin-køen – datahullet
+> maskert (konkret: feta-velferdshullet på Gresk salat). Nå fail-closer planleggeren
+> (`planReviewResolutions`, nytt `canRequeue`-valg + `REQUEUE_DRIVEN_ACTIONS`/`isRequeueDrivenAction`)
+> requeue-drevne beslutninger når kandidaten ikke er re-inntakbar: issuet forblir `open`, ingen
+> oppskrift-/bevis-endring skrives, og CLI-en peker på riktig vei (`reassess`; dyrevelferd:
+> velferds-kildesporet + `reassess`). Ikke-requeue-drevne handlinger (dismiss/remove/edit_steps/
+> incorporate_subrecipe) er uendret. **Belte-og-bukser (Codex P1-oppfølging på #501):** admin-flaten
+> (`availableResolutionActions`) tilbyr ikke lenger `set_quantity`/`enter_data`/`borrow_data` på en
+> ikke-re-inntakbar kandidat (ellers ville en lagret resolusjon skjult det åpne issuet fra køen via
+> `pendingReviewIssues`), og `resolveIssue`-server-actionen avviser slike lagringer server-side.
+> Testdekket i `reviewResolutionPlan.test.ts` + `applyReviewIssuesCli.test.ts` + `review-issue.test.ts`.
+> Feta-hullet skal tettes via kildedyr-sporet (sau/geit), ikke requeue.
+> **Lasteindikator som klikk-tilbakemelding på admin-handlinger (2026-07-07):** knapper i admin-flaten
+> som setter i gang en prosess som tar litt tid (lagring, sending til databasen, igangsetting av en
+> Routine-kjøring) viser nå SAMME rolige lasteindikator som ved sidebytte, som umiddelbar bekreftelse på
+> at klikket er registrert og at systemet jobber. `NavigationLoader` fikk et delt handlings-API
+> (`useActionLoading`/`withActionLoading`/`startActionLoading`, ref-tellt så flere samtidige handlinger
+> holder indikatoren til den siste er ferdig) + en `<FormBusyIndicator>` (`useFormStatus`) for server-
+> action-skjemaene. Dekker gaps-review (godkjenn/skjul/forhåndsvis), pipeline-vurdering (godkjenn/
+> forkast/angre/gjenåpne/send til ny kjøring), ny-oppskrift-innsending, nye-ingredienser-beslutninger,
+> oppskrifts-redigering (lagre/skjul/vis/slett/angre + byttealternativer), ingrediens-adminmodulene
+> (navn/kategori, datalån, kildedyr, slett), bilde-opplasting, «fyll hull»-modulen og kategori-
+> redigering (navn/opprett/slett – dra-og-slipp beholder sin egen tilbakemelding). Indikatoren er en ren
+> visuell overlay (`pointer-events: none`), så den blokkerer aldri klikk.
 
 Mye av rammeverket finnes allerede (generalisert review-modell ADR 0102/0103, 10-stegs versjonert
 pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører det mot visjonen:
@@ -738,6 +849,19 @@ pipeline, admin-review i Supabase), men er ufullført. Fasene under fullfører d
           pga. ulik avrunding (→ «ca. 100—105 kr»). Sammenfaller de likevel etter det, vises den ene
           sammenfalte verdien. Tester dekker egg-caset + skalering (8—16, ikke 8—15). (Verdien var aldri feil –
           kun visningen.)
+    - [x] **Godkjent «fyll hull»-forslag vistes ALDRI for en LIVE ingrediens + forhåndsvisning/tilbakemelding
+          ved godkjenning (repo-eier-rapport 2026-07-06, «Bønnespirer»-miljødata):** to ting. **(1) Ekte feil:**
+          en godkjenning materialiserer bevisene i en EGEN tabell (`ingredient_admin_evidence`). Katalog-stien
+          på ingredienssiden union-er dem inn, men LIVE-stien (`getLiveIngredientDetail`, admin-opprettede
+          UUID-ingredienser) leste kun hoved-bevistabellen – så et godkjent pris-/miljøforslag ble ALDRI synlig
+          for en live ingrediens («ingenting vises etter godkjenning»). Nå union-er live-stien inn de
+          admin-godkjente bevisene (dedup på id) før skåring, akkurat som katalog-stien. Regresjonsvakt på
+          derive-kjernen. **(2) Forhåndsvisning + ærlig tilbakemelding (repo-eier-ønske):** «Forslag du kan
+          godkjenne» viser nå FØR godkjenning nøyaktig hvilke verdier som legges inn (f.eks. de fem P&N-tallene
+          med enhet) og hva som fortsatt mangler etterpå – miljø-utfallet regnes med den EKTE
+          `environmentScoreV1`-formelen, så «gir en skår / mangler fortsatt naturmangfold + plantevernmidler»
+          alltid stemmer med ingredienssiden. Etter godkjenning gjenbrukes samme sannhet i bekreftelsen, og
+          hvis dataen IKKE er nok til en skår sies det tydelig fra. Ny ren `buildGapFillPreview` + tester.
 - [~] **Fase 6 – Enheter/mengder:** g↔ml, 60 ml-regel, delenhets-standardvekter (fedd/skive/båt), note
       uten mengde.
   - [x] **Del 1 – domene-kjerne (ADR 0119):** `displayUnitOptions(canonical, facts)` gir gyldige
