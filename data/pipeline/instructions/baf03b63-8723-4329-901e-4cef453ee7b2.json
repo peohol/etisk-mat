@@ -7,6 +7,20 @@
       "instruction": "Feta er laget av saue- og geitemelk. Bruk det kildedyret som har verst velferd for å inne underdrive.",
       "context": "Mangler dyrevelferdsdata (linje 2)",
       "recordedAt": "2026-07-03T08:05:05.804+00:00"
+    },
+    {
+      "issueId": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-missing_kcal_scaling",
+      "action": "dismiss",
+      "instruction": "Dette ser ikke ut til å stemme. Alle ingredienser skalerer i forhåndsvisningen.",
+      "context": "Manglende kcal-skalering",
+      "recordedAt": "2026-07-08T11:06:10.887+00:00"
+    },
+    {
+      "issueId": "issue-baf03b63-8723-4329-901e-4cef453ee7b2-missing_environment-line6",
+      "action": "dismiss",
+      "instruction": "Sjekk igjen om det finnes miljødata for pepper eller en overordnet kategori som sannsynligvis omfatter pepper.",
+      "context": "Mangler miljødata (linje 7)",
+      "recordedAt": "2026-07-08T11:06:56.177+00:00"
     }
   ]
 }

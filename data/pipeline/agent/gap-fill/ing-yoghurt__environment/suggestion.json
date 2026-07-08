@@ -1,0 +1,18 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-yoghurt",
+    "dimension": "environment",
+    "lookupKey": "yoghurt",
+    "rationale": "Admin ber om å sjekke om en overordnet kategori dekker yoghurt. Yoghurt er meieri og faller til P&N-kategorien «Milk» via meieri-fallbacken.",
+    "confidence": 0.8
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "environment",
+    "source": "poore-nemecek",
+    "status": "already_present",
+    "lookupKey": "yoghurt",
+    "product": "Milk",
+    "message": "ing-yoghurt har allerede P&N-miljømapping («Milk»)."
+  }
+}

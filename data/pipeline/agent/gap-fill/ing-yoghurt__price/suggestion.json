@@ -1,0 +1,23 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-yoghurt",
+    "dimension": "price",
+    "lookupKey": "yoghurt naturell",
+    "rationale": "Admin peker på flere Kassalapp-varer «Yoghurt Naturell»; søkenavn er «yoghurt naturell».",
+    "confidence": 0.9
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "price",
+    "source": "kassalapp",
+    "status": "acquired",
+    "lookupKey": "yoghurt naturell",
+    "nokPerKg": 49.8,
+    "nokPerKgLow": 49.8,
+    "nokPerKgHigh": 114,
+    "bandSampleSize": 9,
+    "productName": "Tine Laktosefri Yoghurt Naturell 500g",
+    "store": "Coop",
+    "message": "Pris: ing-yoghurt → 49.8 kr/kg (typisk 49.8–114 kr/kg, n=9) (Coop; Tine Laktosefri Yoghurt Naturell 500g)."
+  }
+}

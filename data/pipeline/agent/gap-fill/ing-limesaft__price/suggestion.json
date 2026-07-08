@@ -1,0 +1,17 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-limesaft",
+    "dimension": "price",
+    "lookupKey": "limesaft",
+    "rationale": "Admin peker på Kassalapp-varen «Limesaft 115ml Sicilia»; søkenavn for butikkpris er «limesaft».",
+    "confidence": 0.9
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "price",
+    "source": "kassalapp",
+    "status": "no_match",
+    "lookupKey": "limesaft",
+    "message": "Ingen prismapping/treff for ing-limesaft («limesaft»)."
+  }
+}

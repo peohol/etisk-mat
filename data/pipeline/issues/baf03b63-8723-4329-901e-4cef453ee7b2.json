@@ -34,7 +34,7 @@
       "ingredientId": "ing-mvt-pepper",
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
-      "status": "open",
+      "status": "dismissed",
       "detectedAt": "2026-07-06T05:48:51.484Z"
     },
     {
@@ -49,7 +49,7 @@
         "resolvedLines": 7,
         "unresolvedMassLines": 0
       },
-      "status": "open",
+      "status": "dismissed",
       "detectedAt": "2026-07-06T05:48:51.484Z"
     }
   ]

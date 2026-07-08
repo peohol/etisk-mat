@@ -1,0 +1,17 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-yoghurt",
+    "dimension": "nutrition",
+    "lookupKey": "yoghurt naturell",
+    "rationale": "Admin ber om å hente fra Matvaretabellen; søkenavn er «yoghurt naturell».",
+    "confidence": 0.9
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "nutrition",
+    "source": "matvaretabellen",
+    "status": "ambiguous",
+    "lookupKey": "yoghurt naturell",
+    "message": "Usikkert treff for «yoghurt naturell» – bør reviewes (kjør acquire --food-id <kode>)."
+  }
+}

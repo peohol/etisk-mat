@@ -1,0 +1,23 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-mvt-kremflote",
+    "dimension": "price",
+    "lookupKey": "kremfløte 37%",
+    "rationale": "Admin peker på ren kremfløte («Kremfløte 37% 3dl Tine» m.fl.). Presiserer søket til «kremfløte 37%» så prisbåndet ikke forurenses av tilberedte desserter som «Riskrem m/Kremfløte».",
+    "confidence": 0.85
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "price",
+    "source": "kassalapp",
+    "status": "acquired",
+    "lookupKey": "kremfløte 37%",
+    "nokPerKg": 73,
+    "nokPerKgLow": 73,
+    "nokPerKgHigh": 99.67,
+    "bandSampleSize": 10,
+    "productName": "Kremfløte 37% 3dl Tine",
+    "store": "KIWI",
+    "message": "Pris: ing-mvt-kremflote → 73 kr/kg (typisk 73–99.67 kr/kg, n=10) (KIWI; Kremfløte 37% 3dl Tine)."
+  }
+}
