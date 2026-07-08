@@ -219,6 +219,38 @@ describe("projectPublishedRecipe (in-memory)", () => {
     expect(ingredientIds.length).toBeLessThan(CORPUS_INGREDIENT_COUNT);
   });
 
+  it("grunnlegger IKKE Matvaretabellen-ingredienser som alt finnes i databasen (ytelse, ADR 0172)", async () => {
+    const repos = makeRepos();
+    const mapId = createFixtureIdToUuidMapper();
+    // Korpus-ingrediensen ligger alt i databasen (typisk: full-seed-workflowen har kjørt før).
+    await repos.ingredients.upsert(
+      Ingredient.parse({
+        ...DRAFT_FIXTURE,
+        id: mapId("ing-mvt-gulrot"),
+        canonicalName: "Gulrot",
+        slug: "gulrot",
+        category: "grønnsak",
+        status: "needs_review",
+      }),
+    );
+
+    const result = await projectPublishedRecipe(repos, {
+      raw: rawCorpus(),
+      recipeId: "recipe-demo",
+      mapId,
+      allowlist: new Set(["recipe-demo"]),
+    });
+
+    expect(result.status).toBe("ready");
+    expect(result.errors).toEqual([]);
+    expect(result.wrote).toBe(true);
+    // Gulrot fantes alt, så den (og dens bevis/attributt-provenans) skrives IKKE på nytt.
+    expect(result.matvaretabellen!.prepared.importData.ingredients).toHaveLength(0);
+    expect(result.matvaretabellen!.persist.evidenceCount).toBe(0);
+    // Oppskriften er likevel skrevet (invarianten godtar den eksisterende ingrediensen).
+    expect((await repos.recipes.list()).map((r) => r.externalId)).toEqual(["recipe-demo"]);
+  });
+
   it("grunnlegger utlåner-ingrediensen for et projisert datalån-utkast (ADR 0130)", async () => {
     // `ing-rodlok` er et utkast som låner næring/tetthet fra `ing-mvt-lok` (INGREDIENT_DATA_BORROWS).
     // Ingen oppskriftslinje peker DIREKTE på utlåneren, men den må likevel grunnlegges så «lånt fra

@@ -126,11 +126,20 @@ bevis + flere hundre attributt-provenanser + snapshots) på HVERT klikk, og `per
 `findById` + `upsert` (to rundturer) per rad – tusenvis av sekvensielle Supabase-rundturer, som
 overskrider ~60 s.
 
-**Fikset:** projiseringen grunnlegger nå KUN de Matvaretabellen-ingrediensene oppskriften faktisk
+**Fikset (a):** projiseringen grunnlegger nå KUN de Matvaretabellen-ingrediensene oppskriften faktisk
 trenger – de oppskriftslinjene peker direkte på, pluss utlånerne (ADR 0130) for de projiserte
 datalån-utkastene – via en ny `retainIngredientIds`-smalning i `prepareMatvaretabellenTestImport`
 (bevis/attributt-provenans/snapshots følger FK-lukningen). Den lånte NÆRINGEN beregnes uansett i kode
 fra korpuset (ikke fra DB), så smalningen påvirker ikke skår eller visning; utlåneren grunnlegges kun så
-«lånt fra X»-lenken peker på en ingrediens som finnes. En typisk oppskrift går dermed fra tusenvis av
-rundturer til noen titalls. Full-seeden (`seedPublishedCorpus`) grunnlegger fortsatt hele korpuset
-(uendret; `retainIngredientIds` er da `undefined`).
+«lånt fra X»-lenken peker på en ingrediens som finnes. Full-seeden (`seedPublishedCorpus`) grunnlegger
+fortsatt hele korpuset (uendret; `retainIngredientIds` er da `undefined`).
+
+**Fikset (b):** smalningen alene holdt ikke – hver Matvaretabellen-ingrediens drar med seg bevis +
+attributt-provenans som Supabase-repoene validerer med FLERE ekstra rundturer per rad, så selv ~10
+ingredienser ble ~1 min. Korpuset er stabilt referansedata som normalt alt ligger i dev-databasen (full-
+seed-workflowen har kjørt), så projiseringen sjekker nå hvilke av de refererte ingrediensene som MANGLER
+(`findById`) og grunnlegger KUN dem. Når korpuset alt finnes (normaltilfellet) skrives ingen
+Matvaretabellen-rader – bare selve oppskriften + dens utkast/kilde – og projiseringen tar sekunder. Den
+delte invariantsjekken validerer mot ingrediensene som finnes ETTER grunnlegging (eksisterende ∪
+nyskrevne), så en linje som peker på en ingrediens som verken finnes eller lot seg grunnlegge fortsatt
+fanges (ingen villedende «prøv igjen»).

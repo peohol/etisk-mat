@@ -570,18 +570,31 @@ export async function projectPublishedRecipe(
   const prepared = preparedResult.projection;
 
   // FK-grunnlag: Matvaretabellen-korpuset (idempotent), samme som full-seeden – men SMALNET til KUN
-  // ingrediensene DENNE oppskriften trenger (+ utlånere). Full-seeden grunnlegger hele korpuset (~1500
-  // rader × 2 rundturer), som kan overskride serverless-timeouten på én «gjør synlig»-projisering; her
-  // holder det med ingrediensene oppskriftslinjene faktisk peker på (ADR 0172). `ing-mvt-*`-linjene
-  // refererer disse; den delte invariantsjekken under fanger en linje som ikke ble grunnlagt.
+  // ingrediensene DENNE oppskriften trenger (+ utlånere), og bare de som IKKE alt finnes i databasen.
+  // Full-seeden grunnlegger hele korpuset (~1500 rader), og hver ingrediens drar med seg bevis +
+  // attributt-provenans som Supabase-repoene validerer med ekstra rundturer – å reskrive alt på HVERT
+  // «gjør synlig»-klikk overskrider serverless-timeouten. Korpuset er stabilt referansedata som normalt
+  // alt ligger i dev-databasen (seedet av full-seed-workflowen), så vi sjekker hvilke av de refererte
+  // ingrediensene som mangler og grunnlegger KUN dem (ADR 0172). Den delte invariantsjekken validerer
+  // mot ingrediensene som faktisk finnes ETTER grunnlegging (eksisterende ∪ nyskrevne), så en linje som
+  // peker på en ingrediens som verken finnes eller lot seg grunnlegge, fortsatt fanges.
   const retainIngredientIds = collectMatvaretabellenGroundingIds(prepared, raw, mapId);
+  const existingIngredientIds = new Set<string>();
+  for (const id of retainIngredientIds) {
+    if ((await repositories.ingredients.findById(id)) !== null) existingIngredientIds.add(id);
+  }
+  const missingIngredientIds = new Set(
+    [...retainIngredientIds].filter((id) => !existingIngredientIds.has(id)),
+  );
   const matvaretabellen = await seedMatvaretabellenTestImport(repositories, {
     mapId,
-    retainIngredientIds,
+    retainIngredientIds: missingIngredientIds,
   });
-  const matvaretabellenIngredientIds = new Set(
-    matvaretabellen.prepared.importData.ingredients.map((ingredient) => ingredient.id),
-  );
+  // Ingredienser som faktisk finnes etter grunnlegging: de som alt var der + de vi nettopp skrev.
+  const matvaretabellenIngredientIds = new Set([
+    ...existingIngredientIds,
+    ...matvaretabellen.prepared.importData.ingredients.map((ingredient) => ingredient.id),
+  ]);
   const errors = [
     ...matvaretabellen.persist.errors,
     ...collectInvariantErrors(prepared, matvaretabellenIngredientIds),

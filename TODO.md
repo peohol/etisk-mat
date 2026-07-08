@@ -233,9 +233,12 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   indikatoren midt i en 30–60 s projisering – gjort konfigurerbar (`slowActionMs`, satt til 65 s for
   denne knappen). **Del 2 (etter preview-test):** selv med 60 s traff en ekte projisering taket (~1
   min → feilgrensesnitt) fordi den grunnla HELE Matvaretabellen-korpuset (~1500 rader × 2 rundturer)
-  hvert klikk. Rettet: projiseringen grunnlegger nå KUN ingrediensene oppskriften trenger (refererte
-  korpus-ingredienser + datalån-utlånere) via `retainIngredientIds`-smalning – noen titalls rundturer
-  i stedet for tusenvis. Full-seeden er uendret.
+  hvert klikk. Rettet i to trinn: (a) projiseringen grunnlegger nå KUN ingrediensene oppskriften
+  trenger (refererte korpus-ingredienser + datalån-utlånere) via `retainIngredientIds`-smalning; (b)
+  siden hver ingrediens drar med seg bevis/attributt-provenans (flere ekstra Supabase-rundturer per
+  rad) holdt ikke smalningen alene, så projiseringen sjekker nå hvilke ingredienser som MANGLER og
+  grunnlegger KUN dem – korpuset er stabilt referansedata som normalt alt ligger i dev-DB-en, så
+  normaltilfellet skriver 0 Matvaretabellen-rader og tar sekunder. Full-seeden er uendret.
 - ✅ **«Valgfri ingrediens» og «mengde i notat» blokkerer kun uten mengde (2026-07-07, ADR 0171):**
   «Tzatziki» sto med to røde kort repo-eier mente var feil (også etter nye kjøringer): **Dill** (`1 ss`,
   notat «kan byttes med ¼ ss estragon») fikk `quantity_in_note` fordi token-regexen fanget «ss» i
