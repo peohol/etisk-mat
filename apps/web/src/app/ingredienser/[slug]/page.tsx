@@ -837,6 +837,7 @@ export default async function IngredientDetailPage({
           ingredientId={ingredient.id}
           name={ingredient.canonicalName}
           deletable={adminExtras.deletable}
+          dependentBorrowerCount={adminExtras.dependentBorrowerCount}
         />
       ) : null}
     </div>

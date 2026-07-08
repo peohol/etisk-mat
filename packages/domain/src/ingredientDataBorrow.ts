@@ -64,6 +64,44 @@ export function unionIngredientDataBorrows(
   return [...byId.values()];
 }
 
+/**
+ * Fjern lånedeler som peker på en UTLÅNER som ikke lenger finnes (ADR 0174).
+ *
+ * Når admin sletter en ingrediens som andre låner nærings-/tetthetsdata fra, skal låntakerne IKKE bli
+ * hengende igjen på en død kilde (en «lånt fra X»-lenke til en ingrediens som er borte). I stedet skal
+ * de stå igjen med et HULL som fanges av mangler-systemet på helt vanlig måte. Denne rene funksjonen
+ * beskjærer et sett lån mot settet av slettede ingrediens-id-er: en nærings- eller tetthetsdel hvis
+ * utlåner er i `deletedLenderIds` strykes, og forsvinner begge delene faller HELE lånet bort (låntakeren
+ * mister lånet fullstendig). Delt av web (og evt. worker) så beskjæringen er lik overalt.
+ */
+export function dropBorrowsFromDeletedLenders(
+  borrows: readonly IngredientDataBorrow[],
+  deletedLenderIds: ReadonlySet<string>,
+): IngredientDataBorrow[] {
+  if (deletedLenderIds.size === 0) return [...borrows];
+  const kept: IngredientDataBorrow[] = [];
+  for (const borrow of borrows) {
+    const nutritionFromId =
+      borrow.nutritionFromId !== undefined && deletedLenderIds.has(borrow.nutritionFromId)
+        ? undefined
+        : borrow.nutritionFromId;
+    const densityFromId =
+      borrow.densityFromId !== undefined && deletedLenderIds.has(borrow.densityFromId)
+        ? undefined
+        : borrow.densityFromId;
+    if (nutritionFromId === undefined && densityFromId === undefined) {
+      // Begge utlånerne er borte – lånet faller helt bort, og låntakeren står igjen med hull.
+      continue;
+    }
+    if (nutritionFromId === borrow.nutritionFromId && densityFromId === borrow.densityFromId) {
+      kept.push(borrow);
+    } else {
+      kept.push({ ...borrow, nutritionFromId, densityFromId });
+    }
+  }
+  return kept;
+}
+
 /** Utlånernes data, slått opp på ingrediens-id, som lånet bygges fra. */
 export interface DataBorrowContext {
   /** Utlånernes næringsbevis (utlåner-id → bevis). */
