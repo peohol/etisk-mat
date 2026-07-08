@@ -241,6 +241,17 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   av `ill_defined_quantity`. Kindene beholdes i vokabularet for eldre committede artefakter (leses/løses
   fortsatt), men regenereres ikke. `noteContainsQuantity`/token-regexen fjernet. Ingen skåringsendring.
   Enhetstester + resolusjons-/CLI-tester (som konstruerer de pensjonerte kindene direkte).
+- ✅ **Tzatziki-regresjon i veiledede steg rettet – dørslag gjeninnført (2026-07-07):** da `equip`-steget
+  ble kjørt på nytt etter admins per-problem-resolusjoner (PR #506), mistet agurk-steget dørslaget –
+  agurken ble lagt rett i agurkbollen og «rennet av» der. En bolle drenerer ikke, så saltvæsken ble
+  liggende igjen og retten kunne bli vannete (Codex-funn på PR #506). Rettet via den LEGITIME CLI-veien,
+  ikke håndredigering av `steps/`/`recipes/`: den re-inntakbare kandidaten sto fortsatt `needs_review` i
+  fil-køen (PR #506 var ikke merget), så `apply-review-issues` re-køet den (`needs_review →
+  evidence_gathered`) og `equip` ble kjørt på nytt med en korrigert respons som legger agurken i et
+  DØRSLAG for avrenning før den has i agurkbollen (R10: lake/kokevann helles av → dørslag). Alle øvrige
+  forbedringer fra nyeste kjøring beholdt (containere, R1–R13); skår og ingredienser er uendret. Den
+  live katalogen oppdateres ved neste `seed:published-corpus` (etter merge) eller ett-klikks «Gjør
+  synlig på nettstedet» (ADR 0172).
 - ✅ **Agent-Routine-kjøring (2026-07-02):** kjørte den planlagte Routinen på to kandidater som sto
   igjen i `extracted`-status fra en tidligere kjøring. **Caprese-salat** kjørt HELT gjennom
   standardisering → dedup → kanonisering → bevis → skåring → forklaring → veiledede steg → skeptiker,
