@@ -684,10 +684,13 @@ export function UnusedIngredientAdminModule({
   ingredientId,
   name,
   deletable,
+  dependentBorrowerCount = 0,
 }: {
   ingredientId: string;
   name: string;
   deletable: boolean;
+  /** Hvor mange andre ingredienser låner data herfra (ADR 0174) – styrer en advarsel før sletting. */
+  dependentBorrowerCount?: number;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -695,6 +698,13 @@ export function UnusedIngredientAdminModule({
   useActionLoading(pending);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const borrowerWarning =
+    dependentBorrowerCount > 0
+      ? dependentBorrowerCount === 1
+        ? "Én annen ingrediens låner data herfra. Sletter du denne, mister den dataen og blir stående med et hull du fyller på vanlig måte under «Mangler»."
+        : `${dependentBorrowerCount} andre ingredienser låner data herfra. Sletter du denne, mister de dataen og blir stående med hull du fyller på vanlig måte under «Mangler».`
+      : null;
 
   return (
     <section
@@ -708,8 +718,22 @@ export function UnusedIngredientAdminModule({
         <strong style={{ color: "#9a3b2e" }}>{name} brukes ikke i noen oppskrifter.</strong>{" "}
         {deletable
           ? "Du kan slette den hvis den ikke skal brukes fremover."
-          : "Den trengs likevel fortsatt et annet sted (som kilde for en annen ingrediens, eller i en oppskrift som venter på godkjenning), så den kan ikke slettes ennå."}
+          : "Den står i en oppskrift som venter på godkjenning, så den kan ikke slettes ennå."}
       </p>
+      {deletable && borrowerWarning ? (
+        <p
+          style={{
+            fontSize: 12.5,
+            margin: "0 0 10px",
+            padding: "8px 10px",
+            borderRadius: 8,
+            background: "#fbe6de",
+            color: "#9a3b2e",
+          }}
+        >
+          {borrowerWarning}
+        </p>
+      ) : null}
       {deletable ? (
         confirming ? (
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>

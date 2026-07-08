@@ -6,11 +6,10 @@ import { ingredientDeletability } from "./ingredient-deletability-core";
 const INGREDIENT_ID = "11111111-1111-4111-8111-111111111111";
 const OTHER_ID = "22222222-2222-4222-8222-222222222222";
 
-describe("ingredientDeletability (ADR 0167)", () => {
-  it("ubrukt, ingen datalån, ikke i pipeline-kø → slettbar", () => {
+describe("ingredientDeletability (ADR 0167, endret av ADR 0174)", () => {
+  it("ubrukt, ikke i pipeline-kø → slettbar", () => {
     const result = ingredientDeletability({
       ingredientId: INGREDIENT_ID,
-      dbBorrows: [],
       recipes: [],
       recipeIngredientIds: [],
     });
@@ -20,46 +19,35 @@ describe("ingredientDeletability (ADR 0167)", () => {
   it("brukt i en oppskrift → verken ubrukt eller slettbar", () => {
     const result = ingredientDeletability({
       ingredientId: INGREDIENT_ID,
-      dbBorrows: [],
       recipes: [{ ingredients: [{ ingredientId: INGREDIENT_ID }] }],
       recipeIngredientIds: [],
     });
     expect(result).toEqual({ unused: false, deletable: false });
   });
 
-  it("ubrukt, men er en AKTIV datalån-utlåner → ikke slettbar", () => {
+  it("ubrukt utlåner er NÅ slettbar – lånet kaskaderes til hull (ADR 0174)", () => {
+    // Tidligere (ADR 0167) blokkerte utlåner-status slettingen; nå tillates den og låntakerne
+    // beskjæres til hull av `dropBorrowsFromDeletedLenders`. Kjernen bryr seg ikke lenger om datalån.
     const result = ingredientDeletability({
       ingredientId: INGREDIENT_ID,
-      dbBorrows: [
-        {
-          ingredientId: OTHER_ID,
-          nutritionFromId: INGREDIENT_ID,
-          densityFromId: INGREDIENT_ID,
-          rationale: "test",
-        },
-      ],
       recipes: [],
       recipeIngredientIds: [],
     });
-    expect(result).toEqual({ unused: true, deletable: false });
+    expect(result).toEqual({ unused: true, deletable: true });
   });
 
   it("ubrukt, men står i en pipeline-publisert (ikke ennå live-allowlistet) oppskrift → ikke slettbar", () => {
     const result = ingredientDeletability({
       ingredientId: INGREDIENT_ID,
-      dbBorrows: [],
       recipes: [],
       recipeIngredientIds: [INGREDIENT_ID],
     });
     expect(result).toEqual({ unused: true, deletable: false });
   });
 
-  it("en annen ingrediens' datalån/pipeline-status påvirker ikke denne", () => {
+  it("en annen ingrediens' pipeline-status påvirker ikke denne", () => {
     const result = ingredientDeletability({
       ingredientId: INGREDIENT_ID,
-      dbBorrows: [
-        { ingredientId: INGREDIENT_ID, nutritionFromId: OTHER_ID, rationale: "test" },
-      ],
       recipes: [],
       recipeIngredientIds: [OTHER_ID],
     });

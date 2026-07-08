@@ -1,9 +1,14 @@
 import "server-only";
 import type { EvidenceItem, WelfareSourceAnimal } from "@etisk-mat/domain";
-import { unionIngredientDataBorrows, unionIngredientWelfareSources } from "@etisk-mat/domain";
+import {
+  dropBorrowsFromDeletedLenders,
+  unionIngredientDataBorrows,
+  unionIngredientWelfareSources,
+} from "@etisk-mat/domain";
 import { INGREDIENT_WELFARE_SOURCES, NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { INGREDIENT_DATA_BORROWS, matvaretabellenImport } from "@etisk-mat/matvaretabellen";
 import { loadIngredientDataBorrows } from "@/lib/supabase/ingredient-data-borrow";
+import { loadDeletedIngredientKeys } from "@/lib/supabase/ingredient-admin-state";
 import { loadIngredientWelfareSources } from "@/lib/supabase/ingredient-welfare-source";
 import { eligibleWelfareIngredientIds } from "@/data/welfare-source-eligibility";
 import { recipeUsageByStorageId } from "@/data/ingredient-registry";
@@ -57,24 +62,44 @@ export interface IngredientAdminExtras {
   unused: boolean;
   /** Trygt å slette? `unused` er ikke nok alene – se under. */
   deletable: boolean;
+  /**
+   * Hvor mange ANDRE ingredienser låner nærings-/tetthetsdata FRA denne (ADR 0174). Sletter admin
+   * ingrediensen, mister de dataen og står igjen med hull – vises som en advarsel før sletting.
+   */
+  dependentBorrowerCount: number;
 }
 
 /** Admin-tilleggene for én ingrediensside. */
 export async function buildIngredientAdminExtras(input: {
   ingredientId: string;
 }): Promise<IngredientAdminExtras> {
-  const [dbBorrows, dbWelfare, recipes] = await Promise.all([
+  const [dbBorrows, dbWelfare, recipes, deletedLenderIds] = await Promise.all([
     loadIngredientDataBorrows(),
     loadIngredientWelfareSources(),
     publishedRecipes(),
+    loadDeletedIngredientKeys(),
   ]);
 
   // Datalån: DB vinner over seed per ingrediens; `fromDb` styrer om lånet kan fjernes (seed-lån kan
-  // bare overstyres – de er innebygd i koden).
+  // bare overstyres – de er innebygd i koden). Lån mot en slettet utlåner beskjæres bort (ADR 0174),
+  // så en ingrediens som lånte fra en nå-slettet kilde vises som et hull, ikke et dødt lån.
+  const allBorrows = unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, dbBorrows);
   const dbBorrowIds = new Set(dbBorrows.map((borrow) => borrow.ingredientId));
-  const activeBorrow = unionIngredientDataBorrows(INGREDIENT_DATA_BORROWS, dbBorrows).find(
+  const activeBorrow = dropBorrowsFromDeletedLenders(allBorrows, deletedLenderIds).find(
     (borrow) => borrow.ingredientId === input.ingredientId,
   );
+
+  // Hvor mange låner FRA denne ingrediensen? (Talt på det u-beskårne settet – ingrediensen er ennå
+  // ikke slettet; dette er nettopp konsekvensen admin advares om før en sletting.)
+  const dependentBorrowerCount = new Set(
+    allBorrows
+      .filter(
+        (borrow) =>
+          borrow.nutritionFromId === input.ingredientId ||
+          borrow.densityFromId === input.ingredientId,
+      )
+      .map((borrow) => borrow.ingredientId),
+  ).size;
   const borrow: CurrentBorrowView | null = activeBorrow
     ? {
         lenderName:
@@ -99,7 +124,6 @@ export async function buildIngredientAdminExtras(input: {
 
   const { unused, deletable } = ingredientDeletability({
     ingredientId: input.ingredientId,
-    dbBorrows,
     recipes,
     recipeIngredientIds: loadPipelineReference().recipeIngredientIds,
   });
@@ -118,6 +142,7 @@ export async function buildIngredientAdminExtras(input: {
     ...(welfareIneligibleReason ? { welfareIneligibleReason } : {}),
     unused,
     deletable,
+    dependentBorrowerCount,
   };
 }
 

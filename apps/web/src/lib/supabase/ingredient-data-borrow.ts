@@ -1,5 +1,6 @@
 import { cache } from "react";
 import type { IngredientDataBorrow } from "@etisk-mat/domain";
+import { dropBorrowsFromDeletedLenders } from "@etisk-mat/domain";
 import { SupabaseIngredientDataBorrowRepository } from "@etisk-mat/repository";
 import { INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
 import {
@@ -9,6 +10,7 @@ import {
   type BorrowExpansion,
 } from "@/data/ingredient-data-borrow";
 import { createSupabaseAdminClient } from "./admin";
+import { loadDeletedIngredientKeys } from "./ingredient-admin-state";
 
 /**
  * Factory + lesehjelper for deklarative datalån (ADR 0130/0131), backet av Supabase via service-role
@@ -40,12 +42,22 @@ export async function loadIngredientDataBorrows(): Promise<IngredientDataBorrow[
  * mangler eller er tomt. Brukes av ingredienssiden (og senere oppskriftsskåring/worker) så
  * admin-innlagte lån faktisk slår ut i visningen – uten ny deploy.
  *
+ * Beskjæring for slettede utlånere (ADR 0174): lån (seed ELLER DB) som peker på en ingrediens som er
+ * slettet fra katalogen (`loadDeletedIngredientKeys`), strykes med `dropBorrowsFromDeletedLenders` FØR
+ * utvidelse. Da mister låntakeren den lånte dataen automatisk og står igjen med et hull i
+ * mangler-systemet, i stedet for en «lånt fra X»-lenke til en ingrediens som ikke lenger finnes.
+ *
  * Request-memoisert (`react`-cache): samme utvidelses-OBJEKT returneres innen én forespørsel, så
  * nedstrøms referanse-memoisering (oppskriftsskåring) gjør rekalkuleringen kun én gang per forespørsel.
- * Når Supabase mangler/er tomt returneres den DELTE seed-utvidelsen (referanse-likhet → rask sti).
+ * Når det verken finnes DB-lån eller slettede ingredienser returneres den DELTE seed-utvidelsen
+ * (referanse-likhet → rask sti).
  */
 export const loadActiveBorrowExpansion = cache(async (): Promise<BorrowExpansion> => {
-  const fromDb = await loadIngredientDataBorrows();
-  if (fromDb.length === 0) return SEED_BORROW_EXPANSION;
-  return expandBorrowsFor(unionBorrows(INGREDIENT_DATA_BORROWS, fromDb));
+  const [fromDb, deletedLenderIds] = await Promise.all([
+    loadIngredientDataBorrows(),
+    loadDeletedIngredientKeys(),
+  ]);
+  if (fromDb.length === 0 && deletedLenderIds.size === 0) return SEED_BORROW_EXPANSION;
+  const union = unionBorrows(INGREDIENT_DATA_BORROWS, fromDb);
+  return expandBorrowsFor(dropBorrowsFromDeletedLenders(union, deletedLenderIds));
 });

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { EvidenceItem } from "@etisk-mat/domain";
+import type { EvidenceItem, IngredientDataBorrow } from "@etisk-mat/domain";
 import { IngredientCategory, WelfareSourceAnimal, isFixtureId } from "@etisk-mat/domain";
 import { NON_NORWEGIAN_DAIRY_IDS } from "@etisk-mat/impact";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
@@ -318,6 +318,12 @@ export async function resetIngredientDisplay(input: {
  * så en feilende radsletting etterpå skal ikke kunne etterlate en «mislykket sletting» som likevel er
  * usynlig. Selve radslettingen er derfor beste-innsats (ingrediensen kan mangle egen rad ennå, eller et
  * tidligere forsøk kan alt ha fjernet den).
+ *
+ * Datalån-kaskade (ADR 0174): var ingrediensen UTLÅNER for andre, blokkeres ikke slettingen lenger –
+ * i stedet ryddes den bort som utlåner. Runtime-beskjæringen (`dropBorrowsFromDeletedLenders` mot
+ * slett-overlegget) skjuler lånet i visningen umiddelbart, og her fjernes/patches i tillegg de
+ * PERSISTERTE DB-lånene så de ikke blir liggende som døde rader. Låntakerne står da igjen med hull som
+ * fylles på vanlig måte i mangler-systemet.
  */
 export async function deleteUnusedIngredient(input: {
   ingredientId: string;
@@ -331,7 +337,6 @@ export async function deleteUnusedIngredient(input: {
   const [dbBorrows, recipes] = await Promise.all([loadIngredientDataBorrows(), publishedRecipes()]);
   const { deletable } = ingredientDeletability({
     ingredientId,
-    dbBorrows,
     recipes,
     recipeIngredientIds: loadPipelineReference().recipeIngredientIds,
   });
@@ -373,7 +378,54 @@ export async function deleteUnusedIngredient(input: {
     }
   }
 
+  // Datalån-kaskade (ADR 0174): fjern den slettede som UTLÅNER fra lagrede DB-lån. Var den eneste
+  // utlåner i et lån, slettes hele lånet; delte den næring/tetthet med en annen utlåner, patches bare
+  // den døde delen bort. Beste innsats – runtime-beskjæringen skjuler lånet i visningen uansett.
+  await cascadeRemoveLenderFromBorrows(ingredientId, dbBorrows);
+
   revalidatePath("/ingredienser");
   revalidatePath("/admin/gaps");
   return { ok: true };
+}
+
+/**
+ * Rydd bort en slettet ingrediens som UTLÅNER fra de lagrede DB-lånene (ADR 0174). For hvert lån som
+ * lånte næring og/eller tetthet fra `deletedLenderId`: dør begge delene, slettes hele lån-raden; ellers
+ * lagres lånet på nytt uten den døde delen (den gjenværende utlåneren er fortsatt en gyldig korpus-
+ * ingrediens). Feil svelges – dette er opprydding, og runtime-beskjæringen dekker visningen alene.
+ */
+async function cascadeRemoveLenderFromBorrows(
+  deletedLenderId: string,
+  dbBorrows: readonly IngredientDataBorrow[],
+): Promise<void> {
+  const affected = dbBorrows.filter(
+    (borrow) =>
+      borrow.nutritionFromId === deletedLenderId || borrow.densityFromId === deletedLenderId,
+  );
+  if (affected.length === 0) return;
+  const repo = getIngredientDataBorrowRepository();
+  if (!repo) return;
+  for (const borrow of affected) {
+    const nutritionFromId =
+      borrow.nutritionFromId === deletedLenderId ? undefined : borrow.nutritionFromId;
+    const densityFromId =
+      borrow.densityFromId === deletedLenderId ? undefined : borrow.densityFromId;
+    try {
+      if (nutritionFromId === undefined && densityFromId === undefined) {
+        await repo.delete(borrow.ingredientId);
+      } else {
+        await repo.upsert(
+          {
+            ingredientId: borrow.ingredientId,
+            ...(nutritionFromId ? { nutritionFromId } : {}),
+            ...(densityFromId ? { densityFromId } : {}),
+            rationale: borrow.rationale,
+          },
+          LENDER_CORPUS_IDS,
+        );
+      }
+    } catch {
+      // Beste innsats: en gjenliggende DB-rad blir uansett beskåret bort i visningen (ADR 0174).
+    }
+  }
 }

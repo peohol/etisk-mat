@@ -239,6 +239,22 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   rad) holdt ikke smalningen alene, så projiseringen sjekker nå hvilke ingredienser som MANGLER og
   grunnlegger KUN dem – korpuset er stabilt referansedata som normalt alt ligger i dev-DB-en, så
   normaltilfellet skriver 0 Matvaretabellen-rader og tar sekunder. Full-seeden er uendret.
+- ✅ **Sletting av en datalån-utlåner kaskaderer lånet til hull hos låntakerne (2026-07-08, ADR 0174):**
+  «Yoghurt naturell» (`ing-yoghurt`) lånte næring + tetthet fra «Yoghurt» (`ing-mvt-yoghurt`) via et
+  KODE-seedet datalån, men «Yoghurt» var slettet fra katalogen. Lånet ble likevel hengende (utvidelsen
+  bygde tettheten fra fixturen, ikke fra slett-overlegget), så ingrediensen viste «Tetthet lånt fra
+  Yoghurt →» til en side som ikke fantes – og admin fikk ikke fjernet det (seed-lån kan bare overstyres,
+  ikke fjernes). Løst med det generelle prinsippet repo-eier ba om: **et lån mot en slettet utlåner er
+  ikke et gyldig lån.** Ny ren domenefunksjon `dropBorrowsFromDeletedLenders` beskjærer lån-settet (seed
+  ∪ DB) mot slett-overlegget FØR utvidelse i `loadActiveBorrowExpansion` – dør begge utlåner-delene
+  faller lånet bort, og låntakeren står igjen med hull som fanges automatisk av «Mangler». Yoghurt-feilen
+  løses av selve koden (ingen migrering: `ing-mvt-yoghurt` lå alt som slettet). I tillegg: slett-vakten
+  (ADR 0167) slipper nå utlånere gjennom (å være utlåner blokkerer ikke lenger sletting – kaskaden gjør
+  resten), `deleteUnusedIngredient` rydder de PERSISTERTE DB-lånene som pekte på den slettede (hele raden
+  slettes hvis eneste utlåner, ellers patches den døde delen bort), og ingredienssiden viser en advarsel
+  på dagligdags norsk om hvor mange andre ingredienser som låner herfra før sletting. Enhetstester for
+  beskjæringsfunksjonen + oppdatert slett-vakt-test. Dermed er en av de «bevisst uløste kantene» i ADR
+  0167 (sletting ryddet ikke opp tilhørende datalån) håndtert for datalån-delen.
 - ✅ **«Valgfri ingrediens» og «mengde i notat» blokkerer kun uten mengde (2026-07-07, ADR 0171):**
   «Tzatziki» sto med to røde kort repo-eier mente var feil (også etter nye kjøringer): **Dill** (`1 ss`,
   notat «kan byttes med ¼ ss estragon») fikk `quantity_in_note` fordi token-regexen fanget «ss» i

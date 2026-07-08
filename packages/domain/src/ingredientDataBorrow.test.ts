@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { EvidenceItem } from "./evidence";
 import {
   IngredientDataBorrow,
+  dropBorrowsFromDeletedLenders,
   expandIngredientDataBorrows,
   type DataBorrowContext,
 } from "./ingredientDataBorrow";
@@ -130,5 +131,51 @@ describe("expandIngredientDataBorrows", () => {
     );
     expect(result.borrowedEvidenceByIngredientId.size).toBe(0);
     expect(result.borrowedDensityByIngredientId.size).toBe(0);
+  });
+});
+
+describe("dropBorrowsFromDeletedLenders (ADR 0174)", () => {
+  const yoghurtBorrow = IngredientDataBorrow.parse({
+    ingredientId: "ing-yoghurt",
+    nutritionFromId: "ing-mvt-yoghurt",
+    densityFromId: "ing-mvt-yoghurt",
+    rationale: "Yoghurt naturell låner fra Yoghurt.",
+  });
+  const limeBorrow = IngredientDataBorrow.parse({
+    ingredientId: "ing-limesaft",
+    nutritionFromId: "ing-mvt-sitronsaft",
+    densityFromId: "ing-mvt-sitronsaft",
+    rationale: "Sitrusjuice-analog.",
+  });
+
+  it("uten slettede utlånere er alt uendret", () => {
+    const kept = dropBorrowsFromDeletedLenders([yoghurtBorrow, limeBorrow], new Set());
+    expect(kept).toEqual([yoghurtBorrow, limeBorrow]);
+  });
+
+  it("dropper HELE lånet når begge utlånerne (næring+tetthet) er slettet", () => {
+    const kept = dropBorrowsFromDeletedLenders(
+      [yoghurtBorrow, limeBorrow],
+      new Set(["ing-mvt-yoghurt"]),
+    );
+    // ing-yoghurt lånte begge deler fra den slettede – står nå igjen med hull (ikke i listen).
+    expect(kept).toEqual([limeBorrow]);
+  });
+
+  it("beskjærer bare den delen hvis kun én utlåner er slettet", () => {
+    const splitBorrow = IngredientDataBorrow.parse({
+      ingredientId: "ing-x",
+      nutritionFromId: "ing-mvt-a",
+      densityFromId: "ing-mvt-b",
+      rationale: "Ulike utlånere for næring og tetthet.",
+    });
+    const kept = dropBorrowsFromDeletedLenders([splitBorrow], new Set(["ing-mvt-b"]));
+    expect(kept).toHaveLength(1);
+    const [pruned] = kept;
+    expect(pruned).toBeDefined();
+    expect(pruned?.nutritionFromId).toBe("ing-mvt-a");
+    expect(pruned?.densityFromId).toBeUndefined();
+    // Resultatet er fremdeles et gyldig lån (minst én utlåner igjen).
+    expect(() => IngredientDataBorrow.parse(pruned)).not.toThrow();
   });
 });
