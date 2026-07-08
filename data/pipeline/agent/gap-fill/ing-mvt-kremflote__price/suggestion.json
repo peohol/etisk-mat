@@ -2,22 +2,22 @@
   "suggestion": {
     "ingredientId": "ing-mvt-kremflote",
     "dimension": "price",
-    "lookupKey": "kremfløte",
-    "rationale": "Admin peker på flere Kassalapp-varer med navnet «Kremfløte»; søkenavn er «kremfløte».",
-    "confidence": 0.9
+    "lookupKey": "kremfløte 37%",
+    "rationale": "Admin peker på ren kremfløte («Kremfløte 37% 3dl Tine» m.fl.). Presiserer søket til «kremfløte 37%» så prisbåndet ikke forurenses av tilberedte desserter som «Riskrem m/Kremfløte».",
+    "confidence": 0.85
   },
   "status": "needs_review",
   "acquisition": {
     "dimension": "price",
     "source": "kassalapp",
     "status": "acquired",
-    "lookupKey": "kremfløte",
-    "nokPerKg": 59.73,
-    "nokPerKgLow": 59.73,
+    "lookupKey": "kremfløte 37%",
+    "nokPerKg": 73,
+    "nokPerKgLow": 73,
     "nokPerKgHigh": 99.67,
-    "bandSampleSize": 8,
-    "productName": "Riskrem m/Kremfløte 0,75l Hennig Olsen",
-    "store": "Meny",
-    "message": "Pris: ing-mvt-kremflote → 59.73 kr/kg (typisk 59.73–99.67 kr/kg, n=8) (Meny; Riskrem m/Kremfløte 0,75l Hennig Olsen)."
+    "bandSampleSize": 10,
+    "productName": "Kremfløte 37% 3dl Tine",
+    "store": "KIWI",
+    "message": "Pris: ing-mvt-kremflote → 73 kr/kg (typisk 73–99.67 kr/kg, n=10) (KIWI; Kremfløte 37% 3dl Tine)."
   }
 }

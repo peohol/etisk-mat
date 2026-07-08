@@ -2,22 +2,22 @@
   "suggestion": {
     "ingredientId": "ing-mvt-agurk",
     "dimension": "price",
-    "lookupKey": "agurk",
-    "rationale": "Admin peker på Kassalapp-varer «Norsk agurk» og «Agurk Økologisk»; søkenavn for butikkpris er «agurk».",
-    "confidence": 0.9
+    "lookupKey": "norsk agurk hel",
+    "rationale": "Admin peker på fersk hel/økologisk agurk («Norsk agurk Hel», «Agurk Økologisk stykk Vilje»). Presiserer søket til «norsk agurk hel» så prisbåndet ikke forurenses av skivet/konservert agurk (f.eks. «Nora Skivede Agurker»).",
+    "confidence": 0.85
   },
   "status": "needs_review",
   "acquisition": {
     "dimension": "price",
     "source": "kassalapp",
     "status": "acquired",
-    "lookupKey": "agurk",
-    "nokPerKg": 47.24,
-    "nokPerKgLow": 47.24,
-    "nokPerKgHigh": 94.32,
-    "bandSampleSize": 8,
-    "productName": "Nora Skivede Agurker 580 g",
-    "store": "Oda",
-    "message": "Pris: ing-mvt-agurk → 47.24 kr/kg (typisk 47.24–94.32 kr/kg, n=8) (Oda; Nora Skivede Agurker 580 g)."
+    "lookupKey": "norsk agurk hel",
+    "nokPerKg": 74.75,
+    "nokPerKgLow": 74.75,
+    "nokPerKgHigh": 74.75,
+    "bandSampleSize": 2,
+    "productName": "Agurk hel Norsk",
+    "store": "SPAR",
+    "message": "Pris: ing-mvt-agurk → 74.75 kr/kg (typisk 74.75–74.75 kr/kg, n=2) (SPAR; Agurk hel Norsk)."
   }
 }
