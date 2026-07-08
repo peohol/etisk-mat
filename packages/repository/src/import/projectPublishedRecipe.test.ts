@@ -18,7 +18,7 @@ import {
   type RawPipelineCorpus,
 } from "./publishedCorpusSeed";
 
-const EXPECTED_MVT_INGREDIENTS = matvaretabellenImport.ingredients.length;
+const CORPUS_INGREDIENT_COUNT = matvaretabellenImport.ingredients.length;
 
 function makeRepos(): PublishedCorpusSeedRepositories {
   return {
@@ -210,11 +210,51 @@ describe("projectPublishedRecipe (in-memory)", () => {
     // Kun demo-retten er skrevet (ikke recipe-annen), selv om begge er allowlistet.
     const recipes = await repos.recipes.list();
     expect(recipes.map((recipe) => recipe.externalId)).toEqual(["recipe-demo"]);
-    // Matvaretabellen-korpus + KUN det ene refererte utkastet.
-    expect(await repos.ingredients.list()).toHaveLength(EXPECTED_MVT_INGREDIENTS + 1);
-    const draftIds = (await repos.ingredients.list()).map((ingredient) => ingredient.id);
-    expect(draftIds).toContain(mapId("ing-demo-utkast"));
-    expect(draftIds).not.toContain(mapId("ing-annen-utkast"));
+    // Ytelse (ADR 0172): KUN den refererte Matvaretabellen-ingrediensen grunnlegges (ikke hele
+    // korpuset) + det ene refererte utkastet. Demo-retten peker på `ing-mvt-gulrot` + `ing-demo-utkast`.
+    const ingredientIds = (await repos.ingredients.list()).map((ingredient) => ingredient.id).sort();
+    expect(ingredientIds).toEqual([mapId("ing-mvt-gulrot"), mapId("ing-demo-utkast")].sort());
+    expect(ingredientIds).not.toContain(mapId("ing-annen-utkast"));
+    // Ingen unødvendige korpus-ingredienser (langt færre enn hele korpuset).
+    expect(ingredientIds.length).toBeLessThan(CORPUS_INGREDIENT_COUNT);
+  });
+
+  it("grunnlegger utlåner-ingrediensen for et projisert datalån-utkast (ADR 0130)", async () => {
+    // `ing-rodlok` er et utkast som låner næring/tetthet fra `ing-mvt-lok` (INGREDIENT_DATA_BORROWS).
+    // Ingen oppskriftslinje peker DIREKTE på utlåneren, men den må likevel grunnlegges så «lånt fra
+    // løk»-lenken på ingredienssiden peker på en ingrediens som finnes.
+    const repos = makeRepos();
+    const mapId = createFixtureIdToUuidMapper();
+    const raw: RawPipelineCorpus = {
+      recipes: [
+        publishedRecipeFixture({
+          ingredients: [
+            { ingredientId: "ing-rodlok", displayQuantity: 1, displayUnit: "stk", optional: false },
+          ],
+        }),
+      ],
+      ingredientDrafts: [
+        {
+          ...DRAFT_FIXTURE,
+          id: "ing-rodlok",
+          canonicalName: "Rødløk",
+          slug: "rodlok",
+          category: "grønnsak",
+        },
+      ],
+    };
+    const result = await projectPublishedRecipe(repos, {
+      raw,
+      recipeId: "recipe-demo",
+      mapId,
+      allowlist: new Set(["recipe-demo"]),
+    });
+    expect(result.status).toBe("ready");
+    expect(result.errors).toEqual([]);
+    expect(result.wrote).toBe(true);
+    const ingredientIds = (await repos.ingredients.list()).map((ingredient) => ingredient.id);
+    expect(ingredientIds).toContain(mapId("ing-rodlok")); // utkastet selv
+    expect(ingredientIds).toContain(mapId("ing-mvt-lok")); // utlåneren, grunnlagt for sporbarhet
   });
 
   it("er additiv/idempotent: rører ikke en annen live oppskrift, og re-kjøring oppdaterer", async () => {

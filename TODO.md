@@ -229,8 +229,13 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   FK-grunnlag + oppskriften) som kunne overskride standard serverless-timeout (10 s) og drepe
   forespørselen før den rakk å svare (→ ingen redirect → ingen melding). Fikset: `FormBusyIndicator`
   lagt inne i skjemaet, og `export const maxDuration = 60` på ruten
-  (`/admin/pipeline/[candidateId]`). **Mulig oppfølging:** hopp over MVT-reseeden når FK-grunnlaget
-  alt finnes, for å kutte skrivevolumet per klikk.
+  (`/admin/pipeline/[candidateId]`). Codex P2: nødbremsen i `NavigationLoader` (30 s) kunne skjule
+  indikatoren midt i en 30–60 s projisering – gjort konfigurerbar (`slowActionMs`, satt til 65 s for
+  denne knappen). **Del 2 (etter preview-test):** selv med 60 s traff en ekte projisering taket (~1
+  min → feilgrensesnitt) fordi den grunnla HELE Matvaretabellen-korpuset (~1500 rader × 2 rundturer)
+  hvert klikk. Rettet: projiseringen grunnlegger nå KUN ingrediensene oppskriften trenger (refererte
+  korpus-ingredienser + datalån-utlånere) via `retainIngredientIds`-smalning – noen titalls rundturer
+  i stedet for tusenvis. Full-seeden er uendret.
 - ✅ **«Valgfri ingrediens» og «mengde i notat» blokkerer kun uten mengde (2026-07-07, ADR 0171):**
   «Tzatziki» sto med to røde kort repo-eier mente var feil (også etter nye kjøringer): **Dill** (`1 ss`,
   notat «kan byttes med ¼ ss estragon») fikk `quantity_in_note` fordi token-regexen fanget «ss» i

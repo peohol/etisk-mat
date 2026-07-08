@@ -117,5 +117,20 @@ synlig ved klikk, ingen lasteindikator og hverken bekreftelse eller feilmelding.
    tar nå en valgfri `safetyMs`/`slowActionMs`, og «Gjør synlig»-skjemaet setter den til 65 s (over
    rutas grense). Standardgrensen på 30 s er uendret for alle andre skjemaer.
 
-**Mulig oppfølging:** hopp over Matvaretabellen-reseeden når FK-grunnlaget alt finnes, for å kutte
-skrivevolumet (og dermed tiden) per klikk.
+## Oppdatering (2026-07-08, del 2): projisering grunnla hele Matvaretabellen-korpuset
+
+Selv med `maxDuration = 60` traff en ekte projisering på previewen taket: knappen viste lasteindikatoren
+i ~1 minutt og endte i feilgrensesnittet («Noe gikk galt»). Årsaken var skrivevolumet:
+`projectPublishedRecipe` grunnla HELE Matvaretabellen-testkorpuset (~72 ingredienser + flere hundre
+bevis + flere hundre attributt-provenanser + snapshots) på HVERT klikk, og `persistPhase` gjør
+`findById` + `upsert` (to rundturer) per rad – tusenvis av sekvensielle Supabase-rundturer, som
+overskrider ~60 s.
+
+**Fikset:** projiseringen grunnlegger nå KUN de Matvaretabellen-ingrediensene oppskriften faktisk
+trenger – de oppskriftslinjene peker direkte på, pluss utlånerne (ADR 0130) for de projiserte
+datalån-utkastene – via en ny `retainIngredientIds`-smalning i `prepareMatvaretabellenTestImport`
+(bevis/attributt-provenans/snapshots følger FK-lukningen). Den lånte NÆRINGEN beregnes uansett i kode
+fra korpuset (ikke fra DB), så smalningen påvirker ikke skår eller visning; utlåneren grunnlegges kun så
+«lånt fra X»-lenken peker på en ingrediens som finnes. En typisk oppskrift går dermed fra tusenvis av
+rundturer til noen titalls. Full-seeden (`seedPublishedCorpus`) grunnlegger fortsatt hele korpuset
+(uendret; `retainIngredientIds` er da `undefined`).
