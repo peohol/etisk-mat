@@ -221,6 +221,16 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   projiseringen + guarden + admin-oppgavelisten. Feil vises på menneskelig norsk, aldri en stacktrace.
   **Repo-eier-oppsett (én gang):** sett `ALLOW_LIVE_PROJECTION=true` i Vercel Preview-miljøet for at knappen
   skal skrive. **Bevisst uløst:** ingen «fjern fra katalogen/un-publish»-vei ennå (oppfølging).
+- ✅ **«Gjør synlig»-knappen: lasteindikator + lengre tidsgrense (2026-07-08, ADR 0172):** Med
+  `ALLOW_LIVE_PROJECTION=true` skjedde det tilsynelatende ingenting ved klikk på «Gjør synlig på
+  nettstedet» – ingen lasteindikator og hverken bekreftelse eller feilmelding. To årsaker: (1)
+  skjemaet manglet `FormBusyIndicator` (ADR/#503), så knappeklikket ga ingen umiddelbar
+  tilbakemelding; (2) projiseringen gjør en del sekvensielle databaseskrivinger (Matvaretabellen-
+  FK-grunnlag + oppskriften) som kunne overskride standard serverless-timeout (10 s) og drepe
+  forespørselen før den rakk å svare (→ ingen redirect → ingen melding). Fikset: `FormBusyIndicator`
+  lagt inne i skjemaet, og `export const maxDuration = 60` på ruten
+  (`/admin/pipeline/[candidateId]`). **Mulig oppfølging:** hopp over MVT-reseeden når FK-grunnlaget
+  alt finnes, for å kutte skrivevolumet per klikk.
 - ✅ **«Valgfri ingrediens» og «mengde i notat» blokkerer kun uten mengde (2026-07-07, ADR 0171):**
   «Tzatziki» sto med to røde kort repo-eier mente var feil (også etter nye kjøringer): **Dill** (`1 ss`,
   notat «kan byttes med ¼ ss estragon») fikk `quantity_in_note` fordi token-regexen fanget «ss» i

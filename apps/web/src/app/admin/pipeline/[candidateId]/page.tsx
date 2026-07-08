@@ -62,6 +62,12 @@ export const metadata: Metadata = {
 // Leser admins beslutning fra Supabase + kandidaten fra fil-køen per forespørsel – kan ikke være statisk.
 export const dynamic = "force-dynamic";
 
+// «Gjør synlig på nettstedet» (server-handlingen `makeRecipeLive`) kjøres fra denne ruten og gjør en del
+// sekvensielle databaseskrivinger (grunnlagsdata + oppskriften). Den kan ta lengre tid enn standard
+// serverless-timeout (10 s), som ellers ville drept forespørselen før den rakk å svare – da fikk admin
+// hverken bekreftelse eller feilmelding. Gi den opptil 60 s (ADR 0172).
+export const maxDuration = 60;
+
 const DECISION_LABEL: Record<string, string> = {
   approved: "Godkjent for publisering",
   rejected: "Forkastet",
@@ -551,6 +557,9 @@ export default async function AdminRecipeReviewPage({
               </p>
               <form action={makeRecipeLive} className="mt-3">
                 <input type="hidden" name="candidateId" value={candidateId} />
+                {/* Samme lasteindikator som ved sidebytte: umiddelbar tilbakemelding på at klikket er
+                    registrert mens systemet gjør oppskriften synlig (kan ta noen sekunder). */}
+                <FormBusyIndicator />
                 <button
                   type="submit"
                   className="rounded bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-700"

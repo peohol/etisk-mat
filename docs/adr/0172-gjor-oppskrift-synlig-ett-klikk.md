@@ -95,3 +95,21 @@ ikke er slått på i miljøet – ingen stille skriving.
 - **Bevisst ikke løst her:** en «fjern fra katalogen / un-publish»-vei (kan legges på samme lag
   senere). Full avstemming mot allowlisten skjer fortsatt kun i full-seeden – projiseringen er additiv
   per design (den fjerner aldri andre oppskrifter).
+
+## Oppdatering (2026-07-08): lasteindikator + tidsgrense
+
+Etter at repo-eier slo på `ALLOW_LIVE_PROJECTION=true`, opplevdes knappen som «død»: intet skjedde
+synlig ved klikk, ingen lasteindikator og hverken bekreftelse eller feilmelding. To uavhengige
+årsaker:
+
+1. **Manglende umiddelbar tilbakemelding.** Skjemaet manglet `FormBusyIndicator` (ADR/PR #503), så
+   selve klikket ga ingen lasteindikator mens server-handlingen jobbet. Lagt til som barn inne i
+   skjemaet.
+2. **Serverless-timeout.** `makeRecipeLive` gjør en del sekvensielle databaseskrivinger (Matvare-
+   tabellen-FK-grunnlaget + oppskriften) som kunne overskride standard-timeouten (10 s) på en
+   serverless-funksjon. Da ble forespørselen drept før `finish()`/`redirect()` rakk å svare – derfor
+   ingen melding i det hele tatt. Ruta `/admin/pipeline/[candidateId]` (som server-handlingen kjøres
+   fra) får nå `export const maxDuration = 60`.
+
+**Mulig oppfølging:** hopp over Matvaretabellen-reseeden når FK-grunnlaget alt finnes, for å kutte
+skrivevolumet (og dermed tiden) per klikk.
