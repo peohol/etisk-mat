@@ -39,8 +39,12 @@ export function startNavigationLoading(): void {
  *
  * Ref-tellt: flere samtidige handlinger holder indikatoren synlig til den siste er ferdig. Stopp-
  * funksjonen er idempotent, så et dobbeltkall teller kun én gang.
+ *
+ * `safetyMs` overstyrer nødbremsen for handlinger som lovlig kan ta lengre tid enn standardgrensen
+ * (f.eks. en server-handling på en rute med høy `maxDuration`). Sett den komfortabelt over
+ * handlingens maksimale varighet, ellers slukner indikatoren mens handlingen fortsatt pågår.
  */
-export function startActionLoading(): () => void {
+export function startActionLoading(safetyMs: number = ACTION_SAFETY_MS): () => void {
   if (typeof window === "undefined") return () => {};
   window.dispatchEvent(new Event(BUSY_START_EVENT));
   // Idempotent avslutning: tell ned nøyaktig én gang, uansett hvor mange ganger den kalles.
@@ -52,7 +56,7 @@ export function startActionLoading(): () => void {
   };
   // Nødbrems: skulle en kaller glemme å kalle stop (eller et løfte aldri fullføre), skjul likevel
   // indikatoren etter en romslig grense i stedet for å la den henge.
-  const safety = window.setTimeout(end, ACTION_SAFETY_MS);
+  const safety = window.setTimeout(end, safetyMs);
   return () => {
     window.clearTimeout(safety);
     end();
@@ -76,12 +80,16 @@ export async function withActionLoading<T>(action: () => Promise<T>): Promise<T>
  * Vis lasteindikatoren så lenge `active` er sann. Praktisk for knapper som allerede har en
  * «pågår»-tilstand (`useTransition`s `isPending`, `useFormStatus`s `pending`, en egen lagrings-flagg).
  * Rydder opp når `active` blir usann eller komponenten demonteres.
+ *
+ * `safetyMs` overstyrer nødbremsen for handlinger som lovlig kan ta lengre tid enn standardgrensen
+ * (se `startActionLoading`). Endring underveis nullstiller effekten (ny nødbrems), som er greit siden
+ * `active` sjelden endres i praksis.
  */
-export function useActionLoading(active: boolean): void {
+export function useActionLoading(active: boolean, safetyMs?: number): void {
   useEffect(() => {
     if (!active) return;
-    return startActionLoading();
-  }, [active]);
+    return startActionLoading(safetyMs);
+  }, [active, safetyMs]);
 }
 
 export function NavigationLoader() {

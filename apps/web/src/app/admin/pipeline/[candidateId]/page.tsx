@@ -558,8 +558,10 @@ export default async function AdminRecipeReviewPage({
               <form action={makeRecipeLive} className="mt-3">
                 <input type="hidden" name="candidateId" value={candidateId} />
                 {/* Samme lasteindikator som ved sidebytte: umiddelbar tilbakemelding på at klikket er
-                    registrert mens systemet gjør oppskriften synlig (kan ta noen sekunder). */}
-                <FormBusyIndicator />
+                    registrert mens systemet gjør oppskriften synlig. Projiseringen kan ta titalls
+                    sekunder (ruta tillater opptil 60 s), så nødbremsen heves over det så indikatoren
+                    ikke slukner før handlingen faktisk er ferdig og siden svarer. */}
+                <FormBusyIndicator slowActionMs={65000} />
                 <button
                   type="submit"
                   className="rounded bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-700"

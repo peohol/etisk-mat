@@ -110,6 +110,12 @@ synlig ved klikk, ingen lasteindikator og hverken bekreftelse eller feilmelding.
    serverless-funksjon. Da ble forespørselen drept før `finish()`/`redirect()` rakk å svare – derfor
    ingen melding i det hele tatt. Ruta `/admin/pipeline/[candidateId]` (som server-handlingen kjøres
    fra) får nå `export const maxDuration = 60`.
+3. **Lasteindikatorens nødbrems (Codex P2).** `NavigationLoader` har en nødbrems (`ACTION_SAFETY_MS`,
+   30 s) som skjuler indikatoren om en kaller glemmer å avslutte den. Med `maxDuration = 60` kunne en
+   projisering på 30–60 s treffe nødbremsen og miste indikatoren mens den fortsatt jobbet – samme
+   «ingen tilbakemelding»-hull på nytt. `startActionLoading`/`useActionLoading`/`FormBusyIndicator`
+   tar nå en valgfri `safetyMs`/`slowActionMs`, og «Gjør synlig»-skjemaet setter den til 65 s (over
+   rutas grense). Standardgrensen på 30 s er uendret for alle andre skjemaer.
 
 **Mulig oppfølging:** hopp over Matvaretabellen-reseeden når FK-grunnlaget alt finnes, for å kutte
 skrivevolumet (og dermed tiden) per klikk.
