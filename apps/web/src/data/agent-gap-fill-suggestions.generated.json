@@ -67,6 +67,28 @@
       "adminComment": "Kassalapp har priser for \"Bønnespirer\"."
     },
     {
+      "key": "ing-kajennepepper__price",
+      "ingredientId": "ing-kajennepepper",
+      "ingredientName": "Kajennepepper",
+      "dimension": "price",
+      "lookupKey": "kajennepepper",
+      "confidence": 0.9,
+      "rationale": "Admin peker på Kassalapp-varen «Helios Kajennepepper 30g Økologisk»; generisk søkenavn for butikkpris er «kajennepepper».",
+      "provenanceRunId": "3fd446bd-b5f1-4972-9bb4-205f8a5549a4",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "acquired",
+        "lookupKey": "kajennepepper",
+        "nokPerKg": 431.67,
+        "productName": "Kajennepepper 60g Saga",
+        "store": "Meny",
+        "message": "Pris: ing-kajennepepper → 431.67 kr/kg (Meny; Kajennepepper 60g Saga)."
+      },
+      "category": "krydder_urter",
+      "adminComment": "Kassalapp: Helios Kajennepepper 30g Økologisk"
+    },
+    {
       "key": "ing-limesaft__environment",
       "ingredientId": "ing-limesaft",
       "ingredientName": "Limesaft",
@@ -85,6 +107,50 @@
       },
       "category": "frukt",
       "adminComment": "Limesaft er presset saft av lime (sitrusfrukt). Klima- og miljøtall bør følge lime/sitrus."
+    },
+    {
+      "key": "ing-limesaft__price",
+      "ingredientId": "ing-limesaft",
+      "ingredientName": "Limesaft",
+      "dimension": "price",
+      "lookupKey": "limesaft",
+      "confidence": 0.9,
+      "rationale": "Admin peker på Kassalapp-varen «Limesaft 115ml Sicilia»; søkenavn for butikkpris er «limesaft».",
+      "provenanceRunId": "9a51f220-8e5b-4a87-b00c-25ea1c138456",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "no_match",
+        "lookupKey": "limesaft",
+        "message": "Ingen prismapping/treff for ing-limesaft («limesaft»)."
+      },
+      "category": "frukt",
+      "adminComment": "Kassalapp: Limesaft 115ml Sicilia"
+    },
+    {
+      "key": "ing-mvt-agurk__price",
+      "ingredientId": "ing-mvt-agurk",
+      "ingredientName": "Agurk",
+      "dimension": "price",
+      "lookupKey": "agurk",
+      "confidence": 0.9,
+      "rationale": "Admin peker på Kassalapp-varer «Norsk agurk» og «Agurk Økologisk»; søkenavn for butikkpris er «agurk».",
+      "provenanceRunId": "0af66074-0ffa-47d6-8906-c16a6c0013ea",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "acquired",
+        "lookupKey": "agurk",
+        "nokPerKg": 47.24,
+        "nokPerKgLow": 47.24,
+        "nokPerKgHigh": 94.32,
+        "bandSampleSize": 8,
+        "productName": "Nora Skivede Agurker 580 g",
+        "store": "Oda",
+        "message": "Pris: ing-mvt-agurk → 47.24 kr/kg (typisk 47.24–94.32 kr/kg, n=8) (Oda; Nora Skivede Agurker 580 g)."
+      },
+      "category": "grønnsak",
+      "adminComment": "Priser finnes i Kassalapp: Norsk agurk Hel og Agurk Økologisk stykk Vilje."
     },
     {
       "key": "ing-mvt-bulgurgryn__price",
@@ -107,6 +173,75 @@
       },
       "category": "korn",
       "adminComment": "Bruk alle tilgjengelige priser for bulgur i Kassalapp."
+    },
+    {
+      "key": "ing-mvt-chilipulver__price",
+      "ingredientId": "ing-mvt-chilipulver",
+      "ingredientName": "Chilipulver",
+      "dimension": "price",
+      "lookupKey": "chilipulver",
+      "confidence": 0.9,
+      "rationale": "Admin peker på Kassalapp-varer «Chilipulver 41g Santa-Maria»/«Chilipulver 430g»; søkenavn er «chilipulver».",
+      "provenanceRunId": "fd36ffb3-153a-4a27-92f3-636505ddb64a",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "acquired",
+        "lookupKey": "chilipulver",
+        "nokPerKg": 189,
+        "nokPerKgLow": 189,
+        "nokPerKgHigh": 302.8,
+        "bandSampleSize": 3,
+        "productName": "Chilipulver 100 g",
+        "store": "Oda",
+        "message": "Pris: ing-mvt-chilipulver → 189 kr/kg (typisk 189–302.8 kr/kg, n=3) (Oda; Chilipulver 100 g)."
+      },
+      "category": "krydder_urter",
+      "adminComment": "Kassalapp: Chilipulver 41g Santa-Maria eller Chilipulver 430g."
+    },
+    {
+      "key": "ing-mvt-chilisaus__price",
+      "ingredientId": "ing-mvt-chilisaus",
+      "ingredientName": "Chilisaus",
+      "dimension": "price",
+      "lookupKey": "chilisaus",
+      "confidence": 0.7,
+      "rationale": "Ingrediensen heter «Chilisaus»; admins Kassalapp-eksempler er hovedsakelig sweet chilisaus. Generisk søkenavn «chilisaus» dekker varegruppen.",
+      "provenanceRunId": "22651368-2ab8-4662-87c1-29732ef70193",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "acquired",
+        "lookupKey": "chilisaus",
+        "nokPerKg": 50,
+        "nokPerKgLow": 50,
+        "nokPerKgHigh": 109.47,
+        "bandSampleSize": 8,
+        "productName": "Sweet Chilisaus 850g Eldorado",
+        "store": "Meny",
+        "message": "Pris: ing-mvt-chilisaus → 50 kr/kg (typisk 50–109.47 kr/kg, n=8) (Meny; Sweet Chilisaus 850g Eldorado)."
+      },
+      "category": "sauser_smakstilsetninger",
+      "adminComment": "Kassalapp: Sweet Chilisaus 850g Eldorado, Sweet Chilisaus 350g Eldorado, Sweet Chilisaus Thai 500ml Go-Tan, Sriracha hot chilisaus 793g."
+    },
+    {
+      "key": "ing-mvt-dill__environment",
+      "ingredientId": "ing-mvt-dill",
+      "ingredientName": "Dill",
+      "dimension": "environment",
+      "lookupKey": "dill",
+      "confidence": 0.5,
+      "rationale": "Admin ber om å sjekke en overordnet urte-kategori. Miljø-innhentingen matcher «dill» mot P&N; urter/krydder er trolig et dokumentert P&N-hull, men oppslaget lar koden bekrefte det sporbart.",
+      "provenanceRunId": "42c7c6bf-4985-4be9-8cc9-ed249847dae8",
+      "acquisition": {
+        "dimension": "environment",
+        "source": "poore-nemecek",
+        "status": "no_suggestion",
+        "lookupKey": "dill",
+        "message": "Fant ingen trygg P&N-kategori for «dill» – til review."
+      },
+      "category": "annet",
+      "adminComment": "Undersøk om det finnes en overordnet kategori for urter e.l. som sannsynligvis dekker dill."
     },
     {
       "key": "ing-mvt-egg__price",
@@ -134,14 +269,114 @@
       "adminComment": "Bruk alle tilgjengelige alternativer for egg i Kasalapp."
     },
     {
+      "key": "ing-mvt-hodekal__price",
+      "ingredientId": "ing-mvt-hodekal",
+      "ingredientName": "Hodekål",
+      "dimension": "price",
+      "lookupKey": "hodekål",
+      "confidence": 0.9,
+      "rationale": "Admin peker på Kassalapp-varer «Hodekål» / «Hodekål Økologisk pr Kg»; søkenavn er «hodekål».",
+      "provenanceRunId": "51aca49b-c271-441f-a300-3391826994b5",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "acquired",
+        "lookupKey": "hodekål",
+        "nokPerKg": 17.9,
+        "nokPerKgLow": 17.9,
+        "nokPerKgHigh": 26.9,
+        "bandSampleSize": 3,
+        "productName": "Hodekål Norge, 1,2 kg",
+        "store": "Oda",
+        "message": "Pris: ing-mvt-hodekal → 17.9 kr/kg (typisk 17.9–26.9 kr/kg, n=3) (Oda; Hodekål Norge, 1,2 kg)."
+      },
+      "category": "grønnsak",
+      "adminComment": "Kassalapp: 53233-hodekal-3050, Hodekål Økologisk pr Kg (16106-hodekal-okologisk-pr-kg-93050)"
+    },
+    {
+      "key": "ing-mvt-hvitlokspulver__price",
+      "ingredientId": "ing-mvt-hvitlokspulver",
+      "ingredientName": "Hvitløkspulver",
+      "dimension": "price",
+      "lookupKey": "hvitløkspulver",
+      "confidence": 0.9,
+      "rationale": "Admin peker på flere Kassalapp-varer med navnet «Hvitløkspulver»; søkenavn er «hvitløkspulver».",
+      "provenanceRunId": "9f0ab300-55e5-4a5e-988e-24acb90d8280",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "acquired",
+        "lookupKey": "hvitløkspulver",
+        "nokPerKg": 212.18,
+        "nokPerKgLow": 212.18,
+        "nokPerKgHigh": 453.27,
+        "bandSampleSize": 4,
+        "productName": "Hvitløkspulver Øk. Glass 87g",
+        "store": "Engrosnett",
+        "message": "Pris: ing-mvt-hvitlokspulver → 212.18 kr/kg (typisk 212.18–453.27 kr/kg, n=4) (Engrosnett; Hvitløkspulver Øk. Glass 87g)."
+      },
+      "category": "krydder_urter",
+      "adminComment": "Kassalapp: Hvitløkspulver Økologisk 35g Helios, Hvitløkspulver 56g glass Hindu, Hvitløkspulver 106g boks Hindu, Hvitløkspulver 49g, Hvitløkspulver 49g Santa-Maria, Hvitløkspulver 600g, Hvitløkspulver (Kartong 20 x 100g), \"Hvitløkspulver Økologisk, 35 g\", Hvitløkspulver 75 g Kryddhuset."
+    },
+    {
+      "key": "ing-mvt-kremflote__price",
+      "ingredientId": "ing-mvt-kremflote",
+      "ingredientName": "Kremfløte",
+      "dimension": "price",
+      "lookupKey": "kremfløte",
+      "confidence": 0.9,
+      "rationale": "Admin peker på flere Kassalapp-varer med navnet «Kremfløte»; søkenavn er «kremfløte».",
+      "provenanceRunId": "c05ef260-29e0-444d-a7d4-c5a552bd0e20",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "acquired",
+        "lookupKey": "kremfløte",
+        "nokPerKg": 59.73,
+        "nokPerKgLow": 59.73,
+        "nokPerKgHigh": 99.67,
+        "bandSampleSize": 8,
+        "productName": "Riskrem m/Kremfløte 0,75l Hennig Olsen",
+        "store": "Meny",
+        "message": "Pris: ing-mvt-kremflote → 59.73 kr/kg (typisk 59.73–99.67 kr/kg, n=8) (Meny; Riskrem m/Kremfløte 0,75l Hennig Olsen)."
+      },
+      "category": "meieri",
+      "adminComment": "Kassalapp: Kremfløte 37% 3dl Tine, Tine Kremfløte 7,5dl, Kremfløte 0,3l Q, Økologisk kremfløte 39% fett, 3 dl."
+    },
+    {
+      "key": "ing-mvt-majones__price",
+      "ingredientId": "ing-mvt-majones",
+      "ingredientName": "Majones",
+      "dimension": "price",
+      "lookupKey": "majones",
+      "confidence": 0.9,
+      "rationale": "Admin peker på flere Kassalapp-varer med navnet «Majones»; søkenavn er «majones».",
+      "provenanceRunId": "42ed7dd2-3733-432f-bf92-6321c43a3fa9",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "acquired",
+        "lookupKey": "majones",
+        "nokPerKg": 41.8,
+        "nokPerKgLow": 41.8,
+        "nokPerKgHigh": 100,
+        "bandSampleSize": 5,
+        "productName": "Majones Lett 500g First Price",
+        "store": "Joker",
+        "message": "Pris: ing-mvt-majones → 41.8 kr/kg (typisk 41.8–100 kr/kg, n=5) (Joker; Majones Lett 500g First Price)."
+      },
+      "category": "sauser_smakstilsetninger",
+      "adminComment": "Kassalapp: Majones Ekte 2pk 330g Mills, Majones Ekte 160g Tube Mills, Majones Real 400g Hellmann's, Hellmann's Majones 200g, Røros Majones 165g, Majones Ekte Coop 170g, Majones Ekte 165g Mills, Majones Ekte 500g First Price, Majones Klassisk 125ml Hellmann's, Majones Ekte 330g Eldorado, Majones Real Squeeze 250ml Hellmann's, Majones 400ml Winiary."
+    },
+    {
       "key": "ing-mvt-parmesan__welfare",
       "ingredientId": "ing-mvt-parmesan",
       "ingredientName": "Parmesan",
       "dimension": "welfare",
       "lookupKey": "melkeku",
-      "confidence": 0.95,
-      "rationale": "Admin peker på at parmesan er laget av kumelk. Parmesan er en ost av kumelk, så kildedyret er melkeku, og melkeku-rubrikken gir velferds-tallene.",
-      "provenanceRunId": "c7bb6584-7d6e-4836-8061-88b278bc126b",
+      "confidence": 0.9,
+      "rationale": "Admin opplyser at parmesan er laget av kumelk; kildedyret for velferdsrubrikken er melkeku.",
+      "provenanceRunId": "d744c21a-d74f-4707-8209-d6f8c84921ca",
       "acquisition": {
         "dimension": "welfare",
         "source": "welfare-rubric",
@@ -173,6 +408,50 @@
       },
       "category": "grønnsak",
       "adminComment": "Vanlige friske tomater i løsvekt eller beger fra dagligvare, f.eks. «Tomater 500g First Price» eller løsvekt-tomat."
+    },
+    {
+      "key": "ing-yoghurt__nutrition",
+      "ingredientId": "ing-yoghurt",
+      "ingredientName": "Yoghurt naturell",
+      "dimension": "nutrition",
+      "lookupKey": "yoghurt naturell",
+      "confidence": 0.9,
+      "rationale": "Admin ber om å hente fra Matvaretabellen; søkenavn er «yoghurt naturell».",
+      "provenanceRunId": "d083cde4-1e19-40bd-873f-9e9bf001c5a7",
+      "acquisition": {
+        "dimension": "nutrition",
+        "source": "matvaretabellen",
+        "status": "ambiguous",
+        "lookupKey": "yoghurt naturell",
+        "message": "Usikkert treff for «yoghurt naturell» – bør reviewes (kjør acquire --food-id <kode>)."
+      },
+      "category": "meieri",
+      "adminComment": "Hent fra Matvaretabellen"
+    },
+    {
+      "key": "ing-yoghurt__price",
+      "ingredientId": "ing-yoghurt",
+      "ingredientName": "Yoghurt naturell",
+      "dimension": "price",
+      "lookupKey": "yoghurt naturell",
+      "confidence": 0.9,
+      "rationale": "Admin peker på flere Kassalapp-varer «Yoghurt Naturell»; søkenavn er «yoghurt naturell».",
+      "provenanceRunId": "dff9e834-35fa-41f2-9da0-4ddb63918690",
+      "acquisition": {
+        "dimension": "price",
+        "source": "kassalapp",
+        "status": "acquired",
+        "lookupKey": "yoghurt naturell",
+        "nokPerKg": 49.8,
+        "nokPerKgLow": 49.8,
+        "nokPerKgHigh": 114,
+        "bandSampleSize": 9,
+        "productName": "Tine Laktosefri Yoghurt Naturell 500g",
+        "store": "Coop",
+        "message": "Pris: ing-yoghurt → 49.8 kr/kg (typisk 49.8–114 kr/kg, n=9) (Coop; Tine Laktosefri Yoghurt Naturell 500g)."
+      },
+      "category": "meieri",
+      "adminComment": "Kassalapp har flere prisbelagte yoghurt naturell. Se Yoghurt Naturell 850g Tine, Røros Naturell Yoghurt Økologisk 2l, Yoghurt Naturell 800g Q og Yoghurt Naturell 500g Tine."
     }
   ]
 }

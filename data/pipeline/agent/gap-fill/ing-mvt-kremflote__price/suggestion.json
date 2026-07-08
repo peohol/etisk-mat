@@ -1,0 +1,23 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-mvt-kremflote",
+    "dimension": "price",
+    "lookupKey": "kremfløte",
+    "rationale": "Admin peker på flere Kassalapp-varer med navnet «Kremfløte»; søkenavn er «kremfløte».",
+    "confidence": 0.9
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "price",
+    "source": "kassalapp",
+    "status": "acquired",
+    "lookupKey": "kremfløte",
+    "nokPerKg": 59.73,
+    "nokPerKgLow": 59.73,
+    "nokPerKgHigh": 99.67,
+    "bandSampleSize": 8,
+    "productName": "Riskrem m/Kremfløte 0,75l Hennig Olsen",
+    "store": "Meny",
+    "message": "Pris: ing-mvt-kremflote → 59.73 kr/kg (typisk 59.73–99.67 kr/kg, n=8) (Meny; Riskrem m/Kremfløte 0,75l Hennig Olsen)."
+  }
+}

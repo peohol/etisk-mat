@@ -1,0 +1,51 @@
+{
+  "id": "c05ef260-29e0-444d-a7d4-c5a552bd0e20",
+  "runType": "gap_fill_suggestion",
+  "status": "succeeded",
+  "createdBy": "agent",
+  "startedAt": "2026-07-08T17:35:41.294Z",
+  "completedAt": "2026-07-08T17:35:41.295Z",
+  "promptVersion": {
+    "promptKey": "gap-fill-source-selection",
+    "version": "0.1.0"
+  },
+  "modelRef": {
+    "provider": "anthropic",
+    "name": "claude-code-routine"
+  },
+  "inputHash": "fnv1a-ecec5192",
+  "outputHash": "fnv1a-37c83c65",
+  "steps": [
+    {
+      "id": "527178bb-5a11-4611-bc3c-cf2fca6cae06",
+      "stepType": "extraction",
+      "status": "succeeded",
+      "startedAt": "2026-07-08T17:35:41.294Z",
+      "completedAt": "2026-07-08T17:35:41.295Z",
+      "output": {
+        "schemaName": "GapFillSuggestionResult",
+        "schemaVersion": "0.1.0",
+        "validated": true,
+        "validationErrors": [],
+        "outputHash": "fnv1a-37c83c65",
+        "storedEntityIds": []
+      },
+      "errors": [],
+      "warnings": []
+    }
+  ],
+  "outputs": [
+    {
+      "schemaName": "GapFillSuggestionResult",
+      "schemaVersion": "0.1.0",
+      "validated": true,
+      "validationErrors": [],
+      "outputHash": "fnv1a-37c83c65",
+      "storedEntityIds": []
+    }
+  ],
+  "sourceIds": [],
+  "evidenceIds": [],
+  "errors": [],
+  "warnings": []
+}

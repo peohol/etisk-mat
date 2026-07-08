@@ -1,0 +1,7 @@
+{
+  "ingredientId": "ing-mvt-vann",
+  "ingredientName": "Vann",
+  "dimension": "price",
+  "category": "annet",
+  "adminComment": "Prisen skal være 0 kr, siden man vanligvis bruker vann fra springen som ikke koster noe."
+}

@@ -1,0 +1,20 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-kajennepepper",
+    "dimension": "price",
+    "lookupKey": "kajennepepper",
+    "rationale": "Admin peker på Kassalapp-varen «Helios Kajennepepper 30g Økologisk»; generisk søkenavn for butikkpris er «kajennepepper».",
+    "confidence": 0.9
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "price",
+    "source": "kassalapp",
+    "status": "acquired",
+    "lookupKey": "kajennepepper",
+    "nokPerKg": 431.67,
+    "productName": "Kajennepepper 60g Saga",
+    "store": "Meny",
+    "message": "Pris: ing-kajennepepper → 431.67 kr/kg (Meny; Kajennepepper 60g Saga)."
+  }
+}

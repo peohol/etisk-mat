@@ -1,0 +1,23 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-mvt-majones",
+    "dimension": "price",
+    "lookupKey": "majones",
+    "rationale": "Admin peker på flere Kassalapp-varer med navnet «Majones»; søkenavn er «majones».",
+    "confidence": 0.9
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "price",
+    "source": "kassalapp",
+    "status": "acquired",
+    "lookupKey": "majones",
+    "nokPerKg": 41.8,
+    "nokPerKgLow": 41.8,
+    "nokPerKgHigh": 100,
+    "bandSampleSize": 5,
+    "productName": "Majones Lett 500g First Price",
+    "store": "Joker",
+    "message": "Pris: ing-mvt-majones → 41.8 kr/kg (typisk 41.8–100 kr/kg, n=5) (Joker; Majones Lett 500g First Price)."
+  }
+}

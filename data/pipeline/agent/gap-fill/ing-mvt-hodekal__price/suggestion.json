@@ -1,0 +1,23 @@
+{
+  "suggestion": {
+    "ingredientId": "ing-mvt-hodekal",
+    "dimension": "price",
+    "lookupKey": "hodekål",
+    "rationale": "Admin peker på Kassalapp-varer «Hodekål» / «Hodekål Økologisk pr Kg»; søkenavn er «hodekål».",
+    "confidence": 0.9
+  },
+  "status": "needs_review",
+  "acquisition": {
+    "dimension": "price",
+    "source": "kassalapp",
+    "status": "acquired",
+    "lookupKey": "hodekål",
+    "nokPerKg": 17.9,
+    "nokPerKgLow": 17.9,
+    "nokPerKgHigh": 26.9,
+    "bandSampleSize": 3,
+    "productName": "Hodekål Norge, 1,2 kg",
+    "store": "Oda",
+    "message": "Pris: ing-mvt-hodekal → 17.9 kr/kg (typisk 17.9–26.9 kr/kg, n=3) (Oda; Hodekål Norge, 1,2 kg)."
+  }
+}

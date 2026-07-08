@@ -46,7 +46,7 @@
       "ingredientId": "ing-mvt-salt",
       "linePosition": 6,
       "explanation": "Ingrediensen på linje 7 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
-      "status": "open",
+      "status": "dismissed",
       "detectedAt": "2026-07-07T19:15:06.536Z"
     },
     {
@@ -58,7 +58,7 @@
       "ingredientId": "ing-mvt-pepper",
       "linePosition": 7,
       "explanation": "Ingrediensen på linje 8 mangler miljødata (klima/areal/vann). Skaff miljøbevis fra en godkjent kilde, eller bekreft at det ennå ikke finnes en rubrikk for ingrediensen.",
-      "status": "open",
+      "status": "dismissed",
       "detectedAt": "2026-07-07T19:15:06.536Z"
     },
     {
