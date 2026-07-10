@@ -14,13 +14,15 @@ Versjonerte skåringsfunksjoner og forklarbare beregningshjelpere.
 - `environmentScoreV1` – ingrediens-miljø (`environment@1.0.0`): sju vektede delskårer med
   scenariohåndtering (konservativt estimat, samsvar i confidence). Se
   `docs/scoring/environment-1.0.0.md` / ADR 0033.
-- `welfareScoreV1` – dyrevelferd (`welfare@1.0.0`): Welfare Quality-struktur (15/20/30/20/15),
-  `not_applicable` for planter, streng lav-antakelse for fisk, kritiske velferdsflagg. Se
-  `docs/scoring/welfare-1.0.0.md` / ADR 0034.
-- `ethicsScoreV1` – etikk (`ethics@1.0.0`): vektet geometrisk middel (0.30/0.35/0.35; 0.50/0.50
-  uten velferd) med cap-/veto-regler. Se `docs/scoring/ethics-1.0.0.md` / ADR 0035.
-- `recipeScoresV1` – rettens skårer (`*-recipe@1.0.0`): dimensjonsspesifikk aggregering fra
-  underliggende data, publisert per 100 g. Se `docs/scoring/recipe-aggregation-1.0.0.md` / ADR 0037.
+- `welfareScoreV1` – dyrevelferd på INGREDIENSNIVÅ (`welfare@1.0.0`): Welfare Quality-struktur
+  (15/20/30/20/15), `not_applicable` for planter, streng lav-antakelse for fisk, kritiske velferdsflagg.
+  Se `docs/scoring/welfare-1.0.0.md` / ADR 0034.
+- `ethicsScoreV1` – etikk på INGREDIENSNIVÅ (`ethics@1.0.0`): vektet geometrisk middel (0.30/0.35/0.35;
+  0.50/0.50 uten velferd) med cap-/veto-regler. Se `docs/scoring/ethics-1.0.0.md` / ADR 0035.
+- `recipeScoresV2` – rettens skårer: helse (`health-recipe@1.3.0`) + miljø (`environment-recipe@1.1.0`)
+  UENDRET; dyrevelferd (`welfare-recipe@2.0.0`) er et KALORIVEKTET potensmiddel (plantebasert rett → 100)
+  og etikk (`ethics-recipe@2.0.0`) bruker den FELLES formelen 0,30/0,35/0,35 for alle oppskrifter. Se
+  `docs/scoring/recipe-aggregation-2.0.0.md` / ADR 0175.
 - `FORMULA_VERSIONS` – versjonerte formel-identifikatorer. Pensjonerte versjoner (placeholder-skårene
   og de heuristiske `health@0.x`) er fjernet fra koden; dokumentasjonen står som historikk.
 - **Masseberegning** (`mass.ts`) – tetthetsbasert volum→masse-konvertering (se under).

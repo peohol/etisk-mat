@@ -5,6 +5,14 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 ## Status (oppdatert – flere v1-utelatelser er nå bygd)
 
 **Bygd siden første grunnmur:**
+- ✅ **Kalorivektet dyrevelferd + felles etikkformel på oppskriftsnivå (2026-07-10, ADR 0175):** rettens
+  dyrevelferd (`welfare-recipe@2.0.0`) beregnes nå som et KALORIVEKTET potensmiddel (r = 0,5) – helt
+  plantebaserte retter får 100, animalske ingredienser trekker ned etter kaloriandel og vurdert
+  produksjonsvelferd, invariant under linje-oppdeling. Etikk (`ethics-recipe@2.0.0`) bruker samme formel
+  0,30/0,35/0,35 for ALLE retter (vegansk = velferd 100). Manglende animalsk velferds-/kaloridata gir
+  eksplisitt «Ikke vurdert» (aldri en tallverdi eller planteformelen). `recipeScoresV1` fjernet; helse/miljø
+  uendret og delt via `recipeAggregateCommon`. Web/worker/reassess migrert til `recipeScoresV2`; metode-
+  siden + `score-logic` + scoringdocs oppdatert. Se `docs/scoring/recipe-aggregation-2.0.0.md`.
 - ✅ Database/persistens: Supabase/Postgres koblet til, 52 migrasjoner (ADR 0011–0018 m.fl.).
 - ✅ Autentisering og brukerkontoer: Supabase Auth (konto, favoritter, handleliste, admin). ADR 0047/0105.
 - 🔒 **Hele siden er inntil videre STENGT for visning (kun innlogget admin, ADR 0166).** Middleware

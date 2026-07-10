@@ -45,8 +45,8 @@ export const DIMENSION_EXPLAINERS: Record<ScoreDimension, DimensionExplainer> = 
     how: "Vi summerer miljøbelastningen for hver ingrediens – blant annet klimagassutslipp og hvor mye areal som trengs – og vekter dem etter hvor mye av hver ingrediens som er i retten. Mangler vi tall for noe, sier vi tydelig fra.",
   },
   welfare: {
-    what: "hvor godt dyrene har hatt det.",
-    how: "Gjelder bare mat fra dyr. Vi ser på forhold som helse, levemiljø, fôr og hvordan dyra håndteres og slaktes. Ved dårlig dokumentasjon er vi bevisst forsiktige og lar tvilen komme dyret til gode.",
+    what: "hvor godt dyrene bak maten har hatt det.",
+    how: "En helt plantebasert rett får full skår. Animalske ingredienser trekker ned etter hvor stor del av måltidets kalorier de utgjør og hvor god velferden i produksjonen har vært (helse, levemiljø, fôr, håndtering og slakt). Ved dårlig dokumentasjon er vi bevisst forsiktige og lar tvilen komme dyret til gode; mangler vi velferdsdata helt for en animalsk ingrediens, viser vi «ikke vurdert».",
   },
   ethics: {
     what: "en samlet etisk vurdering av helse, miljø og dyrevelferd.",
@@ -126,6 +126,11 @@ export function describeScoreFactor(
     return `${ENV_FRIENDLY[factor.label] ?? factor.label}: ${BURDEN[b]} belastning.`;
   }
   if (dimension === "welfare") {
+    // På rett-nivå er faktorene «Plantebaserte ingredienser» + de enkelte animalske ingrediensene
+    // (kalorivektet, ADR 0175); på ingrediensnivå er de Welfare Quality-delskårene.
+    if (factor.label === "Plantebaserte ingredienser") {
+      return "Plantebaserte ingredienser gir ingen direkte dyrevelferdsbelastning.";
+    }
     return `${factor.label}: dyra ser ut til å ha hatt det ${WELFARE_LEVEL[b]}.`;
   }
   if (dimension === "ethics") {

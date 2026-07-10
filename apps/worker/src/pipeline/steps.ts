@@ -67,8 +67,8 @@ import {
   findPricePerGram,
   isScorableWelfareEvidence,
   isWelfareApplicableCategory,
-  recipeScoresV1,
-  type RecipeScoresV1Result,
+  recipeScoresV2,
+  type RecipeScoresV2Result,
 } from "@etisk-mat/scoring";
 import { sourceRecords as registrySourceRecords } from "@etisk-mat/sources";
 import { resolveIngredientMassFacts, INGREDIENT_DATA_BORROWS } from "@etisk-mat/matvaretabellen";
@@ -1166,14 +1166,14 @@ export async function runGatherEvidenceStep(
 export interface ScoreStepData {
   /** Ikke-null skårer (health/environment/welfare/ethics) for retten. */
   scores: Score[];
-  result: RecipeScoresV1Result;
+  result: RecipeScoresV2Result;
 }
 
 /**
  * Steg 10 (+11): skåring (ADR 0052 / ADR 0061) – evidence_gathered → scored, eller → rejected via
  * etikk-forkastningsgaten. DETERMINISTISK kode (ingen KI; sterkere garanti, ADR 0052 steg 10):
- * kjører de ratifiserte `*-recipe@1.0.0`-formlene over rettens masse-løste, kildebelagte
- * ingredienser. Manglende data holder aldri retten tilbake – skår/confidence reflekterer dekningen
+ * kjører de ratifiserte oppskrifts-formlene (`recipeScoresV2`, ADR 0175) over rettens masse-løste,
+ * kildebelagte ingredienser. Manglende data holder aldri retten tilbake – skår/confidence reflekterer dekningen
  * (lav confidence + caveats), og uspesifiserte/uløste mengder gir «grovt estimert».
  */
 /**
@@ -1237,7 +1237,7 @@ export async function runScoreStep(
     const ingredient = await stores.ingredients.getById(id);
     if (ingredient) ingredientsById.set(id, ingredient);
     // Slå sammen ernærings- (health), miljø- (environment) og dyrevelferdsbevis (welfare) –
-    // recipeScoresV1 plukker hver dimensjon fra samme bevis-liste, så miljø-/velferds-/etikkskår
+    // recipeScoresV2 plukker hver dimensjon fra samme bevis-liste, så miljø-/velferds-/etikkskår
     // beregnes når bevis finnes (ADR 0069 miljø, ADR 0075 velferd).
     evidenceByIngredientId.set(id, [
       ...(await stores.evidence.nutritionFor(id)),
@@ -1335,7 +1335,7 @@ export async function runScoreStep(
     }
   }
 
-  const result = recipeScoresV1(
+  const result = recipeScoresV2(
     { recipe, ingredientsById, evidenceByIngredientId, recipesById },
     { computedAt },
   );
@@ -1370,7 +1370,7 @@ export async function runScoreStep(
         },
       ],
       notes:
-        `Skåring (recipe@1.0.0): ${scores.map((s) => `${s.dimension}=${s.value.toFixed(0)}`).join(", ") || "ingen skår (manglende data)"}; ` +
+        `Skåring (recipeScoresV2): ${scores.map((s) => `${s.dimension}=${s.value.toFixed(0)}`).join(", ") || "ingen skår (manglende data)"}; ` +
         `massedekning ${(result.massCoverage * 100).toFixed(0)} %.`,
     },
     "ProvenanceRun",
@@ -1925,7 +1925,7 @@ export async function runReviewStep(
 
   const decision = evaluatePublication({
     hasSource: Boolean(recipe.source),
-    // Eksempeldata-sjekken må dekke BÅDE oppskriften OG skårene: recipeScoresV1 propagerer en
+    // Eksempeldata-sjekken må dekke BÅDE oppskriften OG skårene: recipeScoresV2 propagerer en
     // ingrediens' isExampleData ut på skåren, så en ekte rett kan ha eksempeldata-skårer. Slike
     // skårer skal aldri publiseres (CLAUDE.md: published ≠ eksempeldata). (Codex P2, PR #159.)
     isExampleData: recipe.isExampleData || scores.some((score) => score.isExampleData),

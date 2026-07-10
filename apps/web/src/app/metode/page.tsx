@@ -54,7 +54,7 @@ const DIMENSIONS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: "welfare",
     title: "Dyrevelferd",
-    body: "Gjelder bare mat fra dyr. Vi ser på hvordan dyra har hatt det – helse, plass, fôr og håndtering. Når vi er usikre, er vi forsiktige og lar tvilen komme dyret til gode.",
+    body: "En helt plantebasert rett får full skår. Animalske ingredienser trekker ned etter hvor stor del av måltidets kalorier de utgjør og hvordan dyra har hatt det – helse, plass, fôr og håndtering. Når vi er usikre, er vi forsiktige og lar tvilen komme dyret til gode.",
   },
   {
     icon: "ethics",
@@ -107,13 +107,13 @@ const SCORE_EXPLAINERS: ScoreExplainer[] = [
     icon: "welfare",
     title: "Slik vurderer vi dyrevelferden",
     intro: [
-      "Dyrevelferd gjelder bare mat som kommer fra dyr – kjøtt, fisk, egg og meieri. Plantemat får ingen dyrevelferdsvurdering. Vi ser på hvordan dyra faktisk har hatt det: om de har fått godt og riktig fôr, nok plass og et miljø som passer arten, om de har vært friske, om de har kunnet leve ut naturlig atferd, og hvordan de er blitt håndtert fram til og under slakt.",
-      "Når vi mangler sikre opplysninger, velger vi å være forsiktige og lar tvilen komme dyret til gode – særlig for oppdrettsfisk, der forholdene kan være krevende. Er noe alvorlig galt på ett område, skjuler vi det ikke bak gode tall på andre.",
+      "Dyrevelferdsskåren viser i hvilken grad en rett unngår eller begrenser belastning på dyr. En helt plantebasert rett får full skår (100). Animalske ingredienser – kjøtt, fisk, egg og meieri – trekker skåren ned etter hvor stor del av måltidets kalorier de utgjør og hvor god velferden i produksjonen har vært. En liten mengde, som en teskje smør, betyr derfor lite; en rett som i hovedsak er kjøtt, betyr mye.",
+      "For hvert dyr ser vi på hvordan det faktisk har hatt det: godt og riktig fôr, nok plass og et miljø som passer arten, om det har vært friskt, om det har kunnet leve ut naturlig atferd, og hvordan det er blitt håndtert fram til og under slakt. Når vi mangler sikre opplysninger, er vi forsiktige og lar tvilen komme dyret til gode – særlig for oppdrettsfisk. Mangler vi velferdsdata for en animalsk ingrediens helt, viser vi «ikke vurdert» framfor å gjette; vi tolker aldri manglende data som god velferd.",
     ],
     technical: [
-      "Vurderingen følger en internasjonal modell (Welfare Quality) med fem deler: fôring, miljø og plass, helse, mulighet for naturlig atferd, og håndtering og slakt. God helse veier tyngst.",
-      "Finnes det flere måter å produsere samme råvare på, viser vi den dårligste. For oppdrettsfisk er vi ekstra strenge: mangler vi data, antar vi lav velferd framfor å gi en grei skår uten dekning – fordi vi vet at dødelighet og forhold i merdene kan være et problem.",
-      "Faller én av delene under et kritisk nivå, settes et eget varsel. Dette varselet følger med videre inn i etikkvurderingen, slik at et alvorlig velferdsproblem ikke kan gjemmes bak gode tall på andre områder.",
+      "For hver enkelt råvare følger velferden en internasjonal modell (Welfare Quality) med fem deler: fôring, miljø og plass, helse, mulighet for naturlig atferd, og håndtering og slakt. God helse veier tyngst. Finnes det flere måter å produsere samme råvare på, viser vi den dårligste. For oppdrettsfisk er vi ekstra strenge: mangler vi data, antar vi lav velferd framfor å gi en grei skår uten dekning.",
+      "På rett-nivå vekter vi hver animalsk ingrediens etter kaloribidraget og setter det sammen med et såkalt potensmiddel: lave velferdsskårer straffes hardere enn i et vanlig snitt, men mildere enn et rent produkt. Slik teller en stor kjøttmengde tungt og en liten smørklatt lite. Antall ingredienslinjer straffes ikke i seg selv – bare hvor mye animalsk mat og hvor lav velferd retten faktisk har.",
+      "Faller én av delene under et kritisk nivå, settes et eget varsel som følger med videre inn i etikkvurderingen, slik at et alvorlig velferdsproblem ikke kan gjemmes bak gode tall på andre områder. Mangler en animalsk ingrediens velferdsdata, eller vet vi ikke hvor mange kalorier den bidrar med, gir vi retten ingen endelig dyrevelferdsskår – vi viser «ikke vurdert» i stedet.",
     ],
   },
   {
@@ -121,12 +121,12 @@ const SCORE_EXPLAINERS: ScoreExplainer[] = [
     title: "Slik vurderer vi etikken",
     intro: [
       "Etikkvurderingen prøver å se helheten: helse, miljø og dyrevelferd under ett. Men den er ikke et vanlig gjennomsnitt. Vi regner på en måte som gjør at en god side ikke kan veie opp for en dårlig – du kan ikke spise deg fri fra dårlig dyrevelferd ved at maten er sunn, eller fra stor miljøbelastning ved at den er næringsrik.",
-      "Er én av delene veldig dårlig, trekker det helheten tydelig ned, og ved alvorlige funn settes det i tillegg et tak på hvor god totalvurderingen kan bli. For ren plantemat, der dyrevelferd ikke er aktuelt, bygger helheten bare på helse og miljø.",
+      "Er én av delene veldig dårlig, trekker det helheten tydelig ned, og ved alvorlige funn settes det i tillegg et tak på hvor god totalvurderingen kan bli. Alle retter vurderes med samme formel – også helt plantebaserte. De får full dyrevelferd (100), så helheten deres avhenger i praksis av helse og miljø.",
     ],
     technical: [
-      "Vi bruker et såkalt geometrisk middel av de tre vurderingene. Forskjellen fra et vanlig snitt er at lave verdier straffes hardere – én svak side drar helheten mer ned enn en sterk side klarer å løfte den. Miljø og dyrevelferd vektes litt tyngre enn helse.",
+      "Vi bruker et såkalt geometrisk middel av de tre vurderingene – helse, miljø og dyrevelferd – med samme vekting for alle retter (helse teller rundt 30 %, miljø og dyrevelferd rundt 35 % hver). Forskjellen fra et vanlig snitt er at lave verdier straffes hardere – én svak side drar helheten mer ned enn en sterk side klarer å løfte den.",
       "I tillegg har vi noen tak: er dyrevelferden svært dårlig, kan ikke etikkvurderingen bli høyere enn omtrent en firedel av skalaen, og er miljøbelastningen svært høy, settes et lignende tak. Et kritisk velferdsvarsel gir dessuten et eget «veto» som markerer at noe må vurderes nærmere før retten kan publiseres.",
-      "Pris og smak holdes bevisst utenfor etikkvurderingen – det er egne ting. Og er vi usikre på en av delene, blir vi tilsvarende usikre på helheten.",
+      "Pris og smak holdes bevisst utenfor etikkvurderingen – det er egne ting. Og er vi usikre på en av delene, blir vi tilsvarende usikre på helheten. Mangler dyrevelferdsvurderingen for en animalsk rett, beregner vi ingen samlet etikkskår – vi viser «ikke vurdert» framfor en skår som mangler en av delene.",
     ],
   },
 ];
