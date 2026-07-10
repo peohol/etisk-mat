@@ -66,6 +66,51 @@ function badIngredient(): { ingredient: Ingredient; evidence: EvidenceItem[] } {
   return { ingredient, evidence };
 }
 
+/**
+ * Som `badIngredient`, men en ANIMALSK råvare med katastrofal velferd + kcal. Etter ADR 0175 gir en
+ * plantebasert rett alltid dyrevelferd 100 (som løfter etikken), så etikk-forkastningsgaten (< 10) biter
+ * i praksis bare animalske retter med dårlig velferd. Denne fixturen gir en slik rett.
+ */
+function badAnimalIngredient(): { ingredient: Ingredient; evidence: EvidenceItem[] } {
+  const source = {
+    id: "srcmeta-test",
+    sourceType: "database" as const,
+    title: "Testkilde",
+    retrievedAt: TS,
+  };
+  const base = badIngredient();
+  const ingredient: Ingredient = { ...base.ingredient, category: "kjøtt" };
+  const extra = [
+    EvidenceItem.parse({
+      id: "ev-h-kcal",
+      subjectType: "ingredient",
+      subjectId: "ing-test-bad",
+      claim: "kcal=300",
+      dimension: "health",
+      value: 300,
+      valueUnit: "kcal",
+      valueBasis: "per_100g",
+      source,
+      confidence: 0.9,
+      retrievedAt: TS,
+    }),
+    EvidenceItem.parse({
+      id: "ev-w-slaughter",
+      subjectType: "ingredient",
+      subjectId: "ing-test-bad",
+      claim: "wq_slaughter=1",
+      dimension: "welfare",
+      value: 1,
+      valueUnit: "wq_slaughter",
+      valueBasis: "absolute",
+      source,
+      confidence: 0.9,
+      retrievedAt: TS,
+    }),
+  ];
+  return { ingredient, evidence: [...base.evidence, ...extra] };
+}
+
 function stores(
   ingredient: Ingredient,
   evidence: EvidenceItem[],
@@ -144,7 +189,7 @@ function recipe(): Recipe {
 
 describe("runScoreStep", () => {
   it("etikk-forkastning går gjennom scored → rejected (gyldig overgang, Codex P2)", async () => {
-    const { ingredient, evidence } = badIngredient();
+    const { ingredient, evidence } = badAnimalIngredient();
     const saved = { candidates: [] as RecipeCandidate[], rejected: [] as RejectedCandidate[] };
     const result = await runScoreStep(candidate(), recipe(), stores(ingredient, evidence, saved));
 
@@ -395,8 +440,22 @@ describe("runScoreStep", () => {
       updatedAt: TS,
     });
     const saved = { candidates: [] as RecipeCandidate[], rejected: [] as RejectedCandidate[] };
-    const base = stores(kjernemelk, [], saved);
     const source = { id: "srcmeta-test", sourceType: "database" as const, title: "T", retrievedAt: TS };
+    // Kalorigrunnlag: `welfare-recipe@2.0.0` krever kcal for animalske linjer (ellers «Ikke vurdert»).
+    const kcalEv = EvidenceItem.parse({
+      id: "ev-km-kcal",
+      subjectType: "ingredient",
+      subjectId: "ing-kjernemelk",
+      claim: "kcal=40",
+      dimension: "health",
+      value: 40,
+      valueUnit: "kcal",
+      valueBasis: "per_100g",
+      source,
+      confidence: 0.9,
+      retrievedAt: TS,
+    });
+    const base = stores(kjernemelk, [kcalEv], saved);
     const dairyRecipe = Recipe.parse({
       id: "recipe-test-bad",
       title: "Kjernemelkrett",

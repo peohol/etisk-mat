@@ -3,7 +3,7 @@ import type { EvidenceItem, Ingredient } from "@etisk-mat/domain";
 import { Recipe } from "@etisk-mat/domain";
 import { sourcedDemoRecipe } from "@etisk-mat/example-data";
 import { matvaretabellenImport } from "@etisk-mat/matvaretabellen";
-import { estimateRecipeNutrientsPerServing, recipeScoresV1 } from "@etisk-mat/scoring";
+import { estimateRecipeNutrientsPerServing, recipeScoresV2 } from "@etisk-mat/scoring";
 import {
   agribalyseEcotoxEvidence,
   deduceBiodiversityEvidence,
@@ -36,7 +36,7 @@ const nutritionPerServing = estimateRecipeNutrientsPerServing({
   evidenceByIngredientId,
 });
 
-const recipeScores = recipeScoresV1(
+const recipeScores = recipeScoresV2(
   { recipe: sourcedDemoRecipe, ingredientsById, evidenceByIngredientId },
   { computedAt: sourcedDemoRecipe.updatedAt },
 );
@@ -97,7 +97,12 @@ describe("faktabasert næringsdemo (Matvaretabellen)", () => {
     expect(env.value).toBeGreaterThan(1);
     expect(env.confidence).toBeGreaterThan(0);
     expect(env.explanation.evidenceIds.length).toBeGreaterThan(0);
-    // Planteoppskrift → dyrevelferd er ikke aktuelt.
-    expect(recipeScores.welfare.applicable).toBe(false);
+    // Planteoppskrift → dyrevelferd er nå en faktisk vurdert 100 (ADR 0175), ikke «ikke aktuelt».
+    expect(recipeScores.welfare.applicable).toBe(true);
+    expect(recipeScores.welfare.assessed).toBe(true);
+    if (recipeScores.welfare.assessed) {
+      expect(recipeScores.welfare.score.value).toBe(100);
+      expect(recipeScores.welfare.score.formulaVersion).toBe("welfare-recipe@2.0.0");
+    }
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EvidenceItem, Ingredient, Recipe } from "@etisk-mat/domain";
-import { recipeScoresV1 } from "./recipeScoresV1";
+import { recipeScoresV2 } from "./recipeScoresV2";
 import { recipeHealthScoreV2 } from "./recipeHealthV2";
 import { estimateRecipePricePerServing } from "./recipePrice";
 import { estimateRecipeNutrientsPerServing } from "./recipeNutrients";
@@ -172,13 +172,13 @@ const parentInlined = recipe("recipe-guac", [
   gramLine("ing-løk", 100),
 ]);
 
-describe("recipeScoresV1 – underoppskrift-wiring (ADR 0120 slice 3)", () => {
+describe("recipeScoresV2 – underoppskrift-wiring (ADR 0120 slice 3)", () => {
   it("gir samme helse/miljø-skår som den inlinede oppskriften når recipesById er oppgitt", () => {
-    const withSub = recipeScoresV1(
+    const withSub = recipeScoresV2(
       { recipe: parentWithSub, ingredientsById, evidenceByIngredientId, recipesById },
       { computedAt: "2026-06-02T00:00:00.000Z" },
     );
-    const inlined = recipeScoresV1(
+    const inlined = recipeScoresV2(
       { recipe: parentInlined, ingredientsById, evidenceByIngredientId },
       { computedAt: "2026-06-02T00:00:00.000Z" },
     );
@@ -188,14 +188,14 @@ describe("recipeScoresV1 – underoppskrift-wiring (ADR 0120 slice 3)", () => {
   });
 
   it("uten recipesById behandles subRecipeId-linjen som plassholderingrediensen (ulik dekning)", () => {
-    const withoutLookup = recipeScoresV1({
+    const withoutLookup = recipeScoresV2({
       recipe: parentWithSub,
       ingredientsById,
       evidenceByIngredientId,
     });
     // pico-plassholderen har ingen bevis, men har masse (200 g) → den teller som en dekket linje uten
     // helsebevis, så profilen blir en annen enn den inlinede. Skåren finnes fortsatt (holdes ikke tilbake).
-    const inlined = recipeScoresV1({
+    const inlined = recipeScoresV2({
       recipe: parentInlined,
       ingredientsById,
       evidenceByIngredientId,

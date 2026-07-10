@@ -1,8 +1,14 @@
 # Oppskriftsskårer `*-recipe@1.0.0` (rett-nivå)
 
-> **Status:** GODKJENT (repo-eier, forslag 05 med svar på alle åpne spørsmål), implementert i
-> `@etisk-mat/scoring` (`recipeScoresV1`). Se ADR 0037 og forslaget i
-> `proposals/05-oppskriftsaggregering.md`.
+> **Status (helse/miljø):** GJELDENDE. **Status (dyrevelferd/etikk): UTDATERT** – erstattet av
+> `welfare-recipe@2.0.0` / `ethics-recipe@2.0.0`, se
+> [`recipe-aggregation-2.0.0.md`](recipe-aggregation-2.0.0.md) og ADR 0175. Dette dokumentet beholdes som
+> historikk. Beskrivelsene under av «massevektet over animalske ingredienser», `not_applicable` for planter
+> og egen planteformel for etikk gjelder IKKE lenger på oppskriftsnivå (den kalorivektede modellen gir
+> plantebaserte retter dyrevelferd 100 og bruker samme etikkformel 0,30/0,35/0,35 for alle retter).
+>
+> Opprinnelig: GODKJENT (repo-eier, forslag 05), implementert som `recipeScoresV1` (nå fjernet). Se
+> ADR 0037 og `proposals/05-oppskriftsaggregering.md`.
 
 ## Vedtatte prinsipper
 

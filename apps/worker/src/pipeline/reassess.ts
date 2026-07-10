@@ -18,8 +18,8 @@ import type { Score } from "@etisk-mat/domain";
 export const CURRENT_RECIPE_FORMULA_VERSIONS: Readonly<Record<string, string>> = {
   health: FORMULA_VERSIONS.healthRecipeV2,
   environment: FORMULA_VERSIONS.environmentRecipeV1,
-  welfare: FORMULA_VERSIONS.welfareRecipeV1,
-  ethics: FORMULA_VERSIONS.ethicsRecipeV1,
+  welfare: FORMULA_VERSIONS.welfareRecipeV2,
+  ethics: FORMULA_VERSIONS.ethicsRecipeV2,
 };
 
 /** Er skåren utdatert? Kun dimensjoner med en kjent oppskrifts-formel vurderes (ellers aldri). */

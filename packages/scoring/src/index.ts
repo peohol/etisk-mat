@@ -107,14 +107,17 @@ export type {
 export { buildEffectiveRecipe, MAX_SUBRECIPE_DEPTH } from "./subRecipeFlatten";
 export type { EffectiveRecipeResult, FlattenContext, SubRecipeExpansion } from "./subRecipeFlatten";
 
-// Godkjente oppskriftsskårer (forslag 05, ADR 0037): per 100 g, fra underliggende data.
-export { recipeScoresV1 } from "./recipeScoresV1";
+// Oppskriftsskårer (ADR 0037/0175): per 100 g, fra underliggende data. `recipeScoresV2` bruker den
+// kalorivektede dyrevelferden (`welfare-recipe@2.0.0`) og den felles etikkformelen (`ethics-recipe@2.0.0`).
+export { recipeScoresV2 } from "./recipeScoresV2";
 export type {
-  RecipeScoresV1Input,
-  RecipeScoresV1Options,
-  RecipeScoresV1Result,
-  RecipeWelfareV1Result,
-} from "./recipeScoresV1";
+  RecipeScoresV2Input,
+  RecipeScoresV2Options,
+  RecipeScoresV2Result,
+} from "./recipeScoresV2";
+export { computeRecipeWelfareV2, WELFARE_RECIPE_POWER_MEAN_R } from "./recipeWelfareV2";
+export type { RecipeWelfareLineV2, RecipeWelfareV2Result, RecipeWelfareV2Options } from "./recipeWelfareV2";
+export { composeRecipeEthicsV2, recipeEthicsScoreV2, ETHICS_RECIPE_V2_EXPONENTS } from "./recipeEthicsV2";
 
 // Faktabaserte per-porsjon-næringsmengder (ingen Score, ingen normalisering). Se ADR 0021.
 export {

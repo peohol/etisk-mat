@@ -61,29 +61,32 @@ export const FORMULA_VERSIONS = {
   healthRecipeV2: "health-recipe@1.3.0",
   environmentRecipeV1: "environment-recipe@1.1.0",
   /**
-   * Rettens dyrevelferdsskår: massevektet `welfare@1.0.0` over de animalske ingrediensene.
-   * 1.1.0 (ADR 0135): en animalsk ingrediens UTEN skårbar velferdsdata teller ikke lenger som en
-   * gulv-verdi (1/100) i snittet – den holdes UTENFOR skåren (og senker confidence via masseandel),
-   * mens fisk fortsatt skåres alltid (streng føre-var-modell er en vurdering, ikke et datahull). Har
-   * INGEN animalsk ingrediens velferdsdata, er rettens dyrevelferd «Ikke vurdert» (egen tilstand), ikke
-   * 1/100. Uendret for oppskrifter der alle animalske ingredienser har data. Se docs/scoring/recipe-aggregation-1.0.0.md.
+   * Rettens dyrevelferdsskår, KALORIVEKTET POTENSMIDDEL (ADR 0175). Erstatter den massevektede
+   * `welfare-recipe@1.1.0`-modellen (som normaliserte bare over animalske ingredienser). Nå:
+   *  - En helt plantebasert rett får en FAKTISK vurdert skår på 100 (ikke `not_applicable`).
+   *  - Animalske ingredienser trekker ned etter sin andel av rettens TOTALE kalorier (ikke bare andel av
+   *    animalsk masse): V = 100 × (Σ cᵢ·qᵢ / Σ cᵢ)², der cᵢ er kaloribidraget og qᵢ = √(vᵢ/100) for
+   *    animalske linjer, 1 for plantelinjer. Potensmiddel med r = 0,5 straffer lave delskårer mer enn et
+   *    aritmetisk snitt, men mildere enn et uvektet produkt.
+   *  - Ingen egen ingrediensantallsstraff: resultatet er invariant om én linje deles i flere identiske.
+   *  - Manglende data tolkes ALDRI som perfekt velferd: en animalsk ingrediens uten velferdsdata (og som
+   *    ikke er fisk) eller uten kaloridata gir «Ikke vurdert» (egen tilstand med ingrediens-id-er), aldri
+   *    en tallverdi. Fisk skåres fortsatt alltid (streng føre-var-modell = vurdering, ikke datahull).
+   * Ingrediensnivåets `welfare@1.0.0` er UENDRET. Se docs/scoring/recipe-aggregation-2.0.0.md.
    */
-  welfareRecipeV1: "welfare-recipe@1.1.0",
+  welfareRecipeV2: "welfare-recipe@2.0.0",
   /**
-   * Rettens etikkskår: geometrisk middel av helse/miljø/(dyrevelferd). Komposisjons-GEOMETRIEN er
-   * uendret, men skåren KOMPONERER `health.value` direkte – så når helse-inndata re-kalibreres
-   * (health-recipe@1.2.1, ADR 0101) endres etikkverdien også. Patch-bumpet til 1.0.1 ENKODER denne
-   * inndata-avhengigheten: uten det kunne ikke oppdateringsagenten/forkastningsgaten skille en
-   * `ethics_below_threshold`-forkastning laget med gammel helse-kalibrering fra en ny (arkiverte
-   * forkastninger hopper over re-skåring og lagrer kun `ethics.formulaVersion`). Se ADR 0101.
-   * Patch-bumpet på nytt til 1.0.2 (ADR 0108): helse-inndata endret seg da `health-recipe@1.3.0` la
-   * til matgruppe-delskåren, så etikkverdien endres også – samme inndata-avhengighet enkodes.
-   * Minor-bumpet til 1.1.0 (ADR 0135): når dyrevelferd er RELEVANT men IKKE vurdert (mangler data),
-   * regnes etikk nå fra helse+miljø (planteformelen) med senket confidence – den tidligere gulv-verdien
-   * (welfare = 1/100) som utløste velferds-cap brukes ikke lenger, så etikken blir ikke kunstig lav.
-   * Uendret når dyrevelferd er vurdert eller ikke aktuelt.
+   * Rettens etikkskår, FELLES formel for ALLE oppskrifter (ADR 0175): geometrisk middel av helse/miljø/
+   * dyrevelferd med eksponentene 0,30/0,35/0,35 – også for veganske retter (der V = 100, så
+   * dyrevelferdsleddet blir 1). Den gamle planteformelen (0,50/0,50 uten dyrevelferd) brukes IKKE lenger
+   * på oppskriftsnivå. Cap-/veto-reglene er videreført (dyrevelferd < 20 → tak 25; miljø < 15 → tak 30;
+   * kritiske velferdsflagg → etisk veto knyttet til ingrediens-id). Har en animalsk rett UVURDERT
+   * dyrevelferd, får den INGEN endelig etikkskår (null med forklaring) – den gamle planteformelen brukes
+   * aldri som nødløsning. Skåren komponerer `health.value`/`welfare.value` direkte, så re-kalibrering av
+   * helse-/velferds-inndata endrer etikkverdien (samme inndata-avhengighet som før). Ingrediensnivåets
+   * `ethics@1.0.0` (`composeEthics`) er UENDRET. Se docs/scoring/recipe-aggregation-2.0.0.md.
    */
-  ethicsRecipeV1: "ethics-recipe@1.1.0",
+  ethicsRecipeV2: "ethics-recipe@2.0.0",
   /**
    * Godkjent velferdsrubrikk: avbilder rådata (sjøfasedødelighet m.m.) → `wq_*`-delskårer for
    * oppdrettsfisk. Konservativ (streng fiskemodell). Se docs/scoring/welfare-rubric-0.1.0.md og

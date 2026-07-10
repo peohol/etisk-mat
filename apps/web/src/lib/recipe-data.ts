@@ -21,7 +21,7 @@ import {
   findEnvironmentPerGram,
   findNutrientValue,
   findPricePerGram,
-  recipeScoresV1,
+  recipeScoresV2,
   resolveIngredientMassGrams,
   buildEffectiveRecipe,
 } from "@etisk-mat/scoring";
@@ -32,7 +32,7 @@ import type {
   NutrientUnit,
   RecipeEnvironmentPerServing,
   RecipeNutrientsPerServing,
-  RecipeScoresV1Result,
+  RecipeScoresV2Result,
 } from "@etisk-mat/scoring";
 import { matvaretabellenImport, MATVARETABELLEN_TITLE } from "@etisk-mat/matvaretabellen";
 import {
@@ -664,18 +664,17 @@ function ingredientByIdFor(expansion: BorrowExpansion): ReadonlyMap<string, Ingr
 }
 
 /**
- * Plukker de beregnede rett-skårene ut som flat liste for visning. Skårer uten reelt grunnlag
- * vises IKKE (de skal fremstå som «ikke vurdert», ikke som en gulv-verdi): dyrevelferd må ha brukt
- * bevis, og etikk må ha confidence > 0 (etikkens evidenceIds er tom by design – bevisene ligger hos
- * delskårene, så confidence er riktig gate der).
+ * Plukker de beregnede rett-skårene ut som flat liste for visning. Skårer uten reell vurdering vises
+ * IKKE (de skal fremstå som «ikke vurdert»): dyrevelferd må være VURDERT (vegansk 100 eller animalsk med
+ * data – ADR 0175), og etikk må ha confidence > 0 (etikkens evidenceIds er tom by design – bevisene
+ * ligger hos delskårene, så confidence er riktig gate der). En uvurdert dyrevelferd (animalsk uten
+ * velferds-/kaloridata) gir `assessed: false` og holdes utenfor – ingen tallverdi vises.
  */
-function scoresFromRecipeResult(result: RecipeScoresV1Result): Score[] {
+function scoresFromRecipeResult(result: RecipeScoresV2Result): Score[] {
   const scores: Score[] = [];
   if (result.health) scores.push(result.health);
   if (result.environment) scores.push(result.environment);
-  if (result.welfare.assessed && result.welfare.score.explanation.evidenceIds.length > 0) {
-    scores.push(result.welfare.score);
-  }
+  if (result.welfare.assessed) scores.push(result.welfare.score);
   if (result.ethics && result.ethics.confidence > 0) scores.push(result.ethics);
   return scores;
 }
@@ -714,8 +713,8 @@ function toSourceLike(source: {
 
 /**
  * Visningsmodell for en PUBLISERT pipeline-oppskrift (ADR 0070). Ingredienser slås opp i
- * Matvaretabellen-korpuset; skårene beregnes på nytt med de godkjente *-recipe@1.0.0-formlene over
- * helse- (Matvaretabellen) og miljøbevis (Poore & Nemecek m.fl.), nøyaktig som pipelinen gjorde det.
+ * Matvaretabellen-korpuset; skårene beregnes på nytt med `recipeScoresV2` (ADR 0175) over helse-
+ * (Matvaretabellen), miljø- (Poore & Nemecek m.fl.) og dyrevelferdsbevis, nøyaktig som pipelinen gjorde det.
  */
 export function pipelineRecipeView(
   recipe: Recipe,
@@ -772,7 +771,7 @@ export function pipelineRecipeView(
       ...(extraEvidenceByIngredientId.get(id) ?? []),
     ]);
   }
-  const recipeResult = recipeScoresV1({
+  const recipeResult = recipeScoresV2({
     recipe,
     ingredientsById,
     evidenceByIngredientId,
