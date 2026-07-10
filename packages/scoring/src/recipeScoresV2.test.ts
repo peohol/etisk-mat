@@ -299,6 +299,28 @@ describe("welfare-recipe@2.0.0 – kalorivektet potensmiddel (ADR 0175)", () => 
     expect(result.ethicsVetoes).toEqual([]);
   });
 
+  it("9b. blandet rett: kritisk velferdsflagg bevares som veto selv om en ANNEN animalsk linje er uvurdert", () => {
+    // Kjøtt med kritisk velferd (wq_slaughter 10) + meieri uten velferdsdata. Rettens velferd er «Ikke
+    // vurdert» (meieriet mangler data), men det kritiske velferdsfunnet på kjøttet må fortsatt nå
+    // publiserings-gaten som veto (ADR 0175, Codex P2) – ellers forsvinner det bak datahullet.
+    const result = run(
+      [gLine("meat", 100), gLine("dairy", 100)],
+      [ing("meat", { category: "kjøtt" }), ing("dairy", { category: "meieri" })],
+      [kcal("meat", 100), kcal("dairy", 100), wq("meat", "wq_slaughter", 10)],
+    );
+    expect(result.welfare.assessed).toBe(false);
+    if (!result.welfare.assessed) {
+      expect(result.welfare.kind).toBe("unassessed_missing_welfare");
+      expect(result.welfare.unassessedIngredientIds).toContain("dairy");
+    }
+    // Vetoet fra kjøttets kritiske flagg overlever den uvurderte tilstanden.
+    expect(result.ethicsVetoes).toHaveLength(1);
+    expect(result.ethicsVetoes[0]!.ingredientId).toBe("meat");
+    expect(result.ethicsVetoes[0]!.vetoReasons[0]).toContain("meat");
+    // Fortsatt ingen endelig etikkskår (dyrevelferd ikke vurdert).
+    expect(result.ethics).toBeNull();
+  });
+
   it("10. manglende kaloridata for animalsk ingrediens → ingen tallverdi, tydelig årsak", () => {
     const result = run(
       [gLine("plant", 100), gLine("meat", 100)],

@@ -160,12 +160,14 @@ export function recipeScoresV2(
     extraCaveats: massCaveats,
   });
 
-  const ethicsVetoes: { ingredientId: string; vetoReasons: string[] }[] = welfare.assessed
-    ? welfare.criticalFlagsByIngredient.map((entry) => ({
-        ingredientId: entry.ingredientId,
-        vetoReasons: entry.flags,
-      }))
-    : [];
+  // Etiske vetoer fra kritiske velferdsflagg – knyttet til ingrediens-id-ene. Videreføres også når
+  // rettens samlede dyrevelferd er «Ikke vurdert»: et dokumentert kritisk velferdsfunn på én animalsk
+  // ingrediens skal nå publiserings-gaten selv om en ANNEN ingrediens mangler data (ADR 0175, Codex P2).
+  const ethicsVetoes: { ingredientId: string; vetoReasons: string[] }[] =
+    welfare.criticalFlagsByIngredient.map((entry) => ({
+      ingredientId: entry.ingredientId,
+      vetoReasons: entry.flags,
+    }));
 
   // Etikk krever vurdert helse + miljø + dyrevelferd. Uvurdert dyrevelferd på en animalsk rett gir ingen
   // endelig etikkskår (aldri planteformelen som nødløsning) – null med forklaring, men retten vises.
