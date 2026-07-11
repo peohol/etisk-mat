@@ -5,6 +5,8 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 ## Status (oppdatert – flere v1-utelatelser er nå bygd)
 
 **Bygd siden første grunnmur:**
+- ✅ **Font-oppdatering (2026-07-11):** Quicksand beholdes til overskrifter (`--em-font-display`), men
+  all brødtekst (`--em-font-ui`) bruker nå Source Sans 3 for bedre lesbarhet i lengre tekst.
 - ✅ **Kalorivektet dyrevelferd + felles etikkformel på oppskriftsnivå (2026-07-10, ADR 0175):** rettens
   dyrevelferd (`welfare-recipe@2.0.0`) beregnes nå som et KALORIVEKTET potensmiddel (r = 0,5) – helt
   plantebaserte retter får 100, animalske ingredienser trekker ned etter kaloriandel og vurdert

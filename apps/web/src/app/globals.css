@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -7,7 +7,8 @@
 /* ════════════════════════════════════════════════════════════════════════════
    Etisk mat – designsystem (tokens + komponentstiler).
    Palett «Norsk kyst»: havregrunn + fjord-grønt + dyp sjø-blå, inspirert av tang,
-   lav/skog og bær. Quicksand til all tekst, IBM Plex Mono til tekniske/kildeelementer.
+   lav/skog og bær. Quicksand til overskrifter, Source Sans 3 til brødtekst,
+   IBM Plex Mono til tekniske/kildeelementer.
    Tokens ligger på .em-app (på <body>).
    ════════════════════════════════════════════════════════════════════════════ */
 .em-app {
@@ -37,7 +38,7 @@
   --em-danger-soft: #f0dfe1;
 
   --em-font-display: "Quicksand", system-ui, sans-serif;
-  --em-font-ui: "Quicksand", system-ui, sans-serif;
+  --em-font-ui: "Source Sans 3", system-ui, sans-serif;
   --em-font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   /* Myk, grønnsvart skygge-tone (organisk) til frittflytende flater. */
@@ -109,8 +110,8 @@
 .em-mono {
   font-family: var(--em-font-mono);
 }
-/* Dempet/svak brødtekst: vekt 500 (ikke 400) – Quicksand er luftig, så småtekst trenger litt
-   ekstra tyngde for å være lett å lese. De største overskriftene styres separat (vekt 300). */
+/* Dempet/svak brødtekst: vekt 500 (ikke 400) – litt ekstra tyngde for å være lett å lese.
+   De største overskriftene (Quicksand) styres separat (vekt 300). */
 .em-muted {
   color: var(--em-ink-2);
   font-weight: 500;
