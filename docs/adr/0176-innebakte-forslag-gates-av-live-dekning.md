@@ -45,12 +45,18 @@ ingredienssiden og `computeIngredientGaps` bruker – ikke av et stillbilde fra 
    regnes som «dekket» når den IKKE er blant `missingGapDimensions(...)` – altså samme definisjon som
    hull-lista, bare invertert. Dekningen måles med den utdelte, delte kjernen
    `ingredientDimensionCoverage(...)` som `computeIngredientGaps` også bruker, så «mangler» og «finnes»
-   umulig kan sprike. Både korpus- og live-ingredienser dekkes. For LIVE (UUID) ingredienser fyller admin
-   ofte næring direkte i DB (ikke via et datalån); den korpus-baserte næringssjekken ser ikke det, så
-   dekningen union-er inn `loadLiveNutritionIds()` – nøyaktig de samme egne næringstallene som live-
-   detaljsiden viser – slik at en live ingrediens med egne tall aldri får en foreldet nærings-peker.
-   `getLiveIngredients` er nå `react`-cache-memoisert, så ingredienslisten og dekningsberegningen deler
-   ett DB-oppslag per forespørsel.
+   umulig kan sprike. LIVE (UUID) ingredienser med EGNE bevisrader i DB bruker `loadLiveIngredientCoverage`
+   – nøyaktig samme utledning som live-detaljsiden (`deriveLiveIngredientDimensions`: hovedbevis union
+   admin-godkjente bevis) for ALLE dimensjoner (næring, miljø, velferd, pris) – mens korpus-ingredienser
+   (uten DB-bevis) bruker den korpus-baserte kjernen. Slik speiler dekningen alltid den siden ingrediensen
+   faktisk vises på. `getLiveIngredients` er nå `react`-cache-memoisert, så ingredienslisten og
+   dekningsberegningen deler ett DB-oppslag per forespørsel.
+
+4. **Et innsendt hint gjenåpner kun et IKKE-godkjent hull** (`admin/gaps/page.tsx`): godkjenning rydder
+   «sendt til agentene»-hintet best-effort (feilen ignoreres), så et hint som blir hengende etter en
+   VELLYKKET godkjenning er grums, ikke en bevisst gjen-innsending. Derfor gjenåpner et innsendt hint bare
+   en dimensjon som ikke allerede er godkjent (`approvedKeys`), så et rydde-uhell ikke får et allerede
+   godkjent forslag til å dukke opp igjen.
 
 2. **Byggerne tar et `coveredKeys`-sett** (`buildGapFillReviewItems`, `buildNutritionGapPointers`): et
    forslag hvis nøkkel er dekket, hoppes over. `isAlreadyCovered` (det bakte `already_present`) beholdes

@@ -164,10 +164,15 @@ export default async function AdminGapsPage() {
   // Et AKTIVT «sendt til agentene»-hint på en dimensjon som ALLEREDE er dekket = admin har bedt om en NY
   // kjøring (ADR 0152-oppfølging). Normalt lukkes hintet ved godkjenning, så et gjenværende innsendt hint
   // betyr en bevisst gjen-innsending – da skal det nye forslaget vises selv om det finnes data fra før.
+  // MEN: godkjenning rydder hintet «best effort» (feilen ignoreres i `approveGapFill`/`saveIngredientData-
+  // Borrow`). Blir hintet hengende etter en VELLYKKET godkjenning, er det grums – ikke en bevisst gjen-
+  // innsending – og skal IKKE få et allerede godkjent forslag til å dukke opp igjen (Codex P2). Derfor
+  // gjenåpner et innsendt hint kun et hull som ikke allerede er godkjent (`approvedKeys`).
   const reopenedKeys = new Set<string>();
   for (const hint of hints) {
-    if (hint.status === "dismissed") dismissedKeys.add(gapKey(hint.ingredientId, hint.dimension));
-    if (hint.status === "submitted") reopenedKeys.add(gapKey(hint.ingredientId, hint.dimension));
+    const key = gapKey(hint.ingredientId, hint.dimension);
+    if (hint.status === "dismissed") dismissedKeys.add(key);
+    if (hint.status === "submitted" && !approvedKeys.has(key)) reopenedKeys.add(key);
   }
   // Et gjenåpnet hull regnes ikke som «allerede godkjent» – ellers ville re-kjørings-forslaget blitt
   // filtrert bort av den eksisterende dataen, og admin ville aldri sett resultatet av den nye kjøringen.

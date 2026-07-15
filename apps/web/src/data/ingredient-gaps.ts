@@ -5,7 +5,7 @@ import { loadActiveBorrowExpansion } from "@/lib/supabase/ingredient-data-borrow
 import { loadActiveWelfareExpansion } from "@/lib/supabase/ingredient-welfare-source";
 import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
-import { getLiveIngredients } from "@/data/live-ingredients";
+import { getLiveIngredients, loadLiveIngredientCoverage } from "@/data/live-ingredients";
 import { publishedIngredientNutrition } from "@/data/published-ingredient-detail";
 import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { ingredientPriceView } from "@/data/ingredient-price";
@@ -120,22 +120,6 @@ async function loadCoverableIngredients(): Promise<Ingredient[]> {
 }
 
 /**
- * Id-ene til LIVE (UUID) ingredienser som har EGNE næringstall i databasen. Live ingredienser fyller ofte
- * næring direkte i DB (ikke via et datalån), og den korpus-baserte næringssjekken
- * (`publishedIngredientNutrition`) ser ikke det. Denne speiler nøyaktig hva live-detaljsiden
- * (`getLiveIngredientDetail`) viser som næring, så en live ingrediens med egne tall regnes som dekket.
- */
-async function loadLiveNutritionIds(): Promise<ReadonlySet<string>> {
-  const live = await getLiveIngredients();
-  if (live.status !== "ok") return new Set();
-  const ids = new Set<string>();
-  for (const { ingredient, nutrition } of live.items) {
-    if (Object.keys(nutrition).length > 0) ids.add(ingredient.id);
-  }
-  return ids;
-}
-
-/**
  * Dekningsnøkler (`gapKey(id, dimensjon)`) for HVER dimensjon som ALLEREDE er dekket, målt med nøyaktig
  * samme signaler som ingredienssiden / `computeIngredientGaps`. Dette er den AUTORITATIVE kilden til
  * «finnes dataen nå?»: de innebakte agent-forslagene (`agent-gap-fill-suggestions`) gates av dette settet
@@ -144,23 +128,27 @@ async function loadLiveNutritionIds(): Promise<ReadonlySet<string>> {
  * som hull-lista, bare invertert (velferd som ikke er relevant regnes derfor som «dekket», så et
  * velferdsforslag for en plante aldri overlever).
  *
+ * LIVE (UUID) ingredienser med EGNE bevisrader i DB bruker `loadLiveIngredientCoverage` – nøyaktig samme
+ * utledning som live-detaljsiden (næring/miljø/velferd/pris), så et forslag heller ikke der overlever når
+ * dataen finnes. Korpus-ingredienser (uten DB-bevis) bruker den korpus-baserte kjernen.
+ *
  * Tar en valgfri ingrediensliste (kalleren har den ofte allerede – korpus ∪ live); utelatt laster vi
  * korpuset og de live radene selv.
  */
 export async function computeCoveredDimensionKeys(
   ingredients?: Iterable<Ingredient>,
 ): Promise<Set<string>> {
-  const [inputs, liveNutritionIds] = await Promise.all([
+  const [inputs, liveCoverage] = await Promise.all([
     loadCoverageInputs(),
-    loadLiveNutritionIds(),
+    loadLiveIngredientCoverage(),
   ]);
   const list = ingredients ?? (await loadCoverableIngredients());
   const covered = new Set<string>();
   for (const ingredient of list) {
-    const coverage = ingredientDimensionCoverage(ingredient, inputs);
-    // Live ingredienser med egne DB-næringstall dekkes selv om den korpus-baserte sjekken ikke ser dem.
-    const hasNutrition = coverage.hasNutrition || liveNutritionIds.has(ingredient.id);
-    const missing = new Set(missingGapDimensions({ ...coverage, hasNutrition }));
+    // Live ingredienser med egne DB-bevis: bruk live-utledningen (matcher live-detaljsiden). Ellers den
+    // korpus-baserte kjernen. Slik speiler dekningen ALLTID den siden ingrediensen faktisk vises på.
+    const coverage = liveCoverage.get(ingredient.id) ?? ingredientDimensionCoverage(ingredient, inputs);
+    const missing = new Set(missingGapDimensions(coverage));
     for (const dimension of IngredientGapDimension.options) {
       if (!missing.has(dimension)) covered.add(gapKey(ingredient.id, dimension));
     }

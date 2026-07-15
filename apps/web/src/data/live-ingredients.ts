@@ -21,6 +21,7 @@ import {
   type IngredientImpactScores,
 } from "@/data/ingredient-impact";
 import { priceViewFromEvidence, type IngredientPriceView } from "@/data/ingredient-price";
+import type { IngredientDimensionCoverage } from "@/data/ingredient-gaps-core";
 import { resolveIngredientStorageId } from "@/data/ingredient-registry";
 import { loadDeletedIngredientKeys } from "@/lib/supabase/ingredient-admin-state";
 import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
@@ -94,6 +95,71 @@ export const getLiveIngredients = cache(async (): Promise<LiveIngredientsResult>
     return { status: "error" };
   }
 });
+
+/**
+ * Dekningssignal (næring/miljø/velferd/pris) per LIVE ingrediens, utledet fra NØYAKTIG de samme bevisene
+ * som live-detaljsiden (`getLiveIngredientDetail` → `deriveLiveIngredientDimensions`): ingrediensens egne
+ * rader i hovedbevis-tabellen union de admin-godkjente «fyll hull»-bevisene. «Mangler»-oversikten bruker
+ * dette til å avgjøre at en live ingrediens ALLEREDE er i orden, så den aldri viser et foreldet forslag
+ * for en dimensjon live-siden viser som dekket (ADR 0176; Codex-oppfølging).
+ *
+ * Kun ingredienser med EGNE hovedbevis-rader tas med. Korpus-ingredienser har ingen bevisrader i DB (kun
+ * den statiske Matvaretabellen-importen), så de utelates her og faller korrekt tilbake til korpus-stien i
+ * `computeCoveredDimensionKeys`. Tom map når DB ikke er konfigurert eller ved feil – aldri en krasj.
+ */
+export const loadLiveIngredientCoverage = cache(
+  async (): Promise<ReadonlyMap<string, IngredientDimensionCoverage>> => {
+    const empty: ReadonlyMap<string, IngredientDimensionCoverage> = new Map();
+    const live = await getLiveIngredients();
+    if (live.status !== "ok" || live.items.length === 0) return empty;
+
+    try {
+      const client = createSupabaseServerClient();
+      const [adminEvidenceByIngredientId, rows] = await Promise.all([
+        loadActiveAdminEvidenceByIngredientId(),
+        createSupabaseEvidenceItemStore(client).selectWhere({ subjectType: "ingredient" }),
+      ]);
+
+      // Grupper hovedbevisene per ingrediens (kun bevis med oppløselig kilde-snapshot, jf. detaljstien).
+      const itemsBySubject = new Map<string, EvidenceItem[]>();
+      if (rows.length > 0) {
+        const snapshots = await SupabaseSourceSnapshotRepository.fromSupabaseClient(client).list();
+        const snapshotById = new Map(snapshots.map((snapshot) => [snapshot.id, snapshot]));
+        for (const row of rows) {
+          const source = snapshotById.get(row.source_snapshot_id);
+          if (source === undefined) continue;
+          const item = fromEvidenceItemRow(row, source);
+          if (item.subjectId === undefined) continue;
+          const list = itemsBySubject.get(item.subjectId) ?? [];
+          list.push(item);
+          itemsBySubject.set(item.subjectId, list);
+        }
+      }
+
+      const coverage = new Map<string, IngredientDimensionCoverage>();
+      for (const { ingredient } of live.items) {
+        const mainItems = itemsBySubject.get(ingredient.id) ?? [];
+        if (mainItems.length === 0) continue; // ingen egne hovedbevis → korpus-fallback
+        // Union inn admin-godkjente bevis (dedup på id), nøyaktig som detaljstien.
+        const adminItems = adminEvidenceByIngredientId.get(ingredient.id) ?? [];
+        const seenIds = new Set(mainItems.map((item) => item.id));
+        const merged = [...mainItems, ...adminItems.filter((item) => !seenIds.has(item.id))];
+        const { evidence, impact, priceView } = deriveLiveIngredientDimensions(ingredient, merged);
+        coverage.set(ingredient.id, {
+          hasNutrition: evidence.length > 0,
+          hasEnvironment: impact.environmentScore !== null,
+          welfareApplicable: impact.welfareApplicable,
+          hasWelfare: impact.welfareScore !== null,
+          hasPrice: priceView !== null,
+        });
+      }
+      return coverage;
+    } catch (error) {
+      console.error("Feil ved henting av live dekningssignal fra Supabase:", error);
+      return empty;
+    }
+  },
+);
 
 /** Ett næringsbevis (per 100 g) med sporbarhet: verdi, kilde-påstand, confidence og notat. */
 export interface NutritionEvidenceDetail {
