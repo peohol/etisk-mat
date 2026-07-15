@@ -5,6 +5,15 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
 ## Status (oppdatert – flere v1-utelatelser er nå bygd)
 
 **Bygd siden første grunnmur:**
+- ✅ **Innebakte «fyll hull»-forslag gates av LIVE dekning (2026-07-15, ADR 0176):** «Yoghurt naturell»
+  ble fortsatt vist under «Mangler næringsinnhold» selv om ingrediensen nå henter egne Matvaretabellen-
+  tall (ADR 0174-oppfølging) – det innebakte forslaget var et STILLBILDE fra bundlingen (`status:
+  "ambiguous"`), og `already_present`-vakten fanget bare data som fantes DA. Ny `computeCoveredDimensionKeys`
+  (`ingredient-gaps.ts`) beregner hvilke (ingrediens, område) som ALLEREDE har data med nøyaktig samme
+  signal som ingredienssiden/`computeIngredientGaps`; både `buildGapFillReviewItems` og
+  `buildNutritionGapPointers` (og admin-menytallet) gates nå av det, så admin ALDRI bes om å reviewe noe
+  som er i orden – for næring, pris, miljø ELLER dyrevelferd. Feilen kan ikke gjenoppstå. Byttealternativ-
+  forslagene gates allerede av live oppskrift-status og er ikke i denne klassen.
 - ✅ **Kalorivektet dyrevelferd + felles etikkformel på oppskriftsnivå (2026-07-10, ADR 0175):** rettens
   dyrevelferd (`welfare-recipe@2.0.0`) beregnes nå som et KALORIVEKTET potensmiddel (r = 0,5) – helt
   plantebaserte retter får 100, animalske ingredienser trekker ned etter kaloriandel og vurdert

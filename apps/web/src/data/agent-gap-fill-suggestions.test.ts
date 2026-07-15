@@ -162,6 +162,20 @@ describe("buildGapFillReviewItems", () => {
     });
     expect(buildGapFillReviewItems([coveredEnv])).toHaveLength(0);
   });
+
+  it("skjuler et forslag der dataen finnes LIVE nå (coveredKeys), selv om bundlen sa «mangler» (ADR 0176)", () => {
+    // Dekningsnøkkelen kommer fra ingredienssidens egne signaler: dataen kan ha kommet til ETTER at
+    // forslaget ble bakt (statusen i bundlen er da foreldet), og admin skal aldri se «mangler …» da.
+    const covered = new Set([gapKey("ing-mvt-ingefar", "price")]);
+    const items = buildGapFillReviewItems(
+      [priceEntry(), envEntry()],
+      new Set(),
+      new Set(),
+      undefined,
+      covered,
+    );
+    expect(items.map((i) => i.dimension)).toEqual(["environment"]);
+  });
 });
 
 function nutritionEntry(overrides: Partial<AgentGapFillEntry> = {}): AgentGapFillEntry {
@@ -230,5 +244,18 @@ describe("buildNutritionGapPointers", () => {
     ]);
     expect(pointers).toHaveLength(1);
     expect(pointers[0]!.suggestedSimilar).toBeUndefined();
+  });
+
+  it("skjuler et nærings-hull der næring finnes LIVE nå (coveredKeys) – f.eks. egne Matvaretabellen-tall (ADR 0176)", () => {
+    // Bug-scenariet: en ingrediens («Yoghurt naturell») fikk egne Matvaretabellen-tall ETTER at det gamle
+    // datalån-forslaget ble bakt. Bundlen sier fortsatt «mangler næring» (status «ambiguous»), men den
+    // live dekningsnøkkelen speiler ingredienssiden og skjuler den foreldede pekeren.
+    const stale = nutritionEntry({
+      acquisition: { dimension: "nutrition", status: "ambiguous" },
+    });
+    const covered = new Set([gapKey("ing-kesam", "nutrition")]);
+    expect(buildNutritionGapPointers([stale], new Set(), new Set(), covered)).toHaveLength(0);
+    // Uten dekningsnøkkelen (dataen finnes ikke) vises pekeren fortsatt.
+    expect(buildNutritionGapPointers([stale])).toHaveLength(1);
   });
 });

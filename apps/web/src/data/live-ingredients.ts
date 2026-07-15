@@ -6,6 +6,7 @@
 // Når miljøvariablene ikke er satt (lokalt/CI uten secrets) returneres `not_configured` slik at siden
 // viser en tydelig melding i stedet for å feile. Reelle feil fanges og logges KUN server-side.
 
+import { cache } from "react";
 import type { EvidenceItem, Ingredient, Score } from "@etisk-mat/domain";
 import {
   createSupabaseEvidenceItemStore,
@@ -51,8 +52,12 @@ export type LiveIngredientsResult =
   | { status: "error" }
   | { status: "ok"; items: LiveIngredientView[] };
 
-/** Leser ingredienser + per-100g-næringstall fra databasen. Kaster aldri – returnerer en tilstand. */
-export async function getLiveIngredients(): Promise<LiveIngredientsResult> {
+/**
+ * Leser ingredienser + per-100g-næringstall fra databasen. Kaster aldri – returnerer en tilstand.
+ * Request-memoisert (`react`-cache): flere kall innen én forespørsel (f.eks. ingredienslisten OG
+ * dekningsberegningen i «Mangler») deler ett DB-oppslag i stedet for å spørre på nytt.
+ */
+export const getLiveIngredients = cache(async (): Promise<LiveIngredientsResult> => {
   if (typeof window !== "undefined") {
     throw new Error("getLiveIngredients er kun server-side (service-role).");
   }
@@ -88,7 +93,7 @@ export async function getLiveIngredients(): Promise<LiveIngredientsResult> {
     console.error("Feil ved henting av ingredienser fra Supabase:", error);
     return { status: "error" };
   }
-}
+});
 
 /** Ett næringsbevis (per 100 g) med sporbarhet: verdi, kilde-påstand, confidence og notat. */
 export interface NutritionEvidenceDetail {
