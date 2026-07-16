@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { IngredientGapDimension, Ingredient } from "@etisk-mat/domain";
 import { pendingReviewCandidateIds } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
-import { computeIngredientGaps } from "@/data/ingredient-gaps";
+import { computeCoveredDimensionKeys, computeIngredientGaps } from "@/data/ingredient-gaps";
 import { loadIngredientGapHints } from "@/lib/supabase/ingredient-gap-hint";
 import { loadActiveAdminEvidenceByIngredientId } from "@/lib/supabase/ingredient-admin-evidence";
 import { loadIngredientWelfareSources } from "@/lib/supabase/ingredient-welfare-source";
@@ -164,10 +164,15 @@ export default async function AdminGapsPage() {
   // Et AKTIVT «sendt til agentene»-hint på en dimensjon som ALLEREDE er dekket = admin har bedt om en NY
   // kjøring (ADR 0152-oppfølging). Normalt lukkes hintet ved godkjenning, så et gjenværende innsendt hint
   // betyr en bevisst gjen-innsending – da skal det nye forslaget vises selv om det finnes data fra før.
+  // MEN: godkjenning rydder hintet «best effort» (feilen ignoreres i `approveGapFill`/`saveIngredientData-
+  // Borrow`). Blir hintet hengende etter en VELLYKKET godkjenning, er det grums – ikke en bevisst gjen-
+  // innsending – og skal IKKE få et allerede godkjent forslag til å dukke opp igjen (Codex P2). Derfor
+  // gjenåpner et innsendt hint kun et hull som ikke allerede er godkjent (`approvedKeys`).
   const reopenedKeys = new Set<string>();
   for (const hint of hints) {
-    if (hint.status === "dismissed") dismissedKeys.add(gapKey(hint.ingredientId, hint.dimension));
-    if (hint.status === "submitted") reopenedKeys.add(gapKey(hint.ingredientId, hint.dimension));
+    const key = gapKey(hint.ingredientId, hint.dimension);
+    if (hint.status === "dismissed") dismissedKeys.add(key);
+    if (hint.status === "submitted" && !approvedKeys.has(key)) reopenedKeys.add(key);
   }
   // Et gjenåpnet hull regnes ikke som «allerede godkjent» – ellers ville re-kjørings-forslaget blitt
   // filtrert bort av den eksisterende dataen, og admin ville aldri sett resultatet av den nye kjøringen.
@@ -180,20 +185,30 @@ export default async function AdminGapsPage() {
     const liveName = liveNameById.get(entry.ingredientId);
     return liveName ? { ...entry, ingredientName: liveName } : entry;
   });
-  const gapFillItems = buildGapFillReviewItems(
-    entries,
-    effectiveApprovedKeys,
-    dismissedKeys,
-    eligibleWelfareIngredientIds(),
-  );
-  // Forhåndsvisning per forslag (ADR 0147-oppfølging): hvilke konkrete verdier godkjenningen legger inn,
-  // om det gir en skår, og hva som fortsatt mangler. Miljø-utfallet regnes med den ekte skåringsformelen,
-  // så vi trenger selve ingrediensen – slå opp fra både korpuset og den levende katalogen.
+  // Ingrediens-oppslaget (korpus ∪ live): trengs både for LIVE-dekningssjekken under og for
+  // forhåndsvisningene lenger nede – bygd én gang her.
   const ingredientById = new Map<string, Ingredient>();
   for (const ingredient of publishedIngredients) ingredientById.set(ingredient.id, ingredient);
   if (liveIngredients.status === "ok") {
     for (const { ingredient } of liveIngredients.items) ingredientById.set(ingredient.id, ingredient);
   }
+  // LIVE dekningsnøkler: (ingrediens, område) som ALLEREDE har data målt med nøyaktig samme signaler som
+  // ingredienssiden. Innebakte forslag for en dekket dimensjon er foreldet (dataen kan ha kommet til ETTER
+  // at forslaget ble bakt – f.eks. egne Matvaretabellen-tall i stedet for et datalån) og skjules, så admin
+  // aldri bes om å reviewe noe som er i orden (CLAUDE.md; ADR 0176). Et bevisst gjenåpnet hull
+  // (`reopenedKeys`) er unntaket – da vil admin se resultatet av den nye kjøringen selv om data finnes.
+  const coveredKeys = await computeCoveredDimensionKeys(ingredientById.values());
+  const effectiveCoveredKeys = new Set([...coveredKeys].filter((key) => !reopenedKeys.has(key)));
+  const gapFillItems = buildGapFillReviewItems(
+    entries,
+    effectiveApprovedKeys,
+    dismissedKeys,
+    eligibleWelfareIngredientIds(),
+    effectiveCoveredKeys,
+  );
+  // Forhåndsvisning per forslag (ADR 0147-oppfølging): hvilke konkrete verdier godkjenningen legger inn,
+  // om det gir en skår, og hva som fortsatt mangler. Miljø-utfallet regnes med den ekte skåringsformelen,
+  // så vi trenger selve ingrediensen – `ingredientById` (korpus ∪ live) er bygd over.
   const entryByKey = new Map(
     entries.map((entry) => [gapKey(entry.ingredientId, entry.dimension), entry] as const),
   );
@@ -217,6 +232,7 @@ export default async function AdminGapsPage() {
     entries,
     effectiveApprovedKeys,
     dismissedKeys,
+    effectiveCoveredKeys,
   ).map((pointer) => {
     const slug = slugByIngredientId.get(pointer.ingredientId);
     return slug ? { ...pointer, slug } : pointer;

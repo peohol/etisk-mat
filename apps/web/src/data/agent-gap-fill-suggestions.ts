@@ -121,6 +121,11 @@ export function gapKey(ingredientId: string, dimension: string): string {
  * (Codex P2 på #454). Synk-skriptet filtrerer dette ved bundling; vakten her er defense-in-depth for
  * allerede-committede bundles. Nærings-nyanse: `already_present` dekker hullet kun når den matchede
  * ingrediensen ER hullets ingrediens (pris/miljø nøkler alltid på hullets ingrediens).
+ *
+ * MERK: dette er kun et STILLBILDE fra bundle-tidspunktet. Data som kommer til ETTERPÅ (f.eks. at en
+ * ingrediens får egne Matvaretabellen-tall i stedet for et datalån, ADR 0174-oppfølging) fanges IKKE
+ * her – derfor gates forslagene i tillegg av en LIVE dekningssjekk (`coveredKeys`, ADR 0176), som er
+ * den autoritative kilden til «finnes dataen nå?».
  */
 function isAlreadyCovered(entry: AgentGapFillEntry): boolean {
   if (entry.acquisition?.status !== "already_present") return false;
@@ -144,11 +149,20 @@ export function buildGapFillReviewItems(
    * og legg inn»-knapp som ville feilet på klikk (samme vakter som `saveWelfareSource`). Utelatt i tester.
    */
   welfareEligibleIds?: ReadonlySet<string>,
+  /**
+   * LIVE dekningsnøkler (`gapKey(id, dimensjon)`) for (ingrediens, område) som ALLEREDE har data målt med
+   * nøyaktig samme signaler som ingredienssiden (ADR 0176). Et innebakt forslag for en dekket dimensjon
+   * er foreldet – dataen kan ha kommet til etter at forslaget ble bakt – og skjules, så admin aldri bes
+   * om å reviewe noe som allerede er i orden. Utelatt i tester (defaults til tomt sett).
+   */
+  coveredKeys: ReadonlySet<string> = new Set(),
 ): GapFillReviewItem[] {
   const items: GapFillReviewItem[] = [];
   for (const entry of entries) {
     const key = gapKey(entry.ingredientId, entry.dimension);
     if (approvedKeys.has(key) || dismissedKeys.has(key)) continue;
+    // Autoritativ, live sjekk: finnes dataen allerede nå? (Fanger data lagt til ETTER bundling.)
+    if (coveredKeys.has(key)) continue;
     if (isAlreadyCovered(entry)) continue;
 
     if (entry.dimension === "price") {
@@ -211,18 +225,28 @@ export function buildGapFillReviewItems(
  * IKKE inn et tall automatisk her: næring for en eksisterende ingrediens krever en likhets-vurdering
  * (er de to ingrediensene like nok?) som bare et menneske kan gjøre – et maskin-treff er ikke bevis nok.
  * Ren funksjon – testbar uten I/O. Skjuler hull som allerede er løst (`approvedKeys`, dvs. et næringslån
- * finnes) eller valgt bort (`dismissedKeys`).
+ * finnes), som allerede har data live (`coveredKeys`, f.eks. egne Matvaretabellen-tall – ADR 0176), eller
+ * som er valgt bort (`dismissedKeys`).
  */
 export function buildNutritionGapPointers(
   entries: readonly AgentGapFillEntry[],
   approvedKeys: ReadonlySet<string> = new Set(),
   dismissedKeys: ReadonlySet<string> = new Set(),
+  /**
+   * LIVE dekningsnøkler (`gapKey(id, "nutrition")`) for ingredienser som ALLEREDE har næringsdata målt med
+   * nøyaktig samme signaler som ingredienssiden (ADR 0176). Fanger næring som kom til ETTER at forslaget
+   * ble bakt (f.eks. «Yoghurt naturell» som fikk egne Matvaretabellen-tall i stedet for et datalån), så
+   * pekeren ikke lenger vises for noe som er i orden. Utelatt i tester (defaults til tomt sett).
+   */
+  coveredKeys: ReadonlySet<string> = new Set(),
 ): NutritionGapPointer[] {
   const pointers: NutritionGapPointer[] = [];
   for (const entry of entries) {
     if (entry.dimension !== "nutrition") continue;
     const key = gapKey(entry.ingredientId, entry.dimension);
     if (approvedKeys.has(key) || dismissedKeys.has(key)) continue;
+    // Autoritativ, live sjekk: har ingrediensen næringsdata allerede nå?
+    if (coveredKeys.has(key)) continue;
     if (isAlreadyCovered(entry)) continue;
     // Navnet på matvaren systemet fant som ligner – kun et hint (admin velger selv utlåner på datalån-
     // flaten). Vises bare når det finnes; aldri en rå id.

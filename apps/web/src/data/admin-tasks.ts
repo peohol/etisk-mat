@@ -1,7 +1,7 @@
 import "server-only";
 import { pendingReviewCandidateIds } from "@etisk-mat/domain";
 import { createFixtureIdToUuidMapper } from "@etisk-mat/repository";
-import { computeIngredientGaps } from "@/data/ingredient-gaps";
+import { computeCoveredDimensionKeys, computeIngredientGaps } from "@/data/ingredient-gaps";
 import { splitReviewQueue } from "@/data/ingredient-review";
 import { loadPipelineAdminData } from "@/data/pipeline-admin";
 import { loadAllReviewIssues, openIssueCountByCandidate } from "@/data/review-issue";
@@ -62,6 +62,7 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
     welfareSources,
     borrows,
     gapsRows,
+    coveredKeys,
     views,
   ] = await Promise.all([
     loadIngredientReviewDecisions(),
@@ -72,6 +73,7 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
     loadIngredientWelfareSources(),
     loadIngredientDataBorrows(),
     computeIngredientGaps(),
+    computeCoveredDimensionKeys(),
     publishedRecipeViews(),
   ]);
 
@@ -118,15 +120,23 @@ export async function loadAdminTaskCounts(): Promise<AdminTaskCounts> {
   }
   const entries = loadAgentGapFillEntries();
   const actionablePairs = new Set<string>();
+  // `coveredKeys` (ADR 0176): luk bort forslag for data som ALLEREDE finnes live, så indikatoren ikke
+  // teller et «mangler …» admin ikke har (samme autoritative dekningssignal som selve «Mangler»-siden).
   for (const item of buildGapFillReviewItems(
     entries,
     approvedKeys,
     dismissedKeys,
     eligibleWelfareIngredientIds(),
+    coveredKeys,
   )) {
     actionablePairs.add(gapKey(item.ingredientId, item.dimension));
   }
-  for (const pointer of buildNutritionGapPointers(entries, approvedKeys, dismissedKeys)) {
+  for (const pointer of buildNutritionGapPointers(
+    entries,
+    approvedKeys,
+    dismissedKeys,
+    coveredKeys,
+  )) {
     actionablePairs.add(gapKey(pointer.ingredientId, "nutrition"));
   }
   for (const row of gapsRows) {
