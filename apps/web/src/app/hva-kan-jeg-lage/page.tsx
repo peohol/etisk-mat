@@ -6,7 +6,7 @@ import {
   type PantryRecipe,
 } from "@/components/PantryMatcher";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
-import { ingredientSearchItems, recipeAllergens } from "@/lib/search-data";
+import { ingredientSearchItems, recipeAllergens, withIngredientImages } from "@/lib/search-data";
 import { publishedIngredients } from "@/data/published-ingredients";
 import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
 import { loadPreferences } from "@/app/konto/preferences-actions";
@@ -89,7 +89,7 @@ export default async function HvaKanJegLagePage() {
         isLoggedIn={isLoggedIn}
         serverInitial={serverInitial}
         plannedRecipeIds={plannedRecipeIds}
-        searchIngredients={ingredientSearchItems}
+        searchIngredients={await withIngredientImages(ingredientSearchItems)}
       />
     </div>
   );

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Icon } from "@etisk-mat/ui";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
-import { ingredientSearchItems } from "@/lib/search-data";
+import { ingredientSearchItems, withIngredientImages } from "@/lib/search-data";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 import { AllergenPreferences } from "@/app/konto/AllergenPreferences";
 import { loadPreferences } from "@/app/konto/preferences-actions";
@@ -45,7 +45,7 @@ export default async function AllergenerPage() {
       <AllergenPreferences
         isLoggedIn={user !== null}
         serverInitial={serverInitial}
-        ingredients={ingredientSearchItems}
+        ingredients={await withIngredientImages(ingredientSearchItems)}
       />
     </div>
   );

@@ -8,8 +8,7 @@
 import { getLiveIngredients } from "@/data/live-ingredients";
 import { listMyFavorites } from "@/lib/favorites/favorites";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
-import { ingredientSearchItems, toIngredientSearchItem } from "@/lib/search-data";
-import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
+import { ingredientSearchItems, toIngredientSearchItem, withIngredientImages } from "@/lib/search-data";
 import type {
   SearchPreviewData,
   SearchPreviewFavorite,
@@ -43,13 +42,10 @@ export async function loadSearchPreviewData(): Promise<SearchPreviewData> {
           .filter((item) => !staticSlugs.has(item.slug))
       : [];
   // Miniatyrbilder (ADR 0150) på ingrediensforslagene, samme oppslag som Ingredienser-fanen/søket.
-  const images = await loadAllEntityImages();
-  const ingredients: SearchPreviewIngredient[] = [...ingredientSearchItems, ...liveItems].map(
-    (item) => {
-      const imageUrl = resolveEntityImageUrl(images, "ingredient", item.id);
-      return imageUrl ? { ...item, imageUrl } : item;
-    },
-  );
+  const ingredients: SearchPreviewIngredient[] = await withIngredientImages([
+    ...ingredientSearchItems,
+    ...liveItems,
+  ]);
 
   // Favoritter får motpartens søketekst og bilde (slått opp på href), så et favoritt-treff matcher på
   // mer enn bare tittelen (f.eks. en ingrediens i oppskriften) og viser samme miniatyr. Faller tilbake

@@ -18,6 +18,7 @@ import {
 } from "@etisk-mat/repository";
 import { ingredients as catalogueIngredients } from "@/data/ingredients";
 import { resolveIngredientStorageId } from "@/data/ingredient-registry";
+import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -30,16 +31,6 @@ const mapId = createFixtureIdToUuidMapper();
 function canonicalIngredientFixtureId(id: string): string {
   return exampleIngredientIdToMatvaretabellenId[id] ?? id;
 }
-
-/**
- * Lagrings-id (uuid) → katalog-fixture-id, den motsatte veien av `resolveIngredientStorageId`.
- * Entitetsbilder (ADR 0150) på en katalog-ingrediens er nøklet på fixture-id-en (samme som
- * ingredienssiden), mens en favoritts `subjectId` er lagrings-uuid-en – denne broen lar
- * favorittlista slå opp riktig bilde for begge.
- */
-const catalogueFixtureIdByStorageId = new Map(
-  catalogueIngredients.map((ingredient) => [resolveIngredientStorageId(ingredient.id), ingredient.id]),
-);
 
 /** Et favoriserbart subjekt: lagrings-id (uuid) + visningsdata. */
 export interface FavoriteSubject {
@@ -167,7 +158,8 @@ export async function listMyFavorites(): Promise<FavoriteListItem[] | null> {
   // Ingredienser: live-radene dekker alle seedede subjekter (service-role; tom ved feil/ukonfigurert).
   const ingredientBySubjectId = new Map<string, { name: string; slug: string }>();
   const admin = createSupabaseAdminClient();
-  if (admin && favorites.some((favorite) => favorite.kind === "ingredient")) {
+  const hasIngredientFavorite = favorites.some((favorite) => favorite.kind === "ingredient");
+  if (admin && hasIngredientFavorite) {
     try {
       for (const ingredient of await SupabaseIngredientRepository.fromSupabaseClient(
         admin,
@@ -181,6 +173,20 @@ export async function listMyFavorites(): Promise<FavoriteListItem[] | null> {
       console.error("Feil ved oppslag av ingrediensnavn for favoritter:", error);
     }
   }
+
+  // Lagrings-id (uuid) → katalog-fixture-id, den motsatte veien av `resolveIngredientStorageId`.
+  // Entitetsbilder (ADR 0150) på en katalog-ingrediens er nøklet på fixture-id-en (samme som
+  // ingredienssiden), mens en favoritts `subjectId` er lagrings-uuid-en. Bygges fra den PER-FORESPØRSEL
+  // publiserte katalogen (ikke den statiske `catalogueIngredients`) så en ingrediens som bare er
+  // publisert via et aktivt datalån (utlåner uten egen oppskrift, ADR 0130/0131) også broes riktig.
+  const catalogueFixtureIdByStorageId = hasIngredientFavorite
+    ? new Map(
+        (await loadPublishedIngredients()).map((ingredient) => [
+          resolveIngredientStorageId(ingredient.id),
+          ingredient.id,
+        ]),
+      )
+    : new Map<string, string>();
 
   // Miniatyrbilder (ADR 0150): oppskrifter nøklet på sin egen id, ingredienser på katalog-fixture-id-en
   // når subjektet er en katalog-ingrediens (broen over), ellers direkte på lagrings-id-en (live-only).
