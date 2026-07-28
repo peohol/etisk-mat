@@ -70,6 +70,8 @@ export interface IngredientSearchItem {
   /** Undertekst på kortet: synonymer hvis de finnes, ellers kategorinavnet. */
   sub: string;
   searchText: string;
+  /** Miniatyrbilde (ADR 0150) – satt av kallerne som har lastet bildekartet. */
+  imageUrl?: string;
 }
 
 /** Gjør en ingrediens (statisk eller fra databasen) om til et søkbart listeelement. */

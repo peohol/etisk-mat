@@ -128,6 +128,7 @@ export function IngredientPicker({
                       icon="ingredient"
                       title={item.name}
                       sub={item.sub}
+                      imageUrl={item.imageUrl}
                       trailingIcon="plus"
                       onSelect={() => choose(item.id)}
                     />

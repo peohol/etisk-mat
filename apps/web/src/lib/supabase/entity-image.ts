@@ -66,3 +66,17 @@ export async function loadEntityImageView(
   if (!url) return null;
   return { url, alt: image.altText ?? null, width: image.width, height: image.height };
 }
+
+/**
+ * Miniatyr-URL for én entitet fra et allerede lastet bildekart (`loadAllEntityImages`) – den samme
+ * oppslagslogikken («type:id» → offentlig URL) som gjentas i alle liste-/søkevisninger. Null uten
+ * bilde/Supabase.
+ */
+export function resolveEntityImageUrl(
+  images: ReadonlyMap<string, StoredEntityImage>,
+  entityType: EntityImageType,
+  entityId: string,
+): string | null {
+  const image = images.get(`${entityType}:${entityId}`);
+  return image ? entityImagePublicUrl(image.storagePath) : null;
+}

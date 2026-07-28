@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
+import { EntityThumbnail } from "@/components/EntityThumbnail";
 
 /* Delte forhåndsvisnings-byggeklosser (samme utseende, `em-searchmenu__*`-stilene). Brukes av
    topbar-søket (lenke-rader som navigerer) og av ingrediens-pickeren i allergen-seksjonen
@@ -41,6 +42,7 @@ export function SuggestionRow({
   href,
   onSelect,
   trailingIcon,
+  imageUrl,
 }: {
   icon: IconName;
   title: string;
@@ -48,12 +50,18 @@ export function SuggestionRow({
   href?: string;
   onSelect?: () => void;
   trailingIcon?: IconName;
+  /** Miniatyrbilde (ADR 0150) – vises i stedet for ikonet når raden gjelder en oppskrift/ingrediens. */
+  imageUrl?: string;
 }) {
   const inner = (
     <>
-      <span className="em-searchmenu__itemicon">
-        <Icon name={icon} size={16} />
-      </span>
+      <EntityThumbnail
+        imageUrl={imageUrl}
+        icon={icon}
+        size={30}
+        radius={9}
+        className="em-searchmenu__itemicon"
+      />
       <span className="em-searchmenu__itemtext">
         <span className="em-searchmenu__itemtitle">{title}</span>
         {sub ? <span className="em-searchmenu__itemsub">{sub}</span> : null}

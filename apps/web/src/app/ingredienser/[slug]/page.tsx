@@ -33,13 +33,18 @@ import { ingredientImpactScores } from "@/data/ingredient-impact";
 import { massFactProvenanceFor } from "@/data/ingredient-mass-provenance";
 import { getLiveIngredientDetail } from "@/data/live-ingredients";
 import type { NutritionEvidenceDetail } from "@/data/live-ingredients";
+import { EntityThumbnail } from "@/components/EntityThumbnail";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { getFavoriteButtonState } from "@/lib/favorites/favorites";
 import { publishedRecipeViews, recipesUsingIngredient } from "@/lib/recipe-data";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
 import { loadGapHintsForIngredient } from "@/lib/supabase/ingredient-gap-hint";
-import { loadEntityImageView } from "@/lib/supabase/entity-image";
+import {
+  loadAllEntityImages,
+  loadEntityImageView,
+  resolveEntityImageUrl,
+} from "@/lib/supabase/entity-image";
 import { EntityImageAdmin } from "@/components/entity-image/EntityImageAdmin";
 import { buildIngredientAdminExtras } from "@/lib/ingredient-admin-data";
 import {
@@ -439,11 +444,16 @@ export default async function IngredientDetailPage({
   const pieceProvenance = massFactProvenance.find((p) => p.attribute === "gramPerPiece");
   // Hvilket faktatall kortet faktisk viser (tetthet har forrang når begge finnes).
   const shownMassProvenance = ingredient.densityGramPerMl ? densityProvenance : pieceProvenance;
-  // «Brukes i» skal ikke lenke til skjulte/slettede oppskrifter (admin-overlegg, ADR 0085).
+  // «Brukes i» skal ikke lenke til skjulte/slettede oppskrifter (admin-overlegg, ADR 0085), og får
+  // et miniatyrbilde (ADR 0150) fra samme bildekart som resten av siden.
   const recipeVisibility = await loadRecipeVisibility();
-  const usedIn = (await usedInRecipes(ingredient.id)).filter((recipe) =>
-    isRecipeSlugVisible(recipe.slug, recipeVisibility),
-  );
+  const usedInImages = await loadAllEntityImages();
+  const usedIn = (await usedInRecipes(ingredient.id))
+    .filter((recipe) => isRecipeSlugVisible(recipe.slug, recipeVisibility))
+    .map((recipe) => ({
+      ...recipe,
+      imageUrl: resolveEntityImageUrl(usedInImages, "recipe", recipe.id) ?? undefined,
+    }));
   // Pris: katalog-ingrediens fra Kassalapp-snapshot/admin-bundle (korpus-nøklet); live-ingrediens fra
   // sine `price`-bevis i Supabase (samme korpus-uavhengige mønster som miljø/velferd over, Fase 5).
   const price =
@@ -737,9 +747,12 @@ export default async function IngredientDetailPage({
                       gap: 11,
                     }}
                   >
-                    <span className="em-srcrow__icon">
-                      <Icon name="book" size={16} />
-                    </span>
+                    <EntityThumbnail
+                      imageUrl={recipe.imageUrl}
+                      icon="book"
+                      size={30}
+                      className="em-srcrow__icon"
+                    />
                     <div style={{ flex: 1 }}>
                       <div style={{ fontWeight: 600, fontSize: 14 }}>{recipe.title}</div>
                       <div className="em-faint" style={{ fontSize: 12 }}>

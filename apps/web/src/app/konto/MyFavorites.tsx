@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
+import { EntityThumbnail } from "@/components/EntityThumbnail";
 import type { FavoriteListItem } from "@/lib/favorites/favorites";
 import { removeFavorite } from "./favorite-actions";
 
@@ -54,6 +55,7 @@ export function MyFavorites({ favorites }: { favorites: FavoriteListItem[] }) {
                     borderTop: index === 0 ? undefined : "1px solid var(--em-line)",
                   }}
                 >
+                  <EntityThumbnail imageUrl={favorite.imageUrl} icon={section.icon} size={36} />
                   <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
                     {favorite.href ? (
                       <Link href={favorite.href}>{favorite.title}</Link>

@@ -3,8 +3,7 @@ import { Icon } from "@etisk-mat/ui";
 import type { IconName } from "@etisk-mat/ui";
 import { FeaturedRecipes } from "@/components/FeaturedRecipes";
 import type { RecipeListItem } from "@/components/RecipesList";
-import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
-import { toRecipeListItem } from "@/lib/search-data";
+import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
@@ -54,14 +53,15 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   // Synlige oppskrifter = publiserte + admin-godkjente (ADR 0082) minus skjulte/slettede (ADR 0085).
-  const [allVisible, user, userPrefs] = await Promise.all([
-    loadVisibleRecipeViews(),
+  const [items, user, userPrefs] = await Promise.all([
+    loadVisibleRecipeListItems(),
     isSupabaseAuthConfigured() ? getAuthenticatedUser() : Promise.resolve(null),
     loadPreferences(),
   ]);
-  // Alle synlige som listeelementer (med ekte vurderinger + allergener), sortert etter etikk per krone.
-  // FeaturedRecipes (klient) filtrerer bort brukerens allergener/ingredienser og viser de tre øverste.
-  const ranked = (await withLiveRatings(allVisible.map(toRecipeListItem))).sort(
+  // Alle synlige som listeelementer (med ekte vurderinger + allergener + miniatyrbilde), sortert
+  // etter etikk per krone. FeaturedRecipes (klient) filtrerer bort brukerens allergener/ingredienser
+  // og viser de tre øverste.
+  const ranked = (await withLiveRatings(items)).sort(
     (a, b) => ethicsPriceRatio(b) - ethicsPriceRatio(a),
   );
   const serverInitial: PersistedPreferences | null = userPrefs

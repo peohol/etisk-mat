@@ -17,9 +17,11 @@ import {
   SupabaseIngredientRepository,
 } from "@etisk-mat/repository";
 import { ingredients as catalogueIngredients } from "@/data/ingredients";
+import { resolveIngredientStorageId } from "@/data/ingredient-registry";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 import { isRecipeSlugVisible, loadRecipeVisibility } from "@/lib/recipe-visibility";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
 import { createSupabaseAuthClient, getAuthenticatedUser } from "@/lib/supabase/server";
 
 const mapId = createFixtureIdToUuidMapper();
@@ -28,6 +30,16 @@ const mapId = createFixtureIdToUuidMapper();
 function canonicalIngredientFixtureId(id: string): string {
   return exampleIngredientIdToMatvaretabellenId[id] ?? id;
 }
+
+/**
+ * Lagrings-id (uuid) → katalog-fixture-id, den motsatte veien av `resolveIngredientStorageId`.
+ * Entitetsbilder (ADR 0150) på en katalog-ingrediens er nøklet på fixture-id-en (samme som
+ * ingredienssiden), mens en favoritts `subjectId` er lagrings-uuid-en – denne broen lar
+ * favorittlista slå opp riktig bilde for begge.
+ */
+const catalogueFixtureIdByStorageId = new Map(
+  catalogueIngredients.map((ingredient) => [resolveIngredientStorageId(ingredient.id), ingredient.id]),
+);
 
 /** Et favoriserbart subjekt: lagrings-id (uuid) + visningsdata. */
 export interface FavoriteSubject {
@@ -121,6 +133,8 @@ export interface FavoriteListItem {
   kind: FavoriteKind;
   title: string;
   href: string | null;
+  /** Miniatyrbilde (ADR 0150), når subjektet har ett. */
+  imageUrl?: string;
 }
 
 /**
@@ -168,6 +182,10 @@ export async function listMyFavorites(): Promise<FavoriteListItem[] | null> {
     }
   }
 
+  // Miniatyrbilder (ADR 0150): oppskrifter nøklet på sin egen id, ingredienser på katalog-fixture-id-en
+  // når subjektet er en katalog-ingrediens (broen over), ellers direkte på lagrings-id-en (live-only).
+  const images = await loadAllEntityImages();
+
   return favorites.map((favorite) => {
     if (favorite.kind === "recipe") {
       const view = recipeBySubjectId.get(favorite.subjectId);
@@ -176,14 +194,20 @@ export async function listMyFavorites(): Promise<FavoriteListItem[] | null> {
         kind: favorite.kind,
         title: view?.title ?? "(ukjent oppskrift)",
         href: view ? `/oppskrifter/${view.slug}` : null,
+        imageUrl: view ? (resolveEntityImageUrl(images, "recipe", view.id) ?? undefined) : undefined,
       };
     }
     const ingredient = ingredientBySubjectId.get(favorite.subjectId);
+    const ingredientEntityId =
+      catalogueFixtureIdByStorageId.get(favorite.subjectId) ?? favorite.subjectId;
     return {
       favoriteId: favorite.id,
       kind: favorite.kind,
       title: ingredient?.name ?? "(ukjent ingrediens)",
       href: ingredient ? `/ingredienser/${ingredient.slug}` : null,
+      imageUrl: ingredient
+        ? (resolveEntityImageUrl(images, "ingredient", ingredientEntityId) ?? undefined)
+        : undefined,
     };
   });
 }

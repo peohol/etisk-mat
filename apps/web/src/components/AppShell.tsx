@@ -203,6 +203,7 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
                     href={favorite.href}
                     icon={favorite.kind === "recipe" ? "book" : "ingredient"}
                     title={favorite.title}
+                    imageUrl={favorite.imageUrl}
                     onSelect={() => setOpen(false)}
                   />
                 ))}
@@ -218,6 +219,7 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
                     icon="book"
                     title={recipe.title}
                     sub={recipe.description}
+                    imageUrl={recipe.imageUrl}
                     onSelect={() => setOpen(false)}
                   />
                 ))}
@@ -233,6 +235,7 @@ function SearchBox({ heightDesktop }: { heightDesktop?: boolean }) {
                     icon="ingredient"
                     title={ingredient.name}
                     sub={ingredient.sub}
+                    imageUrl={ingredient.imageUrl}
                     onSelect={() => setOpen(false)}
                   />
                 ))}

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { SearchResults } from "@/components/SearchResults";
 import { ingredientSearchItems, toIngredientSearchItem } from "@/lib/search-data";
+import type { IngredientSearchItem } from "@/lib/search-data";
 import { getLiveIngredients } from "@/data/live-ingredients";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
+import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 
@@ -37,6 +39,13 @@ export default async function SearchPage({
           .filter((item) => !staticSlugs.has(item.slug))
       : [];
 
+  // Miniatyrbilder (ADR 0150) på ingredienstreffene, samme oppslag som Ingredienser-fanen.
+  const images = await loadAllEntityImages();
+  const withImage = (item: IngredientSearchItem): IngredientSearchItem => {
+    const imageUrl = resolveEntityImageUrl(images, "ingredient", item.id);
+    return imageUrl ? { ...item, imageUrl } : item;
+  };
+
   // Innlogget brukers serverlagrede preferanser (null → klienten bruker localStorage) – for at
   // allergen-/ingrediensfilteret skal gjelde i søket på samme måte som i oppskriftslista.
   const userPrefs = await loadPreferences();
@@ -52,7 +61,7 @@ export default async function SearchPage({
   return (
     <SearchResults
       recipes={recipes}
-      ingredients={[...ingredientSearchItems, ...liveItems]}
+      ingredients={[...ingredientSearchItems, ...liveItems].map(withImage)}
       initialQuery={q ?? ""}
       isLoggedIn={isLoggedIn}
       serverInitial={serverInitial}
