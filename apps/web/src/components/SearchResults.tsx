@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { EmptyState, Icon } from "@etisk-mat/ui";
+import { EntityThumbnail } from "@/components/EntityThumbnail";
 import { RecipeCard } from "@/components/RecipeCard";
 import type { RecipeListItem } from "@/components/RecipesList";
 import type { IngredientSearchItem } from "@/lib/search-data";
@@ -154,6 +155,7 @@ export function SearchResults({
                     chips={recipe.dietChips}
                     rating={recipe.rating}
                     scores={recipe.scores}
+                    imageUrl={recipe.imageUrl}
                   />
                 ))}
               </div>
@@ -179,9 +181,12 @@ export function SearchResults({
                       gap: 12,
                     }}
                   >
-                    <span className="em-srcrow__icon">
-                      <Icon name="ingredient" size={16} />
-                    </span>
+                    <EntityThumbnail
+                      imageUrl={ingredient.imageUrl}
+                      icon="ingredient"
+                      size={30}
+                      className="em-srcrow__icon"
+                    />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 600, fontSize: 15 }}>{ingredient.name}</div>
                       <div className="em-faint" style={{ fontSize: 12 }}>

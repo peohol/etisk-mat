@@ -4,6 +4,7 @@ import { scoreState } from "@etisk-mat/ui";
 import type { RecipeListItem } from "@/components/RecipesList";
 import type { RecipeView } from "@/lib/recipe-data";
 import { aliasesFor, ingredients } from "@/data/ingredients";
+import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
 
 /* Felles, serialiserbare søkedata for oppskrifter og ingredienser. Brukes både av
    oppskriftslisten og den samlede søkesiden (/sok). */
@@ -70,6 +71,8 @@ export interface IngredientSearchItem {
   /** Undertekst på kortet: synonymer hvis de finnes, ellers kategorinavnet. */
   sub: string;
   searchText: string;
+  /** Miniatyrbilde (ADR 0150) – satt av kallerne som har lastet bildekartet. */
+  imageUrl?: string;
 }
 
 /** Gjør en ingrediens (statisk eller fra databasen) om til et søkbart listeelement. */
@@ -87,3 +90,18 @@ export function toIngredientSearchItem(ingredient: Ingredient): IngredientSearch
 
 export const ingredientSearchItems: IngredientSearchItem[] =
   ingredients.map(toIngredientSearchItem);
+
+/**
+ * Setter miniatyrbilde (ADR 0150) på hvert element, når ingrediensen har ett. Server-only (leser
+ * bildekartet fra Supabase) – brukes av sidene som gir søkbare ingredienser videre til en flate som
+ * viser dem (søket, ingrediens-søkeplukkeren i allergen-/bytte-preferansene).
+ */
+export async function withIngredientImages(
+  items: readonly IngredientSearchItem[],
+): Promise<IngredientSearchItem[]> {
+  const images = await loadAllEntityImages();
+  return items.map((item) => {
+    const imageUrl = resolveEntityImageUrl(images, "ingredient", item.id);
+    return imageUrl ? { ...item, imageUrl } : item;
+  });
+}

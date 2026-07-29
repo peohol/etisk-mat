@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SearchResults } from "@/components/SearchResults";
-import { ingredientSearchItems, toIngredientSearchItem } from "@/lib/search-data";
+import { ingredientSearchItems, toIngredientSearchItem, withIngredientImages } from "@/lib/search-data";
 import { getLiveIngredients } from "@/data/live-ingredients";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
@@ -52,7 +52,7 @@ export default async function SearchPage({
   return (
     <SearchResults
       recipes={recipes}
-      ingredients={[...ingredientSearchItems, ...liveItems]}
+      ingredients={await withIngredientImages([...ingredientSearchItems, ...liveItems])}
       initialQuery={q ?? ""}
       isLoggedIn={isLoggedIn}
       serverInitial={serverInitial}

@@ -55,6 +55,7 @@ export function FeaturedRecipes({
           chips={recipe.dietChips}
           rating={recipe.rating}
           scores={recipe.scores}
+          imageUrl={recipe.imageUrl}
         />
       ))}
     </div>

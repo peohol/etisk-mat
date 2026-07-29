@@ -6,8 +6,9 @@ import {
   type PantryRecipe,
 } from "@/components/PantryMatcher";
 import { loadVisibleRecipeViews } from "@/lib/recipe-visibility";
-import { ingredientSearchItems, recipeAllergens } from "@/lib/search-data";
+import { ingredientSearchItems, recipeAllergens, withIngredientImages } from "@/lib/search-data";
 import { publishedIngredients } from "@/data/published-ingredients";
+import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import { loadPlannedRecipeIds } from "@/lib/shopping-list/shopping-list";
 import type { PersistedPreferences } from "@/lib/preferences/types";
@@ -34,6 +35,7 @@ export default async function HvaKanJegLagePage() {
   // Bare oppskrifter der ALLE ingredienser er valgbare i kurven. Inkluderer admin-godkjente
   // (ADR 0082), men ikke skjulte/slettede (ADR 0085).
   const selectableIds = new Set(pantryIngredients.map((ingredient) => ingredient.id));
+  const images = await loadAllEntityImages();
   const pantryRecipes: PantryRecipe[] = (await loadVisibleRecipeViews())
     .filter((recipe) => recipe.ingredients.every((line) => selectableIds.has(line.ingredientId)))
     .map((recipe) => ({
@@ -45,6 +47,7 @@ export default async function HvaKanJegLagePage() {
         ingredientId: line.ingredientId,
         optional: line.optional,
       })),
+      imageUrl: resolveEntityImageUrl(images, "recipe", recipe.id) ?? undefined,
     }));
 
   // Innlogget brukers serverlagrede preferanser (null hvis ikke innlogget → klienten bruker localStorage).
@@ -86,7 +89,7 @@ export default async function HvaKanJegLagePage() {
         isLoggedIn={isLoggedIn}
         serverInitial={serverInitial}
         plannedRecipeIds={plannedRecipeIds}
-        searchIngredients={ingredientSearchItems}
+        searchIngredients={await withIngredientImages(ingredientSearchItems)}
       />
     </div>
   );

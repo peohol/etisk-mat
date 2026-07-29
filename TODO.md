@@ -114,8 +114,19 @@ Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnm
   thumbnail (placeholder-ikon når bildet mangler), navn og ev. alias (f.eks. havregryn = havreflak);
   dekningsprikken og den gjentatte kategorien er fjernet (kategorien står allerede som seksjons-
   overskrift, men beholdes i skjult søketekst), og kategorioverskriftene er større (display-font) for
-  bedre separasjon. Gjenstår (senere, egne PR-er): ev. miniatyrer på forside/søk/cook-modus, og en
+  bedre separasjon. Gjenstår (senere, egne PR-er): ev. miniatyrer i cook-modus, og en
   godkjenningsflate i admin når KI-generering tas i bruk.
+
+- ✅ **Miniatyrbilder i alle lister (2026-07-28, ADR 0150-oppfølging):** samme entitetsbilde vises nå
+  konsekvent overalt ingredienser/oppskrifter listes opp, ikke bare på `/oppskrifter` og `/ingredienser`.
+  Ny delt `EntityThumbnail`-komponent (bilde eller fallback-ikon i én størrelse) brukt i: søketreffene
+  på `/sok` (både oppskrift- og ingrediens-treff), topbar-søkets forhåndsvisning (oppskrifter,
+  ingredienser OG favoritter – nøklet på href), «Brukes i»-lista på ingrediensdetaljsiden, forsidens
+  «Topp 3», «Hva kan jeg lage»-forslagene, «Mine favoritter»-sidene, og ingrediens-søkeplukkeren i
+  allergen-filteret. Ingrediensbilder for favoritter broes fra lagrings-uuid til katalog-fixture-id
+  (samme regel som resten av favoritt-laget) så oppslaget alltid treffer riktig bilde. Ny
+  `resolveEntityImageUrl`-hjelper i `entity-image.ts` fjerner den gjentatte `images.get(...)`-
+  oppslagslogikken fra hver enkelt side.
 
 - ✅ **Admin på innholdssidene – full UX-overhaling av admin-flaten (2026-07-02, ADR 0152):** alt
   admin kan endre gjøres nå DIREKTE på oppskrifts-/ingredienssidene; admin-flaten er redusert til en

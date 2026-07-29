@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CaveatBox, Icon } from "@etisk-mat/ui";
 import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/server";
-import { ingredientSearchItems } from "@/lib/search-data";
+import { ingredientSearchItems, withIngredientImages } from "@/lib/search-data";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 import { AuthChangeBeacon } from "./AuthChangeBeacon";
 import { AuthForms } from "./AuthForms";
@@ -34,6 +34,8 @@ export default async function KontoPage({
 
   // Globale bytteregler lagres i brukerpreferansene (Supabase for innloggede).
   const userPrefs = user ? await loadPreferences() : null;
+  // Miniatyrbilder (ADR 0150) på ingrediens-søket i bytteregel-plukkeren – kun når det faktisk vises.
+  const searchIngredients = user ? await withIngredientImages(ingredientSearchItems) : ingredientSearchItems;
   const serverInitial: PersistedPreferences | null = userPrefs
     ? {
         pantryIngredientIds: userPrefs.pantryIngredientIds,
@@ -103,7 +105,7 @@ export default async function KontoPage({
             <SubstitutionPreferences
               isLoggedIn
               serverInitial={serverInitial}
-              ingredients={ingredientSearchItems}
+              ingredients={searchIngredients}
             />
 
             <ChangePasswordForm />

@@ -4,7 +4,7 @@ import { RecipesList } from "@/components/RecipesList";
 import { loadRecipeVisibility, loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
 import { publishedRecipeViews } from "@/lib/recipe-data";
 import { withLiveRatings } from "@/lib/ratings/card-ratings";
-import { ingredientSearchItems } from "@/lib/search-data";
+import { ingredientSearchItems, withIngredientImages } from "@/lib/search-data";
 import { loadPreferences } from "@/app/konto/preferences-actions";
 import type { PersistedPreferences } from "@/lib/preferences/types";
 import { isCurrentUserAdmin } from "@/lib/supabase/admin-auth";
@@ -87,7 +87,7 @@ export default async function RecipesPage({
         initialQuery={q ?? ""}
         isLoggedIn={isLoggedIn}
         serverInitial={serverInitial}
-        ingredients={ingredientSearchItems}
+        ingredients={await withIngredientImages(ingredientSearchItems)}
       />
       {isAdmin ? <HiddenRecipesForAdmin /> : null}
     </>

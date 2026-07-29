@@ -13,6 +13,8 @@ export interface SearchPreviewRecipe {
   description?: string;
   /** Ferdigbygd, små bokstaver: tittel + beskrivelse + tagger + ingrediensnavn. */
   searchText: string;
+  /** Miniatyrbilde (ADR 0150), når oppskriften har ett. */
+  imageUrl?: string;
 }
 
 /** Én ingrediens i forhåndsvisningen. */
@@ -22,6 +24,8 @@ export interface SearchPreviewIngredient {
   /** Undertekst på raden: synonymer hvis de finnes, ellers kategorinavnet. */
   sub: string;
   searchText: string;
+  /** Miniatyrbilde (ADR 0150), når ingrediensen har ett. */
+  imageUrl?: string;
 }
 
 /** Én av brukerens favoritter i forhåndsvisningen (oppskrift eller ingrediens). */
@@ -31,6 +35,8 @@ export interface SearchPreviewFavorite {
   href: string;
   /** Motpartens søketekst (slått opp på href), ellers tittelen – så favoritt-treff matcher rikt. */
   searchText: string;
+  /** Motpartens miniatyrbilde (slått opp på href), når det finnes (ADR 0150). */
+  imageUrl?: string;
 }
 
 /** Hele forhåndsvisningsindeksen klienten filtrerer mot (lastes én gang per økt). */

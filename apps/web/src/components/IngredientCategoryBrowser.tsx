@@ -2,10 +2,10 @@
 
 import { useId, useRef, useState, useTransition } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { EmptyState, Icon } from "@etisk-mat/ui";
 import type { IngredientCategory } from "@etisk-mat/domain";
+import { EntityThumbnail } from "@/components/EntityThumbnail";
 import { useDragReorder } from "@/components/dnd/useDragReorder";
 import type { UseDragReorderResult } from "@/components/dnd/useDragReorder";
 import { useCategoryDrag } from "@/components/dnd/useCategoryDrag";
@@ -917,32 +917,7 @@ function IngredientCard({ ingredient }: { ingredient: CategorizedIngredient }) {
         minWidth: 0,
       }}
     >
-      {ingredient.imageUrl ? (
-        <Image
-          src={ingredient.imageUrl}
-          alt=""
-          width={56}
-          height={56}
-          sizes="56px"
-          style={{ width: 56, height: 56, borderRadius: 10, objectFit: "cover", flexShrink: 0 }}
-        />
-      ) : (
-        <span
-          aria-hidden="true"
-          style={{
-            width: 56,
-            height: 56,
-            borderRadius: 10,
-            flexShrink: 0,
-            background: "rgba(0, 0, 0, 0.04)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Icon name="ingredient" size={22} style={{ color: "var(--em-ink-3)" }} />
-        </span>
-      )}
+      <EntityThumbnail imageUrl={ingredient.imageUrl} icon="ingredient" size={56} radius={10} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontWeight: 600, fontSize: 15 }}>
           {ingredient.name}

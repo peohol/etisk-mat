@@ -8,10 +8,11 @@
 import { getLiveIngredients } from "@/data/live-ingredients";
 import { listMyFavorites } from "@/lib/favorites/favorites";
 import { loadVisibleRecipeListItems } from "@/lib/recipe-visibility";
-import { ingredientSearchItems, toIngredientSearchItem } from "@/lib/search-data";
+import { ingredientSearchItems, toIngredientSearchItem, withIngredientImages } from "@/lib/search-data";
 import type {
   SearchPreviewData,
   SearchPreviewFavorite,
+  SearchPreviewIngredient,
   SearchPreviewRecipe,
 } from "@/lib/search-preview";
 
@@ -27,6 +28,7 @@ export async function loadSearchPreviewData(): Promise<SearchPreviewData> {
     title: item.title,
     description: item.description,
     searchText: item.searchText,
+    imageUrl: item.imageUrl,
   }));
 
   // Kildebelagte databaseingredienser legges til de statiske, akkurat som søkesiden. Statiske vinner
@@ -39,16 +41,26 @@ export async function loadSearchPreviewData(): Promise<SearchPreviewData> {
           .map(({ ingredient }) => toIngredientSearchItem(ingredient))
           .filter((item) => !staticSlugs.has(item.slug))
       : [];
-  const ingredients = [...ingredientSearchItems, ...liveItems];
+  // Miniatyrbilder (ADR 0150) på ingrediensforslagene, samme oppslag som Ingredienser-fanen/søket.
+  const ingredients: SearchPreviewIngredient[] = await withIngredientImages([
+    ...ingredientSearchItems,
+    ...liveItems,
+  ]);
 
-  // Favoritter får motpartens søketekst (slått opp på href), så et favoritt-treff matcher på mer enn
-  // bare tittelen (f.eks. en ingrediens i oppskriften). Faller tilbake til tittelen ved manglende
-  // motpart. Favoritter uten lenke (ukjent/slettet subjekt) hoppes over – de kan ikke navigeres til.
+  // Favoritter får motpartens søketekst og bilde (slått opp på href), så et favoritt-treff matcher på
+  // mer enn bare tittelen (f.eks. en ingrediens i oppskriften) og viser samme miniatyr. Faller tilbake
+  // til tittelen ved manglende motpart. Favoritter uten lenke (ukjent/slettet subjekt) hoppes over –
+  // de kan ikke navigeres til.
   const searchTextByHref = new Map<string, string>();
-  for (const recipe of recipes)
+  const imageUrlByHref = new Map<string, string>();
+  for (const recipe of recipes) {
     searchTextByHref.set(`/oppskrifter/${recipe.slug}`, recipe.searchText);
+    if (recipe.imageUrl) imageUrlByHref.set(`/oppskrifter/${recipe.slug}`, recipe.imageUrl);
+  }
   for (const ingredient of ingredients) {
     searchTextByHref.set(`/ingredienser/${ingredient.slug}`, ingredient.searchText);
+    if (ingredient.imageUrl)
+      imageUrlByHref.set(`/ingredienser/${ingredient.slug}`, ingredient.imageUrl);
   }
   const favorites: SearchPreviewFavorite[] = ((await listMyFavorites()) ?? []).flatMap(
     (favorite) =>
@@ -59,6 +71,7 @@ export async function loadSearchPreviewData(): Promise<SearchPreviewData> {
               title: favorite.title,
               href: favorite.href,
               searchText: searchTextByHref.get(favorite.href) ?? favorite.title.toLowerCase(),
+              imageUrl: favorite.imageUrl ?? imageUrlByHref.get(favorite.href),
             },
           ]
         : [],

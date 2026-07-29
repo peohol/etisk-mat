@@ -9,7 +9,7 @@ import { Icon } from "@etisk-mat/ui";
 import { aliasesFor } from "@/data/ingredients";
 import { loadPublishedIngredients } from "@/data/published-ingredients";
 import { getLiveIngredients } from "@/data/live-ingredients";
-import { entityImagePublicUrl, loadAllEntityImages } from "@/lib/supabase/entity-image";
+import { loadAllEntityImages, resolveEntityImageUrl } from "@/lib/supabase/entity-image";
 import { IngredientCategoryBrowser } from "@/components/IngredientCategoryBrowser";
 import type {
   CategorizedIngredient,
@@ -39,8 +39,7 @@ function toCategorized(
   const categoryLabel = INGREDIENT_CATEGORY_LABELS_NB[ingredient.category];
   // Bilde (ADR 0150): nøklet på fixture-id, samme som detaljsiden. Kategori vises IKKE i kortet
   // (den står allerede som seksjonsoverskrift) – bare navn, ev. alias og bilde.
-  const image = images.get(`ingredient:${ingredient.id}`);
-  const imageUrl = image ? entityImagePublicUrl(image.storagePath) : null;
+  const imageUrl = resolveEntityImageUrl(images, "ingredient", ingredient.id);
   return {
     id: ingredient.id,
     slug: ingredient.slug,
