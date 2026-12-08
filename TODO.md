@@ -1,5 +1,9 @@
 # TODO / Veikart
 
+## Gjenopptakelse av prosjektet (2026-12-08)
+
+- [ ] Gjennomfør kartleggingen i [foreløpig moderniseringsplan](docs/plans/modernisering-2026-12.md) før nye funksjoner; samordne resultatet med eksisterende planer og veikart. Planen overfører erfaringer fra Nanomol, Antidep og Slaids, uten å vedta tekniske endringer ennå.
+
 Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnmur.
 
 ## Status (oppdatert – flere v1-utelatelser er nå bygd)
