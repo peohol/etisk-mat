@@ -171,6 +171,33 @@ describe("dispatch – autentisering og handlingsliste", () => {
     expect(JSON.stringify(result)).not.toContain("_claim_token");
   });
 
+  it("håndtaket for et aktivt uttak vises bare til den som har uttaket", async () => {
+    const { ports } = fakePorts();
+    const claimedTask: AgentTask = {
+      ...TASK,
+      status: "claimed",
+      claimToken: "2c2f6a9e-2c1d-4c4e-9f5a-0e7c1f2a3b4c",
+      claimedBy: "k-kun",
+      leaseExpiresAt: "2026-12-08T15:20:00.000Z",
+      result: null,
+      completedAt: null,
+    };
+    ports.queue.list = async () => [claimedTask];
+    ports.queue.get = async () => claimedTask;
+    const owner = await dispatch(ports, KEY_FOR.kunnskap, {
+      action: "get_task",
+      input: { taskId: TASK.id },
+    });
+    expect(owner).toMatchObject({ ok: true, data: { claimToken: claimedTask.claimToken } });
+    const other = await dispatch(ports, KEY_FOR.les, { action: "list_tasks" });
+    expect(other).toMatchObject({ ok: true, data: [{ claimToken: null, claimedBy: "k-kun" }] });
+    const coordinator = await dispatch(ports, KEY_FOR.koordinator, {
+      action: "get_task",
+      input: { taskId: TASK.id },
+    });
+    expect(coordinator).toMatchObject({ ok: true, data: { claimToken: null } });
+  });
+
   it("describe viser bare handlingene rollen har, med JSON-skjema", async () => {
     const { ports } = fakePorts();
     const result = await dispatch(ports, KEY_FOR.les, { action: "describe" });

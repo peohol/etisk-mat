@@ -74,11 +74,18 @@ function fromQueue<T>(outcome: QueueOutcome<T>, map: (value: T) => unknown): Act
   return ok(map(outcome.value));
 }
 
-/** Fjerner interne felt fra en oppgave før den sendes ut. */
-function presentTask(task: AgentTask): AgentTask {
-  if (!task.result || !("_claim_token" in task.result)) return task;
-  const { _claim_token: _omit, ...result } = task.result;
-  return { ...task, result };
+/**
+ * Fjerner interne felt før en oppgave sendes ut: håndtaket i resultatet, og håndtaket for et aktivt
+ * uttak når kalleren ikke er den som har uttaket (ellers kunne andre levere i dens navn).
+ */
+function presentTask(task: AgentTask, caller: Caller): AgentTask {
+  const ownsClaim = task.claimedBy !== null && task.claimedBy === caller.keyId;
+  let result = task.result;
+  if (result && "_claim_token" in result) {
+    const { _claim_token: _omit, ...rest } = result;
+    result = rest;
+  }
+  return { ...task, result, claimToken: ownsClaim ? task.claimToken : null };
 }
 
 /** Normaliserer tekst for enkel, forutsigbar søking (små bokstaver, NFKC, ett mellomrom). */
@@ -245,17 +252,18 @@ export const ACTIONS = [
         limit: z.number().int().min(1).max(200).default(50),
       })
       .strict(),
-    handler: async (ports, _caller, input) => ok((await ports.queue.list(input)).map(presentTask)),
+    handler: async (ports, caller, input) =>
+      ok((await ports.queue.list(input)).map((task) => presentTask(task, caller))),
   }),
   defineAction({
     name: "get_task",
     description: "Hent én oppgave med all kontekst (payload, forsøk, siste merknad, resultat).",
     roles: ALL_ROLES,
     input: z.object({ taskId: z.string().uuid() }).strict(),
-    handler: async (ports, _caller, input) => {
+    handler: async (ports, caller, input) => {
       const task = await ports.queue.get(input.taskId);
       return task
-        ? ok(presentTask(task))
+        ? ok(presentTask(task, caller))
         : fail("not_found", QUEUE_REJECTION_MESSAGES.not_found ?? "");
     },
   }),
@@ -276,7 +284,7 @@ export const ACTIONS = [
         await ports.queue.claim(caller.keyId, input.kinds ?? null, input.leaseSeconds),
         (value) => ({
           claimed: value.claimed,
-          task: value.task ? presentTask(value.task) : undefined,
+          task: value.task ? presentTask(value.task, caller) : undefined,
         }),
       ),
   }),
@@ -300,7 +308,7 @@ export const ACTIONS = [
           input.claimToken,
           input.leaseSeconds,
         ),
-        presentTask,
+        (task) => presentTask(task, caller),
       ),
   }),
   defineAction({
@@ -326,7 +334,7 @@ export const ACTIONS = [
           input.reason,
           input.note,
         ),
-        presentTask,
+        (task) => presentTask(task, caller),
       ),
   }),
   defineAction({
@@ -345,7 +353,10 @@ export const ACTIONS = [
     handler: async (ports, caller, input) =>
       fromQueue(
         await ports.queue.complete(caller.keyId, input.taskId, input.claimToken, input.result),
-        (value) => ({ alreadyRecorded: value.alreadyRecorded, task: presentTask(value.task) }),
+        (value) => ({
+          alreadyRecorded: value.alreadyRecorded,
+          task: presentTask(value.task, caller),
+        }),
       ),
   }),
   defineAction({
@@ -365,7 +376,7 @@ export const ACTIONS = [
       .strict(),
     handler: async (ports, caller, input) => {
       const { created, task } = await ports.queue.enqueue({ ...input, createdBy: caller.label });
-      return ok({ created, task: presentTask(task) });
+      return ok({ created, task: presentTask(task, caller) });
     },
   }),
 ] as const;

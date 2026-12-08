@@ -143,8 +143,25 @@ begin
     return jsonb_build_object('ok', false, 'code', 'forbidden');
   end if;
 
+  -- Utløpte uttak som har brukt opp forsøkene, blokkeres (ellers ville en oppgave som krasjer uten
+  -- frigivelse bli tatt ut på nytt i det uendelige).
+  with exhausted as (
+    update agent_tasks set
+      status = 'blocked',
+      claim_token = null, claimed_by = null, lease_expires_at = null,
+      blocked_reason = 'max_attempts',
+      last_note = coalesce(last_note, 'Leien gikk ut uten levering.'),
+      updated_at = now()
+    where status = 'claimed' and lease_expires_at < now() and attempts >= max_attempts
+    returning id
+  )
+  insert into agent_task_events (task_id, key_id, action, outcome, detail)
+  select id, null, 'expire', 'ok', jsonb_build_object('status', 'blocked', 'reason', 'max_attempts')
+  from exhausted;
+
   select * into v_task from agent_tasks
   where (status = 'pending' or (status = 'claimed' and lease_expires_at < now()))
+    and attempts < max_attempts
     and (p_kinds is null or kind = any (p_kinds))
     -- Kontrollører tar bare kontrolloppgaver; andre roller tar aldri kontrolloppgaver.
     and ((v_role = 'kontroll') = (kind = 'quality_check'))
@@ -228,9 +245,11 @@ begin
     return jsonb_build_object('ok', false, 'code', v_code);
   end if;
 
+  -- Brukt opp forsøkene → blokkert uansett grunn, så oppgaven aldri blir liggende som
+  -- «ledig» uten å kunne tas ut.
   v_next := case
     when p_reason = 'blocked' then 'blocked'
-    when p_reason = 'could_not_complete' and v_task.attempts >= v_task.max_attempts then 'blocked'
+    when v_task.attempts >= v_task.max_attempts then 'blocked'
     else 'pending'
   end;
 

@@ -189,6 +189,53 @@ describe.skipIf(!DATABASE_URL)("agentkø mot ephemeral Postgres", () => {
     });
   });
 
+  it("et uttak som går ut uten levering etter siste forsøk blokkeres i stedet for å gå i ring", async () => {
+    await enqueue("ing-1");
+    await pool.query("update agent_tasks set max_attempts = 2");
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      const claimed = await queue.claim(workerA, null, 900);
+      expect(claimed).toMatchObject({
+        ok: true,
+        value: { claimed: true, task: { attempts: attempt } },
+      });
+      await pool.query("update agent_tasks set lease_expires_at = now() - interval '1 second'");
+    }
+    expect(await queue.claim(workerB, null, 900)).toMatchObject({
+      ok: true,
+      value: { claimed: false },
+    });
+    const { rows } = await pool.query<{
+      status: string;
+      blocked_reason: string;
+      claim_token: string | null;
+    }>("select status, blocked_reason, claim_token from agent_tasks");
+    expect(rows).toEqual([
+      { status: "blocked", blocked_reason: "max_attempts", claim_token: null },
+    ]);
+    const events = await pool.query<{ action: string }>(
+      "select action from agent_task_events where action = 'expire'",
+    );
+    expect(events.rows).toHaveLength(1);
+  });
+
+  it("out_of_time etter siste forsøk blokkerer også", async () => {
+    await enqueue("ing-1");
+    await pool.query("update agent_tasks set max_attempts = 1");
+    const claimed = await queue.claim(workerA, null, 900);
+    if (!claimed.ok || !claimed.value.task) throw new Error("forventet uttak");
+    const released = await queue.release(
+      workerA,
+      claimed.value.task.id,
+      claimed.value.task.claimToken as string,
+      "out_of_time",
+      "Rakk det ikke.",
+    );
+    expect(released).toMatchObject({
+      ok: true,
+      value: { status: "blocked", blockedReason: "max_attempts" },
+    });
+  });
+
   it("en annen nøkkel kan ikke levere eller forlenge andres oppgave", async () => {
     await enqueue("ing-1");
     const claimed = await queue.claim(workerA, null, 900);
