@@ -15,6 +15,10 @@ describe("isPublicWhenSiteClosed", () => {
     expect(isPublicWhenSiteClosed("/api/agent/annet")).toBe(false);
     expect(isPublicWhenSiteClosed("/api/agenter")).toBe(false);
     expect(isPublicWhenSiteClosed("/api/sok/forhandsvisning")).toBe(false);
+    expect(isPublicWhenSiteClosed("/api/mcp")).toBe(true);
+    expect(isPublicWhenSiteClosed("/api/mcp/emk_abc")).toBe(true);
+    expect(isPublicWhenSiteClosed("/api/mcp/emk_abc/mer")).toBe(false);
+    expect(isPublicWhenSiteClosed("/api/mcpx")).toBe(false);
   });
 
   it("stenger alt annet (krever innlogget admin)", () => {

@@ -41,8 +41,25 @@ pnpm --filter @etisk-mat/agent-api run ny-nokkel -- --label "Kunnskap" --role ku
 Nøkkelen skrives bare til fila (rettigheter 600). SQL-en som skrives ut inneholder kun hashen og legges
 i en migrasjon, slik at utstedelsen er sporbar. Trekk tilbake ved å sette `revoked_at`.
 
-## Nettverk
+## Nettverk (CLI)
 
 Trådenes miljø må kunne nå web-appens domene. Er det blokkert av miljøets nettverksregler, feiler
 `pnpm kall` med en proxy-feil; da må domenet legges til i miljøets tillatelsesliste, eller trådene
 bruke MCP-endepunktet når det er på plass (plan steg 5).
+
+## MCP (for Claude-connectorer og andre MCP-klienter)
+
+Samme handlinger finnes som MCP-verktøy (uten tilstand, JSON-svar):
+
+- `POST /api/mcp` med `Authorization: Bearer <nøkkel>`, eller
+- `POST /api/mcp/<nøkkel>` for klienter som bare tar imot en adresse (egendefinert connector i
+  Claude). Adressen er da en hemmelighet: den gir samme tilgang som nøkkelen. Den kan havne i
+  serverens forespørselslogger, så bruk en egen nøkkel per connector og trekk den tilbake
+  (`revoked_at`) ved mistanke om lekkasje.
+
+Støttet: `initialize`, `ping`, `tools/list` (bare verktøyene rollen har) og `tools/call`. En avvisning
+(ugyldig input, feil rolle, utdatert håndtak) kommer som verktøyresultat med `isError: true` og en
+forklaring, slik at agenten kan rette seg. Mangler nøkkelen, eller er den ukjent eller trukket tilbake,
+svarer endepunktet HTTP 401 (`WWW-Authenticate: Bearer`) på alle metoder, også `initialize`, så en
+connector med feil nøkkel feiler med en gang i stedet for å se ut til å virke. Connectorer når endepunktet uavhengig av miljøets
+nettverksregler, så dette er den anbefalte veien fra Claude Code Projects.

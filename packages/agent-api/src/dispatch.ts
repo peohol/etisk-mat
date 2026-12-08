@@ -68,10 +68,27 @@ export async function dispatch(
   rawRequest: unknown,
 ): Promise<AgentApiResponse> {
   if (!agentKey) return { ok: false, code: "unauthorized", message: "Mangler agentnøkkel." };
-  const caller = await ports.audit.findCallerByKeyHash(hashAgentKey(agentKey));
+  const caller = await authenticate(ports, agentKey);
   if (!caller)
     return { ok: false, code: "unauthorized", message: "Ukjent eller tilbaketrukket agentnøkkel." };
+  return dispatchAs(ports, caller, rawRequest);
+}
 
+/** Slår opp en aktiv nøkkel (bare hashen sammenlignes). `null` = mangler, ukjent eller tilbaketrukket. */
+export async function authenticate(
+  ports: AgentApiPorts,
+  agentKey: string | null,
+): Promise<Caller | null> {
+  if (!agentKey) return null;
+  return ports.audit.findCallerByKeyHash(hashAgentKey(agentKey));
+}
+
+/** Som `dispatch`, for en kaller som allerede er autentisert (brukes av MCP-inngangen). */
+export async function dispatchAs(
+  ports: AgentApiPorts,
+  caller: Caller,
+  rawRequest: unknown,
+): Promise<AgentApiResponse> {
   const request = AgentApiRequest.safeParse(rawRequest);
   if (!request.success) {
     return {

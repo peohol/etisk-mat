@@ -85,6 +85,14 @@ bevislag, versjonerte formler og publiseringsgaten.
   verktøy trenger den.
 - Én database for app og agenter krever verifisert sikkerhetskopi og gjenoppretting før trinn 3.
 
+## Tillegg 2026-12-08: MCP først for Claude Code Projects
+
+Kartleggingen av miljøene viste at prosjekttrådene kjører i et miljø uten nettverkstilgang til
+appens domene, mens connectorer (MCP) nås uavhengig av miljøets nettverksregler. MCP-inngangen
+(`/api/mcp`, med nøkkelen enten som Bearer eller i adressen for egendefinerte connectorer) er derfor
+den anbefalte veien fra Projects; CLI-en beholdes for miljøer med nettverkstilgang. Begge går gjennom
+samme `dispatch` og samme handlingsliste.
+
 ## Bevisst ikke kopiert fra referanseprosjektene
 
 Git-gren-håndtrykk som kø (tregt og skjørt, slik dagens fil-håndtrykk også er), flerarkitekt-

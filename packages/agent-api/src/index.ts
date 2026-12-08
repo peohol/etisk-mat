@@ -3,9 +3,23 @@
 
 export { ACTIONS, findAction, normalizeSearchText } from "./actions";
 export type { ActionDefinition, ActionName, ActionResult } from "./actions";
-export { AgentApiRequest, describeActions, dispatch, httpStatusFor } from "./dispatch";
+export {
+  AgentApiRequest,
+  authenticate,
+  describeActions,
+  dispatch,
+  dispatchAs,
+  httpStatusFor,
+} from "./dispatch";
 export type { AgentApiResponse } from "./dispatch";
 export { generateAgentKey, hashAgentKey, parseBearer } from "./auth";
+export {
+  handleMcpMessage,
+  handleMcpRequest,
+  PARSE_ERROR,
+  SUPPORTED_PROTOCOL_VERSIONS,
+} from "./mcp";
+export type { McpHttpOutcome } from "./mcp";
 export {
   createQueuePort,
   createSupabaseAgentApiPorts,
