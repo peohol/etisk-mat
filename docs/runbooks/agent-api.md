@@ -59,5 +59,7 @@ Samme handlinger finnes som MCP-verktøy (uten tilstand, JSON-svar):
 
 Støttet: `initialize`, `ping`, `tools/list` (bare verktøyene rollen har) og `tools/call`. En avvisning
 (ugyldig input, feil rolle, utdatert håndtak) kommer som verktøyresultat med `isError: true` og en
-forklaring, slik at agenten kan rette seg. Connectorer når endepunktet uavhengig av miljøets
+forklaring, slik at agenten kan rette seg. Mangler nøkkelen, eller er den ukjent eller trukket tilbake,
+svarer endepunktet HTTP 401 (`WWW-Authenticate: Bearer`) på alle metoder, også `initialize`, så en
+connector med feil nøkkel feiler med en gang i stedet for å se ut til å virke. Connectorer når endepunktet uavhengig av miljøets
 nettverksregler, så dette er den anbefalte veien fra Claude Code Projects.

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createSupabaseAgentApiPorts, handleMcpMessage, PARSE_ERROR } from "@etisk-mat/agent-api";
+import { createSupabaseAgentApiPorts, handleMcpRequest, PARSE_ERROR } from "@etisk-mat/agent-api";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -29,9 +29,13 @@ export async function handleMcpPost(request: Request, agentKey: string | null): 
       { status: 400, headers: NO_STORE },
     );
   }
-  const response = await handleMcpMessage(createSupabaseAgentApiPorts(client), agentKey, message);
-  if (response === null) return new Response(null, { status: 202, headers: NO_STORE });
-  return NextResponse.json(response, { headers: NO_STORE });
+  const outcome = await handleMcpRequest(createSupabaseAgentApiPorts(client), agentKey, message);
+  if (outcome.status === 202) return new Response(null, { status: 202, headers: NO_STORE });
+  const headers =
+    outcome.status === 401
+      ? { ...NO_STORE, "www-authenticate": 'Bearer realm="etisk-mat-agent"' }
+      : NO_STORE;
+  return NextResponse.json(outcome.body, { status: outcome.status, headers });
 }
 
 /** Ingen server-initierte strømmer (GET/SSE) eller økter å avslutte (DELETE). */

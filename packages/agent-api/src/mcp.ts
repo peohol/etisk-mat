@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { describeActions} from "./dispatch";
-import { dispatch } from "./dispatch";
-import type { AgentApiPorts } from "./ports";
+import type { describeActions } from "./dispatch";
+import { authenticate, dispatchAs } from "./dispatch";
+import type { AgentApiPorts, Caller } from "./ports";
 
 /**
  * MCP-inngangen til agent-API-et (ADR 0177): samme handlingsliste som `POST /api/agent`, eksponert som
@@ -38,6 +38,8 @@ const PARSE_ERROR = -32700;
 const INVALID_REQUEST = -32600;
 const METHOD_NOT_FOUND = -32601;
 const INVALID_PARAMS = -32602;
+/** Implementasjonsdefinert serverfeil (JSON-RPC -32000…-32099) for manglende/ugyldig nøkkel. */
+const UNAUTHORIZED = -32001;
 
 function rpcError(id: string | number | null, code: number, message: string): JsonRpcResponse {
   return { jsonrpc: "2.0", id, error: { code, message } };
@@ -55,14 +57,41 @@ const ToolCallParams = z.object({
   arguments: z.record(z.string(), z.unknown()).optional(),
 });
 
+/** Utfallet for transporten: HTTP-status og ev. JSON-RPC-svar. */
+export type McpHttpOutcome =
+  | { status: 401; body: JsonRpcResponse }
+  | { status: 202; body: null }
+  | { status: 200; body: JsonRpcResponse };
+
 /**
- * Behandler én JSON-RPC-melding. Returnerer `null` for notifikasjoner (ingen svar; ruten gir 202).
- * Nøkkelen kontrolleres for verktøykall og verktøylisten, slik at en klient uten gyldig nøkkel ikke
- * får vite noe utover at serveren finnes.
+ * Hele MCP-forespørselen for én nøkkel. Nøkkelen slås opp én gang, før meldingen behandles:
+ * mangler den eller er ukjent/tilbaketrukket, svarer vi HTTP 401 for ALLE metoder (også initialize
+ * og ping), slik at en connector med feil nøkkel feiler synlig i stedet for å se ut til å virke.
  */
-export async function handleMcpMessage(
+export async function handleMcpRequest(
   ports: AgentApiPorts,
   agentKey: string | null,
+  raw: unknown,
+): Promise<McpHttpOutcome> {
+  const caller = await authenticate(ports, agentKey);
+  if (!caller) {
+    return {
+      status: 401,
+      body: rpcError(
+        null,
+        UNAUTHORIZED,
+        agentKey ? "Ukjent eller tilbaketrukket agentnøkkel." : "Mangler agentnøkkel.",
+      ),
+    };
+  }
+  const response = await handleMcpMessage(ports, caller, raw);
+  return response === null ? { status: 202, body: null } : { status: 200, body: response };
+}
+
+/** Behandler én JSON-RPC-melding for en autentisert kaller. `null` for notifikasjoner. */
+export async function handleMcpMessage(
+  ports: AgentApiPorts,
+  caller: Caller,
   raw: unknown,
 ): Promise<JsonRpcResponse | null> {
   if (Array.isArray(raw)) {
@@ -88,8 +117,8 @@ export async function handleMcpMessage(
     case "ping":
       return { jsonrpc: "2.0", id, result: {} };
     case "tools/list": {
-      // `describe` via dispatch gir både nøkkelkontroll og rollefiltrering.
-      const described = await dispatch(ports, agentKey, { action: "describe" });
+      // `describe` gir rollefiltreringen.
+      const described = await dispatchAs(ports, caller, { action: "describe" });
       if (!described.ok) return rpcError(id, INVALID_REQUEST, described.message);
       const tools = (described.data as ReturnType<typeof describeActions>).map((action) => ({
         name: action.name,
@@ -102,7 +131,7 @@ export async function handleMcpMessage(
       const call = ToolCallParams.safeParse(params);
       if (!call.success)
         return rpcError(id, INVALID_PARAMS, "tools/call krever name og arguments.");
-      const result = await dispatch(ports, agentKey, {
+      const result = await dispatchAs(ports, caller, {
         action: call.data.name,
         input: call.data.arguments ?? {},
       });
