@@ -6,7 +6,7 @@ import { handleMcpPost, methodNotAllowed } from "@/lib/agent-api/mcp-route";
 export const dynamic = "force-dynamic";
 
 export function POST(request: NextRequest) {
-  return handleMcpPost(request, parseBearer(request.headers.get("authorization")));
+  return handleMcpPost(request, parseBearer(request.headers.get("authorization")), "header");
 }
 
 export const GET = methodNotAllowed;

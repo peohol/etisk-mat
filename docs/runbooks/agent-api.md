@@ -38,7 +38,7 @@ pnpm --filter @etisk-mat/agent-api run ny-nokkel -- --label "Kunnskap" --role ku
   --fil /mnt/project-files/.hemmelig/etisk-mat-agent.nokkel
 ```
 
-Nøkkelen skrives bare til fila (rettigheter 600). SQL-en som skrives ut inneholder kun hashen og legges
+Nøkkelen skrives bare til fila (rettigheter 600; på nettverksmappen `/mnt/project-files` blir det 644, og mappen deles bare i prosjektet). SQL-en som skrives ut inneholder kun hashen og legges
 i en migrasjon, slik at utstedelsen er sporbar. Trekk tilbake ved å sette `revoked_at`.
 
 ## Nøklene i piloten
@@ -70,8 +70,16 @@ Samme handlinger finnes som MCP-verktøy (uten tilstand, JSON-svar):
 Støttet: `initialize`, `ping`, `tools/list` (bare verktøyene rollen har) og `tools/call`. En avvisning
 (ugyldig input, feil rolle, utdatert håndtak) kommer som verktøyresultat med `isError: true` og en
 forklaring, slik at agenten kan rette seg. Mangler nøkkelen, eller er den ukjent eller trukket tilbake,
-svarer endepunktet HTTP 401 (`WWW-Authenticate: Bearer`) på alle metoder, også `initialize`, så en
-connector med feil nøkkel feiler med en gang i stedet for å se ut til å virke. Connectorer når endepunktet uavhengig av miljøets
+svarer endepunktet på alle metoder, også `initialize`, så en connector med feil nøkkel feiler med en
+gang i stedet for å se ut til å virke: HTTP 401 (`WWW-Authenticate: Bearer`) med nøkkel i headeren, og
+HTTP 403 med nøkkel i adressen. 403 er bevisst: claude.ai tolker 401 som at connectoren krever
+OAuth-innlogging og markerer den som «koble til på nytt». Av samme grunn svarer
+`/.well-known/oauth-*` med 404 selv om siden er stengt.
+
+**Rekkefølge ved ny connector:** registrer nøkkelen i databasen (migrasjonen kjørt mot DEV) før
+connectoren legges til i claude.ai. Ble den lagt til for tidlig, fjern den og legg den til på nytt.
+
+Connectorer når endepunktet uavhengig av miljøets
 nettverksregler, så dette er den anbefalte veien fra Claude Code Projects.
 
 ## «Fyll hull» (pilot, trinn A)

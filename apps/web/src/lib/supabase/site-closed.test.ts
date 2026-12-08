@@ -19,6 +19,12 @@ describe("isPublicWhenSiteClosed", () => {
     expect(isPublicWhenSiteClosed("/api/mcp/emk_abc")).toBe(true);
     expect(isPublicWhenSiteClosed("/api/mcp/emk_abc/mer")).toBe(false);
     expect(isPublicWhenSiteClosed("/api/mcpx")).toBe(false);
+    // OAuth-oppdagelse må gi 404, ikke innloggingssiden (ellers krever claude.ai OAuth).
+    expect(isPublicWhenSiteClosed("/.well-known/oauth-protected-resource/api/mcp/emk_abc")).toBe(
+      true,
+    );
+    expect(isPublicWhenSiteClosed("/.well-known/oauth-authorization-server")).toBe(true);
+    expect(isPublicWhenSiteClosed("/.well-known/annet")).toBe(false);
   });
 
   it("stenger alt annet (krever innlogget admin)", () => {
