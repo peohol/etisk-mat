@@ -49,7 +49,7 @@ const TASK: AgentTask = {
   completedAt: "2026-12-08T15:05:00.000Z",
 };
 
-function fakePorts() {
+export function fakePorts() {
   const events: Array<{ action: string; outcome: string; detail: Record<string, unknown> }> = [];
   const claims: Array<{ keyId: string; kinds: unknown }> = [];
   const ports: AgentApiPorts = {
