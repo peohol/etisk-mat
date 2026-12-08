@@ -14,7 +14,7 @@ Grunnlag: [kartleggingen](../architecture/kartlegging-2026-12.md) (kode, DB og d
 [Nanomol/Antidep](../architecture/referanser-nanomol-antidep-2026-12.md). Hovedfunn: arbeidsformen, ikke
 domenemodellen, er flaskehalsen. Innholdsbeslutninger ligger både i git og i databasen, hver rettelse
 går gjennom Routine → PR → merge → seed, én Routine tømmer alle køer sekvensielt, og alt agenten ikke
-får til i første forsøk havner hos Peder. Resultat i juli: ti agentkjøringer, tre live oppskrifter.
+får til i første forsøk havner hos Peder. Resultat i juli: ti agentkjøringer og tre live oppskrifter, der flere kjøringer bare var omkjøringer for små rettelser.
 
 **Vedtatt retning (ADR 0177):**
 
@@ -68,9 +68,9 @@ får til i første forsøk havner hos Peder. Resultat i juli: ti agentkjøringer
 | Steg | Leveranse | Status |
 |---|---|---|
 | 1 | Kartlegging, ADR 0177, oppdatert plan | Ferdig (denne PR-en) |
-| 2 | `packages/agent-api`: handlingsliste, lese-handlinger, kø-tabeller med leie og hendelseslogg (migrasjon), HTTP-endepunkt, CLI, tester | Pågår |
+| 2 | `packages/agent-api`: handlingsliste, lese-handlinger, kø-tabeller med leie og hendelseslogg (migrasjon), HTTP-endepunkt, CLI, tester ([#519](https://github.com/peohol/etisk-mat/issues/519)) | Pågår |
 | 3 | Peder godkjenner utstedelse av agentnøkler (ny fullmakt) | Venter på steg 2 |
-| 4 | Første skrivetype: «fyll hull» som agentoppgave (trinn A), pilot i Kunnskap | Etter steg 3 |
+| 4 | Første skrivetype: «fyll hull» som agentoppgave (trinn A), inkludert lagring av nyinnhentede kildedata som versjonerte DB-snapshots og DB-først-lesing i skåringen for den dimensjonen; pilot i Kunnskap | Etter steg 3 |
 | 5 | MCP-endepunkt med samme handlinger; avklaringskø; trinn B–C | Etter pilot |
 | 6 | Avvikling av Routine-trigger og admin-køer trinnvis; verifisert sikkerhetskopi før trinn D | Etter pilot |
 

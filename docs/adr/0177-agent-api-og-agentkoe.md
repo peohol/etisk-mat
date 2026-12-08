@@ -10,7 +10,8 @@
 ## Kontekst
 
 Kartleggingen viser at dagens arbeidsform gir svært lav gjennomstrømning og mye menneskelig drift:
-ti Routine-kjøringer i juli ga tre live oppskrifter. Årsakene er strukturelle, ikke enkeltfeil:
+ti Routine-kjøringer i juli ga tre live oppskrifter, og flere av dem var omkjøringer av samme oppskrift
+for å få inn små rettelser (Gresk salat fire ganger). Årsakene er strukturelle, ikke enkeltfeil:
 
 1. **To sannheter.** Innholdsbeslutninger ligger dels i git (fil-køen `data/pipeline/`, utvalgsfiler i
    `packages/*/src/fixtures/acquired-*.json`, `*.generated.json`) og dels i Supabase (oppskrifter,
@@ -32,6 +33,16 @@ bevislag, versjonerte formler og publiseringsgaten.
    og testfixturer. Nye innholdsbeslutninger (oppskrifter, kilderad-valg, kildedyr, datalån,
    produktkoblinger) skrives til databasen, etter mønsteret «DB vinner over seed» som allerede finnes for
    kildedyr og datalån. Ordinære innholdsleveranser trenger ingen PR.
+
+   Dette gjelder også **nyinnhentede kildedata**. I dag skriver `acquire-gaps`/`gap-fill` nye
+   kilderader til git-fixturer, og `impact` (`pooreNemecek.ts`) og `public-data`
+   (`kassalapp/priceList.ts`, `ingredientMap.ts`) leser utvalget statisk fra git. Fremover lagres nye
+   kildedata som uforanderlige, versjonerte snapshot-rader i databasen med full kildemetadata
+   (eksisterende `source_snapshots`/`evidence_items` der de passer), og skåringen leser utvalg og
+   kilderader fra databasen med de committede fixturene som fallback («DB vinner»). Før denne
+   leseveien er bygd for en dimensjon, er påstanden «synlig uten PR/deploy» **ikke** oppfylt for den
+   dimensjonen; da går den fortsatt via dagens løype. Omleggingen gjøres dimensjon for dimensjon,
+   med tester som viser at skårene er uendret for eksisterende data.
 2. **Én handlingsliste, to innganger.** Agentenes grensesnitt mot innholdet er én tjenestekjerne
    (`packages/agent-api`) med en lukket handlingsliste: ett Zod-skjema per handling (ukjente felt
    avvises), og handlere som er tynne omslag rundt eksisterende kode (repository, domeneskjemaer,

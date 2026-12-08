@@ -12,13 +12,13 @@ kun lesing). Tidligere kartlegging: [pipeline-admin-kartlegging.md](pipeline-adm
 | Innhold live | **3 publiserte oppskrifter** (Gresk salat, Speilegg, Tzatziki), 95 ingredienser, 1 800 bevisrader, 4 kilderegisterrader | `select … from recipes/ingredients/evidence_items/source_records` |
 | Fil-køen i git | 29 kandidater: 22 `published`, 4 `needs_review`, 1 `blocked_on_ingredients`, 2 `rejected`; 11 åpne issue-filer | `data/pipeline/candidates/*.json` |
 | Avvik git ↔ DB | 19 av 22 «publiserte» kandidater er bevisst ikke live etter katalognullstillingen (ADR 0156/0157); allowlist styrer hva som projiseres | `data/pipeline/live-catalog-allowlist.json` |
-| Ventende admin-arbeid | 7 «fyll hull»-hint, 2 innsendte oppskrifter stående `queued`, 4 oppskrifter `needs_review`, 11 åpne issue-filer, ingrediens-utkast til vurdering | DB + fil-kø. Repo-eiers «32 saker» er plausibelt summen; verifiseres i Kunnskap-piloten |
+| Ventende admin-arbeid | 6 innsendte «fyll hull»-hint (+1 avvist), 4 oppskrifter `needs_review`, 11 åpne issue-filer, ingrediens-utkast til vurdering. De 2 `recipe_submissions` med status `queued` er allerede importert (#469, 3.7) og venter ikke | DB + fil-kø. Repo-eiers «32 saker» verifiseres og klassifiseres i Kunnskap-piloten |
 | Agentkjøring | Én Routine, «Agent-kjøring (etisk-mat)»: **ingen tidsplan**, kun API-trigger fra admin-innsending (ADR 0155/0158). Modell `claude-opus-4-8` (utdatert). Siste kjøring 2026-07-08 | `list_triggers`, `git log` |
-| Gjennomstrømning | 10 Routine-PR-er 2.–8. juli ga 3 live oppskrifter. Hver liten rettelse = Routine → PR → merge → seed → live | `git log --grep "Agent-kjøring (Routine)"` |
+| Gjennomstrømning | 10 Routine-PR-er 2.–8. juli ga 3 live oppskrifter. Tilgangen på nytt innhold var liten (2 innsendinger, og katalogen ble nullstilt 3.7), så det egentlige belegget er omkjøringene: Gresk salat ble kjørt fire ganger og Tzatziki to ganger for å få inn små rettelser, fordi hver rettelse = Routine → PR → merge → seed → live | `git log --grep "Agent-kjøring (Routine)"` |
 | Kunnskap delt mellom DB og git | Databasen har bare næringsbevis (`health`, 1 715 rader for 72 ingredienser). Miljø, dyrevelferd, pris og datalån ligger som **committede utvalgsfiler** (`packages/impact/src/fixtures/acquired-*.json`, `packages/public-data/src/kassalapp/fixtures/`) pluss DB-overlegg (`ingredient_welfare_sources`, `ingredient_data_borrows`, `ingredient_admin_evidence`) der «DB vinner over seed» | `evidence_items` gruppert på `dimension`; `find packages -path '*fixtures*'` |
 | Agenters databasetilgang i dag | Prosjekttrådene har Supabase-connectoren med fri SQL mot det eneste miljøet. Det er bredere enn prinsippet om kontrollert skriving | connector-listen i økten |
 | CI | Lint/typecheck/test/migrasjoner grønne. **Nattlig Playwright feiler hver natt**: 3 av 13 (forside, oppskriftsliste, søk) – ikke 17/17 | `e2e.yml`-kjøringer 3.–7.12 |
-| Kodebase | 16 pakker, 2 apper, 188 ADR-er, 65 migrasjoner, TODO.md 1 592 linjer | `ls`, `wc` |
+| Kodebase | 14 pakker, 2 apper, 188 ADR-er, 65 migrasjoner, TODO.md 1 592 linjer | `ls`, `wc` |
 
 ## 2. Slik virker dagens løype
 
@@ -46,14 +46,14 @@ kun lesing). Tidligere kartlegging: [pipeline-admin-kartlegging.md](pipeline-adm
   (`SourceMetadata`, `EvidenceItem`, `ProvenanceRun`, `AttributeProvenance`).
 - Deterministiske bevislag og skåringsformler (`packages/scoring`, `impact`, `matvaretabellen`,
   `density`, `public-data`), mengde-kryssjekk (ADR 0101), publiseringsgaten og kildepolicyen.
-- Repository-laget mot Supabase (`packages/repository`) – grunnlaget for MCP.
+- Repository-laget mot Supabase (`packages/repository`) – grunnlaget for agent-API-et.
 - Redigering direkte på oppskrifts-/ingredienssidene (ADR 0152) som frivillig, enkel redigering.
 
 **Forbedre:**
 - Prompt-/regeltekstene i `packages/prompts` beholdes som **arbeidsinstruks og sjekkliste** for
   agentene, men ikke som tvungne, sekvensielle fil-håndtrykk.
 - Gap-/dekningsberegningen (`apps/web/src/data/ingredient-gaps*.ts`) og visningsmodellene flyttes
-  gradvis til en pakke slik at web og MCP bruker samme kode (ingen duplikat).
+  gradvis til en pakke slik at web og agent-API-et bruker samme kode (ingen duplikat).
 - Utstyrsregler (ADR 0154, R8/R13) forenkles etter § 6.1 i planen (gruppert utstyrsliste, ikke krav om
   navngitte beholdere i hvert steg). Det er en faglig/produktendring som krever egen ADR.
 
@@ -64,12 +64,12 @@ kun lesing). Tidligere kartlegging: [pipeline-admin-kartlegging.md](pipeline-adm
   oppskriftsinnhold og arbeidsstatus). Fil-køen, PR per innholdsendring, `*.generated.json` og
   seed-projeksjonen gir to sannheter (ADR 0156), byggetidsdata i admin og dager fra rettelse til live.
   Erstattes av **Supabase som eneste sannhet for innhold og arbeidsstatus**, med skriving via
-  validerte MCP-operasjoner. Ordinære innholdsleveranser trenger ingen PR.
+  validerte handlinger i agent-API-et (HTTP/CLI først, MCP deretter; ADR 0177). Ordinære innholdsleveranser trenger ingen PR.
 - **Routine-løypa som eneste agentvei.** Erstattes av Kunnskap-prosjektets koordinator og parallelle
-  tråder som jobber gjennom MCP. Agenten tolker tekst selv; MCP-verktøyene kjører de samme
+  tråder som jobber gjennom agent-API-et. Agenten tolker tekst selv; handlingene kjører de samme
   valideringene, deterministiske innhentingene, skåringen og publiseringsgaten.
 - **Admin-køene** (`/admin/gaps`, `/admin/ingredients`, `/admin/pipeline/[id]`) som operativ arbeidskø.
-  Erstattes av agentkøen i MCP og en kort avklaringskø der bare reelle faglige/normative spørsmål havner.
+  Erstattes av agentkøen i agent-API-et og en kort avklaringskø der bare reelle faglige/normative spørsmål havner.
 
 **Avvikle (først når erstatningen er verifisert):**
 - `intake-submissions`, `apply-review-issues`, `apply-recipe-reviews`, `sync:gap-fill-suggestions`,
