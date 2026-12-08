@@ -201,6 +201,25 @@ describe("SupabaseEvidenceItemRepository (fakes)", () => {
     expect(loaded).toEqual(saved);
   });
 
+  it("listWhere filtrerer på gjenstand og slår opp hver kilde bare én gang", async () => {
+    const { repo, snapshotStore } = setup();
+    const subject = "66666666-6666-4666-8666-666666666666";
+    await repo.save(evidenceInput(EV_UUID, { subjectType: "ingredient", subjectId: subject }));
+    await repo.save(
+      evidenceInput("44444444-4444-4444-8444-444444444444", {
+        subjectType: "ingredient",
+        subjectId: subject,
+      }),
+    );
+    await repo.save(evidenceInput("55555555-5555-4555-8555-555555555555"));
+    snapshotStore.selectByIdCalls = 0;
+    const found = await repo.listWhere({ subjectId: subject });
+    expect(found.map((item) => item.id).sort()).toEqual(
+      [EV_UUID, "44444444-4444-4444-8444-444444444444"].sort(),
+    );
+    expect(snapshotStore.selectByIdCalls).toBe(1);
+  });
+
   it("avviser ikke-UUID source.id under produksjonspolicy, før snapshot-store kalles", async () => {
     const { repo, snapshotStore, evidenceStore } = setup();
     const badSource = { id: "snap-1", sourceType: "database", title: "S", retrievedAt: TS };

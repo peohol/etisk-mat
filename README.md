@@ -39,6 +39,7 @@ Monorepo med pnpm workspace:
 | `packages/repository` | Lagringsuavhengig repository-lag (validerer før lagring) |
 | `packages/prompts` | Versjonerte agent-prompter (bygger kun tekst, ingen API-kall) |
 | `packages/agents` | Frakoblet agent-kjøringslag: ModelClient-port + runAgent |
+| `packages/agent-api` | Agent-API (ADR 0177): lukket handlingsliste, agentkø med leie, `POST /api/agent` og CLI `pnpm kall` |
 | `packages/ui` | Delte presentasjonskomponenter |
 | `data/pipeline` | Fil-basert kandidatkø for oppskriftsimporten (ADR 0053) |
 | `docs/` | Visjon, arkitektur, kildepolicy, skåringsprinsipper og ADR-er |

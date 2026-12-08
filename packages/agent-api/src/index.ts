@@ -1,0 +1,26 @@
+// Agent-API (ADR 0177): én lukket handlingsliste for agentenes arbeid med innholdet, eksponert over
+// HTTP/CLI nå og MCP senere. Kjernen er transportuavhengig; adapterne ligger i `supabase.ts`.
+
+export { ACTIONS, findAction, normalizeSearchText } from "./actions";
+export type { ActionDefinition, ActionName, ActionResult } from "./actions";
+export { AgentApiRequest, describeActions, dispatch, httpStatusFor } from "./dispatch";
+export type { AgentApiResponse } from "./dispatch";
+export { generateAgentKey, hashAgentKey, parseBearer } from "./auth";
+export {
+  createQueuePort,
+  createSupabaseAgentApiPorts,
+  fromAgentTaskRow,
+  interpretQueueEnvelope,
+} from "./supabase";
+export type { QueueRpc } from "./supabase";
+export type {
+  AgentApiPorts,
+  AuditPort,
+  Caller,
+  ClaimOutcome,
+  CompleteOutcome,
+  ContentPort,
+  EnqueueInput,
+  QueueOutcome,
+  QueuePort,
+} from "./ports";
