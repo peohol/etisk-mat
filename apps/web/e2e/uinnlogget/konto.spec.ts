@@ -6,11 +6,17 @@
  * (ett-miljø-oppsettet: dette er live-databasen – ingen testkonto-søppel).
  */
 import { expect, test } from "@playwright/test";
+import { siteIsClosed } from "../support/miljo";
 
 const USER_EMAIL = process.env.E2E_USER_EMAIL;
 const USER_PASSWORD = process.env.E2E_USER_PASSWORD;
 
 test.describe("U9 – innlogging", () => {
+  test.skip(
+    !siteIsClosed,
+    "Supabase ikke konfigurert – innlogging er ikke tilgjengelig i dette miljøet.",
+  );
+
   test("kontosiden laster med innloggings-/registreringsskjema", async ({ page }) => {
     const response = await page.goto("/konto");
     expect(response?.ok()).toBe(true);
@@ -28,17 +34,27 @@ test.describe("U9 – innlogging", () => {
       page,
     }) => {
       await page.goto("/konto");
-      await page.getByLabel(/e-post/i).first().fill(USER_EMAIL as string);
-      await page.getByLabel(/passord/i).first().fill(USER_PASSWORD as string);
+      await page
+        .getByLabel(/e-post/i)
+        .first()
+        .fill(USER_EMAIL as string);
+      await page
+        .getByLabel(/passord/i)
+        .first()
+        .fill(USER_PASSWORD as string);
       await page.getByRole("button", { name: /logg inn/i }).click();
       // Innlogget tilstand: kontosiden viser ikke lenger innloggingsskjemaet.
       await expect(page.getByRole("button", { name: /logg ut/i })).toBeVisible({
         timeout: 15_000,
       });
       // U10: favoritter + handleliste laster for innlogget bruker (lagres på tvers av økter).
+      // Mens siden er stengt (ADR 0166) ser heller ikke innloggede ikke-admins innhold – de skal
+      // havne tilbake på kontosiden.
       for (const path of ["/favoritter", "/handleliste"]) {
         const response = await page.goto(path);
         expect(response?.ok()).toBe(true);
+        const landed = new URL(page.url()).pathname;
+        expect(landed).toBe(siteIsClosed ? "/konto" : path);
         await expect(page.locator("body")).not.toContainText("Application error");
       }
     });

@@ -9,6 +9,7 @@
 - [ ] Repo-eier godkjenner utstedelse av agentnøkler (ny fullmakt), deretter pilot «fyll hull» som agentoppgave i Kunnskap (adminavvikling trinn A).
 - [ ] MCP-endepunkt med samme handlinger, avklaringskø, adminavvikling trinn B–E etter planen.
 - [ ] Verifiser sikkerhetskopi og gjenoppretting av databasen før agentene får publiseringsmyndighet (plan § 7).
+- [x] Reparer de nattlige e2e-testene: de feilet fordi siden er stengt for ikke-admins (ADR 0166), så uinnloggede tester havnet på innloggingssiden – også de «grønne» så aldri innholdet. Ingen produktfeil funnet. Innholdstestene kjører nå som en kortlivet testadmin (opprettes og slettes per kjøring, admin kun i testappen), og egne tester sjekker at uinnloggede faktisk stenges ute (`apps/web/e2e/`).
 
 Bevisst utelatt i v1, og hva som bør komme etterpå. Hold første PR som grunnmur.
 

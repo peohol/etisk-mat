@@ -7,7 +7,13 @@ name: E2E-testbatteri (Playwright)
 #
 # Kjøres manuelt (workflow_dispatch) og hver natt (schedule) – BEVISST ikke på hver PR: e2e mot en
 # levende database er tregere og mer miljøavhengig enn enhetstestene, og skal ikke blokkere vanlige
-# PR-er. Innloggings-/admin-flytene (U9/U10, A1–A9) hopper over seg selv uten E2E_*-legitimasjon.
+# PR-er.
+#
+# Siden er stengt for alle unntatt innloggede admins (ADR 0166). Innholdstestene kjører derfor som en
+# KORTLIVET testadmin som opprettes med tilfeldig passord (via service-nøkkelen) før testene og
+# slettes etterpå, og som bare er admin i appen på denne runneren (apps/web/e2e/support/miljo.ts).
+# Egne tester sjekker at uinnloggede faktisk stenges ute. U9/U10 med vanlig testbruker hopper over
+# seg selv uten E2E_USER_*-legitimasjon.
 on:
   workflow_dispatch:
   schedule:
@@ -49,8 +55,9 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          # Innloggede flyter (U9/U10, A1): testene gates på disse og hopper ærlig over når de
-          # mangler. ADMIN_EMAILS er appens admin-allowlist – uten den avvises admin-testbrukeren.
+          # ADMIN_EMAILS er appens admin-allowlist; testadmin-en legges til automatisk for appen
+          # testene starter. E2E_ADMIN_* (valgfritt) bruker en fast testadmin i stedet for en
+          # kortlivet; E2E_USER_* gater U9/U10 for vanlig bruker.
           ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
