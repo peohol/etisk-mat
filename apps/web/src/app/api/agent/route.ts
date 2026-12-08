@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   createSupabaseAgentApiPorts,
-  describeActions,
   dispatch,
   httpStatusFor,
   parseBearer,
@@ -13,7 +12,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
  *
  * `POST { action, input }` med `Authorization: Bearer <agentnøkkel>`. Rollen følger nøkkelen; all
  * validering, rollekontroll og logging skjer i `@etisk-mat/agent-api` og i databasefunksjonene.
- * `GET` gir den offentlige handlingskatalogen (navn, beskrivelse, skjema) uten data.
+ * Katalogen over handlinger hentes med handlingen `describe` (krever også nøkkel).
  */
 
 export const dynamic = "force-dynamic";
@@ -23,10 +22,6 @@ const MAX_BODY_BYTES = 64 * 1024;
 
 function json(body: unknown, status: number) {
   return NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
-}
-
-export async function GET() {
-  return json({ ok: true, data: describeActions() }, 200);
 }
 
 export async function POST(request: NextRequest) {
