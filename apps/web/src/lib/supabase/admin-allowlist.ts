@@ -42,6 +42,9 @@ export function isPublicWhenSiteClosed(pathname: string): boolean {
     pathname === "/robots.txt" ||
     pathname === "/api/agent" ||
     pathname === "/api/mcp" ||
-    /^\/api\/mcp\/[^/]+$/.test(pathname)
+    /^\/api\/mcp\/[^/]+$/.test(pathname) ||
+    // OAuth-oppdagelse (MCP-klienter som claude.ai spør her før de kobler til). Må gi et ærlig 404, ikke
+    // en omdirigering til innloggingssiden, ellers tror klienten at connectoren krever OAuth-innlogging.
+    pathname.startsWith("/.well-known/oauth-")
   );
 }

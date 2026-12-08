@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest, context: { params: Promise<{ key: string }> }) {
   const { key } = await context.params;
-  return handleMcpPost(request, parseBearer(`Bearer ${key}`));
+  return handleMcpPost(request, parseBearer(`Bearer ${key}`), "path");
 }
 
 export const GET = methodNotAllowed;
