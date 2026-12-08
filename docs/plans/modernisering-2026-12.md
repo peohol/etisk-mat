@@ -1,12 +1,78 @@
 # Foreløpig plan for gjenopptakelse og modernisering av Etisk mat
 
-**Dato:** 2026-12-08. **Status:** Foreløpig plan, ikke vedtatt implementeringsspesifikasjon.
+**Dato:** 2026-12-08. **Status:** Fase 1 (kartlegging) er gjennomført; retningen for agentarbeidet er vedtatt i [ADR 0177](../adr/0177-agent-api-og-agentkoe.md). Seksjonen «Beslutninger etter kartleggingen» under er gjeldende veikart for moderniseringen; resten av planen er rammen den bygger på.
 
 ## Formål og avgrensning
 
 Overfør erfaringer fra Nanomol (utviklingsorganisering og praktisk drift), Antidep (kunnskapsarkitektur) og Slaids (designsystem og produktaksept). Målet er et nyttig, pålitelig og vedlikeholdbart system som faktisk brukes, med minst mulig administrativ belastning for repo-eier. Reduksjon av manuelt etterarbeid er høyeste produktprioritet. Ikke start nye funksjoner eller endre arkitektur før kartleggingen. Eksisterende ADR-er, kildepolicy og sikkerhetsregler gjelder inntil en uttrykkelig beslutning endrer dem. Samordne med [produksjonsklargjøring](produksjonsklargjoring.md), [pipeline-/admin-visjonen](../architecture/pipeline-admin-vision.md) og [veikartet](../../TODO.md); dette er ikke en parallell implementeringsplan.
 
 En kort dokumentgjennomgang viser at mye allerede er på plass: CLAUDE.md, autonom PR-flyt, Zod-validering, kildeprovenans, deterministiske tall, versjonerte skårer, Supabase, autentisering, agentkjøring via Routines, admin-review og søk. TODO beskriver dessuten bilder, redigering direkte på innholdssidene og dekningskontroll. README og deler av CLAUDE.md fremstår eldre enn TODO. Ingen fullstendig kode-, drifts- eller databasegjennomgang er gjort. Den tidligere observasjonen om 17/17 feilede nattlige Playwright-tester må verifiseres mot nåværende CI, ikke antas å være gjeldende. TODO oppgir at nettstedet er stengt for andre enn admin (ADR 0166); ikke gjenåpne som del av denne planen.
+
+## Beslutninger etter kartleggingen (2026-12-08)
+
+Grunnlag: [kartleggingen](../architecture/kartlegging-2026-12.md) (kode, DB og drift) og funnene fra
+[Nanomol/Antidep](../architecture/referanser-nanomol-antidep-2026-12.md). Hovedfunn: arbeidsformen, ikke
+domenemodellen, er flaskehalsen. Innholdsbeslutninger ligger både i git og i databasen, hver rettelse
+går gjennom Routine → PR → merge → seed, én Routine tømmer alle køer sekvensielt, og alt agenten ikke
+får til i første forsøk havner hos Peder. Resultat i juli: ti agentkjøringer, tre live oppskrifter.
+
+**Vedtatt retning (ADR 0177):**
+
+1. **Supabase er eneste sannhet** for innholdsbeslutninger og arbeidsstatus. Git beholder kode,
+   versjonerte kildesnapshots og fil-køen som frosset historikk/testfixturer. Innholdsleveranser
+   trenger ingen PR.
+2. **Én handlingsliste (`packages/agent-api`), to innganger:** HTTP-endepunkt i web-appen med CLI for
+   Claude Code-trådene først, deretter MCP med de samme handlingene. Rollen følger agentnøkkelen;
+   databasehemmeligheten blir på Vercel.
+3. **Agentkø med leie** i Postgres (Antidep-mønsteret), idempotente skrivekall og append-only
+   hendelseslogg. Erstatter fil-håndtrykket og admin-køene som arbeidsliste.
+4. **Avklaringskø** for det som faktisk krever Peders faglige/normative vurdering; svar lagres som
+   gjenbrukbare regler med virkeområde.
+5. **Selvstendig skjønn innen faste porter:** agenten velger og varierer fremgangsmåte; kildepolicy,
+   validering, deterministiske tall, confidence og publiseringsgate håndheves i kode, ikke i prosa.
+
+**Hva som skjer med det eksisterende:**
+
+| Del | Avgjørelse |
+|---|---|
+| Domene, repository, bevislag, skåring, publiseringsgate, kildepolicy | Beholdes uendret; agent-API-et bygger på dem |
+| Prompter i `packages/prompts` | Beholdes som arbeidsinstruks/sjekkliste, ikke som tvungne fil-håndtrykk |
+| Fil-kø + `pnpm pipeline` + Routine «Agent-kjøring (etisk-mat)» | Uendret til piloten er verifisert; så avvikles Routine-triggeren og CLI-en blir kun gjenopprettingsvei |
+| `apply-*`, `intake-submissions`, `sync:*-suggestions`, `*.generated.json` for forslag | Avvikles etter at agent-API-et dekker samme behov |
+| Admin-køer (`/admin/gaps`, `/admin/ingredients`, `/admin/pipeline/[id]`) | Erstattes av agentkøen + avklaringskøen; avvikles side for side (tabell under) |
+| Redigering på innholdssidene (ADR 0152), kilderegister, bildeopplasting | Beholdes som frivillig, enkel redigering og innsyn |
+| Sovende spor (direkte Anthropic-adapter, Inngest, KI-bilder) | Ikke videreutvikles; revurderes enkeltvis, ingen sletting nå |
+| Utstyrsregler (R8/R13, navngitte beholdere) | Forenkles etter § 6.1; faglig/produktendring med egen ADR |
+
+**Gradvis avvikling av adminflaten** (hvert trinn først når erstatningen er demonstrert):
+
+| Trinn | Adminfunksjon | Erstatning | Vilkår for avvikling |
+|---|---|---|---|
+| A | «Fyll hull» (pris/miljø/næring/velferd) og forslag til datalån | Agentoppgaver som henter, vurderer og leverer kildebelagte verdier via agent-API-et | Pilot: ventende hint løst korrekt uten Peder |
+| B | Nye ingredienser (godkjenn/slå sammen/avvis) | Agentoppgave med søk i eksisterende ingredienser/aliaser og deterministisk dedup | Ingen duplikater i pilot; usikre tilfeller i avklaringskøen |
+| C | Spørsmål på oppskrifter (uklar mengde, utstyr, steg osv.) | Agenten retter selv og leverer ny versjon gjennom gaten | Gaten består uten menneskelig svar i de fleste tilfeller |
+| D | «Oppskrifter til vurdering» (ja/nei) | Uavhengig agentkontroll + publiseringsgate; Peder ser resultatet i appen | Etter trinn A–C og verifisert sikkerhetskopi |
+| E | `/admin/recipes/new` (lim inn oppskrift) | Beholdes, men oppretter en agentoppgave i stedet for å trigge Routinen | Når køen er i drift |
+| Igjen | Admin-forside som innsyn (hva agentene gjør, hva som venter på Peder), kilderegister, redigering på sidene | – | – |
+
+**Parallelle tråder i Claude Code Projects:**
+
+- *Dev* bygger agent-API, kø og avvikling i små PR-er; én arbeidstråd per avgrenset del og en egen
+  uavhengig kontrollørtråd per PR (dev.md).
+- *Kunnskap* kjører piloten: koordinatoren fordeler oppgaver fra køen til parallelle tråder; hver tråd
+  tar ut én oppgave av gangen med leie, leverer, og tar neste. Køen, ikke samtalen, er sannheten om
+  hva som er gjort. Uavhengig faglig kontroll er egen rolle/nøkkel.
+
+**Gjennomføring nå:**
+
+| Steg | Leveranse | Status |
+|---|---|---|
+| 1 | Kartlegging, ADR 0177, oppdatert plan | Ferdig (denne PR-en) |
+| 2 | `packages/agent-api`: handlingsliste, lese-handlinger, kø-tabeller med leie og hendelseslogg (migrasjon), HTTP-endepunkt, CLI, tester | Pågår |
+| 3 | Peder godkjenner utstedelse av agentnøkler (ny fullmakt) | Venter på steg 2 |
+| 4 | Første skrivetype: «fyll hull» som agentoppgave (trinn A), pilot i Kunnskap | Etter steg 3 |
+| 5 | MCP-endepunkt med samme handlinger; avklaringskø; trinn B–C | Etter pilot |
+| 6 | Avvikling av Routine-trigger og admin-køer trinnvis; verifisert sikkerhetskopi før trinn D | Etter pilot |
 
 ## 1. Organisering og utviklingsarbeid (Nanomol)
 
@@ -131,4 +197,4 @@ Prioriter faktisk nytte, pålitelighet og bruk. Gjør avgrensede områder helt f
 | 5. Produktaksept | Realistiske matlagingsoppgaver (§ 6.1) og gjenværende redaktøroppgaver på mobil/desktop, med dokumenterte funn; ingen offentlig åpning uten beslutning. |
 | 6. Ny utviklingsplan | Ett samordnet og prioritert veikart (nytte, risiko, innsats, avhengighet, akseptansekriterier). Repo-eier tar kun stilling til reelle produkt- og verdivalg. |
 
-**Neste oppgave når moderniseringen startes:** fase 1, en kode- og driftsforankret kartlegging. Ingen nye funksjoner før denne er fullført. Denne planen er en ramme for kartleggingen, ikke en ordre om å implementere alle forslag.
+**Status 2026-12-08:** fase 1 er fullført ([kartlegging](../architecture/kartlegging-2026-12.md)). Fase 2–4 gjennomføres nå etter tabellen «Gjennomføring nå» øverst.
